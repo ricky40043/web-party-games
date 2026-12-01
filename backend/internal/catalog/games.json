@@ -139,7 +139,7 @@
       "difficulty": "normal",
       "mechanic": "按住加速、放開煞車，停得最靠近懸崖邊又沒掉下去者勝",
       "scaling": "平行車道，同時出發",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "008-observation-test",
