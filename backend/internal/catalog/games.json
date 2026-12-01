@@ -419,7 +419,7 @@
       "difficulty": "easy",
       "mechanic": "搖晃汽水累積壓力，在爆掉前停在最高的安全區",
       "scaling": "每人一瓶",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "022-snowball-roll",
@@ -559,7 +559,7 @@
       "difficulty": "normal",
       "mechanic": "揮動手機投籃，力道決定弧線",
       "scaling": "每人一個籃框",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "029-dart-throw",
@@ -679,7 +679,7 @@
       "difficulty": "normal",
       "mechanic": "跟著拍子揮動指揮棒，拍點越準樂團越整齊",
       "scaling": "同一首曲子同時演奏",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "035-hotdog-catch",

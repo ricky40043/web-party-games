@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest'
+import { beatSchedule, bpmAt, BPM_END, BPM_START, COMBO_BONUS_AT, ConductorLogic, FIRST_BEAT, gradeOf } from './logic'
+
+describe('034 小小指揮家', () => {
+  it('節拍表從 90 BPM 漸快到 120 BPM', () => {
+    const beats = beatSchedule(40)
+    expect(beats[0]).toBe(FIRST_BEAT)
+    expect(bpmAt(0, 40)).toBe(BPM_START)
+    expect(bpmAt(40, 40)).toBe(BPM_END)
+    const first = beats[1] - beats[0]
+    const last = beats[beats.length - 1] - beats[beats.length - 2]
+    expect(first).toBeCloseTo(60 / 90, 1)
+    expect(last).toBeLessThan(first)
+    expect(last).toBeGreaterThan(60 / 120 - 0.01)
+    for (let i = 1; i < beats.length; i++) expect(beats[i]).toBeGreaterThan(beats[i - 1])
+    expect(beats[beats.length - 1]).toBeLessThanOrEqual(40)
+  })
+
+  it('判定門檻：≤80 完美、≤160 好、≤250 普通，其他亂揮', () => {
+    expect(gradeOf(0)).toBe('perfect')
+    expect(gradeOf(80)).toBe('perfect')
+    expect(gradeOf(81)).toBe('good')
+    expect(gradeOf(160)).toBe('good')
+    expect(gradeOf(250)).toBe('ok')
+    expect(gradeOf(251)).toBe('miss')
+  })
+
+  it('依離最近拍點的時間給 3／2／1 分，提早或延遲都算', () => {
+    const g = new ConductorLogic(['a'], 40)
+    const b = g.beats
+    expect(g.swing('a', b[0] - 0.05, b[0])).toMatchObject({ grade: 'perfect', points: 3, combo: 1, beat: 0, offsetMs: -50 })
+    expect(g.swing('a', b[1] + 0.12, b[1] + 0.2)).toMatchObject({ grade: 'good', points: 2, combo: 2 })
+    expect(g.swing('a', b[2] - 0.2, b[2])).toMatchObject({ grade: 'ok', points: 1, combo: 3 })
+    expect(g.musicians.get('a')!.score).toBe(6)
+    expect(g.swing('ghost', b[3], b[3])).toBeNull()
+  })
+
+  it('同一拍只算一次，重打與離拍亂揮都會讓連擊歸零', () => {
+    const g = new ConductorLogic(['a'], 40)
+    const b = g.beats
+    g.swing('a', b[0], b[0])
+    expect(g.swing('a', b[0] + 0.1, b[0] + 0.1)).toMatchObject({ grade: 'miss', points: 0 })
+    expect(g.musicians.get('a')!.combo).toBe(0)
+    expect(g.musicians.get('a')!.score).toBe(3)
+    g.swing('a', b[1], b[1])
+    const mid = (b[1] + b[2]) / 2
+    expect(g.swing('a', mid, mid)!.grade).toBe('miss')
+    expect(g.musicians.get('a')!.combo).toBe(0)
+  })
+
+  it('漏拍會讓連擊歸零（寬限期過後，或打到後面的拍時）', () => {
+    const g = new ConductorLogic(['a', 'b'], 40)
+    const b = g.beats
+    g.swing('a', b[0], b[0])
+    g.swing('a', b[1], b[1])
+    g.resolve(b[2] + 0.3) // 還在寬限期
+    expect(g.musicians.get('a')!.combo).toBe(2)
+    g.resolve(b[2] + 0.45)
+    expect(g.musicians.get('a')!.combo).toBe(0)
+    expect(g.musicians.get('a')!.misses).toBe(1)
+    // 跳過一拍直接打下一拍：先算漏拍再加連擊
+    const h = new ConductorLogic(['b'], 40)
+    h.swing('b', b[0], b[0])
+    expect(h.swing('b', b[2], b[2])!.combo).toBe(1)
+    expect(h.musicians.get('b')!.misses).toBe(1)
+    // 已經算成漏拍的拍，晚到的輸入不能再補
+    expect(g.swing('a', b[2], b[3])!.grade).toBe('miss')
+  })
+
+  it(`連擊 ≥ ${COMBO_BONUS_AT} 每拍額外 +1`, () => {
+    const g = new ConductorLogic(['a'], 40)
+    const b = g.beats
+    let last = null
+    for (let i = 0; i < COMBO_BONUS_AT; i++) last = g.swing('a', b[i], b[i])
+    expect(last).toMatchObject({ combo: COMBO_BONUS_AT, points: 4 })
+    expect(g.musicians.get('a')!.score).toBe(3 * (COMBO_BONUS_AT - 1) + 4)
+    expect(g.musicians.get('a')!.maxCombo).toBe(COMBO_BONUS_AT)
+    expect(g.details().a).toContain(`最高連擊 ${COMBO_BONUS_AT}`)
+  })
+
+  it('時間到結束不再計分；同分（都沒揮）同分數', () => {
+    const g = new ConductorLogic(['a', 'b'], 40)
+    expect(g.isOver(39.9)).toBe(false)
+    expect(g.isOver(40)).toBe(true)
+    expect(g.swing('a', 39.9, 40)).toBeNull()
+    expect(g.scores()).toEqual({ a: 0, b: 0 })
+  })
+})
