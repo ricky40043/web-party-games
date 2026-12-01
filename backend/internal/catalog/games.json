@@ -199,7 +199,7 @@
       "difficulty": "easy",
       "mechanic": "看題目選答案，答對的人依速度排名得分，答錯扣分",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "011-balloon-pump",
