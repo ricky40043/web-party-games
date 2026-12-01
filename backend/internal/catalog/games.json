@@ -819,7 +819,7 @@
       "difficulty": "normal",
       "mechanic": "旋轉手機把掉下來的物品倒進正確的籃子",
       "scaling": "每人一組籃子",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "042-line-draw",
