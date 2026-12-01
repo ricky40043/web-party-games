@@ -739,7 +739,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜手機讓彈珠滾過迷宮避開洞",
       "scaling": "每人一座迷宮",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "038-balance-tray",
@@ -759,7 +759,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜手機保持托盤上的杯子不掉，越來越多杯",
       "scaling": "每人一個托盤",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "039-tilt-golf",
@@ -779,7 +779,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜球場讓球滾進洞，桿數越少越好",
       "scaling": "每人一座球場",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "040-flashlight-hunt",
