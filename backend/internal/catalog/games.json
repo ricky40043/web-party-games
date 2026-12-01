@@ -619,7 +619,7 @@
       "difficulty": "easy",
       "mechanic": "按住拉繩，張力進入綠區時放開才拔得起來",
       "scaling": "每人一排蘿蔔",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "032-hot-potato",
