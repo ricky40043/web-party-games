@@ -399,7 +399,7 @@
       "difficulty": "normal",
       "mechanic": "聽完示範節奏後原樣拍出來，逐輪變難",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "021-soda-shake",
