@@ -1039,7 +1039,7 @@
       "difficulty": "normal",
       "mechanic": "依天平提示推理哪個物品最重",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "053-rotate-fit",
