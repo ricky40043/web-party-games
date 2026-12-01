@@ -279,7 +279,7 @@
       "difficulty": "normal",
       "mechanic": "往上揮動翻煎餅，力道剛好才能翻正接住",
       "scaling": "每人一個平底鍋",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "015-rowing-race",
