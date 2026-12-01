@@ -879,7 +879,7 @@
       "difficulty": "easy",
       "mechanic": "在手機上劃線切開大螢幕飛出的水果，避開炸彈",
       "scaling": "每人一個果盤",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "045-jigsaw-rush",
