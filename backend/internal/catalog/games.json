@@ -999,7 +999,7 @@
       "difficulty": "normal",
       "mechanic": "輪流翻牌找出相同的一對",
       "scaling": "分組輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "051-which-more",
