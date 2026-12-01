@@ -639,7 +639,7 @@
       "difficulty": "hard",
       "mechanic": "輪到你時趕快按下把炸彈傳出去，爆炸時拿著的人出局",
       "scaling": "輪替傳遞，淘汰制",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "033-dance-copy",
