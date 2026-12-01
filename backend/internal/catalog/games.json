@@ -119,7 +119,7 @@
       "difficulty": "easy",
       "mechanic": "在手機上畫圓轉動發電機搖桿，轉越快發越多電",
       "scaling": "每人一台發電機，比總發電量",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "007-cliff-stop",
