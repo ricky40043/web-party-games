@@ -203,7 +203,7 @@ export default defineGame({
     'Perfect 300、Great 200、Good 100；連擊 10 下以上每拍再加 10%',
     '亂敲不扣分，但會中斷連擊',
   ],
-  controller: { type: 'rhythm', lanes: 2 },
+  controller: { type: 'rhythm', lanes: 2, buttons: [{ id: '0', label: '咚' }, { id: '1', label: '噠' }] },
   scoring: { unit: '分' },
   create: (ctx) => new BeatDrummer(ctx),
 })

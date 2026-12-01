@@ -215,7 +215,7 @@ export default defineGame({
     'Perfect 300、Great 200、Good 100；連擊 10 下以上每拍再加 10%',
     '亂按不扣分，但會中斷連擊',
   ],
-  controller: { type: 'rhythm', lanes: 3 },
+  controller: { type: 'rhythm', lanes: 3, buttons: [{ id: '0', label: '🔪 切' }, { id: '1', label: '🥄 攪' }, { id: '2', label: '🍳 翻' }] },
   scoring: { unit: '分' },
   create: (ctx) => new KitchenRhythm(ctx),
 })

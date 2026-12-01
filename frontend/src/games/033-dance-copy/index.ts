@@ -277,7 +277,7 @@ export default defineGame({
     '兩個箭頭連在一起是雙押，兩顆都要按到才算',
     'Perfect 300、Great 200、Good 100；連擊 10 下以上每拍再加 10%，亂按會中斷連擊',
   ],
-  controller: { type: 'rhythm', lanes: 4 },
+  controller: { type: 'rhythm', lanes: 4, buttons: [{ id: '0', label: '↑' }, { id: '1', label: '↓' }, { id: '2', label: '←' }, { id: '3', label: '→' }] },
   scoring: { unit: '分' },
   create: (ctx) => new DanceCopy(ctx),
 })
