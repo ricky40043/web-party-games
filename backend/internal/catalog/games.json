@@ -479,7 +479,7 @@
       "difficulty": "easy",
       "mechanic": "畫面快速閃過一群物件，選出指定物件的數量",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "025-memory-lights",
