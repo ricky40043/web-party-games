@@ -319,7 +319,7 @@
       "difficulty": "normal",
       "mechanic": "在方塊左右移動時按下放置，對不準的部分會被切掉",
       "scaling": "每人一座塔，比高度",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "017-red-light",
