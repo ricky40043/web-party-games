@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+
+backend/main
+backend/.env
+backend/static/
+backend/data/*
+!backend/data/examples/
+
+frontend/.env.local
+frontend/.vite/

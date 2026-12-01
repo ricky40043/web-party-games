@@ -1,0 +1,2233 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "gameId": "001-mash-sprint",
+      "number": 1,
+      "tier": "P0",
+      "name": "極速連打",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 20,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "狂按按鈕讓角色往終點衝，先到或跑最遠者勝",
+      "scaling": "平行跑道，每人一條",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "002-quick-fishing",
+      "number": 2,
+      "tier": "P0",
+      "name": "快手釣魚",
+      "category": "反應",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "浮標出現「！」瞬間按下收竿，太早按會嚇跑魚",
+      "scaling": "平行釣竿，5 輪比反應時間",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "003-mining-race",
+      "number": 3,
+      "tier": "P0",
+      "name": "挖礦大賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 20,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "左右兩鍵交替敲擊往下挖，挖到的礦石價值越高越好",
+      "scaling": "每人一條礦坑，礦脈配置相同",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "004-robo-arm",
+      "number": 4,
+      "tier": "P0",
+      "name": "機械腕力王",
+      "category": "體感",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 25,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "搖晃手機（或連打）對抗越來越強的機械手臂，撐越久越好",
+      "scaling": "每人各自對抗一台機械手臂",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "005-hammer-nails",
+      "number": 5,
+      "tier": "P0",
+      "name": "敲釘子",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "揮動手機當槌子，把釘子剛好敲平；力道太大會敲彎",
+      "scaling": "每人一塊木板，比敲平的釘子數",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "006-power-generator",
+      "number": 6,
+      "tier": "P0",
+      "name": "發電大賽",
+      "category": "觸控",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 20,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "在手機上畫圓轉動發電機搖桿，轉越快發越多電",
+      "scaling": "每人一台發電機，比總發電量",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "007-cliff-stop",
+      "number": 7,
+      "tier": "P0",
+      "name": "懸崖急停",
+      "category": "按鍵",
+      "controllerType": "hold-release",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "按住加速、放開煞車，停得最靠近懸崖邊又沒掉下去者勝",
+      "scaling": "平行車道，同時出發",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "008-observation-test",
+      "number": 8,
+      "tier": "P0",
+      "name": "觀察力測驗",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "大螢幕閃現一幅畫面後消失，回答關於畫面的問題",
+      "scaling": "同題同時作答，答對越快分越高",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "009-spot-difference",
+      "number": 9,
+      "tier": "P0",
+      "name": "找不同",
+      "category": "益智",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "比對左右兩張圖，在手機格子上點出不同的位置",
+      "scaling": "同題同時作答，點錯暫停 2 秒",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "010-quick-quiz",
+      "number": 10,
+      "tier": "P0",
+      "name": "極速搶答",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 70,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "看題目選答案，答對的人依速度排名得分，答錯扣分",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "011-balloon-pump",
+      "number": 11,
+      "tier": "P0",
+      "name": "氣球打氣",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 25,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "連打幫氣球打氣到目標大小就停手，打爆歸零",
+      "scaling": "每人一顆氣球",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "012-quick-draw",
+      "number": 12,
+      "tier": "P0",
+      "name": "西部快槍手",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "看到訊號後往上揮手機拔槍，最快者勝，偷跑出局",
+      "scaling": "5 輪平行對決",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "013-lumber-chop",
+      "number": 13,
+      "tier": "P0",
+      "name": "伐木衝刺",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 25,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "左右切換位置砍樹，避開掉下來的樹枝",
+      "scaling": "每人一棵樹，砍越多越好",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "014-pancake-flip",
+      "number": 14,
+      "tier": "P0",
+      "name": "煎餅翻翻",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "往上揮動翻煎餅，力道剛好才能翻正接住",
+      "scaling": "每人一個平底鍋",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "015-rowing-race",
+      "number": 15,
+      "tier": "P0",
+      "name": "划船競速",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "有節奏地前後揮動划槳，節奏穩定船才會快",
+      "scaling": "平行水道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "016-tower-stack",
+      "number": 16,
+      "tier": "P0",
+      "name": "疊疊高塔",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "在方塊左右移動時按下放置，對不準的部分會被切掉",
+      "scaling": "每人一座塔，比高度",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "017-red-light",
+      "number": 17,
+      "tier": "P0",
+      "name": "紅綠燈",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "綠燈時連打前進，紅燈時還在按就退回起點",
+      "scaling": "平行跑道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "018-beat-drummer",
+      "number": 18,
+      "tier": "P0",
+      "name": "節拍鼓手",
+      "category": "節奏",
+      "controllerType": "rhythm",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "跟著節拍在正確時機敲鼓，越準分數越高",
+      "scaling": "同一首曲子同時演奏",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "019-kitchen-rhythm",
+      "number": 19,
+      "tier": "P0",
+      "name": "節奏廚房",
+      "category": "節奏",
+      "controllerType": "rhythm",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "跟著拍子切菜、攪拌，時機準確才算成功",
+      "scaling": "同一首曲子同時演奏",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "020-copy-clap",
+      "number": 20,
+      "tier": "P0",
+      "name": "跟我拍拍",
+      "category": "節奏",
+      "controllerType": "rhythm",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "聽完示範節奏後原樣拍出來，逐輪變難",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "021-soda-shake",
+      "number": 21,
+      "tier": "P0",
+      "name": "搖搖汽水",
+      "category": "體感",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 25,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "搖晃汽水累積壓力，在爆掉前停在最高的安全區",
+      "scaling": "每人一瓶",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "022-snowball-roll",
+      "number": 22,
+      "tier": "P0",
+      "name": "雪球滾滾",
+      "category": "體感",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 25,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "搖晃手機讓雪球越滾越大，比最終大小",
+      "scaling": "平行雪道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "023-stopwatch",
+      "number": 23,
+      "tier": "P0",
+      "name": "盲停碼錶",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "碼錶中途會隱藏，在心中數到目標秒數時按下",
+      "scaling": "同時進行 3 輪",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "024-flash-count",
+      "number": 24,
+      "tier": "P0",
+      "name": "數字閃現",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "畫面快速閃過一群物件，選出指定物件的數量",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "025-memory-lights",
+      "number": 25,
+      "tier": "P0",
+      "name": "記憶燈號",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "記住燈號亮起的順序並依序按出，越來越長",
+      "scaling": "淘汰制，同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "026-jump-rope",
+      "number": 26,
+      "tier": "P0",
+      "name": "跳繩大賽",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "繩子轉到腳下時按跳，速度逐漸變快，最後留下者勝",
+      "scaling": "全員同一條繩子",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "027-whack-mole",
+      "number": 27,
+      "tier": "P0",
+      "name": "打地鼠派對",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "九宮格按鍵對應地洞，打中冒出的地鼠",
+      "scaling": "每人一塊地鼠板",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "028-basket-shot",
+      "number": 28,
+      "tier": "P0",
+      "name": "投籃高手",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "揮動手機投籃，力道決定弧線",
+      "scaling": "每人一個籃框",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "029-dart-throw",
+      "number": 29,
+      "tier": "P0",
+      "name": "射飛鏢",
+      "category": "按鍵",
+      "controllerType": "hold-release",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 35,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "按住瞄準搖晃的準心、放開出手",
+      "scaling": "每人一個鏢靶",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "030-firework",
+      "number": 30,
+      "tier": "P0",
+      "name": "煙火時機",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "煙火升到最高點時按下引爆，越準越漂亮",
+      "scaling": "平行發射台",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "031-radish-pull",
+      "number": 31,
+      "tier": "P0",
+      "name": "拔蘿蔔",
+      "category": "按鍵",
+      "controllerType": "hold-release",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "按住拉繩，張力進入綠區時放開才拔得起來",
+      "scaling": "每人一排蘿蔔",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "032-hot-potato",
+      "number": 32,
+      "tier": "P0",
+      "name": "燙手山芋",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "hard",
+      "mechanic": "輪到你時趕快按下把炸彈傳出去，爆炸時拿著的人出局",
+      "scaling": "輪替傳遞，淘汰制",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "033-dance-copy",
+      "number": 33,
+      "tier": "P0",
+      "name": "舞步模仿",
+      "category": "節奏",
+      "controllerType": "rhythm",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "跟著畫面提示按出上下左右舞步",
+      "scaling": "同一首曲子同時演奏",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "034-conductor",
+      "number": 34,
+      "tier": "P0",
+      "name": "小小指揮家",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "跟著拍子揮動指揮棒，拍點越準樂團越整齊",
+      "scaling": "同一首曲子同時演奏",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "035-hotdog-catch",
+      "number": 35,
+      "tier": "P0",
+      "name": "熱狗接接樂",
+      "category": "節奏",
+      "controllerType": "rhythm",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "配料跟著節拍落下，在正確拍點按下接住",
+      "scaling": "同一首曲子同時演奏",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "036-sandwich-stack",
+      "number": 36,
+      "tier": "P0",
+      "name": "三明治疊疊",
+      "category": "節奏",
+      "controllerType": "rhythm",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "食材隨節拍滑過麵包上方，按下放上去",
+      "scaling": "同一首曲子同時演奏",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "037-tilt-maze",
+      "number": 37,
+      "tier": "P1",
+      "name": "傾斜迷宮",
+      "category": "傾斜",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "傾斜手機讓彈珠滾過迷宮避開洞",
+      "scaling": "每人一座迷宮",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "038-balance-tray",
+      "number": 38,
+      "tier": "P1",
+      "name": "平衡托盤",
+      "category": "傾斜",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "傾斜手機保持托盤上的杯子不掉，越來越多杯",
+      "scaling": "每人一個托盤",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "039-tilt-golf",
+      "number": 39,
+      "tier": "P1",
+      "name": "滾球高爾夫",
+      "category": "傾斜",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "傾斜球場讓球滾進洞，桿數越少越好",
+      "scaling": "每人一座球場",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "040-flashlight-hunt",
+      "number": 40,
+      "tier": "P1",
+      "name": "夜空手電筒",
+      "category": "傾斜",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "傾斜手機移動手電筒光圈，找到藏起來的星星",
+      "scaling": "共用夜空，各自光圈",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "041-twist-sort",
+      "number": 41,
+      "tier": "P1",
+      "name": "旋轉分類",
+      "category": "傾斜",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "旋轉手機把掉下來的物品倒進正確的籃子",
+      "scaling": "每人一組籃子",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "042-line-draw",
+      "number": 42,
+      "tier": "P1",
+      "name": "一筆畫",
+      "category": "觸控",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "照著提示圖形在手機上畫線，越接近原圖越高分",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "043-scratch-card",
+      "number": 43,
+      "tier": "P1",
+      "name": "刮刮樂",
+      "category": "觸控",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "刮開卡片找出指定圖案，先找到者勝",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "044-fruit-slice",
+      "number": 44,
+      "tier": "P1",
+      "name": "水果切切",
+      "category": "觸控",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "在手機上劃線切開大螢幕飛出的水果，避開炸彈",
+      "scaling": "每人一個果盤",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "045-jigsaw-rush",
+      "number": 45,
+      "tier": "P1",
+      "name": "拼圖快手",
+      "category": "益智",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "點選格子交換拼圖塊，先拼完者勝",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "046-mini-logic",
+      "number": 46,
+      "tier": "P1",
+      "name": "數字小方塊",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "依規則在 3×3 方格填入缺少的數字",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "047-stroop-color",
+      "number": 47,
+      "tier": "P1",
+      "name": "顏色陷阱",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "按下文字「顏色」而不是文字內容",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "048-math-sprint",
+      "number": 48,
+      "tier": "P1",
+      "name": "算術衝刺",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "快速心算選出正確答案",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "049-shadow-match",
+      "number": 49,
+      "tier": "P1",
+      "name": "影子配對",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "找出與剪影相符的圖形",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "050-flip-match",
+      "number": 50,
+      "tier": "P1",
+      "name": "翻牌記憶",
+      "category": "益智",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輪流翻牌找出相同的一對",
+      "scaling": "分組輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "051-which-more",
+      "number": 51,
+      "tier": "P1",
+      "name": "哪邊比較多",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "估算兩邊哪一邊的物品比較多",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "052-scale-guess",
+      "number": 52,
+      "tier": "P1",
+      "name": "天平猜重",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "依天平提示推理哪個物品最重",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "053-rotate-fit",
+      "number": 53,
+      "tier": "P1",
+      "name": "旋轉對位",
+      "category": "益智",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "旋轉圖塊讓它剛好塞進缺口",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "054-arrow-route",
+      "number": 54,
+      "tier": "P1",
+      "name": "迷宮指路",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輸入上下左右指令帶角色走出迷宮",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "055-color-domination",
+      "number": 55,
+      "tier": "P1",
+      "name": "色塊佔地",
+      "category": "觸控",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "點擊格子塗上自己的顏色，佔最多格者勝",
+      "scaling": "共用棋盤",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "056-slide-puzzle",
+      "number": 56,
+      "tier": "P1",
+      "name": "滑塊快拼",
+      "category": "益智",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "滑動方塊還原圖片",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "057-constellation",
+      "number": 57,
+      "tier": "P1",
+      "name": "星座連線",
+      "category": "觸控",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "依序點擊星星連出指定星座",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "058-price-guess",
+      "number": 58,
+      "tier": "P1",
+      "name": "價格猜猜",
+      "category": "益智",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "拖動滑桿猜商品價格，最接近者勝",
+      "scaling": "同題同時作答",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "059-ice-push",
+      "number": 59,
+      "tier": "P2",
+      "name": "冰原推推樂",
+      "category": "碰撞",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "在冰台上推擠對手，把別人推下去最後留下",
+      "scaling": "全員同一個冰台",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "060-flag-grab",
+      "number": 60,
+      "tier": "P2",
+      "name": "搶旗大戰",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "跑去搶場上出現的旗子，持有最多者勝",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "061-rock-dodge",
+      "number": 61,
+      "tier": "P2",
+      "name": "落石閃避",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "easy",
+      "mechanic": "閃避從天而降的落石，撐越久越好",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "062-hot-floor",
+      "number": 62,
+      "tier": "P2",
+      "name": "熱地板跳跳",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "地板輪流變燙，跳到安全格子上",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "063-falling-floor",
+      "number": 63,
+      "tier": "P2",
+      "name": "消失的地板",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "走過的地板會掉落，最後一個站著的人勝",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "064-spin-dodge",
+      "number": 64,
+      "tier": "P2",
+      "name": "旋轉臂閃避",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "中央旋轉臂越轉越快，跳過或閃開",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "065-block-squeeze",
+      "number": 65,
+      "tier": "P2",
+      "name": "磚塊夾擊",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "兩側磚牆夾過來時找到缺口躲進去",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "066-sled-edge",
+      "number": 66,
+      "tier": "P2",
+      "name": "雪橇衝崖",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "操控雪橇滑下坡，停在越靠近崖邊越好",
+      "scaling": "平行雪道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "067-kart-dash",
+      "number": 67,
+      "tier": "P2",
+      "name": "小車衝刺",
+      "category": "競速",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "傾斜手機當方向盤跑完賽道",
+      "scaling": "共用賽道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "068-obstacle-run",
+      "number": 68,
+      "tier": "P2",
+      "name": "障礙跑酷",
+      "category": "競速",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "在正確時機跳躍或滑行通過障礙",
+      "scaling": "平行跑道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "069-mini-triathlon",
+      "number": 69,
+      "tier": "P2",
+      "name": "迷你三項",
+      "category": "競速",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "游泳、騎車、跑步三段用不同動作前進",
+      "scaling": "平行賽道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "070-burning-bridge",
+      "number": 70,
+      "tier": "P2",
+      "name": "燃燒的橋",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "橋從兩端燒過來，往安全的地方移動",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "071-bumper-cars",
+      "number": 71,
+      "tier": "P2",
+      "name": "碰碰車",
+      "category": "碰撞",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "撞擊別人得分，被撞出場扣分",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "072-coin-rush",
+      "number": 72,
+      "tier": "P2",
+      "name": "金幣大搜刮",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "在場上撿金幣，碰到別人會掉幣",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "073-trampoline",
+      "number": 73,
+      "tier": "P2",
+      "name": "彈跳床",
+      "category": "移動",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "在彈跳床最低點按下彈更高，摘取高空星星",
+      "scaling": "平行彈跳床",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "074-shuttle-dock",
+      "number": 74,
+      "tier": "P2",
+      "name": "太空接駁",
+      "category": "傾斜",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "傾斜手機駕駛太空船安全停靠",
+      "scaling": "每人一艘",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "075-boulder-escape",
+      "number": 75,
+      "tier": "P2",
+      "name": "滾石逃亡",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "巨石從後方追來，閃避障礙往前逃",
+      "scaling": "共用跑道",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "076-ice-skate-coins",
+      "number": 76,
+      "tier": "P2",
+      "name": "溜冰撿幣",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "在滑溜冰面上撿幣，慣性很大",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "077-treasure-dive",
+      "number": 77,
+      "tier": "P2",
+      "name": "寶藏潛水",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "潛到海底撿寶物，注意氧氣",
+      "scaling": "共用海域",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "078-treetop-treasure",
+      "number": 78,
+      "tier": "P2",
+      "name": "樹頂尋寶",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "在樹枝間跳躍找寶箱",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "079-platform-peril",
+      "number": 79,
+      "tier": "P2",
+      "name": "平台危機",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "移動平台不斷變換，掉下去就出局",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "080-stomp-battle",
+      "number": 80,
+      "tier": "P2",
+      "name": "踩踩大戰",
+      "category": "碰撞",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "跳起來踩別人頭上得分",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "081-light-wave",
+      "number": 81,
+      "tier": "P2",
+      "name": "光波對決",
+      "category": "碰撞",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "發射光波擊退對手，最後留下者勝",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "082-cold-front",
+      "number": 82,
+      "tier": "P2",
+      "name": "寒流來襲",
+      "category": "生存",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "survival",
+      "difficulty": "normal",
+      "mechanic": "寒流掃過時躲到暖爐旁，撐到最後",
+      "scaling": "共用場地",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "083-team-paddle",
+      "number": 83,
+      "tier": "P3",
+      "name": "團隊划槳",
+      "category": "團隊",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "同隊一起揮動划槳，動作越同步船越快",
+      "scaling": "自動分 2～4 隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "084-team-tug",
+      "number": 84,
+      "tier": "P3",
+      "name": "團隊拔河",
+      "category": "團隊",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "同隊一起搖晃手機拔河",
+      "scaling": "自動分 2 隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "085-two-axis-taxi",
+      "number": 85,
+      "tier": "P3",
+      "name": "雙軸計程車",
+      "category": "團隊",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "一人控制左右、一人控制上下，合作載客",
+      "scaling": "兩人一組",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "086-defuse-team",
+      "number": 86,
+      "tier": "P3",
+      "name": "拆彈小組",
+      "category": "團隊",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 90,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "每人手機只看到部分線索，溝通後剪對線",
+      "scaling": "兩人以上一組",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "087-shadow-sync",
+      "number": 87,
+      "tier": "P3",
+      "name": "默契影子",
+      "category": "團隊",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "同隊做出相同動作才得分",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "088-match-makers",
+      "number": 88,
+      "tier": "P3",
+      "name": "配對高手",
+      "category": "團隊",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "隊友分工找出成對的圖案",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "089-jump-the-gun",
+      "number": 89,
+      "tier": "P3",
+      "name": "搶先起跑",
+      "category": "團隊",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 50,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "全隊同時按下才會起跑，偷跑重來",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "090-turntable",
+      "number": 90,
+      "tier": "P3",
+      "name": "旋轉盤收集",
+      "category": "團隊",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "在旋轉圓盤上合作收集物品",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "091-coin-corral",
+      "number": 91,
+      "tier": "P3",
+      "name": "牧場圍幣",
+      "category": "團隊",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "傾斜手機合作把金幣趕進圍欄",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "092-produce-pick",
+      "number": 92,
+      "tier": "P3",
+      "name": "果菜採收",
+      "category": "團隊",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "分工採收指定蔬果，交件越多越好",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "093-sunset-standoff",
+      "number": 93,
+      "tier": "P3",
+      "name": "夕陽對決",
+      "category": "非對稱",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人當守門員猜方向，其他人選擇躲藏位置",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "094-cookie-cutter",
+      "number": 94,
+      "tier": "P3",
+      "name": "餅乾切割",
+      "category": "非對稱",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人切餅乾，其他人躲在不會被切到的位置",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "095-ufo-catch",
+      "number": 95,
+      "tier": "P3",
+      "name": "飛碟抓人",
+      "category": "非對稱",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人駕駛飛碟抓人，其他人四處逃",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "096-arch-rival",
+      "number": 96,
+      "tier": "P3",
+      "name": "拱門平衡",
+      "category": "非對稱",
+      "controllerType": "tilt",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人傾斜拱門想讓其他人掉落",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "097-on-off",
+      "number": 97,
+      "tier": "P3",
+      "name": "開關陷阱",
+      "category": "非對稱",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人切換開關讓地板消失，其他人猜安全區",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "098-crane-blame",
+      "number": 98,
+      "tier": "P3",
+      "name": "起重機危機",
+      "category": "非對稱",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人操作起重機丟障礙，其他人閃避",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "099-snow-brawl",
+      "number": 99,
+      "tier": "P3",
+      "name": "雪球大亂鬥",
+      "category": "非對稱",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人對全隊互丟雪球",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "100-cage-catch",
+      "number": 100,
+      "tier": "P3",
+      "name": "吊籠捕手",
+      "category": "非對稱",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "hard",
+      "mechanic": "一人放下吊籠抓人，其他人躲避",
+      "scaling": "一對多輪替",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "101-dragon-raid",
+      "number": 101,
+      "tier": "P3",
+      "name": "巨龍討伐",
+      "category": "魔王",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 90,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "mechanic": "全員合作攻擊巨龍弱點，比傷害貢獻",
+      "scaling": "全員合作",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "102-stinger-stomp",
+      "number": 102,
+      "tier": "P3",
+      "name": "巨蜂踩踏",
+      "category": "魔王",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 90,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "mechanic": "閃避攻擊並踩踏魔王",
+      "scaling": "全員合作",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "103-wrench-wreck",
+      "number": 103,
+      "tier": "P3",
+      "name": "扳手機器人",
+      "category": "魔王",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 90,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "mechanic": "揮動手機敲壞機器人零件",
+      "scaling": "全員合作",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "104-sumo-boss",
+      "number": 104,
+      "tier": "P3",
+      "name": "相撲魔王",
+      "category": "魔王",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 90,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "mechanic": "合力把巨大相撲手推出場外",
+      "scaling": "全員合作",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "105-castle-crash",
+      "number": 105,
+      "tier": "P3",
+      "name": "魔王城突擊",
+      "category": "魔王",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 120,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "mechanic": "多階段攻城，每階段換玩法",
+      "scaling": "全員合作",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "106-juice-works",
+      "number": 106,
+      "tier": "P3",
+      "name": "果汁工廠",
+      "category": "團隊",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 90,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "mechanic": "分工榨汁、裝瓶、出貨達成訂單",
+      "scaling": "全員合作",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "107-ball-volley",
+      "number": 107,
+      "tier": "P3",
+      "name": "排球對打",
+      "category": "團隊",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "揮動手機擊球過網",
+      "scaling": "自動分 2 隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "108-bingo-cannon",
+      "number": 108,
+      "tier": "P3",
+      "name": "賓果砲台",
+      "category": "團隊",
+      "controllerType": "touchpad",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "mechanic": "發射砲彈連成賓果線",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "109-triple-challenge",
+      "number": 109,
+      "tier": "P3",
+      "name": "三連冠挑戰",
+      "category": "複合",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 120,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "連續三個小關卡累積分數",
+      "scaling": "平行進行",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "110-rescue-op",
+      "number": 110,
+      "tier": "P3",
+      "name": "救援大作戰",
+      "category": "複合",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 120,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "mechanic": "分頭救援、搬運、撤離",
+      "scaling": "全員合作",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "111-pinball-arcade",
+      "number": 111,
+      "tier": "P3",
+      "name": "彈珠台",
+      "category": "複合",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 90,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "控制左右擋板把彈珠打高分",
+      "scaling": "每人一台",
+      "implementationStatus": "planned"
+    },
+    {
+      "gameId": "112-mountain-relay",
+      "number": 112,
+      "tier": "P3",
+      "name": "山道接力賽",
+      "category": "複合",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 120,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "mechanic": "分段接力爬山，每段不同操作",
+      "scaling": "自動分隊",
+      "implementationStatus": "planned"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# AGENTS.md
+
+給所有 AI 開發代理（Claude Code、Codex 等）的共同規範。細節以 `CLAUDE.md` 為準，兩份內容需保持一致。
+
+## 開工前
+
+1. 讀 `ARCHITECTURE.md`、`WEBSOCKET_PROTOCOL.md`、`GAME_SDK.md`、`GAME_ROADMAP.md`
+2. 依 `GAME_ROADMAP.md` 的順序做下一款狀態為「規劃」的遊戲；第一批 001–010 完成前不做其他款
+
+## 每完成一款遊戲
+
+1. 更新 Game Registry（`backend/internal/catalog/games.json` 的 `implementationStatus`；前端 registry 會自動掃描 `games/*/index.ts`）
+2. 新增或更新測試（至少 `logic.test.ts`）
+3. 執行 `cd backend && go test -race ./...`、`cd frontend && npm run test && npm run build`
+4. 修正錯誤（不得刪測試、不得跳過）
+5. `node scripts/gen-roadmap.mjs` 更新 GAME_ROADMAP.md
+6. 建立獨立 commit
+
+## 禁止事項
+
+- 為了新增一款遊戲而破壞既有遊戲
+- 把只有名稱、假畫面或未實作的遊戲標成 `done`
+- 移除既有測試來通過 build
+- 把多款遊戲的邏輯集中在同一個 Vue 元件
+- 使用任天堂或其他既有作品的角色、商標、圖片、音效、模型或關卡
+- 在遊戲程式裡直接使用 `window.setTimeout`、`addEventListener`、`requestAnimationFrame`（改用 `ctx` 提供的版本）
+- 從 payload 讀 `playerId` / `roomId` 當作身分
+
+## 驗收時必須誠實回報
+
+- 延遲數字只能來自實測（`cmd/loadtest` 或主畫面延遲面板），註明測量環境，不可推測
+- iOS Safari / Android Chrome 實機測試需要真人裝置；沒有實測就寫「未實測」
