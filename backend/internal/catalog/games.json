@@ -1139,7 +1139,7 @@
       "difficulty": "easy",
       "mechanic": "依序點擊星星連出指定星座",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "058-price-guess",
