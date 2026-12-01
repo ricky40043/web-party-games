@@ -159,7 +159,7 @@
       "difficulty": "normal",
       "mechanic": "大螢幕閃現一幅畫面後消失，回答關於畫面的問題",
       "scaling": "同題同時作答，答對越快分越高",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "009-spot-difference",
