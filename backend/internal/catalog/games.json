@@ -759,7 +759,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜手機保持托盤上的杯子不掉，越來越多杯",
       "scaling": "每人一個托盤",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "039-tilt-golf",
