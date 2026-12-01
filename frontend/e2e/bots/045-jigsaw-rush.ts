@@ -1,0 +1,11 @@
+import { roundOver, sleep, tap, type Bot } from '../helpers'
+
+// 亂點 3×3 格子（兩下就是一次交換）；玩家 i 的間隔 0.4～1 秒不等
+const bot: Bot = async (page, i) => {
+  const gap = 400 + (i % 8) * 85
+  while (!(await roundOver(page))) {
+    await tap(page, `cell-${Math.floor(Math.random() * 9)}`).catch(() => {})
+    await sleep(gap)
+  }
+}
+export default bot
