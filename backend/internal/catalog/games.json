@@ -459,7 +459,7 @@
       "difficulty": "easy",
       "mechanic": "碼錶中途會隱藏，在心中數到目標秒數時按下",
       "scaling": "同時進行 3 輪",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "024-flash-count",
