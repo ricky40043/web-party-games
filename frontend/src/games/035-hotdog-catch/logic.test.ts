@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest'
+import { seededRandom } from '@/sdk/random'
+import {
+  BEAT_MS,
+  gainFor,
+  generateChart,
+  HotdogLogic,
+  judgeOffset,
+  LEAD_BEATS,
+  MISS_GRACE_MS,
+  POINTS,
+  STRAY_PENALTY,
+  WINDOW,
+  type Note,
+} from './logic'
+
+const chart = (...ts: number[]): Note[] => ts.map((t, id) => ({ id, t, kind: 'onion', pitch: 0, sync: false }))
+
+describe('035 熱狗接接樂：譜面', () => {
+  it('同一個種子產生相同譜面，排序、落在拍點或半拍上、結束前 2 秒收尾', () => {
+    const a = generateChart(seededRandom('r1'), 40)
+    const b = generateChart(seededRandom('r1'), 40)
+    expect(a).toEqual(b)
+    expect(a.length).toBeGreaterThan(30)
+    expect(a[0].t).toBeGreaterThanOrEqual(Math.round(LEAD_BEATS * BEAT_MS))
+    for (let i = 1; i < a.length; i++) expect(a[i].t - a[i - 1].t).toBeGreaterThanOrEqual(Math.floor(BEAT_MS / 2))
+    a.forEach((n) => {
+      const beats = n.t / BEAT_MS
+      expect(Math.abs(beats * 2 - Math.round(beats * 2))).toBeLessThan(0.01)
+      expect(n.t).toBeLessThanOrEqual(38000)
+    })
+  })
+
+  it('不同種子有變化，而且會出現切分音', () => {
+    const a = generateChart(seededRandom('x'), 40)
+    const b = generateChart(seededRandom('y'), 40)
+    expect(a.map((n) => n.t)).not.toEqual(b.map((n) => n.t))
+    const anySync = ['a', 'b', 'c', 'd', 'e'].some((s) => generateChart(seededRandom(s), 40).some((n) => n.sync))
+    expect(anySync).toBe(true)
+  })
+})
+
+describe('035 熱狗接接樂：判定', () => {
+  it('判定窗邊界', () => {
+    expect(judgeOffset(0)).toBe('perfect')
+    expect(judgeOffset(-WINDOW.perfect)).toBe('perfect')
+    expect(judgeOffset(WINDOW.perfect + 1)).toBe('great')
+    expect(judgeOffset(-WINDOW.great)).toBe('great')
+    expect(judgeOffset(WINDOW.great + 1)).toBe('good')
+    expect(judgeOffset(WINDOW.good)).toBe('good')
+    expect(judgeOffset(WINDOW.good + 1)).toBe('miss')
+  })
+
+  it('完美／很棒疊上去、還行只疊半塊，同一個音符只判一次', () => {
+    const g = new HotdogLogic(['a'], chart(1000, 2000, 3000))
+    const e1 = g.hit('a', 1030)
+    expect(e1).toMatchObject({ type: 'judge', judge: 'perfect', gain: POINTS.perfect })
+    // 同一音符再按一次：沒有可判的音符 → 亂按
+    expect(g.hit('a', 1040)).toEqual({ type: 'stray', playerId: 'a' })
+    g.hit('a', 2100) // great
+    g.hit('a', 2850) // good
+    const p = g.players.get('a')!
+    expect(p.counts).toEqual({ perfect: 1, great: 1, good: 1, miss: 0 })
+    expect(p.stack.map((s) => s.half)).toEqual([false, false, true])
+    expect(g.details().a).toContain('2.5 層')
+  })
+
+  it('連擊加成：連擊越多同一判定越高分，亂按會斷連擊並扣分（不低於 0）', () => {
+    expect(gainFor('perfect', 0)).toBe(300)
+    expect(gainFor('perfect', 10)).toBe(375)
+    expect(gainFor('perfect', 999)).toBe(600)
+    const g = new HotdogLogic(['a'], chart(1000, 2000, 3000))
+    g.hit('a', 1000)
+    g.hit('a', 2000)
+    expect(g.players.get('a')!.score).toBe(300 + 308)
+    expect(g.players.get('a')!.combo).toBe(2)
+    g.hit('a', 2500) // 亂按
+    expect(g.players.get('a')!.combo).toBe(0)
+    expect(g.players.get('a')!.score).toBe(608 - STRAY_PENALTY)
+    const z = new HotdogLogic(['z'], chart(5000))
+    z.hit('z', 100)
+    expect(z.players.get('z')!.score).toBe(0)
+  })
+
+  it('兩個音符都在窗內時判最近的那個', () => {
+    const g = new HotdogLogic(['a'], chart(1000, 1316))
+    const e = g.hit('a', 1250)
+    expect(e).toMatchObject({ type: 'judge', judge: 'great' })
+    expect(e && e.type === 'judge' && e.note.id).toBe(1)
+  })
+
+  it('沒按到的音符在寬限後判失誤、掉到地上、斷連擊；寬限內晚到的輸入仍可判', () => {
+    const g = new HotdogLogic(['a', 'b'], chart(1000, 2000))
+    g.hit('a', 1000)
+    expect(g.sweep(1000 + WINDOW.good + MISS_GRACE_MS)).toHaveLength(0)
+    const misses = g.sweep(1000 + WINDOW.good + MISS_GRACE_MS + 1)
+    expect(misses).toHaveLength(1)
+    expect(misses[0]).toMatchObject({ playerId: 'b', judge: 'miss' })
+    expect(g.players.get('b')!.ground).toEqual(['onion'])
+    expect(g.hit('b', 1100)).toEqual({ type: 'stray', playerId: 'b' }) // 已判過不能再判
+    expect(g.sweep(5000)).toHaveLength(2)
+    expect(g.players.get('a')!.combo).toBe(0)
+    expect(g.players.get('a')!.counts.miss).toBe(1)
+  })
+
+  it('不認識的玩家忽略；沒按的人 0 分；同分同分數；時間到結束', () => {
+    const g = new HotdogLogic(['a', 'b', 'c'], chart(1000))
+    expect(g.hit('ghost', 1000)).toBeNull()
+    g.hit('a', 1000)
+    g.hit('b', 1000)
+    expect(g.scores()).toEqual({ a: 300, b: 300, c: 0 })
+    expect(g.isOver(39.9, 40)).toBe(false)
+    expect(g.isOver(40, 40)).toBe(true)
+  })
+})
