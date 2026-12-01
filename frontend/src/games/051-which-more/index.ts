@@ -194,7 +194,7 @@ class WhichMore implements MiniGame {
 
 export default defineGame({
   gameId: '051-which-more',
-  thumbnail: '⚖️',
+  thumbnail: '👀',
   instructions: [
     '大螢幕左右兩邊各有一堆東西，只給你看 2.5 秒就蓋起來！',
     '用手機選「左邊多」或「右邊多」，偶爾會多一個「一樣多」',
