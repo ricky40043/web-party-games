@@ -339,7 +339,7 @@
       "difficulty": "easy",
       "mechanic": "綠燈時連打前進，紅燈時還在按就退回起點",
       "scaling": "平行跑道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "018-beat-drummer",
