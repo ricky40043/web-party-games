@@ -739,7 +739,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜手機讓彈珠滾過迷宮避開洞",
       "scaling": "每人一座迷宮",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "038-balance-tray",
