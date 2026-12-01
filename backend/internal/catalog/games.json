@@ -939,7 +939,7 @@
       "difficulty": "easy",
       "mechanic": "按下文字「顏色」而不是文字內容",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "048-math-sprint",
