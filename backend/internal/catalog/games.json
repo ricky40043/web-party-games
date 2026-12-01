@@ -1010,7 +1010,7 @@
       "controllerType": "multi-button",
       "minPlayers": 2,
       "maxPlayers": 8,
-      "duration": 40,
+      "duration": 50,
       "supportedModes": [
         "ffa",
         "practice"
