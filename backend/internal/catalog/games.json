@@ -699,7 +699,7 @@
       "difficulty": "easy",
       "mechanic": "配料跟著節拍落下，在正確拍點按下接住",
       "scaling": "同一首曲子同時演奏",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "036-sandwich-stack",
@@ -719,7 +719,7 @@
       "difficulty": "easy",
       "mechanic": "食材隨節拍滑過麵包上方，按下放上去",
       "scaling": "同一首曲子同時演奏",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "037-tilt-maze",
