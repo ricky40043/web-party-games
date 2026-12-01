@@ -59,7 +59,7 @@
       "difficulty": "easy",
       "mechanic": "左右兩鍵交替敲擊往下挖，挖到的礦石價值越高越好",
       "scaling": "每人一條礦坑，礦脈配置相同",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "004-robo-arm",
