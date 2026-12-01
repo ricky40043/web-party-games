@@ -679,7 +679,7 @@
       "difficulty": "normal",
       "mechanic": "跟著拍子揮動指揮棒，拍點越準樂團越整齊",
       "scaling": "同一首曲子同時演奏",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "035-hotdog-catch",
