@@ -97,6 +97,10 @@ interface GameResult {
 | `rhythm` | `RhythmPad.vue` | `beat` `{ lane }` |
 | `touchpad` | `Touchpad.vue` | 連續 `drag` `{ x, y, dx, dy }`、離散 `tap` `{ x, y, cell? }`；`mode: 'crank' | 'grid' | 'free'` |
 
+**連續輸入的心跳**：`InputSender` 在狀態非零時每 250ms 重送一次最新狀態，所以「500ms 沒收到輸入」不能拿來判斷玩家放開。
+搖桿／傾斜請以「最近一筆的值」為準（歸零時控制器會立刻送 0）；累計型輸入（crank 的 `angle`）請用「500ms 沒有實際增量」判斷停止。
+主畫面仍應在 `onPlayerDisconnected` 時把該玩家的連續狀態歸零。
+
 體感（`controllers/motion.ts`）：iOS 需使用者手勢內呼叫 `DeviceMotionEvent.requestPermission()`；
 非 Secure Context、未授權、不支援或玩家選擇「改用按鍵」時，自動切換觸控替代。開始前做方向校正，
 訊號經低通濾波，揮動／搖晃有門檻、冷卻時間與防重複觸發。揮動類遊戲會顯示「握牢手機、與旁人保持距離」。
