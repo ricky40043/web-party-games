@@ -779,7 +779,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜球場讓球滾進洞，桿數越少越好",
       "scaling": "每人一座球場",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "040-flashlight-hunt",
