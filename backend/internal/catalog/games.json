@@ -579,7 +579,7 @@
       "difficulty": "normal",
       "mechanic": "按住瞄準搖晃的準心、放開出手",
       "scaling": "每人一個鏢靶",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "030-firework",
