@@ -979,7 +979,7 @@
       "difficulty": "easy",
       "mechanic": "找出與剪影相符的圖形",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "050-flip-match",
@@ -1019,7 +1019,7 @@
       "difficulty": "easy",
       "mechanic": "估算兩邊哪一邊的物品比較多",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "052-scale-guess",
@@ -1039,7 +1039,7 @@
       "difficulty": "normal",
       "mechanic": "依天平提示推理哪個物品最重",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "053-rotate-fit",
