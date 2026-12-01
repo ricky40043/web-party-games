@@ -12,7 +12,8 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: process.env.BASE ?? 'http://localhost:8082',
-    trace: 'retain-on-failure',
+    // 不錄 trace：8 支手機長時間的 trace 會累積到數百 MB，曾經把磁碟塞滿
+    trace: 'off',
     actionTimeout: 5_000,
     screenshot: 'only-on-failure',
   },
