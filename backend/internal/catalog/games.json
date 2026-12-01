@@ -1079,7 +1079,7 @@
       "difficulty": "normal",
       "mechanic": "輸入上下左右指令帶角色走出迷宮",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "055-color-domination",
