@@ -1,0 +1,55 @@
+# 小遊戲開發 Agent 共同說明（P0 平行開發用）
+
+你在 `web-party-games` 的一個**獨立 git worktree** 裡工作（你目前的工作目錄）。其他 agent 同時在做別款遊戲，所以：
+
+## 只能動這些檔案
+- `frontend/src/games/<gameId>/`（`index.ts`、`logic.ts`、`logic.test.ts`，需要的話可以再加檔案）
+- `frontend/e2e/bots/<gameId>.ts`（Playwright 機器人，見下）
+- `backend/internal/catalog/games.json` 裡**你那一款**的 `"implementationStatus"`：完成後從 `"planned"` 改成 `"done"`（只改那一行）
+
+**不要**改 SDK、控制器、stores、views、其他遊戲、GAME_ROADMAP.md（由主控合併後統一產生）。
+如果你認為 SDK/控制器真的缺功能，先在遊戲資料夾內自己解決；解決不了就在最後回報裡寫清楚需要什麼，不要自己改共用程式。
+
+## 開工前先讀
+1. `GAME_SDK.md`、`CLAUDE.md`
+2. 範本：`frontend/src/games/001-mash-sprint/`（index.ts / logic.ts / logic.test.ts）與 `frontend/e2e/bots/001-mash-sprint.ts`
+3. SDK 型別 `frontend/src/sdk/types.ts`、繪圖工具 `frontend/src/sdk/draw.ts`、執行器 `frontend/src/sdk/runtime.ts`
+4. 你要用的控制器 `frontend/src/controllers/*.vue`（看它送出的 inputType / inputData）
+5. 目錄 `backend/internal/catalog/games.json` 裡你那款的 duration、controllerType、mechanic
+
+## 環境
+```bash
+export PATH=/opt/homebrew/bin:/usr/local/go/bin:$PATH
+# worktree 沒有 node_modules：用主專案的（symlink，不要 npm install）
+ln -s /Users/ricky/Desktop/web-party-games/frontend/node_modules frontend/node_modules
+cd frontend
+npx vitest run src/games/<gameId>    # 你的邏輯測試
+npx vitest run src/games/registry.test.ts   # 改成 done 之後，驗證定義與目錄一致
+npx vue-tsc --noEmit                 # 全專案型別檢查必須 0 錯誤
+```
+**不要**跑 Playwright、不要起伺服器（這台電腦同時有很多 agent，瀏覽器 E2E 由主控統一跑）。
+
+## 品質要求（不可妥協）
+- 完整玩法、勝負判定、`getResult()` 回傳每位名單內玩家的原始分數；2～8 人都要能玩（用 `ctx.players.length` 動態排版，`draw.lanes` / `draw.grid` 可用）
+- 規則與計分寫在 `logic.ts`（純邏輯、不碰 DOM），`logic.test.ts` 測規則、邊界、同分、結束條件
+- 時間判定用 `ctx.inputTime(input)`（伺服器時鐘 ms）而不是收到的時間，抵消網路延遲差異；遊戲時間用 `update(dt, now)` 的 `now`（秒）或 `ctx.gameTime()`
+- 一律透過 `ctx.after / ctx.setTimeout / ctx.addListener / ctx.requestFrame`，不得直接用 window 的版本
+- 時間到（`now >= ctx.duration`）或提早分出勝負時要結束：`getResult()` 回傳非 null（可順便呼叫 `ctx.end()`）
+- 連續輸入（搖桿、傾斜、拖曳）玩家斷線時 `onPlayerDisconnected` 要把該玩家的輸入歸零；超過 500ms 沒更新也視為放開
+- 用 `ctx.sendToPlayers(state, [playerId])` 在手機上顯示提示／個人狀態／按鈕（例如題目選項），注意頻率（同一人 ≥300ms 一次）
+- 體感遊戲（swing/shake/tilt）必須同時支援替代操作送來的輸入（`inputData.fallback: true`，力道可能是固定值）
+- 美術全部用 Canvas 自己畫（可用 emoji），1920×1080 座標；明亮、活潑；顯示倒數（`draw.timerBar`）、玩家顏色與名字
+- 不得使用任天堂或任何既有作品的角色、名稱、圖片、音效、關卡
+- 所有使用者看得到的文字用繁體中文
+
+## e2e 機器人 `frontend/e2e/bots/<gameId>.ts`
+匯出 `default async (page, index, host) => {}`：在手機頁面上反覆操作直到 `await roundOver(page)` 為 true。
+用 `tap(page, testId)` 送 pointerdown。控制器 testId：`btn-main`、`btn-<buttonId>`、`btn-hold`、`lane-<n>`、`cell-<n>`、`crank`、`freepad`、`joystick`、`btn-swing`（揮動替代）、`btn-shake`（搖晃替代）、`toggle-fallback`、`enable-motion`。
+體感遊戲的機器人要先點 `toggle-fallback` 改用按鍵（無頭瀏覽器沒有感測器，控制器通常已自動切換，存在時才點）。
+hold-release 需要 pointerdown 後再 `dispatchEvent('pointerup')`。機器人要讓不同 index 表現不同，最後名次才有差異。
+需要讀題目的遊戲（測驗類）可以讀 `page.getByTestId('controller-prompt')` 或直接亂猜——重點是流程能跑完。
+
+## 完成時
+1. `implementationStatus` 改 `done`，跑上面三個指令全過
+2. 在 worktree 裡 commit（只 add 你的檔案）：`git add frontend/src/games/<gameId> frontend/e2e/bots/<gameId>.ts backend/internal/catalog/games.json && git commit -m "feat(game): <編號> <名稱>"`，訊息最後加一行 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+3. 最後回報（繁體中文）：分支名稱、commit SHA、玩法摘要、計分方式、測試結果（實際輸出的通過數）、已知限制。不要宣稱沒有驗證過的事。
