@@ -1119,7 +1119,7 @@
       "difficulty": "normal",
       "mechanic": "滑動方塊還原圖片",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "057-constellation",
