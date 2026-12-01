@@ -61,3 +61,19 @@ func Sanitize(raw string) string {
 	}
 	return cleaned
 }
+
+// GenerateFor 用指定角色名稱產生「形容詞 + 角色」暱稱，讓名字和畫面上的角色一致
+func GenerateFor(character string, taken map[string]bool) string {
+	for attempt := 0; attempt < 60; attempt++ {
+		candidate := adjectives[rand.Intn(len(adjectives))] + character
+		if !taken[candidate] {
+			return candidate
+		}
+	}
+	for i := 2; ; i++ {
+		candidate := fmt.Sprintf("%s%s%d", adjectives[rand.Intn(len(adjectives))], character, i)
+		if !taken[candidate] {
+			return candidate
+		}
+	}
+}

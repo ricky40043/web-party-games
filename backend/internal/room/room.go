@@ -22,8 +22,14 @@ const (
 // Colors 玩家顏色（8 色，房內不可重複）
 var Colors = []string{"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 
-// Characters 原創角色（前端依 id 畫出對應造型）
+// Characters 原創角色（前端依 id 畫出對應造型，名稱與前端 players.ts 一致）
 var Characters = []string{"bunny", "bear", "cat", "frog", "fox", "penguin", "panda", "chick", "otter", "dino", "owl", "pig"}
+
+// CharacterNames 自動暱稱用的角色名稱
+var CharacterNames = map[string]string{
+	"bunny": "跳跳兔", "bear": "大熊", "cat": "喵喵", "frog": "呱呱", "fox": "小狐", "penguin": "企鵝",
+	"panda": "圓仔", "chick": "小雞", "otter": "水獺", "dino": "小恐龍", "owl": "貓頭鷹", "pig": "小豬",
+}
 
 // Player 玩家
 type Player struct {

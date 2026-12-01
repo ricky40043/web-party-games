@@ -82,3 +82,17 @@ func TestNewRoomPlaylistIsEmptyArrayNotNull(t *testing.T) {
 		t.Fatal("playlist 必須是空陣列，nil 會序列化成 null 讓前端整頁掛掉")
 	}
 }
+
+func TestAutoNameMatchesCharacter(t *testing.T) {
+	s := NewService(8, 6)
+	r := s.Create("")
+	r.Lock()
+	defer r.Unlock()
+	for i := 0; i < 8; i++ {
+		p, _ := s.AddPlayer(r, "", "")
+		label := CharacterNames[p.Character]
+		if len([]rune(p.Name)) < len([]rune(label)) || string([]rune(p.Name)[len([]rune(p.Name))-len([]rune(label)):]) != label {
+			t.Fatalf("自動暱稱 %q 應以角色名 %q 結尾", p.Name, label)
+		}
+	}
+}

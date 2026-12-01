@@ -111,12 +111,14 @@ func (s *Service) AddPlayer(r *Room, requestedName, connID string) (*Player, err
 		taken[p.Name] = true
 	}
 	name := names.Sanitize(requestedName)
+	character := Characters[rand.Intn(len(Characters))]
 	avatar := names.RandomAvatar()
 	if name == "" {
 		if r.Settings.RequireNickname {
 			return nil, ErrNameRequired
 		}
-		name, avatar = names.Generate(taken)
+		// 名字跟著角色取，畫面上的「慵懶的水獺」就真的是水獺
+		name = names.GenerateFor(CharacterNames[character], taken)
 	} else if taken[name] {
 		return nil, ErrNameTaken
 	}
@@ -127,7 +129,7 @@ func (s *Service) AddPlayer(r *Room, requestedName, connID string) (*Player, err
 		Name:      name,
 		Avatar:    avatar,
 		Color:     r.FreeColor(),
-		Character: Characters[rand.Intn(len(Characters))],
+		Character: character,
 		Connected: true,
 		ConnID:    connID,
 		JoinedAt:  time.Now(),
