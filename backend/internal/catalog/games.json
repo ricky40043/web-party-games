@@ -39,7 +39,7 @@
       "difficulty": "easy",
       "mechanic": "浮標出現「！」瞬間按下收竿，太早按會嚇跑魚",
       "scaling": "平行釣竿，5 輪比反應時間",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "003-mining-race",
