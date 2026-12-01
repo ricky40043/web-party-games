@@ -919,7 +919,7 @@
       "difficulty": "normal",
       "mechanic": "依規則在 3×3 方格填入缺少的數字",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "047-stroop-color",
@@ -939,7 +939,7 @@
       "difficulty": "easy",
       "mechanic": "按下文字「顏色」而不是文字內容",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "048-math-sprint",
@@ -959,7 +959,7 @@
       "difficulty": "easy",
       "mechanic": "快速心算選出正確答案",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "049-shadow-match",
