@@ -179,7 +179,7 @@
       "difficulty": "normal",
       "mechanic": "比對左右兩張圖，在手機格子上點出不同的位置",
       "scaling": "同題同時作答，點錯暫停 2 秒",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "010-quick-quiz",
