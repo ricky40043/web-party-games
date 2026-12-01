@@ -219,7 +219,7 @@
       "difficulty": "easy",
       "mechanic": "連打幫氣球打氣到目標大小就停手，打爆歸零",
       "scaling": "每人一顆氣球",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "012-quick-draw",
@@ -339,7 +339,7 @@
       "difficulty": "easy",
       "mechanic": "綠燈時連打前進，紅燈時還在按就退回起點",
       "scaling": "平行跑道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "018-beat-drummer",
@@ -459,7 +459,7 @@
       "difficulty": "easy",
       "mechanic": "碼錶中途會隱藏，在心中數到目標秒數時按下",
       "scaling": "同時進行 3 輪",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "024-flash-count",
