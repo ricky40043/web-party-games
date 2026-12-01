@@ -1019,7 +1019,7 @@
       "difficulty": "easy",
       "mechanic": "估算兩邊哪一邊的物品比較多",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "052-scale-guess",
