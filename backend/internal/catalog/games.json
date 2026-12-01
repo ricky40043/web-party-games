@@ -559,7 +559,7 @@
       "difficulty": "normal",
       "mechanic": "揮動手機投籃，力道決定弧線",
       "scaling": "每人一個籃框",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "029-dart-throw",
