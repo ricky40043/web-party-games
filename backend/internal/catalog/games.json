@@ -859,7 +859,7 @@
       "difficulty": "easy",
       "mechanic": "刮開卡片找出指定圖案，先找到者勝",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "044-fruit-slice",
