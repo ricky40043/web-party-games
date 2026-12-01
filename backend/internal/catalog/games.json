@@ -1050,7 +1050,7 @@
       "controllerType": "touchpad",
       "minPlayers": 2,
       "maxPlayers": 8,
-      "duration": 45,
+      "duration": 60,
       "supportedModes": [
         "ffa",
         "practice"
