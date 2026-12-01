@@ -979,7 +979,7 @@
       "difficulty": "easy",
       "mechanic": "找出與剪影相符的圖形",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "050-flip-match",
