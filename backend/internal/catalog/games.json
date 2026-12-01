@@ -319,7 +319,7 @@
       "difficulty": "normal",
       "mechanic": "在方塊左右移動時按下放置，對不準的部分會被切掉",
       "scaling": "每人一座塔，比高度",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "017-red-light",
@@ -519,7 +519,7 @@
       "difficulty": "normal",
       "mechanic": "繩子轉到腳下時按跳，速度逐漸變快，最後留下者勝",
       "scaling": "全員同一條繩子",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "027-whack-mole",
@@ -599,7 +599,7 @@
       "difficulty": "easy",
       "mechanic": "煙火升到最高點時按下引爆，越準越漂亮",
       "scaling": "平行發射台",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "031-radish-pull",
