@@ -539,7 +539,7 @@
       "difficulty": "easy",
       "mechanic": "九宮格按鍵對應地洞，打中冒出的地鼠",
       "scaling": "每人一塊地鼠板",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "028-basket-shot",
