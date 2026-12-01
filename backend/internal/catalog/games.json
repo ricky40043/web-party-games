@@ -259,7 +259,7 @@
       "difficulty": "normal",
       "mechanic": "左右切換位置砍樹，避開掉下來的樹枝",
       "scaling": "每人一棵樹，砍越多越好",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "014-pancake-flip",
