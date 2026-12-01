@@ -53,3 +53,12 @@ hold-release 需要 pointerdown 後再 `dispatchEvent('pointerup')`。機器人�
 1. `implementationStatus` 改 `done`，跑上面三個指令全過
 2. 在 worktree 裡 commit（只 add 你的檔案）：`git add frontend/src/games/<gameId> frontend/e2e/bots/<gameId>.ts backend/internal/catalog/games.json && git commit -m "feat(game): <編號> <名稱>"`，訊息最後加一行 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 3. 最後回報（繁體中文）：分支名稱、commit SHA、玩法摘要、計分方式、測試結果（實際輸出的通過數）、已知限制。不要宣稱沒有驗證過的事。
+
+## P0 累積的經驗（P1 起必讀）
+- **連續輸入的心跳**：控制器在狀態非零時每 250ms 重送最新值，所以不能用「500ms 沒收到」判斷放開。搖桿／傾斜以最近一筆的值為準（放開時會立刻送 0）；累計型（crank 的 angle）用「500ms 沒有實際增量」判斷停止。斷線時一律歸零。
+- **傾斜（tilt）**：送連續 `tilt` `{x, y}`，範圍 -1..1，y 往前傾（遠離自己）為正。沒有感測器或玩家選按鍵時，控制器自動換成虛擬搖桿，送出的一樣是 `tilt`（testId `joystick`）。
+- **觸控板 free 模式**：連續 `drag` `{x, y, down}`（0..1 正規化座標，down=1 表示手指按著）與離散 `tap` `{x, y}`。grid 模式的 rows/cols 可以用 `sendToPlayers({ rows, cols })` 每題改。
+- **節奏控制器** 可用 `controller.buttons` 給每條軌道 label 與 color。
+- **時長要算得進去**：題數 × 每題時間若超過 games.json 的 duration，不要自己在 create 裡偷改 `ctx.duration`，在回報裡寫「需要把 duration 改成 N 秒」，主控會改目錄（伺服器的作廢期限依目錄計算）。
+- **機器人**：`tap()` 已內建 1 秒逾時；自己寫 `dispatchEvent`／`mouse` 操作時也要能在按鈕消失後結束（全域 actionTimeout 5 秒）。拖曳搖桿可對 `joystick` 元素派發 `pointerdown`/`pointermove`/`pointerup`（帶 clientX/clientY、pointerId、`pointerType:'touch'`）。
+- **磁碟空間**：這台電腦空間很少。不要產生大檔、不要 npm install、不要跑瀏覽器。
