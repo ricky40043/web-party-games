@@ -919,7 +919,7 @@
       "difficulty": "normal",
       "mechanic": "依規則在 3×3 方格填入缺少的數字",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "047-stroop-color",
