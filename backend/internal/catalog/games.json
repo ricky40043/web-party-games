@@ -899,7 +899,7 @@
       "difficulty": "easy",
       "mechanic": "點選格子交換拼圖塊，先拼完者勝",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "046-mini-logic",
