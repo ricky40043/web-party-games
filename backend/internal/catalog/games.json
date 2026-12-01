@@ -839,7 +839,7 @@
       "difficulty": "easy",
       "mechanic": "照著提示圖形在手機上畫線，越接近原圖越高分",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "043-scratch-card",
@@ -859,7 +859,7 @@
       "difficulty": "easy",
       "mechanic": "刮開卡片找出指定圖案，先找到者勝",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "044-fruit-slice",
@@ -879,7 +879,7 @@
       "difficulty": "easy",
       "mechanic": "在手機上劃線切開大螢幕飛出的水果，避開炸彈",
       "scaling": "每人一個果盤",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "045-jigsaw-rush",
