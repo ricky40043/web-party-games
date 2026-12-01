@@ -839,7 +839,7 @@
       "difficulty": "easy",
       "mechanic": "照著提示圖形在手機上畫線，越接近原圖越高分",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "043-scratch-card",
