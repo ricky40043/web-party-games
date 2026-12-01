@@ -1,0 +1,64 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ServerClock } from './clock'
+import { InputSender } from './input'
+import { seededRandom } from './random'
+
+describe('InputSender', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  it('離散事件立即送、序號遞增、帶齊協定欄位', () => {
+    const sent: any[] = []
+    const s = new InputSender('g', 'r', (_t, d) => sent.push(d))
+    s.discrete('press')
+    s.discrete('press', { id: 'a' })
+    expect(sent.map((d) => d.sequenceNumber)).toEqual([1, 2])
+    expect(sent[1]).toMatchObject({ gameId: 'g', roundId: 'r', inputType: 'press', continuous: false, inputData: { id: 'a' } })
+    expect(typeof sent[0].timestamp).toBe('number')
+  })
+
+  it('連續輸入以 25Hz 合併，只送最新狀態', () => {
+    const sent: any[] = []
+    const s = new InputSender('g', 'r', (_t, d) => sent.push(d))
+    for (let i = 0; i < 100; i++) s.continuous('axis', { x: i / 100, y: 0 }) // 一瞬間 100 筆
+    vi.advanceTimersByTime(40)
+    expect(sent).toHaveLength(1)
+    expect(sent[0].inputData.x).toBe(0.99)
+    vi.advanceTimersByTime(1000) // 狀態沒變：只有 250ms 心跳
+    expect(sent.length).toBeLessThanOrEqual(6)
+    s.stop()
+    const n = sent.length
+    vi.advanceTimersByTime(1000)
+    expect(sent).toHaveLength(n)
+  })
+
+  it('歸零後不再送心跳', () => {
+    const sent: any[] = []
+    const s = new InputSender('g', 'r', (_t, d) => sent.push(d))
+    s.continuous('axis', { x: 0, y: 0 })
+    vi.advanceTimersByTime(40)
+    const n = sent.length
+    vi.advanceTimersByTime(2000)
+    expect(sent).toHaveLength(n)
+    s.stop()
+  })
+})
+
+describe('ServerClock', () => {
+  it('以 RTT 最小的樣本估 offset', () => {
+    const c = new ServerClock()
+    c.addSample(1000, 5100, 1200) // rtt 200
+    c.addSample(2000, 6020, 2040) // rtt 40 → offset = 6020+20-2040 = 4000
+    expect(c.offset).toBe(4000)
+    expect(c.now(3000)).toBe(7000)
+  })
+})
+
+describe('seededRandom', () => {
+  it('同種子同序列', () => {
+    const a = seededRandom('abc')
+    const b = seededRandom('abc')
+    expect([a(), a(), a()]).toEqual([b(), b(), b()])
+    expect(seededRandom('x')()).not.toBe(seededRandom('y')())
+  })
+})

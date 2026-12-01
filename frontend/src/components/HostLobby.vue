@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoomStore, type Settings } from '@/stores/room'
+import { useSocketStore } from '@/stores/socket'
+import GamePicker from './GamePicker.vue'
+import PlayerChip from './PlayerChip.vue'
+import QRCodeDisplay from './QRCodeDisplay.vue'
+
+const room = useRoomStore()
+const socket = useSocketStore()
+const connected = computed(() => room.players.filter((p) => p.connected))
+const allReady = computed(() => connected.value.length >= 2 && connected.value.every((p) => p.ready))
+const settings = computed(() => room.settings!)
+
+const update = (patch: Partial<Settings>) => socket.sendOrWarn('UPDATE_SETTINGS', patch as Record<string, unknown>)
+const start = (force = false) => socket.sendOrWarn('START_MATCH', { force })
+const kick = (id: string, name: string) => confirm(`要把「${name}」請出房間嗎？`) && socket.sendOrWarn('KICK_PLAYER', { playerId: id })
+const canStart = computed(
+  () => connected.value.length >= 2 && (settings.value.selectionMode === 'random' || (settings.value.playlist?.length ?? 0) > 0),
+)
+</script>
+
+<template>
+  <main class="grid h-[100dvh] grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,26rem)] gap-5 overflow-hidden p-5">
+    <section class="card flex flex-col items-center gap-4 text-center">
+      <h1 class="text-2xl font-black">🎉 掃碼加入</h1>
+      <QRCodeDisplay :value="room.snapshot?.joinUrl ?? ''" :size="300" class="w-full max-w-[16rem]" />
+      <div>
+        <div class="text-sm text-white/60">房號</div>
+        <div data-testid="room-id" class="text-5xl font-black tracking-[0.25em] text-party-300">{{ room.roomId }}</div>
+      </div>
+      <p class="break-all text-xs text-white/50">{{ room.snapshot?.joinUrl }}</p>
+      <button class="btn-ghost mt-auto w-full text-sm" @click="socket.leaveRoom()">關閉房間</button>
+    </section>
+
+    <section class="card flex min-h-0 flex-col">
+      <div class="flex items-baseline justify-between">
+        <h2 class="text-2xl font-black">玩家 {{ room.players.length }} / 8</h2>
+        <span class="text-sm text-white/60">主持人不算玩家，想玩請用手機加入</span>
+      </div>
+      <div class="mt-4 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto" data-testid="lobby-players">
+        <div v-for="p in room.players" :key="p.id" class="flex items-center justify-between gap-2 rounded-2xl bg-black/20 p-3">
+          <PlayerChip :player="p" show-ready />
+          <button class="shrink-0 rounded-full bg-white/10 px-2 py-1 text-xs text-rose-200" @click="kick(p.id, p.name)">踢除</button>
+        </div>
+        <div v-if="!room.players.length" class="col-span-2 py-16 text-center text-white/50">等玩家掃碼加入…</div>
+      </div>
+      <div class="mt-4 flex flex-col gap-2">
+        <button data-testid="start-match" class="btn-primary py-4 text-2xl" :disabled="!canStart || !allReady" @click="start(false)">
+          {{ connected.length < 2 ? '至少要 2 位玩家' : allReady ? '開始派對！' : '等大家按「準備」…' }}
+        </button>
+        <button v-if="canStart && !allReady" data-testid="force-start" class="btn-ghost py-2 text-sm" @click="start(true)">不等了，直接開始</button>
+      </div>
+    </section>
+
+    <section class="card flex min-h-0 flex-col gap-3">
+      <h2 class="text-2xl font-black">🎮 遊戲選單</h2>
+      <div class="flex flex-wrap gap-3 text-sm">
+        <label class="flex items-center gap-2"><input type="checkbox" :checked="settings.practice" @change="update({ practice: !settings.practice })" />預設先試玩</label>
+        <label class="flex items-center gap-2"><input type="checkbox" :checked="settings.intro" @change="update({ intro: !settings.intro })" />玩法說明動畫</label>
+        <label class="flex items-center gap-2"><input type="checkbox" :checked="settings.requireNickname" @change="update({ requireNickname: !settings.requireNickname })" />要求取名</label>
+      </div>
+      <GamePicker class="min-h-0 flex-1" :settings="settings" :player-count="connected.length" @update="update" />
+    </section>
+  </main>
+</template>

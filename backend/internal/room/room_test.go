@@ -75,3 +75,10 @@ func TestRequireNickname(t *testing.T) {
 		t.Fatal("要求取名時空名字應失敗")
 	}
 }
+
+func TestNewRoomPlaylistIsEmptyArrayNotNull(t *testing.T) {
+	r := NewService(8, 6).Create("")
+	if r.Settings.Playlist == nil {
+		t.Fatal("playlist 必須是空陣列，nil 會序列化成 null 讓前端整頁掛掉")
+	}
+}

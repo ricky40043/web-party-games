@@ -19,7 +19,7 @@
       "difficulty": "easy",
       "mechanic": "狂按按鈕讓角色往終點衝，先到或跑最遠者勝",
       "scaling": "平行跑道，每人一條",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "002-quick-fishing",

@@ -54,7 +54,7 @@ func (s *Service) Create(hostName string) *Room {
 		Players:       make(map[string]*Player),
 		Kicked:        make(map[string]bool),
 		Status:        StatusLobby,
-		Settings:      Settings{SelectionMode: "random", Rounds: 5, Practice: true, Intro: true},
+		Settings:      Settings{SelectionMode: "random", Playlist: []string{}, Rounds: 5, Practice: true, Intro: true},
 		CreatedAt:     now,
 		LastActivity:  now,
 	}

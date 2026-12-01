@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #app { @apply h-full; }
+  body {
+    @apply bg-[#1b1340] text-white antialiased;
+    overscroll-behavior: none;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-2xl px-5 py-3 text-base font-bold
+           transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100;
+  }
+  .btn-primary { @apply btn bg-party-400 text-[#2a1a00] shadow-lg shadow-party-500/30 hover:bg-party-300; }
+  .btn-blue { @apply btn bg-sky2-400 text-[#00263a] shadow-lg shadow-sky2-500/30 hover:brightness-110; }
+  .btn-ghost { @apply btn border border-white/20 bg-white/10 text-white hover:bg-white/20; }
+  .card { @apply rounded-3xl border border-white/10 bg-white/10 p-5 backdrop-blur; }
+  .field {
+    @apply w-full rounded-2xl border border-white/20 bg-black/20 px-4 py-3 text-base text-white outline-none
+           placeholder:text-white/40 focus:border-party-400 focus:ring-2 focus:ring-party-400/30;
+  }
+  .party-bg {
+    background:
+      radial-gradient(50rem 30rem at 10% -10%, rgba(255, 193, 46, 0.25), transparent 60%),
+      radial-gradient(45rem 30rem at 95% 0%, rgba(76, 201, 240, 0.25), transparent 60%),
+      radial-gradient(60rem 40rem at 50% 120%, rgba(255, 92, 168, 0.22), transparent 60%),
+      #1b1340;
+  }
+  /* 手機控制器：禁止捲動、縮放、長按選字與系統手勢，避免誤觸 */
+  .pad-surface {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

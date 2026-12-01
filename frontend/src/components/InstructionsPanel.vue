@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { catalogById, difficultyLabel } from '@/catalog'
+import type { ResolvedGame } from '@/sdk/types'
+import type { RoundView } from '@/stores/room'
+import ControllerIcon from './ControllerIcon.vue'
+
+const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean }>()
+const emit = defineEmits<{ begin: [practice: boolean]; skip: [] }>()
+const meta = computed(() => catalogById[props.round.gameId])
+// 玩法說明動畫：步驟逐條出現
+const shown = ref(0)
+let t: ReturnType<typeof setInterval> | undefined
+onBeforeUnmount(() => clearInterval(t))
+watch(
+  () => [props.round.gameId, props.game] as const,
+  () => {
+    clearInterval(t)
+    shown.value = props.intro ? 0 : 99
+    if (!props.intro) return
+    const steps = props.game?.instructions.length ?? 0
+    let i = 0
+    t = setInterval(() => {
+      shown.value = ++i
+      if (i >= steps) clearInterval(t)
+    }, 900)
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <div class="absolute inset-0 flex items-center justify-center bg-[#1b1340]/90 p-[3%]" data-testid="instructions">
+    <div class="grid w-full max-w-[85%] grid-cols-[1fr_auto] gap-[4%] rounded-[2rem] bg-white/10 p-[3%] shadow-2xl">
+      <div>
+        <div class="text-xl font-bold text-party-300">第 {{ round.index + 1 }} / {{ round.total }} 款</div>
+        <h1 class="mt-1 flex items-center gap-4 text-6xl font-black">
+          <span>{{ game?.thumbnail }}</span><span data-testid="game-title">{{ meta?.name }}</span>
+        </h1>
+        <p class="mt-3 text-2xl text-white/80">{{ meta?.mechanic }}</p>
+        <ol class="mt-6 space-y-3 text-2xl font-bold">
+          <li v-for="(s, i) in game?.instructions ?? []" :key="i" class="flex gap-3 transition-all duration-500" :class="i < shown ? 'opacity-100' : 'translate-y-2 opacity-0'">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-party-400 text-black">{{ i + 1 }}</span>
+            <span>{{ s }}</span>
+          </li>
+        </ol>
+        <div class="mt-6 flex gap-4 text-lg text-white/70">
+          <span>⏱ {{ meta?.duration }} 秒</span><span>難度：{{ meta ? difficultyLabel[meta.difficulty] : '' }}</span>
+          <span v-if="round.practiceRun">已試玩 {{ round.practiceRun }} 次</span>
+        </div>
+        <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>
+      </div>
+      <div class="flex flex-col items-center justify-between gap-6">
+        <ControllerIcon v-if="meta" :type="meta.controllerType" :animate="intro" />
+        <div class="flex w-64 flex-col gap-3">
+          <button data-testid="begin-practice" class="btn py-4 text-2xl" :class="practiceDefault && !round.practiceRun ? 'bg-party-400 text-black' : 'bg-white/15'" @click="emit('begin', true)">
+            🧪 試玩一次
+          </button>
+          <button data-testid="begin-round" class="btn py-4 text-2xl" :class="practiceDefault && !round.practiceRun ? 'bg-white/15' : 'bg-party-400 text-black'" @click="emit('begin', false)">
+            ▶ 正式開始
+          </button>
+          <button class="btn-ghost py-2 text-base" data-testid="skip-game" @click="emit('skip')">跳過這款</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

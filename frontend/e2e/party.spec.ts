@@ -1,0 +1,54 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { expect, test } from '@playwright/test'
+import { createParty, hostLatency, startWithPlaylist, type Bot } from './helpers'
+
+/**
+ * 端到端：1 個主畫面 + N 支手機，依序玩完 GAMES 指定的遊戲（預設：e2e/bots 底下有機器人的所有遊戲）。
+ *   GAMES=001-mash-sprint,002-quick-fishing PLAYERS=8 npx playwright test
+ */
+const botDir = join(dirname(fileURLToPath(import.meta.url)), 'bots')
+const allBots = readdirSync(botDir)
+  .filter((f) => f.endsWith('.ts'))
+  .map((f) => f.replace(/\.ts$/, ''))
+  .sort()
+const games = (process.env.GAMES?.split(',') ?? allBots).filter((g) => existsSync(join(botDir, `${g}.ts`)))
+const N = Number(process.env.PLAYERS ?? 8)
+
+test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browser }) => {
+  test.setTimeout(120_000 + games.length * 120_000)
+  const party = await createParty(browser, N)
+  const { host, players } = party
+  await startWithPlaylist(party, games)
+
+  for (const [gi, gameId] of games.entries()) {
+    const bot = (await import(`./bots/${gameId}.ts`)).default as Bot
+    await expect(host.getByTestId('instructions')).toBeVisible()
+    for (const p of players) await expect(p.getByTestId('player-game-title')).toBeVisible()
+    await host.getByTestId('begin-round').click()
+    await expect(host.getByTestId('countdown')).toBeVisible()
+    await Promise.all(players.map((p, i) => bot(p, i, host)))
+    await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 120_000 }).catch(async (err) => {
+      await host.screenshot({ path: `test-results/stuck-${gameId}.png` })
+      console.log('[卡住時的主畫面狀態]', await host.evaluate(() => document.querySelector('[data-testid=stage]')?.textContent?.slice(0, 300)))
+      throw err
+    })
+    const rows = await host.getByTestId('round-results').locator('li').count()
+    expect(rows).toBe(N)
+    const lat = await hostLatency(host)
+    console.log(`[${gameId}] 輸入延遲 n=${lat?.n} p50=${lat?.p50?.toFixed(1)}ms p95=${lat?.p95?.toFixed(1)}ms p99=${lat?.p99?.toFixed(1)}ms`)
+    for (const p of players) await expect(p.getByTestId('player-result')).toBeVisible()
+    await host.getByTestId('next-round').click()
+    if (gi === games.length - 1) await expect(host.getByTestId('final')).toBeVisible()
+  }
+
+  // 總分 = 各款 Party Score 加總，排行榜要有 N 人
+  await expect(host.getByTestId('standings').locator('li')).toHaveCount(N)
+  for (const p of players) await expect(p.getByTestId('final')).toBeVisible()
+
+  // 同一批人再玩一局：回到第一款的說明
+  await host.getByTestId('rematch').click()
+  await expect(host.getByTestId('instructions')).toBeVisible()
+  for (const c of party.contexts) await c.close()
+})

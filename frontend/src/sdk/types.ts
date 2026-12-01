@@ -1,0 +1,152 @@
+import type { CatalogEntry, ControllerType } from '@/catalog'
+
+/** 本回合的一位玩家（順序固定，可當車道編號） */
+export interface RosterPlayer {
+  id: string
+  name: string
+  avatar: string
+  color: string // 顏色 id，例如 red
+  hex: string // 對應的色碼
+  character: string
+  emoji: string // 角色 emoji
+}
+
+/** 主畫面收到的一則玩家輸入（已通過伺服器驗證） */
+export interface PlayerInput<T = any> {
+  playerId: string
+  gameId: string
+  roundId: string
+  sequenceNumber: number
+  timestamp: number // 玩家端換算成伺服器時鐘的毫秒
+  serverTs: number // 伺服器收到的時間
+  inputType: string
+  continuous: boolean
+  inputData: T
+}
+
+export interface GameResult {
+  /** 每位名單內玩家的原始分數；缺的人視為最差 */
+  scores: Record<string, number>
+  lowerIsBetter?: boolean
+  /** 團隊遊戲：playerId → teamId */
+  teams?: Record<string, string>
+  /** 結果畫面顯示用，例如「12.3 m」 */
+  details?: Record<string, string>
+}
+
+export interface MiniGame {
+  initialize(): void | Promise<void>
+  loadAssets?(): Promise<void>
+  start(): void
+  onPlayerInput(input: PlayerInput): void
+  /** dt：秒；now：遊戲時間（秒，暫停時不前進） */
+  update(dt: number, now: number): void
+  pause(): void
+  resume(): void
+  onPlayerDisconnected(playerId: string): void
+  onPlayerReconnected?(playerId: string): void
+  getResult(): GameResult | null
+  destroy(): void
+}
+
+/** 手機控制器設定。主畫面可在遊戲中用 ctx.sendToPlayers 覆寫部分欄位 */
+export interface ControllerButton {
+  id: string
+  label: string
+  color?: string
+  /** 選填：小字說明 */
+  hint?: string
+}
+
+export interface ControllerConfig {
+  type: ControllerType
+  /** single-button / hold-release 的按鈕文字 */
+  label?: string
+  /** multi-button 的按鈕 */
+  buttons?: ControllerButton[]
+  /** multi-button 的欄數 */
+  columns?: number
+  /** touchpad 模式 */
+  mode?: 'crank' | 'grid' | 'free'
+  rows?: number
+  cols?: number
+  /** rhythm 的軌道數 */
+  lanes?: number
+  /** swing：要偵測的方向（預設 down） */
+  swingDirection?: 'down' | 'up' | 'any'
+  /** joystick：是否顯示動作鍵 */
+  actionButton?: string
+  /** 揮動類遊戲顯示安全提示 */
+  safetyNotice?: boolean
+}
+
+/** CONTROLLER_STATE：主畫面送給手機的即時狀態（由遊戲自訂，以下是控制器認得的欄位） */
+export interface ControllerState {
+  prompt?: string
+  buttons?: ControllerButton[]
+  locked?: boolean
+  /** 個人即時分數或狀態文字 */
+  score?: string
+  /** 只讓某些按鈕可按 */
+  enabled?: string[]
+  /** touchpad grid 的格子數 */
+  rows?: number
+  cols?: number
+  [key: string]: unknown
+}
+
+export interface GameDefinition {
+  gameId: string
+  instructions: string[]
+  thumbnail: string
+  controller: ControllerConfig
+  scoring: { lowerIsBetter?: boolean; unit?: string }
+  create: (ctx: GameContext) => MiniGame
+}
+
+export type ResolvedGame = GameDefinition & { meta: CatalogEntry }
+
+export interface Canvas2D {
+  canvas: HTMLCanvasElement
+  g: CanvasRenderingContext2D
+  width: number // 1920
+  height: number // 1080
+}
+
+export interface GameAudio {
+  beep(freq: number, duration?: number, type?: OscillatorType, volume?: number): void
+  hit(): void
+  success(): void
+  fail(): void
+  tick(): void
+  whoosh(): void
+}
+
+export interface GameContext {
+  readonly gameId: string
+  readonly roundId: string
+  readonly practice: boolean
+  readonly players: RosterPlayer[]
+  readonly stage: HTMLElement
+  duration: number
+  readonly random: () => number
+  /** 依 id 取玩家 */
+  player(id: string): RosterPlayer | undefined
+  /** 輸入發生的時間（伺服器時鐘 ms）；用戶端時間不可信時退回 serverTs */
+  inputTime(input: PlayerInput): number
+  /** 伺服器時鐘的現在（ms） */
+  now(): number
+  /** 遊戲時間（秒，暫停不前進） */
+  gameTime(): number
+  createCanvas(): Canvas2D
+  sendToPlayers(state: ControllerState, targets?: string[]): void
+  /** 遊戲時間 sec 秒後執行（暫停時也暫停），destroy 時自動取消 */
+  after(sec: number, fn: () => void): () => void
+  setTimeout(fn: () => void, ms: number): number
+  setInterval(fn: () => void, ms: number): number
+  addListener<K extends keyof WindowEventMap>(target: EventTarget, type: K | string, fn: (e: any) => void): void
+  requestFrame(fn: (t: number) => void): number
+  readonly audio: GameAudio
+  /** 遊戲提早結束（之後 getResult 會被讀取） */
+  end(): void
+}
