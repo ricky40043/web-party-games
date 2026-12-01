@@ -419,7 +419,7 @@
       "difficulty": "easy",
       "mechanic": "搖晃汽水累積壓力，在爆掉前停在最高的安全區",
       "scaling": "每人一瓶",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "022-snowball-roll",
