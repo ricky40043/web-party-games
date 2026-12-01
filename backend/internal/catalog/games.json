@@ -79,7 +79,7 @@
       "difficulty": "normal",
       "mechanic": "搖晃手機（或連打）對抗越來越強的機械手臂，撐越久越好",
       "scaling": "每人各自對抗一台機械手臂",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "005-hammer-nails",
