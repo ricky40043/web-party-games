@@ -94,7 +94,7 @@ interface GameResult {
 | `tilt` | `TiltController.vue` | 連續 `tilt` `{ x: -1..1, y: -1..1 }`；替代：虛擬搖桿 |
 | `joystick` | `Joystick.vue` | 連續 `axis` `{ x, y }`＋按鈕 `press` `{ id: 'a' }` |
 | `hold-release` | `HoldRelease.vue` | `press` / `release` |
-| `rhythm` | `RhythmPad.vue` | `beat` `{ lane }` |
+| `rhythm` | `RhythmPad.vue` | `beat` `{ lane }`；`controller.buttons` 可給每條軌道的 label 與 color（例如 🔪、↑） |
 | `touchpad` | `Touchpad.vue` | 連續 `drag` `{ x, y, dx, dy }`、離散 `tap` `{ x, y, cell? }`；`mode: 'crank' | 'grid' | 'free'` |
 
 **連續輸入的心跳**：`InputSender` 在狀態非零時每 250ms 重送一次最新狀態，所以「500ms 沒收到輸入」不能拿來判斷玩家放開。
