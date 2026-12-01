@@ -959,7 +959,7 @@
       "difficulty": "easy",
       "mechanic": "快速心算選出正確答案",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "049-shadow-match",
