@@ -49,7 +49,8 @@ export async function startWithPlaylist(party: Party, gameIds: string[]) {
 
 /** 對元素送 pointerdown（手機控制器都用 pointer events） */
 export async function tap(page: Page, testId: string) {
-  await page.getByTestId(testId).dispatchEvent('pointerdown', { pointerId: 1, isPrimary: true, button: 0 })
+  // 回合一結束按鈕就會消失；dispatchEvent 預設會無限等元素出現，機器人迴圈就永遠卡住
+  await page.getByTestId(testId).dispatchEvent('pointerdown', { pointerId: 1, isPrimary: true, button: 0 }, { timeout: 1000 })
 }
 
 /** 這一款在這支手機上結束了沒（頁面關掉或出錯也當作結束，避免機器人迴圈卡住） */

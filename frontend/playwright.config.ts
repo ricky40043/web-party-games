@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE ?? 'http://localhost:8082',
     trace: 'retain-on-failure',
+    actionTimeout: 5_000,
     screenshot: 'only-on-failure',
   },
 })
