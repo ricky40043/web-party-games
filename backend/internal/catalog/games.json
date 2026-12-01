@@ -599,7 +599,7 @@
       "difficulty": "easy",
       "mechanic": "煙火升到最高點時按下引爆，越準越漂亮",
       "scaling": "平行發射台",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "031-radish-pull",
