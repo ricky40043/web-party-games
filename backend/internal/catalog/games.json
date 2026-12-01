@@ -219,7 +219,7 @@
       "difficulty": "easy",
       "mechanic": "連打幫氣球打氣到目標大小就停手，打爆歸零",
       "scaling": "每人一顆氣球",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "012-quick-draw",
