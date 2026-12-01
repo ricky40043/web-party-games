@@ -499,7 +499,7 @@
       "difficulty": "normal",
       "mechanic": "記住燈號亮起的順序並依序按出，越來越長",
       "scaling": "淘汰制，同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "026-jump-rope",
