@@ -99,7 +99,7 @@
       "difficulty": "normal",
       "mechanic": "揮動手機當槌子，把釘子剛好敲平；力道太大會敲彎",
       "scaling": "每人一塊木板，比敲平的釘子數",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "006-power-generator",
