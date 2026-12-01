@@ -1159,7 +1159,7 @@
       "difficulty": "easy",
       "mechanic": "拖動滑桿猜商品價格，最接近者勝",
       "scaling": "同題同時作答",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "059-ice-push",
