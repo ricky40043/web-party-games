@@ -659,7 +659,7 @@
       "difficulty": "easy",
       "mechanic": "跟著畫面提示按出上下左右舞步",
       "scaling": "同一首曲子同時演奏",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "034-conductor",
