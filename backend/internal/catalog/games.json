@@ -359,7 +359,7 @@
       "difficulty": "easy",
       "mechanic": "跟著節拍在正確時機敲鼓，越準分數越高",
       "scaling": "同一首曲子同時演奏",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "019-kitchen-rhythm",

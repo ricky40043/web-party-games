@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest'
+import { seededRandom } from '@/sdk/random'
+import {
+  BEAT_MS,
+  BeatDrummerLogic,
+  generateChart,
+  generateMusic,
+  judgeOffset,
+  LEAD_MS,
+  MEASURES,
+  pointsFor,
+  type Note,
+} from './logic'
+
+const chart = (...ts: [number, number][]): Note[] => ts.map(([t, lane], id) => ({ id, t, lane }))
+
+describe('018 節拍鼓手', () => {
+  it('判定區間：60/120/200 ms 邊界', () => {
+    expect(judgeOffset(0)).toBe('perfect')
+    expect(judgeOffset(-60)).toBe('perfect')
+    expect(judgeOffset(61)).toBe('great')
+    expect(judgeOffset(-120)).toBe('great')
+    expect(judgeOffset(121)).toBe('good')
+    expect(judgeOffset(200)).toBe('good')
+    expect(judgeOffset(201)).toBe('miss')
+  })
+
+  it('譜面：BPM 100、約 35 秒、都在拍點上，同一種子相同', () => {
+    const a = generateChart(seededRandom('r1'))
+    const b = generateChart(seededRandom('r1'))
+    expect(a).toEqual(b)
+    expect(a[0].t).toBe(LEAD_MS)
+    const end = a[a.length - 1].t
+    expect(end).toBeLessThan(LEAD_MS + MEASURES * 4 * BEAT_MS)
+    expect(end / 1000).toBeGreaterThan(30)
+    expect(end / 1000).toBeLessThan(37)
+    for (const n of a) {
+      expect([0, 1]).toContain(n.lane)
+      expect(((n.t - LEAD_MS) / (BEAT_MS / 2)) % 1).toBeCloseTo(0, 1)
+    }
+    // 同軌兩音符至少半拍
+    for (const lane of [0, 1]) {
+      const ts = a.filter((n) => n.lane === lane).map((n) => n.t)
+      for (let i = 1; i < ts.length; i++) expect(ts[i] - ts[i - 1]).toBeGreaterThanOrEqual(BEAT_MS / 2 - 1)
+    }
+    // 不同種子有變化
+    const others = ['x', 'y', 'z', 'w'].map((s) => generateChart(seededRandom(s)).length)
+    expect(new Set([a.length, ...others]).size).toBeGreaterThan(1)
+    expect(generateMusic(a, seededRandom('m')).length).toBeGreaterThan(a.length)
+  })
+
+  it('打中正確軌道得分，同一音符只判定一次', () => {
+    const g = new BeatDrummerLogic(['a'], chart([1000, 0], [2000, 1]))
+    expect(g.hit('a', 0, 1030)).toMatchObject({ kind: 'judged', judgment: 'perfect', points: 300 })
+    // 再敲一次同一個音符 → 已判定，等於空拍
+    expect(g.hit('a', 0, 1040)).toEqual({ kind: 'empty' })
+    expect(g.hit('a', 1, 1900)).toMatchObject({ judgment: 'great', points: 200 })
+    expect(g.players.get('a')!.score).toBe(500)
+  })
+
+  it('打錯軌、空拍不扣分但中斷連擊', () => {
+    const g = new BeatDrummerLogic(['a'], chart([1000, 0], [2000, 0], [3000, 0]))
+    g.hit('a', 0, 1000)
+    g.hit('a', 0, 2000)
+    expect(g.players.get('a')!.combo).toBe(2)
+    expect(g.hit('a', 1, 2500)).toEqual({ kind: 'empty' })
+    const p = g.players.get('a')!
+    expect(p.combo).toBe(0)
+    expect(p.score).toBe(600)
+    expect(p.maxCombo).toBe(2)
+  })
+
+  it('超過 200ms 沒打的音符掃成 Miss、中斷連擊，之後不能再打', () => {
+    const g = new BeatDrummerLogic(['a', 'b'], chart([1000, 0], [1600, 0]))
+    g.hit('a', 0, 1000)
+    expect(g.sweep(1201).sort()).toEqual(['b'])
+    expect(g.players.get('b')!.counts.miss).toBe(1)
+    expect(g.hit('b', 0, 1150)).toEqual({ kind: 'empty' }) // 已被判 Miss
+    expect(g.players.get('a')!.combo).toBe(1)
+    g.sweep(5000)
+    expect(g.players.get('a')!.combo).toBe(0)
+    expect(g.players.get('a')!.counts.miss).toBe(1)
+  })
+
+  it('連擊 10 以上每個音符 +10%', () => {
+    expect(pointsFor('perfect', 9)).toBe(300)
+    expect(pointsFor('perfect', 10)).toBe(330)
+    expect(pointsFor('good', 12)).toBe(110)
+    expect(pointsFor('miss', 20)).toBe(0)
+    const notes = chart(...Array.from({ length: 12 }, (_, i) => [1000 + i * 300, 0] as [number, number]))
+    const g = new BeatDrummerLogic(['a'], notes)
+    notes.forEach((n) => g.hit('a', 0, n.t))
+    expect(g.players.get('a')!.score).toBe(10 * 300 + 2 * 330)
+  })
+
+  it('選最接近的未判定音符', () => {
+    const g = new BeatDrummerLogic(['a'], chart([1000, 0], [1300, 0]))
+    expect(g.hit('a', 0, 1200)).toMatchObject({ noteId: 1, judgment: 'great' })
+    expect(g.hit('a', 0, 1150)).toMatchObject({ noteId: 0, judgment: 'good' })
+  })
+
+  it('不合法輸入忽略；結束條件；同分同分數', () => {
+    const g = new BeatDrummerLogic(['a', 'b'], chart([1000, 0]))
+    expect(g.hit('ghost', 0, 1000)).toEqual({ kind: 'ignored' })
+    expect(g.hit('a', 5, 1000)).toEqual({ kind: 'ignored' })
+    expect(g.hit('a', NaN, 1000)).toEqual({ kind: 'ignored' })
+    expect(g.isOver(1000, 1, 40)).toBe(false)
+    expect(g.isOver(1000, 40, 40)).toBe(true)
+    expect(g.isOver(1000 + 200 + 1501, 3, 40)).toBe(true)
+    expect(g.scores()).toEqual({ a: 0, b: 0 })
+    g.hit('a', 0, 1000)
+    g.hit('b', 0, 1010)
+    expect(g.scores()).toEqual({ a: 300, b: 300 })
+    expect(g.details().a).toContain('300 分')
+  })
+})
