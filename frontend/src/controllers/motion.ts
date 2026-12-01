@@ -236,3 +236,15 @@ export function vibrate(ms = 12) {
     /* iOS 沒有 */
   }
 }
+
+/**
+ * 讓元素持續收到這根手指的事件。手指已經離開、或事件是合成的時候瀏覽器會拋例外，
+ * 那不影響後續操作，所以吞掉。
+ */
+export function capture(e: PointerEvent) {
+  try {
+    ;(e.currentTarget as HTMLElement | null)?.setPointerCapture?.(e.pointerId)
+  } catch {
+    /* 拿不到 capture 就算了 */
+  }
+}

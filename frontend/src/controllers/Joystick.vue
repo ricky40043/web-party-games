@@ -2,7 +2,7 @@
 import { onBeforeUnmount, ref } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
-import { vibrate } from './motion'
+import { capture, vibrate } from './motion'
 
 const props = withDefaults(
   defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean; inputType?: string }>(),
@@ -33,7 +33,7 @@ function down(e: PointerEvent) {
   e.preventDefault()
   if (props.disabled || props.state.locked) return
   pointer = e.pointerId
-  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  capture(e)
   update(e)
 }
 function move(e: PointerEvent) {

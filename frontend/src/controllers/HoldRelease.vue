@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
-import { vibrate } from './motion'
+import { capture, vibrate } from './motion'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 const holding = ref(false)
@@ -10,7 +10,7 @@ const holding = ref(false)
 function down(e: PointerEvent) {
   e.preventDefault()
   if (holding.value || props.disabled || props.state.locked || !props.sender) return
-  ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+  capture(e)
   holding.value = true
   props.sender.discrete('press')
   vibrate(15)

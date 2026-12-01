@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
-import { vibrate } from './motion'
+import { capture, vibrate } from './motion'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 const mode = computed(() => props.config.mode ?? 'free')
@@ -38,7 +38,7 @@ function crankMove(e: PointerEvent) {
 
 function crankDown(e: PointerEvent) {
   e.preventDefault()
-  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  capture(e)
   lastAngle = angleOf(e)
 }
 
@@ -63,7 +63,7 @@ function rel(e: PointerEvent) {
 function freeDown(e: PointerEvent) {
   e.preventDefault()
   if (blocked.value) return
-  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  capture(e)
   const p = rel(e)
   props.sender?.discrete('tap', p)
   props.sender?.continuous('drag', { ...p, down: 1 })
