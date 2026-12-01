@@ -239,7 +239,7 @@
       "difficulty": "normal",
       "mechanic": "看到訊號後往上揮手機拔槍，最快者勝，偷跑出局",
       "scaling": "5 輪平行對決",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "013-lumber-chop",
