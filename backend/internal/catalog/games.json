@@ -299,7 +299,7 @@
       "difficulty": "normal",
       "mechanic": "有節奏地前後揮動划槳，節奏穩定船才會快",
       "scaling": "平行水道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "016-tower-stack",
