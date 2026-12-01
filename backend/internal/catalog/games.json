@@ -519,7 +519,7 @@
       "difficulty": "normal",
       "mechanic": "繩子轉到腳下時按跳，速度逐漸變快，最後留下者勝",
       "scaling": "全員同一條繩子",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "027-whack-mole",
