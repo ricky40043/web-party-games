@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoomStore, type Settings } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import GamePicker from './GamePicker.vue'
@@ -11,6 +11,43 @@ const socket = useSocketStore()
 const connected = computed(() => room.players.filter((p) => p.connected))
 const allReady = computed(() => connected.value.length >= 2 && connected.value.every((p) => p.ready))
 const settings = computed(() => room.settings!)
+
+const copied = ref(false)
+let copiedTimer: ReturnType<typeof setTimeout> | null = null
+
+async function copyJoinUrl() {
+  const url = room.snapshot?.joinUrl
+  if (!url) return
+  let ok = false
+  try {
+    await navigator.clipboard.writeText(url)
+    ok = true
+  } catch {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = url
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+    } catch {
+      ok = false
+    }
+  }
+  if (!ok) return
+  copied.value = true
+  if (copiedTimer) clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => {
+    copied.value = false
+    copiedTimer = null
+  }, 2000)
+}
+
+onBeforeUnmount(() => {
+  if (copiedTimer) clearTimeout(copiedTimer)
+})
 
 const update = (patch: Partial<Settings>) => socket.sendOrWarn('UPDATE_SETTINGS', patch as Record<string, unknown>)
 const start = (force = false) => socket.sendOrWarn('START_MATCH', { force })
@@ -30,6 +67,14 @@ const canStart = computed(
         <div data-testid="room-id" class="text-5xl font-black tracking-[0.25em] text-party-300">{{ room.roomId }}</div>
       </div>
       <p class="break-all text-xs text-white/50">{{ room.snapshot?.joinUrl }}</p>
+      <button
+        data-testid="copy-join-url"
+        class="btn-ghost w-full py-2 text-sm transition"
+        :class="copied ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200' : ''"
+        @click="copyJoinUrl"
+      >
+        {{ copied ? '✅ 已複製加入連結' : '📋 複製加入連結' }}
+      </button>
       <button class="btn-ghost mt-auto w-full text-sm" @click="socket.leaveRoom()">關閉房間</button>
     </section>
 

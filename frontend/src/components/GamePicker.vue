@@ -37,6 +37,11 @@ function move(i: number, d: number) {
 function addAll() {
   emit('update', { selectionMode: 'custom', playlist: filtered.value.map((g) => g.gameId) })
 }
+function resetSelection() {
+  search.value = ''
+  category.value = '全部'
+  if (playlist.value.length) emit('update', { playlist: [] })
+}
 </script>
 
 <template>
@@ -78,13 +83,25 @@ function addAll() {
     </div>
 
     <template v-else>
-      <div v-if="playlist.length" class="max-h-44 space-y-1 overflow-y-auto rounded-2xl bg-black/20 p-2" data-testid="playlist">
-        <div v-for="(id, i) in playlist" :key="`${id}-${i}`" class="flex items-center gap-2 rounded-xl bg-white/10 px-2 py-1 text-sm">
-          <span class="w-6 text-center font-black text-party-300">{{ i + 1 }}</span>
-          <span class="flex-1 truncate font-bold">{{ catalogById[id]?.name ?? id }}</span>
-          <button class="px-1" @click="move(i, -1)">▲</button>
-          <button class="px-1" @click="move(i, 1)">▼</button>
-          <button class="px-1 text-rose-300" @click="remove(i)">✕</button>
+      <div v-if="playlist.length" class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between px-1 text-xs text-white/70">
+          <span>已選 {{ playlist.length }} 款</span>
+          <button
+            data-testid="reset-playlist"
+            class="rounded-full bg-rose-500/20 px-2.5 py-0.5 font-bold text-rose-200 transition hover:bg-rose-500/35"
+            @click="resetSelection"
+          >
+            ↺ 重置重選
+          </button>
+        </div>
+        <div class="max-h-40 space-y-1 overflow-y-auto rounded-2xl bg-black/20 p-2" data-testid="playlist">
+          <div v-for="(id, i) in playlist" :key="`${id}-${i}`" class="flex items-center gap-2 rounded-xl bg-white/10 px-2 py-1 text-sm">
+            <span class="w-6 text-center font-black text-party-300">{{ i + 1 }}</span>
+            <span class="flex-1 truncate font-bold">{{ catalogById[id]?.name ?? id }}</span>
+            <button class="px-1" @click="move(i, -1)">▲</button>
+            <button class="px-1" @click="move(i, 1)">▼</button>
+            <button class="px-1 text-rose-300" @click="remove(i)">✕</button>
+          </div>
         </div>
       </div>
       <p v-else class="rounded-2xl bg-black/20 p-3 text-sm text-white/60">點下面的遊戲加入清單，可以重複、可以調整順序。</p>
