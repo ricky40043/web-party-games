@@ -24,22 +24,24 @@ useWakeLock()
 
 <template>
   <div class="pad-surface flex h-[100dvh] flex-col overflow-hidden">
-    <header v-if="me" class="flex items-center gap-2.5 px-4 py-2" :style="{ background: colorHex(me.color) + '55' }">
-      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-white text-xl" :style="{ background: colorHex(me.color) }">{{ characterEmoji(me.character) }}</span>
-      <span class="min-w-0 flex-1 truncate font-black" data-testid="my-name">{{ me.name }}</span>
-      <span class="shrink-0 text-sm font-bold" data-testid="my-total">{{ total }} 分</span>
-      <span class="flex shrink-0 items-center gap-1 text-xs" data-testid="conn">
-        <span class="h-2.5 w-2.5 rounded-full" :class="socket.isConnected ? 'bg-emerald-400' : 'bg-rose-500 animate-pulse'" />
-        {{ socket.isConnected ? `${socket.rtt}ms` : '重連中' }}
-      </span>
-      <button
-        data-testid="leave-room"
-        class="shrink-0 rounded-full bg-black/35 px-3 py-1.5 text-xs font-bold text-white/90 active:scale-90"
-        aria-label="退出派對"
-        @click="confirmLeave = true"
-      >
-        🚪 退出
-      </button>
+    <header v-if="me" class="px-4 py-2" :style="{ background: colorHex(me.color) + '55' }">
+      <div class="mx-auto flex w-full max-w-2xl items-center gap-2.5">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-white text-xl" :style="{ background: colorHex(me.color) }">{{ characterEmoji(me.character) }}</span>
+        <span class="min-w-0 flex-1 truncate font-black" data-testid="my-name">{{ me.name }}</span>
+        <span class="shrink-0 text-sm font-bold" data-testid="my-total">{{ total }} 分</span>
+        <span class="flex shrink-0 items-center gap-1 text-xs" data-testid="conn">
+          <span class="h-2.5 w-2.5 rounded-full" :class="socket.isConnected ? 'bg-emerald-400' : 'bg-rose-500 animate-pulse'" />
+          {{ socket.isConnected ? `${socket.rtt}ms` : '重連中' }}
+        </span>
+        <button
+          data-testid="leave-room"
+          class="shrink-0 rounded-full bg-black/35 px-3 py-1.5 text-xs font-bold text-white/90 active:scale-90"
+          aria-label="退出派對"
+          @click="confirmLeave = true"
+        >
+          🚪 退出
+        </button>
+      </div>
     </header>
     <div class="min-h-0 flex-1">
       <div v-if="!room.snapshot || !me" class="grid h-full place-items-center text-white/70">連線中…</div>
