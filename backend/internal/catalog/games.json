@@ -2049,7 +2049,7 @@
       "difficulty": "normal",
       "mechanic": "揮動手機敲壞機器人零件",
       "scaling": "全員合作",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "104-sumo-boss",
