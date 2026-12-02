@@ -1,4 +1,13 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
 import {
   DOCK_HOLD_TIME,
   MAX_SPEED,
@@ -7,66 +16,103 @@ import {
   SHIP_R,
   ShuttleDockLogic,
   STAGE_COUNT,
-  WORLD_H,
-  WORLD_W,
-  type Asteroid,
   type ShipState,
-  type StageConfig,
 } from './logic'
+import { ARENA_D, ARENA_W, FLY_Y, S, buildShuttleScene, localX, localZ, type ArenaRig, type ShuttleSceneRefs } from './scene3d'
 
-interface Star {
-  x: number
-  y: number
-  r: number
-  phase: number
-  speed: number
-}
-
-interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  life: number
-  maxLife: number
-  r: number
-  color: string
-}
+const PODIUM_SEC = 3.0
 
 class ShuttleDockGame implements MiniGame {
   private logic!: ShuttleDockLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: ShuttleSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private hud!: Canvas2D
+
   private now = 0
   private started = false
-  private ended = false
-  private stars: Star[] = []
-  private particles = new Map<string, Particle[]>()
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+  private podiumStartAt: number | null = null
+  private endCalled = false
   private lastSent = new Map<string, number>()
+  private hitFlash = new Map<string, number>()
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private projVec = new THREE.Vector3()
+  private tmpVec = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
     this.logic = new ShuttleDockLogic(ids, this.ctx.duration, this.ctx.random)
-    this.c = this.ctx.createCanvas()
 
-    // 背景繁星
-    this.stars = Array.from({ length: 85 }, () => ({
-      x: this.ctx.random() * draw.W,
-      y: this.ctx.random() * draw.H,
-      r: 1 + this.ctx.random() * 2.2,
-      phase: this.ctx.random() * Math.PI * 2,
-      speed: 1.2 + this.ctx.random() * 2.4,
-    }))
-    for (const id of ids) {
-      this.particles.set(id, [])
+    // 太空：深色天空（不用預設藍天）
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x02030c,
+      skyBottom: 0x141a44,
+      fogColor: 0x0a0f2c,
+      fogNear: 90,
+      fogFar: 260,
+      fov: 40,
+    })
+    this.scene3d = buildShuttleScene(this.ctx.players, this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+    const c = this.scene3d.center
+    this.engine.sun.position.set(c.x + 16, 30, c.z + 14)
+    this.engine.sun.target.position.copy(c)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 每艘太空船座艙裡坐著玩家的動物駕駛員
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      ch.root.scale.setScalar(0.24)
+      ch.root.position.set(0.02, -0.08, 0)
+      ch.setLabelVisible(false)
+      ch.setAnimation('idle', 1)
+      this.scene3d.arenas.get(p.id)?.shipModel.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.applyCamera()
+    this.syncArenas(0)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      const k = Math.min(1, this.preTime / 2.4)
+      const ease = 1 - Math.pow(1 - k, 3)
+      this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+      this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+      this.applyCamera()
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.syncArenas(dt)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
     }
-
-    this.render()
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
     this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(112)
     this.ctx.sendToPlayers({
       prompt: '傾斜手機推進，低速停靠綠色對接坪 0.45 秒！',
       score: '第 1/3 關・0 分',
@@ -75,6 +121,7 @@ class ShuttleDockGame implements MiniGame {
   }
 
   onPlayerInput(input: PlayerInput) {
+    if (this.podiumStartAt !== null) return
     if (input.inputType !== 'tilt' && input.inputType !== 'axis') return
     const d = input.inputData ?? {}
     this.logic.setInput(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
@@ -87,68 +134,81 @@ class ShuttleDockGame implements MiniGame {
   update(dt: number, now: number) {
     this.now = now
     const safeDt = Math.min(dt, 0.1)
+    const fxDt = Math.min(0.05, Math.max(0, dt))
 
-    if (this.started && !this.ended) {
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(fxDt, now)
+      this.scene3d.podium.updateCamera(this.engine.camera, fxDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(fxDt))
+      this.particles.update(fxDt)
+      if (elapsed >= PODIUM_SEC && !this.endCalled) {
+        this.endCalled = true
+        this.ctx.end()
+      }
+    } else if (this.started) {
       const ev = this.logic.step(safeDt, now)
 
-      // 產生尾焰與更新粒子
-      this.updateParticles(safeDt)
-
-      // 處理撞擊事件
       for (const h of ev.hits) {
+        const arena = this.scene3d.arenas.get(h.playerId)
+        const wx = (arena?.center.x ?? 0) + localX(h.x)
+        const wz = (arena?.center.z ?? 0) + localZ(h.y)
+        this.hitFlash.set(h.playerId, now)
         if (h.kind === 'fast-pad') {
           this.ctx.audio.beep(260, 0.12, 'sawtooth', 0.16)
-          this.spawnSparks(h.playerId, h.x, h.y, '#ffc12e', 10)
+          this.particles.spawnSparks(wx, FLY_Y, wz, 0xffc12e, 10)
+          this.triggerShock(arena, h.x, h.y, 0xffa02e)
           this.sendThrottled(h.playerId, '⚠️ 速度太快！反推減速再停靠', false)
         } else if (h.kind === 'asteroid') {
           this.ctx.audio.hit()
-          this.spawnSparks(h.playerId, h.x, h.y, '#ff7b54', 12)
+          this.particles.spawnSparks(wx, FLY_Y, wz, 0xff7b54, 14)
+          this.particles.spawnDust(wx, FLY_Y - 0.1, wz, 5)
+          this.triggerShock(arena, h.x, h.y, 0xff5a5f)
           this.sendThrottled(h.playerId, '💥 撞到小行星！小心繞開', false)
         } else {
           this.ctx.audio.beep(180, 0.08, 'triangle', 0.12)
-          this.spawnSparks(h.playerId, h.x, h.y, '#7dd3fc', 6)
+          this.particles.spawnSparks(wx, FLY_Y, wz, 0x7dd3fc, 6)
         }
       }
 
-      // 處理過關與全通事件（關鍵狀態立刻通知手機）
       for (const cl of ev.clears) {
         this.ctx.audio.success()
-        const ship = this.logic.ships.get(cl.playerId)
-        if (ship) {
-          this.spawnSparks(cl.playerId, ship.x, ship.y, '#3ddc84', 18)
+        const arena = this.scene3d.arenas.get(cl.playerId)
+        const stage = this.logic.stages[cl.stageIndex]
+        if (arena && stage) {
+          const wx = arena.center.x + localX(stage.pad.x)
+          const wz = arena.center.z + localZ(stage.pad.y)
+          this.particles.spawnSparks(wx, FLY_Y + 0.2, wz, 0x3ddc84, 18)
+          if (cl.allCleared) this.particles.spawnConfetti(wx, FLY_Y + 0.6, wz, 40)
+          this.triggerShock(arena, stage.pad.x, stage.pad.y, 0x3ddc84)
         }
         const score = this.logic.scoreOf(cl.playerId)
         this.lastSent.set(cl.playerId, now)
         if (cl.allCleared) {
           this.ctx.sendToPlayers(
-            {
-              prompt: `🚀 全通 3 關！用時 ${cl.clearedAt.toFixed(1)} 秒`,
-              score: `${score} 分（全通）`,
-              locked: true,
-            },
+            { prompt: `🚀 全通 3 關！用時 ${cl.clearedAt.toFixed(1)} 秒`, score: `${score} 分（全通）`, locked: true },
             [cl.playerId],
           )
         } else {
           const nextNum = cl.stageIndex + 2
           const nextName = this.logic.stages[cl.stageIndex + 1]?.name ?? ''
           this.ctx.sendToPlayers(
-            {
-              prompt: `✨ 第 ${nextNum}/3 關：${nextName}`,
-              score: `第 ${nextNum}/3 關・${score} 分`,
-              locked: false,
-            },
+            { prompt: `✨ 第 ${nextNum}/3 關：${nextName}`, score: `第 ${nextNum}/3 關・${score} 分`, locked: false },
             [cl.playerId],
           )
         }
       }
 
-      if (this.logic.isOver(now)) {
-        this.ended = true
-        this.ctx.end()
-      }
+      this.scene3d.updateAmbient(fxDt, now)
+      this.syncArenas(fxDt)
+      this.updatePlayCamera(fxDt)
+      this.particles.update(fxDt)
+
+      if (this.logic.isOver(now)) this.enterPodium(now)
     }
 
-    this.render()
+    this.engine.render()
+    this.renderHud()
   }
 
   private sendThrottled(playerId: string, prompt: string, locked: boolean) {
@@ -157,564 +217,346 @@ class ShuttleDockGame implements MiniGame {
     this.lastSent.set(playerId, this.now)
     const ship = this.logic.ships.get(playerId)
     const stText = ship && ship.clearedAt === null ? `第 ${ship.stageIndex + 1}/${STAGE_COUNT} 關` : '全通'
-    this.ctx.sendToPlayers(
-      {
-        prompt,
-        score: `${stText}・${this.logic.scoreOf(playerId)} 分`,
-        locked,
-      },
-      [playerId],
-    )
+    this.ctx.sendToPlayers({ prompt, score: `${stText}・${this.logic.scoreOf(playerId)} 分`, locked }, [playerId])
   }
 
-  private spawnSparks(playerId: string, x: number, y: number, color: string, count: number) {
-    const list = this.particles.get(playerId)
-    if (!list) return
-    for (let i = 0; i < count; i++) {
-      const a = this.ctx.random() * Math.PI * 2
-      const sp = 10 + this.ctx.random() * 24
-      list.push({
-        x,
-        y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        life: 0.25 + this.ctx.random() * 0.25,
-        maxLife: 0.5,
-        r: 0.9 + this.ctx.random() * 1.1,
-        color,
-      })
-    }
-    if (list.length > 60) list.splice(0, list.length - 60)
+  private triggerShock(arena: ArenaRig | undefined, x: number, y: number, color: number) {
+    if (!arena) return
+    arena.shock.position.set(localX(x), FLY_Y, localZ(y))
+    arena.shockAge = 0
+    arena.shockColor = color
+    arena.shockMat.color.setHex(color)
   }
 
-  private updateParticles(dt: number) {
-    for (const ship of this.logic.ships.values()) {
-      const list = this.particles.get(ship.id)
-      if (!list) continue
+  private enterPodium(now: number) {
+    if (this.podiumStartAt !== null) return
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+    // 駕駛員離開座艙登上頒獎台
+    this.chars.forEach((ch) => {
+      this.engine.scene.add(ch.root)
+      ch.root.scale.setScalar(1)
+      ch.root.rotation.set(0, 0, 0)
+    })
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
 
-      // 推進尾焰粒子（飛船反方向噴出）
-      const thrustMag = Math.hypot(ship.tx, ship.ty)
-      if (ship.clearedAt === null && thrustMag > 0.14) {
-        const backAngle = Math.atan2(ship.ty, -ship.tx) // 與推進方向 (tx, -ty) 相反
-        const spread = (this.ctx.random() - 0.5) * 0.55
-        const a = backAngle + spread
-        const ejectSpeed = 16 + thrustMag * 22
-        list.push({
-          x: ship.x + Math.cos(backAngle) * (SHIP_R * 0.85),
-          y: ship.y + Math.sin(backAngle) * (SHIP_R * 0.85),
-          vx: ship.vx * 0.25 + Math.cos(a) * ejectSpeed,
-          vy: ship.vy * 0.25 + Math.sin(a) * ejectSpeed,
-          life: 0.22 + this.ctx.random() * 0.14,
-          maxLife: 0.36,
-          r: 1.0 + thrustMag * 1.1,
-          color: this.ctx.random() < 0.55 ? '#ffbe3b' : '#4cc9f0',
+  // ── 3D 同步 ──
+
+  private syncArenas(dt: number) {
+    const t = this.started ? this.now : this.preTime
+    this.ctx.players.forEach((p) => {
+      const ship = this.logic.ships.get(p.id)
+      const arena = this.scene3d.arenas.get(p.id)
+      const ch = this.chars.get(p.id)
+      if (!ship || !arena || !ch) return
+      const stage = this.logic.currentStage(ship)
+
+      // 1. 依關卡擺放對接站、起點與小行星
+      if (arena.stageShown !== ship.stageIndex) {
+        arena.stageShown = ship.stageIndex
+        arena.pad.position.set(localX(stage.pad.x), 0, localZ(stage.pad.y))
+        arena.startRing.position.set(localX(stage.start.x), 0.02, localZ(stage.start.y))
+        arena.asteroids.forEach((m, k) => {
+          const a = stage.asteroids[k]
+          m.visible = !!a
+          if (a) {
+            m.position.set(localX(a.x), FLY_Y, localZ(a.y))
+            m.scale.set(a.r * S * 1.02, a.r * S * 0.92, a.r * S)
+          }
         })
-        if (list.length > 60) list.shift()
+        const windMag = Math.hypot(stage.wind.x, stage.wind.y)
+        arena.windGroup.visible = windMag > 1e-3
+        if (windMag > 1e-3) {
+          const ang = Math.atan2(stage.wind.y, stage.wind.x)
+          arena.windArrow.rotation.y = -ang
+          arena.windStreaks.forEach((s) => (s.rotation.y = -ang))
+        }
+      }
+      stage.asteroids.forEach((a, k) => {
+        const m = arena.asteroids[k]
+        if (m) {
+          m.rotation.y = -a.angle
+          m.rotation.x = a.angle * 0.4
+        }
+      })
+      if (arena.windGroup.visible) {
+        arena.windStreaks.forEach((s, i) => {
+          const sx = ((((i * 29.7 + t * stage.wind.x * 2.4) % 100) + 100) % 100)
+          const sy = ((((i * 19.3 + t * stage.wind.y * 2.4) % 72) + 72) % 72)
+          s.position.x = localX(sx)
+          s.position.z = localZ(sy)
+        })
       }
 
-      for (let i = list.length - 1; i >= 0; i--) {
-        const p = list[i]
-        p.x += p.vx * dt
-        p.y += p.vy * dt
-        p.life -= dt
-        if (p.life <= 0) list.splice(i, 1)
+      // 2. 太空船（位置 = logic 位置；撞擊只震動整個甲板群組）
+      const sx = localX(ship.x)
+      const sz = localZ(ship.y)
+      const cleared = ship.clearedAt !== null
+      const bob = cleared ? Math.sin(t * 3) * 0.08 + 0.15 : Math.sin(t * 2.2 + sx) * 0.03
+      arena.ship.position.set(sx, FLY_Y + bob, sz)
+      arena.ship.rotation.y = -ship.heading
+      const thrust = Math.hypot(ship.tx, ship.ty)
+      // 依推進方向側傾，撞擊時劇烈搖擺
+      const hitAge = t - (this.hitFlash.get(p.id) ?? -9)
+      const wobble = hitAge < 0.5 ? Math.sin(hitAge * 40) * 0.5 * (1 - hitAge / 0.5) : 0
+      arena.shipModel.rotation.x = wobble + (cleared ? Math.sin(t * 2) * 0.1 : 0)
+      arena.shipModel.rotation.z = thrust * 0.12
+      arena.hullMat.emissive.setHex(hitAge < 0.35 && Math.floor(hitAge * 16) % 2 === 0 ? 0xff3b3b : 0x000000)
+      arena.shipShadow.position.set(sx, 0.02, sz)
+
+      // 主尾焰
+      const flameLen = !cleared && thrust > 0.12 ? (0.25 + thrust * 0.55) * (0.85 + 0.25 * Math.sin(t * 55)) : 0.001
+      arena.flame.scale.set(1, flameLen, 1)
+      arena.flameMat.opacity = flameLen > 0.01 ? 0.9 : 0
+
+      // 尾焰粒子（從船尾往推進反方向噴出）
+      if (!cleared && thrust > 0.14 && this.started) {
+        const free = arena.flames.find((f) => f.life <= 0)
+        if (free) {
+          const back = ship.heading + Math.PI + (this.ctx.random() - 0.5) * 0.5
+          const sp = (16 + thrust * 22) * S
+          free.life = free.maxLife = 0.22 + this.ctx.random() * 0.14
+          free.vx = ship.vx * 0.25 * S + Math.cos(back) * sp
+          free.vz = ship.vy * 0.25 * S + Math.sin(back) * sp
+          free.mesh.position.set(sx + Math.cos(ship.heading + Math.PI) * SHIP_R * S * 1.6, FLY_Y, sz + Math.sin(ship.heading + Math.PI) * SHIP_R * S * 1.6)
+          free.mat.color.setHex(this.ctx.random() < 0.55 ? 0xffbe3b : 0x4cc9f0)
+          free.mesh.visible = true
+        }
       }
-    }
-  }
+      for (const f of arena.flames) {
+        if (f.life <= 0) continue
+        f.life -= dt
+        if (f.life <= 0) {
+          f.mesh.visible = false
+          continue
+        }
+        f.mesh.position.x += f.vx * dt
+        f.mesh.position.z += f.vz * dt
+        const k = f.life / f.maxLife
+        f.mat.opacity = k
+        f.mesh.scale.setScalar(0.6 + (1 - k) * 1.2)
+      }
 
-  private render() {
-    const { g } = this.c
-    // 深太空背景
-    draw.clear(g, '#0a102b', '#141d46')
-    this.renderStars(g)
+      // 3. 對接站指示燈：低速停留時依序點亮綠燈；高速接近閃橘紅燈
+      const dist = Math.hypot(ship.x - stage.pad.x, ship.y - stage.pad.y)
+      const speed = Math.hypot(ship.vx, ship.vy)
+      const fast = !cleared && dist < PAD_R * 2.5 && speed > SAFE_DOCK_SPEED
+      const ratio = cleared ? 1 : Math.min(1, ship.dockTimer / DOCK_HOLD_TIME)
+      const lit = Math.round(ratio * arena.padLights.length)
+      const blink = Math.floor(t * 8) % 2 === 0
+      arena.padLights.forEach((m, i) => {
+        if (fast) {
+          m.color.setHex(blink ? 0xff7b2e : 0x3b1d0a)
+          m.emissive.setHex(blink ? 0xff5a1f : 0x000000)
+        } else if (i < lit) {
+          m.color.setHex(0x86efac)
+          m.emissive.setHex(0x22c55e)
+        } else {
+          const idle = (Math.floor(t * 6) % arena.padLights.length) === i
+          m.color.setHex(idle ? 0x93c5fd : 0x1f2937)
+          m.emissive.setHex(idle ? 0x1d4ed8 : 0x000000)
+        }
+        m.emissiveIntensity = 1.2
+      })
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4.5)
+      arena.padRingMat.color.setHex(fast ? 0xff9f43 : 0x3ddc84)
+      arena.padRingMat.opacity = 0.55 + pulse * 0.4
+      arena.padDiscMat.emissive.setHex(fast ? 0xff8c28 : 0x3ddc84)
+      arena.padDiscMat.emissiveIntensity = 0.2 + pulse * 0.2 + (cleared ? 0.4 : 0)
+      // 接近對接站時：飛船外圈顯示安全（綠）/ 過快（紅）
+      arena.speedRing.visible = !cleared && dist < PAD_R * 2.4
+      arena.speedRingMat.color.setHex(speed <= SAFE_DOCK_SPEED ? 0x3ddc84 : 0xff6e4a)
 
-    // 頂部標題與計時條（避開中央 660..1260）
-    draw.text(g, '🚀 太空接駁', 42, 47, 36, '#e2ecff', 'left', 900)
-    draw.text(g, '低速停靠綠色對接坪 0.45s', draw.W - 42, 47, 26, '#8be9fd', 'right', 700)
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
+      // 4. 撞擊震動（整個甲板一起動，相對位置不變）與過關閃光
+      if (ship.shakeTimer > 0) {
+        const mag = Math.min(0.14, ship.shakeTimer * 0.5)
+        arena.group.position.set(Math.sin(t * 95) * mag, 0, Math.cos(t * 115) * mag)
+      } else {
+        arena.group.position.set(0, 0, 0)
+      }
+      arena.floorMat.emissive.setHex(ship.clearFlashTimer > 0 ? 0x3ddc84 : 0x000000)
+      arena.floorMat.emissiveIntensity = ship.clearFlashTimer * 0.6
+      arena.borderMat.emissiveIntensity = cleared ? 0.6 + 0.4 * pulse : 0.55
 
-    const cells = draw.grid(this.ctx.players.length, 92, 1060, 28, 1892)
-    this.ctx.players.forEach((pl, i) => {
-      const box = cells[i]
-      const ship = this.logic.ships.get(pl.id)
-      if (!ship) return
-      this.renderCell(g, pl, ship, box)
+      // 衝擊波
+      if (arena.shockAge < 0.6) {
+        arena.shockAge += dt
+        const k = arena.shockAge / 0.6
+        arena.shock.visible = true
+        arena.shock.scale.setScalar(0.3 + k * (arena.shockColor === 0x3ddc84 ? 1.9 : 1.1))
+        arena.shockMat.opacity = 1 - k
+      } else {
+        arena.shock.visible = false
+      }
+
+      // 駕駛員表情
+      if (cleared) ch.setAnimation('victory', 1)
+      else if (hitAge < 0.6) ch.setAnimation('hit', 1.2)
+      else ch.setAnimation('idle', 1)
+      ch.update(dt)
     })
   }
 
-  private renderStars(g: CanvasRenderingContext2D) {
-    for (const s of this.stars) {
-      const alpha = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(this.now * s.speed + s.phase))
-      g.fillStyle = `rgba(220, 235, 255, ${alpha.toFixed(2)})`
-      g.beginPath()
-      g.arc(s.x, s.y, s.r, 0, Math.PI * 2)
-      g.fill()
-    }
+  private applyCamera() {
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.engine.camera.updateMatrixWorld()
   }
 
-  private renderCell(
-    g: CanvasRenderingContext2D,
-    pl: RosterPlayer,
-    ship: ShipState,
-    box: { x: number; y: number; w: number; h: number; cx: number; cy: number },
-  ) {
-    const header = Math.min(54, box.h * 0.125)
-    const pad = 10
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.applyCamera()
+  }
 
-    // 外框卡片
-    const borderColor = ship.clearedAt !== null ? '#3ddc84' : pl.hex
-    draw.roundRect(g, box.x + 5, box.y + 4, box.w - 10, box.h - 8, 20, 'rgba(13, 21, 52, 0.84)', borderColor, 4)
+  // ── HUD ──
 
-    // Header：頭像、名字、關卡星標、即時分數
-    const hy = box.y + 6 + header / 2
-    const avR = Math.min(20, header * 0.36)
-    draw.avatar(g, pl, box.x + 18 + avR, hy, avR)
-    draw.text(g, pl.name, box.x + 26 + avR * 2, hy, Math.min(24, header * 0.44), '#ffffff', 'left', 800)
+  private toScreen(v: THREE.Vector3) {
+    this.projVec.copy(v).project(this.engine.camera)
+    return { x: (this.projVec.x + 1) * 0.5 * this.hud.width, y: (1 - this.projVec.y) * 0.5 * this.hud.height }
+  }
 
-    // 右側分數與 3 關進度點
-    const scoreText = `${this.logic.scoreOf(pl.id)} 分`
-    draw.text(g, scoreText, box.x + box.w - 18, hy, Math.min(23, header * 0.42), '#ffc12e', 'right', 800)
+  private currentRanks(): three.RankItem[] {
+    const details: Record<string, string> = {}
+    for (const p of this.ctx.players) {
+      const s = this.logic.ships.get(p.id)
+      if (!s) continue
+      details[p.id] = s.clearedAt !== null ? `🚀${this.logic.scoreOf(p.id)}分` : `${this.logic.scoreOf(p.id)}分`
+    }
+    return three.rankByScores(this.ctx.players, this.logic.scores(), details)
+  }
 
-    const dotStartX = box.x + box.w - 115 - STAGE_COUNT * 18
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '太空接駁頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 左上標題與規則提示（避開右上主持人工具列）
+    draw.roundRect(g, 24, 22, 610, 50, 25, 'rgba(8,12,40,0.78)', 'rgba(139,233,253,0.5)', 2)
+    draw.text(g, '🚀 太空接駁・低速停靠綠色對接坪 0.45s', 329, 48, 23, '#e2ecff', 'center', 800)
+    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
+
+    this.ctx.players.forEach((p) => {
+      const ship = this.logic.ships.get(p.id)
+      const arena = this.scene3d.arenas.get(p.id)
+      if (!ship || !arena) return
+      this.drawArenaHud(g, p, ship, arena)
+    })
+
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+  }
+
+  private drawArenaHud(g: CanvasRenderingContext2D, p: GameContext['players'][number], ship: ShipState, arena: ArenaRig) {
+    const c = arena.center
+    const tl = this.toScreen(this.tmpVec.set(c.x - ARENA_W / 2, 0, c.z - ARENA_D / 2))
+    const tr = this.toScreen(this.tmpVec.set(c.x + ARENA_W / 2, 0, c.z - ARENA_D / 2))
+    const br = this.toScreen(this.tmpVec.set(c.x + ARENA_W / 2, 0, c.z + ARENA_D / 2))
+    const bl = this.toScreen(this.tmpVec.set(c.x - ARENA_W / 2, 0, c.z + ARENA_D / 2))
+    const mid = this.toScreen(this.tmpVec.set(c.x, FLY_Y, c.z))
+    const w = tr.x - tl.x
+    const cleared = ship.clearedAt !== null
+    const stage = this.logic.currentStage(ship)
+
+    // 甲板上方名牌：名字 + 3 關進度點 + 分數
+    const hw = Math.max(200, w)
+    const hx = (tl.x + tr.x) / 2 - hw / 2
+    const hy = tl.y - 44
+    draw.roundRect(g, hx, hy, hw, 38, 14, 'rgba(13,21,52,0.86)', cleared ? '#3ddc84' : p.hex, 3)
+    draw.text(g, p.name.slice(0, 6), hx + 12, hy + 19, 20, '#ffffff', 'left', 800)
+    draw.text(g, `${this.logic.scoreOf(p.id)} 分`, hx + hw - 12, hy + 19, 20, '#ffc12e', 'right', 800)
+    const dotX = hx + hw / 2 - 4
     for (let s = 0; s < STAGE_COUNT; s++) {
-      const dx = dotStartX + s * 18
+      const dx = dotX + (s - 1) * 18
       const done = ship.stageIndex > s
-      const active = ship.stageIndex === s && ship.clearedAt === null
+      const active = ship.stageIndex === s && !cleared
       g.beginPath()
-      g.arc(dx, hy, active ? 6.5 : 5.5, 0, Math.PI * 2)
-      g.fillStyle = done ? '#3ddc84' : active ? '#4cc9f0' : 'rgba(255,255,255,0.2)'
+      g.arc(dx, hy + 19, active ? 6.5 : 5.5, 0, Math.PI * 2)
+      g.fillStyle = done ? '#3ddc84' : active ? '#4cc9f0' : 'rgba(255,255,255,0.22)'
       g.fill()
       if (active) {
-        g.strokeStyle = '#ffffff'
+        g.strokeStyle = '#fff'
         g.lineWidth = 2
         g.stroke()
       }
     }
 
-    // 場地等比縮放置中
-    const availW = box.w - pad * 2 - 10
-    const availH = box.h - header - pad * 2 - 8
-    const scale = Math.min(availW / WORLD_W, availH / WORLD_H)
-    const fw = WORLD_W * scale
-    const fh = WORLD_H * scale
-    let ox = box.cx - fw / 2
-    let oy = box.y + header + pad + (availH - fh) / 2
-
-    // 撞擊震動偏移
-    if (ship.shakeTimer > 0) {
-      const mag = Math.min(6, ship.shakeTimer * 24)
-      ox += Math.sin(this.now * 95) * mag
-      oy += Math.cos(this.now * 115) * mag
-    }
-
-    const stage = this.logic.currentStage(ship)
-
-    g.save()
-    // 裁切在場地圓角矩形內
-    g.beginPath()
-    g.roundRect(ox, oy, fw, fh, 12)
-    g.clip()
-
-    // 太空艙深色底板
-    const bgGrad = g.createLinearGradient(ox, oy, ox, oy + fh)
-    bgGrad.addColorStop(0, '#070c22')
-    bgGrad.addColorStop(1, '#10193c')
-    g.fillStyle = bgGrad
-    g.fillRect(ox, oy, fw, fh)
-
-    // 微妙航道座標格線
-    g.strokeStyle = 'rgba(110, 150, 255, 0.09)'
-    g.lineWidth = 1
-    const gridStep = 12 * scale
-    g.beginPath()
-    for (let x = ox + gridStep; x < ox + fw; x += gridStep) {
-      g.moveTo(x, oy)
-      g.lineTo(x, oy + fh)
-    }
-    for (let y = oy + gridStep; y < oy + fh; y += gridStep) {
-      g.moveTo(ox, y)
-      g.lineTo(ox + fw, y)
-    }
-    g.stroke()
-
-    // 太陽風效果（第 3 關）
-    if (stage.wind.x !== 0 || stage.wind.y !== 0) {
-      this.renderSolarWind(g, stage, ox, oy, fh, scale)
-    }
-
-    // 起點發射台
-    this.renderStartPad(g, ox + stage.start.x * scale, oy + stage.start.y * scale, scale)
-
-    // 目標發光綠色對接坪
-    this.renderDockPad(g, stage, ship, ox, oy, scale)
-
-    // 小行星障礙
-    for (const ast of stage.asteroids) {
-      this.renderAsteroid(g, ast, ox, oy, scale)
-    }
-
-    // 粒子（尾焰與火花）
-    const plist = this.particles.get(ship.id)
-    if (plist) {
-      for (const p of plist) {
-        const a = Math.max(0, Math.min(1, p.life / p.maxLife))
-        g.globalAlpha = a
-        g.fillStyle = p.color
-        g.beginPath()
-        g.arc(ox + p.x * scale, oy + p.y * scale, p.r * scale, 0, Math.PI * 2)
-        g.fill()
-      }
-      g.globalAlpha = 1
-    }
-
-    // 太空船
-    this.renderShip(g, pl, ship, stage, ox, oy, scale)
-
-    // 過關瞬間閃光
-    if (ship.clearFlashTimer > 0) {
-      g.fillStyle = `rgba(61, 220, 132, ${(ship.clearFlashTimer * 0.35).toFixed(2)})`
-      g.fillRect(ox, oy, fw, fh)
-    }
-
-    // 左上關卡名稱標籤
-    draw.roundRect(g, ox + 8, oy + 8, Math.max(96, 22 * scale), Math.max(22, 4.8 * scale), 8, 'rgba(0,0,0,0.45)')
-    const stageLabel = ship.clearedAt !== null ? '全通！' : `關卡 ${ship.stageIndex + 1}・${stage.name}`
-    draw.text(g, stageLabel, ox + 14, oy + 8 + Math.max(11, 2.4 * scale), Math.max(12, 2.5 * scale), '#cfe8ff', 'left', 700)
-
-    // 右下角即時速度條（標出安全停靠區間）
-    if (ship.clearedAt === null) {
-      this.renderSpeedGauge(g, ship, ox + fw - 10, oy + fh - 10, scale)
+    // 左下：關卡名稱；右下：速度條（標出安全停靠速度）
+    const label = cleared ? '全通！' : `關卡 ${ship.stageIndex + 1}・${stage.name}`
+    const lw = Math.max(120, label.length * 16 + 20)
+    draw.roundRect(g, bl.x + 6, bl.y + 6, lw, 28, 10, 'rgba(0,0,0,0.6)')
+    draw.text(g, label, bl.x + 14, bl.y + 20, 16, '#cfe8ff', 'left', 700)
+    if (!cleared) {
+      const gw = Math.max(80, Math.min(130, w * 0.28))
+      const gx = br.x - gw - 6
+      const gy = br.y + 12
+      const speed = Math.hypot(ship.vx, ship.vy)
+      const ratio = Math.min(1, speed / MAX_SPEED)
+      draw.roundRect(g, gx, gy, gw, 16, 8, 'rgba(0,0,0,0.6)', 'rgba(255,255,255,0.3)', 1.2)
+      const barColor = speed <= SAFE_DOCK_SPEED ? '#3ddc84' : speed <= SAFE_DOCK_SPEED * 1.6 ? '#ffc12e' : '#ff5a5f'
+      if (ratio > 0.02) draw.roundRect(g, gx + 1, gy + 1, Math.max(14, (gw - 2) * ratio), 14, 7, barColor)
+      const mx = gx + gw * (SAFE_DOCK_SPEED / MAX_SPEED)
+      g.strokeStyle = '#fff'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(mx, gy - 3)
+      g.lineTo(mx, gy + 19)
+      g.stroke()
+      draw.text(g, '速度', gx - 6, gy + 8, 14, '#cfe8ff', 'right', 700)
     }
 
     // 浮動提示（太快、撞擊、進下一關）
     if (ship.toastTimer > 0 && ship.toast) {
-      const alpha = Math.min(1, ship.toastTimer * 2.2)
-      g.globalAlpha = alpha
-      const tw = Math.min(fw * 0.82, Math.max(150, ship.toast.length * 16 + 24))
-      const th = Math.max(28, 6 * scale)
-      draw.roundRect(g, ox + fw / 2 - tw / 2, oy + fh * 0.22 - th / 2, tw, th, th / 2, 'rgba(8, 12, 32, 0.85)', ship.toastColor, 2.5)
-      draw.text(g, ship.toast, ox + fw / 2, oy + fh * 0.22, Math.max(14, 3.1 * scale), ship.toastColor, 'center', 800)
-      g.globalAlpha = 1
+      g.save()
+      g.globalAlpha = Math.min(1, ship.toastTimer * 2.2)
+      const tw = Math.min(w * 0.9, Math.max(170, ship.toast.length * 20 + 30))
+      const ty = tl.y + (bl.y - tl.y) * 0.2
+      draw.roundRect(g, mid.x - tw / 2, ty - 18, tw, 36, 18, 'rgba(8,12,32,0.88)', ship.toastColor, 2.5)
+      draw.text(g, ship.toast, mid.x, ty, 19, ship.toastColor, 'center', 800)
+      g.restore()
     }
 
-    // 全通慶祝徽章
-    if (ship.clearedAt !== null) {
-      const bw = Math.min(fw * 0.78, 260)
-      const bh = Math.min(fh * 0.36, 86)
-      draw.roundRect(g, ox + fw / 2 - bw / 2, oy + fh / 2 - bh / 2, bw, bh, 20, 'rgba(10, 32, 26, 0.9)', '#3ddc84', 3.5)
-      draw.text(g, '🚀 全關接駁完成！', ox + fw / 2, oy + fh / 2 - bh * 0.16, Math.max(16, bh * 0.3), '#3ddc84', 'center', 900)
-      draw.text(g, `用時 ${ship.clearedAt.toFixed(1)}s`, ox + fw / 2, oy + fh / 2 + bh * 0.22, Math.max(13, bh * 0.24), '#ffc12e', 'center', 700)
-    }
-
-    g.restore()
-
-    // 場地外邊框
-    draw.roundRect(g, ox, oy, fw, fh, 12, undefined, 'rgba(120, 170, 255, 0.35)', 2)
-  }
-
-  private renderSolarWind(
-    g: CanvasRenderingContext2D,
-    stage: StageConfig,
-    ox: number,
-    oy: number,
-    fh: number,
-    scale: number,
-  ) {
-    const wMag = Math.hypot(stage.wind.x, stage.wind.y)
-    if (wMag < 1e-3) return
-    const ux = stage.wind.x / wMag
-    const uy = stage.wind.y / wMag
-
-    // 流動金色太陽風流線
-    g.strokeStyle = 'rgba(255, 205, 86, 0.22)'
-    g.lineWidth = Math.max(1.5, 0.45 * scale)
-    g.lineCap = 'round'
-    const streakCount = 12
-    for (let i = 0; i < streakCount; i++) {
-      const seedX = ((i * 29.7 + this.now * stage.wind.x * 2.4) % WORLD_W + WORLD_W) % WORLD_W
-      const seedY = ((i * 19.3 + this.now * stage.wind.y * 2.4) % WORLD_H + WORLD_H) % WORLD_H
-      const x0 = ox + seedX * scale
-      const y0 = oy + seedY * scale
-      const lenPx = (6 + (i % 3) * 2.5) * scale
-      g.beginPath()
-      g.moveTo(x0, y0)
-      g.lineTo(x0 + ux * lenPx, y0 + uy * lenPx)
-      g.stroke()
-    }
-
-    // 左下角太陽風方向提示徽章
-    const bx = ox + 12 + Math.max(14, 3 * scale)
-    const by = oy + fh - 12 - Math.max(14, 3 * scale)
-    const br = Math.max(13, 3.0 * scale)
-    g.beginPath()
-    g.arc(bx, by, br, 0, Math.PI * 2)
-    g.fillStyle = 'rgba(255, 193, 46, 0.16)'
-    g.fill()
-    g.strokeStyle = 'rgba(255, 193, 46, 0.6)'
-    g.lineWidth = 1.5
-    g.stroke()
-
-    // 風向箭頭
-    const ax0 = bx - ux * br * 0.55
-    const ay0 = by - uy * br * 0.55
-    const ax1 = bx + ux * br * 0.55
-    const ay1 = by + uy * br * 0.55
-    g.strokeStyle = '#ffc12e'
-    g.lineWidth = 2.2
-    g.beginPath()
-    g.moveTo(ax0, ay0)
-    g.lineTo(ax1, ay1)
-    const ang = Math.atan2(uy, ux)
-    g.lineTo(ax1 - Math.cos(ang - 0.55) * br * 0.42, ay1 - Math.sin(ang - 0.55) * br * 0.42)
-    g.moveTo(ax1, ay1)
-    g.lineTo(ax1 - Math.cos(ang + 0.55) * br * 0.42, ay1 - Math.sin(ang + 0.55) * br * 0.42)
-    g.stroke()
-  }
-
-  private renderStartPad(g: CanvasRenderingContext2D, x: number, y: number, scale: number) {
-    const r = 6.2 * scale
-    g.beginPath()
-    g.arc(x, y, r, 0, Math.PI * 2)
-    g.fillStyle = 'rgba(76, 201, 240, 0.14)'
-    g.fill()
-    g.strokeStyle = 'rgba(76, 201, 240, 0.45)'
-    g.lineWidth = 1.8
-    g.setLineDash([4, 4])
-    g.stroke()
-    g.setLineDash([])
-  }
-
-  private renderDockPad(
-    g: CanvasRenderingContext2D,
-    stage: StageConfig,
-    ship: ShipState,
-    ox: number,
-    oy: number,
-    scale: number,
-  ) {
-    const px = ox + stage.pad.x * scale
-    const py = oy + stage.pad.y * scale
-    const pr = PAD_R * scale
-    const pulse = 0.5 + 0.5 * Math.sin(this.now * 4.5)
-
-    const dist = Math.hypot(ship.x - stage.pad.x, ship.y - stage.pad.y)
-    const speed = Math.hypot(ship.vx, ship.vy)
-    const approachingFast = ship.clearedAt === null && dist < PAD_R * 2.5 && speed > SAFE_DOCK_SPEED
-
-    // 外圍發光暈
-    const glowGrad = g.createRadialGradient(px, py, pr * 0.2, px, py, pr * (1.35 + pulse * 0.15))
-    if (approachingFast) {
-      glowGrad.addColorStop(0, 'rgba(255, 160, 46, 0.35)')
-      glowGrad.addColorStop(1, 'rgba(255, 160, 46, 0)')
-    } else {
-      glowGrad.addColorStop(0, 'rgba(61, 220, 132, 0.42)')
-      glowGrad.addColorStop(1, 'rgba(61, 220, 132, 0)')
-    }
-    g.fillStyle = glowGrad
-    g.beginPath()
-    g.arc(px, py, pr * 1.5, 0, Math.PI * 2)
-    g.fill()
-
-    // 對接坪主體
-    g.beginPath()
-    g.arc(px, py, pr, 0, Math.PI * 2)
-    g.fillStyle = approachingFast ? 'rgba(255, 140, 40, 0.22)' : 'rgba(61, 220, 132, 0.24)'
-    g.fill()
-    g.lineWidth = Math.max(2.2, 0.55 * scale)
-    g.strokeStyle = approachingFast ? '#ff9f43' : '#3ddc84'
-    g.stroke()
-
-    // 內部十字準星與標記
-    g.strokeStyle = approachingFast ? 'rgba(255, 193, 46, 0.7)' : 'rgba(130, 255, 185, 0.7)'
-    g.lineWidth = 1.5
-    const cross = pr * 0.45
-    g.beginPath()
-    g.moveTo(px - cross, py)
-    g.lineTo(px + cross, py)
-    g.moveTo(px, py - cross)
-    g.lineTo(px, py + cross)
-    g.stroke()
-
-    draw.text(g, 'DOCK', px, py + pr * 0.55, Math.max(9, 2.0 * scale), approachingFast ? '#ffd166' : '#a7f3d0', 'center', 800)
-
-    // 低速停留對接進度圓弧
-    if (ship.dockTimer > 0 && ship.clearedAt === null) {
-      const ratio = Math.min(1, ship.dockTimer / DOCK_HOLD_TIME)
-      g.beginPath()
-      g.arc(px, py, pr + Math.max(3, 0.9 * scale), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio)
-      g.strokeStyle = '#6effa8'
-      g.lineWidth = Math.max(4, 1.1 * scale)
-      g.lineCap = 'round'
-      g.stroke()
+    // 全通徽章
+    if (cleared) {
+      const bw = Math.min(w * 0.8, 280)
+      draw.roundRect(g, mid.x - bw / 2, mid.y - 44, bw, 76, 18, 'rgba(10,32,26,0.88)', '#3ddc84', 3.5)
+      draw.text(g, '🚀 全關接駁完成！', mid.x, mid.y - 20, 24, '#3ddc84', 'center', 900)
+      draw.text(g, `用時 ${ship.clearedAt!.toFixed(1)}s`, mid.x, mid.y + 12, 20, '#ffc12e', 'center', 700)
     }
   }
 
-  private renderAsteroid(g: CanvasRenderingContext2D, ast: Asteroid, ox: number, oy: number, scale: number) {
-    const cx = ox + ast.x * scale
-    const cy = oy + ast.y * scale
-    const r = ast.r * scale
-
-    g.save()
-    g.translate(cx, cy)
-    g.rotate(ast.angle)
-
-    // 不規則岩石輪廓
-    g.beginPath()
-    const n = ast.lobes.length
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2
-      const rad = r * ast.lobes[i]
-      const x = Math.cos(a) * rad
-      const y = Math.sin(a) * rad
-      if (i === 0) g.moveTo(x, y)
-      else g.lineTo(x, y)
-    }
-    g.closePath()
-
-    const grad = g.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.1)
-    grad.addColorStop(0, '#9aa5b8')
-    grad.addColorStop(0.55, '#5d677a')
-    grad.addColorStop(1, '#333a4a')
-    g.fillStyle = grad
-    g.fill()
-    g.strokeStyle = '#b4bfd0'
-    g.lineWidth = Math.max(1.5, 0.35 * scale)
-    g.stroke()
-
-    // 隕石坑細節
-    g.fillStyle = 'rgba(25, 30, 42, 0.45)'
-    g.beginPath()
-    g.arc(-r * 0.25, -r * 0.15, r * 0.22, 0, Math.PI * 2)
-    g.arc(r * 0.28, r * 0.22, r * 0.16, 0, Math.PI * 2)
-    g.arc(r * 0.1, -r * 0.35, r * 0.12, 0, Math.PI * 2)
-    g.fill()
-
-    g.restore()
+  pause() {
+    this.ctx.audio.pauseBgm()
   }
 
-  private renderShip(
-    g: CanvasRenderingContext2D,
-    pl: RosterPlayer,
-    ship: ShipState,
-    stage: StageConfig,
-    ox: number,
-    oy: number,
-    scale: number,
-  ) {
-    const sx = ox + ship.x * scale
-    const sy = oy + ship.y * scale
-    const r = SHIP_R * scale
-    const speed = Math.hypot(ship.vx, ship.vy)
-    const distToPad = Math.hypot(ship.x - stage.pad.x, ship.y - stage.pad.y)
-
-    // 接近對接坪時顯示安全/過快速度外圈
-    if (ship.clearedAt === null && distToPad < PAD_R * 2.4) {
-      g.beginPath()
-      g.arc(sx, sy, r * 1.38, 0, Math.PI * 2)
-      g.strokeStyle = speed <= SAFE_DOCK_SPEED ? 'rgba(61, 220, 132, 0.85)' : 'rgba(255, 110, 74, 0.85)'
-      g.lineWidth = Math.max(2, 0.45 * scale)
-      g.stroke()
-    }
-
-    g.save()
-    g.translate(sx, sy)
-    g.rotate(ship.heading)
-
-    // 推進中主尾焰
-    const thrustMag = Math.hypot(ship.tx, ship.ty)
-    if (ship.clearedAt === null && thrustMag > 0.12) {
-      const flicker = 0.85 + 0.3 * Math.sin(this.now * 55)
-      const flameLen = r * (0.9 + thrustMag * 1.15) * flicker
-      g.beginPath()
-      g.moveTo(-r * 0.75, -r * 0.42)
-      g.lineTo(-r * 0.75 - flameLen, 0)
-      g.lineTo(-r * 0.75, r * 0.42)
-      g.closePath()
-      g.fillStyle = '#ff9f1c'
-      g.fill()
-
-      g.beginPath()
-      g.moveTo(-r * 0.75, -r * 0.22)
-      g.lineTo(-r * 0.75 - flameLen * 0.62, 0)
-      g.lineTo(-r * 0.75, r * 0.22)
-      g.closePath()
-      g.fillStyle = '#e0fbff'
-      g.fill()
-    }
-
-    // 雙側機翼
-    g.beginPath()
-    g.moveTo(r * 0.1, -r * 0.45)
-    g.lineTo(-r * 0.75, -r * 0.98)
-    g.lineTo(-r * 0.9, -r * 0.42)
-    g.moveTo(r * 0.1, r * 0.45)
-    g.lineTo(-r * 0.75, r * 0.98)
-    g.lineTo(-r * 0.9, r * 0.42)
-    g.fillStyle = pl.hex
-    g.fill()
-
-    // 流線機身
-    g.beginPath()
-    g.moveTo(r * 1.15, 0)
-    g.quadraticCurveTo(r * 0.4, -r * 0.72, -r * 0.85, -r * 0.55)
-    g.lineTo(-r * 0.85, r * 0.55)
-    g.quadraticCurveTo(r * 0.4, r * 0.72, r * 1.15, 0)
-    g.closePath()
-    g.fillStyle = '#f1f5f9'
-    g.fill()
-    g.lineWidth = Math.max(1.5, 0.35 * scale)
-    g.strokeStyle = pl.hex
-    g.stroke()
-
-    // 彩色座艙窗
-    g.beginPath()
-    g.ellipse(r * 0.22, 0, r * 0.36, r * 0.26, 0, 0, Math.PI * 2)
-    g.fillStyle = pl.hex
-    g.fill()
-    g.strokeStyle = '#ffffff'
-    g.lineWidth = 1.2
-    g.stroke()
-
-    g.restore()
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
   }
-
-  private renderSpeedGauge(g: CanvasRenderingContext2D, ship: ShipState, rightX: number, bottomY: number, scale: number) {
-    const w = Math.max(66, 15 * scale)
-    const h = Math.max(12, 2.5 * scale)
-    const x = rightX - w
-    const y = bottomY - h
-    const speed = Math.hypot(ship.vx, ship.vy)
-    const ratio = Math.min(1, speed / MAX_SPEED)
-    const safeRatio = SAFE_DOCK_SPEED / MAX_SPEED
-
-    draw.roundRect(g, x, y, w, h, h / 2, 'rgba(0,0,0,0.5)', 'rgba(255,255,255,0.25)', 1.2)
-    const barColor = speed <= SAFE_DOCK_SPEED ? '#3ddc84' : speed <= SAFE_DOCK_SPEED * 1.6 ? '#ffc12e' : '#ff5a5f'
-    if (ratio > 0.02) {
-      draw.roundRect(g, x + 1, y + 1, Math.max(h - 2, (w - 2) * ratio), h - 2, (h - 2) / 2, barColor)
-    }
-
-    // 安全速度上限刻度線
-    const markX = x + w * safeRatio
-    g.strokeStyle = '#ffffff'
-    g.lineWidth = 2
-    g.beginPath()
-    g.moveTo(markX, y - 2)
-    g.lineTo(markX, y + h + 2)
-    g.stroke()
-  }
-
-  pause() {}
-  resume() {}
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
-    return {
-      scores: this.logic.scores(),
-      details: this.logic.details(),
-    }
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
+    return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
