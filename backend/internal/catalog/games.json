@@ -2208,7 +2208,7 @@
       "difficulty": "easy",
       "mechanic": "控制左右擋板把彈珠打高分",
       "scaling": "每人一台",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "112-mountain-relay",
