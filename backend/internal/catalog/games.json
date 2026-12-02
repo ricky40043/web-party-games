@@ -1658,7 +1658,7 @@
       "playStyle": "team",
       "mechanic": "同隊一起揮動划槳，動作越同步船越快",
       "scaling": "自動分 2～4 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "084-team-tug",
