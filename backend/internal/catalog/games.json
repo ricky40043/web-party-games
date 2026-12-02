@@ -2148,7 +2148,7 @@
       "difficulty": "normal",
       "mechanic": "發射砲彈連成賓果線",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "109-triple-challenge",
