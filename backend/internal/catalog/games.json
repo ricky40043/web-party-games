@@ -1399,7 +1399,7 @@
       "difficulty": "normal",
       "mechanic": "橋從兩端燒過來，往安全的地方移動",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "071-bumper-cars",
