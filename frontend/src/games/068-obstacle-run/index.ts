@@ -1,63 +1,60 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
+  three,
   type Canvas2D,
   type GameContext,
   type GameResult,
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import {
-  ACTION_DURATION,
-  BASE_SPEED,
-  MAX_COMBO_SPEED_BONUS,
-  ObstacleRunLogic,
-  STUMBLE_DURATION,
-  type Obstacle,
-  type RunnerState,
-} from './logic'
+import { ACTION_DURATION, BASE_SPEED, ObstacleRunLogic } from './logic'
+import { buildRunScene, type RunSceneRefs } from './scene3d'
 
-interface FloatingText {
+const PHONE_THROTTLE_SEC = 0.45
+const PODIUM_SEC = 3.0
+/** 選手在畫面上依領先/落後前後錯開的最大公尺數 */
+const SPREAD_CLAMP = 8
+const JUMP_HEIGHT = 1.75
+const SLIDE_LEAN = 1.2
+
+interface Popup {
   playerId: string
-  offsetX: number
-  offsetY: number
   text: string
   color: string
-  age: number
+  at: number
   life: number
 }
-
-interface Particle {
-  playerId: string
-  x: number
-  y: number
-  vx: number
-  vy: number
-  color: string
-  r: number
-  age: number
-  life: number
-}
-
-const CARD_X = 22
-const CARD_W = 216
-const TRACK_X = 248
-const TRACK_W = 1650
-const TRACK_RIGHT = TRACK_X + TRACK_W
-const PLAYER_SCREEN_X = TRACK_X + 135
-const PX_PER_METER = 44
-const PHONE_THROTTLE_SEC = 0.45
 
 class ObstacleRunGame implements MiniGame {
   private logic!: ObstacleRunLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: RunSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private labels = new Map<string, THREE.Object3D>()
+  private hud!: Canvas2D
+
   private started = false
   private paused = false
-  private endCalled = false
-
-  private floats: FloatingText[] = []
-  private particles: Particle[] = []
+  private destroyed = false
+  private time = 0
+  private preTime = 0
+  private preLastMs = 0
+  private popups: Popup[] = []
   private lastSentAt = new Map<string, number>()
+  private laneX = new Map<string, number>()
+  private trailAt = new Map<string, number>()
+
+  private podiumStartAt: number | null = null
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private mainCamPos = new THREE.Vector3()
+  private mainCamLook = new THREE.Vector3()
+  private introCamPos = new THREE.Vector3()
+  private introCamLook = new THREE.Vector3()
+  private tmpV = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -67,17 +64,81 @@ class ObstacleRunGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
-    this.render()
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x3b82f6,
+      skyBottom: 0xdbeafe,
+      fogColor: 0xdbeafe,
+      fogNear: 60,
+      fogFar: 170,
+      fov: 44,
+    })
+
+    this.scene3d = buildRunScene(this.ctx.players, this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const rig = this.scene3d.lanes.get(p.id)!
+      rig.pose.add(ch.root)
+      // 名牌移到不隨滑行姿勢旋轉的外層，保持直立
+      const label = ch.root.children.find((c) => (c as THREE.Sprite).isSprite)
+      if (label) {
+        rig.holder.add(label)
+        label.position.set(0, 2.75, 0)
+        this.labels.set(p.id, label)
+      }
+      ch.setAnimation('idle', 1)
+      this.chars.set(p.id, ch)
+      this.laneX.set(p.id, 0)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 側面俯瞰：選手在左、障礙從右邊迎面而來（2／4／8 人投影檢查過）
+    const w = this.scene3d.trackWidth
+    this.mainCamPos.set(10, 12 + w * 0.4, 27 + w * 0.75)
+    this.mainCamLook.set(10.5, 2, -w * 0.05)
+    this.introCamPos.set(-12, 3.5, w * 0.5 + 5)
+    this.introCamLook.set(8, 1.2, 0)
+    this.engine.sun.position.set(30, 38, 22)
+    this.engine.sun.target.position.set(12, 0, 0)
+
+    this.syncWorld(0)
+    this.camPos.copy(this.introCamPos)
+    this.camLook.copy(this.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.scene3d.updateDecor(0, this.preTime)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
     this.started = true
     this.paused = false
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(150)
     this.lastSentAt.clear()
-    for (const p of this.ctx.players) {
-      this.lastSentAt.set(p.id, 0)
-    }
+    for (const p of this.ctx.players) this.lastSentAt.set(p.id, 0)
     this.ctx.sendToPlayers({
       prompt: '⬆️ 跳過低障礙 · ⬇️ 滑過高障礙！',
       locked: false,
@@ -87,26 +148,30 @@ class ObstacleRunGame implements MiniGame {
 
   pause() {
     this.paused = true
+    this.ctx.audio.pauseBgm()
   }
 
   resume() {
     this.paused = false
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
   }
 
   onPlayerInput(input: PlayerInput) {
     if (!this.started || this.paused || this.logic.ended) return
     if (input.inputType !== 'press') return
-
     const id = String(input.inputData?.id ?? '')
     if (id !== 'jump' && id !== 'slide') return
 
     if (this.logic.triggerAction(input.playerId, id)) {
+      const rig = this.scene3d.lanes.get(input.playerId)
+      const x = this.laneX.get(input.playerId) ?? 0
       if (id === 'jump') {
         this.ctx.audio.whoosh()
+        if (rig) this.particles.spawnDust(x, 0.05, rig.z, 3)
       } else {
         this.ctx.audio.beep(320, 0.08, 'triangle', 0.14)
+        if (rig) this.particles.spawnSparks(x + 0.4, 0.2, rig.z, 0x4cc9f0, 5)
       }
-      this.spawnActionParticles(input.playerId, id)
     }
   }
 
@@ -119,50 +184,31 @@ class ObstacleRunGame implements MiniGame {
   }
 
   update(dt: number, _now: number) {
-    if (this.started && !this.paused && !this.logic.ended) {
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+    this.time += safeDt
+
+    if (this.started && !this.paused && !this.logic.ended && this.podiumStartAt === null) {
       const events = this.logic.step(dt)
       for (const ev of events) {
+        const rig = this.scene3d.lanes.get(ev.playerId)
+        const x = this.laneX.get(ev.playerId) ?? 0
         if (ev.type === 'dodge') {
           if (ev.perfect) {
             this.ctx.audio.beep(980, 0.07, 'sine', 0.14)
-            this.floats.push({
-              playerId: ev.playerId,
-              offsetX: 24,
-              offsetY: -18,
-              text: `✨ 完美 +${ev.points}`,
-              color: '#ffe066',
-              age: 0,
-              life: 0.78,
-            })
-            this.spawnBurst(ev.playerId, '#ffe066', 10)
+            this.popups.push({ playerId: ev.playerId, text: `✨ 完美 +${ev.points}`, color: '#ffe066', at: this.time, life: 0.8 })
+            if (rig) this.particles.spawnSparks(x + 0.5, 1.4, rig.z, 0xffe066, 8)
           } else {
             this.ctx.audio.beep(660, 0.05, 'sine', 0.1)
-            this.floats.push({
-              playerId: ev.playerId,
-              offsetX: 20,
-              offsetY: -12,
-              text: `+${ev.points}`,
-              color: '#52f29c',
-              age: 0,
-              life: 0.65,
-            })
+            this.popups.push({ playerId: ev.playerId, text: `+${ev.points}`, color: '#52f29c', at: this.time, life: 0.65 })
           }
         } else if (ev.type === 'hit') {
           this.ctx.audio.hit()
-          this.floats.push({
-            playerId: ev.playerId,
-            offsetX: 16,
-            offsetY: -18,
-            text: '💥 絆倒！',
-            color: '#ff5c5c',
-            age: 0,
-            life: 0.9,
-          })
-          this.spawnBurst(ev.playerId, '#ff6b6b', 14)
+          this.popups.push({ playerId: ev.playerId, text: '💥 絆倒！', color: '#ff5c5c', at: this.time, life: 0.9 })
+          if (rig) this.particles.spawnSparks(x + 0.6, 0.9, rig.z, 0xff6b6b, 10)
         }
       }
 
-      // 節流更新各玩家手機狀態（嚴格 ≥ 450ms）
+      // 節流更新各玩家手機狀態（≥ 450ms）
       for (const p of this.logic.players) {
         if (p.disconnected) continue
         const last = this.lastSentAt.get(p.id) ?? -1
@@ -176,631 +222,252 @@ class ObstacleRunGame implements MiniGame {
               : p.combo >= 5
                 ? `🔥 ${p.combo} 連擊極速衝刺！`
                 : '⬆️ 跳過低障礙 · ⬇️ 滑過高障礙！'
-          this.ctx.sendToPlayers(
-            {
-              prompt,
-              score: `${score} 分${comboText}`,
-            },
-            [p.id],
-          )
+          this.ctx.sendToPlayers({ prompt, score: `${score} 分${comboText}` }, [p.id])
         }
       }
 
-      if (this.logic.ended && !this.endCalled) {
-        this.endCalled = true
-        this.ctx.sendToPlayers({
-          prompt: '🏁 衝線！請看大螢幕成績',
-          locked: true,
-        })
-        this.ctx.end()
+      if (this.logic.ended) this.enterPodium()
+    }
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = this.time - this.podiumStartAt
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      if (elapsed >= PODIUM_SEC) this.ctx.end()
+    } else if (this.started) {
+      this.syncWorld(safeDt)
+      this.updatePlayCamera(safeDt)
+    } else {
+      this.chars.forEach((ch) => ch.update(0))
+    }
+
+    this.particles.update(safeDt)
+    this.popups = this.popups.filter((f) => this.time - f.at < f.life)
+    this.engine.render()
+    this.renderHud()
+  }
+
+  /** 每條跑道：選手世界 X = 依領先/落後錯開的位置；障礙世界 X = 障礙公尺 - (選手公尺 - 選手世界 X) */
+  private syncWorld(dt: number) {
+    const L = this.logic
+    const mean = L.players.reduce((s, p) => s + p.distance, 0) / Math.max(1, L.players.length)
+    const leader = L.getLeader()
+    let offsetSum = 0
+    for (const p of L.players) {
+      const rig = this.scene3d.lanes.get(p.id)
+      const ch = this.chars.get(p.id)
+      if (!rig || !ch) continue
+      const target = THREE.MathUtils.clamp(p.distance - mean, -SPREAD_CLAMP, SPREAD_CLAMP)
+      const x = THREE.MathUtils.lerp(this.laneX.get(p.id) ?? 0, target, Math.min(1, dt * 3))
+      this.laneX.set(p.id, x)
+      const offset = p.distance - x
+      offsetSum += offset
+      this.scene3d.syncLane(rig, offset, p.distance, L.obstacles, this.time)
+
+      const jumping = p.action === 'jump' && p.actionLeft > 0
+      const sliding = p.action === 'slide' && p.actionLeft > 0
+      const stumbling = p.stumbleLeft > 0
+      let y = 0
+      let lean = 0
+      if (jumping) {
+        const prog = 1 - p.actionLeft / ACTION_DURATION
+        y = Math.sin(prog * Math.PI) * JUMP_HEIGHT
+        ch.setAnimation('jump', 1)
+      } else if (sliding) {
+        lean = SLIDE_LEAN
+        y = 0.22
+        ch.setAnimation('idle', 1.5)
+      } else if (stumbling) {
+        ch.setAnimation('hit', 1)
+      } else {
+        ch.setAnimation('run', Math.min(2.2, p.speed / BASE_SPEED))
+      }
+      rig.holder.position.set(x, y, rig.z)
+      rig.pose.rotation.z = THREE.MathUtils.lerp(rig.pose.rotation.z, lean, Math.min(1, dt * 18))
+      rig.shadow.position.x = x
+      rig.shadow.scale.setScalar(Math.max(0.45, 1 - y / 3))
+
+      rig.dizzy.visible = stumbling
+      if (stumbling) rig.dizzy.position.set(Math.cos(this.time * 12) * 0.6, 2.3, Math.sin(this.time * 12) * 0.6)
+      rig.stumbleGlow.visible = stumbling
+      rig.crown.visible = leader?.id === p.id && L.getScore(p) > 0
+      const label = this.labels.get(p.id)
+      if (label) {
+        ;((label as THREE.Sprite).material as THREE.SpriteMaterial).opacity = p.disconnected ? 0.45 : 1
+      }
+
+      // 高連擊衝刺：腳下噴出煙塵尾跡
+      if (p.combo >= 3 && !stumbling && !sliding && y < 0.2) {
+        const last = this.trailAt.get(p.id) ?? -1
+        if (this.time - last > 0.12) {
+          this.trailAt.set(p.id, this.time)
+          this.particles.spawnDust(x - 0.4, 0.05, rig.z, p.combo >= 6 ? 2 : 1)
+        }
+      }
+      ch.update(dt)
+    }
+    this.scene3d.updateDecor(offsetSum / Math.max(1, L.players.length), this.time)
+  }
+
+  private enterPodium() {
+    this.podiumStartAt = this.time
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏁 衝線！請看大螢幕成績', locked: true })
+    this.chars.forEach((ch, id) => {
+      this.engine.scene.add(ch.root)
+      ch.root.rotation.set(0, 0, 0)
+      const label = this.labels.get(id)
+      if (label) {
+        ch.root.add(label)
+        label.position.set(0, 2.75, 0)
+        ;((label as THREE.Sprite).material as THREE.SpriteMaterial).opacity = 1
+      }
+    })
+    this.scene3d.lanes.forEach((rig) => {
+      rig.holder.visible = false
+      rig.shadow.visible = false
+    })
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.6)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.introCamPos, this.mainCamPos, ease)
+    this.camLook.lerpVectors(this.introCamLook, this.mainCamLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.mainCamPos, k)
+    this.camLook.lerp(this.mainCamLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    const scores: Record<string, number> = {}
+    const stats: Record<string, string> = {}
+    for (const p of this.logic.players) {
+      scores[p.id] = this.logic.getScore(p)
+      stats[p.id] = `${scores[p.id]} 分`
+    }
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private project(world: THREE.Vector3) {
+    const v = this.tmpV.copy(world).project(this.engine.camera)
+    return { x: (v.x + 1) * 0.5 * 1920, y: (1 - v.y) * 0.5 * 1080, visible: v.z < 1 }
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '障礙跑酷頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    const L = this.logic
+    draw.timerBar(g, Math.max(0, this.ctx.duration - L.now), this.ctx.duration)
+
+    // 左上：標題、操作提示、領先者（避開右上主持人工具列）
+    draw.roundRect(g, 24, 16, 600, 108, 24, 'rgba(15, 23, 42, 0.78)', 'rgba(112, 224, 255, 0.6)', 3)
+    draw.text(g, '🚧 障礙跑酷', 44, 46, 34, '#ffffff', 'left', 900)
+    draw.text(g, '⬆️ 跳過低障礙 · ⬇️ 滑過高障礙', 44, 92, 22, '#70e0ff', 'left', 700)
+    const leader = L.getLeader()
+    if (leader) {
+      const rp = this.ctx.player(leader.id)
+      if (rp) {
+        draw.roundRect(g, 24, 132, 600, 50, 25, 'rgba(15, 23, 42, 0.78)', '#ffc12e', 3)
+        draw.text(g, `👑 領先：${rp.name.slice(0, 6)}　${L.getScore(leader)} 分 · ${Math.round(leader.distance)}m`, 324, 158, 24, '#ffe066', 'center', 800)
       }
     }
 
-    // 推進特效粒子與飄字
-    if (!this.paused) {
-      const fxDt = Math.min(dt, 0.05)
-      for (const f of this.floats) {
-        f.age += fxDt
-        f.offsetY -= 56 * fxDt
-      }
-      this.floats = this.floats.filter((f) => f.age < f.life)
-
-      for (const pt of this.particles) {
-        pt.age += fxDt
-        pt.x += pt.vx * fxDt
-        pt.y += pt.vy * fxDt
-        pt.vx *= Math.exp(-3.2 * fxDt)
-      }
-      this.particles = this.particles.filter((pt) => pt.age < pt.life)
+    // 飄字回饋（跟著選手頭上）
+    for (const f of this.popups) {
+      const rig = this.scene3d.lanes.get(f.playerId)
+      if (!rig) continue
+      const k = (this.time - f.at) / f.life
+      const s = this.project(this.tmpV.set(rig.holder.position.x + 0.6, rig.holder.position.y + 3.2, rig.z))
+      if (!s.visible) continue
+      g.save()
+      g.globalAlpha = Math.max(0, 1 - k)
+      draw.text(g, f.text, s.x, s.y - k * 50, 30, f.color, 'left', 900)
+      g.restore()
     }
 
-    this.render()
+    if (!this.started) {
+      draw.roundRect(g, 530, 300, 860, 120, 32, 'rgba(15, 23, 42, 0.86)', '#70e0ff', 4)
+      draw.text(g, '🏃 角色會自動奔跑！看準障礙按按鈕', 960, 340, 34, '#ffffff')
+      draw.text(g, '⬆️ 跳過跨欄／尖刺 · ⬇️ 滑過橫桿／飛鳥', 960, 386, 26, '#70e0ff')
+    }
+
+    this.drawBottomCards(g, ranks, width, height)
+  }
+
+  /** 底部排名：名次、名字、分數、狀態（斷線／絆倒／連擊／距離） */
+  private drawBottomCards(g: CanvasRenderingContext2D, ranks: three.RankItem[], width: number, height: number) {
+    const n = ranks.length
+    if (!n) return
+    const padX = 48
+    const gap = 14
+    const cardW = Math.min(280, (width - padX * 2 - gap * (n - 1)) / n)
+    const totalW = cardW * n + gap * (n - 1)
+    const startX = (width - totalW) / 2
+    const y = height - 104
+    const compact = cardW < 230
+    ranks.forEach((entry, idx) => {
+      const p = this.ctx.player(entry.id)
+      const r = this.logic.getPlayer(entry.id)
+      if (!p || !r) return
+      const x = startX + idx * (cardW + gap)
+      const bg = r.stumbleLeft > 0 ? 'rgba(90, 22, 36, 0.88)' : 'rgba(15, 23, 42, 0.82)'
+      draw.roundRect(g, x, y, cardW, 84, 18, bg, p.hex, 3.5)
+      const medal = entry.rank === 1 ? '#facc15' : entry.rank === 2 ? '#e2e8f0' : entry.rank === 3 ? '#f59e0b' : '#94a3b8'
+      draw.roundRect(g, x + 10, y + 10, 40, 34, 10, medal)
+      draw.text(g, `#${entry.rank}`, x + 30, y + 28, 20, '#0f172a')
+      draw.text(g, p.name.slice(0, compact ? 3 : 5), x + 58, y + 28, compact ? 18 : 22, '#ffffff', 'left')
+      draw.text(g, entry.stat, x + cardW - 12, y + 28, compact ? 18 : 21, '#fde047', 'right')
+      let sub: string
+      let col: string
+      if (r.disconnected) {
+        sub = '🔌 斷線'
+        col = '#ff8787'
+      } else if (r.stumbleLeft > 0) {
+        sub = '💫 絆倒中'
+        col = '#ff6b6b'
+      } else if (r.combo >= 2) {
+        sub = `🔥 x${r.combo} · ${Math.round(r.distance)} m`
+        col = '#ff9f1c'
+      } else {
+        sub = `${Math.round(r.distance)} m`
+        col = '#70e0ff'
+      }
+      draw.text(g, sub, x + cardW / 2, y + 64, compact ? 17 : 20, col)
+    })
   }
 
   getResult(): GameResult | null {
+    if (this.podiumStartAt === null) return null
+    if (this.time - this.podiumStartAt < PODIUM_SEC) return null
     return this.logic.getResult()
   }
 
   destroy() {
-    this.floats = []
-    this.particles = []
-    this.lastSentAt.clear()
-  }
-
-  // ==================== 特效輔助 ====================
-
-  private spawnActionParticles(playerId: string, action: 'jump' | 'slide') {
-    const color = action === 'jump' ? '#52f29c' : '#4cc9f0'
-    for (let i = 0; i < 6; i++) {
-      this.particles.push({
-        playerId,
-        x: PLAYER_SCREEN_X - 10 + (this.ctx.random() - 0.5) * 18,
-        y: 0,
-        vx: -140 - this.ctx.random() * 180,
-        vy: action === 'jump' ? 20 + this.ctx.random() * 60 : -20 - this.ctx.random() * 50,
-        color,
-        r: 3.5 + this.ctx.random() * 3.5,
-        age: 0,
-        life: 0.35 + this.ctx.random() * 0.2,
-      })
-    }
-  }
-
-  private spawnBurst(playerId: string, color: string, count: number) {
-    for (let i = 0; i < count; i++) {
-      const a = this.ctx.random() * Math.PI * 2
-      const sp = 90 + this.ctx.random() * 240
-      this.particles.push({
-        playerId,
-        x: PLAYER_SCREEN_X + 10,
-        y: -18,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        color: i % 3 === 0 ? '#ffffff' : color,
-        r: 3 + this.ctx.random() * 4,
-        age: 0,
-        life: 0.4 + this.ctx.random() * 0.25,
-      })
-    }
-  }
-
-  // ==================== 主畫面繪製 ====================
-
-  private render() {
-    const { g } = this.c
-    const L = this.logic
-
-    draw.clear(g, '#1f2861', '#101538')
-    this.drawHud(g)
-
-    const lanes = draw.lanes(L.players.length, 114, 1058)
-    const leader = L.getLeader()
-
-    L.players.forEach((p, idx) => {
-      const lane = lanes[idx]
-      const isLeader = leader?.id === p.id && L.getScore(p) > 0
-      this.drawLane(g, p, lane.top, lane.h, isLeader, idx)
-    })
-  }
-
-  private drawHud(g: CanvasRenderingContext2D) {
-    const L = this.logic
-    const remaining = Math.max(0, this.ctx.duration - L.now)
-
-    // 中央倒數計時條
-    draw.timerBar(g, remaining, this.ctx.duration)
-
-    // 左上標題
-    draw.text(g, '🚧 障礙跑酷', 36, 44, 38, '#ffffff', 'left', 900)
-    draw.text(g, '⬆️ 跳過低障礙 · ⬇️ 滑過高障礙', 36, 86, 22, '#70e0ff', 'left', 700)
-
-    // 右上領先者資訊
-    const leader = L.getLeader()
-    if (leader) {
-      const rp = this.ctx.player(leader.id)
-      const score = L.getScore(leader)
-      if (rp) {
-        draw.text(g, `👑 領先：${rp.name}`, 1884, 42, 30, '#ffe066', 'right', 900)
-        draw.text(
-          g,
-          `${score} 分 · ${Math.round(leader.distance)}m`,
-          1884,
-          82,
-          24,
-          'rgba(255,255,255,0.85)',
-          'right',
-          700,
-        )
-      }
-    }
-  }
-
-  private drawLane(
-    g: CanvasRenderingContext2D,
-    p: RunnerState,
-    laneTop: number,
-    laneH: number,
-    isLeader: boolean,
-    idx: number,
-  ) {
-    const rp = this.ctx.player(p.id)
-    if (!rp) return
-
-    const gap = Math.min(10, laneH * 0.06)
-    const top = laneTop + gap / 2
-    const h = laneH - gap
-    const radius = Math.min(20, h * 0.14)
-
-    // ---------- 左側玩家資訊卡 ----------
-    const cardBg = p.stumbleLeft > 0 ? 'rgba(90, 22, 36, 0.88)' : 'rgba(22, 30, 74, 0.88)'
-    const cardBorder = isLeader ? '#ffc12e' : rp.hex
-    draw.roundRect(g, CARD_X, top, CARD_W, h, radius, cardBg, cardBorder, isLeader ? 4 : 3)
-
-    const avatarR = draw.clamp(h * 0.21, 18, 36)
-    const avatarX = CARD_X + 16 + avatarR
-    const avatarY = top + h * 0.5
-    draw.avatar(g, rp, avatarX, avatarY, avatarR)
-
-    if (isLeader) {
-      draw.text(g, '👑', avatarX, avatarY - avatarR - 6, draw.clamp(h * 0.16, 16, 26), '#ffe066')
-    }
-
-    const infoX = avatarX + avatarR + 12
-    const nameSize = draw.clamp(h * 0.18, 17, 26)
-    const scoreSize = draw.clamp(h * 0.2, 18, 28)
-    const subSize = draw.clamp(h * 0.14, 14, 20)
-
-    const displayName = rp.name.length > 6 ? `${rp.name.slice(0, 6)}…` : rp.name
-    draw.text(g, displayName, infoX, top + h * 0.27, nameSize, '#ffffff', 'left', 800)
-    draw.text(g, `${this.logic.getScore(p)} 分`, infoX, top + h * 0.55, scoreSize, '#ffe066', 'left', 900)
-
-    if (p.disconnected) {
-      draw.text(g, '🔌 斷線', infoX, top + h * 0.8, subSize, '#ff8787', 'left', 700)
-    } else if (p.stumbleLeft > 0) {
-      draw.text(g, '💫 絆倒中', infoX, top + h * 0.8, subSize, '#ff6b6b', 'left', 800)
-    } else if (p.combo >= 2) {
-      draw.text(g, `🔥 x${p.combo}`, infoX, top + h * 0.8, subSize, '#ff9f1c', 'left', 900)
-    } else {
-      draw.text(g, `${Math.round(p.distance)} m`, infoX, top + h * 0.8, subSize, '#70e0ff', 'left', 700)
-    }
-
-    // ---------- 跑道主體 ----------
-    g.save()
-    g.beginPath()
-    g.roundRect(TRACK_X, top, TRACK_W, h, radius)
-    g.clip()
-
-    // 跑道天空背景（奇偶微調色調讓相鄰跑道容易區分）
-    const skyGrad = g.createLinearGradient(0, top, 0, top + h)
-    if (idx % 2 === 0) {
-      skyGrad.addColorStop(0, '#273a80')
-      skyGrad.addColorStop(0.75, '#3b57ad')
-      skyGrad.addColorStop(1, '#263259')
-    } else {
-      skyGrad.addColorStop(0, '#223370')
-      skyGrad.addColorStop(0.75, '#344c99')
-      skyGrad.addColorStop(1, '#212b4d')
-    }
-    g.fillStyle = skyGrad
-    g.fillRect(TRACK_X, top, TRACK_W, h)
-
-    // 遠景捲動山丘／建築剪影（視差 0.25）
-    const groundY = top + h * 0.78
-    this.drawParallaxBg(g, p.distance, top, h, groundY)
-
-    // 地面跑道帶
-    const groundH = top + h - groundY
-    const roadGrad = g.createLinearGradient(0, groundY, 0, top + h)
-    roadGrad.addColorStop(0, '#3e476e')
-    roadGrad.addColorStop(1, '#252b47')
-    g.fillStyle = roadGrad
-    g.fillRect(TRACK_X, groundY, TRACK_W, groundH)
-
-    // 地面頂部亮色跑道邊線
-    g.fillStyle = rp.hex
-    g.fillRect(TRACK_X, groundY, TRACK_W, Math.max(3, h * 0.025))
-
-    // 地面捲動虛線與 50m 距離標記
-    this.drawRoadMarks(g, p.distance, groundY, groundH)
-
-    // 連擊高速風紋（combo >= 3）
-    if (p.combo >= 3 && p.stumbleLeft <= 0) {
-      this.drawSpeedLines(g, p, top, groundY)
-    }
-
-    // 繪製可見障礙物
-    const playerR = draw.clamp(h * 0.175, 16, 38)
-    const minVisibleDist = p.distance - 6
-    const maxVisibleDist = p.distance + (TRACK_RIGHT - PLAYER_SCREEN_X) / PX_PER_METER + 4
-
-    for (const obs of this.logic.obstacles) {
-      if (obs.dist < minVisibleDist) continue
-      if (obs.dist > maxVisibleDist) break
-      const obsX = PLAYER_SCREEN_X + (obs.dist - p.distance) * PX_PER_METER
-      this.drawObstacle(g, obs, obsX, top, groundY, h, playerR)
-    }
-
-    // 繪製粒子特效
-    for (const pt of this.particles) {
-      if (pt.playerId !== p.id) continue
-      const alpha = Math.max(0, 1 - pt.age / pt.life)
-      g.save()
-      g.globalAlpha = alpha
-      g.beginPath()
-      g.arc(pt.x, groundY + pt.y, pt.r, 0, Math.PI * 2)
-      g.fillStyle = pt.color
-      g.fill()
-      g.restore()
-    }
-
-    // 繪製玩家角色
-    this.drawRunner(g, p, rp, groundY, h, playerR)
-
-    // 繪製飄字回饋
-    for (const f of this.floats) {
-      if (f.playerId !== p.id) continue
-      const alpha = Math.max(0, 1 - f.age / f.life)
-      g.save()
-      g.globalAlpha = alpha
-      draw.text(
-        g,
-        f.text,
-        PLAYER_SCREEN_X + f.offsetX,
-        groundY - playerR * 2.1 + f.offsetY,
-        draw.clamp(h * 0.2, 20, 30),
-        f.color,
-        'left',
-        900,
-      )
-      g.restore()
-    }
-
-    // 絆倒時的微紅警示邊罩
-    if (p.stumbleLeft > 0) {
-      const flash = 0.14 + 0.12 * Math.sin(this.logic.now * 26)
-      g.fillStyle = `rgba(255, 60, 60, ${flash})`
-      g.fillRect(TRACK_X, top, TRACK_W, h)
-    }
-
-    g.restore()
-
-    // 跑道外框
-    draw.roundRect(
-      g,
-      TRACK_X,
-      top,
-      TRACK_W,
-      h,
-      radius,
-      undefined,
-      isLeader ? 'rgba(255, 193, 46, 0.85)' : 'rgba(255, 255, 255, 0.18)',
-      isLeader ? 3 : 2,
-    )
-  }
-
-  private drawParallaxBg(
-    g: CanvasRenderingContext2D,
-    distance: number,
-    top: number,
-    h: number,
-    groundY: number,
-  ) {
-    // 遠景剪影柱／小山
-    const period = 260
-    const offset = (distance * PX_PER_METER * 0.22) % period
-    g.fillStyle = 'rgba(255, 255, 255, 0.06)'
-    for (let x = TRACK_X - offset; x < TRACK_RIGHT + period; x += period) {
-      const peakH = h * 0.26
-      g.beginPath()
-      g.moveTo(x, groundY)
-      g.quadraticCurveTo(x + period * 0.45, groundY - peakH, x + period * 0.9, groundY)
-      g.closePath()
-      g.fill()
-    }
-
-    // 頂部淡淡白雲線條（較高跑道顯示更明顯）
-    if (h >= 140) {
-      const cloudPeriod = 420
-      const cloudOff = (distance * PX_PER_METER * 0.12) % cloudPeriod
-      g.fillStyle = 'rgba(255, 255, 255, 0.08)'
-      for (let x = TRACK_X - cloudOff; x < TRACK_RIGHT + cloudPeriod; x += cloudPeriod) {
-        draw.roundRect(g, x + 40, top + h * 0.14, 96, 18, 9, 'rgba(255, 255, 255, 0.08)')
-      }
-    }
-  }
-
-  private drawRoadMarks(g: CanvasRenderingContext2D, distance: number, groundY: number, groundH: number) {
-    // 捲動虛線
-    const dashStep = PX_PER_METER * 2.5
-    const dashOffset = (distance * PX_PER_METER) % dashStep
-    const lineY = groundY + groundH * 0.52
-    g.fillStyle = 'rgba(255, 255, 255, 0.22)'
-    for (let x = TRACK_X - dashOffset; x < TRACK_RIGHT; x += dashStep) {
-      g.fillRect(x, lineY - 2, 34, 4)
-    }
-
-    // 每 50m 距離標記線
-    const firstMark = Math.ceil((distance - 4) / 50) * 50
-    for (let m = Math.max(50, firstMark); ; m += 50) {
-      const mx = PLAYER_SCREEN_X + (m - distance) * PX_PER_METER
-      if (mx > TRACK_RIGHT + 40) break
-      if (mx >= TRACK_X - 40) {
-        g.fillStyle = 'rgba(255, 224, 102, 0.55)'
-        g.fillRect(mx - 2, groundY + 2, 4, groundH - 2)
-        draw.text(
-          g,
-          `${m}m`,
-          mx + 8,
-          groundY + groundH * 0.54,
-          Math.max(12, Math.min(18, groundH * 0.55)),
-          '#ffe066',
-          'left',
-          800,
-        )
-      }
-    }
-  }
-
-  private drawSpeedLines(g: CanvasRenderingContext2D, p: RunnerState, top: number, groundY: number) {
-    const intensity = Math.min(1, (p.speed - BASE_SPEED) / MAX_COMBO_SPEED_BONUS)
-    const count = Math.floor(3 + intensity * 5)
-    g.save()
-    g.strokeStyle = p.combo >= 6 ? `rgba(255, 224, 102, ${0.18 + intensity * 0.22})` : `rgba(112, 224, 255, ${0.15 + intensity * 0.18})`
-    g.lineWidth = 2.5
-    for (let i = 0; i < count; i++) {
-      const seed = (i * 197 + Math.floor(this.logic.now * 16 + i * 3)) % 100
-      const lx = TRACK_X + ((TRACK_W - ((this.logic.now * 1400 + i * 310) % TRACK_W)) % TRACK_W)
-      const ly = top + 12 + (seed / 100) * (groundY - top - 24)
-      const len = 60 + intensity * 120
-      g.beginPath()
-      g.moveTo(lx, ly)
-      g.lineTo(lx - len, ly)
-      g.stroke()
-    }
-    g.restore()
-  }
-
-  private drawObstacle(
-    g: CanvasRenderingContext2D,
-    obs: Obstacle,
-    x: number,
-    top: number,
-    groundY: number,
-    laneH: number,
-    playerR: number,
-  ) {
-    const w = Math.max(32, obs.halfWidth * 2 * PX_PER_METER * 0.72)
-
-    if (obs.kind === 'low') {
-      // ===== 低障礙：貼地，需按 ⬆️ 跳躍越過 =====
-      const obsH = Math.min(laneH * 0.34, playerR * 1.48)
-      const y = groundY - obsH
-
-      if (obs.variant === 'fence') {
-        // 支撐腳座
-        g.fillStyle = '#2d3142'
-        g.fillRect(x - w * 0.42, y + obsH * 0.2, 6, obsH * 0.8)
-        g.fillRect(x + w * 0.42 - 6, y + obsH * 0.2, 6, obsH * 0.8)
-
-        // 紅白斜紋柵欄本體
-        const barH = obsH * 0.64
-        draw.roundRect(g, x - w / 2, y, w, barH, 6, '#ff4d4d', '#ffffff', 3)
-
-        g.save()
-        g.beginPath()
-        g.roundRect(x - w / 2 + 2, y + 2, w - 4, barH - 4, 4)
-        g.clip()
-        g.fillStyle = '#ffffff'
-        for (let sx = -w; sx < w * 1.5; sx += 18) {
-          g.beginPath()
-          g.moveTo(x - w / 2 + sx, y + barH)
-          g.lineTo(x - w / 2 + sx + 8, y + barH)
-          g.lineTo(x - w / 2 + sx + 18, y)
-          g.lineTo(x - w / 2 + sx + 10, y)
-          g.closePath()
-          g.fill()
-        }
-        g.restore()
-      } else {
-        // 警示尖刺排
-        const spikes = 3
-        const sw = w / spikes
-        g.fillStyle = '#ff922b'
-        g.strokeStyle = '#fff3bf'
-        g.lineWidth = 2.5
-        for (let i = 0; i < spikes; i++) {
-          const sx = x - w / 2 + i * sw
-          g.beginPath()
-          g.moveTo(sx, groundY)
-          g.lineTo(sx + sw / 2, y)
-          g.lineTo(sx + sw, groundY)
-          g.closePath()
-          g.fill()
-          g.stroke()
-        }
-        // 底座警示條
-        draw.roundRect(g, x - w / 2 - 3, groundY - 8, w + 6, 8, 3, '#ffd43b', '#2b2d42', 2)
-      }
-
-      // 醒目 ⬆️ 跳躍提示標記
-      if (x > PLAYER_SCREEN_X - 20 && x < TRACK_RIGHT - 30) {
-        draw.text(g, '⬆️', x, y - Math.max(14, laneH * 0.09), draw.clamp(laneH * 0.14, 15, 24), '#52f29c')
-      }
-    } else {
-      // ===== 高障礙：懸空低垂，底部留出滑行通道，需按 ⬇️ 滑行鑽過 =====
-      const clearance = Math.max(playerR * 1.08, laneH * 0.22)
-      const bottomY = groundY - clearance
-      const beamH = Math.max(22, bottomY - top - 6)
-
-      // 底部藍色可滑行通道光暈（視覺引導玩家鑽過去）
-      g.fillStyle = 'rgba(76, 201, 240, 0.16)'
-      g.fillRect(x - w * 0.6, bottomY, w * 1.2, clearance)
-
-      if (obs.variant === 'beam') {
-        // 頂部懸吊鋼索
-        g.fillStyle = '#adb5bd'
-        g.fillRect(x - w * 0.34, top, 5, Math.max(8, beamH * 0.4))
-        g.fillRect(x + w * 0.34 - 5, top, 5, Math.max(8, beamH * 0.4))
-
-        // 黃黑低垂重型橫樑
-        const blockH = Math.min(beamH, Math.max(28, laneH * 0.32))
-        const blockY = bottomY - blockH
-        draw.roundRect(g, x - w * 0.62, blockY, w * 1.24, blockH, 8, '#ffc12e', '#1a1a2e', 3)
-
-        // 黑黃警示斜紋
-        g.save()
-        g.beginPath()
-        g.roundRect(x - w * 0.62 + 3, blockY + 3, w * 1.24 - 6, blockH - 6, 5)
-        g.clip()
-        g.fillStyle = '#1f2438'
-        for (let sx = -w; sx < w * 2; sx += 20) {
-          g.beginPath()
-          g.moveTo(x - w * 0.62 + sx, blockY + blockH)
-          g.lineTo(x - w * 0.62 + sx + 9, blockY + blockH)
-          g.lineTo(x - w * 0.62 + sx + 19, blockY)
-          g.lineTo(x - w * 0.62 + sx + 10, blockY)
-          g.closePath()
-          g.fill()
-        }
-        g.restore()
-      } else {
-        // 俯衝飛鳥（動態振翅）
-        const cy = bottomY - Math.min(26, laneH * 0.16)
-        const flap = Math.sin(this.logic.now * 16 + obs.id) * 10
-        const bw = w * 0.65
-
-        // 氣流尾跡
-        g.strokeStyle = 'rgba(255, 107, 107, 0.5)'
-        g.lineWidth = 3
-        g.beginPath()
-        g.moveTo(x + bw * 0.5, cy - 4)
-        g.lineTo(x + bw * 1.3, cy - 4)
-        g.moveTo(x + bw * 0.6, cy + 6)
-        g.lineTo(x + bw * 1.15, cy + 6)
-        g.stroke()
-
-        // 飛鳥翅膀與身體
-        g.fillStyle = '#ff5ca8'
-        g.strokeStyle = '#ffffff'
-        g.lineWidth = 2.5
-        g.beginPath()
-        g.moveTo(x - bw * 0.65, cy + 4)
-        g.quadraticCurveTo(x - bw * 0.1, cy - 18 - flap, x + bw * 0.55, cy - 2)
-        g.quadraticCurveTo(x + bw * 0.1, cy + 12, x - bw * 0.65, cy + 4)
-        g.closePath()
-        g.fill()
-        g.stroke()
-
-        // 鳥嘴與眼睛
-        g.fillStyle = '#ffe066'
-        g.beginPath()
-        g.moveTo(x - bw * 0.62, cy + 2)
-        g.lineTo(x - bw * 0.92, cy + 6)
-        g.lineTo(x - bw * 0.56, cy + 9)
-        g.closePath()
-        g.fill()
-
-        g.fillStyle = '#1b1340'
-        g.beginPath()
-        g.arc(x - bw * 0.42, cy + 2, 3, 0, Math.PI * 2)
-        g.fill()
-      }
-
-      // 醒目 ⬇️ 滑行提示標記（畫在下方通道中央）
-      if (x > PLAYER_SCREEN_X - 20 && x < TRACK_RIGHT - 30) {
-        draw.text(g, '⬇️', x, bottomY + clearance * 0.52, draw.clamp(laneH * 0.14, 15, 24), '#4cc9f0')
-      }
-    }
-  }
-
-  private drawRunner(
-    g: CanvasRenderingContext2D,
-    p: RunnerState,
-    rp: { id: string; name: string; avatar: string; color: string; hex: string; character: string; emoji: string },
-    groundY: number,
-    laneH: number,
-    r: number,
-  ) {
-    const isJumping = p.action === 'jump' && p.actionLeft > 0
-    const isSliding = p.action === 'slide' && p.actionLeft > 0
-    const isStumbling = p.stumbleLeft > 0
-
-    let liftY = 0
-    let scaleX = 1
-    let scaleY = 1
-    let rot = 0
-
-    if (isJumping) {
-      const progress = 1 - p.actionLeft / ACTION_DURATION
-      const arc = Math.sin(progress * Math.PI)
-      liftY = arc * Math.min(laneH * 0.36, r * 2.45)
-      rot = (progress - 0.5) * 0.25
-    } else if (isSliding) {
-      scaleX = 1.28
-      scaleY = 0.58
-      rot = -0.22
-    } else if (isStumbling) {
-      const shake = Math.sin((STUMBLE_DURATION - p.stumbleLeft) * 28)
-      rot = shake * 0.35
-      liftY = Math.abs(shake) * 4
-    } else {
-      // 高速奔跑微幅上下彈跳
-      liftY = Math.abs(Math.sin(p.distance * 1.45)) * Math.min(6, r * 0.2)
-      rot = 0.08
-    }
-
-    const drawY = groundY - r * scaleY - liftY
-
-    // 地面陰影
-    g.save()
-    const shadowScale = Math.max(0.45, 1 - liftY / (laneH * 0.5))
-    g.beginPath()
-    g.ellipse(PLAYER_SCREEN_X, groundY + 3, r * 0.95 * scaleX * shadowScale, Math.max(4, r * 0.22), 0, 0, Math.PI * 2)
-    g.fillStyle = 'rgba(0, 0, 0, 0.38)'
-    g.fill()
-    g.restore()
-
-    // 高連擊衝刺殘影
-    if (p.combo >= 4 && !isStumbling) {
-      g.save()
-      g.globalAlpha = 0.28
-      g.translate(PLAYER_SCREEN_X - 24, drawY)
-      g.scale(scaleX, scaleY)
-      draw.avatar(g, rp, 0, 0, r * 0.92)
-      g.restore()
-    }
-
-    // 動作外圈光環（跳躍亮綠、滑行亮藍）
-    if (isJumping || isSliding) {
-      g.save()
-      g.translate(PLAYER_SCREEN_X, drawY)
-      g.scale(scaleX, scaleY)
-      g.beginPath()
-      g.arc(0, 0, r + 5, 0, Math.PI * 2)
-      g.strokeStyle = isJumping ? '#52f29c' : '#4cc9f0'
-      g.lineWidth = 4
-      g.shadowColor = isJumping ? '#52f29c' : '#4cc9f0'
-      g.shadowBlur = 12
-      g.stroke()
-      g.restore()
-    }
-
-    // 角色主體
-    g.save()
-    g.translate(PLAYER_SCREEN_X, drawY)
-    g.rotate(rot)
-    g.scale(scaleX, scaleY)
-    if (isStumbling && Math.floor(this.logic.now * 16) % 2 === 0) {
-      g.globalAlpha = 0.6
-    }
-    draw.avatar(g, rp, 0, 0, r)
-    g.restore()
-
-    // 絆倒頭頂暈眩星星
-    if (isStumbling) {
-      const starX = PLAYER_SCREEN_X + Math.cos(this.logic.now * 12) * (r * 0.7)
-      draw.text(g, '💫', starX, drawY - r - 8, Math.max(16, r * 0.75), '#ffe066')
-    }
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
   }
 }
 
