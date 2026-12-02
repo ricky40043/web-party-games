@@ -83,6 +83,8 @@ export class PodiumRig {
   private spots: THREE.Vector3[] = []
   private origin: THREE.Vector3
   private confettiAcc = 0
+  /** 剛上頒獎台的第一格要直接切鏡頭：從場地慢慢移過來會穿過場景模型 */
+  private needCut = true
 
   constructor(origin = new THREE.Vector3(0, 0, 80)) {
     this.origin = origin.clone()
@@ -130,6 +132,7 @@ export class PodiumRig {
   /** 把全部動物角色安排上頒獎台（前三名勝利動畫、其餘失敗動畫） */
   placeCharacters(ranks: RankItem[], chars: Map<string, PartyCharacter>, particles?: ParticleSystem) {
     this.group.visible = true
+    this.needCut = true
     ranks.forEach((entry, idx) => {
       const ch = chars.get(entry.id)
       if (!ch) return
@@ -159,7 +162,12 @@ export class PodiumRig {
       this.origin.z + Math.cos(orbit) * dist,
     )
     const look = new THREE.Vector3(this.origin.x, this.origin.y + 2.3, this.origin.z)
-    camera.position.lerp(targetPos, Math.min(1, dt * 6))
+    if (this.needCut) {
+      this.needCut = false
+      camera.position.copy(targetPos)
+    } else {
+      camera.position.lerp(targetPos, Math.min(1, dt * 6))
+    }
     camera.lookAt(look)
 
     if (particles) {

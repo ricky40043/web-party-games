@@ -132,6 +132,9 @@ export class PartyThreeEngine {
       else if (mat) disposeMaterial(mat)
     })
     this.renderer?.dispose()
+    // dispose() 不會釋放 WebGL context；瀏覽器同時最多約 16 個，一場派對連玩十幾款就會用完，
+    // 之後的遊戲變慢或卡住。主動丟掉 context 才會真的釋放。
+    this.renderer?.forceContextLoss()
     this.canvas.remove()
   }
 }

@@ -27,10 +27,15 @@ const games = process.env.GAMES
       .filter(([id, m]) => m.is3D && (process.env.FORCE || !m.cover || !m.preview) && existsSync(join(here, '../bots', `${id}.ts`)))
       .map(([id]) => id)
 
-const PLAYERS = Number(process.env.PLAYERS ?? 4)
-const WARMUP_MS = 2500 // 倒數結束後等遊戲畫面熱鬧起來
+const PLAYERS = Number(process.env.PLAYERS ?? 8)
+const WARMUP_MS = 1000 // 倒數結束後稍等一下再錄（生存類太晚錄會只剩頒獎台）
 const CLIP_MS = 6000
 const FPS = 20
+/**
+ * 機器人亂玩很快就全部出局的生存類：從倒數就開始錄（開場運鏡＋剛開打），
+ * 不然錄到的只剩頒獎台。倒數數字在錄影時隱藏。
+ */
+const EARLY = new Set((process.env.EARLY ?? '063-falling-floor,075-boulder-escape,081-light-wave').split(','))
 
 /** Playwright 內建的 ffmpeg（只有 mjpeg 解碼、vp9 編碼，剛好夠用） */
 function findFfmpeg() {
@@ -69,7 +74,11 @@ test(`擷取 ${games.length} 款封面與動畫：${games.join(', ')}`, async ({
   test.skip(!games.length, '沒有需要擷取的遊戲')
   const party = await createParty(browser, PLAYERS)
   const { host, players } = party
-  await host.addStyleTag({ content: 'html.capturing [data-testid=host-topbar]{visibility:hidden!important}' })
+  // 診斷：一場連錄很多款時，主畫面有沒有重新載入、當掉、或 WebGL context 用完
+  host.on('crash', () => console.log('[host crash]'))
+  host.on('framenavigated', (f) => f === host.mainFrame() && console.log('[host navigated]', f.url()))
+  host.on('console', (m) => /webgl|context/i.test(m.text()) && console.log(`[host ${m.type()}]`, m.text().slice(0, 200)))
+  await host.addStyleTag({ content: 'html.capturing [data-testid=host-topbar],html.capturing [data-testid=countdown]{visibility:hidden!important}' })
   await startWithPlaylist(party, games)
   const cdp = await host.context().newCDPSession(host)
   const tmp = join(tmpdir(), `party-media-${Date.now()}`)
@@ -82,8 +91,10 @@ test(`擷取 ${games.length} 款封面與動畫：${games.join(', ')}`, async ({
     await host.getByTestId('begin-round').click()
     await expect(host.getByTestId('countdown')).toBeVisible()
     const bots = Promise.all(players.map((p, i) => bot(p, i, host).catch(() => {})))
-    await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 15_000 })
-    await sleep(WARMUP_MS)
+    if (!EARLY.has(gameId)) {
+      await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 15_000 })
+      await sleep(WARMUP_MS)
+    }
 
     // 錄 CLIP_MS 毫秒的畫面
     const shots: { t: number; data: Buffer }[] = []
@@ -111,7 +122,7 @@ test(`擷取 ${games.length} 款封面與動畫：${games.join(', ')}`, async ({
       }
       await encode(frames, join(previews, `${gameId}.webm`))
       const raw = join(tmp, `${gameId}.jpg`)
-      writeFileSync(raw, shots[Math.floor(shots.length * 0.7)].data)
+      writeFileSync(raw, shots[Math.floor(shots.length * 0.35)].data)
       execFileSync('sips', ['-Z', '640', '-s', 'format', 'jpeg', '-s', 'formatOptions', '78', raw, '--out', join(covers, `${gameId}.jpg`)], { stdio: 'ignore' })
       console.log(`[${gameId}] ${shots.length} 格畫面 → 封面＋${CLIP_MS / 1000} 秒動畫`)
     } else {
