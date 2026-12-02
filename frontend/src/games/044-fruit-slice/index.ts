@@ -505,11 +505,11 @@ class FruitSlice implements MiniGame {
       return
     }
 
-    // 1. 頂部倒數條與標題提示
+    // 1. 頂部倒數條與標題提示（下移避開主持人左上角固定徽章）
     const remaining = Math.max(0, this.ctx.duration - this.now)
     draw.timerBar(g, remaining, this.ctx.duration)
-    draw.roundRect(g, 36, 16, 490, 56, 28, 'rgba(15, 23, 42, 0.74)', '#facc15', 3)
-    draw.text(g, '🍉 快速劃線切水果 · 別碰 💣', 281, 45, 27, '#fffbeb')
+    draw.roundRect(g, 36, 86, 460, 50, 25, 'rgba(15, 23, 42, 0.74)', '#facc15', 3)
+    draw.text(g, '🍉 快速劃線切水果 · 別碰 💣', 266, 112, 24, '#fffbeb')
 
     // 2. 3D 空間投影至 2D HUD 的浮動連段/炸彈彈字
     for (const pu of this.popups) {

@@ -451,15 +451,11 @@ class ColorDomination implements MiniGame {
     const remaining = Math.max(0, this.ctx.duration - this.now)
     draw.timerBar(g, remaining, this.ctx.duration)
 
-    // 左上角遊戲標題膠囊
-    draw.roundRect(g, 36, 22, 240, 54, 27, 'rgba(15, 23, 42, 0.8)', 'rgba(56, 189, 248, 0.8)', 3)
-    draw.text(g, '🎨 色塊佔地', 156, 50, 26, '#fde047')
+    // 右上角道具提示膠囊（下移避開主持人右上角控制列）
+    draw.roundRect(g, width - 356, 86, 320, 50, 25, 'rgba(15, 23, 42, 0.8)', 'rgba(250, 204, 21, 0.8)', 3)
+    draw.text(g, '⭐ = 周圍 3×3 全變你的', width - 196, 112, 22, '#ffffff')
 
-    // 右上角道具提示膠囊
-    draw.roundRect(g, width - 356, 22, 320, 54, 27, 'rgba(15, 23, 42, 0.8)', 'rgba(250, 204, 21, 0.8)', 3)
-    draw.text(g, '⭐ = 周圍 3×3 全變你的', width - 196, 50, 22, '#ffffff')
-
-    // 頂部中央領地占比條
+    // 頂部中央領地占比條（置於計時條下方）
     this.drawTerritoryBar(g, width)
 
     // 星星爆裂短暫歡呼橫幅
@@ -469,8 +465,8 @@ class ColorDomination implements MiniGame {
         const alpha = age > 1.2 ? Math.max(0, (1.6 - age) / 0.4) : 1
         g.save()
         g.globalAlpha = alpha
-        draw.roundRect(g, 620, 88, 680, 54, 27, 'rgba(15, 23, 42, 0.86)', this.banner.color, 4)
-        draw.text(g, this.banner.text, 960, 116, 28, this.banner.color)
+        draw.roundRect(g, 620, 128, 680, 54, 27, 'rgba(15, 23, 42, 0.86)', this.banner.color, 4)
+        draw.text(g, this.banner.text, 960, 156, 28, this.banner.color)
         g.restore()
       }
     }
@@ -482,9 +478,9 @@ class ColorDomination implements MiniGame {
   /** 繪製頂部領地占比條（依各玩家目前格數比例著色） */
   private drawTerritoryBar(g: CanvasRenderingContext2D, width: number) {
     const barW = 740
-    const barH = 34
+    const barH = 30
     const x0 = (width - barW) / 2
-    const y0 = 32
+    const y0 = 80
     const total = Math.max(1, this.logic.cells.length)
 
     // 外框底槽

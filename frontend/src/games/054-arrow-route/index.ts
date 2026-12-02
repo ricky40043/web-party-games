@@ -466,19 +466,19 @@ class ArrowRoute implements MiniGame {
     const rem = L.phase === 'play' ? L.remaining(this.now) : L.phase === 'break' ? MAZE_TIME : 0
     draw.timerBar(g, rem, MAZE_TIME)
 
-    // 左上角關卡與狀態膠囊
+    // 左上角關卡與狀態膠囊（下移避開主持人左上角固定徽章）
     const arrivedCount = this.ctx.players.filter((p) => L.walkers.get(p.id)?.finishedMs !== null).length
-    draw.roundRect(g, 36, 20, 400, 68, 34, 'rgba(15, 23, 42, 0.82)', '#4ade80', 3.5)
+    draw.roundRect(g, 36, 86, 390, 54, 27, 'rgba(15, 23, 42, 0.82)', '#4ade80', 3.5)
     draw.text(
       g,
       `🧭 迷宮 ${L.mazeIdx + 1}/${L.mazes.length}（${L.maze.cols}×${L.maze.rows}）`,
-      62,
-      54,
-      26,
+      60,
+      114,
+      24,
       '#ffffff',
       'left',
     )
-    draw.text(g, `🏁 ${arrivedCount}/${this.ctx.players.length}`, 412, 54, 24, '#fde047', 'right')
+    draw.text(g, `🏁 ${arrivedCount}/${this.ctx.players.length}`, 402, 114, 23, '#fde047', 'right')
 
     // 首位到達該關終點快報橫幅
     if (this.firstBannerAt !== null && L.phase === 'play') {

@@ -1,16 +1,28 @@
 # Web Party Games 交接進度紀錄（給所有協作 AI）
 
-> 最後更新：2026-12-02 12:48 (Asia/Taipei)  
+> 最後更新：2026-12-02 17:44 (Asia/Taipei)  
 > 所在分支：`main`（已推送至 `origin/main`：`https://github.com/ricky40043/web-party-games.git`）
 
-## 目前總進度：**112 / 112 款全部完成（M1～M5 里程碑全數達成）** 🎉
+## 目前總進度：**112 / 112 款功能版完成**，**Three.js Low Poly 3D 全面美術重構進度：`001` + P1 全部 22 款（`037`–`058`）已完成** 🎉
 
-| Tier | 範圍 | 狀態 |
-|---|---|---|
-| P0 | `001`–`036`（36 款） | ✅ 36 / 36 完成 |
-| P1 | `037`–`058`（22 款） | ✅ 22 / 22 完成 |
-| P2 | `059`–`082`（24 款） | ✅ 24 / 24 完成 |
-| P3 | `083`–`112`（30 款） | ✅ 30 / 30 完成 |
+| Tier | 範圍 | 功能版狀態 | 3D 美術重構狀態 |
+|---|---|---|---|
+| P0 | `001`–`036`（36 款） | ✅ 36 / 36 完成 | 🚧 1 / 36（`001-mash-sprint` 已驗收） |
+| P1 | `037`–`058`（22 款） | ✅ 22 / 22 完成 | ✅ **22 / 22 全部完成並通過視覺抽驗** |
+| P2 | `059`–`082`（24 款） | ✅ 24 / 24 完成 | ⏳ 待升級 |
+| P3 | `083`–`112`（30 款） | ✅ 30 / 30 完成 | ⏳ 待升級 |
+
+## Three.js Low Poly 3D 重構紀錄（2026-12-02）
+- **共用 3D 引擎、角色與大廳基礎升級**：
+  - `5c78944`：導入 `three` + `frontend/src/sdk/three/{engine.ts,characters.ts,particles.ts}`（12 種原創動物角色 + 9 種骨骼動畫）、Web Audio 原創 BGM 與音量控制、`001-mash-sprint` 3D 動物田徑競賽（2/4/6/8 人視覺驗收通過）。
+  - `535b54b`、`b98559d`：4 碼純數字房號、重做 `HomeView.vue` / `JoinView.vue`（含 `jsqr` 相機掃碼 `QrScanner.vue`）、退出確認與電腦版 `PlayerLobby.vue` 置中卡片修正。
+  - `e77e572`：新增共用 3D 舞台與頒獎台套件 `frontend/src/sdk/three/stage.ts`（`PodiumRig`、`buildShowStage`、`drawHudRankBar`、`drawPodiumHud`）。
+- **P1 全部 22 款（`037`–`058`）全面 3D 升級**：
+  - `5eb5688` 第 1 批：`037-tilt-maze`、`038-balance-tray`、`039-tilt-golf`、`040-flashlight-hunt`、`041-twist-sort`、`042-line-draw`
+  - `81477c9` 第 2 批：`043-scratch-card`、`044-fruit-slice`、`045-jigsaw-rush`、`046-mini-logic`、`047-stroop-color`、`048-math-sprint`
+  - `30558b4` 第 3 批：`049-shadow-match`、`050-flip-match`、`051-which-more`、`052-scale-guess`、`053-rotate-fit`
+  - `681bdb1` 第 4 批：`054-arrow-route`、`055-color-domination`、`056-slide-puzzle`、`057-constellation`、`058-price-guess`
+  - **Playwright WebGL 實機視覺抽驗**（SwiftShader WebGL）：抽驗 7 款代表性遊戲（`037`、`040`、`044`、`050`、`054`、`055`（8人）、`058`），皆 0 console/page error，並修復 5 款頂部 HUD 膠囊與主持人工具列微重疊問題後複驗通過。
 
 ## 最後收尾紀錄（P3 剩餘 12 款）
 - **合併已於 worktree 完成之 7 款**：`093-sunset-standoff`、`094-cookie-cutter`、`095-ufo-catch`、`097-on-off`、`100-cage-catch`、`102-stinger-stomp`、`109-triple-challenge`

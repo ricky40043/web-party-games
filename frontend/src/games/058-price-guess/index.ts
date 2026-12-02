@@ -427,15 +427,15 @@ class PriceGuess implements MiniGame {
     // 頂部總時間條
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
-    // 左上題號膠囊
+    // 左上題號膠囊（下移避開主持人左上角固定徽章）
     const num = Math.min(this.logic.round + 1, QUESTIONS)
-    draw.roundRect(g, 40, 26, 260, 50, 25, 'rgba(15, 23, 42, 0.8)', '#facc15', 3)
+    draw.roundRect(g, 36, 86, 250, 48, 24, 'rgba(15, 23, 42, 0.8)', '#facc15', 3)
     draw.text(
       g,
       !this.started ? '🏷️ 準備中…' : `🏷️ 第 ${num} / ${QUESTIONS} 題`,
-      170,
-      52,
-      26,
+      161,
+      111,
+      24,
       '#fde047',
       'center',
       900,

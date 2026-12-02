@@ -435,44 +435,40 @@ class FlipMatch implements MiniGame {
     const remaining = Math.max(0, this.ctx.duration - this.now)
     draw.timerBar(g, remaining, this.ctx.duration)
 
-    // 左上角遊戲標題膠囊
-    draw.roundRect(g, 36, 22, 270, 54, 27, 'rgba(15, 23, 42, 0.78)', 'rgba(250, 204, 21, 0.7)', 3)
-    draw.text(g, '🃏 魔法翻牌記憶', 171, 50, 26, '#fde047')
+    // 右上角配對進度膠囊（下移避開主持人右上角控制列）
+    draw.roundRect(g, width - 296, 86, 260, 50, 25, 'rgba(15, 23, 42, 0.78)', 'rgba(192, 132, 252, 0.75)', 3)
+    draw.text(g, `已配對 ${L.matchedCount()} / ${PAIRS}`, width - 166, 112, 24, '#ffffff')
 
-    // 右上角配對進度膠囊
-    draw.roundRect(g, width - 296, 22, 260, 54, 27, 'rgba(15, 23, 42, 0.78)', 'rgba(192, 132, 252, 0.75)', 3)
-    draw.text(g, `已配對 ${L.matchedCount()} / ${PAIRS}`, width - 166, 50, 26, '#ffffff')
-
-    // 頂部中央「輪到誰」精簡膠囊（貼齊頂部，絕不遮擋中央 3D 牌桌）
+    // 頂部中央「輪到誰」精簡膠囊（置於計時條下方，不壓住倒數條也不遮擋 3D 牌桌）
     const cur = this.ctx.player(L.current)
     if (cur && this.started) {
       const boxW = 660
       const boxX = (width - boxW) / 2
-      const boxY = 20
-      draw.roundRect(g, boxX, boxY, boxW, 60, 30, 'rgba(15, 23, 42, 0.84)', cur.hex, 4)
+      const boxY = 78
+      draw.roundRect(g, boxX, boxY, boxW, 56, 28, 'rgba(15, 23, 42, 0.84)', cur.hex, 4)
 
       // 玩家色點
       g.fillStyle = cur.hex
       g.beginPath()
-      g.arc(boxX + 36, boxY + 30, 16, 0, Math.PI * 2)
+      g.arc(boxX + 36, boxY + 28, 15, 0, Math.PI * 2)
       g.fill()
 
       const remain = L.phase === 'miss' ? 0 : L.turnRemaining(this.now)
       const ratio = Math.max(0, Math.min(1, remain / TURN_TIME))
       const tip = L.phase === 'miss' ? '沒配到！' : L.flipped.length === 1 ? '再翻一張…' : `翻兩張（${Math.ceil(remain)}s）`
 
-      draw.text(g, `輪到 ${cur.name.slice(0, 6)}`, boxX + 66, boxY + 31, 26, '#ffffff', 'left')
-      draw.text(g, tip, boxX + boxW - 24, boxY + 31, 24, L.phase === 'miss' ? '#fca5a5' : '#fde047', 'right')
+      draw.text(g, `輪到 ${cur.name.slice(0, 6)}`, boxX + 64, boxY + 29, 25, '#ffffff', 'left')
+      draw.text(g, tip, boxX + boxW - 24, boxY + 29, 23, L.phase === 'miss' ? '#fca5a5' : '#fde047', 'right')
 
       // 回合倒數迷你進度條
       const barX = boxX + 275
       const barW = 175
-      draw.roundRect(g, barX, boxY + 21, barW, 18, 9, 'rgba(255,255,255,0.18)')
+      draw.roundRect(g, barX, boxY + 19, barW, 18, 9, 'rgba(255,255,255,0.18)')
       if (ratio > 0) {
         draw.roundRect(
           g,
           barX,
-          boxY + 21,
+          boxY + 19,
           Math.max(18, barW * ratio),
           18,
           9,
@@ -488,8 +484,8 @@ class FlipMatch implements MiniGame {
         const alpha = age > 1.1 ? Math.max(0, (1.5 - age) / 0.4) : 1
         g.save()
         g.globalAlpha = alpha
-        draw.roundRect(g, 660, 92, 600, 56, 28, 'rgba(15, 23, 42, 0.84)', this.banner.color, 4)
-        draw.text(g, this.banner.text, 960, 121, 30, this.banner.color)
+        draw.roundRect(g, 660, 146, 600, 56, 28, 'rgba(15, 23, 42, 0.84)', this.banner.color, 4)
+        draw.text(g, this.banner.text, 960, 175, 30, this.banner.color)
         g.restore()
       }
     }
