@@ -1658,7 +1658,7 @@
       "playStyle": "team",
       "mechanic": "同隊一起揮動划槳，動作越同步船越快",
       "scaling": "自動分 2～4 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "084-team-tug",
@@ -1677,7 +1677,7 @@
       "playStyle": "team",
       "mechanic": "同隊一起搖晃手機拔河",
       "scaling": "自動分 2 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "085-two-axis-taxi",
@@ -1772,7 +1772,7 @@
       "playStyle": "team",
       "mechanic": "全隊同時按下才會起跑，偷跑重來",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "090-turntable",
