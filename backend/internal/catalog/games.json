@@ -2227,7 +2227,7 @@
       "playStyle": "team",
       "mechanic": "分段接力爬山，每段不同操作",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     }
   ]
 }
