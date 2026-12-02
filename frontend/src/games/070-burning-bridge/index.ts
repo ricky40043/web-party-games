@@ -1,70 +1,84 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
+  three,
   type Canvas2D,
   type GameContext,
   type MiniGame,
   type PlayerInput,
-  type RosterPlayer,
 } from '@/sdk'
 import {
-  BRIDGE_H,
-  BRIDGE_W,
-  BRIDGE_X,
-  BRIDGE_Y,
   BurningBridgeLogic,
-  CENTER_COLS,
   COLS,
   EDGE_WARN_DURATION,
-  PLANK_H,
-  PLANK_W,
-  PLAYER_RADIUS,
   ROWS,
   SPARK_WARN_DURATION,
   SURVIVOR_BONUS,
   type Plank,
-  type PlayerState,
 } from './logic'
+import {
+  CANYON_FLOOR_Y,
+  PLANK_TOP,
+  buildBurningBridgeScene,
+  toWorldX,
+  toWorldZ,
+  type BurningBridgeSceneRefs,
+} from './scene3d'
 
-interface Ember {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  size: number
-  alpha: number
-  phase: number
-}
-
-interface HitFx {
-  x: number
-  y: number
-  at: number
-}
-
-interface SplashFx {
-  x: number
-  y: number
-  at: number
-  color: string
-}
-
-const PLANK_FALL_ANIM = 0.5
-const PLAYER_FALL_ANIM = 0.75
 const SCORE_SYNC_INTERVAL = 0.5
+const PODIUM_SEC = 3.0
+const END_HOLD_SEC = 1.2
+/** 燒斷的木板往下掉的演出時間 */
+const PLANK_FALL_SEC = 1.6
+/** 掉落的角色演出時間（之後隱藏，頒獎時再出現） */
+const PLAYER_FALL_SEC = 1.6
+
+const CHAR_COLOR = new THREE.Color(0x2b1d16)
+const ORANGE = new THREE.Color(0xff8c2a)
+const RED = new THREE.Color(0xe03131)
+
+interface FallState {
+  x: number
+  z: number
+  vx: number
+  vz: number
+  y: number
+  vy: number
+  age: number
+}
 
 class BurningBridgeGame implements MiniGame {
   private logic!: BurningBridgeLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: BurningBridgeSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private facing = new Map<string, number>()
+  private falls = new Map<string, FallState>()
+  private hud!: Canvas2D
+
   private started = false
+  private destroyed = false
   private now = 0
-  private embers: Ember[] = []
-  private hitFx: HitFx[] = []
-  private splashFx: SplashFx[] = []
+  private animTime = 0
+  private preTime = 0
+  private preLastMs = 0
+  private endedAt: number | null = null
+  private podiumStartAt: number | null = null
+  private endCalled = false
+  private shake = 0
+  private flameAcc = 0
+
   private lastScoreSync = -1
   private lastHitSound = -1
   private lastWarnSound = -1
   private lastBurnSound = -1
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private tmpV = new THREE.Vector3()
+  private tmpC = new THREE.Color()
 
   constructor(private ctx: GameContext) {}
 
@@ -74,17 +88,63 @@ class BurningBridgeGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
-    this.embers = Array.from({ length: 36 }, () => ({
-      x: this.ctx.random() * draw.W,
-      y: this.ctx.random() * draw.H,
-      vx: -18 + this.ctx.random() * 36,
-      vy: -(24 + this.ctx.random() * 52),
-      size: 2.5 + this.ctx.random() * 4.5,
-      alpha: 0.35 + this.ctx.random() * 0.55,
-      phase: this.ctx.random() * Math.PI * 2,
-    }))
-    this.render()
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x4dabf7,
+      skyBottom: 0xfff4e6,
+      fogColor: 0xffe8cc,
+      fogNear: 60,
+      fogFar: 180,
+      fov: 42,
+    })
+    this.scene3d = buildBurningBridgeScene(this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(14, 34, 18)
+    this.engine.sun.target.position.set(0, 0, 0)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const ps = this.logic.players[i]
+      if (ps) {
+        ch.root.position.set(toWorldX(ps.body.x), PLANK_TOP, toWorldZ(ps.body.y))
+      }
+      ch.setFacing(0)
+      this.facing.set(p.id, 0)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.animTime += dt
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.emitFlames(dt)
+      this.scene3d.flames.update(dt)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   private alivePrompt() {
@@ -94,11 +154,9 @@ class BurningBridgeGame implements MiniGame {
   start() {
     this.started = true
     this.lastScoreSync = 0
-    this.ctx.sendToPlayers({
-      prompt: this.alivePrompt(),
-      locked: false,
-      score: '存活中',
-    })
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(120)
+    this.ctx.sendToPlayers({ prompt: this.alivePrompt(), locked: false, score: '存活中' })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -109,26 +167,19 @@ class BurningBridgeGame implements MiniGame {
 
   update(dt: number, now: number) {
     this.now = now
-
-    // 背景火星持續緩慢飄升
-    for (const em of this.embers) {
-      em.x += (em.vx + Math.sin(now * 2.2 + em.phase) * 14) * dt
-      em.y += em.vy * dt
-      if (em.y < -20) {
-        em.y = draw.H + 20
-        em.x = this.ctx.random() * draw.W
-      }
-      if (em.x < -20) em.x = draw.W + 20
-      if (em.x > draw.W + 20) em.x = -20
-    }
+    const fxDt = Math.min(0.05, Math.max(0, dt))
+    this.animTime += fxDt
 
     if (this.started && !this.logic.finished) {
       const events = this.logic.step(dt, now)
 
-      // 音效節流
       if ((events.edgeWaveTriggered.length > 0 || events.sparkIgnited.length > 0) && now - this.lastWarnSound >= 0.12) {
         this.lastWarnSound = now
         this.ctx.audio.beep(events.edgeWaveTriggered.length > 0 ? 340 : 560, 0.08, 'sawtooth', 0.12)
+      }
+      for (const pl of events.sparkIgnited) {
+        const rig = this.scene3d.planks[pl.row * COLS + pl.col]
+        if (rig) this.particles.spawnSparks(rig.x, PLANK_TOP + 0.4, rig.z, 0xffa94d, 6)
       }
       if (events.burned.length > 0 && now - this.lastBurnSound >= 0.08) {
         this.lastBurnSound = now
@@ -136,39 +187,35 @@ class BurningBridgeGame implements MiniGame {
       }
       for (const col of events.collisions) {
         if (col.impact > 65) {
-          this.hitFx.push({ x: col.x, y: col.y, at: now })
+          this.particles.spawnSparks(toWorldX(col.x), 1.0, toWorldZ(col.y), 0xfff59d, 5)
           if (now - this.lastHitSound >= 0.08) {
             this.lastHitSound = now
             this.ctx.audio.hit()
           }
         }
       }
-
-      // 淘汰玩家立刻通知手機與建立岩漿飛濺特效
       for (const pid of events.eliminated) {
         this.ctx.audio.fail()
         const ps = this.logic.players.find((p) => p.id === pid)
-        const roster = this.ctx.player(pid)
         if (ps) {
-          this.splashFx.push({
-            x: ps.body.x,
-            y: ps.body.y,
-            at: now,
-            color: roster?.hex ?? '#ff9f43',
+          const x = toWorldX(ps.body.x)
+          const z = toWorldZ(ps.body.y)
+          this.falls.set(pid, {
+            x,
+            z,
+            vx: ps.body.vx / 64,
+            vz: ps.body.vy / 64,
+            y: PLANK_TOP,
+            vy: 2.5,
+            age: 0,
           })
+          this.particles.spawnDust(x, PLANK_TOP, z, 5)
+          this.shake = Math.max(this.shake, 0.35)
         }
         const sec = ps ? this.logic.survivedSeconds(ps, now).toFixed(1) : '0.0'
-        this.ctx.sendToPlayers(
-          {
-            prompt: '掉進岩漿了！等待本局結束…',
-            locked: true,
-            score: `淘汰 ${sec} 秒`,
-          },
-          [pid],
-        )
+        this.ctx.sendToPlayers({ prompt: '掉進深谷了！等待本局結束…', locked: true, score: `淘汰 ${sec} 秒` }, [pid])
       }
 
-      // 存活玩家定期節流更新手機秒數（>= 300ms）
       if (!events.justFinished && now - this.lastScoreSync >= SCORE_SYNC_INTERVAL) {
         this.lastScoreSync = now
         const aliveIds = this.logic.players.filter((p) => p.alive).map((p) => p.id)
@@ -176,521 +223,267 @@ class BurningBridgeGame implements MiniGame {
           this.ctx.sendToPlayers({ score: `存活 ${now.toFixed(1)} 秒` }, aliveIds)
         }
       }
+      if (events.justFinished) this.ctx.audio.success()
+    }
 
-      if (events.justFinished) {
-        this.ctx.audio.success()
+    if (this.started && this.logic.finished && this.endedAt === null) this.endedAt = now
+    if (this.endedAt !== null && this.podiumStartAt === null && now - this.endedAt >= END_HOLD_SEC) {
+      this.enterPodium(now)
+    }
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(fxDt, now)
+      this.scene3d.podium.updateCamera(this.engine.camera, fxDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(fxDt))
+      this.particles.update(fxDt)
+      if (elapsed >= PODIUM_SEC && !this.endCalled) {
+        this.endCalled = true
         this.ctx.end()
       }
+    } else if (this.started) {
+      this.syncPlanks()
+      this.emitFlames(fxDt)
+      this.scene3d.flames.update(fxDt)
+      this.syncCharacters(fxDt)
+      this.scene3d.updateAmbient(fxDt, now)
+      this.updatePlayCamera(fxDt)
+      this.particles.update(fxDt)
+    } else {
+      this.chars.forEach((ch) => ch.update(0))
     }
 
-    this.hitFx = this.hitFx.filter((f) => now - f.at < 0.35)
-    this.splashFx = this.splashFx.filter((f) => now - f.at < 0.7)
-    this.render()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private render() {
-    const { g } = this.c
+  private warnProgress(pl: Plank) {
+    const total = pl.warnDuration || (pl.warnSource === 'edge' ? EDGE_WARN_DURATION : SPARK_WARN_DURATION)
+    return Math.max(0, Math.min(1, 1 - pl.warnTimer / total))
+  }
 
-    // 1. 熾熱岩漿峽谷背景
-    this.drawLavaCanyon(g)
-
-    // 2. 吊橋下層懸吊主繩與橋墩
-    this.drawBridgeFrame(g)
-
-    // 3. 繪製木板：先畫已燒斷的破洞與下墜碎片，再畫完整與預警木板
-    for (const plank of this.logic.planks) {
-      if (plank.state === 'burned') this.drawBurnedPlank(g, plank)
+  /** 木板：完好 → 預警（變橘、變紅、焦黑、抖動）→ 燒斷往深谷掉落 */
+  private syncPlanks() {
+    const L = this.logic
+    for (let i = 0; i < L.planks.length; i++) {
+      const pl = L.planks[i]
+      const rig = this.scene3d.planks[i]
+      if (!rig) continue
+      if (pl.state === 'intact') {
+        rig.mesh.visible = true
+        rig.mesh.position.set(rig.x, 0, rig.z)
+        rig.mesh.rotation.set(0, 0, 0)
+        rig.mat.color.copy(rig.baseColor)
+        rig.mat.emissive.setHex(0x000000)
+      } else if (pl.state === 'warning') {
+        const p = this.warnProgress(pl)
+        const amp = 0.02 + p * 0.06
+        const ph = this.animTime * (36 + p * 26) + pl.col * 2.9 + pl.row * 4.3
+        rig.mesh.visible = true
+        rig.mesh.position.set(rig.x + Math.sin(ph) * amp, Math.abs(Math.cos(ph * 1.3)) * amp * 0.6, rig.z + Math.cos(ph) * amp)
+        rig.mesh.rotation.set(Math.sin(ph * 0.7) * p * 0.05, 0, Math.cos(ph * 0.9) * p * 0.05)
+        // 顏色：原木 → 橘 → 紅 → 焦黑
+        if (p < 0.45) this.tmpC.copy(rig.baseColor).lerp(ORANGE, p / 0.45)
+        else if (p < 0.75) this.tmpC.copy(ORANGE).lerp(RED, (p - 0.45) / 0.3)
+        else this.tmpC.copy(RED).lerp(CHAR_COLOR, (p - 0.75) / 0.25)
+        rig.mat.color.copy(this.tmpC)
+        const blink = 0.5 + 0.5 * Math.sin(this.animTime * (14 + p * 16))
+        rig.mat.emissive.setRGB(0.55 * (0.4 + 0.6 * blink) * (0.3 + p), 0.12 * (0.3 + p), 0)
+      } else {
+        const age = pl.burnedAt !== null ? this.now - pl.burnedAt : PLANK_FALL_SEC
+        if (age >= PLANK_FALL_SEC) {
+          rig.mesh.visible = false
+        } else {
+          rig.mesh.visible = true
+          rig.mat.color.copy(CHAR_COLOR)
+          rig.mat.emissive.setRGB(0.25 * (1 - age / PLANK_FALL_SEC), 0.05, 0)
+          rig.mesh.position.set(rig.x, -0.5 * 14 * age * age, rig.z)
+          const spin = (pl.col % 2 === 0 ? 1 : -1) * age * 3
+          rig.mesh.rotation.set(spin * 0.6, 0, spin)
+        }
+      }
     }
-    for (const plank of this.logic.planks) {
-      if (plank.state !== 'burned') this.drawActivePlank(g, plank)
-    }
+  }
 
-    // 4. 繪製吊橋上下護欄繩索與木柱（在木板上緣更有立體層次）
-    this.drawBridgeRopes(g)
-
-    // 5. 繪製墜落中的玩家與岩漿飛濺
-    for (const fx of this.splashFx) {
-      this.drawLavaSplash(g, fx)
+  /** 火焰粒子：預警木板上冒火、燒到後段冒黑煙，兩端火盆常燃 */
+  private emitFlames(dt: number) {
+    this.flameAcc += dt
+    if (this.flameAcc < 1 / 30) return
+    this.flameAcc = 0
+    const fx = this.scene3d.flames
+    const r = this.ctx.random
+    for (let i = 0; i < this.logic.planks.length; i++) {
+      const pl = this.logic.planks[i]
+      if (pl.state !== 'warning') continue
+      const rig = this.scene3d.planks[i]
+      const p = this.warnProgress(pl)
+      if (r() < 0.35 + p * 0.55) fx.spawn(rig.x, PLANK_TOP + 0.1, rig.z, p, r)
+      if (p > 0.5 && r() < 0.25) fx.spawn(rig.x, PLANK_TOP + 0.5, rig.z, p, r, true)
     }
+    for (const b of this.scene3d.braziers) {
+      if (r() < 0.7) fx.spawn(b.x, b.y, b.z, 0.6, r)
+    }
+  }
+
+  private syncCharacters(dt: number) {
     for (const ps of this.logic.players) {
-      if (!ps.alive) this.drawFallingPlayer(g, ps)
-    }
-
-    // 6. 繪製存活玩家
-    for (const ps of this.logic.players) {
-      if (ps.alive) this.drawAlivePlayer(g, ps)
-    }
-
-    // 7. 碰撞火花與飄浮火星
-    for (const fx of this.hitFx) {
-      const age = (this.now - fx.at) / 0.35
-      g.save()
-      g.globalAlpha = Math.max(0, 1 - age)
-      g.beginPath()
-      g.arc(fx.x, fx.y, 16 + age * 40, 0, Math.PI * 2)
-      g.strokeStyle = '#fff59d'
-      g.lineWidth = 6 * (1 - age)
-      g.stroke()
-      g.restore()
-    }
-    this.drawEmbers(g)
-
-    // 8. 頂部 HUD（避開中央 timerBar）
-    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
-    draw.text(g, '🌉 燃燒的橋', 42, 47, 38, '#ffffff', 'left', 900)
-    const alive = this.logic.aliveCount()
-    const totalPlayers = this.logic.players.length
-    const safePlanks = this.logic.safePlankCount()
-    const sprintTag = this.logic.isFinalSprint(this.now) ? '🔥 最後衝刺！ · ' : ''
-    draw.text(
-      g,
-      `${sprintTag}存活 ${alive}/${totalPlayers} 人 · 安全木板 ${safePlanks} 塊`,
-      1878,
-      47,
-      28,
-      this.logic.isFinalSprint(this.now) ? '#ffe066' : '#ffffff',
-      'right',
-      800,
-    )
-
-    // 9. 底部玩家存活狀態列
-    this.drawBottomRoster(g)
-  }
-
-  private drawLavaCanyon(g: CanvasRenderingContext2D) {
-    // 岩漿底色漸層
-    draw.clear(g, '#5c140e', '#b82a0e')
-
-    // 流動岩漿波帶
-    g.save()
-    for (let i = 0; i < 9; i++) {
-      const baseY = 120 + i * 110
-      const shift = Math.sin(this.now * 0.9 + i * 1.3) * 45
-      g.beginPath()
-      g.moveTo(0, baseY)
-      for (let x = 0; x <= draw.W; x += 120) {
-        const wy = baseY + Math.sin(x * 0.005 + this.now * 1.4 + i) * 24
-        g.lineTo(x + shift * 0.3, wy)
+      const ch = this.chars.get(ps.id)
+      if (!ch) continue
+      if (ps.alive) {
+        const x = toWorldX(ps.body.x)
+        const z = toWorldZ(ps.body.y)
+        ch.root.position.set(x, PLANK_TOP, z)
+        const sp = Math.hypot(ps.body.vx, ps.body.vy)
+        if (sp > 30) {
+          const target = Math.atan2(ps.body.vx, ps.body.vy)
+          const cur = this.facing.get(ps.id) ?? target
+          let diff = target - cur
+          while (diff > Math.PI) diff -= Math.PI * 2
+          while (diff < -Math.PI) diff += Math.PI * 2
+          const f = cur + diff * Math.min(1, dt * 12)
+          this.facing.set(ps.id, f)
+          ch.setFacing(f)
+        }
+        // 腳下木板正在燒：慌張動畫
+        const under = this.logic.plankAtPos(ps.body.x, ps.body.y)
+        if (under && under.state === 'warning' && sp < 40) ch.setAnimation('hit', 1)
+        else ch.setAnimation(sp > 40 ? 'run' : 'idle', sp > 40 ? 0.8 + Math.min(1.4, sp / 300) : 1)
+      } else {
+        const f = this.falls.get(ps.id)
+        if (f) {
+          if (f.age < PLAYER_FALL_SEC) {
+            f.age += dt
+            f.vy -= 18 * dt
+            f.x += f.vx * dt
+            f.z += f.vz * dt
+            f.y += f.vy * dt
+            ch.root.position.set(f.x, Math.max(CANYON_FLOOR_Y, f.y), f.z)
+            ch.root.rotation.y += dt * 6
+            ch.setAnimation('fall', 1.4)
+            ch.root.visible = f.age < PLAYER_FALL_SEC
+          } else {
+            ch.root.visible = false
+          }
+        }
       }
-      g.strokeStyle = i % 2 === 0 ? 'rgba(255, 162, 36, 0.34)' : 'rgba(255, 224, 92, 0.24)'
-      g.lineWidth = 26 + (i % 3) * 10
-      g.lineCap = 'round'
-      g.stroke()
-    }
-
-    // 岩漿發光熱池
-    const glow = g.createRadialGradient(draw.W / 2, draw.H / 2, 120, draw.W / 2, draw.H / 2, 920)
-    glow.addColorStop(0, 'rgba(255, 196, 54, 0.34)')
-    glow.addColorStop(0.55, 'rgba(255, 92, 24, 0.14)')
-    glow.addColorStop(1, 'rgba(42, 8, 8, 0.45)')
-    g.fillStyle = glow
-    g.fillRect(0, 0, draw.W, draw.H)
-
-    // 左右兩側峽谷岩壁
-    g.fillStyle = '#3a1a16'
-    g.beginPath()
-    g.moveTo(0, 0)
-    g.lineTo(148, 0)
-    g.lineTo(132, 240)
-    g.lineTo(156, 520)
-    g.lineTo(126, 820)
-    g.lineTo(152, draw.H)
-    g.lineTo(0, draw.H)
-    g.closePath()
-    g.fill()
-
-    g.beginPath()
-    g.moveTo(draw.W, 0)
-    g.lineTo(draw.W - 148, 0)
-    g.lineTo(draw.W - 132, 240)
-    g.lineTo(draw.W - 156, 520)
-    g.lineTo(draw.W - 126, 820)
-    g.lineTo(draw.W - 152, draw.H)
-    g.lineTo(draw.W, draw.H)
-    g.closePath()
-    g.fill()
-
-    // 岩壁暖橘邊緣高光
-    g.strokeStyle = 'rgba(255, 130, 56, 0.45)'
-    g.lineWidth = 6
-    g.beginPath()
-    g.moveTo(148, 0)
-    g.lineTo(132, 240)
-    g.lineTo(156, 520)
-    g.lineTo(126, 820)
-    g.lineTo(152, draw.H)
-    g.moveTo(draw.W - 148, 0)
-    g.lineTo(draw.W - 132, 240)
-    g.lineTo(draw.W - 156, 520)
-    g.lineTo(draw.W - 126, 820)
-    g.lineTo(draw.W - 152, draw.H)
-    g.stroke()
-    g.restore()
-  }
-
-  private drawBridgeFrame(g: CanvasRenderingContext2D) {
-    // 橋身下方投影
-    draw.roundRect(g, BRIDGE_X - 10, BRIDGE_Y + 24, BRIDGE_W + 20, BRIDGE_H + 14, 18, 'rgba(30, 6, 4, 0.4)')
-
-    // 橋身底層兩條縱向粗鋼/麻繩索
-    g.save()
-    g.strokeStyle = '#6b4226'
-    g.lineWidth = 10
-    const ropeY1 = BRIDGE_Y + BRIDGE_H * 0.22
-    const ropeY2 = BRIDGE_Y + BRIDGE_H * 0.78
-    g.beginPath()
-    g.moveTo(120, ropeY1)
-    g.lineTo(draw.W - 120, ropeY1)
-    g.moveTo(120, ropeY2)
-    g.lineTo(draw.W - 120, ropeY2)
-    g.stroke()
-
-    // 左右橋頭木石固定座
-    draw.roundRect(g, 108, BRIDGE_Y - 16, 52, BRIDGE_H + 32, 12, '#5e3a24', '#382012', 4)
-    draw.roundRect(g, draw.W - 160, BRIDGE_Y - 16, 52, BRIDGE_H + 32, 12, '#5e3a24', '#382012', 4)
-    g.restore()
-  }
-
-  private drawBridgeRopes(g: CanvasRenderingContext2D) {
-    g.save()
-    // 找出目前最左與最右尚未完全燒斷的列，未燒斷段畫完整粗繩，已燒斷段畫斷裂焦黑繩
-    const topY = BRIDGE_Y - 10
-    const botY = BRIDGE_Y + BRIDGE_H + 10
-
-    for (let col = 0; col < COLS; col++) {
-      const x0 = BRIDGE_X + col * PLANK_W
-      const x1 = x0 + PLANK_W
-      const topPlank = this.logic.plankAt(col, 0)
-      const botPlank = this.logic.plankAt(col, ROWS - 1)
-
-      // 上護欄
-      g.strokeStyle = topPlank?.state === 'burned' ? 'rgba(65, 28, 18, 0.55)' : '#d4a36a'
-      g.lineWidth = topPlank?.state === 'burned' ? 4 : 9
-      g.setLineDash(topPlank?.state === 'burned' ? [10, 14] : [])
-      g.beginPath()
-      g.moveTo(x0, topY)
-      g.lineTo(x1, topY)
-      g.stroke()
-
-      // 下護欄
-      g.strokeStyle = botPlank?.state === 'burned' ? 'rgba(65, 28, 18, 0.55)' : '#d4a36a'
-      g.lineWidth = botPlank?.state === 'burned' ? 4 : 9
-      g.setLineDash(botPlank?.state === 'burned' ? [10, 14] : [])
-      g.beginPath()
-      g.moveTo(x0, botY)
-      g.lineTo(x1, botY)
-      g.stroke()
-    }
-
-    g.setLineDash([])
-    // 每隔兩列畫護欄木樁
-    for (let col = 0; col <= COLS; col += 2) {
-      const px = BRIDGE_X + col * PLANK_W
-      draw.roundRect(g, px - 8, topY - 12, 16, 24, 5, '#7c4d2b', '#3d2210', 3)
-      draw.roundRect(g, px - 8, botY - 12, 16, 24, 5, '#7c4d2b', '#3d2210', 3)
-    }
-    g.restore()
-  }
-
-  private drawBurnedPlank(g: CanvasRenderingContext2D, plank: Plank) {
-    const x = BRIDGE_X + plank.col * PLANK_W
-    const y = BRIDGE_Y + plank.row * PLANK_H
-    const pad = 5
-
-    // 燒斷破洞：焦黑邊框 + 底部發光岩漿
-    g.save()
-    draw.roundRect(
-      g,
-      x + pad,
-      y + pad,
-      PLANK_W - pad * 2,
-      PLANK_H - pad * 2,
-      10,
-      'rgba(48, 8, 4, 0.52)',
-      'rgba(255, 118, 36, 0.45)',
-      2,
-    )
-
-    // 破洞中偶爾閃爍的小火苗光點
-    const pulse = 0.45 + 0.55 * Math.sin(this.now * 6 + plank.col * 2.1 + plank.row * 3.7)
-    g.fillStyle = `rgba(255, 160, 42, ${0.22 + pulse * 0.25})`
-    g.beginPath()
-    g.ellipse(x + PLANK_W / 2, y + PLANK_H / 2, PLANK_W * 0.28, PLANK_H * 0.22, 0, 0, Math.PI * 2)
-    g.fill()
-    g.restore()
-
-    // 剛燒斷 0.5 秒內的焦黑木板翻轉下墜動畫
-    if (plank.burnedAt !== null) {
-      const age = this.now - plank.burnedAt
-      if (age >= 0 && age < PLANK_FALL_ANIM) {
-        const t = age / PLANK_FALL_ANIM
-        const scale = 1 - t * 0.55
-        const fallY = t * t * 135
-        const cx = x + PLANK_W / 2
-        const cy = y + PLANK_H / 2 + fallY
-        const w = (PLANK_W - pad * 2) * scale
-        const h = (PLANK_H - pad * 2) * scale
-        g.save()
-        g.globalAlpha = Math.max(0, 1 - t)
-        g.translate(cx, cy)
-        g.rotate(t * ((plank.col + plank.row) % 2 === 0 ? 0.45 : -0.45))
-        draw.roundRect(g, -w / 2, -h / 2, w, h, 8, '#4a1b12', '#ff6b35', 3)
-        g.restore()
-      }
+      ch.update(dt)
     }
   }
 
-  private drawActivePlank(g: CanvasRenderingContext2D, plank: Plank) {
-    const pad = 4
-    const baseX = BRIDGE_X + plank.col * PLANK_W + pad
-    const baseY = BRIDGE_Y + plank.row * PLANK_H + pad
-    const w = PLANK_W - pad * 2
-    const h = PLANK_H - pad * 2
-    const isCenter = plank.col === CENTER_COLS[0] || plank.col === CENTER_COLS[1]
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+    this.chars.forEach((ch) => {
+      ch.root.visible = true
+      ch.root.rotation.set(0, 0, 0)
+    })
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
 
-    if (plank.state === 'intact') {
-      const alt = (plank.col + plank.row) % 2 === 0
-      const topColor = isCenter ? (alt ? '#e3b06b' : '#d8a25a') : alt ? '#c98a4b' : '#ba7c3e'
-      const sideColor = isCenter ? '#9c6b2f' : '#855122'
-      const borderColor = isCenter ? '#ffe3a8' : '#734219'
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.6)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
 
-      // 立體木板厚度
-      draw.roundRect(g, baseX, baseY + 8, w, h - 6, 10, sideColor)
-      // 木板上表面
-      draw.roundRect(g, baseX, baseY, w, h - 8, 10, topColor, borderColor, isCenter ? 3 : 2)
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.shake = Math.max(0, this.shake - dt * 1.4)
+    if (this.shake > 0.01) {
+      this.engine.camera.position.x += (this.ctx.random() - 0.5) * this.shake
+      this.engine.camera.position.y += (this.ctx.random() - 0.5) * this.shake
+    }
+    this.engine.camera.lookAt(this.camLook)
+  }
 
-      // 木紋與固定鐵釘
-      g.save()
-      g.strokeStyle = 'rgba(92, 48, 16, 0.25)'
-      g.lineWidth = 2
-      g.beginPath()
-      g.moveTo(baseX + w * 0.3, baseY + 12)
-      g.lineTo(baseX + w * 0.3, baseY + h - 20)
-      g.moveTo(baseX + w * 0.68, baseY + 16)
-      g.lineTo(baseX + w * 0.68, baseY + h - 18)
-      g.stroke()
+  private currentRanks(): three.RankItem[] {
+    const L = this.logic
+    const scores: Record<string, number> = {}
+    const details: Record<string, string> = {}
+    const ref = L.finished ? L.finishedAt : this.started ? this.now : 0
+    const final = L.finished ? L.scores() : null
+    for (const p of L.players) {
+      const sec = L.survivedSeconds(p, ref)
+      scores[p.id] = final ? final[p.id] : sec
+      details[p.id] = p.alive ? `${sec.toFixed(1)}s` : `🔥${sec.toFixed(1)}s`
+    }
+    return three.rankByScores(this.ctx.players, scores, details)
+  }
 
-      g.fillStyle = isCenter ? '#fff0c2' : '#573316'
-      const nailOffsets = [
-        [14, 14],
-        [w - 14, 14],
-        [14, h - 22],
-        [w - 14, h - 22],
-      ]
-      for (const [nx, ny] of nailOffsets) {
-        g.beginPath()
-        g.arc(baseX + nx, baseY + ny, 3.2, 0, Math.PI * 2)
-        g.fill()
-      }
-      g.restore()
+  private project(x: number, y: number, z: number) {
+    this.tmpV.set(x, y, z).project(this.engine.camera)
+    return {
+      x: (this.tmpV.x + 1) * 0.5 * this.hud.width,
+      y: (1 - this.tmpV.y) * 0.5 * this.hud.height,
+      ok: this.tmpV.z < 1,
+    }
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const L = this.logic
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '燃燒的橋頒獎典禮', this.ctx.players, ranks, width, height)
       return
     }
 
-    // warning 狀態：冒煙閃紅預警 + 抖動 + 火苗
-    const totalDur = plank.warnDuration || (plank.warnSource === 'edge' ? EDGE_WARN_DURATION : SPARK_WARN_DURATION)
-    const progress = draw.clamp(1 - plank.warnTimer / totalDur, 0, 1)
-    const shakeAmp = 2 + progress * 6
-    const phase = this.now * (36 + progress * 26) + plank.col * 2.9 + plank.row * 4.3
-    const dx = Math.sin(phase) * shakeAmp
-    const dy = Math.cos(phase * 1.25) * shakeAmp
-    const tx = baseX + dx
-    const ty = baseY + dy
+    const t = this.started ? this.now : 0
+    draw.timerBar(g, Math.max(0, this.ctx.duration - t), this.ctx.duration)
 
-    const blink = 0.5 + 0.5 * Math.sin(this.now * (14 + progress * 16))
-    const topColor = progress < 0.45 ? '#ff9f43' : progress < 0.78 ? '#ff5722' : '#d62828'
-    const sideColor = progress < 0.45 ? '#b35912' : '#7a1212'
-    const borderColor = blink > 0.5 ? '#fff3bf' : '#ff3b30'
+    // 左上資訊（右上是主持人工具列）
+    const sprint = L.isFinalSprint(t)
+    draw.roundRect(g, 20, 16, 560, 128, 24, 'rgba(15, 23, 42, 0.74)', sprint ? '#ffe066' : 'rgba(255,255,255,0.25)', 3)
+    draw.text(g, '🌉 燃燒的橋', 42, 50, 34, '#ffffff', 'left', 900)
+    if (sprint) draw.text(g, '🔥 最後衝刺！', 300, 50, 28, '#ffe066', 'left', 900)
+    draw.text(
+      g,
+      `存活 ${L.aliveCount()}/${L.players.length} 人 · 安全木板 ${L.safePlankCount()} 塊`,
+      42,
+      98,
+      26,
+      '#ffd8a8',
+      'left',
+      800,
+    )
+    draw.text(g, `中央綠旗區最晚燒 · 倖存 +${SURVIVOR_BONUS} 分`, 42, 128, 20, 'rgba(255,255,255,0.7)', 'left', 700)
 
-    draw.roundRect(g, tx, ty + 8, w, h - 6, 10, sideColor)
-    draw.roundRect(g, tx, ty, w, h - 8, 10, topColor, borderColor, 3.5)
-
-    // 冒煙氣團
-    g.save()
-    const smokeY = ty + h * 0.35 - ((this.now * 45 + plank.col * 17) % 28)
-    g.fillStyle = `rgba(60, 42, 42, ${0.28 + progress * 0.28})`
-    g.beginPath()
-    g.arc(tx + w * 0.36, smokeY, 12 + progress * 8, 0, Math.PI * 2)
-    g.arc(tx + w * 0.62, smokeY + 6, 10 + progress * 7, 0, Math.PI * 2)
-    g.fill()
-
-    // 跳動小火苗
-    const fx = tx + w / 2
-    const fy = ty + h * 0.54
-    const fScale = 0.75 + progress * 0.55 + Math.sin(this.now * 24 + plank.col) * 0.1
-    g.fillStyle = '#ffe066'
-    g.beginPath()
-    g.moveTo(fx, fy - 24 * fScale)
-    g.quadraticCurveTo(fx + 18 * fScale, fy - 2 * fScale, fx, fy + 14 * fScale)
-    g.quadraticCurveTo(fx - 18 * fScale, fy - 2 * fScale, fx, fy - 24 * fScale)
-    g.fill()
-    g.restore()
-
-    // 底部倒數條
-    const barW = w - 18
-    const barLeft = tx + 9
-    const barY = ty + h - 22
-    draw.roundRect(g, barLeft, barY, barW, 8, 4, 'rgba(0,0,0,0.3)')
-    draw.roundRect(g, barLeft, barY, Math.max(4, barW * (1 - progress)), 8, 4, '#fff3bf')
-  }
-
-  private drawAlivePlayer(g: CanvasRenderingContext2D, ps: PlayerState) {
-    const p = this.ctx.player(ps.id)
-    if (!p) return
-    const { x, y } = ps.body
-    const under = this.logic.plankAtPos(x, y)
-    const inDanger = under?.state === 'warning'
-
-    // 地面陰影
-    g.save()
-    g.fillStyle = 'rgba(28, 12, 6, 0.36)'
-    g.beginPath()
-    g.ellipse(x, y + PLAYER_RADIUS * 0.85, PLAYER_RADIUS * 0.9, PLAYER_RADIUS * 0.42, 0, 0, Math.PI * 2)
-    g.fill()
-    g.restore()
-
-    // 若站在預警木板上，外圍閃爍紅橘警示環
-    if (inDanger) {
-      g.save()
-      const pulse = 0.5 + 0.5 * Math.sin(this.now * 22)
-      g.beginPath()
-      g.arc(x, y, PLAYER_RADIUS + 8 + pulse * 4, 0, Math.PI * 2)
-      g.strokeStyle = `rgba(255, 240, 120, ${0.55 + pulse * 0.45})`
-      g.lineWidth = 4
-      g.stroke()
-      g.restore()
+    // 預警木板上的燒斷倒數條（投影到木板前緣）
+    for (let i = 0; i < L.planks.length; i++) {
+      const pl = L.planks[i]
+      if (pl.state !== 'warning') continue
+      const rig = this.scene3d.planks[i]
+      const s = this.project(rig.x, PLANK_TOP, rig.z + 0.75)
+      if (!s.ok) continue
+      const left = pl.warnTimer / (pl.warnDuration || 1)
+      draw.roundRect(g, s.x - 28, s.y - 4, 56, 9, 4, 'rgba(0,0,0,0.5)')
+      draw.roundRect(g, s.x - 28, s.y - 4, Math.max(4, 56 * left), 9, 4, left < 0.35 ? '#ff3b30' : '#ffe066')
     }
 
-    // 移動方向小箭頭
-    const speed = Math.hypot(ps.body.vx, ps.body.vy)
-    if (speed > 25) {
-      const ang = Math.atan2(ps.body.vy, ps.body.vx)
-      const tipDist = PLAYER_RADIUS + 14
-      const baseDist = PLAYER_RADIUS + 4
-      g.save()
-      g.fillStyle = p.hex
-      g.strokeStyle = '#ffffff'
-      g.lineWidth = 2.5
-      g.beginPath()
-      g.moveTo(x + Math.cos(ang) * tipDist, y + Math.sin(ang) * tipDist)
-      g.lineTo(x + Math.cos(ang + 0.35) * baseDist, y + Math.sin(ang + 0.35) * baseDist)
-      g.lineTo(x + Math.cos(ang - 0.35) * baseDist, y + Math.sin(ang - 0.35) * baseDist)
-      g.closePath()
-      g.fill()
-      g.stroke()
-      g.restore()
-    }
-
-    // 玩家頭像
-    draw.avatar(g, p, x, y, PLAYER_RADIUS)
-
-    // 頭頂名稱膠囊
-    const label = p.name.length > 5 ? `${p.name.slice(0, 5)}…` : p.name
-    draw.roundRect(g, x - 44, y - PLAYER_RADIUS - 28, 88, 22, 11, 'rgba(32, 14, 10, 0.78)')
-    draw.text(g, label, x, y - PLAYER_RADIUS - 17, 15, '#ffffff', 'center', 700)
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  private drawFallingPlayer(g: CanvasRenderingContext2D, ps: PlayerState) {
-    if (ps.eliminatedAt === null) return
-    const age = this.now - ps.eliminatedAt
-    if (age < 0 || age > PLAYER_FALL_ANIM) return
-    const p = this.ctx.player(ps.id)
-    if (!p) return
-
-    const t = age / PLAYER_FALL_ANIM
-    const scale = Math.max(0.12, 1 - t * 0.85)
-    const fallY = t * t * 150
-    g.save()
-    g.globalAlpha = Math.max(0, 1 - t)
-    g.translate(ps.body.x, ps.body.y + fallY)
-    g.rotate(t * Math.PI * 2.4)
-    g.scale(scale, scale)
-    draw.avatar(g, p, 0, 0, PLAYER_RADIUS)
-    g.restore()
+  pause() {
+    this.ctx.audio.pauseBgm()
   }
 
-  private drawLavaSplash(g: CanvasRenderingContext2D, fx: SplashFx) {
-    const age = (this.now - fx.at) / 0.7
-    if (age < 0 || age > 1) return
-    g.save()
-    g.globalAlpha = Math.max(0, 1 - age)
-    g.strokeStyle = '#ffe066'
-    g.lineWidth = 6 * (1 - age)
-    g.beginPath()
-    g.arc(fx.x, fx.y, 18 + age * 64, 0, Math.PI * 2)
-    g.stroke()
-
-    g.fillStyle = '#ff9f43'
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + 0.4
-      const dist = 16 + age * 58
-      g.beginPath()
-      g.arc(fx.x + Math.cos(a) * dist, fx.y + Math.sin(a) * dist, 6 * (1 - age), 0, Math.PI * 2)
-      g.fill()
-    }
-    g.restore()
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
   }
-
-  private drawEmbers(g: CanvasRenderingContext2D) {
-    g.save()
-    for (const em of this.embers) {
-      g.globalAlpha = em.alpha * (0.65 + 0.35 * Math.sin(this.now * 5 + em.phase))
-      g.fillStyle = '#ffd166'
-      g.beginPath()
-      g.arc(em.x, em.y, em.size, 0, Math.PI * 2)
-      g.fill()
-    }
-    g.restore()
-  }
-
-  private drawBottomRoster(g: CanvasRenderingContext2D) {
-    const players = this.ctx.players
-    const n = players.length
-    if (n === 0) return
-
-    const gap = 16
-    const maxTotalW = draw.W - 80
-    const cardW = Math.min(240, (maxTotalW - gap * (n - 1)) / n)
-    const totalW = cardW * n + gap * (n - 1)
-    const startX = (draw.W - totalW) / 2
-    const y = 954
-    const h = 104
-
-    players.forEach((p: RosterPlayer, idx: number) => {
-      const ps = this.logic.players[idx]
-      const x = startX + idx * (cardW + gap)
-      const alive = ps?.alive ?? false
-      const sec = ps ? this.logic.survivedSeconds(ps, this.now) : 0
-
-      draw.roundRect(
-        g,
-        x,
-        y,
-        cardW,
-        h,
-        18,
-        alive ? 'rgba(255, 248, 238, 0.94)' : 'rgba(42, 16, 12, 0.72)',
-        alive ? p.hex : 'rgba(255,255,255,0.2)',
-        alive ? 5 : 2,
-      )
-
-      const avatarR = Math.min(26, cardW * 0.14)
-      g.save()
-      if (!alive) g.globalAlpha = 0.5
-      draw.avatar(g, p, x + avatarR + 14, y + h / 2, avatarR)
-      g.restore()
-
-      const textX = x + avatarR * 2 + 24
-      const nameMax = cardW < 190 ? 4 : 6
-      const shortName = p.name.length > nameMax ? `${p.name.slice(0, nameMax)}…` : p.name
-      draw.text(g, shortName, textX, y + 34, 22, alive ? '#2b1810' : 'rgba(255,255,255,0.72)', 'left', 800)
-
-      const statusText = alive ? `${sec.toFixed(1)} 秒` : `🔥 ${sec.toFixed(1)} 秒`
-      draw.text(g, statusText, textX, y + 70, 22, alive ? '#d9480f' : '#ffb4a2', 'left', 800)
-    })
-  }
-
-  pause() {}
-  resume() {}
 
   onPlayerDisconnected(playerId: string) {
     this.logic.clearInput(playerId)
@@ -701,35 +494,27 @@ class BurningBridgeGame implements MiniGame {
     if (!ps) return
     if (ps.alive) {
       this.ctx.sendToPlayers(
-        {
-          prompt: this.alivePrompt(),
-          locked: false,
-          score: `存活 ${this.now.toFixed(1)} 秒`,
-        },
+        { prompt: this.alivePrompt(), locked: false, score: `存活 ${this.now.toFixed(1)} 秒` },
         [playerId],
       )
     } else {
       const sec = this.logic.survivedSeconds(ps, this.now).toFixed(1)
-      this.ctx.sendToPlayers(
-        {
-          prompt: '掉進岩漿了！等待本局結束…',
-          locked: true,
-          score: `淘汰 ${sec} 秒`,
-        },
-        [playerId],
-      )
+      this.ctx.sendToPlayers({ prompt: '掉進深谷了！等待本局結束…', locked: true, score: `淘汰 ${sec} 秒` }, [playerId])
     }
   }
 
   getResult() {
-    if (!this.logic.finished) return null
-    return {
-      scores: this.logic.scores(),
-      details: this.logic.details(),
-    }
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
+    return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
