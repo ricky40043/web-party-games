@@ -2069,7 +2069,7 @@
       "difficulty": "normal",
       "mechanic": "合力把巨大相撲手推出場外",
       "scaling": "全員合作",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "105-castle-crash",
