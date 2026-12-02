@@ -2009,7 +2009,7 @@
       "difficulty": "normal",
       "mechanic": "全員合作攻擊巨龍弱點，比傷害貢獻",
       "scaling": "全員合作",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "102-stinger-stomp",
