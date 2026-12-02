@@ -1869,7 +1869,7 @@
       "difficulty": "hard",
       "mechanic": "一人切餅乾，其他人躲在不會被切到的位置",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "095-ufo-catch",
