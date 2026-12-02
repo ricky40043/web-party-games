@@ -1,70 +1,51 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { ANSWER_SEC, makeQuestions, QUESTIONS, questionText, REVEAL_SEC, ScaleGuessLogic, type Clue } from './logic'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
+import {
+  ANSWER_SEC,
+  makeQuestions,
+  QUESTIONS,
+  questionText,
+  REVEAL_SEC,
+  ScaleGuessLogic,
+} from './logic'
+import { buildLabDecor, OPTION_COLORS, renderLedScreen, type LabDecorRefs } from './scene3d'
 
-const OPTION_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#ff9f1c']
-const EMOJI_FONT = 'system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
+type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
 
-type Phase = 'wait' | 'ask' | 'reveal' | 'done'
-
-/** 一座天平：中心 cx、支點高度 py；重的那邊往下沉 */
-function drawScale(g: CanvasRenderingContext2D, cx: number, py: number, clue: Clue, items: string[]) {
-  const half = 180
-  const tilt = clue.rel === '>' ? -0.17 : clue.rel === '<' ? 0.17 : 0
-  // 底座與支柱
-  draw.roundRect(g, cx - 90, py + 220, 180, 26, 13, '#6d4c41')
-  g.fillStyle = '#8d6e63'
-  g.fillRect(cx - 10, py, 20, 222)
-  g.beginPath()
-  g.moveTo(cx - 26, py + 14)
-  g.lineTo(cx + 26, py + 14)
-  g.lineTo(cx, py - 18)
-  g.closePath()
-  g.fillStyle = '#ffb703'
-  g.fill()
-  // 橫桿
-  g.save()
-  g.translate(cx, py)
-  g.rotate(tilt)
-  draw.roundRect(g, -half - 10, -9, half * 2 + 20, 18, 9, '#ffd166', '#b5651d', 4)
-  g.restore()
-  const ends = [-1, 1].map((s) => ({ x: cx + s * half * Math.cos(tilt), y: py + s * half * Math.sin(tilt) }))
-  const sides = [clue.left, clue.right]
-  ends.forEach((e, k) => {
-    const panY = e.y + 100
-    g.strokeStyle = '#b5651d'
-    g.lineWidth = 3
-    g.beginPath()
-    g.moveTo(e.x, e.y)
-    g.lineTo(e.x - 80, panY)
-    g.moveTo(e.x, e.y)
-    g.lineTo(e.x + 80, panY)
-    g.stroke()
-    g.beginPath()
-    g.ellipse(e.x, panY, 95, 22, 0, 0, Math.PI)
-    g.fillStyle = '#e9c46a'
-    g.fill()
-    g.lineWidth = 4
-    g.stroke()
-    const list = sides[k]
-    const size = list.length >= 4 ? 40 : 50
-    const gap = size * 0.95
-    g.font = `${size}px ${EMOJI_FONT}`
-    g.textAlign = 'center'
-    g.textBaseline = 'alphabetic'
-    list.forEach((it, i) => g.fillText(items[it], e.x + (i - (list.length - 1) / 2) * gap, panY + 2))
-  })
-  // 關係符號
-  draw.roundRect(g, cx - 34, py + 140, 68, 64, 20, '#ffffff', '#5a189a', 4)
-  draw.text(g, clue.rel, cx, py + 172, 46, '#5a189a')
-}
+const PODIUM_SEC = 3.0
 
 class ScaleGuess implements MiniGame {
   private logic!: ScaleGuessLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private stage!: three.ShowStageRefs
+  private decor!: LabDecorRefs
+  private podium!: three.PodiumRig
+  private particles!: three.ParticleSystem
+  private hud!: Canvas2D
+
   private now = 0
   private phase: Phase = 'wait'
   private phaseAt = 0
+  private started = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+
   private closeTimer: (() => void) | null = null
+  private nextTimer: (() => void) | null = null
+  private podiumStartAt: number | null = null
+  private jumpUntil = new Map<string, number>()
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -73,10 +54,72 @@ class ScaleGuess implements MiniGame {
       this.ctx.players.map((p) => p.id),
       makeQuestions(this.ctx.random),
     )
-    this.c = this.ctx.createCanvas()
+
+    // 1. 建立 Three.js 3D 引擎（實驗室深藍科技綜藝配色）
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x0b1120,
+      skyBottom: 0x1e293b,
+      fogColor: 0x132038,
+      fogNear: 55,
+      fogFar: 170,
+      fov: 44,
+    })
+
+    // 2. 建立 3D 綜藝答題舞台（1~8 隻動物 + 發光搶答台 + 中央巨型 3D LED 大螢幕）
+    this.stage = three.buildShowStage(this.ctx.players, {
+      floorColor: 0x1e293b,
+      wallColor: 0x0f2942,
+      screenW: 14.2,
+      screenH: 7.8,
+    })
+    this.engine.scene.add(this.stage.root)
+
+    // 3. 兩側實驗室砝碼、旋轉齒輪、發光燒瓶與迷你搖擺天平裝飾
+    this.decor = buildLabDecor()
+    this.stage.root.add(this.decor.group)
+
+    // 4. 共用 3D 頒獎台（置於偏遠區域，賽後切換運鏡至此）
+    this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, 80))
+    this.engine.scene.add(this.podium.group)
+
+    // 5. 3D 粒子系統（答對星光、搶答火花、頒獎彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 6. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 初始鏡頭（開場從稍高角度滑向舞台正面）
+    this.camPos.set(0, 8.2, 18.5)
+    this.camLook.set(0, 4.1, -1.6)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    this.updateLedScreen(0)
+
+    // 賽前倒數期間的預覽運鏡與角色呼吸動畫
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.stage.updateAmbient(dt, this.preTime)
+      this.decor.update(dt, this.preTime)
+      this.stage.chars.forEach((ch) => ch.update(dt))
+      this.updateStageCamera(dt, this.preTime)
+      this.updateLedScreen(this.preTime)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
+    this.ctx.audio.startBgm(128)
     this.nextQuestion()
   }
 
@@ -85,47 +128,109 @@ class ScaleGuess implements MiniGame {
     this.phaseAt = this.ctx.gameTime()
   }
 
+  private clearTimers() {
+    this.closeTimer?.()
+    this.closeTimer = null
+    this.nextTimer?.()
+    this.nextTimer = null
+  }
+
   private nextQuestion() {
-    if (!this.logic.begin(this.ctx.now())) return this.finish()
+    this.clearTimers()
+    if (!this.logic.begin(this.ctx.now())) return this.enterPodium(this.now)
     const q = this.logic.question!
     this.setPhase('ask')
+    this.jumpUntil.clear()
     this.ctx.audio.whoosh()
+
+    // 重置動物動作與搶答台燈色
+    this.ctx.players.forEach((p) => {
+      const ch = this.stage.chars.get(p.id)
+      ch?.setAnimation('idle', 1)
+      const mat = this.stage.deskLights.get(p.id)
+      if (mat) {
+        mat.color.setHex(0xffffff)
+        mat.emissive.set(p.hex)
+        mat.emissiveIntensity = 0.45
+      }
+    })
+
     this.ctx.sendToPlayers({
       prompt: `第 ${this.logic.index + 1} 題：${questionText(q)}`,
       buttons: q.options.map((o, i) => ({ id: String(i), label: o, color: OPTION_COLORS[i] })),
       columns: 2,
       locked: false,
     })
+
     this.closeTimer = this.ctx.after(ANSWER_SEC, () => this.reveal())
   }
 
   private reveal() {
     if (this.phase !== 'ask') return
-    this.closeTimer?.()
-    this.closeTimer = null
+    this.clearTimers()
     this.logic.close()
     this.setPhase('reveal')
     const q = this.logic.question!
     const ans = q.options[q.answerIndex]
-    this.ctx.audio.success()
+
+    let anyCorrect = false
     this.ctx.players.forEach((p) => {
       const a = this.logic.answers.get(p.id)
+      const ch = this.stage.chars.get(p.id)
+      const mat = this.stage.deskLights.get(p.id)
+
+      if (a?.correct) {
+        anyCorrect = true
+        ch?.setAnimation('victory', 1.15)
+        if (mat) {
+          mat.color.setHex(0x4ade80)
+          mat.emissive.setHex(0x22c55e)
+          mat.emissiveIntensity = 1.5
+        }
+        if (ch) {
+          const pos = ch.root.position
+          this.particles.spawnSparks(pos.x, 2.1, pos.z, 0xfacc15, 10)
+          this.particles.spawnConfetti(pos.x, 2.4, pos.z, 14)
+        }
+      } else {
+        ch?.setAnimation('lose', 1)
+        if (mat) {
+          mat.color.setHex(0xf87171)
+          mat.emissive.setHex(0xef4444)
+          mat.emissiveIntensity = 1.25
+        }
+      }
+
       const prompt = !a ? `沒作答，答案是 ${ans}` : a.correct ? `答對！+${a.points}` : `答錯，答案是 ${ans}`
       this.ctx.sendToPlayers({ prompt, locked: true, score: `總分 ${this.logic.totals.get(p.id)}` }, [p.id])
     })
-    this.ctx.after(REVEAL_SEC, () => {
+
+    if (anyCorrect) {
+      this.ctx.audio.success()
+      this.ctx.audio.score()
+    } else {
+      this.ctx.audio.fail()
+    }
+
+    this.nextTimer = this.ctx.after(REVEAL_SEC, () => {
       if (this.phase !== 'reveal') return
-      if (this.logic.finished) this.finish()
+      if (this.logic.finished) this.enterPodium(this.now)
       else this.nextQuestion()
     })
   }
 
-  private finish() {
-    if (this.phase === 'done') return
+  private enterPodium(now: number) {
+    if (this.phase === 'podium' || this.phase === 'done') return
+    this.clearTimers()
     this.logic.close()
-    this.phase = 'done'
-    this.ctx.sendToPlayers({ prompt: '結束！看大螢幕', buttons: [], locked: true })
-    this.ctx.end()
+    this.phase = 'podium'
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', buttons: [], locked: true })
+
+    const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.podium.placeCharacters(ranks, this.stage.chars, this.particles)
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -133,82 +238,149 @@ class ScaleGuess implements MiniGame {
     const choice = Number(input.inputData?.id)
     const r = this.logic.answer(input.playerId, choice, this.ctx.inputTime(input))
     if (r === 'ignored') return
-    this.ctx.sendToPlayers({ prompt: `你選了 ${this.logic.question!.options[choice]}，等待公布…`, locked: true }, [input.playerId])
+
+    // 鎖定作答回饋：清脆音效 + 搶答台亮青藍燈 + 動物小跳 + 星光
+    this.ctx.audio.beep(660, 0.06, 'triangle', 0.08)
+    const ch = this.stage.chars.get(input.playerId)
+    if (ch) {
+      ch.setAnimation('jump', 1.3)
+      this.jumpUntil.set(input.playerId, this.now + 0.55)
+      this.particles.spawnSparks(ch.root.position.x, 1.35, ch.root.position.z + 0.95, 0x38bdf8, 6)
+    }
+    const mat = this.stage.deskLights.get(input.playerId)
+    if (mat) {
+      mat.color.setHex(0xe0f2fe)
+      mat.emissive.setHex(0x38bdf8)
+      mat.emissiveIntensity = 1.1
+    }
+
+    this.ctx.sendToPlayers(
+      { prompt: `你選了 ${this.logic.question!.options[choice]}，等待公布…`, locked: true },
+      [input.playerId],
+    )
     if (this.logic.allAnswered()) this.reveal()
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
-    if (now >= this.ctx.duration) this.finish()
-    this.render()
-  }
+    const safeDt = Math.min(0.05, Math.max(0, dt))
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#d8f3dc', '#b7e4c7')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.text(g, `第 ${Math.max(0, this.logic.index) + 1} / ${QUESTIONS} 題`, 60, 46, 36, '#1b4332', 'left')
-    const q = this.logic.question
-    if (q) {
-      draw.text(g, questionText(q), 960, 130, 72, '#1b4332')
-      if (this.phase === 'ask') {
-        const left = Math.max(0, ANSWER_SEC - (this.now - this.phaseAt))
-        draw.roundRect(g, 660, 180, 600, 18, 9, 'rgba(0,0,0,0.15)')
-        draw.roundRect(g, 660, 180, Math.max(18, 600 * (left / ANSWER_SEC)), 18, 9, left < 2 ? '#ff4d4d' : '#2ec27e')
-      }
-      const k = q.clues.length
-      const panel = 1840 / k
-      q.clues.forEach((c, i) => {
-        const cx = 40 + panel * i + panel / 2
-        draw.roundRect(g, cx - panel / 2 + 14, 220, panel - 28, 390, 30, 'rgba(255,255,255,0.6)')
-        drawScale(g, cx, 300, c, q.items)
-      })
-      const showAns = this.phase === 'reveal' || this.phase === 'done'
-      const m = q.options.length
-      const bw = 300
-      const gap = 40
-      const x0 = 960 - (m * bw + (m - 1) * gap) / 2
-      q.options.forEach((o, i) => {
-        const x = x0 + i * (bw + gap)
-        const isAns = i === q.answerIndex
-        g.save()
-        if (showAns && !isAns) g.globalAlpha = 0.35
-        draw.roundRect(g, x, 650, bw, 190, 32, OPTION_COLORS[i], showAns && isAns ? '#ffd23f' : '#fff', showAns && isAns ? 14 : 6)
-        if (q.ask.type === 'heaviest') {
-          g.font = `110px ${EMOJI_FONT}`
-          g.textAlign = 'center'
-          g.textBaseline = 'middle'
-          g.fillText(o, x + bw / 2, 750)
-        } else draw.text(g, o, x + bw / 2, 745, 120, '#fff')
-        g.restore()
-      })
-      if (showAns) {
-        const weights = q.items.map((it, i) => `${it} ${q.weights[i]}`).join('　')
-        draw.text(g, `重量：${weights}`, 960, 895, 38, '#1b4332')
-      } else draw.text(g, '看天平推理，用手機作答！越早答對分數越高', 960, 895, 36, '#2d6a4f')
+    if (this.started && this.phase !== 'podium' && this.phase !== 'done' && now >= this.ctx.duration) {
+      this.enterPodium(now)
     }
 
-    // 底部玩家列
-    const n = this.ctx.players.length
-    const slot = 1840 / n
-    const y = 1010
-    this.ctx.players.forEach((p, i) => {
-      const cx = 40 + slot * i + slot / 2
-      draw.roundRect(g, cx - slot / 2 + 8, y - 54, slot - 16, 108, 24, 'rgba(255,255,255,0.92)', p.hex, 5)
-      draw.avatar(g, p, cx - slot / 2 + 56, y, 34)
-      const tx = cx - slot / 2 + 100
-      draw.text(g, p.name, tx, y - 22, Math.min(28, slot * 0.12), '#333', 'left')
-      draw.text(g, `${this.logic.totals.get(p.id) ?? 0} 分`, tx, y + 20, Math.min(30, slot * 0.13), '#7b2cbf', 'left')
-      const a = this.logic.answers.get(p.id)
-      let mark = ''
-      if (this.phase === 'ask') mark = a ? '✅' : '🤔'
-      else if (this.phase === 'reveal' || this.phase === 'done') mark = !a ? '💤' : a.correct ? `+${a.points}` : '✖'
-      if (mark) draw.text(g, mark, cx + slot / 2 - 24, y, Math.min(34, slot * 0.14), a?.correct ? '#2b8a3e' : '#c92a2a', 'right')
-    })
+    if (this.phase === 'podium' && this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.stage.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.phase = 'done'
+        this.ctx.end()
+      }
+    } else if (this.phase !== 'done') {
+      // 作答鎖定後的短暫跳躍結束後恢復待命
+      if (this.phase === 'ask') {
+        this.jumpUntil.forEach((until, id) => {
+          if (now >= until) {
+            this.jumpUntil.delete(id)
+            this.stage.chars.get(id)?.setAnimation('idle', 1)
+          }
+        })
+      }
+
+      this.stage.updateAmbient(safeDt, now)
+      this.decor.update(safeDt, now)
+      this.stage.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      this.updateStageCamera(safeDt, now)
+      this.updateLedScreen(now)
+    }
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  pause() {}
-  resume() {}
+  private updateStageCamera(dt: number, t: number) {
+    const n = this.ctx.players.length
+    const baseZ = 14.4 + Math.max(0, n - 4) * 0.35
+    const revealZoom = this.phase === 'reveal' ? -0.55 : 0
+    const swayX = Math.sin(t * 0.45) * 0.35
+    const desiredPos = new THREE.Vector3(swayX, 4.9, baseZ + revealZoom)
+    const desiredLook = new THREE.Vector3(0, 3.8, -1.6)
+    const k = Math.min(1, dt * 4.5)
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(desiredLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updateLedScreen(ambientTime: number) {
+    const q = this.logic.question
+    const sincePhase = Math.max(0, this.now - this.phaseAt)
+    const timeLeft = this.phase === 'ask' ? Math.max(0, ANSWER_SEC - sincePhase) : 0
+    renderLedScreen(this.stage.screenCtx, {
+      phase: this.phase,
+      question: q,
+      questionIndex: this.logic.index,
+      totalQuestions: QUESTIONS,
+      questionPrompt: q ? questionText(q) : '',
+      timeLeft,
+      answerSec: ANSWER_SEC,
+      sincePhase,
+      ambientTime,
+      answeredCount: this.logic.answers.size,
+      totalPlayers: this.ctx.players.length,
+    })
+    if (this.stage.screenCtx) {
+      this.stage.screenTex.needsUpdate = true
+    }
+  }
+
+  private buildHudRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    const stats: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const total = scores[p.id] ?? 0
+      const a = this.logic.answers.get(p.id)
+      if (this.phase === 'ask') {
+        stats[p.id] = `${total}分 ${a ? '✅' : '🤔'}`
+      } else if (this.phase === 'reveal') {
+        const mark = !a ? '💤' : a.correct ? `+${a.points}` : '✖'
+        stats[p.id] = `${total}分 ${mark}`
+      } else {
+        stats[p.id] = `${total} 分`
+      }
+    })
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    if (this.phase === 'podium' || this.phase === 'done') {
+      const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+      three.drawPodiumHud(g, '天平猜重頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+    const ranks = this.buildHudRanks()
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) {
+      this.ctx.audio.resumeBgm()
+    }
+  }
+
   onPlayerDisconnected() {
     // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分
   }
@@ -218,14 +390,20 @@ class ScaleGuess implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.clearTimers()
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
   gameId: '052-scale-guess',
   thumbnail: '⚖️',
   instructions: [
-    '大螢幕會顯示幾座天平：往下沉的那邊比較重，水平代表一樣重',
+    '3D 實驗室大螢幕會顯示幾座天平：往下沉的那邊比較重，水平代表一樣重',
     '根據天平推理，回答「哪個最重？」或「1 個 🍎 等於幾個 🍇？」',
     '在手機上選答案，答對越早分數越高（100、70、50…），答錯 0 分；共 6 題',
   ],
