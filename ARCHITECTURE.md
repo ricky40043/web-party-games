@@ -20,7 +20,7 @@
 | Room Snapshot | `ws.Hub.snapshot` | 改成比賽／回合狀態 |
 | 回合管理、排行榜、同分同名次 | `backend/internal/match/`、`backend/internal/scoring/` | 改成「平台名次積分」＋冪等結算 |
 | QR Code 元件、toast store | `frontend/src/components/QRCodeDisplay.vue`、`stores/ui.ts` | 原樣沿用 |
-| Dockerfile（前端 build → Go 測試當關卡 → alpine）、Actions 自架 runner 部署、Cloudflare Tunnel | `Dockerfile`、`docker-compose.yml`、`.github/workflows/` | 服務名 `party-games`、Port `20931`、獨立 runner label |
+| Dockerfile（前端 build → Go 測試當關卡 → alpine）、Actions 自架 runner 部署、Cloudflare Tunnel | `Dockerfile`、`docker-compose.yml`、`.github/workflows/` | 專案／容器名 `web-party-games`、主機 Port `127.0.0.1:8082`、獨立 runner label |
 
 ## 2. Host-authoritative 架構
 
@@ -99,5 +99,7 @@ lobby ──START_MATCH──▶ instructions ──ROUND_BEGIN──▶ countdo
 
 ## 5. 部署
 
-單一 Docker image：前端 build → Go 測試＋race 當關卡 → alpine。`docker-compose.yml` 服務名 `party-games`、對外 Port `20931`，
-Cloudflare Tunnel 終結 TLS（HTTPS / WSS；手機體感 API 需要 Secure Context）。詳見 `docs/DEPLOY.md`。
+應用程式 Docker image：前端測試＋build → Go race 測試＋build → alpine。
+Compose 專案／應用程式容器名 `web-party-games`；獨立 Nginx 容器綁定主機 `127.0.0.1:8082`，轉送至 app 的 `8082`。
+專案獨立的 Cloudflare Tunnel 終結 TLS（HTTPS / WSS；手機體感 API 需要 Secure Context），Nginx `/ws` 明確轉送 Upgrade 並設定 3600 秒逾時。
+詳見 `docs/DEPLOY.md`。
