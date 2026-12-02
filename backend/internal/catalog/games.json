@@ -1909,7 +1909,7 @@
       "difficulty": "hard",
       "mechanic": "一人傾斜拱門想讓其他人掉落",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "097-on-off",
