@@ -1696,7 +1696,7 @@
       "playStyle": "team",
       "mechanic": "一人控制左右、一人控制上下，合作載客",
       "scaling": "兩人一組",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "086-defuse-team",
@@ -1791,7 +1791,7 @@
       "playStyle": "team",
       "mechanic": "在旋轉圓盤上合作收集物品",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "091-coin-corral",
@@ -1810,7 +1810,7 @@
       "playStyle": "team",
       "mechanic": "傾斜手機合作把金幣趕進圍欄",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "092-produce-pick",
