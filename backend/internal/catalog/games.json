@@ -1734,7 +1734,7 @@
       "playStyle": "team",
       "mechanic": "同隊做出相同動作才得分",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "088-match-makers",
