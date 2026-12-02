@@ -1772,7 +1772,7 @@
       "playStyle": "team",
       "mechanic": "全隊同時按下才會起跑，偷跑重來",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "090-turntable",
