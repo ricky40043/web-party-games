@@ -2109,7 +2109,7 @@
       "difficulty": "normal",
       "mechanic": "分工榨汁、裝瓶、出貨達成訂單",
       "scaling": "全員合作",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "107-ball-volley",
