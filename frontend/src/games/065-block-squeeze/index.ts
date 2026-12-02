@@ -1,86 +1,87 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
   physics,
+  three,
   type Canvas2D,
   type ControllerState,
   type GameContext,
   type MiniGame,
   type PlayerInput,
-  type RosterPlayer,
 } from '@/sdk'
 import {
-  ARENA_BOTTOM,
   ARENA_CX,
   ARENA_CY,
-  ARENA_H,
-  ARENA_LEFT,
-  ARENA_RIGHT,
-  ARENA_TOP,
-  ARENA_W,
   BlockSqueezeLogic,
   findContainingGap,
   gapRect,
-  NOTCH_HALF_DEPTH,
-  PLAYER_RADIUS,
   solidSegments,
   SURVIVOR_BONUS,
-  wallFronts,
   type SqueezeAxis,
   type StepEvent,
   type WavePhase,
 } from './logic'
-
-interface CrushFx {
-  player: RosterPlayer
-  x: number
-  y: number
-  vx: number
-  vy: number
-  rot: number
-  vrot: number
-  axis: SqueezeAxis
-  age: number
-  life: number
-}
-
-interface Debris {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  size: number
-  rot: number
-  vrot: number
-  color: string
-  age: number
-  life: number
-}
-
-interface BumpRing {
-  x: number
-  y: number
-  age: number
-  life: number
-}
+import {
+  HALF_W,
+  buildBlockSqueezeScene,
+  placePad,
+  toWorldLen,
+  toWorldX,
+  toWorldZ,
+  type BlockSqueezeSceneRefs,
+} from './scene3d'
 
 const SEND_THROTTLE_SEC = 0.4
+const PODIUM_SEC = 3.0
+const END_HOLD_SEC = 1.2
+/** 被夾扁：先壓扁停留，再彈飛到場外觀戰 */
+const SQUASH_SEC = 0.5
+const FLY_SEC = 0.9
+const GRASS_Y = -0.45
+
+interface CrushState {
+  axis: SqueezeAxis
+  age: number
+  x: number
+  z: number
+  fromX: number
+  fromZ: number
+  toX: number
+  toZ: number
+  done: boolean
+}
 
 class BlockSqueezeGame implements MiniGame {
   private logic!: BlockSqueezeLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: BlockSqueezeSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private facing = new Map<string, number>()
+  private crushes = new Map<string, CrushState>()
+  private hud!: Canvas2D
   private stick = new physics.StickState()
-  private started = false
-  private ended = false
-  private animTime = 0
-  private shake = 0
 
-  private crushFxs: CrushFx[] = []
-  private debris: Debris[] = []
-  private bumps: BumpRing[] = []
+  private started = false
+  private destroyed = false
+  private now = 0
+  private animTime = 0
+  private preTime = 0
+  private preLastMs = 0
+  private shake = 0
+  private endedAt: number | null = null
+  private podiumStartAt: number | null = null
+  private endCalled = false
+  private spectatorSlots = 0
+  private padKey = ''
 
   private lastSent = new Map<string, number>()
   private lastScoreText = new Map<string, string>()
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private tmpV = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -90,17 +91,73 @@ class BlockSqueezeGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
-    this.render()
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x4dabf7,
+      skyBottom: 0xe7f5ff,
+      fogColor: 0xe7f5ff,
+      fogNear: 60,
+      fogFar: 190,
+      fov: 42,
+    })
+    this.scene3d = buildBlockSqueezeScene(this.ctx.players.map((p) => p.id))
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(16, 32, 14)
+    this.engine.sun.target.position.set(0, 0, 0)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const ps = this.logic.playerMap.get(p.id)
+      if (ps) {
+        const x = toWorldX(ps.body.x)
+        const z = toWorldZ(ps.body.y)
+        ch.root.position.set(x, 0, z)
+        const f = Math.atan2(-x, -z)
+        ch.setFacing(f)
+        this.facing.set(p.id, f)
+      }
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.syncArena()
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   private phasePrompt(phase: WavePhase, wave: number, axis: SqueezeAxis): string {
     const dir = axis === 'horizontal' ? '左右' : '上下'
     if (phase === 'warn') return `⚠️ 第 ${wave} 波${dir}夾擊！快躲進綠色安全缺口！`
-    if (phase === 'closing') return `🧱 石牆合攏中！快擠進安全缺口！`
+    if (phase === 'closing') return `🧱 磚牆合攏中！快擠進安全缺口！`
     if (phase === 'clamped') return `💥 夾擊合攏！撐住別被擠出去！`
-    if (phase === 'retracting') return `😌 第 ${wave} 波過關！石牆退開中…`
-    return wave === 0 ? '🧱 用搖桿移動，躲進綠色缺口避開石牆夾擊！' : `😌 準備迎接第 ${wave + 1} 波夾擊…`
+    if (phase === 'retracting') return `😌 第 ${wave} 波過關！磚牆退開中…`
+    return wave === 0 ? '🧱 用搖桿移動，躲進綠色缺口避開磚牆夾擊！' : `😌 準備迎接第 ${wave + 1} 波夾擊…`
   }
 
   private sendPlayerState(id: string, state: ControllerState, force = false) {
@@ -121,6 +178,8 @@ class BlockSqueezeGame implements MiniGame {
 
   start() {
     this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(124)
     const prompt = this.phasePrompt('rest', 0, 'horizontal')
     this.ctx.sendToPlayers({ prompt, locked: false, score: '0.0 秒' })
     for (const p of this.ctx.players) {
@@ -135,114 +194,75 @@ class BlockSqueezeGame implements MiniGame {
     this.stick.set(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
   }
 
-  private spawnImpactDebris(axis: SqueezeAxis) {
-    const colors = ['#d96b43', '#f4a261', '#ffd166', '#e9c46a', '#fff3d6']
-    const segs = solidSegments(axis, this.logic.gaps)
-    for (const seg of segs) {
-      const count = Math.max(4, Math.floor((seg.end - seg.start) / 65))
-      for (let i = 0; i < count; i++) {
-        const pos = seg.start + this.ctx.random() * (seg.end - seg.start)
-        const x = axis === 'horizontal' ? ARENA_CX : pos
-        const y = axis === 'horizontal' ? pos : ARENA_CY
-        const a = this.ctx.random() * Math.PI * 2
-        const sp = 120 + this.ctx.random() * 320
-        this.debris.push({
-          x,
-          y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 90,
-          size: 7 + this.ctx.random() * 11,
-          rot: this.ctx.random() * Math.PI,
-          vrot: (this.ctx.random() - 0.5) * 14,
-          color: colors[Math.floor(this.ctx.random() * colors.length)],
-          age: 0,
-          life: 0.45 + this.ctx.random() * 0.4,
-        })
-      }
-    }
-    this.shake = Math.min(20, Math.max(this.shake, 14))
-  }
-
-  private spawnEliminationFx(playerId: string, x: number, y: number) {
-    const rp = this.ctx.player(playerId)
-    if (rp) {
-      const dir = x < ARENA_CX ? -1 : 1
-      this.crushFxs.push({
-        player: rp,
-        x,
-        y,
-        vx: dir * (220 + this.ctx.random() * 200),
-        vy: -(560 + this.ctx.random() * 200),
-        rot: 0,
-        vrot: dir * (6 + this.ctx.random() * 5),
-        axis: this.logic.axis,
-        age: 0,
-        life: 1.35,
-      })
-    }
-    const colors = ['#ff4d4d', '#ffc12e', '#d96b43', '#ffffff']
-    for (let i = 0; i < 18; i++) {
-      const a = this.ctx.random() * Math.PI * 2
-      const sp = 150 + this.ctx.random() * 360
-      this.debris.push({
-        x,
-        y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 120,
-        size: 8 + this.ctx.random() * 10,
-        rot: this.ctx.random() * Math.PI,
-        vrot: (this.ctx.random() - 0.5) * 16,
-        color: colors[Math.floor(this.ctx.random() * colors.length)],
-        age: 0,
-        life: 0.5 + this.ctx.random() * 0.45,
-      })
-    }
-    this.shake = Math.min(22, this.shake + 10)
-  }
-
   private handleEvents(events: StepEvent[]) {
     for (const ev of events) {
       if (ev.type === 'phase' && ev.phase) {
         const wave = ev.wave ?? this.logic.wave
         const axis = ev.axis ?? this.logic.axis
-        if (ev.phase === 'warn') {
-          this.ctx.audio.beep(680, 0.08, 'triangle', 0.16)
-        } else if (ev.phase === 'closing') {
-          this.ctx.audio.whoosh()
-        } else if (ev.phase === 'retracting') {
-          this.ctx.audio.success()
-        }
+        if (ev.phase === 'warn') this.ctx.audio.beep(680, 0.08, 'triangle', 0.16)
+        else if (ev.phase === 'closing') this.ctx.audio.whoosh()
+        else if (ev.phase === 'retracting') this.ctx.audio.success()
         this.broadcastPhase(ev.phase, wave, axis)
       } else if (ev.type === 'impact') {
         this.ctx.audio.beep(110, 0.16, 'sawtooth', 0.22)
-        this.spawnImpactDebris(ev.axis ?? this.logic.axis)
+        this.spawnImpactDust(ev.axis ?? this.logic.axis)
       } else if (ev.type === 'eliminated' && ev.playerId) {
         this.ctx.audio.fail()
-        this.spawnEliminationFx(ev.playerId, ev.x ?? ARENA_CX, ev.y ?? ARENA_CY)
+        this.startCrush(ev.playerId, ev.x ?? ARENA_CX, ev.y ?? ARENA_CY)
         const sec = this.logic.survivalSeconds(ev.playerId)
         const scoreText = `${sec.toFixed(1)} 秒`
         this.lastScoreText.set(ev.playerId, scoreText)
         this.sendPlayerState(
           ev.playerId,
-          { prompt: '🧱 你被石牆夾扁淘汰了！觀戰中…', locked: true, score: scoreText },
+          { prompt: '🧱 你被磚牆夾扁淘汰了！觀戰中…', locked: true, score: scoreText },
           true,
         )
       } else if (ev.type === 'bump' && ev.x !== undefined && ev.y !== undefined) {
-        this.bumps.push({ x: ev.x, y: ev.y, age: 0, life: 0.25 })
+        this.particles.spawnSparks(toWorldX(ev.x), 1.0, toWorldZ(ev.y), 0xffffff, 5)
         this.ctx.audio.beep(260, 0.04, 'sine', 0.1)
       }
     }
   }
 
+  private spawnImpactDust(axis: SqueezeAxis) {
+    for (const seg of solidSegments(axis, this.logic.gaps)) {
+      const count = Math.max(2, Math.floor((seg.end - seg.start) / 120))
+      for (let i = 0; i < count; i++) {
+        const pos = seg.start + this.ctx.random() * (seg.end - seg.start)
+        const x = axis === 'horizontal' ? 0 : toWorldX(pos)
+        const z = axis === 'horizontal' ? toWorldZ(pos) : 0
+        this.particles.spawnDust(x, 2.0, z, 3)
+      }
+    }
+    this.shake = Math.max(this.shake, 0.45)
+  }
+
+  private startCrush(id: string, px: number, py: number) {
+    const x = toWorldX(px)
+    const z = toWorldZ(py)
+    const axis = this.logic.axis
+    // 觀戰位置：場地左右兩側外的草地，依序排開
+    const slot = this.spectatorSlots++
+    const side = slot % 2 === 0 ? -1 : 1
+    const toX = side * (HALF_W + 2.6)
+    const toZ = -4.5 + Math.floor(slot / 2) * 2.8
+    this.crushes.set(id, { axis, age: 0, x, z, fromX: x, fromZ: z, toX, toZ, done: false })
+    const rp = this.ctx.player(id)
+    this.particles.spawnSparks(x, 1.0, z, rp ? new THREE.Color(rp.hex).getHex() : 0xff4d4d, 14)
+    this.particles.spawnDust(x, 0.2, z, 6)
+    this.shake = Math.max(this.shake, 0.6)
+  }
+
   update(dt: number, now: number) {
+    this.now = now
     const safeDt = Math.max(0, Math.min(dt, 0.1))
+    const fxDt = Math.min(0.05, safeDt)
     this.animTime += safeDt
 
     if (this.started && !this.logic.finished) {
       const events = this.logic.step(safeDt, now, (id) => this.stick.get(id))
       this.handleEvents(events)
 
-      // 節流更新存活玩家的即時秒數到手機
       for (const p of this.logic.alivePlayers) {
         const text = `${this.logic.survivalSeconds(p.id).toFixed(1)} 秒`
         if (text !== this.lastScoreText.get(p.id) && now - (this.lastSent.get(p.id) ?? -1) >= 0.5) {
@@ -250,544 +270,316 @@ class BlockSqueezeGame implements MiniGame {
           this.sendPlayerState(p.id, { score: text })
         }
       }
+    }
 
-      if (this.logic.finished && !this.ended) {
-        this.ended = true
+    if (this.started && this.logic.finished && this.endedAt === null) this.endedAt = now
+    if (this.endedAt !== null && this.podiumStartAt === null && now - this.endedAt >= END_HOLD_SEC) {
+      this.enterPodium(now)
+    }
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(fxDt, now)
+      this.scene3d.podium.updateCamera(this.engine.camera, fxDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(fxDt))
+      this.particles.update(fxDt)
+      if (elapsed >= PODIUM_SEC && !this.endCalled) {
+        this.endCalled = true
         this.ctx.end()
       }
-    }
-
-    // 更新視覺特效
-    this.shake = Math.max(0, this.shake - safeDt * 34)
-    for (const f of this.crushFxs) {
-      f.age += safeDt
-      f.vy += 1700 * safeDt
-      f.x += f.vx * safeDt
-      f.y += f.vy * safeDt
-      f.rot += f.vrot * safeDt
-    }
-    this.crushFxs = this.crushFxs.filter((f) => f.age < f.life)
-
-    for (const d of this.debris) {
-      d.age += safeDt
-      d.vy += 680 * safeDt
-      d.x += d.vx * safeDt
-      d.y += d.vy * safeDt
-      d.rot += d.vrot * safeDt
-    }
-    this.debris = this.debris.filter((d) => d.age < d.life)
-
-    for (const b of this.bumps) b.age += safeDt
-    this.bumps = this.bumps.filter((b) => b.age < b.life)
-
-    this.render()
-  }
-
-  private renderArenaFloor(g: CanvasRenderingContext2D) {
-    // 競技場石造外框
-    draw.roundRect(g, ARENA_LEFT - 18, ARENA_TOP - 18, ARENA_W + 36, ARENA_H + 36, 26, '#273043', '#526585', 6)
-
-    // 地板底色與明亮石板格紋
-    g.save()
-    g.beginPath()
-    g.roundRect(ARENA_LEFT, ARENA_TOP, ARENA_W, ARENA_H, 14)
-    g.clip()
-
-    g.fillStyle = '#f2ede2'
-    g.fillRect(ARENA_LEFT, ARENA_TOP, ARENA_W, ARENA_H)
-
-    const tile = 80
-    for (let x = ARENA_LEFT; x < ARENA_RIGHT; x += tile) {
-      for (let y = ARENA_TOP; y < ARENA_BOTTOM; y += tile) {
-        const col = Math.floor((x - ARENA_LEFT) / tile)
-        const row = Math.floor((y - ARENA_TOP) / tile)
-        if ((col + row) % 2 === 0) {
-          g.fillStyle = '#e7dfd0'
-          g.fillRect(x, y, tile, tile)
-        }
-      }
-    }
-
-    // 中央淡淡合攏基準線
-    g.strokeStyle = 'rgba(130, 115, 95, 0.22)'
-    g.lineWidth = 4
-    g.setLineDash([14, 14])
-    g.beginPath()
-    if (this.logic.axis === 'horizontal') {
-      g.moveTo(ARENA_CX, ARENA_TOP)
-      g.lineTo(ARENA_CX, ARENA_BOTTOM)
+    } else if (this.started) {
+      this.syncArena()
+      this.syncCharacters(fxDt)
+      this.scene3d.updateAmbient(fxDt, now)
+      this.updatePlayCamera(fxDt)
+      this.particles.update(fxDt)
     } else {
-      g.moveTo(ARENA_LEFT, ARENA_CY)
-      g.lineTo(ARENA_RIGHT, ARENA_CY)
-    }
-    g.stroke()
-    g.setLineDash([])
-
-    // 安全缺口預警區與箭頭
-    if (this.logic.phase !== 'rest' && this.logic.gaps.length > 0) {
-      this.renderSafeZones(g)
+      this.chars.forEach((ch) => ch.update(0))
     }
 
-    g.restore()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private renderSafeZones(g: CanvasRenderingContext2D) {
+  /** 磚牆、安全地墊、危險帶 — 全部直接取自 logic 的狀態 */
+  private syncArena() {
+    const L = this.logic
     const t = this.animTime
     const pulse = 0.5 + 0.5 * Math.sin(t * 10)
-    const isWarn = this.logic.phase === 'warn'
-    const isClosing = this.logic.phase === 'closing'
-    const isClamped = this.logic.phase === 'clamped'
+    const jitterPx = L.phase === 'warn' ? Math.sin(t * 42) * 3 : 0
+    this.scene3d.layoutWalls(L.axis, L.wallProgress, L.gaps, jitterPx)
 
-    // 非缺口合攏線的淡紅危險帶提示（預警與合攏中）
-    if (isWarn || isClosing) {
-      const segs = solidSegments(this.logic.axis, this.logic.gaps)
-      g.fillStyle = `rgba(255, 77, 77, ${0.12 + pulse * 0.1})`
-      for (const s of segs) {
-        if (this.logic.axis === 'horizontal') {
-          g.fillRect(ARENA_CX - 18, s.start, 36, s.end - s.start)
-        } else {
-          g.fillRect(s.start, ARENA_CY - 18, s.end - s.start, 36)
+    this.scene3d.centerLineH.visible = L.axis === 'horizontal'
+    this.scene3d.centerLineV.visible = L.axis === 'vertical'
+
+    const showZones = L.phase !== 'rest' && L.gaps.length > 0
+    const key = showZones ? `${L.wave}-${L.axis}` : ''
+    if (key !== this.padKey) {
+      this.padKey = key
+      this.scene3d.pads.forEach((pad, i) => {
+        const gap = showZones ? L.gaps[i] : undefined
+        pad.group.visible = !!gap
+        if (gap) placePad(pad, L.axis, gap)
+      })
+    }
+    const isWarn = L.phase === 'warn'
+    const isClosing = L.phase === 'closing'
+    const isClamped = L.phase === 'clamped'
+    for (const pad of this.scene3d.pads) {
+      if (!pad.group.visible) continue
+      pad.fillMat.emissiveIntensity = isClamped ? 0.75 : 0.35 + pulse * 0.4
+      const showArrows = isWarn || isClosing
+      const bounce = Math.sin(t * 12) * 0.25
+      for (const ar of pad.arrows) {
+        ar.visible = showArrows
+        const base = ar.userData.base as THREE.Vector3 | undefined
+        const dir = (ar.userData.dir as number) ?? 1
+        if (base) {
+          ar.position.copy(base)
+          if (L.axis === 'horizontal') ar.position.x -= dir * bounce
+          else ar.position.z -= dir * bounce
         }
       }
     }
 
-    // 綠色安全缺口虛線框與箭頭
-    for (const gap of this.logic.gaps) {
-      const r = gapRect(this.logic.axis, gap)
-      const alpha = isClamped ? 0.34 : 0.2 + pulse * 0.16
-
-      g.save()
-      g.fillStyle = `rgba(46, 213, 115, ${alpha})`
-      g.beginPath()
-      g.roundRect(r.x, r.y, r.w, r.h, 14)
-      g.fill()
-
-      g.strokeStyle = isClamped ? '#20bf6b' : '#1dd16a'
-      g.lineWidth = isWarn ? 6 : 5
-      g.setLineDash([16, 10])
-      g.lineDashOffset = -t * 48
-      g.stroke()
-      g.setLineDash([])
-
-      // 缺口中央「安全」字樣
-      draw.text(g, '安全區', r.x + r.w / 2, r.y + r.h / 2, 24, '#0d7a3c', 'center', 900)
-
-      // 預警與合攏中：缺口兩側加上跳動指向箭頭
-      if (isWarn || isClosing) {
-        const bounce = Math.sin(t * 12) * 10
-        const cx = r.x + r.w / 2
-        const cy = r.y + r.h / 2
-        g.fillStyle = '#14b85b'
-        if (this.logic.axis === 'horizontal') {
-          this.drawArrow(g, r.x - 42 + bounce, cy, 0, 26)
-          this.drawArrow(g, r.x + r.w + 42 - bounce, cy, Math.PI, 26)
-        } else {
-          this.drawArrow(g, cx, r.y - 42 + bounce, Math.PI / 2, 26)
-          this.drawArrow(g, cx, r.y + r.h + 42 - bounce, -Math.PI / 2, 26)
-        }
-      }
-      g.restore()
-    }
-  }
-
-  private drawArrow(g: CanvasRenderingContext2D, x: number, y: number, angle: number, size: number) {
-    g.save()
-    g.translate(x, y)
-    g.rotate(angle)
-    g.beginPath()
-    g.moveTo(size * 0.7, 0)
-    g.lineTo(-size * 0.5, -size * 0.65)
-    g.lineTo(-size * 0.2, 0)
-    g.lineTo(-size * 0.5, size * 0.65)
-    g.closePath()
-    g.fill()
-    g.restore()
-  }
-
-  /** 繪製帶安全凹槽的單側石磚牆 */
-  private drawBrickWallRects(
-    g: CanvasRenderingContext2D,
-    rects: Array<{ x: number; y: number; w: number; h: number }>,
-    axis: SqueezeAxis,
-    side: 'a' | 'b',
-  ) {
-    if (rects.length === 0) return
-
-    g.save()
-    // 建立聯集裁切區（每個矩形拼成一體成形的帶凹槽石牆）
-    g.beginPath()
-    for (const r of rects) {
-      if (r.w > 0 && r.h > 0) g.rect(r.x, r.y, r.w, r.h)
-    }
-    g.clip()
-
-    // 主牆體漸層（紅陶石磚色）
-    const grad =
-      axis === 'horizontal'
-        ? g.createLinearGradient(ARENA_LEFT, 0, ARENA_RIGHT, 0)
-        : g.createLinearGradient(0, ARENA_TOP, 0, ARENA_BOTTOM)
-    grad.addColorStop(0, '#a83c2b')
-    grad.addColorStop(0.5, '#c95338')
-    grad.addColorStop(1, '#a83c2b')
-    g.fillStyle = grad
-    g.fillRect(ARENA_LEFT, ARENA_TOP, ARENA_W, ARENA_H)
-
-    // 交錯石磚紋理
-    const brickW = 64
-    const brickH = 36
-    g.strokeStyle = 'rgba(65, 22, 14, 0.45)'
-    g.lineWidth = 3
-    for (let row = 0; row * brickH <= ARENA_H + brickH; row++) {
-      const y = ARENA_TOP + row * brickH
-      g.beginPath()
-      g.moveTo(ARENA_LEFT, y)
-      g.lineTo(ARENA_RIGHT, y)
-      g.stroke()
-
-      const offset = (row % 2) * (brickW / 2)
-      for (let x = ARENA_LEFT - brickW + offset; x <= ARENA_RIGHT + brickW; x += brickW) {
-        g.beginPath()
-        g.moveTo(x, y)
-        g.lineTo(x, y + brickH)
-        g.stroke()
-      }
-    }
-
-    // 每一段前沿的黃黑警示邊條（高辨識度夾擊面）
-    const stripeW = 16
-    for (const r of rects) {
-      if (r.w <= 0 || r.h <= 0) continue
-      let sx = r.x
-      let sy = r.y
-      let sw = r.w
-      let sh = r.h
-      if (axis === 'horizontal') {
-        sw = Math.min(stripeW, r.w)
-        sx = side === 'a' ? r.x + r.w - sw : r.x
+    // 危險帶：非缺口的合攏線（預警與合攏中）
+    const segs = isWarn || isClosing ? solidSegments(L.axis, L.gaps) : []
+    this.scene3d.dangerMat.opacity = 0.25 + pulse * 0.25
+    this.scene3d.dangerStrips.forEach((s, i) => {
+      const seg = segs[i]
+      s.visible = !!seg
+      if (!seg) return
+      const mid = (seg.start + seg.end) / 2
+      const len = toWorldLen(seg.end - seg.start)
+      if (L.axis === 'horizontal') {
+        s.position.set(0, 0.025, toWorldZ(mid))
+        s.scale.set(toWorldLen(36), 1, len)
       } else {
-        sh = Math.min(stripeW, r.h)
-        sy = side === 'a' ? r.y + r.h - sh : r.y
+        s.position.set(toWorldX(mid), 0.025, 0)
+        s.scale.set(len, 1, toWorldLen(36))
       }
-      g.fillStyle = '#ffc12e'
-      g.fillRect(sx, sy, sw, sh)
-
-      // 黑色警示斜條紋
-      g.save()
-      g.beginPath()
-      g.rect(sx, sy, sw, sh)
-      g.clip()
-      g.strokeStyle = '#241914'
-      g.lineWidth = 8
-      const span = axis === 'horizontal' ? sh : sw
-      for (let d = -24; d < span + 40; d += 24) {
-        g.beginPath()
-        if (axis === 'horizontal') {
-          g.moveTo(sx - 6, sy + d)
-          g.lineTo(sx + sw + 6, sy + d + 16)
-        } else {
-          g.moveTo(sx + d, sy - 6)
-          g.lineTo(sx + d + 16, sy + sh + 6)
-        }
-        g.stroke()
-      }
-      g.restore()
-    }
-
-    g.restore()
-
-    // 外輪廓描邊讓凹槽形狀更立體
-    g.strokeStyle = '#5c1d14'
-    g.lineWidth = 4
-    for (const r of rects) {
-      if (r.w > 0 && r.h > 0) g.strokeRect(r.x, r.y, r.w, r.h)
-    }
-  }
-
-  private renderWalls(g: CanvasRenderingContext2D) {
-    if (this.logic.wallProgress <= 0.001) return
-
-    const axis = this.logic.axis
-    const { a, b } = wallFronts(axis, this.logic.wallProgress)
-    const segs = solidSegments(axis, this.logic.gaps)
-
-    const rectsA: Array<{ x: number; y: number; w: number; h: number }> = []
-    const rectsB: Array<{ x: number; y: number; w: number; h: number }> = []
-
-    if (axis === 'horizontal') {
-      // 實心區段延伸至 a / b
-      for (const s of segs) {
-        rectsA.push({ x: ARENA_LEFT, y: s.start, w: a - ARENA_LEFT, h: s.end - s.start })
-        rectsB.push({ x: b, y: s.start, w: ARENA_RIGHT - b, h: s.end - s.start })
-      }
-      // 缺口區段向內退縮 NOTCH_HALF_DEPTH
-      const notchA = Math.max(ARENA_LEFT, a - NOTCH_HALF_DEPTH)
-      const notchB = Math.min(ARENA_RIGHT, b + NOTCH_HALF_DEPTH)
-      for (const gap of this.logic.gaps) {
-        if (notchA > ARENA_LEFT) {
-          rectsA.push({ x: ARENA_LEFT, y: gap.start, w: notchA - ARENA_LEFT, h: gap.end - gap.start })
-        }
-        if (notchB < ARENA_RIGHT) {
-          rectsB.push({ x: notchB, y: gap.start, w: ARENA_RIGHT - notchB, h: gap.end - gap.start })
-        }
-      }
-    } else {
-      for (const s of segs) {
-        rectsA.push({ x: s.start, y: ARENA_TOP, w: s.end - s.start, h: a - ARENA_TOP })
-        rectsB.push({ x: s.start, y: b, w: s.end - s.start, h: ARENA_BOTTOM - b })
-      }
-      const notchA = Math.max(ARENA_TOP, a - NOTCH_HALF_DEPTH)
-      const notchB = Math.min(ARENA_BOTTOM, b + NOTCH_HALF_DEPTH)
-      for (const gap of this.logic.gaps) {
-        if (notchA > ARENA_TOP) {
-          rectsA.push({ x: gap.start, y: ARENA_TOP, w: gap.end - gap.start, h: notchA - ARENA_TOP })
-        }
-        if (notchB < ARENA_BOTTOM) {
-          rectsB.push({ x: gap.start, y: notchB, w: gap.end - gap.start, h: ARENA_BOTTOM - notchB })
-        }
-      }
-    }
-
-    g.save()
-    g.beginPath()
-    g.roundRect(ARENA_LEFT, ARENA_TOP, ARENA_W, ARENA_H, 14)
-    g.clip()
-
-    // 預警階段牆面微震動
-    let jitter = 0
-    if (this.logic.phase === 'warn') {
-      jitter = Math.sin(this.animTime * 42) * 3
-    }
-    if (jitter !== 0) {
-      g.translate(axis === 'horizontal' ? jitter : 0, axis === 'vertical' ? jitter : 0)
-    }
-
-    this.drawBrickWallRects(g, rectsA, axis, 'a')
-    this.drawBrickWallRects(g, rectsB, axis, 'b')
-
-    // 預警階段在牆緣顯示進攻方向箭頭
-    if (this.logic.phase === 'warn') {
-      const flash = 0.55 + 0.45 * Math.sin(this.animTime * 14)
-      g.fillStyle = `rgba(255, 77, 77, ${flash})`
-      if (axis === 'horizontal') {
-        for (let i = 0; i < 4; i++) {
-          const y = ARENA_TOP + 120 + i * 210
-          this.drawArrow(g, a + 28, y, 0, 24)
-          this.drawArrow(g, b - 28, y, Math.PI, 24)
-        }
-      } else {
-        for (let i = 0; i < 5; i++) {
-          const x = ARENA_LEFT + 140 + i * 250
-          this.drawArrow(g, x, a + 28, Math.PI / 2, 24)
-          this.drawArrow(g, x, b - 28, -Math.PI / 2, 24)
-        }
-      }
-    }
-
-    g.restore()
-  }
-
-  private renderPlayers(g: CanvasRenderingContext2D) {
-    const t = this.animTime
-    const checkDanger = this.logic.phase === 'warn' || this.logic.phase === 'closing'
-
-    for (const p of this.logic.players) {
-      if (!p.alive) continue
-      const rp = this.ctx.player(p.id)
-      if (!rp) continue
-      const { x, y, vx, vy } = p.body
-
-      // 腳下陰影
-      g.beginPath()
-      g.ellipse(x, y + PLAYER_RADIUS * 0.78, PLAYER_RADIUS * 0.85, PLAYER_RADIUS * 0.36, 0, 0, Math.PI * 2)
-      g.fillStyle = 'rgba(0,0,0,0.28)'
-      g.fill()
-
-      // 若已進安全區顯示綠光圈；還沒進去在合攏中顯示紅警示圈
-      if (checkDanger && this.logic.gaps.length > 0) {
-        const inGap = findContainingGap(this.logic.axis, this.logic.gaps, x, y) !== null
-        if (inGap) {
-          g.beginPath()
-          g.arc(x, y, PLAYER_RADIUS + 8, 0, Math.PI * 2)
-          g.strokeStyle = '#20bf6b'
-          g.lineWidth = 5
-          g.stroke()
-        } else if (this.logic.phase === 'closing') {
-          const ringR = PLAYER_RADIUS + 9 + Math.sin(t * 22) * 4
-          g.beginPath()
-          g.arc(x, y, ringR, 0, Math.PI * 2)
-          g.strokeStyle = '#ff3b30'
-          g.lineWidth = 5
-          g.stroke()
-        }
-      }
-
-      const speed = Math.hypot(vx, vy)
-      const hop = speed > 40 ? Math.abs(Math.sin(t * 16)) * 5 : 0
-      draw.avatar(g, rp, x, y - hop, PLAYER_RADIUS)
-
-      // 玩家名稱膠囊
-      const labelW = Math.min(128, Math.max(64, rp.name.length * 19 + 20))
-      draw.roundRect(g, x - labelW / 2, y + PLAYER_RADIUS + 5, labelW, 25, 12, 'rgba(20,25,40,0.84)', rp.hex, 2)
-      draw.text(g, rp.name, x, y + PLAYER_RADIUS + 18, 16, '#ffffff', 'center', 700)
-    }
-
-    // 被夾扁彈飛特效
-    for (const f of this.crushFxs) {
-      const alpha = Math.max(0, 1 - f.age / f.life)
-      g.save()
-      g.globalAlpha = alpha
-      g.translate(f.x, f.y)
-      g.rotate(f.rot)
-      // 沿夾擊方向壓扁變形
-      if (f.axis === 'horizontal') g.scale(0.45, 1.35)
-      else g.scale(1.35, 0.45)
-      draw.avatar(g, f.player, 0, 0, PLAYER_RADIUS * 1.05)
-      g.restore()
-    }
-
-    // 碰撞波紋
-    for (const b of this.bumps) {
-      const p = b.age / b.life
-      g.save()
-      g.globalAlpha = 1 - p
-      g.beginPath()
-      g.arc(b.x, b.y, 14 + p * 40, 0, Math.PI * 2)
-      g.strokeStyle = '#ffffff'
-      g.lineWidth = 5
-      g.stroke()
-      g.restore()
-    }
-
-    // 碎石與火星粒子
-    for (const d of this.debris) {
-      const alpha = Math.max(0, 1 - d.age / d.life)
-      g.save()
-      g.globalAlpha = alpha
-      g.translate(d.x, d.y)
-      g.rotate(d.rot)
-      g.fillStyle = d.color
-      g.fillRect(-d.size / 2, -d.size / 2, d.size, d.size)
-      g.restore()
-    }
-  }
-
-  private renderSideCards(g: CanvasRenderingContext2D) {
-    const n = this.ctx.players.length
-    const leftCount = Math.ceil(n / 2)
-    const panelW = 264
-    const topY = ARENA_TOP
-    const totalH = ARENA_H
-
-    this.ctx.players.forEach((rp, i) => {
-      const ps = this.logic.playerMap.get(rp.id)
-      if (!ps) return
-      const side = i < leftCount ? 0 : 1
-      const idx = side ? i - leftCount : i
-      const count = side ? n - leftCount : leftCount
-      const slotH = Math.min(206, totalH / Math.max(1, count))
-      const x = side === 0 ? 24 : 1920 - 24 - panelW
-      const y = topY + idx * slotH + 6
-      const cardH = slotH - 12
-
-      const bg = ps.alive ? 'rgba(255,255,255,0.95)' : 'rgba(32,38,56,0.78)'
-      const border = ps.alive ? rp.hex : 'rgba(255,255,255,0.2)'
-      draw.roundRect(g, x, y, panelW, cardH, 20, bg, border, ps.alive ? 5 : 3)
-
-      const avR = Math.min(28, cardH * 0.22)
-      g.save()
-      if (!ps.alive) g.globalAlpha = 0.45
-      draw.avatar(g, rp, x + avR + 16, y + cardH * 0.38, avR)
-      g.restore()
-
-      const nameColor = ps.alive ? '#1e273d' : 'rgba(255,255,255,0.55)'
-      draw.text(g, rp.name, x + avR * 2 + 26, y + cardH * 0.34, Math.min(25, cardH * 0.19), nameColor, 'left', 800)
-
-      const sec = this.logic.survivalSeconds(rp.id)
-      const statusText = ps.alive ? `✅ ${sec.toFixed(1)}s` : `🧱 ${sec.toFixed(1)}s 淘汰`
-      const statusColor = ps.alive ? '#15944d' : '#ff6b57'
-      draw.text(g, statusText, x + avR * 2 + 26, y + cardH * 0.68, Math.min(22, cardH * 0.17), statusColor, 'left', 800)
     })
   }
 
-  private renderHud(g: CanvasRenderingContext2D) {
-    const remaining = Math.max(0, this.ctx.duration - this.logic.now)
+  private syncCharacters(dt: number) {
+    const L = this.logic
+    const t = this.animTime
+    const checkDanger = (L.phase === 'warn' || L.phase === 'closing') && L.gaps.length > 0
+    for (const p of L.players) {
+      const ch = this.chars.get(p.id)
+      const ring = this.scene3d.rings.get(p.id)
+      if (!ch) continue
+      if (p.alive) {
+        const x = toWorldX(p.body.x)
+        const z = toWorldZ(p.body.y)
+        ch.root.position.set(x, 0, z)
+        const sp = Math.hypot(p.body.vx, p.body.vy)
+        if (sp > 30) {
+          const target = Math.atan2(p.body.vx, p.body.vy)
+          const cur = this.facing.get(p.id) ?? target
+          let diff = target - cur
+          while (diff > Math.PI) diff -= Math.PI * 2
+          while (diff < -Math.PI) diff += Math.PI * 2
+          const f = cur + diff * Math.min(1, dt * 12)
+          this.facing.set(p.id, f)
+          ch.setFacing(f)
+        }
+        ch.setAnimation(sp > 40 ? 'run' : 'idle', sp > 40 ? 0.8 + Math.min(1.4, sp / 320) : 1)
+
+        if (ring) {
+          const inGap = findContainingGap(L.axis, L.gaps, p.body.x, p.body.y) !== null
+          if (checkDanger && inGap) {
+            ring.mesh.visible = true
+            ring.mat.color.setHex(0x20c997)
+            ring.mat.emissive.setHex(0x20c997)
+            ring.mesh.scale.setScalar(1)
+          } else if (L.phase === 'closing' && !inGap) {
+            ring.mesh.visible = true
+            ring.mat.color.setHex(0xff3b30)
+            ring.mat.emissive.setHex(0xff3b30)
+            ring.mesh.scale.setScalar(1 + Math.sin(t * 22) * 0.12)
+          } else {
+            ring.mesh.visible = false
+          }
+          ring.mesh.position.set(x, 0.06, z)
+        }
+      } else {
+        if (ring) ring.mesh.visible = false
+        const c = this.crushes.get(p.id)
+        if (c && !c.done) {
+          c.age += dt
+          if (c.age < SQUASH_SEC) {
+            // 沿夾擊方向壓扁（左右夾 → X 變薄；前後夾 → Z 變薄）
+            const k = Math.min(1, c.age / 0.12)
+            const thin = 1 - 0.72 * k
+            const wide = 1 + 0.35 * k
+            if (c.axis === 'horizontal') ch.root.scale.set(thin, 1 - 0.1 * k, wide)
+            else ch.root.scale.set(wide, 1 - 0.1 * k, thin)
+            ch.root.position.set(c.x, 0, c.z)
+            ch.setAnimation('hit', 1.3)
+          } else {
+            // 彈回原形並飛出場外
+            const f = Math.min(1, (c.age - SQUASH_SEC) / FLY_SEC)
+            const s = THREE.MathUtils.lerp(ch.root.scale.x, 1, Math.min(1, dt * 10))
+            const sz = THREE.MathUtils.lerp(ch.root.scale.z, 1, Math.min(1, dt * 10))
+            ch.root.scale.set(s, 1, sz)
+            const x = THREE.MathUtils.lerp(c.fromX, c.toX, f)
+            const z = THREE.MathUtils.lerp(c.fromZ, c.toZ, f)
+            const y = Math.sin(f * Math.PI) * 5 + GRASS_Y * f
+            ch.root.position.set(x, y, z)
+            ch.root.rotation.y = f * Math.PI * 4
+            ch.setAnimation('fall', 1.4)
+            if (f >= 1) {
+              c.done = true
+              ch.root.scale.set(1, 1, 1)
+              ch.root.rotation.y = 0
+              ch.setFacing(c.toX < 0 ? Math.PI / 2 : -Math.PI / 2) // 面向場地觀戰
+              ch.setAnimation('lose', 1)
+              this.particles.spawnDust(c.toX, GRASS_Y, c.toZ, 4)
+            }
+          }
+        }
+      }
+      ch.update(dt)
+    }
+  }
+
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+    this.chars.forEach((ch) => {
+      ch.root.scale.set(1, 1, 1)
+      ch.root.rotation.y = 0
+    })
+    this.scene3d.rings.forEach((r) => (r.mesh.visible = false))
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.shake = Math.max(0, this.shake - dt * 1.6)
+    if (this.shake > 0.01) {
+      this.engine.camera.position.x += (this.ctx.random() - 0.5) * this.shake
+      this.engine.camera.position.y += (this.ctx.random() - 0.5) * this.shake
+    }
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    const L = this.logic
+    const scores: Record<string, number> = {}
+    const details: Record<string, string> = {}
+    const final = L.finished ? L.scores() : null
+    for (const p of L.players) {
+      const sec = L.survivalSeconds(p.id)
+      scores[p.id] = final ? final[p.id] : sec
+      details[p.id] = p.alive ? `✅${sec.toFixed(1)}s` : `🧱${sec.toFixed(1)}s`
+    }
+    return three.rankByScores(this.ctx.players, scores, details)
+  }
+
+  private project(x: number, y: number, z: number) {
+    this.tmpV.set(x, y, z).project(this.engine.camera)
+    return {
+      x: (this.tmpV.x + 1) * 0.5 * this.hud.width,
+      y: (1 - this.tmpV.y) * 0.5 * this.hud.height,
+      ok: this.tmpV.z < 1,
+    }
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const L = this.logic
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '磚塊夾擊頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    const remaining = Math.max(0, this.ctx.duration - L.now)
     draw.timerBar(g, remaining, this.ctx.duration)
 
-    // 左上標題 + 波次
-    draw.text(g, '🧱 磚塊夾擊', 32, 48, 38, '#fff7eb', 'left', 900)
-    const waveLabel = this.logic.wave > 0 ? `第 ${this.logic.wave} 波` : '準備開始'
-    draw.roundRect(g, 304, 24, 152, 46, 23, 'rgba(217,107,67,0.3)', '#f4a261', 3)
-    draw.text(g, waveLabel, 380, 47, 26, '#ffd699', 'center', 800)
+    // 左上資訊面板（右上是主持人工具列）
+    draw.roundRect(g, 20, 16, 600, 150, 24, 'rgba(15, 23, 42, 0.74)', 'rgba(255,255,255,0.25)', 3)
+    draw.text(g, '🧱 磚塊夾擊', 42, 50, 34, '#fff7eb', 'left', 900)
+    const waveLabel = L.wave > 0 ? `第 ${L.wave} 波` : '準備開始'
+    draw.roundRect(g, 262, 28, 140, 44, 22, 'rgba(217,107,67,0.35)', '#f4a261', 3)
+    draw.text(g, waveLabel, 332, 50, 24, '#ffd699', 'center', 800)
+    draw.roundRect(g, 414, 28, 190, 44, 22, 'rgba(61,220,132,0.22)', '#3ddc84', 3)
+    draw.text(g, `存活 ${L.aliveCount} / ${L.players.length} 人`, 509, 50, 23, '#8affbe', 'center', 800)
 
-    // 右上存活人數與夾擊狀態
-    const alive = this.logic.aliveCount
-    const total = this.logic.players.length
-    draw.roundRect(g, 1340, 24, 210, 46, 23, 'rgba(61,220,132,0.2)', '#3ddc84', 3)
-    draw.text(g, `存活 ${alive} / ${total} 人`, 1445, 47, 25, '#8affbe', 'center', 800)
-
-    const dirLabel = this.logic.axis === 'horizontal' ? '⬅️➡️ 左右夾擊' : '⬆️⬇️ 上下夾擊'
+    const dirLabel = L.axis === 'horizontal' ? '⬅️➡️ 左右夾擊' : '⬆️⬇️ 上下夾擊'
     let phaseText = '準備下一波…'
     let phaseBg = 'rgba(255,255,255,0.12)'
     let phaseBorder = 'rgba(255,255,255,0.35)'
     let phaseColor = '#ffffff'
-    if (this.logic.phase === 'warn') {
+    if (L.phase === 'warn') {
       phaseText = `⚠️ ${dirLabel}`
       phaseBg = 'rgba(255,193,46,0.25)'
       phaseBorder = '#ffc12e'
       phaseColor = '#ffe484'
-    } else if (this.logic.phase === 'closing') {
-      phaseText = `🧱 正在合攏！`
+    } else if (L.phase === 'closing') {
+      phaseText = '🧱 正在合攏！'
       phaseBg = 'rgba(255,77,77,0.3)'
       phaseBorder = '#ff4d4d'
       phaseColor = '#ffb3aa'
-    } else if (this.logic.phase === 'clamped') {
-      phaseText = `💥 夾擊合攏！`
+    } else if (L.phase === 'clamped') {
+      phaseText = '💥 夾擊合攏！'
       phaseBg = 'rgba(255,42,26,0.35)'
       phaseBorder = '#ff4d4d'
       phaseColor = '#ffd0ca'
-    } else if (this.logic.phase === 'retracting') {
-      phaseText = `✅ 過關！退牆中`
+    } else if (L.phase === 'retracting') {
+      phaseText = '✅ 過關！退牆中'
       phaseBg = 'rgba(46,213,115,0.25)'
       phaseBorder = '#3ddc84'
       phaseColor = '#9bffc5'
     }
-    draw.roundRect(g, 1570, 24, 318, 46, 23, phaseBg, phaseBorder, 3)
-    draw.text(g, phaseText, 1729, 47, 25, phaseColor, 'center', 800)
+    draw.roundRect(g, 36, 84, 280, 42, 21, phaseBg, phaseBorder, 3)
+    draw.text(g, phaseText, 176, 105, 23, phaseColor, 'center', 800)
+    draw.text(g, `躲進綠色缺口！倖存 +${SURVIVOR_BONUS} 分`, 330, 105, 20, 'rgba(255,240,220,0.85)', 'left', 700)
+    draw.text(g, '最後倖存或撐到結束都加分', 330, 140, 18, 'rgba(255,240,220,0.6)', 'left', 700)
 
-    // 底部規則提示
-    draw.text(
-      g,
-      `看清綠色安全缺口並搶先卡位！最後倖存或撐到結束額外 +${SURVIVOR_BONUS} 分`,
-      960,
-      1048,
-      24,
-      'rgba(255,240,220,0.8)',
-      'center',
-      700,
-    )
-  }
-
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#222d4a', '#12182b')
-
-    g.save()
-    if (this.shake > 0.2) {
-      const sx = (this.ctx.random() - 0.5) * this.shake * 2
-      const sy = (this.ctx.random() - 0.5) * this.shake * 2
-      g.translate(sx, sy)
+    // 「安全區」字樣投影到地墊上
+    if (L.phase !== 'rest') {
+      for (const gap of L.gaps) {
+        const r = gapRect(L.axis, gap)
+        const s = this.project(toWorldX(r.x + r.w / 2), 0.05, toWorldZ(r.y + r.h / 2))
+        if (!s.ok) continue
+        draw.roundRect(g, s.x - 50, s.y - 18, 100, 36, 18, 'rgba(8, 80, 45, 0.7)')
+        draw.text(g, '安全區', s.x, s.y, 22, '#d3f9d8', 'center', 900)
+      }
     }
-    this.renderArenaFloor(g)
-    this.renderWalls(g)
-    this.renderPlayers(g)
-    g.restore()
 
-    this.renderSideCards(g)
-    this.renderHud(g)
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  pause() {}
-  resume() {}
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
+  }
 
   onPlayerDisconnected(playerId: string) {
     this.stick.clear(playerId)
@@ -810,14 +602,15 @@ class BlockSqueezeGame implements MiniGame {
     } else {
       this.sendPlayerState(
         playerId,
-        { prompt: '🧱 你被石牆夾扁淘汰了！觀戰中…', locked: true, score: `${sec.toFixed(1)} 秒` },
+        { prompt: '🧱 你被磚牆夾扁淘汰了！觀戰中…', locked: true, score: `${sec.toFixed(1)} 秒` },
         true,
       )
     }
   }
 
   getResult() {
-    if (!this.logic.finished) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return {
       scores: this.logic.scores(),
       details: this.logic.details(),
@@ -825,9 +618,10 @@ class BlockSqueezeGame implements MiniGame {
   }
 
   destroy() {
-    this.crushFxs = []
-    this.debris = []
-    this.bumps = []
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
   }
 }
 
@@ -835,8 +629,8 @@ export default defineGame({
   gameId: '065-block-squeeze',
   thumbnail: '🧱',
   instructions: [
-    '用手機搖桿在石磚機關場地中自由移動，2～8 人可互相推擠卡位',
-    '每波左右或上下巨型石磚牆會往中央合攏，預警時快躲進綠色虛線安全缺口！',
+    '用手機搖桿在磚塊機關場地中自由移動，2～8 人可互相推擠卡位',
+    '每波左右或上下的彩色磚牆會往中央合攏，預警時快躲進綠色安全缺口！',
     `存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者或撐到結束者額外 +${SURVIVOR_BONUS} 分！`,
   ],
   controller: { type: 'joystick' },
