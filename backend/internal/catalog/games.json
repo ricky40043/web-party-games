@@ -1299,7 +1299,7 @@
       "difficulty": "normal",
       "mechanic": "兩側磚牆夾過來時找到缺口躲進去",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "066-sled-edge",
