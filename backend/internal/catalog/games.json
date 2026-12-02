@@ -1829,7 +1829,7 @@
       "playStyle": "team",
       "mechanic": "分工採收指定蔬果，交件越多越好",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "093-sunset-standoff",
