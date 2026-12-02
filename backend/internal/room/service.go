@@ -24,6 +24,9 @@ var (
 	ErrBadValue     = errors.New("不支援的選項")
 )
 
+// DefaultIDLength 房號位數：4 碼純數字
+const DefaultIDLength = 4
+
 // Service 記憶體房間表。service 的鎖只保護 map 本身，房間內容由各自的 room.mu 保護。
 type Service struct {
 	mu         sync.RWMutex
@@ -35,7 +38,7 @@ type Service struct {
 // NewService 建立房間服務
 func NewService(maxPlayers, idLength int) *Service {
 	if idLength <= 0 {
-		idLength = 6
+		idLength = DefaultIDLength
 	}
 	return &Service{rooms: make(map[string]*Room), maxPlayers: maxPlayers, idLength: idLength}
 }
@@ -243,16 +246,40 @@ func (r *Room) ResetReady() {
 	}
 }
 
+// newIDLocked 產生純數字房號（手機數字鍵盤就能輸入、口頭報號也不會看錯）。
+// 4 碼只有 10000 種：先隨機試幾次，撞太多次就從隨機起點順序找空位；
+// 整個號碼空間都用完時才多加一碼，確保開房永遠不會失敗或重號。
 func (s *Service) newIDLocked() string {
-	const charset = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // 去掉容易看錯的 0/O/1/I
-	for attempt := 0; attempt < 100; attempt++ {
-		b := make([]byte, s.idLength)
-		for i := range b {
-			b[i] = charset[rand.Intn(len(charset))]
+	length := s.idLength
+	for ; ; length++ {
+		for attempt := 0; attempt < 200; attempt++ {
+			id := randomDigits(length)
+			if _, exists := s.rooms[id]; !exists {
+				return id
+			}
 		}
-		if _, exists := s.rooms[string(b)]; !exists {
-			return string(b)
+		if length > 9 {
+			break // 避免 10^length 溢位；實務上不會走到
+		}
+		space := 1
+		for i := 0; i < length; i++ {
+			space *= 10
+		}
+		start := rand.Intn(space)
+		for i := 0; i < space; i++ {
+			id := fmt.Sprintf("%0*d", length, (start+i)%space)
+			if _, exists := s.rooms[id]; !exists {
+				return id
+			}
 		}
 	}
-	return fmt.Sprintf("R%d", time.Now().UnixNano()%100000)
+	return fmt.Sprintf("%d", time.Now().UnixNano())
+}
+
+func randomDigits(length int) string {
+	b := make([]byte, length)
+	for i := range b {
+		b[i] = byte('0' + rand.Intn(10))
+	}
+	return string(b)
 }

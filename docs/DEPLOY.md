@@ -21,7 +21,7 @@ ENV=production
 FRONTEND_URL=https://web-party-games.ricky-nova.com
 CORS_ORIGINS=https://web-party-games.ricky-nova.com
 MAX_PLAYERS_PER_ROOM=8
-ROOM_ID_LENGTH=6
+# ROOM_ID_LENGTH 已停用：房號固定 4 碼純數字
 ```
 
 ## 網路與 HTTPS

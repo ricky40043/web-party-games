@@ -10,6 +10,7 @@ import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import { useUIStore } from '@/stores/ui'
 import { on } from '@/utils/bus'
+import ConfirmDialog from './ConfirmDialog.vue'
 import InstructionsPanel from './InstructionsPanel.vue'
 import LatencyPanel from './LatencyPanel.vue'
 import RoundResults from './RoundResults.vue'
@@ -22,6 +23,11 @@ const round = computed(() => room.round)
 const stageEl = ref<HTMLElement | null>(null)
 const game = shallowRef<ResolvedGame | null>(null)
 const showLatency = ref(false)
+const confirmExit = ref(false)
+const exitParty = () => {
+  confirmExit.value = false
+  socket.leaveRoom()
+}
 const showVolume = ref(false)
 const volume = ref(Math.round(audioSettings.volume * 100))
 const muted = ref(audioSettings.muted)
@@ -208,6 +214,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
           <button v-if="round?.phase === 'playing'" data-testid="pause" class="rounded-xl bg-black/40 px-3 py-2" @click="pause">⏸</button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="延遲" @click="showLatency = !showLatency">📶</button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="全螢幕" @click="fullscreen">⛶</button>
+          <button data-testid="host-exit" class="rounded-xl bg-rose-500/60 px-3 py-2 text-sm font-bold" title="結束派對" @click="confirmExit = true">🚪 結束</button>
         </div>
       </div>
       <LatencyPanel v-if="showLatency" class="absolute bottom-3 left-3" />
@@ -254,5 +261,17 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         <button data-testid="next-round" class="btn-primary px-10 py-4 text-2xl" @click="next">{{ isLast ? '看總排名 🏆' : '下一款 ▶' }}</button>
       </div>
     </div>
+
+    <ConfirmDialog
+      :open="confirmExit"
+      icon="🚪"
+      title="要結束這場派對嗎？"
+      message="房間會關閉，所有玩家都會被請回首頁，目前的比賽與分數不會保留。"
+      confirm-text="結束派對"
+      cancel-text="繼續玩"
+      danger
+      @confirm="exitParty"
+      @cancel="confirmExit = false"
+    />
   </div>
 </template>

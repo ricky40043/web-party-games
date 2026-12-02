@@ -15,7 +15,6 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL is required}
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required}
       MAX_PLAYERS_PER_ROOM: ${MAX_PLAYERS_PER_ROOM:-8}
-      ROOM_ID_LENGTH: ${ROOM_ID_LENGTH:-6}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/api/health"]
       interval: 15s

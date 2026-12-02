@@ -11,7 +11,7 @@
 | beauty-game 既有 | 在本專案的位置 | 改動 |
 |---|---|---|
 | Hub-and-Spoke WebSocket（`hub.go` / `client.go` readPump/writePump） | `backend/internal/ws/` | 新增：連線依 ID 索引、可丟棄訊息分級、舊連線取代（`SESSION_REPLACED`）、每條連線限速 |
-| 記憶體房間服務、六碼房號（去掉 0/O/1/I） | `backend/internal/room/` | 房間改成**自帶 mutex**；上限 8 人；顏色、角色、Ready、踢人 |
+| 記憶體房間服務、4 碼純數字房號 | `backend/internal/room/` | 房間改成**自帶 mutex**；上限 8 人；顏色、角色、Ready、踢人 |
 | 自動暱稱「形容詞＋動物」 | `backend/internal/names/` | 原樣複製 |
 | config（環境變數＋預設值） | `backend/internal/config/` | 拿掉照片相關設定 |
 | 閒置房間清理 | `ws.Hub.roomCleaner` | 同樣 2 小時；另加「全員離線 30 分鐘」 |

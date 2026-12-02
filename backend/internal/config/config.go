@@ -42,7 +42,8 @@ func Load() *Config {
 		FrontendURL:       frontendURL,
 		CORSOrigins:       origins,
 		MaxPlayersPerRoom: maxPlayers,
-		RoomIDLength:      getEnvAsInt("ROOM_ID_LENGTH", 6),
+		// 房號固定 4 碼純數字，不再由環境變數決定（舊的 .env 還留著 ROOM_ID_LENGTH=6 也不會讓房號變長）
+		RoomIDLength: 4,
 	}
 }
 

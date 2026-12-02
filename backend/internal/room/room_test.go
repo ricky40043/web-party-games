@@ -3,9 +3,9 @@ package room
 import "testing"
 
 func TestJoinLimitsAndColors(t *testing.T) {
-	s := NewService(8, 6)
+	s := NewService(8, 4)
 	r := s.Create("")
-	if len(r.ID) != 6 || r.HostName != "主持人" {
+	if len(r.ID) != 4 || r.HostName != "主持人" {
 		t.Fatalf("房號或預設房主名錯誤: %q %q", r.ID, r.HostName)
 	}
 	r.Lock()
@@ -27,7 +27,7 @@ func TestJoinLimitsAndColors(t *testing.T) {
 }
 
 func TestAuthenticateAndKick(t *testing.T) {
-	s := NewService(8, 6)
+	s := NewService(8, 4)
 	r := s.Create("Ricky")
 	r.Lock()
 	defer r.Unlock()
@@ -48,7 +48,7 @@ func TestAuthenticateAndKick(t *testing.T) {
 }
 
 func TestAppearance(t *testing.T) {
-	s := NewService(8, 6)
+	s := NewService(8, 4)
 	r := s.Create("")
 	r.Lock()
 	defer r.Unlock()
@@ -66,7 +66,7 @@ func TestAppearance(t *testing.T) {
 }
 
 func TestRequireNickname(t *testing.T) {
-	s := NewService(8, 6)
+	s := NewService(8, 4)
 	r := s.Create("")
 	r.Lock()
 	defer r.Unlock()
@@ -77,14 +77,14 @@ func TestRequireNickname(t *testing.T) {
 }
 
 func TestNewRoomPlaylistIsEmptyArrayNotNull(t *testing.T) {
-	r := NewService(8, 6).Create("")
+	r := NewService(8, 4).Create("")
 	if r.Settings.Playlist == nil {
 		t.Fatal("playlist 必須是空陣列，nil 會序列化成 null 讓前端整頁掛掉")
 	}
 }
 
 func TestAutoNameMatchesCharacter(t *testing.T) {
-	s := NewService(8, 6)
+	s := NewService(8, 4)
 	r := s.Create("")
 	r.Lock()
 	defer r.Unlock()
@@ -94,5 +94,45 @@ func TestAutoNameMatchesCharacter(t *testing.T) {
 		if len([]rune(p.Name)) < len([]rune(label)) || string([]rune(p.Name)[len([]rune(p.Name))-len([]rune(label)):]) != label {
 			t.Fatalf("自動暱稱 %q 應以角色名 %q 結尾", p.Name, label)
 		}
+	}
+}
+
+func TestRoomIDIsFourDigits(t *testing.T) {
+	s := NewService(8, 0) // 沒指定位數時用預設 4 碼
+	for i := 0; i < 300; i++ {
+		id := s.Create("").ID
+		if len(id) != DefaultIDLength || DefaultIDLength != 4 {
+			t.Fatalf("房號應為 4 碼: %q", id)
+		}
+		for _, ch := range id {
+			if ch < '0' || ch > '9' {
+				t.Fatalf("房號只能有數字: %q", id)
+			}
+		}
+	}
+}
+
+func TestRoomIDNeverDuplicatesEvenWhenSpaceIsExhausted(t *testing.T) {
+	s := NewService(8, 4)
+	seen := map[string]bool{}
+	// 開滿整個 4 碼空間（10000 間）再多開一些：不能重號、也不能失敗
+	for i := 0; i < 10050; i++ {
+		id := s.Create("").ID
+		if seen[id] {
+			t.Fatalf("房號重複: %q（第 %d 間）", id, i)
+		}
+		seen[id] = true
+	}
+	if s.Count() != 10050 {
+		t.Fatalf("房間數 = %d", s.Count())
+	}
+	longer := 0
+	for id := range seen {
+		if len(id) > 4 {
+			longer++
+		}
+	}
+	if longer != 50 {
+		t.Fatalf("4 碼用完後應改發 5 碼，實際 %d 間", longer)
 	}
 }
