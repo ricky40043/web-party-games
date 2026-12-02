@@ -1,150 +1,502 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
 import { bpmAt, COMBO_BONUS_AT, ConductorLogic, type Grade } from './logic'
+import { buildConcertHall, type ConcertHallRefs } from './scene3d'
 
+const PODIUM_SEC = 3.0
 const INSTRUMENTS = ['🎻', '🎺', '🥁', '🎷', '🎹', '🎸', '🪗', '🪕']
 const GRADE_TEXT: Record<Grade, string> = { perfect: '完美！', good: '好！', ok: '普通', miss: '亂揮…' }
 const GRADE_COLOR: Record<Grade, string> = { perfect: '#ffd43b', good: '#69db7c', ok: '#74c0fc', miss: '#ff8787' }
+const GRADE_HEX: Record<Grade, number> = { perfect: 0xffd43b, good: 0x69db7c, ok: 0x74c0fc, miss: 0xff5252 }
 
 class Conductor implements MiniGame {
   private logic!: ConductorLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private hall!: ConcertHallRefs
+  private particles!: three.ParticleSystem
+  private hud!: Canvas2D
+
   private now = 0
+  private started = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+
   private nextBeat = 0 // 下一個要播放節拍音的拍點
-  private lastBeatAt = -9 // 最近一拍的遊戲時間（畫光圈）
+  private lastBeatAt = -9 // 最近一拍的遊戲時間
   private lastBeatIdx = -1
   private lastSent = new Map<string, number>()
+
+  // 演出狀態
+  private harmony = 0.5 // 樂團和諧度 0 ~ 1
+  private animHoldUntil = new Map<string, number>()
+  private lampFlashUntil = new Map<string, number>()
+  private swingCount = new Map<string, number>()
+  private podiumStartAt: number | null = null
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new ConductorLogic(
-      this.ctx.players.map((p) => p.id),
-      this.ctx.duration,
-    )
-    this.c = this.ctx.createCanvas()
+    const ids = this.ctx.players.map((p) => p.id)
+    this.logic = new ConductorLogic(ids, this.ctx.duration)
+
+    // 1. 建立 Three.js 金色音樂廳 3D 引擎
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x1a0710,
+      skyBottom: 0x3b1219,
+      fogColor: 0x260b12,
+      fogNear: 38,
+      fogFar: 115,
+      fov: 44,
+    })
+    this.engine.sun.color.setHex(0xffe8b6)
+    this.engine.sun.intensity = 1.25
+
+    // 2. 建立金色交響音樂廳舞台（含大螢幕、交響樂團、木質譜架、指揮棒與頒獎台）
+    this.hall = buildConcertHall(this.engine.scene, this.ctx.players, this.ctx.random)
+
+    // 3. 3D 粒子系統（星光火花、頒獎彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 4. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 初始預覽鏡頭（高處斜側俯瞰音樂廳）
+    const { z: baseZ } = this.getStageCameraTarget()
+    this.camPos.set(8.5, 9.2, baseZ + 5.2)
+    this.camLook.set(0, 4.2, -1.8)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 初始先繪製一次大螢幕與 HUD
+    this.renderScreen()
+    this.engine.render()
+    this.renderHud()
+
+    // 倒數預覽運鏡與角色呼吸動畫
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.hall.update(dt, this.preTime, this.harmony)
+      this.hall.stage.chars.forEach((ch) => ch.update(dt))
+      this.updateIntroCamera(dt)
+      this.renderScreen()
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
+    // 不啟動額外 BGM，保留樂曲節拍器清晰拍點
     this.ctx.sendToPlayers({ prompt: '跟著大螢幕的光圈，在拍點揮動！', locked: false })
   }
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'swing') return
+    if (this.podiumStartAt !== null) return
     // 換算成遊戲時間：現在的遊戲時間減掉「輸入發生到現在」經過的時間，抵消網路延遲
     const ago = Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000)
     const hit = this.logic.swing(input.playerId, this.now - ago, this.now)
     if (!hit) return
-    if (hit.grade === 'perfect') this.ctx.audio.beep(1320, 0.06, 'triangle', 0.05)
+
+    if (hit.grade === 'perfect') {
+      this.ctx.audio.beep(1320, 0.06, 'triangle', 0.05)
+    }
+
+    // 更新樂團和諧度
+    const delta = hit.grade === 'perfect' ? 0.1 : hit.grade === 'good' ? 0.06 : hit.grade === 'ok' ? 0.025 : -0.12
+    this.harmony = Math.max(0, Math.min(1, this.harmony + delta))
+
+    // 3D 指揮棒揮舞 + 角色動畫 + 譜架燈色 + 粒子
+    const count = (this.swingCount.get(input.playerId) ?? 0) + 1
+    this.swingCount.set(input.playerId, count)
+    const side = count % 2 === 0 ? 1 : -1
+    this.hall.triggerSwing(input.playerId, hit.grade, side)
+
+    const ch = this.hall.stage.chars.get(input.playerId)
+    const lamp = this.hall.stage.deskLights.get(input.playerId)
+    if (ch) {
+      if (hit.grade === 'miss') {
+        ch.setAnimation('hit', 1.4)
+        this.animHoldUntil.set(input.playerId, this.now + 0.42)
+        this.hall.triggerMissShake()
+      } else {
+        ch.setAnimation(hit.grade === 'perfect' ? 'jump' : 'swing', hit.grade === 'perfect' ? 1.5 : 1.7)
+        this.animHoldUntil.set(input.playerId, this.now + 0.38)
+        const pos = ch.root.position
+        this.particles.spawnSparks(pos.x + 0.35, pos.y + 2.0, pos.z + 0.3, GRADE_HEX[hit.grade], hit.grade === 'perfect' ? 10 : 5)
+      }
+    }
+    if (lamp) {
+      lamp.emissive.setHex(GRADE_HEX[hit.grade])
+      lamp.emissiveIntensity = hit.grade === 'miss' ? 1.5 : 1.35
+      this.lampFlashUntil.set(input.playerId, this.now + 0.35)
+    }
+
+    // 手機即時回饋（保留原有節流與訊息格式）
     const last = this.lastSent.get(input.playerId) ?? -1
     if (this.now - last >= 0.3) {
       this.lastSent.set(input.playerId, this.now)
       const m = this.logic.musicians.get(input.playerId)!
       const combo = hit.combo >= 2 ? `　連擊 ${hit.combo}` : ''
-      this.ctx.sendToPlayers({ prompt: `${GRADE_TEXT[hit.grade]}${hit.points ? ` +${hit.points}` : ''}${combo}（共 ${m.score} 分）` }, [input.playerId])
+      this.ctx.sendToPlayers(
+        { prompt: `${GRADE_TEXT[hit.grade]}${hit.points ? ` +${hit.points}` : ''}${combo}（共 ${m.score} 分）` },
+        [input.playerId],
+      )
     }
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
-    const beats = this.logic.beats
-    // 節拍器：每拍一聲，每 4 拍的第一拍重音
-    while (this.nextBeat < beats.length && beats[this.nextBeat] <= now) {
-      const accent = this.nextBeat % 4 === 0
-      if (now - beats[this.nextBeat] < 0.1) this.ctx.audio.beep(accent ? 1320 : 880, 0.07, 'sine', accent ? 0.12 : 0.08)
-      this.lastBeatAt = beats[this.nextBeat]
-      this.lastBeatIdx = this.nextBeat
-      this.nextBeat++
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    if (this.started && this.podiumStartAt === null) {
+      const beats = this.logic.beats
+      // 節拍器：每拍一聲，每 4 拍的第一拍重音
+      while (this.nextBeat < beats.length && beats[this.nextBeat] <= now) {
+        const accent = this.nextBeat % 4 === 0
+        if (now - beats[this.nextBeat] < 0.1) {
+          this.ctx.audio.beep(accent ? 1320 : 880, 0.07, 'sine', accent ? 0.12 : 0.08)
+        }
+        this.lastBeatAt = beats[this.nextBeat]
+        this.lastBeatIdx = this.nextBeat
+        this.hall.pulseBeat(accent)
+        this.nextBeat++
+      }
+      this.logic.resolve(now)
+
+      if (this.logic.isOver(now)) {
+        this.enterPodium(now)
+      }
     }
-    this.logic.resolve(now)
-    if (this.logic.isOver(now)) this.ctx.end()
-    this.render()
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.hall.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.hall.stage.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.ctx.end()
+      }
+    } else {
+      // 角色動作自然切回 idle、譜架燈回復玩家代表色
+      this.ctx.players.forEach((p) => {
+        const ch = this.hall.stage.chars.get(p.id)
+        if (ch) {
+          const hold = this.animHoldUntil.get(p.id) ?? -1
+          if (now >= hold && ch.currentAnim !== 'idle') {
+            const m = this.logic.musicians.get(p.id)
+            const speed = m && m.combo >= COMBO_BONUS_AT ? 1.45 : 1
+            ch.setAnimation('idle', speed)
+          }
+          ch.update(safeDt)
+        }
+        const lamp = this.hall.stage.deskLights.get(p.id)
+        if (lamp) {
+          const until = this.lampFlashUntil.get(p.id) ?? -1
+          if (now >= until) {
+            lamp.emissive.set(p.hex)
+            lamp.emissiveIntensity = 0.45
+          }
+        }
+      })
+
+      this.hall.update(safeDt, now, this.harmony)
+      this.particles.update(safeDt)
+      if (this.started) {
+        this.updateStageCamera(safeDt)
+      }
+      this.renderScreen()
+    }
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#2b1b6b', '#0f2a5c')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    this.drawPodium()
-    const cells = draw.grid(this.ctx.players.length, 470, 1060)
-    this.ctx.players.forEach((p, i) => this.drawMusician(cells[i], p, i))
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 演奏會圓滿落幕！頒獎典禮！', locked: true })
+
+    const ranks = this.currentRanks()
+    this.hall.podium.placeCharacters(ranks, this.hall.stage.chars, this.particles)
+    // 隱藏揮棒星光弧線，保留角色拿著金色指揮棒慶祝
+    this.hall.batons.forEach((rig) => {
+      rig.arcAlpha = 0
+      rig.arcMat.opacity = 0
+    })
   }
 
-  /** 舞台中央的指揮光圈：預告圈往內縮，到拍點時跟中心圈重疊並亮起 */
-  private drawPodium() {
-    const { g } = this.c
-    const cx = 960
-    const cy = 270
-    const R = 120
+  private getStageCameraTarget() {
+    const n = this.ctx.players.length
+    const z = 15.2 + Math.max(0, (n - 4) * 0.55)
+    const y = 5.4 + Math.max(0, (n - 4) * 0.15)
+    return { y, z }
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.6)
+    const ease = 1 - Math.pow(1 - p, 3)
+    const { y: baseY, z: baseZ } = this.getStageCameraTarget()
+    const startPos = new THREE.Vector3(8.5, 9.2, baseZ + 5.2)
+    const readyPos = new THREE.Vector3(0, baseY, baseZ)
+    const startLook = new THREE.Vector3(0, 4.4, -1.8)
+    const readyLook = new THREE.Vector3(0, 3.85, -1.8)
+
+    this.camPos.lerpVectors(startPos, readyPos, ease)
+    this.camLook.lerpVectors(startLook, readyLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 7 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updateStageCamera(dt: number) {
+    const { y: baseY, z: baseZ } = this.getStageCameraTarget()
+    const swayX = Math.sin(this.now * 0.65) * 0.45
+    const swayY = Math.cos(this.now * 0.9) * 0.12
+    const desiredPos = new THREE.Vector3(swayX, baseY + swayY, baseZ)
+    const desiredLook = new THREE.Vector3(0, 3.85, -1.8)
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(desiredLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  /** 繪製 1280×720 巨型 3D LED 節拍指揮譜面大螢幕 */
+  private renderScreen() {
+    const g = this.hall.stage.screenCtx
+    if (!g) return
+    const W = 1280
+    const H = 720
+
+    // 背景深酒紅夜空漸層
+    const bg = g.createLinearGradient(0, 0, 0, H)
+    bg.addColorStop(0, '#1e1136')
+    bg.addColorStop(0.55, '#2b133d')
+    bg.addColorStop(1, '#1a0a24')
+    g.fillStyle = bg
+    g.fillRect(0, 0, W, H)
+
+    // 淡金色五線譜軌道背景
+    const staffCenterY = 330
+    g.strokeStyle = 'rgba(255, 212, 59, 0.22)'
+    g.lineWidth = 2.5
+    for (let i = -2; i <= 2; i++) {
+      const sy = staffCenterY + i * 26
+      g.beginPath()
+      g.moveTo(40, sy)
+      g.lineTo(W - 40, sy)
+      g.stroke()
+    }
+
+    // 頂部狀態條：4 拍強弱指示燈 + BPM + 樂團和諧度
+    draw.roundRect(g, 36, 22, 420, 68, 22, 'rgba(15, 23, 42, 0.68)', 'rgba(250, 204, 21, 0.55)', 3)
+    const curBeatMod = this.lastBeatIdx >= 0 ? this.lastBeatIdx % 4 : -1
+    for (let b = 0; b < 4; b++) {
+      const bx = 82 + b * 54
+      const by = 56
+      const active = b === curBeatMod
+      const isStrong = b === 0
+      g.beginPath()
+      g.arc(bx, by, isStrong ? 17 : 13, 0, Math.PI * 2)
+      g.fillStyle = active ? (isStrong ? '#ffd43b' : '#fff3bf') : 'rgba(255,255,255,0.16)'
+      g.fill()
+      if (isStrong) {
+        g.lineWidth = 3
+        g.strokeStyle = '#ffd43b'
+        g.stroke()
+      }
+      draw.text(g, `${b + 1}`, bx, by + 1, 18, active ? '#1e1136' : 'rgba(255,255,255,0.65)')
+    }
+    const bpm = Math.round(bpmAt(this.now, this.ctx.duration))
+    draw.text(g, `♩ = ${bpm}`, 360, 56, 30, '#fde047')
+
+    // 右上樂團和諧度條
+    draw.roundRect(g, W - 456, 22, 420, 68, 22, 'rgba(15, 23, 42, 0.68)', 'rgba(250, 204, 21, 0.55)', 3)
+    const pct = Math.round(this.harmony * 100)
+    draw.text(g, `和諧度 ${pct}%`, W - 436, 56, 24, '#ffffff', 'left')
+    const barX = W - 270
+    const barY = 44
+    const barW = 212
+    draw.roundRect(g, barX, barY, barW, 24, 12, 'rgba(255,255,255,0.15)')
+    const fillColor = this.harmony >= 0.75 ? '#ffd43b' : this.harmony >= 0.45 ? '#69db7c' : '#ff8787'
+    if (this.harmony > 0.02) {
+      draw.roundRect(g, barX, barY, Math.max(24, barW * this.harmony), 24, 12, fillColor)
+    }
+
+    // 即將到來的拍點音符軌跡（從左右向中央收斂，強拍亮金）
+    const cx = W / 2
+    const cy = staffCenterY
+    const R = 112
+    const beats = this.logic.beats
+    for (let i = Math.max(0, this.nextBeat - 1); i < beats.length; i++) {
+      const until = beats[i] - this.now
+      if (until < -0.15) continue
+      if (until > 2.0) break
+      const dist = (until / 2.0) * 520
+      const strong = i % 4 === 0
+      const alpha = Math.max(0, Math.min(1, 1 - Math.abs(until) / 2.1))
+      for (const dir of [-1, 1]) {
+        const nx = cx + dir * (R + dist)
+        g.save()
+        g.globalAlpha = alpha
+        g.beginPath()
+        g.arc(nx, cy, strong ? 20 : 13, 0, Math.PI * 2)
+        g.fillStyle = strong ? '#ffd43b' : '#e2e8f0'
+        g.fill()
+        if (strong) {
+          g.lineWidth = 4
+          g.strokeStyle = '#ffffff'
+          g.stroke()
+        }
+        g.restore()
+      }
+    }
+
+    // 中央強弱拍指揮光圈與預告收縮圈
     const since = this.now - this.lastBeatAt
-    const flash = since >= 0 && since < 0.25 ? 1 - since / 0.25 : 0
-    // 光暈
+    const flash = since >= 0 && since < 0.28 ? 1 - since / 0.28 : 0
+    const lastStrong = this.lastBeatIdx >= 0 && this.lastBeatIdx % 4 === 0
+
     if (flash > 0) {
       g.beginPath()
-      g.arc(cx, cy, R + 60 * (1 - flash) + 10, 0, Math.PI * 2)
-      g.fillStyle = `rgba(255,212,59,${0.35 * flash})`
+      g.arc(cx, cy, R + 68 * (1 - flash) + 12, 0, Math.PI * 2)
+      g.fillStyle = lastStrong ? `rgba(255, 212, 59, ${0.42 * flash})` : `rgba(255, 243, 191, ${0.28 * flash})`
       g.fill()
     }
+
     g.beginPath()
     g.arc(cx, cy, R, 0, Math.PI * 2)
-    g.fillStyle = flash > 0 ? `rgba(255,236,153,${0.5 + 0.5 * flash})` : 'rgba(255,255,255,0.12)'
+    g.fillStyle = flash > 0 ? `rgba(255, 236, 153, ${0.45 + 0.5 * flash})` : 'rgba(255, 255, 255, 0.12)'
     g.fill()
-    g.lineWidth = 8
-    g.strokeStyle = '#ffd43b'
+    g.lineWidth = lastStrong && flash > 0 ? 12 : 8
+    g.strokeStyle = lastStrong ? '#ffd43b' : '#fde68a'
     g.stroke()
-    // 預告圈
-    const next = this.logic.beats[this.nextBeat]
+
+    // 收縮預告圈
+    const next = beats[this.nextBeat]
     if (next !== undefined) {
       const until = next - this.now
-      if (until < 0.9) {
+      if (until >= 0 && until < 0.95) {
+        const nextStrong = this.nextBeat % 4 === 0
         g.beginPath()
-        g.arc(cx, cy, R * (1 + until * 1.6), 0, Math.PI * 2)
-        g.lineWidth = 6
-        g.strokeStyle = `rgba(255,255,255,${0.9 - until * 0.6})`
+        g.arc(cx, cy, R * (1 + until * 1.45), 0, Math.PI * 2)
+        g.lineWidth = nextStrong ? 8 : 5
+        g.strokeStyle = nextStrong ? `rgba(255, 212, 59, ${0.95 - until * 0.55})` : `rgba(255, 255, 255, ${0.9 - until * 0.6})`
         g.stroke()
       }
     }
-    // 指揮棒：依拍子左右擺動
-    const beatPhase = this.lastBeatIdx >= 0 ? Math.min(1, since / 0.4) : 0
+
+    // 大螢幕中央擺動指揮棒
+    const beatPhase = this.lastBeatIdx >= 0 ? Math.min(1, Math.max(0, since / 0.4)) : 0
     const side = this.lastBeatIdx % 2 === 0 ? 1 : -1
-    const ang = -Math.PI / 2 + side * (0.6 - 0.6 * beatPhase)
+    const ang = -Math.PI / 2 + side * (0.65 - 0.65 * beatPhase)
     g.save()
-    g.translate(cx, cy + 30)
+    g.translate(cx, cy + 32)
     g.rotate(ang + Math.PI / 2)
-    g.fillStyle = '#fff'
-    g.fillRect(-4, -R * 0.95, 8, R * 0.95)
-    g.fillStyle = '#c0843b'
+    g.fillStyle = '#fff9db'
+    g.fillRect(-4, -R * 0.96, 8, R * 0.96)
+    g.fillStyle = '#b45309'
     g.fillRect(-7, -R * 0.25, 14, R * 0.25)
     g.restore()
+
     const count = this.lastBeatIdx >= 0 ? (this.lastBeatIdx % 4) + 1 : 0
-    draw.text(g, count ? `${count}` : '準備', cx, cy - 10, 72, '#2b1b6b')
-    draw.text(g, `♩ = ${Math.round(bpmAt(this.now, this.ctx.duration))}`, cx + 300, cy, 40, '#fff')
-    draw.text(g, '🎼 光圈收縮到中心時揮動！', cx - 380, cy, 34, '#fff')
-    draw.text(g, `連擊 ${COMBO_BONUS_AT} 以上每拍多 +1`, cx, cy + R + 40, 28, 'rgba(255,255,255,0.8)')
+    draw.text(g, count ? `${count}` : '準備', cx, cy - 6, 68, flash > 0.2 ? '#2b133d' : '#ffffff')
+    draw.text(g, `🎼 光圈收縮到中心時揮動！　連擊 ${COMBO_BONUS_AT} 以上每拍多 +1`, cx, cy + R + 48, 28, 'rgba(255,248,220,0.92)')
+
+    // 底部每位樂手即時判定與連擊帶
+    const n = this.ctx.players.length
+    const padX = 36
+    const gap = 12
+    const cardW = Math.min(280, (W - padX * 2 - gap * Math.max(0, n - 1)) / Math.max(1, n))
+    const totalW = cardW * n + gap * Math.max(0, n - 1)
+    const startX = (W - totalW) / 2
+    const cardY = 562
+    const cardH = 128
+
+    this.ctx.players.forEach((p, i) => {
+      const m = this.logic.musicians.get(p.id)!
+      const x = startX + i * (cardW + gap)
+      const sinceHit = this.now - m.lastAt
+      const highlight = m.last && sinceHit < 0.45 ? GRADE_COLOR[m.last.grade] : p.hex
+      draw.roundRect(g, x, cardY, cardW, cardH, 20, 'rgba(15, 23, 42, 0.78)', highlight, 4)
+
+      const compact = cardW < 190
+      draw.text(g, `${INSTRUMENTS[i % INSTRUMENTS.length]} ${p.name.slice(0, compact ? 3 : 5)}`, x + cardW / 2, cardY + 28, compact ? 20 : 24, '#ffffff')
+      draw.text(g, `${m.score} 分`, x + cardW / 2, cardY + 66, compact ? 26 : 30, '#ffd43b')
+      const hot = m.combo >= COMBO_BONUS_AT
+      const subText =
+        m.last && sinceHit < 0.7
+          ? GRADE_TEXT[m.last.grade]
+          : `連擊 ${m.combo}${hot ? ' 🔥' : ''}`
+      const subColor =
+        m.last && sinceHit < 0.7
+          ? GRADE_COLOR[m.last.grade]
+          : hot
+            ? '#ff922b'
+            : 'rgba(255,255,255,0.78)'
+      draw.text(g, subText, x + cardW / 2, cardY + 104, compact ? 20 : 22, subColor)
+    })
+
+    this.hall.stage.screenTex.needsUpdate = true
   }
 
-  private drawMusician(cell: ReturnType<typeof draw.grid>[number], p: GameContext['players'][number], i: number) {
-    const { g } = this.c
-    const m = this.logic.musicians.get(p.id)!
-    const sinceHit = this.now - m.lastAt
-    const bounce = m.last && m.last.grade !== 'miss' && sinceHit < 0.2 ? Math.sin((sinceHit / 0.2) * Math.PI) * 10 : 0
-    draw.roundRect(g, cell.x + 10, cell.y + 10, cell.w - 20, cell.h - 20, 26, 'rgba(255,255,255,0.12)', p.hex, 6)
-    const r = Math.min(44, cell.h * 0.16)
-    const ax = cell.x + 30 + r
-    const ay = cell.y + cell.h / 2 - bounce
-    draw.avatar(g, p, ax, ay, r)
-    draw.text(g, INSTRUMENTS[i % INSTRUMENTS.length], ax + r * 0.9, ay + r * 0.8, r * 0.9)
-    const tx = ax + r + 24
-    const fs = Math.min(32, cell.h * 0.13)
-    draw.text(g, p.name, tx, cell.y + cell.h * 0.27, fs, '#fff', 'left')
-    draw.text(g, `${m.score} 分`, tx, cell.y + cell.h * 0.5, fs * 1.15, '#ffd43b', 'left')
-    const hot = m.combo >= COMBO_BONUS_AT
-    draw.text(g, `連擊 ${m.combo}${hot ? ' 🔥' : ''}`, tx, cell.y + cell.h * 0.73, fs * 0.9, hot ? '#ff922b' : 'rgba(255,255,255,0.8)', 'left')
-    if (m.last && sinceHit < 0.6) {
-      const alpha = 1 - sinceHit / 0.6
-      g.globalAlpha = alpha
-      draw.text(g, GRADE_TEXT[m.last.grade], cell.x + cell.w - 30, cell.y + cell.h * 0.35 - sinceHit * 40, fs * 1.1, GRADE_COLOR[m.last.grade], 'right')
-      g.globalAlpha = 1
+  private currentRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    const stats: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const m = this.logic.musicians.get(p.id)
+      stats[p.id] = `${m?.score ?? 0} 分`
+    })
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '金色交響音樂會頒獎典禮', this.ctx.players, ranks, width, height)
+      return
     }
+
+    // 頂部倒數條
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+
+    // 左上與右上補充資訊膠囊（嚴格置於 y >= 86，避免重疊主持人工具列）
+    const bpm = Math.round(bpmAt(this.now, this.ctx.duration))
+    draw.roundRect(g, 36, 92, 240, 56, 28, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
+    draw.text(g, `🎼 ♩ = ${bpm}`, 156, 121, 28, '#fde047')
+
+    const pct = Math.round(this.harmony * 100)
+    const harmColor = this.harmony >= 0.75 ? '#facc15' : this.harmony >= 0.45 ? '#69db7c' : '#ff8787'
+    draw.roundRect(g, width - 296, 92, 260, 56, 28, 'rgba(15, 23, 42, 0.78)', harmColor, 3)
+    draw.text(g, `✨ 和諧度 ${pct}%`, width - 166, 121, 26, '#ffffff')
+
+    // 底部即時排名條
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
   pause() {}
@@ -154,11 +506,18 @@ class Conductor implements MiniGame {
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.hall?.dispose()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({

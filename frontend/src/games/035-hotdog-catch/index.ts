@@ -1,23 +1,35 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { BEAT_MS, generateChart, HotdogLogic, type HitEvent, type Judge, type Note, type Topping } from './logic'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
+import { BEAT_MS, BPM, generateChart, HotdogLogic, type HitEvent, type Judge, type Note, type Topping } from './logic'
+import {
+  BUN_BASE_Y,
+  BUN_Z,
+  buildHotdogScene,
+  CHAR_Z,
+  createSyncHalo,
+  createToppingMesh,
+  JUDGE_Y,
+  TOP_Y,
+  type HotdogSceneRefs,
+} from './scene3d'
 
-const EMOJI: Record<Topping, string> = {
-  sausage: '🌭',
-  ketchup: '🍅',
-  onion: '🧅',
-  pickle: '🥒',
-  cheese: '🧀',
-  chili: '🌶️',
-  lettuce: '🥬',
-  mustard: '🌼',
-}
 const JUDGE_TEXT: Record<Judge, string> = { perfect: '完美！', great: '很棒！', good: '還行', miss: '失誤' }
 const JUDGE_COLOR: Record<Judge, string> = { perfect: '#ffd23f', great: '#3ddc84', good: '#4cc9f0', miss: '#ff4d4d' }
+const JUDGE_HEX: Record<Judge, number> = { perfect: 0xffd23f, great: 0x3ddc84, good: 0x4cc9f0, miss: 0xff4d4d }
 // C 大調五聲音階（旋律）
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659]
 const FALL_MS = BEAT_MS * 2 // 配料從上方落到麵包要兩拍
-const TOP_Y = 170
-const BUN_Y = 900
+const PODIUM_SEC = 3.0
+const MAX_STACK_H = 3.1
+const MAX_GROUND_ITEMS = 10
 
 interface Popup {
   playerId: string
@@ -26,28 +38,51 @@ interface Popup {
   at: number // songMs
 }
 
-interface Drop {
+interface DropAnim {
   playerId: string
-  kind: Topping
-  half: boolean
-  at: number
+  mesh: THREE.Object3D
+  vx: number
+  vy: number
+  vz: number
+  rx: number
+  rz: number
+  life: number
+  maxLife: number
+  landed: boolean
 }
 
 class HotdogCatch implements MiniGame {
   private logic!: HotdogLogic
   private notes!: Note[]
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: HotdogSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private charActionUntil = new Map<string, number>()
+  private hud!: Canvas2D
+
+  // 動態 3D 配料物件追蹤（key: `${playerId}:${noteId}`）
+  private fallingMeshes = new Map<string, THREE.Object3D>()
+  private drops: DropAnim[] = []
+  private popups: Popup[] = []
+
+  // 時間與狀態
   private now = 0
   private startMs = 0
   private pausedAt = 0
   private started = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
   private playedNote = 0
   private playedBeat = 0
-  private popups: Popup[] = []
-  private drops: Drop[] = []
-  private bounce = new Map<string, number>()
+  private podiumStartAt: number | null = null
   private lastSent = new Map<string, number>()
-  private groundSeed = new Map<string, number[]>()
+
+  // 鏡頭平滑插值
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private projVec = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -57,7 +92,62 @@ class HotdogCatch implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.notes,
     )
-    this.c = this.ctx.createCanvas()
+
+    // 1. 建立陽光藍天 3D 引擎
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x0284c7,
+      skyBottom: 0xbae6fd,
+      fogColor: 0xdbeafe,
+      fogNear: 55,
+      fogFar: 165,
+      fov: 45,
+    })
+
+    // 2. 建立陽光野餐美式餐車熱狗攤舞台
+    this.scene3d = buildHotdogScene(this.ctx.players, this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+
+    // 3. 3D 粒子系統（金星火花、草地煙塵、頒獎彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 4. 建立 1～8 隻 Low Poly 動物選手
+    this.ctx.players.forEach((p, i) => {
+      const station = this.scene3d.stations.get(p.id)!
+      const ch = new three.PartyCharacter(p, i)
+      ch.root.position.set(station.x, 0, CHAR_Z)
+      ch.setFacing(0) // 面向 +Z 鏡頭與熱狗麵包
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    // 5. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 初始預覽運鏡起點（高角度斜看野餐公園與熱狗餐車）
+    const { pos: readyPos, look: readyLook } = this.getPlayCameraPose()
+    this.camPos.set(readyPos.x - 5.5, readyPos.y + 4.2, readyPos.z + 4.5)
+    this.camLook.copy(readyLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 賽前預覽循環（倒數期間讓動物呼吸、白雲飄動、鏡頭緩慢拉近）
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.scene3d.updateAmbient(dt, this.preTime, (this.preTime * (BPM / 60)) % 1)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
@@ -71,8 +161,31 @@ class HotdogCatch implements MiniGame {
     return (this.pausedAt || this.ctx.now()) - this.startMs
   }
 
+  private getPlayCameraPose(): { pos: THREE.Vector3; look: THREE.Vector3 } {
+    const span = this.scene3d.span
+    const camZ = Math.max(12.2, 9.4 + span * 0.68)
+    const camY = Math.max(5.0, 4.4 + span * 0.14)
+    return {
+      pos: new THREE.Vector3(0, camY, camZ),
+      look: new THREE.Vector3(0, 3.25, -0.5),
+    }
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.6)
+    const ease = 1 - Math.pow(1 - p, 3)
+    const { pos: readyPos, look: readyLook } = this.getPlayCameraPose()
+    const startPos = new THREE.Vector3(-5.5, readyPos.y + 4.2, readyPos.z + 4.5)
+    const startLook = new THREE.Vector3(0, 3.6, -2.5)
+
+    this.camPos.lerpVectors(startPos, readyPos, ease)
+    this.camLook.lerpVectors(startLook, readyLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.2))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
   onPlayerInput(input: PlayerInput) {
-    if (!this.started || input.inputType !== 'beat') return
+    if (!this.started || this.podiumStartAt !== null || input.inputType !== 'beat') return
     if (this.logic.isOver(this.now, this.ctx.duration)) return
     const ev = this.logic.hit(input.playerId, this.ctx.inputTime(input) - this.startMs)
     if (!ev) return
@@ -82,18 +195,63 @@ class HotdogCatch implements MiniGame {
   private handle(ev: HitEvent) {
     const t = this.songMs()
     const p = this.logic.players.get(ev.playerId)!
+    const station = this.scene3d.stations.get(ev.playerId)
+    const ch = this.chars.get(ev.playerId)
+
     if (ev.type === 'stray') {
       this.popups.push({ playerId: ev.playerId, text: '太早／太晚 -50', color: '#ff9f9f', at: t })
+      if (station) {
+        station.flashColor.setHex(0xff4d4d)
+        station.flashTimer = 0.28
+      }
+      if (ch) {
+        ch.setAnimation('hit', 1.3)
+        this.charActionUntil.set(ev.playerId, this.now + 0.32)
+      }
+      if (station) {
+        this.particles.spawnDust(station.x, 0.2, BUN_Z, 2)
+      }
     } else {
       this.popups.push({ playerId: ev.playerId, text: JUDGE_TEXT[ev.judge], color: JUDGE_COLOR[ev.judge], at: t })
+      // 移除該音符正在落下的 3D 物件
+      this.removeFallingMesh(ev.playerId, ev.note.id)
+
       if (ev.judge === 'miss') {
-        this.drops.push({ playerId: ev.playerId, kind: ev.note.kind, half: false, at: t })
+        if (station) {
+          station.flashColor.setHex(0xff4d4d)
+          station.flashTimer = 0.3
+          this.spawnDrop(ev.playerId, ev.note.kind, false)
+          this.particles.spawnDust(station.x, 0.2, BUN_Z, 2)
+        }
+        if (ch) {
+          ch.setAnimation('hit', 1.2)
+          this.charActionUntil.set(ev.playerId, this.now + 0.35)
+        }
       } else {
-        this.bounce.set(ev.playerId, t)
-        if (ev.judge === 'good') this.drops.push({ playerId: ev.playerId, kind: ev.note.kind, half: true, at: t })
+        // 接住成功！
+        if (station) {
+          station.flashColor.setHex(JUDGE_HEX[ev.judge])
+          station.flashTimer = 0.26
+          station.bounceTimer = 0.22
+          this.addStackMesh(ev.playerId, ev.note.kind, ev.judge === 'good')
+          if (ev.judge === 'good') {
+            this.spawnDrop(ev.playerId, ev.note.kind, true)
+          }
+          // 金星與美味火花粒子
+          const sparkY = BUN_BASE_Y + 0.45 + Math.min(MAX_STACK_H, station.stackCount * 0.14)
+          this.particles.spawnSparks(station.x, sparkY, BUN_Z, JUDGE_HEX[ev.judge], ev.judge === 'perfect' ? 10 : 6)
+          if (p.combo > 0 && p.combo % 5 === 0) {
+            this.particles.spawnConfetti(station.x, sparkY + 0.4, BUN_Z, 16)
+          }
+        }
+        if (ch) {
+          ch.setAnimation(ev.judge === 'perfect' ? 'jump' : 'swing', 1.35)
+          this.charActionUntil.set(ev.playerId, this.now + 0.3)
+        }
         this.ctx.audio.beep(ev.judge === 'perfect' ? 1047 : ev.judge === 'great' ? 880 : 660, 0.05, 'sine', 0.04)
       }
     }
+
     const last = this.lastSent.get(ev.playerId) ?? -1e9
     if (t - last >= 300) {
       this.lastSent.set(ev.playerId, t)
@@ -101,23 +259,245 @@ class HotdogCatch implements MiniGame {
     }
   }
 
-  update(_dt: number, now: number) {
+  private addStackMesh(playerId: string, kind: Topping, half: boolean) {
+    const station = this.scene3d.stations.get(playerId)
+    if (!station) return
+    const mesh = createToppingMesh(kind, half)
+    mesh.rotation.y = (this.ctx.random() - 0.5) * 0.25
+    station.stackGroup.add(mesh)
+    station.stackCount = station.stackGroup.children.length
+  }
+
+  private spawnDrop(playerId: string, kind: Topping, half: boolean) {
+    const station = this.scene3d.stations.get(playerId)
+    if (!station) return
+    const mesh = createToppingMesh(kind, half)
+    mesh.position.set(station.x, JUDGE_Y, BUN_Z)
+    this.scene3d.dropLayer.add(mesh)
+    const dir = (this.ctx.random() < 0.5 ? -1 : 1) * (0.65 + this.ctx.random() * 0.75)
+    this.drops.push({
+      playerId,
+      mesh,
+      vx: half ? Math.abs(dir) * 1.1 : dir,
+      vy: 1.8 + this.ctx.random() * 1.1,
+      vz: 0.7 + this.ctx.random() * 0.9,
+      rx: (this.ctx.random() - 0.5) * 9,
+      rz: (this.ctx.random() - 0.5) * 9,
+      life: 0,
+      maxLife: 1.1,
+      landed: false,
+    })
+  }
+
+  private removeFallingMesh(playerId: string, noteId: number) {
+    const key = `${playerId}:${noteId}`
+    const mesh = this.fallingMeshes.get(key)
+    if (mesh) {
+      this.scene3d.fallingLayer.remove(mesh)
+      this.fallingMeshes.delete(key)
+    }
+  }
+
+  private clearAllFallingMeshes() {
+    this.fallingMeshes.forEach((mesh) => this.scene3d.fallingLayer.remove(mesh))
+    this.fallingMeshes.clear()
+  }
+
+  update(dt: number, now: number) {
     this.now = now
-    if (this.started && !this.pausedAt) {
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    // 判斷是否進入 3.0 秒 3D 頒獎台階段
+    if (this.started && this.podiumStartAt === null && this.logic.isOver(now, this.ctx.duration)) {
+      this.enterPodium(now)
+    }
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(safeDt, now, (now * (BPM / 60)) % 1)
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.ctx.end()
+      }
+    } else if (this.started && !this.pausedAt) {
       const t = this.songMs()
       this.playMusic(t)
       this.logic.sweep(t).forEach((ev) => this.handle(ev))
       this.popups = this.popups.filter((p) => t - p.at < 700)
-      this.drops = this.drops.filter((d) => t - d.at < 900)
+
+      const beatPhase = (t / BEAT_MS) % 1
+      this.scene3d.updateAmbient(safeDt, now, beatPhase)
+      this.syncFallingNotes(t)
+      this.updateStations(safeDt, now, beatPhase)
+      this.updateDrops(safeDt)
+      this.updateCharacters(safeDt, now)
+      this.particles.update(safeDt)
+
+      // 平滑追蹤比賽鏡頭
+      const { pos, look } = this.getPlayCameraPose()
+      this.camPos.lerp(pos, Math.min(1, safeDt * 6))
+      this.camLook.lerp(look, Math.min(1, safeDt * 6))
+      this.engine.camera.position.copy(this.camPos)
+      this.engine.camera.lookAt(this.camLook)
+    } else {
+      // 尚未開始或暫停中
+      this.chars.forEach((ch) => ch.update(0))
     }
-    if (this.logic.isOver(now, this.ctx.duration)) {
-      this.ctx.sendToPlayers({ prompt: '時間到！', locked: true })
-      this.ctx.end()
-    }
-    this.render()
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  /** 合成伴奏：每拍鼓聲＋音符出現時的旋律 */
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.clearAllFallingMeshes()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
+
+    const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.scene3d.podium.placeCharacters(ranks, this.chars, this.particles)
+  }
+
+  private syncFallingNotes(t: number) {
+    const activeKeys = new Set<string>()
+    for (const p of this.ctx.players) {
+      const st = this.logic.players.get(p.id)!
+      const station = this.scene3d.stations.get(p.id)!
+      for (let k = 0; k < this.notes.length; k++) {
+        const note = this.notes[k]
+        const ahead = note.t - t
+        if (ahead > FALL_MS) break
+        if (st.judged[k]) continue
+        const y = JUDGE_Y + (ahead / FALL_MS) * (TOP_Y - JUDGE_Y)
+        if (y < 0.25) continue
+
+        const key = `${p.id}:${note.id}`
+        activeKeys.add(key)
+        let mesh = this.fallingMeshes.get(key)
+        if (!mesh) {
+          const wrap = new THREE.Group()
+          const item = createToppingMesh(note.kind, false)
+          item.scale.setScalar(1.12)
+          wrap.add(item)
+          if (note.sync) {
+            wrap.add(createSyncHalo())
+          }
+          this.scene3d.fallingLayer.add(wrap)
+          this.fallingMeshes.set(key, wrap)
+          mesh = wrap
+        }
+        mesh.position.set(station.x, y, BUN_Z)
+        mesh.rotation.y = this.now * 1.8 + k * 0.7
+      }
+    }
+
+    // 清理已經離開畫面的未判定音符網格
+    for (const [key, mesh] of this.fallingMeshes.entries()) {
+      if (!activeKeys.has(key)) {
+        this.scene3d.fallingLayer.remove(mesh)
+        this.fallingMeshes.delete(key)
+      }
+    }
+  }
+
+  private updateStations(dt: number, now: number, beatPhase: number) {
+    const beatPulse = Math.pow(Math.max(0, 1 - beatPhase), 2.5)
+    for (const p of this.ctx.players) {
+      const station = this.scene3d.stations.get(p.id)
+      if (!station) continue
+
+      // 判定圈隨節拍呼吸，命中／失誤時閃爍對應顏色
+      if (station.flashTimer > 0) {
+        station.flashTimer = Math.max(0, station.flashTimer - dt)
+        station.ringMat.emissive.copy(station.flashColor)
+        station.ringMat.emissiveIntensity = 1.6
+        const pop = 1 + (station.flashTimer / 0.28) * 0.22
+        station.ringMesh.scale.set(pop, pop, 1)
+      } else {
+        station.ringMat.emissive.copy(station.baseColor)
+        station.ringMat.emissiveIntensity = 0.55 + beatPulse * 0.65
+        const s = 1 + beatPulse * 0.08
+        station.ringMesh.scale.set(s, s, 1)
+      }
+
+      // 麵包托盤接住時的彈跳壓縮動畫
+      let bunOffsetY = 0
+      let bunScaleY = 1
+      if (station.bounceTimer > 0) {
+        station.bounceTimer = Math.max(0, station.bounceTimer - dt)
+        const u = 1 - station.bounceTimer / 0.22
+        const arc = Math.sin(u * Math.PI)
+        bunOffsetY = arc * 0.22
+        bunScaleY = 1 - arc * 0.14
+      }
+      station.bunGroup.position.y = BUN_BASE_Y + bunOffsetY
+      station.bunGroup.scale.set(1 + (1 - bunScaleY) * 0.5, bunScaleY, 1 + (1 - bunScaleY) * 0.5)
+
+      // 熱狗堆疊高度壓縮與左右微搖晃（越疊越高越晃）
+      const children = station.stackGroup.children
+      const count = children.length
+      if (count > 0) {
+        const step = Math.min(0.17, MAX_STACK_H / count)
+        const swayAmp = Math.min(0.28, count * 0.008)
+        for (let i = 0; i < count; i++) {
+          const item = children[i]
+          const ratio = i / Math.max(1, count)
+          item.position.y = i * step
+          item.position.x = Math.sin(now * 3.2 + i * 0.18) * swayAmp * ratio
+        }
+      }
+    }
+  }
+
+  private updateDrops(dt: number) {
+    for (let i = this.drops.length - 1; i >= 0; i--) {
+      const d = this.drops[i]
+      d.life += dt
+      if (!d.landed) {
+        d.vy -= 13.5 * dt
+        d.mesh.position.x += d.vx * dt
+        d.mesh.position.y += d.vy * dt
+        d.mesh.position.z += d.vz * dt
+        d.mesh.rotation.x += d.rx * dt
+        d.mesh.rotation.z += d.rz * dt
+        if (d.mesh.position.y <= 0.12) {
+          d.mesh.position.y = 0.12
+          d.landed = true
+          // 移交到地上配料清單（保留最近 MAX_GROUND_ITEMS 個）
+          const station = this.scene3d.stations.get(d.playerId)
+          this.scene3d.dropLayer.remove(d.mesh)
+          if (station) {
+            this.scene3d.groundLayer.add(d.mesh)
+            station.groundItems.push(d.mesh)
+            while (station.groundItems.length > MAX_GROUND_ITEMS) {
+              const old = station.groundItems.shift()!
+              this.scene3d.groundLayer.remove(old)
+            }
+          }
+          this.drops.splice(i, 1)
+        }
+      } else if (d.life >= d.maxLife) {
+        this.scene3d.dropLayer.remove(d.mesh)
+        this.drops.splice(i, 1)
+      }
+    }
+  }
+
+  private updateCharacters(dt: number, now: number) {
+    this.ctx.players.forEach((p) => {
+      const ch = this.chars.get(p.id)
+      if (!ch) return
+      const until = this.charActionUntil.get(p.id) ?? 0
+      if (now >= until && ch.currentAnim !== 'idle') {
+        ch.setAnimation('idle', 1)
+      }
+      ch.update(dt)
+    })
+  }
+
+  /** 合成伴奏：每拍鼓聲＋音符出現時的旋律（保留原節拍音軌） */
   private playMusic(t: number) {
     const durMs = this.ctx.duration * 1000
     while (this.playedBeat * BEAT_MS <= t && this.playedBeat * BEAT_MS < durMs) {
@@ -131,146 +511,74 @@ class HotdogCatch implements MiniGame {
     }
   }
 
-  private drawTopping(kind: Topping, x: number, y: number, size: number, half = false) {
-    const { g } = this.c
-    g.save()
-    if (half) {
-      g.beginPath()
-      g.rect(x - size, y - size, size, size * 2)
-      g.clip()
+  private projectToHud(wx: number, wy: number, wz: number, width: number, height: number) {
+    this.engine.camera.updateMatrixWorld()
+    this.projVec.set(wx, wy, wz).project(this.engine.camera)
+    return {
+      x: (this.projVec.x * 0.5 + 0.5) * width,
+      y: (-this.projVec.y * 0.5 + 0.5) * height,
     }
-    if (kind === 'sausage') {
-      draw.roundRect(g, x - size * 0.75, y - size * 0.2, size * 1.5, size * 0.4, size * 0.2, '#c0502e', '#7a2a12', 3)
-    } else if (kind === 'ketchup') {
-      g.strokeStyle = '#e8202a'
-      g.lineWidth = size * 0.14
-      g.lineCap = 'round'
-      g.beginPath()
-      for (let i = 0; i <= 12; i++) {
-        const px = x - size * 0.7 + (size * 1.4 * i) / 12
-        const py = y + Math.sin(i * 1.4) * size * 0.12
-        if (i === 0) g.moveTo(px, py)
-        else g.lineTo(px, py)
-      }
-      g.stroke()
-    } else if (kind === 'mustard') {
-      g.strokeStyle = '#ffd21f'
-      g.lineWidth = size * 0.12
-      g.lineCap = 'round'
-      g.beginPath()
-      for (let i = 0; i <= 12; i++) {
-        const px = x - size * 0.7 + (size * 1.4 * i) / 12
-        const py = y + Math.cos(i * 1.6) * size * 0.12
-        if (i === 0) g.moveTo(px, py)
-        else g.lineTo(px, py)
-      }
-      g.stroke()
-    } else {
-      g.font = `${Math.round(size)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillText(EMOJI[kind], x, y)
-    }
-    g.restore()
   }
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#ffe29a', '#ff9e6b')
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '熱狗接接樂頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 1. 頂部倒數計時條
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+
+    // 2. 左上角補充提示膠囊（y >= 86 避開主持人工具列）
+    draw.roundRect(g, 36, 92, 340, 52, 26, 'rgba(15, 23, 42, 0.72)', 'rgba(255, 210, 63, 0.75)', 3)
+    draw.text(g, `🌭 BPM ${BPM} · 準拍接住！`, 206, 119, 23, '#fde047')
+
     const t = this.songMs()
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    const n = this.ctx.players.length
-    const left = 30
-    const colW = (1920 - left * 2) / n
-    const size = Math.min(64, colW * 0.32)
-    // 地板
-    g.fillStyle = '#8fd16a'
-    g.fillRect(0, 1000, 1920, 80)
 
-    this.ctx.players.forEach((p, i) => {
-      const cx = left + colW * i + colW / 2
-      const st = this.logic.players.get(p.id)!
-      // 欄位底色
-      draw.roundRect(g, left + colW * i + 8, 90, colW - 16, 905, 24, i % 2 ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.15)')
-      draw.text(g, p.name, cx, 120, Math.min(34, colW * 0.14), '#5a2a00')
-      draw.text(g, `${st.score}`, cx, 160, Math.min(40, colW * 0.16), '#c2185b')
-      // 判定線
-      g.setLineDash([12, 10])
-      g.strokeStyle = 'rgba(120,60,0,0.45)'
-      g.lineWidth = 4
-      g.beginPath()
-      g.moveTo(left + colW * i + 20, BUN_Y)
-      g.lineTo(left + colW * (i + 1) - 20, BUN_Y)
-      g.stroke()
-      g.setLineDash([])
-
-      // 熱狗：麵包＋疊起來的配料（太高就壓縮間距，會左右搖晃）
-      const since = t - (this.bounce.get(p.id) ?? -1e9)
-      const squash = since < 120 ? Math.sin((since / 120) * Math.PI) * 8 : 0
-      const bunW = Math.min(colW * 0.8, 200)
-      const bunTop = BUN_Y + 10 + squash
-      draw.roundRect(g, cx - bunW / 2, bunTop, bunW, 46, 23, '#e8a85a', '#a4652a', 4)
-      draw.roundRect(g, cx - bunW / 2 + 8, bunTop - 6, bunW - 16, 22, 11, '#f6c47e')
-      const avail = BUN_Y - 230
-      const step = Math.min(size * 0.42, avail / Math.max(1, st.stack.length))
-      const sway = Math.min(30, st.stack.length * 0.8)
-      st.stack.forEach((it, k) => {
-        const h = k * step
-        const dx = Math.sin(this.now * 3 + k * 0.15) * sway * (k / Math.max(1, st.stack.length))
-        this.drawTopping(it.kind, cx + dx, bunTop - 6 - h, size * 0.8, it.half)
-      })
-
-      // 落下中的配料（這位玩家還沒判定的）
-      for (let k = 0; k < this.notes.length; k++) {
-        const note = this.notes[k]
-        const ahead = note.t - t
-        if (ahead > FALL_MS) break
-        if (st.judged[k]) continue
-        const y = BUN_Y - (ahead / FALL_MS) * (BUN_Y - TOP_Y)
-        if (y > 1060) continue
-        if (note.sync) {
-          g.beginPath()
-          g.arc(cx, y, size * 0.62, 0, Math.PI * 2)
-          g.fillStyle = 'rgba(255,92,168,0.35)'
-          g.fill()
+    // 3. 連擊徽章與判定浮字（3D 投影至各選手上方）
+    if (this.started) {
+      this.ctx.players.forEach((p) => {
+        const st = this.logic.players.get(p.id)!
+        const station = this.scene3d.stations.get(p.id)
+        if (!station) return
+        if (st.combo >= 5) {
+          const pos = this.projectToHud(station.x, 3.65, BUN_Z, width, height)
+          draw.roundRect(g, pos.x - 62, pos.y - 22, 124, 38, 19, 'rgba(236, 72, 153, 0.88)', '#ffffff', 2.5)
+          draw.text(g, `${st.combo} 連擊`, pos.x, pos.y - 2, 21, '#ffffff')
         }
-        this.drawTopping(note.kind, cx, y, size)
-      }
-
-      // 掉到地上的配料
-      let seeds = this.groundSeed.get(p.id)
-      if (!seeds) {
-        seeds = Array.from({ length: 16 }, (_, k) => ((k * 37 + i * 11) % 100) / 100)
-        this.groundSeed.set(p.id, seeds)
-      }
-      st.ground.slice(-12).forEach((kind, k) => {
-        this.drawTopping(kind, cx - colW * 0.38 + seeds![k] * colW * 0.76, 1030 + (k % 2) * 14, size * 0.55)
       })
-      if (st.combo >= 5) draw.text(g, `${st.combo} 連擊`, cx, 205, Math.min(30, colW * 0.12), '#ff5ca8')
-    })
 
-    // 掉落動畫（Good 掉一半、Miss 整個掉）
-    this.drops.forEach((d) => {
-      const i = this.ctx.players.findIndex((p) => p.id === d.playerId)
-      if (i < 0) return
-      const cx = left + colW * i + colW / 2
-      const k = (t - d.at) / 900
-      const x = cx + (d.half ? colW * 0.2 : colW * 0.1) * k
-      const y = BUN_Y + (1030 - BUN_Y) * k * k
-      g.globalAlpha = 1 - k * 0.5
-      this.drawTopping(d.kind, x, y, size * 0.8, d.half)
-      g.globalAlpha = 1
-    })
-    // 判定文字
-    this.popups.forEach((pp) => {
-      const i = this.ctx.players.findIndex((p) => p.id === pp.playerId)
-      if (i < 0) return
-      const k = (t - pp.at) / 700
-      g.globalAlpha = 1 - k
-      draw.text(g, pp.text, left + colW * i + colW / 2, 300 - k * 40, Math.min(44, colW * 0.17), pp.color)
-      g.globalAlpha = 1
-    })
-    if (!this.started) draw.text(g, '看準節拍接配料！', 960, 540, 72, '#5a2a00')
+      for (const pp of this.popups) {
+        const station = this.scene3d.stations.get(pp.playerId)
+        if (!station) continue
+        const k = Math.min(1, Math.max(0, (t - pp.at) / 700))
+        const pos = this.projectToHud(station.x, 4.1 + k * 0.9, BUN_Z, width, height)
+        g.save()
+        g.globalAlpha = 1 - k
+        g.lineWidth = 6
+        g.strokeStyle = 'rgba(15, 23, 42, 0.85)'
+        g.font = '900 34px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
+        g.textAlign = 'center'
+        g.textBaseline = 'middle'
+        g.strokeText(pp.text, pos.x, pos.y)
+        g.fillStyle = pp.color
+        g.fillText(pp.text, pos.x, pos.y)
+        g.restore()
+      }
+    } else {
+      // 賽前預覽提示膠囊
+      draw.roundRect(g, 560, 140, 800, 74, 37, 'rgba(15, 23, 42, 0.78)', '#ffd23f', 4)
+      draw.text(g, '🌭 看準節拍，配料落到發光圈時按下！', 960, 178, 34, '#fde047')
+    }
+
+    // 4. 底部即時排名條（2～8 人緊湊防重疊）
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
   pause() {
@@ -288,21 +596,26 @@ class HotdogCatch implements MiniGame {
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now, this.ctx.duration)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
   gameId: '035-hotdog-catch',
   thumbnail: '🌭',
   instructions: [
-    '配料會跟著節拍從上方掉下來',
-    '掉到自己的麵包（虛線）時按下手機按鈕接住',
+    '配料會跟著節拍從上方空降落下',
+    '落到自己熱狗麵包的發光判定圈時按下手機按鈕接住',
     '完美／很棒疊上熱狗、還行掉一半、失誤掉地上；亂按會扣分',
-    '連擊越多加成越高，總分最高的人獲勝',
+    '連擊越多加成越高，總分最高的人登上 3D 頒獎台！',
   ],
   controller: { type: 'rhythm', lanes: 1 },
   scoring: { unit: '分' },
