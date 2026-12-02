@@ -1,60 +1,51 @@
-import { defineGame, draw, type Canvas2D, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { ARENA, PLAYER_R, RockDodgeLogic, SURVIVOR_BONUS, type Rock } from './logic'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type ControllerState,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
+import { MAX_SPEED, RockDodgeLogic, SURVIVOR_BONUS, type Rock } from './logic'
+import { buildRockDodgeScene, toWorldX, toWorldZ, type RockDodgeSceneRefs } from './scene3d'
 
-interface Debris {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  r: number
-  rot: number
-  vrot: number
-  color: string
-  bornAt: number
-  life: number
-}
-
-interface Crater {
-  x: number
-  y: number
-  r: number
-  bornAt: number
-  life: number
-  giant: boolean
-}
+const PODIUM_SEC = 3.0
 
 interface Popup {
   x: number
-  y: number
+  z: number
   text: string
   color: string
   bornAt: number
 }
 
-interface Pebble {
-  x: number
-  y: number
-  rx: number
-  ry: number
-  rot: number
-  color: string
-}
-
-const FALL_WINDOW = 0.36 // 落地前 0.36 秒從天空俯衝出現
-
 class RockDodge implements MiniGame {
   private logic!: RockDodgeLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: RockDodgeSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private hud!: Canvas2D
+
   private now = 0
   private started = false
-  private endedSent = false
-  private debris: Debris[] = []
-  private craters: Crater[] = []
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+  private podiumStartAt: number | null = null
+  private podiumEnded = false
+  private endMessage = ''
+
   private popups: Popup[] = []
-  private pebbles: Pebble[] = []
   private shakeMag = 0
   private shakeUntil = 0
   private lastHudSent = -1
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private projV = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -64,23 +55,68 @@ class RockDodge implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    // 生成峽谷地板小石紋裝飾（純視覺）
-    this.pebbles = []
-    for (let i = 0; i < 42; i++) {
-      this.pebbles.push({
-        x: ARENA.left + 30 + this.ctx.random() * (ARENA.right - ARENA.left - 60),
-        y: ARENA.top + 30 + this.ctx.random() * (ARENA.bottom - ARENA.top - 60),
-        rx: 6 + this.ctx.random() * 14,
-        ry: 4 + this.ctx.random() * 8,
-        rot: this.ctx.random() * Math.PI,
-        color: this.ctx.random() < 0.5 ? 'rgba(164,116,66,0.22)' : 'rgba(255,244,214,0.32)',
-      })
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x4fa8e8,
+      skyBottom: 0xffe2b8,
+      fogColor: 0xf5d7a8,
+      fogNear: 70,
+      fogFar: 200,
+      fov: 42,
+    })
+
+    this.scene3d = buildRockDodgeScene(
+      this.ctx.players.map((p) => p.id),
+      this.ctx.random,
+    )
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(18, 36, 20)
+    this.engine.sun.target.position.copy(this.scene3d.center)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const st = this.logic.players.get(p.id)!
+      ch.root.position.set(toWorldX(st.x), 0, toWorldZ(st.y))
+      ch.setFacing(0)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.engine.render()
+    this.renderHud()
+
+    // 倒數期間：開場運鏡＋角色 idle
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.scene3d.update(dt, this.preTime)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
     }
-    this.c = this.ctx.createCanvas()
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
     this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(132)
     this.ctx.sendToPlayers({
       prompt: '推搖桿閃開紅圈與黑影！活到最後就贏！',
       score: '存活中 · 0.0 秒',
@@ -89,48 +125,30 @@ class RockDodge implements MiniGame {
   }
 
   onPlayerInput(input: PlayerInput) {
-    if (!this.started || input.inputType !== 'axis') return
+    if (!this.started || this.podiumStartAt !== null || input.inputType !== 'axis') return
     const d = input.inputData ?? {}
     this.logic.setInput(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
   }
 
-  private spawnImpactFx(rock: Rock, now: number) {
+  private stateForPlayer(id: string): ControllerState {
+    const p = this.logic.players.get(id)
+    if (!p) return { locked: true }
+    const sec = this.logic.survivedSec(id).toFixed(1)
+    if (p.alive) {
+      return { prompt: '推搖桿閃開紅圈與黑影！', score: `存活中 · ${sec} 秒`, locked: false }
+    }
+    return { prompt: '💥 被落石砸中淘汰！', score: `存活 ${sec} 秒`, locked: true }
+  }
+
+  private onImpact(rock: Rock, now: number) {
+    this.scene3d.landRock(rock, now)
     const isGiant = rock.size === 'giant'
     const isLarge = rock.size === 'large'
-    this.craters.push({
-      x: rock.x,
-      y: rock.y,
-      r: rock.r,
-      bornAt: now,
-      life: isGiant ? 3.2 : 2.2,
-      giant: isGiant,
-    })
-
-    const count = isGiant ? 28 : isLarge ? 18 : 12
-    const colors = ['#6b584b', '#877060', '#544339', '#a68c76', '#d8b48a']
-    for (let i = 0; i < count; i++) {
-      const ang = (i / count) * Math.PI * 2 + (this.ctx.random() - 0.5) * 0.45
-      const speed = (isGiant ? 220 : 140) + this.ctx.random() * (isGiant ? 420 : 280)
-      this.debris.push({
-        x: rock.x + Math.cos(ang) * rock.r * 0.25,
-        y: rock.y + Math.sin(ang) * rock.r * 0.25,
-        vx: Math.cos(ang) * speed,
-        vy: Math.sin(ang) * speed - 60,
-        r: (isGiant ? 9 : 6) + this.ctx.random() * (isGiant ? 12 : 8),
-        rot: this.ctx.random() * Math.PI * 2,
-        vrot: (this.ctx.random() - 0.5) * 14,
-        color: colors[Math.floor(this.ctx.random() * colors.length)],
-        bornAt: now,
-        life: 0.45 + this.ctx.random() * 0.35,
-      })
-    }
-
-    const mag = isGiant ? 16 : isLarge ? 8 : 4
+    const mag = isGiant ? 0.55 : isLarge ? 0.28 : 0.13
     if (mag >= this.shakeMag || now > this.shakeUntil) {
       this.shakeMag = mag
-      this.shakeUntil = now + (isGiant ? 0.32 : 0.16)
+      this.shakeUntil = now + (isGiant ? 0.34 : 0.18)
     }
-
     if (isGiant) {
       this.ctx.audio.beep(85, 0.24, 'sawtooth', 0.24)
       this.ctx.audio.beep(55, 0.3, 'triangle', 0.28)
@@ -141,55 +159,37 @@ class RockDodge implements MiniGame {
     }
   }
 
-  private stateForPlayer(id: string): ControllerState {
-    const p = this.logic.players.get(id)
-    if (!p) return { locked: true }
-    const sec = this.logic.survivedSec(id).toFixed(1)
-    if (p.alive) {
-      return {
-        prompt: '推搖桿閃開紅圈與黑影！',
-        score: `存活中 · ${sec} 秒`,
-        locked: false,
-      }
-    }
-    return {
-      prompt: '💥 被落石砸中淘汰！',
-      score: `存活 ${sec} 秒`,
-      locked: true,
-    }
-  }
-
   update(dt: number, now: number) {
     this.now = now
-    if (this.started) {
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    if (this.started && this.podiumStartAt === null) {
       const res = this.logic.step(dt, now)
 
       for (const rock of res.spawned) {
-        if (rock.size === 'giant') {
-          this.ctx.audio.whoosh()
-        }
+        if (rock.size === 'giant') this.ctx.audio.whoosh()
       }
 
       for (const imp of res.impacts) {
-        this.spawnImpactFx(imp.rock, now)
+        this.onImpact(imp.rock, now)
         for (const id of imp.eliminated) {
           const pl = this.ctx.player(id)
           const st = this.logic.players.get(id)!
           this.popups.push({
-            x: st.x,
-            y: st.y - 20,
+            x: toWorldX(st.x),
+            z: toWorldZ(st.y),
             text: `💥 ${pl?.name ?? ''} 淘汰！`,
             color: '#ff3b30',
             bornAt: now,
           })
+          this.particles.spawnSparks(toWorldX(st.x), 1.2, toWorldZ(st.y), 0xffd23f, 10)
           this.ctx.audio.hit()
           this.ctx.audio.fail()
-          // 淘汰為關鍵狀態，立刻通知該玩家手機
           this.ctx.sendToPlayers(this.stateForPlayer(id), [id])
         }
       }
 
-      // 存活玩家手機每秒更新一次存活秒數（≥300ms 節流）
+      // 存活玩家手機每秒更新一次存活秒數
       if (!res.ended && now - this.lastHudSent >= 1) {
         this.lastHudSent = now
         const aliveIds = this.logic.alivePlayers().map((p) => p.id)
@@ -198,380 +198,204 @@ class RockDodge implements MiniGame {
         }
       }
 
-      // 更新碎石粒子
-      const stepDt = Math.min(Math.max(dt, 0), 0.1)
-      for (const d of this.debris) {
-        d.x += d.vx * stepDt
-        d.y += d.vy * stepDt
-        d.vy += 420 * stepDt
-        d.vx *= Math.exp(-3.2 * stepDt)
-        d.rot += d.vrot * stepDt
-      }
-      this.debris = this.debris.filter((d) => now - d.bornAt < d.life)
-      this.craters = this.craters.filter((c) => now - c.bornAt < c.life)
       this.popups = this.popups.filter((p) => now - p.bornAt < 1.2)
 
-      if ((res.ended || this.logic.isOver(now)) && !this.endedSent) {
-        this.endedSent = true
-        this.ctx.audio.success()
-        const alive = this.logic.alivePlayers()
-        const msg = alive.length === 1 ? `🏆 ${this.ctx.player(alive[0].id)?.name ?? ''} 最後生還！` : '⏱️ 時間到！'
-        this.ctx.sendToPlayers({ prompt: msg, locked: true })
+      if (res.ended || this.logic.isOver(now)) {
+        this.enterPodium(now)
+      } else {
+        this.scene3d.syncRocks(this.logic.rocks, now)
+        this.syncCharacters(safeDt, now)
+        this.scene3d.update(safeDt, now)
+        this.particles.update(safeDt)
+        this.updatePlayCamera(safeDt, now)
+      }
+    } else if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      this.scene3d.update(safeDt, now)
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC && !this.podiumEnded) {
+        this.podiumEnded = true
         this.ctx.end()
       }
-    }
-    this.render()
-  }
-
-  private drawPolygonRock(g: CanvasRenderingContext2D, x: number, y: number, r: number, seed: number, rot: number, isGiant: boolean) {
-    const sides = 8
-    g.save()
-    g.translate(x, y)
-    g.rotate(rot)
-
-    // 主體不規則多邊形
-    g.beginPath()
-    const pts: { x: number; y: number }[] = []
-    for (let i = 0; i < sides; i++) {
-      const a = (i / sides) * Math.PI * 2
-      const jitter = 0.84 + 0.24 * Math.sin(seed * 31.7 + i * 2.3)
-      const px = Math.cos(a) * r * jitter
-      const py = Math.sin(a) * r * jitter
-      pts.push({ x: px, y: py })
-      if (i === 0) g.moveTo(px, py)
-      else g.lineTo(px, py)
-    }
-    g.closePath()
-    const grad = g.createRadialGradient(-r * 0.28, -r * 0.3, r * 0.1, 0, 0, r * 1.1)
-    if (isGiant) {
-      grad.addColorStop(0, '#9c7c68')
-      grad.addColorStop(0.55, '#664e41')
-      grad.addColorStop(1, '#3b2b23')
     } else {
-      grad.addColorStop(0, '#a69382')
-      grad.addColorStop(0.55, '#706053')
-      grad.addColorStop(1, '#443931')
+      this.chars.forEach((ch) => ch.update(0))
     }
-    g.fillStyle = grad
-    g.fill()
-    g.lineWidth = isGiant ? 5 : 3.5
-    g.strokeStyle = '#2d221c'
-    g.stroke()
 
-    // 立體切面高光
-    g.beginPath()
-    g.moveTo(pts[0].x * 0.55, pts[0].y * 0.55)
-    g.lineTo(pts[2].x * 0.45, pts[2].y * 0.45)
-    g.lineTo(pts[4].x * 0.35, pts[4].y * 0.35)
-    g.lineTo(pts[6].x * 0.5, pts[6].y * 0.5)
-    g.closePath()
-    g.fillStyle = 'rgba(255,240,220,0.16)'
-    g.fill()
-
-    // 岩縫裂紋
-    g.beginPath()
-    g.moveTo(-r * 0.25, -r * 0.15)
-    g.lineTo(r * 0.05, r * 0.05)
-    g.lineTo(r * 0.3, -r * 0.1)
-    g.moveTo(r * 0.05, r * 0.05)
-    g.lineTo(-r * 0.08, r * 0.32)
-    g.strokeStyle = 'rgba(30,20,15,0.45)'
-    g.lineWidth = isGiant ? 4 : 2.5
-    g.lineCap = 'round'
-    g.stroke()
-
-    g.restore()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private drawCanyonBg(g: CanvasRenderingContext2D) {
-    // 峽谷外圍峭壁底色
-    draw.clear(g, '#c9683d', '#8c3d22')
+  private syncCharacters(dt: number, now: number) {
+    this.ctx.players.forEach((p) => {
+      const st = this.logic.players.get(p.id)
+      const ch = this.chars.get(p.id)
+      if (!st || !ch) return
+      const wx = toWorldX(st.x)
+      const wz = toWorldZ(st.y)
+      const dz = this.scene3d.dizzy.get(p.id)
 
-    // 峭壁層次紋理
-    g.fillStyle = 'rgba(72,26,12,0.22)'
-    g.fillRect(0, 0, 1920, ARENA.top - 10)
-    g.fillRect(0, ARENA.bottom + 10, 1920, 1080 - ARENA.bottom)
-
-    // 峽谷場地外陰影與立體岩壁框
-    draw.roundRect(g, ARENA.left - 18, ARENA.top - 18, ARENA.right - ARENA.left + 36, ARENA.bottom - ARENA.top + 36, 36, '#6e311a', '#4d2010', 6)
-
-    // 明亮的峽谷沙土地板（高對比度，紅圈、黑影、彩色玩家皆一目了然）
-    const floorGrad = g.createLinearGradient(0, ARENA.top, 0, ARENA.bottom)
-    floorGrad.addColorStop(0, '#f5dca8')
-    floorGrad.addColorStop(0.5, '#ecc787')
-    floorGrad.addColorStop(1, '#dfb06d')
-    g.save()
-    g.beginPath()
-    g.roundRect(ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top, 26)
-    g.fillStyle = floorGrad
-    g.fill()
-    g.clip()
-
-    // 淡淡的沙地等高線紋理
-    g.strokeStyle = 'rgba(180,122,62,0.16)'
-    g.lineWidth = 4
-    for (let i = 0; i < 4; i++) {
-      g.beginPath()
-      g.ellipse(960 + (i % 2 ? -240 : 220), 570 + (i < 2 ? -140 : 160), 420 + i * 110, 180 + i * 55, 0.15 * (i - 1.5), 0, Math.PI * 2)
-      g.stroke()
-    }
-
-    // 小石子裝飾
-    for (const pb of this.pebbles) {
-      g.save()
-      g.translate(pb.x, pb.y)
-      g.rotate(pb.rot)
-      g.fillStyle = pb.color
-      g.beginPath()
-      g.ellipse(0, 0, pb.rx, pb.ry, 0, 0, Math.PI * 2)
-      g.fill()
-      g.restore()
-    }
-    g.restore()
-
-    // 場地內邊框高光
-    draw.roundRect(g, ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top, 26, undefined, '#fff0cc', 4)
-
-    // 邊緣小仙人掌裝飾（在場地外圍，不干擾場內辨識）
-    g.font = '34px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    const cacti: [number, number][] = [
-      [44, 240],
-      [44, 580],
-      [44, 900],
-      [1876, 260],
-      [1876, 620],
-      [1876, 920],
-    ]
-    for (const [cx, cy] of cacti) g.fillText('🌵', cx, cy)
-  }
-
-  private render() {
-    const { g } = this.c
-    const now = this.now
-
-    g.save()
-    // 落地鏡頭微震
-    if (now < this.shakeUntil && this.shakeMag > 0) {
-      const k = (this.shakeUntil - now) / 0.32
-      const amp = this.shakeMag * Math.min(1, k)
-      g.translate((Math.sin(now * 95) * 0.7 + Math.cos(now * 143) * 0.3) * amp, Math.cos(now * 115) * amp)
-    }
-
-    this.drawCanyonBg(g)
-
-    // 1. 地面撞擊坑（漸淡）
-    for (const c of this.craters) {
-      const age = (now - c.bornAt) / c.life
-      const alpha = Math.max(0, 1 - age)
-      g.save()
-      g.globalAlpha = alpha * 0.65
-      // 衝擊波擴散環（前 0.35 秒）
-      if (now - c.bornAt < 0.35) {
-        const w = (now - c.bornAt) / 0.35
-        g.beginPath()
-        g.arc(c.x, c.y, c.r * (0.7 + w * 0.75), 0, Math.PI * 2)
-        g.strokeStyle = c.giant ? '#ff6b35' : '#fff2cc'
-        g.lineWidth = (c.giant ? 12 : 7) * (1 - w)
-        g.stroke()
-      }
-      // 坑洞底色
-      g.beginPath()
-      g.ellipse(c.x, c.y, c.r * 0.85, c.r * 0.68, 0, 0, Math.PI * 2)
-      g.fillStyle = '#8b5e34'
-      g.fill()
-      // 放射裂紋
-      g.strokeStyle = '#4e2f16'
-      g.lineWidth = c.giant ? 4 : 2.5
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + c.x * 0.01
-        g.beginPath()
-        g.moveTo(c.x + Math.cos(a) * c.r * 0.25, c.y + Math.sin(a) * c.r * 0.2)
-        g.lineTo(c.x + Math.cos(a) * c.r * 0.95, c.y + Math.sin(a) * c.r * 0.78)
-        g.stroke()
-      }
-      g.restore()
-    }
-
-    // 2. 地面紅色警示圈與逐步擴大的黑影
-    for (const rock of this.logic.rocks) {
-      const t = draw.clamp((now - rock.spawnAt) / rock.warnDur, 0, 1)
-      const isGiant = rock.size === 'giant'
-      const pulse = 0.5 + 0.5 * Math.sin(now * (10 + t * 22))
-
-      // 警示填充圓
-      g.beginPath()
-      g.arc(rock.x, rock.y, rock.r, 0, Math.PI * 2)
-      g.fillStyle = isGiant
-        ? `rgba(255,40,40,${0.14 + t * 0.2 + pulse * 0.08})`
-        : `rgba(255,59,48,${0.1 + t * 0.16 + pulse * 0.06})`
-      g.fill()
-
-      // 逐步擴大的落石黑影（從 0.18r 擴大至 0.98r）
-      const shadowR = rock.r * (0.18 + 0.8 * (t * t * 0.6 + t * 0.4))
-      g.beginPath()
-      g.ellipse(rock.x, rock.y, shadowR, shadowR * 0.86, 0, 0, Math.PI * 2)
-      g.fillStyle = `rgba(30,18,12,${0.16 + t * 0.42})`
-      g.fill()
-
-      // 紅色外框（實線）
-      g.beginPath()
-      g.arc(rock.x, rock.y, rock.r, 0, Math.PI * 2)
-      g.strokeStyle = isGiant ? '#ff1e1e' : '#ff3b30'
-      g.lineWidth = isGiant ? 6 : 4
-      g.stroke()
-
-      // 內圈倒數進度環（往內縮或轉圈）
-      g.beginPath()
-      g.arc(rock.x, rock.y, rock.r - (isGiant ? 10 : 7), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * t)
-      g.strokeStyle = '#ffe066'
-      g.lineWidth = isGiant ? 5 : 3.5
-      g.stroke()
-
-      if (isGiant && t < 0.85) {
-        draw.text(g, '⚠️', rock.x, rock.y, 44, '#fff')
-      }
-    }
-
-    // 3. 玩家（先畫淘汰殘影，再畫存活玩家）
-    for (const p of this.ctx.players) {
-      const st = this.logic.players.get(p.id)!
-      if (st.alive) continue
-      const sinceOut = st.eliminatedAt !== null ? now - st.eliminatedAt : 99
-      if (sinceOut > 4) continue
-      g.save()
-      g.globalAlpha = Math.max(0.18, 0.55 * (1 - sinceOut / 4))
-      g.beginPath()
-      g.arc(st.x, st.y, PLAYER_R, 0, Math.PI * 2)
-      g.fillStyle = '#555'
-      g.fill()
-      draw.text(g, '💫', st.x, st.y, 30, '#fff')
-      g.restore()
-    }
-
-    for (const p of this.ctx.players) {
-      const st = this.logic.players.get(p.id)!
-      if (!st.alive) continue
-      // 腳底陰影
-      g.beginPath()
-      g.ellipse(st.x, st.y + PLAYER_R * 0.85, PLAYER_R * 0.82, PLAYER_R * 0.34, 0, 0, Math.PI * 2)
-      g.fillStyle = 'rgba(60,35,15,0.28)'
-      g.fill()
-
-      // 移動方向小指示箭頭
-      const sp = Math.hypot(st.vx, st.vy)
-      if (sp > 40) {
-        g.save()
-        g.translate(st.x + Math.cos(st.facing) * (PLAYER_R + 10), st.y + Math.sin(st.facing) * (PLAYER_R + 10))
-        g.rotate(st.facing)
-        g.beginPath()
-        g.moveTo(8, 0)
-        g.lineTo(-5, -6)
-        g.lineTo(-5, 6)
-        g.closePath()
-        g.fillStyle = p.hex
-        g.fill()
-        g.strokeStyle = '#fff'
-        g.lineWidth = 2
-        g.stroke()
-        g.restore()
+      if (st.alive) {
+        // 角色腳底 = 邏輯判定中心點
+        ch.root.position.set(wx, 0, wz)
+        const sp = Math.hypot(st.vx, st.vy)
+        if (sp > 40) {
+          ch.setFacing(Math.atan2(st.vx, st.vy))
+          ch.setAnimation('run', 0.7 + (sp / MAX_SPEED) * 1.1)
+        } else {
+          ch.setAnimation('idle', 1)
+        }
+        ch.update(dt)
+        return
       }
 
-      draw.avatar(g, p, st.x, st.y, PLAYER_R)
-      // 名字膠囊
-      draw.roundRect(g, st.x - 48, st.y + PLAYER_R + 6, 96, 26, 13, 'rgba(42,24,12,0.72)')
-      draw.text(g, p.name.slice(0, 5), st.x, st.y + PLAYER_R + 19, 18, '#fff', 'center', 700)
-    }
-
-    // 4. 正在從高空俯衝落下的岩石本體（最後 FALL_WINDOW 秒）
-    for (const rock of this.logic.rocks) {
-      const rem = rock.impactAt - now
-      if (rem > FALL_WINDOW || rem < 0) continue
-      const k = 1 - rem / FALL_WINDOW // 0 -> 1
-      const fallHeight = (1 - k * k) * (rock.size === 'giant' ? 880 : 680)
-      const ry = rock.y - fallHeight
-
-      // 速度線
-      g.save()
-      g.strokeStyle = 'rgba(255,255,255,0.55)'
-      g.lineWidth = rock.size === 'giant' ? 5 : 3
-      for (let i = -1; i <= 1; i++) {
-        const lx = rock.x + i * rock.r * 0.55
-        g.beginPath()
-        g.moveTo(lx, ry - rock.r * 0.8)
-        g.lineTo(lx, ry - rock.r * 0.8 - 70 - k * 50)
-        g.stroke()
+      // 被砸中：倒地（側躺）＋頭上暈眩星星
+      const since = now - (st.eliminatedAt ?? now)
+      const side = p.id.charCodeAt(p.id.length - 1) % 2 === 0 ? 1 : -1
+      const targetRot = side * 1.45
+      ch.root.rotation.z = THREE.MathUtils.lerp(ch.root.rotation.z, targetRot, Math.min(1, dt * 10))
+      const rz = ch.root.rotation.z
+      ch.root.position.set(wx + Math.sin(rz) * 0.85, Math.abs(Math.sin(rz)) * 0.32, wz)
+      ch.setAnimation(since < 0.45 ? 'hit' : 'lose', 1)
+      ch.setLabelVisible(since < 2.5)
+      if (dz) {
+        dz.visible = since < 4
+        dz.position.set(wx, 1.0, wz)
       }
-      g.restore()
-
-      this.drawPolygonRock(g, rock.x, ry, rock.r * (0.9 + 0.12 * k), rock.seed, rock.rotation + k * 1.4, rock.size === 'giant')
-    }
-
-    // 5. 碎石飛濺粒子
-    for (const d of this.debris) {
-      const age = (now - d.bornAt) / d.life
-      g.save()
-      g.globalAlpha = Math.max(0, 1 - age)
-      g.translate(d.x, d.y)
-      g.rotate(d.rot)
-      g.fillStyle = d.color
-      g.beginPath()
-      g.moveTo(-d.r, -d.r * 0.6)
-      g.lineTo(d.r * 0.8, -d.r * 0.8)
-      g.lineTo(d.r, d.r * 0.7)
-      g.lineTo(-d.r * 0.5, d.r)
-      g.closePath()
-      g.fill()
-      g.restore()
-    }
-
-    // 6. 淘汰浮動文字
-    for (const pp of this.popups) {
-      const age = (now - pp.bornAt) / 1.2
-      g.save()
-      g.globalAlpha = Math.max(0, 1 - age)
-      draw.text(g, pp.text, pp.x, pp.y - age * 70, 36, '#fff')
-      draw.text(g, pp.text, pp.x, pp.y - age * 70, 34, pp.color)
-      g.restore()
-    }
-
-    g.restore()
-
-    // 7. 頂部 UI（不受鏡頭震動影響）：左右玩家狀態卡 + 中央倒數條
-    const players = this.ctx.players
-    const n = players.length
-    const half = Math.ceil(n / 2)
-    const cardW = Math.min(280, 600 / Math.max(1, half))
-    players.forEach((p, i) => {
-      const st = this.logic.players.get(p.id)!
-      const left = i < half
-      const j = left ? i : i - half
-      const x = left ? 30 + j * cardW : 1890 - (n - half - j) * cardW
-      const bg = st.alive ? 'rgba(42,24,12,0.72)' : 'rgba(30,22,20,0.45)'
-      const border = st.alive ? p.hex : 'rgba(180,180,180,0.4)'
-      draw.roundRect(g, x, 20, cardW - 10, 56, 28, bg, border, 3)
-      g.save()
-      if (!st.alive) g.globalAlpha = 0.45
-      draw.avatar(g, p, x + 28, 48, 20)
-      g.restore()
-      const maxChars = cardW > 200 ? 5 : cardW > 150 ? 3 : 2
-      draw.text(g, p.name.slice(0, maxChars), x + 56, 39, 20, st.alive ? '#fff' : '#bbb', 'left', 700)
-      const statusText = st.alive ? '存活' : `💀 ${this.logic.survivedSec(p.id).toFixed(1)}s`
-      draw.text(g, statusText, x + 56, 61, 16, st.alive ? '#3ddc84' : '#ff8a80', 'left', 700)
+      ch.update(dt)
     })
+  }
 
-    draw.timerBar(g, this.ctx.duration - now, this.ctx.duration)
+  private enterPodium(now: number) {
+    if (this.podiumStartAt !== null) return
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.success()
+    this.ctx.audio.victory()
+    const alive = this.logic.alivePlayers()
+    this.endMessage =
+      alive.length === 1 && this.ctx.players.length >= 2
+        ? `🏆 ${this.ctx.player(alive[0].id)?.name ?? ''} 最後生還！`
+        : '⏱️ 時間到！'
+    this.ctx.sendToPlayers({ prompt: this.endMessage, locked: true })
+
+    this.scene3d.dizzy.forEach((g) => {
+      g.visible = false
+    })
+    this.chars.forEach((ch) => {
+      ch.root.rotation.set(0, 0, 0)
+      ch.setLabelVisible(true)
+    })
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number, now: number) {
+    const k = Math.min(1, dt * 6)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    let sx = 0
+    let sy = 0
+    if (now < this.shakeUntil && this.shakeMag > 0) {
+      const amp = this.shakeMag * Math.min(1, (this.shakeUntil - now) / 0.34)
+      sx = (Math.sin(now * 95) * 0.7 + Math.cos(now * 143) * 0.3) * amp
+      sy = Math.cos(now * 115) * amp
+    }
+    this.engine.camera.position.set(this.camPos.x + sx, this.camPos.y + sy, this.camPos.z)
+    this.engine.camera.lookAt(this.camLook.x + sx * 0.5, this.camLook.y + sy * 0.5, this.camLook.z)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    const stats: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const st = this.logic.players.get(p.id)
+      const sec = this.logic.survivedSec(p.id).toFixed(1)
+      stats[p.id] = st?.alive ? `存活 ${sec}s` : `💀 ${sec}s`
+    })
+    if (this.podiumStartAt !== null) {
+      return three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    }
+    return three.rankByScores(this.ctx.players, this.logic.scores(), stats)
+  }
+
+  /** 3D 世界座標 → HUD（1920×1080）座標 */
+  private project(x: number, y: number, z: number) {
+    this.projV.set(x, y, z).project(this.engine.camera)
+    return { x: (this.projV.x + 1) * 960, y: (1 - this.projV.y) * 540, visible: this.projV.z < 1 }
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = this.currentRanks()
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '落石閃避頒獎典禮', this.ctx.players, ranks, width, height)
+      if (this.endMessage) {
+        draw.roundRect(g, 660, 116, 600, 56, 28, 'rgba(15,23,42,0.8)', '#fde047', 3)
+        draw.text(g, this.endMessage, 960, 144, 28, '#fde047')
+      }
+      return
+    }
+
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+
+    // 左上：標題＋存活人數
+    draw.roundRect(g, 28, 22, 520, 52, 26, 'rgba(42,24,12,0.78)', '#ffc12e', 3)
+    draw.text(g, '🪨 落石閃避', 52, 48, 28, '#fff', 'left', 900)
+    draw.text(g, `存活 ${this.logic.aliveCount()} / ${this.ctx.players.length} 人`, 526, 48, 24, '#3ddc84', 'right', 800)
+
+    // 巨型落石警告
+    for (const rock of this.logic.rocks) {
+      if (rock.size !== 'giant') continue
+      const t = (this.now - rock.spawnAt) / rock.warnDur
+      if (t > 0.85) continue
+      const sp = this.project(toWorldX(rock.x), 0.1, toWorldZ(rock.y))
+      if (!sp.visible) continue
+      draw.text(g, '⚠️', sp.x, sp.y, 52 + Math.sin(this.now * 18) * 6, '#fff')
+    }
+
+    // 淘汰浮動文字
+    for (const pp of this.popups) {
+      const age = (this.now - pp.bornAt) / 1.2
+      const sp = this.project(pp.x, 2.4 + age * 1.6, pp.z)
+      if (!sp.visible) continue
+      g.save()
+      g.globalAlpha = Math.max(0, 1 - age)
+      draw.text(g, pp.text, sp.x, sp.y, 38, '#fff')
+      draw.text(g, pp.text, sp.x, sp.y, 35, pp.color)
+      g.restore()
+    }
 
     if (!this.started) {
-      draw.roundRect(g, 560, 470, 800, 140, 28, 'rgba(42,24,12,0.82)', '#ffc12e', 5)
-      draw.text(g, '🪨 閃開紅圈與落石黑影！', 960, 522, 46, '#fff')
-      draw.text(g, `活到最後或最後生還者額外 +${SURVIVOR_BONUS} 分`, 960, 574, 28, '#ffd23f')
+      draw.roundRect(g, 560, 420, 800, 140, 28, 'rgba(42,24,12,0.82)', '#ffc12e', 5)
+      draw.text(g, '🪨 閃開紅圈與落石黑影！', 960, 472, 46, '#fff')
+      draw.text(g, `活到最後或最後生還者額外 +${SURVIVOR_BONUS} 分`, 960, 524, 28, '#ffd23f')
     }
+
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  pause() {}
-  resume() {}
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
+  }
 
   onPlayerDisconnected(playerId: string) {
     this.logic.clearInput(playerId)
@@ -579,15 +403,25 @@ class RockDodge implements MiniGame {
 
   onPlayerReconnected(playerId: string) {
     if (!this.started) return
+    if (this.podiumStartAt !== null) {
+      this.ctx.sendToPlayers({ prompt: this.endMessage, locked: true }, [playerId])
+      return
+    }
     this.ctx.sendToPlayers(this.stateForPlayer(playerId), [playerId])
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
@@ -595,7 +429,7 @@ export default defineGame({
   thumbnail: '🪨',
   instructions: [
     '推手機搖桿在峽谷裡自由閃避，別被別人擠進危險區！',
-    '地面出現紅色警示圈與漸大黑影時，岩石馬上就要砸下來',
+    '地面出現逐漸變紅的落點陰影時，岩石馬上就要從天上砸下來',
     '隨時間推移落石越來越密，還會有巨型落石從天而降',
     `存活秒數即為分數，撐到最後或最後生還者額外 +${SURVIVOR_BONUS} 分！`,
   ],

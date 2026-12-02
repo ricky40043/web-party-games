@@ -1,52 +1,55 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
+import * as THREE from 'three'
+import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import {
   CENTER_SAFE_TIME,
   GONE_DURATION,
   JUMP_COOLDOWN,
   JUMP_DURATION,
-  PLAYER_RADIUS,
+  PLAYER_MAX_SPEED,
   PlatformPerilLogic,
   SURVIVOR_BONUS,
   WARNING_DURATION,
-  type Platform,
-  type PlayerState,
 } from './logic'
+import {
+  buildPlatformPerilScene,
+  COOLDOWN_STEPS,
+  LAVA_Y,
+  toWorldX,
+  toWorldZ,
+  type PlatformPerilSceneRefs,
+} from './scene3d'
 
-interface Cloud {
-  x: number
-  y: number
-  scale: number
-  speed: number
-  alpha: number
-  layer: 0 | 1
-}
-
-interface RingFx {
-  x: number
-  y: number
-  at: number
-  duration: number
-  color: string
-  maxRadius: number
-}
-
-const PLATFORM_VANISH_ANIM = 0.45
-const PLATFORM_REAPPEAR_ANIM = 0.35
-const PLAYER_FALL_ANIM = 0.8
+const PODIUM_SEC = 3.0
+const PLAYER_FALL_ANIM = 1.2
 const SCORE_SYNC_INTERVAL = 0.5
+const JUMP_LIFT = 2.4
 
 class PlatformPerilGame implements MiniGame {
   private logic!: PlatformPerilLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: PlatformPerilSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private hud!: Canvas2D
+
   private started = false
+  private destroyed = false
   private now = 0
-  private clouds: Cloud[] = []
-  private ringFx: RingFx[] = []
+  private animTime = 0
+  private preTime = 0
+  private preLastMs = 0
+  private podiumStartAt: number | null = null
+  private podiumEnded = false
   private lastScoreSync = -1
   private lastWarnSound = -1
   private lastVanishSound = -1
   private lastHitSound = -1
   private lastJumpSound = -1
+  private baseY = new Map<string, number>()
+  private splashed = new Set<string>()
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private projV = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -56,19 +59,65 @@ class PlatformPerilGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
-    this.clouds = Array.from({ length: 16 }, (_, i) => {
-      const layer: 0 | 1 = i < 8 ? 0 : 1
-      return {
-        x: this.ctx.random() * draw.W,
-        y: layer === 0 ? 110 + this.ctx.random() * 680 : 760 + this.ctx.random() * 240,
-        scale: layer === 0 ? 0.75 + this.ctx.random() * 0.95 : 1.2 + this.ctx.random() * 1.1,
-        speed: layer === 0 ? 14 + this.ctx.random() * 22 : 26 + this.ctx.random() * 28,
-        alpha: layer === 0 ? 0.28 + this.ctx.random() * 0.25 : 0.45 + this.ctx.random() * 0.3,
-        layer,
-      }
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x4f8fe8,
+      skyBottom: 0xffd7b0,
+      fogColor: 0xffc9a0,
+      fogNear: 60,
+      fogFar: 180,
+      fov: 42,
     })
-    this.render()
+
+    this.scene3d = buildPlatformPerilScene(
+      this.logic.platforms,
+      this.ctx.players.map((p) => p.id),
+      this.ctx.players.map((p) => p.hex),
+      this.ctx.random,
+    )
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(16, 36, 20)
+    this.engine.sun.target.position.copy(this.scene3d.center)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const ps = this.logic.players[i]
+      ch.root.position.set(toWorldX(ps.body.x), 0, toWorldZ(ps.body.y))
+      ch.setFacing(0)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.scene3d.syncPlatforms(this.logic.platforms, 0)
+    this.syncCharacters(0, 0)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.scene3d.update(dt, this.preTime)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   private alivePrompt() {
@@ -78,14 +127,13 @@ class PlatformPerilGame implements MiniGame {
   start() {
     this.started = true
     this.lastScoreSync = 0
-    this.ctx.sendToPlayers({
-      prompt: this.alivePrompt(),
-      locked: false,
-      score: '存活中',
-    })
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(144)
+    this.ctx.sendToPlayers({ prompt: this.alivePrompt(), locked: false, score: '存活中' })
   }
 
   onPlayerInput(input: PlayerInput) {
+    if (this.podiumStartAt !== null) return
     if (input.inputType === 'axis') {
       const d = input.inputData ?? {}
       this.logic.setInput(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
@@ -95,18 +143,11 @@ class PlatformPerilGame implements MiniGame {
       if (!this.started || this.logic.finished) return
       const d = input.inputData ?? {}
       if (d.id && d.id !== 'a') return
-      const jumped = this.logic.triggerJump(input.playerId)
-      if (jumped) {
+      if (this.logic.triggerJump(input.playerId)) {
         const ps = this.logic.players.find((p) => p.id === input.playerId)
         if (ps) {
-          this.ringFx.push({
-            x: ps.body.x,
-            y: ps.body.y + 8,
-            at: this.now,
-            duration: 0.32,
-            color: '#ffffff',
-            maxRadius: 46,
-          })
+          const y = this.baseY.get(ps.id) ?? 0
+          this.particles.spawnDust(toWorldX(ps.body.x), y, toWorldZ(ps.body.y), 3)
         }
         if (this.now - this.lastJumpSound >= 0.05) {
           this.lastJumpSound = this.now
@@ -118,13 +159,10 @@ class PlatformPerilGame implements MiniGame {
 
   update(dt: number, now: number) {
     this.now = now
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+    this.animTime += safeDt
 
-    for (const cl of this.clouds) {
-      cl.x += cl.speed * dt
-      if (cl.x > draw.W + 260) cl.x = -260
-    }
-
-    if (this.started && !this.logic.finished) {
+    if (this.started && this.podiumStartAt === null) {
       const events = this.logic.step(dt, now)
 
       if (events.warned.length > 0 && now - this.lastWarnSound >= 0.12) {
@@ -137,60 +175,26 @@ class PlatformPerilGame implements MiniGame {
       }
       for (const pid of events.landed) {
         const ps = this.logic.players.find((p) => p.id === pid)
-        if (ps && ps.alive) {
-          this.ringFx.push({
-            x: ps.body.x,
-            y: ps.body.y + 10,
-            at: now,
-            duration: 0.28,
-            color: '#e0f7ff',
-            maxRadius: 38,
-          })
+        if (ps && ps.alive && ps.standingPlatformId !== null) {
+          this.particles.spawnDust(toWorldX(ps.body.x), this.scene3d.platformTopY(ps.standingPlatformId), toWorldZ(ps.body.y), 3)
         }
       }
       for (const col of events.collisions) {
         if (col.impact > 75) {
-          this.ringFx.push({
-            x: col.x,
-            y: col.y,
-            at: now,
-            duration: 0.3,
-            color: '#fff59d',
-            maxRadius: 48,
-          })
+          this.particles.spawnSparks(toWorldX(col.x), 0.9, toWorldZ(col.y), 0xfff59d, 5)
           if (now - this.lastHitSound >= 0.08) {
             this.lastHitSound = now
             this.ctx.audio.hit()
           }
         }
       }
-
-      // 淘汰玩家立刻通知手機
       for (const pid of events.eliminated) {
         this.ctx.audio.fail()
         const ps = this.logic.players.find((p) => p.id === pid)
-        if (ps) {
-          this.ringFx.push({
-            x: ps.body.x,
-            y: ps.body.y,
-            at: now,
-            duration: 0.55,
-            color: '#ffffff',
-            maxRadius: 72,
-          })
-        }
         const sec = ps ? this.logic.survivedSeconds(ps, now).toFixed(1) : '0.0'
-        this.ctx.sendToPlayers(
-          {
-            prompt: '墜入雲海！等待本局結束…',
-            locked: true,
-            score: `淘汰 ${sec} 秒`,
-          },
-          [pid],
-        )
+        this.ctx.sendToPlayers({ prompt: '掉進岩漿！等待本局結束…', locked: true, score: `淘汰 ${sec} 秒` }, [pid])
       }
 
-      // 存活玩家定期節流更新手機分數（>= 300ms）
       if (!events.justFinished && now - this.lastScoreSync >= SCORE_SYNC_INTERVAL) {
         this.lastScoreSync = now
         const aliveIds = this.logic.players.filter((p) => p.alive).map((p) => p.id)
@@ -199,365 +203,227 @@ class PlatformPerilGame implements MiniGame {
         }
       }
 
-      if (events.justFinished) {
+      if (this.logic.finished) {
         this.ctx.audio.success()
+        this.enterPodium(now)
+      } else {
+        this.scene3d.syncPlatforms(this.logic.platforms, now)
+        this.syncCharacters(safeDt, now)
+        this.scene3d.update(safeDt, this.animTime)
+        this.particles.update(safeDt)
+        this.updatePlayCamera(safeDt)
+      }
+    } else if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      this.scene3d.update(safeDt, this.animTime)
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC && !this.podiumEnded) {
+        this.podiumEnded = true
         this.ctx.end()
       }
+    } else {
+      this.chars.forEach((ch) => ch.update(0))
     }
 
-    this.ringFx = this.ringFx.filter((f) => now - f.at < f.duration)
-    this.render()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private render() {
-    const { g } = this.c
-
-    // 1. 高空晴朗天空與雲海背景
-    draw.clear(g, '#2980e8', '#b8ecff')
-    this.drawClouds(g, 0)
-    this.drawCloudSea(g)
-    this.drawClouds(g, 1)
-
-    // 2. 先畫已消失平台的虛線殘影與下墜動畫
-    for (const pl of this.logic.platforms) {
-      if (pl.state === 'gone') this.drawGonePlatform(g, pl)
-    }
-
-    // 3. 畫實體與閃爍預警平台（依 y 排序營造微斜視層次感）
-    const activePlatforms = this.logic.platforms
-      .filter((pl) => pl.state !== 'gone')
-      .sort((a, b) => a.y - b.y)
-    for (const pl of activePlatforms) {
-      this.drawActivePlatform(g, pl)
-    }
-
-    // 4. 正在墜入雲海的淘汰玩家（繪於存活玩家下方）
+  private syncCharacters(dt: number, now: number) {
     for (const ps of this.logic.players) {
-      if (!ps.alive) this.drawFallingPlayer(g, ps)
+      const ch = this.chars.get(ps.id)
+      const rig = this.scene3d.playerRigs.get(ps.id)
+      if (!ch || !rig) continue
+      const wx = toWorldX(ps.body.x)
+      const wz = toWorldZ(ps.body.y)
+
+      if (ps.alive) {
+        // 腳下平台（落地判定用的同一個函式）→ 決定影子與站立高度
+        const under = this.logic.findStandingPlatform(ps.body.x, ps.body.y)
+        const groundY = under ? this.scene3d.platformTopY(under.id) : 0
+        const prevBase = this.baseY.get(ps.id) ?? groundY
+        const base = THREE.MathUtils.lerp(prevBase, groundY, Math.min(1, dt * 14 + (dt === 0 ? 1 : 0)))
+        this.baseY.set(ps.id, base)
+        const jumpH = this.logic.jumpHeight(ps)
+        const isJumping = ps.jumpTimer > 0
+        ch.root.position.set(wx, base + jumpH * JUMP_LIFT, wz)
+
+        const sp = Math.hypot(ps.body.vx, ps.body.vy)
+        if (sp > 25) ch.setFacing(Math.atan2(ps.body.vx, ps.body.vy))
+        if (isJumping) ch.setAnimation('jump', 1)
+        else if (sp > 40) ch.setAnimation('run', 0.7 + (sp / PLAYER_MAX_SPEED) * 1.1)
+        else ch.setAnimation('idle', 1)
+        ch.update(dt)
+
+        // 識別環（站立時）＋空中落點影子＋跳躍冷卻弧
+        rig.ring.visible = !isJumping
+        rig.ring.position.set(wx, base + 0.02, wz)
+        rig.shadow.visible = isJumping && !!under
+        rig.shadow.position.set(wx, groundY + 0.025, wz)
+        rig.shadow.scale.setScalar(1 - jumpH * 0.45)
+        if (!isJumping && ps.jumpCooldown > 0) {
+          const k = Math.round(THREE.MathUtils.clamp(ps.jumpCooldown / JUMP_COOLDOWN, 0, 1) * COOLDOWN_STEPS)
+          rig.cool.visible = k > 0
+          rig.cool.geometry = this.scene3d.coolGeos[k]
+          rig.cool.position.set(wx, base + 0.03, wz)
+        } else {
+          rig.cool.visible = false
+        }
+        continue
+      }
+
+      // 淘汰：揮舞手腳掉進岩漿，濺起火花
+      rig.ring.visible = false
+      rig.shadow.visible = false
+      rig.cool.visible = false
+      const age = now - (ps.eliminatedAt ?? now)
+      const startY = this.baseY.get(ps.id) ?? 0
+      const y = startY - 0.5 * 12 * age * age
+      if (y <= LAVA_Y || age > PLAYER_FALL_ANIM) {
+        if (!this.splashed.has(ps.id)) {
+          this.splashed.add(ps.id)
+          this.particles.spawnSparks(wx, LAVA_Y + 0.4, wz, 0xff6a00, 14)
+          this.particles.spawnSparks(wx, LAVA_Y + 0.4, wz, 0xffd23f, 8)
+        }
+        ch.root.visible = false
+        continue
+      }
+      ch.root.visible = true
+      ch.root.position.set(wx, y, wz)
+      ch.setLabelVisible(age < 0.7)
+      ch.setAnimation('fall', 1.3)
+      ch.update(dt)
+    }
+  }
+
+  private enterPodium(now: number) {
+    if (this.podiumStartAt !== null) return
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 結束！看大螢幕頒獎典禮', locked: true })
+    this.scene3d.playerRigs.forEach((r) => {
+      r.ring.visible = false
+      r.shadow.visible = false
+      r.cool.visible = false
+    })
+    this.chars.forEach((ch) => {
+      ch.root.visible = true
+      ch.root.rotation.set(0, 0, 0)
+      ch.setLabelVisible(true)
+    })
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.6)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 6)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    if (this.podiumStartAt !== null) {
+      return three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    }
+    const scores: Record<string, number> = {}
+    const stats: Record<string, string> = {}
+    for (const ps of this.logic.players) {
+      const sec = this.logic.survivedSeconds(ps, this.now)
+      scores[ps.id] = ps.alive ? sec + SURVIVOR_BONUS : sec
+      stats[ps.id] = ps.alive ? `${sec.toFixed(1)} 秒` : `🔥 ${sec.toFixed(1)} 秒`
+    }
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private project(x: number, y: number, z: number) {
+    this.projV.set(x, y, z).project(this.engine.camera)
+    return { x: (this.projV.x + 1) * 960, y: (1 - this.projV.y) * 540, visible: this.projV.z < 1 }
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '平台危機頒獎典禮', this.ctx.players, ranks, width, height)
+      return
     }
 
-    // 5. 存活玩家：先畫地面玩家，再畫空中跳躍玩家（跳起來的玩家在最上層）
-    const alivePlayers = this.logic.players.filter((ps) => ps.alive)
-    const grounded = alivePlayers.filter((ps) => ps.jumpTimer <= 0).sort((a, b) => a.body.y - b.body.y)
-    const airborne = alivePlayers.filter((ps) => ps.jumpTimer > 0).sort((a, b) => a.body.y - b.body.y)
-    for (const ps of grounded) this.drawAlivePlayer(g, ps)
-    for (const ps of airborne) this.drawAlivePlayer(g, ps)
-
-    // 6. 跳躍 / 碰撞 / 落雲光圈特效
-    for (const fx of this.ringFx) {
-      const age = (this.now - fx.at) / fx.duration
-      if (age < 0 || age > 1) continue
-      g.save()
-      g.globalAlpha = Math.max(0, (1 - age) * 0.85)
-      g.beginPath()
-      g.arc(fx.x, fx.y, 12 + age * fx.maxRadius, 0, Math.PI * 2)
-      g.strokeStyle = fx.color
-      g.lineWidth = 6 * (1 - age)
-      g.stroke()
-      g.restore()
-    }
-
-    // 7. 頂部 HUD（避開中央 timerBar）
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
-    draw.text(g, '☁️ 平台危機', 42, 47, 38, '#ffffff', 'left', 900)
+
     const alive = this.logic.aliveCount()
     const total = this.logic.players.length
     const spd = this.logic.speedMultiplier(this.now).toFixed(1)
-    draw.text(g, `存活 ${alive}/${total} 人 · 速度 ${spd}x`, 1878, 47, 30, '#ffffff', 'right', 800)
+    draw.roundRect(g, 24, 20, 610, 54, 27, 'rgba(40,16,12,0.8)', '#ff9e2c', 3)
+    draw.text(g, '🌋 平台危機', 48, 47, 28, '#ffffff', 'left', 900)
+    draw.text(g, `存活 ${alive}/${total} 人 · 速度 ${spd}x`, 612, 47, 24, '#ffe1c2', 'right', 800)
 
-    // 8. 底部玩家存活狀態列
-    this.drawBottomRoster(g)
-  }
-
-  private drawClouds(g: CanvasRenderingContext2D, layer: 0 | 1) {
-    g.save()
-    for (const cl of this.clouds) {
-      if (cl.layer !== layer) continue
-      g.globalAlpha = cl.alpha
-      g.fillStyle = '#ffffff'
-      const r = 46 * cl.scale
-      g.beginPath()
-      g.arc(cl.x, cl.y, r, 0, Math.PI * 2)
-      g.arc(cl.x + r * 0.9, cl.y - r * 0.22, r * 0.82, 0, Math.PI * 2)
-      g.arc(cl.x + r * 1.75, cl.y + r * 0.08, r * 0.72, 0, Math.PI * 2)
-      g.arc(cl.x - r * 0.88, cl.y + r * 0.1, r * 0.68, 0, Math.PI * 2)
-      g.fill()
-    }
-    g.restore()
-  }
-
-  private drawCloudSea(g: CanvasRenderingContext2D) {
-    // 底部柔和雲海波浪
-    g.save()
-    const grad = g.createLinearGradient(0, 760, 0, draw.H)
-    grad.addColorStop(0, 'rgba(255, 255, 255, 0)')
-    grad.addColorStop(0.55, 'rgba(235, 248, 255, 0.55)')
-    grad.addColorStop(1, 'rgba(255, 255, 255, 0.88)')
-    g.fillStyle = grad
-    g.fillRect(0, 760, draw.W, draw.H - 760)
-    g.restore()
-  }
-
-  private drawGonePlatform(g: CanvasRenderingContext2D, pl: Platform) {
-    const left = pl.x - pl.w / 2
-    const top = pl.y - pl.h / 2
-
-    // 虛線位置預告框，讓玩家知道平台將在哪裡重現
-    g.save()
-    g.setLineDash([12, 10])
-    g.strokeStyle = 'rgba(255, 255, 255, 0.42)'
-    g.lineWidth = 3
-    g.beginPath()
-    g.roundRect(left + 4, top + 4, pl.w - 8, pl.h - 8, 22)
-    g.stroke()
-    g.restore()
-
-    // 中央重現倒數圓環
-    const remainRatio = draw.clamp(pl.stateTimer / GONE_DURATION, 0, 1)
-    g.save()
-    g.beginPath()
-    g.arc(pl.x, pl.y, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - remainRatio))
-    g.strokeStyle = 'rgba(255, 255, 255, 0.72)'
-    g.lineWidth = 5
-    g.stroke()
-    draw.text(g, `${pl.stateTimer.toFixed(1)}`, pl.x, pl.y, 18, 'rgba(255,255,255,0.85)', 'center', 800)
-    g.restore()
-
-    // 剛消失時的下墜淡出動畫
-    if (pl.goneAt !== null) {
-      const age = this.now - pl.goneAt
-      if (age >= 0 && age < PLATFORM_VANISH_ANIM) {
-        const t = age / PLATFORM_VANISH_ANIM
-        const scale = 1 - t * 0.42
-        const fallY = t * t * 110
+    // 平台上的狀態標籤（投影到 3D 位置）
+    for (const pl of this.logic.platforms) {
+      const wx = toWorldX(pl.x)
+      const wz = toWorldZ(pl.y)
+      if (pl.state === 'warning') {
+        const sp = this.project(wx, this.scene3d.platformTopY(pl.id) + 0.1, wz + (pl.h * 0.5) / 60)
+        if (!sp.visible) continue
+        const flashOn = Math.floor(this.now * 10) % 2 === 0
+        const left = Math.max(0, pl.stateTimer).toFixed(1)
+        draw.roundRect(g, sp.x - 96, sp.y + 4, 192, 36, 18, flashOn ? 'rgba(184,36,36,0.9)' : 'rgba(80,30,0,0.85)', '#ffffff', 2)
+        draw.text(g, `⚠️ 即將消失 ${left}`, sp.x, sp.y + 22, 20, '#ffffff', 'center', 900)
+      } else if (pl.state === 'gone') {
+        const sp = this.project(wx, 0, wz)
+        if (!sp.visible) continue
+        const ratio = Math.max(0, Math.min(1, pl.stateTimer / GONE_DURATION))
         g.save()
-        g.globalAlpha = Math.max(0, (1 - t) * 0.85)
-        g.translate(pl.x, pl.y + fallY)
-        g.scale(scale, scale)
-        draw.roundRect(g, -pl.w / 2, -pl.h / 2, pl.w, pl.h, 22, '#ff6b6b', '#ffffff', 4)
+        g.beginPath()
+        g.arc(sp.x, sp.y, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - ratio))
+        g.strokeStyle = 'rgba(255,255,255,0.85)'
+        g.lineWidth = 5
+        g.stroke()
         g.restore()
-      }
-    }
-  }
-
-  private drawActivePlatform(g: CanvasRenderingContext2D, pl: Platform) {
-    const isWarn = pl.state === 'warning'
-    let popScale = 1
-    if (pl.reappearedAt !== null) {
-      const age = this.now - pl.reappearedAt
-      if (age >= 0 && age < PLATFORM_REAPPEAR_ANIM) {
-        const t = age / PLATFORM_REAPPEAR_ANIM
-        popScale = 0.65 + 0.35 * (1 - Math.pow(1 - t, 3))
-      }
-    }
-
-    let shakeX = 0
-    let shakeY = 0
-    let flashOn = false
-    let warnProgress = 0
-    if (isWarn) {
-      warnProgress = draw.clamp(1 - pl.stateTimer / WARNING_DURATION, 0, 1)
-      const amp = 2.5 + warnProgress * 6.5
-      const phase = this.now * (34 + warnProgress * 26) + pl.id * 2.3
-      shakeX = Math.sin(phase) * amp
-      shakeY = Math.cos(phase * 1.3) * amp
-      flashOn = Math.floor(this.now * (6 + warnProgress * 8)) % 2 === 0
-    }
-
-    const w = pl.w * popScale
-    const h = pl.h * popScale
-    const cx = pl.x + shakeX
-    const cy = pl.y + shakeY
-    const left = cx - w / 2
-    const top = cy - h / 2
-    const depth = 16
-
-    // 浮空懸影
-    draw.roundRect(g, left + 8, top + depth + 16, w - 16, h - 8, 24, 'rgba(12, 42, 84, 0.2)')
-
-    const topColor = isWarn ? (flashOn ? '#ff5c5c' : '#ffd166') : pl.colorTop
-    const sideColor = isWarn ? (flashOn ? '#b82424' : '#c98816') : pl.colorSide
-    const borderColor = isWarn ? '#ffffff' : 'rgba(255, 255, 255, 0.92)'
-
-    // 平台側邊立體厚度
-    draw.roundRect(g, left, top + depth, w, h - depth + 4, 22, sideColor)
-
-    // 平台上表面
-    draw.roundRect(g, left, top, w, h - depth, 22, topColor, borderColor, isWarn ? 5 : 4)
-
-    // 表面高光裝飾條
-    draw.roundRect(g, left + 16, top + 10, w - 32, 14, 7, 'rgba(255, 255, 255, 0.36)')
-
-    // 中央主平台裝飾與初期安全倒數
-    if (pl.isCenter && !isWarn) {
-      draw.text(g, '★', cx, cy - 8, 36, 'rgba(180, 125, 16, 0.42)', 'center', 900)
-      if (this.started && this.now < CENTER_SAFE_TIME) {
+        draw.text(g, pl.stateTimer.toFixed(1), sp.x, sp.y, 18, '#ffffff', 'center', 800)
+      } else if (pl.isCenter && this.started && this.now < CENTER_SAFE_TIME) {
+        const sp = this.project(wx, 0, wz + (pl.h * 0.5) / 60)
+        if (!sp.visible) continue
         const safeLeft = Math.ceil(CENTER_SAFE_TIME - this.now)
-        draw.text(g, `安全起跳 ${safeLeft}s`, cx, cy + 32, 20, '#8c620a', 'center', 800)
+        draw.roundRect(g, sp.x - 90, sp.y + 4, 180, 34, 17, 'rgba(255,243,176,0.92)', '#d4a72c', 2)
+        draw.text(g, `安全起跳 ${safeLeft}s`, sp.x, sp.y + 21, 20, '#8c620a', 'center', 800)
       }
     }
 
-    // 預警中：顯示 ⚠️ 與消失倒數條
-    if (isWarn) {
-      draw.text(g, '⚠️ 即將消失', cx, cy - 16, 24, flashOn ? '#ffffff' : '#6b1d00', 'center', 900)
-      const barW = w - 48
-      const barLeft = left + 24
-      const barY = top + h - depth - 24
-      draw.roundRect(g, barLeft, barY, barW, 10, 5, 'rgba(0, 0, 0, 0.25)')
-      draw.roundRect(g, barLeft, barY, Math.max(6, barW * (1 - warnProgress)), 10, 5, '#ffffff')
-    }
-  }
-
-  private drawAlivePlayer(g: CanvasRenderingContext2D, ps: PlayerState) {
-    const p = this.ctx.player(ps.id)
-    if (!p) return
-    const { x, y } = ps.body
-    const jumpH = this.logic.jumpHeight(ps)
-    const isJumping = ps.jumpTimer > 0
-
-    // 1. 腳下陰影（跳躍時陰影留在地面並隨高度縮小淡化）
-    g.save()
-    const shadowScale = 1 - jumpH * 0.45
-    const shadowAlpha = 0.32 - jumpH * 0.16
-    g.fillStyle = `rgba(14, 34, 68, ${shadowAlpha})`
-    g.beginPath()
-    g.ellipse(
-      x,
-      y + PLAYER_RADIUS * 0.78,
-      PLAYER_RADIUS * 0.92 * shadowScale,
-      PLAYER_RADIUS * 0.44 * shadowScale,
-      0,
-      0,
-      Math.PI * 2,
-    )
-    g.fill()
-    g.restore()
-
-    // 2. 跳躍垂直抬升與縮放
-    const drawY = y - jumpH * 68
-    const scale = 1 + jumpH * 0.42
-    const r = PLAYER_RADIUS * scale
-
-    // 移動方向指示小三角
-    const speed = Math.hypot(ps.body.vx, ps.body.vy)
-    if (speed > 25) {
-      const ang = ps.facingAngle
-      const tipDist = r + 14
-      const baseDist = r + 4
-      g.save()
-      g.fillStyle = p.hex
-      g.strokeStyle = '#ffffff'
-      g.lineWidth = 2.5
-      g.beginPath()
-      g.moveTo(x + Math.cos(ang) * tipDist, drawY + Math.sin(ang) * tipDist)
-      g.lineTo(x + Math.cos(ang + 0.36) * baseDist, drawY + Math.sin(ang + 0.36) * baseDist)
-      g.lineTo(x + Math.cos(ang - 0.36) * baseDist, drawY + Math.sin(ang - 0.36) * baseDist)
-      g.closePath()
-      g.fill()
-      g.stroke()
-      g.restore()
+    if (!this.started) {
+      draw.roundRect(g, 520, 380, 880, 140, 28, 'rgba(40,16,12,0.84)', '#ffd166', 5)
+      draw.text(g, '🌋 平台閃爍就快跳走！', 960, 430, 44, '#fff')
+      draw.text(g, `按「跳！」飛越空隙，沒踩到平台就掉進岩漿`, 960, 482, 28, '#ffd166')
     }
 
-    // 跳躍中加亮白光環，強調空中飛越狀態
-    if (isJumping) {
-      g.save()
-      g.beginPath()
-      g.arc(x, drawY, r + 6, 0, Math.PI * 2)
-      g.strokeStyle = 'rgba(255, 255, 255, 0.85)'
-      g.lineWidth = 4
-      g.stroke()
-      g.restore()
-    }
-
-    // 玩家頭像
-    draw.avatar(g, p, x, drawY, r)
-
-    // 跳躍冷卻環（落地後尚未冷卻完成時顯示細弧線）
-    if (!isJumping && ps.jumpCooldown > 0) {
-      const ratio = draw.clamp(ps.jumpCooldown / JUMP_COOLDOWN, 0, 1)
-      g.save()
-      g.beginPath()
-      g.arc(x, drawY, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio)
-      g.strokeStyle = 'rgba(255, 232, 117, 0.9)'
-      g.lineWidth = 4
-      g.stroke()
-      g.restore()
-    }
-
-    // 頭頂名稱膠囊
-    const label = p.name.length > 5 ? `${p.name.slice(0, 5)}…` : p.name
-    draw.roundRect(g, x - 44, drawY - r - 28, 88, 22, 11, 'rgba(18, 32, 62, 0.74)')
-    draw.text(g, label, x, drawY - r - 17, 15, '#ffffff', 'center', 700)
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  private drawFallingPlayer(g: CanvasRenderingContext2D, ps: PlayerState) {
-    if (ps.eliminatedAt === null) return
-    const age = this.now - ps.eliminatedAt
-    if (age < 0 || age > PLAYER_FALL_ANIM) return
-    const p = this.ctx.player(ps.id)
-    if (!p) return
-
-    const t = age / PLAYER_FALL_ANIM
-    const scale = Math.max(0.12, 1 - t * 0.86)
-    const fallY = t * t * 190
-    g.save()
-    g.globalAlpha = Math.max(0, 1 - t)
-    g.translate(ps.body.x, ps.body.y + fallY)
-    g.rotate(t * Math.PI * 2.4)
-    g.scale(scale, scale)
-    draw.avatar(g, p, 0, 0, PLAYER_RADIUS)
-    g.restore()
+  pause() {
+    this.ctx.audio.pauseBgm()
   }
 
-  private drawBottomRoster(g: CanvasRenderingContext2D) {
-    const players = this.ctx.players
-    const n = players.length
-    if (n === 0) return
-
-    const gap = 16
-    const maxTotalW = draw.W - 80
-    const cardW = Math.min(240, (maxTotalW - gap * (n - 1)) / n)
-    const totalW = cardW * n + gap * (n - 1)
-    const startX = (draw.W - totalW) / 2
-    const y = 954
-    const h = 104
-
-    players.forEach((p: RosterPlayer, idx: number) => {
-      const ps = this.logic.players[idx]
-      const x = startX + idx * (cardW + gap)
-      const alive = ps?.alive ?? false
-      const sec = ps ? this.logic.survivedSeconds(ps, this.now) : 0
-
-      draw.roundRect(
-        g,
-        x,
-        y,
-        cardW,
-        h,
-        18,
-        alive ? 'rgba(255, 255, 255, 0.94)' : 'rgba(26, 44, 72, 0.64)',
-        alive ? p.hex : 'rgba(255, 255, 255, 0.22)',
-        alive ? 5 : 2,
-      )
-
-      const avatarR = Math.min(26, cardW * 0.14)
-      g.save()
-      if (!alive) g.globalAlpha = 0.5
-      draw.avatar(g, p, x + avatarR + 14, y + h / 2, avatarR)
-      g.restore()
-
-      const textX = x + avatarR * 2 + 24
-      const nameMax = cardW < 190 ? 4 : 6
-      const shortName = p.name.length > nameMax ? `${p.name.slice(0, nameMax)}…` : p.name
-      draw.text(g, shortName, textX, y + 34, 22, alive ? '#1e2c44' : 'rgba(255,255,255,0.75)', 'left', 800)
-
-      const statusText = alive ? `${sec.toFixed(1)} 秒` : `☁️ ${sec.toFixed(1)} 秒`
-      draw.text(g, statusText, textX, y + 70, 22, alive ? '#15994e' : '#ffb4b4', 'left', 800)
-    })
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
   }
-
-  pause() {}
-  resume() {}
 
   onPlayerDisconnected(playerId: string) {
     this.logic.clearInput(playerId)
@@ -566,46 +432,37 @@ class PlatformPerilGame implements MiniGame {
   onPlayerReconnected(playerId: string) {
     const ps = this.logic.players.find((p) => p.id === playerId)
     if (!ps) return
-    if (ps.alive) {
-      this.ctx.sendToPlayers(
-        {
-          prompt: this.alivePrompt(),
-          locked: false,
-          score: `存活 ${this.now.toFixed(1)} 秒`,
-        },
-        [playerId],
-      )
+    if (this.podiumStartAt !== null) {
+      this.ctx.sendToPlayers({ prompt: '🏆 結束！看大螢幕頒獎典禮', locked: true }, [playerId])
+    } else if (ps.alive) {
+      this.ctx.sendToPlayers({ prompt: this.alivePrompt(), locked: false, score: `存活 ${this.now.toFixed(1)} 秒` }, [playerId])
     } else {
       const sec = this.logic.survivedSeconds(ps, this.now).toFixed(1)
-      this.ctx.sendToPlayers(
-        {
-          prompt: '墜入雲海！等待本局結束…',
-          locked: true,
-          score: `淘汰 ${sec} 秒`,
-        },
-        [playerId],
-      )
+      this.ctx.sendToPlayers({ prompt: '掉進岩漿！等待本局結束…', locked: true, score: `淘汰 ${sec} 秒` }, [playerId])
     }
   }
 
   getResult() {
-    if (!this.logic.finished) return null
-    return {
-      scores: this.logic.scores(),
-      details: this.logic.details(),
-    }
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
+    return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
   gameId: '079-platform-peril',
-  thumbnail: '☁️',
+  thumbnail: '🌋',
   instructions: [
-    '9 座彩色浮空平台在雲海中持續滑動，中央主平台初期安全起跳！',
+    '9 座彩色懸浮平台在岩漿上持續滑動、升降，中央主平台初期安全起跳！',
     `滑動搖桿移動，按「跳！」躍起 ${JUMP_DURATION} 秒飛越平台空隙（冷卻 ${JUMP_COOLDOWN} 秒）`,
-    `平台閃爍預警 ${WARNING_DURATION} 秒後會消失 ${GONE_DURATION} 秒再重現；落地沒踩到平台即墜落淘汰！`,
+    `平台閃爍預警 ${WARNING_DURATION} 秒後會掉進岩漿，${GONE_DURATION} 秒後再重現；落地沒踩到平台就掉進岩漿淘汰！`,
     `存活越久越高分，最後倖存者或撐滿 50 秒額外 +${SURVIVOR_BONUS} 分`,
   ],
   controller: { type: 'joystick', actionButton: '跳！' },

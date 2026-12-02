@@ -1,78 +1,58 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
   physics,
+  three,
   type Canvas2D,
   type ControllerState,
   type GameContext,
   type MiniGame,
   type PlayerInput,
-  type RosterPlayer,
 } from '@/sdk'
-import {
-  BOARD_BOTTOM,
-  BOARD_LEFT,
-  BOARD_TOP,
-  COLS,
-  HotFloorLogic,
-  PLAYER_RADIUS,
-  ROWS,
-  SURVIVOR_BONUS,
-  TILE_COUNT,
-  TILE_SIZE,
-  tileIndexAt,
-  tileRect,
-  type StepEvent,
-  type WavePhase,
-} from './logic'
+import { HotFloorLogic, SURVIVOR_BONUS, tileIndexAt, type StepEvent, type WavePhase } from './logic'
+import { buildHotFloorScene, toWorldX, toWorldZ, type HotFloorSceneRefs } from './scene3d'
 
-interface FlyOutFx {
-  player: RosterPlayer
-  x: number
-  y: number
-  vx: number
-  vy: number
-  rot: number
-  vrot: number
-  age: number
-  life: number
-}
-
-interface Spark {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  r: number
-  color: string
-  age: number
-  life: number
-}
-
-interface BumpRing {
-  x: number
-  y: number
-  age: number
-  life: number
-}
-
+const PODIUM_SEC = 3.0
 const SEND_THROTTLE_SEC = 0.4
+const MAX_SPEED = 560 // 與 logic.step 的 steer 上限一致（只用於動畫速度）
+const FLY_LIFE = 1.4
+
+interface FlyOut {
+  x: number
+  y: number
+  z: number
+  vx: number
+  vy: number
+  vz: number
+  spin: number
+  age: number
+}
 
 class HotFloorGame implements MiniGame {
   private logic!: HotFloorLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: HotFloorSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private hud!: Canvas2D
   private stick = new physics.StickState()
+
+  private now = 0
   private started = false
-  private ended = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+  private podiumStartAt: number | null = null
+  private podiumEnded = false
   private animTime = 0
   private shake = 0
 
-  private flyOuts: FlyOutFx[] = []
-  private sparks: Spark[] = []
-  private bumps: BumpRing[] = []
-
+  private flyOuts = new Map<string, FlyOut>()
   private lastSent = new Map<string, number>()
   private lastScoreText = new Map<string, string>()
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -82,8 +62,64 @@ class HotFloorGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
-    this.render()
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x38bdf8,
+      skyBottom: 0xfde7c8,
+      fogColor: 0xfde7c8,
+      fogNear: 70,
+      fogFar: 200,
+      fov: 42,
+    })
+
+    this.scene3d = buildHotFloorScene(
+      this.ctx.players.map((p) => p.id),
+      this.ctx.players.map((p) => p.hex),
+      this.ctx.random,
+    )
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(16, 34, 20)
+    this.engine.sun.target.position.copy(this.scene3d.center)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const ps = this.logic.playerMap.get(p.id)!
+      ch.root.position.set(toWorldX(ps.body.x), 0.2, toWorldZ(ps.body.y))
+      ch.setFacing(0)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+    this.syncFootRings()
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.scene3d.syncTiles(this.logic.tiles, 1, 0)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.scene3d.update(dt, this.preTime, this.logic.tiles)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   private phasePrompt(phase: WavePhase, wave: number): string {
@@ -110,6 +146,8 @@ class HotFloorGame implements MiniGame {
 
   start() {
     this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(140)
     const prompt = this.phasePrompt('rest', 0)
     this.ctx.sendToPlayers({ prompt, locked: false, score: '0.0 秒' })
     for (const p of this.ctx.players) {
@@ -119,43 +157,30 @@ class HotFloorGame implements MiniGame {
   }
 
   onPlayerInput(input: PlayerInput) {
-    if (input.inputType !== 'axis') return
+    if (input.inputType !== 'axis' || this.podiumStartAt !== null) return
     const d = input.inputData ?? {}
     this.stick.set(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
   }
 
   private spawnEliminationFx(playerId: string, x: number, y: number) {
-    const rp = this.ctx.player(playerId)
-    if (rp) {
-      const dir = x < 960 ? -1 : 1
-      this.flyOuts.push({
-        player: rp,
-        x,
-        y,
-        vx: dir * (280 + this.ctx.random() * 240),
-        vy: -(720 + this.ctx.random() * 220),
-        rot: 0,
-        vrot: dir * (7 + this.ctx.random() * 5),
-        age: 0,
-        life: 1.4,
-      })
-    }
-    const colors = ['#ff2a1a', '#ff8811', '#ffd633', '#ffffff']
-    for (let i = 0; i < 20; i++) {
-      const a = this.ctx.random() * Math.PI * 2
-      const sp = 140 + this.ctx.random() * 380
-      this.sparks.push({
-        x,
-        y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 120,
-        r: 6 + this.ctx.random() * 10,
-        color: colors[Math.floor(this.ctx.random() * colors.length)],
-        age: 0,
-        life: 0.45 + this.ctx.random() * 0.45,
-      })
-    }
-    this.shake = Math.min(18, this.shake + 12)
+    const wx = toWorldX(x)
+    const wz = toWorldZ(y)
+    // 被燙飛：往場外方向彈飛＋旋轉
+    const dir = wx < 0 ? -1 : 1
+    this.flyOuts.set(playerId, {
+      x: wx,
+      y: 0.2,
+      z: wz,
+      vx: dir * (4 + this.ctx.random() * 3),
+      vy: 11 + this.ctx.random() * 3,
+      vz: (this.ctx.random() - 0.5) * 4,
+      spin: dir * (7 + this.ctx.random() * 5),
+      age: 0,
+    })
+    this.particles.spawnSparks(wx, 0.8, wz, 0xff6a00, 14)
+    this.particles.spawnSparks(wx, 0.8, wz, 0xffd633, 8)
+    this.scene3d.steamBurst(wx, wz, 14)
+    this.shake = Math.min(0.5, this.shake + 0.32)
   }
 
   private handleEvents(events: StepEvent[]) {
@@ -166,7 +191,12 @@ class HotFloorGame implements MiniGame {
           this.ctx.audio.beep(660, 0.08, 'triangle', 0.16)
         } else if (ev.phase === 'lava') {
           this.ctx.audio.whoosh()
-          this.shake = Math.max(this.shake, 7)
+          this.shake = Math.max(this.shake, 0.2)
+          // 熔岩噴發瞬間每格噴一團熱氣
+          for (const idx of this.logic.lavaTiles) {
+            const c = this.scene3d.tileCenter(idx)
+            this.scene3d.steamBurst(c.x, c.z, 3)
+          }
         } else {
           this.ctx.audio.success()
         }
@@ -177,336 +207,226 @@ class HotFloorGame implements MiniGame {
         const sec = this.logic.survivalSeconds(ev.playerId)
         const scoreText = `${sec.toFixed(1)} 秒`
         this.lastScoreText.set(ev.playerId, scoreText)
-        this.sendPlayerState(
-          ev.playerId,
-          { prompt: '🔥 你被燙飛淘汰了！觀戰中…', locked: true, score: scoreText },
-          true,
-        )
+        this.sendPlayerState(ev.playerId, { prompt: '🔥 你被燙飛淘汰了！觀戰中…', locked: true, score: scoreText }, true)
       } else if (ev.type === 'bump' && ev.x !== undefined && ev.y !== undefined) {
-        this.bumps.push({ x: ev.x, y: ev.y, age: 0, life: 0.25 })
+        this.particles.spawnSparks(toWorldX(ev.x), 0.9, toWorldZ(ev.y), 0xffffff, 5)
         this.ctx.audio.beep(260, 0.04, 'sine', 0.1)
       }
     }
   }
 
   update(dt: number, now: number) {
-    const safeDt = Math.max(0, Math.min(dt, 0.1))
+    this.now = now
+    const safeDt = Math.max(0, Math.min(dt, 0.05))
     this.animTime += safeDt
 
-    if (this.started && !this.logic.finished) {
-      const events = this.logic.step(safeDt, now, (id) => this.stick.get(id))
-      this.handleEvents(events)
+    if (this.started && this.podiumStartAt === null) {
+      if (!this.logic.finished) {
+        const events = this.logic.step(Math.min(dt, 0.1), now, (id) => this.stick.get(id))
+        this.handleEvents(events)
 
-      // 節流更新存活玩家的即時秒數到手機
-      for (const p of this.logic.alivePlayers) {
-        const text = `${this.logic.survivalSeconds(p.id).toFixed(1)} 秒`
-        if (text !== this.lastScoreText.get(p.id) && now - (this.lastSent.get(p.id) ?? -1) >= 0.5) {
-          this.lastScoreText.set(p.id, text)
-          this.sendPlayerState(p.id, { score: text })
+        for (const p of this.logic.alivePlayers) {
+          const text = `${this.logic.survivalSeconds(p.id).toFixed(1)} 秒`
+          if (text !== this.lastScoreText.get(p.id) && now - (this.lastSent.get(p.id) ?? -1) >= 0.5) {
+            this.lastScoreText.set(p.id, text)
+            this.sendPlayerState(p.id, { score: text })
+          }
         }
       }
 
-      if (this.logic.finished && !this.ended) {
-        this.ended = true
+      if (this.logic.finished) {
+        this.enterPodium(now)
+      } else {
+        const warnRatio =
+          this.logic.phase === 'warn' && this.logic.phaseDuration > 0
+            ? Math.max(0, Math.min(1, this.logic.phaseRemaining / this.logic.phaseDuration))
+            : 1
+        this.scene3d.syncTiles(this.logic.tiles, warnRatio, this.animTime)
+        this.syncCharacters(safeDt)
+        this.syncFootRings()
+        this.scene3d.update(safeDt, this.animTime, this.logic.tiles)
+        this.particles.update(safeDt)
+        this.updatePlayCamera(safeDt)
+      }
+    } else if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      this.scene3d.update(safeDt, this.animTime, this.logic.tiles)
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC && !this.podiumEnded) {
+        this.podiumEnded = true
         this.ctx.end()
       }
+    } else {
+      this.chars.forEach((ch) => ch.update(0))
     }
 
-    // 更新視覺特效
-    this.shake = Math.max(0, this.shake - safeDt * 32)
-    for (const f of this.flyOuts) {
-      f.age += safeDt
-      f.vy += 1800 * safeDt
-      f.x += f.vx * safeDt
-      f.y += f.vy * safeDt
-      f.rot += f.vrot * safeDt
-    }
-    this.flyOuts = this.flyOuts.filter((f) => f.age < f.life)
-
-    for (const s of this.sparks) {
-      s.age += safeDt
-      s.vy += 520 * safeDt
-      s.x += s.vx * safeDt
-      s.y += s.vy * safeDt
-    }
-    this.sparks = this.sparks.filter((s) => s.age < s.life)
-
-    for (const b of this.bumps) b.age += safeDt
-    this.bumps = this.bumps.filter((b) => b.age < b.life)
-
-    this.render()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private renderBoard(g: CanvasRenderingContext2D) {
-    const boardW = COLS * TILE_SIZE
-    const boardH = ROWS * TILE_SIZE
-
-    // 外框發光與火山岩底座
-    const glowColor = this.logic.phase === 'lava' ? 'rgba(255,60,20,0.45)' : 'rgba(255,165,40,0.22)'
-    draw.roundRect(g, BOARD_LEFT - 24, BOARD_TOP - 24, boardW + 48, boardH + 48, 30, '#2a2234', glowColor, 10)
-    draw.roundRect(g, BOARD_LEFT - 14, BOARD_TOP - 14, boardW + 28, boardH + 28, 22, '#3d334c', '#5c4e70', 4)
-
-    const t = this.animTime
-    const warnRatio =
-      this.logic.phase === 'warn' && this.logic.phaseDuration > 0
-        ? Math.max(0, Math.min(1, this.logic.phaseRemaining / this.logic.phaseDuration))
-        : 0
-
-    for (let i = 0; i < TILE_COUNT; i++) {
-      const rect = tileRect(i)
-      const state = this.logic.tiles[i]
-      const pad = 7
-      const tx = rect.x + pad
-      const ty = rect.y + pad
-      const tw = rect.w - pad * 2
-      const th = rect.h - pad * 2
-
-      if (state === 'safe') {
-        const checker = (rect.col + rect.row) % 2 === 0
-        const fill = checker ? '#eef3f9' : '#dde7f2'
-        draw.roundRect(g, tx, ty, tw, th, 16, fill, '#b8c8dc', 3)
-        // 石板微光高光
-        draw.roundRect(g, tx + 10, ty + 10, tw - 20, th - 20, 10, 'rgba(255,255,255,0.35)')
-      } else if (state === 'warn') {
-        // 預警越接近噴發閃爍越急促
-        const freq = 8 + (1 - warnRatio) * 18
-        const flash = 0.5 + 0.5 * Math.sin(t * freq + i * 0.4)
-        const fill = flash > 0.5 ? '#ffca2c' : '#ff8c1a'
-        draw.roundRect(g, tx, ty, tw, th, 16, fill, '#fff3b0', 5)
-
-        // 收縮的危險框提示倒數
-        const inset = 12 + (1 - warnRatio) * 34
-        draw.roundRect(
-          g,
-          tx + inset,
-          ty + inset,
-          Math.max(24, tw - inset * 2),
-          Math.max(24, th - inset * 2),
-          10,
-          'rgba(255,40,0,0.2)',
-          '#b82500',
-          4,
-        )
-
-        g.font = `${Math.round(52 + flash * 10)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`
-        g.textAlign = 'center'
-        g.textBaseline = 'middle'
-        g.fillText('⚠️', rect.cx, rect.cy)
-      } else {
-        // 滾燙熔岩
-        const pulse = 0.5 + 0.5 * Math.sin(t * 14 + i * 1.1)
-        const fill = pulse > 0.5 ? '#ff2a1a' : '#e61e0e'
-        draw.roundRect(g, tx, ty, tw, th, 16, fill, '#ffbe3d', 5)
-
-        // 動態岩漿氣泡
-        for (let b = 0; b < 3; b++) {
-          const phase = (t * 1.9 + i * 0.37 + b * 0.33) % 1
-          const bx = tx + 34 + ((i * 53 + b * 71) % (tw - 68))
-          const by = ty + 34 + ((i * 29 + b * 47) % (th - 68))
-          const br = 8 + Math.sin(phase * Math.PI) * 18
-          g.beginPath()
-          g.arc(bx, by, br, 0, Math.PI * 2)
-          g.fillStyle = b === 0 ? 'rgba(255,235,110,0.75)' : 'rgba(255,155,30,0.65)'
-          g.fill()
+  private syncCharacters(dt: number) {
+    for (const ps of this.logic.players) {
+      const ch = this.chars.get(ps.id)
+      if (!ch) continue
+      if (ps.alive) {
+        // 腳底 = 邏輯判定點（格子判定看玩家中心落在哪一格）
+        ch.root.position.set(toWorldX(ps.body.x), 0.2, toWorldZ(ps.body.y))
+        const sp = Math.hypot(ps.body.vx, ps.body.vy)
+        const onWarn = this.logic.tiles[tileIndexAt(ps.body.x, ps.body.y)] === 'warn'
+        if (sp > 40) {
+          ch.setFacing(Math.atan2(ps.body.vx, ps.body.vy))
+          ch.setAnimation('run', 0.7 + (sp / MAX_SPEED) * 1.1)
+        } else {
+          ch.setAnimation(onWarn ? 'hit' : 'idle', 1)
         }
-
-        g.font = '46px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
-        g.textAlign = 'center'
-        g.textBaseline = 'middle'
-        g.fillText('🔥', rect.cx, rect.cy)
+        ch.update(dt)
+        continue
       }
+      const f = this.flyOuts.get(ps.id)
+      if (!f) {
+        ch.root.visible = false
+        continue
+      }
+      f.age += dt
+      f.vy -= 22 * dt
+      f.x += f.vx * dt
+      f.y += f.vy * dt
+      f.z += f.vz * dt
+      ch.root.position.set(f.x, f.y, f.z)
+      ch.root.rotation.z += f.spin * dt
+      ch.setAnimation('fall', 1.4)
+      ch.root.visible = f.age < FLY_LIFE
+      ch.update(dt)
     }
   }
 
-  private renderPlayers(g: CanvasRenderingContext2D) {
-    const t = this.animTime
-    for (const p of this.logic.players) {
-      if (!p.alive) continue
-      const rp = this.ctx.player(p.id)
-      if (!rp) continue
-      const { x, y, vx, vy } = p.body
-
-      // 腳下陰影
-      g.beginPath()
-      g.ellipse(x, y + PLAYER_RADIUS * 0.78, PLAYER_RADIUS * 0.85, PLAYER_RADIUS * 0.36, 0, 0, Math.PI * 2)
-      g.fillStyle = 'rgba(0,0,0,0.32)'
-      g.fill()
-
-      // 站在預警格上時顯示急促警示圈
-      const tile = tileIndexAt(x, y)
-      if (this.logic.tiles[tile] === 'warn') {
-        const ringR = PLAYER_RADIUS + 10 + Math.sin(t * 22) * 5
-        g.beginPath()
-        g.arc(x, y, ringR, 0, Math.PI * 2)
-        g.strokeStyle = '#ff2a1a'
-        g.lineWidth = 6
-        g.stroke()
+  private syncFootRings() {
+    this.scene3d.footRings.forEach((ring, id) => {
+      const ps = this.logic.playerMap.get(id)
+      if (!ps || !ps.alive || this.podiumStartAt !== null) {
+        ring.mesh.visible = false
+        return
       }
-
-      // 移動彈跳感
-      const speed = Math.hypot(vx, vy)
-      const hop = speed > 40 ? Math.abs(Math.sin(t * 16)) * 6 : 0
-      draw.avatar(g, rp, x, y - hop, PLAYER_RADIUS)
-
-      // 玩家名稱膠囊
-      const labelW = Math.min(130, Math.max(66, rp.name.length * 20 + 22))
-      draw.roundRect(g, x - labelW / 2, y + PLAYER_RADIUS + 6, labelW, 26, 13, 'rgba(24,14,36,0.82)', rp.hex, 2)
-      draw.text(g, rp.name, x, y + PLAYER_RADIUS + 19, 17, '#ffffff', 'center', 700)
-    }
-
-    // 燙飛出場特效
-    for (const f of this.flyOuts) {
-      const alpha = Math.max(0, 1 - f.age / f.life)
-      g.save()
-      g.globalAlpha = alpha
-      g.translate(f.x, f.y)
-      g.rotate(f.rot)
-      draw.avatar(g, f.player, 0, 0, PLAYER_RADIUS * 1.08)
-      g.font = '34px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillText('🔥', 0, PLAYER_RADIUS * 0.75)
-      g.restore()
-    }
-
-    // 碰撞波紋
-    for (const b of this.bumps) {
-      const p = b.age / b.life
-      g.save()
-      g.globalAlpha = 1 - p
-      g.beginPath()
-      g.arc(b.x, b.y, 16 + p * 44, 0, Math.PI * 2)
-      g.strokeStyle = '#ffffff'
-      g.lineWidth = 5
-      g.stroke()
-      g.restore()
-    }
-
-    // 火星粒子
-    for (const s of this.sparks) {
-      const alpha = Math.max(0, 1 - s.age / s.life)
-      g.save()
-      g.globalAlpha = alpha
-      g.beginPath()
-      g.arc(s.x, s.y, s.r * (1 - (s.age / s.life) * 0.5), 0, Math.PI * 2)
-      g.fillStyle = s.color
-      g.fill()
-      g.restore()
-    }
-  }
-
-  private renderSideCards(g: CanvasRenderingContext2D) {
-    const n = this.ctx.players.length
-    const leftCount = Math.ceil(n / 2)
-    const panelW = 274
-    const topY = BOARD_TOP
-    const totalH = BOARD_BOTTOM - BOARD_TOP
-
-    this.ctx.players.forEach((rp, i) => {
-      const ps = this.logic.playerMap.get(rp.id)
-      if (!ps) return
-      const side = i < leftCount ? 0 : 1
-      const idx = side ? i - leftCount : i
-      const count = side ? n - leftCount : leftCount
-      const slotH = Math.min(200, totalH / Math.max(1, count))
-      const x = side === 0 ? 28 : 1920 - 28 - panelW
-      const y = topY + idx * slotH + 6
-      const cardH = slotH - 12
-
-      const bg = ps.alive ? 'rgba(255,255,255,0.95)' : 'rgba(42,30,52,0.78)'
-      const border = ps.alive ? rp.hex : 'rgba(255,255,255,0.2)'
-      draw.roundRect(g, x, y, panelW, cardH, 20, bg, border, ps.alive ? 5 : 3)
-
-      const avR = Math.min(30, cardH * 0.22)
-      g.save()
-      if (!ps.alive) g.globalAlpha = 0.5
-      draw.avatar(g, rp, x + avR + 18, y + cardH * 0.38, avR)
-      g.restore()
-
-      const nameColor = ps.alive ? '#2b163d' : 'rgba(255,255,255,0.55)'
-      draw.text(g, rp.name, x + avR * 2 + 28, y + cardH * 0.34, Math.min(26, cardH * 0.19), nameColor, 'left', 800)
-
-      const sec = this.logic.survivalSeconds(rp.id)
-      const statusText = ps.alive ? `✅ ${sec.toFixed(1)}s` : `🔥 ${sec.toFixed(1)}s 淘汰`
-      const statusColor = ps.alive ? '#1e8e4e' : '#ff6b57'
-      draw.text(g, statusText, x + avR * 2 + 28, y + cardH * 0.68, Math.min(23, cardH * 0.17), statusColor, 'left', 800)
+      ring.mesh.visible = true
+      ring.mesh.position.set(toWorldX(ps.body.x), 0.215, toWorldZ(ps.body.y))
+      const onWarn = this.logic.tiles[tileIndexAt(ps.body.x, ps.body.y)] === 'warn'
+      if (onWarn) {
+        const pulse = 0.5 + 0.5 * Math.sin(this.animTime * 22)
+        ring.mat.color.setHex(0xff2a1a)
+        ring.mesh.scale.setScalar(1.15 + pulse * 0.25)
+        ring.mat.opacity = 0.95
+      } else {
+        ring.mat.color.copy(ring.base)
+        ring.mesh.scale.setScalar(1)
+        ring.mat.opacity = 0.8
+      }
     })
   }
 
-  private renderHud(g: CanvasRenderingContext2D) {
-    const remaining = Math.max(0, this.ctx.duration - this.logic.now)
-    draw.timerBar(g, remaining, this.ctx.duration)
+  private enterPodium(now: number) {
+    if (this.podiumStartAt !== null) return
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 結束！看大螢幕頒獎典禮', locked: true })
+    this.syncFootRings()
+    this.chars.forEach((ch) => {
+      ch.root.visible = true
+      ch.root.rotation.set(0, 0, 0)
+    })
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
 
-    // 左上標題 + 波次
-    draw.text(g, '🔥 熱地板跳跳', 36, 48, 38, '#fff5e4', 'left', 900)
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 6)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.shake = Math.max(0, this.shake - dt * 1.2)
+    const sx = this.shake > 0.01 ? Math.sin(this.animTime * 90) * this.shake : 0
+    const sy = this.shake > 0.01 ? Math.cos(this.animTime * 113) * this.shake : 0
+    this.engine.camera.position.set(this.camPos.x + sx, this.camPos.y + sy, this.camPos.z)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    if (this.podiumStartAt !== null) {
+      return three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    }
+    const stats: Record<string, string> = {}
+    for (const p of this.logic.players) {
+      const sec = this.logic.survivalSeconds(p.id).toFixed(1)
+      stats[p.id] = p.alive ? `✅ ${sec}s` : `🔥 ${sec}s 淘汰`
+    }
+    return three.rankByScores(this.ctx.players, this.logic.scores(), stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '熱地板跳跳頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.logic.now), this.ctx.duration)
+
+    // 左上：標題＋波次＋存活人數
+    draw.roundRect(g, 24, 20, 600, 54, 27, 'rgba(42,22,52,0.8)', '#ff9e2c', 3)
+    draw.text(g, '🔥 熱地板跳跳', 48, 47, 28, '#fff5e4', 'left', 900)
     const waveLabel = this.logic.wave > 0 ? `第 ${this.logic.wave} 波` : '準備開始'
-    draw.roundRect(g, 330, 24, 152, 46, 23, 'rgba(255,140,26,0.25)', '#ff9e2c', 3)
-    draw.text(g, waveLabel, 406, 47, 26, '#ffd66b', 'center', 800)
+    draw.text(g, waveLabel, 330, 47, 24, '#ffd66b', 'center', 800)
+    draw.text(g, `存活 ${this.logic.aliveCount} / ${this.logic.players.length}`, 604, 47, 24, '#8affbe', 'right', 800)
 
-    // 右上存活人數與安全格提示
-    const alive = this.logic.aliveCount
-    const total = this.logic.players.length
-    draw.roundRect(g, 1340, 24, 210, 46, 23, 'rgba(61,220,132,0.2)', '#3ddc84', 3)
-    draw.text(g, `存活 ${alive} / ${total} 人`, 1445, 47, 25, '#8affbe', 'center', 800)
-
-    let phaseText = '安全休息中'
-    let phaseBg = 'rgba(255,255,255,0.12)'
-    let phaseBorder = 'rgba(255,255,255,0.35)'
-    let phaseColor = '#ffffff'
+    // 計時條下方：目前階段
+    let phaseText = '😌 安全休息中'
+    let phaseBg = 'rgba(15,23,42,0.72)'
+    let phaseBorder = '#5eead4'
+    let phaseColor = '#ccfbf1'
     if (this.logic.phase === 'warn') {
-      phaseText = `⚠️ 安全格 ${this.logic.safeTileCount} 格`
-      phaseBg = 'rgba(255,193,46,0.25)'
+      phaseText = `⚠️ 快跑！安全格剩 ${this.logic.safeTileCount} 格`
+      phaseBg = 'rgba(80,40,0,0.82)'
       phaseBorder = '#ffc12e'
       phaseColor = '#ffe484'
     } else if (this.logic.phase === 'lava') {
-      phaseText = `🔥 熔岩噴發中！`
-      phaseBg = 'rgba(255,42,26,0.3)'
+      phaseText = '🔥 熔岩噴發中！'
+      phaseBg = 'rgba(90,10,0,0.82)'
       phaseBorder = '#ff4d4d'
       phaseColor = '#ffb3aa'
     }
-    draw.roundRect(g, 1570, 24, 314, 46, 23, phaseBg, phaseBorder, 3)
-    draw.text(g, phaseText, 1727, 47, 25, phaseColor, 'center', 800)
+    draw.roundRect(g, 700, 80, 520, 50, 25, phaseBg, phaseBorder, 3)
+    draw.text(g, phaseText, 960, 106, 26, phaseColor, 'center', 800)
 
-    // 底部簡短規則提示
-    draw.text(
-      g,
-      `最後倖存者額外 +${SURVIVOR_BONUS} 分！小心推擠別被撞進熔岩`,
-      960,
-      1048,
-      24,
-      'rgba(255,235,210,0.75)',
-      'center',
-      700,
-    )
+    // 底部規則提示（排名列上方）
+    draw.roundRect(g, 560, 930, 800, 44, 22, 'rgba(15,23,42,0.6)')
+    draw.text(g, `最後倖存者額外 +${SURVIVOR_BONUS} 分！小心推擠別被撞進熔岩`, 960, 953, 23, 'rgba(255,235,210,0.95)', 'center', 700)
+
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#341638', '#17091f')
-
-    // 淡淡背景火山光暈
-    const grad = g.createRadialGradient(960, 590, 120, 960, 590, 820)
-    grad.addColorStop(0, this.logic.phase === 'lava' ? 'rgba(255,60,20,0.24)' : 'rgba(255,140,40,0.12)')
-    grad.addColorStop(1, 'rgba(0,0,0,0)')
-    g.fillStyle = grad
-    g.fillRect(0, 0, draw.W, draw.H)
-
-    g.save()
-    if (this.shake > 0.2) {
-      const sx = (this.ctx.random() - 0.5) * this.shake * 2
-      const sy = (this.ctx.random() - 0.5) * this.shake * 2
-      g.translate(sx, sy)
-    }
-    this.renderBoard(g)
-    this.renderPlayers(g)
-    g.restore()
-
-    this.renderSideCards(g)
-    this.renderHud(g)
+  pause() {
+    this.ctx.audio.pauseBgm()
   }
 
-  pause() {}
-  resume() {}
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
+  }
 
   onPlayerDisconnected(playerId: string) {
     this.stick.clear(playerId)
@@ -516,33 +436,31 @@ class HotFloorGame implements MiniGame {
     const ps = this.logic.playerMap.get(playerId)
     if (!ps) return
     const sec = this.logic.survivalSeconds(playerId)
-    if (ps.alive) {
+    if (this.podiumStartAt !== null) {
+      this.sendPlayerState(playerId, { prompt: '🏆 結束！看大螢幕頒獎典禮', locked: true, score: `${sec.toFixed(1)} 秒` }, true)
+    } else if (ps.alive) {
       this.sendPlayerState(
         playerId,
         { prompt: this.phasePrompt(this.logic.phase, this.logic.wave), locked: false, score: `${sec.toFixed(1)} 秒` },
         true,
       )
     } else {
-      this.sendPlayerState(
-        playerId,
-        { prompt: '🔥 你被燙飛淘汰了！觀戰中…', locked: true, score: `${sec.toFixed(1)} 秒` },
-        true,
-      )
+      this.sendPlayerState(playerId, { prompt: '🔥 你被燙飛淘汰了！觀戰中…', locked: true, score: `${sec.toFixed(1)} 秒` }, true)
     }
   }
 
   getResult() {
-    if (!this.logic.finished) return null
-    return {
-      scores: this.logic.scores(),
-      details: this.logic.details(),
-    }
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
+    return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
   destroy() {
-    this.flyOuts = []
-    this.sparks = []
-    this.bumps = []
+    this.destroyed = true
+    this.flyOuts.clear()
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
   }
 }
 
@@ -550,9 +468,9 @@ export default defineGame({
   gameId: '062-hot-floor',
   thumbnail: '🔥',
   instructions: [
-    '用手機搖桿在 6×4 熔岩機關地板上自由移動，大家可互相輕微推擠卡位',
-    '每波會有越來越多地板先亮黃橘色閃爍預警，接著變為滾燙紅熔岩，踩在上面會被燙飛淘汰！',
-    `存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者額外 +${SURVIVOR_BONUS} 分！`,
+    '用手機搖桿在 6×4 機關地板上自由移動，大家可互相輕微推擠卡位',
+    '每波會有越來越多地板先閃爍變黃橘色預警，接著變成發紅光、冒熱氣的燙地板，踩在上面會被燙飛淘汰！',
+    `藍綠色是安全格。存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者額外 +${SURVIVOR_BONUS} 分！`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },
