@@ -1,66 +1,61 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
+  three,
   type Canvas2D,
   type GameContext,
   type MiniGame,
   type PlayerInput,
-  type RosterPlayer,
 } from '@/sdk'
+import { BASE_SCROLL_SPEED, BOULDER_CY, BoulderEscapeLogic, SURVIVOR_BONUS } from './logic'
 import {
-  BASE_SCROLL_SPEED,
-  BOULDER_CY,
-  BOULDER_RADIUS,
-  BoulderEscapeLogic,
-  LANE_COUNT,
-  LANE_H,
-  PLAYER_RADIUS,
-  SURVIVOR_BONUS,
-  TRACK_BOTTOM,
-  TRACK_H,
-  TRACK_TOP,
-  type PlayerState,
-  type TrackItem,
-} from './logic'
-
-interface DustParticle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  r: number
-  alpha: number
-  life: number
-  maxLife: number
-  color: string
-}
-
-interface RingFx {
-  x: number
-  y: number
-  at: number
-  color: string
-  maxR: number
-}
+  BOULDER_R_W,
+  buildBoulderEscapeScene,
+  toWorldX,
+  toWorldZ,
+  WORLD_SCALE,
+  type BoulderEscapeSceneRefs,
+} from './scene3d'
 
 const SCORE_SYNC_INTERVAL = 0.5
-const CRUSH_ANIM_DURATION = 0.75
+const PODIUM_SEC = 3.0
+const END_HOLD_SEC = 1.2
 
 class BoulderEscapeGame implements MiniGame {
   private logic!: BoulderEscapeLogic
-  private c!: Canvas2D
-  private started = false
-  private now = 0
+  private engine!: three.PartyThreeEngine
+  private scene3d!: BoulderEscapeSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private facing = new Map<string, number>()
+  /** 被碾扁的角色：跟著路面往後流動 */
+  private flattened = new Map<string, { x: number; z: number; age: number }>()
+  private itemObjs = new Map<number, THREE.Object3D>()
+  private hud!: Canvas2D
 
-  private dust: DustParticle[] = []
-  private rings: RingFx[] = []
-  private dustSpawnAcc = 0
+  private started = false
+  private destroyed = false
+  private now = 0
+  private preTime = 0
+  private preLastMs = 0
+  private endedAt: number | null = null
+  private podiumStartAt: number | null = null
+  private endCalled = false
   private shakeBoost = 0
+  private dustAcc = 0
+  private lastScroll = 0
 
   private lastScoreSync = -1
   private lastHitSound = -1
   private lastMudSound = -1
   private lastBoostSound = -1
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private tmpV = new THREE.Vector3()
+  private tmpA = new THREE.Vector3()
+  private tmpB = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -70,723 +65,412 @@ class BoulderEscapeGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
-    this.dust = []
-    this.rings = []
-    this.dustSpawnAcc = 0
-    this.shakeBoost = 0
-    this.render()
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x4dabf7,
+      skyBottom: 0xfff3e0,
+      fogColor: 0xfde9d0,
+      fogNear: 55,
+      fogFar: 150,
+      fov: 42,
+    })
+    this.scene3d = buildBoulderEscapeScene(this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(-14, 34, 10)
+    this.engine.sun.target.position.set(0, 0, 0)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const ps = this.logic.players[i]
+      if (ps) ch.root.position.set(toWorldX(ps.body.y), 0, toWorldZ(ps.body.x))
+      ch.setFacing(Math.PI) // 面向前方（-Z）
+      this.facing.set(p.id, Math.PI)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.syncItems()
+    this.syncBoulder()
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   private alivePrompt() {
-    return '往右推搖桿狂奔並上下閃避木箱與泥潭，踩金色箭頭加速！'
+    return '往上推搖桿往前狂奔、左右閃避樹樁岩石與泥潭，踩金色箭頭加速！'
   }
 
   start() {
     this.started = true
     this.lastScoreSync = 0
-    this.ctx.sendToPlayers({
-      prompt: this.alivePrompt(),
-      locked: false,
-      score: '存活 0.0 秒',
-    })
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(140)
+    this.ctx.sendToPlayers({ prompt: this.alivePrompt(), locked: false, score: '存活 0.0 秒' })
   }
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'axis') return
     const d = input.inputData ?? {}
-    this.logic.setInput(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
+    const sx = Number(d.x) || 0
+    const sy = Number(d.y) || 0
+    // 3D 鏡頭在後方：搖桿「上」= 往前（logic 的 +x），搖桿「右」= 畫面右（logic 的 +y 車道）
+    // logic 使用 physics.steer（stickY 往上為正、套用時取負），所以車道方向傳入 -sx
+    this.logic.setInput(input.playerId, sy, -sx)
   }
 
   update(dt: number, now: number) {
     this.now = now
-    const clampedDt = Math.min(Math.max(dt, 0), 0.05)
-
-    this.shakeBoost = Math.max(0, this.shakeBoost - clampedDt * 2.8)
+    const fxDt = Math.min(Math.max(dt, 0), 0.05)
+    this.shakeBoost = Math.max(0, this.shakeBoost - fxDt * 2.8)
 
     if (this.started && !this.logic.finished) {
-      const events = this.logic.step(clampedDt, now)
+      const events = this.logic.step(fxDt, now)
 
-      // 持續從巨石前沿噴出滾動煙塵
-      this.dustSpawnAcc += clampedDt * (18 + (this.logic.scrollSpeed(now) - BASE_SCROLL_SPEED) * 0.06)
-      while (this.dustSpawnAcc >= 1) {
-        this.dustSpawnAcc -= 1
-        this.spawnBoulderDust()
-      }
-
-      // 加速事件特效與音效
       for (const b of events.boosted) {
-        this.rings.push({ x: b.x, y: b.y, at: now, color: '#ffe066', maxR: 72 })
-        this.spawnBurst(b.x, b.y, '#ffd43b', 10, 260)
+        this.particles.spawnSparks(toWorldX(b.y), 0.6, toWorldZ(b.x), 0xffd43b, 10)
         if (now - this.lastBoostSound >= 0.08) {
           this.lastBoostSound = now
           this.ctx.audio.beep(780, 0.1, 'triangle', 0.18)
           this.ctx.audio.whoosh()
         }
       }
-
-      // 踩入泥潭事件特效與音效
       for (const m of events.mudEntered) {
-        this.spawnBurst(m.x, m.y, '#6e4726', 8, 170)
+        this.particles.spawnDust(toWorldX(m.y), 0.05, toWorldZ(m.x), 4)
         if (now - this.lastMudSound >= 0.14) {
           this.lastMudSound = now
           this.ctx.audio.beep(180, 0.09, 'sine', 0.14)
         }
       }
-
-      // 撞木箱與玩家互擠音效節流
-      let playHit = false
+      let playHit = events.crateHits.length > 0
       for (const col of events.collisions) {
         if (col.impact > 75) {
-          this.rings.push({ x: col.x, y: col.y, at: now, color: '#fff3bf', maxR: 48 })
+          this.particles.spawnSparks(toWorldX(col.y), 1.0, toWorldZ(col.x), 0xfff3bf, 4)
           playHit = true
         }
-      }
-      if (events.crateHits.length > 0) {
-        playHit = true
       }
       if (playHit && now - this.lastHitSound >= 0.12) {
         this.lastHitSound = now
         this.ctx.audio.hit()
       }
-
-      // 淘汰玩家：強化震動、爆煙塵、音效與立刻通知手機
       for (const pid of events.eliminated) {
         this.shakeBoost = 1
         this.ctx.audio.fail()
         const ps = this.logic.players.find((p) => p.id === pid)
-        const roster = this.ctx.player(pid)
+        const rp = this.ctx.player(pid)
         if (ps) {
-          this.rings.push({ x: ps.body.x, y: ps.body.y, at: now, color: '#ff6b6b', maxR: 88 })
-          this.spawnBurst(ps.body.x, ps.body.y, roster?.hex ?? '#ff8787', 14, 340)
-          this.spawnBurst(ps.body.x, ps.body.y, '#c99768', 12, 260)
+          const x = toWorldX(ps.body.y)
+          const z = toWorldZ(ps.body.x)
+          this.flattened.set(pid, { x, z, age: 0 })
+          this.particles.spawnSparks(x, 0.8, z, rp ? new THREE.Color(rp.hex).getHex() : 0xff8787, 14)
+          this.particles.spawnDust(x, 0.1, z, 8)
         }
         const sec = ps ? this.logic.survivedSeconds(ps, now).toFixed(1) : '0.0'
-        this.ctx.sendToPlayers(
-          {
-            prompt: '被巨石碾過了！等待本局結束…',
-            locked: true,
-            score: `淘汰 ${sec} 秒`,
-          },
-          [pid],
-        )
+        this.ctx.sendToPlayers({ prompt: '被巨石碾過了！等待本局結束…', locked: true, score: `淘汰 ${sec} 秒` }, [pid])
       }
-
-      // 加速中的玩家產生金色尾跡粒子
-      for (const p of this.logic.players) {
-        if (p.alive && p.boostTimer > 0 && this.ctx.random() < 0.65) {
-          this.dust.push({
-            x: p.body.x - PLAYER_RADIUS * 0.8,
-            y: p.body.y + (this.ctx.random() - 0.5) * 26,
-            vx: -(180 + this.ctx.random() * 140),
-            vy: (this.ctx.random() - 0.5) * 60,
-            r: 5 + this.ctx.random() * 6,
-            alpha: 0.85,
-            life: 0,
-            maxLife: 0.28 + this.ctx.random() * 0.16,
-            color: '#ffe066',
-          })
-        }
-      }
-
-      // 存活玩家定期節流同步手機狀態（>= 300ms）
       if (!events.justFinished && now - this.lastScoreSync >= SCORE_SYNC_INTERVAL) {
         this.lastScoreSync = now
         const aliveIds = this.logic.players.filter((p) => p.alive).map((p) => p.id)
-        if (aliveIds.length > 0) {
-          this.ctx.sendToPlayers({ score: `存活 ${now.toFixed(1)} 秒` }, aliveIds)
-        }
+        if (aliveIds.length > 0) this.ctx.sendToPlayers({ score: `存活 ${now.toFixed(1)} 秒` }, aliveIds)
       }
+      if (events.justFinished) this.ctx.audio.success()
+    }
 
-      if (events.justFinished) {
-        this.ctx.audio.success()
+    if (this.started && this.logic.finished && this.endedAt === null) this.endedAt = now
+    if (this.endedAt !== null && this.podiumStartAt === null && now - this.endedAt >= END_HOLD_SEC) {
+      this.enterPodium(now)
+    }
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.podium.updateCamera(this.engine.camera, fxDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(fxDt))
+      this.particles.update(fxDt)
+      if (elapsed >= PODIUM_SEC && !this.endCalled) {
+        this.endCalled = true
         this.ctx.end()
       }
+    } else if (this.started) {
+      // 路面流動量 = logic 實際捲動距離
+      const dScroll = this.logic.scrollOffset - this.lastScroll
+      this.lastScroll = this.logic.scrollOffset
+      this.scene3d.scrollDecor(dScroll * WORLD_SCALE)
+      this.syncItems()
+      this.syncBoulder()
+      this.syncCharacters(fxDt, dScroll * WORLD_SCALE)
+      if (!this.logic.finished) this.emitDust(fxDt)
+      this.updatePlayCamera(fxDt)
+      this.particles.update(fxDt)
+    } else {
+      this.chars.forEach((ch) => ch.update(0))
     }
 
-    // 更新粒子與光環
-    for (let i = this.dust.length - 1; i >= 0; i--) {
-      const d = this.dust[i]
-      d.life += clampedDt
-      if (d.life >= d.maxLife) {
-        this.dust.splice(i, 1)
-        continue
+    this.engine.render()
+    this.renderHud()
+  }
+
+  /** logic 物件 ↔ 3D 物件（依 id 建立、移動、移除） */
+  private syncItems() {
+    const seen = new Set<number>()
+    for (const item of this.logic.items) {
+      seen.add(item.id)
+      let obj = this.itemObjs.get(item.id)
+      if (!obj) {
+        obj = this.scene3d.createItem(item)
+        this.itemObjs.set(item.id, obj)
       }
-      d.x += d.vx * clampedDt
-      d.y += d.vy * clampedDt
-      d.r += clampedDt * 18
+      obj.position.set(toWorldX(item.y + item.h / 2), 0, toWorldZ(item.x + item.w / 2))
+      // 滾石碾過障礙：鏡頭震一下、噴碎屑，物件被壓扁
+      if (item.x + item.w / 2 < this.logic.boulderFrontX - 40) {
+        if (!obj.userData.crushed && item.kind === 'crate' && this.started) {
+          obj.userData.crushed = true
+          this.shakeBoost = Math.max(this.shakeBoost, 0.45)
+          this.particles.spawnDust(obj.position.x, 0.3, obj.position.z, 6)
+          this.particles.spawnSparks(obj.position.x, 0.8, obj.position.z, 0xa47148, 6)
+        }
+        obj.scale.y = Math.max(0.12, obj.scale.y - 0.12)
+      }
     }
-    this.rings = this.rings.filter((r) => now - r.at < 0.45)
-
-    this.render()
+    for (const [id, obj] of this.itemObjs) {
+      if (!seen.has(id)) {
+        this.scene3d.itemLayer.remove(obj)
+        this.itemObjs.delete(id)
+      }
+    }
   }
 
-  private spawnBoulderDust() {
-    const frontX = this.logic.boulderFrontX
-    const angle = (this.ctx.random() - 0.5) * Math.PI * 0.85
-    const cx = this.logic.boulderCenterX()
-    const x = cx + Math.cos(angle) * (BOULDER_RADIUS - 12)
-    const y = BOULDER_CY + Math.sin(angle) * (BOULDER_RADIUS - 16)
-    const colors = ['#d9b08c', '#c79263', '#b07a4f', '#e8caa4']
-    this.dust.push({
-      x: Math.max(frontX - 180, x),
-      y: draw.clamp(y, TRACK_TOP + 12, TRACK_BOTTOM - 12),
-      vx: 30 + this.ctx.random() * 110,
-      vy: (this.ctx.random() - 0.5) * 90,
-      r: 10 + this.ctx.random() * 18,
-      alpha: 0.48 + this.ctx.random() * 0.25,
-      life: 0,
-      maxLife: 0.45 + this.ctx.random() * 0.35,
-      color: colors[Math.floor(this.ctx.random() * colors.length)],
+  private syncBoulder() {
+    const L = this.logic
+    const b = this.scene3d.boulder
+    b.position.set(toWorldX(BOULDER_CY), BOULDER_R_W, toWorldZ(L.boulderCenterX()))
+    // 往前（-Z）滾動：繞 X 軸負向旋轉
+    this.scene3d.boulderSpin.rotation.x = -L.boulderAngle
+  }
+
+  private emitDust(dt: number) {
+    const L = this.logic
+    this.dustAcc += dt * (14 + (L.scrollSpeed(this.now) - BASE_SCROLL_SPEED) * 0.05)
+    const frontZ = toWorldZ(L.boulderFrontX)
+    while (this.dustAcc >= 1) {
+      this.dustAcc -= 1
+      const x = (this.ctx.random() - 0.5) * BOULDER_R_W * 1.6
+      this.particles.spawnDust(x, 0.1, frontZ + 0.6 + this.ctx.random() * 0.8, 1)
+    }
+  }
+
+  private syncCharacters(dt: number, dz: number) {
+    for (const ps of this.logic.players) {
+      const ch = this.chars.get(ps.id)
+      if (!ch) continue
+      if (ps.alive) {
+        ch.root.position.set(toWorldX(ps.body.y), 0, toWorldZ(ps.body.x))
+        // 2D 速度 (vx, vy) → 3D (X=vy, Z=-vx)
+        const wx = ps.body.vy
+        const wz = -ps.body.vx
+        const sp = Math.hypot(wx, wz)
+        if (sp > 30) {
+          const target = Math.atan2(wx, wz)
+          const cur = this.facing.get(ps.id) ?? target
+          let diff = target - cur
+          while (diff > Math.PI) diff -= Math.PI * 2
+          while (diff < -Math.PI) diff += Math.PI * 2
+          const f = cur + diff * Math.min(1, dt * 12)
+          this.facing.set(ps.id, f)
+          ch.setFacing(f)
+        }
+        const speedMul = ps.boostTimer > 0 ? 2.2 : ps.inMud ? 0.6 : 1
+        ch.setAnimation(sp > 40 ? 'run' : 'idle', sp > 40 ? (0.8 + Math.min(1.3, sp / 360)) * speedMul : 1)
+        if (ps.boostTimer > 0 && this.ctx.random() < 0.4) {
+          this.particles.spawnSparks(ch.root.position.x, 0.5, ch.root.position.z + 0.5, 0xffe066, 1)
+        }
+      } else {
+        const f = this.flattened.get(ps.id)
+        if (f) {
+          // 被碾扁：壓成薄片，跟著路面往鏡頭方向流走
+          f.age += dt
+          f.z += dz
+          const k = Math.min(1, f.age / 0.12)
+          ch.root.scale.set(1 + 0.5 * k, 1 - 0.85 * k, 1 + 0.5 * k)
+          ch.root.position.set(f.x, 0.02, f.z)
+          ch.setAnimation('hit', 1)
+          ch.root.visible = f.z < 26
+        }
+      }
+      ch.update(dt)
+    }
+  }
+
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+    this.chars.forEach((ch) => {
+      ch.root.visible = true
+      ch.root.scale.set(1, 1, 1)
     })
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
   }
 
-  private spawnBurst(x: number, y: number, color: string, count: number, speed: number) {
-    for (let i = 0; i < count; i++) {
-      const a = this.ctx.random() * Math.PI * 2
-      const sp = speed * (0.35 + this.ctx.random() * 0.65)
-      this.dust.push({
-        x,
-        y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        r: 6 + this.ctx.random() * 8,
-        alpha: 0.9,
-        life: 0,
-        maxLife: 0.3 + this.ctx.random() * 0.25,
-        color,
-      })
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.8)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    // 巨石滾動的持續震動（越快越晃）＋碾過時的大震動
+    const speedRatio = (this.logic.scrollSpeed(this.now) - BASE_SCROLL_SPEED) / 200
+    const amp = this.logic.finished ? this.shakeBoost * 0.5 : 0.05 + speedRatio * 0.06 + this.shakeBoost * 0.5
+    this.engine.camera.position.x += Math.sin(this.now * 47.3) * amp * 0.65
+    this.engine.camera.position.y += Math.cos(this.now * 59.1) * amp
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    const L = this.logic
+    const ref = L.finished ? L.finishedAt : this.started ? this.now : 0
+    const final = L.finished ? L.scores() : null
+    const scores: Record<string, number> = {}
+    const details: Record<string, string> = {}
+    for (const p of L.players) {
+      const sec = L.survivedSeconds(p, ref)
+      scores[p.id] = final ? final[p.id] : sec
+      details[p.id] = p.alive ? `${sec.toFixed(1)}s` : `💥${sec.toFixed(1)}s`
+    }
+    return three.rankByScores(this.ctx.players, scores, details)
+  }
+
+  private project(x: number, y: number, z: number) {
+    this.tmpV.set(x, y, z).project(this.engine.camera)
+    return {
+      x: (this.tmpV.x + 1) * 0.5 * this.hud.width,
+      y: (1 - this.tmpV.y) * 0.5 * this.hud.height,
+      ok: this.tmpV.z < 1,
     }
   }
 
-  private render() {
-    const { g } = this.c
+  /** 角色是否被滾石擋住（鏡頭→角色胸口的線段穿過滾石球體） */
+  private occludedByBoulder(x: number, z: number): boolean {
+    const cam = this.engine.camera.position
+    const c = this.scene3d.boulder.position
+    this.tmpA.set(x, 1.2, z).sub(cam) // 線段方向
+    this.tmpB.copy(c).sub(cam)
+    const len2 = this.tmpA.lengthSq()
+    const t = Math.max(0, Math.min(1, this.tmpB.dot(this.tmpA) / Math.max(1e-6, len2)))
+    const px = cam.x + this.tmpA.x * t - c.x
+    const py = cam.y + this.tmpA.y * t - c.y
+    const pz = cam.z + this.tmpA.z * t - c.z
+    return px * px + py * py + pz * pz < BOULDER_R_W * BOULDER_R_W
+  }
 
-    // 1. 峽谷天空與紅岩背景
-    draw.clear(g, '#b84a27', '#7a2b18')
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const L = this.logic
+    const ranks = this.currentRanks()
 
-    // 計算鏡頭微震（只晃動遊戲場地，不晃動頂部與底部 HUD）
-    let shakeX = 0
-    let shakeY = 0
-    if (this.started && !this.logic.finished) {
-      const speedRatio =
-        (this.logic.scrollSpeed(this.now) - BASE_SCROLL_SPEED) / Math.max(1, 200)
-      const amp = 2.2 + speedRatio * 2.4 + this.shakeBoost * 7.5
-      shakeX = Math.sin(this.now * 47.3) * amp * 0.65
-      shakeY = Math.cos(this.now * 59.1) * amp
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '滾石逃亡頒獎典禮', this.ctx.players, ranks, width, height)
+      return
     }
 
-    g.save()
-    g.translate(shakeX, shakeY)
+    const t = this.started ? this.now : 0
+    draw.timerBar(g, Math.max(0, this.ctx.duration - t), this.ctx.duration)
 
-    // 2. 峽谷跑道與上下紅岩峭壁
-    this.drawCanyonTrack(g)
-
-    // 3. 地面型物件（泥潭與金色加速箭頭）
-    for (const item of this.logic.items) {
-      if (item.kind === 'mud') this.drawMud(g, item)
-      else if (item.kind === 'boost') this.drawBoost(g, item)
-    }
-
-    // 4. 煙塵粒子（部分在木箱下層）
-    this.drawDust(g)
-
-    // 5. 木箱障礙
-    for (const item of this.logic.items) {
-      if (item.kind === 'crate') this.drawCrate(g, item)
-    }
-
-    // 6. 被碾壓淘汰動畫中的玩家
-    for (const ps of this.logic.players) {
-      if (!ps.alive) this.drawCrushedPlayer(g, ps)
-    }
-
-    // 7. 存活玩家
-    for (const ps of this.logic.players) {
-      if (ps.alive) this.drawAlivePlayer(g, ps)
-    }
-
-    // 8. 衝擊與加速光環
-    this.drawRings(g)
-
-    // 9. 左側巨型滾石（繪在最上層，帶來壓迫感）
-    this.drawBoulder(g)
-
-    g.restore()
-
-    // 10. 頂部 HUD（避開中央 timerBar）
-    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
-    draw.text(g, '⛰️ 滾石逃亡', 42, 47, 38, '#ffffff', 'left', 900)
-
-    const alive = this.logic.aliveCount()
-    const total = this.logic.players.length
-    const speedRatio = this.logic.scrollSpeed(this.now) / BASE_SCROLL_SPEED
+    const speedRatio = L.scrollSpeed(t) / BASE_SCROLL_SPEED
+    draw.roundRect(g, 20, 16, 560, 128, 24, 'rgba(15, 23, 42, 0.74)', 'rgba(255,255,255,0.25)', 3)
+    draw.text(g, '⛰️ 滾石逃亡', 42, 50, 34, '#ffffff', 'left', 900)
     draw.text(
       g,
-      `存活 ${alive}/${total} 人 · 滾速 ${speedRatio.toFixed(1)}x`,
-      1878,
-      47,
-      28,
-      speedRatio >= 1.45 ? '#ffe066' : '#ffffff',
-      'right',
+      `存活 ${L.aliveCount()}/${L.players.length} 人 · 滾速 ${speedRatio.toFixed(1)}x`,
+      42,
+      96,
+      26,
+      speedRatio >= 1.45 ? '#ffe066' : '#ffd8a8',
+      'left',
       800,
     )
+    draw.text(g, `搖桿往上狂奔 · 倖存 +${SURVIVOR_BONUS} 分`, 42, 128, 20, 'rgba(255,255,255,0.7)', 'left', 700)
 
-    // 11. 底部玩家存活狀態列
-    this.drawBottomRoster(g)
+    if (this.started) {
+      for (const ps of L.players) {
+        if (!ps.alive) continue
+        const x = toWorldX(ps.body.y)
+        const z = toWorldZ(ps.body.x)
+        const rp = this.ctx.player(ps.id)
+        // 被滾石擋住的人：在真實位置畫出標記，判定位置一定看得到
+        if (rp && this.occludedByBoulder(x, z)) {
+          const s = this.project(x, 1.0, z)
+          if (s.ok) {
+            g.save()
+            g.beginPath()
+            g.arc(s.x, s.y, 30, 0, Math.PI * 2)
+            g.lineWidth = 6
+            g.strokeStyle = rp.hex
+            g.fillStyle = 'rgba(15,23,42,0.55)'
+            g.fill()
+            g.stroke()
+            g.restore()
+            draw.text(g, '⚠️', s.x, s.y, 26, '#ffffff')
+            draw.text(g, rp.name.slice(0, 5), s.x, s.y - 46, 22, '#ffffff', 'center', 900)
+          }
+        }
+        // 加速／減速狀態字樣
+        if (ps.boostTimer > 0 || ps.inMud) {
+          const s = this.project(x, 0, z + 0.9)
+          if (s.ok) {
+            if (ps.boostTimer > 0) draw.text(g, '⚡加速!', s.x, s.y + 8, 22, '#fff3bf', 'center', 900)
+            else draw.text(g, '💧減速', s.x, s.y + 8, 21, '#ffd8a8', 'center', 900)
+          }
+        }
+      }
+    }
+
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  private drawCanyonTrack(g: CanvasRenderingContext2D) {
-    const offset = this.logic.scrollOffset
-
-    // 上下紅岩峭壁基底
-    g.fillStyle = '#8c331c'
-    g.fillRect(-20, 96, draw.W + 40, TRACK_TOP - 96)
-    g.fillRect(-20, TRACK_BOTTOM, draw.W + 40, 956 - TRACK_BOTTOM)
-
-    // 捲動的紅岩層次與峭壁塊
-    const rockStep = 240
-    const rockStart = -(offset % rockStep) - rockStep
-    for (let x = rockStart; x < draw.W + rockStep; x += rockStep) {
-      // 上岩壁
-      draw.roundRect(g, x + 12, 108, rockStep - 24, 62, 16, '#a64123', '#6e2310', 3)
-      draw.roundRect(g, x + 46, 122, rockStep - 92, 24, 10, 'rgba(255, 184, 120, 0.2)')
-      // 下岩壁
-      draw.roundRect(g, x + 28, TRACK_BOTTOM + 8, rockStep - 44, 42, 12, '#a64123', '#6e2310', 3)
-    }
-
-    // 逃亡跑道沙土主體
-    const trackGrad = g.createLinearGradient(0, TRACK_TOP, 0, TRACK_BOTTOM)
-    trackGrad.addColorStop(0, '#e3b074')
-    trackGrad.addColorStop(0.5, '#f0c68c')
-    trackGrad.addColorStop(1, '#dead6f')
-    g.fillStyle = trackGrad
-    g.fillRect(-20, TRACK_TOP, draw.W + 40, TRACK_H)
-
-    // 跑道上下陰影邊緣
-    g.fillStyle = 'rgba(104, 42, 16, 0.25)'
-    g.fillRect(-20, TRACK_TOP, draw.W + 40, 14)
-    g.fillRect(-20, TRACK_BOTTOM - 12, draw.W + 40, 12)
-
-    // 車道淡虛線（協助辨識上下走位空間）
-    g.save()
-    g.strokeStyle = 'rgba(148, 86, 36, 0.22)'
-    g.lineWidth = 3
-    g.setLineDash([28, 32])
-    g.lineDashOffset = offset % 60
-    for (let i = 1; i < LANE_COUNT; i++) {
-      const ly = TRACK_TOP + i * LANE_H
-      g.beginPath()
-      g.moveTo(0, ly)
-      g.lineTo(draw.W, ly)
-      g.stroke()
-    }
-    g.restore()
-
-    // 地面捲動碎石與車轍紋理
-    const pebbleStep = 180
-    const pStart = -(offset % pebbleStep) - pebbleStep
-    g.save()
-    g.fillStyle = 'rgba(161, 96, 44, 0.24)'
-    for (let x = pStart; x < draw.W + pebbleStep; x += pebbleStep) {
-      const idx = Math.round((x + offset) / pebbleStep)
-      const y1 = TRACK_TOP + 45 + ((idx * 137) % (TRACK_H - 90))
-      const y2 = TRACK_TOP + 65 + ((idx * 293) % (TRACK_H - 130))
-      g.beginPath()
-      g.ellipse(x + 40, y1, 16, 7, 0.15, 0, Math.PI * 2)
-      g.ellipse(x + 125, y2, 11, 5, -0.2, 0, Math.PI * 2)
-      g.fill()
-    }
-    g.restore()
-
-    // 跑道上下警戒邊線
-    g.fillStyle = '#5c2411'
-    g.fillRect(-20, TRACK_TOP - 6, draw.W + 40, 6)
-    g.fillRect(-20, TRACK_BOTTOM, draw.W + 40, 6)
+  pause() {
+    this.ctx.audio.pauseBgm()
   }
 
-  private drawMud(g: CanvasRenderingContext2D, item: TrackItem) {
-    const cx = item.x + item.w / 2
-    const cy = item.y + item.h / 2
-    const rx = item.w / 2
-    const ry = item.h / 2
-
-    g.save()
-    // 外圍濕潤泥邊
-    g.fillStyle = 'rgba(92, 54, 24, 0.55)'
-    g.beginPath()
-    g.ellipse(cx, cy, rx + 8, ry + 6, 0, 0, Math.PI * 2)
-    g.fill()
-
-    // 深褐泥潭主體
-    const mudGrad = g.createRadialGradient(cx - 12, cy - 8, 12, cx, cy, rx)
-    mudGrad.addColorStop(0, '#6e4726')
-    mudGrad.addColorStop(0.7, '#4f3017')
-    mudGrad.addColorStop(1, '#3b210e')
-    g.fillStyle = mudGrad
-    g.beginPath()
-    g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
-    g.fill()
-
-    // 泥潭凹凸邊角小灘
-    g.beginPath()
-    g.ellipse(cx - rx * 0.55, cy - ry * 0.45, rx * 0.32, ry * 0.42, -0.2, 0, Math.PI * 2)
-    g.ellipse(cx + rx * 0.5, cy + ry * 0.35, rx * 0.35, ry * 0.45, 0.25, 0, Math.PI * 2)
-    g.fill()
-
-    // 泥漿氣泡動畫
-    const bubblePhase = this.now * 3.5 + item.id * 1.7
-    const b1 = 0.5 + 0.5 * Math.sin(bubblePhase)
-    const b2 = 0.5 + 0.5 * Math.cos(bubblePhase * 1.3)
-    g.strokeStyle = 'rgba(186, 134, 84, 0.65)'
-    g.lineWidth = 2.5
-    g.beginPath()
-    g.arc(cx - rx * 0.28, cy - ry * 0.12, 5 + b1 * 7, 0, Math.PI * 2)
-    g.stroke()
-    g.beginPath()
-    g.arc(cx + rx * 0.24, cy + ry * 0.16, 4 + b2 * 6, 0, Math.PI * 2)
-    g.stroke()
-
-    // 中央辨識標記
-    draw.text(g, '泥潭', cx, cy, 20, 'rgba(245, 218, 184, 0.78)', 'center', 800)
-    g.restore()
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
   }
-
-  private drawBoost(g: CanvasRenderingContext2D, item: TrackItem) {
-    const { x, y, w, h } = item
-    const pulse = 0.5 + 0.5 * Math.sin(this.now * 10 + item.id)
-
-    g.save()
-    // 外發光
-    draw.roundRect(
-      g,
-      x - 5,
-      y - 5,
-      w + 10,
-      h + 10,
-      18,
-      `rgba(255, 212, 59, ${0.22 + pulse * 0.18})`,
-    )
-    // 金色底座
-    draw.roundRect(g, x, y, w, h, 14, 'rgba(42, 28, 6, 0.78)', '#ffd43b', 4)
-
-    // 動態流動三重金色加速箭頭 >>>
-    const cy = y + h / 2
-    const phase = (this.now * 4.2) % 1
-    for (let i = 0; i < 3; i++) {
-      const t = (i + phase) / 3
-      const ax = x + 22 + t * (w - 44)
-      const alpha = Math.sin(t * Math.PI)
-      g.strokeStyle = `rgba(255, 232, 102, ${0.35 + alpha * 0.65})`
-      g.lineWidth = 8
-      g.lineCap = 'round'
-      g.lineJoin = 'round'
-      g.beginPath()
-      g.moveTo(ax - 12, cy - 20)
-      g.lineTo(ax + 12, cy)
-      g.lineTo(ax - 12, cy + 20)
-      g.stroke()
-    }
-    g.restore()
-  }
-
-  private drawCrate(g: CanvasRenderingContext2D, item: TrackItem) {
-    const { x, y, w, h } = item
-
-    g.save()
-    // 地面陰影
-    draw.roundRect(g, x + 8, y + 10, w, h, 12, 'rgba(64, 28, 8, 0.35)')
-
-    // 木箱主體
-    draw.roundRect(g, x, y, w, h, 10, '#b56e35', '#5e3112', 4)
-    // 內框
-    draw.roundRect(g, x + 10, y + 10, w - 20, h - 20, 6, '#cc8445', '#733e18', 3)
-
-    // 對角加固木條
-    g.strokeStyle = '#8c4e1f'
-    g.lineWidth = 10
-    g.beginPath()
-    g.moveTo(x + 14, y + 14)
-    g.lineTo(x + w - 14, y + h - 14)
-    g.moveTo(x + w - 14, y + 14)
-    g.lineTo(x + 14, y + h - 14)
-    g.stroke()
-
-    // 四角鐵釘
-    g.fillStyle = '#3d2210'
-    const pad = 16
-    const nails = [
-      [x + pad, y + pad],
-      [x + w - pad, y + pad],
-      [x + pad, y + h - pad],
-      [x + w - pad, y + h - pad],
-    ]
-    for (const [nx, ny] of nails) {
-      g.beginPath()
-      g.arc(nx, ny, 4, 0, Math.PI * 2)
-      g.fill()
-    }
-    g.restore()
-  }
-
-  private drawBoulder(g: CanvasRenderingContext2D) {
-    const cx = this.logic.boulderCenterX()
-    const cy = BOULDER_CY
-    const r = BOULDER_RADIUS
-    const frontX = this.logic.boulderFrontX
-
-    g.save()
-
-    // 巨石前方紅色危險警戒線
-    const warnPulse = 0.4 + 0.45 * Math.sin(this.now * 14)
-    g.strokeStyle = `rgba(255, 64, 64, ${warnPulse})`
-    g.lineWidth = 5
-    g.setLineDash([18, 16])
-    g.beginPath()
-    g.moveTo(frontX + 26, TRACK_TOP + 6)
-    g.lineTo(frontX + 26, TRACK_BOTTOM - 6)
-    g.stroke()
-    g.setLineDash([])
-
-    // 巨石投射在跑道上的巨大陰影
-    g.fillStyle = 'rgba(34, 14, 6, 0.42)'
-    g.beginPath()
-    g.ellipse(cx + 34, cy + 16, r * 1.02, r * 0.96, 0, 0, Math.PI * 2)
-    g.fill()
-
-    // 旋轉的巨石本體（多邊形圓角岩石感）
-    g.translate(cx, cy)
-    g.rotate(this.logic.boulderAngle)
-
-    // 巨石外輪廓（略帶不規則岩石凸起）
-    const bumps = 20
-    g.beginPath()
-    for (let i = 0; i <= bumps; i++) {
-      const a = (i / bumps) * Math.PI * 2
-      const jitter = 1 + Math.sin(i * 3.7) * 0.025 + Math.cos(i * 5.3) * 0.018
-      const px = Math.cos(a) * r * jitter
-      const py = Math.sin(a) * r * jitter
-      if (i === 0) g.moveTo(px, py)
-      else g.lineTo(px, py)
-    }
-    g.closePath()
-
-    const rockGrad = g.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.15, 0, 0, r * 1.05)
-    rockGrad.addColorStop(0, '#9c8b7a')
-    rockGrad.addColorStop(0.55, '#6e5e51')
-    rockGrad.addColorStop(1, '#3d332c')
-    g.fillStyle = rockGrad
-    g.fill()
-    g.lineWidth = 8
-    g.strokeStyle = '#2b231d'
-    g.stroke()
-
-    // 岩石凹坑與色塊（隨巨石旋轉，滾動感強烈）
-    const craters = [
-      { x: 110, y: -120, rx: 56, ry: 38, rot: 0.4 },
-      { x: -130, y: -60, rx: 64, ry: 42, rot: -0.3 },
-      { x: 145, y: 85, rx: 50, ry: 34, rot: 0.7 },
-      { x: -75, y: 155, rx: 60, ry: 38, rot: -0.5 },
-      { x: 15, y: -225, rx: 46, ry: 30, rot: 0.1 },
-      { x: -190, y: 95, rx: 44, ry: 32, rot: 0.9 },
-      { x: 225, y: -15, rx: 40, ry: 28, rot: -0.2 },
-    ]
-    for (const c of craters) {
-      g.fillStyle = 'rgba(42, 33, 27, 0.45)'
-      g.beginPath()
-      g.ellipse(c.x, c.y, c.rx, c.ry, c.rot, 0, Math.PI * 2)
-      g.fill()
-      g.strokeStyle = 'rgba(204, 186, 166, 0.22)'
-      g.lineWidth = 3
-      g.stroke()
-    }
-
-    // 岩石裂紋
-    g.strokeStyle = 'rgba(30, 22, 18, 0.65)'
-    g.lineWidth = 6
-    g.lineCap = 'round'
-    g.beginPath()
-    g.moveTo(-40, -180)
-    g.lineTo(15, -80)
-    g.lineTo(120, -25)
-    g.moveTo(15, -80)
-    g.lineTo(-95, 25)
-    g.lineTo(-40, 145)
-    g.moveTo(110, 140)
-    g.lineTo(205, 70)
-    g.stroke()
-
-    g.restore()
-  }
-
-  private drawAlivePlayer(g: CanvasRenderingContext2D, ps: PlayerState) {
-    const p = this.ctx.player(ps.id)
-    if (!p) return
-    const { x, y } = ps.body
-    const distToBoulder = x - this.logic.boulderFrontX
-    const inDanger = distToBoulder < 140
-
-    // 地面陰影
-    g.save()
-    g.fillStyle = 'rgba(48, 22, 8, 0.35)'
-    g.beginPath()
-    g.ellipse(x, y + PLAYER_RADIUS * 0.88, PLAYER_RADIUS * 0.92, PLAYER_RADIUS * 0.42, 0, 0, Math.PI * 2)
-    g.fill()
-
-    // 加速光環
-    if (ps.boostTimer > 0) {
-      const pulse = 0.5 + 0.5 * Math.sin(this.now * 28)
-      g.strokeStyle = `rgba(255, 224, 102, ${0.65 + pulse * 0.35})`
-      g.lineWidth = 6
-      g.beginPath()
-      g.arc(x, y, PLAYER_RADIUS + 9 + pulse * 4, 0, Math.PI * 2)
-      g.stroke()
-    } else if (ps.inMud) {
-      // 踩泥減速泥漿環
-      g.strokeStyle = 'rgba(79, 48, 23, 0.9)'
-      g.lineWidth = 7
-      g.beginPath()
-      g.arc(x, y, PLAYER_RADIUS + 6, 0, Math.PI * 2)
-      g.stroke()
-    } else if (inDanger) {
-      // 逼近巨石紅光警示環
-      const pulse = 0.5 + 0.5 * Math.sin(this.now * 24)
-      g.strokeStyle = `rgba(255, 77, 77, ${0.55 + pulse * 0.45})`
-      g.lineWidth = 5
-      g.beginPath()
-      g.arc(x, y, PLAYER_RADIUS + 8 + pulse * 4, 0, Math.PI * 2)
-      g.stroke()
-    }
-    g.restore()
-
-    // 移動方向指示小箭頭
-    const speed = Math.hypot(ps.body.vx, ps.body.vy)
-    if (speed > 35) {
-      const ang = Math.atan2(ps.body.vy, ps.body.vx)
-      const tipDist = PLAYER_RADIUS + 14
-      const baseDist = PLAYER_RADIUS + 4
-      g.save()
-      g.fillStyle = ps.boostTimer > 0 ? '#ffe066' : p.hex
-      g.strokeStyle = '#ffffff'
-      g.lineWidth = 2.5
-      g.beginPath()
-      g.moveTo(x + Math.cos(ang) * tipDist, y + Math.sin(ang) * tipDist)
-      g.lineTo(x + Math.cos(ang + 0.36) * baseDist, y + Math.sin(ang + 0.36) * baseDist)
-      g.lineTo(x + Math.cos(ang - 0.36) * baseDist, y + Math.sin(ang - 0.36) * baseDist)
-      g.closePath()
-      g.fill()
-      g.stroke()
-      g.restore()
-    }
-
-    // 角色頭像
-    draw.avatar(g, p, x, y, PLAYER_RADIUS)
-
-    // 頭頂名稱膠囊（若有狀態則顯示狀態小標籤）
-    const label = p.name.length > 5 ? `${p.name.slice(0, 5)}…` : p.name
-    draw.roundRect(g, x - 44, y - PLAYER_RADIUS - 28, 88, 22, 11, 'rgba(42, 18, 10, 0.8)')
-    draw.text(g, label, x, y - PLAYER_RADIUS - 17, 15, '#ffffff', 'center', 700)
-
-    if (ps.boostTimer > 0) {
-      draw.text(g, '⚡加速!', x, y + PLAYER_RADIUS + 18, 17, '#fff3bf', 'center', 900)
-    } else if (ps.inMud) {
-      draw.text(g, '💧減速', x, y + PLAYER_RADIUS + 18, 16, '#ffd8a8', 'center', 900)
-    }
-  }
-
-  private drawCrushedPlayer(g: CanvasRenderingContext2D, ps: PlayerState) {
-    if (ps.eliminatedAt === null) return
-    const age = this.now - ps.eliminatedAt
-    if (age < 0 || age > CRUSH_ANIM_DURATION) return
-    const p = this.ctx.player(ps.id)
-    if (!p) return
-
-    const t = age / CRUSH_ANIM_DURATION
-    g.save()
-    g.globalAlpha = Math.max(0, 1 - t)
-    g.translate(ps.body.x - t * 90, ps.body.y)
-    g.scale(Math.max(0.2, 1 - t * 0.7), 1 + t * 0.45)
-    draw.avatar(g, p, 0, 0, PLAYER_RADIUS)
-    g.restore()
-  }
-
-  private drawDust(g: CanvasRenderingContext2D) {
-    g.save()
-    for (const d of this.dust) {
-      const t = d.life / d.maxLife
-      g.globalAlpha = d.alpha * (1 - t)
-      g.fillStyle = d.color
-      g.beginPath()
-      g.arc(d.x, d.y, d.r, 0, Math.PI * 2)
-      g.fill()
-    }
-    g.restore()
-  }
-
-  private drawRings(g: CanvasRenderingContext2D) {
-    for (const r of this.rings) {
-      const t = (this.now - r.at) / 0.45
-      if (t < 0 || t > 1) continue
-      g.save()
-      g.globalAlpha = Math.max(0, 1 - t)
-      g.strokeStyle = r.color
-      g.lineWidth = 6 * (1 - t)
-      g.beginPath()
-      g.arc(r.x, r.y, 14 + t * r.maxR, 0, Math.PI * 2)
-      g.stroke()
-      g.restore()
-    }
-  }
-
-  private drawBottomRoster(g: CanvasRenderingContext2D) {
-    const players = this.ctx.players
-    const n = players.length
-    if (n === 0) return
-
-    const gap = 16
-    const maxTotalW = draw.W - 80
-    const cardW = Math.min(240, (maxTotalW - gap * (n - 1)) / n)
-    const totalW = cardW * n + gap * (n - 1)
-    const startX = (draw.W - totalW) / 2
-    const y = 958
-    const h = 100
-
-    players.forEach((p: RosterPlayer, idx: number) => {
-      const ps = this.logic.players[idx]
-      const x = startX + idx * (cardW + gap)
-      const alive = ps?.alive ?? false
-      const sec = ps ? this.logic.survivedSeconds(ps, this.now) : 0
-
-      draw.roundRect(
-        g,
-        x,
-        y,
-        cardW,
-        h,
-        18,
-        alive ? 'rgba(255, 248, 236, 0.95)' : 'rgba(42, 16, 12, 0.72)',
-        alive ? p.hex : 'rgba(255,255,255,0.2)',
-        alive ? 5 : 2,
-      )
-
-      const avatarR = Math.min(25, cardW * 0.14)
-      g.save()
-      if (!alive) g.globalAlpha = 0.45
-      draw.avatar(g, p, x + avatarR + 14, y + h / 2, avatarR)
-      g.restore()
-
-      const textX = x + avatarR * 2 + 24
-      const nameMax = cardW < 190 ? 4 : 6
-      const shortName = p.name.length > nameMax ? `${p.name.slice(0, nameMax)}…` : p.name
-      draw.text(g, shortName, textX, y + 32, 22, alive ? '#2b1810' : 'rgba(255,255,255,0.72)', 'left', 800)
-
-      const statusText = alive ? `${sec.toFixed(1)} 秒` : `⛰️ ${sec.toFixed(1)} 秒`
-      draw.text(g, statusText, textX, y + 68, 22, alive ? '#c94a14' : '#ffb4a2', 'left', 800)
-    })
-  }
-
-  pause() {}
-  resume() {}
 
   onPlayerDisconnected(playerId: string) {
     this.logic.clearInput(playerId)
@@ -797,43 +481,35 @@ class BoulderEscapeGame implements MiniGame {
     if (!ps) return
     if (ps.alive) {
       this.ctx.sendToPlayers(
-        {
-          prompt: this.alivePrompt(),
-          locked: false,
-          score: `存活 ${this.now.toFixed(1)} 秒`,
-        },
+        { prompt: this.alivePrompt(), locked: false, score: `存活 ${this.now.toFixed(1)} 秒` },
         [playerId],
       )
     } else {
       const sec = this.logic.survivedSeconds(ps, this.now).toFixed(1)
-      this.ctx.sendToPlayers(
-        {
-          prompt: '被巨石碾過了！等待本局結束…',
-          locked: true,
-          score: `淘汰 ${sec} 秒`,
-        },
-        [playerId],
-      )
+      this.ctx.sendToPlayers({ prompt: '被巨石碾過了！等待本局結束…', locked: true, score: `淘汰 ${sec} 秒` }, [playerId])
     }
   }
 
   getResult() {
-    if (!this.logic.finished) return null
-    return {
-      scores: this.logic.scores(),
-      details: this.logic.details(),
-    }
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
+    return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
   gameId: '075-boulder-escape',
   thumbnail: '⛰️',
   instructions: [
-    '2～8 人共用峽谷逃亡跑道，滑動搖桿向右狂奔並上下閃避障礙！',
-    '避開擋路木箱與減速泥潭（-45%），搶踩金色加速箭頭甩開左側逼近的巨型滾石',
+    '2～8 人共用山道逃亡跑道，搖桿往上推向前狂奔、左右閃避障礙！',
+    '避開擋路的樹樁、岩石與減速泥潭（-45%），搶踩金色加速箭頭甩開身後逼近的巨型滾石',
     `落後被巨石碾過即淘汰！存活越久分數越高，最後倖存者或撐滿 50 秒額外 +${SURVIVOR_BONUS} 分`,
   ],
   controller: { type: 'joystick' },

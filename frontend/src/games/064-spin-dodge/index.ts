@@ -1,6 +1,8 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
+  three,
   type Canvas2D,
   type GameContext,
   type GameResult,
@@ -8,67 +10,85 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import {
-  ARENA_CX,
-  ARENA_CY,
-  ARENA_R,
-  ARM_HALF_WIDTH,
   ARM_WARMUP,
   JUMP_COOLDOWN,
   JUMP_DURATION,
-  PLAYER_R,
   SECOND_ARM_TIME,
   SECOND_ARM_WARN,
+  SURVIVOR_BONUS,
   SpinDodgeLogic,
-  TOWER_R,
+  roundTenth,
   type SpinArm,
-  type SpinPlayer,
 } from './logic'
+import {
+  ARENA_R_W,
+  ARM_Y,
+  GHOST_COUNT,
+  WORLD_SCALE,
+  buildSpinDodgeScene,
+  toWorldX,
+  toWorldZ,
+  type ArmRig,
+  type SpinDodgeSceneRefs,
+} from './scene3d'
 
-interface FloatingText {
-  x: number
-  y: number
+const PODIUM_SEC = 3.0
+/** 結束後先讓最後的擊飛演出跑完，再切頒獎台 */
+const END_HOLD_SEC = 1.0
+/** 跳躍最高點（世界單位）：低臂高度約 0.42～0.8，跳起來明顯越過 */
+const JUMP_PEAK = 1.6
+const GRASS_Y = -0.6
+
+interface FloatText {
+  pos: THREE.Vector3
   text: string
   color: string
   age: number
   life: number
 }
 
-interface KnockOutFx {
-  playerId: string
+interface KnockState {
   x: number
   y: number
+  z: number
   vx: number
   vy: number
-  rot: number
+  vz: number
+  spin: number
+  landed: boolean
   age: number
-  life: number
-}
-
-interface Spark {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  color: string
-  r: number
-  age: number
-  life: number
 }
 
 class SpinDodgeGame implements MiniGame {
   private logic!: SpinDodgeLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: SpinDodgeSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private facing = new Map<string, number>()
+  private wasJumping = new Map<string, boolean>()
+  private knocks = new Map<string, KnockState>()
+  private hud!: Canvas2D
+
   private started = false
   private paused = false
+  private destroyed = false
+  private now = 0
+  private preTime = 0
+  private preLastMs = 0
+  private endedAt: number | null = null
+  private podiumStartAt: number | null = null
   private endCalled = false
 
-  private floats: FloatingText[] = []
-  private knockouts: KnockOutFx[] = []
-  private sparks: Spark[] = []
+  private floats: FloatText[] = []
   private bannerText = ''
   private bannerUntil = -1
-
+  private shakeUntil = 0
   private lastBroadcast = -1
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private tmpV = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -78,14 +98,76 @@ class SpinDodgeGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
-    this.render()
+
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x38bdf8,
+      skyBottom: 0xe0f2fe,
+      fogColor: 0xe0f2fe,
+      fogNear: 70,
+      fogFar: 200,
+      fov: 42,
+    })
+    this.scene3d = buildSpinDodgeScene(this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(18, 34, 16)
+    this.engine.sun.target.position.set(0, 0, 0)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const lp = this.logic.getPlayer(p.id)
+      if (lp) {
+        const x = toWorldX(lp.body.x)
+        const z = toWorldZ(lp.body.y)
+        ch.root.position.set(x, 0, z)
+        // 開場面向中央塔座
+        const f = Math.atan2(-x, -z)
+        ch.setFacing(f)
+        this.facing.set(p.id, f)
+      }
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    this.syncArms(0)
+    this.engine.render()
+    this.renderHud()
+
+    // 倒數期間：開場運鏡＋角色 idle＋預熱中的橫臂閃爍
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.updateIntroCamera(dt)
+      this.syncArms(this.preTime)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
     this.started = true
     this.paused = false
     this.lastBroadcast = 0
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(128)
     this.ctx.sendToPlayers({
       prompt: '搖桿跑位，橫臂掃來按「跳！」躍過！',
       locked: false,
@@ -95,10 +177,12 @@ class SpinDodgeGame implements MiniGame {
 
   pause() {
     this.paused = true
+    this.ctx.audio.pauseBgm()
   }
 
   resume() {
     this.paused = false
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -114,6 +198,8 @@ class SpinDodgeGame implements MiniGame {
       if (d.id !== undefined && d.id !== 'a') return
       if (this.logic.tryJump(id)) {
         this.ctx.audio.whoosh()
+        const p = this.logic.getPlayer(id)
+        if (p) this.particles.spawnDust(toWorldX(p.body.x), 0, toWorldZ(p.body.y), 4)
       }
     }
   }
@@ -122,565 +208,381 @@ class SpinDodgeGame implements MiniGame {
     this.logic.clearStick(playerId)
   }
 
-  update(dt: number, _now: number) {
+  update(dt: number, now: number) {
+    this.now = now
+    const fxDt = Math.min(0.05, Math.max(0, dt))
+
     if (this.started && !this.paused && !this.logic.ended) {
       const events = this.logic.step(dt)
-      for (const ev of events) {
-        if (ev.type === 'arm1-active') {
-          this.bannerText = '⚡ 光能橫臂啟動！'
-          this.bannerUntil = this.logic.now + 1.8
-          this.ctx.audio.beep(520, 0.14, 'triangle', 0.2)
-        } else if (ev.type === 'arm2-warn') {
-          this.bannerText = '⚠️ 反向第二光臂即將啟動！'
-          this.bannerUntil = SECOND_ARM_TIME
-          this.ctx.audio.beep(440, 0.18, 'sawtooth', 0.18)
-        } else if (ev.type === 'arm2-active') {
-          this.bannerText = '🌀 雙光臂全速啟動！'
-          this.bannerUntil = this.logic.now + 2.2
-          this.ctx.audio.beep(780, 0.22, 'sawtooth', 0.22)
-        } else if (ev.type === 'dodged' && ev.playerId) {
-          this.floats.push({
-            x: ev.x ?? ARENA_CX,
-            y: (ev.y ?? ARENA_CY) - 42,
-            text: '✨ 跳過！',
-            color: '#ffe066',
-            age: 0,
-            life: 0.75,
-          })
-          this.ctx.audio.beep(880, 0.06, 'sine', 0.12)
-        } else if (ev.type === 'eliminated' && ev.playerId) {
-          const p = this.logic.getPlayer(ev.playerId)
-          const rp = this.ctx.player(ev.playerId)
-          const x = ev.x ?? ARENA_CX
-          const y = ev.y ?? ARENA_CY
-          this.ctx.audio.hit()
-          this.ctx.audio.fail()
-          this.knockouts.push({
-            playerId: ev.playerId,
-            x,
-            y,
-            vx: p?.knockVx ?? 400,
-            vy: p?.knockVy ?? -300,
-            rot: 0,
-            age: 0,
-            life: 0.9,
-          })
-          this.floats.push({
-            x,
-            y: y - 36,
-            text: '💥 淘汰！',
-            color: '#ff6b6b',
-            age: 0,
-            life: 1.0,
-          })
-          this.spawnSparks(x, y, rp?.hex ?? '#ff6b6b', 16)
-          const sec = (p?.eliminatedAt ?? this.logic.now).toFixed(1)
-          this.ctx.sendToPlayers(
-            {
-              locked: true,
-              prompt: `💥 被橫臂掃中！存活 ${sec} 秒`,
-              score: `${sec} 秒`,
-            },
-            [ev.playerId],
-          )
-        }
-      }
+      for (const ev of events) this.handleEvent(ev)
 
       // 節流更新存活玩家的手機分數顯示（每 0.5 秒）
       if (this.logic.now - this.lastBroadcast >= 0.5) {
         this.lastBroadcast = this.logic.now
         const aliveIds = this.logic.players.filter((p) => p.alive).map((p) => p.id)
         if (aliveIds.length > 0) {
-          this.ctx.sendToPlayers(
-            { score: `存活 ${this.logic.now.toFixed(1)} 秒` },
-            aliveIds,
-          )
+          this.ctx.sendToPlayers({ score: `存活 ${this.logic.now.toFixed(1)} 秒` }, aliveIds)
         }
       }
+    }
 
-      if (this.logic.ended && !this.endCalled) {
+    if (this.started && this.logic.ended && this.endedAt === null) {
+      this.endedAt = now
+    }
+    if (this.endedAt !== null && this.podiumStartAt === null && now - this.endedAt >= END_HOLD_SEC) {
+      this.enterPodium(now)
+    }
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(fxDt, now)
+      this.scene3d.podium.updateCamera(this.engine.camera, fxDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(fxDt))
+      this.particles.update(fxDt)
+      if (elapsed >= PODIUM_SEC && !this.endCalled) {
         this.endCalled = true
         this.ctx.end()
       }
-    }
-
-    // 推進視覺特效（即使剛結束也讓飛出特效跑完）
-    if (!this.paused) {
-      const fxDt = Math.min(dt, 0.05)
+    } else if (this.started) {
+      this.syncArms(this.logic.now)
+      this.syncCharacters(fxDt)
+      this.scene3d.updateAmbient(fxDt, now)
+      this.updatePlayCamera(fxDt)
+      this.particles.update(fxDt)
       for (const f of this.floats) {
         f.age += fxDt
-        f.y -= 55 * fxDt
+        f.pos.y += 1.2 * fxDt
       }
       this.floats = this.floats.filter((f) => f.age < f.life)
-
-      for (const k of this.knockouts) {
-        k.age += fxDt
-        k.x += k.vx * fxDt
-        k.y += k.vy * fxDt
-        k.rot += 9 * fxDt
-      }
-      this.knockouts = this.knockouts.filter((k) => k.age < k.life)
-
-      for (const s of this.sparks) {
-        s.age += fxDt
-        s.x += s.vx * fxDt
-        s.y += s.vy * fxDt
-        s.vx *= Math.exp(-3.5 * fxDt)
-        s.vy *= Math.exp(-3.5 * fxDt)
-      }
-      this.sparks = this.sparks.filter((s) => s.age < s.life)
+    } else {
+      this.chars.forEach((ch) => ch.update(0))
     }
 
-    this.render()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private spawnSparks(x: number, y: number, color: string, count: number) {
-    for (let i = 0; i < count; i++) {
-      const a = this.ctx.random() * Math.PI * 2
-      const sp = 140 + this.ctx.random() * 360
-      this.sparks.push({
+  private handleEvent(ev: ReturnType<SpinDodgeLogic['step']>[number]) {
+    if (ev.type === 'arm1-active') {
+      this.bannerText = '⚙️ 旋轉臂啟動！'
+      this.bannerUntil = this.logic.now + 1.8
+      this.ctx.audio.beep(520, 0.14, 'triangle', 0.2)
+    } else if (ev.type === 'arm2-warn') {
+      this.bannerText = '⚠️ 反向第二旋轉臂即將啟動！'
+      this.bannerUntil = SECOND_ARM_TIME
+      this.ctx.audio.beep(440, 0.18, 'sawtooth', 0.18)
+    } else if (ev.type === 'arm2-active') {
+      this.bannerText = '🌀 雙旋轉臂全速啟動！'
+      this.bannerUntil = this.logic.now + 2.2
+      this.ctx.audio.beep(780, 0.22, 'sawtooth', 0.22)
+    } else if (ev.type === 'dodged' && ev.playerId) {
+      const x = toWorldX(ev.x ?? 0)
+      const z = toWorldZ(ev.y ?? 0)
+      this.floats.push({ pos: new THREE.Vector3(x, 3.0, z), text: '✨ 跳過！', color: '#ffe066', age: 0, life: 0.8 })
+      this.particles.spawnSparks(x, 1.2, z, 0xfacc15, 6)
+      this.ctx.audio.beep(880, 0.06, 'sine', 0.12)
+    } else if (ev.type === 'eliminated' && ev.playerId) {
+      const p = this.logic.getPlayer(ev.playerId)
+      const rp = this.ctx.player(ev.playerId)
+      const x = toWorldX(ev.x ?? 0)
+      const z = toWorldZ(ev.y ?? 0)
+      this.ctx.audio.hit()
+      this.ctx.audio.fail()
+      this.knocks.set(ev.playerId, {
         x,
-        y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        color: i % 3 === 0 ? '#ffffff' : color,
-        r: 4 + this.ctx.random() * 5,
+        y: 0,
+        z,
+        vx: (p?.knockVx ?? 400) * WORLD_SCALE,
+        vy: 8,
+        vz: (p?.knockVy ?? -300) * WORLD_SCALE,
+        spin: 0,
+        landed: false,
         age: 0,
-        life: 0.45 + this.ctx.random() * 0.35,
       })
+      this.floats.push({ pos: new THREE.Vector3(x, 3.0, z), text: '💥 淘汰！', color: '#ff6b6b', age: 0, life: 1.0 })
+      this.particles.spawnSparks(x, 0.9, z, rp ? new THREE.Color(rp.hex).getHex() : 0xff6b6b, 16)
+      this.particles.spawnDust(x, 0, z, 6)
+      this.shakeUntil = this.now + 0.28
+      const sec = (p?.eliminatedAt ?? this.logic.now).toFixed(1)
+      this.ctx.sendToPlayers(
+        { locked: true, prompt: `💥 被旋轉臂掃中！存活 ${sec} 秒`, score: `${sec} 秒` },
+        [ev.playerId],
+      )
     }
+  }
+
+  /** 橫臂：角度直接取 logic（rotation.y = -angle，2D 順時針 = 俯視順時針） */
+  private syncArms(t: number) {
+    const L = this.logic
+    const dual = L.arms[1].active
+    this.scene3d.hubCap.rotation.y = -L.arms[0].angle
+    this.scene3d.hubCoreMat.color.setHex(dual ? 0xff4d94 : 0xffc12e)
+    this.scene3d.hubCoreMat.emissive.setHex(dual ? 0xff4d94 : 0xffc12e)
+    const rimHex = dual ? 0xff5ca8 : 0x38bdf8
+    this.scene3d.rimMat.color.setHex(rimHex)
+    this.scene3d.rimMat.emissive.setHex(rimHex)
+    this.scene3d.rimMat.emissiveIntensity = 0.45 + 0.25 * Math.sin(t * 5)
+
+    L.arms.forEach((arm, i) => this.syncArm(arm, this.scene3d.arms[i], t))
+  }
+
+  private syncArm(arm: SpinArm, rig: ArmRig, t: number) {
+    const visible = arm.active || arm.warning
+    rig.pivot.visible = visible
+    rig.pivot.rotation.y = -arm.angle
+    // 前進側：dir=+1 角度增加 → 本地 +Z 側
+    rig.chevrons.scale.z = arm.dir
+    if (!visible) {
+      for (const g of rig.ghosts) g.visible = false
+      return
+    }
+    if (!arm.active) {
+      // 預熱／預警：半透明閃爍、尚未通電
+      const pulse = 0.5 + 0.5 * Math.sin(t * 14)
+      rig.bodyMat.opacity = 0.35 + 0.4 * pulse
+      rig.stripeMat.opacity = rig.bodyMat.opacity
+      rig.bodyMat.emissiveIntensity = 0.2 + 0.5 * pulse
+      rig.chevronMat.opacity = 0.5 + 0.4 * pulse
+    } else {
+      rig.bodyMat.opacity = 1
+      rig.stripeMat.opacity = 1
+      rig.bodyMat.emissiveIntensity = 0.15 + Math.min(0.4, arm.speed * 0.1)
+      rig.chevronMat.opacity = 0.85
+    }
+    rig.bodyMat.transparent = rig.bodyMat.opacity < 1
+    rig.stripeMat.transparent = rig.bodyMat.transparent
+
+    // 風切殘影：越轉越快越明顯
+    const strength = arm.active ? Math.max(0, Math.min(1, (arm.speed - 0.95) / 1.3)) : 0
+    for (let i = 0; i < GHOST_COUNT; i++) {
+      const g = rig.ghosts[i]
+      const op = strength * (0.42 - i * 0.09)
+      if (op <= 0.01) {
+        g.visible = false
+        continue
+      }
+      const a = arm.angle - arm.dir * (i + 1) * 0.055 * arm.speed
+      g.visible = true
+      g.position.set(Math.cos(a) * rig.ghostMid, ARM_Y, Math.sin(a) * rig.ghostMid)
+      g.rotation.y = -a
+      rig.ghostMats[i].opacity = op
+    }
+  }
+
+  private syncCharacters(dt: number) {
+    for (const p of this.logic.players) {
+      const ch = this.chars.get(p.id)
+      if (!ch) continue
+      if (p.alive) {
+        const x = toWorldX(p.body.x)
+        const z = toWorldZ(p.body.y)
+        const jumping = p.jumpLeft > 0
+        const prog = jumping ? 1 - p.jumpLeft / JUMP_DURATION : 0
+        const h = jumping ? Math.sin(prog * Math.PI) * JUMP_PEAK : 0
+        ch.root.position.set(x, h, z)
+        const sp = Math.hypot(p.body.vx, p.body.vy)
+        if (sp > 30) {
+          const target = Math.atan2(p.body.vx, p.body.vy)
+          const cur = this.facing.get(p.id) ?? target
+          let diff = target - cur
+          while (diff > Math.PI) diff -= Math.PI * 2
+          while (diff < -Math.PI) diff += Math.PI * 2
+          const f = cur + diff * Math.min(1, dt * 12)
+          this.facing.set(p.id, f)
+          ch.setFacing(f)
+        }
+        if (jumping) ch.setAnimation('jump', 1)
+        else if (sp > 40) ch.setAnimation('run', 0.8 + Math.min(1.4, sp / 260))
+        else ch.setAnimation('idle', 1)
+
+        if (this.wasJumping.get(p.id) && !jumping) this.particles.spawnDust(x, 0, z, 3)
+        this.wasJumping.set(p.id, jumping)
+      } else {
+        const k = this.knocks.get(p.id)
+        if (k && !k.landed) {
+          k.age += dt
+          k.vy -= 20 * dt
+          k.x += k.vx * dt
+          k.z += k.vz * dt
+          k.y += k.vy * dt
+          k.spin += 11 * dt
+          const r = Math.hypot(k.x, k.z)
+          const floorY = r > ARENA_R_W + 0.8 ? GRASS_Y : 0
+          if (k.age > 0.25 && k.y <= floorY) {
+            // 落地：一律落在擂台外的草地上
+            k.landed = true
+            const minR = ARENA_R_W + 1.8
+            if (r < minR) {
+              const nx = r > 1e-3 ? k.x / r : 1
+              const nz = r > 1e-3 ? k.z / r : 0
+              k.x = nx * minR
+              k.z = nz * minR
+            }
+            k.y = GRASS_Y
+            ch.root.rotation.y = 0
+            ch.setFacing(Math.atan2(-k.x, -k.z))
+            ch.setAnimation('lose', 1)
+            this.particles.spawnDust(k.x, GRASS_Y, k.z, 5)
+          } else {
+            ch.root.rotation.y = k.spin
+            ch.setAnimation('fall', 1.4)
+          }
+          ch.root.position.set(k.x, k.y, k.z)
+        }
+      }
+      ch.update(dt)
+    }
+  }
+
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+    this.chars.forEach((ch) => (ch.root.rotation.y = 0))
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    if (this.now < this.shakeUntil) {
+      const s = (this.shakeUntil - this.now) * 1.2
+      this.engine.camera.position.x += (this.ctx.random() - 0.5) * s
+      this.engine.camera.position.y += (this.ctx.random() - 0.5) * s
+    }
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    const L = this.logic
+    const scores: Record<string, number> = {}
+    const details: Record<string, string> = {}
+    const t = L.ended ? L.endTime : L.now
+    for (const p of L.players) {
+      if (p.alive) {
+        scores[p.id] = L.ended ? roundTenth(roundTenth(t) + SURVIVOR_BONUS) : t
+        details[p.id] = L.ended ? `👑${t.toFixed(1)}s` : `存活${t.toFixed(1)}s`
+      } else {
+        scores[p.id] = p.eliminatedAt ?? 0
+        details[p.id] = `💥${(p.eliminatedAt ?? 0).toFixed(1)}s`
+      }
+    }
+    return three.rankByScores(this.ctx.players, scores, details)
+  }
+
+  /** 世界座標 → HUD 1920×1080 座標 */
+  private project(x: number, y: number, z: number): { x: number; y: number; ok: boolean } {
+    this.tmpV.set(x, y, z).project(this.engine.camera)
+    return {
+      x: (this.tmpV.x + 1) * 0.5 * this.hud.width,
+      y: (1 - this.tmpV.y) * 0.5 * this.hud.height,
+      ok: this.tmpV.z < 1,
+    }
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const L = this.logic
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '旋轉臂閃避頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 頂部中央倒數條
+    const remaining = Math.max(0, this.ctx.duration - L.now)
+    draw.timerBar(g, remaining, this.ctx.duration)
+
+    // 左上：標題、存活數、橫臂狀態（右上是主持人工具列，不放 HUD）
+    draw.roundRect(g, 24, 20, 540, 176, 24, 'rgba(15, 23, 42, 0.72)', 'rgba(255,255,255,0.25)', 3)
+    draw.text(g, '🌀 旋轉臂閃避', 48, 56, 36, '#ffffff', 'left', 900)
+    draw.text(g, `存活 ${L.aliveCount()} / ${L.players.length}`, 400, 56, 28, '#70e0ff', 'left', 800)
+    let status: string
+    let statusColor: string
+    if (L.arms[1].active) {
+      status = '🌀 雙旋轉臂啟動中！'
+      statusColor = '#ff6ba8'
+    } else if (L.now >= SECOND_ARM_WARN) {
+      status = `⚠️ 第二臂倒數 ${Math.max(0, SECOND_ARM_TIME - L.now).toFixed(1)}s`
+      statusColor = '#ffc12e'
+    } else if (L.now < ARM_WARMUP) {
+      status = '⚙️ 旋轉臂預熱中…'
+      statusColor = '#ffe066'
+    } else {
+      status = `⏳ 第二臂於 ${Math.ceil(Math.max(0, SECOND_ARM_TIME - L.now))}s 後啟動`
+      statusColor = 'rgba(255,255,255,0.85)'
+    }
+    draw.text(g, status, 48, 104, 28, statusColor, 'left', 800)
+    draw.text(g, `${L.arms[0].dir === 1 ? '↻ 順時針' : '↺ 逆時針'}　按「跳！」躍過低橫臂`, 48, 150, 24, 'rgba(255,255,255,0.75)', 'left', 700)
+
+    // 中央事件橫幅
+    if (this.bannerText && L.now < this.bannerUntil) {
+      draw.roundRect(g, 640, 84, 640, 56, 28, 'rgba(15, 23, 42, 0.85)', '#ffc12e', 3)
+      draw.text(g, this.bannerText, 960, 112, 30, '#ffe066', 'center', 900)
+    }
+
+    // 角色腳下的跳躍冷卻條
+    for (const p of L.players) {
+      if (!p.alive || p.jumpLeft > 0 || p.jumpCooldown <= 0) continue
+      const s = this.project(toWorldX(p.body.x), 0, toWorldZ(p.body.y) + 0.9)
+      if (!s.ok) continue
+      const ratio = 1 - p.jumpCooldown / JUMP_COOLDOWN
+      draw.roundRect(g, s.x - 26, s.y, 52, 9, 5, 'rgba(0,0,0,0.6)')
+      draw.roundRect(g, s.x - 26, s.y, Math.max(5, 52 * ratio), 9, 5, '#4cc9f0')
+    }
+
+    // 飄字（3D 位置投影到 HUD）
+    for (const f of this.floats) {
+      const s = this.project(f.pos.x, f.pos.y, f.pos.z)
+      if (!s.ok) continue
+      g.save()
+      g.globalAlpha = Math.max(0, 1 - f.age / f.life)
+      draw.text(g, f.text, s.x, s.y, 34, f.color, 'center', 900)
+      g.restore()
+    }
+
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
   getResult(): GameResult | null {
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return this.logic.getResult()
   }
 
   destroy() {
+    this.destroyed = true
     this.floats = []
-    this.knockouts = []
-    this.sparks = []
-  }
-
-  // ==================== 繪製 ====================
-
-  private render() {
-    const { g } = this.c
-    const L = this.logic
-
-    // 背景漸層
-    draw.clear(g, '#211856', '#0d0a29')
-
-    // 背景柔和裝飾光暈
-    g.save()
-    const bgGlow = g.createRadialGradient(ARENA_CX, ARENA_CY, 100, ARENA_CX, ARENA_CY, 660)
-    bgGlow.addColorStop(0, L.arms[1].active ? 'rgba(255, 76, 150, 0.22)' : 'rgba(76, 201, 240, 0.2)')
-    bgGlow.addColorStop(1, 'rgba(0, 0, 0, 0)')
-    g.fillStyle = bgGlow
-    g.fillRect(0, 0, draw.W, draw.H)
-    g.restore()
-
-    // 圓形競技場地板
-    this.drawArena(g)
-
-    // 旋轉光能橫臂（在地面玩家與跳躍玩家之間分層繪製：先畫地面玩家，再畫橫臂，再畫跳躍玩家！）
-    const grounded: SpinPlayer[] = []
-    const airborne: SpinPlayer[] = []
-    for (const p of L.players) {
-      if (!p.alive) continue
-      if (p.jumpLeft > 0) airborne.push(p)
-      else grounded.push(p)
-    }
-
-    // 地面玩家
-    for (const p of grounded) this.drawPlayer(g, p)
-
-    // 跳躍玩家的地面陰影（畫在橫臂下方，強化躍過橫臂的立體感）
-    for (const p of airborne) this.drawAirborneShadow(g, p)
-
-    // 旋轉光能橫臂
-    for (const arm of L.arms) {
-      if (arm.active || arm.warning) this.drawArm(g, arm)
-    }
-
-    // 中央發光能量塔座
-    this.drawTower(g)
-
-    // 跳躍中的玩家（蓋在橫臂上方！）
-    for (const p of airborne) this.drawPlayer(g, p)
-
-    // 被擊飛的玩家殘影
-    for (const k of this.knockouts) {
-      const rp = this.ctx.player(k.playerId)
-      if (!rp) continue
-      const alpha = Math.max(0, 1 - k.age / k.life)
-      g.save()
-      g.globalAlpha = alpha
-      g.translate(k.x, k.y)
-      g.rotate(k.rot)
-      draw.avatar(g, rp, 0, 0, PLAYER_R * (1 - k.age * 0.25))
-      g.restore()
-    }
-
-    // 火花粒子
-    for (const s of this.sparks) {
-      const alpha = Math.max(0, 1 - s.age / s.life)
-      g.save()
-      g.globalAlpha = alpha
-      g.beginPath()
-      g.arc(s.x, s.y, s.r, 0, Math.PI * 2)
-      g.fillStyle = s.color
-      g.fill()
-      g.restore()
-    }
-
-    // 飄字特效
-    for (const f of this.floats) {
-      const alpha = Math.max(0, 1 - f.age / f.life)
-      g.save()
-      g.globalAlpha = alpha
-      draw.text(g, f.text, f.x, f.y, 32, f.color)
-      g.restore()
-    }
-
-    // 頂部 HUD 與兩側玩家卡片
-    this.drawHud(g)
-  }
-
-  private drawArena(g: CanvasRenderingContext2D) {
-    const L = this.logic
-    const dualActive = L.arms[1].active
-
-    // 外環陰影
-    g.save()
-    g.beginPath()
-    g.arc(ARENA_CX, ARENA_CY, ARENA_R + 14, 0, Math.PI * 2)
-    g.fillStyle = 'rgba(0, 0, 0, 0.4)'
-    g.fill()
-
-    // 競技場底板
-    const floorGrad = g.createRadialGradient(ARENA_CX, ARENA_CY, TOWER_R, ARENA_CX, ARENA_CY, ARENA_R)
-    floorGrad.addColorStop(0, '#2a226b')
-    floorGrad.addColorStop(0.65, '#1d1852')
-    floorGrad.addColorStop(1, '#15113e')
-    g.beginPath()
-    g.arc(ARENA_CX, ARENA_CY, ARENA_R, 0, Math.PI * 2)
-    g.fillStyle = floorGrad
-    g.fill()
-
-    // 同心圓輔助刻度
-    g.strokeStyle = 'rgba(120, 210, 255, 0.14)'
-    g.lineWidth = 2
-    for (const r of [160, 260, 360]) {
-      g.beginPath()
-      g.arc(ARENA_CX, ARENA_CY, r, 0, Math.PI * 2)
-      g.stroke()
-    }
-
-    // 8 條放射狀輔助線
-    g.strokeStyle = 'rgba(120, 210, 255, 0.1)'
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2
-      g.beginPath()
-      g.moveTo(ARENA_CX + Math.cos(a) * TOWER_R, ARENA_CY + Math.sin(a) * TOWER_R)
-      g.lineTo(ARENA_CX + Math.cos(a) * ARENA_R, ARENA_CY + Math.sin(a) * ARENA_R)
-      g.stroke()
-    }
-
-    // 競技場發光外框
-    g.beginPath()
-    g.arc(ARENA_CX, ARENA_CY, ARENA_R, 0, Math.PI * 2)
-    g.strokeStyle = dualActive ? '#ff5ca8' : '#4cc9f0'
-    g.lineWidth = 8
-    g.shadowColor = dualActive ? '#ff5ca8' : '#4cc9f0'
-    g.shadowBlur = 18
-    g.stroke()
-    g.restore()
-  }
-
-  private drawArm(g: CanvasRenderingContext2D, arm: SpinArm) {
-    const isMain = arm.id === 1
-    const baseColor = isMain ? '#ffc12e' : '#ff4d94'
-    const glowColor = isMain ? '#ff9f1c' : '#ff2a78'
-    const coreColor = '#fffef0'
-    const armLen = ARENA_R - 10
-
-    g.save()
-    g.translate(ARENA_CX, ARENA_CY)
-    g.rotate(arm.angle)
-
-    if (arm.warning && !arm.active) {
-      // 預熱/預警虛線光軌
-      const pulse = 0.45 + 0.45 * Math.sin(this.logic.now * 14)
-      g.globalAlpha = pulse
-      g.strokeStyle = baseColor
-      g.lineWidth = ARM_HALF_WIDTH * 1.4
-      g.lineCap = 'round'
-      g.setLineDash([22, 16])
-      g.beginPath()
-      g.moveTo(TOWER_R, 0)
-      g.lineTo(armLen, 0)
-      g.stroke()
-      g.setLineDash([])
-    } else {
-      // 外層光暈
-      g.strokeStyle = glowColor
-      g.lineWidth = ARM_HALF_WIDTH * 2.4
-      g.lineCap = 'round'
-      g.shadowColor = glowColor
-      g.shadowBlur = 24
-      g.beginPath()
-      g.moveTo(TOWER_R - 4, 0)
-      g.lineTo(armLen, 0)
-      g.stroke()
-
-      // 主光束
-      g.shadowBlur = 0
-      g.strokeStyle = baseColor
-      g.lineWidth = ARM_HALF_WIDTH * 1.65
-      g.beginPath()
-      g.moveTo(TOWER_R - 4, 0)
-      g.lineTo(armLen, 0)
-      g.stroke()
-
-      // 高亮核心
-      g.strokeStyle = coreColor
-      g.lineWidth = ARM_HALF_WIDTH * 0.7
-      g.beginPath()
-      g.moveTo(TOWER_R, 0)
-      g.lineTo(armLen - 4, 0)
-      g.stroke()
-
-      // 前端能量球
-      g.beginPath()
-      g.arc(armLen, 0, ARM_HALF_WIDTH * 1.15, 0, Math.PI * 2)
-      g.fillStyle = coreColor
-      g.fill()
-      g.strokeStyle = baseColor
-      g.lineWidth = 4
-      g.stroke()
-    }
-
-    // 明確的旋轉方向箭頭提示（畫在橫臂前進側：dir === 1 在 +y 側，dir === -1 在 -y 側）
-    g.shadowBlur = 0
-    const side = arm.dir // +1 代表順時針（旋轉向 +y 方向）
-    const arrowColor = arm.active ? '#ffffff' : baseColor
-    const animOffset = ((this.logic.now * 3) % 1) * 10
-    for (const dist of [200, 345]) {
-      this.drawDirectionChevron(g, dist, side * (ARM_HALF_WIDTH + 20 + animOffset * 0.5), side, arrowColor, 1)
-      this.drawDirectionChevron(g, dist, side * (ARM_HALF_WIDTH + 34 + animOffset * 0.5), side, baseColor, 0.75)
-    }
-
-    g.restore()
-  }
-
-  /** 在本地座標 (x, y) 畫一個指向 +y (dir=1) 或 -y (dir=-1) 的方向箭頭 */
-  private drawDirectionChevron(
-    g: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    dir: 1 | -1,
-    color: string,
-    alpha: number,
-  ) {
-    g.save()
-    g.globalAlpha *= alpha
-    g.strokeStyle = color
-    g.lineWidth = 4.5
-    g.lineCap = 'round'
-    g.lineJoin = 'round'
-    g.beginPath()
-    g.moveTo(x - 11, y - dir * 7)
-    g.lineTo(x, y + dir * 6)
-    g.lineTo(x + 11, y - dir * 7)
-    g.stroke()
-    g.restore()
-  }
-
-  private drawTower(g: CanvasRenderingContext2D) {
-    const L = this.logic
-    const arm1 = L.arms[0]
-
-    g.save()
-    // 底座外圈
-    g.beginPath()
-    g.arc(ARENA_CX, ARENA_CY, TOWER_R, 0, Math.PI * 2)
-    g.fillStyle = '#2d2568'
-    g.fill()
-    g.lineWidth = 6
-    g.strokeStyle = '#70e0ff'
-    g.stroke()
-
-    // 內核旋轉環
-    g.translate(ARENA_CX, ARENA_CY)
-    g.rotate(arm1.angle)
-    g.beginPath()
-    g.arc(0, 0, TOWER_R * 0.62, 0, Math.PI * 2)
-    g.fillStyle = L.arms[1].active ? '#ff4d94' : '#ffc12e'
-    g.fill()
-
-    // 內核中心點
-    g.beginPath()
-    g.arc(0, 0, TOWER_R * 0.3, 0, Math.PI * 2)
-    g.fillStyle = '#ffffff'
-    g.fill()
-    g.restore()
-
-    // 中央顯示方向符號
-    const dirSymbol = arm1.dir === 1 ? '↻' : '↺'
-    draw.text(g, dirSymbol, ARENA_CX, ARENA_CY + 2, 34, '#24124a', 'center', 900)
-  }
-
-  private drawAirborneShadow(g: CanvasRenderingContext2D, p: SpinPlayer) {
-    const progress = 1 - p.jumpLeft / JUMP_DURATION
-    const h = Math.sin(progress * Math.PI)
-    const rx = PLAYER_R * (1 - h * 0.25)
-    const ry = PLAYER_R * 0.55 * (1 - h * 0.25)
-
-    g.save()
-    g.beginPath()
-    g.ellipse(p.body.x, p.body.y + 8, rx, ry, 0, 0, Math.PI * 2)
-    g.fillStyle = `rgba(0, 0, 0, ${0.48 - h * 0.18})`
-    g.fill()
-    g.restore()
-  }
-
-  private drawPlayer(g: CanvasRenderingContext2D, p: SpinPlayer) {
-    const rp = this.ctx.player(p.id)
-    if (!rp) return
-
-    const isJumping = p.jumpLeft > 0
-    const progress = isJumping ? 1 - p.jumpLeft / JUMP_DURATION : 0
-    const h = isJumping ? Math.sin(progress * Math.PI) : 0
-    const scale = 1 + h * 0.45
-    const drawY = p.body.y - h * 38
-    const radius = PLAYER_R * scale
-
-    // 地面玩家淡淡陰影
-    if (!isJumping) {
-      g.save()
-      g.beginPath()
-      g.ellipse(p.body.x, p.body.y + 10, PLAYER_R * 0.92, PLAYER_R * 0.48, 0, 0, Math.PI * 2)
-      g.fillStyle = 'rgba(0, 0, 0, 0.35)'
-      g.fill()
-      g.restore()
-    }
-
-    // 跳躍中發光金環
-    if (isJumping) {
-      g.save()
-      g.beginPath()
-      g.arc(p.body.x, drawY, radius + 7, 0, Math.PI * 2)
-      g.strokeStyle = '#ffe066'
-      g.lineWidth = 5
-      g.shadowColor = '#ffe066'
-      g.shadowBlur = 16
-      g.stroke()
-      g.restore()
-    }
-
-    // 頭像
-    draw.avatar(g, rp, p.body.x, drawY, radius)
-
-    // 跳躍冷卻小進度條（落地後冷卻中才顯示）
-    if (!isJumping && p.jumpCooldown > 0) {
-      const ratio = 1 - p.jumpCooldown / JUMP_COOLDOWN
-      const bw = 44
-      const bx = p.body.x - bw / 2
-      const by = p.body.y + PLAYER_R + 8
-      draw.roundRect(g, bx, by, bw, 7, 4, 'rgba(0,0,0,0.55)')
-      draw.roundRect(g, bx, by, Math.max(4, bw * ratio), 7, 4, '#4cc9f0')
-    }
-
-    // 玩家名字標籤
-    draw.text(g, rp.name, p.body.x, drawY - radius - 14, 20, '#ffffff', 'center', 700)
-  }
-
-  private drawHud(g: CanvasRenderingContext2D) {
-    const L = this.logic
-    const remaining = Math.max(0, this.ctx.duration - L.now)
-
-    // 頂部中央倒數條
-    draw.timerBar(g, remaining, this.ctx.duration)
-
-    // 左上標題與存活數
-    draw.text(g, '🌀 旋轉臂閃避', 42, 46, 38, '#ffffff', 'left', 900)
-    draw.text(
-      g,
-      `存活 ${L.aliveCount()} / ${L.players.length}`,
-      42,
-      88,
-      26,
-      '#70e0ff',
-      'left',
-      800,
-    )
-
-    // 右上狀態提示
-    if (L.arms[1].active) {
-      draw.text(g, '🌀 雙光臂啟動中！', 1878, 46, 32, '#ff6ba8', 'right', 900)
-    } else if (L.now >= SECOND_ARM_WARN) {
-      const left = Math.max(0, SECOND_ARM_TIME - L.now)
-      draw.text(g, `⚠️ 第二臂倒數 ${left.toFixed(1)}s`, 1878, 46, 32, '#ffc12e', 'right', 900)
-    } else if (L.now < ARM_WARMUP) {
-      draw.text(g, '⚡ 光能橫臂預熱中…', 1878, 46, 30, '#ffe066', 'right', 800)
-    } else {
-      const left = Math.max(0, SECOND_ARM_TIME - L.now)
-      draw.text(g, `⏳ 第二臂於 ${Math.ceil(left)}s 後啟動`, 1878, 46, 28, 'rgba(255,255,255,0.8)', 'right', 700)
-    }
-
-    draw.text(g, '按「跳！」躍過橫臂', 1878, 86, 24, 'rgba(255,255,255,0.68)', 'right', 700)
-
-    // 中央事件橫幅
-    if (this.bannerText && L.now < this.bannerUntil) {
-      draw.roundRect(g, 660, 88, 600, 52, 26, 'rgba(20, 12, 50, 0.85)', '#ffc12e', 3)
-      draw.text(g, this.bannerText, 960, 114, 30, '#ffe066', 'center', 900)
-    }
-
-    // 左右兩側玩家列表（左最多 4 人，右最多 4 人，完全避開中央競技場）
-    const total = L.players.length
-    const leftCount = Math.ceil(total / 2)
-    L.players.forEach((p, i) => {
-      const rp = this.ctx.player(p.id)
-      if (!rp) return
-      const isLeft = i < leftCount
-      const slot = isLeft ? i : i - leftCount
-      const x = isLeft ? 40 : draw.W - 40 - 380
-      const y = 170 + slot * 185
-
-      const bg = p.alive ? 'rgba(30, 24, 78, 0.82)' : 'rgba(20, 16, 44, 0.55)'
-      const border = p.alive ? rp.hex : 'rgba(255,255,255,0.18)'
-      draw.roundRect(g, x, y, 380, 150, 22, bg, border, p.alive ? 4 : 2)
-
-      g.save()
-      if (!p.alive) g.globalAlpha = 0.45
-      draw.avatar(g, rp, x + 64, y + 75, 42)
-      g.restore()
-
-      draw.text(g, rp.name, x + 122, y + 46, 28, p.alive ? '#ffffff' : 'rgba(255,255,255,0.5)', 'left', 800)
-
-      if (p.alive) {
-        const status =
-          p.jumpLeft > 0
-            ? '⬆️ 躍起中！'
-            : p.jumpCooldown > 0
-              ? '⏳ 跳躍冷卻'
-              : '✅ 可跳躍'
-        draw.text(g, status, x + 122, y + 86, 22, p.jumpLeft > 0 ? '#ffe066' : '#70e0ff', 'left', 700)
-        draw.text(g, `${L.now.toFixed(1)} 秒`, x + 122, y + 120, 22, 'rgba(255,255,255,0.75)', 'left', 700)
-      } else {
-        draw.text(g, '💥 已淘汰', x + 122, y + 86, 24, '#ff6b6b', 'left', 800)
-        draw.text(g, `存活 ${(p.eliminatedAt ?? 0).toFixed(1)} 秒`, x + 122, y + 120, 22, 'rgba(255,255,255,0.55)', 'left', 700)
-      }
-    })
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
   }
 }
 
 export default defineGame({
   gameId: '064-spin-dodge',
   instructions: [
-    '用搖桿在圓形競技場跑位，避開中央旋轉的光能橫臂',
+    '用搖桿在圓形擂台跑位，避開中央旋轉的機械橫臂',
     '橫臂掃到腳下時按「跳！」躍起越過（冷卻 0.85 秒）',
-    '25 秒後會啟動第二根反向光臂，撐到最後或最高存活秒數獲勝！',
+    '25 秒後會啟動第二根反向旋轉臂，撐到最後或最高存活秒數獲勝！',
   ],
   thumbnail: '🌀',
   controller: { type: 'joystick', actionButton: '跳！' },
