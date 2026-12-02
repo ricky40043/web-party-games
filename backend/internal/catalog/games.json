@@ -2128,7 +2128,7 @@
       "playStyle": "team",
       "mechanic": "揮動手機擊球過網",
       "scaling": "自動分 2 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "108-bingo-cannon",
