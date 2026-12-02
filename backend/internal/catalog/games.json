@@ -1199,7 +1199,7 @@
       "difficulty": "easy",
       "mechanic": "跑去搶場上出現的旗子，持有最多者勝",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "061-rock-dodge",
