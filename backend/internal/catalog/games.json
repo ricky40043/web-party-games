@@ -2029,7 +2029,7 @@
       "difficulty": "normal",
       "mechanic": "閃避攻擊並踩踏魔王",
       "scaling": "全員合作",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "103-wrench-wreck",
