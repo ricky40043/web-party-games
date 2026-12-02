@@ -1949,7 +1949,7 @@
       "difficulty": "hard",
       "mechanic": "一人操作起重機丟障礙，其他人閃避",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "099-snow-brawl",
