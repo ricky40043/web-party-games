@@ -1459,7 +1459,7 @@
       "difficulty": "easy",
       "mechanic": "在彈跳床最低點按下彈更高，摘取高空星星",
       "scaling": "平行彈跳床",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "074-shuttle-dock",
