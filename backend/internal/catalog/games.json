@@ -1849,7 +1849,7 @@
       "difficulty": "hard",
       "mechanic": "一人當守門員猜方向，其他人選擇躲藏位置",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "094-cookie-cutter",
