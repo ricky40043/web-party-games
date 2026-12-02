@@ -1849,7 +1849,7 @@
       "difficulty": "hard",
       "mechanic": "一人當守門員猜方向，其他人選擇躲藏位置",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "094-cookie-cutter",
@@ -1869,7 +1869,7 @@
       "difficulty": "hard",
       "mechanic": "一人切餅乾，其他人躲在不會被切到的位置",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "095-ufo-catch",
@@ -1929,7 +1929,7 @@
       "difficulty": "hard",
       "mechanic": "一人切換開關讓地板消失，其他人猜安全區",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "098-crane-blame",
