@@ -2089,7 +2089,7 @@
       "difficulty": "normal",
       "mechanic": "多階段攻城，每階段換玩法",
       "scaling": "全員合作",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "106-juice-works",
