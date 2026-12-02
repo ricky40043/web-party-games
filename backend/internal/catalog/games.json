@@ -1989,7 +1989,7 @@
       "difficulty": "hard",
       "mechanic": "一人放下吊籠抓人，其他人躲避",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "101-dragon-raid",
