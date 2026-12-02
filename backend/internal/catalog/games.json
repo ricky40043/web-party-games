@@ -1219,7 +1219,7 @@
       "difficulty": "easy",
       "mechanic": "閃避從天而降的落石，撐越久越好",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "062-hot-floor",
