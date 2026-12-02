@@ -1,82 +1,57 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
+  three,
   type Canvas2D,
   type ControllerState,
   type GameContext,
   type MiniGame,
   type PlayerInput,
-  type RosterPlayer,
 } from '@/sdk'
-import {
-  CX,
-  CY,
-  INNER_WALL_R,
-  KART_R,
-  LX,
-  OUTER_WALL_R,
-  RX,
-  TOTAL_LAPS,
-  TRACK_HALF_W,
-  TRACK_R,
-  KartDashLogic,
-  sampleTrack,
-  type BoostPad,
-  type KartState,
-} from './logic'
+import { KART_R, KartDashLogic, TOTAL_LAPS, type KartState } from './logic'
+import { buildKartScene, paintTag, S, toWorldX, toWorldZ, type KartSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
-
-interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  r: number
-  color: string
-  life: number
-  maxLife: number
-}
+const PODIUM_SEC = 3.0
 
 interface Popup {
-  x: number
-  y: number
+  world: THREE.Vector3
   text: string
   color: string
   at: number
 }
 
-interface TreeDeco {
-  x: number
-  y: number
-  r: number
-  tone: string
-}
-
-/** 畫一個跑道形（Stadium）路徑，半徑為 r */
-function traceStadium(g: CanvasRenderingContext2D, r: number) {
-  g.beginPath()
-  g.moveTo(LX, CY - r)
-  g.lineTo(RX, CY - r)
-  g.arc(RX, CY, r, -Math.PI / 2, Math.PI / 2)
-  g.lineTo(LX, CY + r)
-  g.arc(LX, CY, r, Math.PI / 2, Math.PI * 1.5)
-  g.closePath()
-}
-
 class KartDashGame implements MiniGame {
   private logic!: KartDashLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: KartSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private hud!: Canvas2D
+
   private now = 0
   private started = false
-  private endCalled = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
   private shake = 0
-  private particles: Particle[] = []
   private popups: Popup[] = []
-  private trees: TreeDeco[] = []
   private lastSent = new Map<string, number>()
   private pending = new Map<string, ControllerState>()
   private lastStatus = new Map<string, string>()
+  private fxAt = new Map<string, number>()
+  private bumpedAt = new Map<string, number>()
+  private boardAt = -1
+
+  private podiumStartAt: number | null = null
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private readonly mainCamPos = new THREE.Vector3(0, 56, 50)
+  private readonly mainCamLook = new THREE.Vector3(0, -1, 4)
+  private readonly introCamPos = new THREE.Vector3(-14, 6, -6)
+  private readonly introCamLook = new THREE.Vector3(6, 1, -14.75)
+  private tmpV = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -87,28 +62,71 @@ class KartDashGame implements MiniGame {
       this.ctx.random,
     )
 
-    // 賽道外圍四角的裝飾小樹（遠離賽道，絕不遮擋視線）
-    const treeCoords: Array<[number, number, number]> = [
-      [82, 165, 30],
-      [148, 128, 24],
-      [1838, 165, 30],
-      [1772, 128, 24],
-      [84, 955, 32],
-      [158, 1005, 25],
-      [1836, 955, 32],
-      [1762, 1005, 25],
-    ]
-    const tones = ['#2e8b42', '#3aa34f', '#257636']
-    treeCoords.forEach(([x, y, r], i) => {
-      this.trees.push({ x, y, r, tone: tones[i % tones.length] })
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x38bdf8,
+      skyBottom: 0xe0f2fe,
+      fogColor: 0xe0f2fe,
+      fogNear: 90,
+      fogFar: 220,
+      fov: 40,
     })
+    // 賽道較大：陰影範圍放大
+    const sc = this.engine.sun.shadow.camera
+    sc.left = -56
+    sc.right = 56
+    sc.top = 56
+    sc.bottom = -56
+    sc.updateProjectionMatrix()
+    this.engine.sun.position.set(20, 45, 26)
+    this.engine.sun.target.position.set(0, 0, 0)
 
-    this.c = this.ctx.createCanvas()
-    this.render()
+    this.scene3d = buildKartScene(this.ctx.players, this.logic.boostPads, this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      ch.root.scale.setScalar(0.78)
+      ch.root.position.set(-0.15, 0.32, 0)
+      ch.setAnimation('idle', 1)
+      this.scene3d.karts.get(p.id)?.lean.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+    this.syncKarts(0)
+    this.paintBoard()
+
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    this.camPos.copy(this.introCamPos)
+    this.camLook.copy(this.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
     this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(146)
     this.ctx.sendToPlayers({
       prompt: '傾斜轉向！前傾加速・後傾煞車過彎，衝刺 3 圈！',
       score: `第 1/${TOTAL_LAPS} 圈`,
@@ -136,7 +154,7 @@ class KartDashGame implements MiniGame {
       const s = this.pending.get(id)
       this.pending.delete(id)
       const cur = this.logic.karts.get(id)
-      if (!s || !cur || cur.finishedAt !== null) return
+      if (!s || !cur || cur.finishedAt !== null || this.podiumStartAt !== null) return
       this.lastSent.set(id, this.ctx.now())
       this.ctx.sendToPlayers(s, [id])
     }, SEND_GAP_MS - (nowMs - last))
@@ -149,601 +167,328 @@ class KartDashGame implements MiniGame {
   }
 
   onPlayerInput(input: PlayerInput) {
+    if (this.podiumStartAt !== null) return
     if (input.inputType !== 'tilt' && input.inputType !== 'axis') return
     const d = input.inputData ?? {}
     this.logic.setTilt(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
+  }
+
+  private worldOf(k: { x: number; y: number }, y = 0) {
+    return new THREE.Vector3(toWorldX(k.x), y, toWorldZ(k.y))
   }
 
   update(dt: number, now: number) {
     this.now = now
     const safeDt = Math.min(Math.max(dt, 0), 0.1)
 
-    if (this.started && !this.endCalled) {
-      const ev = this.logic.step(safeDt, now)
-
-      // 小車擦撞特效
-      for (const b of ev.bumps) {
-        this.ctx.audio.hit()
-        this.shake = Math.min(7, Math.max(this.shake, Math.min(7, b.impact / 70)))
-        for (let i = 0; i < 6; i++) {
-          const a = this.ctx.random() * Math.PI * 2
-          const sp = 90 + this.ctx.random() * 180
-          this.particles.push({
-            x: b.x,
-            y: b.y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            r: 4 + this.ctx.random() * 4,
-            color: i % 2 === 0 ? '#ffe066' : '#ffffff',
-            life: 0,
-            maxLife: 0.28,
-          })
-        }
-      }
-
-      // 踩到金色加速帶特效
-      for (const bs of ev.boosts) {
-        this.ctx.audio.whoosh()
-        const k = this.logic.karts.get(bs.playerId)!
-        for (let i = 0; i < 12; i++) {
-          const a = k.heading + Math.PI + (this.ctx.random() - 0.5) * 1.1
-          const sp = 140 + this.ctx.random() * 240
-          this.particles.push({
-            x: k.x,
-            y: k.y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            r: 5 + this.ctx.random() * 6,
-            color: i % 2 === 0 ? '#ffd23f' : '#ff8c24',
-            life: 0,
-            maxLife: 0.36,
-          })
-        }
-        this.sendThrottled(bs.playerId, {
-          prompt: '⚡ 踩中加速帶！全速衝刺！',
-          score: `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`,
-        })
-      }
-
-      // 完成一圈（尚未衝線）
-      for (const lp of ev.laps) {
-        if (lp.lap < TOTAL_LAPS) {
-          this.ctx.audio.beep(880 + lp.lap * 140, 0.16, 'triangle', 0.22)
-          const rp = this.ctx.player(lp.playerId)
-          const k = this.logic.karts.get(lp.playerId)!
-          const text = lp.lap === TOTAL_LAPS - 1 ? `🔥 ${rp?.name ?? ''} 最後一圈！` : `🏁 ${rp?.name ?? ''} 完成第 ${lp.lap} 圈`
-          this.popups.push({
-            x: draw.clamp(k.x, 220, 1700),
-            y: draw.clamp(k.y - 36, 150, 960),
-            text,
-            color: lp.lap === TOTAL_LAPS - 1 ? '#ff9f1c' : '#7ef9ff',
-            at: now,
-          })
-          this.sendThrottled(lp.playerId, {
-            prompt: lp.lap === TOTAL_LAPS - 1 ? '🔥 最後一圈！全力衝線！' : `👍 完成第 ${lp.lap} 圈！繼續衝！`,
-            score: `第 ${lp.lap + 1}/${TOTAL_LAPS} 圈`,
-          })
-        }
-      }
-
-      // 完賽衝線
-      for (const fn of ev.finishes) {
-        this.ctx.audio.success()
-        const rp = this.ctx.player(fn.playerId)
-        const k = this.logic.karts.get(fn.playerId)!
-        const medal = fn.rank === 1 ? '🥇' : fn.rank === 2 ? '🥈' : fn.rank === 3 ? '🥉' : '🏁'
-        this.popups.push({
-          x: draw.clamp(k.x, 240, 1680),
-          y: draw.clamp(k.y - 40, 150, 960),
-          text: `${medal} ${rp?.name ?? ''} 第 ${fn.rank} 名衝線！`,
-          color: '#ffd23f',
-          at: now,
-        })
-        for (let i = 0; i < 20; i++) {
-          const a = this.ctx.random() * Math.PI * 2
-          const sp = 110 + this.ctx.random() * 260
-          this.particles.push({
-            x: k.x,
-            y: k.y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            r: 5 + this.ctx.random() * 6,
-            color: ['#ffd23f', '#ff5ca8', '#4cc9f0', '#3ddc84'][i % 4],
-            life: 0,
-            maxLife: 0.65,
-          })
-        }
-        this.sendImmediate(fn.playerId, {
-          locked: true,
-          prompt: `${medal} 完賽！第 ${fn.rank} 名（${fn.time.toFixed(1)} 秒）`,
-          score: `🏁 3/${TOTAL_LAPS} 圈完成`,
-        })
-      }
-
-      // 持續粒子（加速尾焰 / 草地草屑）與狀態同步
-      for (const rp of this.ctx.players) {
-        const k = this.logic.karts.get(rp.id)!
-        if (k.finishedAt !== null) continue
-
-        if (k.boostTimer > 0 && this.ctx.random() < 0.8) {
-          const backX = k.x - Math.cos(k.heading) * (KART_R + 4)
-          const backY = k.y - Math.sin(k.heading) * (KART_R + 4)
-          this.particles.push({
-            x: backX + (this.ctx.random() - 0.5) * 10,
-            y: backY + (this.ctx.random() - 0.5) * 10,
-            vx: -Math.cos(k.heading) * (110 + this.ctx.random() * 80),
-            vy: -Math.sin(k.heading) * (110 + this.ctx.random() * 80),
-            r: 7 + this.ctx.random() * 6,
-            color: this.ctx.random() < 0.5 ? '#ffd23f' : '#ff6b35',
-            life: 0,
-            maxLife: 0.24,
-          })
-        } else if (k.onGrass && k.speed > 90 && this.ctx.random() < 0.45) {
-          const backX = k.x - Math.cos(k.heading) * KART_R
-          const backY = k.y - Math.sin(k.heading) * KART_R
-          this.particles.push({
-            x: backX + (this.ctx.random() - 0.5) * 14,
-            y: backY + (this.ctx.random() - 0.5) * 14,
-            vx: (this.ctx.random() - 0.5) * 80,
-            vy: (this.ctx.random() - 0.5) * 80,
-            r: 4 + this.ctx.random() * 4,
-            color: '#63cc55',
-            life: 0,
-            maxLife: 0.3,
-          })
-        }
-
-        // 逆向或草地狀態變化時才節流提示手機
-        const statusKey = k.wrongWay ? 'wrong' : k.onGrass ? 'grass' : `lap-${k.laps}`
-        if (statusKey !== this.lastStatus.get(rp.id)) {
-          this.lastStatus.set(rp.id, statusKey)
-          if (k.wrongWay) {
-            this.sendThrottled(rp.id, {
-              prompt: '↩️ 逆向了！快轉回順時針方向！',
-              score: `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`,
-            })
-          } else if (k.onGrass) {
-            this.sendThrottled(rp.id, {
-              prompt: '🌿 踩到草地會減速，快回柏油路！',
-              score: `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`,
-            })
-          } else {
-            this.sendThrottled(rp.id, {
-              prompt: '🏎️ 傾斜轉向！前傾加速・後傾過彎',
-              score: `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`,
-            })
-          }
-        }
-      }
-
-      if (this.logic.isOver(now)) {
-        this.endCalled = true
-        this.ctx.audio.success()
-        this.ctx.end()
-      }
+    if (this.started && this.podiumStartAt === null) {
+      this.stepLogic(safeDt, now)
+      if (this.logic.isOver(now)) this.enterPodium(now)
     }
 
-    // 粒子與震動更新
-    this.shake = Math.max(0, this.shake - safeDt * 24)
-    for (const pt of this.particles) {
-      pt.life += safeDt
-      pt.x += pt.vx * safeDt
-      pt.y += pt.vy * safeDt
-      pt.vx *= Math.exp(-4 * safeDt)
-      pt.vy *= Math.exp(-4 * safeDt)
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      if (elapsed >= PODIUM_SEC) this.ctx.end()
+    } else if (this.started) {
+      this.syncKarts(safeDt)
+      this.updatePlayCamera(safeDt)
+      if (now - this.boardAt >= 0.25) {
+        this.boardAt = now
+        this.paintBoard()
+      }
+    } else {
+      this.chars.forEach((ch) => ch.update(0))
     }
-    this.particles = this.particles.filter((pt) => pt.life < pt.maxLife)
+
+    this.scene3d.updateAmbient(safeDt, now)
+    this.particles.update(safeDt)
+    this.shake = Math.max(0, this.shake - safeDt * 2.5)
     this.popups = this.popups.filter((pp) => now - pp.at < 1.5)
 
-    this.render()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private render() {
-    const { g } = this.c
-    const t = this.now
+  private stepLogic(safeDt: number, now: number) {
+    const ev = this.logic.step(safeDt, now)
 
-    g.save()
-    if (this.shake > 0.2) {
-      g.translate(Math.sin(t * 79) * this.shake, Math.cos(t * 97) * this.shake)
+    for (const b of ev.bumps) {
+      this.ctx.audio.hit()
+      this.shake = Math.min(0.5, Math.max(this.shake, b.impact / 400))
+      this.particles.spawnSparks(toWorldX(b.x), 0.8, toWorldZ(b.y), 0xffe066, 6)
+      this.bumpedAt.set(b.a, now)
+      this.bumpedAt.set(b.b, now)
     }
 
-    // 1. 陽光草坪背景與淺綠斜條紋
-    g.fillStyle = '#47ad52'
-    g.fillRect(-20, -20, 1960, 1120)
-    g.fillStyle = 'rgba(255, 255, 255, 0.055)'
-    for (let x = -300; x < 2200; x += 110) {
-      g.beginPath()
-      g.moveTo(x, 0)
-      g.lineTo(x + 55, 0)
-      g.lineTo(x - 180, 1080)
-      g.lineTo(x - 235, 1080)
-      g.closePath()
-      g.fill()
+    for (const bs of ev.boosts) {
+      this.ctx.audio.whoosh()
+      const k = this.logic.karts.get(bs.playerId)!
+      this.particles.spawnSparks(toWorldX(k.x), 0.6, toWorldZ(k.y), 0xffd23f, 10)
+      this.sendThrottled(bs.playerId, {
+        prompt: '⚡ 踩中加速帶！全速衝刺！',
+        score: `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`,
+      })
     }
 
-    // 2. 外圍護欄（紅白相間邊界）
-    traceStadium(g, OUTER_WALL_R + 10)
-    g.fillStyle = '#2d6e35'
-    g.fill()
-
-    traceStadium(g, OUTER_WALL_R)
-    g.fillStyle = '#53bd5e' // 草地減速區底色（較亮，清楚區分）
-    g.fill()
-    g.lineWidth = 14
-    g.strokeStyle = '#ffffff'
-    g.stroke()
-    g.setLineDash([28, 28])
-    g.strokeStyle = '#ef476f'
-    g.stroke()
-    g.setLineDash([])
-
-    // 3. 柏油賽道與紅白路肩
-    traceStadium(g, TRACK_R + TRACK_HALF_W + 10)
-    g.fillStyle = '#ffffff'
-    g.fill()
-    g.lineWidth = 10
-    g.setLineDash([22, 22])
-    g.strokeStyle = '#e63946'
-    g.stroke()
-    g.setLineDash([])
-
-    // 主柏油路面
-    traceStadium(g, TRACK_R + TRACK_HALF_W)
-    g.fillStyle = '#383e4a'
-    g.fill()
-
-    // 賽道中央導引虛線
-    traceStadium(g, TRACK_R)
-    g.strokeStyle = 'rgba(255, 255, 255, 0.3)'
-    g.lineWidth = 5
-    g.setLineDash([32, 28])
-    g.stroke()
-    g.setLineDash([])
-
-    // 賽道順時針大箭頭標記（清晰防逆向）
-    for (const s of [0.16, 0.42, 0.66, 0.91]) {
-      const p = sampleTrack(s, 0)
-      g.save()
-      g.translate(p.x, p.y)
-      g.rotate(p.angle)
-      g.fillStyle = 'rgba(255, 255, 255, 0.2)'
-      g.beginPath()
-      g.moveTo(28, 0)
-      g.lineTo(-14, -22)
-      g.lineTo(-4, 0)
-      g.lineTo(-14, 22)
-      g.closePath()
-      g.fill()
-      g.restore()
-    }
-
-    // 檢查點淡藍標線（s = 0.25, 0.50, 0.75）
-    for (const s of [0.25, 0.5, 0.75]) {
-      const inner = sampleTrack(s, -TRACK_HALF_W + 6)
-      const outer = sampleTrack(s, TRACK_HALF_W - 6)
-      g.strokeStyle = 'rgba(76, 201, 240, 0.35)'
-      g.lineWidth = 5
-      g.setLineDash([12, 10])
-      g.beginPath()
-      g.moveTo(inner.x, inner.y)
-      g.lineTo(outer.x, outer.y)
-      g.stroke()
-      g.setLineDash([])
-    }
-
-    // 4. 內場草地減速區與內護欄
-    traceStadium(g, TRACK_R - TRACK_HALF_W)
-    g.fillStyle = '#53bd5e'
-    g.fill()
-    g.lineWidth = 10
-    g.strokeStyle = '#ffffff'
-    g.stroke()
-    g.setLineDash([20, 20])
-    g.strokeStyle = '#e63946'
-    g.stroke()
-    g.setLineDash([])
-
-    // 內場核心公園區（內護欄）
-    traceStadium(g, INNER_WALL_R)
-    g.fillStyle = '#338a40'
-    g.fill()
-    g.lineWidth = 12
-    g.strokeStyle = '#ffffff'
-    g.stroke()
-    g.setLineDash([24, 24])
-    g.strokeStyle = '#ef476f'
-    g.stroke()
-    g.setLineDash([])
-
-    // 內場中央看板：標題與即時前三名
-    this.drawInfieldBoard(g)
-
-    // 5. 起跑／終點棋盤線（上方直道中央 x = CX）
-    this.drawStartFinishLine(g)
-
-    // 6. 金色加速帶（動態發光箭頭）
-    for (const pad of this.logic.boostPads) {
-      this.drawBoostPad(g, pad, t)
-    }
-
-    // 7. 四角裝飾小樹
-    for (const tr of this.trees) {
-      g.fillStyle = 'rgba(15, 48, 20, 0.28)'
-      g.beginPath()
-      g.arc(tr.x + 5, tr.y + 7, tr.r, 0, Math.PI * 2)
-      g.fill()
-      g.fillStyle = tr.tone
-      g.beginPath()
-      g.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2)
-      g.fill()
-      g.fillStyle = 'rgba(190, 255, 165, 0.28)'
-      g.beginPath()
-      g.arc(tr.x - tr.r * 0.28, tr.y - tr.r * 0.28, tr.r * 0.48, 0, Math.PI * 2)
-      g.fill()
-    }
-
-    // 8. 粒子效果
-    for (const pt of this.particles) {
-      const k = pt.life / pt.maxLife
-      g.globalAlpha = Math.max(0, 1 - k)
-      g.fillStyle = pt.color
-      g.beginPath()
-      g.arc(pt.x, pt.y, pt.r * (1 - k * 0.35), 0, Math.PI * 2)
-      g.fill()
-    }
-    g.globalAlpha = 1
-
-    // 9. 繪製全部小車
-    for (const rp of this.ctx.players) {
-      const k = this.logic.karts.get(rp.id)!
-      this.drawKart(g, rp, k, t)
-    }
-
-    // 10. 漂浮事件文字
-    for (const pp of this.popups) {
-      const k = (t - pp.at) / 1.5
-      g.globalAlpha = Math.max(0, 1 - k)
-      draw.text(g, pp.text, pp.x, pp.y - k * 48, 34, pp.color)
-      g.globalAlpha = 1
-    }
-
-    g.restore()
-
-    // 11. 頂部 HUD（避開中央 timerBar）
-    this.drawHud(g, t)
-
-    if (!this.started) {
-      draw.roundRect(g, 530, 505, 860, 125, 32, 'rgba(18, 28, 42, 0.86)', '#ffd23f', 4)
-      draw.text(g, '🏎️ 傾斜轉向・前傾加速・後傾過彎！', 960, 548, 36, '#ffffff')
-      draw.text(g, `搶佔金色加速帶，最快跑完 ${TOTAL_LAPS} 圈奪冠！`, 960, 594, 26, '#ffd23f')
-    }
-  }
-
-  private drawStartFinishLine(g: CanvasRenderingContext2D) {
-    const topY = CY - TRACK_R - TRACK_HALF_W
-    const h = TRACK_HALF_W * 2
-    const cols = 2
-    const rows = 14
-    const cw = 14
-    const ch = h / rows
-    const x0 = CX - cw
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        g.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#1b1f27'
-        g.fillRect(x0 + c * cw, topY + r * ch, cw, ch)
+    for (const lp of ev.laps) {
+      if (lp.lap < TOTAL_LAPS) {
+        this.ctx.audio.beep(880 + lp.lap * 140, 0.16, 'triangle', 0.22)
+        const rp = this.ctx.player(lp.playerId)
+        const k = this.logic.karts.get(lp.playerId)!
+        this.popups.push({
+          world: this.worldOf(k, 4.2),
+          text: lp.lap === TOTAL_LAPS - 1 ? `🔥 ${rp?.name ?? ''} 最後一圈！` : `🏁 ${rp?.name ?? ''} 完成第 ${lp.lap} 圈`,
+          color: lp.lap === TOTAL_LAPS - 1 ? '#ff9f1c' : '#7ef9ff',
+          at: now,
+        })
+        this.sendThrottled(lp.playerId, {
+          prompt: lp.lap === TOTAL_LAPS - 1 ? '🔥 最後一圈！全力衝線！' : `👍 完成第 ${lp.lap} 圈！繼續衝！`,
+          score: `第 ${lp.lap + 1}/${TOTAL_LAPS} 圈`,
+        })
       }
     }
 
-    // 上下旗幟小柱
-    draw.text(g, '🏁', CX, topY - 22, 30)
-    draw.text(g, '🏁', CX, topY + h + 22, 30)
-  }
-
-  private drawBoostPad(g: CanvasRenderingContext2D, pad: BoostPad, t: number) {
-    g.save()
-    g.translate(pad.x, pad.y)
-    g.rotate(pad.angle)
-
-    const w = 96
-    const h = 44
-    // 外層光暈
-    g.fillStyle = 'rgba(255, 206, 46, 0.25)'
-    draw.roundRect(g, -w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 14, 'rgba(255, 206, 46, 0.24)')
-
-    // 金色底板
-    const grad = g.createLinearGradient(-w / 2, 0, w / 2, 0)
-    grad.addColorStop(0, '#f59f00')
-    grad.addColorStop(0.5, '#ffd43b')
-    grad.addColorStop(1, '#fff3bf')
-    draw.roundRect(g, -w / 2, -h / 2, w, h, 10, undefined, '#fff8db', 3)
-    g.fillStyle = grad
-    g.fill()
-
-    // 流動的三個加速箭頭
-    const phase = (t * 4.2) % 1
-    for (let i = 0; i < 3; i++) {
-      const ax = -28 + i * 24 + phase * 14 - 7
-      const alpha = 0.55 + 0.45 * Math.sin(t * 10 - i * 1.3)
-      g.strokeStyle = `rgba(120, 42, 0, ${alpha})`
-      g.lineWidth = 5
-      g.lineCap = 'round'
-      g.lineJoin = 'round'
-      g.beginPath()
-      g.moveTo(ax - 7, -11)
-      g.lineTo(ax + 6, 0)
-      g.lineTo(ax - 7, 11)
-      g.stroke()
+    for (const fn of ev.finishes) {
+      this.ctx.audio.success()
+      const rp = this.ctx.player(fn.playerId)
+      const k = this.logic.karts.get(fn.playerId)!
+      const medal = fn.rank === 1 ? '🥇' : fn.rank === 2 ? '🥈' : fn.rank === 3 ? '🥉' : '🏁'
+      this.popups.push({
+        world: this.worldOf(k, 4.4),
+        text: `${medal} ${rp?.name ?? ''} 第 ${fn.rank} 名衝線！`,
+        color: '#ffd23f',
+        at: now,
+      })
+      this.particles.spawnConfetti(toWorldX(k.x), 1.5, toWorldZ(k.y), 40)
+      this.sendImmediate(fn.playerId, {
+        locked: true,
+        prompt: `${medal} 完賽！第 ${fn.rank} 名（${fn.time.toFixed(1)} 秒）`,
+        score: `🏁 3/${TOTAL_LAPS} 圈完成`,
+      })
     }
-    g.restore()
+
+    for (const rp of this.ctx.players) {
+      const k = this.logic.karts.get(rp.id)!
+      if (k.finishedAt !== null) continue
+
+      const last = this.fxAt.get(rp.id) ?? -1
+      if (now - last >= 0.07) {
+        const bx = toWorldX(k.x - Math.cos(k.heading) * (KART_R + 4))
+        const bz = toWorldZ(k.y - Math.sin(k.heading) * (KART_R + 4))
+        if (k.boostTimer > 0) {
+          this.fxAt.set(rp.id, now)
+          this.particles.spawnSparks(bx, 0.5, bz, this.ctx.random() < 0.5 ? 0xffd23f : 0xff6b35, 2)
+        } else if (k.onGrass && k.speed > 90) {
+          this.fxAt.set(rp.id, now)
+          this.particles.spawnDust(bx, 0.05, bz, 1)
+        }
+      }
+
+      const statusKey = k.wrongWay ? 'wrong' : k.onGrass ? 'grass' : `lap-${k.laps}`
+      if (statusKey !== this.lastStatus.get(rp.id)) {
+        this.lastStatus.set(rp.id, statusKey)
+        const score = `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`
+        if (k.wrongWay) {
+          this.sendThrottled(rp.id, { prompt: '↩️ 逆向了！快轉回順時針方向！', score })
+        } else if (k.onGrass) {
+          this.sendThrottled(rp.id, { prompt: '🌿 踩到草地會減速，快回柏油路！', score })
+        } else {
+          this.sendThrottled(rp.id, { prompt: '🏎️ 傾斜轉向！前傾加速・後傾過彎', score })
+        }
+      }
+    }
   }
 
-  private drawInfieldBoard(g: CanvasRenderingContext2D) {
-    draw.roundRect(g, CX - 260, CY - 84, 520, 168, 28, 'rgba(18, 52, 26, 0.72)', 'rgba(255, 255, 255, 0.28)', 3)
-    draw.text(g, '🏎️ 小車衝刺・3 圈競速', CX, CY - 46, 30, '#ffe066')
+  /** 小車位置與朝向直接取自邏輯座標（畫面位置 = 判定位置） */
+  private syncKarts(dt: number) {
+    for (const rp of this.ctx.players) {
+      const k = this.logic.karts.get(rp.id)!
+      const rig = this.scene3d.karts.get(rp.id)
+      const ch = this.chars.get(rp.id)
+      if (!rig || !ch) continue
+      rig.group.position.set(toWorldX(k.x), 0.04, toWorldZ(k.y))
+      rig.group.rotation.y = -k.heading
+      const steer = k.finishedAt === null ? k.tiltX : 0
+      // 車身隨方向盤（傾斜）往轉彎方向側傾，前輪跟著打角
+      const targetLean = steer * 0.3
+      rig.lean.rotation.x = THREE.MathUtils.lerp(rig.lean.rotation.x, targetLean, Math.min(1, dt * 10))
+      for (const fw of rig.frontWheels) fw.rotation.y = -steer * 0.45
+      const spin = (k.speed * S * dt) / 0.3
+      for (const w of rig.wheels) w.rotation.y -= spin
+      rig.boostGlow.visible = k.boostTimer > 0
+      if (rig.boostGlow.visible) rig.boostGlow.scale.setScalar(1 + 0.08 * Math.sin(this.now * 20))
 
-    const ranked = this.logic.rankings().slice(0, 3)
+      if (k.finishedAt !== null) {
+        const medal = k.finishRank === 1 ? '🥇' : k.finishRank === 2 ? '🥈' : k.finishRank === 3 ? '🥉' : '🏁'
+        paintTag(rig.tag, `${medal} 第${k.finishRank}名`, '#ffd23f', 'rgba(15, 24, 38, 0.82)')
+      } else if (k.wrongWay) {
+        paintTag(rig.tag, '↩️ 逆向', '#ffffff', 'rgba(220, 38, 38, 0.92)')
+      } else {
+        paintTag(rig.tag, `L${k.laps + 1}/${TOTAL_LAPS}`, '#ffffff', 'rgba(15, 24, 38, 0.76)')
+      }
+      rig.tag.sprite.material.opacity = k.wrongWay && k.finishedAt === null ? 0.65 + 0.35 * Math.sin(this.now * 14) : 1
+
+      const bumped = this.now - (this.bumpedAt.get(rp.id) ?? -9) < 0.4
+      if (k.finishedAt !== null) ch.setAnimation('victory', 1.1)
+      else if (bumped) ch.setAnimation('hit', 1)
+      else if (k.boostTimer > 0) ch.setAnimation('jump', 1)
+      else ch.setAnimation('idle', 1)
+      ch.update(dt)
+    }
+  }
+
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+    this.chars.forEach((ch) => {
+      this.engine.scene.add(ch.root)
+      ch.root.rotation.set(0, 0, 0)
+      ch.root.scale.setScalar(1)
+    })
+    this.scene3d.karts.forEach((rig) => (rig.group.visible = false))
+    this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.8)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.introCamPos, this.mainCamPos, ease)
+    this.camLook.lerpVectors(this.introCamLook, this.mainCamLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  /** 固定俯瞰整條賽道，所有人的相對位置一目了然 */
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 4)
+    this.camPos.lerp(this.mainCamPos, k)
+    this.camLook.lerp(this.mainCamLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    if (this.shake > 0.01) {
+      this.engine.camera.position.x += Math.sin(this.now * 79) * this.shake
+      this.engine.camera.position.y += Math.cos(this.now * 97) * this.shake
+    }
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private rankedKarts(): KartState[] {
+    return this.logic.rankings()
+  }
+
+  private currentRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    return this.rankedKarts().map((k, i) => ({
+      id: k.id,
+      rank: i + 1,
+      score: scores[k.id] ?? 0,
+      stat:
+        k.finishedAt !== null
+          ? `🏁${k.finishedAt.toFixed(1)}s`
+          : `L${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} ${Math.round(k.lapProgress * 100)}%`,
+    }))
+  }
+
+  /** 內場大看板：標題與即時前三名 */
+  private paintBoard() {
+    const { canvas, tex } = this.scene3d.board
+    const g = canvas.getContext('2d')
+    if (!g) return
+    g.fillStyle = '#12341a'
+    g.fillRect(0, 0, 640, 220)
+    draw.text(g, `🏎️ 小車衝刺・${TOTAL_LAPS} 圈競速`, 320, 40, 38, '#ffe066')
     const medals = ['🥇', '🥈', '🥉']
-    ranked.forEach((k, idx) => {
-      const rp = this.ctx.player(k.id)
-      if (!rp) return
-      const rx = CX - 165 + idx * 165
-      const ry = CY + 18
-      draw.roundRect(g, rx - 74, ry - 36, 148, 72, 16, 'rgba(0, 0, 0, 0.28)', rp.hex, 2.5)
-      draw.text(g, `${medals[idx]} ${rp.emoji}`, rx, ry - 12, 24, '#ffffff')
-      const sub = k.finishedAt !== null ? `${k.finishedAt.toFixed(1)}s` : `L${k.laps + 1} ${Math.round(k.lapProgress * 100)}%`
-      draw.text(g, sub, rx, ry + 18, 20, k.finishedAt !== null ? '#ffd23f' : '#d8f5e0')
-    })
+    this.rankedKarts()
+      .slice(0, 3)
+      .forEach((k, idx) => {
+        const rp = this.ctx.player(k.id)
+        if (!rp) return
+        const rx = 115 + idx * 205
+        draw.roundRect(g, rx - 95, 82, 190, 120, 18, 'rgba(0,0,0,0.3)', rp.hex, 4)
+        draw.text(g, `${medals[idx]} ${rp.name.slice(0, 4)}`, rx, 118, 30, '#ffffff')
+        const sub = k.finishedAt !== null ? `${k.finishedAt.toFixed(1)}s` : `L${Math.min(k.laps + 1, TOTAL_LAPS)} ${Math.round(k.lapProgress * 100)}%`
+        draw.text(g, sub, rx, 168, 30, k.finishedAt !== null ? '#ffd23f' : '#d8f5e0')
+      })
+    tex.needsUpdate = true
   }
 
-  private drawKart(g: CanvasRenderingContext2D, rp: RosterPlayer, k: KartState, t: number) {
-    g.save()
-    g.translate(k.x, k.y)
+  private project(world: THREE.Vector3) {
+    const v = this.tmpV.copy(world).project(this.engine.camera)
+    return { x: (v.x + 1) * 0.5 * 1920, y: (1 - v.y) * 0.5 * 1080, visible: v.z < 1 }
+  }
 
-    // 加速帶外圈發光
-    if (k.boostTimer > 0) {
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '小車衝刺頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
+
+    // 左上：完賽人數與操作提示（避開右上主持人工具列）
+    const n = this.ctx.players.length
+    draw.roundRect(g, 24, 18, 300, 50, 25, 'rgba(16, 26, 40, 0.78)', 'rgba(255, 255, 255, 0.4)', 2.5)
+    draw.text(g, `🏁 完賽 ${this.logic.finishedCount()} / ${n} 人`, 174, 43, 24, '#ffffff')
+    draw.roundRect(g, 24, 76, 440, 46, 23, 'rgba(16, 26, 40, 0.72)', 'rgba(255, 210, 63, 0.45)', 2.5)
+    draw.text(g, '📱 左右傾轉向・前傾加速・後傾過彎', 244, 99, 22, '#ffe89c')
+
+    for (const pp of this.popups) {
+      const k = (this.now - pp.at) / 1.5
+      const s = this.project(pp.world)
+      if (!s.visible) continue
       g.save()
-      g.strokeStyle = '#ffd23f'
-      g.lineWidth = 5
-      g.shadowColor = '#ffd23f'
-      g.shadowBlur = 14
-      g.beginPath()
-      g.arc(0, 0, KART_R + 8, 0, Math.PI * 2)
-      g.stroke()
+      g.globalAlpha = Math.max(0, 1 - k)
+      draw.text(g, pp.text, draw.clamp(s.x, 220, 1700), draw.clamp(s.y - k * 48, 150, 920), 34, pp.color)
       g.restore()
     }
 
-    g.save()
-    g.rotate(k.heading)
-
-    // 陰影
-    g.fillStyle = 'rgba(0, 0, 0, 0.28)'
-    g.beginPath()
-    g.ellipse(2, 5, KART_R + 5, KART_R - 4, 0, 0, Math.PI * 2)
-    g.fill()
-
-    // 四顆輪胎（前輪隨轉向微微擺動）
-    const steerAng = k.tiltX * 0.35
-    const drawWheel = (wx: number, wy: number, ang: number) => {
-      g.save()
-      g.translate(wx, wy)
-      g.rotate(ang)
-      draw.roundRect(g, -6, -3.5, 12, 7, 2.5, '#181b20')
-      g.restore()
-    }
-    drawWheel(-12, -16, 0)
-    drawWheel(-12, 16, 0)
-    drawWheel(13, -15, steerAng)
-    drawWheel(13, 15, steerAng)
-
-    // 後擾流板
-    draw.roundRect(g, -24, -15, 7, 30, 3, '#1e242d', '#ffffff', 1.5)
-
-    // 主車身（流線卡丁車外型）
-    g.beginPath()
-    g.moveTo(25, 0)
-    g.quadraticCurveTo(22, -13, 6, -15)
-    g.lineTo(-18, -14)
-    g.quadraticCurveTo(-22, 0, -18, 14)
-    g.lineTo(6, 15)
-    g.quadraticCurveTo(22, 13, 25, 0)
-    g.closePath()
-    g.fillStyle = rp.hex
-    g.fill()
-    g.lineWidth = 3
-    g.strokeStyle = '#ffffff'
-    g.stroke()
-
-    // 白色賽車中央條紋
-    g.fillStyle = 'rgba(255, 255, 255, 0.72)'
-    g.fillRect(6, -3, 14, 6)
-
-    // 車頭安全帽圓底
-    g.beginPath()
-    g.arc(-2, 0, 12, 0, Math.PI * 2)
-    g.fillStyle = '#ffffff'
-    g.fill()
-    g.restore()
-
-    // 玩家角色 emoji（保持正向容易辨認）
-    g.font = '20px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.fillText(rp.emoji, 0, 1)
-
-    // 逆向警示
-    if (k.wrongWay && k.finishedAt === null) {
-      const pulse = 0.65 + 0.35 * Math.sin(t * 14)
-      g.globalAlpha = pulse
-      draw.roundRect(g, -44, -KART_R - 58, 88, 26, 13, 'rgba(220, 38, 38, 0.92)')
-      draw.text(g, '↩️ 逆向', 0, -KART_R - 45, 18, '#ffffff')
-      g.globalAlpha = 1
-    } else {
-      // 玩家名牌與圈數
-      const tag = k.finishedAt !== null ? '🏁' : `L${k.laps + 1}`
-      draw.roundRect(g, -48, -KART_R - 34, 96, 24, 12, 'rgba(15, 24, 38, 0.76)')
-      draw.text(g, `${rp.name.slice(0, 3)} ${tag}`, 0, -KART_R - 21, 16, k.finishedAt !== null ? '#ffd23f' : '#ffffff')
+    if (!this.started) {
+      draw.roundRect(g, 530, 380, 860, 125, 32, 'rgba(18, 28, 42, 0.86)', '#ffd23f', 4)
+      draw.text(g, '🏎️ 傾斜轉向・前傾加速・後傾過彎！', 960, 423, 36, '#ffffff')
+      draw.text(g, `搶佔金色加速帶，最快跑完 ${TOTAL_LAPS} 圈奪冠！`, 960, 469, 26, '#ffd23f')
     }
 
-    g.restore()
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  private drawHud(g: CanvasRenderingContext2D, t: number) {
-    const players = this.ctx.players
-    const n = players.length
-    const half = Math.ceil(n / 2)
-    const w = Math.min(285, 600 / half)
-
-    players.forEach((p, i) => {
-      const k = this.logic.karts.get(p.id)!
-      const left = i < half
-      const j = left ? i : i - half
-      const x = left ? 36 + j * w : 1884 - (n - half - j) * w
-      const done = k.finishedAt !== null
-      draw.roundRect(
-        g,
-        x,
-        20,
-        w - 10,
-        56,
-        28,
-        done ? 'rgba(20, 56, 36, 0.84)' : 'rgba(16, 26, 40, 0.74)',
-        done ? '#ffd23f' : p.hex,
-        done ? 4 : 3,
-      )
-      draw.avatar(g, p, x + 28, 48, 20)
-      draw.text(g, p.name.slice(0, w > 210 ? 5 : 2), x + 56, 48, 21, '#ffffff', 'left')
-      const badge = done ? `🏁#${k.finishRank}` : `${k.laps}/${TOTAL_LAPS}圈`
-      draw.text(g, badge, x + w - 22, 48, 22, done ? '#ffd23f' : '#a8e6ff', 'right')
-    })
-
-    draw.timerBar(g, this.ctx.duration - t, this.ctx.duration)
-
-    // 左下角完賽進度
-    draw.roundRect(g, 36, 1008, 280, 48, 24, 'rgba(16, 26, 40, 0.72)', 'rgba(255, 255, 255, 0.35)', 2.5)
-    draw.text(g, `🏁 完賽 ${this.logic.finishedCount()} / ${n} 人`, 176, 1032, 24, '#ffffff')
-
-    // 右下角操作小提示
-    draw.roundRect(g, 1450, 1008, 434, 48, 24, 'rgba(16, 26, 40, 0.72)', 'rgba(255, 210, 63, 0.45)', 2.5)
-    draw.text(g, '📱 左右傾轉向・前傾加速・後傾過彎', 1667, 1032, 22, '#ffe89c')
+  pause() {
+    this.ctx.audio.pauseBgm()
   }
 
-  pause() {}
-  resume() {}
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
+  }
 
   onPlayerDisconnected(playerId: string) {
     this.logic.clearInput(playerId)
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return {
       scores: this.logic.scores(),
       details: this.logic.details(),
     }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
