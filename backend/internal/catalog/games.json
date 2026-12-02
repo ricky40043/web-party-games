@@ -2188,7 +2188,7 @@
       "difficulty": "normal",
       "mechanic": "分頭救援、搬運、撤離",
       "scaling": "全員合作",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "111-pinball-arcade",
