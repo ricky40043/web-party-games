@@ -1,0 +1,674 @@
+{
+ "001-mash-sprint": {
+  "thumbnail": "🏃",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "002-quick-fishing": {
+  "thumbnail": "🎣",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "003-mining-race": {
+  "thumbnail": "⛏️",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "004-robo-arm": {
+  "thumbnail": "🦾",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "005-hammer-nails": {
+  "thumbnail": "🔨",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "006-power-generator": {
+  "thumbnail": "⚡",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "007-cliff-stop": {
+  "thumbnail": "🚗",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "008-observation-test": {
+  "thumbnail": "🔍",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "009-spot-difference": {
+  "thumbnail": "🔍",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "010-quick-quiz": {
+  "thumbnail": "⚡",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "011-balloon-pump": {
+  "thumbnail": "🎈",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "012-quick-draw": {
+  "thumbnail": "🤠",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "013-lumber-chop": {
+  "thumbnail": "🪓",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "014-pancake-flip": {
+  "thumbnail": "🥞",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "015-rowing-race": {
+  "thumbnail": "🚣",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "016-tower-stack": {
+  "thumbnail": "🏗️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "017-red-light": {
+  "thumbnail": "🚦",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "018-beat-drummer": {
+  "thumbnail": "🥁",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "019-kitchen-rhythm": {
+  "thumbnail": "🍳",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "020-copy-clap": {
+  "thumbnail": "👏",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "021-soda-shake": {
+  "thumbnail": "🥤",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "022-snowball-roll": {
+  "thumbnail": "⛄",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "023-stopwatch": {
+  "thumbnail": "⏱️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "024-flash-count": {
+  "thumbnail": "🔢",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "025-memory-lights": {
+  "thumbnail": "🚦",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "026-jump-rope": {
+  "thumbnail": "🪢",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "027-whack-mole": {
+  "thumbnail": "🐹",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "028-basket-shot": {
+  "thumbnail": "🏀",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "029-dart-throw": {
+  "thumbnail": "🎯",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "030-firework": {
+  "thumbnail": "🎆",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "031-radish-pull": {
+  "thumbnail": "🥕",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "032-hot-potato": {
+  "thumbnail": "💣",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "033-dance-copy": {
+  "thumbnail": "💃",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "034-conductor": {
+  "thumbnail": "🎼",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "035-hotdog-catch": {
+  "thumbnail": "🌭",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "036-sandwich-stack": {
+  "thumbnail": "🥪",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "037-tilt-maze": {
+  "thumbnail": "🌀",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "038-balance-tray": {
+  "thumbnail": "🍽️",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "039-tilt-golf": {
+  "thumbnail": "⛳",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "040-flashlight-hunt": {
+  "thumbnail": "🔦",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "041-twist-sort": {
+  "thumbnail": "🗑️",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "042-line-draw": {
+  "thumbnail": "✍️",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "043-scratch-card": {
+  "thumbnail": "🎫",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "044-fruit-slice": {
+  "thumbnail": "🍉",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "045-jigsaw-rush": {
+  "thumbnail": "🧩",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "046-mini-logic": {
+  "thumbnail": "🧩",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "047-stroop-color": {
+  "thumbnail": "🎨",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "048-math-sprint": {
+  "thumbnail": "➗",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "049-shadow-match": {
+  "thumbnail": "👤",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "050-flip-match": {
+  "thumbnail": "🃏",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "051-which-more": {
+  "thumbnail": "👀",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "052-scale-guess": {
+  "thumbnail": "⚖️",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "053-rotate-fit": {
+  "thumbnail": "🔄",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "054-arrow-route": {
+  "thumbnail": "🧭",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "055-color-domination": {
+  "thumbnail": "🎨",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "056-slide-puzzle": {
+  "thumbnail": "🧊",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "057-constellation": {
+  "thumbnail": "✨",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "058-price-guess": {
+  "thumbnail": "🏷️",
+  "is3D": true,
+  "cover": true,
+  "preview": true
+ },
+ "059-ice-push": {
+  "thumbnail": "🧊",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "060-flag-grab": {
+  "thumbnail": "🚩",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "061-rock-dodge": {
+  "thumbnail": "🪨",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "062-hot-floor": {
+  "thumbnail": "🔥",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "063-falling-floor": {
+  "thumbnail": "🕳️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "064-spin-dodge": {
+  "thumbnail": "🌀",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "065-block-squeeze": {
+  "thumbnail": "🧱",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "066-sled-edge": {
+  "thumbnail": "🛷",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "067-kart-dash": {
+  "thumbnail": "🏎️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "068-obstacle-run": {
+  "thumbnail": "🚧",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "069-mini-triathlon": {
+  "thumbnail": "🏊",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "070-burning-bridge": {
+  "thumbnail": "🌉",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "071-bumper-cars": {
+  "thumbnail": "🚗",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "072-coin-rush": {
+  "thumbnail": "🪙",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "073-trampoline": {
+  "thumbnail": "🤸",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "074-shuttle-dock": {
+  "thumbnail": "🚀",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "075-boulder-escape": {
+  "thumbnail": "⛰️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "076-ice-skate-coins": {
+  "thumbnail": "⛸️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "077-treasure-dive": {
+  "thumbnail": "🤿",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "078-treetop-treasure": {
+  "thumbnail": "🌳",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "079-platform-peril": {
+  "thumbnail": "☁️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "080-stomp-battle": {
+  "thumbnail": "👟",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "081-light-wave": {
+  "thumbnail": "⚡",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "082-cold-front": {
+  "thumbnail": "❄️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "083-team-paddle": {
+  "thumbnail": "🛶",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "084-team-tug": {
+  "thumbnail": "🪢",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "085-two-axis-taxi": {
+  "thumbnail": "🚕",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "086-defuse-team": {
+  "thumbnail": "💣",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "087-shadow-sync": {
+  "thumbnail": "👥",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "088-match-makers": {
+  "thumbnail": "🧩",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "089-jump-the-gun": {
+  "thumbnail": "🚦",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "090-turntable": {
+  "thumbnail": "🌀",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "091-coin-corral": {
+  "thumbnail": "🐑",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "092-produce-pick": {
+  "thumbnail": "🥕",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "093-sunset-standoff": {
+  "thumbnail": "🌅",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "094-cookie-cutter": {
+  "thumbnail": "🍪",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "095-ufo-catch": {
+  "thumbnail": "🛸",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "096-arch-rival": {
+  "thumbnail": "🌉",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "097-on-off": {
+  "thumbnail": "🔌",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "098-crane-blame": {
+  "thumbnail": "🏗️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "099-snow-brawl": {
+  "thumbnail": "⛄",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "100-cage-catch": {
+  "thumbnail": "🪤",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "101-dragon-raid": {
+  "thumbnail": "🐉",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "102-stinger-stomp": {
+  "thumbnail": "🐝",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "103-wrench-wreck": {
+  "thumbnail": "🔧",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "104-sumo-boss": {
+  "thumbnail": "💪",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "105-castle-crash": {
+  "thumbnail": "🏰",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "106-juice-works": {
+  "thumbnail": "🧃",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "107-ball-volley": {
+  "thumbnail": "🏐",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "108-bingo-cannon": {
+  "thumbnail": "💣",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "109-triple-challenge": {
+  "thumbnail": "🏆",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "110-rescue-op": {
+  "thumbnail": "🚁",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "111-pinball-arcade": {
+  "thumbnail": "🎯",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ },
+ "112-mountain-relay": {
+  "thumbnail": "🏔️",
+  "is3D": false,
+  "cover": false,
+  "preview": false
+ }
+}

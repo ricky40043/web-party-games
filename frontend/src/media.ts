@@ -1,0 +1,40 @@
+// 選遊戲畫面的封面與動畫預覽。清單由 scripts/gen-game-media.mjs 產生（gameMedia.json）。
+import data from './gameMedia.json'
+
+export interface GameMedia {
+  thumbnail: string
+  is3D: boolean
+  cover: boolean
+  preview: boolean
+}
+
+declare const __BUILD_ID__: string
+
+const media = data as Record<string, GameMedia>
+
+export const gameMedia = (id: string): GameMedia => media[id] ?? { thumbnail: '🎮', is3D: false, cover: false, preview: false }
+
+/** 部署後 Cloudflare 會快取靜態檔，換圖時要換網址：用建置時間當版本 */
+const v = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev'
+export const coverUrl = (id: string) => (gameMedia(id).cover ? `/media/covers/${id}.jpg?v=${v}` : null)
+export const previewUrl = (id: string) => (gameMedia(id).preview ? `/media/previews/${id}.webm?v=${v}` : null)
+
+/** 沒有實拍封面時用的分類配色（漸層兩端） */
+export const categoryTheme: Record<string, [string, string]> = {
+  按鍵: ['#ff9a3c', '#ff4d6d'],
+  益智: ['#7b5cff', '#3a86ff'],
+  團隊: ['#2ec27e', '#119da4'],
+  體感: ['#ff6b9a', '#c13cff'],
+  生存: ['#ff4d4d', '#8b1e3f'],
+  非對稱: ['#5e60ce', '#1b1340'],
+  移動: ['#00b4d8', '#0077b6'],
+  觸控: ['#ffd23f', '#ff8c42'],
+  節奏: ['#f72585', '#7209b7'],
+  傾斜: ['#4cc9f0', '#4361ee'],
+  魔王: ['#9d0208', '#370617'],
+  碰撞: ['#ff7b00', '#d00000'],
+  複合: ['#06d6a0', '#118ab2'],
+  競速: ['#ffbe0b', '#fb5607'],
+  反應: ['#80ffdb', '#5390d9'],
+}
+export const themeOf = (category: string): [string, string] => categoryTheme[category] ?? ['#7b5cff', '#1b1340']

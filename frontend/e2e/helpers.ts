@@ -39,7 +39,13 @@ export async function allReady(party: Party) {
 export async function startWithPlaylist(party: Party, gameIds: string[]) {
   const { host } = party
   await host.getByTestId('mode-custom').click()
-  for (const id of gameIds) await host.getByTestId(`pick-${id}`).click()
+  await host.getByTestId('open-gallery').click()
+  for (const id of gameIds) {
+    await host.getByTestId(`pick-${id}`).scrollIntoViewIfNeeded()
+    await host.getByTestId(`pick-${id}`).click()
+  }
+  await expect(host.getByTestId('gallery-playlist').locator('> div')).toHaveCount(gameIds.length)
+  await host.getByTestId('gallery-done').click()
   await expect(host.getByTestId('playlist').locator('> div')).toHaveCount(gameIds.length)
   await allReady(party)
   await expect(host.getByTestId('start-match')).toBeEnabled()
@@ -54,7 +60,17 @@ export async function tap(page: Page, testId: string) {
 }
 
 /** 這一款在這支手機上結束了沒（頁面關掉或出錯也當作結束，避免機器人迴圈卡住） */
+const stoppedBots = new WeakSet<Page>()
+/** 讓這些手機上的機器人迴圈下一圈就結束（素材擷取時提早跳過一款用） */
+export function stopBots(pages: Page[]) {
+  pages.forEach((p) => stoppedBots.add(p))
+}
+export function resumeBots(pages: Page[]) {
+  pages.forEach((p) => stoppedBots.delete(p))
+}
+
 export async function roundOver(page: Page) {
+  if (stoppedBots.has(page)) return true
   try {
     return (await page.getByTestId('player-result').count()) > 0 || (await page.getByTestId('final').count()) > 0
   } catch {

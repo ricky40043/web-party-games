@@ -47,7 +47,7 @@
 | S→C | `ROUND_PAUSED` / `ROUND_RESUMED` | `{ round, reason }` | `reason`: `host` / `host_disconnected` |
 | C→S | `ROUND_RESULT` | `{ roundId, scores: {playerId: number}, lowerIsBetter?, teams?: {playerId: teamId}, details? }` | 房主；冪等 |
 | S→C | `ROUND_SETTLED` | `{ round, result, standings }` | 試玩回合 `result.practice = true`、不加分 |
-| C→S | `ROUND_ABORT` | `{ roundId }` | 房主跳過本款 |
+| C→S | `ROUND_ABORT` | `{ roundId, restart?, next? }` | 房主跳過本款。`restart: true` 重新開始這款；`next: true` 遊戲進行中提前結束、不計分並**直接**進下一款（伺服器回 `ROUND_NEXT` 或 `MATCH_FINISHED`，帶 `skipped: roundId`；試玩回合則回 `ROUND_ABORTED` 並回到說明） |
 | S→C | `ROUND_ABORTED` | `{ round, reason }` | `host` / `timeout` / `host_lost` |
 | C→S | `NEXT_ROUND` | `{}` | 房主；`settled`（正式）或 `aborted` 之後 |
 | S→C | `MATCH_FINISHED` | `{ standings, history }` | |

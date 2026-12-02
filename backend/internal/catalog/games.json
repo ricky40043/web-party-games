@@ -1656,6 +1656,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "normal",
       "mechanic": "同隊一起揮動划槳，動作越同步船越快",
       "scaling": "自動分 2～4 隊",
       "implementationStatus": "done"
@@ -1675,6 +1676,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "easy",
       "mechanic": "同隊一起搖晃手機拔河",
       "scaling": "自動分 2 隊",
       "implementationStatus": "done"
@@ -1694,6 +1696,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "hard",
       "mechanic": "一人控制左右、一人控制上下，合作載客",
       "scaling": "兩人一組",
       "implementationStatus": "done"
@@ -1713,6 +1716,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "hard",
       "mechanic": "每人手機只看到部分線索，溝通後剪對線",
       "scaling": "兩人以上一組",
       "implementationStatus": "done"
@@ -1732,6 +1736,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "easy",
       "mechanic": "同隊做出相同動作才得分",
       "scaling": "自動分隊",
       "implementationStatus": "done"
@@ -1751,6 +1756,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "normal",
       "mechanic": "隊友分工找出成對的圖案",
       "scaling": "自動分隊",
       "implementationStatus": "done"
@@ -1770,6 +1776,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "easy",
       "mechanic": "全隊同時按下才會起跑，偷跑重來",
       "scaling": "自動分隊",
       "implementationStatus": "done"
@@ -1789,6 +1796,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "normal",
       "mechanic": "在旋轉圓盤上合作收集物品",
       "scaling": "自動分隊",
       "implementationStatus": "done"
@@ -1808,6 +1816,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "normal",
       "mechanic": "傾斜手機合作把金幣趕進圍欄",
       "scaling": "自動分隊",
       "implementationStatus": "done"
@@ -1827,6 +1836,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "normal",
       "mechanic": "分工採收指定蔬果，交件越多越好",
       "scaling": "自動分隊",
       "implementationStatus": "done"
@@ -2126,6 +2136,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "normal",
       "mechanic": "揮動手機擊球過網",
       "scaling": "自動分 2 隊",
       "implementationStatus": "done"
@@ -2225,6 +2236,7 @@
         "practice"
       ],
       "playStyle": "team",
+      "difficulty": "normal",
       "mechanic": "分段接力爬山，每段不同操作",
       "scaling": "自動分隊",
       "implementationStatus": "done"

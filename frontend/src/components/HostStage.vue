@@ -197,7 +197,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
       <div ref="stageEl" class="absolute inset-0" data-testid="game-layer" />
 
       <!-- 頂部資訊列 -->
-      <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
+      <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3" data-testid="host-topbar">
         <div v-if="round" class="pointer-events-auto rounded-2xl bg-black/40 px-4 py-2 text-lg font-black">
           {{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}<span v-if="round.practice" class="ml-2 text-party-300">試玩</span>
         </div>
@@ -226,7 +226,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
             :title="round?.practice ? '結束試玩' : '結束這款，進下一款'"
             @click="confirmEndGame = true"
           >
-            ⏭ {{ round?.practice ? '結束試玩' : '結束這款' }}
+            ⏭ {{ round?.practice ? '結束試玩' : isLast ? '結束這款' : '下一款' }}
           </button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="延遲" @click="showLatency = !showLatency">📶</button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="全螢幕" @click="fullscreen">⛶</button>

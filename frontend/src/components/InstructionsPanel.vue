@@ -4,6 +4,7 @@ import { catalogById, difficultyLabel } from '@/catalog'
 import type { ResolvedGame } from '@/sdk/types'
 import type { RoundView } from '@/stores/room'
 import ControllerIcon from './ControllerIcon.vue'
+import GamePreview from './GamePreview.vue'
 
 const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean }>()
 const emit = defineEmits<{ begin: [practice: boolean]; skip: [] }>()
@@ -51,7 +52,8 @@ watch(
         <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>
       </div>
       <div class="flex flex-col items-center justify-between gap-6">
-        <ControllerIcon v-if="meta" :type="meta.controllerType" :animate="intro" />
+        <GamePreview v-if="intro" :id="round.gameId" class="!w-[26vw] max-w-[34rem]" />
+        <ControllerIcon v-else-if="meta" :type="meta.controllerType" />
         <div class="flex w-64 flex-col gap-3">
           <button data-testid="begin-practice" class="btn py-4 text-2xl" :class="practiceDefault && !round.practiceRun ? 'bg-party-400 text-black' : 'bg-white/15'" @click="emit('begin', true)">
             🧪 試玩一次

@@ -5,6 +5,8 @@ import { resolve } from 'path'
 
 export default defineConfig({
   plugins: [vue()],
+  // 封面／預覽等靜態檔網址帶版本號，部署後 CDN 不會給舊檔
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
