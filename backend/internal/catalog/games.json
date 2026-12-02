@@ -1753,7 +1753,7 @@
       "playStyle": "team",
       "mechanic": "隊友分工找出成對的圖案",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "089-jump-the-gun",
@@ -2128,7 +2128,7 @@
       "playStyle": "team",
       "mechanic": "揮動手機擊球過網",
       "scaling": "自動分 2 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "108-bingo-cannon",
@@ -2148,7 +2148,7 @@
       "difficulty": "normal",
       "mechanic": "發射砲彈連成賓果線",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "109-triple-challenge",
