@@ -1599,7 +1599,7 @@
       "difficulty": "normal",
       "mechanic": "跳起來踩別人頭上得分",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "081-light-wave",
