@@ -1579,7 +1579,7 @@
       "difficulty": "normal",
       "mechanic": "移動平台不斷變換，掉下去就出局",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "080-stomp-battle",
