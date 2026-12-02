@@ -1,24 +1,140 @@
 import type { GameAudio } from './types'
 
-/** Web Audio 合成音效：不打包任何音檔。close() 釋放 AudioContext */
+const STORAGE_VOL = 'wpg_volume'
+const STORAGE_MUTE = 'wpg_muted'
+
+type Listener = () => void
+
+/** 全域音量設定（主畫面工具列與遊戲共用，持久化於 localStorage） */
+class AudioSettings {
+  private _volume = 0.7
+  private _muted = false
+  private listeners = new Set<Listener>()
+
+  constructor() {
+    try {
+      const v = localStorage.getItem(STORAGE_VOL)
+      if (v !== null) {
+        const parsed = Number(v)
+        if (Number.isFinite(parsed)) this._volume = Math.max(0, Math.min(1, parsed))
+      }
+      this._muted = localStorage.getItem(STORAGE_MUTE) === '1'
+    } catch {
+      /* ignore */
+    }
+  }
+
+  get volume() {
+    return this._volume
+  }
+  get muted() {
+    return this._muted
+  }
+  get effectiveVolume() {
+    return this._muted ? 0 : this._volume
+  }
+
+  setVolume(v: number) {
+    this._volume = Math.max(0, Math.min(1, v))
+    if (this._volume > 0 && this._muted) this._muted = false
+    this.persist()
+    this.notify()
+  }
+
+  setMuted(m: boolean) {
+    this._muted = m
+    this.persist()
+    this.notify()
+  }
+
+  toggleMute() {
+    this.setMuted(!this._muted)
+  }
+
+  subscribe(fn: Listener) {
+    this.listeners.add(fn)
+    return () => this.listeners.delete(fn)
+  }
+
+  private persist() {
+    try {
+      localStorage.setItem(STORAGE_VOL, String(this._volume))
+      localStorage.setItem(STORAGE_MUTE, this._muted ? '1' : '0')
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private notify() {
+    this.listeners.forEach((fn) => fn())
+  }
+}
+
+export const audioSettings = new AudioSettings()
+
+/** 原創輕快派對運動會旋律（C 大調 16 步循環，100% Web Audio 程式合成） */
+const BGM_MELODY = [
+  523.25, 0, 659.25, 783.99, 880.0, 0, 783.99, 659.25,
+  587.33, 659.25, 783.99, 0, 659.25, 587.33, 523.25, 0,
+  523.25, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99, 659.25,
+  698.46, 0, 659.25, 587.33, 523.25, 0, 392.0, 0,
+]
+const BGM_BASS = [
+  130.81, 0, 196.0, 0, 174.61, 0, 196.0, 0,
+  146.83, 0, 196.0, 0, 130.81, 0, 196.0, 0,
+  130.81, 0, 196.0, 0, 164.81, 0, 196.0, 0,
+  174.61, 0, 196.0, 0, 130.81, 146.83, 196.0, 0,
+]
+
+/** Web Audio 合成音效與原創 BGM：無外部版權素材。close() 徹底釋放 AudioContext 與排程 */
 export class SynthAudio implements GameAudio {
   private ac: AudioContext | null = null
+  private master: GainNode | null = null
+  private bgmTimer: number | null = null
+  private bgmStep = 0
+  private bgmBpm = 148
+  private bgmRunning = false
+  private bgmPaused = false
+  private unsub: () => void
+  private timers = new Set<number>()
 
-  private ctx(): AudioContext | null {
-    if (this.ac) return this.ac
+  constructor() {
+    this.unsub = audioSettings.subscribe(() => this.syncGain())
+  }
+
+  private ctx(): { ac: AudioContext; master: GainNode } | null {
+    if (this.ac && this.master) return { ac: this.ac, master: this.master }
     const Ctor = (window as any).AudioContext || (window as any).webkitAudioContext
     if (!Ctor) return null
     try {
       this.ac = new Ctor()
+      this.master = this.ac!.createGain()
+      this.master.gain.value = audioSettings.effectiveVolume
+      this.master.connect(this.ac!.destination)
     } catch {
       return null
     }
-    return this.ac
+    return { ac: this.ac!, master: this.master! }
+  }
+
+  private syncGain() {
+    if (this.master && this.ac) {
+      this.master.gain.setTargetAtTime(audioSettings.effectiveVolume, this.ac.currentTime, 0.02)
+    }
+  }
+
+  private later(fn: () => void, ms: number) {
+    const id = window.setTimeout(() => {
+      this.timers.delete(id)
+      fn()
+    }, ms)
+    this.timers.add(id)
   }
 
   beep(freq: number, duration = 0.12, type: OscillatorType = 'square', volume = 0.08) {
-    const ac = this.ctx()
-    if (!ac) return
+    const pair = this.ctx()
+    if (!pair) return
+    const { ac, master } = pair
     if (ac.state === 'suspended') void ac.resume().catch(() => {})
     const osc = ac.createOscillator()
     const gain = ac.createGain()
@@ -26,9 +142,30 @@ export class SynthAudio implements GameAudio {
     osc.frequency.value = freq
     gain.gain.setValueAtTime(volume, ac.currentTime)
     gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + duration)
-    osc.connect(gain).connect(ac.destination)
+    osc.connect(gain).connect(master)
     osc.start()
     osc.stop(ac.currentTime + duration + 0.02)
+  }
+
+  private noiseBurst(duration: number, volume: number, highpass = 800) {
+    const pair = this.ctx()
+    if (!pair) return
+    const { ac, master } = pair
+    if (ac.state === 'suspended') void ac.resume().catch(() => {})
+    const len = Math.max(1, Math.floor(ac.sampleRate * duration))
+    const buf = ac.createBuffer(1, len, ac.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len)
+    const src = ac.createBufferSource()
+    src.buffer = buf
+    const filter = ac.createBiquadFilter()
+    filter.type = 'highpass'
+    filter.frequency.value = highpass
+    const gain = ac.createGain()
+    gain.gain.setValueAtTime(volume, ac.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + duration)
+    src.connect(filter).connect(gain).connect(master)
+    src.start()
   }
 
   hit() {
@@ -36,7 +173,7 @@ export class SynthAudio implements GameAudio {
   }
   success() {
     this.beep(660, 0.1, 'triangle', 0.1)
-    setTimeout(() => this.beep(990, 0.16, 'triangle', 0.1), 90)
+    this.later(() => this.beep(990, 0.16, 'triangle', 0.1), 90)
   }
   fail() {
     this.beep(200, 0.25, 'sawtooth', 0.07)
@@ -48,9 +185,88 @@ export class SynthAudio implements GameAudio {
     this.beep(420, 0.12, 'triangle', 0.05)
   }
 
+  countdown(step = 1) {
+    const freq = step <= 1 ? 587.33 : 440
+    this.beep(freq, 0.18, 'triangle', 0.16)
+    this.beep(freq * 0.5, 0.16, 'sine', 0.08)
+  }
+
+  go() {
+    this.noiseBurst(0.14, 0.22, 600)
+    this.beep(523.25, 0.24, 'triangle', 0.16)
+    this.beep(783.99, 0.24, 'triangle', 0.14)
+    this.beep(1046.5, 0.34, 'triangle', 0.16)
+  }
+
+  score() {
+    this.beep(783.99, 0.08, 'triangle', 0.12)
+    this.later(() => this.beep(1046.5, 0.14, 'triangle', 0.12), 70)
+  }
+
+  finish() {
+    this.beep(1174.66, 0.14, 'sine', 0.14)
+    this.later(() => this.beep(1174.66, 0.14, 'sine', 0.14), 160)
+    this.later(() => this.beep(1567.98, 0.36, 'sine', 0.16), 320)
+  }
+
+  victory() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]
+    const delays = [0, 110, 220, 340, 500, 620]
+    const durs = [0.11, 0.11, 0.11, 0.16, 0.11, 0.48]
+    notes.forEach((n, i) => {
+      this.later(() => {
+        this.beep(n, durs[i], 'triangle', 0.16)
+        this.beep(n * 0.5, durs[i], 'sine', 0.08)
+      }, delays[i])
+    })
+  }
+
+  startBgm(bpm = 148) {
+    this.bgmBpm = bpm
+    this.bgmRunning = true
+    this.bgmPaused = false
+    if (this.bgmTimer !== null) return
+    const stepMs = Math.round((60 / this.bgmBpm / 2) * 1000)
+    const playStep = () => {
+      if (!this.bgmRunning || this.bgmPaused) return
+      const idx = this.bgmStep % BGM_MELODY.length
+      const mel = BGM_MELODY[idx]
+      const bass = BGM_BASS[idx]
+      if (mel > 0) this.beep(mel, 0.11, 'triangle', 0.045)
+      if (bass > 0) this.beep(bass, 0.14, 'sine', 0.055)
+      if (idx % 4 === 0) this.beep(95, 0.05, 'sine', 0.06)
+      else if (idx % 4 === 2) this.noiseBurst(0.035, 0.035, 2200)
+      this.bgmStep++
+    }
+    playStep()
+    this.bgmTimer = window.setInterval(playStep, stepMs)
+  }
+
+  pauseBgm() {
+    this.bgmPaused = true
+  }
+
+  resumeBgm() {
+    this.bgmPaused = false
+  }
+
+  stopBgm() {
+    this.bgmRunning = false
+    this.bgmPaused = false
+    if (this.bgmTimer !== null) {
+      window.clearInterval(this.bgmTimer)
+      this.bgmTimer = null
+    }
+  }
+
   close() {
+    this.stopBgm()
+    this.timers.forEach((id) => window.clearTimeout(id))
+    this.timers.clear()
+    this.unsub()
     const ac = this.ac
     this.ac = null
+    this.master = null
     if (ac && ac.state !== 'closed') void ac.close().catch(() => {})
   }
 }

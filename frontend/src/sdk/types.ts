@@ -120,6 +120,15 @@ export interface GameAudio {
   fail(): void
   tick(): void
   whoosh(): void
+  countdown(step?: number): void
+  go(): void
+  score(): void
+  finish(): void
+  victory(): void
+  startBgm(bpm?: number): void
+  stopBgm(): void
+  pauseBgm(): void
+  resumeBgm(): void
 }
 
 export interface GameContext {

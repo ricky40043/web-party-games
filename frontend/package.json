@@ -16,6 +16,7 @@
   "dependencies": {
     "pinia": "^2.1.7",
     "qrcode": "^1.5.3",
+    "three": "^0.187.0",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0"
   },
@@ -23,6 +24,7 @@
     "@playwright/test": "^1.48.0",
     "@types/node": "^20.11.0",
     "@types/qrcode": "^1.5.5",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-vue": "^5.0.4",
     "autoprefixer": "^10.4.19",
     "jsdom": "^24.0.0",

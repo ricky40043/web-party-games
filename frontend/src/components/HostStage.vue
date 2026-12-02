@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
+import { audioSettings } from '@/sdk/audio'
 import { serverClock } from '@/sdk/clock'
 import { inputLatency } from '@/sdk/latency'
 import { GameRuntime } from '@/sdk/runtime'
@@ -21,7 +22,17 @@ const round = computed(() => room.round)
 const stageEl = ref<HTMLElement | null>(null)
 const game = shallowRef<ResolvedGame | null>(null)
 const showLatency = ref(false)
+const showVolume = ref(false)
+const volume = ref(Math.round(audioSettings.volume * 100))
+const muted = ref(audioSettings.muted)
+const unsubAudio = audioSettings.subscribe(() => {
+  volume.value = Math.round(audioSettings.volume * 100)
+  muted.value = audioSettings.muted
+})
+const onVolumeInput = (e: Event) => audioSettings.setVolume(Number((e.target as HTMLInputElement).value) / 100)
+const toggleMute = () => audioSettings.toggleMute()
 const countdown = ref(0)
+let lastCountdownSpoken = -1
 const practiceResult = ref<any>(null)
 
 let runtime: GameRuntime | null = null
@@ -111,7 +122,15 @@ watch(
 let countdownTimer: ReturnType<typeof setInterval> | undefined
 function tickCountdown() {
   const r = round.value
-  countdown.value = r?.phase === 'countdown' && r.startsAt ? Math.ceil((r.startsAt - serverClock.now()) / 1000) : 0
+  const nextVal = r?.phase === 'countdown' && r.startsAt ? Math.ceil((r.startsAt - serverClock.now()) / 1000) : 0
+  if (r?.phase === 'countdown' && nextVal !== lastCountdownSpoken) {
+    lastCountdownSpoken = nextVal
+    if (nextVal > 0 && nextVal <= 3) runtime?.ctx.audio.countdown(nextVal)
+    else if (nextVal === 0) runtime?.ctx.audio.go()
+  } else if (r?.phase !== 'countdown') {
+    lastCountdownSpoken = -1
+  }
+  countdown.value = nextVal
 }
 
 const offs: (() => void)[] = []
@@ -137,6 +156,7 @@ onBeforeUnmount(() => {
   socket.setInputHandler(null)
   socket.setLiveRoundProvider(null)
   offs.forEach((f) => f())
+  unsubAudio()
   clearInterval(countdownTimer)
 })
 
@@ -168,7 +188,23 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         <div v-if="round" class="pointer-events-auto rounded-2xl bg-black/40 px-4 py-2 text-lg font-black">
           {{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}<span v-if="round.practice" class="ml-2 text-party-300">試玩</span>
         </div>
-        <div class="pointer-events-auto flex gap-2">
+        <div class="pointer-events-auto flex items-center gap-2">
+          <div class="relative flex items-center gap-1 rounded-xl bg-black/40 px-2 py-1">
+            <button data-testid="toggle-mute" class="px-1 py-1" :title="muted ? '取消靜音' : '靜音'" @click="toggleMute">
+              {{ muted || volume === 0 ? '🔇' : volume < 50 ? '🔉' : '🔊' }}
+            </button>
+            <button class="px-1 py-1 text-xs text-white/80" title="音量設定" @click="showVolume = !showVolume">{{ muted ? '0%' : `${volume}%` }}</button>
+            <input
+              v-if="showVolume"
+              data-testid="volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              :value="muted ? 0 : volume"
+              class="w-24 accent-amber-400"
+              @input="onVolumeInput"
+            />
+          </div>
           <button v-if="round?.phase === 'playing'" data-testid="pause" class="rounded-xl bg-black/40 px-3 py-2" @click="pause">⏸</button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="延遲" @click="showLatency = !showLatency">📶</button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="全螢幕" @click="fullscreen">⛶</button>

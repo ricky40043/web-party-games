@@ -1,0 +1,528 @@
+import * as THREE from 'three'
+import type { RosterPlayer } from '../types'
+
+export type CharacterAnim =
+  | 'idle'
+  | 'run'
+  | 'jump'
+  | 'attack'
+  | 'swing'
+  | 'hit'
+  | 'fall'
+  | 'victory'
+  | 'lose'
+
+export const CHARACTER_ANIMS: readonly CharacterAnim[] = [
+  'idle',
+  'run',
+  'jump',
+  'attack',
+  'swing',
+  'hit',
+  'fall',
+  'victory',
+  'lose',
+] as const
+
+interface SpeciesStyle {
+  fur: number
+  accent: number
+  belly: number
+  snout: number
+  kind:
+    | 'bunny'
+    | 'bear'
+    | 'cat'
+    | 'frog'
+    | 'fox'
+    | 'penguin'
+    | 'panda'
+    | 'chick'
+    | 'otter'
+    | 'dino'
+    | 'owl'
+    | 'pig'
+}
+
+const SPECIES_MAP: Record<string, SpeciesStyle> = {
+  bunny: { fur: 0xf8fafc, accent: 0xf9a8d4, belly: 0xffffff, snout: 0xfecdd3, kind: 'bunny' },
+  bear: { fur: 0xa4663b, accent: 0x784421, belly: 0xfde68a, snout: 0xfef3c7, kind: 'bear' },
+  cat: { fur: 0xfdba74, accent: 0xfb923c, belly: 0xfff7ed, snout: 0xffedd5, kind: 'cat' },
+  frog: { fur: 0x4ade80, accent: 0x16a34a, belly: 0xdcfce7, snout: 0x86efac, kind: 'frog' },
+  fox: { fur: 0xf97316, accent: 0xffffff, belly: 0xfff7ed, snout: 0xffffff, kind: 'fox' },
+  penguin: { fur: 0x1e293b, accent: 0xf59e0b, belly: 0xf8fafc, snout: 0xf59e0b, kind: 'penguin' },
+  panda: { fur: 0xf8fafc, accent: 0x1e293b, belly: 0xffffff, snout: 0xf1f5f9, kind: 'panda' },
+  chick: { fur: 0xfacc15, accent: 0xf97316, belly: 0xfef9c3, snout: 0xf97316, kind: 'chick' },
+  otter: { fur: 0xb07d56, accent: 0x6b4423, belly: 0xfef3c7, snout: 0xfde68a, kind: 'otter' },
+  dino: { fur: 0x22c55e, accent: 0xfacc15, belly: 0xbef264, snout: 0x4ade80, kind: 'dino' },
+  owl: { fur: 0x8b6b5c, accent: 0xfbbf24, belly: 0xf5ebe0, snout: 0xf59e0b, kind: 'owl' },
+  pig: { fur: 0xf9a8d4, accent: 0xf472b6, belly: 0xfce7f3, snout: 0xf472b6, kind: 'pig' },
+}
+
+const FALLBACK_KEYS = Object.keys(SPECIES_MAP)
+
+function toonMat(color: number, roughness = 0.55) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness,
+    metalness: 0.05,
+    flatShading: true,
+  })
+}
+
+function addCastShadow(obj: THREE.Object3D) {
+  obj.traverse((c) => {
+    if ((c as THREE.Mesh).isMesh) {
+      c.castShadow = true
+      c.receiveShadow = true
+    }
+  })
+}
+
+/**
+ * 共用 Low Poly 3D 動物角色（原創幾何骨架 + 9 種完整動畫）。
+ * 面向 +X 方向為正前方（旋轉 root.rotation.y 可改變朝向）。
+ */
+export class PartyCharacter {
+  readonly root = new THREE.Group()
+  private bodyPivot = new THREE.Group()
+  private headPivot = new THREE.Group()
+  private leftArmPivot = new THREE.Group()
+  private rightArmPivot = new THREE.Group()
+  private leftLegPivot = new THREE.Group()
+  private rightLegPivot = new THREE.Group()
+  private tailPivot = new THREE.Group()
+  private jerseyMat: THREE.MeshStandardMaterial
+  private anim: CharacterAnim = 'idle'
+  private animTime = 0
+  private animSpeed = 1
+  private labelSprite: THREE.Sprite | null = null
+
+  constructor(
+    readonly player: RosterPlayer,
+    index = 0,
+  ) {
+    const species = SPECIES_MAP[player.character] ?? SPECIES_MAP[FALLBACK_KEYS[index % FALLBACK_KEYS.length]]
+    const furMat = toonMat(species.fur, 0.62)
+    const accentMat = toonMat(species.accent, 0.55)
+    const bellyMat = toonMat(species.belly, 0.65)
+    const snoutMat = toonMat(species.snout, 0.55)
+    const jerseyColor = new THREE.Color(player.hex)
+    this.jerseyMat = new THREE.MeshStandardMaterial({
+      color: jerseyColor,
+      roughness: 0.48,
+      metalness: 0.06,
+      flatShading: true,
+    })
+    const shoeMat = toonMat(0xffffff, 0.4)
+    const eyeMat = toonMat(0x111827, 0.2)
+    const eyeShineMat = toonMat(0xffffff, 0.1)
+    const cheekMat = toonMat(0xff8fab, 0.6)
+
+    this.root.add(this.bodyPivot)
+
+    // ── 軀幹（圓潤 Low Poly 運動背心）──
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 0.84, 8), this.jerseyMat)
+    torso.position.y = 0.96
+    this.bodyPivot.add(torso)
+
+    // 白色背心號碼胸帶
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.42, 0.16, 8), bellyMat)
+    stripe.position.y = 0.98
+    this.bodyPivot.add(stripe)
+
+    // 褲腰
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.24, 8), furMat)
+    pelvis.position.y = 0.54
+    this.bodyPivot.add(pelvis)
+
+    // ── 頭部（大頭可愛比例，面向 +Z 內建後再整體轉向 +X）──
+    this.headPivot.position.set(0, 1.48, 0)
+    this.bodyPivot.add(this.headPivot)
+
+    const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 1), furMat)
+    head.position.y = 0.26
+    head.scale.set(1.04, 0.98, 1.02)
+    this.headPivot.add(head)
+
+    // 眼睛（位於 +Z 臉部正面）
+    const eyeY = species.kind === 'frog' ? 0.56 : 0.32
+    const eyeZ = species.kind === 'frog' ? 0.3 : 0.41
+    for (const side of [-1, 1]) {
+      if (species.kind === 'panda') {
+        const patch = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), accentMat)
+        patch.position.set(side * 0.18, 0.31, 0.37)
+        patch.scale.set(1.1, 1.25, 0.5)
+        this.headPivot.add(patch)
+      }
+      if (species.kind === 'frog') {
+        const bulge = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), furMat)
+        bulge.position.set(side * 0.22, 0.56, 0.22)
+        this.headPivot.add(bulge)
+      }
+      if (species.kind === 'owl') {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 10), accentMat)
+        ring.rotation.x = Math.PI / 2
+        ring.position.set(side * 0.17, 0.32, 0.4)
+        this.headPivot.add(ring)
+      }
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), eyeMat)
+      eye.position.set(side * 0.17, eyeY, eyeZ)
+      this.headPivot.add(eye)
+
+      const shine = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 4), eyeShineMat)
+      shine.position.set(side * 0.17 + 0.025, eyeY + 0.03, eyeZ + 0.055)
+      this.headPivot.add(shine)
+
+      // 腮紅
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.065, 6, 5), cheekMat)
+      cheek.position.set(side * 0.29, 0.2, 0.35)
+      cheek.scale.set(1.1, 0.7, 0.4)
+      this.headPivot.add(cheek)
+    }
+
+    // 口鼻 / 鳥喙
+    if (species.kind === 'chick' || species.kind === 'penguin' || species.kind === 'owl') {
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 5), snoutMat)
+      beak.rotation.x = Math.PI / 2
+      beak.position.set(0, 0.21, 0.52)
+      this.headPivot.add(beak)
+    } else if (species.kind === 'pig') {
+      const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.14, 8), snoutMat)
+      nose.rotation.x = Math.PI / 2
+      nose.position.set(0, 0.2, 0.47)
+      this.headPivot.add(nose)
+    } else {
+      const snout = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), snoutMat)
+      snout.scale.set(1.25, 0.85, 0.9)
+      snout.position.set(0, 0.18, 0.42)
+      this.headPivot.add(snout)
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 5), eyeMat)
+      nose.position.set(0, 0.23, 0.53)
+      this.headPivot.add(nose)
+    }
+
+    // 動物特徵耳朵 / 頭飾
+    this.buildHeadFeatures(species, furMat, accentMat)
+
+    // ── 四肢與尾巴 ──
+    this.leftArmPivot.position.set(-0.48, 1.24, 0)
+    this.rightArmPivot.position.set(0.48, 1.24, 0)
+    this.bodyPivot.add(this.leftArmPivot, this.rightArmPivot)
+
+    const buildArm = (pivot: THREE.Group, side: number) => {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 4, 6), furMat)
+      arm.position.set(side * 0.04, -0.22, 0)
+      pivot.add(arm)
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.16, 7), this.jerseyMat)
+      sleeve.position.set(side * 0.02, -0.06, 0)
+      pivot.add(sleeve)
+    }
+    buildArm(this.leftArmPivot, -1)
+    buildArm(this.rightArmPivot, 1)
+
+    this.leftLegPivot.position.set(-0.2, 0.5, 0)
+    this.rightLegPivot.position.set(0.2, 0.5, 0)
+    this.bodyPivot.add(this.leftLegPivot, this.rightLegPivot)
+
+    const buildLeg = (pivot: THREE.Group) => {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.28, 4, 6), furMat)
+      leg.position.y = -0.22
+      pivot.add(leg)
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.38), shoeMat)
+      shoe.position.set(0, -0.42, 0.08)
+      pivot.add(shoe)
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.06, 0.39), this.jerseyMat)
+      trim.position.set(0, -0.46, 0.08)
+      pivot.add(trim)
+    }
+    buildLeg(this.leftLegPivot)
+    buildLeg(this.rightLegPivot)
+
+    // 尾巴
+    this.tailPivot.position.set(0, 0.65, -0.42)
+    this.bodyPivot.add(this.tailPivot)
+    this.buildTail(species, furMat, accentMat)
+
+    // 角色預設面向 +X（田徑場往右跑）
+    this.bodyPivot.rotation.y = Math.PI / 2
+
+    addCastShadow(this.bodyPivot)
+
+    // 頭頂玩家名稱標籤
+    this.labelSprite = createNameplate(player.name, player.hex, index + 1)
+    this.labelSprite.position.set(0, 2.75, 0)
+    this.root.add(this.labelSprite)
+  }
+
+  private buildHeadFeatures(species: SpeciesStyle, furMat: THREE.Material, accentMat: THREE.Material) {
+    if (species.kind === 'bunny') {
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.44, 4, 6), furMat)
+        ear.position.set(side * 0.2, 0.88, -0.02)
+        ear.rotation.z = side * -0.14
+        this.headPivot.add(ear)
+        const inner = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.34, 4, 5), accentMat)
+        inner.position.set(side * 0.2, 0.86, 0.05)
+        inner.rotation.z = side * -0.14
+        this.headPivot.add(inner)
+      }
+    } else if (species.kind === 'bear' || species.kind === 'panda' || species.kind === 'otter') {
+      const earMat = species.kind === 'panda' ? accentMat : furMat
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.15, 7, 6), earMat)
+        ear.position.set(side * 0.34, 0.62, 0)
+        this.headPivot.add(ear)
+      }
+    } else if (species.kind === 'cat' || species.kind === 'fox' || species.kind === 'pig') {
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.36, 4), furMat)
+        ear.position.set(side * 0.28, 0.72, 0)
+        ear.rotation.z = side * -0.25
+        this.headPivot.add(ear)
+        if (species.kind === 'fox') {
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 4), accentMat)
+          tip.position.set(side * 0.31, 0.82, 0)
+          tip.rotation.z = side * -0.25
+          this.headPivot.add(tip)
+        }
+      }
+    } else if (species.kind === 'chick') {
+      for (let i = 0; i < 3; i++) {
+        const crest = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 5), accentMat)
+        crest.position.set((i - 1) * 0.09, 0.74 + (i === 1 ? 0.06 : 0), 0.04)
+        crest.rotation.z = (1 - i) * 0.22
+        this.headPivot.add(crest)
+      }
+    } else if (species.kind === 'dino') {
+      for (let i = 0; i < 3; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 4), accentMat)
+        spike.position.set(0, 0.68 - i * 0.16, -0.2 - i * 0.16)
+        spike.rotation.x = -0.6 - i * 0.35
+        this.headPivot.add(spike)
+      }
+    } else if (species.kind === 'owl') {
+      for (const side of [-1, 1]) {
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 4), accentMat)
+        tuft.position.set(side * 0.28, 0.68, 0.05)
+        tuft.rotation.z = side * -0.45
+        this.headPivot.add(tuft)
+      }
+    }
+  }
+
+  private buildTail(species: SpeciesStyle, furMat: THREE.Material, accentMat: THREE.Material) {
+    if (species.kind === 'fox') {
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.72, 6), furMat)
+      tail.rotation.x = -1.1
+      tail.position.set(0, 0.14, -0.28)
+      this.tailPivot.add(tail)
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 5), accentMat)
+      tip.position.set(0, 0.28, -0.56)
+      this.tailPivot.add(tip)
+    } else if (species.kind === 'cat' || species.kind === 'dino' || species.kind === 'otter') {
+      const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.45, 4, 5), furMat)
+      tail.rotation.x = -0.9
+      tail.position.set(0, 0.1, -0.24)
+      this.tailPivot.add(tail)
+    } else {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.15, 7, 5), furMat)
+      puff.position.set(0, 0.04, -0.06)
+      this.tailPivot.add(puff)
+    }
+  }
+
+  setAnimation(anim: CharacterAnim, speed = 1) {
+    if (this.anim !== anim) {
+      this.anim = anim
+      this.animTime = 0
+    }
+    this.animSpeed = Math.max(0.4, Math.min(4.0, speed))
+  }
+
+  setFacing(rad: number) {
+    this.bodyPivot.rotation.y = rad
+  }
+
+  setLabelVisible(visible: boolean) {
+    if (this.labelSprite) this.labelSprite.visible = visible
+  }
+
+  get currentAnim() {
+    return this.anim
+  }
+
+  update(dt: number) {
+    this.animTime += dt * this.animSpeed
+    const t = this.animTime
+    const lerp = Math.min(1, dt * 16)
+
+    let bodyY = 0
+    let bodyPitch = 0
+    let bodyRoll = 0
+    let headPitch = 0
+    let headYaw = 0
+    let lArmX = 0
+    let rArmX = 0
+    let lArmZ = 0.15
+    let rArmZ = -0.15
+    let lLegX = 0
+    let rLegX = 0
+    let tailY = 0
+    let emissive = 0
+
+    switch (this.anim) {
+      case 'idle': {
+        bodyY = Math.sin(t * 3.2) * 0.05
+        headYaw = Math.sin(t * 1.4) * 0.16
+        lArmX = Math.sin(t * 3.2) * 0.12
+        rArmX = -Math.sin(t * 3.2) * 0.12
+        tailY = Math.sin(t * 4.5) * 0.25
+        break
+      }
+      case 'run': {
+        const w = t * 11.5
+        bodyY = Math.abs(Math.sin(w)) * 0.28
+        bodyPitch = 0.24 + Math.min(0.18, (this.animSpeed - 1) * 0.07)
+        bodyRoll = Math.sin(w) * 0.1
+        headPitch = -0.14
+        lArmX = Math.sin(w) * 1.15
+        rArmX = -Math.sin(w) * 1.15
+        lArmZ = 0.28
+        rArmZ = -0.28
+        lLegX = -Math.sin(w) * 1.25
+        rLegX = Math.sin(w) * 1.25
+        tailY = Math.sin(w * 1.2) * 0.4
+        break
+      }
+      case 'jump': {
+        bodyY = 0.55 + Math.sin(t * 6) * 0.15
+        bodyPitch = -0.12
+        lArmX = -2.4
+        rArmX = -2.4
+        lArmZ = 0.35
+        rArmZ = -0.35
+        lLegX = 0.65
+        rLegX = -0.35
+        break
+      }
+      case 'attack': {
+        const s = Math.sin(t * 10)
+        bodyPitch = 0.35
+        rArmX = -1.6 - Math.max(0, s) * 0.7
+        lArmX = 0.5
+        lLegX = -0.4
+        rLegX = 0.5
+        break
+      }
+      case 'swing': {
+        const s = Math.sin(t * 9)
+        bodyRoll = s * 0.2
+        lArmX = -1.4 + s * 1.2
+        rArmX = -1.4 + s * 1.2
+        lArmZ = 0.2
+        rArmZ = -0.2
+        break
+      }
+      case 'hit': {
+        bodyPitch = -0.45
+        bodyY = 0.12
+        headPitch = -0.3
+        lArmX = -0.9
+        rArmX = -0.9
+        lArmZ = 0.6
+        rArmZ = -0.6
+        emissive = 0.55 * (0.5 + 0.5 * Math.sin(t * 28))
+        break
+      }
+      case 'fall': {
+        bodyPitch = 0.8 + t * 1.6
+        bodyRoll = Math.sin(t * 14) * 0.35
+        lArmX = Math.sin(t * 16) * 1.4
+        rArmX = -Math.sin(t * 16) * 1.4
+        lLegX = Math.cos(t * 16) * 1.1
+        rLegX = -Math.cos(t * 16) * 1.1
+        break
+      }
+      case 'victory': {
+        const w = t * 7.2
+        bodyY = Math.abs(Math.sin(w)) * 0.45
+        headPitch = -0.15
+        lArmX = -2.75 + Math.sin(w * 2) * 0.28
+        rArmX = -2.75 - Math.sin(w * 2) * 0.28
+        lArmZ = 0.45
+        rArmZ = -0.45
+        lLegX = Math.sin(w) * 0.35
+        rLegX = -Math.sin(w) * 0.35
+        tailY = Math.sin(w * 2) * 0.5
+        break
+      }
+      case 'lose': {
+        bodyY = -0.12
+        bodyPitch = 0.28
+        headPitch = 0.35
+        headYaw = Math.sin(t * 2.4) * 0.28
+        lArmX = 0.25
+        rArmX = 0.25
+        lArmZ = 0.06
+        rArmZ = -0.06
+        break
+      }
+    }
+
+    this.bodyPivot.position.y = THREE.MathUtils.lerp(this.bodyPivot.position.y, bodyY, lerp)
+    this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, bodyPitch, lerp)
+    this.bodyPivot.rotation.z = THREE.MathUtils.lerp(this.bodyPivot.rotation.z, bodyRoll, lerp)
+    this.headPivot.rotation.x = THREE.MathUtils.lerp(this.headPivot.rotation.x, headPitch, lerp)
+    this.headPivot.rotation.y = THREE.MathUtils.lerp(this.headPivot.rotation.y, headYaw, lerp)
+    this.leftArmPivot.rotation.x = THREE.MathUtils.lerp(this.leftArmPivot.rotation.x, lArmX, lerp)
+    this.rightArmPivot.rotation.x = THREE.MathUtils.lerp(this.rightArmPivot.rotation.x, rArmX, lerp)
+    this.leftArmPivot.rotation.z = THREE.MathUtils.lerp(this.leftArmPivot.rotation.z, lArmZ, lerp)
+    this.rightArmPivot.rotation.z = THREE.MathUtils.lerp(this.rightArmPivot.rotation.z, rArmZ, lerp)
+    this.leftLegPivot.rotation.x = THREE.MathUtils.lerp(this.leftLegPivot.rotation.x, lLegX, lerp)
+    this.rightLegPivot.rotation.x = THREE.MathUtils.lerp(this.rightLegPivot.rotation.x, rLegX, lerp)
+    this.tailPivot.rotation.y = THREE.MathUtils.lerp(this.tailPivot.rotation.y, tailY, lerp)
+
+    this.jerseyMat.emissive.setRGB(emissive, emissive * 0.2, emissive * 0.2)
+  }
+}
+
+function createNameplate(name: string, hex: string, laneNum: number): THREE.Sprite {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 72
+  const g = canvas.getContext('2d')
+  if (g) {
+    g.clearRect(0, 0, 256, 72)
+    g.fillStyle = 'rgba(15, 23, 42, 0.78)'
+    g.strokeStyle = hex
+    g.lineWidth = 6
+    g.beginPath()
+    g.roundRect(8, 8, 240, 56, 28)
+    g.fill()
+    g.stroke()
+
+    // 編號圓點
+    g.fillStyle = hex
+    g.beginPath()
+    g.arc(38, 36, 18, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#0f172a'
+    g.font = '900 22px system-ui, sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(`${laneNum}`, 38, 37)
+
+    // 名字
+    g.fillStyle = '#ffffff'
+    g.font = '800 26px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
+    g.textAlign = 'left'
+    g.fillText(name.slice(0, 6), 66, 37)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })
+  const sprite = new THREE.Sprite(mat)
+  sprite.scale.set(2.4, 0.68, 1)
+  return sprite
+}
