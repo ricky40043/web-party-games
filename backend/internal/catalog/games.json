@@ -2168,7 +2168,7 @@
       "difficulty": "normal",
       "mechanic": "連續三個小關卡累積分數",
       "scaling": "平行進行",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "110-rescue-op",
