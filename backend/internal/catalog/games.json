@@ -1677,7 +1677,7 @@
       "playStyle": "team",
       "mechanic": "同隊一起搖晃手機拔河",
       "scaling": "自動分 2 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "085-two-axis-taxi",
