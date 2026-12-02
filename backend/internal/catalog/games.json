@@ -1279,7 +1279,7 @@
       "difficulty": "normal",
       "mechanic": "中央旋轉臂越轉越快，跳過或閃開",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "065-block-squeeze",
