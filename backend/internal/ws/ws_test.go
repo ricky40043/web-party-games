@@ -625,3 +625,49 @@ func TestConcurrentRoomsRace(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestHostEndsGameEarlyAndGoesNext(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
+	roundID, _ := startRound(t, h, []*tc{a, b}, []string{"g-a", "g-b"})
+	// 進行中：結束這一款，不計分，直接到第 2 款說明
+	h.send("ROUND_ABORT", map[string]any{"roundId": roundID, "next": true})
+	d := a.expect("ROUND_NEXT")
+	r := snapshotRound(d)
+	if r["phase"] != "instructions" || r["gameId"] != "g-b" {
+		t.Fatalf("應進到第 2 款說明: %v", r)
+	}
+	st := d["snapshot"].(map[string]any)["match"].(map[string]any)["standings"].([]any)
+	for _, s := range st {
+		if s.(map[string]any)["total"].(float64) != 0 {
+			t.Fatal("提前結束不計分")
+		}
+	}
+	// 晚到的結果不能加分
+	h.send("ROUND_RESULT", map[string]any{"roundId": roundID, "scores": map[string]any{a.playerID: 1}})
+	if d := h.expect("ERROR"); d["code"] == "" {
+		t.Fatal("舊回合結果應被拒絕")
+	}
+	// 最後一款提前結束 → 比賽結束
+	roundID2, _ := beginRound(t, h)
+	h.send("ROUND_ABORT", map[string]any{"roundId": roundID2, "next": true})
+	a.expect("MATCH_FINISHED")
+}
+
+func TestHostEndsPracticeReturnsToInstructions(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
+	_ = b
+	h.send("UPDATE_SETTINGS", map[string]any{"selectionMode": "custom", "playlist": []string{"g-a", "g-b"}})
+	h.send("START_MATCH", map[string]any{"force": true})
+	h.expect("MATCH_STARTED")
+	h.send("ROUND_BEGIN", map[string]any{"practice": true})
+	r := snapshotRound(h.expect("ROUND_PLAYING"))
+	h.send("ROUND_ABORT", map[string]any{"roundId": r["roundId"], "next": true})
+	d := a.expect("ROUND_ABORTED")
+	if r2 := snapshotRound(d); r2["phase"] != "instructions" || r2["gameId"] != "g-a" {
+		t.Fatalf("結束試玩應回到同一款說明: %v", r2)
+	}
+}

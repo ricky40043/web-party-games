@@ -286,6 +286,8 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 type roundRef struct {
 	RoundID string `json:"roundId"`
 	Restart bool   `json:"restart"`
+	// Next：中止後直接進下一款（遊戲進行中由主持人提前結束這一款）
+	Next bool `json:"next"`
 }
 
 func (c *Client) handleRoundPause(raw json.RawMessage) {
@@ -307,12 +309,61 @@ func (c *Client) handleRoundResume(raw json.RawMessage) {
 func (c *Client) handleRoundAbort(raw json.RawMessage) {
 	var req roundRef
 	_ = decode(raw, &req)
+	if req.Next && !req.Restart {
+		c.abortAndNext(req.RoundID)
+		return
+	}
 	c.roundOp(func(r *room.Room) (string, error) {
 		if req.Restart {
 			return "ROUND_ABORTED", r.Match.Restart(req.RoundID)
 		}
 		return "ROUND_ABORTED", r.Match.Abort(req.RoundID, match.ReasonHost)
 	}, map[string]any{"reason": match.ReasonHost, "roundId": req.RoundID})
+}
+
+// abortAndNext 主持人在遊戲進行中（或說明、暫停時）提前結束這一款：不計分，直接進下一款。
+// 在同一把鎖內完成「中止＋下一款」，玩家不會卡在作廢畫面，也不會和其他操作交錯。
+// 試玩回合不進下一款，而是回到這一款的說明（和原本中止試玩的行為一致）。
+func (c *Client) abortAndNext(roundID string) {
+	r, _ := c.roomCtx(true)
+	if r == nil {
+		return
+	}
+	if r.Match == nil {
+		r.Unlock()
+		c.sendError("BAD_PHASE", "比賽還沒開始")
+		return
+	}
+	rd := r.Match.Round
+	practice := rd != nil && rd.Practice && rd.RoundID != ""
+	if rd != nil && rd.Phase != match.PhaseAborted && rd.Phase != match.PhaseSettled {
+		if err := r.Match.Abort(roundID, match.ReasonHost); err != nil {
+			r.Unlock()
+			c.fail(err)
+			return
+		}
+	}
+	ob := &outbox{}
+	if practice {
+		ob.toRoom(r.ID, "ROUND_ABORTED", c.hub.withSnapshot(r, map[string]any{"reason": match.ReasonHost, "roundId": roundID}))
+	} else {
+		finished, err := r.Match.Next()
+		if err != nil {
+			r.Unlock()
+			c.fail(err)
+			return
+		}
+		if finished {
+			r.Status = room.StatusFinished
+			ob.toRoom(r.ID, "MATCH_FINISHED", c.hub.withSnapshot(r, map[string]any{"skipped": roundID}))
+		} else {
+			ob.toRoom(r.ID, "ROUND_NEXT", c.hub.withSnapshot(r, map[string]any{"skipped": roundID}))
+		}
+	}
+	r.Touch()
+	c.hub.reschedule(r)
+	r.Unlock()
+	c.hub.flush(ob)
 }
 
 // roundOp 房主的回合操作共用流程

@@ -24,6 +24,7 @@ const stageEl = ref<HTMLElement | null>(null)
 const game = shallowRef<ResolvedGame | null>(null)
 const showLatency = ref(false)
 const confirmExit = ref(false)
+const confirmEndGame = ref(false)
 const exitParty = () => {
   confirmExit.value = false
   socket.leaveRoom()
@@ -170,6 +171,12 @@ const begin = (practice: boolean) => socket.sendOrWarn('ROUND_BEGIN', { practice
 const skip = () => socket.sendOrWarn('ROUND_ABORT', { roundId: round.value?.roundId ?? '' })
 const restart = () => socket.sendOrWarn('ROUND_ABORT', { roundId: round.value?.roundId ?? '', restart: true })
 const next = () => socket.sendOrWarn('NEXT_ROUND')
+/** 遊戲進行中提前結束這一款：不計分，直接進下一款（試玩則回到說明） */
+const endGameNow = () => {
+  confirmEndGame.value = false
+  socket.sendOrWarn('ROUND_ABORT', { roundId: round.value?.roundId ?? '', next: true })
+}
+const inGame = computed(() => ['countdown', 'playing', 'paused'].includes(round.value?.phase ?? ''))
 const pause = () => socket.sendOrWarn('ROUND_PAUSE', { roundId: round.value?.roundId })
 const resume = () => socket.sendOrWarn('ROUND_RESUME', { roundId: round.value?.roundId })
 const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())
@@ -212,6 +219,15 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
             />
           </div>
           <button v-if="round?.phase === 'playing'" data-testid="pause" class="rounded-xl bg-black/40 px-3 py-2" @click="pause">⏸</button>
+          <button
+            v-if="inGame"
+            data-testid="end-game"
+            class="rounded-xl bg-amber-500/70 px-3 py-2 text-sm font-bold"
+            :title="round?.practice ? '結束試玩' : '結束這款，進下一款'"
+            @click="confirmEndGame = true"
+          >
+            ⏭ {{ round?.practice ? '結束試玩' : '結束這款' }}
+          </button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="延遲" @click="showLatency = !showLatency">📶</button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="全螢幕" @click="fullscreen">⛶</button>
           <button data-testid="host-exit" class="rounded-xl bg-rose-500/60 px-3 py-2 text-sm font-bold" title="結束派對" @click="confirmExit = true">🚪 結束</button>
@@ -242,7 +258,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         <div class="flex gap-4">
           <button data-testid="resume" class="btn-primary px-10 py-4 text-2xl" @click="resume">繼續</button>
           <button class="btn-ghost px-6 py-4 text-xl" @click="restart">重新開始這款</button>
-          <button class="btn-ghost px-6 py-4 text-xl" @click="skip">跳過這款</button>
+          <button class="btn-ghost px-6 py-4 text-xl" @click="confirmEndGame = true">{{ round.practice ? '結束試玩' : '結束這款，下一款 ⏭' }}</button>
         </div>
       </div>
 
@@ -262,6 +278,16 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
       </div>
     </div>
 
+    <ConfirmDialog
+      :open="confirmEndGame"
+      icon="⏭"
+      :title="round?.practice ? '要結束試玩嗎？' : isLast ? '要結束這款並看總排名嗎？' : '要結束這款、直接進下一款嗎？'"
+      :message="round?.practice ? '會回到這款的玩法說明，可以再試玩或正式開始。' : '這一款不計分，大家的累計分數不變。玩家不會離開房間。'"
+      :confirm-text="round?.practice ? '結束試玩' : isLast ? '結束，看總排名' : '結束，下一款'"
+      cancel-text="繼續玩"
+      @confirm="endGameNow"
+      @cancel="confirmEndGame = false"
+    />
     <ConfirmDialog
       :open="confirmExit"
       icon="🚪"
