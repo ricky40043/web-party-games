@@ -1179,7 +1179,7 @@
       "difficulty": "normal",
       "mechanic": "在冰台上推擠對手，把別人推下去最後留下",
       "scaling": "全員同一個冰台",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "060-flag-grab",
@@ -1199,7 +1199,7 @@
       "difficulty": "easy",
       "mechanic": "跑去搶場上出現的旗子，持有最多者勝",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "061-rock-dodge",
@@ -1219,7 +1219,7 @@
       "difficulty": "easy",
       "mechanic": "閃避從天而降的落石，撐越久越好",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "062-hot-floor",
@@ -1239,7 +1239,7 @@
       "difficulty": "normal",
       "mechanic": "地板輪流變燙，跳到安全格子上",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "063-falling-floor",
@@ -1259,7 +1259,7 @@
       "difficulty": "normal",
       "mechanic": "走過的地板會掉落，最後一個站著的人勝",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "064-spin-dodge",
@@ -1279,7 +1279,7 @@
       "difficulty": "normal",
       "mechanic": "中央旋轉臂越轉越快，跳過或閃開",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "065-block-squeeze",
@@ -1299,7 +1299,7 @@
       "difficulty": "normal",
       "mechanic": "兩側磚牆夾過來時找到缺口躲進去",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "066-sled-edge",
@@ -1319,7 +1319,7 @@
       "difficulty": "normal",
       "mechanic": "操控雪橇滑下坡，停在越靠近崖邊越好",
       "scaling": "平行雪道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "067-kart-dash",
@@ -1339,7 +1339,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜手機當方向盤跑完賽道",
       "scaling": "共用賽道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "068-obstacle-run",
@@ -1359,7 +1359,7 @@
       "difficulty": "easy",
       "mechanic": "在正確時機跳躍或滑行通過障礙",
       "scaling": "平行跑道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "069-mini-triathlon",
@@ -1379,7 +1379,7 @@
       "difficulty": "normal",
       "mechanic": "游泳、騎車、跑步三段用不同動作前進",
       "scaling": "平行賽道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "070-burning-bridge",
@@ -1399,7 +1399,7 @@
       "difficulty": "normal",
       "mechanic": "橋從兩端燒過來，往安全的地方移動",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "071-bumper-cars",
@@ -1419,7 +1419,7 @@
       "difficulty": "normal",
       "mechanic": "撞擊別人得分，被撞出場扣分",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "072-coin-rush",
@@ -1439,7 +1439,7 @@
       "difficulty": "easy",
       "mechanic": "在場上撿金幣，碰到別人會掉幣",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "073-trampoline",
@@ -1459,7 +1459,7 @@
       "difficulty": "easy",
       "mechanic": "在彈跳床最低點按下彈更高，摘取高空星星",
       "scaling": "平行彈跳床",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "074-shuttle-dock",
@@ -1479,7 +1479,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜手機駕駛太空船安全停靠",
       "scaling": "每人一艘",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "075-boulder-escape",
@@ -1499,7 +1499,7 @@
       "difficulty": "normal",
       "mechanic": "巨石從後方追來，閃避障礙往前逃",
       "scaling": "共用跑道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "076-ice-skate-coins",
@@ -1519,7 +1519,7 @@
       "difficulty": "easy",
       "mechanic": "在滑溜冰面上撿幣，慣性很大",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "077-treasure-dive",
@@ -1539,7 +1539,7 @@
       "difficulty": "easy",
       "mechanic": "潛到海底撿寶物，注意氧氣",
       "scaling": "共用海域",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "078-treetop-treasure",
@@ -1559,7 +1559,7 @@
       "difficulty": "easy",
       "mechanic": "在樹枝間跳躍找寶箱",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "079-platform-peril",
@@ -1579,7 +1579,7 @@
       "difficulty": "normal",
       "mechanic": "移動平台不斷變換，掉下去就出局",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "080-stomp-battle",
@@ -1599,7 +1599,7 @@
       "difficulty": "normal",
       "mechanic": "跳起來踩別人頭上得分",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "081-light-wave",
@@ -1619,7 +1619,7 @@
       "difficulty": "normal",
       "mechanic": "發射光波擊退對手，最後留下者勝",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "082-cold-front",
@@ -1639,7 +1639,7 @@
       "difficulty": "normal",
       "mechanic": "寒流掃過時躲到暖爐旁，撐到最後",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "083-team-paddle",
@@ -1658,7 +1658,7 @@
       "playStyle": "team",
       "mechanic": "同隊一起揮動划槳，動作越同步船越快",
       "scaling": "自動分 2～4 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "084-team-tug",
@@ -1677,7 +1677,7 @@
       "playStyle": "team",
       "mechanic": "同隊一起搖晃手機拔河",
       "scaling": "自動分 2 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "085-two-axis-taxi",
@@ -1753,7 +1753,7 @@
       "playStyle": "team",
       "mechanic": "隊友分工找出成對的圖案",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "089-jump-the-gun",
@@ -1772,7 +1772,7 @@
       "playStyle": "team",
       "mechanic": "全隊同時按下才會起跑，偷跑重來",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "090-turntable",
@@ -1909,7 +1909,7 @@
       "difficulty": "hard",
       "mechanic": "一人傾斜拱門想讓其他人掉落",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "097-on-off",
@@ -1969,7 +1969,7 @@
       "difficulty": "hard",
       "mechanic": "一人對全隊互丟雪球",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "100-cage-catch",
@@ -2128,7 +2128,7 @@
       "playStyle": "team",
       "mechanic": "揮動手機擊球過網",
       "scaling": "自動分 2 隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "108-bingo-cannon",
@@ -2148,7 +2148,7 @@
       "difficulty": "normal",
       "mechanic": "發射砲彈連成賓果線",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "109-triple-challenge",
@@ -2227,7 +2227,7 @@
       "playStyle": "team",
       "mechanic": "分段接力爬山，每段不同操作",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     }
   ]
 }

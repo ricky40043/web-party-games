@@ -62,3 +62,18 @@ hold-release 需要 pointerdown 後再 `dispatchEvent('pointerup')`。機器人�
 - **時長要算得進去**：題數 × 每題時間若超過 games.json 的 duration，不要自己在 create 裡偷改 `ctx.duration`，在回報裡寫「需要把 duration 改成 N 秒」，主控會改目錄（伺服器的作廢期限依目錄計算）。
 - **機器人**：`tap()` 已內建 1 秒逾時；自己寫 `dispatchEvent`／`mouse` 操作時也要能在按鈕消失後結束（全域 actionTimeout 5 秒）。拖曳搖桿可對 `joystick` 元素派發 `pointerdown`/`pointermove`/`pointerup`（帶 clientX/clientY、pointerId、`pointerType:'touch'`）。
 - **磁碟空間**：這台電腦空間很少。不要產生大檔、不要 npm install、不要跑瀏覽器。
+
+## P3（團隊／非對稱／魔王／複合）規則
+- **分隊一律用** `import { teams } from '@/sdk'`：`teams.makeTeams(ids, 2, ctx.random)` 平均分隊（人數差 ≤1、同回合結果固定）。
+  3、5、7 人會不平均：隊伍總分若是「隊員表現相加」，用 `teams.handicap()` 補正人少的隊。
+- **團隊計分**：`getResult()` 回傳每人的個人貢獻分數（scores）＋ `teams: teams.teamMap(t)`。
+  伺服器會「先依隊伍總分排名、全隊拿同一個名次積分，再依個人占隊內比例加 0～20 分」。
+  若遊戲只有隊伍分數、沒有個人貢獻，用 `teams.splitTeamScore()` 平分。
+  隊伍總分是伺服器把 scores 相加算的，所以**要補正就把補正後的值放進每個人的 scores**。
+- **非對稱（一對多）**：用 `teams.rotation(ids, turns, ctx.random)` 決定每段的主角，回合切成數段讓多數人輪到一次；
+  每人的原始分數是「當主角時的表現 + 當逃跑方時的表現」換算成同一個尺度，最後個人排名（不傳 teams）。
+  主角與其他人的手機控制器可以不同：用 `ctx.sendToPlayers({ prompt, buttons, ... }, [id])` 分別送。
+- **魔王（合作）**：全員對魔王，個人排名依「傷害／貢獻」；打倒魔王時全員原始分數各 +固定獎勵（不影響名次差但讓分數好看）。
+- **人數限制**：目錄的 minPlayers 都是 2，2 人時也要能玩（例如 1 對 1、或 2 人同隊挑戰電腦／魔王）。
+- 可用 `import { physics } from '@/sdk'`（steer / collide / keepInRect / spawnRing / StickState）做移動與碰撞。
+- **注意**：主專案資料夾同時有另一個 AI 在做 P2。你只在自己的 worktree 裡工作，不要去主專案資料夾改任何東西。
