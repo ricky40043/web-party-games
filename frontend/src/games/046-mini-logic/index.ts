@@ -1,29 +1,132 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { ANSWER_SEC, makePuzzle, MiniLogicLogic, QUESTIONS, REVEAL_SEC } from './logic'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
+import { ANSWER_SEC, makePuzzle, MiniLogicLogic, QUESTIONS, REVEAL_SEC, type Puzzle } from './logic'
 
 const NUM_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e']
-const CELL = 200
-const GRID_X = 260
-const GRID_Y = 170
+const PODIUM_SEC = 3.0
 
-type Phase = 'wait' | 'ask' | 'reveal' | 'done'
+const PREVIEW_PUZZLE: Puzzle = {
+  solution: [
+    [1, 2, 3],
+    [2, 3, 1],
+    [3, 1, 2],
+  ],
+  board: [
+    [1, 2, 3],
+    [2, 0, 1],
+    [3, 1, 2],
+  ],
+  ask: { r: 1, c: 1 },
+  answer: 3,
+}
+
+type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
 
 class MiniLogic implements MiniGame {
   private logic!: MiniLogicLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private stage!: three.ShowStageRefs
+  private podium!: three.PodiumRig
+  private particles!: three.ParticleSystem
+  private hud!: Canvas2D
+
   private now = 0
+  private started = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+
   private phase: Phase = 'wait'
   private phaseAt = 0
+  private podiumStartAt: number | null = null
   private closeTimer: (() => void) | null = null
+  private nextTimer: (() => void) | null = null
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private baseCamZ = 15.2
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
     this.logic = new MiniLogicLogic(this.ctx.players.map((p) => p.id))
-    this.c = this.ctx.createCanvas()
+
+    // 1. 建立 Three.js Low Poly 綜藝攝影棚引擎
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x1e1b4b,
+      skyBottom: 0x312e81,
+      fogColor: 0x1e1b4b,
+      fogNear: 55,
+      fogFar: 165,
+      fov: 44,
+    })
+
+    // 2. 建立 3D 綜藝答題舞台（前排 1～8 隻動物 + 專屬發光搶答台 + 巨型 LED 大螢幕）
+    this.stage = three.buildShowStage(this.ctx.players, {
+      floorColor: 0x2e236c,
+      wallColor: 0x1e1650,
+      screenW: 13.8,
+      screenH: 7.6,
+    })
+    this.engine.scene.add(this.stage.root)
+
+    // 舞台聚光補燈（讓前排選手與搶答台更具立體層次）
+    const spotWarm = new THREE.PointLight(0xfef08a, 1.4, 28)
+    spotWarm.position.set(0, 9.5, 6.5)
+    this.stage.root.add(spotWarm)
+
+    // 3. 建立賽後 3D 頒獎台（置於遠方區域，賽後切換鏡頭）
+    this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, 80))
+    this.engine.scene.add(this.podium.group)
+
+    // 4. 3D 粒子系統（答對星光、頒獎彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 5. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 依人數動態調整鏡頭距離，確保 1～8 人與大螢幕完整清晰入鏡
+    const n = this.ctx.players.length
+    this.baseCamZ = n <= 4 ? 14.6 : n <= 6 ? 15.4 : 16.2
+    this.camPos.set(0, 4.9, this.baseCamZ + 1.8)
+    this.camLook.set(0, 4.1, -2.2)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 先畫初始 LED 大螢幕
+    this.renderScreen(0)
+
+    // 賽前預覽動畫（倒數期間呼吸動畫與輕柔運鏡）
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.stage.updateAmbient(dt, this.preTime)
+      this.stage.chars.forEach((ch) => ch.update(dt))
+      this.updateStageCamera(dt, this.preTime, true)
+      this.renderScreen(this.preTime)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
+    this.ctx.audio.startBgm(128)
     this.nextQuestion()
   }
 
@@ -32,10 +135,25 @@ class MiniLogic implements MiniGame {
     this.phaseAt = this.ctx.gameTime()
   }
 
+  private resetStageForQuestion() {
+    this.ctx.players.forEach((pl) => {
+      const ch = this.stage.chars.get(pl.id)
+      ch?.setAnimation('idle', 1)
+      const light = this.stage.deskLights.get(pl.id)
+      if (light) {
+        light.color.setHex(0xffffff)
+        light.emissive.set(pl.hex)
+        light.emissiveIntensity = 0.45
+      }
+    })
+  }
+
   private nextQuestion() {
+    if (this.phase === 'podium' || this.phase === 'done') return
     const q = this.logic.index + 1
     this.logic.begin(makePuzzle(q, this.ctx.random), this.ctx.now())
     this.setPhase('ask')
+    this.resetStageForQuestion()
     this.ctx.audio.whoosh()
     this.ctx.sendToPlayers({
       prompt: `第 ${q + 1} 題：「?」要填幾？`,
@@ -52,28 +170,71 @@ class MiniLogic implements MiniGame {
     this.closeTimer = null
     this.logic.close()
     this.setPhase('reveal')
+
     const p = this.logic.puzzle!
     const anyRight = [...this.logic.answers.values()].some((a) => a.correct)
-    if (anyRight) this.ctx.audio.success()
-    else this.ctx.audio.fail()
+    if (anyRight) {
+      this.ctx.audio.success()
+      this.ctx.audio.score()
+    } else {
+      this.ctx.audio.fail()
+    }
+
+    // 依每位玩家作答結果切換搶答台燈色、角色動畫與 3D 星光粒子
     this.ctx.players.forEach((pl) => {
       const a = this.logic.answers.get(pl.id)
+      const ch = this.stage.chars.get(pl.id)
+      const light = this.stage.deskLights.get(pl.id)
       const prompt = !a ? `沒作答，答案是 ${p.answer}` : a.correct ? `答對！+${a.points}` : `答錯，答案是 ${p.answer}`
       this.ctx.sendToPlayers({ prompt, locked: true, score: `總分 ${this.logic.totals.get(pl.id)}` }, [pl.id])
+
+      if (a?.correct) {
+        if (light) {
+          light.color.setHex(0x86efac)
+          light.emissive.setHex(0x22c55e)
+          light.emissiveIntensity = 1.55
+        }
+        ch?.setAnimation('victory', 1.15)
+        if (ch) {
+          const pos = ch.root.position
+          this.particles.spawnSparks(pos.x, 2.35, pos.z, 0xfacc15, 16)
+          if (a.points >= 100) {
+            this.particles.spawnConfetti(pos.x, 2.8, pos.z, 18)
+          }
+        }
+      } else {
+        if (light) {
+          light.color.setHex(0xfca5a5)
+          light.emissive.setHex(0xef4444)
+          light.emissiveIntensity = 1.15
+        }
+        ch?.setAnimation('lose', 1)
+      }
     })
-    this.ctx.after(REVEAL_SEC, () => {
+
+    this.nextTimer = this.ctx.after(REVEAL_SEC, () => {
       if (this.phase !== 'reveal') return
-      if (this.logic.finished) this.finish()
+      if (this.logic.finished) this.enterPodium()
       else this.nextQuestion()
     })
   }
 
-  private finish() {
-    if (this.phase === 'done') return
+  private enterPodium() {
+    if (this.phase === 'podium' || this.phase === 'done') return
+    this.closeTimer?.()
+    this.closeTimer = null
+    this.nextTimer?.()
+    this.nextTimer = null
     this.logic.close()
-    this.phase = 'done'
-    this.ctx.sendToPlayers({ prompt: '結束！看大螢幕', buttons: [], locked: true })
-    this.ctx.end()
+
+    this.setPhase('podium')
+    this.podiumStartAt = this.now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 結束！看大螢幕頒獎典禮！', buttons: [], locked: true })
+
+    const ranks = this.getRanks()
+    this.podium.placeCharacters(ranks, this.stage.chars, this.particles)
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -81,133 +242,348 @@ class MiniLogic implements MiniGame {
     const value = Number(input.inputData?.id)
     const res = this.logic.answer(input.playerId, value, this.ctx.inputTime(input))
     if (res === 'ignored') return
+
+    const ch = this.stage.chars.get(input.playerId)
+    const light = this.stage.deskLights.get(input.playerId)
+
     if (res === 'wrong') {
       this.ctx.audio.fail()
       this.ctx.sendToPlayers({ prompt: `你選了 ${value}…答錯了，這題鎖住`, locked: true }, [input.playerId])
+      if (light) {
+        light.color.setHex(0xfca5a5)
+        light.emissive.setHex(0xef4444)
+        light.emissiveIntensity = 1.35
+      }
+      ch?.setAnimation('lose', 1)
     } else {
       this.ctx.audio.tick()
       this.ctx.sendToPlayers({ prompt: `你選了 ${value}，等待公布…`, locked: true }, [input.playerId])
+      if (light) {
+        light.color.setHex(0xfef08a)
+        light.emissive.setHex(0xfacc15)
+        light.emissiveIntensity = 1.1
+      }
+      ch?.setAnimation('jump', 1.1)
     }
     if (this.logic.allAnswered()) this.reveal()
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
-    if (now >= this.ctx.duration && this.phase !== 'done') this.finish()
-    this.render()
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    if (this.started && now >= this.ctx.duration && this.phase !== 'podium' && this.phase !== 'done') {
+      this.enterPodium()
+    }
+
+    if (this.phase === 'podium' && this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.stage.updateAmbient(safeDt, now)
+      this.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.stage.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.phase = 'done'
+        this.ctx.end()
+      }
+    } else if (this.phase !== 'done') {
+      this.stage.updateAmbient(safeDt, now)
+      this.stage.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      this.updateStageCamera(safeDt, now, false)
+      this.renderScreen(now)
+    }
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  // ---------- 繪圖 ----------
+  private updateStageCamera(dt: number, t: number, isPreview: boolean) {
+    const swayX = isPreview ? Math.sin(t * 0.7) * 1.15 : Math.sin(t * 0.45) * 0.35
+    const zoomAdjust = this.phase === 'reveal' ? -0.65 : isPreview ? 0.8 : 0
+    const desiredPos = new THREE.Vector3(swayX, 4.85, this.baseCamZ + zoomAdjust)
+    const desiredLook = new THREE.Vector3(swayX * 0.2, 4.05, -2.2)
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#a0f0d0', '#7ab8ff')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
-    draw.roundRect(g, 40, 22, 280, 50, 25, 'rgba(0,0,0,0.25)')
-    draw.text(g, `第 ${num} / ${QUESTIONS} 題`, 180, 48, 30)
-
-    const p = this.logic.puzzle
-    if (p) this.drawGrid(g)
-    this.drawSide(g)
-    this.drawPlayers(g)
+    const k = Math.min(1, dt * 4.5 + (dt === 0 ? 1 : 0))
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(desiredLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
   }
 
-  private drawGrid(g: CanvasRenderingContext2D) {
-    const p = this.logic.puzzle!
-    const reveal = this.phase === 'reveal' || this.phase === 'done'
-    draw.roundRect(g, GRID_X - 30, GRID_Y - 30, CELL * 3 + 60, CELL * 3 + 60, 40, '#ffffff', 'rgba(0,0,0,0.12)', 6)
+  private getRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    const stats: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const total = scores[p.id] ?? 0
+      if (this.phase === 'podium' || this.phase === 'done') {
+        stats[p.id] = `${total} 分（${this.logic.correct.get(p.id) ?? 0}/${QUESTIONS}）`
+      } else {
+        const a = this.logic.answers.get(p.id)
+        if (this.phase === 'ask') {
+          stats[p.id] = `${total}分 ${a ? '✓' : '…'}`
+        } else if (this.phase === 'reveal') {
+          stats[p.id] = a?.correct ? `${total}分 +${a.points}` : `${total} 分`
+        } else {
+          stats[p.id] = `${total} 分`
+        }
+      }
+    })
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  // ---------- 3D LED 大螢幕繪製 (1280×720) ----------
+
+  private renderScreen(t: number) {
+    const g = this.stage.screenCtx
+    if (!g) return
+    const W = 1280
+    const H = 720
+
+    // 背景深藍紫漸層 + 舞台光網
+    const grad = g.createLinearGradient(0, 0, W, H)
+    grad.addColorStop(0, '#1e1b4b')
+    grad.addColorStop(0.5, '#2e1065')
+    grad.addColorStop(1, '#172554')
+    g.fillStyle = grad
+    g.fillRect(0, 0, W, H)
+
+    g.save()
+    g.strokeStyle = 'rgba(255,255,255,0.05)'
+    g.lineWidth = 2
+    for (let x = 0; x <= W; x += 64) {
+      g.beginPath()
+      g.moveTo(x, 0)
+      g.lineTo(x, H)
+      g.stroke()
+    }
+    for (let y = 0; y <= H; y += 64) {
+      g.beginPath()
+      g.moveTo(0, y)
+      g.lineTo(W, y)
+      g.stroke()
+    }
+    g.restore()
+
+    const puzzle = this.logic.puzzle ?? PREVIEW_PUZZLE
+    const isReveal = this.phase === 'reveal' || this.phase === 'podium' || this.phase === 'done'
+
+    // 左側：3×3 數字邏輯方格
+    this.drawScreenGrid(g, puzzle, isReveal, t)
+
+    // 右側：題號、規則與狀態面板
+    this.drawScreenPanel(g, puzzle, isReveal)
+
+    this.stage.screenTex.needsUpdate = true
+  }
+
+  private drawScreenGrid(g: CanvasRenderingContext2D, p: Puzzle, reveal: boolean, t: number) {
+    const cell = 172
+    const gx = 68
+    const gy = 102
+    const size = cell * 3
+
+    // 外發光背板
+    draw.roundRect(g, gx - 24, gy - 24, size + 48, size + 48, 36, '#ffffff', '#facc15', 7)
+
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) {
-        const x = GRID_X + c * CELL
-        const y = GRID_Y + r * CELL
+        const x = gx + c * cell
+        const y = gy + r * cell
         const v = p.board[r][c]
         const isAsk = p.ask.r === r && p.ask.c === c
+
         if (isAsk) {
-          const pulse = reveal ? 0 : Math.sin(this.now * 6) * 6
-          draw.roundRect(g, x + 10 - pulse, y + 10 - pulse, CELL - 20 + pulse * 2, CELL - 20 + pulse * 2, 28, reveal ? '#2ec27e' : '#ffd23f', '#ff8c1a', 8)
-          draw.text(g, reveal ? String(p.answer) : '?', x + CELL / 2, y + CELL / 2 + 6, 130, reveal ? '#fff' : '#7a3b00', 'center', 900)
+          const pulse = reveal ? 0 : Math.sin(t * 6.5) * 5
+          const fill = reveal ? '#22c55e' : '#ffd23f'
+          const stroke = reveal ? '#86efac' : '#f97316'
+          draw.roundRect(
+            g,
+            x + 10 - pulse,
+            y + 10 - pulse,
+            cell - 20 + pulse * 2,
+            cell - 20 + pulse * 2,
+            24,
+            fill,
+            stroke,
+            7,
+          )
+          draw.text(
+            g,
+            reveal ? String(p.answer) : '?',
+            x + cell / 2,
+            y + cell / 2 + 5,
+            108,
+            reveal ? '#ffffff' : '#7c2d12',
+            'center',
+            900,
+          )
         } else if (v === 0) {
-          draw.roundRect(g, x + 10, y + 10, CELL - 20, CELL - 20, 28, '#e9ecef', '#ced4da', 4)
-          if (reveal) draw.text(g, String(p.solution[r][c]), x + CELL / 2, y + CELL / 2 + 6, 110, '#adb5bd', 'center', 900)
+          draw.roundRect(g, x + 10, y + 10, cell - 20, cell - 20, 24, '#e2e8f0', '#cbd5e1', 4)
+          if (reveal) {
+            draw.text(g, String(p.solution[r][c]), x + cell / 2, y + cell / 2 + 5, 96, '#94a3b8', 'center', 900)
+          }
         } else {
-          draw.roundRect(g, x + 10, y + 10, CELL - 20, CELL - 20, 28, '#f1f3ff')
-          draw.text(g, String(v), x + CELL / 2, y + CELL / 2 + 6, 120, NUM_COLORS[v - 1], 'center', 900)
+          draw.roundRect(g, x + 10, y + 10, cell - 20, cell - 20, 24, '#f1f5f9')
+          draw.text(g, String(v), x + cell / 2, y + cell / 2 + 5, 104, NUM_COLORS[v - 1], 'center', 900)
         }
       }
     }
-    // 格線
-    g.strokeStyle = '#3b2a7a'
+
+    // 清晰九宮格線
+    g.save()
+    g.strokeStyle = '#312e81'
     g.lineWidth = 4
     for (let i = 1; i < 3; i++) {
       g.beginPath()
-      g.moveTo(GRID_X + i * CELL, GRID_Y + 6)
-      g.lineTo(GRID_X + i * CELL, GRID_Y + CELL * 3 - 6)
-      g.moveTo(GRID_X + 6, GRID_Y + i * CELL)
-      g.lineTo(GRID_X + CELL * 3 - 6, GRID_Y + i * CELL)
+      g.moveTo(gx + i * cell, gy + 8)
+      g.lineTo(gx + i * cell, gy + size - 8)
+      g.moveTo(gx + 8, gy + i * cell)
+      g.lineTo(gx + size - 8, gy + i * cell)
       g.stroke()
     }
+    g.restore()
   }
 
-  private drawSide(g: CanvasRenderingContext2D) {
-    const x = 1000
-    draw.roundRect(g, x, 140, 820, 640, 40, 'rgba(255,255,255,0.85)')
-    draw.text(g, '🧩 數字小方塊', x + 410, 220, 64, '#3b2a7a', 'center', 900)
-    draw.text(g, '每一列、每一欄', x + 410, 320, 46, '#3b2a7a')
-    draw.text(g, '都要有 1、2、3 各一個', x + 410, 385, 46, '#3b2a7a')
+  private drawScreenPanel(g: CanvasRenderingContext2D, p: Puzzle, reveal: boolean) {
+    const px = 648
+    const pw = 572
+    const cx = px + pw / 2
+
+    draw.roundRect(g, px, 64, pw, 592, 34, 'rgba(15, 23, 42, 0.72)', 'rgba(250, 204, 21, 0.45)', 4)
+
+    // 題號膠囊
+    const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
+    draw.roundRect(g, cx - 135, 88, 270, 48, 24, '#4338ca', '#a5b4fc', 3)
+    draw.text(
+      g,
+      this.phase === 'wait' ? '準備開賽！' : `第 ${num} / ${QUESTIONS} 題`,
+      cx,
+      113,
+      28,
+      '#fde047',
+      'center',
+      900,
+    )
+
+    // 主標題與規則
+    draw.text(g, '🧩 數字小方塊', cx, 188, 52, '#ffffff', 'center', 900)
+    draw.roundRect(g, px + 36, 232, pw - 72, 110, 22, 'rgba(255, 255, 255, 0.08)')
+    draw.text(g, '每一列、每一欄', cx, 268, 32, '#e0e7ff', 'center', 700)
+    draw.text(g, '都要有 1、2、3 各一個', cx, 312, 34, '#fde047', 'center', 900)
+
     if (this.phase === 'ask') {
-      draw.text(g, '「?」要填幾？用手機作答！', x + 410, 490, 44, '#e8590c')
+      draw.text(g, '「?」要填幾？用手機作答！', cx, 390, 34, '#fb923c', 'center', 900)
+
+      // 1 / 2 / 3 選項提示徽章
+      for (let i = 0; i < 3; i++) {
+        const bx = cx + (i - 1) * 145
+        draw.roundRect(g, bx - 48, 428, 96, 78, 20, NUM_COLORS[i], '#ffffff', 4)
+        draw.text(g, String(i + 1), bx, 469, 48, '#ffffff', 'center', 900)
+      }
+
+      // 本題剩餘時間條
       const left = Math.max(0, ANSWER_SEC - (this.now - this.phaseAt))
-      draw.roundRect(g, x + 60, 560, 700, 28, 14, 'rgba(0,0,0,0.15)')
-      draw.roundRect(g, x + 60, 560, Math.max(28, 700 * (left / ANSWER_SEC)), 28, 14, left < 1.5 ? '#ff4d4d' : '#2ec27e')
-      draw.text(g, `已作答 ${this.logic.answers.size} / ${this.ctx.players.length}`, x + 410, 650, 36, '#555')
-      draw.text(g, '越快答對分數越高，答錯 0 分', x + 410, 720, 32, '#777')
-    } else if (this.phase === 'reveal' || this.phase === 'done') {
-      const p = this.logic.puzzle
-      if (p) draw.text(g, `答案是 ${p.answer}！`, x + 410, 520, 90, '#2b8a3e', 'center', 900)
-      if (this.phase === 'done') draw.text(g, '🎉 全部完成！', x + 410, 680, 56, '#3b2a7a')
+      const ratio = Math.max(0, Math.min(1, left / ANSWER_SEC))
+      const barX = px + 48
+      const barW = pw - 96
+      draw.roundRect(g, barX, 534, barW, 24, 12, 'rgba(255,255,255,0.16)')
+      draw.roundRect(g, barX, 534, Math.max(24, barW * ratio), 24, 12, left < 1.5 ? '#ef4444' : '#22c55e')
+
+      draw.text(
+        g,
+        `已作答 ${this.logic.answers.size} / ${this.ctx.players.length} 人`,
+        cx,
+        594,
+        30,
+        '#cbd5e1',
+        'center',
+        700,
+      )
+      draw.text(g, '越快答對分數越高，答錯 0 分', cx, 632, 22, '#94a3b8', 'center', 600)
+    } else if (reveal) {
+      const ansColor = NUM_COLORS[p.answer - 1]
+      draw.roundRect(g, px + 56, 376, pw - 112, 136, 28, 'rgba(34, 197, 94, 0.22)', '#4ade80', 5)
+      draw.text(g, `答案是 ${p.answer}！`, cx, 446, 74, '#4ade80', 'center', 900)
+
+      // 顯示本題最快答對者或結束提示
+      const fastest = [...this.logic.answers.entries()]
+        .filter(([, a]) => a.correct)
+        .sort((x, y) => x[1].atMs - y[1].atMs)[0]
+      if (this.phase === 'podium' || this.phase === 'done') {
+        draw.text(g, '🎉 全部完成！頒獎典禮！', cx, 578, 38, '#fde047', 'center', 900)
+      } else if (fastest) {
+        const winner = this.ctx.player(fastest[0])
+        draw.roundRect(g, px + 68, 540, pw - 136, 68, 20, ansColor)
+        draw.text(
+          g,
+          `⚡ 最快：${winner?.name.slice(0, 6) ?? ''} +${fastest[1].points}`,
+          cx,
+          575,
+          32,
+          '#ffffff',
+          'center',
+          900,
+        )
+      } else {
+        draw.text(g, '😅 這題沒人答對，下題加油！', cx, 578, 30, '#fda4af', 'center', 800)
+      }
     } else {
-      draw.text(g, '準備好了嗎？', x + 410, 520, 56, '#3b2a7a')
+      draw.text(g, '看清楚九宮格再搶答！', cx, 420, 36, '#38bdf8', 'center', 900)
+      for (let i = 0; i < 3; i++) {
+        const bx = cx + (i - 1) * 145
+        draw.roundRect(g, bx - 48, 476, 96, 78, 20, NUM_COLORS[i], '#ffffff', 4)
+        draw.text(g, String(i + 1), bx, 517, 48, '#ffffff', 'center', 900)
+      }
+      draw.text(g, '越快答對分數越高！', cx, 604, 28, '#cbd5e1', 'center', 700)
     }
   }
 
-  private drawPlayers(g: CanvasRenderingContext2D) {
-    const n = this.ctx.players.length
-    const slot = 1840 / n
-    const y = 1000
-    const best = Math.max(...this.ctx.players.map((p) => this.logic.totals.get(p.id) ?? 0))
-    this.ctx.players.forEach((p, i) => {
-      const left = 40 + slot * i
-      const cx = left + slot / 2
-      draw.roundRect(g, left + 8, y - 62, slot - 16, 124, 24, 'rgba(255,255,255,0.92)', p.hex, 5)
-      const r = Math.min(36, slot * 0.14)
-      draw.avatar(g, p, left + 20 + r, y, r)
-      const total = this.logic.totals.get(p.id) ?? 0
-      if (total === best && total > 0) draw.text(g, '👑', left + 20 + r, y - r - 6, 28)
-      const tx = left + 32 + r * 2
-      draw.text(g, p.name, tx, y - 24, Math.min(28, slot * 0.11), '#333', 'left')
-      draw.text(g, `${total} 分`, tx, y + 18, Math.min(32, slot * 0.13), '#7b2cbf', 'left', 900)
-      const a = this.logic.answers.get(p.id)
-      let mark = ''
-      let color = '#999'
-      if (this.phase === 'ask') {
-        mark = a ? '✅' : '🤔'
-      } else if (this.phase === 'reveal' || this.phase === 'done') {
-        if (!a) mark = '💤'
-        else if (a.correct) {
-          mark = `+${a.points}`
-          color = '#2b8a3e'
-        } else {
-          mark = `✖${a.value}`
-          color = '#c92a2a'
-        }
-      }
-      if (mark) draw.text(g, mark, cx + slot / 2 - 22, y + 18, Math.min(30, slot * 0.12), color, 'right', 900)
-    })
+  // ---------- 透明 2D HUD 疊加層 ----------
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = this.getRanks()
+
+    if (this.phase === 'podium' || this.phase === 'done') {
+      three.drawPodiumHud(g, '數字小方塊頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 頂部總時間條
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+
+    // 左上題號膠囊
+    const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
+    draw.roundRect(g, 40, 26, 260, 50, 25, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
+    draw.text(
+      g,
+      this.phase === 'wait' ? '🧩 準備中…' : `第 ${num} / ${QUESTIONS} 題`,
+      170,
+      52,
+      26,
+      '#fde047',
+      'center',
+      900,
+    )
+
+    // 底部緊湊即時排名膠囊條（2～8 人不重疊、不遮擋 3D 動物）
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  pause() {}
-  resume() {}
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.phase !== 'podium' && this.phase !== 'done') {
+      this.ctx.audio.resumeBgm()
+    }
+  }
+
   onPlayerDisconnected() {
     // 離散作答，沒有連續狀態；斷線的人這題沒答就是 0 分，時間到照樣公布
   }
@@ -217,7 +593,16 @@ class MiniLogic implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.closeTimer?.()
+    this.closeTimer = null
+    this.nextTimer?.()
+    this.nextTimer = null
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({

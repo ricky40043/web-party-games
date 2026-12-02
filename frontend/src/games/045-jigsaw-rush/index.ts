@@ -1,16 +1,47 @@
-import { defineGame, draw, type Canvas2D, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type ControllerState,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
 import { cellLabel, COLS, JigsawLogic, N, ROWS } from './logic'
 import { drawScene, pickStyle } from './picture'
+import { buildWorkshopDecor, renderJigsawScreen, type WorkshopDecor } from './scene3d'
 
-const PIC = 600 // 離屏圖的邊長
+const PIC = 600 // 離屏拼圖原圖邊長
+const PODIUM_SEC = 3.0
 
 class JigsawRush implements MiniGame {
   private logic!: JigsawLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private stage!: three.ShowStageRefs
+  private decor!: WorkshopDecor
+  private particles!: three.ParticleSystem
+  private podium!: three.PodiumRig
+  private hud!: Canvas2D
   private pic!: HTMLCanvasElement
+
   private now = 0
+  private started = false
   private ended = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+
+  private podiumStartAt: number | null = null
+  private firstBannerAt: number | null = null
+  private firstBannerName = ''
+
   private flash = new Map<string, { at: number; a: number; b: number }>()
+  private swingUntil = new Map<string, number>()
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+
   // 手機狀態節流：同一人 ≥300ms 一次，太快的先存起來，在 update 補送最新的一筆
   private lastSent = new Map<string, number>()
   private pending = new Map<string, ControllerState>()
@@ -23,16 +54,87 @@ class JigsawRush implements MiniGame {
       this.ctx.random,
       this.ctx.duration,
     )
-    this.c = this.ctx.createCanvas()
+
+    // 1. 離屏繪製本回合隨機原創拼圖原圖
     this.pic = document.createElement('canvas')
     this.pic.width = PIC
     this.pic.height = PIC
-    drawScene(this.pic.getContext('2d')!, PIC, pickStyle(this.ctx.random))
+    const picCtx = this.pic.getContext('2d')
+    if (picCtx) {
+      drawScene(picCtx, PIC, pickStyle(this.ctx.random))
+    }
+
+    // 2. 建立共用 Three.js 3D 引擎（綜藝工坊派對攝影棚氛圍）
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x312e81,
+      skyBottom: 0x6366f1,
+      fogColor: 0x312e81,
+      fogNear: 48,
+      fogFar: 135,
+      fov: 44,
+    })
+
+    // 3. 建立 3D 綜藝大螢幕舞台 + 1～8 隻動物選手與搶答台
+    this.stage = three.buildShowStage(this.ctx.players, {
+      floorColor: 0x2e236c,
+      wallColor: 0x1e1650,
+      screenW: 14.8,
+      screenH: 8.325,
+    })
+    this.engine.scene.add(this.stage.root)
+
+    // 4. 拼圖工坊彩色積木與漂浮 3D 拼圖塊裝飾
+    this.decor = buildWorkshopDecor()
+    this.engine.scene.add(this.decor.group)
+
+    // 5. 3D 粒子系統（火花、慶祝彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 6. 賽後 3D 頒獎台（置於獨立區域，賽後切換鏡頭）
+    this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, 80))
+    this.engine.scene.add(this.podium.group)
+
+    // 7. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 初始大螢幕畫面與開場鏡頭起點
+    this.updateScreen()
+    const targetZ = this.stageCameraZ()
+    this.camPos.set(-3.2, 6.4, targetZ + 3.8)
+    this.camLook.set(0, 4.4, -3.2)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 倒數預覽期間維持 3D 動畫與進場運鏡
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.stage.updateAmbient(dt, this.preTime)
+      this.decor.update(dt, this.preTime)
+      this.stage.chars.forEach((ch) => ch.update(dt))
+      this.updateIntroCamera(dt)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
     this.ctx.sendToPlayers({ prompt: '點一格、再點另一格，兩塊就會交換', locked: false, rows: ROWS, cols: COLS })
     this.ctx.audio.whoosh()
+    this.ctx.audio.startBgm(132)
+  }
+
+  private stageCameraZ() {
+    const n = this.ctx.players.length
+    return n <= 4 ? 10.8 : n <= 6 ? 11.7 : 12.6
   }
 
   private send(id: string, state: ControllerState, force = false) {
@@ -48,136 +150,222 @@ class JigsawRush implements MiniGame {
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'tap') return
+    if (this.podiumStartAt !== null) return
     const id = input.playerId
+    const prevCorrect = this.logic.correct(id)
     const res = this.logic.tap(id, Number(input.inputData?.cell), this.ctx.inputTime(input), this.now)
+    const ch = this.stage.chars.get(id)
+    const light = this.stage.deskLights.get(id)
+    const player = this.ctx.player(id)
+
     switch (res.result) {
       case 'ignored':
         return
       case 'select':
         this.ctx.audio.beep(660, 0.05, 'triangle', 0.15)
+        if (light) light.emissiveIntensity = 1.05
         this.send(id, { prompt: `已選 ${cellLabel(res.cell)}，再點要交換的格子` })
         return
       case 'deselect':
+        if (light) light.emissiveIntensity = 0.45
         this.send(id, { prompt: '取消選取' })
         return
-      case 'swap':
-        this.ctx.audio.beep(520, 0.06, 'square', 0.12)
+      case 'swap': {
+        const nowCorrect = this.logic.correct(id)
+        if (nowCorrect > prevCorrect) {
+          this.ctx.audio.score()
+        } else {
+          this.ctx.audio.beep(520, 0.06, 'square', 0.12)
+        }
         this.flash.set(id, { at: this.now, a: res.a, b: res.b })
-        this.send(id, { prompt: `交換 ${cellLabel(res.a)} ↔ ${cellLabel(res.b)}`, score: `放對 ${this.logic.correct(id)} / ${N}` })
+        if (ch) {
+          ch.setAnimation('swing', 1.35)
+          this.swingUntil.set(id, this.now + 0.55)
+          const colorHex = player ? new THREE.Color(player.hex).getHex() : 0xfacc15
+          this.particles.spawnSparks(ch.root.position.x, 1.35, ch.root.position.z + 0.85, colorHex, nowCorrect > prevCorrect ? 10 : 6)
+        }
+        if (light) light.emissiveIntensity = 0.55
+        this.send(id, { prompt: `交換 ${cellLabel(res.a)} ↔ ${cellLabel(res.b)}`, score: `放對 ${nowCorrect} / ${N}` })
         return
-      case 'finish':
+      }
+      case 'finish': {
         this.ctx.audio.success()
+        this.ctx.audio.score()
         this.flash.set(id, { at: this.now, a: res.a, b: res.b })
+        if (res.rank === 1 && this.firstBannerAt === null) {
+          this.firstBannerAt = this.now
+          this.firstBannerName = player?.name ?? '冠軍'
+        }
+        if (ch) {
+          this.swingUntil.delete(id)
+          ch.setAnimation('victory', 1.15)
+          this.particles.spawnConfetti(ch.root.position.x, 2.8, ch.root.position.z, 55)
+          this.particles.spawnSparks(ch.root.position.x, 2.0, ch.root.position.z + 0.6, 0x4ade80, 16)
+        }
+        if (light) {
+          light.color.setHex(0x4ade80)
+          light.emissive.setHex(0x22c55e)
+          light.emissiveIntensity = 1.65
+        }
         this.send(id, { prompt: `🧩 拼好了！第 ${res.rank} 名`, score: `${this.now.toFixed(1)} 秒`, locked: true }, true)
         return
+      }
     }
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
     this.pending.forEach((state, id) => {
       if (now - (this.lastSent.get(id) ?? -9) >= 0.3) this.send(id, state)
     })
-    if (!this.ended && this.logic.isOver(now)) {
-      this.ended = true
-      this.ctx.sendToPlayers({ prompt: '結束！看大螢幕', locked: true })
-      this.ctx.end()
+
+    if (this.started && this.podiumStartAt === null && this.logic.isOver(now)) {
+      this.enterPodium(now)
     }
-    this.render()
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.stage.updateAmbient(safeDt, now)
+      this.decor.update(safeDt, now)
+      this.stage.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      this.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      if (!this.ended && elapsed >= PODIUM_SEC) {
+        this.ended = true
+        this.ctx.end()
+      }
+    } else if (this.started) {
+      // 更新選手動作狀態（swing 結束後恢復 idle；已拼完維持 victory）
+      this.ctx.players.forEach((p) => {
+        const ch = this.stage.chars.get(p.id)
+        if (!ch) return
+        if (this.logic.rank(p.id) !== null) {
+          ch.setAnimation('victory', 1.15)
+        } else {
+          const until = this.swingUntil.get(p.id)
+          if (until !== undefined && now >= until) {
+            this.swingUntil.delete(p.id)
+            ch.setAnimation('idle', 1)
+          }
+        }
+        ch.update(safeDt)
+      })
+
+      this.stage.updateAmbient(safeDt, now)
+      this.decor.update(safeDt, now)
+      this.particles.update(safeDt)
+      this.updateStageCamera(safeDt, now)
+      this.updateScreen()
+    } else {
+      this.stage.updateAmbient(0, 0)
+      this.decor.update(0, 0)
+      this.stage.chars.forEach((ch) => ch.update(0))
+      this.updateScreen()
+    }
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#fff1c9', '#ffc7e0')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.text(g, '🧩 拼圖快手', 40, 47, 40, '#7a2a5c', 'left')
-    // 右上角參考圖
-    draw.roundRect(g, 1760, 6, 104, 104, 12, '#fff', '#7a2a5c', 4)
-    g.drawImage(this.pic, 1764, 10, 96, 96)
-    draw.text(g, '目標', 1740, 58, 26, '#7a2a5c', 'right')
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 結束！看大螢幕頒獎典禮', locked: true })
 
-    const n = this.ctx.players.length
-    const cells = draw.grid(n, 120, 1060)
-    this.ctx.players.forEach((p, i) => this.renderBoard(p.id, i, cells[i]))
+    const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.podium.placeCharacters(ranks, this.stage.chars, this.particles)
   }
 
-  private renderBoard(id: string, i: number, r: { x: number; y: number; w: number; h: number; cx: number }) {
-    const { g } = this.c
-    const p = this.ctx.players[i]
-    const s = this.logic.solvers.get(id)!
-    const rank = this.logic.rank(id)
-    const head = 56
-    const size = Math.min(r.w - 40, r.h - head - 24)
-    const bx = r.cx - size / 2
-    const by = r.y + head + 8
-    draw.roundRect(g, r.x + 8, r.y + 4, r.w - 16, r.h - 8, 22, 'rgba(255,255,255,0.75)', p.hex, 5)
-    const ar = Math.min(22, head * 0.4)
-    draw.avatar(g, p, r.x + 30 + ar, r.y + 4 + head / 2, ar)
-    draw.text(g, p.name, r.x + 40 + ar * 2, r.y + 4 + head / 2, Math.min(30, r.w * 0.06), '#2a1d5c', 'left')
-    draw.text(
-      g,
-      rank !== null ? `🏆 第 ${rank} 名` : `${this.logic.correct(id)} / ${N}`,
-      r.x + r.w - 24,
-      r.y + 4 + head / 2,
-      Math.min(30, r.w * 0.06),
-      rank !== null ? '#d6336c' : '#3b2a7a',
-      'right',
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    const targetZ = this.stageCameraZ()
+    const startPos = new THREE.Vector3(-3.2, 6.4, targetZ + 3.8)
+    const readyPos = new THREE.Vector3(0, 4.85, targetZ)
+    this.camPos.lerpVectors(startPos, readyPos, ease)
+    this.camLook.set(0, 4.4, -3.2)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.2))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updateStageCamera(dt: number, now: number) {
+    const targetZ = this.stageCameraZ()
+    const desiredPos = new THREE.Vector3(
+      Math.sin(now * 0.45) * 0.22,
+      4.85 + Math.sin(now * 0.6) * 0.08,
+      targetZ,
     )
+    const desiredLook = new THREE.Vector3(0, 4.4, -3.2)
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(desiredLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
 
-    const cs = size / COLS
-    const src = PIC / COLS
-    const fl = this.flash.get(id)
-    const flashT = fl ? this.now - fl.at : 9
-    for (let pos = 0; pos < N; pos++) {
-      const piece = s.board[pos]
-      const x = bx + (pos % COLS) * cs
-      const y = by + Math.floor(pos / COLS) * cs
-      // 剛交換的兩塊有一點彈跳
-      let scale = 1
-      if (fl && flashT < 0.25 && (pos === fl.a || pos === fl.b)) scale = 1 - Math.sin((flashT / 0.25) * Math.PI) * 0.12
-      g.save()
-      g.translate(x + cs / 2, y + cs / 2)
-      g.scale(scale, scale)
-      g.drawImage(this.pic, (piece % COLS) * src, Math.floor(piece / COLS) * src, src, src, -cs / 2 + 2, -cs / 2 + 2, cs - 4, cs - 4)
-      g.restore()
-      if (rank === null) {
-        g.fillStyle = 'rgba(255,255,255,0.8)'
-        g.beginPath()
-        g.roundRect(x + 5, y + 5, Math.max(26, cs * 0.24), Math.max(20, cs * 0.17), 6)
-        g.fill()
-        draw.text(g, cellLabel(pos), x + 5 + Math.max(26, cs * 0.24) / 2, y + 5 + Math.max(20, cs * 0.17) / 2, Math.max(14, cs * 0.12), '#3b2a7a')
+  private updateScreen() {
+    renderJigsawScreen({
+      g: this.stage.screenCtx,
+      pic: this.pic,
+      picSize: PIC,
+      players: this.ctx.players,
+      logic: this.logic,
+      flash: this.flash,
+      now: this.now,
+    })
+    this.stage.screenTex.needsUpdate = true
+  }
+
+  private buildHudRanks(): three.RankItem[] {
+    const hudDetails: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const s = this.logic.solvers.get(p.id)
+      const r = this.logic.rank(p.id)
+      hudDetails[p.id] = r !== null && s?.finishedAt !== null ? `🏆${s!.finishedAt!.toFixed(1)}s` : `${this.logic.correct(p.id)}/${N}塊`
+    })
+    return three.rankByScores(this.ctx.players, this.logic.scores(), hudDetails)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    if (this.podiumStartAt === null) {
+      draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+
+      // 首位完成橫幅
+      if (this.firstBannerAt !== null) {
+        const age = this.now - this.firstBannerAt
+        if (age < 2.2) {
+          const alpha = age > 1.7 ? Math.max(0, (2.2 - age) / 0.5) : 1
+          g.save()
+          g.globalAlpha = alpha
+          draw.roundRect(g, 610, 92, 700, 70, 35, 'rgba(15,23,42,0.85)', '#facc15', 4.5)
+          draw.text(g, `🧩 ${this.firstBannerName} 搶先拼完！`, 960, 128, 38, '#fde047')
+          g.restore()
+        }
       }
-    }
-    // 格線
-    g.strokeStyle = rank !== null ? '#ffc12e' : 'rgba(42,29,92,0.5)'
-    g.lineWidth = rank !== null ? 8 : 3
-    g.strokeRect(bx, by, size, size)
-    if (rank === null) {
-      for (let k = 1; k < COLS; k++) {
-        g.lineWidth = 3
-        g.beginPath()
-        g.moveTo(bx + k * cs, by)
-        g.lineTo(bx + k * cs, by + size)
-        g.moveTo(bx, by + k * cs)
-        g.lineTo(bx + size, by + k * cs)
-        g.stroke()
-      }
-    }
-    // 選取框
-    if (s.selected !== null) {
-      const x = bx + (s.selected % COLS) * cs
-      const y = by + Math.floor(s.selected / COLS) * cs
-      const pulse = 4 + Math.sin(this.now * 12) * 2
-      draw.roundRect(g, x + 2, y + 2, cs - 4, cs - 4, 8, 'rgba(255,255,255,0.25)', p.hex, 6 + pulse)
-    }
-    if (rank !== null) {
-      draw.roundRect(g, r.cx - 130, by + size / 2 - 40, 260, 80, 40, 'rgba(255,255,255,0.9)', '#ffc12e', 5)
-      draw.text(g, `完成！${s.finishedAt!.toFixed(1)} 秒`, r.cx, by + size / 2, 34, '#d6336c')
+
+      three.drawHudRankBar(g, this.ctx.players, this.buildHudRanks(), width, height)
+    } else {
+      const podiumRanks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+      three.drawPodiumHud(g, '拼圖快手頒獎典禮', this.ctx.players, podiumRanks, width, height)
     }
   }
 
-  pause() {}
-  resume() {}
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) {
+      this.ctx.audio.resumeBgm()
+    }
+  }
 
   onPlayerDisconnected(playerId: string) {
     // 點選類遊戲沒有連續狀態；離線的人不擋「全員完成」提前結束
@@ -195,18 +383,24 @@ class JigsawRush implements MiniGame {
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
   gameId: '045-jigsaw-rush',
   thumbnail: '🧩',
   instructions: [
-    '大螢幕上每人都有一份打亂的 3×3 拼圖（右上角是完成圖）',
+    '大螢幕上每人都有一份打亂的 3×3 拼圖（左側是目標完成圖）',
     '在手機點一格、再點另一格，兩塊拼圖就會交換位置',
     '最先拼好的人獲勝；時間到還沒拼好，就比誰放對的塊數多',
   ],
