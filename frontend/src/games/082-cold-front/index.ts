@@ -1,77 +1,77 @@
+import * as THREE from 'three'
 import {
   defineGame,
   draw,
+  three,
   type Canvas2D,
   type ControllerState,
   type GameContext,
   type MiniGame,
   type PlayerInput,
-  type RosterPlayer,
 } from '@/sdk'
+import { ColdFrontLogic, FREEZE_LIMIT } from './logic'
 import {
-  ARENA_BOTTOM,
-  ARENA_LEFT,
-  ARENA_RIGHT,
-  ARENA_TOP,
-  ColdFrontLogic,
-  FREEZE_LIMIT,
-  PLAYER_R,
-  type ColdPlayer,
-  type Heater,
-} from './logic'
+  buildColdFrontScene,
+  CHAR_SCALE,
+  FIELD_W,
+  RING_SEGS,
+  toWorldX,
+  toWorldZ,
+  WS,
+  type ColdFrontSceneRefs,
+} from './scene3d'
 
 const SEND_GAP_MS = 320
-
-interface SnowFlake {
-  x: number
-  y: number
-  r: number
-  speed: number
-  drift: number
-  alpha: number
-}
-
-interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  r: number
-  color: string
-  life: number
-  maxLife: number
-  kind: 'ember' | 'ice' | 'spark' | 'smoke'
-}
+const PODIUM_SEC = 3.0
+const ICE_BLUE = new THREE.Color(0x7dd3fc)
+const FIELD_SNOW = new THREE.Color(0xf5fbff)
+const FIELD_COLD = new THREE.Color(0xa9d4f2)
 
 interface Popup {
   x: number
   y: number
+  z: number
   text: string
   color: string
   at: number
 }
 
-interface TreeProp {
-  x: number
-  y: number
-  scale: number
+/** 角色材質原色（受凍時往冰藍色偏移） */
+interface TintEntry {
+  mat: THREE.MeshStandardMaterial
+  base: THREE.Color
 }
 
 class ColdFrontGame implements MiniGame {
   private logic!: ColdFrontLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: ColdFrontSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private tints = new Map<string, TintEntry[]>()
+  private facingAngle = new Map<string, number>()
+  private hud!: Canvas2D
+
   private now = 0
   private started = false
-  private endCalled = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+  private podiumStartAt: number | null = null
+  private podiumEnded = false
+
   private shake = 0
-  private snow: SnowFlake[] = []
-  private particles: Particle[] = []
   private popups: Popup[] = []
-  private trees: TreeProp[] = []
   private emberAccum = 0
   private lastSent = new Map<string, number>()
   private pending = new Map<string, ControllerState>()
   private prevWarm = new Map<string, boolean>()
+  private frozenAt = new Map<string, number>()
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private tmpV = new THREE.Vector3()
+  private fogColor = new THREE.Color()
 
   constructor(private ctx: GameContext) {}
 
@@ -81,41 +81,77 @@ class ColdFrontGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-
     for (const p of this.ctx.players) this.prevWarm.set(p.id, false)
 
-    // 背景飄雪粒子
-    for (let i = 0; i < 110; i++) {
-      this.snow.push({
-        x: this.ctx.random() * draw.W,
-        y: this.ctx.random() * draw.H,
-        r: 2 + this.ctx.random() * 4.5,
-        speed: 65 + this.ctx.random() * 110,
-        drift: (this.ctx.random() - 0.5) * 35,
-        alpha: 0.35 + this.ctx.random() * 0.5,
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x5fa8e0,
+      skyBottom: 0xe3f1fc,
+      fogColor: 0xe3f1fc,
+      fogNear: 60,
+      fogFar: 190,
+      fov: 42,
+    })
+
+    this.scene3d = buildColdFrontScene(this.ctx.players)
+    this.engine.scene.add(this.scene3d.root)
+    this.engine.sun.position.set(14, 34, 18)
+    this.engine.sun.target.position.set(0, 0, 0)
+
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      ch.root.scale.setScalar(CHAR_SCALE)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+      const entries: TintEntry[] = []
+      const seenMats = new Set<THREE.Material>()
+      ch.root.traverse((o) => {
+        const m = (o as THREE.Mesh).material
+        if (!m || Array.isArray(m) || seenMats.has(m)) return
+        if (m instanceof THREE.MeshStandardMaterial) {
+          seenMats.add(m)
+          entries.push({ mat: m, base: m.color.clone() })
+        }
       })
-    }
+      this.tints.set(p.id, entries)
+      const cp = this.logic.players.get(p.id)
+      if (cp) this.facingAngle.set(p.id, Math.atan2(cp.dirX, cp.dirY))
+    })
 
-    // 場地邊緣外的裝飾雪松樹（不干擾場內視線）
-    const treeCoords: [number, number, number][] = [
-      [38, 220, 0.85],
-      [44, 480, 1.0],
-      [36, 760, 0.9],
-      [48, 960, 0.8],
-      [1880, 210, 0.9],
-      [1874, 460, 0.95],
-      [1882, 740, 1.0],
-      [1870, 955, 0.85],
-    ]
-    for (const [x, y, scale] of treeCoords) {
-      this.trees.push({ x, y, scale })
-    }
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
 
-    this.c = this.ctx.createCanvas()
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+    this.syncWorld(0, false)
+    this.engine.render()
+    this.renderHud()
+
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.updateIntroCamera(dt)
+      this.syncWorld(dt, false)
+      this.particles.update(dt)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
     this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(120)
     this.ctx.sendToPlayers({
       prompt: '用搖桿搶佔橘色營火暖圈，躲避暴風雪寒流！',
       score: '🔥 存活中 · 準備迎接寒流',
@@ -165,363 +201,394 @@ class ColdFrontGame implements MiniGame {
   update(dt: number, now: number) {
     this.now = now
     const safeDt = Math.min(Math.max(dt, 0), 0.1)
+    const frameDt = Math.min(0.05, safeDt)
 
-    if (this.started && !this.logic.ended) {
-      const prevHeaters = this.logic.heaters
-      const res = this.logic.step(safeDt, now)
-
-      // 階段切換音效與手機提示
-      if (res.phaseChanged === 'warning') {
-        this.ctx.audio.beep(660, 0.12, 'triangle', 0.2)
-        this.ctx.after(0.16, () => {
-          if (!this.logic.ended) this.ctx.audio.beep(880, 0.14, 'triangle', 0.22)
-        })
-        const aliveIds = this.ctx.players.filter((rp) => this.logic.players.get(rp.id)?.alive).map((rp) => rp.id)
-        for (const id of aliveIds) {
-          this.sendThrottled(id, {
-            prompt: `❄️ 第 ${this.logic.wave} 波寒流警報！快衝進橘色營火暖圈！`,
-            score: `🔥 存活中 · 第 ${this.logic.wave} 波`,
-          })
-        }
-      } else if (res.phaseChanged === 'blizzard') {
-        this.ctx.audio.whoosh()
-        this.shake = Math.min(9, this.shake + 5)
-        const aliveIds = this.ctx.players.filter((rp) => this.logic.players.get(rp.id)?.alive).map((rp) => rp.id)
-        for (const id of aliveIds) {
-          const p = this.logic.players.get(id)!
-          this.prevWarm.set(id, p.inWarmZone)
-          this.sendThrottled(id, {
-            prompt: p.inWarmZone ? '🌨️ 暴風雪來襲！守住暖圈別被擠出去！' : '🥶 暴風雪來了！快衝進暖圈！',
-            score: p.inWarmZone ? `🔥 暖圈中 · 第 ${this.logic.wave} 波` : `🥶 快進暖圈！`,
-          })
-        }
-      } else if (res.phaseChanged === 'calm') {
-        this.ctx.audio.beep(820, 0.14, 'sine', 0.18)
-        // 熄滅舊營火冒白煙
-        for (const h of prevHeaters) {
-          for (let k = 0; k < 10; k++) {
-            this.particles.push({
-              x: h.x + (this.ctx.random() - 0.5) * 34,
-              y: h.y + (this.ctx.random() - 0.5) * 20,
-              vx: (this.ctx.random() - 0.5) * 40,
-              vy: -50 - this.ctx.random() * 60,
-              r: 10 + this.ctx.random() * 14,
-              color: 'rgba(235, 245, 255, 0.75)',
-              life: 0,
-              maxLife: 0.65 + this.ctx.random() * 0.25,
-              kind: 'smoke',
-            })
-          }
-        }
-        const aliveIds = this.ctx.players.filter((rp) => this.logic.players.get(rp.id)?.alive).map((rp) => rp.id)
-        for (const id of aliveIds) {
-          this.sendThrottled(id, {
-            prompt: '☀️ 寒流過境！準備迎接下一波營火！',
-            score: `🔥 存活中 · 已撐過 ${this.logic.wave} 波`,
-          })
-        }
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.podium.updateCamera(this.engine.camera, frameDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(frameDt))
+      this.particles.update(frameDt)
+      this.scene3d.updateSnow(frameDt, now, 0.3, 1, false)
+      if (elapsed >= PODIUM_SEC && !this.podiumEnded) {
+        this.podiumEnded = true
+        this.ctx.end()
       }
-
-      // 暴風雪中進出暖圈即時提示
-      if (this.logic.phase === 'blizzard') {
-        for (const rp of this.ctx.players) {
-          const p = this.logic.players.get(rp.id)!
-          if (!p.alive) continue
-          const prev = this.prevWarm.get(rp.id) ?? false
-          if (p.inWarmZone !== prev) {
-            this.prevWarm.set(rp.id, p.inWarmZone)
-            this.sendThrottled(rp.id, {
-              prompt: p.inWarmZone ? '🔥 回到暖圈！守住位置！' : '🥶 好冷！快回到暖圈內！',
-              score: p.inWarmZone ? `🔥 暖圈安全 · 第 ${this.logic.wave} 波` : '🥶 受寒警告！',
-            })
-          }
-        }
+    } else if (this.started) {
+      if (!this.logic.ended) this.stepGame(safeDt, now)
+      if (this.logic.isOver(now)) {
+        this.enterPodium()
+      } else {
+        this.syncWorld(frameDt, true)
+        this.updatePlayCamera(frameDt)
+        this.particles.update(frameDt)
       }
-
-      // 玩家互撞火花
-      for (const h of res.hits) {
-        this.ctx.audio.hit()
-        this.shake = Math.min(7, Math.max(this.shake, Math.min(7, h.impact / 110)))
-        for (let k = 0; k < 7; k++) {
-          const a = this.ctx.random() * Math.PI * 2
-          const sp = 110 + this.ctx.random() * 190
-          this.particles.push({
-            x: h.x,
-            y: h.y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            r: 4 + this.ctx.random() * 4,
-            color: k % 2 === 0 ? '#ffffff' : '#bae6fd',
-            life: 0,
-            maxLife: 0.3 + this.ctx.random() * 0.15,
-            kind: 'spark',
-          })
-        }
-      }
-
-      // 結冰淘汰特效與手機鎖定通知
-      for (const f of res.freezes) {
-        const victim = this.ctx.player(f.playerId)
-        this.ctx.audio.fail()
-        this.shake = Math.min(11, this.shake + 5)
-
-        for (let k = 0; k < 22; k++) {
-          const a = this.ctx.random() * Math.PI * 2
-          const sp = 90 + this.ctx.random() * 250
-          this.particles.push({
-            x: f.x,
-            y: f.y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            r: 5 + this.ctx.random() * 7,
-            color: k % 3 === 0 ? '#ffffff' : k % 3 === 1 ? '#7dd3fc' : '#38bdf8',
-            life: 0,
-            maxLife: 0.55 + this.ctx.random() * 0.3,
-            kind: 'ice',
-          })
-        }
-
-        this.popups.push({
-          x: draw.clamp(f.x, 220, 1700),
-          y: draw.clamp(f.y, 170, 960),
-          text: `🧊 ${victim?.name ?? ''} 凍成冰塊！`,
-          color: '#bae6fd',
-          at: now,
-        })
-
-        this.sendImmediate(f.playerId, {
-          locked: true,
-          prompt: '🧊 結成冰塊淘汰！觀戰中…',
-          score: `⏱ 存活 ${f.survived.toFixed(1)} 秒`,
-        })
-      }
-
-      // 營火火星粒子
-      if (this.logic.heaters.length > 0) {
-        this.emberAccum += safeDt
-        if (this.emberAccum >= 0.08) {
-          this.emberAccum = 0
-          for (const h of this.logic.heaters) {
-            this.particles.push({
-              x: h.x + (this.ctx.random() - 0.5) * 26,
-              y: h.y - 6 + (this.ctx.random() - 0.5) * 14,
-              vx: (this.ctx.random() - 0.5) * 35 + (this.logic.phase === 'blizzard' ? this.logic.windDir * 55 : 0),
-              vy: -75 - this.ctx.random() * 70,
-              r: 3 + this.ctx.random() * 3.5,
-              color: this.ctx.random() < 0.5 ? '#ffb703' : '#ff6b35',
-              life: 0,
-              maxLife: 0.55 + this.ctx.random() * 0.3,
-              kind: 'ember',
-            })
-          }
-        }
-      }
+    } else {
+      this.syncWorld(0, false)
     }
 
-    // 更新飄雪速度（隨階段變化）
-    const blizzard = this.started && this.logic.phase === 'blizzard'
-    const warning = this.started && this.logic.phase === 'warning'
-    const windMulX = blizzard ? this.logic.windDir * 1150 : warning ? this.logic.windDir * 280 : 18
-    const windMulY = blizzard ? 3.8 : warning ? 1.7 : 1.0
-    for (const sf of this.snow) {
-      sf.x += (sf.drift + windMulX) * safeDt
-      sf.y += sf.speed * windMulY * safeDt
-      if (sf.y > draw.H + 12) {
-        sf.y = -12
-        sf.x = this.ctx.random() * draw.W
-      }
-      if (sf.x > draw.W + 20) sf.x = -20
-      else if (sf.x < -20) sf.x = draw.W + 20
-    }
-
-    // 更新特效粒子與震動
-    this.shake = Math.max(0, this.shake - safeDt * 24)
-    for (const pt of this.particles) {
-      pt.life += safeDt
-      pt.x += pt.vx * safeDt
-      pt.y += pt.vy * safeDt
-      if (pt.kind !== 'ember' && pt.kind !== 'smoke') {
-        pt.vx *= Math.exp(-3.2 * safeDt)
-        pt.vy *= Math.exp(-3.2 * safeDt)
-      }
-    }
-    this.particles = this.particles.filter((pt) => pt.life < pt.maxLife)
-    this.popups = this.popups.filter((pp) => now - pp.at < 1.45)
-
-    if (this.logic.isOver(now) && !this.endCalled) {
-      this.endCalled = true
-      this.ctx.audio.success()
-      this.ctx.end()
-    }
-
-    this.render()
+    this.engine.render()
+    this.renderHud()
   }
 
-  private render() {
-    const { g } = this.c
+  private aliveIds() {
+    return this.ctx.players.filter((rp) => this.logic.players.get(rp.id)?.alive).map((rp) => rp.id)
+  }
+
+  private stepGame(dt: number, now: number) {
+    const prevHeaters = this.logic.heaters
+    const res = this.logic.step(dt, now)
+
+    if (res.phaseChanged === 'warning') {
+      this.ctx.audio.beep(660, 0.12, 'triangle', 0.2)
+      this.ctx.after(0.16, () => {
+        if (!this.logic.ended) this.ctx.audio.beep(880, 0.14, 'triangle', 0.22)
+      })
+      for (const id of this.aliveIds()) {
+        this.sendThrottled(id, {
+          prompt: `❄️ 第 ${this.logic.wave} 波寒流警報！快衝進橘色營火暖圈！`,
+          score: `🔥 存活中 · 第 ${this.logic.wave} 波`,
+        })
+      }
+      for (const h of this.logic.heaters) {
+        this.particles.spawnSparks(toWorldX(h.x), 0.8, toWorldZ(h.y), 0xffb703, 12)
+      }
+    } else if (res.phaseChanged === 'blizzard') {
+      this.ctx.audio.whoosh()
+      this.shake = Math.min(9, this.shake + 5)
+      for (const id of this.aliveIds()) {
+        const p = this.logic.players.get(id)!
+        this.prevWarm.set(id, p.inWarmZone)
+        this.sendThrottled(id, {
+          prompt: p.inWarmZone ? '🌨️ 暴風雪來襲！守住暖圈別被擠出去！' : '🥶 暴風雪來了！快衝進暖圈！',
+          score: p.inWarmZone ? `🔥 暖圈中 · 第 ${this.logic.wave} 波` : `🥶 快進暖圈！`,
+        })
+      }
+    } else if (res.phaseChanged === 'calm') {
+      this.ctx.audio.beep(820, 0.14, 'sine', 0.18)
+      // 熄滅舊營火冒白煙
+      for (const h of prevHeaters) {
+        this.particles.spawnDust(toWorldX(h.x), 0.4, toWorldZ(h.y), 10)
+      }
+      for (const id of this.aliveIds()) {
+        this.sendThrottled(id, {
+          prompt: '☀️ 寒流過境！準備迎接下一波營火！',
+          score: `🔥 存活中 · 已撐過 ${this.logic.wave} 波`,
+        })
+      }
+    }
+
+    if (this.logic.phase === 'blizzard') {
+      for (const rp of this.ctx.players) {
+        const p = this.logic.players.get(rp.id)!
+        if (!p.alive) continue
+        const prev = this.prevWarm.get(rp.id) ?? false
+        if (p.inWarmZone !== prev) {
+          this.prevWarm.set(rp.id, p.inWarmZone)
+          this.sendThrottled(rp.id, {
+            prompt: p.inWarmZone ? '🔥 回到暖圈！守住位置！' : '🥶 好冷！快回到暖圈內！',
+            score: p.inWarmZone ? `🔥 暖圈安全 · 第 ${this.logic.wave} 波` : '🥶 受寒警告！',
+          })
+        }
+      }
+    }
+
+    for (const h of res.hits) {
+      this.ctx.audio.hit()
+      this.shake = Math.min(7, Math.max(this.shake, Math.min(7, h.impact / 110)))
+      this.particles.spawnSparks(toWorldX(h.x), 1.0, toWorldZ(h.y), 0xffffff, 5)
+      this.particles.spawnSparks(toWorldX(h.x), 1.0, toWorldZ(h.y), 0xbae6fd, 3)
+    }
+
+    for (const f of res.freezes) {
+      const victim = this.ctx.player(f.playerId)
+      this.ctx.audio.fail()
+      this.shake = Math.min(11, this.shake + 5)
+      this.frozenAt.set(f.playerId, now)
+      this.chars.get(f.playerId)?.setAnimation('hit', 1)
+      const wx = toWorldX(f.x)
+      const wz = toWorldZ(f.y)
+      this.particles.spawnSparks(wx, 1.2, wz, 0xffffff, 10)
+      this.particles.spawnSparks(wx, 1.2, wz, 0x7dd3fc, 10)
+      this.particles.spawnSparks(wx, 1.2, wz, 0x38bdf8, 6)
+      this.popups.push({ x: wx, y: 3.6, z: wz, text: `🧊 ${victim?.name ?? ''} 凍成冰塊！`, color: '#bae6fd', at: now })
+      this.sendImmediate(f.playerId, {
+        locked: true,
+        prompt: '🧊 結成冰塊淘汰！觀戰中…',
+        score: `⏱ 存活 ${f.survived.toFixed(1)} 秒`,
+      })
+    }
+
+    // 營火火星
+    if (this.logic.heaters.length > 0) {
+      this.emberAccum += dt
+      if (this.emberAccum >= 0.16) {
+        this.emberAccum = 0
+        for (const h of this.logic.heaters) {
+          this.particles.spawnSparks(toWorldX(h.x), 1.1, toWorldZ(h.y), this.ctx.random() < 0.5 ? 0xffb703 : 0xff6b35, 2)
+        }
+      }
+    }
+
+    this.popups = this.popups.filter((pp) => now - pp.at < 1.45)
+  }
+
+  private syncWorld(dt: number, live: boolean) {
+    const t = this.started ? this.now : this.preTime
+    const blizzard = live && this.logic.phase === 'blizzard'
+    const warning = live && this.logic.phase === 'warning'
+    const wind = this.logic.windDir
+
+    // ── 暖爐 ──
+    const heaters = this.logic.heaters
+    this.scene3d.heaters.forEach((rig, i) => {
+      const h = heaters[i]
+      if (!h) {
+        rig.group.visible = false
+        rig.light.intensity = 0
+        rig.heaterId = -1
+        return
+      }
+      if (rig.heaterId !== h.id) {
+        rig.heaterId = h.id
+        rig.bornAt = this.now
+      }
+      rig.group.visible = true
+      rig.group.position.set(toWorldX(h.x), 0, toWorldZ(h.y))
+      const age = this.now - rig.bornAt
+      const grow = Math.min(1, age / 0.4)
+      const urgent = warning && this.logic.phaseTimer < 0.9
+      const pulse = urgent ? 1 + Math.sin(t * 18) * 0.03 : 1 + Math.sin(t * 5 + h.id) * 0.012
+      const r = h.radius * WS
+      // 暖圈：縮放到邏輯半徑（判定與畫面一致）
+      const zr = r * (1 - Math.pow(1 - grow, 3)) * pulse
+      rig.zone.scale.set(Math.max(0.01, zr), 1, Math.max(0.01, zr))
+      rig.dashes.scale.set(Math.max(0.01, (r - 8 * WS) * grow), 1, Math.max(0.01, (r - 8 * WS) * grow))
+      rig.dashes.rotation.y = -t * 0.7
+      rig.edgeMat.color.setHex(blizzard ? 0xffb84d : urgent ? 0xff6030 : 0xff8030)
+      rig.zoneMat.opacity = blizzard ? 0.95 : 0.8
+      // 火焰搖曳（暴風雪時被風吹斜）
+      const lean = blizzard ? wind * 0.35 : Math.sin(t * 7 + h.id) * 0.08
+      const fh = 1 + Math.sin(t * 19 + h.id) * 0.15
+      rig.flameOuter.scale.set(1, fh, 1)
+      rig.flameOuter.rotation.z = -lean
+      rig.flameMid.scale.set(1, 1 + Math.sin(t * 23 + h.id * 2) * 0.18, 1)
+      rig.flameMid.rotation.z = -lean * 0.8
+      rig.flameInner.scale.setScalar(0.9 + Math.sin(t * 29 + h.id) * 0.12)
+      rig.core.scale.setScalar(1.35 * grow)
+      rig.halo.material.opacity = 0.65 + 0.15 * Math.sin(t * 9 + h.id)
+      rig.light.intensity = (blizzard ? 9 : 6) * grow * (0.9 + 0.1 * Math.sin(t * 13 + h.id))
+    })
+
+    // ── 寒流雪霧帶：預警時在上風處翻滾逼近，暴風雪時掃過整個場地 ──
+    const band = this.scene3d.fogBand
+    const edge = FIELD_W / 2 + 4
+    if (warning || blizzard) {
+      band.visible = true
+      let x: number
+      let alpha: number
+      if (warning) {
+        const k = 1 - Math.max(0, this.logic.phaseTimer) / Math.max(0.01, this.logic.phaseDuration)
+        x = -wind * (edge + 3 - k * 3)
+        alpha = 0.25 + k * 0.35
+      } else {
+        const k = 1 - Math.max(0, this.logic.phaseTimer) / Math.max(0.01, this.logic.phaseDuration)
+        x = -wind * edge + wind * edge * 2 * Math.min(1, k * 1.25)
+        alpha = k > 0.85 ? 0.6 * (1 - (k - 0.85) / 0.15) + 0.1 : 0.6
+      }
+      band.position.x = x
+      this.scene3d.fogMats.forEach((m, i) => (m.opacity = alpha * (i < 3 ? 0.75 : 0.45)))
+      this.scene3d.fogTex.offset.y = (t * 0.6 * wind) % 1
+    } else {
+      band.visible = false
+    }
+    const hazeTarget = blizzard ? 0.22 : warning ? 0.06 : 0
+    this.scene3d.hazeMat.opacity += (hazeTarget - this.scene3d.hazeMat.opacity) * Math.min(1, dt * 4 + (live ? 0 : 1))
+    this.scene3d.haze.visible = this.scene3d.hazeMat.opacity > 0.01
+    // 雪地染冷、霧氣變近
+    const cold = this.scene3d.hazeMat.opacity / 0.22
+    this.scene3d.snowMat.color.copy(FIELD_SNOW).lerp(FIELD_COLD, cold * 0.6)
+    const fog = this.engine.scene.fog as THREE.Fog | null
+    if (fog) {
+      fog.near = 60 - cold * 35
+      fog.far = 190 - cold * 110
+      fog.color.copy(this.fogColor.set(0xe3f1fc).lerp(FIELD_COLD, cold))
+    }
+
+    // 飄雪
+    const windX = blizzard ? wind * 19 : warning ? wind * 4.7 : 0.3
+    this.scene3d.updateSnow(dt, t, windX, blizzard ? 3.8 : warning ? 1.7 : 1, blizzard)
+
+    // ── 角色 ──
+    for (const rp of this.ctx.players) {
+      const cp = this.logic.players.get(rp.id)
+      const ch = this.chars.get(rp.id)
+      const fx = this.scene3d.playerFx.get(rp.id)
+      const tint = this.tints.get(rp.id)
+      if (!cp || !ch || !fx || !tint) continue
+
+      const wx = toWorldX(cp.x)
+      const wz = toWorldZ(cp.y)
+
+      if (!cp.alive && cp.frozen) {
+        // 結成冰塊：停在原地、全身冰藍、外面包一層冰
+        ch.root.position.set(wx, 0, wz)
+        ch.root.rotation.z = 0
+        const fAge = this.now - (this.frozenAt.get(rp.id) ?? this.now)
+        if (fAge < 0.35) ch.update(dt)
+        this.applyTint(tint, 1, 0.35)
+        fx.iceBlock.visible = true
+        fx.iceBlock.position.set(wx, 1.15, wz)
+        fx.iceBlock.scale.setScalar(Math.min(1, 0.4 + fAge * 3))
+        fx.chillRing.visible = false
+        fx.warmRing.visible = false
+        continue
+      }
+
+      const chilling = blizzard && !cp.inWarmZone
+      const chillRatio = Math.max(0, Math.min(1, cp.chillTime / FREEZE_LIMIT))
+      // 風吹冷意：預警／暴風雪時待在暖圈外會慢慢變藍
+      const coldLook = chilling ? 0.45 + chillRatio * 0.55 : blizzard || warning ? (cp.inWarmZone ? 0 : 0.18) : 0
+      const shiver = chilling ? Math.sin(t * 68 + cp.x) * (0.05 + chillRatio * 0.09) : 0
+      ch.root.position.set(wx + shiver, 0, wz)
+      ch.root.rotation.z = chilling ? Math.sin(t * 55) * (0.04 + chillRatio * 0.06) : 0
+
+      const target = Math.atan2(cp.dirX, cp.dirY)
+      let cur = this.facingAngle.get(rp.id) ?? target
+      let diff = target - cur
+      while (diff > Math.PI) diff -= Math.PI * 2
+      while (diff < -Math.PI) diff += Math.PI * 2
+      cur += diff * Math.min(1, dt * 14 + (live ? 0 : 1))
+      this.facingAngle.set(rp.id, cur)
+      ch.setFacing(cur)
+
+      const speed = Math.hypot(cp.vx, cp.vy)
+      if (chilling && speed < 60) ch.setAnimation('hit', 1.6)
+      else if (speed > 40) ch.setAnimation('run', Math.max(0.8, Math.min(2.2, speed / 260)))
+      else if (live && cp.inWarmZone && this.logic.heaters.length > 0) ch.setAnimation('victory', 0.6)
+      else ch.setAnimation('idle', 1)
+      ch.update(dt)
+      this.applyTint(tint, coldLook, coldLook * 0.3)
+      fx.iceBlock.visible = false
+
+      fx.warmRing.visible = live && cp.inWarmZone && this.logic.heaters.length > 0
+      if (fx.warmRing.visible) fx.warmRing.position.set(wx, 0.06, wz)
+      fx.chillRing.visible = chilling && chillRatio > 0.02
+      if (fx.chillRing.visible) {
+        fx.chillRing.position.set(wx, 0.07, wz)
+        fx.chillGeo.setDrawRange(0, Math.max(1, Math.ceil(chillRatio * RING_SEGS)) * 6)
+        fx.chillMat.color.setHex(chillRatio > 0.65 ? 0x38bdf8 : 0xbae6fd)
+      }
+    }
+
+    this.shake = Math.max(0, this.shake - dt * 24)
+  }
+
+  /** k：0 原色～1 全冰藍；glow：冰藍自發光 */
+  private applyTint(tint: TintEntry[], k: number, glow: number) {
+    for (const e of tint) {
+      e.mat.color.copy(e.base).lerp(ICE_BLUE, k * 0.75)
+      e.mat.emissive.setRGB(glow * 0.25, glow * 0.6, glow)
+    }
+  }
+
+  private enterPodium() {
+    if (this.podiumStartAt !== null) return
+    this.podiumStartAt = this.now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.success()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 寒流結束！看大螢幕頒獎典禮', locked: true })
+    // 頒獎台上恢復原色、拿掉冰塊與霧
+    for (const rp of this.ctx.players) {
+      const tint = this.tints.get(rp.id)
+      if (tint) {
+        for (const e of tint) {
+          e.mat.color.copy(e.base)
+          e.mat.emissive.setRGB(0, 0, 0)
+        }
+      }
+      const fx = this.scene3d.playerFx.get(rp.id)
+      if (fx) {
+        fx.iceBlock.visible = false
+        fx.chillRing.visible = false
+        fx.warmRing.visible = false
+      }
+      const ch = this.chars.get(rp.id)
+      if (ch) ch.root.rotation.z = 0
+    }
+    this.scene3d.fogBand.visible = false
+    this.scene3d.haze.visible = false
+    this.scene3d.hazeMat.opacity = 0
+    this.scene3d.heaters.forEach((h) => {
+      h.group.visible = false
+      h.light.intensity = 0
+    })
+    const fog = this.engine.scene.fog as THREE.Fog | null
+    if (fog) {
+      fog.near = 60
+      fog.far = 190
+      fog.color.set(0xe3f1fc)
+    }
+    this.scene3d.podium.placeCharacters(this.currentRanks(true), this.chars, this.particles)
+    const o = this.scene3d.podium.group.position
+    this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
+    this.engine.sun.target.position.copy(o)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    let sx = 0
+    let sy = 0
+    if (this.shake > 0.2) {
+      const t = this.now
+      sx = (Math.sin(t * 71) * 0.6 + Math.cos(t * 113) * 0.4) * this.shake * 0.03
+      sy = (Math.cos(t * 83) * 0.6 + Math.sin(t * 101) * 0.4) * this.shake * 0.03
+    }
+    this.engine.camera.position.set(this.camPos.x + sx, this.camPos.y + sy, this.camPos.z)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(full = false): three.RankItem[] {
+    const scores = this.logic.scores()
+    const blizzard = this.started && this.logic.phase === 'blizzard'
+    const stats: Record<string, string> = {}
+    for (const rp of this.ctx.players) {
+      const cp = this.logic.players.get(rp.id)
+      if (!cp) continue
+      const sc = scores[rp.id] ?? 0
+      if (!cp.alive) stats[rp.id] = `🧊${sc.toFixed(1)}`
+      else if (full) stats[rp.id] = `🔥${sc.toFixed(1)}分`
+      else if (blizzard && !cp.inWarmZone) stats[rp.id] = '🥶受寒'
+      else stats[rp.id] = cp.inWarmZone && this.logic.heaters.length > 0 ? '🔥暖圈' : '❄️存活'
+    }
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '寒流來襲頒獎典禮', this.ctx.players, this.currentRanks(true), width, height)
+      return
+    }
+
     const t = this.now
     const blizzard = this.started && this.logic.phase === 'blizzard'
     const warning = this.started && this.logic.phase === 'warning'
-
-    g.save()
-    if (this.shake > 0.2) {
-      const sx = (Math.sin(t * 71) * 0.6 + Math.cos(t * 113) * 0.4) * this.shake
-      const sy = (Math.cos(t * 83) * 0.6 + Math.sin(t * 101) * 0.4) * this.shake
-      g.translate(sx, sy)
-    }
-
-    // 1. 外圍冬日背景
-    const outerBg = g.createLinearGradient(0, 0, 0, draw.H)
-    if (blizzard) {
-      outerBg.addColorStop(0, '#0f2744')
-      outerBg.addColorStop(1, '#1a3d63')
-    } else {
-      outerBg.addColorStop(0, '#2c537a')
-      outerBg.addColorStop(1, '#1e3c5e')
-    }
-    g.fillStyle = outerBg
-    g.fillRect(-20, -20, draw.W + 40, draw.H + 40)
-
-    // 2. 雪原主場地矩形
-    const arenaW = ARENA_RIGHT - ARENA_LEFT
-    const arenaH = ARENA_BOTTOM - ARENA_TOP
-
-    // 場地陰影
-    draw.roundRect(g, ARENA_LEFT - 6, ARENA_TOP - 6, arenaW + 12, arenaH + 12, 34, 'rgba(6, 20, 42, 0.35)')
-
-    // 雪地漸層底色
-    const snowGrad = g.createRadialGradient(960, 560, 120, 960, 560, 1050)
-    if (blizzard) {
-      snowGrad.addColorStop(0, '#cbe9fa')
-      snowGrad.addColorStop(0.65, '#9ed0ef')
-      snowGrad.addColorStop(1, '#7ab8e0')
-    } else {
-      snowGrad.addColorStop(0, '#f5fbff')
-      snowGrad.addColorStop(0.7, '#dfeffc')
-      snowGrad.addColorStop(1, '#c3dff5')
-    }
-    draw.roundRect(g, ARENA_LEFT, ARENA_TOP, arenaW, arenaH, 28, undefined)
-    g.save()
-    g.beginPath()
-    g.roundRect(ARENA_LEFT, ARENA_TOP, arenaW, arenaH, 28)
-    g.fillStyle = snowGrad
-    g.fill()
-    g.clip()
-
-    // 雪原柔和雪坡起伏紋理
-    g.fillStyle = blizzard ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.45)'
-    g.beginPath()
-    g.ellipse(460, 340, 310, 110, -0.15, 0, Math.PI * 2)
-    g.ellipse(1440, 820, 360, 130, 0.12, 0, Math.PI * 2)
-    g.ellipse(1350, 290, 240, 80, 0.2, 0, Math.PI * 2)
-    g.fill()
-
-    // 3. 暖爐／營火安全圈（繪製在雪原內）
-    for (const h of this.logic.heaters) {
-      this.drawHeater(g, h, t, warning, blizzard)
-    }
-
-    // 4. 暴風雪冷色濾鏡（保留暖爐區域亮感）
-    if (blizzard) {
-      g.fillStyle = 'rgba(24, 92, 158, 0.22)'
-      g.fillRect(ARENA_LEFT, ARENA_TOP, arenaW, arenaH)
-      // 在暖圈上補一層柔和暖光提亮，突顯冷暖對比
-      for (const h of this.logic.heaters) {
-        const warmGlow = g.createRadialGradient(h.x, h.y, 12, h.x, h.y, h.radius * 1.05)
-        warmGlow.addColorStop(0, 'rgba(255, 195, 70, 0.34)')
-        warmGlow.addColorStop(0.75, 'rgba(255, 130, 45, 0.16)')
-        warmGlow.addColorStop(1, 'rgba(255, 120, 40, 0)')
-        g.fillStyle = warmGlow
-        g.beginPath()
-        g.arc(h.x, h.y, h.radius * 1.05, 0, Math.PI * 2)
-        g.fill()
-      }
-    }
-
-    // 5. 已結成冰塊淘汰的玩家（畫在活人下層）
-    for (const rp of this.ctx.players) {
-      const cp = this.logic.players.get(rp.id)!
-      if (!cp.alive && cp.frozen) {
-        this.drawFrozenPlayer(g, rp, cp)
-      }
-    }
-
-    // 6. 存活玩家
-    for (const rp of this.ctx.players) {
-      const cp = this.logic.players.get(rp.id)!
-      if (cp.alive) {
-        this.drawAlivePlayer(g, rp, cp, t, blizzard)
-      }
-    }
-
-    // 7. 特效粒子（火星、煙霧、碰撞火花、碎冰）
-    for (const pt of this.particles) {
-      const k = pt.life / pt.maxLife
-      g.globalAlpha = Math.max(0, 1 - k)
-      g.fillStyle = pt.color
-      if (pt.kind === 'ice') {
-        g.save()
-        g.translate(pt.x, pt.y)
-        g.rotate(k * 4)
-        g.fillRect(-pt.r / 2, -pt.r / 2, pt.r, pt.r * 0.85)
-        g.restore()
-      } else {
-        g.beginPath()
-        g.arc(pt.x, pt.y, pt.r * (pt.kind === 'smoke' ? 1 + k * 0.8 : 1 - k * 0.4), 0, Math.PI * 2)
-        g.fill()
-      }
-    }
-    g.globalAlpha = 1
-
-    g.restore()
-
-    // 場地邊框
-    draw.roundRect(
-      g,
-      ARENA_LEFT,
-      ARENA_TOP,
-      arenaW,
-      arenaH,
-      28,
-      undefined,
-      blizzard ? 'rgba(147, 224, 255, 0.92)' : 'rgba(255, 255, 255, 0.85)',
-      5,
-    )
-
-    // 場地兩側裝飾雪松樹
-    for (const tr of this.trees) {
-      this.drawSnowTree(g, tr.x, tr.y, tr.scale)
-    }
-
-    // 8. 飄雪與暴風雪斜向風切線
-    if (blizzard) {
-      g.strokeStyle = 'rgba(225, 246, 255, 0.42)'
-      g.lineWidth = 3
-      for (let i = 0; i < 24; i++) {
-        const seed = (i * 197 + t * 1400) % 2300
-        const sx = this.logic.windDir > 0 ? seed - 200 : draw.W + 200 - seed
-        const sy = ((i * 113 + t * 320) % (draw.H + 100)) - 50
-        g.beginPath()
-        g.moveTo(sx, sy)
-        g.lineTo(sx + this.logic.windDir * 135, sy + 34)
-        g.stroke()
-      }
-    }
-
-    for (const sf of this.snow) {
-      g.globalAlpha = blizzard ? Math.min(0.95, sf.alpha + 0.35) : sf.alpha
-      g.fillStyle = '#ffffff'
-      if (blizzard) {
-        g.beginPath()
-        g.ellipse(sf.x, sf.y, sf.r * 2.6, sf.r * 0.7, this.logic.windDir * 0.22, 0, Math.PI * 2)
-        g.fill()
-      } else {
-        g.beginPath()
-        g.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2)
-        g.fill()
-      }
-    }
-    g.globalAlpha = 1
+    const n = this.ctx.players.length
 
     // 暴風雪螢幕四邊冰霜暈影
     if (blizzard) {
@@ -529,318 +596,52 @@ class ColdFrontGame implements MiniGame {
       frost.addColorStop(0, 'rgba(120, 210, 255, 0)')
       frost.addColorStop(1, 'rgba(56, 168, 240, 0.42)')
       g.fillStyle = frost
-      g.fillRect(0, 0, draw.W, draw.H)
+      g.fillRect(0, 0, width, height)
     }
 
-    // 9. 漂浮事件文字
+    // 受凍玩家頭上 🥶
+    if (blizzard) {
+      for (const rp of this.ctx.players) {
+        const cp = this.logic.players.get(rp.id)
+        const ch = this.chars.get(rp.id)
+        if (!cp || !ch || !cp.alive || cp.inWarmZone) continue
+        const s = this.project(ch.root.position.x, 3.95, ch.root.position.z)
+        if (s) draw.text(g, '🥶', s.x, s.y, 40, '#ffffff')
+      }
+    }
+
+    // 事件文字
     for (const pp of this.popups) {
       const k = (t - pp.at) / 1.45
+      const s = this.project(pp.x, pp.y, pp.z)
+      if (!s) continue
+      g.save()
       g.globalAlpha = Math.max(0, 1 - k)
-      draw.text(g, pp.text, pp.x, pp.y - 32 - k * 52, 34, pp.color)
-      g.globalAlpha = 1
-    }
-
-    g.restore()
-
-    // 10. 頂部 HUD（不受震動影響，左右避開中央 timerBar）
-    this.drawHud(g, t, warning, blizzard)
-  }
-
-  private drawHeater(g: CanvasRenderingContext2D, h: Heater, t: number, warning: boolean, blizzard: boolean) {
-    const urgent = warning && this.logic.phaseTimer < 0.9
-    const pulse = urgent ? 1 + Math.sin(t * 18) * 0.03 : 1 + Math.sin(t * 5 + h.id) * 0.012
-    const r = h.radius * pulse
-
-    // 外圍暖橘色安全圈漸層
-    const glow = g.createRadialGradient(h.x, h.y, 16, h.x, h.y, r)
-    glow.addColorStop(0, 'rgba(255, 224, 115, 0.68)')
-    glow.addColorStop(0.5, 'rgba(255, 148, 56, 0.38)')
-    glow.addColorStop(0.86, 'rgba(255, 102, 42, 0.24)')
-    glow.addColorStop(1, 'rgba(255, 90, 35, 0.08)')
-    g.fillStyle = glow
-    g.beginPath()
-    g.arc(h.x, h.y, r, 0, Math.PI * 2)
-    g.fill()
-
-    // 安全圈精確半徑實線框（以邏輯半徑 h.radius 繪製，確保視覺與判定完全一致）
-    g.strokeStyle = blizzard
-      ? 'rgba(255, 184, 77, 0.95)'
-      : urgent
-        ? 'rgba(255, 96, 48, 0.95)'
-        : 'rgba(255, 128, 48, 0.85)'
-    g.lineWidth = blizzard ? 6 : 5
-    g.beginPath()
-    g.arc(h.x, h.y, h.radius, 0, Math.PI * 2)
-    g.stroke()
-
-    // 旋轉暖光虛線內環
-    g.save()
-    g.translate(h.x, h.y)
-    g.rotate(t * 0.7)
-    g.strokeStyle = 'rgba(255, 240, 180, 0.75)'
-    g.lineWidth = 3
-    g.setLineDash([14, 14])
-    g.beginPath()
-    g.arc(0, 0, Math.max(20, h.radius - 8), 0, Math.PI * 2)
-    g.stroke()
-    g.setLineDash([])
-    g.restore()
-
-    // 石頭圍爐
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2
-      const sx = h.x + Math.cos(a) * 26
-      const sy = h.y + Math.sin(a) * 21
-      g.fillStyle = k % 2 === 0 ? '#64748b' : '#475569'
-      g.beginPath()
-      g.ellipse(sx, sy, 9, 7, a, 0, Math.PI * 2)
-      g.fill()
-    }
-
-    // 交叉木柴
-    g.strokeStyle = '#7c3f1d'
-    g.lineWidth = 9
-    g.lineCap = 'round'
-    g.beginPath()
-    g.moveTo(h.x - 19, h.y - 8)
-    g.lineTo(h.x + 19, h.y + 10)
-    g.moveTo(h.x + 19, h.y - 8)
-    g.lineTo(h.x - 19, h.y + 10)
-    g.stroke()
-
-    // 動態搖曳火焰（外焰、中焰、內焰）
-    const sway = Math.sin(t * 14 + h.id * 2) * 4 + (blizzard ? this.logic.windDir * 5 : 0)
-    const fh = 32 + Math.sin(t * 19 + h.id) * 5
-
-    // 外焰（橘紅）
-    g.fillStyle = '#ff5a1f'
-    g.beginPath()
-    g.moveTo(h.x - 18, h.y + 4)
-    g.quadraticCurveTo(h.x - 16, h.y - fh * 0.65, h.x + sway, h.y - fh)
-    g.quadraticCurveTo(h.x + 16, h.y - fh * 0.65, h.x + 18, h.y + 4)
-    g.closePath()
-    g.fill()
-
-    // 中焰（金黃）
-    g.fillStyle = '#ffb703'
-    g.beginPath()
-    g.moveTo(h.x - 11, h.y + 3)
-    g.quadraticCurveTo(h.x - 10, h.y - fh * 0.45, h.x + sway * 0.65, h.y - fh * 0.72)
-    g.quadraticCurveTo(h.x + 10, h.y - fh * 0.45, h.x + 11, h.y + 3)
-    g.closePath()
-    g.fill()
-
-    // 內焰（亮白）
-    g.fillStyle = '#fff5cc'
-    g.beginPath()
-    g.arc(h.x, h.y - 5, 7, 0, Math.PI * 2)
-    g.fill()
-  }
-
-  private drawAlivePlayer(
-    g: CanvasRenderingContext2D,
-    rp: RosterPlayer,
-    cp: ColdPlayer,
-    t: number,
-    blizzard: boolean,
-  ) {
-    const chilling = blizzard && !cp.inWarmZone
-    const chillRatio = draw.clamp(cp.chillTime / FREEZE_LIMIT, 0, 1)
-    const shiverX = chilling ? Math.sin(t * 68 + cp.x) * (3 + chillRatio * 5) : 0
-    const px = cp.x + shiverX
-    const py = cp.y
-
-    // 腳下陰影
-    g.fillStyle = 'rgba(15, 45, 80, 0.24)'
-    g.beginPath()
-    g.ellipse(px, py + PLAYER_R * 0.74, PLAYER_R * 0.9, PLAYER_R * 0.4, 0, 0, Math.PI * 2)
-    g.fill()
-
-    // 暖圈保護微光
-    if (cp.inWarmZone && this.logic.heaters.length > 0) {
-      g.strokeStyle = 'rgba(255, 196, 70, 0.85)'
-      g.lineWidth = 5
-      g.beginPath()
-      g.arc(px, py, PLAYER_R + 6, 0, Math.PI * 2)
-      g.stroke()
-    }
-
-    // 方向小箭頭
-    const ang = Math.atan2(cp.dirY, cp.dirX)
-    const tipDist = PLAYER_R + 12
-    g.fillStyle = '#ffffff'
-    g.beginPath()
-    g.moveTo(px + Math.cos(ang) * tipDist, py + Math.sin(ang) * tipDist)
-    g.lineTo(px + Math.cos(ang + 0.34) * (PLAYER_R + 2), py + Math.sin(ang + 0.34) * (PLAYER_R + 2))
-    g.lineTo(px + Math.cos(ang - 0.34) * (PLAYER_R + 2), py + Math.sin(ang - 0.34) * (PLAYER_R + 2))
-    g.closePath()
-    g.fill()
-
-    // 玩家本體頭像
-    draw.avatar(g, rp, px, py, PLAYER_R)
-
-    // 受寒結冰進度弧線與 🥶 警告
-    if (chilling && chillRatio > 0.02) {
-      g.fillStyle = `rgba(125, 211, 252, ${0.22 + chillRatio * 0.4})`
-      g.beginPath()
-      g.arc(px, py, PLAYER_R, 0, Math.PI * 2)
-      g.fill()
-
-      g.strokeStyle = 'rgba(10, 35, 65, 0.5)'
+      g.font = '900 38px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
       g.lineWidth = 7
-      g.beginPath()
-      g.arc(px, py, PLAYER_R + 8, 0, Math.PI * 2)
-      g.stroke()
-
-      g.strokeStyle = chillRatio > 0.65 ? '#38bdf8' : '#bae6fd'
-      g.lineWidth = 7
-      g.beginPath()
-      g.arc(px, py, PLAYER_R + 8, -Math.PI / 2, -Math.PI / 2 + chillRatio * Math.PI * 2)
-      g.stroke()
-
-      draw.text(g, '🥶', px, py - PLAYER_R - 54, 30, '#ffffff')
+      g.strokeStyle = 'rgba(10, 30, 58, 0.85)'
+      const x = Math.max(240, Math.min(1680, s.x))
+      g.strokeText(pp.text, x, s.y - k * 52)
+      g.fillStyle = pp.color
+      g.fillText(pp.text, x, s.y - k * 52)
+      g.restore()
     }
 
-    // 玩家名牌
-    draw.roundRect(g, px - 46, py - PLAYER_R - 34, 92, 24, 12, 'rgba(10, 30, 58, 0.76)')
-    draw.text(g, rp.name.slice(0, 5), px, py - PLAYER_R - 21, 18, '#ffffff')
-  }
+    // 頂部倒數條
+    draw.timerBar(g, Math.max(0, this.ctx.duration - t), this.ctx.duration)
 
-  private drawFrozenPlayer(g: CanvasRenderingContext2D, rp: RosterPlayer, cp: ColdPlayer) {
-    const s = PLAYER_R * 1.15
-    g.save()
-    g.globalAlpha = 0.72
-
-    // 冰塊陰影
-    g.fillStyle = 'rgba(15, 45, 80, 0.22)'
-    g.beginPath()
-    g.ellipse(cp.x, cp.y + s * 0.78, s * 0.95, s * 0.36, 0, 0, Math.PI * 2)
-    g.fill()
-
-    // 冰塊內封住的玩家頭像
-    g.globalAlpha = 0.58
-    draw.avatar(g, rp, cp.x, cp.y, PLAYER_R * 0.76)
-
-    // 半透明立體方冰塊外殼
-    g.globalAlpha = 0.78
-    const iceGrad = g.createLinearGradient(cp.x - s, cp.y - s, cp.x + s, cp.y + s)
-    iceGrad.addColorStop(0, 'rgba(224, 247, 255, 0.72)')
-    iceGrad.addColorStop(0.5, 'rgba(125, 211, 252, 0.55)')
-    iceGrad.addColorStop(1, 'rgba(56, 189, 248, 0.68)')
-    draw.roundRect(g, cp.x - s, cp.y - s, s * 2, s * 2, 16, undefined, '#e0f7ff', 4)
-    g.fillStyle = iceGrad
-    g.fill()
-
-    // 冰塊反光斜條紋
-    g.strokeStyle = 'rgba(255, 255, 255, 0.7)'
-    g.lineWidth = 4
-    g.beginPath()
-    g.moveTo(cp.x - s + 12, cp.y - s + 24)
-    g.lineTo(cp.x - s + 28, cp.y - s + 8)
-    g.moveTo(cp.x - s + 14, cp.y - s + 44)
-    g.lineTo(cp.x - s + 44, cp.y - s + 14)
-    g.stroke()
-
-    draw.text(g, '🧊', cp.x + s - 12, cp.y - s + 12, 24, '#ffffff')
-    g.restore()
-  }
-
-  private drawSnowTree(g: CanvasRenderingContext2D, x: number, y: number, scale: number) {
-    g.save()
-    g.translate(x, y)
-    g.scale(scale, scale)
-    // 樹幹
-    g.fillStyle = '#5c3a21'
-    g.fillRect(-6, 16, 12, 18)
-    // 兩層雪松
-    g.fillStyle = '#1e5c4a'
-    g.beginPath()
-    g.moveTo(0, -34)
-    g.lineTo(-24, 18)
-    g.lineTo(24, 18)
-    g.closePath()
-    g.fill()
-    g.fillStyle = '#26735d'
-    g.beginPath()
-    g.moveTo(0, -48)
-    g.lineTo(-19, -4)
-    g.lineTo(19, -4)
-    g.closePath()
-    g.fill()
-    // 樹頂積雪
-    g.fillStyle = '#f0f9ff'
-    g.beginPath()
-    g.moveTo(0, -48)
-    g.lineTo(-11, -24)
-    g.lineTo(11, -24)
-    g.closePath()
-    g.fill()
-    g.restore()
-  }
-
-  private drawHud(g: CanvasRenderingContext2D, t: number, warning: boolean, blizzard: boolean) {
-    const players = this.ctx.players
-    const n = players.length
-    const half = Math.ceil(n / 2)
-    const w = Math.min(285, 600 / half)
-
-    players.forEach((p, i) => {
-      const cp = this.logic.players.get(p.id)!
-      const left = i < half
-      const j = left ? i : i - half
-      const x = left ? 36 + j * w : 1884 - (n - half - j) * w
-      const bgCol = cp.alive ? 'rgba(10, 30, 56, 0.76)' : 'rgba(12, 22, 36, 0.45)'
-      const borderCol = cp.alive ? p.hex : 'rgba(255,255,255,0.2)'
-      draw.roundRect(g, x, 18, w - 10, 54, 27, bgCol, borderCol, cp.alive ? 3.5 : 2)
-      g.globalAlpha = cp.alive ? 1 : 0.42
-      draw.avatar(g, p, x + 27, 45, 19)
-      draw.text(g, p.name.slice(0, w > 210 ? 5 : 2), x + 54, 45, 21, '#fff', 'left')
-      if (cp.alive) {
-        const badge = blizzard ? (cp.inWarmZone ? '🔥' : '🥶') : cp.inWarmZone ? '🔥' : '❄️'
-        draw.text(g, badge, x + w - 26, 45, 24, cp.inWarmZone ? '#ffd166' : '#bae6fd', 'right')
-      } else {
-        draw.text(g, '🧊', x + w - 26, 45, 24, '#7dd3fc', 'right')
-      }
-      g.globalAlpha = 1
-    })
-
-    // 頂部中央倒數條
-    draw.timerBar(g, this.ctx.duration - t, this.ctx.duration)
-
-    // 寒流波次與風向警報條（緊接在 timerBar 下方）
+    // 寒流波次與風向警報條
     if (this.started) {
       const windLabel = this.logic.windDir > 0 ? '🌬️ 吹雪 ➔' : '⬅️ 吹雪 🌬️'
       if (warning) {
         const flash = this.logic.phaseTimer < 0.9 && Math.floor(t * 10) % 2 === 0
-        draw.roundRect(
-          g,
-          640,
-          78,
-          640,
-          48,
-          24,
-          flash ? 'rgba(195, 52, 28, 0.92)' : 'rgba(145, 42, 22, 0.85)',
-          '#ffb703',
-          3,
-        )
-        draw.text(
-          g,
-          `❄️ 寒流警報！ ${Math.max(0, this.logic.phaseTimer).toFixed(1)}s  ｜  ${windLabel}`,
-          960,
-          103,
-          25,
-          '#fff7ed',
-        )
+        draw.roundRect(g, 640, 78, 640, 48, 24, flash ? 'rgba(195, 52, 28, 0.92)' : 'rgba(145, 42, 22, 0.85)', '#ffb703', 3)
+        draw.text(g, `❄️ 寒流警報！ ${Math.max(0, this.logic.phaseTimer).toFixed(1)}s  ｜  ${windLabel}`, 960, 103, 25, '#fff7ed')
       } else if (blizzard) {
         draw.roundRect(g, 640, 78, 640, 48, 24, 'rgba(14, 74, 128, 0.9)', '#7dd3fc', 3)
-        draw.text(
-          g,
-          `🌨️ 暴風雪來襲！ ${Math.max(0, this.logic.phaseTimer).toFixed(1)}s  ｜  ${windLabel}`,
-          960,
-          103,
-          25,
-          '#e0f2fe',
-        )
+        draw.text(g, `🌨️ 暴風雪來襲！ ${Math.max(0, this.logic.phaseTimer).toFixed(1)}s  ｜  ${windLabel}`, 960, 103, 25, '#e0f2fe')
       } else {
         draw.roundRect(g, 710, 78, 500, 46, 23, 'rgba(12, 36, 66, 0.78)', 'rgba(186, 230, 253, 0.5)', 2.5)
         draw.text(
@@ -854,46 +655,56 @@ class ColdFrontGame implements MiniGame {
       }
     }
 
-    // 左下角即時存活資訊
+    // 左上：存活人數與波次、場上營火數
     const alive = this.logic.aliveCount()
-    draw.roundRect(g, 36, 1020, 360, 46, 23, 'rgba(10, 30, 56, 0.75)', 'rgba(186, 230, 253, 0.45)', 2.5)
-    draw.text(
-      g,
-      `🔥 存活 ${alive} / ${n} 人  ｜  第 ${Math.max(1, this.logic.wave)} 波`,
-      216,
-      1044,
-      23,
-      '#e0f2fe',
-    )
-
-    // 右下角暖爐數量提示
+    draw.roundRect(g, 24, 20, 380, 48, 24, 'rgba(10, 30, 56, 0.78)', 'rgba(186, 230, 253, 0.5)', 2.5)
+    draw.text(g, `🔥 存活 ${alive} / ${n} 人  ｜  第 ${Math.max(1, this.logic.wave)} 波`, 214, 45, 23, '#e0f2fe')
     if (this.started && this.logic.heaters.length > 0) {
-      draw.roundRect(g, 1614, 1020, 270, 46, 23, 'rgba(120, 45, 16, 0.78)', 'rgba(255, 183, 3, 0.65)', 2.5)
-      draw.text(g, `🔥 場上營火：${this.logic.heaters.length} 座`, 1749, 1044, 23, '#ffedd5')
+      draw.roundRect(g, 24, 78, 270, 44, 22, 'rgba(120, 45, 16, 0.8)', 'rgba(255, 183, 3, 0.65)', 2.5)
+      draw.text(g, `🔥 場上營火：${this.logic.heaters.length} 座`, 159, 101, 22, '#ffedd5')
     }
 
     if (!this.started) {
-      draw.roundRect(g, 530, 495, 860, 114, 32, 'rgba(10, 30, 56, 0.86)', '#7dd3fc', 4)
-      draw.text(g, '❄️ 寒流來襲前搶佔橘色營火暖圈，別被凍成冰塊！', 960, 553, 34, '#ffffff')
+      draw.roundRect(g, 530, 160, 860, 100, 32, 'rgba(10, 30, 56, 0.86)', '#7dd3fc', 4)
+      draw.text(g, '❄️ 寒流來襲前搶佔橘色營火暖圈，別被凍成冰塊！', 960, 211, 34, '#ffffff')
     }
+
+    three.drawHudRankBar(g, this.ctx.players, this.currentRanks(), width, height)
   }
 
-  pause() {}
-  resume() {}
+  private project(x: number, y: number, z: number): { x: number; y: number } | null {
+    const v = this.tmpV.set(x, y, z).project(this.engine.camera)
+    if (v.z > 1) return null
+    return { x: ((v.x + 1) / 2) * this.hud.width, y: ((1 - v.y) / 2) * this.hud.height }
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) this.ctx.audio.resumeBgm()
+  }
 
   onPlayerDisconnected(playerId: string) {
     this.logic.clearInput(playerId)
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return {
       scores: this.logic.scores(),
       details: this.logic.details(),
     }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
