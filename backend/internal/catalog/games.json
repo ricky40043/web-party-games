@@ -1639,7 +1639,7 @@
       "difficulty": "normal",
       "mechanic": "寒流掃過時躲到暖爐旁，撐到最後",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "083-team-paddle",
