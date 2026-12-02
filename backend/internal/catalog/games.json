@@ -1479,7 +1479,7 @@
       "difficulty": "normal",
       "mechanic": "傾斜手機駕駛太空船安全停靠",
       "scaling": "每人一艘",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "075-boulder-escape",
