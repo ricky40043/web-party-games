@@ -1791,7 +1791,7 @@
       "playStyle": "team",
       "mechanic": "在旋轉圓盤上合作收集物品",
       "scaling": "自動分隊",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "091-coin-corral",
