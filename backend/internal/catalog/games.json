@@ -1519,7 +1519,7 @@
       "difficulty": "easy",
       "mechanic": "在滑溜冰面上撿幣，慣性很大",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "077-treasure-dive",
