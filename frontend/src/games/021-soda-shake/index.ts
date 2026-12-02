@@ -1,22 +1,42 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { BURST, SAFE_HIGH, SAFE_LOW, SodaShakeLogic, zoneOf } from './logic'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
+import { BURST, SAFE_HIGH, SAFE_LOW, SodaShakeLogic, zoneOf, type Zone } from './logic'
+import { buildBeachSodaScene, ZONE_CSS, ZONE_HEX, type BeachSodaSceneRefs } from './scene3d'
 
-interface Bubble {
-  x: number // 0..1（瓶身內相對位置）
-  y: number
-  r: number
-  v: number
-}
-
-const ZONE_COLOR = { low: '#7fd8ff', mid: '#ffd84d', safe: '#3ddc84', danger: '#ff8a3d', burst: '#ff4d4d' } as const
+const PODIUM_SEC = 3.0
 
 class SodaShake implements MiniGame {
   private logic!: SodaShakeLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: BeachSodaSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private hud!: Canvas2D
+
   private now = 0
-  private wobble = new Map<string, number>() // 最近一次搖晃的遊戲時間
-  private bubbles = new Map<string, Bubble[]>()
-  private lastSent = new Map<string, number>()
+  private started = false
+  private preTime = 0
+  private preLastMs = 0
+  private destroyed = false
+
+  private wobbleAt = new Map<string, number>()
+  private wobblePower = new Map<string, number>()
+  private prevZone = new Map<string, Zone>()
+  private foamTrailUntil = new Map<string, number>()
+  private foamTrailAcc = new Map<string, number>()
+
+  private podiumStartAt: number | null = null
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private camShake = 0
 
   constructor(private ctx: GameContext) {}
 
@@ -25,163 +45,434 @@ class SodaShake implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
     )
-    this.c = this.ctx.createCanvas()
-    this.ctx.players.forEach((p) => this.bubbles.set(p.id, []))
+
+    // 1. 建立共用 Three.js 3D 引擎（夏日海灘晴空）
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x0ea5e9,
+      skyBottom: 0xe0f2fe,
+      fogColor: 0xdbeafe,
+      fogNear: 55,
+      fogFar: 175,
+      fov: 44,
+    })
+
+    // 2. 建立 3D 夏日海灘派對汽水吧場景（1～4 單排、5～8 雙排階梯式）
+    this.scene3d = buildBeachSodaScene(this.ctx.players, this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+
+    // 3. 共用 3D 粒子系統（星光、頒獎台彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 4. 建立每位玩家的 Low Poly 3D 動物角色站在吧台旁
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const st = this.scene3d.stations.get(p.id)!
+      ch.root.position.copy(st.charPos)
+      // 面向 +Z 鏡頭並微轉向身旁的汽水瓶
+      ch.setFacing(0.28)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+      this.prevZone.set(p.id, 'low')
+    })
+
+    // 5. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 初始鏡頭設於海灘斜上方全景（賽前預覽運鏡起點）
+    const { startPos, startLook } = this.computeIntroVectors()
+    this.camPos.copy(startPos)
+    this.camLook.copy(startLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 賽前倒數期間啟動預覽運鏡與海灘動態
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(144)
     this.ctx.sendToPlayers({ prompt: '搖晃汽水！看大螢幕的壓力計，快爆之前停手', locked: false })
   }
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'shake') return
+    if (this.podiumStartAt !== null) return
     const power = Number(input.inputData?.power ?? 0.6)
     const r = this.logic.shake(input.playerId, power, this.ctx.inputTime(input), this.now)
     if (!r) return
-    this.wobble.set(input.playerId, this.now)
-    const list = this.bubbles.get(input.playerId)!
-    for (let i = 0; i < 3; i++) list.push({ x: this.ctx.random(), y: 1, r: 4 + this.ctx.random() * 8, v: 0.4 + this.ctx.random() * 0.8 })
-    if (list.length > 60) list.splice(0, list.length - 60)
+
+    this.wobbleAt.set(input.playerId, this.now)
+    this.wobblePower.set(input.playerId, Number.isFinite(power) ? Math.max(0.2, Math.min(1, power)) : 0.6)
+    const st = this.scene3d.stations.get(input.playerId)
+
     if (r === 'burst') {
+      // 爆開！轟隆音效 + 瓶蓋衝天 + 沖天白色泡沫噴泉 + 鏡頭微震 + 動物嚇暈
       this.ctx.audio.fail()
-      this.lastSent.set(input.playerId, this.now)
+      this.ctx.audio.hit()
+      this.ctx.audio.whoosh()
+      this.camShake = Math.min(0.65, this.camShake + 0.42)
+
+      if (st) {
+        st.capLaunched = true
+        st.capVel.set((this.ctx.random() - 0.5) * 3.2, 13.5 + this.ctx.random() * 2.5, 1.5 + this.ctx.random() * 2.0)
+        this.scene3d.spawnFoamBurst(st.mouthWorldPos, 30, 1.15)
+        this.particles.spawnSparks(st.mouthWorldPos.x, st.mouthWorldPos.y, st.mouthWorldPos.z, 0xff4d6d, 14)
+        this.foamTrailUntil.set(input.playerId, this.now + 1.45)
+        this.foamTrailAcc.set(input.playerId, 0)
+      }
+
+      const ch = this.chars.get(input.playerId)
+      if (ch) ch.setAnimation('hit', 1.2)
+
       this.ctx.sendToPlayers({ prompt: '💥 爆開了！這回合 0 分', locked: true }, [input.playerId])
       return
     }
+
     const b = this.logic.bottles.get(input.playerId)!
-    // 壓力刻意不送到手機，只在大螢幕顯示
-    this.ctx.audio.beep(300 + b.pressure * 6, 0.04, 'sine', 0.03)
+    const zone = zoneOf(b)
+    const prev = this.prevZone.get(input.playerId) ?? 'low'
+    if (zone === 'safe' && prev !== 'safe') {
+      this.ctx.audio.score()
+      if (st) {
+        this.particles.spawnSparks(st.mouthWorldPos.x, st.mouthWorldPos.y - 0.5, st.mouthWorldPos.z, 0xfacc15, 10)
+      }
+    } else {
+      // 壓力刻意不送到手機，只在大螢幕顯示；隨壓力提高氣泡音效音高
+      this.ctx.audio.beep(300 + b.pressure * 6, 0.04, 'sine', 0.035)
+    }
+    this.prevZone.set(input.playerId, zone)
   }
 
   update(dt: number, now: number) {
     this.now = now
-    this.logic.tick(dt, now)
-    this.bubbles.forEach((list) => {
-      list.forEach((b) => (b.y -= b.v * dt))
-      for (let i = list.length - 1; i >= 0; i--) if (list[i].y < 0) list.splice(i, 1)
-    })
-    if (this.logic.isOver(now)) this.ctx.end()
-    this.render()
-  }
+    const safeDt = Math.min(0.05, Math.max(0, dt))
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#ffb3d9', '#7a5cff')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.text(g, '🥤 搖到綠色安全高區就停手！超過 100 會爆開', 960, 100, 34, '#fff')
-    const cells = draw.grid(this.ctx.players.length, 130, 1060)
-    this.ctx.players.forEach((p, i) => this.drawBottle(cells[i], p))
-  }
-
-  private drawBottle(cell: ReturnType<typeof draw.grid>[number], p: GameContext['players'][number]) {
-    const { g } = this.c
-    const b = this.logic.bottles.get(p.id)!
-    const zone = zoneOf(b)
-    draw.roundRect(g, cell.x + 10, cell.y + 10, cell.w - 20, cell.h - 20, 28, 'rgba(255,255,255,0.18)', p.hex, 6)
-    // 名字與頭像
-    const nameSize = Math.min(34, cell.h * 0.07)
-    draw.avatar(g, p, cell.x + 50, cell.y + 50, Math.min(30, cell.h * 0.06))
-    draw.text(g, p.name, cell.x + 90, cell.y + 50, nameSize, '#fff', 'left')
-
-    // 瓶子
-    const bh = cell.h * 0.62
-    const bw = Math.min(cell.w * 0.28, bh * 0.42)
-    const bx = cell.cx - cell.w * 0.12
-    const by = cell.y + cell.h * 0.2 + bh / 2
-    const since = this.now - (this.wobble.get(p.id) ?? -9)
-    const shakeAmp = b.burst ? 0 : since < 0.25 ? (1 - since / 0.25) * 10 : b.pressure > SAFE_HIGH ? 3 : 0
-    const ox = Math.sin(this.now * 60) * shakeAmp
-    const rot = Math.sin(this.now * 45) * shakeAmp * 0.008
-    g.save()
-    g.translate(bx + ox, by)
-    g.rotate(rot)
-    // 瓶頸與瓶蓋
-    draw.roundRect(g, -bw * 0.18, -bh / 2 - bh * 0.12, bw * 0.36, bh * 0.16, 8, 'rgba(220,250,255,0.85)')
-    if (!b.burst) draw.roundRect(g, -bw * 0.24, -bh / 2 - bh * 0.18, bw * 0.48, bh * 0.08, 6, '#ff4d6d')
-    // 瓶身
-    draw.roundRect(g, -bw / 2, -bh / 2, bw, bh, bw * 0.3, 'rgba(220,250,255,0.55)', '#fff', 4)
-    // 汽水液面
-    const fill = b.burst ? 0.25 : 0.7
-    const liquidTop = bh / 2 - bh * fill
-    g.save()
-    g.beginPath()
-    g.roundRect(-bw / 2 + 6, -bh / 2 + 6, bw - 12, bh - 12, bw * 0.26)
-    g.clip()
-    g.fillStyle = b.burst ? '#ffcf6b' : '#ff9f43'
-    g.fillRect(-bw / 2, liquidTop, bw, bh)
-    // 氣泡：壓力越高越多
-    for (const bub of this.bubbles.get(p.id)!) {
-      const yy = liquidTop + (bh / 2 - liquidTop) * bub.y
-      g.beginPath()
-      g.arc(-bw / 2 + 8 + (bw - 16) * bub.x, yy, bub.r, 0, Math.PI * 2)
-      g.fillStyle = 'rgba(255,255,255,0.7)'
-      g.fill()
-    }
-    const fizz = Math.floor(b.pressure / 8)
-    for (let k = 0; k < fizz; k++) {
-      const fx = ((k * 37 + Math.floor(this.now * 7) * 13) % 100) / 100
-      const fy = (k * 53 + this.now * 80 * (1 + (k % 3))) % (bh / 2 - liquidTop)
-      g.beginPath()
-      g.arc(-bw / 2 + 8 + (bw - 16) * fx, bh / 2 - 8 - fy, 3 + (k % 3), 0, Math.PI * 2)
-      g.fillStyle = 'rgba(255,255,255,0.55)'
-      g.fill()
-    }
-    g.restore()
-    // 標籤
-    draw.roundRect(g, -bw / 2, -bh * 0.05, bw, bh * 0.16, 0, p.hex)
-    draw.text(g, 'SODA', 0, bh * 0.03, Math.max(14, bw * 0.2), '#fff')
-    g.restore()
-
-    if (b.burst) {
-      // 噴發的泡沫
-      const t = this.now - (b.burstAt ?? this.now)
-      for (let k = 0; k < 18; k++) {
-        const ang = -Math.PI / 2 + ((k / 17) - 0.5) * 1.6
-        const dist = Math.min(1, t * 2.5) * bh * (0.25 + (k % 5) * 0.08)
-        g.beginPath()
-        g.arc(bx + Math.cos(ang) * dist, by - bh / 2 - bh * 0.12 + Math.sin(ang) * dist, 6 + (k % 4) * 3, 0, Math.PI * 2)
-        g.fillStyle = 'rgba(255,255,255,0.85)'
-        g.fill()
+    if (this.started && this.podiumStartAt === null) {
+      this.logic.tick(safeDt, now)
+      if (this.logic.isOver(now)) {
+        this.enterPodium(now)
       }
-      draw.text(g, '💥', bx, by - bh * 0.62, Math.min(80, cell.h * 0.18))
     }
 
-    // 壓力計
-    const gx = cell.cx + cell.w * 0.18
-    const gw = Math.min(56, cell.w * 0.12)
-    const gTop = cell.y + cell.h * 0.18
-    const gH = cell.h * 0.62
-    const max = 110
-    const yOf = (v: number) => gTop + gH * (1 - Math.min(max, v) / max)
-    draw.roundRect(g, gx - gw / 2, gTop, gw, gH, 12, 'rgba(0,0,0,0.35)', '#fff', 3)
-    // 安全高區與爆炸線
-    g.fillStyle = 'rgba(61,220,132,0.55)'
-    g.fillRect(gx - gw / 2 + 3, yOf(SAFE_HIGH), gw - 6, yOf(SAFE_LOW) - yOf(SAFE_HIGH))
-    g.fillStyle = 'rgba(255,77,77,0.6)'
-    g.fillRect(gx - gw / 2 + 3, yOf(max), gw - 6, yOf(BURST) - yOf(max))
-    const shown = b.burst ? max : b.pressure
-    draw.roundRect(g, gx - gw / 4, yOf(shown), gw / 2, Math.max(4, gTop + gH - yOf(shown) - 3), 6, ZONE_COLOR[zone])
-    const tick = Math.max(14, Math.min(22, cell.h * 0.045))
-    draw.text(g, '100', gx + gw / 2 + 6, yOf(BURST), tick, '#fff', 'left')
-    draw.text(g, `${SAFE_LOW}`, gx + gw / 2 + 6, yOf(SAFE_LOW), tick, '#bfffd8', 'left')
-    draw.text(g, `${SAFE_HIGH}`, gx + gw / 2 + 6, yOf(SAFE_HIGH), tick, '#bfffd8', 'left')
-    // 數值
-    const label = b.burst ? '爆開！' : b.pressure.toFixed(1)
-    draw.text(g, label, cell.cx, cell.y + cell.h - 42, Math.min(44, cell.h * 0.09), ZONE_COLOR[zone])
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(safeDt, now)
+      this.scene3d.updateFoam(safeDt)
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.ctx.end()
+      }
+    } else if (this.started) {
+      this.updateStations(safeDt, now)
+      this.scene3d.updateAmbient(safeDt, now)
+      this.scene3d.updateFoam(safeDt)
+      this.particles.update(safeDt)
+      this.updatePlayCamera(safeDt, now)
+    } else {
+      this.scene3d.updateAmbient(0, 0)
+      this.chars.forEach((ch) => ch.update(0))
+    }
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  pause() {}
-  resume() {}
+  private updateStations(dt: number, now: number) {
+    this.ctx.players.forEach((p) => {
+      const b = this.logic.bottles.get(p.id)!
+      const st = this.scene3d.stations.get(p.id)!
+      const ch = this.chars.get(p.id)!
+      const zone = zoneOf(b)
+      this.prevZone.set(p.id, zone)
+
+      const sinceShake = now - (this.wobbleAt.get(p.id) ?? -9)
+      const isShaking = !b.burst && sinceShake < 0.28
+      const shakePower = this.wobblePower.get(p.id) ?? 0.6
+
+      // ── 1. 汽水瓶震動、膨脹、發紅與氣泡 ──
+      if (b.burst) {
+        st.bottlePivot.position.y = THREE.MathUtils.lerp(st.bottlePivot.position.y, st.bottleBaseY, Math.min(1, dt * 10))
+        st.bottlePivot.rotation.z = THREE.MathUtils.lerp(st.bottlePivot.rotation.z, 0, Math.min(1, dt * 10))
+        st.bottlePivot.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 10))
+        st.liquidMesh.scale.y = THREE.MathUtils.lerp(st.liquidMesh.scale.y, 0.26, Math.min(1, dt * 6))
+        st.glassMat.emissive.setHex(0x000000)
+        st.glassMat.emissiveIntensity = 0
+        st.liquidMat.emissiveIntensity = 0.08
+      } else {
+        // 壓力越高、剛搖晃時震動越劇烈
+        const activeAmp = isShaking ? (1 - sinceShake / 0.28) * (0.14 + shakePower * 0.14) : 0
+        const dangerAmp = zone === 'danger' ? 0.085 : zone === 'safe' ? 0.025 : 0
+        const totalAmp = Math.max(activeAmp, dangerAmp)
+
+        const bobY = isShaking ? Math.abs(Math.sin(now * 38)) * (0.16 + shakePower * 0.14) : 0
+        st.bottlePivot.position.y = st.bottleBaseY + bobY
+        st.bottlePivot.rotation.z = Math.sin(now * 52) * totalAmp * 1.15
+        st.bottlePivot.rotation.x = Math.cos(now * 44) * totalAmp * 0.65
+
+        // 接近爆裂時劇烈膨脹 + 發紅脈動
+        const pressureRatio = Math.min(1, b.pressure / BURST)
+        const pulse = zone === 'danger' ? 0.08 * (0.5 + 0.5 * Math.sin(now * 26)) : 0
+        const bulge = 1 + pressureRatio * 0.08 + (zone === 'danger' ? 0.08 : 0) + pulse
+        st.bottlePivot.scale.set(bulge, 1 + pressureRatio * 0.04, bulge)
+
+        // 液面隨壓力略微翻湧升高
+        const targetLiquidY = 0.92 + pressureRatio * 0.34
+        st.liquidMesh.scale.y = THREE.MathUtils.lerp(st.liquidMesh.scale.y, targetLiquidY, Math.min(1, dt * 8))
+
+        if (zone === 'danger') {
+          const redGlow = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(now * 24))
+          st.glassMat.emissive.setHex(0xff2a2a)
+          st.glassMat.emissiveIntensity = redGlow
+          st.liquidMat.emissive.setHex(0xff3b30)
+          st.liquidMat.emissiveIntensity = 0.4 + redGlow * 0.5
+        } else {
+          st.glassMat.emissive.setHex(0x000000)
+          st.glassMat.emissiveIntensity = 0
+          st.liquidMat.emissive.copy(st.liquidMat.color)
+          st.liquidMat.emissiveIntensity = zone === 'safe' ? 0.32 : 0.16
+        }
+      }
+
+      // 瓶內翻騰氣泡球更新
+      const bubbleSpeedMul = b.burst ? 0.4 : 0.6 + (b.pressure / 100) * 3.4 + (isShaking ? 1.8 : 0)
+      const liquidHeight = st.liquidMesh.scale.y
+      for (let k = 0; k < st.bubbles.length; k++) {
+        const bub = st.bubbles[k]
+        bub.y += bub.speed * bubbleSpeedMul * dt
+        if (bub.y > 1) bub.y -= 1
+        const showCount = b.burst ? 3 : Math.max(2, Math.floor(2 + (b.pressure / 100) * st.bubbles.length))
+        bub.mesh.visible = k < showCount
+        bub.mesh.position.y = 0.1 + bub.y * Math.max(0.22, liquidHeight - 0.06)
+        const wob = Math.sin(now * 7 + bub.angle) * 0.03
+        bub.mesh.position.x = Math.cos(bub.angle) * bub.radius + wob
+        bub.mesh.position.z = Math.sin(bub.angle) * bub.radius - wob
+      }
+
+      // ── 2. 瓶蓋飛出物理與爆後泡沫噴泉尾流 ──
+      if (st.capLaunched) {
+        st.capVel.y -= 18 * dt
+        st.capGroup.position.x += st.capVel.x * dt
+        st.capGroup.position.y += st.capVel.y * dt
+        st.capGroup.position.z += st.capVel.z * dt
+        st.capGroup.rotation.x += 12 * dt
+        st.capGroup.rotation.z += 9 * dt
+        if (st.capGroup.position.y < -1.5) st.capGroup.visible = false
+      }
+
+      const trailUntil = this.foamTrailUntil.get(p.id) ?? 0
+      if (now < trailUntil) {
+        const acc = (this.foamTrailAcc.get(p.id) ?? 0) + dt
+        if (acc >= 0.08) {
+          this.foamTrailAcc.set(p.id, 0)
+          const remain = (trailUntil - now) / 1.45
+          this.scene3d.spawnFoamBurst(st.mouthWorldPos, 4, 0.55 + remain * 0.55)
+        } else {
+          this.foamTrailAcc.set(p.id, acc)
+        }
+      }
+
+      // ── 3. 安全高區金色光環 ──
+      if (zone === 'safe') {
+        st.haloMesh.visible = true
+        st.haloMesh.rotation.z = now * 2.2
+        st.haloMesh.position.y = st.bottleBaseY + 0.08 + Math.sin(now * 5) * 0.04
+        st.haloMat.emissiveIntensity = 0.75 + 0.35 * Math.sin(now * 8)
+      } else {
+        st.haloMesh.visible = false
+      }
+
+      // ── 4. 3D 壓力標尺更新 ──
+      const shownPressure = b.burst ? 110 : b.pressure
+      const fillRatio = Math.max(0.015, Math.min(1, shownPressure / 110))
+      st.gaugeFill.scale.y = fillRatio * 2.05
+      st.gaugeFillMat.color.setHex(ZONE_HEX[zone])
+      st.gaugeFillMat.emissive.setHex(ZONE_HEX[zone])
+      st.gaugeFillMat.emissiveIntensity = zone === 'safe' || zone === 'danger' ? 0.75 : 0.45
+
+      const badgeText = b.burst ? '💥 爆!' : b.pressure.toFixed(1)
+      this.scene3d.updateReadout(st, badgeText, ZONE_CSS[zone])
+
+      // ── 5. 動物角色動畫 ──
+      if (b.burst) {
+        const burstAge = now - (b.burstAt ?? now)
+        if (burstAge < 0.75) {
+          ch.setAnimation('hit', 1.2)
+        } else {
+          ch.setAnimation('fall', 0.9)
+        }
+      } else if (isShaking) {
+        if (shakePower >= 0.8) ch.setAnimation('jump', 1.8)
+        else ch.setAnimation('swing', 1.6 + shakePower * 0.8)
+      } else if (zone === 'safe') {
+        ch.setAnimation('victory', 1.05)
+      } else {
+        ch.setAnimation('idle', 1)
+      }
+      ch.update(dt)
+    })
+  }
+
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
+
+    const ranks = this.currentRanks()
+    this.scene3d.podium.placeCharacters(ranks, this.chars, this.particles)
+
+    // 把太陽與陰影中心移至頒獎台位置 (0, 0, 80)
+    this.engine.sun.position.set(18, 36, 98)
+    this.engine.sun.target.position.set(0, 0, 80)
+  }
+
+  private computePlayVectors() {
+    const n = this.ctx.players.length
+    const span = this.scene3d.spanX
+    if (this.scene3d.isTwoRows) {
+      // 雙排階梯式（5～8 人）：微高俯角，前後兩排全部清楚不遮擋
+      const dist = Math.max(15.2, span * 0.92)
+      return {
+        pos: new THREE.Vector3(0, 7.6, dist),
+        look: new THREE.Vector3(0, 2.15, 0.25),
+      }
+    }
+    // 單排（1～4 人）：依人數寬度動態縮放，1 人近景不空、4 人滿版不裁切
+    const dist = n === 1 ? 6.8 : n === 2 ? 9.6 : n === 3 ? 12.2 : 14.6
+    const camY = n === 1 ? 3.2 : n === 2 ? 3.8 : 4.4
+    return {
+      pos: new THREE.Vector3(0, camY, dist),
+      look: new THREE.Vector3(0, 1.85, 0.1),
+    }
+  }
+
+  private computeIntroVectors() {
+    const { pos: readyPos, look: readyLook } = this.computePlayVectors()
+    const startPos = new THREE.Vector3(readyPos.x + 6.5, readyPos.y + 4.2, readyPos.z + 4.8)
+    const startLook = new THREE.Vector3(readyLook.x, readyLook.y + 0.4, readyLook.z - 1.5)
+    return { startPos, startLook, readyPos, readyLook }
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.6)
+    const ease = 1 - Math.pow(1 - p, 3)
+    const { startPos, startLook, readyPos, readyLook } = this.computeIntroVectors()
+    this.camPos.lerpVectors(startPos, readyPos, ease)
+    this.camLook.lerpVectors(startLook, readyLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number, now: number) {
+    const { pos, look } = this.computePlayVectors()
+    const swayX = Math.sin(now * 0.45) * 0.32
+    const desiredPos = new THREE.Vector3(pos.x + swayX, pos.y, pos.z)
+
+    const k = Math.min(1, dt * 6)
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(look, k)
+
+    // 爆裂微震衰減
+    let ox = 0
+    let oy = 0
+    if (this.camShake > 0.005) {
+      this.camShake = Math.max(0, this.camShake - dt * 1.4)
+      ox = Math.sin(now * 68) * this.camShake
+      oy = Math.cos(now * 54) * this.camShake * 0.7
+    }
+
+    this.engine.camera.position.set(this.camPos.x + ox, this.camPos.y + oy, this.camPos.z)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private currentRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    const details: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const b = this.logic.bottles.get(p.id)!
+      details[p.id] = b.burst ? '💥 爆開' : `${b.pressure.toFixed(1)}`
+    })
+    return three.rankByScores(this.ctx.players, scores, details)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '夏日汽水王頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 1. 頂部倒數條
+    const remaining = Math.max(0, this.ctx.duration - this.now)
+    draw.timerBar(g, remaining, this.ctx.duration)
+
+    // 2. 規則提示膠囊（y = 88 >= 86，絕不與主持人工具列重疊）
+    draw.roundRect(g, 520, 88, 880, 52, 26, 'rgba(15, 23, 42, 0.76)', '#38bdf8', 3)
+    draw.text(
+      g,
+      `🥤 搖到綠色安全區（${SAFE_LOW}～${SAFE_HIGH}）就停手！超過 ${BURST} 會爆開！`,
+      960,
+      115,
+      27,
+      '#ffffff',
+    )
+
+    // 3. 底部即時排名條（2～8 人緊湊防重疊）
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) {
+      this.ctx.audio.resumeBgm()
+    }
+  }
+
   onPlayerDisconnected() {
     // 搖晃是離散輸入；斷線的人汽水會自然洩壓
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.scene3d?.disposeExtras()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
