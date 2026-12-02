@@ -1969,7 +1969,7 @@
       "difficulty": "hard",
       "mechanic": "一人對全隊互丟雪球",
       "scaling": "一對多輪替",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "100-cage-catch",
