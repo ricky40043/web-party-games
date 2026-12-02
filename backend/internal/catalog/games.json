@@ -1715,7 +1715,7 @@
       "playStyle": "team",
       "mechanic": "每人手機只看到部分線索，溝通後剪對線",
       "scaling": "兩人以上一組",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "087-shadow-sync",
