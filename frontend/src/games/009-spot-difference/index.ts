@@ -1,7 +1,15 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
 import {
   cellLabel,
-  COLORS,
   COLS,
   REVEAL_TIME,
   ROUND_TIME,
@@ -9,92 +17,42 @@ import {
   ROWS,
   SpotLogic,
   WRONG_LOCK,
-  type Cell,
 } from './logic'
+import {
+  buildGalleryShowDecor,
+  renderSpotLedScreen,
+  type FindPopFx,
+  type GalleryDecorRefs,
+  type WrongMarkFx,
+} from './scene3d'
 
-const CELL = 128
-const LABEL = 46
-const PANEL_W = LABEL + CELL * COLS
-const PANEL_H = LABEL + CELL * ROWS
-const PANEL_Y = 150
-const PANEL_X = [(1920 / 2 - PANEL_W) / 2 + 10, 1920 / 2 + (1920 / 2 - PANEL_W) / 2 - 10]
-
-/** 畫一個圖案（中心 cx,cy，大小 s） */
-function shape(g: CanvasRenderingContext2D, c: Cell, cx: number, cy: number, s: number) {
-  if (c.shape === 'none') return
-  const offsets = c.count === 2 ? [-0.24, 0.24] : [0]
-  const size = c.count === 2 ? s * 0.62 : s
-  for (const ox of offsets) {
-    g.save()
-    g.translate(cx + ox * s * 1.3, cy)
-    g.rotate((c.rot * Math.PI) / 2)
-    g.fillStyle = COLORS[c.color]
-    g.strokeStyle = 'rgba(0,0,0,0.35)'
-    g.lineWidth = 3
-    const r = size / 2
-    g.beginPath()
-    switch (c.shape) {
-      case 'circle':
-        g.arc(0, 0, r, 0, Math.PI * 2)
-        break
-      case 'square':
-        g.rect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7)
-        break
-      case 'diamond':
-        g.moveTo(0, -r)
-        g.lineTo(r * 0.75, 0)
-        g.lineTo(0, r)
-        g.lineTo(-r * 0.75, 0)
-        g.closePath()
-        break
-      case 'triangle':
-        g.moveTo(0, -r)
-        g.lineTo(r * 0.95, r * 0.8)
-        g.lineTo(-r * 0.95, r * 0.8)
-        g.closePath()
-        break
-      case 'star':
-        for (let i = 0; i < 10; i++) {
-          const a = -Math.PI / 2 + (i * Math.PI) / 5
-          const rr = i % 2 ? r * 0.45 : r
-          g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr)
-        }
-        g.closePath()
-        break
-      case 'heart':
-        g.moveTo(0, r * 0.85)
-        g.bezierCurveTo(-r * 1.3, -r * 0.1, -r * 0.6, -r * 1.1, 0, -r * 0.45)
-        g.bezierCurveTo(r * 0.6, -r * 1.1, r * 1.3, -r * 0.1, 0, r * 0.85)
-        g.closePath()
-        break
-      case 'arrow':
-        // 指向右
-        g.moveTo(r, 0)
-        g.lineTo(r * 0.1, -r * 0.85)
-        g.lineTo(r * 0.1, -r * 0.35)
-        g.lineTo(-r, -r * 0.35)
-        g.lineTo(-r, r * 0.35)
-        g.lineTo(r * 0.1, r * 0.35)
-        g.lineTo(r * 0.1, r * 0.85)
-        g.closePath()
-        break
-      case 'moon':
-        g.arc(0, 0, r, Math.PI * 0.5, Math.PI * 1.5)
-        g.arc(-r * 0.35, 0, r * 0.75, Math.PI * 1.5, Math.PI * 0.5, true)
-        g.closePath()
-        break
-    }
-    g.fill()
-    g.stroke()
-    g.restore()
-  }
-}
+const PODIUM_SEC = 3.0
 
 class SpotDifference implements MiniGame {
   private logic!: SpotLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private stage!: three.ShowStageRefs
+  private decor!: GalleryDecorRefs
+  private podium!: three.PodiumRig
+  private particles!: three.ParticleSystem
+  private hud!: Canvas2D
+
   private now = 0
-  private flash = new Map<string, { at: number; ok: boolean; cell: number }>()
+  private started = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+
+  private podiumStartAt: number | null = null
+  private done = false
+
+  private findFx: FindPopFx[] = []
+  private wrongFx: WrongMarkFx[] = []
+  private hitUntil = new Map<string, number>()
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private baseCamZ = 15.0
 
   constructor(private ctx: GameContext) {}
 
@@ -104,11 +62,76 @@ class SpotDifference implements MiniGame {
       this.ctx.random,
       this.ctx.duration,
     )
-    this.c = this.ctx.createCanvas()
+
+    // 1. 建立 Three.js Low Poly 3D 美術畫廊舞台引擎
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x1e1650,
+      skyBottom: 0x4338ca,
+      fogColor: 0x241b5c,
+      fogNear: 55,
+      fogFar: 170,
+      fov: 44,
+    })
+
+    // 2. 建立 3D 綜藝對決舞台（1～8 隻動物 + 彩色發光操作台 + 16:9 巨型 LED 大螢幕）
+    this.stage = three.buildShowStage(this.ctx.players, {
+      floorColor: 0x2a1f5d,
+      wallColor: 0x1b1442,
+      screenW: 14.4,
+      screenH: 8.0,
+    })
+    this.engine.scene.add(this.stage.root)
+
+    // 3. 兩側專屬「畫廊找碴秀」Low Poly 3D 裝飾（木畫架、調色盤、巨型放大鏡、氣球柱）
+    this.decor = buildGalleryShowDecor()
+    this.stage.root.add(this.decor.group)
+
+    // 4. 賽後 3D 頒獎台（置於偏遠區域，賽後平滑切換鏡頭）
+    this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, 80))
+    this.engine.scene.add(this.podium.group)
+
+    // 5. 3D 粒子系統（答對星光火花、彩紙、頒獎慶祝）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 6. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 依人數動態縮放鏡頭距離，確保 1～8 人與 LED 大螢幕完整清晰入鏡
+    const n = this.ctx.players.length
+    this.baseCamZ = n <= 4 ? 14.9 : n <= 6 ? 15.6 : 16.4
+    this.camPos.set(0, 7.6, this.baseCamZ + 2.4)
+    this.camLook.set(0, 4.1, -1.8)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    this.updateLedScreen(0)
+
+    // 賽前預覽動畫（倒數期間動物呼吸、放大鏡擺動、調色盤浮動與柔和運鏡）
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.stage.updateAmbient(dt, this.preTime)
+      this.decor.update(dt, this.preTime)
+      this.stage.chars.forEach((ch) => ch.update(dt))
+      this.updateStageCamera(dt, this.preTime, true)
+      this.updateLedScreen(this.preTime)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
+    this.ctx.audio.startBgm(124)
     this.logic.phaseStart = this.now
+    this.resetStageForRound()
     this.announceRound()
   }
 
@@ -122,122 +145,299 @@ class SpotDifference implements MiniGame {
     this.ctx.audio.whoosh()
   }
 
+  private resetStageForRound() {
+    this.findFx = []
+    this.wrongFx = []
+    this.hitUntil.clear()
+    this.ctx.players.forEach((p) => {
+      const ch = this.stage.chars.get(p.id)
+      ch?.setAnimation('idle', 1)
+      this.setDeskLight(p.id, 0xffffff, p.hex, 0.45)
+    })
+  }
+
+  private setDeskLight(id: string, colorHex: number, emissive: string | number, intensity: number) {
+    const light = this.stage.deskLights.get(id)
+    if (!light) return
+    light.color.setHex(colorHex)
+    if (typeof emissive === 'string') light.emissive.set(emissive)
+    else light.emissive.setHex(emissive)
+    light.emissiveIntensity = intensity
+  }
+
   onPlayerInput(input: PlayerInput) {
+    if (this.podiumStartAt !== null || this.done) return
     if (input.inputType !== 'tap') return
     const id = input.playerId
     const cell = Number(input.inputData?.cell)
     const round = this.logic.round
     const res = this.logic.tap(id, cell, this.ctx.inputTime(input), this.now)
     if (res.result === 'ignored') return
-    this.flash.set(id, { at: this.now, ok: res.result === 'correct', cell })
+
+    const player = this.ctx.players.find((p) => p.id === id)
+    const ch = this.stage.chars.get(id)
+
     if (res.result === 'correct') {
+      const pts = SpotLogic.pointsFor(res.rank)
+      this.findFx.push({
+        playerId: id,
+        hex: player?.hex ?? '#4ade80',
+        at: this.now,
+        points: pts,
+        rank: res.rank,
+      })
+      this.hitUntil.delete(id)
+
       this.ctx.audio.success()
+      this.ctx.audio.score()
       this.ctx.sendToPlayers(
         { prompt: `✅ 答對！第 ${res.rank} 個找到，等其他人…`, locked: true, score: `${this.logic.total(id)} 分` },
         [id],
       )
+
+      // 3D 動物慶祝跳躍 + 操作台亮綠燈 + 彩紙與星光火花
+      this.setDeskLight(id, 0x86efac, 0x22c55e, 1.65)
+      if (ch) {
+        ch.setAnimation(res.rank === 1 ? 'victory' : 'jump', 1.15)
+        const pos = ch.root.position
+        const sparkColor = player ? new THREE.Color(player.hex).getHex() : 0xfacc15
+        this.particles.spawnSparks(pos.x, 2.25, pos.z, sparkColor, 14)
+        this.particles.spawnConfetti(pos.x, 2.75, pos.z, res.rank === 1 ? 26 : 16)
+      }
       return
     }
+
+    // 點錯：短暫閃紅叉 + 動物 hit 搖頭 + 操作台紅燈
+    this.wrongFx.push({ playerId: id, cell, at: this.now })
+    this.hitUntil.set(id, this.now + 0.72)
+
     this.ctx.audio.fail()
     this.ctx.sendToPlayers({ prompt: `❌ ${cellLabel(cell)} 不對，鎖定 ${WRONG_LOCK} 秒`, locked: true }, [id])
+
+    this.setDeskLight(id, 0xfca5a5, 0xef4444, 1.55)
+    ch?.setAnimation('hit', 1.15)
+
     this.ctx.after(WRONG_LOCK, () => {
       // 還在同一題、還沒答對、還沒公布答案才解鎖
       if (this.logic.round !== round || this.logic.phase !== 'playing' || this.logic.hasFound(id)) return
       this.ctx.sendToPlayers({ prompt: '再找找看！', locked: false }, [id])
+      if (player) this.setDeskLight(id, 0xffffff, player.hex, 0.45)
+      this.stage.chars.get(id)?.setAnimation('idle', 1)
     })
   }
 
-  update(_dt: number, now: number) {
-    this.now = now
-    const ev = this.logic.advance(now)
-    if (ev === 'reveal') {
-      this.ctx.audio.tick()
-      this.ctx.sendToPlayers({ prompt: `答案是 ${cellLabel(this.logic.puzzle.answer)}！`, locked: true })
-    } else if (ev === 'next') {
-      this.flash.clear()
-      this.announceRound()
-    } else if (ev === 'over') {
-      this.ctx.sendToPlayers({ prompt: '結束！看大螢幕', locked: true })
-      this.ctx.end()
-    }
-    this.render()
+  private applyRevealReactions() {
+    const L = this.logic
+    this.ctx.players.forEach((p) => {
+      const ch = this.stage.chars.get(p.id)
+      if (L.hasFound(p.id)) {
+        this.setDeskLight(p.id, 0x86efac, 0x22c55e, 1.5)
+        ch?.setAnimation('victory', 1.08)
+      } else {
+        this.setDeskLight(p.id, 0xfca5a5, 0xef4444, 0.9)
+        ch?.setAnimation('lose', 1)
+      }
+    })
   }
 
-  private render() {
-    const { g } = this.c
-    const L = this.logic
-    draw.clear(g, '#ffd6e8', '#9bdcff')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.text(g, `第 ${Math.min(L.round + 1, ROUNDS)} / ${ROUNDS} 題`, 60, 47, 40, '#3b2a7a', 'left')
-    const phaseLeft = L.phase === 'playing' ? ROUND_TIME - (this.now - L.phaseStart) : REVEAL_TIME - (this.now - L.phaseStart)
-    draw.text(
-      g,
-      L.phase === 'reveal' ? `答案：${cellLabel(L.puzzle.answer)}` : `本題剩 ${Math.max(0, Math.ceil(phaseLeft))} 秒`,
-      1860,
-      47,
-      40,
-      L.phase === 'reveal' ? '#d6336c' : '#3b2a7a',
-      'right',
-    )
-    draw.text(g, '找出右圖不一樣的那一格，在手機點同一個座標！', 960, 112, 34, '#3b2a7a')
+  private enterPodium(now: number) {
+    if (this.podiumStartAt !== null || this.done) return
+    this.podiumStartAt = now
+    this.hitUntil.clear()
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
 
-    const pz = L.puzzle
-    ;[pz.left, pz.right].forEach((cells, side) => {
-      const x0 = PANEL_X[side]
-      draw.roundRect(g, x0 - 14, PANEL_Y - 14, PANEL_W + 28, PANEL_H + 28, 24, '#ffffff', '#3b2a7a', 5)
-      draw.text(g, side === 0 ? '左圖' : '右圖', x0 + LABEL / 2, PANEL_Y + LABEL / 2, 22, '#3b2a7a')
-      for (let col = 0; col < COLS; col++) {
-        draw.text(g, `${col + 1}`, x0 + LABEL + CELL * col + CELL / 2, PANEL_Y + LABEL / 2, 30, '#3b2a7a')
-      }
-      for (let row = 0; row < ROWS; row++) {
-        draw.text(g, String.fromCharCode(65 + row), x0 + LABEL / 2, PANEL_Y + LABEL + CELL * row + CELL / 2, 30, '#3b2a7a')
-        for (let col = 0; col < COLS; col++) {
-          const x = x0 + LABEL + CELL * col
-          const y = PANEL_Y + LABEL + CELL * row
-          g.fillStyle = (row + col) % 2 ? '#f3f0ff' : '#fffaf0'
-          g.fillRect(x, y, CELL, CELL)
-          g.strokeStyle = 'rgba(59,42,122,0.2)'
-          g.lineWidth = 2
-          g.strokeRect(x, y, CELL, CELL)
-          shape(g, cells[row * COLS + col], x + CELL / 2, y + CELL / 2, CELL * 0.62)
+    const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.podium.placeCharacters(ranks, this.stage.chars, this.particles)
+  }
+
+  update(dt: number, now: number) {
+    this.now = now
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    if (this.podiumStartAt !== null) {
+      if (!this.done) {
+        const elapsed = now - this.podiumStartAt
+        this.stage.updateAmbient(safeDt, now)
+        this.decor.update(safeDt, now)
+        this.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+        this.stage.chars.forEach((ch) => ch.update(safeDt))
+        this.particles.update(safeDt)
+        if (elapsed >= PODIUM_SEC) {
+          this.done = true
+          this.ctx.end()
         }
       }
-      if (L.phase !== 'playing') {
-        const a = pz.answer
-        const x = x0 + LABEL + CELL * (a % COLS)
-        const y = PANEL_Y + LABEL + CELL * Math.floor(a / COLS)
-        const pulse = 1 + Math.sin(this.now * 10) * 0.04
-        g.save()
-        g.translate(x + CELL / 2, y + CELL / 2)
-        g.scale(pulse, pulse)
-        draw.roundRect(g, -CELL / 2 - 6, -CELL / 2 - 6, CELL + 12, CELL + 12, 16, undefined, '#ff2d6f', 10)
-        g.restore()
-      }
-    })
+      this.engine.render()
+      this.renderHud()
+      return
+    }
 
-    // 玩家狀態列
-    const n = this.ctx.players.length
-    const top = PANEL_Y + PANEL_H + 40
-    const w = Math.min(230, 1840 / n)
-    const startX = 960 - (w * n) / 2
-    this.ctx.players.forEach((p, i) => {
-      const x = startX + w * i
-      const found = L.hasFound(p.id)
-      const locked = L.isLocked(p.id, this.now)
-      const fl = this.flash.get(p.id)
-      const recent = fl && this.now - fl.at < 0.6
-      const bg = found ? '#c8f7d8' : recent && !fl!.ok ? '#ffd0d0' : '#ffffff'
-      draw.roundRect(g, x + 8, top, w - 16, 1060 - top, 22, bg, p.hex, 6)
-      draw.avatar(g, p, x + w / 2, top + 58, 40)
-      draw.text(g, p.name, x + w / 2, top + 126, Math.min(30, w * 0.14), '#2a1d5c')
-      draw.text(g, `${L.total(p.id)} 分`, x + w / 2, top + 168, 34, '#3b2a7a')
-      const status = found ? `✅ 第 ${L.finds[L.round].findIndex((f) => f.playerId === p.id) + 1}` : locked ? '🔒 鎖定中' : L.phase === 'playing' ? '🔍 找找看' : ''
-      draw.text(g, status, x + w / 2, top + 210, 24, locked ? '#d62828' : '#555', 'center', 700)
-    })
+    const L = this.logic
+    const ev = L.advance(now)
+    if (ev === 'reveal') {
+      this.ctx.audio.tick()
+      this.ctx.sendToPlayers({ prompt: `答案是 ${cellLabel(L.puzzle.answer)}！`, locked: true })
+      this.applyRevealReactions()
+    } else if (ev === 'next') {
+      this.resetStageForRound()
+      this.announceRound()
+    } else if (ev === 'over') {
+      this.ctx.sendToPlayers({ prompt: '🏆 結束！看大螢幕頒獎典禮！', locked: true })
+      this.enterPodium(now)
+      this.engine.render()
+      this.renderHud()
+      return
+    }
+
+    // 點錯的短暫 hit 動作結束後，若還在鎖定中改為 lose 垂頭，已解鎖則回復 idle
+    if (L.phase === 'playing') {
+      this.hitUntil.forEach((until, id) => {
+        if (now < until) return
+        this.hitUntil.delete(id)
+        if (L.hasFound(id)) return
+        const ch = this.stage.chars.get(id)
+        if (L.isLocked(id, now)) {
+          ch?.setAnimation('lose', 1)
+          this.setDeskLight(id, 0xfca5a5, 0xdc2626, 0.85)
+        } else {
+          const player = this.ctx.players.find((p) => p.id === id)
+          ch?.setAnimation('idle', 1)
+          if (player) this.setDeskLight(id, 0xffffff, player.hex, 0.45)
+        }
+      })
+    }
+
+    // 清理已過期的點錯紅叉特效
+    if (this.wrongFx.length > 0) {
+      this.wrongFx = this.wrongFx.filter((w) => now - w.at <= 0.85)
+    }
+
+    this.stage.updateAmbient(safeDt, now)
+    this.decor.update(safeDt, now)
+    this.stage.chars.forEach((ch) => ch.update(safeDt))
+    this.particles.update(safeDt)
+    this.updateStageCamera(safeDt, now, false)
+    this.updateLedScreen(now)
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  pause() {}
-  resume() {}
+  private updateStageCamera(dt: number, t: number, isPreview: boolean) {
+    const swayX = isPreview ? Math.sin(t * 0.65) * 1.1 : Math.sin(t * 0.4) * 0.35
+    const zoomAdjust = this.logic.phase === 'reveal' ? -0.55 : isPreview ? 0.85 : 0
+    const desiredPos = new THREE.Vector3(swayX, 4.95, this.baseCamZ + zoomAdjust)
+    const desiredLook = new THREE.Vector3(swayX * 0.2, 4.05, -1.8)
+
+    const k = Math.min(1, dt * 4.5 + (dt === 0 ? 1 : 0))
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(desiredLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updateLedScreen(ambientTime: number) {
+    const L = this.logic
+    const sincePhase = Math.max(0, this.now - L.phaseStart)
+    const timeLeft = L.phase === 'playing' ? Math.max(0, ROUND_TIME - sincePhase) : Math.max(0, REVEAL_TIME - sincePhase)
+
+    renderSpotLedScreen(this.stage.screenCtx, {
+      started: this.started,
+      phase: L.phase,
+      round: L.round,
+      totalRounds: ROUNDS,
+      puzzle: L.puzzle,
+      timeLeft,
+      roundTime: ROUND_TIME,
+      now: this.now,
+      ambientTime,
+      players: this.ctx.players,
+      finds: L.finds[Math.min(L.round, ROUNDS - 1)] ?? [],
+      findFx: this.findFx,
+      wrongFx: this.wrongFx,
+      hasFound: (id) => L.hasFound(id),
+      isLocked: (id) => L.isLocked(id, this.now),
+      totalScore: (id) => L.total(id),
+    })
+    if (this.stage.screenCtx) {
+      this.stage.screenTex.needsUpdate = true
+    }
+  }
+
+  private buildHudRanks(): three.RankItem[] {
+    const L = this.logic
+    const scores = L.scores()
+    const stats: Record<string, string> = {}
+
+    this.ctx.players.forEach((p) => {
+      const total = scores[p.id] ?? 0
+      const mark = L.hasFound(p.id)
+        ? '✅'
+        : L.isLocked(p.id, this.now)
+          ? '🔒'
+          : L.phase === 'playing'
+            ? '🔍'
+            : '💤'
+      stats[p.id] = `${total}分 ${mark}`
+    })
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    if (this.podiumStartAt !== null || this.done) {
+      const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+      three.drawPodiumHud(g, '找不同頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 頂部總時間條
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+
+    // 左上題號膠囊（放在 y = 86 避開主持人頂部工具列）
+    const L = this.logic
+    const num = Math.min(L.round + 1, ROUNDS)
+    draw.roundRect(g, 36, 86, 250, 48, 24, 'rgba(15, 23, 42, 0.82)', '#facc15', 3)
+    draw.text(
+      g,
+      !this.started ? '🔍 準備中…' : `🔍 第 ${num} / ${ROUNDS} 題`,
+      161,
+      111,
+      24,
+      '#fde047',
+      'center',
+      900,
+    )
+
+    // 右上本題狀態膠囊（同樣放在 y = 86）
+    const phaseLeft =
+      L.phase === 'playing' ? ROUND_TIME - (this.now - L.phaseStart) : REVEAL_TIME - (this.now - L.phaseStart)
+    const rightText = !this.started
+      ? '🎨 畫廊開場'
+      : L.phase === 'reveal'
+        ? `✨ 答案：${cellLabel(L.puzzle.answer)}`
+        : `⏱ 本題剩 ${Math.max(0, Math.ceil(phaseLeft))} 秒`
+    const rightBorder = L.phase === 'reveal' ? '#fb7185' : phaseLeft < 3 && this.started ? '#f87171' : '#38bdf8'
+    draw.roundRect(g, width - 296, 86, 260, 48, 24, 'rgba(15, 23, 42, 0.82)', rightBorder, 3)
+    draw.text(g, rightText, width - 166, 111, 24, L.phase === 'reveal' ? '#fda4af' : '#ffffff', 'center', 900)
+
+    // 底部緊湊即時排名膠囊條（2～8 人不重疊、不遮擋 3D 舞台）
+    three.drawHudRankBar(g, this.ctx.players, this.buildHudRanks(), width, height)
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null && !this.done) {
+      this.ctx.audio.resumeBgm()
+    }
+  }
 
   onPlayerDisconnected(playerId: string) {
     // 離線的人不擋「全員答對」提前公布
@@ -246,17 +446,26 @@ class SpotDifference implements MiniGame {
 
   onPlayerReconnected(playerId: string) {
     this.logic.connected.add(playerId)
+    if (this.podiumStartAt !== null || this.done) {
+      this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！看大螢幕頒獎典禮！', locked: true }, [playerId])
+      return
+    }
     const L = this.logic
     const locked = L.phase !== 'playing' || L.hasFound(playerId) || L.isLocked(playerId, this.now)
     this.ctx.sendToPlayers({ prompt: `第 ${L.round + 1} / ${ROUNDS} 題：右圖哪一格不一樣？`, locked, rows: ROWS, cols: COLS }, [playerId])
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (!this.done) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
