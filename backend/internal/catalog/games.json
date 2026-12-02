@@ -1179,7 +1179,7 @@
       "difficulty": "normal",
       "mechanic": "在冰台上推擠對手，把別人推下去最後留下",
       "scaling": "全員同一個冰台",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "060-flag-grab",
