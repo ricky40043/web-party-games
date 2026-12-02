@@ -1379,7 +1379,7 @@
       "difficulty": "normal",
       "mechanic": "游泳、騎車、跑步三段用不同動作前進",
       "scaling": "平行賽道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "070-burning-bridge",
