@@ -1,37 +1,117 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
 import { BEND_COOLDOWN, HammerNailsLogic, NAIL_HEIGHT, type HitResult } from './logic'
+import {
+  buildWorkshopScene,
+  NAILS_PER_BEAM,
+  resetBeamNails,
+  setNailExposure,
+  type StationRig,
+  type WorkshopSceneRefs,
+} from './scene3d'
 
 interface Fx {
   swingAt: number // 最近一次槌子落下（遊戲秒）
   result: HitResult['kind'] | null
   perfect: boolean
   resultAt: number
+  animUntil: number
 }
 
 const SEND_GAP = 0.3 // 手機提示同一人最少間隔（秒）
+const PODIUM_SEC = 3.0 // 賽後 3D 頒獎台演出秒數
 
 class HammerNails implements MiniGame {
   private logic!: HammerNailsLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private workshop!: WorkshopSceneRefs
+  private particles!: three.ParticleSystem
+  private hud!: Canvas2D
+
   private now = 0
+  private started = false
   private over = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+  private podiumStartAt: number | null = null
+
   private fx = new Map<string, Fx>()
   private lastSent = new Map<string, number>()
   private pendingSend = new Set<string>()
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private tmpVec = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new HammerNailsLogic(
-      this.ctx.players.map((p) => p.id),
-      this.ctx.duration,
+    const ids = this.ctx.players.map((p) => p.id)
+    this.logic = new HammerNailsLogic(ids, this.ctx.duration)
+    this.ctx.players.forEach((p) =>
+      this.fx.set(p.id, { swingAt: -9, result: null, perfect: false, resultAt: -9, animUntil: -9 }),
     )
-    this.ctx.players.forEach((p) => this.fx.set(p.id, { swingAt: -9, result: null, perfect: false, resultAt: -9 }))
-    this.c = this.ctx.createCanvas()
+
+    // 1. 建立 Three.js 陽光派對 3D 引擎
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x38bdf8,
+      skyBottom: 0xfef3c7,
+      fogColor: 0xe0f2fe,
+      fogNear: 55,
+      fogFar: 175,
+      fov: 44,
+    })
+
+    // 2. 建立 3D 陽光木工坊場景（1～4 單排、5～8 雙排）
+    this.workshop = buildWorkshopScene(this.ctx.players, this.ctx.random)
+    this.engine.scene.add(this.workshop.root)
+
+    // 3. 3D 粒子系統（木屑、火花、金星、彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 4. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 開場預覽鏡頭起點
+    this.camPos.copy(this.workshop.camIntroPos)
+    this.camLook.copy(this.workshop.camIntroLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 賽前倒數預覽運鏡與角色呼吸動畫
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.workshop.updateAmbient(dt, this.preTime)
+      this.updateIntroCamera(dt)
+      this.workshop.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
-    this.ctx.players.forEach((p) => this.ctx.sendToPlayers({ prompt: this.logic.hint(p.id), score: '釘平 0 根', locked: false }, [p.id]))
+    this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(138)
+    this.ctx.players.forEach((p) =>
+      this.ctx.sendToPlayers({ prompt: this.logic.hint(p.id), score: '釘平 0 根', locked: false }, [p.id]),
+    )
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -39,26 +119,122 @@ class HammerNails implements MiniGame {
     const power = Number(input.inputData?.power)
     const r = this.logic.swing(input.playerId, power, this.ctx.inputTime(input), this.now)
     if (r.kind === 'ignored') return
-    const fx = this.fx.get(input.playerId)!
+
+    const id = input.playerId
+    const fx = this.fx.get(id)!
+    const rig = this.workshop.stations.get(id)
     fx.swingAt = this.now
+
+    if (rig) {
+      rig.swingAnim = 0
+      rig.beamBounce = 1
+    }
+
+    const nailPos = rig ? rig.getActiveNailWorldPos(this.tmpVec) : this.tmpVec.set(0, 1.5, 0)
+
     if (r.kind === 'hit') {
       this.ctx.audio.hit()
+      if (rig) {
+        rig.char.setAnimation('attack', 1.6)
+        fx.animUntil = this.now + 0.28
+        this.particles.spawnDust(nailPos.x, nailPos.y - 0.15, nailPos.z, 3)
+        this.particles.spawnSparks(nailPos.x, nailPos.y + 0.05, nailPos.z, 0xfbbf24, 5)
+      }
     } else {
       fx.result = r.kind
       fx.resultAt = this.now
       fx.perfect = r.kind === 'flush' && r.perfect
+
       if (r.kind === 'bent') {
         this.ctx.audio.fail()
-        const id = input.playerId
+        if (rig) {
+          rig.bentActive = true
+          rig.bentAnim = 0
+          rig.char.setAnimation('hit', 1.25)
+          fx.animUntil = this.now + BEND_COOLDOWN
+          this.particles.spawnSparks(nailPos.x, nailPos.y + 0.08, nailPos.z, 0xef4444, 14)
+          this.particles.spawnDust(nailPos.x, nailPos.y - 0.1, nailPos.z, 5)
+        }
         this.ctx.after(BEND_COOLDOWN, () => {
           this.logic.endCooldown(id)
+          this.clearBentVisual(id)
           this.queueSend(id)
         })
       } else {
+        // flush（釘平 / 完美釘平）
         this.ctx.audio.success()
+        this.ctx.audio.score()
+        if (r.perfect) {
+          this.ctx.audio.beep(1046, 0.14, 'triangle', 0.1)
+        }
+        if (rig) {
+          const curNail = rig.nails[Math.min(rig.beamIndex, rig.nails.length - 1)]
+          if (curNail) {
+            setNailExposure(curNail, 0)
+            curNail.glowRing.visible = false
+            if (r.perfect) {
+              curNail.headMat.color.setHex(0xfacc15)
+              curNail.headMat.emissive.setHex(0xf59e0b)
+              curNail.headMat.emissiveIntensity = 0.95
+              rig.perfectFlash = 0.75
+            } else {
+              curNail.headMat.color.setHex(0x94a3b8)
+              curNail.headMat.emissive.setHex(0x4ade80)
+              curNail.headMat.emissiveIntensity = 0.3
+            }
+          }
+
+          if (r.perfect) {
+            rig.char.setAnimation('jump', 1.35)
+            fx.animUntil = this.now + 0.65
+            this.particles.spawnSparks(nailPos.x, nailPos.y + 0.16, nailPos.z, 0xfacc15, 16)
+            this.particles.spawnConfetti(nailPos.x, nailPos.y + 0.35, nailPos.z, 10)
+          } else {
+            rig.char.setAnimation('attack', 1.5)
+            fx.animUntil = this.now + 0.3
+            this.particles.spawnSparks(nailPos.x, nailPos.y + 0.1, nailPos.z, 0x4ade80, 9)
+            this.particles.spawnDust(nailPos.x, nailPos.y - 0.1, nailPos.z, 3)
+          }
+
+          // 推進到木樑上的下一根釘子；若 5 根全釘完則自動滑出新木樑
+          rig.beamIndex += 1
+          rig.visualRemaining = NAIL_HEIGHT
+          if (rig.beamIndex >= NAILS_PER_BEAM) {
+            rig.swapActive = true
+            rig.swapAnim = 0
+          } else {
+            const nextNail = rig.nails[rig.beamIndex]
+            if (nextNail) {
+              setNailExposure(nextNail, 1)
+              nextNail.glowRing.visible = true
+              nextNail.glowMat.color.setHex(0xfacc15)
+            }
+          }
+        }
       }
     }
-    this.queueSend(input.playerId)
+
+    this.queueSend(id)
+  }
+
+  /** 冷卻結束後把折彎的釘子換成全新筆直銀色釘子 */
+  private clearBentVisual(id: string) {
+    const rig = this.workshop.stations.get(id)
+    if (!rig) return
+    rig.bentActive = false
+    rig.bentAnim = 0
+    rig.visualRemaining = NAIL_HEIGHT
+    const curNail = rig.nails[Math.min(rig.beamIndex, rig.nails.length - 1)]
+    if (curNail) {
+      curNail.bendPivot.rotation.set(0, 0, 0)
+      curNail.shaftMat.color.setHex(0xcbd5e1)
+      curNail.shaftMat.emissive.setHex(0x000000)
+      curNail.headMat.color.setHex(0xe2e8f0)
+      curNail.headMat.emissive.setHex(0x000000)
+      curNail.headMat.emissiveIntensity = 0
+      setNailExposure(curNail, 1)
+      curNail.glowRing.visible = true
+    }
   }
 
   /** 手機提示：同一人至少隔 300ms；太快的先排隊，在 update 補送 */
@@ -83,138 +259,288 @@ class HammerNails implements MiniGame {
     this.ctx.sendToPlayers({ prompt, score: `釘平 ${b.flush} 根（完美 ${b.perfect}）` }, [id])
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
-    if (!this.over && this.logic.isOver(now)) {
-      this.over = true
-      this.ctx.sendToPlayers({ prompt: '⏰ 時間到！', locked: true })
-      this.ctx.end()
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    if (this.started && !this.over && this.logic.isOver(now)) {
+      this.enterPodium(now)
     }
-    if (!this.over) {
-      for (const id of [...this.pendingSend]) {
-        if (now - (this.lastSent.get(id) ?? -9) >= SEND_GAP) this.sendHint(id)
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.workshop.updateAmbient(safeDt, now)
+      this.workshop.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.workshop.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.ctx.end()
+      }
+    } else {
+      if (this.started) {
+        for (const id of [...this.pendingSend]) {
+          if (now - (this.lastSent.get(id) ?? -9) >= SEND_GAP) this.sendHint(id)
+        }
+      }
+      this.workshop.updateAmbient(safeDt, now)
+      this.ctx.players.forEach((p, idx) => {
+        const rig = this.workshop.stations.get(p.id)
+        if (rig) this.updateStation(rig, idx, safeDt, now)
+      })
+      this.updatePlayCamera(safeDt, now)
+      this.particles.update(safeDt)
+    }
+
+    this.engine.render()
+    this.renderHud()
+  }
+
+  private updateStation(rig: StationRig, idx: number, dt: number, now: number) {
+    const b = this.logic.boards.get(rig.playerId)!
+    const fx = this.fx.get(rig.playerId)!
+
+    // 1. 角色動作到期後切回 idle
+    if (now >= fx.animUntil && rig.char.currentAnim !== 'idle') {
+      rig.char.setAnimation('idle', 1)
+    }
+    rig.char.update(dt)
+
+    // 2. 木樑整根滑出換新動畫
+    if (rig.swapActive) {
+      const prev = rig.swapAnim
+      rig.swapAnim = Math.min(1, rig.swapAnim + dt * 2.4)
+      if (prev < 0.5 && rig.swapAnim >= 0.5) {
+        resetBeamNails(rig)
+      }
+      if (rig.swapAnim < 0.5) {
+        const t = rig.swapAnim / 0.5
+        rig.beamGroup.position.x = -t * t * 3.4
+      } else {
+        const t = (rig.swapAnim - 0.5) / 0.5
+        const easeOut = 1 - Math.pow(1 - t, 3)
+        rig.beamGroup.position.x = (1 - easeOut) * 3.4
+      }
+      if (rig.swapAnim >= 1) {
+        rig.swapActive = false
+        rig.beamGroup.position.x = 0
       }
     }
-    this.render()
-  }
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#ffd59e', '#f39c5a')
-    draw.text(g, '🔨 敲釘子', 40, 47, 40, '#5a2a00', 'left')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    const cells = draw.grid(this.ctx.players.length, 100, 1060)
-    this.ctx.players.forEach((p, i) => this.drawBoard(p.id, cells[i]))
-  }
-
-  private drawBoard(id: string, cell: ReturnType<typeof draw.grid>[number]) {
-    const { g } = this.c
-    const p = this.ctx.player(id)!
-    const b = this.logic.boards.get(id)!
-    const fx = this.fx.get(id)!
-    const pad = 14
-    const x = cell.x + pad
-    const y = cell.y + pad
-    const w = cell.w - pad * 2
-    const h = cell.h - pad * 2
-    // 外框（玩家顏色）
-    draw.roundRect(g, x, y, w, h, 26, 'rgba(255,255,255,0.55)', p.hex, 6)
-    const s = Math.min(w / 420, h / 420) // 縮放基準
-    // 名字與分數
-    draw.avatar(g, p, x + 40 * s + 10, y + 40 * s + 8, 28 * s)
-    draw.text(g, p.name, x + 80 * s + 16, y + 40 * s + 8, Math.max(18, 30 * s), '#3a1c00', 'left')
-    draw.text(g, `🔩 ${b.flush}  ✨ ${b.perfect}`, x + w - 16, y + 40 * s + 8, Math.max(18, 30 * s), '#3a1c00', 'right')
-
-    // 木板
-    const boardTop = y + h * 0.68
-    const boardH = h * 0.24
-    const bx = x + w * 0.08
-    const bw = w * 0.84
-    draw.roundRect(g, bx, boardTop, bw, boardH, 10, '#b5733a', '#7a4316', 4)
-    g.strokeStyle = 'rgba(90,45,10,0.35)'
-    g.lineWidth = 2
-    for (let k = 1; k < 4; k++) {
-      g.beginPath()
-      g.moveTo(bx + 8, boardTop + (boardH * k) / 4)
-      g.lineTo(bx + bw - 8, boardTop + (boardH * k) / 4 + (k % 2 ? 3 : -3))
-      g.stroke()
-    }
-    // 已釘平的釘頭（最多顯示 12 顆）
-    for (let k = 0; k < Math.min(b.flush, 12); k++) {
-      const hx = bx + 20 * s + k * ((bw - 40 * s) / 12)
-      g.beginPath()
-      g.arc(hx + 10 * s, boardTop + boardH * 0.75, 7 * s, 0, Math.PI * 2)
-      g.fillStyle = '#9aa3ad'
-      g.fill()
-    }
-
-    // 釘子
-    const nx = x + w * 0.5
-    const maxNail = h * 0.36
-    const since = this.now - fx.swingAt
-    const showBent = fx.result === 'bent' && this.now - fx.resultAt < BEND_COOLDOWN
-    const nailH = showBent ? maxNail * 0.5 : (b.remaining / NAIL_HEIGHT) * maxNail
-    const nailTop = boardTop - nailH
-    g.lineCap = 'round'
-    g.strokeStyle = '#8c96a3'
-    g.lineWidth = Math.max(6, 12 * s)
-    g.beginPath()
-    if (showBent) {
-      g.moveTo(nx, boardTop)
-      g.lineTo(nx, boardTop - nailH * 0.5)
-      g.quadraticCurveTo(nx + 6 * s, nailTop, nx + 40 * s, nailTop + 6 * s)
+    // 3. 木樑受擊微震
+    if (rig.beamBounce > 0) {
+      rig.beamBounce = Math.max(0, rig.beamBounce - dt * 6.5)
+      rig.beamCarrier.position.y = 0.86 - Math.sin(rig.beamBounce * Math.PI) * 0.08
     } else {
-      g.moveTo(nx, boardTop)
-      g.lineTo(nx, nailTop)
-    }
-    g.stroke()
-    // 釘頭
-    if (!showBent) {
-      draw.roundRect(g, nx - 22 * s, nailTop - 8 * s, 44 * s, 10 * s, 4, '#6f7883')
-      // 剩餘百分比
-      draw.text(g, `${this.logic.percentLeft(id)}%`, nx + 70 * s, nailTop + nailH / 2, Math.max(18, 26 * s), '#5a2a00')
+      rig.beamCarrier.position.y = 0.86
     }
 
-    // 槌子：落下動畫（0.25 秒內從抬起 → 敲下 → 抬回）
-    const t = since < 0.25 ? since / 0.25 : 1
-    const angle = since < 0.25 ? -0.9 + Math.sin(t * Math.PI) * 0.9 : -0.9 // 0 = 水平敲到釘頭
-    const pivotX = nx + 160 * s
-    const pivotY = nailTop - 20 * s
-    g.save()
-    g.translate(pivotX, pivotY)
-    g.rotate(-angle)
-    // 握把
-    draw.roundRect(g, -150 * s, -8 * s, 150 * s, 16 * s, 6, '#c8873e', '#6b3d10', 3)
-    // 槌頭
-    draw.roundRect(g, -185 * s, -32 * s, 50 * s, 64 * s, 8, '#4a4f57', '#24272b', 3)
-    g.restore()
+    // 4. 當前釘子高度平滑沉入 & 折彎/閃耀表現
+    const activeIdx = Math.min(rig.beamIndex, rig.nails.length - 1)
+    const curNail = rig.nails[activeIdx]
+    if (curNail && !rig.swapActive) {
+      if (rig.bentActive) {
+        // 3D 歪斜折彎 + 紅色警示發光
+        rig.bentAnim = Math.min(1, rig.bentAnim + dt * 9)
+        const bendAngle = rig.bentAnim * 0.96 + Math.sin(now * 32) * 0.04 * (1 - rig.bentAnim * 0.6)
+        curNail.bendPivot.rotation.z = -bendAngle
+        curNail.shaftMat.color.setHex(0xfca5a5)
+        curNail.shaftMat.emissive.setHex(0xdc2626)
+        curNail.shaftMat.emissiveIntensity = 0.45
+        curNail.headMat.color.setHex(0xf87171)
+        curNail.headMat.emissive.setHex(0xdc2626)
+        curNail.headMat.emissiveIntensity = 0.45
+        curNail.glowRing.visible = false
+        setNailExposure(curNail, 0.55)
+      } else {
+        // 平滑沉入木頭
+        rig.visualRemaining = THREE.MathUtils.lerp(rig.visualRemaining, b.remaining, Math.min(1, dt * 18))
+        setNailExposure(curNail, rig.visualRemaining / NAIL_HEIGHT)
 
-    // 敲擊特效
-    if (since < 0.2) {
-      g.globalAlpha = 1 - since / 0.2
-      draw.text(g, '💥', nx, nailTop - 24 * s, 46 * s)
-      g.globalAlpha = 1
+        // 目標光環依剩餘高度變色提示力道（快敲平時轉橘紅脈衝）
+        curNail.glowRing.visible = true
+        const pulse = 0.88 + Math.sin(now * 8 + idx) * 0.14
+        curNail.glowRing.scale.setScalar(pulse)
+        if (b.remaining <= 25) {
+          curNail.glowMat.color.setHex(0xf97316)
+        } else if (b.remaining <= 55) {
+          curNail.glowMat.color.setHex(0xfacc15)
+        } else {
+          curNail.glowMat.color.setHex(0x4ade80)
+        }
+      }
     }
-    const ra = this.now - fx.resultAt
-    if (ra < 0.9 && fx.result) {
-      const label = fx.result === 'bent' ? '彎掉了！' : fx.perfect ? '完美！' : '釘平！'
-      const color = fx.result === 'bent' ? '#d7263d' : fx.perfect ? '#e08a00' : '#1f9d55'
-      draw.text(g, label, x + w / 2, y + h * 0.3 - ra * 30, Math.max(28, 56 * s), color)
+
+    // 完美金光衰減
+    if (rig.perfectFlash > 0) {
+      rig.perfectFlash = Math.max(0, rig.perfectFlash - dt)
+    }
+
+    // 5. 大木槌對準當前釘子並執行揮擊動畫
+    const targetHammerX = curNail ? curNail.xOffset : rig.hammerHomeX
+    rig.hammerPivot.position.x = THREE.MathUtils.lerp(rig.hammerPivot.position.x, targetHammerX, Math.min(1, dt * 12))
+
+    if (rig.swingAnim < 1) {
+      rig.swingAnim = Math.min(1, rig.swingAnim + dt * 4.6)
+      const s = rig.swingAnim
+      if (s < 0.34) {
+        // 快速砸下
+        const t = s / 0.34
+        const easeIn = t * t
+        rig.hammerPivot.rotation.x = THREE.MathUtils.lerp(-0.48, 1.18, easeIn)
+      } else {
+        // 彈性抬回
+        const t = (s - 0.34) / 0.66
+        const easeOut = 1 - Math.pow(1 - t, 3)
+        rig.hammerPivot.rotation.x = THREE.MathUtils.lerp(1.18, -0.35, easeOut)
+      }
+    } else {
+      rig.hammerPivot.rotation.x = -0.35 + Math.sin(now * 2.8 + idx) * 0.05
     }
   }
 
-  pause() {}
-  resume() {}
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.6)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.workshop.camIntroPos, this.workshop.camIdealPos, ease)
+    this.camLook.lerpVectors(this.workshop.camIntroLook, this.workshop.camIdealLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 7 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number, now: number) {
+    // 輕微呼吸運鏡，讓木工派對更有生命力
+    const swayX = Math.sin(now * 0.45) * 0.35
+    const desiredPos = this.tmpVec.set(
+      this.workshop.camIdealPos.x + swayX,
+      this.workshop.camIdealPos.y,
+      this.workshop.camIdealPos.z,
+    )
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(this.workshop.camIdealLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private enterPodium(now: number) {
+    this.over = true
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
+
+    // 把角色從各自工作台移到場景根節點，確保 PodiumRig 世界座標精準站上獎台
+    this.workshop.chars.forEach((ch) => {
+      this.workshop.root.add(ch.root)
+    })
+
+    const ranks = this.getRanks()
+    this.workshop.podium.placeCharacters(ranks, this.workshop.chars, this.particles)
+
+    // 太陽陰影追焦到頒獎台（z = 80）
+    this.engine.sun.position.set(16, 36, 98)
+    this.engine.sun.target.position.set(0, 0, 80)
+  }
+
+  private getRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    const stats: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const b = this.logic.boards.get(p.id)!
+      stats[p.id] = `${b.flush}根 ✨${b.perfect}`
+    })
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = this.getRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '敲釘子大賽頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 1. 頂部倒數條
+    const remaining = Math.max(0, this.ctx.duration - this.now)
+    draw.timerBar(g, remaining, this.ctx.duration)
+
+    // 2. 左上角小提示膠囊（嚴格置於 y >= 86，不與主持人工具列重疊）
+    draw.roundRect(g, 36, 92, 470, 50, 25, 'rgba(15, 23, 42, 0.72)', '#facc15', 3)
+    draw.text(g, '🔨 敲釘子｜快釘平時輕輕敲！', 271, 118, 23, '#fef08a')
+
+    // 3. 各玩家工作台上方精簡 3D 投影狀態膠囊（剩餘 % 與完美/釘平/敲彎浮字）
+    if (this.started) {
+      this.engine.camera.updateMatrixWorld()
+      this.ctx.players.forEach((p) => {
+        const rig = this.workshop.stations.get(p.id)
+        const b = this.logic.boards.get(p.id)
+        const fx = this.fx.get(p.id)
+        if (!rig || !b || !fx) return
+
+        const anchor = rig.getHudAnchorWorldPos(this.tmpVec)
+        anchor.project(this.engine.camera)
+        if (anchor.z > 1) return
+        const sx = (anchor.x * 0.5 + 0.5) * width
+        const sy = Math.max(155, Math.min(height - 135, (-anchor.y * 0.5 + 0.5) * height))
+
+        // 剩餘高度百分比小膠囊
+        const pct = this.logic.percentLeft(p.id)
+        const pillText = b.cooling ? '🔧 換新釘…' : `剩 ${pct}%`
+        const borderCol = b.cooling ? '#ef4444' : pct <= 25 ? '#f97316' : pct <= 55 ? '#facc15' : '#4ade80'
+        const pillW = b.cooling ? 132 : 104
+        draw.roundRect(g, sx - pillW / 2, sy - 20, pillW, 36, 18, 'rgba(15, 23, 42, 0.82)', borderCol, 3)
+        draw.text(g, pillText, sx, sy - 1, 20, '#ffffff')
+
+        // 結果浮字（完美！/ 釘平！/ 彎掉了！）
+        const age = this.now - fx.resultAt
+        if (age >= 0 && age < 0.95 && fx.result) {
+          const alpha = age > 0.65 ? Math.max(0, (0.95 - age) / 0.3) : 1
+          const label = fx.result === 'bent' ? '💥 彎掉了！' : fx.perfect ? '✨ 完美！' : '✅ 釘平！'
+          const color = fx.result === 'bent' ? '#fca5a5' : fx.perfect ? '#fde047' : '#86efac'
+          const strokeCol = fx.result === 'bent' ? '#dc2626' : fx.perfect ? '#d97706' : '#16a34a'
+          const fy = sy - 54 - age * 38
+          g.save()
+          g.globalAlpha = alpha
+          draw.roundRect(g, sx - 86, fy - 22, 172, 42, 21, 'rgba(15, 23, 42, 0.86)', strokeCol, 3.5)
+          draw.text(g, label, sx, fy, 24, color)
+          g.restore()
+        }
+      })
+    }
+
+    // 4. 底部即時排名條（2～8 人緊湊防重疊）
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) {
+      this.ctx.audio.resumeBgm()
+    }
+  }
+
   onPlayerDisconnected() {
     // 揮動是單次輸入，沒有連續狀態要歸零；斷線的人木板保留目前成績
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null || this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({

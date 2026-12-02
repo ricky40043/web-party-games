@@ -1,7 +1,23 @@
-import { defineGame, draw, type Canvas2D, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type ControllerState,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
 import { QuickFishingLogic, ROUNDS, WINDOW_MS, type Entry } from './logic'
+import {
+  buildQuickFishingScene,
+  type FishTier,
+  type QuickFishingSceneRefs,
+} from './scene3d'
 
 const MIN_SEND_MS = 300
+const PODIUM_SEC = 3.0
 
 /** 手機狀態節流：同一人至少間隔 300ms，期間的更新合併成最新的一筆 */
 class PhoneSender {
@@ -33,13 +49,31 @@ class PhoneSender {
   }
 }
 
+interface ActionMark {
+  kind: 'caught' | 'early'
+  at: number
+}
+
 class QuickFishing implements MiniGame {
   private logic!: QuickFishingLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: QuickFishingSceneRefs
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private hud!: Canvas2D
   private phone!: PhoneSender
+
   private now = 0
   private started = false
-  private catchAt = new Map<string, number>() // 釣到魚的遊戲時間，用來畫魚跳出水面
+  private preTime = 0
+  private preLastMs = 0
+  private destroyed = false
+
+  private actionMarks = new Map<string, ActionMark>()
+  private podiumStartAt: number | null = null
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private projVec = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -49,15 +83,80 @@ class QuickFishing implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
     this.phone = new PhoneSender(this.ctx)
-    this.render()
+
+    // 1. 建立共用 Three.js 3D 引擎（晴朗湖畔藍天）
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x22a7f0,
+      skyBottom: 0xdcf4ff,
+      fogColor: 0xdcf4ff,
+      fogNear: 68,
+      fogFar: 210,
+      fov: 42,
+    })
+
+    // 2. 建立陽光湖畔木碼頭與 1～8 套立體釣具組
+    this.scene3d = buildQuickFishingScene(this.ctx.players, this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+
+    // 太陽陰影對焦碼頭中央
+    this.engine.sun.position.set(18, 34, 20)
+    this.engine.sun.target.position.copy(this.scene3d.boundsCenter)
+
+    // 3. 3D 粒子系統（水花、星光、彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 4. 建立 1～8 隻 Low Poly 3D 動物選手（排排站於木碼頭邊緣面向湖面）
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      const rig = this.scene3d.anglers.get(p.id)
+      if (rig) {
+        ch.root.position.copy(rig.charHome)
+      }
+      ch.setFacing(0) // 面向 +Z（面向湖面、浮標與鏡頭）
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+    })
+
+    // 5. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 初始相機設於開場運鏡起點
+    this.camPos.copy(this.scene3d.introCamPos)
+    this.camLook.copy(this.scene3d.introCamLook)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    this.engine.render()
+    this.renderHud()
+
+    // 賽前預覽運鏡與角色呼吸動畫
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.syncAnglers(dt, this.preTime)
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
     this.started = true
     this.logic.start(this.ctx.gameTime())
     this.now = this.ctx.gameTime()
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(124)
     this.sendWaitPrompt()
   }
 
@@ -67,47 +166,234 @@ class QuickFishing implements MiniGame {
   }
 
   onPlayerInput(input: PlayerInput) {
-    if (!this.started || input.inputType !== 'press') return
+    if (!this.started || this.podiumStartAt !== null || input.inputType !== 'press') return
     const id = input.playerId
     const out = this.logic.press(id, this.ctx.inputTime(input))
+    const rig = this.scene3d.anglers.get(id)
+
     if (out === 'early') {
       this.ctx.audio.fail()
+      this.actionMarks.set(id, { kind: 'early', at: this.now })
+      if (rig) {
+        rig.earlyBounce = 1
+        rig.rodTargetPitch = -1.08
+        this.scene3d.triggerSplash(rig, 2, 2.8)
+        this.particles.spawnSparks(rig.bobberBasePos.x, 0.35, rig.bobberBasePos.z, 0xff6b6b, 8)
+        this.particles.spawnDust(rig.bobberBasePos.x, 0.2, rig.bobberBasePos.z, 4)
+      }
       this.phone.queue({ prompt: '太早了！魚被嚇跑了 💨', locked: true }, [id])
     } else if (out === 'caught') {
       this.ctx.audio.hit()
-      this.catchAt.set(id, this.now)
-      this.phone.queue({ prompt: `🐟 釣到了！${this.logic.entries.get(id)!.reaction} ms`, locked: true }, [id])
+      this.ctx.audio.score()
+      const reaction = this.logic.entries.get(id)!.reaction ?? 500
+      this.actionMarks.set(id, { kind: 'caught', at: this.now })
+      if (rig) {
+        rig.rodTargetPitch = -1.18
+        const tier = this.pickFishTier(reaction)
+        this.scene3d.startFishJump(rig, tier)
+        this.scene3d.triggerSplash(rig, 2, 3.8)
+        this.particles.spawnSparks(rig.bobberBasePos.x, 0.45, rig.bobberBasePos.z, 0x7dd3fc, 10)
+        this.particles.spawnSparks(
+          rig.bobberBasePos.x,
+          0.9,
+          rig.bobberBasePos.z,
+          tier === 'legend' || tier === 'gold' ? 0xfacc15 : 0xfde047,
+          tier === 'legend' ? 16 : 9,
+        )
+      }
+      this.phone.queue({ prompt: `🐟 釣到了！${reaction} ms`, locked: true }, [id])
     } else if (out === 'late') {
       this.phone.queue({ prompt: '太慢了，魚溜走了…', locked: true }, [id])
     }
   }
 
-  update(_dt: number, now: number) {
+  private pickFishTier(reactionMs: number): FishTier {
+    if (reactionMs <= 230) return 'legend'
+    if (reactionMs <= 340) return 'gold'
+    if (reactionMs <= 520) return 'big'
+    return 'common'
+  }
+
+  update(dt: number, now: number) {
     this.now = now
-    if (this.started) {
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(safeDt, now)
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.ctx.end()
+      }
+    } else if (this.started) {
       const ev = this.logic.tick(now, this.ctx.now())
       if (ev === 'bite') {
         this.ctx.audio.beep(1320, 0.12, 'square', 0.35)
         this.ctx.audio.whoosh()
         const waiting = [...this.logic.entries].filter(([, e]) => e.status === 'none').map(([id]) => id)
-        if (waiting.length) this.phone.queue({ prompt: '！！ 拉竿！', locked: false }, waiting)
+        if (waiting.length) {
+          this.phone.queue({ prompt: '！！ 拉竿！', locked: false }, waiting)
+          waiting.forEach((id) => {
+            const rig = this.scene3d.anglers.get(id)
+            if (rig) {
+              this.scene3d.triggerSplash(rig, 2, 3.4)
+              this.particles.spawnSparks(rig.bobberBasePos.x, 0.25, rig.bobberBasePos.z, 0xbae6fd, 7)
+            }
+          })
+        }
       } else if (ev === 'result') {
         if (this.logic.fastest()) this.ctx.audio.success()
         else this.ctx.audio.fail()
         this.logic.entries.forEach((e, id) => {
           const t = this.logic.totals.get(id)!
-          this.phone.queue({ prompt: `第 ${this.logic.round + 1} 輪：${this.entryLabel(e)}`, locked: true, score: `${t.points} 分` }, [id])
+          this.phone.queue(
+            { prompt: `第 ${this.logic.round + 1} 輪：${this.entryLabel(e)}`, locked: true, score: `${t.points} 分` },
+            [id],
+          )
         })
       } else if (ev === 'next') {
-        this.catchAt.clear()
+        this.actionMarks.clear()
+        this.scene3d.anglers.forEach((rig) => {
+          this.scene3d.resetFish(rig)
+          rig.rodTargetPitch = -0.34
+          rig.earlyBounce = 0
+        })
         this.sendWaitPrompt()
       } else if (ev === 'done') {
         this.phone.queue({ prompt: '收竿！看看誰釣最多 🎣', locked: true })
-        this.ctx.end()
+        this.phone.flush(this.ctx.now())
+        this.enterPodium(now)
       }
-      this.phone.flush(this.ctx.now())
+      if (this.podiumStartAt === null) {
+        this.phone.flush(this.ctx.now())
+        this.syncAnglers(safeDt, now)
+        this.scene3d.updateAmbient(safeDt, now)
+        this.updatePlayCamera(safeDt)
+        this.chars.forEach((ch) => ch.update(safeDt))
+        this.particles.update(safeDt)
+      }
+    } else {
+      this.syncAnglers(0, 0)
+      this.scene3d.updateAmbient(0, 0)
+      this.chars.forEach((ch) => ch.update(0))
     }
-    this.render()
+
+    this.engine.render()
+    this.renderHud()
+  }
+
+  private syncAnglers(dt: number, t: number) {
+    const phase = this.logic.phase
+    const lerpK = Math.min(1, dt * 11)
+
+    this.ctx.players.forEach((p, idx) => {
+      const rig = this.scene3d.anglers.get(p.id)
+      const ch = this.chars.get(p.id)
+      const entry = this.logic.entries.get(p.id)
+      if (!rig || !ch || !entry) return
+
+      const mark = this.actionMarks.get(p.id)
+      const isBiting = this.started && phase === 'bite' && entry.status === 'none'
+
+      // 1. 浮標動態（平時輕輕漂浮、咬鉤時劇烈下沉跳動、太早按時彈空）
+      let bobY = 0.06 + Math.sin(t * 2.6 + idx * 1.3) * 0.065
+      let bobTilt = Math.sin(t * 2.1 + idx) * 0.08
+      if (isBiting) {
+        bobY = -0.18 + Math.sin(t * 36 + idx) * 0.16
+        bobTilt = Math.sin(t * 42 + idx) * 0.35
+      } else if (rig.earlyBounce > 0) {
+        rig.earlyBounce = Math.max(0, rig.earlyBounce - dt * 1.9)
+        bobY = 0.06 + Math.sin(rig.earlyBounce * Math.PI) * 1.45
+        bobTilt = rig.earlyBounce * 1.4
+      } else if (entry.status === 'caught') {
+        bobY = 0.25 + Math.sin(t * 6 + idx) * 0.05
+      }
+      rig.bobberGroup.position.set(rig.bobberBasePos.x, bobY, rig.bobberBasePos.z)
+      rig.bobberGroup.rotation.z = bobTilt
+
+      // 2. 3D 驚嘆號標記（咬鉤且尚未拉竿時彈出）
+      rig.alertGroup.visible = isBiting
+      if (isBiting) {
+        const pulse = 1 + Math.sin(t * 24) * 0.16
+        rig.alertGroup.scale.setScalar(pulse)
+        rig.alertGroup.position.y = 1.42 + Math.abs(Math.sin(t * 14)) * 0.28
+        rig.alertGroup.rotation.y = Math.sin(t * 8) * 0.25
+      }
+
+      // 3. 釣竿仰角與抖動
+      let targetPitch = -0.34 + Math.sin(t * 1.8 + idx) * 0.03
+      if (isBiting) {
+        targetPitch = -0.22 + Math.sin(t * 34) * 0.08
+      } else if (entry.status === 'caught') {
+        targetPitch = -1.08
+      } else if (entry.status === 'early') {
+        targetPitch = rig.earlyBounce > 0.3 ? -0.96 : -0.45
+      }
+      rig.rodTargetPitch = targetPitch
+      rig.rodPitch = THREE.MathUtils.lerp(rig.rodPitch, rig.rodTargetPitch, lerpK || 1)
+      rig.rodPivot.rotation.x = rig.rodPitch
+
+      // 4. 更新釣線
+      this.scene3d.updateLine(rig, isBiting || entry.status === 'caught')
+
+      // 5. 3D 動物角色動畫
+      if (!this.started) {
+        ch.setAnimation('idle', 1)
+      } else if (entry.status === 'caught') {
+        const age = mark ? this.now - mark.at : 1
+        if (age < 0.32) ch.setAnimation('swing', 1.65)
+        else ch.setAnimation('victory', 1.15)
+      } else if (entry.status === 'early') {
+        const age = mark ? this.now - mark.at : 1
+        if (age < 0.24) ch.setAnimation('swing', 1.4)
+        else if (age < 0.72) ch.setAnimation('hit', 1.2)
+        else ch.setAnimation('lose', 1)
+      } else if (entry.status === 'miss') {
+        ch.setAnimation('lose', 1)
+      } else if (isBiting) {
+        ch.setAnimation('idle', 2.2)
+      } else {
+        ch.setAnimation('idle', 1)
+      }
+    })
+  }
+
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+
+    // 隱藏碼頭上的魚與驚嘆號
+    this.scene3d.anglers.forEach((rig) => {
+      rig.alertGroup.visible = false
+      this.scene3d.resetFish(rig)
+    })
+
+    const ranks = this.currentRanks()
+    this.scene3d.podium.placeCharacters(ranks, this.chars, this.particles)
+
+    const pOrigin = this.scene3d.podium.group.position
+    this.engine.sun.position.set(pOrigin.x + 16, 30, pOrigin.z + 18)
+    this.engine.sun.target.position.copy(pOrigin)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.2)
+    const ease = 1 - Math.pow(1 - p, 3)
+    this.camPos.lerpVectors(this.scene3d.introCamPos, this.scene3d.camPos, ease)
+    this.camLook.lerpVectors(this.scene3d.introCamLook, this.scene3d.camLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const k = Math.min(1, dt * 6)
+    this.camPos.lerp(this.scene3d.camPos, k)
+    this.camLook.lerp(this.scene3d.camLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
   }
 
   private entryLabel(e: Entry) {
@@ -116,140 +402,129 @@ class QuickFishing implements MiniGame {
     return '沒釣到'
   }
 
-  private render() {
-    const { g } = this.c
+  private currentRanks(): three.RankItem[] {
+    const shortDetails: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const t = this.logic.totals.get(p.id)
+      if (!t) return
+      shortDetails[p.id] = `${t.points}分 🐟${t.fish}`
+    })
+    return three.rankByScores(this.ctx.players, this.logic.scores(), shortDetails)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = this.currentRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '快手釣魚頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
     const t = this.now
     const phase = this.logic.phase
-    // 天空
-    draw.clear(g, '#7fd8ff', '#bdeeff')
-    g.fillStyle = '#fff6a8'
-    g.beginPath()
-    g.arc(1700, 190, 70, 0, Math.PI * 2)
-    g.fill()
-    // 水面
-    const waterTop = 500
-    const grad = g.createLinearGradient(0, waterTop, 0, draw.H)
-    grad.addColorStop(0, '#2fb6e8')
-    grad.addColorStop(1, '#1257a6')
-    g.fillStyle = grad
-    g.fillRect(0, waterTop, draw.W, draw.H - waterTop)
-    g.strokeStyle = 'rgba(255,255,255,0.35)'
-    g.lineWidth = 4
-    for (let row = 0; row < 6; row++) {
-      const y = waterTop + 40 + row * 95
-      g.beginPath()
-      for (let x = 0; x <= draw.W; x += 40) {
-        const yy = y + Math.sin(x / 90 + t * 1.6 + row) * 8
-        if (x === 0) g.moveTo(x, yy)
-        else g.lineTo(x, yy)
-      }
-      g.stroke()
-    }
-    // 碼頭
-    draw.roundRect(g, -20, waterTop - 40, draw.W + 40, 46, 8, '#a8693a', '#7a4620', 4)
 
-    draw.timerBar(g, this.ctx.duration - t, this.ctx.duration)
+    // 頂部倒數條
+    draw.timerBar(g, Math.max(0, this.ctx.duration - t), this.ctx.duration)
+
+    // 左上輪次膠囊（y >= 86，避開左上角主持人標題）
     const roundNo = Math.min(this.logic.round + 1, ROUNDS)
-    draw.text(g, `第 ${roundNo} / ${ROUNDS} 輪`, 40, 46, 38, '#0d3b66', 'left')
+    draw.roundRect(g, 32, 92, 232, 52, 26, 'rgba(15, 23, 42, 0.78)', '#38bdf8', 3)
+    draw.text(g, `第 ${roundNo} / ${ROUNDS} 輪`, 148, 118, 28, '#f8fafc')
 
-    // 中央大字
-    if (phase === 'bite') {
-      const pulse = 1 + Math.sin((t - this.logic.phaseStart) * 30) * 0.06
-      draw.text(g, '！', 960, 250, 230 * pulse, '#ff3b3b', 'center', 900)
-    } else if (phase === 'wait' && this.started) {
-      draw.text(g, '嘘…等魚上鉤', 960, 240, 64, 'rgba(13,59,102,0.75)')
-    } else if (phase === 'result' || phase === 'done') {
+    // 中央上方狀態橫幅（位於天空區，不遮擋動物與浮標）
+    if (!this.started) {
+      draw.roundRect(g, 660, 102, 600, 66, 33, 'rgba(15, 23, 42, 0.78)', '#38bdf8', 4)
+      draw.text(g, '盯緊浮標，看到「！」再拉竿', 960, 135, 34, '#ffffff')
+    } else if (phase === 'wait') {
+      draw.roundRect(g, 710, 102, 500, 64, 32, 'rgba(15, 23, 42, 0.74)', 'rgba(255,255,255,0.45)', 3)
+      draw.text(g, '噓…靜待魚兒上鉤', 960, 134, 34, '#e0f2fe')
+    } else if (phase === 'bite') {
+      const pulse = 1 + Math.sin((t - this.logic.phaseStart) * 28) * 0.08
+      const left = Math.max(0, WINDOW_MS / 1000 - (t - this.logic.phaseStart))
+      draw.roundRect(g, 735, 92, 450, 92, 46, 'rgba(220, 38, 38, 0.92)', '#fef08a', 5)
+      draw.text(g, `！拉竿！ ${left.toFixed(1)}s`, 960, 138, Math.round(46 * pulse), '#ffffff', 'center', 900)
+    } else if (phase === 'result') {
       const f = this.logic.fastest()
       const p = f && this.ctx.player(f.id)
-      draw.roundRect(g, 520, 170, 880, 150, 30, 'rgba(255,255,255,0.85)', '#ffc12e', 6)
-      if (p) draw.text(g, `⚡ 最快：${p.name}　${f!.reaction} ms`, 960, 245, 60, '#0d3b66')
-      else draw.text(g, '這一輪沒人釣到魚', 960, 245, 60, '#0d3b66')
-    } else if (!this.started) {
-      draw.text(g, '看到「！」再拉竿', 960, 240, 64, 'rgba(13,59,102,0.75)')
+      draw.roundRect(g, 580, 96, 760, 76, 38, 'rgba(15, 23, 42, 0.84)', '#facc15', 5)
+      if (p) draw.text(g, `⚡ 最快：${p.name}　${f!.reaction} ms`, 960, 134, 40, '#fde047')
+      else draw.text(g, '這一輪沒人釣到魚 💨', 960, 134, 38, '#f8fafc')
     }
 
-    // 每位玩家一根釣竿（平行欄位）
-    const n = this.ctx.players.length
-    const colW = draw.W / n
-    const size = Math.min(48, colW * 0.2)
-    this.ctx.players.forEach((p, i) => {
-      const cx = colW * i + colW / 2
-      const e = this.logic.entries.get(p.id)!
-      const total = this.logic.totals.get(p.id)!
-      // 人
-      const ay = waterTop - 40 - size
-      draw.avatar(g, p, cx - colW * 0.18, ay, size)
-      // 釣竿與線
-      const tipX = cx + colW * 0.22
-      const tipY = waterTop - 170
-      g.strokeStyle = '#6b3d14'
-      g.lineWidth = 8
-      g.lineCap = 'round'
-      g.beginPath()
-      g.moveTo(cx - colW * 0.18 + size * 0.6, ay)
-      g.lineTo(tipX, tipY)
-      g.stroke()
-      // 浮標
-      const bobX = tipX
-      let bobY = 700 + Math.sin(t * 2.4 + i * 1.3) * 6
-      if (phase === 'bite' && e.status === 'none') bobY += 22 + Math.sin(t * 40) * 10
-      g.strokeStyle = 'rgba(255,255,255,0.9)'
-      g.lineWidth = 2
-      g.beginPath()
-      g.moveTo(tipX, tipY)
-      g.lineTo(bobX, bobY - 22)
-      g.stroke()
-      g.fillStyle = '#ffffff'
-      g.beginPath()
-      g.arc(bobX, bobY, 20, 0, Math.PI)
-      g.fill()
-      g.fillStyle = '#ff4d4d'
-      g.beginPath()
-      g.arc(bobX, bobY, 20, Math.PI, Math.PI * 2)
-      g.fill()
-      if (phase === 'bite' && e.status === 'none') draw.text(g, '！', bobX, bobY - 80, 72, '#ff3b3b', 'center', 900)
-      // 釣到的魚跳出水面
-      const caughtAt = this.catchAt.get(p.id)
-      if (e.status === 'caught' && caughtAt !== undefined) {
-        const k = Math.min(1, (t - caughtAt) / 0.5)
-        draw.text(g, '🐟', bobX, bobY - 30 - Math.sin(k * Math.PI * 0.85) * 160 - k * 40, 80)
-      }
-      // 名字
-      draw.text(g, p.name, cx, waterTop + 40, Math.min(34, colW * 0.13), '#fff')
-      // 本輪狀態
+    // 投影各玩家浮標位置，顯示本輪即時結果小氣泡（僅於有狀態時顯示）
+    this.engine.camera.updateMatrixWorld()
+    const compact = this.ctx.players.length >= 6
+    this.ctx.players.forEach((p) => {
+      const e = this.logic.entries.get(p.id)
+      const rig = this.scene3d.anglers.get(p.id)
+      if (!e || !rig || e.status === 'none') return
+
       let label = ''
-      let color = '#fff'
+      let bg = 'rgba(15, 23, 42, 0.84)'
+      let border = p.hex
+      let textColor = '#ffffff'
       if (e.status === 'early') {
         label = '太早了 💨'
-        color = '#ffd1d1'
+        bg = 'rgba(153, 27, 27, 0.88)'
+        border = '#fca5a5'
+        textColor = '#fee2e2'
       } else if (e.status === 'caught') {
-        label = phase === 'bite' ? `${e.reaction} ms` : `${e.reaction} ms +${e.points}`
-        color = '#fff3a0'
-      } else if (e.status === 'miss') label = '沒釣到'
-      if (label) draw.text(g, label, cx, 830, Math.min(40, colW * 0.15), color)
-      // 總分
-      draw.roundRect(g, cx - colW * 0.4, 930, colW * 0.8, 100, 22, p.hex)
-      draw.text(g, `${total.points} 分`, cx, 966, Math.min(44, colW * 0.17), '#fff')
-      draw.text(g, `🐟 × ${total.fish}`, cx, 1006, Math.min(28, colW * 0.12), 'rgba(255,255,255,0.9)')
+        label = phase === 'bite' ? `${e.reaction}ms` : `${e.reaction}ms +${e.points}`
+        bg = 'rgba(20, 83, 45, 0.9)'
+        border = '#facc15'
+        textColor = '#fef08a'
+      } else if (e.status === 'miss') {
+        label = '沒釣到'
+        bg = 'rgba(51, 65, 85, 0.85)'
+        border = '#94a3b8'
+        textColor = '#e2e8f0'
+      }
+      if (!label) return
+
+      this.projVec.set(rig.bobberBasePos.x, 0.55, rig.bobberBasePos.z).project(this.engine.camera)
+      if (this.projVec.z > 1) return
+      const sx = Math.max(120, Math.min(width - 120, (this.projVec.x * 0.5 + 0.5) * width))
+      const sy = Math.max(240, Math.min(height - 140, (-this.projVec.y * 0.5 + 0.5) * height + 36))
+      const bw = compact ? 156 : 196
+      const bh = 44
+      draw.roundRect(g, sx - bw / 2, sy - bh / 2, bw, bh, 22, bg, border, 3)
+      draw.text(g, label, sx, sy, compact ? 22 : 25, textColor)
     })
-    if (phase === 'bite') {
-      const left = Math.max(0, WINDOW_MS / 1000 - (t - this.logic.phaseStart))
-      draw.text(g, `${left.toFixed(1)} 秒內拉竿！`, 960, 400, 40, '#d62828')
+
+    // 底部即時排名膠囊條（2～8 人緊湊防重疊）
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) {
+      this.ctx.audio.resumeBgm()
     }
   }
 
-  pause() {}
-  resume() {}
   onPlayerDisconnected() {
     // 單鍵反應遊戲沒有連續狀態；斷線的人這輪就是沒釣到
   }
 
   getResult() {
-    if (!this.logic.isOver()) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
