@@ -1359,7 +1359,7 @@
       "difficulty": "easy",
       "mechanic": "在正確時機跳躍或滑行通過障礙",
       "scaling": "平行跑道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "069-mini-triathlon",
