@@ -1319,7 +1319,7 @@
       "difficulty": "normal",
       "mechanic": "操控雪橇滑下坡，停在越靠近崖邊越好",
       "scaling": "平行雪道",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "067-kart-dash",
