@@ -1,0 +1,50 @@
+name: web-party-games
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    image: web-party-games:latest
+    container_name: web-party-games
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: "8082"
+      ENV: ${ENV:?ENV is required}
+      FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL is required}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required}
+      MAX_PLAYERS_PER_ROOM: ${MAX_PLAYERS_PER_ROOM:-8}
+      ROOM_ID_LENGTH: ${ROOM_ID_LENGTH:-6}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  proxy:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.nginx
+    image: web-party-games-proxy:latest
+    container_name: web-party-games-proxy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  default:
+    ipam:
+      config:
+        # This server has exhausted Docker's automatic address pools.
+        - subnet: 10.250.11.0/24

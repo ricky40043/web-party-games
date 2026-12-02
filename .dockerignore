@@ -1,0 +1,10 @@
+.git
+.env
+**/.env
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+backend/main
+backend/static
+*.log
