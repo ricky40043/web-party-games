@@ -1,18 +1,27 @@
 # Web Party Games 交接進度紀錄（給所有協作 AI）
 
-> 最後更新：2026-12-02 17:44 (Asia/Taipei)  
+> 最後更新：2026-12-02 22:17 (Asia/Taipei)  
 > 所在分支：`main`（已推送至 `origin/main`：`https://github.com/ricky40043/web-party-games.git`）
 
-## 目前總進度：**112 / 112 款功能版完成**，**Three.js Low Poly 3D 全面美術重構進度：`001` + P1 全部 22 款（`037`–`058`）已完成** 🎉
+## 目前總進度：**112 / 112 款功能版完成**，**Three.js Low Poly 3D 全面美術重構進度：P0 全部 36 款（`001`–`036`）+ P1 全部 22 款（`037`–`058`）共 58 款已完成** 🎉
 
 | Tier | 範圍 | 功能版狀態 | 3D 美術重構狀態 |
 |---|---|---|---|
-| P0 | `001`–`036`（36 款） | ✅ 36 / 36 完成 | 🚧 1 / 36（`001-mash-sprint` 已驗收） |
+| P0 | `001`–`036`（36 款） | ✅ 36 / 36 完成 | ✅ **36 / 36 全部完成並通過視覺抽驗** |
 | P1 | `037`–`058`（22 款） | ✅ 22 / 22 完成 | ✅ **22 / 22 全部完成並通過視覺抽驗** |
-| P2 | `059`–`082`（24 款） | ✅ 24 / 24 完成 | ⏳ 待升級 |
+| P2 | `059`–`082`（24 款） | ✅ 24 / 24 完成 | ⏳ 進行中／待升級 |
 | P3 | `083`–`112`（30 款） | ✅ 30 / 30 完成 | ⏳ 待升級 |
 
 ## Three.js Low Poly 3D 重構紀錄（2026-12-02）
+- **P0 全部 36 款（`001`–`036`）全面 3D 升級**：
+  - `5c78944`：`001-mash-sprint`（3D 動物田徑競賽，2/4/6/8 人視覺驗收通過）
+  - `622865c` 第 1 批：`002-quick-fishing`、`003-mining-race`、`004-robo-arm`、`005-hammer-nails`、`006-power-generator`、`007-cliff-stop`
+  - `315eaac` 第 2 批：`008-observation-test`、`009-spot-difference`、`010-quick-quiz`、`011-balloon-pump`、`012-quick-draw`、`013-lumber-chop`
+  - `e1a03d5` 第 3 批：`014-pancake-flip`、`015-rowing-race`、`016-tower-stack`、`017-red-light`、`018-beat-drummer`、`019-kitchen-rhythm`
+  - `2ea4c78` 第 4 批：`020-copy-clap`、`021-soda-shake`、`022-snowball-roll`、`023-stopwatch`、`024-flash-count`、`025-memory-lights`
+  - `87571c5` 第 5 批：`026-jump-rope`、`027-whack-mole`、`028-basket-shot`、`029-dart-throw`、`030-firework`、`031-radish-pull`
+  - `4b6c7c4` 第 6 批：`032-hot-potato`、`033-dance-copy`、`034-conductor`、`035-hotdog-catch`、`036-sandwich-stack`
+  - **Playwright WebGL 實機視覺抽驗**（SwiftShader WebGL）：抽驗 6 款代表性 P0 遊戲（`002`、`007`、`012`、`021`、`027`（8人）、`032`），全部 0 console/page error、無 HUD 重疊或破圖。
 - **共用 3D 引擎、角色與大廳基礎升級**：
   - `5c78944`：導入 `three` + `frontend/src/sdk/three/{engine.ts,characters.ts,particles.ts}`（12 種原創動物角色 + 9 種骨骼動畫）、Web Audio 原創 BGM 與音量控制、`001-mash-sprint` 3D 動物田徑競賽（2/4/6/8 人視覺驗收通過）。
   - `535b54b`、`b98559d`：4 碼純數字房號、重做 `HomeView.vue` / `JoinView.vue`（含 `jsqr` 相機掃碼 `QrScanner.vue`）、退出確認與電腦版 `PlayerLobby.vue` 置中卡片修正。
