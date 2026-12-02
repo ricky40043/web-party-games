@@ -1239,7 +1239,7 @@
       "difficulty": "normal",
       "mechanic": "地板輪流變燙，跳到安全格子上",
       "scaling": "共用場地",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "063-falling-floor",
