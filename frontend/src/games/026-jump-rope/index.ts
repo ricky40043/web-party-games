@@ -1,32 +1,122 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { AIR, JumpRopeLogic } from './logic'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
+import { AIR, JumpRopeLogic, START_INTERVAL } from './logic'
+import { buildJumpRopeScene, type JumpRopeSceneRefs } from './scene3d'
 
-const HAND_Y = 600
-const FEET_Y = 880
-const LEFT_X = 210
-const RIGHT_X = 1710
+const PODIUM_SEC = 3.0
 
 class JumpRope implements MiniGame {
   private logic!: JumpRopeLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private stage3d!: JumpRopeSceneRefs
+  private podium!: three.PodiumRig
+  private particles!: three.ParticleSystem
+  private chars = new Map<string, three.PartyCharacter>()
+  private playerIndex = new Map<string, number>()
+  private hud!: Canvas2D
+
   private now = 0
   private zeroMs = 0
+  private started = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+
   private lastBeatIdx = 0
   private halfCued = -1
   private trippedAt = new Map<string, number>()
+  private podiumStartAt: number | null = null
+  private podiumRanks: three.RankItem[] = []
+
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new JumpRopeLogic(
-      this.ctx.players.map((p) => p.id),
-      this.ctx.duration,
+    const ids = this.ctx.players.map((p) => p.id)
+    this.logic = new JumpRopeLogic(ids, this.ctx.duration)
+
+    // 1. 建立 Three.js Low Poly 3D 引擎（陽光校園藍天）
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x2563eb,
+      skyBottom: 0xbae6fd,
+      fogColor: 0xcbeafe,
+      fogNear: 65,
+      fogFar: 185,
+      fov: 42,
+    })
+
+    // 2. 建立 3D 陽光校園大操場跳長繩舞台
+    this.stage3d = buildJumpRopeScene(
+      this.ctx.players.length,
+      this.ctx.players.map((p) => p.hex),
+      this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
+    this.engine.scene.add(this.stage3d.root)
+
+    // 3. 建立 3D 頒獎台（置於操場後方遠處，平時隱藏）
+    this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, -72))
+    this.engine.scene.add(this.podium.group)
+
+    // 4. 建立 3D 粒子系統（煙塵、彩紙、星光火花）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 5. 建立 1～8 隻 3D 動物選手一字排開站在長繩正下方（面向 +Z 鏡頭）
+    this.ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      ch.root.position.set(this.stage3d.playerX[i] ?? 0, 0, 0)
+      ch.setFacing(0)
+      ch.setAnimation('idle', 1)
+      this.engine.scene.add(ch.root)
+      this.chars.set(p.id, ch)
+      this.playerIndex.set(p.id, i)
+    })
+
+    // 6. 建立透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 初始預覽鏡頭位置
+    const span = this.stage3d.halfSpan
+    this.camPos.set(-span * 0.42, 7.6 + span * 0.28, 14.5 + span * 1.15)
+    this.camLook.set(0, 1.85, 0)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 賽前倒數預覽運鏡與角色呼吸動畫
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.stage3d.updateAmbient(dt, this.preTime)
+      // 賽前長繩在頭頂微幅晃動預備
+      this.stage3d.updateRope(0.5 + Math.sin(this.preTime * 2.2) * 0.04, false)
+      this.updateIntroCamera(dt)
+      this.chars.forEach((ch) => ch.update(dt))
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
     this.zeroMs = this.ctx.now() - this.ctx.gameTime() * 1000
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(138)
     this.ctx.sendToPlayers({ prompt: '繩子甩到腳下時按「跳」！太早太晚都會絆倒', locked: false, score: '跳過 0 下' })
   }
 
@@ -36,190 +126,283 @@ class JumpRope implements MiniGame {
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'press') return
-    this.logic.press(input.playerId, this.gameTimeOf(input), this.now)
+    if (this.podiumStartAt !== null) return
+    const jumped = this.logic.press(input.playerId, this.gameTimeOf(input), this.now)
+    if (!jumped) return
+
+    // 起跳特效：腳下起跳環擴張 + 星光粒子 + 清脆跳躍音效
+    const idx = this.playerIndex.get(input.playerId)
+    if (idx !== undefined) {
+      this.stage3d.triggerJumpRing(idx)
+      const px = this.stage3d.playerX[idx] ?? 0
+      const hex = new THREE.Color(this.ctx.player(input.playerId)?.hex ?? '#facc15').getHex()
+      this.particles.spawnSparks(px, 0.25, 0, hex, 6)
+    }
+    this.ctx.audio.beep(540, 0.06, 'sine', 0.065)
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     this.zeroMs = this.ctx.now() - now * 1000
-    const over = this.logic.isOver(now)
-    if (!over) {
-      // 節拍提示音：繩子過頭頂「預備」、甩到腳下「啪」
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    if (this.podiumStartAt !== null) {
+      // 3D 頒獎台演出階段（持續 3.0 秒）
+      const elapsed = now - this.podiumStartAt
+      this.stage3d.updateAmbient(safeDt, now)
+      this.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.ctx.end()
+      }
+      this.engine.render()
+      this.renderHud()
+      return
+    }
+
+    const overBefore = this.logic.isOver(now)
+    if (this.started && !overBefore) {
+      // 節拍音效與最低點掃地煙塵火花
       const { index, phase } = this.logic.ropePhase(now)
       if (index > this.lastBeatIdx) {
         this.lastBeatIdx = index
-        this.ctx.audio.beep(330, 0.07, 'square', 0.09)
+        this.ctx.audio.beep(260, 0.075, 'triangle', 0.11)
+        // 長繩掃過地面激起煙塵與白金火花
+        const sparkCount = Math.min(5, Math.max(3, Math.ceil(this.stage3d.halfSpan / 2.2)))
+        for (let k = 0; k < sparkCount; k++) {
+          const u = sparkCount === 1 ? 0.5 : k / (sparkCount - 1)
+          const sx = THREE.MathUtils.lerp(-this.stage3d.halfSpan * 0.72, this.stage3d.halfSpan * 0.72, u)
+          this.particles.spawnDust(sx, 0.06, 0, 2)
+          this.particles.spawnSparks(sx, 0.14, 0, 0xfef08a, 3)
+        }
       }
       if (phase >= 0.5 && this.halfCued !== index) {
         this.halfCued = index
-        this.ctx.audio.beep(880, 0.04, 'sine', 0.05)
+        this.ctx.audio.beep(780, 0.045, 'sine', 0.055)
       }
     }
+
     const resolvedBefore = this.logic.resolved
     const outs = this.logic.update(now)
     outs.forEach((id) => {
       this.trippedAt.set(id, now)
       const j = this.logic.jumpers.get(id)!
+      const idx = this.playerIndex.get(id)
+      if (idx !== undefined) {
+        this.stage3d.setRingOut(idx)
+        const px = this.stage3d.playerX[idx] ?? 0
+        this.particles.spawnDust(px, 0.25, 0, 6)
+        this.particles.spawnSparks(px, 0.9, 0, 0xff3b5c, 14)
+      }
       this.ctx.sendToPlayers({ prompt: `😵 被絆倒了！跳過 ${j.cleared} 下`, locked: true, score: `跳過 ${j.cleared} 下` }, [id])
     })
     if (outs.length) this.ctx.audio.fail()
+
     if (this.logic.resolved > resolvedBefore) {
-      // 每拍最多一次（≥0.6 秒），更新存活者的個人次數
-      this.logic.alive().forEach((id) => {
-        this.ctx.sendToPlayers({ score: `跳過 ${this.logic.jumpers.get(id)!.cleared} 下` }, [id])
+      const aliveIds = this.logic.alive()
+      aliveIds.forEach((id) => {
+        const cleared = this.logic.jumpers.get(id)!.cleared
+        this.ctx.sendToPlayers({ score: `跳過 ${cleared} 下` }, [id])
+        const idx = this.playerIndex.get(id)
+        if (idx !== undefined) {
+          const px = this.stage3d.playerX[idx] ?? 0
+          this.particles.spawnSparks(px, 2.55, 0, 0xfacc15, 6)
+        }
       })
+      if (aliveIds.length > 0 && outs.length === 0) {
+        this.ctx.audio.score()
+      }
     }
-    if (this.logic.isOver(now)) this.ctx.end()
-    this.render()
-  }
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#7fd8ff', '#c9f2ff')
-    // 草地與操場線
-    g.fillStyle = '#5cc26a'
-    g.fillRect(0, 760, 1920, 320)
-    g.fillStyle = 'rgba(255,255,255,0.5)'
-    g.fillRect(0, 960, 1920, 8)
-    // 太陽
-    g.beginPath()
-    g.arc(1740, 170, 70, 0, Math.PI * 2)
-    g.fillStyle = '#ffd84d'
-    g.fill()
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.text(g, '跳繩大賽', 40, 47, 40, '#1d3a6b', 'left')
+    // 判斷是否進入 3D 頒獎台
+    if (this.started && this.logic.isOver(now)) {
+      this.enterPodium(now)
+      this.engine.render()
+      this.renderHud()
+      return
+    }
 
-    const over = this.logic.isOver(this.now)
-    const { phase } = this.logic.ropePhase(this.now)
-    const c = Math.cos(phase * Math.PI * 2)
-    const back = Math.sin(phase * Math.PI * 2) > 0
+    // 更新 3D 場景、彩虹長繩與動物角色動作
+    const { phase } = this.logic.ropePhase(now)
+    this.stage3d.updateRope(this.started ? phase : 0.5, this.started)
+    this.stage3d.updateAmbient(safeDt, now)
+    this.stage3d.updateJumpRings(safeDt)
 
-    // 甩繩的兩個人（甩繩角色手部隨繩子轉）
-    this.drawTurner(LEFT_X - 70, phase, false)
-    this.drawTurner(RIGHT_X + 70, phase, true)
-
-    if (back && !over) this.drawRope(c, true)
-
-    const n = this.ctx.players.length
-    const span = RIGHT_X - LEFT_X - 220
-    const gap = span / Math.max(1, n)
-    const r = Math.min(56, gap * 0.32)
     this.ctx.players.forEach((p, i) => {
-      const x = LEFT_X + 110 + gap * (i + 0.5)
-      const j = this.logic.jumpers.get(p.id)!
-      const out = j.outAt !== null
-      let lift = 0
-      if (!out) {
-        const air = this.now - j.lastJump
-        if (air >= 0 && air < AIR) lift = Math.sin((air / AIR) * Math.PI) * 120
+      const ch = this.chars.get(p.id)
+      const j = this.logic.jumpers.get(p.id)
+      if (!ch || !j) return
+      const baseX = this.stage3d.playerX[i] ?? 0
+
+      if (j.outAt !== null) {
+        // 被絆倒：向後方翻滾彈開出局並落地
+        const tripped = this.trippedAt.get(p.id) ?? now
+        const age = Math.max(0, now - tripped)
+        const t = Math.min(1, age / 0.55)
+        const side = i % 2 === 0 ? -1 : 1
+        ch.root.position.set(baseX + side * t * 0.45, Math.sin(t * Math.PI) * 1.15, -t * 2.35)
+        ch.root.rotation.set(-t * 1.25, 0, side * t * 0.42)
+        ch.setAnimation(age < 0.32 ? 'hit' : 'fall', 1.1)
+      } else {
+        const air = now - j.lastJump
+        ch.root.rotation.set(0, 0, 0)
+        if (air >= 0 && air < AIR) {
+          const lift = Math.sin((air / AIR) * Math.PI) * 2.05
+          ch.root.position.set(baseX, lift, 0)
+          ch.setAnimation('jump', 1.35)
+        } else {
+          ch.root.position.set(baseX, 0, 0)
+          ch.setAnimation('idle', 1.1)
+        }
       }
-      // 影子
-      g.fillStyle = 'rgba(0,0,0,0.18)'
-      g.beginPath()
-      g.ellipse(x, FEET_Y + 6, r * (1 - lift / 300), 10, 0, 0, Math.PI * 2)
-      g.fill()
-      g.save()
-      if (out) {
-        g.globalAlpha = 0.55
-        g.translate(x, FEET_Y - r)
-        g.rotate(Math.PI / 2.4)
-        g.translate(-x, -(FEET_Y - r))
-      }
-      // 腿
-      g.strokeStyle = '#333'
-      g.lineWidth = 8
-      g.lineCap = 'round'
-      const footY = FEET_Y - lift
-      g.beginPath()
-      g.moveTo(x - r * 0.3, footY - r * 0.9)
-      g.lineTo(x - r * 0.35, footY)
-      g.moveTo(x + r * 0.3, footY - r * 0.9)
-      g.lineTo(x + r * 0.35, footY)
-      g.stroke()
-      draw.avatar(g, p, x, footY - r * 0.9 - r, r)
-      g.restore()
-      if (out) draw.text(g, '💫', x, FEET_Y - r * 3, r, '#000')
-      draw.text(g, p.name, x, FEET_Y + 40, Math.min(30, gap * 0.16), out ? 'rgba(30,50,90,0.5)' : '#1d3a6b')
-      draw.text(g, `${j.cleared}`, x, FEET_Y + 82, 34, out ? 'rgba(30,50,90,0.5)' : '#e2366e', 'center', 900)
+      ch.update(safeDt)
     })
 
-    if (!back && !over) this.drawRope(c, false)
+    if (this.started) {
+      this.updatePlayCamera(safeDt)
+    }
+    this.particles.update(safeDt)
+    this.engine.render()
+    this.renderHud()
+  }
 
-    // 中央資訊
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+
+    // 復原所有角色翻滾旋轉，讓大家精神抖擻站上頒獎台
+    this.chars.forEach((ch) => {
+      ch.root.rotation.set(0, 0, 0)
+    })
+
+    this.podiumRanks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.podium.placeCharacters(this.podiumRanks, this.chars, this.particles)
+  }
+
+  private updateIntroCamera(dt: number) {
+    const span = this.stage3d.halfSpan
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    const startPos = new THREE.Vector3(-span * 0.42, 7.6 + span * 0.28, 14.5 + span * 1.15)
+    const playPos = this.desiredPlayCameraPos()
+    const startLook = new THREE.Vector3(0, 1.85, 0)
+    const playLook = new THREE.Vector3(0, 1.65, 0)
+
+    this.camPos.lerpVectors(startPos, playPos, ease)
+    this.camLook.lerpVectors(startLook, playLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private desiredPlayCameraPos() {
+    const span = this.stage3d.halfSpan
+    // 依選手人數動態縮放，保證左右機械臂柱與全體動物滿版清晰
+    const distZ = 10.6 + span * 1.38
+    const heightY = 4.5 + span * 0.24
+    return new THREE.Vector3(0, heightY, distZ)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const desiredPos = this.desiredPlayCameraPos()
+    const desiredLook = new THREE.Vector3(0, 1.65, 0)
+    const k = Math.min(1, dt * 5.5)
+    this.camPos.lerp(desiredPos, k)
+    this.camLook.lerp(desiredLook, k)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private buildLiveRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    const stats: Record<string, string> = {}
+    this.ctx.players.forEach((p) => {
+      const j = this.logic.jumpers.get(p.id)
+      const cleared = j?.cleared ?? 0
+      stats[p.id] = j?.outAt !== null ? `😵 ${cleared} 下` : `${cleared} 下`
+    })
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '跳繩大賽頒獎典禮', this.ctx.players, this.podiumRanks, width, height)
+      return
+    }
+
+    // 1. 頂部標準倒數條
+    const remaining = Math.max(0, this.ctx.duration - this.now)
+    draw.timerBar(g, remaining, this.ctx.duration)
+
+    // 2. 中央上方狀態膠囊（y >= 86 避免與主持人工具列重疊）
     const alive = this.logic.alive().length
-    draw.roundRect(g, 660, 110, 600, 90, 45, 'rgba(255,255,255,0.75)')
-    draw.text(g, `已甩 ${this.logic.resolved} 圈・還有 ${alive} 人`, 960, 155, 40, '#1d3a6b')
-    if (!over && phase > 0.82) {
-      g.globalAlpha = (phase - 0.82) / 0.18
-      draw.text(g, '跳！', 960, 300, 110, '#ff4d8d', 'center', 900)
-      g.globalAlpha = 1
+    const { phase, interval } = this.logic.ropePhase(this.now)
+    const speedMult = START_INTERVAL / Math.max(0.4, interval)
+    draw.roundRect(g, 610, 92, 700, 66, 33, 'rgba(15, 23, 42, 0.78)', '#fde047', 3.5)
+    draw.text(
+      g,
+      `🪢 已甩 ${this.logic.resolved} 圈 ・ 存活 ${alive} 人 ・ 節奏 ${speedMult.toFixed(1)}x`,
+      960,
+      126,
+      30,
+      '#ffffff',
+    )
+
+    // 3. 起跳瞬間醒目提示（不遮住中央 3D 動物）
+    if (this.started && !this.logic.isOver(this.now) && phase > 0.8) {
+      const a = Math.min(1, (phase - 0.8) / 0.16)
+      g.save()
+      g.globalAlpha = a
+      draw.roundRect(g, 835, 174, 250, 72, 36, 'rgba(255, 77, 141, 0.92)', '#fffbeb', 4)
+      draw.text(g, '跳！', 960, 211, 48, '#ffffff', 'center', 900)
+      g.restore()
     }
-    if (over) {
-      const winners = this.logic.alive()
-      const msg =
-        winners.length === 1 ? `🏆 ${this.ctx.player(winners[0])?.name ?? ''} 撐到最後！` : winners.length ? '⏰ 時間到！' : '全員絆倒！'
-      draw.text(g, msg, 960, 300, 80, '#ff8a00', 'center', 900)
+
+    // 4. 底部即時排名膠囊條（2～8 人緊湊防重疊）
+    three.drawHudRankBar(g, this.ctx.players, this.buildLiveRanks(), width, height)
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) {
+      this.ctx.audio.resumeBgm()
     }
   }
 
-  private drawRope(c: number, behind: boolean) {
-    const { g } = this.c
-    const midY = HAND_Y + c * (FEET_Y + 14 - HAND_Y)
-    const ctrlY = 2 * midY - HAND_Y
-    g.strokeStyle = behind ? 'rgba(200,40,90,0.45)' : '#e02a6e'
-    g.lineWidth = behind ? 8 : 12
-    g.lineCap = 'round'
-    g.beginPath()
-    g.moveTo(LEFT_X, HAND_Y)
-    g.quadraticCurveTo(960, ctrlY, RIGHT_X, HAND_Y)
-    g.stroke()
-  }
-
-  private drawTurner(x: number, phase: number, flip: boolean) {
-    const { g } = this.c
-    const a = phase * Math.PI * 2
-    const handX = (flip ? RIGHT_X : LEFT_X) + Math.sin(a) * 18 * (flip ? -1 : 1)
-    const handY = HAND_Y + Math.cos(a) * 18
-    g.strokeStyle = '#333'
-    g.lineWidth = 10
-    g.lineCap = 'round'
-    g.beginPath()
-    g.moveTo(x, FEET_Y)
-    g.lineTo(x, HAND_Y - 30)
-    g.moveTo(x, HAND_Y - 20)
-    g.lineTo(handX, handY)
-    g.stroke()
-    g.beginPath()
-    g.arc(x, HAND_Y - 80, 46, 0, Math.PI * 2)
-    g.fillStyle = '#ffe0b3'
-    g.fill()
-    g.strokeStyle = '#fff'
-    g.lineWidth = 5
-    g.stroke()
-    draw.text(g, '😄', x, HAND_Y - 78, 54)
-  }
-
-  pause() {}
-  resume() {}
   onPlayerDisconnected() {
     // 單鍵遊戲沒有連續狀態；斷線的人不跳就會在下一拍被絆倒
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
   gameId: '026-jump-rope',
   thumbnail: '🪢',
   instructions: [
-    '大家一起跳同一條大繩，繩子甩到腳下的瞬間按「跳」',
+    '大家一起跳同一條 3D 彩虹大繩，繩子甩到腳下的瞬間按「跳」',
     '太早跳會先落地、太晚跳或沒跳都會被絆倒出局；繩子會越甩越快',
-    '最後留下的人獲勝，比誰跳過的次數最多',
+    '最後留下的人獲勝，比誰跳過的次數最多！',
   ],
   controller: { type: 'single-button', label: '跳！' },
   scoring: { unit: '下' },

@@ -1,22 +1,47 @@
-import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { HOLES, makeMoles, POINTS, WhackMoleLogic, type Mole } from './logic'
+import * as THREE from 'three'
+import {
+  defineGame,
+  draw,
+  three,
+  type Canvas2D,
+  type GameContext,
+  type MiniGame,
+  type PlayerInput,
+} from '@/sdk'
+import { HOLES, makeMoles, POINTS, WhackMoleLogic } from './logic'
+import { BOARD_TOP_Y, buildWhackMoleScene, type WhackSceneRefs } from './scene3d'
 
-const POP_SEC = 0.12 // 冒出／縮回的動畫時間
+const POP_SEC = 0.12 // 地鼠冒出／縮回的動畫時間
+const PODIUM_SEC = 3.0
 
-interface Fx {
+interface FloatingFx {
   hole: number
   at: number
   text: string
   color: string
+  playerHex: string
+  offsetX: number
 }
 
 class WhackMole implements MiniGame {
   private logic!: WhackMoleLogic
-  private c!: Canvas2D
+  private engine!: three.PartyThreeEngine
+  private scene3d!: WhackSceneRefs
+  private particles!: three.ParticleSystem
+  private hud!: Canvas2D
   private now = 0
-  private fx = new Map<string, Fx[]>()
+  private started = false
+  private destroyed = false
+  private preTime = 0
+  private preLastMs = 0
+  private podiumStartAt: number | null = null
+  private shakeTime = 0
+  private fxList: FloatingFx[] = []
   private lastSent = new Map<string, number>()
   private dirty = new Set<string>()
+  private camPos = new THREE.Vector3()
+  private camLook = new THREE.Vector3()
+  private projVec = new THREE.Vector3()
 
   constructor(private ctx: GameContext) {}
 
@@ -26,10 +51,56 @@ class WhackMole implements MiniGame {
       this.ctx.duration,
       makeMoles(this.ctx.random, this.ctx.duration),
     )
-    this.c = this.ctx.createCanvas()
+
+    // 1. 建立 Three.js 晴朗藍天派對引擎
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
+      skyTop: 0x2563eb,
+      skyBottom: 0xbae6fd,
+      fogColor: 0xdbeafe,
+      fogNear: 55,
+      fogFar: 175,
+      fov: 44,
+    })
+
+    // 2. 建立陽光草地九宮格打地鼠遊樂園 3D 場景
+    this.scene3d = buildWhackMoleScene(this.ctx.players, this.ctx.random)
+    this.engine.scene.add(this.scene3d.root)
+
+    // 3. 3D 粒子系統（煙塵、火花、彩紙）
+    this.particles = new three.ParticleSystem(this.ctx.random)
+    this.engine.scene.add(this.particles.group)
+
+    // 4. 透明 2D HUD 疊加層
+    this.hud = this.ctx.createCanvas()
+    this.hud.canvas.style.pointerEvents = 'none'
+
+    // 開場預覽鏡頭起點（高空斜俯瞰全景）
+    this.camPos.set(-8.5, 16.5, 19.5)
+    this.camLook.set(0, 0.8, -0.5)
+    this.engine.camera.position.copy(this.camPos)
+    this.engine.camera.lookAt(this.camLook)
+
+    // 賽前倒數期間執行預覽運鏡與角色呼吸動畫
+    this.preLastMs = performance.now()
+    const preTick = (t: number) => {
+      if (this.destroyed || this.started) return
+      const dt = Math.min(0.05, Math.max(0.001, (t - this.preLastMs) / 1000))
+      this.preLastMs = t
+      this.preTime += dt
+      this.scene3d.updateAmbient(dt, this.preTime)
+      this.scene3d.chars.forEach((ch) => ch.update(dt))
+      this.updateIntroCamera(dt)
+      this.engine.render()
+      this.renderHud()
+      this.ctx.requestFrame(preTick)
+    }
+    this.ctx.requestFrame(preTick)
   }
 
   start() {
+    this.started = true
+    this.ctx.audio.go()
+    this.ctx.audio.startBgm(144)
     // 手機只顯示分數，地鼠位置要看大螢幕
     this.ctx.sendToPlayers({ prompt: '看大螢幕，按對應的洞！', locked: false, score: '0 分' })
   }
@@ -41,140 +112,316 @@ class WhackMole implements MiniGame {
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'press') return
+    if (this.podiumStartAt !== null) return
     const hole = Number(input.inputData?.id)
     const id = input.playerId
     const res = this.logic.whack(id, hole, this.inputGameTime(input), this.ctx.gameTime())
     if (res.kind === 'ignored') return
-    const list = this.fx.get(id) ?? []
+
+    const pl = this.ctx.player(id)
+    const ch = this.scene3d.chars.get(id)
+    const holeRig = this.scene3d.holes[hole]
+    const hex = pl?.hex ?? '#facc15'
+    const colorNum = new THREE.Color(hex).getHex()
+
+    // 動物轉向該洞口並揮擊（敲中炸彈則觸發 hit 受擊動畫）
+    if (ch && holeRig) {
+      const dx = holeRig.position.x - ch.root.position.x
+      const dz = holeRig.position.z - ch.root.position.z
+      ch.setFacing(Math.atan2(dx, dz))
+      ch.setAnimation(res.kind === 'bomb' ? 'hit' : 'attack', res.kind === 'bomb' ? 1.4 : 1.6)
+      this.scene3d.charAnimTimer.set(id, res.kind === 'bomb' ? 0.45 : 0.32)
+      // 該洞上方瞬間出現玩家專屬色 3D 卡通充氣大槌「咚！」敲下
+      this.scene3d.spawnMallet(hole, hex, ch.root.position)
+    }
+
+    const hx = holeRig?.position.x ?? 0
+    const hz = holeRig?.position.z ?? 0
+    const hy = BOARD_TOP_Y + 0.85
+
     if (res.kind === 'miss') {
-      list.push({ hole, at: this.now, text: '💨', color: '#fff' })
+      this.ctx.audio.beep(190, 0.05, 'sine', 0.04)
+      this.particles.spawnDust(hx, BOARD_TOP_Y + 0.2, hz, 3)
+      this.pushFx(hole, '💨', '#ffffff', hex)
     } else {
       const pts = res.points
-      list.push({ hole, at: this.now, text: pts > 0 ? `+${pts}` : `${pts}`, color: res.kind === 'bomb' ? '#ff4d4d' : res.kind === 'gold' ? '#ffc12e' : '#3ddc84' })
-      if (res.kind === 'bomb') this.ctx.audio.fail()
-      else if (res.kind === 'gold') this.ctx.audio.success()
-      else this.ctx.audio.hit()
+      const text = pts > 0 ? `+${pts}` : `${pts}`
+      const textColor = res.kind === 'bomb' ? '#ff4d4d' : res.kind === 'gold' ? '#ffd23f' : '#4ade80'
+      this.pushFx(hole, text, textColor, hex)
+
+      if (res.kind === 'bomb') {
+        this.ctx.audio.fail()
+        this.shakeTime = 0.28
+        this.scene3d.triggerHoleSquash(hole, true)
+        this.particles.spawnSparks(hx, hy, hz, 0xef4444, 14)
+        this.particles.spawnSparks(hx, hy + 0.2, hz, 0x1e293b, 10)
+        this.particles.spawnDust(hx, hy, hz, 6)
+      } else if (res.kind === 'gold') {
+        this.ctx.audio.success()
+        this.scene3d.triggerHoleSquash(hole, false)
+        this.particles.spawnSparks(hx, hy, hz, 0xfacc15, 16)
+        this.particles.spawnConfetti(hx, hy + 0.4, hz, 24)
+      } else {
+        this.ctx.audio.hit()
+        this.scene3d.triggerHoleSquash(hole, false)
+        this.particles.spawnSparks(hx, hy, hz, colorNum, 10)
+        this.particles.spawnSparks(hx, hy + 0.2, hz, 0xfef08a, 5)
+      }
       this.dirty.add(id)
     }
-    this.fx.set(
-      id,
-      list.filter((f) => this.now - f.at < 0.6),
-    )
   }
 
-  update(_dt: number, now: number) {
+  private pushFx(hole: number, text: string, color: string, playerHex: string) {
+    const jitter = (this.ctx.random() - 0.5) * 64
+    this.fxList.push({ hole, at: this.now, text, color, playerHex, offsetX: jitter })
+    if (this.fxList.length > 36) this.fxList.splice(0, this.fxList.length - 36)
+  }
+
+  update(dt: number, now: number) {
     this.now = now
+    const safeDt = Math.min(0.05, Math.max(0, dt))
+
+    // 節流同步手機分數
     this.dirty.forEach((id) => {
       if (now - (this.lastSent.get(id) ?? -1) < 0.3) return
       this.dirty.delete(id)
       this.lastSent.set(id, now)
       this.ctx.sendToPlayers({ score: `${this.logic.players.get(id)!.score} 分` }, [id])
     })
-    if (this.logic.isOver(now)) this.ctx.end()
-    this.render()
+
+    // 判斷是否進入 3.0 秒 3D 頒獎台階段
+    if (this.started && this.podiumStartAt === null && this.logic.isOver(now)) {
+      this.enterPodium(now)
+    }
+
+    if (this.podiumStartAt !== null) {
+      const elapsed = now - this.podiumStartAt
+      this.scene3d.updateAmbient(safeDt, now)
+      this.scene3d.podium.updateCamera(this.engine.camera, safeDt, elapsed, this.particles)
+      this.scene3d.chars.forEach((ch) => ch.update(safeDt))
+      this.particles.update(safeDt)
+      if (elapsed >= PODIUM_SEC) {
+        this.ctx.end()
+      }
+    } else if (this.started) {
+      this.updateMoles(now)
+      this.updateCharacters(safeDt)
+      this.scene3d.updateAmbient(safeDt, now)
+      this.scene3d.updateMallets(safeDt)
+      this.particles.update(safeDt)
+      this.updatePlayCamera(safeDt)
+      this.fxList = this.fxList.filter((f) => now - f.at < 0.65)
+    } else {
+      this.scene3d.updateAmbient(0, 0)
+      this.scene3d.chars.forEach((ch) => ch.update(0))
+    }
+
+    this.engine.render()
+    this.renderHud()
   }
 
-  private drawMole(g: CanvasRenderingContext2D, m: Mole, x: number, y: number, size: number) {
-    const age = this.now - m.start
-    const left = m.end - this.now
-    const rise = Math.min(1, age / POP_SEC, left / POP_SEC)
-    const my = y - size * 0.35 * rise
-    g.save()
-    g.beginPath()
-    g.rect(x - size, y - size * 1.4, size * 2, size * 1.4 + size * 0.1)
-    g.clip()
-    if (m.kind === 'gold') {
-      g.beginPath()
-      g.arc(x, my + size * 0.35, size * 0.62, 0, Math.PI * 2)
-      g.fillStyle = 'rgba(255,200,40,0.65)'
-      g.fill()
+  private updateMoles(now: number) {
+    const active = this.logic.activeAt(now)
+    const totalPlayers = Math.max(1, this.ctx.players.length)
+
+    for (let k = 0; k < HOLES; k++) {
+      const rig = this.scene3d.holes[k]
+      const m = active.find((mm) => mm.hole === k)
+
+      if (!m) {
+        rig.moleRoot.visible = false
+        rig.lastMoleId = null
+        continue
+      }
+
+      // 檢查是否全部玩家都已打過此地鼠（單人玩敲中即縮回，多人玩保留給還沒打的人）
+      let whackedCount = 0
+      this.logic.players.forEach((p) => {
+        if (p.whacked.has(m.id)) whackedCount++
+      })
+      const allWhacked = whackedCount >= totalPlayers && m.kind !== 'bomb'
+
+      if (rig.lastMoleId !== m.id) {
+        rig.lastMoleId = m.id
+        rig.normalMesh.visible = m.kind === 'normal'
+        rig.goldMesh.visible = m.kind === 'gold'
+        rig.bombMesh.visible = m.kind === 'bomb'
+      }
+
+      const age = now - m.start
+      const left = m.end - now
+      const rawRise = Math.max(0, Math.min(1, age / POP_SEC, left / POP_SEC))
+      // 彈性冒出曲線
+      const rise = 1 - Math.pow(1 - rawRise, 2.5)
+
+      if (allWhacked && rig.squashTimer <= 0.02) {
+        rig.moleRoot.visible = false
+        continue
+      }
+
+      rig.moleRoot.visible = true
+      const baseY = THREE.MathUtils.lerp(-1.25, 0.06, rise)
+      rig.moleRoot.position.y = baseY
+
+      // 敲中壓扁與震動效果
+      if (rig.squashTimer > 0) {
+        const s = Math.min(1, rig.squashTimer / 0.25)
+        rig.moleRoot.scale.set(1 + s * 0.38, Math.max(0.42, 1 - s * 0.56), 1 + s * 0.38)
+        rig.moleRoot.rotation.y = Math.sin(now * 48) * 0.25 * s
+      } else {
+        rig.moleRoot.scale.set(1, 1, 1)
+        rig.moleRoot.rotation.y = m.kind === 'gold' ? Math.sin(now * 6) * 0.28 : Math.sin(now * 4 + k) * 0.12
+      }
     }
-    g.font = `${Math.round(size * 1.05)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.fillText(m.kind === 'bomb' ? '💣' : '🐹', x, my + size * 0.3)
-    if (m.kind === 'gold') {
-      g.font = `${Math.round(size * 0.5)}px system-ui, "Apple Color Emoji"`
-      g.fillText('👑', x, my - size * 0.3)
-    }
-    g.restore()
   }
 
-  private render() {
-    const { g } = this.c
-    draw.clear(g, '#9be37a', '#4fae4a')
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    const cells = draw.grid(this.ctx.players.length, 90, 1060, 30, 1890)
-    const active = this.logic.activeAt(this.now)
-    this.ctx.players.forEach((pl, i) => {
-      const cell = cells[i]
-      const p = this.logic.players.get(pl.id)!
-      const x = cell.x + 8
-      const y = cell.y + 8
-      const w = cell.w - 16
-      const h = cell.h - 16
-      draw.roundRect(g, x, y, w, h, 24, '#8a5a32', pl.hex, 6)
-      const head = Math.min(40, h * 0.1)
-      draw.avatar(g, pl, x + head + 8, y + head + 6, head * 0.8)
-      draw.text(g, pl.name, x + head * 2 + 18, y + head + 6, head * 0.8, '#fff', 'left')
-      draw.text(g, `${p.score}`, x + w - 20, y + head + 6, head * 1.1, p.score < 0 ? '#ffb3b3' : '#ffe27a', 'right')
-      // 3×3 洞
-      const top = y + head * 2 + 16
-      const boardH = y + h - 12 - top
-      const step = Math.min((w - 24) / 3, boardH / 3)
-      const ox = cell.cx - step * 1.5
-      const holeR = step * 0.36
-      for (let k = 0; k < HOLES; k++) {
-        const hx = ox + step * (k % 3) + step / 2
-        const hy = top + step * Math.floor(k / 3) + step * 0.62
-        g.beginPath()
-        g.ellipse(hx, hy, holeR, holeR * 0.42, 0, 0, Math.PI * 2)
-        g.fillStyle = '#3a220f'
-        g.fill()
-        draw.text(g, `${k + 1}`, hx - holeR - 4, hy - step * 0.36, Math.max(12, step * 0.16), 'rgba(255,255,255,0.55)', 'center', 700)
-        const m = active.find((mm) => mm.hole === k && !p.whacked.has(mm.id))
-        if (m) this.drawMole(g, m, hx, hy, holeR * 1.05)
-        // 洞口前緣蓋住地鼠下半身
-        g.beginPath()
-        g.ellipse(hx, hy + holeR * 0.12, holeR * 1.02, holeR * 0.32, 0, 0, Math.PI)
-        g.fillStyle = '#6b4424'
-        g.fill()
+  private updateCharacters(dt: number) {
+    this.scene3d.chars.forEach((ch, id) => {
+      const rem = this.scene3d.charAnimTimer.get(id) ?? 0
+      if (rem > 0) {
+        const next = Math.max(0, rem - dt)
+        this.scene3d.charAnimTimer.set(id, next)
+        if (next === 0) {
+          ch.setAnimation('idle', 1)
+          const home = this.scene3d.charHomeFacing.get(id) ?? 0
+          ch.setFacing(home)
+        }
       }
-      // 打擊特效
-      for (const f of this.fx.get(pl.id) ?? []) {
-        const age = this.now - f.at
-        if (age > 0.6) continue
-        const hx = ox + step * (f.hole % 3) + step / 2
-        const hy = top + step * Math.floor(f.hole / 3) + step * 0.62
-        g.globalAlpha = 1 - age / 0.6
-        if (f.text !== '💨') draw.text(g, '💥', hx, hy - holeR * 0.4, holeR * 0.9)
-        draw.text(g, f.text, hx, hy - holeR * 1.1 - age * 60, Math.max(18, holeR * 0.7), f.color)
-        g.globalAlpha = 1
-      }
+      ch.update(dt)
     })
   }
 
-  pause() {}
-  resume() {}
+  private updateIntroCamera(dt: number) {
+    const p = Math.min(1, this.preTime / 2.4)
+    const ease = 1 - Math.pow(1 - p, 3)
+    const startPos = new THREE.Vector3(-8.5, 16.5, 19.5)
+    const readyPos = new THREE.Vector3(0, 12.6, 13.8)
+    const startLook = new THREE.Vector3(0, 0.8, -0.5)
+    const readyLook = new THREE.Vector3(0, 0.85, -0.35)
+    this.camPos.lerpVectors(startPos, readyPos, ease)
+    this.camLook.lerpVectors(startLook, readyLook, ease)
+    this.engine.camera.position.lerp(this.camPos, Math.min(1, dt * 8 + 0.15))
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private updatePlayCamera(dt: number) {
+    const desiredPos = new THREE.Vector3(0, 12.6, 13.8)
+    const desiredLook = new THREE.Vector3(0, 0.85, -0.35)
+    this.camPos.lerp(desiredPos, Math.min(1, dt * 6))
+    this.camLook.lerp(desiredLook, Math.min(1, dt * 6))
+
+    let sx = 0
+    let sy = 0
+    if (this.shakeTime > 0) {
+      this.shakeTime = Math.max(0, this.shakeTime - dt)
+      const amp = (this.shakeTime / 0.28) * 0.45
+      sx = (this.ctx.random() - 0.5) * amp * 2
+      sy = (this.ctx.random() - 0.5) * amp * 2
+    }
+    this.engine.camera.position.set(this.camPos.x + sx, this.camPos.y + sy, this.camPos.z)
+    this.engine.camera.lookAt(this.camLook)
+  }
+
+  private enterPodium(now: number) {
+    this.podiumStartAt = now
+    this.ctx.audio.stopBgm()
+    this.ctx.audio.victory()
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+
+    const ranks = this.getRanks()
+    this.scene3d.podium.placeCharacters(ranks, this.scene3d.chars, this.particles)
+  }
+
+  private getRanks(): three.RankItem[] {
+    const scores = this.logic.scores()
+    const stats: Record<string, string> = {}
+    this.logic.players.forEach((p, id) => {
+      stats[id] = `${p.score} 分`
+    })
+    return three.rankByScores(this.ctx.players, scores, stats)
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.hud
+    if (!g) return
+    g.clearRect(0, 0, width, height)
+
+    const ranks = this.getRanks()
+
+    if (this.podiumStartAt !== null) {
+      three.drawPodiumHud(g, '打地鼠派對頒獎典禮', this.ctx.players, ranks, width, height)
+      return
+    }
+
+    // 1. 頂部倒數條
+    draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+
+    // 2. 右上角精簡計分圖例膠囊（y = 92 >= 86，絕不與主持人工具列重疊）
+    draw.roundRect(g, width - 388, 92, 352, 54, 27, 'rgba(15, 23, 42, 0.78)', 'rgba(255,255,255,0.28)', 3)
+    draw.text(g, `🐹 +${POINTS.normal}   👑 +${POINTS.gold}   💣 ${POINTS.bomb}`, width - 212, 120, 24, '#fef08a')
+
+    // 3. 3D 洞口投影浮空得分文字
+    for (const f of this.fxList) {
+      const age = this.now - f.at
+      if (age < 0 || age >= 0.65) continue
+      const rig = this.scene3d.holes[f.hole]
+      if (!rig) continue
+      this.projVec.set(rig.position.x, BOARD_TOP_Y + 1.45, rig.position.z)
+      this.projVec.project(this.engine.camera)
+      if (!Number.isFinite(this.projVec.x) || !Number.isFinite(this.projVec.y)) continue
+      const sx = (this.projVec.x * 0.5 + 0.5) * width + f.offsetX
+      const sy = (-this.projVec.y * 0.5 + 0.5) * height - age * 110
+      const alpha = Math.max(0, 1 - age / 0.65)
+      g.save()
+      g.globalAlpha = alpha
+      // 玩家色光暈小底圈
+      g.fillStyle = f.playerHex
+      g.beginPath()
+      g.arc(sx - 38, sy, 11, 0, Math.PI * 2)
+      g.fill()
+      draw.text(g, f.text, sx + 8, sy, 44, f.color)
+      g.restore()
+    }
+
+    // 4. 底部即時排名膠囊條
+    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+  }
+
+  pause() {
+    this.ctx.audio.pauseBgm()
+  }
+
+  resume() {
+    if (this.started && this.podiumStartAt === null) {
+      this.ctx.audio.resumeBgm()
+    }
+  }
+
   onPlayerDisconnected() {
     // 按鍵遊戲沒有連續狀態
   }
 
   getResult() {
-    if (!this.logic.isOver(this.now)) return null
+    if (this.podiumStartAt === null) return null
+    if (this.now - this.podiumStartAt < PODIUM_SEC) return null
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() {
+    this.destroyed = true
+    this.ctx.audio.stopBgm()
+    this.particles?.dispose()
+    this.engine?.dispose()
+  }
 }
 
 export default defineGame({
   gameId: '027-whack-mole',
   thumbnail: '🐹',
   instructions: [
-    '看大螢幕上自己的地鼠板，按手機上對應編號（1～9）的洞',
+    '看大螢幕中央的 3×3 3D 打地鼠機台，按手機上對應編號（1～9）的洞揮出大槌！',
     `打中地鼠 +${POINTS.normal}、戴皇冠的金色地鼠 +${POINTS.gold}`,
-    `💣 炸彈不能打，打到 ${POINTS.bomb} 分；時間到總分最高的人獲勝`,
+    `💣 炸彈不能打，打到 ${POINTS.bomb} 分；時間到總分最高的人登上 3D 頒獎台！`,
   ],
   controller: {
     type: 'multi-button',
