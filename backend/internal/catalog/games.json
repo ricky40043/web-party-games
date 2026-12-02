@@ -1696,7 +1696,7 @@
       "playStyle": "team",
       "mechanic": "一人控制左右、一人控制上下，合作載客",
       "scaling": "兩人一組",
-      "implementationStatus": "planned"
+      "implementationStatus": "done"
     },
     {
       "gameId": "086-defuse-team",
