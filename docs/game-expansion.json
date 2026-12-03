@@ -2082,6 +2082,12 @@
       "gameId": "113-tower-smash",
       "status": "in-progress",
       "research": "docs/game-research/2021-049.md"
+    },
+    {
+      "sourceId": "2018-063",
+      "gameId": "114-returning-disc",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-063.md"
     }
   ]
 }

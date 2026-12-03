@@ -2260,6 +2260,26 @@
       "mechanic": "連打揮槌，每五擊移除一節，率先清空積木塔者勝",
       "scaling": "每人一座塔，5～8 人雙排工作台",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "114-returning-disc",
+      "number": 114,
+      "tier": "P0",
+      "name": "迴旋飛鏢團",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "mechanic": "揮動投出迴旋鏢，擊中移動塔身得 1 分、頂端得 3 分，全隊合作",
+      "scaling": "共同靶場，依人數增加靶塔",
+      "implementationStatus": "in-progress"
     }
   ]
 }
