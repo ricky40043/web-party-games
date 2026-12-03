@@ -2340,6 +2340,26 @@
       "mechanic": "輪流輕撫睡熊累積分數，吵醒者歸零，其他人依分數排名",
       "scaling": "2～8 人輪流，限時自動換人",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "118-switch-survivor",
+      "number": 118,
+      "tier": "P0",
+      "name": "爆破開關生存賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輪流選擇未用開關，隱藏危險開關觸發動畫淘汰，最後存活者勝",
+      "scaling": "2～8 人依存活數配置3～9個開關",
+      "implementationStatus": "in-progress"
     }
   ]
 }

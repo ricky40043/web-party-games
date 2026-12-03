@@ -2106,6 +2106,12 @@
       "gameId": "117-sleepy-bear",
       "status": "in-progress",
       "research": "docs/game-research/2018-021.md"
+    },
+    {
+      "sourceId": "2021-017",
+      "gameId": "118-switch-survivor",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-017.md"
     }
   ]
 }
