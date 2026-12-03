@@ -32,13 +32,13 @@ export function renderExpansion(data) {
     '4. 相似玩法共用 Game Engine、Controller、Physics、Assets，但保留獨立規則；操作相同不構成刪除理由。既有 026、032、059、084 等只作待比較候選，未核對不得強制映射。',
     '5. 每個來源維護映射狀態（未研究／研究完成／沿用既有／共用引擎另立規則／新增／組合），只有研究完成後才配置 113 起的正式 gameId；候選 ID 永不當作 runtime gameId。',
     '',
-    '### 優先開發 20 款（指定順序）',
+    '### 優先新開發 '+newPriority.length+' 款（已去重，保留原指定順序）',
     '',
     '下列控制及時間是網頁改編初案，非原版規則或已實作承諾；原版規格、截圖與遊玩影片須於開發前逐款查證。若核對後已有等價模組，改為沿用及驗收，不另建重複遊戲。',
     '',
-    '| 順序 | 來源 ID | 原版英文名稱 | 來源 | 手機控制初案 | 目標秒數 | 網頁改編／共用方向 | 狀態 |',
-    '|---:|---|---|---:|---|---|---|---|',
-    ...priority.map(p=>{const r=byId.get(p.sourceId); return '| '+p.rank+' | '+r.sourceId+' | '+link(r)+' | '+r.year+' | '+p.controller+' | '+p.duration+' | '+p.proposal+' | '+(existing.has(p.sourceId)?'已沿用 `'+existing.get(p.sourceId).gameId+'`；排除新開發':'待研究')+' |'}),
+    '| 新順序 | 原指定順序 | 來源 ID | 原版英文名稱 | 來源 | 手機控制初案 | 目標秒數 | 網頁改編／共用方向 | 狀態 |',
+    '|---:|---:|---|---|---:|---|---|---|---|',
+    ...newPriority.map((p,i)=>{const r=byId.get(p.sourceId); return '| '+(i+1)+' | '+p.rank+' | '+r.sourceId+' | '+link(r)+' | '+r.year+' | '+p.controller+' | '+p.duration+' | '+p.proposal+' | 待研究 |'}),
     '',
     '### 開發里程碑與派對優先級',
     '',
@@ -69,12 +69,6 @@ export function renderExpansion(data) {
     '|---|---|---|',
     ...existingMappings.map(m=>'| '+link(byId.get(m.sourceId))+'（'+byId.get(m.sourceId).year+'） | `'+m.gameId+'` | '+m.reason+' |'),
     '',
-    '#### 優先新開發（已去除沿用項目）',
-    '',
-    '| 新順序 | 原指定順序 | 原版來源 |',
-    '|---:|---:|---|',
-    ...newPriority.map((p,i)=>'| '+(i+1)+' | '+p.rank+' | '+link(byId.get(p.sourceId))+'（'+byId.get(p.sourceId).year+'） |'),
-    '',
     '#### 相似但不可直接刪除的項目',
     '',
     ...reviewHolds.map(h=>'- '+h.names.join('、')+' ↔ '+h.existing.map(x=>'`'+x+'`').join('、')+'：'+h.reason),
@@ -88,18 +82,8 @@ export function renderExpansion(data) {
     ...queue.filter(r=>!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+r.category+' |'),
     '',
     '',
-    '### 三版完整來源候選清單',
-    '',
-    '以下為來源稽核索引（不是開發隊列）；已沿用項目只保留來源追溯，不再列入新開發。其他逐款研究尚未完成。',
+    '完整原版來源索引（292 筆）及排除紀錄保存在 [docs/game-expansion.json](docs/game-expansion.json)，不重複列入開發清單。',
     '',
   ]
-  for (const [year, s] of Object.entries(sources)) {
-    lines.push('#### '+year+'：'+s.title+'（'+s.count+'）','','| 來源 ID | 原版名稱（圖鑑） | 分類 | 優先／備註 |','|---|---|---|---|')
-    for(const r of candidates.filter(r=>r.year===Number(year))) {
-      const note = existing.has(r.sourceId) ? '已沿用 `'+existing.get(r.sourceId).gameId+'`；排除新開發' : [ranks.has(r.sourceId) ? '優先 '+ranks.get(r.sourceId) : '', r.sourceId===composition.sourceId ? '組合挑戰' : '', composition.dependencies.includes(r.sourceId) ? '組合依賴' : '',sharedEngines.some(e=>e.sourceIds.includes(r.sourceId))?'共用弓箭引擎':''].filter(Boolean).join('；') || '待研究'
-      lines.push('| '+r.sourceId+' | '+link(r)+' | '+r.category+' | '+note+' |')
-    }
-    lines.push('')
-  }
   return lines.join('\n')+'\n'
 }
