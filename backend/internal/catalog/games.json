@@ -2300,6 +2300,26 @@
       "mechanic": "翻動鍋中方塊煎熟六面，力道過大掉鍋重來",
       "scaling": "每人一鍋",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "116-candy-jar",
+      "number": 116,
+      "tier": "P0",
+      "name": "糖罐搖搖樂",
+      "category": "體感",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "先開罐再搖晃，讓糖果穿過窄口落出，先清空者勝",
+      "scaling": "每人一罐",
+      "implementationStatus": "in-progress"
     }
   ]
 }

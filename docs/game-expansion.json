@@ -2094,6 +2094,12 @@
       "gameId": "115-six-face-grill",
       "status": "in-progress",
       "research": "docs/game-research/2018-003.md"
+    },
+    {
+      "sourceId": "2018-013",
+      "gameId": "116-candy-jar",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-013.md"
     }
   ]
 }
