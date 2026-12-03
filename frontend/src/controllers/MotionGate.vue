@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   active: boolean
+  pending?: boolean
   fallback: boolean
   message: string
   canUseMotion: boolean
@@ -22,7 +23,7 @@ defineEmits<{ enable: []; fallback: [on: boolean] }>()
       <div v-else-if="!active" class="flex h-full flex-col items-center justify-center gap-5 p-6 text-center">
         <div class="text-6xl">📳</div>
         <p class="text-lg font-bold">這款遊戲要{{ verb }}手機</p>
-        <button data-testid="enable-motion" class="btn-primary w-full max-w-xs py-5 text-xl" @click="$emit('enable')">啟用體感</button>
+        <button data-testid="enable-motion" class="btn-primary w-full max-w-xs py-5 text-xl" :disabled="pending" @click="$emit('enable')">{{ pending ? '確認體感中…' : '啟用體感' }}</button>
       </div>
       <slot v-else />
     </div>

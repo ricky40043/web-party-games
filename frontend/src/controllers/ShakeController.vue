@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import MotionGate from './MotionGate.vue'
@@ -10,10 +10,12 @@ const props = defineProps<{ config: ControllerConfig; state: ControllerState; se
 const detector = new ShakeDetector()
 const shakes = ref(0)
 const blocked = computed(() => props.disabled || Boolean(props.state.locked))
+watch(blocked, () => detector.reset(), { flush: 'sync' })
 
 function onSample(s: MotionSample) {
+  if (blocked.value || !props.sender) return
   const ev = detector.push(s)
-  if (!ev || blocked.value || !props.sender) return
+  if (!ev) return
   props.sender.discrete('shake', { power: Math.round(ev.power * 100) / 100 })
   shakes.value++
   vibrate(6)
@@ -33,6 +35,7 @@ function mash(e: PointerEvent) {
 <template>
   <MotionGate
     :active="gate.active.value"
+    :pending="gate.pending.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
     :can-use-motion="gate.support === 'ok' || gate.support === 'needs-permission'"
@@ -43,7 +46,7 @@ function mash(e: PointerEvent) {
   >
     <div class="flex h-full flex-col items-center justify-center gap-4 text-center">
       <div class="text-8xl" :class="blocked ? 'opacity-40' : 'animate-shake'">📱</div>
-      <p class="text-2xl font-black">{{ blocked ? '等一下…' : '用力搖！' }}</p>
+      <p class="text-2xl font-black">{{ blocked ? '體感已啟用，等待開始' : '用力搖！' }}</p>
       <p class="text-white/60">已搖 {{ shakes }} 下</p>
     </div>
     <template #fallback>
