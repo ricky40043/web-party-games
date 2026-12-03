@@ -20,6 +20,10 @@ function camera(){
   c.position.set(0,45,0.001);c.up.set(0,0,-1);c.lookAt(0,0,0);return c
 }
 import { ARENA,CAGE_R,DROP_TIME,RETRACT_TIME,type CageCatchLogic } from './logic'
+export function cageHeight(now:number,dropAt:number,landAt:number,landed:boolean){
+  const k=landed?Math.min(1,Math.max(0,(now-landAt)/RETRACT_TIME)):Math.min(1,Math.max(0,(now-dropAt)/DROP_TIME))
+  return landed?Math.max(0,(k-0.6)/0.4)*5:(1-k*k)*5
+}
 export class CageScene{
   readonly engine:three.PartyThreeEngine
   private cam=camera()
@@ -65,11 +69,10 @@ export class CageScene{
     })
     const c=logic.cage;this.cage.visible=this.cable.visible=!!c&&now<c.readyAt
     if(c&&this.cage.visible){
-      const k=c.landed?Math.min(1,Math.max(0,(now-c.landAt)/RETRACT_TIME)):Math.min(1,Math.max(0,(now-c.dropAt)/DROP_TIME))
-      const height=c.landed?Math.max(0,(k-0.6)/0.4)*5:(1-k*k)*5
+      // 真實吊籠只沿高度移動；捕捉半徑固定，預警圈仍由原 HUD 顯示。
+      const height=cageHeight(now,c.dropAt,c.landAt,c.landed)
       this.cage.position.set(wx(c.x),height+0.14,wz(c.y))
-      this.cage.scale.setScalar(c.landed?1+Math.max(0,k-0.6)*0.6:1.9-0.9*k*k)
-      const bottom=height+2.15*this.cage.scale.y,top=10
+      const bottom=height+0.14+2.06+0.32,top=10
       this.cable.position.set(wx(c.x),(top+bottom)/2,wz(c.y));this.cable.scale.y=Math.max(0.1,top-bottom)
     }
     this.engine.renderer?.render(this.engine.scene,this.cam)
