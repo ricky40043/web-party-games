@@ -8,3 +8,29 @@
 - 本機：先 build frontend 並由 backend :8082 提供，安裝 Chromium 與 ffmpeg，cd frontend 後執行 npm run media。
 - FORCE=1 npm run media 重錄所有 3D；GAMES=083-team-paddle,047-stroop-color npm run media 指定遊戲；MEDIA_RANGE=83-112 FORCE=1 npm run media 指定範圍。
 - GitHub Actions「3D gameplay preview recordings」四批錄製，成功素材保存為 artifacts，另建立 media/3d-previews-<run>-<attempt> 審查分支。不直接改 main。失敗批次看個別測試與 logs，重錄後合併素材分支。P2 改成 3D 後需新增對應 matrix 範圍再錄。
+
+## 八人畫面與效能驗收（081、076、014）
+
+驗收工具與素材錄製分開執行；截圖及 JSON 預設存於 `/tmp/party-3d-verification/`，不要提交產物。
+
+先在要驗證的版本建置並啟動本機後端（8093），在另一個終端執行：
+
+```bash
+cd frontend
+BASE=http://localhost:8093 MEDIA_GL=metal VERIFY_TAG=after npm run verify:3d
+```
+
+比較 076 修改前後效能時，使用同一台 Mac、相同視窗大小、八人、相同 GPU 設定，先後讓後端提供修改前及修改後的建置，分別執行：
+
+```bash
+BASE=http://localhost:8093 MEDIA_GL=metal VERIFY_ONLY=076 VERIFY_TAG=before npm run verify:3d
+BASE=http://localhost:8093 MEDIA_GL=metal VERIFY_ONLY=076 VERIFY_TAG=after npm run verify:3d
+```
+
+工具拒絕 SwiftShader 等軟體渲染或無法確認 GPU 的環境。FPS 為前景主畫面 requestAnimationFrame 頻率，三次各六秒取中位數；非錄影幀數，也不代表必然等同 GPU 完成繪製的幀率。081 的倒數、3 秒與 10 秒截圖，以及 014 的 HUD 截圖仍須人工檢查。
+
+確認驗收後重錄：
+
+```bash
+BASE=http://localhost:8093 MEDIA_GL=metal PLAYERS=8 FORCE=1 GAMES=014-pancake-flip,076-ice-skate-coins,081-light-wave npm run media
+```
