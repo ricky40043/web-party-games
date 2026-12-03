@@ -333,8 +333,8 @@ class CageCatch implements MiniGame {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
       draw.text(g, `第 ${s.index + 1}/${total} 段`, 40, 46, 34, '#4a2f5a', 'left')
       draw.text(g, `本段剩 ${Math.ceil(left)} 秒`, 40, 88, 24, '#4a2f5a', 'left', 700)
-      draw.text(g, `🪤 捕手：${this.name(s.hunterId)}`, 1880, 46, 32, '#4a2f5a', 'right')
-      draw.text(g, `還在逃：${this.logic.aliveRunners().length} 人`, 1880, 88, 24, '#9d0208', 'right', 700)
+      draw.text(g, `🪤 捕手：${this.name(s.hunterId)}`, 1880, 128, 32, '#4a2f5a', 'right')
+      draw.text(g, `還在逃：${this.logic.aliveRunners().length} 人`, 1880, 170, 24, '#9d0208', 'right', 700)
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {

@@ -104,7 +104,7 @@ class TeamPaddle implements MiniGame {
     g.clearRect(0, 0, width, height)
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '團隊划槳', 40, 46, 38, '#0f3654', 'left')
-    draw.text(g, '同隊 0.35 秒內一起揮＝齊划', 1880, 46, 28, '#0f3654', 'right')
+    draw.text(g, '同隊 0.35 秒內一起揮＝齊划', 1880, 128, 28, '#0f3654', 'right')
     this.teamList.forEach((t, i) => {
       const b = this.logic.boats.get(t.id)!
       const x = 42 + i * 940
@@ -132,7 +132,7 @@ class TeamPaddle implements MiniGame {
     draw.clear(g, '#9be7ff', '#1d7fb8')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '🛶 團隊划槳', 40, 46, 38, '#06415e', 'left')
-    draw.text(g, '同隊 0.35 秒內一起揮＝齊划', 1880, 46, 28, '#06415e', 'right')
+    draw.text(g, '同隊 0.35 秒內一起揮＝齊划', 1880, 128, 28, '#06415e', 'right')
 
     // 鼓（左側）
     const phase = (this.now % BEAT) / BEAT

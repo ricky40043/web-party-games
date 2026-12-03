@@ -147,7 +147,7 @@ class DefuseTeam implements MiniGame {
     g.restore()
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '💣 拆彈小組', 40, 48, 40, '#fff', 'left')
-    draw.text(g, '綜合全隊的線索，只有一條線能剪！', 1880, 48, 28, 'rgba(255,255,255,0.75)', 'right')
+    draw.text(g, '綜合全隊的線索，只有一條線能剪！', 1880, 130, 28, 'rgba(255,255,255,0.75)', 'right')
 
     const ts = this.logic.teams
     const panelW = ts.length === 1 ? 1200 : 900

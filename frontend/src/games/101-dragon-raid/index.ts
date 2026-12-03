@@ -214,9 +214,9 @@ class DragonRaid implements MiniGame {
   private drawHpBar() {
     const { g } = this.c
     const ratio = this.logic.hp / this.logic.maxHp
-    draw.roundRect(g, 1320, 24, 560, 44, 22, 'rgba(0,0,0,0.35)')
-    draw.roundRect(g, 1324, 28, Math.max(0, 552 * ratio), 36, 18, ratio < 0.25 ? '#ff4d4d' : '#ff7b2e')
-    draw.text(g, `🐉 ${Math.ceil(this.logic.hp)} / ${this.logic.maxHp}`, 1600, 47, 28, '#fff')
+    draw.roundRect(g, 1320, 106, 560, 44, 22, 'rgba(0,0,0,0.35)')
+    draw.roundRect(g, 1324, 110, Math.max(0, 552 * ratio), 36, 18, ratio < 0.25 ? '#ff4d4d' : '#ff7b2e')
+    draw.text(g, `🐉 ${Math.ceil(this.logic.hp)} / ${this.logic.maxHp}`, 1600, 129, 28, '#fff')
   }
 
   /** 原創巨龍：圓胖紫色身體、橘色肚子、大翅膀、尾巴尖三角 */

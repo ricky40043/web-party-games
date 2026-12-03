@@ -100,8 +100,8 @@ class JuiceWorks implements MiniGame {
     else draw.clear(g, '#fff4c2', '#ffc46b')
     draw.text(g, '🧃 果汁工廠', 40, 47, 40, '#6a3a00', 'left')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.roundRect(g, 1330, 24, 560, 44, 22, 'rgba(0,0,0,0.3)')
-    draw.text(g, `✅ ${this.logic.completed} 單　❌ ${this.logic.scrapped} 單　全員 +${this.logic.completed * TEAM_BONUS}`, 1610, 47, 26, '#fff')
+    draw.roundRect(g, 1330, 106, 560, 44, 22, 'rgba(0,0,0,0.3)')
+    draw.text(g, `✅ ${this.logic.completed} 單　❌ ${this.logic.scrapped} 單　全員 +${this.logic.completed * TEAM_BONUS}`, 1610, 129, 26, '#fff')
 
     this.drawOrders()
     this.drawLine()

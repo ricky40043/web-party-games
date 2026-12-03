@@ -147,8 +147,8 @@ class WrenchWreck implements MiniGame {
     draw.text(g, '🔧 扳手機器人', 40, 47, 40, '#5a2a00', 'left')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     const alive = this.logic.aliveParts().length
-    draw.roundRect(g, 1380, 24, 500, 44, 22, 'rgba(0,0,0,0.35)')
-    draw.text(g, `🔩 剩 ${alive} / ${PART_COUNT} 個零件`, 1630, 47, 28, '#fff')
+    draw.roundRect(g, 1380, 106, 500, 44, 22, 'rgba(0,0,0,0.35)')
+    draw.text(g, `🔩 剩 ${alive} / ${PART_COUNT} 個零件`, 1630, 129, 28, '#fff')
 
     if(!active3d)this.drawRobot(shield)
     else for(let i=0;i<PART_COUNT;i++){

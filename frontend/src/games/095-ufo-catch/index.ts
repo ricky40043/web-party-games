@@ -382,8 +382,8 @@ class UfoCatch implements MiniGame {
       draw.text(g, `第 ${s.index + 1}/${total} 段`, 40, 46, 34, '#ffe066', 'left')
       draw.text(g, `本段剩 ${Math.ceil(left)} 秒`, 40, 88, 24, '#fff', 'left', 700)
       const alive = this.logic.aliveRunners().length
-      draw.text(g, `🛸 駕駛：${this.name(s.hunterId)}`, 1880, 46, 32, '#fff', 'right')
-      draw.text(g, `還在逃：${alive} 人`, 1880, 88, 24, '#b8ff6b', 'right', 700)
+      draw.text(g, `🛸 駕駛：${this.name(s.hunterId)}`, 1880, 128, 32, '#fff', 'right')
+      draw.text(g, `還在逃：${alive} 人`, 1880, 170, 24, '#b8ff6b', 'right', 700)
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {

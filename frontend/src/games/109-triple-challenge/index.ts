@@ -183,8 +183,8 @@ class TripleChallenge implements MiniGame {
       const s = this.logic.stage!
       const t = this.now - stageStart(this.logic.index)
       // 關卡剩餘時間
-      draw.roundRect(g, 1500, 22, 380, 50, 25, 'rgba(0,0,0,0.25)')
-      draw.text(g, `本關剩 ${Math.ceil(Math.max(0, STAGE_SEC - t))} 秒`, 1690, 48, 30)
+      draw.roundRect(g, 1500, 104, 380, 50, 25, 'rgba(0,0,0,0.25)')
+      draw.text(g, `本關剩 ${Math.ceil(Math.max(0, STAGE_SEC - t))} 秒`, 1690, 130, 30)
       if (s instanceof ReactionStage) this.drawReaction(g, s, t)
       else if (s instanceof MemoryStage) this.drawMemory(g, s, t)
       else if (s instanceof EstimateStage) this.drawEstimate(g, s, t)

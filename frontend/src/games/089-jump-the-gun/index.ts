@@ -128,7 +128,7 @@ class JumpTheGun implements MiniGame {
     g.clearRect(0,0,width,height)
     draw.timerBar(g,this.ctx.duration-this.now,this.ctx.duration)
     draw.text(g,'搶先起跑',40,46,38,'#13315c','left')
-    draw.text(g,`第 ${this.logic.roundNo} 輪`,1880,46,32,'#13315c','right')
+    draw.text(g,`第 ${this.logic.roundNo} 輪`,1880,128,32,'#13315c','right')
     const lit=this.phase==='green'?2:this.phase==='fake'?1:this.phase==='ready'?0:-1
     draw.roundRect(g,760,85,400,96,26,'rgba(15,23,42,0.90)')
     ;['#ff3b3b','#ffd43b','#40c057'].forEach((col,i)=>{
@@ -166,7 +166,7 @@ class JumpTheGun implements MiniGame {
     draw.clear(g, '#ffd8a8', '#f08c52')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '🚦 搶先起跑', 40, 46, 38, '#5c2b00', 'left')
-    draw.text(g, `第 ${this.logic.roundNo} 輪`, 1880, 46, 32, '#5c2b00', 'right')
+    draw.text(g, `第 ${this.logic.roundNo} 輪`, 1880, 128, 32, '#5c2b00', 'right')
 
     // 起跑燈
     const lit = this.phase === 'green' ? 2 : this.phase === 'fake' ? 1 : this.phase === 'ready' ? 0 : -1

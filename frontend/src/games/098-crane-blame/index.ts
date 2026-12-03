@@ -392,7 +392,7 @@ class CraneBlame implements MiniGame {
     if (s) {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
       draw.text(g, `第 ${s.index + 1}/${total} 段・剩 ${Math.ceil(left)} 秒`, 40, 46, 32, '#123', 'left')
-      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1880, 46, 30, '#123', 'right')
+      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1880, 128, 30, '#123', 'right')
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {

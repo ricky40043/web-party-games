@@ -124,7 +124,7 @@ class MatchMakers implements MiniGame {
     else draw.clear(g, '#7ad7f0', '#a78bfa')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '🧩 配對高手', 40, 47, 38, '#fff', 'left')
-    draw.text(g, '找出一模一樣的兩格（符號＋顏色＋點數）', 1880, 47, 28, '#fff', 'right')
+    draw.text(g, '找出一模一樣的兩格（符號＋顏色＋點數）', 1880, 129, 28, '#fff', 'right')
 
     L.teams.forEach((t, ti) => {
       const b = L.boards.get(t.id)!

@@ -230,10 +230,10 @@ class SnowBrawl implements MiniGame {
     const king = this.logic.fighter(kingId)
     draw.roundRect(g, 30, 20, 560, 90, 24, 'rgba(27,42,74,0.85)')
     if (king) draw.text(g, `⛄ 雪人王 ${this.name(kingId)}　❤️ ${king.hp}/${king.maxHp}`, 310, 65, 32, '#fff')
-    draw.roundRect(g, 1330, 20, 560, 90, 24, 'rgba(27,42,74,0.85)')
+    draw.roundRect(g, 1330, 102, 560, 90, 24, 'rgba(27,42,74,0.85)')
     const s = this.logic.scores()
     const top = [...this.ctx.players].sort((a, b) => (s[b.id] ?? 0) - (s[a.id] ?? 0)).slice(0, 3)
-    draw.text(g, `第 ${Math.min(this.logic.segIndex + 1, this.logic.turns)}/${this.logic.turns} 段　🏅 ${top.map((p) => `${p.name} ${Math.round(s[p.id] ?? 0)}`).join('、')}`, 1610, 65, 24, '#fff')
+    draw.text(g, `第 ${Math.min(this.logic.segIndex + 1, this.logic.turns)}/${this.logic.turns} 段　🏅 ${top.map((p) => `${p.name} ${Math.round(s[p.id] ?? 0)}`).join('、')}`, 1610, 147, 24, '#fff')
 
     if (this.started && !this.logic.over && this.logic.inPrep(this.now)) {
       draw.roundRect(g, 510, 420, 900, 170, 30, 'rgba(27,42,74,0.85)')

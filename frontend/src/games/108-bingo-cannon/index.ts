@@ -138,7 +138,7 @@ class BingoCannon implements MiniGame {
     else draw.clear(g, '#ffcf6b', '#ff8a5c')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '💣 賓果砲台', 40, 47, 38, '#fff', 'left')
-    draw.text(g, `連線 +${LINE_POINTS}｜每格 +1`, 1880, 47, 30, '#fff', 'right')
+    draw.text(g, `連線 +${LINE_POINTS}｜每格 +1`, 1880, 129, 30, '#fff', 'right')
 
     // 盤面
     if(!active3d)draw.roundRect(g, BX - 24, BY - 24, BOARD + 48, BOARD + 48, 30, 'rgba(255,255,255,0.35)', '#fff', 6)
