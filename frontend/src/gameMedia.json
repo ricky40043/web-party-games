@@ -1934,5 +1934,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "117-sleepy-bear": {
+  "thumbnail": "🐻",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

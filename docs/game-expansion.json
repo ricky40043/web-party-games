@@ -2100,6 +2100,12 @@
       "gameId": "116-candy-jar",
       "status": "in-progress",
       "research": "docs/game-research/2018-013.md"
+    },
+    {
+      "sourceId": "2018-021",
+      "gameId": "117-sleepy-bear",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-021.md"
     }
   ]
 }

@@ -2320,6 +2320,26 @@
       "mechanic": "先開罐再搖晃，讓糖果穿過窄口落出，先清空者勝",
       "scaling": "每人一罐",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "117-sleepy-bear",
+      "number": 117,
+      "tier": "P0",
+      "name": "別吵醒睡熊",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輪流輕撫睡熊累積分數，吵醒者歸零，其他人依分數排名",
+      "scaling": "2～8 人輪流，限時自動換人",
+      "implementationStatus": "in-progress"
     }
   ]
 }
