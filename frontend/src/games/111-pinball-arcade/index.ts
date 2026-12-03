@@ -13,6 +13,7 @@ import {
   WALLS,
   type Table,
 } from './logic'
+import { PinballScene } from './scene3d'
 
 interface Pop {
   id: string
@@ -28,6 +29,7 @@ const BUMPER_COLORS = ['#ff5ca8', '#4cc9f0', '#ffc12e']
 class PinballArcade implements MiniGame {
   private logic!: PinballLogic
   private c!: Canvas2D
+  private scene?: PinballScene
   private now = 0
   private started = false
   private ended = false
@@ -46,7 +48,10 @@ class PinballArcade implements MiniGame {
       this.ctx.random,
     )
     this.ctx.players.forEach((p) => this.bumperFlash.set(p.id, [-9, -9, -9]))
+    this.scene=new PinballScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,this.logic,this.bumperFlash,this.bonusFlash)
     this.render()
   }
 
@@ -106,6 +111,7 @@ class PinballArcade implements MiniGame {
       }
     }
     this.pops = this.pops.filter((p) => now - p.at < 0.9)
+    if(this.scene?.engine.renderer)this.scene.update(now,this.logic,this.bumperFlash,this.bonusFlash)
     this.render()
   }
 
@@ -113,7 +119,8 @@ class PinballArcade implements MiniGame {
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#1d1b4f', '#0c0a2a')
+    if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#1d1b4f', '#0c0a2a')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '🎯 彈珠台', 40, 47, 40, '#fff', 'left', 900)
     const cells = draw.grid(this.ctx.players.length, 90, 1070, 20, 1900)
@@ -142,6 +149,8 @@ class PinballArcade implements MiniGame {
     g.translate(ox, oy)
     g.scale(scale, scale)
 
+    const active3d=!!this.scene?.engine.renderer
+    if(!active3d){
     // 桌面
     const flash = this.now - (this.bonusFlash.get(id) ?? -9) < 0.6
     g.beginPath()
@@ -180,10 +189,12 @@ class PinballArcade implements MiniGame {
       g.stroke()
     }
 
+    }
     // 保險桿
     const fl = this.bumperFlash.get(id)!
     t.bumpers.forEach((b, i) => {
       const hit = this.now - fl[i] < 0.15
+      if(!active3d){
       g.beginPath()
       g.arc(b.x, b.y, b.r * (hit ? 1.12 : 1), 0, Math.PI * 2)
       g.fillStyle = hit ? '#fff' : BUMPER_COLORS[i % BUMPER_COLORS.length]
@@ -191,11 +202,12 @@ class PinballArcade implements MiniGame {
       g.lineWidth = 6
       g.strokeStyle = '#fff'
       g.stroke()
+      }
       draw.text(g, `${BUMPER_POINTS}`, b.x, b.y + 2, 26, hit ? '#2a1d5c' : '#fff')
     })
 
     // 目標燈
-    t.targets.forEach((tg) => {
+    if(!active3d)t.targets.forEach((tg) => {
       g.beginPath()
       g.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2)
       g.fillStyle = tg.lit ? '#ffe066' : '#4a4780'
@@ -210,7 +222,7 @@ class PinballArcade implements MiniGame {
     draw.text(g, `目標燈 ${lit}/${t.targets.length}`, TW / 2, 560, 26, 'rgba(255,255,255,0.75)')
 
     // 擋板
-    for (const f of [t.flippers.L, t.flippers.R]) {
+    for (const f of active3d?[]:[t.flippers.L, t.flippers.R]) {
       const tip = flipperTip(f)
       g.strokeStyle = '#ffffff'
       g.lineWidth = FLIP_THICK * 2 + 4
@@ -228,7 +240,7 @@ class PinballArcade implements MiniGame {
     }
 
     // 彈珠
-    if (t.ball) {
+    if (t.ball&&!active3d) {
       g.beginPath()
       g.arc(t.ball.x, t.ball.y, BALL_R, 0, Math.PI * 2)
       const bg = g.createRadialGradient(t.ball.x - 4, t.ball.y - 4, 2, t.ball.x, t.ball.y, BALL_R)
@@ -236,7 +248,7 @@ class PinballArcade implements MiniGame {
       bg.addColorStop(1, '#9aa5b8')
       g.fillStyle = bg
       g.fill()
-    } else if (!t.out && this.started) {
+    } else if (!t.ball&&!t.out && this.started) {
       draw.text(g, '準備發球…', TW / 2, 120, 34, '#fff')
     }
 
@@ -271,7 +283,7 @@ class PinballArcade implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 /** 讓型別檢查知道 Table 有被用到（繪圖用） */

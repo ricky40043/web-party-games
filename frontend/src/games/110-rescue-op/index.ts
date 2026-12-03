@@ -11,6 +11,7 @@ import {
   type RescueEvent,
   type Rescuer,
 } from './logic'
+import { RescueScene } from './scene3d'
 
 interface FloatText {
   x: number
@@ -59,6 +60,7 @@ const TREES: readonly { x: number; y: number; r: number }[] = [
 class RescueOpGame implements MiniGame {
   private logic!: RescueOpLogic
   private c!: Canvas2D
+  private scene?: RescueScene
   private now = 0
   private started = false
   private floats: FloatText[] = []
@@ -75,7 +77,10 @@ class RescueOpGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene=new RescueScene(this.ctx,HOUSES,TREES,this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -110,6 +115,7 @@ class RescueOpGame implements MiniGame {
     if (this.started && this.logic.isOver(now)) {
       this.ctx.end()
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -125,7 +131,7 @@ class RescueOpGame implements MiniGame {
     return this.logic.getResult()
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 
   private handleEvents(events: RescueEvent[]) {
     for (const e of events) {
@@ -217,12 +223,16 @@ class RescueOpGame implements MiniGame {
   private render() {
     const { g } = this.c
     // 頂部天空與背景
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, '#1b4965', '#123347')
 
     // 小鎮基底（低窪外圍）
     draw.roundRect(g, ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top, 28, '#a8d98b', '#52796f', 6)
 
     this.renderTownDetails(g)
+    }
     this.renderHighland(g)
     this.renderDropZones(g)
     this.renderFloodZones(g)
@@ -285,10 +295,12 @@ class RescueOpGame implements MiniGame {
   }
 
   private renderHighland(g: CanvasRenderingContext2D) {
+    if(!this.scene?.engine.renderer){
     // 立體土坡底影
     draw.roundRect(g, HIGHLAND.x - 10, HIGHLAND.y - 6, HIGHLAND.w + 20, HIGHLAND.h + 24, 42, '#5c7c47')
     // 翠綠高地草坪
     draw.roundRect(g, HIGHLAND.x, HIGHLAND.y, HIGHLAND.w, HIGHLAND.h, 36, '#74c668', '#d8f3dc', 5)
+    }
     // 高地標籤
     draw.text(g, '▲ 高地安全撤離區 ▲', HIGHLAND.x + HIGHLAND.w / 2, HIGHLAND.y + 30, 22, 'rgba(255,255,255,0.88)', 'center', 800)
   }
@@ -318,6 +330,7 @@ class RescueOpGame implements MiniGame {
       }
 
       if (z.id === 'helipad') {
+        if(!this.scene?.engine.renderer){
         // 直升機停機坪
         g.beginPath()
         g.arc(z.x, z.y, z.r, 0, Math.PI * 2)
@@ -354,9 +367,11 @@ class RescueOpGame implements MiniGame {
         g.restore()
 
         draw.text(g, '🚁', z.x, z.y - 6, 48)
+        }
         draw.roundRect(g, z.x - 86, z.y + z.r + 6, 172, 34, 14, 'rgba(20,30,45,0.78)')
         draw.text(g, `小動物 +${SCORE_ANIMAL}`, z.x, z.y + z.r + 24, 20, '#ffe066')
       } else {
+        if(!this.scene?.engine.renderer){
         // 物資避難所
         g.beginPath()
         g.arc(z.x, z.y, z.r, 0, Math.PI * 2)
@@ -375,6 +390,7 @@ class RescueOpGame implements MiniGame {
         g.setLineDash([])
 
         draw.text(g, '⛺', z.x, z.y - 6, 52)
+        }
         draw.roundRect(g, z.x - 86, z.y + z.r + 6, 172, 34, 14, 'rgba(20,30,45,0.78)')
         draw.text(g, `補給箱 +${SCORE_SUPPLY}`, z.x, z.y + z.r + 24, 20, '#8ce99a')
       }
@@ -407,8 +423,8 @@ class RescueOpGame implements MiniGame {
         const grad = g.createLinearGradient(z.x, z.y, z.x, z.y + z.h)
         grad.addColorStop(0, 'rgba(24, 100, 171, 0.88)')
         grad.addColorStop(1, 'rgba(12, 74, 110, 0.94)')
-        g.fillStyle = grad
-        g.fillRect(z.x, z.y, z.w, z.h)
+        if(!this.scene?.engine.renderer){g.fillStyle = grad
+        g.fillRect(z.x, z.y, z.w, z.h)}
 
         // 動態水波紋
         g.beginPath()
@@ -472,6 +488,7 @@ class RescueOpGame implements MiniGame {
         g.restore()
       }
 
+      if(!this.scene?.engine.renderer){
       // 底圓
       g.beginPath()
       g.arc(it.x, it.y + bob, 24, 0, Math.PI * 2)
@@ -487,6 +504,7 @@ class RescueOpGame implements MiniGame {
       g.textBaseline = 'middle'
       g.fillText(it.emoji, it.x, it.y + bob + 2)
 
+      }
       // 動物求救小標記
       if (isAnimal) {
         draw.roundRect(g, it.x + 12, it.y + bob - 30, 22, 22, 11, '#ff4d4d')
@@ -542,10 +560,10 @@ class RescueOpGame implements MiniGame {
         g.stroke()
       }
 
-      draw.avatar(g, rp, p.x, p.y, p.r)
+      if(!this.scene?.engine.renderer)draw.avatar(g, rp, p.x, p.y, p.r)
 
       // 頭頂扛著的物品
-      if (p.carryingId !== null) {
+      if (p.carryingId !== null&&!this.scene?.engine.renderer) {
         const it = this.logic.item(p.carryingId)
         if (it) {
           const carryY = p.y - p.r - 24 + Math.sin(this.now * 10) * 3

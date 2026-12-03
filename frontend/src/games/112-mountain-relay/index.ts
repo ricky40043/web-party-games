@@ -12,6 +12,7 @@ import {
   type TeamRun,
   type Terrain,
 } from './logic'
+import { MountainScene } from './scene3d'
 
 const PX_PER_M = 9
 const LAT_PX = 300
@@ -27,6 +28,7 @@ const ROAD: Record<Terrain, string> = { slope: '#d9b77e', curve: '#e3c48c', grav
 class MountainRelay implements MiniGame {
   private logic!: MountainRelayLogic
   private c!: Canvas2D
+  private scene?: MountainScene
   private now = 0
   private started = false
   private hitFx = new Map<string, number>()
@@ -41,7 +43,10 @@ class MountainRelay implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene=new MountainScene(this.ctx,this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -85,6 +90,7 @@ class MountainRelay implements MiniGame {
       this.syncProgress()
     }
     if (this.started && this.logic.isOver(now)) this.ctx.end()
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -121,7 +127,8 @@ class MountainRelay implements MiniGame {
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#8fd3ff', '#cdeeff')
+    if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#8fd3ff', '#cdeeff')
     // 左右兩隊各 900 寬，中間 120 留給山形進度圖
     this.logic.runs.forEach((run, i) => this.drawLane(run, i * 1020, 900))
     this.drawMiniMap()
@@ -142,6 +149,8 @@ class MountainRelay implements MiniGame {
     g.beginPath()
     g.rect(x0, VIEW_TOP - 20, w, 1080 - VIEW_TOP + 20)
     g.clip()
+    const active3d=!!this.scene?.engine.renderer
+    if(!active3d){
     // 地面依地形區上色
     const dTop = run.d + (RUNNER_Y - VIEW_TOP + 20) / PX_PER_M
     const dBottom = run.d - (1080 - RUNNER_Y) / PX_PER_M
@@ -180,6 +189,7 @@ class MountainRelay implements MiniGame {
     g.fillStyle = 'rgba(80,60,40,0.5)'
     g.fillRect(cx - LAT_LIMIT * LAT_PX - 40, VIEW_TOP - 20, 10, 1080)
     g.fillRect(cx + LAT_LIMIT * LAT_PX + 30, VIEW_TOP - 20, 10, 1080)
+    }
     // 交棒線與山頂
     for (let k = 1; k <= run.team.members.length; k++) {
       const d = k * run.legLen
@@ -191,7 +201,7 @@ class MountainRelay implements MiniGame {
       draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, cx, y - 30, 30, '#1b2a4a')
     }
     // 落石
-    for (const r of run.rocks) {
+    for (const r of active3d?[]:run.rocks) {
       const y = yOf(r.d)
       if (y < VIEW_TOP - 60) continue
       g.save()
@@ -206,7 +216,7 @@ class MountainRelay implements MiniGame {
     if (p) {
       const stunned = this.now < run.stunUntil
       const bob = stunned ? 0 : Math.sin(run.d * 0.8) * 6
-      draw.avatar(g, p, cx + run.x * LAT_PX, RUNNER_Y + bob, 38)
+      if(!active3d)draw.avatar(g, p, cx + run.x * LAT_PX, RUNNER_Y + bob, 38)
       if (stunned) draw.text(g, '💫', cx + run.x * LAT_PX, RUNNER_Y - 56, 40)
       draw.text(g, p.name, cx + run.x * LAT_PX, RUNNER_Y + 62, 26, '#1b2a4a')
     }
@@ -282,7 +292,7 @@ class MountainRelay implements MiniGame {
     return { scores: this.logic.scores(), teams: this.logic.teamMap(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({
