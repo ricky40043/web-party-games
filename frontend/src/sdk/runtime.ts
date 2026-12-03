@@ -25,6 +25,7 @@ export interface RuntimeOptions {
   stage: HTMLElement
   sendToPlayers: (state: ControllerState, targets?: string[]) => void
   onResult: (result: GameResult) => void
+  onError?: (message: string) => void
   /** 測試用：換掉 requestAnimationFrame */
   raf?: (cb: FrameRequestCallback) => number
   caf?: (id: number) => void
@@ -57,6 +58,7 @@ export class GameRuntime {
   private ended = false
   private resultSent = false
   private destroyed = false
+  private failed = false
   private connected = new Set<string>()
 
   constructor(private opts: RuntimeOptions) {
@@ -99,14 +101,14 @@ export class GameRuntime {
       setTimeout: (fn, ms) => {
         const id = window.setTimeout(() => {
           self.timeouts.delete(id)
-          if (!self.destroyed) fn()
+          if (!self.destroyed && !self.failed) fn()
         }, ms)
         self.timeouts.add(id)
         return id
       },
       setInterval: (fn, ms) => {
         const id = window.setInterval(() => {
-          if (!self.destroyed) fn()
+          if (!self.destroyed && !self.failed) fn()
         }, ms)
         self.intervals.add(id)
         return id
@@ -118,7 +120,7 @@ export class GameRuntime {
       requestFrame: (fn) => {
         const id = raf((t) => {
           self.frames.delete(id)
-          if (!self.destroyed) fn(t)
+          if (!self.destroyed && !self.failed) fn(t)
         })
         self.frames.add(id)
         return id
@@ -148,15 +150,26 @@ export class GameRuntime {
     await this.game.initialize()
     if (this.game.loadAssets) await this.game.loadAssets()
     if (this.destroyed) return
+    // 初始化失敗或 context 遺失時明確停止，不讓玩家在空白畫面盲玩。
+    if (this.opts.stage.querySelector('canvas[data-render-engine="fallback"]')) {
+      this.fail('無法啟動 3D 畫面，請重新開始這款或跳過')
+      return
+    }
+    for (const canvas of this.opts.stage.querySelectorAll('canvas[data-render-engine="webgl"]')) {
+      this.ctx.addListener(canvas, 'webglcontextlost', (event) => {
+        event.preventDefault()
+        this.fail('3D 畫面已中斷，請重新開始這款或跳過')
+      })
+    }
     // 倒數期間也畫一次初始畫面
     this.game.update(0, 0)
     this.ready = true
-    if (this.wantStart) this.start()
+    if (this.wantStart && !this.paused) this.start()
   }
 
   /** 倒數結束時呼叫；遊戲還在載入的話等載完再開始 */
   start() {
-    if (this.started || this.destroyed) return
+    if (this.started || this.destroyed || this.failed || this.paused) return
     if (!this.ready) {
       this.wantStart = true
       return
@@ -169,18 +182,19 @@ export class GameRuntime {
 
   private loop = () => {
     this.loopId = this.raf((t) => {
-      if (this.destroyed) return
-      const dt = this.lastFrame ? Math.min(0.1, (t - this.lastFrame) / 1000) : 1 / 60
+      if (this.destroyed || this.failed || this.resultSent) return
+      // 遊戲時鐘使用實際經過時間；限制物理步長以避免掉幀造成不穩定。
+      const elapsed = this.lastFrame ? Math.max(0, (t - this.lastFrame) / 1000) : 1 / 60
       this.lastFrame = t
-      if (!this.paused) this.step(dt)
-      this.loop()
+      if (!this.paused) this.step(Math.min(0.1, elapsed), elapsed)
+      if (!this.destroyed && !this.failed && !this.resultSent) this.loop()
     })
   }
 
   /** 推進一格（測試可以直接呼叫） */
-  step(dt: number) {
-    if (this.destroyed || this.paused || !this.started) return
-    this.elapsed += dt
+  step(dt: number, elapsed = dt) {
+    if (this.destroyed || this.failed || this.resultSent || this.paused || !this.started) return
+    this.elapsed += elapsed
     if (this.scheduled.length) {
       const due = this.scheduled.filter((s) => s.at <= this.elapsed)
       if (due.length) {
@@ -188,8 +202,22 @@ export class GameRuntime {
         due.sort((a, b) => a.at - b.at).forEach((s) => s.fn())
       }
     }
-    this.game.update(dt, this.elapsed)
-    this.checkResult()
+    try {
+      this.game.update(dt, this.elapsed)
+      this.checkResult()
+    } catch (err) {
+      this.fail('遊戲執行失敗，請重新開始這款或跳過', err)
+    }
+  }
+
+  private fail(message: string, error?: unknown) {
+    if (this.destroyed || this.failed || this.resultSent) return
+    this.failed = true
+    this.wantStart = false
+    this.caf(this.loopId)
+    this.audio.stopBgm()
+    if (error) console.error(message, error)
+    this.opts.onError?.(message)
   }
 
   private checkResult() {
@@ -202,10 +230,10 @@ export class GameRuntime {
   }
 
   input(input: PlayerInput) {
-    if (this.destroyed || !this.started || this.paused) return
+    if (this.destroyed || this.failed || this.resultSent || !this.started || this.paused) return
     if (input.roundId !== this.opts.roundId) return
     inputLatency.add(serverClock.now() - input.timestamp)
-    this.game.onPlayerInput(input)
+    try { this.game.onPlayerInput(input) } catch (err) { this.fail('遊戲操作失敗，請重新開始這款或跳過', err) }
   }
 
   playerConnection(playerId: string, connected: boolean) {
@@ -220,16 +248,17 @@ export class GameRuntime {
   }
 
   pause() {
-    if (this.paused || this.destroyed) return
+    if (this.paused || this.destroyed || this.failed) return
     this.paused = true
-    this.game?.pause()
+    this.wantStart = false
+    if (this.started) this.game.pause()
   }
 
   resume() {
-    if (!this.paused || this.destroyed) return
+    if (!this.paused || this.destroyed || this.failed) return
     this.paused = false
     this.lastFrame = 0
-    this.game?.resume()
+    if (this.started) this.game.resume()
   }
 
   get isStarted() {

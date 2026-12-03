@@ -151,6 +151,37 @@ describe('GameRuntime', () => {
     expect(onResult).toHaveBeenCalledWith({ scores: { p1: 3 } })
   })
 
+  it('低 FPS 仍按實際時間前進，單次物理步長有限', async () => {
+    const updates: number[] = []
+    const { def } = fakeGame(() => ({ update: (dt) => { updates.push(dt) } }))
+    const { rt, frames } = makeRuntime(def)
+    await rt.init()
+    rt.start()
+    for (let i = 0; i <= 5; i++) {
+      const [id, cb] = [...frames.entries()][0]
+      frames.delete(id)
+      cb(1000 + i * 200)
+    }
+    expect(updates.at(-1)).toBeCloseTo(0.1)
+    expect(rt.ctx.gameTime()).toBeCloseTo(1 + 1 / 60)
+    rt.destroy()
+  })
+
+  it('倒數暫停後可正常開始', async () => {
+    const { def, calls } = fakeGame(() => ({}))
+    const { rt } = makeRuntime(def)
+    await rt.init()
+    rt.pause()
+    rt.start()
+    expect(rt.isStarted).toBe(false)
+    rt.resume()
+    rt.start()
+    rt.step(0.5)
+    expect(rt.ctx.gameTime()).toBeCloseTo(0.5)
+    expect(calls).not.toContain('pause')
+    rt.destroy()
+  })
+
   it('inputTime：時鐘不可信時退回伺服器時間', async () => {
     const { def, ctx } = fakeGame(() => ({}))
     const { rt } = makeRuntime(def)

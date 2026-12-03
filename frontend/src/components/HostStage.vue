@@ -46,6 +46,7 @@ const stroopAnswerSeconds = ref<number>(DEFAULT_ANSWER_SECONDS)
 
 let runtime: GameRuntime | null = null
 let createSeq = 0
+const renderFailure = ref('')
 /** 已送出但還沒收到結算確認的結果；重連後重送（伺服器以 roundId 冪等） */
 let pendingResult: { roundId: string; result: GameResult } | null = null
 
@@ -54,6 +55,7 @@ let pendingResult: { roundId: string; result: GameResult } | null = null
 
 function destroyRuntime() {
   createSeq++
+  renderFailure.value = ''
   runtime?.destroy()
   runtime = null
 }
@@ -80,13 +82,19 @@ async function ensureRuntime() {
       stage: stageEl.value,
       sendToPlayers: (state, targets) => socket.send('HOST_TO_PLAYERS', { roundId, targets: targets ?? [], state }),
       onResult: (result) => submitResult(roundId, result),
+      onError: (message) => {
+        if (seq !== createSeq) return
+        renderFailure.value = message
+        socket.send('ROUND_PAUSE', { roundId })
+      },
     })
     runtime = rt
     try {
       await rt.init()
     } catch (err) {
       console.error(err)
-      ui.showError('遊戲載入失敗，請跳過這款')
+      renderFailure.value = '遊戲載入失敗，請重新開始這款或跳過'
+      socket.send('ROUND_PAUSE', { roundId })
       return
     }
     if (seq !== createSeq) return
@@ -96,10 +104,12 @@ async function ensureRuntime() {
 
 function syncPhase() {
   const r = round.value
-  if (!runtime || !r) return
+  if (!runtime || !r || renderFailure.value) return
   if (r.phase === 'playing') {
+    runtime.resume()
     if (!runtime.isStarted) runtime.start()
-    else runtime.resume()
+  } else if (r.phase === 'countdown') {
+    runtime.resume()
   } else if (r.phase === 'paused') {
     runtime.pause()
   }
@@ -257,7 +267,14 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         <div :key="countdown" class="animate-pop-in text-[22vmin] font-black text-party-300 drop-shadow-2xl">{{ countdown > 0 ? countdown : 'GO!' }}</div>
       </div>
 
-      <div v-if="round?.phase === 'paused'" class="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-black/70" data-testid="paused">
+      <div v-if="renderFailure && inGame" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-6 bg-black/90" data-testid="game-render-failure">
+        <div class="text-4xl font-black text-rose-300">{{ renderFailure }}</div>
+        <div class="flex gap-4">
+          <button class="btn-primary px-8 py-4 text-xl" @click="restart">重新開始這款</button>
+          <button class="btn-ghost px-8 py-4 text-xl" @click="confirmEndGame = true">跳過這款</button>
+        </div>
+      </div>
+      <div v-else-if="round?.phase === 'paused'" class="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-black/70" data-testid="paused">
         <div class="text-6xl font-black">⏸ 暫停中</div>
         <p v-if="round.pauseReason === 'host_disconnected'" class="text-xl">主畫面剛才斷線了</p>
         <div class="flex gap-4">
