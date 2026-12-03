@@ -7,7 +7,7 @@
 - Linux/macOS 皆使用系統 FFmpeg（libvpx-vp9），不再使用 sips。
 - 本機：先 build frontend 並由 backend :8082 提供，安裝 Chromium 與 ffmpeg，cd frontend 後執行 npm run media。
 - FORCE=1 npm run media 重錄所有 3D；GAMES=083-team-paddle,047-stroop-color npm run media 指定遊戲；MEDIA_RANGE=83-112 FORCE=1 npm run media 指定範圍。
-- GitHub Actions「3D gameplay preview recordings」四批錄製，成功素材保存為 artifacts，另建立 media/3d-previews-<run>-<attempt> 審查分支。不直接改 main。失敗批次看個別測試與 logs，重錄後合併素材分支。P2 改成 3D 後需新增對應 matrix 範圍再錄。
+- GitHub Actions「3D gameplay preview recordings」分批錄製，成功素材保存為 artifacts，另建立 media/3d-previews-<run>-<attempt> 審查分支。不直接改 main。失敗批次看個別測試與 logs，重錄後合併素材分支。已包含 P2 範圍。封面擷取獨立於影片驗證；即使影片錄製失敗也會保留實際 WebGL 封面。僅擷取封面可加 `COVER_ONLY=1`。
 
 ## 八人畫面與效能驗收（081、076、014）
 

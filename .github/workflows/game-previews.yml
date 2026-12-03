@@ -1,7 +1,7 @@
 name: 3D gameplay preview recordings
 on:
   push:
-    branches: [feat/3d-game-previews]
+    branches: [feat/3d-game-previews, fix/p3-real-game-covers]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        range: ['1-36','37-58','83-97','98-112']
+        range: ${{ fromJSON(github.ref == 'refs/heads/fix/p3-real-game-covers' && '["99-99","105-105","109-109"]' || '["1-36","37-58","59-82","83-97","98-112"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -58,7 +58,7 @@ jobs:
           FORCE: '1'
           PLAYERS: '4'
         run: npm run media
-      - name: Upload verified recordings, including successful partial batches
+      - name: Upload actual gameplay covers and verified recordings, including successful partial batches
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -95,7 +95,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "media: record verified 3D gameplay previews"
+          git commit -m "media: add actual gameplay covers and verified 3D previews"
           branch="media/3d-previews-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git push origin "HEAD:refs/heads/$branch"
           echo "Review branch: $branch (merge only after inspection)" >> "$GITHUB_STEP_SUMMARY"

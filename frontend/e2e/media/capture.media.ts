@@ -92,6 +92,7 @@ for(const gameId of games){
     try{
       await host.addStyleTag({content:'html.capturing [data-testid=host-topbar]{visibility:hidden!important}'})
       await startWithPlaylist(party,[gameId])
+      await host.bringToFront()
       await host.getByTestId('begin-round').click()
       await expect(host.getByTestId('countdown')).toBeHidden({timeout:15_000})
       await expect(host.locator(webglSelector).first()).toBeVisible({timeout:15_000})
@@ -100,6 +101,15 @@ for(const gameId of games){
       void bots
       await host.evaluate(()=>document.documentElement.classList.add('capturing'))
       await sleep(600)
+      // 封面與影片獨立：即使長影片或後續關卡錄製失敗，仍保留實際 WebGL 遊戲截圖。
+      await host.bringToFront()
+      await expect(host.locator(webglSelector).first()).toBeVisible({timeout:15_000})
+      const layer=host.getByTestId('game-layer')
+      await expect(layer).toBeVisible()
+      await layer.screenshot({path:tempCover,type:'jpeg',quality:88,timeout:15_000})
+      renameSync(tempCover,cover)
+      console.log(`[cover] ${gameId}: 實際 WebGL 遊戲畫面`)
+      if(process.env.COVER_ONLY==='1') return
       const stages=stagesOf(gameId)
       const frames:Buffer[]=[]
       for(const stage of stages.length?stages:[undefined]){
@@ -108,8 +118,7 @@ for(const gameId of games){
       }
       if(frames.length<FPS*3)throw new Error('Preview too short')
       await encode(frames,tempVideo)
-      execFileSync(ffmpeg,['-y','-loglevel','error','-i',tempVideo,'-vf','scale=960:540','-frames:v','1','-q:v','3',tempCover])
-      renameSync(tempVideo,video);renameSync(tempCover,cover)
+      renameSync(tempVideo,video)
       writeFileSync(proof,JSON.stringify({gameId,renderer:'webgl',complete:true,stages,sourceRevision,seconds:frames.length/FPS},null,2)+'\n')
       console.log(`[verified] ${gameId}: ${frames.length/FPS}s, stages ${stages.join(',')||'single'}`)
     }finally{
