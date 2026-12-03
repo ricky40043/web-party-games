@@ -115,7 +115,20 @@ class RescueOpGame implements MiniGame {
     if (this.started && this.logic.isOver(now)) {
       this.ctx.end()
     }
-    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
+    if (this.scene?.engine.renderer) {
+      this.scene.update(dt, now, this.logic)
+      const { dataset } = this.scene.engine.canvas
+      dataset.previewStage = this.logic.over ? 'transition'
+        : this.logic.floodZones.some(zone => zone.phase !== 'dry') ? '2' : '1'
+      if (this.ctx.stage.closest('[data-media-capture]')) {
+        dataset.previewRescue = JSON.stringify({
+          players: this.logic.players.map(({ x, y, carryingId }) => ({
+            x, y, carrying: carryingId === null ? null : this.logic.item(carryingId)?.kind,
+          })),
+          items: this.logic.items.filter(item => item.state === 'ground').map(({ id, x, y }) => ({ id, x, y })),
+        })
+      }
+    }
     this.render()
   }
 

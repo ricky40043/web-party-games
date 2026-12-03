@@ -321,6 +321,12 @@ class MiniTriathlonGame implements MiniGame {
     this.scene3d.updateAmbient(safeDt, this.time)
     this.particles.update(safeDt)
     this.popups = this.popups.filter((f) => this.time - f.at < f.life)
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      const leader = this.logic.getAthlete(this.logic.rankings()[0])
+      this.engine.canvas.dataset.previewStage = this.podiumStartAt === null && leader
+        ? String(['swim', 'bike', 'run'].indexOf(leader.stage) + 1)
+        : 'transition'
+    }
     this.engine.render()
     this.renderHud()
   }

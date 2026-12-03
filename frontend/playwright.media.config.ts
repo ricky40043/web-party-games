@@ -6,6 +6,7 @@ if (!['metal', 'hardware'].includes(gl)) throw new Error('正式素材必須使�
 export default defineConfig({
   testDir: './e2e/media',
   testMatch: '*.media.ts',
+  globalSetup: './e2e/media/setup.ts',
   timeout: 240_000,
   workers: 1,
   retries: 0,

@@ -36,7 +36,12 @@ type Quality = {
 
 export async function capture(host: Page, duration: number, stage?: number): Promise<Frame[]> {
   const selector = webglSelector + (stage === undefined ? '' : `[data-preview-stage="${stage}"]`)
-  await expect(host.locator(selector).first()).toBeVisible({ timeout: 125_000 })
+  if (stage === undefined) {
+    await expect(host.locator(selector).first()).toBeVisible()
+  } else {
+    await host.locator(`${selector}, [data-testid="next-round"]`).first().waitFor({ state: 'visible', timeout: 125_000 })
+    if (!(await host.locator(selector).first().isVisible())) throw new Error(`結算前未進入必要階段 ${stage}`)
+  }
   const cdp = await host.context().newCDPSession(host)
   const frames: Frame[] = []
   const onFrame = (event: { data: string; metadata: { timestamp?: number }; sessionId: number }) => {

@@ -90,7 +90,21 @@ class MountainRelay implements MiniGame {
       this.syncProgress()
     }
     if (this.started && this.logic.isOver(now)) this.ctx.end()
-    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
+    if (this.scene?.engine.renderer) {
+      this.scene.update(dt, now, this.logic)
+      const { dataset } = this.scene.engine.canvas
+      const leader = this.logic.runs.reduce((a, b) => a.d >= b.d ? a : b)
+      dataset.previewStage = this.logic.over ? 'transition' : leader.leg > 0 ? '4'
+        : String(['slope', 'curve', 'gravel'].indexOf(terrainAt(leader.d)) + 1)
+      if (this.ctx.stage.closest('[data-media-capture]')) {
+        dataset.previewCourse = JSON.stringify(this.ctx.players.map(({ id }) => {
+          const run = this.logic.runs.find(candidate => candidate.team.members.includes(id))
+          if (!run || !this.logic.isRunner(id)) return null
+          const rock = run.rocks.find(obstacle => obstacle.d >= run.d && obstacle.d < run.d + 10)
+          return { x: run.x, center: centerAt(run.d + 5), rockX: rock?.x }
+        }))
+      }
+    }
     this.render()
   }
 

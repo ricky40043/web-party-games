@@ -14,12 +14,13 @@ const bot: Bot = async (page, i) => {
     await sleep(150)
   }
   if (await roundOver(page)) return
-  await sleep(200 + i * 40)
+  // 依序發車，讓擷取片段能看到加速、煞車與靠近崖邊的差異。
+  await sleep(200 + (i % 4) * 1000)
   await tap(page, 'btn-hold').catch(() => {})
   await sleep(holdMs)
   await page
     .getByTestId('btn-hold')
-    .dispatchEvent('pointerup', { pointerId: 1, isPrimary: true, button: 0 })
+    .dispatchEvent('pointerup', { pointerId: 1, isPrimary: true, button: 0 }, { timeout: 1000 })
     .catch(() => {})
   while (!(await roundOver(page))) await sleep(300)
 }

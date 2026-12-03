@@ -117,6 +117,10 @@ class ArchRival implements MiniGame {
 
   private render() {
     const { g } = this.c
+    if (this.scene?.engine.renderer) {
+      this.scene.engine.canvas.dataset.previewStage =
+        (this.started && !this.logic.over && !this.logic.inPrep(this.now) ? String(this.logic.segIndex + 1) : 'transition')
+    }
     const active3d=!!this.scene?.engine.renderer
     const angle=this.logic.angle
     if(active3d)g.clearRect(0,0,this.c.width,this.c.height)

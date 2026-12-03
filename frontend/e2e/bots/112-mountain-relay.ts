@@ -1,30 +1,33 @@
-import type { Page } from '@playwright/test'
-import { roundOver, sleep, tap, type Bot } from '../helpers'
+import { roundOver, sleep, type Bot } from '../helpers'
 
-async function stick(page: Page, type: 'pointerdown' | 'pointermove' | 'pointerup', dx: number, dy: number): Promise<boolean> {
-  const joy = page.getByTestId('joystick')
-  const box = await joy.boundingBox({ timeout: 1000 }).catch(() => null)
-  if (!box) return false
-  const clientX = box.x + box.width / 2 + (dx * box.width) / 2
-  const clientY = box.y + box.height / 2 + (dy * box.height) / 2
-  return joy
-    .dispatchEvent(type, { clientX, clientY, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }, { timeout: 1000 })
-    .then(() => true)
-    .catch(() => false)
-}
+type Lane = { x: number; center: number; rockX?: number }
 
-// 隨機方向推搖桿（偏向往上，才看得到接力）；不是當棒時手機被鎖住，pointerdown 不會有作用，
-// 所以每輪都重新按下。不同 index 往上推的比例不同，個人貢獻才會有差。
-const bot: Bot = async (page, i) => {
-  const upBias = 0.3 + (i % 4) * 0.15
+// 當棒者沿著畫面上的山路跑，碰到前方落石時向另一側閃避。
+const bot: Bot = async (page, index, host) => {
+  const stick = page.getByTestId('joystick')
+  const opts = { timeout: 1000 }
+  const box = await stick.boundingBox(opts)
+  if (!box) throw new Error('找不到接力搖桿')
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }
+
   while (!(await roundOver(page))) {
-    await stick(page, 'pointerdown', 0, 0)
-    const a = Math.random() < upBias ? -Math.PI / 2 + (Math.random() - 0.5) * 1.2 : Math.random() * Math.PI * 2
-    await stick(page, 'pointermove', Math.cos(a), Math.sin(a))
-    if ((await page.getByTestId('btn-action').count().catch(() => 0)) > 0) await tap(page, 'btn-action').catch(() => {})
-    await sleep(300 + Math.random() * 300)
+    const data = await host.locator('canvas[data-render-engine="webgl"]').first()
+      .getAttribute('data-preview-course', opts).catch(() => null)
+    const lane = data ? (JSON.parse(data) as (Lane | null)[])[index] : null
+    let offset = 0
+    if (lane) {
+      const avoid = lane.rockX === undefined ? 0 : lane.rockX >= lane.center ? -0.30 : 0.30
+      offset = Math.max(-0.58, Math.min(0.58, (lane.center + avoid - lane.x) * 2.8))
+    }
+    if (!data || lane) {
+      await stick.dispatchEvent('pointerdown', {
+        ...pointer, clientX: center.x + offset * box.width / 2, clientY: center.y - box.height / 2,
+      }, opts).catch(() => {})
+    }
+    await sleep(140 + index * 3)
   }
-  await stick(page, 'pointerup', 0, 0)
+  await stick.dispatchEvent('pointerup', { ...pointer, clientX: center.x, clientY: center.y }, opts).catch(() => {})
 }
 
 export default bot

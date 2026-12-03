@@ -206,6 +206,10 @@ class CookieCutter implements MiniGame {
   // ───────────────────────── 繪圖 ─────────────────────────
   private render() {
     const { g } = this.c
+    if (this.scene?.engine.renderer) {
+      this.scene.engine.canvas.dataset.previewStage =
+        (['move', 'cut', 'reveal'].includes(this.phase) ? String(this.seg + 1) : 'transition')
+    }
     const active3d=!!this.scene?.engine.renderer
     if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
     else {

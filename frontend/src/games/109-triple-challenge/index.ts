@@ -166,7 +166,22 @@ class TripleChallenge implements MiniGame {
   private render() {
     const { g } = this.c
     const idx = Math.max(0, this.logic.index)
-    if (this.scene?.engine.renderer) this.scene.engine.canvas.dataset.previewStage = this.logic.phase === 'stage' ? String(idx + 1) : 'transition'
+    if (this.scene?.engine.renderer) {
+      const { dataset } = this.scene.engine.canvas
+      dataset.previewStage = this.logic.phase === 'stage' ? String(idx + 1) : 'transition'
+      if (this.ctx.stage.closest('[data-media-capture]')) {
+        const challenge = this.logic.phase === 'stage' ? this.logic.stage : null
+        const cue = challenge instanceof ReactionStage
+          ? { kind: challenge.kind, round: challenge.trial, phase: challenge.phase, color: challenge.phase === 'go' ? challenge.color : null }
+          : challenge instanceof MemoryStage
+            ? { kind: challenge.kind, round: challenge.round, phase: challenge.phase, symbols: challenge.phase === 'show' ? challenge.seq : null }
+            : challenge instanceof EstimateStage
+              ? { kind: challenge.kind, round: challenge.round, phase: challenge.phase,
+                  dots: challenge.dotsVisible(this.now - stageStart(idx)) ? challenge.dots.length : null }
+              : null
+        dataset.previewCue = JSON.stringify(cue)
+      }
+    }
     const [top, bottom] = STAGE_BG[idx]
     if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
     else draw.clear(g, top, bottom)

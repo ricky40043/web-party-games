@@ -167,6 +167,10 @@ class SunsetStandoff implements MiniGame {
   // ───────────────────────── 繪圖 ─────────────────────────
   private render(cross: number) {
     const { g } = this.c
+    if (this.scene?.engine.renderer) {
+      this.scene.engine.canvas.dataset.previewStage =
+        (this.phase === 'aim' || this.phase === 'reveal' ? String(this.seg + 1) : 'transition')
+    }
     const active3d=!!this.scene?.engine.renderer
     if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
     else {

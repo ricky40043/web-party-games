@@ -5,6 +5,7 @@ import mediaConfig from './playwright.media.config'
 export default defineConfig({
   ...mediaConfig,
   testMatch: '*.verify.ts',
+  globalSetup: undefined,
   timeout: 120_000,
   use: {
     ...mediaConfig.use,

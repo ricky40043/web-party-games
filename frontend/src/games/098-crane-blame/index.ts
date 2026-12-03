@@ -167,6 +167,11 @@ class CraneBlame implements MiniGame {
 
   private render() {
     const { g } = this.c
+    if (this.scene?.engine.renderer) {
+      const segment = this.logic.segment
+      this.scene.engine.canvas.dataset.previewStage =
+        (segment && segment.closedAt === null && this.now >= segment.playStart ? String(segment.index + 1) : 'transition')
+    }
     const active3d=!!this.scene?.engine.renderer
     if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
     g.save()

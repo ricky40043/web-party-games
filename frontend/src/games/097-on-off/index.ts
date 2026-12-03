@@ -168,6 +168,10 @@ class OnOff implements MiniGame {
   // ───────────────────────── 繪圖 ─────────────────────────
   private render() {
     const { g } = this.c
+    if (this.scene?.engine.renderer) {
+      this.scene.engine.canvas.dataset.previewStage =
+        (this.phase === 'choose' || this.phase === 'reveal' ? String(this.seg + 1) : 'transition')
+    }
     const active3d=!!this.scene?.engine.renderer
     if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
     else draw.clear(g, '#7c5cff', '#2b1d6b')

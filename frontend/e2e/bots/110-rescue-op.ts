@@ -1,37 +1,53 @@
-import type { Page } from '@playwright/test'
 import { roundOver, sleep, tap, type Bot } from '../helpers'
 
-async function stick(page: Page, type: 'pointerdown' | 'pointermove' | 'pointerup', dx: number, dy: number): Promise<boolean> {
-  const joy = page.getByTestId('joystick')
-  const box = await joy.boundingBox({ timeout: 1000 }).catch(() => null)
-  if (!box) return false
-  const clientX = box.x + box.width / 2 + (dx * box.width) / 2
-  const clientY = box.y + box.height / 2 + (dy * box.height) / 2
-  return joy
-    .dispatchEvent(type, { clientX, clientY, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }, { timeout: 1000 })
-    .then(() => true)
-    .catch(() => false)
+type Point = { x: number; y: number }
+type Rescue = {
+  players: Array<Point & { carrying: 'animal' | 'supply' | null }>
+  items: Array<Point & { id: number }>
 }
 
-// 救援大作戰：交替往外圍搜尋與回中央高地，並定期按「搬運」（btn-action）撿起物品
-const bot: Bot = async (page, i) => {
-  let down = false
-  let phase = 0
-  const actionRate = 0.45 + (i % 4) * 0.12
+const destinations = { animal: { x: 760, y: 440 }, supply: { x: 1160, y: 440 } }
+
+const bot: Bot = async (page, index, host) => {
+  const stick = page.getByTestId('joystick')
+  const opts = { timeout: 1000 }
+  const box = await stick.boundingBox(opts)
+  if (!box) throw new Error('找不到救援搖桿')
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }
+  let direction = index * Math.PI / 2
+  let targetId: number | undefined
+
   while (!(await roundOver(page))) {
-    if (!down) down = await stick(page, 'pointerdown', 0, 0)
-    if (down) {
-      // 交替朝不同方向移動，增加經過物品與高地撤離點的機率
-      const angle = (phase * 1.1 + i * 0.9 + (Math.random() - 0.5) * 0.8) % (Math.PI * 2)
-      if (!(await stick(page, 'pointermove', Math.cos(angle) * 0.85, Math.sin(angle) * 0.85))) down = false
-      phase += 1
+    const data = await host.locator('canvas[data-render-engine="webgl"]').first()
+      .getAttribute('data-preview-rescue', opts).catch(() => null)
+    const scene = data ? JSON.parse(data) as Rescue : null
+    const player = scene?.players[index]
+    let x = Math.cos(direction)
+    let y = Math.sin(direction)
+    let shouldAct = !scene
+    if (scene && player) {
+      const items = [...scene.items].sort((a, b) => a.y - b.y)
+      const item = items.find(item => item.id === targetId) ?? items[index % items.length]
+      targetId = player.carrying ? undefined : item?.id
+      const goal = player.carrying ? destinations[player.carrying] : item
+      if (goal) {
+        const dx = goal.x - player.x
+        const dy = goal.y - player.y
+        const distance = Math.hypot(dx, dy)
+        x = dx / Math.max(distance, 60)
+        y = dy / Math.max(distance, 60)
+        shouldAct = !player.carrying && distance < 65
+      }
     }
-    if (Math.random() < actionRate && (await page.getByTestId('btn-action').count().catch(() => 0)) > 0) {
-      await tap(page, 'btn-action').catch(() => {})
-    }
-    await sleep(320 + Math.random() * 280)
+    await stick.dispatchEvent('pointerdown', {
+      ...pointer, clientX: center.x + x * box.width / 2, clientY: center.y + y * box.height / 2,
+    }, opts).catch(() => {})
+    if (shouldAct) await tap(page, 'btn-action').catch(() => {})
+    await sleep(240 + index * 20)
+    direction += 0.7
   }
-  if (down) await stick(page, 'pointerup', 0, 0)
+  await stick.dispatchEvent('pointerup', { ...pointer, clientX: center.x, clientY: center.y }, opts).catch(() => {})
 }
 
 export default bot
