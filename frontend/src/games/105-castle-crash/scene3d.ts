@@ -21,6 +21,7 @@ export class CastleScene{
   private stages:THREE.Group[]=[]
   private ram=new THREE.Group()
   private gate:THREE.Mesh
+  private gateCracks=[new THREE.Group(),new THREE.Group()]
   private boss=new THREE.Group()
   private chars=new Map<string,three.PartyCharacter>()
   private keys:THREE.Group[]=[]
@@ -34,7 +35,9 @@ export class CastleScene{
     const bounds=[STAGE1_BOUNDS,STAGE2_BOUNDS,STAGE3_BOUNDS]
     bounds.forEach((b,i)=>{
       const g=new THREE.Group();s.add(g);this.stages.push(g)
-      g.add(floor(0,0,1920,1080,[0x2e215c,0x1f365c,0x291042][i]),floor(b.left,b.top,b.right-b.left,b.bottom-b.top,[0x514a70,0x546a83,0x46305f][i]))
+      const background=floor(0,0,1920,1080,[0x2e215c,0x1f365c,0x291042][i])
+      background.position.y=-0.29
+      g.add(background,floor(b.left,b.top,b.right-b.left,b.bottom-b.top,[0x514a70,0x546a83,0x46305f][i]))
       for(let x=b.left+100;x<b.right;x+=140)g.add(box(0.024,0.02,(b.bottom-b.top)*S,0x9a92a8,wx(x),0.06,wz((b.top+b.bottom)/2)))
       for(let y=b.top+80;y<b.bottom;y+=100)g.add(box((b.right-b.left)*S,0.02,0.024,0x9a92a8,wx((b.left+b.right)/2),0.06,wz(y)))
     })
@@ -42,12 +45,26 @@ export class CastleScene{
     for(let y=195;y<940;y+=110)a.add(box(50*S,0.7,66*S,0x9590a9,wx(GATE_X+260),1.8,wz(y+33)))
     this.gate=box(195*S,0.30,445*S,0x8e582e,wx(GATE_X+90),1.78,wz(577));a.add(this.gate)
     for(const y of [435,565,695])a.add(box(190*S,0.10,24*S,0x414956,wx(GATE_X+90),1.99,wz(y+12)))
+    // 固定裂紋幾何：依原 HUD 的 75%/40% HP 門檻顯示，不改傷害判定。
+    const crack=(group:THREE.Group,points:number[][])=>{
+      for(let i=1;i<points.length;i++){
+        const [x0,y0]=points[i-1],[x1,y1]=points[i]
+        const dx=x1-x0,dy=y1-y0
+        const m=box(Math.hypot(dx,dy)*S+0.025,0.025,0.10,0x27160f,wx(GATE_X+(x0+x1)/2),2.065,wz((y0+y1)/2))
+        m.rotation.y=-Math.atan2(dy,dx);m.castShadow=false;group.add(m)
+      }
+    }
+    crack(this.gateCracks[0],[[40,480],[95,535],[70,595]])
+    crack(this.gateCracks[1],[[125,430],[155,560],[110,660]])
+    this.gateCracks.forEach(g=>{g.visible=false;a.add(g)})
     this.ram.add(box(265*S,0.9,1.04,0xa66c37,0,0.82),box(1.12,1.1,1.44,0xc5ccd5,2.65,0.82))
     for(const x of [-1.65,0.35])this.ram.add(box(0.32,1.05,1.18,0x596574,x,0.82))
     a.add(this.ram)
     const b=this.stages[1];b.add(box(3.2,1.45,16.3,0x394963,wx(STAGE2_BOUNDS.right+96),0.7,wz(582)))
     for(let y=240;y<930;y+=105)b.add(box(0.6,0.11,0.65,0x19253b,wx(STAGE2_BOUNDS.right+42),1.45,wz(y)))
-    const c=this.stages[2];c.add(floor(110,160,1700,170,0x6b387f),floor(830,STAGE3_BOUNDS.top,260,STAGE3_BOUNDS.bottom-STAGE3_BOUNDS.top,0x7c3749))
+    const c=this.stages[2],dais=floor(110,160,1700,170,0x6b387f),carpet=floor(830,STAGE3_BOUNDS.top,260,STAGE3_BOUNDS.bottom-STAGE3_BOUNDS.top,0x7c3749)
+    // 避免地毯與石磚同平面 Z-fighting。
+    carpet.position.y=-0.025;c.add(dais,carpet)
     const r=BOSS_R*S
     this.boss.add(oval(r,0x40314f,0,0.9,0,0.9,0.75,0.78),ball(0.72,0x655079,0,1.8,-0.35))
     for(const d of [-1,1]){this.boss.add(oval(0.65,0x8760b6,d*1.17,1.15,0,1.1,0.65,0.85),ball(0.36,0x3e344f,d*1.30,0.55,0.35))
@@ -63,7 +80,10 @@ export class CastleScene{
   update(dt:number,now:number,L:CastleCrashLogic){
     this.stages.forEach((g,i)=>{g.visible=L.stage===i+1})
     this.ram.position.set(wx(RAM_ZONE.x+70+132.5+Math.sin(L.ramSwing*Math.PI)*95),0,wz(RAM_ZONE.y+RAM_ZONE.h/2))
-    ;(this.gate.material as THREE.MeshStandardMaterial).color.set(L.gateHp/L.gateMaxHp<0.4?0x4d3024:0x8e582e)
+    const gateRatio=L.gateHp/L.gateMaxHp
+    ;(this.gate.material as THREE.MeshStandardMaterial).color.set(gateRatio<0.4?0x4d3024:0x8e582e)
+    this.gateCracks[0].visible=gateRatio<0.75
+    this.gateCracks[1].visible=gateRatio<0.4
     this.boss.position.set(wx(L.bossX),0.13,wz(BOSS_Y));this.boss.rotation.y=Math.sin(now*2)*0.12
     this.boss.scale.setScalar(L.bossHitFlash>0.1?0.93:1)
     this.chars.forEach((ch,id)=>{const p=L.players.get(id)!;ch.root.position.set(wx(p.body.x),0.15,wz(p.body.y));ch.setFacing(Math.atan2(p.facingX,p.facingY));ch.root.visible=!p.disconnected||Math.floor(now*4)%2===0

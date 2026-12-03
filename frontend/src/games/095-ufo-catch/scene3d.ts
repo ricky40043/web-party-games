@@ -17,9 +17,27 @@ function topCamera(){
   const c=new THREE.OrthographicCamera(-19.2,19.2,10.8,-10.8,0.1,100)
   c.position.set(0,45,0.001);c.up.set(0,0,-1);c.lookAt(0,0,0);return c
 }
-import { ARENA,BEAM_R,UFO_R,type UfoCatchLogic } from './logic'
+import { ARENA,BEAM_R,RUNNER_R,UFO_R,type UfoCatchLogic } from './logic'
 
-/** 單一場景：光束範圍固定對應原碰撞圓；飛碟偏上方顯示，避免遮住逃跑者。 */
+// 原邏輯以角色中心距離 < BEAM_R + RUNNER_R * 0.3 判定捕捉。
+export const CAPTURE_RADIUS = (BEAM_R + RUNNER_R * 0.3) * S
+const BEAM_HEIGHT = 2.5
+const CRAFT_OFFSET_Z = -1.8
+export function createBeamGeometry(){
+  const geo = new THREE.CylinderGeometry(0.45,CAPTURE_RADIUS,BEAM_HEIGHT,48,1,true)
+  geo.translate(0,BEAM_HEIGHT/2,0)
+  const pos=geo.getAttribute('position')
+  for(let i=0;i<pos.count;i++){
+    const fraction=pos.getY(i)/BEAM_HEIGHT
+    pos.setZ(i,pos.getZ(i)+fraction*CRAFT_OFFSET_Z)
+  }
+  pos.needsUpdate=true
+  geo.computeVertexNormals()
+  geo.computeBoundingSphere()
+  return geo
+}
+
+/** 光束沿高度偏移而非整體旋轉，底部保持與捕捉判定同心的正圓。 */
 export class UfoScene {
   readonly engine:three.PartyThreeEngine
   private camera=topCamera()
@@ -68,11 +86,10 @@ export class UfoScene {
       this.craft.add(b);this.lights.push(b)
     }
     scene.add(this.craft)
-    this.ring=new THREE.Mesh(new THREE.TorusGeometry(BEAM_R*S,0.047,8,60),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.65}))
+    this.ring=new THREE.Mesh(new THREE.TorusGeometry(CAPTURE_RADIUS,0.047,8,60),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.65,depthWrite:false}))
     this.ring.rotation.x=Math.PI/2;scene.add(this.ring)
-    const height=2.5
-    const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.45,BEAM_R*S,height,32,1,true),new THREE.MeshBasicMaterial({color:0xd5ff81,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false}))
-    beam.position.y=height/2;this.beamRoot.add(beam)
+    const beam=new THREE.Mesh(createBeamGeometry(),new THREE.MeshBasicMaterial({color:0xd5ff81,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false}))
+    this.beamRoot.add(beam)
     for(let k=0;k<3;k++){
       const r=new THREE.Mesh(new THREE.TorusGeometry(1,0.025,6,40),new THREE.MeshBasicMaterial({color:0xe8ffb2,transparent:true,opacity:0.75,depthWrite:false}))
       r.rotation.x=Math.PI/2;this.beamRoot.add(r);this.pulses.push(r)
@@ -92,7 +109,7 @@ export class UfoScene {
     })
     const x=wx(logic.ufo.x),z=wz(logic.ufo.y)
     this.craft.visible=active;this.ring.visible=active;this.beamRoot.visible=beam
-    this.craft.position.set(x,3.1+0.15*Math.sin(now*3),z-1.8)
+    this.craft.position.set(x,3.1+0.15*Math.sin(now*3),z+CRAFT_OFFSET_Z)
     this.craft.rotation.y=now*1.6
     const color=hunter?this.ctx.player(hunter)?.hex:undefined
     ;(this.dome.material as THREE.MeshStandardMaterial).color.set(color??'#4cc9f0')
@@ -104,11 +121,12 @@ export class UfoScene {
     const rm=this.ring.material as THREE.MeshBasicMaterial
     rm.color.set(beam?0xe8ff9e:0xffffff);rm.opacity=beam?1:0.65
     this.beamRoot.position.set(x,0.18,z)
-    // 線性傾斜光束上端朝向飛碟位置，地面圈保持在原始捕捉座標。
-    this.beamRoot.rotation.x=-0.62
-    this.beamRoot.scale.y=1.18
+    // 只沿高度縮放，讓上端貼齊飛碟；底部半徑及位置不變。
+    this.beamRoot.scale.y=(this.craft.position.y-0.18)/BEAM_HEIGHT
     this.pulses.forEach((p,k)=>{
-      const f=(now*2+k/3)%1;p.position.y=f*2.5;p.scale.setScalar((1-f)*BEAM_R*S+f*0.45)
+      const f=(now*2+k/3)%1
+      p.position.set(0,f*BEAM_HEIGHT,f*CRAFT_OFFSET_Z)
+      p.scale.setScalar((1-f)*CAPTURE_RADIUS+f*0.45)
     })
     this.engine.renderer?.render(this.engine.scene,this.camera)
   }

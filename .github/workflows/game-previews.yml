@@ -1,7 +1,7 @@
 name: 3D gameplay preview recordings
 on:
   push:
-    branches: [feat/3d-game-previews, fix/p3-real-game-covers]
+    branches: [feat/3d-game-previews, fix/p3-real-game-covers, fix/p3-five-visual-issues]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        range: ${{ fromJSON(github.ref == 'refs/heads/fix/p3-real-game-covers' && '["99-99","105-105","109-109"]' || '["1-36","37-58","59-82","83-97","98-112"]') }}
+        range: ${{ fromJSON(github.ref == 'refs/heads/fix/p3-five-visual-issues' && '["95-95","100-100","105-105","109-109","112-112"]' || github.ref == 'refs/heads/fix/p3-real-game-covers' && '["99-99","105-105","109-109"]' || '["1-36","37-58","59-82","83-97","98-112"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
