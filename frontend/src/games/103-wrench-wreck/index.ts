@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { MIN_POWER, PART_COUNT, SHIELD_TIME, STUN, WIN_BONUS, WrenchLogic } from './logic'
+import { RobotScene } from './scene3d'
 
 const SEND_GAP = 0.3
 const PART_NAMES = ['頭頂螺栓', '左肩螺栓', '右肩螺栓', '胸口螺栓', '左膝螺栓', '右膝螺栓']
@@ -24,6 +25,7 @@ interface Fx {
 class WrenchWreck implements MiniGame {
   private logic!: WrenchLogic
   private c!: Canvas2D
+  private scene?: RobotScene
   private now = 0
   private over = false
   private fx: Fx[] = []
@@ -40,7 +42,9 @@ class WrenchWreck implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene=new RobotScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -81,7 +85,7 @@ class WrenchWreck implements MiniGame {
     }
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (!this.over) {
       if (this.logic.isOver(now)) {
@@ -91,6 +95,7 @@ class WrenchWreck implements MiniGame {
         this.ctx.end()
       } else this.syncPhones(false)
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic,this.over,this.partShake)
     this.render()
   }
 
@@ -124,7 +129,9 @@ class WrenchWreck implements MiniGame {
     const { g } = this.c
     const shield = !this.over && this.logic.shieldAt(this.now)
     const warn = !this.over && this.logic.shieldWarnAt(this.now)
-    draw.clear(g, '#ffe7a8', '#ffb067')
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#ffe7a8', '#ffb067')
     // 工廠地板
     g.fillStyle = '#8a6a4a'
     g.fillRect(0, 960, 1920, 120)
@@ -143,9 +150,16 @@ class WrenchWreck implements MiniGame {
     draw.roundRect(g, 1380, 24, 500, 44, 22, 'rgba(0,0,0,0.35)')
     draw.text(g, `🔩 剩 ${alive} / ${PART_COUNT} 個零件`, 1630, 47, 28, '#fff')
 
-    this.drawRobot(shield)
+    if(!active3d)this.drawRobot(shield)
+    else for(let i=0;i<PART_COUNT;i++){
+      const b=this.logic.bolts[i],pos=POS[i];if(b.fellAt!==null)continue
+      draw.text(g,NUM[i],pos.x,pos.y,42,'#3d4f69')
+      draw.roundRect(g,pos.x-60,pos.y+62,120,16,8,'rgba(0,0,0,0.4)')
+      draw.roundRect(g,pos.x-60,pos.y+62,Math.max(4,120*b.hp/b.maxHp),16,8,b.hp/b.maxHp<0.3?'#ff4d4d':'#3ddc84')
+    }
 
     if (shield) {
+      if(!active3d){
       g.globalAlpha = 0.25 + 0.15 * Math.sin(this.now * 12)
       g.fillStyle = '#4cc9f0'
       g.beginPath()
@@ -157,6 +171,7 @@ class WrenchWreck implements MiniGame {
       g.beginPath()
       g.ellipse(960, 540, 520, 470, 0, 0, Math.PI * 2)
       g.stroke()
+      }
       draw.roundRect(g, 610, 110, 700, 80, 40, 'rgba(0,60,100,0.85)')
       draw.text(g, `🛑 護盾中！停手！（${SHIELD_TIME}秒）`, 960, 150, 44, '#fff')
     } else if (warn) {
@@ -318,7 +333,7 @@ class WrenchWreck implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({
