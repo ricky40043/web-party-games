@@ -42,6 +42,7 @@ onUnmounted(() => {
 
 watch(element, (video, _, onCleanup) => {
   if (!video || !source.value) return
+  const mediaElement = video
   const { url, format } = source.value
   const gameId = props.id
   const started = performance.now()
@@ -54,8 +55,8 @@ watch(element, (video, _, onCleanup) => {
   let firstPlayMs: number | undefined
 
   function report(event: string) {
-    const quality = video!.getVideoPlaybackQuality?.()
-    const transfer = performance.getEntriesByName(video!.currentSrc, 'resource').at(-1) as PerformanceResourceTiming | undefined
+    const quality = mediaElement.getVideoPlaybackQuality?.()
+    const transfer = performance.getEntriesByName(mediaElement.currentSrc, 'resource').at(-1) as PerformanceResourceTiming | undefined
     root.value?.dispatchEvent(new CustomEvent('game-preview-diagnostics', {
       bubbles: true,
       detail: {
@@ -65,7 +66,7 @@ watch(element, (video, _, onCleanup) => {
         droppedVideoFrames: quality?.droppedVideoFrames ?? null,
         downloadMs: transfer?.duration,
         transferBytes: transfer?.transferSize,
-        errorCode: video!.error?.code ?? null,
+        errorCode: mediaElement.error?.code ?? null,
       },
     }))
   }
@@ -90,6 +91,12 @@ watch(element, (video, _, onCleanup) => {
     stalled() {
       stallEvents++
       report('stalled')
+    },
+    pause() {
+      if (firstPlayMs !== undefined && active.value && source.value?.url === url) {
+        interruptions++
+        report('pause')
+      }
     },
     error() {
       report('error')
