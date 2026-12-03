@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
 import { BOSS_R, CX, CY, OUT_PENALTY, PLAYER_R, RESPAWN_DELAY, RING_R, SumoBossLogic, type Wrestler } from './logic'
+import { SumoScene } from './scene3d'
 import { PlayerSender } from './send'
 
 interface Fx {
@@ -23,6 +24,7 @@ interface Popup {
 class SumoBossGame implements MiniGame {
   private logic!: SumoBossLogic
   private c!: Canvas2D
+  private scene?: SumoScene
   private sender!: PlayerSender
   private now = 0
   private started = false
@@ -41,7 +43,9 @@ class SumoBossGame implements MiniGame {
       this.ctx.random,
     )
     this.sender = new PlayerSender(this.ctx)
+    this.scene=new SumoScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -93,6 +97,7 @@ class SumoBossGame implements MiniGame {
     }
     this.fx = this.fx.filter((f) => f.life < f.max)
     this.popups = this.popups.filter((p) => now - p.at < 1.3)
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -147,10 +152,13 @@ class SumoBossGame implements MiniGame {
     const g = this.c.g
     const L = this.logic
     const b = L.boss
-    draw.clear(g, '#ffb36b', '#c96a3a')
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#ffb36b', '#c96a3a')
     g.save()
     if (this.shake > 0) g.translate((this.ctx.random() - 0.5) * this.shake, (this.ctx.random() - 0.5) * this.shake)
 
+    if(!active3d){
     // 土台
     draw.roundRect(g, CX - RING_R - 70, CY - RING_R - 50, (RING_R + 70) * 2, (RING_R + 50) * 2, 30, '#d9a86c', '#8a5a2b', 8)
     g.fillStyle = '#e8c48f'
@@ -177,6 +185,7 @@ class SumoBossGame implements MiniGame {
     g.fillRect(CX - 70, CY - 60, 16, 120)
     g.fillRect(CX + 54, CY - 60, 16, 120)
 
+    }
     // 蓄力預告箭頭
     if (b.state === 'windup') {
       const p = Math.min(1, b.t / b.dur)
@@ -201,11 +210,12 @@ class SumoBossGame implements MiniGame {
     // 玩家
     for (const p of this.ctx.players) {
       const w = L.wrestlers.get(p.id)!
-      if (!w.out) this.drawWrestler(g, p, w)
+      if(!w.out){if(!active3d)this.drawWrestler(g,p,w);else{draw.text(g,p.name.slice(0,5),w.x,w.y+PLAYER_R+18,22,'#3a1d00');if(w.daze>0)draw.text(g,'💫',w.x,w.y-PLAYER_R-16,28)}}
     }
 
     // 魔王
-    this.drawBoss(g)
+    if(!active3d)this.drawBoss(g)
+    else {if(b.state==='windup'){this.ctx.random();this.ctx.random()}draw.text(g,'山嵐大關',b.x,b.y-BOSS_R-50,30,'#5b2a86')}
 
     for (const f of this.fx) {
       g.globalAlpha = 1 - f.life / f.max
@@ -355,7 +365,7 @@ class SumoBossGame implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({

@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { choice, JuiceLogic, ORDER_TIME, STATION_NAME, TEAM_BONUS, type Order } from './logic'
+import { JuiceScene } from './scene3d'
 
 const SEND_GAP = 0.3
 const STATION_X = [420, 960, 1500]
@@ -11,6 +12,7 @@ const SHOP: Record<string, string> = { shopA: 'A 店', shopB: 'B 店' }
 class JuiceWorks implements MiniGame {
   private logic!: JuiceLogic
   private c!: Canvas2D
+  private scene?: JuiceScene
   private now = 0
   private over = false
   private shiftBannerAt = -9
@@ -25,7 +27,9 @@ class JuiceWorks implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene=new JuiceScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -44,7 +48,7 @@ class JuiceWorks implements MiniGame {
     }
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (!this.over) {
       const ev = this.logic.tick(now)
@@ -59,6 +63,7 @@ class JuiceWorks implements MiniGame {
         this.ctx.end()
       } else this.syncPhones()
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic,this.pressAt)
     this.render()
   }
 
@@ -91,7 +96,8 @@ class JuiceWorks implements MiniGame {
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#fff4c2', '#ffc46b')
+    if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#fff4c2', '#ffc46b')
     draw.text(g, '🧃 果汁工廠', 40, 47, 40, '#6a3a00', 'left')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.roundRect(g, 1330, 24, 560, 44, 22, 'rgba(0,0,0,0.3)')
@@ -168,19 +174,22 @@ class JuiceWorks implements MiniGame {
   private drawLine() {
     const { g } = this.c
     const cur = this.logic.current(this.now)
+    const active3d=!!this.scene?.engine.renderer
+    if(!active3d){
     // 輸送帶
     draw.roundRect(g, 150, 640, 1620, 50, 25, '#555')
     const off = (this.now * 120) % 60
     g.fillStyle = '#888'
     for (let x = 160 + off; x < 1760; x += 60) g.fillRect(x, 655, 30, 20)
+    }
     STATION_X.forEach((x, s) => {
       const active = cur?.step === s
-      draw.roundRect(g, x - 210, 380, 420, 250, 30, active ? '#fff6b0' : '#ffffff', active ? '#ff9f1c' : '#d8b98a', active ? 10 : 5)
+      if(!active3d)draw.roundRect(g, x - 210, 380, 420, 250, 30, active ? '#fff6b0' : '#ffffff', active ? '#ff9f1c' : '#d8b98a', active ? 10 : 5)
       draw.text(g, `${STATION_ICON[s]} ${STATION_NAME[s]}`, x, 420, 38, '#6a3a00')
       if (active) draw.text(g, '⬇ 輪到這站', x, 600, 28, '#d35400')
     })
     // 瓶子：在目前步驟的站上
-    if (cur) {
+    if (cur&&!active3d) {
       const x = STATION_X[Math.min(2, cur.step)]
       const bob = Math.sin(this.now * 6) * 6
       const big = cur.step >= 2 && cur.need[1] === 'big'
@@ -205,7 +214,7 @@ class JuiceWorks implements MiniGame {
         const p = this.ctx.player(id)!
         const x = cx - 220 + w * k + w / 2
         const hop = this.now - (this.pressAt.get(id) ?? -9) < 0.15 ? -14 : 0
-        draw.avatar(g, p, x, 800 + hop, r)
+        if(!this.scene?.engine.renderer)draw.avatar(g, p, x, 800 + hop, r)
         draw.text(g, p.name, x, 870, Math.min(28, w * 0.18), '#4a2a00')
         draw.text(g, `✔ ${this.logic.ops.get(id)}`, x, 910, Math.min(28, w * 0.18), '#1f7a3f')
         if (this.logic.stationsOf(id).length > 1) draw.text(g, '兼', x + r, 800 - r, 24, '#d35400')
@@ -224,7 +233,7 @@ class JuiceWorks implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 // 預設按鈕（真正的按鈕在開始時依分站送到每支手機）
