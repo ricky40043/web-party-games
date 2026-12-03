@@ -624,6 +624,7 @@ class StroopColor implements MiniGame {
   }
 
   private renderScreen() {
+    this.engine.canvas.dataset.previewStage = this.phase === 'ask' || this.phase === 'reveal' ? (this.logic.question?.reverse ? '2' : '1') : 'transition'
     renderStroopScreen(this.stage, this.logic.question, this.phase, this.now, this.phaseAt, this.answerMs, this.logic.answers.size, this.ctx.players.length)
   }
 

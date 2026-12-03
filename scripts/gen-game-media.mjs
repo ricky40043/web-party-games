@@ -28,11 +28,18 @@ for (const id of readdirSync(gamesDir).filter((d) => /^\d{3}-/.test(d)).sort()) 
   const index = join(dir, 'index.ts')
   if (!existsSync(index)) continue
   const thumb = readFileSync(index, 'utf8').match(/thumbnail:\s*['"]([^'"]+)['"]/)?.[1] ?? '🎮'
+  const recordingPath = join(mediaDir, 'recordings', `${id}.json`)
+  let recording = null
+  if (existsSync(recordingPath)) {
+    try { recording = JSON.parse(readFileSync(recordingPath, 'utf8')) } catch { /* invalid proof is not verified */ }
+  }
+  const preview = existsSync(join(mediaDir, 'previews', `${id}.webm`))
   out[id] = {
     thumbnail: thumb,
     is3D: is3D(dir),
     cover: existsSync(join(mediaDir, 'covers', `${id}.jpg`)),
-    preview: existsSync(join(mediaDir, 'previews', `${id}.webm`)),
+    preview,
+    preview3D: preview && recording?.renderer === 'webgl' && recording?.gameId === id && recording?.complete === true,
   }
 }
 writeFileSync(join(root, 'frontend/src/gameMedia.json'), JSON.stringify(out, null, 1) + '\n')

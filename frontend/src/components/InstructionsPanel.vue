@@ -71,8 +71,11 @@ watch(
         <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>
       </div>
       <div class="flex flex-col items-center justify-between" :class="isStroop ? 'gap-3' : 'gap-6'">
-        <StroopInstructionPreview v-if="isStroop" :players="players ?? []" :answer-seconds="selectedSeconds" />
-        <GamePreview v-else-if="intro" :id="round.gameId" class="!w-[26vw] max-w-[34rem]" />
+        <div v-if="isStroop" class="flex flex-col items-center gap-2">
+          <GamePreview v-if="intro" :id="round.gameId" class="!w-[30vw] max-w-[30rem]" />
+          <StroopInstructionPreview :players="players ?? []" :answer-seconds="selectedSeconds" class="!w-[40vw] max-w-[40rem]" />
+        </div>
+        <GamePreview v-else-if="intro" :id="round.gameId" class="!w-[36vw] max-w-[48rem]" />
         <ControllerIcon v-else-if="meta" :type="meta.controllerType" />
         <div class="flex gap-3" :class="isStroop ? 'w-full flex-wrap justify-center' : 'w-64 flex-col'">
           <button data-testid="begin-practice" class="btn" :class="[isStroop ? 'px-4 py-2 text-lg' : 'py-4 text-2xl', practiceDefault && !round.practiceRun ? 'bg-party-400 text-black' : 'bg-white/15']" @click="emit('begin', true)">
