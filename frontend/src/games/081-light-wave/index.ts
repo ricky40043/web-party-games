@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { KO_BONUS, LightWaveLogic, SHRINK_DELAY, SURVIVOR_BONUS, WAVE_COOLDOWN, type WavePlayer } from './logic'
+import { CX, CY, KO_BONUS, LightWaveLogic, SHRINK_DELAY, SURVIVOR_BONUS, WAVE_COOLDOWN, type WavePlayer } from './logic'
 import { ARENA_R0, buildWaveScene, S, STAGE_TOP, toWorldX, toWorldZ, type WaveRig, type WaveSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
@@ -238,6 +238,15 @@ class LightWaveGame implements MiniGame {
 
     this.shake = Math.max(0, this.shake - safeDt * 2.6)
     this.popups = this.popups.filter((pp) => now - pp.at < POPUP_SEC)
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewWave = JSON.stringify({
+        radius: this.logic.arenaRadius,
+        players: this.ctx.players.map(({ id }) => {
+          const { x, y, vx, vy, alive } = this.logic.players.get(id)!
+          return alive ? { x: x - CX, y: y - CY, vx, vy } : null
+        }),
+      })
+    }
     this.engine.render()
     this.renderHud()
   }

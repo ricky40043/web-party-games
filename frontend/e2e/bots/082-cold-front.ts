@@ -1,47 +1,32 @@
-import { roundOver, sleep, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, type Bot } from '../helpers'
 
-// 寒流來襲：操作虛擬搖桿在雪原上移動與搶位，不同 index 採不同擺動頻率與方向。
-const bot: Bot = async (page, i) => {
-  const pad = page.getByTestId('joystick')
-  const opts = { timeout: 1000 }
-  const ev = (x: number, y: number) => ({
-    clientX: x,
-    clientY: y,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-    button: 0,
-  })
-  let box: { x: number; y: number; width: number; height: number } | null = null
+type Point = { x: number; y: number }
+type Positions = { players: (Point | null)[]; heaters: Point[] }
+
+const bot: Bot = async (page, index, host) => {
+  const stick = await botJoystick(page)
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
   let step = 0
-  let angle = (i * Math.PI * 2) / 5
-
   while (!(await roundOver(page))) {
-    if (!box) {
-      box = await pad.boundingBox(opts).catch(() => null)
-      if (!box) {
-        await sleep(200)
-        continue
-      }
+    const data = await canvas.getAttribute('data-preview-heaters', { timeout: 1000 }).catch(() => null)
+    const positions = data ? JSON.parse(data) as Positions : null
+    const player = positions?.players[index]
+    if (positions && player) {
+      const nearest = [...positions.heaters].sort((a, b) =>
+        Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0]
+      const angle = index * Math.PI / 2
+      const goal = nearest ?? { x: 960 + Math.cos(angle) * 100, y: 575 + Math.sin(angle) * 100 }
+      const dx = goal.x + Math.cos(angle) * 34 - player.x
+      const dy = goal.y + Math.sin(angle) * 34 - player.y
+      const length = Math.max(75, Math.hypot(dx, dy))
+      await stick.move(dx / length, dy / length)
+    } else if (!positions) {
+      await stick.move(Math.cos(step * 0.6 + index) * 0.66, Math.sin(step * 0.6 + index) * 0.66)
     }
-    const cx = box.x + box.width / 2
-    const cy = box.y + box.height / 2
-    angle += 0.8 + (i % 3) * 0.35 + (Math.random() - 0.5) * 0.9
-    const strength = 0.5 + Math.random() * 0.45
-    const r = (box.width / 2) * strength
-    const x = cx + Math.cos(angle) * r
-    const y = cy + Math.sin(angle) * r
-
-    const type = step % 5 === 0 ? 'pointerdown' : 'pointermove'
-    await pad.dispatchEvent(type, ev(x, y), opts).catch(() => {})
-
     step++
-    await sleep(240 + Math.random() * 180 + (i % 6) * 20)
+    await sleep(positions ? 105 : 310)
   }
-
-  if (box) {
-    await pad.dispatchEvent('pointerup', ev(box.x + box.width / 2, box.y + box.height / 2), opts).catch(() => {})
-  }
+  await stick.release()
 }
 
 export default bot

@@ -227,6 +227,13 @@ class PlatformPerilGame implements MiniGame {
       this.chars.forEach((ch) => ch.update(0))
     }
 
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewPlatforms = JSON.stringify({
+        players: this.logic.players.map(({ body: { x, y, vx, vy }, alive, standingPlatformId, jumpCooldown }) =>
+          alive ? { x, y, vx, vy, standingPlatformId, jumpCooldown } : null),
+        platforms: this.logic.platforms.map(({ id, x, y, w, h, state, stateTimer }) => ({ id, x, y, w, h, state, stateTimer })),
+      })
+    }
     this.engine.render()
     this.renderHud()
   }

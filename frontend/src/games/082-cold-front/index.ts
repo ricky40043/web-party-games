@@ -226,6 +226,15 @@ class ColdFrontGame implements MiniGame {
       this.syncWorld(0, false)
     }
 
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewHeaters = JSON.stringify({
+        players: this.ctx.players.map(({ id }) => {
+          const { x, y, alive } = this.logic.players.get(id)!
+          return alive ? { x, y } : null
+        }),
+        heaters: this.logic.heaters,
+      })
+    }
     this.engine.render()
     this.renderHud()
   }

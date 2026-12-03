@@ -1,67 +1,47 @@
-import type { Page } from '@playwright/test'
-import { roundOver, sleep, tap, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, tap, type Bot } from '../helpers'
 
-async function moveStick(
-  page: Page,
-  type: 'pointerdown' | 'pointermove' | 'pointerup',
-  dx: number,
-  dy: number,
-): Promise<boolean> {
-  const joy = page.getByTestId('joystick')
-  const box = await joy.boundingBox({ timeout: 1000 }).catch(() => null)
-  if (!box) return false
-  const clientX = box.x + box.width / 2 + (dx * box.width) / 2
-  const clientY = box.y + box.height / 2 + (dy * box.height) / 2
-  await joy
-    .dispatchEvent(
-      type,
-      {
-        clientX,
-        clientY,
-        pointerId: 1,
-        pointerType: 'touch',
-        isPrimary: true,
-        button: 0,
-      },
-      { timeout: 1000 },
-    )
-    .catch(() => {})
-  return true
+type Platform = { id: number; x: number; y: number; w: number; h: number; state: string; stateTimer: number }
+type Positions = {
+  players: ({ x: number; y: number; vx: number; vy: number; standingPlatformId: number | null; jumpCooldown: number } | null)[]
+  platforms: Platform[]
 }
 
-// 操作搖桿與跳躍鍵 btn-action；不同玩家採用不同移動與跳躍節奏，自然在浮空平台間拉開勝負
-const bot: Bot = async (page, i) => {
-  let down = false
-  let angle = i * 1.15
-  let stepCount = 0
-  const dir = i % 2 === 0 ? 1 : -1
-  const strength = Math.max(0.45, 0.85 - i * 0.05)
-  const jumpEvery = 3 + (i % 3)
-
+const bot: Bot = async (page, index, host) => {
+  const stick = await botJoystick(page)
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+  const started = Date.now()
+  let targetId = 0
+  let lastJump = 0
   while (!(await roundOver(page))) {
-    stepCount++
-    angle += dir * (0.45 + Math.random() * 0.45)
-    const dx = Math.cos(angle) * strength
-    const dy = Math.sin(angle) * strength
-
-    if (!down) {
-      down = await moveStick(page, 'pointerdown', 0, 0)
+    const data = await canvas.getAttribute('data-preview-platforms', { timeout: 1000 }).catch(() => null)
+    const positions = data ? JSON.parse(data) as Positions : null
+    const player = positions?.players[index]
+    const time = (Date.now() - started) / 1000
+    if (positions && player) {
+      const current = positions.platforms.find(platform => platform.id === player.standingPlatformId)
+      const target = positions.platforms.find(platform => platform.id === targetId)
+      const leave = current?.state === 'warning' && current.stateTimer < 1.1
+      const nearest = positions.platforms.filter(platform => platform.state === 'solid' && platform.id !== current?.id)
+        .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0]
+      const goal = (leave ? nearest : current) ?? target
+      if (goal) {
+        targetId = goal.id
+        const dx = goal.x + (index % 2 ? 48 : -48) - player.x - player.vx * 0.12
+        const dy = goal.y + (index < 2 ? 43 : -43) - player.y - player.vy * 0.12
+        const length = leave || !current ? Math.max(60, Math.hypot(dx, dy)) : Math.max(140, Math.hypot(dx, dy))
+        await stick.move(dx / length, dy / length)
+        if (current && player.jumpCooldown <= 0 && (leave || (time > 1.2 + index * 0.4 && time - lastJump > 2.1))) {
+          await tap(page, 'btn-action').catch(() => {})
+          lastJump = time
+        }
+      }
+    } else if (!positions) {
+      await stick.move(Math.cos(time * 2.5 + index) * 0.28, Math.sin(time * 2.5 + index) * 0.28)
+      if (time - lastJump > 2.4) { await tap(page, 'btn-action').catch(() => {}); lastJump = time }
     }
-    if (down) {
-      const ok = await moveStick(page, 'pointermove', dx, dy)
-      if (!ok) down = false
-    }
-
-    if (stepCount % jumpEvery === 0) {
-      await tap(page, 'btn-action').catch(() => {})
-    }
-
-    await sleep(240 + i * 25 + Math.random() * 140)
+    await sleep(90 + index * 6)
   }
-
-  if (down) {
-    await moveStick(page, 'pointerup', 0, 0)
-  }
+  await stick.release()
 }
 
 export default bot

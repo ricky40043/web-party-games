@@ -1,54 +1,34 @@
-import { roundOver, sleep, tap, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, tap, type Bot } from '../helpers'
 
-// 光波對決：操作虛擬搖桿在圓形能量舞台走位瞄準，並定時按「光波」鍵（btn-action）發射能量波。
-// 不同 index 採不同擺動頻率與發射節奏，讓各玩家自然產生擊退與擊落分差。
-const bot: Bot = async (page, i) => {
-  const pad = page.getByTestId('joystick')
-  const opts = { timeout: 1000 }
-  const ev = (x: number, y: number) => ({
-    clientX: x,
-    clientY: y,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-    button: 0,
-  })
-  let box: { x: number; y: number; width: number; height: number } | null = null
-  let step = 0
-  let angle = (i * Math.PI * 2) / 5
+type Positions = { radius: number; players: ({ x: number; y: number; vx: number; vy: number } | null)[] }
 
+const bot: Bot = async (page, index, host) => {
+  const stick = await botJoystick(page)
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+  const started = Date.now()
+  let fired = 0
   while (!(await roundOver(page))) {
-    if (!box) {
-      box = await pad.boundingBox(opts).catch(() => null)
-      if (!box) {
-        await sleep(200)
-        continue
-      }
+    const time = (Date.now() - started) / 1000
+    const data = await canvas.getAttribute('data-preview-wave', { timeout: 1000 }).catch(() => null)
+    const positions = data ? JSON.parse(data) as Positions : null
+    const player = positions?.players[index]
+    const angle = time * (index % 2 ? -1 : 1) + (index * Math.PI) / 2
+    if (positions && player) {
+      const radius = Math.min(150, positions.radius * 0.45)
+      const dx = Math.cos(angle) * radius - player.x - player.vx * 0.21
+      const dy = Math.sin(angle) * radius - player.y - player.vy * 0.21
+      const length = Math.max(115, Math.hypot(dx, dy))
+      await stick.move(dx / length, dy / length)
+    } else if (!positions) {
+      await stick.move(Math.cos(angle * 2.4) * 0.34, Math.sin(angle * 2.4) * 0.34)
     }
-    const cx = box.x + box.width / 2
-    const cy = box.y + box.height / 2
-    // 持續變換角度在舞台內走位並朝不同方向瞄準
-    angle += 0.9 + (i % 3) * 0.35 + (Math.random() - 0.5) * 0.8
-    const strength = 0.45 + Math.random() * 0.45
-    const r = (box.width / 2) * strength
-    const x = cx + Math.cos(angle) * r
-    const y = cy + Math.sin(angle) * r
-
-    const type = step % 5 === 0 ? 'pointerdown' : 'pointermove'
-    await pad.dispatchEvent(type, ev(x, y), opts).catch(() => {})
-
-    // 定時按下「光波」發射能量波（冷卻 0.85 秒）
-    if (step > 0 && step % (3 + (i % 2)) === 0) {
+    if ((player || !positions) && time > 1.2 + index * 0.7 && time - fired > 2.7 + index * 0.15) {
       await tap(page, 'btn-action').catch(() => {})
+      fired = time
     }
-
-    step++
-    await sleep(250 + Math.random() * 150 + (i % 4) * 30)
+    await sleep(135)
   }
-
-  if (box) {
-    await pad.dispatchEvent('pointerup', ev(box.x + box.width / 2, box.y + box.height / 2), opts).catch(() => {})
-  }
+  await stick.release()
 }
 
 export default bot
