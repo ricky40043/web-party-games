@@ -36,7 +36,8 @@ const bot: Bot = async (page, index, host) => {
       const position = plan?.indexOf(player.tile) ?? -1
       const planned = plan && position >= 0 ? board.tiles[plan[position + 1]] : undefined
       const next = planned?.state === 'intact' ? planned : route[0]?.tile ?? exits[0] ?? current
-      const goal = current.crackTimer < (index % 2 ? 0.56 : 0.36) ? next : current
+      const leave = position === 0 || current.crackTimer < (index % 2 ? 0.56 : 0.41)
+      const goal = leave ? next : current
       const dx = goal.x - player.x
       const dy = goal.y - player.y
       const length = Math.max(62, Math.hypot(dx, dy))
