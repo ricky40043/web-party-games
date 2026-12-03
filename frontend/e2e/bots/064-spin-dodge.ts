@@ -18,7 +18,7 @@ const bot: Bot = async (page, index, host) => {
       const angle = Math.atan2(player.y, player.x)
       const arriving = arena.arms.some(arm => {
         const ahead = (((angle - arm.angle) * arm.dir % turn) + turn) % turn
-        return ahead / arm.speed <= 0.34 + (index % 4) * 0.012
+        return ahead / arm.speed <= 0.36 + (index % 4) * 0.012
       })
       if (arriving && player.jumpCooldown <= 0) await tap(page, 'btn-action').catch(() => {})
     } else if (!arena) {

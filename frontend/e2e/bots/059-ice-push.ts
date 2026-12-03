@@ -1,54 +1,44 @@
-import { roundOver, sleep, tap, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, tap, type Bot } from '../helpers'
 
-// 冰原推推樂：操作虛擬搖桿在冰面上滑行，並定時按「衝撞」鍵（btn-action）。
-// 不同 index 採不同擺動頻率與衝撞間隔，讓玩家間自然產生互撞與勝負。
-const bot: Bot = async (page, i) => {
-  const pad = page.getByTestId('joystick')
-  const opts = { timeout: 1000 }
-  const ev = (x: number, y: number) => ({
-    clientX: x,
-    clientY: y,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-    button: 0,
-  })
-  let box: { x: number; y: number; width: number; height: number } | null = null
-  let step = 0
-  let angle = (i * Math.PI * 2) / 5
+type Skater = { x: number; y: number; vx: number; vy: number; dashCd: number }
+type Ice = { radius: number; players: (Skater | null)[] }
+
+const bot: Bot = async (page, index, host) => {
+  const stick = await botJoystick(page)
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+  const start = Date.now()
 
   while (!(await roundOver(page))) {
-    if (!box) {
-      box = await pad.boundingBox(opts).catch(() => null)
-      if (!box) {
-        await sleep(200)
-        continue
+    const time = (Date.now() - start) / 1000
+    const data = await canvas.getAttribute('data-preview-ice', { timeout: 1000 }).catch(() => null)
+    const floor = data ? JSON.parse(data) as Ice : null
+    const player = floor?.players[index]
+    if (floor && player) {
+      const safety = Math.min(190, floor.radius * 0.52)
+      const angle = (index % 2 ? -1 : 1) * time * 1.1 + (index * Math.PI) / 2
+      const nearest = floor.players.filter((opponent): opponent is Skater => !!opponent && opponent !== player)
+        .map(opponent => ({ opponent, distance: Math.hypot(opponent.x - player.x, opponent.y - player.y) }))
+        .sort((a, b) => a.distance - b.distance)[0]
+      const canDash = nearest && time > 2 + index * 0.45 && player.dashCd <= 0 &&
+        nearest.distance < 145 && nearest.distance > 75 &&
+        Math.hypot(player.x, player.y) < safety && Math.hypot(nearest.opponent.x, nearest.opponent.y) < safety
+      const goal = canDash ? nearest.opponent : { x: Math.cos(angle) * safety, y: Math.sin(angle) * safety }
+      const dx = goal.x - player.x - player.vx * 0.20
+      const dy = goal.y - player.y - player.vy * 0.20
+      const length = Math.max(180, Math.hypot(dx, dy))
+      await stick.move(dx / length, dy / length)
+      if (canDash) {
+        await sleep(48)
+        await tap(page, 'btn-action').catch(() => {})
       }
+    } else if (!floor) {
+      const angle = (index * Math.PI) / 2 + time * 3
+      await stick.move(Math.cos(angle) * 0.4, Math.sin(angle) * 0.4)
+      if (time > 5 && Math.floor(time * 4) % (9 + index) === 0) await tap(page, 'btn-action').catch(() => {})
     }
-    const cx = box.x + box.width / 2
-    const cy = box.y + box.height / 2
-    // 角度持續轉向，偶爾反轉方向模擬在圓形冰台內繞行與對撞
-    angle += 0.9 + (i % 3) * 0.35 + (Math.random() - 0.5) * 0.8
-    const strength = 0.45 + Math.random() * 0.5
-    const r = (box.width / 2) * strength
-    const x = cx + Math.cos(angle) * r
-    const y = cy + Math.sin(angle) * r
-
-    const type = step % 5 === 0 ? 'pointerdown' : 'pointermove'
-    await pad.dispatchEvent(type, ev(x, y), opts).catch(() => {})
-
-    // 每隔幾步按一次「衝撞」鍵
-    if (step > 1 && step % (4 + (i % 3)) === 0) {
-      await tap(page, 'btn-action').catch(() => {})
-    }
-
-    step++
-    await sleep(260 + Math.random() * 180 + (i % 6) * 20)
+    await sleep(floor ? 120 : 260)
   }
-
-  if (box) {
-    await pad.dispatchEvent('pointerup', ev(box.x + box.width / 2, box.y + box.height / 2), opts).catch(() => {})
-  }
+  await stick.release()
 }
 
 export default bot

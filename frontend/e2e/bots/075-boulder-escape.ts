@@ -1,58 +1,15 @@
-import type { Page } from '@playwright/test'
-import { roundOver, sleep, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, type Bot } from '../helpers'
 
-async function moveStick(
-  page: Page,
-  type: 'pointerdown' | 'pointermove' | 'pointerup',
-  dx: number,
-  dy: number,
-): Promise<boolean> {
-  const joy = page.getByTestId('joystick')
-  const box = await joy.boundingBox({ timeout: 1000 }).catch(() => null)
-  if (!box) return false
-  const clientX = box.x + box.width / 2 + (dx * box.width) / 2
-  const clientY = box.y + box.height / 2 + (dy * box.height) / 2
-  await joy
-    .dispatchEvent(
-      type,
-      {
-        clientX,
-        clientY,
-        pointerId: 1,
-        pointerType: 'touch',
-        isPrimary: true,
-        button: 0,
-      },
-      { timeout: 1000 },
-    )
-    .catch(() => {})
-  return true
-}
-
-// 機器人持續往右前方奔跑並上下蛇行閃避木箱與泥潭；不同玩家推進力道略有差異，自然分出勝負
-const bot: Bot = async (page, i) => {
-  let down = false
-  let phase = i * 1.4
-  const forwardBase = i === 0 ? 0.92 : Math.max(0.45, 0.85 - i * 0.08)
-
+// 依目前的手機視角往上推以向前跑，左右小幅換道躲開地形。
+const bot: Bot = async (page, index) => {
+  const stick = await botJoystick(page)
+  const forward = 0.96 - (index % 4) * 0.035
+  let phase = index * 1.8
   while (!(await roundOver(page))) {
-    phase += 0.65 + Math.random() * 0.45
-    const dx = Math.min(1, forwardBase + (Math.random() - 0.5) * 0.14)
-    const dy = Math.sin(phase) * (i === 0 ? 0.48 : 0.65)
-
-    if (!down) {
-      down = await moveStick(page, 'pointerdown', 0, 0)
-    }
-    if (down) {
-      const ok = await moveStick(page, 'pointermove', dx, dy)
-      if (!ok) down = false
-    }
-    await sleep(220 + i * 25 + Math.random() * 140)
+    await stick.move(Math.sin(phase) * 0.37, -forward)
+    phase += 0.52
+    await sleep(220 + index * 28)
   }
-
-  if (down) {
-    await moveStick(page, 'pointerup', 0, 0)
-  }
+  await stick.release()
 }
-
 export default bot

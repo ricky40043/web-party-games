@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { DASH_COOLDOWN, IcePushLogic, SHRINK_DELAY, type IcePlayer } from './logic'
+import { CX, CY, DASH_COOLDOWN, IcePushLogic, SHRINK_DELAY, type IcePlayer } from './logic'
 import { buildIceScene, ICE_R0, ICE_TOP, S, toWorldX, toWorldZ, type IceSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
@@ -236,6 +236,15 @@ class IcePushGame implements MiniGame {
 
     this.shake = Math.max(0, this.shake - safeDt * 2.4)
     this.popups = this.popups.filter((pp) => now - pp.at < POPUP_SEC)
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewIce = JSON.stringify({
+        radius: this.logic.iceRadius,
+        players: this.ctx.players.map(({ id }) => {
+          const { x, y, vx, vy, alive, dashCd } = this.logic.players.get(id)!
+          return alive ? { x: x - CX, y: y - CY, vx, vy, dashCd } : null
+        }),
+      })
+    }
     this.engine.render()
     this.renderHud()
   }

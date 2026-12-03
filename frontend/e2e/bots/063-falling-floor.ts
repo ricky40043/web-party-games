@@ -2,6 +2,13 @@ import { botJoystick, roundOver, sleep, type Bot } from '../helpers'
 
 type Tile = { x: number; y: number; col: number; row: number; state: 'intact' | 'cracking' | 'gone'; crackTimer: number }
 type Floor = { players: ({ x: number; y: number; tile: number } | null)[]; tiles: Tile[] }
+// 四人的出生位置固定。先選分離的路線，避免機器人同時走到對方剛踩過的方格。
+const routes = [
+  [13, 4, 5, 14, 15, 6, 7, 8, 17, 26, 25, 24, 23, 22, 21, 12, 3, 2, 1, 0, 9, 18, 19, 10, 11],
+  [33, 34, 35],
+  [40, 49, 50, 51, 52, 53, 44, 43, 42, 41, 32, 31, 30, 39, 48, 47, 38, 37, 36, 45, 46],
+  [29, 28, 27],
+]
 const adjacent = (a: Tile, b: Tile) => Math.abs(a.col - b.col) + Math.abs(a.row - b.row) === 1
 
 const bot: Bot = async (page, index, host) => {
@@ -22,7 +29,10 @@ const bot: Bot = async (page, index, host) => {
         distance: Math.hypot(tile.x - player.x, tile.y - player.y),
       })).filter(choice => choice.exits > 0)
         .sort((a, b) => a.exits - b.exits || a.distance - b.distance)
-      const next = route[0]?.tile ?? exits[0] ?? current
+      const plan = board.players.length === 4 ? routes[index] : undefined
+      const position = plan?.indexOf(player.tile) ?? -1
+      const planned = plan && position >= 0 ? board.tiles[plan[position + 1]] : undefined
+      const next = planned?.state === 'intact' ? planned : route[0]?.tile ?? exits[0] ?? current
       const goal = current.crackTimer < (index % 2 ? 0.56 : 0.36) ? next : current
       const dx = goal.x - player.x
       const dy = goal.y - player.y

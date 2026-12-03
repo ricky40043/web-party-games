@@ -64,7 +64,7 @@ const lines = entries.map(({ gameId: id }) => {
   if (verified) { passed++; qualifiedFps += fps }
   else if (attempt) failed++
   if (!mp4Size && !webmSize) missing++
-  if (clips.some(clip => clip.effectiveFps < 27)) lowFps.push(id)
+  if (clips.some(clip => clip.dynamicSeconds > 0 && clip.effectiveFps < 27)) lowFps.push(id)
   const video = verified ? 'MP4／WebM' : mp4Size || webmSize ? '既有素材' : '缺少'
   const result = verified ? '通過自動驗收' : attempt ? '重錄未通過' : '待新版驗收'
   return `| ${id} | ${coverVerified ? '新版 JPG' : coverSize ? '既有 JPG' : '缺少'} | ${video} | ${number(fps)} | ${number(proof?.mp4?.outputFps, 0)} | ${number(proof?.mp4?.seconds, 2)} | ${mp4Size || webmSize ? number((mp4Size || webmSize) / 1e6, 2) : '—'} | ${result} | ${notes(attempt?.failureReason)} |`
