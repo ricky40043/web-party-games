@@ -2088,6 +2088,12 @@
       "gameId": "114-returning-disc",
       "status": "in-progress",
       "research": "docs/game-research/2018-063.md"
+    },
+    {
+      "sourceId": "2018-003",
+      "gameId": "115-six-face-grill",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-003.md"
     }
   ]
 }

@@ -2280,6 +2280,26 @@
       "mechanic": "揮動投出迴旋鏢，擊中移動塔身得 1 分、頂端得 3 分，全隊合作",
       "scaling": "共同靶場，依人數增加靶塔",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "115-six-face-grill",
+      "number": 115,
+      "tier": "P0",
+      "name": "六面煎煎樂",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "翻動鍋中方塊煎熟六面，力道過大掉鍋重來",
+      "scaling": "每人一鍋",
+      "implementationStatus": "in-progress"
     }
   ]
 }
