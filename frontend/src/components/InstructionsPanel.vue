@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { catalogById, difficultyLabel } from '@/catalog'
+import { ANSWER_SECONDS, normalizeAnswerSeconds, roundDurationSeconds } from '@/games/047-stroop-color/logic'
 import type { ResolvedGame } from '@/sdk/types'
 import type { RoundView } from '@/stores/room'
 import ControllerIcon from './ControllerIcon.vue'
 import GamePreview from './GamePreview.vue'
 
-const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean }>()
-const emit = defineEmits<{ begin: [practice: boolean]; skip: [] }>()
+const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; answerSeconds?: number }>()
+const emit = defineEmits<{ begin: [practice: boolean]; skip: []; 'update:answerSeconds': [seconds: number] }>()
 const meta = computed(() => catalogById[props.round.gameId])
+const isStroop = computed(() => props.round.gameId === '047-stroop-color')
+const selectedSeconds = computed(() => normalizeAnswerSeconds(props.answerSeconds))
+const duration = computed(() => isStroop.value ? roundDurationSeconds(selectedSeconds.value) : meta.value?.duration)
 // 玩法說明動畫：步驟逐條出現
 const shown = ref(0)
 let t: ReturnType<typeof setInterval> | undefined
@@ -45,8 +49,21 @@ watch(
             <span>{{ s }}</span>
           </li>
         </ol>
+        <div v-if="isStroop" class="mt-5 flex flex-wrap items-center gap-3">
+          <span class="text-xl font-bold">每題作答時間</span>
+          <button
+            v-for="seconds in ANSWER_SECONDS"
+            :key="seconds"
+            type="button"
+            :data-testid="'stroop-seconds-' + seconds"
+            :aria-pressed="selectedSeconds === seconds"
+            class="rounded-xl px-4 py-2 text-xl font-bold"
+            :class="selectedSeconds === seconds ? 'bg-party-400 text-black' : 'bg-white/15 text-white'"
+            @click="emit('update:answerSeconds', seconds)"
+          >{{ seconds }} 秒</button>
+        </div>
         <div class="mt-6 flex gap-4 text-lg text-white/70">
-          <span>⏱ {{ meta?.duration }} 秒</span><span>難度：{{ meta ? difficultyLabel[meta.difficulty] : '' }}</span>
+          <span>⏱ {{ duration }} 秒</span><span>難度：{{ meta ? difficultyLabel[meta.difficulty] : '' }}</span>
           <span v-if="round.practiceRun">已試玩 {{ round.practiceRun }} 次</span>
         </div>
         <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>

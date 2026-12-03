@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk/random'
+import { catalogById } from '@/catalog'
 import {
   ANSWER_MS,
   COLOR_IDS,
   derangement,
-  FIRST_REVERSE,
+  ANSWER_SECONDS,
+  DEFAULT_ANSWER_SECONDS,
+  normalizeAnswerSeconds,
+  roundDurationSeconds,
+  STAGE_QUESTIONS,
+  STAGE_TRANSITION_SEC,
+  PODIUM_SEC,
   makeRound,
   QUESTIONS,
   REVEAL_SEC,
-  REVERSE_COUNT,
   speedPoints,
   StroopLogic,
   WRONG_PENALTY,
@@ -29,8 +35,16 @@ const Q: Question = {
 }
 
 describe('047 顏色陷阱', () => {
-  it('12 題（每題 3 秒＋公布）放得進 40 秒', () => {
-    expect(QUESTIONS * (ANSWER_MS / 1000 + REVEAL_SEC)).toBeLessThanOrEqual(40)
+  it('3～5 秒均容納 12 題、階段提示、公布、頒獎，且不超過目錄時限', () => {
+    expect(ANSWER_MS).toBe(DEFAULT_ANSWER_SECONDS * 1000)
+    for (const seconds of ANSWER_SECONDS) {
+      expect(normalizeAnswerSeconds(seconds)).toBe(seconds)
+      expect(roundDurationSeconds(seconds)).toBeGreaterThanOrEqual(QUESTIONS * (seconds + REVEAL_SEC) + STAGE_TRANSITION_SEC + PODIUM_SEC)
+      expect(roundDurationSeconds(seconds)).toBeLessThanOrEqual(catalogById['047-stroop-color'].duration)
+    }
+    for (const invalid of [undefined, 2, 6, 3.5, NaN]) {
+      expect(normalizeAnswerSeconds(invalid)).toBe(DEFAULT_ANSWER_SECONDS)
+    }
   })
 
   it('錯位排列每個位置都不同', () => {
@@ -46,9 +60,8 @@ describe('047 顏色陷阱', () => {
     for (let s = 0; s < 100; s++) {
       const round = makeRound(seededRandom(s))
       expect(round).toHaveLength(QUESTIONS)
-      const rev = round.map((q, i) => (q.reverse ? i : -1)).filter((i) => i >= 0)
-      expect(rev).toHaveLength(REVERSE_COUNT)
-      rev.forEach((i) => expect(i).toBeGreaterThanOrEqual(FIRST_REVERSE))
+      expect(round.slice(0, STAGE_QUESTIONS).every((q) => !q.reverse)).toBe(true)
+      expect(round.slice(STAGE_QUESTIONS).every((q) => q.reverse)).toBe(true)
       round.forEach((q) => {
         expect(q.word).not.toBe(q.ink)
         expect(q.answer).toBe(q.reverse ? q.word : q.ink)
@@ -60,15 +73,33 @@ describe('047 顏色陷阱', () => {
     }
   })
 
-  it('速度分：0 秒 100、1.5 秒 70、3 秒 40', () => {
-    expect(speedPoints(0)).toBe(100)
-    expect(speedPoints(1500)).toBe(70)
-    expect(speedPoints(3000)).toBe(40)
-    expect(speedPoints(5000)).toBe(40)
+  it('各時限的速度分：起始 100、中點 70、截止 40', () => {
+    for (const seconds of ANSWER_SECONDS) {
+      const ms = seconds * 1000
+      expect(speedPoints(0, ms)).toBe(100)
+      expect(speedPoints(ms / 2, ms)).toBe(70)
+      expect(speedPoints(ms, ms)).toBe(40)
+      expect(speedPoints(ms + 100, ms)).toBe(40)
+    }
+  })
+
+  it('依設定拒絕逾時作答；5 秒模式可在 3 秒後答題', () => {
+    for (const seconds of ANSWER_SECONDS) {
+      const ms = seconds * 1000
+      const g = new StroopLogic(['a', 'b'], ms)
+      g.begin(Q)
+      expect(g.answer('a', 'blue', ms)).toBe('ok')
+      expect(g.answer('b', 'blue', ms + 1)).toBe('ignored')
+      expect(g.scores()).toEqual({ a: 40, b: 0 })
+    }
+    const g = new StroopLogic(['a'], 5000)
+    g.begin(Q)
+    expect(g.answer('a', 'blue', 4000)).toBe('ok')
+    expect(g.scores().a).toBe(52)
   })
 
   it('答對依速度、答錯 −20、只算第一次、晚到與無效輸入不收', () => {
-    const g = new StroopLogic(['a', 'b', 'c', 'd'])
+    const g = new StroopLogic(['a', 'b', 'c', 'd'], 3000)
     g.begin(Q)
     expect(g.answer('a', 'blue', 600)).toBe('ok')
     expect(g.answer('a', 'red', 700)).toBe('ignored')
@@ -82,7 +113,7 @@ describe('047 顏色陷阱', () => {
     expect(g.scores()).toEqual({ a: 88, b: WRONG_PENALTY, c: 0, d: 0 })
   })
 
-  it('反轉題回答字的意思', () => {
+  it('第 2 階段回答字的意思', () => {
     const g = new StroopLogic(['a', 'b'])
     g.begin({ ...Q, reverse: true, answer: 'red' })
     expect(g.answer('a', 'red', 0)).toBe('ok')
@@ -92,7 +123,7 @@ describe('047 顏色陷阱', () => {
   })
 
   it('12 題後結束；分數可為負；同速同分', () => {
-    const g = new StroopLogic(['a', 'b', 'c'])
+    const g = new StroopLogic(['a', 'b', 'c'], 3000)
     for (let i = 0; i < QUESTIONS; i++) {
       expect(g.finished).toBe(false)
       g.begin(Q)
