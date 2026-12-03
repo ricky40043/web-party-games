@@ -12,6 +12,7 @@ import {
   TurntableLogic,
   type Item,
 } from './logic'
+import { TurntableScene } from './scene3d'
 
 interface FloatFx {
   x: number
@@ -26,6 +27,7 @@ const EMOJI_FONT = 'system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
 class Turntable implements MiniGame {
   private logic!: TurntableLogic
   private c!: Canvas2D
+  private scene?: TurntableScene
   private now = 0
   private started = false
   private ended = false
@@ -42,7 +44,10 @@ class Turntable implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene = new TurntableScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
+    this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -108,19 +113,36 @@ class Turntable implements MiniGame {
         this.ctx.end()
       }
     }
+    this.scene?.update(dt,now,this.logic)
     this.render()
   }
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#ffe5b4', '#ffb4a2')
-    this.drawBases(g)
-    this.drawDisc(g)
-    for (const it of this.logic.items) this.drawItem(g, it)
-    const players = [...this.ctx.players].sort(
-      (a, b) => (this.logic.runners.get(a.id)?.body.y ?? 0) - (this.logic.runners.get(b.id)?.body.y ?? 0),
-    )
-    for (const p of players) this.drawRunner(g, p)
+    if(this.scene?.engine.renderer){
+      g.clearRect(0,0,this.c.width,this.c.height)
+      this.logic.teams.forEach((t,i)=>{
+        const a=BASE_ANGLES[i]
+        draw.text(g,`${t.name}基地`,CX+Math.cos(a)*(DISC_R+120),CY+Math.sin(a)*(DISC_R+120)+40,30,t.color)
+      })
+      this.ctx.players.forEach(p=>{
+        const r=this.logic.runners.get(p.id);if(!r)return
+        draw.roundRect(g,r.body.x-53,r.body.y+r.body.r+8,106,25,12,'rgba(0,0,0,0.65)')
+        draw.text(g,p.name.slice(0,6),r.body.x,r.body.y+r.body.r+20,18,'#fff')
+      })
+      const omega=this.logic.omega
+      draw.roundRect(g,CX-150,1028,300,40,20,'rgba(0,0,0,0.65)')
+      draw.text(g,Math.abs(omega)<0.06?'幾乎停住':`${omega>0?'順時針':'逆時針'} ${Math.abs(omega*10).toFixed(1)}`,CX,1048,24,'#fff')
+    }else{
+      draw.clear(g, '#ffe5b4', '#ffb4a2')
+      this.drawBases(g)
+      this.drawDisc(g)
+      for (const it of this.logic.items) this.drawItem(g, it)
+      const players = [...this.ctx.players].sort(
+        (a, b) => (this.logic.runners.get(a.id)?.body.y ?? 0) - (this.logic.runners.get(b.id)?.body.y ?? 0),
+      )
+      for (const p of players) this.drawRunner(g, p)
+    }
     for (const f of this.floats) {
       const age = this.now - f.at
       g.save()
@@ -313,7 +335,7 @@ class Turntable implements MiniGame {
     }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({
