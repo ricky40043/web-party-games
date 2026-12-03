@@ -224,7 +224,10 @@ class JumpRope implements MiniGame {
     }
 
     // 更新 3D 場景、彩虹長繩與動物角色動作
-    const { phase } = this.logic.ropePhase(now)
+    const { phase, index } = this.logic.ropePhase(now)
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewRope = JSON.stringify({ index, phase })
+    }
     this.stage3d.updateRope(this.started ? phase : 0.5, this.started)
     this.stage3d.updateAmbient(safeDt, now)
     this.stage3d.updateJumpRings(safeDt)

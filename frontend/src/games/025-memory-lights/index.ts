@@ -294,6 +294,11 @@ class MemoryLights implements MiniGame {
     }
 
     const activeLitColor = this.lit && now < this.lit.until ? this.lit.color : null
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewMemory = JSON.stringify({
+        round: this.logic.round, phase: this.phase, index: this.lit?.index, color: activeLitColor,
+      })
+    }
 
     if (this.phase === 'podium' && this.podiumStartAt !== null) {
       const elapsed = now - this.podiumStartAt

@@ -10,7 +10,7 @@ const bot: Bot = async (page, i) => {
       .getByTestId('btn-hold')
       .dispatchEvent('pointerup', { pointerId: 1, isPrimary: true, button: 0 })
       .catch(() => {})
-    await sleep(400)
+    await sleep(570)
   }
 }
 export default bot

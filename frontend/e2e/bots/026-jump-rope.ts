@@ -1,11 +1,21 @@
 import { roundOver, sleep, tap, type Bot } from '../helpers'
 
-// 玩家 i 每 0.6～1.4 秒按一次（不看繩子），節奏對不上的人很快就會被絆倒，名次自然拉開
-const bot: Bot = async (page, i) => {
-  const gap = 600 + Math.round(((i % 8) * 800) / 7)
+const bot: Bot = async (page, player, host) => {
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+  let lastBeat = -1
   while (!(await roundOver(page))) {
-    await tap(page, 'btn-main').catch(() => {})
-    await sleep(gap)
+    const data = await canvas.getAttribute('data-preview-rope', { timeout: 1000 }).catch(() => null)
+    if (!data) {
+      await tap(page, 'btn-main').catch(() => {})
+      await sleep(600 + player * 110)
+      continue
+    }
+    const { index, phase } = JSON.parse(data) as { index: number; phase: number }
+    if (index !== lastBeat && phase >= 0.90 + (player % 4) * 0.012) {
+      await tap(page, 'btn-main').catch(() => {})
+      lastBeat = index
+    }
+    await sleep(42)
   }
 }
 export default bot
