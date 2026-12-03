@@ -10,6 +10,7 @@ import {
   StingerStompLogic,
   type Hero,
 } from './logic'
+import { BeeScene } from './scene3d'
 import { PlayerSender } from './send'
 
 interface Fx {
@@ -33,6 +34,7 @@ interface Popup {
 class StingerStompGame implements MiniGame {
   private logic!: StingerStompLogic
   private c!: Canvas2D
+  private scene?: BeeScene
   private sender!: PlayerSender
   private now = 0
   private started = false
@@ -59,7 +61,9 @@ class StingerStompGame implements MiniGame {
         s: 5 + this.ctx.random() * 5,
       })
     }
+    this.scene=new BeeScene(this.ctx,this.flowers)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -136,6 +140,7 @@ class StingerStompGame implements MiniGame {
     }
     this.fx = this.fx.filter((f) => f.life < f.max)
     this.popups = this.popups.filter((p) => now - p.at < 1.2)
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -151,10 +156,13 @@ class StingerStompGame implements MiniGame {
     const g = this.c.g
     const L = this.logic
     const b = L.boss
-    draw.clear(g, '#8fd16a', '#5aa944')
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#8fd16a', '#5aa944')
     g.save()
     if (this.shake > 0) g.translate((this.ctx.random() - 0.5) * this.shake, (this.ctx.random() - 0.5) * this.shake)
 
+    if(!active3d){
     // 草地與花
     draw.roundRect(g, FIELD.left, FIELD.top, FIELD.right - FIELD.left, FIELD.bottom - FIELD.top, 30, '#7cc95a', '#4f8f36', 8)
     for (const f of this.flowers) {
@@ -171,6 +179,7 @@ class StingerStompGame implements MiniGame {
       g.fill()
     }
 
+    }
     // 俯衝預告紅圈
     if (b.state === 'warn' || b.state === 'dive') {
       const p = b.state === 'warn' ? Math.min(1, b.t / b.dur) : 1
@@ -202,6 +211,7 @@ class StingerStompGame implements MiniGame {
       g.stroke()
     }
 
+    if(!active3d){
     // 魔王影子
     const alt = L.altitude()
     g.fillStyle = 'rgba(0,0,0,0.25)'
@@ -238,6 +248,10 @@ class StingerStompGame implements MiniGame {
       g.restore()
     }
 
+    }else{
+      for(const p of this.ctx.players){const h=L.heroes.get(p.id)!;const lift=h.air>0?Math.sin((1-h.air/JUMP_TIME)*Math.PI)*70:0;draw.text(g,p.name.slice(0,5),h.x,h.y-lift+PLAYER_R+20,22,'#fff');if(h.stun>0)draw.text(g,'💫',h.x,h.y-PLAYER_R-20,28)}
+      if(b.state==='rest')draw.text(g,'喘氣中！',b.x,b.y+ BOSS_R+28,30,'#fff')
+    }
     for (const f of this.fx) {
       g.globalAlpha = 1 - f.life / f.max
       g.fillStyle = f.color
@@ -412,7 +426,7 @@ class StingerStompGame implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({

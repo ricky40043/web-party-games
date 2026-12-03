@@ -7,9 +7,14 @@ import {
   type GameContext,
   type MiniGame,
   type PlayerInput,
+  type RosterPlayer,
 } from '@/sdk'
 import {
-  ANSWER_MS,
+  normalizeAnswerSeconds,
+  roundDurationSeconds,
+  STAGE_QUESTIONS,
+  STAGE_TRANSITION_SEC,
+  PODIUM_SEC,
   BUTTON_HEX,
   COLOR_HEX,
   COLOR_NAME,
@@ -19,11 +24,281 @@ import {
   StroopLogic,
   WRONG_PENALTY,
   type Question,
+  instructionExamples,
 } from './logic'
 
-type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
+type Phase = 'wait' | 'ask' | 'reveal' | 'transition' | 'podium' | 'done'
 
-const PODIUM_SEC = 3.0
+interface StroopNeon {
+  leftSpot: THREE.PointLight
+  rightSpot: THREE.PointLight
+  neonPillars: THREE.MeshStandardMaterial[]
+}
+
+function createStroopScene(container: HTMLElement, players: RosterPlayer[]) {
+  // 1. 建立 Three.js Low Poly 3D 霓虹綜藝引擎
+  const engine = new three.PartyThreeEngine(container, {
+    skyTop: 0x0f0728,
+    skyBottom: 0x2a145c,
+    fogColor: 0x1a0e42,
+    fogNear: 55,
+    fogFar: 165,
+    fov: 46,
+  })
+
+  // 2. 建立 3D 綜藝答題舞台（1～8 隻動物 + 搶答台 + 1280x720 LED 巨型大螢幕）
+  const stage = three.buildShowStage(players, {
+    floorColor: 0x22185c,
+    wallColor: 0x120b38,
+    screenW: 14.0,
+    screenH: 7.8,
+  })
+  engine.scene.add(stage.root)
+  const neon = addStroopNeon(stage)
+  return { engine, stage, neon }
+}
+
+function addStroopNeon(stage: three.ShowStageRefs): StroopNeon {
+  const neonPillars: THREE.MeshStandardMaterial[] = []
+  const leftSpot = new THREE.PointLight(0x38bdf8, 22, 32, 1.5)
+  leftSpot.position.set(-9.5, 8.2, 2.5)
+  const rightSpot = new THREE.PointLight(0xf472b6, 22, 32, 1.5)
+  rightSpot.position.set(9.5, 8.2, 2.5)
+  stage.root.add(leftSpot, rightSpot)
+
+  const pillarGeo = new THREE.CylinderGeometry(0.18, 0.22, 8.6, 8)
+  const positions = [
+    [-8.2, 4.3, -4.4],
+    [8.2, 4.3, -4.4],
+    [-10.4, 4.3, -1.6],
+    [10.4, 4.3, -1.6],
+  ]
+  const colors = [0x38bdf8, 0xf472b6, 0xa855f7, 0x22d3ee]
+  positions.forEach(([x, y, z], idx) => {
+    const mat = new THREE.MeshStandardMaterial({
+      color: colors[idx],
+      emissive: colors[idx],
+      emissiveIntensity: 0.9,
+      roughness: 0.25,
+    })
+    const mesh = new THREE.Mesh(pillarGeo, mat)
+    mesh.position.set(x, y, z)
+    stage.root.add(mesh)
+    neonPillars.push(mat)
+  })
+  return { leftSpot, rightSpot, neonPillars }
+}
+
+function updateStroopNeon(neon: StroopNeon, t: number, isReverse: boolean) {
+  if (isReverse) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 16)
+    neon.leftSpot.color.setHex(0xff5722)
+    neon.rightSpot.color.setHex(0xfacc15)
+    neon.leftSpot.intensity = 20 + pulse * 14
+    neon.rightSpot.intensity = 20 + (1 - pulse) * 14
+    neon.neonPillars.forEach((m, i) => {
+      m.color.setHex(i % 2 === 0 ? 0xff5722 : 0xfacc15)
+      m.emissive.setHex(i % 2 === 0 ? 0xff3d00 : 0xfacc15)
+      m.emissiveIntensity = 0.8 + pulse * 0.9
+    })
+  } else {
+    neon.leftSpot.color.setHex(0x38bdf8)
+    neon.rightSpot.color.setHex(0xf472b6)
+    neon.leftSpot.intensity = 20 + Math.sin(t * 2.5) * 4
+    neon.rightSpot.intensity = 20 + Math.cos(t * 2.5) * 4
+    const baseColors = [0x38bdf8, 0xf472b6, 0xa855f7, 0x22d3ee]
+    neon.neonPillars.forEach((m, i) => {
+      m.color.setHex(baseColors[i])
+      m.emissive.setHex(baseColors[i])
+      m.emissiveIntensity = 0.75 + 0.35 * Math.sin(t * 4 + i * 1.1)
+    })
+  }
+}
+
+/** 實際遊戲與賽前截圖共用同一個 LED 畫面繪製函式。 */
+function renderStroopScreen(
+  stage: three.ShowStageRefs, q: Question | null, phase: Phase, now: number,
+  phaseAt: number, answerMs: number, answerCount: number, playerCount: number,
+) {
+  const g = stage.screenCtx
+  if (!g) return
+  const W = 1280
+  const H = 720
+  const reverse = !!q?.reverse && phase === 'ask'
+
+  // 1. 霓虹漸層背景
+  const bg = g.createLinearGradient(0, 0, 0, H)
+  if (reverse) {
+    bg.addColorStop(0, '#5a0c18')
+    bg.addColorStop(1, '#24050c')
+  } else {
+    bg.addColorStop(0, '#130d38')
+    bg.addColorStop(1, '#1f1659')
+  }
+  g.fillStyle = bg
+  g.fillRect(0, 0, W, H)
+
+  // 裝飾性細網格與外框發光
+  g.save()
+  g.strokeStyle = reverse ? 'rgba(255, 140, 26, 0.18)' : 'rgba(56, 189, 248, 0.12)'
+  g.lineWidth = 2
+  for (let x = 64; x < W; x += 64) {
+    g.beginPath()
+    g.moveTo(x, 0)
+    g.lineTo(x, H)
+    g.stroke()
+  }
+  for (let y = 64; y < H; y += 64) {
+    g.beginPath()
+    g.moveTo(0, y)
+    g.lineTo(W, y)
+    g.stroke()
+  }
+  g.restore()
+
+  // 反轉題四周警示斜紋條
+  if (reverse) {
+    g.save()
+    g.fillStyle = 'rgba(255, 193, 7, 0.85)'
+    const offset = (now * 90) % 48
+    for (let x = -48; x < W + 48; x += 48) {
+      g.beginPath()
+      g.moveTo(x + offset, 0)
+      g.lineTo(x + 22 + offset, 0)
+      g.lineTo(x + 6 + offset, 18)
+      g.lineTo(x - 16 + offset, 18)
+      g.closePath()
+      g.fill()
+    }
+    g.restore()
+  }
+
+  if (phase === 'transition') {
+    draw.roundRect(g, 140, 120, 1000, 480, 44, '#251442', '#fbbf24', 6)
+    draw.text(g, '第 2 階段', W / 2, 250, 100, '#fde047', 'center', 900)
+    draw.text(g, '改選「文字本身的意思」', W / 2, 385, 64, '#ffffff', 'center', 900)
+    draw.text(g, '忽略字體的顏色！', W / 2, 480, 44, '#fbbf24', 'center', 800)
+    stage.screenTex.needsUpdate = true
+    return
+  }
+
+  if (!q) {
+    // 賽前預覽畫面
+    draw.roundRect(g, 190, 120, 900, 480, 44, 'rgba(15, 23, 42, 0.85)', '#38bdf8', 6)
+    draw.text(g, '🎨 顏色陷阱', W / 2, 270, 108, '#fde047', 'center', 900)
+    draw.text(g, '第 1 階段：選字體的顏色', W / 2, 410, 44, '#ffffff', 'center', 800)
+    draw.text(g, '第 2 階段：選文字本身的意思', W / 2, 490, 38, '#fb923c', 'center', 800)
+    stage.screenTex.needsUpdate = true
+    return
+  }
+
+  // 2. 上方規則橫幅
+  if (q.reverse) {
+    const wob = phase === 'ask' ? Math.sin(now * 18) * 0.02 : 0
+    g.save()
+    g.translate(W / 2, 92)
+    g.rotate(wob)
+    draw.roundRect(g, -540, -48, 1080, 96, 48, '#f97316', '#fffbeb', 6)
+    draw.text(g, '第 2 階段：選文字的意思', 0, 2, 54, '#ffffff', 'center', 900)
+    g.restore()
+  } else {
+    draw.roundRect(g, 180, 44, 920, 96, 48, 'rgba(255, 255, 255, 0.95)', '#38bdf8', 5)
+    draw.text(g, '第 1 階段：選字體的顏色', W / 2, 94, 56, '#1e1650', 'center', 900)
+  }
+
+  // 3. 中央超大高對比 Stroop 字卡
+  const cardBorder = q.reverse ? '#fbbf24' : '#38bdf8'
+  draw.roundRect(g, 290, 168, 700, 384, 42, '#08051a', cardBorder, 8)
+  g.save()
+  g.shadowColor = COLOR_HEX[q.ink]
+  g.shadowBlur = 24
+  draw.text(g, COLOR_NAME[q.word], W / 2, 366, 300, COLOR_HEX[q.ink], 'center', 900)
+  g.restore()
+
+  // 4. 下方倒數進度條 / 揭曉答案
+  if (phase === 'ask') {
+    const left = Math.max(0, answerMs / 1000 - (now - phaseAt))
+    const ratio = left / (answerMs / 1000)
+    draw.roundRect(g, 240, 584, 800, 32, 16, 'rgba(255, 255, 255, 0.16)')
+    draw.roundRect(
+      g,
+      240,
+      584,
+      Math.max(32, 800 * ratio),
+      32,
+      16,
+      left < 1 ? '#ef4444' : '#22c55e',
+    )
+    draw.text(
+      g,
+      `剩 ${Math.ceil(left)} 秒・已作答 ${answerCount} / ${playerCount} 人`,
+      W / 2,
+      662,
+      36,
+      '#e2e8f0',
+      'center',
+      800,
+    )
+  } else {
+    const ansHex = COLOR_HEX[q.answer]
+    draw.roundRect(g, 330, 582, 620, 94, 47, ansHex, '#ffffff', 6)
+    draw.text(
+      g,
+      `✅ 答案：${COLOR_NAME[q.answer]}`,
+      W / 2,
+      631,
+      54,
+      q.answer === 'yellow' ? '#2b1f00' : '#ffffff',
+      'center',
+      900,
+    )
+  }
+
+  stage.screenTex.needsUpdate = true
+}
+
+export interface StroopInstructionImage {
+  stage: 1 | 2
+  src: string
+  answer: string
+}
+
+/** 用正式遊戲舞台、角色、相機及題目 renderer 擷取兩張靜態圖片，不啟動回合或發送控制器訊息。 */
+export function captureStroopInstructionImages(players: RosterPlayer[], answerSeconds?: number): StroopInstructionImage[] {
+  const container = document.createElement('div')
+  container.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:720px;pointer-events:none'
+  container.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(container)
+  let scene: ReturnType<typeof createStroopScene> | undefined
+  try {
+    scene = createStroopScene(container, players)
+    const { engine, stage, neon } = scene
+    const baseZ = 13.6 + Math.max(0, players.length - 4) * 0.55
+    engine.camera.position.set(0, 4.65, baseZ)
+    engine.camera.lookAt(0, 3.65, -1.8)
+    const answerMs = normalizeAnswerSeconds(answerSeconds) * 1000
+    return instructionExamples().map((q, i) => {
+      updateStroopNeon(neon, 0, q.reverse)
+      renderStroopScreen(stage, q, 'ask', 0, 0, answerMs, 0, players.length)
+      let src = stage.screenCanvas.toDataURL('image/png')
+      if (engine.renderer) {
+        try {
+          engine.render()
+          // 必須同步讀取 WebGL 畫布，避免下一幀清除 drawing buffer。
+          const shot = engine.canvas.toDataURL('image/png')
+          if (shot !== 'data:,') src = shot
+        } catch {
+          // 無法擷取 WebGL 時仍使用正式遊戲的 LED 題目畫面。
+        }
+      }
+      return { stage: i === 0 ? 1 : 2, src, answer: COLOR_NAME[q.answer] }
+    })
+  } finally {
+    scene?.engine.dispose()
+    scene?.engine.renderer?.forceContextLoss()
+    container.remove()
+  }
+}
 
 class StroopColor implements MiniGame {
   private logic!: StroopLogic
@@ -35,9 +310,7 @@ class StroopColor implements MiniGame {
   private hud!: Canvas2D
 
   // 霓虹舞台額外燈光與裝飾
-  private leftSpot!: THREE.PointLight
-  private rightSpot!: THREE.PointLight
-  private neonPillars: THREE.MeshStandardMaterial[] = []
+  private neon!: StroopNeon
 
   // 狀態與計時
   private now = 0
@@ -48,8 +321,9 @@ class StroopColor implements MiniGame {
   private phase: Phase = 'wait'
   private phaseAt = 0
   private askAtMs = 0
+  private pausedAtMs: number | null = null
+  private answerMs = 5000
   private podiumStartAt: number | null = null
-  private shakeTimer = 0
   private closeTimer: (() => void) | null = null
   private revealTimer: (() => void) | null = null
   private hitUntil = new Map<string, number>()
@@ -61,28 +335,16 @@ class StroopColor implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new StroopLogic(this.ctx.players.map((p) => p.id))
+    const seconds = normalizeAnswerSeconds(this.ctx.options?.answerSeconds)
+    this.answerMs = seconds * 1000
+    this.ctx.duration = roundDurationSeconds(seconds)
+    this.logic = new StroopLogic(this.ctx.players.map((p) => p.id), this.answerMs)
     this.round = makeRound(this.ctx.random)
 
-    // 1. 建立 Three.js Low Poly 3D 霓虹綜藝引擎
-    this.engine = new three.PartyThreeEngine(this.ctx.stage, {
-      skyTop: 0x0f0728,
-      skyBottom: 0x2a145c,
-      fogColor: 0x1a0e42,
-      fogNear: 55,
-      fogFar: 165,
-      fov: 46,
-    })
-
-    // 2. 建立 3D 綜藝答題舞台（1～8 隻動物 + 搶答台 + 1280x720 LED 巨型大螢幕）
-    this.stage = three.buildShowStage(this.ctx.players, {
-      floorColor: 0x22185c,
-      wallColor: 0x120b38,
-      screenW: 14.0,
-      screenH: 7.8,
-    })
-    this.engine.scene.add(this.stage.root)
-    this.addNeonDecor()
+    const scene = createStroopScene(this.ctx.stage, this.ctx.players)
+    this.engine = scene.engine
+    this.stage = scene.stage
+    this.neon = scene.neon
 
     // 3. 3D 頒獎台（置於遠處 Z=80，賽後切換鏡頭）
     this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, 80))
@@ -125,36 +387,6 @@ class StroopColor implements MiniGame {
     this.ctx.requestFrame(preTick)
   }
 
-  /** 在綜藝舞台兩側添加霓虹光柱與彩色聚光燈，強化電視答題秀質感 */
-  private addNeonDecor() {
-    this.leftSpot = new THREE.PointLight(0x38bdf8, 22, 32, 1.5)
-    this.leftSpot.position.set(-9.5, 8.2, 2.5)
-    this.rightSpot = new THREE.PointLight(0xf472b6, 22, 32, 1.5)
-    this.rightSpot.position.set(9.5, 8.2, 2.5)
-    this.stage.root.add(this.leftSpot, this.rightSpot)
-
-    const pillarGeo = new THREE.CylinderGeometry(0.18, 0.22, 8.6, 8)
-    const positions = [
-      [-8.2, 4.3, -4.4],
-      [8.2, 4.3, -4.4],
-      [-10.4, 4.3, -1.6],
-      [10.4, 4.3, -1.6],
-    ]
-    const colors = [0x38bdf8, 0xf472b6, 0xa855f7, 0x22d3ee]
-    positions.forEach(([x, y, z], idx) => {
-      const mat = new THREE.MeshStandardMaterial({
-        color: colors[idx],
-        emissive: colors[idx],
-        emissiveIntensity: 0.9,
-        roughness: 0.25,
-      })
-      const mesh = new THREE.Mesh(pillarGeo, mat)
-      mesh.position.set(x, y, z)
-      this.stage.root.add(mesh)
-      this.neonPillars.push(mat)
-    })
-  }
-
   start() {
     this.started = true
     this.ctx.audio.startBgm(144)
@@ -191,21 +423,16 @@ class StroopColor implements MiniGame {
     this.setPhase('ask')
     this.resetStageForQuestion()
 
-    if (q.reverse) {
-      this.shakeTimer = 0.35
-      this.ctx.audio.beep(880, 0.15, 'square', 0.25)
-    } else {
-      this.ctx.audio.tick()
-    }
+    this.ctx.audio.tick()
 
     this.ctx.sendToPlayers({
-      prompt: q.reverse ? '⚠️ 反轉！選「字」的意思' : '這個字是什麼「顏色」？',
+      prompt: q.reverse ? '第 2 階段：選文字的意思' : '第 1 階段：選字體的顏色',
       buttons: q.buttons.map((b) => ({ id: b.id, label: COLOR_NAME[b.id], color: BUTTON_HEX[b.bg] })),
       columns: 2,
       locked: false,
     })
     this.closeTimer?.()
-    this.closeTimer = this.ctx.after(ANSWER_MS / 1000, () => this.reveal())
+    this.closeTimer = this.ctx.after(this.answerMs / 1000, () => this.reveal())
   }
 
   private reveal() {
@@ -240,7 +467,18 @@ class StroopColor implements MiniGame {
       this.revealTimer = null
       if (this.phase !== 'reveal') return
       if (this.logic.finished) this.enterPodium()
+      else if (this.logic.index === STAGE_QUESTIONS - 1) this.enterStageTwo()
       else this.nextQuestion()
+    })
+  }
+
+  private enterStageTwo() {
+    this.setPhase('transition')
+    this.ctx.audio.beep(880, 0.15, 'square', 0.25)
+    this.ctx.sendToPlayers({ prompt: '第 2 階段即將開始：改選文字的意思！', buttons: [], locked: true })
+    this.revealTimer = this.ctx.after(STAGE_TRANSITION_SEC, () => {
+      this.revealTimer = null
+      if (this.phase === 'transition') this.nextQuestion()
     })
   }
 
@@ -335,7 +573,6 @@ class StroopColor implements MiniGame {
         }
       })
 
-      if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - safeDt)
       const isReverse = !!this.logic.question?.reverse && this.phase === 'ask'
       this.stage.updateAmbient(safeDt, now)
       this.updateNeonLights(now, isReverse)
@@ -350,29 +587,7 @@ class StroopColor implements MiniGame {
   }
 
   private updateNeonLights(t: number, isReverse: boolean) {
-    if (isReverse) {
-      const pulse = 0.5 + 0.5 * Math.sin(t * 16)
-      this.leftSpot.color.setHex(0xff5722)
-      this.rightSpot.color.setHex(0xfacc15)
-      this.leftSpot.intensity = 20 + pulse * 14
-      this.rightSpot.intensity = 20 + (1 - pulse) * 14
-      this.neonPillars.forEach((m, i) => {
-        m.color.setHex(i % 2 === 0 ? 0xff5722 : 0xfacc15)
-        m.emissive.setHex(i % 2 === 0 ? 0xff3d00 : 0xfacc15)
-        m.emissiveIntensity = 0.8 + pulse * 0.9
-      })
-    } else {
-      this.leftSpot.color.setHex(0x38bdf8)
-      this.rightSpot.color.setHex(0xf472b6)
-      this.leftSpot.intensity = 20 + Math.sin(t * 2.5) * 4
-      this.rightSpot.intensity = 20 + Math.cos(t * 2.5) * 4
-      const baseColors = [0x38bdf8, 0xf472b6, 0xa855f7, 0x22d3ee]
-      this.neonPillars.forEach((m, i) => {
-        m.color.setHex(baseColors[i])
-        m.emissive.setHex(baseColors[i])
-        m.emissiveIntensity = 0.75 + 0.35 * Math.sin(t * 4 + i * 1.1)
-      })
-    }
+    updateStroopNeon(this.neon, t, isReverse)
   }
 
   private updatePreviewCamera(dt: number) {
@@ -395,11 +610,9 @@ class StroopColor implements MiniGame {
   private updateStageCamera(dt: number, t: number) {
     const n = this.ctx.players.length
     const baseZ = 13.6 + Math.max(0, n - 4) * 0.55
-    const shakeX = this.shakeTimer > 0 ? Math.sin(t * 65) * 0.22 * (this.shakeTimer / 0.35) : 0
-    const shakeY = this.shakeTimer > 0 ? Math.cos(t * 55) * 0.16 * (this.shakeTimer / 0.35) : 0
     const desiredPos = new THREE.Vector3(
-      Math.sin(t * 0.45) * 0.45 + shakeX,
-      4.65 + Math.cos(t * 0.6) * 0.12 + shakeY,
+      Math.sin(t * 0.45) * 0.45,
+      4.65 + Math.cos(t * 0.6) * 0.12,
       baseZ,
     )
     const desiredLook = new THREE.Vector3(0, 3.65, -1.8)
@@ -410,135 +623,9 @@ class StroopColor implements MiniGame {
     this.engine.camera.lookAt(this.camLook)
   }
 
-  /** 繪製 1280×720 中央巨型 3D LED 大螢幕（高對比 Stroop 顏色陷阱題目） */
   private renderScreen() {
-    const g = this.stage.screenCtx
-    if (!g) return
-    const W = 1280
-    const H = 720
-    const q = this.logic.question
-    const reverse = !!q?.reverse && this.phase === 'ask'
-
-    // 1. 霓虹漸層背景
-    const bg = g.createLinearGradient(0, 0, 0, H)
-    if (reverse) {
-      bg.addColorStop(0, '#5a0c18')
-      bg.addColorStop(1, '#24050c')
-    } else {
-      bg.addColorStop(0, '#130d38')
-      bg.addColorStop(1, '#1f1659')
-    }
-    g.fillStyle = bg
-    g.fillRect(0, 0, W, H)
-
-    // 裝飾性細網格與外框發光
-    g.save()
-    g.strokeStyle = reverse ? 'rgba(255, 140, 26, 0.18)' : 'rgba(56, 189, 248, 0.12)'
-    g.lineWidth = 2
-    for (let x = 64; x < W; x += 64) {
-      g.beginPath()
-      g.moveTo(x, 0)
-      g.lineTo(x, H)
-      g.stroke()
-    }
-    for (let y = 64; y < H; y += 64) {
-      g.beginPath()
-      g.moveTo(0, y)
-      g.lineTo(W, y)
-      g.stroke()
-    }
-    g.restore()
-
-    // 反轉題四周警示斜紋條
-    if (reverse) {
-      g.save()
-      g.fillStyle = 'rgba(255, 193, 7, 0.85)'
-      const offset = (this.now * 90) % 48
-      for (let x = -48; x < W + 48; x += 48) {
-        g.beginPath()
-        g.moveTo(x + offset, 0)
-        g.lineTo(x + 22 + offset, 0)
-        g.lineTo(x + 6 + offset, 18)
-        g.lineTo(x - 16 + offset, 18)
-        g.closePath()
-        g.fill()
-      }
-      g.restore()
-    }
-
-    if (!q) {
-      // 賽前預覽畫面
-      draw.roundRect(g, 190, 120, 900, 480, 44, 'rgba(15, 23, 42, 0.85)', '#38bdf8', 6)
-      draw.text(g, '🎨 顏色陷阱', W / 2, 270, 108, '#fde047', 'center', 900)
-      draw.text(g, '選出字的「顏色」，小心別被字騙了！', W / 2, 410, 44, '#ffffff', 'center', 800)
-      draw.text(g, '⚠️ 出現「反轉」時改答「字的意思」', W / 2, 490, 38, '#fb923c', 'center', 800)
-      this.stage.screenTex.needsUpdate = true
-      return
-    }
-
-    // 2. 上方規則橫幅
-    if (q.reverse) {
-      const wob = this.phase === 'ask' ? Math.sin(this.now * 18) * 0.02 : 0
-      g.save()
-      g.translate(W / 2, 92)
-      g.rotate(wob)
-      draw.roundRect(g, -540, -48, 1080, 96, 48, '#f97316', '#fffbeb', 6)
-      draw.text(g, '⚠️ 反轉！這次回答「字」的意思', 0, 2, 54, '#ffffff', 'center', 900)
-      g.restore()
-    } else {
-      draw.roundRect(g, 180, 44, 920, 96, 48, 'rgba(255, 255, 255, 0.95)', '#38bdf8', 5)
-      draw.text(g, '這個字是什麼「顏色」？', W / 2, 94, 56, '#1e1650', 'center', 900)
-    }
-
-    // 3. 中央超大高對比 Stroop 字卡
-    const cardBorder = q.reverse ? '#fbbf24' : '#38bdf8'
-    draw.roundRect(g, 290, 168, 700, 384, 42, '#08051a', cardBorder, 8)
-    g.save()
-    g.shadowColor = COLOR_HEX[q.ink]
-    g.shadowBlur = 24
-    draw.text(g, COLOR_NAME[q.word], W / 2, 366, 300, COLOR_HEX[q.ink], 'center', 900)
-    g.restore()
-
-    // 4. 下方倒數進度條 / 揭曉答案
-    if (this.phase === 'ask') {
-      const left = Math.max(0, ANSWER_MS / 1000 - (this.now - this.phaseAt))
-      const ratio = left / (ANSWER_MS / 1000)
-      draw.roundRect(g, 240, 584, 800, 32, 16, 'rgba(255, 255, 255, 0.16)')
-      draw.roundRect(
-        g,
-        240,
-        584,
-        Math.max(32, 800 * ratio),
-        32,
-        16,
-        left < 1 ? '#ef4444' : '#22c55e',
-      )
-      draw.text(
-        g,
-        `已作答 ${this.logic.answers.size} / ${this.ctx.players.length} 人`,
-        W / 2,
-        662,
-        36,
-        '#e2e8f0',
-        'center',
-        800,
-      )
-    } else {
-      const ansHex = COLOR_HEX[q.answer]
-      draw.roundRect(g, 330, 582, 620, 94, 47, ansHex, '#ffffff', 6)
-      draw.text(
-        g,
-        `✅ 答案：${COLOR_NAME[q.answer]}`,
-        W / 2,
-        631,
-        54,
-        q.answer === 'yellow' ? '#2b1f00' : '#ffffff',
-        'center',
-        900,
-      )
-    }
-
-    this.stage.screenTex.needsUpdate = true
+    this.engine.canvas.dataset.previewStage = this.phase === 'ask' || this.phase === 'reveal' ? (this.logic.question?.reverse ? '2' : '1') : 'transition'
+    renderStroopScreen(this.stage, this.logic.question, this.phase, this.now, this.phaseAt, this.answerMs, this.logic.answers.size, this.ctx.players.length)
   }
 
   private currentRanks(): three.RankItem[] {
@@ -575,12 +662,12 @@ class StroopColor implements MiniGame {
 
     // 左上角題號膠囊
     const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
-    const isRev = !!this.logic.question?.reverse && this.phase === 'ask'
+    const isRev = this.phase === 'transition' || !!this.logic.question?.reverse
     draw.roundRect(
       g,
       36,
       24,
-      isRev ? 360 : 250,
+      360,
       54,
       27,
       isRev ? 'rgba(234, 88, 12, 0.92)' : 'rgba(15, 23, 42, 0.82)',
@@ -589,8 +676,8 @@ class StroopColor implements MiniGame {
     )
     draw.text(
       g,
-      isRev ? `第 ${num}/${QUESTIONS} 題 ⚠️反轉` : `第 ${num} / ${QUESTIONS} 題`,
-      isRev ? 216 : 161,
+      this.phase === 'transition' ? '第 2 階段・準備' : `${isRev ? '第 2 階段' : '第 1 階段'}・${num}/${QUESTIONS} 題`,
+      216,
       52,
       26,
       '#ffffff',
@@ -603,17 +690,22 @@ class StroopColor implements MiniGame {
   }
 
   pause() {
+    if (this.phase === 'ask') this.pausedAtMs = this.ctx.now()
     this.ctx.audio.pauseBgm()
   }
 
   resume() {
+    if (this.pausedAtMs !== null) {
+      this.askAtMs += this.ctx.now() - this.pausedAtMs
+      this.pausedAtMs = null
+    }
     if (this.started && this.phase !== 'podium' && this.phase !== 'done') {
       this.ctx.audio.resumeBgm()
     }
   }
 
   onPlayerDisconnected() {
-    // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分，3 秒到照樣下一題
+    // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分，作答時間到照樣下一題
   }
 
   getResult() {
@@ -638,8 +730,8 @@ export default defineGame({
   thumbnail: '🎨',
   instructions: [
     '大螢幕的字會用「別的顏色」寫，例如用藍色寫「紅」',
-    '在手機上按「字的顏色」！按鈕看文字，不要被按鈕底色騙了',
-    `出現「⚠️ 反轉」時改回答字的意思；每題 3 秒，答對 100～40 分，答錯扣 ${-WRONG_PENALTY} 分`,
+    '第 1 階段（前 6 題）選字體顏色，第 2 階段（後 6 題）選文字意思',
+    `手機按鈕看文字、不看底色；每題由房主設定 3～5 秒，答對 100～40 分，答錯扣 ${-WRONG_PENALTY} 分`,
   ],
   controller: { type: 'multi-button', buttons: [], columns: 2 },
   scoring: { unit: '分' },

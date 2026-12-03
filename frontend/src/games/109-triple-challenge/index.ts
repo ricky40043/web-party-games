@@ -22,6 +22,7 @@ import {
   TripleLogic,
   type FlowEvent,
 } from './logic'
+import { TripleScene } from './scene3d'
 
 /** 每位玩家的手機訊息節流（同一人 ≥300ms 一次，期間的更新合併） */
 class Outbox {
@@ -58,6 +59,7 @@ const STAGE_BG: [string, string][] = [
 class TripleChallenge implements MiniGame {
   private logic!: TripleLogic
   private c!: Canvas2D
+  private scene?: TripleScene
   private now = 0
   private started = false
   private out!: Outbox
@@ -70,7 +72,10 @@ class TripleChallenge implements MiniGame {
     this.ids = this.ctx.players.map((p) => p.id)
     this.logic = new TripleLogic(this.ids, this.ctx.duration, this.ctx.random)
     this.out = new Outbox(this.ctx)
+    this.scene=new TripleScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -144,7 +149,7 @@ class TripleChallenge implements MiniGame {
     this.handle(this.logic.update(this.now))
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (this.started && !this.logic.over) {
       this.handle(this.logic.update(now))
@@ -152,6 +157,7 @@ class TripleChallenge implements MiniGame {
     }
     this.out.flush(this.ctx.now())
     this.pops = this.pops.filter((p) => now - p.at < 1.2)
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -160,8 +166,10 @@ class TripleChallenge implements MiniGame {
   private render() {
     const { g } = this.c
     const idx = Math.max(0, this.logic.index)
+    if (this.scene?.engine.renderer) this.scene.engine.canvas.dataset.previewStage = this.logic.phase === 'stage' ? String(idx + 1) : 'transition'
     const [top, bottom] = STAGE_BG[idx]
-    draw.clear(g, top, bottom)
+    if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, top, bottom)
     const total = Math.min(this.ctx.duration, TOTAL_SEC)
     draw.timerBar(g, total - this.now, total)
     this.drawStageChips(g)
@@ -217,6 +225,7 @@ class TripleChallenge implements MiniGame {
       label = col.label
     }
     const pulse = s.phase === 'go' ? 1 + Math.sin(t * 30) * 0.03 : 1
+    if(!this.scene?.engine.renderer){
     g.beginPath()
     g.arc(cx, cy, 210 * pulse, 0, Math.PI * 2)
     g.fillStyle = fill
@@ -224,6 +233,7 @@ class TripleChallenge implements MiniGame {
     g.lineWidth = 14
     g.strokeStyle = '#fff'
     g.stroke()
+    }
     draw.text(g, label, cx, cy + 6, s.phase === 'wait' ? 80 : 150, '#fff', 'center', 900)
   }
 
@@ -237,7 +247,7 @@ class TripleChallenge implements MiniGame {
     for (let k = 0; k < SEQ_LEN; k++) {
       const x = x0 + k * (w + gap)
       const faceUp = s.phase !== 'input'
-      draw.roundRect(g, x, 300, w, 300, 30, faceUp ? '#fff' : '#5a4bb5', '#2a1d5c', 8)
+      if(!this.scene?.engine.renderer)draw.roundRect(g, x, 300, w, 300, 30, faceUp ? '#fff' : '#5a4bb5', '#2a1d5c', 8)
       draw.text(g, `${k + 1}`, x + 30, 330, 30, faceUp ? '#2a1d5c' : '#fff')
       if (faceUp) draw.text(g, SYMBOLS[s.seq[k]], x + w / 2, 460, 150, '#000')
       else draw.text(g, '?', x + w / 2, 460, 150, '#fff', 'center', 900)
@@ -256,10 +266,10 @@ class TripleChallenge implements MiniGame {
     const fy = 230
     const fw = 1000
     const fh = 420
-    draw.roundRect(g, fx, fy, fw, fh, 30, '#fffdf5', '#2a1d5c', 6)
+    if(!this.scene?.engine.renderer)draw.roundRect(g, fx, fy, fw, fh, 30, '#fffdf5', '#2a1d5c', 6)
     if (s.dotsVisible(t) || s.phase === 'result') {
       const palette = ['#ff4d6d', '#3a86ff', '#2ec27e', '#ff8c1a', '#9b5de5']
-      s.dots.forEach((d, i) => {
+      if(!this.scene?.engine.renderer)s.dots.forEach((d, i) => {
         g.beginPath()
         g.arc(fx + 20 + d.x * (fw - 40), fy + 20 + d.y * (fh - 40), 14 * d.r, 0, Math.PI * 2)
         g.fillStyle = palette[i % palette.length]
@@ -297,8 +307,8 @@ class TripleChallenge implements MiniGame {
     const y = 960
     this.ctx.players.forEach((p, i) => {
       const cx = x0 + slotW * i + slotW / 2
-      draw.roundRect(g, cx - slotW / 2 + 8, y - 110, slotW - 16, 200, 22, 'rgba(255,255,255,0.75)')
-      draw.avatar(g, p, cx, y - 60, 36)
+      draw.roundRect(g, cx - slotW / 2 + 8, y - 110, slotW - 16, 200, 22, this.scene?.engine.renderer?'rgba(255,255,255,0.12)':'rgba(255,255,255,0.75)')
+      if(!this.scene?.engine.renderer)draw.avatar(g, p, cx, y - 60, 36)
       draw.text(g, p.name, cx, y - 5, 26, '#2a1d5c')
       draw.text(g, `本關 ${s.points.get(p.id) ?? 0}`, cx, y + 32, 26, '#2a1d5c', 'center', 700)
       draw.text(g, `總分 ${this.logic.totals.get(p.id) ?? 0}`, cx, y + 64, 22, 'rgba(42,29,92,0.7)', 'center', 700)
@@ -373,7 +383,7 @@ class TripleChallenge implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({

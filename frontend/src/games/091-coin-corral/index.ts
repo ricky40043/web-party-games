@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { BIG_VALUE, CoinCorralLogic, FIELD, PENS, type Coin } from './logic'
+import { CoinScene } from './scene3d'
 
 interface FloatFx {
   x: number
@@ -14,6 +15,7 @@ const EMOJI_FONT = 'system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
 class CoinCorral implements MiniGame {
   private logic!: CoinCorralLogic
   private c!: Canvas2D
+  private scene?: CoinScene
   private now = 0
   private started = false
   private ended = false
@@ -30,7 +32,10 @@ class CoinCorral implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene = new CoinScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -95,15 +100,31 @@ class CoinCorral implements MiniGame {
         this.ctx.end()
       }
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#bde8a4', '#86c96b')
-    this.drawField(g)
-    for (const c of this.logic.coins) this.drawCoin(g, c)
-    for (const p of this.ctx.players) this.drawPusher(g, p)
+    if(this.scene?.engine.renderer){
+      g.clearRect(0,0,this.c.width,this.c.height)
+      PENS.forEach(p=>{
+        const t=this.logic.teams[p.team]
+        if(t)draw.text(g,`${t.name}圍欄`,p.inner.x+p.inner.w/2,p.inner.y+p.inner.h+50,28,t.color,'center',900)
+      })
+      this.logic.coins.forEach(c=>{if(c.value>1)draw.text(g,String(c.value),c.body.x,c.body.y,25,'#7a4a00','center',900)})
+      this.ctx.players.forEach(p=>{
+        const pu=this.logic.pushers.get(p.id);if(!pu)return
+        const {x,y,r}=pu.body
+        draw.roundRect(g,x-55,y+r+4,110,26,13,this.logic.teams[pu.team].color)
+        draw.text(g,p.name.slice(0,6),x,y+r+17,17,'#fff','center',800)
+      })
+    }else{
+      draw.clear(g, '#bde8a4', '#86c96b')
+      this.drawField(g)
+      for (const c of this.logic.coins) this.drawCoin(g, c)
+      for (const p of this.ctx.players) this.drawPusher(g, p)
+    }
     for (const f of this.floats) {
       const age = this.now - f.at
       g.save()
@@ -287,7 +308,7 @@ class CoinCorral implements MiniGame {
     }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

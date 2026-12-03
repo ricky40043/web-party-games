@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
+import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { audioSettings } from '@/sdk/audio'
 import { serverClock } from '@/sdk/clock'
 import { inputLatency } from '@/sdk/latency'
@@ -41,6 +42,7 @@ const toggleMute = () => audioSettings.toggleMute()
 const countdown = ref(0)
 let lastCountdownSpoken = -1
 const practiceResult = ref<any>(null)
+const stroopAnswerSeconds = ref<number>(DEFAULT_ANSWER_SECONDS)
 
 let runtime: GameRuntime | null = null
 let createSeq = 0
@@ -73,6 +75,7 @@ async function ensureRuntime() {
       game: def,
       roundId,
       practice: r.practice,
+      options: r.gameId === '047-stroop-color' ? { answerSeconds: stroopAnswerSeconds.value } : undefined,
       players: room.roster(),
       stage: stageEl.value,
       sendToPlayers: (state, targets) => socket.send('HOST_TO_PLAYERS', { roundId, targets: targets ?? [], state }),
@@ -241,6 +244,8 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :game="game"
         :intro="room.settings?.intro ?? true"
         :practice-default="room.settings?.practice ?? true"
+        v-model:answer-seconds="stroopAnswerSeconds"
+        :players="room.roster()"
         @begin="begin"
         @skip="skip"
       />

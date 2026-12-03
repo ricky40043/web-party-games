@@ -1,0 +1,102 @@
+name: 3D gameplay preview recordings
+on:
+  push:
+    branches: [feat/3d-game-previews]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    name: Record 3D games ${{ matrix.range }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ['1-36','37-58','83-97','98-112']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install Chromium and FFmpeg
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-color-emoji
+      - name: Build and start isolated game server
+        run: |
+          node scripts/gen-game-media.mjs
+          (cd frontend && npm run build)
+          mkdir -p backend/static
+          cp -a frontend/dist/. backend/static/
+          cd backend
+          go build -o /tmp/party-media-server ./cmd
+          PORT=8082 FRONTEND_URL=http://localhost:8082 /tmp/party-media-server > /tmp/party-media-server.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8082/api/health; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/party-media-server.log
+          exit 1
+      - name: Record actual games with bots
+        working-directory: frontend
+        env:
+          MEDIA_RANGE: ${{ matrix.range }}
+          MEDIA_OUTPUT_DIR: ${{ runner.temp }}/game-media
+          MEDIA_GL: swiftshader
+          FORCE: '1'
+          PLAYERS: '4'
+        run: npm run media
+      - name: Upload verified recordings, including successful partial batches
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-${{ matrix.range }}
+          path: ${{ runner.temp }}/game-media
+          if-no-files-found: warn
+      - name: Server log
+        if: failure()
+        run: cat /tmp/party-media-server.log || true
+  publish:
+    name: Prepare review branch with recorded assets
+    needs: record
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: media-*
+          merge-multiple: true
+          path: frontend/public/media
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate media manifest and publish review branch
+        run: |
+          node scripts/gen-game-media.mjs
+          git add frontend/public/media frontend/src/gameMedia.json
+          if git diff --cached --quiet; then
+            echo "No new recordings; nothing published" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "media: record verified 3D gameplay previews"
+          branch="media/3d-previews-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Review branch: $branch (merge only after inspection)" >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module -e 'import fs from "node:fs"; const a=Object.values(JSON.parse(fs.readFileSync("frontend/src/gameMedia.json"))); console.log("Verified 3D previews:",a.filter(x=>x.preview3D).length,"/",a.length)' >> "$GITHUB_STEP_SUMMARY"

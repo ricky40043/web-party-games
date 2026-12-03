@@ -6,6 +6,8 @@ export interface GameMedia {
   is3D: boolean
   cover: boolean
   preview: boolean
+  /** Verified recording with an active WebGL renderer, not a CSS cover. */
+  preview3D?: boolean
 }
 
 declare const __BUILD_ID__: string

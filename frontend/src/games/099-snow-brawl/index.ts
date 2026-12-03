@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { ARENA, BALL_LIFE, SnowBrawlLogic, type BrawlEvent } from './logic'
+import { SnowScene } from './scene3d'
 
 interface Puff {
   x: number
@@ -11,6 +12,7 @@ interface Puff {
 class SnowBrawl implements MiniGame {
   private logic!: SnowBrawlLogic
   private c!: Canvas2D
+  private scene?: SnowScene
   private now = 0
   private started = false
   private puffs: Puff[] = []
@@ -27,8 +29,11 @@ class SnowBrawl implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene=new SnowScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
     for (let i = 0; i < 70; i++) this.flakes.push({ x: this.ctx.random() * 1920, y: this.ctx.random() * 1080, s: 2 + this.ctx.random() * 4 })
+    if(this.scene?.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -71,6 +76,7 @@ class SnowBrawl implements MiniGame {
       this.syncStatus()
     }
     if (this.started && this.logic.isOver(now)) this.ctx.end()
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -115,6 +121,9 @@ class SnowBrawl implements MiniGame {
 
   private render() {
     const { g } = this.c
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, '#bfe6ff', '#eef8ff')
     // 雪地
     draw.roundRect(g, ARENA.left, ARENA.top, ARENA.right - ARENA.left, ARENA.bottom - ARENA.top, 40, '#ffffff', '#9cc9ec', 8)
@@ -133,17 +142,19 @@ class SnowBrawl implements MiniGame {
     ])
       draw.text(g, '🌲', x, y, 80)
 
+    }
     const kingId = this.logic.king
     // 角色
     for (const f of this.logic.fighters) {
       const p = this.ctx.player(f.id)
       if (!p) continue
       if (!f.alive) {
-        draw.text(g, '🧊', f.x, f.y, f.king ? 120 : 64)
+        if(!active3d)draw.text(g, '🧊', f.x, f.y, f.king ? 120 : 64)
         continue
       }
       const blink = this.now - f.hitAt < 0.5 && Math.floor(this.now * 20) % 2 === 0
       g.globalAlpha = blink ? 0.4 : 1
+      if(!active3d){
       // 影子
       g.fillStyle = 'rgba(60,100,150,0.2)'
       g.beginPath()
@@ -162,6 +173,8 @@ class SnowBrawl implements MiniGame {
       } else {
         draw.avatar(g, p, f.x, f.y, f.r)
       }
+      }
+      if(active3d&&f.king)draw.text(g,'👑',f.x,f.y-f.r-26,42)
       // 面向箭頭
       g.strokeStyle = p.hex
       g.lineWidth = 6
@@ -178,7 +191,7 @@ class SnowBrawl implements MiniGame {
       draw.roundRect(g, f.x - bw / 2, by - 8, Math.max(8, (bw * f.hp) / f.maxHp), 14, 7, f.king ? '#ff4d6d' : '#3ddc84')
     }
     // 雪球
-    for (const b of this.logic.balls) {
+    for (const b of active3d?[]:this.logic.balls) {
       const age = this.now - b.born
       g.globalAlpha = age > BALL_LIFE - 0.25 ? 0.5 : 1
       g.beginPath()
@@ -246,7 +259,7 @@ class SnowBrawl implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({

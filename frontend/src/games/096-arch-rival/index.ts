@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { ArchRivalLogic, BODY, HALF, type ArchEvent } from './logic'
+import { ArchScene } from './scene3d'
 
 const CX = 960
 const CY = 600
@@ -16,6 +17,7 @@ interface FallFx {
 class ArchRival implements MiniGame {
   private logic!: ArchRivalLogic
   private c!: Canvas2D
+  private scene?: ArchScene
   private now = 0
   private started = false
   private falls: FallFx[] = []
@@ -30,7 +32,10 @@ class ArchRival implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
-    this.c = this.ctx.createCanvas()
+    this.scene=new ArchScene(this.ctx)
+    this.c=this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic,this.falls)
     this.render()
   }
 
@@ -74,6 +79,8 @@ class ArchRival implements MiniGame {
       this.syncScores()
     }
     if (this.started && this.logic.isOver(now)) this.ctx.end()
+    this.falls=this.falls.filter(f=>now-f.at<=1.6)
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic,this.falls)
     this.render()
   }
 
@@ -110,6 +117,10 @@ class ArchRival implements MiniGame {
 
   private render() {
     const { g } = this.c
+    const active3d=!!this.scene?.engine.renderer
+    const angle=this.logic.angle
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, '#7fd3ff', '#d9f3ff')
     // 遠山與河谷
     g.fillStyle = '#9ad08a'
@@ -126,7 +137,6 @@ class ArchRival implements MiniGame {
       g.fillRect(x + ((this.now * 60) % 120), GROUND + 24, 50, 6)
     }
 
-    const angle = this.logic.angle
     const left = ArchRivalLogic.toScreen(-HALF - 40, angle, CX, CY)
     const right = ArchRivalLogic.toScreen(HALF + 40, angle, CX, CY)
     // 兩端的拱柱：高度隨橋傾斜升降
@@ -161,6 +171,7 @@ class ArchRival implements MiniGame {
     g.fillRect(HALF, -10, 40, 8)
     g.restore()
 
+    }
     // 逃跑方
     for (const w of this.logic.walkers) {
       if (!w.alive) continue
@@ -170,11 +181,11 @@ class ArchRival implements MiniGame {
       const lift = BODY + 10
       const x = pos.x + Math.sin(angle) * lift
       const y = pos.y - Math.cos(angle) * lift
-      draw.avatar(g, p, x, y, BODY + 4)
-      draw.text(g, p.name, x, y - 62, 24, '#1b2a4a')
+      if(!active3d)draw.avatar(g,p,x,y,BODY+4)
+      draw.text(g,p.name,active3d?pos.x:x,active3d?pos.y-145:y-62,24,'#1b2a4a')
     }
     // 掉落動畫
-    for (const f of this.falls) {
+    for (const f of active3d ? [] : this.falls) {
       const t = this.now - f.at
       if (t > 1.6) continue
       const p = this.ctx.player(f.id)
@@ -237,7 +248,7 @@ class ArchRival implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

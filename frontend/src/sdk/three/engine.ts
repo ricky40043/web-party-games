@@ -66,6 +66,7 @@ export class PartyThreeEngine {
       renderer = null
     }
     this.renderer = renderer
+    this.canvas.dataset.renderEngine = renderer ? 'webgl' : 'fallback'
 
     // 漸層天空穹頂
     this.scene.add(createSkyDome(skyTop, skyBottom))

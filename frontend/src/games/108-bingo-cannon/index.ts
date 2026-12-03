@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { BingoCannonLogic, CELLS, COOLDOWN_MS, LINES, LINE_POINTS, SIZE, cellLabel } from './logic'
+import { BingoScene } from './scene3d'
 import { PhoneSync } from './phone'
 
 const CELL = 132
@@ -21,6 +22,7 @@ interface Shot {
 class BingoCannon implements MiniGame {
   private logic!: BingoCannonLogic
   private c!: Canvas2D
+  private scene?: BingoScene
   private phone!: PhoneSync
   private now = 0
   private started = false
@@ -38,7 +40,10 @@ class BingoCannon implements MiniGame {
       this.ctx.random,
     )
     this.phone = new PhoneSync(this.ctx)
+    this.scene=new BingoScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,this.logic,this.shots)
     this.render()
   }
 
@@ -111,6 +116,7 @@ class BingoCannon implements MiniGame {
     this.shots = this.shots.filter((s) => now - s.at < FLIGHT)
     this.hits = this.hits.filter((h) => now - h.at < 0.5)
     this.lineFlash = this.lineFlash.filter((f) => now - f.at < 1.2)
+    if(this.scene?.engine.renderer)this.scene.update(now,this.logic,this.shots)
     this.render()
   }
 
@@ -127,18 +133,20 @@ class BingoCannon implements MiniGame {
   private render() {
     const { g } = this.c
     const L = this.logic
-    draw.clear(g, '#ffcf6b', '#ff8a5c')
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#ffcf6b', '#ff8a5c')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '💣 賓果砲台', 40, 47, 38, '#fff', 'left')
     draw.text(g, `連線 +${LINE_POINTS}｜每格 +1`, 1880, 47, 30, '#fff', 'right')
 
     // 盤面
-    draw.roundRect(g, BX - 24, BY - 24, BOARD + 48, BOARD + 48, 30, 'rgba(255,255,255,0.35)', '#fff', 6)
+    if(!active3d)draw.roundRect(g, BX - 24, BY - 24, BOARD + 48, BOARD + 48, 30, 'rgba(255,255,255,0.35)', '#fff', 6)
     for (let cell = 0; cell < CELLS; cell++) {
       const c = L.board[cell]
       const { x, y } = this.cellXY(cell)
       const team = c.owner ? L.teams[this.teamIndex(c.owner)] : null
-      draw.roundRect(g, x, y, CELL, CELL, 18, team ? team.color : '#fffaf0', c.locked ? '#ffd23f' : '#ffffff', c.locked ? 8 : 4)
+      if(!active3d)draw.roundRect(g, x, y, CELL, CELL, 18, team ? team.color : '#fffaf0', c.locked ? '#ffd23f' : '#ffffff', c.locked ? 8 : 4)
       if (c.by) {
         const p = this.ctx.player(c.by)
         if (p) draw.avatar(g, p, x + CELL / 2, y + CELL / 2 + 6, 34)
@@ -205,6 +213,7 @@ class BingoCannon implements MiniGame {
         draw.text(g, p.name, px + 110, y, Math.min(32, rowH * 0.42), '#2a1d5c', 'left')
         draw.text(g, `${L.captured.get(m) ?? 0} 格｜${L.lineJoins.get(m) ?? 0} 線`, px + 490, y, Math.min(28, rowH * 0.38), '#2a1d5c', 'right')
       })
+      if(!active3d){
       // 砲台
       const cn = this.cannonXY(ti)
       const target = this.shots.filter((s) => s.team === ti).at(-1)
@@ -223,9 +232,10 @@ class BingoCannon implements MiniGame {
       g.strokeStyle = '#fff'
       g.stroke()
       draw.text(g, '💣', cn.x, cn.y + 4, 48)
+      }
     })
     // 飛行中的砲彈
-    for (const s of this.shots) {
+    for (const s of active3d?[]:this.shots) {
       const k = (this.now - s.at) / FLIGHT
       const from = this.cannonXY(s.team)
       const to = this.cellXY(s.cell)
@@ -270,7 +280,7 @@ class BingoCannon implements MiniGame {
     return { scores: this.logic.scores(), teams: this.logic.teamMap(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({

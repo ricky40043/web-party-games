@@ -1,6 +1,7 @@
 import { defineGame, draw, teams, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import type { Team } from '@/sdk/teams'
 import { FAKE_MS, FINISH, JumpGunLogic, planRound, WINDOW_MS, type PressKind, type RoundOutcome } from './logic'
+import { RaceScene } from './scene3d'
 
 const GRACE_MS = 300 // 綠燈視窗後再等一下，讓網路慢的按鍵趕上
 const RESULT_SEC = 1.6
@@ -9,6 +10,7 @@ type Phase = 'intro' | 'ready' | 'fake' | 'green' | 'result' | 'over'
 class JumpTheGun implements MiniGame {
   private logic!: JumpGunLogic
   private c!: Canvas2D
+  private scene?: RaceScene
   private teamList: Team[] = []
   private now = 0
   private phase: Phase = 'intro'
@@ -28,7 +30,9 @@ class JumpTheGun implements MiniGame {
     )
     this.logic = new JumpGunLogic(this.teamList, this.ctx.duration)
     this.teamList.forEach((t) => this.shown.set(t.id, 0))
+    this.scene = new RaceScene(this.ctx, this.teamList)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
   }
 
   start() {
@@ -89,7 +93,10 @@ class JumpTheGun implements MiniGame {
       const cur = this.shown.get(id) ?? 0
       this.shown.set(id, cur + (pos - cur) * Math.min(1, dt * 6))
     })
-    this.render(nowMs)
+    if(this.scene?.engine.renderer){
+      this.scene.update(dt,this.phase,this.shown,this.marks,this.outcomes,this.logic.winner())
+      this.render3dHud(nowMs)
+    } else this.render(nowMs)
   }
 
   private resolve(now: number) {
@@ -114,6 +121,44 @@ class JumpTheGun implements MiniGame {
       this.ctx.sendToPlayers({ prompt: w === null ? '平手！' : w === t.id ? '🏆 你們贏了！' : '差一點！', locked: true }, t.members),
     )
     this.ctx.end()
+  }
+
+  private render3dHud(nowMs:number){
+    const {g,width,height}=this.c
+    g.clearRect(0,0,width,height)
+    draw.timerBar(g,this.ctx.duration-this.now,this.ctx.duration)
+    draw.text(g,'搶先起跑',40,46,38,'#13315c','left')
+    draw.text(g,`第 ${this.logic.roundNo} 輪`,1880,46,32,'#13315c','right')
+    const lit=this.phase==='green'?2:this.phase==='fake'?1:this.phase==='ready'?0:-1
+    draw.roundRect(g,760,85,400,96,26,'rgba(15,23,42,0.90)')
+    ;['#ff3b3b','#ffd43b','#40c057'].forEach((col,i)=>{
+      g.beginPath();g.arc(840+i*120,133,30,0,Math.PI*2);g.fillStyle=lit===i?col:'#475569';g.fill()
+    })
+    const msg=this.phase==='green'?'按！':this.phase==='fake'?'假動作！別按！':this.phase==='ready'?'準備…':this.phase==='intro'?'馬上開始':''
+    if(msg)draw.text(g,msg,960,220,42,this.phase==='green'?'#146a35':'#5c2b00')
+    if(this.phase==='green'&&this.logic.round){
+      const left=Math.max(0,1-(nowMs-this.logic.round.greenAtMs)/WINDOW_MS)
+      draw.roundRect(g,760,256,400,14,7,'rgba(0,0,0,0.2)')
+      if(left>0)draw.roundRect(g,760,256,400*left,14,7,'#40c057')
+    }
+    this.teamList.forEach((t,i)=>{
+      const x=40+i*940,y=868
+      draw.roundRect(g,x,y,900,165,24,'rgba(15,23,42,0.88)',t.color,4)
+      draw.text(g,`${t.name}  ${this.logic.position.get(t.id)}/${FINISH}`,x+26,y+38,36,t.color,'left')
+      const o=this.outcomes.find(v=>v.teamId===t.id)
+      if(o&&this.phase==='result')draw.text(g,o.result==='dash'?'衝刺！':o.result==='back'?'偷跑！退一步':'沒到齊…',x+860,y+38,32,'#fff','right')
+      t.members.forEach((id,k)=>{
+        const p=this.ctx.player(id);if(!p)return
+        const mark=this.marks.get(id),label=mark?.kind==='false-start'?'偷跑':mark?.kind==='on-time'?'準時':mark?'太慢':'等待'
+        draw.text(g,p.name.slice(0,6),x+(k+0.5)*900/t.members.length,y+92,26,'#fff')
+        draw.text(g,label,x+(k+0.5)*900/t.members.length,y+132,24,mark?.kind==='on-time'?'#7dffb0':mark?.kind==='false-start'?'#ff8a8a':'#fff')
+      })
+    })
+    if(this.phase==='over'){
+      const t=this.teamList.find(v=>v.id===this.logic.winner())
+      draw.roundRect(g,610,460,700,160,30,'rgba(0,0,0,0.75)')
+      draw.text(g,t?`${t.name} 獲勝！`:'平手！',960,540,64,t?.color??'#fff')
+    }
   }
 
   private render(nowMs: number) {
@@ -217,7 +262,7 @@ class JumpTheGun implements MiniGame {
     return { scores: this.logic.scores(), teams: teams.teamMap(this.teamList), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

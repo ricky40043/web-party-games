@@ -5,13 +5,15 @@ import { defineConfig } from '@playwright/test'
  *   npm run build && 讓後端提供前端，然後
  *   npm run media                      # 擷取所有「已改成 3D、還沒有素材」的遊戲
  *   GAMES=001-mash-sprint npm run media # 只擷取指定的
- *   FORCE=1 npm run media              # 全部重拍
+ *   FORCE=1 npm run media              # 所有 3D 遊戲重新錄製
+ *   MEDIA_RANGE=83-112 FORCE=1 npm run media # 指定範圍
+ * 需要系統 ffmpeg（支援 libvpx-vp9），Linux/macOS 通用。
  * 擷取完會自動重新產生 src/gameMedia.json。
  */
 export default defineConfig({
   testDir: './e2e/media',
   testMatch: '*.media.ts',
-  timeout: 0,
+  timeout: 240_000,
   workers: 1,
   reporter: [['list']],
   use: {

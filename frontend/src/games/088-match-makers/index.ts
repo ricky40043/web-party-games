@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { CELLS, COLS, LOCK_TIME, MatchMakersLogic, PAIRS, ROWS, SYMBOLS, TILE_COLORS, cellLabel, type Tile } from './logic'
+import { MatchScene } from './scene3d'
 import { PhoneSync } from './phone'
 
 const GAP = 12
@@ -14,6 +15,7 @@ const hcText = (hc = 1) => (hc > 1 ? `人數補正 ×${hc.toFixed(2)}` : '')
 class MatchMakers implements MiniGame {
   private logic!: MatchMakersLogic
   private c!: Canvas2D
+  private scene?: MatchScene
   private phone!: PhoneSync
   private now = 0
   private started = false
@@ -32,7 +34,10 @@ class MatchMakers implements MiniGame {
       this.ctx.random,
     )
     this.phone = new PhoneSync(this.ctx)
+    this.scene = new MatchScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
+    if (this.scene.engine.renderer) this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -83,7 +88,7 @@ class MatchMakers implements MiniGame {
     }
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (this.started && !this.ended) {
       for (const id of [...this.lockedSent]) {
@@ -100,6 +105,7 @@ class MatchMakers implements MiniGame {
       }
     }
     this.flashes = this.flashes.filter((f) => now - f.at < 0.7)
+    if (this.scene?.engine.renderer) this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -113,7 +119,9 @@ class MatchMakers implements MiniGame {
   private render() {
     const { g } = this.c
     const L = this.logic
-    draw.clear(g, '#7ad7f0', '#a78bfa')
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#7ad7f0', '#a78bfa')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '🧩 配對高手', 40, 47, 38, '#fff', 'left')
     draw.text(g, '找出一模一樣的兩格（符號＋顏色＋點數）', 1880, 47, 28, '#fff', 'right')
@@ -129,8 +137,8 @@ class MatchMakers implements MiniGame {
       draw.text(g, `${Math.round(L.teamScore(t.id) * 10) / 10} 分`, bx + BOARD_W, 146, 50, '#fff', 'right')
       if (hc > 1) draw.text(g, hcText(hc), bx + 10, 172, 20, 'rgba(255,255,255,0.95)', 'left')
       // 牌面底
-      draw.roundRect(g, bx - 20, BOARD_Y - 14, BOARD_W + 40, ROWS * (CELL + GAP) - GAP + 28, 24, 'rgba(255,255,255,0.3)')
-      for (let cell = 0; cell < CELLS; cell++) this.drawTile(g, ti, cell, b.tiles[cell])
+      if(!active3d)draw.roundRect(g, bx - 20, BOARD_Y - 14, BOARD_W + 40, ROWS * (CELL + GAP) - GAP + 28, 24, 'rgba(255,255,255,0.3)')
+      for (let cell = 0; cell < CELLS; cell++) this.drawTile(g, ti, cell, b.tiles[cell], active3d)
       // 隊員選擇中的格子
       t.members.forEach((m) => {
         const sel = L.pending.get(m)
@@ -174,11 +182,11 @@ class MatchMakers implements MiniGame {
         const x = bx - 20 + i * rowW
         const y = 830
         const locked = L.isLocked(m, this.now)
-        draw.roundRect(g, x + 4, y, rowW - 8, 200, 22, locked ? 'rgba(60,60,80,0.55)' : 'rgba(255,255,255,0.85)', p.hex, 5)
-        draw.avatar(g, p, x + rowW / 2, y + 54, 36)
-        draw.text(g, p.name, x + rowW / 2, y + 116, Math.min(30, rowW / 6), locked ? '#fff' : '#2a1d5c')
+        draw.roundRect(g, x + 4, y, rowW - 8, 200, 22, active3d ? undefined : locked ? 'rgba(60,60,80,0.55)' : 'rgba(255,255,255,0.85)', p.hex, 5)
+        if(!active3d)draw.avatar(g, p, x + rowW / 2, y + 54, 36)
+        draw.text(g, p.name, x + rowW / 2, y + 116, Math.min(30, rowW / 6), active3d || locked ? '#fff' : '#2a1d5c')
         const tip = locked ? `🔒 ${Math.ceil((L.lockedUntil.get(m) ?? 0) - this.now)}` : `${L.pairs.get(m) ?? 0} 對`
-        draw.text(g, tip, x + rowW / 2, y + 160, 34, locked ? '#ffd166' : '#2a1d5c')
+        draw.text(g, tip, x + rowW / 2, y + 160, 34, locked ? '#ffd166' : active3d ? '#fff' : '#2a1d5c')
       })
     })
     if (this.ended) {
@@ -191,14 +199,14 @@ class MatchMakers implements MiniGame {
     }
   }
 
-  private drawTile(g: CanvasRenderingContext2D, ti: number, cell: number, t: Tile) {
+  private drawTile(g: CanvasRenderingContext2D, ti: number, cell: number, t: Tile, active3d: boolean) {
     const { x, y } = this.cellRect(ti, cell)
     if (t.gone) {
-      draw.roundRect(g, x, y, CELL, CELL, 18, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.35)', 3)
+      if(!active3d)draw.roundRect(g, x, y, CELL, CELL, 18, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.35)', 3)
       draw.text(g, cellLabel(cell), x + CELL / 2, y + CELL / 2, 26, 'rgba(255,255,255,0.45)')
       return
     }
-    draw.roundRect(g, x, y, CELL, CELL, 18, TILE_COLORS[t.color], '#ffffff', 4)
+    if(!active3d)draw.roundRect(g, x, y, CELL, CELL, 18, TILE_COLORS[t.color], '#ffffff', 4)
     g.font = `66px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`
     g.textAlign = 'center'
     g.textBaseline = 'middle'
@@ -206,7 +214,7 @@ class MatchMakers implements MiniGame {
     // 點數
     const dotR = 8
     const totalW = t.dots * dotR * 2 + (t.dots - 1) * 8
-    for (let d = 0; d < t.dots; d++) {
+    for (let d = 0; !active3d && d < t.dots; d++) {
       g.beginPath()
       g.arc(x + CELL / 2 - totalW / 2 + dotR + d * (dotR * 2 + 8), y + CELL - 20, dotR, 0, Math.PI * 2)
       g.fillStyle = '#2a1d5c'
@@ -237,7 +245,7 @@ class MatchMakers implements MiniGame {
     return { scores: this.logic.scores(), teams: this.logic.teamMap(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

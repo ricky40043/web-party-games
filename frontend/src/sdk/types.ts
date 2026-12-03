@@ -135,6 +135,7 @@ export interface GameContext {
   readonly gameId: string
   readonly roundId: string
   readonly practice: boolean
+  readonly options?: Readonly<Record<string, number>>
   readonly players: RosterPlayer[]
   readonly stage: HTMLElement
   duration: number

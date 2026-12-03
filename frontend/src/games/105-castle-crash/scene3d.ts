@@ -1,0 +1,78 @@
+import * as THREE from 'three'
+import { three, type GameContext } from '@/sdk'
+function mesh(g:THREE.BufferGeometry,c:THREE.ColorRepresentation,x=0,y=0,z=0){
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:0.62,flatShading:true}))
+  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m
+}
+function box(w:number,h:number,d:number,c:THREE.ColorRepresentation,x=0,y=0,z=0){return mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z)}
+function ball(r:number,c:THREE.ColorRepresentation,x=0,y=0,z=0){return mesh(new THREE.SphereGeometry(r,16,10),c,x,y,z)}
+function oval(r:number,c:THREE.ColorRepresentation,x:number,y:number,z:number,sx:number,sy:number,sz:number){const m=ball(r,c,x,y,z);m.scale.set(sx,sy,sz);return m}
+
+const S=0.02
+const wx=(x:number)=>(x-960)*S,wz=(y:number)=>(y-540)*S
+function camera(){const c=new THREE.OrthographicCamera(-19.2,19.2,10.8,-10.8,0.1,100);c.position.set(0,45,0.001);c.up.set(0,0,-1);c.lookAt(0,0,0);return c}
+function ring(r:number,c:THREE.ColorRepresentation){const m=mesh(new THREE.TorusGeometry(r,0.065,6,48),c);m.rotation.x=Math.PI/2;return m}
+function floor(x:number,y:number,w:number,h:number,c:THREE.ColorRepresentation){return box(w*S,0.18,h*S,c,wx(x+w/2),-0.06,wz(y+h/2))}
+import { STAGE1_BOUNDS,STAGE2_BOUNDS,STAGE3_BOUNDS,RAM_ZONE,GATE_X,BOSS_Y,BOSS_R,type CastleCrashLogic } from './logic'
+type Item={x:number;y:number}
+export class CastleScene{
+  readonly engine:three.PartyThreeEngine
+  private cam=camera()
+  private stages:THREE.Group[]=[]
+  private ram=new THREE.Group()
+  private gate:THREE.Mesh
+  private boss=new THREE.Group()
+  private chars=new Map<string,three.PartyCharacter>()
+  private keys:THREE.Group[]=[]
+  private arrows:THREE.Group[]=[]
+  private bombs:THREE.Group[]=[]
+  private fire:THREE.Mesh[]=[]
+  constructor(ctx:GameContext){
+    this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x38285d,skyBottom:0x201631})
+    this.engine.canvas.dataset.testid='castle-crash-3d'
+    const s=this.engine.scene
+    const bounds=[STAGE1_BOUNDS,STAGE2_BOUNDS,STAGE3_BOUNDS]
+    bounds.forEach((b,i)=>{
+      const g=new THREE.Group();s.add(g);this.stages.push(g)
+      g.add(floor(0,0,1920,1080,[0x2e215c,0x1f365c,0x291042][i]),floor(b.left,b.top,b.right-b.left,b.bottom-b.top,[0x514a70,0x546a83,0x46305f][i]))
+      for(let x=b.left+100;x<b.right;x+=140)g.add(box(0.024,0.02,(b.bottom-b.top)*S,0x9a92a8,wx(x),0.06,wz((b.top+b.bottom)/2)))
+      for(let y=b.top+80;y<b.bottom;y+=100)g.add(box((b.right-b.left)*S,0.02,0.024,0x9a92a8,wx((b.left+b.right)/2),0.06,wz(y)))
+    })
+    const a=this.stages[0];a.add(box(290*S,1.6,815*S,0x68617f,wx(GATE_X+145),0.8,wz(582)))
+    for(let y=195;y<940;y+=110)a.add(box(50*S,0.7,66*S,0x9590a9,wx(GATE_X+260),1.8,wz(y+33)))
+    this.gate=box(195*S,0.30,445*S,0x8e582e,wx(GATE_X+90),1.78,wz(577));a.add(this.gate)
+    for(const y of [435,565,695])a.add(box(190*S,0.10,24*S,0x414956,wx(GATE_X+90),1.99,wz(y+12)))
+    this.ram.add(box(265*S,0.9,1.04,0xa66c37,0,0.82),box(1.12,1.1,1.44,0xc5ccd5,2.65,0.82))
+    for(const x of [-1.65,0.35])this.ram.add(box(0.32,1.05,1.18,0x596574,x,0.82))
+    a.add(this.ram)
+    const b=this.stages[1];b.add(box(3.2,1.45,16.3,0x394963,wx(STAGE2_BOUNDS.right+96),0.7,wz(582)))
+    for(let y=240;y<930;y+=105)b.add(box(0.6,0.11,0.65,0x19253b,wx(STAGE2_BOUNDS.right+42),1.45,wz(y)))
+    const c=this.stages[2];c.add(floor(110,160,1700,170,0x6b387f),floor(830,STAGE3_BOUNDS.top,260,STAGE3_BOUNDS.bottom-STAGE3_BOUNDS.top,0x7c3749))
+    const r=BOSS_R*S
+    this.boss.add(oval(r,0x40314f,0,0.9,0,0.9,0.75,0.78),ball(0.72,0x655079,0,1.8,-0.35))
+    for(const d of [-1,1]){this.boss.add(oval(0.65,0x8760b6,d*1.17,1.15,0,1.1,0.65,0.85),ball(0.36,0x3e344f,d*1.30,0.55,0.35))
+      const horn=mesh(new THREE.ConeGeometry(0.22,0.85,8),0xceb6ee,d*0.50,2.18,-0.32);horn.rotation.z=-d*0.45;this.boss.add(horn)
+      this.boss.add(ball(0.10,0xff566e,d*0.24,2.10,-0.80))}
+    c.add(this.boss)
+    ctx.players.forEach((p,i)=>{const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(0.55);s.add(ch.root);this.chars.set(p.id,ch)})
+  }
+  private pool<T extends THREE.Object3D,U extends Item>(views:T[],items:U[],make:()=>T,update:(v:T,item:U)=>void){
+    while(views.length<items.length){const v=make();this.engine.scene.add(v);views.push(v)}
+    views.forEach((v,i)=>{const item=items[i];v.visible=!!item;if(item)update(v,item)})
+  }
+  update(dt:number,now:number,L:CastleCrashLogic){
+    this.stages.forEach((g,i)=>{g.visible=L.stage===i+1})
+    this.ram.position.set(wx(RAM_ZONE.x+70+132.5+Math.sin(L.ramSwing*Math.PI)*95),0,wz(RAM_ZONE.y+RAM_ZONE.h/2))
+    ;(this.gate.material as THREE.MeshStandardMaterial).color.set(L.gateHp/L.gateMaxHp<0.4?0x4d3024:0x8e582e)
+    this.boss.position.set(wx(L.bossX),0.13,wz(BOSS_Y));this.boss.rotation.y=Math.sin(now*2)*0.12
+    this.boss.scale.setScalar(L.bossHitFlash>0.1?0.93:1)
+    this.chars.forEach((ch,id)=>{const p=L.players.get(id)!;ch.root.position.set(wx(p.body.x),0.15,wz(p.body.y));ch.setFacing(Math.atan2(p.facingX,p.facingY));ch.root.visible=!p.disconnected||Math.floor(now*4)%2===0
+      ch.setAnimation(p.stunLeft>0?'hit':p.ramFlash>0?'attack':Math.hypot(p.body.vx,p.body.vy)>25?'run':'idle');ch.update(dt)})
+    this.pool(this.keys,L.stage===2?L.keys:[],()=>{const g=new THREE.Group(),r=ring(0.22,0xffd23f);r.position.x=-0.23;g.add(r,box(0.6,0.13,0.15,0xffd23f,0.12),box(0.13,0.13,0.28,0xffd23f,0.35,0,0.12));return g},(v,k)=>{v.position.set(wx(k.x),0.3+Math.sin(k.bobPhase)*0.10,wz(k.y));v.rotation.y=now*2})
+    this.pool(this.arrows,L.stage===2?L.arrows:[],()=>{const g=new THREE.Group();g.add(box(1,0.09,0.09,0xf8d5a3));const m=mesh(new THREE.ConeGeometry(0.12,0.30,6),0xe2e8f0,-0.5);m.rotation.z=Math.PI/2;g.add(m,box(0.18,0.06,0.25,0xff4d4d,0.48));return g},(v,a)=>{v.position.set(wx(a.x),0.24,wz(a.y));v.scale.x=a.length*S})
+    this.pool(this.bombs,L.stage===3?L.bombs:[],()=>{const g=new THREE.Group();g.add(ball(0.56,0x273345,0,0.56),box(0.08,0.24,0.08,0xe2c18a,0,1.12),ball(0.11,0xff9f1c,0,1.25));return g},(v,b)=>{v.position.set(wx(b.x),0.1,wz(b.y));v.rotation.y=now*3})
+    this.pool(this.fire,L.stage===3?L.fireballs:[],()=>ball(1,0xff782d),(v,f)=>{v.position.set(wx(f.x),0.35,wz(f.y));v.scale.setScalar(f.r*S);(v.material as THREE.MeshStandardMaterial).emissive.set(0xff7620)})
+    this.engine.renderer?.render(this.engine.scene,this.cam)
+  }
+  dispose(){this.engine.dispose()}
+}

@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { BallVolleyLogic, GROUND, LEFT, NET, NET_TOP, RIGHT, WINDOW, WIN_POINTS, type Ball, type TickEvent } from './logic'
+import { VolleyScene } from './scene3d'
 import { PhoneSync } from './phone'
 
 const IDLE_PROMPT = '球落在你負責的區域時手機會喊「快揮！」，看準時機揮動擊回'
@@ -7,6 +8,7 @@ const IDLE_PROMPT = '球落在你負責的區域時手機會喊「快揮！」�
 class BallVolley implements MiniGame {
   private logic!: BallVolleyLogic
   private c!: Canvas2D
+  private scene?: VolleyScene
   private phone!: PhoneSync
   private now = 0
   private started = false
@@ -24,7 +26,10 @@ class BallVolley implements MiniGame {
       this.ctx.random,
     )
     this.phone = new PhoneSync(this.ctx)
+    this.scene=new VolleyScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic,this.swingAt)
     this.render()
   }
 
@@ -100,7 +105,7 @@ class BallVolley implements MiniGame {
     }
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (this.started && !this.ended) {
       // 一幀最多處理幾個事件（發球、擊球窗、得分）
@@ -122,12 +127,16 @@ class BallVolley implements MiniGame {
       this.trail.push({ x: pos.x, y: pos.y })
       if (this.trail.length > 10) this.trail.shift()
     } else this.trail = []
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic,this.swingAt)
     this.render()
   }
 
   private render() {
     const { g } = this.c
     const L = this.logic
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, '#6fd3ff', '#fff1c1')
     // 太陽
     g.beginPath()
@@ -139,6 +148,7 @@ class BallVolley implements MiniGame {
     g.fillRect(0, GROUND, 1920, 1080 - GROUND)
     g.fillStyle = '#e9c46a'
     g.fillRect(0, GROUND, 1920, 10)
+    }
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
 
     // 比分
@@ -159,14 +169,17 @@ class BallVolley implements MiniGame {
       zones.forEach((z, i) => {
         const p = this.ctx.player(z.id)
         const isRecv = ball?.receiver === z.id && ball.side === side
+        if(!active3d){
         g.globalAlpha = isRecv ? 0.55 : i % 2 ? 0.18 : 0.28
         g.fillStyle = team.color
         g.fillRect(z.x0, GROUND, z.x1 - z.x0, 150)
         g.globalAlpha = 1
+        }
         if (!p) return
         const since = this.now - (this.swingAt.get(z.id) ?? -9)
         const hop = since < 0.3 ? Math.sin((since / 0.3) * Math.PI) * 50 : 0
         const r = Math.min(52, (z.x1 - z.x0) * 0.3)
+        if(!active3d){
         draw.avatar(g, p, z.cx, GROUND - r - 6 - hop, r)
         // 手臂（揮動時抬起）
         g.strokeStyle = p.hex
@@ -176,6 +189,7 @@ class BallVolley implements MiniGame {
         g.moveTo(z.cx, GROUND - r - hop)
         g.lineTo(z.cx + (side === 0 ? 1 : -1) * r * 0.9, GROUND - r * (since < 0.3 ? 2.6 : 1.2) - hop)
         g.stroke()
+        }
         draw.text(g, p.name, z.cx, GROUND + 40, Math.min(30, (z.x1 - z.x0) / 5), '#2a1d5c')
         draw.text(g, `擊球 ${L.hits.get(z.id) ?? 0}`, z.cx, GROUND + 80, Math.min(26, (z.x1 - z.x0) / 6), '#2a1d5c')
         if (isRecv && ball && L.inWindow(this.now)) {
@@ -185,6 +199,7 @@ class BallVolley implements MiniGame {
         }
       })
     }
+    if(!active3d){
     // 球網
     g.fillStyle = '#5a4632'
     g.fillRect(NET - 8, NET_TOP - 20, 16, GROUND - NET_TOP + 20)
@@ -203,6 +218,7 @@ class BallVolley implements MiniGame {
     g.fillRect(LEFT - 4, GROUND - 4, 8, 20)
     g.fillRect(RIGHT - 4, GROUND - 4, 8, 20)
 
+    }
     // 球與落點
     if (ball) {
       const remain = L.landTime() - this.now
@@ -217,6 +233,7 @@ class BallVolley implements MiniGame {
         g.fillStyle = `rgba(255,255,255,${(i / this.trail.length) * 0.5})`
         g.fill()
       })
+      if(!active3d){
       const pos = L.ballPos(this.now)!
       g.beginPath()
       g.arc(pos.x, pos.y, 30, 0, Math.PI * 2)
@@ -230,6 +247,7 @@ class BallVolley implements MiniGame {
       g.strokeStyle = '#ffd23f'
       g.lineWidth = 6
       g.stroke()
+      }
     } else if (L.lastLand && this.now - L.lastLand.at < 1.2) {
       const k = (this.now - L.lastLand.at) / 1.2
       draw.text(g, '💥', L.lastLand.x, GROUND - 20, 70 + 30 * k)
@@ -265,7 +283,7 @@ class BallVolley implements MiniGame {
     return { scores: this.logic.scores(), teams: this.logic.teamMap(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({
