@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "media": "node ../scripts/gen-game-media.mjs && playwright test -c playwright.media.config.ts"
+    "media": "node ../scripts/gen-game-media.mjs && playwright test -c playwright.media.config.ts",
+    "verify:3d": "playwright test -c playwright.verify3d.config.ts"
   },
   "dependencies": {
     "jsqr": "^1.4.0",

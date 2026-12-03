@@ -116,6 +116,13 @@ class IceSkateCoins implements MiniGame {
       fov: 42,
     })
 
+    // 這款冰面已有腳底接地陰影；不必為八隻多 mesh 角色及整座雪景重畫 shadow map。
+    // 限制 Retina 的 WebGL framebuffer 為 CSS 像素，HUD 解析度維持原樣。
+    if (this.engine.renderer) {
+      this.engine.renderer.shadowMap.enabled = false
+      this.engine.renderer.setPixelRatio(1)
+      this.engine.resize()
+    }
     this.scene3d = buildIceScene(this.ctx.players)
     this.engine.scene.add(this.scene3d.root)
     this.engine.sun.position.set(14, 34, 18)
@@ -494,8 +501,13 @@ class IceSkateCoins implements MiniGame {
       n++
     }
     marks.count = n
-    marks.instanceMatrix.needsUpdate = true
-    if (marks.instanceColor) marks.instanceColor.needsUpdate = true
+    if (n > 0) {
+      marks.instanceMatrix.needsUpdate = true
+      if (marks.instanceColor) {
+        marks.instanceColor.setUsage(THREE.DynamicDrawUsage)
+        marks.instanceColor.needsUpdate = true
+      }
+    }
 
     for (const ring of this.scene3d.rings) {
       if (!ring.active) continue
@@ -542,6 +554,8 @@ class IceSkateCoins implements MiniGame {
     this.scene3d.skaterFx.forEach((fx) => {
       fx.stars.visible = false
     })
+    // 頒獎台角色集中，恢復 SDK 的陰影效果。
+    if (this.engine.renderer) this.engine.renderer.shadowMap.enabled = true
     this.scene3d.podium.placeCharacters(this.currentRanks(true), this.chars, this.particles)
     const o = this.scene3d.podium.group.position
     this.engine.sun.position.set(o.x + 16, 30, o.z + 18)
