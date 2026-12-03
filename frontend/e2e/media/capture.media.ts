@@ -1,135 +1,123 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, test } from '@playwright/test'
-import { createParty, resumeBots, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { createParty, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
 
-/**
- * 從實際遊戲畫面擷取封面（jpg）與玩法動畫（webm），見 playwright.media.config.ts。
- * 只擷取已經改成 3D 的遊戲：還沒改的畫面之後會換掉，先不拍。
- */
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '../../..')
-const mediaJson = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8')) as Record<
-  string,
-  { is3D: boolean; cover: boolean; preview: boolean }
->
-const covers = join(root, 'frontend/public/media/covers')
-const previews = join(root, 'frontend/public/media/previews')
-mkdirSync(covers, { recursive: true })
-mkdirSync(previews, { recursive: true })
+const mediaJson = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8')) as Record<string, {
+  is3D: boolean; cover: boolean; preview: boolean; preview3D?: boolean
+}>
+const output = process.env.MEDIA_OUTPUT_DIR ? resolve(process.env.MEDIA_OUTPUT_DIR) : join(root, 'frontend/public/media')
+for (const folder of ['covers','previews','recordings']) mkdirSync(join(output,folder), { recursive: true })
 
-const games = process.env.GAMES
-  ? process.env.GAMES.split(',')
-  : Object.entries(mediaJson)
-      .filter(([id, m]) => m.is3D && (process.env.FORCE || !m.cover || !m.preview) && existsSync(join(here, '../bots', `${id}.ts`)))
-      .map(([id]) => id)
+const requested = process.env.GAMES?.split(',').map(s=>s.trim()).filter(Boolean)
+const range = process.env.MEDIA_RANGE?.split('-').map(Number)
+if (range && (range.length !== 2 || range.some(n=>!Number.isInteger(n)) || range[0]>range[1])) throw new Error('Invalid MEDIA_RANGE')
+for (const id of requested ?? []) if (!mediaJson[id]?.is3D) throw new Error(`Not a 3D game: ${id}`)
+const games = Object.entries(mediaJson).filter(([id,m])=>
+  m.is3D && (!requested || requested.includes(id)) &&
+  (!range || (Number(id.slice(0,3))>=range[0] && Number(id.slice(0,3))<=range[1])) &&
+  (requested || process.env.FORCE || !m.cover || !m.preview3D)
+).map(([id])=>id)
 
 const PLAYERS = Number(process.env.PLAYERS ?? 4)
-const WARMUP_MS = 2500 // 倒數結束後等遊戲畫面熱鬧起來
-const CLIP_MS = 6000
 const FPS = 20
+const CLIP_MS = 10_000
+const ffmpeg = process.env.FFMPEG || 'ffmpeg'
+const sourceRevision = process.env.GITHUB_SHA || execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim()
+const stagesOf = (id:string) => id.startsWith('047-') ? [1,2] : /^(105|109)-/.test(id) ? [1,2,3] : []
+const webglSelector = '[data-testid="game-layer"] canvas[data-render-engine="webgl"]'
+type Frame = {t:number; data:Buffer}
 
-/** Playwright 內建的 ffmpeg（只有 mjpeg 解碼、vp9 編碼，剛好夠用） */
-function findFfmpeg() {
-  if (process.env.FFMPEG) return process.env.FFMPEG
-  const base = join(homedir(), 'Library/Caches/ms-playwright')
-  const alt = join(homedir(), '.cache/ms-playwright')
-  for (const dir of [base, alt]) {
-    if (!existsSync(dir)) continue
-    for (const d of readdirSync(dir).filter((x) => x.startsWith('ffmpeg')).sort().reverse()) {
-      for (const f of ['ffmpeg-mac', 'ffmpeg-linux', 'ffmpeg']) if (existsSync(join(dir, d, f))) return join(dir, d, f)
-    }
+/** Record only while the actual playing layer contains a visible WebGL canvas.
+ *  Isolated rooms prevent a failed game or bot leaking into the next capture. */
+async function capture(host:Page, duration:number, expectedStage?:number):Promise<Buffer[]>{
+  const selector=webglSelector+(expectedStage ? `[data-preview-stage="${expectedStage}"]` : '')
+  await expect(host.locator(selector).first()).toBeVisible({timeout:25_000})
+  const cdp=await host.context().newCDPSession(host)
+  const frames:Frame[]=[]
+  const onFrame=(f:{data:string;metadata:{timestamp?:number};sessionId:number})=>{
+    frames.push({t:(f.metadata.timestamp??Date.now()/1000)*1000,data:Buffer.from(f.data,'base64')})
+    void cdp.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{})
   }
-  return 'ffmpeg'
+  cdp.on('Page.screencastFrame',onFrame)
+  try{
+    await cdp.send('Page.startScreencast',{format:'jpeg',quality:80,maxWidth:1280,maxHeight:720,everyNthFrame:1})
+    const started=Date.now()
+    while(Date.now()-started<duration){
+      await sleep(200)
+      if(!(await host.locator(selector).first().isVisible()) || await host.getByTestId('next-round').isVisible()) break
+    }
+  }finally{
+    await cdp.send('Page.stopScreencast').catch(()=>{})
+    cdp.off('Page.screencastFrame',onFrame)
+    await cdp.detach().catch(()=>{})
+  }
+  if(frames.length<6 || new Set(frames.map(f=>f.data.toString('base64'))).size<4) throw new Error('Too few distinct gameplay frames')
+  const elapsed=frames.at(-1)!.t-frames[0].t
+  if(elapsed<1000) throw new Error('Gameplay clip shorter than 1 second')
+  const count=Math.floor(Math.min(duration,elapsed)*FPS/1000)
+  const result:Buffer[]=[]
+  for(let k=0,j=0;k<count;k++){
+    const time=frames[0].t+k*1000/FPS
+    while(j+1<frames.length&&frames[j+1].t<=time)j++
+    result.push(frames[j].data)
+  }
+  return result
 }
-const ffmpeg = findFfmpeg()
 
-async function encode(frames: Buffer[], out: string) {
-  await new Promise<void>((resolve, reject) => {
-    const p = spawn(ffmpeg, [
-      '-y', '-loglevel', 'error',
-      '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', 'pipe:0',
-      '-vf', 'scale=640:360', '-pix_fmt', 'yuv420p', '-an',
-      '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '42', '-deadline', 'good', '-cpu-used', '4',
-      out,
-    ])
-    let err = ''
-    p.stderr.on('data', (d) => (err += d))
-    p.on('error', reject)
-    p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg ${code}: ${err}`))))
-    for (const f of frames) p.stdin.write(f)
+async function encode(frames:Buffer[],out:string){
+  await new Promise<void>((resolve,reject)=>{
+    const p=spawn(ffmpeg,['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','pipe:0',
+      '-vf','scale=960:540','-pix_fmt','yuv420p','-an','-c:v','libvpx-vp9','-b:v','0','-crf','36','-deadline','realtime','-cpu-used','5',out])
+    let err=''
+    p.stderr.on('data',d=>err+=d)
+    p.on('error',reject);p.stdin.on('error',reject)
+    p.on('close',code=>code===0?resolve():reject(new Error(`ffmpeg ${code}: ${err}`)))
+    for(const frame of frames)p.stdin.write(frame)
     p.stdin.end()
   })
 }
 
-test(`擷取 ${games.length} 款封面與動畫：${games.join(', ')}`, async ({ browser }) => {
-  test.skip(!games.length, '沒有需要擷取的遊戲')
-  const party = await createParty(browser, PLAYERS)
-  const { host, players } = party
-  await host.addStyleTag({ content: 'html.capturing [data-testid=host-topbar]{visibility:hidden!important}' })
-  await startWithPlaylist(party, games)
-  const cdp = await host.context().newCDPSession(host)
-  const tmp = join(tmpdir(), `party-media-${Date.now()}`)
-  mkdirSync(tmp, { recursive: true })
-
-  for (const [gi, gameId] of games.entries()) {
-    const bot = (await import(`../bots/${gameId}.ts`)).default as Bot
-    await expect(host.getByTestId('instructions')).toBeVisible({ timeout: 30_000 })
-    resumeBots(players)
-    await host.getByTestId('begin-round').click()
-    await expect(host.getByTestId('countdown')).toBeVisible()
-    const bots = Promise.all(players.map((p, i) => bot(p, i, host).catch(() => {})))
-    await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 15_000 })
-    await sleep(WARMUP_MS)
-
-    // 錄 CLIP_MS 毫秒的畫面
-    const shots: { t: number; data: Buffer }[] = []
-    const onFrame = (f: { data: string; metadata: { timestamp?: number }; sessionId: number }) => {
-      shots.push({ t: (f.metadata.timestamp ?? Date.now() / 1000) * 1000, data: Buffer.from(f.data, 'base64') })
-      cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {})
-    }
-    await host.evaluate(() => document.documentElement.classList.add('capturing'))
-    await sleep(100)
-    cdp.on('Page.screencastFrame', onFrame)
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 80, maxWidth: 1280, maxHeight: 720, everyNthFrame: 1 })
-    await sleep(CLIP_MS)
-    await cdp.send('Page.stopScreencast')
-    cdp.off('Page.screencastFrame', onFrame)
-    await host.evaluate(() => document.documentElement.classList.remove('capturing'))
-
-    if (shots.length >= 3) {
-      // 換成固定 FPS：每一格取當下最新的畫面
-      const t0 = shots[0].t
-      const frames: Buffer[] = []
-      for (let k = 0, j = 0; k < (CLIP_MS / 1000) * FPS; k++) {
-        const t = t0 + (k * 1000) / FPS
-        while (j + 1 < shots.length && shots[j + 1].t <= t) j++
-        frames.push(shots[j].data)
+for(const gameId of games){
+  test(`3D preview: ${gameId}`,async({browser})=>{
+    test.setTimeout(240_000)
+    if(!existsSync(join(here,'../bots',gameId+'.ts')))throw new Error('Missing bot: '+gameId)
+    const party=await createParty(browser,PLAYERS),{host,players}=party
+    const video=join(output,'previews',gameId+'.webm'),cover=join(output,'covers',gameId+'.jpg'),proof=join(output,'recordings',gameId+'.json')
+    const tempVideo=video+'.tmp.webm',tempCover=cover+'.tmp.jpg'
+    try{
+      await host.addStyleTag({content:'html.capturing [data-testid=host-topbar]{visibility:hidden!important}'})
+      await startWithPlaylist(party,[gameId])
+      await host.getByTestId('begin-round').click()
+      await expect(host.getByTestId('countdown')).toBeHidden({timeout:15_000})
+      await expect(host.locator(webglSelector).first()).toBeVisible({timeout:15_000})
+      const bot=(await import(`../bots/${gameId}.ts`)).default as Bot
+      const bots=Promise.all(players.map((p,i)=>bot(p,i,host).catch(e=>console.warn('bot',i,String(e)))))
+      void bots
+      await host.evaluate(()=>document.documentElement.classList.add('capturing'))
+      await sleep(600)
+      const stages=stagesOf(gameId)
+      const frames:Buffer[]=[]
+      for(const stage of stages.length?stages:[undefined]){
+        if(stage!==undefined) await expect(host.locator(webglSelector+`[data-preview-stage="${stage}"]`).first()).toBeVisible({timeout:100_000})
+        frames.push(...await capture(host,stages.length?Math.floor(12_000/stages.length):CLIP_MS,stage))
       }
-      await encode(frames, join(previews, `${gameId}.webm`))
-      const raw = join(tmp, `${gameId}.jpg`)
-      writeFileSync(raw, shots[Math.floor(shots.length * 0.7)].data)
-      execFileSync('sips', ['-Z', '640', '-s', 'format', 'jpeg', '-s', 'formatOptions', '78', raw, '--out', join(covers, `${gameId}.jpg`)], { stdio: 'ignore' })
-      console.log(`[${gameId}] ${shots.length} 格畫面 → 封面＋${CLIP_MS / 1000} 秒動畫`)
-    } else {
-      console.log(`[${gameId}] 只錄到 ${shots.length} 格，略過`)
+      if(frames.length<FPS*3)throw new Error('Preview too short')
+      await encode(frames,tempVideo)
+      execFileSync(ffmpeg,['-y','-loglevel','error','-i',tempVideo,'-vf','scale=960:540','-frames:v','1','-q:v','3',tempCover])
+      renameSync(tempVideo,video);renameSync(tempCover,cover)
+      writeFileSync(proof,JSON.stringify({gameId,renderer:'webgl',complete:true,stages,sourceRevision,seconds:frames.length/FPS},null,2)+'\n')
+      console.log(`[verified] ${gameId}: ${frames.length/FPS}s, stages ${stages.join(',')||'single'}`)
+    }finally{
+      stopBots(players)
+      rmSync(tempVideo,{force:true});rmSync(tempCover,{force:true})
+      await Promise.all(party.contexts.map(c=>c.close().catch(()=>{})))
+      if(!process.env.MEDIA_OUTPUT_DIR)execFileSync('node',[join(root,'scripts/gen-game-media.mjs')],{stdio:'inherit'})
     }
-
-    // 不用等這款玩完：用主持人的「下一款」直接跳過
-    stopBots(players)
-    if (await host.getByTestId('end-game').isVisible()) {
-      await host.getByTestId('end-game').click()
-      await host.locator('button', { hasText: gi === games.length - 1 ? '結束，看總排名' : '結束，下一款' }).click()
-    } else {
-      // 比較短的遊戲在錄影時就已經玩完了：等結算畫面再按下一款
-      await host.getByTestId('next-round').click({ timeout: 60_000 })
-    }
-    await Promise.race([bots, sleep(5000)])
-  }
-  await expect(host.getByTestId('final')).toBeVisible({ timeout: 30_000 })
-  for (const c of party.contexts) await c.close()
-  execFileSync('node', [join(root, 'scripts/gen-game-media.mjs')], { stdio: 'inherit' })
-})
+  })
+}
+if(!games.length)test('No 3D games selected',()=>{console.log('No pending 3D games selected')})

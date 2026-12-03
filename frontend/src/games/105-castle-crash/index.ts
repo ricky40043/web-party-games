@@ -496,6 +496,7 @@ class CastleCrashGame implements MiniGame {
       g.translate(sx, sy)
     }
 
+    if (this.scene?.engine.renderer) this.scene.engine.canvas.dataset.previewStage = this.logic.transitionLeft > 0 ? 'transition' : String(this.logic.stage)
     if (this.logic.stage === 1) {
       this.renderStage1(g, t)
     } else if (this.logic.stage === 2) {

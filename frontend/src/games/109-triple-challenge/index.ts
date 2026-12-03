@@ -166,6 +166,7 @@ class TripleChallenge implements MiniGame {
   private render() {
     const { g } = this.c
     const idx = Math.max(0, this.logic.index)
+    if (this.scene?.engine.renderer) this.scene.engine.canvas.dataset.previewStage = this.logic.phase === 'stage' ? String(idx + 1) : 'transition'
     const [top, bottom] = STAGE_BG[idx]
     if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
     else draw.clear(g, top, bottom)
