@@ -137,6 +137,14 @@ for (const id of games) {
         await host.addStyleTag({ content: '[data-testid=host-topbar]{visibility:hidden!important}' })
         await host.evaluate(() => {
           document.documentElement.dataset.mediaCapture = ''
+          // 共用頒獎 HUD 在房間切換到結算前就會畫出來，提早標記以排除。
+          const fillText = CanvasRenderingContext2D.prototype.fillText
+          CanvasRenderingContext2D.prototype.fillText = function (...args) {
+            if (args[0] === '完整排名' && this.canvas.closest('[data-testid="game-layer"]')) {
+              this.canvas.dataset.previewPodium = 'true'
+            }
+            fillText.apply(this, args)
+          }
           document.addEventListener('webglcontextlost', () => {
             ;(window as unknown as { reportMediaContextLoss(): void }).reportMediaContextLoss()
           }, true)
@@ -157,7 +165,9 @@ for (const id of games) {
           .catch(error => { if (!page.isClosed()) botErrors.push(`Bot ${index + 1}：${String(error)}`) }))
         await sleep(count === 1 ? 850 : 200)
         if (!recordVideo) {
+          if (count > 1) await expect(host.locator(`${webglSelector}[data-preview-stage="1"]`).first()).toBeVisible()
           await sleep(1700)
+          await expect(host.locator('[data-preview-podium]')).toHaveCount(0)
           coverCandidates.push(await host.getByTestId('game-layer').screenshot({ type: 'jpeg', quality: 90 }))
         } else {
           for (const stage of stages) {

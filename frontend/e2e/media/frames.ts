@@ -59,7 +59,7 @@ export async function capture(host: Page, duration: number, stage?: number): Pro
       const playing = await host.evaluate((selector) =>
         document.visibilityState === 'visible' &&
         Boolean(document.querySelector(selector)) &&
-        !document.querySelector('[data-testid="countdown"], [data-testid="paused"], [data-testid="next-round"]'), selector)
+        !document.querySelector('[data-testid="countdown"], [data-testid="paused"], [data-testid="next-round"], [data-preview-podium]'), selector)
       if (!playing) break
       lastPlaying = Date.now()
       await new Promise(resolve => setTimeout(resolve, 65))
