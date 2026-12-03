@@ -2148,6 +2148,12 @@
       "gameId": "124-popcorn-catch",
       "status": "in-progress",
       "research": "docs/game-research/2018-004.md"
+    },
+    {
+      "sourceId": "2021-010",
+      "gameId": "125-bumper-balls",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-010.md"
     }
   ]
 }

@@ -2480,6 +2480,26 @@
       "mechanic": "共用場地爭搶掉落爆米花，地面影子預告，落石擊中扣一半爆米花並暈眩",
       "scaling": "2～8 人共同競爭，按人數調整掉落數量",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "125-bumper-balls",
+      "number": 125,
+      "tier": "P0",
+      "name": "碰碰球淘汰賽",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "站在滾球上純搖桿互撞，固定圓台，慣性擊落對手；最後存活者勝",
+      "scaling": "2～8 人均勻出生，固定場地大小按人數調整",
+      "implementationStatus": "in-progress"
     }
   ]
 }

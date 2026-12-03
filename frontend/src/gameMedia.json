@@ -1998,5 +1998,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "125-bumper-balls": {
+  "thumbnail": "🔴",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
