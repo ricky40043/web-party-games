@@ -991,9 +991,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 11.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "060-flag-grab": {
   "thumbnail": "🚩",
@@ -1001,9 +1008,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "061-rock-dodge": {
   "thumbnail": "🪨",
@@ -1011,9 +1025,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "062-hot-floor": {
   "thumbnail": "🔥",
@@ -1051,9 +1072,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.4,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "066-sled-edge": {
   "thumbnail": "🛷",
@@ -1061,9 +1089,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "067-kart-dash": {
   "thumbnail": "🏎️",
@@ -1071,9 +1106,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "068-obstacle-run": {
   "thumbnail": "🚧",
@@ -1081,9 +1123,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "069-mini-triathlon": {
   "thumbnail": "🏊",
@@ -1091,9 +1140,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.1,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "070-burning-bridge": {
   "thumbnail": "🌉",
@@ -1101,9 +1157,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "071-bumper-cars": {
   "thumbnail": "🚗",
@@ -1111,9 +1174,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "072-coin-rush": {
   "thumbnail": "🪙",
@@ -1121,9 +1191,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "073-trampoline": {
   "thumbnail": "🤸",
@@ -1131,9 +1208,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "074-shuttle-dock": {
   "thumbnail": "🚀",
@@ -1141,9 +1225,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "075-boulder-escape": {
   "thumbnail": "⛰️",
@@ -1151,9 +1242,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "076-ice-skate-coins": {
   "thumbnail": "⛸️",
@@ -1161,9 +1259,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "077-treasure-dive": {
   "thumbnail": "🤿",
@@ -1171,9 +1276,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "078-treetop-treasure": {
   "thumbnail": "🌳",
@@ -1181,9 +1293,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "079-platform-peril": {
   "thumbnail": "🌋",
@@ -1201,9 +1320,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.366667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "081-light-wave": {
   "thumbnail": "⚡",

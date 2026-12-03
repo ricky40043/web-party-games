@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "077-treasure-dive",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:28:57.706Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 218,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.332550048828125,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 59.92272458446029,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.038330078125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.332550048828125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1780474,
+    "sha256": "02bd8062d3d04711ec9422790b85c7fd5e3aa7be65742dc96d034cba3de50be4"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 3219151,
+    "sha256": "e3880b7cd5fae692ea6a37b2380a0e2c9876832181952019ac472f058dbf3a94"
+  },
+  "notes": [],
+  "failureReason": null
+}

@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "gameId": "069-mini-triathlon",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:26:02.513Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1,
+    2,
+    3
+  ],
+  "capturedStages": [
+    1,
+    2,
+    3
+  ],
+  "inputCount": 271,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 5.0612509765625,
+      "rawFrames": 304,
+      "uniqueFrames": 304,
+      "effectiveFps": 59.866622185527646,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 28.118896484375,
+      "outputFrames": 151,
+      "dynamicSeconds": 5.0612509765625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    },
+    {
+      "captureSeconds": 5.049799072265625,
+      "rawFrames": 304,
+      "uniqueFrames": 304,
+      "effectiveFps": 60.0023873551977,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 151,
+      "dynamicSeconds": 5.049799072265625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    },
+    {
+      "captureSeconds": 5.049799072265625,
+      "rawFrames": 304,
+      "uniqueFrames": 304,
+      "effectiveFps": 60.0023873551977,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.7080078125,
+      "outputFrames": 151,
+      "dynamicSeconds": 5.049799072265625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.1,
+    "bytes": 1631210,
+    "sha256": "44c3d20c680e98eb7563ebca614015d30f0e799732aef5b42b7acdabdbf546a5"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.1,
+    "bytes": 3634203,
+    "sha256": "147461bd0ce05176fbc8808cb54743ee0acd590e0306d11cb9a27a9163d2aa76"
+  },
+  "notes": [],
+  "failureReason": null
+}

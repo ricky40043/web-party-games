@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "gameId": "062-hot-floor",
+  "complete": false,
+  "coverComplete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:30:54.722Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 62,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 1.899923095703125,
+      "rawFrames": 115,
+      "uniqueFrames": 115,
+      "effectiveFps": 60.00242865504553,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.66796875,
+      "outputFrames": 56,
+      "dynamicSeconds": 1.899923095703125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "notes": [],
+  "failureReason": "必要階段不足或總玩法片段少於 10 秒"
+}

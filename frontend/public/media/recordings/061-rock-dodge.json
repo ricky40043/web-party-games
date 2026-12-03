@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "061-rock-dodge",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:23:39.983Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 246,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.332843017578124,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 59.921301110108665,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.33203125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.332843017578124,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 902721,
+    "sha256": "94976d74211799945131c3afc907bbf33d6975640c3d200e73e2f3bd43835c88"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1605049,
+    "sha256": "ed937b87eb86e688a48921bfe2d571455f5987ff876df2ba109aae2c58ffac09"
+  },
+  "notes": [],
+  "failureReason": null
+}

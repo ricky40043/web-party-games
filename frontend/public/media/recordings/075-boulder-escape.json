@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "075-boulder-escape",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:31:28.178Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 222,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.29951220703125,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.00237957226533,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.29951220703125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 1667363,
+    "sha256": "168065d914965da88305380885492449b35f9c9a23b84eea6f9ecb61d3e53946"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 3146612,
+    "sha256": "5040e6edf669bf2fcf2a8431e4fc4763d4c3979494f056224b7d74c8d38f1208"
+  },
+  "notes": [],
+  "failureReason": null
+}

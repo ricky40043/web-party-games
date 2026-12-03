@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "068-obstacle-run",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:25:41.112Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 87,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.36617578125,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.002381748854376,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.677001953125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.36617578125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 1521691,
+    "sha256": "28ec194b9063a3214c6c89aa6b32216e6943a8bc505738b58fcd7c25f2e53527"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 3126829,
+    "sha256": "021c3558d7e954d02b3eada0cb902e589676b8ea03262d9420965e27364159f9"
+  },
+  "notes": [],
+  "failureReason": null
+}

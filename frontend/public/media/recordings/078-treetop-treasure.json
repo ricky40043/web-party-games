@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "078-treetop-treasure",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:29:19.312Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 399,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3661767578125,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.002377010439496,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.3661767578125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 907463,
+    "sha256": "d60e4c94879c64820d32b3bf3b85bbf06628e67950786bd84478c36abbdca14e"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 1579708,
+    "sha256": "6ca66b5699054f9b1990c56c8eacd0e307a9e43ae66a3c5cbda28495968262e5"
+  },
+  "notes": [],
+  "failureReason": null
+}

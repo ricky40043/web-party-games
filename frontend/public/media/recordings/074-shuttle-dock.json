@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "074-shuttle-dock",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:28:04.673Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 190,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.32665625,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 59.78912570065382,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.333251953125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.32665625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 426972,
+    "sha256": "28876a70151fb4f7e330f71909a3063f760606e68c0352b16ba37dcb2bcb338f"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 830683,
+    "sha256": "c08b067a7efe3f0222282e59b006f9be3d6e3517b8289032996df77808f60834"
+  },
+  "notes": [],
+  "failureReason": null
+}
