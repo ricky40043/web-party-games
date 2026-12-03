@@ -1,5 +1,6 @@
 import { defineGame, draw, teams, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import type { Team } from '@/sdk/teams'
+import { TugScene } from './scene3d'
 import { TugLogic, WIN_LINE } from './logic'
 
 const PX_PER_M = 220 // 1 公尺 = 220 px
@@ -7,6 +8,7 @@ const PX_PER_M = 220 // 1 公尺 = 220 px
 class TeamTug implements MiniGame {
   private logic!: TugLogic
   private c!: Canvas2D
+  private scene?: TugScene
   private teamList: Team[] = []
   private now = 0
   private shown = 0 // 畫面上的繩子位置（平滑）
@@ -23,7 +25,9 @@ class TeamTug implements MiniGame {
       this.ctx.random,
     )
     this.logic = new TugLogic(this.teamList, teams.handicap(this.teamList), this.ctx.duration)
+    this.scene = new TugScene(this.ctx, this.teamList)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
   }
 
   start() {
@@ -59,7 +63,41 @@ class TeamTug implements MiniGame {
       }
       this.ctx.end()
     }
-    this.render()
+    if (this.scene?.engine.renderer) {
+      this.scene.update(dt, now, this.shown, this.shookAt)
+      this.renderHud()
+    } else this.render()
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.c
+    g.clearRect(0, 0, width, height)
+    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
+    draw.text(g, '團隊拔河', 40, 46, 38, '#174a1a', 'left')
+    draw.text(g, '搖越用力，繩子越往你們那邊跑', 1880, 46, 28, '#174a1a', 'right')
+    this.teamList.forEach((t, i) => {
+      const x = 48 + i * 940
+      const y = 858
+      const rate = this.logic.rate(t.id, this.ctx.now())
+      draw.roundRect(g, x, y, 884, 176, 24, 'rgba(15,23,42,0.86)', t.color, 5)
+      draw.text(g, `${t.name}（${t.members.length} 人）`, x + 160, y + 38, 32, t.color)
+      draw.text(g, `拉力 ${rate.toFixed(1)} / 秒`, x + 850, y + 38, 32, '#fff', 'right')
+      draw.roundRect(g, x + 25, y + 70, 834, 24, 12, '#475569')
+      if (rate > 0) draw.roundRect(g, x + 25, y + 70, Math.max(24, 834 * Math.min(1, rate / 20)), 24, 12, t.color)
+      t.members.forEach((id, k) => {
+        const p = this.ctx.player(id)
+        if (p) draw.text(g, `${p.name.slice(0, 6)} ${(this.logic.power.get(id) ?? 0).toFixed(0)}`, x + (k + 0.5) * 884 / t.members.length, y + 135, 24, '#fff')
+      })
+    })
+    const lead = this.logic.position
+    const team = Math.abs(lead) < 0.05 ? null : this.teamList[lead > 0 ? 0 : 1]
+    draw.roundRect(g, 680, 98, 560, 82, 22, 'rgba(15,23,42,0.8)')
+    draw.text(g, team ? `${team.name}領先 ${Math.abs(lead).toFixed(1)} m` : '僵持中！', 960, 139, 38, team?.color ?? '#fff')
+    if (this.logic.isOver(this.now)) {
+      const winner = this.teamList.find(t => t.id === this.logic.winner())
+      draw.roundRect(g, 610, 440, 700, 160, 30, 'rgba(0,0,0,0.75)')
+      draw.text(g, winner ? `${winner.name} 獲勝！` : '平手！', 960, 520, 64, winner?.color ?? '#fff')
+    }
   }
 
   private render() {
@@ -164,7 +202,7 @@ class TeamTug implements MiniGame {
     return { scores: this.logic.scores(), teams: teams.teamMap(this.teamList), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({
