@@ -2118,6 +2118,12 @@
       "gameId": "119-trike-dash",
       "status": "in-progress",
       "research": "docs/game-research/2018-001.md"
+    },
+    {
+      "sourceId": "2021-003",
+      "gameId": "120-flag-signal",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-003.md"
     }
   ]
 }

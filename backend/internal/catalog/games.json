@@ -2380,6 +2380,26 @@
       "mechanic": "連續搖晃累積踩踏動能，三輪車依速度前進，最快衝過終點獲勝",
       "scaling": "每人獨立平行車道",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "120-flag-signal",
+      "number": 120,
+      "tier": "P0",
+      "name": "雙旗反應挑戰",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "辨認紅白旗及假動作，錯誤或超時淘汰，最後存活者勝",
+      "scaling": "2～8 人共同看旗手，獨立答題",
+      "implementationStatus": "in-progress"
     }
   ]
 }
