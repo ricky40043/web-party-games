@@ -419,9 +419,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.366667,
+   "seconds": 12.333333,
    "outputFps": 30,
-   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
   }
  },
  "026-jump-rope": {
@@ -997,9 +997,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 11.333333,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
   }
  },
  "060-flag-grab": {
@@ -1042,9 +1042,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
+  }
  },
  "063-falling-floor": {
   "thumbnail": "🕳️",
@@ -1052,9 +1059,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.2,
+   "outputFps": 30,
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
+  }
  },
  "064-spin-dodge": {
   "thumbnail": "🌀",
@@ -1062,9 +1076,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.133333,
+   "outputFps": 30,
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
+  }
  },
  "065-block-squeeze": {
   "thumbnail": "🧱",
@@ -1310,9 +1331,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
+  }
  },
  "080-stomp-battle": {
   "thumbnail": "👟",
@@ -1337,9 +1365,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
+  }
  },
  "082-cold-front": {
   "thumbnail": "❄️",
@@ -1347,9 +1382,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd353031219ff7d908cca58422178024e640a166"
+  }
  },
  "083-team-paddle": {
   "thumbnail": "🛶",

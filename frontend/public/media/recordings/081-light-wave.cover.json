@@ -2,9 +2,9 @@
   "version": 2,
   "gameId": "081-light-wave",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:31:59.973Z",
+  "sourceRevision": "dd353031219ff7d908cca58422178024e640a166",
+  "capturedAt": "2026-12-03T17:50:35.776Z",
   "width": 960,
   "height": 540,
-  "bytes": 69209
+  "bytes": 69952
 }

@@ -2,9 +2,9 @@
   "version": 2,
   "gameId": "025-memory-lights",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:11:38.223Z",
+  "sourceRevision": "dd353031219ff7d908cca58422178024e640a166",
+  "capturedAt": "2026-12-03T17:48:10.620Z",
   "width": 960,
   "height": 540,
-  "bytes": 88815
+  "bytes": 94411
 }
