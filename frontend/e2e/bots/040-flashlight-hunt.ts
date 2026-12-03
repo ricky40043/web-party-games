@@ -4,6 +4,7 @@ import { roundOver, sleep, type Bot } from '../helpers'
 // 按下後每 300～600ms 拖到隨機方向，直到回合結束再放開；不同 index 換方向的節奏不同，名次就會有差異。
 const bot: Bot = async (page, i) => {
   const pad = page.getByTestId('joystick')
+  const fallback = page.getByTestId('toggle-fallback')
   const opts = { timeout: 1000 }
   const ev = (x: number, y: number) => ({ clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 })
   let box: { x: number; y: number; width: number; height: number } | null = null
@@ -12,6 +13,8 @@ const bot: Bot = async (page, i) => {
     if (!box) {
       box = await pad.boundingBox(opts).catch(() => null)
       if (!box) {
+        const label = await fallback.textContent(opts).catch(() => '')
+        if (label?.includes('改用按鍵操作')) await fallback.click(opts).catch(() => {})
         await sleep(200)
         continue
       }
