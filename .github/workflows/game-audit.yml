@@ -1,0 +1,100 @@
+name: 全遊戲八人瀏覽器驗收
+on:
+  push:
+    branches: [audit/all-games-8players]
+  workflow_dispatch:
+    inputs:
+      players:
+        description: '每款玩家數（2～8）'
+        default: '8'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: 全遊戲驗收 ${{ matrix.shard }}/8
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1,2,3,4,5,6,7,8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 安裝前端與 Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
+      - name: 建置並啟動獨立測試伺服器
+        run: |
+          (cd frontend && npm run build)
+          mkdir -p backend/static
+          cp -a frontend/dist/. backend/static/
+          cd backend
+          go build -o /tmp/party-audit-server ./cmd
+          PORT=8082 FRONTEND_URL=http://localhost:8082 /tmp/party-audit-server > /tmp/party-audit-server.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8082/api/health; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/party-audit-server.log
+          exit 1
+      - name: 逐款完整遊玩與結算驗收
+        working-directory: frontend
+        env:
+          AUDIT_PLAYERS: ${{ inputs.players || '8' }}
+          MEDIA_GL: swiftshader
+        run: npx playwright test -c playwright.audit.config.ts --shard=${{ matrix.shard }}/8
+      - name: 保存每款結果、截圖及錯誤
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ matrix.shard }}
+          path: frontend/audit-results/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: 伺服器紀錄
+        if: failure()
+        run: tail -200 /tmp/party-audit-server.log || true
+  summary:
+    name: 彙整全遊戲報告
+    needs: audit
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audit-*
+          path: audit-results
+      - name: 彙整結果
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os
+          rows = [json.loads(p.read_text()) for p in pathlib.Path('audit-results').rglob('result.json')]
+          rows = sorted([r for r in rows if 'id' in r and 'outcome' in r], key=lambda r:r['id'])
+          passed = sum(r['outcome'] == 'passed' for r in rows)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print(f'## 全遊戲驗收：{passed}/{len(rows)} 通過，預期 112 款',file=f)
+              print('SwiftShader 環境：不可用來判定 Metal GPU FPS 或畫面美術品質。',file=f)
+              print('| 遊戲 | 結果 | 階段 | 遊玩秒數 | 封面 | 影片 |',file=f)
+              print('|---|---|---|---:|---|---|',file=f)
+              for r in rows:
+                  m=r.get('media',{})
+                  print(f"| {r['id']} | {r['outcome']} | {r['stage']} | {r['elapsed']:.1f} | {m.get('cover','?')} | {m.get('preview','?')} |",file=f)
+          if len(rows) != 112 or passed != 112:
+              raise SystemExit(1)
+          PY
