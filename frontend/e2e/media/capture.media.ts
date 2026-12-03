@@ -60,7 +60,7 @@ const ordered = requested ? requested.map(value => {
   const match = ids.find(id => id === value || /^\d{1,3}$/.test(value) && +id.slice(0, 3) === +value)
   if (!match) throw new Error(`找不到 3D 遊戲 ${value}`)
   return match
-}) : [...priority, ...ids.filter(id => !priority.includes(id))]
+}) : range ? ids : [...priority, ...ids.filter(id => !priority.includes(id))]
 
 function sameGameVersion(id: string, revision: unknown) {
   if (revision === sourceRevision) return true
