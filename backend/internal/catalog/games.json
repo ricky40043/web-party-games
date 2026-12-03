@@ -2400,6 +2400,26 @@
       "mechanic": "辨認紅白旗及假動作，錯誤或超時淘汰，最後存活者勝",
       "scaling": "2～8 人共同看旗手，獨立答題",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "121-bomb-ring",
+      "number": 121,
+      "tier": "P0",
+      "name": "團隊炸彈攻防",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "mechanic": "多人圍圈同時傳多顆炸彈，下一位空手才能傳，逐輪減少，最後存活隊勝",
+      "scaling": "兩隊交錯圍圈，2～8 人自動調整炸彈數",
+      "implementationStatus": "in-progress"
     }
   ]
 }

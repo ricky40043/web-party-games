@@ -2124,6 +2124,12 @@
       "gameId": "120-flag-signal",
       "status": "in-progress",
       "research": "docs/game-research/2021-003.md"
+    },
+    {
+      "sourceId": "2018-058",
+      "gameId": "121-bomb-ring",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-058.md"
     }
   ]
 }
