@@ -250,6 +250,7 @@ export function buildWaveScene(players: { id: string; hex: string }[], random: (
   disc.receiveShadow = true
   arena.add(disc)
   const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x00f5ff, emissiveIntensity: 0.35, roughness: 0.3, flatShading: true }))
+  crystal.name = 'arena-under-crystal'
   crystal.rotation.x = Math.PI
   crystal.position.y = STAGE_TOP - 0.9 - 0.8
   arena.add(crystal)
@@ -419,11 +420,16 @@ export function buildWaveScene(players: { id: string; hex: string }[], random: (
     rigs,
     wavePool,
     cameraFor,
-    introPos: new THREE.Vector3(0, -6, 30),
-    introLook: new THREE.Vector3(0, 2, 0),
+    // 倒數從舞台上方開始，避免從舞台底面穿過角色視線。
+    introPos: new THREE.Vector3(-12, 28, 36),
+    introLook: new THREE.Vector3(0, STAGE_TOP, 0),
     setArenaRadius(r: number, t: number) {
       disc.scale.set(r, 1, r)
-      crystal.scale.set(r, Math.max(1, r * 0.6), r)
+      const crystalHeightScale = Math.max(1, r * 0.6)
+      crystal.scale.set(r, crystalHeightScale, r)
+      // 倒錐的頂面在 local +0.8（旋轉後），縮放後仍須貼齊舞台底面。
+      // 舊中心固定 -1.7，r=11.125 時頂面會穿出舞台至 y=3.64。
+      crystal.position.y = STAGE_TOP - 0.9 - 0.8 * crystalHeightScale
       deco.scale.set(r, 1, r)
       lines.rotation.y = -t * 0.08
       for (const o of orbits) o.mesh.visible = o.r < r - 18 * S
