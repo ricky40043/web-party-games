@@ -1,5 +1,5 @@
 {
-  "scope": "三版 292 個主要來源選單候選；不等於獨立新開發數或已驗收數",
+  "scope": "292 筆原版來源索引；已沿用既有核心玩法的項目排除於新增開發清單；其餘須研究去重，組合挑戰只新增編排",
   "sources": {
     "2018": {
       "title": "Super Mario Party",
@@ -1933,6 +1933,147 @@
       "year": 2024,
       "name": "On the Beet",
       "category": "節奏"
+    }
+  ],
+  "existingMappings": [
+    {
+      "sourceId": "2021-011",
+      "gameId": "026-jump-rope",
+      "decision": "reuse-existing",
+      "reason": "共同旋轉繩、單鍵跳躍、失誤淘汰、加速生存；原版長按跳躍高度及 99 次上限可作規則配置，不能另立同玩法選單。",
+      "url": "https://www.mariowiki.com/Hot_Rope_Jump",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2018-053",
+      "gameId": "084-team-tug",
+      "decision": "reuse-existing",
+      "reason": "兩方拔河、快速輸入累積力量、拉過界線或時間到較近方勝；原版按鍵及短輪次可由既有拔河配置支援，不另做一款。",
+      "url": "https://www.mariowiki.com/Pull_It_Together",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-054",
+      "gameId": "002-quick-fishing",
+      "decision": "reuse-existing",
+      "reason": "等待浮標訊號、太早失敗、反應較快者勝；網頁已有多人多輪改編，原版單輪體感屬操作／輪次差異。",
+      "url": "https://www.mariowiki.com/Fast_Fishing",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-023",
+      "gameId": "066-sled-edge",
+      "decision": "reuse-existing",
+      "reason": "雪橇慣性滑行、放開後減速、停在崖邊且不得墜落；既有三輪計分與搖桿是網頁改編。",
+      "url": "https://www.mariowiki.com/Sled_to_the_Edge",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-014",
+      "gameId": "075-boulder-escape",
+      "decision": "reuse-existing",
+      "reason": "巨石從背後追趕、避開障礙並存活；網頁採捲動賽道與橫移躲避，原版跳躍可列既有模組改編差異，禁止再做同核心的逃亡遊戲。",
+      "url": "https://www.mariowiki.com/Granite_Getaway",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-005",
+      "gameId": "060-flag-grab",
+      "decision": "reuse-existing",
+      "reason": "共享場地競速搶旗、以旗數／分數比較；球面、固定旗及網頁補生金旗屬差異，列為既有模組的配置或改良，不另建搶旗項目。",
+      "url": "https://www.mariowiki.com/Snag_the_Flags",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-024",
+      "gameId": "076-ice-skate-coins",
+      "decision": "reuse-existing",
+      "reason": "共享冰場、滑行慣性、撿幣及雪球障礙；原版大雪球破壞掉紅幣與網頁冰鑽差異另列改良，不另建溜冰撿幣項目。",
+      "url": "https://www.mariowiki.com/Rinks_to_Riches",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-086",
+      "gameId": "051-which-more",
+      "decision": "reuse-existing",
+      "reason": "比較場上兩群物件數量，選出較多的一方；原版門後收幣及三選項是流程／題型差異，沿用既有比較數量模組。",
+      "url": "https://www.mariowiki.com/Which_Door_Has_More%3F",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    }
+  ],
+  "reviewHolds": [
+    {
+      "names": [
+        "Bumper Balls",
+        "Bumper Brawl",
+        "Ice-Rink Risk"
+      ],
+      "existing": [
+        "059-ice-push",
+        "071-bumper-cars"
+      ],
+      "reason": "碰撞淘汰、團隊碰撞、閃避危險物並非同規則；Bumper Balls 必須有可被組合挑戰呼叫的獨立規則，不因球體外觀就與現有碰撞遊戲等同。"
+    },
+    {
+      "names": [
+        "Lit Potato",
+        "Bowser's Big Blast"
+      ],
+      "existing": [
+        "032-hot-potato"
+      ],
+      "reason": "傳遞與選擇爆炸開關的決策、團隊及場地規則不同；保留，不能單憑炸彈外觀合併。"
+    },
+    {
+      "names": [
+        "Tug o' War"
+      ],
+      "existing": [
+        "084-team-tug"
+      ],
+      "reason": "原版一對三非對稱，與 Pull It Together 對稱拔河不同；共用拔河引擎，保留不對稱規則。"
+    },
+    {
+      "names": [
+        "Treasure Divers"
+      ],
+      "existing": [
+        "077-treasure-dive"
+      ],
+      "reason": "原版需搬回水面交付，現有碰觸立即得分；保留待研究，不能以潛水題材合併。"
+    },
+    {
+      "names": [
+        "Arch Rivals",
+        "Archer-ival"
+      ],
+      "existing": [
+        "096-arch-rival"
+      ],
+      "reason": "原版弓箭攻防與現有傾斜拱門不同；兩原版共享底層但各自保留勝負規則。"
+    },
+    {
+      "names": [
+        "Two-Axis Taxi",
+        "Shadow Play",
+        "Cage Catch",
+        "Unfriendly Flying Object",
+        "Blame It on the Crane",
+        "Burning Bridges",
+        "Thwomp the Difference",
+        "Light-Wave Battle"
+      ],
+      "existing": [
+        "085-two-axis-taxi",
+        "087-shadow-sync",
+        "100-cage-catch",
+        "095-ufo-catch",
+        "098-crane-blame",
+        "070-burning-bridge",
+        "009-spot-difference",
+        "081-light-wave"
+      ],
+      "reason": "已查原版有賽道／合成輪廓／多人分工／掉落尖刺／旋轉盤抓取／跳火球／找異類／三次受擊等差異；先完成逐款差異研究，再決定規則變體或新模組，不以近似名稱直接刪除。"
     }
   ]
 }

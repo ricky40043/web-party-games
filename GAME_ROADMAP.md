@@ -186,7 +186,7 @@
 | 8 | 2021-003 | [Shy Guy Says](https://www.mariowiki.com/Shy_Guy_Says) | 2021 | 雙鍵 | 30–60 | 依主持角色旗號反應，錯誤及超時淘汰；同時 2–8 人，供組合挑戰共用。 | 待研究 |
 | 9 | 2018-058 | [Lit Potato](https://www.mariowiki.com/Lit_Potato) | 2018 | 搖桿／單鍵 | 30–60 | 團隊傳遞危險物件；先與 032 比較原版傳遞、場地及勝負規則，不直接視為重複。 | 待研究 |
 | 10 | 2021-038 | [Night-Light Fright](https://www.mariowiki.com/Night-Light_Fright) | 2021 | 單鍵 | 20–40 | 接近中的危險物，玩家決定停止距離；共用 007 的距離判定概念，保留獨立規則。 | 待研究 |
-| 11 | 2021-011 | [Hot Rope Jump](https://www.mariowiki.com/Hot_Rope_Jump) | 2021 | 單鍵 | 30–60 | 共用 026 跳繩引擎；核對灼燒、變速、淘汰與共同跳躍規則後，能完全等價才映射。 | 待研究 |
+| 11 | 2021-011 | [Hot Rope Jump](https://www.mariowiki.com/Hot_Rope_Jump) | 2021 | 單鍵 | 30–60 | 共用 026 跳繩引擎；核對灼燒、變速、淘汰與共同跳躍規則後，能完全等價才映射。 | 已沿用 `026-jump-rope`；排除新開發 |
 | 12 | 2021-033 | [Dinger Derby](https://www.mariowiki.com/Dinger_Derby) | 2021 | 揮動／單鍵 | 30–45 | 投球機與擊球時機判定；每人一區，展示擊中、揮空與飛球。 | 待研究 |
 | 13 | 2018-004 | [Snack Attack](https://www.mariowiki.com/Snack_Attack) | 2018 | 搖桿 | 30–45 | 共用場地爭取掉落食物，障礙與勝負規則待查證；保留玩家互動。 | 待研究 |
 | 14 | 2021-010 | [Bumper Balls](https://www.mariowiki.com/Bumper_Balls) | 2021 | 搖桿 | 30–60 | 共用 059/071 碰撞底層；滾球推落對手，保留獨立淘汰規則與球體慣性，供組合挑戰共用。 | 待研究 |
@@ -194,7 +194,7 @@
 | 16 | 2021-031 | [Booksquirm](https://www.mariowiki.com/Booksquirm) | 2021 | 搖桿 | 30–60 | 辨認落下板面的洞口並移動到安全區，逐輪淘汰；共用 065 避障底層。 | 待研究 |
 | 17 | 2018-002 | [Slaparazzi](https://www.mariowiki.com/Slaparazzi) | 2018 | 搖桿＋單鍵 | 30–60 | 爭取拍照位置與推擠；拍攝次數、攝影機和得分規則須查證。 | 待研究 |
 | 18 | 2021-020 | [Snowball Summit](https://www.mariowiki.com/Snowball_Summit) | 2021 | 搖桿＋動作鍵 | 30–60 | 雪球養成後推擊對手，保留競爭淘汰；共用 022 雪球外觀及 059 碰撞，不等同 022/099。 | 待研究 |
-| 19 | 2018-053 | [Pull It Together](https://www.mariowiki.com/Pull_It_Together) | 2018 | 搖晃／單鍵 | 20–40 | 共用 084 團隊拔河底層；核對連打及隊伍規則，保留差異。 | 待研究 |
+| 19 | 2018-053 | [Pull It Together](https://www.mariowiki.com/Pull_It_Together) | 2018 | 搖晃／單鍵 | 20–40 | 共用 084 團隊拔河底層；核對連打及隊伍規則，保留差異。 | 已沿用 `084-team-tug`；排除新開發 |
 | 20 | 2021-076 | [Balloon Burst](https://www.mariowiki.com/Balloon_Burst) | 2021 | 按住放開／雙鍵 | 20–40 | 分隊依壓力表節奏充氣，先爆破得勝；與 011 爆破歸零規則不同。 | 待研究 |
 
 ### 開發里程碑與派對優先級
@@ -216,9 +216,330 @@
 5. 新遊戲完成才加入 backend/internal/catalog/games.json（原創中文名稱、原創素材；不得使用任天堂原始角色、模型、商標、音效、關卡或其他未授權素材），更新 roadmap 及 media manifest。執行 Vitest、vue-tsc、build、Go race；提交一款一個 commit。只有實際遊玩及人工視覺驗收皆完成才標 done。
 6. 擴充前移除或參數化測試、錄製及工具中硬編碼的 112 款數量或編號範圍，保留 001–112 的既有相容性；候選清單不可直接當作已實作 registry。
 
+### 去重後的新開發隊列
+
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；剩餘 **283** 筆待研究的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+
+已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
+
+| 來源 | 沿用 gameId | 不重複開發理由 |
+|---|---|---|
+| [Hot Rope Jump](https://www.mariowiki.com/Hot_Rope_Jump)（2021） | `026-jump-rope` | 共同旋轉繩、單鍵跳躍、失誤淘汰、加速生存；原版長按跳躍高度及 99 次上限可作規則配置，不能另立同玩法選單。 |
+| [Pull It Together](https://www.mariowiki.com/Pull_It_Together)（2018） | `084-team-tug` | 兩方拔河、快速輸入累積力量、拉過界線或時間到較近方勝；原版按鍵及短輪次可由既有拔河配置支援，不另做一款。 |
+| [Fast Fishing](https://www.mariowiki.com/Fast_Fishing)（2024） | `002-quick-fishing` | 等待浮標訊號、太早失敗、反應較快者勝；網頁已有多人多輪改編，原版單輪體感屬操作／輪次差異。 |
+| [Sled to the Edge](https://www.mariowiki.com/Sled_to_the_Edge)（2024） | `066-sled-edge` | 雪橇慣性滑行、放開後減速、停在崖邊且不得墜落；既有三輪計分與搖桿是網頁改編。 |
+| [Granite Getaway](https://www.mariowiki.com/Granite_Getaway)（2024） | `075-boulder-escape` | 巨石從背後追趕、避開障礙並存活；網頁採捲動賽道與橫移躲避，原版跳躍可列既有模組改編差異，禁止再做同核心的逃亡遊戲。 |
+| [Snag the Flags](https://www.mariowiki.com/Snag_the_Flags)（2024） | `060-flag-grab` | 共享場地競速搶旗、以旗數／分數比較；球面、固定旗及網頁補生金旗屬差異，列為既有模組的配置或改良，不另建搶旗項目。 |
+| [Rinks to Riches](https://www.mariowiki.com/Rinks_to_Riches)（2024） | `076-ice-skate-coins` | 共享冰場、滑行慣性、撿幣及雪球障礙；原版大雪球破壞掉紅幣與網頁冰鑽差異另列改良，不另建溜冰撿幣項目。 |
+| [Which Door Has More?](https://www.mariowiki.com/Which_Door_Has_More%3F)（2024） | `051-which-more` | 比較場上兩群物件數量，選出較多的一方；原版門後收幣及三選項是流程／題型差異，沿用既有比較數量模組。 |
+
+#### 優先新開發（已去除沿用項目）
+
+| 新順序 | 原指定順序 | 原版來源 |
+|---:|---:|---|
+| 1 | 1 | [Pokey Pummel](https://www.mariowiki.com/Pokey_Pummel)（2021） |
+| 2 | 2 | [Home on the 'Rang](https://www.mariowiki.com/Home_on_the_'Rang)（2018） |
+| 3 | 3 | [Sizzling Stakes](https://www.mariowiki.com/Sizzling_Stakes)（2018） |
+| 4 | 4 | [Candy Shakedown](https://www.mariowiki.com/Candy_Shakedown)（2018） |
+| 5 | 5 | [Don't Wake Wiggler!](https://www.mariowiki.com/Don't_Wake_Wiggler!)（2018） |
+| 6 | 6 | [Bowser's Big Blast](https://www.mariowiki.com/Bowser's_Big_Blast)（2021） |
+| 7 | 7 | [Trike Harder](https://www.mariowiki.com/Trike_Harder)（2018） |
+| 8 | 8 | [Shy Guy Says](https://www.mariowiki.com/Shy_Guy_Says)（2021） |
+| 9 | 9 | [Lit Potato](https://www.mariowiki.com/Lit_Potato)（2018） |
+| 10 | 10 | [Night-Light Fright](https://www.mariowiki.com/Night-Light_Fright)（2021） |
+| 11 | 12 | [Dinger Derby](https://www.mariowiki.com/Dinger_Derby)（2021） |
+| 12 | 13 | [Snack Attack](https://www.mariowiki.com/Snack_Attack)（2018） |
+| 13 | 14 | [Bumper Balls](https://www.mariowiki.com/Bumper_Balls)（2021） |
+| 14 | 15 | [Pushy Penguins](https://www.mariowiki.com/Pushy_Penguins)（2021） |
+| 15 | 16 | [Booksquirm](https://www.mariowiki.com/Booksquirm)（2021） |
+| 16 | 17 | [Slaparazzi](https://www.mariowiki.com/Slaparazzi)（2018） |
+| 17 | 18 | [Snowball Summit](https://www.mariowiki.com/Snowball_Summit)（2021） |
+| 18 | 20 | [Balloon Burst](https://www.mariowiki.com/Balloon_Burst)（2021） |
+
+#### 相似但不可直接刪除的項目
+
+- Bumper Balls、Bumper Brawl、Ice-Rink Risk ↔ `059-ice-push`、`071-bumper-cars`：碰撞淘汰、團隊碰撞、閃避危險物並非同規則；Bumper Balls 必須有可被組合挑戰呼叫的獨立規則，不因球體外觀就與現有碰撞遊戲等同。
+- Lit Potato、Bowser's Big Blast ↔ `032-hot-potato`：傳遞與選擇爆炸開關的決策、團隊及場地規則不同；保留，不能單憑炸彈外觀合併。
+- Tug o' War ↔ `084-team-tug`：原版一對三非對稱，與 Pull It Together 對稱拔河不同；共用拔河引擎，保留不對稱規則。
+- Treasure Divers ↔ `077-treasure-dive`：原版需搬回水面交付，現有碰觸立即得分；保留待研究，不能以潛水題材合併。
+- Arch Rivals、Archer-ival ↔ `096-arch-rival`：原版弓箭攻防與現有傾斜拱門不同；兩原版共享底層但各自保留勝負規則。
+- Two-Axis Taxi、Shadow Play、Cage Catch、Unfriendly Flying Object、Blame It on the Crane、Burning Bridges、Thwomp the Difference、Light-Wave Battle ↔ `085-two-axis-taxi`、`087-shadow-sync`、`100-cage-catch`、`095-ufo-catch`、`098-crane-blame`、`070-burning-bridge`、`009-spot-difference`、`081-light-wave`：已查原版有賽道／合成輪廓／多人分工／掉落尖刺／旋轉盤抓取／跳火球／找異類／三次受擊等差異；先完成逐款差異研究，再決定規則變體或新模組，不以近似名稱直接刪除。
+
+#### 其他待研究的新開發候選
+
+以下只列未排除來源；已沿用及組合項目不在此表。研究尚未完成，不得直接實作；若有重複，更新映射並從此隊列自動移除。
+
+| 來源 ID | 原版名稱 | 分類 |
+|---|---|---|
+| 2018-005 | [Barreling Along](https://www.mariowiki.com/Barreling_Along) | 四人對戰 |
+| 2018-006 | [Sphere Mongers](https://www.mariowiki.com/Sphere_Mongers) | 四人對戰 |
+| 2018-007 | [Senseless Census](https://www.mariowiki.com/Senseless_Census) | 四人對戰 |
+| 2018-008 | [Social Climbers](https://www.mariowiki.com/Social_Climbers) | 四人對戰 |
+| 2018-009 | [Can Take Pancake](https://www.mariowiki.com/Can_Take_Pancake) | 四人對戰 |
+| 2018-010 | [Lost in the Shuffle](https://www.mariowiki.com/Lost_in_the_Shuffle) | 四人對戰 |
+| 2018-011 | [Precision Gardening](https://www.mariowiki.com/Precision_Gardening) | 四人對戰 |
+| 2018-012 | [Gridiron Gauntlet](https://www.mariowiki.com/Gridiron_Gauntlet) | 四人對戰 |
+| 2018-014 | [Fuzzy Flight School](https://www.mariowiki.com/Fuzzy_Flight_School) | 四人對戰 |
+| 2018-015 | [Soak or Croak](https://www.mariowiki.com/Soak_or_Croak) | 四人對戰 |
+| 2018-016 | [Looking for Love](https://www.mariowiki.com/Looking_for_Love) | 四人對戰 |
+| 2018-017 | [Croozin' for a Broozin'](https://www.mariowiki.com/Croozin'_for_a_Broozin') | 四人對戰 |
+| 2018-018 | [Trip Navigator](https://www.mariowiki.com/Trip_Navigator) | 四人對戰 |
+| 2018-019 | [Look Sharp](https://www.mariowiki.com/Look_Sharp) | 四人對戰 |
+| 2018-020 | [Absent Minded](https://www.mariowiki.com/Absent_Minded) | 四人對戰 |
+| 2018-022 | [Feeding Friendsy](https://www.mariowiki.com/Feeding_Friendsy) | 四人對戰 |
+| 2018-023 | [Stake Your Claim](https://www.mariowiki.com/Stake_Your_Claim) | 四人對戰 |
+| 2018-024 | [Rumble Fishing](https://www.mariowiki.com/Rumble_Fishing) | 四人對戰 |
+| 2018-025 | [Rattle and Hmmm](https://www.mariowiki.com/Rattle_and_Hmmm) | 四人對戰 |
+| 2018-026 | [Metal Detectors](https://www.mariowiki.com/Metal_Detectors) | 四人對戰 |
+| 2018-027 | [Air to a Fortune](https://www.mariowiki.com/Air_to_a_Fortune) | 四人對戰 |
+| 2018-028 | [Follow the Money](https://www.mariowiki.com/Follow_the_Money) | 四人對戰 |
+| 2018-029 | [Lightning Round](https://www.mariowiki.com/Lightning_Round) | 四人對戰 |
+| 2018-030 | [Timing Is Money](https://www.mariowiki.com/Timing_Is_Money) | 四人對戰 |
+| 2018-031 | [Smash and Crab](https://www.mariowiki.com/Smash_and_Crab) | 一對三 |
+| 2018-032 | [Off the Chain](https://www.mariowiki.com/Off_the_Chain) | 一對三 |
+| 2018-033 | [Dust Buddies](https://www.mariowiki.com/Dust_Buddies) | 一對三 |
+| 2018-034 | [Sign, Steal, Deliver](https://www.mariowiki.com/Sign%2C_Steal%2C_Deliver) | 一對三 |
+| 2018-035 | [Dart Gallery](https://www.mariowiki.com/Dart_Gallery) | 一對三 |
+| 2018-036 | [Block and Load](https://www.mariowiki.com/Block_and_Load) | 一對三 |
+| 2018-037 | [Drop Shot](https://www.mariowiki.com/Drop_Shot) | 一對三 |
+| 2018-038 | [Bopping Spree](https://www.mariowiki.com/Bopping_Spree) | 一對三 |
+| 2018-039 | [Drop Quiz](https://www.mariowiki.com/Drop_Quiz) | 一對三 |
+| 2018-040 | [What a Racket](https://www.mariowiki.com/What_a_Racket) | 一對三 |
+| 2018-041 | [Pie Hard](https://www.mariowiki.com/Pie_Hard) | 二對二 |
+| 2018-042 | [Tall Order](https://www.mariowiki.com/Tall_Order) | 二對二 |
+| 2018-043 | [Making Faces](https://www.mariowiki.com/Making_Faces) | 二對二 |
+| 2018-044 | [Maths of Glory](https://www.mariowiki.com/Maths_of_Glory) | 二對二 |
+| 2018-045 | [Dash and Dine](https://www.mariowiki.com/Dash_and_Dine) | 二對二 |
+| 2018-046 | [Fruit Forecast](https://www.mariowiki.com/Fruit_Forecast) | 二對二 |
+| 2018-047 | [Nut Cases](https://www.mariowiki.com/Nut_Cases) | 二對二 |
+| 2018-048 | [Tow the Line](https://www.mariowiki.com/Tow_the_Line) | 二對二 |
+| 2018-049 | [Perfect Fit](https://www.mariowiki.com/Perfect_Fit) | 二對二 |
+| 2018-050 | [Juice Box](https://www.mariowiki.com/Juice_Box) | 二對二 |
+| 2018-051 | [Rowboat Uprising](https://www.mariowiki.com/Rowboat_Uprising) | 團隊 |
+| 2018-052 | [Train in Pain](https://www.mariowiki.com/Train_in_Pain) | 團隊 |
+| 2018-054 | [Hammer and Sic 'Em](https://www.mariowiki.com/Hammer_and_Sic_'Em) | 團隊 |
+| 2018-055 | [It's the Pits](https://www.mariowiki.com/It's_the_Pits) | 團隊 |
+| 2018-056 | [Just for Kicks](https://www.mariowiki.com/Just_for_Kicks) | 團隊 |
+| 2018-057 | [Bumper Brawl](https://www.mariowiki.com/Bumper_Brawl) | 團隊 |
+| 2018-059 | [Get Over It](https://www.mariowiki.com/Get_Over_It) | 團隊 |
+| 2018-060 | [Half the Battle](https://www.mariowiki.com/Half_the_Battle) | 團隊 |
+| 2018-061 | [Net Worth](https://www.mariowiki.com/Net_Worth) | 合作 |
+| 2018-062 | [Sort of Fun](https://www.mariowiki.com/Sort_of_Fun) | 合作 |
+| 2018-064 | [Penguin Pushers](https://www.mariowiki.com/Penguin_Pushers) | 合作 |
+| 2018-065 | [Isthmus Be the Way](https://www.mariowiki.com/Isthmus_Be_the_Way) | 合作 |
+| 2018-066 | [Go with the Flow](https://www.mariowiki.com/Go_with_the_Flow) | 合作 |
+| 2018-067 | [Miner Setbacks](https://www.mariowiki.com/Miner_Setbacks) | 合作 |
+| 2018-068 | [Fetch Quest](https://www.mariowiki.com/Fetch_Quest) | 合作 |
+| 2018-069 | [Suit Yourselves](https://www.mariowiki.com/Suit_Yourselves) | 合作 |
+| 2018-070 | [Fireplace Race](https://www.mariowiki.com/Fireplace_Race) | 合作 |
+| 2018-071 | [Strike It Rich](https://www.mariowiki.com/Strike_It_Rich) | 節奏 |
+| 2018-072 | [Time to Shine](https://www.mariowiki.com/Time_to_Shine) | 節奏 |
+| 2018-073 | [Take a Stab](https://www.mariowiki.com/Take_a_Stab) | 節奏 |
+| 2018-074 | [All-Star Swingers](https://www.mariowiki.com/All-Star_Swingers) | 節奏 |
+| 2018-075 | [Rhythm and Bruise](https://www.mariowiki.com/Rhythm_and_Bruise) | 節奏 |
+| 2018-076 | [Pep Rally](https://www.mariowiki.com/Pep_Rally) | 節奏 |
+| 2018-077 | [Wiped Out](https://www.mariowiki.com/Wiped_Out) | 節奏 |
+| 2018-078 | [Fiddler on the Hoof](https://www.mariowiki.com/Fiddler_on_the_Hoof) | 節奏 |
+| 2018-079 | [Clearing the Table](https://www.mariowiki.com/Clearing_the_Table) | 節奏 |
+| 2018-080 | [Baton and On](https://www.mariowiki.com/Baton_and_On) | 節奏 |
+| 2021-001 | [Mushroom Mix-Up](https://www.mariowiki.com/Mushroom_Mix-Up) | 四人對戰 |
+| 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | 四人對戰 |
+| 2021-004 | [Crazy Cutters](https://www.mariowiki.com/Crazy_Cutters) | 四人對戰 |
+| 2021-005 | [Tipsy Tourney](https://www.mariowiki.com/Tipsy_Tourney) | 四人對戰 |
+| 2021-006 | [Face-Lift](https://www.mariowiki.com/Face-Lift) | 四人對戰 |
+| 2021-007 | [Hammer Drop](https://www.mariowiki.com/Hammer_Drop) | 四人對戰 |
+| 2021-008 | [Cast Aways](https://www.mariowiki.com/Cast_Aways) | 四人對戰 |
+| 2021-009 | [Dizzy Dancing](https://www.mariowiki.com/Dizzy_Dancing) | 四人對戰 |
+| 2021-012 | [Tread Carefully](https://www.mariowiki.com/Tread_Carefully) | 四人對戰 |
+| 2021-013 | [Bumper Balloon Cars](https://www.mariowiki.com/Bumper_Balloon_Cars) | 四人對戰 |
+| 2021-014 | [Sneak 'n' Snore](https://www.mariowiki.com/Sneak_'n'_Snore) | 四人對戰 |
+| 2021-015 | [Mecha Marathon](https://www.mariowiki.com/Mecha_Marathon) | 四人對戰 |
+| 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | 四人對戰 |
+| 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
+| 2021-019 | [Honeycomb Havoc](https://www.mariowiki.com/Honeycomb_Havoc) | 四人對戰 |
+| 2021-021 | [Ice-Rink Risk](https://www.mariowiki.com/Ice-Rink_Risk) | 四人對戰 |
+| 2021-022 | [Bounce 'n' Trounce](https://www.mariowiki.com/Bounce_'n'_Trounce) | 四人對戰 |
+| 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | 四人對戰 |
+| 2021-024 | [Mush Pit](https://www.mariowiki.com/Mush_Pit) | 四人對戰 |
+| 2021-025 | [Cheep Cheep Chase](https://www.mariowiki.com/Cheep_Cheep_Chase) | 四人對戰 |
+| 2021-026 | [Chip-Shot Challenge](https://www.mariowiki.com/Chip-Shot_Challenge) | 四人對戰 |
+| 2021-027 | [Rockin' Raceway](https://www.mariowiki.com/Rockin'_Raceway) | 四人對戰 |
+| 2021-028 | [Messy Memory](https://www.mariowiki.com/Messy_Memory) | 四人對戰 |
+| 2021-029 | [Parasol Plummet](https://www.mariowiki.com/Parasol_Plummet) | 四人對戰 |
+| 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
+| 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |
+| 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | 四人對戰 |
+| 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
+| 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | 四人對戰 |
+| 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | 四人對戰 |
+| 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | 四人對戰 |
+| 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 四人對戰 |
+| 2021-042 | [What Goes Up...](https://www.mariowiki.com/What_Goes_Up...) | 四人對戰 |
+| 2021-043 | [Snow Whirled](https://www.mariowiki.com/Snow_Whirled) | 四人對戰 |
+| 2021-044 | [Dark 'n' Crispy](https://www.mariowiki.com/Dark_'n'_Crispy) | 四人對戰 |
+| 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
+| 2021-046 | [X-Ray Payday](https://www.mariowiki.com/X-Ray_Payday) | 四人對戰 |
+| 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | 四人對戰 |
+| 2021-048 | [The Final Countdown](https://www.mariowiki.com/The_Final_Countdown) | 四人對戰 |
+| 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | 四人對戰 |
+| 2021-051 | [Goomba Spotting](https://www.mariowiki.com/Goomba_Spotting) | 四人對戰 |
+| 2021-052 | [Flash Forward](https://www.mariowiki.com/Flash_Forward) | 四人對戰 |
+| 2021-053 | [Rapid River Race](https://www.mariowiki.com/Rapid_River_Race) | 四人對戰 |
+| 2021-054 | [Piranha's Pursuit](https://www.mariowiki.com/Piranha's_Pursuit) | 一對三 |
+| 2021-055 | [Tug o' War](https://www.mariowiki.com/Tug_o'_War) | 一對三 |
+| 2021-056 | [Archer-ival](https://www.mariowiki.com/Archer-ival) | 一對三 |
+| 2021-057 | [Look Away](https://www.mariowiki.com/Look_Away) | 一對三 |
+| 2021-058 | [Quicksand Cache](https://www.mariowiki.com/Quicksand_Cache) | 一對三 |
+| 2021-059 | [Tidal Toss](https://www.mariowiki.com/Tidal_Toss) | 一對三 |
+| 2021-060 | [Boulder Ball](https://www.mariowiki.com/Boulder_Ball) | 一對三 |
+| 2021-061 | [Coconut Conk](https://www.mariowiki.com/Coconut_Conk) | 一對三 |
+| 2021-062 | [Spotlight Swim](https://www.mariowiki.com/Spotlight_Swim) | 一對三 |
+| 2021-063 | [Hide-and-Sneak](https://www.mariowiki.com/Hide-and-Sneak) | 一對三 |
+| 2021-064 | [River Raiders](https://www.mariowiki.com/River_Raiders) | 一對三 |
+| 2021-065 | [GOOOOOOOAL!!](https://www.mariowiki.com/GOOOOOOOAL!!) | 一對三 |
+| 2021-066 | [Money Belts](https://www.mariowiki.com/Money_Belts) | 一對三 |
+| 2021-067 | [Squared Away](https://www.mariowiki.com/Squared_Away) | 一對三 |
+| 2021-068 | [Tube It or Lose It](https://www.mariowiki.com/Tube_It_or_Lose_It) | 一對三 |
+| 2021-069 | [Pogo-a-Go-Go](https://www.mariowiki.com/Pogo-a-Go-Go) | 一對三 |
+| 2021-070 | [Tackle Takedown](https://www.mariowiki.com/Tackle_Takedown) | 一對三 |
+| 2021-071 | [Skewer Scurry](https://www.mariowiki.com/Skewer_Scurry) | 一對三 |
+| 2021-072 | [Bobsled Run](https://www.mariowiki.com/Bobsled_Run) | 二對二 |
+| 2021-073 | [Handcar Havoc](https://www.mariowiki.com/Handcar_Havoc) | 二對二 |
+| 2021-074 | [Dungeon Dash](https://www.mariowiki.com/Dungeon_Dash) | 二對二 |
+| 2021-075 | [Speed Hockey](https://www.mariowiki.com/Speed_Hockey) | 二對二 |
+| 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | 二對二 |
+| 2021-078 | [Sky Pilots](https://www.mariowiki.com/Sky_Pilots) | 二對二 |
+| 2021-079 | [Etch 'n' Catch](https://www.mariowiki.com/Etch_'n'_Catch) | 二對二 |
+| 2021-080 | [Picking Panic](https://www.mariowiki.com/Picking_Panic) | 二對二 |
+| 2021-081 | [Eatsa Pizza](https://www.mariowiki.com/Eatsa_Pizza) | 二對二 |
+| 2021-082 | [Puddle Paddle](https://www.mariowiki.com/Puddle_Paddle) | 二對二 |
+| 2021-083 | [Dungeon Duos](https://www.mariowiki.com/Dungeon_Duos) | 二對二 |
+| 2021-084 | [Revers-a-Bomb](https://www.mariowiki.com/Revers-a-Bomb) | 二對二 |
+| 2021-085 | [Burnstile](https://www.mariowiki.com/Burnstile) | 二對二 |
+| 2021-086 | [Rocky Road](https://www.mariowiki.com/Rocky_Road) | 二對二 |
+| 2021-087 | [Cashapult](https://www.mariowiki.com/Cashapult) | 二對二 |
+| 2021-088 | [Paint Misbehavin'](https://www.mariowiki.com/Paint_Misbehavin') | 二對二 |
+| 2021-089 | [Winner or Dinner](https://www.mariowiki.com/Winner_or_Dinner) | 二對二 |
+| 2021-090 | [Ticktock Hop](https://www.mariowiki.com/Ticktock_Hop) | 雙人決鬥 |
+| 2021-091 | [Vine with Me](https://www.mariowiki.com/Vine_with_Me) | 雙人決鬥 |
+| 2021-092 | [Motor Rooter](https://www.mariowiki.com/Motor_Rooter) | 雙人決鬥 |
+| 2021-093 | [Mass Meteor](https://www.mariowiki.com/Mass_Meteor) | 雙人決鬥 |
+| 2021-094 | [Spin Doctor](https://www.mariowiki.com/Spin_Doctor) | 雙人決鬥 |
+| 2021-095 | [Beach Volley Folly](https://www.mariowiki.com/Beach_Volley_Folly) | 運動與益智 |
+| 2021-096 | [Ice Hockey](https://www.mariowiki.com/Ice_Hockey) | 運動與益智 |
+| 2021-097 | [Shell Soccer](https://www.mariowiki.com/Shell_Soccer) | 運動與益智 |
+| 2021-098 | [Mario's Puzzle Party](https://www.mariowiki.com/Mario's_Puzzle_Party) | 運動與益智 |
+| 2021-099 | [Block Star](https://www.mariowiki.com/Block_Star) | 運動與益智 |
+| 2021-100 | [Stick and Spin](https://www.mariowiki.com/Stick_and_Spin) | 運動與益智 |
+| 2024-001 | [Lumber Tumble](https://www.mariowiki.com/Lumber_Tumble) | 自由對戰 |
+| 2024-002 | [Big-Top Quiz](https://www.mariowiki.com/Big-Top_Quiz) | 自由對戰 |
+| 2024-003 | [Camera-Ready](https://www.mariowiki.com/Camera-Ready) | 自由對戰 |
+| 2024-004 | [Scare-ousel](https://www.mariowiki.com/Scare-ousel) | 自由對戰 |
+| 2024-006 | [Sandwiched](https://www.mariowiki.com/Sandwiched) | 自由對戰 |
+| 2024-007 | [Hot Cross Blocks](https://www.mariowiki.com/Hot_Cross_Blocks) | 自由對戰 |
+| 2024-008 | [Light-Wave Battle](https://www.mariowiki.com/Light-Wave_Battle) | 自由對戰 |
+| 2024-009 | [Thwomp the Difference](https://www.mariowiki.com/Thwomp_the_Difference) | 自由對戰 |
+| 2024-010 | [Cold Front](https://www.mariowiki.com/Cold_Front) | 自由對戰 |
+| 2024-011 | [Hot-Hot Hop](https://www.mariowiki.com/Hot-Hot_Hop) | 自由對戰 |
+| 2024-012 | [Domination](https://www.mariowiki.com/Domination) | 自由對戰 |
+| 2024-013 | [Three Throw](https://www.mariowiki.com/Three_Throw) | 自由對戰 |
+| 2024-015 | [Tilt-a-Golf](https://www.mariowiki.com/Tilt-a-Golf) | 自由對戰 |
+| 2024-016 | [Night Lights](https://www.mariowiki.com/Night_Lights) | 自由對戰 |
+| 2024-017 | [Hammer It Home](https://www.mariowiki.com/Hammer_It_Home) | 自由對戰 |
+| 2024-018 | [Twist and Sort](https://www.mariowiki.com/Twist_and_Sort) | 自由對戰 |
+| 2024-019 | [Shuttle Scuttle](https://www.mariowiki.com/Shuttle_Scuttle) | 自由對戰 |
+| 2024-020 | [Tiny Triathlon](https://www.mariowiki.com/Tiny_Triathlon) | 自由對戰 |
+| 2024-021 | [Pickax Dash](https://www.mariowiki.com/Pickax_Dash) | 自由對戰 |
+| 2024-022 | [Gate Key-pers](https://www.mariowiki.com/Gate_Key-pers) | 自由對戰 |
+| 2024-025 | [Treetop Treasure](https://www.mariowiki.com/Treetop_Treasure) | 自由對戰 |
+| 2024-026 | [Treasure Divers](https://www.mariowiki.com/Treasure_Divers) | 自由對戰 |
+| 2024-027 | [Platform Peril](https://www.mariowiki.com/Platform_Peril) | 自由對戰 |
+| 2024-028 | [Stamp Out!](https://www.mariowiki.com/Stamp_Out!) | 自由對戰 |
+| 2024-029 | [Trample-line](https://www.mariowiki.com/Trample-line) | 自由對戰 |
+| 2024-030 | [Sunset Standoff](https://www.mariowiki.com/Sunset_Standoff) | 一對三 |
+| 2024-031 | [Cookie Cutters](https://www.mariowiki.com/Cookie_Cutters) | 一對三 |
+| 2024-032 | [Unfriendly Flying Object](https://www.mariowiki.com/Unfriendly_Flying_Object) | 一對三 |
+| 2024-033 | [Lost and Pound](https://www.mariowiki.com/Lost_and_Pound) | 一對三 |
+| 2024-034 | [Arch Rivals](https://www.mariowiki.com/Arch_Rivals) | 一對三 |
+| 2024-035 | [On-Again, Off-Again](https://www.mariowiki.com/On-Again%2C_Off-Again) | 一對三 |
+| 2024-036 | [Broozer Bash](https://www.mariowiki.com/Broozer_Bash) | 一對三 |
+| 2024-037 | [Cage Catch](https://www.mariowiki.com/Cage_Catch) | 一對三 |
+| 2024-038 | [Income Stream](https://www.mariowiki.com/Income_Stream) | 一對三 |
+| 2024-039 | [Blame It on the Crane](https://www.mariowiki.com/Blame_It_on_the_Crane) | 一對三 |
+| 2024-040 | [Snow Brawl](https://www.mariowiki.com/Snow_Brawl) | 一對三 |
+| 2024-041 | [Squeaky Shakedown](https://www.mariowiki.com/Squeaky_Shakedown) | 一對三 |
+| 2024-042 | [Rocky Rope Race](https://www.mariowiki.com/Rocky_Rope_Race) | 二對二 |
+| 2024-043 | [Pickin' Produce](https://www.mariowiki.com/Pickin'_Produce) | 二對二 |
+| 2024-044 | [Prime Cut](https://www.mariowiki.com/Prime_Cut) | 二對二 |
+| 2024-045 | [Dorrie Pedal-Paddle](https://www.mariowiki.com/Dorrie_Pedal-Paddle) | 二對二 |
+| 2024-046 | [Robo Arm Wrestle](https://www.mariowiki.com/Robo_Arm_Wrestle) | 二對二 |
+| 2024-047 | [Shadow Play](https://www.mariowiki.com/Shadow_Play) | 二對二 |
+| 2024-048 | [Match Makers](https://www.mariowiki.com/Match_Makers) | 二對二 |
+| 2024-049 | [Defuse or Lose](https://www.mariowiki.com/Defuse_or_Lose) | 二對二 |
+| 2024-050 | [Jump the Gun](https://www.mariowiki.com/Jump_the_Gun) | 二對二 |
+| 2024-051 | [Two-Axis Taxi](https://www.mariowiki.com/Two-Axis_Taxi) | 二對二 |
+| 2024-052 | [Tricky Turntable](https://www.mariowiki.com/Tricky_Turntable) | 二對二 |
+| 2024-053 | [Coin Corral](https://www.mariowiki.com/Coin_Corral) | 二對二 |
+| 2024-055 | [Slappy-Go-Round](https://www.mariowiki.com/Slappy-Go-Round) | 雙人決鬥 |
+| 2024-056 | [Stone-Eye Bowling](https://www.mariowiki.com/Stone-Eye_Bowling) | 雙人決鬥 |
+| 2024-057 | [Fuzzy Heights](https://www.mariowiki.com/Fuzzy_Heights) | 雙人決鬥 |
+| 2024-058 | [All the Marbles](https://www.mariowiki.com/All_the_Marbles) | 雙人決鬥 |
+| 2024-059 | [Roll with It](https://www.mariowiki.com/Roll_with_It) | 道具 |
+| 2024-060 | [Prize Line](https://www.mariowiki.com/Prize_Line) | 道具 |
+| 2024-061 | [A Stone's Throw](https://www.mariowiki.com/A_Stone's_Throw) | 道具 |
+| 2024-062 | [Flip 'n Find](https://www.mariowiki.com/Flip_'n_Find) | 道具 |
+| 2024-063 | [Prize Drop](https://www.mariowiki.com/Prize_Drop) | 道具 |
+| 2024-065 | [Luigi Rescue Operation](https://www.mariowiki.com/Luigi_Rescue_Operation) | Showdown |
+| 2024-066 | [Peach's Day Off](https://www.mariowiki.com/Peach's_Day_Off) | Showdown |
+| 2024-067 | [Daisy's Field Day](https://www.mariowiki.com/Daisy's_Field_Day) | Showdown |
+| 2024-068 | [Wario's Buzzer Beater](https://www.mariowiki.com/Wario's_Buzzer_Beater) | Showdown |
+| 2024-069 | [Waluigi's Pinball Arcade](https://www.mariowiki.com/Waluigi's_Pinball_Arcade) | Showdown |
+| 2024-070 | [Yoshi's Mountain Race](https://www.mariowiki.com/Yoshi's_Mountain_Race) | Showdown |
+| 2024-071 | [Rosalina's Radical Race](https://www.mariowiki.com/Rosalina's_Radical_Race) | Showdown |
+| 2024-072 | [DK's Konga Line](https://www.mariowiki.com/DK's_Konga_Line) | Showdown |
+| 2024-073 | [Jr.'s Jauntlet](https://www.mariowiki.com/Jr.'s_Jauntlet) | Showdown |
+| 2024-074 | [Dragoneel Slayers](https://www.mariowiki.com/Dragoneel_Slayers) | 魔王 |
+| 2024-075 | [Mega Stingby Stompers](https://www.mariowiki.com/Mega_Stingby_Stompers) | 魔王 |
+| 2024-076 | [Mega Rocky Wrench Wreckers](https://www.mariowiki.com/Mega_Rocky_Wrench_Wreckers) | 魔王 |
+| 2024-077 | [Boss Sumo Bro Blitzers](https://www.mariowiki.com/Boss_Sumo_Bro_Blitzers) | 魔王 |
+| 2024-078 | [Bowser Crashers](https://www.mariowiki.com/Bowser_Crashers) | 魔王 |
+| 2024-079 | [Noggin Knock](https://www.mariowiki.com/Noggin_Knock) | Koopathlon 金幣 |
+| 2024-080 | [Brick Breaker](https://www.mariowiki.com/Brick_Breaker) | Koopathlon 金幣 |
+| 2024-081 | [Gold 'n Brown](https://www.mariowiki.com/Gold_'n_Brown) | Koopathlon 金幣 |
+| 2024-082 | [Spike's Gambit](https://www.mariowiki.com/Spike's_Gambit) | Koopathlon 金幣 |
+| 2024-083 | [Down the Hatch](https://www.mariowiki.com/Down_the_Hatch) | Koopathlon 金幣 |
+| 2024-084 | [Lane Change](https://www.mariowiki.com/Lane_Change) | Koopathlon 金幣 |
+| 2024-085 | [Coin Conveyor](https://www.mariowiki.com/Coin_Conveyor) | Koopathlon 金幣 |
+| 2024-087 | [Sky-High Cannons](https://www.mariowiki.com/Sky-High_Cannons) | Koopathlon 金幣 |
+| 2024-088 | [Burning Bridges](https://www.mariowiki.com/Burning_Bridges) | Koopathlon 生存 |
+| 2024-089 | [Castle Hassle](https://www.mariowiki.com/Castle_Hassle) | Koopathlon 生存 |
+| 2024-090 | [Sleight of Shell](https://www.mariowiki.com/Sleight_of_Shell) | Koopathlon 生存 |
+| 2024-091 | [Fire Away](https://www.mariowiki.com/Fire_Away) | Koopathlon 生存 |
+| 2024-092 | [The Floor Is Falling](https://www.mariowiki.com/The_Floor_Is_Falling) | Koopathlon 生存 |
+| 2024-093 | [Juiceworks](https://www.mariowiki.com/Juiceworks) | Kaboom-Squad |
+| 2024-094 | [Ball Volley](https://www.mariowiki.com/Ball_Volley) | Kaboom-Squad |
+| 2024-095 | [Ballistic Bingo](https://www.mariowiki.com/Ballistic_Bingo) | Kaboom-Squad |
+| 2024-096 | [Bath Bob-ombs](https://www.mariowiki.com/Bath_Bob-ombs) | Kaboom-Squad |
+| 2024-097 | [Chomp Wash](https://www.mariowiki.com/Chomp_Wash) | Kaboom-Squad |
+| 2024-098 | [Match! That! Item!](https://www.mariowiki.com/Match!_That!_Item!) | Kaboom-Squad |
+| 2024-099 | [Trading Cards](https://www.mariowiki.com/Trading_Cards) | Kaboom-Squad |
+| 2024-100 | [Ski-daddle](https://www.mariowiki.com/Ski-daddle) | Kaboom-Squad |
+| 2024-101 | [Look This Way](https://www.mariowiki.com/Look_This_Way) | Kaboom-Squad |
+| 2024-102 | [Puzzle Pandemonium](https://www.mariowiki.com/Puzzle_Pandemonium) | Kaboom-Squad |
+| 2024-103 | [Soup Troupe](https://www.mariowiki.com/Soup_Troupe) | 節奏 |
+| 2024-104 | [Parfait the Course](https://www.mariowiki.com/Parfait_the_Course) | 節奏 |
+| 2024-105 | [Whisk Cream](https://www.mariowiki.com/Whisk_Cream) | 節奏 |
+| 2024-106 | [Spread 'n Butter](https://www.mariowiki.com/Spread_'n_Butter) | 節奏 |
+| 2024-107 | [Short-Stack Chef](https://www.mariowiki.com/Short-Stack_Chef) | 節奏 |
+| 2024-108 | [Burger Builders](https://www.mariowiki.com/Burger_Builders) | 節奏 |
+| 2024-109 | [Footlong Frenzy](https://www.mariowiki.com/Footlong_Frenzy) | 節奏 |
+| 2024-110 | [Copycat Curry](https://www.mariowiki.com/Copycat_Curry) | 節奏 |
+| 2024-111 | [En Barb!](https://www.mariowiki.com/En_Barb!) | 節奏 |
+| 2024-112 | [On the Beet](https://www.mariowiki.com/On_the_Beet) | 節奏 |
+
 ### 三版完整來源候選清單
 
-以下為原版選單索引，不是玩家可用的遊戲清單。除已指定依賴與共用關係外，逐項映射及實機驗收均待研究；未指定優先順序者按派對評分排入後續批次。
+以下為來源稽核索引（不是開發隊列）；已沿用項目只保留來源追溯，不再列入新開發。其他逐款研究尚未完成。
 
 #### 2018：Super Mario Party（80）
 
@@ -276,7 +597,7 @@
 | 2018-050 | [Juice Box](https://www.mariowiki.com/Juice_Box) | 二對二 | 待研究 |
 | 2018-051 | [Rowboat Uprising](https://www.mariowiki.com/Rowboat_Uprising) | 團隊 | 待研究 |
 | 2018-052 | [Train in Pain](https://www.mariowiki.com/Train_in_Pain) | 團隊 | 待研究 |
-| 2018-053 | [Pull It Together](https://www.mariowiki.com/Pull_It_Together) | 團隊 | 優先 19 |
+| 2018-053 | [Pull It Together](https://www.mariowiki.com/Pull_It_Together) | 團隊 | 已沿用 `084-team-tug`；排除新開發 |
 | 2018-054 | [Hammer and Sic 'Em](https://www.mariowiki.com/Hammer_and_Sic_'Em) | 團隊 | 待研究 |
 | 2018-055 | [It's the Pits](https://www.mariowiki.com/It's_the_Pits) | 團隊 | 待研究 |
 | 2018-056 | [Just for Kicks](https://www.mariowiki.com/Just_for_Kicks) | 團隊 | 待研究 |
@@ -319,7 +640,7 @@
 | 2021-008 | [Cast Aways](https://www.mariowiki.com/Cast_Aways) | 四人對戰 | 待研究 |
 | 2021-009 | [Dizzy Dancing](https://www.mariowiki.com/Dizzy_Dancing) | 四人對戰 | 待研究 |
 | 2021-010 | [Bumper Balls](https://www.mariowiki.com/Bumper_Balls) | 四人對戰 | 優先 14；組合依賴 |
-| 2021-011 | [Hot Rope Jump](https://www.mariowiki.com/Hot_Rope_Jump) | 四人對戰 | 優先 11 |
+| 2021-011 | [Hot Rope Jump](https://www.mariowiki.com/Hot_Rope_Jump) | 四人對戰 | 已沿用 `026-jump-rope`；排除新開發 |
 | 2021-012 | [Tread Carefully](https://www.mariowiki.com/Tread_Carefully) | 四人對戰 | 待研究 |
 | 2021-013 | [Bumper Balloon Cars](https://www.mariowiki.com/Bumper_Balloon_Cars) | 四人對戰 | 待研究 |
 | 2021-014 | [Sneak 'n' Snore](https://www.mariowiki.com/Sneak_'n'_Snore) | 四人對戰 | 待研究 |
@@ -418,7 +739,7 @@
 | 2024-002 | [Big-Top Quiz](https://www.mariowiki.com/Big-Top_Quiz) | 自由對戰 | 待研究 |
 | 2024-003 | [Camera-Ready](https://www.mariowiki.com/Camera-Ready) | 自由對戰 | 待研究 |
 | 2024-004 | [Scare-ousel](https://www.mariowiki.com/Scare-ousel) | 自由對戰 | 待研究 |
-| 2024-005 | [Snag the Flags](https://www.mariowiki.com/Snag_the_Flags) | 自由對戰 | 待研究 |
+| 2024-005 | [Snag the Flags](https://www.mariowiki.com/Snag_the_Flags) | 自由對戰 | 已沿用 `060-flag-grab`；排除新開發 |
 | 2024-006 | [Sandwiched](https://www.mariowiki.com/Sandwiched) | 自由對戰 | 待研究 |
 | 2024-007 | [Hot Cross Blocks](https://www.mariowiki.com/Hot_Cross_Blocks) | 自由對戰 | 待研究 |
 | 2024-008 | [Light-Wave Battle](https://www.mariowiki.com/Light-Wave_Battle) | 自由對戰 | 待研究 |
@@ -427,7 +748,7 @@
 | 2024-011 | [Hot-Hot Hop](https://www.mariowiki.com/Hot-Hot_Hop) | 自由對戰 | 待研究 |
 | 2024-012 | [Domination](https://www.mariowiki.com/Domination) | 自由對戰 | 待研究 |
 | 2024-013 | [Three Throw](https://www.mariowiki.com/Three_Throw) | 自由對戰 | 待研究 |
-| 2024-014 | [Granite Getaway](https://www.mariowiki.com/Granite_Getaway) | 自由對戰 | 待研究 |
+| 2024-014 | [Granite Getaway](https://www.mariowiki.com/Granite_Getaway) | 自由對戰 | 已沿用 `075-boulder-escape`；排除新開發 |
 | 2024-015 | [Tilt-a-Golf](https://www.mariowiki.com/Tilt-a-Golf) | 自由對戰 | 待研究 |
 | 2024-016 | [Night Lights](https://www.mariowiki.com/Night_Lights) | 自由對戰 | 待研究 |
 | 2024-017 | [Hammer It Home](https://www.mariowiki.com/Hammer_It_Home) | 自由對戰 | 待研究 |
@@ -436,8 +757,8 @@
 | 2024-020 | [Tiny Triathlon](https://www.mariowiki.com/Tiny_Triathlon) | 自由對戰 | 待研究 |
 | 2024-021 | [Pickax Dash](https://www.mariowiki.com/Pickax_Dash) | 自由對戰 | 待研究 |
 | 2024-022 | [Gate Key-pers](https://www.mariowiki.com/Gate_Key-pers) | 自由對戰 | 待研究 |
-| 2024-023 | [Sled to the Edge](https://www.mariowiki.com/Sled_to_the_Edge) | 自由對戰 | 待研究 |
-| 2024-024 | [Rinks to Riches](https://www.mariowiki.com/Rinks_to_Riches) | 自由對戰 | 待研究 |
+| 2024-023 | [Sled to the Edge](https://www.mariowiki.com/Sled_to_the_Edge) | 自由對戰 | 已沿用 `066-sled-edge`；排除新開發 |
+| 2024-024 | [Rinks to Riches](https://www.mariowiki.com/Rinks_to_Riches) | 自由對戰 | 已沿用 `076-ice-skate-coins`；排除新開發 |
 | 2024-025 | [Treetop Treasure](https://www.mariowiki.com/Treetop_Treasure) | 自由對戰 | 待研究 |
 | 2024-026 | [Treasure Divers](https://www.mariowiki.com/Treasure_Divers) | 自由對戰 | 待研究 |
 | 2024-027 | [Platform Peril](https://www.mariowiki.com/Platform_Peril) | 自由對戰 | 待研究 |
@@ -467,7 +788,7 @@
 | 2024-051 | [Two-Axis Taxi](https://www.mariowiki.com/Two-Axis_Taxi) | 二對二 | 待研究 |
 | 2024-052 | [Tricky Turntable](https://www.mariowiki.com/Tricky_Turntable) | 二對二 | 待研究 |
 | 2024-053 | [Coin Corral](https://www.mariowiki.com/Coin_Corral) | 二對二 | 待研究 |
-| 2024-054 | [Fast Fishing](https://www.mariowiki.com/Fast_Fishing) | 雙人決鬥 | 待研究 |
+| 2024-054 | [Fast Fishing](https://www.mariowiki.com/Fast_Fishing) | 雙人決鬥 | 已沿用 `002-quick-fishing`；排除新開發 |
 | 2024-055 | [Slappy-Go-Round](https://www.mariowiki.com/Slappy-Go-Round) | 雙人決鬥 | 待研究 |
 | 2024-056 | [Stone-Eye Bowling](https://www.mariowiki.com/Stone-Eye_Bowling) | 雙人決鬥 | 待研究 |
 | 2024-057 | [Fuzzy Heights](https://www.mariowiki.com/Fuzzy_Heights) | 雙人決鬥 | 待研究 |
@@ -499,7 +820,7 @@
 | 2024-083 | [Down the Hatch](https://www.mariowiki.com/Down_the_Hatch) | Koopathlon 金幣 | 待研究 |
 | 2024-084 | [Lane Change](https://www.mariowiki.com/Lane_Change) | Koopathlon 金幣 | 待研究 |
 | 2024-085 | [Coin Conveyor](https://www.mariowiki.com/Coin_Conveyor) | Koopathlon 金幣 | 待研究 |
-| 2024-086 | [Which Door Has More?](https://www.mariowiki.com/Which_Door_Has_More%3F) | Koopathlon 金幣 | 待研究 |
+| 2024-086 | [Which Door Has More?](https://www.mariowiki.com/Which_Door_Has_More%3F) | Koopathlon 金幣 | 已沿用 `051-which-more`；排除新開發 |
 | 2024-087 | [Sky-High Cannons](https://www.mariowiki.com/Sky-High_Cannons) | Koopathlon 金幣 | 待研究 |
 | 2024-088 | [Burning Bridges](https://www.mariowiki.com/Burning_Bridges) | Koopathlon 生存 | 待研究 |
 | 2024-089 | [Castle Hassle](https://www.mariowiki.com/Castle_Hassle) | Koopathlon 生存 | 待研究 |

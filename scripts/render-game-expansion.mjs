@@ -1,8 +1,12 @@
 // 來源候選清單獨立於遊戲執行目錄；不把未開發遊戲暴露到房間選單。
 export function renderExpansion(data) {
-  const {sources, candidates, priority, composition, sharedEngines} = data
+  const {sources, candidates, priority, composition, sharedEngines, existingMappings = [], reviewHolds = []} = data
   const byId = new Map(candidates.map(r => [r.sourceId, r]))
   const ranks = new Map(priority.map(p => [p.sourceId, p.rank]))
+  const existing = new Map(existingMappings.map(m => [m.sourceId, m]))
+  if (existing.size !== existingMappings.length || existingMappings.some(m=>!byId.has(m.sourceId) || !m.gameId || m.sourceId===composition.sourceId)) throw Error('既有映射無效')
+  const queue = candidates.filter(r=>!existing.has(r.sourceId)&&r.sourceId!==composition.sourceId)
+  const newPriority = priority.filter(p=>!existing.has(p.sourceId)&&p.sourceId!==composition.sourceId)
   const sourceLabel = id => { const r = byId.get(id); if (!r) throw Error('未知來源：' + id); return r.year + ' ' + r.name }
   const link = r => '[' + r.name + '](https://www.mariowiki.com/' + encodeURIComponent(r.name.replaceAll(' ', '_')) + ')'
   if (byId.size !== candidates.length || candidates.length !== 292) throw Error('來源候選清單必須為 292 個唯一來源 ID')
@@ -34,7 +38,7 @@ export function renderExpansion(data) {
     '',
     '| 順序 | 來源 ID | 原版英文名稱 | 來源 | 手機控制初案 | 目標秒數 | 網頁改編／共用方向 | 狀態 |',
     '|---:|---|---|---:|---|---|---|---|',
-    ...priority.map(p=>{const r=byId.get(p.sourceId); return '| '+p.rank+' | '+r.sourceId+' | '+link(r)+' | '+r.year+' | '+p.controller+' | '+p.duration+' | '+p.proposal+' | 待研究 |'}),
+    ...priority.map(p=>{const r=byId.get(p.sourceId); return '| '+p.rank+' | '+r.sourceId+' | '+link(r)+' | '+r.year+' | '+p.controller+' | '+p.duration+' | '+p.proposal+' | '+(existing.has(p.sourceId)?'已沿用 `'+existing.get(p.sourceId).gameId+'`；排除新開發':'待研究')+' |'}),
     '',
     '### 開發里程碑與派對優先級',
     '',
@@ -55,15 +59,44 @@ export function renderExpansion(data) {
     '5. 新遊戲完成才加入 backend/internal/catalog/games.json（原創中文名稱、原創素材；不得使用任天堂原始角色、模型、商標、音效、關卡或其他未授權素材），更新 roadmap 及 media manifest。執行 Vitest、vue-tsc、build、Go race；提交一款一個 commit。只有實際遊玩及人工視覺驗收皆完成才標 done。',
     '6. 擴充前移除或參數化測試、錄製及工具中硬編碼的 112 款數量或編號範圍，保留 001–112 的既有相容性；候選清單不可直接當作已實作 registry。',
     '',
+    '### 去重後的新開發隊列',
+    '',
+    '原版來源 **'+candidates.length+'** 筆；本輪排除 **'+existingMappings.length+'** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；剩餘 **'+queue.length+'** 筆待研究的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **'+newPriority.length+'** 個新開發候選，維持相對順序。',
+    '',
+    '已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。',
+    '',
+    '| 來源 | 沿用 gameId | 不重複開發理由 |',
+    '|---|---|---|',
+    ...existingMappings.map(m=>'| '+link(byId.get(m.sourceId))+'（'+byId.get(m.sourceId).year+'） | `'+m.gameId+'` | '+m.reason+' |'),
+    '',
+    '#### 優先新開發（已去除沿用項目）',
+    '',
+    '| 新順序 | 原指定順序 | 原版來源 |',
+    '|---:|---:|---|',
+    ...newPriority.map((p,i)=>'| '+(i+1)+' | '+p.rank+' | '+link(byId.get(p.sourceId))+'（'+byId.get(p.sourceId).year+'） |'),
+    '',
+    '#### 相似但不可直接刪除的項目',
+    '',
+    ...reviewHolds.map(h=>'- '+h.names.join('、')+' ↔ '+h.existing.map(x=>'`'+x+'`').join('、')+'：'+h.reason),
+    '',
+    '#### 其他待研究的新開發候選',
+    '',
+    '以下只列未排除來源；已沿用及組合項目不在此表。研究尚未完成，不得直接實作；若有重複，更新映射並從此隊列自動移除。',
+    '',
+    '| 來源 ID | 原版名稱 | 分類 |',
+    '|---|---|---|',
+    ...queue.filter(r=>!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+r.category+' |'),
+    '',
+    '',
     '### 三版完整來源候選清單',
     '',
-    '以下為原版選單索引，不是玩家可用的遊戲清單。除已指定依賴與共用關係外，逐項映射及實機驗收均待研究；未指定優先順序者按派對評分排入後續批次。',
+    '以下為來源稽核索引（不是開發隊列）；已沿用項目只保留來源追溯，不再列入新開發。其他逐款研究尚未完成。',
     '',
   ]
   for (const [year, s] of Object.entries(sources)) {
     lines.push('#### '+year+'：'+s.title+'（'+s.count+'）','','| 來源 ID | 原版名稱（圖鑑） | 分類 | 優先／備註 |','|---|---|---|---|')
     for(const r of candidates.filter(r=>r.year===Number(year))) {
-      const note = [ranks.has(r.sourceId) ? '優先 '+ranks.get(r.sourceId) : '', r.sourceId===composition.sourceId ? '組合挑戰' : '', composition.dependencies.includes(r.sourceId) ? '組合依賴' : '',sharedEngines.some(e=>e.sourceIds.includes(r.sourceId))?'共用弓箭引擎':''].filter(Boolean).join('；') || '待研究'
+      const note = existing.has(r.sourceId) ? '已沿用 `'+existing.get(r.sourceId).gameId+'`；排除新開發' : [ranks.has(r.sourceId) ? '優先 '+ranks.get(r.sourceId) : '', r.sourceId===composition.sourceId ? '組合挑戰' : '', composition.dependencies.includes(r.sourceId) ? '組合依賴' : '',sharedEngines.some(e=>e.sourceIds.includes(r.sourceId))?'共用弓箭引擎':''].filter(Boolean).join('；') || '待研究'
       lines.push('| '+r.sourceId+' | '+link(r)+' | '+r.category+' | '+note+' |')
     }
     lines.push('')

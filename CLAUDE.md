@@ -30,7 +30,7 @@ node scripts/gen-roadmap.mjs                 # 依 games.json 重新產生 GAME_
 
 ## 新增一款遊戲的流程
 
-0. 先依 `GAME_ROADMAP.md` 擴充計畫的優先順序完成 `docs/game-research/<sourceId>.md`：實查原版規則、截圖、遊玩影片並記錄來源與時間戳，分開記載原版及網頁改編規則，先去重再確定 gameId；不可由名稱猜測。
+0. 先依 `GAME_ROADMAP.md` 擴充計畫的優先順序完成 `docs/game-research/<sourceId>.md`：實查原版規則、截圖、遊玩影片並記錄來源與時間戳，分開記載原版及網頁改編規則，先去重再確定 gameId；不可由名稱猜測。只從「去重後的新開發隊列」取工作；existingMappings 已沿用的來源不得新增 gameId 或選單，組合挑戰只做編排。
 1. 在 `frontend/src/games/<gameId>/` 建 `index.ts`、`logic.ts`、`logic.test.ts`（見 GAME_SDK.md）
 2. 完成 2–8 人實際遊玩、正式結算及人工視覺驗收，錄製實際封面與流暢玩法影片後，`games.json` 該款才改 `done`；跑 `node scripts/gen-roadmap.mjs`。候選清單在 `docs/game-expansion.json`，未完成者不得加入正式選單。
 3. `npm run test && npm run build`、`go test -race ./...` 全過
