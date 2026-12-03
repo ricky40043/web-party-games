@@ -688,7 +688,7 @@
  "099-snow-brawl": {
   "thumbnail": "⛄",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "preview3D": false
  },
@@ -730,7 +730,7 @@
  "105-castle-crash": {
   "thumbnail": "🏰",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "preview3D": false
  },
@@ -758,7 +758,7 @@
  "109-triple-challenge": {
   "thumbnail": "🏆",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "preview3D": false
  },
