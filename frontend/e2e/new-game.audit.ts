@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test'
+import { createParty, startWithPlaylist, sleep, stopBots, type Bot } from './helpers'
+
+const id = process.env.NEW_GAME_ID || '113-tower-smash'
+const n = Number(process.env.PLAYERS || 8)
+if (!/^\d{3}-[a-z0-9-]+$/.test(id) || !Number.isInteger(n) || n < 2 || n > 8) throw new Error('遊戲或人數設定無效')
+
+test(n + ' 人完整遊玩 ' + id, async ({ browser }, info) => {
+  const party = await createParty(browser, n)
+  const { host, players } = party
+  const errors: string[] = []
+  for (const page of [host, ...players]) page.on('pageerror', e => errors.push(e.message))
+  try {
+    await startWithPlaylist(party, [id])
+    for (const p of players) await expect(p.getByTestId('player-game-title')).toBeVisible()
+    await host.bringToFront()
+    await host.getByTestId('begin-round').click()
+    await expect(host.getByTestId('countdown')).toBeVisible()
+    const canvas = host.locator('[data-testid="game-layer"] canvas[data-render-engine="webgl"]').first()
+    await expect(canvas).toBeVisible()
+    await host.screenshot({ path: info.outputPath('countdown.png') })
+    await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 25_000 })
+    const bot = (await import('./bots/' + id + '.ts')).default as Bot
+    const running = Promise.allSettled(players.map((p, i) => bot(p, i, host)))
+    await sleep(1200)
+    await host.screenshot({ path: info.outputPath('playing.png') })
+    await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 100_000 })
+    await expect(host.getByTestId('round-results').locator('li')).toHaveCount(n)
+    if (id === '113-tower-smash') {
+      await expect(host.getByTestId('round-results').getByText('全部擊破！', { exact: true })).toHaveCount(1)
+    }
+    for (const p of players) await expect(p.getByTestId('player-result')).toBeVisible()
+    stopBots(players)
+    const result = await running
+    expect(result.every(r => r.status === 'fulfilled')).toBe(true)
+    await host.screenshot({ path: info.outputPath('settled.png') })
+    await expect(host.getByTestId('game-layer').locator('canvas')).toHaveCount(0)
+    await host.getByTestId('next-round').click()
+    await expect(host.getByTestId('final')).toBeVisible()
+    await expect(host.getByTestId('standings').locator('li')).toHaveCount(n)
+    for (const p of players) await expect(p.getByTestId('final')).toBeVisible()
+    expect(errors).toEqual([])
+  } finally {
+    stopBots(players)
+    await Promise.allSettled(party.contexts.map(c => c.close()))
+  }
+})
