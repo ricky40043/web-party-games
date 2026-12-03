@@ -9,6 +9,7 @@ export default defineConfig({
   outputDir: 'test-results/new-game',
   use: {
     ...common.use,
+    screenshot: 'off',
     launchOptions: {
       args: [
         ...(metal ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { createParty, startWithPlaylist, sleep, stopBots, type Bot } from './helpers'
 
-const id = process.env.NEW_GAME_ID || '113-tower-smash'
+const ids = (process.env.NEW_GAME_IDS || process.env.NEW_GAME_ID || '113-tower-smash').split(',')
 const n = Number(process.env.PLAYERS || 8)
-if (!/^\d{3}-[a-z0-9-]+$/.test(id) || !Number.isInteger(n) || n < 2 || n > 8) throw new Error('遊戲或人數設定無效')
+if (ids.some(id=>!/^\d{3}-[a-z0-9-]+$/.test(id)) || !Number.isInteger(n) || n < 2 || n > 8) throw new Error('遊戲或人數設定無效')
 
-test(n + ' 人完整遊玩 ' + id, async ({ browser }, info) => {
-  const party = await createParty(browser, n)
+for (const id of ids) test(n + ' 人完整遊玩 ' + id, async ({ browser }, info) => {
+  const party = await createParty(browser, n, {width: 960, height: 540})
   const { host, players } = party
   const errors: string[] = []
   for (const page of [host, ...players]) page.on('pageerror', e => errors.push(e.message))
@@ -18,12 +18,13 @@ test(n + ' 人完整遊玩 ' + id, async ({ browser }, info) => {
     await expect(host.getByTestId('countdown')).toBeVisible()
     const canvas = host.locator('[data-testid="game-layer"] canvas[data-render-engine="webgl"]').first()
     await expect(canvas).toBeVisible()
-    await host.screenshot({ path: info.outputPath('countdown.png') })
+    // 軟體渲染的截圖曾阻斷整個驗收；硬體驗收仍要求保存全部畫面。
+    if (process.env.NEW_GAME_GL === 'metal') await host.screenshot({ path: info.outputPath('countdown.png'), timeout: 20_000 })
     await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 25_000 })
     const bot = (await import('./bots/' + id + '.ts')).default as Bot
     const running = Promise.allSettled(players.map((p, i) => bot(p, i, host)))
     await sleep(1200)
-    await host.screenshot({ path: info.outputPath('playing.png') })
+    if (process.env.NEW_GAME_GL === 'metal') await host.screenshot({ path: info.outputPath('playing.png'), timeout: 20_000 })
     await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 100_000 })
     await expect(host.getByTestId('round-results').locator('li')).toHaveCount(n)
     if (id === '113-tower-smash') {
@@ -33,7 +34,7 @@ test(n + ' 人完整遊玩 ' + id, async ({ browser }, info) => {
     stopBots(players)
     const result = await running
     expect(result.every(r => r.status === 'fulfilled')).toBe(true)
-    await host.screenshot({ path: info.outputPath('settled.png') })
+    if (process.env.NEW_GAME_GL === 'metal') await host.screenshot({ path: info.outputPath('settled.png'), timeout: 20_000 })
     await expect(host.getByTestId('game-layer').locator('canvas')).toHaveCount(0)
     await host.getByTestId('next-round').click()
     await expect(host.getByTestId('final')).toBeVisible()

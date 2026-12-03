@@ -1,0 +1,152 @@
+import * as THREE from 'three'
+import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
+
+export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+export const power = (v: unknown) => Number.isFinite(Number(v)) ? clamp(Number(v), 0, 1) : 0
+export const mat = (color: THREE.ColorRepresentation) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, flatShading: true })
+export function mesh(parent: THREE.Object3D, geo: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], x=0,y=0,z=0) {
+  const m = new THREE.Mesh(geo,material); m.position.set(x,y,z); parent.add(m); return m
+}
+export function box(parent: THREE.Object3D, w:number,h:number,d:number, color: THREE.ColorRepresentation,x=0,y=0,z=0) {
+  return mesh(parent,new THREE.BoxGeometry(w,h,d),mat(color),x,y,z)
+}
+export function ball(parent: THREE.Object3D,r:number,color: THREE.ColorRepresentation,x=0,y=0,z=0) {
+  return mesh(parent,new THREE.SphereGeometry(r,12,8),mat(color),x,y,z)
+}
+export function cylinder(parent: THREE.Object3D,r:number,h:number,color: THREE.ColorRepresentation,x=0,y=0,z=0) {
+  return mesh(parent,new THREE.CylinderGeometry(r,r,h,12),mat(color),x,y,z)
+}
+export abstract class ExpansionRound implements MiniGame {
+  protected engine!: three.PartyThreeEngine
+  protected hud!: Canvas2D
+  protected field = new THREE.Group()
+  protected chars = new Map<string,three.PartyCharacter>()
+  protected podium!: three.PodiumRig
+  protected particles!: three.ParticleSystem
+  protected now=0
+  protected started=false
+  protected paused=false
+  protected destroyed=false
+  private endedAt:number|null=null
+  private result:GameResult|null=null
+  protected camPos=new THREE.Vector3(0,18,24)
+  protected camLook=new THREE.Vector3(0,1,0)
+  protected lastFx=new Map<string,number>()
+  constructor(protected ctx:GameContext, private title:string, private hint:string) {}
+  protected abstract setup():void
+  protected abstract play(input:PlayerInput):void
+  protected abstract simulate(dt:number,now:number):void
+  protected abstract renderGame(dt:number,now:number):void
+  protected abstract scores():Record<string,number>
+  protected details():Record<string,string> {return Object.fromEntries(Object.entries(this.scores()).map(([id,s])=>[id,s.toFixed(0)+' 分']))}
+  protected teams():Record<string,string>|undefined {return undefined}
+  protected isOver():boolean {return this.now>=this.ctx.duration}
+  protected begin():void {}
+  protected disconnect(_id:string):void {}
+  protected reconnect(_id:string):void {}
+  protected extraHud(_g:CanvasRenderingContext2D):void {}
+  protected character(id:string,parent:THREE.Object3D=this.field,x=0,y=0,z=0) {
+    const i=this.ctx.players.findIndex(p=>p.id===id)
+    const c=new three.PartyCharacter(this.ctx.players[i],i)
+    c.root.position.set(x,y,z); parent.add(c.root); this.chars.set(id,c); return c
+  }
+  protected stationGrid(spacing=5,depth=7) {
+    const n=this.ctx.players.length,cols=Math.min(4,n),rows=Math.ceil(n/cols)
+    return this.ctx.players.map((p,i)=>{
+      const row=Math.floor(i/cols),count=Math.min(cols,n-row*cols)
+      const x=(i%cols-(count-1)/2)*spacing,z=rows===1?0:(row===0?-depth/2:depth/2),y=rows===2&&row===0?1.5:0
+      const group=new THREE.Group(); group.position.set(x,y,z); this.field.add(group)
+      box(group,spacing-0.25,0.24,depth-0.4,0x24354b,0,-0.12,0)
+      box(group,spacing-0.2,0.08,depth-0.35,p.hex,0,-0.27,0)
+      if(y) box(group,spacing-0.4,y,depth-0.6,0x475569,0,-y/2-0.28,0)
+      return {p,i,group}
+    })
+  }
+  protected cameraForStations() {
+    const n=this.ctx.players.length,cols=Math.min(4,n),rows=Math.ceil(n/cols)
+    this.camLook.set(0,rows===2?1.9:1.2,0)
+    const d=rows===2?26:Math.max(12,cols*5.6)
+    this.camPos.set(0,d*0.65+1,d*0.88)
+  }
+  protected spark(id:string,x:number,y:number,z:number,color=0xffd23f,count=4) {
+    if(this.now-(this.lastFx.get(id)??-Infinity)<0.15)return
+    this.lastFx.set(id,this.now);this.particles.spawnSparks(x,y,z,color,count)
+  }
+  protected prompt(id:string,prompt:string,score?:string,locked=false) {this.ctx.sendToPlayers({prompt,score,locked},[id])}
+  initialize() {
+    this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x38bdf8,skyBottom:0xfff2cf,fogColor:0xe0f2fe,fogNear:60,fogFar:180,fov:43})
+    if(this.engine.renderer){this.engine.renderer.setPixelRatio(1);this.engine.resize();this.engine.renderer.shadowMap.enabled=false}
+    this.engine.scene.add(this.field)
+    this.particles=new three.ParticleSystem();this.engine.scene.add(this.particles.group)
+    this.podium=new three.PodiumRig();this.engine.scene.add(this.podium.group)
+    this.setup()
+    this.hud=this.ctx.createCanvas();this.hud.canvas.style.pointerEvents='none'
+    this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
+    let first=0,last=0
+    const frame=(t:number)=>{
+      if(this.started||this.destroyed)return
+      if(!first)first=t
+      const dt=last?clamp((t-last)/1000,0,.05):0;last=t
+      if(!this.paused){
+        this.engine.camera.position.copy(this.camPos).sub(this.camLook).multiplyScalar(1+.1*Math.max(0,1-(t-first)/2200)).add(this.camLook)
+        this.engine.camera.lookAt(this.camLook)
+        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.engine.render();this.paint()
+      }
+      this.ctx.requestFrame(frame)
+    }
+    this.ctx.requestFrame(frame)
+  }
+  start() {
+    this.started=true;this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
+    this.ctx.audio.go();this.ctx.audio.startBgm(138);this.ctx.sendToPlayers({prompt:this.hint,locked:false});this.begin()
+  }
+  onPlayerInput(input:PlayerInput) {
+    if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.chars.has(input.playerId))this.play(input)
+  }
+  update(dt:number,now:number) {
+    this.now=now
+    if(this.started&&!this.result){
+      this.simulate(dt,now);this.renderGame(dt,now)
+      if(this.isOver()){
+        this.result={scores:this.scores(),details:this.details(),teams:this.teams()}
+        this.endedAt=now
+        this.ctx.audio.stopBgm();this.ctx.audio.finish()
+        this.ctx.sendToPlayers({prompt:'回合結束！',locked:true})
+      }
+    }
+    if(this.endedAt!==null){
+      const age=now-this.endedAt
+      if(age>=.65&&!this.podium.group.visible){
+        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.scale.setScalar(1)})
+        this.field.visible=false
+        this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
+        this.engine.sun.position.set(16,36,98);this.engine.sun.target.position.set(0,0,80)
+      }
+      if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
+    }
+    this.chars.forEach(c=>c.update(dt));this.particles.update(dt);this.engine.render();this.paint()
+  }
+  private ranks(){
+    const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()
+    const teams=this.result?.teams??this.teams()
+    if(!teams)return three.rankByScores(this.ctx.players,scores,details)
+    const totals:Record<string,number>={}
+    for(const p of this.ctx.players){const t=teams[p.id]??p.id;totals[t]=(totals[t]??0)+(scores[p.id]??0)}
+    return three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details)
+  }
+  private paint(){
+    const {g,width,height}=this.hud;if(!g)return
+    g.clearRect(0,0,width,height)
+    if(this.podium.group.visible){three.drawPodiumHud(g,this.title,this.ctx.players,this.ranks(),width,height);return}
+    draw.timerBar(g,Math.max(0,this.ctx.duration-this.now),this.ctx.duration)
+    draw.roundRect(g,36,100,560,48,24,'rgba(15,23,42,.8)','#fbbf24',3)
+    draw.text(g,this.hint,316,125,22)
+    this.extraHud(g);three.drawHudRankBar(g,this.ctx.players,this.ranks(),width,height)
+  }
+  pause(){this.paused=true;this.ctx.audio.pauseBgm()}
+  resume(){this.paused=false;if(this.started&&!this.result)this.ctx.audio.resumeBgm()}
+  onPlayerDisconnected(id:string){this.disconnect(id)}
+  onPlayerReconnected(id:string){if(this.result)this.prompt(id,'回合結束',undefined,true);else this.reconnect(id)}
+  getResult(){return this.result&&this.endedAt!==null&&this.now-this.endedAt>=3.5?this.result:null}
+  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.particles?.dispose();this.engine?.dispose()}
+}

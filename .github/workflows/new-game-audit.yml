@@ -3,7 +3,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'frontend/src/games/113-tower-smash/**'
+      - 'frontend/src/games/**'
+      - 'frontend/src/sdk/expansion-round.ts'
       - 'frontend/e2e/new-game.audit.ts'
       - '.github/workflows/new-game-audit.yml'
   workflow_dispatch:
@@ -14,14 +15,14 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         players: [2, 3, 8]
     env:
       BASE: http://localhost:18093
-      NEW_GAME_ID: 113-tower-smash
+      NEW_GAME_IDS: ''
       PLAYERS: ${{ matrix.players }}
     steps:
       - uses: actions/checkout@v4
@@ -40,9 +41,11 @@ jobs:
           import {readFileSync, writeFileSync} from 'node:fs'
           const path = 'backend/internal/catalog/games.json'
           const data = JSON.parse(readFileSync(path, 'utf8'))
-          const game = data.games.find(g=>g.gameId===process.env.NEW_GAME_ID)
-          if (!game || !['in-progress','done'].includes(game.implementationStatus)) throw Error('無可驗收模組')
-          game.implementationStatus = 'done'
+          const games = data.games.filter(g=>g.number>=113 && g.implementationStatus==='in-progress')
+          if (!games.length) throw Error('無可驗收模組')
+          for (const game of games) game.implementationStatus = 'done'
+          import {appendFileSync} from 'node:fs'
+          appendFileSync(process.env.GITHUB_ENV, 'NEW_GAME_IDS='+games.map(g=>g.gameId).join(',')+'\n')
           writeFileSync(path, JSON.stringify(data, null, 2)+'\n')
           JS
       - name: 安裝、建置
