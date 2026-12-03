@@ -2460,6 +2460,26 @@
       "mechanic": "不同球速的發球機連投30球，判斷到達打擊區的時機揮棒，命中最多者勝",
       "scaling": "每人一台發球機，公平共用球序",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "124-popcorn-catch",
+      "number": 124,
+      "tier": "P0",
+      "name": "爆米花搶接大戰",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "共用場地爭搶掉落爆米花，地面影子預告，落石擊中扣一半爆米花並暈眩",
+      "scaling": "2～8 人共同競爭，按人數調整掉落數量",
+      "implementationStatus": "in-progress"
     }
   ]
 }
