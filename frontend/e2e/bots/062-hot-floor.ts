@@ -1,42 +1,31 @@
-import { roundOver, sleep, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, type Bot } from '../helpers'
 
-// 虛擬搖桿（testId joystick）：每 280～520ms 隨機換方向躲避熔岩地板，直到回合結束
-const bot: Bot = async (page, i) => {
-  const pad = page.getByTestId('joystick')
-  const opts = { timeout: 1000 }
-  const ev = (x: number, y: number) => ({
-    clientX: x,
-    clientY: y,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-    button: 0,
-  })
+type Point = { x: number; y: number }
+type Floor = { players: (Point | null)[]; safe: Point[] }
 
-  let box: { x: number; y: number; width: number; height: number } | null = null
-  let step = 0
+const bot: Bot = async (page, index, host) => {
+  const stick = await botJoystick(page)
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
   while (!(await roundOver(page))) {
-    if (!box) {
-      box = await pad.boundingBox(opts).catch(() => null)
-      if (!box) {
-        await sleep(200)
-        continue
+    const data = await canvas.getAttribute('data-preview-floor', { timeout: 1000 }).catch(() => null)
+    const board = data ? JSON.parse(data) as Floor : null
+    const player = board?.players[index]
+    if (board && player) {
+      const nearest = [...board.safe].sort((a, b) =>
+        Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0]
+      if (nearest) {
+        const dx = nearest.x - player.x + (index % 2 ? 24 : -24)
+        const dy = nearest.y - player.y + (index < 2 ? 24 : -24)
+        const length = Math.max(65, Math.hypot(dx, dy))
+        await stick.move(dx / length, dy / length)
       }
+    } else if (!board) {
+      const angle = Math.random() * Math.PI * 2
+      await stick.move(Math.cos(angle) * 0.72, Math.sin(angle) * 0.72)
     }
-    const cx = box.x + box.width / 2
-    const cy = box.y + box.height / 2
-    const angle = Math.random() * Math.PI * 2
-    const radius = (box.width / 2) * (0.55 + Math.random() * 0.4)
-    const x = cx + Math.cos(angle) * radius
-    const y = cy + Math.sin(angle) * radius
-    const type = step++ % 5 === 0 ? 'pointerdown' : 'pointermove'
-    await pad.dispatchEvent(type, ev(x, y), opts).catch(() => {})
-    await sleep(280 + Math.random() * 200 + (i % 8) * 15)
+    await sleep(board ? 95 : 310 + index * 17)
   }
-
-  if (box) {
-    await pad.dispatchEvent('pointerup', ev(box.x + box.width / 2, box.y + box.height / 2), opts).catch(() => {})
-  }
+  await stick.release()
 }
 
 export default bot

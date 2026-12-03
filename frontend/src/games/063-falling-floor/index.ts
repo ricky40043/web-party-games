@@ -180,6 +180,15 @@ class FallingFloorGame implements MiniGame {
       this.chars.forEach((ch) => ch.update(0))
     }
 
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewFloor = JSON.stringify({
+        players: this.logic.players.map(({ body: { x, y }, alive }) =>
+          alive ? { x, y, tile: this.logic.tileIndexAt(x, y) } : null),
+        tiles: this.logic.tiles.map(({ col, row, state, crackTimer }) => ({
+          col, row, state, crackTimer, ...this.logic.tileCenter(col, row),
+        })),
+      })
+    }
     this.engine.render()
     this.renderHud()
   }

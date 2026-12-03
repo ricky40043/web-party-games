@@ -1,58 +1,40 @@
-import type { Page } from '@playwright/test'
-import { roundOver, sleep, type Bot } from '../helpers'
+import { botJoystick, roundOver, sleep, type Bot } from '../helpers'
 
-async function moveStick(
-  page: Page,
-  type: 'pointerdown' | 'pointermove' | 'pointerup',
-  dx: number,
-  dy: number,
-): Promise<boolean> {
-  const joy = page.getByTestId('joystick')
-  const box = await joy.boundingBox({ timeout: 1000 }).catch(() => null)
-  if (!box) return false
-  const clientX = box.x + box.width / 2 + (dx * box.width) / 2
-  const clientY = box.y + box.height / 2 + (dy * box.height) / 2
-  await joy
-    .dispatchEvent(
-      type,
-      {
-        clientX,
-        clientY,
-        pointerId: 1,
-        pointerType: 'touch',
-        isPrimary: true,
-        button: 0,
-      },
-      { timeout: 1000 },
-    )
-    .catch(() => {})
-  return true
-}
+type Tile = { x: number; y: number; col: number; row: number; state: 'intact' | 'cracking' | 'gone'; crackTimer: number }
+type Floor = { players: ({ x: number; y: number; tile: number } | null)[]; tiles: Tile[] }
+const adjacent = (a: Tile, b: Tile) => Math.abs(a.col - b.col) + Math.abs(a.row - b.row) === 1
 
-// 不同 index 的機器人以不同轉速與偏移繞行，避免原地站到掉下去，同時自然分出勝負
-const bot: Bot = async (page, i) => {
-  let down = false
-  let angle = i * 1.1
-  const dir = i % 2 === 0 ? 1 : -1
-  const strength = Math.max(0.45, 0.85 - i * 0.05)
-
+const bot: Bot = async (page, index, host) => {
+  const stick = await botJoystick(page)
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+  let angle = index * 1.1
   while (!(await roundOver(page))) {
-    angle += dir * (0.55 + Math.random() * 0.45)
-    const dx = Math.cos(angle) * strength
-    const dy = Math.sin(angle) * strength
-    if (!down) {
-      down = await moveStick(page, 'pointerdown', 0, 0)
+    const data = await canvas.getAttribute('data-preview-floor', { timeout: 1000 }).catch(() => null)
+    const board = data ? JSON.parse(data) as Floor : null
+    const player = board?.players[index]
+    const current = player ? board?.tiles[player.tile] : undefined
+    if (player && current && board) {
+      const intact = board.tiles.filter(tile => tile.state === 'intact')
+      const exits = intact.filter(tile => adjacent(tile, current))
+      const route = exits.map(tile => ({
+        tile,
+        exits: intact.filter(next => adjacent(tile, next)).length,
+        distance: Math.hypot(tile.x - player.x, tile.y - player.y),
+      })).filter(choice => choice.exits > 0)
+        .sort((a, b) => a.exits - b.exits || a.distance - b.distance)
+      const next = route[0]?.tile ?? exits[0] ?? current
+      const goal = current.crackTimer < (index % 2 ? 0.56 : 0.36) ? next : current
+      const dx = goal.x - player.x
+      const dy = goal.y - player.y
+      const length = Math.max(62, Math.hypot(dx, dy))
+      await stick.move(dx / length, dy / length)
+    } else if (!board) {
+      await stick.move(Math.cos(angle) * 0.80, Math.sin(angle) * 0.80)
+      angle += (index % 2 ? -1 : 1) * 0.65
     }
-    if (down) {
-      const ok = await moveStick(page, 'pointermove', dx, dy)
-      if (!ok) down = false
-    }
-    await sleep(220 + i * 25 + Math.random() * 140)
+    await sleep(board ? 45 : 220 + index * 22)
   }
-
-  if (down) {
-    await moveStick(page, 'pointerup', 0, 0)
-  }
+  await stick.release()
 }
 
 export default bot

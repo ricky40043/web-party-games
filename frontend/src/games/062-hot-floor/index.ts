@@ -10,7 +10,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { HotFloorLogic, SURVIVOR_BONUS, tileIndexAt, type StepEvent, type WavePhase } from './logic'
+import { HotFloorLogic, SURVIVOR_BONUS, tileIndexAt, tileRect, type StepEvent, type WavePhase } from './logic'
 import { buildHotFloorScene, toWorldX, toWorldZ, type HotFloorSceneRefs } from './scene3d'
 
 const PODIUM_SEC = 3.0
@@ -262,6 +262,16 @@ class HotFloorGame implements MiniGame {
       this.chars.forEach((ch) => ch.update(0))
     }
 
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      this.engine.canvas.dataset.previewFloor = JSON.stringify({
+        players: this.logic.players.map(({ body: { x, y }, alive }) => alive ? { x, y } : null),
+        safe: this.logic.tiles.flatMap((tile, index) => {
+          if (tile !== 'safe') return []
+          const { cx: x, cy: y } = tileRect(index)
+          return [{ x, y }]
+        }),
+      })
+    }
     this.engine.render()
     this.renderHud()
   }

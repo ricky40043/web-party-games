@@ -10,6 +10,8 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import {
+  ARENA_CX,
+  ARENA_CY,
   ARM_WARMUP,
   JUMP_COOLDOWN,
   JUMP_DURATION,
@@ -258,6 +260,15 @@ class SpinDodgeGame implements MiniGame {
       this.chars.forEach((ch) => ch.update(0))
     }
 
+    if (this.ctx.stage.closest('[data-media-capture]')) {
+      const { dataset } = this.engine.canvas
+      dataset.previewStage = this.logic.ended ? 'transition' : this.logic.arms[1].active ? '2' : '1'
+      dataset.previewArm = JSON.stringify({
+        players: this.logic.players.map(({ body: { x, y }, alive, jumpCooldown }) =>
+          alive ? { x: x - ARENA_CX, y: y - ARENA_CY, jumpCooldown } : null),
+        arms: this.logic.arms.filter(arm => arm.active).map(({ angle, dir, speed }) => ({ angle, dir, speed })),
+      })
+    }
     this.engine.render()
     this.renderHud()
   }

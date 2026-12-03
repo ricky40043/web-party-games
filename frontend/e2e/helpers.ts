@@ -96,3 +96,26 @@ export type Bot = (page: Page, index: number, host: Page) => Promise<void>
 export async function hostLatency(host: Page) {
   return host.evaluate(() => (window as any).__partyLatency?.percentiles?.())
 }
+
+/** 以虛擬搖桿送出實際手機輸入，dx/dy 是畫面座標系內的相對方向。 */
+export async function botJoystick(page: Page) {
+  const stick = page.getByTestId('joystick')
+  const opts = { timeout: 1000 }
+  const box = await stick.boundingBox(opts)
+  if (!box) throw new Error('找不到虛擬搖桿')
+  const { x, y, width, height } = box
+  const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }
+
+  async function send(type: 'pointerdown' | 'pointerup', dx: number, dy: number) {
+    await stick.dispatchEvent(type, {
+      ...pointer,
+      clientX: x + ((1 + dx) * width) / 2,
+      clientY: y + ((1 + dy) * height) / 2,
+    }, opts).catch(() => {})
+  }
+
+  return {
+    move: (dx: number, dy: number) => send('pointerdown', dx, dy),
+    release: () => send('pointerup', 0, 0),
+  }
+}
