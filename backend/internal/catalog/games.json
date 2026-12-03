@@ -930,14 +930,14 @@
       "controllerType": "multi-button",
       "minPlayers": 2,
       "maxPlayers": 8,
-      "duration": 45,
+      "duration": 72,
       "supportedModes": [
         "ffa",
         "practice"
       ],
       "playStyle": "ffa",
       "difficulty": "easy",
-      "mechanic": "按下文字「顏色」而不是文字內容",
+      "mechanic": "前 6 題選字體顏色，後 6 題選文字意思；每題 3～5 秒",
       "scaling": "同題同時作答",
       "implementationStatus": "done"
     },

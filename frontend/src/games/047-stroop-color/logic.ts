@@ -1,22 +1,29 @@
 /**
- * 047 顏色陷阱：純規則，不碰畫面。
- * - 共 12 題；主畫面用 A 色寫「B」字（A ≠ B），問「這個字是什麼『顏色』？」→ 答 A
- * - 其中幾題（第 4 題以後隨機 3 題）反轉規則：「這次回答『字』的意思」→ 答 B
- * - 手機 4 顆按鈕（紅/藍/綠/黃），位置每題打亂，按鈕底色故意用「別的」顏色干擾
- * - 每題 3 秒；每人只算第一次作答：答對依速度 100（瞬間）→ 40（最後一刻），答錯 −20，沒答 0
- * - 全員作答就提早公布；12 ×（3＋0.3）＝ 39.6 秒，放得進 40 秒
+ * 047 顏色陷阱：12 題分兩階段，前 6 題選字體顏色，後 6 題選文字意思。
+ * 每題 3～5 秒（預設 5），全員作答提前公布；答對 100～40 分、答錯 −20、未答 0。
+ * 手機按鈕順序及干擾底色每題重新排列。
  */
 import { shuffle } from '@/sdk/random'
 
 export const QUESTIONS = 12
-export const ANSWER_MS = 3000
+export const STAGE_QUESTIONS = QUESTIONS / 2
+export const ANSWER_SECONDS = [3, 4, 5] as const
+export const DEFAULT_ANSWER_SECONDS = 5
+export const ANSWER_MS = DEFAULT_ANSWER_SECONDS * 1000
+export const STAGE_TRANSITION_SEC = 2
+export const PODIUM_SEC = 3
+
+export function normalizeAnswerSeconds(value?: number): number {
+  return ANSWER_SECONDS.some((s) => s === value) ? value! : DEFAULT_ANSWER_SECONDS
+}
 export const REVEAL_SEC = 0.3
 export const MAX_POINTS = 100
 export const MIN_POINTS = 40
 export const WRONG_PENALTY = -20
-export const REVERSE_COUNT = 3
-/** 前 FIRST_REVERSE 題不反轉，先讓大家熟悉 */
-export const FIRST_REVERSE = 3
+/** 包含階段提示、公布、頒獎及排程餘裕；伺服器目錄使用最大值。 */
+export function roundDurationSeconds(answerSeconds?: number): number {
+  return Math.ceil(QUESTIONS * (normalizeAnswerSeconds(answerSeconds) + REVEAL_SEC) + STAGE_TRANSITION_SEC + PODIUM_SEC + 3)
+}
 
 export type ColorId = 'red' | 'blue' | 'green' | 'yellow'
 export const COLOR_IDS: ColorId[] = ['red', 'blue', 'green', 'yellow']
@@ -63,16 +70,14 @@ export function makeQuestion(reverse: boolean, rnd: () => number): Question {
   }
 }
 
-/** 一整回合的題目：第 FIRST_REVERSE+1 題以後隨機挑 REVERSE_COUNT 題反轉 */
+/** 前半段固定選顏色，後半段固定選字義；不再混合規則。 */
 export function makeRound(rnd: () => number): Question[] {
-  const candidates = Array.from({ length: QUESTIONS - FIRST_REVERSE }, (_, i) => i + FIRST_REVERSE)
-  const rev = new Set(shuffle(candidates, rnd).slice(0, REVERSE_COUNT))
-  return Array.from({ length: QUESTIONS }, (_, i) => makeQuestion(rev.has(i), rnd))
+  return Array.from({ length: QUESTIONS }, (_, i) => makeQuestion(i >= STAGE_QUESTIONS, rnd))
 }
 
-/** 答對的分數：0 秒 100 分，線性降到 3 秒 40 分 */
-export function speedPoints(elapsedMs: number) {
-  const t = Math.max(0, Math.min(1, elapsedMs / ANSWER_MS))
+/** 答對的分數：0 秒 100 分，線性降到當題時限 40 分 */
+export function speedPoints(elapsedMs: number, answerMs = ANSWER_MS) {
+  const t = Math.max(0, Math.min(1, elapsedMs / answerMs))
   return Math.round(MAX_POINTS - (MAX_POINTS - MIN_POINTS) * t)
 }
 
@@ -93,7 +98,7 @@ export class StroopLogic {
   index = -1
   open = false
 
-  constructor(readonly ids: string[]) {
+  constructor(readonly ids: string[], readonly answerMs = ANSWER_MS) {
     ids.forEach((id) => {
       this.totals.set(id, 0)
       this.correct.set(id, 0)
@@ -112,9 +117,9 @@ export class StroopLogic {
     const q = this.question
     if (!q || !this.open || !this.totals.has(id) || this.answers.has(id)) return 'ignored'
     if (!COLOR_IDS.includes(value as ColorId)) return 'ignored'
-    if (elapsedMs < 0) return 'ignored'
+    if (!Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs > this.answerMs) return 'ignored'
     const correct = value === q.answer
-    const points = correct ? speedPoints(elapsedMs) : WRONG_PENALTY
+    const points = correct ? speedPoints(elapsedMs, this.answerMs) : WRONG_PENALTY
     this.answers.set(id, { value: value as ColorId, elapsedMs, correct, points })
     this.totals.set(id, (this.totals.get(id) ?? 0) + points)
     if (correct) this.correct.set(id, (this.correct.get(id) ?? 0) + 1)

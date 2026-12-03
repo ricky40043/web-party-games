@@ -20,6 +20,7 @@ export interface RuntimeOptions {
   game: ResolvedGame
   roundId: string
   practice: boolean
+  options?: Readonly<Record<string, number>>
   players: RosterPlayer[]
   stage: HTMLElement
   sendToPlayers: (state: ControllerState, targets?: string[]) => void
@@ -72,6 +73,7 @@ export class GameRuntime {
       gameId: opts.game.gameId,
       roundId: opts.roundId,
       practice: opts.practice,
+      options: opts.options,
       players,
       stage: opts.stage,
       duration: opts.game.meta.duration,

@@ -1,6 +1,6 @@
 import { roundOver, sleep, tap, type Bot } from '../helpers'
 
-// 看到顏色按鈕就依 index 延遲後隨機點一個（每題只有 3 秒，延遲要短）
+// 看到顏色按鈕就依 index 延遲後隨機點一個（每題 3～5 秒，延遲要短）
 const bot: Bot = async (page, i) => {
   while (!(await roundOver(page))) {
     const ids = await page

@@ -9,7 +9,11 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import {
-  ANSWER_MS,
+  normalizeAnswerSeconds,
+  roundDurationSeconds,
+  STAGE_QUESTIONS,
+  STAGE_TRANSITION_SEC,
+  PODIUM_SEC,
   BUTTON_HEX,
   COLOR_HEX,
   COLOR_NAME,
@@ -21,9 +25,7 @@ import {
   type Question,
 } from './logic'
 
-type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
-
-const PODIUM_SEC = 3.0
+type Phase = 'wait' | 'ask' | 'reveal' | 'transition' | 'podium' | 'done'
 
 class StroopColor implements MiniGame {
   private logic!: StroopLogic
@@ -48,8 +50,9 @@ class StroopColor implements MiniGame {
   private phase: Phase = 'wait'
   private phaseAt = 0
   private askAtMs = 0
+  private pausedAtMs: number | null = null
+  private answerMs = 5000
   private podiumStartAt: number | null = null
-  private shakeTimer = 0
   private closeTimer: (() => void) | null = null
   private revealTimer: (() => void) | null = null
   private hitUntil = new Map<string, number>()
@@ -61,7 +64,10 @@ class StroopColor implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new StroopLogic(this.ctx.players.map((p) => p.id))
+    const seconds = normalizeAnswerSeconds(this.ctx.options?.answerSeconds)
+    this.answerMs = seconds * 1000
+    this.ctx.duration = roundDurationSeconds(seconds)
+    this.logic = new StroopLogic(this.ctx.players.map((p) => p.id), this.answerMs)
     this.round = makeRound(this.ctx.random)
 
     // 1. 建立 Three.js Low Poly 3D 霓虹綜藝引擎
@@ -191,21 +197,16 @@ class StroopColor implements MiniGame {
     this.setPhase('ask')
     this.resetStageForQuestion()
 
-    if (q.reverse) {
-      this.shakeTimer = 0.35
-      this.ctx.audio.beep(880, 0.15, 'square', 0.25)
-    } else {
-      this.ctx.audio.tick()
-    }
+    this.ctx.audio.tick()
 
     this.ctx.sendToPlayers({
-      prompt: q.reverse ? '⚠️ 反轉！選「字」的意思' : '這個字是什麼「顏色」？',
+      prompt: q.reverse ? '第 2 階段：選文字的意思' : '第 1 階段：選字體的顏色',
       buttons: q.buttons.map((b) => ({ id: b.id, label: COLOR_NAME[b.id], color: BUTTON_HEX[b.bg] })),
       columns: 2,
       locked: false,
     })
     this.closeTimer?.()
-    this.closeTimer = this.ctx.after(ANSWER_MS / 1000, () => this.reveal())
+    this.closeTimer = this.ctx.after(this.answerMs / 1000, () => this.reveal())
   }
 
   private reveal() {
@@ -240,7 +241,18 @@ class StroopColor implements MiniGame {
       this.revealTimer = null
       if (this.phase !== 'reveal') return
       if (this.logic.finished) this.enterPodium()
+      else if (this.logic.index === STAGE_QUESTIONS - 1) this.enterStageTwo()
       else this.nextQuestion()
+    })
+  }
+
+  private enterStageTwo() {
+    this.setPhase('transition')
+    this.ctx.audio.beep(880, 0.15, 'square', 0.25)
+    this.ctx.sendToPlayers({ prompt: '第 2 階段即將開始：改選文字的意思！', buttons: [], locked: true })
+    this.revealTimer = this.ctx.after(STAGE_TRANSITION_SEC, () => {
+      this.revealTimer = null
+      if (this.phase === 'transition') this.nextQuestion()
     })
   }
 
@@ -335,7 +347,6 @@ class StroopColor implements MiniGame {
         }
       })
 
-      if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - safeDt)
       const isReverse = !!this.logic.question?.reverse && this.phase === 'ask'
       this.stage.updateAmbient(safeDt, now)
       this.updateNeonLights(now, isReverse)
@@ -395,11 +406,9 @@ class StroopColor implements MiniGame {
   private updateStageCamera(dt: number, t: number) {
     const n = this.ctx.players.length
     const baseZ = 13.6 + Math.max(0, n - 4) * 0.55
-    const shakeX = this.shakeTimer > 0 ? Math.sin(t * 65) * 0.22 * (this.shakeTimer / 0.35) : 0
-    const shakeY = this.shakeTimer > 0 ? Math.cos(t * 55) * 0.16 * (this.shakeTimer / 0.35) : 0
     const desiredPos = new THREE.Vector3(
-      Math.sin(t * 0.45) * 0.45 + shakeX,
-      4.65 + Math.cos(t * 0.6) * 0.12 + shakeY,
+      Math.sin(t * 0.45) * 0.45,
+      4.65 + Math.cos(t * 0.6) * 0.12,
       baseZ,
     )
     const desiredLook = new THREE.Vector3(0, 3.65, -1.8)
@@ -466,12 +475,21 @@ class StroopColor implements MiniGame {
       g.restore()
     }
 
+    if (this.phase === 'transition') {
+      draw.roundRect(g, 140, 120, 1000, 480, 44, '#251442', '#fbbf24', 6)
+      draw.text(g, '第 2 階段', W / 2, 250, 100, '#fde047', 'center', 900)
+      draw.text(g, '改選「文字本身的意思」', W / 2, 385, 64, '#ffffff', 'center', 900)
+      draw.text(g, '忽略字體的顏色！', W / 2, 480, 44, '#fbbf24', 'center', 800)
+      this.stage.screenTex.needsUpdate = true
+      return
+    }
+
     if (!q) {
       // 賽前預覽畫面
       draw.roundRect(g, 190, 120, 900, 480, 44, 'rgba(15, 23, 42, 0.85)', '#38bdf8', 6)
       draw.text(g, '🎨 顏色陷阱', W / 2, 270, 108, '#fde047', 'center', 900)
-      draw.text(g, '選出字的「顏色」，小心別被字騙了！', W / 2, 410, 44, '#ffffff', 'center', 800)
-      draw.text(g, '⚠️ 出現「反轉」時改答「字的意思」', W / 2, 490, 38, '#fb923c', 'center', 800)
+      draw.text(g, '第 1 階段：選字體的顏色', W / 2, 410, 44, '#ffffff', 'center', 800)
+      draw.text(g, '第 2 階段：選文字本身的意思', W / 2, 490, 38, '#fb923c', 'center', 800)
       this.stage.screenTex.needsUpdate = true
       return
     }
@@ -483,11 +501,11 @@ class StroopColor implements MiniGame {
       g.translate(W / 2, 92)
       g.rotate(wob)
       draw.roundRect(g, -540, -48, 1080, 96, 48, '#f97316', '#fffbeb', 6)
-      draw.text(g, '⚠️ 反轉！這次回答「字」的意思', 0, 2, 54, '#ffffff', 'center', 900)
+      draw.text(g, '第 2 階段：選文字的意思', 0, 2, 54, '#ffffff', 'center', 900)
       g.restore()
     } else {
       draw.roundRect(g, 180, 44, 920, 96, 48, 'rgba(255, 255, 255, 0.95)', '#38bdf8', 5)
-      draw.text(g, '這個字是什麼「顏色」？', W / 2, 94, 56, '#1e1650', 'center', 900)
+      draw.text(g, '第 1 階段：選字體的顏色', W / 2, 94, 56, '#1e1650', 'center', 900)
     }
 
     // 3. 中央超大高對比 Stroop 字卡
@@ -501,8 +519,8 @@ class StroopColor implements MiniGame {
 
     // 4. 下方倒數進度條 / 揭曉答案
     if (this.phase === 'ask') {
-      const left = Math.max(0, ANSWER_MS / 1000 - (this.now - this.phaseAt))
-      const ratio = left / (ANSWER_MS / 1000)
+      const left = Math.max(0, this.answerMs / 1000 - (this.now - this.phaseAt))
+      const ratio = left / (this.answerMs / 1000)
       draw.roundRect(g, 240, 584, 800, 32, 16, 'rgba(255, 255, 255, 0.16)')
       draw.roundRect(
         g,
@@ -515,7 +533,7 @@ class StroopColor implements MiniGame {
       )
       draw.text(
         g,
-        `已作答 ${this.logic.answers.size} / ${this.ctx.players.length} 人`,
+        `剩 ${Math.ceil(left)} 秒・已作答 ${this.logic.answers.size} / ${this.ctx.players.length} 人`,
         W / 2,
         662,
         36,
@@ -575,12 +593,12 @@ class StroopColor implements MiniGame {
 
     // 左上角題號膠囊
     const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
-    const isRev = !!this.logic.question?.reverse && this.phase === 'ask'
+    const isRev = this.phase === 'transition' || !!this.logic.question?.reverse
     draw.roundRect(
       g,
       36,
       24,
-      isRev ? 360 : 250,
+      360,
       54,
       27,
       isRev ? 'rgba(234, 88, 12, 0.92)' : 'rgba(15, 23, 42, 0.82)',
@@ -589,8 +607,8 @@ class StroopColor implements MiniGame {
     )
     draw.text(
       g,
-      isRev ? `第 ${num}/${QUESTIONS} 題 ⚠️反轉` : `第 ${num} / ${QUESTIONS} 題`,
-      isRev ? 216 : 161,
+      this.phase === 'transition' ? '第 2 階段・準備' : `${isRev ? '第 2 階段' : '第 1 階段'}・${num}/${QUESTIONS} 題`,
+      216,
       52,
       26,
       '#ffffff',
@@ -603,17 +621,22 @@ class StroopColor implements MiniGame {
   }
 
   pause() {
+    if (this.phase === 'ask') this.pausedAtMs = this.ctx.now()
     this.ctx.audio.pauseBgm()
   }
 
   resume() {
+    if (this.pausedAtMs !== null) {
+      this.askAtMs += this.ctx.now() - this.pausedAtMs
+      this.pausedAtMs = null
+    }
     if (this.started && this.phase !== 'podium' && this.phase !== 'done') {
       this.ctx.audio.resumeBgm()
     }
   }
 
   onPlayerDisconnected() {
-    // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分，3 秒到照樣下一題
+    // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分，作答時間到照樣下一題
   }
 
   getResult() {
@@ -638,8 +661,8 @@ export default defineGame({
   thumbnail: '🎨',
   instructions: [
     '大螢幕的字會用「別的顏色」寫，例如用藍色寫「紅」',
-    '在手機上按「字的顏色」！按鈕看文字，不要被按鈕底色騙了',
-    `出現「⚠️ 反轉」時改回答字的意思；每題 3 秒，答對 100～40 分，答錯扣 ${-WRONG_PENALTY} 分`,
+    '第 1 階段（前 6 題）選字體顏色，第 2 階段（後 6 題）選文字意思',
+    `手機按鈕看文字、不看底色；每題由房主設定 3～5 秒，答對 100～40 分，答錯扣 ${-WRONG_PENALTY} 分`,
   ],
   controller: { type: 'multi-button', buttons: [], columns: 2 },
   scoring: { unit: '分' },
