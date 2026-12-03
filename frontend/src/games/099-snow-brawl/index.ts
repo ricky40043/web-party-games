@@ -237,7 +237,9 @@ class SnowBrawl implements MiniGame {
     draw.roundRect(g, 1330, 20, 560, 90, 24, 'rgba(27,42,74,0.85)')
     const s = this.logic.scores()
     const top = [...this.ctx.players].sort((a, b) => (s[b.id] ?? 0) - (s[a.id] ?? 0)).slice(0, 3)
-    draw.text(g, `第 ${Math.min(this.logic.segIndex + 1, this.logic.turns)}/${this.logic.turns} 段　🏅 ${top.map((p) => `${p.name} ${Math.round(s[p.id] ?? 0)}`).join('、')}`, 1610, 65, 24, '#fff')
+    draw.text(g, `第 ${Math.min(this.logic.segIndex + 1, this.logic.turns)}/${this.logic.turns} 段`, 1610, 47, 26, '#fff')
+    g.font = '800 24px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
+    g.fillText(`🏅 ${top.map((p) => `${p.name} ${Math.round(s[p.id] ?? 0)}`).join('、')}`, 1610, 83, 520)
 
     if (this.started && !this.logic.over && this.logic.inPrep(this.now)) {
       draw.roundRect(g, 510, 420, 900, 170, 30, 'rgba(27,42,74,0.85)')
