@@ -1,5 +1,6 @@
 import { defineGame, draw, teams, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import type { Team } from '@/sdk/teams'
+import { PaddleScene } from './scene3d'
 import { FINISH, PaddleLogic, type Stroke } from './logic'
 
 const BEAT = 1.0 // 鼓聲節拍（秒）
@@ -7,6 +8,7 @@ const BEAT = 1.0 // 鼓聲節拍（秒）
 class TeamPaddle implements MiniGame {
   private logic!: PaddleLogic
   private c!: Canvas2D
+  private scene?: PaddleScene
   private teamList: Team[] = []
   private now = 0
   private shown = new Map<string, number>() // 畫面上的船位置（平滑）
@@ -26,7 +28,9 @@ class TeamPaddle implements MiniGame {
     )
     this.logic = new PaddleLogic(this.teamList, this.ctx.duration)
     this.teamList.forEach((t) => this.shown.set(t.id, 0))
+    this.scene = new PaddleScene(this.ctx, this.teamList)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
   }
 
   start() {
@@ -89,7 +93,38 @@ class TeamPaddle implements MiniGame {
       }
       this.ctx.end()
     }
-    this.render()
+    if (this.scene?.engine.renderer) {
+      this.scene.update(dt, now, this.shown, this.swungAt, this.started)
+      this.renderHud()
+    } else this.render()
+  }
+
+  private renderHud() {
+    const { g, width, height } = this.c
+    g.clearRect(0, 0, width, height)
+    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
+    draw.text(g, '團隊划槳', 40, 46, 38, '#0f3654', 'left')
+    draw.text(g, '同隊 0.35 秒內一起揮＝齊划', 1880, 46, 28, '#0f3654', 'right')
+    this.teamList.forEach((t, i) => {
+      const b = this.logic.boats.get(t.id)!
+      const x = 42 + i * 940
+      const y = 888
+      draw.roundRect(g, x, y, 896, 146, 24, 'rgba(15,23,42,0.86)', t.color, 5)
+      draw.text(g, t.name, x + 110, y + 36, 35, t.color)
+      draw.text(g, `${Math.min(FINISH, b.distance).toFixed(1)} / ${FINISH} m`, x + 850, y + 36, 35, '#fff', 'right')
+      draw.roundRect(g, x + 26, y + 64, 844, 22, 11, '#475569')
+      const progress = Math.min(1, b.distance / FINISH)
+      if (progress > 0) draw.roundRect(g, x + 26, y + 64, Math.max(22, 844 * progress), 22, 11, t.color)
+      const last = this.lastStroke.get(t.id)
+      const fresh = last && this.now - last.at < 0.9
+      const msg = fresh ? (last.stroke.synced ? (last.stroke.ratio >= 1 ? '全員齊划！' : `齊划 ${Math.round(last.stroke.ratio * 100)}%`) : '零散…') : `齊划 ${b.strokes} 次`
+      draw.text(g, msg, x + 448, y + 114, 28, '#fff')
+    })
+    if (this.logic.isOver(this.now)) {
+      const winner = this.teamList.find(t => t.id === this.logic.winner())
+      draw.roundRect(g, 660, 460, 600, 160, 30, 'rgba(0,0,0,0.75)')
+      draw.text(g, winner ? `${winner.name} 獲勝！` : '平手！', 960, 540, 64, winner?.color ?? '#fff')
+    }
   }
 
   private render() {
@@ -237,7 +272,7 @@ class TeamPaddle implements MiniGame {
     return { scores: this.logic.scores(), teams: teams.teamMap(this.teamList), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

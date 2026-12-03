@@ -37,6 +37,10 @@ test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browse
     for (const p of players) await expect(p.getByTestId('player-game-title')).toBeVisible()
     await host.getByTestId('begin-round').click()
     await expect(host.getByTestId('countdown')).toBeVisible()
+    if (gameId === '083-team-paddle' || gameId === '084-team-tug') {
+      const canvas = host.getByTestId(gameId === '083-team-paddle' ? 'paddle-3d' : 'tug-3d')
+      await expect(canvas).toBeVisible()
+    }
     await Promise.all(players.map((p, i) => bot(p, i, host)))
     await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 120_000 }).catch(async (err) => {
       await host.screenshot({ path: `test-results/stuck-${gameId}.png` })
