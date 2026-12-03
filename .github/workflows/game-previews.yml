@@ -1,7 +1,5 @@
-name: 3D gameplay preview recordings
+name: 3D 玩法影片錄製
 on:
-  push:
-    branches: [feat/3d-game-previews, fix/p3-real-game-covers, fix/p3-five-visual-issues]
   workflow_dispatch:
 
 permissions:
@@ -9,13 +7,9 @@ permissions:
 
 jobs:
   record:
-    name: Record 3D games ${{ matrix.range }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        range: ${{ fromJSON(github.ref == 'refs/heads/fix/p3-five-visual-issues' && '["95-95","100-100","105-105","109-109","112-112"]' || github.ref == 'refs/heads/fix/p3-real-game-covers' && '["99-99","105-105","109-109"]' || '["1-36","37-58","59-82","83-97","98-112"]') }}
+    # 此標籤應只配置給可啟動 Chromium Metal 的實體 Mac。
+    runs-on: [self-hosted, macOS, game-media-gpu]
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -27,76 +21,48 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install Chromium and FFmpeg
+      - name: 安裝錄製依賴及建置前端
         working-directory: frontend
         run: |
+          command -v ffmpeg
+          command -v ffprobe
           npm ci
-          npx playwright install --with-deps chromium
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-color-emoji
-      - name: Build and start isolated game server
+          npx playwright install chromium
+          npm run build
+      - name: 依序錄製與驗收
+        env:
+          MEDIA_GL: metal
+          MEDIA_SOURCE_SHA: ${{ github.sha }}
+          MEDIA_OUTPUT_DIR: ${{ runner.temp }}/game-media-${{ github.run_id }}-${{ github.run_attempt }}
+          BASE: http://localhost:18093
+        shell: bash
         run: |
-          node scripts/gen-game-media.mjs
-          (cd frontend && npm run build)
-          mkdir -p backend/static
-          cp -a frontend/dist/. backend/static/
-          cd backend
-          go build -o /tmp/party-media-server ./cmd
-          PORT=8082 FRONTEND_URL=http://localhost:8082 /tmp/party-media-server > /tmp/party-media-server.log 2>&1 &
-          for i in $(seq 1 40); do
-            if curl -fsS http://localhost:8082/api/health; then exit 0; fi
+          mkdir -p "$MEDIA_OUTPUT_DIR"
+          run_dir=$(mktemp -d)
+          trap 'if [[ -n ${server_pid:-} ]]; then kill "$server_pid" 2>/dev/null || true; fi; rm -rf "$run_dir"' EXIT
+          (cd backend && go build -o "$run_dir/party" ./cmd)
+          ln -s "$PWD/frontend/dist" "$run_dir/static"
+          (cd "$run_dir" && PORT=18093 FRONTEND_URL="$BASE" exec ./party) > "$MEDIA_OUTPUT_DIR/server.log" 2>&1 &
+          server_pid=$!
+          for i in {1..30}; do
+            if curl -fsS "$BASE/api/health"; then break; fi
             sleep 1
           done
-          cat /tmp/party-media-server.log
-          exit 1
-      - name: Record actual games with bots
-        working-directory: frontend
-        env:
-          MEDIA_RANGE: ${{ matrix.range }}
-          MEDIA_OUTPUT_DIR: ${{ runner.temp }}/game-media
-          MEDIA_GL: swiftshader
-          FORCE: '1'
-          PLAYERS: '4'
-        run: npm run media
-      - name: Upload actual gameplay covers and verified recordings, including successful partial batches
+          curl -fsS "$BASE/api/health"
+          kill -0 "$server_pid"
+
+          cd frontend
+          GAMES=099,105,109 npm run media
+          status=0
+          for range in 1-36 37-58 59-82 83-112; do
+            MEDIA_RANGE="$range" npm run media || MEDIA_RANGE="$range" MEDIA_MODE=failed npm run media || status=1
+          done
+          node ../scripts/report-game-media.mjs > "$MEDIA_OUTPUT_DIR/驗收清單.md"
+          exit "$status"
+      - name: 上傳本次錄製結果與驗收紀錄
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: media-${{ matrix.range }}
-          path: ${{ runner.temp }}/game-media
+          name: game-media-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/game-media-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: warn
-      - name: Server log
-        if: failure()
-        run: cat /tmp/party-media-server.log || true
-  publish:
-    name: Prepare review branch with recorded assets
-    needs: record
-    if: ${{ always() && !cancelled() }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: media-*
-          merge-multiple: true
-          path: frontend/public/media
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Generate media manifest and publish review branch
-        run: |
-          node scripts/gen-game-media.mjs
-          git add frontend/public/media frontend/src/gameMedia.json
-          if git diff --cached --quiet; then
-            echo "No new recordings; nothing published" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "media: add actual gameplay covers and verified 3D previews"
-          branch="media/3d-previews-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          git push origin "HEAD:refs/heads/$branch"
-          echo "Review branch: $branch (merge only after inspection)" >> "$GITHUB_STEP_SUMMARY"
-          node --input-type=module -e 'import fs from "node:fs"; const a=Object.values(JSON.parse(fs.readFileSync("frontend/src/gameMedia.json"))); console.log("Verified 3D previews:",a.filter(x=>x.preview3D).length,"/",a.length)' >> "$GITHUB_STEP_SUMMARY"
