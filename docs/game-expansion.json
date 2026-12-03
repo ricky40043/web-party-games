@@ -2130,6 +2130,12 @@
       "gameId": "121-bomb-ring",
       "status": "in-progress",
       "research": "docs/game-research/2018-058.md"
+    },
+    {
+      "sourceId": "2021-038",
+      "gameId": "122-flashlight-stop",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-038.md"
     }
   ]
 }

@@ -2420,6 +2420,26 @@
       "mechanic": "多人圍圈同時傳多顆炸彈，下一位空手才能傳，逐輪減少，最後存活隊勝",
       "scaling": "兩隊交錯圍圈，2～8 人自動調整炸彈數",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "122-flashlight-stop",
+      "number": 122,
+      "tier": "P0",
+      "name": "極限照光挑戰",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "不同速度的機械怪獸接近，按一下照光立即停住，越近且沒撞到得分越高",
+      "scaling": "每人獨立巷道，三輪挑戰",
+      "implementationStatus": "in-progress"
     }
   ]
 }

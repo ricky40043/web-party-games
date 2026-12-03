@@ -1974,5 +1974,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "122-flashlight-stop": {
+  "thumbnail": "🔦",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
