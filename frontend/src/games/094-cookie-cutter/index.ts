@@ -16,6 +16,7 @@ import {
   type CutOutcome,
   type Pt,
 } from './logic'
+import { CookieScene } from './scene3d'
 
 type Phase = 'wait' | 'intro' | 'move' | 'cut' | 'reveal' | 'done'
 
@@ -28,6 +29,7 @@ const toScreen = (p: Pt) => ({ x: CX + (p.x - 0.5) * CR * 2, y: CY + (p.y - 0.5)
 class CookieCutter implements MiniGame {
   private logic!: CookieLogic
   private c!: Canvas2D
+  private scene?: CookieScene
   private ids: string[] = []
   private keepers: string[] = []
   private seg = -1
@@ -50,12 +52,14 @@ class CookieCutter implements MiniGame {
     this.ids = this.ctx.players.map((p) => p.id)
     this.logic = new CookieLogic(this.ids)
     this.keepers = teams.rotation(this.ids, segmentsThatFit(this.ids.length, this.ctx.duration), this.ctx.random)
-    this.c = this.ctx.createCanvas()
     for (let i = 0; i < 26; i++) {
       const a = this.ctx.random() * Math.PI * 2
       const r = Math.sqrt(this.ctx.random()) * 0.42
       this.chips.push({ x: 0.5 + Math.cos(a) * r, y: 0.5 + Math.sin(a) * r })
     }
+    this.scene = new CookieScene(this.ctx,this.chips)
+    this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -195,19 +199,21 @@ class CookieCutter implements MiniGame {
       s.x += (this.target[id].x - s.x) * k
       s.y += (this.target[id].y - s.y) * k
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,this.phase,this.logic,this.shown,this.cuts,this.last,this.dragStart,this.dragCur)
     this.render()
   }
 
   // ───────────────────────── 繪圖 ─────────────────────────
   private render() {
     const { g } = this.c
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, '#ffe3c2', '#f4b67a')
     // 桌布格紋
     g.fillStyle = 'rgba(255,90,90,0.12)'
     for (let x = 0; x < draw.W; x += 120) g.fillRect(x, 0, 60, draw.H)
     for (let y = 0; y < draw.H; y += 120) g.fillRect(0, y, draw.W, 60)
-    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-
     // 餅乾
     g.beginPath()
     g.arc(CX + 10, CY + 16, CR, 0, Math.PI * 2)
@@ -230,6 +236,8 @@ class CookieCutter implements MiniGame {
       g.ellipse(s.x, s.y, 16, 12, c.x * 6, 0, Math.PI * 2)
       g.fill()
     })
+    }
+    draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     // 已切的刀痕
     this.cuts.forEach((l, i) => this.drawChord(g, l, i === this.cuts.length - 1 && this.phase === 'reveal' ? '#fff' : '#6b3410', 10))
 
@@ -248,7 +256,8 @@ class CookieCutter implements MiniGame {
         g.fill()
       }
       g.globalAlpha = alive || justOut ? 1 : 0.35
-      draw.avatar(g, p, s.x, s.y, 30)
+      if(!active3d)draw.avatar(g, p, s.x, s.y, 30)
+      else if(alive || justOut)draw.text(g,p.name.slice(0,6),s.x,s.y+hitR+12,18,'#5a2f12')
       g.globalAlpha = 1
       if (!alive) draw.text(g, '💔', s.x + 24, s.y - 24, 34)
     }
@@ -273,7 +282,7 @@ class CookieCutter implements MiniGame {
       g.moveTo(a.x, a.y)
       g.lineTo(b.x, b.y)
       g.stroke()
-      draw.text(g, '🔪', b.x, b.y, 64)
+      if(!active3d)draw.text(g, '🔪', b.x, b.y, 64)
     }
 
     this.renderSide(g)
@@ -349,7 +358,7 @@ class CookieCutter implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

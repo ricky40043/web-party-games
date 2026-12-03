@@ -7,6 +7,7 @@ import {
   UFO_R,
   UfoCatchLogic,
 } from './logic'
+import { UfoScene } from './scene3d'
 import { PhoneNotifier } from './notifier'
 
 interface Popup {
@@ -27,6 +28,7 @@ interface Star {
 class UfoCatch implements MiniGame {
   private logic!: UfoCatchLogic
   private c!: Canvas2D
+  private scene?: UfoScene
   private phone!: PhoneNotifier
   private now = 0
   private started = false
@@ -54,7 +56,10 @@ class UfoCatch implements MiniGame {
     for (let i = 0; i < 40; i++) {
       this.stars.push({ x: this.ctx.random() * 1920, y: this.ctx.random() * 110, r: 1 + this.ctx.random() * 2.5, tw: this.ctx.random() * 6 })
     }
+    this.scene=new UfoScene(this.ctx,this.flowers)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -145,6 +150,7 @@ class UfoCatch implements MiniGame {
     }
     this.phone.flush()
     this.popups = this.popups.filter((p) => now - p.at < 1.2)
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -152,6 +158,9 @@ class UfoCatch implements MiniGame {
 
   private render() {
     const { g } = this.c
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, '#1b1650', '#3a2b8f')
     for (const s of this.stars) {
       g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(this.now * 1.5 + s.tw))
@@ -162,6 +171,7 @@ class UfoCatch implements MiniGame {
     }
     g.globalAlpha = 1
     this.drawField(g)
+    }
     this.drawBench(g)
 
     const s = this.logic.segment
@@ -169,10 +179,25 @@ class UfoCatch implements MiniGame {
     const runners = [...this.logic.runners.values()].filter((r) => r.caughtAt === null).sort((a, b) => a.y - b.y)
     for (const r of runners) {
       const p = this.ctx.player(r.id)
-      if (p) this.drawRunner(g, p, r.x, r.y, r.r)
+      if(p){
+        if(!active3d)this.drawRunner(g,p,r.x,r.y,r.r)
+        else {
+          draw.roundRect(g,r.x-54,r.y+r.r+6,108,26,13,'rgba(0,0,0,0.65)')
+          draw.text(g,p.name.slice(0,6),r.x,r.y+r.r+19,18,'#fff')
+        }
+      }
     }
     // 飛碟
-    if (s) this.drawUfo(g)
+    if(s){
+      if(!active3d)this.drawUfo(g)
+      else {
+        const u=this.logic.ufo,cd=this.logic.beamCooldown(this.now),beam=this.logic.beamActive(this.now)
+        draw.text(g,this.name(s.hunterId),u.x,u.y-152,24,'#fff')
+        const label=beam?'光束發射！':cd>0?`冷卻 ${cd.toFixed(1)}s`:'光束就緒'
+        draw.roundRect(g,u.x-74,u.y-128,148,28,12,'rgba(15,23,42,0.82)')
+        draw.text(g,label,u.x,u.y-114,20,beam?'#e8ff9e':'#fff')
+      }
+    }
 
     for (const pp of this.popups) {
       const age = (this.now - pp.at) / 1.2
@@ -392,7 +417,7 @@ class UfoCatch implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({
