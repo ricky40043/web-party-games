@@ -146,7 +146,6 @@ function createPine(x: number, z: number, s: number, trunkMat: THREE.Material, l
   }
   g.position.set(x, 0, z)
   g.scale.setScalar(s)
-  g.traverse((o) => (o.castShadow = true))
   return g
 }
 
@@ -161,7 +160,6 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), snowMat)
   ground.rotation.x = -Math.PI / 2
   ground.position.y = -0.3
-  ground.receiveShadow = true
   root.add(ground)
   const hillMat = toonMat(0xe6f0fb, 0.9)
   for (const [hx, hz, hr, hh] of [
@@ -177,52 +175,47 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
     root.add(hill)
   }
 
-  // ── 2. 冰面：深藍湖底 + 半透明亮面冰層 + 反光條紋 ──
+  // ── 2. 單層不透明冰面：把湖底色與反光條紋烘焙在同一張貼圖 ──
+  // 避免原本湖底、透明冰、七條透明反光面及外圈遮罩的多次填色。
   const rinkShape = roundedRectShape(RINK_W, RINK_D, RINK_R)
-  const lakeBed = new THREE.Mesh(new THREE.ShapeGeometry(rinkShape, 12), toonMat(0x5fb4e6, 0.5))
-  lakeBed.rotation.x = -Math.PI / 2
-  lakeBed.position.y = -0.12
-  root.add(lakeBed)
   const iceMat = new THREE.MeshStandardMaterial({
-    color: 0xd8f3ff,
-    roughness: 0.06,
-    metalness: 0.35,
-    transparent: true,
-    opacity: 0.88,
+    color: 0xccecff,
+    roughness: 0.26,
+    metalness: 0.12,
     emissive: 0x9fdcff,
     emissiveIntensity: 0.12,
   })
+  const surface = document.createElement('canvas')
+  surface.width = 512
+  surface.height = 256
+  let g: CanvasRenderingContext2D | null = null
+  try { g = surface.getContext('2d') } catch { /* 無 Canvas 時仍有冰面底色 */ }
+  if (g) {
+    const grad = g.createLinearGradient(0, 0, 0, surface.height)
+    grad.addColorStop(0, '#b8e3f9')
+    grad.addColorStop(0.55, '#ddf5ff')
+    grad.addColorStop(1, '#b7def4')
+    g.fillStyle = grad
+    g.fillRect(0, 0, surface.width, surface.height)
+    g.save()
+    g.translate(surface.width / 2, surface.height / 2)
+    g.rotate(-0.45)
+    for (let i = -4; i <= 4; i++) {
+      g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.16)'
+      g.fillRect(i * 76 - 16, -400, i % 2 === 0 ? 32 : 16, 800)
+    }
+    g.restore()
+    const texture = new THREE.CanvasTexture(surface)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.repeat.set(1 / RINK_W, 1 / RINK_D)
+    texture.offset.set(0.5, 0.5)
+    iceMat.map = texture
+    iceMat.color.setHex(0xffffff)
+  }
   const ice = new THREE.Mesh(new THREE.ShapeGeometry(rinkShape, 12), iceMat)
   ice.rotation.x = -Math.PI / 2
   ice.position.y = 0
-  ice.receiveShadow = true
   root.add(ice)
-
-  const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false })
-  const shineGeo = new THREE.PlaneGeometry(2.2, RINK_D * 1.1)
-  const shines: THREE.Mesh[] = []
-  for (let i = -3; i <= 3; i++) {
-    const m = new THREE.Mesh(shineGeo, shineMat)
-    m.rotation.x = -Math.PI / 2
-    m.rotation.z = -0.55
-    m.position.set(i * 5.3, 0.012, 0)
-    m.scale.x = i % 2 === 0 ? 1 : 0.5
-    root.add(m)
-    shines.push(m)
-  }
-  // 條紋超出冰面的部分用雪堆蓋住；再用冰面外圈遮罩避免露出
-  const maskShape = new THREE.Shape()
-  maskShape.moveTo(-40, -30)
-  maskShape.lineTo(40, -30)
-  maskShape.lineTo(40, 30)
-  maskShape.lineTo(-40, 30)
-  maskShape.lineTo(-40, -30)
-  maskShape.holes.push(roundedRectPath(RINK_W, RINK_D, RINK_R))
-  const mask = new THREE.Mesh(new THREE.ShapeGeometry(maskShape, 12), snowMat)
-  mask.rotation.x = -Math.PI / 2
-  mask.position.y = 0.02
-  mask.receiveShadow = true
-  root.add(mask)
 
   // 冰場標線
   const redLine = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.32, depthWrite: false })
@@ -262,8 +255,6 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
   const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: 0.55, bevelEnabled: false, curveSegments: 10 })
   const wall = new THREE.Mesh(wallGeo, toonMat(0xffffff, 0.4))
   wall.rotation.x = -Math.PI / 2
-  wall.castShadow = true
-  wall.receiveShadow = true
   root.add(wall)
   const railShape = roundedRectShape(RINK_W + 0.56, RINK_D + 0.56, RINK_R + 0.28)
   railShape.holes.push(roundedRectPath(RINK_W - 0.06, RINK_D - 0.06, RINK_R - 0.03))
@@ -294,8 +285,6 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
     }
   })
   mounds.count = mi
-  mounds.castShadow = true
-  mounds.receiveShadow = true
   root.add(mounds)
 
   // ── 5. 雪松、氣球柱、雪人 ──
@@ -333,11 +322,10 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
   snowman.add(body, head, nose, hat)
   snowman.position.set(-RINK_W / 2 - 3.2, 0, -RINK_D / 2 - 0.8)
   snowman.rotation.y = 0.6
-  snowman.traverse((o) => (o.castShadow = true))
   root.add(snowman)
 
   // 飄雪（Points，每幀只改座標）
-  const flakeN = 220
+  const flakeN = 120
   const flakePos = new Float32Array(flakeN * 3)
   const flakeSpd = new Float32Array(flakeN)
   for (let i = 0; i < flakeN; i++) {
@@ -363,6 +351,7 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
     MAX_MARKS,
   )
   marks.count = 0
+  marks.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
   marks.frustumCulled = false
   root.add(marks)
 
@@ -378,7 +367,6 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
   for (let i = 0; i < 3; i++) {
     const group = new THREE.Group()
     const ball = new THREE.Mesh(sbGeo, sbMat)
-    ball.castShadow = true
     for (let k = 0; k < 5; k++) {
       const d = new THREE.Mesh(dotGeo, dotMat)
       const a = k * 1.3
@@ -425,8 +413,6 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
     metalness: 0.2,
     roughness: 0.08,
     flatShading: true,
-    transparent: true,
-    opacity: 0.92,
   })
   const diamondBadge = makeBadge(`+${DIAMOND_VALUE}`, '#0284c7')
   const pool: Record<'coin' | 'diamond', PickupRig[]> = { coin: [], diamond: [] }
@@ -451,7 +437,6 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
     if (kind === 'coin') {
       const spin = new THREE.Group()
       const c = new THREE.Mesh(coinGeo, coinMat)
-      c.castShadow = true
       spin.add(c, new THREE.Mesh(emblemGeo, emblemMat))
       spin.position.y = 0.62
       lift.add(spin)
@@ -461,7 +446,6 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
       const d = new THREE.Mesh(diamondGeo, diamondMat)
       d.scale.set(1, 1.35, 1)
       d.position.y = 0.85
-      d.castShadow = true
       lift.add(d)
       spinner = d
       const badge = new THREE.Sprite(diamondBadge)
@@ -548,11 +532,7 @@ export function buildIceScene(players: RosterPlayer[]): IceSceneRefs {
       pool[rig.kind].push(rig)
     },
     updateAmbient(dt, t) {
-      // 冰面反光條紋緩慢流動
-      for (let i = 0; i < shines.length; i++) {
-        shines[i].position.x = (i - 3) * 5.3 + Math.sin(t * 0.4 + i) * 0.6
-      }
-      shineMat.opacity = 0.18 + 0.06 * Math.sin(t * 1.3)
+      // 反光圖案固定於冰面，只保留輕微明暗變化，無額外透明 pass。
       iceMat.emissiveIntensity = 0.1 + 0.04 * Math.sin(t * 0.9)
       // 飄雪
       if (dt > 0) {
