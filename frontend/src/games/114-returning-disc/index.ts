@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
-import { ExpansionRound, ball, box, cylinder, mesh, mat, clamp, power } from '@/sdk/expansion-round'
-import {DiscLogic,trajectory,FLIGHT} from './logic'
+import { ExpansionRound, box, cylinder, power } from '@/sdk/expansion-round'
+import { DiscLogic, trajectory, FLIGHT } from './logic'
 class Game extends ExpansionRound{
  private logic!:DiscLogic
  private towers:THREE.Group[]=[]

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
-import { ExpansionRound, ball, box, cylinder, mesh, mat, clamp, power } from '@/sdk/expansion-round'
-import {SwitchLogic,TURN,REVEAL} from './logic'
+import { ExpansionRound, ball, box, cylinder, mesh, mat } from '@/sdk/expansion-round'
+import { SwitchLogic } from './logic'
 const COLORS=['#ef4444','#8b5cf6','#eab308','#22c55e','#f8fafc','#38bdf8','#f97316','#ec4899','#64748b']
 const buttons=COLORS.map((color,i)=>({id:String(i),label:'開關 '+(i+1),color}))
 class Game extends ExpansionRound{

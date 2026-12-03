@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
-import { ExpansionRound, ball, box, cylinder, mesh, mat, clamp, power } from '@/sdk/expansion-round'
-import {TrikeLogic,DISTANCE} from './logic'
+import { ExpansionRound, box, mesh, mat, clamp, power } from '@/sdk/expansion-round'
+import { TrikeLogic, DISTANCE } from './logic'
 class Game extends ExpansionRound{
  private logic!:TrikeLogic
  private bikes=new Map<string,{g:THREE.Group;wheels:THREE.Group[];pedals:THREE.Group;lane:number;angle:number}>()
@@ -21,7 +21,7 @@ class Game extends ExpansionRound{
    const wheels:THREE.Group[]=[]
    for(const [x,z,r] of [[.64,0,.49],[-.65,-.46,.35],[-.65,.46,.35]]){
     const wheel=new THREE.Group();wheel.position.set(x,r,z);g.add(wheel)
-    const tire=mesh(wheel,new THREE.TorusGeometry(r-.08,.09,8,20),mat(0x1e293b))
+    mesh(wheel,new THREE.TorusGeometry(r-.08,.09,8,20),mat(0x1e293b))
     for(let k=0;k<5;k++){const spoke=box(wheel,.045,r*1.7,.055,0xcbd5e1);spoke.rotation.z=k*Math.PI/5}
     wheels.push(wheel)
    }
