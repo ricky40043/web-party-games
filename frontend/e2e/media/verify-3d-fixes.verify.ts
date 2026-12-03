@@ -59,7 +59,7 @@ for (const id of ids) {
               let t0: number | undefined
               let frames = 0
               function frame(t: number) {
-                if (document.visibilityState !== 'visible' || !c.isConnected || document.querySelector('[data-testid="next-round"]')) {
+                if (document.visibilityState !== 'visible' || !c?.isConnected || document.querySelector('[data-testid="next-round"]')) {
                   reject(new Error('測量期間頁面離開遊戲或不在前景'))
                   return
                 }
