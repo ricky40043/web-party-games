@@ -37,10 +37,10 @@ let md = `# GAME_ROADMAP
 | 里程碑 | 範圍 | 狀態 |
 |---|---|---|
 | M1 | 核心平台 + 第一批 10 款（001–010） | ${games.slice(0, 10).every((g) => g.implementationStatus === 'done') ? '✅' : '🚧'} |
-| M2 | P0 全部 36 款 | ${games.filter((g) => g.tier === 'P0').every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
-| M3 | P0 + P1 = 58 款 | ${games.filter((g) => ["P0","P1"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
-| M4 | + P2 = 82 款 | ${games.filter((g) => ["P0","P1","P2"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
-| M5 | + P3 = 112 款 | ${games.filter((g) => ["P0","P1","P2","P3"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
+| M2 | P0 全部 36 款 | ${games.slice(0,112).filter((g) => g.tier === 'P0').every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
+| M3 | P0 + P1 = 58 款 | ${games.slice(0,112).filter((g) => ["P0","P1"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
+| M4 | + P2 = 82 款 | ${games.slice(0,112).filter((g) => ["P0","P1","P2"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
+| M5 | + P3 = 112 款 | ${games.slice(0,112).filter((g) => ["P0","P1","P2","P3"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
 
 `
 for (const [tier, label] of Object.entries(tiers)) {

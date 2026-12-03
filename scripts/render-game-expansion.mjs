@@ -1,10 +1,13 @@
 // 來源候選清單獨立於遊戲執行目錄；不把未開發遊戲暴露到房間選單。
 export function renderExpansion(data) {
-  const {sources, candidates, priority, composition, sharedEngines, existingMappings = [], reviewHolds = []} = data
+  const {sources, candidates, priority, composition, sharedEngines, existingMappings = [], reviewHolds = [], implementations = []} = data
   const byId = new Map(candidates.map(r => [r.sourceId, r]))
   const ranks = new Map(priority.map(p => [p.sourceId, p.rank]))
   const existing = new Map(existingMappings.map(m => [m.sourceId, m]))
   if (existing.size !== existingMappings.length || existingMappings.some(m=>!byId.has(m.sourceId) || !m.gameId || m.sourceId===composition.sourceId)) throw Error('既有映射無效')
+  const implementationsBySource = new Map(implementations.map(m=>[m.sourceId,m]))
+  if (implementationsBySource.size !== implementations.length || new Set(implementations.map(m=>m.gameId)).size !== implementations.length || implementations.some(m=>!byId.has(m.sourceId)||existing.has(m.sourceId)||!m.gameId)) throw Error('開發映射重複或無效')
+  const implementationStatus = id => { const m = implementationsBySource.get(id); return m ? '`'+m.gameId+'` '+(m.status==='done'?'完成':'開發中，待實機驗收') : '待研究' }
   const queue = candidates.filter(r=>!existing.has(r.sourceId)&&r.sourceId!==composition.sourceId)
   const newPriority = priority.filter(p=>!existing.has(p.sourceId)&&p.sourceId!==composition.sourceId)
   const sourceLabel = id => { const r = byId.get(id); if (!r) throw Error('未知來源：' + id); return r.year + ' ' + r.name }
@@ -38,7 +41,7 @@ export function renderExpansion(data) {
     '',
     '| 新順序 | 原指定順序 | 來源 ID | 原版英文名稱 | 來源 | 手機控制初案 | 目標秒數 | 網頁改編／共用方向 | 狀態 |',
     '|---:|---:|---|---|---:|---|---|---|---|',
-    ...newPriority.map((p,i)=>{const r=byId.get(p.sourceId); return '| '+(i+1)+' | '+p.rank+' | '+r.sourceId+' | '+link(r)+' | '+r.year+' | '+p.controller+' | '+p.duration+' | '+p.proposal+' | 待研究 |'}),
+    ...newPriority.map((p,i)=>{const r=byId.get(p.sourceId); return '| '+(i+1)+' | '+p.rank+' | '+r.sourceId+' | '+link(r)+' | '+r.year+' | '+p.controller+' | '+p.duration+' | '+p.proposal+' | '+implementationStatus(p.sourceId)+' |'}),
     '',
     '### 開發里程碑與派對優先級',
     '',
@@ -56,7 +59,7 @@ export function renderExpansion(data) {
     '2. 在 docs/game-research/<sourceId>.md 分別記錄「原版玩法」與「網頁改編玩法」：來源、原版輸入、目標、計分、時間、淘汰、特殊階段、多人配置；網頁控制、2–8 人擴充、差異理由、共用引擎、候選 gameId 與去重結論。保留資料來源，不複製未授權素材。',
     '3. 重用目前 Go 房間／WebSocket、Vue 3 手機控制器、Three.js 原創角色、物理、音效、動畫及 SDK。體感在玩法說明階段完成授權與校正；倒數不送輸入。完整 3D 場景、實體模型、道具、互動、失敗／淘汰／勝利動畫，拒絕只有進度條或圖示移動的展示。',
     '4. 每款必須有邏輯測試、Bot、2–8 人測試、完整正式結算及視覺驗收。至少實測 2 與 8 人，涵蓋奇數人、分隊及輪替；檢查斷線、重連、暫停、重新開始及資源釋放。Mac 硬體 GPU 驗收 8 人目標 60 FPS，保留倒數、遊玩、結算截圖；有效 FPS 驗證的實拍封面與玩法影片。SwiftShader 不作 Metal FPS 證據。',
-    '5. 新遊戲完成才加入 backend/internal/catalog/games.json（原創中文名稱、原創素材；不得使用任天堂原始角色、模型、商標、音效、關卡或其他未授權素材），更新 roadmap 及 media manifest。執行 Vitest、vue-tsc、build、Go race；提交一款一個 commit。只有實際遊玩及人工視覺驗收皆完成才標 done。',
+    '5. 開發中模組可加入 backend/internal/catalog/games.json 並標 in-progress（僅供編譯及隔離測試，不開放正式選單）；實機與視覺驗收完成後才標 done（原創中文名稱、原創素材；不得使用任天堂原始角色、模型、商標、音效、關卡或其他未授權素材），更新 roadmap 及 media manifest。執行 Vitest、vue-tsc、build、Go race；提交一款一個 commit。只有實際遊玩及人工視覺驗收皆完成才標 done。',
     '6. 擴充前移除或參數化測試、錄製及工具中硬編碼的 112 款數量或編號範圍，保留 001–112 的既有相容性；候選清單不可直接當作已實作 registry。',
     '',
     '### 去重後的新開發隊列',

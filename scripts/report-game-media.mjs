@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dir = resolve(process.env.MEDIA_OUTPUT_DIR || join(root, 'frontend/public/media'))
-const { games: entries } = JSON.parse(readFileSync(join(root, 'backend/internal/catalog/games.json'), 'utf8'))
+const { games } = JSON.parse(readFileSync(join(root, 'backend/internal/catalog/games.json'), 'utf8'))
+const entries = games.filter(g => g.implementationStatus === 'done')
 const manifest = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8'))
 
 function load(id, suffix = '') {
@@ -79,7 +80,7 @@ function coversFileMatches(cover, id, bytes) {
 }
 
 const count = entries.length
-const mismatches = lines.length !== 112 || (!process.env.MEDIA_OUTPUT_DIR && entries.some(({ gameId: id }) => {
+const mismatches = lines.length !== count || (!process.env.MEDIA_OUTPUT_DIR && entries.some(({ gameId: id }) => {
   const formats = ['mp4', 'webm'].filter(format => size(`previews/${id}.${format}`) > 0)
   return !manifest[id]?.is3D || manifest[id].cover !== Boolean(size(`covers/${id}.jpg`)) ||
     manifest[id].preview !== Boolean(formats.length) ||
@@ -103,4 +104,4 @@ console.log(`# 遊戲素材驗收清單
 |---|---|---|---:|---:|---:|---:|---|---|
 ${lines.join('\n')}`)
 
-if (process.argv.includes('--require-complete') && (passed !== 112 || mismatches)) process.exitCode = 1
+if (process.argv.includes('--require-complete') && (passed !== count || mismatches)) process.exitCode = 1

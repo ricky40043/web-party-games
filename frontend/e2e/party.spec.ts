@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
@@ -13,7 +13,10 @@ const allBots = readdirSync(botDir)
   .filter((f) => f.endsWith('.ts'))
   .map((f) => f.replace(/\.ts$/, ''))
   .sort()
-const games = (process.env.GAMES?.split(',') ?? allBots).filter((g) => existsSync(join(botDir, `${g}.ts`)))
+const catalog = JSON.parse(readFileSync(join(botDir, '../../../backend/internal/catalog/games.json'), 'utf8')) as { games: { gameId: string; implementationStatus: string }[] }
+const playable = new Set(catalog.games.filter(g => g.implementationStatus === 'done').map(g => g.gameId))
+const games = process.env.GAMES?.split(',').map(id => id.trim()) ?? allBots.filter(id => playable.has(id))
+if (!games.length || games.some(id => !playable.has(id) || !existsSync(join(botDir, `${id}.ts`)))) throw new Error('E2E 必須指定已開放且有 Bot 的遊戲；開發中遊戲請用隔離測試建置')
 const N = Number(process.env.PLAYERS ?? 8)
 
 test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browser }) => {
