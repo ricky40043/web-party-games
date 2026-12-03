@@ -2240,6 +2240,26 @@
       "mechanic": "分段接力爬山，每段不同操作",
       "scaling": "自動分隊",
       "implementationStatus": "done"
+    },
+    {
+      "gameId": "113-tower-smash",
+      "number": 113,
+      "tier": "P0",
+      "name": "積木塔粉碎賽",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 25,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "連打揮槌，每五擊移除一節，率先清空積木塔者勝",
+      "scaling": "每人一座塔，5～8 人雙排工作台",
+      "implementationStatus": "in-progress"
     }
   ]
 }

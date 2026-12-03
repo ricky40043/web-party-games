@@ -2075,5 +2075,13 @@
       ],
       "reason": "已查原版有賽道／合成輪廓／多人分工／掉落尖刺／旋轉盤抓取／跳火球／找異類／三次受擊等差異；先完成逐款差異研究，再決定規則變體或新模組，不以近似名稱直接刪除。"
     }
+  ],
+  "implementations": [
+    {
+      "sourceId": "2021-049",
+      "gameId": "113-tower-smash",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-049.md"
+    }
   ]
 }
