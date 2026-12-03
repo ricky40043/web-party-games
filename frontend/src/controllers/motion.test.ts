@@ -58,6 +58,14 @@ describe('ShakeDetector', () => {
     expect(n).toBeLessThanOrEqual(20)
   })
 
+  it('清除準備階段的搖晃樣本，不會把倒數前動作算入正式遊戲', () => {
+    const d = new ShakeDetector()
+    d.push(sample(0, 20))
+    d.push(sample(40, -20))
+    d.reset()
+    expect(d.push(sample(80, 20))).toBeNull()
+  })
+
   it('單向推動不算搖晃', () => {
     const d = new ShakeDetector()
     let n = 0

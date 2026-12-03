@@ -100,6 +100,11 @@ export function dominantDir(v: { x: number; y: number; z: number }): SwingDir {
  * 每次觸發後 cooldown，連續搖晃會以固定節奏發出事件，力道依窗內平均強度。
  */
 export class ShakeDetector {
+  reset() {
+    this.peaks = []
+    this.lastFire = -Infinity
+  }
+
   private peaks: { t: number; sign: number; mag: number }[] = []
   private lastFire = -Infinity
 
@@ -171,19 +176,15 @@ export function motionSupport(): MotionSupport {
 }
 
 /** iOS：必須在使用者點擊的同一個呼叫堆疊裡呼叫 */
-export async function requestMotionPermission(): Promise<boolean> {
+export async function requestMotionPermission(needsOrientation = true): Promise<boolean> {
   try {
     const DM = (window as any).DeviceMotionEvent
     const DO = (window as any).DeviceOrientationEvent
-    if (DM && typeof DM.requestPermission === 'function') {
-      const r = await DM.requestPermission()
-      if (r !== 'granted') return false
-    }
-    if (DO && typeof DO.requestPermission === 'function') {
-      const r = await DO.requestPermission()
-      if (r !== 'granted') return false
-    }
-    return true
+    const requests: Promise<string>[] = []
+    // 兩個權限方法都在同一次使用者點擊內呼叫；不要等待第一個對話框關閉才要求第二個。
+    if (DM && typeof DM.requestPermission === 'function') requests.push(DM.requestPermission())
+    if (needsOrientation && DO && typeof DO.requestPermission === 'function') requests.push(DO.requestPermission())
+    return (await Promise.all(requests)).every(r => r === 'granted')
   } catch {
     return false
   }
@@ -203,18 +204,19 @@ export function subscribeMotion(
   const gz = new LowPass(0.1)
   let got = false
   const motion = (e: DeviceMotionEvent) => {
-    got = true
     const a = e.acceleration
-    if (a && a.x !== null && a.y !== null && a.z !== null) {
+    if (a && a.x !== null && a.y !== null && a.z !== null && [a.x,a.y,a.z].every(Number.isFinite)) {
+      got = true
       onSample({ x: a.x, y: a.y, z: a.z, t: e.timeStamp || performance.now() })
       return
     }
     const g = e.accelerationIncludingGravity
-    if (!g || g.x === null || g.y === null || g.z === null) return
+    if (!g || g.x === null || g.y === null || g.z === null || ![g.x,g.y,g.z].every(Number.isFinite)) return
+    got = true
     onSample({ x: g.x - gx.push(g.x), y: g.y - gy.push(g.y), z: g.z - gz.push(g.z), t: e.timeStamp || performance.now() })
   }
   const orient = (e: DeviceOrientationEvent) => {
-    if (e.beta === null || e.gamma === null) return
+    if (e.beta === null || e.gamma === null || !Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return
     got = true
     onOrientation?.(e.beta, e.gamma)
   }

@@ -16,12 +16,20 @@ const round = computed(() => room.round)
 const game = shallowRef<ResolvedGame | null>(null)
 const sender = shallowRef<InputSender | null>(null)
 const inRoster = computed(() => Boolean(round.value?.roster?.includes(room.playerId)))
+// 說明階段後端尚未建立 roster；在場玩家可以先準備體感，但不能送遊戲輸入。
+const preparing = computed(() => round.value?.phase === 'instructions' && Boolean(room.me?.connected))
+const motionGame = computed(() => ['shake', 'swing', 'tilt'].includes(game.value?.controller.type ?? ''))
+const showController = computed(() => Boolean(game.value && round.value && ((preparing.value && motionGame.value) || (inRoster.value && ['instructions', 'countdown', 'playing', 'paused'].includes(round.value.phase)))))
 const countdown = ref(0)
 
 watch(
   () => round.value?.gameId,
-  async (id) => {
-    game.value = id ? await loadGame(id).catch(() => null) : null
+  async (id, _, onCleanup) => {
+    let current = true
+    onCleanup(() => { current = false })
+    game.value = null
+    const def = id ? await loadGame(id).catch(() => null) : null
+    if (current) game.value = def
   },
   { immediate: true },
 )
@@ -59,26 +67,30 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative h-full">
-    <!-- 同一款遊戲期間保留同一個控制器實例（例如體感權限在說明階段就能先開） -->
+    <div class="flex h-full flex-col">
+      <div v-if="round?.phase === 'instructions'" class="shrink-0 bg-[#1b1340] px-4 py-3 text-center">
+        <div class="text-sm text-party-300">請看大螢幕</div>
+        <div class="text-2xl font-black" data-testid="player-game-title">{{ game?.thumbnail }} {{ meta?.name }}</div>
+        <ol class="mt-2 max-h-[20dvh] space-y-1 overflow-y-auto text-sm text-white/80">
+          <li v-for="(s, i) in game?.instructions ?? []" :key="i">{{ i + 1 }}. {{ s }}</li>
+        </ol>
+        <p v-if="motionGame && preparing" data-testid="motion-preparation" class="mt-2 rounded-xl bg-emerald-400/15 px-3 py-2 text-sm font-bold text-emerald-100">請先啟用體感，或選擇按鍵操作。倒數結束即可直接遊玩。</p>
+      </div>
+      <div class="min-h-0 flex-1">
+    <!-- 同一款遊戲從說明到正式開始保留同一個控制器，避免再次要求權限。 -->
     <ControllerPanel
-      v-if="game && inRoster && round && ['instructions', 'countdown', 'playing', 'paused'].includes(round.phase)"
+      v-if="showController && game && round"
       :key="round.gameId"
       :config="game.controller"
       :state="room.controllerState"
       :sender="sender"
       :disabled="!playing"
     />
+      </div>
+    </div>
 
     <div v-if="round && !inRoster && round.phase !== 'instructions'" class="absolute inset-0 grid place-items-center p-8 text-center text-xl">
       👀 這一款你先觀戰，下一款就能加入
-    </div>
-
-    <div v-if="round?.phase === 'instructions'" class="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#1b1340] via-[#1b1340]/90 to-transparent p-4 pb-10 text-center">
-      <div class="text-sm text-party-300">請看大螢幕</div>
-      <div class="text-2xl font-black" data-testid="player-game-title">{{ game?.thumbnail }} {{ meta?.name }}</div>
-      <ol class="mt-2 space-y-1 text-sm text-white/80">
-        <li v-for="(s, i) in game?.instructions ?? []" :key="i">{{ i + 1 }}. {{ s }}</li>
-      </ol>
     </div>
 
     <div v-if="round?.phase === 'countdown'" class="absolute inset-0 grid place-items-center bg-black/40">

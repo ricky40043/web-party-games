@@ -34,6 +34,7 @@ function recalibrate() {
 <template>
   <MotionGate
     :active="gate.active.value"
+    :pending="gate.pending.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
     :can-use-motion="gate.support === 'ok' || gate.support === 'needs-permission'"
@@ -49,6 +50,7 @@ function recalibrate() {
           :style="{ transform: `translate(calc(-50% + ${tilt.x * 150}%), calc(-50% + ${tilt.y * 150}%))` }"
         />
       </div>
+      <p v-if="blocked" class="text-sm font-bold text-emerald-200">體感已啟用，等待開始</p>
       <button data-testid="calibrate" class="btn-ghost" @click="recalibrate">以目前姿勢為水平（校正）</button>
     </div>
     <template #fallback>

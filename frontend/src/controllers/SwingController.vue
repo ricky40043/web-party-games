@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import MotionGate from './MotionGate.vue'
@@ -10,10 +10,12 @@ const props = defineProps<{ config: ControllerConfig; state: ControllerState; se
 const detector = new SwingDetector()
 const lastPower = ref(0)
 const blocked = computed(() => props.disabled || Boolean(props.state.locked))
+watch(blocked, () => detector.reset(), { flush: 'sync' })
 
 function onSample(s: MotionSample) {
+  if (blocked.value || !props.sender) return
   const ev = detector.push(s)
-  if (!ev || blocked.value || !props.sender) return
+  if (!ev) return
   const want = props.config.swingDirection ?? 'any'
   if (want !== 'any' && ev.dir !== want && !(want === 'down' && ev.dir === 'forward') && !(want === 'up' && ev.dir === 'back')) return
   props.sender.discrete('swing', { dir: ev.dir, power: Math.round(ev.power * 100) / 100 })
@@ -42,6 +44,7 @@ function holdUp() {
   if (!charging.value) return
   charging.value = false
   cancelAnimationFrame(raf)
+  if (blocked.value) { charge.value = 0; return }
   const power = Math.max(0.05, charge.value)
   const dir = props.config.swingDirection === 'up' ? 'up' : 'down'
   props.sender?.discrete('swing', { dir, power: Math.round(power * 100) / 100, fallback: true })
@@ -55,6 +58,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 <template>
   <MotionGate
     :active="gate.active.value"
+    :pending="gate.pending.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
     :can-use-motion="gate.support === 'ok' || gate.support === 'needs-permission'"
@@ -65,7 +69,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   >
     <div class="flex h-full flex-col items-center justify-center gap-6 text-center">
       <div class="text-8xl" :class="blocked ? 'opacity-40' : 'animate-swing'">🔨</div>
-      <p class="text-2xl font-black">{{ blocked ? '等一下…' : config.swingDirection === 'up' ? '往上揮！' : '用力揮下去！' }}</p>
+      <p class="text-2xl font-black">{{ blocked ? '體感已啟用，等待開始' : config.swingDirection === 'up' ? '往上揮！' : '用力揮下去！' }}</p>
       <div class="h-4 w-64 overflow-hidden rounded-full bg-white/15">
         <div class="h-full bg-party-400 transition-all" :style="{ width: `${lastPower * 100}%` }" />
       </div>
