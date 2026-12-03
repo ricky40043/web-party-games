@@ -31,6 +31,7 @@ const notes = value => String(value ?? '—').split('\n')[0].replace(/\|/g, '／
 const hardware = new Set()
 const revisions = new Set()
 const lowFps = []
+const oversized = []
 let passed = 0
 let failed = 0
 let covers = 0
@@ -64,10 +65,12 @@ const lines = entries.map(({ gameId: id }) => {
   if (verified) { passed++; qualifiedFps += fps }
   else if (attempt) failed++
   if (!mp4Size && !webmSize) missing++
+  if (mp4Size > 2_000_000) oversized.push(id)
   if (clips.some(clip => clip.dynamicSeconds > 0 && clip.effectiveFps < 27)) lowFps.push(id)
   const video = verified ? 'MP4／WebM' : mp4Size || webmSize ? '既有素材' : '缺少'
   const result = verified ? '通過自動驗收' : attempt ? '重錄未通過' : '待新版驗收'
-  return `| ${id} | ${coverVerified ? '新版 JPG' : coverSize ? '既有 JPG' : '缺少'} | ${video} | ${number(fps)} | ${number(proof?.mp4?.outputFps, 0)} | ${number(proof?.mp4?.seconds, 2)} | ${mp4Size || webmSize ? number((mp4Size || webmSize) / 1e6, 2) : '—'} | ${result} | ${notes(attempt?.failureReason)} |`
+  const issue = attempt?.failureReason ?? (mp4Size > 2_000_000 ? 'MP4 超過 2 MB 目標' : null)
+  return `| ${id} | ${coverVerified ? '新版 JPG' : coverSize ? '既有 JPG' : '缺少'} | ${video} | ${number(fps)} | ${number(proof?.mp4?.outputFps, 0)} | ${number(proof?.mp4?.seconds, 2)} | ${mp4Size || webmSize ? number((mp4Size || webmSize) / 1e6, 2) : '—'} | ${result} | ${notes(issue)} |`
 })
 
 function coversFileMatches(cover, id, bytes) {
@@ -76,9 +79,12 @@ function coversFileMatches(cover, id, bytes) {
 }
 
 const count = entries.length
-const mismatches = lines.length !== 112 || entries.some(({ gameId: id }) =>
-  !manifest[id]?.is3D || manifest[id].cover !== Boolean(size(`covers/${id}.jpg`)) ||
-  manifest[id].preview !== Boolean(size(`previews/${id}.mp4`) || size(`previews/${id}.webm`)))
+const mismatches = lines.length !== 112 || (!process.env.MEDIA_OUTPUT_DIR && entries.some(({ gameId: id }) => {
+  const formats = ['mp4', 'webm'].filter(format => size(`previews/${id}.${format}`) > 0)
+  return !manifest[id]?.is3D || manifest[id].cover !== Boolean(size(`covers/${id}.jpg`)) ||
+    manifest[id].preview !== Boolean(formats.length) ||
+    JSON.stringify(manifest[id].formats) !== JSON.stringify(formats)
+}))
 console.log(`# 遊戲素材驗收清單
 
 - 遊戲 ${count} 款。新版封面 ${covers} 張，自動驗收通過 ${passed} 支，嘗試後未通過 ${failed} 支，待錄製或驗收 ${count - passed - failed} 支。
@@ -86,6 +92,7 @@ console.log(`# 遊戲素材驗收清單
 - 低於 27 有效 FPS 的遊戲 ${lowFps.join('、') || '無已測得案例'}。
 - 硬體 GPU ${[...hardware].join('、') || '尚無錄製資料'}。
 - 通過自動驗收的影片，平均有效 FPS ${number(passed ? qualifiedFps / passed : null)}。
+- MP4 超過 2 MB 目標共 ${oversized.length} 支，見表格問題欄。
 - 封面與影片檔案合計 ${number(materialBytes / 1e6, 2)} MB。
 - 錄製來源 Git SHA ${[...revisions].map(sha => '\x60' + sha + '\x60').join('、') || '尚無錄製資料'}。
 - 素材與清單 ${mismatches ? '有差異' : '一致'}。

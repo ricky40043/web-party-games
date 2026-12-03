@@ -57,7 +57,7 @@ jobs:
           for range in 1-36 37-58 59-82 83-112; do
             MEDIA_RANGE="$range" npm run media || MEDIA_RANGE="$range" MEDIA_MODE=failed npm run media || status=1
           done
-          node ../scripts/report-game-media.mjs > "$MEDIA_OUTPUT_DIR/驗收清單.md"
+          node ../scripts/report-game-media.mjs --require-complete > "$MEDIA_OUTPUT_DIR/驗收清單.md" || status=1
           exit "$status"
       - name: 上傳本次錄製結果與驗收紀錄
         if: always()
