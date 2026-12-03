@@ -26,6 +26,7 @@ import {
   type CastlePlayer,
   type Stage,
 } from './logic'
+import { CastleScene } from './scene3d'
 
 const SEND_GAP_MS = 320
 
@@ -69,6 +70,7 @@ const STAGE_PROMPTS: Record<Stage, string> = {
 class CastleCrashGame implements MiniGame {
   private logic!: CastleCrashLogic
   private c!: Canvas2D
+  private scene?: CastleScene
   private now = 0
   private started = false
   private endCalled = false
@@ -87,7 +89,9 @@ class CastleCrashGame implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene=new CastleScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -476,12 +480,14 @@ class CastleCrashGame implements MiniGame {
       this.ctx.end()
     }
 
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
   private render() {
     const { g } = this.c
     const t = this.now
+    if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
 
     g.save()
     if (this.shake > 0.25) {
@@ -564,6 +570,8 @@ class CastleCrashGame implements MiniGame {
   }
 
   private renderStage1(g: CanvasRenderingContext2D, t: number) {
+    const active3d=!!this.scene?.engine.renderer
+    if(!active3d){
     // 黃昏城堡外景背景
     draw.clear(g, '#2e215c', '#1a1536')
 
@@ -596,6 +604,7 @@ class CastleCrashGame implements MiniGame {
       g.stroke()
     }
 
+    }
     // 發光攻城槌區域
     const pulse = 0.22 + 0.12 * Math.sin(t * 5)
     draw.roundRect(
@@ -612,6 +621,7 @@ class CastleCrashGame implements MiniGame {
     draw.text(g, '按「動作」合力撞門！', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + 34, 26, '#fff3b0')
     draw.text(g, '同時間一起按 ×1.5 / ×2.2 合擊', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + RAM_ZONE.h - 28, 22, '#ffd23f')
 
+    if(!active3d){
     // 攻城槌主體（撞擊時向右猛衝）
     const swingOffset = Math.sin(this.logic.ramSwing * Math.PI) * 95
     const ramX = RAM_ZONE.x + 70 + swingOffset
@@ -663,6 +673,7 @@ class CastleCrashGame implements MiniGame {
       }
       g.stroke()
     }
+    }
     draw.text(g, '🏰 城門', GATE_X + 90, 325, 30, '#ffd23f')
 
     // 滾油 / 石塊紅圈預警
@@ -689,6 +700,8 @@ class CastleCrashGame implements MiniGame {
   }
 
   private renderStage2(g: CanvasRenderingContext2D, t: number) {
+    const active3d=!!this.scene?.engine.renderer
+    if(!active3d){
     // 夕陽高空城牆背景
     draw.clear(g, '#1f365c', '#182442')
 
@@ -720,6 +733,7 @@ class CastleCrashGame implements MiniGame {
     for (let y = 240; y < 930; y += 105) {
       draw.roundRect(g, STAGE2_BOUNDS.right + 28, y - 16, 28, 32, 6, '#0f172a', '#ff5ca8', 2.5)
     }
+    }
     draw.text(g, '🏹 箭塔', STAGE2_BOUNDS.right + 98, 210, 26, '#ff9eb8')
 
     // 金色鑰匙
@@ -738,12 +752,12 @@ class CastleCrashGame implements MiniGame {
       g.beginPath()
       g.arc(0, 0, k.r + 4, 0, Math.PI * 2)
       g.stroke()
-      draw.text(g, '🔑', 0, 2, 38, '#fff')
+      if(!active3d)draw.text(g, '🔑', 0, 2, 38, '#fff')
       g.restore()
     }
 
     // 橫向飛箭
-    for (const a of this.logic.arrows) {
+    for (const a of active3d?[]:this.logic.arrows) {
       g.save()
       g.translate(a.x, a.y)
       // 速度尾光
@@ -784,6 +798,8 @@ class CastleCrashGame implements MiniGame {
   }
 
   private renderStage3(g: CanvasRenderingContext2D, t: number) {
+    const active3d=!!this.scene?.engine.renderer
+    if(!active3d){
     // 暗紫王座大殿背景
     draw.clear(g, '#291042', '#120821')
 
@@ -811,8 +827,9 @@ class CastleCrashGame implements MiniGame {
     // 繪製原創「暗影鎧甲魔王」
     this.drawDarkArmorBoss(g, this.logic.bossX, BOSS_Y, t)
 
+    }
     // 火球彈幕
-    for (const f of this.logic.fireballs) {
+    for (const f of active3d?[]:this.logic.fireballs) {
       g.save()
       g.translate(f.x, f.y)
       const glow = g.createRadialGradient(0, 0, 4, 0, 0, f.r + 14)
@@ -983,6 +1000,7 @@ class CastleCrashGame implements MiniGame {
       }
     }
 
+    if(!this.scene?.engine.renderer){
     // 炸彈本體
     g.fillStyle = '#1e293b'
     g.strokeStyle = '#ffffff'
@@ -992,7 +1010,7 @@ class CastleCrashGame implements MiniGame {
     g.fill()
     g.stroke()
     draw.text(g, '💣', 0, 2, 34, '#fff')
-
+    }
     g.restore()
   }
 
@@ -1028,7 +1046,7 @@ class CastleCrashGame implements MiniGame {
     g.fill()
 
     // 頭像本體
-    draw.avatar(g, rp, x, y, PLAYER_R)
+    if(!this.scene?.engine.renderer)draw.avatar(g, rp, x, y, PLAYER_R)
 
     // 名字小標籤
     draw.text(g, rp.name.slice(0, 5), x, y + PLAYER_R + 18, 20, '#ffffff')
@@ -1134,6 +1152,7 @@ class CastleCrashGame implements MiniGame {
   }
 
   destroy() {
+    this.scene?.dispose()
     this.particles = []
     this.rings = []
     this.popups = []
