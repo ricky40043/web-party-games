@@ -14,6 +14,7 @@ import {
   type RoundOutcome,
   type Side,
 } from './logic'
+import { SunsetScene } from './scene3d'
 
 type Phase = 'wait' | 'intro' | 'aim' | 'reveal' | 'done'
 
@@ -27,6 +28,7 @@ const FIELD_Y = 640
 class SunsetStandoff implements MiniGame {
   private logic!: StandoffLogic
   private c!: Canvas2D
+  private scene?: SunsetScene
   private ids: string[] = []
   private keepers: string[] = []
   private seg = -1
@@ -48,7 +50,9 @@ class SunsetStandoff implements MiniGame {
     this.ids = this.ctx.players.map((p) => p.id)
     this.logic = new StandoffLogic(this.ids)
     this.keepers = teams.rotation(this.ids, segmentsThatFit(this.ids.length, this.ctx.duration), this.ctx.random)
+    this.scene = new SunsetScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
   }
 
   start() {
@@ -149,18 +153,23 @@ class SunsetStandoff implements MiniGame {
     this.ctx.end()
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (this.phase !== 'wait' && !this.finished) {
       if (now >= this.ctx.duration) this.finish()
       else if (now >= this.phaseEnd) this.advance()
     }
-    this.render()
+    const cross=this.phase==='aim'?this.crossPos():0
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.phase,this.keeper,this.phase==='aim'?zoneOf(cross):-1,this.last,this.revealAt)
+    this.render(cross)
   }
 
   // ───────────────────────── 繪圖 ─────────────────────────
-  private render() {
+  private render(cross: number) {
     const { g } = this.c
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, '#ff7b54', '#ffd56b')
     // 夕陽
     const sun = g.createRadialGradient(960, 520, 40, 960, 520, 260)
@@ -176,34 +185,40 @@ class SunsetStandoff implements MiniGame {
     g.fillStyle = '#c4773a'
     for (let x = 0; x < draw.W; x += 160) g.fillRect(x + ((x / 160) % 2) * 60, 700 + ((x / 160) % 3) * 90, 70, 10)
 
+    }
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     this.renderScores(g)
 
     // 三個掩體區
-    const aimZone = this.phase === 'aim' ? zoneOf(this.crossPos()) : -1
+    const aimZone = this.phase === 'aim' ? zoneOf(cross) : -1
     for (let z = 0; z < 3; z++) {
       const x = ZONE_X[z]
       const hot = z === aimZone || (this.phase === 'reveal' && this.last?.throwSide === z)
+      if(!active3d){
       draw.roundRect(g, x - ZONE_W / 2 + 10, 420, ZONE_W - 20, 400, 30, hot ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.14)', 'rgba(255,255,255,0.5)', 4)
       g.font = '170px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       g.fillText(COVER[z], x, 560)
+      }
       draw.text(g, SIDE_NAMES[z], x, 790, 40, '#5a2a00')
     }
 
-    if (this.phase === 'reveal' && this.last) this.renderReveal(g, this.last)
+    if (this.phase === 'reveal' && this.last) {
+      if(!active3d)this.renderReveal(g, this.last)
+      else if(this.now-this.revealAt>=0.5)draw.text(g,this.last.wet.length?`命中 ${this.last.wet.length} 人！`:'撲空！',ZONE_X[this.last.throwSide],450,52,'#08306b')
+    }
 
     // 守門員
     const kp = this.keeper ? this.ctx.player(this.keeper) : undefined
     if (kp && this.phase !== 'done') {
-      draw.avatar(g, kp, 960, 960, 54)
+      if(!active3d)draw.avatar(g, kp, 960, 960, 54)
       draw.text(g, `守門員 ${kp.name} 🎈`, 1040, 960, 40, '#3a1500', 'left')
       draw.text(g, `第 ${this.seg + 1}/${this.keepers.length} 段・第 ${Math.min(this.round + 1, ROUNDS_PER_SEGMENT)}/${ROUNDS_PER_SEGMENT} 輪`, 40, 960, 34, '#3a1500', 'left')
     }
 
     if (this.phase === 'aim') {
-      const x = draw.lerp(SWEEP_LEFT, SWEEP_RIGHT, this.crossPos())
+      const x = draw.lerp(SWEEP_LEFT, SWEEP_RIGHT, cross)
       g.strokeStyle = '#e0002a'
       g.lineWidth = 8
       g.beginPath()
@@ -286,7 +301,7 @@ class SunsetStandoff implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

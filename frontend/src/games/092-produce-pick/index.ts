@@ -1,5 +1,6 @@
 import { defineGame, draw, teams, type Canvas2D, type ControllerButton, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { KINDS, makeOrders, orderText, ProducePickLogic, ROT_PENALTY, type Garden } from './logic'
+import { ProduceScene } from './scene3d'
 
 /** 同一支手機 300ms 內最多送一次，太快就合併延後送 */
 class PhoneSender {
@@ -37,6 +38,7 @@ interface Fx {
 class ProducePick implements MiniGame {
   private logic!: ProducePickLogic
   private c!: Canvas2D
+  private scene?: ProduceScene
   private now = 0
   private phone!: PhoneSender
   private fx: Fx[] = []
@@ -51,7 +53,9 @@ class ProducePick implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene = new ProduceScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
     this.phone = new PhoneSender(this.ctx)
   }
 
@@ -91,13 +95,14 @@ class ProducePick implements MiniGame {
     g.team.members.forEach((m) => this.sendPlayer(m))
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (!this.ended && this.logic.isOver(now)) {
       this.ended = true
       this.ctx.sendToPlayers({ prompt: '收工！', locked: true })
       this.ctx.end()
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic,this.fx)
     this.render()
   }
 
@@ -105,7 +110,9 @@ class ProducePick implements MiniGame {
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#9be7ff', '#bdf5a0')
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#9be7ff', '#bdf5a0')
     // 太陽與雲
     g.beginPath()
     g.arc(1800, 140, 70, 0, Math.PI * 2)
@@ -119,20 +126,22 @@ class ProducePick implements MiniGame {
     draw.text(g, '🧺 果菜採收', 40, 48, 40, '#2a5a1a', 'left')
     const gs = this.logic.gardens
     const w = 900
-    gs.forEach((garden, i) => this.drawGarden(g, garden, 40 + i * 940, 100, w, 960))
+    gs.forEach((garden, i) => this.drawGarden(g, garden, 40 + i * 940, 100, w, 960, active3d))
   }
 
-  private drawGarden(g: CanvasRenderingContext2D, gd: Garden, x: number, y: number, w: number, h: number) {
+  private drawGarden(g: CanvasRenderingContext2D, gd: Garden, x: number, y: number, w: number, h: number, active3d: boolean) {
     const cx = x + w / 2
-    draw.roundRect(g, x, y, w, h, 32, 'rgba(255,255,255,0.35)', gd.team.color, 6)
+    draw.roundRect(g, x, y, w, h, 32, active3d ? undefined : 'rgba(255,255,255,0.35)', gd.team.color, 6)
     draw.roundRect(g, x, y, w, 76, 32, gd.team.color)
     draw.text(g, gd.team.name, x + 30, y + 38, 40, '#fff', 'left')
     draw.text(g, `🚚 出貨 ${gd.shipped}`, x + w - 30, y + 38, 38, '#fff', 'right')
 
     // 訂單板
     const need = this.logic.need(gd)
-    draw.roundRect(g, x + 40, y + 100, w - 80, 220, 24, '#7a4a2a', '#4a2a12', 6)
-    draw.roundRect(g, x + 56, y + 116, w - 112, 188, 16, '#fff8e6')
+    if(!active3d){
+      draw.roundRect(g, x + 40, y + 100, w - 80, 220, 24, '#7a4a2a', '#4a2a12', 6)
+      draw.roundRect(g, x + 56, y + 116, w - 112, 188, 16, '#fff8e6')
+    }
     draw.text(g, `訂單 #${gd.order + 1}　需要`, cx, y + 150, 32, '#7a4a2a')
     const kinds = [0, 1, 2].filter((k) => need[k] > 0)
     const slotW = (w - 160) / kinds.length
@@ -143,7 +152,7 @@ class ProducePick implements MiniGame {
       for (let q = 0; q < n; q++) {
         const ix = sx + (q - (n - 1) / 2) * 62
         g.globalAlpha = q < have ? 1 : 0.25
-        draw.text(g, KINDS[k].emoji, ix, y + 222, 52)
+        if(!active3d || q>=have)draw.text(g, KINDS[k].emoji, ix, y + 222, 52)
         g.globalAlpha = 1
       }
       draw.text(g, `${have} / ${n}`, sx, y + 278, 28, have === n ? '#2a8a3a' : '#7a4a2a')
@@ -156,6 +165,7 @@ class ProducePick implements MiniGame {
 
     // 菜園：三種蔬果各一排
     const fieldTop = y + 350
+    if(!active3d){
     draw.roundRect(g, x + 40, fieldTop, w - 80, 360, 24, '#8b5a2b')
     KINDS.forEach((kd, k) => {
       const ry = fieldTop + 60 + k * 115
@@ -166,6 +176,7 @@ class ProducePick implements MiniGame {
         draw.text(g, kd.emoji, px + sway, ry, 46)
       }
     })
+    }
     // 採收／爛掉動畫
     this.fx
       .filter((f) => f.teamId === gd.team.id && this.now - f.at < 0.7)
@@ -174,7 +185,7 @@ class ProducePick implements MiniGame {
         const fx = x + 200 + ((n * 137) % (w - 400))
         const fy = fieldTop + 60 + f.kind * 115 - t * 300
         g.globalAlpha = 1 - t
-        draw.text(g, f.rot ? '🤢' : KINDS[f.kind].emoji, fx, fy, 60)
+        if(!active3d||f.rot)draw.text(g, f.rot ? '🤢' : KINDS[f.kind].emoji, fx, fy, 60)
         if (f.rot) draw.text(g, `-${ROT_PENALTY}`, fx + 50, fy - 20, 36, '#d00')
         g.globalAlpha = 1
       })
@@ -192,7 +203,7 @@ class ProducePick implements MiniGame {
       const mx = x + 30 + cw * (k % cols) + cw / 2
       const my = y + 820 + Math.floor(k / cols) * 80
       const rowH = ms.length > 4 ? 0.7 : 1
-      draw.avatar(g, pl, mx - 60, my, 30 * rowH)
+      if(!active3d)draw.avatar(g, pl, mx - 60, my, 30 * rowH)
       const roles = (this.logic.roles.get(id) ?? []).map((r) => KINDS[r].emoji).join('')
       draw.text(g, pl.name, mx - 20, my - 14, 22, '#2a3a1a', 'left')
       draw.text(g, roles, mx - 20, my + 16, 24, '#2a3a1a', 'left')
@@ -217,7 +228,7 @@ class ProducePick implements MiniGame {
     }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({
