@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "035-hotdog-catch",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
+  "capturedAt": "2026-12-03T17:09:21.367Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 141,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.358650146484376,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 59.87708942553935,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.3330078125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.358650146484376,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 1851001,
+    "sha256": "de354903e6f18e776a850d9ed4481be77f7c5c72fe9089389ca90042a7639138"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 3466763,
+    "sha256": "e00223c8d92b03d8e5afb6d6ebb8a8c4b80bbf120d0e5c14eae65f75900bedf3"
+  },
+  "notes": [],
+  "failureReason": null
+}

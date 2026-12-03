@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "001-mash-sprint",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:10:31.788Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 400,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.366175048828126,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00238530266602,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366175048828126,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 2451081,
+    "sha256": "ef17c990418c4318f8ae90320202957724a7c1d105fda08e9001cd40800b8ac5"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 7204781,
+    "sha256": "3171589a3a45f7a9ab638da965469d4dc51ab16743bd4a5d9ab84fa4fdc530c8"
+  },
+  "notes": [],
+  "failureReason": null
+}

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "003-mining-race",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
+  "capturedAt": "2026-12-03T16:57:58.705Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 527,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.333279052734374,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 59.83810119307892,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.9990234375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.333279052734374,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1770840,
+    "sha256": "75608f2b2df14978e4b120d33106cc3c3ecda7878e26bcd9fbee92731020ce5c"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 4411031,
+    "sha256": "c69ee51f90720b441f4a410f2b04da456f3c5c19039fbf7eca278f27ec18b1bd"
+  },
+  "notes": [],
+  "failureReason": null
+}

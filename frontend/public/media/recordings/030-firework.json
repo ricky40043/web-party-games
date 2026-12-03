@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "030-firework",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:12:40.752Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 47,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.349509033203125,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00238535861898,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349509033203125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 746469,
+    "sha256": "474ef614ed8fc8682f9a4c5d8843c56150bee7cdfd8b995eec765fe26f6cf6ed"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 1457866,
+    "sha256": "86fb2b3f498c466ded401e33a2391fb363bd3db9397ee42bcf9250f58bd03896"
+  },
+  "notes": [],
+  "failureReason": null
+}

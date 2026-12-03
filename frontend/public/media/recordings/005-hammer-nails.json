@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "005-hammer-nails",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
+  "capturedAt": "2026-12-03T16:58:42.365Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 153,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.35019775390625,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 59.91806890427686,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.33203125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.35019775390625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 1398106,
+    "sha256": "5af617a09a6df7758e3752e0f7c77d65971e2c914b057382a3346eddcd9475b1"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 4436018,
+    "sha256": "3087708dde1be96f02832643915e4fd9df1e3bc7f18ae6e76d52f04a85f2a71d"
+  },
+  "notes": [],
+  "failureReason": null
+}

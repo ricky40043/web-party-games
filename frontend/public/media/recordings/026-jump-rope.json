@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "026-jump-rope",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:12:00.140Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 36,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.29951220703125,
+      "rawFrames": 736,
+      "uniqueFrames": 736,
+      "effectiveFps": 59.75846746018295,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 66.664306640625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.29951220703125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 1337576,
+    "sha256": "0781ae8c76fa3865ae7d7b40925758c2d90abafa8ba68832cafdc015ee251f1d"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 2429557,
+    "sha256": "095f4314f9ab5fcb52adb22b36131ac295664898dbca9dcfe07c52a9bbfda085"
+  },
+  "notes": [],
+  "failureReason": null
+}

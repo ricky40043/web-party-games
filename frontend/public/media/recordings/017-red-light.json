@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "017-red-light",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
+  "capturedAt": "2026-12-03T17:03:02.528Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 271,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.382369140625,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 59.84315211285956,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.332275390625,
+      "outputFrames": 371,
+      "dynamicSeconds": 12.382369140625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.366667,
+    "bytes": 1586589,
+    "sha256": "11f98e212d09341bf398a7c69b5fc400b51c32c72b1a6676ea05d0fc6302a2c9"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.366,
+    "bytes": 4587389,
+    "sha256": "941d0aa5c9a23bad4afd7431d818533d3f13e041681511a625f26b2971044f6e"
+  },
+  "notes": [],
+  "failureReason": null
+}

@@ -5,9 +5,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "002-quick-fishing": {
   "thumbnail": "🎣",
@@ -15,9 +22,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "003-mining-race": {
   "thumbnail": "⛏️",
@@ -25,9 +39,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "004-robo-arm": {
   "thumbnail": "🦾",
@@ -35,9 +56,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "005-hammer-nails": {
   "thumbnail": "🔨",
@@ -45,9 +73,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "006-power-generator": {
   "thumbnail": "⚡",
@@ -55,9 +90,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "007-cliff-stop": {
   "thumbnail": "🚗",
@@ -65,9 +107,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.766667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "008-observation-test": {
   "thumbnail": "🔍",
@@ -75,9 +124,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "009-spot-difference": {
   "thumbnail": "🔍",
@@ -85,9 +141,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "010-quick-quiz": {
   "thumbnail": "⚡",
@@ -95,9 +158,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "011-balloon-pump": {
   "thumbnail": "🎈",
@@ -105,9 +175,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "012-quick-draw": {
   "thumbnail": "🤠",
@@ -115,9 +192,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "013-lumber-chop": {
   "thumbnail": "🪓",
@@ -125,9 +209,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "014-pancake-flip": {
   "thumbnail": "🥞",
@@ -135,9 +226,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "015-rowing-race": {
   "thumbnail": "🚣",
@@ -145,9 +243,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "016-tower-stack": {
   "thumbnail": "🏗️",
@@ -155,9 +260,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "017-red-light": {
   "thumbnail": "🚦",
@@ -165,9 +277,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.366667,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "018-beat-drummer": {
   "thumbnail": "🥁",
@@ -175,9 +294,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "019-kitchen-rhythm": {
   "thumbnail": "🍳",
@@ -185,9 +311,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "020-copy-clap": {
   "thumbnail": "👏",
@@ -195,9 +328,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "021-soda-shake": {
   "thumbnail": "🥤",
@@ -205,9 +345,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.366667,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "022-snowball-roll": {
   "thumbnail": "⛄",
@@ -215,9 +362,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "023-stopwatch": {
   "thumbnail": "⏱️",
@@ -225,9 +379,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "024-flash-count": {
   "thumbnail": "🔢",
@@ -235,9 +396,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "025-memory-lights": {
   "thumbnail": "🚦",
@@ -245,9 +413,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.366667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "026-jump-rope": {
   "thumbnail": "🪢",
@@ -255,9 +430,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "027-whack-mole": {
   "thumbnail": "🐹",
@@ -265,9 +447,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "028-basket-shot": {
   "thumbnail": "🏀",
@@ -275,9 +464,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "029-dart-throw": {
   "thumbnail": "🎯",
@@ -285,9 +481,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.4,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "030-firework": {
   "thumbnail": "🎆",
@@ -295,9 +498,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "031-radish-pull": {
   "thumbnail": "🥕",
@@ -305,9 +515,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "032-hot-potato": {
   "thumbnail": "💣",
@@ -315,9 +532,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "033-dance-copy": {
   "thumbnail": "💃",
@@ -325,9 +549,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "034-conductor": {
   "thumbnail": "🎼",
@@ -335,9 +566,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "035-hotdog-catch": {
   "thumbnail": "🌭",
@@ -345,9 +583,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "036-sandwich-stack": {
   "thumbnail": "🥪",
@@ -355,9 +600,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "037-tilt-maze": {
   "thumbnail": "🌀",

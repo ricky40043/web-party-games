@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "gameId": "018-beat-drummer",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
+  "capturedAt": "2026-12-03T17:03:24.756Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 99838
+}

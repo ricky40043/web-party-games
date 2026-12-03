@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "029-dart-throw",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:12:20.908Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 40,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 10.432920166015625,
+      "rawFrames": 627,
+      "uniqueFrames": 627,
+      "effectiveFps": 60.00237613617932,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 312,
+      "dynamicSeconds": 10.432920166015625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.4,
+    "bytes": 1056185,
+    "sha256": "edd7f1b0a23950c1ade9384fd2665e8a2cf8fb6d2cc0cb5c64a354ce6a962634"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.4,
+    "bytes": 2341910,
+    "sha256": "6188d14907320ae56a9855ad25005ce23912bb4e86ba08958ad4175da3535230"
+  },
+  "notes": [],
+  "failureReason": null
+}
