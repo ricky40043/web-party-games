@@ -617,9 +617,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "038-balance-tray": {
   "thumbnail": "🍽️",
@@ -627,9 +634,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "039-tilt-golf": {
   "thumbnail": "⛳",
@@ -637,9 +651,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.366667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "040-flashlight-hunt": {
   "thumbnail": "🔦",
@@ -647,9 +668,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "041-twist-sort": {
   "thumbnail": "🗑️",
@@ -657,9 +685,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "042-line-draw": {
   "thumbnail": "✍️",
@@ -667,9 +702,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "043-scratch-card": {
   "thumbnail": "🎫",
@@ -677,9 +719,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "044-fruit-slice": {
   "thumbnail": "🍉",
@@ -687,9 +736,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "045-jigsaw-rush": {
   "thumbnail": "🧩",
@@ -697,9 +753,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "046-mini-logic": {
   "thumbnail": "🧩",
@@ -707,9 +770,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "047-stroop-color": {
   "thumbnail": "🎨",
@@ -717,9 +787,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.1,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "048-math-sprint": {
   "thumbnail": "➗",
@@ -727,9 +804,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "049-shadow-match": {
   "thumbnail": "👤",
@@ -737,9 +821,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "050-flip-match": {
   "thumbnail": "🃏",
@@ -747,9 +838,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "051-which-more": {
   "thumbnail": "👀",
@@ -757,9 +855,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "052-scale-guess": {
   "thumbnail": "⚖️",
@@ -767,9 +872,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "053-rotate-fit": {
   "thumbnail": "🔄",
@@ -777,9 +889,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "054-arrow-route": {
   "thumbnail": "🧭",
@@ -787,9 +906,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "055-color-domination": {
   "thumbnail": "🎨",
@@ -797,9 +923,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.366667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "056-slide-puzzle": {
   "thumbnail": "🧊",
@@ -807,9 +940,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "057-constellation": {
   "thumbnail": "✨",
@@ -817,9 +957,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.366667,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "058-price-guess": {
   "thumbnail": "🏷️",
@@ -827,9 +974,16 @@
   "cover": true,
   "preview": true,
   "formats": [
+   "mp4",
    "webm"
   ],
-  "preview3D": false
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
+  }
  },
  "059-ice-push": {
   "thumbnail": "🧊",

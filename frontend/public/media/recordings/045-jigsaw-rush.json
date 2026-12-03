@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "045-jigsaw-rush",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:16:23.814Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 106,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.349508056640625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 59.84044033257034,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349508056640625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 1606849,
+    "sha256": "fef3edb8d9389606b42a5e7056161231311dd352795d471926a1387d492bdf4d"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 3257732,
+    "sha256": "bf493ffae4d345a5b24b2c17f60b4a18af73e2f79836d300be369e285bcdec6f"
+  },
+  "notes": [],
+  "failureReason": null
+}

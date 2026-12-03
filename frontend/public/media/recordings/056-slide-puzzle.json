@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "056-slide-puzzle",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:20:19.672Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 106,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.31617822265625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00237952391523,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31617822265625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1480243,
+    "sha256": "6cfba2ffec3152fb2503901e4747ff1a7db64cbb50956ef4715e49dafde08e91"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 3142917,
+    "sha256": "fab414ad03fc50e389c542859647992b72c66b5589170350a778ed82954a04dc"
+  },
+  "notes": [],
+  "failureReason": null
+}

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "gameId": "044-fruit-slice",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:16:02.502Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 864,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3329150390625,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.00203501412038,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.737060546875,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3329150390625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1951358,
+    "sha256": "49749201f592f37dcb140ee5315ff3a929afd9092eea23b8f7cff466da2fd4d0"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 3552435,
+    "sha256": "a57ab37571d2697e1381f659cb11104cf1583ecd84920b74b9a281bce8a6ce62"
+  },
+  "notes": [],
+  "failureReason": null
+}
