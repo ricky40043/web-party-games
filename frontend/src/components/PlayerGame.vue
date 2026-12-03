@@ -77,15 +77,15 @@ onBeforeUnmount(() => {
         <p v-if="motionGame && preparing" data-testid="motion-preparation" class="mt-2 rounded-xl bg-emerald-400/15 px-3 py-2 text-sm font-bold text-emerald-100">請先啟用體感，或選擇按鍵操作。倒數結束即可直接遊玩。</p>
       </div>
       <div class="min-h-0 flex-1">
-    <!-- 同一款遊戲從說明到正式開始保留同一個控制器，避免再次要求權限。 -->
-    <ControllerPanel
-      v-if="showController && game && round"
-      :key="round.gameId"
-      :config="game.controller"
-      :state="room.controllerState"
-      :sender="sender"
-      :disabled="!playing"
-    />
+        <!-- 同一款遊戲從說明到正式開始保留同一個控制器，避免再次要求權限。 -->
+        <ControllerPanel
+          v-if="showController && game && round"
+          :key="round.gameId"
+          :config="game.controller"
+          :state="room.controllerState"
+          :sender="sender"
+          :disabled="!playing"
+        />
       </div>
     </div>
 
