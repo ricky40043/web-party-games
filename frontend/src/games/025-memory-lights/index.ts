@@ -435,8 +435,11 @@ class MemoryLights implements MiniGame {
       return
     }
 
-    // 1. 頂部全域剩餘時間條
+    // 避開背板上方的遊戲提示。
+    g.save()
+    g.translate(0, 58)
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
+    g.restore()
 
     // 2. 左上補充狀態膠囊（y = 92 >= 86，避免與主持人工具列重疊）
     const roundNum = Math.max(1, this.logic.round)
