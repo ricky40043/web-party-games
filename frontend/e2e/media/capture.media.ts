@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writ
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import { createParty, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
+import { createParty, resumeBots, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
 import { capture, confirmHardware, fps, height, sample, webglSelector, width } from './frames'
 import { encode, verifyCover, verifyVideo } from './encode'
 
@@ -103,7 +103,7 @@ for (const id of games) {
     const replaceCover = mode !== 'missing' || !fileSize(files.cover)
     const recordVideo = !coverOnly && (mode !== 'missing' || (!fileSize(files.mp4) && !fileSize(files.webm)))
     const temp = { cover: files.cover + '.tmp.jpg', mp4: files.mp4 + '.tmp.mp4', webm: files.webm + '.tmp.webm' }
-    const clips: ReturnType<typeof sample>['quality'][] = []
+    const clips: (ReturnType<typeof sample>['quality'] & { take: number; stage: number })[] = []
     const capturedStages: number[] = []
     const notes: string[] = []
     const frames: Buffer[] = []
@@ -155,35 +155,47 @@ for (const id of games) {
           await answerTime.click()
           await expect(answerTime).toHaveAttribute('aria-pressed', 'true')
         }
-        await host.bringToFront()
-        await host.getByTestId('begin-round').click()
-        await expect(host.getByTestId('pause')).toBeAttached({ timeout: 15_000 })
-        await expect(host.locator(webglSelector).first()).toBeVisible()
-        renderer = await confirmHardware(host, webglSelector)
         const bot = (await import(`../bots/${id}.ts`)).default as Bot
-        botTasks = party.players.map((page, index) => bot(page, index, host)
-          .catch(error => { if (!page.isClosed()) botErrors.push(`Bot ${index + 1}：${String(error)}`) }))
-        await sleep(count === 1 ? 850 : 200)
-        if (!recordVideo) {
-          if (count > 1) await expect(host.locator(`${webglSelector}[data-preview-stage="1"]`).first()).toBeVisible()
-          await sleep(1700)
-          await expect(host.locator('[data-preview-podium]')).toHaveCount(0)
-          coverCandidates.push(await host.getByTestId('game-layer').screenshot({ type: 'jpeg', quality: 90 }))
-        } else {
-          for (const stage of stages) {
-            const duration = number === 109 ? [6800, 8200, 8000][stage - 1]
-              : count === 1 ? 12_400 : Math.floor(15_300 / count)
-            const source = await capture(host, duration, count > 1 ? stage : undefined)
-            const clip = sample(source, quietGames.has(number))
-            clips.push(clip.quality)
-            if (clip.quality.captureSeconds >= 1) capturedStages.push(stage)
-            frames.push(...clip.frames)
-            for (const fraction of [0.55, 0.74, 0.34]) {
-              const candidate = source[Math.floor(source.length * fraction)]
-              if (candidate) coverCandidates.push(candidate.data)
+        const maxTakes = number === 63 && recordVideo ? 2 : 1
+        for (let take = 1; take <= maxTakes; take++) {
+          await host.evaluate(take => { document.documentElement.dataset.previewTake = String(take) }, take)
+          await host.bringToFront()
+          await host.getByTestId('begin-round').click()
+          await expect(host.getByTestId('pause')).toBeAttached({ timeout: 15_000 })
+          await expect(host.locator(webglSelector).first()).toBeVisible()
+          renderer = await confirmHardware(host, webglSelector)
+          botTasks = party.players.map((page, index) => bot(page, index, host)
+            .catch(error => { if (!page.isClosed()) botErrors.push(`Bot ${index + 1}：${String(error)}`) }))
+          await sleep(count === 1 && number !== 63 ? 850 : 200)
+          if (!recordVideo) {
+            if (count > 1) await expect(host.locator(`${webglSelector}[data-preview-stage="1"]`).first()).toBeVisible()
+            await sleep(1700)
+            await expect(host.locator('[data-preview-podium]')).toHaveCount(0)
+            coverCandidates.push(await host.getByTestId('game-layer').screenshot({ type: 'jpeg', quality: 90 }))
+            break
+          } else {
+            for (const stage of stages) {
+              const duration = number === 109 ? [6800, 8200, 8000][stage - 1]
+                : count === 1 ? Math.min(12_400, 15_300 - frames.length * 1000 / fps) : Math.floor(15_300 / count)
+              const source = await capture(host, duration, count > 1 ? stage : undefined)
+              const clip = sample(source, quietGames.has(number))
+              clips.push({ ...clip.quality, take, stage })
+              if (clip.quality.captureSeconds >= 1 && !capturedStages.includes(stage)) capturedStages.push(stage)
+              frames.push(...clip.frames)
+              for (const fraction of [0.55, 0.74, 0.34]) {
+                const candidate = source[Math.floor(source.length * fraction)]
+                if (candidate) coverCandidates.push(candidate.data)
+              }
+              console.log(`[${id}] 第 ${take} 局／階段 ${stage} ${JSON.stringify(clip.quality)}`)
             }
-            console.log(`[${id}] 階段 ${stage} ${JSON.stringify(clip.quality)}`)
           }
+          if (take >= maxTakes || frames.length >= fps * 10) break
+          // 063 很快淘汰時，補錄同組玩家的一次正式重賽，保留兩局的不同走位。
+          await host.getByTestId('next-round').click({ timeout: 22_000 })
+          stopBots(party.players)
+          await Promise.allSettled(botTasks)
+          resumeBots(party.players)
+          await host.getByTestId('rematch').click()
         }
       } catch (error) {
         gameplayError = error

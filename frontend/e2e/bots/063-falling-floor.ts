@@ -14,6 +14,9 @@ const adjacent = (a: Tile, b: Tile) => Math.abs(a.col - b.col) + Math.abs(a.row 
 const bot: Bot = async (page, index, host) => {
   const stick = await botJoystick(page)
   const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+  const mirror = await host.locator('html').getAttribute('data-preview-take') === '2'
+  const routeIndex = mirror && index % 2 ? 4 - index : index
+  const plannedRoute = routes[routeIndex]?.map(tile => mirror ? tile - tile % 9 + 8 - tile % 9 : tile)
   let angle = index * 1.1
   while (!(await roundOver(page))) {
     const data = await canvas.getAttribute('data-preview-floor', { timeout: 1000 }).catch(() => null)
@@ -29,7 +32,7 @@ const bot: Bot = async (page, index, host) => {
         distance: Math.hypot(tile.x - player.x, tile.y - player.y),
       })).filter(choice => choice.exits > 0)
         .sort((a, b) => a.exits - b.exits || a.distance - b.distance)
-      const plan = board.players.length === 4 ? routes[index] : undefined
+      const plan = board.players.length === 4 ? plannedRoute : undefined
       const position = plan?.indexOf(player.tile) ?? -1
       const planned = plan && position >= 0 ? board.tiles[plan[position + 1]] : undefined
       const next = planned?.state === 'intact' ? planned : route[0]?.tile ?? exits[0] ?? current
