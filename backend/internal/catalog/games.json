@@ -2440,6 +2440,26 @@
       "mechanic": "不同速度的機械怪獸接近，按一下照光立即停住，越近且沒撞到得分越高",
       "scaling": "每人獨立巷道，三輪挑戰",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "123-baseball-derby",
+      "number": 123,
+      "tier": "P0",
+      "name": "棒球打擊王",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "不同球速的發球機連投30球，判斷到達打擊區的時機揮棒，命中最多者勝",
+      "scaling": "每人一台發球機，公平共用球序",
+      "implementationStatus": "in-progress"
     }
   ]
 }

@@ -2136,6 +2136,12 @@
       "gameId": "122-flashlight-stop",
       "status": "in-progress",
       "research": "docs/game-research/2021-038.md"
+    },
+    {
+      "sourceId": "2021-033",
+      "gameId": "123-baseball-derby",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-033.md"
     }
   ]
 }
