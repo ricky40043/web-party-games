@@ -10,6 +10,7 @@ import {
   TaxiLogic,
   type Cab,
 } from './logic'
+import { TaxiScene } from './scene3d'
 
 interface FloatFx {
   x: number
@@ -24,6 +25,7 @@ const BUILDING_COLORS = ['#ffd6a5', '#caffbf', '#9bf6ff', '#bdb2ff', '#ffc6ff', 
 class TwoAxisTaxi implements MiniGame {
   private logic!: TaxiLogic
   private c!: Canvas2D
+  private scene?: TaxiScene
   private now = 0
   private started = false
   private ended = false
@@ -41,7 +43,9 @@ class TwoAxisTaxi implements MiniGame {
       this.ctx.random,
     )
     this.panels = draw.grid(this.logic.cabs.length, 96, 1064, 24, 1896)
+    this.scene = new TaxiScene(this.ctx, this.logic.cabs)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
     this.render()
   }
 
@@ -138,7 +142,11 @@ class TwoAxisTaxi implements MiniGame {
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#8fd3ff', '#5bb8f0')
+    const active3d = !!this.scene?.engine.renderer
+    if (active3d) {
+      this.scene!.update(this.logic, this.now, this.logic.cabs.map((_, i) => this.mapRect(i)))
+      g.clearRect(0, 0, this.c.width, this.c.height)
+    } else draw.clear(g, '#8fd3ff', '#5bb8f0')
     draw.text(g, '🚕 雙軸計程車', 40, 46, 38, '#13315c', 'left', 900)
     const solo = this.logic.cabs.length === 1
     draw.text(
@@ -151,7 +159,7 @@ class TwoAxisTaxi implements MiniGame {
       'right',
       800,
     )
-    this.logic.cabs.forEach((cab, i) => this.drawPanel(g, cab, i))
+    this.logic.cabs.forEach((cab, i) => this.drawPanel(g, cab, i, active3d))
     for (const f of this.floats) {
       const age = (this.now - f.at) / 1
       g.save()
@@ -169,10 +177,11 @@ class TwoAxisTaxi implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
   }
 
-  private drawPanel(g: CanvasRenderingContext2D, cab: Cab, i: number) {
+  private drawPanel(g: CanvasRenderingContext2D, cab: Cab, i: number, active3d: boolean) {
     const p = this.panels[i]
     const team = cab.team
-    draw.roundRect(g, p.x + 6, p.y + 6, p.w - 12, p.h - 12, 26, 'rgba(255,255,255,0.92)', team.color, 6)
+    if (active3d) draw.roundRect(g, p.x + 6, p.y + 6, p.w - 12, 54, 16, 'rgba(255,255,255,0.92)', team.color, 4)
+    else draw.roundRect(g, p.x + 6, p.y + 6, p.w - 12, p.h - 12, 26, 'rgba(255,255,255,0.92)', team.color, 6)
     // 標題列：車隊名、成員與分工、載客數
     const rank = this.logic.rankOf(cab)
     const lead = this.logic.cabs.length > 1 && rank === 1 && cab.delivered > 0
@@ -191,6 +200,12 @@ class TwoAxisTaxi implements MiniGame {
     draw.text(g, `🧍 ${cab.delivered}${goal}`, p.x + p.w - 30, p.y + 38, 34, '#13315c', 'right', 900)
 
     const m = this.mapRect(i)
+    if (active3d) {
+      draw.roundRect(g, m.x, m.y, m.w, m.h, 14, undefined, team.color, 4)
+      draw.text(g, cab.carrying ? '送乘客到終點' : '接乘客', m.x + m.w/2, m.y + 19, 22, '#ffffff')
+      if (cab.boostReadyAt > this.now) draw.text(g, `加速冷卻 ${Math.ceil(cab.boostReadyAt-this.now)} 秒`, m.x+m.w-12,m.y+m.h-20,20,'#ffffff','right')
+      return
+    }
     g.save()
     g.beginPath()
     g.roundRect(m.x, m.y, m.w, m.h, 14)
@@ -357,7 +372,7 @@ class TwoAxisTaxi implements MiniGame {
     }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({
