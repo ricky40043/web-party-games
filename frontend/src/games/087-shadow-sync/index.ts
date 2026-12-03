@@ -1,5 +1,6 @@
 import { defineGame, draw, teams, type Canvas2D, type ControllerButton, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { ANSWER_SEC, buildTeams, pickQuestions, POINTS_PER_Q, ROUND_SIZE, ShadowSyncLogic } from './logic'
+import { ShadowScene } from './scene3d'
 import { QUESTIONS } from './questions'
 
 const COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#f4a100']
@@ -7,6 +8,7 @@ const COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#f4a100']
 class ShadowSync implements MiniGame {
   private logic!: ShadowSyncLogic
   private c!: Canvas2D
+  private scene?: ShadowScene
   private now = 0
 
   constructor(private ctx: GameContext) {}
@@ -14,7 +16,9 @@ class ShadowSync implements MiniGame {
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
     this.logic = new ShadowSyncLogic(ids, buildTeams(ids, this.ctx.random), pickQuestions(QUESTIONS, this.ctx.random), this.ctx.duration)
+    this.scene = new ShadowScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
   }
 
   start() {
@@ -68,10 +72,61 @@ class ShadowSync implements MiniGame {
     this.ctx.sendToPlayers({ locked: true, score: `已選 ${label}，等隊友…` }, [input.playerId])
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (this.logic.phase !== 'done') this.advance(now)
-    this.render()
+    if (this.scene?.engine.renderer) {
+      this.scene.update(dt, now, this.logic)
+      this.render3dHud()
+    } else this.render()
+  }
+
+  private render3dHud() {
+    const {g,width,height}=this.c
+    g.clearRect(0,0,width,height)
+    draw.timerBar(g,this.ctx.duration-this.now,this.ctx.duration)
+    const q=this.logic.current, reveal=this.logic.phase==='reveal'
+    draw.text(g,`默契影子・第 ${Math.max(1,this.logic.index+1)} / ${ROUND_SIZE} 題`,40,48,34,'#fff','left')
+    if(this.logic.phase==='done') draw.text(g,'默契大考驗結束！',960,160,64,'#fff')
+    else if(!q) draw.text(g,'選和隊友一樣的答案！',960,160,62,'#fff')
+    else {
+      draw.roundRect(g,160,100,1600,150,36,'rgba(255,255,255,0.96)')
+      draw.text(g,q.q,960,160,62,'#3b2a7a','center',900)
+      if(!reveal){
+        const left=Math.max(0,ANSWER_SEC-(this.now-this.logic.phaseStartedAt))
+        draw.roundRect(g,200,222,1520,14,7,'#d8d2f0')
+        draw.roundRect(g,200,222,Math.max(14,1520*left/ANSWER_SEC),14,7,'#7b5cff')
+      } else draw.text(g,'公布！',1730,130,28,'#ff5ca8','right')
+      q.options.forEach((label,i)=>{
+        const x=(1920-(430*4+26*3))/2+i*(430+26)+215
+        draw.text(g,label,x,reveal?365:405,44,'#fff')
+        if(reveal)this.logic.teams.forEach((t,ti)=>{
+          const count=this.logic.lastReveal.get(t.id)?.counts[i]??0
+          draw.text(g,`${t.name} ${count} 人`,x,505+ti*105,24,t.color)
+        })
+      })
+    }
+    const ts=this.logic.teams
+    ts.forEach((t,i)=>{
+      const w=ts.length===1?1200:900,x=ts.length===1?360:40+i*940
+      const top=reveal?815:575
+      draw.roundRect(g,x,top,w,72,22,'rgba(15,23,42,0.84)',t.color,4)
+      const pct=Math.round((this.logic.teamPoints.get(t.id)??0)/(Math.max(1,this.logic.history.length)*POINTS_PER_Q)*100)
+      draw.text(g,t.name,x+26,top+36,32,t.color,'left')
+      draw.text(g,`累積同步率 ${pct}%`,x+w-24,top+36,30,'#fff','right')
+      if(reveal){
+        const r=this.logic.lastReveal.get(t.id)
+        draw.text(g,r?`${r.maxCount}/${r.size} 人一致・${Math.round(r.sync*100)}%`:'',x+w/2,top+111,34,'#fff')
+      }else{
+        const cols=Math.min(4,t.members.length),cw=(w-40)/cols
+        t.members.forEach((id,k)=>{
+          const p=this.ctx.player(id);if(!p)return
+          const mx=x+20+cw*(k%cols)+cw/2,my=835+Math.floor(k/cols)*120
+          draw.text(g,p.name,mx,my+30,24,'#fff')
+          if(this.logic.phase==='question'&&this.logic.picks.has(id))draw.text(g,'✔ 已作答',mx,my+65,24,'#7dffb0')
+        })
+      }
+    })
   }
 
   // ---------- 繪圖 ----------
@@ -193,7 +248,7 @@ class ShadowSync implements MiniGame {
     return { scores: this.logic.scores(), teams: teams.teamMap(this.logic.teams), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({

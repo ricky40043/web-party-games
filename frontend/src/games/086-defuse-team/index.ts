@@ -1,5 +1,6 @@
 import { defineGame, draw, teams, type Canvas2D, type ControllerButton, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { BOMB_COUNT, DefuseLogic, makePuzzle, PENALTY_SEC, WIRES, type TeamState } from './logic'
+import { DefuseScene } from './scene3d'
 
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥']
 const BUTTONS: ControllerButton[] = WIRES.map((w, i) => ({ id: String(i), label: `✂️ 剪${w.name}線`, color: w.color }))
@@ -33,6 +34,7 @@ class PhoneSender {
 class DefuseTeam implements MiniGame {
   private logic!: DefuseLogic
   private c!: Canvas2D
+  private scene?: DefuseScene
   private now = 0
   private phone!: PhoneSender
   private flash = new Map<string, { at: number; good: boolean; who: string }>() // teamId → 最近一次剪線
@@ -48,7 +50,9 @@ class DefuseTeam implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene = new DefuseScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents = 'none'
     this.phone = new PhoneSender(this.ctx)
   }
 
@@ -110,13 +114,14 @@ class DefuseTeam implements MiniGame {
     }
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (!this.ended && this.logic.isOver(now)) {
       this.ended = true
       this.ctx.sendToPlayers({ prompt: '拆彈結束！', locked: true })
       this.ctx.end()
     }
+    if (this.scene?.engine.renderer) this.scene.update(dt, now, this.logic, this.flash)
     this.render()
   }
 
@@ -124,7 +129,9 @@ class DefuseTeam implements MiniGame {
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#2b3a55', '#141b2d')
+    const active3d = !!this.scene?.engine.renderer
+    if (active3d) g.clearRect(0, 0, this.c.width, this.c.height)
+    else draw.clear(g, '#2b3a55', '#141b2d')
     // 背景警示斜紋
     g.save()
     g.globalAlpha = 0.07
@@ -146,11 +153,11 @@ class DefuseTeam implements MiniGame {
     const panelW = ts.length === 1 ? 1200 : 900
     ts.forEach((t, i) => {
       const x = ts.length === 1 ? 360 : 40 + i * 940
-      this.drawPanel(g, t, x, 100, panelW, 950)
+      this.drawPanel(g, t, x, 100, panelW, 950, active3d)
     })
   }
 
-  private drawPanel(g: CanvasRenderingContext2D, t: TeamState, x: number, y: number, w: number, h: number) {
+  private drawPanel(g: CanvasRenderingContext2D, t: TeamState, x: number, y: number, w: number, h: number, active3d: boolean) {
     const cx = x + w / 2
     draw.roundRect(g, x, y, w, h, 32, 'rgba(255,255,255,0.08)', t.team.color, 6)
     draw.roundRect(g, x, y, w, 80, 32, t.team.color)
@@ -170,6 +177,17 @@ class DefuseTeam implements MiniGame {
       const msg = t.finishedAt !== null ? `🎉 全部拆除！${t.finishedAt.toFixed(1)} 秒` : '💥 時間到！'
       draw.roundRect(g, bx, by, bw, bh, 28, 'rgba(0,0,0,0.3)')
       draw.text(g, msg, cx, by + bh / 2, 60, t.finishedAt !== null ? '#7dffb0' : '#ff8a8a')
+    } else if (active3d) {
+      draw.text(g, `序號 ${p.bomb.serial}`, cx, by + 76, 56, '#ff7474', 'center', 900)
+      p.bomb.order.forEach((wire, pos) => {
+        const wx = bx + 80 + ((bw - 160) / 3) * pos
+        draw.text(g, `${pos + 1}`, wx, by + bh - 10, 30, '#ffffff')
+        if (t.wrongCuts.includes(wire)) draw.text(g, '✂️', wx+35, by+290, 32)
+      })
+      if (this.now < t.lockedUntil) {
+        draw.roundRect(g, cx-260, by+220, 520, 82, 20, 'rgba(135,15,25,0.85)')
+        draw.text(g, `剪錯！罰停 ${(t.lockedUntil-this.now).toFixed(1)} 秒`, cx, by+261, 38, '#fff')
+      }
     } else {
       // 炸彈外殼
       draw.roundRect(g, bx, by, bw, bh, 28, '#3d4452', '#11151d', 8)
@@ -244,8 +262,8 @@ class DefuseTeam implements MiniGame {
       if (!pl) return
       const mx = x + 30 + cw * (k % cols) + cw / 2
       const my = y + 720 + Math.floor(k / cols) * 120
-      draw.avatar(g, pl, mx, my, 40)
-      draw.text(g, pl.name, mx, my + 62, 26, t.active.has(id) ? '#fff' : 'rgba(255,255,255,0.4)')
+      if (!active3d) draw.avatar(g, pl, mx, my, 40)
+      draw.text(g, pl.name, mx, active3d ? my + 116 : my + 62, 26, t.active.has(id) ? '#fff' : 'rgba(255,255,255,0.4)')
       const n = (t.clues.get(id) ?? []).length
       if (p && n) draw.text(g, `📜×${n}`, mx + 52, my - 30, 22, '#ffd23f')
     })
@@ -274,7 +292,7 @@ class DefuseTeam implements MiniGame {
     }
   }
 
-  destroy() {}
+  destroy() { this.scene?.dispose() }
 }
 
 export default defineGame({
