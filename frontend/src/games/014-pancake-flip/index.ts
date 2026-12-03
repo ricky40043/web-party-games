@@ -405,11 +405,11 @@ class PancakeFlip implements MiniGame {
       const remaining = Math.max(0, this.ctx.duration - this.now)
       draw.timerBar(g, remaining, this.ctx.duration)
 
-      // 右上力道指南膠囊（嚴格位於 y >= 86，避開主持人標題列與右上工具列）
+      // 左上力道指南：置於主持人標題列及倒數條下方，完全避開右上工具列。
       const pillW = 470
       const pillH = 50
-      const pillX = width - pillW - 36
-      const pillY = 92
+      const pillX = 36
+      const pillY = 128
       draw.roundRect(g, pillX, pillY, pillW, pillH, 25, 'rgba(15, 23, 42, 0.74)', '#fde047', 3)
       draw.text(
         g,
