@@ -1,12 +1,15 @@
 // 選遊戲畫面的封面與動畫預覽。清單由 scripts/gen-game-media.mjs 產生（gameMedia.json）。
 import data from './gameMedia.json'
 
+type PreviewFormat = 'mp4' | 'webm'
+
 export interface GameMedia {
   thumbnail: string
   is3D: boolean
   cover: boolean
   preview: boolean
-  /** Verified recording with an active WebGL renderer, not a CSS cover. */
+  formats?: PreviewFormat[]
+  quality?: { version: number; seconds: number; outputFps: number; sourceRevision: string }
   preview3D?: boolean
 }
 
@@ -19,7 +22,14 @@ export const gameMedia = (id: string): GameMedia => media[id] ?? { thumbnail: '�
 /** 部署後 Cloudflare 會快取靜態檔，換圖時要換網址：用建置時間當版本 */
 const v = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev'
 export const coverUrl = (id: string) => (gameMedia(id).cover ? `/media/covers/${id}.jpg?v=${v}` : null)
-export const previewUrl = (id: string) => (gameMedia(id).preview ? `/media/previews/${id}.webm?v=${v}` : null)
+export function previewSources(id: string) {
+  const media = gameMedia(id)
+  const formats = media.formats ?? (media.preview ? ['webm'] : [])
+  return (['mp4', 'webm'] as const).filter(format => formats.includes(format))
+    .map(format => ({ format, url: `/media/previews/${id}.${format}?v=${v}` }))
+}
+
+export const previewUrl = (id: string) => previewSources(id)[0]?.url ?? null
 
 /** 沒有實拍封面時用的分類配色（漸層兩端） */
 export const categoryTheme: Record<string, [string, string]> = {

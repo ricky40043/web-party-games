@@ -5,7 +5,7 @@
  *   node scripts/gen-game-media.mjs
  * 封面與預覽由 `cd frontend && npm run media` 從實際遊戲畫面擷取（只擷取已改成 3D 的遊戲）。
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const gamesDir = join(root, 'frontend/src/games')
 const mediaDir = join(root, 'frontend/public/media')
 
-/** 遊戲資料夾裡有沒有用到 Three.js（另一個 AI 正在把遊戲逐款改成 3D） */
+/** 遊戲資料夾裡有沒有用到 Three.js */
 export function is3D(dir) {
   return readdirSync(dir).some((f) => {
     if (!/\.(ts|js)$/.test(f) || f.endsWith('.test.ts')) return false
@@ -33,13 +33,31 @@ for (const id of readdirSync(gamesDir).filter((d) => /^\d{3}-/.test(d)).sort()) 
   if (existsSync(recordingPath)) {
     try { recording = JSON.parse(readFileSync(recordingPath, 'utf8')) } catch { /* invalid proof is not verified */ }
   }
-  const preview = existsSync(join(mediaDir, 'previews', `${id}.webm`))
+  const size = (dir, ext) => {
+    const path = join(mediaDir, dir, `${id}.${ext}`)
+    return existsSync(path) ? statSync(path).size : 0
+  }
+  const mp4 = size('previews', 'mp4')
+  const webm = size('previews', 'webm')
+  const formats = [...(mp4 ? ['mp4'] : []), ...(webm ? ['webm'] : [])]
+  const preview = formats.length > 0
+  const preview3D = recording?.version === 2 && recording?.gameId === id && recording.complete === true &&
+    Boolean(mp4 && webm) && recording.mp4?.bytes === mp4 && recording.webm?.bytes === webm
   out[id] = {
     thumbnail: thumb,
     is3D: is3D(dir),
-    cover: existsSync(join(mediaDir, 'covers', `${id}.jpg`)),
+    cover: size('covers', 'jpg') > 0,
     preview,
-    preview3D: preview && recording?.renderer === 'webgl' && recording?.gameId === id && recording?.complete === true,
+    formats,
+    preview3D,
+    ...(preview3D ? {
+      quality: {
+        version: recording.version,
+        seconds: recording.mp4.seconds,
+        outputFps: recording.mp4.outputFps,
+        sourceRevision: recording.sourceRevision,
+      },
+    } : {}),
   }
 }
 writeFileSync(join(root, 'frontend/src/gameMedia.json'), JSON.stringify(out, null, 1) + '\n')

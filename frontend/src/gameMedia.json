@@ -4,6 +4,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "002-quick-fishing": {
@@ -11,6 +14,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "003-mining-race": {
@@ -18,6 +24,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "004-robo-arm": {
@@ -25,6 +34,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "005-hammer-nails": {
@@ -32,6 +44,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "006-power-generator": {
@@ -39,6 +54,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "007-cliff-stop": {
@@ -46,6 +64,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "008-observation-test": {
@@ -53,6 +74,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "009-spot-difference": {
@@ -60,6 +84,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "010-quick-quiz": {
@@ -67,6 +94,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "011-balloon-pump": {
@@ -74,6 +104,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "012-quick-draw": {
@@ -81,6 +114,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "013-lumber-chop": {
@@ -88,6 +124,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "014-pancake-flip": {
@@ -95,6 +134,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "015-rowing-race": {
@@ -102,6 +144,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "016-tower-stack": {
@@ -109,6 +154,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "017-red-light": {
@@ -116,6 +164,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "018-beat-drummer": {
@@ -123,6 +174,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "019-kitchen-rhythm": {
@@ -130,6 +184,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "020-copy-clap": {
@@ -137,6 +194,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "021-soda-shake": {
@@ -144,6 +204,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "022-snowball-roll": {
@@ -151,6 +214,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "023-stopwatch": {
@@ -158,6 +224,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "024-flash-count": {
@@ -165,6 +234,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "025-memory-lights": {
@@ -172,6 +244,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "026-jump-rope": {
@@ -179,6 +254,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "027-whack-mole": {
@@ -186,6 +264,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "028-basket-shot": {
@@ -193,6 +274,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "029-dart-throw": {
@@ -200,6 +284,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "030-firework": {
@@ -207,6 +294,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "031-radish-pull": {
@@ -214,6 +304,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "032-hot-potato": {
@@ -221,6 +314,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "033-dance-copy": {
@@ -228,6 +324,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "034-conductor": {
@@ -235,6 +334,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "035-hotdog-catch": {
@@ -242,6 +344,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "036-sandwich-stack": {
@@ -249,6 +354,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "037-tilt-maze": {
@@ -256,6 +364,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "038-balance-tray": {
@@ -263,6 +374,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "039-tilt-golf": {
@@ -270,6 +384,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "040-flashlight-hunt": {
@@ -277,6 +394,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "041-twist-sort": {
@@ -284,6 +404,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "042-line-draw": {
@@ -291,6 +414,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "043-scratch-card": {
@@ -298,6 +424,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "044-fruit-slice": {
@@ -305,6 +434,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "045-jigsaw-rush": {
@@ -312,6 +444,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "046-mini-logic": {
@@ -319,6 +454,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "047-stroop-color": {
@@ -326,6 +464,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "048-math-sprint": {
@@ -333,6 +474,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "049-shadow-match": {
@@ -340,6 +484,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "050-flip-match": {
@@ -347,6 +494,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "051-which-more": {
@@ -354,6 +504,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "052-scale-guess": {
@@ -361,6 +514,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "053-rotate-fit": {
@@ -368,6 +524,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "054-arrow-route": {
@@ -375,6 +534,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "055-color-domination": {
@@ -382,6 +544,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "056-slide-puzzle": {
@@ -389,6 +554,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "057-constellation": {
@@ -396,6 +564,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "058-price-guess": {
@@ -403,6 +574,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "059-ice-push": {
@@ -410,6 +584,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "060-flag-grab": {
@@ -417,6 +594,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "061-rock-dodge": {
@@ -424,6 +604,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "062-hot-floor": {
@@ -431,6 +614,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "063-falling-floor": {
@@ -438,6 +624,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "064-spin-dodge": {
@@ -445,6 +634,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "065-block-squeeze": {
@@ -452,6 +644,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "066-sled-edge": {
@@ -459,6 +654,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "067-kart-dash": {
@@ -466,6 +664,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "068-obstacle-run": {
@@ -473,6 +674,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "069-mini-triathlon": {
@@ -480,6 +684,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "070-burning-bridge": {
@@ -487,6 +694,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "071-bumper-cars": {
@@ -494,6 +704,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "072-coin-rush": {
@@ -501,6 +714,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "073-trampoline": {
@@ -508,6 +724,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "074-shuttle-dock": {
@@ -515,6 +734,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "075-boulder-escape": {
@@ -522,6 +744,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "076-ice-skate-coins": {
@@ -529,6 +754,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "077-treasure-dive": {
@@ -536,6 +764,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "078-treetop-treasure": {
@@ -543,6 +774,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "079-platform-peril": {
@@ -550,6 +784,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "080-stomp-battle": {
@@ -557,6 +794,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "081-light-wave": {
@@ -564,6 +804,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "082-cold-front": {
@@ -571,6 +814,9 @@
   "is3D": true,
   "cover": true,
   "preview": true,
+  "formats": [
+   "webm"
+  ],
   "preview3D": false
  },
  "083-team-paddle": {
@@ -578,118 +824,167 @@
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "084-team-tug": {
   "thumbnail": "🪢",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "085-two-axis-taxi": {
   "thumbnail": "🚕",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "086-defuse-team": {
   "thumbnail": "💣",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "087-shadow-sync": {
   "thumbnail": "👥",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "088-match-makers": {
   "thumbnail": "🧩",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "089-jump-the-gun": {
   "thumbnail": "🚦",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "090-turntable": {
   "thumbnail": "🌀",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "091-coin-corral": {
   "thumbnail": "🐑",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "092-produce-pick": {
   "thumbnail": "🥕",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "093-sunset-standoff": {
   "thumbnail": "🌅",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "094-cookie-cutter": {
   "thumbnail": "🍪",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "095-ufo-catch": {
   "thumbnail": "🛸",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "096-arch-rival": {
   "thumbnail": "🌉",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "097-on-off": {
   "thumbnail": "🔌",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "098-crane-blame": {
   "thumbnail": "🏗️",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "099-snow-brawl": {
   "thumbnail": "⛄",
   "is3D": true,
   "cover": true,
   "preview": false,
+  "formats": [],
   "preview3D": false
  },
  "100-cage-catch": {
@@ -697,41 +992,57 @@
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "101-dragon-raid": {
   "thumbnail": "🐉",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "102-stinger-stomp": {
   "thumbnail": "🐝",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "103-wrench-wreck": {
   "thumbnail": "🔧",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "104-sumo-boss": {
   "thumbnail": "💪",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "105-castle-crash": {
   "thumbnail": "🏰",
   "is3D": true,
   "cover": true,
   "preview": false,
+  "formats": [],
   "preview3D": false
  },
  "106-juice-works": {
@@ -739,27 +1050,37 @@
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "107-ball-volley": {
   "thumbnail": "🏐",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "108-bingo-cannon": {
   "thumbnail": "💣",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "109-triple-challenge": {
   "thumbnail": "🏆",
   "is3D": true,
   "cover": true,
   "preview": false,
+  "formats": [],
   "preview3D": false
  },
  "110-rescue-op": {
@@ -767,20 +1088,29 @@
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "111-pinball-arcade": {
   "thumbnail": "🎯",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  },
  "112-mountain-relay": {
   "thumbnail": "🏔️",
   "is3D": true,
   "cover": true,
   "preview": true,
-  "preview3D": true
+  "formats": [
+   "webm"
+  ],
+  "preview3D": false
  }
 }

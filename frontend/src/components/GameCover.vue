@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { catalogById } from '@/catalog'
 import { coverUrl, gameMedia, themeOf } from '@/media'
 
@@ -18,6 +18,7 @@ const meta = computed(() => catalogById[props.id])
 const media = computed(() => gameMedia(props.id))
 const src = computed(() => coverUrl(props.id))
 const imgFailed = ref(false)
+watch(src, () => { imgFailed.value = false })
 const theme = computed(() => themeOf(meta.value?.category ?? ''))
 
 const rx = ref(0)
@@ -42,7 +43,8 @@ const transform = computed(() => (props.tilt ? `perspective(700px) rotateX(${rx.
     @pointermove="onMove"
     @pointerleave="onLeave"
   >
-    <img v-if="src && !imgFailed" :src="src" :alt="meta?.name" class="h-full w-full object-cover" loading="lazy" draggable="false" @error="imgFailed = true" />
+    <img v-if="src && !imgFailed" :key="src" :src="src" :alt="meta?.name" class="h-full w-full object-cover" loading="lazy" draggable="false" @error="imgFailed = true" />
+    <div v-else-if="media.is3D" class="grid h-full w-full place-items-center bg-black text-sm text-white/75">封面暫無法顯示</div>
     <div v-else class="relative h-full w-full" :style="{ background: `linear-gradient(135deg, ${theme[0]}, ${theme[1]})` }">
       <!-- 地板格線：做出往遠方延伸的舞台 -->
       <div class="floor absolute inset-x-[-20%] bottom-[-35%] h-[75%]" />
