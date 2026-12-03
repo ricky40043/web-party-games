@@ -1,8 +1,53 @@
 {
+  "version": 2,
   "gameId": "103-wrench-wreck",
-  "renderer": "webgl",
   "complete": true,
-  "stages": [],
-  "sourceRevision": "87df16cd7b487715e5b6321d4fc26e5333cda825",
-  "seconds": 6.5
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:42:16.854Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 61,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.316330078125,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00163971835538,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.672119140625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.316330078125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 319808,
+    "sha256": "763a8e304de38fb0674441484a4d42be318f97a43b6e445a2da9a7093b985003"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 742180,
+    "sha256": "ccddf15cb89b3dd38ea240b7c7fd8bd176b6f1af4476ba43ac6be393ce2affc4"
+  },
+  "notes": [],
+  "failureReason": null
 }

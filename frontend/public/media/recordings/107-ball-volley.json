@@ -1,8 +1,53 @@
 {
+  "version": 2,
   "gameId": "107-ball-volley",
-  "renderer": "webgl",
   "complete": true,
-  "stages": [],
-  "sourceRevision": "87df16cd7b487715e5b6321d4fc26e5333cda825",
-  "seconds": 8.1
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:43:17.316Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 62,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3329990234375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.0016264165522,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.678955078125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3329990234375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 388739,
+    "sha256": "940b304fbb62c08f2aa94362a0d314b5fac1fc4c4b045edd2e812964ff557e51"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 791612,
+    "sha256": "c231e12116f8ad2e980a982c6af1f54e6aa1fc4501e4ed4fb0c3d0cd3920d14f"
+  },
+  "notes": [],
+  "failureReason": null
 }

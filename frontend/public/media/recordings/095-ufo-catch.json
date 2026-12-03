@@ -1,8 +1,68 @@
 {
+  "version": 2,
   "gameId": "095-ufo-catch",
-  "renderer": "webgl",
   "complete": true,
-  "stages": [],
-  "sourceRevision": "87df16cd7b487715e5b6321d4fc26e5333cda825",
-  "seconds": 6.55
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:39:05.401Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1,
+    2
+  ],
+  "capturedStages": [
+    1,
+    2
+  ],
+  "inputCount": 494,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 7.61636181640625,
+      "rawFrames": 455,
+      "uniqueFrames": 455,
+      "effectiveFps": 59.60851269198476,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 228,
+      "dynamicSeconds": 7.61636181640625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    },
+    {
+      "captureSeconds": 7.566711181640625,
+      "rawFrames": 451,
+      "uniqueFrames": 451,
+      "effectiveFps": 59.47101576862755,
+      "duplicateRatio": 0.004405286343612335,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 83.668212890625,
+      "outputFrames": 227,
+      "dynamicSeconds": 7.566711181640625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 33.333333333333336
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.166667,
+    "bytes": 684355,
+    "sha256": "d5e6a12bd3a8da2e5b431fb2c87a1afceafe7cd009af5e3c443170c2269e36df"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.166,
+    "bytes": 1171150,
+    "sha256": "7643e6d88d04adfa8445e625f3130eb9f907c48cd98b5014430a220045dfe19d"
+  },
+  "notes": [],
+  "failureReason": null
 }

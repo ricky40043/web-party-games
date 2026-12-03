@@ -1,8 +1,53 @@
 {
+  "version": 2,
   "gameId": "108-bingo-cannon",
-  "renderer": "webgl",
   "complete": true,
-  "stages": [],
-  "sourceRevision": "87df16cd7b487715e5b6321d4fc26e5333cda825",
-  "seconds": 6.85
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:43:37.643Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 87,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3496640625,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 59.920658266893646,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.332763671875,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.3496640625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 380710,
+    "sha256": "2c97a189aa6805545056b666bdfbc1c6ef70a75f93c55e99ab7d3a6278e5f086"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 654873,
+    "sha256": "c0ee3efce2d984feb3e29130d4512c2d18418e52ea70e65de6907a896a44feba"
+  },
+  "notes": [],
+  "failureReason": null
 }

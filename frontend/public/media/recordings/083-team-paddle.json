@@ -1,8 +1,53 @@
 {
+  "version": 2,
   "gameId": "083-team-paddle",
-  "renderer": "webgl",
   "complete": true,
-  "stages": [],
-  "sourceRevision": "87df16cd7b487715e5b6321d4fc26e5333cda825",
-  "seconds": 8.4
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:34:34.450Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 72,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.349509033203125,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00238535861898,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.677734375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349509033203125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 365168,
+    "sha256": "3dc9fe273396eb7a320da8ae55c67e4061562cdbf9c489f227c2644421370326"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 812966,
+    "sha256": "80762579f1578a3dcf4542ad58c8f8d9c895184e8579ef882eb88c6a7c30eae7"
+  },
+  "notes": [],
+  "failureReason": null
 }

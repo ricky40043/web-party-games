@@ -2,9 +2,9 @@
   "version": 2,
   "gameId": "109-triple-challenge",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T16:55:37.496Z",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:46:16.329Z",
   "width": 960,
   "height": 540,
-  "bytes": 52332
+  "bytes": 51229
 }

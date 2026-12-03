@@ -1,8 +1,53 @@
 {
+  "version": 2,
   "gameId": "106-juice-works",
-  "renderer": "webgl",
   "complete": true,
-  "stages": [],
-  "sourceRevision": "87df16cd7b487715e5b6321d4fc26e5333cda825",
-  "seconds": 7.4
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
+  "capturedAt": "2026-12-03T17:42:57.086Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 82,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.299664794921876,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.001635191285516,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299664794921876,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 400840,
+    "sha256": "45ce484d9dfdc960bd27e651154c17a455247e284a557abdf6784b8f86fdf266"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 689391,
+    "sha256": "9beed6d4c4331a95b9ece9de96be6f6d515e73eebd7e1e53088f22f9223c3644"
+  },
+  "notes": [],
+  "failureReason": null
 }
