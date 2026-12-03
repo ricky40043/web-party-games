@@ -2112,6 +2112,12 @@
       "gameId": "118-switch-survivor",
       "status": "in-progress",
       "research": "docs/game-research/2021-017.md"
+    },
+    {
+      "sourceId": "2018-001",
+      "gameId": "119-trike-dash",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-001.md"
     }
   ]
 }

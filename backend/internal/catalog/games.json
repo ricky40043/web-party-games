@@ -2360,6 +2360,26 @@
       "mechanic": "輪流選擇未用開關，隱藏危險開關觸發動畫淘汰，最後存活者勝",
       "scaling": "2～8 人依存活數配置3～9個開關",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "119-trike-dash",
+      "number": 119,
+      "tier": "P0",
+      "name": "三輪車衝刺",
+      "category": "體感",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "連續搖晃累積踩踏動能，三輪車依速度前進，最快衝過終點獲勝",
+      "scaling": "每人獨立平行車道",
+      "implementationStatus": "in-progress"
     }
   ]
 }
