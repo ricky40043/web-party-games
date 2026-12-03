@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { renderExpansion } from './render-game-expansion.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { games } = JSON.parse(readFileSync(join(root, 'backend/internal/catalog/games.json'), 'utf8'))
@@ -22,9 +23,9 @@ const done = games.filter((g) => g.implementationStatus === 'done').length
 
 let md = `# GAME_ROADMAP
 
-> 由 \`scripts/gen-roadmap.mjs\` 依 \`backend/internal/catalog/games.json\` 產生，請勿手動編輯表格。
+> 由 \`scripts/gen-roadmap.mjs\` 依 \`backend/internal/catalog/games.json\` 與 \`docs/game-expansion.json\` 產生，請勿手動編輯表格。
 
-全部 **${games.length}** 款，已完成 **${done}** 款。
+現有執行目錄 **${games.length}** 款，已標記實作完成 **${done}** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -37,9 +38,9 @@ let md = `# GAME_ROADMAP
 |---|---|---|
 | M1 | 核心平台 + 第一批 10 款（001–010） | ${games.slice(0, 10).every((g) => g.implementationStatus === 'done') ? '✅' : '🚧'} |
 | M2 | P0 全部 36 款 | ${games.filter((g) => g.tier === 'P0').every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
-| M3 | P0 + P1 = 58 款 | ⬜ |
-| M4 | + P2 = 82 款 | ⬜ |
-| M5 | + P3 = 112 款 | ⬜ |
+| M3 | P0 + P1 = 58 款 | ${games.filter((g) => ["P0","P1"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
+| M4 | + P2 = 82 款 | ${games.filter((g) => ["P0","P1","P2"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
+| M5 | + P3 = 112 款 | ${games.filter((g) => ["P0","P1","P2","P3"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
 
 `
 for (const [tier, label] of Object.entries(tiers)) {
@@ -52,5 +53,6 @@ for (const [tier, label] of Object.entries(tiers)) {
   }
   md += '\n'
 }
+md += renderExpansion(JSON.parse(readFileSync(join(root, 'docs/game-expansion.json'), 'utf8')))
 writeFileSync(join(root, 'GAME_ROADMAP.md'), md)
 console.log(`GAME_ROADMAP.md 已更新（${done}/${games.length} 完成）`)
