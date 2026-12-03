@@ -1,0 +1,83 @@
+name: 新遊戲隔離瀏覽器驗收
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/src/games/**'
+      - 'frontend/src/sdk/expansion-round.ts'
+      - 'frontend/e2e/new-game.audit.ts'
+      - '.github/workflows/new-game-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        players: [2, 3, 8]
+    env:
+      BASE: http://localhost:18093
+      NEW_GAME_IDS: ''
+      PLAYERS: ${{ matrix.players }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: 僅在隔離 runner 暫時開放待驗收遊戲
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync, writeFileSync} from 'node:fs'
+          const path = 'backend/internal/catalog/games.json'
+          const data = JSON.parse(readFileSync(path, 'utf8'))
+          const games = data.games.filter(g=>g.number>=113 && g.implementationStatus==='in-progress')
+          if (!games.length) throw Error('無可驗收模組')
+          for (const game of games) game.implementationStatus = 'done'
+          import {appendFileSync} from 'node:fs'
+          appendFileSync(process.env.GITHUB_ENV, 'NEW_GAME_IDS='+games.map(g=>g.gameId).join(',')+'\n')
+          writeFileSync(path, JSON.stringify(data, null, 2)+'\n')
+          JS
+      - name: 安裝、建置
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
+          npm run build
+      - name: 本機測試伺服器及完整結算
+        shell: bash
+        run: |
+          run_dir=$(mktemp -d)
+          trap 'if [[ -n ${server_pid:-} ]]; then kill "$server_pid" 2>/dev/null || true; fi; rm -rf "$run_dir"' EXIT
+          (cd backend && go build -o "$run_dir/party" ./cmd)
+          ln -s "$PWD/frontend/dist" "$run_dir/static"
+          (cd "$run_dir" && PORT=18093 FRONTEND_URL="$BASE" exec ./party) > /tmp/new-game-server.log 2>&1 &
+          server_pid=$!
+          for i in {1..30}; do
+            if curl -fsS "$BASE/api/health"; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASE/api/health"
+          cd frontend
+          npx playwright test -c playwright.new-game.config.ts
+      - name: 保存畫面及測試結果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-game-audit-${{ matrix.players }}players
+          path: frontend/test-results/new-game/
+          if-no-files-found: warn
+      - name: 伺服器錯誤
+        if: failure()
+        run: tail -100 /tmp/new-game-server.log || true

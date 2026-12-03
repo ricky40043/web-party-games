@@ -2,24 +2,26 @@ package catalog
 
 import "testing"
 
-func TestEmbeddedCatalogHas112Games(t *testing.T) {
+func TestEmbeddedCatalogPreservesOriginalGames(t *testing.T) {
 	c, err := Load()
 	if err != nil {
 		t.Fatal(err)
 	}
 	all := c.All()
-	if len(all) != 112 {
-		t.Fatalf("目錄應有 112 款，實際 %d", len(all))
+	if len(all) < 112 {
+		t.Fatalf("目錄至少應保留原有 112 款，實際 %d", len(all))
 	}
 	tiers := map[string]int{}
 	for i, g := range all {
 		if g.Number != i+1 {
 			t.Fatalf("%s 編號 %d 應為 %d", g.GameID, g.Number, i+1)
 		}
-		if g.MinPlayers > 2 && g.MaxPlayers < 8 {
+		if g.MinPlayers > 2 || g.MaxPlayers < 8 {
 			t.Fatalf("%s 不支援 2～8 人", g.GameID)
 		}
-		tiers[g.Tier]++
+		if i < 112 {
+			tiers[g.Tier]++
+		}
 	}
 	want := map[string]int{"P0": 36, "P1": 22, "P2": 24, "P3": 30}
 	for k, v := range want {

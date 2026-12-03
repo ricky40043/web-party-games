@@ -2240,6 +2240,146 @@
       "mechanic": "分段接力爬山，每段不同操作",
       "scaling": "自動分隊",
       "implementationStatus": "done"
+    },
+    {
+      "gameId": "113-tower-smash",
+      "number": 113,
+      "tier": "P0",
+      "name": "積木塔粉碎賽",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 25,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "mechanic": "連打揮槌，每五擊移除一節，率先清空積木塔者勝",
+      "scaling": "每人一座塔，5～8 人雙排工作台",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "114-returning-disc",
+      "number": 114,
+      "tier": "P0",
+      "name": "迴旋飛鏢團",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "mechanic": "揮動投出迴旋鏢，擊中移動塔身得 1 分、頂端得 3 分，全隊合作",
+      "scaling": "共同靶場，依人數增加靶塔",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "115-six-face-grill",
+      "number": 115,
+      "tier": "P0",
+      "name": "六面煎煎樂",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 40,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "翻動鍋中方塊煎熟六面，力道過大掉鍋重來",
+      "scaling": "每人一鍋",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "116-candy-jar",
+      "number": 116,
+      "tier": "P0",
+      "name": "糖罐搖搖樂",
+      "category": "體感",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "先開罐再搖晃，讓糖果穿過窄口落出，先清空者勝",
+      "scaling": "每人一罐",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "117-sleepy-bear",
+      "number": 117,
+      "tier": "P0",
+      "name": "別吵醒睡熊",
+      "category": "體感",
+      "controllerType": "swing",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輪流輕撫睡熊累積分數，吵醒者歸零，其他人依分數排名",
+      "scaling": "2～8 人輪流，限時自動換人",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "118-switch-survivor",
+      "number": 118,
+      "tier": "P0",
+      "name": "爆破開關生存賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輪流選擇未用開關，隱藏危險開關觸發動畫淘汰，最後存活者勝",
+      "scaling": "2～8 人依存活數配置3～9個開關",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "119-trike-dash",
+      "number": 119,
+      "tier": "P0",
+      "name": "三輪車衝刺",
+      "category": "體感",
+      "controllerType": "shake",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "連續搖晃累積踩踏動能，三輪車依速度前進，最快衝過終點獲勝",
+      "scaling": "每人獨立平行車道",
+      "implementationStatus": "in-progress"
     }
   ]
 }

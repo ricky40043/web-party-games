@@ -1,0 +1,2123 @@
+{
+  "scope": "292 筆原版來源索引；已沿用既有核心玩法的項目排除於新增開發清單；其餘須研究去重，組合挑戰只新增編排",
+  "sources": {
+    "2018": {
+      "title": "Super Mario Party",
+      "url": "https://www.mariowiki.com/List_of_Super_Mario_Party_minigames",
+      "count": 80,
+      "excluded": "另有 Toad's Rec Room 4 款（Mini League Baseball、Puzzle Hustle、Shell Shocked Deluxe、Banana, Split），不納入本期。"
+    },
+    "2021": {
+      "title": "Mario Party Superstars",
+      "url": "https://www.mariowiki.com/List_of_Mario_Party_Superstars_minigames",
+      "count": 100,
+      "excluded": "另有 5 款道具遊戲（Roll Out the Barrels、Hammer Slammer、Bobbing Bow-loons、Swinging with Sharks、Winner's Wheel），不納入本期。"
+    },
+    "2024": {
+      "title": "Super Mario Party Jamboree",
+      "url": "https://www.mariowiki.com/List_of_Super_Mario_Party_Jamboree_minigames",
+      "count": 112,
+      "excluded": "包含原版 5 款道具遊戲；排除 Switch 2 Edition + Jamboree TV 新增 20 款。Mario's Three-peat 為一個組合選單項目，子遊戲不另外計入 2024 數量。"
+    }
+  },
+  "priority": [
+    {
+      "rank": 1,
+      "sourceId": "2021-049",
+      "controller": "單鍵／揮動",
+      "duration": "20–30",
+      "proposal": "每人一座可破壞的分節目標，比擊破速度；可共用 005 的揮動及打擊特效，不共用其精準敲釘規則。"
+    },
+    {
+      "rank": 2,
+      "sourceId": "2018-063",
+      "controller": "揮動",
+      "duration": "30",
+      "proposal": "共用移動目標及迴旋投射物；2–8 人合作，保留不同部位的得分差異。"
+    },
+    {
+      "rank": 3,
+      "sourceId": "2018-003",
+      "controller": "揮動",
+      "duration": "30–45",
+      "proposal": "每人一鍋六面食材，翻面、熟度提示及落鍋失敗；共用 014 物理及翻鍋動畫。"
+    },
+    {
+      "rank": 4,
+      "sourceId": "2018-013",
+      "controller": "搖晃",
+      "duration": "20–30",
+      "proposal": "先開蓋，再搖出容器內的糖果；可共用 021/022 感測器，另做容器及糖果碰撞。"
+    },
+    {
+      "rank": 5,
+      "sourceId": "2018-021",
+      "controller": "單鍵／觸控",
+      "duration": "30–60",
+      "proposal": "輪流操作與驚醒淘汰；詳細觸碰動作、隨機機制及輪次須查原版。"
+    },
+    {
+      "rank": 6,
+      "sourceId": "2021-017",
+      "controller": "多鍵",
+      "duration": "30–60",
+      "proposal": "輪流選擇開關、未知爆炸結果與淘汰；與 032 共用輪替框架但不共用傳遞規則。"
+    },
+    {
+      "rank": 7,
+      "sourceId": "2018-001",
+      "controller": "搖晃／旋轉手勢",
+      "duration": "20–30",
+      "proposal": "平行三輪車競速；原版手勢及計速規則待完整圖鑑與影片確認。"
+    },
+    {
+      "rank": 8,
+      "sourceId": "2021-003",
+      "controller": "雙鍵",
+      "duration": "30–60",
+      "proposal": "依主持角色旗號反應，錯誤及超時淘汰；同時 2–8 人，供組合挑戰共用。"
+    },
+    {
+      "rank": 9,
+      "sourceId": "2018-058",
+      "controller": "搖桿／單鍵",
+      "duration": "30–60",
+      "proposal": "團隊傳遞危險物件；先與 032 比較原版傳遞、場地及勝負規則，不直接視為重複。"
+    },
+    {
+      "rank": 10,
+      "sourceId": "2021-038",
+      "controller": "單鍵",
+      "duration": "20–40",
+      "proposal": "接近中的危險物，玩家決定停止距離；共用 007 的距離判定概念，保留獨立規則。"
+    },
+    {
+      "rank": 11,
+      "sourceId": "2021-011",
+      "controller": "單鍵",
+      "duration": "30–60",
+      "proposal": "共用 026 跳繩引擎；核對灼燒、變速、淘汰與共同跳躍規則後，能完全等價才映射。"
+    },
+    {
+      "rank": 12,
+      "sourceId": "2021-033",
+      "controller": "揮動／單鍵",
+      "duration": "30–45",
+      "proposal": "投球機與擊球時機判定；每人一區，展示擊中、揮空與飛球。"
+    },
+    {
+      "rank": 13,
+      "sourceId": "2018-004",
+      "controller": "搖桿",
+      "duration": "30–45",
+      "proposal": "共用場地爭取掉落食物，障礙與勝負規則待查證；保留玩家互動。"
+    },
+    {
+      "rank": 14,
+      "sourceId": "2021-010",
+      "controller": "搖桿",
+      "duration": "30–60",
+      "proposal": "共用 059/071 碰撞底層；滾球推落對手，保留獨立淘汰規則與球體慣性，供組合挑戰共用。"
+    },
+    {
+      "rank": 15,
+      "sourceId": "2021-035",
+      "controller": "搖桿",
+      "duration": "30–60",
+      "proposal": "共用場地躲避成群移動障礙，不被擠下邊界；共用生存／碰撞引擎。"
+    },
+    {
+      "rank": 16,
+      "sourceId": "2021-031",
+      "controller": "搖桿",
+      "duration": "30–60",
+      "proposal": "辨認落下板面的洞口並移動到安全區，逐輪淘汰；共用 065 避障底層。"
+    },
+    {
+      "rank": 17,
+      "sourceId": "2018-002",
+      "controller": "搖桿＋單鍵",
+      "duration": "30–60",
+      "proposal": "爭取拍照位置與推擠；拍攝次數、攝影機和得分規則須查證。"
+    },
+    {
+      "rank": 18,
+      "sourceId": "2021-020",
+      "controller": "搖桿＋動作鍵",
+      "duration": "30–60",
+      "proposal": "雪球養成後推擊對手，保留競爭淘汰；共用 022 雪球外觀及 059 碰撞，不等同 022/099。"
+    },
+    {
+      "rank": 19,
+      "sourceId": "2018-053",
+      "controller": "搖晃／單鍵",
+      "duration": "20–40",
+      "proposal": "共用 084 團隊拔河底層；核對連打及隊伍規則，保留差異。"
+    },
+    {
+      "rank": 20,
+      "sourceId": "2021-076",
+      "controller": "按住放開／雙鍵",
+      "duration": "20–40",
+      "proposal": "分隊依壓力表節奏充氣，先爆破得勝；與 011 爆破歸零規則不同。"
+    }
+  ],
+  "composition": {
+    "sourceId": "2024-064",
+    "dependencies": [
+      "2021-034",
+      "2021-010",
+      "2021-003"
+    ],
+    "note": "共用三個可獨立遊玩的模組，另做流程與總分編排；既有 109-triple-challenge 是不同規則，不視為原版已完成。"
+  },
+  "sharedEngines": [
+    {
+      "name": "弓箭攻防",
+      "sourceIds": [
+        "2024-034",
+        "2021-056"
+      ],
+      "note": "共用瞄準、彈道、命中及一對多角色輪替。2024 版：射手搭乘自動移動平台，對手傾斜靶面，30 秒內累積 100 分勝利；2021 版：射手及對手可左右移動，30 秒內清除所有對手靶面勝利。規則不同，分別保留。既有 096-arch-rival 是傾斜拱門，不能當成弓箭原版。"
+    }
+  ],
+  "candidates": [
+    {
+      "sourceId": "2018-001",
+      "year": 2018,
+      "name": "Trike Harder",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-002",
+      "year": 2018,
+      "name": "Slaparazzi",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-003",
+      "year": 2018,
+      "name": "Sizzling Stakes",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-004",
+      "year": 2018,
+      "name": "Snack Attack",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-005",
+      "year": 2018,
+      "name": "Barreling Along",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-006",
+      "year": 2018,
+      "name": "Sphere Mongers",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-007",
+      "year": 2018,
+      "name": "Senseless Census",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-008",
+      "year": 2018,
+      "name": "Social Climbers",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-009",
+      "year": 2018,
+      "name": "Can Take Pancake",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-010",
+      "year": 2018,
+      "name": "Lost in the Shuffle",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-011",
+      "year": 2018,
+      "name": "Precision Gardening",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-012",
+      "year": 2018,
+      "name": "Gridiron Gauntlet",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-013",
+      "year": 2018,
+      "name": "Candy Shakedown",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-014",
+      "year": 2018,
+      "name": "Fuzzy Flight School",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-015",
+      "year": 2018,
+      "name": "Soak or Croak",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-016",
+      "year": 2018,
+      "name": "Looking for Love",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-017",
+      "year": 2018,
+      "name": "Croozin' for a Broozin'",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-018",
+      "year": 2018,
+      "name": "Trip Navigator",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-019",
+      "year": 2018,
+      "name": "Look Sharp",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-020",
+      "year": 2018,
+      "name": "Absent Minded",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-021",
+      "year": 2018,
+      "name": "Don't Wake Wiggler!",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-022",
+      "year": 2018,
+      "name": "Feeding Friendsy",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-023",
+      "year": 2018,
+      "name": "Stake Your Claim",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-024",
+      "year": 2018,
+      "name": "Rumble Fishing",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-025",
+      "year": 2018,
+      "name": "Rattle and Hmmm",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-026",
+      "year": 2018,
+      "name": "Metal Detectors",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-027",
+      "year": 2018,
+      "name": "Air to a Fortune",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-028",
+      "year": 2018,
+      "name": "Follow the Money",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-029",
+      "year": 2018,
+      "name": "Lightning Round",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-030",
+      "year": 2018,
+      "name": "Timing Is Money",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2018-031",
+      "year": 2018,
+      "name": "Smash and Crab",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-032",
+      "year": 2018,
+      "name": "Off the Chain",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-033",
+      "year": 2018,
+      "name": "Dust Buddies",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-034",
+      "year": 2018,
+      "name": "Sign, Steal, Deliver",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-035",
+      "year": 2018,
+      "name": "Dart Gallery",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-036",
+      "year": 2018,
+      "name": "Block and Load",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-037",
+      "year": 2018,
+      "name": "Drop Shot",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-038",
+      "year": 2018,
+      "name": "Bopping Spree",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-039",
+      "year": 2018,
+      "name": "Drop Quiz",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-040",
+      "year": 2018,
+      "name": "What a Racket",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2018-041",
+      "year": 2018,
+      "name": "Pie Hard",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-042",
+      "year": 2018,
+      "name": "Tall Order",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-043",
+      "year": 2018,
+      "name": "Making Faces",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-044",
+      "year": 2018,
+      "name": "Maths of Glory",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-045",
+      "year": 2018,
+      "name": "Dash and Dine",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-046",
+      "year": 2018,
+      "name": "Fruit Forecast",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-047",
+      "year": 2018,
+      "name": "Nut Cases",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-048",
+      "year": 2018,
+      "name": "Tow the Line",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-049",
+      "year": 2018,
+      "name": "Perfect Fit",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-050",
+      "year": 2018,
+      "name": "Juice Box",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2018-051",
+      "year": 2018,
+      "name": "Rowboat Uprising",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-052",
+      "year": 2018,
+      "name": "Train in Pain",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-053",
+      "year": 2018,
+      "name": "Pull It Together",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-054",
+      "year": 2018,
+      "name": "Hammer and Sic 'Em",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-055",
+      "year": 2018,
+      "name": "It's the Pits",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-056",
+      "year": 2018,
+      "name": "Just for Kicks",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-057",
+      "year": 2018,
+      "name": "Bumper Brawl",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-058",
+      "year": 2018,
+      "name": "Lit Potato",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-059",
+      "year": 2018,
+      "name": "Get Over It",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-060",
+      "year": 2018,
+      "name": "Half the Battle",
+      "category": "團隊"
+    },
+    {
+      "sourceId": "2018-061",
+      "year": 2018,
+      "name": "Net Worth",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-062",
+      "year": 2018,
+      "name": "Sort of Fun",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-063",
+      "year": 2018,
+      "name": "Home on the 'Rang",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-064",
+      "year": 2018,
+      "name": "Penguin Pushers",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-065",
+      "year": 2018,
+      "name": "Isthmus Be the Way",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-066",
+      "year": 2018,
+      "name": "Go with the Flow",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-067",
+      "year": 2018,
+      "name": "Miner Setbacks",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-068",
+      "year": 2018,
+      "name": "Fetch Quest",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-069",
+      "year": 2018,
+      "name": "Suit Yourselves",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-070",
+      "year": 2018,
+      "name": "Fireplace Race",
+      "category": "合作"
+    },
+    {
+      "sourceId": "2018-071",
+      "year": 2018,
+      "name": "Strike It Rich",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-072",
+      "year": 2018,
+      "name": "Time to Shine",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-073",
+      "year": 2018,
+      "name": "Take a Stab",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-074",
+      "year": 2018,
+      "name": "All-Star Swingers",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-075",
+      "year": 2018,
+      "name": "Rhythm and Bruise",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-076",
+      "year": 2018,
+      "name": "Pep Rally",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-077",
+      "year": 2018,
+      "name": "Wiped Out",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-078",
+      "year": 2018,
+      "name": "Fiddler on the Hoof",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-079",
+      "year": 2018,
+      "name": "Clearing the Table",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2018-080",
+      "year": 2018,
+      "name": "Baton and On",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2021-001",
+      "year": 2021,
+      "name": "Mushroom Mix-Up",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-002",
+      "year": 2021,
+      "name": "Bombs Away",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-003",
+      "year": 2021,
+      "name": "Shy Guy Says",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-004",
+      "year": 2021,
+      "name": "Crazy Cutters",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-005",
+      "year": 2021,
+      "name": "Tipsy Tourney",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-006",
+      "year": 2021,
+      "name": "Face-Lift",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-007",
+      "year": 2021,
+      "name": "Hammer Drop",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-008",
+      "year": 2021,
+      "name": "Cast Aways",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-009",
+      "year": 2021,
+      "name": "Dizzy Dancing",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-010",
+      "year": 2021,
+      "name": "Bumper Balls",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-011",
+      "year": 2021,
+      "name": "Hot Rope Jump",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-012",
+      "year": 2021,
+      "name": "Tread Carefully",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-013",
+      "year": 2021,
+      "name": "Bumper Balloon Cars",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-014",
+      "year": 2021,
+      "name": "Sneak 'n' Snore",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-015",
+      "year": 2021,
+      "name": "Mecha Marathon",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-016",
+      "year": 2021,
+      "name": "Slot-Car Derby",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-017",
+      "year": 2021,
+      "name": "Bowser's Big Blast",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-018",
+      "year": 2021,
+      "name": "Roll Call",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-019",
+      "year": 2021,
+      "name": "Honeycomb Havoc",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-020",
+      "year": 2021,
+      "name": "Snowball Summit",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-021",
+      "year": 2021,
+      "name": "Ice-Rink Risk",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-022",
+      "year": 2021,
+      "name": "Bounce 'n' Trounce",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-023",
+      "year": 2021,
+      "name": "Storm Chasers",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-024",
+      "year": 2021,
+      "name": "Mush Pit",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-025",
+      "year": 2021,
+      "name": "Cheep Cheep Chase",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-026",
+      "year": 2021,
+      "name": "Chip-Shot Challenge",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-027",
+      "year": 2021,
+      "name": "Rockin' Raceway",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-028",
+      "year": 2021,
+      "name": "Messy Memory",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-029",
+      "year": 2021,
+      "name": "Parasol Plummet",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-030",
+      "year": 2021,
+      "name": "Trace Race",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-031",
+      "year": 2021,
+      "name": "Booksquirm",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-032",
+      "year": 2021,
+      "name": "Paths of Peril",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-033",
+      "year": 2021,
+      "name": "Dinger Derby",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-034",
+      "year": 2021,
+      "name": "Leaf Leap",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-035",
+      "year": 2021,
+      "name": "Pushy Penguins",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-036",
+      "year": 2021,
+      "name": "Coney Island",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-037",
+      "year": 2021,
+      "name": "Bill Blasters",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-038",
+      "year": 2021,
+      "name": "Night-Light Fright",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-039",
+      "year": 2021,
+      "name": "Later Skater",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-040",
+      "year": 2021,
+      "name": "Catch You Letter",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-041",
+      "year": 2021,
+      "name": "Trap Ease Artist",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-042",
+      "year": 2021,
+      "name": "What Goes Up...",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-043",
+      "year": 2021,
+      "name": "Snow Whirled",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-044",
+      "year": 2021,
+      "name": "Dark 'n' Crispy",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-045",
+      "year": 2021,
+      "name": "Pit Boss",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-046",
+      "year": 2021,
+      "name": "X-Ray Payday",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-047",
+      "year": 2021,
+      "name": "Monty's Revenge",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-048",
+      "year": 2021,
+      "name": "The Final Countdown",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-049",
+      "year": 2021,
+      "name": "Pokey Pummel",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-050",
+      "year": 2021,
+      "name": "Manor of Escape",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-051",
+      "year": 2021,
+      "name": "Goomba Spotting",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-052",
+      "year": 2021,
+      "name": "Flash Forward",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-053",
+      "year": 2021,
+      "name": "Rapid River Race",
+      "category": "四人對戰"
+    },
+    {
+      "sourceId": "2021-054",
+      "year": 2021,
+      "name": "Piranha's Pursuit",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-055",
+      "year": 2021,
+      "name": "Tug o' War",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-056",
+      "year": 2021,
+      "name": "Archer-ival",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-057",
+      "year": 2021,
+      "name": "Look Away",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-058",
+      "year": 2021,
+      "name": "Quicksand Cache",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-059",
+      "year": 2021,
+      "name": "Tidal Toss",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-060",
+      "year": 2021,
+      "name": "Boulder Ball",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-061",
+      "year": 2021,
+      "name": "Coconut Conk",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-062",
+      "year": 2021,
+      "name": "Spotlight Swim",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-063",
+      "year": 2021,
+      "name": "Hide-and-Sneak",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-064",
+      "year": 2021,
+      "name": "River Raiders",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-065",
+      "year": 2021,
+      "name": "GOOOOOOOAL!!",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-066",
+      "year": 2021,
+      "name": "Money Belts",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-067",
+      "year": 2021,
+      "name": "Squared Away",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-068",
+      "year": 2021,
+      "name": "Tube It or Lose It",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-069",
+      "year": 2021,
+      "name": "Pogo-a-Go-Go",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-070",
+      "year": 2021,
+      "name": "Tackle Takedown",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-071",
+      "year": 2021,
+      "name": "Skewer Scurry",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2021-072",
+      "year": 2021,
+      "name": "Bobsled Run",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-073",
+      "year": 2021,
+      "name": "Handcar Havoc",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-074",
+      "year": 2021,
+      "name": "Dungeon Dash",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-075",
+      "year": 2021,
+      "name": "Speed Hockey",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-076",
+      "year": 2021,
+      "name": "Balloon Burst",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-077",
+      "year": 2021,
+      "name": "Cake Factory",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-078",
+      "year": 2021,
+      "name": "Sky Pilots",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-079",
+      "year": 2021,
+      "name": "Etch 'n' Catch",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-080",
+      "year": 2021,
+      "name": "Picking Panic",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-081",
+      "year": 2021,
+      "name": "Eatsa Pizza",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-082",
+      "year": 2021,
+      "name": "Puddle Paddle",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-083",
+      "year": 2021,
+      "name": "Dungeon Duos",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-084",
+      "year": 2021,
+      "name": "Revers-a-Bomb",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-085",
+      "year": 2021,
+      "name": "Burnstile",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-086",
+      "year": 2021,
+      "name": "Rocky Road",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-087",
+      "year": 2021,
+      "name": "Cashapult",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-088",
+      "year": 2021,
+      "name": "Paint Misbehavin'",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-089",
+      "year": 2021,
+      "name": "Winner or Dinner",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2021-090",
+      "year": 2021,
+      "name": "Ticktock Hop",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2021-091",
+      "year": 2021,
+      "name": "Vine with Me",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2021-092",
+      "year": 2021,
+      "name": "Motor Rooter",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2021-093",
+      "year": 2021,
+      "name": "Mass Meteor",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2021-094",
+      "year": 2021,
+      "name": "Spin Doctor",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2021-095",
+      "year": 2021,
+      "name": "Beach Volley Folly",
+      "category": "運動與益智"
+    },
+    {
+      "sourceId": "2021-096",
+      "year": 2021,
+      "name": "Ice Hockey",
+      "category": "運動與益智"
+    },
+    {
+      "sourceId": "2021-097",
+      "year": 2021,
+      "name": "Shell Soccer",
+      "category": "運動與益智"
+    },
+    {
+      "sourceId": "2021-098",
+      "year": 2021,
+      "name": "Mario's Puzzle Party",
+      "category": "運動與益智"
+    },
+    {
+      "sourceId": "2021-099",
+      "year": 2021,
+      "name": "Block Star",
+      "category": "運動與益智"
+    },
+    {
+      "sourceId": "2021-100",
+      "year": 2021,
+      "name": "Stick and Spin",
+      "category": "運動與益智"
+    },
+    {
+      "sourceId": "2024-001",
+      "year": 2024,
+      "name": "Lumber Tumble",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-002",
+      "year": 2024,
+      "name": "Big-Top Quiz",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-003",
+      "year": 2024,
+      "name": "Camera-Ready",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-004",
+      "year": 2024,
+      "name": "Scare-ousel",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-005",
+      "year": 2024,
+      "name": "Snag the Flags",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-006",
+      "year": 2024,
+      "name": "Sandwiched",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-007",
+      "year": 2024,
+      "name": "Hot Cross Blocks",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-008",
+      "year": 2024,
+      "name": "Light-Wave Battle",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-009",
+      "year": 2024,
+      "name": "Thwomp the Difference",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-010",
+      "year": 2024,
+      "name": "Cold Front",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-011",
+      "year": 2024,
+      "name": "Hot-Hot Hop",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-012",
+      "year": 2024,
+      "name": "Domination",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-013",
+      "year": 2024,
+      "name": "Three Throw",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-014",
+      "year": 2024,
+      "name": "Granite Getaway",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-015",
+      "year": 2024,
+      "name": "Tilt-a-Golf",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-016",
+      "year": 2024,
+      "name": "Night Lights",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-017",
+      "year": 2024,
+      "name": "Hammer It Home",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-018",
+      "year": 2024,
+      "name": "Twist and Sort",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-019",
+      "year": 2024,
+      "name": "Shuttle Scuttle",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-020",
+      "year": 2024,
+      "name": "Tiny Triathlon",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-021",
+      "year": 2024,
+      "name": "Pickax Dash",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-022",
+      "year": 2024,
+      "name": "Gate Key-pers",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-023",
+      "year": 2024,
+      "name": "Sled to the Edge",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-024",
+      "year": 2024,
+      "name": "Rinks to Riches",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-025",
+      "year": 2024,
+      "name": "Treetop Treasure",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-026",
+      "year": 2024,
+      "name": "Treasure Divers",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-027",
+      "year": 2024,
+      "name": "Platform Peril",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-028",
+      "year": 2024,
+      "name": "Stamp Out!",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-029",
+      "year": 2024,
+      "name": "Trample-line",
+      "category": "自由對戰"
+    },
+    {
+      "sourceId": "2024-030",
+      "year": 2024,
+      "name": "Sunset Standoff",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-031",
+      "year": 2024,
+      "name": "Cookie Cutters",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-032",
+      "year": 2024,
+      "name": "Unfriendly Flying Object",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-033",
+      "year": 2024,
+      "name": "Lost and Pound",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-034",
+      "year": 2024,
+      "name": "Arch Rivals",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-035",
+      "year": 2024,
+      "name": "On-Again, Off-Again",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-036",
+      "year": 2024,
+      "name": "Broozer Bash",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-037",
+      "year": 2024,
+      "name": "Cage Catch",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-038",
+      "year": 2024,
+      "name": "Income Stream",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-039",
+      "year": 2024,
+      "name": "Blame It on the Crane",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-040",
+      "year": 2024,
+      "name": "Snow Brawl",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-041",
+      "year": 2024,
+      "name": "Squeaky Shakedown",
+      "category": "一對三"
+    },
+    {
+      "sourceId": "2024-042",
+      "year": 2024,
+      "name": "Rocky Rope Race",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-043",
+      "year": 2024,
+      "name": "Pickin' Produce",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-044",
+      "year": 2024,
+      "name": "Prime Cut",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-045",
+      "year": 2024,
+      "name": "Dorrie Pedal-Paddle",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-046",
+      "year": 2024,
+      "name": "Robo Arm Wrestle",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-047",
+      "year": 2024,
+      "name": "Shadow Play",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-048",
+      "year": 2024,
+      "name": "Match Makers",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-049",
+      "year": 2024,
+      "name": "Defuse or Lose",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-050",
+      "year": 2024,
+      "name": "Jump the Gun",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-051",
+      "year": 2024,
+      "name": "Two-Axis Taxi",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-052",
+      "year": 2024,
+      "name": "Tricky Turntable",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-053",
+      "year": 2024,
+      "name": "Coin Corral",
+      "category": "二對二"
+    },
+    {
+      "sourceId": "2024-054",
+      "year": 2024,
+      "name": "Fast Fishing",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2024-055",
+      "year": 2024,
+      "name": "Slappy-Go-Round",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2024-056",
+      "year": 2024,
+      "name": "Stone-Eye Bowling",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2024-057",
+      "year": 2024,
+      "name": "Fuzzy Heights",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2024-058",
+      "year": 2024,
+      "name": "All the Marbles",
+      "category": "雙人決鬥"
+    },
+    {
+      "sourceId": "2024-059",
+      "year": 2024,
+      "name": "Roll with It",
+      "category": "道具"
+    },
+    {
+      "sourceId": "2024-060",
+      "year": 2024,
+      "name": "Prize Line",
+      "category": "道具"
+    },
+    {
+      "sourceId": "2024-061",
+      "year": 2024,
+      "name": "A Stone's Throw",
+      "category": "道具"
+    },
+    {
+      "sourceId": "2024-062",
+      "year": 2024,
+      "name": "Flip 'n Find",
+      "category": "道具"
+    },
+    {
+      "sourceId": "2024-063",
+      "year": 2024,
+      "name": "Prize Drop",
+      "category": "道具"
+    },
+    {
+      "sourceId": "2024-064",
+      "year": 2024,
+      "name": "Mario's Three-peat",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-065",
+      "year": 2024,
+      "name": "Luigi Rescue Operation",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-066",
+      "year": 2024,
+      "name": "Peach's Day Off",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-067",
+      "year": 2024,
+      "name": "Daisy's Field Day",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-068",
+      "year": 2024,
+      "name": "Wario's Buzzer Beater",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-069",
+      "year": 2024,
+      "name": "Waluigi's Pinball Arcade",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-070",
+      "year": 2024,
+      "name": "Yoshi's Mountain Race",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-071",
+      "year": 2024,
+      "name": "Rosalina's Radical Race",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-072",
+      "year": 2024,
+      "name": "DK's Konga Line",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-073",
+      "year": 2024,
+      "name": "Jr.'s Jauntlet",
+      "category": "Showdown"
+    },
+    {
+      "sourceId": "2024-074",
+      "year": 2024,
+      "name": "Dragoneel Slayers",
+      "category": "魔王"
+    },
+    {
+      "sourceId": "2024-075",
+      "year": 2024,
+      "name": "Mega Stingby Stompers",
+      "category": "魔王"
+    },
+    {
+      "sourceId": "2024-076",
+      "year": 2024,
+      "name": "Mega Rocky Wrench Wreckers",
+      "category": "魔王"
+    },
+    {
+      "sourceId": "2024-077",
+      "year": 2024,
+      "name": "Boss Sumo Bro Blitzers",
+      "category": "魔王"
+    },
+    {
+      "sourceId": "2024-078",
+      "year": 2024,
+      "name": "Bowser Crashers",
+      "category": "魔王"
+    },
+    {
+      "sourceId": "2024-079",
+      "year": 2024,
+      "name": "Noggin Knock",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-080",
+      "year": 2024,
+      "name": "Brick Breaker",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-081",
+      "year": 2024,
+      "name": "Gold 'n Brown",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-082",
+      "year": 2024,
+      "name": "Spike's Gambit",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-083",
+      "year": 2024,
+      "name": "Down the Hatch",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-084",
+      "year": 2024,
+      "name": "Lane Change",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-085",
+      "year": 2024,
+      "name": "Coin Conveyor",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-086",
+      "year": 2024,
+      "name": "Which Door Has More?",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-087",
+      "year": 2024,
+      "name": "Sky-High Cannons",
+      "category": "Koopathlon 金幣"
+    },
+    {
+      "sourceId": "2024-088",
+      "year": 2024,
+      "name": "Burning Bridges",
+      "category": "Koopathlon 生存"
+    },
+    {
+      "sourceId": "2024-089",
+      "year": 2024,
+      "name": "Castle Hassle",
+      "category": "Koopathlon 生存"
+    },
+    {
+      "sourceId": "2024-090",
+      "year": 2024,
+      "name": "Sleight of Shell",
+      "category": "Koopathlon 生存"
+    },
+    {
+      "sourceId": "2024-091",
+      "year": 2024,
+      "name": "Fire Away",
+      "category": "Koopathlon 生存"
+    },
+    {
+      "sourceId": "2024-092",
+      "year": 2024,
+      "name": "The Floor Is Falling",
+      "category": "Koopathlon 生存"
+    },
+    {
+      "sourceId": "2024-093",
+      "year": 2024,
+      "name": "Juiceworks",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-094",
+      "year": 2024,
+      "name": "Ball Volley",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-095",
+      "year": 2024,
+      "name": "Ballistic Bingo",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-096",
+      "year": 2024,
+      "name": "Bath Bob-ombs",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-097",
+      "year": 2024,
+      "name": "Chomp Wash",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-098",
+      "year": 2024,
+      "name": "Match! That! Item!",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-099",
+      "year": 2024,
+      "name": "Trading Cards",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-100",
+      "year": 2024,
+      "name": "Ski-daddle",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-101",
+      "year": 2024,
+      "name": "Look This Way",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-102",
+      "year": 2024,
+      "name": "Puzzle Pandemonium",
+      "category": "Kaboom-Squad"
+    },
+    {
+      "sourceId": "2024-103",
+      "year": 2024,
+      "name": "Soup Troupe",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-104",
+      "year": 2024,
+      "name": "Parfait the Course",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-105",
+      "year": 2024,
+      "name": "Whisk Cream",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-106",
+      "year": 2024,
+      "name": "Spread 'n Butter",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-107",
+      "year": 2024,
+      "name": "Short-Stack Chef",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-108",
+      "year": 2024,
+      "name": "Burger Builders",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-109",
+      "year": 2024,
+      "name": "Footlong Frenzy",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-110",
+      "year": 2024,
+      "name": "Copycat Curry",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-111",
+      "year": 2024,
+      "name": "En Barb!",
+      "category": "節奏"
+    },
+    {
+      "sourceId": "2024-112",
+      "year": 2024,
+      "name": "On the Beet",
+      "category": "節奏"
+    }
+  ],
+  "existingMappings": [
+    {
+      "sourceId": "2021-011",
+      "gameId": "026-jump-rope",
+      "decision": "reuse-existing",
+      "reason": "共同旋轉繩、單鍵跳躍、失誤淘汰、加速生存；原版長按跳躍高度及 99 次上限可作規則配置，不能另立同玩法選單。",
+      "url": "https://www.mariowiki.com/Hot_Rope_Jump",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2018-053",
+      "gameId": "084-team-tug",
+      "decision": "reuse-existing",
+      "reason": "兩方拔河、快速輸入累積力量、拉過界線或時間到較近方勝；原版按鍵及短輪次可由既有拔河配置支援，不另做一款。",
+      "url": "https://www.mariowiki.com/Pull_It_Together",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-054",
+      "gameId": "002-quick-fishing",
+      "decision": "reuse-existing",
+      "reason": "等待浮標訊號、太早失敗、反應較快者勝；網頁已有多人多輪改編，原版單輪體感屬操作／輪次差異。",
+      "url": "https://www.mariowiki.com/Fast_Fishing",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-023",
+      "gameId": "066-sled-edge",
+      "decision": "reuse-existing",
+      "reason": "雪橇慣性滑行、放開後減速、停在崖邊且不得墜落；既有三輪計分與搖桿是網頁改編。",
+      "url": "https://www.mariowiki.com/Sled_to_the_Edge",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-014",
+      "gameId": "075-boulder-escape",
+      "decision": "reuse-existing",
+      "reason": "巨石從背後追趕、避開障礙並存活；網頁採捲動賽道與橫移躲避，原版跳躍可列既有模組改編差異，禁止再做同核心的逃亡遊戲。",
+      "url": "https://www.mariowiki.com/Granite_Getaway",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-005",
+      "gameId": "060-flag-grab",
+      "decision": "reuse-existing",
+      "reason": "共享場地競速搶旗、以旗數／分數比較；球面、固定旗及網頁補生金旗屬差異，列為既有模組的配置或改良，不另建搶旗項目。",
+      "url": "https://www.mariowiki.com/Snag_the_Flags",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-024",
+      "gameId": "076-ice-skate-coins",
+      "decision": "reuse-existing",
+      "reason": "共享冰場、滑行慣性、撿幣及雪球障礙；原版大雪球破壞掉紅幣與網頁冰鑽差異另列改良，不另建溜冰撿幣項目。",
+      "url": "https://www.mariowiki.com/Rinks_to_Riches",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-086",
+      "gameId": "051-which-more",
+      "decision": "reuse-existing",
+      "reason": "比較場上兩群物件數量，選出較多的一方；原版門後收幣及三選項是流程／題型差異，沿用既有比較數量模組。",
+      "url": "https://www.mariowiki.com/Which_Door_Has_More%3F",
+      "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    }
+  ],
+  "reviewHolds": [
+    {
+      "names": [
+        "Bumper Balls",
+        "Bumper Brawl",
+        "Ice-Rink Risk"
+      ],
+      "existing": [
+        "059-ice-push",
+        "071-bumper-cars"
+      ],
+      "reason": "碰撞淘汰、團隊碰撞、閃避危險物並非同規則；Bumper Balls 必須有可被組合挑戰呼叫的獨立規則，不因球體外觀就與現有碰撞遊戲等同。"
+    },
+    {
+      "names": [
+        "Lit Potato",
+        "Bowser's Big Blast"
+      ],
+      "existing": [
+        "032-hot-potato"
+      ],
+      "reason": "傳遞與選擇爆炸開關的決策、團隊及場地規則不同；保留，不能單憑炸彈外觀合併。"
+    },
+    {
+      "names": [
+        "Tug o' War"
+      ],
+      "existing": [
+        "084-team-tug"
+      ],
+      "reason": "原版一對三非對稱，與 Pull It Together 對稱拔河不同；共用拔河引擎，保留不對稱規則。"
+    },
+    {
+      "names": [
+        "Treasure Divers"
+      ],
+      "existing": [
+        "077-treasure-dive"
+      ],
+      "reason": "原版需搬回水面交付，現有碰觸立即得分；保留待研究，不能以潛水題材合併。"
+    },
+    {
+      "names": [
+        "Arch Rivals",
+        "Archer-ival"
+      ],
+      "existing": [
+        "096-arch-rival"
+      ],
+      "reason": "原版弓箭攻防與現有傾斜拱門不同；兩原版共享底層但各自保留勝負規則。"
+    },
+    {
+      "names": [
+        "Two-Axis Taxi",
+        "Shadow Play",
+        "Cage Catch",
+        "Unfriendly Flying Object",
+        "Blame It on the Crane",
+        "Burning Bridges",
+        "Thwomp the Difference",
+        "Light-Wave Battle"
+      ],
+      "existing": [
+        "085-two-axis-taxi",
+        "087-shadow-sync",
+        "100-cage-catch",
+        "095-ufo-catch",
+        "098-crane-blame",
+        "070-burning-bridge",
+        "009-spot-difference",
+        "081-light-wave"
+      ],
+      "reason": "已查原版有賽道／合成輪廓／多人分工／掉落尖刺／旋轉盤抓取／跳火球／找異類／三次受擊等差異；先完成逐款差異研究，再決定規則變體或新模組，不以近似名稱直接刪除。"
+    }
+  ],
+  "implementations": [
+    {
+      "sourceId": "2021-049",
+      "gameId": "113-tower-smash",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-049.md"
+    },
+    {
+      "sourceId": "2018-063",
+      "gameId": "114-returning-disc",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-063.md"
+    },
+    {
+      "sourceId": "2018-003",
+      "gameId": "115-six-face-grill",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-003.md"
+    },
+    {
+      "sourceId": "2018-013",
+      "gameId": "116-candy-jar",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-013.md"
+    },
+    {
+      "sourceId": "2018-021",
+      "gameId": "117-sleepy-bear",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-021.md"
+    },
+    {
+      "sourceId": "2021-017",
+      "gameId": "118-switch-survivor",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-017.md"
+    },
+    {
+      "sourceId": "2018-001",
+      "gameId": "119-trike-dash",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-001.md"
+    }
+  ]
+}

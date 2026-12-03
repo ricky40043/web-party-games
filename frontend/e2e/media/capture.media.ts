@@ -12,6 +12,9 @@ const root = join(here, '../../..')
 const output = process.env.MEDIA_OUTPUT_DIR ? resolve(process.env.MEDIA_OUTPUT_DIR) : join(root, 'frontend/public/media')
 const manifest = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8')) as Record<string, { is3D: boolean }>
 const sourceRevision = process.env.MEDIA_SOURCE_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const catalog = JSON.parse(readFileSync(join(root, 'backend/internal/catalog/games.json'), 'utf8')) as { games: { gameId: string; number: number; implementationStatus: string }[] }
+const playable = new Set(catalog.games.filter(g => g.implementationStatus === 'done').map(g => g.gameId))
+const maxNumber = Math.max(...catalog.games.map(g => g.number))
 const requested = process.env.GAMES?.split(',').map(value => value.trim()).filter(Boolean)
 const range = process.env.MEDIA_RANGE?.match(/^(\d{1,3})-(\d{1,3})$/)
 const players = Number(process.env.PLAYERS ?? 4)
@@ -23,8 +26,8 @@ const stageCount: Record<number, number> = {
 }
 const quietGames = new Set([8, 9, 10, 20, 23, 24, 25, 45, 46, 47, 48, 49, 50, 51, 52, 53, 56, 58, 109])
 
-if (process.env.MEDIA_RANGE && (!range || +range[1] < 1 || +range[2] > 112 || +range[1] > +range[2])) {
-  throw new Error('MEDIA_RANGE 必須為 1～112 的有效範圍')
+if (process.env.MEDIA_RANGE && (!range || +range[1] < 1 || +range[2] > maxNumber || +range[1] > +range[2])) {
+  throw new Error(`MEDIA_RANGE 必須為 1～${maxNumber} 的有效範圍`)
 }
 if (![4, 8].includes(players)) throw new Error('PLAYERS 必須為 4 或 8')
 if (!['force', 'resume', 'missing', 'failed'].includes(mode)) throw new Error('不支援的 MEDIA_MODE')
@@ -55,12 +58,12 @@ function writeRecord(path: string, record: object) {
   renameSync(temp, path)
 }
 
-const ids = Object.keys(manifest).filter(id => manifest[id].is3D)
+const ids = Object.keys(manifest).filter(id => manifest[id].is3D && playable.has(id))
 const ordered = requested ? requested.map(value => {
   const match = ids.find(id => id === value || /^\d{1,3}$/.test(value) && +id.slice(0, 3) === +value)
   if (!match) throw new Error(`找不到 3D 遊戲 ${value}`)
   return match
-}) : range ? ids : [...priority, ...ids.filter(id => !priority.includes(id))]
+}) : range ? ids : [...priority.filter(id => ids.includes(id)), ...ids.filter(id => !priority.includes(id))]
 
 function sameGameVersion(id: string, revision: unknown) {
   if (revision === sourceRevision) return true

@@ -1902,5 +1902,61 @@
    "outputFps": 30,
    "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa"
   }
+ },
+ "113-tower-smash": {
+  "thumbnail": "🔨",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "114-returning-disc": {
+  "thumbnail": "🪃",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "115-six-face-grill": {
+  "thumbnail": "🍳",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "116-candy-jar": {
+  "thumbnail": "🍬",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "117-sleepy-bear": {
+  "thumbnail": "🐻",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "118-switch-survivor": {
+  "thumbnail": "💥",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "119-trike-dash": {
+  "thumbnail": "🚲",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

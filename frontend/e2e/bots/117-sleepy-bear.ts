@@ -1,0 +1,3 @@
+import {roundOver,sleep,type Bot} from '../helpers'
+const bot:Bot=async(page,i)=>{while(!(await roundOver(page))){const p=await page.getByTestId('controller-prompt').textContent({timeout:500}).catch(()=>null);if(p?.includes('輪到你')){const t=page.getByTestId('toggle-fallback');if(await t.count()&&(await t.textContent())?.includes('改用按鍵操作'))await t.click({timeout:1000}).catch(()=>{});const b=page.getByTestId('btn-swing');await b.dispatchEvent('pointerdown',{pointerId:1,isPrimary:true,button:0},{timeout:1000}).catch(()=>{});await sleep(180+i*35);await b.dispatchEvent('pointerup',{pointerId:1,isPrimary:true,button:0},{timeout:1000}).catch(()=>{})}await sleep(380+i*60)}}
+export default bot

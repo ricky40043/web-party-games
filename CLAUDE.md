@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Web Party Games：手機當控制器的多人網頁派對遊戲平台（Go + Vue 3），目標 112 款原創小遊戲。
+Web Party Games：手機當控制器的多人網頁派對遊戲平台（Go + Vue 3），現有 112 款原創小遊戲，擴充規劃涵蓋三個來源版本的 292 個主要候選項目（去重後的模組數待確認）。
 所有面向使用者的文字都是**繁體中文**。從 beauty-game 分出來的獨立專案，不要動到 beauty-game。
 
 先讀：`ARCHITECTURE.md`（架構）、`WEBSOCKET_PROTOCOL.md`（訊息）、`GAME_SDK.md`（寫遊戲）、`GAME_ROADMAP.md`（進度）。
@@ -30,8 +30,9 @@ node scripts/gen-roadmap.mjs                 # 依 games.json 重新產生 GAME_
 
 ## 新增一款遊戲的流程
 
+0. 先依 `GAME_ROADMAP.md` 擴充計畫的優先順序完成 `docs/game-research/<sourceId>.md`：實查原版規則、截圖、遊玩影片並記錄來源與時間戳，分開記載原版及網頁改編規則，先去重再確定 gameId；不可由名稱猜測。只從「去重後的新開發隊列」取工作；existingMappings 已沿用的來源不得新增 gameId 或選單，組合挑戰只做編排。
 1. 在 `frontend/src/games/<gameId>/` 建 `index.ts`、`logic.ts`、`logic.test.ts`（見 GAME_SDK.md）
-2. `games.json` 該款改 `done`；跑 `node scripts/gen-roadmap.mjs`
+2. 完成 2–8 人實際遊玩、正式結算及人工視覺驗收，錄製實際封面與流暢玩法影片後，`games.json` 該款才改 `done`；跑 `node scripts/gen-roadmap.mjs`。候選清單在 `docs/game-expansion.json`，未完成者不得加入正式選單。
 3. `npm run test && npm run build`、`go test -race ./...` 全過
 4. 一款一個 commit：`feat(game): 0xx 名稱`
 
