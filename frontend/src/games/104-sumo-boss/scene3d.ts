@@ -13,7 +13,7 @@ const wx=(x:number)=>(x-960)*S,wz=(y:number)=>(y-540)*S
 function camera(){const c=new THREE.OrthographicCamera(-19.2,19.2,10.8,-10.8,0.1,100);c.position.set(0,45,0.001);c.up.set(0,0,-1);c.lookAt(0,0,0);return c}
 function ring(r:number,c:THREE.ColorRepresentation){const m=mesh(new THREE.TorusGeometry(r,0.065,6,48),c);m.rotation.x=Math.PI/2;return m}
 function floor(x:number,y:number,w:number,h:number,c:THREE.ColorRepresentation){return box(w*S,0.18,h*S,c,wx(x+w/2),-0.06,wz(y+h/2))}
-import { CX,CY,RING_R,BOSS_R,type SumoBossLogic } from './logic'
+import { CY,RING_R,BOSS_R,type SumoBossLogic } from './logic'
 export class SumoScene{
   readonly engine:three.PartyThreeEngine
   private cam=camera()
