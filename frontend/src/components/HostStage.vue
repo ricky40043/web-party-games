@@ -245,6 +245,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :intro="room.settings?.intro ?? true"
         :practice-default="room.settings?.practice ?? true"
         v-model:answer-seconds="stroopAnswerSeconds"
+        :players="room.roster()"
         @begin="begin"
         @skip="skip"
       />
