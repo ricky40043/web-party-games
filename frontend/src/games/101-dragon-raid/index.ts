@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type ControllerState, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { DEFEAT_BONUS, DragonLogic, FIRE_DIRS, FIRE_WARN, GLOW_PERIOD, PART_NAME, PARTS, STUN, type Part } from './logic'
+import { DragonScene } from './scene3d'
 
 const SEND_GAP = 0.3
 const BUTTONS = [
@@ -26,6 +27,7 @@ interface Pop {
 class DragonRaid implements MiniGame {
   private logic!: DragonLogic
   private c!: Canvas2D
+  private scene?: DragonScene
   private now = 0
   private over = false
   private pops: Pop[] = []
@@ -40,7 +42,9 @@ class DragonRaid implements MiniGame {
       this.ctx.duration,
       this.ctx.random,
     )
+    this.scene=new DragonScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -81,7 +85,7 @@ class DragonRaid implements MiniGame {
     if (r.killed) this.ctx.audio.success()
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (!this.over) {
       const burned = this.logic.tick(now)
@@ -95,6 +99,7 @@ class DragonRaid implements MiniGame {
         this.syncPhones()
       }
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic,this.over,this.hitFlash)
     this.render()
   }
 
@@ -127,6 +132,9 @@ class DragonRaid implements MiniGame {
     const { g } = this.c
     const warn = this.over ? null : this.logic.warningAt(this.now)
     const breath = this.over ? null : this.logic.breathingAt(this.now)
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {
     draw.clear(g, warn ? '#ff9a6b' : '#7ec8ff', '#3c7a3c')
     // 山與地面
     g.fillStyle = '#5e8f5e'
@@ -138,6 +146,7 @@ class DragonRaid implements MiniGame {
     g.lineTo(0, 1080)
     g.fill()
 
+    }
     draw.text(g, '🐉 巨龍討伐', 40, 47, 40, '#173a5c', 'left')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     this.drawHpBar()
@@ -154,9 +163,14 @@ class DragonRaid implements MiniGame {
       g.globalAlpha = 1 - k * 0.4
     }
     g.translate(shake, 0)
-    this.drawDragon(glow, warn?.dir ?? breath?.dir ?? 1)
+    if(!active3d)this.drawDragon(glow, warn?.dir ?? breath?.dir ?? 1)
     g.restore()
 
+    if(active3d)for(const part of PARTS){
+      const pos=PART_POS[part],lit=glow===part,y=pos.y+(part==='head'?145:115)
+      draw.roundRect(g,pos.x-70,y-25,140,50,25,lit?'#ffd23f':'rgba(0,0,0,0.55)')
+      draw.text(g,PART_NAME[part],pos.x,y,30,lit?'#3a2000':'#fff')
+    }
     // 噴火預告：危險區閃爍
     if (warn) {
       const left = warn.warnAt + FIRE_WARN - this.now
@@ -167,7 +181,7 @@ class DragonRaid implements MiniGame {
       draw.roundRect(g, 560, 120, 800, 90, 45, 'rgba(120,0,0,0.85)')
       draw.text(g, `⚠ 往${FIRE_DIRS[warn.dir]}噴火！全員按 🛡 防禦（${left.toFixed(1)}）`, 960, 165, 42, '#fff')
     }
-    if (breath) this.drawFire(breath.dir, (this.now - breath.warnAt - FIRE_WARN) / 0.8)
+    if (breath&&!active3d) this.drawFire(breath.dir, (this.now - breath.warnAt - FIRE_WARN) / 0.8)
 
     // 發亮提示
     if (glow && !warn) {
@@ -346,10 +360,10 @@ class DragonRaid implements MiniGame {
       const h = this.logic.heroes.get(p.id)!
       const x = 40 + slot * i + slot / 2
       const y = 950
-      draw.roundRect(g, x - slot / 2 + 8, 880, slot - 16, 180, 24, 'rgba(0,0,0,0.35)')
+      draw.roundRect(g, x - slot / 2 + 8, 880, slot - 16, 180, 24, this.scene?.engine.renderer?'rgba(0,0,0,0.12)':'rgba(0,0,0,0.35)')
       const stunned = this.logic.isStunned(p.id, this.now) && !this.over
       const bob = this.now - h.lastAt < 0.15 ? -12 : 0
-      draw.avatar(g, p, x, y + bob, r)
+      if(!this.scene?.engine.renderer)draw.avatar(g, p, x, y + bob, r)
       if (warn && this.logic.hasShield(p.id, warn)) draw.text(g, '🛡', x + r, y - r, 40)
       if (stunned) {
         draw.text(g, '💫', x, y - r - 16, 40)
@@ -372,7 +386,7 @@ class DragonRaid implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({

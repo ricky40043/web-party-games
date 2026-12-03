@@ -14,6 +14,7 @@ import {
   type RoundOutcome,
   type TileId,
 } from './logic'
+import { OnOffScene } from './scene3d'
 
 type Phase = 'wait' | 'intro' | 'choose' | 'reveal' | 'done'
 
@@ -28,6 +29,7 @@ const keeperButtons: ControllerButton[] = TILES.map((t) => ({ id: t.id, label: `
 class OnOff implements MiniGame {
   private logic!: OnOffLogic
   private c!: Canvas2D
+  private scene?: OnOffScene
   private ids: string[] = []
   private keepers: string[] = []
   private seg = -1
@@ -46,7 +48,9 @@ class OnOff implements MiniGame {
     this.ids = this.ctx.players.map((p) => p.id)
     this.logic = new OnOffLogic(this.ids)
     this.keepers = teams.rotation(this.ids, segmentsThatFit(this.ids.length, this.ctx.duration), this.ctx.random)
+    this.scene=new OnOffScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
   }
 
   start() {
@@ -151,25 +155,28 @@ class OnOff implements MiniGame {
     this.ctx.end()
   }
 
-  update(_dt: number, now: number) {
+  update(dt: number, now: number) {
     this.now = now
     if (this.phase !== 'wait' && !this.finished) {
       if (now >= this.ctx.duration) this.finish()
       else if (now >= this.phaseEnd) this.advance()
     }
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.phase,this.logic,this.last,this.revealAt)
     this.render()
   }
 
   // ───────────────────────── 繪圖 ─────────────────────────
   private render() {
     const { g } = this.c
-    draw.clear(g, '#7c5cff', '#2b1d6b')
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else draw.clear(g, '#7c5cff', '#2b1d6b')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     this.renderScores(g)
 
     // 深淵
     g.fillStyle = '#120a33'
-    g.fillRect(100, TILE_TOP + 40, 1720, 560)
+    if(!active3d)g.fillRect(100, TILE_TOP + 40, 1720, 560)
     const o = this.phase === 'reveal' ? this.last : null
     const t = o ? Math.min(1, (this.now - this.revealAt) / 0.4) : 0
 
@@ -177,7 +184,7 @@ class OnOff implements MiniGame {
       const x = TILE_X[i] - TILE_W / 2
       const isOff = o?.off === tile.id && t >= 1
       g.globalAlpha = isOff ? 0.25 : 1
-      draw.roundRect(g, x, TILE_TOP + (isOff ? 60 : 0), TILE_W, TILE_H, 30, tile.color, '#fff', 6)
+      if(!active3d)draw.roundRect(g, x, TILE_TOP + (isOff ? 60 : 0), TILE_W, TILE_H, 30, tile.color, '#fff', 6)
       g.globalAlpha = 1
       draw.text(g, `${tile.name}`, TILE_X[i], TILE_TOP + TILE_H - 50 + (isOff ? 60 : 0), 56, 'rgba(255,255,255,0.85)')
       if (isOff) draw.text(g, '🔌 關！', TILE_X[i], TILE_TOP - 40, 52, '#ffdd55')
@@ -200,7 +207,7 @@ class OnOff implements MiniGame {
             y += ft * ft * 500
             g.globalAlpha = 1 - ft * 0.7
           }
-          draw.avatar(g, p, x, y, r)
+          if(!active3d)draw.avatar(g, p, x, y, r)
           g.globalAlpha = 1
           if (t >= 1 && o.safe.includes(id)) draw.text(g, '+1', x, y - r - 16, 30, '#fff')
         })
@@ -213,14 +220,14 @@ class OnOff implements MiniGame {
         const p = this.ctx.player(id)
         if (!p) return
         const x = 960 + (k - (alive.length - 1) / 2) * gap
-        draw.avatar(g, p, x, 300, 42)
+        if(!active3d)draw.avatar(g, p, x, 300, 42)
         if (this.phase === 'choose' && this.picks.has(id)) draw.text(g, '✅', x + 34, 268, 34)
       })
     }
 
     const kp = this.keeper ? this.ctx.player(this.keeper) : undefined
     if (kp && this.phase !== 'done') {
-      draw.avatar(g, kp, 140, 960, 50)
+      if(!active3d)draw.avatar(g, kp, 140, 960, 50)
       const ready = this.phase === 'choose' && this.picks.has(this.keeper) ? ' ✅' : ''
       draw.text(g, `開關手 ${kp.name} 🔌${ready}`, 210, 960, 38, '#fff', 'left')
       draw.text(g, `第 ${this.seg + 1}/${this.keepers.length} 段・第 ${Math.min(this.round + 1, ROUNDS_PER_SEGMENT)}/${ROUNDS_PER_SEGMENT} 輪`, 1860, 960, 34, '#fff', 'right')
@@ -264,7 +271,7 @@ class OnOff implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({
