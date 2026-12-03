@@ -1,5 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
 import { ARENA, CAGE_R, CageCatchLogic, DROP_TIME, RETRACT_TIME } from './logic'
+import { CageScene } from './scene3d'
 import { PhoneNotifier } from './notifier'
 
 interface Popup {
@@ -13,6 +14,7 @@ interface Popup {
 class CageCatch implements MiniGame {
   private logic!: CageCatchLogic
   private c!: Canvas2D
+  private scene?: CageScene
   private phone!: PhoneNotifier
   private now = 0
   private started = false
@@ -29,7 +31,10 @@ class CageCatch implements MiniGame {
       this.ctx.random,
     )
     this.phone = new PhoneNotifier(this.ctx)
+    this.scene=new CageScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -117,6 +122,7 @@ class CageCatch implements MiniGame {
     this.phone.flush()
     this.popups = this.popups.filter((p) => now - p.at < 1.2)
     this.dust = this.dust.filter((d) => now - d.at < 0.6)
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -124,8 +130,9 @@ class CageCatch implements MiniGame {
 
   private render() {
     const { g } = this.c
-    draw.clear(g, '#ffb4a2', '#e5989b')
-    this.drawFloor(g)
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
+    else {draw.clear(g, '#ffb4a2', '#e5989b');this.drawFloor(g)}
     this.drawBench(g)
 
     const s = this.logic.segment
@@ -150,9 +157,10 @@ class CageCatch implements MiniGame {
     const runners = this.logic.aliveRunners().sort((a, b) => a.y - b.y)
     for (const r of runners) {
       const p = this.ctx.player(r.id)
-      if (p) this.drawRunner(g, p, r.x, r.y, r.r)
+      if(p){if(!active3d)this.drawRunner(g,p,r.x,r.y,r.r)
+      else{draw.roundRect(g,r.x-54,r.y+r.r+6,108,26,13,'rgba(60,30,70,0.65)');draw.text(g,p.name.slice(0,6),r.x,r.y+r.r+19,18,'#fff')}}
     }
-    if (cage) this.drawCage(g)
+    if(cage&&!active3d)this.drawCage(g)
     for (const d of this.dust) {
       const k = (this.now - d.at) / 0.6
       g.globalAlpha = 1 - k
@@ -360,7 +368,7 @@ class CageCatch implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({

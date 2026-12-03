@@ -13,6 +13,7 @@ import {
   STUN,
   type Crate,
 } from './logic'
+import { CraneScene } from './scene3d'
 import { PhoneNotifier } from './notifier'
 
 const HANG_Y = RAIL_Y + 150 // 吊在鉤子下的木箱中心
@@ -37,6 +38,7 @@ interface Chip {
 class CraneBlame implements MiniGame {
   private logic!: CraneBlameLogic
   private c!: Canvas2D
+  private scene?: CraneScene
   private phone!: PhoneNotifier
   private now = 0
   private started = false
@@ -56,7 +58,10 @@ class CraneBlame implements MiniGame {
     )
     this.phone = new PhoneNotifier(this.ctx)
     for (let i = 0; i < 6; i++) this.clouds.push({ x: this.ctx.random() * 1920, y: 330 + this.ctx.random() * 250, s: 0.6 + this.ctx.random() * 0.8 })
+    this.scene=new CraneScene(this.ctx)
     this.c = this.ctx.createCanvas()
+    this.c.canvas.style.pointerEvents='none'
+    if(this.scene.engine.renderer)this.scene.update(0,0,this.logic)
     this.render()
   }
 
@@ -154,6 +159,7 @@ class CraneBlame implements MiniGame {
     }
     this.chips = this.chips.filter((c) => now - c.at < 0.7)
     this.popups = this.popups.filter((p) => now - p.at < 1.2)
+    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
     this.render()
   }
 
@@ -161,8 +167,11 @@ class CraneBlame implements MiniGame {
 
   private render() {
     const { g } = this.c
+    const active3d=!!this.scene?.engine.renderer
+    if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
     g.save()
     if (this.now < this.shakeUntil) g.translate((this.ctx.random() - 0.5) * 10, (this.ctx.random() - 0.5) * 10)
+    if(!active3d){
     const sky = g.createLinearGradient(0, 0, 0, 1080)
     sky.addColorStop(0, '#6ec6ff')
     sky.addColorStop(0.7, '#bde6ff')
@@ -178,14 +187,22 @@ class CraneBlame implements MiniGame {
     }
 
     this.drawPlatform(g)
+    }
     this.drawShadows(g)
     const runners = [...this.logic.runners.values()].sort((a, b) => a.lane - b.lane)
     for (const r of runners) {
       const p = this.ctx.player(r.id)
-      if (p) this.drawRunner(g, p, r.x, this.runnerY(r.lane), this.now < r.stunUntil, r.hits)
+      if(p){
+        if(!active3d)this.drawRunner(g,p,r.x,this.runnerY(r.lane),this.now<r.stunUntil,r.hits)
+        else draw.text(g,`${p.name.slice(0,6)}${r.hits?' ×'+r.hits:''}`,r.x,this.runnerY(r.lane)+43,20,'#25364a')
+      }
     }
-    for (const c of this.logic.crates) this.drawCrate(g, c)
-    this.drawCrane(g)
+    if(!active3d){for(const c of this.logic.crates)this.drawCrate(g,c);this.drawCrane(g)}
+    else if(this.logic.segment){
+      const x=this.logic.hookX
+      draw.text(g,this.name(this.logic.hunterId()),x,RAIL_Y-82,24,'#5a3d00')
+      draw.text(g,this.logic.canDrop(this.now)?'放箱就緒':`裝填 ${Math.max(0,this.logic.readyAt-this.now).toFixed(1)}s`,x,HANG_Y+80,24,'#5a3d00')
+    }
     g.fillStyle = '#c68642'
     for (const ch of this.chips) g.fillRect(ch.x - 6, ch.y - 4, 12, 8)
     for (const pp of this.popups) {
@@ -406,7 +423,7 @@ class CraneBlame implements MiniGame {
     return { scores: this.logic.scores(), details: this.logic.details() }
   }
 
-  destroy() {}
+  destroy(){this.scene?.dispose()}
 }
 
 export default defineGame({
