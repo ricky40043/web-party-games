@@ -2,12 +2,14 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { catalogById, difficultyLabel } from '@/catalog'
 import { ANSWER_SECONDS, normalizeAnswerSeconds, roundDurationSeconds } from '@/games/047-stroop-color/logic'
-import type { ResolvedGame } from '@/sdk/types'
+import type { ResolvedGame, RosterPlayer } from '@/sdk/types'
+import { defineAsyncComponent } from 'vue'
 import type { RoundView } from '@/stores/room'
 import ControllerIcon from './ControllerIcon.vue'
 import GamePreview from './GamePreview.vue'
+const StroopInstructionPreview = defineAsyncComponent(() => import('./StroopInstructionPreview.vue'))
 
-const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; answerSeconds?: number }>()
+const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; answerSeconds?: number; players?: RosterPlayer[] }>()
 const emit = defineEmits<{ begin: [practice: boolean]; skip: []; 'update:answerSeconds': [seconds: number] }>()
 const meta = computed(() => catalogById[props.round.gameId])
 const isStroop = computed(() => props.round.gameId === '047-stroop-color')
@@ -36,14 +38,14 @@ watch(
 
 <template>
   <div class="absolute inset-0 flex items-center justify-center bg-[#1b1340]/90 p-[3%]" data-testid="instructions">
-    <div class="grid w-full max-w-[85%] grid-cols-[1fr_auto] gap-[4%] rounded-[2rem] bg-white/10 p-[3%] shadow-2xl">
+    <div class="grid w-full grid-cols-[minmax(0,1fr)_auto] rounded-[2rem] bg-white/10 shadow-2xl" :class="isStroop ? 'max-w-[96%] gap-[2%] p-[2%]' : 'max-w-[85%] gap-[4%] p-[3%]'">
       <div>
         <div class="text-xl font-bold text-party-300">第 {{ round.index + 1 }} / {{ round.total }} 款</div>
-        <h1 class="mt-1 flex items-center gap-4 text-6xl font-black">
+        <h1 class="mt-1 flex items-center gap-4 font-black" :class="isStroop ? 'text-4xl' : 'text-6xl'">
           <span>{{ game?.thumbnail }}</span><span data-testid="game-title">{{ meta?.name }}</span>
         </h1>
-        <p class="mt-3 text-2xl text-white/80">{{ meta?.mechanic }}</p>
-        <ol class="mt-6 space-y-3 text-2xl font-bold">
+        <p class="mt-3 text-white/80" :class="isStroop ? 'text-lg' : 'text-2xl'">{{ meta?.mechanic }}</p>
+        <ol class="mt-6 space-y-3 font-bold" :class="isStroop ? 'text-lg' : 'text-2xl'">
           <li v-for="(s, i) in game?.instructions ?? []" :key="i" class="flex gap-3 transition-all duration-500" :class="i < shown ? 'opacity-100' : 'translate-y-2 opacity-0'">
             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-party-400 text-black">{{ i + 1 }}</span>
             <span>{{ s }}</span>
@@ -68,14 +70,15 @@ watch(
         </div>
         <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>
       </div>
-      <div class="flex flex-col items-center justify-between gap-6">
-        <GamePreview v-if="intro" :id="round.gameId" class="!w-[26vw] max-w-[34rem]" />
+      <div class="flex flex-col items-center justify-between" :class="isStroop ? 'gap-3' : 'gap-6'">
+        <StroopInstructionPreview v-if="isStroop" :players="players ?? []" :answer-seconds="selectedSeconds" />
+        <GamePreview v-else-if="intro" :id="round.gameId" class="!w-[26vw] max-w-[34rem]" />
         <ControllerIcon v-else-if="meta" :type="meta.controllerType" />
-        <div class="flex w-64 flex-col gap-3">
-          <button data-testid="begin-practice" class="btn py-4 text-2xl" :class="practiceDefault && !round.practiceRun ? 'bg-party-400 text-black' : 'bg-white/15'" @click="emit('begin', true)">
+        <div class="flex gap-3" :class="isStroop ? 'w-full flex-wrap justify-center' : 'w-64 flex-col'">
+          <button data-testid="begin-practice" class="btn" :class="[isStroop ? 'px-4 py-2 text-lg' : 'py-4 text-2xl', practiceDefault && !round.practiceRun ? 'bg-party-400 text-black' : 'bg-white/15']" @click="emit('begin', true)">
             🧪 試玩一次
           </button>
-          <button data-testid="begin-round" class="btn py-4 text-2xl" :class="practiceDefault && !round.practiceRun ? 'bg-white/15' : 'bg-party-400 text-black'" @click="emit('begin', false)">
+          <button data-testid="begin-round" class="btn" :class="[isStroop ? 'px-4 py-2 text-lg' : 'py-4 text-2xl', practiceDefault && !round.practiceRun ? 'bg-white/15' : 'bg-party-400 text-black']" @click="emit('begin', false)">
             ▶ 正式開始
           </button>
           <button class="btn-ghost py-2 text-base" data-testid="skip-game" @click="emit('skip')">跳過這款</button>

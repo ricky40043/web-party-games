@@ -70,6 +70,18 @@ export function makeQuestion(reverse: boolean, rnd: () => number): Question {
   }
 }
 
+/** 說明頁兩個階段以相同的藍色「紅」字示範，答案依規則不同。 */
+export function instructionExamples(): [Question, Question] {
+  const buttons: StroopButton[] = [
+    { id: 'red', bg: 'blue' }, { id: 'blue', bg: 'green' },
+    { id: 'green', bg: 'yellow' }, { id: 'yellow', bg: 'red' },
+  ]
+  return [
+    { word: 'red', ink: 'blue', reverse: false, answer: 'blue', buttons },
+    { word: 'red', ink: 'blue', reverse: true, answer: 'red', buttons },
+  ]
+}
+
 /** 前半段固定選顏色，後半段固定選字義；不再混合規則。 */
 export function makeRound(rnd: () => number): Question[] {
   return Array.from({ length: QUESTIONS }, (_, i) => makeQuestion(i >= STAGE_QUESTIONS, rnd))

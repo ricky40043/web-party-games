@@ -13,6 +13,7 @@ import {
   STAGE_TRANSITION_SEC,
   PODIUM_SEC,
   makeRound,
+  instructionExamples,
   QUESTIONS,
   REVEAL_SEC,
   speedPoints,
@@ -35,6 +36,17 @@ const Q: Question = {
 }
 
 describe('047 顏色陷阱', () => {
+  it('說明頁用同一個字與字色展示不同階段的正確答案', () => {
+    const [ink, word] = instructionExamples()
+    expect(ink.word).toBe(word.word)
+    expect(ink.ink).toBe(word.ink)
+    expect(ink.word).not.toBe(ink.ink)
+    expect(ink.reverse).toBe(false)
+    expect(word.reverse).toBe(true)
+    expect(ink.answer).toBe(ink.ink)
+    expect(word.answer).toBe(word.word)
+  })
+
   it('3～5 秒均容納 12 題、階段提示、公布、頒獎，且不超過目錄時限', () => {
     expect(ANSWER_MS).toBe(DEFAULT_ANSWER_SECONDS * 1000)
     for (const seconds of ANSWER_SECONDS) {

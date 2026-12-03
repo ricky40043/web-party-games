@@ -25,6 +25,15 @@ test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browse
   for (const [gi, gameId] of games.entries()) {
     const bot = (await import(`./bots/${gameId}.ts`)).default as Bot
     await expect(host.getByTestId('instructions')).toBeVisible()
+    if (gameId === '047-stroop-color') {
+      for (const stage of [1, 2]) {
+        const img = host.getByTestId('stroop-example-image-' + stage)
+        await expect(img).toBeVisible()
+        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+      }
+      await expect(host.getByTestId('stroop-instruction-preview')).toContainText('藍色')
+      await expect(host.getByTestId('stroop-instruction-preview')).toContainText('紅色')
+    }
     for (const p of players) await expect(p.getByTestId('player-game-title')).toBeVisible()
     await host.getByTestId('begin-round').click()
     await expect(host.getByTestId('countdown')).toBeVisible()
