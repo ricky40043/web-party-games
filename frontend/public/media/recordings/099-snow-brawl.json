@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "gameId": "099-snow-brawl",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
+  "capturedAt": "2026-12-03T16:54:36.257Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1,
+    2
+  ],
+  "capturedStages": [
+    1,
+    2
+  ],
+  "inputCount": 570,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 7.614294189453125,
+      "rawFrames": 455,
+      "uniqueFrames": 455,
+      "effectiveFps": 59.62469911247378,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 228,
+      "dynamicSeconds": 7.614294189453125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    },
+    {
+      "captureSeconds": 7.593849853515625,
+      "rawFrames": 456,
+      "uniqueFrames": 456,
+      "effectiveFps": 59.916907599819694,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 27.495849609375,
+      "outputFrames": 227,
+      "dynamicSeconds": 7.593849853515625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.166667,
+    "bytes": 977287,
+    "sha256": "4d3eb5bd071cc1501d1cb66f9871946f86478364b6ec42bec7f764eb3c4011b2"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.166,
+    "bytes": 1695032,
+    "sha256": "d4f21e7404df511aad06a7d42375bd4db66c0574e8b3300ececa5d7a0e230ffa"
+  },
+  "notes": [],
+  "failureReason": null
+}

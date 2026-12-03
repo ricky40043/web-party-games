@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "gameId": "109-triple-challenge",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
+  "capturedAt": "2026-12-03T16:55:37.496Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1,
+    2,
+    3
+  ],
+  "capturedStages": [
+    1,
+    2,
+    3
+  ],
+  "inputCount": 108,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 6.716388916015625,
+      "rawFrames": 404,
+      "uniqueFrames": 404,
+      "effectiveFps": 60.00248124986073,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 201,
+      "dynamicSeconds": 6.716388916015625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    },
+    {
+      "captureSeconds": 8.1674130859375,
+      "rawFrames": 491,
+      "uniqueFrames": 491,
+      "effectiveFps": 59.99451660448923,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 17.750244140625,
+      "outputFrames": 245,
+      "dynamicSeconds": 8.1674130859375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    },
+    {
+      "captureSeconds": 7.938940185546875,
+      "rawFrames": 477,
+      "uniqueFrames": 477,
+      "effectiveFps": 59.95762518359504,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 22.60009765625,
+      "outputFrames": 238,
+      "dynamicSeconds": 7.938940185546875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 22.8,
+    "bytes": 327077,
+    "sha256": "b9470b4d953d1da2237a64cdbb82bc3fb0f7fd4ea5e2b3303b49eac4d3e05388"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 22.8,
+    "bytes": 828380,
+    "sha256": "23d48dd3c71bddd3a290baf8832ac9067222532e6840363f0b460ccf375a688b"
+  },
+  "notes": [],
+  "failureReason": null
+}

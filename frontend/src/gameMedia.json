@@ -983,9 +983,18 @@
   "thumbnail": "⛄",
   "is3D": true,
   "cover": true,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.166667,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "100-cage-catch": {
   "thumbnail": "🪤",
@@ -1041,9 +1050,18 @@
   "thumbnail": "🏰",
   "is3D": true,
   "cover": true,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 13.9,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "106-juice-works": {
   "thumbnail": "🧃",
@@ -1079,9 +1097,18 @@
   "thumbnail": "🏆",
   "is3D": true,
   "cover": true,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 22.8,
+   "outputFps": 30,
+   "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd"
+  }
  },
  "110-rescue-op": {
   "thumbnail": "🚁",
