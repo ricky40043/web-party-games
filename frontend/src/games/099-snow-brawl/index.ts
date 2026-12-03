@@ -76,7 +76,11 @@ class SnowBrawl implements MiniGame {
       this.syncStatus()
     }
     if (this.started && this.logic.isOver(now)) this.ctx.end()
-    if(this.scene?.engine.renderer)this.scene.update(dt,now,this.logic)
+    if (this.scene?.engine.renderer) {
+      this.scene.update(dt, now, this.logic)
+      this.scene.engine.canvas.dataset.previewStage =
+        this.logic.inPrep(now) || this.logic.over ? 'transition' : String(this.logic.segIndex + 1)
+    }
     this.render()
   }
 

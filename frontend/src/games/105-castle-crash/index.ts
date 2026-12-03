@@ -496,7 +496,20 @@ class CastleCrashGame implements MiniGame {
       g.translate(sx, sy)
     }
 
-    if (this.scene?.engine.renderer) this.scene.engine.canvas.dataset.previewStage = this.logic.transitionLeft > 0 ? 'transition' : String(this.logic.stage)
+    if (this.scene?.engine.renderer) {
+      const { dataset } = this.scene.engine.canvas
+      dataset.previewStage = this.logic.transitionLeft > 0 ? 'transition' : String(this.logic.stage)
+      if (this.ctx.stage.closest('[data-media-capture]')) {
+        dataset.previewTargets = JSON.stringify({
+          players: this.ctx.players.map(({ id }) => {
+            const { x, y } = this.logic.players.get(id)!.body
+            return { x, y }
+          }),
+          keys: this.logic.keys.map(({ x, y }) => ({ x, y })),
+          bombs: this.logic.bombs.filter(bomb => bomb.state === 'idle').map(({ x, y }) => ({ x, y })),
+        })
+      }
+    }
     if (this.logic.stage === 1) {
       this.renderStage1(g, t)
     } else if (this.logic.stage === 2) {

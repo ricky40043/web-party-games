@@ -8,27 +8,38 @@ export interface Party {
 }
 
 /** 開房並讓 n 支「手機」加入（每支手機是獨立的 browser context，互不共用 storage） */
-export async function createParty(browser: Browser, n: number): Promise<Party> {
-  const hostCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } })
-  const host = await hostCtx.newPage()
-  host.on('pageerror', (e) => console.log('[host pageerror]', e.message))
-  host.on('console', (m) => m.type() === 'error' && console.log('[host console]', m.text().slice(0, 300)))
-  await host.goto('/')
-  await expect(host.getByTestId('create-room')).toBeEnabled()
-  await host.getByTestId('create-room').click()
-  const roomId = (await host.getByTestId('room-id').textContent())!.trim()
+export async function createParty(
+  browser: Browser,
+  n: number,
+  viewport = { width: 1600, height: 900 },
+  configureHost?: (host: Page) => void,
+): Promise<Party> {
+  const hostCtx = await browser.newContext({ viewport })
   const contexts = [hostCtx]
-  const players: Page[] = []
-  for (let i = 0; i < n; i++) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-    contexts.push(ctx)
-    const p = await ctx.newPage()
-    await p.goto(`/join/${roomId}`)
-    await expect(p.getByTestId('ready')).toBeVisible()
-    players.push(p)
+  try {
+    const host = await hostCtx.newPage()
+    configureHost?.(host)
+    host.on('pageerror', (e) => console.log('[host pageerror]', e.message))
+    host.on('console', (m) => m.type() === 'error' && console.log('[host console]', m.text().slice(0, 300)))
+    await host.goto('/')
+    await expect(host.getByTestId('create-room')).toBeEnabled()
+    await host.getByTestId('create-room').click()
+    const roomId = (await host.getByTestId('room-id').textContent())!.trim()
+    const players: Page[] = []
+    for (let i = 0; i < n; i++) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+      contexts.push(ctx)
+      const p = await ctx.newPage()
+      await p.goto(`/join/${roomId}`)
+      await expect(p.getByTestId('ready')).toBeVisible()
+      players.push(p)
+    }
+    await expect(host.getByTestId('lobby-players').locator('> div')).toHaveCount(n)
+    return { host, players, roomId, contexts }
+  } catch (error) {
+    await Promise.allSettled(contexts.map((context) => context.close()))
+    throw error
   }
-  await expect(host.getByTestId('lobby-players').locator('> div')).toHaveCount(n)
-  return { host, players, roomId, contexts }
 }
 
 export async function allReady(party: Party) {

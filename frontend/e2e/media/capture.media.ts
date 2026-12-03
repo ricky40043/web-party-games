@@ -1,132 +1,229 @@
-import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, test, type Page } from '@playwright/test'
+import { chromium, expect, test } from '@playwright/test'
 import { createParty, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
+import { capture, confirmHardware, fps, height, sample, webglSelector, width } from './frames'
+import { encode, verifyCover, verifyVideo } from './encode'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '../../..')
-const mediaJson = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8')) as Record<string, {
-  is3D: boolean; cover: boolean; preview: boolean; preview3D?: boolean
-}>
 const output = process.env.MEDIA_OUTPUT_DIR ? resolve(process.env.MEDIA_OUTPUT_DIR) : join(root, 'frontend/public/media')
-for (const folder of ['covers','previews','recordings']) mkdirSync(join(output,folder), { recursive: true })
+const manifest = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8')) as Record<string, { is3D: boolean }>
+const sourceRevision = process.env.MEDIA_SOURCE_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const requested = process.env.GAMES?.split(',').map(value => value.trim()).filter(Boolean)
+const range = process.env.MEDIA_RANGE?.match(/^(\d{1,3})-(\d{1,3})$/)
+const players = Number(process.env.PLAYERS ?? 4)
+const coverOnly = process.env.COVER_ONLY === '1'
+const mode = process.env.FORCE === '1' ? 'force' : process.env.MEDIA_MODE ?? 'resume'
+const priority = ['099-snow-brawl', '105-castle-crash', '109-triple-challenge']
+const stageCount: Record<number, number> = { 47: 2, 99: 2, 105: 3, 109: 3 }
+const quietGames = new Set([8, 9, 10, 20, 23, 24, 25, 45, 46, 47, 48, 49, 50, 51, 52, 53, 56, 58, 109])
 
-const requested = process.env.GAMES?.split(',').map(s=>s.trim()).filter(Boolean)
-const range = process.env.MEDIA_RANGE?.split('-').map(Number)
-if (range && (range.length !== 2 || range.some(n=>!Number.isInteger(n)) || range[0]>range[1])) throw new Error('Invalid MEDIA_RANGE')
-for (const id of requested ?? []) if (!mediaJson[id]?.is3D) throw new Error(`Not a 3D game: ${id}`)
-const games = Object.entries(mediaJson).filter(([id,m])=>
-  m.is3D && (!requested || requested.includes(id)) &&
-  (!range || (Number(id.slice(0,3))>=range[0] && Number(id.slice(0,3))<=range[1])) &&
-  (requested || process.env.FORCE || !m.cover || !m.preview3D)
-).map(([id])=>id)
+if (process.env.MEDIA_RANGE && (!range || +range[1] < 1 || +range[2] > 112 || +range[1] > +range[2])) {
+  throw new Error('MEDIA_RANGE 必須為 1～112 的有效範圍')
+}
+if (![4, 8].includes(players)) throw new Error('PLAYERS 必須為 4 或 8')
+if (!['force', 'resume', 'missing', 'failed'].includes(mode)) throw new Error('不支援的 MEDIA_MODE')
+if (!/^[0-9a-f]{40}$/.test(sourceRevision)) throw new Error('錄製版本必須是完整 Git commit SHA')
 
-const PLAYERS = Number(process.env.PLAYERS ?? 4)
-const FPS = 20
-const CLIP_MS = 10_000
-const ffmpeg = process.env.FFMPEG || 'ffmpeg'
-const sourceRevision = process.env.GITHUB_SHA || execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim()
-const stagesOf = (id:string) => id.startsWith('047-') ? [1,2] : /^(105|109)-/.test(id) ? [1,2,3] : []
-const webglSelector = '[data-testid="game-layer"] canvas[data-render-engine="webgl"]'
-type Frame = {t:number; data:Buffer}
-
-/** Record only while the actual playing layer contains a visible WebGL canvas.
- *  Isolated rooms prevent a failed game or bot leaking into the next capture. */
-async function capture(host:Page, duration:number, expectedStage?:number):Promise<Buffer[]>{
-  const selector=webglSelector+(expectedStage ? `[data-preview-stage="${expectedStage}"]` : '')
-  await expect(host.locator(selector).first()).toBeVisible({timeout:25_000})
-  const cdp=await host.context().newCDPSession(host)
-  const frames:Frame[]=[]
-  const onFrame=(f:{data:string;metadata:{timestamp?:number};sessionId:number})=>{
-    frames.push({t:(f.metadata.timestamp??Date.now()/1000)*1000,data:Buffer.from(f.data,'base64')})
-    void cdp.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{})
+function paths(id: string) {
+  return {
+    cover: join(output, 'covers', id + '.jpg'),
+    mp4: join(output, 'previews', id + '.mp4'),
+    webm: join(output, 'previews', id + '.webm'),
+    proof: join(output, 'recordings', id + '.json'),
+    coverProof: join(output, 'recordings', id + '.cover.json'),
+    attempt: join(output, 'recordings', id + '.attempt.json'),
   }
-  cdp.on('Page.screencastFrame',onFrame)
-  try{
-    await cdp.send('Page.startScreencast',{format:'jpeg',quality:80,maxWidth:1280,maxHeight:720,everyNthFrame:1})
-    const started=Date.now()
-    while(Date.now()-started<duration){
-      await sleep(200)
-      if(!(await host.locator(selector).first().isVisible()) || await host.getByTestId('next-round').isVisible()) break
-    }
-  }finally{
-    await cdp.send('Page.stopScreencast').catch(()=>{})
-    cdp.off('Page.screencastFrame',onFrame)
-    await cdp.detach().catch(()=>{})
-  }
-  if(frames.length<6 || new Set(frames.map(f=>f.data.toString('base64'))).size<4) throw new Error('Too few distinct gameplay frames')
-  const elapsed=frames.at(-1)!.t-frames[0].t
-  if(elapsed<1000) throw new Error('Gameplay clip shorter than 1 second')
-  const count=Math.floor(Math.min(duration,elapsed)*FPS/1000)
-  const result:Buffer[]=[]
-  for(let k=0,j=0;k<count;k++){
-    const time=frames[0].t+k*1000/FPS
-    while(j+1<frames.length&&frames[j+1].t<=time)j++
-    result.push(frames[j].data)
-  }
-  return result
 }
 
-async function encode(frames:Buffer[],out:string){
-  await new Promise<void>((resolve,reject)=>{
-    const p=spawn(ffmpeg,['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','pipe:0',
-      '-vf','scale=960:540','-pix_fmt','yuv420p','-an','-c:v','libvpx-vp9','-b:v','0','-crf','36','-deadline','realtime','-cpu-used','5',out])
-    let err=''
-    p.stderr.on('data',d=>err+=d)
-    p.on('error',reject);p.stdin.on('error',reject)
-    p.on('close',code=>code===0?resolve():reject(new Error(`ffmpeg ${code}: ${err}`)))
-    for(const frame of frames)p.stdin.write(frame)
-    p.stdin.end()
+function readRecord(path: string) {
+  try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return null }
+}
+
+function fileSize(path: string) {
+  return existsSync(path) ? statSync(path).size : 0
+}
+
+function writeRecord(path: string, record: object) {
+  const temp = path + '.tmp'
+  writeFileSync(temp, JSON.stringify(record, null, 2) + '\n')
+  renameSync(temp, path)
+}
+
+const ids = Object.keys(manifest).filter(id => manifest[id].is3D)
+const ordered = requested?.map(value => ids.find(id => id === value || /^\d{1,3}$/.test(value) && +id.slice(0, 3) === +value) ??
+  (() => { throw new Error(`找不到 3D 遊戲 ${value}`) })()) ??
+  [...priority, ...ids.filter(id => !priority.includes(id))]
+const games = [...new Set(ordered)].filter(id => {
+  const number = Number(id.slice(0, 3))
+  if (range && (number < +range[1] || number > +range[2])) return false
+  const files = paths(id)
+  if (mode === 'force') return true
+  if (mode === 'missing') return !fileSize(files.cover) || (!coverOnly && !fileSize(files.mp4) && !fileSize(files.webm))
+  const cover = readRecord(files.coverProof)
+  const proof = readRecord(files.proof)
+  const hasCover = cover?.version === 2 && cover.sourceRevision === sourceRevision && fileSize(files.cover) === cover.bytes
+  const qualified = hasCover && (coverOnly || (proof?.version === 2 && proof.complete &&
+    proof.sourceRevision === sourceRevision && fileSize(files.mp4) === proof.mp4?.bytes &&
+    fileSize(files.webm) === proof.webm?.bytes))
+  if (mode === 'failed') return !qualified && readRecord(files.attempt)?.complete === false
+  return !qualified
+})
+
+for (const folder of ['covers', 'previews', 'recordings']) mkdirSync(join(output, folder), { recursive: true })
+
+if (games.length) {
+  // Run once before any rooms or output are created by individual tests.
+  test.beforeAll(async ({ launchOptions, headless, channel }) => {
+    const browser = await chromium.launch({ ...launchOptions, headless, channel })
+    try {
+      const page = await browser.newPage()
+      console.log(`[GPU] ${await confirmHardware(page)}`)
+    } finally {
+      await browser.close()
+    }
   })
 }
 
-for(const gameId of games){
-  test(`3D preview: ${gameId}`,async({browser})=>{
-    test.setTimeout(240_000)
-    if(!existsSync(join(here,'../bots',gameId+'.ts')))throw new Error('Missing bot: '+gameId)
-    const party=await createParty(browser,PLAYERS),{host,players}=party
-    const video=join(output,'previews',gameId+'.webm'),cover=join(output,'covers',gameId+'.jpg'),proof=join(output,'recordings',gameId+'.json')
-    const tempVideo=video+'.tmp.webm',tempCover=cover+'.tmp.jpg'
-    try{
-      await host.addStyleTag({content:'html.capturing [data-testid=host-topbar]{visibility:hidden!important}'})
-      await startWithPlaylist(party,[gameId])
-      await host.bringToFront()
-      await host.getByTestId('begin-round').click()
-      await expect(host.getByTestId('countdown')).toBeHidden({timeout:15_000})
-      await expect(host.locator(webglSelector).first()).toBeVisible({timeout:15_000})
-      const bot=(await import(`../bots/${gameId}.ts`)).default as Bot
-      const bots=Promise.all(players.map((p,i)=>bot(p,i,host).catch(e=>console.warn('bot',i,String(e)))))
-      void bots
-      await host.evaluate(()=>document.documentElement.classList.add('capturing'))
-      await sleep(600)
-      // 封面與影片獨立：即使長影片或後續關卡錄製失敗，仍保留實際 WebGL 遊戲截圖。
-      await host.bringToFront()
-      await expect(host.locator(webglSelector).first()).toBeVisible({timeout:15_000})
-      const layer=host.getByTestId('game-layer')
-      await expect(layer).toBeVisible()
-      await layer.screenshot({path:tempCover,type:'jpeg',quality:88,timeout:15_000})
-      renameSync(tempCover,cover)
-      console.log(`[cover] ${gameId}: 實際 WebGL 遊戲畫面`)
-      if(process.env.COVER_ONLY==='1') return
-      const stages=stagesOf(gameId)
-      const frames:Buffer[]=[]
-      for(const stage of stages.length?stages:[undefined]){
-        if(stage!==undefined) await expect(host.locator(webglSelector+`[data-preview-stage="${stage}"]`).first()).toBeVisible({timeout:100_000})
-        frames.push(...await capture(host,stages.length?Math.floor(12_000/stages.length):CLIP_MS,stage))
+for (const id of games) {
+  test(`3D 玩法錄製 ${id}`, async ({ browser }) => {
+    const number = Number(id.slice(0, 3))
+    const count = stageCount[number] ?? 1
+    const stages = Array.from({ length: count }, (_, index) => index + 1)
+    const files = paths(id)
+    const temp = { cover: files.cover + '.tmp.jpg', mp4: files.mp4 + '.tmp.mp4', webm: files.webm + '.tmp.webm' }
+    const clips: ReturnType<typeof sample>['quality'][] = []
+    const capturedStages: number[] = []
+    const notes: string[] = []
+    const frames: Buffer[] = []
+    const coverCandidates: Buffer[] = []
+    const capturedAt = new Date().toISOString()
+    let renderer = ''
+    let inputCount = 0
+    const activePlayers = new Set<string>()
+    let coverComplete = false
+    let failureReason = ''
+    let gameplayError: unknown
+    const playerCount = number === 76 ? 8 : players
+    try {
+      const party = await createParty(browser, playerCount, { width, height }, page => {
+        page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
+          if (typeof payload !== 'string' || !payload.includes('PLAYER_INPUT')) return
+          const message = JSON.parse(payload)
+          if (message.type === 'PLAYER_INPUT' && typeof message.data?.playerId === 'string') {
+            inputCount++
+            activePlayers.add(message.data.playerId)
+          }
+        }))
+      })
+      const { host } = party
+      const botErrors: string[] = []
+      host.on('pageerror', error => notes.push(error.message))
+      await host.exposeFunction('reportMediaContextLoss', () => { notes.push('WebGL context loss') })
+      let botTasks: Promise<void>[] = []
+      try {
+        await host.addStyleTag({ content: '[data-testid=host-topbar]{visibility:hidden!important}' })
+        await host.evaluate(() => {
+          document.documentElement.dataset.mediaCapture = ''
+          document.addEventListener('webglcontextlost', () => {
+            ;(window as unknown as { reportMediaContextLoss(): void }).reportMediaContextLoss()
+          }, true)
+        })
+        await startWithPlaylist(party, [id])
+        await host.bringToFront()
+        await host.getByTestId('begin-round').click()
+        await expect(host.getByTestId('pause')).toBeAttached({ timeout: 15_000 })
+        await expect(host.locator(webglSelector).first()).toBeVisible()
+        renderer = await confirmHardware(host, webglSelector)
+        const bot = (await import(`../bots/${id}.ts`)).default as Bot
+        botTasks = party.players.map((page, index) => bot(page, index, host)
+          .catch(error => { if (!page.isClosed()) botErrors.push(`Bot ${index + 1}：${String(error)}`) }))
+        await sleep(count === 1 ? 850 : 200)
+        if (coverOnly) {
+          await sleep(1700)
+          coverCandidates.push(await host.getByTestId('game-layer').screenshot({ type: 'jpeg', quality: 90 }))
+        } else {
+          for (const stage of stages) {
+            const duration = number === 109 ? [6800, 8200, 8000][stage - 1]
+              : count === 1 ? 12_400 : Math.floor(15_300 / count)
+            const source = await capture(host, duration, count > 1 ? stage : undefined)
+            const clip = sample(source, quietGames.has(number))
+            clips.push(clip.quality)
+            if (clip.quality.captureSeconds >= 1) capturedStages.push(stage)
+            frames.push(...clip.frames)
+            for (const fraction of [0.55, 0.74, 0.34]) {
+              const candidate = source[Math.floor(source.length * fraction)]
+              if (candidate) coverCandidates.push(candidate.data)
+            }
+            console.log(`[${id}] 階段 ${stage} ${JSON.stringify(clip.quality)}`)
+          }
+        }
+      } catch (error) {
+        gameplayError = error
+      } finally {
+        stopBots(party.players)
+        await Promise.allSettled(party.contexts.map(context => context.close()))
+        await Promise.allSettled(botTasks)
+        notes.push(...botErrors)
       }
-      if(frames.length<FPS*3)throw new Error('Preview too short')
-      await encode(frames,tempVideo)
-      renameSync(tempVideo,video)
-      writeFileSync(proof,JSON.stringify({gameId,renderer:'webgl',complete:true,stages,sourceRevision,seconds:frames.length/FPS},null,2)+'\n')
-      console.log(`[verified] ${gameId}: ${frames.length/FPS}s, stages ${stages.join(',')||'single'}`)
-    }finally{
-      stopBots(players)
-      rmSync(tempVideo,{force:true});rmSync(tempCover,{force:true})
-      await Promise.all(party.contexts.map(c=>c.close().catch(()=>{})))
-      if(!process.env.MEDIA_OUTPUT_DIR)execFileSync('node',[join(root,'scripts/gen-game-media.mjs')],{stdio:'inherit'})
+
+      if (renderer && !notes.includes('WebGL context loss')) {
+        for (const candidate of coverCandidates) {
+          writeFileSync(temp.cover, candidate)
+          try {
+            verifyCover(temp.cover)
+          } catch (error) {
+            console.warn(`[${id}] 封面候選：${String(error)}`)
+            continue
+          }
+          renameSync(temp.cover, files.cover)
+          writeRecord(files.coverProof, { version: 2, gameId: id, renderer, sourceRevision, capturedAt, width, height, bytes: fileSize(files.cover) })
+          coverComplete = true
+          break
+        }
+      }
+
+      if (gameplayError) throw gameplayError
+      if (notes.length) throw new Error(notes.join(' ／ '))
+      if (!coverComplete) throw new Error('未能擷取有效的實拍封面')
+      if (coverOnly) return
+      if (activePlayers.size < 2) throw new Error('主畫面未收到至少兩名 Bot 的實際控制輸入')
+      if (capturedStages.length !== count || frames.length < fps * 10) throw new Error('必要階段不足或總玩法片段少於 10 秒')
+      if (clips.some(clip => clip.effectiveFps < 27 || clip.duplicateRatio > 0.10 ||
+        clip.dynamicFreezeMs > 150 || clip.longestSourceGapMs > 150)) {
+        throw new Error('來源畫格未通過 27 FPS、重複率 10% 或 150 毫秒停格門檻')
+      }
+
+      await encode(frames, temp.mp4, ['-c:v', 'libx264', '-preset', 'veryfast', '-movflags', '+faststart'], 23)
+      if (fileSize(temp.mp4) > 2_000_000) {
+        await encode(frames, temp.mp4, ['-c:v', 'libx264', '-preset', 'veryfast', '-movflags', '+faststart'], 26)
+      }
+      await encode(frames, temp.webm, ['-c:v', 'libvpx-vp9', '-b:v', '0', '-deadline', 'realtime', '-cpu-used', '6', '-row-mt', '1'], 33)
+      const mp4 = verifyVideo(temp.mp4, 'h264', frames.length)
+      const webm = verifyVideo(temp.webm, 'vp9', frames.length)
+      renameSync(temp.mp4, files.mp4)
+      renameSync(temp.webm, files.webm)
+      writeRecord(files.proof, {
+        version: 2, gameId: id, complete: true, renderer, sourceRevision, capturedAt, playerCount,
+        captureMethod: 'cdp-screencast', requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, mp4, webm,
+        notes, failureReason: null,
+      })
+      rmSync(files.attempt, { force: true })
+      console.log(`[通過] ${id} ${mp4.seconds.toFixed(2)} 秒，${mp4.bytes} bytes`)
+    } catch (error) {
+      failureReason = error instanceof Error ? error.message : String(error)
+      throw error
+    } finally {
+      if (failureReason) writeRecord(files.attempt, {
+        version: 2, gameId: id, complete: false, coverComplete, renderer, sourceRevision, capturedAt,
+        playerCount, captureMethod: 'cdp-screencast', requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, notes, failureReason,
+      })
+      for (const path of Object.values(temp)) rmSync(path, { force: true })
     }
   })
 }
-if(!games.length)test('No 3D games selected',()=>{console.log('No pending 3D games selected')})
+
+if (!games.length) test('選取的遊戲都已完成或無符合條件的遊戲', () => {})

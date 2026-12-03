@@ -1,64 +1,70 @@
 import { roundOver, sleep, tap, type Bot } from '../helpers'
 
-// 魔王城突擊：三階段合作（破城門 → 奪鑰匙 → 踢炸彈打魔王）。
-// 操作虛擬搖桿移動並定期點擊「動作」鍵（btn-action），不同 index 採不同走位偏移與節奏以產生個人貢獻分差。
-const bot: Bot = async (page, i) => {
-  const pad = page.getByTestId('joystick')
+type Point = { x: number; y: number }
+type Targets = { players: Point[]; keys: Point[]; bombs: Point[] }
+
+// 從舞台讀取畫面上的角色及道具位置，所有操作仍由手機控制器送出。
+const bot: Bot = async (page, index, host) => {
+  const stick = page.getByTestId('joystick')
   const opts = { timeout: 1000 }
-  const ev = (x: number, y: number) => ({
-    clientX: x,
-    clientY: y,
-    pointerId: 1,
-    pointerType: 'touch',
-    isPrimary: true,
-    button: 0,
-  })
-  let box: { x: number; y: number; width: number; height: number } | null = null
-  let step = 0
-  let angle = (i * Math.PI * 2) / 5
+  const box = await stick.boundingBox(opts)
+  if (!box) throw new Error('找不到攻城搖桿')
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }
+  let phase = ''
+  let enteredAt = Date.now()
 
   while (!(await roundOver(page))) {
-    if (!box) {
-      box = await pad.boundingBox(opts).catch(() => null)
-      if (!box) {
-        await sleep(200)
-        continue
+    const state = await host.locator('[data-preview-stage]').first().evaluate(canvas => ({
+      phase: (canvas as HTMLElement).dataset.previewStage ?? '',
+      targets: (canvas as HTMLElement).dataset.previewTargets,
+    }), undefined, opts).catch(() => null)
+    if (!state) break
+    if (phase !== state.phase) {
+      phase = state.phase
+      enteredAt = Date.now()
+    }
+    const targets = state.targets ? JSON.parse(state.targets) as Targets : undefined
+    const player = targets?.players[index]
+    let x = 0
+    let y = 0
+    let action = false
+    if (player && targets) {
+      let goal: Point | undefined
+      if (phase === '1') {
+        goal = { x: 1190 + (index % 2) * 140, y: 480 + Math.floor(index / 2) * 125 }
+        action = Date.now() - enteredAt > 2200 + (index % 2) * 140
+      } else if (phase === '2') {
+        const keys = [...targets.keys].sort((a, b) => a.y - b.y)
+        if (keys.length) goal = keys[index % keys.length]
+        action = Date.now() - enteredAt > 1800 && goal !== undefined && Math.hypot(goal.x - player.x, goal.y - player.y) > 220
+      } else if (phase === '3') {
+        const bombs = [...targets.bombs].sort((a, b) => a.x - b.x)
+        goal = bombs.length ? bombs[index % bombs.length] : { x: 420 + (index % 4) * 350, y: 700 }
+        action = bombs.length > 0 && Math.hypot(goal.x - player.x, goal.y - player.y) < 100
       }
+      if (goal) {
+        const dx = goal.x - player.x
+        const dy = goal.y - player.y
+        const scale = Math.max(100, Math.hypot(dx, dy))
+        x = dx / scale
+        y = dy / scale
+      }
+    } else if (phase === '1') {
+      // 一般 E2E 未啟用擷取資訊時，仍可測試原有的破門操作。
+      x = 1
+      y = Math.sin(index) * 0.1
+      action = true
     }
-
-    const cx = box.x + box.width / 2
-    const cy = box.y + box.height / 2
-
-    // 前幾步偏向往右側攻城槌區推進，之後全場循環走位閃避與找鑰匙/炸彈
-    let x: number
-    let y: number
-    if (step < 6 + (i % 3)) {
-      const r = (box.width / 2) * 0.78
-      x = cx + r
-      y = cy + (((i % 3) - 1) * r) / 3
-    } else {
-      angle += 0.75 + (i % 3) * 0.25 + (Math.random() - 0.5) * 0.6
-      const strength = 0.55 + Math.random() * 0.35
-      const r = (box.width / 2) * strength
-      x = cx + Math.cos(angle) * r
-      y = cy + Math.sin(angle) * r
+    if (phase !== 'transition') {
+      await stick.dispatchEvent('pointerdown', {
+        ...pointer, clientX: center.x + x * box.width / 2, clientY: center.y + y * box.height / 2,
+      }, opts).catch(() => {})
+      if (action) await tap(page, 'btn-action').catch(() => {})
     }
-
-    const type = step % 5 === 0 ? 'pointerdown' : 'pointermove'
-    await pad.dispatchEvent(type, ev(x, y), opts).catch(() => {})
-
-    // 定時按「動作」鍵（階段 1 撞門、階段 2 衝刺、階段 3 踢炸彈）
-    if (step % (2 + (i % 2)) === 0) {
-      await tap(page, 'btn-action').catch(() => {})
-    }
-
-    step++
-    await sleep(220 + Math.random() * 140 + (i % 4) * 25)
+    await sleep(170 + index * 5)
   }
-
-  if (box) {
-    await pad.dispatchEvent('pointerup', ev(box.x + box.width / 2, box.y + box.height / 2), opts).catch(() => {})
-  }
+  await stick.dispatchEvent('pointerup', { ...pointer, clientX: center.x, clientY: center.y }, opts).catch(() => {})
 }
 
 export default bot
