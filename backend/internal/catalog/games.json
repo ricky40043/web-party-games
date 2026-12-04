@@ -3000,6 +3000,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "151-snow-spin",
+      "number": 151,
+      "name": "滑雪空中旋轉王",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "duration": 18,
+      "tier": "P0",
+      "mechanic": "三次跳台空中依 A B Y X 順序旋轉，每個正確鍵90度，最佳角度勝",
+      "scaling": "2～8人相同空中時間與平行雪道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

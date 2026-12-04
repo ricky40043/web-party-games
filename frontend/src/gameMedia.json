@@ -2206,5 +2206,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "151-snow-spin": {
+  "thumbnail": "🏂",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

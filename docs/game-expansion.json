@@ -2320,6 +2320,14 @@
       "research": "docs/game-research/2021-027.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-043",
+      "gameId": "151-snow-spin",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-043.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
