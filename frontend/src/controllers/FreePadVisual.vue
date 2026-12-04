@@ -4,6 +4,23 @@ import type { PhoneVisual, Point } from '@/sdk/phone-visual'
 const props = defineProps<{ visual: PhoneVisual; stroke: Point[] }>()
 const linked = computed(() => { const v=props.visual; return v.kind==='stars' ? v.linked.map(i=>v.points[i]).filter(Boolean) : [] })
 const path = (pts: Point[]) => pts.map(p => (p.x*100)+','+(p.y*100)).join(' ')
+
+// 先在 script 縮窄 union，再將穩定的區域變數交給 callback。
+// Vue template 中的 props 型別縮窄不一定會保留到 map callback。
+const scratchMaskPath = computed(() => {
+  const visual = props.visual
+  if (visual.kind !== 'scratch') return ''
+  const { mask, resolution } = visual
+  if (resolution <= 0) return ''
+  const step = 100 / resolution
+  const size = step + .05
+  return Array.from(mask).map((v, i) => {
+    if (v !== '1') return ''
+    const x = (i % resolution) * step
+    const y = Math.floor(i / resolution) * step
+    return 'M' + x + ',' + y + 'h' + size + 'v' + size + 'h-' + size + 'z'
+  }).join('')
+})
 </script>
 <template>
   <svg v-if="visual.kind==='draw'" viewBox="0 0 100 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 h-full w-full">
@@ -33,7 +50,7 @@ const path = (pts: Point[]) => pts.map(p => (p.x*100)+','+(p.y*100)).join(' ')
       <div v-for="(v,i) in visual.cells" :key="i" class="grid place-items-center border border-slate-400 text-4xl">{{v ?? ''}}</div>
     </div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 h-full w-full">
-      <path :d="Array.from(visual.mask).map((v,i)=>v==='1'?'M'+(i%visual.resolution*100/visual.resolution)+','+(Math.floor(i/visual.resolution)*100/visual.resolution)+'h'+(100/visual.resolution+.05)+'v'+(100/visual.resolution+.05)+'h-'+(100/visual.resolution+.05)+'z':'').join('')" fill="#94a3b8"/>
+      <path :d="scratchMaskPath" fill="#94a3b8"/>
     </svg>
   </div>
 </template>
