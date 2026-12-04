@@ -3100,6 +3100,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 156,
+      "gameId": "156-treasure-cast",
+      "name": "海上拋繩淘寶",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "選擇三列、拋繩捕捉漂浮寶物，連打收回才得分",
+      "scaling": "2～8人共用漂浮寶物與獨立拋繩位置",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
