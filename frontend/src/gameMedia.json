@@ -2190,5 +2190,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "149-rapid-hovercraft": {
+  "thumbnail": "🛥️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

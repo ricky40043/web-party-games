@@ -2960,6 +2960,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "149-rapid-hovercraft",
+      "number": 149,
+      "name": "急流氣墊船競速",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 45,
+      "tier": "P2",
+      "mechanic": "六段加速、左右換位、撞上海膽回到第一段並暈眩，先到終點勝",
+      "scaling": "2～8人共享等距障礙配置，獨立水道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
