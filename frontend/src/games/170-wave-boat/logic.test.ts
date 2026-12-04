@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest'
+import {Logic} from './logic'
+const make=(ids=['a','b'])=>new Logic(ids,()=>0,30)
+describe('170-wave-boat',()=>{
+it.each([2,3,5,8])('支援 %i 人且完整模擬分數有限',n=>{const ids=Array.from({length:n},(_,i)=>String.fromCharCode(97+i)),l=make(ids);for(let i=0;i<30*20;i++){const now=i/20;for(const [j,id] of ids.entries()){if(i%8===0){l.axis(id,Math.sin(i+j),Math.cos(i+j));l.press(id,now)}}l.step(.05,now)}const s=l.scores();expect(Object.keys(s).length).toBe(n);expect(Object.values(s).every(Number.isFinite)).toBe(true)})
+it('再次按鍵重踏，強波大於普通波',()=>{const l=make();l.press('a',0);l.press('a',.2);l.step(.05,.4);expect(l.waves.length).toBe(1);expect(l.waves[0].force).toBeGreaterThan(2)})
+it('地面被波推，跳躍可跨過',()=>{const l=make(['a','b','c']);for(const id of ['b','c']){l.players[id].x=3;l.players[id].y=0}l.players.c.jumpUntil=2;l.waves.push({r:2.8,force:2.5,hit:[]});l.step(.05,1);expect(l.players.b.x).toBeGreaterThan(3);expect(l.players.c.x).toBeCloseTo(3)})
+})
