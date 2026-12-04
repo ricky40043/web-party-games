@@ -2178,6 +2178,12 @@
       "gameId": "129-snowball-arena",
       "status": "in-progress",
       "research": "docs/game-research/2021-020.md"
+    },
+    {
+      "sourceId": "2021-076",
+      "gameId": "130-balloon-team-burst",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-076.md"
     }
   ]
 }

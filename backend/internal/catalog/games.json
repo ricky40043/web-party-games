@@ -2580,6 +2580,26 @@
       "mechanic": "連按造雪球、移動養大、推射擊飛對手，雪球相撞抵消；落台淘汰",
       "scaling": "2～8 人共享雪台，半徑按人數調整",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "130-balloon-team-burst",
+      "number": 130,
+      "tier": "P0",
+      "name": "團隊氣球爆破競速",
+      "category": "按鍵",
+      "controllerType": "hold-release",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "mechanic": "按住吸氣、滿格放開充氣，共用團隊氣球，率先爆破的隊伍獲勝",
+      "scaling": "2～8 人紅藍分隊，依隊伍人數補正氣量",
+      "implementationStatus": "in-progress"
     }
   ]
 }
