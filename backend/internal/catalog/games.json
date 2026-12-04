@@ -3700,6 +3700,206 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 186,
+      "gameId": "186-ripple-fishing",
+      "name": "深海探波釣魚",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "共享海面移動，靠近漣漪顯示強弱，按拉竿即鎖定一條魚；已被捕獲不可重取，時間到未釣為零分。使用文字／視覺強度替代不相容的手機震動。",
+      "scaling": "2～8人共享魚群，每人一次捕獲機會",
+      "tier": "P2",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 187,
+      "gameId": "187-pulse-match",
+      "name": "聲波辨識王",
+      "controllerType": "multi-button",
+      "duration": 30,
+      "mechanic": "每輪10秒，0–3秒展示三台裝置的長短脈衝，3–5秒播放匿名脈衝，5–9秒選擇A/B/C；答對依速度排名，錯誤及逾時零分；跨平台使用可見脈衝及聲音，手機顯示候選選擇及提示。",
+      "scaling": "2～8人同時獨立作答，依正確答案速度計分",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 188,
+      "gameId": "188-cloud-bid",
+      "name": "雲島金幣心理戰",
+      "controllerType": "multi-button",
+      "duration": 40,
+      "mechanic": "每輪8秒，0–5秒秘密選五座共同雲島之一，5秒結算、顯示碰撞，8秒下一輪；2～8人共同競爭，幣值逐輪提升；不可改選。",
+      "scaling": "2～8人秘密選擇五座雲島，同選皆無",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 189,
+      "gameId": "189-coin-roulette",
+      "name": "金幣輪盤重踏",
+      "controllerType": "single-button",
+      "duration": 20,
+      "mechanic": "單鍵第一次跳、空中再次按重踏；輪盤每0.2秒輪替0/1/3/5幣及炸彈，重踏鎖定當下值；落地冷卻，20秒最高累積分勝。",
+      "scaling": "2～8人獨立輪盤與跳躍",
+      "tier": "P0",
+      "category": "反應",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 190,
+      "gameId": "190-crab-hammers",
+      "name": "雙槌機械蟹攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "隨機一人守碼頭，隊伍首人移動機械蟹，其餘分配左右槌；2人時操作手兼任槌，3人時駕駛兼任左槌。槌擊提前0.55秒鎖定位置並顯示落點，命中範圍0.85；冷卻1秒。",
+      "scaling": "1對其餘玩家，攻方依人數分配移動與左右槌",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 191,
+      "gameId": "191-vacuum-hoses",
+      "name": "吸塵聯合作戰",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "共享房間；多人方中央吸塵車由搖桿平均方向移動，各吸嘴有最大3公尺管長；單人大吸嘴半徑隨人數縮放；經過灰塵即吸取，總分比較。",
+      "scaling": "1對其餘玩家，多人軟管共用吸塵車",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 192,
+      "gameId": "192-drone-parcels",
+      "name": "空地包裹爭奪",
+      "controllerType": "joystick",
+      "duration": 40,
+      "mechanic": "共享貨場；地面隊靠近自動拾取最多2件、返回藍色區自動交貨；單人無人機用按鈕拾取／偷取一至兩件、到紅色區交貨；貨物不可重複計分。",
+      "scaling": "1架無人機對其餘地面搬運者",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 193,
+      "gameId": "193-cannon-towers",
+      "name": "雙塔砲擊競速",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "雙方各有6×4積木塔，搖桿瞄準列、行，按發射。大砲擊中中心與相鄰格、冷卻1.4秒；小砲單格、冷卻按隊伍人數縮放；破壞格數累計，清空優先結束。",
+      "scaling": "1門巨砲對其餘小砲，依隊伍人數調整冷卻",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 194,
+      "gameId": "194-glow-ring",
+      "name": "光球拳擊擂台",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "每隊一個八球環；搖桿繞環移動，按拳擊、近距離且命中當前亮球才得1分並立即切換；單人內圈移動較快；團隊分工；先20分或時間到高分。",
+      "scaling": "單人內圈對多人外圈，兩隊分別競速",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 195,
+      "gameId": "195-bomb-racket",
+      "name": "空降彈羽球攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "兩邊隔網，炸彈降落並有回擊窗口，搖桿移動、按揮拍將近距離炸彈送到對面，單人大拍最多4顆、多人小拍一次1顆；落地給對方隊伍分，30秒總分勝。",
+      "scaling": "單人大拍對其餘小拍，依人數調整降落物數量",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

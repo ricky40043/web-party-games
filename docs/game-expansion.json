@@ -2600,6 +2600,86 @@
       "research": "docs/game-research/2018-026.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-024",
+      "gameId": "186-ripple-fishing",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-024.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-025",
+      "gameId": "187-pulse-match",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-025.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-027",
+      "gameId": "188-cloud-bid",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-027.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-030",
+      "gameId": "189-coin-roulette",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-030.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-031",
+      "gameId": "190-crab-hammers",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-031.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-033",
+      "gameId": "191-vacuum-hoses",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-033.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-034",
+      "gameId": "192-drone-parcels",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-034.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-036",
+      "gameId": "193-cannon-towers",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-036.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-038",
+      "gameId": "194-glow-ring",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-038.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-040",
+      "gameId": "195-bomb-racket",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-040.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

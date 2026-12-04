@@ -1,0 +1,295 @@
+{
+  "method": "同一份邏輯原始碼移除 TypeScript 標註，由 JavaScript 執行斷言；不是 Vitest 或 TypeScript build",
+  "results": [
+    {
+      "id": "186-ripple-fishing",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "187-pulse-match",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "188-cloud-bid",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "189-coin-roulette",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "190-crab-hammers",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "191-vacuum-hoses",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "192-drone-parcels",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "193-cannon-towers",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "194-glow-ring",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "195-bomb-racket",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}
