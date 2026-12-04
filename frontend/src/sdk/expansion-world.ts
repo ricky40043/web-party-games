@@ -35,6 +35,28 @@ export function buildExpansionWorld(design:WorldDesign, field:THREE.Object3D, ey
   // overlap with the gameplay world even if the active camera later moves.
   const group=new THREE.Group()
   root.add(group)
+  const model=createWorldModel(design)
+  // Keep the legacy spatial placement helper available for bounds regression tests.
+  group.add(model.group)
+  group.scale.setScalar(scale)
+  // Local +Z points toward the camera. Compute actual rear clearance with its world AABB.
+  group.rotation.y=Math.atan2(-direction.x,-direction.z)
+  const localBounds=new THREE.Box3().setFromObject(group)
+  let forward=0
+  for(const x of [localBounds.min.x,localBounds.max.x])for(const z of [localBounds.min.z,localBounds.max.z])forward=Math.max(forward,-x*direction.x-z*direction.z)
+  const depth=rear+forward+1.8
+  group.position.copy(look).addScaledVector(direction,depth)
+  group.position.y=Math.max(-3.5,Math.min(0,bounds.min.y+.3))
+  // Markers are behind all playable geometry. No floor, no invisible colliders.
+  return {root,update:model.update}
+}
+
+// Build each authored silhouette once. Independent background render pass uses its own
+// orthographic camera so wide floors, overhead cameras, or off-screen pooled objects
+// cannot push the scenery beyond the playable camera frustum.
+function createWorldModel(design:WorldDesign){
+  const root=new THREE.Group(),group=new THREE.Group()
+  root.name='scenery:'+design.name;root.add(group)
   const geos=new Map<Part[0],THREE.BufferGeometry>()
   const materials=design.colors.map(color=>new THREE.MeshStandardMaterial({color,flatShading:true,roughness:.8}))
   function geometry(kind:Part[0]):THREE.BufferGeometry{
@@ -72,22 +94,55 @@ export function buildExpansionWorld(design:WorldDesign, field:THREE.Object3D, ey
     }
   }else glow.dispose()
   for(const m of materials)if(!group.children.some(o=>o instanceof THREE.Mesh&&o.material===m))m.dispose()
-  group.scale.setScalar(scale)
-  // Local +Z points toward the camera. Compute actual rear clearance with its world AABB.
-  group.rotation.y=Math.atan2(-direction.x,-direction.z)
-  const localBounds=new THREE.Box3().setFromObject(group)
-  let forward=0
-  for(const x of [localBounds.min.x,localBounds.max.x])for(const z of [localBounds.min.z,localBounds.max.z])forward=Math.max(forward,-x*direction.x-z*direction.z)
-  const depth=rear+forward+1.8
-  group.position.copy(look).addScaledVector(direction,depth)
-  group.position.y=Math.max(-3.5,Math.min(0,bounds.min.y+.3))
-  // Markers are behind all playable geometry. No floor, no invisible colliders.
-  return {root,update(t:number){
+  return {root,group,update(t:number){
     for(let i=0;i<decorativeLights.length;i++){
       decorativeLights[i].position.y=9.6+Math.sin(i*2+t*.9)*.55
       decorativeLights[i].scale.setScalar(.15+.05*(1+Math.sin(t*2+i)))
     }
   }}
+}
+export function buildWorldLayer(design:WorldDesign){
+  const {root,group,update}=createWorldModel(design)
+  const scene=new THREE.Scene()
+  scene.background=new THREE.Color(design.skyBottom)
+  scene.add(root)
+  const hemi=new THREE.HemisphereLight(0xffffff,0x8396b0,1.6)
+  const sun=new THREE.DirectionalLight(0xfff3df,2.2)
+  sun.position.set(-7,12,15)
+  scene.add(hemi,sun)
+  const camera=new THREE.OrthographicCamera(-12,12,7,-7,.1,100)
+  camera.position.set(0,0,36)
+  camera.lookAt(0,0,0)
+  // Camera-facing gradient behind the geometry. It never appears in game physics.
+  const gradient=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
+    depthWrite:false,depthTest:false,
+    uniforms:{top:{value:new THREE.Color(design.skyTop)},bottom:{value:new THREE.Color(design.skyBottom)}},
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.999,1.0);}',
+    fragmentShader:'varying vec2 vUv;uniform vec3 top;uniform vec3 bottom;void main(){gl_FragColor=vec4(mix(bottom,top,smoothstep(0.0,1.0,vUv.y)),1.0); #include <colorspace_fragment>\n}'
+  }))
+  // GLSL preprocessor directives must start on a separate line.
+  gradient.material.fragmentShader=gradient.material.fragmentShader.replace('; #include',';\n#include')
+  gradient.frustumCulled=false;gradient.renderOrder=-1000
+  scene.add(gradient)
+  group.updateMatrixWorld(true)
+  const bounds=new THREE.Box3().setFromObject(group)
+  const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3())
+  let lastAspect=0
+  const resize=(aspect:number)=>{
+    if(!Number.isFinite(aspect)||aspect<=0||aspect===lastAspect)return
+    lastAspect=aspect
+    const halfH=7,halfW=halfH*aspect
+    camera.left=-halfW;camera.right=halfW;camera.top=halfH;camera.bottom=-halfH
+    camera.updateProjectionMatrix()
+    // Deliberately occupy the upper half and both sides of the game image.
+    // Full model fits with margins; lower scenery can be occluded by gameplay.
+    const scale=Math.min(halfW*1.90/Math.max(.01,size.x),halfH*1.04/Math.max(.01,size.y))
+    group.scale.setScalar(scale)
+    group.position.set(-center.x*scale,halfH*.32-center.y*scale,-center.z*scale)
+    group.updateMatrixWorld(true)
+  }
+  resize(16/9)
+  return {scene,camera,root,resize,update}
 }
 
 /** Try a gentler angle only when the conservative full field fits, otherwise
