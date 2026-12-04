@@ -53,7 +53,8 @@ jobs:
           import {readFileSync, writeFileSync} from 'node:fs'
           const path = 'backend/internal/catalog/games.json'
           const data = JSON.parse(readFileSync(path, 'utf8'))
-          const games = data.games.filter(g=>g.number>=113 && g.implementationStatus==='in-progress')
+          // 新批次優先驗收，仍保留全部待驗收遊戲。
+          const games = data.games.filter(g=>g.number>=113 && g.implementationStatus==='in-progress').sort((a,b)=>b.number-a.number)
           if (!games.length) throw Error('無可驗收模組')
           for (const game of games) game.implementationStatus = 'done'
           import {appendFileSync} from 'node:fs'

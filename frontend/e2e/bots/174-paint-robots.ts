@@ -1,0 +1,3 @@
+import {roundOver,sleep,tap,botJoystick,type Bot} from '../helpers'
+const bot:Bot=async(page,i,host)=>{const stick=await botJoystick(page),c=host.locator('canvas[data-render-engine="webgl"]').first();try{while(!(await roundOver(page))){const raw=await c.getAttribute('data-preview-paint',{timeout:500}).catch(()=>null);if(raw){const d=JSON.parse(raw),p=d.players[i];if(p){const q=d.targets.filter((t:{team:string|null;y:number})=>t.team!==p.team&&t.y>=p.lo-.5&&t.y<=p.hi+.5).sort((a:{y:number},b:{y:number})=>Math.abs(a.y-p.y)-Math.abs(b.y-p.y))[0];if(q){await stick.move(0,-Math.max(-1,Math.min(1,(q.y-p.y)*2)));if(Math.abs(q.y-p.y)<.6)await tap(page,'btn-action').catch(()=>{})}else await stick.release()}}await sleep(110+i*8)}}finally{await stick.release()}}
+export default bot

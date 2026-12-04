@@ -2326,5 +2326,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "166-mushroom-mayhem": {
+  "thumbnail": "🍄",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "167-speed-hockey": {
+  "thumbnail": "🏒",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "168-tunnel-racers": {
+  "thumbnail": "⚡",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "169-cube-chase": {
+  "thumbnail": "🧊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "170-wave-boat": {
+  "thumbnail": "🌊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "171-hill-boulders": {
+  "thumbnail": "🪨",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "172-wing-pilots": {
+  "thumbnail": "✈️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "173-belt-bounty": {
+  "thumbnail": "🪙",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "174-paint-robots": {
+  "thumbnail": "🎨",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "175-sky-catapult": {
+  "thumbnail": "☁️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
