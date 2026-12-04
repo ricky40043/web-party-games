@@ -46,8 +46,7 @@ class Game extends ExpansionRound{
  private pops:Pop[]=[]
  private flash=new Map<number,number>()
  private projected=new THREE.Vector3()
- private impactAt=-10
- constructor(ctx:GameContext){super(ctx,'迴旋飛鏢團','向前揮出｜刺球身體 +1｜頭部 +3')}
+  constructor(ctx:GameContext){super(ctx,'迴旋飛鏢團','向前揮出｜刺球身體 +1｜頭部 +3')}
  protected setup(){
   this.logic=new DiscLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
   // A connected arena rather than an isolated floating rectangular platform.
@@ -62,6 +61,20 @@ class Game extends ExpansionRound{
   }
   for(let i=0;i<18;i++){const x=-10.8+i*1.24;const rock=mesh(this.field,new THREE.DodecahedronGeometry(.38+(i%3)*.11,0),mat(0xc9aa86),x,.17,-11.2);rock.scale.set(1.5,.7,1)}
   for(let i=0;i<20;i++){const x=(i*7.31%20)-10,z=-10+(i*3.71%14);const mark=mesh(this.field,new THREE.SphereGeometry(.055+(i%3)*.03,7,5),mat(0xd2a467),x,-.1,z);mark.scale.set(2,.28,1)}
+  // Real world-space dunes frame the arena even when the opaque sand plane
+  // hides the independent backdrop. No gameplay collider is attached.
+  for(const [x,z,w,h,d,color] of [[-12,-15,10,3.8,7,0xdbaa6d],[0,-17,16,4.6,8,0xe5b878],[12,-16,12,4.1,8,0xd9a567],[-16,-7,6,2.2,9,0xe4b97c],[16,-5,6,2.8,8,0xdcb277]]){
+   const dune=mesh(this.field,new THREE.SphereGeometry(.5,20,12),mat(color),x,-.2,z);dune.scale.set(w,h,d)
+  }
+  for(const [x,z,h] of [[-12,-9,2.9],[12,-8,3.3],[-13,-2,2.2],[11.9,1,2.4]]){
+   const green=0x668c58
+   cylinder(this.field,.23,h,green,x,h/2,z)
+   for(const side of [-1,1]){
+    const y=h*(side<0?.47:.61)
+    box(this.field,.62,.27,.27,green,x+side*.29,y,z)
+    cylinder(this.field,.13,h*.32,green,x+side*.58,y+h*.16,z)
+   }
+  }
   const n=this.ctx.players.length
   this.camPos.set(0,n>4?13:10.8,n>4?24:20.8);this.camLook.set(0,1,-2.3)
   this.ctx.players.forEach((p,i)=>{
@@ -93,7 +106,7 @@ class Game extends ExpansionRound{
   }
  }
  private impact(q:Impact,now:number){
-  this.flash.set(q.target,now);this.impactAt=now
+  this.flash.set(q.target,now)
   const d=this.debris.find(d=>!d.group.visible)??this.debris.reduce((a,b)=>a.at<b.at?a:b)
   d.at=now;d.origin.set(q.x,q.y,q.z)
   d.velocity.set(Math.sign(q.vx||1)*2.1,3.6+q.points*.4,Math.sign(q.vz||-1)*3.8)
