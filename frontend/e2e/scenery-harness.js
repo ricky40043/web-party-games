@@ -29,10 +29,11 @@ window.renderSceneryGame=async(id,count)=>{
   const read=()=>{const p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p}
   engine.render()
   const withModel=read()
-  const model=layer.root.children[0]
-  model.visible=false
+  const models=[layer.root.children[0],game.sceneryDressing].filter(Boolean)
+  const previous=models.map(m=>m.visible)
+  models.forEach(m=>m.visible=false)
   let withoutModel
-  try{engine.render();withoutModel=read()}finally{model.visible=true;engine.render()}
+  try{engine.render();withoutModel=read()}finally{models.forEach((m,i)=>m.visible=previous[i]);engine.render()}
   let changed=0
   for(let i=0;i<withModel.length;i+=4){
     if(Math.abs(withModel[i]-withoutModel[i])+Math.abs(withModel[i+1]-withoutModel[i+1])+Math.abs(withModel[i+2]-withoutModel[i+2])>24)changed++
