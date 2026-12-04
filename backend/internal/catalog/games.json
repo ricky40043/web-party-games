@@ -5500,6 +5500,206 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 276,
+      "gameId": "276-photo-platform",
+      "name": "攝影棚搶鏡大戰",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "三輪10秒，搶中央舞台；按鍵跳躍，再按重踏暈眩附近對手；最後一瞬依離中心距離給分，台外0分。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "碰撞",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 277,
+      "gameId": "277-train-census",
+      "name": "移動車廂人口清點",
+      "controllerType": "joystick",
+      "duration": 25,
+      "mechanic": "每人同樣長車廂、跟隨視窗只見附近乘客；搖桿移動，按鍵加一，按鍵加下推減一；終局最近答案勝。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 278,
+      "gameId": "278-charge-ball-teams",
+      "name": "蓄衝碰碰球團戰",
+      "controllerType": "joystick",
+      "duration": 40,
+      "mechanic": "兩隊共享浮台，移動有慣性，按鍵衝刺強化撞擊並滑行；隊友也會碰撞，墜落淘汰，最後存活隊勝。",
+      "scaling": "2～8人平衡分隊、單人隊合併職責",
+      "tier": "P3",
+      "category": "碰撞",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 279,
+      "gameId": "279-spark-coin-storm",
+      "name": "雙電塔金幣風暴",
+      "controllerType": "joystick",
+      "duration": 20,
+      "mechanic": "共享電場，金幣隨機刷新；電塔放射環狀火花，5秒啟用第二塔；受擊扣3幣並短暈。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 280,
+      "gameId": "280-clock-hand-hop",
+      "name": "雙指針變速跳躍",
+      "controllerType": "joystick",
+      "duration": 40,
+      "mechanic": "2–8人分配時針等距環列且每10秒輪換半徑，分針與時針獨立變速反轉；按鍵跳，撞針淘汰。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "生存",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 281,
+      "gameId": "281-salvage-breath",
+      "name": "深海搬箱換氣",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "共享側視海域，搖桿平面游泳，按鍵短加速；拾箱不立即得分，帶回水面1/3/5分；氧氣耗盡、碰魚掉箱。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 282,
+      "gameId": "282-shadow-union",
+      "name": "雙輪剪影合成",
+      "controllerType": "joystick",
+      "duration": 75,
+      "mechanic": "每隊兩個八選一輪盤，各形狀為原創4×4格輪廓；選擇並按鍵鎖定，兩人選擇的聯集匹配得分，錯誤解鎖；單人隊先後選兩輪。",
+      "scaling": "2～8人平衡分隊、單人隊合併職責",
+      "tier": "P3",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 283,
+      "gameId": "283-three-role-cage",
+      "name": "三職吊籠水池圍捕",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人移動避三條巡游魚，按鍵短加速；隊伍分配X/Z/落籠，低人數合併職責；落籠有0.65秒預警及1.2秒恢復。",
+      "scaling": "1對1～7，低人數合併職責、多人平均軸向",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 284,
+      "gameId": "284-shutter-odd-one",
+      "name": "升降閘門找異類",
+      "controllerType": "joystick",
+      "duration": 75,
+      "mechanic": "五輪15秒，前三題3/4物件依輪數，遮板逐一短暫升起或半開；選異類鎖定，最後揭曉，依正確順序5/3/2/1分。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 285,
+      "gameId": "285-pulse-ring-duel",
+      "name": "重踏光環三命戰",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "固定環形台座，按鍵跳再按重踏產生擴散環，速度隨跳高；跳躲環，三次受擊淘汰，時間到剩餘生命最高勝。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "反應",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

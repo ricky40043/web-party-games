@@ -3320,6 +3320,86 @@
       "research": "docs/game-research/2018-043.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-052",
+      "gameId": "276-photo-platform",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-052.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-007",
+      "gameId": "277-train-census",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-007.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-057",
+      "gameId": "278-charge-ball-teams",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-057.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-029",
+      "gameId": "279-spark-coin-storm",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-029.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-090",
+      "gameId": "280-clock-hand-hop",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-090.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-026",
+      "gameId": "281-salvage-breath",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-026.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-047",
+      "gameId": "282-shadow-union",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-047.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-037",
+      "gameId": "283-three-role-cage",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-037.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-009",
+      "gameId": "284-shutter-odd-one",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-009.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-008",
+      "gameId": "285-pulse-ring-duel",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-008.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
