@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "286-lava-block-path",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:54:35.894Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34509,
+  "sha256": "d289bc34c28f7dccdb64ad849412b866a83218630ddbeb9cd1af621fc1021abc"
+}

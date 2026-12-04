@@ -4577,81 +4577,171 @@
  "286-lava-block-path": {
   "thumbnail": "🧩",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.233333,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "287-key-gate-memory": {
   "thumbnail": "🔑",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 11.133333,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "288-spike-drop-ship": {
   "thumbnail": "🛸",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 14.266667,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "289-carousel-claw": {
   "thumbnail": "🕹️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "290-axis-track-race": {
   "thumbnail": "🚕",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.933333,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "291-fireball-rows": {
   "thumbnail": "🔥",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 14.633333,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "292-multiball-bricks": {
   "thumbnail": "🧱",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "293-equal-slice": {
   "thumbnail": "🥩",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "294-cog-secret-turn": {
   "thumbnail": "⚙️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  },
  "295-waterway-scooters": {
   "thumbnail": "🌊",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005"
+  }
  }
 }

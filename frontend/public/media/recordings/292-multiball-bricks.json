@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "292-multiball-bricks",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:57:03.318Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 359,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.299243896484375,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.003688536573414,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299243896484375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 213461,
+    "sha256": "d9c6f0f42c82d9f8a58e1e79fe99133c4fd43725c723ecc0a7a99694813b55b5"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 403293,
+    "sha256": "acca677fd935798fef6b14f98137ca13e2290eae3a05509eecfae76575bbc74e"
+  },
+  "notes": [],
+  "failureReason": null
+}

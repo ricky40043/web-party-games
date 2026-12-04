@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "291-fireball-rows",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:56:32.830Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29584,
+  "sha256": "b75e0af2d5cdc2e790d934ae9d239c43384883af55edae58cfe2159d9c6f0f4f"
+}

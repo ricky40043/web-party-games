@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "287-key-gate-memory",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:54:56.006Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29810,
+  "sha256": "a60fc5d04ceb9f848f074b8567ad7c1bf1076699b6e25663e4f749e64f099e90"
+}

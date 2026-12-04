@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "295-waterway-scooters",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:58:02.260Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 534,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.349242919921876,
+      "rawFrames": 726,
+      "uniqueFrames": 726,
+      "effectiveFps": 58.708052364119055,
+      "duplicateRatio": 0.013513513513513514,
+      "longestFreezeMs": 100,
+      "longestSourceGapMs": 133.325927734375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349242919921876,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 100,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 407806,
+    "sha256": "725ad74b7e56d58441f8024fd6e4ec95073be9823419cf90882f56dfbd34999b"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 702742,
+    "sha256": "858121ec5dfafbc1bbae42e2094c1b2002d4ee1d8632c4b3d147df2e4a10e7fb"
+  },
+  "notes": [],
+  "failureReason": null
+}

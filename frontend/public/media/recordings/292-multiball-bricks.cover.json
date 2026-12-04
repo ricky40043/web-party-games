@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "292-multiball-bricks",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:57:03.318Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33974,
+  "sha256": "09904041879bf2124131d520672b3981a92219fa8c85b7996be56fbe474dd7f8"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "290-axis-track-race",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:56:14.169Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 27788,
+  "sha256": "b581c453fb839de35d3160341e35b98d59c41a7b7066a76b1c4ff048aa43e33e"
+}

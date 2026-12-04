@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "288-spike-drop-ship",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:55:23.249Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30947,
+  "sha256": "9d7111ef7eae80b277a2316a4a377e002e7c81c8023453e9d48e1e37a508c149"
+}

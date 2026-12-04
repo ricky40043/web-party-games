@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "295-waterway-scooters",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:58:02.260Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 27547,
+  "sha256": "58662bd0508f393e5596fd6eb8c0f4308b4961d4ed346a50331f86b6ddeddd94"
+}

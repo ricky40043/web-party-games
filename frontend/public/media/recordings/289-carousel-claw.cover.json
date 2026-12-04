@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "289-carousel-claw",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:55:54.212Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29807,
+  "sha256": "1d6a18eb9a1928669a4197360733e0fb32e0fc389af167a50b369918a7c5facc"
+}

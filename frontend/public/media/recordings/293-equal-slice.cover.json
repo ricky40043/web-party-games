@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "293-equal-slice",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
+  "capturedAt": "2026-12-04T18:57:23.065Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 26465,
+  "sha256": "cd46951476929559a54d76aaac082016d7f385fe08745905bbc39793b3527fa5"
+}
