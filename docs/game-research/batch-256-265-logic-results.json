@@ -1,0 +1,295 @@
+{
+  "method": "同源TS移除型別後執行JS斷言，並限制實際匯出符號",
+  "results": [
+    {
+      "id": "256-fossil-drill",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "257-sky-column-coins",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "258-parasol-drift",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "259-cloud-leap",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "260-curtain-hide",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "261-boulder-road",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "262-oasis-traps",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "263-pair-block-crush",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "264-duo-ice-sled",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "265-fruit-skewer-beat",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}
