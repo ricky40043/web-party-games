@@ -3140,6 +3140,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 158,
+      "gameId": "158-canyon-paths",
+      "name": "峽谷窄橋競走",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "實時走過兩處岔路窄橋，跌落回檢查點，先到終點勝",
+      "scaling": "2～8人獨立同題峽谷橋",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

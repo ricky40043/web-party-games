@@ -2376,6 +2376,14 @@
       "research": "docs/game-research/2021-006.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-032",
+      "gameId": "158-canyon-paths",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-032.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

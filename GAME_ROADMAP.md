@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **157** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **158** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -126,7 +126,7 @@
 | 147 | `147-shelf-memory` | 玩具歸位記憶賽 | 益智 | 多鍵 | 36 | 記憶10件物品位置，抓放五件散落物品，遮簾防抄，正確位置最多勝 | 2～8人獨立同題置物架 | 🚧 開發中 |
 | 157 | `157-face-match` | 搞怪表情複製賽 | 移動 | 搖桿 | 30 | 移動五個臉部特徵，對照範例，依位置誤差評分 | 2～8人獨立同目標機器人表情 | 🚧 開發中 |
 
-## P2：角色移動、競速、碰撞及生存類（24/28）
+## P2：角色移動、競速、碰撞及生存類（24/29）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -158,6 +158,7 @@
 | 149 | `149-rapid-hovercraft` | 急流氣墊船競速 | 移動 | 搖桿 | 45 | 六段加速、左右換位、撞上海膽回到第一段並暈眩，先到終點勝 | 2～8人共享等距障礙配置，獨立水道 | 🚧 開發中 |
 | 154 | `154-island-chip` | 島嶼短桿高爾夫 | 移動 | 搖桿 | 20 | 搖桿調方向和力量、一次擊球，落島上距洞最近勝，落水零分 | 2～8人獨立同題球場與相同擊球時間 | 🚧 開發中 |
 | 156 | `156-treasure-cast` | 海上拋繩淘寶 | 移動 | 搖桿 | 60 | 選擇三列、拋繩捕捉漂浮寶物，連打收回才得分 | 2～8人共用漂浮寶物與獨立拋繩位置 | 🚧 開發中 |
+| 158 | `158-canyon-paths` | 峽谷窄橋競走 | 移動 | 搖桿 | 60 | 實時走過兩處岔路窄橋，跌落回檢查點，先到終點勝 | 2～8人獨立同題峽谷橋 | 🚧 開發中 |
 
 ## P3：團隊、非對稱對戰、魔王及複合類（30/32）
 
@@ -261,7 +262,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **45** 筆新增模組映射；剩餘 **238** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **46** 筆新增模組映射；剩餘 **237** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -304,6 +305,7 @@
 | 2021-026 | [Chip-Shot Challenge](https://www.mariowiki.com/Chip-Shot_Challenge) | `154-island-chip` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-027 | [Rockin' Raceway](https://www.mariowiki.com/Rockin'_Raceway) | `150-rocking-race` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-028 | [Messy Memory](https://www.mariowiki.com/Messy_Memory) | `147-shelf-memory` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | `158-canyon-paths` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
 | 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
@@ -411,7 +413,6 @@
 | 2021-024 | [Mush Pit](https://www.mariowiki.com/Mush_Pit) | 四人對戰 |
 | 2021-029 | [Parasol Plummet](https://www.mariowiki.com/Parasol_Plummet) | 四人對戰 |
 | 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
-| 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |
 | 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
 | 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | 四人對戰 |
 | 2021-042 | [What Goes Up...](https://www.mariowiki.com/What_Goes_Up...) | 四人對戰 |
