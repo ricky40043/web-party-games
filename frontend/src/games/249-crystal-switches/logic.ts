@@ -1,0 +1,8 @@
+import {PartyRound,dist} from '@/sdk/round-216-base'
+type Crystal={x:number;z:number;gate:number;owner:string|null;gone:boolean}
+export class Logic extends PartyRound{
+ crystals:Crystal[]=[];pads=[{x:-2,z:3},{x:2,z:3}];open=[false,false];carry:Record<string,number>={}
+ constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);for(let i=0;i<9;i++)this.crystals.push({x:i<3?(i-1)*1.5:i<6?-4.7:4.7,z:i<3?-2:-4.5+(i%3)*2.4,gate:i<3?-1:i<6?0:1,owner:null,gone:false});for(const id of ids){this.carry[id]=-1;this.players[id].x=0;this.players[id].z=2}}
+ step(dt:number,now:number){super.step(dt,now);this.open=this.pads.map(q=>this.ids.some(id=>dist(q,this.players[id])<.7));for(const id of this.ids){const p=this.players[id],old=p.x;this.move(p,dt,this.carry[id]>=0?3.7:4.5,5.6);if(p.x< -3.2&&old>=-3.2&&!this.open[0])p.x=-3.19;if(p.x>3.2&&old<=3.2&&!this.open[1])p.x=3.19;const k=this.carry[id];if(k>=0){if(Math.hypot(p.x,p.z)<.8){this.crystals[k].gone=true;this.crystals[k].owner=null;this.carry[id]=-1;p.score++}}else{const i=this.crystals.findIndex(q=>!q.gone&&!q.owner&&dist(p,q)<.65);if(i>=0){this.crystals[i].owner=id;this.carry[id]=i}}}}
+ over(){return super.over()||this.crystals.every(q=>q.gone)}
+}
