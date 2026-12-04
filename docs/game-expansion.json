@@ -3400,6 +3400,86 @@
       "research": "docs/game-research/2024-008.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-007",
+      "gameId": "286-lava-block-path",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-007.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-022",
+      "gameId": "287-key-gate-memory",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-022.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-032",
+      "gameId": "288-spike-drop-ship",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-032.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-039",
+      "gameId": "289-carousel-claw",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-039.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-051",
+      "gameId": "290-axis-track-race",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-051.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-088",
+      "gameId": "291-fireball-rows",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-088.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-080",
+      "gameId": "292-multiball-bricks",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-080.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-044",
+      "gameId": "293-equal-slice",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-044.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-052",
+      "gameId": "294-cog-secret-turn",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-052.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-038",
+      "gameId": "295-waterway-scooters",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-038.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
