@@ -1,31 +1,14 @@
 #!/usr/bin/env node
-import { createHash } from 'node:crypto'
-import { readFileSync, statSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { defaultOutput, gamesInCatalog, inspectMedia, makeManifest, manifestPath, mediaOutput, readRecord, selectGames } from './media-inventory.mjs'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const dir = resolve(process.env.MEDIA_OUTPUT_DIR || join(root, 'frontend/public/media'))
-const { games } = JSON.parse(readFileSync(join(root, 'backend/internal/catalog/games.json'), 'utf8'))
-const entries = games.filter(g => g.implementationStatus === 'done')
-const manifest = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8'))
-
-function load(id, suffix = '') {
-  try {
-    return JSON.parse(readFileSync(join(dir, 'recordings', id + suffix + '.json'), 'utf8'))
-  } catch {
-    return null
-  }
-}
-
-function size(relative) {
-  try { return statSync(join(dir, relative)).size } catch { return 0 }
-}
-
-function matches(path, record) {
-  if (!record?.bytes || size(path) !== record.bytes) return false
-  return createHash('sha256').update(readFileSync(join(dir, path))).digest('hex') === record.sha256
-}
+const output = mediaOutput()
+const all = gamesInCatalog().map(game => inspectMedia(game, output))
+const ids = new Set(selectGames(all.map(item => item.game), {
+  requested: process.env.GAMES, range: process.env.MEDIA_RANGE,
+}).map(game => game.gameId))
+const entries = all.filter(item => ids.has(item.game.gameId))
+const coversOnly = process.env.COVER_ONLY === '1'
+const manifest = readRecord(manifestPath)
 
 const number = (value, digits = 1) => Number.isFinite(value) ? value.toFixed(digits) : '—'
 const notes = value => String(value ?? '—').split('\n')[0].replace(/\|/g, '／').trim()
@@ -38,70 +21,62 @@ let failed = 0
 let covers = 0
 let missing = 0
 let materialBytes = 0
+let qualifiedVideos = 0
 let qualifiedFps = 0
 
-const lines = entries.map(({ gameId: id }) => {
-  const cover = load(id, '.cover')
-  const proof = load(id)
-  const attempt = load(id, '.attempt')
-  const evidence = proof?.version === 2 && proof.complete ? proof : attempt
-  const coverSize = size(`covers/${id}.jpg`)
-  const mp4Size = size(`previews/${id}.mp4`)
-  const webmSize = size(`previews/${id}.webm`)
+const lines = entries.map(item => {
+  const { game: { gameId: id, name }, hasCover: coverVerified, hasVideo, cover, proof, attempt, coverSize, mp4Size, webmSize } = item
+  const verified = coverVerified && (coversOnly || hasVideo)
+  const failedAttempt = !verified && attempt?.complete === false &&
+    (!coversOnly || attempt.operation === 'cover' || attempt.coverComplete === false)
+  const evidence = coversOnly ? cover ?? attempt : hasVideo ? proof : attempt ?? cover
   materialBytes += coverSize + mp4Size + webmSize
-  const coverVerified = cover?.version === 2 && coversFileMatches(cover, id, coverSize)
-  const stagesVerified = proof?.requiredStages?.length &&
-    proof.requiredStages.every((stage) => proof.capturedStages?.includes(stage))
-  const dynamicsVerified = proof?.clips?.length && proof.clips.every(clip =>
-    clip.effectiveFps >= 27 && clip.duplicateRatio <= 0.10 && clip.longestSourceGapMs <= 150 && clip.dynamicFreezeMs <= 150)
-  const verified = Boolean(coverVerified && proof?.complete && proof.version === 2 &&
-    proof.gameId === id && stagesVerified && dynamicsVerified && proof.activePlayers >= 2 &&
-    matches(`previews/${id}.mp4`, proof.mp4) && matches(`previews/${id}.webm`, proof.webm))
-  const clips = evidence?.clips ?? []
+  const clips = Array.isArray(evidence?.clips)
+    ? evidence.clips.filter(clip => Number.isFinite(clip?.dynamicSeconds) && Number.isFinite(clip.effectiveFps))
+    : []
   const seconds = clips.reduce((sum, clip) => sum + clip.dynamicSeconds, 0)
   const fps = seconds > 0 ? clips.reduce((sum, clip) => sum + clip.effectiveFps * clip.dynamicSeconds, 0) / seconds : null
   if (evidence?.renderer) hardware.add(evidence.renderer)
   if (evidence?.sourceRevision) revisions.add(evidence.sourceRevision)
   if (coverVerified) covers++
-  if (verified) { passed++; qualifiedFps += fps }
-  else if (attempt) failed++
+  if (verified) passed++
+  else if (failedAttempt) failed++
+  if (!coversOnly && hasVideo && fps !== null) { qualifiedVideos++; qualifiedFps += fps }
   if (!mp4Size && !webmSize) missing++
   if (mp4Size > 2_000_000) oversized.push(id)
   if (clips.some(clip => clip.dynamicSeconds > 0 && clip.effectiveFps < 27)) lowFps.push(id)
-  const video = verified ? 'MP4／WebM' : mp4Size || webmSize ? '既有素材' : '缺少'
-  const result = verified ? '通過自動驗收' : attempt ? '重錄未通過' : '待新版驗收'
-  const issue = attempt?.failureReason ?? (mp4Size > 2_000_000 ? 'MP4 超過 2 MB 目標' : null)
-  return `| ${id} | ${coverVerified ? '新版 JPG' : coverSize ? '既有 JPG' : '缺少'} | ${video} | ${number(fps)} | ${number(proof?.mp4?.outputFps, 0)} | ${number(proof?.mp4?.seconds, 2)} | ${mp4Size || webmSize ? number((mp4Size || webmSize) / 1e6, 2) : '—'} | ${result} | ${notes(issue)} |`
+  const video = hasVideo ? 'MP4／WebM' : mp4Size || webmSize ? '既有素材' : '缺少'
+  const result = verified ? '通過自動驗收' : failedAttempt ? '錄製未通過' : '待新版驗收'
+  const issue = failedAttempt ? attempt.failureReason : mp4Size > 2_000_000 ? 'MP4 超過 2 MB 目標' : null
+  return `| ${id} ${notes(name)} | ${coverVerified ? '新版 JPG' : coverSize ? '既有 JPG' : '缺少'} | ${video} | ${number(fps)} | ${number(proof?.mp4?.outputFps, 0)} | ${number(proof?.mp4?.seconds, 2)} | ${mp4Size || webmSize ? number((mp4Size || webmSize) / 1e6, 2) : '—'} | ${result} | ${notes(issue)} |`
 })
 
-function coversFileMatches(cover, id, bytes) {
-  return cover.gameId === id && cover.width === 960 && cover.height === 540 &&
-    Boolean(bytes) && cover.bytes === bytes
-}
-
 const count = entries.length
-const mismatches = lines.length !== count || (!process.env.MEDIA_OUTPUT_DIR && entries.some(({ gameId: id }) => {
-  const formats = ['mp4', 'webm'].filter(format => size(`previews/${id}.${format}`) > 0)
-  return !manifest[id]?.is3D || manifest[id].cover !== Boolean(size(`covers/${id}.jpg`)) ||
-    manifest[id].preview !== Boolean(formats.length) ||
-    JSON.stringify(manifest[id].formats) !== JSON.stringify(formats)
-}))
+const comparesManifest = output === defaultOutput
+const expected = comparesManifest ? makeManifest(all) : null
+const mismatches = comparesManifest && JSON.stringify(manifest) !== JSON.stringify(expected)
+const videoSummary = coversOnly ? '' : `- 待完成新版驗收 ${count - qualifiedVideos} 支。兩種影片格式皆缺少 ${missing} 款。
+- 低於 27 有效 FPS 的遊戲 ${lowFps.join('、') || '無已測得案例'}。
+- 通過自動驗收的影片，平均有效 FPS ${number(qualifiedVideos ? qualifiedFps / qualifiedVideos : null)}。
+- MP4 超過 2 MB 目標共 ${oversized.length} 支，見表格問題欄。
+`
+const explanation = coversOnly
+  ? '封面驗收檢查 JPG 格式、解析度和黑畫面。'
+  : '大小欄優先列 MP4。新版來源 FPS 依各片段實際動態秒數加權。自動驗收涵蓋格式、畫格、黑畫面、Bot 輸入及階段紀錄。'
 console.log(`# 遊戲素材驗收清單
 
-- 遊戲 ${count} 款。新版封面 ${covers} 張，自動驗收通過 ${passed} 支，嘗試後未通過 ${failed} 支，待錄製或驗收 ${count - passed - failed} 支。
-- 待完成新版驗收 ${count - passed} 支。兩種影片格式皆缺少 ${missing} 款。
-- 低於 27 有效 FPS 的遊戲 ${lowFps.join('、') || '無已測得案例'}。
-- 硬體 GPU ${[...hardware].join('、') || '尚無錄製資料'}。
-- 通過自動驗收的影片，平均有效 FPS ${number(passed ? qualifiedFps / passed : null)}。
-- MP4 超過 2 MB 目標共 ${oversized.length} 支，見表格問題欄。
+- 遊戲 ${count} 款。新版封面 ${covers} 張，${coversOnly ? '封面' : '完整素材'}通過 ${passed} 款，嘗試後未通過 ${failed} 款，待錄製或驗收 ${count - passed - failed} 款。
+${videoSummary}- 硬體 GPU ${[...hardware].join('、') || '尚無錄製資料'}。
 - 封面與影片檔案合計 ${number(materialBytes / 1e6, 2)} MB。
 - 錄製來源 Git SHA ${[...revisions].map(sha => '\x60' + sha + '\x60').join('、') || '尚無錄製資料'}。
-- 素材與清單 ${mismatches ? '有差異' : '一致'}。
+- ${comparesManifest ? `素材與清單${mismatches ? '有差異' : '一致'}。` : '此報告使用獨立的候選素材目錄。'}
 
-大小欄優先列 MP4。新版來源 FPS 依各片段實際動態秒數加權。自動驗收涵蓋格式、畫格、黑畫面、Bot 輸入及階段紀錄。
+${explanation}
 
 | 遊戲 ID | 封面 | 影片 | 原始有效 FPS | 輸出 FPS | 長度（秒） | 大小（MB） | 驗收結果 | 問題 |
 |---|---|---|---:|---:|---:|---:|---|---|
 ${lines.join('\n')}`)
 
 if (process.argv.includes('--require-complete') && (passed !== count || mismatches)) process.exitCode = 1
+
+if (process.argv.includes('--check-manifest') && mismatches) process.exitCode = 1

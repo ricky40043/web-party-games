@@ -1,56 +1,26 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { createParty, resumeBots, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
 import { capture, confirmHardware, fps, height, sample, webglSelector, width } from './frames'
 import { encode, verifyCover, verifyVideo } from './encode'
+import { checksum, clipPasses, fileSize, mediaOutput, planRecordings, readRecord, root } from '../../../scripts/media-inventory.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const root = join(here, '../../..')
-const output = process.env.MEDIA_OUTPUT_DIR ? resolve(process.env.MEDIA_OUTPUT_DIR) : join(root, 'frontend/public/media')
-const manifest = JSON.parse(readFileSync(join(root, 'frontend/src/gameMedia.json'), 'utf8')) as Record<string, { is3D: boolean }>
+const output = mediaOutput()
 const sourceRevision = process.env.MEDIA_SOURCE_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
-const catalog = JSON.parse(readFileSync(join(root, 'backend/internal/catalog/games.json'), 'utf8')) as { games: { gameId: string; number: number; implementationStatus: string }[] }
-const playable = new Set(catalog.games.filter(g => g.implementationStatus === 'done').map(g => g.gameId))
-const maxNumber = Math.max(...catalog.games.map(g => g.number))
-const requested = process.env.GAMES?.split(',').map(value => value.trim()).filter(Boolean)
-const range = process.env.MEDIA_RANGE?.match(/^(\d{1,3})-(\d{1,3})$/)
 const players = Number(process.env.PLAYERS ?? 4)
 const coverOnly = process.env.COVER_ONLY === '1'
 const mode = process.env.FORCE === '1' ? 'force' : process.env.MEDIA_MODE ?? 'resume'
-const priority = ['099-snow-brawl', '105-castle-crash', '109-triple-challenge']
 const stageCount: Record<number, number> = {
   47: 2, 64: 2, 69: 3, 93: 2, 94: 2, 95: 2, 96: 2, 97: 2, 98: 2, 99: 2, 100: 2, 105: 3, 109: 3, 110: 2, 112: 4,
 }
 const quietGames = new Set([8, 9, 10, 20, 23, 24, 25, 45, 46, 47, 48, 49, 50, 51, 52, 53, 56, 58, 109])
 
-if (process.env.MEDIA_RANGE && (!range || +range[1] < 1 || +range[2] > maxNumber || +range[1] > +range[2])) {
-  throw new Error(`MEDIA_RANGE 必須為 1～${maxNumber} 的有效範圍`)
-}
 if (![4, 8].includes(players)) throw new Error('PLAYERS 必須為 4 或 8')
-if (!['force', 'resume', 'missing', 'failed'].includes(mode)) throw new Error('不支援的 MEDIA_MODE')
 if (!/^[0-9a-f]{40}$/.test(sourceRevision)) throw new Error('錄製版本必須是完整 Git commit SHA')
-
-function paths(id: string) {
-  return {
-    cover: join(output, 'covers', id + '.jpg'),
-    mp4: join(output, 'previews', id + '.mp4'),
-    webm: join(output, 'previews', id + '.webm'),
-    proof: join(output, 'recordings', id + '.json'),
-    coverProof: join(output, 'recordings', id + '.cover.json'),
-    attempt: join(output, 'recordings', id + '.attempt.json'),
-  }
-}
-
-function readRecord(path: string) {
-  try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return null }
-}
-
-function fileSize(path: string) {
-  return existsSync(path) ? statSync(path).size : 0
-}
 
 function writeRecord(path: string, record: object) {
   const temp = path + '.tmp'
@@ -58,53 +28,17 @@ function writeRecord(path: string, record: object) {
   renameSync(temp, path)
 }
 
-const ids = Object.keys(manifest).filter(id => manifest[id].is3D && playable.has(id))
-const ordered = requested ? requested.map(value => {
-  const match = ids.find(id => id === value || /^\d{1,3}$/.test(value) && +id.slice(0, 3) === +value)
-  if (!match) throw new Error(`找不到 3D 遊戲 ${value}`)
-  return match
-}) : range ? ids : [...priority.filter(id => ids.includes(id)), ...ids.filter(id => !priority.includes(id))]
-
-function sameGameVersion(id: string, revision: unknown) {
-  if (revision === sourceRevision) return true
-  if (typeof revision !== 'string' || !/^[0-9a-f]{40}$/.test(revision)) return false
-  try {
-    execFileSync('git', ['diff', '--quiet', revision, sourceRevision, '--',
-      `frontend/src/games/${id}`, 'frontend/src/sdk', 'frontend/src/controllers', 'frontend/src/components/HostStage.vue',
-      'frontend/src/stores/socket.ts', 'backend/internal/catalog/games.json', 'frontend/package-lock.json',
-    ], { cwd: root, stdio: 'ignore' })
-    return true
-  } catch {
-    return false
-  }
-}
-
-const games = [...new Set(ordered)].filter(id => {
-  const number = Number(id.slice(0, 3))
-  if (range && (number < +range[1] || number > +range[2])) return false
-  const files = paths(id)
-  if (mode === 'force') return true
-  if (mode === 'missing') return !fileSize(files.cover) || (!coverOnly && !fileSize(files.mp4) && !fileSize(files.webm))
-  const cover = readRecord(files.coverProof)
-  const proof = readRecord(files.proof)
-  const hasCover = cover?.version === 2 && sameGameVersion(id, cover.sourceRevision) && fileSize(files.cover) === cover.bytes
-  const qualified = hasCover && (coverOnly || (proof?.version === 2 && proof.complete &&
-    sameGameVersion(id, proof.sourceRevision) && fileSize(files.mp4) === proof.mp4?.bytes &&
-    fileSize(files.webm) === proof.webm?.bytes))
-  if (mode === 'failed') return !qualified && readRecord(files.attempt)?.complete === false
-  return !qualified
+const { jobs } = planRecordings({
+  output, requested: process.env.GAMES, range: process.env.MEDIA_RANGE, coversOnly: coverOnly, mode,
 })
 
 for (const folder of ['covers', 'previews', 'recordings']) mkdirSync(join(output, folder), { recursive: true })
 
-for (const id of games) {
-  test(`3D 玩法錄製 ${id}`, async ({ browser }) => {
-    const number = Number(id.slice(0, 3))
+for (const { game, files, replaceCover, recordVideo } of jobs) {
+  const { gameId: id, name, number } = game
+  test(`${id} ${name}`, async ({ browser }) => {
     const count = stageCount[number] ?? 1
     const stages = Array.from({ length: count }, (_, index) => index + 1)
-    const files = paths(id)
-    const replaceCover = mode !== 'missing' || !fileSize(files.cover)
-    const recordVideo = !coverOnly && (mode !== 'missing' || (!fileSize(files.mp4) && !fileSize(files.webm)))
     const temp = { cover: files.cover + '.tmp.jpg', mp4: files.mp4 + '.tmp.mp4', webm: files.webm + '.tmp.webm' }
     const clips: (ReturnType<typeof sample>['quality'] & { take: number; stage: number })[] = []
     const capturedStages: number[] = []
@@ -119,8 +53,9 @@ for (const id of games) {
     const answerSeconds = number === 47 ? 4 : undefined
     let failureReason = ''
     let gameplayError: unknown
-    const playerCount = number === 76 ? 8 : players
+    const playerCount = process.env.PLAYERS ? players : number === 76 ? 8 : players
     try {
+      if (!existsSync(join(here, '../bots', id + '.ts'))) throw new Error(`缺少手機 Bot（${id}.ts）`)
       const party = await createParty(browser, playerCount, { width, height }, page => {
         page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
           if (typeof payload !== 'string' || !payload.includes('PLAYER_INPUT')) return
@@ -159,7 +94,7 @@ for (const id of games) {
           await expect(answerTime).toHaveAttribute('aria-pressed', 'true')
         }
         const bot = (await import(`../bots/${id}.ts`)).default as Bot
-        const maxTakes = number === 63 && recordVideo ? 2 : 1
+        const maxTakes = count === 1 && recordVideo ? 4 : 1
         for (let take = 1; take <= maxTakes; take++) {
           await host.evaluate(take => { document.documentElement.dataset.previewTake = String(take) }, take)
           await host.bringToFront()
@@ -193,7 +128,7 @@ for (const id of games) {
             }
           }
           if (take >= maxTakes || frames.length >= fps * 10) break
-          // 063 很快淘汰時，補錄同組玩家的一次正式重賽，保留兩局的不同走位。
+          // 短局結算後，用同一組玩家正常重賽，補足動態玩法長度。
           await host.getByTestId('next-round').click({ timeout: 22_000 })
           stopBots(party.players)
           await Promise.allSettled(botTasks)
@@ -219,7 +154,7 @@ for (const id of games) {
             continue
           }
           renameSync(temp.cover, files.cover)
-          writeRecord(files.coverProof, { version: 2, gameId: id, renderer, sourceRevision, capturedAt, width, height, bytes: fileSize(files.cover) })
+          writeRecord(files.coverProof, { version: 2, gameId: id, renderer, sourceRevision, capturedAt, width, height, bytes: fileSize(files.cover), sha256: checksum(files.cover) })
           coverComplete = true
           break
         }
@@ -228,11 +163,14 @@ for (const id of games) {
       if (gameplayError) throw gameplayError
       if (notes.length) throw new Error(notes.join(' ／ '))
       if (!coverComplete) throw new Error('未能擷取有效的實拍封面')
-      if (!recordVideo) return
+      if (!recordVideo) {
+        if (readRecord(files.attempt)?.operation === 'cover') rmSync(files.attempt, { force: true })
+        console.log(`[通過] ${id} 封面`)
+        return
+      }
       if (activePlayers.size < 2) throw new Error('主畫面未收到至少兩名 Bot 的實際控制輸入')
       if (capturedStages.length !== count || frames.length < fps * 10) throw new Error('必要階段不足或總玩法片段少於 10 秒')
-      if (clips.some(clip => clip.effectiveFps < 27 || clip.duplicateRatio > 0.10 ||
-        clip.dynamicFreezeMs > 150 || clip.longestSourceGapMs > 150)) {
+      if (clips.some(clip => !clipPasses(clip))) {
         throw new Error('來源畫格未通過 27 FPS、重複率 10% 或 150 毫秒停格門檻')
       }
 
@@ -257,7 +195,7 @@ for (const id of games) {
       throw error
     } finally {
       if (failureReason) writeRecord(files.attempt, {
-        version: 2, gameId: id, complete: false, coverComplete, renderer, sourceRevision, capturedAt,
+        version: 2, gameId: id, complete: false, operation: recordVideo ? 'video' : 'cover', coverComplete, renderer, sourceRevision, capturedAt,
         playerCount, captureMethod: 'cdp-screencast', answerSeconds, requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, notes, failureReason,
       })
       for (const path of Object.values(temp)) rmSync(path, { force: true })
@@ -265,4 +203,4 @@ for (const id of games) {
   })
 }
 
-if (!games.length) test('選取的遊戲都已完成或無符合條件的遊戲', () => {})
+if (!jobs.length) test('選取的遊戲都已完成或無符合條件的遊戲', () => {})
