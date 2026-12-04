@@ -3180,6 +3180,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 160,
+      "gameId": "160-vine-swing",
+      "name": "叢林藤蔓飛躍",
+      "controllerType": "single-button",
+      "duration": 45,
+      "mechanic": "觀察藤蔓擺盪相位，跳往下一藤蔓，精準跳躍可跨越，失敗退回",
+      "scaling": "2～8人相同10段藤蔓獨立路線",
+      "tier": "P0",
+      "category": "按鍵",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
