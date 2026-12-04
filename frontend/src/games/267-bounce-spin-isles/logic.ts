@@ -1,4 +1,4 @@
-import {PartyRound,clamp,dist} from '@/sdk/round-216-base'
+import {PartyRound,dist} from '@/sdk/round-216-base'
 export class Logic extends PartyRound{
  gone:number[]=[];order=[0,8,2,6,1,7,3,5];jump:Record<string,number>={};spin:Record<string,number>={};land:Record<string,number>={}
  constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);for(const id of ids){this.jump[id]=-99;this.spin[id]=-99;this.land[id]=0}}

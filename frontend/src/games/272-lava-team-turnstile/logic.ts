@@ -1,4 +1,4 @@
-import {TeamsRound,clamp} from '@/sdk/round-216-base'
+import {TeamsRound} from '@/sdk/round-216-base'
 export class Logic extends TeamsRound{
  jump:Record<string,number>={};angle=0
  constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);for(const id of ids){this.jump[id]=-99;const p=this.players[id],s=this.teamOf[id],i=this.members[s].indexOf(id);p.x=(i-(this.members[s].length-1)/2)*1.1;p.z=s===0?3.4:-3.4}}
