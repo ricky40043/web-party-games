@@ -2408,6 +2408,14 @@
       "research": "docs/game-research/2021-094.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-039",
+      "gameId": "162-ice-laps",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-039.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

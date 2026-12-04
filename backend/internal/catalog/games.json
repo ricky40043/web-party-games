@@ -3220,6 +3220,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 162,
+      "gameId": "162-ice-laps",
+      "name": "冰上五圈競速",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "搖桿上推加速、左右轉向調整冰環半徑、冰面慣性及撞壁減速，五圈完賽",
+      "scaling": "2～8人相同冰環與獨立進度",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
