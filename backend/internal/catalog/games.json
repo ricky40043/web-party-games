@@ -2700,6 +2700,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "136-sleepy-guard",
+      "number": 136,
+      "name": "偷偷逃出警衛室",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "趁警衛睡著前往開關再折返，放開搖桿有減速與躲藏延遲，醒來時未藏好即淘汰",
+      "scaling": "2～8 人平行走道、共用警衛與公平醒睡時間",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

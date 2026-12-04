@@ -2086,5 +2086,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "136-sleepy-guard": {
+  "thumbnail": "🛢️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
