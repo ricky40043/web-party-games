@@ -1,0 +1,17 @@
+import * as THREE from 'three'
+import {defineGame,draw,type GameContext} from '@/sdk'
+import {box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
+import {BatchStage} from '@/sdk/batch-176-stage'
+import {Logic} from './logic'
+class Game extends BatchStage<Logic>{
+protected logic!:Logic
+constructor(ctx:GameContext){super(ctx,"古堡燭火救援","移動接近未點亮的蠟燭。")}
+private candles:{root:THREE.Group;flame:THREE.Mesh;glow:THREE.Mesh}[]=[];private bats:THREE.Group[]=[]
+protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);this.arena(14,14,0x27374a);for(let x=-5;x<=5;x+=2)for(let z=-5;z<=5;z+=2)box(this.field,1.95,.035,1.95,0x34475c,x,.025,z);for(const x of [-6.5,6.5])box(this.field,.6,2,13,0x455269,x,1,0);box(this.field,3,.95,1.1,0x6e6972,0,.48,6.3);box(this.field,2.2,.75,.15,0x302b3a,0,.45,5.66);for(let j=0;j<5;j++)mesh(this.field,new THREE.ConeGeometry(.22,.72,6),mat(0xf2aa5a),(j-2)*.35,.53,5.55);for(const q of this.logic.candles){const root=new THREE.Group();this.field.add(root);root.position.set(q.x,.06,q.z);cylinder(root,.21,.1,0x8b9197,0,.06,0);cylinder(root,.095,.45,0xe7dfce,0,.32,0);const flame=mesh(root,new THREE.ConeGeometry(.115,.32,7),new THREE.MeshBasicMaterial({color:0xffc969}),0,.7,0);const glow=mesh(root,new THREE.CircleGeometry(.67,24),new THREE.MeshBasicMaterial({color:0xe6aa64,transparent:true,opacity:.26,depthWrite:false}),0,.04,0);glow.rotation.x=-Math.PI/2;this.candles.push({root,flame,glow})}for(let i=0;i<3;i++){const g=new THREE.Group();this.field.add(g);ball(g,.26,0x2b334b,0,.1,0);for(const x of [-1,1]){const m=mesh(g,new THREE.BoxGeometry(.62,.08,.32),mat(0x697289),x*.43,.12,0);m.rotation.z=x*.3}this.bats.push(g)}this.characters(.73);for(const id of this.logic.ids){const c=this.chars.get(id)!;const m=mesh(c.root,new THREE.ConeGeometry(.085,.23,6),new THREE.MeshBasicMaterial({color:0xffd078}),.32,.93,.2);m.rotation.z=.05}this.camPos.set(0,21,24);this.camLook.set(0,.2,0)}
+private visibleAt(x:number,z:number,now:number){return this.logic.flash(now)||this.logic.ids.some(id=>{const p=this.logic.players[id];return Math.hypot(x-p.x,z-p.z)<2.1})}
+protected renderGame(_dt:number,now:number){this.candles.forEach((r,i)=>{const q=this.logic.candles[i];r.root.visible=q.lit||this.visibleAt(q.x,q.z,now);r.flame.visible=r.glow.visible=q.lit;r.flame.scale.y=.8+.2*Math.sin(now*15+i);r.glow.scale.setScalar(.92+.08*Math.sin(now*7+i))});this.bats.forEach((g,i)=>{const q=this.logic.bats[i];g.visible=this.visibleAt(q.x,q.z,now);g.position.set(q.x,1.05,q.z);g.rotation.y=now*.85;g.children.slice(1).forEach((m,j)=>m.rotation.z=(j===0?-1:1)*Math.sin(now*14)*.5)});for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.06,p.z,now)}this.snapshot(now,{candles:this.logic.candles.filter(q=>q.lit||this.visibleAt(q.x,q.z,now)),bats:this.logic.bats.filter(q=>this.visibleAt(q.x,q.z,now)),flash:this.logic.flash(now)})}
+protected status(_id:string){return '已點亮 '+this.logic.candles.filter(q=>q.lit).length+'/30｜避開巡邏機翼'}
+protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'合作點亮 '+this.logic.candles.filter(q=>q.lit).length+'/30｜'+(this.logic.flash(this.now)?'閃光！':'注意暗處'),960,126,28,'#fef08a')}
+
+}
+export default defineGame({gameId:"235-candle-catacombs",thumbnail:"🕯️",instructions:["移動接近未點亮的蠟燭。","閃光會短暫顯示全場，碰到巡邏機翼返回起點。","合作點亮全部30支蠟燭。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
