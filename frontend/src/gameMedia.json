@@ -2374,5 +2374,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "172-wing-pilots": {
+  "thumbnail": "✈️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

@@ -3420,6 +3420,26 @@
       "playStyle": "asym",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 172,
+      "gameId": "172-wing-pilots",
+      "name": "雙翼飛行接力賽",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "操舵與上下交替揮翼分工，穿越彩圈加速，撞障礙後退，先到終點",
+      "scaling": "2～8人分兩隊；單人隊搖桿與動作鍵同時操控",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

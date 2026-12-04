@@ -1,0 +1,13 @@
+const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,Number.isFinite(v)?v:0))
+type P={team:'red'|'blue';pilot:boolean;dx:number;dy:number;wing:number;last:number}
+type Plane={x:number;y:number;z:number;boost:number;gate:number;finish:number|null;members:string[]}
+type Gate={z:number;x:number;y:number;ring:boolean}
+export class Logic{
+ ids:string[];players:Record<string,P>;teamOf:Record<string,'red'|'blue'>;planes:Record<'red'|'blue',Plane>;gates:Gate[];duration:number;now=0
+ constructor(ids:string[],random:()=>number,duration:number){this.ids=ids;this.duration=duration;this.teamOf=Object.fromEntries(ids.map((id,i)=>[id,i%2?'blue':'red']))as Record<string,'red'|'blue'>;const make=(team:'red'|'blue')=>({x:0,y:0,z:0,boost:0,gate:0,finish:null,members:ids.filter(id=>this.teamOf[id]===team)});this.planes={red:make('red'),blue:make('blue')};this.players=Object.fromEntries(ids.map((id,i)=>[id,{team:this.teamOf[id],pilot:i<2,dx:0,dy:0,wing:0,last:-9}]));this.gates=Array.from({length:9},(_,i)=>({z:(i+1)*10,x:i<2?0:(random()-.5)*5,y:i<2?0:(random()-.5)*3.6,ring:i%2===0}))}
+ axis(id:string,x:number,y:number){const p=this.players[id];if(!p)return;p.dx=clamp(x,-1,1);p.dy=clamp(y,-1,1);if(!p.pilot){const sign=p.dy>.7?1:p.dy<-.7?-1:0;if(sign&&sign!==p.wing){if(p.wing!==0)this.planes[p.team].boost=Math.min(6,this.planes[p.team].boost+1.1/Math.max(1,this.planes[p.team].members.length-1));p.wing=sign}}}
+ press(id:string,now:number){const p=this.players[id];if(!p||this.planes[p.team].members.length!==1||now-p.last<.35||this.over())return false;p.last=now;this.planes[p.team].boost=Math.min(6,this.planes[p.team].boost+1.1);return true}
+ step(dt:number,now:number){this.now=now;if(this.over())return;for(const team of ['red','blue']as const){const p=this.planes[team];if(p.finish!==null)continue;const pilot=this.players[p.members[0]];if(!pilot)continue;p.x=clamp(p.x+pilot.dx*3.5*dt,-3.1,3.1);p.y=clamp(p.y+pilot.dy*3.1*dt,-2.4,2.4);p.z+=(3.6+p.boost)*dt;p.boost=Math.max(0,p.boost-dt*.9);while(p.gate<this.gates.length&&p.z>=this.gates[p.gate].z){const g=this.gates[p.gate++],distance=Math.hypot(p.x-g.x,p.y-g.y);if(g.ring&&distance<1.1)p.boost=Math.min(6,p.boost+3);else if(!g.ring&&distance<1.2){p.z=Math.max(0,p.z-3.5);p.boost=0}}if(p.z>=100){p.z=100;p.finish=now}}}
+ over(){return this.now>=this.duration||this.planes.red.finish!==null||this.planes.blue.finish!==null}
+ scores(){return Object.fromEntries(this.ids.map(id=>{const p=this.planes[this.teamOf[id]];return[id,Math.round(p.z*100)/p.members.length]}))}
+}
