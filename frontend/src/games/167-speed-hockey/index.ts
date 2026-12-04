@@ -1,0 +1,16 @@
+import * as THREE from 'three'
+import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
+import {ExpansionRound,box,mesh,mat,cylinder} from '@/sdk/expansion-round'
+import {Logic} from './logic'
+class Game extends ExpansionRound{
+ private logic!:Logic;private paddles=new Map<string,THREE.Mesh>();private puck!:THREE.Mesh
+ constructor(ctx:GameContext){super(ctx,'極速氣墊球團戰','上下擋球｜反彈加速｜三球勝')}
+ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);box(this.field,18,.42,10.4,0x244b69,0,-.22,0);box(this.field,.12,.035,10,0xe0f2fe);const ring=mesh(this.field,new THREE.TorusGeometry(1.5,.055,6,48),mat(0xdbeafe),0,.025,0);ring.rotation.x=Math.PI/2;for(const y of [-5.2,5.2])box(this.field,18,.45,.24,0x9ac8df,0,.2,y);for(const x of [-9,9]){box(this.field,.22,.18,10,x<0?0xe35c79:0x45b4ff,x,.05,0);for(let k=0;k<7;k++)box(this.field,.08,.06,.35,0xe2e8f0,x,.15,(k-3)*1.4)}for(const id of this.logic.ids){const p=this.logic.players[id],color=p.team==='red'?0xf45c78:0x4caaff;this.paddles.set(id,box(this.field,.36,.64,p.half*2,color));this.character(id).root.scale.setScalar(.6)}this.puck=cylinder(this.field,.28,.18,0xfbbf24,0,.16,0);this.camPos.set(0,22,18);this.camLook.set(0,0,0)}
+ protected play(i:PlayerInput){if(i.inputType==='axis')this.logic.axis(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
+ protected simulate(dt:number,now:number){const a=this.logic.goals.red+this.logic.goals.blue;this.logic.step(dt,now);if(a!==this.logic.goals.red+this.logic.goals.blue)this.ctx.audio.success()}
+ protected disconnect(id:string){this.logic.axis(id,0,0)}
+ protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],m=this.paddles.get(id)!,c=this.chars.get(id)!;m.position.set(p.x,.32,-p.y);c.root.position.set(p.x+(p.team==='red'?-.65:.65),0,-p.y);c.setAnimation(Math.abs(p.dy)>.1?'run':'idle')}this.puck.position.set(this.logic.puck.x,.16,-this.logic.puck.y);this.puck.rotation.y=now*6;this.engine.canvas.dataset.previewHockey=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),puck:this.logic.puck})}
+ protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
+ protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅隊 '+this.logic.goals.red+' : '+this.logic.goals.blue+' 藍隊｜先3球勝',960,126,30,'#fef08a')}
+}
+export default defineGame({gameId:"167-speed-hockey",thumbnail:"🏒",instructions:["上下推搖桿移動擋板，不可左右移動。","球每次碰擋板都會加速，利用擋板偏心反彈改變角度。","先進三球或60秒結束領先隊獲勝。"],controller:{"type":"joystick"},scoring:{unit:"團隊進球"},create:ctx=>new Game(ctx)})

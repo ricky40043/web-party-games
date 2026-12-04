@@ -3320,6 +3320,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 167,
+      "gameId": "167-speed-hockey",
+      "name": "極速氣墊球團戰",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "兩隊固定防線上下移動擋球，每次反彈加速，率先進三球勝",
+      "scaling": "2～8人兩隊；每隊依人數配置擋板及獨立防線",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
