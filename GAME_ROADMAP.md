@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **151** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **152** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/72）
+## P0：簡單按鍵、體感、節奏類（36/73）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -95,6 +95,7 @@
 | 146 | `146-windup-flight` | 發條飛行競賽 | 按鍵 | 多鍵 | 22 | 雙鍵配對快速蓄力10秒，原創機械飛行器隨蓄力滑翔，落地最遠勝 | 2～8人平行等長飛行跑道 | 🚧 開發中 |
 | 150 | `150-rocking-race` | 木馬耐力競速 | 按鍵 | 多鍵 | 45 | 左右交替按鍵加速、消耗體力，休息恢復，經過橙藍蘿蔔加減速 | 2～8人同一等效圈長、同樣加減速板 | 🚧 開發中 |
 | 151 | `151-snow-spin` | 滑雪空中旋轉王 | 按鍵 | 多鍵 | 18 | 三次跳台空中依 A B Y X 順序旋轉，每個正確鍵90度，最佳角度勝 | 2～8人相同空中時間與平行雪道 | 🚧 開發中 |
+| 152 | `152-xray-boxes` | X 光開箱淘金 | 按鍵 | 單鍵 | 30 | 記住三箱前的X光內容，選擇開箱；幣1／5分，拳套與炸彈暈眩跳過箱子 | 2～8人等序列獨立輸送帶 | 🚧 開發中 |
 
 ## P1：觸控、傾斜、益智類（22/23）
 
@@ -255,7 +256,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **39** 筆新增模組映射；剩餘 **244** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **40** 筆新增模組映射；剩餘 **243** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -300,6 +301,7 @@
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
 | 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | `143-critter-traps` 開發中，待實機驗收、原版影片待查證 |
 | 2021-043 | [Snow Whirled](https://www.mariowiki.com/Snow_Whirled) | `151-snow-spin` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-046 | [X-Ray Payday](https://www.mariowiki.com/X-Ray_Payday) | `152-xray-boxes` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | `141-burrow-revenge` 開發中，待實機驗收、原版影片待查證 |
 | 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | `148-door-manor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-053 | [Rapid River Race](https://www.mariowiki.com/Rapid_River_Race) | `149-rapid-hovercraft` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -408,7 +410,6 @@
 | 2021-042 | [What Goes Up...](https://www.mariowiki.com/What_Goes_Up...) | 四人對戰 |
 | 2021-044 | [Dark 'n' Crispy](https://www.mariowiki.com/Dark_'n'_Crispy) | 四人對戰 |
 | 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
-| 2021-046 | [X-Ray Payday](https://www.mariowiki.com/X-Ray_Payday) | 四人對戰 |
 | 2021-048 | [The Final Countdown](https://www.mariowiki.com/The_Final_Countdown) | 四人對戰 |
 | 2021-051 | [Goomba Spotting](https://www.mariowiki.com/Goomba_Spotting) | 四人對戰 |
 | 2021-052 | [Flash Forward](https://www.mariowiki.com/Flash_Forward) | 四人對戰 |

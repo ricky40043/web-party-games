@@ -3020,6 +3020,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "152-xray-boxes",
+      "number": 152,
+      "name": "X 光開箱淘金",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "duration": 30,
+      "tier": "P0",
+      "mechanic": "記住三箱前的X光內容，選擇開箱；幣1／5分，拳套與炸彈暈眩跳過箱子",
+      "scaling": "2～8人等序列獨立輸送帶",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

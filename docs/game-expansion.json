@@ -2328,6 +2328,14 @@
       "research": "docs/game-research/2021-043.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-046",
+      "gameId": "152-xray-boxes",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-046.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
