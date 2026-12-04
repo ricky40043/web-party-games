@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -301,6 +302,15 @@ export function captureStroopInstructionImages(players: RosterPlayer[], answerSe
 }
 
 class StroopColor implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    const q=this.logic.question;if(this.phase!=='ask'||!q)return null
+return {kind:'text',title:q.reverse?'選文字意思':'選字體顏色',text:COLOR_NAME[q.word],color:COLOR_HEX[q.ink]}
+  }
   private logic!: StroopLogic
   private round: Question[] = []
   private engine!: three.PartyThreeEngine
@@ -426,6 +436,7 @@ class StroopColor implements MiniGame {
     this.ctx.audio.tick()
 
     this.ctx.sendToPlayers({
+      phoneVisual: this.buildPhoneVisual(''),
       prompt: q.reverse ? '第 2 階段：選文字的意思' : '第 1 階段：選字體的顏色',
       buttons: q.buttons.map((b) => ({ id: b.id, label: COLOR_NAME[b.id], color: BUTTON_HEX[b.bg] })),
       columns: 2,
@@ -441,6 +452,7 @@ class StroopColor implements MiniGame {
     this.closeTimer = null
     this.logic.close()
     this.setPhase('reveal')
+    this.ctx.sendToPlayers({phoneVisual:null})
 
     const q = this.logic.question!
     this.ctx.players.forEach((p) => {
@@ -584,6 +596,7 @@ class StroopColor implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private updateNeonLights(t: number, isReverse: boolean) {
@@ -703,6 +716,8 @@ class StroopColor implements MiniGame {
       this.ctx.audio.resumeBgm()
     }
   }
+
+  onPlayerReconnected(playerId: string) { this.syncPhoneVisual([playerId]) }
 
   onPlayerDisconnected() {
     // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分，作答時間到照樣下一題

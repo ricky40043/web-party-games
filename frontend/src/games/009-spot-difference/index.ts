@@ -18,7 +18,8 @@ import {
   ROWS,
   SpotLogic,
   WRONG_LOCK,
-, COLORS} from './logic'
+  COLORS,
+} from './logic'
 import {
   buildGalleryShowDecor,
   renderSpotLedScreen,

@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -31,6 +32,15 @@ const PREVIEW_PUZZLE: Puzzle = {
 type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
 
 class MiniLogic implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    const q=this.logic.puzzle;if(this.phase!=='ask'||!q)return null
+return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.board.flatMap((row,r)=>row.map((n,c)=>({text:n?String(n):r===q.ask.r&&c===q.ask.c?'？':'',color:n?NUM_COLORS[n-1]:'#334155',selected:r===q.ask.r&&c===q.ask.c})))}
+  }
   private logic!: MiniLogicLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -156,6 +166,7 @@ class MiniLogic implements MiniGame {
     this.resetStageForQuestion()
     this.ctx.audio.whoosh()
     this.ctx.sendToPlayers({
+      phoneVisual: this.buildPhoneVisual(''),
       prompt: `第 ${q + 1} 題：「?」要填幾？`,
       buttons: [1, 2, 3].map((v, i) => ({ id: String(v), label: String(v), color: NUM_COLORS[i] })),
       columns: 3,
@@ -170,6 +181,7 @@ class MiniLogic implements MiniGame {
     this.closeTimer = null
     this.logic.close()
     this.setPhase('reveal')
+    this.ctx.sendToPlayers({phoneVisual:null})
 
     const p = this.logic.puzzle!
     const anyRight = [...this.logic.answers.values()].some((a) => a.correct)
@@ -296,6 +308,7 @@ class MiniLogic implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private updateStageCamera(dt: number, t: number, isPreview: boolean) {
@@ -583,6 +596,8 @@ class MiniLogic implements MiniGame {
       this.ctx.audio.resumeBgm()
     }
   }
+
+  onPlayerReconnected(playerId: string) { this.syncPhoneVisual([playerId]) }
 
   onPlayerDisconnected() {
     // 離散作答，沒有連續狀態；斷線的人這題沒答就是 0 分，時間到照樣公布

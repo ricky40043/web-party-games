@@ -5,7 +5,6 @@ const path = (pts: Point[]) => pts.map(p => (p.x*100)+','+(p.y*100)).join(' ')
 </script>
 <template>
   <svg v-if="visual.kind==='draw'" viewBox="0 0 100 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 h-full w-full">
-    <polyline :points="path(visual.closed && visual.points.length ? [...visual.points,visual.points[0]] : visual.points)" fill="none" stroke="#94a3b8" stroke-dasharray="2 2" stroke-width="1.1"/>
     <polyline :points="path(stroke)" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
   <svg v-else-if="visual.kind==='stars'" viewBox="0 0 100 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 h-full w-full bg-slate-950">

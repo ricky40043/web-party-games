@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -23,6 +24,15 @@ type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
 const PODIUM_SEC = 3.0
 
 class ScaleGuess implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    const q=this.logic.question;if(this.phase!=='ask'||!q)return null
+return {kind:'grid',title:questionText(q),rows:q.clues.length,cols:3,cells:q.clues.flatMap(c=>[{text:c.left.map(i=>q.items[i]).join(''),color:'#334155'},{text:c.rel==='='?'＝':c.rel==='>'?'＞':'＜',color:'#1e293b'},{text:c.right.map(i=>q.items[i]).join(''),color:'#334155'}])}
+  }
   private logic!: ScaleGuessLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -156,6 +166,7 @@ class ScaleGuess implements MiniGame {
     })
 
     this.ctx.sendToPlayers({
+      phoneVisual: this.buildPhoneVisual(''),
       prompt: `第 ${this.logic.index + 1} 題：${questionText(q)}`,
       buttons: q.options.map((o, i) => ({ id: String(i), label: o, color: OPTION_COLORS[i] })),
       columns: 2,
@@ -170,6 +181,7 @@ class ScaleGuess implements MiniGame {
     this.clearTimers()
     this.logic.close()
     this.setPhase('reveal')
+    this.ctx.sendToPlayers({phoneVisual:null})
     const q = this.logic.question!
     const ans = q.options[q.answerIndex]
 
@@ -299,6 +311,7 @@ class ScaleGuess implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private updateStageCamera(dt: number, t: number) {
@@ -380,6 +393,8 @@ class ScaleGuess implements MiniGame {
       this.ctx.audio.resumeBgm()
     }
   }
+
+  onPlayerReconnected(playerId: string) { this.syncPhoneVisual([playerId]) }
 
   onPlayerDisconnected() {
     // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分

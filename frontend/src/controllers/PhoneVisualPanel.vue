@@ -28,6 +28,11 @@ const faceBase = [[-.62,.52],[.62,.52],[0,0],[-.45,-.54],[.45,-.54]]
         {{ f.label }}
       </div>
     </div>
+    <div v-else-if="visual.kind === 'scatter'" class="flex w-full gap-2">
+      <div v-for="(side,k) in visual.sides" :key="k" class="relative aspect-square flex-1 rounded-xl bg-slate-100">
+        <span v-for="(p,i) in side.items" :key="i" class="absolute leading-none" :style="{left:p.x*84+8+'%',top:p.y*84+8+'%',fontSize:p.size*3+'vw',transform:'translate(-50%,-50%) rotate('+p.rotation+'rad)'}">{{side.symbol}}</span>
+      </div>
+    </div>
     <div v-else-if="visual.kind === 'face'" class="flex w-full justify-center gap-2">
       <div v-for="(parts,k) in [visual.target,visual.parts]" :key="k" class="w-[min(40vw,145px)] text-center text-xs">
         <svg viewBox="-1.6 -1.4 3.2 2.8" class="w-full rounded-lg bg-slate-800">

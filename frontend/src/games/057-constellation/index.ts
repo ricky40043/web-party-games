@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -33,6 +34,16 @@ interface ActionState {
 const PODIUM_SEC = 3.0
 
 class Constellation implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    const L=this.logic;if(L.phase!=='playing')return null
+const pz=L.puzzle,linked=pz.order.slice(0,L.progress.get(id)??0)
+return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.y,lit:linked.includes(i)})),linked,round:L.round,target:pz.shape.points.map(([x,y])=>({x,y}))}
+  }
   private logic!: ConstellationLogic
   private engine!: three.PartyThreeEngine
   private world!: ObservatorySceneRefs
@@ -300,6 +311,7 @@ class Constellation implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private enterPodium(now: number) {
@@ -652,6 +664,7 @@ class Constellation implements MiniGame {
     } else {
       this.ctx.sendToPlayers({ prompt: '等下一題…', locked: true }, [playerId])
     }
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

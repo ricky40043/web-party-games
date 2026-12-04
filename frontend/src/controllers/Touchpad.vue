@@ -146,8 +146,15 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
       </div>
     </div>
 
-    <div
-      v-else
+    <template v-else>
+      <div v-if="visual?.kind==='draw'||visual?.kind==='stars'" class="flex shrink-0 items-center gap-2 text-sm font-bold">
+        <span>{{visual.title}} 範例</span>
+        <svg viewBox="-5 -5 110 110" class="h-[min(14vh,96px)] w-auto rounded-lg bg-slate-800 p-1">
+          <polyline v-if="visual.kind==='draw'" :points="(visual.closed?[...visual.points,visual.points[0]]:visual.points).map(p=>p.x*100+','+p.y*100).join(' ')" fill="none" stroke="#fde047" stroke-width="3"/>
+          <template v-else><polyline :points="visual.target.map(p=>p.x*100+','+p.y*100).join(' ')" fill="none" stroke="#fde047" stroke-width="2.5"/><g v-for="(p,i) in visual.target" :key="i"><circle :cx="p.x*100" :cy="p.y*100" r="4" :fill="i===0?'#4ade80':'#fde047'"/><text :x="p.x*100+4" :y="p.y*100-4" fill="white" font-size="10">{{i+1}}</text></g></template>
+        </svg>
+      </div>
+      <div
       ref="pad"
       data-testid="freepad"
       class="pad-surface relative h-full min-h-0 w-full overflow-hidden rounded-3xl border-4 border-white/40 bg-white/10"
@@ -157,6 +164,7 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
       @pointercancel="freeUp"
     >
       <FreePadVisual v-if="visual" :visual="visual" :stroke="stroke" />
-    </div>
+      </div>
+    </template>
   </div>
 </template>
