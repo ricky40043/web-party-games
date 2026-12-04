@@ -10,6 +10,7 @@ class Game extends ExpansionRound{
  private die!:THREE.Group
  private dieDots:THREE.Mesh[]=[]
  private bees:THREE.Group[]=[]
+ private dropping:THREE.Group[]=[]
  private lastPick=-1
  constructor(ctx:GameContext){super(ctx,'果園蜂巢陷阱','輪流取 1 或 2 個｜別拿到蜂巢')}
  private fruit(k:Fruit){
@@ -30,6 +31,11 @@ class Game extends ExpansionRound{
   for(const z of [-2,.2])box(this.field,23,.5,.18,0xe8b87d,0,3.4,z)
   for(const x of [-10.6,10.6])box(this.field,.48,3.25,.55,0x8b5a36,x,1.4,-.9)
   for(let i=0;i<14;i++){const g=new THREE.Group();this.field.add(g);for(let k=0;k<5;k++){const f=this.fruit(k as Fruit);f.visible=false;g.add(f)}this.fruits.push(g)}
+  for(let i=0;i<2;i++){const g=new THREE.Group();this.field.add(g);for(let k=0;k<5;k++){const f=this.fruit(k as Fruit);f.visible=false;g.add(f)}g.visible=false;this.dropping.push(g)}
+  const basket=new THREE.Group();basket.position.set(-9.5,0,2);this.field.add(basket)
+  mesh(basket,new THREE.CylinderGeometry(.78,.58,.55,12,1,true),mat(0xb78654),0,.36,0)
+  cylinder(basket,.58,.12,0x7c5132,0,.08,0)
+  const rim=mesh(basket,new THREE.TorusGeometry(.78,.065,8,24),mat(0xf0c591),0,.64,0);rim.rotation.x=Math.PI/2
   this.die=new THREE.Group();this.field.add(this.die);this.die.position.set(-9.5,2.15,3.2)
   box(this.die,1.3,1.3,1.3,0xf5cf59)
   for(const x of [-.32,0,.32])this.dieDots.push(ball(this.die,.115,0x553a19,x,0,.67))
@@ -50,8 +56,9 @@ class Game extends ExpansionRound{
   const pick=this.logic.pick,age=pick?Math.max(0,now-pick.at):0
   const shown=this.logic.queue
   this.fruits.forEach((g,i)=>{
-   const kind=shown[i];g.visible=kind!==undefined;g.children.forEach((c,k)=>c.visible=k===kind);g.position.set(-10.3+i*1.57,3.42,-.8)
+   const kind=shown[i],slide=pick?pick.items.length*Math.max(0,1-age/.45):0;g.visible=kind!==undefined;g.children.forEach((c,k)=>c.visible=k===kind);g.position.set(-10.3+(i+slide)*1.57,3.42,-.8)
   })
+  this.dropping.forEach((g,i)=>{const kind=pick?.items[i],u=Math.max(0,Math.min(1,(age-i*.08)/.48));g.visible=kind!==undefined&&u<1;g.children.forEach((c,k)=>c.visible=k===kind);g.position.set(-10.3+i*1.57+(-9.5-(-10.3+i*1.57))*u,3.42-2.85*u*u,-.8+2.8*u);g.rotation.z=u*Math.PI})
   const face=this.logic.phase==='reveal'&&pick?pick.count:this.logic.die(now)
   this.dieDots.forEach((d,i)=>d.visible=face===1?i===1:i!==1)
   this.die.rotation.y=this.logic.phase==='choose'?.12*Math.sin(now*8):0

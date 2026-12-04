@@ -30,7 +30,7 @@ class Game extends ExpansionRound{
  protected simulate(_dt:number,now:number){for(const e of this.logic.step(now)){if(e.miss)this.ctx.audio.fail();else this.ctx.audio.tick();this.sync(e.id)}}
  protected renderGame(dt:number,now:number){
   for(const [id,l] of this.lanes){
-   const p=this.logic.climbers[id],pose=this.logic.pose(id,now),target=Math.max(0,pose.level-2)
+   const p=this.logic.climbers[id],pose=this.logic.pose(id,Math.min(now,this.ctx.duration)),target=Math.max(0,pose.level-2)
    l.scroll=THREE.MathUtils.lerp(l.scroll,target,Math.min(1,dt*12))
    const base=Math.max(0,Math.floor(l.scroll)-1)
    l.trunk.position.y=5.1

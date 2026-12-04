@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import gameCatalog from '../../backend/internal/catalog/games.json'
 import { createParty, startWithPlaylist, sleep, stopBots, type Bot } from './helpers'
 
 const ids = (process.env.NEW_GAME_IDS || process.env.NEW_GAME_ID || '113-tower-smash').split(',')
@@ -25,7 +26,8 @@ for (const id of ids) test(n + ' 人完整遊玩 ' + id, async ({ browser }, inf
     const running = Promise.allSettled(players.map((p, i) => bot(p, i, host)))
     await sleep(1200)
     if (process.env.NEW_GAME_GL === 'metal') await host.screenshot({ path: info.outputPath('playing.png'), timeout: 20_000 })
-    await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 100_000 })
+    const duration = gameCatalog.games.find(g=>g.gameId===id)?.duration ?? 60
+    await expect(host.getByTestId('round-results')).toBeVisible({ timeout: Math.max(100_000, (duration+25)*1000) })
     await expect(host.getByTestId('round-results').locator('li')).toHaveCount(n)
     if (id === '113-tower-smash') {
       await expect(host.getByTestId('round-results').getByText('全部擊破！', { exact: true })).toHaveCount(1)
