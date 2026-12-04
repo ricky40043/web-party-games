@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "242-penguin-herd",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:22:16.074Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30343,
+  "sha256": "f73108e5e433a983e8b37fc566c1d247f8ddc2b7a83ea9fd52c66e80ef2b00b7"
+}

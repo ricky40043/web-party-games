@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "246-forked-corridor",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:23:49.106Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 37307,
+  "sha256": "dc9e0572d1fd6aeb7275ee89e3b8d0a4a9f45d2dcb6efb04e1419b192cdfe802"
+}

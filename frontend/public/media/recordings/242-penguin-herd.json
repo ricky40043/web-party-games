@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "242-penguin-herd",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:22:16.074Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 389,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3659580078125,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00343843406416,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.3659580078125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 263156,
+    "sha256": "677af26085abbe1edf57a9b051c76299d56145aef0a7dc5ba7f34bc69b827d81"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 532391,
+    "sha256": "8e395fb6272f3ea3832bd3a0d9233d1946e862fc9b84e108ec26c57c2db9540e"
+  },
+  "notes": [],
+  "failureReason": null
+}

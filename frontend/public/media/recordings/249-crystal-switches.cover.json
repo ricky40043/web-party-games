@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "249-crystal-switches",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:24:48.999Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31241,
+  "sha256": "573872851ac247fe1f77b21a0fa6f313ebfc0026590c615ae0e84d7100f1129a"
+}

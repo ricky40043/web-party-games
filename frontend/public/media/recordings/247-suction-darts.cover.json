@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "247-suction-darts",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:24:09.095Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 28824,
+  "sha256": "da0a923e37f204874a39ed4a135b3c2016a5345efa068bef99f4dfd0ff9c6304"
+}

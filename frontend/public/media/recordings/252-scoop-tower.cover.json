@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "252-scoop-tower",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:25:59.556Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 28886,
+  "sha256": "204a3f26dbb52caf8f36a41207a1fdd0e5bcd49523500c990f10ea6f4e275944"
+}

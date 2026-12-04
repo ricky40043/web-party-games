@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "248-canopy-fruit",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:24:28.980Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 37476,
+  "sha256": "75bc3ba94647cc9a59135427337afad835f6e82accc1c2201e70acdf5bdfeaff"
+}

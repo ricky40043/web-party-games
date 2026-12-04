@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "253-open-goal",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:26:19.305Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29234,
+  "sha256": "30da86d30ee48f1c5370f5d93c2a1b60d2bd0b09203b35ef909aa8a84c6f5c90"
+}
