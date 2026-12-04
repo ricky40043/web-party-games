@@ -1,4 +1,4 @@
-import {RivalRound,clamp} from '@/sdk/round-216-base'
+import {RivalRound,clamp} from '@/sdk/round-206-base'
 type Item={x:number;z:number;value:number;gone:boolean}
 export class Logic extends RivalRound{
  items:Item[]=[];next=.6;stun:Record<string,number>={}

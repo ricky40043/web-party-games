@@ -3160,6 +3160,86 @@
       "research": "docs/game-research/2021-064.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-004",
+      "gameId": "256-fossil-drill",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-004.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-007",
+      "gameId": "257-sky-column-coins",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-007.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-029",
+      "gameId": "258-parasol-drift",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-029.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-042",
+      "gameId": "259-cloud-leap",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-042.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-063",
+      "gameId": "260-curtain-hide",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-063.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-086",
+      "gameId": "261-boulder-road",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-086.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-089",
+      "gameId": "262-oasis-traps",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-089.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-098",
+      "gameId": "263-pair-block-crush",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-098.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-072",
+      "gameId": "264-duo-ice-sled",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-072.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-073",
+      "gameId": "265-fruit-skewer-beat",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-073.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
