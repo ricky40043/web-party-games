@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -561,7 +562,7 @@ return {kind:'figures',title:'找出和黑色剪影相符的圖案',figures:[{la
       const barX = infoX - barW / 2
       draw.roundRect(g, barX, 218, barW, 26, 13, 'rgba(255,255,255,0.16)')
       draw.roundRect(g, barX, 218, Math.max(26, barW * ratio), 26, 13, left < 1.5 ? '#ff4d6d' : '#2ec27e')
-      draw.text(g, `${left.toFixed(1)} 秒`, infoX, 274, 28, left < 1.5 ? '#fca5a5' : '#86efac')
+      draw.text(g, `${realSeconds(left, this.ctx.timeScale).toFixed(1)} 秒`, infoX, 274, 28, left < 1.5 ? '#fca5a5' : '#86efac')
     } else {
       const letter = LETTERS[q.answerIndex]
       draw.roundRect(g, infoX - 180, 96, 360, 140, 28, 'rgba(34, 197, 94, 0.22)', '#4ade80', 5)

@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
@@ -36,7 +37,7 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.alive.has(p.id)?'存活 · '+this.logic.points[p.id]+' 次':this.logic.points[p.id]+' 次答對']))}
  protected isOver(){return this.logic.phase==='over'||super.isOver()}
  protected reconnect(){this.sync()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+this.logic.round+' 輪 · 存活 '+this.logic.alive.size+' 人',960,126,32,'#fef08a');if(this.logic.phase==='answer'||this.logic.phase==='fake')draw.text(g,Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',960,170,28)}
+ protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+this.logic.round+' 輪 · 存活 '+this.logic.alive.size+' 人',960,126,32,'#fef08a');if(this.logic.phase==='answer'||this.logic.phase==='fake')draw.text(g,realSeconds(Math.max(0,this.logic.deadline-this.now),this.ctx.timeScale).toFixed(1)+' 秒',960,170,28)}
 }
 function clampX(x:number){return Math.max(-3.5,Math.min(3.5,x))}
 export default defineGame({gameId:'120-flag-signal',thumbnail:'🚩',instructions:['看大螢幕的旗手，舉起紅旗就按紅色，白旗就按白色。','兩旗同時舉起是假動作，等單一旗號才按。','答錯、搶答或沒答就淘汰；最後存活者勝，45秒到存活者平手。'],controller:{type:'multi-button',buttons:[{id:'red',label:'紅旗',color:'#dc2626'},{id:'white',label:'白旗',color:'#64748b'}]},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

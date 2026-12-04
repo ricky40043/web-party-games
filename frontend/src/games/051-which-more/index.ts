@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -406,7 +407,7 @@ return {kind:'scatter',title:'哪邊比較多？',sides:[q.left,q.right].map(s=>
       // 賽前待命開場畫面
       draw.roundRect(g, 140, 140, 1000, 440, 44, 'rgba(15,23,42,0.72)', '#facc15', 8)
       draw.text(g, '👀 哪邊比較多？', W / 2, 290, 88, '#facc15')
-      draw.text(g, '左右兩區只顯示 2.5 秒就會蓋牌！', W / 2, 405, 40, '#e2e8f0')
+      draw.text(g, `左右兩區只顯示 ${realSeconds(SHOW_SEC, this.ctx.timeScale)} 秒就會蓋牌！`, W / 2, 405, 40, '#e2e8f0')
       draw.text(g, '小心大顆又鬆散的視覺陷阱・答對越快越高分！', W / 2, 475, 34, '#7dd3fc')
       this.stage.screenTex.needsUpdate = true
       return

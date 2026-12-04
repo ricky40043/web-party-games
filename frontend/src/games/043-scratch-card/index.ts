@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, visibleScratchCells, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -454,7 +455,7 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
       const badgeColor = L.phase === 'playing' ? (left <= 2 ? '#e11d48' : '#2563eb') : '#16a34a'
       const badgeText =
         L.phase === 'playing'
-          ? `⏱ ${Math.max(0, Math.ceil(left))}s`
+          ? `⏱ ${Math.max(0, Math.ceil(realSeconds(left, this.ctx.timeScale)))}s`
           : L.phase === 'reveal'
             ? '✨ 揭曉'
             : '結束'
@@ -589,7 +590,7 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
       }
       if (L.isLocked(p.id, this.now) && !reveal) {
         draw.roundRect(g, x, y, size, size, 12, 'rgba(120, 0, 20, 0.34)')
-        draw.text(g, `🔒 ${Math.ceil(s.lockUntil - this.now)}`, cell.cx, y + size / 2, size * 0.2, '#ffffff')
+        draw.text(g, `🔒 ${Math.ceil(realSeconds(s.lockUntil - this.now, this.ctx.timeScale))}`, cell.cx, y + size / 2, size * 0.2, '#ffffff')
       }
       if (s.foundRank !== null) {
         const since = f?.ok ? this.now - f.at : 9

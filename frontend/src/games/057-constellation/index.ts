@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -581,7 +582,7 @@ return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.
       L.phase === 'playing'
         ? QUESTION_TIME - (this.now - L.phaseStart)
         : REVEAL_TIME - (this.now - L.phaseStart)
-    const timerText = L.phase === 'playing' ? `本題剩 ${Math.max(0, Math.ceil(left))} 秒` : '✨ 答案揭曉！'
+    const timerText = L.phase === 'playing' ? `本題剩 ${Math.max(0, Math.ceil(realSeconds(left, this.ctx.timeScale)))} 秒` : '✨ 答案揭曉！'
     draw.roundRect(g, width - 298, 22, 270, 52, 26, 'rgba(15, 23, 42, 0.78)', L.phase === 'playing' ? 'rgba(147, 197, 253, 0.65)' : '#facc15', 2.5)
     draw.text(g, timerText, width - 163, 49, 27, L.phase === 'playing' ? '#ffffff' : '#fde047')
 
