@@ -1,10 +1,17 @@
 # 295款後的未分類原版候選
 
-此表由 game-expansion.json 的 candidates 減去 implementations 和 existingMappings 得出；不是未開發新遊戲數，也不是 292 減 295。既有112款包含大量近似玩法，但不能只憑名稱宣告重用。
+候選不是新遊戲數，不能用292減295。以來源映射為準。
 
-- 候選 292；已新增映射 183；既有重用映射 8；尚未分類 101。
-- 2024-064 需另外編排三個已存在模組，不計為獨立核心玩法。
-- 各候選須逐一核對實際程式與原版規則，重用需有證據，差異玩法需獨立開發；不得以此清單視為已完成。
+- 原版候選 292；新增來源映射 183；既有重用映射 13；未分類 96。
+- 2024-064 組合編排仍待做。所有重用差異配置與原版影片／截圖驗收另列，不得視為完整復刻。
+
+## 本批新增重用決策
+
+- 2024-021 → 001-mash-sprint：原版高速揮動穿越隧道，先達終點；001連打累積進度、先抵達勝。主規則重用，原版揮動及隧道視覺仍需另行配置，不增加選單。 [來源](https://www.mariowiki.com/Pickax_Dash)
+- 2024-012 → 001-mash-sprint：原版10秒連打累計數量；001連打步數及100步終點。輸入與速度競賽核心相同，原版固定時限無步數上限需配置，非已完整復刻。 [來源](https://www.mariowiki.com/Domination)
+- 2024-018 → 041-twist-sort：原版傾斜同步平台分流兩類下落物；041傾斜漏斗分流三類，落地計正誤。兩類配置、平台數及扣分差異待調整，重用分類核心。 [來源](https://www.mariowiki.com/Twist_and_Sort)
+- 2021-030 → 042-line-draw：原版依長曲線貼合精度，042觸控描線取樣算形狀距離；原版開放長路徑、固定尺度和低分平局待配置。重用描線評分核心。 [來源](https://www.mariowiki.com/Trace_Race)
+- 2024-015 → 039-tilt-golf：原版傾斜使球滾入三洞並可甩動跳躍；039已有三洞、坡道、障礙與傾斜物理。原版跳躍及總時間排名須配置，不重做同核心。 [來源](https://www.mariowiki.com/Tilt-a-Golf)
 
 ## 2018 節奏（7）
 
@@ -16,13 +23,12 @@
 - 2018-077 Wiped Out
 - 2018-078 Fiddler on the Hoof
 
-## 2021 四人對戰（3）
+## 2021 四人對戰（2）
 
 - 2021-018 Roll Call
-- 2021-030 Trace Race
 - 2021-045 Pit Boss
 
-## 2024 自由對戰（20）
+## 2024 自由對戰（16）
 
 - 2024-001 Lumber Tumble
 - 2024-002 Big-Top Quiz
@@ -31,15 +37,11 @@
 - 2024-006 Sandwiched
 - 2024-010 Cold Front
 - 2024-011 Hot-Hot Hop
-- 2024-012 Domination
 - 2024-013 Three Throw
-- 2024-015 Tilt-a-Golf
 - 2024-016 Night Lights
 - 2024-017 Hammer It Home
-- 2024-018 Twist and Sort
 - 2024-019 Shuttle Scuttle
 - 2024-020 Tiny Triathlon
-- 2024-021 Pickax Dash
 - 2024-025 Treetop Treasure
 - 2024-027 Platform Peril
 - 2024-028 Stamp Out!

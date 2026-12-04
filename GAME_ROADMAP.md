@@ -399,7 +399,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **183** 筆新增模組映射；剩餘 **100** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **13** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **183** 筆新增模組映射；剩餘 **95** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -413,6 +413,11 @@
 | [Snag the Flags](https://www.mariowiki.com/Snag_the_Flags)（2024） | `060-flag-grab` | 共享場地競速搶旗、以旗數／分數比較；球面、固定旗及網頁補生金旗屬差異，列為既有模組的配置或改良，不另建搶旗項目。 |
 | [Rinks to Riches](https://www.mariowiki.com/Rinks_to_Riches)（2024） | `076-ice-skate-coins` | 共享冰場、滑行慣性、撿幣及雪球障礙；原版大雪球破壞掉紅幣與網頁冰鑽差異另列改良，不另建溜冰撿幣項目。 |
 | [Which Door Has More?](https://www.mariowiki.com/Which_Door_Has_More%3F)（2024） | `051-which-more` | 比較場上兩群物件數量，選出較多的一方；原版門後收幣及三選項是流程／題型差異，沿用既有比較數量模組。 |
+| [Pickax Dash](https://www.mariowiki.com/Pickax_Dash)（2024） | `001-mash-sprint` | 原版高速揮動穿越隧道，先達終點；001連打累積進度、先抵達勝。主規則重用，原版揮動及隧道視覺仍需另行配置，不增加選單。 |
+| [Domination](https://www.mariowiki.com/Domination)（2024） | `001-mash-sprint` | 原版10秒連打累計數量；001連打步數及100步終點。輸入與速度競賽核心相同，原版固定時限無步數上限需配置，非已完整復刻。 |
+| [Twist and Sort](https://www.mariowiki.com/Twist_and_Sort)（2024） | `041-twist-sort` | 原版傾斜同步平台分流兩類下落物；041傾斜漏斗分流三類，落地計正誤。兩類配置、平台數及扣分差異待調整，重用分類核心。 |
+| [Trace Race](https://www.mariowiki.com/Trace_Race)（2021） | `042-line-draw` | 原版依長曲線貼合精度，042觸控描線取樣算形狀距離；原版開放長路徑、固定尺度和低分平局待配置。重用描線評分核心。 |
+| [Tilt-a-Golf](https://www.mariowiki.com/Tilt-a-Golf)（2024） | `039-tilt-golf` | 原版傾斜使球滾入三洞並可甩動跳躍；039已有三洞、坡道、障礙與傾斜物理。原版跳躍及總時間排名須配置，不重做同核心。 |
 
 #### 相似但不可直接刪除的項目
 
@@ -614,7 +619,6 @@
 | 2018-077 | [Wiped Out](https://www.mariowiki.com/Wiped_Out) | 節奏 |
 | 2018-078 | [Fiddler on the Hoof](https://www.mariowiki.com/Fiddler_on_the_Hoof) | 節奏 |
 | 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
-| 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
 | 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
 | 2024-001 | [Lumber Tumble](https://www.mariowiki.com/Lumber_Tumble) | 自由對戰 |
 | 2024-002 | [Big-Top Quiz](https://www.mariowiki.com/Big-Top_Quiz) | 自由對戰 |
@@ -623,15 +627,11 @@
 | 2024-006 | [Sandwiched](https://www.mariowiki.com/Sandwiched) | 自由對戰 |
 | 2024-010 | [Cold Front](https://www.mariowiki.com/Cold_Front) | 自由對戰 |
 | 2024-011 | [Hot-Hot Hop](https://www.mariowiki.com/Hot-Hot_Hop) | 自由對戰 |
-| 2024-012 | [Domination](https://www.mariowiki.com/Domination) | 自由對戰 |
 | 2024-013 | [Three Throw](https://www.mariowiki.com/Three_Throw) | 自由對戰 |
-| 2024-015 | [Tilt-a-Golf](https://www.mariowiki.com/Tilt-a-Golf) | 自由對戰 |
 | 2024-016 | [Night Lights](https://www.mariowiki.com/Night_Lights) | 自由對戰 |
 | 2024-017 | [Hammer It Home](https://www.mariowiki.com/Hammer_It_Home) | 自由對戰 |
-| 2024-018 | [Twist and Sort](https://www.mariowiki.com/Twist_and_Sort) | 自由對戰 |
 | 2024-019 | [Shuttle Scuttle](https://www.mariowiki.com/Shuttle_Scuttle) | 自由對戰 |
 | 2024-020 | [Tiny Triathlon](https://www.mariowiki.com/Tiny_Triathlon) | 自由對戰 |
-| 2024-021 | [Pickax Dash](https://www.mariowiki.com/Pickax_Dash) | 自由對戰 |
 | 2024-025 | [Treetop Treasure](https://www.mariowiki.com/Treetop_Treasure) | 自由對戰 |
 | 2024-027 | [Platform Peril](https://www.mariowiki.com/Platform_Peril) | 自由對戰 |
 | 2024-028 | [Stamp Out!](https://www.mariowiki.com/Stamp_Out!) | 自由對戰 |
