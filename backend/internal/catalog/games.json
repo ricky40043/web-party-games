@@ -3480,6 +3480,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 175,
+      "gameId": "175-sky-catapult",
+      "name": "雲端蹺蹺板淘金",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "兩隊各四次蹺蹺板彈射，輪流操縱空中飛行者收集20枚金幣，落地換人",
+      "scaling": "2～8人分兩隊；固定四次團隊彈射，按隊伍順序輪流，單人隊自行飛行",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

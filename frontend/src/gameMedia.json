@@ -2398,5 +2398,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "175-sky-catapult": {
+  "thumbnail": "☁️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
