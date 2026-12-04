@@ -25,7 +25,7 @@ export class DiscLogic{
   readonly flights:Flight[]=[]
   readonly targets:Target[]
   readonly impacts:Impact[]=[]
-  constructor(readonly ids:string[],private random:()=>number){
+  constructor(readonly ids:string[],random:()=>number){
     this.scores=Object.fromEntries(ids.map(id=>[id,0]))
     this.targets=Array.from({length:ids.length+5},(_,i)=>({
       x:Math.max(-9.5,Math.min(9.5,(i%4-1.5)*5+(random()-.5)*1.5)),
