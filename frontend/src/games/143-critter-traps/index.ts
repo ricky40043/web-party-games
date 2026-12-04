@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
-import {ExpansionRound,box,ball,mesh,mat,cylinder} from '@/sdk/expansion-round'
+import {ExpansionRound,ball,mesh,mat,cylinder} from '@/sdk/expansion-round'
 import {TrapLogic,CAGE,ROUND,WINDOW} from './logic'
 class Game extends ExpansionRound{
  private logic!:TrapLogic;private cages=new Map<string,THREE.Group>();private critters:THREE.Group[]=[];private prevRound=0

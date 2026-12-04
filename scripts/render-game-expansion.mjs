@@ -6,8 +6,8 @@ export function renderExpansion(data) {
   const existing = new Map(existingMappings.map(m => [m.sourceId, m]))
   if (existing.size !== existingMappings.length || existingMappings.some(m=>!byId.has(m.sourceId) || !m.gameId || m.sourceId===composition.sourceId)) throw Error('既有映射無效')
   const implementationsBySource = new Map(implementations.map(m=>[m.sourceId,m]))
-  if (implementationsBySource.size !== implementations.length || new Set(implementations.map(m=>m.gameId)).size !== implementations.length || implementations.some(m=>!byId.has(m.sourceId)||existing.has(m.sourceId)||!m.gameId)) throw Error('開發映射重複或無效')
-  const implementationStatus = id => { const m = implementationsBySource.get(id); return m ? '`'+m.gameId+'` '+(m.status==='done'?'完成':'開發中，待實機驗收') : '待研究' }
+  if (implementationsBySource.size !== implementations.length || new Set(implementations.map(m=>m.gameId)).size !== implementations.length || implementations.some(m=>!byId.has(m.sourceId)||existing.has(m.sourceId)||!m.gameId||(m.videoVerification==='pending'&&m.status==='done'))) throw Error('開發映射重複、無效或影片待驗證卻標完成')
+  const implementationStatus = id => { const m = implementationsBySource.get(id); return m ? '`'+m.gameId+'` '+(m.status==='done'?'完成':'開發中，待實機驗收'+(m.videoVerification==='pending'?'、原版影片待查證':'')) : '待研究' }
   const queue = candidates.filter(r=>!existing.has(r.sourceId)&&r.sourceId!==composition.sourceId)
   const pending = queue.filter(r=>!implementationsBySource.has(r.sourceId))
   const researchIds = new Set(researchQueue.map(r=>r.sourceId))
