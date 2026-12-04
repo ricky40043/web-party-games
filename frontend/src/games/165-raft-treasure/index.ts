@@ -12,7 +12,8 @@ class Game extends ExpansionRound{
  protected play(i:PlayerInput){if(i.inputType==='axis')this.logic.axis(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y));if(i.inputType==='press'&&this.logic.press(i.playerId,this.now))this.ctx.audio.tick()}
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
- protected renderGame(dt:number,now:number){for(const [team,g] of this.rafts){const r=this.logic.rafts[team];g.position.set(r.x,.04+Math.sin(now*5)*.045,r.y);if(Math.hypot(r.vx,r.vy)>.15){const a=Math.atan2(r.vx,r.vy);g.rotation.y+=Math.atan2(Math.sin(a-g.rotation.y),Math.cos(a-g.rotation.y))*Math.min(1,dt*8)}for(const id of r.members)this.chars.get(id)!.setAnimation(now<r.stunUntil?'hit':now-this.logic.players[id].last<.17?'attack':'idle')}
+ private wakeAt=new Map<string,number>()
+ protected renderGame(dt:number,now:number){for(const [team,g] of this.rafts){const r=this.logic.rafts[team];g.position.set(r.x,.04+Math.sin(now*5)*.045,r.y);if(this.started&&Math.hypot(r.vx,r.vy)>.8&&now-(this.wakeAt.get(team)??-Infinity)>.23){this.wakeAt.set(team,now);this.particles.spawnSparks(r.x-r.vx*.13,.1,r.y-r.vy*.13,0xbceef9,3)}if(Math.hypot(r.vx,r.vy)>.15){const a=Math.atan2(r.vx,r.vy);g.rotation.y+=Math.atan2(Math.sin(a-g.rotation.y),Math.cos(a-g.rotation.y))*Math.min(1,dt*8)}for(const id of r.members)this.chars.get(id)!.setAnimation(now<r.stunUntil?'hit':now-this.logic.players[id].last<.17?'attack':'idle')}
  this.items.forEach((m,i)=>{const o=this.logic.items[i];m.g.visible=!!o;if(o){m.g.position.set(o.x,.08+Math.max(0,o.at-now)*5,o.y);m.g.rotation.y=now*1.9;m.coin.visible=o.kind==='coin';m.bag.visible=o.kind==='bag';m.hammer.visible=o.kind==='hammer'}})
  this.engine.canvas.dataset.previewRaft=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),rafts:this.logic.rafts,items:this.logic.items,now})}
  protected scores(){return this.logic.scores()}
