@@ -8,6 +8,7 @@ import MultiButton from './MultiButton.vue'
 import RhythmPad from './RhythmPad.vue'
 import ShakeController from './ShakeController.vue'
 import SingleButton from './SingleButton.vue'
+import SwipeDirection from './SwipeDirection.vue'
 import SwingController from './SwingController.vue'
 import TiltController from './TiltController.vue'
 import Touchpad from './Touchpad.vue'
@@ -25,7 +26,8 @@ const components: Record<ControllerConfig['type'], Component> = {
   rhythm: RhythmPad,
   touchpad: Touchpad,
 }
-const current = computed(() => components[props.config.type])
+const current = computed(() => props.config.type === 'multi-button' && props.config.swipeRepeatMs !== undefined
+  ? SwipeDirection : components[props.config.type])
 </script>
 
 <template>

@@ -64,6 +64,8 @@ export interface ControllerConfig {
   label?: string
   /** multi-button 的按鈕 */
   buttons?: ControllerButton[]
+  /** 指定時改用四方向滑動面板，按此間隔持續送出既有 press 事件（毫秒） */
+  swipeRepeatMs?: number
   /** multi-button 的欄數 */
   columns?: number
   /** touchpad 模式 */
