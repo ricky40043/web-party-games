@@ -1,4 +1,5 @@
 import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
+import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky } from '@/sdk/expansion-visual'
 import { TowerSmashLogic, TOTAL_HITS } from './logic'
 import { buildTowerArena, updateTower } from './scene3d'
 
@@ -16,14 +17,18 @@ class TowerSmash implements MiniGame {
   private podiumAt: number | null = null
   private settleAt: number | null = null
   private introAt = 0
+  private framing = new GameplayFraming()
+  private backdrop!: ReturnType<typeof buildVisualBackdrop>
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
     this.logic = new TowerSmashLogic(this.ctx.players.map(p => p.id), this.ctx.duration)
-    this.engine = new three.PartyThreeEngine(this.ctx.stage, { skyTop: 0x38bdf8, skyBottom: 0xfff0cf, fogColor: 0xe0f2fe, fogNear: 80, fogFar: 180, fov: 43 })
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, { ...visualSky('workshop'), fogNear: 80, fogFar: 180, fov: 43 })
     this.arena = buildTowerArena(this.ctx.players)
-    this.engine.scene.add(this.arena.root, this.arena.podium.group)
+    enableVisualShadows(this.arena.root)
+    this.backdrop = buildVisualBackdrop('workshop', this.arena.root, this.arena.camera, this.arena.look.clone())
+    this.engine.scene.add(this.arena.root, this.arena.podium.group, this.backdrop.root)
     this.particles = new three.ParticleSystem(this.ctx.random)
     this.engine.scene.add(this.particles.group)
     this.hud = this.ctx.createCanvas()
@@ -41,6 +46,8 @@ class TowerSmash implements MiniGame {
         this.engine.camera.position.copy(this.arena.camera).sub(this.arena.look).multiplyScalar(zoom).add(this.arena.look)
         this.engine.camera.lookAt(this.arena.look)
         this.arena.chars.forEach(ch => ch.update(dt))
+        this.framing.update(this.engine.camera,this.arena.root,dt)
+        this.backdrop.update((t-start)/1000)
         this.engine.render()
         this.drawHud()
       }
@@ -95,6 +102,8 @@ class TowerSmash implements MiniGame {
       this.podiumAt = now
       this.arena.chars.forEach(ch => this.engine.scene.add(ch.root))
       this.arena.root.visible = false
+      this.backdrop.root.visible = false
+      this.framing.reset(this.engine.camera)
       this.arena.podium.placeCharacters(this.ranks(), this.arena.chars, this.particles)
       this.engine.sun.position.set(16, 36, 98)
       this.engine.sun.target.position.set(0, 0, 80)
@@ -111,6 +120,7 @@ class TowerSmash implements MiniGame {
     }
     this.arena.chars.forEach(ch => ch.update(dt))
     this.particles.update(dt)
+    if(this.podiumAt===null){this.framing.update(this.engine.camera,this.arena.root,dt);this.backdrop.update(now)}
     this.engine.render()
     this.drawHud()
   }
