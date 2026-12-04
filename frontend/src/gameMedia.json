@@ -3758,5 +3758,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "246-forked-corridor": {
+  "thumbnail": "🏃",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "247-suction-darts": {
+  "thumbnail": "🎯",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "248-canopy-fruit": {
+  "thumbnail": "🍎",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "249-crystal-switches": {
+  "thumbnail": "💠",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "250-tablecloth-pull": {
+  "thumbnail": "🍷",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "251-marching-baton": {
+  "thumbnail": "🥁",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "252-scoop-tower": {
+  "thumbnail": "🍦",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "253-open-goal": {
+  "thumbnail": "⚽",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "254-cliff-tug": {
+  "thumbnail": "🪢",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "255-towed-river": {
+  "thumbnail": "🛶",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
