@@ -16,8 +16,8 @@ class Game extends ExpansionRound{
   for(let i=0;i<8;i++)box(this.field,2*W+.18,.046,2*H+.18,i%2?0xe5cb99:0xd5b683,0,-.32+i*.046,0)
   box(this.field,2*W,.08,2*H,0xf5e6bc,0,.075,0)
   for(let i=0;i<8;i++)for(const x of [-6.6,6.6])box(this.field,1.9,.012,.07,0xc5aa77,x,.122,-4.5+i*1.2)
-  const spine=cylinder(this.field,.22,2*W+.4,0x886a43,0,.08,H);spine.rotation.z=Math.PI/2
-  this.pageRoot.position.set(0,.16,H);this.field.add(this.pageRoot)
+  const spine=cylinder(this.field,.22,2*W+.4,0x886a43,0,.08,-H);spine.rotation.z=Math.PI/2
+  this.pageRoot.position.set(0,.16,-H);this.field.add(this.pageRoot)
   this.pageMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0xf4dfae,side:THREE.DoubleSide,roughness:.93}));this.pageRoot.add(this.pageMesh)
   for(let i=0;i<5;i++){const ring=mesh(this.field,new THREE.RingGeometry(.91,1,48),new THREE.MeshBasicMaterial({color:0x249a6b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.129;this.rings.push(ring)}
   for(const p of this.ctx.players)this.character(p.id)
@@ -27,7 +27,7 @@ class Game extends ExpansionRound{
  }
  private rebuild(){
   const shape=new THREE.Shape();shape.moveTo(-W,0);shape.lineTo(W,0);shape.lineTo(W,2*H);shape.lineTo(-W,2*H);shape.closePath()
-  for(const h of this.logic.holes){const path=new THREE.Path();path.absarc(h.x,H-h.y,h.r,0,Math.PI*2,true);shape.holes.push(path)}
+  for(const h of this.logic.holes){const path=new THREE.Path();path.absarc(h.x,H+h.y,h.r,0,Math.PI*2,true);shape.holes.push(path)}
   this.pageMesh.geometry.dispose();this.pageMesh.geometry=new THREE.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:false,curveSegments:24})
   this.rings.forEach((r,i)=>{const h=this.logic.holes[i];r.visible=!!h;if(h){r.position.set(h.x,.129,h.y);r.scale.setScalar(h.r)}})
   this.displayed=this.logic.page
@@ -40,7 +40,7 @@ class Game extends ExpansionRound{
   if(this.logic.phase==='landed'&&falls.length===0&&Math.abs(now-this.logic.landAt)<dt+.01)this.ctx.audio.hit()
  }
  protected renderGame(_dt:number,now:number){
-  this.pageRoot.rotation.x=this.logic.angle(now)
+  this.pageRoot.rotation.x=-this.logic.angle(now)
   for(const [id,c] of this.chars){const p=this.logic.players[id],age=p.outAt===null?0:Math.max(0,now-p.outAt);c.root.position.set(p.x,.13,p.y);c.root.visible=p.outAt===null||age<.74;c.root.scale.set(1,p.outAt===null?1:Math.max(.035,1-age*6),1);if(Math.hypot(p.vx,p.vy)>.1)c.setFacing(Math.atan2(p.vx,p.vy));c.setAnimation(p.outAt!==null?'lose':Math.hypot(p.vx,p.vy)>.2?'run':'idle')}
   this.engine.canvas.dataset.previewBook=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),holes:this.logic.holes})
  }

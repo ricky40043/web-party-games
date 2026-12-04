@@ -117,7 +117,7 @@ export abstract class ExpansionRound implements MiniGame {
     if(this.endedAt!==null){
       const age=now-this.endedAt
       if(age>=.65&&!this.podium.group.visible){
-        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.scale.setScalar(1)})
+        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0)})
         this.field.visible=false
         this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
         this.engine.sun.position.set(16,36,98);this.engine.sun.target.position.set(0,0,80)
