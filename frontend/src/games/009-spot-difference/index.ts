@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -17,7 +18,7 @@ import {
   ROWS,
   SpotLogic,
   WRONG_LOCK,
-} from './logic'
+, COLORS} from './logic'
 import {
   buildGalleryShowDecor,
   renderSpotLedScreen,
@@ -29,6 +30,17 @@ import {
 const PODIUM_SEC = 3.0
 
 class SpotDifference implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    if(this.logic.phase!=='playing')return null
+const shapes:Record<string,string>={circle:'●',square:'■',triangle:'▲',star:'★',heart:'♥',diamond:'◆',arrow:'↑',moon:'☾',none:''}
+const cells=(arr:typeof this.logic.puzzle.left)=>arr.map(c=>({text:shapes[c.shape].repeat(c.count),ink:COLORS[c.color],rotation:c.rot*90,color:'#f1f5f9'}))
+return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:ROWS,cols:COLS,cells:cells(this.logic.puzzle.right),comparison:cells(this.logic.puzzle.left)}
+  }
   private logic!: SpotLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -322,6 +334,7 @@ class SpotDifference implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private updateStageCamera(dt: number, t: number, isPreview: boolean) {
@@ -453,6 +466,7 @@ class SpotDifference implements MiniGame {
     const L = this.logic
     const locked = L.phase !== 'playing' || L.hasFound(playerId) || L.isLocked(playerId, this.now)
     this.ctx.sendToPlayers({ prompt: `第 ${L.round + 1} / ${ROUNDS} 題：右圖哪一格不一樣？`, locked, rows: ROWS, cols: COLS }, [playerId])
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual, type Art } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -17,6 +18,16 @@ const PIC = 600 // 離屏拼圖原圖邊長
 const PODIUM_SEC = 3.0
 
 class JigsawRush implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private phoneArt?: Art
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    const s=this.logic.solvers.get(id);if(!s||!this.phoneArt)return null
+return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,art:this.phoneArt,cells:s.board.map((piece,i)=>({piece,selected:s.selected===i}))}
+  }
   private logic!: JigsawLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -61,7 +72,9 @@ class JigsawRush implements MiniGame {
     this.pic.height = PIC
     const picCtx = this.pic.getContext('2d')
     if (picCtx) {
-      drawScene(picCtx, PIC, pickStyle(this.ctx.random))
+      const style = pickStyle(this.ctx.random)
+      this.phoneArt = {kind:'jigsaw',style}
+      drawScene(picCtx, PIC, style)
     }
 
     // 2. 建立共用 Three.js 3D 引擎（綜藝工坊派對攝影棚氛圍）
@@ -267,6 +280,7 @@ class JigsawRush implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private enterPodium(now: number) {
@@ -380,6 +394,7 @@ class JigsawRush implements MiniGame {
       { prompt: done ? '已經拼好了，等其他人…' : '點一格、再點另一格，兩塊就會交換', locked: done, rows: ROWS, cols: COLS },
       true,
     )
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

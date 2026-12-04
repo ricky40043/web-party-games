@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -23,6 +24,16 @@ const PIC = 600
 const PODIUM_SEC = 3.0
 
 class SlidePuzzle implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private phoneSamples: number[]=[]
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    const s=this.logic.solvers.get(id);if(!s)return null
+return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,cols:COLS,art:{kind:'slide',samples:this.phoneSamples},cells:s.board.map(n=>n===0?{text:'空',color:'#172033'}:{piece:n-1,text:String(n)})}
+  }
   private logic!: SlideLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -71,7 +82,7 @@ class SlidePuzzle implements MiniGame {
     this.pic.height = PIC
     const picCtx = this.pic.getContext('2d')
     if (picCtx) {
-      drawBalloonScene(picCtx, PIC, this.ctx.random)
+      drawBalloonScene(picCtx, PIC, () => { const value=this.ctx.random(); this.phoneSamples.push(value); return value })
     }
 
     // 2. 建立 Three.js Low Poly 3D 綜藝積木工坊引擎
@@ -324,6 +335,7 @@ class SlidePuzzle implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private enterPodium(now: number) {
@@ -441,6 +453,7 @@ class SlidePuzzle implements MiniGame {
       { prompt: done ? '已經完成了，等其他人…' : '點貼著空格的方塊，它就會滑過去', locked: done, rows: ROWS, cols: COLS },
       true,
     )
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

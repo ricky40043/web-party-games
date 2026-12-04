@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { CELLS, COLS, LOCK_TIME, MatchMakersLogic, PAIRS, ROWS, SYMBOLS, TILE_COLORS, cellLabel, type Tile } from './logic'
 import { MatchScene } from './scene3d'
@@ -13,6 +14,15 @@ const BASE_PROMPT = '在大螢幕自己隊的牌找出「一模一樣」的兩�
 const hcText = (hc = 1) => (hc > 1 ? `人數補正 ×${hc.toFixed(2)}` : '')
 
 class MatchMakers implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.ended) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    const b=this.logic.boardOf(id);if(!b)return null
+return {kind:'grid',title:b.team.name+'｜找出完全相同的兩格',rows:ROWS,cols:COLS,cells:b.tiles.map((t,i)=>t.gone?{text:'✓',muted:true}:{text:SYMBOLS[t.sym],color:TILE_COLORS[t.color],ink:'#172033',detail:'•'.repeat(t.dots),selected:this.logic.pending.get(id)===i})}
+  }
   private logic!: MatchMakersLogic
   private c!: Canvas2D
   private scene?: MatchScene
@@ -107,6 +117,7 @@ class MatchMakers implements MiniGame {
     this.flashes = this.flashes.filter((f) => now - f.at < 0.7)
     if (this.scene?.engine.renderer) this.scene.update(dt,now,this.logic)
     this.render()
+    this.syncPhoneVisual()
   }
 
   private cellRect(teamIndex: number, cell: number) {
@@ -238,6 +249,7 @@ class MatchMakers implements MiniGame {
       { prompt: `你是${team?.name ?? ''}！${BASE_PROMPT}`, locked, rows: ROWS, cols: COLS, score: `${this.logic.pairs.get(playerId) ?? 0} 對` },
       [playerId],
     )
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {
