@@ -2720,6 +2720,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "137-spinner-blasters",
+      "number": 137,
+      "name": "旋轉砲台大亂鬥",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "duration": 60,
+      "mechanic": "固定砲台持續轉向，單鍵抓時機發射，砲管可擋住射彈，兩彈互消，三次受擊淘汰",
+      "scaling": "2～8 人圓周獨立砲台，按人數調整場地",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

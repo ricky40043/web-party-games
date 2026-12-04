@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **136** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **137** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/60）
+## P0：簡單按鍵、體感、節奏類（36/61）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -83,6 +83,7 @@
 | 134 | `134-balloon-buggies` | 氣球碰碰車 | 移動 | 搖桿 | 30 | 坦克式轉向、前進後退，車頭尖端刺破對手車尾氣球，碰撞暈眩，最後存活勝 | 2～8 人共用圓形競技場，半徑按人數調整 | 🚧 開發中 |
 | 135 | `135-dizzy-notes` | 暈眩音符大亂鬥 | 移動 | 搖桿 | 30 | 旋轉舞台上搖桿方向持續偏轉，跳起搶音符，空中再按重踏暈眩對手 | 2～8 人共享唱盤，按人數調整同時音符數 | 🚧 開發中 |
 | 136 | `136-sleepy-guard` | 偷偷逃出警衛室 | 移動 | 搖桿 | 60 | 趁警衛睡著前往開關再折返，放開搖桿有減速與躲藏延遲，醒來時未藏好即淘汰 | 2～8 人平行走道、共用警衛與公平醒睡時間 | 🚧 開發中 |
+| 137 | `137-spinner-blasters` | 旋轉砲台大亂鬥 | 按鍵 | 單鍵 | 60 | 固定砲台持續轉向，單鍵抓時機發射，砲管可擋住射彈，兩彈互消，三次受擊淘汰 | 2～8 人圓周獨立砲台，按人數調整場地 | 🚧 開發中 |
 
 ## P1：觸控、傾斜、益智類（22/22）
 
@@ -240,7 +241,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **24** 筆新增模組映射；剩餘 **259** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **25** 筆新增模組映射；剩餘 **258** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -274,6 +275,7 @@
 | 2021-014 | [Sneak 'n' Snore](https://www.mariowiki.com/Sneak_'n'_Snore) | `136-sleepy-guard` 開發中，待實機驗收 |
 | 2021-019 | [Honeycomb Havoc](https://www.mariowiki.com/Honeycomb_Havoc) | `133-orchard-hive` 開發中，待實機驗收 |
 | 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
+| 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
 
 #### 其他待研究的新開發候選
 
@@ -374,7 +376,6 @@
 | 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
 | 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |
 | 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
-| 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | 四人對戰 |
 | 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | 四人對戰 |
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | 四人對戰 |
 | 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 四人對戰 |

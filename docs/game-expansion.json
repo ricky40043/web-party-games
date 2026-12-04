@@ -2220,6 +2220,12 @@
       "gameId": "136-sleepy-guard",
       "status": "in-progress",
       "research": "docs/game-research/2021-014.md"
+    },
+    {
+      "sourceId": "2021-037",
+      "gameId": "137-spinner-blasters",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-037.md"
     }
   ]
 }

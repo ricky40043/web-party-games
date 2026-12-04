@@ -1,0 +1,3 @@
+import {roundOver,sleep,tap,type Bot} from '../helpers'
+const bot:Bot=async(page,i,host)=>{const c=host.locator('canvas[data-render-engine="webgl"]').first();while(!(await roundOver(page))){const raw=await c.getAttribute('data-preview-blasters',{timeout:500}).catch(()=>null);if(raw){type P={x:number;y:number;angle:number;hp:number;lastFire:number|null};const d=JSON.parse(raw) as {players:P[];now:number},p=d.players[i];if(p&&p.hp>0&&(p.lastFire===null||d.now-p.lastFire>=1.5)&&d.players.some(q=>q!==p&&q.hp>0&&Math.abs(Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.y-p.y)-p.angle),Math.cos(Math.atan2(q.x-p.x,q.y-p.y)-p.angle)))<.11))await tap(page,'btn-main').catch(()=>{})}await sleep(65+i*5)}}
+export default bot
