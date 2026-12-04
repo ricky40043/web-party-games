@@ -1,0 +1,307 @@
+{
+  "method": "初版60/60，讀回提交後同源TS去型別JS重跑63/63，含三項額外回歸測試；非完整Vitest",
+  "results": [
+    {
+      "id": "276-photo-platform",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "277-train-census",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "278-charge-ball-teams",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "279-spark-coin-storm",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "280-clock-hand-hop",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "分針跨越角色角度仍判定碰撞",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "281-salvage-breath",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "斷線放下未交付寶箱",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "282-shadow-union",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "283-three-role-cage",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "284-shutter-odd-one",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "285-pulse-ring-duel",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "每個光環只命中同一人一次",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

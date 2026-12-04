@@ -1,4 +1,4 @@
-import {TeamsRound,clamp} from '@/sdk/round-216-base'
+import {TeamsRound} from '@/sdk/round-216-base'
 type Car={distance:number;speed:number;lean:number;out:boolean}
 export class Logic extends TeamsRound{
  cars:Car[]=[{distance:0,speed:0,lean:0,out:false},{distance:0,speed:0,lean:0,out:false}]

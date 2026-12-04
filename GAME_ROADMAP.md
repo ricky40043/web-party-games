@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **275** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **285** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -99,7 +99,7 @@
 | 160 | `160-vine-swing` | 叢林藤蔓飛躍 | 按鍵 | 單鍵 | 45 | 觀察藤蔓擺盪相位，跳往下一藤蔓，精準跳躍可跨越，失敗退回 | 2～8人相同10段藤蔓獨立路線 | 🚧 開發中 |
 | 189 | `189-coin-roulette` | 金幣輪盤重踏 | 反應 | 單鍵 | 20 | 單鍵第一次跳、空中再次按重踏；輪盤每0.2秒輪替0/1/3/5幣及炸彈，重踏鎖定當下值；落地冷卻，20秒最高累積分勝。 | 2～8人獨立輪盤與跳躍 | 🚧 開發中 |
 
-## P1：觸控、傾斜、益智類（22/48）
+## P1：觸控、傾斜、益智類（22/55）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -151,6 +151,13 @@
 | 267 | `267-bounce-spin-isles` | 彈球旋擊浮島 | 碰撞 | 搖桿 | 30 | 九格浮島依序崩落；自動小跳，按鍵大跳、空中再次按鍵旋擊推人；落地踩空淘汰。 | 2～8人共同競賽或同題獨立賽道 | 🚧 開發中 |
 | 268 | `268-coin-obstacle-road` | 金幣障礙長廊 | 收集 | 搖桿 | 45 | 各人同一自動推進路段，左右移動通過窄橋、移動障礙與金幣；撞擊或越界扣3枚並回中心。 | 2～8人共同競賽或同題獨立賽道 | 🚧 開發中 |
 | 273 | `273-stacked-critter-count` | 疊塔生物計數 | 益智 | 搖桿 | 30 | 27秒內群組生物自左向右經過，0～3個目標與干擾者堆疊，按鍵只可加一；最後3秒補計，最接近真值者勝。 | 2～8人共同競賽或同題獨立賽道 | 🚧 開發中 |
+| 276 | `276-photo-platform` | 攝影棚搶鏡大戰 | 碰撞 | 搖桿 | 30 | 三輪10秒，搶中央舞台；按鍵跳躍，再按重踏暈眩附近對手；最後一瞬依離中心距離給分，台外0分。 | 2～8人共享場地或平行同題 | 🚧 開發中 |
+| 277 | `277-train-census` | 移動車廂人口清點 | 益智 | 搖桿 | 25 | 每人同樣長車廂、跟隨視窗只見附近乘客；搖桿移動，按鍵加一，按鍵加下推減一；終局最近答案勝。 | 2～8人共享場地或平行同題 | 🚧 開發中 |
+| 279 | `279-spark-coin-storm` | 雙電塔金幣風暴 | 收集 | 搖桿 | 20 | 共享電場，金幣隨機刷新；電塔放射環狀火花，5秒啟用第二塔；受擊扣3幣並短暈。 | 2～8人共享場地或平行同題 | 🚧 開發中 |
+| 280 | `280-clock-hand-hop` | 雙指針變速跳躍 | 生存 | 搖桿 | 40 | 2–8人分配時針等距環列且每10秒輪換半徑，分針與時針獨立變速反轉；按鍵跳，撞針淘汰。 | 2～8人共享場地或平行同題 | 🚧 開發中 |
+| 281 | `281-salvage-breath` | 深海搬箱換氣 | 收集 | 搖桿 | 60 | 共享側視海域，搖桿平面游泳，按鍵短加速；拾箱不立即得分，帶回水面1/3/5分；氧氣耗盡、碰魚掉箱。 | 2～8人共享場地或平行同題 | 🚧 開發中 |
+| 284 | `284-shutter-odd-one` | 升降閘門找異類 | 益智 | 搖桿 | 75 | 五輪15秒，前三題3/4物件依輪數，遮板逐一短暫升起或半開；選異類鎖定，最後揭曉，依正確順序5/3/2/1分。 | 2～8人共享場地或平行同題 | 🚧 開發中 |
+| 285 | `285-pulse-ring-duel` | 重踏光環三命戰 | 反應 | 搖桿 | 60 | 固定環形台座，按鍵跳再按重踏產生擴散環，速度隨跳高；跳躲環，三次受擊淘汰，時間到剩餘生命最高勝。 | 2～8人共享場地或平行同題 | 🚧 開發中 |
 
 ## P2：角色移動、競速、碰撞及生存類（24/50）
 
@@ -207,7 +214,7 @@
 | 228 | `228-tunnel-gliders` | 隧道飛翼生存 | 競速 | 搖桿 | 30 | 共享立體隧道，搖桿控制水平垂直位置；相同波次的漂浮障礙逐步接近，第三次命中淘汰；限時存活並列，淘汰依時間。 | 共享相同障礙波次，獨立生命 | 🚧 開發中 |
 | 229 | `229-slippery-crossing` | 果皮岔路競走 | 競速 | 搖桿 | 35 | 獨立相同10×10場地，玩家從下方走向中央終點，果皮位置相同，接觸後暈眩1秒且該果皮移除；先到終點勝，未完成按距離。 | 獨立等比例場地、同樣果皮 | 🚧 開發中 |
 
-## P3：團隊、非對稱對戰、魔王及複合類（30/102）
+## P3：團隊、非對稱對戰、魔王及複合類（30/105）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -313,6 +320,9 @@
 | 272 | `272-lava-team-turnstile` | 熔岩雙隊旋臂跳躍 | 團隊 | 搖桿 | 35 | 雙隊各站半圓獨立窄台，搖桿移動並跳過共同加速旋臂；平台外淘汰，最後有存活者隊勝。 | 2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化 | 🚧 開發中 |
 | 274 | `274-buoy-paddle-slalom` | 浮標雙側划槳 | 競速 | 搖桿 | 60 | 雙隊各自河道，左／右槳分工，按鍵划槳、不同側力量差轉船；單人隊搖桿選槳側；避開浮標及末段移動魚，碰撞減速，整船超過終點。 | 2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化 | 🚧 開發中 |
 | 275 | `275-two-axis-portrait` | 雙軸吊臂拼臉 | 益智 | 搖桿 | 30 | 三輪10秒，各隊共用吊臂，兩組玩家分別控X/Z，單人隊控制兩軸；自動落下五官，依距離目標計分。 | 2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化 | 🚧 開發中 |
+| 278 | `278-charge-ball-teams` | 蓄衝碰碰球團戰 | 碰撞 | 搖桿 | 40 | 兩隊共享浮台，移動有慣性，按鍵衝刺強化撞擊並滑行；隊友也會碰撞，墜落淘汰，最後存活隊勝。 | 2～8人平衡分隊、單人隊合併職責 | 🚧 開發中 |
+| 282 | `282-shadow-union` | 雙輪剪影合成 | 益智 | 搖桿 | 75 | 每隊兩個八選一輪盤，各形狀為原創4×4格輪廓；選擇並按鍵鎖定，兩人選擇的聯集匹配得分，錯誤解鎖；單人隊先後選兩輪。 | 2～8人平衡分隊、單人隊合併職責 | 🚧 開發中 |
+| 283 | `283-three-role-cage` | 三職吊籠水池圍捕 | 非對稱 | 搖桿 | 30 | 單人移動避三條巡游魚，按鍵短加速；隊伍分配X/Z/落籠，低人數合併職責；落籠有0.65秒預警及1.2秒恢復。 | 1對1～7，低人數合併職責、多人平均軸向 | 🚧 開發中 |
 
 ## 擴充計畫：三版 292 個主要候選項目
 
@@ -379,7 +389,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **163** 筆新增模組映射；剩餘 **120** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **173** 筆新增模組映射；剩餘 **110** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -409,6 +419,7 @@
 |---|---|---|
 | 2018-005 | [Barreling Along](https://www.mariowiki.com/Barreling_Along) | `176-barrel-rally` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-006 | [Sphere Mongers](https://www.mariowiki.com/Sphere_Mongers) | `177-magnet-haul` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-007 | [Senseless Census](https://www.mariowiki.com/Senseless_Census) | `277-train-census` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-008 | [Social Climbers](https://www.mariowiki.com/Social_Climbers) | `226-pole-grip` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-009 | [Can Take Pancake](https://www.mariowiki.com/Can_Take_Pancake) | `178-pancake-pile` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-010 | [Lost in the Shuffle](https://www.mariowiki.com/Lost_in_the_Shuffle) | `179-nesting-shuffle` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -428,6 +439,7 @@
 | 2018-026 | [Metal Detectors](https://www.mariowiki.com/Metal_Detectors) | `185-metal-scout` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-027 | [Air to a Fortune](https://www.mariowiki.com/Air_to_a_Fortune) | `188-cloud-bid` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-028 | [Follow the Money](https://www.mariowiki.com/Follow_the_Money) | `268-coin-obstacle-road` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-029 | [Lightning Round](https://www.mariowiki.com/Lightning_Round) | `279-spark-coin-storm` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-030 | [Timing Is Money](https://www.mariowiki.com/Timing_Is_Money) | `189-coin-roulette` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-031 | [Smash and Crab](https://www.mariowiki.com/Smash_and_Crab) | `190-crab-hammers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-032 | [Off the Chain](https://www.mariowiki.com/Off_the_Chain) | `230-clockwork-bull` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -454,6 +466,7 @@
 | 2018-054 | [Hammer and Sic 'Em](https://www.mariowiki.com/Hammer_and_Sic_'Em) | `239-balloon-guard` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-055 | [It's the Pits](https://www.mariowiki.com/It's_the_Pits) | `240-quadrant-trap` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-056 | [Just for Kicks](https://www.mariowiki.com/Just_for_Kicks) | `253-open-goal` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-057 | [Bumper Brawl](https://www.mariowiki.com/Bumper_Brawl) | `278-charge-ball-teams` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-059 | [Get Over It](https://www.mariowiki.com/Get_Over_It) | `241-roller-jump` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-060 | [Half the Battle](https://www.mariowiki.com/Half_the_Battle) | `232-crest-rendezvous` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-061 | [Net Worth](https://www.mariowiki.com/Net_Worth) | `233-river-net-sync` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -506,6 +519,7 @@
 | 2021-048 | [The Final Countdown](https://www.mariowiki.com/The_Final_Countdown) | `198-countdown-deck` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | `148-door-manor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-051 | [Goomba Spotting](https://www.mariowiki.com/Goomba_Spotting) | `273-stacked-critter-count` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-052 | [Flash Forward](https://www.mariowiki.com/Flash_Forward) | `276-photo-platform` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-053 | [Rapid River Race](https://www.mariowiki.com/Rapid_River_Race) | `149-rapid-hovercraft` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-054 | [Piranha's Pursuit](https://www.mariowiki.com/Piranha's_Pursuit) | `206-storm-skate` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-055 | [Tug o' War](https://www.mariowiki.com/Tug_o'_War) | `254-cliff-tug` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -542,6 +556,7 @@
 | 2021-087 | [Cashapult](https://www.mariowiki.com/Cashapult) | `175-sky-catapult` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-088 | [Paint Misbehavin'](https://www.mariowiki.com/Paint_Misbehavin') | `174-paint-robots` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-089 | [Winner or Dinner](https://www.mariowiki.com/Winner_or_Dinner) | `262-oasis-traps` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-090 | [Ticktock Hop](https://www.mariowiki.com/Ticktock_Hop) | `280-clock-hand-hop` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-091 | [Vine with Me](https://www.mariowiki.com/Vine_with_Me) | `160-vine-swing` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-092 | [Motor Rooter](https://www.mariowiki.com/Motor_Rooter) | `168-tunnel-racers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-093 | [Mass Meteor](https://www.mariowiki.com/Mass_Meteor) | `163-asteroid-float` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -552,6 +567,11 @@
 | 2021-098 | [Mario's Puzzle Party](https://www.mariowiki.com/Mario's_Puzzle_Party) | `263-pair-block-crush` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-099 | [Block Star](https://www.mariowiki.com/Block_Star) | `205-rising-star-blocks` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-100 | [Stick and Spin](https://www.mariowiki.com/Stick_and_Spin) | `204-orbit-five` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2024-008 | [Light-Wave Battle](https://www.mariowiki.com/Light-Wave_Battle) | `285-pulse-ring-duel` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2024-009 | [Thwomp the Difference](https://www.mariowiki.com/Thwomp_the_Difference) | `284-shutter-odd-one` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2024-026 | [Treasure Divers](https://www.mariowiki.com/Treasure_Divers) | `281-salvage-breath` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2024-037 | [Cage Catch](https://www.mariowiki.com/Cage_Catch) | `283-three-role-cage` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2024-047 | [Shadow Play](https://www.mariowiki.com/Shadow_Play) | `282-shadow-union` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 
 #### 下一批優先研究（規則已核對，影片未完成）
 
@@ -566,9 +586,6 @@
 
 | 來源 ID | 原版名稱 | 分類 |
 |---|---|---|
-| 2018-007 | [Senseless Census](https://www.mariowiki.com/Senseless_Census) | 四人對戰 |
-| 2018-029 | [Lightning Round](https://www.mariowiki.com/Lightning_Round) | 四人對戰 |
-| 2018-057 | [Bumper Brawl](https://www.mariowiki.com/Bumper_Brawl) | 團隊 |
 | 2018-071 | [Strike It Rich](https://www.mariowiki.com/Strike_It_Rich) | 節奏 |
 | 2018-072 | [Time to Shine](https://www.mariowiki.com/Time_to_Shine) | 節奏 |
 | 2018-074 | [All-Star Swingers](https://www.mariowiki.com/All-Star_Swingers) | 節奏 |
@@ -579,16 +596,12 @@
 | 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
 | 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
 | 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
-| 2021-052 | [Flash Forward](https://www.mariowiki.com/Flash_Forward) | 四人對戰 |
-| 2021-090 | [Ticktock Hop](https://www.mariowiki.com/Ticktock_Hop) | 雙人決鬥 |
 | 2024-001 | [Lumber Tumble](https://www.mariowiki.com/Lumber_Tumble) | 自由對戰 |
 | 2024-002 | [Big-Top Quiz](https://www.mariowiki.com/Big-Top_Quiz) | 自由對戰 |
 | 2024-003 | [Camera-Ready](https://www.mariowiki.com/Camera-Ready) | 自由對戰 |
 | 2024-004 | [Scare-ousel](https://www.mariowiki.com/Scare-ousel) | 自由對戰 |
 | 2024-006 | [Sandwiched](https://www.mariowiki.com/Sandwiched) | 自由對戰 |
 | 2024-007 | [Hot Cross Blocks](https://www.mariowiki.com/Hot_Cross_Blocks) | 自由對戰 |
-| 2024-008 | [Light-Wave Battle](https://www.mariowiki.com/Light-Wave_Battle) | 自由對戰 |
-| 2024-009 | [Thwomp the Difference](https://www.mariowiki.com/Thwomp_the_Difference) | 自由對戰 |
 | 2024-010 | [Cold Front](https://www.mariowiki.com/Cold_Front) | 自由對戰 |
 | 2024-011 | [Hot-Hot Hop](https://www.mariowiki.com/Hot-Hot_Hop) | 自由對戰 |
 | 2024-012 | [Domination](https://www.mariowiki.com/Domination) | 自由對戰 |
@@ -602,7 +615,6 @@
 | 2024-021 | [Pickax Dash](https://www.mariowiki.com/Pickax_Dash) | 自由對戰 |
 | 2024-022 | [Gate Key-pers](https://www.mariowiki.com/Gate_Key-pers) | 自由對戰 |
 | 2024-025 | [Treetop Treasure](https://www.mariowiki.com/Treetop_Treasure) | 自由對戰 |
-| 2024-026 | [Treasure Divers](https://www.mariowiki.com/Treasure_Divers) | 自由對戰 |
 | 2024-027 | [Platform Peril](https://www.mariowiki.com/Platform_Peril) | 自由對戰 |
 | 2024-028 | [Stamp Out!](https://www.mariowiki.com/Stamp_Out!) | 自由對戰 |
 | 2024-029 | [Trample-line](https://www.mariowiki.com/Trample-line) | 自由對戰 |
@@ -613,7 +625,6 @@
 | 2024-034 | [Arch Rivals](https://www.mariowiki.com/Arch_Rivals) | 一對三 |
 | 2024-035 | [On-Again, Off-Again](https://www.mariowiki.com/On-Again%2C_Off-Again) | 一對三 |
 | 2024-036 | [Broozer Bash](https://www.mariowiki.com/Broozer_Bash) | 一對三 |
-| 2024-037 | [Cage Catch](https://www.mariowiki.com/Cage_Catch) | 一對三 |
 | 2024-038 | [Income Stream](https://www.mariowiki.com/Income_Stream) | 一對三 |
 | 2024-039 | [Blame It on the Crane](https://www.mariowiki.com/Blame_It_on_the_Crane) | 一對三 |
 | 2024-040 | [Snow Brawl](https://www.mariowiki.com/Snow_Brawl) | 一對三 |
@@ -623,7 +634,6 @@
 | 2024-044 | [Prime Cut](https://www.mariowiki.com/Prime_Cut) | 二對二 |
 | 2024-045 | [Dorrie Pedal-Paddle](https://www.mariowiki.com/Dorrie_Pedal-Paddle) | 二對二 |
 | 2024-046 | [Robo Arm Wrestle](https://www.mariowiki.com/Robo_Arm_Wrestle) | 二對二 |
-| 2024-047 | [Shadow Play](https://www.mariowiki.com/Shadow_Play) | 二對二 |
 | 2024-048 | [Match Makers](https://www.mariowiki.com/Match_Makers) | 二對二 |
 | 2024-049 | [Defuse or Lose](https://www.mariowiki.com/Defuse_or_Lose) | 二對二 |
 | 2024-050 | [Jump the Gun](https://www.mariowiki.com/Jump_the_Gun) | 二對二 |
