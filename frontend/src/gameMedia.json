@@ -2566,5 +2566,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "196-tilt-reveal": {
+  "thumbnail": "🖼️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "197-tank-crossfire": {
+  "thumbnail": "🚜",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "198-countdown-deck": {
+  "thumbnail": "🔢",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "199-panel-archery": {
+  "thumbnail": "🏹",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "200-sand-vortex": {
+  "thumbnail": "🏜️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "201-searchlight-pool": {
+  "thumbnail": "🔦",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "202-goal-barrage": {
+  "thumbnail": "⚽",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "203-pogo-carousel": {
+  "thumbnail": "🌀",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "204-orbit-five": {
+  "thumbnail": "🟣",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "205-rising-star-blocks": {
+  "thumbnail": "⭐",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
