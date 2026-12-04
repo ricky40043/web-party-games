@@ -3240,6 +3240,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 163,
+      "gameId": "163-asteroid-float",
+      "name": "太空隕石漂流",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "二維慣性漂浮閃躲小行星，撞擊暈眩並推開隕石，抵達終點環勝",
+      "scaling": "2～8人同初始障礙與獨立碰撞狀態",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

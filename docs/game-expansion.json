@@ -2416,6 +2416,14 @@
       "research": "docs/game-research/2021-039.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-093",
+      "gameId": "163-asteroid-float",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-093.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
