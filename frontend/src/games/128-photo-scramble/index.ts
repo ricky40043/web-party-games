@@ -22,9 +22,10 @@ class Game extends ExpansionRound{
    this.cameras.push(cam)
    const light=mesh(this.field,new THREE.CircleGeometry(.68,32),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.75,side:THREE.DoubleSide}));light.rotation.x=-Math.PI/2;light.position.set(pos.x*.64,.135,pos.y*.64);this.lights.push(light)
   }
-  for(let k=0;k<12;k++){const a=k*Math.PI/6,x=Math.cos(a)*11,z=Math.sin(a)*11;cylinder(this.field,.19,1.9,0x936840,x,.9,z);ball(this.field,.85,0x38845b,x,2.1,z)}
+  for(let k=0;k<12;k++){const a=k*Math.PI/6,x=Math.cos(a)*11,z=Math.sin(a)*11;cylinder(this.field,.19,1.9,0x936840,x,.9,z);ball(this.field,.85,0x38845b,x,2.1,z);cylinder(this.field,.22,.18,0xf9dfae,x,.16,z)}
+  for(let k=0;k<16;k++){const a=k*Math.PI/8;const tile=box(this.field,.48,.025,.12,0xf4c989,Math.cos(a)*(RADIUS-.45),.14,Math.sin(a)*(RADIUS-.45));tile.rotation.y=-a}
   for(const p of this.ctx.players)this.character(p.id)
-  this.camPos.set(0,20,23);this.camLook.set(0,.7,0)
+  this.camPos.set(0,18,25);this.camLook.set(0,.7,0)
  }
  protected play(i:PlayerInput){
   if(i.inputType==='axis')this.logic.set(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))
@@ -35,7 +36,7 @@ class Game extends ExpansionRound{
  }
  protected simulate(dt:number,now:number){
   if(this.logic.step(dt,now)){
-   if(this.logic.phase==='photo'){this.ctx.audio.beep(880,.08,'triangle');for(const p of this.ctx.players)this.prompt(p.id,'拍照 +'+this.logic.players[p.id].photo+' 分',this.logic.players[p.id].score+' 分',true)}
+   if(this.logic.phase==='photo'){this.ctx.audio.beep(880,.08,'triangle');const pos=cameraPosition(this.logic.camera);this.particles.spawnSparks(pos.x*.83,2.1,pos.y*.83,0xfff2c5,10);for(const p of this.ctx.players)this.prompt(p.id,'拍照 +'+this.logic.players[p.id].photo+' 分',this.logic.players[p.id].score+' 分',true)}
    else if(this.logic.phase==='move'){this.ctx.audio.tick();for(const p of this.ctx.players)this.prompt(p.id,'搶到照片中央！',this.logic.players[p.id].score+' 分')}
   }
  }
