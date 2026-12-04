@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -277,7 +278,7 @@ class MemoryLights implements MiniGame {
       }
       this.animHold.delete(id)
       this.ctx.sendToPlayers(
-        { prompt: `過關！${elapsed.toFixed(1)} 秒，等其他人…`, locked: true, score: `紀錄 ${this.logic.length} 個` },
+        { prompt: `過關！${realSeconds(elapsed, this.ctx.timeScale).toFixed(1)} 秒，等其他人…`, locked: true, score: `紀錄 ${this.logic.length} 個` },
         [id],
       )
     }
@@ -459,7 +460,7 @@ class MemoryLights implements MiniGame {
     // 3. 右上存活人數／作答倒數膠囊（y = 92 >= 86）
     const rightText =
       this.phase === 'input'
-        ? `⏱ ${Math.max(0, this.inputDuration - (this.now - this.inputStartGameTime)).toFixed(1)}s  存活 ${this.logic.alive.size}/${this.ctx.players.length}`
+        ? `⏱ ${realSeconds(Math.max(0, this.inputDuration - (this.now - this.inputStartGameTime)), this.ctx.timeScale).toFixed(1)}s  存活 ${this.logic.alive.size}/${this.ctx.players.length}`
         : `存活 ${this.logic.alive.size} / ${this.ctx.players.length} 人`
     draw.roundRect(g, width - 356, 92, 320, 62, 31, 'rgba(15, 23, 42, 0.82)', '#c084fc', 3.5)
     draw.text(g, rightText, width - 196, 124, 24, '#fde047')

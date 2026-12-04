@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, type PhoneVisual, visibleCards } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -466,7 +467,7 @@ class FlipMatch implements MiniGame {
 
       const remain = L.phase === 'miss' ? 0 : L.turnRemaining(this.now)
       const ratio = Math.max(0, Math.min(1, remain / TURN_TIME))
-      const tip = L.phase === 'miss' ? '沒配到！' : L.flipped.length === 1 ? '再翻一張…' : `翻兩張（${Math.ceil(remain)}s）`
+      const tip = L.phase === 'miss' ? '沒配到！' : L.flipped.length === 1 ? '再翻一張…' : `翻兩張（${Math.ceil(realSeconds(remain, this.ctx.timeScale))}s）`
 
       draw.text(g, `輪到 ${cur.name.slice(0, 6)}`, boxX + 64, boxY + 29, 25, '#ffffff', 'left')
       draw.text(g, tip, boxX + boxW - 24, boxY + 29, 23, L.phase === 'miss' ? '#fca5a5' : '#fde047', 'right')

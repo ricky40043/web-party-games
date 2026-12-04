@@ -32,7 +32,7 @@ function fakeGame(make: (ctx: GameContext, calls: string[]) => Partial<MiniGame>
   return { def, calls, ctx: () => ctxRef! }
 }
 
-function makeRuntime(def: ResolvedGame, onResult = vi.fn()) {
+function makeRuntime(def: ResolvedGame, onResult = vi.fn(), timeScale = 1) {
   const frames = new Map<number, FrameRequestCallback>()
   let id = 0
   const stage = document.createElement('div')
@@ -40,6 +40,7 @@ function makeRuntime(def: ResolvedGame, onResult = vi.fn()) {
     game: def,
     roundId: 'round-1',
     practice: false,
+    timeScale,
     players: [{ id: 'p1', name: 'A', avatar: '', color: 'red', hex: '#f00', character: 'cat', emoji: '🐱' }],
     stage,
     sendToPlayers: vi.fn(),
@@ -159,6 +160,33 @@ describe('GameRuntime', () => {
     expect(c.inputTime(input({ timestamp: 1000, serverTs: 1040 }))).toBe(1000)
     expect(c.inputTime(input({ timestamp: 5000, serverTs: 1040 }))).toBe(1040) // 未來
     expect(c.inputTime(input({ timestamp: 0, serverTs: 5000 }))).toBe(5000) // 落後太多
+    rt.destroy()
+  })
+})
+
+describe('GameRuntime 時間倍率', () => {
+  it.each([.5, 1, 2])('倍率 %s：同一遊戲邏輯 5 秒、實際 5×倍率秒，暫停不前進', async scale => {
+    const fired: number[] = []
+    const updates: number[] = []
+    const { def, ctx } = fakeGame(c => ({
+      start: () => void c.after(5, () => fired.push(c.gameTime())),
+      update: dt => updates.push(dt),
+    }))
+    const { rt } = makeRuntime(def, vi.fn(), scale)
+    await rt.init()
+    rt.start()
+    expect(ctx().duration).toBe(5)
+    expect(ctx().timeScale).toBe(scale)
+    rt.step(4 * scale)
+    expect(ctx().gameTime()).toBeCloseTo(4)
+    expect(fired).toHaveLength(0)
+    rt.pause()
+    rt.step(99)
+    expect(ctx().gameTime()).toBeCloseTo(4)
+    rt.resume()
+    rt.step(scale)
+    expect(fired).toEqual([5])
+    expect(updates.slice(-2)).toEqual([4, 1])
     rt.destroy()
   })
 })

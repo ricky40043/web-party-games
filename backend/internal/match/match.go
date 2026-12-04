@@ -4,6 +4,7 @@ package match
 
 import (
 	"errors"
+	"math"
 	"time"
 
 	"party-games/internal/scoring"
@@ -63,7 +64,8 @@ type Round struct {
 	Practice    bool     `json:"practice"`
 	Phase       Phase    `json:"phase"`
 	Roster      []string `json:"roster"`
-	Duration    int      `json:"duration"`
+	Duration    float64  `json:"duration"`
+	TimeScale   float64  `json:"timeScale"`
 	StartsAt    int64    `json:"startsAt,omitempty"` // 伺服器毫秒：倒數結束、開始遊玩的時間
 	EndsAt      int64    `json:"endsAt,omitempty"`   // 伺服器毫秒：截止時間（含寬限）
 	PausedAt    int64    `json:"pausedAt,omitempty"`
@@ -153,6 +155,14 @@ func ms(t time.Time) int64 { return t.UnixMilli() }
 
 // Begin 房主按開始（或試玩）：產生新的 roundId，進入倒數
 func (m *Match) Begin(practice bool, roster []string, duration int, now time.Time) (*Round, error) {
+	return m.BeginScaled(practice, roster, duration, 1, now)
+}
+
+// BeginScaled 鎖定本回合時間倍率，duration 仍為目錄預設秒數。
+func (m *Match) BeginScaled(practice bool, roster []string, duration int, scale float64, now time.Time) (*Round, error) {
+	if !(scale >= 0.5 && scale <= 2) {
+		return nil, errors.New("遊戲時間倍率必須介於 0.5 到 2")
+	}
 	if m.Finished {
 		return nil, ErrFinished
 	}
@@ -168,7 +178,8 @@ func (m *Match) Begin(practice bool, roster []string, duration int, now time.Tim
 		r.inRoster[id] = true
 	}
 	r.lastSeq = make(map[string]int64, len(roster))
-	r.Duration = duration
+	r.TimeScale = scale
+	r.Duration = float64(duration) * scale
 	r.Phase = PhaseCountdown
 	r.StartsAt = ms(now.Add(m.Timing.Countdown))
 	r.EndsAt = 0
@@ -184,7 +195,7 @@ func (m *Match) StartPlaying(roundID string, now time.Time) bool {
 		return false
 	}
 	r.Phase = PhasePlaying
-	r.EndsAt = ms(now.Add(time.Duration(r.Duration)*time.Second + m.Timing.Grace))
+	r.EndsAt = ms(now.Add(time.Duration(math.Round(r.Duration*1000))*time.Millisecond + m.Timing.Grace))
 	return true
 }
 

@@ -167,3 +167,37 @@ func TestAbortAndSkip(t *testing.T) {
 		t.Fatal("作廢回合不計分")
 	}
 }
+
+func TestScaledRoundDeadline(t *testing.T) {
+	for _, tc := range []struct {
+		scale    float64
+		duration float64
+	}{
+		{0.5, 2.5},
+		{1, 5},
+		{2, 10},
+	} {
+		m := New([]string{"g1"}, []string{"a", "b"}, DefaultTiming())
+		r, err := m.BeginScaled(false, []string{"a", "b"}, 5, tc.scale, t0)
+		if err != nil || r.Duration != tc.duration || r.TimeScale != tc.scale {
+			t.Fatalf("倍率 %v：回合時間錯誤 %+v %v", tc.scale, r, err)
+		}
+		start := t0.Add(3 * time.Second)
+		if !m.StartPlaying(r.RoundID, start) {
+			t.Fatal("開始失敗")
+		}
+		want := start.Add(time.Duration(tc.duration*1000)*time.Millisecond + m.Timing.Grace).UnixMilli()
+		if r.EndsAt != want {
+			t.Fatalf("倍率 %v：deadline=%d want=%d", tc.scale, r.EndsAt, want)
+		}
+	}
+}
+
+func TestRejectInvalidTimeScale(t *testing.T) {
+	for _, scale := range []float64{0, -1, 0.49, 2.01, 99} {
+		m := New([]string{"g1"}, []string{"a", "b"}, DefaultTiming())
+		if _, err := m.BeginScaled(false, []string{"a", "b"}, 5, scale, t0); err == nil || m.Round.Phase != PhaseInstructions {
+			t.Fatalf("不合法倍率 %v 不可開始", scale)
+		}
+	}
+}

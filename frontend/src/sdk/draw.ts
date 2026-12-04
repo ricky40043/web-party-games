@@ -3,6 +3,7 @@
  * 美術全部程式自己畫，不使用外部圖片。
  */
 import type { RosterPlayer } from './types'
+import { realSeconds } from './time-scale'
 
 export const W = 1920
 export const H = 1080
@@ -76,9 +77,10 @@ export function avatar(g: CanvasRenderingContext2D, p: RosterPlayer, x: number, 
 /** 頂部倒數條 */
 export function timerBar(g: CanvasRenderingContext2D, remaining: number, total: number) {
   const ratio = Math.max(0, Math.min(1, remaining / total))
+  const realRemaining = realSeconds(remaining, Number(g.canvas?.dataset?.gameTimeScale))
   roundRect(g, 660, 24, 600, 44, 22, 'rgba(0,0,0,0.35)')
-  roundRect(g, 664, 28, Math.max(36, 592 * ratio), 36, 18, remaining < 5 ? palette.red : palette.gold)
-  text(g, `${Math.ceil(Math.max(0, remaining))}`, 960, 47, 32, '#2a1a00')
+  roundRect(g, 664, 28, Math.max(36, 592 * ratio), 36, 18, realRemaining < 5 ? palette.red : palette.gold)
+  text(g, `${Math.ceil(Math.max(0, realRemaining))}`, 960, 47, 32, '#2a1a00')
 }
 
 /** 依人數把畫面切成 n 條水平車道，回傳每條的 y 中心與高度 */

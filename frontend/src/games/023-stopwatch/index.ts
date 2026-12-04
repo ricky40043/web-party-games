@@ -1,3 +1,4 @@
+import { realSeconds, formatSeconds } from '@/sdk/time-scale'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -138,8 +139,8 @@ class Stopwatch implements MiniGame {
     const L = this.logic
     const e = L.entries.get(id)![L.round]
     return {
-      prompt: `第 ${L.round + 1} 輪：${describeDiff(e)}`,
-      score: `累計誤差 ${L.total(id).toFixed(2)} 秒`,
+      prompt: `第 ${L.round + 1} 輪：${describeDiff(e, this.ctx.timeScale)}`,
+      score: `累計誤差 ${realSeconds(L.total(id), this.ctx.timeScale).toFixed(2)} 秒`,
       locked: true,
     }
   }
@@ -191,11 +192,11 @@ class Stopwatch implements MiniGame {
         this.scene3d.setDeskState(p.id, 'idle')
         this.scene3d.stage.chars.get(p.id)?.setAnimation('idle', 1)
       })
-      this.broadcast({ prompt: `第 ${n} 輪：目標 ${L.target} 秒，準備…`, locked: true })
+      this.broadcast({ prompt: `第 ${n} 輪：目標 ${formatSeconds(realSeconds(L.target, this.ctx.timeScale))} 秒，準備…`, locked: true })
     } else if (L.phase === 'run') {
       this.lastTickSec = -1
       this.ctx.audio.beep(880, 0.12, 'square', 0.2)
-      this.broadcast({ prompt: `第 ${n} 輪計時開始！心中數到 ${L.target} 秒按下`, locked: false })
+      this.broadcast({ prompt: `第 ${n} 輪計時開始！心中數到 ${formatSeconds(realSeconds(L.target, this.ctx.timeScale))} 秒按下`, locked: false })
     } else if (L.phase === 'reveal') {
       this.ctx.audio.success()
       this.applyRevealVisuals(true)
@@ -352,6 +353,7 @@ class Stopwatch implements MiniGame {
       phase: L.phase,
       round: L.round,
       target: L.targets[L.round] ?? L.target ?? 0,
+      timeScale: this.ctx.timeScale,
       elapsed,
       revealProgress,
       players: this.ctx.players,
@@ -378,7 +380,7 @@ class Stopwatch implements MiniGame {
         for (let r = 0; r < completedRounds; r++) {
           sum += list[r]?.error ?? MISS
         }
-        const rounded = Math.round(sum * 100) / 100
+        const rounded = Math.round(realSeconds(sum, this.ctx.timeScale) * 100) / 100
         scores[p.id] = rounded
         details[p.id] = `${rounded.toFixed(2)}s`
       }
@@ -404,7 +406,7 @@ class Stopwatch implements MiniGame {
     // 2. 左上補充膠囊（y = 92 >= 86，確保不與主持人工具列重疊）
     const L = this.logic
     const roundText = L.phase === 'done' ? '全部結束' : `第 ${L.round + 1}/${ROUNDS} 輪`
-    const targetVal = (L.targets[L.round] ?? L.target ?? 0).toFixed(1)
+    const targetVal = realSeconds(L.targets[L.round] ?? L.target ?? 0, this.ctx.timeScale).toFixed(1)
     draw.roundRect(g, 36, 92, 410, 56, 28, 'rgba(15, 23, 42, 0.82)', '#facc15', 3.5)
     draw.text(g, `⏱️ ${roundText} ・ 目標 ${targetVal} 秒`, 241, 121, 26, '#fde047')
 
@@ -427,7 +429,9 @@ class Stopwatch implements MiniGame {
   getResult() {
     if (this.podiumStartAt === null) return null
     if (this.now - this.podiumStartAt < PODIUM_SEC) return null
-    return { scores: this.logic.scores(), lowerIsBetter: true, details: this.logic.details() }
+    const scores = Object.fromEntries(Object.entries(this.logic.scores()).map(([id, score]) => [id, realSeconds(score, this.ctx.timeScale)]))
+    const details = Object.fromEntries(Object.entries(scores).map(([id, score]) => [id, `總誤差 ${score.toFixed(2)} 秒`]))
+    return { scores, lowerIsBetter: true, details }
   }
 
   destroy() {

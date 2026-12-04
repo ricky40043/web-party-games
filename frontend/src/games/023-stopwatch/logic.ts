@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 /**
  * 023 盲停碼錶：純規則，不碰畫面。所有時間都是遊戲秒。
  * 每輪流程：intro（顯示目標秒數）→ run（碼錶開始跑，VISIBLE 秒後隱藏）→ reveal（公布每人誤差）
@@ -152,8 +153,8 @@ export class StopwatchLogic {
 }
 
 /** 顯示用：「早 0.32 秒」「晚 1.05 秒」「沒按」 */
-export function describeDiff(e: RoundEntry | undefined) {
-  if (!e || e.diff === null) return `沒按（+${MISS} 秒）`
+export function describeDiff(e: RoundEntry | undefined, scale = 1) {
+  if (!e || e.diff === null) return `沒按（+${realSeconds(MISS, scale)} 秒）`
   if (e.diff === 0) return '分毫不差！'
-  return `${e.diff < 0 ? '早' : '晚'} ${Math.abs(e.diff).toFixed(2)} 秒`
+  return `${e.diff < 0 ? '早' : '晚'} ${realSeconds(Math.abs(e.diff), scale).toFixed(2)} 秒`
 }

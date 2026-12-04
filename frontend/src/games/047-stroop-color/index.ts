@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -119,7 +120,7 @@ function updateStroopNeon(neon: StroopNeon, t: number, isReverse: boolean) {
 /** 實際遊戲與賽前截圖共用同一個 LED 畫面繪製函式。 */
 function renderStroopScreen(
   stage: three.ShowStageRefs, q: Question | null, phase: Phase, now: number,
-  phaseAt: number, answerMs: number, answerCount: number, playerCount: number,
+  phaseAt: number, answerMs: number, answerCount: number, playerCount: number, timeScale = 1,
 ) {
   const g = stage.screenCtx
   if (!g) return
@@ -232,7 +233,7 @@ function renderStroopScreen(
     )
     draw.text(
       g,
-      `剩 ${Math.ceil(left)} 秒・已作答 ${answerCount} / ${playerCount} 人`,
+      `剩 ${Math.max(0, realSeconds(left, timeScale)).toFixed(1)} 秒・已作答 ${answerCount} / ${playerCount} 人`,
       W / 2,
       662,
       36,
@@ -638,7 +639,7 @@ return {kind:'text',title:q.reverse?'選文字意思':'選字體顏色',text:COL
 
   private renderScreen() {
     this.engine.canvas.dataset.previewStage = this.phase === 'ask' || this.phase === 'reveal' ? (this.logic.question?.reverse ? '2' : '1') : 'transition'
-    renderStroopScreen(this.stage, this.logic.question, this.phase, this.now, this.phaseAt, this.answerMs, this.logic.answers.size, this.ctx.players.length)
+    renderStroopScreen(this.stage, this.logic.question, this.phase, this.now, this.phaseAt, this.answerMs, this.logic.answers.size, this.ctx.players.length, this.ctx.timeScale)
   }
 
   private currentRanks(): three.RankItem[] {
@@ -746,7 +747,7 @@ export default defineGame({
   instructions: [
     '大螢幕的字會用「別的顏色」寫，例如用藍色寫「紅」',
     '第 1 階段（前 6 題）選字體顏色，第 2 階段（後 6 題）選文字意思',
-    `手機按鈕看文字、不看底色；每題由房主設定 3～5 秒，答對 100～40 分，答錯扣 ${-WRONG_PENALTY} 分`,
+    `手機按鈕看文字、不看底色；每題預設 5 秒（房主可調 0.5～2 倍），答對 100～40 分，答錯扣 ${-WRONG_PENALTY} 分`,
   ],
   controller: { type: 'multi-button', buttons: [], columns: 2 },
   scoring: { unit: '分' },

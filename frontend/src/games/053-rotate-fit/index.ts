@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -433,7 +434,7 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
         L.phase === 'playing'
           ? ROUND_TIME - (this.now - L.phaseStart)
           : REVEAL_TIME - (this.now - L.phaseStart)
-      const roundLabel = L.phase === 'playing' ? `本題剩 ${Math.max(0, Math.ceil(left))} 秒` : '下一題…'
+      const roundLabel = L.phase === 'playing' ? `本題剩 ${Math.max(0, Math.ceil(realSeconds(left, this.ctx.timeScale)))} 秒` : '下一題…'
       draw.roundRect(g, 612, 20, 210, 68, 34, 'rgba(15, 23, 42, 0.8)', '#38bdf8', 3.5)
       draw.text(g, roundLabel, 717, 55, 28, '#fde047')
 

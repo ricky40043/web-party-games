@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
@@ -226,7 +227,7 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
     this.hitUntil.set(id, this.now + 0.72)
 
     this.ctx.audio.fail()
-    this.ctx.sendToPlayers({ prompt: `❌ ${cellLabel(cell)} 不對，鎖定 ${WRONG_LOCK} 秒`, locked: true }, [id])
+    this.ctx.sendToPlayers({ prompt: `❌ ${cellLabel(cell)} 不對，鎖定 ${realSeconds(WRONG_LOCK, this.ctx.timeScale)} 秒`, locked: true }, [id])
 
     this.setDeskLight(id, 0xfca5a5, 0xef4444, 1.55)
     ch?.setAnimation('hit', 1.15)
@@ -363,8 +364,8 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
       round: L.round,
       totalRounds: ROUNDS,
       puzzle: L.puzzle,
-      timeLeft,
-      roundTime: ROUND_TIME,
+      timeLeft: realSeconds(timeLeft, this.ctx.timeScale),
+      roundTime: realSeconds(ROUND_TIME, this.ctx.timeScale),
       now: this.now,
       ambientTime,
       players: this.ctx.players,
@@ -435,7 +436,7 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
       ? '🎨 畫廊開場'
       : L.phase === 'reveal'
         ? `✨ 答案：${cellLabel(L.puzzle.answer)}`
-        : `⏱ 本題剩 ${Math.max(0, Math.ceil(phaseLeft))} 秒`
+        : `⏱ 本題剩 ${Math.max(0, Math.ceil(realSeconds(phaseLeft, this.ctx.timeScale)))} 秒`
     const rightBorder = L.phase === 'reveal' ? '#fb7185' : phaseLeft < 3 && this.started ? '#f87171' : '#38bdf8'
     draw.roundRect(g, width - 296, 86, 260, 48, 24, 'rgba(15, 23, 42, 0.82)', rightBorder, 3)
     draw.text(g, rightText, width - 166, 111, 24, L.phase === 'reveal' ? '#fda4af' : '#ffffff', 'center', 900)

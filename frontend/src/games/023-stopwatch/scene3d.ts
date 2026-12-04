@@ -1,3 +1,4 @@
+import { realSeconds } from '@/sdk/time-scale'
 import * as THREE from 'three'
 import { draw, three, type RosterPlayer } from '@/sdk'
 import { describeDiff, MISS, ROUNDS, VISIBLE, type Phase, type RoundEntry } from './logic'
@@ -8,6 +9,7 @@ export interface ScreenRenderState {
   phase: Phase
   round: number
   target: number
+  timeScale?: number
   elapsed: number
   revealProgress: number // 0..1，用於揭曉時依序拉開名次與秒數
   players: RosterPlayer[]
@@ -402,7 +404,7 @@ export class StopwatchScene3D {
 
     draw.roundRect(g, W - 454, 36, 410, 74, 22, 'rgba(15, 23, 42, 0.88)', '#facc15', 4)
     draw.text(g, '🎯 目標', W - 372, 74, 32, '#fde047')
-    draw.text(g, `${(st.target ?? 0).toFixed(1)} 秒`, W - 180, 74, 46, '#ffffff')
+    draw.text(g, `${realSeconds(st.target ?? 0, st.timeScale).toFixed(1)} 秒`, W - 180, 74, 46, '#ffffff')
 
     // 3. 中央主要區域：依階段呈現
     if (st.phase === 'reveal' || st.phase === 'done') {
@@ -428,14 +430,14 @@ export class StopwatchScene3D {
 
     // 頂部小標記
     const statusText = !isRun
-      ? `準備開始！心中默數到 ${st.target.toFixed(1)} 秒`
+      ? `準備開始！心中默數到 ${realSeconds(st.target, st.timeScale).toFixed(1)} 秒`
       : isBlind
         ? '🫣 碼錶已隱藏・心中默數！'
-        : `👀 仔細看節奏！${Math.max(0, VISIBLE - st.elapsed).toFixed(1)} 秒後蓋上簾幕`
+        : `👀 仔細看節奏！${realSeconds(Math.max(0, VISIBLE - st.elapsed), st.timeScale).toFixed(1)} 秒後蓋上簾幕`
     draw.text(g, statusText, W / 2, boxY + 46, 32, isBlind ? '#e879f9' : '#fde047')
 
     // 超大七段數字碼錶
-    const timeStr = !isRun ? '00.00' : isBlind ? '??.??' : st.elapsed.toFixed(2).padStart(5, '0')
+    const timeStr = !isRun ? '00.00' : isBlind ? '??.??' : realSeconds(st.elapsed, st.timeScale).toFixed(2).padStart(5, '0')
     drawSevenSegmentTime(g, timeStr, W / 2, boxY + 174, 118, isBlind ? '#64748b' : '#4ade80')
 
     // 若進入盲測期：繪製神秘密碼簾幕降下動畫
@@ -476,7 +478,7 @@ export class StopwatchScene3D {
         g.translate(W / 2, cY + cH / 2)
         g.scale(pulse, pulse)
         draw.text(g, '🫣 心中默數…', 0, -14, 58, '#fde047')
-        draw.text(g, `感覺到了 ${st.target.toFixed(1)} 秒就立刻按停！`, 0, 44, 30, '#e0e7ff')
+        draw.text(g, `感覺到了 ${realSeconds(st.target, st.timeScale).toFixed(1)} 秒就立刻按停！`, 0, 44, 30, '#e0e7ff')
         g.restore()
       }
       g.restore()
@@ -584,10 +586,10 @@ export class StopwatchScene3D {
       }
 
       if (isMiss) {
-        draw.text(g, `沒按 (+${MISS}.00s)`, x + cellW - 24, midY, cols === 2 ? 24 : 28, '#fca5a5', 'right')
+        draw.text(g, `沒按 (+${realSeconds(MISS, st.timeScale).toFixed(2)}s)`, x + cellW - 24, midY, cols === 2 ? 24 : 28, '#fca5a5', 'right')
       } else {
-        const actualSec = Math.max(0, st.target + item.e!.diff!)
-        const ms = Math.round(Math.abs(item.e!.diff!) * 1000)
+        const actualSec = realSeconds(Math.max(0, st.target + item.e!.diff!), st.timeScale)
+        const ms = Math.round(realSeconds(Math.abs(item.e!.diff!), st.timeScale) * 1000)
         const sign = item.e!.diff! === 0 ? '±' : item.e!.diff! < 0 ? '-' : '+'
         const errColor = item.err < 0.3 ? '#4ade80' : item.err < 0.8 ? '#fde047' : '#fb923c'
         draw.text(
@@ -599,7 +601,7 @@ export class StopwatchScene3D {
           '#e0f2fe',
           'right',
         )
-        const diffLabel = cols === 2 ? `${sign}${ms}ms` : `${describeDiff(item.e)} (${sign}${ms}ms)`
+        const diffLabel = cols === 2 ? `${sign}${ms}ms` : `${describeDiff(item.e, st.timeScale)} (${sign}${ms}ms)`
         draw.text(g, diffLabel, x + cellW - 22, midY, cols === 2 ? 24 : 26, errColor, 'right')
       }
     })
