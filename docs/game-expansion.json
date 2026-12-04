@@ -3080,6 +3080,86 @@
       "research": "docs/game-research/2018-067.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-017",
+      "gameId": "246-forked-corridor",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-017.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-035",
+      "gameId": "247-suction-darts",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-035.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-046",
+      "gameId": "248-canopy-fruit",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-046.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-068",
+      "gameId": "249-crystal-switches",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-068.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-079",
+      "gameId": "250-tablecloth-pull",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-079.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-080",
+      "gameId": "251-marching-baton",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-080.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-036",
+      "gameId": "252-scoop-tower",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-036.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-056",
+      "gameId": "253-open-goal",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-056.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-055",
+      "gameId": "254-cliff-tug",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-055.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-064",
+      "gameId": "255-towed-river",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-064.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

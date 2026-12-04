@@ -1,5 +1,5 @@
 {
-  "method": "同源TS移除型別後執行JS斷言",
+  "method": "前一執行讀回提交後移除TS標註並執行JS斷言，61/61通過；非完整Vitest",
   "results": [
     {
       "id": "246-forked-corridor",
@@ -258,6 +258,10 @@
         },
         {
           "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "rocking does not count",
           "pass": true
         }
       ]

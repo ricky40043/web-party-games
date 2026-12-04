@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **245** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **255** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -99,7 +99,7 @@
 | 160 | `160-vine-swing` | 叢林藤蔓飛躍 | 按鍵 | 單鍵 | 45 | 觀察藤蔓擺盪相位，跳往下一藤蔓，精準跳躍可跨越，失敗退回 | 2～8人相同10段藤蔓獨立路線 | 🚧 開發中 |
 | 189 | `189-coin-roulette` | 金幣輪盤重踏 | 反應 | 單鍵 | 20 | 單鍵第一次跳、空中再次按重踏；輪盤每0.2秒輪替0/1/3/5幣及炸彈，重踏鎖定當下值；落地冷卻，20秒最高累積分勝。 | 2～8人獨立輪盤與跳躍 | 🚧 開發中 |
 
-## P1：觸控、傾斜、益智類（22/34）
+## P1：觸控、傾斜、益智類（22/38）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -137,6 +137,10 @@
 | 217 | `217-missing-mascot` | 失蹤公仔觀察賽 | 益智 | 搖桿 | 36 | 每輪12秒，前5秒輪播八款原創公仔中的七款，之後從八款中找未出現的一款，選擇後鎖定；依速度5/3/2/1分。 | 共享公仔展示，各自選答案 | 🚧 開發中 |
 | 226 | `226-pole-grip` | 攀桿握放競速 | 反應 | 搖桿 | 30 | 搖桿向上回到預備、向下且按抓握才上升一步；必須交替回位，不能原地連打；20步登頂，時間到依高度。 | 各自攀桿、共同20步目標 | 🚧 開發中 |
 | 227 | `227-rainbow-pump` | 彩虹水柱養花 | 反應 | 搖桿 | 35 | 搖桿上下控制水柱仰角0–1，按鍵抽水；角度須落在隨花成長逐步提高的範圍，18次正確澆水盛開；錯誤不計。 | 平行花盆、相同仰角成長曲線 | 🚧 開發中 |
+| 246 | `246-forked-corridor` | 暗道岔路追逃 | 生存 | 搖桿 | 40 | 每4秒出現一組未知岔路，玩家左右選線；進入障礙線減速並縮短追兵距離，另一線恢復距離；被追上淘汰，限時存活勝。 | 各自計分，共用相同機會 | 🚧 開發中 |
+| 250 | `250-tablecloth-pull` | 餐桌抽布節奏 | 節奏 | 搖桿 | 36 | 每3秒一張桌布，按鍵在目標節拍附近觸發抽布；早晚0.28秒內1分、0.11秒內3分，超出則落杯；每輪一次。 | 各自計分，共用相同機會 | 🚧 開發中 |
+| 251 | `251-marching-baton` | 儀隊起停節拍 | 節奏 | 搖桿 | 36 | 七段4秒節拍，每段起步、行進、停步時依提示上下交替揮棒；末8秒左右交替揮棒；按鍵配合搖桿方向，完美3分、稍偏1分。 | 各自計分，共用相同機會 | 🚧 開發中 |
+| 252 | `252-scoop-tower` | 冰淇淋接球高塔 | 收集 | 搖桿 | 30 | 共享廣場，落點陰影提前0.9秒顯示，接球後堆高並增加慣性與減速；最多球者勝。 | 各自計分，共用相同機會 | 🚧 開發中 |
 
 ## P2：角色移動、競速、碰撞及生存類（24/50）
 
@@ -193,7 +197,7 @@
 | 228 | `228-tunnel-gliders` | 隧道飛翼生存 | 競速 | 搖桿 | 30 | 共享立體隧道，搖桿控制水平垂直位置；相同波次的漂浮障礙逐步接近，第三次命中淘汰；限時存活並列，淘汰依時間。 | 共享相同障礙波次，獨立生命 | 🚧 開發中 |
 | 229 | `229-slippery-crossing` | 果皮岔路競走 | 競速 | 搖桿 | 35 | 獨立相同10×10場地，玩家從下方走向中央終點，果皮位置相同，接觸後暈眩1秒且該果皮移除；先到終點勝，未完成按距離。 | 獨立等比例場地、同樣果皮 | 🚧 開發中 |
 
-## P3：團隊、非對稱對戰、魔王及複合類（30/86）
+## P3：團隊、非對稱對戰、魔王及複合類（30/92）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -283,6 +287,12 @@
 | 243 | `243-firework-relay` | 窄道煙火接力 | 團隊 | 搖桿 | 60 | 依人數輪替四段路線，持有煙火者控制前進；窄道中心曲線變化，跌落回段首並暫停；各段終點自動交棒，全隊送達。 | 2～8人共用目標與場地，合作完成 | 🚧 開發中 |
 | 244 | `244-fan-balloon-route` | 風扇氣球航線 | 團隊 | 搖桿 | 45 | 三輪15秒，主氣球由左至右移動，玩家在不同風扇站按鍵產生上升氣流，依站位及按鍵時機調整高度；碰小氣球得1或3分，三輪共享已破清單。 | 2～8人共用目標與場地，合作完成 | 🚧 開發中 |
 | 245 | `245-crystal-cart` | 水晶礦車合力搬運 | 團隊 | 搖桿 | 45 | 全員搖桿向量平均決定共享礦車移動，礦道兩側伸縮機械鉗定期出現，碰撞令全隊停頓；送到終點或依進度評分。 | 2～8人共用目標與場地，合作完成 | 🚧 開發中 |
+| 247 | `247-suction-darts` | 吸盤飛鏢圍捕 | 非對稱 | 搖桿 | 30 | 單人移動膠囊，其他人移動準心，按鍵投射，0.6秒後命中判定；未中留下阻礙，三次命中或鏢耗盡結算。 | 依人數分隊與正規化計分 | 🚧 開發中 |
+| 248 | `248-canopy-fruit` | 雙層樹冠接果 | 團隊 | 搖桿 | 30 | 各隊玩家分配上下層，左右移動接同一批落果；上層優先、漏接落下層；刺球暈眩1.5秒；定期交換層位平衡奇數人數。 | 依人數分隊與正規化計分 | 🚧 開發中 |
+| 249 | `249-crystal-switches` | 水晶開關搬運 | 團隊 | 搖桿 | 60 | 九枚水晶分散在三區；兩側閘門須隊友站在對應踏板才可進入，拾取後可退出，送回中央得分；全員合力九枚結束。 | 2～8人共享目標 | 🚧 開發中 |
+| 253 | `253-open-goal` | 無門將足球賽 | 團隊 | 搖桿 | 60 | 共享球場，自動近球控球，按鍵射門或近身搶球；球進入對方球門得分、重置，時間到比較進球。 | 依人數分隊與正規化計分 | 🚧 開發中 |
+| 254 | `254-cliff-tug` | 峽谷一對多拔河 | 非對稱 | 搖桿 | 20 | 搖桿完整轉圈累積拉力，單人與隊伍平均圈速對抗；繩索越界即勝，時間到未越界平手。 | 依人數分隊與正規化計分 | 🚧 開發中 |
+| 255 | `255-towed-river` | 牽引河道淘金 | 非對稱 | 搖桿 | 30 | 河面物品先經領船，再依序經拖曳船，搖桿左右移動，撞木頭短暈；隊伍與單人比較正規化得分。 | 依人數分隊與正規化計分 | 🚧 開發中 |
 
 ## 擴充計畫：三版 292 個主要候選項目
 
@@ -349,7 +359,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **133** 筆新增模組映射；剩餘 **150** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **143** 筆新增模組映射；剩餘 **140** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -387,6 +397,7 @@
 | 2018-014 | [Fuzzy Flight School](https://www.mariowiki.com/Fuzzy_Flight_School) | `228-tunnel-gliders` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-015 | [Soak or Croak](https://www.mariowiki.com/Soak_or_Croak) | `181-fountain-duel` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-016 | [Looking for Love](https://www.mariowiki.com/Looking_for_Love) | `182-heart-compass` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-017 | [Croozin' for a Broozin'](https://www.mariowiki.com/Croozin'_for_a_Broozin') | `246-forked-corridor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-018 | [Trip Navigator](https://www.mariowiki.com/Trip_Navigator) | `229-slippery-crossing` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-019 | [Look Sharp](https://www.mariowiki.com/Look_Sharp) | `216-lens-focus` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-020 | [Absent Minded](https://www.mariowiki.com/Absent_Minded) | `217-missing-mascot` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -401,6 +412,7 @@
 | 2018-032 | [Off the Chain](https://www.mariowiki.com/Off_the_Chain) | `230-clockwork-bull` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-033 | [Dust Buddies](https://www.mariowiki.com/Dust_Buddies) | `191-vacuum-hoses` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-034 | [Sign, Steal, Deliver](https://www.mariowiki.com/Sign%2C_Steal%2C_Deliver) | `192-drone-parcels` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-035 | [Dart Gallery](https://www.mariowiki.com/Dart_Gallery) | `247-suction-darts` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-036 | [Block and Load](https://www.mariowiki.com/Block_and_Load) | `193-cannon-towers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-037 | [Drop Shot](https://www.mariowiki.com/Drop_Shot) | `225-fence-racket` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-038 | [Bopping Spree](https://www.mariowiki.com/Bopping_Spree) | `194-glow-ring` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -410,6 +422,7 @@
 | 2018-042 | [Tall Order](https://www.mariowiki.com/Tall_Order) | `219-ice-sculpture` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-044 | [Maths of Glory](https://www.mariowiki.com/Maths_of_Glory) | `220-product-castle` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-045 | [Dash and Dine](https://www.mariowiki.com/Dash_and_Dine) | `236-kitchen-orders` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-046 | [Fruit Forecast](https://www.mariowiki.com/Fruit_Forecast) | `248-canopy-fruit` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-047 | [Nut Cases](https://www.mariowiki.com/Nut_Cases) | `221-acorn-crates` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-048 | [Tow the Line](https://www.mariowiki.com/Tow_the_Line) | `237-string-pattern` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-049 | [Perfect Fit](https://www.mariowiki.com/Perfect_Fit) | `222-cube-couplers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -417,6 +430,7 @@
 | 2018-052 | [Train in Pain](https://www.mariowiki.com/Train_in_Pain) | `238-caboose-clash` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-054 | [Hammer and Sic 'Em](https://www.mariowiki.com/Hammer_and_Sic_'Em) | `239-balloon-guard` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-055 | [It's the Pits](https://www.mariowiki.com/It's_the_Pits) | `240-quadrant-trap` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-056 | [Just for Kicks](https://www.mariowiki.com/Just_for_Kicks) | `253-open-goal` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-059 | [Get Over It](https://www.mariowiki.com/Get_Over_It) | `241-roller-jump` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-060 | [Half the Battle](https://www.mariowiki.com/Half_the_Battle) | `232-crest-rendezvous` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-061 | [Net Worth](https://www.mariowiki.com/Net_Worth) | `233-river-net-sync` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -425,8 +439,11 @@
 | 2018-065 | [Isthmus Be the Way](https://www.mariowiki.com/Isthmus_Be_the_Way) | `243-firework-relay` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-066 | [Go with the Flow](https://www.mariowiki.com/Go_with_the_Flow) | `244-fan-balloon-route` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-067 | [Miner Setbacks](https://www.mariowiki.com/Miner_Setbacks) | `245-crystal-cart` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-068 | [Fetch Quest](https://www.mariowiki.com/Fetch_Quest) | `249-crystal-switches` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-069 | [Suit Yourselves](https://www.mariowiki.com/Suit_Yourselves) | `234-shuffle-suits` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-070 | [Fireplace Race](https://www.mariowiki.com/Fireplace_Race) | `235-candle-catacombs` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-079 | [Clearing the Table](https://www.mariowiki.com/Clearing_the_Table) | `250-tablecloth-pull` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-080 | [Baton and On](https://www.mariowiki.com/Baton_and_On) | `251-marching-baton` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-001 | [Mushroom Mix-Up](https://www.mariowiki.com/Mushroom_Mix-Up) | `132-pattern-islands` 開發中，待實機驗收 |
 | 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | `140-tilting-island` 開發中，待實機驗收、原版影片待查證 |
 | 2021-005 | [Tipsy Tourney](https://www.mariowiki.com/Tipsy_Tourney) | `196-tilt-reveal` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -447,6 +464,7 @@
 | 2021-028 | [Messy Memory](https://www.mariowiki.com/Messy_Memory) | `147-shelf-memory` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | `158-canyon-paths` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
+| 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | `252-scoop-tower` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
 | 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | `162-ice-laps` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
@@ -459,6 +477,7 @@
 | 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | `148-door-manor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-053 | [Rapid River Race](https://www.mariowiki.com/Rapid_River_Race) | `149-rapid-hovercraft` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-054 | [Piranha's Pursuit](https://www.mariowiki.com/Piranha's_Pursuit) | `206-storm-skate` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-055 | [Tug o' War](https://www.mariowiki.com/Tug_o'_War) | `254-cliff-tug` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-056 | [Archer-ival](https://www.mariowiki.com/Archer-ival) | `199-panel-archery` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-057 | [Look Away](https://www.mariowiki.com/Look_Away) | `207-secret-glance` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-058 | [Quicksand Cache](https://www.mariowiki.com/Quicksand_Cache) | `200-sand-vortex` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -466,6 +485,7 @@
 | 2021-060 | [Boulder Ball](https://www.mariowiki.com/Boulder_Ball) | `171-hill-boulders` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-061 | [Coconut Conk](https://www.mariowiki.com/Coconut_Conk) | `208-coconut-barrel` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-062 | [Spotlight Swim](https://www.mariowiki.com/Spotlight_Swim) | `201-searchlight-pool` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-064 | [River Raiders](https://www.mariowiki.com/River_Raiders) | `255-towed-river` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-065 | [GOOOOOOOAL!!](https://www.mariowiki.com/GOOOOOOOAL!!) | `202-goal-barrage` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-066 | [Money Belts](https://www.mariowiki.com/Money_Belts) | `173-belt-bounty` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-067 | [Squared Away](https://www.mariowiki.com/Squared_Away) | `169-cube-chase` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -507,16 +527,11 @@
 | 來源 ID | 原版名稱 | 分類 |
 |---|---|---|
 | 2018-007 | [Senseless Census](https://www.mariowiki.com/Senseless_Census) | 四人對戰 |
-| 2018-017 | [Croozin' for a Broozin'](https://www.mariowiki.com/Croozin'_for_a_Broozin') | 四人對戰 |
 | 2018-028 | [Follow the Money](https://www.mariowiki.com/Follow_the_Money) | 四人對戰 |
 | 2018-029 | [Lightning Round](https://www.mariowiki.com/Lightning_Round) | 四人對戰 |
-| 2018-035 | [Dart Gallery](https://www.mariowiki.com/Dart_Gallery) | 一對三 |
 | 2018-043 | [Making Faces](https://www.mariowiki.com/Making_Faces) | 二對二 |
-| 2018-046 | [Fruit Forecast](https://www.mariowiki.com/Fruit_Forecast) | 二對二 |
 | 2018-051 | [Rowboat Uprising](https://www.mariowiki.com/Rowboat_Uprising) | 團隊 |
-| 2018-056 | [Just for Kicks](https://www.mariowiki.com/Just_for_Kicks) | 團隊 |
 | 2018-057 | [Bumper Brawl](https://www.mariowiki.com/Bumper_Brawl) | 團隊 |
-| 2018-068 | [Fetch Quest](https://www.mariowiki.com/Fetch_Quest) | 合作 |
 | 2018-071 | [Strike It Rich](https://www.mariowiki.com/Strike_It_Rich) | 節奏 |
 | 2018-072 | [Time to Shine](https://www.mariowiki.com/Time_to_Shine) | 節奏 |
 | 2018-073 | [Take a Stab](https://www.mariowiki.com/Take_a_Stab) | 節奏 |
@@ -525,8 +540,6 @@
 | 2018-076 | [Pep Rally](https://www.mariowiki.com/Pep_Rally) | 節奏 |
 | 2018-077 | [Wiped Out](https://www.mariowiki.com/Wiped_Out) | 節奏 |
 | 2018-078 | [Fiddler on the Hoof](https://www.mariowiki.com/Fiddler_on_the_Hoof) | 節奏 |
-| 2018-079 | [Clearing the Table](https://www.mariowiki.com/Clearing_the_Table) | 節奏 |
-| 2018-080 | [Baton and On](https://www.mariowiki.com/Baton_and_On) | 節奏 |
 | 2021-004 | [Crazy Cutters](https://www.mariowiki.com/Crazy_Cutters) | 四人對戰 |
 | 2021-007 | [Hammer Drop](https://www.mariowiki.com/Hammer_Drop) | 四人對戰 |
 | 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
@@ -534,14 +547,11 @@
 | 2021-022 | [Bounce 'n' Trounce](https://www.mariowiki.com/Bounce_'n'_Trounce) | 四人對戰 |
 | 2021-029 | [Parasol Plummet](https://www.mariowiki.com/Parasol_Plummet) | 四人對戰 |
 | 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
-| 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
 | 2021-042 | [What Goes Up...](https://www.mariowiki.com/What_Goes_Up...) | 四人對戰 |
 | 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
 | 2021-051 | [Goomba Spotting](https://www.mariowiki.com/Goomba_Spotting) | 四人對戰 |
 | 2021-052 | [Flash Forward](https://www.mariowiki.com/Flash_Forward) | 四人對戰 |
-| 2021-055 | [Tug o' War](https://www.mariowiki.com/Tug_o'_War) | 一對三 |
 | 2021-063 | [Hide-and-Sneak](https://www.mariowiki.com/Hide-and-Sneak) | 一對三 |
-| 2021-064 | [River Raiders](https://www.mariowiki.com/River_Raiders) | 一對三 |
 | 2021-072 | [Bobsled Run](https://www.mariowiki.com/Bobsled_Run) | 二對二 |
 | 2021-073 | [Handcar Havoc](https://www.mariowiki.com/Handcar_Havoc) | 二對二 |
 | 2021-085 | [Burnstile](https://www.mariowiki.com/Burnstile) | 二對二 |
