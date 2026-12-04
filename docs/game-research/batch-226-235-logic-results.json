@@ -1,5 +1,5 @@
 {
-  "method": "同源 TS 移除型別後執行 JS 斷言，非完整 Vitest",
+  "method": "讀回提交後TS移除型別標註後重跑JS斷言；非完整Vitest",
   "results": [
     {
       "id": "226-pole-grip",
