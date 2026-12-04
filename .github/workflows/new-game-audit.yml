@@ -6,6 +6,11 @@ on:
       - 'frontend/src/games/**'
       - 'frontend/src/sdk/expansion-round.ts'
       - 'frontend/e2e/new-game.audit.ts'
+      - 'frontend/e2e/helpers.ts'
+      - 'frontend/e2e/bots/**'
+      - 'frontend/playwright.new-game.config.ts'
+      - 'frontend/playwright.config.ts'
+      - 'backend/internal/catalog/games.json'
       - '.github/workflows/new-game-audit.yml'
   workflow_dispatch:
 
@@ -55,6 +60,9 @@ jobs:
           npx playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
           npm run build
+      - name: 驗收測試探索（無須啟動伺服器）
+        working-directory: frontend
+        run: npx playwright test -c playwright.new-game.config.ts --list
       - name: 本機測試伺服器及完整結算
         shell: bash
         run: |

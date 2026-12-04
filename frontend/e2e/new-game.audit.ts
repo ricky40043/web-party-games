@@ -1,10 +1,20 @@
 import { expect, test } from '@playwright/test'
-import gameCatalog from '../../backend/internal/catalog/games.json'
+import { readFileSync } from 'node:fs'
 import { createParty, startWithPlaylist, sleep, stopBots, type Bot } from './helpers'
+
+// Playwright runs on Node ESM, not Vite; read JSON without ESM import attributes.
+const gameCatalog = JSON.parse(readFileSync(new URL('../../backend/internal/catalog/games.json', import.meta.url), 'utf8')) as {
+  games: { gameId: string; duration: number }[]
+}
 
 const ids = (process.env.NEW_GAME_IDS || process.env.NEW_GAME_ID || '113-tower-smash').split(',')
 const n = Number(process.env.PLAYERS || 8)
 if (ids.some(id=>!/^\d{3}-[a-z0-9-]+$/.test(id)) || !Number.isInteger(n) || n < 2 || n > 8) throw new Error('遊戲或人數設定無效')
+
+// Fail during test discovery instead of silently running a partial or incorrect catalog.
+if (new Set(ids).size !== ids.length || ids.some(id => !gameCatalog.games.some(g => g.gameId === id && Number.isFinite(g.duration) && g.duration > 0))) {
+  throw new Error('驗收遊戲 ID 重複、不存在或缺少有效遊戲時間')
+}
 
 for (const id of ids) test(n + ' 人完整遊玩 ' + id, async ({ browser }, info) => {
   const party = await createParty(browser, n, {width: 960, height: 540})
@@ -26,7 +36,7 @@ for (const id of ids) test(n + ' 人完整遊玩 ' + id, async ({ browser }, inf
     const running = Promise.allSettled(players.map((p, i) => bot(p, i, host)))
     await sleep(1200)
     if (process.env.NEW_GAME_GL === 'metal') await host.screenshot({ path: info.outputPath('playing.png'), timeout: 20_000 })
-    const duration = gameCatalog.games.find(g=>g.gameId===id)?.duration ?? 60
+    const duration = gameCatalog.games.find(g => g.gameId === id)!.duration
     await expect(host.getByTestId('round-results')).toBeVisible({ timeout: Math.max(100_000, (duration+25)*1000) })
     await expect(host.getByTestId('round-results').locator('li')).toHaveCount(n)
     if (id === '113-tower-smash') {
