@@ -3300,6 +3300,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 166,
+      "gameId": "166-mushroom-mayhem",
+      "name": "巨化方塊追逐戰",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "敲開方塊找到強化道具，拾取後巨大化，四方向直線衝撞淘汰對手",
+      "scaling": "2～8人同場；巨人撞牆暈眩，60秒存活者並列",
+      "tier": "P2",
+      "category": "生存",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
