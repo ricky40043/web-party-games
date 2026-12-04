@@ -1,0 +1,295 @@
+{
+  "method": "同源 TS 邏輯移除標註後執行 JS 斷言，非完整 Vitest 或 build",
+  "results": [
+    {
+      "id": "206-storm-skate",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "207-secret-glance",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "208-coconut-barrel",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "209-snow-tube-chase",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "210-touchdown-rush",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "211-spike-shelter",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "212-sync-dungeon",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "213-crayon-rescue",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "214-clockwork-duos",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "215-ricochet-soccer",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}
