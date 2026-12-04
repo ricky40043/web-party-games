@@ -2222,5 +2222,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "153-pizza-feast": {
+  "thumbnail": "🍕",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

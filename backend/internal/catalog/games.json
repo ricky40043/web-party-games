@@ -3040,6 +3040,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "153-pizza-feast",
+      "number": 153,
+      "name": "巨型披薩吃吃樂",
+      "category": "團隊",
+      "controllerType": "joystick",
+      "duration": 30,
+      "tier": "P3",
+      "mechanic": "兩隊分工移動連打吃披薩，配料及餅皮較耐咬，共用咬食冷卻",
+      "scaling": "2～8人均衡分隊，每隊同樣25格披薩",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
