@@ -4,7 +4,7 @@ type Theme = 'water' | 'volcano' | 'forest' | 'space' | 'workshop' | 'arena'
 export function visualTheme(id: string, title: string): Theme {
   const s = id + ' ' + title
   if (/lava|volcan|火山|熔岩/.test(s)) return 'volcano'
-  if (/water|river|ocean|boat|sea|surf|fish|pool|水|河|海|艇|魚/.test(s)) return 'water'
+  if (/water|river|ocean|boat|(?:^|-)sea(?:-| )|surf|fish|pool|水|河|海|艇|魚/.test(s)) return 'water'
   if (/space|planet|moon|星球|太空|宇宙/.test(s)) return 'space'
   if (/forest|jungle|vine|garden|wood|草地|森林|叢林|藤蔓|花園/.test(s)) return 'forest'
   if (/factory|robot|gear|tower-smash|cog|工廠|機械|積木|齒輪/.test(s)) return 'workshop'
@@ -66,7 +66,7 @@ export class GameplayFraming {
 export function buildVisualBackdrop(theme:Theme, field:THREE.Object3D, eye:THREE.Vector3, look:THREE.Vector3) {
   const root=new THREE.Group()
   const bounds=new THREE.Box3().setFromObject(field)
-  const clouds: {mesh:THREE.Mesh;base:number;phase:number}[]=[]
+  const clouds: {mesh:THREE.Mesh;base:number;phase:number;depth:number}[]=[]
   if(bounds.isEmpty()) return {root,update:(_t:number)=>{}}
   const dir=new THREE.Vector3(look.x-eye.x,0,look.z-eye.z)
   if(dir.lengthSq()<.001)dir.set(0,0,-1)
@@ -89,26 +89,45 @@ export function buildVisualBackdrop(theme:Theme, field:THREE.Object3D, eye:THREE
     m.position.copy(look).addScaledVector(dir,depth).addScaledVector(right,side);m.position.y=y;root.add(m)
   }
   const span=Math.max(28,Math.min(65,width+15)),depth=Math.max(24,rear+12)
+  const trunkGeo=new THREE.CylinderGeometry(.65,.9,1,6)
+  const planetGeo=new THREE.IcosahedronGeometry(1,1)
   for(let i=0;i<9;i++){
     const side=(i-4)*span/4
-    const h=5+(i*7%5)*1.3
-    const industrial=theme==='workshop'
-    const m=new THREE.Mesh(industrial?pillarGeo:hillGeo,i%2?land:accent)
-    m.scale.set(industrial?3.6:8,h,industrial?3.6:6)
-    position(m,side,depth+(i%3)*3,h/2-1)
-    if(industrial){
-      const cap=new THREE.Mesh(pillarGeo,accent);cap.scale.set(4,.4,4);position(cap,side,depth+(i%3)*3,h-.8)
+    const h=5+(i*7%5)*1.3,d=depth+(i%3)*3
+    if(theme==='space'){
+      const planet=new THREE.Mesh(planetGeo,i%2?land:accent)
+      planet.scale.setScalar(2.5+(i%3)*.9);position(planet,side,d,4+(i%4)*3)
+    }else if(theme==='forest'){
+      const trunk=new THREE.Mesh(trunkGeo,accent);trunk.scale.set(.7,h*.65,.7);position(trunk,side,d,h*.325-1)
+      for(let j=0;j<2;j++){
+        const canopy=new THREE.Mesh(hillGeo,land);canopy.scale.set(3.6-j*.7,h*.7,3.6-j*.7)
+        position(canopy,side,d,h*.5+j*h*.25)
+      }
+    }else if(theme==='workshop'){
+      const m=new THREE.Mesh(pillarGeo,i%2?land:accent);m.scale.set(3.6,h,3.6);position(m,side,d,h/2-1)
+      const cap=new THREE.Mesh(pillarGeo,accent);cap.scale.set(4,.4,4);position(cap,side,d,h-.8)
+    }else if(theme==='arena'){
+      const stand=new THREE.Mesh(pillarGeo,land);stand.scale.set(5.5,2.6,3.2);position(stand,side,d,.3)
+      const rail=new THREE.Mesh(pillarGeo,accent);rail.scale.set(5.8,.22,.35);position(rail,side,d,2)
+      const flag=new THREE.Mesh(pillarGeo,i%2?accent:land);flag.scale.set(1.8,1.05,.1);position(flag,side+.7,d,4.6)
+      const pole=new THREE.Mesh(trunkGeo,accent);pole.scale.set(.12,3,.12);position(pole,side,d,3.6)
+    }else{
+      const m=new THREE.Mesh(hillGeo,i%2?land:accent)
+      m.scale.set(theme==='water'?8:6.5,theme==='water'?h*.65:h*1.35,6)
+      position(m,side,d,(theme==='water'?h*.65:h*1.35)/2-1)
     }
   }
   for(let i=0;i<5;i++){
     const side=(i-2)*span/2
     const m=new THREE.Mesh(cloudGeo,cloud);m.scale.set(4.5,1.3,2)
     position(m,side,depth+10,11+i%3*2)
-    clouds.push({mesh:m,base:side,phase:i*1.7})
+    clouds.push({mesh:m,base:side,phase:i*1.7,depth:depth+10})
   }
+  const used=new Set(root.children.map(obj=>(obj as THREE.Mesh).geometry))
+  for(const geo of [hillGeo,pillarGeo,cloudGeo,trunkGeo,planetGeo])if(!used.has(geo))geo.dispose()
   return {root,update(t:number){
     for(const c of clouds){
-      const depthNow=c.mesh.position.clone().sub(look).dot(dir)
+      const depthNow=c.depth
       c.mesh.position.x=look.x+dir.x*depthNow+right.x*(c.base+Math.sin(t*.22+c.phase)*1.5)
       c.mesh.position.z=look.z+dir.z*depthNow+right.z*(c.base+Math.sin(t*.22+c.phase)*1.5)
     }
