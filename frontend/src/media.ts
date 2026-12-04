@@ -48,5 +48,6 @@ export const categoryTheme: Record<string, [string, string]> = {
   複合: ['#06d6a0', '#118ab2'],
   競速: ['#ffbe0b', '#fb5607'],
   反應: ['#80ffdb', '#5390d9'],
+  收集: ['#f6c453', '#168d78'],
 }
 export const themeOf = (category: string): [string, string] => categoryTheme[category] ?? ['#7b5cff', '#1b1340']

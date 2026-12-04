@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { catalog } from '@/catalog'
-import { hasModule, loadGame, playableGames } from './registry'
+import { hasModule, loadGame, playableGames, stableGames } from './registry'
 
 /** 目錄與實作的一致性：done 一定要有模組、模組的控制器要跟目錄一樣、介面要齊全 */
 describe('game registry', () => {
@@ -8,7 +8,9 @@ describe('game registry', () => {
     expect(catalog.length).toBeGreaterThanOrEqual(112)
     expect(new Set(catalog.map(g => g.gameId)).size).toBe(catalog.length)
     expect(catalog.map(g => g.number)).toEqual(catalog.map((_, i) => i + 1))
-    expect(playableGames.every(g => g.implementationStatus === 'done')).toBe(true)
+    expect(playableGames.map(g => g.gameId)).toEqual(catalog.filter(g => g.implementationStatus === 'done' || g.implementationStatus === 'in-progress').map(g => g.gameId))
+    expect(stableGames.map(g => g.gameId)).toEqual(catalog.filter(g => g.implementationStatus === 'done').map(g => g.gameId))
+    expect(playableGames.every(g => hasModule(g.gameId))).toBe(true)
   })
 
   const done = catalog.filter((g) => g.implementationStatus === 'done')
