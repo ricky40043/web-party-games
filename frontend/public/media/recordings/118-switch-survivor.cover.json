@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "118-switch-survivor",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:49:57.517Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 41019,
+  "sha256": "35e4e17913f080f8ca04cbef13dc64af510f3dcb943f3d39a348d3148d4d5231"
+}

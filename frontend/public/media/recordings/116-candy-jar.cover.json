@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "116-candy-jar",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:49:09.854Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 40306,
+  "sha256": "3475752561b4e6823848239a3b2e01f103546452a99ebcd311f9de91f6338fd7"
+}

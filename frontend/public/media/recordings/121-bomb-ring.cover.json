@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "121-bomb-ring",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:52:41.663Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39960,
+  "sha256": "b26f8c74919108e77ed39f422713845fd2c273805ac3a88688152b88b78bb9ff"
+}

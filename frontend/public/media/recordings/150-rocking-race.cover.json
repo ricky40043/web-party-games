@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "150-rocking-race",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:02:31.568Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29587,
+  "sha256": "75dc451387b69547f385526746a9b466b160df9cdadab6e14a6e275c8c9a17fc"
+}

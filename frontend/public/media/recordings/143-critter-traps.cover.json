@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "143-critter-traps",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:00:14.430Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35260,
+  "sha256": "dc92a8e1dd4233db7683f28c7193ed49ac311fde85bd16021260c0f3ca4471d6"
+}

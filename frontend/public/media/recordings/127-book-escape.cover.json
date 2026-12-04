@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "127-book-escape",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:54:56.942Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39414,
+  "sha256": "83cc193e14ecac28478cedd3da570b05060de3bed764a5308dad9fedfc2853a4"
+}

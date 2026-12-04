@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "148-door-manor",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:01:52.251Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 47055,
+  "sha256": "97795ad151355c2087b5369fd1a6ec118792d42665d9f364bd03a19d19b615d2"
+}

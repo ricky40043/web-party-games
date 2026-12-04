@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "135-dizzy-notes",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:57:36.747Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 36382,
+  "sha256": "420924f8f274b8c72047c5bc979a0715371029d3854a7b53e6fc270a5fea160d"
+}

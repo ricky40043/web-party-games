@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "115-six-face-grill",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:37:39.728Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 40201,
+  "sha256": "e1e5fd8b205f3501a287745a25e2c23dd9e2eec4498b19a9b1a6f77df7c6ce8c"
+}

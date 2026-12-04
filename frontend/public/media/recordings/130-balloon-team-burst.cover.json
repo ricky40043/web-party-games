@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "130-balloon-team-burst",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:55:56.535Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 37860,
+  "sha256": "160b5f4dc1d008d846814025b6015049b1045c6ebbbeefeb3b15e36c3d40798b"
+}

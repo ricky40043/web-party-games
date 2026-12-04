@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "138-mail-mayhem",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:58:35.646Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31245,
+  "sha256": "c175143b8b5fd508fd6f16b852fda2819e386d87b88738175382b68819a41cb2"
+}

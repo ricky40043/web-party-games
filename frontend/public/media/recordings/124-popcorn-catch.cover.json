@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "124-popcorn-catch",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:53:56.312Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35735,
+  "sha256": "6a578c705713e6c5816eb279e425a99f382563f208606091a3af28c6a905dd3d"
+}

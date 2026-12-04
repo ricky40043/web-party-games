@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "113-tower-smash",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:37:07.141Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 52331,
+  "sha256": "d1b78e5a78ba1a356c935329e066de9a2853348258da1933b21b5c6412b45a54"
+}

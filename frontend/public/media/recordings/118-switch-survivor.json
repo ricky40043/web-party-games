@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "118-switch-survivor",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:49:57.517Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 11,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.365919677734375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 59.84188958726758,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.365919677734375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 242461,
+    "sha256": "8e9002bcedaf679cbdde6d54509c0d1e1d5e095dc149bef1df80919ee41135d9"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 498609,
+    "sha256": "f48157accccd2b5c1ef4db7771fd788e37b578385acf99a41e82bc2ccfc05c78"
+  },
+  "notes": [],
+  "failureReason": null
+}
