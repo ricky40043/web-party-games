@@ -1,0 +1,36 @@
+name: Expansion scenery framebuffer validation
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/sdk/expansion-world*'
+      - 'frontend/src/sdk/expansion-round.ts'
+      - 'frontend/src/sdk/three/engine.ts'
+      - 'frontend/src/games/**'
+      - 'frontend/e2e/*scenery*'
+      - 'frontend/playwright.scenery.config.ts'
+      - '.github/workflows/expansion-scenery.yml'
+permissions:
+  contents: read
+jobs:
+  scenery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.scenery.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expansion-scenery-screenshots
+          path: frontend/test-results/scenery/
+          if-no-files-found: warn
