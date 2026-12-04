@@ -9,6 +9,8 @@ on:
       - 'frontend/e2e/helpers.ts'
       - 'frontend/e2e/maze-swipe.spec.ts'
       - 'frontend/e2e/time-scale.spec.ts'
+      - 'frontend/e2e/swing-motion.spec.ts'
+      - 'frontend/src/controllers/**'
       - 'frontend/src/sdk/runtime.ts'
       - 'frontend/src/sdk/time-scale.ts'
       - 'frontend/src/components/InstructionsPanel.vue'
@@ -94,7 +96,7 @@ jobs:
           curl -fsS "$BASE/api/health"
           cd frontend
           if [[ "$PLAYERS" == 2 ]]; then
-            npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts
+            npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts swing-motion.spec.ts
           fi
           npx playwright test -c playwright.phone-visual.config.ts
           npx playwright test -c playwright.new-game.config.ts
