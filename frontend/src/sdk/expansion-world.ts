@@ -145,6 +145,48 @@ export function buildWorldLayer(design:WorldDesign){
   return {scene,camera,root,resize,update}
 }
 
+
+// In these games an opaque floor or rear wall covers the independent sky pass.
+// Place the themed model in the *actual* world, outside the playable boundary.
+// Coordinates are authored from each game's setup/arena extents, not a screen overlay.
+type DressingPlacement={front:number;bottom:number;width:number;height:number;depth:number}
+export function worldDressingPlacement(id:number,n:number):DressingPlacement|undefined{
+  switch(id){
+    case 118:return {front:-7.40,bottom:1.25,width:21,height:5.1,depth:.48} // wall-mounted control panels
+    case 119:return {front:-(n*2.6+1)/2-.95,bottom:-.32,width:30,height:6.5,depth:4.2}
+    case 126:return {front:-6.0,bottom:-.48,width:23,height:5.1,depth:4.3}
+    case 140:return {front:-(6.4+n*.36)-1.6,bottom:-1.95,width:22,height:10,depth:5.2} // ship above the water, beyond the island
+    case 144:return {front:-11.25,bottom:-.02,width:26,height:5.4,depth:2.6}
+    case 167:return {front:-5.55,bottom:-.3,width:20,height:5.1,depth:2.6}
+    case 178:return {front:-7.4,bottom:-.3,width:17,height:6.1,depth:4.0}
+    case 185:return {front:-7.3,bottom:-.2,width:18,height:5.5,depth:4.0}
+    case 255:return {front:-7.8,bottom:-.12,width:16,height:5.5,depth:3.5}
+    case 261:return {front:-6.8,bottom:-.2,width:21,height:5.8,depth:4.0}
+    case 274:return {front:-7.3,bottom:-.15,width:20,height:6.2,depth:3.8}
+    case 290:return {front:-6.45,bottom:-.18,width:24,height:6.8,depth:3.5}
+    default:return undefined
+  }
+}
+export function buildWorldDressing(design:WorldDesign,id:number,players:number){
+  const placement=worldDressingPlacement(id,players)
+  if(!placement)return undefined
+  const {root,group}=createWorldModel(design)
+  root.name='world-dressing:'+design.name
+  // Ambient light dots belong to the independent background, not the scenery props.
+  // Fit the actual solid geometry rather than allowing these dots to inflate the bounds.
+  const bounds=new THREE.Box3()
+  for(const child of group.children){
+    if(child instanceof THREE.Mesh)bounds.union(new THREE.Box3().setFromObject(child))
+    else child.visible=false
+  }
+  const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3())
+  const sx=placement.width/Math.max(.01,size.x),sy=placement.height/Math.max(.01,size.y),sz=placement.depth/Math.max(.01,size.z)
+  group.scale.set(sx,sy,sz)
+  group.position.set(-center.x*sx,placement.bottom-bounds.min.y*sy,placement.front-bounds.max.z*sz)
+  group.updateMatrixWorld(true)
+  return root
+}
+
 /** Try a gentler angle only when the conservative full field fits, otherwise
  * retain the original camera. Precision and long-track games opt out entirely. */
 export function improveWorldCamera(design:WorldDesign,camera:THREE.PerspectiveCamera,field:THREE.Object3D,position:THREE.Vector3,look:THREE.Vector3){

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { expansionWorlds, worldForGame } from './expansion-world-designs'
-import { buildExpansionWorld, buildWorldLayer, improveWorldCamera, WorldFeedback } from './expansion-world'
+import { buildExpansionWorld, buildWorldDressing, worldDressingPlacement, buildWorldLayer, improveWorldCamera, WorldFeedback } from './expansion-world'
 
 function dispose(root:THREE.Object3D){
   root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose()}})
@@ -55,6 +55,22 @@ describe('expansion visual worlds 113–295',()=>{
         expect((b.max.y-b.min.y)/14,String(id)).toBeGreaterThan(.2)
       }
       dispose(layer.scene)
+    }
+  })
+  it('places only the 12 affected themes beyond their authored playfield edge',()=>{
+    const affected=[118,119,126,140,144,167,178,185,255,261,274,290]
+    expect(ids.filter(id=>worldDressingPlacement(id,2)!==undefined)).toEqual(affected)
+    for(const id of affected)for(const n of [2,3,8]){
+      const p=worldDressingPlacement(id,n)!
+      const root=buildWorldDressing(expansionWorlds[id],id,n)!
+      root.updateMatrixWorld(true)
+      const b=new THREE.Box3()
+      root.traverse(o=>{if(o instanceof THREE.Mesh&&o.parent?.visible)b.union(new THREE.Box3().setFromObject(o))})
+      expect(b.isEmpty()).toBe(false)
+      expect(b.max.z).toBeCloseTo(p.front,3)
+      expect(b.min.y).toBeCloseTo(p.bottom,3)
+      expect(b.max.y-b.min.y).toBeCloseTo(p.height,3)
+      dispose(root)
     }
   })
   it('excludes only the known decorative ocean sheet for 140',()=>{

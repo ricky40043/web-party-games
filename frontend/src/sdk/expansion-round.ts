@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
-import { buildWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
+import { buildWorldDressing, buildWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
 import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
@@ -38,6 +38,7 @@ export abstract class ExpansionRound implements MiniGame {
   private framing = new GameplayFraming()
   private backdrop?: ReturnType<typeof buildVisualBackdrop>
   private worldFeedback?:WorldFeedback
+  private sceneryDressing?:THREE.Group
   protected get polishedVisuals(){return Number(this.ctx.gameId.split('-')[0])>=113}
   constructor(protected ctx:GameContext, private title:string, private hint:string) {}
   protected abstract setup():void
@@ -103,6 +104,12 @@ export abstract class ExpansionRound implements MiniGame {
         const layer=buildWorldLayer(world)
         this.backdrop=layer
         this.engine.setScenery(layer)
+        this.sceneryDressing=buildWorldDressing(world,Number(this.ctx.gameId.split('-')[0]),this.ctx.players.length)
+        if(this.sceneryDressing){
+          // The actual world model replaces the occluded background model, not gameplay.
+          layer.root.children[0].visible=false
+          this.engine.scene.add(this.sceneryDressing)
+        }
         this.worldFeedback=new WorldFeedback(world)
         this.engine.canvas.dataset.visualWorld=world.name
       }else this.backdrop=buildVisualBackdrop(theme,this.field,this.camPos,this.camLook.clone())
@@ -152,7 +159,7 @@ export abstract class ExpansionRound implements MiniGame {
       if(age>=.65&&!this.podium.group.visible){
         this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0)})
         this.field.visible=false
-        if(this.polishedVisuals){this.framing.reset(this.engine.camera);if(this.backdrop)this.backdrop.root.visible=false}
+        if(this.polishedVisuals){this.framing.reset(this.engine.camera);if(this.backdrop)this.backdrop.root.visible=false;if(this.sceneryDressing)this.sceneryDressing.visible=false}
         this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
         this.engine.sun.position.set(16,36,98);this.engine.sun.target.position.set(0,0,80)
       }
