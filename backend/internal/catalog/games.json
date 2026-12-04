@@ -2660,6 +2660,26 @@
       "mechanic": "輪流依1或2號方塊取果實，計算序列避免蜂巢；取得蜂巢淘汰",
       "scaling": "2～8 人輪替、短回合自動取物、淘汰後重新配置",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "134-balloon-buggies",
+      "number": 134,
+      "name": "氣球碰碰車",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "坦克式轉向、前進後退，車頭尖端刺破對手車尾氣球，碰撞暈眩，最後存活勝",
+      "scaling": "2～8 人共用圓形競技場，半徑按人數調整",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
