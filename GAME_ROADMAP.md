@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **133** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **139** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/57）
+## P0：簡單按鍵、體感、節奏類（36/63）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -80,6 +80,12 @@
 | 131 | `131-leaf-climb` | 藤蔓登高賽 | 按鍵 | 多鍵 | 30 | 依下一片葉片方向左右跳躍，跳錯落至下方葉片；時間到高度最高勝 | 2～8 人獨立藤蔓，共用葉片序列 | 🚧 開發中 |
 | 132 | `132-pattern-islands` | 彩島求生賽 | 移動 | 搖桿 | 60 | 依色牌及數字搶安全島、跳躍與重踏暈眩對手，其他島下沉，落水淘汰 | 2～8 人共享七座彩島，安全島可容納全部玩家 | 🚧 開發中 |
 | 133 | `133-orchard-hive` | 果園蜂巢陷阱 | 按鍵 | 單鍵 | 100 | 輪流依1或2號方塊取果實，計算序列避免蜂巢；取得蜂巢淘汰 | 2～8 人輪替、短回合自動取物、淘汰後重新配置 | 🚧 開發中 |
+| 134 | `134-balloon-buggies` | 氣球碰碰車 | 移動 | 搖桿 | 30 | 坦克式轉向、前進後退，車頭尖端刺破對手車尾氣球，碰撞暈眩，最後存活勝 | 2～8 人共用圓形競技場，半徑按人數調整 | 🚧 開發中 |
+| 135 | `135-dizzy-notes` | 暈眩音符大亂鬥 | 移動 | 搖桿 | 30 | 旋轉舞台上搖桿方向持續偏轉，跳起搶音符，空中再按重踏暈眩對手 | 2～8 人共享唱盤，按人數調整同時音符數 | 🚧 開發中 |
+| 136 | `136-sleepy-guard` | 偷偷逃出警衛室 | 移動 | 搖桿 | 60 | 趁警衛睡著前往開關再折返，放開搖桿有減速與躲藏延遲，醒來時未藏好即淘汰 | 2～8 人平行走道、共用警衛與公平醒睡時間 | 🚧 開發中 |
+| 137 | `137-spinner-blasters` | 旋轉砲台大亂鬥 | 按鍵 | 單鍵 | 60 | 固定砲台持續轉向，單鍵抓時機發射，砲管可擋住射彈，兩彈互消，三次受擊淘汰 | 2～8 人圓周獨立砲台，按人數調整場地 | 🚧 開發中 |
+| 138 | `138-mail-mayhem` | 郵差搶信大作戰 | 移動 | 搖桿 | 30 | 競爭拾取落地信件，每次帶一封交給移動中的郵差才計分，普通信1分、粉色信3分 | 2～8 人共享廣場，普通信數依人數調整，兩封高分信 | 🚧 開發中 |
+| 139 | `139-fish-escape` | 巨魚追逐逃生賽 | 按鍵 | 多鍵 | 45 | 連打游泳加速，預判水雷使用潛水鍵，碰撞減速，落後遭巨魚追上淘汰，先達終點勝 | 2～8 人平行水道、同一障礙配置與追擊速度 | 🚧 開發中 |
 
 ## P1：觸控、傾斜、益智類（22/22）
 
@@ -237,7 +243,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **21** 筆新增模組映射；剩餘 **262** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **27** 筆新增模組映射；剩餘 **256** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -266,8 +272,14 @@
 | 來源 ID | 原版名稱 | 狀態 |
 |---|---|---|
 | 2021-001 | [Mushroom Mix-Up](https://www.mariowiki.com/Mushroom_Mix-Up) | `132-pattern-islands` 開發中，待實機驗收 |
+| 2021-009 | [Dizzy Dancing](https://www.mariowiki.com/Dizzy_Dancing) | `135-dizzy-notes` 開發中，待實機驗收 |
+| 2021-013 | [Bumper Balloon Cars](https://www.mariowiki.com/Bumper_Balloon_Cars) | `134-balloon-buggies` 開發中，待實機驗收 |
+| 2021-014 | [Sneak 'n' Snore](https://www.mariowiki.com/Sneak_'n'_Snore) | `136-sleepy-guard` 開發中，待實機驗收 |
 | 2021-019 | [Honeycomb Havoc](https://www.mariowiki.com/Honeycomb_Havoc) | `133-orchard-hive` 開發中，待實機驗收 |
+| 2021-025 | [Cheep Cheep Chase](https://www.mariowiki.com/Cheep_Cheep_Chase) | `139-fish-escape` 開發中，待實機驗收 |
 | 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
+| 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
+| 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
 
 #### 其他待研究的新開發候選
 
@@ -352,10 +364,7 @@
 | 2021-006 | [Face-Lift](https://www.mariowiki.com/Face-Lift) | 四人對戰 |
 | 2021-007 | [Hammer Drop](https://www.mariowiki.com/Hammer_Drop) | 四人對戰 |
 | 2021-008 | [Cast Aways](https://www.mariowiki.com/Cast_Aways) | 四人對戰 |
-| 2021-009 | [Dizzy Dancing](https://www.mariowiki.com/Dizzy_Dancing) | 四人對戰 |
 | 2021-012 | [Tread Carefully](https://www.mariowiki.com/Tread_Carefully) | 四人對戰 |
-| 2021-013 | [Bumper Balloon Cars](https://www.mariowiki.com/Bumper_Balloon_Cars) | 四人對戰 |
-| 2021-014 | [Sneak 'n' Snore](https://www.mariowiki.com/Sneak_'n'_Snore) | 四人對戰 |
 | 2021-015 | [Mecha Marathon](https://www.mariowiki.com/Mecha_Marathon) | 四人對戰 |
 | 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | 四人對戰 |
 | 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
@@ -363,7 +372,6 @@
 | 2021-022 | [Bounce 'n' Trounce](https://www.mariowiki.com/Bounce_'n'_Trounce) | 四人對戰 |
 | 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | 四人對戰 |
 | 2021-024 | [Mush Pit](https://www.mariowiki.com/Mush_Pit) | 四人對戰 |
-| 2021-025 | [Cheep Cheep Chase](https://www.mariowiki.com/Cheep_Cheep_Chase) | 四人對戰 |
 | 2021-026 | [Chip-Shot Challenge](https://www.mariowiki.com/Chip-Shot_Challenge) | 四人對戰 |
 | 2021-027 | [Rockin' Raceway](https://www.mariowiki.com/Rockin'_Raceway) | 四人對戰 |
 | 2021-028 | [Messy Memory](https://www.mariowiki.com/Messy_Memory) | 四人對戰 |
@@ -371,9 +379,7 @@
 | 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
 | 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |
 | 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
-| 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | 四人對戰 |
 | 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | 四人對戰 |
-| 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | 四人對戰 |
 | 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 四人對戰 |
 | 2021-042 | [What Goes Up...](https://www.mariowiki.com/What_Goes_Up...) | 四人對戰 |
 | 2021-043 | [Snow Whirled](https://www.mariowiki.com/Snow_Whirled) | 四人對戰 |

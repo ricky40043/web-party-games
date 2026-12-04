@@ -2070,5 +2070,53 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "134-balloon-buggies": {
+  "thumbnail": "🎈",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "135-dizzy-notes": {
+  "thumbnail": "🎵",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "136-sleepy-guard": {
+  "thumbnail": "🛢️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "137-spinner-blasters": {
+  "thumbnail": "💥",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "138-mail-mayhem": {
+  "thumbnail": "✉️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "139-fish-escape": {
+  "thumbnail": "🐟",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

@@ -2202,6 +2202,42 @@
       "gameId": "133-orchard-hive",
       "status": "in-progress",
       "research": "docs/game-research/2021-019.md"
+    },
+    {
+      "sourceId": "2021-013",
+      "gameId": "134-balloon-buggies",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-013.md"
+    },
+    {
+      "sourceId": "2021-009",
+      "gameId": "135-dizzy-notes",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-009.md"
+    },
+    {
+      "sourceId": "2021-014",
+      "gameId": "136-sleepy-guard",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-014.md"
+    },
+    {
+      "sourceId": "2021-037",
+      "gameId": "137-spinner-blasters",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-037.md"
+    },
+    {
+      "sourceId": "2021-040",
+      "gameId": "138-mail-mayhem",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-040.md"
+    },
+    {
+      "sourceId": "2021-025",
+      "gameId": "139-fish-escape",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-025.md"
     }
   ]
 }
