@@ -3838,5 +3838,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "256-fossil-drill": {
+  "thumbnail": "🦴",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "257-sky-column-coins": {
+  "thumbnail": "🪙",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "258-parasol-drift": {
+  "thumbnail": "☂️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "259-cloud-leap": {
+  "thumbnail": "☁️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "260-curtain-hide": {
+  "thumbnail": "🎭",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "261-boulder-road": {
+  "thumbnail": "🪨",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "262-oasis-traps": {
+  "thumbnail": "🌴",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "263-pair-block-crush": {
+  "thumbnail": "🧱",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "264-duo-ice-sled": {
+  "thumbnail": "🛷",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "265-fruit-skewer-beat": {
+  "thumbnail": "🍓",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

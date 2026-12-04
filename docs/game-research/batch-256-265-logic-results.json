@@ -1,5 +1,5 @@
 {
-  "method": "同源TS移除型別後執行JS斷言，並限制實際匯出符號",
+  "method": "讀回提交後TS去型別執行JS斷言並限制實際SDK匯出；62/62通過，非完整Vitest",
   "results": [
     {
       "id": "256-fossil-drill",
@@ -143,6 +143,10 @@
         {
           "case": "invalid/disconnect",
           "pass": true
+        },
+        {
+          "case": "survive and remove revealed prop",
+          "pass": true
         }
       ]
     },
@@ -229,6 +233,10 @@
         },
         {
           "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "adjacent brick removed",
           "pass": true
         }
       ]

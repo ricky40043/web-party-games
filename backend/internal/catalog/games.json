@@ -5100,6 +5100,206 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 256,
+      "gameId": "256-fossil-drill",
+      "name": "化石輪廓鑽切",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "各人同樣閉合輪廓，搖桿自由移動鑽頭；沿順序通過40個取樣點累積精度，距離輪廓過遠即停止。",
+      "scaling": "2～8人，各自計分，共用同一機會或平行關卡",
+      "tier": "P1",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 257,
+      "gameId": "257-sky-column-coins",
+      "name": "高柱落槌淘金",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "共享圓柱，落點提前1秒；金幣1、袋5，槌擊向外推，越界即淘汰且歸零；跳躍避槌。",
+      "scaling": "2～8人，各自計分，共用同一機會或平行關卡",
+      "tier": "P1",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 258,
+      "gameId": "258-parasol-drift",
+      "name": "開合傘空中淘金",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "搖桿左右移動，按鍵切換傘，開傘向上、合傘向下；側邊定期飛入幣與槌，槌擊合傘並暫停收集。",
+      "scaling": "2～8人，各自計分，共用同一機會或平行關卡",
+      "tier": "P1",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 259,
+      "gameId": "259-cloud-leap",
+      "name": "雲端彈跳登高",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "每人獨立同樣浮台，搖桿左右移動；落在平台自動小彈，按鍵跳更高；落在飛翼頂部大彈，撞側面向下；結算當前高度。",
+      "scaling": "2～8人，各自計分，共用同一機會或平行關卡",
+      "tier": "P1",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 260,
+      "gameId": "260-curtain-hide",
+      "name": "布幕藏身猜測",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "三輪15秒，藏方前5秒私人選道具並鎖定，找方5–13秒選尚存道具；13秒揭曉；未選藏方淘汰，揭中淘汰，第三輪仍有人存活藏方勝。",
+      "scaling": "1對1～7，藏身資訊私人、依隊伍人數正規化",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 261,
+      "gameId": "261-boulder-road",
+      "name": "碎石開路接力",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "每隊獨立道路與車，五段石障，移動瞄準按鍵擊碎石頭，誤擊隊友暈眩；清空且隊員恢復後車前進，先五段勝。",
+      "scaling": "2～8人平衡分隊，平均輸入或正規化隊伍分數",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 262,
+      "gameId": "262-oasis-traps",
+      "name": "綠洲食人陷阱淘金",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "共享綠洲，中心噴幣到各處，刺球暈眩；四角機械陷阱靠近會暫時拋出場，下一波回中央；隊伍平均分。",
+      "scaling": "2～8人平衡分隊，平均輸入或正規化隊伍分數",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 263,
+      "gameId": "263-pair-block-crush",
+      "name": "雙色落塊壓縮戰",
+      "controllerType": "joystick",
+      "duration": 75,
+      "mechanic": "每人6×10盤，雙塊旋轉／下落，上推立即落下；相鄰同色≥2消除與鄰磚消除，定期清除最底層模擬壓縮；100分或75秒，滿盤淘汰。",
+      "scaling": "2～8人，各自計分，共用同一機會或平行關卡",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 264,
+      "gameId": "264-duo-ice-sled",
+      "name": "雙隊冰槽雪橇競速",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "每隊平均搖桿轉向／油門，前3秒按鍵推車，三個加速板；曲線賽道需抵消彎道側向偏移，越界淘汰，先完成150米勝。",
+      "scaling": "2～8人平衡分隊，平均輸入或正規化隊伍分數",
+      "tier": "P3",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 265,
+      "gameId": "265-fruit-skewer-beat",
+      "name": "飛果穿刺節拍",
+      "controllerType": "joystick",
+      "duration": 36,
+      "mechanic": "每人相同交錯拍點，水果沿拋物線飛近，按鍵在0.11秒內3分、0.26秒內1分；每果一次，原創視覺與合成節拍。",
+      "scaling": "2～8人，各自計分，共用同一機會或平行關卡",
+      "tier": "P1",
+      "category": "節奏",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
