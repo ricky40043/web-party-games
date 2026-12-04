@@ -2806,5 +2806,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "226-pole-grip": {
+  "thumbnail": "🧗",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "227-rainbow-pump": {
+  "thumbnail": "🌻",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "228-tunnel-gliders": {
+  "thumbnail": "✈️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "229-slippery-crossing": {
+  "thumbnail": "🍌",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "230-clockwork-bull": {
+  "thumbnail": "🐂",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "231-cream-pie-duel": {
+  "thumbnail": "🥧",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "232-crest-rendezvous": {
+  "thumbnail": "🛡️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "233-river-net-sync": {
+  "thumbnail": "🐟",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "234-shuffle-suits": {
+  "thumbnail": "🃏",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "235-candle-catacombs": {
+  "thumbnail": "🕯️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
