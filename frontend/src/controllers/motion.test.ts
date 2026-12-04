@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ShakeDetector, SwingDetector, TiltFilter, dominantDir, normalizePower } from './motion'
+import { ShakeDetector, SwingDetector, TiltFilter, dominantDir, normalizePower, resolveSwingDirection, MotionSampler } from './motion'
 
 const sample = (t: number, x = 0, y = 0, z = 0) => ({ t, x, y, z })
 
@@ -76,5 +76,63 @@ describe('TiltFilter', () => {
     for (let i = 0; i < 30; i++) v = f.push(41, 5)
     expect(v.x).toBeCloseTo(0, 1)
     expect(v.y).toBe(0)
+  })
+})
+
+describe('單次揮動實機問題回歸', () => {
+  it('自然輕揮 9～12 m/s² 即可觸發，不必用力甩手機', () => {
+    const d = new SwingDetector()
+    const events = [0, 4, 9, 12, 10, 3, 0].flatMap((y, i) => {
+      const e = d.push(sample(i * 20, 0, y))
+      return e ? [e] : []
+    })
+    expect(events).toHaveLength(1)
+    expect(events[0].dir).toBe('up')
+    expect(events[0].power).toBeGreaterThan(.2)
+  })
+  it('向上揮後的較強反向煞車，不會把方向判成向下', () => {
+    const d = new SwingDetector()
+    expect(d.push(sample(0, 0, 11))).toBeNull()
+    const e = d.push(sample(40, 0, -23))
+    expect(e?.dir).toBe('up')
+    expect(d.push(sample(80, 0, -24))).toBeNull()
+    expect(d.push(sample(120))).toBeNull()
+  })
+  it('低頻取樣或未回落時，最多等待 90ms 左右，不會卡住也不會連發', () => {
+    const d = new SwingDetector()
+    expect(d.push(sample(0, 0, 10))).toBeNull()
+    expect(d.push(sample(50, 0, 11))).toBeNull()
+    expect(d.push(sample(100, 0, 12))).not.toBeNull()
+    for (let t = 150; t < 1000; t += 50) expect(d.push(sample(t, 0, 12))).toBeNull()
+    d.push(sample(1000))
+    expect(d.push(sample(1050, 0, 12))).toBeNull()
+    expect(d.push(sample(1100))).not.toBeNull()
+  })
+  it('手腕小幅快速轉動也能揮動，慢速姿勢調整不算', () => {
+    const d = new SwingDetector()
+    for (let t = 0; t < 200; t += 20) expect(d.push({ ...sample(t, 1, 2), rotation: 35 })).toBeNull()
+    expect(d.push({ ...sample(200, 1, 2), rotation: 180 })).toBeNull()
+    expect(d.push({ ...sample(240), rotation: 20 })).not.toBeNull()
+  })
+  it('方向提示不再吞掉有效揮動，any 保留實際方向', () => {
+    expect(resolveSwingDirection('up', 'down')).toBe('up')
+    expect(resolveSwingDirection('down', 'left')).toBe('down')
+    expect(resolveSwingDirection('any', 'forward')).toBe('forward')
+  })
+  it('倒數及鎖定時清除動作，不把上一個動作補送', () => {
+    const d = new SwingDetector()
+    d.push(sample(0, 0, 16))
+    d.reset()
+    expect(d.push(sample(30))).toBeNull()
+    expect(d.push(sample(60, 0, 11))).toBeNull()
+    expect(d.push(sample(100))).not.toBeNull()
+  })
+  it('缺值感測資料不算收到；重力回退與陀螺儀可正常讀取', () => {
+    const s = new MotionSampler()
+    expect(s.read({ acceleration: { x: null, y: null, z: null } }, 0)).toBeNull()
+    expect(s.read({ acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 0, y: 9.8, z: 0 } }, 20)?.y).toBe(0)
+    expect(s.read({ acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 0, y: 22, z: 0 } }, 40)?.y).toBeGreaterThan(9)
+    expect(s.read({ rotationRate: { alpha: 180, beta: 0, gamma: 0 } }, 60)?.rotation).toBe(180)
+    expect(s.read({ acceleration: { x: NaN, y: 0, z: 0 } }, 80)).toBeNull()
   })
 })
