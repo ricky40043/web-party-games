@@ -1,5 +1,5 @@
 {
-  "method": "同源TS去型別JS斷言，非完整Vitest",
+  "method": "初版60/60，讀回提交後同源TS去型別JS重跑63/63，含三項額外回歸測試；非完整Vitest",
   "results": [
     {
       "id": "276-photo-platform",
@@ -143,6 +143,10 @@
         {
           "case": "invalid/disconnect",
           "pass": true
+        },
+        {
+          "case": "分針跨越角色角度仍判定碰撞",
+          "pass": true
         }
       ]
     },
@@ -171,6 +175,10 @@
         },
         {
           "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "斷線放下未交付寶箱",
           "pass": true
         }
       ]
@@ -287,6 +295,10 @@
         },
         {
           "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "每個光環只命中同一人一次",
           "pass": true
         }
       ]
