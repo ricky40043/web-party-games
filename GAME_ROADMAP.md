@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **168** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **169** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -167,7 +167,7 @@
 | 166 | `166-mushroom-mayhem` | 巨化方塊追逐戰 | 生存 | 搖桿 | 60 | 敲開方塊找到強化道具，拾取後巨大化，四方向直線衝撞淘汰對手 | 2～8人同場；巨人撞牆暈眩，60秒存活者並列 | 🚧 開發中 |
 | 168 | `168-tunnel-racers` | 電光管道競速 | 競速 | 搖桿 | 60 | 沿圓形管壁旋轉，對準加速區、躲過八區中的電擊區，先抵達終點 | 2～8人各自管道同一關卡序列，先完賽勝 | 🚧 開發中 |
 
-## P3：團隊、非對稱對戰、魔王及複合類（30/35）
+## P3：團隊、非對稱對戰、魔王及複合類（30/36）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -206,6 +206,7 @@
 | 164 | `164-cherry-relay` | 盪繩櫻桃接力 | 團隊 | 單鍵 | 30 | 抓取、拋傳、接住、放籃四階段，櫻桃大小改變接力時機，共用角色輪替 | 2～8人紅藍隊，輪換接力角色，單人隊自行接力 | 🚧 開發中 |
 | 165 | `165-raft-treasure` | 雙槳木筏淘金 | 團隊 | 搖桿 | 30 | 兩隊共同操縱木筏，搖桿合力、連打划槳，追逐落水金幣袋並躲槌子 | 2～8人共用水域，兩隊平均輸入及每人動力依隊員數補正 | 🚧 開發中 |
 | 167 | `167-speed-hockey` | 極速氣墊球團戰 | 團隊 | 搖桿 | 60 | 兩隊固定防線上下移動擋球，每次反彈加速，率先進三球勝 | 2～8人兩隊；每隊依人數配置擋板及獨立防線 | 🚧 開發中 |
+| 169 | `169-cube-chase` | 巨方塊圍捕戰 | 非對稱 | 搖桿 | 30 | 單人小方塊快速移動一格，多人大方塊覆蓋2×2並翻兩格，合作壓住單人 | 2～8人一對多，隨機單人；大型方塊不得重疊 | 🚧 開發中 |
 
 ## 擴充計畫：三版 292 個主要候選項目
 
@@ -272,7 +273,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **56** 筆新增模組映射；剩餘 **227** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **57** 筆新增模組映射；剩餘 **226** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -328,6 +329,7 @@
 | 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | `141-burrow-revenge` 開發中，待實機驗收、原版影片待查證 |
 | 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | `148-door-manor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-053 | [Rapid River Race](https://www.mariowiki.com/Rapid_River_Race) | `149-rapid-hovercraft` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-067 | [Squared Away](https://www.mariowiki.com/Squared_Away) | `169-cube-chase` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-075 | [Speed Hockey](https://www.mariowiki.com/Speed_Hockey) | `167-speed-hockey` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | `145-berry-bakery` 開發中，待實機驗收、原版影片待查證 |
 | 2021-080 | [Picking Panic](https://www.mariowiki.com/Picking_Panic) | `164-cherry-relay` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -451,7 +453,6 @@
 | 2021-064 | [River Raiders](https://www.mariowiki.com/River_Raiders) | 一對三 |
 | 2021-065 | [GOOOOOOOAL!!](https://www.mariowiki.com/GOOOOOOOAL!!) | 一對三 |
 | 2021-066 | [Money Belts](https://www.mariowiki.com/Money_Belts) | 一對三 |
-| 2021-067 | [Squared Away](https://www.mariowiki.com/Squared_Away) | 一對三 |
 | 2021-068 | [Tube It or Lose It](https://www.mariowiki.com/Tube_It_or_Lose_It) | 一對三 |
 | 2021-069 | [Pogo-a-Go-Go](https://www.mariowiki.com/Pogo-a-Go-Go) | 一對三 |
 | 2021-070 | [Tackle Takedown](https://www.mariowiki.com/Tackle_Takedown) | 一對三 |

@@ -3360,6 +3360,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 169,
+      "gameId": "169-cube-chase",
+      "name": "巨方塊圍捕戰",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人小方塊快速移動一格，多人大方塊覆蓋2×2並翻兩格，合作壓住單人",
+      "scaling": "2～8人一對多，隨機單人；大型方塊不得重疊",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

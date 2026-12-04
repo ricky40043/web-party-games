@@ -2350,5 +2350,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "169-cube-chase": {
+  "thumbnail": "🧊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

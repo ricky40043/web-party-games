@@ -2464,6 +2464,14 @@
       "research": "docs/game-research/2021-092.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-067",
+      "gameId": "169-cube-chase",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-067.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
