@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
-import {ExpansionRound,box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
+import {ExpansionRound,box,ball,mesh,mat} from '@/sdk/expansion-round'
 import {FishLogic,OBSTACLES,FINISH} from './logic'
 const SCALE=.27
 class Game extends ExpansionRound{
