@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -32,6 +33,9 @@ export abstract class ExpansionRound implements MiniGame {
   protected camPos=new THREE.Vector3(0,18,24)
   protected camLook=new THREE.Vector3(0,1,0)
   protected lastFx=new Map<string,number>()
+  private framing = new GameplayFraming()
+  private backdrop?: ReturnType<typeof buildVisualBackdrop>
+  protected get polishedVisuals(){return Number(this.ctx.gameId.split('-')[0])>=113}
   constructor(protected ctx:GameContext, private title:string, private hint:string) {}
   protected abstract setup():void
   protected abstract play(input:PlayerInput):void
@@ -66,7 +70,9 @@ export abstract class ExpansionRound implements MiniGame {
     const n=this.ctx.players.length,cols=Math.min(4,n),rows=Math.ceil(n/cols)
     this.camLook.set(0,rows===2?1.9:1.2,0)
     const d=rows===2?26:Math.max(12,cols*5.6)
-    this.camPos.set(0,d*0.65+1,d*0.88)
+    // Single-row stations benefit from a lower eye-level view. Preserve the rear-row visibility in two-row games.
+    if(this.polishedVisuals&&rows===1)this.camPos.set(0,d*.55+1,d*.94)
+    else this.camPos.set(0,d*0.65+1,d*0.88)
   }
   protected spark(id:string,x:number,y:number,z:number,color=0xffd23f,count=4) {
     if(this.now-(this.lastFx.get(id)??-Infinity)<0.15)return
@@ -74,12 +80,22 @@ export abstract class ExpansionRound implements MiniGame {
   }
   protected prompt(id:string,prompt:string,score?:string,locked=false) {this.ctx.sendToPlayers({prompt,score,locked},[id])}
   initialize() {
-    this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x38bdf8,skyBottom:0xfff2cf,fogColor:0xe0f2fe,fogNear:60,fogFar:180,fov:43})
-    if(this.engine.renderer){this.engine.renderer.setPixelRatio(1);this.engine.resize();this.engine.renderer.shadowMap.enabled=false}
+    const theme=visualTheme(this.ctx.gameId,this.title)
+    this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x38bdf8,skyBottom:0xfff2cf,fogColor:0xe0f2fe,...(this.polishedVisuals?visualSky(theme):{}),fogNear:60,fogFar:180,fov:43})
+    if(this.engine.renderer){
+      this.engine.renderer.setPixelRatio(this.polishedVisuals?Math.min(window.devicePixelRatio||1,this.ctx.players.length>4?1.25:1.5):1)
+      this.engine.renderer.shadowMap.enabled=this.polishedVisuals
+      if(this.polishedVisuals)this.engine.sun.shadow.mapSize.set(1024,1024)
+      this.engine.resize()
+    }
     this.engine.scene.add(this.field)
     this.particles=new three.ParticleSystem();this.engine.scene.add(this.particles.group)
     this.podium=new three.PodiumRig();this.engine.scene.add(this.podium.group)
     this.setup()
+    if(this.polishedVisuals){
+      enableVisualShadows(this.field)
+      this.backdrop=buildVisualBackdrop(theme,this.field,this.camPos,this.camLook.clone());this.engine.scene.add(this.backdrop.root)
+    }
     this.hud=this.ctx.createCanvas();this.hud.canvas.style.pointerEvents='none'
     this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
     let first=0,last=0
@@ -90,11 +106,15 @@ export abstract class ExpansionRound implements MiniGame {
       if(!this.paused){
         this.engine.camera.position.copy(this.camPos).sub(this.camLook).multiplyScalar(1+.1*Math.max(0,1-(t-first)/2200)).add(this.camLook)
         this.engine.camera.lookAt(this.camLook)
-        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.engine.render();this.paint()
+        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.updateVisuals(dt,(t-first)/1000);this.engine.render();this.paint()
       }
       this.ctx.requestFrame(frame)
     }
     this.ctx.requestFrame(frame)
+  }
+  private updateVisuals(dt:number,t:number){
+    if(!this.polishedVisuals)return
+    this.framing.update(this.engine.camera,this.field,dt);this.backdrop?.update(t)
   }
   start() {
     this.started=true;this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
@@ -119,12 +139,13 @@ export abstract class ExpansionRound implements MiniGame {
       if(age>=.65&&!this.podium.group.visible){
         this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0)})
         this.field.visible=false
+        if(this.polishedVisuals){this.framing.reset(this.engine.camera);if(this.backdrop)this.backdrop.root.visible=false}
         this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
         this.engine.sun.position.set(16,36,98);this.engine.sun.target.position.set(0,0,80)
       }
       if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
     }
-    this.chars.forEach(c=>c.update(dt));this.particles.update(dt);this.engine.render();this.paint()
+    this.chars.forEach(c=>c.update(dt));this.particles.update(dt);if(this.endedAt===null)this.updateVisuals(dt,now);this.engine.render();this.paint()
   }
   private ranks(){
     const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()
