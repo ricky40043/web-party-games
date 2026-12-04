@@ -16,17 +16,22 @@ export function useMotionGate(onSample: (s: MotionSample) => void, onOrientation
   )
   let sub: ReturnType<typeof subscribeMotion> | null = null
   let watchdog: ReturnType<typeof setTimeout> | null = null
+  let generation = 0
 
   async function enable() {
+    stop()
+    const request = generation
     if (support === 'needs-permission') {
-      const ok = await requestMotionPermission()
+      const ok = await requestMotionPermission(Boolean(onOrientation))
+      if (request !== generation) return
       if (!ok) {
         fallback.value = true
         message.value = '沒有取得體感權限，已改用按鍵操作'
         return
       }
     }
-    stop()
+    if (request !== generation) return
+    fallback.value = false
     sub = subscribeMotion(onSample, onOrientation)
     active.value = true
     message.value = ''
@@ -40,6 +45,7 @@ export function useMotionGate(onSample: (s: MotionSample) => void, onOrientation
   }
 
   function stop() {
+    generation++
     sub?.stop()
     sub = null
     active.value = false

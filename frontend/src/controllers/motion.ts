@@ -8,6 +8,8 @@ export interface MotionSample {
   x: number
   y: number
   z: number
+  /** 陀螺儀角速度大小（deg/s）；沒有資料時可省略。 */
+  rotation?: number
   /** 毫秒 */
   t: number
 }
@@ -38,48 +40,67 @@ export class LowPass {
 }
 
 /**
- * 揮動偵測：線性加速度大小超過門檻時開始一個「揮動」，取峰值決定力道與方向，
- * 回落到門檻一半以下才算結束並發出事件；之後 cooldown 內不再觸發（防止一次揮動的回彈被算成第二下）。
+ * 揮動偵測：較低的起動門檻，短暫取峰值估力道。
+ * 首次動作方向與反向煞車分離；回落、反轉或到達最長採樣窗即觸發。
+ * 必須回到安靜區才能重新啟動，避免持續震動、回彈多算。
  */
 export class SwingDetector {
   private active = false
+  private armed = true
   private peak = 0
-  private peakVec = { x: 0, y: 0, z: 0 }
+  private onset = { x: 0, y: 0, z: 0 }
+  private startedAt = 0
   private lastFire = -Infinity
 
   constructor(
-    private threshold = 14, // m/s²
-    private maxMag = 45, // 視為力道 1 的加速度
+    private threshold = 8,
+    private maxMag = 30,
     private cooldownMs = 350,
+    private captureMs = 90,
   ) {}
 
   push(s: MotionSample): SwingEvent | null {
-    const mag = Math.hypot(s.x, s.y, s.z)
+    if (![s.x, s.y, s.z, s.t].every(Number.isFinite)) return null
+    const linear = Math.hypot(s.x, s.y, s.z)
+    const rotation = Number.isFinite(s.rotation) ? Math.abs(s.rotation ?? 0) : 0
+    // 快速轉腕在部分手機上線性加速度很小，使用陀螺儀補足；慢速改變姿勢不觸發。
+    const mag = Math.max(linear, rotation >= 140 ? rotation / 18 : 0)
+    const quiet = mag < this.threshold / 2
     if (!this.active) {
-      if (mag >= this.threshold && s.t - this.lastFire >= this.cooldownMs) {
-        this.active = true
-        this.peak = mag
-        this.peakVec = { x: s.x, y: s.y, z: s.z }
-      }
+      if (quiet) this.armed = true
+      if (!this.armed || mag < this.threshold || s.t - this.lastFire < this.cooldownMs) return null
+      this.active = true
+      this.armed = false
+      this.startedAt = s.t
+      this.peak = mag
+      this.onset = { x: s.x, y: s.y, z: s.z }
       return null
     }
-    if (mag > this.peak) {
-      this.peak = mag
-      this.peakVec = { x: s.x, y: s.y, z: s.z }
-    }
-    if (mag < this.threshold / 2) {
-      this.active = false
-      this.lastFire = s.t
-      return { dir: dominantDir(this.peakVec), power: normalizePower(this.peak, this.threshold, this.maxMag) }
-    }
-    return null
+
+    const dot = this.onset.x * s.x + this.onset.y * s.y + this.onset.z * s.z
+    const onsetMag = Math.hypot(this.onset.x, this.onset.y, this.onset.z)
+    const reversed = onsetMag >= this.threshold / 2 && linear >= this.threshold / 2 && dot < -0.35 * onsetMag * linear
+    // 煞車不應改寫起始方向，也不應因反向高峰將力道灌大。
+    if (!reversed) this.peak = Math.max(this.peak, mag)
+    if (!quiet && !reversed && s.t - this.startedAt < this.captureMs) return null
+    this.active = false
+    this.armed = quiet
+    this.lastFire = s.t
+    return { dir: dominantDir(this.onset), power: normalizePower(this.peak, this.threshold, this.maxMag) }
   }
 
   reset() {
     this.active = false
+    this.armed = true
     this.peak = 0
+    this.startedAt = 0
     this.lastFire = -Infinity
   }
+}
+
+/** 目前各遊戲的方向為操作提示，而非獨立計分規則；不因手機握法或座標軸不同丟棄輸入。 */
+export function resolveSwingDirection(want: 'up' | 'down' | 'any' | undefined, measured: SwingDir): SwingDir {
+  return want === 'up' || want === 'down' ? want : measured
 }
 
 export function normalizePower(mag: number, threshold: number, max: number) {
@@ -170,53 +191,72 @@ export function motionSupport(): MotionSupport {
   return 'ok'
 }
 
-/** iOS：必須在使用者點擊的同一個呼叫堆疊裡呼叫 */
-export async function requestMotionPermission(): Promise<boolean> {
+/** iOS：權限呼叫需在同一個使用者手勢內發起；只有傾斜操作需要方向感測權限。 */
+export async function requestMotionPermission(needOrientation = false): Promise<boolean> {
   try {
     const DM = (window as any).DeviceMotionEvent
     const DO = (window as any).DeviceOrientationEvent
-    if (DM && typeof DM.requestPermission === 'function') {
-      const r = await DM.requestPermission()
-      if (r !== 'granted') return false
-    }
-    if (DO && typeof DO.requestPermission === 'function') {
-      const r = await DO.requestPermission()
-      if (r !== 'granted') return false
-    }
-    return true
+    const requests: Promise<string>[] = []
+    if (!needOrientation && DM && typeof DM.requestPermission === 'function') requests.push(DM.requestPermission())
+    if (needOrientation && DO && typeof DO.requestPermission === 'function') requests.push(DO.requestPermission())
+    return (await Promise.all(requests)).every(r => r === 'granted')
   } catch {
     return false
   }
 }
 
-/**
- * 訂閱感測器。回傳取消函式。
- * 有些 Android 瀏覽器 acceleration 是 null，只有 accelerationIncludingGravity，
- * 這時用低通濾波估重力再扣掉。
- */
+type Axes = { x: number | null; y: number | null; z: number | null }
+type RotationAxes = { alpha: number | null; beta: number | null; gamma: number | null }
+type SensorData = {
+  acceleration?: Axes | null
+  accelerationIncludingGravity?: Axes | null
+  rotationRate?: RotationAxes | null
+}
+
+function finiteVector(values: (number | null | undefined)[]) {
+  return values.every(v => typeof v === 'number' && Number.isFinite(v))
+}
+
+/** 同時維護重力估計：線性加速度缺失或只回傳零時，仍可從重力資料取得有效動作。 */
+export class MotionSampler {
+  private gx = new LowPass(0.1)
+  private gy = new LowPass(0.1)
+  private gz = new LowPass(0.1)
+
+  read(e: SensorData, t: number): MotionSample | null {
+    const a = e.acceleration
+    const g = e.accelerationIncludingGravity
+    const rr = e.rotationRate
+    let gravityRemoved: { x: number; y: number; z: number } | null = null
+    if (g && finiteVector([g.x, g.y, g.z])) {
+      const x = g.x!, y = g.y!, z = g.z!
+      gravityRemoved = { x: x - this.gx.push(x), y: y - this.gy.push(y), z: z - this.gz.push(z) }
+    }
+    const direct = a && finiteVector([a.x, a.y, a.z]) ? { x: a.x!, y: a.y!, z: a.z! } : null
+    const rotation = rr && finiteVector([rr.alpha, rr.beta, rr.gamma]) ? Math.hypot(rr.alpha!, rr.beta!, rr.gamma!) : undefined
+    const chosen = direct && (Math.hypot(direct.x, direct.y, direct.z) > 0.01 || !gravityRemoved) ? direct : gravityRemoved ?? direct
+    if (!chosen && rotation === undefined) return null
+    return { ...(chosen ?? { x: 0, y: 0, z: 0 }), t, rotation }
+  }
+}
+
+/** 訂閱感測器，只有收到有效資料才視為已啟用。 */
 export function subscribeMotion(
   onSample: (s: MotionSample) => void,
   onOrientation?: (beta: number, gamma: number) => void,
 ): { stop: () => void; receiving: () => boolean } {
-  const gx = new LowPass(0.1)
-  const gy = new LowPass(0.1)
-  const gz = new LowPass(0.1)
+  const sampler = new MotionSampler()
   let got = false
   const motion = (e: DeviceMotionEvent) => {
-    got = true
-    const a = e.acceleration
-    if (a && a.x !== null && a.y !== null && a.z !== null) {
-      onSample({ x: a.x, y: a.y, z: a.z, t: e.timeStamp || performance.now() })
-      return
-    }
-    const g = e.accelerationIncludingGravity
-    if (!g || g.x === null || g.y === null || g.z === null) return
-    onSample({ x: g.x - gx.push(g.x), y: g.y - gy.push(g.y), z: g.z - gz.push(g.z), t: e.timeStamp || performance.now() })
+    const sample = sampler.read(e, e.timeStamp || performance.now())
+    if (!sample) return
+    if (!onOrientation) got = true
+    onSample(sample)
   }
   const orient = (e: DeviceOrientationEvent) => {
-    if (e.beta === null || e.gamma === null) return
+    if (!finiteVector([e.beta, e.gamma])) return
     got = true
-    onOrientation?.(e.beta, e.gamma)
+    onOrientation?.(e.beta!, e.gamma!)
   }
   window.addEventListener('devicemotion', motion)
   if (onOrientation) window.addEventListener('deviceorientation', orient)

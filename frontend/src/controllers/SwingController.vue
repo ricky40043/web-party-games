@@ -1,23 +1,35 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import MotionGate from './MotionGate.vue'
-import { SwingDetector, vibrate, type MotionSample } from './motion'
+import { SwingDetector, resolveSwingDirection, capture, vibrate, type MotionSample } from './motion'
 import { useMotionGate } from './useMotionGate'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 const detector = new SwingDetector()
 const lastPower = ref(0)
+const swings = ref(0)
+const liveMagnitude = ref(0)
+let lastSampleAt = -Infinity
 const blocked = computed(() => props.disabled || Boolean(props.state.locked))
 
 function onSample(s: MotionSample) {
+  if (s.t - lastSampleAt >= 100) {
+    lastSampleAt = s.t
+    liveMagnitude.value = Math.round(Math.hypot(s.x, s.y, s.z) * 10) / 10
+  }
+  // 倒數、暫停、答題鎖定、斷線等期間不累積揮動，也不在解鎖後補送。
+  if (blocked.value || !props.sender) {
+    detector.reset()
+    return
+  }
   const ev = detector.push(s)
-  if (!ev || blocked.value || !props.sender) return
-  const want = props.config.swingDirection ?? 'any'
-  if (want !== 'any' && ev.dir !== want && !(want === 'down' && ev.dir === 'forward') && !(want === 'up' && ev.dir === 'back')) return
-  props.sender.discrete('swing', { dir: ev.dir, power: Math.round(ev.power * 100) / 100 })
+  if (!ev) return
+  const dir = resolveSwingDirection(props.config.swingDirection, ev.dir)
+  props.sender.discrete('swing', { dir, measuredDir: ev.dir, power: Math.round(ev.power * 100) / 100 })
   lastPower.value = ev.power
+  swings.value++
   vibrate(20)
 }
 const gate = useMotionGate(onSample)
@@ -33,7 +45,8 @@ function tick() {
 }
 function holdDown(e: PointerEvent) {
   e.preventDefault()
-  if (blocked.value) return
+  if (blocked.value || !props.sender || charging.value) return
+  capture(e)
   charging.value = true
   startAt = performance.now()
   tick()
@@ -42,14 +55,24 @@ function holdUp() {
   if (!charging.value) return
   charging.value = false
   cancelAnimationFrame(raf)
-  const power = Math.max(0.05, charge.value)
-  const dir = props.config.swingDirection === 'up' ? 'up' : 'down'
-  props.sender?.discrete('swing', { dir, power: Math.round(power * 100) / 100, fallback: true })
+  if (blocked.value || !props.sender) { charge.value = 0; return }
+  const power = Math.max(0.05, Math.min(1, (performance.now() - startAt) / 900))
+  const dir = resolveSwingDirection(props.config.swingDirection, 'down')
+  props.sender.discrete('swing', { dir, power: Math.round(power * 100) / 100, fallback: true })
   lastPower.value = power
+  swings.value++
   charge.value = 0
   vibrate(20)
 }
-onBeforeUnmount(() => cancelAnimationFrame(raf))
+function cancelCharge() {
+  charging.value = false
+  cancelAnimationFrame(raf)
+  charge.value = 0
+}
+watch(blocked, () => { detector.reset(); cancelCharge() })
+watch(() => gate.active.value, () => { detector.reset(); lastSampleAt = -Infinity; liveMagnitude.value = 0; cancelCharge() })
+watch(() => props.sender, () => { detector.reset(); swings.value = 0; lastPower.value = 0; cancelCharge() })
+onBeforeUnmount(cancelCharge)
 </script>
 
 <template>
@@ -65,7 +88,9 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   >
     <div class="flex h-full flex-col items-center justify-center gap-6 text-center">
       <div class="text-8xl" :class="blocked ? 'opacity-40' : 'animate-swing'">🔨</div>
-      <p class="text-2xl font-black">{{ blocked ? '等一下…' : config.swingDirection === 'up' ? '往上揮！' : '用力揮下去！' }}</p>
+      <p class="text-2xl font-black">{{ blocked ? '等一下…' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
+      <p data-testid="swing-feedback" class="text-lg font-bold text-party-300" aria-live="polite">已偵測 {{ swings }} 次揮動</p>
+      <p class="text-sm text-white/70">感測加速度 {{ liveMagnitude }} m/s² · 輕鬆揮動手腕即可</p>
       <div class="h-4 w-64 overflow-hidden rounded-full bg-white/15">
         <div class="h-full bg-party-400 transition-all" :style="{ width: `${lastPower * 100}%` }" />
       </div>
@@ -78,8 +103,8 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
           :class="blocked ? 'opacity-40' : ''"
           @pointerdown="holdDown"
           @pointerup="holdUp"
-          @pointercancel="holdUp"
-          @pointerleave="holdUp"
+          @pointercancel="cancelCharge"
+          @lostpointercapture="cancelCharge"
         >
           <span class="absolute inset-x-0 bottom-0 bg-rose-500/70" :style="{ height: `${charge * 100}%` }" />
           <span class="relative">{{ charging ? '放開出手' : '按住蓄力' }}</span>
