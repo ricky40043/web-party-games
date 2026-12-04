@@ -3340,6 +3340,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 168,
+      "gameId": "168-tunnel-racers",
+      "name": "電光管道競速",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "沿圓形管壁旋轉，對準加速區、躲過八區中的電擊區，先抵達終點",
+      "scaling": "2～8人各自管道同一關卡序列，先完賽勝",
+      "tier": "P2",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

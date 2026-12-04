@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **167** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **168** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -127,7 +127,7 @@
 | 147 | `147-shelf-memory` | 玩具歸位記憶賽 | 益智 | 多鍵 | 36 | 記憶10件物品位置，抓放五件散落物品，遮簾防抄，正確位置最多勝 | 2～8人獨立同題置物架 | 🚧 開發中 |
 | 157 | `157-face-match` | 搞怪表情複製賽 | 移動 | 搖桿 | 30 | 移動五個臉部特徵，對照範例，依位置誤差評分 | 2～8人獨立同目標機器人表情 | 🚧 開發中 |
 
-## P2：角色移動、競速、碰撞及生存類（24/34）
+## P2：角色移動、競速、碰撞及生存類（24/35）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -165,6 +165,7 @@
 | 162 | `162-ice-laps` | 冰上五圈競速 | 移動 | 搖桿 | 60 | 搖桿上推加速、左右轉向調整冰環半徑、冰面慣性及撞壁減速，五圈完賽 | 2～8人相同冰環與獨立進度 | 🚧 開發中 |
 | 163 | `163-asteroid-float` | 太空隕石漂流 | 移動 | 搖桿 | 45 | 二維慣性漂浮閃躲小行星，撞擊暈眩並推開隕石，抵達終點環勝 | 2～8人同初始障礙與獨立碰撞狀態 | 🚧 開發中 |
 | 166 | `166-mushroom-mayhem` | 巨化方塊追逐戰 | 生存 | 搖桿 | 60 | 敲開方塊找到強化道具，拾取後巨大化，四方向直線衝撞淘汰對手 | 2～8人同場；巨人撞牆暈眩，60秒存活者並列 | 🚧 開發中 |
+| 168 | `168-tunnel-racers` | 電光管道競速 | 競速 | 搖桿 | 60 | 沿圓形管壁旋轉，對準加速區、躲過八區中的電擊區，先抵達終點 | 2～8人各自管道同一關卡序列，先完賽勝 | 🚧 開發中 |
 
 ## P3：團隊、非對稱對戰、魔王及複合類（30/35）
 
@@ -271,7 +272,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **55** 筆新增模組映射；剩餘 **228** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **56** 筆新增模組映射；剩餘 **227** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -334,6 +335,7 @@
 | 2021-082 | [Puddle Paddle](https://www.mariowiki.com/Puddle_Paddle) | `165-raft-treasure` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-084 | [Revers-a-Bomb](https://www.mariowiki.com/Revers-a-Bomb) | `155-bomb-conveyor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-091 | [Vine with Me](https://www.mariowiki.com/Vine_with_Me) | `160-vine-swing` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-092 | [Motor Rooter](https://www.mariowiki.com/Motor_Rooter) | `168-tunnel-racers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-093 | [Mass Meteor](https://www.mariowiki.com/Mass_Meteor) | `163-asteroid-float` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-094 | [Spin Doctor](https://www.mariowiki.com/Spin_Doctor) | `161-rotating-bridges` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 
@@ -466,7 +468,6 @@
 | 2021-088 | [Paint Misbehavin'](https://www.mariowiki.com/Paint_Misbehavin') | 二對二 |
 | 2021-089 | [Winner or Dinner](https://www.mariowiki.com/Winner_or_Dinner) | 二對二 |
 | 2021-090 | [Ticktock Hop](https://www.mariowiki.com/Ticktock_Hop) | 雙人決鬥 |
-| 2021-092 | [Motor Rooter](https://www.mariowiki.com/Motor_Rooter) | 雙人決鬥 |
 | 2021-095 | [Beach Volley Folly](https://www.mariowiki.com/Beach_Volley_Folly) | 運動與益智 |
 | 2021-096 | [Ice Hockey](https://www.mariowiki.com/Ice_Hockey) | 運動與益智 |
 | 2021-097 | [Shell Soccer](https://www.mariowiki.com/Shell_Soccer) | 運動與益智 |
