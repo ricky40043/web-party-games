@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "169-cube-chase",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:20:09.077Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 37251,
+  "sha256": "19eba8ba3693ec215c3985e14dbfa9bb5a960dc62771fb136318188dd5d73cc8"
+}

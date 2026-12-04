@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "156-treasure-cast",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:14:54.747Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29308,
+  "sha256": "75fb6186b2262939318db95b2b0235f2093693801efb48cd5b11fbc95ef43117"
+}

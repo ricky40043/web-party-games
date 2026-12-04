@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "175-sky-catapult",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:22:28.800Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 38887,
+  "sha256": "4e1255a2ce021c1d18d5f9d4aa946cb3cbc727ae1a3c37e176bb50a45061a4a3"
+}

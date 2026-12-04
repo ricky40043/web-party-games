@@ -94,7 +94,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
           await expect(answerTime).toHaveAttribute('aria-pressed', 'true')
         }
         const bot = (await import(`../bots/${id}.ts`)).default as Bot
-        const maxTakes = count === 1 && recordVideo ? 4 : 1
+        const maxTakes = count === 1 && recordVideo ? 5 : 1
         for (let take = 1; take <= maxTakes; take++) {
           await host.evaluate(take => { document.documentElement.dataset.previewTake = String(take) }, take)
           await host.bringToFront()

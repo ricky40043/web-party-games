@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "165-raft-treasure",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:18:31.013Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 32801,
+  "sha256": "2700b4726a80f2a7e1185ca785f2c89fa4af2d00391daaa1fb9a483d9f568f24"
+}

@@ -121,7 +121,7 @@ export function makeManifest(inventory) {
   return Object.fromEntries(inventory.map(({ game, coverSize, mp4Size, webmSize, hasVideo, proof }) => {
     const dir = join(frontend, 'src/games', game.gameId)
     const thumbnail = readFileSync(join(dir, 'index.ts'), 'utf8').match(/thumbnail:\s*['"]([^'"]+)['"]/)?.[1] ?? '🎮'
-    const is3D = readdirSync(dir).some(file => /\.(ts|js)$/.test(file) && !file.endsWith('.test.ts') &&
+    const is3D = hasVideo || readdirSync(dir).some(file => /\.(ts|js)$/.test(file) && !file.endsWith('.test.ts') &&
       /from ['"]three['"]|sdk\/three|PartyThreeEngine/.test(readFileSync(join(dir, file), 'utf8')))
     const formats = [...(mp4Size ? ['mp4'] : []), ...(webmSize ? ['webm'] : [])]
     return [game.gameId, {

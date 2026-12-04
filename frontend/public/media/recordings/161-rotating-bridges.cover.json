@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "161-rotating-bridges",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:16:41.170Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 45720,
+  "sha256": "61b967968876008ee31a1acc102a0bd183f286bf2294a81c09dad37cbbfdbe5f"
+}

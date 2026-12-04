@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "174-paint-robots",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:22:08.733Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 721,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.36618896484375,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00231778031667,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.36618896484375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 445245,
+    "sha256": "76cc4ecd1f89ed326acf1ca109878190d494ee363157e2c6a7c1bb49b60910fc"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 973776,
+    "sha256": "19cc0c7bf2108682f029fd2f5eeecc4283a16ec932a32ee5ac9012e0096d9692"
+  },
+  "notes": [],
+  "failureReason": null
+}

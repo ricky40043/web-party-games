@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "166-mushroom-mayhem",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:18:50.707Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 38008,
+  "sha256": "cebcd1a9a45b0a082d01e12614bf4209d50f7a6108384ae5a44645c10b53138f"
+}

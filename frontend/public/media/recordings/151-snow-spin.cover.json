@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "151-snow-spin",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:13:13.688Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35186,
+  "sha256": "abbf95217e737e8a7d0cef8669b2b50cd777b9d4a1a2508b48bf4081f7638205"
+}

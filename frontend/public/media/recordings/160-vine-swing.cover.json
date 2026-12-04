@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "160-vine-swing",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:16:23.313Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 50898,
+  "sha256": "18284896bfbc23a9b6fb1925790a358caea05200fd3e449ac8be4d0cc2712a3c"
+}

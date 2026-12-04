@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "152-xray-boxes",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:13:33.815Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 44592,
+  "sha256": "bd9751c2ab84edc5b7e0ef44cb3e27b491c5d80e8c285f754f8f1b99b8e87fb6"
+}

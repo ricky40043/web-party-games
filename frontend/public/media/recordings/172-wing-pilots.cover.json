@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "172-wing-pilots",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:21:30.235Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39847,
+  "sha256": "e65b6fe9d03c5c88d50f267ab856726c16d731320af0954eba7ec8432ae68474"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "158-canyon-paths",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:15:35.277Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39784,
+  "sha256": "1f05f3507f4ba2995bba8d0b813d37de4c14b63d407f131652dd00fb7bbd0f5f"
+}

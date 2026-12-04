@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "171-hill-boulders",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:21:10.208Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29636,
+  "sha256": "cf0e285a83d69372faebc3c2eb509e8a37255aa5d7bcf6c790a8172c10b8c251"
+}

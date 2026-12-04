@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "170-wave-boat",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:20:50.101Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 38796,
+  "sha256": "04c03d78277d4e1bd92c5f0c343a59a8e10d6047abb819b8b31d09ada2164c33"
+}

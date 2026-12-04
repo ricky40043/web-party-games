@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "162-ice-laps",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:17:19.754Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 36993,
+  "sha256": "b3106328b7c3d542451361319e7f05eee662709403268bb6f99bdd8a5f5c6a12"
+}

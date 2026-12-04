@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "159-night-dragon",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:16:03.608Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 425,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.299524169921876,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.00232121212927,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299524169921876,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 352065,
+    "sha256": "20ed0384cb9a74d90072936b833a6ab3fdc63a358c1612a6103dd2b7bf8e225f"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 738745,
+    "sha256": "5d45a37de53eb1fa14f3ccfd6cbc31f901ae5231de4845ea9220848caf73d920"
+  },
+  "notes": [],
+  "failureReason": null
+}

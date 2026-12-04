@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "153-pizza-feast",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:13:53.973Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 410,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.299524169921876,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.00232121212927,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.67578125,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299524169921876,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 219239,
+    "sha256": "36bb284112c8395c68e2509fcfbf1c3f7226fe08e03314c01272fdd35f833a79"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 377875,
+    "sha256": "6f6c5eed6f5edd24602f05dc55abb4c67b42958139ea07d4813fd3151b08bc49"
+  },
+  "notes": [],
+  "failureReason": null
+}

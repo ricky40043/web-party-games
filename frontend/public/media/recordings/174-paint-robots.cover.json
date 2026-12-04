@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "174-paint-robots",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:22:08.733Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33871,
+  "sha256": "323cfdd44b4aacef8b3fd9ac8e027bf888210beb217505dfffb8e1380c8711c5"
+}

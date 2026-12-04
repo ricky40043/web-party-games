@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "173-belt-bounty",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:21:48.835Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31642,
+  "sha256": "f176a346c790c3d4ffa52f5619b0946edaa19f246395aee4491aa491baef0b37"
+}

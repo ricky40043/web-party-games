@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "153-pizza-feast",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:13:53.973Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29318,
+  "sha256": "49d693a92de8c36bd80b078e6fc96d0deb2ec315e81d6255a9f9994413395da1"
+}

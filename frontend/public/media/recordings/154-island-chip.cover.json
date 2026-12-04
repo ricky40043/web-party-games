@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "154-island-chip",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
+  "capturedAt": "2026-12-04T10:14:13.610Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39108,
+  "sha256": "8881ef57da100b444c49db428eb6b7c361d22119c522f4aca4bb83ac8a2fbab9"
+}
