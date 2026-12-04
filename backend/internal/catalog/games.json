@@ -3280,6 +3280,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 165,
+      "gameId": "165-raft-treasure",
+      "name": "雙槳木筏淘金",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "兩隊共同操縱木筏，搖桿合力、連打划槳，追逐落水金幣袋並躲槌子",
+      "scaling": "2～8人共用水域，兩隊平均輸入及每人動力依隊員數補正",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

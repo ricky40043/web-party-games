@@ -2432,6 +2432,14 @@
       "research": "docs/game-research/2021-080.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-082",
+      "gameId": "165-raft-treasure",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-082.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

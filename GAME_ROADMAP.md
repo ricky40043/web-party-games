@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **164** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **165** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -165,7 +165,7 @@
 | 162 | `162-ice-laps` | 冰上五圈競速 | 移動 | 搖桿 | 60 | 搖桿上推加速、左右轉向調整冰環半徑、冰面慣性及撞壁減速，五圈完賽 | 2～8人相同冰環與獨立進度 | 🚧 開發中 |
 | 163 | `163-asteroid-float` | 太空隕石漂流 | 移動 | 搖桿 | 45 | 二維慣性漂浮閃躲小行星，撞擊暈眩並推開隕石，抵達終點環勝 | 2～8人同初始障礙與獨立碰撞狀態 | 🚧 開發中 |
 
-## P3：團隊、非對稱對戰、魔王及複合類（30/33）
+## P3：團隊、非對稱對戰、魔王及複合類（30/34）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -202,6 +202,7 @@
 | 153 | `153-pizza-feast` | 巨型披薩吃吃樂 | 團隊 | 搖桿 | 30 | 兩隊分工移動連打吃披薩，配料及餅皮較耐咬，共用咬食冷卻 | 2～8人均衡分隊，每隊同樣25格披薩 | 🚧 開發中 |
 | 155 | `155-bomb-conveyor` | 炸彈輸送帶攻防 | 團隊 | 搖桿 | 30 | 兩隊移動至六條輸送帶亮燈位置按鍵反轉炸彈，受10次爆炸淘汰 | 2～8人均衡分組、隊伍共用反轉間隔，六條軌道 | 🚧 開發中 |
 | 164 | `164-cherry-relay` | 盪繩櫻桃接力 | 團隊 | 單鍵 | 30 | 抓取、拋傳、接住、放籃四階段，櫻桃大小改變接力時機，共用角色輪替 | 2～8人紅藍隊，輪換接力角色，單人隊自行接力 | 🚧 開發中 |
+| 165 | `165-raft-treasure` | 雙槳木筏淘金 | 團隊 | 搖桿 | 30 | 兩隊共同操縱木筏，搖桿合力、連打划槳，追逐落水金幣袋並躲槌子 | 2～8人共用水域，兩隊平均輸入及每人動力依隊員數補正 | 🚧 開發中 |
 
 ## 擴充計畫：三版 292 個主要候選項目
 
@@ -268,7 +269,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **52** 筆新增模組映射；剩餘 **231** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **53** 筆新增模組映射；剩餘 **230** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -326,6 +327,7 @@
 | 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | `145-berry-bakery` 開發中，待實機驗收、原版影片待查證 |
 | 2021-080 | [Picking Panic](https://www.mariowiki.com/Picking_Panic) | `164-cherry-relay` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-081 | [Eatsa Pizza](https://www.mariowiki.com/Eatsa_Pizza) | `153-pizza-feast` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-082 | [Puddle Paddle](https://www.mariowiki.com/Puddle_Paddle) | `165-raft-treasure` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-084 | [Revers-a-Bomb](https://www.mariowiki.com/Revers-a-Bomb) | `155-bomb-conveyor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-091 | [Vine with Me](https://www.mariowiki.com/Vine_with_Me) | `160-vine-swing` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-093 | [Mass Meteor](https://www.mariowiki.com/Mass_Meteor) | `163-asteroid-float` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -455,7 +457,6 @@
 | 2021-075 | [Speed Hockey](https://www.mariowiki.com/Speed_Hockey) | 二對二 |
 | 2021-078 | [Sky Pilots](https://www.mariowiki.com/Sky_Pilots) | 二對二 |
 | 2021-079 | [Etch 'n' Catch](https://www.mariowiki.com/Etch_'n'_Catch) | 二對二 |
-| 2021-082 | [Puddle Paddle](https://www.mariowiki.com/Puddle_Paddle) | 二對二 |
 | 2021-083 | [Dungeon Duos](https://www.mariowiki.com/Dungeon_Duos) | 二對二 |
 | 2021-085 | [Burnstile](https://www.mariowiki.com/Burnstile) | 二對二 |
 | 2021-086 | [Rocky Road](https://www.mariowiki.com/Rocky_Road) | 二對二 |
