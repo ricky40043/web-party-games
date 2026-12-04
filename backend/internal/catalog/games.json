@@ -2760,6 +2760,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "139-fish-escape",
+      "number": 139,
+      "name": "巨魚追逐逃生賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "duration": 45,
+      "mechanic": "連打游泳加速，預判水雷使用潛水鍵，碰撞減速，落後遭巨魚追上淘汰，先達終點勝",
+      "scaling": "2～8 人平行水道、同一障礙配置與追擊速度",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

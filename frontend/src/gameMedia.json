@@ -2110,5 +2110,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "139-fish-escape": {
+  "thumbnail": "🐟",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
