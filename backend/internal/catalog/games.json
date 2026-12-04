@@ -2680,6 +2680,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "135-dizzy-notes",
+      "number": 135,
+      "name": "暈眩音符大亂鬥",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "旋轉舞台上搖桿方向持續偏轉，跳起搶音符，空中再按重踏暈眩對手",
+      "scaling": "2～8 人共享唱盤，按人數調整同時音符數",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

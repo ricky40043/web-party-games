@@ -2208,6 +2208,12 @@
       "gameId": "134-balloon-buggies",
       "status": "in-progress",
       "research": "docs/game-research/2021-013.md"
+    },
+    {
+      "sourceId": "2021-009",
+      "gameId": "135-dizzy-notes",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-009.md"
     }
   ]
 }
