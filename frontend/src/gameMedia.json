@@ -2166,5 +2166,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "146-windup-flight": {
+  "thumbnail": "🛩️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "147-shelf-memory": {
+  "thumbnail": "🧸",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "148-door-manor": {
+  "thumbnail": "🚪",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "149-rapid-hovercraft": {
+  "thumbnail": "🛥️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "150-rocking-race": {
+  "thumbnail": "🐎",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "151-snow-spin": {
+  "thumbnail": "🏂",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "152-xray-boxes": {
+  "thumbnail": "📦",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "153-pizza-feast": {
+  "thumbnail": "🍕",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "154-island-chip": {
+  "thumbnail": "⛳",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "155-bomb-conveyor": {
+  "thumbnail": "💣",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

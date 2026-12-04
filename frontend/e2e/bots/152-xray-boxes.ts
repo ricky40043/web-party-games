@@ -1,0 +1,3 @@
+import {roundOver,sleep,tap,type Bot} from '../helpers'
+const bot:Bot=async(page,i,host)=>{const c=host.locator('canvas[data-render-engine="webgl"]').first(),known:Record<number,string>={};while(!(await roundOver(page))){const raw=await c.getAttribute('data-preview-xray',{timeout:500}).catch(()=>null);if(raw){const d=JSON.parse(raw) as {current:number;peek:string|null;players:{opened:number;blockedThrough:number}[];now:number},p=d.players[i];if(d.peek)known[d.current+3]=d.peek;if(p&&p.opened<d.current&&p.blockedThrough<d.current&&(['coin','bag'].includes(known[d.current])||d.current<3&&i%2===0))await tap(page,'btn-main').catch(()=>{})}await sleep(100+i*8)}}
+export default bot

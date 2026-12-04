@@ -2280,6 +2280,86 @@
       "status": "in-progress",
       "research": "docs/game-research/2021-077.md",
       "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-015",
+      "gameId": "146-windup-flight",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-015.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-028",
+      "gameId": "147-shelf-memory",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-028.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-050",
+      "gameId": "148-door-manor",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-050.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-053",
+      "gameId": "149-rapid-hovercraft",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-053.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-027",
+      "gameId": "150-rocking-race",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-027.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-043",
+      "gameId": "151-snow-spin",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-043.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-046",
+      "gameId": "152-xray-boxes",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-046.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-081",
+      "gameId": "153-pizza-feast",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-081.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-026",
+      "gameId": "154-island-chip",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-026.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-084",
+      "gameId": "155-bomb-conveyor",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-084.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

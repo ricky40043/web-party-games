@@ -2900,6 +2900,206 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "146-windup-flight",
+      "number": 146,
+      "name": "發條飛行競賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "duration": 22,
+      "tier": "P0",
+      "mechanic": "雙鍵配對快速蓄力10秒，原創機械飛行器隨蓄力滑翔，落地最遠勝",
+      "scaling": "2～8人平行等長飛行跑道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "147-shelf-memory",
+      "number": 147,
+      "name": "玩具歸位記憶賽",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "duration": 36,
+      "tier": "P1",
+      "mechanic": "記憶10件物品位置，抓放五件散落物品，遮簾防抄，正確位置最多勝",
+      "scaling": "2～8人獨立同題置物架",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "148-door-manor",
+      "number": 148,
+      "name": "鬼屋迷門逃生",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 45,
+      "tier": "P2",
+      "mechanic": "四樓六門唯一正解，同樓錯門傳送，觀察對手找出出口",
+      "scaling": "2～8人共享四樓門配置",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "149-rapid-hovercraft",
+      "number": 149,
+      "name": "急流氣墊船競速",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 45,
+      "tier": "P2",
+      "mechanic": "六段加速、左右換位、撞上海膽回到第一段並暈眩，先到終點勝",
+      "scaling": "2～8人共享等距障礙配置，獨立水道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "150-rocking-race",
+      "number": 150,
+      "name": "木馬耐力競速",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "duration": 45,
+      "tier": "P0",
+      "mechanic": "左右交替按鍵加速、消耗體力，休息恢復，經過橙藍蘿蔔加減速",
+      "scaling": "2～8人同一等效圈長、同樣加減速板",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "151-snow-spin",
+      "number": 151,
+      "name": "滑雪空中旋轉王",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "duration": 18,
+      "tier": "P0",
+      "mechanic": "三次跳台空中依 A B Y X 順序旋轉，每個正確鍵90度，最佳角度勝",
+      "scaling": "2～8人相同空中時間與平行雪道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "152-xray-boxes",
+      "number": 152,
+      "name": "X 光開箱淘金",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "duration": 30,
+      "tier": "P0",
+      "mechanic": "記住三箱前的X光內容，選擇開箱；幣1／5分，拳套與炸彈暈眩跳過箱子",
+      "scaling": "2～8人等序列獨立輸送帶",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "153-pizza-feast",
+      "number": 153,
+      "name": "巨型披薩吃吃樂",
+      "category": "團隊",
+      "controllerType": "joystick",
+      "duration": 30,
+      "tier": "P3",
+      "mechanic": "兩隊分工移動連打吃披薩，配料及餅皮較耐咬，共用咬食冷卻",
+      "scaling": "2～8人均衡分隊，每隊同樣25格披薩",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "154-island-chip",
+      "number": 154,
+      "name": "島嶼短桿高爾夫",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 20,
+      "tier": "P2",
+      "mechanic": "搖桿調方向和力量、一次擊球，落島上距洞最近勝，落水零分",
+      "scaling": "2～8人獨立同題球場與相同擊球時間",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "155-bomb-conveyor",
+      "number": 155,
+      "name": "炸彈輸送帶攻防",
+      "category": "團隊",
+      "controllerType": "joystick",
+      "duration": 30,
+      "tier": "P3",
+      "mechanic": "兩隊移動至六條輸送帶亮燈位置按鍵反轉炸彈，受10次爆炸淘汰",
+      "scaling": "2～8人均衡分組、隊伍共用反轉間隔，六條軌道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
