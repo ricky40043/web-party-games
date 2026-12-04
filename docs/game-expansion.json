@@ -3240,6 +3240,86 @@
       "research": "docs/game-research/2018-073.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-021",
+      "gameId": "266-ice-spike-dodge",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-021.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-022",
+      "gameId": "267-bounce-spin-isles",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-022.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-028",
+      "gameId": "268-coin-obstacle-road",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-028.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-095",
+      "gameId": "269-three-touch-volley",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-095.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-096",
+      "gameId": "270-goalie-ice-hockey",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-096.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-073",
+      "gameId": "271-volcanic-handcar",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-073.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-085",
+      "gameId": "272-lava-team-turnstile",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-085.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-051",
+      "gameId": "273-stacked-critter-count",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-051.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-051",
+      "gameId": "274-buoy-paddle-slalom",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-051.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-043",
+      "gameId": "275-two-axis-portrait",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-043.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

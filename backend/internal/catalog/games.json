@@ -5300,6 +5300,206 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 266,
+      "gameId": "266-ice-spike-dodge",
+      "name": "冰場刺球生存",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "慣性滑行、三顆刺球在0/10/20秒投入並反彈加速；碰球淘汰，跳躍落地可暈眩對手。",
+      "scaling": "2～8人共同競賽或同題獨立賽道",
+      "tier": "P1",
+      "category": "生存",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 267,
+      "gameId": "267-bounce-spin-isles",
+      "name": "彈球旋擊浮島",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "九格浮島依序崩落；自動小跳，按鍵大跳、空中再次按鍵旋擊推人；落地踩空淘汰。",
+      "scaling": "2～8人共同競賽或同題獨立賽道",
+      "tier": "P1",
+      "category": "碰撞",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 268,
+      "gameId": "268-coin-obstacle-road",
+      "name": "金幣障礙長廊",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "各人同一自動推進路段，左右移動通過窄橋、移動障礙與金幣；撞擊或越界扣3枚並回中心。",
+      "scaling": "2～8人共同競賽或同題獨立賽道",
+      "tier": "P1",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 269,
+      "gameId": "269-three-touch-volley",
+      "name": "沙灘三觸排球",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "雙隊各半場，球拋物線飛行；接近落點按鍵，第1/2觸可托給隊友，上推或第3觸回擊對方；球落地失分，先7分。",
+      "scaling": "2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 270,
+      "gameId": "270-goalie-ice-hockey",
+      "name": "冰球守門攻防",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "慣性溜冰，自動控球；按鍵依搖桿方向射門或搶球，橫向推桿傳球；兩位AI守門員追蹤冰球，擋球反彈。",
+      "scaling": "2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 271,
+      "gameId": "271-volcanic-handcar",
+      "name": "火山手搖軌道競速",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "雙隊平均搖桿左右移重心、下推煞車；按鍵累積速度，彎道離心力與重心差累積傾斜，超過界限脫軌，先120米。",
+      "scaling": "2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化",
+      "tier": "P3",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 272,
+      "gameId": "272-lava-team-turnstile",
+      "name": "熔岩雙隊旋臂跳躍",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "雙隊各站半圓獨立窄台，搖桿移動並跳過共同加速旋臂；平台外淘汰，最後有存活者隊勝。",
+      "scaling": "2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 273,
+      "gameId": "273-stacked-critter-count",
+      "name": "疊塔生物計數",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "27秒內群組生物自左向右經過，0～3個目標與干擾者堆疊，按鍵只可加一；最後3秒補計，最接近真值者勝。",
+      "scaling": "2～8人共同競賽或同題獨立賽道",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 274,
+      "gameId": "274-buoy-paddle-slalom",
+      "name": "浮標雙側划槳",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "雙隊各自河道，左／右槳分工，按鍵划槳、不同側力量差轉船；單人隊搖桿選槳側；避開浮標及末段移動魚，碰撞減速，整船超過終點。",
+      "scaling": "2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化",
+      "tier": "P3",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 275,
+      "gameId": "275-two-axis-portrait",
+      "name": "雙軸吊臂拼臉",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "三輪10秒，各隊共用吊臂，兩組玩家分別控X/Z，單人隊控制兩軸；自動落下五官，依距離目標計分。",
+      "scaling": "2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化",
+      "tier": "P3",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
