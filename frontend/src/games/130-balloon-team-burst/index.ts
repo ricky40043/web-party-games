@@ -19,6 +19,8 @@ class Game extends ExpansionRound{
    const x=k===0?-6.5:6.5,color=k===0?0xf43f5e:0x3b82f6,stage=new THREE.Group();stage.position.x=x;this.field.add(stage)
    box(stage,11.8,.65,11.6,color,0,-.33,0)
    box(stage,11.45,.12,11.25,0x314761,0,.04,0)
+   for(let j=0;j<8;j++)box(stage,1.1,.03,.15,color,(j-3.5)*1.35,.12,5.15)
+   for(const side of [-1,1]){cylinder(stage,.11,2.8,0xe2e8f0,side*5.1,1.4,-4.7);box(stage,.8,.55,.08,color,side*5.1,2.6,-4.7)}
    for(const side of [-1,1]){
     box(stage,.25,.15,10.9,0xfbbf24,side*5.5,.14,0)
     box(stage,.45,3.4,.45,0x64748b,side*4.8,-1.95,-4.7)
@@ -48,7 +50,7 @@ class Game extends ExpansionRound{
     const hose=mesh(stage,new THREE.TorusGeometry(.48,.075,6,20,Math.PI),mat(0xfbbf24),sx,.24,2.45);hose.rotation.x=Math.PI/2
    })
   })
-  this.camPos.set(0,22,33);this.camLook.set(0,1.5,0)
+  this.camPos.set(0,18.5,31);this.camLook.set(0,1.5,0)
  }
  private sync(id:string){const p=this.logic.pumps[id],t=this.logic.teamOf[id];this.prompt(id,this.logic.ended?'回合結束':p.heldAt===null?'按住吸氣！':this.logic.gauge(id,this.now)>=.99?'滿格，放開！':'吸氣中…',this.logic.pressure[t].toFixed(0)+'%',this.logic.ended)}
  protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
@@ -66,7 +68,7 @@ class Game extends ExpansionRound{
   this.logic.step(now)
   if(this.logic.ended){
    this.finishAt=now
-   if(this.logic.winner){const b=this.balloons.get(this.logic.winner)!;const group=this.logic.groups.find(t=>t.id===this.logic.winner)!;this.spark(group.members[0],b.x,3.6,-2.6,b.color,32);this.ctx.audio.success()}
+   if(this.logic.winner){const b=this.balloons.get(this.logic.winner)!;const group=this.logic.groups.find(t=>t.id===this.logic.winner)!;this.spark(group.members[0],b.x,3.6,-2.6,b.color,32);this.particles.spawnConfetti(b.x,3.6,-2.6,36);this.ctx.audio.success()}
    for(const p of this.ctx.players)this.prompt(p.id,this.logic.winner===null?'時間到，平手！':this.logic.teamOf[p.id]===this.logic.winner?'氣球爆破！':'對手率先爆破',undefined,true)
   }else if(now>=this.nextSync){this.nextSync=now+.25;this.ctx.players.forEach(p=>this.sync(p.id))}
  }
