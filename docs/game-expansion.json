@@ -2496,6 +2496,14 @@
       "research": "docs/game-research/2021-078.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-066",
+      "gameId": "173-belt-bounty",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-066.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

@@ -2382,5 +2382,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "173-belt-bounty": {
+  "thumbnail": "🪙",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

@@ -3440,6 +3440,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 173,
+      "gameId": "173-belt-bounty",
+      "name": "雙層輸送帶淘金",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "上下層輸送帶走位撿金幣與錢袋，障礙會推落，等待重新進場",
+      "scaling": "2～8人，上層一人、下層多人，依人數增加下層長度及產幣量",
+      "tier": "P2",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
