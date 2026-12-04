@@ -1,5 +1,6 @@
 import {roundOver,sleep,tap,botJoystick,type Bot} from '../helpers'
 const bot:Bot=async(page,i,host)=>{
+ await sleep(240)
  const stick=await botJoystick(page),canvas=host.locator('canvas[data-render-engine="webgl"]').first()
  const dist=(a:any,b:any)=>Math.hypot(a.x-b.x,a.z-b.z)
  const move=async(a:any,b:any)=>{const x=a.x-b.x,z=a.z-b.z,m=Math.max(.35,Math.hypot(x,z));await stick.move(x/m,z/m)}
