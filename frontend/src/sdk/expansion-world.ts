@@ -1,0 +1,148 @@
+import * as THREE from 'three'
+import { safeGameplayZoom } from './expansion-visual'
+import type { Part, WorldDesign } from './expansion-world-designs'
+
+export function worldSky(design:WorldDesign){
+  return {skyTop:design.skyTop,skyBottom:design.skyBottom,fogColor:design.skyBottom}
+}
+
+/** A theme has its own authored composition. Reuse only primitive geometries/materials.
+ * Scenery remains outside the gameplay extent; it is never registered with game logic. */
+export function buildExpansionWorld(design:WorldDesign, field:THREE.Object3D, eye:THREE.Vector3, look:THREE.Vector3, gameId:string){
+  const root=new THREE.Group()
+  root.name='scenery:'+design.name
+  const bounds=new THREE.Box3()
+  field.updateWorldMatrix(true,true)
+  for(const child of field.children){
+    const b=new THREE.Box3().setFromObject(child)
+    // Game 140 has an explicitly decorative 70x70 ocean sheet, not a playable surface.
+    if(gameId.startsWith('140-')&&!b.isEmpty()&&b.max.x-b.min.x>65&&b.max.z-b.min.z>65&&b.max.y-b.min.y<.3)continue
+    bounds.union(b)
+  }
+  if(bounds.isEmpty())return {root,update:(_t:number)=>{}}
+  const direction=new THREE.Vector3(look.x-eye.x,0,look.z-eye.z)
+  if(direction.lengthSq()<.001)direction.set(0,0,-1)
+  direction.normalize()
+  const right=new THREE.Vector3(-direction.z,0,direction.x)
+  let rear=0,width=0
+  for(const x of [bounds.min.x,bounds.max.x])for(const z of [bounds.min.z,bounds.max.z]){
+    const p=new THREE.Vector3(x-look.x,0,z-look.z)
+    rear=Math.max(rear,p.dot(direction));width=Math.max(width,Math.abs(p.dot(right)))
+  }
+  if(!Number.isFinite(rear+width))return {root,update:(_t:number)=>{}}
+  const scale=THREE.MathUtils.clamp((width+5)/8,1.1,3.1)
+  // Shape depth and rotation are bounded before placement. Rear clearance prevents
+  // overlap with the gameplay world even if the active camera later moves.
+  const group=new THREE.Group()
+  root.add(group)
+  const geos=new Map<Part[0],THREE.BufferGeometry>()
+  const materials=design.colors.map(color=>new THREE.MeshStandardMaterial({color,flatShading:true,roughness:.8}))
+  function geometry(kind:Part[0]):THREE.BufferGeometry{
+    let g=geos.get(kind)
+    if(g)return g
+    switch(kind){
+      case 'b':g=new THREE.BoxGeometry(1,1,1);break
+      case 's':g=new THREE.SphereGeometry(.5,14,10);break
+      case 'c':g=new THREE.CylinderGeometry(.5,.5,1,12);break
+      case 'n':g=new THREE.ConeGeometry(.5,1,6);break
+      case 'r':g=new THREE.TorusGeometry(.43,.07,6,28);break
+      case 'o':g=new THREE.IcosahedronGeometry(.5,0);break
+      case 'd':g=new THREE.OctahedronGeometry(.5);break
+      case 't':g=new THREE.CylinderGeometry(.5,.5,1,3);g.rotateX(Math.PI/2);break
+    }
+    g.computeBoundingBox()
+    const size=g.boundingBox!.getSize(new THREE.Vector3())
+    g.scale(1/Math.max(.001,size.x),1/Math.max(.001,size.y),1/Math.max(.001,size.z))
+    geos.set(kind,g);return g
+  }
+  for(const [kind,x,y,z,w,h,d,color,roll=0] of design.parts){
+    const m=new THREE.Mesh(geometry(kind),materials[color])
+    m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.z=roll;group.add(m)
+  }
+  // Deterministic theme-specific little details; these are on the scenery only.
+  // No animated cue is linked to any hidden game state.
+  const accent=new THREE.Group()
+  group.add(accent)
+  const glow=new THREE.MeshBasicMaterial({color:design.colors[2]})
+  const decorativeLights:THREE.Mesh[]=[]
+  if(design.fx!=='none'){
+    for(let i=0;i<5;i++){
+      const m=new THREE.Mesh(geometry('s'),glow)
+      m.position.set((i-2)*2.4,9.6+Math.sin(i*2)*.55,-.8);m.scale.setScalar(.19);accent.add(m);decorativeLights.push(m)
+    }
+  }else glow.dispose()
+  for(const m of materials)if(!group.children.some(o=>o instanceof THREE.Mesh&&o.material===m))m.dispose()
+  group.scale.setScalar(scale)
+  // Local +Z points toward the camera. Compute actual rear clearance with its world AABB.
+  group.rotation.y=Math.atan2(-direction.x,-direction.z)
+  const localBounds=new THREE.Box3().setFromObject(group)
+  let forward=0
+  for(const x of [localBounds.min.x,localBounds.max.x])for(const z of [localBounds.min.z,localBounds.max.z])forward=Math.max(forward,-x*direction.x-z*direction.z)
+  const depth=rear+forward+1.8
+  group.position.copy(look).addScaledVector(direction,depth)
+  group.position.y=Math.max(-3.5,Math.min(0,bounds.min.y+.3))
+  // Markers are behind all playable geometry. No floor, no invisible colliders.
+  return {root,update(t:number){
+    for(let i=0;i<decorativeLights.length;i++){
+      decorativeLights[i].position.y=9.6+Math.sin(i*2+t*.9)*.55
+      decorativeLights[i].scale.setScalar(.15+.05*(1+Math.sin(t*2+i)))
+    }
+  }}
+}
+
+/** Try a gentler angle only when the conservative full field fits, otherwise
+ * retain the original camera. Precision and long-track games opt out entirely. */
+export function improveWorldCamera(design:WorldDesign,camera:THREE.PerspectiveCamera,field:THREE.Object3D,position:THREE.Vector3,look:THREE.Vector3){
+  if(design.camera!=='gentle')return false
+  const bounds=new THREE.Box3().setFromObject(field)
+  const probe=camera.clone()
+  const offset=position.clone().sub(look)
+  if(offset.y<3)return false
+  const target=offset.clone();target.y*=.86;target.setLength(offset.length()*.98);target.add(look)
+  probe.position.copy(target);probe.lookAt(look);probe.updateProjectionMatrix()
+  if(safeGameplayZoom(probe,bounds)<1.035)return false
+  position.copy(target)
+  return true
+}
+
+interface AvatarState {position:THREE.Vector3;anim:string;visible:boolean;at:number;travel:number}
+type Avatar={root:THREE.Object3D;currentAnim:string}
+type Particles={spawnSparks(x:number,y:number,z:number,color:number,count?:number):void;spawnDust(x:number,y:number,z:number,count?:number):void;spawnConfetti(x:number,y:number,z:number,count?:number):void}
+export class WorldFeedback {
+  private previous=new Map<string,AvatarState>()
+  private point=new THREE.Vector3()
+  constructor(private design:WorldDesign){}
+  update(now:number,chars:ReadonlyMap<string,Avatar>,particles:Particles){
+    const fx=this.design.fx
+    if(fx==='none')return
+    for(const [id,avatar] of chars){
+      avatar.root.getWorldPosition(this.point)
+      const pos=this.point
+      if(!Number.isFinite(pos.x+pos.y+pos.z))continue
+      let visible=true
+      for(let node:THREE.Object3D|null=avatar.root;node;node=node.parent)if(!node.visible){visible=false;break}
+      const anim=avatar.currentAnim
+      const old=this.previous.get(id)
+      if(!old){this.previous.set(id,{position:pos.clone(),anim,visible,at:now,travel:0});continue}
+      const distance=old.position.distanceTo(pos)
+      const elapsed=now-old.at
+      if(old.visible&&visible&&distance<2.5)old.travel+=distance;else old.travel=0
+      // Event cues follow the avatar's actual rendered animation, never controller input
+      // or a prediction. Rate-limit per player; do not sparkle for idle or hidden answers.
+      if(visible&&elapsed>=.18){
+        const changed=old.anim!==anim
+        const transition=changed&&(anim==='hit'||anim==='fall'||anim==='victory'||anim==='attack'||anim==='swing'||anim==='jump')
+        const moving=old.visible&&old.travel>.22&&distance<2.5&&(anim==='run'||anim==='jump')&&(fx==='dust'||fx==='water'||fx==='snow'||fx==='air')
+        if(transition||moving){
+          const color=fx==='water'?0x8eddf4:fx==='snow'?0xe6f8ff:fx==='impact'?0xffb464:fx==='energy'?0x79e2ed:fx==='air'?0xe0f2fe:this.design.colors[2]
+          if(anim==='victory'&&changed){particles.spawnConfetti(pos.x,pos.y+1.25,pos.z,12)}
+          else if(fx==='dust'&&moving){particles.spawnDust(pos.x,pos.y+.05,pos.z,2)}
+          else if(transition){particles.spawnSparks(pos.x,pos.y+.6,pos.z,color,anim==='hit'||anim==='fall'?7:4)}
+          else if(moving){particles.spawnSparks(pos.x,pos.y+.08,pos.z,color,2)}
+          old.at=now;old.travel=0
+        }
+      }
+      old.position.copy(pos);old.anim=anim;old.visible=visible
+    }
+  }
+}
