@@ -3000,6 +3000,86 @@
       "research": "docs/game-research/2018-070.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-045",
+      "gameId": "236-kitchen-orders",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-045.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-048",
+      "gameId": "237-string-pattern",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-048.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-052",
+      "gameId": "238-caboose-clash",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-052.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-054",
+      "gameId": "239-balloon-guard",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-054.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-055",
+      "gameId": "240-quadrant-trap",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-055.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-059",
+      "gameId": "241-roller-jump",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-059.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-064",
+      "gameId": "242-penguin-herd",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-064.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-065",
+      "gameId": "243-firework-relay",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-065.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-066",
+      "gameId": "244-fan-balloon-route",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-066.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-067",
+      "gameId": "245-crystal-cart",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-067.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

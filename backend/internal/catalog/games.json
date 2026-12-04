@@ -4700,6 +4700,206 @@
       "playStyle": "coop",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 236,
+      "gameId": "236-kitchen-orders",
+      "name": "餐廳食材接單",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "共享廚房三種食材站；按鍵取／還食材，送至己方櫃台的指定食材得分，換訂單；移動服務車碰撞短暫停步。",
+      "scaling": "平衡分隊；按人數輪替或正規化隊伍得分",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 237,
+      "gameId": "237-string-pattern",
+      "name": "雙端繩索造型",
+      "controllerType": "joystick",
+      "duration": 75,
+      "mechanic": "五輪各15秒，兩隊在3×3釘板選擇繩端，移動時繩經過中間釘留下轉折；簡化為兩端依指定順序鎖定三段路徑，拼出範例；單人隊切換端點，先三分。",
+      "scaling": "平衡分隊；按人數輪替或正規化隊伍得分",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 238,
+      "gameId": "238-caboose-clash",
+      "name": "列車尾節攻防",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "每人列車三節，方向移動、按鍵前方伸拳；擊中車頭暈眩，命中最後車節扣一節，含友軍；三節失去淘汰，依隊伍剩餘比例結算。",
+      "scaling": "平衡分隊；按人數輪替或正規化隊伍得分",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 239,
+      "gameId": "239-balloon-guard",
+      "name": "護球木槌團戰",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "每隊最多兩名持球者，其他人為護衛；按鍵向前揮槌，近距離打破敵方氣球，失球者成護衛；全失球即輸，時間到依剩餘比例。",
+      "scaling": "平衡分隊；按人數輪替或正規化隊伍得分",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 240,
+      "gameId": "240-quadrant-trap",
+      "name": "旋轉紅區陷落",
+      "controllerType": "joystick",
+      "duration": 36,
+      "mechanic": "三輪各12秒，最後5秒倒數、11秒鎖定紅區；前兩輪一區、末輪兩區；中心禁止站立，依隊伍剩餘比例結算。",
+      "scaling": "平衡分隊；按人數輪替或正規化隊伍得分",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 241,
+      "gameId": "241-roller-jump",
+      "name": "雙向滾輪跳躍",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "兩隊共用窄橋，各人固定位置；雙向滾輪按不同速度穿越橋，按鍵跳躍0.7秒，碰撞判定需跳到足夠高度；最後存活隊伍勝。",
+      "scaling": "平衡分隊；按人數輪替或正規化隊伍得分",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 242,
+      "gameId": "242-penguin-herd",
+      "name": "雪地幼鳥歸巢",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "共享雪地12隻幼鳥，靠近會逃向反方向；南方中央唯一出口，需包抄引導，60秒內全歸巢。",
+      "scaling": "2～8人共用目標與場地，合作完成",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 243,
+      "gameId": "243-firework-relay",
+      "name": "窄道煙火接力",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "依人數輪替四段路線，持有煙火者控制前進；窄道中心曲線變化，跌落回段首並暫停；各段終點自動交棒，全隊送達。",
+      "scaling": "2～8人共用目標與場地，合作完成",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 244,
+      "gameId": "244-fan-balloon-route",
+      "name": "風扇氣球航線",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "三輪15秒，主氣球由左至右移動，玩家在不同風扇站按鍵產生上升氣流，依站位及按鍵時機調整高度；碰小氣球得1或3分，三輪共享已破清單。",
+      "scaling": "2～8人共用目標與場地，合作完成",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 245,
+      "gameId": "245-crystal-cart",
+      "name": "水晶礦車合力搬運",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "全員搖桿向量平均決定共享礦車移動，礦道兩側伸縮機械鉗定期出現，碰撞令全隊停頓；送到終點或依進度評分。",
+      "scaling": "2～8人共用目標與場地，合作完成",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
