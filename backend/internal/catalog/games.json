@@ -2780,6 +2780,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "140-tilting-island",
+      "number": 140,
+      "name": "浮島砲彈求生",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "閃避砲彈落點，跳躍免除撞島震動，傾斜滑動與落水淘汰",
+      "scaling": "2～8人共享圓島，依人數調整半徑",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

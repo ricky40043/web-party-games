@@ -2238,22 +2238,19 @@
       "gameId": "139-fish-escape",
       "status": "in-progress",
       "research": "docs/game-research/2021-025.md"
+    },
+    {
+      "sourceId": "2021-002",
+      "gameId": "140-tilting-island",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-002.md",
+      "videoVerification": "pending"
     }
   ],
   "researchQueue": [
     {
-      "sourceId": "2021-002",
-      "rank": 1,
-      "proposedName": "浮島砲彈求生",
-      "controller": "搖桿＋跳躍",
-      "duration": 30,
-      "partyScore": 86,
-      "status": "video-pending",
-      "research": "docs/game-research/2021-002.md"
-    },
-    {
       "sourceId": "2021-047",
-      "rank": 2,
+      "rank": 1,
       "proposedName": "地洞反擊戰",
       "controller": "搖桿＋動作鍵",
       "duration": 30,
@@ -2263,7 +2260,7 @@
     },
     {
       "sourceId": "2021-023",
-      "rank": 3,
+      "rank": 2,
       "proposedName": "追雨雲種花大賽",
       "controller": "搖桿",
       "duration": 30,
@@ -2273,7 +2270,7 @@
     },
     {
       "sourceId": "2021-041",
-      "rank": 4,
+      "rank": 3,
       "proposedName": "一鍵落籠搶捕賽",
       "controller": "單鍵",
       "duration": 30,
@@ -2283,7 +2280,7 @@
     },
     {
       "sourceId": "2021-016",
-      "rank": 5,
+      "rank": 4,
       "proposedName": "軌道飛車四圈賽",
       "controller": "搖桿油門",
       "duration": 60,
@@ -2293,7 +2290,7 @@
     },
     {
       "sourceId": "2021-077",
-      "rank": 6,
+      "rank": 5,
       "proposedName": "草莓蛋糕工廠",
       "controller": "單鍵",
       "duration": 30,

@@ -7,6 +7,8 @@
 1. 讀 `ARCHITECTURE.md`、`WEBSOCKET_PROTOCOL.md`、`GAME_SDK.md`、`GAME_ROADMAP.md`
 2. 依 `GAME_ROADMAP.md` 的順序做下一款狀態為「規劃」的遊戲；第一批 001–010 完成前不做其他款
 
+3. 原版圖鑑、操作規則與截圖足以確認核心玩法時，可先實作；完整影片無法觀看須標記 video-pending，待影片差異查證及完整驗收後才可標 done。規則不明不得開工，不得假稱已觀看。
+
 ## 每完成一款遊戲
 
 1. 更新 Game Registry（`backend/internal/catalog/games.json` 的 `implementationStatus`；前端 registry 會自動掃描 `games/*/index.ts`）
