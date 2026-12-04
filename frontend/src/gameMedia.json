@@ -2646,5 +2646,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "206-storm-skate": {
+  "thumbnail": "🛹",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "207-secret-glance": {
+  "thumbnail": "👀",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "208-coconut-barrel": {
+  "thumbnail": "🥥",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "209-snow-tube-chase": {
+  "thumbnail": "🛷",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "210-touchdown-rush": {
+  "thumbnail": "🏈",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "211-spike-shelter": {
+  "thumbnail": "⚙️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "212-sync-dungeon": {
+  "thumbnail": "🔥",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "213-crayon-rescue": {
+  "thumbnail": "🖍️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "214-clockwork-duos": {
+  "thumbnail": "🏰",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "215-ricochet-soccer": {
+  "thumbnail": "⚽",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
