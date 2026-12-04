@@ -4510,7 +4510,7 @@
       "mechanic": "搖桿向上回到預備、向下且按抓握才上升一步；必須交替回位，不能原地連打；20步登頂，時間到依高度。",
       "scaling": "各自攀桿、共同20步目標",
       "tier": "P1",
-      "category": "操作",
+      "category": "反應",
       "minPlayers": 2,
       "maxPlayers": 8,
       "supportedModes": [
@@ -4530,7 +4530,7 @@
       "mechanic": "搖桿上下控制水柱仰角0–1，按鍵抽水；角度須落在隨花成長逐步提高的範圍，18次正確澆水盛開；錯誤不計。",
       "scaling": "平行花盆、相同仰角成長曲線",
       "tier": "P1",
-      "category": "操作",
+      "category": "反應",
       "minPlayers": 2,
       "maxPlayers": 8,
       "supportedModes": [
@@ -4550,7 +4550,7 @@
       "mechanic": "共享立體隧道，搖桿控制水平垂直位置；相同波次的漂浮障礙逐步接近，第三次命中淘汰；限時存活並列，淘汰依時間。",
       "scaling": "共享相同障礙波次，獨立生命",
       "tier": "P2",
-      "category": "競速生存",
+      "category": "競速",
       "minPlayers": 2,
       "maxPlayers": 8,
       "supportedModes": [
@@ -4570,7 +4570,7 @@
       "mechanic": "獨立相同10×10場地，玩家從下方走向中央終點，果皮位置相同，接觸後暈眩1秒且該果皮移除；先到終點勝，未完成按距離。",
       "scaling": "獨立等比例場地、同樣果皮",
       "tier": "P2",
-      "category": "競速生存",
+      "category": "競速",
       "minPlayers": 2,
       "maxPlayers": 8,
       "supportedModes": [
