@@ -3400,6 +3400,26 @@
       "playStyle": "asym",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 171,
+      "gameId": "171-hill-boulders",
+      "name": "山坡滾石攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人山頂左右瞄準放滾石，多人向上攀登，被砸中滑退暈眩，任一人到頂隊伍勝",
+      "scaling": "2～8人一對多共用坡面；滾石碰壁反彈",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

@@ -2480,6 +2480,14 @@
       "research": "docs/game-research/2021-059.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-060",
+      "gameId": "171-hill-boulders",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-060.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
