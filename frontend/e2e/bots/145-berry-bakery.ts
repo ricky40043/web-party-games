@@ -1,0 +1,3 @@
+import {roundOver,sleep,tap,type Bot} from '../helpers'
+const bot:Bot=async(page,i,host)=>{const c=host.locator('canvas[data-render-engine="webgl"]').first();while(!(await roundOver(page))){const raw=await c.getAttribute('data-preview-bakery',{timeout:500}).catch(()=>null);if(raw){const d=JSON.parse(raw) as {players:{held:string|null;role:string|null;stunUntil:number;team:string}[];kitchens:Record<string,{base:boolean}>;ready:boolean;now:number},p=d.players[i];if(p?.role&&d.now>=p.stunUntil){const k=d.kitchens[p.team],wanted=k.base?'berry':'base';if(p.role===wanted&&(p.held||d.ready))await tap(page,'btn-main').catch(()=>{})}}await sleep(145+i*9)}}
+export default bot

@@ -2273,18 +2273,14 @@
       "status": "in-progress",
       "research": "docs/game-research/2021-016.md",
       "videoVerification": "pending"
-    }
-  ],
-  "researchQueue": [
+    },
     {
       "sourceId": "2021-077",
-      "rank": 1,
-      "proposedName": "草莓蛋糕工廠",
-      "controller": "單鍵",
-      "duration": 30,
-      "partyScore": 95,
-      "status": "video-pending",
-      "research": "docs/game-research/2021-077.md"
+      "gameId": "145-berry-bakery",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-077.md",
+      "videoVerification": "pending"
     }
-  ]
+  ],
+  "researchQueue": []
 }

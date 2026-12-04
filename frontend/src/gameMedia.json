@@ -2158,5 +2158,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "145-berry-bakery": {
+  "thumbnail": "🍰",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

@@ -2880,6 +2880,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "145-berry-bakery",
+      "number": 145,
+      "name": "草莓蛋糕工廠",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "duration": 30,
+      "mechanic": "兩隊各自抓取、放置蛋糕底與草莓，按順序組裝，錯放廢品，傳送帶加速",
+      "scaling": "2～8人紅藍分組，角色輪替、每角色共用取放機會",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
