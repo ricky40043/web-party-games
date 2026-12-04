@@ -21,8 +21,8 @@ class Game extends ExpansionRound{
   this.pageMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0xf4dfae,side:THREE.DoubleSide,roughness:.93}));this.pageRoot.add(this.pageMesh)
   for(let i=0;i<5;i++){const ring=mesh(this.field,new THREE.RingGeometry(.91,1,48),new THREE.MeshBasicMaterial({color:0x249a6b,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.129;this.rings.push(ring)}
   for(const p of this.ctx.players)this.character(p.id)
-  for(let i=0;i<4;i++)box(this.field,2.8,.48,4.8,[0x735999,0x4c858c,0x9f6655,0x5d7397][i],12,-.35+i*.49,-6)
-  this.camPos.set(0,24,24);this.camLook.set(0,1,0)
+  for(let i=0;i<4;i++){const y=-.35+i*.49;box(this.field,2.8,.48,4.8,[0x735999,0x4c858c,0x9f6655,0x5d7397][i],12,y,-6);box(this.field,2.62,.27,4.75,0xffedc9,12,y,-5.97);box(this.field,.14,.49,4.85,0xc59b70,10.66,y,-6)}
+  this.camPos.set(0,23,25);this.camLook.set(0,1,0)
   this.rebuild()
  }
  private rebuild(){
@@ -36,11 +36,12 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){
   const falls=this.logic.step(dt,now)
   if(this.logic.page!==this.displayed){this.rebuild();this.ctx.audio.whoosh()}
-  for(const id of falls){this.ctx.audio.fail();this.prompt(id,'被書頁壓扁了！','出局',true);const p=this.logic.players[id];this.spark(id,p.x,.15,p.y,0xe8c77e,6)}
+  for(const id of falls){this.ctx.audio.fail();this.prompt(id,'被書頁壓扁了！','出局',true);const p=this.logic.players[id];this.spark(id,p.x,.15,p.y,0xe8c77e,10);this.particles.spawnDust(p.x,.15,p.y,6)}
   if(this.logic.phase==='landed'&&falls.length===0&&Math.abs(now-this.logic.landAt)<dt+.01)this.ctx.audio.hit()
  }
  protected renderGame(_dt:number,now:number){
   this.pageRoot.rotation.x=-this.logic.angle(now)
+  this.rings.forEach((r,i)=>{const h=this.logic.holes[i];if(h){const m=r.material as THREE.MeshBasicMaterial;m.color.setHex(this.logic.phase==='landed'?0x249a6b:0x28bc7f)}})
   for(const [id,c] of this.chars){const p=this.logic.players[id],age=p.outAt===null?0:Math.max(0,now-p.outAt);c.root.position.set(p.x,.13,p.y);c.root.visible=p.outAt===null||age<.74;c.root.scale.set(1,p.outAt===null?1:Math.max(.035,1-age*6),1);if(Math.hypot(p.vx,p.vy)>.1)c.setFacing(Math.atan2(p.vx,p.vy));c.setAnimation(p.outAt!==null?'lose':Math.hypot(p.vx,p.vy)>.2?'run':'idle')}
   this.engine.canvas.dataset.previewBook=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),holes:this.logic.holes})
  }

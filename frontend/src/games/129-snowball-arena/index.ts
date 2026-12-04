@@ -16,24 +16,24 @@ class Game extends ExpansionRound{
   mesh(this.field,new THREE.CylinderGeometry(r,r,.16,64),mat(0xf0f9ff),0,-.08,0)
   const edge=mesh(this.field,new THREE.TorusGeometry(r-.12,.075,8,64),mat(0x60a5fa),0,.03,0);edge.rotation.x=Math.PI/2
   for(let k=0;k<24;k++){const a=k*Math.PI/12;const rock=mesh(this.field,new THREE.ConeGeometry(.55+this.ctx.random()*.35,2.4+this.ctx.random()*1.3,5),mat(0x8caac9),Math.cos(a)*(r+1.2),-2.2,Math.sin(a)*(r+1.2));rock.rotation.z=.2*Math.cos(a)}
-  for(let k=0;k<8;k++){const a=k*Math.PI/4;const mark=box(this.field,.2,.025,.75,0xb8dcec,Math.cos(a)*r*.86,.02,Math.sin(a)*r*.86);mark.rotation.y=-a}
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;const mark=box(this.field,.2,.025,.75,0xb8dcec,Math.cos(a)*r*.86,.02,Math.sin(a)*r*.86);mark.rotation.y=-a;const facet=mesh(this.field,new THREE.IcosahedronGeometry(.55,0),mat(0xb5e5fb),Math.cos(a)*(r+.85),-.45,Math.sin(a)*(r+.85));facet.scale.set(.8,1.4,.8)}
   for(const p of this.ctx.players){const s=this.logic.players[p.id];const c=this.character(p.id,this.field,s.x,0,s.y);c.setFacing(Math.atan2(s.dirX,s.dirY));const b=ball(this.field,1,0xe2f6ff);b.visible=false;this.held.set(p.id,b)}
   for(let j=0;j<24;j++){const b=ball(this.field,1,0xf7fbff);b.visible=false;this.shots.push(b)}
   cylinder(this.field,r+3,.2,0x456891,0,-4,0)
-  this.camPos.set(0,r*2.65+3,r*2.65+5);this.camLook.set(0,.7,0)
+  this.camPos.set(0,r*2.25+3,r*2.75+5);this.camLook.set(0,.7,0)
  }
  private sync(id:string){const p=this.logic.players[id];this.prompt(id,p.outAt!==null?'已淘汰':p.charge<BUILD_PRESSES?'連按造雪球！':'移動養大雪球，再按推射！',p.charge<BUILD_PRESSES?p.charge+' / '+BUILD_PRESSES:'雪球已成形',p.outAt!==null||this.finishAt!==null)}
  protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
  protected play(i:PlayerInput){
   if(this.finishAt!==null)return
   if(i.inputType==='axis')this.logic.setStick(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))
-  if(i.inputType==='press'){const action=this.logic.action(i.playerId,this.now);if(action){if(action==='throw')this.ctx.audio.whoosh();else this.ctx.audio.tick();this.sync(i.playerId)}}
+  if(i.inputType==='press'){const action=this.logic.action(i.playerId,this.now);if(action){if(action==='throw'){this.ctx.audio.whoosh();const p=this.logic.players[i.playerId];this.spark(i.playerId,p.x,.65,p.y,0xe0f2fe,8)}else this.ctx.audio.tick();this.sync(i.playerId)}}
  }
  protected simulate(dt:number,now:number){
   if(this.finishAt!==null)return
   const before=this.ctx.players.map(p=>this.logic.players[p.id].charge)
   const e=this.logic.step(dt,now)
-  for(const hit of e.hits){this.spark(hit.id,hit.x,.8,hit.y,0xe0f2fe,8);this.ctx.audio.hit()}
+  for(const hit of e.hits){this.spark(hit.id,hit.x,.8,hit.y,0xe0f2fe,13);this.particles.spawnDust(hit.x,.2,hit.y,4);this.ctx.audio.hit()}
   for(const id of e.falls){this.ctx.audio.fail();this.sync(id)}
   this.ctx.players.forEach((p,i)=>{if(before[i]!==this.logic.players[p.id].charge)this.sync(p.id)})
   if(this.logic.over(now)){this.finishAt=now;for(const p of this.ctx.players)this.prompt(p.id,this.logic.players[p.id].outAt===null?'存活！':'已淘汰',undefined,true)}

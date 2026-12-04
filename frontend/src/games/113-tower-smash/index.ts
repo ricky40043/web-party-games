@@ -77,11 +77,16 @@ class TowerSmash implements MiniGame {
     if (event.broken !== null) {
       rig.brokenAt[event.broken] = now
       const { x, y, z } = rig.root.position
-      this.particles.spawnSparks(x + 1.05, y + 0.45, z, 0xfbbf24, 4)
+      this.particles.spawnSparks(x + 1.05, y + 0.65, z, 0xfbbf24, 12)
+      this.particles.spawnDust(x + 1.05, y + 0.35, z, 5)
       this.ctx.audio.hit()
       this.ctx.sendToPlayers({ score: this.logic.scores()[input.playerId] + ' / ' + TOTAL_HITS + ' 擊', prompt: '剩 ' + this.logic.remaining(input.playerId) + ' 節！' }, [input.playerId])
     }
-    if (event.won) this.beginSettle(now)
+    if (event.won) {
+      const { x, y, z } = rig.root.position
+      this.particles.spawnConfetti(x + 1.05, y + 2.1, z, 24)
+      this.beginSettle(now)
+    }
   }
 
   private ranks() { return three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details()) }

@@ -14,6 +14,7 @@ class Game extends ExpansionRound{
   cylinder(this.field,r-.15,.09,0x9da8ba,0,.045,0)
   const stripe=mesh(this.field,new THREE.TorusGeometry(r-.24,.105,8,64),mat(0xfbbf24),0,.105,0);stripe.rotation.x=Math.PI/2
   const inner=mesh(this.field,new THREE.TorusGeometry(r*.61,.045,6,48),mat(0xe2e8f0),0,.1,0);inner.rotation.x=Math.PI/2
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;const mark=box(this.field,.5,.025,.18,k%2?0xffdb8b:0xf8fafc,Math.cos(a)*r*.86,.105,Math.sin(a)*r*.86);mark.rotation.y=-a}
   for(let j=0;j<24;j++){const a=j*Math.PI/12,b=box(this.field,.72,.34,.28,0x44526b,Math.cos(a)*(r-.1),-.18,Math.sin(a)*(r-.1));b.rotation.y=-a}
   // Original sky arena and decorative floating supports; no Nintendo assets.
   for(let k=0;k<7;k++){const a=k*Math.PI*2/7;const support=mesh(this.field,new THREE.ConeGeometry(1.05,3.1,5),mat(0x70819b),Math.cos(a)*(r-1.4),-1.7,Math.sin(a)*(r-1.4));support.rotation.x=Math.PI}
@@ -24,14 +25,14 @@ class Game extends ExpansionRound{
    const c=this.character(p.id,root,0,2*BALL_RADIUS+.08,0);c.root.scale.setScalar(.76)
    this.rigs.set(p.id,{root,orb,prevX:s.x,prevY:s.y})
   }
-  this.camPos.set(0,r*2.6+4,r*2.7+4);this.camLook.set(0,.6,0)
+  this.camPos.set(0,r*2.15+4,r*2.8+4);this.camLook.set(0,.6,0)
  }
  protected play(i:PlayerInput){if(i.inputType==='axis'&&this.finishAt===null)this.logic.setStick(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
  protected simulate(dt:number,now:number){
   if(this.finishAt!==null)return
   const e=this.logic.step(dt,now)
-  for(const hit of e.bumps)if(hit.impact>1.8){this.spark(hit.a,hit.x,1,hit.y,0xfef08a,3);this.ctx.audio.hit()}
-  for(const id of e.falls){this.ctx.audio.fail();this.prompt(id,'掉出平台，已淘汰','出局',true)}
+  for(const hit of e.bumps)if(hit.impact>1.8){this.spark(hit.a,hit.x,1,hit.y,0xfef08a,Math.min(10,Math.ceil(hit.impact*2)));this.ctx.audio.hit()}
+  for(const id of e.falls){const p=this.logic.riders[id];this.particles.spawnDust(p.x,.1,p.y,5);this.ctx.audio.fail();this.prompt(id,'掉出平台，已淘汰','出局',true)}
   if(this.logic.over(now)){this.finishAt=now;for(const p of this.ctx.players)this.prompt(p.id,this.logic.riders[p.id].outAt===null?'存活！':'已出局',undefined,true)}
  }
  protected renderGame(_dt:number,now:number){

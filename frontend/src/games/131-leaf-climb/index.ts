@@ -15,19 +15,20 @@ class Game extends ExpansionRound{
    const root=new THREE.Group();root.position.x=(i-(n-1)/2)*span;this.field.add(root)
    box(root,span-.12,.32,3.8,p.hex,0,-.23,0)
    const trunk=cylinder(root,.19,13.2,0x198754,0,5.4,0)
+   for(let j=0;j<8;j++){const side=j%2?1:-1;const tendril=box(root,.11,.65,.13,0x4a9363,side*.29,j*1.55+.8,-.16);tendril.rotation.z=side*.55}
    const leaves:THREE.Mesh[]=[]
    for(let k=0;k<12;k++){const leaf=mesh(root,new THREE.SphereGeometry(1,12,8),mat(k%2?0x4ade80:0x22c55e));leaf.scale.set(1.05,.12,.63);leaves.push(leaf)}
    const c=this.character(p.id,root,-.87,1,0);c.root.scale.setScalar(.67);c.setFacing(0)
    for(let k=0;k<3;k++){const b=ball(root,.4,0xfacc15,-1.1+k*1.1,.12,1.45);b.scale.y=.3}
    this.lanes.set(p.id,{root,leaves,trunk,scroll:0})
   }
-  const dist=Math.max(15,n*3.4+4)
+  const dist=Math.max(17,n*2.95+5)
   this.camPos.set(0,8.6,dist);this.camLook.set(0,4.3,0)
  }
  private sync(id:string){const p=this.logic.climbers[id];this.prompt(id,'看下一片葉子！',p.level*HEIGHT+' m',false)}
  protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
  protected play(i:PlayerInput){if(i.inputType!=='press')return;const side=i.inputData?.id==='left'?-1:i.inputData?.id==='right'?1:0;if(side&&this.logic.jump(i.playerId,side as Side,this.now)){this.ctx.audio.whoosh();this.chars.get(i.playerId)?.setAnimation('jump')}}
- protected simulate(_dt:number,now:number){for(const e of this.logic.step(now)){if(e.miss)this.ctx.audio.fail();else this.ctx.audio.tick();this.sync(e.id)}}
+ protected simulate(_dt:number,now:number){for(const e of this.logic.step(now)){if(e.miss)this.ctx.audio.fail();else{this.ctx.audio.tick();const c=this.chars.get(e.id);if(c){const p=c.root.getWorldPosition(new THREE.Vector3());this.spark(e.id,p.x,p.y+.15,p.z,0x86efac,5)}}this.sync(e.id)}}
  protected renderGame(dt:number,now:number){
   for(const [id,l] of this.lanes){
    const p=this.logic.climbers[id],pose=this.logic.pose(id,Math.min(now,this.ctx.duration)),target=Math.max(0,pose.level-2)

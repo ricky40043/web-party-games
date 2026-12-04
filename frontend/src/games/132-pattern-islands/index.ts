@@ -22,9 +22,9 @@ class Game extends ExpansionRound{
   box(this.field,3.6,.6,2.1,0x475569,0,-.3,-10.3)
   cylinder(this.field,.16,3.5,0x64748b,0,1.7,-10.3)
   this.beacon=box(this.field,2.4,1.8,.25,COLORS[this.logic.target],0,3.3,-10.3)
-  for(let k=0;k<16;k++){const a=k*Math.PI/8;const r=11.6+Math.sin(k*9)*.8;const m=mesh(this.field,new THREE.ConeGeometry(.36,1.3,5),mat(0x55c7b5),Math.cos(a)*r,-2,Math.sin(a)*r);m.rotation.z=.28}
+  for(let k=0;k<16;k++){const a=k*Math.PI/8;const r=11.6+Math.sin(k*9)*.8;const m=mesh(this.field,new THREE.ConeGeometry(.36,1.3,5),mat(0x55c7b5),Math.cos(a)*r,-2,Math.sin(a)*r);m.rotation.z=.28;const wave=box(this.field,1.1,.02,.09,0x8ee3ee,Math.cos(a)*(r+1.5),-2.43,Math.sin(a)*(r+1.5));wave.rotation.y=-a}
   for(const p of this.ctx.players){const s=this.logic.players[p.id];this.character(p.id,this.field,s.x,0,s.y)}
-  this.camPos.set(0,25,25);this.camLook.set(0,0,-.7)
+  this.camPos.set(0,22,28);this.camLook.set(0,0,-.7)
  }
  private sync(id:string){const p=this.logic.players[id];this.prompt(id,p.outAt!==null?'已淘汰':'安全島 '+(this.logic.target+1)+' 號 '+NAMES[this.logic.target],undefined,p.outAt!==null||this.finishAt!==null)}
  protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
@@ -32,9 +32,9 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){
   if(this.finishAt!==null)return
   const e=this.logic.step(dt,now)
-  for(const id of e.falls){this.ctx.audio.fail();this.sync(id)}
+  for(const id of e.falls){const p=this.logic.players[id];this.particles.spawnSparks(p.x,.05,p.y,0x7dd3fc,13);this.ctx.audio.fail();this.sync(id)}
   for(const id of e.stuns){const p=this.logic.players[id];this.spark(id,p.x,.8,p.y,0xfbbf24,5);this.ctx.audio.hit()}
-  if(e.changed){this.ctx.audio.tick();this.ctx.players.forEach(p=>this.sync(p.id))}
+  if(e.changed){this.ctx.audio.tick();this.particles.spawnSparks(0,3.3,-10.3,COLORS[this.logic.target],8);this.ctx.players.forEach(p=>this.sync(p.id))}
   if(this.logic.over(now)){this.finishAt=now;this.ctx.players.forEach(p=>this.sync(p.id))}
  }
  protected renderGame(dt:number,now:number){

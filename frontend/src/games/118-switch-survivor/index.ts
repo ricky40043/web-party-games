@@ -17,7 +17,8 @@ class Game extends ExpansionRound{
   this.logic=new SwitchLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
   box(this.field,25,.5,18,0x243447,0,-.3,0)
   box(this.field,24,7,.5,0x475569,0,3,-8)
-  for(const x of [-10,-5,0,5,10])box(this.field,.3,6,.6,0x94a3b8,x,3,-7.7)
+  for(const x of [-10,-5,0,5,10]){box(this.field,.3,6,.6,0x94a3b8,x,3,-7.7);box(this.field,2.7,.26,.15,0x38bdf8,x,5.6,-7.4)}
+  for(let j=0;j<14;j++)box(this.field,.8,.045,.32,j%2?0xfbbf24:0x1e293b,(j-6.5)*1.25,.01,7.7)
   this.reactor.position.set(0,.15,-4.3);this.field.add(this.reactor)
   cylinder(this.reactor,2.35,.5,0x111827,0,.2,0)
   this.core=ball(this.reactor,1.9,0x3e536b,0,2.5,0)
@@ -28,12 +29,12 @@ class Game extends ExpansionRound{
   box(this.field,19,1.05,2.8,0x64748b,0,.52,.4)
   for(let k=0;k<COLORS.length;k++){const g=new THREE.Group();g.position.set((k-4)*1.85,1.1,.4);this.field.add(g);cylinder(g,.58,.2,0x111827,0,.1,0);cylinder(g,.4,.36,COLORS[k],0,.42,0);this.switches.push(g)}
   this.ctx.players.forEach((p,i)=>{const x=(i-(this.ctx.players.length-1)/2)*2.45,z=5.5;const c=this.character(p.id,this.field,x,0,z);this.homes.set(p.id,new THREE.Vector3(x,0,z));c.setFacing(Math.PI)})
-  this.camPos.set(0,17,25);this.camLook.set(0,1,0)
+  this.camPos.set(0,15,27);this.camLook.set(0,1,0)
  }
  private sync(){for(const p of this.ctx.players){const alive=this.logic.alive.includes(p.id),mine=p.id===this.logic.current&&this.logic.revealAt===null;this.ctx.sendToPlayers({buttons:buttons.slice(0,Math.max(3,this.logic.alive.length+1)),enabled:this.logic.available.map(String),columns:3,locked:!mine||!alive||this.logic.over,prompt:!alive?'你已出局':mine?'輪到你，選一個開關！':'等待結果…',score:alive?'存活':'出局'},[p.id])}}
  protected begin(){this.sync()}
  protected play(i:PlayerInput){if(i.inputType!=='press')return;const raw=i.inputData?.id;if(typeof raw!=='string'||!/^\d$/.test(raw))return;if(this.logic.choose(i.playerId,Number(raw),this.now)){this.burst=false;this.ctx.audio.tick();this.sync()}}
- protected simulate(_dt:number,now:number){if(this.logic.revealAt!==null&&this.logic.victim&&!this.burst&&now-this.logic.revealAt>.6){this.burst=true;this.spark(this.logic.victim,0,2.8,-4,0xff823a,18);this.ctx.audio.fail()}if(this.logic.step(now)){if(this.logic.revealAt!==null)this.burst=false;this.ctx.audio.tick();this.sync()}}
+ protected simulate(_dt:number,now:number){if(this.logic.revealAt!==null&&this.logic.victim&&!this.burst&&now-this.logic.revealAt>.6){this.burst=true;this.spark(this.logic.victim,0,2.8,-4,0xff823a,24);this.particles.spawnDust(0,1.6,-4,10);this.ctx.audio.fail()}if(this.logic.step(now)){if(this.logic.revealAt!==null)this.burst=false;this.ctx.audio.tick();this.sync()}}
  protected renderGame(dt:number,now:number){const reveal=this.logic.revealAt!==null,age=reveal?now-this.logic.revealAt!:0,bad=!!this.logic.victim
   const count=Math.max(3,this.logic.alive.length+1)
   this.switches.forEach((s,k)=>{s.visible=k<count;s.position.x=(k-(count-1)/2)*1.85;s.children[1].position.y=this.logic.available.includes(k)?.42:.24})

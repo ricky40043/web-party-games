@@ -11,6 +11,8 @@ class Game extends ExpansionRound{
   this.logic=new DerbyLogic(this.ctx.players.map(p=>p.id),this.ctx.random);this.cameraForStations()
   for(const {p,group} of this.stationGrid(5.2,7.5)){
    box(group,4.85,.08,7.1,0x68a65d,0,.04,0)
+   for(let j=0;j<5;j++)box(group,.8,.014,6.75,j%2?0x73ad64:0x649e5b,(j-2)*.94,.087,0)
+   box(group,2.8,.035,1.95,0xc99768,0,.11,1.6)
    box(group,.13,.02,5.3,0xfaf5dc,-1.8,.09,0);box(group,.13,.02,5.3,0xfaf5dc,1.8,.09,0)
    const plate=box(group,.85,.055,.7,0xf8fafc,0,.12,1.7);plate.rotation.y=Math.PI/4
    box(group,1.25,.6,.85,0x334155,0,.3,-2.45)
@@ -34,7 +36,7 @@ class Game extends ExpansionRound{
   const e=this.logic.swing(i.playerId,at);if(!e.accepted)return
   const r=this.rigs.get(i.playerId)!;r.lastFeedback=this.now;r.hit=e.hit
   this.chars.get(i.playerId)?.setAnimation('swing',1.6)
-  if(e.hit){this.ctx.audio.hit();const p=r.station.position;this.spark(i.playerId,p.x,p.y+1.1,p.z+1.7)}
+  if(e.hit){this.ctx.audio.hit();const p=r.station.position;this.spark(i.playerId,p.x,p.y+1.1,p.z+1.7,0xffd23f,13);this.particles.spawnDust(p.x,p.y+.2,p.z+1.7,3)}
   else this.ctx.audio.whoosh()
   this.prompt(i.playerId,e.hit?'擊中！':'繼續看球',this.logic.scores()[i.playerId]+' / 30 球')
  }
@@ -49,7 +51,7 @@ class Game extends ExpansionRound{
    r.pitch.visible=!!p&&now>=p.release&&!b.hit.has(p.id)
    if(p&&r.pitch.visible){const v=ballAt(p,now);r.pitch.position.set(v.x,v.y,v.z);r.pitch.rotation.x=now*14}
    r.flight.visible=hitAge>=0&&hitAge<.62
-   if(r.flight.visible){r.flight.position.set(hitAge*1.2,1.1+5*hitAge-4*hitAge*hitAge,1.7-hitAge*7.5);r.flight.rotation.x=now*20}
+   if(r.flight.visible){r.flight.position.set(hitAge*1.2,1.1+5*hitAge-4*hitAge*hitAge,1.7-hitAge*7.5);r.flight.rotation.x=now*20;r.flight.scale.setScalar(1+.22*Math.max(0,1-hitAge*4))}
    if(age>.32)this.chars.get(id)?.setAnimation('idle')
   }
  }
