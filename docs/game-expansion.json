@@ -2172,6 +2172,12 @@
       "gameId": "128-photo-scramble",
       "status": "in-progress",
       "research": "docs/game-research/2018-002.md"
+    },
+    {
+      "sourceId": "2021-020",
+      "gameId": "129-snowball-arena",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-020.md"
     }
   ]
 }

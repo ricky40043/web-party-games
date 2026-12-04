@@ -2560,6 +2560,26 @@
       "mechanic": "七輪攝影師換位，搖桿搶鏡、按鍵推開對手，每張照片依中心位置及遮擋得0～3分",
       "scaling": "2～8 人共同圓形舞台，五個相機位置",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "129-snowball-arena",
+      "number": 129,
+      "tier": "P0",
+      "name": "雪球攻防淘汰賽",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "連按造雪球、移動養大、推射擊飛對手，雪球相撞抵消；落台淘汰",
+      "scaling": "2～8 人共享雪台，半徑按人數調整",
+      "implementationStatus": "in-progress"
     }
   ]
 }

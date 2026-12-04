@@ -1,0 +1,60 @@
+import * as THREE from 'three'
+import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
+import {ExpansionRound,ball,cylinder,mesh,mat,box} from '@/sdk/expansion-round'
+import {SnowArenaLogic,BUILD_PRESSES} from './logic'
+
+class Game extends ExpansionRound{
+ private logic!:SnowArenaLogic
+ private held=new Map<string,THREE.Mesh>()
+ private shots:THREE.Mesh[]=[]
+ private finishAt:number|null=null
+ constructor(ctx:GameContext){super(ctx,'雪球攻防淘汰賽','連按造球｜移動養大｜再按推射')}
+ protected setup(){
+  this.logic=new SnowArenaLogic(this.ctx.players.map(p=>p.id),this.ctx.duration)
+  const r=this.logic.radius
+  mesh(this.field,new THREE.CylinderGeometry(r,r*.83,2,64),mat(0x6886ac),0,-1.08,0)
+  mesh(this.field,new THREE.CylinderGeometry(r,r,.16,64),mat(0xf0f9ff),0,-.08,0)
+  const edge=mesh(this.field,new THREE.TorusGeometry(r-.12,.075,8,64),mat(0x60a5fa),0,.03,0);edge.rotation.x=Math.PI/2
+  for(let k=0;k<24;k++){const a=k*Math.PI/12;const rock=mesh(this.field,new THREE.ConeGeometry(.55+this.ctx.random()*.35,2.4+this.ctx.random()*1.3,5),mat(0x8caac9),Math.cos(a)*(r+1.2),-2.2,Math.sin(a)*(r+1.2));rock.rotation.z=.2*Math.cos(a)}
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;const mark=box(this.field,.2,.025,.75,0xb8dcec,Math.cos(a)*r*.86,.02,Math.sin(a)*r*.86);mark.rotation.y=-a}
+  for(const p of this.ctx.players){const s=this.logic.players[p.id];const c=this.character(p.id,this.field,s.x,0,s.y);c.setFacing(Math.atan2(s.dirX,s.dirY));const b=ball(this.field,1,0xe2f6ff);b.visible=false;this.held.set(p.id,b)}
+  for(let j=0;j<24;j++){const b=ball(this.field,1,0xf7fbff);b.visible=false;this.shots.push(b)}
+  cylinder(this.field,r+3,.2,0x456891,0,-4,0)
+  this.camPos.set(0,r*2.65+3,r*2.65+5);this.camLook.set(0,.7,0)
+ }
+ private sync(id:string){const p=this.logic.players[id];this.prompt(id,p.outAt!==null?'已淘汰':p.charge<BUILD_PRESSES?'連按造雪球！':'移動養大雪球，再按推射！',p.charge<BUILD_PRESSES?p.charge+' / '+BUILD_PRESSES:'雪球已成形',p.outAt!==null||this.finishAt!==null)}
+ protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
+ protected play(i:PlayerInput){
+  if(this.finishAt!==null)return
+  if(i.inputType==='axis')this.logic.setStick(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))
+  if(i.inputType==='press'){const action=this.logic.action(i.playerId,this.now);if(action){if(action==='throw')this.ctx.audio.whoosh();else this.ctx.audio.tick();this.sync(i.playerId)}}
+ }
+ protected simulate(dt:number,now:number){
+  if(this.finishAt!==null)return
+  const before=this.ctx.players.map(p=>this.logic.players[p.id].charge)
+  const e=this.logic.step(dt,now)
+  for(const hit of e.hits){this.spark(hit.id,hit.x,.8,hit.y,0xe0f2fe,8);this.ctx.audio.hit()}
+  for(const id of e.falls){this.ctx.audio.fail();this.sync(id)}
+  this.ctx.players.forEach((p,i)=>{if(before[i]!==this.logic.players[p.id].charge)this.sync(p.id)})
+  if(this.logic.over(now)){this.finishAt=now;for(const p of this.ctx.players)this.prompt(p.id,this.logic.players[p.id].outAt===null?'存活！':'已淘汰',undefined,true)}
+ }
+ protected renderGame(_dt:number,now:number){
+  for(const p of this.ctx.players){
+   const s=this.logic.players[p.id],c=this.chars.get(p.id)!,b=this.held.get(p.id)!,age=s.outAt===null?0:Math.max(0,now-s.outAt)
+   c.root.visible=s.outAt===null||age<1.1
+   c.root.position.set(s.x+s.vx*age*.24,-age*age*4,s.y+s.vy*age*.24)
+   c.setFacing(Math.atan2(s.dirX,s.dirY))
+   c.setAnimation(s.outAt!==null?'lose':now<s.hitUntil?'hit':Math.hypot(s.vx,s.vy)>.25?'run':s.charge>0&&s.charge<BUILD_PRESSES?'attack':'idle')
+   const h=this.logic.held(s);b.visible=s.outAt===null&&s.charge>0;b.position.set(h.x,h.r,h.y);b.scale.setScalar(h.r)
+  }
+  this.shots.forEach((b,i)=>{const s=this.logic.shots[i];b.visible=!!s;if(s){b.position.set(s.x,s.r,s.y);b.scale.setScalar(s.r);b.rotation.x=now*5}})
+  this.engine.canvas.dataset.previewSnowArena=JSON.stringify({radius:this.logic.radius,players:this.ctx.players.map(p=>this.logic.players[p.id])})
+ }
+ protected scores(){return this.logic.scores()}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const out=this.logic.players[p.id].outAt;return [p.id,out===null?'存活':out.toFixed(1)+' 秒']}))}
+ protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
+ protected disconnect(id:string){this.logic.clear(id)}
+ protected reconnect(id:string){this.sync(id)}
+ protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.survivors.length+' 人',960,126,32,'#fef08a')}
+}
+export default defineGame({gameId:'129-snowball-arena',thumbnail:'❄️',instructions:['連按動作鍵五次造出雪球；此時容易遭到攻擊。','用搖桿滾動雪球養大，再按動作鍵朝面向推射；越大擊飛越遠、移動越慢。','兩顆雪球相撞會抵消。掉下平台就淘汰，60秒仍存活者並列勝利。'],controller:{type:'joystick',actionButton:'造球／推射'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})
