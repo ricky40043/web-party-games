@@ -2266,22 +2266,19 @@
       "status": "in-progress",
       "research": "docs/game-research/2021-041.md",
       "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-016",
+      "gameId": "144-slot-speedway",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-016.md",
+      "videoVerification": "pending"
     }
   ],
   "researchQueue": [
     {
-      "sourceId": "2021-016",
-      "rank": 1,
-      "proposedName": "軌道飛車四圈賽",
-      "controller": "搖桿油門",
-      "duration": 60,
-      "partyScore": 81,
-      "status": "video-pending",
-      "research": "docs/game-research/2021-016.md"
-    },
-    {
       "sourceId": "2021-077",
-      "rank": 2,
+      "rank": 1,
       "proposedName": "草莓蛋糕工廠",
       "controller": "單鍵",
       "duration": 30,

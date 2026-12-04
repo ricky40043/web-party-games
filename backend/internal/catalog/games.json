@@ -2860,6 +2860,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "144-slot-speedway",
+      "number": 144,
+      "name": "軌道飛車四圈賽",
+      "category": "按鍵",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "固定車槽，搖桿幅值控制油門，彎道超速打滑，落後一圈淘汰，先完賽勝",
+      "scaling": "2～8條平行軌道，統一等效圈長",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
