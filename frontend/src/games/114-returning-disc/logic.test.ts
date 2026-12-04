@@ -1,6 +1,9 @@
 import {describe,it,expect} from 'vitest'
-import {DiscLogic,trajectory,FLIGHT} from './logic'
-describe('迴旋飛鏢',()=>{
- it.each([2,3,8])('%i 人有獨立飛鏢及貢獻',n=>{const l=new DiscLogic(Array.from({length:n},(_,i)=>'p'+i),()=>.5);expect(l.targets.length).toBe(n+5);expect(l.fire('p0',0,.5)).toBe(true);expect(l.fire('p0',.2,.5)).toBe(false);expect(l.fire('x',0,.5)).toBe(false);l.step(0,FLIGHT);expect(l.flights).toHaveLength(0);expect(l.fire('p0',30,.5)).toBe(false)})
- it('依實際飛鏢位置命中頂端得三分，不能重複命中',()=>{const l=new DiscLogic(['a','b'],()=>.5);l.targets.splice(1);l.fire('a',0,.62);const f=l.flights[0],p=trajectory(f,.725);Object.assign(l.targets[0],{x:p.x,z:p.z,speed:0,parts:[false,false,true]});l.step(0,.725);expect(l.scores.a).toBe(3);l.step(0,.725);expect(l.scores.a).toBe(3)})
+import {DiscLogic,trajectory,FLIGHT,LAUNCH_Z,playerX,segmentY} from './logic'
+describe('迴旋飛鏢重製',()=>{
+ it.each([2,3,8])('%i 人獨立飛鏢，冷卻與時間限制',n=>{const l=new DiscLogic(Array.from({length:n},(_,i)=>'p'+i),()=>.5);expect(l.targets.length).toBe(n+5);expect(l.fire('p0',0,.5)).toBe(true);expect(l.fire('p0',.2,.5)).toBe(false);expect(l.fire('x',0,.5)).toBe(false);l.step(0,FLIGHT);expect(l.flights).toHaveLength(0);expect(l.fire('p0',30,.5)).toBe(false)})
+ it('前半程沿正前方直線，不向左或右偏移；迴轉後返回原玩家',()=>{const l=new DiscLogic(['a','b'],()=>.5);l.fire('a',0,.7);const f=l.flights[0];const start=trajectory(f,0),out=trajectory(f,FLIGHT*.3),turn=trajectory(f,FLIGHT*.6),end=trajectory(f,FLIGHT);expect(start.x).toBe(playerX(0,2));expect(out.x).toBe(start.x);expect(out.z).toBeLessThan(start.z);expect(turn.x).not.toBe(start.x);expect(end.x).toBe(start.x);expect(end.z).toBe(LAUNCH_Z)})
+ it('低幀率仍能命中頭部，回傳三分事件，不重複計分',()=>{const l=new DiscLogic(['a','b'],()=>.5);l.targets.splice(1);const t=l.targets[0];Object.assign(t,{x:playerX(0,2),z:-2,speed:0,parts:[false,false,true]});l.fire('a',0,0);l.step(.4,.4);expect(l.scores.a).toBe(3);expect(l.impacts).toHaveLength(1);expect(l.impacts[0]).toMatchObject({head:true,points:3,part:2});l.step(.05,.45);expect(l.scores.a).toBe(3)})
+ it('打掉身體後剩餘節下落，頭部仍為三分',()=>{const l=new DiscLogic(['a','b'],()=>.5);l.targets.splice(1);const t=l.targets[0];Object.assign(t,{x:playerX(0,2),z:-2,speed:0,parts:[true,true,true]});expect(segmentY(t,2)).toBeCloseTo(1.98);l.fire('a',0,0);l.step(.3,.3);expect(t.parts[0]).toBe(false);expect(l.impacts[0].points).toBe(1);expect(segmentY(t,2)).toBeLessThan(1.98)})
+ it('倒數結束後已發出的迴力鏢仍可命中',()=>{const l=new DiscLogic(['a','b'],()=>.5);l.targets.splice(1);Object.assign(l.targets[0],{x:playerX(0,2),z:-2,speed:0,parts:[false,false,true]});expect(l.fire('a',29.9,0)).toBe(true);l.step(.4,30.3);expect(l.scores.a).toBe(3);expect(l.fire('b',30.3,.5)).toBe(false)})
 })
