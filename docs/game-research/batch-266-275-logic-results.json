@@ -1,0 +1,295 @@
+{
+  "method": "同源TS移除型別後執行JS斷言，按實際SDK匯入名稱",
+  "results": [
+    {
+      "id": "266-ice-spike-dodge",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "267-bounce-spin-isles",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "268-coin-obstacle-road",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "269-three-touch-volley",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "270-goalie-ice-hockey",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "271-volcanic-handcar",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "272-lava-team-turnstile",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "273-stacked-critter-count",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "274-buoy-paddle-slalom",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "id": "275-two-axis-portrait",
+      "cases": [
+        {
+          "case": "core",
+          "pass": true
+        },
+        {
+          "case": "2 players",
+          "pass": true
+        },
+        {
+          "case": "3 players",
+          "pass": true
+        },
+        {
+          "case": "5 players",
+          "pass": true
+        },
+        {
+          "case": "8 players",
+          "pass": true
+        },
+        {
+          "case": "invalid/disconnect",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}
