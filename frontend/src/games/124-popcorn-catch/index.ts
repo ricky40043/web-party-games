@@ -12,6 +12,7 @@ class Game extends ExpansionRound{
   this.logic=new PopcornLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
   cylinder(this.field,RADIUS+.5,.6,0xa77a4a,0,-.3,0);cylinder(this.field,RADIUS,.12,0xe6ba76,0,.02,0)
   for(let k=0;k<32;k++){const a=k*Math.PI/16;const m=box(this.field,1.1,.42,.55,0xc99760,Math.cos(a)*(RADIUS+.28),.21,Math.sin(a)*(RADIUS+.28));m.rotation.y=-a+Math.PI/2}
+  for(let k=0;k<18;k++){const a=k*Math.PI/9;const m=box(this.field,.68,.13,.36,k%2?0xfce7b2:0xdf9153,Math.cos(a)*(RADIUS+.1),.44,Math.sin(a)*(RADIUS+.1));m.rotation.y=-a}
   for(const x of [-8.9,0,8.9]){const mound=mesh(this.field,new THREE.ConeGeometry(2.1,3.4,12),mat(0x9b6848),x,1.4,-9.3);mound.rotation.z=x===0?0:.12;const top=cylinder(this.field,.8,.45,0x6c4433,x,3,-9.3);top.rotation.z=.1;for(let j=0;j<4;j++)ball(this.field,.25,0xffc266,x+(j-1.5)*.32,3.25,-9.2)}
   for(const p of this.ctx.players){const c=this.character(p.id),cup=new THREE.Group();cup.position.set(0,1.9,.15);c.root.add(cup)
    mesh(cup,new THREE.CylinderGeometry(.55,.38,.55,14,1,true),new THREE.MeshStandardMaterial({color:p.hex,side:THREE.DoubleSide,roughness:.5}),0,.15,0)
@@ -27,13 +28,13 @@ class Game extends ExpansionRound{
    const shadow=mesh(this.field,new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x5e4831,transparent:true,opacity:.4,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.visible=false
    this.drops.push({root,corn,rock,shadow})
   }
-  this.camPos.set(0,23,22);this.camLook.set(0,.4,0)
+  this.camPos.set(0,20,25);this.camLook.set(0,.4,0)
  }
  protected play(i:PlayerInput){if(i.inputType==='axis')this.logic.setStick(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
  protected simulate(dt:number,now:number){
   for(const e of this.logic.step(dt,now)){
-   if(e.rock){this.ctx.audio.fail();this.chars.get(e.id)?.setAnimation('hit');this.spark(e.id,e.drop.x,1.4,e.drop.y,0xf97316,9)}
-   else {this.ctx.audio.score();this.spark(e.id,e.drop.x,2.3,e.drop.y,0xffeb9c,3)}
+   if(e.rock){this.ctx.audio.fail();this.chars.get(e.id)?.setAnimation('hit');this.spark(e.id,e.drop.x,1.4,e.drop.y,0xf97316,13);this.particles.spawnDust(e.drop.x,.3,e.drop.y,5)}
+   else {this.ctx.audio.score();this.spark(e.id,e.drop.x,2.3,e.drop.y,0xffeb9c,7)}
    this.prompt(e.id,e.rock?'落石！損失一半！':'接到了！',this.logic.players[e.id].score+' 顆')
   }
  }
