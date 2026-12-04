@@ -2980,6 +2980,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "150-rocking-race",
+      "number": 150,
+      "name": "木馬耐力競速",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "duration": 45,
+      "tier": "P0",
+      "mechanic": "左右交替按鍵加速、消耗體力，休息恢復，經過橙藍蘿蔔加減速",
+      "scaling": "2～8人同一等效圈長、同樣加減速板",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
