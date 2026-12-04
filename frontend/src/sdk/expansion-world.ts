@@ -80,7 +80,7 @@ export function buildExpansionWorld(design:WorldDesign, field:THREE.Object3D, ey
   for(const x of [localBounds.min.x,localBounds.max.x])for(const z of [localBounds.min.z,localBounds.max.z])forward=Math.max(forward,-x*direction.x-z*direction.z)
   const depth=rear+forward+1.8
   group.position.copy(look).addScaledVector(direction,depth)
-  group.position.y=Math.min(0,bounds.min.y+.3)
+  group.position.y=Math.max(-3.5,Math.min(0,bounds.min.y+.3))
   // Markers are behind all playable geometry. No floor, no invisible colliders.
   return {root,update(t:number){
     for(let i=0;i<decorativeLights.length;i++){
@@ -105,7 +105,7 @@ export function improveWorldCamera(design:WorldDesign,camera:THREE.PerspectiveCa
   return true
 }
 
-interface AvatarState {position:THREE.Vector3;anim:string;visible:boolean;at:number}
+interface AvatarState {position:THREE.Vector3;anim:string;visible:boolean;at:number;travel:number}
 type Avatar={root:THREE.Object3D;currentAnim:string}
 type Particles={spawnSparks(x:number,y:number,z:number,color:number,count?:number):void;spawnDust(x:number,y:number,z:number,count?:number):void;spawnConfetti(x:number,y:number,z:number,count?:number):void}
 export class WorldFeedback {
@@ -119,25 +119,27 @@ export class WorldFeedback {
       avatar.root.getWorldPosition(this.point)
       const pos=this.point
       if(!Number.isFinite(pos.x+pos.y+pos.z))continue
-      const visible=avatar.root.visible&&avatar.root.parent?.visible!==false
+      let visible=true
+      for(let node:THREE.Object3D|null=avatar.root;node;node=node.parent)if(!node.visible){visible=false;break}
       const anim=avatar.currentAnim
       const old=this.previous.get(id)
-      if(!old){this.previous.set(id,{position:pos.clone(),anim,visible,at:now});continue}
+      if(!old){this.previous.set(id,{position:pos.clone(),anim,visible,at:now,travel:0});continue}
       const distance=old.position.distanceTo(pos)
       const elapsed=now-old.at
+      if(old.visible&&visible&&distance<2.5)old.travel+=distance;else old.travel=0
       // Event cues follow the avatar's actual rendered animation, never controller input
       // or a prediction. Rate-limit per player; do not sparkle for idle or hidden answers.
       if(visible&&elapsed>=.18){
         const changed=old.anim!==anim
         const transition=changed&&(anim==='hit'||anim==='fall'||anim==='victory'||anim==='attack'||anim==='swing'||anim==='jump')
-        const moving=old.visible&&distance>.1&&distance<2.5&&(anim==='run'||anim==='jump')&&(fx==='dust'||fx==='water'||fx==='snow'||fx==='air')
+        const moving=old.visible&&old.travel>.22&&distance<2.5&&(anim==='run'||anim==='jump')&&(fx==='dust'||fx==='water'||fx==='snow'||fx==='air')
         if(transition||moving){
           const color=fx==='water'?0x8eddf4:fx==='snow'?0xe6f8ff:fx==='impact'?0xffb464:fx==='energy'?0x79e2ed:fx==='air'?0xe0f2fe:this.design.colors[2]
           if(anim==='victory'&&changed){particles.spawnConfetti(pos.x,pos.y+1.25,pos.z,12)}
           else if(fx==='dust'&&moving){particles.spawnDust(pos.x,pos.y+.05,pos.z,2)}
           else if(transition){particles.spawnSparks(pos.x,pos.y+.6,pos.z,color,anim==='hit'||anim==='fall'?7:4)}
           else if(moving){particles.spawnSparks(pos.x,pos.y+.08,pos.z,color,2)}
-          old.at=now
+          old.at=now;old.travel=0
         }
       }
       old.position.copy(pos);old.anim=anim;old.visible=visible
