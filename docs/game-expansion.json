@@ -2160,6 +2160,12 @@
       "gameId": "126-penguin-parade",
       "status": "in-progress",
       "research": "docs/game-research/2021-035.md"
+    },
+    {
+      "sourceId": "2021-031",
+      "gameId": "127-book-escape",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-031.md"
     }
   ]
 }

@@ -2520,6 +2520,26 @@
       "mechanic": "躲避成群穿越冰台的小企鵝與大企鵝，碰撞實際推擠，落水淘汰",
       "scaling": "2～8 人共享冰台，企鵝波次依人數調整",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "127-book-escape",
+      "number": 127,
+      "tier": "P0",
+      "name": "巨書躲躲樂",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "看清旋轉落下的巨書頁洞口，移動至安全區，壓到就淘汰",
+      "scaling": "2～8 人共享書頁，洞口數量及大小依人數與輪次調整",
+      "implementationStatus": "in-progress"
     }
   ]
 }
