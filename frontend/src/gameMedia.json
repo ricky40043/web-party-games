@@ -4143,5 +4143,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "266-ice-spike-dodge": {
+  "thumbnail": "🧊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "267-bounce-spin-isles": {
+  "thumbnail": "🟣",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "268-coin-obstacle-road": {
+  "thumbnail": "🪙",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "269-three-touch-volley": {
+  "thumbnail": "🏐",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "270-goalie-ice-hockey": {
+  "thumbnail": "🏒",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "271-volcanic-handcar": {
+  "thumbnail": "🚃",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "272-lava-team-turnstile": {
+  "thumbnail": "🌋",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "273-stacked-critter-count": {
+  "thumbnail": "🔢",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "274-buoy-paddle-slalom": {
+  "thumbnail": "🚣",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "275-two-axis-portrait": {
+  "thumbnail": "🎨",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
