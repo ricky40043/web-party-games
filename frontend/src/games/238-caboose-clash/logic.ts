@@ -1,0 +1,10 @@
+import {TeamsRound,dist} from '@/sdk/round-216-base'
+export class Logic extends TeamsRound{
+ stun:Record<string,number>={}
+ constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);for(const id of ids){const p=this.players[id];p.hp=3;this.stun[id]=0}}
+ tail(id:string){const p=this.players[id];return {x:p.x-p.fx*(.55+(p.hp-1)*.4),z:p.z-p.fz*(.55+(p.hp-1)*.4)}}
+ press(id:string,now:number){if(!this.can(id,now,.55)||now<this.stun[id])return false;const p=this.players[id],tip={x:p.x+p.fx*.95,z:p.z+p.fz*.95};p.last=now;const targets=this.ids.filter(j=>j!==id&&!this.players[j].out&&now-this.players[j].hit>.5);const tail=targets.find(j=>dist(tip,this.tail(j))<.65);if(tail){const q=this.players[tail];q.hp--;q.hit=now;if(q.hp===0)q.out=true;else this.stun[tail]=now+.4;return true}const front=targets.find(j=>dist(tip,this.players[j])<.65);if(front){this.stun[front]=now+.65;this.players[front].hit=now}return true}
+ step(dt:number,now:number){super.step(dt,now);for(const id of this.ids){const p=this.players[id];if(!p.out&&now>=this.stun[id])this.move(p,dt,3.7,5.2);p.score=p.hp}}
+ over(){return super.over()||this.members.some(m=>m.every(id=>this.players[id].out))}
+ scores(){return Object.fromEntries(this.ids.map(id=>[id,this.players[id].hp/this.members[this.teamOf[id]].length]))}
+}
