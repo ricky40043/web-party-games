@@ -1,6 +1,6 @@
 // 來源候選清單獨立於遊戲執行目錄；不把未開發遊戲暴露到房間選單。
 export function renderExpansion(data) {
-  const {sources, candidates, priority, composition, sharedEngines, existingMappings = [], reviewHolds = [], implementations = []} = data
+  const {sources, candidates, priority, composition, sharedEngines, existingMappings = [], reviewHolds = [], implementations = [], researchQueue = []} = data
   const byId = new Map(candidates.map(r => [r.sourceId, r]))
   const ranks = new Map(priority.map(p => [p.sourceId, p.rank]))
   const existing = new Map(existingMappings.map(m => [m.sourceId, m]))
@@ -10,6 +10,8 @@ export function renderExpansion(data) {
   const implementationStatus = id => { const m = implementationsBySource.get(id); return m ? '`'+m.gameId+'` '+(m.status==='done'?'完成':'開發中，待實機驗收') : '待研究' }
   const queue = candidates.filter(r=>!existing.has(r.sourceId)&&r.sourceId!==composition.sourceId)
   const pending = queue.filter(r=>!implementationsBySource.has(r.sourceId))
+  const researchIds = new Set(researchQueue.map(r=>r.sourceId))
+  if (researchIds.size!==researchQueue.length || researchQueue.some((r,i)=>!byId.has(r.sourceId)||r.rank!==i+1||r.status!=='video-pending'||!r.research||existing.has(r.sourceId)||implementationsBySource.has(r.sourceId)||r.sourceId===composition.sourceId)) throw Error('待影片查證研究隊列無效')
   const newPriority = priority.filter(p=>!existing.has(p.sourceId)&&p.sourceId!==composition.sourceId)
   const sourceLabel = id => { const r = byId.get(id); if (!r) throw Error('未知來源：' + id); return r.year + ' ' + r.name }
   const link = r => '[' + r.name + '](https://www.mariowiki.com/' + encodeURIComponent(r.name.replaceAll(' ', '_')) + ')'
@@ -83,13 +85,21 @@ export function renderExpansion(data) {
     '|---|---|---|',
     ...queue.filter(r=>implementationsBySource.has(r.sourceId)&&!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+implementationStatus(r.sourceId)+' |'),
     '',
+    '#### 下一批優先研究（規則已核對，影片未完成）',
+    '',
+    '此處僅記錄研究候選，不分配正式 gameId、不增加執行目錄數量。觀看完整原版影片後才可建立實作；初評非全候選排名。',
+    '',
+    '| 順序 | 來源 ID | 原版 | 改編暫名 | 控制 | 秒數 | 派對初評 | 研究 |',
+    '|---:|---|---|---|---|---:|---:|---|',
+    ...researchQueue.map(r=>'| '+r.rank+' | '+r.sourceId+' | '+link(byId.get(r.sourceId))+' | '+r.proposedName+' | '+r.controller+' | '+r.duration+' | '+r.partyScore+' | [待完整影片]('+r.research+') |'),
+    '',
     '#### 其他待研究的新開發候選',
     '',
     '以下只列未排除來源；已沿用及組合項目不在此表。研究尚未完成，不得直接實作；若有重複，更新映射並從此隊列自動移除。',
     '',
     '| 來源 ID | 原版名稱 | 分類 |',
     '|---|---|---|',
-    ...pending.filter(r=>!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+r.category+' |'),
+    ...pending.filter(r=>!researchIds.has(r.sourceId)&&!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+r.category+' |'),
     '',
     '',
     '完整原版來源索引（292 筆）及排除紀錄保存在 [docs/game-expansion.json](docs/game-expansion.json)，不重複列入開發清單。',

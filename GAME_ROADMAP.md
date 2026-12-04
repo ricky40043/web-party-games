@@ -281,6 +281,19 @@
 | 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
 
+#### 下一批優先研究（規則已核對，影片未完成）
+
+此處僅記錄研究候選，不分配正式 gameId、不增加執行目錄數量。觀看完整原版影片後才可建立實作；初評非全候選排名。
+
+| 順序 | 來源 ID | 原版 | 改編暫名 | 控制 | 秒數 | 派對初評 | 研究 |
+|---:|---|---|---|---|---:|---:|---|
+| 1 | 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | 浮島砲彈求生 | 搖桿＋跳躍 | 30 | 86 | [待完整影片](docs/game-research/2021-002.md) |
+| 2 | 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | 地洞反擊戰 | 搖桿＋動作鍵 | 30 | 86 | [待完整影片](docs/game-research/2021-047.md) |
+| 3 | 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | 追雨雲種花大賽 | 搖桿 | 30 | 83 | [待完整影片](docs/game-research/2021-023.md) |
+| 4 | 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 一鍵落籠搶捕賽 | 單鍵 | 30 | 93 | [待完整影片](docs/game-research/2021-041.md) |
+| 5 | 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | 軌道飛車四圈賽 | 搖桿油門 | 60 | 81 | [待完整影片](docs/game-research/2021-016.md) |
+| 6 | 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | 草莓蛋糕工廠 | 單鍵 | 30 | 95 | [待完整影片](docs/game-research/2021-077.md) |
+
 #### 其他待研究的新開發候選
 
 以下只列未排除來源；已沿用及組合項目不在此表。研究尚未完成，不得直接實作；若有重複，更新映射並從此隊列自動移除。
@@ -358,7 +371,6 @@
 | 2018-078 | [Fiddler on the Hoof](https://www.mariowiki.com/Fiddler_on_the_Hoof) | 節奏 |
 | 2018-079 | [Clearing the Table](https://www.mariowiki.com/Clearing_the_Table) | 節奏 |
 | 2018-080 | [Baton and On](https://www.mariowiki.com/Baton_and_On) | 節奏 |
-| 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | 四人對戰 |
 | 2021-004 | [Crazy Cutters](https://www.mariowiki.com/Crazy_Cutters) | 四人對戰 |
 | 2021-005 | [Tipsy Tourney](https://www.mariowiki.com/Tipsy_Tourney) | 四人對戰 |
 | 2021-006 | [Face-Lift](https://www.mariowiki.com/Face-Lift) | 四人對戰 |
@@ -366,11 +378,9 @@
 | 2021-008 | [Cast Aways](https://www.mariowiki.com/Cast_Aways) | 四人對戰 |
 | 2021-012 | [Tread Carefully](https://www.mariowiki.com/Tread_Carefully) | 四人對戰 |
 | 2021-015 | [Mecha Marathon](https://www.mariowiki.com/Mecha_Marathon) | 四人對戰 |
-| 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | 四人對戰 |
 | 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
 | 2021-021 | [Ice-Rink Risk](https://www.mariowiki.com/Ice-Rink_Risk) | 四人對戰 |
 | 2021-022 | [Bounce 'n' Trounce](https://www.mariowiki.com/Bounce_'n'_Trounce) | 四人對戰 |
-| 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | 四人對戰 |
 | 2021-024 | [Mush Pit](https://www.mariowiki.com/Mush_Pit) | 四人對戰 |
 | 2021-026 | [Chip-Shot Challenge](https://www.mariowiki.com/Chip-Shot_Challenge) | 四人對戰 |
 | 2021-027 | [Rockin' Raceway](https://www.mariowiki.com/Rockin'_Raceway) | 四人對戰 |
@@ -380,13 +390,11 @@
 | 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |
 | 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
 | 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | 四人對戰 |
-| 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 四人對戰 |
 | 2021-042 | [What Goes Up...](https://www.mariowiki.com/What_Goes_Up...) | 四人對戰 |
 | 2021-043 | [Snow Whirled](https://www.mariowiki.com/Snow_Whirled) | 四人對戰 |
 | 2021-044 | [Dark 'n' Crispy](https://www.mariowiki.com/Dark_'n'_Crispy) | 四人對戰 |
 | 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
 | 2021-046 | [X-Ray Payday](https://www.mariowiki.com/X-Ray_Payday) | 四人對戰 |
-| 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | 四人對戰 |
 | 2021-048 | [The Final Countdown](https://www.mariowiki.com/The_Final_Countdown) | 四人對戰 |
 | 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | 四人對戰 |
 | 2021-051 | [Goomba Spotting](https://www.mariowiki.com/Goomba_Spotting) | 四人對戰 |
@@ -414,7 +422,6 @@
 | 2021-073 | [Handcar Havoc](https://www.mariowiki.com/Handcar_Havoc) | 二對二 |
 | 2021-074 | [Dungeon Dash](https://www.mariowiki.com/Dungeon_Dash) | 二對二 |
 | 2021-075 | [Speed Hockey](https://www.mariowiki.com/Speed_Hockey) | 二對二 |
-| 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | 二對二 |
 | 2021-078 | [Sky Pilots](https://www.mariowiki.com/Sky_Pilots) | 二對二 |
 | 2021-079 | [Etch 'n' Catch](https://www.mariowiki.com/Etch_'n'_Catch) | 二對二 |
 | 2021-080 | [Picking Panic](https://www.mariowiki.com/Picking_Panic) | 二對二 |
