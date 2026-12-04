@@ -10,6 +10,12 @@ on:
       - 'frontend/e2e/maze-swipe.spec.ts'
       - 'frontend/e2e/time-scale.spec.ts'
       - 'frontend/e2e/swing-motion.spec.ts'
+      - 'frontend/e2e/beta-games.spec.ts'
+      - 'frontend/src/catalog.ts'
+      - 'frontend/src/components/GameGallery.vue'
+      - 'frontend/src/components/GamePicker.vue'
+      - 'backend/internal/catalog/catalog.go'
+      - 'backend/internal/ws/handlers_room.go'
       - 'frontend/src/controllers/**'
       - 'frontend/src/sdk/runtime.ts'
       - 'frontend/src/sdk/time-scale.ts'
@@ -56,19 +62,17 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: 僅在隔離 runner 暫時開放待驗收遊戲
+      - name: 收集待驗收遊戲（保留正式平台測試版標記）
         run: |
           node --input-type=module <<'JS'
-          import {readFileSync, writeFileSync} from 'node:fs'
+          import {readFileSync} from 'node:fs'
           const path = 'backend/internal/catalog/games.json'
           const data = JSON.parse(readFileSync(path, 'utf8'))
           // 新批次優先驗收，仍保留全部待驗收遊戲。
           const games = data.games.filter(g=>g.number>=113 && g.implementationStatus==='in-progress').sort((a,b)=>b.number-a.number)
           if (!games.length) throw Error('無可驗收模組')
-          for (const game of games) game.implementationStatus = 'done'
           import {appendFileSync} from 'node:fs'
           appendFileSync(process.env.GITHUB_ENV, 'NEW_GAME_IDS='+games.map(g=>g.gameId).join(',')+'\n')
-          writeFileSync(path, JSON.stringify(data, null, 2)+'\n')
           JS
       - name: 安裝、建置
         working-directory: frontend
@@ -96,7 +100,7 @@ jobs:
           curl -fsS "$BASE/api/health"
           cd frontend
           if [[ "$PLAYERS" == 2 ]]; then
-            npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts swing-motion.spec.ts
+            npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts swing-motion.spec.ts beta-games.spec.ts
           fi
           npx playwright test -c playwright.phone-visual.config.ts
           npx playwright test -c playwright.new-game.config.ts

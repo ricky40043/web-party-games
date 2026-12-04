@@ -1,4 +1,4 @@
-// Package catalog 內嵌 112 款遊戲的目錄。games.json 是前後端共用的唯一來源：
+// Package catalog 內嵌遊戲目錄。games.json 是前後端共用的唯一來源：
 // 前端用 Vite 直接 import 同一個檔案，GAME_ROADMAP.md 也由它產生。
 package catalog
 
@@ -11,7 +11,7 @@ import (
 //go:embed games.json
 var raw []byte
 
-// Status 實作狀態。只有 done 的遊戲能被選進比賽
+// Status 實作狀態。done 為正式版；in-progress 為可自選的測試版；planned 不可選
 type Status string
 
 const (
@@ -81,7 +81,13 @@ func (c *Catalog) Get(id string) (Game, bool) {
 // All 全部遊戲（依編號）
 func (c *Catalog) All() []Game { return append([]Game(nil), c.games...) }
 
-// Playable 已完成且支援這個人數的遊戲
+// CanSelect 自選清單可包含正式版及已實作的測試版。
+func (c *Catalog) CanSelect(id string) bool {
+	g, ok := c.byID[id]
+	return ok && (g.ImplementationStatus == StatusDone || g.ImplementationStatus == StatusInProgress)
+}
+
+// Playable 隨機池只包含正式版且支援這個人數的遊戲
 func (c *Catalog) Playable(players int) []Game {
 	out := make([]Game, 0)
 	for _, g := range c.games {
@@ -92,8 +98,8 @@ func (c *Catalog) Playable(players int) []Game {
 	return out
 }
 
-// IsPlayable 這款能不能以這個人數開打
+// IsPlayable 自選或重賽時，這款能不能以這個人數開打
 func (c *Catalog) IsPlayable(id string, players int) bool {
 	g, ok := c.byID[id]
-	return ok && g.ImplementationStatus == StatusDone && players >= g.MinPlayers && players <= g.MaxPlayers
+	return ok && c.CanSelect(id) && players >= g.MinPlayers && players <= g.MaxPlayers
 }

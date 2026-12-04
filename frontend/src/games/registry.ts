@@ -3,7 +3,7 @@ import type { ResolvedGame } from '@/sdk/types'
 
 /**
  * 每款遊戲在 games/<gameId>/index.ts，lazy load 成獨立 chunk。
- * 只有 games.json 標成 done 而且有 index.ts 的遊戲會出現在選單。
+ * done 與 in-progress 且有 index.ts 的遊戲會出現在自選選單；隨機只抽正式版。
  */
 const modules = import.meta.glob<{ default: ResolvedGame }>('./*/index.ts')
 
@@ -16,7 +16,8 @@ for (const [path, loader] of Object.entries(modules)) {
 export const hasModule = (gameId: string) => gameId in loaders
 
 /** 選單上可以選的遊戲 */
-export const playableGames: CatalogEntry[] = catalog.filter((g) => g.implementationStatus === 'done' && hasModule(g.gameId))
+export const playableGames: CatalogEntry[] = catalog.filter((g) => (g.implementationStatus === 'done' || g.implementationStatus === 'in-progress') && hasModule(g.gameId))
+export const stableGames = playableGames.filter(g => g.implementationStatus === 'done')
 
 const cache = new Map<string, ResolvedGame>()
 

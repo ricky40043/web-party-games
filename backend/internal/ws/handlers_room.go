@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log"
 
-	"party-games/internal/catalog"
 	"party-games/internal/match"
 	"party-games/internal/room"
 )
@@ -391,7 +390,7 @@ func (c *Client) handleUpdateSettings(raw json.RawMessage) {
 	if req.Playlist != nil {
 		list := make([]string, 0, len(*req.Playlist))
 		for _, id := range *req.Playlist {
-			if g, ok := c.hub.catalog.Get(id); ok && g.ImplementationStatus == catalog.StatusDone && len(list) < 50 {
+			if c.hub.catalog.CanSelect(id) && len(list) < 50 {
 				list = append(list, id)
 			}
 		}

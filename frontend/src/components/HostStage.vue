@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
+import { isBetaGame } from '@/catalog'
 import { normalizeTimeScale } from '@/sdk/time-scale'
 import { audioSettings } from '@/sdk/audio'
 import { serverClock } from '@/sdk/clock'
@@ -203,7 +204,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
       <!-- 頂部資訊列 -->
       <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3" data-testid="host-topbar">
         <div v-if="round" class="pointer-events-auto rounded-2xl bg-black/40 px-4 py-2 text-lg font-black">
-          {{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}<span v-if="round.practice" class="ml-2 text-party-300">試玩</span><span v-if="inGame && normalizeTimeScale(round.timeScale) !== 1" data-testid="round-time-scale" class="ml-2 text-sm text-party-300">時間 ×{{ normalizeTimeScale(round.timeScale) }}</span>
+          {{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}<span v-if="isBetaGame(round.gameId)" class="ml-2 text-sm text-amber-200">測試版</span><span v-if="round.practice" class="ml-2 text-party-300">試玩</span><span v-if="inGame && normalizeTimeScale(round.timeScale) !== 1" data-testid="round-time-scale" class="ml-2 text-sm text-party-300">時間 ×{{ normalizeTimeScale(round.timeScale) }}</span>
         </div>
         <div class="pointer-events-auto flex items-center gap-2">
           <div class="relative flex items-center gap-1 rounded-xl bg-black/40 px-2 py-1">

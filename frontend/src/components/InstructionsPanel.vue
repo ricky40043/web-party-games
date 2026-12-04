@@ -44,7 +44,7 @@ watch(
   <div class="absolute inset-0 flex items-center justify-center bg-[#1b1340]/90 p-[3%]" data-testid="instructions">
     <div class="grid max-h-[96%] w-full grid-cols-[minmax(0,1fr)_auto] overflow-y-auto rounded-[2rem] bg-white/10 shadow-2xl" :class="isStroop ? 'max-w-[96%] gap-[2%] p-[2%]' : 'max-w-[94%] gap-[3%] p-[2%]'">
       <div>
-        <div class="text-xl font-bold text-party-300">第 {{ round.index + 1 }} / {{ round.total }} 款</div>
+        <div class="flex items-center gap-2 text-xl font-bold text-party-300">第 {{ round.index + 1 }} / {{ round.total }} 款 <span v-if="meta?.implementationStatus === 'in-progress'" data-testid="beta-round-badge" class="rounded-lg bg-amber-400/20 px-2 py-1 text-sm text-amber-200">測試版</span></div>
         <h1 class="mt-1 flex items-center gap-4 font-black" :class="isStroop ? 'text-4xl' : 'text-5xl'">
           <span>{{ game?.thumbnail }}</span><span data-testid="game-title">{{ meta?.name }}</span>
         </h1>

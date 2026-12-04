@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { catalogById, controllerLabel } from '@/catalog'
-import { playableGames } from '@/games/registry'
+import { stableGames } from '@/games/registry'
 import type { Settings } from '@/stores/room'
 import GameCover from './GameCover.vue'
 import GameGallery from './GameGallery.vue'
@@ -66,7 +66,7 @@ const totalSeconds = computed(() => playlist.value.reduce((s, id) => s + (catalo
         />
         <span class="w-10 text-right text-2xl">{{ settings.rounds }}</span>
       </label>
-      <p class="mt-1 text-xs text-white/60">從 {{ playableGames.length }} 款遊戲隨機抽，抽完一輪才會重複</p>
+      <p class="mt-1 text-xs text-white/60">從 {{ stableGames.length }} 款正式版遊戲隨機抽，抽完一輪才會重複</p>
     </div>
 
     <template v-else>
@@ -86,7 +86,7 @@ const totalSeconds = computed(() => playlist.value.reduce((s, id) => s + (catalo
             <span class="w-6 text-center font-black text-party-300">{{ i + 1 }}</span>
             <GameCover :id="id" class="!w-16 shrink-0 !rounded-lg" />
             <span class="min-w-0 flex-1">
-              <span class="block truncate font-bold">{{ catalogById[id]?.name ?? id }}</span>
+              <span class="block truncate font-bold">{{ catalogById[id]?.name ?? id }} <span v-if="catalogById[id]?.implementationStatus === 'in-progress'" class="text-xs font-bold text-amber-200">測試版</span></span>
               <span class="block text-[11px] text-white/50">{{ catalogById[id] ? controllerLabel[catalogById[id].controllerType] : '' }}・{{ catalogById[id]?.duration }} 秒</span>
             </span>
             <button class="px-1" title="往前" @click="move(i, -1)">▲</button>
