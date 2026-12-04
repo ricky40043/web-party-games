@@ -2046,5 +2046,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "131-leaf-climb": {
+  "thumbnail": "🌿",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

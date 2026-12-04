@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **130** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **131** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/54）
+## P0：簡單按鍵、體感、節奏類（36/55）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -77,6 +77,7 @@
 | 128 | `128-photo-scramble` | 搶鏡頭大作戰 | 移動 | 搖桿 | 45 | 七輪攝影師換位，搖桿搶鏡、按鍵推開對手，每張照片依中心位置及遮擋得0～3分 | 2～8 人共同圓形舞台，五個相機位置 | 🚧 開發中 |
 | 129 | `129-snowball-arena` | 雪球攻防淘汰賽 | 移動 | 搖桿 | 60 | 連按造雪球、移動養大、推射擊飛對手，雪球相撞抵消；落台淘汰 | 2～8 人共享雪台，半徑按人數調整 | 🚧 開發中 |
 | 130 | `130-balloon-team-burst` | 團隊氣球爆破競速 | 按鍵 | 按住放開 | 30 | 按住吸氣、滿格放開充氣，共用團隊氣球，率先爆破的隊伍獲勝 | 2～8 人紅藍分隊，依隊伍人數補正氣量 | 🚧 開發中 |
+| 131 | `131-leaf-climb` | 藤蔓登高賽 | 按鍵 | 多鍵 | 30 | 依下一片葉片方向左右跳躍，跳錯落至下方葉片；時間到高度最高勝 | 2～8 人獨立藤蔓，共用葉片序列 | 🚧 開發中 |
 
 ## P1：觸控、傾斜、益智類（22/22）
 
@@ -234,7 +235,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；剩餘 **283** 筆待研究的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **19** 筆新增模組映射；剩餘 **264** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -257,6 +258,12 @@
 - Treasure Divers ↔ `077-treasure-dive`：原版需搬回水面交付，現有碰觸立即得分；保留待研究，不能以潛水題材合併。
 - Arch Rivals、Archer-ival ↔ `096-arch-rival`：原版弓箭攻防與現有傾斜拱門不同；兩原版共享底層但各自保留勝負規則。
 - Two-Axis Taxi、Shadow Play、Cage Catch、Unfriendly Flying Object、Blame It on the Crane、Burning Bridges、Thwomp the Difference、Light-Wave Battle ↔ `085-two-axis-taxi`、`087-shadow-sync`、`100-cage-catch`、`095-ufo-catch`、`098-crane-blame`、`070-burning-bridge`、`009-spot-difference`、`081-light-wave`：已查原版有賽道／合成輪廓／多人分工／掉落尖刺／旋轉盤抓取／跳火球／找異類／三次受擊等差異；先完成逐款差異研究，再決定規則變體或新模組，不以近似名稱直接刪除。
+
+#### 第二階段已建立實作的候選
+
+| 來源 ID | 原版名稱 | 狀態 |
+|---|---|---|
+| 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
 
 #### 其他待研究的新開發候選
 
@@ -361,7 +368,6 @@
 | 2021-029 | [Parasol Plummet](https://www.mariowiki.com/Parasol_Plummet) | 四人對戰 |
 | 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
 | 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |
-| 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | 四人對戰 |
 | 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
 | 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | 四人對戰 |
 | 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | 四人對戰 |
@@ -529,6 +535,7 @@
 | 2024-110 | [Copycat Curry](https://www.mariowiki.com/Copycat_Curry) | 節奏 |
 | 2024-111 | [En Barb!](https://www.mariowiki.com/En_Barb!) | 節奏 |
 | 2024-112 | [On the Beet](https://www.mariowiki.com/On_the_Beet) | 節奏 |
+
 
 完整原版來源索引（292 筆）及排除紀錄保存在 [docs/game-expansion.json](docs/game-expansion.json)，不重複列入開發清單。
 

@@ -2600,6 +2600,26 @@
       "mechanic": "按住吸氣、滿格放開充氣，共用團隊氣球，率先爆破的隊伍獲勝",
       "scaling": "2～8 人紅藍分隊，依隊伍人數補正氣量",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "131-leaf-climb",
+      "number": 131,
+      "tier": "P0",
+      "name": "藤蔓登高賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "依下一片葉片方向左右跳躍，跳錯落至下方葉片；時間到高度最高勝",
+      "scaling": "2～8 人獨立藤蔓，共用葉片序列",
+      "implementationStatus": "in-progress"
     }
   ]
 }

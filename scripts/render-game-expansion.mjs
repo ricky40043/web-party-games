@@ -9,6 +9,7 @@ export function renderExpansion(data) {
   if (implementationsBySource.size !== implementations.length || new Set(implementations.map(m=>m.gameId)).size !== implementations.length || implementations.some(m=>!byId.has(m.sourceId)||existing.has(m.sourceId)||!m.gameId)) throw Error('開發映射重複或無效')
   const implementationStatus = id => { const m = implementationsBySource.get(id); return m ? '`'+m.gameId+'` '+(m.status==='done'?'完成':'開發中，待實機驗收') : '待研究' }
   const queue = candidates.filter(r=>!existing.has(r.sourceId)&&r.sourceId!==composition.sourceId)
+  const pending = queue.filter(r=>!implementationsBySource.has(r.sourceId))
   const newPriority = priority.filter(p=>!existing.has(p.sourceId)&&p.sourceId!==composition.sourceId)
   const sourceLabel = id => { const r = byId.get(id); if (!r) throw Error('未知來源：' + id); return r.year + ' ' + r.name }
   const link = r => '[' + r.name + '](https://www.mariowiki.com/' + encodeURIComponent(r.name.replaceAll(' ', '_')) + ')'
@@ -64,7 +65,7 @@ export function renderExpansion(data) {
     '',
     '### 去重後的新開發隊列',
     '',
-    '原版來源 **'+candidates.length+'** 筆；本輪排除 **'+existingMappings.length+'** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；剩餘 **'+queue.length+'** 筆待研究的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **'+newPriority.length+'** 個新開發候選，維持相對順序。',
+    '原版來源 **'+candidates.length+'** 筆；本輪排除 **'+existingMappings.length+'** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **'+implementations.length+'** 筆新增模組映射；剩餘 **'+pending.length+'** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **'+newPriority.length+'** 個新開發候選，維持相對順序。',
     '',
     '已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。',
     '',
@@ -76,13 +77,19 @@ export function renderExpansion(data) {
     '',
     ...reviewHolds.map(h=>'- '+h.names.join('、')+' ↔ '+h.existing.map(x=>'`'+x+'`').join('、')+'：'+h.reason),
     '',
+    '#### 第二階段已建立實作的候選',
+    '',
+    '| 來源 ID | 原版名稱 | 狀態 |',
+    '|---|---|---|',
+    ...queue.filter(r=>implementationsBySource.has(r.sourceId)&&!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+implementationStatus(r.sourceId)+' |'),
+    '',
     '#### 其他待研究的新開發候選',
     '',
     '以下只列未排除來源；已沿用及組合項目不在此表。研究尚未完成，不得直接實作；若有重複，更新映射並從此隊列自動移除。',
     '',
     '| 來源 ID | 原版名稱 | 分類 |',
     '|---|---|---|',
-    ...queue.filter(r=>!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+r.category+' |'),
+    ...pending.filter(r=>!newPriority.some(p=>p.sourceId===r.sourceId)).map(r=>'| '+r.sourceId+' | '+link(r)+' | '+r.category+' |'),
     '',
     '',
     '完整原版來源索引（292 筆）及排除紀錄保存在 [docs/game-expansion.json](docs/game-expansion.json)，不重複列入開發清單。',
