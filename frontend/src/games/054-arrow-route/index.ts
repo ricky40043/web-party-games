@@ -560,11 +560,11 @@ export default defineGame({
   gameId: '054-arrow-route',
   thumbnail: '🧭',
   instructions: [
-    '用手機的 ↑↓←→ 帶自己的角色走迷宮，每按一下走一格',
-    '撞牆不會動，而且 0.3 秒內不能再走，別亂按！',
+    '在手機面板往上、下、左、右滑一下，角色會持續沿該方向移動；再滑轉向、輕點停止',
+    '撞牆不會穿過，每格仍受 0.3 秒移動間隔限制，滑向通道即可轉彎！',
     `共 ${MAZE_SIZES.length} 個迷宮、每個 ${MAZE_TIME} 秒，越早走到 🏁 名次分越高`,
   ],
-  controller: { type: 'multi-button', buttons: BUTTONS, columns: 2 },
+  controller: { type: 'multi-button', buttons: BUTTONS, swipeRepeatMs: 330 },
   scoring: { unit: '分' },
   create: (ctx) => new ArrowRoute(ctx),
 })

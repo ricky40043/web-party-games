@@ -7,6 +7,10 @@ on:
       - 'frontend/src/sdk/expansion-round.ts'
       - 'frontend/e2e/new-game.audit.ts'
       - 'frontend/e2e/helpers.ts'
+      - 'frontend/e2e/maze-swipe.spec.ts'
+      - 'frontend/src/controllers/**'
+      - 'frontend/src/components/PlayerGame.vue'
+      - 'frontend/src/sdk/types.ts'
       - 'frontend/e2e/bots/**'
       - 'frontend/playwright.new-game.config.ts'
       - 'frontend/playwright.config.ts'
@@ -78,6 +82,9 @@ jobs:
           done
           curl -fsS "$BASE/api/health"
           cd frontend
+          if [[ "$PLAYERS" == 2 ]]; then
+            npx playwright test -c playwright.config.ts maze-swipe.spec.ts
+          fi
           npx playwright test -c playwright.new-game.config.ts
       - name: 保存畫面及測試結果
         if: always()
