@@ -18,10 +18,18 @@ const emit = defineEmits<{ update: [patch: Partial<Settings>]; close: [] }>()
 
 const search = ref('')
 const category = ref('全部')
+const statusFilter = ref<'all' | 'stable' | 'beta'>('all')
+const stableCount = playableGames.filter(g => g.implementationStatus === 'done').length
+const betaCount = playableGames.filter(g => g.implementationStatus === 'in-progress').length
+function filterStatus(value: 'all' | 'stable' | 'beta') {
+  statusFilter.value = value
+  focusId.value = null
+}
 const categories = computed(() => ['全部', ...new Set(playableGames.map((g) => g.category))])
 const filtered = computed(() =>
   playableGames.filter(
     (g) =>
+      (statusFilter.value === 'all' || g.implementationStatus === (statusFilter.value === 'beta' ? 'in-progress' : 'done')) &&
       (category.value === '全部' || g.category === category.value) &&
       (!search.value || g.name.includes(search.value) || g.mechanic.includes(search.value) || String(g.number).includes(search.value)),
   ),
@@ -100,6 +108,13 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
       <button class="btn-primary shrink-0 px-6 py-2 text-lg" data-testid="gallery-done" @click="emit('close')">✓ 完成（已選 {{ playlist.length }} 款）</button>
     </header>
 
+    <div class="flex flex-wrap items-center gap-2 border-b border-white/10 px-6 py-2 text-sm">
+      <button data-testid="filter-all" class="rounded-full px-3 py-1 font-bold" :class="statusFilter === 'all' ? 'bg-sky2-400 text-black' : 'bg-white/10'" @click="filterStatus('all')">全部 {{ playableGames.length }}</button>
+      <button data-testid="filter-stable" class="rounded-full px-3 py-1 font-bold" :class="statusFilter === 'stable' ? 'bg-sky2-400 text-black' : 'bg-white/10'" @click="filterStatus('stable')">正式版 {{ stableCount }}</button>
+      <button data-testid="filter-beta" class="rounded-full px-3 py-1 font-bold" :class="statusFilter === 'beta' ? 'bg-amber-300 text-black' : 'bg-amber-400/15 text-amber-200'" @click="filterStatus('beta')">測試版 {{ betaCount }}</button>
+      <span class="text-xs text-white/60">測試版可直接自選遊玩，尚未完成正式驗收。</span>
+    </div>
+
     <!-- 封面牆 -->
     <div v-if="!focusId" class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
       <div class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-5" data-testid="gallery-grid">
@@ -110,7 +125,7 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
               <span class="text-xs font-black text-white/50">{{ String(g.number).padStart(3, '0') }}</span>
               <span class="truncate text-lg font-black">{{ g.name }}</span>
             </div>
-            <div class="px-1 text-xs text-white/60">{{ g.category }}・{{ controllerLabel[g.controllerType] }}・{{ g.duration }} 秒</div>
+            <div class="flex flex-wrap items-center gap-2 px-1 text-xs text-white/60"><span>{{ g.category }}・{{ controllerLabel[g.controllerType] }}・{{ g.duration }} 秒</span><span v-if="g.implementationStatus === 'in-progress'" data-testid="beta-game-badge" class="shrink-0 rounded-md bg-amber-400/20 px-2 py-0.5 font-bold text-amber-200">測試版</span></div>
           </button>
           <!-- 打勾 -->
           <button
@@ -143,7 +158,7 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
           <GameCover :id="g.gameId" class="!w-20 shrink-0 !rounded-lg" />
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-black">{{ g.name }}</span>
-            <span class="block text-[11px] text-white/50">{{ String(g.number).padStart(3, '0') }}・{{ g.category }}</span>
+            <span class="block text-[11px] text-white/50">{{ String(g.number).padStart(3, '0') }}・{{ g.category }}<span v-if="g.implementationStatus === 'in-progress'" class="ml-1 text-amber-200">測試版</span></span>
           </span>
           <span v-if="picked.has(g.gameId)" class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-party-400 text-xs font-black text-black">✓</span>
         </button>
@@ -163,6 +178,7 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
             <div>
               <div class="text-sm font-bold text-party-300">{{ String(focus.number).padStart(3, '0') }}・{{ focus.category }}・{{ styleLabel[focus.playStyle] ?? focus.playStyle }}</div>
               <h3 class="mt-1 text-5xl font-black" data-testid="detail-title">{{ focus.name }}</h3>
+              <p v-if="focus.implementationStatus === 'in-progress'" data-testid="beta-detail-notice" class="mt-2 rounded-xl bg-amber-400/15 p-3 text-sm font-bold text-amber-200">測試版・可在此平台直接遊玩，畫面、規則或操作仍可能有問題。</p>
               <p class="mt-3 text-xl text-white/85">{{ focus.mechanic }}</p>
             </div>
             <div class="flex flex-wrap gap-2 text-sm">
@@ -208,6 +224,7 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
           <span class="w-5 text-center font-black text-party-300">{{ i + 1 }}</span>
           <GameCover :id="id" class="!w-12 !rounded-md" />
           <button class="max-w-[9rem] truncate font-bold hover:underline" @click="focusId = id">{{ catalogById[id]?.name ?? id }}</button>
+          <span v-if="catalogById[id]?.implementationStatus === 'in-progress'" class="shrink-0 text-xs font-bold text-amber-200">測試版</span>
           <button class="text-rose-300" title="移除" @click="removeAt(i)">✕</button>
         </div>
         <span v-if="!playlist.length" class="text-sm text-white/50">點封面右上角的 ✓，或展開遊戲後按「選這款」</span>

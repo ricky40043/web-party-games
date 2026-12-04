@@ -1,4 +1,4 @@
-// 112 款遊戲目錄：唯一來源是 backend/internal/catalog/games.json
+// 遊戲目錄：唯一來源是 backend/internal/catalog/games.json
 import data from '@catalog/games.json'
 
 export type ControllerType =
@@ -49,3 +49,6 @@ export const controllerLabel: Record<ControllerType, string> = {
 }
 
 export const difficultyLabel = { easy: '簡單', normal: '普通', hard: '困難' } as const
+
+/** 測試版已實作，仍待正式驗收；planned 不可遊玩。 */
+export const isBetaGame = (id: string) => catalogById[id]?.implementationStatus === 'in-progress'

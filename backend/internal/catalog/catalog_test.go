@@ -53,3 +53,23 @@ func TestParseRejectsDuplicates(t *testing.T) {
 		t.Fatal("重複 gameId 應該報錯")
 	}
 }
+
+func TestBetaGamesExplicitSelectionOnly(t *testing.T) {
+	c, err := Parse([]byte(`{"games":[
+	 {"gameId":"stable","minPlayers":2,"maxPlayers":8,"duration":10,"implementationStatus":"done"},
+	 {"gameId":"beta","minPlayers":2,"maxPlayers":8,"duration":10,"implementationStatus":"in-progress"},
+	 {"gameId":"planned","minPlayers":2,"maxPlayers":8,"duration":10,"implementationStatus":"planned"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.CanSelect("beta") || !c.IsPlayable("beta", 2) || !c.IsPlayable("beta", 8) || c.IsPlayable("beta", 1) || c.IsPlayable("beta", 9) {
+		t.Fatal("測試版應允許自選，但仍限制玩家人數")
+	}
+	if c.CanSelect("planned") || c.CanSelect("missing") || c.IsPlayable("planned", 2) {
+		t.Fatal("未實作遊戲仍須禁止選取")
+	}
+	pool := c.Playable(2)
+	if len(pool) != 1 || pool[0].GameID != "stable" {
+		t.Fatal("隨機池必須只包含正式版")
+	}
+}

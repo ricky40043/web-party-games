@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
 
     <div v-if="round?.phase === 'instructions'" class="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#1b1340] via-[#1b1340]/90 to-transparent p-4 pb-10 text-center">
       <div class="text-sm text-party-300">請看大螢幕</div>
-      <div class="text-2xl font-black" data-testid="player-game-title">{{ game?.thumbnail }} {{ meta?.name }}</div>
+      <div class="text-2xl font-black" data-testid="player-game-title">{{ game?.thumbnail }} {{ meta?.name }} <span v-if="meta?.implementationStatus === 'in-progress'" class="text-sm text-amber-200">測試版</span></div>
       <ol class="mt-2 space-y-1 text-sm text-white/80">
         <li v-for="(s, i) in game?.instructions ?? []" :key="i">{{ i + 1 }}. {{ s }}</li>
       </ol>

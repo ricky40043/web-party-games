@@ -22,7 +22,8 @@ const testCatalog = `{"games":[
  {"gameId":"g-a","number":1,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"done"},
  {"gameId":"g-b","number":2,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"done"},
  {"gameId":"g-short","number":3,"minPlayers":2,"maxPlayers":8,"duration":1,"implementationStatus":"done"},
- {"gameId":"g-todo","number":4,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"planned"}]}`
+ {"gameId":"g-todo","number":4,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"planned"},
+ {"gameId":"g-beta","number":5,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"in-progress"}]}`
 
 type env struct {
 	srv *httptest.Server
@@ -669,5 +670,15 @@ func TestHostEndsPracticeReturnsToInstructions(t *testing.T) {
 	d := a.expect("ROUND_ABORTED")
 	if r2 := snapshotRound(d); r2["phase"] != "instructions" || r2["gameId"] != "g-a" {
 		t.Fatalf("結束試玩應回到同一款說明: %v", r2)
+	}
+}
+
+func TestBetaGameCanStartOnProduction(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
+	_, gameID := startRound(t, h, []*tc{a, b}, []string{"g-todo", "g-beta"})
+	if gameID != "g-beta" {
+		t.Fatalf("自選測試版應可直接開始，實際 %s", gameID)
 	}
 }
