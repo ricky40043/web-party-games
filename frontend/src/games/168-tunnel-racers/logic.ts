@@ -7,5 +7,5 @@ export class Logic{
  press(_id:string,_now:number){return false}
  step(dt:number,now:number){this.now=now;for(const p of Object.values(this.players)){if(p.finishAt!==null)continue;if(now>=p.stun){p.angle=(p.angle+p.dx*3.1*dt+Math.PI*2)%(Math.PI*2);p.speed=Math.min(9,p.speed+.55*dt)}else p.speed=Math.max(1.4,p.speed-.8*dt);p.z+=p.speed*dt;while(p.gate<this.gates.length&&p.z>=this.gates[p.gate].z){const g=this.gates[p.gate++],sector=Math.round(p.angle/(Math.PI/4))%8,ok=sector===g.safe||sector===(g.safe+1)%8;if(g.boost){if(ok)p.speed=9}else if(!ok){p.speed=1.5;p.stun=now+1.3}}if(p.z>=130){p.z=130;p.finishAt=now}}}
  over(){return this.now>=this.duration||Object.values(this.players).some(p=>p.finishAt!==null)}
- scores(){const times=Object.values(this.players).map(p=>p.finishAt).filter(v=>v!==null);const best=times.length?Math.min(...times):Infinity;return Object.fromEntries(this.ids.map(id=>[id,this.players[id].finishAt===best?1:0]))}
+ scores(){const times=Object.values(this.players).map(p=>p.finishAt).filter((v): v is number => v !== null);const best=times.length?Math.min(...times):Infinity;return Object.fromEntries(this.ids.map(id=>[id,this.players[id].finishAt===best?1:0]))}
 }
