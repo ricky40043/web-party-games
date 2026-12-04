@@ -2920,6 +2920,86 @@
       "research": "docs/game-research/2018-037.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-008",
+      "gameId": "226-pole-grip",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-008.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-011",
+      "gameId": "227-rainbow-pump",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-011.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-014",
+      "gameId": "228-tunnel-gliders",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-014.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-018",
+      "gameId": "229-slippery-crossing",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-018.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-032",
+      "gameId": "230-clockwork-bull",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-032.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-041",
+      "gameId": "231-cream-pie-duel",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-041.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-060",
+      "gameId": "232-crest-rendezvous",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-060.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-061",
+      "gameId": "233-river-net-sync",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-061.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-069",
+      "gameId": "234-shuffle-suits",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-069.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-070",
+      "gameId": "235-candle-catacombs",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-070.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

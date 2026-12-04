@@ -4500,6 +4500,206 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 226,
+      "gameId": "226-pole-grip",
+      "name": "攀桿握放競速",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "搖桿向上回到預備、向下且按抓握才上升一步；必須交替回位，不能原地連打；20步登頂，時間到依高度。",
+      "scaling": "各自攀桿、共同20步目標",
+      "tier": "P1",
+      "category": "反應",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 227,
+      "gameId": "227-rainbow-pump",
+      "name": "彩虹水柱養花",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "搖桿上下控制水柱仰角0–1，按鍵抽水；角度須落在隨花成長逐步提高的範圍，18次正確澆水盛開；錯誤不計。",
+      "scaling": "平行花盆、相同仰角成長曲線",
+      "tier": "P1",
+      "category": "反應",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 228,
+      "gameId": "228-tunnel-gliders",
+      "name": "隧道飛翼生存",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "共享立體隧道，搖桿控制水平垂直位置；相同波次的漂浮障礙逐步接近，第三次命中淘汰；限時存活並列，淘汰依時間。",
+      "scaling": "共享相同障礙波次，獨立生命",
+      "tier": "P2",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 229,
+      "gameId": "229-slippery-crossing",
+      "name": "果皮岔路競走",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "獨立相同10×10場地，玩家從下方走向中央終點，果皮位置相同，接觸後暈眩1秒且該果皮移除；先到終點勝，未完成按距離。",
+      "scaling": "獨立等比例場地、同樣果皮",
+      "tier": "P2",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 230,
+      "gameId": "230-clockwork-bull",
+      "name": "發條機獸鬥牛",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "每2.5秒自動衝刺一次，前1.2秒原地瞄準、後1.3秒高速衝刺且僅能小幅轉向；逃生者一次碰撞淘汰，30秒仍有人存活即隊勝。",
+      "scaling": "1對1～7名逃生者",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 231,
+      "gameId": "231-cream-pie-duel",
+      "name": "奶油飛派攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "雙方隔線各自移動，後排餐桌自動補充最多兩個派，按鍵沿最後方向丟派，飛行碰撞給一分；短暫受擊無敵，隊伍分數按人數正規化。",
+      "scaling": "平衡分隊，平均命中數",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 232,
+      "gameId": "232-crest-rendezvous",
+      "name": "雙半徽章接合賽",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "兩隊各有獨立雙區場地；各側拾取對應色徽章半片，送到隔板接合，同色左右各一得分；單人隊可交替走兩側；移動電球暈眩。",
+      "scaling": "平衡分隊，左右分工，單人隊交替兩側",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 233,
+      "gameId": "233-river-net-sync",
+      "name": "河川同步抬網",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "全員在0.55秒內按抬網，成功抬起共享網，捕捉位於網內的魚；失同步有短冷卻；網放下後繼續，普通1分金色3分。",
+      "scaling": "全員同步，魚群共享",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 234,
+      "gameId": "234-shuffle-suits",
+      "name": "花色換位記憶",
+      "controllerType": "joystick",
+      "duration": 70,
+      "mechanic": "每輪10秒：前三秒亮牌、三到五秒兩次換位動畫、五到九秒每人找指定花色；全員正確才成功，四勝或四敗結束，七輪上限。",
+      "scaling": "全員合作，四個花色循環分配",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 235,
+      "gameId": "235-candle-catacombs",
+      "name": "古堡燭火救援",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "全員移動靠近蠟燭自動點亮，30支共享，暗處僅見角色附近及已亮蠟燭，週期閃光顯示全場；撞巡邏機械翼回起點，點完即結束。",
+      "scaling": "共享30支蠟燭、自由分工",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
