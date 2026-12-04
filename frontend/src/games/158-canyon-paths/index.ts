@@ -1,4 +1,3 @@
-import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box} from '@/sdk/expansion-round'
 import {Logic} from './logic'
