@@ -2840,6 +2840,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "143-critter-traps",
+      "number": 143,
+      "name": "一鍵落籠搶捕賽",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "duration": 30,
+      "mechanic": "三輪各一次落籠，計算動物移動路線，捕獲普通1分、金色3分",
+      "scaling": "2～8人共享場地，固定籠位置及動物數量依人數配置",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
