@@ -2726,5 +2726,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "216-lens-focus": {
+  "thumbnail": "🔍",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "217-missing-mascot": {
+  "thumbnail": "🧩",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "218-trap-quiz": {
+  "thumbnail": "❓",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "219-ice-sculpture": {
+  "thumbnail": "🍧",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "220-product-castle": {
+  "thumbnail": "🎲",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "221-acorn-crates": {
+  "thumbnail": "🌰",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "222-cube-couplers": {
+  "thumbnail": "🧊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "223-fruit-brackets": {
+  "thumbnail": "🍓",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "224-ball-sorting-line": {
+  "thumbnail": "🏀",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "225-fence-racket": {
+  "thumbnail": "🎾",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
