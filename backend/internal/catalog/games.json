@@ -3060,6 +3060,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "154-island-chip",
+      "number": 154,
+      "name": "島嶼短桿高爾夫",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 20,
+      "tier": "P2",
+      "mechanic": "搖桿調方向和力量、一次擊球，落島上距洞最近勝，落水零分",
+      "scaling": "2～8人獨立同題球場與相同擊球時間",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

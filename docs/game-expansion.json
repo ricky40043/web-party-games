@@ -2344,6 +2344,14 @@
       "research": "docs/game-research/2021-081.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-026",
+      "gameId": "154-island-chip",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-026.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

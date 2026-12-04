@@ -2230,5 +2230,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "154-island-chip": {
+  "thumbnail": "⛳",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
