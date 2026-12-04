@@ -3260,6 +3260,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 164,
+      "gameId": "164-cherry-relay",
+      "name": "盪繩櫻桃接力",
+      "controllerType": "single-button",
+      "duration": 30,
+      "mechanic": "抓取、拋傳、接住、放籃四階段，櫻桃大小改變接力時機，共用角色輪替",
+      "scaling": "2～8人紅藍隊，輪換接力角色，單人隊自行接力",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

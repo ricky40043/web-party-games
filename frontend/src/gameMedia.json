@@ -2310,5 +2310,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "164-cherry-relay": {
+  "thumbnail": "🍒",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
