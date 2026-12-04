@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
-import { ExpansionRound, ball, box, cylinder, mesh, mat, clamp, power } from '@/sdk/expansion-round'
-import {JarLogic,COUNT} from './logic'
+import { defineGame, type GameContext, type PlayerInput } from '@/sdk'
+import { ExpansionRound, ball, box, cylinder, mesh, mat, power } from '@/sdk/expansion-round'
+import { JarLogic, COUNT } from './logic'
 class Game extends ExpansionRound{
  private logic!:JarLogic
  private rigs=new Map<string,{jar:THREE.Group;cap:THREE.Mesh;candies:THREE.Mesh[];tray:THREE.Mesh}>()

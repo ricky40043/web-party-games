@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
-import { ExpansionRound, ball, box, cylinder, mesh, mat, clamp, power } from '@/sdk/expansion-round'
-import {GrillLogic,COOK} from './logic'
+import { defineGame, type GameContext, type PlayerInput } from '@/sdk'
+import { ExpansionRound, ball, box, cylinder, mesh, mat, power } from '@/sdk/expansion-round'
+import { GrillLogic, COOK } from './logic'
 const normals=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,-1,0),new THREE.Vector3(0,0,-1)]
 const materialIndex=[0,2,1,4,3,5]
 const orientations=normals.map(n=>new THREE.Quaternion().setFromUnitVectors(n,new THREE.Vector3(0,-1,0)))

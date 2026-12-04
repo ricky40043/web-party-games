@@ -2380,6 +2380,126 @@
       "mechanic": "連續搖晃累積踩踏動能，三輪車依速度前進，最快衝過終點獲勝",
       "scaling": "每人獨立平行車道",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "120-flag-signal",
+      "number": 120,
+      "tier": "P0",
+      "name": "雙旗反應挑戰",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "辨認紅白旗及假動作，錯誤或超時淘汰，最後存活者勝",
+      "scaling": "2～8 人共同看旗手，獨立答題",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "121-bomb-ring",
+      "number": 121,
+      "tier": "P0",
+      "name": "團隊炸彈攻防",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "mechanic": "多人圍圈同時傳多顆炸彈，下一位空手才能傳，逐輪減少，最後存活隊勝",
+      "scaling": "兩隊交錯圍圈，2～8 人自動調整炸彈數",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "122-flashlight-stop",
+      "number": 122,
+      "tier": "P0",
+      "name": "極限照光挑戰",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "不同速度的機械怪獸接近，按一下照光立即停住，越近且沒撞到得分越高",
+      "scaling": "每人獨立巷道，三輪挑戰",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "123-baseball-derby",
+      "number": 123,
+      "tier": "P0",
+      "name": "棒球打擊王",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "不同球速的發球機連投30球，判斷到達打擊區的時機揮棒，命中最多者勝",
+      "scaling": "每人一台發球機，公平共用球序",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "124-popcorn-catch",
+      "number": 124,
+      "tier": "P0",
+      "name": "爆米花搶接大戰",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "共用場地爭搶掉落爆米花，地面影子預告，落石擊中扣一半爆米花並暈眩",
+      "scaling": "2～8 人共同競爭，按人數調整掉落數量",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "125-bumper-balls",
+      "number": 125,
+      "tier": "P0",
+      "name": "碰碰球淘汰賽",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "站在滾球上純搖桿互撞，固定圓台，慣性擊落對手；最後存活者勝",
+      "scaling": "2～8 人均勻出生，固定場地大小按人數調整",
+      "implementationStatus": "in-progress"
     }
   ]
 }

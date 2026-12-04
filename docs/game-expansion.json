@@ -2118,6 +2118,42 @@
       "gameId": "119-trike-dash",
       "status": "in-progress",
       "research": "docs/game-research/2018-001.md"
+    },
+    {
+      "sourceId": "2021-003",
+      "gameId": "120-flag-signal",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-003.md"
+    },
+    {
+      "sourceId": "2018-058",
+      "gameId": "121-bomb-ring",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-058.md"
+    },
+    {
+      "sourceId": "2021-038",
+      "gameId": "122-flashlight-stop",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-038.md"
+    },
+    {
+      "sourceId": "2021-033",
+      "gameId": "123-baseball-derby",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-033.md"
+    },
+    {
+      "sourceId": "2018-004",
+      "gameId": "124-popcorn-catch",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-004.md"
+    },
+    {
+      "sourceId": "2021-010",
+      "gameId": "125-bumper-balls",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-010.md"
     }
   ]
 }
