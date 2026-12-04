@@ -27,6 +27,8 @@ export class PartyThreeEngine {
   readonly canvas: HTMLCanvasElement
   private resizeObs: ResizeObserver | null = null
   private disposed = false
+  private readonly skyDome: THREE.Mesh
+  private scenery?: {scene:THREE.Scene;camera:THREE.OrthographicCamera;root:THREE.Object3D;resize:(aspect:number)=>void}
 
   constructor(
     private container: HTMLElement,
@@ -69,7 +71,8 @@ export class PartyThreeEngine {
     this.canvas.dataset.renderEngine = renderer ? 'webgl' : 'fallback'
 
     // 漸層天空穹頂
-    this.scene.add(createSkyDome(skyTop, skyBottom))
+    this.skyDome=createSkyDome(skyTop, skyBottom)
+    this.scene.add(this.skyDome)
 
     // 半球光（天藍 + 暖草地反射）
     const hemi = new THREE.HemisphereLight(0xcceeff, 0x66bb6a, 0.85)
@@ -114,9 +117,33 @@ export class PartyThreeEngine {
     this.renderer.setSize(w, h, false)
   }
 
+  /** Optional independent 3D environment pass. Render behind the entire game,
+   * without depth/collision interactions or moving the gameplay camera. */
+  setScenery(layer:{scene:THREE.Scene;camera:THREE.OrthographicCamera;root:THREE.Object3D;resize:(aspect:number)=>void}) {
+    this.scenery=layer
+    layer.resize(this.camera.aspect)
+  }
+
   render() {
     if (this.disposed || !this.renderer) return
-    this.renderer.render(this.scene, this.camera)
+    const renderer=this.renderer, layer=this.scenery
+    if(!layer?.root.visible){this.canvas.dataset.sceneryPass='inactive';renderer.render(this.scene,this.camera);return}
+    layer.resize(this.camera.aspect)
+    const oldClear=renderer.autoClear, oldBackground=this.scene.background, oldSky=this.skyDome.visible
+    try{
+      renderer.autoClear=true
+      renderer.render(layer.scene,layer.camera)
+      renderer.autoClear=false
+      renderer.clearDepth()
+      this.scene.background=null
+      this.skyDome.visible=false
+      renderer.render(this.scene,this.camera)
+      this.canvas.dataset.sceneryPass='rendered'
+    }finally{
+      renderer.autoClear=oldClear
+      this.scene.background=oldBackground
+      this.skyDome.visible=oldSky
+    }
   }
 
   dispose() {
@@ -124,14 +151,17 @@ export class PartyThreeEngine {
     this.disposed = true
     this.resizeObs?.disconnect()
     this.resizeObs = null
-    this.scene.traverse((obj) => {
+    const disposeObject=(obj:THREE.Object3D) => {
       if ((obj as THREE.Mesh).geometry) {
         ;(obj as THREE.Mesh).geometry.dispose()
       }
       const mat = (obj as THREE.Mesh).material
       if (Array.isArray(mat)) mat.forEach((m) => disposeMaterial(m))
       else if (mat) disposeMaterial(mat)
-    })
+    }
+    this.scene.traverse(disposeObject)
+    this.scenery?.scene.traverse(disposeObject)
+    this.scenery=undefined
     this.renderer?.dispose()
     // dispose() 不會釋放 WebGL context；瀏覽器同時最多約 16 個，一場派對連玩十幾款就會用完，
     // 之後的遊戲變慢或卡住。主動丟掉 context 才會真的釋放。
