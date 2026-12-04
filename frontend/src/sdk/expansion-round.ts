@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
-import { buildExpansionWorld, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
+import { buildWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
 import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
@@ -100,11 +100,13 @@ export abstract class ExpansionRound implements MiniGame {
       enableVisualShadows(this.field)
       if(world){
         improveWorldCamera(world,this.engine.camera,this.field,this.camPos,this.camLook)
-        this.backdrop=buildExpansionWorld(world,this.field,this.camPos,this.camLook.clone(),this.ctx.gameId)
+        const layer=buildWorldLayer(world)
+        this.backdrop=layer
+        this.engine.setScenery(layer)
         this.worldFeedback=new WorldFeedback(world)
         this.engine.canvas.dataset.visualWorld=world.name
       }else this.backdrop=buildVisualBackdrop(theme,this.field,this.camPos,this.camLook.clone())
-      this.engine.scene.add(this.backdrop.root)
+      if(!world)this.engine.scene.add(this.backdrop.root)
     }
     this.hud=this.ctx.createCanvas();this.hud.canvas.style.pointerEvents='none'
     this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
