@@ -2126,5 +2126,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "141-burrow-revenge": {
+  "thumbnail": "🕳️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

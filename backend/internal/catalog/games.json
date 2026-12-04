@@ -2800,6 +2800,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "141-burrow-revenge",
+      "number": 141,
+      "name": "地洞反擊戰",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "洞間換位，切換探頭累計秒數，敵人移動舉槌後落槌，受擊暈眩",
+      "scaling": "2～8人共用11至15洞，3至4名追蹤敵人",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

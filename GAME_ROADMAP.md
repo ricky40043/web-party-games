@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **140** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **141** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/64）
+## P0：簡單按鍵、體感、節奏類（36/65）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -87,6 +87,7 @@
 | 138 | `138-mail-mayhem` | 郵差搶信大作戰 | 移動 | 搖桿 | 30 | 競爭拾取落地信件，每次帶一封交給移動中的郵差才計分，普通信1分、粉色信3分 | 2～8 人共享廣場，普通信數依人數調整，兩封高分信 | 🚧 開發中 |
 | 139 | `139-fish-escape` | 巨魚追逐逃生賽 | 按鍵 | 多鍵 | 45 | 連打游泳加速，預判水雷使用潛水鍵，碰撞減速，落後遭巨魚追上淘汰，先達終點勝 | 2～8 人平行水道、同一障礙配置與追擊速度 | 🚧 開發中 |
 | 140 | `140-tilting-island` | 浮島砲彈求生 | 移動 | 搖桿 | 30 | 閃避砲彈落點，跳躍免除撞島震動，傾斜滑動與落水淘汰 | 2～8人共享圓島，依人數調整半徑 | 🚧 開發中 |
+| 141 | `141-burrow-revenge` | 地洞反擊戰 | 移動 | 搖桿 | 30 | 洞間換位，切換探頭累計秒數，敵人移動舉槌後落槌，受擊暈眩 | 2～8人共用11至15洞，3至4名追蹤敵人 | 🚧 開發中 |
 
 ## P1：觸控、傾斜、益智類（22/22）
 
@@ -244,7 +245,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **28** 筆新增模組映射；剩餘 **255** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **29** 筆新增模組映射；剩餘 **254** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -282,6 +283,7 @@
 | 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
 | 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
+| 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | `141-burrow-revenge` 開發中，待實機驗收 |
 
 #### 下一批優先研究（規則已核對，影片未完成）
 
@@ -289,11 +291,10 @@
 
 | 順序 | 來源 ID | 原版 | 改編暫名 | 控制 | 秒數 | 派對初評 | 研究 |
 |---:|---|---|---|---|---:|---:|---|
-| 1 | 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | 地洞反擊戰 | 搖桿＋動作鍵 | 30 | 86 | [待完整影片](docs/game-research/2021-047.md) |
-| 2 | 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | 追雨雲種花大賽 | 搖桿 | 30 | 83 | [待完整影片](docs/game-research/2021-023.md) |
-| 3 | 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 一鍵落籠搶捕賽 | 單鍵 | 30 | 93 | [待完整影片](docs/game-research/2021-041.md) |
-| 4 | 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | 軌道飛車四圈賽 | 搖桿油門 | 60 | 81 | [待完整影片](docs/game-research/2021-016.md) |
-| 5 | 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | 草莓蛋糕工廠 | 單鍵 | 30 | 95 | [待完整影片](docs/game-research/2021-077.md) |
+| 1 | 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | 追雨雲種花大賽 | 搖桿 | 30 | 83 | [待完整影片](docs/game-research/2021-023.md) |
+| 2 | 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 一鍵落籠搶捕賽 | 單鍵 | 30 | 93 | [待完整影片](docs/game-research/2021-041.md) |
+| 3 | 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | 軌道飛車四圈賽 | 搖桿油門 | 60 | 81 | [待完整影片](docs/game-research/2021-016.md) |
+| 4 | 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | 草莓蛋糕工廠 | 單鍵 | 30 | 95 | [待完整影片](docs/game-research/2021-077.md) |
 
 #### 其他待研究的新開發候選
 
