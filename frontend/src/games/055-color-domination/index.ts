@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -19,6 +20,15 @@ interface CharMood {
 }
 
 class ColorDomination implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    const stars=new Set(this.logic.activeStars(this.now).map(s=>s.cell))
+return {kind:'grid',title:'點格子搶占顏色｜⭐特殊格',rows:this.logic.rows,cols:this.logic.cols,cells:this.logic.cells.map((c,i)=>({text:stars.has(i)?'⭐':c.crack?'⚡':'',color:c.owner?this.ctx.player(c.owner)?.hex:undefined}))}
+  }
   private logic!: ColorDominationLogic
   private engine!: three.PartyThreeEngine
   private arena!: NeonArenaRefs
@@ -299,6 +309,7 @@ class ColorDomination implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   /** 更新場上懸浮 3D 黃金星星道具 */
@@ -536,6 +547,7 @@ class ColorDomination implements MiniGame {
       { prompt: this.prompt(), locked: false, rows, cols, score: `${this.logic.count(playerId)} 格` },
       [playerId],
     )
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -87,6 +88,15 @@ function addStudioProps(root: THREE.Group, screenW: number) {
 }
 
 class LineDraw implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    if(this.logic.phase!=='draw')return null
+const s=this.logic.shape;return {kind:'draw',title:s.name,points:s.points.map(p=>({x:p.x,y:p.y})),closed:s.closed,round:this.logic.round}
+  }
   private logic!: LineDrawLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -318,6 +328,7 @@ class LineDraw implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private enterPodium(now: number) {
@@ -734,6 +745,8 @@ class LineDraw implements MiniGame {
       this.ctx.audio.resumeBgm()
     }
   }
+
+  onPlayerReconnected(playerId: string) { this.syncPhoneVisual([playerId]) }
 
   onPlayerDisconnected(playerId: string) {
     // 斷線＝放開手指，畫到一半的那筆照樣評分

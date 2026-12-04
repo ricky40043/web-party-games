@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -11,6 +12,7 @@ import {
 import {
   CLOSEST_BONUS,
   formatPrice,
+  priceToX,
   PriceGuessLogic,
   QUESTION_TIME,
   QUESTIONS,
@@ -21,6 +23,12 @@ import { buildShoppingShowDecor, renderPriceLedScreen, type ShoppingDecorRefs } 
 const PODIUM_SEC = 3.0
 
 class PriceGuess implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    if (!this.started || this.logic.phase !== 'playing') return null
+    const L=this.logic,guess=L.current(id)
+    return {kind:'price',title:L.item.name,symbol:L.item.emoji,detail:L.item.desc,max:formatPrice(L.max),value:guess===null?'尚未選擇':formatPrice(guess),position:guess===null?0:priceToX(guess,L.max)}
+  }
   private logic!: PriceGuessLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -271,6 +279,7 @@ class PriceGuess implements MiniGame {
 
   update(dt: number, now: number) {
     this.now = now
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(now,id=>this.buildPhoneVisual(id))
     const safeDt = Math.min(0.05, Math.max(0, dt))
 
     if (this.podiumStartAt !== null) {

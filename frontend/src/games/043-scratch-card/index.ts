@@ -1,3 +1,4 @@
+import { PhoneVisualSync, visibleScratchCells, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -57,6 +58,16 @@ function cardProgress(mask: Uint8Array): number {
 }
 
 class ScratchCard implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    if(this.logic.phase!=='playing')return null
+const card=this.logic.players.get(id)?.card;if(!card)return null
+return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScratchCells(card.cells,card.mask,MASK),mask:Array.from(card.mask).join(''),resolution:MASK,round:this.logic.round}
+  }
   private logic!: ScratchLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -405,6 +416,7 @@ class ScratchCard implements MiniGame {
     this.renderScreen()
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   /** 將本輪目標、1～8 人銀漆刮刮卡、硬幣游標與進度條繪製到中央 3D LED 大螢幕（1280×720） */
@@ -644,6 +656,7 @@ class ScratchCard implements MiniGame {
 
   onPlayerReconnected(playerId: string) {
     this.logic.rejoin(playerId)
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

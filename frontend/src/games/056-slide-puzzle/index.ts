@@ -1,3 +1,4 @@
+import { type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -23,6 +24,11 @@ const PIC = 600
 const PODIUM_SEC = 3.0
 
 class SlidePuzzle implements MiniGame {
+  private phoneSamples: number[]=[]
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    const s=this.logic.solvers.get(id);if(!s)return null
+return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,cols:COLS,art:{kind:'slide',samples:this.phoneSamples},cells:s.board.map(n=>n===0?{text:'空',color:'#172033'}:{piece:n-1,text:String(n)})}
+  }
   private logic!: SlideLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -71,7 +77,7 @@ class SlidePuzzle implements MiniGame {
     this.pic.height = PIC
     const picCtx = this.pic.getContext('2d')
     if (picCtx) {
-      drawBalloonScene(picCtx, PIC, this.ctx.random)
+      drawBalloonScene(picCtx, PIC, () => { const value=this.ctx.random(); this.phoneSamples.push(value); return value })
     }
 
     // 2. 建立 Three.js Low Poly 3D 綜藝積木工坊引擎
@@ -142,7 +148,7 @@ class SlidePuzzle implements MiniGame {
 
   start() {
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '點貼著空格的方塊，它就會滑過去', locked: false, rows: ROWS, cols: COLS })
+    this.ctx.sendToPlayers({ prompt: '點貼著空格的方塊，它就會滑過去', locked: false, rows: ROWS, cols: COLS, phoneVisual: this.buildPhoneVisual(this.ctx.players[0].id) })
     this.ctx.audio.whoosh()
     this.ctx.audio.startBgm(130)
   }
@@ -161,7 +167,7 @@ class SlidePuzzle implements MiniGame {
     }
     this.pending.delete(id)
     this.lastSent.set(id, this.now)
-    this.ctx.sendToPlayers(state, [id])
+    this.ctx.sendToPlayers({ ...state, phoneVisual: this.buildPhoneVisual(id) }, [id])
   }
 
   onPlayerInput(input: PlayerInput) {

@@ -1,4 +1,5 @@
 import type { CatalogEntry, ControllerType } from '@/catalog'
+import type { PhoneVisual } from './phone-visual'
 
 /** 本回合的一位玩家（順序固定，可當車道編號） */
 export interface RosterPlayer {
@@ -87,6 +88,8 @@ export interface ControllerState {
   prompt?: string
   buttons?: ControllerButton[]
   locked?: boolean
+  /** 僅當前玩家可見的 2D 狀態；不得包含隱藏答案 */
+  phoneVisual?: PhoneVisual | null
   /** 個人即時分數或狀態文字 */
   score?: string
   /** 只讓某些按鈕可按 */

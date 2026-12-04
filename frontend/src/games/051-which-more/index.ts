@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -31,6 +32,15 @@ const SCREEN_AREAS = {
 type Phase = 'wait' | 'show' | 'cover' | 'reveal' | 'podium' | 'done'
 
 class WhichMore implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    const q=this.logic.question;if(this.phase!=='show'||!q)return null
+return {kind:'scatter',title:'哪邊比較多？',sides:[q.left,q.right].map(s=>({symbol:s.emoji,items:s.items.map(p=>({x:p.x,y:p.y,size:p.size,rotation:p.rot}))}))}
+  }
   private logic!: WhichMoreLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -155,6 +165,7 @@ class WhichMore implements MiniGame {
     this.ctx.audio.whoosh()
 
     this.ctx.sendToPlayers({
+      phoneVisual: this.buildPhoneVisual(''),
       prompt: `第 ${this.logic.index + 1} 題：哪邊比較多？`,
       buttons: q.choices.map((c) => ({ id: c, label: CHOICE_LABEL[c], color: CHOICE_COLOR[c] })),
       columns: q.choices.length,
@@ -165,6 +176,7 @@ class WhichMore implements MiniGame {
       this.ctx.after(SHOW_SEC, () => {
         if (this.phase !== 'show') return
         this.setPhase('cover')
+        this.ctx.sendToPlayers({phoneVisual:null})
         this.ctx.audio.tick()
       }),
       this.ctx.after(ANSWER_SEC, () => this.reveal()),
@@ -298,6 +310,7 @@ class WhichMore implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private updateIntroCamera(dt: number) {
@@ -490,6 +503,8 @@ class WhichMore implements MiniGame {
       this.ctx.audio.resumeBgm()
     }
   }
+
+  onPlayerReconnected(playerId: string) { this.syncPhoneVisual([playerId]) }
 
   onPlayerDisconnected() {
     // 離散作答，沒有連續狀態；斷線的人沒答就是 0 分

@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -25,6 +26,15 @@ interface PreparedPic {
 }
 
 class RotateFit implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx, .25)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    const b=this.logic.boards.get(id),pic=this.pics[Math.min(this.logic.q,this.pics.length-1)];if(!b||!pic||this.logic.phase!=='playing')return null
+return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:{kind:'rotate',name:pic.name},cells:b.map((r,piece)=>({piece,rotation:r*90}))}
+  }
   private logic!: RotateLogic
   private engine!: three.PartyThreeEngine
   private workshop!: WorkshopSceneRefs
@@ -274,6 +284,7 @@ class RotateFit implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private enterPodium(now: number) {
@@ -455,6 +466,7 @@ class RotateFit implements MiniGame {
     this.logic.connected.add(playerId)
     if (this.logic.phase === 'playing' && !this.logic.hasFinished(playerId)) this.announce([playerId])
     else this.ctx.sendToPlayers({ prompt: '等下一題…', locked: true, rows: ROWS, cols: COLS }, [playerId])
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

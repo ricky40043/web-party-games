@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { BingoCannonLogic, CELLS, COOLDOWN_MS, LINES, LINE_POINTS, SIZE, cellLabel } from './logic'
 import { BingoScene } from './scene3d'
@@ -20,6 +21,14 @@ interface Shot {
 }
 
 class BingoCannon implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.ended) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    return {kind:'grid',title:'連成一線｜🔒已鎖定、⚡裂開',rows:SIZE,cols:SIZE,cells:this.logic.board.map(c=>({text:c.locked?'🔒':c.crackedBy?'⚡':'',color:c.owner?this.logic.teams.find(t=>t.id===c.owner)?.color:undefined,muted:c.locked}))}
+  }
   private logic!: BingoCannonLogic
   private c!: Canvas2D
   private scene?: BingoScene
@@ -118,6 +127,7 @@ class BingoCannon implements MiniGame {
     this.lineFlash = this.lineFlash.filter((f) => now - f.at < 1.2)
     if(this.scene?.engine.renderer)this.scene.update(now,this.logic,this.shots)
     this.render()
+    this.syncPhoneVisual()
   }
 
   private cellXY(cell: number) {
@@ -273,6 +283,7 @@ class BingoCannon implements MiniGame {
       { prompt: `你是${team?.name ?? ''}！${PROMPT}`, locked: false, rows: SIZE, cols: SIZE, score: `${this.logic.captured.get(playerId) ?? 0} 格` },
       [playerId],
     )
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

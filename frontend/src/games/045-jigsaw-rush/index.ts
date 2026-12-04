@@ -1,3 +1,4 @@
+import { type PhoneVisual, type Art } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -17,6 +18,11 @@ const PIC = 600 // 離屏拼圖原圖邊長
 const PODIUM_SEC = 3.0
 
 class JigsawRush implements MiniGame {
+  private phoneArt?: Art
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    const s=this.logic.solvers.get(id);if(!s||!this.phoneArt)return null
+return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,art:this.phoneArt,cells:s.board.map((piece,i)=>({piece,selected:s.selected===i}))}
+  }
   private logic!: JigsawLogic
   private engine!: three.PartyThreeEngine
   private stage!: three.ShowStageRefs
@@ -61,7 +67,9 @@ class JigsawRush implements MiniGame {
     this.pic.height = PIC
     const picCtx = this.pic.getContext('2d')
     if (picCtx) {
-      drawScene(picCtx, PIC, pickStyle(this.ctx.random))
+      const style = pickStyle(this.ctx.random)
+      this.phoneArt = {kind:'jigsaw',style}
+      drawScene(picCtx, PIC, style)
     }
 
     // 2. 建立共用 Three.js 3D 引擎（綜藝工坊派對攝影棚氛圍）
@@ -127,7 +135,7 @@ class JigsawRush implements MiniGame {
 
   start() {
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '點一格、再點另一格，兩塊就會交換', locked: false, rows: ROWS, cols: COLS })
+    this.ctx.sendToPlayers({ prompt: '點一格、再點另一格，兩塊就會交換', locked: false, rows: ROWS, cols: COLS, phoneVisual: this.buildPhoneVisual(this.ctx.players[0].id) })
     this.ctx.audio.whoosh()
     this.ctx.audio.startBgm(132)
   }
@@ -145,7 +153,7 @@ class JigsawRush implements MiniGame {
     }
     this.pending.delete(id)
     this.lastSent.set(id, this.now)
-    this.ctx.sendToPlayers(state, [id])
+    this.ctx.sendToPlayers({ ...state, phoneVisual: this.buildPhoneVisual(id) }, [id])
   }
 
   onPlayerInput(input: PlayerInput) {

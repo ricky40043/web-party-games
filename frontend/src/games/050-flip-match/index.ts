@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual, visibleCards } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -22,6 +23,14 @@ interface CharMood {
 }
 
 class FlipMatch implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private syncPhoneVisual(targets?: string[]) {
+    if (!this.started || this.podiumStartAt !== null) return
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx, .12)).update(this.now, id => this.buildPhoneVisual(id), targets)
+  }
+  private buildPhoneVisual(_id: string): PhoneVisual | null {
+    return {kind:'grid',title:'記住翻開的圖案',rows:ROWS,cols:COLS,cells:visibleCards(this.logic.cards,i=>this.logic.isFaceUp(i),id=>this.ctx.player(id)?.hex)}
+  }
   private logic!: FlipMatchLogic
   private engine!: three.PartyThreeEngine
   private hall!: MagicHallRefs
@@ -161,6 +170,7 @@ class FlipMatch implements MiniGame {
     const id = input.playerId
     const r = this.logic.tap(id, cell, this.now)
     if (r.kind === 'ignored') return
+    this.syncPhoneVisual()
 
     const playerColor = new THREE.Color(this.ctx.player(id)?.hex ?? '#facc15').getHex()
 
@@ -258,6 +268,7 @@ class FlipMatch implements MiniGame {
 
     this.engine.render()
     this.renderHud()
+    this.syncPhoneVisual()
   }
 
   private updateCards(dt: number, now: number) {
@@ -523,6 +534,7 @@ class FlipMatch implements MiniGame {
       },
       [playerId],
     )
+    this.syncPhoneVisual([playerId])
   }
 
   getResult() {
