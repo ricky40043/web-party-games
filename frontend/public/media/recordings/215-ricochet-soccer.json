@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "215-ricochet-soccer",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:45:47.021Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 433,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3145888671875,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.01012359974779,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.666259765625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3145888671875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 273672,
+    "sha256": "5cdacfe28b94ec7ce11806154ee9a562235a4f1ea9c259e4c0deaf20d74840a8"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 466744,
+    "sha256": "f96095d02fb41bb069d3e5491b75ae472bb519f500ee3fb6ca93d19c2fbaa919"
+  },
+  "notes": [],
+  "failureReason": null
+}

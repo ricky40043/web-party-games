@@ -3402,201 +3402,426 @@
  "201-searchlight-pool": {
   "thumbnail": "🔦",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "202-goal-barrage": {
   "thumbnail": "⚽",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.933333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "203-pogo-carousel": {
   "thumbnail": "🌀",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 11.433333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "204-orbit-five": {
   "thumbnail": "🟣",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "205-rising-star-blocks": {
   "thumbnail": "⭐",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "206-storm-skate": {
   "thumbnail": "🛹",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "207-secret-glance": {
   "thumbnail": "👀",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "208-coconut-barrel": {
   "thumbnail": "🥥",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "209-snow-tube-chase": {
   "thumbnail": "🛷",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.6,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "210-touchdown-rush": {
   "thumbnail": "🏈",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 11,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "211-spike-shelter": {
   "thumbnail": "⚙️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "212-sync-dungeon": {
   "thumbnail": "🔥",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.233333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "213-crayon-rescue": {
   "thumbnail": "🖍️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 14.166667,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "214-clockwork-duos": {
   "thumbnail": "🏰",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 14.4,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "215-ricochet-soccer": {
   "thumbnail": "⚽",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "216-lens-focus": {
   "thumbnail": "🔍",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "217-missing-mascot": {
   "thumbnail": "🧩",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "218-trap-quiz": {
   "thumbnail": "❓",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "219-ice-sculpture": {
   "thumbnail": "🍧",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "220-product-castle": {
   "thumbnail": "🎲",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "221-acorn-crates": {
   "thumbnail": "🌰",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.133333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "222-cube-couplers": {
   "thumbnail": "🧊",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "223-fruit-brackets": {
   "thumbnail": "🍓",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "224-ball-sorting-line": {
   "thumbnail": "🏀",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  },
  "225-fence-racket": {
   "thumbnail": "🎾",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85"
+  }
  }
 }

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "202-goal-barrage",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:40:26.714Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34820,
+  "sha256": "5d16b904fe97118892abc2ce6fb473239ed05612e0be566cff10838f6fccc014"
+}

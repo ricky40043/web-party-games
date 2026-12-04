@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "211-spike-shelter",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:43:54.999Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33251,
+  "sha256": "3ae5a475e94da89d5c517395d9d97ade4abff2f772c906c4b39fc3cad74837ae"
+}

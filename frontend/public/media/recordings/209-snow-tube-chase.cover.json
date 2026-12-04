@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "209-snow-tube-chase",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:42:51.605Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 41834,
+  "sha256": "ea246428c183c3ec5c1afae700c63e7f896b1b2cadfdfcd36a9ab8ac4d41f6b0"
+}

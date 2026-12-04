@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "208-coconut-barrel",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:42:31.314Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30959,
+  "sha256": "ab729cf271ba7fef3b6655d554391af455b83d591be61a7bd0d63d292b6568d8"
+}

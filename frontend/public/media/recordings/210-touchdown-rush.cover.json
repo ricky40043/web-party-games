@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "210-touchdown-rush",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:43:10.516Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 32051,
+  "sha256": "c321543e38e5f50ac2c3f5c455751dfa8a14a10760a7d40b0caa8bbcf9aa922e"
+}

@@ -1,9 +1,55 @@
-import {roundOver,sleep,tap,botJoystick,type Bot} from '../helpers'
-const bot:Bot=async(page,i,host)=>{
- await sleep(250);const stick=await botJoystick(page),canvas=host.locator('canvas[data-render-engine="webgl"]').first()
- const dist=(a:any,b:any)=>Math.hypot(a.x-b.x,a.z-b.z)
- const move=async(a:any,b:any)=>{const x=a.x-b.x,z=a.z-b.z,m=Math.max(.35,Math.hypot(x,z));await stick.move(x/m,z/m)}
- const action=async()=>{await tap(page,'btn-action').catch(()=>{})}
- try{while(!(await roundOver(page))){const raw=await canvas.getAttribute('data-preview-batch',{timeout:500}).catch(()=>null);if(raw){const d=JSON.parse(raw),p=d.players[i];if(p){const solo=d.players.find((v:any)=>v.id===d.solo);if(p.id===d.solo){const q=d.players.filter((v:any)=>v.id!==p.id).sort((a:any,b:any)=>dist(a,p)-dist(b,p))[0];await stick.move(q&&dist(q,p)<2.1?(p.x>q.x?.75:-.75):0,-1);if(q&&dist(q,p)<2.3&&d.boosts)await action()}else{await move(solo,p);if(dist(solo,p)<1.9)await action()}}}await sleep(115+i*7)}}finally{await stick.release()}
+import { botJoystick, roundOver, sleep, tap, type Bot } from '../helpers'
+
+type Point = { x: number; z: number }
+type RushPlayer = Point & { id: string }
+type RushState = { now: number; solo: string; boosts: number; players: RushPlayer[] }
+
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+
+const bot: Bot = async (page, index, host) => {
+  const stick = await botJoystick(page)
+  const canvas = host.locator('canvas[data-render-engine="webgl"]').first()
+
+  async function steer(from: Point, to: Point) {
+    const length = Math.max(0.35, distance(from, to))
+    await stick.move((to.x - from.x) / length, (to.z - from.z) / length)
+  }
+
+  try {
+    while (!(await roundOver(page))) {
+      const raw = await canvas.getAttribute('data-preview-batch', { timeout: 500 }).catch(() => null)
+      if (raw) {
+        const state = JSON.parse(raw) as RushState
+        const player = state.players[index]
+        const runner = state.players.find(candidate => candidate.id === state.solo)
+        if (player && runner) {
+          // 先示範持球橫移與防守站位，再進入衝刺和撲擒。
+          const closing = state.now >= 11.2
+          if (player.id === state.solo) {
+            const defender = state.players.filter(candidate => candidate.id !== state.solo)
+              .sort((a, b) => distance(a, player) - distance(b, player))[0]
+            if (closing) {
+              const dodge = defender && distance(defender, player) < 2.1
+              await stick.move(dodge ? (player.x > defender.x ? 0.75 : -0.75) : 0, -1)
+            } else {
+              await steer(player, { x: Math.sin(state.now * 0.93) * 4.3, z: 2 + Math.cos(state.now * 0.82) })
+            }
+            if ((closing && state.boosts > 0) ||
+                (!closing && state.boosts > 1 && defender && distance(defender, player) < 1.35)) {
+              await tap(page, 'btn-action').catch(() => {})
+            }
+          } else {
+            const target = closing ? runner : { x: runner.x + (index - 1.5), z: runner.z - 2.8 }
+            await steer(player, target)
+            if (closing && distance(runner, player) < 1.9) await tap(page, 'btn-action').catch(() => {})
+          }
+        }
+      }
+      await sleep(115 + index * 7)
+    }
+  } finally {
+    await stick.release()
+  }
 }
+
 export default bot

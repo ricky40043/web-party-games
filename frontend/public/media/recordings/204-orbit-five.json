@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "204-orbit-five",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:41:12.272Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 423,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.316158935546875,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.002473487663394,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.316158935546875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 350704,
+    "sha256": "047159af7ce221413a6fde9c64fb515e45ddb95886435aa7cf434b4142d0ba20"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 632378,
+    "sha256": "3410554863f03f7da231ccce4da62edd4dde0581f7ce075b5a31d4d39c7200cc"
+  },
+  "notes": [],
+  "failureReason": null
+}

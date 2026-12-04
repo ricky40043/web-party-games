@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "219-ice-sculpture",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:47:05.222Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 27001,
+  "sha256": "197b017f2867cf0fec741aea5b9ac8a0fafbf7528df88c71760ff255c9d67b85"
+}

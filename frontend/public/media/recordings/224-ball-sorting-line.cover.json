@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "224-ball-sorting-line",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T11:19:27.339Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31536,
+  "sha256": "0eac21afc789cd53ef3cd8c725f23e77c21e714f791156f1827a2d09049a2d9a"
+}

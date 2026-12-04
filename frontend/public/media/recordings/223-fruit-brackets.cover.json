@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "223-fruit-brackets",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:48:40.481Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 32444,
+  "sha256": "ba08367a249ace60429f86783ca2b1ee709536e82dd30044f0662599643a8b8e"
+}

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "206-storm-skate",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:41:51.876Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 385,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.366157958984376,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00246822505734,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366157958984376,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 323276,
+    "sha256": "2a2f8b80502a7a629fabf77b18918f645edc1d1665e56c1783ffa380998d9c16"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 581765,
+    "sha256": "f79b53942183fb1bcef6af8396a1d923bec65ec473258d2a95e6d6037f95ac9d"
+  },
+  "notes": [],
+  "failureReason": null
+}

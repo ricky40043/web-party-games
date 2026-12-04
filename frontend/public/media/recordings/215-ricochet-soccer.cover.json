@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "215-ricochet-soccer",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:45:47.021Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31775,
+  "sha256": "b81a211797e9c83efc66da88cb9aac05fc4c90303c8104a34e85ea9be62ff641"
+}

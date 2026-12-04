@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "216-lens-focus",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:46:06.649Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 36695,
+  "sha256": "e056880a844b476ce7b254b7ad35e9adcaaadc3c2bda53b273dd3117c0ff5e42"
+}

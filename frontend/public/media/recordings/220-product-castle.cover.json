@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "220-product-castle",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:47:24.773Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31754,
+  "sha256": "b3a6bb288874479bd5cd9ba4a0ae2d4dd8848a1c8564067bf93c575884ab2898"
+}

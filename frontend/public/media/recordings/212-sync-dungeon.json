@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "gameId": "212-sync-dungeon",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:44:14.727Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 541,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 8.79963916015625,
+      "rawFrames": 529,
+      "uniqueFrames": 529,
+      "effectiveFps": 60.00246037254835,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.676025390625,
+      "outputFrames": 263,
+      "dynamicSeconds": 8.79963916015625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 6.483068115234375,
+      "rawFrames": 387,
+      "uniqueFrames": 387,
+      "effectiveFps": 59.53971069545756,
+      "duplicateRatio": 0.005154639175257732,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 66.6640625,
+      "outputFrames": 194,
+      "dynamicSeconds": 6.483068115234375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 2,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.233333,
+    "bytes": 380178,
+    "sha256": "18e35a830e333759f6ce7bbb6c54698172237369a0f920a3466c583e31899a5e"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.233,
+    "bytes": 656839,
+    "sha256": "55a97a1340ac9932cbbc6ec2139da482671758dec768704bd0a99dd333202806"
+  },
+  "notes": [],
+  "failureReason": null
+}

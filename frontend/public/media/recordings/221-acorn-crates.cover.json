@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "221-acorn-crates",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
+  "capturedAt": "2026-12-04T10:47:44.222Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34946,
+  "sha256": "b95b7b3d653ed4d22030416874aa9fa3a421f6ccb90d4ab86e56681d91f9f486"
+}
