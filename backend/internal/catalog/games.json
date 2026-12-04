@@ -3160,6 +3160,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 159,
+      "gameId": "159-night-dragon",
+      "name": "暗夜火龍求生",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "暗場躲避不可見火龍、直線衝撞、扇形噴火及平台落坑",
+      "scaling": "2～8人共用圓形暗場，依人數調整半徑",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
