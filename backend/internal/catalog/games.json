@@ -3080,6 +3080,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "155-bomb-conveyor",
+      "number": 155,
+      "name": "炸彈輸送帶攻防",
+      "category": "團隊",
+      "controllerType": "joystick",
+      "duration": 30,
+      "tier": "P3",
+      "mechanic": "兩隊移動至六條輸送帶亮燈位置按鍵反轉炸彈，受10次爆炸淘汰",
+      "scaling": "2～8人均衡分組、隊伍共用反轉間隔，六條軌道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

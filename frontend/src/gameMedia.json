@@ -2238,5 +2238,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "155-bomb-conveyor": {
+  "thumbnail": "💣",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

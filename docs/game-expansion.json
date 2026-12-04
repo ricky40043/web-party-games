@@ -2352,6 +2352,14 @@
       "research": "docs/game-research/2021-026.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-084",
+      "gameId": "155-bomb-conveyor",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-084.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
