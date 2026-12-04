@@ -2238,6 +2238,49 @@
       "gameId": "139-fish-escape",
       "status": "in-progress",
       "research": "docs/game-research/2021-025.md"
+    },
+    {
+      "sourceId": "2021-002",
+      "gameId": "140-tilting-island",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-002.md",
+      "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-047",
+      "gameId": "141-burrow-revenge",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-047.md",
+      "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-023",
+      "gameId": "142-rain-garden",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-023.md",
+      "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-041",
+      "gameId": "143-critter-traps",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-041.md",
+      "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-016",
+      "gameId": "144-slot-speedway",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-016.md",
+      "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-077",
+      "gameId": "145-berry-bakery",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-077.md",
+      "videoVerification": "pending"
     }
-  ]
+  ],
+  "researchQueue": []
 }

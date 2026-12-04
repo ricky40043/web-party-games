@@ -2780,6 +2780,126 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "140-tilting-island",
+      "number": 140,
+      "name": "浮島砲彈求生",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "閃避砲彈落點，跳躍免除撞島震動，傾斜滑動與落水淘汰",
+      "scaling": "2～8人共享圓島，依人數調整半徑",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "141-burrow-revenge",
+      "number": 141,
+      "name": "地洞反擊戰",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "洞間換位，切換探頭累計秒數，敵人移動舉槌後落槌，受擊暈眩",
+      "scaling": "2～8人共用11至15洞，3至4名追蹤敵人",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "142-rain-garden",
+      "number": 142,
+      "name": "追雨雲種花大賽",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "追逐移動雨雲，雨區內持續澆水累積盆栽成長，閃避中途冒出的障礙",
+      "scaling": "2～8人共享庭園，雨區半徑隨人數調整",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "143-critter-traps",
+      "number": 143,
+      "name": "一鍵落籠搶捕賽",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "duration": 30,
+      "mechanic": "三輪各一次落籠，計算動物移動路線，捕獲普通1分、金色3分",
+      "scaling": "2～8人共享場地，固定籠位置及動物數量依人數配置",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "144-slot-speedway",
+      "number": 144,
+      "name": "軌道飛車四圈賽",
+      "category": "按鍵",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "固定車槽，搖桿幅值控制油門，彎道超速打滑，落後一圈淘汰，先完賽勝",
+      "scaling": "2～8條平行軌道，統一等效圈長",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "145-berry-bakery",
+      "number": 145,
+      "name": "草莓蛋糕工廠",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "duration": 30,
+      "mechanic": "兩隊各自抓取、放置蛋糕底與草莓，按順序組裝，錯放廢品，傳送帶加速",
+      "scaling": "2～8人紅藍分組，角色輪替、每角色共用取放機會",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

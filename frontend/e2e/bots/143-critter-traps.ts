@@ -1,0 +1,3 @@
+import {roundOver,sleep,tap,type Bot} from '../helpers'
+const bot:Bot=async(page,i,host)=>{const c=host.locator('canvas[data-render-engine="webgl"]').first();while(!(await roundOver(page))){const raw=await c.getAttribute('data-preview-traps',{timeout:500}).catch(()=>null);if(raw){const d=JSON.parse(raw) as {traps:{x:number;y:number;droppedAt:number|null}[];critters:{x:number;y:number;value:number;captured:string|null}[];now:number},p=d.traps[i];if(p&&p.droppedAt===null){const score=d.critters.filter(q=>q.captured===null&&Math.hypot(q.x-p.x,q.y-p.y)<=1.45).reduce((s,q)=>s+q.value,0);if(score>=3||d.now%10>6.3)await tap(page,'btn-main').catch(()=>{})}}await sleep(100+i*9)}}
+export default bot

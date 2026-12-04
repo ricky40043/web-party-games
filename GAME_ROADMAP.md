@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **139** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **145** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/63）
+## P0：簡單按鍵、體感、節奏類（36/69）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -86,6 +86,12 @@
 | 137 | `137-spinner-blasters` | 旋轉砲台大亂鬥 | 按鍵 | 單鍵 | 60 | 固定砲台持續轉向，單鍵抓時機發射，砲管可擋住射彈，兩彈互消，三次受擊淘汰 | 2～8 人圓周獨立砲台，按人數調整場地 | 🚧 開發中 |
 | 138 | `138-mail-mayhem` | 郵差搶信大作戰 | 移動 | 搖桿 | 30 | 競爭拾取落地信件，每次帶一封交給移動中的郵差才計分，普通信1分、粉色信3分 | 2～8 人共享廣場，普通信數依人數調整，兩封高分信 | 🚧 開發中 |
 | 139 | `139-fish-escape` | 巨魚追逐逃生賽 | 按鍵 | 多鍵 | 45 | 連打游泳加速，預判水雷使用潛水鍵，碰撞減速，落後遭巨魚追上淘汰，先達終點勝 | 2～8 人平行水道、同一障礙配置與追擊速度 | 🚧 開發中 |
+| 140 | `140-tilting-island` | 浮島砲彈求生 | 移動 | 搖桿 | 30 | 閃避砲彈落點，跳躍免除撞島震動，傾斜滑動與落水淘汰 | 2～8人共享圓島，依人數調整半徑 | 🚧 開發中 |
+| 141 | `141-burrow-revenge` | 地洞反擊戰 | 移動 | 搖桿 | 30 | 洞間換位，切換探頭累計秒數，敵人移動舉槌後落槌，受擊暈眩 | 2～8人共用11至15洞，3至4名追蹤敵人 | 🚧 開發中 |
+| 142 | `142-rain-garden` | 追雨雲種花大賽 | 移動 | 搖桿 | 30 | 追逐移動雨雲，雨區內持續澆水累積盆栽成長，閃避中途冒出的障礙 | 2～8人共享庭園，雨區半徑隨人數調整 | 🚧 開發中 |
+| 143 | `143-critter-traps` | 一鍵落籠搶捕賽 | 按鍵 | 單鍵 | 30 | 三輪各一次落籠，計算動物移動路線，捕獲普通1分、金色3分 | 2～8人共享場地，固定籠位置及動物數量依人數配置 | 🚧 開發中 |
+| 144 | `144-slot-speedway` | 軌道飛車四圈賽 | 按鍵 | 搖桿 | 60 | 固定車槽，搖桿幅值控制油門，彎道超速打滑，落後一圈淘汰，先完賽勝 | 2～8條平行軌道，統一等效圈長 | 🚧 開發中 |
+| 145 | `145-berry-bakery` | 草莓蛋糕工廠 | 按鍵 | 單鍵 | 30 | 兩隊各自抓取、放置蛋糕底與草莓，按順序組裝，錯放廢品，傳送帶加速 | 2～8人紅藍分組，角色輪替、每角色共用取放機會 | 🚧 開發中 |
 
 ## P1：觸控、傾斜、益智類（22/22）
 
@@ -199,7 +205,7 @@
 
 ### 優先新開發 18 款（已去重，保留原指定順序）
 
-下列控制及時間是網頁改編初案，非原版規則或已實作承諾；原版規格、截圖與遊玩影片須於開發前逐款查證。若核對後已有等價模組，改為沿用及驗收，不另建重複遊戲。
+下列控制及時間是網頁改編初案，非原版規則或已實作承諾；原版規格與截圖須於開發前逐款查證；影片若無法觀看，記錄缺口，可先實作但不得標 done。若核對後已有等價模組，改為沿用及驗收，不另建重複遊戲。
 
 | 新順序 | 原指定順序 | 來源 ID | 原版英文名稱 | 來源 | 手機控制初案 | 目標秒數 | 網頁改編／共用方向 | 狀態 |
 |---:|---:|---|---|---:|---|---|---|---|
@@ -234,7 +240,7 @@
 
 ### 每款研究、實作與驗收關卡（強制）
 
-1. 開工前實際閱讀該款原版圖鑑及操作規則、觀看原版截圖與至少一段可識別版本的完整遊玩影片（記錄 URL、查閱日期、影片時間戳）。無法觀看或規則不明就標待查證，不以名稱猜玩法，不開工。
+1. 開工前實查原版圖鑑、操作規則及截圖，記錄 URL、日期與可識別版本影片連結。若核心規則已明確而影片無法觀看，允許先實作並明記 video-pending；規則不明仍不得開工，影片差異查證及其他驗收完成前不得標 done。
 2. 在 docs/game-research/<sourceId>.md 分別記錄「原版玩法」與「網頁改編玩法」：來源、原版輸入、目標、計分、時間、淘汰、特殊階段、多人配置；網頁控制、2–8 人擴充、差異理由、共用引擎、候選 gameId 與去重結論。保留資料來源，不複製未授權素材。
 3. 重用目前 Go 房間／WebSocket、Vue 3 手機控制器、Three.js 原創角色、物理、音效、動畫及 SDK。體感在玩法說明階段完成授權與校正；倒數不送輸入。完整 3D 場景、實體模型、道具、互動、失敗／淘汰／勝利動畫，拒絕只有進度條或圖示移動的展示。
 4. 每款必須有邏輯測試、Bot、2–8 人測試、完整正式結算及視覺驗收。至少實測 2 與 8 人，涵蓋奇數人、分隊及輪替；檢查斷線、重連、暫停、重新開始及資源釋放。Mac 硬體 GPU 驗收 8 人目標 60 FPS，保留倒數、遊玩、結算截圖；有效 FPS 驗證的實拍封面與玩法影片。SwiftShader 不作 Metal FPS 證據。
@@ -243,7 +249,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **27** 筆新增模組映射；剩餘 **256** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **33** 筆新增模組映射；剩餘 **250** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -272,14 +278,27 @@
 | 來源 ID | 原版名稱 | 狀態 |
 |---|---|---|
 | 2021-001 | [Mushroom Mix-Up](https://www.mariowiki.com/Mushroom_Mix-Up) | `132-pattern-islands` 開發中，待實機驗收 |
+| 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | `140-tilting-island` 開發中，待實機驗收、原版影片待查證 |
 | 2021-009 | [Dizzy Dancing](https://www.mariowiki.com/Dizzy_Dancing) | `135-dizzy-notes` 開發中，待實機驗收 |
 | 2021-013 | [Bumper Balloon Cars](https://www.mariowiki.com/Bumper_Balloon_Cars) | `134-balloon-buggies` 開發中，待實機驗收 |
 | 2021-014 | [Sneak 'n' Snore](https://www.mariowiki.com/Sneak_'n'_Snore) | `136-sleepy-guard` 開發中，待實機驗收 |
+| 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | `144-slot-speedway` 開發中，待實機驗收、原版影片待查證 |
 | 2021-019 | [Honeycomb Havoc](https://www.mariowiki.com/Honeycomb_Havoc) | `133-orchard-hive` 開發中，待實機驗收 |
+| 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | `142-rain-garden` 開發中，待實機驗收、原版影片待查證 |
 | 2021-025 | [Cheep Cheep Chase](https://www.mariowiki.com/Cheep_Cheep_Chase) | `139-fish-escape` 開發中，待實機驗收 |
 | 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
 | 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
+| 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | `143-critter-traps` 開發中，待實機驗收、原版影片待查證 |
+| 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | `141-burrow-revenge` 開發中，待實機驗收、原版影片待查證 |
+| 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | `145-berry-bakery` 開發中，待實機驗收、原版影片待查證 |
+
+#### 下一批優先研究（規則已核對，影片未完成）
+
+此處僅記錄研究候選，不分配正式 gameId、不增加執行目錄數量。核心規則明確時可建立 in-progress 實作，影片查證缺口須保留；初評非全候選排名。
+
+| 順序 | 來源 ID | 原版 | 改編暫名 | 控制 | 秒數 | 派對初評 | 研究 |
+|---:|---|---|---|---|---:|---:|---|
 
 #### 其他待研究的新開發候選
 
@@ -358,7 +377,6 @@
 | 2018-078 | [Fiddler on the Hoof](https://www.mariowiki.com/Fiddler_on_the_Hoof) | 節奏 |
 | 2018-079 | [Clearing the Table](https://www.mariowiki.com/Clearing_the_Table) | 節奏 |
 | 2018-080 | [Baton and On](https://www.mariowiki.com/Baton_and_On) | 節奏 |
-| 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | 四人對戰 |
 | 2021-004 | [Crazy Cutters](https://www.mariowiki.com/Crazy_Cutters) | 四人對戰 |
 | 2021-005 | [Tipsy Tourney](https://www.mariowiki.com/Tipsy_Tourney) | 四人對戰 |
 | 2021-006 | [Face-Lift](https://www.mariowiki.com/Face-Lift) | 四人對戰 |
@@ -366,11 +384,9 @@
 | 2021-008 | [Cast Aways](https://www.mariowiki.com/Cast_Aways) | 四人對戰 |
 | 2021-012 | [Tread Carefully](https://www.mariowiki.com/Tread_Carefully) | 四人對戰 |
 | 2021-015 | [Mecha Marathon](https://www.mariowiki.com/Mecha_Marathon) | 四人對戰 |
-| 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | 四人對戰 |
 | 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
 | 2021-021 | [Ice-Rink Risk](https://www.mariowiki.com/Ice-Rink_Risk) | 四人對戰 |
 | 2021-022 | [Bounce 'n' Trounce](https://www.mariowiki.com/Bounce_'n'_Trounce) | 四人對戰 |
-| 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | 四人對戰 |
 | 2021-024 | [Mush Pit](https://www.mariowiki.com/Mush_Pit) | 四人對戰 |
 | 2021-026 | [Chip-Shot Challenge](https://www.mariowiki.com/Chip-Shot_Challenge) | 四人對戰 |
 | 2021-027 | [Rockin' Raceway](https://www.mariowiki.com/Rockin'_Raceway) | 四人對戰 |
@@ -380,13 +396,11 @@
 | 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |
 | 2021-036 | [Coney Island](https://www.mariowiki.com/Coney_Island) | 四人對戰 |
 | 2021-039 | [Later Skater](https://www.mariowiki.com/Later_Skater) | 四人對戰 |
-| 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | 四人對戰 |
 | 2021-042 | [What Goes Up...](https://www.mariowiki.com/What_Goes_Up...) | 四人對戰 |
 | 2021-043 | [Snow Whirled](https://www.mariowiki.com/Snow_Whirled) | 四人對戰 |
 | 2021-044 | [Dark 'n' Crispy](https://www.mariowiki.com/Dark_'n'_Crispy) | 四人對戰 |
 | 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
 | 2021-046 | [X-Ray Payday](https://www.mariowiki.com/X-Ray_Payday) | 四人對戰 |
-| 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | 四人對戰 |
 | 2021-048 | [The Final Countdown](https://www.mariowiki.com/The_Final_Countdown) | 四人對戰 |
 | 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | 四人對戰 |
 | 2021-051 | [Goomba Spotting](https://www.mariowiki.com/Goomba_Spotting) | 四人對戰 |
@@ -414,7 +428,6 @@
 | 2021-073 | [Handcar Havoc](https://www.mariowiki.com/Handcar_Havoc) | 二對二 |
 | 2021-074 | [Dungeon Dash](https://www.mariowiki.com/Dungeon_Dash) | 二對二 |
 | 2021-075 | [Speed Hockey](https://www.mariowiki.com/Speed_Hockey) | 二對二 |
-| 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | 二對二 |
 | 2021-078 | [Sky Pilots](https://www.mariowiki.com/Sky_Pilots) | 二對二 |
 | 2021-079 | [Etch 'n' Catch](https://www.mariowiki.com/Etch_'n'_Catch) | 二對二 |
 | 2021-080 | [Picking Panic](https://www.mariowiki.com/Picking_Panic) | 二對二 |
