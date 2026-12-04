@@ -1,5 +1,7 @@
 import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky } from '@/sdk/expansion-visual'
+import { enableVisualShadows, GameplayFraming } from '@/sdk/expansion-visual'
+import { buildWorldLayer, worldSky } from '@/sdk/expansion-world'
+import { worldForGame } from '@/sdk/expansion-world-designs'
 import { TowerSmashLogic, TOTAL_HITS } from './logic'
 import { buildTowerArena, updateTower } from './scene3d'
 
@@ -18,17 +20,20 @@ class TowerSmash implements MiniGame {
   private settleAt: number | null = null
   private introAt = 0
   private framing = new GameplayFraming()
-  private backdrop!: ReturnType<typeof buildVisualBackdrop>
+  private backdrop!: ReturnType<typeof buildWorldLayer>
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
     this.logic = new TowerSmashLogic(this.ctx.players.map(p => p.id), this.ctx.duration)
-    this.engine = new three.PartyThreeEngine(this.ctx.stage, { ...visualSky('workshop'), fogNear: 80, fogFar: 180, fov: 43 })
+    const world=worldForGame(this.ctx.gameId)!
+    this.engine = new three.PartyThreeEngine(this.ctx.stage, { ...worldSky(world), fogNear: 80, fogFar: 180, fov: 43 })
     this.arena = buildTowerArena(this.ctx.players)
     enableVisualShadows(this.arena.root)
-    this.backdrop = buildVisualBackdrop('workshop', this.arena.root, this.arena.camera, this.arena.look.clone())
-    this.engine.scene.add(this.arena.root, this.arena.podium.group, this.backdrop.root)
+    this.backdrop = buildWorldLayer(world)
+    this.engine.setScenery(this.backdrop)
+    this.engine.canvas.dataset.visualWorld=world.name
+    this.engine.scene.add(this.arena.root, this.arena.podium.group)
     this.particles = new three.ParticleSystem(this.ctx.random)
     this.engine.scene.add(this.particles.group)
     this.hud = this.ctx.createCanvas()
