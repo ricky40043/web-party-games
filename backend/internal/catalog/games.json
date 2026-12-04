@@ -2640,6 +2640,26 @@
       "mechanic": "依色牌及數字搶安全島、跳躍與重踏暈眩對手，其他島下沉，落水淘汰",
       "scaling": "2～8 人共享七座彩島，安全島可容納全部玩家",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "133-orchard-hive",
+      "number": 133,
+      "tier": "P0",
+      "name": "果園蜂巢陷阱",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 100,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輪流依1或2號方塊取果實，計算序列避免蜂巢；取得蜂巢淘汰",
+      "scaling": "2～8 人輪替、短回合自動取物、淘汰後重新配置",
+      "implementationStatus": "in-progress"
     }
   ]
 }
