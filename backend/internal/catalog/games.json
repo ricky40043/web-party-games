@@ -3120,6 +3120,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 157,
+      "gameId": "157-face-match",
+      "name": "搞怪表情複製賽",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "移動五個臉部特徵，對照範例，依位置誤差評分",
+      "scaling": "2～8人獨立同目標機器人表情",
+      "tier": "P1",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
