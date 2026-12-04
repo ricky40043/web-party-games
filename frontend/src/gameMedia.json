@@ -2390,5 +2390,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "174-paint-robots": {
+  "thumbnail": "🎨",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

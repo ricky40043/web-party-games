@@ -3460,6 +3460,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 174,
+      "gameId": "174-paint-robots",
+      "name": "彩彈機器人爭奪戰",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "兩隊固定舞台兩側，移動發射彩彈染色十一個目標，可重新染色，打中對手暈眩",
+      "scaling": "2～8人兩隊，同側分配移動區，射速依隊員數補正",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **173** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **174** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -168,7 +168,7 @@
 | 168 | `168-tunnel-racers` | 電光管道競速 | 競速 | 搖桿 | 60 | 沿圓形管壁旋轉，對準加速區、躲過八區中的電擊區，先抵達終點 | 2～8人各自管道同一關卡序列，先完賽勝 | 🚧 開發中 |
 | 173 | `173-belt-bounty` | 雙層輸送帶淘金 | 收集 | 搖桿 | 30 | 上下層輸送帶走位撿金幣與錢袋，障礙會推落，等待重新進場 | 2～8人，上層一人、下層多人，依人數增加下層長度及產幣量 | 🚧 開發中 |
 
-## P3：團隊、非對稱對戰、魔王及複合類（30/39）
+## P3：團隊、非對稱對戰、魔王及複合類（30/40）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -211,6 +211,7 @@
 | 170 | `170-wave-boat` | 浪潮跳躍攻防 | 非對稱 | 搖桿 | 30 | 單人跳船或空中重踏製造環形波浪，其他人跳過波浪及避免被推落 | 2～8人一對多，共用圓環；每道波只命中一次 | 🚧 開發中 |
 | 171 | `171-hill-boulders` | 山坡滾石攻防 | 非對稱 | 搖桿 | 30 | 單人山頂左右瞄準放滾石，多人向上攀登，被砸中滑退暈眩，任一人到頂隊伍勝 | 2～8人一對多共用坡面；滾石碰壁反彈 | 🚧 開發中 |
 | 172 | `172-wing-pilots` | 雙翼飛行接力賽 | 團隊 | 搖桿 | 60 | 操舵與上下交替揮翼分工，穿越彩圈加速，撞障礙後退，先到終點 | 2～8人分兩隊；單人隊搖桿與動作鍵同時操控 | 🚧 開發中 |
+| 174 | `174-paint-robots` | 彩彈機器人爭奪戰 | 團隊 | 搖桿 | 30 | 兩隊固定舞台兩側，移動發射彩彈染色十一個目標，可重新染色，打中對手暈眩 | 2～8人兩隊，同側分配移動區，射速依隊員數補正 | 🚧 開發中 |
 
 ## 擴充計畫：三版 292 個主要候選項目
 
@@ -277,7 +278,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **61** 筆新增模組映射；剩餘 **222** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **62** 筆新增模組映射；剩餘 **221** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -344,6 +345,7 @@
 | 2021-081 | [Eatsa Pizza](https://www.mariowiki.com/Eatsa_Pizza) | `153-pizza-feast` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-082 | [Puddle Paddle](https://www.mariowiki.com/Puddle_Paddle) | `165-raft-treasure` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-084 | [Revers-a-Bomb](https://www.mariowiki.com/Revers-a-Bomb) | `155-bomb-conveyor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2021-088 | [Paint Misbehavin'](https://www.mariowiki.com/Paint_Misbehavin') | `174-paint-robots` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-091 | [Vine with Me](https://www.mariowiki.com/Vine_with_Me) | `160-vine-swing` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-092 | [Motor Rooter](https://www.mariowiki.com/Motor_Rooter) | `168-tunnel-racers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-093 | [Mass Meteor](https://www.mariowiki.com/Mass_Meteor) | `163-asteroid-float` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -470,7 +472,6 @@
 | 2021-085 | [Burnstile](https://www.mariowiki.com/Burnstile) | 二對二 |
 | 2021-086 | [Rocky Road](https://www.mariowiki.com/Rocky_Road) | 二對二 |
 | 2021-087 | [Cashapult](https://www.mariowiki.com/Cashapult) | 二對二 |
-| 2021-088 | [Paint Misbehavin'](https://www.mariowiki.com/Paint_Misbehavin') | 二對二 |
 | 2021-089 | [Winner or Dinner](https://www.mariowiki.com/Winner_or_Dinner) | 二對二 |
 | 2021-090 | [Ticktock Hop](https://www.mariowiki.com/Ticktock_Hop) | 雙人決鬥 |
 | 2021-095 | [Beach Volley Folly](https://www.mariowiki.com/Beach_Volley_Folly) | 運動與益智 |
