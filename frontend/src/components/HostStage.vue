@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
-import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
+import { normalizeTimeScale } from '@/sdk/time-scale'
 import { audioSettings } from '@/sdk/audio'
 import { serverClock } from '@/sdk/clock'
 import { inputLatency } from '@/sdk/latency'
@@ -42,7 +42,8 @@ const toggleMute = () => audioSettings.toggleMute()
 const countdown = ref(0)
 let lastCountdownSpoken = -1
 const practiceResult = ref<any>(null)
-const stroopAnswerSeconds = ref<number>(DEFAULT_ANSWER_SECONDS)
+const timeScale = ref(1)
+watch(() => round.value?.index, () => { timeScale.value = 1 })
 
 let runtime: GameRuntime | null = null
 let createSeq = 0
@@ -75,7 +76,7 @@ async function ensureRuntime() {
       game: def,
       roundId,
       practice: r.practice,
-      options: r.gameId === '047-stroop-color' ? { answerSeconds: stroopAnswerSeconds.value } : undefined,
+      timeScale: normalizeTimeScale(r.timeScale),
       players: room.roster(),
       stage: stageEl.value,
       sendToPlayers: (state, targets) => socket.send('HOST_TO_PLAYERS', { roundId, targets: targets ?? [], state }),
@@ -170,7 +171,7 @@ onBeforeUnmount(() => {
   clearInterval(countdownTimer)
 })
 
-const begin = (practice: boolean) => socket.sendOrWarn('ROUND_BEGIN', { practice })
+const begin = (practice: boolean) => socket.sendOrWarn('ROUND_BEGIN', { practice, timeScale: normalizeTimeScale(timeScale.value) })
 const skip = () => socket.sendOrWarn('ROUND_ABORT', { roundId: round.value?.roundId ?? '' })
 const restart = () => socket.sendOrWarn('ROUND_ABORT', { roundId: round.value?.roundId ?? '', restart: true })
 const next = () => socket.sendOrWarn('NEXT_ROUND')
@@ -202,7 +203,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
       <!-- 頂部資訊列 -->
       <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3" data-testid="host-topbar">
         <div v-if="round" class="pointer-events-auto rounded-2xl bg-black/40 px-4 py-2 text-lg font-black">
-          {{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}<span v-if="round.practice" class="ml-2 text-party-300">試玩</span>
+          {{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}<span v-if="round.practice" class="ml-2 text-party-300">試玩</span><span v-if="inGame && normalizeTimeScale(round.timeScale) !== 1" data-testid="round-time-scale" class="ml-2 text-sm text-party-300">時間 ×{{ normalizeTimeScale(round.timeScale) }}</span>
         </div>
         <div class="pointer-events-auto flex items-center gap-2">
           <div class="relative flex items-center gap-1 rounded-xl bg-black/40 px-2 py-1">
@@ -244,7 +245,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :game="game"
         :intro="room.settings?.intro ?? true"
         :practice-default="room.settings?.practice ?? true"
-        v-model:answer-seconds="stroopAnswerSeconds"
+        v-model:time-scale="timeScale"
         :players="room.roster()"
         @begin="begin"
         @skip="skip"

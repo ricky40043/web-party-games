@@ -98,7 +98,7 @@ export class SynthAudio implements GameAudio {
   private unsub: () => void
   private timers = new Set<number>()
 
-  constructor() {
+  constructor(private readonly timeScale = 1) {
     this.unsub = audioSettings.subscribe(() => this.syncGain())
   }
 
@@ -226,7 +226,7 @@ export class SynthAudio implements GameAudio {
     this.bgmRunning = true
     this.bgmPaused = false
     if (this.bgmTimer !== null) return
-    const stepMs = Math.round((60 / this.bgmBpm / 2) * 1000)
+    const stepMs = Math.round((60 / this.bgmBpm / 2) * 1000 * this.timeScale)
     const playStep = () => {
       if (!this.bgmRunning || this.bgmPaused) return
       const idx = this.bgmStep % BGM_MELODY.length

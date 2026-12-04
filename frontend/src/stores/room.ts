@@ -23,6 +23,7 @@ export interface RoundView {
   phase: 'instructions' | 'countdown' | 'playing' | 'paused' | 'settled' | 'aborted'
   roster: string[] | null
   duration: number
+  timeScale?: number
   startsAt?: number
   endsAt?: number
   pausedAt?: number

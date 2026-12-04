@@ -2,6 +2,7 @@ import { SynthAudio } from './audio'
 import { serverClock } from './clock'
 import { inputLatency } from './latency'
 import { seededRandom } from './random'
+import { logicalSeconds, normalizeTimeScale, scaleTimestamp } from './time-scale'
 import type {
   Canvas2D,
   ControllerState,
@@ -20,6 +21,7 @@ export interface RuntimeOptions {
   game: ResolvedGame
   roundId: string
   practice: boolean
+  timeScale?: number
   options?: Readonly<Record<string, number>>
   players: RosterPlayer[]
   stage: HTMLElement
@@ -46,7 +48,8 @@ export class GameRuntime {
   private listeners: { target: EventTarget; type: string; fn: EventListener }[] = []
   private scheduled: { at: number; fn: () => void; id: number }[] = []
   private schedSeq = 0
-  private audio = new SynthAudio()
+  private audio: SynthAudio
+  private readonly timeScale: number
   private elapsed = 0
   private lastFrame = 0
   private loopId = 0
@@ -60,6 +63,10 @@ export class GameRuntime {
   private connected = new Set<string>()
 
   constructor(private opts: RuntimeOptions) {
+    this.timeScale = normalizeTimeScale(opts.timeScale)
+    this.audio = new SynthAudio(this.timeScale)
+    const origin = serverClock.now()
+    const logicalTimestamp = (ms: number) => this.timeScale === 1 ? ms : scaleTimestamp(ms, origin, this.timeScale)
     const raf = opts.raf ?? ((cb) => window.requestAnimationFrame(cb))
     const caf = opts.caf ?? ((id) => window.cancelAnimationFrame(id))
     this.raf = raf
@@ -73,6 +80,7 @@ export class GameRuntime {
       gameId: opts.game.gameId,
       roundId: opts.roundId,
       practice: opts.practice,
+      timeScale: this.timeScale,
       options: opts.options,
       players,
       stage: opts.stage,
@@ -82,10 +90,10 @@ export class GameRuntime {
       inputTime: (input) => {
         // 玩家時間經過時鐘校正；偏離伺服器收到時間超過 1 秒或在未來，代表時鐘不可信
         const t = input.timestamp
-        if (!Number.isFinite(t) || t > input.serverTs + 50 || input.serverTs - t > 1000) return input.serverTs
-        return t
+        const trusted = !Number.isFinite(t) || t > input.serverTs + 50 || input.serverTs - t > 1000 ? input.serverTs : t
+        return logicalTimestamp(trusted)
       },
-      now: () => serverClock.now(),
+      now: () => logicalTimestamp(serverClock.now()),
       gameTime: () => self.elapsed,
       createCanvas: () => self.createCanvas(),
       sendToPlayers: (state, targets) => opts.sendToPlayers(state, targets),
@@ -100,14 +108,14 @@ export class GameRuntime {
         const id = window.setTimeout(() => {
           self.timeouts.delete(id)
           if (!self.destroyed) fn()
-        }, ms)
+        }, ms * self.timeScale)
         self.timeouts.add(id)
         return id
       },
       setInterval: (fn, ms) => {
         const id = window.setInterval(() => {
           if (!self.destroyed) fn()
-        }, ms)
+        }, ms * self.timeScale)
         self.intervals.add(id)
         return id
       },
@@ -137,6 +145,7 @@ export class GameRuntime {
     const canvas = document.createElement('canvas')
     canvas.width = STAGE_W
     canvas.height = STAGE_H
+    canvas.dataset.gameTimeScale = String(this.timeScale)
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'
     this.opts.stage.appendChild(canvas)
     const g = canvas.getContext('2d') as CanvasRenderingContext2D
@@ -180,6 +189,7 @@ export class GameRuntime {
   /** 推進一格（測試可以直接呼叫） */
   step(dt: number) {
     if (this.destroyed || this.paused || !this.started) return
+    dt = logicalSeconds(dt, this.timeScale)
     this.elapsed += dt
     if (this.scheduled.length) {
       const due = this.scheduled.filter((s) => s.at <= this.elapsed)

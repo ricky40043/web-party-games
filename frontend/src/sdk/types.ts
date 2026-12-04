@@ -140,6 +140,8 @@ export interface GameContext {
   readonly gameId: string
   readonly roundId: string
   readonly practice: boolean
+  /** Real seconds per logical gameplay second; defaults to 1. */
+  readonly timeScale?: number
   readonly options?: Readonly<Record<string, number>>
   readonly players: RosterPlayer[]
   readonly stage: HTMLElement
@@ -147,9 +149,9 @@ export interface GameContext {
   readonly random: () => number
   /** 依 id 取玩家 */
   player(id: string): RosterPlayer | undefined
-  /** 輸入發生的時間（伺服器時鐘 ms）；用戶端時間不可信時退回 serverTs */
+  /** 輸入發生的時間（遊戲倍率校正的 ms）；原始時間不可信時退回 serverTs 再轉換 */
   inputTime(input: PlayerInput): number
-  /** 伺服器時鐘的現在（ms） */
+  /** 倍率校正的時鐘（ms）；暫停仍走時，供遊戲既有補償邏輯使用 */
   now(): number
   /** 遊戲時間（秒，暫停不前進） */
   gameTime(): number
