@@ -1999,6 +1999,46 @@
       "reason": "比較場上兩群物件數量，選出較多的一方；原版門後收幣及三選項是流程／題型差異，沿用既有比較數量模組。",
       "url": "https://www.mariowiki.com/Which_Door_Has_More%3F",
       "verification": "原版圖鑑規則＋現有目錄／邏輯核心比對；完整原版影片與實機差異驗收仍待完成"
+    },
+    {
+      "sourceId": "2024-021",
+      "gameId": "001-mash-sprint",
+      "decision": "reuse-existing",
+      "reason": "原版高速揮動穿越隧道，先達終點；001連打累積進度、先抵達勝。主規則重用，原版揮動及隧道視覺仍需另行配置，不增加選單。",
+      "url": "https://www.mariowiki.com/Pickax_Dash",
+      "verification": "本次比對原版文字與既有logic.ts；列為重用決策而非原版完整實作，配置差異及實機驗收待完成"
+    },
+    {
+      "sourceId": "2024-012",
+      "gameId": "001-mash-sprint",
+      "decision": "reuse-existing",
+      "reason": "原版10秒連打累計數量；001連打步數及100步終點。輸入與速度競賽核心相同，原版固定時限無步數上限需配置，非已完整復刻。",
+      "url": "https://www.mariowiki.com/Domination",
+      "verification": "本次比對原版文字與既有logic.ts；列為重用決策而非原版完整實作，配置差異及實機驗收待完成"
+    },
+    {
+      "sourceId": "2024-018",
+      "gameId": "041-twist-sort",
+      "decision": "reuse-existing",
+      "reason": "原版傾斜同步平台分流兩類下落物；041傾斜漏斗分流三類，落地計正誤。兩類配置、平台數及扣分差異待調整，重用分類核心。",
+      "url": "https://www.mariowiki.com/Twist_and_Sort",
+      "verification": "本次比對原版文字與既有logic.ts；列為重用決策而非原版完整實作，配置差異及實機驗收待完成"
+    },
+    {
+      "sourceId": "2021-030",
+      "gameId": "042-line-draw",
+      "decision": "reuse-existing",
+      "reason": "原版依長曲線貼合精度，042觸控描線取樣算形狀距離；原版開放長路徑、固定尺度和低分平局待配置。重用描線評分核心。",
+      "url": "https://www.mariowiki.com/Trace_Race",
+      "verification": "本次比對原版文字與既有logic.ts；列為重用決策而非原版完整實作，配置差異及實機驗收待完成"
+    },
+    {
+      "sourceId": "2024-015",
+      "gameId": "039-tilt-golf",
+      "decision": "reuse-existing",
+      "reason": "原版傾斜使球滾入三洞並可甩動跳躍；039已有三洞、坡道、障礙與傾斜物理。原版跳躍及總時間排名須配置，不重做同核心。",
+      "url": "https://www.mariowiki.com/Tilt-a-Golf",
+      "verification": "本次比對原版文字與既有logic.ts；列為重用決策而非原版完整實作，配置差異及實機驗收待完成"
     }
   ],
   "reviewHolds": [
@@ -3398,6 +3438,86 @@
       "gameId": "285-pulse-ring-duel",
       "status": "in-progress",
       "research": "docs/game-research/2024-008.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-007",
+      "gameId": "286-lava-block-path",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-007.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-022",
+      "gameId": "287-key-gate-memory",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-022.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-032",
+      "gameId": "288-spike-drop-ship",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-032.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-039",
+      "gameId": "289-carousel-claw",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-039.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-051",
+      "gameId": "290-axis-track-race",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-051.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-088",
+      "gameId": "291-fireball-rows",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-088.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-080",
+      "gameId": "292-multiball-bricks",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-080.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-044",
+      "gameId": "293-equal-slice",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-044.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-052",
+      "gameId": "294-cog-secret-turn",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-052.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2024-038",
+      "gameId": "295-waterway-scooters",
+      "status": "in-progress",
+      "research": "docs/game-research/2024-038.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
     }

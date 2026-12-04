@@ -5700,6 +5700,206 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 286,
+      "gameId": "286-lava-block-path",
+      "name": "熔岩拼橋選塊",
+      "controllerType": "joystick",
+      "duration": 70,
+      "mechanic": "七輪10秒，四塊各有入口、出口及長度；左右選塊，確認後不可改，衝突或入口不符不前進。先跨越12格勝。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 287,
+      "gameId": "287-key-gate-memory",
+      "name": "古堡鑰匙推理",
+      "controllerType": "joystick",
+      "duration": 90,
+      "mechanic": "門數=玩家數-1，鑰匙數=門數+2，公開失敗組合；每人6秒輪流選鑰匙、選門、確認；配對正確取得名次，先逃出勝。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 288,
+      "gameId": "288-spike-drop-ship",
+      "name": "旋翼尖板空降",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人搖桿控制角度，按鍵投長短交替尖板，0.75秒預警，落地後形成障礙；逃生方碰尖刺淘汰，躲避至30秒勝。",
+      "scaling": "1對1～7，非對稱能力與分數正規化",
+      "tier": "P3",
+      "category": "玩家攻防、碰撞與追捕",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 289,
+      "gameId": "289-carousel-claw",
+      "name": "旋轉膠囊抓取",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "環形旋轉盤固定玩家槽與六個干擾物；攻方選半徑，按鍵延遲0.45秒落爪，逃生方短暫跳起規避；全員捕獲攻方勝。",
+      "scaling": "1對1～7，非對稱能力與分數正規化",
+      "tier": "P3",
+      "category": "玩家攻防、碰撞與追捕",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 290,
+      "gameId": "290-axis-track-race",
+      "name": "雙軸機車障礙賽",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "兩隊同一折線賽道，按順序通過8個檢查點，離路不前進；移動障礙撞到暈眩；單人隊雙軸、多人平均分工。",
+      "scaling": "2～8人平衡分隊、單人隊合併職責",
+      "tier": "P3",
+      "category": "競速與闖關",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 291,
+      "gameId": "291-fireball-rows",
+      "name": "三列火球跳躍",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "固定三條橋、分配站位，兩端發射大小火球，對向碰撞消失，按鍵跳過；速度隨時間提升。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "生存與障礙閃避",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 292,
+      "gameId": "292-multiball-bricks",
+      "name": "多球磚塊反彈",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "各人獨立磚陣，左右移動擋板；普通磚1分、金磚3分、藍磚增球，紅球穿透；清空重建，掉光延遲重生。",
+      "scaling": "2～8人共享場地或平行同題",
+      "tier": "P1",
+      "category": "精準操控與瞄準",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 293,
+      "gameId": "293-equal-slice",
+      "name": "雙人等面積切割",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "三輪10秒，兩端左右移動，依原創格狀食材取樣計算直線兩側面積；每輪較接近一半的隊伍1分，平手皆1分。",
+      "scaling": "2～8人平衡分隊、單人隊合併職責",
+      "tier": "P3",
+      "category": "精準操控與瞄準",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 294,
+      "gameId": "294-cog-secret-turn",
+      "name": "齒輪密選轉盤",
+      "controllerType": "joystick",
+      "duration": 70,
+      "mechanic": "七輪10秒，兩隊各兩個邏輯席位，秘密選擇是否旋轉，每席90度；結算對應隊伍兩個方向的獎勵，炸彈扣1，單人隊一次控制兩席。",
+      "scaling": "2～8人平衡分隊、單人隊合併職責",
+      "tier": "P3",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 295,
+      "gameId": "295-waterway-scooters",
+      "name": "河道重艇金幣競爭",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "33枚金幣沿自動前進河道出現；大型艇碰撞推開小艇，小艇較靈活；窄道出界延遲2秒回場；單人與多人平均分比較。",
+      "scaling": "1對1～7，非對稱能力與分數正規化",
+      "tier": "P3",
+      "category": "收集、搶奪與搬運",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

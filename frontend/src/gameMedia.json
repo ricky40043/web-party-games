@@ -4573,5 +4573,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "286-lava-block-path": {
+  "thumbnail": "🧩",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "287-key-gate-memory": {
+  "thumbnail": "🔑",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "288-spike-drop-ship": {
+  "thumbnail": "🛸",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "289-carousel-claw": {
+  "thumbnail": "🕹️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "290-axis-track-race": {
+  "thumbnail": "🚕",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "291-fireball-rows": {
+  "thumbnail": "🔥",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "292-multiball-bricks": {
+  "thumbnail": "🧱",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "293-equal-slice": {
+  "thumbnail": "🥩",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "294-cog-secret-turn": {
+  "thumbnail": "⚙️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "295-waterway-scooters": {
+  "thumbnail": "🌊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
