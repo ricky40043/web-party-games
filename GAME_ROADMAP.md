@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **146** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **147** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -94,7 +94,7 @@
 | 145 | `145-berry-bakery` | 草莓蛋糕工廠 | 按鍵 | 單鍵 | 30 | 兩隊各自抓取、放置蛋糕底與草莓，按順序組裝，錯放廢品，傳送帶加速 | 2～8人紅藍分組，角色輪替、每角色共用取放機會 | 🚧 開發中 |
 | 146 | `146-windup-flight` | 發條飛行競賽 | 按鍵 | 多鍵 | 22 | 雙鍵配對快速蓄力10秒，原創機械飛行器隨蓄力滑翔，落地最遠勝 | 2～8人平行等長飛行跑道 | 🚧 開發中 |
 
-## P1：觸控、傾斜、益智類（22/22）
+## P1：觸控、傾斜、益智類（22/23）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -120,6 +120,7 @@
 | 056 | `056-slide-puzzle` | 滑塊快拼 | 益智 | 觸控板 | 60 | 滑動方塊還原圖片 | 同題同時作答 | ✅ 完成 |
 | 057 | `057-constellation` | 星座連線 | 觸控 | 觸控板 | 65 | 依序點擊星星連出指定星座 | 同題同時作答 | ✅ 完成 |
 | 058 | `058-price-guess` | 價格猜猜 | 益智 | 觸控板 | 100 | 拖動滑桿猜商品價格，最接近者勝 | 同題同時作答 | ✅ 完成 |
+| 147 | `147-shelf-memory` | 玩具歸位記憶賽 | 益智 | 多鍵 | 36 | 記憶10件物品位置，抓放五件散落物品，遮簾防抄，正確位置最多勝 | 2～8人獨立同題置物架 | 🚧 開發中 |
 
 ## P2：角色移動、競速、碰撞及生存類（24/24）
 
@@ -250,7 +251,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **34** 筆新增模組映射；剩餘 **249** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **35** 筆新增模組映射；剩餘 **248** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -288,6 +289,7 @@
 | 2021-019 | [Honeycomb Havoc](https://www.mariowiki.com/Honeycomb_Havoc) | `133-orchard-hive` 開發中，待實機驗收 |
 | 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | `142-rain-garden` 開發中，待實機驗收、原版影片待查證 |
 | 2021-025 | [Cheep Cheep Chase](https://www.mariowiki.com/Cheep_Cheep_Chase) | `139-fish-escape` 開發中，待實機驗收 |
+| 2021-028 | [Messy Memory](https://www.mariowiki.com/Messy_Memory) | `147-shelf-memory` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-034 | [Leaf Leap](https://www.mariowiki.com/Leaf_Leap) | `131-leaf-climb` 開發中，待實機驗收 |
 | 2021-037 | [Bill Blasters](https://www.mariowiki.com/Bill_Blasters) | `137-spinner-blasters` 開發中，待實機驗收 |
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
@@ -391,7 +393,6 @@
 | 2021-024 | [Mush Pit](https://www.mariowiki.com/Mush_Pit) | 四人對戰 |
 | 2021-026 | [Chip-Shot Challenge](https://www.mariowiki.com/Chip-Shot_Challenge) | 四人對戰 |
 | 2021-027 | [Rockin' Raceway](https://www.mariowiki.com/Rockin'_Raceway) | 四人對戰 |
-| 2021-028 | [Messy Memory](https://www.mariowiki.com/Messy_Memory) | 四人對戰 |
 | 2021-029 | [Parasol Plummet](https://www.mariowiki.com/Parasol_Plummet) | 四人對戰 |
 | 2021-030 | [Trace Race](https://www.mariowiki.com/Trace_Race) | 四人對戰 |
 | 2021-032 | [Paths of Peril](https://www.mariowiki.com/Paths_of_Peril) | 四人對戰 |

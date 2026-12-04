@@ -2920,6 +2920,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "147-shelf-memory",
+      "number": 147,
+      "name": "玩具歸位記憶賽",
+      "category": "益智",
+      "controllerType": "multi-button",
+      "duration": 36,
+      "tier": "P1",
+      "mechanic": "記憶10件物品位置，抓放五件散落物品，遮簾防抄，正確位置最多勝",
+      "scaling": "2～8人獨立同題置物架",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
