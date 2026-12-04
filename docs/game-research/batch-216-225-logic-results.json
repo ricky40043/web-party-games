@@ -1,5 +1,5 @@
 {
-  "method": "同源 TS 邏輯移除標註後執行 JS 斷言，非完整 Vitest 或 build",
+  "method": "讀回提交後TS邏輯移除型別後執行JS斷言，非 Vitest 或 build",
   "results": [
     {
       "id": "216-lens-focus",
@@ -180,8 +180,7 @@
       "cases": [
         {
           "case": "core",
-          "pass": false,
-          "error": "Error: expected 0 to be 1"
+          "pass": true
         },
         {
           "case": "2 players",
@@ -230,6 +229,10 @@
         },
         {
           "case": "invalid/disconnect",
+          "pass": true
+        },
+        {
+          "case": "500 seeds / 2500 boards exactly two matches",
           "pass": true
         }
       ]
