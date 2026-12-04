@@ -2472,6 +2472,14 @@
       "research": "docs/game-research/2021-067.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-059",
+      "gameId": "170-wave-boat",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-059.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

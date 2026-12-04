@@ -3380,6 +3380,26 @@
       "playStyle": "asym",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 170,
+      "gameId": "170-wave-boat",
+      "name": "浪潮跳躍攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人跳船或空中重踏製造環形波浪，其他人跳過波浪及避免被推落",
+      "scaling": "2～8人一對多，共用圓環；每道波只命中一次",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "asym",
+        "practice"
+      ],
+      "playStyle": "asym",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

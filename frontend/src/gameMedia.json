@@ -2358,5 +2358,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "170-wave-boat": {
+  "thumbnail": "🌊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
