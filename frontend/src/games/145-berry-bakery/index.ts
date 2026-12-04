@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
-import {ExpansionRound,box,ball,mesh,mat,cylinder} from '@/sdk/expansion-round'
+import {ExpansionRound,box,ball,cylinder} from '@/sdk/expansion-round'
 import {makeTeams} from '@/sdk/teams'
 import {BakeryLogic,beltPhase,ingredientReady,type Ingredient} from './logic'
 type Rig={root:THREE.Group;base:THREE.Group;cake:THREE.Group;trays:Record<Ingredient,THREE.Group[]>}

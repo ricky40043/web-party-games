@@ -1,0 +1,3 @@
+import {roundOver,sleep,botJoystick,type Bot} from '../helpers'
+const bot:Bot=async(page,i,host)=>{const stick=await botJoystick(page),c=host.locator('canvas[data-render-engine="webgl"]').first();try{while(!(await roundOver(page))){const raw=await c.getAttribute('data-preview-ice-laps',{timeout:500}).catch(()=>null);if(raw){const d=JSON.parse(raw) as {players:{radius:number;radial:number;finishAt:number|null}[]},p=d.players[i];if(p&&p.finishAt===null){const target=3.65+i*.12,x=Math.max(-.65,Math.min(.65,(target-p.radius)*.8-p.radial*.3));await stick.move(x,-.9)}}await sleep(110+i*5)}}finally{await stick.release()}}
+export default bot

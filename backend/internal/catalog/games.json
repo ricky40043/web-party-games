@@ -3100,6 +3100,206 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 156,
+      "gameId": "156-treasure-cast",
+      "name": "海上拋繩淘寶",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "選擇三列、拋繩捕捉漂浮寶物，連打收回才得分",
+      "scaling": "2～8人共用漂浮寶物與獨立拋繩位置",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 157,
+      "gameId": "157-face-match",
+      "name": "搞怪表情複製賽",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "移動五個臉部特徵，對照範例，依位置誤差評分",
+      "scaling": "2～8人獨立同目標機器人表情",
+      "tier": "P1",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 158,
+      "gameId": "158-canyon-paths",
+      "name": "峽谷窄橋競走",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "實時走過兩處岔路窄橋，跌落回檢查點，先到終點勝",
+      "scaling": "2～8人獨立同題峽谷橋",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 159,
+      "gameId": "159-night-dragon",
+      "name": "暗夜火龍求生",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "暗場躲避不可見火龍、直線衝撞、扇形噴火及平台落坑",
+      "scaling": "2～8人共用圓形暗場，依人數調整半徑",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 160,
+      "gameId": "160-vine-swing",
+      "name": "叢林藤蔓飛躍",
+      "controllerType": "single-button",
+      "duration": 45,
+      "mechanic": "觀察藤蔓擺盪相位，跳往下一藤蔓，精準跳躍可跨越，失敗退回",
+      "scaling": "2～8人相同10段藤蔓獨立路線",
+      "tier": "P0",
+      "category": "按鍵",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 161,
+      "gameId": "161-rotating-bridges",
+      "name": "旋轉橋迷陣",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "在兩列八關橋網中等待旋轉台方向對齊，藍全轉紅往返，先完成勝",
+      "scaling": "2～8人相同旋轉橋網與時鐘",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 162,
+      "gameId": "162-ice-laps",
+      "name": "冰上五圈競速",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "搖桿上推加速、左右轉向調整冰環半徑、冰面慣性及撞壁減速，五圈完賽",
+      "scaling": "2～8人相同冰環與獨立進度",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 163,
+      "gameId": "163-asteroid-float",
+      "name": "太空隕石漂流",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "二維慣性漂浮閃躲小行星，撞擊暈眩並推開隕石，抵達終點環勝",
+      "scaling": "2～8人同初始障礙與獨立碰撞狀態",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 164,
+      "gameId": "164-cherry-relay",
+      "name": "盪繩櫻桃接力",
+      "controllerType": "single-button",
+      "duration": 30,
+      "mechanic": "抓取、拋傳、接住、放籃四階段，櫻桃大小改變接力時機，共用角色輪替",
+      "scaling": "2～8人紅藍隊，輪換接力角色，單人隊自行接力",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 165,
+      "gameId": "165-raft-treasure",
+      "name": "雙槳木筏淘金",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "兩隊共同操縱木筏，搖桿合力、連打划槳，追逐落水金幣袋並躲槌子",
+      "scaling": "2～8人共用水域，兩隊平均輸入及每人動力依隊員數補正",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

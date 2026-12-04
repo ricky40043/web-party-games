@@ -2246,5 +2246,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "156-treasure-cast": {
+  "thumbnail": "🎣",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "157-face-match": {
+  "thumbnail": "🤪",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "158-canyon-paths": {
+  "thumbnail": "🌉",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "159-night-dragon": {
+  "thumbnail": "🐉",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "160-vine-swing": {
+  "thumbnail": "🌿",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "161-rotating-bridges": {
+  "thumbnail": "🔄",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "162-ice-laps": {
+  "thumbnail": "⛸️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "163-asteroid-float": {
+  "thumbnail": "☄️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "164-cherry-relay": {
+  "thumbnail": "🍒",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "165-raft-treasure": {
+  "thumbnail": "🛶",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

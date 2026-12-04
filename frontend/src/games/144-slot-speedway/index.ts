@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
-import {ExpansionRound,box,mesh,mat,cylinder,ball} from '@/sdk/expansion-round'
+import {ExpansionRound,box,cylinder,ball} from '@/sdk/expansion-round'
 import {SpeedwayLogic,LAP,LAPS,SAFE} from './logic'
 // Each visible lane has a different radius but an identical logical distance and curve sector.
 function pose(distance:number,lane:number){const t=distance/LAP*Math.PI*2,a=8.6+lane*.65,b=4.9+lane*.65;return {x:a*Math.sin(t),z:b*Math.cos(t),angle:Math.atan2(a*Math.cos(t),-b*Math.sin(t))}}
