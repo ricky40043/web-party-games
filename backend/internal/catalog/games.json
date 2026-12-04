@@ -2900,6 +2900,26 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "146-windup-flight",
+      "number": 146,
+      "name": "發條飛行競賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "duration": 22,
+      "tier": "P0",
+      "mechanic": "雙鍵配對快速蓄力10秒，原創機械飛行器隨蓄力滑翔，落地最遠勝",
+      "scaling": "2～8人平行等長飛行跑道",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

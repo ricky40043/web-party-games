@@ -2280,6 +2280,14 @@
       "status": "in-progress",
       "research": "docs/game-research/2021-077.md",
       "videoVerification": "pending"
+    },
+    {
+      "sourceId": "2021-015",
+      "gameId": "146-windup-flight",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-015.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

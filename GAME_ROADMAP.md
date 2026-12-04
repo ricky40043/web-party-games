@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **145** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **146** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/69）
+## P0：簡單按鍵、體感、節奏類（36/70）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -92,6 +92,7 @@
 | 143 | `143-critter-traps` | 一鍵落籠搶捕賽 | 按鍵 | 單鍵 | 30 | 三輪各一次落籠，計算動物移動路線，捕獲普通1分、金色3分 | 2～8人共享場地，固定籠位置及動物數量依人數配置 | 🚧 開發中 |
 | 144 | `144-slot-speedway` | 軌道飛車四圈賽 | 按鍵 | 搖桿 | 60 | 固定車槽，搖桿幅值控制油門，彎道超速打滑，落後一圈淘汰，先完賽勝 | 2～8條平行軌道，統一等效圈長 | 🚧 開發中 |
 | 145 | `145-berry-bakery` | 草莓蛋糕工廠 | 按鍵 | 單鍵 | 30 | 兩隊各自抓取、放置蛋糕底與草莓，按順序組裝，錯放廢品，傳送帶加速 | 2～8人紅藍分組，角色輪替、每角色共用取放機會 | 🚧 開發中 |
+| 146 | `146-windup-flight` | 發條飛行競賽 | 按鍵 | 多鍵 | 22 | 雙鍵配對快速蓄力10秒，原創機械飛行器隨蓄力滑翔，落地最遠勝 | 2～8人平行等長飛行跑道 | 🚧 開發中 |
 
 ## P1：觸控、傾斜、益智類（22/22）
 
@@ -249,7 +250,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **33** 筆新增模組映射；剩餘 **250** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **34** 筆新增模組映射；剩餘 **249** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -282,6 +283,7 @@
 | 2021-009 | [Dizzy Dancing](https://www.mariowiki.com/Dizzy_Dancing) | `135-dizzy-notes` 開發中，待實機驗收 |
 | 2021-013 | [Bumper Balloon Cars](https://www.mariowiki.com/Bumper_Balloon_Cars) | `134-balloon-buggies` 開發中，待實機驗收 |
 | 2021-014 | [Sneak 'n' Snore](https://www.mariowiki.com/Sneak_'n'_Snore) | `136-sleepy-guard` 開發中，待實機驗收 |
+| 2021-015 | [Mecha Marathon](https://www.mariowiki.com/Mecha_Marathon) | `146-windup-flight` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-016 | [Slot-Car Derby](https://www.mariowiki.com/Slot-Car_Derby) | `144-slot-speedway` 開發中，待實機驗收、原版影片待查證 |
 | 2021-019 | [Honeycomb Havoc](https://www.mariowiki.com/Honeycomb_Havoc) | `133-orchard-hive` 開發中，待實機驗收 |
 | 2021-023 | [Storm Chasers](https://www.mariowiki.com/Storm_Chasers) | `142-rain-garden` 開發中，待實機驗收、原版影片待查證 |
@@ -383,7 +385,6 @@
 | 2021-007 | [Hammer Drop](https://www.mariowiki.com/Hammer_Drop) | 四人對戰 |
 | 2021-008 | [Cast Aways](https://www.mariowiki.com/Cast_Aways) | 四人對戰 |
 | 2021-012 | [Tread Carefully](https://www.mariowiki.com/Tread_Carefully) | 四人對戰 |
-| 2021-015 | [Mecha Marathon](https://www.mariowiki.com/Mecha_Marathon) | 四人對戰 |
 | 2021-018 | [Roll Call](https://www.mariowiki.com/Roll_Call) | 四人對戰 |
 | 2021-021 | [Ice-Rink Risk](https://www.mariowiki.com/Ice-Rink_Risk) | 四人對戰 |
 | 2021-022 | [Bounce 'n' Trounce](https://www.mariowiki.com/Bounce_'n'_Trounce) | 四人對戰 |

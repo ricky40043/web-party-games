@@ -2166,5 +2166,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "146-windup-flight": {
+  "thumbnail": "🛩️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
