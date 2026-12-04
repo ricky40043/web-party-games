@@ -2226,6 +2226,12 @@
       "gameId": "137-spinner-blasters",
       "status": "in-progress",
       "research": "docs/game-research/2021-037.md"
+    },
+    {
+      "sourceId": "2021-040",
+      "gameId": "138-mail-mayhem",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-040.md"
     }
   ]
 }

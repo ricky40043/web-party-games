@@ -2740,6 +2740,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "138-mail-mayhem",
+      "number": 138,
+      "name": "郵差搶信大作戰",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "競爭拾取落地信件，每次帶一封交給移動中的郵差才計分，普通信1分、粉色信3分",
+      "scaling": "2～8 人共享廣場，普通信數依人數調整，兩封高分信",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
