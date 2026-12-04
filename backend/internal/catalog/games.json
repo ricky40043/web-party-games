@@ -3500,6 +3500,206 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 176,
+      "gameId": "176-barrel-rally",
+      "name": "滾桶草地競速",
+      "controllerType": "joystick",
+      "duration": 40,
+      "mechanic": "向上推搖桿滾動木桶；左右移動避開泥地及草叢；踩過綠藍箭頭加速帶可加速，最先到終點獲勝",
+      "scaling": "保留原版路面減速與加速帶，2～8人共用寬道",
+      "tier": "P2",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 177,
+      "gameId": "177-magnet-haul",
+      "name": "磁力飛船搬運賽",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "移動到金屬球附近按吸取，空中靠近磁鐵的球自動吸附；銀球1分、金球3分；搬回玩家顏色基地才能計分，負重會減速",
+      "scaling": "共用礦場及個人基地，球數依玩家數增加",
+      "tier": "P2",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 178,
+      "gameId": "178-pancake-pile",
+      "name": "鬆餅疊疊搶食",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "靠近鬆餅按搶取，只有沒有被上層鬆餅遮住的才能拿；星形糖霜3分、普通1分；桌面清空或時間到，最多分者勝",
+      "scaling": "共用餐桌，每疊三層；疊盤隨人數增加",
+      "tier": "P2",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 179,
+      "gameId": "179-nesting-shuffle",
+      "name": "套娃追蹤王",
+      "controllerType": "joystick",
+      "duration": 25,
+      "mechanic": "先觀察哪個套娃內部層數最多，再追蹤五個外觀相同的套娃換位；15秒後用左右搖桿選位置並確認；答對且越快得分越高",
+      "scaling": "五個選項供2～8人獨立作答，沒有選項互斥",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 180,
+      "gameId": "180-grid-charge",
+      "name": "球場衝鋒閃避",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "看球場黃色預警帶，移動避開即將衝過整列的機器人；每人3命，衝鋒命中扣1命；三次出局，存活者並列勝",
+      "scaling": "2～8人共用球場；後半段橫縱多列預警",
+      "tier": "P2",
+      "category": "生存",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 181,
+      "gameId": "181-fountain-duel",
+      "name": "噴泉水槍擂台",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "移動時決定朝向，按動作鍵朝前噴水，將對手推下圓形平台；水槍五發，耗盡按動作鍵補滿；30秒存活者並列勝",
+      "scaling": "2～8人共享擂台；有方向、射程、彈藥及水柱推力",
+      "tier": "P2",
+      "category": "生存",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 182,
+      "gameId": "182-heart-compass",
+      "name": "愛心方向反應賽",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "十輪找出四方向的愛心；推搖桿選方向，再按確認；依正確答題速度得5、3、2、1分；答錯或逾時零分",
+      "scaling": "2～8人獨立作答；主畫面和手機同時顯示圖案",
+      "tier": "P2",
+      "category": "反應",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 183,
+      "gameId": "183-fish-feeder",
+      "name": "機械魚投球秀",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "搖桿向下選低魚嘴、向上選高魚嘴；按投球，球有飛行時間；魚嘴開啟命中1分、金色發光開口3分、關閉0分，30秒最多分獲勝",
+      "scaling": "各自雙魚嘴場地，共用開口節奏與投球飛行時間",
+      "tier": "P2",
+      "category": "反應",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 184,
+      "gameId": "184-land-grab",
+      "name": "地塊大小搶先選",
+      "controllerType": "joystick",
+      "duration": 50,
+      "mechanic": "五輪、每輪10秒，觀察不同大小的地塊，移動到想要的地塊按佔領；已被佔領的地塊不能再選；每人每輪限一次，依面積排名計分",
+      "scaling": "2～8人每輪生成相同人數的地塊，先選者獨占",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 185,
+      "gameId": "185-metal-scout",
+      "name": "沙灘探金冒險",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "移動找金屬探測訊號，訊號越強越靠近埋藏物；接近後按挖掘；金幣依價值加分、陷阱扣3分（最低0）；挖過位置不能重挖",
+      "scaling": "2～8人共享沙灘，依人數增加埋藏點；手機顯示訊號",
+      "tier": "P2",
+      "category": "收集",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

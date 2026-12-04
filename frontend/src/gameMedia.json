@@ -2406,5 +2406,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "176-barrel-rally": {
+  "thumbnail": "🛢️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "177-magnet-haul": {
+  "thumbnail": "🧲",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "178-pancake-pile": {
+  "thumbnail": "🥞",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "179-nesting-shuffle": {
+  "thumbnail": "🪆",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "180-grid-charge": {
+  "thumbnail": "🏟️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "181-fountain-duel": {
+  "thumbnail": "💦",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "182-heart-compass": {
+  "thumbnail": "💗",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "183-fish-feeder": {
+  "thumbnail": "🐟",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "184-land-grab": {
+  "thumbnail": "🧩",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "185-metal-scout": {
+  "thumbnail": "🏖️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

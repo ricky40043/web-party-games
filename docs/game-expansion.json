@@ -2520,6 +2520,86 @@
       "research": "docs/game-research/2021-087.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-005",
+      "gameId": "176-barrel-rally",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-005.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-006",
+      "gameId": "177-magnet-haul",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-006.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-009",
+      "gameId": "178-pancake-pile",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-009.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-010",
+      "gameId": "179-nesting-shuffle",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-010.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-012",
+      "gameId": "180-grid-charge",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-012.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-015",
+      "gameId": "181-fountain-duel",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-015.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-016",
+      "gameId": "182-heart-compass",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-016.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-022",
+      "gameId": "183-fish-feeder",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-022.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-023",
+      "gameId": "184-land-grab",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-023.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-026",
+      "gameId": "185-metal-scout",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-026.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

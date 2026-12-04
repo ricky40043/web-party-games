@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **175** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **185** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -98,7 +98,7 @@
 | 152 | `152-xray-boxes` | X 光開箱淘金 | 按鍵 | 單鍵 | 30 | 記住三箱前的X光內容，選擇開箱；幣1／5分，拳套與炸彈暈眩跳過箱子 | 2～8人等序列獨立輸送帶 | 🚧 開發中 |
 | 160 | `160-vine-swing` | 叢林藤蔓飛躍 | 按鍵 | 單鍵 | 45 | 觀察藤蔓擺盪相位，跳往下一藤蔓，精準跳躍可跨越，失敗退回 | 2～8人相同10段藤蔓獨立路線 | 🚧 開發中 |
 
-## P1：觸控、傾斜、益智類（22/24）
+## P1：觸控、傾斜、益智類（22/26）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -126,8 +126,10 @@
 | 058 | `058-price-guess` | 價格猜猜 | 益智 | 觸控板 | 100 | 拖動滑桿猜商品價格，最接近者勝 | 同題同時作答 | ✅ 完成 |
 | 147 | `147-shelf-memory` | 玩具歸位記憶賽 | 益智 | 多鍵 | 36 | 記憶10件物品位置，抓放五件散落物品，遮簾防抄，正確位置最多勝 | 2～8人獨立同題置物架 | 🚧 開發中 |
 | 157 | `157-face-match` | 搞怪表情複製賽 | 移動 | 搖桿 | 30 | 移動五個臉部特徵，對照範例，依位置誤差評分 | 2～8人獨立同目標機器人表情 | 🚧 開發中 |
+| 179 | `179-nesting-shuffle` | 套娃追蹤王 | 益智 | 搖桿 | 25 | 先觀察哪個套娃內部層數最多，再追蹤五個外觀相同的套娃換位；15秒後用左右搖桿選位置並確認；答對且越快得分越高 | 五個選項供2～8人獨立作答，沒有選項互斥 | 🚧 開發中 |
+| 184 | `184-land-grab` | 地塊大小搶先選 | 益智 | 搖桿 | 50 | 五輪、每輪10秒，觀察不同大小的地塊，移動到想要的地塊按佔領；已被佔領的地塊不能再選；每人每輪限一次，依面積排名計分 | 2～8人每輪生成相同人數的地塊，先選者獨占 | 🚧 開發中 |
 
-## P2：角色移動、競速、碰撞及生存類（24/36）
+## P2：角色移動、競速、碰撞及生存類（24/44）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -167,6 +169,14 @@
 | 166 | `166-mushroom-mayhem` | 巨化方塊追逐戰 | 生存 | 搖桿 | 60 | 敲開方塊找到強化道具，拾取後巨大化，四方向直線衝撞淘汰對手 | 2～8人同場；巨人撞牆暈眩，60秒存活者並列 | 🚧 開發中 |
 | 168 | `168-tunnel-racers` | 電光管道競速 | 競速 | 搖桿 | 60 | 沿圓形管壁旋轉，對準加速區、躲過八區中的電擊區，先抵達終點 | 2～8人各自管道同一關卡序列，先完賽勝 | 🚧 開發中 |
 | 173 | `173-belt-bounty` | 雙層輸送帶淘金 | 收集 | 搖桿 | 30 | 上下層輸送帶走位撿金幣與錢袋，障礙會推落，等待重新進場 | 2～8人，上層一人、下層多人，依人數增加下層長度及產幣量 | 🚧 開發中 |
+| 176 | `176-barrel-rally` | 滾桶草地競速 | 競速 | 搖桿 | 40 | 向上推搖桿滾動木桶；左右移動避開泥地及草叢；踩過綠藍箭頭加速帶可加速，最先到終點獲勝 | 保留原版路面減速與加速帶，2～8人共用寬道 | 🚧 開發中 |
+| 177 | `177-magnet-haul` | 磁力飛船搬運賽 | 收集 | 搖桿 | 30 | 移動到金屬球附近按吸取，空中靠近磁鐵的球自動吸附；銀球1分、金球3分；搬回玩家顏色基地才能計分，負重會減速 | 共用礦場及個人基地，球數依玩家數增加 | 🚧 開發中 |
+| 178 | `178-pancake-pile` | 鬆餅疊疊搶食 | 收集 | 搖桿 | 35 | 靠近鬆餅按搶取，只有沒有被上層鬆餅遮住的才能拿；星形糖霜3分、普通1分；桌面清空或時間到，最多分者勝 | 共用餐桌，每疊三層；疊盤隨人數增加 | 🚧 開發中 |
+| 180 | `180-grid-charge` | 球場衝鋒閃避 | 生存 | 搖桿 | 30 | 看球場黃色預警帶，移動避開即將衝過整列的機器人；每人3命，衝鋒命中扣1命；三次出局，存活者並列勝 | 2～8人共用球場；後半段橫縱多列預警 | 🚧 開發中 |
+| 181 | `181-fountain-duel` | 噴泉水槍擂台 | 生存 | 搖桿 | 30 | 移動時決定朝向，按動作鍵朝前噴水，將對手推下圓形平台；水槍五發，耗盡按動作鍵補滿；30秒存活者並列勝 | 2～8人共享擂台；有方向、射程、彈藥及水柱推力 | 🚧 開發中 |
+| 182 | `182-heart-compass` | 愛心方向反應賽 | 反應 | 搖桿 | 35 | 十輪找出四方向的愛心；推搖桿選方向，再按確認；依正確答題速度得5、3、2、1分；答錯或逾時零分 | 2～8人獨立作答；主畫面和手機同時顯示圖案 | 🚧 開發中 |
+| 183 | `183-fish-feeder` | 機械魚投球秀 | 反應 | 搖桿 | 30 | 搖桿向下選低魚嘴、向上選高魚嘴；按投球，球有飛行時間；魚嘴開啟命中1分、金色發光開口3分、關閉0分，30秒最多分獲勝 | 各自雙魚嘴場地，共用開口節奏與投球飛行時間 | 🚧 開發中 |
+| 185 | `185-metal-scout` | 沙灘探金冒險 | 收集 | 搖桿 | 30 | 移動找金屬探測訊號，訊號越強越靠近埋藏物；接近後按挖掘；金幣依價值加分、陷阱扣3分（最低0）；挖過位置不能重挖 | 2～8人共享沙灘，依人數增加埋藏點；手機顯示訊號 | 🚧 開發中 |
 
 ## P3：團隊、非對稱對戰、魔王及複合類（30/41）
 
@@ -279,7 +289,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **63** 筆新增模組映射；剩餘 **220** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **73** 筆新增模組映射；剩餘 **210** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -307,6 +317,16 @@
 
 | 來源 ID | 原版名稱 | 狀態 |
 |---|---|---|
+| 2018-005 | [Barreling Along](https://www.mariowiki.com/Barreling_Along) | `176-barrel-rally` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-006 | [Sphere Mongers](https://www.mariowiki.com/Sphere_Mongers) | `177-magnet-haul` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-009 | [Can Take Pancake](https://www.mariowiki.com/Can_Take_Pancake) | `178-pancake-pile` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-010 | [Lost in the Shuffle](https://www.mariowiki.com/Lost_in_the_Shuffle) | `179-nesting-shuffle` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-012 | [Gridiron Gauntlet](https://www.mariowiki.com/Gridiron_Gauntlet) | `180-grid-charge` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-015 | [Soak or Croak](https://www.mariowiki.com/Soak_or_Croak) | `181-fountain-duel` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-016 | [Looking for Love](https://www.mariowiki.com/Looking_for_Love) | `182-heart-compass` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-022 | [Feeding Friendsy](https://www.mariowiki.com/Feeding_Friendsy) | `183-fish-feeder` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-023 | [Stake Your Claim](https://www.mariowiki.com/Stake_Your_Claim) | `184-land-grab` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-026 | [Metal Detectors](https://www.mariowiki.com/Metal_Detectors) | `185-metal-scout` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-001 | [Mushroom Mix-Up](https://www.mariowiki.com/Mushroom_Mix-Up) | `132-pattern-islands` 開發中，待實機驗收 |
 | 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | `140-tilting-island` 開發中，待實機驗收、原版影片待查證 |
 | 2021-006 | [Face-Lift](https://www.mariowiki.com/Face-Lift) | `157-face-match` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -366,26 +386,16 @@
 
 | 來源 ID | 原版名稱 | 分類 |
 |---|---|---|
-| 2018-005 | [Barreling Along](https://www.mariowiki.com/Barreling_Along) | 四人對戰 |
-| 2018-006 | [Sphere Mongers](https://www.mariowiki.com/Sphere_Mongers) | 四人對戰 |
 | 2018-007 | [Senseless Census](https://www.mariowiki.com/Senseless_Census) | 四人對戰 |
 | 2018-008 | [Social Climbers](https://www.mariowiki.com/Social_Climbers) | 四人對戰 |
-| 2018-009 | [Can Take Pancake](https://www.mariowiki.com/Can_Take_Pancake) | 四人對戰 |
-| 2018-010 | [Lost in the Shuffle](https://www.mariowiki.com/Lost_in_the_Shuffle) | 四人對戰 |
 | 2018-011 | [Precision Gardening](https://www.mariowiki.com/Precision_Gardening) | 四人對戰 |
-| 2018-012 | [Gridiron Gauntlet](https://www.mariowiki.com/Gridiron_Gauntlet) | 四人對戰 |
 | 2018-014 | [Fuzzy Flight School](https://www.mariowiki.com/Fuzzy_Flight_School) | 四人對戰 |
-| 2018-015 | [Soak or Croak](https://www.mariowiki.com/Soak_or_Croak) | 四人對戰 |
-| 2018-016 | [Looking for Love](https://www.mariowiki.com/Looking_for_Love) | 四人對戰 |
 | 2018-017 | [Croozin' for a Broozin'](https://www.mariowiki.com/Croozin'_for_a_Broozin') | 四人對戰 |
 | 2018-018 | [Trip Navigator](https://www.mariowiki.com/Trip_Navigator) | 四人對戰 |
 | 2018-019 | [Look Sharp](https://www.mariowiki.com/Look_Sharp) | 四人對戰 |
 | 2018-020 | [Absent Minded](https://www.mariowiki.com/Absent_Minded) | 四人對戰 |
-| 2018-022 | [Feeding Friendsy](https://www.mariowiki.com/Feeding_Friendsy) | 四人對戰 |
-| 2018-023 | [Stake Your Claim](https://www.mariowiki.com/Stake_Your_Claim) | 四人對戰 |
 | 2018-024 | [Rumble Fishing](https://www.mariowiki.com/Rumble_Fishing) | 四人對戰 |
 | 2018-025 | [Rattle and Hmmm](https://www.mariowiki.com/Rattle_and_Hmmm) | 四人對戰 |
-| 2018-026 | [Metal Detectors](https://www.mariowiki.com/Metal_Detectors) | 四人對戰 |
 | 2018-027 | [Air to a Fortune](https://www.mariowiki.com/Air_to_a_Fortune) | 四人對戰 |
 | 2018-028 | [Follow the Money](https://www.mariowiki.com/Follow_the_Money) | 四人對戰 |
 | 2018-029 | [Lightning Round](https://www.mariowiki.com/Lightning_Round) | 四人對戰 |
