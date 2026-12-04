@@ -6,21 +6,21 @@ import { buildExpansionWorld, improveWorldCamera, WorldFeedback } from './expans
 function dispose(root:THREE.Object3D){
   root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose()}})
 }
-describe('expansion visual worlds 133–232',()=>{
-  const ids=Array.from({length:100},(_,i)=>133+i)
-  it('covers exactly 100 ids and distinct names and geometric arrangements, ignoring all color choices',()=>{
+describe('expansion visual worlds 133–295',()=>{
+  const ids=Array.from({length:163},(_,i)=>133+i)
+  it('covers exactly 163 ids and distinct names and geometric arrangements, ignoring all color choices',()=>{
     expect(Object.keys(expansionWorlds).map(Number).sort((a,b)=>a-b)).toEqual(ids)
-    expect(new Set(ids.map(id=>expansionWorlds[id].name)).size).toBe(100)
-    expect(new Set(ids.map(id=>JSON.stringify(expansionWorlds[id].parts.map(p=>[...p.slice(0,7),p[8]??0])))).size).toBe(100)
+    expect(new Set(ids.map(id=>expansionWorlds[id].name)).size).toBe(163)
+    expect(new Set(ids.map(id=>JSON.stringify(expansionWorlds[id].parts.map(p=>[...p.slice(0,7),p[8]??0])))).size).toBe(163)
     for(const id of ids){
       expect(worldForGame(id+'-test')).toBe(expansionWorlds[id])
       expect(expansionWorlds[id].parts.length).toBeGreaterThanOrEqual(7)
       for(const p of expansionWorlds[id].parts)expect(p.slice(1,7).every(Number.isFinite)).toBe(true)
     }
     expect(worldForGame('132-pattern-islands')).toBeUndefined()
-    expect(worldForGame('233-next')).toBeUndefined()
+    expect(worldForGame('296-next')).toBeUndefined()
   })
-  it('builds all 100 compositions behind gameplay, with finite bounds and without adding colliders',()=>{
+  it('builds all 163 compositions behind gameplay, with finite bounds and without adding colliders',()=>{
     const field=new THREE.Group(),surface=new THREE.Mesh(new THREE.BoxGeometry(20,.5,12),new THREE.MeshBasicMaterial())
     field.add(surface)
     for(const id of ids){
@@ -50,7 +50,7 @@ describe('expansion visual worlds 133–232',()=>{
   it('keeps the deliberately fixed camera for precision and stealth games',()=>{
     const field=new THREE.Group(),camera=new THREE.PerspectiveCamera(43,16/9,.2,400)
     const pos=new THREE.Vector3(0,23,23),look=new THREE.Vector3()
-    for(const id of [136,148,159,168,187,188,201,207,218,221]){
+    for(const id of [136,148,159,168,187,188,201,207,218,221,234,235,246,260,273,277,282,284,287,294]){
       expect(improveWorldCamera(expansionWorlds[id],camera,field,pos,look)).toBe(false)
       expect(pos.toArray()).toEqual([0,23,23])
     }
