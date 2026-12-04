@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "180-grid-charge",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:37:17.356Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35070,
+  "sha256": "75f3f93c7f1ddcb909c25de14c512f1f1109e5e648d989c3972e5624302b519b"
+}

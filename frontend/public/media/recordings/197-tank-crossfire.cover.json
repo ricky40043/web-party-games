@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "197-tank-crossfire",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:34:32.680Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 28510,
+  "sha256": "6a1856a8f894b38f9a722a7e9b4fa6dc614d29b6efaa155e424c8547d64e801d"
+}

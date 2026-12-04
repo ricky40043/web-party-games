@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "188-cloud-bid",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:30:50.124Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 28963,
+  "sha256": "7f63b5a08a65a2455246ee2cdde4f53365366737d9de89daa49c7978bc8d38e0"
+}

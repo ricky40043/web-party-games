@@ -2977,202 +2977,427 @@
  "176-barrel-rally": {
   "thumbnail": "🛢️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 14.333333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "177-magnet-haul": {
   "thumbnail": "🧲",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.233333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "178-pancake-pile": {
   "thumbnail": "🥞",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.066667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "179-nesting-shuffle": {
   "thumbnail": "🪆",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.366667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "180-grid-charge": {
   "thumbnail": "🏟️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "181-fountain-duel": {
   "thumbnail": "💦",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 14.766667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "182-heart-compass": {
   "thumbnail": "💗",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "183-fish-feeder": {
   "thumbnail": "🐟",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "184-land-grab": {
   "thumbnail": "🧩",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "185-metal-scout": {
   "thumbnail": "🏖️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 11.966667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "186-ripple-fishing": {
   "thumbnail": "🎣",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.533333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "187-pulse-match": {
   "thumbnail": "🔊",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "188-cloud-bid": {
   "thumbnail": "☁️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "189-coin-roulette": {
   "thumbnail": "🎰",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "190-crab-hammers": {
   "thumbnail": "🦀",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 11.066667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "191-vacuum-hoses": {
   "thumbnail": "🧹",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 15.2,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "192-drone-parcels": {
   "thumbnail": "📦",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.466667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "193-cannon-towers": {
   "thumbnail": "🧱",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "194-glow-ring": {
   "thumbnail": "🥊",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.2,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "195-bomb-racket": {
   "thumbnail": "🏸",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "196-tilt-reveal": {
   "thumbnail": "🖼️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.233333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "197-tank-crossfire": {
   "thumbnail": "🚜",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "198-countdown-deck": {
   "thumbnail": "🔢",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "199-panel-archery": {
   "thumbnail": "🏹",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 14.8,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "200-sand-vortex": {
   "thumbnail": "🏜️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 10.966667,
+   "outputFps": 30,
+   "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687"
+  }
  },
  "201-searchlight-pool": {
   "thumbnail": "🔦",

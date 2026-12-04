@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "184-land-grab",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:28:59.984Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 93,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.31618994140625,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 59.921128491116455,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.332275390625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31618994140625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 145369,
+    "sha256": "7c5453f69e63145ca7f6167abfa11ad4a85e3920b0e275b90e46db0af45f108e"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 269845,
+    "sha256": "35e4e6f06864b1e0bfaef8204373722110267a2d6465e4a50a23cbc83521215f"
+  },
+  "notes": [],
+  "failureReason": null
+}

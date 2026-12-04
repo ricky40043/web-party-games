@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "189-coin-roulette",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:31:09.744Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34165,
+  "sha256": "4d36b8fbd974249b16160fa592c157d4b61b38c2ea7675d02254dd7185cba4c2"
+}

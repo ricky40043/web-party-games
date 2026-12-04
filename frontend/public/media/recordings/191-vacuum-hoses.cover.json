@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "191-vacuum-hoses",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:32:18.531Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33154,
+  "sha256": "620ebc6c34c6c5546191768f70c0de80b88d63b0cabebeda72243e4031a56865"
+}

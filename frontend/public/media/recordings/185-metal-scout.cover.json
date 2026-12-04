@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "185-metal-scout",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:29:19.654Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 32033,
+  "sha256": "6e7b11807c42a0e7ec45940f5cb055d11001e70e60532edda6ef07783a7e6b42"
+}

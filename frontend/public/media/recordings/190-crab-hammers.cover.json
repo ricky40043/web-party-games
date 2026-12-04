@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "190-crab-hammers",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:31:29.433Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31522,
+  "sha256": "881aeff5d6c9594543798ede904cbbebf13478f578acb6c74794018be34ebd84"
+}

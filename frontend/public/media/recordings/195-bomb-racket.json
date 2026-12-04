@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "195-bomb-racket",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:33:53.054Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 430,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.366157958984376,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00246822505734,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366157958984376,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 416733,
+    "sha256": "897824f2323524f8b87a879b48ca57c6f66b80e43ffa994e084d1a023c30a3f1"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 747678,
+    "sha256": "a4b8e0ce8e130e8292b1555618b037f1da88d4a3c9a0d9495bf3c7720a08a863"
+  },
+  "notes": [],
+  "failureReason": null
+}

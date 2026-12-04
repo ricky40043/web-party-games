@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "177-magnet-haul",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:26:01.153Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35142,
+  "sha256": "b61821612558bc1d39084e8dc6d2652286770d44f447870c041957f26f5fe764"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "199-panel-archery",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:35:12.682Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30359,
+  "sha256": "5b27ab1f7fa426296f4043ba686d36d4130f4f25429143fa3d8752d6bd7ab888"
+}

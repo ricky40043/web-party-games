@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "179-nesting-shuffle",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:27:25.501Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31041,
+  "sha256": "2f0189184e90d673c3a3776652ced74ad6fa7897e00c602b0e32bb632de43898"
+}

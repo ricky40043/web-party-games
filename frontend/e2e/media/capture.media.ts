@@ -17,6 +17,7 @@ const mode = process.env.FORCE === '1' ? 'force' : process.env.MEDIA_MODE ?? 're
 const stageCount: Record<number, number> = {
   47: 2, 64: 2, 69: 3, 93: 2, 94: 2, 95: 2, 96: 2, 97: 2, 98: 2, 99: 2, 100: 2, 105: 3, 109: 3, 110: 2, 112: 4,
 }
+const singleStageMaxMs: Partial<Record<number, number>> = { 179: 18_000 } // 套娃換位到第 15 秒才開放作答。
 const quietGames = new Set([8, 9, 10, 20, 23, 24, 25, 45, 46, 47, 48, 49, 50, 51, 52, 53, 56, 58, 109])
 
 if (![4, 8].includes(players)) throw new Error('PLAYERS 必須為 4 或 8')
@@ -113,8 +114,9 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
             break
           } else {
             for (const stage of stages) {
+              const limit = singleStageMaxMs[number] ?? 15_300
               const duration = number === 109 ? [6800, 8200, 8000][stage - 1]
-                : count === 1 ? Math.min(12_400, 15_300 - frames.length * 1000 / fps) : Math.floor(15_300 / count)
+                : count === 1 ? Math.min(singleStageMaxMs[number] ?? 12_400, limit - frames.length * 1000 / fps) : Math.floor(15_300 / count)
               const source = await capture(host, duration, count > 1 ? stage : undefined)
               const clip = sample(source, quietGames.has(number))
               clips.push({ ...clip.quality, take, stage })

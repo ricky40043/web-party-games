@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "187-pulse-match",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:30:30.370Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30693,
+  "sha256": "a6e5b208405dc933cefe5ba75a6c44c7c7609a082bbade19b357e5fc189d5414"
+}

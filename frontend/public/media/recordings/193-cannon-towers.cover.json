@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "193-cannon-towers",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:33:16.020Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34659,
+  "sha256": "ff23ef39c66e211fa71caf60bf6c245153da49d0750a8113322d8592862ced0d"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "176-barrel-rally",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:25:30.742Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 28258,
+  "sha256": "ab2d73e8a5d9fa016e3197599080e54a2ff3c669c013bda699d4d72046f42dd0"
+}

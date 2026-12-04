@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "gameId": "191-vacuum-hoses",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:32:18.531Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 552,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 5.299781982421875,
+      "rawFrames": 319,
+      "uniqueFrames": 319,
+      "effectiveFps": 60.00246822505735,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 158,
+      "dynamicSeconds": 5.299781982421875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 4.233158935546875,
+      "rawFrames": 255,
+      "uniqueFrames": 255,
+      "effectiveFps": 60.00247188148303,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 126,
+      "dynamicSeconds": 4.233158935546875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 2,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 5.766428955078125,
+      "rawFrames": 347,
+      "uniqueFrames": 347,
+      "effectiveFps": 60.0024734017229,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 172,
+      "dynamicSeconds": 5.766428955078125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 3,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.2,
+    "bytes": 562617,
+    "sha256": "78ba5be24d4ba1fd471afae96132ea81af192c5b241fc7c9bb7f5a9a924a6cf4"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 15.2,
+    "bytes": 1120464,
+    "sha256": "5e742b61dae71268dedf124687ba6d66a1a27fbc75205927076eea38de94394b"
+  },
+  "notes": [],
+  "failureReason": null
+}

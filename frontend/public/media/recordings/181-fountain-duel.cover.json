@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "181-fountain-duel",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:27:48.209Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31397,
+  "sha256": "10407201d95b7b123f63734333aa9b6b3624ee28a400d85ed53a743dd25bd1ba"
+}

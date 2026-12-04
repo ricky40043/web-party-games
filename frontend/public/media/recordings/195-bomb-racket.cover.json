@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "195-bomb-racket",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:33:53.054Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29615,
+  "sha256": "7f59f9076bbc90f66302069ce088e0185819baeb120aedff5a0a106590e76c5e"
+}

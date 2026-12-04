@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "192-drone-parcels",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:32:58.310Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 28872,
+  "sha256": "7a802654354e8831cc5f53485a050964ddfe1dbb590519775dad16ef41dd640c"
+}

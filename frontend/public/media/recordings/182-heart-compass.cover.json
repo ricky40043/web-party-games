@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "182-heart-compass",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:28:20.033Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34853,
+  "sha256": "f66e472d9ac524f58a6e67c34fb9f3196414630227f389e97d170042304cba09"
+}

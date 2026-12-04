@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "196-tilt-reveal",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:34:12.710Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 36747,
+  "sha256": "b97d85a960474257839f376cc00a6801b03f5af94b2e165e52b43844405f968a"
+}

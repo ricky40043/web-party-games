@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "186-ripple-fishing",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:29:47.355Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 36298,
+  "sha256": "be697c68fbb50d4901b4c2861f630693ba0ed434a26222bc801fdd705bce2323"
+}

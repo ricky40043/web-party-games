@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "192-drone-parcels",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:32:58.310Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 259,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 10.499569091796875,
+      "rawFrames": 631,
+      "uniqueFrames": 631,
+      "effectiveFps": 60.002462433644794,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 314,
+      "dynamicSeconds": 10.499569091796875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.466667,
+    "bytes": 306768,
+    "sha256": "6de5a4c7c5ec03082fdcc8d379ceb6a1e02586cf0494bb54dd0cd83508224895"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.466,
+    "bytes": 539209,
+    "sha256": "5cced66b367e41fb4679e30998cdd58afcab53b0bfbfb8c4f86994b3d972081e"
+  },
+  "notes": [],
+  "failureReason": null
+}

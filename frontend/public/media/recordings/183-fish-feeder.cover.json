@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "183-fish-feeder",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:28:40.156Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39086,
+  "sha256": "83585f4786b93ef6fa5a6323ebd7728cd22425b0b3c0f253d667d9412a67e97d"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "194-glow-ring",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
+  "capturedAt": "2026-12-04T10:33:35.605Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34074,
+  "sha256": "0a9e38a31d879f90ab216f148254d7817c15ff2bcfce5be0105622aa72b2a2e4"
+}
