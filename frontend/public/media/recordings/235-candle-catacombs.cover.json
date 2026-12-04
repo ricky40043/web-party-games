@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "235-candle-catacombs",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:16:55.353Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34117,
+  "sha256": "5629f344ad132f020cf861f0669841911d220709257de604ab9be0d0901cdafe"
+}

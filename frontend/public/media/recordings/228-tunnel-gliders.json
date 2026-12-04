@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "228-tunnel-gliders",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:13:51.281Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 352,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.315963134765624,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00342741477874,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.676025390625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.315963134765624,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1303543,
+    "sha256": "d2ba722b3ad888f0442d36a52f061d35865d0e49870bfd7a84005f1cb122b2cb"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 5196394,
+    "sha256": "9b3d6b001219ccc67e55f3476cc06eb43108c4a77157c02dfa6f2eeec203c042"
+  },
+  "notes": [],
+  "failureReason": null
+}

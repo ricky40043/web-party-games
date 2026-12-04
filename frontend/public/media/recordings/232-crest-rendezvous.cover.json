@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "232-crest-rendezvous",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:15:55.479Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29718,
+  "sha256": "b57f67fe23113bc17596b7dc2d6778defb70bf06d41bd2753219a45feb240900"
+}

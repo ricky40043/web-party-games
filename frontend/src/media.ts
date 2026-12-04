@@ -31,8 +31,7 @@ export function previewSources(id: string) {
 
 export const previewUrl = (id: string) => previewSources(id)[0]?.url ?? null
 
-/** 沒有實拍封面時用的分類配色（漸層兩端） */
-export const categoryTheme: Record<string, [string, string]> = {
+const controlCategoryTheme: Record<string, [string, string]> = {
   按鍵: ['#ff9a3c', '#ff4d6d'],
   益智: ['#7b5cff', '#3a86ff'],
   團隊: ['#2ec27e', '#119da4'],
@@ -50,4 +49,24 @@ export const categoryTheme: Record<string, [string, string]> = {
   反應: ['#80ffdb', '#5390d9'],
   收集: ['#f6c453', '#168d78'],
 }
+
+/** 沒有實拍封面時用的分類配色（漸層兩端） */
+export const categoryTheme: Record<string, [string, string]> = {
+  ...controlCategoryTheme,
+  '連打、蓄力與力量控制': controlCategoryTheme.按鍵,
+  '反應與時機': controlCategoryTheme.反應,
+  '精準操控與瞄準': controlCategoryTheme.傾斜,
+  '觀察、記憶與問答': controlCategoryTheme.益智,
+  '競速與闖關': controlCategoryTheme.競速,
+  '節奏與音樂': controlCategoryTheme.節奏,
+  '生存與障礙閃避': controlCategoryTheme.生存,
+  '運動與球類': controlCategoryTheme.移動,
+  '收集、搶奪與搬運': controlCategoryTheme.收集,
+  '解謎、策略與心理戰': controlCategoryTheme.非對稱,
+  '玩家攻防、碰撞與追捕': controlCategoryTheme.碰撞,
+  '協作分工與任務': controlCategoryTheme.團隊,
+  '魔王合作戰': controlCategoryTheme.魔王,
+  '複合關卡與接力挑戰': controlCategoryTheme.複合,
+}
+
 export const themeOf = (category: string): [string, string] => categoryTheme[category] ?? ['#7b5cff', '#1b1340']

@@ -18,6 +18,7 @@ const stageCount: Record<number, number> = {
   47: 2, 64: 2, 69: 3, 93: 2, 94: 2, 95: 2, 96: 2, 97: 2, 98: 2, 99: 2, 100: 2, 105: 3, 109: 3, 110: 2, 112: 4,
 }
 const singleStageMaxMs: Partial<Record<number, number>> = { 179: 18_000 } // 套娃換位到第 15 秒才開放作答。
+const shortRoundGames = new Set([63, 229])
 const quietGames = new Set([8, 9, 10, 20, 23, 24, 25, 45, 46, 47, 48, 49, 50, 51, 52, 53, 56, 58, 109])
 
 if (![4, 8].includes(players)) throw new Error('PLAYERS 必須為 4 或 8')
@@ -105,7 +106,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
           renderer = await confirmHardware(host, webglSelector)
           botTasks = party.players.map((page, index) => bot(page, index, host)
             .catch(error => { if (!page.isClosed()) botErrors.push(`Bot ${index + 1}：${String(error)}`) }))
-          await sleep(count === 1 && number !== 63 ? 850 : 200)
+          await sleep(count === 1 && !shortRoundGames.has(number) ? 850 : 200)
           if (!recordVideo) {
             if (count > 1) await expect(host.locator(`${webglSelector}[data-preview-stage="1"]`).first()).toBeVisible()
             await sleep(1700)

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "236-kitchen-orders",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:17:26.703Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29154,
+  "sha256": "b13b224f365d6e41494cb0c8a70955f6cebee2425b0e1f9df399ef3a14e7183f"
+}

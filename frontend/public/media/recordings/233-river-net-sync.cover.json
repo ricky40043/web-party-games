@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "233-river-net-sync",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:16:15.167Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31196,
+  "sha256": "3aa8d08df2519bf32a4cee0ee0874d6c0d8d4cec51d3ef6b20235d97182769bd"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "231-cream-pie-duel",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:15:35.366Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30521,
+  "sha256": "c843bcf5d74db1c3ef5c6b2a3669358317fec13633e6e7e304a12d0607fb1d99"
+}
