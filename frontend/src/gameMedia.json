@@ -2030,5 +2030,21 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "129-snowball-arena": {
+  "thumbnail": "❄️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "130-balloon-team-burst": {
+  "thumbnail": "🎈",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
