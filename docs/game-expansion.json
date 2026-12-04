@@ -2400,6 +2400,14 @@
       "research": "docs/game-research/2021-091.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-094",
+      "gameId": "161-rotating-bridges",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-094.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []

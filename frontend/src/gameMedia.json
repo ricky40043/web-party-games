@@ -2286,5 +2286,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "161-rotating-bridges": {
+  "thumbnail": "🔄",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

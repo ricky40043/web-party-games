@@ -3200,6 +3200,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 161,
+      "gameId": "161-rotating-bridges",
+      "name": "旋轉橋迷陣",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "在兩列八關橋網中等待旋轉台方向對齊，藍全轉紅往返，先完成勝",
+      "scaling": "2～8人相同旋轉橋網與時鐘",
+      "tier": "P2",
+      "category": "移動",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
