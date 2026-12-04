@@ -2054,5 +2054,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "132-pattern-islands": {
+  "thumbnail": "🏝️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
