@@ -1,4 +1,4 @@
-import {PartyRound,clamp,dist} from '@/sdk/round-196-base'
+import {PartyRound,dist} from '@/sdk/round-196-base'
 type Shot={x:number;z:number;vx:number;vz:number;owner:string;lob:boolean;age:number;gone:boolean}
 export class Logic extends PartyRound{
  pillars:{x:number;z:number}[]=[{x:0,z:0},{x:-2.5,z:0},{x:2.5,z:0}];shots:Shot[]=[]
