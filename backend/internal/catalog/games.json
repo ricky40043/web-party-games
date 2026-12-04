@@ -4300,6 +4300,206 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 216,
+      "gameId": "216-lens-focus",
+      "name": "鏡頭對焦競速",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "每輪10秒，上下搖桿移動鏡頭，依模糊程度找到最佳焦距，保持清晰0.4秒自動鎖定；前三名5/3/1分。",
+      "scaling": "平行對焦台，共用相同焦距",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 217,
+      "gameId": "217-missing-mascot",
+      "name": "失蹤公仔觀察賽",
+      "controllerType": "joystick",
+      "duration": 36,
+      "mechanic": "每輪12秒，前5秒輪播八款原創公仔中的七款，之後從八款中找未出現的一款，選擇後鎖定；依速度5/3/2/1分。",
+      "scaling": "共享公仔展示，各自選答案",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 218,
+      "gameId": "218-trap-quiz",
+      "name": "記憶陷落問答",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "三輪15秒：0–5秒看移動物件，5–9秒單人選擇計數問題，9–14秒多人選答案1～6，14秒揭曉淘汰，未答亦淘汰；至少一人生存隊伍勝。",
+      "scaling": "1對1～7，出題者選題，答題者同時作答",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 219,
+      "gameId": "219-ice-sculpture",
+      "name": "刨冰高塔接力",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "各隊各自一個移動接冰碗，每人有20份冰、按鍵刨冰，僅碗在該刨冰口下方時接住，依隊伍人數正規化塔高；冰用光或時間到結算。",
+      "scaling": "平衡分隊，每人冰料相同，平均塔高",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 220,
+      "gameId": "220-product-castle",
+      "name": "乘數砲塔對決",
+      "controllerType": "joystick",
+      "duration": 40,
+      "mechanic": "五輪8秒，前6秒停住數字；兩人以上每人停一值，分兩組平均後相乘；單人隊連續停兩值。未操作自動取1，6秒同步攻擊，城堡50格，雙方同輪清空平手。",
+      "scaling": "平衡分隊，兩組平均乘積，單人隊鎖兩次",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 221,
+      "gameId": "221-acorn-crates",
+      "name": "橡果箱秤重競賽",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "共享林地，提起箱後手機顯示私人震動強度替代值，可原地放棄或搬到己隊收集區交箱；每隊上限5箱，箱子不可重複計分。",
+      "scaling": "平衡分隊，每隊同樣五箱容量",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 222,
+      "gameId": "222-cube-couplers",
+      "name": "雙人立方體拼合",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "兩隊各有互補立方體兩半，搖桿離散旋轉俯仰與偏航，符合相對方向且持續0.35秒合成；單人隊按鍵切換控制半塊，2人以上分兩組平均操控；先合3對。",
+      "scaling": "平衡分隊，兩組操控半塊，單人隊切換",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 223,
+      "gameId": "223-fruit-brackets",
+      "name": "水果框選默契賽",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "五輪每9秒；每隊兩個游標選擇同一個正確2×2區的左上與右下角，再鎖定；單人隊依序鎖兩角，其他人按輪替分配任務，先正確的隊得分，先三分。",
+      "scaling": "平衡分隊，每輪輪替兩名角落操作者",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 224,
+      "gameId": "224-ball-sorting-line",
+      "name": "球類傳遞分類線",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "四站分配給2～8人，每站一籃；搖桿左右移動本站游標選球，按鍵依方向傳到鄰站，向下按投籃；同站隊員輪替處理；入對籃加分、錯籃扣分；團隊總分。",
+      "scaling": "全員合作，四站按人數分配",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "coop",
+        "practice"
+      ],
+      "playStyle": "coop",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 225,
+      "gameId": "225-fence-racket",
+      "name": "網牆落彈攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人用搖桿操控網牆二維準心，發球窗口按揮拍，落點0.65秒預告；多人在網牆平面上下左右攀移，一次命中淘汰，至少一人存活勝。",
+      "scaling": "1對1～7，攻方瞄準，逃生隊共享網牆",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

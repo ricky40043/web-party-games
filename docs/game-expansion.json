@@ -2840,6 +2840,86 @@
       "research": "docs/game-research/2021-097.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-019",
+      "gameId": "216-lens-focus",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-019.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-020",
+      "gameId": "217-missing-mascot",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-020.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-039",
+      "gameId": "218-trap-quiz",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-039.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-042",
+      "gameId": "219-ice-sculpture",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-042.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-044",
+      "gameId": "220-product-castle",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-044.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-047",
+      "gameId": "221-acorn-crates",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-047.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-049",
+      "gameId": "222-cube-couplers",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-049.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-050",
+      "gameId": "223-fruit-brackets",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-050.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-062",
+      "gameId": "224-ball-sorting-line",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-062.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2018-037",
+      "gameId": "225-fence-racket",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-037.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
