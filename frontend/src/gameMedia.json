@@ -2182,5 +2182,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "148-door-manor": {
+  "thumbnail": "🚪",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

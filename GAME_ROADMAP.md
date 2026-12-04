@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **147** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **148** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -122,7 +122,7 @@
 | 058 | `058-price-guess` | 價格猜猜 | 益智 | 觸控板 | 100 | 拖動滑桿猜商品價格，最接近者勝 | 同題同時作答 | ✅ 完成 |
 | 147 | `147-shelf-memory` | 玩具歸位記憶賽 | 益智 | 多鍵 | 36 | 記憶10件物品位置，抓放五件散落物品，遮簾防抄，正確位置最多勝 | 2～8人獨立同題置物架 | 🚧 開發中 |
 
-## P2：角色移動、競速、碰撞及生存類（24/24）
+## P2：角色移動、競速、碰撞及生存類（24/25）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -150,6 +150,7 @@
 | 080 | `080-stomp-battle` | 踩踩大戰 | 碰撞 | 搖桿 | 60 | 跳起來踩別人頭上得分 | 共用場地 | ✅ 完成 |
 | 081 | `081-light-wave` | 光波對決 | 碰撞 | 搖桿 | 60 | 發射光波擊退對手，最後留下者勝 | 共用場地 | ✅ 完成 |
 | 082 | `082-cold-front` | 寒流來襲 | 生存 | 搖桿 | 60 | 寒流掃過時躲到暖爐旁，撐到最後 | 共用場地 | ✅ 完成 |
+| 148 | `148-door-manor` | 鬼屋迷門逃生 | 移動 | 搖桿 | 45 | 四樓六門唯一正解，同樓錯門傳送，觀察對手找出出口 | 2～8人共享四樓門配置 | 🚧 開發中 |
 
 ## P3：團隊、非對稱對戰、魔王及複合類（30/30）
 
@@ -251,7 +252,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **35** 筆新增模組映射；剩餘 **248** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **36** 筆新增模組映射；剩餘 **247** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -295,6 +296,7 @@
 | 2021-040 | [Catch You Letter](https://www.mariowiki.com/Catch_You_Letter) | `138-mail-mayhem` 開發中，待實機驗收 |
 | 2021-041 | [Trap Ease Artist](https://www.mariowiki.com/Trap_Ease_Artist) | `143-critter-traps` 開發中，待實機驗收、原版影片待查證 |
 | 2021-047 | [Monty's Revenge](https://www.mariowiki.com/Monty's_Revenge) | `141-burrow-revenge` 開發中，待實機驗收、原版影片待查證 |
+| 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | `148-door-manor` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-077 | [Cake Factory](https://www.mariowiki.com/Cake_Factory) | `145-berry-bakery` 開發中，待實機驗收、原版影片待查證 |
 
 #### 下一批優先研究（規則已核對，影片未完成）
@@ -404,7 +406,6 @@
 | 2021-045 | [Pit Boss](https://www.mariowiki.com/Pit_Boss) | 四人對戰 |
 | 2021-046 | [X-Ray Payday](https://www.mariowiki.com/X-Ray_Payday) | 四人對戰 |
 | 2021-048 | [The Final Countdown](https://www.mariowiki.com/The_Final_Countdown) | 四人對戰 |
-| 2021-050 | [Manor of Escape](https://www.mariowiki.com/Manor_of_Escape) | 四人對戰 |
 | 2021-051 | [Goomba Spotting](https://www.mariowiki.com/Goomba_Spotting) | 四人對戰 |
 | 2021-052 | [Flash Forward](https://www.mariowiki.com/Flash_Forward) | 四人對戰 |
 | 2021-053 | [Rapid River Race](https://www.mariowiki.com/Rapid_River_Race) | 四人對戰 |

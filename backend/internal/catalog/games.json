@@ -2940,6 +2940,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "148-door-manor",
+      "number": 148,
+      "name": "鬼屋迷門逃生",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 45,
+      "tier": "P2",
+      "mechanic": "四樓六門唯一正解，同樓錯門傳送，觀察對手找出出口",
+      "scaling": "2～8人共享四樓門配置",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
