@@ -2540,6 +2540,26 @@
       "mechanic": "看清旋轉落下的巨書頁洞口，移動至安全區，壓到就淘汰",
       "scaling": "2～8 人共享書頁，洞口數量及大小依人數與輪次調整",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "128-photo-scramble",
+      "number": 128,
+      "tier": "P0",
+      "name": "搶鏡頭大作戰",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 45,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "七輪攝影師換位，搖桿搶鏡、按鍵推開對手，每張照片依中心位置及遮擋得0～3分",
+      "scaling": "2～8 人共同圓形舞台，五個相機位置",
+      "implementationStatus": "in-progress"
     }
   ]
 }

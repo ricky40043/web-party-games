@@ -2022,5 +2022,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "128-photo-scramble": {
+  "thumbnail": "📸",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

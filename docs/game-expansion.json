@@ -2166,6 +2166,12 @@
       "gameId": "127-book-escape",
       "status": "in-progress",
       "research": "docs/game-research/2021-031.md"
+    },
+    {
+      "sourceId": "2018-002",
+      "gameId": "128-photo-scramble",
+      "status": "in-progress",
+      "research": "docs/game-research/2018-002.md"
     }
   ]
 }
