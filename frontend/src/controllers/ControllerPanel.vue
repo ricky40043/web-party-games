@@ -34,6 +34,7 @@ const current = computed(() => props.config.type === 'multi-button' && props.con
 <template>
   <div class="flex h-full w-full flex-col">
     <p v-if="state.prompt" data-testid="controller-prompt" class="px-4 pt-2 text-center text-xl font-black leading-snug">{{ state.prompt }}</p>
+    <div v-if="state.phoneVisual && state.score" class="shrink-0 text-center text-sm font-bold">{{ state.score }}</div>
     <PhoneVisualPanel v-if="state.phoneVisual && config.type !== 'touchpad'" :visual="state.phoneVisual" class="max-h-[42vh] shrink-0 overflow-y-auto" />
     <div class="min-h-0 flex-1">
       <component :is="current" :config="config" :state="state" :sender="sender" :disabled="disabled" />

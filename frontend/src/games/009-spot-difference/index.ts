@@ -19,6 +19,7 @@ import {
   SpotLogic,
   WRONG_LOCK,
   COLORS,
+  type Cell,
 } from './logic'
 import {
   buildGalleryShowDecor,
@@ -39,7 +40,7 @@ class SpotDifference implements MiniGame {
   private buildPhoneVisual(_id: string): PhoneVisual | null {
     if(this.logic.phase!=='playing')return null
 const shapes:Record<string,string>={circle:'●',square:'■',triangle:'▲',star:'★',heart:'♥',diamond:'◆',arrow:'↑',moon:'☾',none:''}
-const cells=(arr:typeof this.logic.puzzle.left)=>arr.map(c=>({text:shapes[c.shape].repeat(c.count),ink:COLORS[c.color],rotation:c.rot*90,color:'#f1f5f9'}))
+const cells=(arr:Cell[])=>arr.map(c=>({text:shapes[c.shape].repeat(c.count),ink:COLORS[c.color],rotation:c.rot*90,color:'#f1f5f9'}))
 return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:ROWS,cols:COLS,cells:cells(this.logic.puzzle.right),comparison:cells(this.logic.puzzle.left)}
   }
   private logic!: SpotLogic

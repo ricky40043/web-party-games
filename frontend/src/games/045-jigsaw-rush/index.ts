@@ -1,4 +1,4 @@
-import { PhoneVisualSync, type PhoneVisual, type Art } from '@/sdk/phone-visual'
+import { type PhoneVisual, type Art } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -18,12 +18,7 @@ const PIC = 600 // 離屏拼圖原圖邊長
 const PODIUM_SEC = 3.0
 
 class JigsawRush implements MiniGame {
-  private phoneVisual?: PhoneVisualSync
   private phoneArt?: Art
-  private syncPhoneVisual(targets?: string[]) {
-    if (!this.started || this.podiumStartAt !== null) return
-    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
-  }
   private buildPhoneVisual(id: string): PhoneVisual | null {
     const s=this.logic.solvers.get(id);if(!s||!this.phoneArt)return null
 return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,art:this.phoneArt,cells:s.board.map((piece,i)=>({piece,selected:s.selected===i}))}
@@ -140,7 +135,7 @@ return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,a
 
   start() {
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '點一格、再點另一格，兩塊就會交換', locked: false, rows: ROWS, cols: COLS })
+    this.ctx.sendToPlayers({ prompt: '點一格、再點另一格，兩塊就會交換', locked: false, rows: ROWS, cols: COLS, phoneVisual: this.buildPhoneVisual(this.ctx.players[0].id) })
     this.ctx.audio.whoosh()
     this.ctx.audio.startBgm(132)
   }
@@ -158,7 +153,7 @@ return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,a
     }
     this.pending.delete(id)
     this.lastSent.set(id, this.now)
-    this.ctx.sendToPlayers(state, [id])
+    this.ctx.sendToPlayers({ ...state, phoneVisual: this.buildPhoneVisual(id) }, [id])
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -280,7 +275,6 @@ return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,a
 
     this.engine.render()
     this.renderHud()
-    this.syncPhoneVisual()
   }
 
   private enterPodium(now: number) {
@@ -394,7 +388,6 @@ return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,a
       { prompt: done ? '已經拼好了，等其他人…' : '點一格、再點另一格，兩塊就會交換', locked: done, rows: ROWS, cols: COLS },
       true,
     )
-    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

@@ -8,7 +8,8 @@ const NAMES=['紅球','藍盒','黃錐','綠柱','紫環','橙星','青球','粉
 const pos=(i:number)=>({x:(i%5-2)*.86,y:i<5?3.35:i<10?2.18:.64,z:-1.5})
 class Game extends ExpansionRound{
  private phoneVisual?:PhoneVisualSync
- private syncPhoneVisual(now:number,targets?:string[]){if(!this.started)return;(this.phoneVisual??=new PhoneVisualSync(this.ctx)).update(now,id=>this.buildPhoneVisual(id,now),targets)}
+ private wasMemory=true
+ private syncPhoneVisual(now:number,targets?:string[]){if(!this.started)return;const memory=now<6;if(memory!==this.wasMemory){this.wasMemory=memory;targets=this.ctx.players.map(p=>p.id)};(this.phoneVisual??=new PhoneVisualSync(this.ctx)).update(now,id=>this.buildPhoneVisual(id,now),targets)}
  private buildPhoneVisual(id:string,now:number):PhoneVisual|null{const p=this.logic.players[id];if(!p)return null;const show=now<6;if(!show&&p.curtained)return {kind:'text',text:'遮簾已關',title:'再按遮簾開啟'};const arr=show?[...this.logic.target,...Array<number|null>(5).fill(null)]:[...p.board,...p.loose];const shapes=['●','■','▲','▮','◉','◆','●','■','▲','▮'];return {kind:'grid',title:show?'記憶階段':p.held===null?'抓放玩具':'手持 '+NAMES[p.held],rows:3,cols:5,cells:arr.map((v,i)=>({text:v===null?'':shapes[v],ink:v===null?undefined:'#'+COLORS[v].toString(16).padStart(6,'0'),selected:!show&&p.cursor===i}))}}
  protected reconnect(id:string){this.syncPhoneVisual(this.now,[id])}
  private logic!:MemoryLogic;private rigs=new Map<string,{objects:THREE.Group[];held:THREE.Group;cursor:THREE.Mesh;curtain:THREE.Mesh}>()

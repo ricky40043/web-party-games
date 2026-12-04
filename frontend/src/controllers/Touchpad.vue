@@ -96,7 +96,7 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
 </script>
 
 <template>
-  <div class="pad-surface flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 p-3">
+  <div class="pad-surface flex h-full min-h-0 w-full items-center justify-center p-4" :class="visual ? 'flex-col gap-2' : ''">
     <div
       v-if="mode === 'crank'"
       ref="pad"
@@ -126,8 +126,10 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
       </div>
       <div
       ref="pad"
-      class="pad-surface grid min-h-0 flex-1 w-full gap-1"
-      :class="artImage ? 'max-w-[min(88vw,44vh)] max-h-[min(88vw,44vh)]' : gridVisual?.comparison ? 'max-w-[380px]' : ''"
+      data-testid="phone-visual-grid"
+      class="pad-surface grid min-h-0 flex-1 w-full"
+      :data-visual="gridVisual ? 'true' : 'false'"
+      :class="artImage ? 'gap-1 max-w-[min(88vw,44vh)] max-h-[min(88vw,44vh)]' : gridVisual?.comparison ? 'gap-1 max-w-[380px]' : 'gap-2'"
       :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0,1fr))` }"
     >
       <template v-for="r in rows" :key="r">
@@ -136,7 +138,8 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
           :key="`${r}-${c}`"
           :data-testid="`cell-${(r - 1) * cols + (c - 1)}`"
           class="pad-surface relative min-h-0 min-w-0 overflow-hidden rounded-xl border-2 border-white/50 bg-white/15 text-xl font-black active:bg-party-400 active:text-black"
-          :class="blocked ? 'opacity-40' : ''"
+          :aria-disabled="blocked"
+          :class="blocked && !gridVisual ? 'opacity-40' : ''"
           @pointerdown="tapCell($event, r - 1, c - 1)"
         >
           <VisualCell v-if="gridVisual && gridVisual.cells[(r-1)*cols+c-1]" :cell="gridVisual.cells[(r-1)*cols+c-1]" :rows="rows" :cols="cols" :image="artImage" />

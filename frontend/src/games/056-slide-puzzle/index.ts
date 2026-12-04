@@ -1,4 +1,4 @@
-import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
+import { type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -24,12 +24,7 @@ const PIC = 600
 const PODIUM_SEC = 3.0
 
 class SlidePuzzle implements MiniGame {
-  private phoneVisual?: PhoneVisualSync
   private phoneSamples: number[]=[]
-  private syncPhoneVisual(targets?: string[]) {
-    if (!this.started || this.podiumStartAt !== null) return
-    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
-  }
   private buildPhoneVisual(id: string): PhoneVisual | null {
     const s=this.logic.solvers.get(id);if(!s)return null
 return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,cols:COLS,art:{kind:'slide',samples:this.phoneSamples},cells:s.board.map(n=>n===0?{text:'空',color:'#172033'}:{piece:n-1,text:String(n)})}
@@ -153,7 +148,7 @@ return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,co
 
   start() {
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '點貼著空格的方塊，它就會滑過去', locked: false, rows: ROWS, cols: COLS })
+    this.ctx.sendToPlayers({ prompt: '點貼著空格的方塊，它就會滑過去', locked: false, rows: ROWS, cols: COLS, phoneVisual: this.buildPhoneVisual(this.ctx.players[0].id) })
     this.ctx.audio.whoosh()
     this.ctx.audio.startBgm(130)
   }
@@ -172,7 +167,7 @@ return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,co
     }
     this.pending.delete(id)
     this.lastSent.set(id, this.now)
-    this.ctx.sendToPlayers(state, [id])
+    this.ctx.sendToPlayers({ ...state, phoneVisual: this.buildPhoneVisual(id) }, [id])
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -335,7 +330,6 @@ return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,co
 
     this.engine.render()
     this.renderHud()
-    this.syncPhoneVisual()
   }
 
   private enterPodium(now: number) {
@@ -453,7 +447,6 @@ return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,co
       { prompt: done ? '已經完成了，等其他人…' : '點貼著空格的方塊，它就會滑過去', locked: done, rows: ROWS, cols: COLS },
       true,
     )
-    this.syncPhoneVisual([playerId])
   }
 
   getResult() {

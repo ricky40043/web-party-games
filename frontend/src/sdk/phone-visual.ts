@@ -41,11 +41,23 @@ export function visibleCards(cards: readonly { symbol: string; owner: string | n
     : { text: '？', color: '#4c397d', ink: '#f1e9ff' })
 }
 
+/** 刮開圖案中央才傳符號；完全遮蔽的答案永遠不下放。 */
+export function visibleScratchCells(cells: readonly string[], mask: Uint8Array, resolution: number): (string | null)[] {
+  return cells.map((s,i)=>{
+    const cx=(i%3+.5)*resolution/3,cy=(Math.floor(i/3)+.5)*resolution/3
+    const radius=Math.max(1,Math.floor(resolution/18))
+    for(let y=Math.max(0,Math.floor(cy)-radius);y<=Math.min(resolution-1,Math.floor(cy)+radius);y++)
+      for(let x=Math.max(0,Math.floor(cx)-radius);x<=Math.min(resolution-1,Math.floor(cx)+radius);x++)
+        if(mask[y*resolution+x]===0)return s
+    return null
+  })
+}
+
 /** 依遊戲時間節流、內容去重、相同畫面合併目標；不傳畫面串流。 */
 export class PhoneVisualSync {
   private last = new Map<string, string>()
   private nextAt = -Infinity
-  constructor(private readonly ctx: Pick<GameContext, 'players' | 'sendToPlayers'>, private readonly interval = .4) {}
+  constructor(private readonly ctx: Pick<GameContext, 'players' | 'sendToPlayers'>, private readonly interval = .5) {}
 
   update(now: number, build: (id: string) => PhoneVisual | null, targets?: string[]) {
     if (!targets && now < this.nextAt) return

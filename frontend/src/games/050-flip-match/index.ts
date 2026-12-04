@@ -26,7 +26,7 @@ class FlipMatch implements MiniGame {
   private phoneVisual?: PhoneVisualSync
   private syncPhoneVisual(targets?: string[]) {
     if (!this.started || this.podiumStartAt !== null) return
-    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx, .12)).update(this.now, id => this.buildPhoneVisual(id), targets)
   }
   private buildPhoneVisual(_id: string): PhoneVisual | null {
     return {kind:'grid',title:'記住翻開的圖案',rows:ROWS,cols:COLS,cells:visibleCards(this.logic.cards,i=>this.logic.isFaceUp(i),id=>this.ctx.player(id)?.hex)}

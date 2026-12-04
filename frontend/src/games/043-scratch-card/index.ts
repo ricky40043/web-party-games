@@ -1,4 +1,4 @@
-import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
+import { PhoneVisualSync, visibleScratchCells, type PhoneVisual } from '@/sdk/phone-visual'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -10,7 +10,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { revealed, MASK, REVEAL_TIME, ROUND_TIME, ROUNDS, ScratchLogic, WRONG_LOCK } from './logic'
+import { MASK, REVEAL_TIME, ROUND_TIME, ROUNDS, ScratchLogic, WRONG_LOCK } from './logic'
 import { buildCarnivalDecor, type CarnivalDecor } from './scene3d'
 
 const SCREEN_W = 14.2
@@ -66,7 +66,7 @@ class ScratchCard implements MiniGame {
   private buildPhoneVisual(id: string): PhoneVisual | null {
     if(this.logic.phase!=='playing')return null
 const card=this.logic.players.get(id)?.card;if(!card)return null
-return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:card.cells.map((s,i)=>revealed(card.mask,i)>=.12?s:null),mask:Array.from(card.mask).join(''),resolution:MASK,round:this.logic.round}
+return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScratchCells(card.cells,card.mask,MASK),mask:Array.from(card.mask).join(''),resolution:MASK,round:this.logic.round}
   }
   private logic!: ScratchLogic
   private engine!: three.PartyThreeEngine

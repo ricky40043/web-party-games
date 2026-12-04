@@ -29,7 +29,7 @@ class RotateFit implements MiniGame {
   private phoneVisual?: PhoneVisualSync
   private syncPhoneVisual(targets?: string[]) {
     if (!this.started || this.podiumStartAt !== null) return
-    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now, id => this.buildPhoneVisual(id), targets)
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx, .25)).update(this.now, id => this.buildPhoneVisual(id), targets)
   }
   private buildPhoneVisual(id: string): PhoneVisual | null {
     const b=this.logic.boards.get(id),pic=this.pics[Math.min(this.logic.q,this.pics.length-1)];if(!b||!pic||this.logic.phase!=='playing')return null
