@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "150-rocking-race",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:02:31.568Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 50,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.2995361328125,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.00226285210673,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.2995361328125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 197308,
+    "sha256": "b2c0b717c605b3706570b091e64726b7d968b64b680bd14a18d7cbb018f0d3d3"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 378718,
+    "sha256": "457f2f821a2a0d219f95d0b885186fafa19beca514c09b618add667a3f440139"
+  },
+  "notes": [],
+  "failureReason": null
+}

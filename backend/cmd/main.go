@@ -2,8 +2,8 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -34,6 +34,23 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
+	addr := ":" + cfg.Port
+	recordingAddressFile := os.Getenv("WPG_MEDIA_ADDRESS_FILE")
+	if recordingAddressFile != "" {
+		addr = "127.0.0.1:0"
+	}
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		log.Fatalf("❌ 服務啟動失敗: %v", err)
+	}
+	if recordingAddressFile != "" {
+		cfg.FrontendURL = "http://" + listener.Addr().String()
+		cfg.CORSOrigins = []string{cfg.FrontendURL}
+		if err := os.WriteFile(recordingAddressFile, []byte(cfg.FrontendURL+"\n"), 0600); err != nil {
+			log.Fatalf("❌ 無法回報錄製伺服器網址: %v", err)
+		}
+	}
+
 	cat := catalog.MustLoad()
 	rooms := room.NewService(cfg.MaxPlayersPerRoom, cfg.RoomIDLength)
 	hub := ws.NewHub(rooms, cat, cfg.FrontendURL)
@@ -47,10 +64,10 @@ func main() {
 	}
 	log.Printf("🎮 遊戲目錄 %d 款，已完成 %d 款", len(cat.All()), done)
 
-	server := &http.Server{Addr: fmt.Sprintf(":%s", cfg.Port), Handler: setupRoutes(cfg, hub)}
+	server := &http.Server{Handler: setupRoutes(cfg, hub)}
 	go func() {
-		log.Printf("🎉 Web Party Games 啟動於 :%s（WebSocket /ws）", cfg.Port)
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Printf("🎉 Web Party Games 啟動於 %s（WebSocket /ws）", listener.Addr())
+		if err := server.Serve(listener); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("❌ 服務啟動失敗: %v", err)
 		}
 	}()

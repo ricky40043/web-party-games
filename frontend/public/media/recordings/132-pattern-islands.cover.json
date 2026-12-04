@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "132-pattern-islands",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:56:37.614Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39233,
+  "sha256": "4e3a1e62d564be080f608d724af2741d8c9d506556939dee62f06c04bb79e653"
+}

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "149-rapid-hovercraft",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:02:11.912Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 44,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.366535888671875,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00063450911057,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.677001953125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366535888671875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 404138,
+    "sha256": "3134ed0482ed77643802e783d8a196638bb066e0328dd61086ec8649f02cc1df"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 953456,
+    "sha256": "0f4aa60185e5ece4f7c706d16d6fa7d7b790062d2f344494cdc76c67cf8310be"
+  },
+  "notes": [],
+  "failureReason": null
+}

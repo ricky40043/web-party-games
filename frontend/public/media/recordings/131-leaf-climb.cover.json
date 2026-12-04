@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "131-leaf-climb",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:56:16.899Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 63980,
+  "sha256": "572c07b87ec631fa4ac85a2780b3f0e5c63034cdb8000dba421f1adc3a80f8b7"
+}

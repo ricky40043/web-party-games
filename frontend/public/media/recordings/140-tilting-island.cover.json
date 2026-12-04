@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "140-tilting-island",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:59:15.068Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33041,
+  "sha256": "d322c102ffbe2108c9e17135ac36a0fbffa9169e1d9d2fb1a77244e92d9f09d1"
+}

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "129-snowball-arena",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:55:36.757Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 468,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.365920166015625,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00362205468426,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.365920166015625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 257565,
+    "sha256": "e7c21b9c4ea3fe267bd6d79d4ae5640e64c9e97749db52ef281057041866ee5c"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 515736,
+    "sha256": "11f9eb858d4f19e5c3e1957b6915a73abc484040bcb187c088d9ee048dd00297"
+  },
+  "notes": [],
+  "failureReason": null
+}

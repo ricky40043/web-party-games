@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "129-snowball-arena",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:55:36.757Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35595,
+  "sha256": "4f7bc90f71155039924494fbdbe7c15a271dd3eb39a2b08aa1fc7de7124c1046"
+}

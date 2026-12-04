@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "142-rain-garden",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:59:54.890Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 478,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3492548828125,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 59.922643675443155,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.332275390625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.3492548828125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 303216,
+    "sha256": "cbbef164f249abb8141bd3071c40e0f68292eb87d65d34193a996a2207deb526"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 599724,
+    "sha256": "64f79faa0f399282ba3d45ca18f76b7eb4a53283c7db2864f3ff3a8954bb48c9"
+  },
+  "notes": [],
+  "failureReason": null
+}

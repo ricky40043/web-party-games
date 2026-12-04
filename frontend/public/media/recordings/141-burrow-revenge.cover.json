@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "141-burrow-revenge",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:59:35.082Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29183,
+  "sha256": "f60b631c6b2e2a1d82952ef5c913eca3f1d6fc1c9723a835ae555943c395f55f"
+}

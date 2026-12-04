@@ -15,3 +15,5 @@ frontend/.vite/
 frontend/test-results/
 frontend/playwright-report/
 .claude/
+
+.record-media/

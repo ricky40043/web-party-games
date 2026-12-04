@@ -10,7 +10,8 @@ export default defineConfig({
   timeout: 240_000,
   workers: 1,
   retries: 0,
-  reporter: [['list']],
+  outputDir: process.env.WPG_MEDIA_TEST_RESULTS ?? './test-results',
+  reporter: process.env.WPG_MEDIA_PROGRESS === '1' ? [['list'], ['./e2e/media/progress.ts']] : [['list']],
   use: {
     baseURL: process.env.BASE ?? 'http://localhost:8082',
     channel: 'chromium',

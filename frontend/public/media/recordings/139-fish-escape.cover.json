@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "139-fish-escape",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:58:55.498Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 34103,
+  "sha256": "e865dd3374a1b20bb99ad2d06c01572ff056d8cb374cdcd58f0c2e3891c041b0"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "117-sleepy-bear",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:49:36.687Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 47025,
+  "sha256": "ca4ce71dd47098eebe6c4876be8e1597345a0de501f900654c425b5d2705c11c"
+}

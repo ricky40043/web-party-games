@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "149-rapid-hovercraft",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:02:11.912Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 46996,
+  "sha256": "002b121048fab9c10ee4d9d586f2d2c4c1a973aec712b787c7faf9f1f487c20f"
+}

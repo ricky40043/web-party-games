@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "137-spinner-blasters",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:58:15.845Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33777,
+  "sha256": "5625a3dab4fea93ffd77fb4fd6eaf1336d213ff9e75f78a36fcf7c1abd8173f9"
+}

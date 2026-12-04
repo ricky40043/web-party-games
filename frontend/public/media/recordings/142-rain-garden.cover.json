@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "142-rain-garden",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:59:54.890Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 27998,
+  "sha256": "e8c488d688b9cb8581b03be9968e8ffd85bb6fb6bffb861383dc63cc162ede12"
+}

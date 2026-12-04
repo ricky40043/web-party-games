@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "gameId": "113-tower-smash",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:39:01.254Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 357,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 3.816427978515625,
+      "rawFrames": 228,
+      "uniqueFrames": 228,
+      "effectiveFps": 59.479702296986666,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 114,
+      "dynamicSeconds": 3.816427978515625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 3.4164580078125,
+      "rawFrames": 202,
+      "uniqueFrames": 202,
+      "effectiveFps": 58.832861267537396,
+      "duplicateRatio": 0.00980392156862745,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 83.328857421875,
+      "outputFrames": 102,
+      "dynamicSeconds": 3.4164580078125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 2,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 3.5164541015625,
+      "rawFrames": 212,
+      "uniqueFrames": 212,
+      "effectiveFps": 60.003626922428566,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 105,
+      "dynamicSeconds": 3.5164541015625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 3,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.7,
+    "bytes": 848398,
+    "sha256": "31cc7e661d35f1d1746124693c1d1425285c332e247f154c9c622148ac7f12a4"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.7,
+    "bytes": 1521983,
+    "sha256": "d2ff79d36c5e48e261af35a8cd2eaddbccf65115127ea471acce81639712e70a"
+  },
+  "notes": [],
+  "failureReason": null
+}

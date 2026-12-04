@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "145-berry-bakery",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:00:53.659Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 82,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.299257080078124,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.00362421852168,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.66796875,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299257080078124,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 199946,
+    "sha256": "76c47af050fb3b815adda8104dd75ab3638cce89473fbd13d3dae47dcb11cab7"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 365120,
+    "sha256": "4ac8a6dd13accd4da023602046621c9348c0c6ed21f572c9a65ece057eff6855"
+  },
+  "notes": [],
+  "failureReason": null
+}

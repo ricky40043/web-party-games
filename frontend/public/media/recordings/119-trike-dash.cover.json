@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "119-trike-dash",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:50:17.454Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35763,
+  "sha256": "0fe6d60b93455292cce151f567bba6343dc1d934bba82c9ff4899530a5e1ae33"
+}

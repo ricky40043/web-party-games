@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "126-penguin-parade",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:54:36.618Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 40795,
+  "sha256": "544504c157e20bc0e8adcaef518ebe2f549d609908e05c16495c6f8653bd79a2"
+}

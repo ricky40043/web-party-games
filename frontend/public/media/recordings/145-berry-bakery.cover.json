@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "145-berry-bakery",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:00:53.659Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 32119,
+  "sha256": "b1928675337c0ff8b0242014e478ed4ebd58bf8d073be2f67d314de23de60742"
+}

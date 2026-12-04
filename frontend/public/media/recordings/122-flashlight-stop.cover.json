@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "122-flashlight-stop",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:53:13.319Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 35591,
+  "sha256": "0db17dc8de37cbbec2ef07a106225156e58d8692769c2b65cf01d7b23f019b71"
+}

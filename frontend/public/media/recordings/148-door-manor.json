@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "148-door-manor",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T10:01:52.251Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 99,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.36905712890625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 59.74586359318942,
+      "duplicateRatio": 0.0026954177897574125,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 69.7919921875,
+      "outputFrames": 371,
+      "dynamicSeconds": 12.36905712890625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.366667,
+    "bytes": 204712,
+    "sha256": "c0959811a5047121b5f635d77ecc202db71f3302ac9a2b4886a115742b8e4120"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.366,
+    "bytes": 405323,
+    "sha256": "4148757da7f602094b2d4b71d9351f4380f5d8ce81378cfc8d09bdae33dff03a"
+  },
+  "notes": [],
+  "failureReason": null
+}

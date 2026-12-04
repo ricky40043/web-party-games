@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "114-returning-disc",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:37:18.692Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 36460,
+  "sha256": "40ea63503545850318b013589856bea513aba4b3aeedab76f04755d4972f659d"
+}

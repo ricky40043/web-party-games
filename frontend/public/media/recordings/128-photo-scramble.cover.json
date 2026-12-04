@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "128-photo-scramble",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
+  "capturedAt": "2026-12-04T09:55:16.669Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 44937,
+  "sha256": "85afab1502c3c313e50f0232095b9ab0f5a3861d5c3d4aa92fb7eeb918dcf5d9"
+}
