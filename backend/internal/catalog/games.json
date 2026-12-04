@@ -3900,6 +3900,406 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 196,
+      "gameId": "196-tilt-reveal",
+      "name": "斜板翻圖競速",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "每人獨立4×4翻圖板，搖桿移動角色，角色相對中心的位置決定板面傾斜與球的慣性。球經過格子即翻開；跳躍0.65秒暫時減少傾斜。完成16格依完賽時間排名，未完成依翻格數。",
+      "scaling": "各玩家獨立同尺寸板面，共用物理參數。",
+      "tier": "P2",
+      "category": "競速",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 197,
+      "gameId": "197-tank-crossfire",
+      "name": "機甲坦克交鋒",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "共享圓形排列起點的方形場地，兩命。搖桿移動兼瞄準；移動中按射擊為直射，放開搖桿再按為越障拋射，保留最後朝向。拋射只在落點命中；直射互消、被柱擋住。最後存活勝，限時比較存活與血量。",
+      "scaling": "2～8人共享場地，起點平均環繞。",
+      "tier": "P2",
+      "category": "生存",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 198,
+      "gameId": "198-countdown-deck",
+      "name": "倒數陷落擂台",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "3×3地板顯示各自倒數，每次時鐘遞減；歸零成洞0.8秒後重置。走入洞或越界立即淘汰；近距離推擊使對手滑動；生存時間排名、存活並列。",
+      "scaling": "2～8人共同九格平台，起點避開首輪最快歸零。",
+      "tier": "P2",
+      "category": "生存",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 199,
+      "gameId": "199-panel-archery",
+      "name": "移動靶牌攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人在前方橫向移動，第一按搭箭、第二按射擊；箭有飛行時間。後排靶牌左右移動，不能重疊，三個移動假牌能攔截箭；團隊任何一人存活到30秒獲勝。",
+      "scaling": "1對1～7；靶牌隨人數縮窄，兩排錯開避免擁擠。",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 200,
+      "gameId": "200-sand-vortex",
+      "name": "流沙漩渦淘金",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "共享圓形流沙場；單人左右改變漩渦旋轉，流沙將玩家及金幣吸向中心，落入中心的金幣給單人，落入的玩家淘汰但保留分數；一般1分、錢袋3分；以團隊幣量比較勝負。",
+      "scaling": "1對1～7，依人數增加金幣量，團隊得分依成員數折算以減低人數優勢。",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 201,
+      "gameId": "201-searchlight-pool",
+      "name": "深夜探照燈追捕",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人操控泳者，按鍵潛水2.2秒，出水0.65秒不能動、3.5秒冷卻；多人移動各自燈圈，1～3盞同時重疊泳者0.35秒即捕獲；4～7人擴充為需要最多3盞重疊。手機僅顯示己方提示。",
+      "scaling": "1對1～7，最多需3盞燈同時覆蓋，光圈按人數調整。",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 202,
+      "gameId": "202-goal-barrage",
+      "name": "守門員極限攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人左右移動，按鍵跳擋高球；團隊搖桿調整球門瞄準點，第一按開始蓄力，第二按射出高低球，飛行球碰撞互消；依人數設定5～16球目標，30秒判定。",
+      "scaling": "1對1～7，射門目標依隊伍人數調整。",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 203,
+      "gameId": "203-pogo-carousel",
+      "name": "旋盤彈跳避洞",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "單人左右搖桿旋轉圓盤，其他玩家自動跳躍、搖桿移動；每0.9秒落地判定是否在旋轉中的洞口，出界淘汰；至少一人生存到時間到團隊勝。",
+      "scaling": "1對1～7，各人初始位置平均分布於外圈。",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 204,
+      "gameId": "204-orbit-five",
+      "name": "旋環五色連珠",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "45秒短局，每人同一彩球序列；8角度×3環的離散轉盤，旋轉選擇落點、按鍵或逾時自動落球。外圈先填，向內堆疊，環向與徑向相鄰連成五顆即消除、重力重排；滿柱溢出2秒淘汰；累計消除球數。",
+      "scaling": "2～8人各自獨立相同序列的短局。",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 205,
+      "gameId": "205-rising-star-blocks",
+      "name": "升層星塊消除",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "60秒短局，各人6欄×7層，從底部每4秒升一列；搖桿移動游標，第一按選中普通同色連通群，第二按將整群堆到目標欄頂；同色≥5消除及下落重排。星塊不可搬，清星額外10分，滿欄持續3秒淘汰。",
+      "scaling": "2～8人各自盤面、相同升層序列；縮短長局，無原版無限關卡。",
+      "tier": "P1",
+      "category": "益智",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 206,
+      "gameId": "206-storm-skate",
+      "name": "暴雨滑板追逐",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "單人上下搖桿加速與左右換道，按跳躍避障；其他玩家移動雲上位置、按鍵降雨增強追逐機械獸，命中障礙減速。抵達100公尺勝或被追上輸，45秒判定。",
+      "scaling": "1對其餘1～7位玩家；按人數調整角色或攻擊強度",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 207,
+      "gameId": "207-secret-glance",
+      "name": "五向心理猜拳",
+      "controllerType": "joystick",
+      "duration": 25,
+      "mechanic": "五輪各5秒，前3.5秒選擇五方向，之後同時揭曉；搖桿放開為正面，團隊同向淘汰，未淘汰者繼續。手機與主畫面只在揭曉後顯示別人選擇。",
+      "scaling": "1對其餘1～7位玩家；按人數調整角色或攻擊強度",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 208,
+      "gameId": "208-coconut-barrel",
+      "name": "椰林木桶逃生",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "六棵樹分布場地，攻方移動到樹根並重踏，果實0.7秒預警後落在樹旁固定偏移位置；重踏附近隊友暈眩；木桶慣性滑動，單次命中淘汰。",
+      "scaling": "1對其餘1～7位玩家；按人數調整角色或攻擊強度",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 209,
+      "gameId": "209-snow-tube-chase",
+      "name": "雪道刺輪追逃",
+      "controllerType": "joystick",
+      "duration": 35,
+      "mechanic": "滾動雪道，搖桿左右轉向、上下加減速；距離差與橫向距離均小且同為地面才碰撞。固定跳台自動騰空，樹樁減速，團隊一人抵達120公尺即勝。",
+      "scaling": "1對其餘1～7位玩家；按人數調整角色或攻擊強度",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 210,
+      "gameId": "210-touchdown-rush",
+      "name": "達陣衝鋒攻防",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "共享長方形橄欖球場，持球者三次0.8秒衝刺；守方按鍵沿最後朝向撲擊0.36秒，落空暈眩0.7秒。越過達陣線即勝。",
+      "scaling": "1對其餘1～7位玩家；按人數調整角色或攻擊強度",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 211,
+      "gameId": "211-spike-shelter",
+      "name": "四向機關避難",
+      "controllerType": "joystick",
+      "duration": 20,
+      "mechanic": "四向各四條刺柱，方向搖桿選擇、按鍵觸發，0.55秒預警、0.6秒伸出，固定掩體截斷刺柱路徑；躲避隊自由移動，碰撞淘汰。",
+      "scaling": "1對其餘1～7位玩家；按人數調整角色或攻擊強度",
+      "tier": "P3",
+      "category": "非對稱",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 212,
+      "gameId": "212-sync-dungeon",
+      "name": "熔岩同步踏步",
+      "controllerType": "joystick",
+      "duration": 45,
+      "mechanic": "平衡分兩隊，左右方向選腳、按鍵鎖定踏步，同隊全部玩家在0.55秒內踏對相同腳才前進；錯拍暫停，火球與壓機在固定路段週期開合，等安全再踏。",
+      "scaling": "平衡分成兩隊，2～8人；奇數人以正規化團隊進度或輪替分工",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 213,
+      "gameId": "213-crayon-rescue",
+      "name": "雙筆圈圈救援",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "兩隊各有移動印章，玩家移動自動留下2.8秒筆跡；靠近目標1.0～2.3公尺並依連續路徑畫過16個角度區，需隊員共同貢獻且線首尾相接的近似閉環才計分；兩人局各自畫完整一圈。先救五枚印章。",
+      "scaling": "平衡分成兩隊，2～8人；奇數人以正規化團隊進度或輪替分工",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 214,
+      "gameId": "214-clockwork-duos",
+      "name": "機關地城雙隊闖關",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "60秒縮短四階段：輪替扳開關四次、互助轉動渡坑平台與乘客跳過、從五個管道尋找正解、交替左右泵氣12次。每隊依人數輪替職責，未完成依階段進度。",
+      "scaling": "平衡分成兩隊，2～8人；奇數人以正規化團隊進度或輪替分工",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 215,
+      "gameId": "215-ricochet-soccer",
+      "name": "反彈球靶足球",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "兩隊共享球場；靠近球自動控球，按鍵依搖桿朝向踢球或靠近持球者搶球，球可反彈邊牆；命中敵方七個靶牌之一計分並換對方發球，60秒比較打掉的靶數。",
+      "scaling": "平衡分成兩隊，2～8人；奇數人以正規化團隊進度或輪替分工",
+      "tier": "P3",
+      "category": "團隊",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

@@ -2680,6 +2680,166 @@
       "research": "docs/game-research/2018-040.md",
       "videoVerification": "pending",
       "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-005",
+      "gameId": "196-tilt-reveal",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-005.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-012",
+      "gameId": "197-tank-crossfire",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-012.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-048",
+      "gameId": "198-countdown-deck",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-048.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-056",
+      "gameId": "199-panel-archery",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-056.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-058",
+      "gameId": "200-sand-vortex",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-058.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-062",
+      "gameId": "201-searchlight-pool",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-062.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-065",
+      "gameId": "202-goal-barrage",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-065.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-069",
+      "gameId": "203-pogo-carousel",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-069.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-100",
+      "gameId": "204-orbit-five",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-100.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-099",
+      "gameId": "205-rising-star-blocks",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-099.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-054",
+      "gameId": "206-storm-skate",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-054.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-057",
+      "gameId": "207-secret-glance",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-057.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-061",
+      "gameId": "208-coconut-barrel",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-061.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-068",
+      "gameId": "209-snow-tube-chase",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-068.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-070",
+      "gameId": "210-touchdown-rush",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-070.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-071",
+      "gameId": "211-spike-shelter",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-071.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-074",
+      "gameId": "212-sync-dungeon",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-074.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-079",
+      "gameId": "213-crayon-rescue",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-079.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-083",
+      "gameId": "214-clockwork-duos",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-083.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
+    },
+    {
+      "sourceId": "2021-097",
+      "gameId": "215-ricochet-soccer",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-097.md",
+      "videoVerification": "pending",
+      "screenshotVerification": "pending"
     }
   ],
   "researchQueue": []
