@@ -7,5 +7,6 @@ export class Logic extends PartyRound{
  press(id:string,now:number){if(!this.can(id,now,.24))return false;this.boost[id]=now+.3;this.players[id].last=now;return true}
  drop(id:string){const k=this.carry[id];if(k>=0){const q=this.chests[k],p=this.players[id];q.owner=null;q.x=p.x;q.z=clamp(p.z,1,4.8);this.carry[id]=-1}}
  step(dt:number,now:number){super.step(dt,now);for(const id of this.ids){const p=this.players[id];if(now<this.stun[id])continue;this.move(p,dt,(this.carry[id]>=0?2.8:3.8)+(now<this.boost[id]?1.5:0),5.2);p.z=clamp(p.z,-4.8,4.8);if(p.z<=-4.4){this.air[id]=12;const k=this.carry[id];if(k>=0){const q=this.chests[k];p.score+=q.value;q.gone=true;q.owner=null;this.carry[id]=-1}continue}this.air[id]-=dt;if(this.air[id]<=0){this.drop(id);p.z=-4.8;this.air[id]=12;this.stun[id]=now+.8;continue}if([0,1,2].some(i=>dist(p,this.fish(i,now))<.65)){this.drop(id);this.stun[id]=now+.8;p.hit=now;continue}if(this.carry[id]<0){const k=this.chests.findIndex(q=>!q.gone&&!q.owner&&dist(p,q)<.6);if(k>=0){this.carry[id]=k;this.chests[k].owner=id}}}}
+ disconnect(id:string){super.disconnect(id);if(this.players[id])this.drop(id)}
  over(){return super.over()||this.chests.every(q=>q.gone)}
 }
