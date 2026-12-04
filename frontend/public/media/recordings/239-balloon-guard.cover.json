@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "239-balloon-guard",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:18:35.249Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 32125,
+  "sha256": "eec1dec8947d5d362f4899e4de896b16be7f3f52662209c89abbb7fa05652be3"
+}

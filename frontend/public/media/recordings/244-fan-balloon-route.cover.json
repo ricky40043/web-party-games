@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "244-fan-balloon-route",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:22:55.452Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30638,
+  "sha256": "82c964e0a0df116d544e1097383a465388f74e326df44ba244a83e61074d5c64"
+}

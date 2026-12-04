@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "227-rainbow-pump",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:13:21.341Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33368,
+  "sha256": "11837cb57e6654fa073a8abd62f600e9e221be2a9e0506bdf83a6aa9a120e9bf"
+}

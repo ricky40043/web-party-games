@@ -34,6 +34,24 @@ export interface CatalogEntry {
 
 export const catalog: CatalogEntry[] = (data as { games: CatalogEntry[] }).games
 
+/** 核心玩法固定排序；新增遊戲時須選擇其中一個主類別。 */
+export const coreCategories = [
+  "連打、蓄力與力量控制",
+  "反應與時機",
+  "精準操控與瞄準",
+  "節奏與音樂",
+  "觀察、記憶與問答",
+  "解謎、策略與心理戰",
+  "競速與闖關",
+  "生存與障礙閃避",
+  "玩家攻防、碰撞與追捕",
+  "運動與球類",
+  "收集、搶奪與搬運",
+  "協作分工與任務",
+  "魔王合作戰",
+  "複合關卡與接力挑戰"
+] as const
+
 export const catalogById: Record<string, CatalogEntry> = Object.fromEntries(catalog.map((g) => [g.gameId, g]))
 
 export const controllerLabel: Record<ControllerType, string> = {

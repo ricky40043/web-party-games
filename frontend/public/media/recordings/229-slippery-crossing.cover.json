@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "229-slippery-crossing",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:14:12.949Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33755,
+  "sha256": "681c6a5e61cd0695830fe9ff36492432959862c0a886861986a937d8abf75c5a"
+}

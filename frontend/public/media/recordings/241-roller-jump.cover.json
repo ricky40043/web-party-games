@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "241-roller-jump",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:21:56.264Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29379,
+  "sha256": "7f9512e54f557443f9701af0274966e54bba53c7efd68884121646754cdc5a72"
+}

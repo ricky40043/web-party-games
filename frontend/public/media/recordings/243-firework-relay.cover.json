@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "243-firework-relay",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:22:35.827Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30050,
+  "sha256": "63f4f6c39e8e06585cb90e14d1618ffe0fa4d66eaa2f21cda1e686a9e8fc57d0"
+}

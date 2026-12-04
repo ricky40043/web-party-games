@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "240-quadrant-trap",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:19:27.487Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30363,
+  "sha256": "b08709f62462e4502d3ba2bade45ae70e6aceba1cb9cefdd6e8f034c612027a6"
+}

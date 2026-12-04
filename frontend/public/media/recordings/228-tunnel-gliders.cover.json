@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "228-tunnel-gliders",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:13:51.281Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 67051,
+  "sha256": "67019020b075865861109b59c33eb57d2555b08773bc21076f34892d9c7f645b"
+}

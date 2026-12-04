@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "231-cream-pie-duel",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:15:35.366Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 345,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3159619140625,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 59.841042473384505,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.997802734375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3159619140625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 382418,
+    "sha256": "9f86b50e3699620a1d907ee35c3907e8552585b3f931c06e4bdace2296c3a9e9"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 651160,
+    "sha256": "25c45d1b4149b24a8072a8fc93e102a0553d690307373cf32a74f5aef03c20eb"
+  },
+  "notes": [],
+  "failureReason": null
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "238-caboose-clash",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:18:05.923Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 30903,
+  "sha256": "7b77b328828bee2dad1ec6fcb7ae93113f7169bada249e30c238dc9f22db8195"
+}

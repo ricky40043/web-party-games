@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { catalogById, controllerLabel, difficultyLabel, type CatalogEntry } from '@/catalog'
+import { catalogById, controllerLabel, coreCategories, difficultyLabel, type CatalogEntry } from '@/catalog'
 import { loadGame, playableGames } from '@/games/registry'
 import type { ResolvedGame } from '@/sdk/types'
 import type { Settings } from '@/stores/room'
@@ -25,15 +25,21 @@ function filterStatus(value: 'all' | 'stable' | 'beta') {
   statusFilter.value = value
   focusId.value = null
 }
-const categories = computed(() => ['全部', ...new Set(playableGames.map((g) => g.category))])
-const filtered = computed(() =>
-  playableGames.filter(
-    (g) =>
-      (statusFilter.value === 'all' || g.implementationStatus === (statusFilter.value === 'beta' ? 'in-progress' : 'done')) &&
-      (category.value === '全部' || g.category === category.value) &&
-      (!search.value || g.name.includes(search.value) || g.mechanic.includes(search.value) || String(g.number).includes(search.value)),
-  ),
-)
+const matchingGames = computed(() => playableGames.filter(g =>
+  (statusFilter.value === 'all' || g.implementationStatus === (statusFilter.value === 'beta' ? 'in-progress' : 'done')) &&
+  (!search.value || g.name.includes(search.value) || g.mechanic.includes(search.value) || String(g.number).includes(search.value)),
+))
+const categories = computed(() => ['全部', ...coreCategories, ...new Set(playableGames.map(g => g.category).filter(c => !coreCategories.some(k => k === c)))])
+const categoryCounts = computed(() => {
+  const counts: Record<string, number> = { '全部': matchingGames.value.length }
+  for (const g of matchingGames.value) counts[g.category] = (counts[g.category] ?? 0) + 1
+  return counts
+})
+const filtered = computed(() => matchingGames.value.filter(g => category.value === '全部' || g.category === category.value))
+function selectCategory(value: string) {
+  category.value = value
+  focusId.value = null
+}
 const playlist = computed(() => props.settings.playlist ?? [])
 const picked = computed(() => new Set(playlist.value))
 const orderOf = (id: string) => playlist.value.indexOf(id) + 1
@@ -94,17 +100,7 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
       <button v-if="focusId" class="btn-ghost shrink-0 px-4 py-2" data-testid="gallery-back" @click="focusId = null">▦ 全部遊戲</button>
       <h2 class="shrink-0 text-3xl font-black">🎮 選擇遊戲</h2>
       <input v-model="search" class="field ml-2 !w-56 shrink-0 py-2 text-sm" placeholder="搜尋名稱、玩法或編號…" data-testid="game-search" />
-      <div class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1">
-        <button
-          v-for="c in categories"
-          :key="c"
-          class="shrink-0 rounded-full px-3 py-1 text-xs font-bold"
-          :class="category === c ? 'bg-sky2-400 text-black' : 'bg-white/10 hover:bg-white/20'"
-          @click="category = c"
-        >
-          {{ c }}
-        </button>
-      </div>
+      <div class="flex-1" />
       <button class="btn-primary shrink-0 px-6 py-2 text-lg" data-testid="gallery-done" @click="emit('close')">✓ 完成（已選 {{ playlist.length }} 款）</button>
     </header>
 
@@ -114,6 +110,18 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
       <button data-testid="filter-beta" class="rounded-full px-3 py-1 font-bold" :class="statusFilter === 'beta' ? 'bg-amber-300 text-black' : 'bg-amber-400/15 text-amber-200'" @click="filterStatus('beta')">測試版 {{ betaCount }}</button>
       <span class="text-xs text-white/60">測試版可直接自選遊玩，尚未完成正式驗收。</span>
     </div>
+
+    <!-- 核心玩法分類：依搜尋及版本篩選即時統計 -->
+    <nav aria-label="核心玩法分類" data-testid="core-category-filters" class="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-white/10 px-6 py-2">
+      <button v-for="c in categories" :key="c" type="button"
+        :data-testid="'category-' + c"
+        :aria-pressed="category === c"
+        class="rounded-full px-3 py-1 text-xs font-bold"
+        :class="category === c ? 'bg-sky2-400 text-black' : 'bg-white/10 hover:bg-white/20'"
+        @click="selectCategory(c)">
+        {{ c }} {{ categoryCounts[c] ?? 0 }}
+      </button>
+    </nav>
 
     <!-- 封面牆 -->
     <div v-if="!focusId" class="min-h-0 flex-1 overflow-y-auto px-6 py-5">

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "254-cliff-tug",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:26:39.568Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 27755,
+  "sha256": "2008a759226b95e3585cc3c655d77de93cbe96d955de70d96dd639c14e231289"
+}

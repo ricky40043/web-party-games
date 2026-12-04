@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "251-marching-baton",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:25:39.586Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 39519,
+  "sha256": "7883d120e3b4f93d92206267cbaa7a242f546d7e18a0c9620be146d84b81ae4f"
+}

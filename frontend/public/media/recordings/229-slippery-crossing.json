@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "gameId": "229-slippery-crossing",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:20:17.909Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 247,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 2.183208740234375,
+      "rawFrames": 132,
+      "uniqueFrames": 132,
+      "effectiveFps": 60.00342412789016,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.699951171875,
+      "outputFrames": 65,
+      "dynamicSeconds": 2.183208740234375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 2.049882080078125,
+      "rawFrames": 124,
+      "uniqueFrames": 124,
+      "effectiveFps": 60.003451513324244,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.66796875,
+      "outputFrames": 61,
+      "dynamicSeconds": 2.049882080078125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 2,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 3.316476806640625,
+      "rawFrames": 200,
+      "uniqueFrames": 200,
+      "effectiveFps": 60.003434850362794,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 99,
+      "dynamicSeconds": 3.316476806640625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 3,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 3.166485107421875,
+      "rawFrames": 191,
+      "uniqueFrames": 191,
+      "effectiveFps": 60.003440267147305,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 94,
+      "dynamicSeconds": 3.166485107421875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 4,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.633333,
+    "bytes": 204371,
+    "sha256": "002843b53f29d0a951260c48ee661088c3581b25fef133c38b46e24c623a5d14"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 10.633,
+    "bytes": 357622,
+    "sha256": "f4b13c1e7344a60a93ffecdb836160555523a882c6a8d104b9a298def6bb6db0"
+  },
+  "notes": [],
+  "failureReason": null
+}

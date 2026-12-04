@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "230-clockwork-bull",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:15:03.891Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 31889,
+  "sha256": "97ad9259270df827ba8233f24c05d83afe227ed3c69c269b3788dc647a6e24d5"
+}

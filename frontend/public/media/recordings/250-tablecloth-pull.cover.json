@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "250-tablecloth-pull",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:25:20.083Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 32389,
+  "sha256": "2ef0ddad3bce51157f7b2de559a26e52cbde147fc669e2f360946ed88642f081"
+}

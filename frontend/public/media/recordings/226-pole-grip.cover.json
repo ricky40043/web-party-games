@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "226-pole-grip",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
+  "capturedAt": "2026-12-04T15:12:50.612Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 33667,
+  "sha256": "fb7e6327ae90bb775e676dad02767580c9e541fcac59e79ab888322c19d58855"
+}

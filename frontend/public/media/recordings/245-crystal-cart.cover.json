@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "245-crystal-cart",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
+  "capturedAt": "2026-12-04T15:23:15.015Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 29483,
+  "sha256": "131224313f6ed38de8fc4b911a0738c510f7a760efc3e807e0eb4e4d0e2a41b2"
+}
