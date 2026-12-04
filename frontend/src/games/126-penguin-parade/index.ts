@@ -21,18 +21,19 @@ class Game extends ExpansionRound{
   box(this.field,38,.22,24,0x237ba1,0,-.62,0)
   box(this.field,2*W,.58,2*H,0xa5d6e9,0,-.31,0);box(this.field,2*W,.07,2*H,0xe8f7fc,0,.02,0)
   for(let i=0;i<12;i++){const x=-W+1+(i%6)*2.8,z=i<6?-H+.7:H-.7;box(this.field,1.8,.025,.07,0xa4c9de,x,.072,z)}
+  for(let j=0;j<10;j++){const x=(j-4.5)*3.2,z=j%2?-H-2:H+2;const ice=mesh(this.field,new THREE.IcosahedronGeometry(.75,0),mat(0xc9f1fc),x,-.37,z);ice.scale.set(1.5,.35,.8)}
   for(const z of [-3.4,0,3.4]){
    const dome=ball(this.field,1.45,0xc0dfed,W+1.4,.4,z);dome.scale.set(1,1.15,1)
    const door=box(this.field,.15,1.05,.98,0x39596e,W+.08,.48,z);door.rotation.z=0
   }
   for(const p of this.ctx.players)this.character(p.id)
   for(let i=0;i<48;i++){const g=penguin();g.visible=false;this.field.add(g);this.pool.push(g)}
-  this.camPos.set(0,21,23);this.camLook.set(0,.5,0)
+  this.camPos.set(0,18.5,26);this.camLook.set(0,.5,0)
  }
  protected play(i:PlayerInput){if(i.inputType==='axis'&&this.finished===null)this.logic.set(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
  protected simulate(dt:number,now:number){
   if(this.finished!==null)return
-  for(const id of this.logic.step(dt,now)){const p=this.logic.players[id];this.ctx.audio.fail();this.spark(id,p.x,.15,p.y,0x90e0ef,9);this.prompt(id,'落水淘汰','出局',true)}
+  for(const id of this.logic.step(dt,now)){const p=this.logic.players[id];this.ctx.audio.fail();this.spark(id,p.x,.15,p.y,0x90e0ef,15);this.particles.spawnDust(p.x,.05,p.y,4);this.prompt(id,'落水淘汰','出局',true)}
   if(this.logic.over(now)){this.finished=now;this.ctx.sendToPlayers({locked:true,prompt:'回合結束！'})}
  }
  protected renderGame(_dt:number,now:number){
