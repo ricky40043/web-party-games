@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { worldForGame } from './expansion-world-designs'
+import { buildExpansionWorld, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
 import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
@@ -35,6 +37,7 @@ export abstract class ExpansionRound implements MiniGame {
   protected lastFx=new Map<string,number>()
   private framing = new GameplayFraming()
   private backdrop?: ReturnType<typeof buildVisualBackdrop>
+  private worldFeedback?:WorldFeedback
   protected get polishedVisuals(){return Number(this.ctx.gameId.split('-')[0])>=113}
   constructor(protected ctx:GameContext, private title:string, private hint:string) {}
   protected abstract setup():void
@@ -81,7 +84,8 @@ export abstract class ExpansionRound implements MiniGame {
   protected prompt(id:string,prompt:string,score?:string,locked=false) {this.ctx.sendToPlayers({prompt,score,locked},[id])}
   initialize() {
     const theme=visualTheme(this.ctx.gameId,this.title)
-    this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x38bdf8,skyBottom:0xfff2cf,fogColor:0xe0f2fe,...(this.polishedVisuals?visualSky(theme):{}),fogNear:60,fogFar:180,fov:43})
+    const world=worldForGame(this.ctx.gameId)
+    this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x38bdf8,skyBottom:0xfff2cf,fogColor:0xe0f2fe,...(world?worldSky(world):this.polishedVisuals?visualSky(theme):{}),fogNear:60,fogFar:180,fov:43})
     if(this.engine.renderer){
       this.engine.renderer.setPixelRatio(this.polishedVisuals?Math.min(window.devicePixelRatio||1,this.ctx.players.length>4?1.25:1.5):1)
       this.engine.renderer.shadowMap.enabled=this.polishedVisuals
@@ -94,7 +98,13 @@ export abstract class ExpansionRound implements MiniGame {
     this.setup()
     if(this.polishedVisuals){
       enableVisualShadows(this.field)
-      this.backdrop=buildVisualBackdrop(theme,this.field,this.camPos,this.camLook.clone());this.engine.scene.add(this.backdrop.root)
+      if(world){
+        improveWorldCamera(world,this.engine.camera,this.field,this.camPos,this.camLook)
+        this.backdrop=buildExpansionWorld(world,this.field,this.camPos,this.camLook.clone(),this.ctx.gameId)
+        this.worldFeedback=new WorldFeedback(world)
+        this.engine.canvas.dataset.visualWorld=world.name
+      }else this.backdrop=buildVisualBackdrop(theme,this.field,this.camPos,this.camLook.clone())
+      this.engine.scene.add(this.backdrop.root)
     }
     this.hud=this.ctx.createCanvas();this.hud.canvas.style.pointerEvents='none'
     this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
@@ -127,6 +137,7 @@ export abstract class ExpansionRound implements MiniGame {
     this.now=now
     if(this.started&&!this.result){
       this.simulate(dt,now);this.renderGame(dt,now)
+      this.worldFeedback?.update(now,this.chars,this.particles)
       if(this.isOver()){
         this.result={scores:this.scores(),details:this.details(),teams:this.teams()}
         this.endedAt=now
