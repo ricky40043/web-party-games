@@ -2184,6 +2184,24 @@
       "gameId": "130-balloon-team-burst",
       "status": "in-progress",
       "research": "docs/game-research/2021-076.md"
+    },
+    {
+      "sourceId": "2021-034",
+      "gameId": "131-leaf-climb",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-034.md"
+    },
+    {
+      "sourceId": "2021-001",
+      "gameId": "132-pattern-islands",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-001.md"
+    },
+    {
+      "sourceId": "2021-019",
+      "gameId": "133-orchard-hive",
+      "status": "in-progress",
+      "research": "docs/game-research/2021-019.md"
     }
   ]
 }

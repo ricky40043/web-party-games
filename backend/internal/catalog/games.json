@@ -2600,6 +2600,66 @@
       "mechanic": "按住吸氣、滿格放開充氣，共用團隊氣球，率先爆破的隊伍獲勝",
       "scaling": "2～8 人紅藍分隊，依隊伍人數補正氣量",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "131-leaf-climb",
+      "number": 131,
+      "tier": "P0",
+      "name": "藤蔓登高賽",
+      "category": "按鍵",
+      "controllerType": "multi-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "依下一片葉片方向左右跳躍，跳錯落至下方葉片；時間到高度最高勝",
+      "scaling": "2～8 人獨立藤蔓，共用葉片序列",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "132-pattern-islands",
+      "number": 132,
+      "tier": "P0",
+      "name": "彩島求生賽",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 60,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "依色牌及數字搶安全島、跳躍與重踏暈眩對手，其他島下沉，落水淘汰",
+      "scaling": "2～8 人共享七座彩島，安全島可容納全部玩家",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "133-orchard-hive",
+      "number": 133,
+      "tier": "P0",
+      "name": "果園蜂巢陷阱",
+      "category": "按鍵",
+      "controllerType": "single-button",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 100,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "輪流依1或2號方塊取果實，計算序列避免蜂巢；取得蜂巢淘汰",
+      "scaling": "2～8 人輪替、短回合自動取物、淘汰後重新配置",
+      "implementationStatus": "in-progress"
     }
   ]
 }
