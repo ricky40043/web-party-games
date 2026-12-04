@@ -1,0 +1,55 @@
+{
+  "method": "Executed committed test cases against identical logic with type annotations erased; lightweight assertions, not Vitest or browser",
+  "report": [
+    {
+      "id": "176-barrel-rally",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "177-magnet-haul",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "178-pancake-pile",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "179-nesting-shuffle",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "180-grid-charge",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "181-fountain-duel",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "182-heart-compass",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "183-fish-feeder",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "184-land-grab",
+      "passed": 6,
+      "errors": []
+    },
+    {
+      "id": "185-metal-scout",
+      "passed": 6,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+import * as THREE from 'three'
+import { defineGame,draw,type GameContext } from '@/sdk'
+import { box,ball,cylinder } from '@/sdk/expansion-round'
+import { BatchStage } from '@/sdk/batch-176-stage'
+import { Logic } from './logic'
+class Game extends BatchStage<Logic>{
+ protected logic!:Logic
+ constructor(ctx:GameContext){super(ctx,"噴泉水槍擂台","移動時決定朝向，按動作鍵朝前噴水，將對手推下")}
+ private jets:THREE.Group[]=[];private tanks:THREE.Mesh[]=[]
+ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);cylinder(this.field,8.1,.48,0x5ccbea,0,-.57,0);cylinder(this.field,6,.48,0xc4edf0,0,-.25,0);cylinder(this.field,5.8,.07,0x91d8df,0,.015,0);for(let i=0;i<24;i++){const a=i*Math.PI/12;box(this.field,.18,.08,.25,0xffffff,Math.cos(a)*5.95,.04,Math.sin(a)*5.95)}this.characters(.8);for(const id of this.logic.ids){const c=this.chars.get(id)!;this.tanks.push(box(c.root,.42,.52,.3,0x2aa7db,0,.68,-.3))}for(let i=0;i<this.logic.ids.length;i++){const g=new THREE.Group();this.field.add(g);const m=box(g,.26,.22,3.9,0x58d9ff,0,.62,2);(m.material as THREE.MeshStandardMaterial).transparent=true;(m.material as THREE.MeshStandardMaterial).opacity=.7;for(let j=0;j<5;j++)ball(g,.11,0xc8f7ff,Math.sin(j)*.3,.68,.5+j*.72);g.visible=false;this.jets.push(g)}this.camPos.set(0,18,20);this.camLook.set(0,.4,0)}
+ protected renderGame(_dt:number,now:number){this.jets.forEach((g,i)=>{const s=this.logic.streams[i];g.visible=!!s;if(s){g.position.set(s.x,0,s.z);g.rotation.y=Math.atan2(s.fx,s.fz)}});for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id];this.actor(id,p.x,p.out?-.5:0,p.z,now);(this.tanks[i].material as THREE.MeshStandardMaterial).color.setHex(p.ammo?0x2aa7db:0xf19a64)}this.snapshot(now)}
+ protected status(id:string){const p=this.logic.players[id];return p.out?'落水淘汰':p.ammo?'水量 '+p.ammo+'/5｜瞄準對手':'水箱空了，按鍵補水'}
+ protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'水槍五發　｜　站在圓台上，別掉進水裡！',960,126,28,'#fef08a')}
+}
+export default defineGame({gameId:"181-fountain-duel",thumbnail:"💦",instructions:["移動時決定朝向，按動作鍵朝前噴水，將對手推下圓形平台","水槍五發，耗盡按動作鍵補滿；30秒存活者並列勝","2～8人共享擂台；有方向、射程、彈藥及水柱推力"],controller:{type:'joystick',actionButton:"噴水／補水"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
