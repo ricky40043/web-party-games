@@ -42,7 +42,7 @@ watch(
 
 <template>
   <div class="absolute inset-0 flex items-center justify-center bg-[#1b1340]/90 p-[3%]" data-testid="instructions">
-    <div class="grid w-full grid-cols-[minmax(0,1fr)_auto] rounded-[2rem] bg-white/10 shadow-2xl" :class="isStroop ? 'max-w-[96%] gap-[2%] p-[2%]' : 'max-w-[94%] gap-[3%] p-[2%]'">
+    <div class="grid max-h-[96%] w-full grid-cols-[minmax(0,1fr)_auto] overflow-y-auto rounded-[2rem] bg-white/10 shadow-2xl" :class="isStroop ? 'max-w-[96%] gap-[2%] p-[2%]' : 'max-w-[94%] gap-[3%] p-[2%]'">
       <div>
         <div class="text-xl font-bold text-party-300">第 {{ round.index + 1 }} / {{ round.total }} 款</div>
         <h1 class="mt-1 flex items-center gap-4 font-black" :class="isStroop ? 'text-4xl' : 'text-5xl'">
@@ -64,7 +64,7 @@ watch(
             </div>
           </div>
           <input id="game-time-scale" data-testid="game-time-scale" type="range" min="0.5" max="2" step="0.05" :value="scale" class="mt-2 w-full accent-amber-400" @input="setScale" />
-          <div class="flex justify-between text-sm text-white/70"><span>0.5×</span><span>1× 預設</span><span>2×</span></div>
+          <div class="relative h-5 text-sm text-white/70"><span class="absolute left-0">0.5×</span><span class="absolute left-1/3 -translate-x-1/2">1× 預設</span><span class="absolute right-0">2×</span></div>
           <div class="mt-2 flex flex-wrap items-center justify-between gap-1 text-lg">
             <span>預設 {{ meta?.duration }} 秒</span>
             <span data-testid="scaled-duration" class="font-black text-party-300">{{ durationLabel }} 秒</span>
