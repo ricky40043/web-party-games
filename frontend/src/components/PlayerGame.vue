@@ -66,7 +66,7 @@ onBeforeUnmount(() => {
       :config="game.controller"
       :state="room.controllerState"
       :sender="sender"
-      :disabled="!playing || (game.controller.swipeRepeatMs !== undefined && !socket.isConnected)"
+      :disabled="!playing || ((game.controller.swipeRepeatMs !== undefined || game.controller.type === 'swing') && !socket.isConnected)"
     />
 
     <div v-if="round && !inRoster && round.phase !== 'instructions'" class="absolute inset-0 grid place-items-center p-8 text-center text-xl">
