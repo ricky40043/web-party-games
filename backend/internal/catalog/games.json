@@ -2500,6 +2500,26 @@
       "mechanic": "站在滾球上純搖桿互撞，固定圓台，慣性擊落對手；最後存活者勝",
       "scaling": "2～8 人均勻出生，固定場地大小按人數調整",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "126-penguin-parade",
+      "number": 126,
+      "tier": "P0",
+      "name": "企鵝大推擠",
+      "category": "移動",
+      "controllerType": "joystick",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "duration": 30,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "mechanic": "躲避成群穿越冰台的小企鵝與大企鵝，碰撞實際推擠，落水淘汰",
+      "scaling": "2～8 人共享冰台，企鵝波次依人數調整",
+      "implementationStatus": "in-progress"
     }
   ]
 }

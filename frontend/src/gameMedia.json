@@ -2006,5 +2006,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "126-penguin-parade": {
+  "thumbnail": "🐧",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
