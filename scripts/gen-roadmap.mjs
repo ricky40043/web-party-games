@@ -43,6 +43,14 @@ let md = `# GAME_ROADMAP
 | M5 | + P3 = 112 款 | ${games.slice(0,112).filter((g) => ["P0","P1","P2","P3"].includes(g.tier)).every((g) => g.implementationStatus === 'done') ? '✅' : '⬜'} |
 
 `
+const categories = [...new Set(games.map(g => g.category))]
+md += '## 核心玩法分類統計\n\n'
+md += '| 主類別 | 正式版 | 測試版 | 規劃 | 合計 |\n|---|---:|---:|---:|---:|\n'
+for (const category of categories) {
+  const list = games.filter(g => g.category === category)
+  md += '| ' + category + ' | ' + list.filter(g => g.implementationStatus === 'done').length + ' | ' + list.filter(g => g.implementationStatus === 'in-progress').length + ' | ' + list.filter(g => g.implementationStatus === 'planned').length + ' | ' + list.length + ' |\n'
+}
+md += '| **總計** | ' + done + ' | ' + games.filter(g => g.implementationStatus === 'in-progress').length + ' | ' + games.filter(g => g.implementationStatus === 'planned').length + ' | ' + games.length + ' |\n\n'
 for (const [tier, label] of Object.entries(tiers)) {
   const list = games.filter((g) => g.tier === tier)
   const n = list.filter((g) => g.implementationStatus === 'done').length
