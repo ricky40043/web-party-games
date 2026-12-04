@@ -1,0 +1,64 @@
+import type { GameContext } from './types'
+import type { SceneStyle } from '@/games/045-jigsaw-rush/picture'
+
+export type Art = { kind: 'jigsaw'; style: SceneStyle } | { kind: 'slide'; samples: number[] } | { kind: 'rotate'; name: string }
+export interface VisualCell {
+  text?: string
+  color?: string
+  ink?: string
+  rotation?: number
+  piece?: number
+  selected?: boolean
+  muted?: boolean
+  detail?: string
+}
+export interface VisualGrid {
+  kind: 'grid'
+  title?: string
+  rows: number
+  cols: number
+  cells: VisualCell[]
+  comparison?: VisualCell[]
+  art?: Art
+}
+export interface Point { x: number; y: number }
+export type PhoneVisual = VisualGrid
+  | { kind: 'draw'; title: string; points: Point[]; closed: boolean; round: number }
+  | { kind: 'scratch'; title: string; cells: (string | null)[]; mask: string; resolution: number; round: number }
+  | { kind: 'stars'; title: string; points: (Point & { mark?: string; lit?: boolean })[]; linked: number[]; round: number; target: Point[] }
+  | { kind: 'text'; text: string; color?: string; title?: string }
+  | { kind: 'figures'; title: string; figures: { parts: VisualPart[]; label: string }[] }
+  | { kind: 'face'; title: string; target: Point[]; parts: Point[]; selected: number }
+export type VisualPart = { kind: 'circle'; cx: number; cy: number; r: number; color: string }
+  | { kind: 'rect'; x: number; y: number; w: number; h: number; color: string }
+  | { kind: 'tri'; pts: [number, number][]; color: string }
+
+/** 只序列化看得到的牌面，不能先傳整副牌再用 CSS 遮住。 */
+export function visibleCards(cards: readonly { symbol: string; owner: string | null }[], isFaceUp: (i: number) => boolean, color: (id: string) => string | undefined): VisualCell[] {
+  return cards.map((card, i) => isFaceUp(i)
+    ? { text: card.symbol, color: card.owner ? color(card.owner) : '#f8fafc', ink: '#172033', muted: !!card.owner }
+    : { text: '？', color: '#4c397d', ink: '#f1e9ff' })
+}
+
+/** 依遊戲時間節流、內容去重、相同畫面合併目標；不傳畫面串流。 */
+export class PhoneVisualSync {
+  private last = new Map<string, string>()
+  private nextAt = -Infinity
+  constructor(private readonly ctx: Pick<GameContext, 'players' | 'sendToPlayers'>, private readonly interval = .4) {}
+
+  update(now: number, build: (id: string) => PhoneVisual | null, targets?: string[]) {
+    if (!targets && now < this.nextAt) return
+    if (!targets) this.nextAt = now + this.interval
+    const groups = new Map<string, { visual: PhoneVisual | null; ids: string[] }>()
+    for (const id of targets ?? this.ctx.players.map(p => p.id)) {
+      const visual = build(id)
+      const key = JSON.stringify(visual)
+      if (!targets && this.last.get(id) === key) continue
+      this.last.set(id, key)
+      const group = groups.get(key)
+      if (group) group.ids.push(id)
+      else groups.set(key, { visual, ids: [id] })
+    }
+    for (const { visual, ids } of groups.values()) this.ctx.sendToPlayers({ phoneVisual: visual }, ids)
+  }
+}

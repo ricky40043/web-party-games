@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import { capture, vibrate } from './motion'
+import VisualCell from './VisualCell.vue'
+import FreePadVisual from './FreePadVisual.vue'
+import { usePhoneArtwork } from './phoneArtwork'
+import type { Point } from '@/sdk/phone-visual'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 const mode = computed(() => props.config.mode ?? 'free')
@@ -10,6 +14,13 @@ const rows = computed(() => (props.state.rows as number) ?? props.config.rows ??
 const cols = computed(() => (props.state.cols as number) ?? props.config.cols ?? 3)
 const pad = ref<HTMLElement | null>(null)
 const blocked = computed(() => props.disabled || Boolean(props.state.locked))
+const visual = computed(() => props.state.phoneVisual)
+const gridVisual = computed(() => visual.value?.kind === 'grid' && visual.value.rows === rows.value && visual.value.cols === cols.value ? visual.value : null)
+const artImage = usePhoneArtwork(computed(() => gridVisual.value?.art))
+const stroke = ref<Point[]>([])
+let drawing = false
+watch(() => visual.value?.kind === 'draw' ? visual.value.round : -1, () => { stroke.value = []; drawing = false })
+watch(blocked, b => { if (b) drawing = false })
 
 // ── crank：繞圈累積角度（送累計值，連續輸入合併掉中間值也不會漏轉） ──
 let lastAngle: number | null = null
@@ -65,14 +76,19 @@ function freeDown(e: PointerEvent) {
   if (blocked.value) return
   capture(e)
   const p = rel(e)
+  drawing = true
+  if (visual.value?.kind === 'draw') stroke.value = [p]
   props.sender?.discrete('tap', p)
   props.sender?.continuous('drag', { ...p, down: 1 })
 }
 function freeMove(e: PointerEvent) {
   if (blocked.value || !(e.buttons || e.pointerType === 'touch')) return
-  props.sender?.continuous('drag', { ...rel(e), down: 1 })
+  const p = rel(e)
+  if (drawing && visual.value?.kind === 'draw' && stroke.value.length < 512) stroke.value.push(p)
+  props.sender?.continuous('drag', { ...p, down: 1 })
 }
 function freeUp(e: PointerEvent) {
+  drawing = false
   props.sender?.continuous('drag', { ...rel(e), down: 0 })
   props.sender?.flush(true)
 }
@@ -80,7 +96,7 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
 </script>
 
 <template>
-  <div class="pad-surface flex h-full w-full items-center justify-center p-4">
+  <div class="pad-surface flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 p-3">
     <div
       v-if="mode === 'crank'"
       ref="pad"
@@ -101,8 +117,17 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
 
     <div
       v-else-if="mode === 'grid'"
+      class="flex h-full min-h-0 w-full flex-col items-center justify-center gap-2"
+    >
+      <p v-if="gridVisual?.title" class="shrink-0 text-center text-xs font-bold">{{gridVisual.title}}</p>
+      <img v-if="artImage" :src="artImage" class="h-[min(12vh,85px)] w-auto shrink-0 rounded-md" alt="完整圖案參考" />
+      <div v-if="gridVisual?.comparison" class="grid w-full max-w-[380px] shrink-0 gap-1" :style="{gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`}">
+        <div v-for="(cell,i) in gridVisual.comparison" :key="i" class="aspect-square rounded-md bg-white/10"><VisualCell :cell="cell" :rows="rows" :cols="cols"/></div>
+      </div>
+      <div
       ref="pad"
-      class="pad-surface grid h-full w-full gap-2"
+      class="pad-surface grid min-h-0 flex-1 w-full gap-1"
+      :class="artImage ? 'max-w-[min(88vw,44vh)] max-h-[min(88vw,44vh)]' : gridVisual?.comparison ? 'max-w-[380px]' : ''"
       :style="{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0,1fr))` }"
     >
       <template v-for="r in rows" :key="r">
@@ -110,24 +135,28 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
           v-for="c in cols"
           :key="`${r}-${c}`"
           :data-testid="`cell-${(r - 1) * cols + (c - 1)}`"
-          class="pad-surface rounded-xl border-2 border-white/50 bg-white/15 text-xl font-black active:bg-party-400 active:text-black"
+          class="pad-surface relative min-h-0 min-w-0 overflow-hidden rounded-xl border-2 border-white/50 bg-white/15 text-xl font-black active:bg-party-400 active:text-black"
           :class="blocked ? 'opacity-40' : ''"
           @pointerdown="tapCell($event, r - 1, c - 1)"
         >
-          {{ label(r - 1, c - 1) }}
+          <VisualCell v-if="gridVisual && gridVisual.cells[(r-1)*cols+c-1]" :cell="gridVisual.cells[(r-1)*cols+c-1]" :rows="rows" :cols="cols" :image="artImage" />
+          <template v-else>{{ label(r - 1, c - 1) }}</template>
         </button>
       </template>
+      </div>
     </div>
 
     <div
       v-else
       ref="pad"
       data-testid="freepad"
-      class="pad-surface h-full w-full rounded-3xl border-4 border-white/40 bg-white/10"
+      class="pad-surface relative h-full min-h-0 w-full overflow-hidden rounded-3xl border-4 border-white/40 bg-white/10"
       @pointerdown="freeDown"
       @pointermove="freeMove"
       @pointerup="freeUp"
       @pointercancel="freeUp"
-    />
+    >
+      <FreePadVisual v-if="visual" :visual="visual" :stroke="stroke" />
+    </div>
   </div>
 </template>
