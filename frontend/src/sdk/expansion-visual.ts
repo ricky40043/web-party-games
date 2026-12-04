@@ -1,0 +1,130 @@
+import * as THREE from 'three'
+
+type Theme = 'water' | 'volcano' | 'forest' | 'space' | 'workshop' | 'arena'
+export function visualTheme(id: string, title: string): Theme {
+  const s = id + ' ' + title
+  if (/lava|volcan|火山|熔岩/.test(s)) return 'volcano'
+  if (/water|river|ocean|boat|sea|surf|fish|pool|水|河|海|艇|魚/.test(s)) return 'water'
+  if (/space|planet|moon|星球|太空|宇宙/.test(s)) return 'space'
+  if (/forest|jungle|vine|garden|wood|草地|森林|叢林|藤蔓|花園/.test(s)) return 'forest'
+  if (/factory|robot|gear|tower-smash|cog|工廠|機械|積木|齒輪/.test(s)) return 'workshop'
+  return 'arena'
+}
+
+const palette: Record<Theme, {skyTop:number;skyBottom:number;fogColor:number;land:number;accent:number;cloud:number}> = {
+  water: {skyTop:0x2588d5,skyBottom:0xcaf2f9,fogColor:0xcaf2f9,land:0x73a79a,accent:0x64a8c0,cloud:0xf1fcff},
+  volcano: {skyTop:0x723e65,skyBottom:0xffc59b,fogColor:0xf3bba4,land:0x624757,accent:0xb86c50,cloud:0xf2bfa3},
+  forest: {skyTop:0x3198df,skyBottom:0xe3f6d2,fogColor:0xd9f1d6,land:0x61965c,accent:0x3b785c,cloud:0xffffff},
+  space: {skyTop:0x171d51,skyBottom:0x665c9f,fogColor:0x7774a0,land:0x56567f,accent:0x9a8bc1,cloud:0xbab8ff},
+  workshop: {skyTop:0x4f94ce,skyBottom:0xffe9c2,fogColor:0xe5e4cf,land:0x71869c,accent:0xd1a56a,cloud:0xfff5dd},
+  arena: {skyTop:0x328dde,skyBottom:0xffefcf,fogColor:0xe0f2fe,land:0x79ad83,accent:0x568baf,cloud:0xffffff},
+}
+export function visualSky(theme: Theme) {
+  const {skyTop,skyBottom,fogColor}=palette[theme]
+  return {skyTop,skyBottom,fogColor}
+}
+
+/** Only magnify if every corner of the conservative gameplay bounds fits.
+ * Return the original framing for long courses, offscreen objects or invalid bounds.
+ * Existing game-specific camera positions and gameplay coordinates remain unchanged.
+ */
+export function safeGameplayZoom(camera: THREE.PerspectiveCamera, bounds: THREE.Box3, point = new THREE.Vector3()): number {
+  if(bounds.isEmpty() || !Number.isFinite(camera.zoom) || camera.zoom<=0) return 1
+  camera.updateMatrixWorld(true)
+  let x=0,y=0
+  for(const a of [bounds.min.x,bounds.max.x]) for(const b of [bounds.min.y,bounds.max.y]) for(const c of [bounds.min.z,bounds.max.z]){
+    point.set(a,b,c).applyMatrix4(camera.matrixWorldInverse)
+    if(point.z>=-camera.near) return 1
+    point.applyMatrix4(camera.projectionMatrix)
+    if(!Number.isFinite(point.x)||!Number.isFinite(point.y)) return 1
+    x=Math.max(x,Math.abs(point.x)/camera.zoom)
+    y=Math.max(y,Math.abs(point.y)/camera.zoom)
+  }
+  return Math.max(1,Math.min(1.24,.94/Math.max(x,.001),.80/Math.max(y,.001)))
+}
+
+/** Zoom out immediately when required; zoom in gently. Bounds include inactive meshes
+ * intentionally: a newly appearing hazard should not be clipped by an aggressive zoom.
+ */
+export class GameplayFraming {
+  private bounds = new THREE.Box3()
+  private point = new THREE.Vector3()
+  update(camera: THREE.PerspectiveCamera, field: THREE.Object3D, dt: number) {
+    this.bounds.setFromObject(field)
+    const target=safeGameplayZoom(camera,this.bounds,this.point)
+    const next=Math.min(target,camera.zoom+Math.max(0,Math.min(.05,dt))*.85)
+    if(Math.abs(next-camera.zoom)>.0001){camera.zoom=next;camera.updateProjectionMatrix()}
+  }
+  reset(camera: THREE.PerspectiveCamera) {
+    camera.zoom=1;camera.updateProjectionMatrix()
+  }
+}
+
+/** Decorative geometry is behind the initial gameplay bounds, never part of physics.
+ * No new ground is placed underneath hazards. Shared geometry/materials keep the cost low.
+ */
+export function buildVisualBackdrop(theme:Theme, field:THREE.Object3D, eye:THREE.Vector3, look:THREE.Vector3) {
+  const root=new THREE.Group()
+  const bounds=new THREE.Box3().setFromObject(field)
+  const clouds: {mesh:THREE.Mesh;base:number;phase:number}[]=[]
+  if(bounds.isEmpty()) return {root,update:(_t:number)=>{}}
+  const dir=new THREE.Vector3(look.x-eye.x,0,look.z-eye.z)
+  if(dir.lengthSq()<.001)dir.set(0,0,-1)
+  dir.normalize()
+  const right=new THREE.Vector3(-dir.z,0,dir.x)
+  let rear=0,width=0
+  for(const x of [bounds.min.x,bounds.max.x]) for(const z of [bounds.min.z,bounds.max.z]){
+    const offset=new THREE.Vector3(x-look.x,0,z-look.z)
+    rear=Math.max(rear,offset.dot(dir));width=Math.max(width,Math.abs(offset.dot(right)))
+  }
+  if(!Number.isFinite(rear+width)||rear>100) return {root,update:(_t:number)=>{}}
+  const colors=palette[theme]
+  const land=new THREE.MeshStandardMaterial({color:colors.land,roughness:1,flatShading:true})
+  const accent=new THREE.MeshStandardMaterial({color:colors.accent,roughness:.85,flatShading:true})
+  const cloud=new THREE.MeshBasicMaterial({color:colors.cloud})
+  const hillGeo=new THREE.ConeGeometry(1,1,5)
+  const pillarGeo=new THREE.BoxGeometry(1,1,1)
+  const cloudGeo=new THREE.IcosahedronGeometry(1,1)
+  const position=(m:THREE.Mesh,side:number,depth:number,y:number)=>{
+    m.position.copy(look).addScaledVector(dir,depth).addScaledVector(right,side);m.position.y=y;root.add(m)
+  }
+  const span=Math.max(28,Math.min(65,width+15)),depth=Math.max(24,rear+12)
+  for(let i=0;i<9;i++){
+    const side=(i-4)*span/4
+    const h=5+(i*7%5)*1.3
+    const industrial=theme==='workshop'
+    const m=new THREE.Mesh(industrial?pillarGeo:hillGeo,i%2?land:accent)
+    m.scale.set(industrial?3.6:8,h,industrial?3.6:6)
+    position(m,side,depth+(i%3)*3,h/2-1)
+    if(industrial){
+      const cap=new THREE.Mesh(pillarGeo,accent);cap.scale.set(4,.4,4);position(cap,side,depth+(i%3)*3,h-.8)
+    }
+  }
+  for(let i=0;i<5;i++){
+    const side=(i-2)*span/2
+    const m=new THREE.Mesh(cloudGeo,cloud);m.scale.set(4.5,1.3,2)
+    position(m,side,depth+10,11+i%3*2)
+    clouds.push({mesh:m,base:side,phase:i*1.7})
+  }
+  return {root,update(t:number){
+    for(const c of clouds){
+      const depthNow=c.mesh.position.clone().sub(look).dot(dir)
+      c.mesh.position.x=look.x+dir.x*depthNow+right.x*(c.base+Math.sin(t*.22+c.phase)*1.5)
+      c.mesh.position.z=look.z+dir.z*depthNow+right.z*(c.base+Math.sin(t*.22+c.phase)*1.5)
+    }
+  }}
+}
+
+export function enableVisualShadows(field:THREE.Object3D) {
+  let budget=48
+  field.traverse(obj=>{
+    if(!(obj instanceof THREE.Mesh)||Array.isArray(obj.material)||obj.material.transparent) return
+    if(!(obj.material instanceof THREE.MeshStandardMaterial))return
+    obj.receiveShadow=true
+    if(obj.castShadow||budget<=0)return
+    const geo=obj.geometry
+    if(!geo.boundingBox)geo.computeBoundingBox()
+    const b=geo.boundingBox
+    if(b && b.max.y-b.min.y>.3 && b.max.y-b.min.y<8){obj.castShadow=true;budget--}
+  })
+}
