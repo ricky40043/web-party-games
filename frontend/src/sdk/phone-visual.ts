@@ -29,6 +29,8 @@ export type PhoneVisual = VisualGrid
   | { kind: 'text'; text: string; color?: string; title?: string }
   | { kind: 'figures'; title: string; figures: { parts: VisualPart[]; label: string }[] }
   | { kind: 'scatter'; title: string; sides: { symbol: string; items: (Point & { size: number; rotation: number })[] }[] }
+  | { kind: 'cookie'; title: string; markers: (Point & {color: string; name: string; own: boolean})[]; cuts: [Point,Point][] }
+  | { kind: 'price'; title: string; symbol: string; detail: string; max: string; value: string; position: number }
   | { kind: 'face'; title: string; target: Point[]; parts: Point[]; selected: number }
 export type VisualPart = { kind: 'circle'; cx: number; cy: number; r: number; color: string }
   | { kind: 'rect'; x: number; y: number; w: number; h: number; color: string }

@@ -1,3 +1,4 @@
+import { PhoneVisualSync, type PhoneVisual } from '@/sdk/phone-visual'
 import { defineGame, draw, teams, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import {
   CookieLogic,
@@ -27,6 +28,14 @@ const CR = 420 // 餅乾半徑（px）
 const toScreen = (p: Pt) => ({ x: CX + (p.x - 0.5) * CR * 2, y: CY + (p.y - 0.5) * CR * 2 })
 
 class CookieCutter implements MiniGame {
+  private phoneVisual?: PhoneVisualSync
+  private buildPhoneVisual(id: string): PhoneVisual | null {
+    if (this.phase === 'wait' || this.finished) return null
+    return {kind:'cookie',title:id===this.keeper?'畫出切線':'點餅乾移動',markers:Object.entries(this.target).filter(([pid])=>this.logic.alive.has(pid)).map(([pid,p])=>({x:p.x,y:p.y,color:this.ctx.player(pid)?.hex??'#fff',name:this.ctx.player(pid)?.name.slice(0,6)??'',own:pid===id})),cuts:this.cuts}
+  }
+  onPlayerReconnected(id: string) {
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(this.now,p=>this.buildPhoneVisual(p),[id])
+  }
   private logic!: CookieLogic
   private c!: Canvas2D
   private scene?: CookieScene
@@ -200,6 +209,7 @@ class CookieCutter implements MiniGame {
       s.y += (this.target[id].y - s.y) * k
     }
     if(this.scene?.engine.renderer)this.scene.update(dt,this.phase,this.logic,this.shown,this.cuts,this.last,this.dragStart,this.dragCur)
+    ;(this.phoneVisual ??= new PhoneVisualSync(this.ctx)).update(now,id=>this.buildPhoneVisual(id))
     this.render()
   }
 

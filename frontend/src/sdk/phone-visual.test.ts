@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { PhoneVisualSync, visibleCards, type PhoneVisual } from './phone-visual'
+import { PhoneVisualSync, visibleCards, visibleScratchCells, type PhoneVisual } from './phone-visual'
 import type { GameContext } from './types'
 
 const make = () => {
@@ -40,4 +40,18 @@ describe('手機圖案同步', () => {
     sync.update(.5,()=>null)
     expect(sendToPlayers).toHaveBeenLastCalledWith({phoneVisual:null},['a','b'])
   })
+})
+
+it('刮卡邊緣擦除不會提前下放被遮住的符號', () => {
+  const mask=new Uint8Array(900).fill(1),cells=Array.from({length:9},(_,i)=>'symbol'+i)
+  mask[0]=0
+  expect(visibleScratchCells(cells,mask,30)).toEqual(Array(9).fill(null))
+  mask[5*30+5]=0
+  expect(visibleScratchCells(cells,mask,30)[0]).toBe('symbol0')
+  expect(visibleScratchCells(cells,mask,30).slice(1)).toEqual(Array(8).fill(null))
+})
+it('20 張牌與刮卡遮罩的單次狀態遠低於 16 KiB 限制', () => {
+  const cards=visibleCards(Array.from({length:20},()=>({symbol:'🍎',owner:null})),()=>true,()=>undefined)
+  const payload=JSON.stringify({phoneVisual:{kind:'grid',rows:4,cols:5,cells:cards},mask:'1'.repeat(900)})
+  expect(new TextEncoder().encode(payload).length).toBeLessThan(4096)
 })

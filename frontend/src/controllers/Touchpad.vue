@@ -160,7 +160,8 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
       <div
       ref="pad"
       data-testid="freepad"
-      class="pad-surface relative h-full min-h-0 w-full overflow-hidden rounded-3xl border-4 border-white/40 bg-white/10"
+      class="pad-surface relative min-h-0 w-full overflow-hidden rounded-3xl border-4 border-white/40 bg-white/10"
+      :class="visual?.kind==='cookie' || visual?.kind==='scratch' || visual?.kind==='draw' || visual?.kind==='stars' ? 'aspect-square max-h-full max-w-[min(88vw,48vh)]' : 'h-full'"
       @pointerdown="freeDown"
       @pointermove="freeMove"
       @pointerup="freeUp"

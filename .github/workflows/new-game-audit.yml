@@ -8,6 +8,9 @@ on:
       - 'frontend/e2e/new-game.audit.ts'
       - 'frontend/e2e/helpers.ts'
       - 'frontend/e2e/maze-swipe.spec.ts'
+      - 'frontend/e2e/phone-visual.spec.ts'
+      - 'frontend/playwright.phone-visual.config.ts'
+      - 'frontend/src/sdk/phone-visual*'
       - 'frontend/src/controllers/**'
       - 'frontend/src/components/PlayerGame.vue'
       - 'frontend/src/sdk/types.ts'
@@ -85,13 +88,16 @@ jobs:
           if [[ "$PLAYERS" == 2 ]]; then
             npx playwright test -c playwright.config.ts maze-swipe.spec.ts
           fi
+          npx playwright test -c playwright.phone-visual.config.ts
           npx playwright test -c playwright.new-game.config.ts
       - name: 保存畫面及測試結果
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: new-game-audit-${{ matrix.players }}players
-          path: frontend/test-results/new-game/
+          path: |
+            frontend/test-results/new-game/
+            frontend/test-results/phone-visual/
           if-no-files-found: warn
       - name: 伺服器錯誤
         if: failure()
