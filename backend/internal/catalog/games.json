@@ -2820,6 +2820,26 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "gameId": "142-rain-garden",
+      "number": 142,
+      "name": "追雨雲種花大賽",
+      "category": "移動",
+      "controllerType": "joystick",
+      "duration": 30,
+      "mechanic": "追逐移動雨雲，雨區內持續澆水累積盆栽成長，閃避中途冒出的障礙",
+      "scaling": "2～8人共享庭園，雨區半徑隨人數調整",
+      "tier": "P0",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

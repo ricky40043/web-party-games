@@ -2134,5 +2134,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "142-rain-garden": {
+  "thumbnail": "🌧️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }
