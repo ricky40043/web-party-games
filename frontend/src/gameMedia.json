@@ -2486,5 +2486,85 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "186-ripple-fishing": {
+  "thumbnail": "🎣",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "187-pulse-match": {
+  "thumbnail": "🔊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "188-cloud-bid": {
+  "thumbnail": "☁️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "189-coin-roulette": {
+  "thumbnail": "🎰",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "190-crab-hammers": {
+  "thumbnail": "🦀",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "191-vacuum-hoses": {
+  "thumbnail": "🧹",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "192-drone-parcels": {
+  "thumbnail": "📦",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "193-cannon-towers": {
+  "thumbnail": "🧱",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "194-glow-ring": {
+  "thumbnail": "🥊",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "195-bomb-racket": {
+  "thumbnail": "🏸",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

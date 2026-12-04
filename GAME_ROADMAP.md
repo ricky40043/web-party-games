@@ -2,7 +2,7 @@
 
 > 由 `scripts/gen-roadmap.mjs` 依 `backend/internal/catalog/games.json` 與 `docs/game-expansion.json` 產生，請勿手動編輯表格。
 
-現有執行目錄 **185** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
+現有執行目錄 **195** 款，已標記實作完成 **112** 款（不代表全部通過實機視覺驗收）。
 
 所有遊戲名稱與機制皆為原創設計，只參考派對遊戲常見的玩法類型與分類比例，
 不使用任何既有作品的角色、名稱、美術、音效或關卡。
@@ -19,7 +19,7 @@
 | M4 | + P2 = 82 款 | ✅ |
 | M5 | + P3 = 112 款 | ✅ |
 
-## P0：簡單按鍵、體感、節奏類（36/74）
+## P0：簡單按鍵、體感、節奏類（36/75）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -97,8 +97,9 @@
 | 151 | `151-snow-spin` | 滑雪空中旋轉王 | 按鍵 | 多鍵 | 18 | 三次跳台空中依 A B Y X 順序旋轉，每個正確鍵90度，最佳角度勝 | 2～8人相同空中時間與平行雪道 | 🚧 開發中 |
 | 152 | `152-xray-boxes` | X 光開箱淘金 | 按鍵 | 單鍵 | 30 | 記住三箱前的X光內容，選擇開箱；幣1／5分，拳套與炸彈暈眩跳過箱子 | 2～8人等序列獨立輸送帶 | 🚧 開發中 |
 | 160 | `160-vine-swing` | 叢林藤蔓飛躍 | 按鍵 | 單鍵 | 45 | 觀察藤蔓擺盪相位，跳往下一藤蔓，精準跳躍可跨越，失敗退回 | 2～8人相同10段藤蔓獨立路線 | 🚧 開發中 |
+| 189 | `189-coin-roulette` | 金幣輪盤重踏 | 反應 | 單鍵 | 20 | 單鍵第一次跳、空中再次按重踏；輪盤每0.2秒輪替0/1/3/5幣及炸彈，重踏鎖定當下值；落地冷卻，20秒最高累積分勝。 | 2～8人獨立輪盤與跳躍 | 🚧 開發中 |
 
-## P1：觸控、傾斜、益智類（22/26）
+## P1：觸控、傾斜、益智類（22/28）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -128,8 +129,10 @@
 | 157 | `157-face-match` | 搞怪表情複製賽 | 移動 | 搖桿 | 30 | 移動五個臉部特徵，對照範例，依位置誤差評分 | 2～8人獨立同目標機器人表情 | 🚧 開發中 |
 | 179 | `179-nesting-shuffle` | 套娃追蹤王 | 益智 | 搖桿 | 25 | 先觀察哪個套娃內部層數最多，再追蹤五個外觀相同的套娃換位；15秒後用左右搖桿選位置並確認；答對且越快得分越高 | 五個選項供2～8人獨立作答，沒有選項互斥 | 🚧 開發中 |
 | 184 | `184-land-grab` | 地塊大小搶先選 | 益智 | 搖桿 | 50 | 五輪、每輪10秒，觀察不同大小的地塊，移動到想要的地塊按佔領；已被佔領的地塊不能再選；每人每輪限一次，依面積排名計分 | 2～8人每輪生成相同人數的地塊，先選者獨占 | 🚧 開發中 |
+| 187 | `187-pulse-match` | 聲波辨識王 | 益智 | 多鍵 | 30 | 每輪10秒，0–3秒展示三台裝置的長短脈衝，3–5秒播放匿名脈衝，5–9秒選擇A/B/C；答對依速度排名，錯誤及逾時零分；跨平台使用可見脈衝及聲音，手機顯示候選選擇及提示。 | 2～8人同時獨立作答，依正確答案速度計分 | 🚧 開發中 |
+| 188 | `188-cloud-bid` | 雲島金幣心理戰 | 益智 | 多鍵 | 40 | 每輪8秒，0–5秒秘密選五座共同雲島之一，5秒結算、顯示碰撞，8秒下一輪；2～8人共同競爭，幣值逐輪提升；不可改選。 | 2～8人秘密選擇五座雲島，同選皆無 | 🚧 開發中 |
 
-## P2：角色移動、競速、碰撞及生存類（24/44）
+## P2：角色移動、競速、碰撞及生存類（24/45）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -177,8 +180,9 @@
 | 182 | `182-heart-compass` | 愛心方向反應賽 | 反應 | 搖桿 | 35 | 十輪找出四方向的愛心；推搖桿選方向，再按確認；依正確答題速度得5、3、2、1分；答錯或逾時零分 | 2～8人獨立作答；主畫面和手機同時顯示圖案 | 🚧 開發中 |
 | 183 | `183-fish-feeder` | 機械魚投球秀 | 反應 | 搖桿 | 30 | 搖桿向下選低魚嘴、向上選高魚嘴；按投球，球有飛行時間；魚嘴開啟命中1分、金色發光開口3分、關閉0分，30秒最多分獲勝 | 各自雙魚嘴場地，共用開口節奏與投球飛行時間 | 🚧 開發中 |
 | 185 | `185-metal-scout` | 沙灘探金冒險 | 收集 | 搖桿 | 30 | 移動找金屬探測訊號，訊號越強越靠近埋藏物；接近後按挖掘；金幣依價值加分、陷阱扣3分（最低0）；挖過位置不能重挖 | 2～8人共享沙灘，依人數增加埋藏點；手機顯示訊號 | 🚧 開發中 |
+| 186 | `186-ripple-fishing` | 深海探波釣魚 | 收集 | 搖桿 | 45 | 共享海面移動，靠近漣漪顯示強弱，按拉竿即鎖定一條魚；已被捕獲不可重取，時間到未釣為零分。使用文字／視覺強度替代不相容的手機震動。 | 2～8人共享魚群，每人一次捕獲機會 | 🚧 開發中 |
 
-## P3：團隊、非對稱對戰、魔王及複合類（30/41）
+## P3：團隊、非對稱對戰、魔王及複合類（30/47）
 
 | # | gameId | 名稱 | 分類 | 控制器 | 秒數 | 玩法 | 人數擴充方式 | 狀態 |
 |---|---|---|---|---|---|---|---|---|
@@ -223,6 +227,12 @@
 | 172 | `172-wing-pilots` | 雙翼飛行接力賽 | 團隊 | 搖桿 | 60 | 操舵與上下交替揮翼分工，穿越彩圈加速，撞障礙後退，先到終點 | 2～8人分兩隊；單人隊搖桿與動作鍵同時操控 | 🚧 開發中 |
 | 174 | `174-paint-robots` | 彩彈機器人爭奪戰 | 團隊 | 搖桿 | 30 | 兩隊固定舞台兩側，移動發射彩彈染色十一個目標，可重新染色，打中對手暈眩 | 2～8人兩隊，同側分配移動區，射速依隊員數補正 | 🚧 開發中 |
 | 175 | `175-sky-catapult` | 雲端蹺蹺板淘金 | 團隊 | 搖桿 | 60 | 兩隊各四次蹺蹺板彈射，輪流操縱空中飛行者收集20枚金幣，落地換人 | 2～8人分兩隊；固定四次團隊彈射，按隊伍順序輪流，單人隊自行飛行 | 🚧 開發中 |
+| 190 | `190-crab-hammers` | 雙槌機械蟹攻防 | 非對稱 | 搖桿 | 30 | 隨機一人守碼頭，隊伍首人移動機械蟹，其餘分配左右槌；2人時操作手兼任槌，3人時駕駛兼任左槌。槌擊提前0.55秒鎖定位置並顯示落點，命中範圍0.85；冷卻1秒。 | 1對其餘玩家，攻方依人數分配移動與左右槌 | 🚧 開發中 |
+| 191 | `191-vacuum-hoses` | 吸塵聯合作戰 | 非對稱 | 搖桿 | 30 | 共享房間；多人方中央吸塵車由搖桿平均方向移動，各吸嘴有最大3公尺管長；單人大吸嘴半徑隨人數縮放；經過灰塵即吸取，總分比較。 | 1對其餘玩家，多人軟管共用吸塵車 | 🚧 開發中 |
+| 192 | `192-drone-parcels` | 空地包裹爭奪 | 非對稱 | 搖桿 | 40 | 共享貨場；地面隊靠近自動拾取最多2件、返回藍色區自動交貨；單人無人機用按鈕拾取／偷取一至兩件、到紅色區交貨；貨物不可重複計分。 | 1架無人機對其餘地面搬運者 | 🚧 開發中 |
+| 193 | `193-cannon-towers` | 雙塔砲擊競速 | 非對稱 | 搖桿 | 35 | 雙方各有6×4積木塔，搖桿瞄準列、行，按發射。大砲擊中中心與相鄰格、冷卻1.4秒；小砲單格、冷卻按隊伍人數縮放；破壞格數累計，清空優先結束。 | 1門巨砲對其餘小砲，依隊伍人數調整冷卻 | 🚧 開發中 |
+| 194 | `194-glow-ring` | 光球拳擊擂台 | 非對稱 | 搖桿 | 35 | 每隊一個八球環；搖桿繞環移動，按拳擊、近距離且命中當前亮球才得1分並立即切換；單人內圈移動較快；團隊分工；先20分或時間到高分。 | 單人內圈對多人外圈，兩隊分別競速 | 🚧 開發中 |
+| 195 | `195-bomb-racket` | 空降彈羽球攻防 | 非對稱 | 搖桿 | 30 | 兩邊隔網，炸彈降落並有回擊窗口，搖桿移動、按揮拍將近距離炸彈送到對面，單人大拍最多4顆、多人小拍一次1顆；落地給對方隊伍分，30秒總分勝。 | 單人大拍對其餘小拍，依人數調整降落物數量 | 🚧 開發中 |
 
 ## 擴充計畫：三版 292 個主要候選項目
 
@@ -289,7 +299,7 @@
 
 ### 去重後的新開發隊列
 
-原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **73** 筆新增模組映射；剩餘 **210** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
+原版來源 **292** 筆；本輪排除 **8** 筆已由既有遊戲覆蓋核心玩法的候選，以及 **1** 筆只需組合編排的挑戰；已建立 **83** 筆新增模組映射；剩餘 **200** 筆尚未映射的新開發候選（上限，非最終新增數）。原始 20 個優先項目剩 **18** 個新開發候選，維持相對順序。
 
 已排除項目不得配置新 gameId、不得新增重複選單；需要保留的原版差異應先評估既有模組內的規則配置。以下是核心玩法覆蓋判斷，非宣稱原版細節完全一致或已完成影片驗收。
 
@@ -326,7 +336,17 @@
 | 2018-016 | [Looking for Love](https://www.mariowiki.com/Looking_for_Love) | `182-heart-compass` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-022 | [Feeding Friendsy](https://www.mariowiki.com/Feeding_Friendsy) | `183-fish-feeder` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-023 | [Stake Your Claim](https://www.mariowiki.com/Stake_Your_Claim) | `184-land-grab` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-024 | [Rumble Fishing](https://www.mariowiki.com/Rumble_Fishing) | `186-ripple-fishing` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-025 | [Rattle and Hmmm](https://www.mariowiki.com/Rattle_and_Hmmm) | `187-pulse-match` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2018-026 | [Metal Detectors](https://www.mariowiki.com/Metal_Detectors) | `185-metal-scout` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-027 | [Air to a Fortune](https://www.mariowiki.com/Air_to_a_Fortune) | `188-cloud-bid` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-030 | [Timing Is Money](https://www.mariowiki.com/Timing_Is_Money) | `189-coin-roulette` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-031 | [Smash and Crab](https://www.mariowiki.com/Smash_and_Crab) | `190-crab-hammers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-033 | [Dust Buddies](https://www.mariowiki.com/Dust_Buddies) | `191-vacuum-hoses` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-034 | [Sign, Steal, Deliver](https://www.mariowiki.com/Sign%2C_Steal%2C_Deliver) | `192-drone-parcels` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-036 | [Block and Load](https://www.mariowiki.com/Block_and_Load) | `193-cannon-towers` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-038 | [Bopping Spree](https://www.mariowiki.com/Bopping_Spree) | `194-glow-ring` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
+| 2018-040 | [What a Racket](https://www.mariowiki.com/What_a_Racket) | `195-bomb-racket` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
 | 2021-001 | [Mushroom Mix-Up](https://www.mariowiki.com/Mushroom_Mix-Up) | `132-pattern-islands` 開發中，待實機驗收 |
 | 2021-002 | [Bombs Away](https://www.mariowiki.com/Bombs_Away) | `140-tilting-island` 開發中，待實機驗收、原版影片待查證 |
 | 2021-006 | [Face-Lift](https://www.mariowiki.com/Face-Lift) | `157-face-match` 開發中，待實機驗收、原版影片待查證、原版截圖待查證 |
@@ -394,22 +414,12 @@
 | 2018-018 | [Trip Navigator](https://www.mariowiki.com/Trip_Navigator) | 四人對戰 |
 | 2018-019 | [Look Sharp](https://www.mariowiki.com/Look_Sharp) | 四人對戰 |
 | 2018-020 | [Absent Minded](https://www.mariowiki.com/Absent_Minded) | 四人對戰 |
-| 2018-024 | [Rumble Fishing](https://www.mariowiki.com/Rumble_Fishing) | 四人對戰 |
-| 2018-025 | [Rattle and Hmmm](https://www.mariowiki.com/Rattle_and_Hmmm) | 四人對戰 |
-| 2018-027 | [Air to a Fortune](https://www.mariowiki.com/Air_to_a_Fortune) | 四人對戰 |
 | 2018-028 | [Follow the Money](https://www.mariowiki.com/Follow_the_Money) | 四人對戰 |
 | 2018-029 | [Lightning Round](https://www.mariowiki.com/Lightning_Round) | 四人對戰 |
-| 2018-030 | [Timing Is Money](https://www.mariowiki.com/Timing_Is_Money) | 四人對戰 |
-| 2018-031 | [Smash and Crab](https://www.mariowiki.com/Smash_and_Crab) | 一對三 |
 | 2018-032 | [Off the Chain](https://www.mariowiki.com/Off_the_Chain) | 一對三 |
-| 2018-033 | [Dust Buddies](https://www.mariowiki.com/Dust_Buddies) | 一對三 |
-| 2018-034 | [Sign, Steal, Deliver](https://www.mariowiki.com/Sign%2C_Steal%2C_Deliver) | 一對三 |
 | 2018-035 | [Dart Gallery](https://www.mariowiki.com/Dart_Gallery) | 一對三 |
-| 2018-036 | [Block and Load](https://www.mariowiki.com/Block_and_Load) | 一對三 |
 | 2018-037 | [Drop Shot](https://www.mariowiki.com/Drop_Shot) | 一對三 |
-| 2018-038 | [Bopping Spree](https://www.mariowiki.com/Bopping_Spree) | 一對三 |
 | 2018-039 | [Drop Quiz](https://www.mariowiki.com/Drop_Quiz) | 一對三 |
-| 2018-040 | [What a Racket](https://www.mariowiki.com/What_a_Racket) | 一對三 |
 | 2018-041 | [Pie Hard](https://www.mariowiki.com/Pie_Hard) | 二對二 |
 | 2018-042 | [Tall Order](https://www.mariowiki.com/Tall_Order) | 二對二 |
 | 2018-043 | [Making Faces](https://www.mariowiki.com/Making_Faces) | 二對二 |
