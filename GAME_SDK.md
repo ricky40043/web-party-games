@@ -114,3 +114,7 @@ interface GameResult {
 5. 獨立 commit
 
 `implementationStatus` 只有 `planned` / `in-progress` / `done`。**只有 `done` 會出現在選單裡**，不得用假畫面標成 done。
+
+### 回合時間倍率（timeScale）
+
+房主可於每款遊戲說明選擇 0.5～2 倍，預設 1。`ctx.duration` 與 `ctx.gameTime()`、`update(dt, now)`、`ctx.after` 仍使用原本邏輯秒；Runtime 將實際時間換成邏輯時間，因此整局、內部題目與原有規則一起調整，不需逐款更改常數。`ctx.now()` 與 `ctx.inputTime()` 亦轉換到相同時間基準；伺服器驗證及延遲統計維持真實時間。`ctx.setTimeout` / `setInterval` 乘倍率但維持原先暫停語義。`draw.timerBar` 顯示實際剩餘秒數。自訂倒數或秒數文字應使用 `realSeconds(value, ctx.timeScale)`。遊戲節奏、移動動畫及 BGM 也會隨倍率變慢或變快；提早完成條件不變。各遊戲內獨立繪製的秒數文字仍需視覺驗收，不可宣稱全部已實測。

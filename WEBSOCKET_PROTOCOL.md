@@ -113,3 +113,7 @@
   "match": null | { "matchId", "playlist", "index", "round", "standings", "history" },
   "joinUrl", "serverTime" }
 ```
+
+### 回合時間倍率
+
+`ROUND_BEGIN` 可帶 `timeScale`（0.5～2，預設 1；不合法拒絕開始）。伺服器鎖定倍率並回傳於 `round.timeScale`，`round.duration` 為實際秒數（允許小數），截止時間以毫秒計算。開場 3、2、1、斷線及暫停安全時限、30 秒結算寬限維持真實時間。
