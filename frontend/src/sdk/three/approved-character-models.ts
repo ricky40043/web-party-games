@@ -2,5 +2,43 @@
 export interface ApprovedCharacterModel {
   file: string
   front: '+Z' | '+X' | '-Z' | '-X'
+  /** Portrait rendered from this model; replaces the atlas frame in pickers and chips. */
+  portrait?: string
 }
-export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {}
+export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {
+  "luffy": {
+    "file": "luffy.glb",
+    "front": "+Z",
+    "portrait": "luffy.webp"
+  },
+  "goku": {
+    "file": "goku.glb",
+    "front": "+Z",
+    "portrait": "goku.webp"
+  },
+  "tanjiro": {
+    "file": "tanjiro.glb",
+    "front": "+Z",
+    "portrait": "tanjiro.webp"
+  },
+  "anya": {
+    "file": "anya.glb",
+    "front": "+Z",
+    "portrait": "anya.webp"
+  },
+  "cc-sakura": {
+    "file": "cc-sakura.glb",
+    "front": "+Z",
+    "portrait": "cc-sakura.webp"
+  },
+  "usagi": {
+    "file": "usagi.glb",
+    "front": "+Z",
+    "portrait": "usagi.webp"
+  },
+  "conan": {
+    "file": "conan.glb",
+    "front": "+Z",
+    "portrait": "conan.webp"
+  }
+}

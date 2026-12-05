@@ -1,0 +1,6 @@
+{
+ "source": "Single-image reference https://static.wikia.nocookie.net/caseclosed/images/4/43/Edogawa_Conan_image.webp/revision/latest?cb=20220920051842 -> TripoSR (MIT, local CPU/MPS) mesh -> Blender 4.5.17 LTS cleanup, front-projection texture bake, hand-annotated joints, automatic weights, 10 procedurally keyed clips authored for this project; portrait rendered from this GLB. 14999 triangles.",
+ "rights": "NOT LICENSED. Fan-made derivative of a third-party copyrighted character; the reference image belongs to its rights holder. Deployed on the repository owner's explicit instruction (2026-12-06) with that risk accepted; remove on any rights-holder request.",
+ "reviewed": true,
+ "front": "+Z"
+}
