@@ -20,6 +20,8 @@ jobs:
           go-version-file: backend/go.mod
       - run: npm ci
         working-directory: frontend
+      - run: npx playwright test e2e/portal-entry.spec.ts --list
+        working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
       - run: npm run build
