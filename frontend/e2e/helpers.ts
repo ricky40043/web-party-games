@@ -12,13 +12,14 @@ export async function createParty(
   browser: Browser,
   n: number,
   viewport = { width: 1600, height: 900 },
-  configureHost?: (host: Page) => void,
+  configureHost?: (host: Page) => void | Promise<void>,
+  characterIds?: readonly string[],
 ): Promise<Party> {
   const hostCtx = await browser.newContext({ viewport })
   const contexts = [hostCtx]
   try {
     const host = await hostCtx.newPage()
-    configureHost?.(host)
+    await configureHost?.(host)
     host.on('pageerror', (e) => console.log('[host pageerror]', e.message))
     host.on('console', (m) => m.type() === 'error' && console.log('[host console]', m.text().slice(0, 300)))
     await host.goto('/')
@@ -31,6 +32,14 @@ export async function createParty(
       contexts.push(ctx)
       const p = await ctx.newPage()
       await p.goto(`/join/${roomId}`)
+      const id = characterIds?.[i]
+      if (id) {
+        await p.getByTestId('join-character-search').fill(id)
+        const card = p.getByTestId('join-character-' + id)
+        await card.click()
+        await p.getByTestId('confirm-character').click()
+        await expect(card).toHaveAttribute('aria-pressed', 'true')
+      }
       await p.getByTestId('join-btn').click()
       await expect(p.getByTestId('ready')).toBeVisible()
       players.push(p)

@@ -106,14 +106,20 @@ export class PartyCharacter {
   private modelGeneration = 0
   modelQuality: ModelQuality = 'fallback'
 
+  // Scene-local audit marker. Read only by opt-in QA on the actual rendered game canvas.
+  private auditModel() {
+    this.root.userData.partyCharacterAudit = { character: this.player.character, quality: this.modelQuality, animation: this.anim }
+  }
+
   private tryApprovedModel() {
     if (this.attemptedModel || !this.root.parent || !hasApprovedModel(this.player.character)) return
     this.attemptedModel = true
     this.modelQuality = 'loading'
+    this.auditModel()
     const generation = this.modelGeneration
     const attached = () => { let node: THREE.Object3D | null = this.root; while (node) { if (node instanceof THREE.Scene) return true; node = node.parent } return false }
     void loadCharacterModel(this.player.character).then(model => {
-      if (!model) { this.modelQuality = 'fallback'; return }
+      if (!model) { this.modelQuality = 'fallback'; this.auditModel(); return }
       if (generation !== this.modelGeneration || !attached()) { model.dispose(); return }
       this.model = model
       this.modelQuality = 'glb'
@@ -123,7 +129,8 @@ export class PartyCharacter {
       this.bodyPivot.position.y = 0
       this.bodyPivot.rotation.x = 0
       this.bodyPivot.rotation.z = 0
-    }).catch(() => { this.modelQuality = 'fallback' })
+      this.auditModel()
+    }).catch(() => { this.modelQuality = 'fallback'; this.auditModel() })
   }
 
   /** Called by scene owners when removing a character, including pending loads. */
@@ -132,12 +139,14 @@ export class PartyCharacter {
     this.model?.dispose()
     this.model = null
     this.modelQuality = 'fallback'
+    this.auditModel()
   }
 
   constructor(
     readonly player: RosterPlayer,
     index = 0,
   ) {
+    this.auditModel()
     const anime = ANIME_BY_ID.get(player.character)
     if (anime) {
       this.jerseyMat = toonMat(new THREE.Color(anime.outfit).getHex())
@@ -387,6 +396,7 @@ export class PartyCharacter {
     if (this.anim !== anim) {
       this.anim = anim
       this.animTime = 0
+      this.auditModel()
     }
     this.animSpeed = Math.max(0.4, Math.min(4.0, speed))
   }
