@@ -10,7 +10,7 @@ import type { ControllerState,GameResult,ResolvedGame,RosterPlayer } from '@/sdk
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
 import Joystick from '@/controllers/Joystick.vue'
 import GameCover from './GameCover.vue'
-import { CHARACTERS } from '@/players'
+import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 import PhoneVisualPanel from '@/controllers/PhoneVisualPanel.vue'
 
 const props=withDefaults(defineProps<{embedded?:boolean;initialGame?:string;hostName?:string}>(),{embedded:false,hostName:'你'})
@@ -219,7 +219,9 @@ onBeforeUnmount(()=>{
     <div class="mt-2 flex items-center gap-2">
      <label for="practice-character" class="shrink-0 text-sm">我的角色</label>
      <select id="practice-character" v-model="character" data-testid="practice-character" class="field min-w-0 flex-1">
-      <option v-for="(c,id) in CHARACTERS" :key="id" :value="id">{{c.emoji}} {{c.label}}</option>
+      <optgroup v-for="series in CHARACTER_GROUPS" :key="series" :label="series">
+       <option v-for="[id,c] in Object.entries(CHARACTERS).filter(([id])=>characterGroup(id)===series)" :key="id" :value="id">{{c.emoji}} {{c.label}}</option>
+      </optgroup>
      </select>
     </div>
     <div class="mt-2 flex flex-wrap items-center gap-2">

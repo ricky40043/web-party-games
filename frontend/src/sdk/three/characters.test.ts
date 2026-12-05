@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { CHARACTERS, COLORS } from '@/players'
+import { ANIME_CHARACTERS } from '@/anime-characters'
 import { CHARACTER_ANIMS, PartyCharacter } from './characters'
 
-describe('共用 3D 動物角色系統', () => {
-  it('支援全部 12 種原創動物造型與 8 種配色', () => {
+describe('共用 3D 角色系統', () => {
+  it('支援全部原創動物與動漫造型及 8 種配色', () => {
     const charKeys = Object.keys(CHARACTERS)
     const colorKeys = Object.keys(COLORS)
-    expect(charKeys.length).toBeGreaterThanOrEqual(8)
+    expect(charKeys.length).toBe(62)
+    expect(ANIME_CHARACTERS).toHaveLength(50)
+    expect(new Set(ANIME_CHARACTERS.map(c => c.id)).size).toBe(50)
     expect(colorKeys.length).toBeGreaterThanOrEqual(8)
 
     charKeys.forEach((chKey, i) => {
@@ -25,6 +28,10 @@ describe('共用 3D 動物角色系統', () => {
       )
       expect(ch.root.children.length).toBeGreaterThan(0)
       expect(ch.currentAnim).toBe('idle')
+      for (const anim of CHARACTER_ANIMS) {
+        ch.setAnimation(anim)
+        ch.update(1 / 60)
+      }
     })
   })
 

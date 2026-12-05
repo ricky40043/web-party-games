@@ -157,3 +157,19 @@ func TestJoinWithSelectedCharacter(t *testing.T) {
 		t.Fatalf("重連應保留角色: %v", err)
 	}
 }
+
+func TestAnimeCharacterCatalog(t *testing.T) {
+	s := NewService(8, 4)
+	r := s.Create("")
+	r.Lock()
+	defer r.Unlock()
+	if len(Characters) != 62 || len(CharacterNames) != len(Characters) {
+		t.Fatalf("角色目錄應有 62 個唯一角色及對應暱稱")
+	}
+	for _, id := range []string{"naruto", "ichigo", "frieren", "rimuru", "levi", "lucia", "doraemon"} {
+		p, err := s.AddPlayerWithCharacter(r, "", id, id)
+		if err != nil || p.Character != id {
+			t.Fatalf("角色 %s 無法加入: %v", id, err)
+		}
+	}
+}

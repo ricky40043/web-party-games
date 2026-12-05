@@ -1,3 +1,5 @@
+import { ANIME_CHARACTERS } from './anime-characters'
+
 // 玩家顏色與原創角色（與後端 room.Colors / room.Characters 對應）
 export const COLORS: Record<string, { hex: string; label: string }> = {
   red: { hex: '#ff4d6d', label: '紅' },
@@ -10,7 +12,7 @@ export const COLORS: Record<string, { hex: string; label: string }> = {
   cyan: { hex: '#22d3ee', label: '青' },
 }
 
-export const CHARACTERS: Record<string, { emoji: string; label: string }> = {
+export const CHARACTERS: Record<string, { emoji: string; label: string; series?: string; swatch?: string }> = {
   bunny: { emoji: '🐰', label: '跳跳兔' },
   bear: { emoji: '🐻', label: '大熊' },
   cat: { emoji: '🐱', label: '喵喵' },
@@ -24,6 +26,12 @@ export const CHARACTERS: Record<string, { emoji: string; label: string }> = {
   owl: { emoji: '🦉', label: '貓頭鷹' },
   pig: { emoji: '🐷', label: '小豬' },
 }
+
+for (const c of ANIME_CHARACTERS) {
+  CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series, swatch: c.hair }
+}
+export const CHARACTER_GROUPS = ['原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series))]
+export const characterGroup = (id: string) => CHARACTERS[id]?.series ?? '原創動物'
 
 export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'
 export const characterEmoji = (c: string) => CHARACTERS[c]?.emoji ?? '🙂'
