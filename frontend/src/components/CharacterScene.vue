@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { CHARACTERS, characterEmoji, colorHex } from '@/players'
@@ -15,7 +15,12 @@ const mount=ref<HTMLElement|null>(null), fallback=ref(false), cached=ref(''), re
 const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
 const media=typeof window==='undefined'?null:window.matchMedia('(prefers-reduced-motion: reduce)')
 let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:THREE.PerspectiveCamera|undefined
-let observer:ResizeObserver|undefined, frame=0, previous=0, drag=-1, lastX=0, angle=.35, portraitCaptured=false
+let observer:ResizeObserver|undefined, frame=0, previous=0, portraitCaptured=false
+const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, WAVE_MS=1000, DRAG_THRESHOLD=7
+const previewAngle=ref(0), previewAnimation=ref<'idle'|'wave'>('idle')
+const canAnimatePreview=computed(()=>!!props.preview&&!fallback.value&&!reduce.value)
+let previewPhase=0, angle=0, waveUntil=0, idleAfter=0, nextAngleReport=0
+let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:number;dragged:boolean}|undefined
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
 type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
 const actors=new Map<string,Actor>()
@@ -207,7 +212,16 @@ function loop(t:number){
   const dt=previous?Math.min(.06,(t-previous)/1000):.033;previous=t
   if(props.preview){
     const id=props.preview, a=syncActor({id:'preview',name:CHARACTERS[id]?.label??id,avatar:'',character:id,color:'blue',hex:'#3a86ff',emoji:characterEmoji(id)},0)
-    a.character.setFacing(angle);a.character.setAnimation('idle');a.character.update(reduce.value?0:dt)
+    if(previewAnimation.value==='wave'&&t>=waveUntil)previewAnimation.value='idle'
+    if(canAnimatePreview.value&&!gesture&&previewAnimation.value==='idle'&&t>=idleAfter){
+      previewPhase=(previewPhase+dt*2*Math.PI/PREVIEW_PERIOD)%(2*Math.PI)
+      angle=PREVIEW_ARC*Math.sin(previewPhase)
+    }
+    if(t>=nextAngleReport){
+      previewAngle.value=Math.round(angle*180/Math.PI)
+      nextAngleReport=t+120
+    }
+    a.character.setFacing(angle);a.character.setAnimation(previewAnimation.value);a.character.update(reduce.value?0:dt)
     if(modelQuality.value!==a.character.modelQuality){modelQuality.value=a.character.modelQuality;portraitCaptured=false}
   }else{
     const ids=new Set(players.value.map(p=>p.id))
@@ -219,10 +233,63 @@ function loop(t:number){
   try{renderer.render(scene,camera)}catch{fallback.value=true;cancelAnimationFrame(frame);return}
   if(props.preview&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
 }
-function down(e:PointerEvent){if(!props.preview)return;drag=e.pointerId;lastX=e.clientX;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}
-function move(e:PointerEvent){if(e.pointerId!==drag)return;angle+=(e.clientX-lastX)*.016;lastX=e.clientX}
-function up(e:PointerEvent){if(e.pointerId===drag)drag=-1}
-function motion(){reduce.value=media?.matches??false}
+function clearGesture(){
+  const current=gesture
+  gesture=undefined
+  if(current?.target.hasPointerCapture(current.id))current.target.releasePointerCapture(current.id)
+}
+function resetPreviewMotion(){
+  clearGesture()
+  previewPhase=angle=waveUntil=idleAfter=nextAngleReport=0
+  previewAngle.value=0
+  previewAnimation.value='idle'
+}
+watch(()=>props.preview,id=>{
+  resetPreviewMotion()
+  portraitCaptured=false
+  cached.value=id?getPortrait(id):''
+  modelQuality.value='fallback'
+})
+function wavePreview(){
+  if(!canAnimatePreview.value||previewAnimation.value==='wave')return
+  waveUntil=performance.now()+WAVE_MS
+  previewAnimation.value='wave'
+}
+function keyWave(event:KeyboardEvent){
+  if(!event.repeat)wavePreview()
+}
+function accessibleClick(event:MouseEvent){
+  if(event.detail===0)wavePreview()
+}
+function down(e:PointerEvent){
+  if(!canAnimatePreview.value||gesture||e.button!==0)return
+  const target=e.currentTarget as HTMLElement
+  target.setPointerCapture(e.pointerId)
+  gesture={id:e.pointerId,target,startX:e.clientX,startY:e.clientY,fromAngle:angle,dragged:false}
+}
+function move(e:PointerEvent){
+  if(!gesture||e.pointerId!==gesture.id)return
+  const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY
+  if(!gesture.dragged&&Math.hypot(dx,dy)<DRAG_THRESHOLD)return
+  gesture.dragged=true
+  angle=THREE.MathUtils.clamp(gesture.fromAngle+dx*.013,-PREVIEW_ARC,PREVIEW_ARC)
+}
+function finishGesture(e:PointerEvent,tapAllowed:boolean){
+  if(!gesture||e.pointerId!==gesture.id)return
+  if(tapAllowed)move(e)
+  const dragged=gesture.dragged
+  clearGesture()
+  if(dragged){
+    // Continue from the manually selected angle rather than snapping to the old idle phase.
+    const point=Math.asin(THREE.MathUtils.clamp(angle/PREVIEW_ARC,-1,1))
+    previewPhase=Math.cos(previewPhase)<0?Math.PI-point:point
+    idleAfter=performance.now()+650
+  }else if(tapAllowed)wavePreview()
+}
+function motion(){
+  reduce.value=media?.matches??false
+  if(props.preview&&reduce.value)resetPreviewMotion()
+}
 onMounted(()=>{
   motion();media?.addEventListener('change',motion)
   if(props.preview)cached.value=getPortrait(props.preview)
@@ -251,8 +318,13 @@ onBeforeUnmount(()=>{
 })
 </script>
 <template>
-  <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="preview?'touch-none':''" :data-testid="preview?'preview-scene':'lobby-scene'" :data-renderer="fallback?'fallback':'webgl'"
-    @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up">
+  <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="canAnimatePreview?'touch-none cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300':''" :data-testid="preview?'preview-scene':'lobby-scene'" :data-renderer="fallback?'fallback':'webgl'"
+    :data-preview-animation="preview?previewAnimation:undefined" :data-preview-angle-deg="preview?previewAngle:undefined"
+    :role="canAnimatePreview?'button':undefined" :tabindex="canAnimatePreview?0:undefined"
+    :aria-label="canAnimatePreview?'讓'+(CHARACTERS[preview??'']?.label??'角色')+'揮手':undefined"
+    @pointerdown="down" @pointermove="move" @pointerup="finishGesture($event,true)" @pointercancel="finishGesture($event,false)"
+    @lostpointercapture="finishGesture($event,false)" @click="accessibleClick"
+    @keydown.enter.prevent="keyWave" @keydown.space.prevent="keyWave">
     <div ref="mount" class="absolute inset-0" :class="fallback?'invisible':''" />
     <div v-if="preview&&!fallback" class="pointer-events-none absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-xs" data-testid="character-model-quality">{{modelQuality==='glb'?'高品質模型':modelQuality==='loading'?'模型載入中…':'原始備援造型・高品質素材未就緒'}}</div>
     <div v-if="fallback&&preview" class="absolute inset-0 grid place-items-center" data-testid="preview-fallback">

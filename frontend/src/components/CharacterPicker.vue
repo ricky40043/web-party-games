@@ -11,22 +11,57 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const group = ref(characterGroup(props.modelValue))
 const query = ref('')
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
-const pending = ref('')
-const confirmButton = ref<HTMLButtonElement|null>(null)
-let origin:HTMLElement|null=null
-async function previewCharacter(id:string,event:MouseEvent) { origin=event.currentTarget as HTMLElement;pending.value=id;await nextTick();confirmButton.value?.focus() }
-async function closePreview() { pending.value='';await nextTick();origin?.focus();origin=null }
-function confirmSelection() { if(pending.value)emit('update:modelValue',pending.value);void closePreview() }
-const visible = computed(() => Object.entries(CHARACTERS).filter(([id,c]) => {
-  const q=query.value.trim().toLowerCase()
-  return q ? [id,c.label,characterGroup(id)].some(s=>s.toLowerCase().includes(q)) : characterGroup(id) === group.value
+const categories = CHARACTER_GROUPS.map(series => ({
+  series,
+  ids: Object.keys(CHARACTERS).filter(id => characterGroup(id) === series),
 }))
+const dialog = ref<HTMLDialogElement | null>(null)
+const title = ref<HTMLHeadingElement | null>(null)
+const sequence = ref<string[]>([])
+const index = ref(0)
+const pending = computed(() => sequence.value[index.value] ?? '')
+let origin: HTMLElement | null = null
+
+const visible = computed(() => Object.entries(CHARACTERS).filter(([id, c]) => {
+  const q = query.value.trim().toLowerCase()
+  return q ? [id, c.label, characterGroup(id)].some(s => s.toLowerCase().includes(q)) : characterGroup(id) === group.value
+}))
+async function openPreview(ids: string[], start: string, event: MouseEvent) {
+  const position = ids.indexOf(start)
+  if (position < 0) return
+  origin = event.currentTarget as HTMLElement
+  index.value = position
+  sequence.value = ids
+  await nextTick()
+  if (dialog.value && !dialog.value.open) dialog.value.showModal()
+  title.value?.focus()
+}
+function chooseSeries(category: (typeof categories)[number], event: MouseEvent) {
+  group.value = category.series
+  query.value = ''
+  void openPreview(category.ids, category.ids[0], event)
+}
+function advance(step: number) {
+  const count = sequence.value.length
+  if (count > 1) index.value = (index.value + step + count) % count
+}
+async function closePreview() {
+  dialog.value?.close()
+  sequence.value = []
+  await nextTick()
+  origin?.focus()
+  origin = null
+}
+function confirmSelection() {
+  if (pending.value) emit('update:modelValue', pending.value)
+  void closePreview()
+}
 watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) })
 </script>
 
 <template>
   <fieldset class="min-w-0">
-    <legend class="mb-2 text-sm font-black tracking-wide text-white/80">🐾 選擇角色</legend>
+    <legend class="picker-title"><span aria-hidden="true"></span>選擇角色</legend>
     <button
       v-if="allowRandom"
       type="button"
@@ -35,44 +70,85 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
       class="mb-2 w-full rounded-xl border px-3 py-2 text-sm font-bold"
       :class="!modelValue ? 'border-party-300 bg-party-400 text-[#2a1a00]' : 'border-white/20 bg-white/10'"
       @click="emit('update:modelValue', '')"
-    >🎲 隨機分配</button>
-    <input v-model="query" type="search" class="field mb-2 w-full text-sm" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
-    <div class="mb-2 flex max-h-28 flex-wrap gap-1.5 overflow-y-auto" aria-label="角色系列">
-      <button v-for="series in CHARACTER_GROUPS" :key="series" type="button"
-        :data-testid="testPrefix + '-group-' + series"
-        :aria-pressed="group === series"
-        class="rounded-lg border px-2 py-1.5 text-xs font-bold"
-        :class="group === series ? 'border-party-300 bg-white/20' : 'border-white/15 bg-white/5'"
-        @click="group = series; query = ''">{{ series }}</button>
+    >隨機分配</button>
+    <input v-model="query" type="search" class="field mb-3 w-full text-sm" aria-label="搜尋角色或系列" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
+    <div v-if="!query.trim()" class="series-grid" aria-label="角色系列">
+      <button v-for="category in categories" :key="category.series" type="button"
+        :data-testid="testPrefix + '-group-' + category.series"
+        :aria-pressed="group === category.series"
+        class="series-card"
+        @click="chooseSeries(category, $event)">
+        <CharacterPortrait :character="category.ids[0]" class="series-portrait" />
+        <span class="series-copy">
+          <strong>{{ category.series }}</strong>
+          <small>{{ category.ids.length }} 位角色</small>
+        </span>
+        <span class="series-chevron" aria-hidden="true">›</span>
+      </button>
     </div>
     <p v-if="modelValue && CHARACTERS[modelValue]" class="mb-2 text-xs text-white/75">已選擇：{{ CHARACTERS[modelValue].label }}</p>
     <p v-if="!visible.length" class="py-4 text-center text-sm text-white/60">沒有符合的角色</p>
     <div class="grid max-h-72 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
-      <button
-        v-for="[id, c] in visible"
-        :key="id"
-        type="button"
-        :data-testid="testPrefix + '-' + id"
-        :aria-pressed="modelValue === id"
+      <button v-for="[id, c] in visible" :key="id" type="button"
+        :data-testid="testPrefix + '-' + id" :aria-pressed="modelValue === id"
         class="flex min-w-0 flex-col items-center justify-start gap-1.5 rounded-xl border px-1.5 pb-2 pt-1.5 transition active:scale-95"
         :class="modelValue === id ? 'border-party-300 bg-party-400 text-[#2a1a00] shadow-md' : 'border-transparent bg-white/10 text-white hover:bg-white/20'"
-        @click="previewCharacter(id,$event)"
-      >
+        @click="openPreview(visible.map(([character]) => character), id, $event)">
         <CharacterPortrait :character="id" class="max-w-[4.5rem]" />
         <span class="min-h-6 text-center text-[11px] font-bold leading-tight">{{ c.label }}</span>
       </button>
     </div>
     <Teleport to="body">
-      <div v-if="pending" role="dialog" aria-modal="true" aria-label="角色詳細預覽" data-testid="character-preview"
-        class="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/80 p-4" @keydown.esc.prevent.stop="closePreview">
-        <section class="card flex w-full max-w-md flex-col gap-3 p-4">
-          <h2 class="text-center text-2xl font-black">{{ CHARACTERS[pending]?.label }}</h2>
-          <p class="text-center text-xs text-white/70">{{ characterGroup(pending) }}・拖曳旋轉角色</p>
-          <CharacterScene :key="pending" :preview="pending" class="h-64 w-full rounded-xl" />
-          <button type="button" ref="confirmButton" data-testid="confirm-character" class="btn-primary py-3" @click="confirmSelection">確認選角</button>
-          <button type="button" data-testid="cancel-character" class="btn-ghost py-2" @click="closePreview">返回，不更改</button>
+      <dialog v-if="pending" ref="dialog" aria-label="角色詳細預覽" data-testid="character-preview"
+        class="preview-shell" @cancel.prevent="closePreview" @keydown.left.prevent="advance(-1)" @keydown.right.prevent="advance(1)">
+        <section v-if="pending" class="preview-panel">
+          <header class="preview-head">
+            <p>{{ characterGroup(pending) }}</p>
+            <h2 ref="title" tabindex="-1" data-testid="preview-character-name" aria-live="polite">{{ CHARACTERS[pending]?.label }}</h2>
+            <output data-testid="preview-character-position">{{ index + 1 }} / {{ sequence.length }}</output>
+          </header>
+          <div class="preview-stage">
+            <CharacterScene :preview="pending" class="preview-world" />
+            <button type="button" class="preview-arrow prev" data-testid="preview-previous" aria-label="上一位角色"
+              :disabled="sequence.length <= 1" @click="advance(-1)">‹</button>
+            <button type="button" class="preview-arrow next" data-testid="preview-next" aria-label="下一位角色"
+              :disabled="sequence.length <= 1" @click="advance(1)">›</button>
+          </div>
+          <p class="preview-tip">點一下角色打招呼，也可以拖曳轉向。</p>
+          <button type="button" data-testid="confirm-character" class="btn-primary min-h-11 py-3" @click="confirmSelection">確認選角</button>
+          <button type="button" data-testid="cancel-character" class="btn-ghost min-h-11 py-2" @click="closePreview">返回，不更改</button>
         </section>
-      </div>
+      </dialog>
     </Teleport>
   </fieldset>
 </template>
+
+<style scoped>
+.picker-title { display:flex; align-items:center; gap:.55rem; margin-bottom:.65rem; color:#f8f5ff; font-weight:900; font-size:1.1rem; letter-spacing:.09em; }
+.picker-title span { display:block; width:.3rem; height:1.05rem; border-radius:999px; background:#ffce72; box-shadow:0 0 .8rem #ffca6050; }
+.series-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.42rem; max-height:14rem; overflow:auto; margin-bottom:.75rem; padding:1px .2rem 1px 1px; }
+.series-card { min-width:0; display:grid; grid-template-columns:clamp(2rem,8vw,2.6rem) minmax(0,1fr) .45rem; align-items:center; gap:.4rem; padding:.34rem; min-height:3rem; border:1px solid #a299cd44; border-radius:.7rem; text-align:left; background:linear-gradient(125deg,#484065,#30294e); color:#fff; }
+.series-card[aria-pressed="true"] { border-color:#ffcd70; background:linear-gradient(135deg,#554572,#3c3158); }
+.series-card:hover { border-color:#f0c695; }
+.series-portrait { min-width:0; }
+.series-copy { min-width:0; display:flex; flex-direction:column; justify-content:center; }
+.series-copy strong { font-weight:900; font-size:clamp(.7rem,2.9vw,.91rem); letter-spacing:.025em; line-height:1.18; overflow-wrap:anywhere; }
+.series-copy small { color:#ddd1f0; font-size:.64rem; margin-top:.18rem; }
+.series-chevron { color:#ffd482; font-size:1rem; }
+.preview-shell { margin:auto; width:min(29rem,calc(100% - 1.2rem)); max-height:calc(100dvh - 1.2rem); overflow:auto; border:1px solid #a89cd351; border-radius:1.35rem; background:linear-gradient(165deg,#282444,#141329); color:white; }
+.preview-shell::backdrop { background:#0b0917db; }
+.preview-panel { display:grid; gap:.6rem; padding:clamp(.64rem,3.5vw,1.2rem); }
+.preview-head { text-align:center; }
+.preview-head p { color:#ffd58f; font-size:.72rem; font-weight:800; letter-spacing:.12em; }
+.preview-head h2 { font-size:clamp(1.4rem,6vw,2.1rem); font-weight:900; line-height:1.18; margin:.18rem 0; }
+.preview-head output { color:#d1c7e8; font-size:.75rem; font-variant-numeric:tabular-nums; }
+.preview-stage { position:relative; min-width:0; }
+.preview-world { height:clamp(10rem,37dvh,18rem); border-radius:1rem; }
+.preview-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:1; display:grid; place-items:center; width:2.75rem; height:2.75rem; color:white; border:1px solid #a79ac688; border-radius:50%; background:#161226e6; font-size:2.1rem; line-height:1; }
+.preview-arrow:hover:not(:disabled) { border-color:#ffce72; color:#ffce72; }
+.preview-arrow:disabled { opacity:.3; }
+.preview-arrow.prev { left:.45rem; }
+.preview-arrow.next { right:.45rem; }
+.preview-tip { color:#d8cdee; text-align:center; font-size:.73rem; }
+.preview-arrow:focus-visible, .series-card:focus-visible { outline:2px solid #ffce72; outline-offset:-2px; }
+</style>
