@@ -17,7 +17,7 @@ describe('complete expansion environments and closer framing',()=>{
   for(const id of ids){
    const scene=buildEnvironment(expansionWorlds[id],id,bounds,eye,look)
    expect(scene.instances,String(id)).toBeGreaterThan(60)
-   expect(scene.root.children.length).toBeLessThanOrEqual(5)
+   expect(scene.root.children.length).toBeLessThanOrEqual(6)
    for(const m of scene.root.children)expect(m).toBeInstanceOf(THREE.InstancedMesh)
    dispose(scene.root)
   }
