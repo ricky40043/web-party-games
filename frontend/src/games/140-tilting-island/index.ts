@@ -6,7 +6,7 @@ class Game extends ExpansionRound{
  private logic!:IslandLogic;private island=new THREE.Group();private shells:{root:THREE.Group;shadow:THREE.Mesh;ball:THREE.Mesh}[]=[];private finishAt:number|null=null
  constructor(ctx:GameContext){super(ctx,'浮島砲彈求生','躲開落點｜跳起避震｜別滑落海中')}
  protected setup(){this.logic=new IslandLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);const r=this.logic.radius
- box(this.field,70,.22,70,0x167ba7,0,-2.1,0);this.field.add(this.island);mesh(this.island,new THREE.CylinderGeometry(r,r*.83,1.1,64),mat(0x936447),0,-.55,0);mesh(this.island,new THREE.CylinderGeometry(r,r,.17,64),mat(0x65b96d),0,-.085,0)
+ box(this.field,70,.22,70,0x167ba7,0,-2.1,0).userData.cameraDecor=true;this.field.add(this.island);mesh(this.island,new THREE.CylinderGeometry(r,r*.83,1.1,64),mat(0x936447),0,-.55,0);mesh(this.island,new THREE.CylinderGeometry(r,r,.17,64),mat(0x65b96d),0,-.085,0)
  for(let k=0;k<24;k++){const a=k*Math.PI/12;const stone=ball(this.island,.22,0xe8d7aa,Math.cos(a)*(r-.28),.04,Math.sin(a)*(r-.28));stone.scale.y=.25}
  for(const x of [-11,11]){box(this.field,4,.85,2.6,0x795337,x,-1.1,-12);cylinder(this.field,.12,3.5,0x795337,x,.8,-12);box(this.field,2.3,1.8,.1,0xf4e0b8,x,1.4,-12)}
  for(const p of this.ctx.players){const s=this.logic.players[p.id];this.character(p.id,this.island,s.x,0,s.y)}
