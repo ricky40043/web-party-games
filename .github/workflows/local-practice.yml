@@ -1,0 +1,44 @@
+name: Solo practice browser verification
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/components/LocalPractice.vue'
+      - 'frontend/src/sdk/local-practice*'
+      - 'frontend/src/router/index.ts'
+      - 'frontend/src/views/HomeView.vue'
+      - 'frontend/src/components/HostLobby.vue'
+      - 'frontend/src/App.vue'
+      - 'frontend/src/stores/socket.ts'
+      - 'frontend/e2e/local.practice.ts'
+      - 'frontend/playwright.practice.config.ts'
+      - '.github/workflows/local-practice.yml'
+permissions:
+  contents: read
+concurrency:
+  group: solo-practice-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run type-check
+      - run: npx vitest run src/sdk/local-practice.test.ts
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.practice.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solo-practice-phone-and-desktop
+          path: frontend/test-results/local-practice/
+          if-no-files-found: warn

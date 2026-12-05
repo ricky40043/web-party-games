@@ -62,6 +62,7 @@ function onScanned(roomCode: string) {
           <button data-testid="create-room" class="btn-primary mt-auto py-4 text-xl" :disabled="!socket.isConnected" @click="create">開一間房</button>
         </section>
       </div>
+      <button data-testid="open-practice" class="btn-blue w-full py-4 text-xl" @click="router.push('/practice')">🎮 單人試玩（不用開房）</button>
       <p v-if="!socket.isConnected" class="text-sm text-white/60">連線中…</p>
     </main>
 

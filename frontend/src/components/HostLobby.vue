@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue'
 import { useRoomStore, type Settings } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import GamePicker from './GamePicker.vue'
 import PlayerChip from './PlayerChip.vue'
 import QRCodeDisplay from './QRCodeDisplay.vue'
 
+const LocalPractice=defineAsyncComponent(()=>import('./LocalPractice.vue'))
+const practiceOpen=ref(false)
 const room = useRoomStore()
 const socket = useSocketStore()
 const connected = computed(() => room.players.filter((p) => p.connected))
@@ -91,6 +93,7 @@ const canStart = computed(
         <div v-if="!room.players.length" class="col-span-2 py-16 text-center text-white/50">等玩家掃碼加入…</div>
       </div>
       <div class="mt-4 flex flex-col gap-2">
+        <button data-testid="host-open-practice" class="btn-blue py-3" @click="practiceOpen=true">單人試玩（主持人操作）</button>
         <button data-testid="start-match" class="btn-primary py-4 text-2xl" :disabled="!canStart || !allReady" @click="start(false)">
           {{ connected.length < 2 ? '至少要 2 位玩家' : allReady ? '開始派對！' : '等大家按「準備」…' }}
         </button>
@@ -107,5 +110,6 @@ const canStart = computed(
       </div>
       <GamePicker class="min-h-0 flex-1" :settings="settings" :player-count="connected.length" @update="update" />
     </section>
+    <Teleport to="body"><div v-if="practiceOpen" class="fixed inset-0 z-[65] bg-[#17102f]"><LocalPractice embedded :initial-game="settings.playlist?.[0]" :host-name="room.snapshot?.hostName || '你'" @close="practiceOpen=false" /></div></Teleport>
   </main>
 </template>
