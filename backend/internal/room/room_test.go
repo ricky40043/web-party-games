@@ -163,13 +163,19 @@ func TestAnimeCharacterCatalog(t *testing.T) {
 	r := s.Create("")
 	r.Lock()
 	defer r.Unlock()
-	if len(Characters) != 62 || len(CharacterNames) != len(Characters) {
-		t.Fatalf("角色目錄應有 62 個唯一角色及對應暱稱")
+	if len(Characters) != 148 || len(CharacterNames) != len(Characters) {
+		t.Fatalf("角色目錄應有 148 個唯一角色及對應暱稱")
 	}
-	for _, id := range []string{"naruto", "ichigo", "frieren", "rimuru", "levi", "lucia", "doraemon"} {
+	seen := map[string]bool{}
+	for _, id := range Characters {
+		if seen[id] || CharacterNames[id] == "" {
+			t.Fatalf("重複角色或缺少名稱: %s", id)
+		}
+		seen[id] = true
 		p, err := s.AddPlayerWithCharacter(r, "", id, id)
 		if err != nil || p.Character != id {
 			t.Fatalf("角色 %s 無法加入: %v", id, err)
 		}
+		r.Remove(p.ID)
 	}
 }
