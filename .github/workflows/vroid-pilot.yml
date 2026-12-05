@@ -1,0 +1,61 @@
+name: VRoid pilot and gameplay character coverage
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 85
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/vroid-pilot.mjs --self-test
+      - run: node scripts/vroid-pilot.mjs artifacts/vroid-pilot
+      - run: node scripts/game-character-coverage.mjs artifacts/game-character-coverage.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vroid-source-and-coverage
+          path: artifacts/
+  game-route:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 85
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/character-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/character-server.log
+          exit 1
+      - run: npx playwright test e2e/game-character-route.spec.ts
+        working-directory: frontend
+        env:
+          BASE: http://localhost:8082
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game-character-route
+          path: frontend/test-results/

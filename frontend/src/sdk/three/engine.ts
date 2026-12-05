@@ -27,6 +27,7 @@ export class PartyThreeEngine {
   readonly canvas: HTMLCanvasElement
   private resizeObs: ResizeObserver | null = null
   private disposed = false
+  private readonly auditCharacters = (globalThis as typeof globalThis & { __partyCharacterAudit?: boolean }).__partyCharacterAudit === true
   private readonly skyDome: THREE.Mesh
   private scenery?: {scene:THREE.Scene;camera:THREE.Camera;root:THREE.Object3D;resize:(aspect:number)=>void;syncCamera?:(camera:THREE.PerspectiveCamera)=>void}
 
@@ -126,6 +127,13 @@ export class PartyThreeEngine {
 
   render() {
     if (this.disposed || !this.renderer) return
+    if (this.auditCharacters) {
+      const actors: unknown[] = []
+      this.scene.traverseVisible(object => {
+        if (object.userData.partyCharacterAudit) actors.push(object.userData.partyCharacterAudit)
+      })
+      this.canvas.dataset.partyCharacterAudit = JSON.stringify(actors)
+    }
     const renderer=this.renderer, layer=this.scenery
     if(!layer?.root.visible){this.canvas.dataset.sceneryPass='inactive';renderer.render(this.scene,this.camera);return}
     layer.resize(this.camera.aspect)

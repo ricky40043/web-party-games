@@ -21,3 +21,9 @@ Release gates:
 - Real browser WebGL, fallback, multiplayer, mobile and physical iPhone acceptance. Do not merge or deploy a partial library.
 
 Evidence: three synthetic candidate/license checks executed in authoring environment. No real source downloads, conversion, human visual acceptance or runtime integration; complete CLI self-test not executed in Node here. No claim of 150 completed characters.
+
+## 2026-12-06: source selection revised to VRoid Studio
+
+User wants the same actual character in every game, not just the selection screen. Prefer original VRoid Studio models over Broadside's shared-body variants; the prior intake tool is retained but is not the selected production source. Official CC0 sample Vivi is the first pilot; exact upstream commit and blob pinned in `scripts/vroid-pilot.mjs`. Raw source is intentionally staged in a CI artifact only; existing VRM is ~18 MB and not assumed to meet the 5 MiB/20k/ten animation contract. Do not merely rename a VRM as an approved GLB. 150 distinct originals must be produced or acquired with permission, optimized, animated and reviewed before replacing the roster.
+
+New `scripts/game-character-coverage.mjs` statically inventories every playable catalog entry and marks unmatched paths for manual review. `game-character-route.spec.ts` asserts actual game canvas renders selected existing GLB IDs in 001 and 295 using opt-in scene-local diagnostics; this tests routing, not the VRoid pilot. CI source and game tests are separate jobs. No production deployment or completed VRoid integration claim.
