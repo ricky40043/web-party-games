@@ -16,6 +16,20 @@ const character = ref('')
 const nameInput = ref<HTMLInputElement | null>(null)
 const needName = ref(false)
 const joining = ref(false)
+const absorbing = ref(false)
+const queuedJoin = ref(false)
+function selectionChanged(id: string) {
+  character.value = id
+  if (queuedJoin.value) {
+    queuedJoin.value = false
+    absorbing.value = false
+    join()
+  }
+}
+function transitionChanged(active: boolean) {
+  absorbing.value = active
+  if (!active) queuedJoin.value = false
+}
 const scanning = ref(false)
 const errorText = ref('')
 const badLink = Boolean(props.roomId) && !isValidRoomCode(code.value)
@@ -32,10 +46,12 @@ const off = on('error', (e: { code: string; message?: string }) => {
   }
 })
 onBeforeUnmount(off)
-watch(code, () => (errorText.value = ''))
+watch(code, () => { errorText.value = ''; queuedJoin.value = false })
+watch(() => socket.isConnected, connected => { if (!connected) { joining.value = false; queuedJoin.value = false } })
 
 function join() {
   if (!canJoin.value) return
+  if (absorbing.value) { queuedJoin.value = true; return }
   joining.value = true
   errorText.value = ''
   socket.joinRoom(code.value, name.value.trim(), character.value)
@@ -79,7 +95,7 @@ function onScanned(roomCode: string) {
               @keyup.enter="join"
             />
           </div>
-          <CharacterPicker v-model="character" allow-random test-prefix="join-character" />
+          <CharacterPicker :model-value="character" allow-random test-prefix="join-character" @update:model-value="selectionChanged" @transition="transitionChanged" />
           <p class="text-center text-xs text-white/60">可以和其他玩家選相同角色，加入後也能在大廳更換。</p>
           <p v-if="errorText" class="rounded-2xl bg-rose-500/20 px-4 py-2.5 text-center text-sm font-bold text-rose-200" data-testid="join-error">{{ errorText }}</p>
           <button data-testid="join-btn" class="btn-primary py-4 text-xl" :disabled="!canJoin" @click="join">
