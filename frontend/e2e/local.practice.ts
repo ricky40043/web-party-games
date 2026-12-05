@@ -19,6 +19,7 @@ test('phone is both the game screen and player one, without a server room',async
  await expect(page.getByTestId('practice-score')).toContainText('0 /')
  await direct.tap()
  await expect(page.getByTestId('practice-score')).toContainText('1 /')
+ await page.waitForTimeout(400) // Game score messages are throttled to 300ms.
  await page.getByTestId('practice-main-button').tap()
  await expect(page.getByTestId('practice-score')).toContainText('2 /')
  await page.getByTestId('practice-player-2').click()
