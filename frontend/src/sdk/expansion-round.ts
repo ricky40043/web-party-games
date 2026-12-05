@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
 import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
-import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky, visualTheme } from './expansion-visual'
+import { buildVisualBackdrop, enableVisualShadows, ComposedGameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -35,7 +35,7 @@ export abstract class ExpansionRound implements MiniGame {
   protected camPos=new THREE.Vector3(0,18,24)
   protected camLook=new THREE.Vector3(0,1,0)
   protected lastFx=new Map<string,number>()
-  private framing = new GameplayFraming()
+  private framing = new ComposedGameplayFraming()
   private backdrop?: ReturnType<typeof buildVisualBackdrop>
   private worldFeedback?:WorldFeedback
   private sceneryDressing?:THREE.Group
