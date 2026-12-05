@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
 import { CHARACTERS, COLORS } from '@/players'
 import { ANIME_CHARACTERS } from '@/anime-characters'
 import { CHARACTER_ANIMS, PartyCharacter } from './characters'
@@ -7,9 +8,9 @@ describe('共用 3D 角色系統', () => {
   it('支援全部原創動物與動漫造型及 8 種配色', () => {
     const charKeys = Object.keys(CHARACTERS)
     const colorKeys = Object.keys(COLORS)
-    expect(charKeys.length).toBe(62)
-    expect(ANIME_CHARACTERS).toHaveLength(50)
-    expect(new Set(ANIME_CHARACTERS.map(c => c.id)).size).toBe(50)
+    expect(charKeys.length).toBe(148)
+    expect(ANIME_CHARACTERS).toHaveLength(136)
+    expect(new Set(ANIME_CHARACTERS.map(c => c.id)).size).toBe(136)
     expect(colorKeys.length).toBeGreaterThanOrEqual(8)
 
     charKeys.forEach((chKey, i) => {
@@ -27,12 +28,30 @@ describe('共用 3D 角色系統', () => {
         i,
       )
       expect(ch.root.children.length).toBeGreaterThan(0)
+      let meshes = 0
+      ch.root.traverse(o => { if (o instanceof THREE.Mesh) meshes++ })
+      expect(meshes).toBeGreaterThan(10)
+      ch.root.updateMatrixWorld(true)
+      const bounds = new THREE.Box3().setFromObject(ch.root)
+      expect(bounds.isEmpty()).toBe(false)
+      expect(Number.isFinite(bounds.max.y)).toBe(true)
       expect(ch.currentAnim).toBe('idle')
       for (const anim of CHARACTER_ANIMS) {
         ch.setAnimation(anim)
         ch.update(1 / 60)
       }
     })
+  })
+
+  it('creature skins have distinct geometry instead of a default animal fallback', () => {
+    const ids = ['pikachu','charmander','squirtle','bulbasaur','gengar','hello-kitty','agumon','tentomon']
+    const signatures = ids.map(id => {
+      const ch = new PartyCharacter({id, name:id, avatar:'', color:'red', hex:'#ff4d6d', character:id, emoji:''},0)
+      const meshes:string[]=[]
+      ch.root.traverse(o => { if(o instanceof THREE.Mesh) meshes.push(o.geometry.type+':'+o.position.toArray().join(',')+':'+o.scale.toArray().join(',')) })
+      return meshes.join('|')
+    })
+    expect(new Set(signatures).size).toBe(ids.length)
   })
 
   it('全部 9 種必備角色動畫皆可正常切換與更新', () => {

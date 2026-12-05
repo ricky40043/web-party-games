@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { AnimeStyle } from '@/anime-characters'
+import { buildCreatureRig } from './creature-rig'
 
 type Rig = { body: THREE.Group; head: THREE.Group; leftArm: THREE.Group; rightArm: THREE.Group; leftLeg: THREE.Group; rightLeg: THREE.Group; tail: THREE.Group }
 const material = (color: THREE.ColorRepresentation) => new THREE.MeshStandardMaterial({ color, roughness: .64, flatShading: true })
@@ -27,9 +28,10 @@ function hairLock(parent:THREE.Group,mat:THREE.Material,x:number,y:number,z:numb
 export function buildAnimeRig(s:AnimeStyle,r:Rig,outfit:THREE.MeshStandardMaterial,playerColor:string) {
   const {body,head,leftArm,rightArm,leftLeg,rightLeg,tail}=r
   const has=(feature:string)=>s.features.includes(feature)
-  const hair=material(s.hair), accent=material(s.accent), skin=material(0xffd7b3)
+  const hair=material(s.hair), accent=material(s.accent), skin=material(has('greenSkin')?0x82c36b:has('pinkSkin')?0xf2a4c0:has('whiteSkin')?0xf1e9ee:has('tanSkin')?0xc79572:has('skeleton')?0xf5ebd7:0xffd7b3)
   const white=material(0xfff8ef), dark=material(0x20212d), iris=material(s.eyes)
   const gold=material(0xe7b947), team=material(playerColor), red=material(0xc83345)
+  if(s.haircut==='creature') { buildCreatureRig(s,r,outfit,playerColor); return }
   const robot=has('robotcat')
   head.position.set(0,1.48,0)
   leftArm.position.set(-.45,1.23,0);rightArm.position.set(.45,1.23,0)
@@ -76,9 +78,11 @@ export function buildAnimeRig(s:AnimeStyle,r:Rig,outfit:THREE.MeshStandardMateri
     ball(head,skin,0,.22,.39,has('pointnose')?.11:.06,.055,has('pointnose')?.13:.05)
     box(head,material(0x9b6559),0,.09,.35,.13,.019,.025)
     // Crown/back hair plus distinct silhouette and front locks.
+    if(s.haircut!=='bald'){
     ball(head,hair,0,.54,-.06,.46,.30,.41)
     ball(head,hair,0,.33,-.22,.40,.39,.24)
-    if(s.haircut==='spiky'||s.haircut==='longspike'){
+    if(s.haircut==='afro'){ball(head,hair,0,.60,-.12,.61,.48,.48)}
+    else if(s.haircut==='spiky'||s.haircut==='longspike'){
       for(let i=0;i<7;i++){const a=(i-3)*.28;cone(head,hair,Math.sin(a)*.40,.73+Math.cos(a)*.08,-.04,.12,.30,-a)}
       for(let i=0;i<3;i++)cone(head,hair,(i-1)*.19,.54,.28,.105,.23,(1-i)*.38,2.5)
     }else if(s.haircut==='swept'||s.haircut==='undercut'){
@@ -87,6 +91,7 @@ export function buildAnimeRig(s:AnimeStyle,r:Rig,outfit:THREE.MeshStandardMateri
       for(let i=0;i<4;i++)hairLock(head,hair,-.26+i*.17,.55,.29,.12,-.25)
     }else{
       for(let i=0;i<5;i++)hairLock(head,hair,-.30+i*.15,.56,.26,.16,i===2?.35:-.20)
+    }
     }
     if(['long','longspike','bob'].includes(s.haircut)){
       const length=s.haircut==='bob'?.28:.58
@@ -152,6 +157,59 @@ export function buildAnimeRig(s:AnimeStyle,r:Rig,outfit:THREE.MeshStandardMateri
     if(has('pearl')||has('brooch')){ball(body,gold,0,1.18,.365,.095);ball(body,accent,0,1.18,.445,.059)}
     if(has('cross')){box(body,gold,0,1.09,.36,.055,.24,.04);box(body,gold,0,1.12,.37,.16,.05,.04)}
     if(has('staff')){box(tail,material(0x805b43),.30,.42,-.14,.045,1.14,.045);ring(tail,gold,.30,1.04,-.14,.12,.035);ball(tail,accent,.30,1.04,-.14,.065)}
+    if(has('strawHat')||has('topHat')||has('hat')||has('cap')){
+      const m=has('strawHat')?material(0xe9c36b):has('topHat')?outfit:accent
+      part(head,new THREE.CylinderGeometry(.53,.53,.055,20),m,0,.70,0)
+      part(head,new THREE.CylinderGeometry(.33,.39,has('topHat')?.40:.24,16),m,0,.84,0)
+      part(head,new THREE.CylinderGeometry(.40,.40,.075,16),red,0,.75,0)
+    }
+    if(has('swords'))for(let i=0;i<(s.id==='zoro'?3:1);i++){
+      const blade=box(tail,material(0xb4bec9),.19+i*.09,.35,-.14,.06,1.06,.075);blade.rotation.z=-.3+i*.2
+      box(tail,dark,.34+i*.09,.79,-.14,.09,.20,.09)
+    }
+    if(has('gi'))for(const side of [-1,1]){const m=box(body,accent,side*.14,1.05,.34,.10,.48,.035);m.rotation.z=side*.42}
+    if(has('wristbands'))for(const arm of [leftArm,rightArm])part(arm,new THREE.CylinderGeometry(.13,.13,.10,10),accent,0,-.26,0)
+    if(has('armor')){ball(body,accent,0,1.03,.25,.37,.31,.16);for(const side of [-1,1])ball(body,white,side*.36,1.25,0,.18,.15,.22)}
+    if(has('antennae'))for(const side of [-1,1])cone(head,skin,side*.20,.78,.12,.045,.28,-side*.30)
+    if(has('foreheadDots'))for(let row=0;row<2;row++)for(let i=0;i<3;i++)ball(head,dark,(i-1)*.09,.53+row*.08,.30,.023)
+    if(has('headTentacle'))hairLock(head,skin,0,.79,-.06,.30,-.45)
+    if(has('headGem'))ball(head,accent,0,.59,.06,.30,.19,.33)
+    if(has('longTail')){const m=part(tail,new THREE.CapsuleGeometry(.085,.64,4,8),skin,0,.10,-.25);m.rotation.x=-1.15}
+    if(has('checker')||has('triangleCoat')||has('splitCoat')||has('flameCape')){
+      const coat=has('flameCape')?white:accent
+      box(body,coat,0,.91,-.36,.74,.79,.075)
+      for(const side of [-1,1])box(body,has('splitCoat')&&side<0?material(0x497a65):coat,side*.28,.94,.27,.18,.72,.075)
+      if(has('checker'))for(let i=0;i<5;i++)for(let j=0;j<4;j++)if((i+j)%2===0)box(body,dark,(j-1.5)*.18,.60+i*.15,-.412,.18,.15,.018)
+      if(has('triangleCoat'))for(let i=0;i<4;i++)for(let j=0;j<3;j++)cone(body,white,(j-1)*.22,.62+i*.18,-.42,.055,.11,0,Math.PI/2)
+      if(has('flameCape'))for(let i=0;i<5;i++)cone(body,red,(i-2)*.14,.57,-.42,.08,.25)
+    }
+    if(has('flameHair'))for(let i=0;i<5;i++)cone(head,red,(i-2)*.15,.79,.08,.075,.20,(2-i)*.22)
+    if(has('ombre'))for(const side of [-1,1])hairLock(head,accent,side*.38,-.21,-.13,.21,side*.08)
+    if(has('bamboo')){const m=part(head,new THREE.CylinderGeometry(.065,.065,.34,10),material(0x61a168),0,.11,.43);m.rotation.z=Math.PI/2}
+    if(has('butterfly'))for(const side of [-1,1]){const m=ball(head,accent,side*.30,.68,-.08,.17,.08,.035);m.rotation.z=side*.55}
+    if(has('scar')){const m=box(head,red,-.23,s.id==='tanjiro'?.53:.19,.36,.10,.035,.035);m.rotation.z=-.5}
+    if(has('hood'))ring(body,accent,0,1.29,.03,.25,.08).rotation.x=Math.PI/2
+    if(has('blindfold'))box(head,dark,0,.32,.35,.81,.22,.15)
+    if(has('highCollar'))part(body,new THREE.CylinderGeometry(.27,.30,.27,12),outfit,0,1.36,0)
+    if(has('faceMarks')){box(head,dark,0,.51,.37,.16,.035,.025);for(const side of [-1,1]){const m=box(head,dark,side*.29,.19,.34,.035,.18,.025);m.rotation.z=side*.30}}
+    if(has('hammer')){box(rightArm,material(0x9a7455),0,-.35,.13,.05,.35,.05);box(rightArm,accent,0,-.49,.13,.28,.13,.13)}
+    if(has('hairCones'))for(const side of [-1,1])cone(head,dark,side*.34,.72,0,.12,.23,-side*.18)
+    if(has('headbandGold'))ring(head,gold,0,.57,0,.39,.022).rotation.x=Math.PI/2
+    if(has('sailor')){for(const side of [-1,1]){const m=box(body,accent,side*.18,1.13,.34,.20,.31,.045);m.rotation.z=side*.45};part(body,new THREE.CylinderGeometry(.29,.48,.30,12),accent,0,.53,0);for(const side of [-1,1])ball(body,red,side*.13,1.02,.39,.15,.08,.045)}
+    if(has('tiara')||has('moon')){box(head,gold,0,.49,.39,.35,.035,.025);ball(head,accent,0,.49,.42,.055)}
+    if(has('buns'))for(const side of [-1,1])ball(head,hair,side*.36,.72,-.04,.16)
+    if(has('bowRed'))for(const side of [-1,1])ball(head,red,side*.17,.72,-.16,.16,.09,.05)
+    if(has('thickBrows'))for(const side of [-1,1])box(head,dark,side*.17,.47,.37,.22,.07,.035)
+    if(has('shorts'))part(body,new THREE.CylinderGeometry(.38,.40,.23,12),accent,0,.54,0)
+    if(has('curl'))hairLock(head,hair,0,.70,.16,.19,-.65)
+    if(has('runnyNose'))ball(head,white,0,.08,.43,.04,.11,.03)
+    if(has('hairHorn'))cone(head,hair,.22,.69,.15,.16,.41,-.48)
+    if(has('monocle'))ring(head,white,.16,.32,.438,.13)
+    if(has('bowtie'))for(const side of [-1,1])ball(body,red,side*.10,1.25,.34,.11,.075,.045)
+    if(has('goggles'))for(const side of [-1,1])ring(head,gold,side*.16,.55,.38,.12,.03)
+    if(has('oneEye'))hairLock(head,hair,.16,.38,.36,.26,-.20)
+    if(has('skeleton')){for(const side of [-1,1])ball(head,dark,side*.16,.32,.40,.13,.15,.045);for(let i=0;i<6;i++)box(head,dark,(i-2.5)*.045,.085,.40,.012,.10,.012)}
+    if(has('child')||has('baby')){head.scale.setScalar(has('baby')?1.15:1.05);body.scale.set(has('baby')?.86:.94,has('baby')?.83:.91,has('baby')?.86:.94)}
     if(has('idol')){ball(rightArm,white,0,-.39,.12,.08,.11,.08);ball(rightArm,accent,0,-.29,.12,.10)}
   }
   // A visible team-color badge keeps identical skins distinguishable.

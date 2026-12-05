@@ -8,7 +8,11 @@ const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boole
 })
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const group = ref(characterGroup(props.modelValue))
-const visible = computed(() => Object.entries(CHARACTERS).filter(([id]) => characterGroup(id) === group.value))
+const query = ref('')
+const visible = computed(() => Object.entries(CHARACTERS).filter(([id,c]) => {
+  const q=query.value.trim().toLowerCase()
+  return q ? [id,c.label,characterGroup(id)].some(s=>s.toLowerCase().includes(q)) : characterGroup(id) === group.value
+}))
 watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) })
 </script>
 
@@ -24,16 +28,18 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
       :class="!modelValue ? 'border-party-300 bg-party-400 text-[#2a1a00]' : 'border-white/20 bg-white/10'"
       @click="emit('update:modelValue', '')"
     >🎲 隨機分配</button>
-    <div class="mb-2 flex flex-wrap gap-1.5" aria-label="角色系列">
+    <input v-model="query" type="search" class="field mb-2 w-full text-sm" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
+    <div class="mb-2 flex max-h-28 flex-wrap gap-1.5 overflow-y-auto" aria-label="角色系列">
       <button v-for="series in CHARACTER_GROUPS" :key="series" type="button"
         :data-testid="testPrefix + '-group-' + series"
         :aria-pressed="group === series"
         class="rounded-lg border px-2 py-1.5 text-xs font-bold"
         :class="group === series ? 'border-party-300 bg-white/20' : 'border-white/15 bg-white/5'"
-        @click="group = series">{{ series }}</button>
+        @click="group = series; query = ''">{{ series }}</button>
     </div>
     <p v-if="modelValue && CHARACTERS[modelValue]" class="mb-2 text-xs text-white/75">已選擇：{{ CHARACTERS[modelValue].label }}</p>
-    <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
+    <p v-if="!visible.length" class="py-4 text-center text-sm text-white/60">沒有符合的角色</p>
+    <div class="grid max-h-72 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
       <button
         v-for="[id, c] in visible"
         :key="id"
