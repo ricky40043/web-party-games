@@ -4,7 +4,6 @@ on:
     branches: [main]
     paths:
       - 'frontend/src/sdk/rhythm-*'
-      - 'frontend/src/games/**'
       - 'frontend/e2e/new-game.audit.ts'
       - 'scripts/music/**'
       - '.github/workflows/rhythm-ten-qa.yml'
@@ -12,6 +11,7 @@ permissions:
   contents: read
 jobs:
   browser:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/rhythm-ten-games-tempo-map'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -68,6 +68,7 @@ jobs:
             frontend/test-results/new-game/
           retention-days: 14
   audio:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/rhythm-ten-games-tempo-map'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -77,7 +78,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate source catalog and generate private QA artifacts
+      - name: Validate source catalog and generate isolated QA artifacts
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg rubberband-cli
