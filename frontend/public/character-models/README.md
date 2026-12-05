@@ -1,9 +1,19 @@
-# Approved character assets only
+# Approved character assets
 
-This directory currently has **zero** approved GLBs. Do not present the procedural fallback as an upgraded character.
+Each `<id>.glb` here replaces that character's procedural mesh; every other ID keeps the procedural fallback.
+Every GLB has a sibling `<id>.json` (`source`, `rights`, `reviewed`, `front`) and may have `<id>.webp`, a portrait
+rendered from the same GLB that replaces the atlas frame in the picker and player chips.
 
-Import an independently reviewed, legally usable, self-contained rigged GLB named by the character ID (see docs/character-model-inventory.json). Add a sibling `<id>.json` metadata file with: `{"source":"source or original creation record","rights":"permission/ownership record","reviewed":true,"front":"+Z"}`.
+Structural rules (enforced by `scripts/character-models.mjs`): animated skin, all ten clips
+(idle/run/jump/attack/swing/hit/fall/wave/victory/lose), embedded textures, no external URIs, <= 5 MiB,
+<= 20,000 triangles; portrait WebP <= 200 KiB. Run `node ../scripts/character-models.mjs --write` from `frontend/`
+after adding or removing files, then `npm run test && npm run build`.
 
-Each GLB must contain an animated skin, all ten named clips (idle/run/jump/attack/swing/hit/fall/wave/victory/lose), embedded textures, no external URIs, <= 5 MiB, <= 20,000 indexed or non-indexed triangles (approximate primitive count). Asset review must also check actual appearance, pose, animation, team identification and permissions. No automatically sourced fan models or copyrighted game rips.
+## Anime series leads (2026-12-06)
 
-Run `npm run characters:publish` from frontend only after all 148 have been supplied and reviewed. It generates the manifest; `npm run characters:audit` verifies the manifest and reports actual completeness.
+One lead per anime series, generated locally: single reference image -> TripoSR mesh -> Blender cleanup,
+front-projected texture bake, hand-annotated joints, automatic weights, ten procedurally keyed clips.
+**These are unlicensed fan derivatives of third-party characters.** The reference images belong to their rights
+holders (URLs are in each `<id>.json`). They were deployed on the repository owner's explicit instruction with that
+risk accepted; remove any of them on a rights-holder request. Acceptance was on emulated phones (Playwright,
+390x844) and desktop host renders; not yet checked on a physical phone.
