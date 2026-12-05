@@ -83,6 +83,10 @@ jobs:
             if [[ "$rc" != 0 ]]; then failed=1; fi
           done
           exit "$failed"
+      - uses: actions/setup-python@v5
+        if: always()
+        with:
+          python-version: '3.12'
       - name: Head rhythm checks (isolated unit opt-in only)
         if: always()
         shell: bash
@@ -96,9 +100,14 @@ jobs:
           npm test -- src/sdk/rhythm-music.test.ts src/sdk/rhythm-timeline.test.ts src/sdk/runtime.test.ts --reporter=default --reporter=junit --outputFile="$out/vitest.xml" 2>&1 | tee "$out/vitest.log" || rc=$?
           echo "$rc" > "$out/vitest.exit"
           cd ..
-          python3 -m venv "$RUNNER_TEMP/rhythm-venv" || exit 1
+          python --version 2>&1 | tee "$out/python-version.txt" || exit 1
+          python -m venv "$RUNNER_TEMP/rhythm-venv" || exit 1
           source "$RUNNER_TEMP/rhythm-venv/bin/activate"
-          pip install numpy==2.2.6 scipy==1.15.3 || exit 1
+          deps=0
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3 2>&1 | tee "$out/python-deps.log" || deps=$?
+          echo "$deps" > "$out/python-deps.exit"
+          if [[ "$deps" != 0 ]]; then echo "NOT RUN: Python dependency installation failed" > "$out/catalog.log"; exit 1; fi
+          python -m pip freeze > "$out/python-deps.txt"
           catalog=0
           python scripts/music/test_catalog.py 2>&1 | tee "$out/catalog.log" || catalog=$?
           echo "$catalog" > "$out/catalog.exit"
