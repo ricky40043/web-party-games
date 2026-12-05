@@ -42,7 +42,17 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
     expect(await numberAttr(host,0,'x')).not.toBe(await numberAttr(host,1,'x'))
     for(const page of players){
       await expect(page.getByTestId('lobby-scene')).toHaveCount(0)
-      await expect(page.getByTestId('lobby-direction-pad').getByRole('button')).toHaveCount(4)
+      const pad=page.getByTestId('lobby-direction-pad')
+      await expect(pad.getByRole('button')).toHaveCount(4)
+      const bounds=(await pad.boundingBox())!
+      expect(bounds.width).toBeGreaterThanOrEqual(130)
+      expect(bounds.height).toBeGreaterThanOrEqual(130)
+      const up=(await page.getByTestId('lobby-direction-up').boundingBox())!
+      const down=(await page.getByTestId('lobby-direction-down').boundingBox())!
+      const left=(await page.getByTestId('lobby-direction-left').boundingBox())!
+      const right=(await page.getByTestId('lobby-direction-right').boundingBox())!
+      expect(down.y-up.y).toBeGreaterThan(65)
+      expect(right.x-left.x).toBeGreaterThan(65)
       await expect(page.getByTestId('lobby-highfive')).toBeEnabled({timeout:12000})
       await expect(page.getByTestId('lobby-wave')).toBeEnabled()
       await expect(page.getByTestId('lobby-slap')).toHaveCount(0)

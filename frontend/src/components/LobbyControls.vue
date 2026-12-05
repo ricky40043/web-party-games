@@ -76,11 +76,9 @@ onBeforeUnmount(()=>{
 .direction-pad {
   --key-size: clamp(44px, 13.5vw, 56px);
   display: grid;
-  grid-template:
-    ". up ." var(--key-size)
-    "left center right" var(--key-size)
-    ". down ." var(--key-size)
-    / repeat(3, var(--key-size));
+  grid-template-areas: ". up ." "left center right" ". down .";
+  grid-template-columns: repeat(3, var(--key-size));
+  grid-template-rows: repeat(3, var(--key-size));
   flex: none;
   border-radius: 50%;
   background: rgba(12, 9, 31, .65);
