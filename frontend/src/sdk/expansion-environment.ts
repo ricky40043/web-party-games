@@ -37,7 +37,7 @@ export function habitatForGame(id:number):Habitat {
 const rooms=new Set<Habitat>(['factory','laboratory','toys','kitchen','sports','manor','theater','gallery','transport','aquarium','cave'])
 const water=new Set<Habitat>(['sea','port','river'])
 type Shape='box'|'ball'|'cone'|'cylinder'|'rock'
-type Part={shape:Shape;color:number;x:number;y:number;z:number;w:number;h:number;d:number;rot:number}
+type Part={shape:Shape;color:number;x:number;y:number;z:number;w:number;h:number;d:number;rot:number;terrain:boolean}
 export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,eye:THREE.Vector3,look:THREE.Vector3){
  const habitat=habitatForGame(id),root=new THREE.Group()
  root.name='environment:'+design.name
@@ -58,7 +58,8 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
  const [a,b,c,d]=design.colors
  const mix=(x:number,y:number,t:number)=>new THREE.Color(x).lerp(new THREE.Color(y),t).getHex()
  const parts:Part[]=[]
- const add=(shape:Shape,color:number,x:number,y:number,z:number,w:number,h:number,depth:number,rot=0)=>parts.push({shape,color,x,y,z,w,h,d:depth,rot})
+ let terrain=false
+ const add=(shape:Shape,color:number,x:number,y:number,z:number,w:number,h:number,depth:number,rot=0)=>parts.push({shape,color,x,y,z,w,h,d:depth,rot,terrain})
  const box=(color:number,x:number,y:number,z:number,w:number,h:number,depth:number,rot=0)=>add('box',color,x,y,z,w,h,depth,rot)
  const rock=(color:number,x:number,y:number,z:number,w:number,h:number,depth:number)=>add('rock',color,x,y,z,w,h,depth,rnd()*Math.PI)
  const tree=(x:number,z:number,h:number,pine=false,fruit=false)=>{
@@ -82,6 +83,7 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
   box(c,x,base+h*.22,z-w*.37,w*.2,h*.44,.18)
  }
  const floor=rooms.has(habitat)?mix(a,b,.43):water.has(habitat)?mix(0x368eb5,a,.18):habitat==='snow'?0xd8e9ef:habitat==='desert'?0xd6aa69:habitat==='canyon'?0xbc9273:habitat==='lava'?0x503942:habitat==='temple'?mix(0xb5aa8e,b,.22):mix(0x7ba85b,a,.22)
+ terrain=true
  if(habitat!=='space'&&habitat!=='sky'){
   // Rendered only behind the game, independent of collision and game depth.
   box(floor,0,base-.36,0,150,.6,150)
@@ -92,6 +94,7 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
    else box(mix(floor,(i+j)%2?0xeeeecc:0x655c62,.055+rnd()*.15),x,base-.035,z,4.42,.022,4.42)
   }
  }
+ terrain=false
  if(rooms.has(habitat)){
   const wall=habitat==='cave'?mix(0x373242,a,.35):mix(a,design.skyBottom,.36),h=habitat==='sports'?14:11
   box(wall,0,base+h/2,far+7,2*side+22,h,1)
@@ -162,16 +165,21 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
  }
  const dummy=new THREE.Object3D(),color=new THREE.Color()
  for(const shape of Object.keys(geometries) as Shape[]){
-  const list=parts.filter(item=>item.shape===shape)
-  if(!list.length){geometries[shape].dispose();continue}
-  const m=new THREE.InstancedMesh(geometries[shape],new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),list.length)
+  const lists=[parts.filter(item=>item.shape===shape&&!item.terrain),parts.filter(item=>item.shape===shape&&item.terrain)]
+  if(lists.every(list=>!list.length)){geometries[shape].dispose();continue}
+  for(const [batch,list] of lists.entries()){
+  if(!list.length)continue
+  const m=new THREE.InstancedMesh(geometries[shape].clone(),new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),list.length)
   for(const [i,item] of list.entries()){
    dummy.position.copy(look).addScaledVector(right,item.x).addScaledVector(dir,item.z);dummy.position.y=item.y
    dummy.rotation.set(0,Math.atan2(-dir.x,-dir.z)+item.rot,0);dummy.scale.set(item.w,item.h,item.d);dummy.updateMatrix()
    m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color.setHex(item.color))
   }
   m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true
+  m.userData.environmentTerrain=batch===1
   m.computeBoundingSphere();root.add(m)
+  }
+  geometries[shape].dispose()
  }
  return {root,habitat,instances:parts.length,span,rear,base,dir,right}
 }
