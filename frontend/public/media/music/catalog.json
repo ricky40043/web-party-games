@@ -1,0 +1,3492 @@
+{
+  "version": 1,
+  "timeUnit": "seconds",
+  "method": "multiband spectral flux / autocorrelation / global phase / local onset peaks",
+  "tracks": [
+    {
+      "id": "A01",
+      "group": "A",
+      "file": "A01.mp3",
+      "duration": 40.0,
+      "sha256": "312214d584b57aa0908cca43e412c3a505eecf20fce14d93758287ce7ed9e6e4",
+      "bpm": 120.028,
+      "offset": 0.1197,
+      "beats": [
+        0.1197,
+        0.6236,
+        1.1224,
+        1.6213,
+        2.1302,
+        2.624,
+        3.1229,
+        3.6218,
+        4.1256,
+        4.6195,
+        5.1234,
+        5.6222,
+        6.1161,
+        6.62,
+        7.1238,
+        7.6277,
+        8.1315,
+        8.6254,
+        9.1243,
+        9.6231,
+        10.132,
+        10.6209,
+        11.1197,
+        11.6236,
+        12.1274,
+        12.6213,
+        13.1252,
+        13.624,
+        14.1379,
+        14.6218,
+        15.1306,
+        15.6174,
+        16.1084,
+        16.6122,
+        17.1111,
+        17.61,
+        18.1188,
+        18.6077,
+        19.1116,
+        19.6354,
+        20.1093,
+        20.6082,
+        21.112,
+        21.6159,
+        22.1098,
+        22.6136,
+        23.1175,
+        23.6113,
+        24.1102,
+        24.6141,
+        25.1129,
+        25.6168,
+        26.1206,
+        26.6095,
+        27.1184,
+        27.6472,
+        28.1111,
+        28.61,
+        29.1188,
+        29.6127,
+        30.1166,
+        30.6104,
+        31.1093,
+        31.6132,
+        32.112,
+        32.6109,
+        33.1098,
+        33.6086,
+        34.1175,
+        34.6113,
+        35.1102,
+        35.6041,
+        36.1129,
+        36.6068,
+        37.1107,
+        37.6195,
+        38.1134,
+        38.6122,
+        39.1161,
+        39.61
+      ],
+      "gridOffset": 0.121,
+      "period": 0.4998837,
+      "phaseCoherence": 0.397,
+      "p95ResidualMs": 13.1,
+      "weakBeatIndices": [
+        31
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 3.1,
+          "p95AbsResidualMs": 9.8,
+          "weakBeats": 0
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 3.2,
+          "p95AbsResidualMs": 19.1,
+          "weakBeats": 1
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -2.2,
+          "p95AbsResidualMs": 9.3,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -1.7,
+          "p95AbsResidualMs": 7.3,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.721,
+        "doubleBpmCorrelation": 0.678,
+        "beatCorrelation": 0.749
+      },
+      "alternatives": [
+        {
+          "bpm": 120.27,
+          "correlation": 0.752
+        },
+        {
+          "bpm": 60.14,
+          "correlation": 0.721
+        },
+        {
+          "bpm": 39.96,
+          "correlation": 0.718
+        },
+        {
+          "bpm": 240.55,
+          "correlation": 0.68
+        },
+        {
+          "bpm": 80.18,
+          "correlation": 0.642
+        },
+        {
+          "bpm": 47.92,
+          "correlation": 0.635
+        },
+        {
+          "bpm": 43.58,
+          "correlation": -0.098
+        },
+        {
+          "bpm": 160.36,
+          "correlation": -0.102
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "A02",
+      "group": "A",
+      "file": "A02.mp3",
+      "duration": 40.0,
+      "sha256": "8c3a19bb961aca011d3e4018e2c220f93d0d242e312ee95260d22000bbfaf46f",
+      "bpm": 119.985,
+      "offset": 0.0748,
+      "beats": [
+        0.0748,
+        0.5537,
+        1.1075,
+        1.5565,
+        2.0753,
+        2.5542,
+        3.078,
+        3.5569,
+        4.0757,
+        4.5546,
+        5.0984,
+        5.5574,
+        6.0862,
+        6.585,
+        7.0839,
+        7.5828,
+        8.0717,
+        8.5905,
+        9.0694,
+        9.6231,
+        10.0571,
+        10.546,
+        11.0798,
+        11.6036,
+        12.0726,
+        12.5864,
+        13.1052,
+        13.5392,
+        14.083,
+        14.5918,
+        15.0807,
+        15.6045,
+        16.0735,
+        16.6222,
+        17.0712,
+        17.5751,
+        18.0789,
+        18.5728,
+        19.0816,
+        19.5755,
+        20.0694,
+        20.5932,
+        21.0971,
+        21.581,
+        22.0848,
+        22.5887,
+        23.0726,
+        23.6113,
+        24.0653,
+        24.5941,
+        25.068,
+        25.6218,
+        26.0857,
+        26.5846,
+        27.1034,
+        27.6023,
+        28.0712,
+        28.585,
+        29.0889,
+        29.5828,
+        30.0816,
+        30.5855,
+        31.0844,
+        31.6032,
+        32.0721,
+        32.5909,
+        33.0798,
+        33.5887,
+        34.0776,
+        34.6113,
+        35.0803,
+        35.5891,
+        36.068,
+        36.5469,
+        37.0707,
+        37.5796,
+        38.0884,
+        38.5873,
+        39.0812,
+        39.585
+      ],
+      "gridOffset": 0.0773,
+      "period": 0.5000643,
+      "phaseCoherence": 0.231,
+      "p95ResidualMs": 35.3,
+      "weakBeatIndices": [],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -2.2,
+          "p95AbsResidualMs": 30.8,
+          "weakBeats": 0
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 0.2,
+          "p95AbsResidualMs": 40.0,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 4.9,
+          "p95AbsResidualMs": 31.5,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 1.5,
+          "p95AbsResidualMs": 29.9,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.64,
+        "doubleBpmCorrelation": 0.436,
+        "beatCorrelation": 0.407
+      },
+      "alternatives": [
+        {
+          "bpm": 60.14,
+          "correlation": 0.644
+        },
+        {
+          "bpm": 240.55,
+          "correlation": 0.438
+        },
+        {
+          "bpm": 79.65,
+          "correlation": 0.418
+        },
+        {
+          "bpm": 120.27,
+          "correlation": 0.408
+        },
+        {
+          "bpm": 48.11,
+          "correlation": 0.408
+        },
+        {
+          "bpm": 39.96,
+          "correlation": 0.401
+        },
+        {
+          "bpm": 158.25,
+          "correlation": 0.07
+        },
+        {
+          "bpm": 43.58,
+          "correlation": 0.052
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "strong two-beat accents: half tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "A03",
+      "group": "A",
+      "file": "A03.mp3",
+      "duration": 40.0,
+      "sha256": "ade5c25e6285f6f39ca59896d4afaf86a5b42879f246b44e3a118aee437df0ec",
+      "bpm": 125.023,
+      "offset": 0.0561,
+      "beats": [
+        0.0561,
+        0.536,
+        1.0159,
+        1.4959,
+        1.9758,
+        2.4557,
+        2.9356,
+        3.4155,
+        3.8862,
+        4.3701,
+        4.849,
+        5.3352,
+        5.8151,
+        6.2957,
+        6.7746,
+        7.2548,
+        7.7324,
+        8.2063,
+        8.6902,
+        9.1642,
+        9.663,
+        10.112,
+        10.6009,
+        11.0848,
+        11.5687,
+        12.0426,
+        12.5265,
+        13.0054,
+        13.4893,
+        13.9732,
+        14.4522,
+        14.9011,
+        15.41,
+        15.8889,
+        16.3778,
+        16.8517,
+        17.3356,
+        17.8145,
+        18.2934,
+        18.7773,
+        19.2512,
+        19.7302,
+        20.2141,
+        20.693,
+        21.1719,
+        21.5959,
+        22.1347,
+        22.6036,
+        23.0925,
+        23.5714,
+        24.0503,
+        24.5293,
+        25.0132,
+        25.4921,
+        25.971,
+        26.4549,
+        26.9338,
+        27.4127,
+        27.8916,
+        28.3755,
+        28.8494,
+        29.3333,
+        29.8122,
+        30.2862,
+        30.7751,
+        31.249,
+        31.7329,
+        32.2118,
+        32.6957,
+        33.1746,
+        33.6535,
+        34.1374,
+        34.6113,
+        35.0902,
+        35.5741,
+        36.0531,
+        36.537,
+        37.0095,
+        37.5098,
+        37.9587,
+        38.4526,
+        38.9315,
+        39.4104,
+        39.8844
+      ],
+      "gridOffset": 0.0561,
+      "period": 0.4799136,
+      "phaseCoherence": 0.274,
+      "p95ResidualMs": 16.5,
+      "weakBeatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        11,
+        12,
+        15,
+        77
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -4.8,
+          "p95AbsResidualMs": 9.8,
+          "weakBeats": 11
+        },
+        {
+          "start": 10,
+          "medianResidualMs": -3.4,
+          "p95AbsResidualMs": 22.3,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 0.5,
+          "p95AbsResidualMs": 8.4,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 2.9,
+          "p95AbsResidualMs": 11.1,
+          "weakBeats": 1
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.707,
+        "doubleBpmCorrelation": 0.595,
+        "beatCorrelation": 0.693
+      },
+      "alternatives": [
+        {
+          "bpm": 62.64,
+          "correlation": 0.709
+        },
+        {
+          "bpm": 125.28,
+          "correlation": 0.696
+        },
+        {
+          "bpm": 41.62,
+          "correlation": 0.639
+        },
+        {
+          "bpm": 250.57,
+          "correlation": 0.596
+        },
+        {
+          "bpm": 83.52,
+          "correlation": 0.548
+        },
+        {
+          "bpm": 49.91,
+          "correlation": 0.538
+        },
+        {
+          "bpm": 167.05,
+          "correlation": 0.368
+        },
+        {
+          "bpm": 45.56,
+          "correlation": 0.333
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals",
+        "first beat at boundary or weak: offset inferred / uncertain"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "A04",
+      "group": "A",
+      "file": "A04.mp3",
+      "duration": 40.0,
+      "sha256": "a75f8c01d11643b17981d38e9815d96881d9e16faeafa30650a6290b7a493560",
+      "bpm": 119.979,
+      "offset": 0.0798,
+      "beats": [
+        0.0798,
+        0.5812,
+        1.0812,
+        1.5764,
+        2.0753,
+        2.5891,
+        3.0816,
+        3.5918,
+        4.0857,
+        4.5846,
+        5.0834,
+        5.6023,
+        6.0862,
+        6.585,
+        7.0839,
+        7.5977,
+        8.0866,
+        8.5855,
+        9.0893,
+        9.5932,
+        10.102,
+        10.581,
+        11.0898,
+        11.5787,
+        12.0875,
+        12.5764,
+        13.0853,
+        13.5891,
+        14.083,
+        14.5819,
+        15.0807,
+        15.6045,
+        16.0834,
+        16.5823,
+        17.0812,
+        17.595,
+        18.0989,
+        18.5878,
+        19.0866,
+        19.6005,
+        20.0893,
+        20.5782,
+        21.0821,
+        21.6009,
+        22.1048,
+        22.5787,
+        23.0875,
+        23.5814,
+        24.0853,
+        24.5891,
+        25.1079,
+        25.5819,
+        26.0907,
+        26.5796,
+        27.0859,
+        27.5823,
+        28.0812,
+        28.58,
+        29.0839,
+        29.5828,
+        30.0816,
+        30.6005,
+        31.1043,
+        31.5882,
+        32.0821,
+        32.5859,
+        33.0848,
+        33.5837,
+        34.0875,
+        34.5814,
+        35.1002,
+        35.5991,
+        36.088,
+        36.5819,
+        37.0857,
+        37.5846,
+        38.0884,
+        38.6023,
+        39.0912,
+        39.585
+      ],
+      "gridOffset": 0.0811,
+      "period": 0.5000892,
+      "phaseCoherence": 0.258,
+      "p95ResidualMs": 19.3,
+      "weakBeatIndices": [
+        1,
+        2,
+        6,
+        54
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 3.9,
+          "p95AbsResidualMs": 16.3,
+          "weakBeats": 3
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 2.0,
+          "p95AbsResidualMs": 19.3,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -2.7,
+          "p95AbsResidualMs": 20.0,
+          "weakBeats": 1
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -0.3,
+          "p95AbsResidualMs": 14.5,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.661,
+        "doubleBpmCorrelation": 0.567,
+        "beatCorrelation": 0.683
+      },
+      "alternatives": [
+        {
+          "bpm": 120.27,
+          "correlation": 0.688
+        },
+        {
+          "bpm": 60.14,
+          "correlation": 0.661
+        },
+        {
+          "bpm": 39.96,
+          "correlation": 0.617
+        },
+        {
+          "bpm": 240.55,
+          "correlation": 0.569
+        },
+        {
+          "bpm": 80.18,
+          "correlation": 0.523
+        },
+        {
+          "bpm": 47.92,
+          "correlation": 0.493
+        },
+        {
+          "bpm": 160.36,
+          "correlation": 0.079
+        },
+        {
+          "bpm": 95.45,
+          "correlation": 0.065
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "A05",
+      "group": "A",
+      "file": "A05.mp3",
+      "duration": 40.0,
+      "sha256": "6db9b97fdb3e5029eb52775ac2a3c5d173ae1dc96167e256df80496784f7a4b5",
+      "bpm": 119.997,
+      "offset": 0.0324,
+      "beats": [
+        0.0324,
+        0.5338,
+        1.0526,
+        1.5615,
+        2.0603,
+        2.5342,
+        3.0431,
+        3.5769,
+        3.976,
+        4.5497,
+        5.0435,
+        5.5474,
+        6.0562,
+        6.5451,
+        7.049,
+        7.5478,
+        8.0467,
+        8.5456,
+        9.0494,
+        9.5533,
+        10.0571,
+        10.5361,
+        11.0299,
+        11.5288,
+        12.0277,
+        12.5315,
+        13.0304,
+        13.5293,
+        14.0331,
+        14.532,
+        15.0308,
+        15.5297,
+        16.0286,
+        16.5324,
+        17.0363,
+        17.5351,
+        18.044,
+        18.5329,
+        19.0317,
+        19.5306,
+        20.0345,
+        20.5333,
+        21.0322,
+        21.5311,
+        22.0399,
+        22.5338,
+        23.0327,
+        23.5315,
+        24.0354,
+        24.5342,
+        25.0331,
+        25.532,
+        26.0458,
+        26.5347,
+        27.0336,
+        27.5324,
+        28.0313,
+        28.5351,
+        29.034,
+        29.5329,
+        30.0367,
+        30.5356,
+        31.0345,
+        31.5333,
+        32.0322,
+        32.5311,
+        33.0349,
+        33.5338,
+        34.0476,
+        34.5365,
+        35.0304,
+        35.5342,
+        36.0331,
+        36.532,
+        37.0308,
+        37.5297,
+        38.0336,
+        38.5324,
+        39.0313,
+        39.5302
+      ],
+      "gridOffset": 0.0324,
+      "period": 0.5000145,
+      "phaseCoherence": 0.32,
+      "p95ResidualMs": 24.8,
+      "weakBeatIndices": [
+        0
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 15.2,
+          "p95AbsResidualMs": 45.6,
+          "weakBeats": 1
+        },
+        {
+          "start": 10,
+          "medianResidualMs": -1.2,
+          "p95AbsResidualMs": 11.7,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 0.3,
+          "p95AbsResidualMs": 7.1,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -0.2,
+          "p95AbsResidualMs": 4.3,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.692,
+        "doubleBpmCorrelation": 0.653,
+        "beatCorrelation": 0.744
+      },
+      "alternatives": [
+        {
+          "bpm": 120.27,
+          "correlation": 0.752
+        },
+        {
+          "bpm": 60.14,
+          "correlation": 0.696
+        },
+        {
+          "bpm": 39.96,
+          "correlation": 0.687
+        },
+        {
+          "bpm": 240.55,
+          "correlation": 0.657
+        },
+        {
+          "bpm": 80.18,
+          "correlation": 0.618
+        },
+        {
+          "bpm": 47.92,
+          "correlation": 0.596
+        },
+        {
+          "bpm": 37.59,
+          "correlation": -0.088
+        },
+        {
+          "bpm": 54.67,
+          "correlation": -0.093
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals",
+        "first beat at boundary or weak: offset inferred / uncertain"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "B01",
+      "group": "B",
+      "file": "B01.mp3",
+      "duration": 40.0,
+      "sha256": "abe719f8a059f1efd45d5402481fc82d53a111702635614af0799fe5b3fe6400",
+      "bpm": 127.836,
+      "offset": 0.0561,
+      "beats": [
+        0.0561,
+        0.4939,
+        0.9878,
+        1.4317,
+        1.9007,
+        2.3746,
+        2.8286,
+        3.3125,
+        3.7864,
+        4.2503,
+        4.7542,
+        5.1932,
+        5.6671,
+        6.1361,
+        6.6,
+        7.0789,
+        7.5478,
+        8.0317,
+        8.5156,
+        8.9796,
+        9.4336,
+        9.8975,
+        10.3764,
+        10.8503,
+        11.3392,
+        11.7932,
+        12.2821,
+        12.7211,
+        13.2,
+        13.6789,
+        14.1678,
+        14.6218,
+        15.1057,
+        15.5596,
+        16.0485,
+        16.5224,
+        16.9664,
+        17.4454,
+        17.9043,
+        18.4032,
+        18.8721,
+        19.3211,
+        19.81,
+        20.2739,
+        20.7279,
+        21.2218,
+        21.6458,
+        22.0998,
+        22.5537,
+        23.0426,
+        23.5215,
+        23.9655,
+        24.4594,
+        24.9034,
+        25.4023,
+        25.8612,
+        26.3152,
+        26.7791,
+        27.288,
+        27.732,
+        28.2209,
+        28.6698,
+        29.1587,
+        29.6327,
+        30.1066,
+        30.5705,
+        31.0494,
+        31.5184,
+        31.9624,
+        32.4313,
+        32.9302,
+        33.3941,
+        33.873,
+        34.317,
+        34.8159,
+        35.2748,
+        35.7537,
+        36.2077,
+        36.6467,
+        37.1107,
+        37.5796,
+        38.0635,
+        38.5424,
+        38.9864,
+        39.4803,
+        39.9342
+      ],
+      "gridOffset": 0.0561,
+      "period": 0.4693507,
+      "phaseCoherence": 0.373,
+      "p95ResidualMs": 40.7,
+      "weakBeatIndices": [
+        0
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -21.6,
+          "p95AbsResidualMs": 32.8,
+          "weakBeats": 1
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 18.7,
+          "p95AbsResidualMs": 42.0,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -3.0,
+          "p95AbsResidualMs": 35.7,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 3.1,
+          "p95AbsResidualMs": 26.9,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.643,
+        "doubleBpmCorrelation": 0.524,
+        "beatCorrelation": 0.605
+      },
+      "alternatives": [
+        {
+          "bpm": 63.64,
+          "correlation": 0.644
+        },
+        {
+          "bpm": 127.95,
+          "correlation": 0.607
+        },
+        {
+          "bpm": 42.5,
+          "correlation": 0.534
+        },
+        {
+          "bpm": 255.9,
+          "correlation": 0.525
+        },
+        {
+          "bpm": 85.3,
+          "correlation": 0.513
+        },
+        {
+          "bpm": 50.96,
+          "correlation": 0.491
+        },
+        {
+          "bpm": 169.4,
+          "correlation": 0.068
+        },
+        {
+          "bpm": 39.3,
+          "correlation": 0.024
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals",
+        "first beat at boundary or weak: offset inferred / uncertain"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "B02",
+      "group": "B",
+      "file": "B02.mp3",
+      "duration": 40.0,
+      "sha256": "31c05ec8155a3e6deca3b0fc693b0eba10707883c7e93c9ed030ddf40d9b0e67",
+      "bpm": 133.901,
+      "offset": 0.0549,
+      "beats": [
+        0.0549,
+        0.5039,
+        0.9478,
+        1.3954,
+        1.8707,
+        2.2948,
+        2.7488,
+        3.1828,
+        3.6467,
+        4.0857,
+        4.5347,
+        4.9837,
+        5.4277,
+        5.8766,
+        6.3256,
+        6.7746,
+        7.2186,
+        7.6726,
+        8.1166,
+        8.5107,
+        9.0345,
+        9.4685,
+        9.9075,
+        10.3565,
+        10.8254,
+        11.2644,
+        11.7333,
+        12.1624,
+        12.5964,
+        13.0503,
+        13.4993,
+        13.9433,
+        14.4073,
+        14.8463,
+        15.2952,
+        15.7342,
+        16.2032,
+        16.6322,
+        17.0762,
+        17.4703,
+        17.9741,
+        18.4181,
+        18.8821,
+        19.3061,
+        19.7751,
+        20.2091,
+        20.663,
+        21.0472,
+        21.561,
+        22.005,
+        22.449,
+        22.888,
+        23.3669,
+        23.7909,
+        24.2399,
+        24.6889,
+        25.1429,
+        25.5769,
+        26.0458,
+        26.4798,
+        26.9438,
+        27.3828,
+        27.8367,
+        28.3206,
+        28.7497,
+        29.1837,
+        29.6177,
+        30.0617,
+        30.5356,
+        31.0095,
+        31.4286,
+        31.8676,
+        32.3066,
+        32.7655,
+        33.1896,
+        33.6385,
+        34.1224,
+        34.5565,
+        35.0204,
+        35.4544,
+        35.8834,
+        36.3474,
+        36.7947,
+        37.2254,
+        37.6943,
+        38.1383,
+        38.5673,
+        39.0213,
+        39.4603,
+        39.9243
+      ],
+      "gridOffset": 0.0511,
+      "period": 0.4480927,
+      "phaseCoherence": 0.183,
+      "p95ResidualMs": 36.9,
+      "weakBeatIndices": [
+        3,
+        82
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 2.4,
+          "p95AbsResidualMs": 27.0,
+          "weakBeats": 1
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 5.0,
+          "p95AbsResidualMs": 31.2,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -2.4,
+          "p95AbsResidualMs": 38.7,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 0.0,
+          "p95AbsResidualMs": 22.8,
+          "weakBeats": 1
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.602,
+        "doubleBpmCorrelation": 0.531,
+        "beatCorrelation": 0.59
+      },
+      "alternatives": [
+        {
+          "bpm": 66.82,
+          "correlation": 0.604
+        },
+        {
+          "bpm": 133.64,
+          "correlation": 0.593
+        },
+        {
+          "bpm": 89.09,
+          "correlation": 0.577
+        },
+        {
+          "bpm": 53.69,
+          "correlation": 0.557
+        },
+        {
+          "bpm": 44.71,
+          "correlation": 0.535
+        },
+        {
+          "bpm": 38.3,
+          "correlation": 0.492
+        },
+        {
+          "bpm": 107.39,
+          "correlation": 0.212
+        },
+        {
+          "bpm": 179.51,
+          "correlation": 0.188
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 5.0
+    },
+    {
+      "id": "B03",
+      "group": "B",
+      "file": "B03.mp3",
+      "duration": 40.0,
+      "sha256": "864b7fdd7ff81923c2dd3d34c0d9b83b2089f99ae2bf0af70f911f0a95da9a90",
+      "bpm": 120.013,
+      "offset": 0.0624,
+      "beats": [
+        0.0624,
+        0.5338,
+        1.0576,
+        1.5622,
+        2.0503,
+        2.5621,
+        3.062,
+        3.5469,
+        4.0408,
+        4.5497,
+        5.0618,
+        5.5617,
+        6.0413,
+        6.5651,
+        7.049,
+        7.5615,
+        8.0567,
+        8.5506,
+        9.0694,
+        9.5583,
+        10.0522,
+        10.571,
+        11.0549,
+        11.5537,
+        12.0526,
+        12.5515,
+        13.0603,
+        13.5692,
+        14.063,
+        14.5669,
+        15.0508,
+        15.5447,
+        16.0635,
+        16.5673,
+        17.0662,
+        17.5601,
+        18.059,
+        18.5878,
+        19.0567,
+        19.5605,
+        20.0544,
+        20.5533,
+        21.0621,
+        21.561,
+        22.0499,
+        22.5937,
+        23.0526,
+        23.5764,
+        24.0703,
+        24.5492,
+        25.078,
+        25.5719,
+        26.0707,
+        26.5946,
+        27.0585,
+        27.5723,
+        28.0662,
+        28.5601,
+        29.0639,
+        29.5678,
+        30.1016,
+        30.5306,
+        31.0544,
+        31.5483,
+        32.0571,
+        32.566,
+        33.0599,
+        33.5637,
+        34.0576,
+        34.5864,
+        35.0603,
+        35.5592,
+        36.058,
+        36.5569,
+        37.0807,
+        37.5596,
+        38.0685,
+        38.5773,
+        39.0562,
+        39.5551
+      ],
+      "gridOffset": 0.0624,
+      "period": 0.499944,
+      "phaseCoherence": 0.281,
+      "p95ResidualMs": 28.4,
+      "weakBeatIndices": [
+        0,
+        3,
+        5,
+        6,
+        10,
+        11,
+        15
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -11.8,
+          "p95AbsResidualMs": 24.1,
+          "weakBeats": 7
+        },
+        {
+          "start": 10,
+          "medianResidualMs": -0.4,
+          "p95AbsResidualMs": 16.5,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 5.9,
+          "p95AbsResidualMs": 33.9,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 1.0,
+          "p95AbsResidualMs": 29.0,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.724,
+        "doubleBpmCorrelation": 0.632,
+        "beatCorrelation": 0.708
+      },
+      "alternatives": [
+        {
+          "bpm": 60.14,
+          "correlation": 0.725
+        },
+        {
+          "bpm": 120.27,
+          "correlation": 0.712
+        },
+        {
+          "bpm": 39.96,
+          "correlation": 0.71
+        },
+        {
+          "bpm": 240.55,
+          "correlation": 0.635
+        },
+        {
+          "bpm": 80.18,
+          "correlation": 0.623
+        },
+        {
+          "bpm": 47.92,
+          "correlation": 0.612
+        },
+        {
+          "bpm": 160.36,
+          "correlation": 0.259
+        },
+        {
+          "bpm": 96.22,
+          "correlation": 0.249
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals",
+        "first beat at boundary or weak: offset inferred / uncertain"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "B04",
+      "group": "B",
+      "file": "B04.mp3",
+      "duration": 40.0,
+      "sha256": "17fdab75a631e677886b1d10305438363ff237691bfcea78fa94e51cf42188e0",
+      "bpm": 127.698,
+      "offset": 0.1995,
+      "beats": [
+        0.1995,
+        0.6435,
+        1.1025,
+        1.5764,
+        2.0503,
+        2.5193,
+        2.9882,
+        3.4571,
+        3.9311,
+        4.405,
+        4.859,
+        5.3279,
+        5.8068,
+        6.2707,
+        6.7497,
+        7.2186,
+        7.6825,
+        8.1515,
+        8.6204,
+        9.0544,
+        9.5234,
+        9.9973,
+        10.4662,
+        10.9401,
+        11.439,
+        11.883,
+        12.3669,
+        12.8433,
+        13.3131,
+        13.7787,
+        14.2528,
+        14.7215,
+        15.2154,
+        15.6494,
+        16.1084,
+        16.5823,
+        17.0662,
+        17.5252,
+        18.0091,
+        18.478,
+        18.9469,
+        19.4059,
+        19.8748,
+        20.3937,
+        20.8626,
+        21.3315,
+        21.7057,
+        22.2694,
+        22.7483,
+        23.2023,
+        23.6762,
+        24.1501,
+        24.639,
+        25.0431,
+        25.507,
+        25.9859,
+        26.4549,
+        26.9188,
+        27.3927,
+        27.8717,
+        28.3306,
+        28.8145,
+        29.2385,
+        29.7624,
+        30.2313,
+        30.6902,
+        31.1642,
+        31.678,
+        32.1519,
+        32.6059,
+        33.0848,
+        33.5637,
+        34.0277,
+        34.4916,
+        34.9655,
+        35.3846,
+        35.8485,
+        36.3125,
+        36.8063,
+        37.2653,
+        37.7392,
+        38.2032,
+        38.6771,
+        39.146,
+        39.6249
+      ],
+      "gridOffset": 0.1571,
+      "period": 0.4698569,
+      "phaseCoherence": 0.382,
+      "p95ResidualMs": 44.4,
+      "weakBeatIndices": [
+        27,
+        28,
+        30
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 11.0,
+          "p95AbsResidualMs": 30.9,
+          "weakBeats": 0
+        },
+        {
+          "start": 10,
+          "medianResidualMs": -13.0,
+          "p95AbsResidualMs": 27.0,
+          "weakBeats": 3
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -3.9,
+          "p95AbsResidualMs": 49.7,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -0.2,
+          "p95AbsResidualMs": 44.5,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.626,
+        "doubleBpmCorrelation": 0.485,
+        "beatCorrelation": 0.66
+      },
+      "alternatives": [
+        {
+          "bpm": 127.95,
+          "correlation": 0.663
+        },
+        {
+          "bpm": 63.64,
+          "correlation": 0.629
+        },
+        {
+          "bpm": 42.5,
+          "correlation": 0.498
+        },
+        {
+          "bpm": 255.9,
+          "correlation": 0.487
+        },
+        {
+          "bpm": 85.3,
+          "correlation": 0.437
+        },
+        {
+          "bpm": 50.96,
+          "correlation": 0.373
+        },
+        {
+          "bpm": 45.39,
+          "correlation": 0.047
+        },
+        {
+          "bpm": 160.36,
+          "correlation": 0.045
+        }
+      ],
+      "flags": [
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 5.0
+    },
+    {
+      "id": "B05",
+      "group": "B",
+      "file": "B05.mp3",
+      "duration": 40.0,
+      "sha256": "b2cddf03271eaa3a13b748a49c33168f4956af171ea7b669e4ce6b06b22867e3",
+      "bpm": 119.945,
+      "offset": 0.1546,
+      "beats": [
+        0.1546,
+        0.6585,
+        1.1713,
+        1.6762,
+        2.1551,
+        2.654,
+        3.1578,
+        3.6517,
+        4.1605,
+        4.6893,
+        5.1732,
+        5.6921,
+        6.1859,
+        6.6499,
+        7.1488,
+        7.6576,
+        8.1764,
+        8.6902,
+        9.1741,
+        9.683,
+        10.1819,
+        10.6857,
+        11.1896,
+        11.6834,
+        12.1873,
+        12.6862,
+        13.19,
+        13.6789,
+        14.1828,
+        14.6816,
+        15.1955,
+        15.6943,
+        16.1782,
+        16.6771,
+        17.1859,
+        17.6798,
+        18.1787,
+        18.6726,
+        19.1764,
+        19.6753,
+        20.1791,
+        20.698,
+        21.1819,
+        21.7007,
+        22.1846,
+        22.7034,
+        23.1175,
+        23.6762,
+        24.18,
+        24.654,
+        25.1528,
+        25.6218,
+        26.1855,
+        26.6544,
+        27.1833,
+        27.6222,
+        28.176,
+        28.6549,
+        29.1537,
+        29.6227,
+        30.1864,
+        30.6853,
+        31.1891,
+        31.663,
+        32.1769,
+        32.6608,
+        33.1861,
+        33.6485,
+        34.1823,
+        34.6912,
+        35.1551,
+        35.6889,
+        36.1878,
+        36.6268,
+        37.1655,
+        37.6544,
+        38.1732,
+        38.6871,
+        39.1859,
+        39.6898
+      ],
+      "gridOffset": 0.1709,
+      "period": 0.5002303,
+      "phaseCoherence": 0.194,
+      "p95ResidualMs": 60.9,
+      "weakBeatIndices": [
+        2,
+        10,
+        54,
+        66
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -12.4,
+          "p95AbsResidualMs": 24.2,
+          "weakBeats": 2
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 5.9,
+          "p95AbsResidualMs": 16.4,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -7.8,
+          "p95AbsResidualMs": 62.0,
+          "weakBeats": 1
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -4.2,
+          "p95AbsResidualMs": 40.1,
+          "weakBeats": 1
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.416,
+        "doubleBpmCorrelation": 0.477,
+        "beatCorrelation": 0.516
+      },
+      "alternatives": [
+        {
+          "bpm": 80.18,
+          "correlation": 0.533
+        },
+        {
+          "bpm": 120.27,
+          "correlation": 0.521
+        },
+        {
+          "bpm": 240.55,
+          "correlation": 0.48
+        },
+        {
+          "bpm": 47.92,
+          "correlation": 0.469
+        },
+        {
+          "bpm": 39.96,
+          "correlation": 0.459
+        },
+        {
+          "bpm": 60.14,
+          "correlation": 0.418
+        },
+        {
+          "bpm": 160.36,
+          "correlation": 0.226
+        },
+        {
+          "bpm": 53.22,
+          "correlation": 0.05
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "C01",
+      "group": "C",
+      "file": "C01.mp3",
+      "duration": 40.0,
+      "sha256": "cc81be80d8990c7b64ee1a22418ab7fa258144d8b6f14d28100a04fd4f99fc3c",
+      "bpm": 109.994,
+      "offset": 0.0698,
+      "beats": [
+        0.0698,
+        0.6136,
+        1.1546,
+        1.6912,
+        2.2449,
+        2.7887,
+        3.3374,
+        3.8812,
+        4.4399,
+        4.9787,
+        5.5324,
+        6.0712,
+        6.6299,
+        7.1488,
+        7.7125,
+        8.1864,
+        8.8299,
+        9.3537,
+        9.9125,
+        10.3664,
+        10.985,
+        11.5188,
+        12.0626,
+        12.6463,
+        13.19,
+        13.6989,
+        14.2526,
+        14.8263,
+        15.3601,
+        15.8839,
+        16.4526,
+        16.9664,
+        17.5601,
+        18.0889,
+        18.6327,
+        19.1565,
+        19.7052,
+        20.2839,
+        20.7279,
+        21.3365,
+        21.8753,
+        22.429,
+        22.9728,
+        23.5215,
+        24.0653,
+        24.6091,
+        25.1528,
+        25.6567,
+        26.2553,
+        26.7891,
+        27.3379,
+        27.8816,
+        28.4304,
+        28.9741,
+        29.5179,
+        30.0268,
+        30.6154,
+        31.1592,
+        31.698,
+        32.2467,
+        32.7955,
+        33.3392,
+        33.878,
+        34.3968,
+        34.9755,
+        35.5143,
+        36.068,
+        36.6168,
+        37.1605,
+        37.7043,
+        38.2481,
+        38.7968,
+        39.3406,
+        39.8844
+      ],
+      "gridOffset": 0.0636,
+      "period": 0.5454864,
+      "phaseCoherence": 0.244,
+      "p95ResidualMs": 42.5,
+      "weakBeatIndices": [
+        2
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 6.0,
+          "p95AbsResidualMs": 41.7,
+          "weakBeats": 1
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 9.0,
+          "p95AbsResidualMs": 44.0,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -1.2,
+          "p95AbsResidualMs": 47.7,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 1.0,
+          "p95AbsResidualMs": 33.0,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.546,
+        "doubleBpmCorrelation": 0.572,
+        "beatCorrelation": 0.639
+      },
+      "alternatives": [
+        {
+          "bpm": 110.34,
+          "correlation": 0.644
+        },
+        {
+          "bpm": 218.68,
+          "correlation": 0.573
+        },
+        {
+          "bpm": 54.92,
+          "correlation": 0.551
+        },
+        {
+          "bpm": 73.34,
+          "correlation": 0.523
+        },
+        {
+          "bpm": 44.06,
+          "correlation": 0.48
+        },
+        {
+          "bpm": 135.14,
+          "correlation": 0.148
+        },
+        {
+          "bpm": 60.74,
+          "correlation": 0.129
+        },
+        {
+          "bpm": 92.52,
+          "correlation": 0.113
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "C02",
+      "group": "C",
+      "file": "C02.mp3",
+      "duration": 40.0,
+      "sha256": "d20c448ef487dfd50b3831ddf7c49d7e59eddeee1a4588241264d2bf6ee0bce6",
+      "bpm": 109.983,
+      "offset": 0.3143,
+      "beats": [
+        0.3143,
+        0.8661,
+        1.4068,
+        1.9571,
+        2.5043,
+        3.0482,
+        3.5968,
+        4.1406,
+        4.7243,
+        5.2531,
+        5.7769,
+        6.3256,
+        6.8794,
+        7.4381,
+        7.9769,
+        8.5356,
+        9.0644,
+        9.5932,
+        10.1619,
+        10.7057,
+        11.2444,
+        11.7782,
+        12.327,
+        12.8109,
+        13.3546,
+        13.9633,
+        14.517,
+        15.0757,
+        15.6195,
+        16.1583,
+        16.6821,
+        17.2508,
+        17.7896,
+        18.3184,
+        18.8721,
+        19.4209,
+        19.9746,
+        20.5283,
+        21.0472,
+        21.5909,
+        22.1447,
+        22.6834,
+        23.2322,
+        23.7859,
+        24.3297,
+        24.8685,
+        25.4122,
+        25.961,
+        26.5048,
+        27.0535,
+        27.5973,
+        28.151,
+        28.6898,
+        29.2336,
+        29.7773,
+        30.2612,
+        30.8748,
+        31.4136,
+        31.9624,
+        32.5161,
+        33.0549,
+        33.5986,
+        34.1374,
+        34.6263,
+        35.2399,
+        35.7787,
+        36.3274,
+        36.8712,
+        37.415,
+        37.9587,
+        38.5025,
+        39.0562,
+        39.595
+      ],
+      "gridOffset": 0.3205,
+      "period": 0.5455408,
+      "phaseCoherence": 0.248,
+      "p95ResidualMs": 49.1,
+      "weakBeatIndices": [
+        1,
+        3,
+        5
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 4.2,
+          "p95AbsResidualMs": 34.2,
+          "weakBeats": 3
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 11.7,
+          "p95AbsResidualMs": 57.3,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -0.5,
+          "p95AbsResidualMs": 10.2,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -1.3,
+          "p95AbsResidualMs": 63.4,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.584,
+        "doubleBpmCorrelation": 0.622,
+        "beatCorrelation": 0.63
+      },
+      "alternatives": [
+        {
+          "bpm": 110.34,
+          "correlation": 0.636
+        },
+        {
+          "bpm": 218.68,
+          "correlation": 0.624
+        },
+        {
+          "bpm": 73.34,
+          "correlation": 0.602
+        },
+        {
+          "bpm": 54.92,
+          "correlation": 0.587
+        },
+        {
+          "bpm": 44.06,
+          "correlation": 0.58
+        },
+        {
+          "bpm": 60.44,
+          "correlation": 0.115
+        },
+        {
+          "bpm": 83.52,
+          "correlation": 0.114
+        },
+        {
+          "bpm": 65.37,
+          "correlation": 0.106
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "C03",
+      "group": "C",
+      "file": "C03.mp3",
+      "duration": 40.0,
+      "sha256": "b20a93806070b4600d72ba504c90a229e13e6b4e7a36e7998081ebf4ba04483c",
+      "bpm": 111.057,
+      "offset": 0.0661,
+      "beats": [
+        0.0661,
+        0.5937,
+        1.1274,
+        1.6712,
+        2.21,
+        2.7537,
+        3.2875,
+        3.8363,
+        4.3882,
+        4.9188,
+        5.4825,
+        5.9964,
+        6.5493,
+        7.0789,
+        7.6298,
+        8.1565,
+        8.7102,
+        9.244,
+        9.7878,
+        10.3265,
+        10.8703,
+        11.4041,
+        11.9528,
+        12.4866,
+        13.0254,
+        13.5642,
+        14.1079,
+        14.6467,
+        15.1905,
+        15.7293,
+        16.283,
+        16.8118,
+        17.3556,
+        17.8943,
+        18.458,
+        18.9719,
+        19.5206,
+        20.0544,
+        20.6032,
+        21.132,
+        21.6757,
+        22.2145,
+        22.7583,
+        23.2971,
+        23.8408,
+        24.3746,
+        24.9182,
+        25.4571,
+        25.9959,
+        26.5397,
+        27.0834,
+        27.6222,
+        28.161,
+        28.7048,
+        29.2435,
+        29.7823,
+        30.3261,
+        30.8599,
+        31.4086,
+        31.9424,
+        32.4912,
+        33.0249,
+        33.5624,
+        34.1025,
+        34.6612,
+        35.19,
+        35.7288,
+        36.2726,
+        36.8163,
+        37.3451,
+        37.8889,
+        38.4327,
+        38.9764,
+        39.5102
+      ],
+      "gridOffset": 0.0661,
+      "period": 0.5402637,
+      "phaseCoherence": 0.187,
+      "p95ResidualMs": 17.9,
+      "weakBeatIndices": [
+        0,
+        8,
+        12,
+        14,
+        46,
+        62
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -12.6,
+          "p95AbsResidualMs": 19.5,
+          "weakBeats": 4
+        },
+        {
+          "start": 10,
+          "medianResidualMs": -3.2,
+          "p95AbsResidualMs": 11.1,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 0.9,
+          "p95AbsResidualMs": 5.0,
+          "weakBeats": 1
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 5.3,
+          "p95AbsResidualMs": 13.5,
+          "weakBeats": 1
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.611,
+        "doubleBpmCorrelation": 0.606,
+        "beatCorrelation": 0.499
+      },
+      "alternatives": [
+        {
+          "bpm": 55.43,
+          "correlation": 0.619
+        },
+        {
+          "bpm": 222.73,
+          "correlation": 0.61
+        },
+        {
+          "bpm": 73.79,
+          "correlation": 0.531
+        },
+        {
+          "bpm": 44.38,
+          "correlation": 0.531
+        },
+        {
+          "bpm": 111.36,
+          "correlation": 0.503
+        },
+        {
+          "bpm": 148.48,
+          "correlation": 0.09
+        },
+        {
+          "bpm": 89.09,
+          "correlation": 0.037
+        },
+        {
+          "bpm": 40.36,
+          "correlation": 0.037
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "strong two-beat accents: half tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals",
+        "first beat at boundary or weak: offset inferred / uncertain"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 2.5
+    },
+    {
+      "id": "C04",
+      "group": "C",
+      "file": "C04.mp3",
+      "duration": 40.0,
+      "sha256": "3f6a762c61ad6d0e60a72e20d03e55b88baa855b9d2e1372c252158671565a26",
+      "bpm": 109.981,
+      "offset": 0.1497,
+      "beats": [
+        0.1497,
+        0.6136,
+        1.2172,
+        1.746,
+        2.2898,
+        2.8884,
+        3.4322,
+        3.971,
+        4.5297,
+        5.0735,
+        5.5873,
+        6.161,
+        6.6798,
+        7.2336,
+        7.7773,
+        8.3111,
+        8.8649,
+        9.4236,
+        9.9374,
+        10.4912,
+        11.0399,
+        11.6236,
+        12.1624,
+        12.6862,
+        13.2449,
+        13.7837,
+        14.3224,
+        14.8662,
+        15.415,
+        15.9687,
+        16.5025,
+        17.0512,
+        17.59,
+        18.1238,
+        18.6875,
+        19.2213,
+        19.7651,
+        20.3238,
+        20.8526,
+        21.3964,
+        21.9701,
+        22.5138,
+        23.0476,
+        23.6014,
+        24.1351,
+        24.7039,
+        25.2426,
+        25.7714,
+        26.3202,
+        26.8689,
+        27.4077,
+        27.9565,
+        28.4902,
+        29.044,
+        29.6277,
+        30.1315,
+        30.7102,
+        31.224,
+        31.7678,
+        32.3215,
+        32.8653,
+        33.429,
+        33.9578,
+        34.5016,
+        35.0354,
+        35.5841,
+        36.1279,
+        36.6766,
+        37.2154,
+        37.7592,
+        38.3179,
+        38.8667,
+        39.4354,
+        39.9692
+      ],
+      "gridOffset": 0.131,
+      "period": 0.5455476,
+      "phaseCoherence": 0.32,
+      "p95ResidualMs": 33.2,
+      "weakBeatIndices": [],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 8.7,
+          "p95AbsResidualMs": 37.2,
+          "weakBeats": 0
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 7.4,
+          "p95AbsResidualMs": 30.4,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 3.3,
+          "p95AbsResidualMs": 25.3,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -1.4,
+          "p95AbsResidualMs": 25.4,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.597,
+        "doubleBpmCorrelation": 0.531,
+        "beatCorrelation": 0.61
+      },
+      "alternatives": [
+        {
+          "bpm": 110.34,
+          "correlation": 0.611
+        },
+        {
+          "bpm": 54.92,
+          "correlation": 0.598
+        },
+        {
+          "bpm": 218.68,
+          "correlation": 0.532
+        },
+        {
+          "bpm": 73.34,
+          "correlation": 0.524
+        },
+        {
+          "bpm": 44.06,
+          "correlation": 0.505
+        },
+        {
+          "bpm": 167.05,
+          "correlation": -0.09
+        },
+        {
+          "bpm": 156.2,
+          "correlation": -0.093
+        },
+        {
+          "bpm": 139.85,
+          "correlation": -0.099
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "C05",
+      "group": "C",
+      "file": "C05.mp3",
+      "duration": 40.0,
+      "sha256": "3fb9a3deb29c964a878765a824b8676a598b887d959f3ed11a89ab4d7d1fa337",
+      "bpm": 112.155,
+      "offset": 0.126,
+      "beats": [
+        0.126,
+        0.6685,
+        1.1474,
+        1.7311,
+        2.2549,
+        2.8136,
+        3.3474,
+        3.8812,
+        4.405,
+        4.9537,
+        5.4875,
+        6.0313,
+        6.5601,
+        7.1039,
+        7.6327,
+        8.1764,
+        8.7202,
+        9.234,
+        9.7678,
+        10.2966,
+        10.8354,
+        11.3791,
+        11.9029,
+        12.4417,
+        12.9655,
+        13.4993,
+        14.063,
+        14.5769,
+        15.1256,
+        15.6594,
+        16.1832,
+        16.727,
+        17.2707,
+        17.8045,
+        18.3184,
+        18.8422,
+        19.3909,
+        19.8599,
+        20.4685,
+        20.9873,
+        21.5161,
+        22.0649,
+        22.5937,
+        23.1274,
+        23.6712,
+        24.205,
+        24.7338,
+        25.2676,
+        25.8113,
+        26.3451,
+        26.8789,
+        27.4027,
+        27.9365,
+        28.4703,
+        29.0091,
+        29.5429,
+        30.0866,
+        30.6054,
+        31.1492,
+        31.683,
+        32.2218,
+        32.7605,
+        33.2893,
+        33.8231,
+        34.3469,
+        34.8957,
+        35.4195,
+        35.9633,
+        36.502,
+        37.0508,
+        37.5596,
+        38.1084,
+        38.6372,
+        39.2009,
+        39.7147
+      ],
+      "gridOffset": 0.126,
+      "period": 0.5349758,
+      "phaseCoherence": 0.225,
+      "p95ResidualMs": 26.5,
+      "weakBeatIndices": [
+        0
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 12.5,
+          "p95AbsResidualMs": 36.7,
+          "weakBeats": 1
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 8.0,
+          "p95AbsResidualMs": 31.0,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -1.8,
+          "p95AbsResidualMs": 10.0,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -5.1,
+          "p95AbsResidualMs": 17.9,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.617,
+        "doubleBpmCorrelation": 0.547,
+        "beatCorrelation": 0.635
+      },
+      "alternatives": [
+        {
+          "bpm": 112.4,
+          "correlation": 0.64
+        },
+        {
+          "bpm": 56.2,
+          "correlation": 0.62
+        },
+        {
+          "bpm": 44.88,
+          "correlation": 0.557
+        },
+        {
+          "bpm": 222.73,
+          "correlation": 0.55
+        },
+        {
+          "bpm": 74.7,
+          "correlation": 0.521
+        },
+        {
+          "bpm": 139.85,
+          "correlation": -0.04
+        },
+        {
+          "bpm": 160.36,
+          "correlation": -0.045
+        },
+        {
+          "bpm": 62.32,
+          "correlation": -0.059
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals",
+        "first beat at boundary or weak: offset inferred / uncertain"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "D01",
+      "group": "D",
+      "file": "D01.mp3",
+      "duration": 40.0,
+      "sha256": "454b77526baf4b6a2f42d2e136b13fdd9c0b751b3c86130493ed5c8f41b8e0b5",
+      "bpm": 103.949,
+      "offset": 0.0449,
+      "beats": [
+        0.0449,
+        0.6234,
+        1.2006,
+        1.7778,
+        2.3696,
+        2.9283,
+        3.5094,
+        4.0807,
+        4.6744,
+        5.241,
+        5.8182,
+        6.3954,
+        7.0091,
+        7.5429,
+        8.1565,
+        8.6952,
+        9.2889,
+        9.8587,
+        10.4359,
+        11.0131,
+        11.5837,
+        12.1723,
+        12.7447,
+        13.3247,
+        13.9184,
+        14.4821,
+        15.0857,
+        15.6395,
+        16.2381,
+        16.7968,
+        17.3107,
+        17.9442,
+        18.5179,
+        19.0966,
+        19.6603,
+        20.249,
+        20.8177,
+        21.3914,
+        22.01,
+        22.5388,
+        23.1374,
+        23.7111,
+        24.2249,
+        24.8535,
+        25.4422,
+        26.0009,
+        26.5746,
+        27.1583,
+        27.7619,
+        28.3306,
+        28.8744,
+        29.483,
+        30.0467,
+        30.6204,
+        31.1741,
+        31.7728,
+        32.3615,
+        32.9252,
+        33.5188,
+        34.0825,
+        34.6712,
+        35.2748,
+        35.7687,
+        36.3973,
+        36.981,
+        37.5596,
+        38.1433,
+        38.717,
+        39.2907,
+        39.8494
+      ],
+      "gridOffset": 0.0461,
+      "period": 0.5772078,
+      "phaseCoherence": 0.123,
+      "p95ResidualMs": 42.3,
+      "weakBeatIndices": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        10,
+        11,
+        17,
+        18,
+        19,
+        22
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 3.1,
+          "p95AbsResidualMs": 33.3,
+          "weakBeats": 8
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 4.7,
+          "p95AbsResidualMs": 39.0,
+          "weakBeats": 3
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -7.9,
+          "p95AbsResidualMs": 38.5,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": -10.6,
+          "p95AbsResidualMs": 44.7,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.543,
+        "doubleBpmCorrelation": 0.542,
+        "beatCorrelation": 0.592
+      },
+      "alternatives": [
+        {
+          "bpm": 104.58,
+          "correlation": 0.594
+        },
+        {
+          "bpm": 52.07,
+          "correlation": 0.548
+        },
+        {
+          "bpm": 207.37,
+          "correlation": 0.543
+        },
+        {
+          "bpm": 69.12,
+          "correlation": 0.522
+        },
+        {
+          "bpm": 41.62,
+          "correlation": 0.477
+        },
+        {
+          "bpm": 138.24,
+          "correlation": 0.424
+        },
+        {
+          "bpm": 59.54,
+          "correlation": 0.408
+        },
+        {
+          "bpm": 46.26,
+          "correlation": 0.395
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "D02",
+      "group": "D",
+      "file": "D02.mp3",
+      "duration": 40.0,
+      "sha256": "87d7a076282f4da0016d50e0c9fabc6cf7ca80c37325c618ff5e5b18709579c2",
+      "bpm": 104.996,
+      "offset": 0.0985,
+      "beats": [
+        0.0985,
+        0.6635,
+        1.2422,
+        1.8009,
+        2.3796,
+        2.9333,
+        3.522,
+        4.0558,
+        4.6794,
+        5.2381,
+        5.8168,
+        6.3855,
+        6.9542,
+        7.5279,
+        8.0966,
+        8.6703,
+        9.244,
+        9.8077,
+        10.3864,
+        10.9451,
+        11.5238,
+        12.0975,
+        12.6612,
+        13.2449,
+        13.8286,
+        14.3823,
+        14.961,
+        15.5297,
+        16.0984,
+        16.6721,
+        17.2508,
+        17.8145,
+        18.3982,
+        18.9669,
+        19.5456,
+        20.0943,
+        20.668,
+        21.2417,
+        21.8104,
+        22.3642,
+        22.9429,
+        23.5215,
+        24.1102,
+        24.6639,
+        25.2376,
+        25.8163,
+        26.385,
+        26.9687,
+        27.5274,
+        28.0961,
+        28.6698,
+        29.2485,
+        29.8222,
+        30.3909,
+        30.9596,
+        31.5283,
+        32.102,
+        32.6608,
+        33.2395,
+        33.8132,
+        34.3769,
+        34.9556,
+        35.5243,
+        36.1079,
+        36.6717,
+        37.2404,
+        37.824,
+        38.3977,
+        38.9565,
+        39.5351
+      ],
+      "gridOffset": 0.0985,
+      "period": 0.5714495,
+      "phaseCoherence": 0.254,
+      "p95ResidualMs": 16.8,
+      "weakBeatIndices": [
+        0
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -2.2,
+          "p95AbsResidualMs": 26.5,
+          "weakBeats": 1
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 1.8,
+          "p95AbsResidualMs": 15.8,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -1.9,
+          "p95AbsResidualMs": 14.7,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 0.1,
+          "p95AbsResidualMs": 10.7,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.688,
+        "doubleBpmCorrelation": 0.637,
+        "beatCorrelation": 0.695
+      },
+      "alternatives": [
+        {
+          "bpm": 104.58,
+          "correlation": 0.698
+        },
+        {
+          "bpm": 52.52,
+          "correlation": 0.69
+        },
+        {
+          "bpm": 69.93,
+          "correlation": 0.659
+        },
+        {
+          "bpm": 211.0,
+          "correlation": 0.641
+        },
+        {
+          "bpm": 42.05,
+          "correlation": 0.622
+        },
+        {
+          "bpm": 133.64,
+          "correlation": 0.145
+        },
+        {
+          "bpm": 47.35,
+          "correlation": 0.131
+        },
+        {
+          "bpm": 146.67,
+          "correlation": 0.131
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals",
+        "first beat at boundary or weak: offset inferred / uncertain"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "D03",
+      "group": "D",
+      "file": "D03.mp3",
+      "duration": 40.0,
+      "sha256": "76e44aa04d2fe70b4770a04fd79e04c76be487a063b29652091a108d8d02995d",
+      "bpm": 104.987,
+      "offset": 0.5039,
+      "beats": [
+        0.5039,
+        1.0676,
+        1.6494,
+        2.215,
+        2.7837,
+        3.3624,
+        3.9354,
+        4.4998,
+        5.0785,
+        5.6571,
+        6.2214,
+        6.7995,
+        7.3732,
+        7.932,
+        8.4508,
+        9.0789,
+        9.6431,
+        10.2118,
+        10.7955,
+        11.3592,
+        11.9279,
+        12.5066,
+        13.0853,
+        13.644,
+        14.2327,
+        14.7914,
+        15.3701,
+        15.9288,
+        16.5025,
+        17.0762,
+        17.6349,
+        18.2236,
+        18.8073,
+        19.361,
+        19.9447,
+        20.5084,
+        21.0771,
+        21.6508,
+        22.2345,
+        22.7932,
+        23.3769,
+        23.9356,
+        24.5193,
+        25.083,
+        25.6567,
+        26.2204,
+        26.834,
+        27.3669,
+        27.9315,
+        28.5102,
+        29.0889,
+        29.6576,
+        30.2313,
+        30.805,
+        31.3737,
+        31.9374,
+        32.5161,
+        33.0898,
+        33.6585,
+        34.2322,
+        34.8109,
+        35.3746,
+        35.9483,
+        36.522,
+        37.0957,
+        37.6594,
+        38.2331,
+        38.8018,
+        39.3755,
+        39.9392
+      ],
+      "gridOffset": 0.5063,
+      "period": 0.5715008,
+      "phaseCoherence": 0.412,
+      "p95ResidualMs": 14.2,
+      "weakBeatIndices": [
+        2,
+        6,
+        10,
+        15,
+        47
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -3.9,
+          "p95AbsResidualMs": 28.8,
+          "weakBeats": 4
+        },
+        {
+          "start": 10,
+          "medianResidualMs": -3.1,
+          "p95AbsResidualMs": 13.4,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 1.2,
+          "p95AbsResidualMs": 18.0,
+          "weakBeats": 1
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 7.0,
+          "p95AbsResidualMs": 13.5,
+          "weakBeats": 0
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.689,
+        "doubleBpmCorrelation": 0.725,
+        "beatCorrelation": 0.755
+      },
+      "alternatives": [
+        {
+          "bpm": 104.58,
+          "correlation": 0.758
+        },
+        {
+          "bpm": 211.0,
+          "correlation": 0.731
+        },
+        {
+          "bpm": 52.52,
+          "correlation": 0.692
+        },
+        {
+          "bpm": 69.93,
+          "correlation": 0.678
+        },
+        {
+          "bpm": 42.05,
+          "correlation": 0.652
+        },
+        {
+          "bpm": 125.28,
+          "correlation": 0.05
+        },
+        {
+          "bpm": 57.27,
+          "correlation": 0.044
+        },
+        {
+          "bpm": 48.5,
+          "correlation": 0.044
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 5.0
+    },
+    {
+      "id": "D04",
+      "group": "D",
+      "file": "D04.mp3",
+      "duration": 40.0,
+      "sha256": "5c9355aa680fef0630919b0c35367429a7922776da3e9b3d13678d021907dca7",
+      "bpm": 105.008,
+      "offset": 0.1546,
+      "beats": [
+        0.1546,
+        0.7184,
+        1.2821,
+        1.8508,
+        2.4544,
+        3.0103,
+        3.5817,
+        4.1805,
+        4.7193,
+        5.3029,
+        5.8667,
+        6.4703,
+        7.019,
+        7.5828,
+        8.1465,
+        8.7351,
+        9.2989,
+        9.8576,
+        10.4413,
+        11.0249,
+        11.6186,
+        12.1624,
+        12.7261,
+        13.2998,
+        13.8685,
+        14.4472,
+        15.0059,
+        15.6245,
+        16.1633,
+        16.722,
+        17.3007,
+        17.8794,
+        18.4331,
+        19.0168,
+        19.5855,
+        20.1492,
+        20.7229,
+        21.3016,
+        21.8653,
+        22.429,
+        23.0177,
+        23.5864,
+        24.1451,
+        24.7188,
+        25.3025,
+        25.8562,
+        26.4449,
+        27.0236,
+        27.5923,
+        28.141,
+        28.7297,
+        29.3084,
+        29.8821,
+        30.4408,
+        31.0045,
+        31.5882,
+        32.1569,
+        32.7206,
+        33.2893,
+        33.893,
+        34.4367,
+        35.0154,
+        35.5841,
+        36.1628,
+        36.7365,
+        37.2952,
+        37.859,
+        38.4626,
+        39.0063,
+        39.5788
+      ],
+      "gridOffset": 0.1534,
+      "period": 0.5713828,
+      "phaseCoherence": 0.407,
+      "p95ResidualMs": 27.8,
+      "weakBeatIndices": [
+        5,
+        6,
+        69
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": 1.3,
+          "p95AbsResidualMs": 28.5,
+          "weakBeats": 2
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 5.8,
+          "p95AbsResidualMs": 38.8,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": 6.7,
+          "p95AbsResidualMs": 15.4,
+          "weakBeats": 0
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 4.6,
+          "p95AbsResidualMs": 26.9,
+          "weakBeats": 1
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.669,
+        "doubleBpmCorrelation": 0.67,
+        "beatCorrelation": 0.707
+      },
+      "alternatives": [
+        {
+          "bpm": 104.58,
+          "correlation": 0.71
+        },
+        {
+          "bpm": 211.0,
+          "correlation": 0.675
+        },
+        {
+          "bpm": 52.52,
+          "correlation": 0.671
+        },
+        {
+          "bpm": 69.93,
+          "correlation": 0.632
+        },
+        {
+          "bpm": 42.05,
+          "correlation": 0.625
+        },
+        {
+          "bpm": 139.85,
+          "correlation": 0.08
+        },
+        {
+          "bpm": 59.84,
+          "correlation": 0.02
+        },
+        {
+          "bpm": 38.18,
+          "correlation": 0.01
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    },
+    {
+      "id": "D05",
+      "group": "D",
+      "file": "D05.mp3",
+      "duration": 40.0,
+      "sha256": "1fb63021f1560d8f4d5f53ec1ebff182f69fda23667afa2a55eb50f3d79eddd0",
+      "bpm": 105.019,
+      "offset": 0.4141,
+      "beats": [
+        0.4141,
+        1.0016,
+        1.5565,
+        2.1443,
+        2.7088,
+        3.2869,
+        3.8512,
+        4.3701,
+        4.9937,
+        5.5722,
+        6.1361,
+        6.7149,
+        7.2834,
+        7.8621,
+        8.366,
+        8.9995,
+        9.5832,
+        10.142,
+        10.7156,
+        11.3143,
+        11.863,
+        12.4317,
+        13.0054,
+        13.6141,
+        14.1379,
+        14.7116,
+        15.2853,
+        15.8789,
+        16.4327,
+        16.9914,
+        17.5701,
+        18.1188,
+        18.7224,
+        19.2762,
+        19.8549,
+        20.3637,
+        21.0472,
+        21.571,
+        22.1347,
+        22.6535,
+        23.2721,
+        23.8608,
+        24.4245,
+        25.0032,
+        25.5769,
+        26.1456,
+        26.7093,
+        27.283,
+        27.8517,
+        28.4253,
+        28.9991,
+        29.5478,
+        30.1365,
+        30.7106,
+        31.2839,
+        31.8127,
+        32.4463,
+        32.9751,
+        33.5687,
+        34.1973,
+        34.7111,
+        35.2798,
+        35.8286,
+        36.4272,
+        37.0009,
+        37.5447,
+        38.1433,
+        38.6921,
+        39.2807,
+        39.8594
+      ],
+      "gridOffset": 0.4303,
+      "period": 0.5713279,
+      "phaseCoherence": 0.33,
+      "p95ResidualMs": 58.7,
+      "weakBeatIndices": [
+        1,
+        3,
+        5,
+        9,
+        11,
+        49,
+        53
+      ],
+      "segments": [
+        {
+          "start": 0,
+          "medianResidualMs": -7.1,
+          "p95AbsResidualMs": 61.0,
+          "weakBeats": 5
+        },
+        {
+          "start": 10,
+          "medianResidualMs": 1.0,
+          "p95AbsResidualMs": 31.0,
+          "weakBeats": 0
+        },
+        {
+          "start": 20,
+          "medianResidualMs": -0.6,
+          "p95AbsResidualMs": 59.7,
+          "weakBeats": 1
+        },
+        {
+          "start": 30,
+          "medianResidualMs": 1.2,
+          "p95AbsResidualMs": 44.2,
+          "weakBeats": 1
+        }
+      ],
+      "octaveCheck": {
+        "halfBpmCorrelation": 0.583,
+        "doubleBpmCorrelation": 0.558,
+        "beatCorrelation": 0.551
+      },
+      "alternatives": [
+        {
+          "bpm": 52.52,
+          "correlation": 0.584
+        },
+        {
+          "bpm": 211.0,
+          "correlation": 0.562
+        },
+        {
+          "bpm": 104.58,
+          "correlation": 0.554
+        },
+        {
+          "bpm": 69.93,
+          "correlation": 0.513
+        },
+        {
+          "bpm": 42.05,
+          "correlation": 0.496
+        },
+        {
+          "bpm": 89.76,
+          "correlation": 0.045
+        },
+        {
+          "bpm": 126.6,
+          "correlation": 0.044
+        },
+        {
+          "bpm": 158.25,
+          "correlation": 0.027
+        }
+      ],
+      "flags": [
+        "subdivision ambiguity: double tempo also plausible",
+        "weak or shifted onsets: inspect listed indices and segment residuals"
+      ],
+      "confidence": "review",
+      "medianBassAgreementMs": 0.0
+    }
+  ],
+  "gamePools": {
+    "018": [
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05"
+    ],
+    "019": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "020": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "033": [
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05"
+    ],
+    "034": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05"
+    ],
+    "035": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "036": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "250": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05"
+    ],
+    "251": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05"
+    ],
+    "265": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05"
+    ]
+  }
+}

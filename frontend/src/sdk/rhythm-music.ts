@@ -15,7 +15,10 @@ export class RhythmMusic extends BeatTimeline{
  }
  private sync(){this.gain.gain.value=audioSettings.effectiveVolume*this.level}
  static async load(game:string,round:string,duration:number,timeScale:number,selected?:number){
-  if(!['018','019','020','033','034','035','036','250','251','265'].includes(game.slice(0,3)))return
+  // Staged assets must not change production gameplay without explicit opt-in.
+  if(import.meta.env.VITE_ENABLE_GEMINI_RHYTHM!=='true')return
+  // 034's original 90→120 BPM progression needs its own synchronized tempo map.
+  if(!['018','019','020','033','035','036','250','251','265'].includes(game.slice(0,3)))return
   const Ctor=window.AudioContext||(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext
   if(!Ctor)return
   let ac:AudioContext|undefined
