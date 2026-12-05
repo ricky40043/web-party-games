@@ -11,6 +11,7 @@
 ```bash
 ./record-media.sh
 ./record-media.sh --covers-only
+./record-media.sh --videos-only --refresh --range 113-295
 ./record-media.sh --retry
 ./record-media.sh --range 113-125
 ./record-media.sh --game 113,114-returning-disc,115
@@ -18,7 +19,8 @@
 ./record-media.sh --range 113-125 --commit
 ```
 
-- 預設掃描有實作檔的 `done` 和 `in-progress` 遊戲，依照素材及驗收紀錄補齊缺項。`--game` 和 `--range` 可搭配 `--covers-only`、`--retry` 或 `--report`。
+- 預設掃描有實作檔的 `done` 和 `in-progress` 遊戲，依照素材及驗收紀錄補齊缺項。`--game` 和 `--range` 可搭配 `--covers-only`、`--videos-only`、`--retry` 或 `--report`。
+- `--videos-only` 保留現有 JPG 和封面驗收檔。背景改版後搭配 `--refresh` 更新舊版影片，重跑時會略過已通過目前 Git 版本驗收的影片。
 - 每輪建置前後端並啟動綁定本機隨機通訊埠的測試伺服器。每次只錄一款，每局有四名 Bot。Playwright 檢查 Chromium 的 Metal renderer 和實際遊戲畫布的 WebGL renderer。設定 `MEDIA_HEADED=1` 可用可見視窗錄製。
 - 腳本在錄製期間防止 Mac 閒置睡眠。每款驗收後立即儲存素材，單款失敗會繼續處理下一款。按 Ctrl+C 會結束本輪並釋放資源。再次執行會跳過通過驗收的素材。
 - 本輪錄製 log、伺服器 log 和驗收報告存於 `.record-media/<本輪識別碼>/`。腳本結束時重新產生並核對 `frontend/src/gameMedia.json`。失敗原因存於對應的 `<遊戲 ID>.attempt.json`。

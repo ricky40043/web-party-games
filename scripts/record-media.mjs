@@ -6,10 +6,12 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
-import { defaultOutput, frontend, inspectMedia, manifestPath, mediaOutput, planRecordings, root } from './media-inventory.mjs'
+import { defaultOutput, frontend, inspectMedia, manifestPath, mediaOutput, planRecordings, root, videoMatchesRevision } from './media-inventory.mjs'
 
 const usage = `用法 ./record-media.sh [選項]
   --covers-only       只補缺少或未驗收的封面
+  --videos-only       只錄影片，保留既有封面
+  --refresh           搭配 --videos-only，更新非目前 Git 版本的影片
   --retry             重試有失敗紀錄且尚未通過的項目
   --game 113,114      指定遊戲 ID 或編號，可多次指定
   --range 113-125     指定編號範圍
@@ -64,20 +66,27 @@ function assertCommitScope(output) {
 
 async function main() {
   const { values } = parseArgs({ options: {
-    'covers-only': { type: 'boolean' }, retry: { type: 'boolean' }, report: { type: 'boolean' },
+    'covers-only': { type: 'boolean' }, 'videos-only': { type: 'boolean' }, refresh: { type: 'boolean' },
+    retry: { type: 'boolean' }, report: { type: 'boolean' },
     game: { type: 'string', multiple: true }, range: { type: 'string' }, commit: { type: 'boolean' }, help: { type: 'boolean' },
   } })
   if (values.help) {
     console.log(usage)
     return 0
   }
-  if (values.report && (values.commit || values.retry)) throw new Error('--report 可搭配 --game、--range 或 --covers-only')
+  if (values.report && (values.commit || values.retry)) throw new Error('--report 無法搭配 --commit 或 --retry')
   const output = mediaOutput()
   const requested = values.game?.join(',')
   const { range } = values
   const coversOnly = values['covers-only']
+  const videosOnly = values['videos-only']
+  if (coversOnly && videosOnly) throw new Error('--covers-only 和 --videos-only 只能選一個')
+  if (values.refresh && !videosOnly) throw new Error('--refresh 需要搭配 --videos-only')
+  const revision = () => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+  const videoRevision = values.refresh ? revision() : undefined
   const mode = values.retry ? 'failed' : 'resume'
-  const reportEnv = { ...process.env, GAMES: requested, MEDIA_RANGE: range, COVER_ONLY: coversOnly ? '1' : undefined }
+  const reportEnv = { ...process.env, GAMES: requested, MEDIA_RANGE: range, COVER_ONLY: coversOnly ? '1' : undefined,
+    VIDEO_ONLY: videosOnly ? '1' : undefined, WPG_MEDIA_VIDEO_REVISION: videoRevision }
 
   if (values.report) {
     execFileSync(process.execPath, [join(root, 'scripts/report-game-media.mjs')], { cwd: root, env: reportEnv, stdio: 'inherit' })
@@ -149,7 +158,7 @@ async function main() {
 
   try {
     mkdirSync(logDir)
-    const plan = planRecordings({ output, requested, range, coversOnly, mode })
+    const plan = planRecordings({ output, requested, range, coversOnly, videosOnly, videoRevision, mode })
     jobs = plan.jobs
     print(`掃描 ${plan.inventory.length} 款已實作遊戲，待錄製 ${jobs.length} 款`)
     if (range && !plan.inventory.length) throw new Error(`指定範圍 ${range} 沒有可錄製遊戲`)
@@ -209,11 +218,11 @@ async function main() {
       if (!base) throw new Error(`錄製伺服器未通過健康檢查（${serverLog}）`)
       print(`錄製伺服器 ${base}，單一 Chromium worker，每局 4 名 Bot`)
 
-      const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+      const sourceRevision = videoRevision ?? revision()
       status = await run(process.execPath, [playwright, 'test', '-c', 'playwright.media.config.ts'], {
         cwd: frontend,
         env: {
-          ...process.env, BASE: base, MEDIA_GL: 'metal', PLAYERS: '4', FORCE: '0', COVER_ONLY: coversOnly ? '1' : '0',
+          ...reportEnv, BASE: base, MEDIA_GL: 'metal', PLAYERS: '4', FORCE: '0',
           MEDIA_MODE: mode, GAMES: jobs.map(job => job.game.gameId).join(','), MEDIA_RANGE: undefined,
           MEDIA_SOURCE_SHA: sourceRevision, MEDIA_OUTPUT_DIR: output, WPG_MEDIA_PROGRESS: '1',
           WPG_MEDIA_TEST_RESULTS: join(logDir, 'playwright'),
@@ -245,14 +254,14 @@ async function main() {
       }
       const saved = jobs.map(job => ({ job, result: inspectMedia(job.game, output) }))
       const successful = saved.filter(({ job, result }) =>
-        (!job.replaceCover || result.hasCover) && (!job.recordVideo || result.hasVideo))
+        (!job.replaceCover || result.hasCover) && (!job.recordVideo || videoMatchesRevision(result, videoRevision)))
       if (jobs.length) print(`本輪完成 ${successful.length} 款，尚未通過 ${jobs.length - successful.length} 款`)
       print(`驗收報告 ${reportPath}\n錄製紀錄 ${log}`)
 
       if (!interrupted && values.commit) {
         const files = saved.flatMap(({ job, result }) => [
           ...(job.replaceCover && result.hasCover ? [job.files.cover, job.files.coverProof] : []),
-          ...(job.recordVideo && result.hasVideo ? [job.files.mp4, job.files.webm, job.files.proof] : []),
+          ...(job.recordVideo && videoMatchesRevision(result, videoRevision) ? [job.files.mp4, job.files.webm, job.files.proof] : []),
         ])
         if (files.length) {
           const branch = 'media/recording-' + runId + '-' + process.pid

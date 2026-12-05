@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { defaultOutput, gamesInCatalog, inspectMedia, makeManifest, manifestPath, mediaOutput, readRecord, selectGames } from './media-inventory.mjs'
+import { defaultOutput, gamesInCatalog, inspectMedia, makeManifest, manifestPath, mediaOutput, readRecord, selectGames, videoMatchesRevision } from './media-inventory.mjs'
 
 const output = mediaOutput()
 const all = gamesInCatalog().map(game => inspectMedia(game, output))
@@ -8,6 +8,8 @@ const ids = new Set(selectGames(all.map(item => item.game), {
 }).map(game => game.gameId))
 const entries = all.filter(item => ids.has(item.game.gameId))
 const coversOnly = process.env.COVER_ONLY === '1'
+const videosOnly = process.env.VIDEO_ONLY === '1'
+const videoRevision = process.env.WPG_MEDIA_VIDEO_REVISION
 const manifest = readRecord(manifestPath)
 
 const number = (value, digits = 1) => Number.isFinite(value) ? value.toFixed(digits) : '—'
@@ -26,10 +28,13 @@ let qualifiedFps = 0
 
 const lines = entries.map(item => {
   const { game: { gameId: id, name }, hasCover: coverVerified, hasVideo, cover, proof, attempt, coverSize, mp4Size, webmSize } = item
-  const verified = coverVerified && (coversOnly || hasVideo)
+  const currentVideo = videoMatchesRevision(item, videoRevision)
+  const verified = coversOnly ? coverVerified : currentVideo && (videosOnly || coverVerified)
   const failedAttempt = !verified && attempt?.complete === false &&
+    (!videoRevision || attempt.sourceRevision === videoRevision) &&
     (!coversOnly || attempt.operation === 'cover' || attempt.coverComplete === false)
-  const evidence = coversOnly ? cover ?? attempt : hasVideo ? proof : attempt ?? cover
+  const relatedEvidence = videosOnly ? proof : proof ?? cover
+  const evidence = coversOnly ? cover ?? attempt : currentVideo ? proof : failedAttempt ? attempt : relatedEvidence
   materialBytes += coverSize + mp4Size + webmSize
   const clips = Array.isArray(evidence?.clips)
     ? evidence.clips.filter(clip => Number.isFinite(clip?.dynamicSeconds) && Number.isFinite(clip.effectiveFps))
@@ -41,11 +46,11 @@ const lines = entries.map(item => {
   if (coverVerified) covers++
   if (verified) passed++
   else if (failedAttempt) failed++
-  if (!coversOnly && hasVideo && fps !== null) { qualifiedVideos++; qualifiedFps += fps }
+  if (!coversOnly && currentVideo && fps !== null) { qualifiedVideos++; qualifiedFps += fps }
   if (!mp4Size && !webmSize) missing++
   if (mp4Size > 2_000_000) oversized.push(id)
   if (clips.some(clip => clip.dynamicSeconds > 0 && clip.effectiveFps < 27)) lowFps.push(id)
-  const video = hasVideo ? 'MP4／WebM' : mp4Size || webmSize ? '既有素材' : '缺少'
+  const video = currentVideo ? 'MP4／WebM' : hasVideo ? '舊版 MP4／WebM' : mp4Size || webmSize ? '既有素材' : '缺少'
   const result = verified ? '通過自動驗收' : failedAttempt ? '錄製未通過' : '待新版驗收'
   const issue = failedAttempt ? attempt.failureReason : mp4Size > 2_000_000 ? 'MP4 超過 2 MB 目標' : null
   return `| ${id} ${notes(name)} | ${coverVerified ? '新版 JPG' : coverSize ? '既有 JPG' : '缺少'} | ${video} | ${number(fps)} | ${number(proof?.mp4?.outputFps, 0)} | ${number(proof?.mp4?.seconds, 2)} | ${mp4Size || webmSize ? number((mp4Size || webmSize) / 1e6, 2) : '—'} | ${result} | ${notes(issue)} |`
@@ -65,7 +70,7 @@ const explanation = coversOnly
   : '大小欄優先列 MP4。新版來源 FPS 依各片段實際動態秒數加權。自動驗收涵蓋格式、畫格、黑畫面、Bot 輸入及階段紀錄。'
 console.log(`# 遊戲素材驗收清單
 
-- 遊戲 ${count} 款。新版封面 ${covers} 張，${coversOnly ? '封面' : '完整素材'}通過 ${passed} 款，嘗試後未通過 ${failed} 款，待錄製或驗收 ${count - passed - failed} 款。
+- 遊戲 ${count} 款。新版封面 ${covers} 張，${coversOnly ? '封面' : videosOnly ? '影片' : '完整素材'}通過 ${passed} 款，嘗試後未通過 ${failed} 款，待錄製或驗收 ${count - passed - failed} 款。
 ${videoSummary}- 硬體 GPU ${[...hardware].join('、') || '尚無錄製資料'}。
 - 封面與影片檔案合計 ${number(materialBytes / 1e6, 2)} MB。
 - 錄製來源 Git SHA ${[...revisions].map(sha => '\x60' + sha + '\x60').join('、') || '尚無錄製資料'}。

@@ -104,13 +104,17 @@ export function selectGames(games, { requested, range } = {}) {
   return selected
 }
 
-export function planRecordings({ output = mediaOutput(), requested, range, coversOnly, mode = 'resume' } = {}) {
+export const videoMatchesRevision = (item, revision) =>
+  item.hasVideo && (!revision || item.proof.sourceRevision === revision)
+
+export function planRecordings({ output = mediaOutput(), requested, range, coversOnly, videosOnly, videoRevision, mode = 'resume' } = {}) {
   if (!['resume', 'missing', 'force', 'failed'].includes(mode)) throw new Error('不支援的 MEDIA_MODE')
   const inventory = selectGames(gamesInCatalog(), { requested, range }).map(game => inspectMedia(game, output))
   const jobs = inventory.flatMap(item => {
     if (mode === 'failed' && item.attempt?.complete !== false) return []
-    const replaceCover = mode === 'force' || (mode === 'missing' ? !item.coverSize : !item.hasCover)
-    const recordVideo = !coversOnly && (mode === 'force' || (mode === 'missing' ? !item.mp4Size || !item.webmSize : !item.hasVideo))
+    const replaceCover = !videosOnly && (mode === 'force' || (mode === 'missing' ? !item.coverSize : !item.hasCover))
+    const recordVideo = !coversOnly && (mode === 'force' || (mode === 'missing'
+      ? !item.mp4Size || !item.webmSize : !videoMatchesRevision(item, videoRevision)))
     if (!replaceCover && !recordVideo) return []
     return [{ game: item.game, files: item.files, replaceCover, recordVideo }]
   })

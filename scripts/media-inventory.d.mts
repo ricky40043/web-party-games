@@ -9,5 +9,5 @@ export function checksum(path: string): string
 export function readRecord(path: string): { operation?: string } | null
 export function clipPasses(clip: { effectiveFps: number; duplicateRatio: number; longestSourceGapMs: number; dynamicFreezeMs: number }): boolean
 export function planRecordings(options: {
-  output?: string; requested?: string; range?: string; coversOnly?: boolean; mode?: string
+  output?: string; requested?: string; range?: string; coversOnly?: boolean; videosOnly?: boolean; videoRevision?: string; mode?: string
 }): { jobs: Job[] }
