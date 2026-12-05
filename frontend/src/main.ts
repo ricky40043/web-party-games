@@ -4,4 +4,6 @@ import router from './router'
 import App from './App.vue'
 import './style.css'
 
-createApp(App).use(createPinia()).use(router).mount('#app')
+const app = createApp(App).use(createPinia()).use(router)
+// The initial screen may be lazy-loaded. App's socket policy needs the settled route.
+void router.isReady().then(() => { app.mount('#app') })
