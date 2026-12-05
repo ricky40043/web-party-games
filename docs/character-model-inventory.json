@@ -1,0 +1,2025 @@
+[
+  {
+    "id": "bunny",
+    "name": "跳跳兔",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "bunny"
+    ],
+    "asset": "bunny.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 跳跳兔 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: bunny.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "bear",
+    "name": "大熊",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "bear"
+    ],
+    "asset": "bear.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 大熊 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: bear.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "cat",
+    "name": "喵喵",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "cat"
+    ],
+    "asset": "cat.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 喵喵 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: cat.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "frog",
+    "name": "呱呱",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "frog"
+    ],
+    "asset": "frog.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 呱呱 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: frog.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "fox",
+    "name": "小狐",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "fox"
+    ],
+    "asset": "fox.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小狐 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: fox.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "penguin",
+    "name": "企鵝",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "penguin"
+    ],
+    "asset": "penguin.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 企鵝 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: penguin.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "panda",
+    "name": "圓仔",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "panda"
+    ],
+    "asset": "panda.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 圓仔 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: panda.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "chick",
+    "name": "小雞",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "chick"
+    ],
+    "asset": "chick.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小雞 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: chick.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "otter",
+    "name": "水獺",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "otter"
+    ],
+    "asset": "otter.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 水獺 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: otter.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "dino",
+    "name": "小恐龍",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "dino"
+    ],
+    "asset": "dino.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小恐龍 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: dino.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "owl",
+    "name": "貓頭鷹",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "owl"
+    ],
+    "asset": "owl.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 貓頭鷹 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: owl.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "pig",
+    "name": "小豬",
+    "series": "原創動物",
+    "kind": "creature",
+    "features": [
+      "pig"
+    ],
+    "asset": "pig.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小豬 (原創動物), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: pig.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "naruto",
+    "name": "鳴人",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "band",
+      "whiskers"
+    ],
+    "asset": "naruto.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 鳴人 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: band, whiskers. Colors: #f5cb36 #ef781e #242c3d.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "sasuke",
+    "name": "佐助",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "band",
+      "collar"
+    ],
+    "asset": "sasuke.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 佐助 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: band, collar. Colors: #202235 #233b7a #e6e7eb.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "sakura",
+    "name": "小櫻",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "band",
+      "gloves"
+    ],
+    "asset": "sakura.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小櫻 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: band, gloves. Colors: #f48da9 #b52d51 #f7e4d1.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "kakashi",
+    "name": "卡卡西",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "slantband",
+      "mask",
+      "vest"
+    ],
+    "asset": "kakashi.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 卡卡西 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: slantband, mask, vest. Colors: #d1d9e5 #52694c #303d55.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "itachi",
+    "name": "鼬",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "band",
+      "cloud",
+      "collar"
+    ],
+    "asset": "itachi.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 鼬 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: band, cloud, collar. Colors: #24212d #22222e #b8283f.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "gaara",
+    "name": "我愛羅",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "gourd",
+      "mark"
+    ],
+    "asset": "gaara.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 我愛羅 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: gourd, mark. Colors: #a82e28 #822b34 #b8a284.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "hinata",
+    "name": "雛田",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "neckband",
+      "collar"
+    ],
+    "asset": "hinata.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 雛田 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: neckband, collar. Colors: #30304d #c5bce3 #e3d7c3.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "jiraiya",
+    "name": "自來也",
+    "series": "火影忍者",
+    "kind": "humanoid",
+    "features": [
+      "band",
+      "redmarks",
+      "vest"
+    ],
+    "asset": "jiraiya.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 自來也 (火影忍者), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: band, redmarks, vest. Colors: #eeeeef #b53937 #5f8156.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "ichigo",
+    "name": "一護",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "sash"
+    ],
+    "asset": "ichigo.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 一護 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, sash. Colors: #ee7923 #202129 #f7f4ed.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "rukia",
+    "name": "露琪亞",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "sash"
+    ],
+    "asset": "rukia.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 露琪亞 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, sash. Colors: #22232e #22232c #f5f2e9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "renji",
+    "name": "戀次",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "sash",
+      "band",
+      "mark"
+    ],
+    "asset": "renji.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 戀次 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, sash, band, mark. Colors: #be2639 #202129 #f8f6ef.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "byakuya",
+    "name": "白哉",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "haori",
+      "scarf",
+      "clips"
+    ],
+    "asset": "byakuya.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 白哉 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, haori, scarf, clips. Colors: #23232e #232530 #f5f4ed.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "hitsugaya",
+    "name": "冬獅郎",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "haori",
+      "sash"
+    ],
+    "asset": "hitsugaya.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 冬獅郎 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, haori, sash. Colors: #e9f3f7 #20242e #f1f5f7.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "aizen",
+    "name": "藍染",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "glasses",
+      "collar"
+    ],
+    "asset": "aizen.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 藍染 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, glasses, collar. Colors: #68422c #e7e5e0 #39333f.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "orihime",
+    "name": "織姬",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "clips",
+      "collar"
+    ],
+    "asset": "orihime.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 織姬 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: clips, collar. Colors: #c87539 #f5f3ec #24303f.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "kenpachi",
+    "name": "劍八",
+    "series": "BLEACH 死神",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "haori",
+      "eyepatch"
+    ],
+    "asset": "kenpachi.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 劍八 (BLEACH 死神), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, haori, eyepatch. Colors: #1c1d25 #202129 #f7f5eb.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "frieren",
+    "name": "芙莉蓮",
+    "series": "葬送的芙莉蓮",
+    "kind": "humanoid",
+    "features": [
+      "elf",
+      "robe",
+      "earring",
+      "staff"
+    ],
+    "asset": "frieren.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 芙莉蓮 (葬送的芙莉蓮), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: elf, robe, earring, staff. Colors: #e9edf5 #f4efe4 #c6a34a.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "fern",
+    "name": "費倫",
+    "series": "葬送的芙莉蓮",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "staff",
+      "clips"
+    ],
+    "asset": "fern.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 費倫 (葬送的芙莉蓮), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, staff, clips. Colors: #674382 #302735 #f5f3e9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "stark",
+    "name": "修塔爾克",
+    "series": "葬送的芙莉蓮",
+    "kind": "humanoid",
+    "features": [
+      "collar",
+      "vest"
+    ],
+    "asset": "stark.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 修塔爾克 (葬送的芙莉蓮), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: collar, vest. Colors: #d54b35 #b13c33 #303239.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "himmel",
+    "name": "欣梅爾",
+    "series": "葬送的芙莉蓮",
+    "kind": "humanoid",
+    "features": [
+      "cape",
+      "brooch"
+    ],
+    "asset": "himmel.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 欣梅爾 (葬送的芙莉蓮), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: cape, brooch. Colors: #78b8e9 #497da7 #e9e2cc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "heiter",
+    "name": "海塔",
+    "series": "葬送的芙莉蓮",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "glasses",
+      "cross"
+    ],
+    "asset": "heiter.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 海塔 (葬送的芙莉蓮), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, glasses, cross. Colors: #4a896c #f1eee2 #383849.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "eisen",
+    "name": "艾冉",
+    "series": "葬送的芙莉蓮",
+    "kind": "humanoid",
+    "features": [
+      "helmet",
+      "beard",
+      "vest"
+    ],
+    "asset": "eisen.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 艾冉 (葬送的芙莉蓮), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: helmet, beard, vest. Colors: #835742 #955b41 #b3b6bc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "rimuru",
+    "name": "利姆路",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "scarf",
+      "collar"
+    ],
+    "asset": "rimuru.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 利姆路 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: scarf, collar. Colors: #85d6ef #273a57 #e6e8e9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "milim",
+    "name": "蜜莉姆",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "bow",
+      "gloves"
+    ],
+    "asset": "milim.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 蜜莉姆 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: bow, gloves. Colors: #f7a3cc #343047 #e8d6ef.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "benimaru",
+    "name": "紅丸",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "horns",
+      "robe"
+    ],
+    "asset": "benimaru.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 紅丸 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: horns, robe. Colors: #d93b36 #b93632 #f3e9df.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "shuna",
+    "name": "朱菜",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "horns",
+      "robe",
+      "sash"
+    ],
+    "asset": "shuna.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 朱菜 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: horns, robe, sash. Colors: #f3a7bd #f8edec #c83d59.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "shion",
+    "name": "紫苑",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "horns",
+      "collar"
+    ],
+    "asset": "shion.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 紫苑 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: horns, collar. Colors: #8450ac #514079 #f0e7ef.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "soei",
+    "name": "蒼影",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "horns",
+      "scarf"
+    ],
+    "asset": "soei.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 蒼影 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: horns, scarf. Colors: #263f78 #233354 #b6c8e7.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "diablo",
+    "name": "迪亞布羅",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "redstreak",
+      "collar",
+      "tie"
+    ],
+    "asset": "diablo.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 迪亞布羅 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: redstreak, collar, tie. Colors: #26212c #25232e #b72935.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "veldora",
+    "name": "維爾德拉",
+    "series": "轉生史萊姆",
+    "kind": "humanoid",
+    "features": [
+      "cape",
+      "collar"
+    ],
+    "asset": "veldora.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 維爾德拉 (轉生史萊姆), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: cape, collar. Colors: #eaca53 #363847 #e2b94f.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "eren",
+    "name": "艾連",
+    "series": "進擊的巨人",
+    "kind": "humanoid",
+    "features": [
+      "scout"
+    ],
+    "asset": "eren.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 艾連 (進擊的巨人), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: scout. Colors: #65432c #9b6941 #395d45.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "mikasa",
+    "name": "米卡莎",
+    "series": "進擊的巨人",
+    "kind": "humanoid",
+    "features": [
+      "scout",
+      "scarf"
+    ],
+    "asset": "mikasa.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 米卡莎 (進擊的巨人), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: scout, scarf. Colors: #242530 #9b6941 #a92f3d.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "armin",
+    "name": "阿爾敏",
+    "series": "進擊的巨人",
+    "kind": "humanoid",
+    "features": [
+      "scout"
+    ],
+    "asset": "armin.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 阿爾敏 (進擊的巨人), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: scout. Colors: #e5c978 #9b6941 #395d45.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "levi",
+    "name": "里維",
+    "series": "進擊的巨人",
+    "kind": "humanoid",
+    "features": [
+      "scout",
+      "cravat"
+    ],
+    "asset": "levi.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 里維 (進擊的巨人), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: scout, cravat. Colors: #24252b #9b6941 #395d45.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "hange",
+    "name": "漢吉",
+    "series": "進擊的巨人",
+    "kind": "humanoid",
+    "features": [
+      "scout",
+      "glasses"
+    ],
+    "asset": "hange.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 漢吉 (進擊的巨人), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: scout, glasses. Colors: #70452d #9b6941 #395d45.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "erwin",
+    "name": "艾爾文",
+    "series": "進擊的巨人",
+    "kind": "humanoid",
+    "features": [
+      "scout",
+      "cravat"
+    ],
+    "asset": "erwin.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 艾爾文 (進擊的巨人), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: scout, cravat. Colors: #e9cf7b #9b6941 #395d45.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "lucia",
+    "name": "露亞",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl",
+      "bow"
+    ],
+    "asset": "lucia.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 露亞 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl, bow. Colors: #f8d16d #ec6aab #ffd8e8.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "hanon",
+    "name": "波音",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl",
+      "bow"
+    ],
+    "asset": "hanon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 波音 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl, bow. Colors: #6fc8ed #399fd9 #d4f4ff.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "lina",
+    "name": "莉娜",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl"
+    ],
+    "asset": "lina.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 莉娜 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl. Colors: #47a975 #32996c #c3efc6.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "karen",
+    "name": "香蓮",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl"
+    ],
+    "asset": "karen.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 香蓮 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl. Colors: #9962c0 #8755b0 #e7d2ff.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "noel",
+    "name": "諾葳爾",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl"
+    ],
+    "asset": "noel.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 諾葳爾 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl. Colors: #444d9d #435cb0 #d5defa.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "coco",
+    "name": "可可",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl",
+      "bow"
+    ],
+    "asset": "coco.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 可可 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl, bow. Colors: #f5d76b #edb52f #fff1c0.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "sara",
+    "name": "沙羅",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl"
+    ],
+    "asset": "sara.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 沙羅 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl. Colors: #ec853d #e47d31 #ffdfaf.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "seira",
+    "name": "星羅",
+    "series": "真珠美人魚",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "pearl",
+      "bow"
+    ],
+    "asset": "seira.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 星羅 (真珠美人魚), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, pearl, bow. Colors: #f9ac63 #f4a24b #fff0c9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "doraemon",
+    "name": "哆啦 A 夢",
+    "series": "哆啦 A 夢",
+    "kind": "mascot",
+    "features": [
+      "robotcat"
+    ],
+    "asset": "doraemon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 哆啦 A 夢 (哆啦 A 夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robotcat. Colors: #2196dc #2196dc #e52e42.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "nobita",
+    "name": "大雄",
+    "series": "哆啦 A 夢",
+    "kind": "humanoid",
+    "features": [
+      "roundglasses",
+      "collar"
+    ],
+    "asset": "nobita.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 大雄 (哆啦 A 夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundglasses, collar. Colors: #25242b #f2c631 #364d91.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "shizuka",
+    "name": "靜香",
+    "series": "哆啦 A 夢",
+    "kind": "humanoid",
+    "features": [
+      "skirt",
+      "collar"
+    ],
+    "asset": "shizuka.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 靜香 (哆啦 A 夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: skirt, collar. Colors: #30252c #ec82a2 #faf4ea.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "gian",
+    "name": "胖虎",
+    "series": "哆啦 A 夢",
+    "kind": "humanoid",
+    "features": [
+      "stripe",
+      "stout"
+    ],
+    "asset": "gian.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 胖虎 (哆啦 A 夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: stripe, stout. Colors: #29262a #ea8e2a #e6d3a7.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "suneo",
+    "name": "小夫",
+    "series": "哆啦 A 夢",
+    "kind": "humanoid",
+    "features": [
+      "collar",
+      "pointnose"
+    ],
+    "asset": "suneo.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小夫 (哆啦 A 夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: collar, pointnose. Colors: #28252c #64b97c #435d8c.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "dorami",
+    "name": "哆啦美",
+    "series": "哆啦 A 夢",
+    "kind": "mascot",
+    "features": [
+      "robotcat",
+      "bow"
+    ],
+    "asset": "dorami.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 哆啦美 (哆啦 A 夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robotcat, bow. Colors: #f8cf38 #f8cf38 #e62f4b.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "pikachu",
+    "name": "皮卡丘",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "longEars",
+      "blackTips",
+      "redCheeks",
+      "zigzagTail"
+    ],
+    "asset": "pikachu.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 皮卡丘 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: longEars, blackTips, redCheeks, zigzagTail. Colors: #f7d83e #f7d83e #79502d.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "charmander",
+    "name": "小火龍",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "lizard",
+      "belly",
+      "fireTail"
+    ],
+    "asset": "charmander.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小火龍 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: lizard, belly, fireTail. Colors: #ef8d38 #ef8d38 #ffe0a2.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "squirtle",
+    "name": "傑尼龜",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "shell",
+      "belly"
+    ],
+    "asset": "squirtle.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 傑尼龜 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: shell, belly. Colors: #72c9e9 #72c9e9 #ac713d.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "bulbasaur",
+    "name": "妙蛙種子",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "quadruped",
+      "bulb",
+      "spots",
+      "catEars"
+    ],
+    "asset": "bulbasaur.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 妙蛙種子 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: quadruped, bulb, spots, catEars. Colors: #77c7a2 #77c7a2 #398b51.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "eevee",
+    "name": "伊布",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "foxEars",
+      "ruff",
+      "bushTail"
+    ],
+    "asset": "eevee.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 伊布 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: foxEars, ruff, bushTail. Colors: #b98450 #b98450 #f3e1b3.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "snorlax",
+    "name": "卡比獸",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "belly",
+      "catEars",
+      "sleepEyes"
+    ],
+    "asset": "snorlax.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 卡比獸 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, belly, catEars, sleepEyes. Colors: #376b70 #376b70 #f5e8cc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "psyduck",
+    "name": "可達鴨",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "duckBill",
+      "tuft",
+      "webFeet"
+    ],
+    "asset": "psyduck.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 可達鴨 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: duckBill, tuft, webFeet. Colors: #f4d04d #f4d04d #e9bc72.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "gengar",
+    "name": "耿鬼",
+    "series": "寶可夢",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "spikes",
+      "grin"
+    ],
+    "asset": "gengar.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 耿鬼 (寶可夢), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, spikes, grin. Colors: #7453a0 #7453a0 #4f3377.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "luffy",
+    "name": "魯夫",
+    "series": "航海王",
+    "kind": "humanoid",
+    "features": [
+      "strawHat",
+      "vest",
+      "scar"
+    ],
+    "asset": "luffy.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 魯夫 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: strawHat, vest, scar. Colors: #27242c #d63d39 #346bb1.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "zoro",
+    "name": "索隆",
+    "series": "航海王",
+    "kind": "humanoid",
+    "features": [
+      "sash",
+      "swords",
+      "earring",
+      "scar"
+    ],
+    "asset": "zoro.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 索隆 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: sash, swords, earring, scar. Colors: #5aa35d #f0eee0 #326d4b.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "nami",
+    "name": "娜美",
+    "series": "航海王",
+    "kind": "humanoid",
+    "features": [
+      "stripe",
+      "staff"
+    ],
+    "asset": "nami.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 娜美 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: stripe, staff. Colors: #ec8738 #f0b46a #419cc8.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "sanji",
+    "name": "香吉士",
+    "series": "航海王",
+    "kind": "humanoid",
+    "features": [
+      "tie",
+      "collar",
+      "oneEye"
+    ],
+    "asset": "sanji.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 香吉士 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: tie, collar, oneEye. Colors: #f1cd62 #282936 #e0b652.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "chopper",
+    "name": "喬巴",
+    "series": "航海王",
+    "kind": "creature",
+    "features": [
+      "antlers",
+      "hatCross",
+      "ruff",
+      "blueNose"
+    ],
+    "asset": "chopper.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 喬巴 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: antlers, hatCross, ruff, blueNose. Colors: #b7895f #b7895f #f495aa.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "robin",
+    "name": "羅賓",
+    "series": "航海王",
+    "kind": "humanoid",
+    "features": [
+      "glasses",
+      "collar"
+    ],
+    "asset": "robin.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 羅賓 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: glasses, collar. Colors: #252432 #694f9a #ece1c5.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "usopp",
+    "name": "騙人布",
+    "series": "航海王",
+    "kind": "humanoid",
+    "features": [
+      "pointnose",
+      "goggles",
+      "vest"
+    ],
+    "asset": "usopp.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 騙人布 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: pointnose, goggles, vest. Colors: #2d2527 #b28c56 #e3cc9f.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "brook",
+    "name": "布魯克",
+    "series": "航海王",
+    "kind": "humanoid",
+    "features": [
+      "skeleton",
+      "topHat",
+      "tie"
+    ],
+    "asset": "brook.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 布魯克 (航海王), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: skeleton, topHat, tie. Colors: #26252c #2d283a #e4af65.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "goku",
+    "name": "悟空",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "sash",
+      "wristbands",
+      "gi"
+    ],
+    "asset": "goku.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 悟空 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: sash, wristbands, gi. Colors: #21232b #f08227 #3156a4.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "vegeta",
+    "name": "達爾",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "armor",
+      "gloves"
+    ],
+    "asset": "vegeta.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 達爾 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: armor, gloves. Colors: #24232a #294da7 #e8d8a2.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "gohan",
+    "name": "悟飯",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "gi",
+      "cape"
+    ],
+    "asset": "gohan.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 悟飯 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: gi, cape. Colors: #25242b #7855a0 #e8e1da.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "piccolo",
+    "name": "比克",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "greenSkin",
+      "antennae",
+      "cape",
+      "sash"
+    ],
+    "asset": "piccolo.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 比克 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: greenSkin, antennae, cape, sash. Colors: #75b96a #7653a2 #f0e8df.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "krillin",
+    "name": "克林",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "gi",
+      "foreheadDots",
+      "wristbands"
+    ],
+    "asset": "krillin.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 克林 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: gi, foreheadDots, wristbands. Colors: #f5c69d #ef842a #3855a3.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "trunks",
+    "name": "特南克斯",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "collar",
+      "swords"
+    ],
+    "asset": "trunks.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 特南克斯 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: collar, swords. Colors: #a6a1d7 #5268ac #e6d8a9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "buu",
+    "name": "普烏",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "pinkSkin",
+      "headTentacle",
+      "stout",
+      "cape",
+      "sash"
+    ],
+    "asset": "buu.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 普烏 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: pinkSkin, headTentacle, stout, cape, sash. Colors: #f4a6bf #f4efe5 #3f3849.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "frieza",
+    "name": "弗利沙",
+    "series": "七龍珠",
+    "kind": "humanoid",
+    "features": [
+      "whiteSkin",
+      "armor",
+      "headGem",
+      "longTail"
+    ],
+    "asset": "frieza.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 弗利沙 (七龍珠), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: whiteSkin, armor, headGem, longTail. Colors: #f2edf1 #f2edf1 #8d61b5.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "tanjiro",
+    "name": "炭治郎",
+    "series": "鬼滅之刃",
+    "kind": "humanoid",
+    "features": [
+      "checker",
+      "robe",
+      "earring",
+      "scar"
+    ],
+    "asset": "tanjiro.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 炭治郎 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: checker, robe, earring, scar. Colors: #783d42 #23322e #399b77.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "nezuko",
+    "name": "禰豆子",
+    "series": "鬼滅之刃",
+    "kind": "humanoid",
+    "features": [
+      "bamboo",
+      "robe",
+      "bow",
+      "ombre"
+    ],
+    "asset": "nezuko.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 禰豆子 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: bamboo, robe, bow, ombre. Colors: #30252f #e69ab3 #903c42.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "zenitsu",
+    "name": "善逸",
+    "series": "鬼滅之刃",
+    "kind": "humanoid",
+    "features": [
+      "triangleCoat",
+      "robe"
+    ],
+    "asset": "zenitsu.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 善逸 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: triangleCoat, robe. Colors: #f2c449 #e3a331 #fff4d6.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "inosuke",
+    "name": "伊之助",
+    "series": "鬼滅之刃",
+    "kind": "creature",
+    "features": [
+      "boarMask",
+      "blueEyes",
+      "swords",
+      "furWaist"
+    ],
+    "asset": "inosuke.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 伊之助 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: boarMask, blueEyes, swords, furWaist. Colors: #92999b #ead4b8 #4c6d86.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "giyu",
+    "name": "義勇",
+    "series": "鬼滅之刃",
+    "kind": "humanoid",
+    "features": [
+      "splitCoat",
+      "robe"
+    ],
+    "asset": "giyu.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 義勇 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: splitCoat, robe. Colors: #262937 #293240 #8c3949.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "shinobu",
+    "name": "忍",
+    "series": "鬼滅之刃",
+    "kind": "humanoid",
+    "features": [
+      "butterfly",
+      "haori",
+      "robe"
+    ],
+    "asset": "shinobu.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 忍 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: butterfly, haori, robe. Colors: #30243e #30303e #c5a4df.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "rengoku",
+    "name": "杏壽郎",
+    "series": "鬼滅之刃",
+    "kind": "humanoid",
+    "features": [
+      "flameHair",
+      "flameCape",
+      "robe"
+    ],
+    "asset": "rengoku.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 杏壽郎 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: flameHair, flameCape, robe. Colors: #f4ce4b #34303b #f8e9cc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "muichiro",
+    "name": "無一郎",
+    "series": "鬼滅之刃",
+    "kind": "humanoid",
+    "features": [
+      "ombre",
+      "robe"
+    ],
+    "asset": "muichiro.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 無一郎 (鬼滅之刃), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: ombre, robe. Colors: #2a333a #26363e #7bc9bc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "yuji",
+    "name": "虎杖",
+    "series": "咒術迴戰",
+    "kind": "humanoid",
+    "features": [
+      "hood",
+      "collar"
+    ],
+    "asset": "yuji.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 虎杖 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: hood, collar. Colors: #e4a0a6 #30384d #b83443.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "megumi",
+    "name": "伏黑",
+    "series": "咒術迴戰",
+    "kind": "humanoid",
+    "features": [
+      "collar"
+    ],
+    "asset": "megumi.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 伏黑 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: collar. Colors: #242630 #283347 #41445a.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "nobara",
+    "name": "釘崎",
+    "series": "咒術迴戰",
+    "kind": "humanoid",
+    "features": [
+      "collar",
+      "hammer"
+    ],
+    "asset": "nobara.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 釘崎 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: collar, hammer. Colors: #a56b43 #30394e #a98253.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "gojo",
+    "name": "五條悟",
+    "series": "咒術迴戰",
+    "kind": "humanoid",
+    "features": [
+      "blindfold",
+      "collar"
+    ],
+    "asset": "gojo.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 五條悟 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: blindfold, collar. Colors: #e9eff5 #252735 #313340.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "sukuna",
+    "name": "宿儺",
+    "series": "咒術迴戰",
+    "kind": "humanoid",
+    "features": [
+      "faceMarks",
+      "robe",
+      "sash"
+    ],
+    "asset": "sukuna.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 宿儺 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: faceMarks, robe, sash. Colors: #e6a0a6 #efe3d7 #3c3441.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "inumaki",
+    "name": "狗卷",
+    "series": "咒術迴戰",
+    "kind": "humanoid",
+    "features": [
+      "highCollar"
+    ],
+    "asset": "inumaki.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 狗卷 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: highCollar. Colors: #e9e3d4 #30364b #52516d.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "jjk-panda",
+    "name": "熊貓",
+    "series": "咒術迴戰",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "belly",
+      "pandaPatches",
+      "bearEars"
+    ],
+    "asset": "jjk-panda.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 熊貓 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, belly, pandaPatches, bearEars. Colors: #f4f2ef #f4f2ef #2d2e35.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "yuta",
+    "name": "乙骨",
+    "series": "咒術迴戰",
+    "kind": "humanoid",
+    "features": [
+      "collar",
+      "swords"
+    ],
+    "asset": "yuta.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 乙骨 (咒術迴戰), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: collar, swords. Colors: #28282f #efefed #29354a.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "anya",
+    "name": "安妮亞",
+    "series": "SPY×FAMILY",
+    "kind": "humanoid",
+    "features": [
+      "hairCones",
+      "skirt",
+      "collar",
+      "child"
+    ],
+    "asset": "anya.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 安妮亞 (SPY×FAMILY), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: hairCones, skirt, collar, child. Colors: #eea1b7 #282733 #d9b867.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "loid",
+    "name": "洛伊德",
+    "series": "SPY×FAMILY",
+    "kind": "humanoid",
+    "features": [
+      "tie",
+      "collar"
+    ],
+    "asset": "loid.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 洛伊德 (SPY×FAMILY), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: tie, collar. Colors: #e7c677 #637b66 #a43d47.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "yor",
+    "name": "約兒",
+    "series": "SPY×FAMILY",
+    "kind": "humanoid",
+    "features": [
+      "headbandGold",
+      "earring",
+      "skirt",
+      "gloves"
+    ],
+    "asset": "yor.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 約兒 (SPY×FAMILY), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: headbandGold, earring, skirt, gloves. Colors: #2c2833 #3c2730 #b93f53.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "bond",
+    "name": "彭德",
+    "series": "SPY×FAMILY",
+    "kind": "creature",
+    "features": [
+      "floppyEars",
+      "ruff",
+      "bowtie",
+      "quadruped"
+    ],
+    "asset": "bond.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 彭德 (SPY×FAMILY), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: floppyEars, ruff, bowtie, quadruped. Colors: #f5f1df #f5f1df #302c33.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "cc-sakura",
+    "name": "小櫻",
+    "series": "庫洛魔法使",
+    "kind": "humanoid",
+    "features": [
+      "idol",
+      "bow",
+      "staff",
+      "child"
+    ],
+    "asset": "cc-sakura.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小櫻 (庫洛魔法使), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: idol, bow, staff, child. Colors: #a76f47 #ee8fae #f9f3e8.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "syaoran",
+    "name": "小狼",
+    "series": "庫洛魔法使",
+    "kind": "humanoid",
+    "features": [
+      "robe",
+      "hat",
+      "child"
+    ],
+    "asset": "syaoran.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小狼 (庫洛魔法使), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: robe, hat, child. Colors: #80583d #3b9b65 #e1bf4e.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "tomoyo",
+    "name": "知世",
+    "series": "庫洛魔法使",
+    "kind": "humanoid",
+    "features": [
+      "skirt",
+      "collar",
+      "child"
+    ],
+    "asset": "tomoyo.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 知世 (庫洛魔法使), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: skirt, collar, child. Colors: #51425c #9a8fb5 #f4e9e9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "kero",
+    "name": "小可",
+    "series": "庫洛魔法使",
+    "kind": "creature",
+    "features": [
+      "bearEars",
+      "wings",
+      "longTail"
+    ],
+    "asset": "kero.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小可 (庫洛魔法使), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: bearEars, wings, longTail. Colors: #f5cc68 #f5cc68 #fff4d9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "yukito",
+    "name": "雪兔",
+    "series": "庫洛魔法使",
+    "kind": "humanoid",
+    "features": [
+      "roundglasses",
+      "collar"
+    ],
+    "asset": "yukito.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 雪兔 (庫洛魔法使), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundglasses, collar. Colors: #c7c4bf #e1ded8 #638b9b.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "touya",
+    "name": "桃矢",
+    "series": "庫洛魔法使",
+    "kind": "humanoid",
+    "features": [
+      "collar",
+      "tie"
+    ],
+    "asset": "touya.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 桃矢 (庫洛魔法使), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: collar, tie. Colors: #352d31 #414c61 #ece8df.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "usagi",
+    "name": "月野兔",
+    "series": "美少女戰士",
+    "kind": "humanoid",
+    "features": [
+      "sailor",
+      "moon",
+      "buns",
+      "bowRed"
+    ],
+    "asset": "usagi.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 月野兔 (美少女戰士), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: sailor, moon, buns, bowRed. Colors: #f7d36d #f9f6f0 #274d9a.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "ami",
+    "name": "水野亞美",
+    "series": "美少女戰士",
+    "kind": "humanoid",
+    "features": [
+      "sailor",
+      "tiara"
+    ],
+    "asset": "ami.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 水野亞美 (美少女戰士), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: sailor, tiara. Colors: #4594cb #f6f7f0 #4088cb.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "rei",
+    "name": "火野麗",
+    "series": "美少女戰士",
+    "kind": "humanoid",
+    "features": [
+      "sailor",
+      "tiara"
+    ],
+    "asset": "rei.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 火野麗 (美少女戰士), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: sailor, tiara. Colors: #352d49 #faf6f0 #cf4052.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "makoto",
+    "name": "木野真琴",
+    "series": "美少女戰士",
+    "kind": "humanoid",
+    "features": [
+      "sailor",
+      "tiara",
+      "earring"
+    ],
+    "asset": "makoto.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 木野真琴 (美少女戰士), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: sailor, tiara, earring. Colors: #9e674a #faf6ee #42936e.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "minako",
+    "name": "愛野美奈子",
+    "series": "美少女戰士",
+    "kind": "humanoid",
+    "features": [
+      "sailor",
+      "tiara",
+      "bowRed"
+    ],
+    "asset": "minako.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 愛野美奈子 (美少女戰士), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: sailor, tiara, bowRed. Colors: #f0ca60 #faf6f0 #e69736.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "shinchan",
+    "name": "小新",
+    "series": "蠟筆小新",
+    "kind": "humanoid",
+    "features": [
+      "child",
+      "thickBrows",
+      "shorts"
+    ],
+    "asset": "shinchan.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小新 (蠟筆小新), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: child, thickBrows, shorts. Colors: #29262a #e83d40 #f5d349.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "himawari",
+    "name": "小葵",
+    "series": "蠟筆小新",
+    "kind": "humanoid",
+    "features": [
+      "baby",
+      "curl"
+    ],
+    "asset": "himawari.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小葵 (蠟筆小新), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: baby, curl. Colors: #b97a38 #f7dd70 #fff1a8.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "shiro",
+    "name": "小白",
+    "series": "蠟筆小新",
+    "kind": "creature",
+    "features": [
+      "floppyEars",
+      "roundBody",
+      "ruff"
+    ],
+    "asset": "shiro.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小白 (蠟筆小新), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: floppyEars, roundBody, ruff. Colors: #f9f5ee #f9f5ee #dedbe0.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "kazama",
+    "name": "風間",
+    "series": "蠟筆小新",
+    "kind": "humanoid",
+    "features": [
+      "child",
+      "collar",
+      "shorts"
+    ],
+    "asset": "kazama.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 風間 (蠟筆小新), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: child, collar, shorts. Colors: #34353a #60bce1 #d9e5d0.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "nene",
+    "name": "妮妮",
+    "series": "蠟筆小新",
+    "kind": "humanoid",
+    "features": [
+      "child",
+      "skirt"
+    ],
+    "asset": "nene.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 妮妮 (蠟筆小新), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: child, skirt. Colors: #a75848 #e6a0c4 #f1d6e7.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "masao",
+    "name": "正男",
+    "series": "蠟筆小新",
+    "kind": "humanoid",
+    "features": [
+      "child",
+      "shorts"
+    ],
+    "asset": "masao.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 正男 (蠟筆小新), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: child, shorts. Colors: #f0c5a3 #7eb96d #f4d763.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "bochan",
+    "name": "阿呆",
+    "series": "蠟筆小新",
+    "kind": "humanoid",
+    "features": [
+      "child",
+      "shorts",
+      "runnyNose"
+    ],
+    "asset": "bochan.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 阿呆 (蠟筆小新), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: child, shorts, runnyNose. Colors: #28262c #e8bf45 #659c78.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "conan",
+    "name": "柯南",
+    "series": "名偵探柯南",
+    "kind": "humanoid",
+    "features": [
+      "child",
+      "roundglasses",
+      "bowtie",
+      "shorts"
+    ],
+    "asset": "conan.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 柯南 (名偵探柯南), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: child, roundglasses, bowtie, shorts. Colors: #51392d #3659a7 #e5ddc9.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "ran",
+    "name": "小蘭",
+    "series": "名偵探柯南",
+    "kind": "humanoid",
+    "features": [
+      "hairHorn",
+      "skirt",
+      "collar"
+    ],
+    "asset": "ran.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小蘭 (名偵探柯南), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: hairHorn, skirt, collar. Colors: #4e3630 #537cb0 #ebe6dc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "haibara",
+    "name": "灰原哀",
+    "series": "名偵探柯南",
+    "kind": "humanoid",
+    "features": [
+      "child",
+      "collar"
+    ],
+    "asset": "haibara.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 灰原哀 (名偵探柯南), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: child, collar. Colors: #ac734b #ba6379 #f1dfcc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "kaito",
+    "name": "怪盜基德",
+    "series": "名偵探柯南",
+    "kind": "humanoid",
+    "features": [
+      "topHat",
+      "monocle",
+      "cape",
+      "tie"
+    ],
+    "asset": "kaito.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 怪盜基德 (名偵探柯南), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: topHat, monocle, cape, tie. Colors: #3d2c2a #f4f2ee #497ab8.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "heiji",
+    "name": "服部平次",
+    "series": "名偵探柯南",
+    "kind": "humanoid",
+    "features": [
+      "cap",
+      "tanSkin",
+      "collar"
+    ],
+    "asset": "heiji.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 服部平次 (名偵探柯南), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: cap, tanSkin, collar. Colors: #2c2829 #4e746a #f0e3cb.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "amuro",
+    "name": "安室透",
+    "series": "名偵探柯南",
+    "kind": "humanoid",
+    "features": [
+      "tanSkin",
+      "collar",
+      "tie"
+    ],
+    "asset": "amuro.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 安室透 (名偵探柯南), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: tanSkin, collar, tie. Colors: #ebce8c #6f768c #e8d9c1.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "chiikawa",
+    "name": "吉伊卡哇",
+    "series": "吉伊卡哇",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "bearEars",
+      "blush"
+    ],
+    "asset": "chiikawa.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 吉伊卡哇 (吉伊卡哇), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, bearEars, blush. Colors: #faf7ef #faf7ef #f3b9c2.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "hachiware",
+    "name": "小八",
+    "series": "吉伊卡哇",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "catEars",
+      "capPatch",
+      "blush"
+    ],
+    "asset": "hachiware.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 小八 (吉伊卡哇), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, catEars, capPatch, blush. Colors: #faf7ee #faf7ee #73addc.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "usagi-chiikawa",
+    "name": "兔兔",
+    "series": "吉伊卡哇",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "longEars",
+      "blush"
+    ],
+    "asset": "usagi-chiikawa.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 兔兔 (吉伊卡哇), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, longEars, blush. Colors: #f6e3a8 #f6e3a8 #edb8a6.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "momonga",
+    "name": "飛鼠",
+    "series": "吉伊卡哇",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "catEars",
+      "bushTail",
+      "blush"
+    ],
+    "asset": "momonga.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 飛鼠 (吉伊卡哇), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, catEars, bushTail, blush. Colors: #f8f5ef #f8f5ef #b7a7df.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "kurimanju",
+    "name": "栗子饅頭",
+    "series": "吉伊卡哇",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "bearEars",
+      "capPatch"
+    ],
+    "asset": "kurimanju.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 栗子饅頭 (吉伊卡哇), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, bearEars, capPatch. Colors: #f2ddb2 #f2ddb2 #896044.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "shisa",
+    "name": "獅薩",
+    "series": "吉伊卡哇",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "bearEars",
+      "mane",
+      "bushTail"
+    ],
+    "asset": "shisa.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 獅薩 (吉伊卡哇), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, bearEars, mane, bushTail. Colors: #f1a867 #f1a867 #e9ca82.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "hello-kitty",
+    "name": "Hello Kitty",
+    "series": "三麗鷗",
+    "kind": "creature",
+    "features": [
+      "catEars",
+      "earBow",
+      "whiskers",
+      "noMouth",
+      "overalls"
+    ],
+    "asset": "hello-kitty.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of Hello Kitty (三麗鷗), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: catEars, earBow, whiskers, noMouth, overalls. Colors: #faf8f1 #487fb9 #e64e64.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "kuromi",
+    "name": "酷洛米",
+    "series": "三麗鷗",
+    "kind": "creature",
+    "features": [
+      "jester",
+      "skull",
+      "devilTail"
+    ],
+    "asset": "kuromi.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 酷洛米 (三麗鷗), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: jester, skull, devilTail. Colors: #f7f3ee #292634 #ea93b8.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "my-melody",
+    "name": "美樂蒂",
+    "series": "三麗鷗",
+    "kind": "creature",
+    "features": [
+      "hood",
+      "longEars",
+      "earBow",
+      "noMouth"
+    ],
+    "asset": "my-melody.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 美樂蒂 (三麗鷗), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: hood, longEars, earBow, noMouth. Colors: #f9f5ed #e98ba8 #f9dfdf.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "cinnamoroll",
+    "name": "大耳狗",
+    "series": "三麗鷗",
+    "kind": "creature",
+    "features": [
+      "wideEars",
+      "swirlTail",
+      "blush"
+    ],
+    "asset": "cinnamoroll.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 大耳狗 (三麗鷗), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: wideEars, swirlTail, blush. Colors: #faf8f1 #faf8f1 #83c6eb.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "pompompurin",
+    "name": "布丁狗",
+    "series": "三麗鷗",
+    "kind": "creature",
+    "features": [
+      "floppyEars",
+      "roundBody",
+      "beret"
+    ],
+    "asset": "pompompurin.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 布丁狗 (三麗鷗), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: floppyEars, roundBody, beret. Colors: #f7df89 #f7df89 #936344.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "pochacco",
+    "name": "帕恰狗",
+    "series": "三麗鷗",
+    "kind": "creature",
+    "features": [
+      "floppyEars",
+      "blackEars",
+      "tuft",
+      "shirt"
+    ],
+    "asset": "pochacco.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 帕恰狗 (三麗鷗), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: floppyEars, blackEars, tuft, shirt. Colors: #faf8f2 #faf8f2 #28292e.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "agumon",
+    "name": "亞古獸",
+    "series": "數碼寶貝",
+    "kind": "creature",
+    "features": [
+      "lizard",
+      "bigJaw",
+      "claws",
+      "longTail"
+    ],
+    "asset": "agumon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 亞古獸 (數碼寶貝), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: lizard, bigJaw, claws, longTail. Colors: #efae47 #efae47 #f6e0bb.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "gabumon",
+    "name": "加布獸",
+    "series": "數碼寶貝",
+    "kind": "creature",
+    "features": [
+      "lizard",
+      "furHood",
+      "horn",
+      "blueStripes",
+      "longTail"
+    ],
+    "asset": "gabumon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 加布獸 (數碼寶貝), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: lizard, furHood, horn, blueStripes, longTail. Colors: #eacb72 #eacb72 #73a2db.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "patamon",
+    "name": "巴達獸",
+    "series": "數碼寶貝",
+    "kind": "creature",
+    "features": [
+      "roundBody",
+      "batEars",
+      "belly"
+    ],
+    "asset": "patamon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 巴達獸 (數碼寶貝), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: roundBody, batEars, belly. Colors: #f5b46a #f5b46a #f8ead4.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "gatomon",
+    "name": "迪路獸",
+    "series": "數碼寶貝",
+    "kind": "creature",
+    "features": [
+      "catEars",
+      "gloves",
+      "tailRing",
+      "longTail"
+    ],
+    "asset": "gatomon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 迪路獸 (數碼寶貝), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: catEars, gloves, tailRing, longTail. Colors: #faf6ed #faf6ed #9a77b0.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "biyomon",
+    "name": "比丘獸",
+    "series": "數碼寶貝",
+    "kind": "creature",
+    "features": [
+      "bird",
+      "tuft",
+      "wingArms",
+      "blueTips"
+    ],
+    "asset": "biyomon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 比丘獸 (數碼寶貝), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: bird, tuft, wingArms, blueTips. Colors: #f099b6 #f099b6 #e6ad55.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  },
+  {
+    "id": "tentomon",
+    "name": "甲蟲獸",
+    "series": "數碼寶貝",
+    "kind": "creature",
+    "features": [
+      "beetle",
+      "horn",
+      "greenEyes",
+      "shellWings"
+    ],
+    "asset": "tentomon.glb",
+    "status": "missing",
+    "prompt": "Create a production-ready full-body 3D character model of 甲蟲獸 (數碼寶貝), faithful recognizable silhouette and costume, anime cel-shaded textured mesh, original proportions, clean geometry, neutral rigging pose, no background, no pedestal. Distinctive features: beetle, horn, greenEyes, shellWings. Colors: #ca514a #ca514a #e4cfad.  Rig appropriate to anatomy; export self-contained GLB. Human review required."
+  }
+]

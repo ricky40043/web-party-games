@@ -17,6 +17,7 @@ let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:
 let observer:ResizeObserver|undefined, frame=0, previous=0, drag=-1, lastX=0, angle=.35, portraitCaptured=false
 type Actor={character:PartyCharacter; key:string; portal:THREE.Group; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
 const actors=new Map<string,Actor>()
+const modelQuality=ref<'fallback'|'loading'|'glb'>('fallback')
 
 function dispose(root:THREE.Object3D){
   const materials=new Set<THREE.Material>(), geometries=new Set<THREE.BufferGeometry>(), textures=new Set<THREE.Texture>()
@@ -74,7 +75,7 @@ function syncActor(p:RosterPlayer,i:number){
   if(!a||a.key!==key){if(a)removeActor(p.id,a);a=createActor(p,key,i);actors.set(p.id,a)}
   return a
 }
-function removeActor(id:string,a:Actor){dispose(a.character.root);dispose(a.portal);dispose(a.dust);dispose(a.ready);actors.delete(id)}
+function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);dispose(a.portal);dispose(a.dust);dispose(a.ready);actors.delete(id)}
 function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const c=a.character
   const skip=reduce.value || room.resumedPlayer===p.id
@@ -116,7 +117,8 @@ function loop(t:number){
   const dt=previous?Math.min(.06,(t-previous)/1000):.033;previous=t
   if(props.preview){
     const id=props.preview, a=syncActor({id:'preview',name:CHARACTERS[id]?.label??id,avatar:'',character:id,color:'blue',hex:'#3a86ff',emoji:characterEmoji(id)},0)
-    a.character.setFacing(angle);a.character.setAnimation('idle');if(!reduce.value)a.character.update(dt)
+    a.character.setFacing(angle);a.character.setAnimation('idle');a.character.update(reduce.value?0:dt)
+    if(modelQuality.value!==a.character.modelQuality){modelQuality.value=a.character.modelQuality;portraitCaptured=false}
   }else{
     const ids=new Set(players.value.map(p=>p.id))
     for(const [id,a] of actors)if(!ids.has(id))removeActor(id,a)
@@ -161,6 +163,7 @@ onBeforeUnmount(()=>{
   <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="preview?'touch-none':''" :data-testid="preview?'preview-scene':'lobby-scene'" :data-renderer="fallback?'fallback':'webgl'"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up">
     <div ref="mount" class="absolute inset-0" :class="fallback?'invisible':''" />
+    <div v-if="preview&&!fallback" class="pointer-events-none absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-xs" data-testid="character-model-quality">{{modelQuality==='glb'?'高品質模型':modelQuality==='loading'?'模型載入中…':'原始備援造型・高品質素材未就緒'}}</div>
     <div v-if="fallback&&preview" class="absolute inset-0 grid place-items-center" data-testid="preview-fallback">
       <img v-if="cached" :src="cached" :alt="CHARACTERS[preview]?.label" class="h-full w-full object-contain" />
       <div v-else class="text-center"><div class="text-7xl">{{characterEmoji(preview)}}</div><p>{{CHARACTERS[preview]?.label}}</p><p class="text-xs text-white/60">3D 不可用，顯示角色備援圖示</p></div>
