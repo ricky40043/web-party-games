@@ -122,7 +122,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
     </div>
     <Teleport to="body">
       <dialog v-if="pending" ref="dialog" aria-label="角色詳細預覽" data-testid="character-preview"
-        class="preview-shell" @cancel.prevent="closePreview" @keydown.left.prevent="!absorbing && advance(-1)" @keydown.right.prevent="!absorbing && advance(1)">
+        class="preview-shell" :class="{ 'portal-shell': absorbing }" @cancel.prevent="closePreview" @keydown.left.prevent="!absorbing && advance(-1)" @keydown.right.prevent="!absorbing && advance(1)">
         <section v-if="absorbing" class="portal-in" data-testid="portal-in" :data-character="pending" aria-label="角色穿越漩渦">
           <div class="portal-css" />
           <video v-if="mediaAllowed" class="portal-video" :class="{ visible: videoReady }"
@@ -181,6 +181,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
 .preview-arrow.next { right:.45rem; }
 .preview-tip { color:#d8cdee; text-align:center; font-size:.73rem; }
 .preview-arrow:focus-visible, .series-card:focus-visible { outline:2px solid #ffce72; outline-offset:-2px; }
+ .portal-shell { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; border:0; border-radius:0; overflow:hidden; }
  .portal-in { position:fixed; inset:0; overflow:hidden; background:#110b28; }
 .portal-css,.portal-video { position:absolute; inset:0; width:100%; height:100%; }
 .portal-css { background:repeating-conic-gradient(from 0deg,#110b28 0deg,#682bd0 24deg,#50d9ff 40deg,#110b28 72deg); mask-image:radial-gradient(circle,#000 15%,#0009 55%,transparent 90%); animation:portal-spin 2s linear infinite; }
