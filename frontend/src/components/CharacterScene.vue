@@ -145,8 +145,9 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const entering=!skip&&q.entryEnd>now&&q.entryEnd>q.entryAt
   const progress=entering?Math.max(0,Math.min(1,(now-q.entryAt)/(q.entryEnd-q.entryAt))):1
   const fall=Math.max(0,Math.min(1,(progress-.12)/.64))
-  const height=entering?6.4*(1-fall*fall):0
-  const scale=entering?THREE.MathUtils.lerp(.35,1,THREE.MathUtils.smoothstep(progress,.08,.27)):1
+  const height=entering?4.6*(1-fall*fall):0
+  const scale=entering?THREE.MathUtils.lerp(.02,1,THREE.MathUtils.smoothstep(progress,.08,.27)):1
+  c.root.visible=!entering||progress>=.08
   if(a.first||entering){c.root.position.set(q.x,height,q.z);a.first=false}
   else{c.root.position.x=THREE.MathUtils.lerp(c.root.position.x,q.x,Math.min(1,dt*16));c.root.position.z=THREE.MathUtils.lerp(c.root.position.z,q.z,Math.min(1,dt*16));c.root.position.y=0}
   c.root.scale.setScalar(scale)
@@ -162,7 +163,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
       a.portal.quaternion.copy(camera.quaternion)
       a.portal.scale.setScalar(.86+Math.sin(Math.min(1,progress/.68)*Math.PI)*.30)
       const phase=a.portal.material.uniforms.uPhase, opacity=a.portal.material.uniforms.uOpacity
-      phase.value=progress*32
+      phase.value=-progress*32
       opacity.value=THREE.MathUtils.smoothstep(progress,0,.09)*(1-THREE.MathUtils.smoothstep(progress,.48,.68))
     }
   }
