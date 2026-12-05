@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import type { RosterPlayer } from '../types'
+import { ANIME_BY_ID } from '@/anime-characters'
+import { buildAnimeRig } from './anime-rig'
 
 export type CharacterAnim =
   | 'idle'
@@ -102,6 +104,21 @@ export class PartyCharacter {
     readonly player: RosterPlayer,
     index = 0,
   ) {
+    const anime = ANIME_BY_ID.get(player.character)
+    if (anime) {
+      this.jerseyMat = toonMat(new THREE.Color(anime.outfit).getHex())
+      buildAnimeRig(anime, {
+        body: this.bodyPivot, head: this.headPivot, leftArm: this.leftArmPivot, rightArm: this.rightArmPivot,
+        leftLeg: this.leftLegPivot, rightLeg: this.rightLegPivot, tail: this.tailPivot,
+      }, this.jerseyMat, player.hex)
+      this.root.add(this.bodyPivot)
+      this.bodyPivot.rotation.y = Math.PI / 2
+      addCastShadow(this.bodyPivot)
+      this.labelSprite = createNameplate(player.name, player.hex, index + 1)
+      this.labelSprite.position.set(0, 2.75, 0)
+      this.root.add(this.labelSprite)
+      return
+    }
     const species = SPECIES_MAP[player.character] ?? SPECIES_MAP[FALLBACK_KEYS[index % FALLBACK_KEYS.length]]
     const furMat = toonMat(species.fur, 0.62)
     const accentMat = toonMat(species.accent, 0.55)

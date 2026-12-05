@@ -71,8 +71,9 @@ export class ConductorLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    measuredBeats?: number[],
   ) {
-    this.beats = beatSchedule(duration)
+    this.beats = measuredBeats ?? beatSchedule(duration)
     ids.forEach((id) =>
       this.musicians.set(id, { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, ok: 0, misses: 0, hit: new Set(), next: 0, last: null, lastAt: -9 }),
     )

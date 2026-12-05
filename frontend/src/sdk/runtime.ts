@@ -1,3 +1,4 @@
+import { RhythmMusic } from './rhythm-music'
 import { SynthAudio } from './audio'
 import { serverClock } from './clock'
 import { inputLatency } from './latency'
@@ -50,6 +51,8 @@ export class GameRuntime {
   private schedSeq = 0
   private audio: SynthAudio
   private readonly timeScale: number
+  private musicEpoch = 0
+  private musicStarting = false
   private elapsed = 0
   private lastFrame = 0
   private loopId = 0
@@ -91,10 +94,11 @@ export class GameRuntime {
         // 玩家時間經過時鐘校正；偏離伺服器收到時間超過 1 秒或在未來，代表時鐘不可信
         const t = input.timestamp
         const trusted = !Number.isFinite(t) || t > input.serverTs + 50 || input.serverTs - t > 1000 ? input.serverTs : t
-        return logicalTimestamp(trusted)
+        const wall = logicalTimestamp(trusted)
+        return self.ctx.music && self.started ? self.musicEpoch + self.ctx.music.position()*1000 - (logicalTimestamp(serverClock.now())-wall) : wall
       },
-      now: () => logicalTimestamp(serverClock.now()),
-      gameTime: () => self.elapsed,
+      now: () => self.ctx.music && self.started ? self.musicEpoch + self.ctx.music.position()*1000 : logicalTimestamp(serverClock.now()),
+      gameTime: () => self.ctx.music && self.started ? self.ctx.music.position() : self.elapsed,
       createCanvas: () => self.createCanvas(),
       sendToPlayers: (state, targets) => opts.sendToPlayers(state, targets),
       after: (sec, fn) => {
@@ -153,6 +157,9 @@ export class GameRuntime {
   }
 
   async init() {
+    const music=await RhythmMusic.load(this.ctx.gameId,this.ctx.roundId,this.ctx.duration,this.timeScale,this.ctx.options?.musicTrack)
+    if(this.destroyed){music?.close();return}
+    this.ctx.music=music
     this.game = this.opts.game.create(this.ctx)
     await this.game.initialize()
     if (this.game.loadAssets) await this.game.loadAssets()
@@ -170,7 +177,22 @@ export class GameRuntime {
       this.wantStart = true
       return
     }
+    if(this.ctx.music){
+      if(this.musicStarting)return
+      this.musicStarting=true
+      void this.ctx.music.unlock(this.opts.stage).then(ok=>{
+        this.musicStarting=false
+        if(ok&&!this.destroyed&&!this.started)this.startReady()
+      })
+      return
+    }
+    this.startReady()
+  }
+
+  private startReady(){
+    this.musicEpoch=this.ctx.now()
     this.started = true
+    this.ctx.music?.start()
     this.game.start()
     this.lastFrame = 0
     this.loop()
@@ -190,7 +212,7 @@ export class GameRuntime {
   step(dt: number) {
     if (this.destroyed || this.paused || !this.started) return
     dt = logicalSeconds(dt, this.timeScale)
-    this.elapsed += dt
+    this.elapsed = this.ctx.music ? this.ctx.music.position() : this.elapsed + dt
     if (this.scheduled.length) {
       const due = this.scheduled.filter((s) => s.at <= this.elapsed)
       if (due.length) {
@@ -208,6 +230,7 @@ export class GameRuntime {
     if (!result && !this.ended) return
     if (!result) return
     this.resultSent = true
+    this.ctx.music?.stop()
     this.opts.onResult(result)
   }
 
@@ -232,6 +255,7 @@ export class GameRuntime {
   pause() {
     if (this.paused || this.destroyed) return
     this.paused = true
+    this.ctx.music?.pause()
     this.game?.pause()
   }
 
@@ -240,6 +264,7 @@ export class GameRuntime {
     this.paused = false
     this.lastFrame = 0
     this.game?.resume()
+    if(this.started)this.ctx.music?.resume()
   }
 
   get isStarted() {
@@ -273,6 +298,7 @@ export class GameRuntime {
     this.intervals.clear()
     this.listeners = []
     this.scheduled = []
+    this.ctx.music?.close()
     this.audio.close()
     this.opts.stage.replaceChildren()
   }

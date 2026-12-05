@@ -137,7 +137,7 @@ export abstract class ExpansionRound implements MiniGame {
   }
   start() {
     this.started=true;this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
-    this.ctx.audio.go();this.ctx.audio.startBgm(138);this.ctx.sendToPlayers({prompt:this.hint,locked:false});this.begin()
+    this.ctx.audio.go();if(!this.ctx.music)this.ctx.audio.startBgm(138);this.ctx.sendToPlayers({prompt:this.hint,locked:false});this.begin()
   }
   onPlayerInput(input:PlayerInput) {
     if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.chars.has(input.playerId))this.play(input)
@@ -150,7 +150,7 @@ export abstract class ExpansionRound implements MiniGame {
       if(this.isOver()){
         this.result={scores:this.scores(),details:this.details(),teams:this.teams()}
         this.endedAt=now
-        this.ctx.audio.stopBgm();this.ctx.audio.finish()
+        this.ctx.music?.stop();this.ctx.audio.stopBgm();this.ctx.audio.finish()
         this.ctx.sendToPlayers({prompt:'回合結束！',locked:true})
       }
     }

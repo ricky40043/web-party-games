@@ -10,6 +10,7 @@ import type { ControllerState,GameResult,ResolvedGame,RosterPlayer } from '@/sdk
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
 import Joystick from '@/controllers/Joystick.vue'
 import GameCover from './GameCover.vue'
+import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 import PhoneVisualPanel from '@/controllers/PhoneVisualPanel.vue'
 
 const props=withDefaults(defineProps<{embedded?:boolean;initialGame?:string;hostName?:string}>(),{embedded:false,hostName:'你'})
@@ -20,6 +21,7 @@ const query=ref(''),category=ref('')
 const filtered=computed(()=>playableGames.filter(g=>(!category.value||g.category===category.value)&&(!query.value.trim()||[g.name,g.gameId,String(g.number).padStart(3,'0'),g.mechanic].some(s=>s.toLowerCase().includes(query.value.trim().toLowerCase())))))
 const meta=computed(()=>playableGames.find(g=>g.gameId===chosen.value))
 const requested=ref(meta.value?.minPlayers??2)
+const character=ref('bunny')
 const counts=computed(()=>meta.value?Array.from(new Set([meta.value.minPlayers,2,4,6,8,meta.value.maxPlayers].filter(n=>n>=meta.value!.minPlayers&&n<=meta.value!.maxPlayers))).sort((a,b)=>a-b):[])
 const count=computed(()=>meta.value?practiceRoster(meta.value,requested.value).length:0)
 watch(counts,values=>{if(values.length&&!values.includes(requested.value))requested.value=values[0]})
@@ -80,7 +82,7 @@ async function start(){
  try{
   const def=await loadGame(id)
   if(disposed||token!==generation)return
-  game.value=def;roster.value=practiceRoster(def.meta,requested.value,props.hostName||'你')
+  game.value=def;roster.value=practiceRoster(def.meta,requested.value,props.hostName||'你',character.value)
   activeId.value=roster.value[0].id;states.value={}
   await nextTick()
   if(disposed||token!==generation||!stage.value)return
@@ -214,6 +216,14 @@ onBeforeUnmount(()=>{
    </div>
    <div class="shrink-0 rounded-xl bg-white/10 p-3">
     <div class="font-bold">{{meta?.name}}</div><p class="text-sm text-white/70">{{meta?.mechanic}}</p>
+    <div class="mt-2 flex items-center gap-2">
+     <label for="practice-character" class="shrink-0 text-sm">我的角色</label>
+     <select id="practice-character" v-model="character" data-testid="practice-character" class="field min-w-0 flex-1">
+      <optgroup v-for="series in CHARACTER_GROUPS" :key="series" :label="series">
+       <option v-for="[id,c] in Object.entries(CHARACTERS).filter(([id])=>characterGroup(id)===series)" :key="id" :value="id">{{c.emoji}} {{c.label}}</option>
+      </optgroup>
+     </select>
+    </div>
     <div class="mt-2 flex flex-wrap items-center gap-2">
      <span class="text-sm">場內人數（含自己）</span>
      <button v-for="n in counts" :key="n" :data-testid="'practice-count-'+n" class="rounded-lg border px-3 py-2" :class="requested===n?'border-party-300 bg-party-400 text-black':'border-white/30'" @click="requested=n">{{n}} 人</button>

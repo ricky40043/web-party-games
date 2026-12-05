@@ -38,7 +38,7 @@
 
 | 方向 | type | data | 權限／條件 |
 |---|---|---|---|
-| C→S | `START_MATCH` | `{ force? }` | 房主；≥2 名連線玩家；非 `force` 時需全員 Ready |
+| C→S | `START_MATCH` | `{ force?, soloMobile? }` | 房主；≥2 名連線玩家；`soloMobile: true` 時允許 1 名手機玩家；非 `force` 時需全員 Ready |
 | S→C | `MATCH_STARTED` | `{ snapshot }` | 進入第一款的 `instructions` |
 | C→S | `ROUND_BEGIN` | `{ practice }` | 房主；`instructions` 階段 |
 | S→C | `ROUND_COUNTDOWN` | `{ round, startsAt }` | `startsAt` 為伺服器時間（ms），3 秒後 |
@@ -55,6 +55,8 @@
 | C→S | `REMATCH` | `{}` | 房主；同一批玩家、同一份清單重新開打 |
 
 `round` 物件：`{ roundId, gameId, index, total, practice, phase, roster: playerId[], startsAt, endsAt, pausedAt }`。
+
+手機單人模式在回合開始時若只有一名連線玩家，伺服器補入 `idle-opponent` 作為無操作對手。此 ID 不屬於房間玩家、無連線及輸入憑證，也不列入累計排行榜；若有第二名真人加入，下個回合使用真人名單。0 名玩家時使用前端既有本機試玩，不發送 `START_MATCH`。
 
 ## 4. 遊戲輸入（玩家 → 伺服器 → 只給房主）
 

@@ -332,6 +332,61 @@ func TestStartRequiresReadyAndPlayers(t *testing.T) {
 	}
 }
 
+func TestSoloMobileIdleOpponent(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	h.send("START_MATCH", map[string]any{"soloMobile": true, "force": true})
+	if d := h.expect("ERROR"); d["code"] != "NOT_ENOUGH_PLAYERS" {
+		t.Fatal(d)
+	}
+	a := e.player(t, h.roomID)
+	h.send("UPDATE_SETTINGS", map[string]any{"selectionMode": "custom", "playlist": []string{"g-a"}})
+	h.expect("ROOM_UPDATED")
+	h.send("START_MATCH", map[string]any{"soloMobile": true})
+	if d := h.expect("ERROR"); d["code"] != "NOT_ALL_READY" {
+		t.Fatal(d)
+	}
+	h.send("START_MATCH", map[string]any{"soloMobile": true, "force": true})
+	h.expect("MATCH_STARTED")
+
+	h.send("ROUND_BEGIN", map[string]any{"practice": true})
+	practice := snapshotRound(h.expect("ROUND_COUNTDOWN"))
+	roster := practice["roster"].([]any)
+	if len(roster) != 2 || roster[0] != a.playerID || roster[1] != idleOpponentID {
+		t.Fatalf("手機試玩名單錯誤: %v", roster)
+	}
+	h.expect("ROUND_PLAYING")
+	h.send("ROUND_RESULT", map[string]any{"roundId": practice["roundId"], "scores": map[string]float64{a.playerID: 3, idleOpponentID: 0}})
+	h.expect("ROUND_SETTLED")
+
+	rid, gid := beginRound(t, h)
+	a.send("GAME_INPUT", map[string]any{"gameId": gid, "roundId": rid, "sequenceNumber": 1, "inputType": "press", "inputData": map[string]any{}, "playerId": idleOpponentID})
+	if d := h.expect("PLAYER_INPUT"); d["playerId"] != a.playerID {
+		t.Fatalf("不得偽造對手輸入: %v", d)
+	}
+	h.send("GAME_INPUT", map[string]any{"gameId": gid, "roundId": rid, "sequenceNumber": 2, "inputType": "press", "inputData": map[string]any{}})
+	h.none("PLAYER_INPUT", 100*time.Millisecond)
+	h.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": map[string]float64{a.playerID: 5, idleOpponentID: 0}})
+	d := h.expect("ROUND_SETTLED")
+	s := d["snapshot"].(map[string]any)
+	if len(s["players"].([]any)) != 1 || len(s["match"].(map[string]any)["standings"].([]any)) != 1 {
+		t.Fatalf("虛擬對手不可佔用房間或排行榜: %v", s)
+	}
+	h.send("NEXT_ROUND", nil)
+	h.expect("MATCH_FINISHED")
+	h.send("REMATCH", nil)
+	h.expect("MATCH_STARTED")
+
+	// 第二個真人在回合開始前加入，下一回合不再補虛擬對手。
+	b := e.player(t, h.roomID)
+	h.send("ROUND_BEGIN", map[string]any{"practice": false})
+	rd := snapshotRound(h.expect("ROUND_COUNTDOWN"))
+	roster = rd["roster"].([]any)
+	if len(roster) != 2 || roster[0] != a.playerID || roster[1] != b.playerID {
+		t.Fatalf("第二支手機加入後應使用真人名單: %v", roster)
+	}
+}
+
 func TestRoomIsolation(t *testing.T) {
 	e := newEnv(t)
 	h1, h2 := e.host(t), e.host(t)
@@ -680,5 +735,27 @@ func TestBetaGameCanStartOnProduction(t *testing.T) {
 	_, gameID := startRound(t, h, []*tc{a, b}, []string{"g-todo", "g-beta"})
 	if gameID != "g-beta" {
 		t.Fatalf("自選測試版應可直接開始，實際 %s", gameID)
+	}
+}
+
+func TestJoinSelectedCharacter(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	p := e.dial(t)
+	p.send("JOIN_ROOM", map[string]any{"roomId": h.roomID, "character": "fox"})
+	d := p.expect("JOIN_SUCCESS")
+	check := func(data map[string]any) {
+		t.Helper()
+		players := data["snapshot"].(map[string]any)["players"].([]any)
+		if len(players) != 1 || players[0].(map[string]any)["character"] != "fox" {
+			t.Fatalf("玩家和房主快照應包含選取角色: %v", players)
+		}
+	}
+	check(d)
+	check(h.expect("ROOM_UPDATED"))
+	bad := e.dial(t)
+	bad.send("JOIN_ROOM", map[string]any{"roomId": h.roomID, "character": "invalid"})
+	if d := bad.expect("ERROR"); d["code"] != "BAD_PAYLOAD" {
+		t.Fatalf("無效角色應回傳錯誤: %v", d)
 	}
 }

@@ -48,7 +48,7 @@ class Conductor implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new ConductorLogic(ids, this.ctx.duration)
+    this.logic = new ConductorLogic(ids, this.ctx.duration, this.ctx.music?.beats.filter(t=>t>=1&&t<=this.ctx.duration-.3))
 
     // 1. 建立 Three.js 金色音樂廳 3D 引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -114,7 +114,7 @@ class Conductor implements MiniGame {
     if (this.podiumStartAt !== null) return
     // 換算成遊戲時間：現在的遊戲時間減掉「輸入發生到現在」經過的時間，抵消網路延遲
     const ago = Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000)
-    const hit = this.logic.swing(input.playerId, this.now - ago, this.now)
+    const hit = this.logic.swing(input.playerId, this.ctx.music ? this.ctx.gameTime()-ago : this.now - ago, this.ctx.music ? this.ctx.gameTime() : this.now)
     if (!hit) return
 
     if (hit.grade === 'perfect') {
@@ -173,7 +173,7 @@ class Conductor implements MiniGame {
       // 節拍器：每拍一聲，每 4 拍的第一拍重音
       while (this.nextBeat < beats.length && beats[this.nextBeat] <= now) {
         const accent = this.nextBeat % 4 === 0
-        if (now - beats[this.nextBeat] < 0.1) {
+        if (!this.ctx.music && now - beats[this.nextBeat] < 0.1) {
           this.ctx.audio.beep(accent ? 1320 : 880, 0.07, 'sine', accent ? 0.12 : 0.08)
         }
         this.lastBeatAt = beats[this.nextBeat]
@@ -234,6 +234,7 @@ class Conductor implements MiniGame {
   private enterPodium(now: number) {
     this.podiumStartAt = now
     this.ctx.audio.stopBgm()
+    this.ctx.music?.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 演奏會圓滿落幕！頒獎典禮！', locked: true })
 
@@ -327,7 +328,7 @@ class Conductor implements MiniGame {
       }
       draw.text(g, `${b + 1}`, bx, by + 1, 18, active ? '#1e1136' : 'rgba(255,255,255,0.65)')
     }
-    const bpm = Math.round(bpmAt(this.now, this.ctx.duration))
+    const bpm = Math.round(this.ctx.music?.bpm??bpmAt(this.now, this.ctx.duration))
     draw.text(g, `♩ = ${bpm}`, 360, 56, 30, '#fde047')
 
     // 右上樂團和諧度條

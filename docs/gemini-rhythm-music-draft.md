@@ -1,0 +1,7 @@
+# Gemini rhythm integration — DRAFT, not merge-ready
+
+Twenty original A01–D05 files were decoded locally at 40.000 s each. The generated catalog is based on audio, not requested BPM. The original MP3 binaries and generated catalog must be extracted into `frontend/public/media/music/` from the separately supplied asset bundle; they are NOT in this branch because the binary upload bridge is unavailable. Without assets, the original soundtrack remains active.
+
+This draft changes all ten target games: shared deterministic per-round track selection; host audio timeline; timestamp projection for phone inputs; pause/resume; beat-aligned 45 s extension; 020 quiet background only. A manual song picker is not implemented (runtime accepts a numeric musicTrack option). 034 originally accelerates 90–120 BPM; this draft follows measured tempo while keeping scoring windows, and the difficulty progression needs review. The audio-clock output latency, autoplay, pause/restart, 45s seam audibility, and multiplayer behaviour require actual browser/device verification before merge.
+
+Asset import: extract the separately provided bundle at repo root. Run `python scripts/music/test_catalog.py`. Rebuild with `python scripts/music/analyze_music.py frontend/public/media/music frontend/public/media/music/catalog.json`. Requires ffmpeg, numpy, scipy. Inspect flagged beat indices and phase alternatives. No release or main merge is authorized.

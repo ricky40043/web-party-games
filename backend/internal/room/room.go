@@ -22,13 +22,33 @@ const (
 // Colors 玩家顏色（8 色，房內不可重複）
 var Colors = []string{"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 
-// Characters 原創角色（前端依 id 畫出對應造型，名稱與前端 players.ts 一致）
-var Characters = []string{"bunny", "bear", "cat", "frog", "fox", "penguin", "panda", "chick", "otter", "dino", "owl", "pig"}
+// Characters 角色 ID（原創動物與動漫造型，與前端角色庫一致）
+var Characters = []string{"bunny", "bear", "cat", "frog", "fox", "penguin", "panda", "chick", "otter", "dino", "owl", "pig", "naruto", "sasuke", "sakura", "kakashi", "itachi", "gaara", "hinata", "jiraiya", "ichigo", "rukia", "renji", "byakuya", "hitsugaya", "aizen", "orihime", "kenpachi", "frieren", "fern", "stark", "himmel", "heiter", "eisen", "rimuru", "milim", "benimaru", "shuna", "shion", "soei", "diablo", "veldora", "eren", "mikasa", "armin", "levi", "hange", "erwin", "lucia", "hanon", "lina", "karen", "noel", "coco", "sara", "seira", "doraemon", "nobita", "shizuka", "gian", "suneo", "dorami", "pikachu", "charmander", "squirtle", "bulbasaur", "eevee", "snorlax", "psyduck", "gengar", "luffy", "zoro", "nami", "sanji", "chopper", "robin", "usopp", "brook", "goku", "vegeta", "gohan", "piccolo", "krillin", "trunks", "buu", "frieza", "tanjiro", "nezuko", "zenitsu", "inosuke", "giyu", "shinobu", "rengoku", "muichiro", "yuji", "megumi", "nobara", "gojo", "sukuna", "inumaki", "jjk-panda", "yuta", "anya", "loid", "yor", "bond", "cc-sakura", "syaoran", "tomoyo", "kero", "yukito", "touya", "usagi", "ami", "rei", "makoto", "minako", "shinchan", "himawari", "shiro", "kazama", "nene", "masao", "bochan", "conan", "ran", "haibara", "kaito", "heiji", "amuro", "chiikawa", "hachiware", "usagi-chiikawa", "momonga", "kurimanju", "shisa", "hello-kitty", "kuromi", "my-melody", "cinnamoroll", "pompompurin", "pochacco", "agumon", "gabumon", "patamon", "gatomon", "biyomon", "tentomon"}
 
 // CharacterNames 自動暱稱用的角色名稱
 var CharacterNames = map[string]string{
 	"bunny": "跳跳兔", "bear": "大熊", "cat": "喵喵", "frog": "呱呱", "fox": "小狐", "penguin": "企鵝",
 	"panda": "圓仔", "chick": "小雞", "otter": "水獺", "dino": "小恐龍", "owl": "貓頭鷹", "pig": "小豬",
+	"naruto": "鳴人", "sasuke": "佐助", "sakura": "小櫻", "kakashi": "卡卡西", "itachi": "鼬", "gaara": "我愛羅", "hinata": "雛田", "jiraiya": "自來也",
+	"ichigo": "一護", "rukia": "露琪亞", "renji": "戀次", "byakuya": "白哉", "hitsugaya": "冬獅郎", "aizen": "藍染", "orihime": "織姬", "kenpachi": "劍八",
+	"frieren": "芙莉蓮", "fern": "費倫", "stark": "修塔爾克", "himmel": "欣梅爾", "heiter": "海塔", "eisen": "艾冉",
+	"rimuru": "利姆路", "milim": "蜜莉姆", "benimaru": "紅丸", "shuna": "朱菜", "shion": "紫苑", "soei": "蒼影", "diablo": "迪亞布羅", "veldora": "維爾德拉",
+	"eren": "艾連", "mikasa": "米卡莎", "armin": "阿爾敏", "levi": "里維", "hange": "漢吉", "erwin": "艾爾文",
+	"lucia": "露亞", "hanon": "波音", "lina": "莉娜", "karen": "香蓮", "noel": "諾葳爾", "coco": "可可", "sara": "沙羅", "seira": "星羅",
+	"doraemon": "哆啦 A 夢", "nobita": "大雄", "shizuka": "靜香", "gian": "胖虎", "suneo": "小夫", "dorami": "哆啦美",
+	"pikachu": "皮卡丘", "charmander": "小火龍", "squirtle": "傑尼龜", "bulbasaur": "妙蛙種子", "eevee": "伊布", "snorlax": "卡比獸", "psyduck": "可達鴨", "gengar": "耿鬼",
+	"luffy": "魯夫", "zoro": "索隆", "nami": "娜美", "sanji": "香吉士", "chopper": "喬巴", "robin": "羅賓", "usopp": "騙人布", "brook": "布魯克",
+	"goku": "悟空", "vegeta": "達爾", "gohan": "悟飯", "piccolo": "比克", "krillin": "克林", "trunks": "特南克斯", "buu": "普烏", "frieza": "弗利沙",
+	"tanjiro": "炭治郎", "nezuko": "禰豆子", "zenitsu": "善逸", "inosuke": "伊之助", "giyu": "義勇", "shinobu": "忍", "rengoku": "杏壽郎", "muichiro": "無一郎",
+	"yuji": "虎杖", "megumi": "伏黑", "nobara": "釘崎", "gojo": "五條悟", "sukuna": "宿儺", "inumaki": "狗卷", "jjk-panda": "熊貓", "yuta": "乙骨",
+	"anya": "安妮亞", "loid": "洛伊德", "yor": "約兒", "bond": "彭德",
+	"cc-sakura": "小櫻", "syaoran": "小狼", "tomoyo": "知世", "kero": "小可", "yukito": "雪兔", "touya": "桃矢",
+	"usagi": "月野兔", "ami": "水野亞美", "rei": "火野麗", "makoto": "木野真琴", "minako": "愛野美奈子",
+	"shinchan": "小新", "himawari": "小葵", "shiro": "小白", "kazama": "風間", "nene": "妮妮", "masao": "正男", "bochan": "阿呆",
+	"conan": "柯南", "ran": "小蘭", "haibara": "灰原哀", "kaito": "怪盜基德", "heiji": "服部平次", "amuro": "安室透",
+	"chiikawa": "吉伊卡哇", "hachiware": "小八", "usagi-chiikawa": "兔兔", "momonga": "飛鼠", "kurimanju": "栗子饅頭", "shisa": "獅薩",
+	"hello-kitty": "Hello Kitty", "kuromi": "酷洛米", "my-melody": "美樂蒂", "cinnamoroll": "大耳狗", "pompompurin": "布丁狗", "pochacco": "帕恰狗",
+	"agumon": "亞古獸", "gabumon": "加布獸", "patamon": "巴達獸", "gatomon": "迪路獸", "biyomon": "比丘獸", "tentomon": "甲蟲獸",
 }
 
 // Player 玩家

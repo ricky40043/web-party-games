@@ -3,11 +3,11 @@ import type { CatalogEntry } from '@/catalog'
 import { InputSender } from './input'
 import type { ControllerConfig,ControllerState,PlayerInput,RosterPlayer } from './types'
 
-export function practiceRoster(meta:Pick<CatalogEntry,'minPlayers'|'maxPlayers'>,requested:number,name='你'):RosterPlayer[]{
+export function practiceRoster(meta:Pick<CatalogEntry,'minPlayers'|'maxPlayers'>,requested:number,name='你',selectedCharacter=''):RosterPlayer[]{
  const count=Math.max(meta.minPlayers,Math.min(meta.maxPlayers,Number.isFinite(requested)?Math.trunc(requested):meta.minPlayers))
  const colors=Object.keys(COLORS),characters=Object.keys(CHARACTERS)
  return Array.from({length:count},(_,i)=>{
-  const color=colors[i%colors.length],character=characters[i%characters.length]
+  const color=colors[i%colors.length],character=i===0&&Object.prototype.hasOwnProperty.call(CHARACTERS,selectedCharacter)?selectedCharacter:characters[i%characters.length]
   return {id:'local-'+(i+1),name:i===0?name:'P'+(i+1)+'（虛擬）',color,hex:COLORS[color].hex,character,avatar:CHARACTERS[character].emoji,emoji:CHARACTERS[character].emoji}
  })
 }

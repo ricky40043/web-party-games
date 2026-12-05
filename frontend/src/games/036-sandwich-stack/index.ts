@@ -77,7 +77,7 @@ class SandwichStack implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.notes = generateChart(this.ctx.random, this.ctx.duration)
+    this.notes = generateChart(this.ctx.random, this.ctx.duration, this.ctx.music ? b=>this.ctx.music!.beatAt(b)*1000 : undefined)
     this.logic = new SandwichLogic(
       this.ctx.players.map((p) => p.id),
       this.notes,
@@ -309,7 +309,7 @@ class SandwichStack implements MiniGame {
 
   /** 同步每個玩家的餐盤三明治塔、發光對齊框與滑動中的 3D 食材音符 */
   private syncStations(t: number, dt: number) {
-    const beatPhase = (t / BEAT_MS) % 1
+    const beatPhase = this.ctx.music ? this.ctx.music.phase(t/1000) : (t / BEAT_MS) % 1
     const pulse = 1 + 0.085 * Math.pow(Math.max(0, Math.cos(beatPhase * Math.PI)), 4)
     const slideSpan = Math.min(2.15, this.bakery.spacing * 0.47)
 
@@ -409,6 +409,7 @@ class SandwichStack implements MiniGame {
   private enterPodium(now: number) {
     this.podiumStartAt = now
     this.clearAllNoteMeshes()
+    this.ctx.music?.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
 
@@ -464,6 +465,7 @@ class SandwichStack implements MiniGame {
   }
 
   private playMusic(t: number) {
+    if(this.ctx.music)return
     const durMs = this.ctx.duration * 1000
     while (this.playedBeat * BEAT_MS <= t && this.playedBeat * BEAT_MS < durMs) {
       const b = this.playedBeat++

@@ -31,6 +31,7 @@ export async function createParty(
       contexts.push(ctx)
       const p = await ctx.newPage()
       await p.goto(`/join/${roomId}`)
+      await p.getByTestId('join-btn').click()
       await expect(p.getByTestId('ready')).toBeVisible()
       players.push(p)
     }

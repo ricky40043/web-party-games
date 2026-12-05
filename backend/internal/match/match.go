@@ -91,15 +91,16 @@ type Result struct {
 
 // Match 一場比賽
 type Match struct {
-	MatchID  string         `json:"matchId"`
-	Playlist []string       `json:"playlist"`
-	Index    int            `json:"index"`
-	Round    *Round         `json:"round"`
-	History  []Result       `json:"history"`
-	Totals   map[string]int `json:"totals"`
-	Order    []string       `json:"order"` // 參賽者（加入順序），排行榜用
-	Finished bool           `json:"finished"`
-	Timing   Timing         `json:"-"`
+	MatchID    string         `json:"matchId"`
+	Playlist   []string       `json:"playlist"`
+	Index      int            `json:"index"`
+	Round      *Round         `json:"round"`
+	History    []Result       `json:"history"`
+	Totals     map[string]int `json:"totals"`
+	Order      []string       `json:"order"` // 參賽者（加入順序），排行榜用
+	Finished   bool           `json:"finished"`
+	SoloMobile bool           `json:"-"` // 手機單人模式：僅真人不足兩人時補靜止對手
+	Timing     Timing         `json:"-"`
 
 	settled map[string]*Result // roundId → 結算，冪等的依據（含試玩）
 }
