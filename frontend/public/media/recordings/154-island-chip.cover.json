@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "154-island-chip",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:14:13.610Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:09.257Z",
   "width": 960,
   "height": 540,
-  "bytes": 39108,
-  "sha256": "8881ef57da100b444c49db428eb6b7c361d22119c522f4aca4bb83ac8a2fbab9"
+  "bytes": 68332,
+  "sha256": "260a79e5bea6a15526b59cb663254ed285de89cd61e35e3bb70603581ba4b432",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

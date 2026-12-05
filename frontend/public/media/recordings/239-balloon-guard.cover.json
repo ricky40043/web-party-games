@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "239-balloon-guard",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
-  "capturedAt": "2026-12-04T15:18:35.249Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:58.803Z",
   "width": 960,
   "height": 540,
-  "bytes": 32125,
-  "sha256": "eec1dec8947d5d362f4899e4de896b16be7f3f52662209c89abbb7fa05652be3"
+  "bytes": 61367,
+  "sha256": "61cb0630fc83db6cd2ba28d6ef183657a51700d1196b4fc4090e3f451c3d8cb2",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

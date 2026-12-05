@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "180-grid-charge",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:37:17.356Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:42.572Z",
   "width": 960,
   "height": 540,
-  "bytes": 35070,
-  "sha256": "75f3f93c7f1ddcb909c25de14c512f1f1109e5e648d989c3972e5624302b519b"
+  "bytes": 63248,
+  "sha256": "d624213a9c2a74c956c167f61c93f7b89d66bd8ccb8cea978c5de914632374ff",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

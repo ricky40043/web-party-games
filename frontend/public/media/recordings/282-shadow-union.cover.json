@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "gameId": "282-shadow-union",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:27:51.469Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 60287,
+  "sha256": "e0708cfabfc6d7f37068f4bdfadc618e0a1c9b7fdd55139e355ca5588bee08b6",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
+}

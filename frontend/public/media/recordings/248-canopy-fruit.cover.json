@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "248-canopy-fruit",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
-  "capturedAt": "2026-12-04T15:24:28.980Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:27:09.703Z",
   "width": 960,
   "height": 540,
-  "bytes": 37476,
-  "sha256": "75bc3ba94647cc9a59135427337afad835f6e82accc1c2201e70acdf5bdfeaff"
+  "bytes": 62881,
+  "sha256": "172b47c35e1646a5a29b5c1c0e4d59ea279a2e13f5c2cdf799a86ffbe5c229c0",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

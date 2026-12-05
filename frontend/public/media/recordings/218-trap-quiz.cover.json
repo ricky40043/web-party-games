@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "218-trap-quiz",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T10:46:45.750Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:32.055Z",
   "width": 960,
   "height": 540,
-  "bytes": 28817,
-  "sha256": "ef7d9975af2c9f33126c079345e90166b08a9f18dd18b6410086de09d9d1b8fd"
+  "bytes": 54701,
+  "sha256": "3aa0fdde7da9148ac87b5f2d561f355377f9ffdf12d4e86bddd6bdb4de7fcebb",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

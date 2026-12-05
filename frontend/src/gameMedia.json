@@ -4337,7 +4337,7 @@
  "256-fossil-drill": {
   "thumbnail": "🦴",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4345,7 +4345,7 @@
  "257-sky-column-coins": {
   "thumbnail": "🪙",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4353,7 +4353,7 @@
  "258-parasol-drift": {
   "thumbnail": "☂️",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4361,7 +4361,7 @@
  "259-cloud-leap": {
   "thumbnail": "☁️",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4369,7 +4369,7 @@
  "260-curtain-hide": {
   "thumbnail": "🎭",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4377,7 +4377,7 @@
  "261-boulder-road": {
   "thumbnail": "🪨",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4385,7 +4385,7 @@
  "262-oasis-traps": {
   "thumbnail": "🌴",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4393,7 +4393,7 @@
  "263-pair-block-crush": {
   "thumbnail": "🧱",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4401,7 +4401,7 @@
  "264-duo-ice-sled": {
   "thumbnail": "🛷",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4409,7 +4409,7 @@
  "265-fruit-skewer-beat": {
   "thumbnail": "🍓",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4417,7 +4417,7 @@
  "266-ice-spike-dodge": {
   "thumbnail": "🧊",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4425,7 +4425,7 @@
  "267-bounce-spin-isles": {
   "thumbnail": "🟣",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4433,7 +4433,7 @@
  "268-coin-obstacle-road": {
   "thumbnail": "🪙",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4441,7 +4441,7 @@
  "269-three-touch-volley": {
   "thumbnail": "🏐",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4449,7 +4449,7 @@
  "270-goalie-ice-hockey": {
   "thumbnail": "🏒",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4457,7 +4457,7 @@
  "271-volcanic-handcar": {
   "thumbnail": "🚃",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4465,7 +4465,7 @@
  "272-lava-team-turnstile": {
   "thumbnail": "🌋",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4473,7 +4473,7 @@
  "273-stacked-critter-count": {
   "thumbnail": "🔢",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4481,7 +4481,7 @@
  "274-buoy-paddle-slalom": {
   "thumbnail": "🚣",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4489,7 +4489,7 @@
  "275-two-axis-portrait": {
   "thumbnail": "🎨",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4497,7 +4497,7 @@
  "276-photo-platform": {
   "thumbnail": "📸",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4505,7 +4505,7 @@
  "277-train-census": {
   "thumbnail": "🚆",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4513,7 +4513,7 @@
  "278-charge-ball-teams": {
   "thumbnail": "🔵",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4521,7 +4521,7 @@
  "279-spark-coin-storm": {
   "thumbnail": "⚡",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4529,7 +4529,7 @@
  "280-clock-hand-hop": {
   "thumbnail": "🕰️",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4537,7 +4537,7 @@
  "281-salvage-breath": {
   "thumbnail": "🤿",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4545,7 +4545,7 @@
  "282-shadow-union": {
   "thumbnail": "🌓",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4553,7 +4553,7 @@
  "283-three-role-cage": {
   "thumbnail": "🪝",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4561,7 +4561,7 @@
  "284-shutter-odd-one": {
   "thumbnail": "🔎",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false
@@ -4569,7 +4569,7 @@
  "285-pulse-ring-duel": {
   "thumbnail": "💫",
   "is3D": true,
-  "cover": false,
+  "cover": true,
   "preview": false,
   "formats": [],
   "preview3D": false

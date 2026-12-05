@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "163-asteroid-float",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:17:39.408Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:22.441Z",
   "width": 960,
   "height": 540,
-  "bytes": 40554,
-  "sha256": "b8c48fe8356c4bdeadf6d3cc4eb40f0ee63aac8e9e1bd210f904d1a215811b2a"
+  "bytes": 65311,
+  "sha256": "277a03c021d8bd9cdfa260307d69575f8db8fca580ec913d448673bf700d4d7b",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

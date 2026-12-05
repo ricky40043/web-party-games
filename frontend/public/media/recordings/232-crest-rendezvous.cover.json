@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "232-crest-rendezvous",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
-  "capturedAt": "2026-12-04T15:15:55.479Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:49.636Z",
   "width": 960,
   "height": 540,
-  "bytes": 29718,
-  "sha256": "b57f67fe23113bc17596b7dc2d6778defb70bf06d41bd2753219a45feb240900"
+  "bytes": 56836,
+  "sha256": "e78e1ba0494146a7b9435e1a2929aa024dd700f3017ab861eb4f5bef8e9ff8c5",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

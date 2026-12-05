@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "182-heart-compass",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:28:20.033Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:44.858Z",
   "width": 960,
   "height": 540,
-  "bytes": 34853,
-  "sha256": "f66e472d9ac524f58a6e67c34fb9f3196414630227f389e97d170042304cba09"
+  "bytes": 57247,
+  "sha256": "a219ef4c98200b365ec69a63e86aacf7a359b35044052502ec90244ea873364e",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

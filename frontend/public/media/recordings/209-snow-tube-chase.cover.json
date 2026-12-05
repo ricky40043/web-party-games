@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "209-snow-tube-chase",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T10:42:51.605Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:20.288Z",
   "width": 960,
   "height": 540,
-  "bytes": 41834,
-  "sha256": "ea246428c183c3ec5c1afae700c63e7f896b1b2cadfdfcd36a9ab8ac4d41f6b0"
+  "bytes": 63797,
+  "sha256": "6bcfdbb3725060df7f68198bba523eef09c31075a616606b5e10208a793ff788",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

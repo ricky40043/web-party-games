@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "193-cannon-towers",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:33:16.020Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:59.190Z",
   "width": 960,
   "height": 540,
-  "bytes": 34659,
-  "sha256": "ff23ef39c66e211fa71caf60bf6c245153da49d0750a8113322d8592862ced0d"
+  "bytes": 58070,
+  "sha256": "5d2ddd2dd177578faf59db41e39063f03de7d667f0357fc4cf9a5fa7c8da8f84",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

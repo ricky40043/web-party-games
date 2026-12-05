@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "169-cube-chase",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:20:09.077Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:29.525Z",
   "width": 960,
   "height": 540,
-  "bytes": 37251,
-  "sha256": "19eba8ba3693ec215c3985e14dbfa9bb5a960dc62771fb136318188dd5d73cc8"
+  "bytes": 59842,
+  "sha256": "cee0020ce81853f85886f3e95f833f83f5881ac23df9d6c5f139ee7fffe34d28",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

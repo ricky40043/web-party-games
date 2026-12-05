@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "123-baseball-derby",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T09:53:36.111Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:24:27.428Z",
   "width": 960,
   "height": 540,
-  "bytes": 40947,
-  "sha256": "96e305b738fc23ba4e43f55ae104187e32a702894a8361bbc799da73ff8ab3b1"
+  "bytes": 74969,
+  "sha256": "5a7d8ecb7d797785b61c4e0f7e31bc56745263f45c33e3cd18789f0571e03cc2",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

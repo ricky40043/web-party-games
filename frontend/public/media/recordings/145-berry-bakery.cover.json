@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "145-berry-bakery",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T10:00:53.659Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:24:56.575Z",
   "width": 960,
   "height": 540,
-  "bytes": 32119,
-  "sha256": "b1928675337c0ff8b0242014e478ed4ebd58bf8d073be2f67d314de23de60742"
+  "bytes": 53549,
+  "sha256": "8758ed18d4377026b27aed4d099d9f74d0f5430cac7bf07032d5453b45baafcb",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

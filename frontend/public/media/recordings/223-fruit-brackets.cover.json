@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "223-fruit-brackets",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T10:48:40.481Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:38.153Z",
   "width": 960,
   "height": 540,
-  "bytes": 32444,
-  "sha256": "ba08367a249ace60429f86783ca2b1ee709536e82dd30044f0662599643a8b8e"
+  "bytes": 61748,
+  "sha256": "7083959932b786a25d865863f54395370699c353d032f36d1cc99a566efdf1e3",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

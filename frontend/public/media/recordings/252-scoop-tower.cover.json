@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "252-scoop-tower",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
-  "capturedAt": "2026-12-04T15:25:59.556Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:27:14.745Z",
   "width": 960,
   "height": 540,
-  "bytes": 28886,
-  "sha256": "204a3f26dbb52caf8f36a41207a1fdd0e5bcd49523500c990f10ea6f4e275944"
+  "bytes": 51857,
+  "sha256": "2dcbe909fd21362ebd4c4f4255be91cfb50a5a2953cff9ac5be03bf8669c0953",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }
