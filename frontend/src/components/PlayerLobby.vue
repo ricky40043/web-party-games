@@ -5,6 +5,7 @@ import CharacterPicker from './CharacterPicker.vue'
 import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import PlayerChip from './PlayerChip.vue'
+import LobbyControls from './LobbyControls.vue'
 
 const room = useRoomStore()
 const socket = useSocketStore()
@@ -34,6 +35,7 @@ function rename() {
         <button class="btn-primary shrink-0" @click="rename">確定</button>
       </div>
 
+      <LobbyControls />
       <section class="card flex flex-col gap-3 p-4">
         <h3 class="text-sm font-black tracking-wide text-white/80">🎨 顏色</h3>
         <div class="grid grid-cols-8 justify-items-center gap-2">

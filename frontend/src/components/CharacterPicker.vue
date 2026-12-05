@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 
 const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string }>(), {
@@ -9,6 +9,9 @@ const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boole
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const group = ref(characterGroup(props.modelValue))
 const query = ref('')
+const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
+const pending = ref('')
+function confirmSelection() { if (pending.value) emit('update:modelValue', pending.value); pending.value = '' }
 const visible = computed(() => Object.entries(CHARACTERS).filter(([id,c]) => {
   const q=query.value.trim().toLowerCase()
   return q ? [id,c.label,characterGroup(id)].some(s=>s.toLowerCase().includes(q)) : characterGroup(id) === group.value
@@ -48,11 +51,23 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
         :aria-pressed="modelValue === id"
         class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border py-2.5 transition active:scale-95"
         :class="modelValue === id ? 'border-party-300 bg-party-400 text-[#2a1a00] shadow-md' : 'border-transparent bg-white/10 text-white hover:bg-white/20'"
-        @click="emit('update:modelValue', id as string)"
+        @click="pending = id"
       >
         <span class="text-3xl leading-none" aria-hidden="true" :style="c.swatch ? { background: c.swatch, borderRadius: '50%', padding: '4px' } : undefined">{{ c.emoji }}</span>
         <span class="text-[11px] font-bold leading-tight">{{ c.label }}</span>
       </button>
     </div>
+    <Teleport to="body">
+      <div v-if="pending" role="dialog" aria-modal="true" aria-label="角色詳細預覽" data-testid="character-preview"
+        class="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/80 p-4" @keydown.esc="pending = ''">
+        <section class="card flex w-full max-w-md flex-col gap-3 p-4">
+          <h2 class="text-center text-2xl font-black">{{ CHARACTERS[pending]?.label }}</h2>
+          <p class="text-center text-xs text-white/70">{{ characterGroup(pending) }}・拖曳旋轉角色</p>
+          <CharacterScene :key="pending" :preview="pending" class="h-64 w-full rounded-xl" />
+          <button type="button" data-testid="confirm-character" class="btn-primary py-3" @click="confirmSelection">確認選角</button>
+          <button type="button" data-testid="cancel-character" class="btn-ghost py-2" @click="pending = ''">返回，不更改</button>
+        </section>
+      </div>
+    </Teleport>
   </fieldset>
 </template>

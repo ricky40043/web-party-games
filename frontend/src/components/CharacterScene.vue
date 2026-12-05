@@ -1,0 +1,179 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import * as THREE from 'three'
+import { PartyCharacter } from '@/sdk/three/characters'
+import { CHARACTERS, characterEmoji, colorHex } from '@/players'
+import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
+import { serverClock } from '@/sdk/clock'
+import type { RosterPlayer } from '@/sdk/types'
+
+const props=defineProps<{preview?:string}>()
+const room=useRoomStore()
+const mount=ref<HTMLElement|null>(null), fallback=ref(false), cached=ref(''), reduce=ref(false)
+const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
+const media=typeof window==='undefined'?null:window.matchMedia('(prefers-reduced-motion: reduce)')
+let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:THREE.PerspectiveCamera|undefined
+let observer:ResizeObserver|undefined, frame=0, previous=0, drag=-1, lastX=0, angle=.35, portraitCaptured=false
+type Actor={character:PartyCharacter; key:string; portal:THREE.Group; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
+const actors=new Map<string,Actor>()
+
+function dispose(root:THREE.Object3D){
+  const materials=new Set<THREE.Material>(), geometries=new Set<THREE.BufferGeometry>(), textures=new Set<THREE.Texture>()
+  root.traverse(o=>{
+    if(o instanceof THREE.Mesh||o instanceof THREE.LineSegments){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)}
+    if(o instanceof THREE.Sprite)materials.add(o.material)
+  })
+  for(const m of materials){const map=(m as THREE.MeshStandardMaterial).map;if(map)textures.add(map);m.dispose()}
+  for(const t of textures)t.dispose()
+  for(const g of geometries)g.dispose()
+  root.removeFromParent()
+}
+const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.8})
+function mesh(parent:THREE.Object3D,g:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0){
+  const o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o
+}
+function buildSet(s:THREE.Scene){
+  mesh(s,new THREE.CylinderGeometry(11,11.4,.65,48),mat(0x337c75),0,-.37,0)
+  mesh(s,new THREE.BoxGeometry(14.7,.06,14.7),mat(0x4b8d85),0,-.025,0)
+  const grid=new THREE.GridHelper(14,14,0x8dc2aa,0x65a59b);grid.position.y=.016;s.add(grid)
+  const rail=mat(0xe2b873)
+  for(const x of [-7.4,7.4])mesh(s,new THREE.BoxGeometry(.20,.43,14.9),rail,x,.20,0)
+  for(const z of [-7.4,7.4])mesh(s,new THREE.BoxGeometry(14.9,.43,.20),rail,0,.20,z)
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,x=Math.cos(a)*9.4,z=Math.sin(a)*9.4
+    mesh(s,new THREE.CylinderGeometry(.15,.24,1.2,7),mat(0x644a48),x,.55,z)
+    mesh(s,new THREE.ConeGeometry(.85,2.3,7),mat(i%2?0x32716e:0x3b827a),x,2.1,z)
+    mesh(s,new THREE.DodecahedronGeometry(.43),mat(0xc4a6f3),x*.92,.40,z*.92)
+  }
+}
+function createActor(p:RosterPlayer,key:string,index:number):Actor{
+  const c=new PartyCharacter(p,index)
+  if(props.preview)c.setLabelVisible(false)
+  const portal=new THREE.Group(),dust=new THREE.Group()
+  const ready=new THREE.Mesh(new THREE.RingGeometry(.70,.84,32),new THREE.MeshBasicMaterial({color:0x86efac,side:THREE.DoubleSide,transparent:true,opacity:.9}))
+  ready.rotation.x=-Math.PI/2
+  const tunnel=mesh(portal,new THREE.CircleGeometry(.84,32),new THREE.MeshBasicMaterial({color:0x24134f,side:THREE.DoubleSide,transparent:true,opacity:.85}))
+  tunnel.position.z=-.05
+  for(const [i,color] of [0x6d5dfc,0x54e5ef,0xf1d6ff].entries()){
+    const o=mesh(portal,new THREE.TorusGeometry(.95-i*.13,.055,7,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}))
+    o.rotation.y=i*.12
+  }
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6
+    mesh(dust,new THREE.IcosahedronGeometry(.15,0),new THREE.MeshBasicMaterial({color:0xf6dfbb,transparent:true,opacity:.6}),Math.cos(a),.1,Math.sin(a))
+  }
+  scene!.add(c.root,portal,dust,ready)
+  portal.visible=dust.visible=ready.visible=false
+  return {character:c,key,portal,dust,ready,first:true}
+}
+function roster(p:PlayerView):RosterPlayer{return {...p,hex:colorHex(p.color),emoji:characterEmoji(p.character)}}
+function syncActor(p:RosterPlayer,i:number){
+  const key=[p.character,p.name,p.hex].join('|')
+  let a=actors.get(p.id)
+  if(!a||a.key!==key){if(a)removeActor(p.id,a);a=createActor(p,key,i);actors.set(p.id,a)}
+  return a
+}
+function removeActor(id:string,a:Actor){dispose(a.character.root);dispose(a.portal);dispose(a.dust);dispose(a.ready);actors.delete(id)}
+function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
+  const c=a.character
+  const skip=reduce.value || room.resumedPlayer===p.id
+  const entering=!skip&&q.entryEnd>now&&q.entryEnd>q.entryAt
+  const progress=entering?Math.max(0,Math.min(1,(now-q.entryAt)/(q.entryEnd-q.entryAt))):1
+  const fall=Math.max(0,Math.min(1,(progress-.20)/.55))
+  const height=entering?4.8*(1-fall*fall):0
+  const scale=entering&&progress<.20?Math.max(.03,progress/.20):1
+  if(a.first||entering){c.root.position.set(q.x,height,q.z);a.first=false}
+  else{c.root.position.x=THREE.MathUtils.lerp(c.root.position.x,q.x,Math.min(1,dt*16));c.root.position.z=THREE.MathUtils.lerp(c.root.position.z,q.z,Math.min(1,dt*16));c.root.position.y=0}
+  c.root.scale.setScalar(scale)
+  c.setFacing(q.facing)
+  c.setAnimation(entering?(progress<.75?'jump':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'?'wave':'attack'):q.moveUntil>now?'run':'idle')
+  c.update(dt)
+  a.portal.visible=entering&&progress<.48
+  a.portal.position.set(q.x,5.0,q.z);a.portal.rotation.z=now*.002
+  a.portal.scale.setScalar(.8+Math.sin(progress*Math.PI)*.25)
+  a.dust.visible=entering&&progress>.73&&progress<.99
+  a.dust.position.set(q.x,.12,q.z)
+  const dustTime=Math.max(0,Math.min(1,(progress-.73)/.26))
+  a.dust.scale.setScalar(.35+dustTime*1.3)
+  for(const o of a.dust.children)if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=.65*(1-dustTime)
+  a.ready.visible=!entering;a.ready.position.set(q.x,.035,q.z)
+  ;(a.ready.material as THREE.MeshBasicMaterial).color.setHex(p.connected?(p.ready?0x86efac:0xfbbf24):0x64748b)
+}
+function resize(){
+  if(!mount.value||!renderer||!camera)return
+  const w=Math.max(1,mount.value.clientWidth),h=Math.max(1,mount.value.clientHeight)
+  renderer.setSize(w,h,false);camera.aspect=w/h
+  if(props.preview){camera.position.set(0,2.0,Math.max(4.4,4.4/camera.aspect));camera.lookAt(0,1.12,0)}
+  else{camera.position.set(0,19,Math.max(19,19/camera.aspect));camera.lookAt(0,.5,0)}
+  camera.updateProjectionMatrix()
+}
+function lose(e:Event){e.preventDefault();fallback.value=true;cancelAnimationFrame(frame)}
+function loop(t:number){
+  if(fallback.value||!renderer||!scene||!camera)return
+  frame=requestAnimationFrame(loop)
+  if(previous&&t-previous<30)return
+  const dt=previous?Math.min(.06,(t-previous)/1000):.033;previous=t
+  if(props.preview){
+    const id=props.preview, a=syncActor({id:'preview',name:CHARACTERS[id]?.label??id,avatar:'',character:id,color:'blue',hex:'#3a86ff',emoji:characterEmoji(id)},0)
+    a.character.setFacing(angle);a.character.setAnimation('idle');if(!reduce.value)a.character.update(dt)
+  }else{
+    const ids=new Set(players.value.map(p=>p.id))
+    for(const [id,a] of actors)if(!ids.has(id))removeActor(id,a)
+    const now=serverClock.now()
+    players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)renderActor(p,q,syncActor(roster(p),i),dt,now)})
+  }
+  renderer.render(scene,camera)
+  if(props.preview&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png')}catch{/* emoji fallback */}}
+}
+function down(e:PointerEvent){if(!props.preview)return;drag=e.pointerId;lastX=e.clientX;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}
+function move(e:PointerEvent){if(e.pointerId!==drag)return;angle+=(e.clientX-lastX)*.016;lastX=e.clientX}
+function up(e:PointerEvent){if(e.pointerId===drag)drag=-1}
+function motion(){reduce.value=media?.matches??false}
+onMounted(()=>{
+  motion();media?.addEventListener('change',motion)
+  try{
+    scene=new THREE.Scene();scene.background=new THREE.Color(props.preview?0x201b3c:0x24395e)
+    if(!props.preview)scene.fog=new THREE.Fog(0x24395e,29,70)
+    camera=new THREE.PerspectiveCamera(props.preview?36:48,1,.1,110)
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'})
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25))
+    renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block'
+    renderer.domElement.addEventListener('webglcontextlost',lose)
+    mount.value!.appendChild(renderer.domElement)
+    scene.add(new THREE.HemisphereLight(0xfff5e9,0x4a5c8a,2.0))
+    const light=new THREE.DirectionalLight(0xfff0d9,2.2);light.position.set(5,10,7);scene.add(light)
+    if(props.preview)mesh(scene,new THREE.CylinderGeometry(.99,1.09,.16,40),mat(0x6655a5),0,-.10,0)
+    else buildSet(scene)
+    observer=new ResizeObserver(resize);observer.observe(mount.value!);resize()
+    frame=requestAnimationFrame(loop)
+  }catch{fallback.value=true}
+})
+onBeforeUnmount(()=>{
+  media?.removeEventListener('change',motion);cancelAnimationFrame(frame);observer?.disconnect()
+  for(const [id,a] of actors)removeActor(id,a)
+  if(scene)dispose(scene)
+  if(renderer){renderer.domElement.removeEventListener('webglcontextlost',lose);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}
+})
+</script>
+<template>
+  <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="preview?'touch-none':''" :data-testid="preview?'preview-scene':'lobby-scene'"
+    @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up">
+    <div ref="mount" class="absolute inset-0" :class="fallback?'invisible':''" />
+    <div v-if="fallback&&preview" class="absolute inset-0 grid place-items-center" data-testid="preview-fallback">
+      <img v-if="cached" :src="cached" :alt="CHARACTERS[preview]?.label" class="h-full w-full object-contain" />
+      <div v-else class="text-center"><div class="text-7xl">{{characterEmoji(preview)}}</div><p>{{CHARACTERS[preview]?.label}}</p><p class="text-xs text-white/60">3D 不可用，顯示角色備援圖示</p></div>
+    </div>
+    <div v-if="fallback&&!preview" class="absolute inset-3 rounded-xl border border-teal-200/40 bg-teal-900/70" data-testid="lobby-fallback">
+      <div v-for="p in players" :key="p.id" class="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-xs"
+        :style="{left:((poses[p.id]?.x??0)+8)/16*100+'%',top:((poses[p.id]?.z??0)+8)/16*100+'%'}">
+        <span class="rounded-full border-2 p-1 text-xl" :style="{borderColor:colorHex(p.color)}">{{characterEmoji(p.character)}}</span>
+        <span>{{p.name}} {{p.ready?'✔':''}}</span>
+      </div>
+    </div>
+    <div v-if="!preview" class="pointer-events-none absolute left-2 top-2 rounded-lg bg-black/50 px-2 py-1 text-xs font-bold">傳送門廣場 · {{players.length}} 人</div>
+    <div v-if="!preview" class="sr-only">
+      <span v-for="p in players" :key="p.id" :data-testid="'lobby-pose-'+p.id"
+        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-action="poses[p.id]?.actionUntil">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
+    </div>
+  </div>
+</template>

@@ -3,6 +3,12 @@ import { computed, ref } from 'vue'
 import { characterEmoji, colorHex } from '@/players'
 import type { ControllerState, RosterPlayer } from '@/sdk/types'
 
+export interface LobbyPose {
+  x: number; z: number; facing: number; slot: number
+  entryAt: number; entryEnd: number; moveUntil: number
+  action: string; actionUntil: number; hitUntil: number
+}
+export interface LobbyState { revision: number; poses: Record<string, LobbyPose> }
 export interface PlayerView {
   id: string
   name: string
@@ -81,6 +87,7 @@ export interface Snapshot {
   match: MatchView | null
   joinUrl: string
   serverTime: number
+  lobby?: LobbyState
 }
 
 export const useRoomStore = defineStore('room', () => {
@@ -89,6 +96,8 @@ export const useRoomStore = defineStore('room', () => {
   const playerId = ref('')
   const snapshot = ref<Snapshot | null>(null)
   const lastResult = ref<RoundResultView | null>(null)
+  const lobby = ref<LobbyState>({ revision: -1, poses: {} })
+  const resumedPlayer = ref('')
   const controllerState = ref<ControllerState>({})
   const controllerRoundId = ref('')
 
@@ -110,14 +119,20 @@ export const useRoomStore = defineStore('room', () => {
       s.match.standings = s.match.standings ?? []
       s.match.playlist = s.match.playlist ?? []
     }
+    if (roomId.value !== s.roomId) { lobby.value = { revision: -1, poses: {} }; resumedPlayer.value = '' }
     snapshot.value = s
     roomId.value = s.roomId
+    if (s.lobby) applyLobby(s.roomId, s.lobby)
     // 回合換了，手機控制器的狀態要清掉，免得上一款的按鈕殘留
     const rid = s.match?.round?.roundId ?? ''
     if (rid !== controllerRoundId.value) {
       controllerState.value = {}
       controllerRoundId.value = rid
     }
+  }
+
+  function applyLobby(id: string, state: LobbyState) {
+    if (id === roomId.value && state.revision >= lobby.value.revision) lobby.value = state
   }
 
   function applyControllerState(rid: string, state: ControllerState) {
@@ -156,6 +171,8 @@ export const useRoomStore = defineStore('room', () => {
     role.value = null
     playerId.value = ''
     snapshot.value = null
+    lobby.value = { revision: -1, poses: {} }
+    resumedPlayer.value = ''
     lastResult.value = null
     controllerState.value = {}
     controllerRoundId.value = ''
@@ -176,6 +193,9 @@ export const useRoomStore = defineStore('room', () => {
     me,
     isHost,
     applySnapshot,
+    lobby,
+    resumedPlayer,
+    applyLobby,
     applyControllerState,
     roster,
     playerById,

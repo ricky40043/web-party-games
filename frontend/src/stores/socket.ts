@@ -249,6 +249,10 @@ export const useSocketStore = defineStore('socket', () => {
       rtt.value = Math.round(serverClock.rtt)
       return
     }
+    if (type === 'LOBBY_STATE') {
+      if (room.status === 'lobby' && data.lobby) room.applyLobby(data.roomId, data.lobby)
+      return
+    }
     if (data.snapshot) room.applySnapshot(data.snapshot)
 
     switch (type) {
@@ -261,6 +265,7 @@ export const useSocketStore = defineStore('socket', () => {
       case 'JOIN_SUCCESS':
         room.role = 'player'
         room.playerId = data.playerId
+        room.resumedPlayer = ''
         saveSession({ roomId: data.roomId, role: 'player', playerId: data.playerId, playerToken: data.playerToken })
         navigate(`/play/${data.roomId}`)
         break
@@ -272,6 +277,7 @@ export const useSocketStore = defineStore('socket', () => {
         if (!session || session.roomId !== data.snapshot?.roomId) break
         room.role = data.role
         room.playerId = data.playerId ?? ''
+        room.resumedPlayer = room.playerId
         navigate(data.role === 'host' ? `/host/${session.roomId}` : `/play/${session.roomId}`)
         break
       }
