@@ -67,8 +67,9 @@ class BeatDrummer implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const chart = generateChart(this.ctx.random)
+    const chart = generateChart(this.ctx.random, undefined, this.ctx.music ? b=>this.ctx.music!.beatAt(b,LEAD_MS/1000)*1000 : undefined)
     this.tones = generateMusic(chart, this.ctx.random)
+    if(this.ctx.music)this.tones=[]
     this.logic = new BeatDrummerLogic(
       this.ctx.players.map((p) => p.id),
       chart,
@@ -193,7 +194,7 @@ class BeatDrummer implements MiniGame {
     const song = this.songMs()
 
     const beatPhase = (((song - LEAD_MS) % BEAT_MS) + BEAT_MS) % BEAT_MS
-    const pulse = song > 0 ? Math.max(0, 1 - beatPhase / 210) : 0
+    const pulse = this.ctx.music ? this.ctx.music.pulse(song/1000,.21) : song > 0 ? Math.max(0, 1 - beatPhase / 210) : 0
 
     // 判斷是否進入 3.0 秒 3D 頒獎台階段
     if (this.started && this.podiumStartAt === null && this.logic.isOver(song, now, this.ctx.duration)) {
@@ -250,6 +251,7 @@ class BeatDrummer implements MiniGame {
 
   private enterPodium(now: number) {
     this.podiumStartAt = now
+    this.ctx.music?.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 演奏結束！頒獎典禮！', locked: true })
 
@@ -310,7 +312,7 @@ class BeatDrummer implements MiniGame {
     g.fillStyle = `rgba(255, 210, 63, ${0.45 + pulse * 0.55})`
     g.fillRect(0, 62, SCREEN_W, 3)
 
-    draw.text(g, `🥁 節拍鼓手・BPM ${BPM}`, 28, 34, 30, '#ffffff', 'left')
+    draw.text(g, `🥁 節拍鼓手・BPM ${Math.round(this.ctx.music?.bpm??BPM)}`, 28, 34, 30, '#ffffff', 'left')
     draw.roundRect(g, 920, 14, 156, 36, 18, 'rgba(255,77,109,0.28)', '#ff4d6d', 2.5)
     draw.text(g, '🔴 大鼓 咚', 998, 33, 22, '#ffffff')
     draw.roundRect(g, 1094, 14, 156, 36, 18, 'rgba(58,134,255,0.28)', '#3a86ff', 2.5)
@@ -442,7 +444,7 @@ class BeatDrummer implements MiniGame {
 
     // 2. 左上節奏資訊膠囊（y = 88 >= 86，絕不與頂部主持人工具列重疊）
     draw.roundRect(g, 36, 88, 330, 56, 28, 'rgba(15, 23, 42, 0.76)', '#ff4d6d', 3)
-    draw.text(g, `🥁 節拍鼓手・BPM ${BPM}`, 201, 117, 25, '#ffffff')
+    draw.text(g, `🥁 節拍鼓手・BPM ${Math.round(this.ctx.music?.bpm??BPM)}`, 201, 117, 25, '#ffffff')
 
     // 3. 底部即時排名膠囊條（2～8 人緊湊防重疊）
     const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.compactStats())

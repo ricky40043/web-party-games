@@ -68,7 +68,7 @@ export function pointsFor(j: Judgment, comboBefore: number) {
 }
 
 /** 產生鼓譜：前兩小節固定暖身，第 4 的倍數小節與最後一小節是過門，其餘隨機鼓型 */
-export function generateChart(random: () => number, measures = MEASURES): Note[] {
+export function generateChart(random: () => number, measures = MEASURES, atBeat = beatToMs): Note[] {
   const notes: Note[] = []
   for (let m = 0; m < measures; m++) {
     let pat: Pattern
@@ -76,7 +76,7 @@ export function generateChart(random: () => number, measures = MEASURES): Note[]
     else if (m === measures - 1) pat = [[0, 0], [1, 1], [2, 0], [2.5, 1], [3, 0]]
     else if (m % 4 === 3) pat = FILLS[Math.floor(random() * FILLS.length)]
     else pat = GROOVES[Math.floor(random() * GROOVES.length)]
-    for (const [b, lane] of pat) notes.push({ id: 0, t: Math.round(beatToMs(m * 4 + b)), lane })
+    for (const [b, lane] of pat) notes.push({ id: 0, t: Math.round(atBeat(m * 4 + b)), lane })
   }
   notes.sort((a, b) => a.t - b.t || a.lane - b.lane)
   notes.forEach((n, i) => (n.id = i))

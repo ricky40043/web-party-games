@@ -65,7 +65,7 @@ export function pointsFor(j: Judgment, comboBefore: number) {
 }
 
 /** 產生譜面：前兩小節固定暖身（不換軌），最後一小節收尾，其餘隨機節奏型並隨機換軌 */
-export function generateChart(random: () => number, measures = MEASURES): Note[] {
+export function generateChart(random: () => number, measures = MEASURES, atBeat = beatToMs): Note[] {
   const notes: Note[] = []
   for (let m = 0; m < measures; m++) {
     let pat: Pattern
@@ -81,7 +81,7 @@ export function generateChart(random: () => number, measures = MEASURES): Note[]
         ;[map[i], map[j]] = [map[j], map[i]]
       }
     }
-    for (const [b, lane] of pat) notes.push({ id: 0, t: Math.round(beatToMs(m * 4 + b)), lane: map[lane] })
+    for (const [b, lane] of pat) notes.push({ id: 0, t: Math.round(atBeat(m * 4 + b)), lane: map[lane] })
   }
   notes.sort((a, b) => a.t - b.t || a.lane - b.lane)
   notes.forEach((n, i) => (n.id = i))

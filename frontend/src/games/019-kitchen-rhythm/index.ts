@@ -74,8 +74,9 @@ class KitchenRhythm implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const chart = generateChart(this.ctx.random)
+    const chart = generateChart(this.ctx.random, undefined, this.ctx.music ? b=>this.ctx.music!.beatAt(b,LEAD_MS/1000)*1000 : undefined)
     this.tones = generateMusic(chart, this.ctx.random)
+    if(this.ctx.music)this.tones=[]
     this.logic = new KitchenRhythmLogic(
       this.ctx.players.map((p) => p.id),
       chart,
@@ -148,7 +149,7 @@ class KitchenRhythm implements MiniGame {
 
   private beatPulse(song: number) {
     if (!this.started || song <= 0) return 0
-    return Math.max(0, 1 - ((((song - LEAD_MS) % BEAT_MS) + BEAT_MS) % BEAT_MS) / 180)
+    return this.ctx.music ? this.ctx.music.pulse(song/1000) : Math.max(0, 1 - ((((song - LEAD_MS) % BEAT_MS) + BEAT_MS) % BEAT_MS) / 180)
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -284,6 +285,7 @@ class KitchenRhythm implements MiniGame {
 
   private enterPodium(now: number) {
     this.podiumStartAt = now
+    this.ctx.music?.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 料理完成！頒獎典禮！', locked: true })
 
@@ -352,7 +354,7 @@ class KitchenRhythm implements MiniGame {
 
     // 2. 頂部節拍菜單標題與曲目進度條
     draw.roundRect(g, 24, 18, SCR_W - 48, 76, 20, 'rgba(15, 23, 42, 0.68)', '#f59e0b', 3)
-    draw.text(g, `👩‍🍳 節奏廚房菜單　BPM ${BPM}`, 50, 56, 34, '#fde68a', 'left')
+    draw.text(g, `👩‍🍳 節奏廚房菜單　BPM ${Math.round(this.ctx.music?.bpm??BPM)}`, 50, 56, 34, '#fde68a', 'left')
 
     const totalSongMs = Math.max(1, this.logic.lastNoteMs + 1000)
     const prog = this.started ? Math.min(1, Math.max(0, song / totalSongMs)) : 0
@@ -372,9 +374,9 @@ class KitchenRhythm implements MiniGame {
 
     // 拍點垂直導引線（協助玩家抓準節奏）
     if (this.started) {
-      const firstBeat = Math.max(0, Math.floor((song - LEAD_MS - 300) / BEAT_MS))
+      const firstBeat = this.ctx.music ? Math.max(0,this.ctx.music.indexAt((song-300)/1000)) : Math.max(0, Math.floor((song - LEAD_MS - 300) / BEAT_MS))
       for (let b = firstBeat; b < firstBeat + 12; b++) {
-        const beatMs = LEAD_MS + b * BEAT_MS
+        const beatMs = this.ctx.music ? this.ctx.music.beatAt(b)*1000 : LEAD_MS + b * BEAT_MS
         const bx = SCR_JUDGE_X + (beatMs - song) * SCR_PX_PER_MS
         if (bx < SCR_JUDGE_X - 40) continue
         if (bx > SCR_W - 32) break
@@ -516,7 +518,7 @@ class KitchenRhythm implements MiniGame {
 
     // 2. 左上膠囊（y = 86 避開主持人工具列）
     draw.roundRect(g, 32, 86, 320, 56, 28, 'rgba(15, 23, 42, 0.76)', '#f59e0b', 3)
-    draw.text(g, `👩‍🍳 節奏廚房  BPM ${BPM}`, 192, 115, 25, '#fde68a')
+    draw.text(g, `👩‍🍳 節奏廚房  BPM ${Math.round(this.ctx.music?.bpm??BPM)}`, 192, 115, 25, '#fde68a')
 
     // 3. 右上連擊／領先膠囊（y = 86 避開主持人工具列）
     let bestCombo = 0

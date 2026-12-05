@@ -90,8 +90,9 @@ class DanceCopy implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const chart = generateChart(this.ctx.random)
+    const chart = generateChart(this.ctx.random, undefined, this.ctx.music ? b=>this.ctx.music!.beatAt(b,LEAD_MS/1000)*1000 : undefined)
     this.tones = generateMusic(chart, this.ctx.random)
+    if(this.ctx.music)this.tones=[]
     this.logic = new DanceCopyLogic(
       this.ctx.players.map((p) => p.id),
       chart,
@@ -314,8 +315,8 @@ class DanceCopy implements MiniGame {
       }
 
       const relSong = song - LEAD_MS
-      const beatIndex = Math.floor(Math.max(0, relSong) / BEAT_MS)
-      const beatFrac = (((relSong % BEAT_MS) + BEAT_MS) % BEAT_MS) / BEAT_MS
+      const beatIndex = this.ctx.music ? Math.max(0,this.ctx.music.indexAt(song/1000)) : Math.floor(Math.max(0, relSong) / BEAT_MS)
+      const beatFrac = this.ctx.music ? this.ctx.music.phase(song/1000) : (((relSong % BEAT_MS) + BEAT_MS) % BEAT_MS) / BEAT_MS
       const beatPulse = song > 0 ? Math.max(0, 1 - beatFrac * 2.8) : 0
 
       this.disco.updateAmbient(safeDt, now, beatIndex, beatPulse)
@@ -392,6 +393,7 @@ class DanceCopy implements MiniGame {
 
   private enterPodium(now: number) {
     this.podiumStartAt = now
+    this.ctx.music?.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 舞步大賽結束！頒獎典禮！', locked: true })
 
@@ -428,7 +430,7 @@ class DanceCopy implements MiniGame {
 
     // 節拍律動等化器光條（背景裝飾）
     const rel = song - LEAD_MS
-    const pulse = song > 0 ? Math.max(0, 1 - (((rel % BEAT_MS) + BEAT_MS) % BEAT_MS) / 180) : 0.2
+    const pulse = this.ctx.music ? this.ctx.music.pulse(song/1000) : song > 0 ? Math.max(0, 1 - (((rel % BEAT_MS) + BEAT_MS) % BEAT_MS) / 180) : 0.2
     for (let i = 0; i < 16; i++) {
       const bh = 36 + Math.abs(Math.sin(song * 0.004 + i * 0.7)) * (80 + pulse * 60)
       g.fillStyle = `rgba(255, 255, 255, ${0.06 + pulse * 0.05})`
@@ -498,9 +500,9 @@ class DanceCopy implements MiniGame {
 
     // 示範舞者光圈地板
     draw.roundRect(g, 30, 38, 500, 520, 28, 'rgba(10, 4, 34, 0.56)', 'rgba(247, 37, 133, 0.55)', 3)
-    draw.text(g, `💃 領舞示範　BPM ${BPM}`, 280, 76, 28, '#fde047')
+    draw.text(g, `💃 領舞示範　BPM ${Math.round(this.ctx.music?.bpm??BPM)}`, 280, 76, 28, '#fde047')
 
-    const bob = song > 0 ? Math.abs(Math.sin(((song - LEAD_MS) / BEAT_MS) * Math.PI)) * 9 : 0
+    const bob = song > 0 ? Math.abs(Math.sin((this.ctx.music ? this.ctx.music.phase(song/1000) : (song - LEAD_MS) / BEAT_MS) * Math.PI)) * 9 : 0
     const cx = 265 + (right ? 52 : 0) * k - (left ? 52 : 0) * k
     const cy = 325 - (up ? 46 : 0) * k + (down ? 38 : 0) * k + bob
     const hip = { x: cx, y: cy + 54 }
@@ -644,7 +646,7 @@ class DanceCopy implements MiniGame {
 
       // 左上補充膠囊（放於 y >= 86，絕不與主持人工具列重疊）
       draw.roundRect(g, 36, 88, 356, 56, 28, 'rgba(15, 23, 42, 0.78)', '#f72585', 3)
-      draw.text(g, `💃 舞步模仿・BPM ${BPM}`, 214, 117, 26, '#ffffff')
+      draw.text(g, `💃 舞步模仿・BPM ${Math.round(this.ctx.music?.bpm??BPM)}`, 214, 117, 26, '#ffffff')
 
       // 底部共用即時排名條（2～8 人不重疊）
       three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
