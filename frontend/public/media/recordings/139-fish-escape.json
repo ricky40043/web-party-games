@@ -3,8 +3,8 @@
   "gameId": "139-fish-escape",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T09:58:55.498Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:29:30.594Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 331,
+  "inputCount": 328,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299257080078124,
+      "captureSeconds": 12.29931298828125,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.00362421852168,
+      "effectiveFps": 60.003351463871546,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 368,
-      "dynamicSeconds": 12.299257080078124,
+      "dynamicSeconds": 12.29931298828125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266667,
-    "bytes": 286559,
-    "sha256": "4a774a9ae54e304b915a7cc07d2f4e76263a64e2423064c5250fc4eeaac0b67f"
+    "bytes": 402288,
+    "sha256": "98bb72813f93373b8b84ad4a5342a4f26054cc91fdaf9fddc5261eb62d7aa00b"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266,
-    "bytes": 610064,
-    "sha256": "948487e00d556978568d5838f5a214333440cb8e9e4eba82ef784ebc7fcd5a26"
+    "bytes": 842008,
+    "sha256": "e6a45b8ae827d6efe586d6d730340f3eeba4e23dee3f7c2588520efaedcbbd17"
   },
   "notes": [],
   "failureReason": null

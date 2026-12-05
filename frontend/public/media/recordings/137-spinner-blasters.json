@@ -3,8 +3,8 @@
   "gameId": "137-spinner-blasters",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T09:58:15.845Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:28:51.002Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 16,
+  "inputCount": 14,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.365919921875,
+      "captureSeconds": 12.36597607421875,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.003623239337074,
+      "effectiveFps": 60.003350770422514,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.672119140625,
       "outputFrames": 370,
-      "dynamicSeconds": 12.365919921875,
+      "dynamicSeconds": 12.36597607421875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 296255,
-    "sha256": "355eea03590e1693060ebede3d59d6526c4e22c6b718dc48611b5a7883a9f5e9"
+    "bytes": 370902,
+    "sha256": "20fcac77aa0edc2075b3e1a7450e47fa153504485108446571bd78ea8d4cff8b"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 589029,
-    "sha256": "143610520055985f9a816a0c45e49b0ba42c7a0bf1926a6ce3165e8af3c728f6"
+    "bytes": 722320,
+    "sha256": "ea372f0548f4313f15907b1d24fbe0ea0ad3d6241fb6d546b089ade1f3d2e670"
   },
   "notes": [],
   "failureReason": null

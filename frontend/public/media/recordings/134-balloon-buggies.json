@@ -3,8 +3,8 @@
   "gameId": "134-balloon-buggies",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T09:57:17.429Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:27:50.748Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 221,
+  "inputCount": 215,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.332589111328126,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 59.84144880997523,
+      "captureSeconds": 12.315978271484376,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.003353668707994,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 49.998046875,
+      "longestSourceGapMs": 16.673095703125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.332589111328126,
+      "dynamicSeconds": 12.315978271484376,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 89924,
-    "sha256": "9ab706095275290644521e54c6f70a9fdd874d7bd7d0721e8a06a9e385091eaa"
+    "bytes": 141474,
+    "sha256": "362600cc17d6e2b2ca09c5d154210f4ccbce398a991c2b4a1adf4313b6cf876e"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 192763,
-    "sha256": "c21fe59986006b342acc36d6d19ca1883c735bb90f66431b5151105aaebe1c93"
+    "bytes": 284803,
+    "sha256": "9b4a04aa7dddb7e87b59adf2351932bb6cfdb2915b72dc65ff9bc7f4e593b894"
   },
   "notes": [],
   "failureReason": null

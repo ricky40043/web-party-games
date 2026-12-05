@@ -3,8 +3,8 @@
   "gameId": "219-ice-sculpture",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T10:47:05.222Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T06:19:10.990Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 101,
+  "inputCount": 105,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366137939453125,
+      "captureSeconds": 12.365971923828125,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.00256536300726,
+      "effectiveFps": 60.003370909344554,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 370,
-      "dynamicSeconds": 12.366137939453125,
+      "dynamicSeconds": 12.365971923828125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 225646,
-    "sha256": "a66accf98bbf126cd63d4eddc209a4b29dcf5bb738a621656cf208886b063a24"
+    "bytes": 332953,
+    "sha256": "0b3fe10e7c51c20e7f7ef61ccd3736530f435c87bc0830ceb77ff2c5a7b315c9"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 407776,
-    "sha256": "a8a60222f06adf8113d0505e0d3b720443b4755f63384aa68f33faf30eafb378"
+    "bytes": 621176,
+    "sha256": "0c3cabed34e59928ccaee026ce5d521932d85e2ef6319b0a86168968d150e1f6"
   },
   "notes": [],
   "failureReason": null

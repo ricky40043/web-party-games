@@ -3,8 +3,8 @@
   "gameId": "173-belt-bounty",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:21:48.835Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:42:40.525Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 403,
+  "inputCount": 407,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.36618798828125,
+      "captureSeconds": 12.36561376953125,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.002322518722195,
+      "effectiveFps": 60.00510883077075,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.36618798828125,
+      "dynamicSeconds": 12.36561376953125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 617616,
-    "sha256": "e063a04593152c096a475f676487986a3c91cecf86504b8dd54dd9b33b5f4848"
+    "bytes": 859519,
+    "sha256": "1ac5a7634286f56db4906219de0dc6a53e62613a1cbc16f75342b5a17fe39e47"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 1010790,
-    "sha256": "41457a24a341604123db235744f8facf06b6a9f72f4a9c17ebf1b5b38a4bbdd5"
+    "bytes": 1345022,
+    "sha256": "47ee5993aa28dc22471ceb22a3a6945bfa250bbe5b3a3b8f243dde39c352c65b"
   },
   "notes": [],
   "failureReason": null

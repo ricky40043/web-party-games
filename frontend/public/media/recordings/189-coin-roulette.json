@@ -3,8 +3,8 @@
   "gameId": "189-coin-roulette",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:31:09.744Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T06:07:00.476Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 329,
+  "inputCount": 324,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.29947509765625,
+      "captureSeconds": 12.299305908203126,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.002560608511736,
+      "effectiveFps": 60.003386004716305,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.667724609375,
       "outputFrames": 368,
-      "dynamicSeconds": 12.29947509765625,
+      "dynamicSeconds": 12.299305908203126,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266667,
-    "bytes": 472806,
-    "sha256": "beca44f84bec18b5e7e088371f5553e902f23354587a04fbef88d0980739c1f3"
+    "bytes": 1030772,
+    "sha256": "43d1ba265843edbd9ff8c9ae0094a960974573e64f157a453e6d1dafb84900cf"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266,
-    "bytes": 853070,
-    "sha256": "205bd2f551ad78b9e0cd126f003bc4ffcc43d524f0418233b9f8a16d546007cd"
+    "bytes": 1798735,
+    "sha256": "003b2a0646d7c8eb44728330dc72c00698026d64930cd83e50cb7a44902f297d"
   },
   "notes": [],
   "failureReason": null

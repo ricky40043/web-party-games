@@ -3,8 +3,8 @@
   "gameId": "172-wing-pilots",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:21:30.235Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:42:21.647Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 263,
+  "inputCount": 259,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.682919189453125,
-      "rawFrames": 638,
-      "uniqueFrames": 638,
-      "effectiveFps": 59.62789652372246,
-      "duplicateRatio": 0.003125,
-      "longestFreezeMs": 33.333333333333336,
-      "longestSourceGapMs": 66.6630859375,
-      "outputFrames": 320,
-      "dynamicSeconds": 10.682919189453125,
+      "captureSeconds": 10.632427001953126,
+      "rawFrames": 639,
+      "uniqueFrames": 639,
+      "effectiveFps": 60.00511453149902,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 318,
+      "dynamicSeconds": 10.632427001953126,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 33.333333333333336,
+      "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     }
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.666667,
-    "bytes": 568843,
-    "sha256": "6034378d57d656a6fdeaf360d15060460edb80f00770ed5e8c081e16c10f0251"
+    "seconds": 10.6,
+    "bytes": 1149002,
+    "sha256": "025551f5de581f3f2adb3c78dc86eed8eab0f81e975abb1dde852e46fdc2c19a"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.666,
-    "bytes": 1083845,
-    "sha256": "4db5de4a0e94fd24511ee942378a57f05cbfbea7689f8c97b1ed7db3c3d91c2b"
+    "seconds": 10.6,
+    "bytes": 1749776,
+    "sha256": "6c7beec15c596236bc02b03317dfb7781af02036f7899b4320cd344c8e17e153"
   },
   "notes": [],
   "failureReason": null

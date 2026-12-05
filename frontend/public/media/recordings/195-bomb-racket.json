@@ -3,8 +3,8 @@
   "gameId": "195-bomb-racket",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:33:53.054Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T06:09:17.227Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 430,
+  "inputCount": 436,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366157958984376,
+      "captureSeconds": 12.365968017578124,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.00246822505734,
+      "effectiveFps": 60.00338986363647,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.67822265625,
       "outputFrames": 370,
-      "dynamicSeconds": 12.366157958984376,
+      "dynamicSeconds": 12.365968017578124,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 416733,
-    "sha256": "897824f2323524f8b87a879b48ca57c6f66b80e43ffa994e084d1a023c30a3f1"
+    "bytes": 841032,
+    "sha256": "6daf8c4dc2381b5b1dd0f0e376bcf5385e26c5e6c2cc616b7a1f320f58fdbd46"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 747678,
-    "sha256": "a4b8e0ce8e130e8292b1555618b037f1da88d4a3c9a0d9495bf3c7720a08a863"
+    "bytes": 1413606,
+    "sha256": "5e1cc3f07d0538ce6b1b520cb339b6e9638c9a1e0e09de49335ec7b5cffdb198"
   },
   "notes": [],
   "failureReason": null

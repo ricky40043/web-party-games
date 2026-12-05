@@ -3,8 +3,8 @@
   "gameId": "153-pizza-feast",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:13:53.973Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:34:08.980Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 410,
+  "inputCount": 423,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299524169921876,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 60.00232121212927,
+      "captureSeconds": 12.365613037109375,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.005112384905445,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.67578125,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.299524169921876,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.365613037109375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 219239,
-    "sha256": "36bb284112c8395c68e2509fcfbf1c3f7226fe08e03314c01272fdd35f833a79"
+    "seconds": 12.333333,
+    "bytes": 552630,
+    "sha256": "e6a99b68a67a423f767dba1d4055b29f26342baca962a9dc4bb7d1fdc968ac42"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 377875,
-    "sha256": "6f6c5eed6f5edd24602f05dc55abb4c67b42958139ea07d4813fd3151b08bc49"
+    "seconds": 12.333,
+    "bytes": 886551,
+    "sha256": "f3141546108b60effad653a0620616db54b97716e077630fe2096dae1d579699"
   },
   "notes": [],
   "failureReason": null

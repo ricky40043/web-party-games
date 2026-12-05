@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "274-buoy-paddle-slalom",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:12:15.193Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 344,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.299312744140625,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.00335265493449,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299312744140625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 723637,
+    "sha256": "086bd9de0efa01e88ef233a93d2fcd8f28ba87e174cba2f4428de9c631f153db"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 1159992,
+    "sha256": "259f9f6fa93ef9bf47add872721eff93db7e5712e0da688b3a2e211092cc6a2f"
+  },
+  "notes": [],
+  "failureReason": null
+}

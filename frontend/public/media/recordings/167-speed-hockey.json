@@ -3,8 +3,8 @@
   "gameId": "167-speed-hockey",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:19:28.377Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:40:08.924Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 335,
+  "inputCount": 324,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31618994140625,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00232243216133,
+      "captureSeconds": 12.33228125,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.00511867988739,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.31618994140625,
+      "dynamicSeconds": 12.33228125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 239453,
-    "sha256": "e2368a035258449ab5ed4e75ae8a0764f94a8bf5d0df866aeef2907ae22ec7af"
+    "bytes": 342114,
+    "sha256": "3e589596d8916f75c426af7b893b7a0405d4f4910972ba400f94d4ba19fb6792"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 483604,
-    "sha256": "71c1a6b501b32dc46ea9ddc60b1375f2b1df692a166592e1e669c677cf223b63"
+    "bytes": 694912,
+    "sha256": "8a88cd81669e00e13ec14e2b381ca1748d6f67373b7c191fab1739efb30b5b32"
   },
   "notes": [],
   "failureReason": null

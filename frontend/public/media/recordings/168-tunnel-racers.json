@@ -3,8 +3,8 @@
   "gameId": "168-tunnel-racers",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:19:48.470Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:40:28.777Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 299,
+  "inputCount": 304,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366187744140625,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.0023237033237,
+      "captureSeconds": 12.33228271484375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.00511155240539,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.366187744140625,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.33228271484375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 1771296,
-    "sha256": "9a7a1e3872ad24d9e62811d94c4e8ffb883758338eccedc70c0b131e0eb33bf2"
+    "seconds": 12.3,
+    "bytes": 1272948,
+    "sha256": "d58c94682329ce63422f8ec6023185433a6f1fef9542252aa6f10e3f32821c2e"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 4063763,
-    "sha256": "1b684ddaaac65bcdf07591f5d2a1ae89037747737d8a5018da73c18f748c8503"
+    "seconds": 12.3,
+    "bytes": 4073593,
+    "sha256": "53160efe20af9f066343affa6e759b7f388cfe1cf10953acc912fde0845cc7a4"
   },
   "notes": [],
   "failureReason": null

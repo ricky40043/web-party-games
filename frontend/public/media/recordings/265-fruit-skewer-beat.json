@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "265-fruit-skewer-beat",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:08:48.523Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 56,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.31597900390625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00335010035434,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31597900390625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 629333,
+    "sha256": "8c3e402962bbe2db489e9000d57df5e54a6ee06887fa9e0e902530eedf2c10bb"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1106283,
+    "sha256": "c770b76a13bd2e059837ba168d674f81bc658ce0ed6f069511ae41d40bf3f743"
+  },
+  "notes": [],
+  "failureReason": null
+}

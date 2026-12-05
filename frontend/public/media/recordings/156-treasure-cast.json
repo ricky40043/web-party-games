@@ -3,8 +3,8 @@
   "gameId": "156-treasure-cast",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:14:54.747Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:35:52.463Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 182,
+  "inputCount": 150,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.33285693359375,
+      "captureSeconds": 12.315617919921875,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 59.92123349675946,
+      "effectiveFps": 60.005109350184185,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.33203125,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.33285693359375,
+      "dynamicSeconds": 12.315617919921875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 137731,
-    "sha256": "46e363a2e1efff9b64d9d3c0754c7716437ed0fd9adb3a988bc894844ee8f4e6"
+    "bytes": 270699,
+    "sha256": "a6cbb1883b470f3e698262d5e34274fc2c65bd992aa7279eb0f0b9f58c59e1d2"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 288405,
-    "sha256": "85c6509f942199f6162bcc1b619e6cb08c7b141324236feb6e5c3eadcad86932"
+    "bytes": 539529,
+    "sha256": "d48203aaae9ce82be884505042f0e63c7db12675073d96c116d91fea96c80c0f"
   },
   "notes": [],
   "failureReason": null

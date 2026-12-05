@@ -3,8 +3,8 @@
   "gameId": "198-countdown-deck",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:34:52.891Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T06:10:28.574Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 239,
+  "inputCount": 138,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366157958984376,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00246822505734,
+      "captureSeconds": 12.31597119140625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.0033881628153,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.366157958984376,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31597119140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 305275,
-    "sha256": "87290404a47ce39ffcc95284872b10ab066533b9a9684c178a66733c57ba17b9"
+    "seconds": 12.3,
+    "bytes": 487904,
+    "sha256": "fefb762db98d8f465b7c75afe931a92e984e69d5f90edeff4c88b8918fdc5211"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 581995,
-    "sha256": "3a7bfb6fb4c8066ac07586ad026e63ec413b03cadc3d8cb5acfe63eada139dc5"
+    "seconds": 12.3,
+    "bytes": 966652,
+    "sha256": "b86f3e82f9d3de31b92ed641640a0e04da60a52000d073b7e42de0b912c6a11c"
   },
   "notes": [],
   "failureReason": null

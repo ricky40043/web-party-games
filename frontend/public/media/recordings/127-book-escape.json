@@ -3,8 +3,8 @@
   "gameId": "127-book-escape",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T09:54:56.942Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:23:36.688Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 354,
+  "inputCount": 338,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3492548828125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.8416671299358,
+      "captureSeconds": 12.315969970703126,
+      "rawFrames": 736,
+      "uniqueFrames": 736,
+      "effectiveFps": 59.6786125452073,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 49.998046875,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.3492548828125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.315969970703126,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 356013,
-    "sha256": "a60be5a17e4e7d4c389970f1b461ece8cfdd3502484e598b34e4c683704083dd"
+    "seconds": 12.3,
+    "bytes": 369153,
+    "sha256": "abdb26e6dbb8e3b6e3c79178705c1835639bc77b929a1032133f20f6a2b611ed"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 669153,
-    "sha256": "dad4868009f795fc246375936c3225a9c12aaa31969cbbd3a96800a6106fd3f7"
+    "seconds": 12.3,
+    "bytes": 680778,
+    "sha256": "ae92a6f1b786e9f997534b6a6215c7919d78f6db57d460d3f533188638cc61ef"
   },
   "notes": [],
   "failureReason": null

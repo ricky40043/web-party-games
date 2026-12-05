@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "279-spark-coin-storm",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:14:43.218Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 260,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.31597900390625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00335010035434,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.66796875,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31597900390625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 631038,
+    "sha256": "f09dd2ae8bea5029c16dc604a8b8f92a482d5b5b4d954a642cb2d0f90f9f1113"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 1093804,
+    "sha256": "8d5b56529a4dea3f22ec11666034f6496473f447b1fe3408ec52188f430e7e9d"
+  },
+  "notes": [],
+  "failureReason": null
+}

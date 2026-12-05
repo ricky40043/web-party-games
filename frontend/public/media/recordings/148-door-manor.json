@@ -3,8 +3,8 @@
   "gameId": "148-door-manor",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T10:01:52.251Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:32:29.238Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 99,
+  "inputCount": 100,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.36905712890625,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.74586359318942,
-      "duplicateRatio": 0.0026954177897574125,
-      "longestFreezeMs": 33.333333333333336,
-      "longestSourceGapMs": 69.7919921875,
-      "outputFrames": 371,
-      "dynamicSeconds": 12.36905712890625,
+      "captureSeconds": 12.332300048828126,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 59.84285146144561,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.9970703125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.332300048828126,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 33.333333333333336,
+      "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     }
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.366667,
-    "bytes": 204712,
-    "sha256": "c0959811a5047121b5f635d77ecc202db71f3302ac9a2b4886a115742b8e4120"
+    "seconds": 12.3,
+    "bytes": 270051,
+    "sha256": "441d21408ba017d127bec26674f984e6a2197417696a09f6e826e6e8a16439b3"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.366,
-    "bytes": 405323,
-    "sha256": "4148757da7f602094b2d4b71d9351f4380f5d8ce81378cfc8d09bdae33dff03a"
+    "seconds": 12.3,
+    "bytes": 498313,
+    "sha256": "dc11978ef0e772132bb3482f1b7c5e5cbbbbc484627651a5b771679be1183add"
   },
   "notes": [],
   "failureReason": null

@@ -3,8 +3,8 @@
   "gameId": "159-night-dragon",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:16:03.608Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:37:01.882Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 425,
+  "inputCount": 457,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299524169921876,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 60.00232121212927,
+      "captureSeconds": 12.365612060546875,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00511712375236,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.299524169921876,
+      "longestSourceGapMs": 16.667724609375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.365612060546875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 352065,
-    "sha256": "20ed0384cb9a74d90072936b833a6ab3fdc63a358c1612a6103dd2b7bf8e225f"
+    "seconds": 12.333333,
+    "bytes": 427200,
+    "sha256": "fdc8b80aba09b3c9e98d393cab33df2ec616c14c508e8abd0850d1740c39f40f"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 738745,
-    "sha256": "5d45a37de53eb1fa14f3ccfd6cbc31f901ae5231de4845ea9220848caf73d920"
+    "seconds": 12.333,
+    "bytes": 878729,
+    "sha256": "ac87cafe02deafb403d6d5cd8a9737daeb7200d3ff4c51039fc881dd92056507"
   },
   "notes": [],
   "failureReason": null

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "gameId": "270-goalie-ice-hockey",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T05:10:39.610Z",
+  "playerCount": 4,
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 420,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.31597802734375,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00335485815932,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.66796875,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31597802734375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 358130,
+    "sha256": "5635b5534d1ff2727a4eee4b9a7f0f80b69094faac9a05041ad374cfceafc8c9"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 658690,
+    "sha256": "750fda6367c944c3966baa0e5c28f99be1ec584272683b038aa33ca01be31926"
+  },
+  "notes": [],
+  "failureReason": null
+}

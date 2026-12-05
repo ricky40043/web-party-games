@@ -3,8 +3,8 @@
   "gameId": "181-fountain-duel",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:27:48.209Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T06:04:03.413Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,37 +13,22 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 627,
+  "inputCount": 629,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 6.849733642578125,
-      "rawFrames": 412,
-      "uniqueFrames": 412,
-      "effectiveFps": 60.00233314843269,
+      "captureSeconds": 12.34931005859375,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.003352129323716,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 205,
-      "dynamicSeconds": 6.849733642578125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.34931005859375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
-      "stage": 1
-    },
-    {
-      "captureSeconds": 7.966359130859375,
-      "rawFrames": 479,
-      "uniqueFrames": 479,
-      "effectiveFps": 60.00231625867406,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 238,
-      "dynamicSeconds": 7.966359130859375,
-      "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
-      "take": 2,
       "stage": 1
     }
   ],
@@ -52,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 14.766667,
-    "bytes": 362297,
-    "sha256": "94da2fd79ae1e52476f390946e84fe29184fc78270eef2214d668176a283082b"
+    "seconds": 12.333333,
+    "bytes": 567524,
+    "sha256": "d718209b6509880377d96e100668bfab2aedd812d43a9ed5e5d2a4b99dd374bb"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 14.766,
-    "bytes": 684432,
-    "sha256": "a1401af89ec49ca49f17eda3de383c2b207e15cfc2d4b68bdf8b7b1da5f71b12"
+    "seconds": 12.333,
+    "bytes": 964702,
+    "sha256": "378c18ff39faf36fdf6895acc7b7e36110106077e4c3ebc1192a3445e735996d"
   },
   "notes": [],
   "failureReason": null

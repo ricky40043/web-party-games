@@ -3,8 +3,8 @@
   "gameId": "225-fence-racket",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T11:22:18.325Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T06:21:26.751Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 399,
+  "inputCount": 398,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.29939892578125,
+      "captureSeconds": 12.299305908203126,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.0029322126506,
+      "effectiveFps": 60.003386004716305,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
+      "longestSourceGapMs": 16.668212890625,
       "outputFrames": 368,
-      "dynamicSeconds": 12.29939892578125,
+      "dynamicSeconds": 12.299305908203126,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266667,
-    "bytes": 489182,
-    "sha256": "8e4f9b833e0e3ed2104cac051f7603500736a8ef53356b8c40eca9a9fc727f08"
+    "bytes": 668251,
+    "sha256": "d86270bb6876bda28d7aeddbdc6c618ea8855bb7b6d6760eb731bf047cdbd830"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266,
-    "bytes": 993086,
-    "sha256": "808708ac3526866d7ea73bf3ce04a794f0eed244bdf5d8d7f1f2d9d770e34183"
+    "bytes": 1259926,
+    "sha256": "56bbc2f7d58fa0e46ae75b3b1e8626203bfebd40bc2b48aba2217ce060aa631d"
   },
   "notes": [],
   "failureReason": null

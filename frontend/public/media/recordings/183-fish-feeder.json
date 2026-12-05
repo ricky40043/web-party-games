@@ -3,8 +3,8 @@
   "gameId": "183-fish-feeder",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:28:40.156Z",
+  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
+  "capturedAt": "2026-12-05T06:04:50.914Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 268,
+  "inputCount": 266,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.33285693359375,
+      "captureSeconds": 12.31597314453125,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 59.92123349675946,
+      "effectiveFps": 60.003378647195525,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.33203125,
+      "longestSourceGapMs": 16.668212890625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.33285693359375,
+      "dynamicSeconds": 12.31597314453125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 251581,
-    "sha256": "c3b00d79c81f7b94a1e601ac93e146d7b1effee63f86fdf0829eeeca36c5e92e"
+    "bytes": 783534,
+    "sha256": "cc17e5f0263102f1ee51a5d9a30dee258b90f6dfeb113a65bb869141bf6417e4"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 439476,
-    "sha256": "71c743ab1d03e831c27d85a6c715b51e72955bc37164f1d94f825c364437c466"
+    "bytes": 1342023,
+    "sha256": "84f27e1eae8bbfd1a6c08445172ebe62c84f6f146fe30c7c60672eac197e1d2f"
   },
   "notes": [],
   "failureReason": null
