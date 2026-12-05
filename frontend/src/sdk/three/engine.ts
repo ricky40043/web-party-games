@@ -153,6 +153,7 @@ export class PartyThreeEngine {
     this.resizeObs?.disconnect()
     this.resizeObs = null
     const disposeObject=(obj:THREE.Object3D) => {
+      if(obj instanceof THREE.InstancedMesh)obj.dispose()
       if ((obj as THREE.Mesh).geometry) {
         ;(obj as THREE.Mesh).geometry.dispose()
       }
