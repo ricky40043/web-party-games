@@ -8,7 +8,7 @@ const room=useRoomStore(),socket=useSocketStore()
 const now=ref(serverClock.now()),knob=ref({x:0,z:0})
 const pose=computed(()=>room.lobby.poses[room.playerId])
 const entering=computed(()=>!!pose.value&&pose.value.entryEnd>now.value)
-const enabled=computed(()=>room.status==='lobby'&&socket.isConnected&&!!pose.value&&!entering.value)
+const enabled=computed(()=>room.status==='lobby'&&socket.isConnected&&!!pose.value&&!entering.value&&pose.value.hitUntil<=now.value)
 let timer:ReturnType<typeof setInterval>|undefined,pointer=-1
 function send(action:string,data:Record<string,unknown>={}){if(room.status==='lobby'&&socket.isConnected)socket.send('LOBBY_INPUT',{action,...data})}
 function move(e:PointerEvent){
@@ -22,6 +22,7 @@ function stop(){pointer=-1;knob.value={x:0,z:0};send('move',knob.value)}
 function up(e:PointerEvent){if(e.pointerId===pointer)stop()}
 function visibility(){if(document.hidden)stop()}
 function skip(){send('skip')}
+function step(x:number,z:number){if(enabled.value)send('move',{x,z})}
 watch(enabled,v=>{if(!v)stop()})
 onMounted(()=>{
   timer=setInterval(()=>{now.value=serverClock.now();if(enabled.value&&pointer!==-1)send('move',knob.value)},60)
@@ -46,6 +47,12 @@ onBeforeUnmount(()=>{if(timer)clearInterval(timer);stop();window.removeEventList
         <button type="button" class="btn-primary px-4 py-3" data-testid="lobby-slap" :disabled="!enabled" @click="send('slap')">👊 拍擊</button>
         <button type="button" class="btn-ghost px-4 py-2" data-testid="lobby-wave" :disabled="!enabled" @click="send('wave')">👋 揮手</button>
       </div>
+    </div>
+    <div class="flex justify-center gap-1" aria-label="方向鍵備援">
+      <button type="button" class="btn-ghost px-3 py-1" :disabled="!enabled" aria-label="向左" @click="step(-1,0)">←</button>
+      <button type="button" class="btn-ghost px-3 py-1" :disabled="!enabled" aria-label="向上" @click="step(0,-1)">↑</button>
+      <button type="button" class="btn-ghost px-3 py-1" :disabled="!enabled" aria-label="向下" @click="step(0,1)">↓</button>
+      <button type="button" class="btn-ghost px-3 py-1" :disabled="!enabled" aria-label="向右" @click="step(1,0)">→</button>
     </div>
     <p class="text-center text-xs text-white/65">走近朋友打招呼，拍擊只會輕推，不扣血、不計分。</p>
   </section>

@@ -5,6 +5,7 @@ import { PartyCharacter } from '@/sdk/three/characters'
 import { CHARACTERS, characterEmoji, colorHex } from '@/players'
 import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
 import { serverClock } from '@/sdk/clock'
+import { getPortrait, rememberPortrait } from '@/sdk/lobby-portraits'
 import type { RosterPlayer } from '@/sdk/types'
 
 const props=defineProps<{preview?:string}>()
@@ -122,8 +123,8 @@ function loop(t:number){
     const now=serverClock.now()
     players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)renderActor(p,q,syncActor(roster(p),i),dt,now)})
   }
-  renderer.render(scene,camera)
-  if(props.preview&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png')}catch{/* emoji fallback */}}
+  try{renderer.render(scene,camera)}catch{fallback.value=true;cancelAnimationFrame(frame);return}
+  if(props.preview&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
 }
 function down(e:PointerEvent){if(!props.preview)return;drag=e.pointerId;lastX=e.clientX;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}
 function move(e:PointerEvent){if(e.pointerId!==drag)return;angle+=(e.clientX-lastX)*.016;lastX=e.clientX}
@@ -131,6 +132,7 @@ function up(e:PointerEvent){if(e.pointerId===drag)drag=-1}
 function motion(){reduce.value=media?.matches??false}
 onMounted(()=>{
   motion();media?.addEventListener('change',motion)
+  if(props.preview)cached.value=getPortrait(props.preview)
   try{
     scene=new THREE.Scene();scene.background=new THREE.Color(props.preview?0x201b3c:0x24395e)
     if(!props.preview)scene.fog=new THREE.Fog(0x24395e,29,70)
@@ -156,7 +158,7 @@ onBeforeUnmount(()=>{
 })
 </script>
 <template>
-  <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="preview?'touch-none':''" :data-testid="preview?'preview-scene':'lobby-scene'"
+  <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="preview?'touch-none':''" :data-testid="preview?'preview-scene':'lobby-scene'" :data-renderer="fallback?'fallback':'webgl'"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up">
     <div ref="mount" class="absolute inset-0" :class="fallback?'invisible':''" />
     <div v-if="fallback&&preview" class="absolute inset-0 grid place-items-center" data-testid="preview-fallback">
@@ -173,7 +175,7 @@ onBeforeUnmount(()=>{
     <div v-if="!preview" class="pointer-events-none absolute left-2 top-2 rounded-lg bg-black/50 px-2 py-1 text-xs font-bold">傳送門廣場 · {{players.length}} 人</div>
     <div v-if="!preview" class="sr-only">
       <span v-for="p in players" :key="p.id" :data-testid="'lobby-pose-'+p.id"
-        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-action="poses[p.id]?.actionUntil">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
+        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-entry-start="poses[p.id]?.entryAt" :data-action="poses[p.id]?.actionUntil" :data-character="p.character" :data-ready="p.ready">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
     </div>
   </div>
 </template>
