@@ -1,0 +1,111 @@
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { APPROVED_CHARACTER_MODELS } from './approved-character-models'
+import type { CharacterAnim } from './characters'
+
+export type ModelQuality = 'fallback' | 'loading' | 'glb'
+export const REQUIRED_CLIPS: readonly CharacterAnim[] = ["idle","run","jump","attack","swing","hit","fall","wave","victory","lose"]
+export function hasApprovedModel(id:string){return Object.prototype.hasOwnProperty.call(APPROVED_CHARACTER_MODELS,id)}
+const MAX_BYTES=5*1024*1024
+const MAX_CACHE=24*1024*1024
+const buffers=new Map<string,ArrayBuffer>()
+const pending=new Map<string,Promise<ArrayBuffer>>()
+let cachedBytes=0
+async function modelBytes(url:string){
+  const cached=buffers.get(url)
+  if(cached){buffers.delete(url);buffers.set(url,cached);return cached}
+  const request=pending.get(url)
+  if(request)return request
+  const job=(async()=>{
+    const response=await fetch(url,{credentials:'same-origin'})
+    if(!response.ok)throw new Error('model unavailable')
+    const declared=Number(response.headers.get('content-length')||0)
+    if(declared>MAX_BYTES)throw new Error('model exceeds size budget')
+    const data=await response.arrayBuffer()
+    if(data.byteLength>MAX_BYTES||data.byteLength<20||new DataView(data).getUint32(0,true)!==0x46546c67)throw new Error('invalid GLB')
+    buffers.set(url,data);cachedBytes+=data.byteLength
+    while(cachedBytes>MAX_CACHE){
+      const key=buffers.keys().next().value
+      if(key===undefined)break
+      cachedBytes-=buffers.get(key)!.byteLength;buffers.delete(key)
+    }
+    return data
+  })()
+  pending.set(url,job)
+  try{return await job}finally{pending.delete(url)}
+}
+
+// Per-player parsing isolates geometry, materials, textures and skeletons from other
+// players. Existing scene disposal can therefore safely dispose one actor.
+export function disposeCharacterModel(root:THREE.Object3D){
+  const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>()
+  root.traverse(o=>{
+    if(o instanceof THREE.Mesh){
+      geometries.add(o.geometry)
+      for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)
+    }
+    if(o instanceof THREE.SkinnedMesh)o.skeleton.dispose()
+  })
+  for(const m of materials){
+    for(const v of Object.values(m))if(v instanceof THREE.Texture)textures.add(v)
+    m.dispose()
+  }
+  for(const t of textures)t.dispose()
+  for(const g of geometries)g.dispose()
+  root.removeFromParent()
+}
+export function normalizeCharacterModel(model:THREE.Object3D,front:'+Z'|'+X'|'-Z'|'-X'){
+  const pivot=new THREE.Group()
+  const rotated=new THREE.Group()
+  rotated.rotation.y=front==='+X'?-Math.PI/2:front==='-X'?Math.PI/2:front==='-Z'?Math.PI:0
+  rotated.add(model);pivot.add(rotated);pivot.updateMatrixWorld(true)
+  const bounds=new THREE.Box3().setFromObject(rotated)
+  const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3())
+  if(bounds.isEmpty()||!Number.isFinite(size.y)||size.y<.01)throw new Error('empty character')
+  const scale=Math.min(2.35/size.y,2.2/Math.max(size.x,size.z,.01))
+  pivot.scale.setScalar(scale)
+  rotated.position.set(-center.x,-bounds.min.y,-center.z)
+  pivot.updateMatrixWorld(true)
+  return pivot
+}
+export class AnimatedCharacterModel {
+  readonly mixer:THREE.AnimationMixer
+  private actions=new Map<CharacterAnim,THREE.AnimationAction>()
+  private current?:THREE.AnimationAction
+  constructor(readonly root:THREE.Group,model:THREE.Object3D,clips:THREE.AnimationClip[]){
+    this.mixer=new THREE.AnimationMixer(model)
+    for(const name of REQUIRED_CLIPS){
+      const clip=clips.find(c=>c.name===name&&c.duration>0&&c.tracks.length>0)
+      if(!clip)throw new Error('missing animation '+name)
+      const action=this.mixer.clipAction(clip)
+      // All existing SDK animations are state-driven. Preserve that contract.
+      action.setLoop(THREE.LoopRepeat,Infinity)
+      this.actions.set(name,action)
+    }
+  }
+  update(anim:CharacterAnim,speed:number,dt:number){
+    const next=this.actions.get(anim)!
+    if(next!==this.current){
+      this.current?.fadeOut(.12)
+      next.reset().fadeIn(.12).play()
+      this.current=next
+    }
+    next.setEffectiveTimeScale(speed)
+    this.mixer.update(Math.max(0,Math.min(.1,dt)))
+  }
+  dispose(){this.mixer.stopAllAction();this.mixer.uncacheRoot(this.mixer.getRoot());disposeCharacterModel(this.root)}
+}
+export async function loadCharacterModel(id:string):Promise<AnimatedCharacterModel|null>{
+  if(!hasApprovedModel(id))return null
+  const entry=APPROVED_CHARACTER_MODELS[id]
+  const url=import.meta.env.BASE_URL+'character-models/'+entry.file
+  const data=await modelBytes(url)
+  const gltf=await new GLTFLoader().parseAsync(data.slice(0),'')
+  try{
+    let skinned=false
+    gltf.scene.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skinned=true;if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}})
+    if(!skinned)throw new Error('model has no skeleton')
+    const root=normalizeCharacterModel(gltf.scene,entry.front)
+    return new AnimatedCharacterModel(root,gltf.scene,gltf.animations)
+  }catch(error){disposeCharacterModel(gltf.scene);throw error}
+}

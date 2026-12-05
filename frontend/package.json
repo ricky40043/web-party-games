@@ -13,7 +13,9 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "media": "node ../scripts/gen-game-media.mjs && playwright test -c playwright.media.config.ts",
-    "verify:3d": "playwright test -c playwright.verify3d.config.ts"
+    "verify:3d": "playwright test -c playwright.verify3d.config.ts",
+    "characters:audit": "node ../scripts/character-models.mjs --check",
+    "characters:publish": "node ../scripts/character-models.mjs --write --require-all"
   },
   "dependencies": {
     "jsqr": "^1.4.0",

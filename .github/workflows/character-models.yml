@@ -1,0 +1,35 @@
+name: Character model inventory and integration
+on:
+  pull_request:
+    paths:
+      - 'frontend/public/character-models/**'
+      - 'frontend/src/sdk/three/character-model*'
+      - 'frontend/src/sdk/three/approved-character-models.ts'
+      - 'frontend/src/sdk/three/characters.ts'
+      - 'frontend/src/components/CharacterScene.vue'
+      - 'scripts/character-models.mjs'
+      - 'docs/character-model-inventory.json'
+      - '.github/workflows/character-models.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm run characters:audit
+      - run: npm ci
+      - run: npm run type-check
+      - run: npx vitest run src/sdk/three/character-model.test.ts src/sdk/three/characters.test.ts
+      - name: Full asset release gate
+        run: node ../scripts/character-models.mjs --check --require-all

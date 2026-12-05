@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { RosterPlayer } from '../types'
 import { ANIME_BY_ID } from '@/anime-characters'
 import { buildAnimeRig } from './anime-rig'
+import { hasApprovedModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
 
 export type CharacterAnim =
   | 'idle'
@@ -100,6 +101,38 @@ export class PartyCharacter {
   private animTime = 0
   private animSpeed = 1
   private labelSprite: THREE.Sprite | null = null
+  private model: AnimatedCharacterModel | null = null
+  private attemptedModel = false
+  private modelGeneration = 0
+  modelQuality: ModelQuality = 'fallback'
+
+  private tryApprovedModel() {
+    if (this.attemptedModel || !this.root.parent || !hasApprovedModel(this.player.character)) return
+    this.attemptedModel = true
+    this.modelQuality = 'loading'
+    const generation = this.modelGeneration
+    const attached = () => { let node: THREE.Object3D | null = this.root; while (node) { if (node instanceof THREE.Scene) return true; node = node.parent } return false }
+    void loadCharacterModel(this.player.character).then(model => {
+      if (!model) { this.modelQuality = 'fallback'; return }
+      if (generation !== this.modelGeneration || !attached()) { model.dispose(); return }
+      this.model = model
+      this.modelQuality = 'glb'
+      // Keep the existing body pivot and heading; hide only the procedural meshes.
+      for (const child of this.bodyPivot.children) child.visible = false
+      this.bodyPivot.add(model.root)
+      this.bodyPivot.position.y = 0
+      this.bodyPivot.rotation.x = 0
+      this.bodyPivot.rotation.z = 0
+    }).catch(() => { this.modelQuality = 'fallback' })
+  }
+
+  /** Called by scene owners when removing a character, including pending loads. */
+  disposeModel() {
+    this.modelGeneration++
+    this.model?.dispose()
+    this.model = null
+    this.modelQuality = 'fallback'
+  }
 
   constructor(
     readonly player: RosterPlayer,
@@ -371,6 +404,11 @@ export class PartyCharacter {
   }
 
   update(dt: number) {
+    this.tryApprovedModel()
+    if (this.model) {
+      this.model.update(this.anim, this.animSpeed, dt)
+      return
+    }
     this.animTime += dt * this.animSpeed
     const t = this.animTime
     const lerp = Math.min(1, dt * 16)
