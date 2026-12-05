@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 import CharacterPortrait from './CharacterPortrait.vue'
 
@@ -8,6 +8,12 @@ const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boole
   testPrefix: 'character',
 })
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const absorbing = ref(false)
+const videoReady = ref(false)
+const mediaAllowed = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+onBeforeUnmount(() => clearTimeout(timer))
+const assetBase = import.meta.env.BASE_URL
 const group = ref(characterGroup(props.modelValue))
 const query = ref('')
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
@@ -46,6 +52,9 @@ function advance(step: number) {
   if (count > 1) index.value = (index.value + step + count) % count
 }
 async function closePreview() {
+  clearTimeout(timer)
+  absorbing.value = false
+  videoReady.value = false
   dialog.value?.close()
   sequence.value = []
   await nextTick()
@@ -53,8 +62,19 @@ async function closePreview() {
   origin = null
 }
 function confirmSelection() {
-  if (pending.value) emit('update:modelValue', pending.value)
-  void closePreview()
+  if (!pending.value || absorbing.value) return
+  const id = pending.value
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    emit('update:modelValue', id)
+    void closePreview()
+    return
+  }
+  mediaAllowed.value = !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  absorbing.value = true
+  timer = setTimeout(() => {
+    emit('update:modelValue', id)
+    void closePreview()
+  }, 1350)
 }
 watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) })
 </script>
@@ -100,8 +120,16 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
     </div>
     <Teleport to="body">
       <dialog v-if="pending" ref="dialog" aria-label="角色詳細預覽" data-testid="character-preview"
-        class="preview-shell" @cancel.prevent="closePreview" @keydown.left.prevent="advance(-1)" @keydown.right.prevent="advance(1)">
-        <section v-if="pending" class="preview-panel">
+        class="preview-shell" @cancel.prevent="closePreview" @keydown.left.prevent="!absorbing && advance(-1)" @keydown.right.prevent="!absorbing && advance(1)">
+        <section v-if="absorbing" class="portal-in" data-testid="portal-in" :data-character="pending" aria-label="角色穿越漩渦">
+          <div class="portal-css" />
+          <video v-if="mediaAllowed" class="portal-video" :class="{ visible: videoReady }"
+            :src="assetBase + 'portal/portal-in-bg.mp4'" :poster="assetBase + 'portal/portal-in-poster.jpg'"
+            muted autoplay playsinline preload="auto" @playing="videoReady = true" @error="videoReady = false" @stalled="videoReady = false" />
+          <CharacterPortrait :character="pending" class="portal-avatar" />
+          <button type="button" class="portal-cancel btn-ghost" @click="closePreview">取消</button>
+        </section>
+        <section v-else-if="pending" class="preview-panel">
           <header class="preview-head">
             <p>{{ characterGroup(pending) }}</p>
             <h2 ref="title" tabindex="-1" data-testid="preview-character-name" aria-live="polite">{{ CHARACTERS[pending]?.label }}</h2>
@@ -151,4 +179,12 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
 .preview-arrow.next { right:.45rem; }
 .preview-tip { color:#d8cdee; text-align:center; font-size:.73rem; }
 .preview-arrow:focus-visible, .series-card:focus-visible { outline:2px solid #ffce72; outline-offset:-2px; }
+ .portal-in { position:fixed; inset:0; overflow:hidden; background:#110b28; }
+.portal-css,.portal-video { position:absolute; inset:0; width:100%; height:100%; }
+.portal-css { background:repeating-conic-gradient(from 0deg,#110b28 0deg,#682bd0 24deg,#50d9ff 40deg,#110b28 72deg); mask-image:radial-gradient(circle,#000 15%,#0009 55%,transparent 90%); animation:portal-spin 2s linear infinite; }
+.portal-video { object-fit:cover; opacity:0; } .portal-video.visible { opacity:1; }
+.portal-avatar { position:absolute; left:50%; top:50%; width:min(48vw,220px); animation:portal-swallow 1.35s ease-in forwards; }
+.portal-cancel { position:absolute; bottom:max(1rem,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); }
+@keyframes portal-spin { to { transform:rotate(360deg) scale(1.4); } }
+@keyframes portal-swallow { 0% { transform:translate(-50%,-50%) scale(1); opacity:1; } 80% { opacity:1; } 100% { transform:translate(-50%,-50%) rotate(540deg) scale(.02); opacity:0; } }
 </style>
