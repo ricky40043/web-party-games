@@ -7,6 +7,7 @@ import PlayerChip from './PlayerChip.vue'
 import QRCodeDisplay from './QRCodeDisplay.vue'
 
 const LocalPractice=defineAsyncComponent(()=>import('./LocalPractice.vue'))
+const CharacterScene=defineAsyncComponent(()=>import('./CharacterScene.vue'))
 const practiceOpen=ref(false)
 const room = useRoomStore()
 const socket = useSocketStore()
@@ -85,12 +86,13 @@ const canStart = computed(
         <h2 class="text-2xl font-black">玩家 {{ room.players.length }} / 8</h2>
         <span class="text-sm text-white/60">{{ connected.length === 0 ? '無玩家時可由主持人試玩' : connected.length === 1 ? '手機操作，另一位對手不操作' : '主持人不算玩家，請用手機操作' }}</span>
       </div>
-      <div class="mt-4 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto" data-testid="lobby-players">
+      <CharacterScene v-if="!practiceOpen" class="mt-3 min-h-[180px] flex-1 rounded-2xl" />
+      <div class="mt-3 grid max-h-40 shrink-0 auto-rows-min grid-cols-2 gap-2 overflow-y-auto" data-testid="lobby-players" aria-label="玩家資訊">
         <div v-for="p in room.players" :key="p.id" class="flex items-center justify-between gap-2 rounded-2xl bg-black/20 p-3">
           <PlayerChip :player="p" show-ready />
           <button class="shrink-0 rounded-full bg-white/10 px-2 py-1 text-xs text-rose-200" @click="kick(p.id, p.name)">踢除</button>
         </div>
-        <div v-if="!room.players.length" class="col-span-2 py-16 text-center text-white/50">等玩家掃碼加入…</div>
+        <div v-if="!room.players.length" class="col-span-2 py-2 text-center text-white/50">等玩家掃碼加入…</div>
       </div>
       <div class="mt-4 flex flex-col gap-2">
         <button v-if="connected.length === 0" data-testid="host-open-practice" class="btn-blue py-3" @click="practiceOpen=true">單人試玩（主持人操作）</button>

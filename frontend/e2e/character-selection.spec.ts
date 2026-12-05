@@ -14,6 +14,7 @@ test('QR join lets each player select a character before joining', async ({ brow
       const player = await context.newPage()
       await player.goto('/join/' + roomId)
       await player.getByTestId('join-character-' + character).click()
+      await player.getByTestId('confirm-character').click()
       await expect(player.getByTestId('join-character-' + character)).toHaveAttribute('aria-pressed', 'true')
       await player.getByTestId('join-btn').click()
       await expect(player.getByTestId('lobby-character-' + character)).toHaveAttribute('aria-pressed', 'true')

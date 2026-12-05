@@ -1,0 +1,67 @@
+name: 3D lobby browser verification
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/components/CharacterScene.vue'
+      - 'frontend/src/components/LobbyControls.vue'
+      - 'frontend/src/components/CharacterPicker.vue'
+      - 'frontend/src/components/HostLobby.vue'
+      - 'frontend/src/components/PlayerLobby.vue'
+      - 'frontend/src/stores/room.ts'
+      - 'frontend/src/stores/socket.ts'
+      - 'frontend/src/sdk/three/characters.ts'
+      - 'frontend/src/sdk/lobby-portraits.ts'
+      - 'backend/internal/room/lobby*'
+      - 'backend/internal/ws/handlers_lobby.go'
+      - 'frontend/e2e/interactive-lobby.spec.ts'
+      - 'frontend/playwright.lobby.config.ts'
+      - '.github/workflows/interactive-lobby.yml'
+permissions:
+  contents: read
+jobs:
+  verify-lobby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend lobby tests
+        working-directory: backend
+        run: go test ./internal/room ./internal/ws -run 'TestLobby' -v
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Start backend with frontend
+        run: |
+          mkdir -p backend/static
+          cp -a frontend/dist/. backend/static/
+          cd backend
+          go build -o /tmp/wpg-lobby ./cmd
+          PORT=8082 FRONTEND_URL=http://127.0.0.1:8082 /tmp/wpg-lobby > /tmp/wpg-lobby.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8082/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wpg-lobby.log
+          exit 1
+      - name: Browser verification
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test -c playwright.lobby.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 3d-lobby-browser-results
+          path: |
+            frontend/test-results/
+            /tmp/wpg-lobby.log
+          if-no-files-found: warn

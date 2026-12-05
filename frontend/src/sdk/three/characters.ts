@@ -11,6 +11,7 @@ export type CharacterAnim =
   | 'swing'
   | 'hit'
   | 'fall'
+  | 'wave'
   | 'victory'
   | 'lose'
 
@@ -459,6 +460,12 @@ export class PartyCharacter {
         rArmX = -Math.sin(t * 16) * 1.4
         lLegX = Math.cos(t * 16) * 1.1
         rLegX = -Math.cos(t * 16) * 1.1
+        break
+      }
+      case 'wave': {
+        rArmX = -2.35
+        rArmZ = -0.45 + Math.sin(t * 18) * 0.45
+        headYaw = Math.sin(t * 5) * 0.15
         break
       }
       case 'victory': {
