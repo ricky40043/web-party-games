@@ -75,7 +75,7 @@ export class AnimatedCharacterModel {
   constructor(readonly root:THREE.Group,model:THREE.Object3D,clips:THREE.AnimationClip[]){
     this.mixer=new THREE.AnimationMixer(model)
     for(const name of REQUIRED_CLIPS){
-      const clip=clips.find(c=>c.name===name)
+      const clip=clips.find(c=>c.name===name&&c.duration>0&&c.tracks.length>0)
       if(!clip)throw new Error('missing animation '+name)
       const action=this.mixer.clipAction(clip)
       // All existing SDK animations are state-driven. Preserve that contract.
