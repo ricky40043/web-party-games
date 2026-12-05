@@ -1,3 +1,4 @@
+import type { RhythmMusic } from './rhythm-music'
 import type { CatalogEntry, ControllerType } from '@/catalog'
 import type { PhoneVisual } from './phone-visual'
 
@@ -163,6 +164,7 @@ export interface GameContext {
   setInterval(fn: () => void, ms: number): number
   addListener<K extends keyof WindowEventMap>(target: EventTarget, type: K | string, fn: (e: any) => void): void
   requestFrame(fn: (t: number) => void): number
+  music?: RhythmMusic
   readonly audio: GameAudio
   /** 遊戲提早結束（之後 getResult 會被讀取） */
   end(): void
