@@ -1,0 +1,59 @@
+name: Recapture expansion game covers
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/recapture-expansion-covers.yml'
+      - 'frontend/e2e/expansion.cover.ts'
+      - 'frontend/e2e/scenery-harness.js'
+      - 'frontend/playwright.expansion-covers.config.ts'
+      - 'scripts/install-expansion-covers.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: expansion-cover-capture-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/recapture-expansion-covers' || github.event_name == 'workflow_dispatch' && github.ref_name == 'feat/recapture-expansion-covers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install browser and dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Capture all 183 game covers
+        working-directory: frontend
+        run: npx playwright test -c playwright.expansion-covers.config.ts
+      - name: Install verified images and regenerate media manifest
+        run: node scripts/install-expansion-covers.mjs
+      - name: Commit covers to the capture PR branch
+        env:
+          COVER_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$COVER_BRANCH" = "feat/recapture-expansion-covers"
+          git add frontend/public/media/covers frontend/public/media/recordings frontend/src/gameMedia.json
+          git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "media: recapture covers for games 113–295"
+          git push origin "HEAD:refs/heads/$COVER_BRANCH"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expansion-game-covers-113-295
+          path: frontend/test-results/expansion-cover-media/
+          if-no-files-found: warn
