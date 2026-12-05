@@ -28,7 +28,7 @@ export class PartyThreeEngine {
   private resizeObs: ResizeObserver | null = null
   private disposed = false
   private readonly skyDome: THREE.Mesh
-  private scenery?: {scene:THREE.Scene;camera:THREE.OrthographicCamera;root:THREE.Object3D;resize:(aspect:number)=>void}
+  private scenery?: {scene:THREE.Scene;camera:THREE.Camera;root:THREE.Object3D;resize:(aspect:number)=>void;syncCamera?:(camera:THREE.PerspectiveCamera)=>void}
 
   constructor(
     private container: HTMLElement,
@@ -119,7 +119,7 @@ export class PartyThreeEngine {
 
   /** Optional independent 3D environment pass. Render behind the entire game,
    * without depth/collision interactions or moving the gameplay camera. */
-  setScenery(layer:{scene:THREE.Scene;camera:THREE.OrthographicCamera;root:THREE.Object3D;resize:(aspect:number)=>void}) {
+  setScenery(layer:{scene:THREE.Scene;camera:THREE.Camera;root:THREE.Object3D;resize:(aspect:number)=>void;syncCamera?:(camera:THREE.PerspectiveCamera)=>void}) {
     this.scenery=layer
     layer.resize(this.camera.aspect)
   }
@@ -129,6 +129,7 @@ export class PartyThreeEngine {
     const renderer=this.renderer, layer=this.scenery
     if(!layer?.root.visible){this.canvas.dataset.sceneryPass='inactive';renderer.render(this.scene,this.camera);return}
     layer.resize(this.camera.aspect)
+    layer.syncCamera?.(this.camera)
     const oldClear=renderer.autoClear, oldBackground=this.scene.background, oldSky=this.skyDome.visible
     try{
       renderer.autoClear=true
