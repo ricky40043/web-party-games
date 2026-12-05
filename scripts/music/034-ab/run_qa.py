@@ -25,9 +25,11 @@ async def main():
         captures=[]
         for label,page in zip(['A1','A2','B1','B2'],pages):
             cap=await page.evaluate('()=>qa.pack()');raw=base64.b64decode(cap.pop('pcm'));cap['client']=label
+            (ROOT/(label+'-coverage.bin')).write_bytes(base64.b64decode(cap.pop('mask')))
             with wave.open(str(ROOT/(label+'-render.wav')),'wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(cap['sampleRate']);w.writeframes(raw)
             cap['sha256']=hashlib.sha256((ROOT/(label+'-render.wav')).read_bytes()).hexdigest();captures.append(cap)
-            assert cap['covered']/cap['frames']>.95 and any(raw),cap
+            cap['coverage_ok']=cap['covered']/cap['frames']>.95;cap['nonzero_pcm']=any(raw)
+        (ROOT/'captures.json').write_text(json.dumps(captures,indent=2))
 
         await call_all('t=>qa.start(t)',time.time()*1000+400);await asyncio.sleep(1.9);restart=await call_all('()=>qa.read()')
         assert all(1<=len(x['events'])<=2 and x['events'][0]['i']==0 and x['scores'][0]['i']==0 for x in restart),restart
@@ -48,5 +50,6 @@ async def main():
     for name,data in [('events.csv',rows),('pairs.csv',pairs)]:
         with (ROOT/name).open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=list(data[0]));w.writeheader();w.writerows(data)
     (ROOT/'results.json').write_text(json.dumps(dict(browser=version,wav_sha256=hashlib.sha256((ROOT/'C02-034-qa.wav').read_bytes()).hexdigest(),init=init,full=full,pause_before=before,pause_after=after,restart=restart,fallback=fallback,fallback_first=fb,corrupt=corrupt,corrupt_first=cb,captures=captures,closed=closed,errors=errors),indent=2))
+    assert all(c['coverage_ok'] and c['nonzero_pcm'] for c in captures),captures
     print('PASS',[(x['actual'],len(x['events']),x['finalScore']) for x in full],fallback)
 if __name__=='__main__':asyncio.run(main())
