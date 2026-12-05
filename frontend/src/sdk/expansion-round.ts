@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
-import { buildWorldDressing, buildWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
+import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
 import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
@@ -101,15 +101,14 @@ export abstract class ExpansionRound implements MiniGame {
       enableVisualShadows(this.field)
       if(world){
         improveWorldCamera(world,this.engine.camera,this.field,this.camPos,this.camLook)
-        const layer=buildWorldLayer(world)
+        const id=Number(this.ctx.gameId.split('-')[0])
+        this.sceneryDressing=buildWorldDressing(world,id,this.ctx.players.length)
+        const layer=buildComposedWorldLayer(world,id,this.field,this.camPos,this.camLook,!!this.sceneryDressing)
         this.backdrop=layer
         this.engine.setScenery(layer)
-        this.sceneryDressing=buildWorldDressing(world,Number(this.ctx.gameId.split('-')[0]),this.ctx.players.length)
-        if(this.sceneryDressing){
-          // The actual world model replaces the occluded background model, not gameplay.
-          layer.root.children[0].visible=false
-          this.engine.scene.add(this.sceneryDressing)
-        }
+        if(this.sceneryDressing)this.engine.scene.add(this.sceneryDressing)
+        this.engine.canvas.dataset.environment=layer.habitat
+        this.engine.canvas.dataset.environmentInstances=String(layer.instances)
         this.worldFeedback=new WorldFeedback(world)
         this.engine.canvas.dataset.visualWorld=world.name
       }else this.backdrop=buildVisualBackdrop(theme,this.field,this.camPos,this.camLook.clone())
