@@ -27,6 +27,7 @@ export function buildTowerArena(players: RosterPlayer[]) {
   const floor = new THREE.Mesh(new THREE.BoxGeometry(25, 0.35, 18), material(0x334155))
   floor.position.y = -0.23
   floor.receiveShadow = true
+  floor.userData.cameraDecor=true
   root.add(floor)
   const disc = new THREE.CylinderGeometry(0.68, 0.68, 0.48, 8)
   const stripe = new THREE.CylinderGeometry(0.7, 0.7, 0.10, 8)
@@ -96,7 +97,7 @@ export function buildTowerArena(players: RosterPlayer[]) {
     station.add(glow)
     rigs.set(p.id, { root: station, char, hammer, blocks, brokenAt: Array(SEGMENTS).fill(-Infinity), glow, lastHit: -Infinity, playerColor: p.hex })
   })
-  root.add(three.createBalloonPost(-10.6, -7, 0), three.createBalloonPost(10.6, -7, 3))
+  for(const post of [three.createBalloonPost(-10.6,-7,0),three.createBalloonPost(10.6,-7,3)]){post.userData.cameraDecor=true;root.add(post)}
   const podium = new three.PodiumRig()
   const look = new THREE.Vector3(0, rows === 2 ? 2.7 : 2.1, -0.2)
   const dist = rows === 2 ? 27 : Math.max(13, cols * 4.7)
