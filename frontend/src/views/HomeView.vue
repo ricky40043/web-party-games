@@ -27,47 +27,98 @@ function onScanned(roomCode: string) {
 </script>
 
 <template>
-  <div class="relative isolate h-full overflow-y-auto">
-    <HomeIntro />
-    <main class="relative z-10 mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center gap-8 px-5 py-10 pt-[max(4.5rem,env(safe-area-inset-top))]">
-      <header class="text-center">
-        <div class="flex justify-center gap-3 text-6xl md:text-7xl">
-          <span class="animate-bob">🎉</span>
-          <span class="animate-bob [animation-delay:0.2s]">🎮</span>
-          <span class="animate-bob [animation-delay:0.4s]">📱</span>
+  <HomeIntro>
+    <template #default="{ musicPlaying, musicError, toggleMusic }">
+      <main class="home-panel" data-testid="home-panel">
+        <div class="home-content">
+          <header class="home-heading">
+            <p class="home-kicker">WEB PARTY GAMES</p>
+            <h1>派對遊戲機</h1>
+            <p class="home-description">大螢幕開房，手機掃碼就能玩。</p>
+            <p class="home-meta">2～8 人・{{ playableGames.length }} 款小遊戲</p>
+          </header>
+
+          <section class="home-section" aria-labelledby="home-join-title">
+            <h2 id="home-join-title">加入派對</h2>
+            <p>輸入大螢幕上的 4 碼房號。</p>
+            <div class="home-code">
+              <RoomCodeInput v-model="code" testid="room-code" @submit="join" />
+            </div>
+            <div class="home-actions">
+              <button data-testid="join-room" class="home-action home-action-primary" :disabled="!canJoin" @click="join">加入房間</button>
+              <button data-testid="open-scanner" class="home-action home-action-secondary" @click="scanning = true">掃描 QR Code</button>
+            </div>
+          </section>
+
+          <section class="home-section" aria-labelledby="home-host-title">
+            <h2 id="home-host-title">建立房間</h2>
+            <p>用電腦或電視當主畫面，玩家用手機加入。</p>
+            <input v-model="hostName" data-testid="host-name" class="home-field" maxlength="16"
+              aria-label="主持人名字（選填）" placeholder="主持人名字（選填）" />
+            <button data-testid="create-room" class="home-action home-action-secondary w-full" :disabled="!socket.isConnected" @click="create">開一間房</button>
+            <p v-if="!socket.isConnected" class="home-connection" role="status">正在連線…</p>
+          </section>
+
+          <div class="home-footer">
+            <button data-testid="open-practice" class="home-action home-action-secondary" @click="router.push('/practice')">單人試玩</button>
+            <button type="button" data-testid="home-intro-music-toggle" class="home-action home-action-secondary"
+              :aria-pressed="musicPlaying" @click="toggleMusic">
+              {{ musicPlaying ? '關閉音樂' : '開啟音樂' }}
+            </button>
+            <p v-if="musicError" class="home-music-error" role="status">音樂無法播放，仍可正常遊玩。</p>
+          </div>
         </div>
-        <h1 class="mt-4 bg-gradient-to-r from-party-300 via-pink-300 to-sky2-400 bg-clip-text text-5xl font-black tracking-tight text-transparent md:text-6xl">派對遊戲機</h1>
-        <p class="mt-3 text-base text-white/80 md:text-lg">大螢幕開房、手機掃碼就是控制器。2～8 人，{{ playableGames.length }} 款小遊戲。</p>
-      </header>
-
-      <div class="grid w-full gap-5 md:grid-cols-2">
-        <!-- 加入：手機使用者最常用，小螢幕時排在最上面 -->
-        <section class="order-1 flex flex-col gap-4 rounded-[2rem] border border-sky2-400/40 bg-gradient-to-b from-sky2-400/15 to-white/5 p-6 shadow-xl backdrop-blur md:order-2">
-          <div>
-            <h2 class="text-2xl font-black">📱 我要加入</h2>
-            <p class="mt-1 text-sm text-white/70">輸入大螢幕上的 4 碼房號，或用相機掃 QR Code。</p>
-          </div>
-          <RoomCodeInput v-model="code" testid="room-code" @submit="join" />
-          <button data-testid="join-room" class="btn-blue py-4 text-xl" :disabled="!canJoin" @click="join">加入派對</button>
-          <div class="flex items-center gap-3 text-xs text-white/40">
-            <span class="h-px flex-1 bg-white/15" />或<span class="h-px flex-1 bg-white/15" />
-          </div>
-          <button data-testid="open-scanner" class="btn-ghost py-4 text-lg" @click="scanning = true">📷 用相機掃描 QR Code</button>
-        </section>
-
-        <section class="order-2 flex flex-col gap-4 rounded-[2rem] border border-party-400/40 bg-gradient-to-b from-party-400/15 to-white/5 p-6 shadow-xl backdrop-blur md:order-1">
-          <div>
-            <h2 class="text-2xl font-black">📺 我要當主畫面</h2>
-            <p class="mt-1 text-sm text-white/70">用電腦或電視開房間，大家看這個畫面玩。主持人不算玩家，想玩的話再用手機加入。</p>
-          </div>
-          <input v-model="hostName" data-testid="host-name" class="field" maxlength="16" placeholder="主持人名字（選填）" />
-          <button data-testid="create-room" class="btn-primary mt-auto py-4 text-xl" :disabled="!socket.isConnected" @click="create">開一間房</button>
-        </section>
-      </div>
-      <button data-testid="open-practice" class="btn-blue w-full py-4 text-xl" @click="router.push('/practice')">🎮 單人試玩（不用開房）</button>
-      <p v-if="!socket.isConnected" class="text-sm text-white/60">連線中…</p>
-    </main>
-
-    <QrScanner v-if="scanning" @code="onScanned" @close="scanning = false" />
-  </div>
+      </main>
+    </template>
+  </HomeIntro>
+  <QrScanner v-if="scanning" @code="onScanned" @close="scanning = false" />
 </template>
+
+<style scoped>
+.home-panel { min-width: 0; background: #11192a; color: #fff; }
+.home-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: 1.125rem max(1.25rem, env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+.home-kicker { color: #9fcbff; font-size: .66rem; font-weight: 800; letter-spacing: .2em; }
+.home-heading h1 { margin-top: .25rem; font-size: clamp(1.95rem, 4vw, 2.65rem); font-weight: 900; line-height: 1.15; letter-spacing: -.045em; }
+.home-description { margin-top: .45rem; font-size: .86rem; color: #d9e3f3; }
+.home-meta { margin-top: .3rem; font-size: .75rem; color: #b8c6db; }
+.home-section, .home-footer { margin-top: 1rem; padding-top: .875rem; border-top: 1px solid #344156; }
+.home-section { display: grid; gap: .5rem; }
+.home-section h2 { font-size: 1.15rem; font-weight: 800; }
+.home-section p, .home-music-error { color: #c3cfe1; font-size: .8rem; }
+.home-code { width: min(100%, 12.25rem); }
+.home-code :deep([aria-hidden="true"]) { gap: .5rem; }
+.home-code :deep([aria-hidden="true"] > div) { aspect-ratio: 1; border-radius: .65rem; font-size: 1.55rem; }
+.home-actions, .home-footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.home-action, .home-field {
+  min-width: 0;
+  min-height: 44px;
+  border-radius: .6rem;
+  border: 1px solid transparent;
+  padding: .45rem .5rem;
+}
+.home-action { font-size: .85rem; font-weight: 750; line-height: 1.25; text-align: center; }
+.home-action-primary { background: #ffd273; color: #261805; }
+.home-action-primary:hover:not(:disabled) { background: #ffe1a1; }
+.home-action-secondary, .home-field { border-color: #465570; background: #1b273d; color: #f3f7ff; }
+.home-action-secondary:hover:not(:disabled) { background: #263751; }
+.home-action:disabled { opacity: .53; cursor: not-allowed; }
+.home-action:focus-visible, .home-field:focus-visible { outline: 2px solid #a9cbff; outline-offset: 2px; }
+.home-field { display: block; width: 100%; padding-inline: .75rem; font-size: 1rem; }
+.home-field::placeholder { color: #bdc9db; }
+.home-music-error { grid-column: 1 / -1; }
+
+@media (min-width: 900px) and (min-aspect-ratio: 6/5) {
+  .home-panel { grid-area: panel; overflow-y: auto; border-right: 1px solid #344156; }
+  .home-content { padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 6/5) and (min-height: 820px) {
+  .home-content { padding-top: max(2.5rem, env(safe-area-inset-top)); }
+  .home-section, .home-footer { margin-top: 1.375rem; padding-top: 1rem; }
+}
+</style>

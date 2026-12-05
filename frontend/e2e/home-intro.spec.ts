@@ -31,6 +31,28 @@ for (const kind of ['desktop', 'mobile'] as const) {
   test.describe(`homepage intro ${kind}`, () => {
     const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7']
     test.use(kind === 'mobile' ? { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } : { viewport: { width: 1440, height: 900 } })
+    test('gives the animation its own unobstructed stage', async ({ page }) => {
+      await page.goto('/')
+      const stage = page.getByTestId('home-intro-stage')
+      const panel = page.getByTestId('home-panel')
+      await expect(panel.getByRole('heading', { name: '派對遊戲機' })).toBeVisible()
+      await expect(panel.getByTestId('home-intro-music-toggle')).toBeVisible()
+      await expect(panel.locator('.animate-bob')).toHaveCount(0)
+      const [media, controls] = await Promise.all([stage.boundingBox(), panel.boundingBox()])
+      expect(media).not.toBeNull()
+      expect(controls).not.toBeNull()
+      if (kind === 'mobile') {
+        expect(media!.width).toBeCloseTo(page.viewportSize()!.width, 0)
+        expect(media!.width / media!.height).toBeCloseTo(16 / 9, 2)
+        expect(media!.y + media!.height).toBeLessThanOrEqual(controls!.y + 1)
+        const join = await panel.getByTestId('join-room').boundingBox()
+        expect(join!.y + join!.height).toBeLessThan(page.viewportSize()!.height)
+      } else {
+        expect(controls!.x + controls!.width).toBeLessThanOrEqual(media!.x + 1)
+        expect(media!.width).toBeGreaterThan(page.viewportSize()!.width * .65)
+        expect(media!.height).toBeCloseTo(page.viewportSize()!.height, 0)
+      }
+    })
     test('muted autoplay, loop, music toggle, trial navigation', async ({ page }) => {
       await page.goto('/')
       const video = page.getByTestId('home-intro-video')
@@ -86,7 +108,7 @@ test('play rejection keeps fallback and controls available', async ({ page }) =>
   await expect(page.locator('.home-intro-poster')).toBeVisible()
   await expect(page.getByTestId('home-intro-video')).not.toHaveClass(/is-playing/)
   await page.getByTestId('home-intro-music-toggle').click()
-  await expect(page.getByRole('status')).toContainText('音樂無法播放')
+  await expect(page.getByText('音樂無法播放，仍可正常遊玩。')).toBeVisible()
   await expect(page.getByTestId('home-intro-music-toggle')).toHaveAttribute('aria-pressed', 'false')
   await page.getByTestId('open-practice').click()
   await expect(page).toHaveURL(/\/practice$/)
