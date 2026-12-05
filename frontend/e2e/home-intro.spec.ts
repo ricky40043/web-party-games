@@ -29,7 +29,8 @@ async function assertStoppedAfterNavigation(page: Page, action: () => Promise<un
 
 for (const kind of ['desktop', 'mobile'] as const) {
   test.describe(`homepage intro ${kind}`, () => {
-    test.use(kind === 'mobile' ? { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } : { viewport: { width: 1440, height: 900 } })
+    const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7']
+    test.use(kind === 'mobile' ? { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } : { viewport: { width: 1440, height: 900 } })
     test('muted autoplay, loop, music toggle, trial navigation', async ({ page }) => {
       await page.goto('/')
       const video = page.getByTestId('home-intro-video')
