@@ -46,6 +46,7 @@ func (h *Hub) snapshot(r *room.Room) map[string]any {
 		})
 	}
 	return map[string]any{
+		"lobby":         r.LobbyState(),
 		"roomId":        r.ID,
 		"hostName":      r.HostName,
 		"hostConnected": r.HostConnected,
@@ -493,6 +494,7 @@ func (c *Client) handleReturnToLobby() {
 	}
 	r.Match = nil
 	r.Status = room.StatusLobby
+	r.LobbyRevision++
 	r.ResetReady()
 	r.Touch()
 	c.hub.reschedule(r)

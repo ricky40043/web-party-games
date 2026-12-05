@@ -264,6 +264,8 @@ func (c *Client) dispatch(msg *inMessage) {
 		c.handleReturnToLobby()
 	case "REMATCH":
 		c.handleRematch()
+	case "LOBBY_INPUT":
+		c.handleLobbyInput(msg.Data)
 	case "GAME_INPUT":
 		c.handleGameInput(msg.Data)
 	case "HOST_TO_PLAYERS":

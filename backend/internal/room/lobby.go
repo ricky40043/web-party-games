@@ -1,0 +1,173 @@
+package room
+
+import (
+	"math"
+	"time"
+)
+
+const (
+	LobbyLimit         = 7.0
+	LobbyRange         = 1.85
+	LobbySpeed         = 3.6
+	LobbyEntryDuration = 2200 * time.Millisecond
+	LobbyCooldown      = 750 * time.Millisecond
+)
+
+type LobbyPose struct {
+	X           float64 `json:"x"`
+	Z           float64 `json:"z"`
+	Facing      float64 `json:"facing"`
+	Slot        int     `json:"slot"`
+	EntryAt     int64   `json:"entryAt"`
+	EntryEnd    int64   `json:"entryEnd"`
+	MoveUntil   int64   `json:"moveUntil"`
+	Action      string  `json:"action"`
+	ActionUntil int64   `json:"actionUntil"`
+	HitUntil    int64   `json:"hitUntil"`
+
+	lastMove   int64
+	lastAction int64
+}
+
+type LobbySnapshot struct {
+	Revision uint64               `json:"revision"`
+	Poses    map[string]LobbyPose `json:"poses"`
+}
+
+// Lobby state is owned by the room mutex. Client coordinates are never trusted.
+func (r *Room) InitLobbyPose(p *Player, now time.Time) {
+	used := [8]bool{}
+	for _, other := range r.Players {
+		if other.Lobby.Slot >= 0 && other.Lobby.Slot < len(used) {
+			used[other.Lobby.Slot] = true
+		}
+	}
+	slot := 0
+	for i, taken := range used {
+		if !taken {
+			slot = i
+			break
+		}
+	}
+	positions := [8][2]float64{{-3, 0}, {3, 0}, {-3, -4}, {3, -4}, {-3, 4}, {3, 4}, {0, -5}, {0, 5}}
+	p.Lobby = LobbyPose{X: positions[slot][0], Z: positions[slot][1], Slot: slot}
+	for i := 0; i < 16; i++ {
+		free := true
+		for _, other := range r.Players {
+			if math.Hypot(other.Lobby.X-p.Lobby.X, other.Lobby.Z-p.Lobby.Z) < 1.2 {
+				free = false
+				break
+			}
+		}
+		if free {
+			break
+		}
+		a := float64(i) * math.Pi / 8
+		p.Lobby.X = clampLobby(positions[slot][0] + 2*math.Cos(a))
+		p.Lobby.Z = clampLobby(positions[slot][1] + 2*math.Sin(a))
+	}
+	r.BeginLobbyEntry(p, now)
+}
+
+func (r *Room) BeginLobbyEntry(p *Player, now time.Time) {
+	t := now.UnixMilli()
+	if r.Status == StatusLobby {
+		p.Lobby.EntryAt = t + int64(p.Lobby.Slot%4)*100
+		p.Lobby.EntryEnd = p.Lobby.EntryAt + LobbyEntryDuration.Milliseconds()
+	} else {
+		p.Lobby.EntryAt = 0
+		p.Lobby.EntryEnd = 0
+	}
+	r.LobbyRevision++
+}
+
+func (r *Room) LobbyState() LobbySnapshot {
+	poses := make(map[string]LobbyPose, len(r.Players))
+	for id, p := range r.Players {
+		poses[id] = p.Lobby
+	}
+	return LobbySnapshot{Revision: r.LobbyRevision, Poses: poses}
+}
+
+func clampLobby(v float64) float64 { return math.Max(-LobbyLimit, math.Min(LobbyLimit, v)) }
+
+// LobbyInput validates phase, identity, rate, speed, reach and cooldown.
+func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time) bool {
+	if r.Status != StatusLobby || p == nil || !p.Connected || r.Players[p.ID] != p {
+		return false
+	}
+	t := now.UnixMilli()
+	q := &p.Lobby
+	if action == "skip" {
+		if t >= q.EntryEnd {
+			return false
+		}
+		q.EntryAt, q.EntryEnd = 0, 0
+		r.LobbyRevision++
+		return true
+	}
+	if t < q.EntryEnd || t < q.HitUntil {
+		return false
+	}
+	switch action {
+	case "move":
+		if math.IsNaN(x) || math.IsNaN(z) || math.IsInf(x, 0) || math.IsInf(z, 0) || math.Abs(x) > 1 || math.Abs(z) > 1 {
+			return false
+		}
+		if q.lastMove != 0 && t-q.lastMove < 45 {
+			return false
+		}
+		dt := .05
+		if q.lastMove != 0 {
+			dt = math.Min(.08, float64(t-q.lastMove)/1000)
+		}
+		q.lastMove = t
+		n := math.Hypot(x, z)
+		if n < .05 {
+			if q.MoveUntil <= t {
+				return false
+			}
+			q.MoveUntil = t
+		} else {
+			x, z = x/math.Max(1, n), z/math.Max(1, n)
+			q.X, q.Z = clampLobby(q.X+x*LobbySpeed*dt), clampLobby(q.Z+z*LobbySpeed*dt)
+			q.Facing = math.Atan2(x, z)
+			q.MoveUntil = t + 140
+		}
+	case "slap", "wave":
+		if q.lastAction != 0 && t-q.lastAction < LobbyCooldown.Milliseconds() {
+			return false
+		}
+		q.lastAction = t
+		q.Action, q.ActionUntil = action, t+430
+		if action == "slap" {
+			var target *Player
+			best := LobbyRange
+			for _, other := range r.Players {
+				if other == p || !other.Connected || other.Lobby.EntryEnd > t {
+					continue
+				}
+				d := math.Hypot(other.Lobby.X-q.X, other.Lobby.Z-q.Z)
+				if d < best || (d == best && target != nil && other.ID < target.ID) {
+					target, best = other, d
+				}
+			}
+			if target != nil {
+				dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
+				if best < .001 {
+					dx, dz, best = math.Sin(q.Facing), math.Cos(q.Facing), 1
+				}
+				q.Facing = math.Atan2(dx, dz)
+				target.Lobby.X = clampLobby(target.Lobby.X + dx/best*.55)
+				target.Lobby.Z = clampLobby(target.Lobby.Z + dz/best*.55)
+				target.Lobby.HitUntil = t + 350
+				target.Lobby.MoveUntil = t
+			}
+		}
+	default:
+		return false
+	}
+	r.LobbyRevision++
+	r.Touch()
+	return true
+}
