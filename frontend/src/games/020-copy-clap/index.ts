@@ -269,6 +269,7 @@ class CopyClap implements MiniGame {
     this.podiumStartAt = now
     this.setPhase('podium')
     this.ctx.audio.stopBgm()
+    this.ctx.music?.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
 

@@ -45,14 +45,14 @@ const PATTERNS: number[][] = [
   [0, 1, 1.5, 3],
 ]
 
-export function generateChart(random: () => number, durationSec: number): Note[] {
+export function generateChart(random: () => number, durationSec: number, atBeat = (beat:number)=>beat*BEAT_MS): Note[] {
   const endMs = durationSec * 1000 - 2000
   const notes: Note[] = []
   for (let group = 0; ; group++) {
     const base = LEAD_BEATS + group * GROUP_BEATS
     // 吐司在第 4 拍，偶爾晚半拍
     const breadBeat = base + 4 + (group >= 2 && random() < 0.25 ? 0.5 : 0)
-    if (Math.round(breadBeat * BEAT_MS) > endMs) break
+    if (Math.round(atBeat(breadBeat)) > endMs) break
     // 前兩份暖身用整拍
     const pattern = group < 2 ? PATTERNS[0] : PATTERNS[Math.floor(random() * PATTERNS.length)]
     let pitch = Math.floor(random() * 4)
@@ -60,14 +60,14 @@ export function generateChart(random: () => number, durationSec: number): Note[]
       pitch = Math.max(0, Math.min(7, pitch + Math.floor(random() * 3)))
       notes.push({
         id: notes.length,
-        t: Math.round((base + off) * BEAT_MS),
+        t: Math.round(atBeat(base + off)),
         lane: 0,
         kind: INGREDIENTS[Math.floor(random() * INGREDIENTS.length)],
         group,
         pitch,
       })
     }
-    notes.push({ id: notes.length, t: Math.round(breadBeat * BEAT_MS), lane: 1, kind: 'bread', group, pitch: 0 })
+    notes.push({ id: notes.length, t: Math.round(atBeat(breadBeat)), lane: 1, kind: 'bread', group, pitch: 0 })
   }
   return notes
 }

@@ -69,7 +69,7 @@ export function pointsFor(j: Judgment, comboBefore: number) {
  * 每個音符的方向都不跟前一個音符重複，所以同方向兩音符至少間隔一拍（判定範圍不會重疊）。
  * 雙押只放在整拍上。
  */
-export function generateChart(random: () => number, measures = MEASURES): Note[] {
+export function generateChart(random: () => number, measures = MEASURES, atBeat = beatToMs): Note[] {
   const notes: Note[] = []
   let prev: number[] = []
   const pickLane = (exclude: number[]) => {
@@ -80,16 +80,16 @@ export function generateChart(random: () => number, measures = MEASURES): Note[]
     if (m < 2) {
       for (let b = 0; b < 4; b++) {
         prev = [b]
-        notes.push({ id: 0, t: Math.round(beatToMs(m * 4 + b)), lanes: [b] })
+        notes.push({ id: 0, t: Math.round(atBeat(m * 4 + b)), lanes: [b] })
       }
       continue
     }
     if (m === measures - 1) {
       const a = pickLane(prev)
       const b = pickLane([a])
-      notes.push({ id: 0, t: Math.round(beatToMs(m * 4)), lanes: [a] })
-      notes.push({ id: 0, t: Math.round(beatToMs(m * 4 + 1)), lanes: [b] })
-      notes.push({ id: 0, t: Math.round(beatToMs(m * 4 + 2)), lanes: [2, 3] })
+      notes.push({ id: 0, t: Math.round(atBeat(m * 4)), lanes: [a] })
+      notes.push({ id: 0, t: Math.round(atBeat(m * 4 + 1)), lanes: [b] })
+      notes.push({ id: 0, t: Math.round(atBeat(m * 4 + 2)), lanes: [2, 3] })
       continue
     }
     const rhythm = RHYTHMS[Math.floor(random() * RHYTHMS.length)]
@@ -102,7 +102,7 @@ export function generateChart(random: () => number, measures = MEASURES): Note[]
         lanes = [a, c].sort((x, y) => x - y)
       } else lanes = [pickLane(prev)]
       prev = lanes
-      notes.push({ id: 0, t: Math.round(beatToMs(m * 4 + b)), lanes })
+      notes.push({ id: 0, t: Math.round(atBeat(m * 4 + b)), lanes })
     }
   }
   notes.forEach((n, i) => (n.id = i))
