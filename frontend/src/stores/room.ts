@@ -129,7 +129,7 @@ export const useRoomStore = defineStore('room', () => {
   function roster(): RosterPlayer[] {
     const ids = round.value?.roster ?? []
     return ids
-      .map((id) => players.value.find((p) => p.id === id))
+      .map((id) => playerById(id))
       .filter((p): p is PlayerView => Boolean(p))
       .map((p) => ({
         id: p.id,
@@ -142,7 +142,12 @@ export const useRoomStore = defineStore('room', () => {
       }))
   }
 
-  function playerById(id: string) {
+  function playerById(id: string): PlayerView | undefined {
+    // 此 ID 只由伺服器補入回合名單，不是房間中的真人或可連線帳號。
+    if (id === 'idle-opponent') {
+      const color = players.value.some((p) => p.connected && p.color === 'blue') ? 'red' : 'blue'
+      return { id, name: '靜止對手', avatar: '🐻', color, character: 'bear', ready: true, connected: false, total: 0 }
+    }
     return players.value.find((p) => p.id === id)
   }
 
