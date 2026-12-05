@@ -37,13 +37,13 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await host.screenshot({path:info.outputPath('host-emergence.png')})
     const actor=host.locator('[data-testid^="lobby-pose-"]')
     await expect(actor).toHaveAttribute('data-character',id)
-    await expect(phone).toHaveURL(/\/play\//)
+    await expect(phone).toHaveURL(url => url.pathname.startsWith('/play/'))
     expect(joins).toHaveLength(1)
     await expect(host.getByTestId('lobby-arrival-caption')).toHaveCount(0)
     await host.screenshot({path:info.outputPath('host-landed.png')})
     await expect(phone.getByTestId('lobby-scene')).toHaveCount(0)
     await phone.reload()
-    await expect(phone).toHaveURL(/\/play\//)
+    await expect(phone).toHaveURL(url => url.pathname.startsWith('/play/'))
     await expect(host.getByTestId('lobby-arrival-caption')).toHaveCount(0)
     await expect(actor).toHaveAttribute('data-character',id)
     await expect(phone.getByTestId('lobby-character-search')).toBeVisible()
@@ -95,7 +95,7 @@ test('real touch queues one JOIN during absorption',async ({browser})=>{
   const queue=phone.getByTestId('portal-queue-join');await queue.tap();
   await expect(queue).toBeDisabled();expect(joins).toHaveLength(0);
   const box=await queue.boundingBox();if(!box)throw Error('queue button missing');await phone.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
-  await expect(phone.getByTestId('portal-in')).toHaveCount(0);await expect(phone).toHaveURL(/\\/play\\//);
+  await expect(phone.getByTestId('portal-in')).toHaveCount(0);await expect(phone).toHaveURL(url => url.pathname.startsWith('/play/'));
   expect(joins).toHaveLength(1);expect(joins[0].character).toBe(id);
   await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveCount(1);
  }finally{await pc.close();await hc.close()}
