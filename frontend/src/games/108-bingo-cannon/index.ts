@@ -14,6 +14,7 @@ const FLIGHT = 0.25
 const PROMPT = '看大螢幕，點格子發射砲彈佔領！連成一線 +3'
 
 interface Shot {
+  playerId: string
   team: number
   cell: number
   at: number
@@ -84,7 +85,7 @@ class BingoCannon implements MiniGame {
       case 'capture': {
         const ti = this.teamIndex(r.teamId)
         const color = this.logic.teams[ti].color
-        this.shots.push({ team: ti, cell: r.cell, at: this.now, color })
+        this.shots.push({ playerId: input.playerId, team: ti, cell: r.cell, at: this.now, color })
         this.ctx.audio.whoosh()
         this.ctx.after(FLIGHT, () => {
           this.hits.push({ cell: r.cell, at: this.now, color, big: r.kind === 'capture' && r.lines.length > 0 })

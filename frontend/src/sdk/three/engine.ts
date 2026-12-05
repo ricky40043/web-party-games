@@ -125,7 +125,8 @@ export class PartyThreeEngine {
     layer.resize(this.camera.aspect)
   }
 
-  render() {
+  /** Custom camera/viewport scenes use this same opt-in audit before or after rendering. */
+  captureCharacterAudit() {
     if (this.disposed || !this.renderer) return
     if (this.auditCharacters) {
       const actors: unknown[] = []
@@ -134,6 +135,11 @@ export class PartyThreeEngine {
       })
       this.canvas.dataset.partyCharacterAudit = JSON.stringify(actors)
     }
+  }
+
+  render() {
+    if (this.disposed || !this.renderer) return
+    this.captureCharacterAudit()
     const renderer=this.renderer, layer=this.scenery
     if(!layer?.root.visible){this.canvas.dataset.sceneryPass='inactive';renderer.render(this.scene,this.camera);return}
     layer.resize(this.camera.aspect)

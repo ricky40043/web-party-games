@@ -140,7 +140,7 @@ class PinballArcade implements MiniGame {
     // 名牌：頭像、名字、分數、剩餘彈珠
     const hy = cell.y + head / 2 + 2
     const nameX = cell.cx - Math.max(w / 2, 150)
-    draw.avatar(g, p, nameX + 20, hy, 20)
+    if(!this.scene?.engine.renderer) draw.avatar(g, p, nameX + 20, hy, 20)
     draw.text(g, p.name, nameX + 48, hy, 24, '#fff', 'left')
     draw.text(g, `${t.score}`, cell.cx + Math.max(w / 2, 150) - 70, hy, 30, '#ffc12e', 'right', 900)
     draw.text(g, '●'.repeat(Math.max(0, t.lives)) + '○'.repeat(LIVES - Math.max(0, t.lives)), cell.cx + Math.max(w / 2, 150), hy, 20, '#fff', 'right')
