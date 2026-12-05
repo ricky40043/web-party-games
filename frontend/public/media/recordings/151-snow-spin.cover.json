@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "151-snow-spin",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:13:13.688Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:04.891Z",
   "width": 960,
   "height": 540,
-  "bytes": 35186,
-  "sha256": "abbf95217e737e8a7d0cef8669b2b50cd777b9d4a1a2508b48bf4081f7638205"
+  "bytes": 62084,
+  "sha256": "c2f4a11bb13f4ad3e1d974a599b6d1115b94ab85f3ada4d4febabc6291125c18",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "173-belt-bounty",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:21:48.835Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:33.947Z",
   "width": 960,
   "height": 540,
-  "bytes": 31642,
-  "sha256": "f176a346c790c3d4ffa52f5619b0946edaa19f246395aee4491aa491baef0b37"
+  "bytes": 56706,
+  "sha256": "68e3126041761114b45733c9dc96f3be5febfa2d4066b79a9b8418da50cc7cee",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

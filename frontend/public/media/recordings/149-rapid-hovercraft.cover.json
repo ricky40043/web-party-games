@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "149-rapid-hovercraft",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T10:02:11.912Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:02.042Z",
   "width": 960,
   "height": 540,
-  "bytes": 46996,
-  "sha256": "002b121048fab9c10ee4d9d586f2d2c4c1a973aec712b787c7faf9f1f487c20f"
+  "bytes": 68767,
+  "sha256": "c41a736d66abfad1fa3616bdd962a80ede14917aae3a45e05469c96b61fa6f7b",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

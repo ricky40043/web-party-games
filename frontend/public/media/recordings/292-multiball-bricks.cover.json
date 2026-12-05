@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "292-multiball-bricks",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9679cb1801cc94d9feb9401f2514dc6a8aeaf005",
-  "capturedAt": "2026-12-04T18:57:03.318Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:28:03.285Z",
   "width": 960,
   "height": 540,
-  "bytes": 33974,
-  "sha256": "09904041879bf2124131d520672b3981a92219fa8c85b7996be56fbe474dd7f8"
+  "bytes": 64634,
+  "sha256": "91e04f261743ad301fbbfefca10d8d48b26a14b5963d26622ea7166fc6474683",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

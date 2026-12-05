@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "162-ice-laps",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:17:19.754Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:20.790Z",
   "width": 960,
   "height": 540,
-  "bytes": 36993,
-  "sha256": "b3106328b7c3d542451361319e7f05eee662709403268bb6f99bdd8a5f5c6a12"
+  "bytes": 71860,
+  "sha256": "af9946020555176c2553f2b46b466b3e3c843af377f02a9614c730af900cfa6f",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

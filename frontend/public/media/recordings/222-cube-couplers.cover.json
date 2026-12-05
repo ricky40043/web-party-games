@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "222-cube-couplers",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T10:48:20.598Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:36.670Z",
   "width": 960,
   "height": 540,
-  "bytes": 30732,
-  "sha256": "1e386eb729ad9a102ad432b747d7b9d8e91b9e29b681e404476a9b755f41549f"
+  "bytes": 53090,
+  "sha256": "b5e19f01cec1c1174869ca9d32f034a5972b9f1cf66827713fefc93bace978eb",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

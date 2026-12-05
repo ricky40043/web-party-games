@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "172-wing-pilots",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:21:30.235Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:32.873Z",
   "width": 960,
   "height": 540,
-  "bytes": 39847,
-  "sha256": "e65b6fe9d03c5c88d50f267ab856726c16d731320af0954eba7ec8432ae68474"
+  "bytes": 73487,
+  "sha256": "b8e2b135e848f981c63158ad549a7f137b25e212fc11a9c4e46f0359fc9a3283",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

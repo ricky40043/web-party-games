@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "216-lens-focus",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T10:46:06.649Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:29.422Z",
   "width": 960,
   "height": 540,
-  "bytes": 36695,
-  "sha256": "e056880a844b476ce7b254b7ad35e9adcaaadc3c2bda53b273dd3117c0ff5e42"
+  "bytes": 67843,
+  "sha256": "ba5aff7f9b3ff22e51821ad5224640a4de797f4ed1371cc9decc23844cc9fc4e",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

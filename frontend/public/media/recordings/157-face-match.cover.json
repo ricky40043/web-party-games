@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "157-face-match",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:15:14.813Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:13.127Z",
   "width": 960,
   "height": 540,
-  "bytes": 40591,
-  "sha256": "4afde22e2c9a08a3489866a915b52cf61090cd4105d02a54b72925f31f0ae5c3"
+  "bytes": 69587,
+  "sha256": "b5e6ae380e84ff454b5640d274a12fb1227b5b62d77a748518aa28ad30db1c18",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

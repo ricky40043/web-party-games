@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "199-panel-archery",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:35:12.682Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:07.091Z",
   "width": 960,
   "height": 540,
-  "bytes": 30359,
-  "sha256": "5b27ab1f7fa426296f4043ba686d36d4130f4f25429143fa3d8752d6bd7ab888"
+  "bytes": 55588,
+  "sha256": "5f0ca6aa0b06bc3d8cce7f4ed5bc8f6de8f80c446bb64f263473a343d9554ec1",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

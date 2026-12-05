@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "245-crystal-cart",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
-  "capturedAt": "2026-12-04T15:23:15.015Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:27:05.718Z",
   "width": 960,
   "height": 540,
-  "bytes": 29483,
-  "sha256": "131224313f6ed38de8fc4b911a0738c510f7a760efc3e807e0eb4e4d0e2a41b2"
+  "bytes": 55160,
+  "sha256": "d0285b14050ebb9523fb5387e77d4e3736c3ce92d2ccd3e7ee86dcc5cf560552",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

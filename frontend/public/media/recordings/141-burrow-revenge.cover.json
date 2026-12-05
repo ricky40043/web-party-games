@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "141-burrow-revenge",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T09:59:35.082Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:24:51.342Z",
   "width": 960,
   "height": 540,
-  "bytes": 29183,
-  "sha256": "f60b631c6b2e2a1d82952ef5c913eca3f1d6fc1c9723a835ae555943c395f55f"
+  "bytes": 50962,
+  "sha256": "414ac19fea9d5f1983e18e8c1a07add26a996775866ad3f4a10cea9a8ebf3f8f",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

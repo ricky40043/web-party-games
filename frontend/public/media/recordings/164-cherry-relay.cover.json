@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "164-cherry-relay",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "059b8eb1b6a55c50cf502dba289a9152a29f5502",
-  "capturedAt": "2026-12-04T10:18:11.336Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:23.489Z",
   "width": 960,
   "height": 540,
-  "bytes": 32194,
-  "sha256": "215dffc04ace1c4a77cba4d347f41727426512448caa64693882c5d314d56d98"
+  "bytes": 58481,
+  "sha256": "91b3f3d1d7af22b5440a158f9399a4b9535584e6a45713fd4a7e0b4146535378",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

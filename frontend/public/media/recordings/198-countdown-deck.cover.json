@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "198-countdown-deck",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:34:52.891Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:05.771Z",
   "width": 960,
   "height": 540,
-  "bytes": 29794,
-  "sha256": "0226a8c70f8d9c75bedf9416752acad8dfac5325bc34b51b932d05b44987fd57"
+  "bytes": 63669,
+  "sha256": "1256e03c73f6637c37c043fcf0608e44d9ca8eb86c4d6417de40549c62fcd70e",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

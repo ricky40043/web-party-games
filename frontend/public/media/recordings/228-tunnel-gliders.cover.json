@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "228-tunnel-gliders",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "128ac3606e9cd3cfdf42933aa4bd528cc2d461ec",
-  "capturedAt": "2026-12-04T15:13:51.281Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:44.471Z",
   "width": 960,
   "height": 540,
-  "bytes": 67051,
-  "sha256": "67019020b075865861109b59c33eb57d2555b08773bc21076f34892d9c7f645b"
+  "bytes": 81483,
+  "sha256": "98ed1a081204d4826e6c08502fb9f1efa492bf9be83796832ba04c9f9017d2ca",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

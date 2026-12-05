@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "122-flashlight-stop",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T09:53:13.319Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:24:25.892Z",
   "width": 960,
   "height": 540,
-  "bytes": 35591,
-  "sha256": "0db17dc8de37cbbec2ef07a106225156e58d8692769c2b65cf01d7b23f019b71"
+  "bytes": 60552,
+  "sha256": "b8d1c01fada5f855a6499badae5b192831bb201bd815a005313a046c86a040c8",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

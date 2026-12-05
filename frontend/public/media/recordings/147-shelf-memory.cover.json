@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "147-shelf-memory",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "cf3db6396f8d518088d7a5b73ca8006049b33894",
-  "capturedAt": "2026-12-04T10:01:32.597Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:24:59.193Z",
   "width": 960,
   "height": 540,
-  "bytes": 46277,
-  "sha256": "d2e78b63b2faf10ab2501ebd736975dbdeca5968bdec8e86a210cb9cdbcbbf3a"
+  "bytes": 77493,
+  "sha256": "f8649a9b1a06a9603383d636d8f81c1e6e7164c3cf2f3489bd2bb2f56018052d",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

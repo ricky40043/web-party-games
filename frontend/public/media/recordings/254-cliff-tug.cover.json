@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "254-cliff-tug",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "3767dd7eba38a50d048a773de0b423de1b3805a9",
-  "capturedAt": "2026-12-04T15:26:39.568Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:27:17.103Z",
   "width": 960,
   "height": 540,
-  "bytes": 27755,
-  "sha256": "2008a759226b95e3585cc3c655d77de93cbe96d955de70d96dd639c14e231289"
+  "bytes": 53894,
+  "sha256": "76b60f1d94a332a22df7ff08322f2616aed13e761d8bb7adbbc465debdd14458",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

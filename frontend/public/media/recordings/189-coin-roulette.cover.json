@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "189-coin-roulette",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "9017e78f93cf067bbfab41fede92bade634e4687",
-  "capturedAt": "2026-12-04T10:31:09.744Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:25:53.594Z",
   "width": 960,
   "height": 540,
-  "bytes": 34165,
-  "sha256": "4d36b8fbd974249b16160fa592c157d4b61b38c2ea7675d02254dd7185cba4c2"
+  "bytes": 68144,
+  "sha256": "6d026ea7e97d473cb3b5d6c929166d72ffa231be3cc1251e80117035231264ab",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

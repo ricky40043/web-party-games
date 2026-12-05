@@ -1,11 +1,14 @@
 {
   "version": 2,
   "gameId": "205-rising-star-blocks",
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "98518de0d05bd7bf74833cd3ee646a9d6efaed85",
-  "capturedAt": "2026-12-04T10:41:31.931Z",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:26:14.906Z",
   "width": 960,
   "height": 540,
-  "bytes": 44406,
-  "sha256": "aef58605d24133a393f72b233c3fdcfcf62c3df979f7797295562d8a7bedd02c"
+  "bytes": 71225,
+  "sha256": "0f08cc97da3969e31b1679087fa056d3e4f7515b047203f2eece0ae6bc434800",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
 }

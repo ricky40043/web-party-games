@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "gameId": "273-stacked-critter-count",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
+  "capturedAt": "2026-12-05T00:27:40.819Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 58197,
+  "sha256": "ec4766b59929079ec6735c5a0d85ce79684e7d022d5348cca5bc7fa5686310a1",
+  "captureMode": "playwright-real-game-frame",
+  "players": 4,
+  "gameSeconds": 0.8
+}
