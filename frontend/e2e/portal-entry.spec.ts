@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 
 test.use({ video: 'on', trace: 'retain-on-failure' })
-async function select(page: Page, prefix = 'join-character') {
-  const item = page.locator('button[data-testid^="'+prefix+'-"]:has([data-character])').filter({hasNot:page.locator('.series-copy')}).first()
+async function select(page: Page, prefix = 'join-character', exclude = '') {
+  const item = page.locator('button[data-testid^="'+prefix+'-"]:has([data-character])').filter({hasNot:page.locator('.series-copy')}).filter({hasNot:page.locator('[data-character="'+(exclude||'__none__')+'"]')}).first()
   const id = (await item.locator('[data-character]').getAttribute('data-character'))!
   await item.click()
   await expect(page.getByTestId('confirm-character')).toBeVisible()
@@ -21,7 +21,7 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await phone.goto('/join/'+room)
     await phone.getByTestId('join-name').fill('Portal QA')
     const id=await select(phone)
-    await phone.getByTestId('confirm-character').evaluate(el=>{(el as HTMLElement).click();(el as HTMLElement).click()})
+    await phone.getByTestId('confirm-character').tap()
     const portal=phone.getByTestId('portal-in')
     await expect(portal).toHaveAttribute('data-character',id)
     await expect(portal.locator('[data-character]')).toHaveAttribute('data-character',id)
@@ -46,11 +46,22 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await expect(phone).toHaveURL(/\/play\//)
     await expect(host.getByTestId('lobby-arrival-caption')).toHaveCount(0)
     await expect(actor).toHaveAttribute('data-character',id)
+    await expect(phone.getByTestId('lobby-character-search')).toBeVisible()
+    const entry=await actor.getAttribute('data-entry-start')
+    const changed=await select(phone,'lobby-character',id)
+    await phone.getByTestId('confirm-character').tap()
+    await expect(phone.getByTestId('portal-in')).toHaveAttribute('data-character',changed)
+    await expect(actor).toHaveAttribute('data-character',changed)
+    await expect(actor).toHaveAttribute('data-entry-start',entry!)
+    await expect(host.getByTestId('lobby-arrival-caption')).toHaveCount(0)
+    expect(joins).toHaveLength(1)
   } finally { await phoneContext.close(); await hostContext.close() }
 })
 test('cancel, missing video, reduced motion and rejected join', async ({page})=>{
   await page.setViewportSize({width:390,height:844})
-  await page.goto('/join/ZZZZ')
+  const sent:string[]=[]; const received:string[]=[]
+  page.on('websocket',ws=>{ws.on('framesent',f=>sent.push(String(f.payload)));ws.on('framereceived',f=>received.push(String(f.payload)))})
+  await page.goto('/join/0000')
   await page.getByTestId('join-name').fill('Portal QA')
   const id=await select(page)
   await page.getByTestId('confirm-character').click()
@@ -62,10 +73,30 @@ test('cancel, missing video, reduced motion and rejected join', async ({page})=>
   await expect(page.getByTestId('portal-in').locator('.portal-css')).toBeVisible()
   await expect(page.getByTestId('portal-in')).toHaveCount(0)
   await expect(page.getByTestId('join-character-'+id)).toHaveAttribute('aria-pressed','true')
+  await expect(page.getByTestId('join-btn')).toBeEnabled()
   await page.getByTestId('join-btn').click()
   await expect(page.getByTestId('join-error')).toBeVisible()
+  expect(sent.filter(x=>JSON.parse(x).type==='JOIN_ROOM').map(x=>JSON.parse(x).data.roomId)).toEqual(['0000'])
+  expect(received.some(x=>{const m=JSON.parse(x);return m.type==='ERROR'&&m.data.code==='ROOM_NOT_FOUND'})).toBeTruthy()
   await page.emulateMedia({reducedMotion:'reduce'})
   await select(page)
   await page.getByTestId('confirm-character').click()
   await expect(page.getByTestId('portal-in')).toHaveCount(0)
+})
+
+test('real touch queues one JOIN during absorption',async ({browser})=>{
+ const hc=await browser.newContext(), pc=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const host=await hc.newPage(), phone=await pc.newPage(); const joins:any[]=[];
+ phone.on('websocket',ws=>ws.on('framesent',f=>{const m=JSON.parse(String(f.payload));if(m.type==='JOIN_ROOM')joins.push(m.data)}));
+ try {
+  await host.goto('/');await host.getByTestId('create-room').click();const room=(await host.getByTestId('room-id').innerText()).trim();
+  await phone.goto('/join/'+room);await phone.getByTestId('join-name').fill('Queued QA');await expect(phone.getByTestId('join-btn')).toBeEnabled();
+  const id=await select(phone);await phone.getByTestId('confirm-character').tap();
+  const queue=phone.getByTestId('portal-queue-join');await queue.tap();
+  await expect(queue).toBeDisabled();expect(joins).toHaveLength(0);
+  const box=await queue.boundingBox();if(!box)throw Error('queue button missing');await phone.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  await expect(phone.getByTestId('portal-in')).toHaveCount(0);await expect(phone).toHaveURL(/\\/play\\//);
+  expect(joins).toHaveLength(1);expect(joins[0].character).toBe(id);
+  await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveCount(1);
+ }finally{await pc.close();await hc.close()}
 })
