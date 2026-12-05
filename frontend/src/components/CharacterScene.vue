@@ -15,7 +15,8 @@ const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
 const media=typeof window==='undefined'?null:window.matchMedia('(prefers-reduced-motion: reduce)')
 let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:THREE.PerspectiveCamera|undefined
 let observer:ResizeObserver|undefined, frame=0, previous=0, drag=-1, lastX=0, angle=.35, portraitCaptured=false
-type Actor={character:PartyCharacter; key:string; portal:THREE.Group; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
+type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
+type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
 const actors=new Map<string,Actor>()
 const modelQuality=ref<'fallback'|'loading'|'glb'>('fallback')
 
@@ -48,24 +49,63 @@ function buildSet(s:THREE.Scene){
     mesh(s,new THREE.DodecahedronGeometry(.43),mat(0xc4a6f3),x*.92,.40,z*.92)
   }
 }
+// One billboard and one draw call per visible arrival. Its asymmetric arms
+// curl inward; rotating uniform rings alone would look nearly stationary.
+function createVortex(): Vortex {
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uPhase: { value: 0 }, uOpacity: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float uPhase;
+      uniform float uOpacity;
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float r = length(p);
+        float angle = atan(p.y, p.x + 0.0001);
+        float envelope = smoothstep(0.07, 0.26, r) * (1.0 - smoothstep(0.76, 0.99, r));
+        float curve = angle * 3.0 + 14.0 * sqrt(r) + uPhase;
+        float ribbon = pow(0.5 + 0.5 * cos(curve), 7.0) * envelope;
+        float glow = pow(0.5 + 0.5 * cos(curve), 2.0) * envelope;
+        float rim = 1.0 - smoothstep(0.025, 0.095, abs(r - 0.84));
+        float core = 1.0 - smoothstep(0.18, 0.80, r);
+        vec3 purple = vec3(0.27, 0.04, 0.61);
+        vec3 cyan = vec3(0.08, 0.74, 0.91);
+        vec3 color = mix(vec3(0.03, 0.008, 0.11), purple, 0.72 * glow + 0.2 * rim);
+        color = mix(color, cyan, clamp(0.8 * ribbon + 0.52 * rim, 0.0, 1.0));
+        color = mix(color, vec3(0.86, 0.96, 1.0), 0.55 * ribbon);
+        float alpha = max(0.62 * core, max(0.83 * glow, 0.64 * rim));
+        gl_FragColor = vec4(color, alpha * uOpacity);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  })
+  const vortex = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), material)
+  vortex.visible = false
+  return vortex
+}
 function createActor(p:RosterPlayer,key:string,index:number):Actor{
   const c=new PartyCharacter(p,index)
   if(props.preview)c.setLabelVisible(false)
-  const portal=new THREE.Group(),dust=new THREE.Group()
+  const portal=props.preview?undefined:createVortex(),dust=new THREE.Group()
   const ready=new THREE.Mesh(new THREE.RingGeometry(.70,.84,32),new THREE.MeshBasicMaterial({color:0x86efac,side:THREE.DoubleSide,transparent:true,opacity:.9}))
   ready.rotation.x=-Math.PI/2
-  const tunnel=mesh(portal,new THREE.CircleGeometry(.84,32),new THREE.MeshBasicMaterial({color:0x24134f,side:THREE.DoubleSide,transparent:true,opacity:.85}))
-  tunnel.position.z=-.05
-  for(const [i,color] of [0x6d5dfc,0x54e5ef,0xf1d6ff].entries()){
-    const o=mesh(portal,new THREE.TorusGeometry(.95-i*.13,.055,7,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}))
-    o.rotation.y=i*.12
-  }
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6
     mesh(dust,new THREE.IcosahedronGeometry(.15,0),new THREE.MeshBasicMaterial({color:0xf6dfbb,transparent:true,opacity:.6}),Math.cos(a),.1,Math.sin(a))
   }
-  scene!.add(c.root,portal,dust,ready)
-  portal.visible=dust.visible=ready.visible=false
+  scene!.add(c.root,dust,ready)
+  if(portal)scene!.add(portal)
+  dust.visible=ready.visible=false
   return {character:c,key,portal,dust,ready,first:true}
 }
 function roster(p:PlayerView):RosterPlayer{return {...p,hex:colorHex(p.color),emoji:characterEmoji(p.character)}}
@@ -75,7 +115,8 @@ function syncActor(p:RosterPlayer,i:number){
   if(!a||a.key!==key){if(a)removeActor(p.id,a);a=createActor(p,key,i);actors.set(p.id,a)}
   return a
 }
-function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);dispose(a.portal);dispose(a.dust);dispose(a.ready);actors.delete(id)}
+function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);if(a.portal)dispose(a.portal);dispose(a.dust);dispose(a.ready);actors.delete(id)}
+const vortexViewDirection=new THREE.Vector3()
 function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const c=a.character
   const skip=reduce.value || room.resumedPlayer===p.id
@@ -88,11 +129,21 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   else{c.root.position.x=THREE.MathUtils.lerp(c.root.position.x,q.x,Math.min(1,dt*16));c.root.position.z=THREE.MathUtils.lerp(c.root.position.z,q.z,Math.min(1,dt*16));c.root.position.y=0}
   c.root.scale.setScalar(scale)
   c.setFacing(q.facing)
-  c.setAnimation(entering?(progress<.75?'jump':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'?'wave':'attack'):q.moveUntil>now?'run':'idle')
+  c.setAnimation(entering?(progress<.20?'jump':progress<.75?'fall':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'?'wave':'attack'):q.moveUntil>now?'run':'idle')
   c.update(dt)
-  a.portal.visible=entering&&progress<.48
-  a.portal.position.set(q.x,5.0,q.z);a.portal.rotation.z=now*.002
-  a.portal.scale.setScalar(.8+Math.sin(progress*Math.PI)*.25)
+  if(a.portal){
+    a.portal.visible=entering&&progress<.48
+    if(a.portal.visible&&camera){
+      // Offset slightly away from the viewer so the emerging avatar draws in front.
+      a.portal.position.set(q.x,5.0,q.z)
+      a.portal.position.addScaledVector(camera.getWorldDirection(vortexViewDirection),.42)
+      a.portal.quaternion.copy(camera.quaternion)
+      a.portal.scale.setScalar(.70+Math.sin(Math.min(1,progress/.48)*Math.PI)*.34)
+      const phase=a.portal.material.uniforms.uPhase, opacity=a.portal.material.uniforms.uOpacity
+      phase.value=progress*22
+      opacity.value=THREE.MathUtils.smoothstep(progress,0,.07)*(1-THREE.MathUtils.smoothstep(progress,.35,.48))
+    }
+  }
   a.dust.visible=entering&&progress>.73&&progress<.99
   a.dust.position.set(q.x,.12,q.z)
   const dustTime=Math.max(0,Math.min(1,(progress-.73)/.26))
