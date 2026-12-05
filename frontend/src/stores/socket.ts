@@ -168,6 +168,7 @@ export const useSocketStore = defineStore('socket', () => {
     socket = ws
 
     ws.onopen = async () => {
+      if(socket!==ws||!shouldReconnect)return
       const wasReconnect = hadConnection
       hadConnection = true
       isConnected.value = true
@@ -181,8 +182,10 @@ export const useSocketStore = defineStore('socket', () => {
         return
       }
       await router.isReady()
+      if(socket!==ws||!shouldReconnect)return
       const session = loadSession()
       const route = router.currentRoute.value
+      if(route.name==='practice')return
       const routeRoomId = String(route.params.roomId ?? '').toUpperCase()
 
       // 打開房間頁卻沒有這間房的身分：帶去加入頁
@@ -198,6 +201,7 @@ export const useSocketStore = defineStore('socket', () => {
     }
 
     ws.onclose = () => {
+      if(socket!==ws)return
       isConnected.value = false
       if (pingTimer) clearInterval(pingTimer)
       pingTimer = null
@@ -215,6 +219,7 @@ export const useSocketStore = defineStore('socket', () => {
     }
 
     ws.onmessage = (event) => {
+      if(socket!==ws||router.currentRoute.value.name==='practice')return
       let msg: { type: string; data: any }
       try {
         msg = JSON.parse(event.data)
@@ -227,6 +232,8 @@ export const useSocketStore = defineStore('socket', () => {
 
   function disconnect() {
     shouldReconnect = false
+    if(pingTimer)clearInterval(pingTimer)
+    pingTimer=null
     socket?.close()
     socket = null
     isConnected.value = false
