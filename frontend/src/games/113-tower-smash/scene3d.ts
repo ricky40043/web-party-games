@@ -101,7 +101,7 @@ export function buildTowerArena(players: RosterPlayer[]) {
   const podium = new three.PodiumRig()
   const look = new THREE.Vector3(0, rows === 2 ? 2.7 : 2.1, -0.2)
   const dist = rows === 2 ? 27 : Math.max(13, cols * 4.7)
-  const camera = rows===1 ? new THREE.Vector3(0,5.5+Math.max(0,cols-2)*.6,Math.max(12,cols*4.2+3.5)) : new THREE.Vector3(0,look.y+dist*.44,look.z+dist*.91)
+  const camera = rows===1 ? new THREE.Vector3(0,5.5+Math.max(0,cols-2)*.6,Math.max(12,cols*4.2+3.5)) : new THREE.Vector3(0,look.y+dist*.58,look.z+dist*.86)
   return { root, rigs, chars, podium, camera, look }
 }
 
