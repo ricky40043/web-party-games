@@ -95,3 +95,25 @@ func TestLobbyHighfivePairsNearbyPlayersWithoutPushing(t *testing.T) {
 		t.Fatal("high five is forbidden outside the lobby")
 	}
 }
+
+func TestLobbyJoystickReleaseStopsImmediatelyWithoutBypassingRate(t *testing.T) {
+	s := NewService(8, 4)
+	r := s.Create("")
+	r.Lock()
+	defer r.Unlock()
+	p, _ := s.AddPlayer(r, "A", "a")
+	now := time.Now().Add(5 * time.Second)
+	if !r.LobbyInput(p, "move", .5, -.5, now) {
+		t.Fatal("diagonal joystick move rejected")
+	}
+	x, z := p.Lobby.X, p.Lobby.Z
+	if !r.LobbyInput(p, "move", 0, 0, now.Add(time.Millisecond)) || p.Lobby.MoveUntil > now.UnixMilli()+1 {
+		t.Fatal("fast release must stop even inside movement throttle")
+	}
+	if r.LobbyInput(p, "move", 1, 0, now.Add(2*time.Millisecond)) || p.Lobby.X != x || p.Lobby.Z != z {
+		t.Fatal("release must not bypass throttle or shift the player")
+	}
+	if reason := r.LobbyHighfiveRejection(p, now); reason != "out_of_range" {
+		t.Fatalf("solo feedback = %q", reason)
+	}
+}

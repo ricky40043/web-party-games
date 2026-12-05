@@ -26,6 +26,19 @@ type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Gro
 const actors=new Map<string,Actor>()
 const modelQuality=ref<'fallback'|'loading'|'glb'>('fallback')
 const arrivingNames=ref<string[]>([])
+const highfiveNames=ref<string[]>([])
+let highfiveCaptionTimer: ReturnType<typeof setTimeout>|undefined
+watch(poses, (updated, previous)=>{
+  if(props.preview)return
+  const active=players.value.filter(p=>{
+    const q=updated[p.id]
+    return q?.action==='highfive' && q.actionUntil>serverClock.now() && q.actionUntil!==previous[p.id]?.actionUntil
+  })
+  if(active.length<2)return
+  highfiveNames.value=active.map(p=>p.name)
+  clearTimeout(highfiveCaptionTimer)
+  highfiveCaptionTimer=setTimeout(()=>{highfiveNames.value=[]},1700)
+})
 const arrivalTarget=new THREE.Vector3(), cameraFocus=new THREE.Vector3()
 let arrivalZoom=1
 
@@ -311,6 +324,7 @@ onMounted(()=>{
   }catch{fallback.value=true}
 })
 onBeforeUnmount(()=>{
+  clearTimeout(highfiveCaptionTimer)
   media?.removeEventListener('change',motion);cancelAnimationFrame(frame);observer?.disconnect()
   for(const [id,a] of actors)removeActor(id,a)
   if(scene)dispose(scene)
@@ -342,6 +356,10 @@ onBeforeUnmount(()=>{
     <div v-if="!preview&&!fallback&&arrivingNames.length" data-testid="lobby-arrival-caption"
       class="pointer-events-none absolute bottom-3 left-1/2 max-w-[85%] -translate-x-1/2 truncate rounded-full border border-cyan-200/30 bg-slate-950/75 px-4 py-2 text-center text-sm font-bold text-cyan-100">
       {{ arrivingNames.join('、') }}正在穿越漩渦
+    </div>
+    <div v-if="!preview&&highfiveNames.length" data-testid="lobby-highfive-caption"
+      class="pointer-events-none absolute right-2 top-2 max-w-[70%] truncate rounded-full bg-amber-300 px-3 py-2 text-sm font-bold text-slate-950">
+      🙌 {{highfiveNames.join('、')}} 擊掌成功！
     </div>
     <div v-if="!preview" class="sr-only">
       <span v-for="p in players" :key="p.id" :data-testid="'lobby-pose-'+p.id"

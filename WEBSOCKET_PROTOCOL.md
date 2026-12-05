@@ -33,6 +33,9 @@
 | C→S | `KICK_PLAYER` | `{ playerId }` | 房主；被踢者收到 `KICKED` 並斷線，同一 `playerId` 不能再接回 |
 | C→S | `UPDATE_SETTINGS` | `{ selectionMode: "custom"\|"random", playlist: gameId[], rounds, practice, intro, requireNickname }` | 房主，大廳中 |
 | S→C | `ROOM_UPDATED` | `{ snapshot }` | 任何大廳變動都廣播完整 snapshot（≤8 人，體積小，不需做差異） |
+| C→S | `LOBBY_INPUT` | `{ action, x?, z? }` | 玩家，大廳中；拖曳軸 `x,z` 各為 −1～1，回中或放開送兩軸 0 |
+| S→C | `LOBBY_STATE` | `{ roomId, lobby }` | 向房間廣播伺服器認可的移動與互動 |
+| S→C | `LOBBY_HIGHFIVE_RESULT` | `{ roomId, outcome }` | 只回覆按下擊掌的玩家；`success`、`out_of_range`、`cooldown`、`busy` 或 `unavailable`；成功時另一人仍從大廳狀態看到互動 |
 
 ## 3. 比賽與回合
 
