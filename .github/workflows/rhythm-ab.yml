@@ -1,0 +1,122 @@
+name: PR75 isolated rhythm A-B
+on:
+  pull_request:
+    branches: [main]
+    types: [synchronize]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'ricky40043/web-party-games' && github.event.pull_request.number == 75 && github.event.pull_request.head.repo.full_name == 'ricky40043/web-party-games' && github.head_ref == 'draft/gemini-rhythm-assets-qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BASE: http://localhost:18093
+      PLAYERS: '2'
+      VITE_ENABLE_GEMINI_RHYTHM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eb74cfe1c95d46abd1dc536f0ecf637f1ca97564
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare identical environment
+        run: |
+          mkdir -p "$RUNNER_TEMP/rhythm-ab"
+          git worktree add --detach "$RUNNER_TEMP/base75" f11bbd7d8560f9c69a31012ac70c7358def8be9a
+          git worktree add --detach "$RUNNER_TEMP/head75" eb74cfe1c95d46abd1dc536f0ecf637f1ca97564
+          git diff --exit-code f11bbd7d8560f9c69a31012ac70c7358def8be9a eb74cfe1c95d46abd1dc536f0ecf637f1ca97564 -- frontend/package-lock.json frontend/playwright.config.ts frontend/e2e backend
+          cd "$RUNNER_TEMP/head75/frontend"
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji ffmpeg
+          { node -v; npm -v; go version; npx playwright --version; cat /etc/os-release; } > "$RUNNER_TEMP/rhythm-ab/environment.txt"
+      - name: Compare browser tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          root="$RUNNER_TEMP/rhythm-ab"
+          failed=0
+          for label in base head; do
+            out="$root/$label"
+            mkdir -p "$out"
+            rc=0
+            bash -euo pipefail -s -- "$label" "$out" <<'CASE' 2>&1 | tee "$out/build-and-test.log" || rc=$?
+          label="$1"
+          out="$2"
+          tree="$RUNNER_TEMP/${label}75"
+          cd "$tree"
+          git rev-parse HEAD > "$out/commit.txt"
+          cd frontend
+          npm ci
+          npm run build
+          cd ../backend
+          run_dir=$(mktemp -d)
+          trap 'if [[ -n ${pid:-} ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf "$run_dir"' EXIT
+          go build -o "$run_dir/party" ./cmd
+          ln -s "$tree/frontend/dist" "$run_dir/static"
+          (cd "$run_dir" && PORT=18093 FRONTEND_URL="$BASE" exec ./party) > "$out/server.log" 2>&1 &
+          pid=$!
+          for i in {1..30}; do
+            if curl -fsS "$BASE/api/health" > "$out/health.json"; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASE/api/health" > "$out/health.json"
+          cd "$tree/frontend"
+          failed=0
+          for spec in swing-motion time-scale; do
+            rc=0
+            PLAYWRIGHT_JSON_OUTPUT_FILE="$out/$spec.json" npx playwright test -c playwright.config.ts "$spec.spec.ts" --workers=1 --retries=0 --reporter=list,json --output="$out/$spec-results" 2>&1 | tee "$out/$spec.log" || rc=$?
+            echo "$rc" > "$out/$spec.exit"
+            if [[ "$rc" != 0 ]]; then failed=1; fi
+          done
+          exit "$failed"
+          CASE
+            echo "$rc" > "$out/case.exit"
+            if [[ "$rc" != 0 ]]; then failed=1; fi
+          done
+          exit "$failed"
+      - uses: actions/setup-python@v5
+        if: always()
+        with:
+          python-version: '3.12'
+      - name: Head rhythm checks (isolated unit opt-in only)
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/rhythm-ab/rhythm"
+          mkdir -p "$out"
+          cd "$RUNNER_TEMP/head75/frontend" || exit 1
+          npm ci || exit 1
+          rc=0
+          npm test -- src/sdk/rhythm-music.test.ts src/sdk/rhythm-timeline.test.ts src/sdk/runtime.test.ts --reporter=default --reporter=junit --outputFile="$out/vitest.xml" 2>&1 | tee "$out/vitest.log" || rc=$?
+          echo "$rc" > "$out/vitest.exit"
+          cd ..
+          python --version 2>&1 | tee "$out/python-version.txt" || exit 1
+          python -m venv "$RUNNER_TEMP/rhythm-venv" || exit 1
+          source "$RUNNER_TEMP/rhythm-venv/bin/activate"
+          deps=0
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3 2>&1 | tee "$out/python-deps.log" || deps=$?
+          echo "$deps" > "$out/python-deps.exit"
+          if [[ "$deps" != 0 ]]; then echo "NOT RUN: Python dependency installation failed" > "$out/catalog.log"; exit 1; fi
+          python -m pip freeze > "$out/python-deps.txt"
+          catalog=0
+          python scripts/music/test_catalog.py 2>&1 | tee "$out/catalog.log" || catalog=$?
+          echo "$catalog" > "$out/catalog.exit"
+          if [[ "$rc" != 0 || "$catalog" != 0 ]]; then exit 1; fi
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr75-rhythm-ab-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rhythm-ab/
+          if-no-files-found: error
+          retention-days: 14

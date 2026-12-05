@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { GameRuntime } from './runtime'
+import { RhythmMusic } from './rhythm-music'
+import { serverClock } from './clock'
 import type { GameContext, MiniGame, PlayerInput, ResolvedGame } from './types'
 
 function fakeGame(make: (ctx: GameContext, calls: string[]) => Partial<MiniGame>) {
@@ -189,4 +191,34 @@ describe('GameRuntime 時間倍率', () => {
     expect(updates.slice(-2)).toEqual([4, 1])
     rt.destroy()
   })
+})
+
+describe('silent intro input protection',()=>{
+ it.each([['A03',1.9758],['A05',.5338]])('blocks %s inputs sent before the first playable beat, not by arrival time',async(_id,firstBeat)=>{
+   let position=0, wall=1_000_000
+   const music={
+    firstPlayableBeat:firstBeat,position:()=>position,
+    unlock:async()=>true,start:vi.fn(),close:vi.fn(),
+   } as unknown as RhythmMusic
+   const loader=vi.spyOn(RhythmMusic,'load').mockResolvedValue(music)
+   const serverNow=vi.spyOn(serverClock,'now').mockImplementation(()=>wall)
+   const {def,calls}=fakeGame(()=>({}))
+   const {rt}=makeRuntime(def)
+   try{
+    await rt.init()
+    rt.start()
+    await Promise.resolve()
+    const elapsed=Math.round(firstBeat*1000)
+    position=(elapsed+40)/1000
+    wall+=elapsed+40
+    rt.input(input({timestamp:wall-100,serverTs:wall}))
+    expect(calls).not.toContain('input')
+    rt.input(input({timestamp:wall-40,serverTs:wall}))
+    expect(calls.filter(c=>c==='input')).toHaveLength(1)
+   }finally{
+    rt.destroy()
+    loader.mockRestore()
+    serverNow.mockRestore()
+   }
+ })
 })
