@@ -1,5 +1,5 @@
 import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { enableVisualShadows, GameplayFraming } from '@/sdk/expansion-visual'
+import { enableVisualShadows, ComposedGameplayFraming } from '@/sdk/expansion-visual'
 import { buildComposedWorldLayer, worldSky } from '@/sdk/expansion-world'
 import { worldForGame } from '@/sdk/expansion-world-designs'
 import { TowerSmashLogic, TOTAL_HITS } from './logic'
@@ -19,7 +19,7 @@ class TowerSmash implements MiniGame {
   private podiumAt: number | null = null
   private settleAt: number | null = null
   private introAt = 0
-  private framing = new GameplayFraming()
+  private framing = new ComposedGameplayFraming()
   private backdrop!: ReturnType<typeof buildComposedWorldLayer>
 
   constructor(private ctx: GameContext) {}
