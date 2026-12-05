@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
+import CharacterPortrait from './CharacterPortrait.vue'
 
 const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string }>(), {
   allowRandom: false,
@@ -53,12 +54,12 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
         type="button"
         :data-testid="testPrefix + '-' + id"
         :aria-pressed="modelValue === id"
-        class="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border py-2.5 transition active:scale-95"
+        class="flex min-w-0 flex-col items-center justify-start gap-1.5 rounded-xl border px-1.5 pb-2 pt-1.5 transition active:scale-95"
         :class="modelValue === id ? 'border-party-300 bg-party-400 text-[#2a1a00] shadow-md' : 'border-transparent bg-white/10 text-white hover:bg-white/20'"
         @click="previewCharacter(id,$event)"
       >
-        <span class="text-3xl leading-none" aria-hidden="true" :style="c.swatch ? { background: c.swatch, borderRadius: '50%', padding: '4px' } : undefined">{{ c.emoji }}</span>
-        <span class="text-[11px] font-bold leading-tight">{{ c.label }}</span>
+        <CharacterPortrait :character="id" class="max-w-[4.5rem]" />
+        <span class="min-h-6 text-center text-[11px] font-bold leading-tight">{{ c.label }}</span>
       </button>
     </div>
     <Teleport to="body">

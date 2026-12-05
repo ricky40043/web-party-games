@@ -22,7 +22,7 @@ func TestLobbyMovementAndPlayfulContact(t *testing.T) {
 	if r.LobbyInput(a, "move", 1, 0, now) {
 		t.Fatal("entry must lock movement")
 	}
-	now = now.Add(3 * time.Second)
+	now = now.Add(LobbyEntryDuration + 800*time.Millisecond)
 	if !r.LobbyInput(a, "slap", 0, 0, now) || b.Lobby.HitUntil != 0 {
 		t.Fatal("far slap must not hit")
 	}
@@ -54,5 +54,44 @@ func TestLobbyMovementAndPlayfulContact(t *testing.T) {
 	r.Status = StatusPlaying
 	if r.LobbyInput(a, "move", 1, 0, now.Add(time.Second)) {
 		t.Fatal("game phase accepted lobby input")
+	}
+}
+
+func TestLobbyHighfivePairsNearbyPlayersWithoutPushing(t *testing.T) {
+	s := NewService(8, 4)
+	r := s.Create("")
+	r.Lock()
+	defer r.Unlock()
+	a, _ := s.AddPlayer(r, "A", "a")
+	b, _ := s.AddPlayer(r, "B", "b")
+	now := time.UnixMilli(100000)
+	r.BeginLobbyEntry(a, now)
+	r.BeginLobbyEntry(b, now)
+	b.Lobby.X, b.Lobby.Z = a.Lobby.X+.9, a.Lobby.Z
+	if r.LobbyInput(a, "highfive", 0, 0, now) {
+		t.Fatal("arrival must lock high fives")
+	}
+	now = now.Add(LobbyEntryDuration + 800*time.Millisecond)
+	b.Lobby.X = a.Lobby.X + 3
+	if r.LobbyInput(a, "highfive", 0, 0, now) || a.Lobby.Action != "" || b.Lobby.Action != "" {
+		t.Fatal("far high five must not animate either player")
+	}
+	b.Lobby.X = a.Lobby.X + .9
+	ax, az, bx, bz := a.Lobby.X, a.Lobby.Z, b.Lobby.X, b.Lobby.Z
+	if !r.LobbyInput(a, "highfive", 0, 0, now) {
+		t.Fatal("nearby high five must succeed")
+	}
+	if a.Lobby.Action != "highfive" || b.Lobby.Action != "highfive" || a.Lobby.ActionUntil != b.Lobby.ActionUntil || a.Lobby.ActionUntil <= now.UnixMilli() {
+		t.Fatal("both players must animate at the same time")
+	}
+	if a.Lobby.X != ax || a.Lobby.Z != az || b.Lobby.X != bx || b.Lobby.Z != bz || a.Lobby.HitUntil != 0 || b.Lobby.HitUntil != 0 {
+		t.Fatal("high five must never push or stun either player")
+	}
+	if r.LobbyInput(b, "highfive", 0, 0, now.Add(time.Millisecond)) {
+		t.Fatal("both players must share the cooldown")
+	}
+	r.Status = StatusPlaying
+	if r.LobbyInput(a, "highfive", 0, 0, now.Add(time.Second)) {
+		t.Fatal("high five is forbidden outside the lobby")
 	}
 }

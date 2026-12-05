@@ -1,0 +1,27 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import atlas from '@/assets/character-portraits.webp'
+import { characterEmoji } from '@/players'
+import { portraitColumns, portraitIndex, portraitRows } from '@/sdk/character-portrait-index'
+
+const props = defineProps<{ character: string }>()
+const frame = computed(() => {
+  const i = Object.prototype.hasOwnProperty.call(portraitIndex, props.character) ? portraitIndex[props.character] : undefined
+  if (i === undefined) return undefined
+  const x = (i % portraitColumns) * 100 / Math.max(1, portraitColumns - 1)
+  const y = Math.floor(i / portraitColumns) * 100 / Math.max(1, portraitRows - 1)
+  return {
+    backgroundImage: `url("${atlas}")`,
+    backgroundSize: `${portraitColumns * 100}% ${portraitRows * 100}%`,
+    backgroundPosition: `${x}% ${y}%`,
+  }
+})
+</script>
+
+<template>
+  <span v-if="frame" class="aspect-square w-full rounded-lg border border-white/15 bg-indigo-950 bg-no-repeat shadow-sm"
+    aria-hidden="true" data-testid="character-portrait" :data-character="character" :style="frame" />
+  <span v-else class="grid aspect-square w-full place-items-center rounded-lg bg-indigo-950 text-3xl" aria-hidden="true">
+    {{ characterEmoji(character) }}
+  </span>
+</template>
