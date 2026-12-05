@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>034 isolated A/B</title>
+<button id="unlock">Unlock audio</button><button id="start">Start/restart</button><button id="pause">Pause</button><button id="resume">Resume</button><select id="variant"><option>A</option><option>B</option></select><pre id="status"></pre>
+<script type="module">
+// The runner inlines the verified production logic module here.
+/*__LOGIC__*/
+const beats=beatSchedule(40), epoch=()=>performance.timeOrigin+performance.now();
+let markers=[],pcm=null,coverage=null;
+let ac,monitor,buffer,variant,actual,reason,source,nodes=[],anchor,wall,offset=0,judgeOffset=0,running=false,logic,events=[],scores=[],life=[],next=0,loop,generation=0;
+const status=document.querySelector('#status');
+const pos=()=>running?offset+Math.max(0,ac.currentTime-anchor):offset;
+const judge=()=>running?judgeOffset+Math.max(0,epoch()-wall)/1000:judgeOffset;
+const inputOffsets=[0,.10,.19,-.04];
+function cancel(){if(source){try{source.stop()}catch{}source.disconnect();source=null}for(const [n,g] of nodes){try{n.stop()}catch{}n.disconnect();g.disconnect()}nodes=[];clearInterval(loop);markers=[];generation++}
+function schedule(at){anchor=ac.currentTime+Math.max(0,(at-epoch())/1000);wall=at;running=true;const gen=++generation;
+ const seen=new Set(events.map(e=>e.i));markers=beats.flatMap((target,i)=>seen.has(i)||target<offset?[]:[{i,target,gen,frame:Math.round((anchor+target-offset)*ac.sampleRate)}]);
+ if(actual==='B'){source=ac.createBufferSource();source.buffer=buffer;source.connect(monitor);source.start(anchor,offset)}
+ else for(const m of markers){const o=ac.createOscillator(),g=ac.createGain(),t=m.frame/ac.sampleRate;o.frequency.value=m.i%4===0?1320:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(m.i%4===0?.12:.08,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g).connect(monitor);o.start(t);o.stop(t+.075);nodes.push([o,g])}
+ life.push({type:'segment',at,offset,judgeOffset,anchor,actual});loop=setInterval(tick,4);
+}
+function tick(){if(!running||epoch()<wall)return;const j=judge();while(next<beats.length&&beats[next]+inputOffsets[next%4]<=j){const i=next++,target=beats[i],t=epoch(),hit=logic.swing('p',j,j);scores.push({i,target,plannedInput:target+inputOffsets[i%4],wallMs:t,audioSec:pos(),judgeSec:j,hit})}logic.resolve(j);if(j>=40&&next===beats.length){pause();life.push({type:'done',scores:logic.scores()})}status.textContent=JSON.stringify({actual,reason,position:pos(),score:logic?.scores(),renders:events.length,inputs:scores.length})}
+async function init(mode,encoded=null){if(ac){cancel();monitor?.disconnect();await ac.close()}running=false;ac=new AudioContext();await ac.resume();monitor=ac.createScriptProcessor(256,2,2);monitor.connect(ac.destination);monitor.onaudioprocess=e=>{for(let ch=0;ch<2;ch++)e.outputBuffer.getChannelData(ch).set(e.inputBuffer.getChannelData(ch));const frame=Math.round(e.playbackTime*ac.sampleRate),size=e.outputBuffer.length;
+ if(running&&pcm){const first=Math.round((e.playbackTime-anchor+offset)*ac.sampleRate);for(let i=0;i<size;i++){const j=first+i;if(j<0||j>=coverage.length)continue;coverage[j]=1;for(let ch=0;ch<2;ch++){const v=e.outputBuffer.getChannelData(ch)[i];pcm[j*2+ch]=Math.round(Math.max(-1,Math.min(1,v))*32767)}}}
+ while(markers.length&&markers[0].frame<frame+size){const m=markers.shift();if(m.gen!==generation||!running)continue;const stamp=ac.getOutputTimestamp?.();let sum=0;for(const v of e.outputBuffer.getChannelData(0))sum+=v*v;events.push({...m,wallMs:epoch(),audioSec:pos(),judgeSec:judge(),renderContextSec:frame/ac.sampleRate,scheduledContextSec:m.frame/ac.sampleRate,outputContextSec:stamp?.contextTime??null,outputPerformanceMs:stamp?.performanceTime??null,rms:Math.sqrt(sum/size),renderLate: m.frame<frame})}};variant=mode;actual=mode;reason=null;buffer=null;if(mode==='B'){try{if(!encoded)throw Error('missing candidate bytes');const data=Uint8Array.from(atob(encoded),x=>x.charCodeAt(0));buffer=await ac.decodeAudioData(data.buffer);if(Math.abs(buffer.duration-40)>.12)throw Error('duration')}catch(e){actual='A';reason=String(e)}}return {actual,reason,duration:buffer?.duration??null,state:ac.state,sampleRate:ac.sampleRate,baseLatency:ac.baseLatency,outputLatency:ac.outputLatency}}
+function start(at=epoch()+100){cancel();offset=0;judgeOffset=0;next=0;events=[];scores=[];life=[];logic=new ConductorLogic(['p'],40);coverage=new Uint8Array(Math.ceil(ac.sampleRate*40));pcm=new Int16Array(coverage.length*2);schedule(at)}
+function pause(){if(!running)return;const a=pos(),j=judge();offset=a;judgeOffset=j;running=false;cancel();life.push({type:'pause',at:epoch(),offset,audioSec:a,judgeSec:j})}
+function resume(at=epoch()+100){if(!running)schedule(at)}
+function pack(){const a=new Uint8Array(pcm.buffer);let raw='';for(let i=0;i<a.length;i+=16384)raw+=String.fromCharCode(...a.subarray(i,i+16384));return {pcm:btoa(raw),sampleRate:ac.sampleRate,covered:coverage.reduce((n,v)=>n+v,0),frames:coverage.length}}
+window.qa={init,start,pause,resume,pack,read:()=>({actual,variant,reason,position:pos(),judge:judge(),running,events,scores,life,finalScore:logic?.scores(),audioState:ac?.state,beats}),close:async()=>{cancel();running=false;monitor?.disconnect();await ac.close();return ac.state}};
+document.querySelector('#unlock').onclick=async()=>{status.textContent=JSON.stringify(await init(document.querySelector('#variant').value,window.qaCandidate??null))};document.querySelector('#start').onclick=()=>start();document.querySelector('#pause').onclick=pause;document.querySelector('#resume').onclick=()=>resume();
+</script>
