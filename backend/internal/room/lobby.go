@@ -114,6 +114,16 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 		if math.IsNaN(x) || math.IsNaN(z) || math.IsInf(x, 0) || math.IsInf(z, 0) || math.Abs(x) > 1 || math.Abs(z) > 1 {
 			return false
 		}
+		n := math.Hypot(x, z)
+		if n < .05 {
+			// A release may arrive immediately after a sampled move. Stop
+			// without consuming or relaxing the movement rate limit.
+			if q.MoveUntil <= t {
+				return false
+			}
+			q.MoveUntil = t
+			break
+		}
 		if q.lastMove != 0 && t-q.lastMove < 45 {
 			return false
 		}
@@ -122,23 +132,12 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 			dt = math.Min(.08, float64(t-q.lastMove)/1000)
 		}
 		q.lastMove = t
-		n := math.Hypot(x, z)
-		if n < .05 {
-			if q.MoveUntil <= t {
-				return false
-			}
-			q.MoveUntil = t
-		} else {
-			x, z = x/math.Max(1, n), z/math.Max(1, n)
-			q.X, q.Z = clampLobby(q.X+x*LobbySpeed*dt), clampLobby(q.Z+z*LobbySpeed*dt)
-			q.Facing = math.Atan2(x, z)
-			q.MoveUntil = t + 140
-		}
+		x, z = x/math.Max(1, n), z/math.Max(1, n)
+		q.X, q.Z = clampLobby(q.X+x*LobbySpeed*dt), clampLobby(q.Z+z*LobbySpeed*dt)
+		q.Facing = math.Atan2(x, z)
+		q.MoveUntil = t + 140
 	case "highfive":
-		if q.lastAction != 0 && t-q.lastAction < LobbyCooldown.Milliseconds() {
-			return false
-		}
-		target, distance := r.nearestLobbyPlayer(p, t, true)
+		target, distance, _ := r.lobbyHighfive(p, t)
 		if target == nil {
 			return false
 		}
@@ -196,4 +195,27 @@ func (r *Room) nearestLobbyPlayer(p *Player, now int64, forHighfive bool) (*Play
 		}
 	}
 	return target, best
+}
+
+// LobbyHighfiveRejection is used while holding the room lock for a declined attempt.
+func (r *Room) LobbyHighfiveRejection(p *Player, now time.Time) string {
+	_, _, reason := r.lobbyHighfive(p, now.UnixMilli())
+	return reason
+}
+
+func (r *Room) lobbyHighfive(p *Player, now int64) (*Player, float64, string) {
+	if r.Status != StatusLobby || p == nil || !p.Connected || r.Players[p.ID] != p ||
+		p.Lobby.EntryEnd > now || p.Lobby.HitUntil > now {
+		return nil, 0, "unavailable"
+	}
+	if p.Lobby.lastAction != 0 && now-p.Lobby.lastAction < LobbyCooldown.Milliseconds() {
+		return nil, 0, "cooldown"
+	}
+	if target, distance := r.nearestLobbyPlayer(p, now, true); target != nil {
+		return target, distance, "success"
+	}
+	if target, _ := r.nearestLobbyPlayer(p, now, false); target != nil {
+		return nil, 0, "busy"
+	}
+	return nil, 0, "out_of_range"
 }

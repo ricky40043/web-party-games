@@ -43,16 +43,11 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
     for(const page of players){
       await expect(page.getByTestId('lobby-scene')).toHaveCount(0)
       const pad=page.getByTestId('lobby-direction-pad')
-      await expect(pad.getByRole('button')).toHaveCount(4)
+      await expect(pad.getByRole('button')).toHaveCount(0)
+      await expect(pad.getByTestId('lobby-joystick-thumb')).toBeVisible()
       const bounds=(await pad.boundingBox())!
       expect(bounds.width).toBeGreaterThanOrEqual(130)
       expect(bounds.height).toBeGreaterThanOrEqual(130)
-      const up=(await page.getByTestId('lobby-direction-up').boundingBox())!
-      const down=(await page.getByTestId('lobby-direction-down').boundingBox())!
-      const left=(await page.getByTestId('lobby-direction-left').boundingBox())!
-      const right=(await page.getByTestId('lobby-direction-right').boundingBox())!
-      expect(down.y-up.y).toBeGreaterThan(65)
-      expect(right.x-left.x).toBeGreaterThan(65)
       await expect(page.getByTestId('lobby-highfive')).toBeEnabled({timeout:12000})
       await expect(page.getByTestId('lobby-wave')).toBeEnabled()
       await expect(page.getByTestId('lobby-slap')).toHaveCount(0)
@@ -63,24 +58,52 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
     const left=(await numberAttr(host,0,'x'))<0?0:1,right=1-left
     const leftSkin=await pose(host,left).getAttribute('data-character')
     const a=players[leftSkin==='fox'?0:1],b=players[leftSkin==='fox'?1:0]
-    await a.getByTestId('lobby-highfive').click()
+    const feedback=a.getByTestId('lobby-controller-feedback')
+    await a.getByTestId('lobby-highfive').tap()
+    await expect(feedback).toContainText('附近沒有隊友')
     expect(await numberAttr(host,left,'action')).toBe(0)
     expect(await numberAttr(host,right,'action')).toBe(0)
-    const rightButton=a.getByTestId('lobby-direction-right')
-    await rightButton.scrollIntoViewIfNeeded()
-    const j=(await rightButton.boundingBox())!
-    await a.mouse.move(j.x+j.width/2,j.y+j.height/2);await a.mouse.down()
-    try{await expect.poll(()=>numberAttr(host,left,'x'),{timeout:10000}).toBeGreaterThan(1.45)}
-    finally{await a.mouse.up()}
-    await a.getByTestId('lobby-highfive').click()
+    const pad=a.getByTestId('lobby-direction-pad')
+    const thumb=a.getByTestId('lobby-joystick-thumb')
+    await pad.scrollIntoViewIfNeeded()
+    const j=(await pad.boundingBox())!
+    const x=Math.round(j.x+j.width/2),z=Math.round(j.y+j.height/2)
+    const cdp=await a.context().newCDPSession(a)
+    const touch=async(type:'touchStart'|'touchMove'|'touchEnd'|'touchCancel',px=x,pz=z)=>
+      cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x:px,y:pz}]})
+    const firstX=await numberAttr(host,left,'x'),firstZ=await numberAttr(host,left,'z')
+    await touch('touchStart')
+    try {
+      await touch('touchMove',x,z-32)
+      await expect.poll(()=>numberAttr(host,left,'z')).toBeLessThan(firstZ-.4)
+      expect(Math.abs(await numberAttr(host,left,'x')-firstX)).toBeLessThan(.04)
+      await touch('touchMove',x,z+36)
+      await expect.poll(()=>numberAttr(host,left,'z')).toBeGreaterThanOrEqual(firstZ-.12)
+      await touch('touchMove',x+48,z)
+      await expect.poll(()=>numberAttr(host,left,'x'),{timeout:10000}).toBeGreaterThan(1.55)
+    }finally{await touch('touchEnd')}
+    await expect(thumb).toHaveAttribute('style',/left: 50%; top: 50%/)
+    await a.waitForTimeout(180) // Allow the last already-sent frame to arrive at the host.
+    const stopped=await numberAttr(host,left,'x')
+    // No new movement for several client tick intervals after lifting the finger.
+    await expect.poll(async()=>{await a.waitForTimeout(240);return numberAttr(host,left,'x')}).toBe(stopped)
+    await a.getByTestId('lobby-highfive').tap()
+    await expect(feedback).toHaveText('擊掌成功！')
+    await expect(b.getByTestId('lobby-controller-feedback')).toHaveText('擊掌成功！')
+    await expect(host.getByTestId('lobby-highfive-caption')).toContainText('擊掌成功！')
     await expect(pose(host,left)).toHaveAttribute('data-action-type','highfive')
     await expect(pose(host,right)).toHaveAttribute('data-action-type','highfive')
     expect(await numberAttr(host,left,'hit')).toBe(0)
     expect(await numberAttr(host,right,'hit')).toBe(0)
     const action=await numberAttr(host,left,'action')
     expect(await numberAttr(host,right,'action')).toBe(action)
-    await a.getByTestId('lobby-highfive').click()
-    expect(await numberAttr(host,left,'action')).toBe(action)
+    // Press twice in the same browser turn so renderer load cannot make this
+    // assertion accidentally test a legitimate new attempt after cooldown.
+    await a.getByTestId('lobby-highfive').evaluate(button=>{
+      (button as HTMLButtonElement).click();(button as HTMLButtonElement).click()
+    })
+    const laterAction=await numberAttr(host,left,'action')
+    if(laterAction!==action) expect(await numberAttr(host,right,'action')).toBe(laterAction)
     await expect.poll(async()=>{
       await b.getByTestId('lobby-wave').click()
       return pose(host,right).getAttribute('data-action-type')

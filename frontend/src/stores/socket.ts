@@ -7,6 +7,9 @@ import { emit } from '@/utils/bus'
 import { useRoomStore } from './room'
 import { useUIStore } from './ui'
 
+const highfiveOutcomes = ['success', 'out_of_range', 'cooldown', 'busy', 'unavailable'] as const
+type HighfiveOutcome = typeof highfiveOutcomes[number]
+
 const SESSION_KEY = 'party_games_session'
 const MAX_RECONNECT = 8
 
@@ -103,6 +106,7 @@ const ROUND_EVENTS = new Set([
 export const useSocketStore = defineStore('socket', () => {
   const isConnected = ref(false)
   const rtt = ref(0)
+  const lobbyHighfiveResult = ref<{ outcome: HighfiveOutcome } | null>(null)
   const blockingDialog = ref<{ title: string; message: string } | null>(null)
   const room = useRoomStore()
   const ui = useUIStore()
@@ -249,6 +253,12 @@ export const useSocketStore = defineStore('socket', () => {
       rtt.value = Math.round(serverClock.rtt)
       return
     }
+    if (type === 'LOBBY_HIGHFIVE_RESULT') {
+      if (room.status === 'lobby' && data.roomId === room.roomId && highfiveOutcomes.includes(data.outcome)) {
+        lobbyHighfiveResult.value = { outcome: data.outcome }
+      }
+      return
+    }
     if (type === 'LOBBY_STATE') {
       if (room.status === 'lobby' && data.lobby) room.applyLobby(data.roomId, data.lobby)
       return
@@ -386,6 +396,7 @@ export const useSocketStore = defineStore('socket', () => {
   return {
     isConnected,
     rtt,
+    lobbyHighfiveResult,
     blockingDialog,
     connect,
     disconnect,
