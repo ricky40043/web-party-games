@@ -53,8 +53,9 @@ export class GameRuntime {
   private readonly timeScale: number
   private musicEpoch = 0
   private musicStarting = false
+  private get chartMusic() { return this.ctx.gameId.startsWith('020-') ? undefined : this.ctx.music }
   private elapsed = 0
-  private lastFrame = 0
+  private lastFrame: number | null = null
   private loopId = 0
   private started = false
   private ready = false
@@ -95,10 +96,10 @@ export class GameRuntime {
         const t = input.timestamp
         const trusted = !Number.isFinite(t) || t > input.serverTs + 50 || input.serverTs - t > 1000 ? input.serverTs : t
         const wall = logicalTimestamp(trusted)
-        return self.ctx.music && self.started ? self.musicEpoch + self.ctx.music.position()*1000 - (logicalTimestamp(serverClock.now())-wall) : wall
+        return self.chartMusic && self.started ? self.musicEpoch + self.chartMusic.position()*1000 - (logicalTimestamp(serverClock.now())-wall) : wall
       },
-      now: () => self.ctx.music && self.started ? self.musicEpoch + self.ctx.music.position()*1000 : logicalTimestamp(serverClock.now()),
-      gameTime: () => self.ctx.music && self.started ? self.ctx.music.position() : self.elapsed,
+      now: () => self.chartMusic && self.started ? self.musicEpoch + self.chartMusic.position()*1000 : logicalTimestamp(serverClock.now()),
+      gameTime: () => self.chartMusic && self.started ? self.chartMusic.position() : self.elapsed,
       createCanvas: () => self.createCanvas(),
       sendToPlayers: (state, targets) => opts.sendToPlayers(state, targets),
       after: (sec, fn) => {
@@ -173,6 +174,7 @@ export class GameRuntime {
   /** 倒數結束時呼叫；遊戲還在載入的話等載完再開始 */
   start() {
     if (this.started || this.destroyed) return
+    if (this.paused) { this.wantStart = true; return }
     if (!this.ready) {
       this.wantStart = true
       return
@@ -182,7 +184,10 @@ export class GameRuntime {
       this.musicStarting=true
       void this.ctx.music.unlock(this.opts.stage).then(ok=>{
         this.musicStarting=false
-        if(ok&&!this.destroyed&&!this.started)this.startReady()
+        if(this.destroyed||this.started)return
+        if(!ok){this.ctx.music?.close();this.ctx.music=undefined}
+        if(!this.paused)this.startReady()
+        else this.wantStart=true
       })
       return
     }
@@ -194,16 +199,16 @@ export class GameRuntime {
     this.started = true
     this.ctx.music?.start()
     this.game.start()
-    this.lastFrame = 0
+    this.lastFrame = null
     this.loop()
   }
 
   private loop = () => {
     this.loopId = this.raf((t) => {
       if (this.destroyed) return
-      const dt = this.lastFrame ? Math.min(0.1, (t - this.lastFrame) / 1000) : 1 / 60
+      const elapsed = this.lastFrame === null ? 0 : Math.max(0, (t - this.lastFrame) / 1000)
       this.lastFrame = t
-      if (!this.paused) this.step(dt)
+      if (!this.paused) this.advanceFrame(elapsed)
       this.loop()
     })
   }
@@ -211,8 +216,14 @@ export class GameRuntime {
   /** 推進一格（測試可以直接呼叫） */
   step(dt: number) {
     if (this.destroyed || this.paused || !this.started) return
-    dt = logicalSeconds(dt, this.timeScale)
-    this.elapsed = this.ctx.music ? this.ctx.music.position() : this.elapsed + dt
+    this.advanceFrame(dt, dt)
+  }
+
+  // Elapsed time follows the clock even at low FPS; cap only the visual integration step.
+  private advanceFrame(realElapsed: number, visualDt = Math.min(0.1, realElapsed)) {
+    if (this.destroyed || this.paused || !this.started || this.resultSent) return
+    const dt = logicalSeconds(visualDt, this.timeScale)
+    this.elapsed = this.chartMusic ? this.chartMusic.position() : this.elapsed + logicalSeconds(realElapsed, this.timeScale)
     if (this.scheduled.length) {
       const due = this.scheduled.filter((s) => s.at <= this.elapsed)
       if (due.length) {
@@ -237,7 +248,7 @@ export class GameRuntime {
   input(input: PlayerInput) {
     if (this.destroyed || !this.started || this.paused) return
     if (input.roundId !== this.opts.roundId) return
-    const firstBeat=this.ctx.music?.firstPlayableBeat
+    const firstBeat=this.chartMusic?.firstPlayableBeat
     // Use validated input time, not arrival time: a queued tap from the silent
     // intro must not turn into a hit or a stray penalty after the intro ends.
     if(firstBeat!=null&&Math.round(this.ctx.inputTime(input)-this.musicEpoch)<Math.round(firstBeat*1000))return
@@ -266,9 +277,10 @@ export class GameRuntime {
   resume() {
     if (!this.paused || this.destroyed) return
     this.paused = false
-    this.lastFrame = 0
+    this.lastFrame = null
     this.game?.resume()
-    if(this.started)this.ctx.music?.resume()
+    if(this.started&&!this.resultSent)this.ctx.music?.resume()
+    else if(this.wantStart&&!this.resultSent)this.start()
   }
 
   get isStarted() {
