@@ -9,6 +9,14 @@ describe('local practice',()=>{
   expect(practiceRoster(meta,99)).toHaveLength(8)
   expect(new Set(practiceRoster(meta,8).map(p=>p.id)).size).toBe(8)
  })
+ it('uses the selected character for P1 and preserves virtual players and fallback',()=>{
+  const meta={minPlayers:2,maxPlayers:8}
+  const roster=practiceRoster(meta,8,'玩家','dino')
+  expect(roster[0]).toMatchObject({id:'local-1',name:'玩家',character:'dino',emoji:'🦖',avatar:'🦖'})
+  expect(roster.slice(1)).toEqual(practiceRoster(meta,8).slice(1))
+  expect(practiceRoster(meta,2,'玩家','invalid')[0].character).toBe('bunny')
+  expect(practiceRoster(meta,2,'玩家','constructor')[0].character).toBe('bunny')
+ })
  it('uses the game protocol and stops stale input after changing players',()=>{
   vi.useFakeTimers()
   const received:PlayerInput[]=[]

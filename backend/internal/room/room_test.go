@@ -136,3 +136,24 @@ func TestRoomIDNeverDuplicatesEvenWhenSpaceIsExhausted(t *testing.T) {
 		t.Fatalf("4 碼用完後應改發 5 碼，實際 %d 間", longer)
 	}
 }
+
+func TestJoinWithSelectedCharacter(t *testing.T) {
+	s := NewService(8, 4)
+	r := s.Create("")
+	r.Lock()
+	defer r.Unlock()
+	a, err := s.AddPlayerWithCharacter(r, "", "c1", "dino")
+	if err != nil || a.Character != "dino" {
+		t.Fatalf("指定角色應生效: %v %v", a, err)
+	}
+	b, err := s.AddPlayerWithCharacter(r, "", "c2", "dino")
+	if err != nil || b.Character != "dino" || b.Color == a.Color || b.Name == a.Name {
+		t.Fatalf("角色可重複，但顏色與名稱須不同: %v %v", b, err)
+	}
+	if _, err := s.AddPlayerWithCharacter(r, "", "c3", "invalid"); err != ErrBadValue || len(r.Players) != 2 {
+		t.Fatalf("無效角色應拒絕且不新增玩家: %v", err)
+	}
+	if _, err := r.Authenticate(a.ID, a.Token); err != nil || a.Character != "dino" {
+		t.Fatalf("重連應保留角色: %v", err)
+	}
+}

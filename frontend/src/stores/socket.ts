@@ -112,7 +112,7 @@ export const useSocketStore = defineStore('socket', () => {
   let shouldReconnect = true
   let hadConnection = false
   let pingTimer: ReturnType<typeof setInterval> | null = null
-  let pendingJoin: { roomId: string; playerName: string } | null = null
+  let pendingJoin: { roomId: string; playerName: string; character: string } | null = null
 
   /** 主畫面：玩家輸入直接交給遊戲執行器，不經過響應式 store（每秒可能上百則） */
   let inputHandler: ((input: PlayerInput) => void) | null = null
@@ -357,17 +357,17 @@ export const useSocketStore = defineStore('socket', () => {
   }
 
   /** 這台裝置之前就在這間房時，先走接回流程，接不回來才以新玩家加入（沿用 beauty-game） */
-  const joinRoom = (roomId: string, playerName = '') => {
+  const joinRoom = (roomId: string, playerName = '', character = '') => {
     const id = roomId.toUpperCase()
     const session = loadSession()
     if (session?.role === 'player' && session.roomId === id && session.playerId) {
-      pendingJoin = { roomId: id, playerName }
+      pendingJoin = { roomId: id, playerName, character }
       sendOrWarn('CHECK_ROOM', { roomId: id, playerId: session.playerId })
       return
     }
     clearSession()
     room.reset()
-    sendOrWarn('JOIN_ROOM', { roomId: id, playerName })
+    sendOrWarn('JOIN_ROOM', { roomId: id, playerName, character })
   }
 
   const leaveRoom = () => {
