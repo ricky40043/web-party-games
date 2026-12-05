@@ -12,12 +12,19 @@ export function practiceRoster(meta:Pick<CatalogEntry,'minPlayers'|'maxPlayers'>
  })
 }
 
+/** Reject stale controller events (including unmount-time neutral updates) before they can restart a sender timer. */
+class LocalInputSender extends InputSender {
+ constructor(gameId:string,roundId:string,send:ConstructorParameters<typeof InputSender>[2],private allowed:()=>boolean){super(gameId,roundId,send)}
+ override discrete(type:string,data:Record<string,unknown>={}){if(this.allowed())super.discrete(type,data)}
+ override continuous(type:string,data:Record<string,unknown>){if(this.allowed())super.continuous(type,data)}
+ override flush(force=false){if(this.allowed())super.flush(force)}
+}
 /** Same input envelope as a phone, delivered directly to the local GameRuntime. */
 export function practiceSender(gameId:string,roundId:string,playerId:string,deliver:(input:PlayerInput)=>void,allowed:()=>boolean){
- return new InputSender(gameId,roundId,(_type,data)=>{
+ return new LocalInputSender(gameId,roundId,(_type,data)=>{
   if(!allowed())return
   deliver({playerId,gameId,roundId,sequenceNumber:Number(data.sequenceNumber),timestamp:Number(data.timestamp),serverTs:Number(data.timestamp),inputType:String(data.inputType),continuous:Boolean(data.continuous),inputData:data.inputData})
- })
+ },allowed)
 }
 export const directTypes=new Set<ControllerConfig['type']>(['single-button','hold-release','swing','shake','joystick','tilt'])
 export function practicePress(config:ControllerConfig,sender:InputSender){
