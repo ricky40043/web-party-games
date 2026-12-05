@@ -1,0 +1,96 @@
+name: Ten rhythm games isolated QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/src/sdk/rhythm-*'
+      - 'frontend/e2e/new-game.audit.ts'
+      - 'scripts/music/**'
+      - '.github/workflows/rhythm-ten-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/rhythm-ten-games-tempo-map'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        music: ['false', 'true']
+    env:
+      BASE: http://localhost:18093
+      PLAYERS: '2'
+      NEW_GAME_IDS: 018-beat-drummer,019-kitchen-rhythm,020-copy-clap,033-dance-copy,034-conductor,035-hotdog-catch,036-sandwich-stack,250-tablecloth-pull,251-marching-baton,265-fruit-skewer-beat
+      VITE_ENABLE_GEMINI_RHYTHM: ${{ matrix.music }}
+      RHYTHM_QA: 'on'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
+          npm run build
+      - name: Test ten games with two independent player contexts
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/rhythm-evidence"
+          run_dir=$(mktemp -d)
+          trap 'if [[ -n ${pid:-} ]]; then kill "$pid" 2>/dev/null || true; fi; rm -rf "$run_dir"' EXIT
+          (cd backend && go build -o "$run_dir/party" ./cmd)
+          ln -s "$PWD/frontend/dist" "$run_dir/static"
+          (cd "$run_dir" && PORT=18093 FRONTEND_URL="$BASE" exec ./party) > "$RUNNER_TEMP/rhythm-evidence/server.log" 2>&1 &
+          pid=$!
+          for i in {1..30}; do
+            if curl -fsS "$BASE/api/health"; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASE/api/health"
+          cd frontend
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/rhythm-evidence/browser.json" npx playwright test -c playwright.new-game.config.ts --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rhythm-browser-music-${{ matrix.music }}
+          path: |
+            ${{ runner.temp }}/rhythm-evidence/
+            frontend/test-results/new-game/
+          retention-days: 14
+  audio:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/rhythm-ten-games-tempo-map'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate source catalog and generate isolated QA artifacts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg rubberband-cli
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3
+          python scripts/music/test_catalog.py
+          python scripts/music/render_conductor_qa.py --out "$RUNNER_TEMP/conductor"
+          python scripts/music/probe.py frontend/public/media/music --auditions "$RUNNER_TEMP/auditions"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rhythm-audition-candidates
+          path: |
+            ${{ runner.temp }}/conductor/
+            ${{ runner.temp }}/auditions/
+          retention-days: 14

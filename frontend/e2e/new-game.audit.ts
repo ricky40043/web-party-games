@@ -32,6 +32,10 @@ for (const id of ids) test(n + ' 人完整遊玩 ' + id, async ({ browser }, inf
     // 軟體渲染的截圖曾阻斷整個驗收；硬體驗收仍要求保存全部畫面。
     if (process.env.NEW_GAME_GL === 'metal') await host.screenshot({ path: info.outputPath('countdown.png'), timeout: 20_000 })
     await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 25_000 })
+    if (process.env.RHYTHM_QA === 'on') {
+      const unlock = host.getByTestId('rhythm-unlock')
+      if (await unlock.isVisible()) await unlock.click()
+    }
     const bot = (await import('./bots/' + id + '.ts')).default as Bot
     const running = Promise.allSettled(players.map((p, i) => bot(p, i, host)))
     await sleep(1200)
