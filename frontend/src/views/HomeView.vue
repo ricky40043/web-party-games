@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useSocketStore } from '@/stores/socket'
 import { playableGames } from '@/games/registry'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
+import HomeIntro from '@/components/HomeIntro.vue'
 import { isValidRoomCode } from '@/utils/roomCode'
 
 // 相機掃描只在按下按鈕時才載入（連 QR 解碼庫一起延後載入）
@@ -26,8 +27,9 @@ function onScanned(roomCode: string) {
 </script>
 
 <template>
-  <div class="h-full overflow-y-auto">
-    <main class="mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center gap-8 px-5 py-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
+  <div class="relative isolate h-full overflow-y-auto">
+    <HomeIntro />
+    <main class="relative z-10 mx-auto flex min-h-full max-w-4xl flex-col items-center justify-center gap-8 px-5 py-10 pt-[max(4.5rem,env(safe-area-inset-top))]">
       <header class="text-center">
         <div class="flex justify-center gap-3 text-6xl md:text-7xl">
           <span class="animate-bob">🎉</span>
