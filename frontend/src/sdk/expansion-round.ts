@@ -75,7 +75,7 @@ export abstract class ExpansionRound implements MiniGame {
     this.camLook.set(0,rows===2?1.9:1.2,0)
     const d=rows===2?26:Math.max(12,cols*5.6)
     // Single-row stations benefit from a lower eye-level view. Preserve the rear-row visibility in two-row games.
-    if(this.polishedVisuals&&rows===1)this.camPos.set(0,d*.55+1,d*.94)
+    if(this.polishedVisuals&&rows===1)this.camPos.set(0,4.5+Math.max(0,cols-2)*.65,Math.max(12,cols*4.4+3.3))
     else this.camPos.set(0,d*0.65+1,d*0.88)
   }
   protected spark(id:string,x:number,y:number,z:number,color=0xffd23f,count=4) {
