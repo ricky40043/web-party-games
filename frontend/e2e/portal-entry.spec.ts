@@ -20,11 +20,20 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     const room=(await host.getByTestId('room-id').innerText()).trim()
     await phone.goto('/join/'+room)
     await phone.getByTestId('join-name').fill('Portal QA')
+    await phone.getByTestId('join-character-search').fill('pikachu')
     const id=await select(phone)
+    expect(id).toBe('pikachu')
+    await expect(phone.getByTestId('character-model-quality')).toHaveText('高品質模型')
     await phone.getByTestId('confirm-character').tap()
     const portal=phone.getByTestId('portal-in')
     await expect(portal).toHaveAttribute('data-character',id)
     await expect(portal.locator('[data-character]')).toHaveAttribute('data-character',id)
+    const image=portal.getByTestId('portal-character-image')
+    await expect(image).toHaveAttribute('data-source','preview')
+    const alpha=await image.evaluate(async el=>{
+      const img=el as HTMLImageElement;await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d')!;ctx.drawImage(img,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let clear=0,solid=0;for(let i=3;i<d.length;i+=4){if(d[i]===0)clear++;if(d[i]>200)solid++}return {clear,solid}
+    })
+    expect(alpha.clear).toBeGreaterThan(0);expect(alpha.solid).toBeGreaterThan(0)
     await expect(portal.locator('canvas')).toHaveCount(0)
     await phone.screenshot({path:info.outputPath('phone-absorption.png')})
     expect(joins).toHaveLength(0)
@@ -48,9 +57,14 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await expect(actor).toHaveAttribute('data-character',id)
     await expect(phone.getByTestId('lobby-character-search')).toBeVisible()
     const entry=await actor.getAttribute('data-entry-start')
+    await phone.getByTestId('lobby-character-search').fill('fox')
     const changed=await select(phone,'lobby-character',id)
+    expect(changed).toBe('fox')
+    await expect(phone.getByTestId('preview-scene').locator('canvas')).toBeVisible()
     await phone.getByTestId('confirm-character').tap()
     await expect(phone.getByTestId('portal-in')).toHaveAttribute('data-character',changed)
+    await expect(phone.getByTestId('portal-character-image')).toHaveAttribute('data-character',changed)
+    await expect(phone.getByTestId('portal-character-image')).toHaveAttribute('data-source','preview')
     await expect(actor).toHaveAttribute('data-character',changed)
     await expect(actor).toHaveAttribute('data-entry-start',entry!)
     await expect(host.getByTestId('lobby-arrival-caption')).toHaveCount(0)
@@ -98,5 +112,20 @@ test('real touch queues one JOIN during absorption',async ({browser})=>{
   await expect(phone.getByTestId('portal-in')).toHaveCount(0);await expect(phone).toHaveURL(url => url.pathname.startsWith('/play/'));
   expect(joins).toHaveLength(1);expect(joins[0].character).toBe(id);
   await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveCount(1);
+ }finally{await pc.close();await hc.close()}
+})
+
+test('no WebGL uses exact portrait and still joins host',async ({browser},info)=>{
+ const hc=await browser.newContext({recordVideo:{dir:info.outputPath('host-video')}}),pc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,recordVideo:{dir:info.outputPath('phone-video')}});
+ await pc.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:unknown[]){if(type.startsWith('webgl'))return null;return Reflect.apply(original,this,[type,...args])} as typeof original});
+ const host=await hc.newPage(),phone=await pc.newPage();
+ try{
+  await host.goto('/');await host.getByTestId('create-room').click();const room=(await host.getByTestId('room-id').innerText()).trim();
+  await phone.goto('/join/'+room);await phone.getByTestId('join-character-search').fill('pikachu');const id=await select(phone);
+  await expect(phone.getByTestId('preview-fallback')).toBeVisible();await phone.getByTestId('confirm-character').tap();
+  const image=phone.getByTestId('portal-character-image');await expect(image).toHaveAttribute('data-source','portrait');await expect(image).toHaveAttribute('data-character',id);
+  await expect(phone.getByTestId('portal-in').locator('canvas')).toHaveCount(0);await phone.screenshot({path:info.outputPath('portrait-fallback.png')});
+  await expect(phone.getByTestId('portal-in')).toHaveCount(0);await phone.getByTestId('join-btn').tap();
+  await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveAttribute('data-character',id);await expect(phone).toHaveURL(url=>url.pathname.startsWith('/play/'));
  }finally{await pc.close();await hc.close()}
 })
