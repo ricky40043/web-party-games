@@ -182,10 +182,10 @@ export class GameRuntime {
     if(this.ctx.music){
       if(this.musicStarting)return
       this.musicStarting=true
-      void this.ctx.music.unlock(this.opts.stage).then(ok=>{
+      void this.ctx.music.unlock(this.opts.stage,this.ctx.gameId.startsWith('020-')).then(ok=>{
         this.musicStarting=false
         if(this.destroyed||this.started)return
-        if(!ok){this.ctx.music?.close();this.ctx.music=undefined}
+        if(!ok){if(!this.ctx.gameId.startsWith('020-'))return;this.ctx.music?.close();this.ctx.music=undefined}
         if(!this.paused)this.startReady()
         else this.wantStart=true
       })
