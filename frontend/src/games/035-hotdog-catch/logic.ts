@@ -47,7 +47,7 @@ const SYNCOPATED: number[][] = [
 ]
 
 /** 產生譜面：同一個 random 會得到同一份譜（全場共用一首曲子） */
-export function generateChart(random: () => number, durationSec: number): Note[] {
+export function generateChart(random: () => number, durationSec: number, atBeat = (beat:number)=>beat*BEAT_MS): Note[] {
   const endMs = durationSec * 1000 - 2000
   const notes: Note[] = []
   let bar = 0
@@ -60,7 +60,7 @@ export function generateChart(random: () => number, durationSec: number): Note[]
     const pattern = pool[Math.floor(random() * pool.length)]
     let added = false
     for (const off of pattern) {
-      const t = Math.round((beat + off) * BEAT_MS)
+      const t = Math.round(atBeat(beat + off))
       if (t > endMs) break
       pitch = Math.max(0, Math.min(7, pitch + Math.floor(random() * 5) - 2))
       if (random() < 0.6) kindIdx = (kindIdx + 1 + Math.floor(random() * (TOPPINGS.length - 1))) % TOPPINGS.length

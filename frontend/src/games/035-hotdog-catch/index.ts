@@ -87,7 +87,7 @@ class HotdogCatch implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.notes = generateChart(this.ctx.random, this.ctx.duration)
+    this.notes = generateChart(this.ctx.random, this.ctx.duration, this.ctx.music ? b=>this.ctx.music!.beatAt(b)*1000 : undefined)
     this.logic = new HotdogLogic(
       this.ctx.players.map((p) => p.id),
       this.notes,
@@ -327,7 +327,7 @@ class HotdogCatch implements MiniGame {
       this.logic.sweep(t).forEach((ev) => this.handle(ev))
       this.popups = this.popups.filter((p) => t - p.at < 700)
 
-      const beatPhase = (t / BEAT_MS) % 1
+      const beatPhase = this.ctx.music ? this.ctx.music.phase(t/1000) : (t / BEAT_MS) % 1
       this.scene3d.updateAmbient(safeDt, now, beatPhase)
       this.syncFallingNotes(t)
       this.updateStations(safeDt, now, beatPhase)
@@ -353,6 +353,7 @@ class HotdogCatch implements MiniGame {
   private enterPodium(now: number) {
     this.podiumStartAt = now
     this.clearAllFallingMeshes()
+    this.ctx.music?.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
 
@@ -499,6 +500,7 @@ class HotdogCatch implements MiniGame {
 
   /** 合成伴奏：每拍鼓聲＋音符出現時的旋律（保留原節拍音軌） */
   private playMusic(t: number) {
+    if(this.ctx.music)return
     const durMs = this.ctx.duration * 1000
     while (this.playedBeat * BEAT_MS <= t && this.playedBeat * BEAT_MS < durMs) {
       const b = this.playedBeat++
@@ -537,7 +539,7 @@ class HotdogCatch implements MiniGame {
 
     // 2. 左上角補充提示膠囊（y >= 86 避開主持人工具列）
     draw.roundRect(g, 36, 92, 340, 52, 26, 'rgba(15, 23, 42, 0.72)', 'rgba(255, 210, 63, 0.75)', 3)
-    draw.text(g, `🌭 BPM ${BPM} · 準拍接住！`, 206, 119, 23, '#fde047')
+    draw.text(g, `🌭 BPM ${Math.round(this.ctx.music?.bpm??BPM)} · 準拍接住！`, 206, 119, 23, '#fde047')
 
     const t = this.songMs()
 
