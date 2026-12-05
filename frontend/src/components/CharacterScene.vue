@@ -15,6 +15,8 @@ const mount=ref<HTMLElement|null>(null), fallback=ref(false), cached=ref(''), re
 const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
 const media=typeof window==='undefined'?null:window.matchMedia('(prefers-reduced-motion: reduce)')
 let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:THREE.PerspectiveCamera|undefined
+let renderedPreviewId = ''
+let previewPedestal: THREE.Mesh | undefined
 let observer:ResizeObserver|undefined, frame=0, previous=0, portraitCaptured=false
 const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, WAVE_MS=1000, DRAG_THRESHOLD=7
 const previewAngle=ref(0), previewAnimation=ref<'idle'|'wave'>('idle')
@@ -145,8 +147,9 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const entering=!skip&&q.entryEnd>now&&q.entryEnd>q.entryAt
   const progress=entering?Math.max(0,Math.min(1,(now-q.entryAt)/(q.entryEnd-q.entryAt))):1
   const fall=Math.max(0,Math.min(1,(progress-.12)/.64))
-  const height=entering?6.4*(1-fall*fall):0
-  const scale=entering?THREE.MathUtils.lerp(.35,1,THREE.MathUtils.smoothstep(progress,.08,.27)):1
+  const height=entering?4.6*(1-fall*fall):0
+  const scale=entering?THREE.MathUtils.lerp(.02,1,THREE.MathUtils.smoothstep(progress,.08,.27)):1
+  c.root.visible=!entering||progress>=.08
   if(a.first||entering){c.root.position.set(q.x,height,q.z);a.first=false}
   else{c.root.position.x=THREE.MathUtils.lerp(c.root.position.x,q.x,Math.min(1,dt*16));c.root.position.z=THREE.MathUtils.lerp(c.root.position.z,q.z,Math.min(1,dt*16));c.root.position.y=0}
   c.root.scale.setScalar(scale)
@@ -162,7 +165,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
       a.portal.quaternion.copy(camera.quaternion)
       a.portal.scale.setScalar(.86+Math.sin(Math.min(1,progress/.68)*Math.PI)*.30)
       const phase=a.portal.material.uniforms.uPhase, opacity=a.portal.material.uniforms.uOpacity
-      phase.value=progress*32
+      phase.value=-progress*32
       opacity.value=THREE.MathUtils.smoothstep(progress,0,.09)*(1-THREE.MathUtils.smoothstep(progress,.48,.68))
     }
   }
@@ -243,9 +246,58 @@ function loop(t:number){
     frameArrivals(now,dt)
     players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)renderActor(p,q,syncActor(roster(p),i),dt,now)})
   }
-  try{renderer.render(scene,camera)}catch{fallback.value=true;cancelAnimationFrame(frame);return}
+  try{renderer.render(scene,camera); renderedPreviewId=props.preview??''}catch{fallback.value=true;cancelAnimationFrame(frame);return}
   if(props.preview&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
 }
+
+/** Snapshot the current actor on the existing renderer, before the picker unmounts it.
+ * No second WebGL context, no cached image of a previous selection. */
+function capturePortalImage(id:string):string {
+  if(!id||id!==props.preview||id!==renderedPreviewId||fallback.value||!renderer||!scene||!camera||!actors.has('preview'))return ''
+  const oldBackground=scene.background
+  const oldAlpha=renderer.getClearAlpha()
+  const oldPedestal=previewPedestal?.visible
+  try {
+    scene.background=null
+    renderer.setClearAlpha(0)
+    if(previewPedestal)previewPedestal.visible=false
+    renderer.render(scene,camera)
+    const source=renderer.domElement
+    // Use only a bounded 2D canvas to validate and crop transparent margins.
+    const canvas=document.createElement('canvas')
+    const ratio=Math.min(1,512/Math.max(source.width,source.height))
+    canvas.width=Math.max(1,Math.round(source.width*ratio))
+    canvas.height=Math.max(1,Math.round(source.height*ratio))
+    const ctx=canvas.getContext('2d',{willReadFrequently:true})
+    if(!ctx)return ''
+    ctx.drawImage(source,0,0,canvas.width,canvas.height)
+    const {width:w,height:h}=canvas
+    const pixels=ctx.getImageData(0,0,w,h).data
+    let left=w,top=h,right=-1,bottom=-1
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      if(pixels[(y*w+x)*4+3]<12)continue
+      left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+    }
+    // Reject empty, opaque or clipped captures rather than animating a broken image.
+    if(right<left||bottom<top||left===0||top===0||right===w-1||bottom===h-1)return ''
+    const crop=document.createElement('canvas')
+    const pad=6
+    crop.width=right-left+1+pad*2;crop.height=bottom-top+1+pad*2
+    const out=crop.getContext('2d')
+    if(!out)return ''
+    out.drawImage(canvas,left,top,right-left+1,bottom-top+1,pad,pad,right-left+1,bottom-top+1)
+    const image=crop.toDataURL('image/png')
+    return image.startsWith('data:image/png;base64,')?image:''
+  }catch{return ''}
+  finally{
+    scene.background=oldBackground
+    renderer.setClearAlpha(oldAlpha)
+    if(previewPedestal&&oldPedestal!==undefined)previewPedestal.visible=oldPedestal
+    try{renderer.render(scene,camera)}catch{/* picker still has its portrait fallback */}
+  }
+}
+defineExpose({capturePortalImage})
+
 function clearGesture(){
   const current=gesture
   gesture=undefined
@@ -258,6 +310,7 @@ function resetPreviewMotion(){
   previewAnimation.value='idle'
 }
 watch(()=>props.preview,id=>{
+  renderedPreviewId=''
   resetPreviewMotion()
   portraitCaptured=false
   cached.value=id?getPortrait(id):''
@@ -310,14 +363,14 @@ onMounted(()=>{
     scene=new THREE.Scene();scene.background=new THREE.Color(props.preview?0x201b3c:0x24395e)
     if(!props.preview)scene.fog=new THREE.Fog(0x24395e,29,70)
     camera=new THREE.PerspectiveCamera(props.preview?36:48,1,.1,110)
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'})
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:!!props.preview,powerPreference:'low-power'})
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25))
     renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block'
     renderer.domElement.addEventListener('webglcontextlost',lose)
     mount.value!.appendChild(renderer.domElement)
     scene.add(new THREE.HemisphereLight(0xfff5e9,0x4a5c8a,2.0))
     const light=new THREE.DirectionalLight(0xfff0d9,2.2);light.position.set(5,10,7);scene.add(light)
-    if(props.preview)mesh(scene,new THREE.CylinderGeometry(.99,1.09,.16,40),mat(0x6655a5),0,-.10,0)
+    if(props.preview)previewPedestal=mesh(scene,new THREE.CylinderGeometry(.99,1.09,.16,40),mat(0x6655a5),0,-.10,0)
     else buildSet(scene)
     observer=new ResizeObserver(resize);observer.observe(mount.value!);resize()
     frame=requestAnimationFrame(loop)
