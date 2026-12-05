@@ -1,0 +1,265 @@
+<script setup lang="ts">
+import { computed,nextTick,onBeforeUnmount,onMounted,ref,shallowRef,watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { coreCategories,controllerLabel } from '@/catalog'
+import { loadGame,playableGames } from '@/games/registry'
+import { GameRuntime } from '@/sdk/runtime'
+import { InputSender } from '@/sdk/input'
+import { directTypes,practiceAxis,practiceChoice,practicePress,practiceRelease,practiceRoster,practiceSender } from '@/sdk/local-practice'
+import type { ControllerState,GameResult,ResolvedGame,RosterPlayer } from '@/sdk/types'
+import ControllerPanel from '@/controllers/ControllerPanel.vue'
+import Joystick from '@/controllers/Joystick.vue'
+import GameCover from './GameCover.vue'
+
+const props=withDefaults(defineProps<{embedded?:boolean;initialGame?:string;hostName?:string}>(),{embedded:false,hostName:'你'})
+const emit=defineEmits<{close:[]}>()
+const router=useRouter()
+const chosen=ref(playableGames.find(g=>g.gameId===props.initialGame)?.gameId??playableGames[0]?.gameId??'')
+const query=ref(''),category=ref('')
+const filtered=computed(()=>playableGames.filter(g=>(!category.value||g.category===category.value)&&(!query.value.trim()||[g.name,g.gameId,String(g.number).padStart(3,'0'),g.mechanic].some(s=>s.toLowerCase().includes(query.value.trim().toLowerCase())))))
+const meta=computed(()=>playableGames.find(g=>g.gameId===chosen.value))
+const requested=ref(4)
+const counts=computed(()=>meta.value?Array.from(new Set([meta.value.minPlayers,2,4,6,8,meta.value.maxPlayers].filter(n=>n>=meta.value!.minPlayers&&n<=meta.value!.maxPlayers))).sort((a,b)=>a-b):[])
+const count=computed(()=>meta.value?practiceRoster(meta.value,requested.value).length:0)
+watch(counts,values=>{if(values.length&&!values.includes(requested.value))requested.value=values[0]})
+const phase=ref<'select'|'loading'|'playing'|'paused'|'result'|'error'>('select')
+const stage=ref<HTMLElement|null>(null)
+const game=shallowRef<ResolvedGame|null>(null)
+const roster=ref<RosterPlayer[]>([])
+const activeId=ref('local-1')
+const states=ref<Record<string,ControllerState>>({})
+const state=computed(()=>states.value[activeId.value]??{})
+const sender=shallowRef<InputSender|null>(null)
+const result=ref<GameResult|null>(null),error=ref('')
+const inputCount=ref(0)
+let runtime:GameRuntime|null=null
+const senders=new Map<string,InputSender>()
+let generation=0,disposed=false
+const direct=computed(()=>!!game.value&&directTypes.has(game.value.controller.type))
+const axis=computed(()=>game.value?.controller.type==='joystick'||game.value?.controller.type==='tilt')
+const simple=computed(()=>direct.value&&!axis.value)
+const enabled=computed(()=>phase.value==='playing'&&!state.value.locked&&!!sender.value)
+const help=computed(()=>{
+ switch(game.value?.controller.type){
+  case 'single-button':return '點遊戲畫面或按空白鍵'
+  case 'shake':return '連點畫面或空白鍵，模擬搖晃'
+  case 'hold-release':return '按住畫面或空白鍵，放開觸發'
+  case 'swing':return '按住蓄力、放開揮動（不需要感測器）'
+  case 'joystick':case 'tilt':return '拖曳遊戲畫面／方向鍵 WASD／下方搖桿'
+  case 'multi-button':return '下方按鍵，或數字鍵 1–9；方向滑動依原控制器操作'
+  case 'rhythm':return '下方節奏鍵，或數字鍵 1–9'
+  default:return '使用下方原版觸控面板'
+ }
+})
+let pointer:number|null=null,anchorX=0,anchorY=0,heldAt=0,spaceHeld=false
+const keys=new Set<string>()
+const charging=ref(false)
+function neutral(cancel=false){
+ const cfg=game.value?.controller,s=sender.value
+ if(cfg&&s){
+  if(axis.value)practiceAxis(cfg,s,0,0,true)
+  if(cfg.type==='hold-release'&&(pointer!==null||spaceHeld))practiceRelease(cfg,s,0)
+  if(cancel)s.stop()
+ }
+ pointer=null;spaceHeld=false;charging.value=false;keys.clear()
+}
+function stop(){
+ generation++
+ neutral(true)
+ for(const s of senders.values())s.stop()
+ senders.clear();sender.value=null
+ runtime?.destroy();runtime=null
+}
+async function start(){
+ if(!meta.value||phase.value==='loading')return
+ stop()
+ const token=generation
+ phase.value='loading';error.value='';result.value=null;inputCount.value=0
+ const id=chosen.value
+ try{
+  const def=await loadGame(id)
+  if(disposed||token!==generation)return
+  game.value=def;roster.value=practiceRoster(def.meta,requested.value,props.hostName||'你')
+  activeId.value=roster.value[0].id;states.value={}
+  await nextTick()
+  if(disposed||token!==generation||!stage.value)return
+  const rid='practice-'+Date.now()+'-'+token
+  const rt=new GameRuntime({game:def,roundId:rid,practice:true,players:roster.value,stage:stage.value,
+   sendToPlayers:(patch,targets)=>{
+    if(token!==generation)return
+    for(const p of roster.value)if(!targets?.length||targets.includes(p.id))states.value[p.id]={...states.value[p.id],...patch}
+   },
+   onResult:r=>{
+    if(token!==generation)return
+    result.value=r
+    neutral(true)
+    for(const s of senders.values())s.stop()
+    phase.value='result';rt.pause()
+   }
+  })
+  runtime=rt
+  for(const p of roster.value)senders.set(p.id,practiceSender(def.gameId,rid,p.id,input=>{inputCount.value++;rt.input(input)},()=>token===generation&&phase.value==='playing'&&activeId.value===p.id))
+  sender.value=senders.get(activeId.value)??null
+  await rt.init()
+  if(disposed||token!==generation){rt.destroy();return}
+  phase.value='playing';rt.start()
+ }catch(e){
+  if(disposed||token!==generation)return
+  stop();error.value=e instanceof Error?e.message:String(e);phase.value='error'
+ }
+}
+function selectPlayer(id:string){
+ if(id===activeId.value||phase.value!=='playing')return
+ neutral(true);activeId.value=id;sender.value=senders.get(id)??null
+}
+function selectGames(){stop();phase.value='select';game.value=null;result.value=null}
+function nextGame(){
+ const list=playableGames,i=list.findIndex(g=>g.gameId===chosen.value)
+ chosen.value=list[(i+1)%list.length].gameId;start()
+}
+function exit(){stop();if(props.embedded)emit('close');else router.push('/')}
+function pause(){
+ if(phase.value==='playing'){neutral(true);runtime?.pause();phase.value='paused'}
+ else if(phase.value==='paused'){runtime?.resume();phase.value='playing'}
+}
+function pointerDown(e:PointerEvent){
+ if(!enabled.value||!direct.value||pointer!==null||spaceHeld||e.button!==0)return
+ e.preventDefault()
+ const el=e.currentTarget as HTMLElement
+ try{el.setPointerCapture(e.pointerId)}catch{}
+ pointer=e.pointerId;anchorX=e.clientX;anchorY=e.clientY;heldAt=performance.now()
+ if(axis.value){practiceAxis(game.value!.controller,sender.value!,0,0,true);return}
+ practicePress(game.value!.controller,sender.value!)
+ charging.value=['hold-release','swing'].includes(game.value!.controller.type)
+}
+function pointerMove(e:PointerEvent){
+ if(pointer!==e.pointerId||!enabled.value||!axis.value)return
+ practiceAxis(game.value!.controller,sender.value!,(e.clientX-anchorX)/65,(anchorY-e.clientY)/65)
+}
+function pointerUp(e:PointerEvent){
+ if(pointer!==e.pointerId)return
+ const cfg=game.value?.controller,s=sender.value
+ if(cfg&&s){
+  if(axis.value)practiceAxis(cfg,s,0,0,true)
+  else if(cfg.type==='hold-release'||enabled.value&&cfg.type==='swing'&&e.type==='pointerup')practiceRelease(cfg,s,performance.now()-heldAt)
+ }
+ pointer=null;charging.value=false
+}
+const directionKeys=new Set(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'])
+function keyboardAxis(){
+ if(!axis.value||!sender.value||!game.value)return
+ const x=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))
+ const y=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'))
+ practiceAxis(game.value.controller,sender.value,x,y,true)
+}
+function keydown(e:KeyboardEvent){
+ if(!enabled.value||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test((e.target as HTMLElement)?.tagName??''))return
+ const k=e.key.toLowerCase(),cfg=game.value!.controller,s=sender.value!
+ if(axis.value&&directionKeys.has(k)){e.preventDefault();keys.add(k);keyboardAxis();return}
+ if(k===' '&&direct.value){
+  e.preventDefault();if(e.repeat||spaceHeld||pointer!==null)return
+  spaceHeld=true;heldAt=performance.now();practicePress(cfg,s)
+  charging.value=['hold-release','swing'].includes(cfg.type);return
+ }
+ if(/^[1-9]$/.test(k)&&(cfg.type==='multi-button'||cfg.type==='rhythm')){e.preventDefault();if(!e.repeat)practiceChoice(cfg,state.value,s,Number(k)-1)}
+}
+function keyup(e:KeyboardEvent){
+ const k=e.key.toLowerCase()
+ if(keys.delete(k)){e.preventDefault();keyboardAxis()}
+ if(k===' '&&spaceHeld){
+  e.preventDefault();spaceHeld=false;charging.value=false
+  if(game.value&&sender.value&&enabled.value)practiceRelease(game.value.controller,sender.value,performance.now()-heldAt)
+ }
+}
+function blur(){neutral(true)}
+function visibility(){if(document.hidden)blur()}
+watch(()=>state.value.locked,locked=>{if(locked)neutral(true)})
+onMounted(()=>{
+ window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup)
+ window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility)
+})
+onBeforeUnmount(()=>{
+ disposed=true;stop()
+ window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup)
+ window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility)
+})
+</script>
+
+<template>
+ <main class="flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#17102f] text-white" data-testid="local-practice">
+  <header class="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2">
+   <button class="btn-ghost px-3 py-2 text-sm" data-testid="practice-exit" @click="exit">← {{ embedded?'回房間':'首頁' }}</button>
+   <h1 class="mr-auto text-lg font-black">單人試玩 <span class="text-sm text-emerald-300">不計分</span></h1>
+   <template v-if="phase!=='select'">
+    <button class="btn-ghost px-3 py-2 text-sm" :disabled="phase==='loading'" data-testid="practice-select" @click="selectGames">選遊戲</button>
+    <button class="btn-ghost px-3 py-2 text-sm" :disabled="phase==='loading'" data-testid="practice-restart" @click="start">重來</button>
+    <button v-if="phase==='playing'||phase==='paused'" class="btn-ghost px-3 py-2 text-sm" @click="pause">{{phase==='paused'?'繼續':'暫停'}}</button>
+    <button class="btn-blue px-3 py-2 text-sm" :disabled="phase==='loading'" data-testid="practice-next" @click="nextGame">下一款</button>
+   </template>
+  </header>
+  <section v-if="phase==='select'" class="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-3 p-3">
+   <p class="text-sm text-white/75">不需掃碼或建立房間。你是 P1，其餘是可切換控制的虛擬玩家（不會自動操作）。</p>
+   <div class="flex flex-wrap items-center gap-2">
+    <input v-model="query" data-testid="practice-search" class="field min-w-0 flex-1" placeholder="遊戲名稱、編號或玩法" />
+    <select v-model="category" class="field max-w-full"><option value="">全部類別</option><option v-for="c in coreCategories" :key="c">{{c}}</option></select>
+   </div>
+   <div class="grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 lg:grid-cols-5">
+    <button v-for="g in filtered" :key="g.gameId" :data-testid="'practice-pick-'+g.gameId" class="rounded-xl border p-2 text-left" :class="chosen===g.gameId?'border-party-300 bg-white/15':'border-white/15 bg-white/5'" @click="chosen=g.gameId">
+     <GameCover :id="g.gameId"/>
+     <div class="mt-1 text-sm font-bold">{{String(g.number).padStart(3,'0')}} {{g.name}}</div>
+     <div class="text-xs text-white/60">{{controllerLabel[g.controllerType]}} · {{g.minPlayers}}–{{g.maxPlayers}} 人 <span v-if="g.implementationStatus==='in-progress'" class="text-amber-300">測試版</span></div>
+    </button>
+   </div>
+   <div class="shrink-0 rounded-xl bg-white/10 p-3">
+    <div class="font-bold">{{meta?.name}}</div><p class="text-sm text-white/70">{{meta?.mechanic}}</p>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+     <span class="text-sm">場內人數（含自己）</span>
+     <button v-for="n in counts" :key="n" :data-testid="'practice-count-'+n" class="rounded-lg border px-3 py-2" :class="requested===n?'border-party-300 bg-party-400 text-black':'border-white/30'" @click="requested=n">{{n}} 人</button>
+     <button class="btn-primary ml-auto px-5 py-2" :disabled="!meta" data-testid="practice-start" @click="start">開始試玩</button>
+    </div><p class="mt-1 text-xs text-white/60">實際場內 {{count}} 人；只需你一個人操作。</p>
+   </div>
+  </section>
+  <template v-else>
+   <section class="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-black" data-testid="practice-upper">
+    <div class="relative aspect-video w-full max-w-[min(100vw,calc(58dvh*16/9))] overflow-hidden" data-testid="practice-stage">
+     <div ref="stage" class="absolute inset-0"/>
+     <div v-if="phase==='playing'&&direct" class="absolute inset-0 touch-none select-none" data-testid="practice-direct" @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent/>
+     <div v-if="phase==='loading'" class="absolute inset-0 grid place-items-center bg-black/70">載入遊戲中…</div>
+     <div v-if="phase==='paused'" class="absolute inset-0 grid place-items-center bg-black/60"><button class="btn-primary" @click="pause">繼續試玩</button></div>
+     <div v-if="phase==='error'" class="absolute inset-0 grid place-items-center bg-black/80 p-4 text-center">{{error}}</div>
+     <div v-if="phase==='result'" class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/75" data-testid="practice-result">
+      <h2 class="text-2xl font-black">試玩結束</h2>
+      <div v-for="p in roster" :key="p.id" class="text-sm">{{p.name}}：{{result?.details?.[p.id]??result?.scores[p.id]??'—'}}</div>
+      <button class="btn-primary" @click="start">再玩一次</button>
+     </div>
+    </div>
+   </section>
+   <section class="practice-panel flex min-h-0 shrink-0 flex-col overflow-hidden border-t border-white/15 bg-[#211643]" :style="{height:'min(42dvh, 390px)'}" data-testid="practice-controls">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-1 px-2 py-1 text-xs">
+     <span>{{game?.meta.name??meta?.name}} · {{roster.length}} 人</span>
+     <span data-testid="practice-input-count">輸入 {{inputCount}}</span>
+    </div>
+    <div class="flex shrink-0 gap-1 overflow-x-auto px-2 pb-1">
+     <button v-for="(p,i) in roster" :key="p.id" :data-testid="'practice-player-'+(i+1)" class="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold" :style="{borderColor:p.hex}" :class="activeId===p.id?'bg-white/25':'bg-black/20'" :disabled="phase!=='playing'" @click="selectPlayer(p.id)">{{i===0?'P1 你':'P'+(i+1)}} {{activeId===p.id?'操作中':''}}</button>
+    </div>
+    <p class="shrink-0 px-2 text-center text-xs text-white/80">{{help}}</p>
+    <div v-if="game&&simple" class="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 p-2">
+     <p v-if="state.prompt" class="text-center text-sm font-bold">{{state.prompt}}</p>
+     <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
+    </div>
+    <Joystick v-else-if="game&&axis" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
+    <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto">
+     <ControllerPanel :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled"/>
+    </div>
+   </section>
+  </template>
+ </main>
+</template>
+<style scoped>
+.practice-panel :deep(.pad-surface){max-height:100%;min-height:0}
+.practice-panel :deep([data-testid="joystick"]){width:min(25vw,15dvh,140px);height:min(25vw,15dvh,140px);flex-shrink:0}
+.practice-panel :deep([data-testid="crank"]){width:min(28vw,18dvh);height:min(28vw,18dvh)}
+.practice-panel :deep([data-testid="controller-prompt"]){font-size:.9rem;padding-top:.25rem}
+.practice-panel :deep([data-testid^="btn-"]){font-size:clamp(.8rem,2.4vw,1.1rem);min-height:36px}
+.practice-panel :deep([data-testid^="lane-"]){font-size:1rem;min-height:36px}
+</style>
