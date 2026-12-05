@@ -1,0 +1,7 @@
+--- a/frontend/src/sdk/three/character-model.ts
++++ b/frontend/src/sdk/three/character-model.ts
+@@ -69,2 +69,3 @@
+-      action.setLoop(THREE.LoopRepeat,Infinity)
++      action.setLoop(name==='fall'?THREE.LoopOnce:THREE.LoopRepeat,name==='fall'?1:Infinity)
++      action.clampWhenFinished=name==='fall'
+       this.actions.set(name,action)

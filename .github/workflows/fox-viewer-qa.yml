@@ -1,0 +1,31 @@
+name: Fox viewer smoke (synthetic rig only)
+on:
+  pull_request:
+    paths:
+      - 'frontend/qa/fox/**'
+      - 'frontend/playwright.fox.config.ts'
+      - '.github/workflows/fox-viewer-qa.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.fox.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-rig-viewer-qa
+          path: frontend/test-results/
