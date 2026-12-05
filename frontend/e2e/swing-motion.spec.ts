@@ -17,7 +17,6 @@ for (const [gameId, dir] of [['005-hammer-nails', 'down'], ['012-quick-draw', 'u
       await startWithPlaylist(party, [gameId])
       await party.host.getByTestId('begin-round').click()
       await expect(party.host.getByTestId('countdown')).toBeHidden()
-      await page.getByTestId('enable-motion').click()
       const feed = async (y: number) => page.evaluate(y => {
         const e = new Event('devicemotion')
         Object.defineProperties(e, {
@@ -27,8 +26,23 @@ for (const [gameId, dir] of [['005-hammer-nails', 'down'], ['012-quick-draw', 'u
         })
         window.dispatchEvent(e)
       }, y)
-      await feed(0)
+      // Simulate a continuously reporting sensor, not one event racing Vue mount or the watchdog.
+      await page.evaluate(() => {
+        const emit = () => {
+          const e = new Event('devicemotion')
+          Object.defineProperties(e, {
+            acceleration: { value: { x: 0, y: 0, z: 0 } },
+            accelerationIncludingGravity: { value: { x: 0, y: 9.8, z: 0 } },
+          })
+          window.dispatchEvent(e)
+        }
+        const timer = window.setInterval(emit, 30)
+        window.addEventListener('party-test-stop-neutral', () => clearInterval(timer), { once: true })
+      })
+      await page.getByTestId('enable-motion').click()
       await expect(page.getByTestId('swing-feedback')).toBeVisible()
+      await page.evaluate(() => window.dispatchEvent(new Event('party-test-stop-neutral')))
+      await feed(0)
       const prompt = page.getByTestId('controller-prompt')
       if (gameId === '012-quick-draw') await expect(prompt).toContainText('拔槍', { timeout: 12_000 })
       else await expect(prompt).toContainText('剩下')

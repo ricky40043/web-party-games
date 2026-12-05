@@ -222,3 +222,24 @@ describe('silent intro input protection',()=>{
    }
  })
 })
+
+
+describe('low frame rate clock', () => {
+  it('counts the full elapsed interval without a huge visual step', async () => {
+    const updates: number[] = []
+    const { def, ctx } = fakeGame(() => ({ update: dt => updates.push(dt) }))
+    const { rt, frames } = makeRuntime(def, vi.fn(), .5)
+    const frame = (t: number) => {
+      const entry = [...frames.entries()][0]
+      if (!entry) throw Error('missing frame')
+      frames.delete(entry[0]); entry[1](t)
+    }
+    try {
+      await rt.init(); rt.start(); frame(1000); frame(4000)
+      expect(ctx().gameTime()).toBeCloseTo(6)
+      expect(updates[updates.length - 1]).toBeCloseTo(.2)
+      rt.pause(); frame(8000); rt.resume(); frame(9000); frame(9500)
+      expect(ctx().gameTime()).toBeCloseTo(7)
+    } finally { rt.destroy() }
+  })
+})

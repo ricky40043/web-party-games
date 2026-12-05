@@ -8,6 +8,7 @@ export class RhythmMusic extends BeatTimeline{
  private stopped=false
  private closed=false
  private button:HTMLButtonElement|null=null
+ private finishUnlock:((ok:boolean)=>void)|null=null
  private unsub:()=>void
  private gain:GainNode
  constructor(readonly track:MusicTrack,beats:number[],private ac:AudioContext,private buffer:AudioBuffer,private rate:number,private level:number,readonly firstPlayableBeat:number|null=null){
@@ -38,17 +39,26 @@ export class RhythmMusic extends BeatTimeline{
    return new RhythmMusic(t,plan.beats,ac,buffer,1/timeScale,game.startsWith('020-')?.10:.62,plan.firstPlayableBeat)
   }catch(e){if(ac)void ac.close().catch(()=>{});console.warn('Rhythm audio unavailable; original soundtrack retained',e);return}
  }
- async unlock(stage:HTMLElement):Promise<boolean>{
+ async unlock(stage:HTMLElement,allowSkip=false):Promise<boolean>{
   if(this.closed)return false;if(this.ac.state==='running')return true
   await Promise.race([this.ac.resume().catch(()=>{}),new Promise<void>(r=>setTimeout(r,200))])
   if(this.closed)return false;if((this.ac.state as string)==='running')return true
-  return new Promise(resolve=>{const b=document.createElement('button');this.button=b;b.textContent='點擊啟用音樂並開始遊戲';b.style.cssText='position:absolute;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 32px;font-size:24px;color:white;background:#334155;border:2px solid white;border-radius:12px';b.onclick=()=>{void this.ac.resume().then(()=>{if(this.ac.state==='running'){b.remove();this.button=null;resolve(!this.closed)}}).catch(()=>{})};stage.appendChild(b)})
+  return new Promise(resolve=>{
+   const panel=document.createElement('div');panel.style.cssText='position:absolute;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:12px;padding:20px;background:#334155;color:white;border-radius:12px'
+   const b=document.createElement('button');this.button=b;b.textContent='點擊啟用音樂並開始遊戲';b.dataset.testid='rhythm-unlock'
+   const skip=document.createElement('button');skip.textContent='不播放新音樂，繼續遊戲';skip.dataset.testid='rhythm-skip'
+   const finish=(ok:boolean)=>{panel.remove();this.button=null;this.finishUnlock=null;resolve(ok)}
+   this.finishUnlock=finish
+   b.onclick=()=>{void this.ac.resume().then(()=>{if(!this.closed&&this.ac.state==='running')this.finishUnlock?.(true)}).catch(()=>{})}
+   skip.onclick=()=>this.finishUnlock?.(false)
+   panel.append(b);if(allowSkip)panel.append(skip);stage.appendChild(panel)
+  })
  }
  private stopSource(){if(this.source){try{this.source.stop()}catch{/* already stopped */}this.source.disconnect();this.source=null}}
- start(){this.offset=0;this.stopped=false;this.resume()}
+ start(){if(this.closed)return;this.stopSource();this.running=false;this.offset=0;this.stopped=false;this.resume()}
  position(){return this.offset+(this.running?Math.max(0,this.ac.currentTime-this.anchor)*this.rate:0)}
  pause(){if(!this.running)return;this.offset=this.position();this.running=false;this.stopSource()}
  resume(){if(this.running||this.closed)return;this.anchor=this.ac.currentTime;this.running=true;if(!this.stopped&&this.offset<this.buffer.duration){const s=this.ac.createBufferSource();s.buffer=this.buffer;s.playbackRate.value=this.rate;s.connect(this.gain);s.start(this.anchor,this.offset);this.source=s}}
  stop(){this.stopped=true;this.stopSource()}
- close(){this.closed=true;this.button?.remove();this.stop();this.unsub();void this.ac.close().catch(()=>{})}
+ close(){if(this.closed)return;this.closed=true;this.finishUnlock?.(false);this.button?.remove();this.pause();this.stop();this.gain.disconnect();this.unsub();void this.ac.close().catch(()=>{})}
 }
