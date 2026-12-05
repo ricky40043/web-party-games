@@ -1,4 +1,5 @@
 // Dev-only test harness; never included in the production app bundle.
+import * as THREE from 'three'
 const modules=import.meta.glob('../src/games/*/index.ts')
 const entries=Object.entries(modules).map(([path,load])=>({id:path.split('/').at(-2),load})).filter(x=>Number(x.id.split('-')[0])>=113&&Number(x.id.split('-')[0])<=295).sort((a,b)=>Number(a.id.split('-')[0])-Number(b.id.split('-')[0]))
 const stage=document.getElementById('stage')
@@ -32,6 +33,20 @@ window.renderSceneryGame=async(id,count,cover=false)=>{
   const read=()=>{const p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p}
   engine.render()
   const withModel=read()
+  const actors=game.chars??game.arena?.chars
+  const actorHeights=[]
+  const p=new THREE.Vector3()
+  if(actors)for(const actor of actors.values()){
+    if(!actor.root.visible)continue
+    const b=new THREE.Box3().setFromObject(actor.root)
+    if(b.isEmpty())continue
+    let lo=Infinity,hi=-Infinity
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){p.set(x,y,z).project(engine.camera);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}
+    actorHeights.push(Math.max(0,(hi-lo)*h/2))
+  }
+  actorHeights.sort((a,b)=>a-b)
+  const medianActorHeight=actorHeights.length?actorHeights[Math.floor(actorHeights.length/2)]:null
+  const composition={environment:engine.canvas.dataset.environment,instances:Number(engine.canvas.dataset.environmentInstances),cameraZoom:engine.camera.zoom,medianActorHeight}
   if(cover){
     const colors=new Set();let nonDark=0,samples=0
     for(let i=0;i<withModel.length;i+=4*47){
@@ -39,7 +54,7 @@ window.renderSceneryGame=async(id,count,cover=false)=>{
       colors.add((r>>4)*256+(g>>4)*16+(b>>4));if(r+g+b>36)nonDark++;samples++
     }
     const debug=gl.getExtension('WEBGL_debug_renderer_info')
-    return {id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,width:w,height:h,colorBins:colors.size,nonDarkRatio:nonDark/samples,seconds:t,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
+    return {...composition,id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,width:w,height:h,colorBins:colors.size,nonDarkRatio:nonDark/samples,seconds:t,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
   }
   const models=[layer.root.children[0],game.sceneryDressing].filter(Boolean)
   const previous=models.map(m=>m.visible)
@@ -50,5 +65,5 @@ window.renderSceneryGame=async(id,count,cover=false)=>{
   for(let i=0;i<withModel.length;i+=4){
     if(Math.abs(withModel[i]-withoutModel[i])+Math.abs(withModel[i+1]-withoutModel[i+1])+Math.abs(withModel[i+2]-withoutModel[i+2])>24)changed++
   }
-  return {id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,changed,ratio:changed/(w*h)}
+  return {...composition,id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,changed,ratio:changed/(w*h)}
 }
