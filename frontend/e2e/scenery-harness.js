@@ -1,4 +1,5 @@
 // Dev-only test harness; never included in the production app bundle.
+import * as THREE from 'three'
 const modules=import.meta.glob('../src/games/*/index.ts')
 const entries=Object.entries(modules).map(([path,load])=>({id:path.split('/').at(-2),load})).filter(x=>Number(x.id.split('-')[0])>=113&&Number(x.id.split('-')[0])<=295).sort((a,b)=>Number(a.id.split('-')[0])-Number(b.id.split('-')[0]))
 const stage=document.getElementById('stage')
@@ -32,14 +33,48 @@ window.renderSceneryGame=async(id,count,cover=false)=>{
   const read=()=>{const p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p}
   engine.render()
   const withModel=read()
+  const actors=game.chars??game.arena?.chars
+  const actorHeights=[],actorRects=[]
+  const p=new THREE.Vector3()
+  if(actors)for(const actor of actors.values()){
+    let visible=true
+    for(let o=actor.root;o;o=o.parent)if(!o.visible){visible=false;break}
+    if(!visible)continue
+    const b=new THREE.Box3().setFromObject(actor.root)
+    if(b.isEmpty())continue
+    let lo=Infinity,hi=-Infinity,left=Infinity,right=-Infinity
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){p.set(x,y,z).project(engine.camera);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y);left=Math.min(left,p.x);right=Math.max(right,p.x)}
+    actorHeights.push(Math.max(0,(hi-lo)*h/2))
+    actorRects.push({left,right,lo,hi})
+  }
+  actorHeights.sort((a,b)=>a-b)
+  const medianActorHeight=actorHeights.length?actorHeights[Math.floor(actorHeights.length/2)]:null
+  const clippedActors=actorRects.filter(a=>a.left< -1||a.right>1||a.lo< -1||a.hi>1).length
+  let overlapPairs=0
+  for(let i=0;i<actorRects.length;i++)for(let j=i+1;j<actorRects.length;j++){
+    const a=actorRects[i],b=actorRects[j]
+    const intersection=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo))
+    const smaller=Math.min((a.right-a.left)*(a.hi-a.lo),(b.right-b.left)*(b.hi-b.lo))
+    if(smaller>0&&intersection/smaller>.45)overlapPairs++
+  }
+  const composition={actorCount:actors?.size??null,visibleActorCount:actorRects.length,clippedActors,overlapPairs,environment:engine.canvas.dataset.environment,instances:Number(engine.canvas.dataset.environmentInstances),cameraZoom:engine.camera.zoom,medianActorHeight}
   if(cover){
+    // Measure structures separately: flat ground and the sky do not count as a scene.
+    const content=layer.root.children[0],environment=content.children.find(o=>o.name.startsWith('environment:'))
+    const props=environment?[...environment.children.filter(o=>!o.userData.environmentTerrain),...content.children.filter(o=>o!==environment),game.sceneryDressing].filter(o=>o?.visible):[]
+    for(const o of props)o.visible=false
+    let withoutProps
+    try{engine.render();withoutProps=read()}finally{for(const o of props)o.visible=true;engine.render()}
+    let propPixels=0
+    for(let i=0;i<withModel.length;i+=4)if(Math.abs(withModel[i]-withoutProps[i])+Math.abs(withModel[i+1]-withoutProps[i+1])+Math.abs(withModel[i+2]-withoutProps[i+2])>24)propPixels++
+    const scenicPropRatio=propPixels/(w*h)
     const colors=new Set();let nonDark=0,samples=0
     for(let i=0;i<withModel.length;i+=4*47){
       const r=withModel[i],g=withModel[i+1],b=withModel[i+2]
       colors.add((r>>4)*256+(g>>4)*16+(b>>4));if(r+g+b>36)nonDark++;samples++
     }
     const debug=gl.getExtension('WEBGL_debug_renderer_info')
-    return {id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,width:w,height:h,colorBins:colors.size,nonDarkRatio:nonDark/samples,seconds:t,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
+    return {...composition,scenicPropRatio,id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,width:w,height:h,colorBins:colors.size,nonDarkRatio:nonDark/samples,seconds:t,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
   }
   const models=[layer.root.children[0],game.sceneryDressing].filter(Boolean)
   const previous=models.map(m=>m.visible)
@@ -50,5 +85,5 @@ window.renderSceneryGame=async(id,count,cover=false)=>{
   for(let i=0;i<withModel.length;i+=4){
     if(Math.abs(withModel[i]-withoutModel[i])+Math.abs(withModel[i+1]-withoutModel[i+1])+Math.abs(withModel[i+2]-withoutModel[i+2])>24)changed++
   }
-  return {id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,changed,ratio:changed/(w*h)}
+  return {...composition,id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,changed,ratio:changed/(w*h)}
 }

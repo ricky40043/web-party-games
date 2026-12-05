@@ -146,6 +146,7 @@ func (s *Service) AddPlayerWithCharacter(r *Room, requestedName, connID, charact
 		ConnID:    connID,
 		JoinedAt:  time.Now(),
 	}
+	r.InitLobbyPose(p, p.JoinedAt)
 	r.Players[p.ID] = p
 	if r.Match != nil {
 		r.Match.AddPlayer(p.ID)
@@ -177,6 +178,7 @@ func (r *Room) Kick(playerID string) (connID string, ok bool) {
 	}
 	r.Kicked[playerID] = true
 	delete(r.Players, playerID)
+	r.LobbyRevision++
 	if r.Match != nil {
 		r.Match.RemovePlayer(playerID)
 	}
@@ -187,6 +189,7 @@ func (r *Room) Kick(playerID string) (connID string, ok bool) {
 // Remove 玩家主動離開（需持有鎖）
 func (r *Room) Remove(playerID string) {
 	delete(r.Players, playerID)
+	r.LobbyRevision++
 	if r.Match != nil {
 		r.Match.RemovePlayer(playerID)
 	}

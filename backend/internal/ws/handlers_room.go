@@ -134,6 +134,7 @@ func (c *Client) handleJoinRoom(raw json.RawMessage) {
 		c.fail(err)
 		return
 	}
+	r.BeginLobbyEntry(p, c.hub.now())
 	data := c.hub.withSnapshot(r, map[string]any{"roomId": r.ID, "playerId": p.ID, "playerToken": p.Token})
 	ob.toRoom(r.ID, "ROOM_UPDATED", c.hub.withSnapshot(r, nil))
 	ob.toConn(r.HostConnID, "PLAYER_CONNECTION", map[string]any{"playerId": p.ID, "connected": true}, false)

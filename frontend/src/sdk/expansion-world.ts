@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { safeGameplayZoom } from './expansion-visual'
+import { buildEnvironment } from './expansion-environment'
 import type { Part, WorldDesign } from './expansion-world-designs'
 
 export function worldSky(design:WorldDesign){
@@ -143,6 +144,47 @@ export function buildWorldLayer(design:WorldDesign){
   }
   resize(16/9)
   return {scene,camera,root,resize,update}
+}
+
+
+// The new environment uses the same perspective as the playable camera, as in the
+// early scene3d games. Depth remains independent so decorative buildings cannot
+// hide players, hazards or information, and the ground cannot change collision.
+export function buildComposedWorldLayer(design:WorldDesign,id:number,field:THREE.Object3D,eye:THREE.Vector3,look:THREE.Vector3,hasDressing=false){
+  const legacy=buildWorldLayer(design)
+  const {scene,root}=legacy
+  const model=root.children[0] as THREE.Group
+  root.remove(model)
+  model.scale.setScalar(1);model.position.set(0,0,0);model.rotation.set(0,0,0)
+  model.updateMatrixWorld(true)
+  const bounds=new THREE.Box3().setFromObject(field)
+  const environment=buildEnvironment(design,id,bounds,eye,look)
+  const content=new THREE.Group()
+  root.add(content);content.add(environment.root,model)
+  // Distinct per-game landmark integrated on the rear edge of the surrounding set.
+  const solid=new THREE.Box3()
+  for(const child of model.children){
+    if(child instanceof THREE.Mesh)solid.union(new THREE.Box3().setFromObject(child))
+    else child.visible=false
+  }
+  const size=solid.getSize(new THREE.Vector3()),center=solid.getCenter(new THREE.Vector3())
+  const width=Math.min(28,environment.span*1.55+4),height=7.5
+  const scale=Math.min(width/Math.max(.1,size.x),height/Math.max(.1,size.y))
+  model.scale.setScalar(scale)
+  model.rotation.y=Math.atan2(-environment.dir.x,-environment.dir.z)
+  model.position.copy(look).addScaledVector(environment.dir,environment.rear+3)
+  model.position.addScaledVector(environment.right,-center.x*scale)
+  model.position.y=environment.base-solid.min.y*scale
+  model.visible=!hasDressing
+  const camera=new THREE.PerspectiveCamera(43,16/9,.2,400)
+  scene.fog=new THREE.Fog(design.skyBottom,60,150)
+  return {scene,camera,root,habitat:environment.habitat,instances:environment.instances,
+    resize(aspect:number){camera.aspect=aspect;camera.updateProjectionMatrix()},
+    syncCamera(source:THREE.PerspectiveCamera){
+      camera.copy(source,false);camera.updateMatrixWorld(true)
+    },
+    update:legacy.update,
+  }
 }
 
 

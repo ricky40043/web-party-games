@@ -61,6 +61,8 @@ type Player struct {
 	Ready     bool   `json:"ready"`
 	Connected bool   `json:"connected"`
 
+	Lobby LobbyPose `json:"-"`
+
 	Token    string    `json:"-"` // 重連憑證，只交給本人
 	ConnID   string    `json:"-"` // 目前代表他的連線；舊連線的事件以此判斷要不要理會
 	JoinedAt time.Time `json:"-"`
@@ -93,6 +95,8 @@ type Room struct {
 	Match   *match.Match
 
 	Settings Settings
+
+	LobbyRevision uint64
 
 	CreatedAt    time.Time
 	LastActivity time.Time

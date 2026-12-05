@@ -1,0 +1,39 @@
+name: Review eight-player expansion screenshots
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'frontend/e2e/expansion-eight.cover.ts'
+      - 'frontend/playwright.expansion-eight.config.ts'
+      - 'frontend/e2e/scenery-harness.js'
+      - '.github/workflows/review-expansion-eight.yml'
+permissions:
+  contents: read
+concurrency:
+  group: eight-player-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.expansion-eight.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expansion-eight-player-screenshots
+          path: frontend/test-results/expansion-eight-media/
+          if-no-files-found: error

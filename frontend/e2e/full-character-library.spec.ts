@@ -7,6 +7,7 @@ test('search and choose skins from different series', async ({ browser }) => {
       const page = party.players[i]
       await page.getByTestId('lobby-character-search').fill(id)
       await page.getByTestId('lobby-character-' + id).click()
+      await page.getByTestId('confirm-character').click()
       await expect(page.getByTestId('lobby-character-' + id)).toHaveAttribute('aria-pressed', 'true')
       await page.reload()
       await expect(page.getByTestId('lobby-character-' + id)).toHaveAttribute('aria-pressed', 'true')

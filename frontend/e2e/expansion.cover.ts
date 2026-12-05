@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync,writeFileSync } from 'node:fs'
 import { join,resolve } from 'node:path'
-type Frame={id:string;n:number;theme:string;pass:string;width:number;height:number;colorBins:number;nonDarkRatio:number;seconds:number;renderer:string}
+type Frame={id:string;n:number;theme:string;pass:string;width:number;height:number;colorBins:number;nonDarkRatio:number;seconds:number;renderer:string;environment:string;instances:number;cameraZoom:number;medianActorHeight:number|null;scenicPropRatio:number}
 type Harness=Window & {sceneryGames:string[];renderSceneryGame:(id:string,n:number,cover:boolean)=>Promise<Frame>}
 test('recapture all 183 expansion covers from real rendered rounds',async({page})=>{
   const out=resolve(process.env.EXPANSION_COVER_DIR??'test-results/expansion-cover-media')
@@ -16,6 +16,7 @@ test('recapture all 183 expansion covers from real rendered rounds',async({page}
   expect(ids.map(id=>Number(id.split('-')[0]))).toEqual(Array.from({length:183},(_,i)=>113+i))
   const results:Frame[]=[]
   const failures:string[]=[]
+  const compositionFlags:{id:string;reason:string}[]=[]
   for(const id of ids){
     await test.step(id,async()=>{
       try{
@@ -36,11 +37,19 @@ test('recapture all 183 expansion covers from real rendered rounds',async({page}
           width:960,height:540,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),
           captureMode:'playwright-real-game-frame',players:r.n,gameSeconds:r.seconds,
         },null,2)+'\n')
+        expect(r.environment).toBeTruthy()
+        expect(r.instances).toBeGreaterThan(60)
+        expect(Number.isFinite(r.scenicPropRatio)).toBe(true)
+        expect(Number.isFinite(r.cameraZoom)).toBe(true)
+        if(r.scenicPropRatio<.02)compositionFlags.push({id,reason:'real scenic structures occupy less than 2% of the framebuffer (terrain excluded)'})
+        if(r.medianActorHeight!==null&&r.medianActorHeight<28)compositionFlags.push({id,reason:'median actor projected height below 28px at 960x540'})
         results.push(r)
       }catch(error){failures.push(id+': '+String(error));console.error(failures.at(-1))}
     })
   }
-  writeFileSync(join(out,'capture-report.json'),JSON.stringify({revision,expected:ids.length,captured:results.length,failures,results},null,2)+'\n')
+  writeFileSync(join(out,'capture-report.json'),JSON.stringify({revision,expected:ids.length,captured:results.length,failures,compositionFlags,results},null,2)+'\n')
   expect(failures).toEqual([])
   expect(results).toHaveLength(183)
+  // Keep the screenshots and report even when the composition needs further work.
+  expect(compositionFlags,'manual visual review required; do not publish these covers').toEqual([])
 })

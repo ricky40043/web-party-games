@@ -1,0 +1,109 @@
+import { expect, test, type Page } from '@playwright/test'
+import { startWithPlaylist } from './helpers'
+const pose=(page:Page,i:number)=>page.getByTestId(/^lobby-pose-/).nth(i)
+async function numberAttr(page:Page,i:number,name:string){return Number(await pose(page,i).getAttribute('data-'+name))}
+test('3D preview, two portal arrivals, authoritative contact, reconnect and return to lobby',async({browser})=>{
+  const hostContext=await browser.newContext({viewport:{width:1600,height:900}})
+  const contexts=[hostContext]
+  try{
+    const host=await hostContext.newPage()
+    await host.goto('/')
+    await host.getByTestId('create-room').click()
+    const roomId=(await host.getByTestId('room-id').textContent())!.trim()
+    await expect(host.getByTestId('lobby-scene').locator('canvas')).toBeVisible()
+    const players:Page[]=[]
+    for(const [i,character] of ['fox','dino'].entries()){
+      const ctx=await browser.newContext({viewport:{width:i?393:390,height:i?852:844},hasTouch:true,isMobile:true})
+      contexts.push(ctx)
+      const page=await ctx.newPage();players.push(page)
+      await page.goto('/join/'+roomId)
+      await page.getByTestId('join-character-'+character).click()
+      await expect(page.getByTestId('character-preview')).toBeVisible()
+      await expect(page.getByTestId('preview-scene').locator('canvas')).toBeVisible()
+      await expect(page.getByTestId('join-character-'+character)).toHaveAttribute('aria-pressed','false')
+      await page.getByTestId('cancel-character').click()
+      await expect(page.getByTestId('character-preview')).toHaveCount(0)
+      await expect(page.getByTestId('join-character-'+character)).toHaveAttribute('aria-pressed','false')
+      await page.getByTestId('join-character-'+character).click()
+      const canvas=page.getByTestId('preview-scene').locator('canvas')
+      await expect(canvas).toBeVisible()
+      const box=(await canvas.boundingBox())!
+      await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+      await page.mouse.down();await page.mouse.move(box.x+box.width/2+60,box.y+box.height/2);await page.mouse.up()
+      await page.getByTestId('confirm-character').click()
+      await expect(page.getByTestId('join-character-'+character)).toHaveAttribute('aria-pressed','true')
+    }
+    await Promise.all(players.map(p=>p.getByTestId('join-btn').click()))
+    await expect(host.getByTestId(/^lobby-pose-/)).toHaveCount(2)
+    const entries=await Promise.all([numberAttr(host,0,'entry'),numberAttr(host,1,'entry')])
+    expect(entries.every(x=>x>0)).toBe(true)
+    expect(await numberAttr(host,0,'x')).not.toBe(await numberAttr(host,1,'x'))
+    for(const page of players){
+      await expect(page.getByTestId('lobby-scene').locator('canvas')).toBeVisible()
+      await expect(page.getByTestId('lobby-slap')).toBeEnabled({timeout:12000})
+    }
+    await host.screenshot({path:'test-results/3d-lobby/host-plaza.png'})
+    await players[0].screenshot({path:'test-results/3d-lobby/phone-plaza.png',fullPage:true})
+    // Order by the authoritative spawn slot, not connection race.
+    const left=(await numberAttr(host,0,'x'))<0?0:1,right=1-left
+    const leftSkin=await pose(host,left).getAttribute('data-character')
+    const a=players[leftSkin==='fox'?0:1],b=players[leftSkin==='fox'?1:0]
+    await a.getByTestId('lobby-slap').click()
+    await expect.poll(()=>numberAttr(host,left,'action')).toBeGreaterThan(0)
+    expect(await numberAttr(host,right,'hit')).toBe(0)
+    const joystick=a.getByTestId('lobby-joystick')
+    await joystick.scrollIntoViewIfNeeded()
+    const j=(await joystick.boundingBox())!
+    await a.mouse.move(j.x+j.width*.94,j.y+j.height/2);await a.mouse.down()
+    try{await expect.poll(()=>numberAttr(host,left,'x'),{timeout:10000}).toBeGreaterThan(1.45)}
+    finally{await a.mouse.up()}
+    await a.getByTestId('lobby-slap').click()
+    await expect.poll(()=>numberAttr(host,right,'hit')).toBeGreaterThan(0)
+    const action=await numberAttr(host,left,'action')
+    await a.getByTestId('lobby-slap').click()
+    expect(await numberAttr(host,left,'action')).toBe(action)
+    await b.getByTestId('lobby-wave').click()
+    await expect.poll(()=>numberAttr(host,right,'action')).toBeGreaterThan(0)
+    const saved=await numberAttr(host,left,'x')
+    await a.reload()
+    await expect(a.getByTestId('lobby-controls')).toBeVisible()
+    await expect(a.getByTestId(/^lobby-pose-/)).toHaveCount(2)
+    expect(await numberAttr(host,left,'x')).toBe(saved)
+    expect(await numberAttr(host,left,'entry')).toBe(entries[left])
+    await startWithPlaylist({host,players,contexts,roomId},['001-mash-sprint'])
+    await expect(host.getByTestId('lobby-scene')).toHaveCount(0)
+    await host.getByTestId('game-time-scale').fill('0.5')
+    await host.getByTestId('begin-round').click()
+    await expect(host.getByTestId('round-results')).toBeVisible({timeout:45000})
+    await host.getByTestId('next-round').click()
+    await host.getByTestId('to-lobby').click()
+    await expect(host.getByTestId(/^lobby-pose-/)).toHaveCount(2)
+    await expect(a.getByTestId('lobby-controls')).toBeVisible()
+    expect(await numberAttr(host,left,'x')).toBe(saved)
+  }finally{await Promise.allSettled(contexts.map(c=>c.close()))}
+})
+test('no WebGL: preview and lobby stay operable',async({browser})=>{
+  const host=await browser.newPage({viewport:{width:1280,height:800}})
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+  try{
+    await host.goto('/');await host.getByTestId('create-room').click()
+    const roomId=(await host.getByTestId('room-id').textContent())!.trim()
+    await context.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,type:string,...args:unknown[]){
+        if(type.startsWith('webgl'))return null
+        return Reflect.apply(original,this,[type,...args])
+      } as typeof original
+    })
+    const page=await context.newPage();await page.goto('/join/'+roomId)
+    await page.getByTestId('join-character-fox').click()
+    await expect(page.getByTestId('preview-fallback')).toBeVisible()
+    await page.getByTestId('confirm-character').click()
+    await page.getByTestId('join-btn').click()
+    await expect(page.getByTestId('lobby-fallback')).toBeVisible()
+    if(await page.getByTestId('lobby-skip').isVisible())await page.getByTestId('lobby-skip').click()
+    await expect(page.getByTestId('lobby-wave')).toBeEnabled()
+    await page.getByTestId('lobby-wave').click()
+    await expect.poll(()=>numberAttr(host,0,'action')).toBeGreaterThan(0)
+  }finally{await context.close();await host.close()}
+})

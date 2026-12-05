@@ -50,7 +50,7 @@ class Game extends ExpansionRound{
  protected setup(){
   this.logic=new DiscLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
   // A connected arena rather than an isolated floating rectangular platform.
-  const ground=mesh(this.field,new THREE.PlaneGeometry(34,30),mat(SAND),0,-.13,-2);ground.rotation.x=-Math.PI/2
+  const ground=mesh(this.field,new THREE.PlaneGeometry(34,30),mat(SAND),0,-.13,-2);ground.rotation.x=-Math.PI/2;ground.userData.cameraDecor=true
   const stage=box(this.field,22,.4,2.35,0xb97c46,0,.02,6.4)
   stage.receiveShadow=true
   for(let i=0;i<22;i++){box(this.field,.94,.08,2.24,i%3===0?0xd69a59:0xe4ad69,i-10.5,.26,6.4);box(this.field,.08,.08,2.25,0xa86839,i-11,.26,6.4)}
@@ -64,7 +64,7 @@ class Game extends ExpansionRound{
   // Real world-space dunes frame the arena even when the opaque sand plane
   // hides the independent backdrop. No gameplay collider is attached.
   for(const [x,z,w,h,d,color] of [[-12,-15,10,3.8,7,0xdbaa6d],[0,-17,16,4.6,8,0xe5b878],[12,-16,12,4.1,8,0xd9a567],[-16,-7,6,2.2,9,0xe4b97c],[16,-5,6,2.8,8,0xdcb277]]){
-   const dune=mesh(this.field,new THREE.SphereGeometry(.5,20,12),mat(color),x,-.2,z);dune.scale.set(w,h,d)
+   const dune=mesh(this.field,new THREE.SphereGeometry(.5,20,12),mat(color),x,-.2,z);dune.scale.set(w,h,d);dune.userData.cameraDecor=true
   }
   for(const [x,z,h] of [[-12,-9,2.9],[12,-8,3.3],[-13,-2,2.2],[11.9,1,2.4]]){
    const green=0x668c58

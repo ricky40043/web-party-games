@@ -759,3 +759,34 @@ func TestJoinSelectedCharacter(t *testing.T) {
 		t.Fatalf("無效角色應回傳錯誤: %v", d)
 	}
 }
+
+func TestLobbyInputIsolationAndReconnect(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a := e.player(t, h.roomID)
+	b := e.player(t, h.roomID)
+	a.send("LOBBY_INPUT", map[string]any{"action": "skip"})
+	h.expect("LOBBY_STATE")
+	b.send("LOBBY_INPUT", map[string]any{"action": "skip"})
+	h.expect("LOBBY_STATE")
+	a.send("LOBBY_INPUT", map[string]any{"action": "move", "x": 1, "z": 0, "playerId": b.playerID})
+	d := h.expect("LOBBY_STATE")
+	poses := d["lobby"].(map[string]any)["poses"].(map[string]any)
+	pa := poses[a.playerID].(map[string]any)
+	pb := poses[b.playerID].(map[string]any)
+	if pa["x"].(float64) <= -3 || pb["x"].(float64) != 3 {
+		t.Fatal("lobby input must only move authenticated sender")
+	}
+	h.none("PLAYER_INPUT", 50*time.Millisecond)
+	a2 := e.dial(t)
+	a2.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "playerId": a.playerID, "playerToken": a.token})
+	res := a2.expect("REJOIN_SUCCESS")
+	state := res["snapshot"].(map[string]any)["lobby"].(map[string]any)["poses"].(map[string]any)
+	if len(state) != 2 || state[a.playerID].(map[string]any)["x"] != pa["x"] {
+		t.Fatal("rejoin must keep position and not duplicate players")
+	}
+	_, _ = startRound(t, h, []*tc{a2, b}, []string{"g-a"})
+	a2.send("LOBBY_INPUT", map[string]any{"action": "move", "x": 1, "z": 0})
+	h.none("LOBBY_STATE", 100*time.Millisecond)
+	h.none("PLAYER_INPUT", 100*time.Millisecond)
+}
