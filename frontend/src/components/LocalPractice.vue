@@ -10,6 +10,7 @@ import type { ControllerState,GameResult,ResolvedGame,RosterPlayer } from '@/sdk
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
 import Joystick from '@/controllers/Joystick.vue'
 import GameCover from './GameCover.vue'
+import PhoneVisualPanel from '@/controllers/PhoneVisualPanel.vue'
 
 const props=withDefaults(defineProps<{embedded?:boolean;initialGame?:string;hostName?:string}>(),{embedded:false,hostName:'你'})
 const emit=defineEmits<{close:[]}>()
@@ -18,7 +19,7 @@ const chosen=ref(playableGames.find(g=>g.gameId===props.initialGame)?.gameId??pl
 const query=ref(''),category=ref('')
 const filtered=computed(()=>playableGames.filter(g=>(!category.value||g.category===category.value)&&(!query.value.trim()||[g.name,g.gameId,String(g.number).padStart(3,'0'),g.mechanic].some(s=>s.toLowerCase().includes(query.value.trim().toLowerCase())))))
 const meta=computed(()=>playableGames.find(g=>g.gameId===chosen.value))
-const requested=ref(4)
+const requested=ref(meta.value?.minPlayers??2)
 const counts=computed(()=>meta.value?Array.from(new Set([meta.value.minPlayers,2,4,6,8,meta.value.maxPlayers].filter(n=>n>=meta.value!.minPlayers&&n<=meta.value!.maxPlayers))).sort((a,b)=>a-b):[])
 const count=computed(()=>meta.value?practiceRoster(meta.value,requested.value).length:0)
 watch(counts,values=>{if(values.length&&!values.includes(requested.value))requested.value=values[0]})
@@ -101,7 +102,7 @@ async function start(){
   for(const p of roster.value)senders.set(p.id,practiceSender(def.gameId,rid,p.id,input=>{inputCount.value++;rt.input(input)},()=>token===generation&&phase.value==='playing'&&activeId.value===p.id))
   sender.value=senders.get(activeId.value)??null
   await rt.init()
-  if(disposed||token!==generation){rt.destroy();return}
+  if(disposed||token!==generation)return
   phase.value='playing';rt.start()
  }catch(e){
   if(disposed||token!==generation)return
@@ -115,7 +116,8 @@ function selectPlayer(id:string){
 function selectGames(){stop();phase.value='select';game.value=null;result.value=null}
 function nextGame(){
  const list=playableGames,i=list.findIndex(g=>g.gameId===chosen.value)
- chosen.value=list[(i+1)%list.length].gameId;start()
+ const next=list[(i+1)%list.length]
+ chosen.value=next.gameId;requested.value=next.minPlayers;start()
 }
 function exit(){stop();if(props.embedded)emit('close');else router.push('/')}
 function pause(){
@@ -153,7 +155,7 @@ function keyboardAxis(){
  practiceAxis(game.value.controller,sender.value,x,y,true)
 }
 function keydown(e:KeyboardEvent){
- if(!enabled.value||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test((e.target as HTMLElement)?.tagName??''))return
+ if(!enabled.value||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target as HTMLElement)?.tagName??'')||(e.target as HTMLElement)?.isContentEditable)return
  const k=e.key.toLowerCase(),cfg=game.value!.controller,s=sender.value!
  if(axis.value&&directionKeys.has(k)){e.preventDefault();keys.add(k);keyboardAxis();return}
  if(k===' '&&direct.value){
@@ -186,8 +188,8 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
- <main class="flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#17102f] text-white" data-testid="local-practice">
-  <header class="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2">
+ <main class="mx-auto flex h-[100dvh] w-full max-w-5xl min-h-0 flex-col overflow-hidden bg-[#17102f] text-white" data-testid="local-practice">
+  <header class="flex shrink-0 flex-wrap items-center gap-2 px-3 pb-2 pt-[max(.5rem,env(safe-area-inset-top))]">
    <button class="btn-ghost px-3 py-2 text-sm" data-testid="practice-exit" @click="exit">← {{ embedded?'回房間':'首頁' }}</button>
    <h1 class="mr-auto text-lg font-black">單人試玩 <span class="text-sm text-emerald-300">不計分</span></h1>
    <template v-if="phase!=='select'">
@@ -220,8 +222,8 @@ onBeforeUnmount(()=>{
    </div>
   </section>
   <template v-else>
-   <section class="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-black" data-testid="practice-upper">
-    <div class="relative aspect-video w-full max-w-[min(100vw,calc(58dvh*16/9))] overflow-hidden" data-testid="practice-stage">
+   <section class="flex shrink-0 flex-col items-center overflow-hidden bg-black" data-testid="practice-upper">
+    <div class="relative aspect-video w-full max-w-[min(100vw,calc(46dvh*16/9))] overflow-hidden" data-testid="practice-stage">
      <div ref="stage" class="absolute inset-0"/>
      <div v-if="phase==='playing'&&direct" class="absolute inset-0 touch-none select-none" data-testid="practice-direct" @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent/>
      <div v-if="phase==='loading'" class="absolute inset-0 grid place-items-center bg-black/70">載入遊戲中…</div>
@@ -234,7 +236,7 @@ onBeforeUnmount(()=>{
      </div>
     </div>
    </section>
-   <section class="practice-panel flex min-h-0 shrink-0 flex-col overflow-hidden border-t border-white/15 bg-[#211643]" :style="{height:'min(42dvh, 390px)'}" data-testid="practice-controls">
+   <section class="practice-panel flex min-h-0 flex-1 flex-col overflow-hidden border-t border-white/15 bg-[#211643] pb-[env(safe-area-inset-bottom)]" data-testid="practice-controls">
     <div class="flex shrink-0 flex-wrap items-center justify-between gap-1 px-2 py-1 text-xs">
      <span>{{game?.meta.name??meta?.name}} · {{roster.length}} 人</span>
      <span data-testid="practice-input-count">輸入 {{inputCount}}</span>
@@ -243,9 +245,10 @@ onBeforeUnmount(()=>{
      <button v-for="(p,i) in roster" :key="p.id" :data-testid="'practice-player-'+(i+1)" class="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold" :style="{borderColor:p.hex}" :class="activeId===p.id?'bg-white/25':'bg-black/20'" :disabled="phase!=='playing'" @click="selectPlayer(p.id)">{{i===0?'P1 你':'P'+(i+1)}} {{activeId===p.id?'操作中':''}}</button>
     </div>
     <p class="shrink-0 px-2 text-center text-xs text-white/80">{{help}}</p>
+    <p v-if="direct&&state.prompt" class="shrink-0 px-2 text-center text-sm font-bold">{{state.prompt}}</p>
+    <PhoneVisualPanel v-if="direct&&state.phoneVisual" :visual="state.phoneVisual" class="max-h-[30%] shrink-0 overflow-y-auto"/>
     <div v-if="game&&simple" class="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 p-2">
-     <p v-if="state.prompt" class="text-center text-sm font-bold">{{state.prompt}}</p>
-     <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
+     <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl min-h-12 flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
     </div>
     <Joystick v-else-if="game&&axis" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
     <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto">
@@ -257,8 +260,9 @@ onBeforeUnmount(()=>{
 </template>
 <style scoped>
 .practice-panel :deep(.pad-surface){max-height:100%;min-height:0}
-.practice-panel :deep([data-testid="joystick"]){width:min(25vw,15dvh,140px);height:min(25vw,15dvh,140px);flex-shrink:0}
-.practice-panel :deep([data-testid="crank"]){width:min(28vw,18dvh);height:min(28vw,18dvh)}
+.practice-panel :deep([data-testid="joystick"]){width:min(45vw,26dvh,200px);height:min(45vw,26dvh,200px);flex-shrink:0}
+.practice-panel :deep([data-testid="crank"]){width:min(60vw,30dvh,240px);height:min(60vw,30dvh,240px)}
+.practice-panel :deep([data-testid="btn-action"]){width:min(25vw,15dvh,100px);height:min(25vw,15dvh,100px);flex-shrink:0}
 .practice-panel :deep([data-testid="controller-prompt"]){font-size:.9rem;padding-top:.25rem}
 .practice-panel :deep([data-testid^="btn-"]){font-size:clamp(.8rem,2.4vw,1.1rem);min-height:36px}
 .practice-panel :deep([data-testid^="lane-"]){font-size:1rem;min-height:36px}
