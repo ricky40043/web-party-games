@@ -39,7 +39,7 @@ export class RhythmMusic extends BeatTimeline{
    return new RhythmMusic(t,plan.beats,ac,buffer,1/timeScale,game.startsWith('020-')?.10:.62,plan.firstPlayableBeat)
   }catch(e){if(ac)void ac.close().catch(()=>{});console.warn('Rhythm audio unavailable; original soundtrack retained',e);return}
  }
- async unlock(stage:HTMLElement):Promise<boolean>{
+ async unlock(stage:HTMLElement,allowSkip=false):Promise<boolean>{
   if(this.closed)return false;if(this.ac.state==='running')return true
   await Promise.race([this.ac.resume().catch(()=>{}),new Promise<void>(r=>setTimeout(r,200))])
   if(this.closed)return false;if((this.ac.state as string)==='running')return true
@@ -51,7 +51,7 @@ export class RhythmMusic extends BeatTimeline{
    this.finishUnlock=finish
    b.onclick=()=>{void this.ac.resume().then(()=>{if(!this.closed&&this.ac.state==='running')this.finishUnlock?.(true)}).catch(()=>{})}
    skip.onclick=()=>this.finishUnlock?.(false)
-   panel.append(b,skip);stage.appendChild(panel)
+   panel.append(b);if(allowSkip)panel.append(skip);stage.appendChild(panel)
   })
  }
  private stopSource(){if(this.source){try{this.source.stop()}catch{/* already stopped */}this.source.disconnect();this.source=null}}
