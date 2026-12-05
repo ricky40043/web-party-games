@@ -1,0 +1,56 @@
+name: Isolated Vivi shared gameplay replacement
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.event.pull_request.head.ref == 'qa/vroid-shared-game-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - run: node scripts/game-character-coverage.mjs artifacts/game-character-coverage.json
+      - run: node scripts/vroid-pilot.mjs artifacts/vroid-source
+      - run: |
+          mkdir -p artifacts/pilot
+          python3 scripts/vroid-shared-motion.py artifacts/vroid-source/Vivi.vrm artifacts/pilot/animated.glb
+          npx --yes --package=@gltf-transform/cli@4.5.0 gltf-transform weld artifacts/pilot/animated.glb artifacts/pilot/welded.glb
+          npx --yes --package=@gltf-transform/cli@4.5.0 gltf-transform simplify artifacts/pilot/welded.glb artifacts/pilot/simplified.glb --ratio 0.65 --error 0.02
+          npx --yes --package=@gltf-transform/cli@4.5.0 gltf-transform resize artifacts/pilot/simplified.glb artifacts/pilot/vivi.glb --width 512 --height 512
+      - run: node scripts/vroid-shared-overlay.mjs artifacts/pilot/vivi.glb | tee artifacts/pilot/overlay.json
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/vivi-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/vivi-server.log
+          exit 1
+      - run: npx playwright test e2e/vroid-shared-pilot.spec.ts
+        working-directory: frontend
+        env:
+          BASE: http://localhost:8082
+          PARTY_VROID_OVERLAY: 'yes'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vivi-shared-gameplay-evidence
+          path: |
+            artifacts/game-character-coverage.json
+            artifacts/pilot/overlay.json
+            artifacts/pilot/vivi.glb
+            artifacts/vroid-source/report.json
+            frontend/test-results/
