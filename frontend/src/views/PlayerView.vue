@@ -4,7 +4,8 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FinalStandings from '@/components/FinalStandings.vue'
 import PlayerGame from '@/components/PlayerGame.vue'
 import PlayerLobby from '@/components/PlayerLobby.vue'
-import { characterEmoji, colorHex } from '@/players'
+import { colorHex } from '@/players'
+import CharacterPortrait from '@/components/CharacterPortrait.vue'
 import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import { useWakeLock } from '@/utils/wakeLock'
@@ -26,7 +27,7 @@ useWakeLock()
   <div class="pad-surface flex h-[100dvh] flex-col overflow-hidden">
     <header v-if="me" class="px-4 py-2" :style="{ background: colorHex(me.color) + '55' }">
       <div class="mx-auto flex w-full max-w-2xl items-center gap-2.5">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-white text-xl" :style="{ background: colorHex(me.color) }">{{ characterEmoji(me.character) }}</span>
+        <span class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white text-xl" :style="{ background: colorHex(me.color) }"><CharacterPortrait :character="me.character" /></span>
         <span class="min-w-0 flex-1 truncate font-black" data-testid="my-name">{{ me.name }}</span>
         <span class="shrink-0 text-sm font-bold" data-testid="my-total">{{ total }} 分</span>
         <span class="flex shrink-0 items-center gap-1 text-xs" data-testid="conn">

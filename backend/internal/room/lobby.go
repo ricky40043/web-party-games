@@ -9,7 +9,7 @@ const (
 	LobbyLimit         = 7.0
 	LobbyRange         = 1.85
 	LobbySpeed         = 3.6
-	LobbyEntryDuration = 2200 * time.Millisecond
+	LobbyEntryDuration = 3400 * time.Millisecond
 	LobbyCooldown      = 750 * time.Millisecond
 )
 
@@ -134,6 +134,23 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 			q.Facing = math.Atan2(x, z)
 			q.MoveUntil = t + 140
 		}
+	case "highfive":
+		if q.lastAction != 0 && t-q.lastAction < LobbyCooldown.Milliseconds() {
+			return false
+		}
+		target, distance := r.nearestLobbyPlayer(p, t, true)
+		if target == nil {
+			return false
+		}
+		peer := &target.Lobby
+		q.lastAction, peer.lastAction = t, t
+		q.Action, peer.Action = "highfive", "highfive"
+		q.ActionUntil, peer.ActionUntil = t+650, t+650
+		if distance > .001 {
+			dx, dz := peer.X-q.X, peer.Z-q.Z
+			q.Facing = math.Atan2(dx, dz)
+			peer.Facing = math.Atan2(-dx, -dz)
+		}
 	case "slap", "wave":
 		if q.lastAction != 0 && t-q.lastAction < LobbyCooldown.Milliseconds() {
 			return false
@@ -141,17 +158,7 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 		q.lastAction = t
 		q.Action, q.ActionUntil = action, t+430
 		if action == "slap" {
-			var target *Player
-			best := LobbyRange
-			for _, other := range r.Players {
-				if other == p || !other.Connected || other.Lobby.EntryEnd > t {
-					continue
-				}
-				d := math.Hypot(other.Lobby.X-q.X, other.Lobby.Z-q.Z)
-				if d < best || (d == best && target != nil && other.ID < target.ID) {
-					target, best = other, d
-				}
-			}
+			target, best := r.nearestLobbyPlayer(p, t, false)
 			if target != nil {
 				dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
 				if best < .001 {
@@ -170,4 +177,23 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 	r.LobbyRevision++
 	r.Touch()
 	return true
+}
+
+func (r *Room) nearestLobbyPlayer(p *Player, now int64, forHighfive bool) (*Player, float64) {
+	var target *Player
+	best := LobbyRange
+	for _, other := range r.Players {
+		pose := &other.Lobby
+		if other == p || !other.Connected || pose.EntryEnd > now {
+			continue
+		}
+		if forHighfive && (pose.HitUntil > now || pose.ActionUntil > now || (pose.lastAction != 0 && now-pose.lastAction < LobbyCooldown.Milliseconds())) {
+			continue
+		}
+		distance := math.Hypot(pose.X-p.Lobby.X, pose.Z-p.Lobby.Z)
+		if distance < best || (distance == best && target != nil && other.ID < target.ID) {
+			target, best = other, distance
+		}
+	}
+	return target, best
 }

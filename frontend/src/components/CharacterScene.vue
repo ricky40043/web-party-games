@@ -7,6 +7,7 @@ import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
 import { serverClock } from '@/sdk/clock'
 import { getPortrait, rememberPortrait } from '@/sdk/lobby-portraits'
 import type { RosterPlayer } from '@/sdk/types'
+import CharacterPortrait from './CharacterPortrait.vue'
 
 const props=defineProps<{preview?:string}>()
 const room=useRoomStore()
@@ -19,6 +20,9 @@ type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
 type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
 const actors=new Map<string,Actor>()
 const modelQuality=ref<'fallback'|'loading'|'glb'>('fallback')
+const arrivingNames=ref<string[]>([])
+const arrivalTarget=new THREE.Vector3(), cameraFocus=new THREE.Vector3()
+let arrivalZoom=1
 
 function dispose(root:THREE.Object3D){
   const materials=new Set<THREE.Material>(), geometries=new Set<THREE.BufferGeometry>(), textures=new Set<THREE.Texture>()
@@ -89,7 +93,7 @@ function createVortex(): Vortex {
       }
     `,
   })
-  const vortex = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), material)
+  const vortex = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 4.3), material)
   vortex.visible = false
   return vortex
 }
@@ -122,26 +126,26 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const skip=reduce.value || room.resumedPlayer===p.id
   const entering=!skip&&q.entryEnd>now&&q.entryEnd>q.entryAt
   const progress=entering?Math.max(0,Math.min(1,(now-q.entryAt)/(q.entryEnd-q.entryAt))):1
-  const fall=Math.max(0,Math.min(1,(progress-.20)/.55))
-  const height=entering?4.8*(1-fall*fall):0
-  const scale=entering&&progress<.20?Math.max(.03,progress/.20):1
+  const fall=Math.max(0,Math.min(1,(progress-.12)/.64))
+  const height=entering?6.4*(1-fall*fall):0
+  const scale=entering?THREE.MathUtils.lerp(.35,1,THREE.MathUtils.smoothstep(progress,.08,.27)):1
   if(a.first||entering){c.root.position.set(q.x,height,q.z);a.first=false}
   else{c.root.position.x=THREE.MathUtils.lerp(c.root.position.x,q.x,Math.min(1,dt*16));c.root.position.z=THREE.MathUtils.lerp(c.root.position.z,q.z,Math.min(1,dt*16));c.root.position.y=0}
   c.root.scale.setScalar(scale)
   c.setFacing(q.facing)
-  c.setAnimation(entering?(progress<.20?'jump':progress<.75?'fall':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'?'wave':'attack'):q.moveUntil>now?'run':'idle')
+  c.setAnimation(entering?(progress<.12?'jump':progress<.76?'fall':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'||q.action==='highfive'?'wave':'attack'):q.moveUntil>now?'run':'idle')
   c.update(dt)
   if(a.portal){
-    a.portal.visible=entering&&progress<.48
+    a.portal.visible=entering&&progress<.68
     if(a.portal.visible&&camera){
       // Offset slightly away from the viewer so the emerging avatar draws in front.
-      a.portal.position.set(q.x,5.0,q.z)
+      a.portal.position.set(q.x,4.6,q.z)
       a.portal.position.addScaledVector(camera.getWorldDirection(vortexViewDirection),.42)
       a.portal.quaternion.copy(camera.quaternion)
-      a.portal.scale.setScalar(.70+Math.sin(Math.min(1,progress/.48)*Math.PI)*.34)
+      a.portal.scale.setScalar(.86+Math.sin(Math.min(1,progress/.68)*Math.PI)*.30)
       const phase=a.portal.material.uniforms.uPhase, opacity=a.portal.material.uniforms.uOpacity
-      phase.value=progress*22
-      opacity.value=THREE.MathUtils.smoothstep(progress,0,.07)*(1-THREE.MathUtils.smoothstep(progress,.35,.48))
+      phase.value=progress*32
+      opacity.value=THREE.MathUtils.smoothstep(progress,0,.09)*(1-THREE.MathUtils.smoothstep(progress,.48,.68))
     }
   }
   a.dust.visible=entering&&progress>.73&&progress<.99
@@ -151,6 +155,41 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   for(const o of a.dust.children)if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=.65*(1-dustTime)
   a.ready.visible=!entering;a.ready.position.set(q.x,.035,q.z)
   ;(a.ready.material as THREE.MeshBasicMaterial).color.setHex(p.connected?(p.ready?0x86efac:0xfbbf24):0x64748b)
+}
+function frameArrivals(now:number,dt:number){
+  if(!camera)return
+  const active=reduce.value?[]:players.value.filter(p=>{
+    const q=poses.value[p.id]
+    return q && room.resumedPlayer!==p.id && q.entryAt>0 && q.entryAt<=now && q.entryEnd>now
+  })
+  const names=active.map(p=>p.name)
+  if(names.length!==arrivingNames.value.length||names.some((name,i)=>name!==arrivingNames.value[i])){
+    arrivingNames.value=names
+  }
+  arrivalTarget.set(0,.5,0)
+  let targetZoom=1
+  if(active.length){
+    arrivalTarget.set(0,2.8,0)
+    let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,weight=0
+    for(const p of active){
+      const q=poses.value[p.id]
+      arrivalTarget.x+=q.x/active.length;arrivalTarget.z+=q.z/active.length
+      minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x)
+      minZ=Math.min(minZ,q.z);maxZ=Math.max(maxZ,q.z)
+      const progress=(now-q.entryAt)/(q.entryEnd-q.entryAt)
+      weight=Math.max(weight,1-THREE.MathUtils.smoothstep(progress,.75,1))
+    }
+    const spread=Math.max(maxX-minX,maxZ-minZ)
+    targetZoom=1+(.80-Math.min(.42,spread*.055))*weight
+    arrivalTarget.x*=weight;arrivalTarget.z*=weight
+    arrivalTarget.y=THREE.MathUtils.lerp(.5,2.8,weight)
+  }
+  const blend=reduce.value?1:1-Math.exp(-dt*8)
+  cameraFocus.lerp(arrivalTarget,blend)
+  arrivalZoom=THREE.MathUtils.lerp(arrivalZoom,targetZoom,blend)
+  camera.position.set(cameraFocus.x,19,Math.max(19,19/camera.aspect)+cameraFocus.z)
+  camera.lookAt(cameraFocus)
+  if(Math.abs(camera.zoom-arrivalZoom)>.001){camera.zoom=arrivalZoom;camera.updateProjectionMatrix()}
 }
 function resize(){
   if(!mount.value||!renderer||!camera)return
@@ -174,6 +213,7 @@ function loop(t:number){
     const ids=new Set(players.value.map(p=>p.id))
     for(const [id,a] of actors)if(!ids.has(id))removeActor(id,a)
     const now=serverClock.now()
+    frameArrivals(now,dt)
     players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)renderActor(p,q,syncActor(roster(p),i),dt,now)})
   }
   try{renderer.render(scene,camera)}catch{fallback.value=true;cancelAnimationFrame(frame);return}
@@ -217,7 +257,7 @@ onBeforeUnmount(()=>{
     <div v-if="preview&&!fallback" class="pointer-events-none absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-xs" data-testid="character-model-quality">{{modelQuality==='glb'?'高品質模型':modelQuality==='loading'?'模型載入中…':'原始備援造型・高品質素材未就緒'}}</div>
     <div v-if="fallback&&preview" class="absolute inset-0 grid place-items-center" data-testid="preview-fallback">
       <img v-if="cached" :src="cached" :alt="CHARACTERS[preview]?.label" class="h-full w-full object-contain" />
-      <div v-else class="text-center"><div class="text-7xl">{{characterEmoji(preview)}}</div><p>{{CHARACTERS[preview]?.label}}</p><p class="text-xs text-white/60">3D 不可用，顯示角色備援圖示</p></div>
+      <div v-else class="text-center"><div class="mx-auto mb-2 w-24"><CharacterPortrait :character="preview" /></div><p>{{CHARACTERS[preview]?.label}}</p><p class="text-xs text-white/60">3D 不可用，顯示角色頭像</p></div>
     </div>
     <div v-if="fallback&&!preview" class="absolute inset-3 rounded-xl border border-teal-200/40 bg-teal-900/70" data-testid="lobby-fallback">
       <div v-for="p in players" :key="p.id" class="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-xs"
@@ -227,9 +267,13 @@ onBeforeUnmount(()=>{
       </div>
     </div>
     <div v-if="!preview" class="pointer-events-none absolute left-2 top-2 rounded-lg bg-black/50 px-2 py-1 text-xs font-bold">傳送門廣場 · {{players.length}} 人</div>
+    <div v-if="!preview&&!fallback&&arrivingNames.length" data-testid="lobby-arrival-caption"
+      class="pointer-events-none absolute bottom-3 left-1/2 max-w-[85%] -translate-x-1/2 truncate rounded-full border border-cyan-200/30 bg-slate-950/75 px-4 py-2 text-center text-sm font-bold text-cyan-100">
+      {{ arrivingNames.join('、') }}正在穿越漩渦
+    </div>
     <div v-if="!preview" class="sr-only">
       <span v-for="p in players" :key="p.id" :data-testid="'lobby-pose-'+p.id"
-        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-entry-start="poses[p.id]?.entryAt" :data-action="poses[p.id]?.actionUntil" :data-character="p.character" :data-ready="p.ready">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
+        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-entry-start="poses[p.id]?.entryAt" :data-action="poses[p.id]?.actionUntil" :data-action-type="poses[p.id]?.action" :data-character="p.character" :data-ready="p.ready">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
     </div>
   </div>
 </template>

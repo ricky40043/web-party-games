@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { startWithPlaylist } from './helpers'
 const pose=(page:Page,i:number)=>page.getByTestId(/^lobby-pose-/).nth(i)
 async function numberAttr(page:Page,i:number,name:string){return Number(await pose(page,i).getAttribute('data-'+name))}
-test('3D preview, two portal arrivals, authoritative contact, reconnect and return to lobby',async({browser})=>{
+test('3D preview, two portal arrivals, mutual high five, reconnect and return to lobby',async({browser})=>{
   const hostContext=await browser.newContext({viewport:{width:1600,height:900}})
   const contexts=[hostContext]
   try{
@@ -34,13 +34,18 @@ test('3D preview, two portal arrivals, authoritative contact, reconnect and retu
       await expect(page.getByTestId('join-character-'+character)).toHaveAttribute('aria-pressed','true')
     }
     await Promise.all(players.map(p=>p.getByTestId('join-btn').click()))
+    await expect(host.getByTestId('lobby-arrival-caption')).toBeVisible()
+    await host.screenshot({path:'test-results/3d-lobby/host-vortex.png'})
     await expect(host.getByTestId(/^lobby-pose-/)).toHaveCount(2)
     const entries=await Promise.all([numberAttr(host,0,'entry'),numberAttr(host,1,'entry')])
     expect(entries.every(x=>x>0)).toBe(true)
     expect(await numberAttr(host,0,'x')).not.toBe(await numberAttr(host,1,'x'))
     for(const page of players){
-      await expect(page.getByTestId('lobby-scene').locator('canvas')).toBeVisible()
-      await expect(page.getByTestId('lobby-slap')).toBeEnabled({timeout:12000})
+      await expect(page.getByTestId('lobby-scene')).toHaveCount(0)
+      await expect(page.getByTestId('lobby-direction-pad').getByRole('button')).toHaveCount(4)
+      await expect(page.getByTestId('lobby-highfive')).toBeEnabled({timeout:12000})
+      await expect(page.getByTestId('lobby-wave')).toBeEnabled()
+      await expect(page.getByTestId('lobby-slap')).toHaveCount(0)
     }
     await host.screenshot({path:'test-results/3d-lobby/host-plaza.png'})
     await players[0].screenshot({path:'test-results/3d-lobby/phone-plaza.png',fullPage:true})
@@ -48,26 +53,32 @@ test('3D preview, two portal arrivals, authoritative contact, reconnect and retu
     const left=(await numberAttr(host,0,'x'))<0?0:1,right=1-left
     const leftSkin=await pose(host,left).getAttribute('data-character')
     const a=players[leftSkin==='fox'?0:1],b=players[leftSkin==='fox'?1:0]
-    await a.getByTestId('lobby-slap').click()
-    await expect.poll(()=>numberAttr(host,left,'action')).toBeGreaterThan(0)
-    expect(await numberAttr(host,right,'hit')).toBe(0)
-    const joystick=a.getByTestId('lobby-joystick')
-    await joystick.scrollIntoViewIfNeeded()
-    const j=(await joystick.boundingBox())!
-    await a.mouse.move(j.x+j.width*.94,j.y+j.height/2);await a.mouse.down()
+    await a.getByTestId('lobby-highfive').click()
+    expect(await numberAttr(host,left,'action')).toBe(0)
+    expect(await numberAttr(host,right,'action')).toBe(0)
+    const rightButton=a.getByTestId('lobby-direction-right')
+    await rightButton.scrollIntoViewIfNeeded()
+    const j=(await rightButton.boundingBox())!
+    await a.mouse.move(j.x+j.width/2,j.y+j.height/2);await a.mouse.down()
     try{await expect.poll(()=>numberAttr(host,left,'x'),{timeout:10000}).toBeGreaterThan(1.45)}
     finally{await a.mouse.up()}
-    await a.getByTestId('lobby-slap').click()
-    await expect.poll(()=>numberAttr(host,right,'hit')).toBeGreaterThan(0)
+    await a.getByTestId('lobby-highfive').click()
+    await expect(pose(host,left)).toHaveAttribute('data-action-type','highfive')
+    await expect(pose(host,right)).toHaveAttribute('data-action-type','highfive')
+    expect(await numberAttr(host,left,'hit')).toBe(0)
+    expect(await numberAttr(host,right,'hit')).toBe(0)
     const action=await numberAttr(host,left,'action')
-    await a.getByTestId('lobby-slap').click()
+    expect(await numberAttr(host,right,'action')).toBe(action)
+    await a.getByTestId('lobby-highfive').click()
     expect(await numberAttr(host,left,'action')).toBe(action)
-    await b.getByTestId('lobby-wave').click()
-    await expect.poll(()=>numberAttr(host,right,'action')).toBeGreaterThan(0)
+    await expect.poll(async()=>{
+      await b.getByTestId('lobby-wave').click()
+      return pose(host,right).getAttribute('data-action-type')
+    }).toBe('wave')
     const saved=await numberAttr(host,left,'x')
     await a.reload()
     await expect(a.getByTestId('lobby-controls')).toBeVisible()
-    await expect(a.getByTestId(/^lobby-pose-/)).toHaveCount(2)
+    await expect(a.getByTestId('lobby-scene')).toHaveCount(0)
     expect(await numberAttr(host,left,'x')).toBe(saved)
     expect(await numberAttr(host,left,'entry')).toBe(entries[left])
     await startWithPlaylist({host,players,contexts,roomId},['001-mash-sprint'])
@@ -100,7 +111,8 @@ test('no WebGL: preview and lobby stay operable',async({browser})=>{
     await expect(page.getByTestId('preview-fallback')).toBeVisible()
     await page.getByTestId('confirm-character').click()
     await page.getByTestId('join-btn').click()
-    await expect(page.getByTestId('lobby-fallback')).toBeVisible()
+    await expect(page.getByTestId('lobby-scene')).toHaveCount(0)
+    await expect(page.getByTestId('lobby-direction-pad')).toBeVisible()
     if(await page.getByTestId('lobby-skip').isVisible())await page.getByTestId('lobby-skip').click()
     await expect(page.getByTestId('lobby-wave')).toBeEnabled()
     await page.getByTestId('lobby-wave').click()

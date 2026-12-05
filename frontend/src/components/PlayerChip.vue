@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { characterEmoji, colorHex } from '@/players'
+import { colorHex } from '@/players'
+import CharacterPortrait from './CharacterPortrait.vue'
 import type { PlayerView } from '@/stores/room'
 
 defineProps<{ player: PlayerView; showReady?: boolean; size?: 'sm' | 'md' | 'lg' }>()
@@ -8,11 +9,11 @@ defineProps<{ player: PlayerView; showReady?: boolean; size?: 'sm' | 'md' | 'lg'
 <template>
   <div class="flex min-w-0 items-center gap-3" :class="player.connected ? '' : 'opacity-45'">
     <div
-      class="grid shrink-0 place-items-center rounded-full border-4 border-white shadow-lg"
+      class="grid shrink-0 place-items-center overflow-hidden rounded-full border-4 border-white shadow-lg"
       :class="size === 'lg' ? 'h-20 w-20 text-5xl' : size === 'sm' ? 'h-9 w-9 text-xl' : 'h-14 w-14 text-3xl'"
       :style="{ background: colorHex(player.color) }"
     >
-      {{ characterEmoji(player.character) }}
+      <CharacterPortrait :character="player.character" />
     </div>
     <div class="min-w-0">
       <div class="truncate font-black" :class="size === 'lg' ? 'text-2xl' : 'text-base'">{{ player.name }}</div>
