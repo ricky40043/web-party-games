@@ -34,19 +34,30 @@ window.renderSceneryGame=async(id,count,cover=false)=>{
   engine.render()
   const withModel=read()
   const actors=game.chars??game.arena?.chars
-  const actorHeights=[]
+  const actorHeights=[],actorRects=[]
   const p=new THREE.Vector3()
   if(actors)for(const actor of actors.values()){
-    if(!actor.root.visible)continue
+    let visible=true
+    for(let o=actor.root;o;o=o.parent)if(!o.visible){visible=false;break}
+    if(!visible)continue
     const b=new THREE.Box3().setFromObject(actor.root)
     if(b.isEmpty())continue
-    let lo=Infinity,hi=-Infinity
-    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){p.set(x,y,z).project(engine.camera);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}
+    let lo=Infinity,hi=-Infinity,left=Infinity,right=-Infinity
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){p.set(x,y,z).project(engine.camera);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y);left=Math.min(left,p.x);right=Math.max(right,p.x)}
     actorHeights.push(Math.max(0,(hi-lo)*h/2))
+    actorRects.push({left,right,lo,hi})
   }
   actorHeights.sort((a,b)=>a-b)
   const medianActorHeight=actorHeights.length?actorHeights[Math.floor(actorHeights.length/2)]:null
-  const composition={environment:engine.canvas.dataset.environment,instances:Number(engine.canvas.dataset.environmentInstances),cameraZoom:engine.camera.zoom,medianActorHeight}
+  const clippedActors=actorRects.filter(a=>a.left< -1||a.right>1||a.lo< -1||a.hi>1).length
+  let overlapPairs=0
+  for(let i=0;i<actorRects.length;i++)for(let j=i+1;j<actorRects.length;j++){
+    const a=actorRects[i],b=actorRects[j]
+    const intersection=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo))
+    const smaller=Math.min((a.right-a.left)*(a.hi-a.lo),(b.right-b.left)*(b.hi-b.lo))
+    if(smaller>0&&intersection/smaller>.45)overlapPairs++
+  }
+  const composition={actorCount:actors?.size??null,visibleActorCount:actorRects.length,clippedActors,overlapPairs,environment:engine.canvas.dataset.environment,instances:Number(engine.canvas.dataset.environmentInstances),cameraZoom:engine.camera.zoom,medianActorHeight}
   if(cover){
     // Measure structures separately: flat ground and the sky do not count as a scene.
     const content=layer.root.children[0],environment=content.children.find(o=>o.name.startsWith('environment:'))
