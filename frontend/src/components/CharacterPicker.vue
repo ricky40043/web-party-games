@@ -7,7 +7,7 @@ const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boole
   allowRandom: false,
   testPrefix: 'character',
 })
-const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string]; transition: [active: boolean] }>()
 const absorbing = ref(false)
 const videoReady = ref(false)
 const mediaAllowed = ref(false)
@@ -53,6 +53,7 @@ function advance(step: number) {
 }
 async function closePreview() {
   clearTimeout(timer)
+  if (absorbing.value) emit('transition', false)
   absorbing.value = false
   videoReady.value = false
   dialog.value?.close()
@@ -71,6 +72,7 @@ function confirmSelection() {
   }
   mediaAllowed.value = !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
   absorbing.value = true
+  emit('transition', true)
   timer = setTimeout(() => {
     emit('update:modelValue', id)
     void closePreview()
