@@ -99,6 +99,7 @@ type Match struct {
 	Totals   map[string]int `json:"totals"`
 	Order    []string       `json:"order"` // 參賽者（加入順序），排行榜用
 	Finished bool           `json:"finished"`
+	SoloMobile bool          `json:"-"` // 手機單人模式：僅真人不足兩人時補靜止對手
 	Timing   Timing         `json:"-"`
 
 	settled map[string]*Result // roundId → 結算，冪等的依據（含試玩）

@@ -11,7 +11,7 @@ const practiceOpen=ref(false)
 const room = useRoomStore()
 const socket = useSocketStore()
 const connected = computed(() => room.players.filter((p) => p.connected))
-const allReady = computed(() => connected.value.length >= 2 && connected.value.every((p) => p.ready))
+const allReady = computed(() => connected.value.length >= 1 && connected.value.every((p) => p.ready))
 const settings = computed(() => room.settings!)
 
 const copied = ref(false)
@@ -52,10 +52,10 @@ onBeforeUnmount(() => {
 })
 
 const update = (patch: Partial<Settings>) => socket.sendOrWarn('UPDATE_SETTINGS', patch as Record<string, unknown>)
-const start = (force = false) => socket.sendOrWarn('START_MATCH', { force })
+const start = (force = false) => socket.sendOrWarn('START_MATCH', { force, soloMobile: connected.value.length === 1 })
 const kick = (id: string, name: string) => confirm(`要把「${name}」請出房間嗎？`) && socket.sendOrWarn('KICK_PLAYER', { playerId: id })
 const canStart = computed(
-  () => connected.value.length >= 2 && (settings.value.selectionMode === 'random' || (settings.value.playlist?.length ?? 0) > 0),
+  () => connected.value.length >= 1 && (settings.value.selectionMode === 'random' || (settings.value.playlist?.length ?? 0) > 0),
 )
 </script>
 
@@ -83,7 +83,7 @@ const canStart = computed(
     <section class="card flex min-h-0 flex-col">
       <div class="flex items-baseline justify-between">
         <h2 class="text-2xl font-black">玩家 {{ room.players.length }} / 8</h2>
-        <span class="text-sm text-white/60">主持人不算玩家，想玩請用手機加入</span>
+        <span class="text-sm text-white/60">{{ connected.length === 0 ? '無玩家時可由主持人試玩' : connected.length === 1 ? '手機操作，另一位對手不操作' : '主持人不算玩家，請用手機操作' }}</span>
       </div>
       <div class="mt-4 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto" data-testid="lobby-players">
         <div v-for="p in room.players" :key="p.id" class="flex items-center justify-between gap-2 rounded-2xl bg-black/20 p-3">
@@ -93,9 +93,9 @@ const canStart = computed(
         <div v-if="!room.players.length" class="col-span-2 py-16 text-center text-white/50">等玩家掃碼加入…</div>
       </div>
       <div class="mt-4 flex flex-col gap-2">
-        <button data-testid="host-open-practice" class="btn-blue py-3" @click="practiceOpen=true">單人試玩（主持人操作）</button>
+        <button v-if="connected.length === 0" data-testid="host-open-practice" class="btn-blue py-3" @click="practiceOpen=true">單人試玩（主持人操作）</button>
         <button data-testid="start-match" class="btn-primary py-4 text-2xl" :disabled="!canStart || !allReady" @click="start(false)">
-          {{ connected.length < 2 ? '至少要 2 位玩家' : allReady ? '開始派對！' : '等大家按「準備」…' }}
+          {{ connected.length === 0 ? '等待玩家加入' : !allReady ? '等大家按「準備」…' : connected.length === 1 ? '單人遊玩（手機操作）' : '開始派對！' }}
         </button>
         <button v-if="canStart && !allReady" data-testid="force-start" class="btn-ghost py-2 text-sm" @click="start(true)">不等了，直接開始</button>
       </div>

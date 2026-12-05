@@ -160,6 +160,9 @@ func (h *Hub) recoverHostRound(r *room.Room, liveRoundID string, ob *outbox) {
 
 // ─── 比賽流程（房主） ───────────────────────────────────
 
+// idleOpponentID 僅存在回合 roster，不建立房間玩家、連線或積分帳號。
+const idleOpponentID = "idle-opponent"
+
 func (h *Hub) buildPlaylist(r *room.Room, players int) []string {
 	if r.Settings.SelectionMode == "custom" {
 		out := make([]string, 0, len(r.Settings.Playlist))
@@ -192,7 +195,8 @@ func (h *Hub) buildPlaylist(r *room.Room, players int) []string {
 
 func (c *Client) handleStartMatch(raw json.RawMessage) {
 	var req struct {
-		Force bool `json:"force"`
+		Force      bool `json:"force"`
+		SoloMobile bool `json:"soloMobile"`
 	}
 	_ = decode(raw, &req)
 	r, _ := c.roomCtx(true)
@@ -205,7 +209,8 @@ func (c *Client) handleStartMatch(raw json.RawMessage) {
 		return
 	}
 	connected := r.ConnectedPlayers()
-	if len(connected) < 2 {
+	solo := req.SoloMobile && len(connected) == 1
+	if len(connected) < 2 && !solo {
 		r.Unlock()
 		c.sendError("NOT_ENOUGH_PLAYERS", "至少要 2 位玩家才能開始")
 		return
@@ -215,18 +220,23 @@ func (c *Client) handleStartMatch(raw json.RawMessage) {
 		c.sendError("NOT_ALL_READY", "還有玩家沒有按準備")
 		return
 	}
-	playlist := c.hub.buildPlaylist(r, len(connected))
+	playerCount := len(connected)
+	if solo {
+		playerCount = 2
+	}
+	playlist := c.hub.buildPlaylist(r, playerCount)
 	if len(playlist) == 0 {
 		r.Unlock()
 		c.sendError("EMPTY_PLAYLIST", "沒有可以玩的遊戲，請先選遊戲")
 		return
 	}
-	c.startMatchLocked(r, playlist)
+	c.startMatchLocked(r, playlist, solo)
 }
 
 // startMatchLocked 開新比賽並廣播（持有鎖進來、解鎖出去）
-func (c *Client) startMatchLocked(r *room.Room, playlist []string) {
+func (c *Client) startMatchLocked(r *room.Room, playlist []string, solo bool) {
 	r.Match = match.New(playlist, r.PlayerOrder(), c.hub.Timing)
+	r.Match.SoloMobile = solo
 	r.Status = room.StatusPlaying
 	r.Touch()
 	c.hub.reschedule(r)
@@ -260,6 +270,9 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 		if p, ok := r.Players[id]; ok && p.Connected {
 			roster = append(roster, id)
 		}
+	}
+	if r.Match.SoloMobile && len(roster) == 1 {
+		roster = append(roster, idleOpponentID)
 	}
 	need := 2
 	if req.Practice {
@@ -500,18 +513,23 @@ func (c *Client) handleRematch() {
 		return
 	}
 	connected := len(r.ConnectedPlayers())
+	solo := r.Match.SoloMobile && connected == 1
+	playerCount := connected
+	if solo {
+		playerCount = 2
+	}
 	playlist := make([]string, 0)
 	for _, id := range r.Match.Playlist {
-		if c.hub.catalog.IsPlayable(id, connected) {
+		if c.hub.catalog.IsPlayable(id, playerCount) {
 			playlist = append(playlist, id)
 		}
 	}
-	if connected < 2 || len(playlist) == 0 {
+	if (connected < 2 && !solo) || len(playlist) == 0 {
 		r.Unlock()
 		c.sendError("NOT_ENOUGH_PLAYERS", "玩家不夠或沒有可玩的遊戲")
 		return
 	}
-	c.startMatchLocked(r, playlist)
+	c.startMatchLocked(r, playlist, solo)
 }
 
 // ─── 熱路徑：玩家輸入 ───────────────────────────────────
