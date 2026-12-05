@@ -239,6 +239,7 @@ onBeforeUnmount(()=>{
    <section class="practice-panel flex min-h-0 flex-1 flex-col overflow-hidden border-t border-white/15 bg-[#211643] pb-[env(safe-area-inset-bottom)]" data-testid="practice-controls">
     <div class="flex shrink-0 flex-wrap items-center justify-between gap-1 px-2 py-1 text-xs">
      <span>{{game?.meta.name??meta?.name}} · {{roster.length}} 人</span>
+     <span v-if="state.score" data-testid="practice-score" class="font-bold text-party-300">{{state.score}}</span>
      <span data-testid="practice-input-count">輸入 {{inputCount}}</span>
     </div>
     <div class="flex shrink-0 gap-1 overflow-x-auto px-2 pb-1">
