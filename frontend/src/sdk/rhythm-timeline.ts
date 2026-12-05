@@ -7,12 +7,27 @@ export function chooseTrack(c:MusicCatalog, game:string, round:string, selected?
  const t=c.tracks.find(x=>x.id===pool[i])
  if(t&&/^[A-D]0[1-5]\.mp3$/.test(t.file)&&Number.isFinite(t.bpm)&&t.bpm>0&&Number.isFinite(t.duration)&&t.duration>0&&t.beats.length>=16&&t.beats.every((v,i,a)=>Number.isFinite(v)&&v>=0&&v<t.duration&&(i===0||v>a[i-1])))return t
 }
+// Playback/chart corrections live apart from the measured source catalog.
+// The loop choices are candidates for the opt-in QA build, not release approval.
+const INTRO_BEATS_TO_SKIP: Readonly<Record<string,number>> = {A03:4,A05:1}
+const QA_SPLICES: Readonly<Record<string,{end:number;from:number}>> = {
+ D03:{end:60,from:24}, D05:{end:64,from:20},
+}
+
 export function extendTimeline(t:MusicTrack,duration:number){
- const beats=t.beats.slice()
- if(duration<=t.duration+.001)return {beats,splice:null}
- const end=Math.floor((beats.length-4)/4)*4,from=4,seam=beats[end],source=beats[from]
+ const sourceBeats=t.beats
+ const skip=INTRO_BEATS_TO_SKIP[t.id]??0
+ const beats=sourceBeats.slice(skip)
+ if(beats.length<2)throw Error('Insufficient playable chart beats')
+ const firstPlayableBeat=skip>0?beats[0]:null
+ if(duration<=t.duration+.001)return {beats,splice:null,firstPlayableBeat}
+ const {end,from}=QA_SPLICES[t.id]??{end:Math.floor((sourceBeats.length-4)/4)*4,from:4}
+ if(!Number.isInteger(end)||!Number.isInteger(from)||from<skip||end<=from||end>=sourceBeats.length||end%4!==from%4)throw Error('Invalid rhythm splice')
+ const seam=sourceBeats[end],source=sourceBeats[from]
  if(source+duration-seam>t.duration)throw Error('Insufficient audio for extension')
- return {beats:[...beats.slice(0,end),...beats.slice(from).map(b=>seam+b-source).filter(b=>b<=duration+.5)],splice:{seam,source}}
+ // Keep the destination seam once, exactly at the shared audio/cue boundary.
+ const loop=sourceBeats.slice(from+1).map(b=>seam+(b-source)).filter(b=>b<=duration+.5)
+ return {beats:[...sourceBeats.slice(skip,end),seam,...loop],splice:{seam,source},firstPlayableBeat}
 }
 export class BeatTimeline{
  constructor(readonly beats:readonly number[],readonly bpm:number){}

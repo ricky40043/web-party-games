@@ -10,7 +10,7 @@ export class RhythmMusic extends BeatTimeline{
  private button:HTMLButtonElement|null=null
  private unsub:()=>void
  private gain:GainNode
- constructor(readonly track:MusicTrack,beats:number[],private ac:AudioContext,private buffer:AudioBuffer,private rate:number,private level:number){
+ constructor(readonly track:MusicTrack,beats:number[],private ac:AudioContext,private buffer:AudioBuffer,private rate:number,private level:number,readonly firstPlayableBeat:number|null=null){
   super(beats,track.bpm);this.gain=ac.createGain();this.gain.connect(ac.destination);this.unsub=audioSettings.subscribe(()=>this.sync());this.sync()
  }
  private sync(){this.gain.gain.value=audioSettings.effectiveVolume*this.level}
@@ -31,10 +31,11 @@ export class RhythmMusic extends BeatTimeline{
    const plan=extendTimeline(t,duration);let buffer=decoded
    if(plan.splice){
     const sr=decoded.sampleRate,n=Math.ceil(duration*sr),seam=Math.round(plan.splice.seam*sr),from=Math.round(plan.splice.source*sr),fade=Math.min(Math.round(sr*.025),from,seam)
+    if(seam>decoded.length||from+n-seam>decoded.length)throw Error('Decoded audio too short for extension')
     buffer=ac.createBuffer(decoded.numberOfChannels,n,sr)
     for(let ch=0;ch<decoded.numberOfChannels;ch++){const input=decoded.getChannelData(ch),out=buffer.getChannelData(ch);out.set(input.subarray(0,seam));out.set(input.subarray(from,from+n-seam),seam);for(let i=0;i<fade;i++){const f=(i+1)/fade;out[seam-fade+i]=out[seam-fade+i]*(1-f)+input[from-fade+i]*f}}
    }
-   return new RhythmMusic(t,plan.beats,ac,buffer,1/timeScale,game.startsWith('020-')?.10:.62)
+   return new RhythmMusic(t,plan.beats,ac,buffer,1/timeScale,game.startsWith('020-')?.10:.62,plan.firstPlayableBeat)
   }catch(e){if(ac)void ac.close().catch(()=>{});console.warn('Rhythm audio unavailable; original soundtrack retained',e);return}
  }
  async unlock(stage:HTMLElement):Promise<boolean>{

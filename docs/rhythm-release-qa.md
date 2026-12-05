@@ -19,12 +19,21 @@ or the catalog. Separately run `python3 scripts/music/test_catalog.py`.
 | D03 | Current 37.0957→2.7837 s pre/post loudness mismatch 24.7/12.3 dB. Candidate A 37.0957→18.8073, 2.1/0.6 dB; candidate B 34.8109→14.2327, 0.2/0.0 dB. | Zero-based indices 64→32 and 60→24, all preserve 4-beat phase and can reach 45 s without silence. Listen to both at normal level; choose for phrase/meter, not RMS alone. 0.5039 s first selected phase has bass evidence, but 2x subdivision is strong. |
 | D05 | Current 37.0009→2.7088 s mismatch 13.6/4.3 dB. Candidate 37.0009→11.8630, 2.4/3.3 dB. | Zero-based 64→20, equal phase and enough headroom. 0.4141 phase is plausible for the kick; audible leading 0.125 s transient is not automatically the downbeat. Audition phase and seam both. |
 
-These exclusions and jumps are candidate chart metadata, not edits to the
-measurements audited in the supplied ZIP. If adding per-track splice metadata,
-validate integer bounds, `0 <= from < end < beats.length`, matching confirmed
-meter/phase, source headroom, loop boundaries, and fallback to original audio
-when the waveform, metadata or renderer is invalid. Test exactly one seam
-beat in both audio and cue timelines.
+The opt-in build now uses a separate chart policy in
+`frontend/src/sdk/rhythm-timeline.ts`, not edits to the measured grid or MP3s.
+A03 excludes source beat indices 0–3 and A05 excludes index 0. The runtime
+also drops inputs stamped before the first retained beat so that a tap sent
+during silence cannot receive a score or stray penalty simply because it
+arrived later. The game's own count-in still applies: for 019 the first
+playable source beat and the first graded chart note are not always the same.
+
+D03 candidate B (60→24) and D05 candidate (64→20) are staged for audition
+only. The runtime checks index bounds, phase and source/decoded headroom;
+the splice planner includes exactly one cue at the audio seam. Diagnostic
+two-sided RMS mismatch is lower than the old splice, but listening for
+phrase continuity and correct meter remains required. Regenerate original
+and candidate audition files with the command above; no 45-second WAVs
+or audition files are shipped. Production remains off by default.
 
 ## Browser/mobile and multiplayer gates
 
@@ -80,3 +89,14 @@ Never estimate end-to-end phone input latency from only a synthetic clock test.
    and repeat at production-like host URL before requesting approval.
 
 For an isolated preview only: `cd frontend && VITE_ENABLE_GEMINI_RHYTHM=true npm run dev`. The draft deliberately excludes 034 even when enabled. Do not enable the flag on production before release approval.
+
+### 034 isolated pitch-preserving experiment
+
+A separate offline QA pass rendered all five C-pool tracks at 40.000 seconds
+without changing their original MP3s. The target remained the original 68-beat
+schedule (first at 1.0000 s and last at 39.3206 s), not a constant BPM chart.
+C03 gave the best sampled timing (56 strong source transients, 4.3 ms
+median and 19.3 ms p95 absolute displacement from the target); one sampled
+peak was about 90 ms early and unmeasured beats still need review. C05 had
+five sampled peaks outside 80 ms. These are onset diagnostics, not perceived
+timing or device latency. No pilot WAVs are shipped and 034 stays disabled.

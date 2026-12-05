@@ -237,6 +237,10 @@ export class GameRuntime {
   input(input: PlayerInput) {
     if (this.destroyed || !this.started || this.paused) return
     if (input.roundId !== this.opts.roundId) return
+    const firstBeat=this.ctx.music?.firstPlayableBeat
+    // Use validated input time, not arrival time: a queued tap from the silent
+    // intro must not turn into a hit or a stray penalty after the intro ends.
+    if(firstBeat!=null&&Math.round(this.ctx.inputTime(input)-this.musicEpoch)<Math.round(firstBeat*1000))return
     inputLatency.add(serverClock.now() - input.timestamp)
     this.game.onPlayerInput(input)
   }
