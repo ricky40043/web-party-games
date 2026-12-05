@@ -68,3 +68,15 @@ test('desktop keyboard and eight-person local roster',async({browser})=>{
   await page.screenshot({path:'test-results/local-practice/desktop-eight.png'})
  }finally{await page.close()}
 })
+
+test('leaving direct practice starts the room connection on home', async ({ page }) => {
+ const sockets: string[] = []
+ page.on('websocket', ws => { if (new URL(ws.url()).pathname === '/ws') sockets.push(ws.url()) })
+ await page.goto('/practice')
+ await expect(page.getByTestId('local-practice')).toBeVisible()
+ expect(sockets).toHaveLength(0)
+ await page.getByTestId('practice-exit').click()
+ await expect(page).toHaveURL(/\/$/)
+ await expect(page.getByTestId('create-room')).toBeVisible()
+ await expect.poll(() => sockets.length).toBeGreaterThan(0)
+})
