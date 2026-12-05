@@ -2,7 +2,7 @@ import { expect,test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync,writeFileSync,readFileSync } from 'node:fs'
 import { resolve,join } from 'node:path'
-type Frame={id:string;n:number;pass:string;width:number;height:number;environment:string;cameraZoom:number;medianActorHeight:number|null;scenicPropRatio:number;nonDarkRatio:number;colorBins:number}
+type Frame={id:string;n:number;pass:string;width:number;height:number;environment:string;cameraZoom:number;medianActorHeight:number|null;scenicPropRatio:number;nonDarkRatio:number;colorBins:number;actorCount:number|null;visibleActorCount:number;clippedActors:number;overlapPairs:number}
 type Harness=Window & {sceneryGames:string[];renderSceneryGame:(id:string,n:number,cover:boolean)=>Promise<Frame>}
 test('capture every expansion game with exactly eight players',async({page})=>{
  const out=resolve('test-results/expansion-eight-media')
@@ -30,6 +30,10 @@ test('capture every expansion game with exactly eight players',async({page})=>{
    expect(bytes.length).toBeGreaterThan(3000)
    writeFileSync(join(out,'covers',g.gameId+'-8.jpg'),bytes)
    results.push(r)
+   if(r.actorCount!==8)review.push(g.gameId+': actor map count '+r.actorCount+' (inspect game-specific representation)')
+   if(r.visibleActorCount!==8)review.push(g.gameId+': projected visible actor count '+r.visibleActorCount+' (may be intentional for this phase)')
+   if(r.clippedActors>0)review.push(g.gameId+': '+r.clippedActors+' projected actor bounds outside viewport')
+   if(r.overlapPairs>0)review.push(g.gameId+': '+r.overlapPairs+' potentially overlapping actor pairs (bounding-box estimate)')
    if(r.medianActorHeight!==null&&r.medianActorHeight<28)review.push(g.gameId+': small median character projection')
    if(r.scenicPropRatio<.02)review.push(g.gameId+': sparse visible scenic props')
   }catch(e){failures.push(g.gameId+': '+String(e));console.error(failures.at(-1))}
