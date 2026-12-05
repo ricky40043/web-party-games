@@ -48,13 +48,22 @@ window.renderSceneryGame=async(id,count,cover=false)=>{
   const medianActorHeight=actorHeights.length?actorHeights[Math.floor(actorHeights.length/2)]:null
   const composition={environment:engine.canvas.dataset.environment,instances:Number(engine.canvas.dataset.environmentInstances),cameraZoom:engine.camera.zoom,medianActorHeight}
   if(cover){
+    // Measure structures separately: flat ground and the sky do not count as a scene.
+    const content=layer.root.children[0],environment=content.children.find(o=>o.name.startsWith('environment:'))
+    const props=environment?[...environment.children.filter(o=>!o.userData.environmentTerrain),...content.children.filter(o=>o!==environment),game.sceneryDressing].filter(o=>o?.visible):[]
+    for(const o of props)o.visible=false
+    let withoutProps
+    try{engine.render();withoutProps=read()}finally{for(const o of props)o.visible=true;engine.render()}
+    let propPixels=0
+    for(let i=0;i<withModel.length;i+=4)if(Math.abs(withModel[i]-withoutProps[i])+Math.abs(withModel[i+1]-withoutProps[i+1])+Math.abs(withModel[i+2]-withoutProps[i+2])>24)propPixels++
+    const scenicPropRatio=propPixels/(w*h)
     const colors=new Set();let nonDark=0,samples=0
     for(let i=0;i<withModel.length;i+=4*47){
       const r=withModel[i],g=withModel[i+1],b=withModel[i+2]
       colors.add((r>>4)*256+(g>>4)*16+(b>>4));if(r+g+b>36)nonDark++;samples++
     }
     const debug=gl.getExtension('WEBGL_debug_renderer_info')
-    return {...composition,id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,width:w,height:h,colorBins:colors.size,nonDarkRatio:nonDark/samples,seconds:t,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
+    return {...composition,scenicPropRatio,id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,width:w,height:h,colorBins:colors.size,nonDarkRatio:nonDark/samples,seconds:t,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
   }
   const models=[layer.root.children[0],game.sceneryDressing].filter(Boolean)
   const previous=models.map(m=>m.visible)
