@@ -9,6 +9,8 @@ const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boole
 })
 const emit = defineEmits<{ 'update:modelValue': [value: string]; transition: [active: boolean]; 'queue-join': [] }>()
 const absorbing = ref(false)
+const previewScene = ref<{ capturePortalImage: (id: string) => string } | null>(null)
+const portalImage = ref('')
 const videoReady = ref(false)
 const mediaAllowed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -56,6 +58,7 @@ async function closePreview() {
   if (absorbing.value) emit('transition', false)
   absorbing.value = false
   videoReady.value = false
+  portalImage.value = ''
   dialog.value?.close()
   sequence.value = []
   await nextTick()
@@ -71,6 +74,7 @@ function confirmSelection() {
     return
   }
   mediaAllowed.value = !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  portalImage.value = previewScene.value?.capturePortalImage?.(id) || ''
   absorbing.value = true
   emit('transition', true)
   timer = setTimeout(() => {
@@ -128,7 +132,8 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
           <video v-if="mediaAllowed" class="portal-video" :class="{ visible: videoReady }"
             :src="assetBase + 'portal/portal-in-bg.mp4'" :poster="assetBase + 'portal/portal-in-poster.jpg'"
             muted autoplay playsinline preload="auto" @playing="videoReady = true" @error="videoReady = false" @stalled="videoReady = false" />
-          <CharacterPortrait :character="pending" class="portal-avatar" />
+          <img v-if="portalImage" :src="portalImage" :data-character="pending" data-testid="portal-character-image" data-source="preview" alt="" class="portal-avatar portal-cutout" @error="portalImage = ''" />
+          <CharacterPortrait v-else :character="pending" class="portal-avatar" data-testid="portal-character-image" data-source="portrait" :data-character="pending" />
           <div class="portal-actions"><button v-if="canQueueJoin || joinQueued" type="button" data-testid="portal-queue-join" class="btn-primary" :disabled="joinQueued" @click="emit('queue-join')">{{ joinQueued ? '加入排隊中…' : '加入遊戲' }}</button><button type="button" class="btn-ghost" @click="closePreview">取消</button></div>
         </section>
         <section v-else-if="pending" class="preview-panel">
@@ -138,7 +143,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
             <output data-testid="preview-character-position">{{ index + 1 }} / {{ sequence.length }}</output>
           </header>
           <div class="preview-stage">
-            <CharacterScene :preview="pending" class="preview-world" />
+            <CharacterScene ref="previewScene" :preview="pending" class="preview-world" />
             <button type="button" class="preview-arrow prev" data-testid="preview-previous" aria-label="上一位角色"
               :disabled="sequence.length <= 1" @click="advance(-1)">‹</button>
             <button type="button" class="preview-arrow next" data-testid="preview-next" aria-label="下一位角色"
@@ -187,6 +192,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
 .portal-css { background:repeating-conic-gradient(from 0deg,#110b28 0deg,#682bd0 24deg,#50d9ff 40deg,#110b28 72deg); mask-image:radial-gradient(circle,#000 15%,#0009 55%,transparent 90%); animation:portal-spin 2s linear infinite; }
 .portal-video { object-fit:cover; opacity:0; } .portal-video.visible { opacity:1; }
 .portal-avatar { position:absolute; left:50%; top:50%; width:min(48vw,220px); animation:portal-swallow 1.35s ease-in forwards; }
+.portal-cutout { height:min(42dvh,300px); width:min(60vw,260px); object-fit:contain; }
 .portal-actions { display:flex; gap:.5rem; white-space:nowrap; position:absolute; bottom:max(1rem,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); }
 @keyframes portal-spin { to { transform:rotate(360deg) scale(1.4); } }
 @keyframes portal-swallow { 0% { transform:translate(-50%,-50%) scale(1); opacity:1; } 80% { opacity:1; } 100% { transform:translate(-50%,-50%) rotate(540deg) scale(.02); opacity:0; } }
