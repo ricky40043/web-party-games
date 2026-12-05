@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
-import { buildWorldDressing, buildWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
-import { buildVisualBackdrop, enableVisualShadows, GameplayFraming, visualSky, visualTheme } from './expansion-visual'
+import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
+import { buildVisualBackdrop, enableVisualShadows, ComposedGameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -35,7 +35,7 @@ export abstract class ExpansionRound implements MiniGame {
   protected camPos=new THREE.Vector3(0,18,24)
   protected camLook=new THREE.Vector3(0,1,0)
   protected lastFx=new Map<string,number>()
-  private framing = new GameplayFraming()
+  private framing = new ComposedGameplayFraming()
   private backdrop?: ReturnType<typeof buildVisualBackdrop>
   private worldFeedback?:WorldFeedback
   private sceneryDressing?:THREE.Group
@@ -75,7 +75,7 @@ export abstract class ExpansionRound implements MiniGame {
     this.camLook.set(0,rows===2?1.9:1.2,0)
     const d=rows===2?26:Math.max(12,cols*5.6)
     // Single-row stations benefit from a lower eye-level view. Preserve the rear-row visibility in two-row games.
-    if(this.polishedVisuals&&rows===1)this.camPos.set(0,d*.55+1,d*.94)
+    if(this.polishedVisuals&&rows===1)this.camPos.set(0,4.5+Math.max(0,cols-2)*.65,Math.max(12,cols*4.4+3.3))
     else this.camPos.set(0,d*0.65+1,d*0.88)
   }
   protected spark(id:string,x:number,y:number,z:number,color=0xffd23f,count=4) {
@@ -101,15 +101,14 @@ export abstract class ExpansionRound implements MiniGame {
       enableVisualShadows(this.field)
       if(world){
         improveWorldCamera(world,this.engine.camera,this.field,this.camPos,this.camLook)
-        const layer=buildWorldLayer(world)
+        const id=Number(this.ctx.gameId.split('-')[0])
+        this.sceneryDressing=buildWorldDressing(world,id,this.ctx.players.length)
+        const layer=buildComposedWorldLayer(world,id,this.field,this.camPos,this.camLook,!!this.sceneryDressing)
         this.backdrop=layer
         this.engine.setScenery(layer)
-        this.sceneryDressing=buildWorldDressing(world,Number(this.ctx.gameId.split('-')[0]),this.ctx.players.length)
-        if(this.sceneryDressing){
-          // The actual world model replaces the occluded background model, not gameplay.
-          layer.root.children[0].visible=false
-          this.engine.scene.add(this.sceneryDressing)
-        }
+        if(this.sceneryDressing)this.engine.scene.add(this.sceneryDressing)
+        this.engine.canvas.dataset.environment=layer.habitat
+        this.engine.canvas.dataset.environmentInstances=String(layer.instances)
         this.worldFeedback=new WorldFeedback(world)
         this.engine.canvas.dataset.visualWorld=world.name
       }else this.backdrop=buildVisualBackdrop(theme,this.field,this.camPos,this.camLook.clone())

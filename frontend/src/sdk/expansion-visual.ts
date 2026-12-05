@@ -60,6 +60,54 @@ export class GameplayFraming {
   }
 }
 
+
+/** Fit actual mesh projections, not corners of one huge union AABB. Only explicitly
+ * tagged non-interactive decor is ignored; hidden hazard pools remain conservative.
+ * Max 1.85x magnification; never force a tighter view on a board that already fills it. */
+export function composedGameplayZoom(camera:THREE.PerspectiveCamera,field:THREE.Object3D){
+  camera.updateMatrixWorld(true);field.updateWorldMatrix(true,true)
+  const p=new THREE.Vector3();let x=0,y=0,count=0,invalid=false
+  function visit(node:THREE.Object3D){
+    if(node.userData.cameraDecor===true)return
+    if(node instanceof THREE.Mesh){
+      const geo=node.geometry
+      if(!geo.boundingBox)geo.computeBoundingBox()
+      const b=geo.boundingBox
+      if(b&&!b.isEmpty()){
+        for(const px of [b.min.x,b.max.x])for(const py of [b.min.y,b.max.y])for(const pz of [b.min.z,b.max.z]){
+          p.set(px,py,pz).applyMatrix4(node.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
+          if(p.z>=-camera.near){invalid=true;continue}
+          p.applyMatrix4(camera.projectionMatrix)
+          if(!Number.isFinite(p.x+p.y)){invalid=true;continue}
+          x=Math.max(x,Math.abs(p.x)/camera.zoom);y=Math.max(y,Math.abs(p.y)/camera.zoom);count++
+        }
+      }
+    }
+    for(const child of node.children)visit(child)
+  }
+  visit(field)
+  return invalid||!count?1:Math.max(1,Math.min(1.85,.94/Math.max(x,.001),.82/Math.max(y,.001)))
+}
+export class ComposedGameplayFraming{
+  private elapsed=1
+  private target=1
+  private initialized=false
+  update(camera:THREE.PerspectiveCamera,field:THREE.Object3D,dt:number){
+    // Sample at 10Hz to keep moving hazards in view, without per-frame traversal.
+    this.elapsed+=Math.max(0,Math.min(.1,dt))
+    if(this.elapsed>=.1){
+      this.target=composedGameplayZoom(camera,field)
+      this.elapsed=0
+    }
+    const next=this.initialized?Math.min(this.target,camera.zoom+Math.max(0,Math.min(.05,dt))*1.4):this.target
+    this.initialized=true
+    if(Math.abs(next-camera.zoom)>.0001){camera.zoom=next;camera.updateProjectionMatrix()}
+  }
+  reset(camera:THREE.PerspectiveCamera){
+    camera.zoom=1;camera.updateProjectionMatrix();this.elapsed=1;this.initialized=false;this.target=1
+  }
+}
+
 /** Decorative geometry is behind the initial gameplay bounds, never part of physics.
  * No new ground is placed underneath hazards. Shared geometry/materials keep the cost low.
  */
