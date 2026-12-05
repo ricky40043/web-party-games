@@ -6,6 +6,16 @@ export interface ApprovedCharacterModel {
   portrait?: string
 }
 export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {
+  "rimuru": {
+    "file": "rimuru.glb",
+    "front": "+Z",
+    "portrait": "rimuru.webp"
+  },
+  "pikachu": {
+    "file": "pikachu.glb",
+    "front": "+Z",
+    "portrait": "pikachu.webp"
+  },
   "luffy": {
     "file": "luffy.glb",
     "front": "+Z",
