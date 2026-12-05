@@ -4,7 +4,7 @@ const entries=Object.entries(modules).map(([path,load])=>({id:path.split('/').at
 const stage=document.getElementById('stage')
 let active
 window.sceneryGames=entries.map(x=>x.id)
-window.renderSceneryGame=async(id,count)=>{
+window.renderSceneryGame=async(id,count,cover=false)=>{
   if(active){active.destroy();active=undefined}
   stage.replaceChildren()
   const def=(await entries.find(x=>x.id===id).load()).default
@@ -22,6 +22,9 @@ window.renderSceneryGame=async(id,count)=>{
   game.start()
   t=.05
   game.update(.05,t)
+  // Covers show a real running round, after a short deterministic warm-up.
+  // No fake input, scores, sprites or hand-authored cover images.
+  if(cover)for(let frame=2;frame<=16;frame++){t=frame*.05;game.update(.05,t)}
   const engine=game.engine
   if(!engine?.renderer||!engine.scenery)throw Error(id+': no WebGL scenery layer')
   const layer=engine.scenery
@@ -29,6 +32,15 @@ window.renderSceneryGame=async(id,count)=>{
   const read=()=>{const p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);return p}
   engine.render()
   const withModel=read()
+  if(cover){
+    const colors=new Set();let nonDark=0,samples=0
+    for(let i=0;i<withModel.length;i+=4*47){
+      const r=withModel[i],g=withModel[i+1],b=withModel[i+2]
+      colors.add((r>>4)*256+(g>>4)*16+(b>>4));if(r+g+b>36)nonDark++;samples++
+    }
+    const debug=gl.getExtension('WEBGL_debug_renderer_info')
+    return {id,n,theme:engine.canvas.dataset.visualWorld,pass:engine.canvas.dataset.sceneryPass,width:w,height:h,colorBins:colors.size,nonDarkRatio:nonDark/samples,seconds:t,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
+  }
   const models=[layer.root.children[0],game.sceneryDressing].filter(Boolean)
   const previous=models.map(m=>m.visible)
   models.forEach(m=>m.visible=false)
