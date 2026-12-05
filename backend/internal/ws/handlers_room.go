@@ -114,6 +114,7 @@ func (c *Client) handleJoinRoom(raw json.RawMessage) {
 	var req struct {
 		RoomID     string `json:"roomId"`
 		PlayerName string `json:"playerName"`
+		Character  string `json:"character"`
 	}
 	if err := decode(raw, &req); err != nil {
 		c.sendError("BAD_PAYLOAD", "加入參數格式錯誤")
@@ -127,7 +128,7 @@ func (c *Client) handleJoinRoom(raw json.RawMessage) {
 	c.leaveCurrent()
 	ob := &outbox{}
 	r.Lock()
-	p, err := c.hub.rooms.AddPlayer(r, req.PlayerName, c.ID)
+	p, err := c.hub.rooms.AddPlayerWithCharacter(r, req.PlayerName, c.ID, req.Character)
 	if err != nil {
 		r.Unlock()
 		c.fail(err)

@@ -106,6 +106,11 @@ func (s *Service) All() []*Room {
 
 // AddPlayer 加入新玩家（需持有 r 的鎖）。沒給名字且房間不要求取名時自動配暱稱。
 func (s *Service) AddPlayer(r *Room, requestedName, connID string) (*Player, error) {
+	return s.AddPlayerWithCharacter(r, requestedName, connID, "")
+}
+
+// AddPlayerWithCharacter 加入時指定角色；空字串保留原本隨機分配。需持有 r 的鎖。
+func (s *Service) AddPlayerWithCharacter(r *Room, requestedName, connID, character string) (*Player, error) {
 	if len(r.Players) >= s.maxPlayers {
 		return nil, ErrRoomFull
 	}
@@ -114,7 +119,11 @@ func (s *Service) AddPlayer(r *Room, requestedName, connID string) (*Player, err
 		taken[p.Name] = true
 	}
 	name := names.Sanitize(requestedName)
-	character := Characters[rand.Intn(len(Characters))]
+	if character == "" {
+		character = Characters[rand.Intn(len(Characters))]
+	} else if !validCharacter(character) {
+		return nil, ErrBadValue
+	}
 	avatar := names.RandomAvatar()
 	if name == "" {
 		if r.Settings.RequireNickname {

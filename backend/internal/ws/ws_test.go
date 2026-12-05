@@ -682,3 +682,25 @@ func TestBetaGameCanStartOnProduction(t *testing.T) {
 		t.Fatalf("自選測試版應可直接開始，實際 %s", gameID)
 	}
 }
+
+func TestJoinSelectedCharacter(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	p := e.dial(t)
+	p.send("JOIN_ROOM", map[string]any{"roomId": h.roomID, "character": "fox"})
+	d := p.expect("JOIN_SUCCESS")
+	check := func(data map[string]any) {
+		t.Helper()
+		players := data["snapshot"].(map[string]any)["players"].([]any)
+		if len(players) != 1 || players[0].(map[string]any)["character"] != "fox" {
+			t.Fatalf("玩家和房主快照應包含選取角色: %v", players)
+		}
+	}
+	check(d)
+	check(h.expect("ROOM_UPDATED"))
+	bad := e.dial(t)
+	bad.send("JOIN_ROOM", map[string]any{"roomId": h.roomID, "character": "invalid"})
+	if d := bad.expect("ERROR"); d["code"] != "BAD_PAYLOAD" {
+		t.Fatalf("無效角色應回傳錯誤: %v", d)
+	}
+}

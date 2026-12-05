@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
+import CharacterPicker from '@/components/CharacterPicker.vue'
 import { useSocketStore } from '@/stores/socket'
 import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
@@ -11,19 +12,17 @@ const props = defineProps<{ roomId?: string }>()
 const socket = useSocketStore()
 const code = ref(sanitizeRoomCode(props.roomId ?? ''))
 const name = ref('')
+const character = ref('')
 const nameInput = ref<HTMLInputElement | null>(null)
 const needName = ref(false)
 const joining = ref(false)
 const scanning = ref(false)
 const errorText = ref('')
 const badLink = Boolean(props.roomId) && !isValidRoomCode(code.value)
-// 掃 QR 進來（網址帶了正確房號）：連上就直接加入，不用再按按鈕
-const autoJoining = ref(isValidRoomCode(code.value))
 const canJoin = computed(() => isValidRoomCode(code.value) && socket.isConnected && !joining.value)
 
 const off = on('error', (e: { code: string; message?: string }) => {
   joining.value = false
-  autoJoining.value = false
   if (e.code === 'NAME_REQUIRED') {
     needName.value = true
     errorText.value = ''
@@ -36,30 +35,17 @@ onBeforeUnmount(off)
 watch(code, () => (errorText.value = ''))
 
 function join() {
-  if (!isValidRoomCode(code.value) || joining.value) return
+  if (!canJoin.value) return
   joining.value = true
   errorText.value = ''
-  socket.joinRoom(code.value, name.value.trim())
+  socket.joinRoom(code.value, name.value.trim(), character.value)
 }
 
 function onScanned(roomCode: string) {
   scanning.value = false
   code.value = roomCode
-  autoJoining.value = true
-  join()
+  // 掃碼只填入房號，讓新玩家先選角色再加入。
 }
-
-let auto = autoJoining.value
-watch(
-  () => socket.isConnected,
-  (ok) => {
-    if (ok && auto) {
-      auto = false
-      join()
-    }
-  },
-  { immediate: true },
-)
 </script>
 
 <template>
@@ -71,17 +57,10 @@ watch(
         <header class="text-center">
           <div class="animate-bob text-7xl">🎮</div>
           <h1 class="mt-3 bg-gradient-to-r from-party-300 via-pink-300 to-sky2-400 bg-clip-text text-4xl font-black text-transparent">加入派對</h1>
-          <p class="mt-2 text-sm text-white/70">輸入大螢幕上的 4 碼房號</p>
+          <p class="mt-2 text-sm text-white/70">輸入房號、選擇角色，再加入派對</p>
         </header>
 
-        <!-- 掃 QR 進來：顯示加入中，失敗才換回表單 -->
-        <section v-if="autoJoining" class="rounded-[2rem] border border-white/15 bg-white/10 p-8 text-center shadow-xl backdrop-blur" data-testid="auto-joining">
-          <div class="text-5xl">🚀</div>
-          <p class="mt-3 text-sm text-white/70">正在加入房間</p>
-          <p class="mt-1 text-5xl font-black tracking-[0.2em] text-party-300">{{ code }}</p>
-        </section>
-
-        <section v-else class="flex flex-col gap-5 rounded-[2rem] border border-white/15 bg-white/10 p-6 shadow-xl backdrop-blur">
+        <section class="flex flex-col gap-5 rounded-[2rem] border border-white/15 bg-white/10 p-6 shadow-xl backdrop-blur">
           <p v-if="badLink" class="rounded-2xl bg-amber-400/20 px-4 py-2.5 text-center text-sm font-bold text-amber-200">這個連結的房號不正確，請重新輸入 4 碼房號</p>
           <div>
             <label class="mb-2 block text-center text-sm font-bold text-white/70">房號</label>
@@ -100,6 +79,8 @@ watch(
               @keyup.enter="join"
             />
           </div>
+          <CharacterPicker v-model="character" allow-random test-prefix="join-character" />
+          <p class="text-center text-xs text-white/60">可以和其他玩家選相同角色，加入後也能在大廳更換。</p>
           <p v-if="errorText" class="rounded-2xl bg-rose-500/20 px-4 py-2.5 text-center text-sm font-bold text-rose-200" data-testid="join-error">{{ errorText }}</p>
           <button data-testid="join-btn" class="btn-primary py-4 text-xl" :disabled="!canJoin" @click="join">
             {{ joining ? '加入中…' : '加入遊戲' }}

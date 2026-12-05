@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { CHARACTERS, COLORS } from '@/players'
+import { COLORS } from '@/players'
+import CharacterPicker from './CharacterPicker.vue'
 import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import PlayerChip from './PlayerChip.vue'
@@ -51,19 +52,7 @@ function rename() {
       </section>
 
       <section class="card flex flex-col gap-3 p-4">
-        <h3 class="text-sm font-black tracking-wide text-white/80">🐾 角色</h3>
-        <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
-          <button
-            v-for="(c, id) in CHARACTERS"
-            :key="id"
-            class="flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 transition hover:bg-white/20 active:scale-95"
-            :class="me.character === id ? 'bg-party-400 text-[#2a1a00] shadow-md shadow-party-500/30 hover:bg-party-300' : 'bg-white/10 text-white'"
-            @click="setCharacter(id as string)"
-          >
-            <span class="text-3xl leading-none">{{ c.emoji }}</span>
-            <span class="text-[11px] font-bold leading-tight opacity-85">{{ c.label }}</span>
-          </button>
-        </div>
+        <CharacterPicker :model-value="me.character" test-prefix="lobby-character" @update:model-value="setCharacter" />
       </section>
 
       <button
