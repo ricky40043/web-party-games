@@ -3,11 +3,11 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch }
 import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 import CharacterPortrait from './CharacterPortrait.vue'
 
-const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string }>(), {
+const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string; canQueueJoin?: boolean; joinQueued?: boolean }>(), {
   allowRandom: false,
   testPrefix: 'character',
 })
-const emit = defineEmits<{ 'update:modelValue': [value: string]; transition: [active: boolean] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string]; transition: [active: boolean]; 'queue-join': [] }>()
 const absorbing = ref(false)
 const videoReady = ref(false)
 const mediaAllowed = ref(false)
@@ -129,7 +129,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
             :src="assetBase + 'portal/portal-in-bg.mp4'" :poster="assetBase + 'portal/portal-in-poster.jpg'"
             muted autoplay playsinline preload="auto" @playing="videoReady = true" @error="videoReady = false" @stalled="videoReady = false" />
           <CharacterPortrait :character="pending" class="portal-avatar" />
-          <button type="button" class="portal-cancel btn-ghost" @click="closePreview">取消</button>
+          <div class="portal-actions"><button v-if="canQueueJoin || joinQueued" type="button" data-testid="portal-queue-join" class="btn-primary" :disabled="joinQueued" @click="emit('queue-join')">{{ joinQueued ? '加入排隊中…' : '加入遊戲' }}</button><button type="button" class="btn-ghost" @click="closePreview">取消</button></div>
         </section>
         <section v-else-if="pending" class="preview-panel">
           <header class="preview-head">
@@ -187,7 +187,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
 .portal-css { background:repeating-conic-gradient(from 0deg,#110b28 0deg,#682bd0 24deg,#50d9ff 40deg,#110b28 72deg); mask-image:radial-gradient(circle,#000 15%,#0009 55%,transparent 90%); animation:portal-spin 2s linear infinite; }
 .portal-video { object-fit:cover; opacity:0; } .portal-video.visible { opacity:1; }
 .portal-avatar { position:absolute; left:50%; top:50%; width:min(48vw,220px); animation:portal-swallow 1.35s ease-in forwards; }
-.portal-cancel { position:absolute; bottom:max(1rem,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); }
+.portal-actions { display:flex; gap:.5rem; white-space:nowrap; position:absolute; bottom:max(1rem,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); }
 @keyframes portal-spin { to { transform:rotate(360deg) scale(1.4); } }
 @keyframes portal-swallow { 0% { transform:translate(-50%,-50%) scale(1); opacity:1; } 80% { opacity:1; } 100% { transform:translate(-50%,-50%) rotate(540deg) scale(.02); opacity:0; } }
 </style>
