@@ -22,13 +22,20 @@ const (
 // Colors 玩家顏色（8 色，房內不可重複）
 var Colors = []string{"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 
-// Characters 原創角色（前端依 id 畫出對應造型，名稱與前端 players.ts 一致）
-var Characters = []string{"bunny", "bear", "cat", "frog", "fox", "penguin", "panda", "chick", "otter", "dino", "owl", "pig"}
+// Characters 角色 ID（原創動物與動漫造型，與前端角色庫一致）
+var Characters = []string{"bunny", "bear", "cat", "frog", "fox", "penguin", "panda", "chick", "otter", "dino", "owl", "pig", "naruto", "sasuke", "sakura", "kakashi", "itachi", "gaara", "hinata", "jiraiya", "ichigo", "rukia", "renji", "byakuya", "hitsugaya", "aizen", "orihime", "kenpachi", "frieren", "fern", "stark", "himmel", "heiter", "eisen", "rimuru", "milim", "benimaru", "shuna", "shion", "soei", "diablo", "veldora", "eren", "mikasa", "armin", "levi", "hange", "erwin", "lucia", "hanon", "lina", "karen", "noel", "coco", "sara", "seira", "doraemon", "nobita", "shizuka", "gian", "suneo", "dorami"}
 
 // CharacterNames 自動暱稱用的角色名稱
 var CharacterNames = map[string]string{
 	"bunny": "跳跳兔", "bear": "大熊", "cat": "喵喵", "frog": "呱呱", "fox": "小狐", "penguin": "企鵝",
 	"panda": "圓仔", "chick": "小雞", "otter": "水獺", "dino": "小恐龍", "owl": "貓頭鷹", "pig": "小豬",
+	"naruto": "鳴人", "sasuke": "佐助", "sakura": "小櫻", "kakashi": "卡卡西", "itachi": "鼬", "gaara": "我愛羅", "hinata": "雛田", "jiraiya": "自來也",
+	"ichigo": "一護", "rukia": "露琪亞", "renji": "戀次", "byakuya": "白哉", "hitsugaya": "冬獅郎", "aizen": "藍染", "orihime": "織姬", "kenpachi": "劍八",
+	"frieren": "芙莉蓮", "fern": "費倫", "stark": "修塔爾克", "himmel": "欣梅爾", "heiter": "海塔", "eisen": "艾冉",
+	"rimuru": "利姆路", "milim": "蜜莉姆", "benimaru": "紅丸", "shuna": "朱菜", "shion": "紫苑", "soei": "蒼影", "diablo": "迪亞布羅", "veldora": "維爾德拉",
+	"eren": "艾連", "mikasa": "米卡莎", "armin": "阿爾敏", "levi": "里維", "hange": "漢吉", "erwin": "艾爾文",
+	"lucia": "露亞", "hanon": "波音", "lina": "莉娜", "karen": "香蓮", "noel": "諾葳爾", "coco": "可可", "sara": "沙羅", "seira": "星羅",
+	"doraemon": "哆啦 A 夢", "nobita": "大雄", "shizuka": "靜香", "gian": "胖虎", "suneo": "小夫", "dorami": "哆啦美",
 }
 
 // Player 玩家
