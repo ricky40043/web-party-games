@@ -24,6 +24,7 @@ interface CityView {
   arrow: THREE.Group
   cooldown: THREE.Mesh
   heading: number
+  crew: three.PartyCharacter[]
 }
 
 const S = 0.02
@@ -35,6 +36,7 @@ const colors = [0xffc49b, 0xc4e9a1, 0x9ee7f1, 0xbeb4ff, 0xffb8dc, 0xf7e39a]
 export class TaxiScene {
   readonly engine: three.PartyThreeEngine
   private views: CityView[] = []
+  private lastNow = 0
   private camera = new THREE.OrthographicCamera(-10, 10, 6, -6, 0.1, 100)
   constructor(ctx: GameContext, cabs: Cab[]) {
     this.engine = new three.PartyThreeEngine(ctx.stage, { skyTop: 0x8fd3ff, skyBottom: 0x5bb8f0 })
@@ -80,6 +82,18 @@ export class TaxiScene {
       const cooldown=mesh(new THREE.TorusGeometry(0.6,0.035,6,24),0xffe066,0,0.04,0)
       cooldown.rotation.x=Math.PI/2;car.add(cooldown)
       root.add(car)
+      // Selected player models are visual crew markers on the cab, never collision bodies.
+      const crew = cab.team.members.flatMap((id, i) => {
+        const player = ctx.player(id)
+        if (!player) return []
+        const ch = new three.PartyCharacter(player, ctx.players.indexOf(player))
+        ch.setLabelVisible(false)
+        ch.root.scale.setScalar(0.25)
+        ch.root.position.set((i - (cab.team.members.length - 1) / 2) * 0.31, 0.78, 0)
+        ch.setFacing(Math.PI / 2)
+        car.add(ch.root)
+        return [ch]
+      })
       const passenger = new THREE.Group()
       passenger.add(mesh(new THREE.CapsuleGeometry(0.19,0.27,4,8),0x39d6a4,0,0.35),mesh(new THREE.SphereGeometry(0.21,10,8),0xffd1a1,0,0.73))
       const destination = new THREE.Group()
@@ -92,12 +106,14 @@ export class TaxiScene {
       tip.rotation.z=-Math.PI/2;arrow.add(tip,box(0.29,0.06,0.12,0xffe066,-0.08,0.09))
       root.add(passenger,destination,marker,arrow)
       this.engine.scene.add(root)
-      this.views.push({root,cab:car,passenger,destination,marker,boost,arrow,cooldown,heading:0})
+      this.views.push({root,cab:car,passenger,destination,marker,boost,arrow,cooldown,heading:0,crew})
     })
   }
   update(logic: TaxiLogic, now: number, rects: Viewport[]) {
     const r=this.engine.renderer
     if(!r) return
+    const dt = Math.max(0, Math.min(0.1, now - this.lastNow))
+    this.lastNow = now
     const size=r.getSize(new THREE.Vector2())
     const sx=size.x/1920, sy=size.y/1080
     r.setScissorTest(false);r.setViewport(0,0,size.x,size.y);r.clear()
@@ -110,6 +126,10 @@ export class TaxiScene {
         v.cab.position.set(wx(c.body.x),0,wz(c.body.y))
         if(Math.hypot(c.body.vx,c.body.vy)>5) v.heading=-Math.atan2(c.body.vy,c.body.vx)
         v.cab.rotation.y=v.heading
+        v.crew.forEach(ch => {
+          ch.setAnimation(now - c.lastDeliverAt < 0.6 ? 'victory' : now - c.lastPickAt < 0.4 ? 'wave' : 'idle')
+          ch.update(dt)
+        })
         v.boost.visible=logic.isBoosting(c,now)
         v.boost.scale.setScalar(0.9+0.12*Math.sin(now*25))
         v.cooldown.visible=c.boostReadyAt>now
@@ -131,7 +151,8 @@ export class TaxiScene {
     } finally {
       r.setScissorTest(false);r.setViewport(0,0,size.x,size.y)
       this.views.forEach(v=>v.root.visible=true)
+      this.engine.captureCharacterAudit()
     }
   }
-  dispose(){this.engine.dispose()}
+  dispose(){this.views.forEach(v=>v.crew.forEach(ch=>ch.disposeModel()));this.engine.dispose()}
 }
