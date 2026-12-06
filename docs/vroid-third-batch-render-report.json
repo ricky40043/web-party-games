@@ -1,0 +1,27 @@
+[
+  {
+    "id": "vroid-cis-meimi",
+    "solid": 5711,
+    "sha": "5f02fd4a3a1cf8935a668895763105fd0c13b02c990c8a23f1a83dfd523e548c"
+  },
+  {
+    "id": "vroid-cis-yuyu",
+    "solid": 5476,
+    "sha": "08d2017d1b4739bec1e9cca96bf2f163e0583d478f8c5089aa628f357ee3fd55"
+  },
+  {
+    "id": "vroid-fumiriya",
+    "solid": 4975,
+    "sha": "59cbe46242c5b132de33602b64df0568018880ddd0b29802e09d18f044fbd50f"
+  },
+  {
+    "id": "vroid-hair-female",
+    "solid": 6098,
+    "sha": "5e979218edaa297724ec4e162d56a1d4b496056b061141954ac493cf66056f1e"
+  },
+  {
+    "id": "vroid-hair-male",
+    "solid": 6016,
+    "sha": "5376f80d908df91314b08388450b329f5d6f3b8c9bc6a8fcaf8e6c85e2075ead"
+  }
+]

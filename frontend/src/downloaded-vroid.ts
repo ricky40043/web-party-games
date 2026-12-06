@@ -209,5 +209,35 @@ export const DOWNLOADED_VROID = [
     "label": "Yumeka",
     "series": "VRoid 原創動漫",
     "emoji": "✨"
+  },
+  {
+    "id": "vroid-cis-meimi",
+    "label": "Meimi",
+    "series": "VRoid 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "vroid-cis-yuyu",
+    "label": "Yuyu",
+    "series": "VRoid 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "vroid-fumiriya",
+    "label": "桜田史弥",
+    "series": "VRoid 新角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "vroid-hair-female",
+    "label": "Hair Sample F",
+    "series": "VRoid 新角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "vroid-hair-male",
+    "label": "Hair Sample M",
+    "series": "VRoid 新角色",
+    "emoji": "✨"
   }
 ]

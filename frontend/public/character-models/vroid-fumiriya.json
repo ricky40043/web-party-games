@@ -1,0 +1,35 @@
+{
+  "id": "vroid-fumiriya",
+  "name": "桜田史弥",
+  "blob": "99839f8daf465bab05ac0ca7959373468bb9ce35",
+  "size": 19342280,
+  "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sakurada_Fumiriya.vrm",
+  "creator": "pixiv / VRoid",
+  "license": "https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+  "collection": "VRoid 新角色",
+  "kind": "cc0",
+  "sourceSHA": "d8fb05f33e377df028cb6b9d58c441ce68326c41fa23f6c735d40c65ae3dc710",
+  "sha256": "7ae85de702580b22e14ed53f11cef58f5ea7c298dcd48288669947f6e19c8585",
+  "bytes": 4746360,
+  "triangles": 16529,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "",
+    "title": "Sakurada Fumiriya",
+    "licenseName": "CC0"
+  },
+  "reviewed": false
+}
