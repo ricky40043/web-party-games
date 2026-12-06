@@ -1,0 +1,9 @@
+# VRoid male expansion: 50 additional, target 150 new + 148 legacy = 298
+Depends on PR #100 and its 100-model verified candidate branch. This is an actual single-source pilot only, not a 50-model delivery. Source: https://karindou.itch.io/vroid (Vulpek, author explicitly says all models CC0, VRoid Studio + Blender, describes male character). Download via normal publisher UI, extract only named VRM, require embedded compatible rights, compare all 100 previous source/model/render hashes, retain ten clips and <=5 MiB/20k triangles. CI is read-only, candidate assets only in evidence artifact, never publish an unreviewed pilot into main.
+Other potential sources requiring actual authorized download and individual visual/provenance review:
+- https://hub.vroid.com/en/characters/8755799241991313360/models/7352278248972262517 (Boy TBB; allows redistribution/commercial/modification; normal pixiv sign-in required).
+- https://hub.vroid.com/characters/5530381503891126589/models/9047978792178743228 (Albert, CC0 original).
+- https://booth.pm/en/items/2237531 (Gsan, CC0 candidate); https://booth.pm/en/items/2235027 (Chunen, CC0 candidate).
+- https://hub.vroid.com/characters/5405092992877890548/models/4459977064077882933 (rein41, permissive Hub listing; confirm publisher terms).
+- https://hub.vroid.com/characters/8294019521438386310/models/3992546256559074205 (Businessman1.0); https://hub.vroid.com/characters/4541012046999027771/models/954189424986992436 (attribution required).
+Exclude free-but-no-redistribution models, unverified external IP, helmets, and mere recolors. Original VRoid Studio GUI authoring would need a real authorized desktop, not a simulated mesh generator. Do not claim 50 until 50 unique complete male assets plus actual portraits, provenance, cross-batch and game tests exist.

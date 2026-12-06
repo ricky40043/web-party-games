@@ -1,0 +1,60 @@
+name: VRoid male source pilot (not 50)
+on:
+  push:
+    branches: [assets/vroid-male-pilot]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v4
+        with:
+          go-version-file: backend/go.mod
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: node scripts/acquire-vroid-male-pilot.mjs
+        working-directory: frontend
+      - run: |
+          python3 scripts/extract-vroid-male-pilot.py
+          node scripts/vroid-male-pilot.mjs
+          node scripts/vroid-male-pilot-assemble.mjs
+          gofmt -w backend/internal/room/room.go backend/internal/room/room_test.go
+      - run: node scripts/render-vroid-male-pilot.mjs
+        working-directory: frontend
+      - run: go test ./internal/room
+        working-directory: backend
+      - run: npm run test && npm run build
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/male-pilot-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/male-pilot-server.log
+          exit 1
+      - run: npx playwright test e2e/anime-series-models.spec.ts e2e/vroid-male-pilot-gameplay.spec.ts
+        working-directory: frontend
+        env:
+          CHARACTERS: vroid-karindou-vulpek
+          BASE: http://localhost:8082
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vroid-male-pilot-evidence
+          path: |
+            artifacts/vroid-male-pilot/publisher-page.txt
+            artifacts/vroid-male-pilot/acquisition.json
+            artifacts/vroid-male-pilot/download.json
+            artifacts/vroid-male-pilot/sources.json
+            artifacts/vroid-male-pilot/report.json
+            artifacts/vroid-male-pilot/render-report.json
+            frontend/public/character-models/vroid-karindou-vulpek.*
+            frontend/test-results/
+          if-no-files-found: warn
