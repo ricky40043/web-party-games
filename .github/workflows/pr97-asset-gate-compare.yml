@@ -1,0 +1,49 @@
+name: PR97 legacy full asset gate comparison
+on:
+  push:
+    branches: [assets/vroid-sixth-batch]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.event_name == 'push' || github.event.pull_request.head.ref == 'assets/vroid-sixth-batch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: c5f2434de2a41511426789a7acb0d2438c9ffe0f
+          persist-credentials: false
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          ref: c92e20944752f5ef334c7f31cc855df254130c93
+          persist-credentials: false
+          path: candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - name: Record shared environment and verify original runner OS and Node
+        run: |
+          mkdir -p evidence
+          { cat /etc/os-release; uname -a; node --version; npm --version; printf 'ImageOS=%s\nImageVersion=%s\nRunnerOS=%s\nRunnerArch=%s\n' "$ImageOS" "$ImageVersion" "$RUNNER_OS" "$RUNNER_ARCH"; } | tee evidence/environment.txt
+          test "$(node --version)" = v22.23.5
+          grep -q '^VERSION_ID="26.04"' /etc/os-release
+          test "$(npm --version)" = 10.9.9
+          test "$RUNNER_ARCH" = X64
+          test "$ImageVersion" = 20261129.15.1
+      - name: Same exact full release command on both pinned commits and per-model comparison
+        run: node qa/scripts/compare-pr97-asset-gates.mjs baseline candidate evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr97-full-gate-comparison
+          path: evidence/
+          if-no-files-found: warn
