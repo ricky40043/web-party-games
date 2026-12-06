@@ -24,9 +24,12 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     const id=await select(phone)
     expect(id).toBe('pikachu')
     await expect(phone.getByTestId('character-model-quality')).toHaveText('高品質模型')
+    const confirmAt=Date.now()
     await phone.getByTestId('confirm-character').tap()
     const portal=phone.getByTestId('portal-in')
     await expect(portal).toHaveAttribute('data-character',id)
+    await expect(portal).toHaveAttribute('data-duration-ms','2000')
+    await expect(portal.getByTestId('portal-queue-join')).toBeDisabled()
     await expect(portal.locator('[data-character]')).toHaveAttribute('data-character',id)
     const image=portal.getByTestId('portal-character-image')
     await expect(image).toHaveAttribute('data-source','preview')
@@ -38,9 +41,9 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await phone.screenshot({path:info.outputPath('phone-absorption.png')})
     expect(joins).toHaveLength(0)
     await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveCount(0)
+    await expect.poll(()=>joins.length).toBe(1)
+    expect(Date.now()-confirmAt).toBeGreaterThanOrEqual(1950)
     await expect(portal).toHaveCount(0)
-    await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveCount(0)
-    await phone.getByTestId('join-btn').click()
     await expect(host.getByTestId('lobby-scene')).toHaveAttribute('data-renderer','webgl')
     await expect(host.getByTestId('lobby-arrival-caption')).toBeVisible()
     await host.screenshot({path:info.outputPath('host-emergence.png')})
@@ -87,8 +90,6 @@ test('cancel, missing video, reduced motion and rejected join', async ({page})=>
   await expect(page.getByTestId('portal-in').locator('.portal-css')).toBeVisible()
   await expect(page.getByTestId('portal-in')).toHaveCount(0)
   await expect(page.getByTestId('join-character-'+id)).toHaveAttribute('aria-pressed','true')
-  await expect(page.getByTestId('join-btn')).toBeEnabled()
-  await page.getByTestId('join-btn').click()
   await expect(page.getByTestId('join-error')).toBeVisible()
   expect(sent.filter(x=>JSON.parse(x).type==='JOIN_ROOM').map(x=>JSON.parse(x).data.roomId)).toEqual(['0000'])
   expect(received.some(x=>{const m=JSON.parse(x);return m.type==='ERROR'&&m.data.code==='ROOM_NOT_FOUND'})).toBeTruthy()
@@ -106,7 +107,7 @@ test('real touch queues one JOIN during absorption',async ({browser})=>{
   await host.goto('/');await host.getByTestId('create-room').click();const room=(await host.getByTestId('room-id').innerText()).trim();
   await phone.goto('/join/'+room);await phone.getByTestId('join-name').fill('Queued QA');await expect(phone.getByTestId('join-btn')).toBeEnabled();
   const id=await select(phone);await phone.getByTestId('confirm-character').tap();
-  const queue=phone.getByTestId('portal-queue-join');await queue.tap();
+  const queue=phone.getByTestId('portal-queue-join');
   await expect(queue).toBeDisabled();expect(joins).toHaveLength(0);
   const box=await queue.boundingBox();if(!box)throw Error('queue button missing');await phone.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
   await expect(phone.getByTestId('portal-in')).toHaveCount(0);await expect(phone).toHaveURL(url => url.pathname.startsWith('/play/'));
@@ -125,7 +126,7 @@ test('no WebGL uses exact portrait and still joins host',async ({browser},info)=
   await expect(phone.getByTestId('preview-fallback')).toBeVisible();await phone.getByTestId('confirm-character').tap();
   const image=phone.getByTestId('portal-character-image');await expect(image).toHaveAttribute('data-source','portrait');await expect(image).toHaveAttribute('data-character',id);
   await expect(phone.getByTestId('portal-in').locator('canvas')).toHaveCount(0);await phone.screenshot({path:info.outputPath('portrait-fallback.png')});
-  await expect(phone.getByTestId('portal-in')).toHaveCount(0);await phone.getByTestId('join-btn').tap();
+  await expect(phone.getByTestId('portal-in')).toHaveCount(0);
   await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveAttribute('data-character',id);await expect(phone).toHaveURL(url=>url.pathname.startsWith('/play/'));
  }finally{await pc.close();await hc.close()}
 })

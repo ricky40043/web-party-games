@@ -16,8 +16,7 @@ test('QR join lets each player select a character before joining', async ({ brow
       await player.getByTestId('join-character-' + character).click({timeout:20000})
       await player.getByTestId('confirm-character').click({timeout:20000})
       await expect(player.getByTestId('character-preview')).toHaveCount(0)
-      await expect(player.getByTestId('join-character-' + character)).toHaveAttribute('aria-pressed', 'true')
-      await player.getByTestId('join-btn').click()
+      await expect(player).toHaveURL(url => url.pathname.startsWith('/play/'))
       await expect(player.getByTestId('lobby-character-' + character)).toHaveAttribute('aria-pressed', 'true')
       await player.reload()
       await expect(player.getByTestId('lobby-character-' + character)).toHaveAttribute('aria-pressed', 'true')
@@ -72,7 +71,7 @@ test('series portrait opens the first character with single-canvas carousel and 
     await expect(stage).toHaveAttribute('data-preview-animation','idle')
     await page.getByTestId('confirm-character').click({timeout:20000})
     await expect(page.getByTestId('character-preview')).toHaveCount(0)
-    await expect(page.getByTestId('join-character-naruto')).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByTestId('lobby-character-naruto')).toHaveAttribute('aria-pressed','true')
   } finally {
     await context.close()
     await host.close()
