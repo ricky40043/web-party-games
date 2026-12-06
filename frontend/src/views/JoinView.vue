@@ -69,17 +69,16 @@ function onScanned(roomCode: string) {
 
 <template>
   <div class="h-full overflow-y-auto">
-    <main class="mx-auto flex min-h-full max-w-md flex-col px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+    <main class="mx-auto flex min-h-full max-w-md flex-col px-3 sm:px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
       <RouterLink to="/" class="self-start rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white/80 active:scale-95">‹ 首頁</RouterLink>
 
-      <div class="flex flex-1 flex-col justify-center gap-6 py-6">
+      <div class="flex flex-1 flex-col gap-3 py-3 sm:gap-6 sm:py-6">
         <header class="text-center">
-          <div class="animate-bob text-7xl">🎮</div>
-          <h1 class="mt-3 bg-gradient-to-r from-party-300 via-pink-300 to-sky2-400 bg-clip-text text-4xl font-black text-transparent">加入派對</h1>
-          <p class="mt-2 text-sm text-white/70">輸入房號、選擇角色，再加入派對</p>
+          <h1 class="bg-gradient-to-r from-party-300 via-pink-300 to-sky2-400 bg-clip-text text-2xl font-black text-transparent sm:text-4xl">🎮 加入派對</h1>
+          <p class="mt-1 text-xs text-white/70">輸入房號，開啟 3D 選角並確認即可加入</p>
         </header>
 
-        <section class="flex flex-col gap-5 rounded-[2rem] border border-white/15 bg-white/10 p-6 shadow-xl backdrop-blur">
+        <section class="flex flex-col gap-3 rounded-[1.5rem] border border-white/15 bg-white/10 p-3 shadow-xl backdrop-blur sm:gap-5 sm:p-6">
           <p v-if="badLink" class="rounded-2xl bg-amber-400/20 px-4 py-2.5 text-center text-sm font-bold text-amber-200">這個連結的房號不正確，請重新輸入 4 碼房號</p>
           <div>
             <label class="mb-2 block text-center text-sm font-bold text-white/70">房號</label>

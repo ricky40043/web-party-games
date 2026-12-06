@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 import CharacterPortrait from './CharacterPortrait.vue'
+import { APPROVED_CHARACTER_MODELS } from '@/sdk/three/approved-character-models'
 
 const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string; canQueueJoin?: boolean; joinQueued?: boolean; autoJoinOnConfirm?: boolean }>(), {
   allowRandom: false,
@@ -19,6 +20,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 const assetBase = import.meta.env.BASE_URL
 const group = ref(characterGroup(props.modelValue))
 const query = ref('')
+const reviewedCount = Object.keys(APPROVED_CHARACTER_MODELS).length
+const rosterCount = Object.keys(CHARACTERS).length
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
 const categories = CHARACTER_GROUPS.map(series => ({
   series,
@@ -44,6 +47,14 @@ async function openPreview(ids: string[], start: string, event: MouseEvent) {
   await nextTick()
   if (dialog.value && !dialog.value.open) dialog.value.showModal()
   title.value?.focus()
+}
+function openMainPreview(event: MouseEvent) {
+  // A prominent entry that opens a real model when available; the remaining
+  // roster is still accessible by series and search. No selection until confirm.
+  const start = props.modelValue || Object.keys(APPROVED_CHARACTER_MODELS).find(id => CHARACTERS[id]) || Object.keys(CHARACTERS)[0]
+  if (!start) return
+  const ids = Object.keys(CHARACTERS)
+  void openPreview(ids, start, event)
 }
 function chooseSeries(category: (typeof categories)[number], event: MouseEvent) {
   group.value = category.series
@@ -94,6 +105,10 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
 <template>
   <fieldset class="min-w-0">
     <legend class="picker-title"><span aria-hidden="true"></span>選擇角色</legend>
+    <button type="button" class="open-3d" :data-testid="testPrefix + '-open-3d'" @click="openMainPreview">
+      <span class="open-3d-icon" aria-hidden="true">◈</span><span><strong>開啟 3D 選角</strong><small>全身預覽・左右切換・點擊打招呼</small></span><span aria-hidden="true">›</span>
+    </button>
+    <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位角色｜{{ reviewedCount }} 位已更新高品質模型，其餘仍使用原始造型。</p>
     <button
       v-if="allowRandom"
       type="button"
@@ -104,7 +119,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
       @click="emit('update:modelValue', '')"
     >隨機分配</button>
     <input v-model="query" type="search" class="field mb-3 w-full text-sm" aria-label="搜尋角色或系列" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
-    <div v-if="!query.trim()" class="series-grid" aria-label="角色系列">
+    <div v-if="!query.trim()" class="series-grid" :data-testid="testPrefix + '-series-list'" aria-label="角色系列">
       <button v-for="category in categories" :key="category.series" type="button"
         :data-testid="testPrefix + '-group-' + category.series"
         :aria-pressed="group === category.series"
@@ -120,7 +135,8 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
     </div>
     <p v-if="modelValue && CHARACTERS[modelValue]" class="mb-2 text-xs text-white/75">已選擇：{{ CHARACTERS[modelValue].label }}</p>
     <p v-if="!visible.length" class="py-4 text-center text-sm text-white/60">沒有符合的角色</p>
-    <div class="grid max-h-72 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
+    <p v-if="!query.trim()" class="character-group-title">{{ group }} · 點選角色查看 3D 全身</p>
+    <div class="grid grid-cols-4 gap-2 sm:grid-cols-6" :data-testid="testPrefix + '-character-list'">
       <button v-for="[id, c] in visible" :key="id" type="button"
         :data-testid="testPrefix + '-' + id" :aria-pressed="modelValue === id"
         class="flex min-w-0 flex-col items-center justify-start gap-1.5 rounded-xl border px-1.5 pb-2 pt-1.5 transition active:scale-95"
@@ -165,9 +181,16 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
 </template>
 
 <style scoped>
+.open-3d { display:grid; grid-template-columns:2rem minmax(0,1fr) auto; align-items:center; gap:.7rem; width:100%; min-height:4rem; margin-bottom:.5rem; padding:.7rem .85rem; border-radius:1rem; background:linear-gradient(135deg,#7052db,#365cab); border:1px solid #c0b6ff; color:white; text-align:left; box-shadow:0 .2rem 1rem #110a4055; }
+.open-3d strong,.open-3d small { display:block; }
+.open-3d strong { font-size:1.05rem; font-weight:900; }
+.open-3d small { font-size:.72rem; color:#eeeaff; }
+.open-3d-icon { text-align:center; font-size:1.75rem; }
+.roster-status { color:#ddd1f0; font-size:.7rem; margin-bottom:.65rem; }
+.character-group-title { margin:.7rem 0 .4rem; color:#e7defa; font-size:.78rem; font-weight:800; }
 .picker-title { display:flex; align-items:center; gap:.55rem; margin-bottom:.65rem; color:#f8f5ff; font-weight:900; font-size:1.1rem; letter-spacing:.09em; }
 .picker-title span { display:block; width:.3rem; height:1.05rem; border-radius:999px; background:#ffce72; box-shadow:0 0 .8rem #ffca6050; }
-.series-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.42rem; max-height:14rem; overflow:auto; margin-bottom:.75rem; padding:1px .2rem 1px 1px; }
+.series-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.42rem; margin-bottom:.75rem; padding:1px .2rem 1px 1px; }
 .series-card { min-width:0; display:grid; grid-template-columns:clamp(2rem,8vw,2.6rem) minmax(0,1fr) .45rem; align-items:center; gap:.4rem; padding:.34rem; min-height:3rem; border:1px solid #a299cd44; border-radius:.7rem; text-align:left; background:linear-gradient(125deg,#484065,#30294e); color:#fff; }
 .series-card[aria-pressed="true"] { border-color:#ffcd70; background:linear-gradient(135deg,#554572,#3c3158); }
 .series-card:hover { border-color:#f0c695; }
@@ -191,7 +214,15 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
 .preview-arrow.prev { left:.45rem; }
 .preview-arrow.next { right:.45rem; }
 .preview-tip { color:#d8cdee; text-align:center; font-size:.73rem; }
-.preview-arrow:focus-visible, .series-card:focus-visible { outline:2px solid #ffce72; outline-offset:-2px; }
+.open-3d:focus-visible, .preview-arrow:focus-visible, .series-card:focus-visible { outline:2px solid #ffce72; outline-offset:-2px; }
+@media (max-width: 600px) {
+  /* Avoid a clipped native dialog in mobile browsers with dynamic browser bars. */
+  .preview-shell:not(.portal-shell) { position:fixed; inset:0; margin:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none; border:0; border-radius:0; overflow-y:auto; overscroll-behavior:contain; }
+  .preview-panel { box-sizing:border-box; min-height:100%; min-height:100dvh; display:flex; flex-direction:column; gap:.5rem; padding: max(.65rem,env(safe-area-inset-top)) .8rem max(.65rem,env(safe-area-inset-bottom)); }
+  .preview-stage { flex:1 1 auto; display:flex; min-height:10rem; }
+  .preview-world { flex:1; width:100%; height:auto; min-height:10rem; }
+  .preview-head,.preview-tip,.preview-panel>button { flex-shrink:0; }
+}
  .portal-shell { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; border:0; border-radius:0; overflow:hidden; }
  .portal-in { position:fixed; inset:0; overflow:hidden; background:#110b28; }
 .portal-css,.portal-video { position:absolute; inset:0; width:100%; height:100%; }
