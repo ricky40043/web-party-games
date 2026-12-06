@@ -29,20 +29,20 @@ type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Gro
 const actors=new Map<string,Actor>()
 // Per confirmed server entry, not per render or actor allocation. A late GLB
 // gets its full original arrival sequence once ready; replayed snapshots do not.
-type Arrival = { entryAt:number; received:number; start:number; duration:number }
+type Arrival = { entryAt:number; start:number; duration:number }
 const arrivals=new Map<string,Arrival>()
 const arrivalCounts=new Map<string,number>()
-const renderAudit=ref<Record<string,{character:string;quality:string;phase:string;count:number;portal:boolean}>>({})
+const renderAudit=ref<Record<string,{character:string;quality:string;phase:string;count:number;portal:boolean;visible:boolean}>>({})
 watch(() => room.lobbyReplayEpoch, () => { arrivals.clear() }, {flush:'sync'})
 function updateArrival(p:PlayerView,q:LobbyPose,a:Actor,now:number){
   let event=arrivals.get(p.id)
   if(event && event.entryAt!==q.entryAt){ arrivals.delete(p.id);event=undefined }
   if(!event && q.entryAt>0 && q.entryEnd>now && room.claimLobbyEntry(p.id,q.entryAt)){
-    event={entryAt:q.entryAt,received:now,start:0,duration:q.entryEnd-q.entryAt}
+    event={entryAt:q.entryAt,start:0,duration:q.entryEnd-q.entryAt}
     arrivals.set(p.id,event)
   }
   if(!event)return
-  if(reduce.value || !q.entryAt || now-event.received>15000 && !event.start){
+  if(reduce.value || !q.entryAt || (!event.start && hasPlayableModel(p.character) && a.character.modelQuality==='fallback')){
     arrivals.delete(p.id);return
   }
   if(!event.start && (!hasPlayableModel(p.character)||a.character.modelQuality==='glb')){
@@ -59,7 +59,7 @@ function auditActor(p:PlayerView,a:Actor){
   const event=arrivals.get(p.id)
   const quality=a.character.modelQuality
   const phase=event?(event.start?'entering':'loading'):(hasPlayableModel(p.character)&&quality!=='glb'?'unavailable':'landed')
-  const next={character:a.character.player.character,quality,phase,count:arrivalCounts.get(p.id)??0,portal:!!a.portal?.visible}
+  const next={character:a.character.player.character,quality,phase,count:arrivalCounts.get(p.id)??0,portal:!!a.portal?.visible && a.portal.material.uniforms.uOpacity.value>.05,visible:a.character.root.visible && (!hasPlayableModel(p.character)||quality==='glb')}
   const old=renderAudit.value[p.id]
   if(!old||Object.keys(next).some(key=>next[key as keyof typeof next]!==old[key as keyof typeof next]))renderAudit.value[p.id]=next
 }
@@ -492,10 +492,11 @@ onBeforeUnmount(()=>{
       class="pointer-events-none absolute right-2 top-2 max-w-[70%] truncate rounded-full bg-amber-300 px-3 py-2 text-sm font-bold text-slate-950">
       🙌 {{highfiveNames.join('、')}} 擊掌成功！
     </div>
+    <div v-if="!preview&&!fallback&&players.some(p=>renderAudit[p.id]?.phase==='loading')" role="status" class="pointer-events-none absolute bottom-12 left-2 rounded bg-black/65 px-2 py-1 text-xs">正在載入玩家選定的角色模型…</div>
     <div v-if="!preview&&!fallback&&players.some(p=>renderAudit[p.id]?.phase==='unavailable')" role="status" class="pointer-events-none absolute bottom-12 left-2 rounded bg-black/65 px-2 py-1 text-xs">部分角色模型未就緒，玩家可重新選角或離開房間。</div>
     <div v-if="!preview" class="sr-only">
       <span v-for="p in players" :key="p.id" :data-testid="'lobby-pose-'+p.id"
-        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-entry-start="poses[p.id]?.entryAt" :data-appearance-version="poses[p.id]?.appearanceVersion" :data-rendered-character="renderAudit[p.id]?.character" :data-model-quality="renderAudit[p.id]?.quality" :data-arrival-phase="renderAudit[p.id]?.phase" :data-arrival-count="renderAudit[p.id]?.count" :data-portal-active="renderAudit[p.id]?.portal" :data-action="poses[p.id]?.actionUntil" :data-action-type="poses[p.id]?.action" :data-character="p.character" :data-ready="p.ready">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
+        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-entry-start="poses[p.id]?.entryAt" :data-appearance-version="poses[p.id]?.appearanceVersion" :data-rendered-character="renderAudit[p.id]?.character" :data-model-quality="renderAudit[p.id]?.quality" :data-arrival-phase="renderAudit[p.id]?.phase" :data-arrival-count="renderAudit[p.id]?.count" :data-portal-active="renderAudit[p.id]?.portal" :data-actor-visible="renderAudit[p.id]?.visible" :data-action="poses[p.id]?.actionUntil" :data-action-type="poses[p.id]?.action" :data-character="p.character" :data-ready="p.ready">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
     </div>
   </div>
 </template>

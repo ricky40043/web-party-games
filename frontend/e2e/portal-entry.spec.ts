@@ -12,6 +12,16 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
   test.setTimeout(120000)
   const hostContext = await browser.newContext({viewport:{width:1600,height:900},recordVideo:{dir:info.outputPath('host-video')}})
   const phoneContext = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,recordVideo:{dir:info.outputPath('phone-video')}})
+  const peerContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  await phoneContext.addInitScript(() => {
+    const original=WebSocket.prototype.send
+    const requests:{ws:WebSocket;body:string}[]=[]
+    ;(window as unknown as {swapQA:typeof requests}).swapQA=requests
+    WebSocket.prototype.send=function(data){
+      if(typeof data==='string' && JSON.parse(data).type==='SET_APPEARANCE' && JSON.parse(data).data.character)requests.push({ws:this,body:data})
+      return original.call(this,data)
+    }
+  })
   const host=await hostContext.newPage(), phone=await phoneContext.newPage()
   const joins:string[]=[]
   phone.on('websocket',ws=>ws.on('framesent',frame=>{if(String(frame.payload).includes('"JOIN_ROOM"')) joins.push(String(frame.payload))}))
@@ -51,7 +61,7 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await expect(host.getByTestId('lobby-scene')).toHaveAttribute('data-renderer','webgl')
     await expect(host.getByTestId('lobby-arrival-caption')).toBeVisible()
     await host.screenshot({path:info.outputPath('host-emergence.png')})
-    const actor=host.locator('[data-testid^="lobby-pose-"]')
+    let actor=host.locator('[data-testid^="lobby-pose-"]')
     await expect(actor).toHaveAttribute('data-character',id)
     await expect(phone).toHaveURL(url => url.pathname.startsWith('/play/'))
     expect(joins).toHaveLength(1)
@@ -64,6 +74,21 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await expect(actor).toHaveAttribute('data-character',id)
     await expect(phone.getByTestId('lobby-character-search')).toBeVisible()
     const playerTestId=(await actor.getAttribute('data-testid'))!
+    actor=host.getByTestId(playerTestId)
+    await expect(actor).toHaveAttribute('data-arrival-phase','landed')
+    await expect(actor).toHaveAttribute('data-actor-visible','true')
+    const peer=await peerContext.newPage()
+    await peer.goto('/join/'+room)
+    await peer.getByTestId('join-character-search').fill('zoro')
+    expect(await select(peer)).toBe('zoro')
+    await peer.getByTestId('confirm-character').tap()
+    await expect(peer).toHaveURL(url=>url.pathname.startsWith('/play/'))
+    const peerActor=host.locator('[data-testid^="lobby-pose-"]').filter({hasText:/./}).and(host.locator('[data-character="zoro"]'))
+    await expect(peerActor).toHaveAttribute('data-arrival-phase','landed',{timeout:20000})
+    const peerState=await peerActor.evaluate(el=>['data-testid','data-x','data-z','data-appearance-version','data-arrival-count','data-character'].map(key=>el.getAttribute(key)))
+    let releaseHost!:()=>void
+    const hostGate=new Promise<void>(resolve=>{releaseHost=resolve})
+    await host.route('**/character-models/goku.glb',async route=>{await hostGate;await route.continue()})
     const originalX=await actor.getAttribute('data-x'), originalZ=await actor.getAttribute('data-z')
     const initialCount=Number(await actor.getAttribute('data-arrival-count'))
     let previousEntry=Number(await actor.getAttribute('data-entry-start'))
@@ -85,16 +110,32 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
       await expect(actor).toHaveAttribute('data-character',changed)
       expect(Number(await actor.getAttribute('data-entry-start'))).toBeGreaterThan(previousEntry)
       previousEntry=Number(await actor.getAttribute('data-entry-start'))
+      if(i===1){
+        // The phone already loaded the model, but the host has a cold cache.
+        // Hold the host request beyond the server entry window.
+        await expect(actor).toHaveAttribute('data-arrival-phase','loading')
+        await expect(actor).toHaveAttribute('data-portal-active','false')
+        await expect(actor).toHaveAttribute('data-actor-visible','false')
+        await host.waitForTimeout(3700)
+        await expect(actor).toHaveAttribute('data-arrival-phase','loading')
+        releaseHost()
+      }
       await expect(actor).toHaveAttribute('data-model-quality','glb',{timeout:20000})
       await expect(actor).toHaveAttribute('data-rendered-character',changed)
       await expect(actor).toHaveAttribute('data-portal-active','true')
+      await expect(actor).toHaveAttribute('data-actor-visible','true')
       await expect(actor).toHaveAttribute('data-arrival-count',String(initialCount+i+1))
       await host.screenshot({path:info.outputPath('swap-'+i+'-host-emergence.png')})
       await expect(actor).toHaveAttribute('data-arrival-phase','landed',{timeout:12000})
       await expect(actor).toHaveAttribute('data-x',originalX!)
       await expect(actor).toHaveAttribute('data-z',originalZ!)
+      await expect(actor).toHaveAttribute('data-actor-visible','true')
+      expect(await peerActor.evaluate(el=>['data-testid','data-x','data-z','data-appearance-version','data-arrival-count','data-character'].map(key=>el.getAttribute(key)))).toEqual(peerState)
       await host.screenshot({path:info.outputPath('swap-'+i+'-host-landed.png')})
     }
+    // Replay the first wire request after the second was accepted; the stale version must not revert.
+    await phone.evaluate(()=>{const requests=(window as unknown as {swapQA:{ws:WebSocket;body:string}[]}).swapQA; if(requests.length!==2)throw new Error('expected exactly two confirmed swaps');requests[0].ws.send(requests[0].body)})
+    await expect(actor).toHaveAttribute('data-character','goku')
     // Same character / browse / cancel never sends a new confirmed arrival.
     await phone.getByTestId('lobby-character-search').fill('goku')
     await select(phone,'lobby-character')
@@ -106,12 +147,21 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await phone.getByTestId('cancel-character').tap()
     await expect(actor).toHaveAttribute('data-appearance-version',String(version))
     await expect(actor).toHaveAttribute('data-arrival-count',String(initialCount+2))
+    await phone.route('**/character-models/naruto.glb',route=>route.fulfill({status:404,body:''}))
+    await phone.getByTestId('lobby-character-search').fill('naruto')
+    await select(phone,'lobby-character')
+    await expect(phone.getByTestId('confirm-character')).toBeDisabled()
+    await expect(phone.getByTestId('preview-fallback')).toBeVisible({timeout:20000})
+    await expect(phone.getByTestId('confirm-character')).toBeDisabled()
+    await phone.getByTestId('cancel-character').tap()
+    await expect(actor).toHaveAttribute('data-character','goku')
+    await expect(actor).toHaveAttribute('data-appearance-version',String(version))
     await phone.reload()
     await expect(phone.getByTestId('lobby-character-search')).toBeVisible()
     await expect(actor).toHaveAttribute('data-arrival-count',String(initialCount+2))
     await expect(host.getByTestId('lobby-arrival-caption')).toHaveCount(0)
     expect(joins).toHaveLength(1)
-  } finally { await phoneContext.close(); await hostContext.close() }
+  } finally { await peerContext.close(); await phoneContext.close(); await hostContext.close() }
 })
 test('cancel, missing video, reduced motion and rejected join', async ({page})=>{
   await page.setViewportSize({width:390,height:844})

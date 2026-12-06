@@ -5,7 +5,7 @@ import type { ControllerState, RosterPlayer } from '@/sdk/types'
 
 export interface LobbyPose {
   x: number; z: number; facing: number; slot: number
-  entryAt: number; entryEnd: number; moveUntil: number; appearanceVersion: number
+  entryAt: number; entryEnd: number; moveUntil: number; appearanceVersion?: number
   action: string; actionUntil: number; hitUntil: number
 }
 export interface LobbyState { revision: number; poses: Record<string, LobbyPose> }

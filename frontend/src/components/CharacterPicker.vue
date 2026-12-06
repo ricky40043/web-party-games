@@ -137,6 +137,7 @@ function portalPlaying(event: Event) {
 function failPortal(token: number) {
   if (token !== attempt || (!preparing.value && !absorbing.value)) return
   if (!props.lobbySwap) { finishSelection(token); return }
+  swapNotice.value = '漩渦影片無法播放，原角色未更改。'
   void closePreview() // Cancel a failed swap; never send SET_APPEARANCE.
 }
 function portalError() {
@@ -186,6 +187,7 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
         <span class="series-chevron" aria-hidden="true">›</span>
       </button>
     </div>
+    <p v-if="swapNotice && !pending" role="status" class="mb-2 text-xs text-white/80">{{ swapNotice }}</p>
     <p v-if="modelValue && CHARACTERS[modelValue]" class="mb-2 text-xs text-white/75">已選擇：{{ CHARACTERS[modelValue].label }}</p>
     <p v-if="!visible.length" class="py-4 text-center text-sm text-white/60">沒有符合的角色</p>
     <p v-if="!query.trim()" class="character-group-title">{{ group }} · 點選角色查看 3D 全身</p>
