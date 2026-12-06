@@ -150,7 +150,11 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const height=entering?4.6*(1-fall*fall):0
   const scale=entering?THREE.MathUtils.lerp(.02,1,THREE.MathUtils.smoothstep(progress,.08,.27)):1
   c.root.visible=!entering||progress>=.08
-  if(a.first||entering){c.root.position.set(q.x,height,q.z);a.first=false}
+  // Central exit is visual only. Preserve server-assigned landing slot and collisions.
+  if(a.first||entering){
+    const travel=entering?THREE.MathUtils.smoothstep(progress,.14,.76):1
+    c.root.position.set(q.x*travel,height,q.z*travel);a.first=false
+  }
   else{c.root.position.x=THREE.MathUtils.lerp(c.root.position.x,q.x,Math.min(1,dt*16));c.root.position.z=THREE.MathUtils.lerp(c.root.position.z,q.z,Math.min(1,dt*16));c.root.position.y=0}
   c.root.scale.setScalar(scale)
   c.setFacing(q.facing)
@@ -160,7 +164,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
     a.portal.visible=entering&&progress<.68
     if(a.portal.visible&&camera){
       // Offset slightly away from the viewer so the emerging avatar draws in front.
-      a.portal.position.set(q.x,4.6,q.z)
+      a.portal.position.set(0,4.6,0)
       a.portal.position.addScaledVector(camera.getWorldDirection(vortexViewDirection),.42)
       a.portal.quaternion.copy(camera.quaternion)
       a.portal.scale.setScalar(.86+Math.sin(Math.min(1,progress/.68)*Math.PI)*.30)
@@ -194,7 +198,8 @@ function frameArrivals(now:number,dt:number){
     let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,weight=0
     for(const p of active){
       const q=poses.value[p.id]
-      arrivalTarget.x+=q.x/active.length;arrivalTarget.z+=q.z/active.length
+      const travel=THREE.MathUtils.smoothstep((now-q.entryAt)/(q.entryEnd-q.entryAt),.14,.76)
+      arrivalTarget.x+=q.x*travel/active.length;arrivalTarget.z+=q.z*travel/active.length
       minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x)
       minZ=Math.min(minZ,q.z);maxZ=Math.max(maxZ,q.z)
       const progress=(now-q.entryAt)/(q.entryEnd-q.entryAt)

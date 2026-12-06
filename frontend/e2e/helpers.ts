@@ -38,9 +38,9 @@ export async function createParty(
         const card = p.getByTestId('join-character-' + id)
         await card.click()
         await p.getByTestId('confirm-character').click()
-        await expect(card).toHaveAttribute('aria-pressed', 'true')
+      } else {
+        await p.getByTestId('join-btn').click()
       }
-      await p.getByTestId('join-btn').click()
       await expect(p.getByTestId('ready')).toBeVisible()
       players.push(p)
     }

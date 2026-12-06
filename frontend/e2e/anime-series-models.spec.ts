@@ -38,9 +38,7 @@ test('phone pick → preview GLB → tap wave → confirm → host vortex arriva
       await page.waitForTimeout(450)
       await page.screenshot({ path: `${out}/${id}-2-wave.png` })
       await page.getByTestId('confirm-character').click()
-      await expect(card).toHaveAttribute('aria-pressed', 'true')
-      await page.getByTestId('join-name')?.fill?.('P' + (i + 1)).catch(() => {})
-      await page.getByTestId('join-btn').click()
+      await expect(page).toHaveURL(url=>url.pathname.startsWith('/play/'))
       await expect(host.getByTestId(/^lobby-pose-/)).toHaveCount(i + 1)
       for (const [k, ms] of [[0, 350], [1, 700], [2, 1800]] as const) {
         await host.waitForTimeout(k === 0 ? ms : ms - [350, 700, 1800][k - 1])
