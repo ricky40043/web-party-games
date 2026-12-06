@@ -1,0 +1,27 @@
+{
+  "id": "vroid-vita",
+  "name": "Vita",
+  "file": "Vita.vrm",
+  "blob": "1d0e68333e7cee8f3df13b036aa55dc00a63282a",
+  "size": 14359044,
+  "license": "https://vroid.pixiv.help/hc/en-us/articles/360014900113",
+  "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Vita.vrm",
+  "sourceSHA": "f2bf78f28a24e2f75f5ca0b6c3b646654c394e4b03592dfaa0d0633ef0972b4d",
+  "sha256": "3a21cf30c615a4b8a3a985738440d4cf6cb9b0ec517542b19b6f458bc3ce36d0",
+  "bytes": 4378028,
+  "triangles": 14292,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "reviewed": false
+}

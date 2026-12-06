@@ -1,0 +1,27 @@
+{
+  "id": "vroid-vivi",
+  "name": "Vivi",
+  "file": "Vivi.vrm",
+  "blob": "bed294ca40452e8703b530f93db4c5fc015e307d",
+  "size": 18089136,
+  "license": "https://vroid.pixiv.help/hc/en-us/articles/360014900273",
+  "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Vivi.vrm",
+  "sourceSHA": "eaf902e041a7a810f1423599ae75682f61184ab6ef0206da9a8ed9caa8ec3a9d",
+  "sha256": "2ad207cf581b2f8fcdf848727434fcb8e07f73e2e46077c2959f4d46248f9797",
+  "bytes": 4848568,
+  "triangles": 14292,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "reviewed": false
+}
