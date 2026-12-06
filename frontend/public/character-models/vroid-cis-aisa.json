@@ -1,0 +1,36 @@
+{
+  "id": "vroid-cis-aisa",
+  "name": "Aisa",
+  "blob": "7efb9e548c8b819c81bc692e6ca1eaa41d6465b5",
+  "size": 19315220,
+  "source": "https://raw.githubusercontent.com/iamenahs/xlunar-ai-avatar/5e368bfff897d73090519f9f696c631a52d77397/public/models/Aisa.vrm",
+  "creator": "キャラクター紹介サイト管理人",
+  "license": "https://sites.google.com/view/character-introduction-site/%E5%85%AC%E9%96%8B%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E5%88%A9%E7%94%A8%E6%9D%A1%E4%BB%B6",
+  "collection": "VRoid 原創動漫",
+  "kind": "cis",
+  "sourceSHA": "32af80ff26892e3bf7c769d318c40b43613e3e1b72d712b0eb2ec9e743a8c63e",
+  "sha256": "a8c4e3b41065654494af2f125aba287b634c118c6e0aa5346839e9eb531bdb10",
+  "bytes": 4831760,
+  "triangles": 16226,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "キャラクター紹介サイト管理人",
+    "title": "Aisa",
+    "licenseName": "Other",
+    "otherLicenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow"
+  },
+  "reviewed": false
+}

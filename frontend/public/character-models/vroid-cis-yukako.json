@@ -1,0 +1,36 @@
+{
+  "id": "vroid-cis-yukako",
+  "name": "Yukako",
+  "blob": "8b671885814a46bc0773512d0d8e2cf0776153d3",
+  "size": 13801496,
+  "source": "https://raw.githubusercontent.com/iamenahs/xlunar-ai-avatar/5e368bfff897d73090519f9f696c631a52d77397/public/models/Yukako.vrm",
+  "creator": "キャラクター紹介サイト管理人",
+  "license": "https://sites.google.com/view/character-introduction-site/%E5%85%AC%E9%96%8B%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E5%88%A9%E7%94%A8%E6%9D%A1%E4%BB%B6",
+  "collection": "VRoid 原創動漫",
+  "kind": "cis",
+  "sourceSHA": "0108fb63ff000c0b0e7bb79ee3eecda5a0a46311abd7040b965531a7e12ca24f",
+  "sha256": "3e7342c5af0dca58896621a9471f8789d0b1e2d89979e4e73b54521ae76ba353",
+  "bytes": 4466248,
+  "triangles": 15215,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "キャラクター紹介サイト管理人",
+    "title": "Yukako",
+    "licenseName": "Other",
+    "otherLicenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow"
+  },
+  "reviewed": false
+}

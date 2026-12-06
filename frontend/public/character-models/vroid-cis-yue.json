@@ -1,0 +1,36 @@
+{
+  "id": "vroid-cis-yue",
+  "name": "Yue",
+  "blob": "316a127acfa15b8de188792455863dfe02b5926b",
+  "size": 19568872,
+  "source": "https://raw.githubusercontent.com/iamenahs/xlunar-ai-avatar/5e368bfff897d73090519f9f696c631a52d77397/public/models/Yue.vrm",
+  "creator": "キャラクター紹介サイト管理人",
+  "license": "https://sites.google.com/view/character-introduction-site/%E5%85%AC%E9%96%8B%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E5%88%A9%E7%94%A8%E6%9D%A1%E4%BB%B6",
+  "collection": "VRoid 原創動漫",
+  "kind": "cis",
+  "sourceSHA": "d270e392e8303d2bcd262a4acb56e3d4a470bbd6411d1edeb8f81ca996cb041f",
+  "sha256": "3efcb0d641ccbea0f9078da57e05e23c0a595b3755e5b46c73b61962f13a3fa2",
+  "bytes": 5114900,
+  "triangles": 18730,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "キャラクター紹介サイト管理人",
+    "title": "Yue",
+    "licenseName": "Other",
+    "otherLicenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow"
+  },
+  "reviewed": false
+}

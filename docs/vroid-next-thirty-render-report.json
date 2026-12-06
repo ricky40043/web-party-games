@@ -1,0 +1,152 @@
+[
+  {
+    "id": "vroid-cis-aisa",
+    "solid": 5483,
+    "sha": "a815158f34d3205d3fd3ce1b568139654927a1d6df85c5ff12b0fd13585a14df"
+  },
+  {
+    "id": "vroid-cis-ayasa",
+    "solid": 5879,
+    "sha": "5cdf1bfe94e0502afaabb1156eff46c49c12e4fedb3b1b3bb0df3ec864ace016"
+  },
+  {
+    "id": "vroid-cis-eru",
+    "solid": 5802,
+    "sha": "f48b1ac18732b294f2c0cfbeb4f075965e2782ec1c34eb4c9b791096c179e539"
+  },
+  {
+    "id": "vroid-cis-hagumi",
+    "solid": 5570,
+    "sha": "f18660998f46d969a476d46cc6d4e30e79774544a7fd3e3f2706d041067b37fe"
+  },
+  {
+    "id": "vroid-cis-hinari",
+    "solid": 4973,
+    "sha": "62fe62af86961180b7ef127f1666b19f565f7c2a225478a03c474bca7250d369"
+  },
+  {
+    "id": "vroid-cis-hinase",
+    "solid": 5476,
+    "sha": "73a97f0f7127f5912e9c884fd0076c2c7860134ffd41a06a7697dc58068a7e18"
+  },
+  {
+    "id": "vroid-cis-irori",
+    "solid": 5679,
+    "sha": "e4e40f6a0aa4528ad79f6f171b2699d1156e0ab3a520b0e556150396f8b5562c"
+  },
+  {
+    "id": "vroid-cis-kanade",
+    "solid": 5745,
+    "sha": "fc27fd98ebeaf72f5630e359a65b3ccb844cd7ecb19a9016f7d328939b3a87eb"
+  },
+  {
+    "id": "vroid-cis-kanami",
+    "solid": 5670,
+    "sha": "89255d928f45111ae1f21379c2bc03bfe2b34284d96c61e4f7ec779dd94b0a54"
+  },
+  {
+    "id": "vroid-cis-kizuna",
+    "solid": 5644,
+    "sha": "b2d67a457a00f47393e25f28e12b3bf43c53b56b61bb7883ee6b6efdc45ff514"
+  },
+  {
+    "id": "vroid-cis-konon",
+    "solid": 5155,
+    "sha": "19b782356422fb85b3a88acc7d90a0468c2f57f0cb3934c90a2038390c05613d"
+  },
+  {
+    "id": "vroid-cis-memi",
+    "solid": 5707,
+    "sha": "c814fa484fce246043ab714a3349820a1a208e7a4509b4d3de50e8971e6b3557"
+  },
+  {
+    "id": "vroid-cis-miyuka",
+    "solid": 5285,
+    "sha": "48919ad3d9845fe1fe862aa606c9943be74c34bcad20f9473a153dae9cf8bd9c"
+  },
+  {
+    "id": "vroid-cis-momoa",
+    "solid": 5440,
+    "sha": "abe56c8efa1f6c016660d4d97dee95366fe1928b6b3fc4ee29b9fffcff7eb0d4"
+  },
+  {
+    "id": "vroid-cis-moyu",
+    "solid": 5393,
+    "sha": "8ea117b1145b53e3e6ead282edb672abb9f8557e2b534b210ca12c181df6faa9"
+  },
+  {
+    "id": "vroid-cis-noan",
+    "solid": 5701,
+    "sha": "bcb7f3f1ad86a407f5a1ce8b45c1d29271bebd6ae4a10443f16c5bd4dff552d1"
+  },
+  {
+    "id": "vroid-cis-nona",
+    "solid": 5528,
+    "sha": "36a295a7a32f7974fe8e1d5c516dcd501d5a801c5e4fc74bf3167aeecf8f27ad"
+  },
+  {
+    "id": "vroid-cis-rena",
+    "solid": 5284,
+    "sha": "bad547daf64b80e003a9f84ce43490b89ccbadd707213e4bac8e0a7da4becacc"
+  },
+  {
+    "id": "vroid-cis-rii",
+    "solid": 4975,
+    "sha": "f02ea03a87cab16e451e46fc64434f8ebf36a171c12e61b3f0f75452fcfaf925"
+  },
+  {
+    "id": "vroid-cis-rise",
+    "solid": 5938,
+    "sha": "a8343bb03681232506674a6780c598ecd95372499cea7d5aea21a81c3acac624"
+  },
+  {
+    "id": "vroid-cis-rizu",
+    "solid": 5746,
+    "sha": "9f975e822d65ebdc2ca62d0eeab99825e1535d101e599a15bbd22010d45eeeb1"
+  },
+  {
+    "id": "vroid-cis-ruika",
+    "solid": 5497,
+    "sha": "22d61bd9d607380c904ccdc0770945b1a43f5726262a7a8069db11d60dabf342"
+  },
+  {
+    "id": "vroid-cis-saori",
+    "solid": 5877,
+    "sha": "07dc1aec7681bfb7a77348852351e9dc32c0eaf93ba232a04107b914c103a428"
+  },
+  {
+    "id": "vroid-cis-uina",
+    "solid": 5922,
+    "sha": "269fa255ed7d11f926bceb2be7ed4ef68ef230500730c9965b5c8fc0120269c3"
+  },
+  {
+    "id": "vroid-cis-yuduki",
+    "solid": 5864,
+    "sha": "c5d0598e710d33bcce26dddc325b3cf05fb8df63d0e33a1691cb34926b567b08"
+  },
+  {
+    "id": "vroid-cis-yue",
+    "solid": 5428,
+    "sha": "c854cd967c3d43f6c0565649cf8a15938fff4b0ae8d33d81f37f950d01836ad2"
+  },
+  {
+    "id": "vroid-cis-yukako",
+    "solid": 5497,
+    "sha": "f826682e7763606d953bc5b328d4822229aaf73ae265e7b269ac9dc2898224c4"
+  },
+  {
+    "id": "vroid-cis-yukana",
+    "solid": 5606,
+    "sha": "74279ae9d77712e924a9fb22e417dbca6f427279240b091e3b66b73f6f0a84bc"
+  },
+  {
+    "id": "vroid-cis-yukina",
+    "solid": 5593,
+    "sha": "cba15a8399875d2914749473984bd03780312876d613b34094743e35a443af59"
+  },
+  {
+    "id": "vroid-cis-yumeka",
+    "solid": 5711,
+    "sha": "674e15ffa636071f3ecf97f8992632ec61504e43d32f13b7b6857effa38b18a6"
+  }
+]

@@ -25,6 +25,156 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "vroid-shino.glb",
     "front": "-Z",
     "portrait": "vroid-shino.webp"
+  },
+  "vroid-cis-aisa": {
+    "file": "vroid-cis-aisa.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-aisa.webp"
+  },
+  "vroid-cis-ayasa": {
+    "file": "vroid-cis-ayasa.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-ayasa.webp"
+  },
+  "vroid-cis-eru": {
+    "file": "vroid-cis-eru.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-eru.webp"
+  },
+  "vroid-cis-hagumi": {
+    "file": "vroid-cis-hagumi.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-hagumi.webp"
+  },
+  "vroid-cis-hinari": {
+    "file": "vroid-cis-hinari.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-hinari.webp"
+  },
+  "vroid-cis-hinase": {
+    "file": "vroid-cis-hinase.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-hinase.webp"
+  },
+  "vroid-cis-irori": {
+    "file": "vroid-cis-irori.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-irori.webp"
+  },
+  "vroid-cis-kanade": {
+    "file": "vroid-cis-kanade.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-kanade.webp"
+  },
+  "vroid-cis-kanami": {
+    "file": "vroid-cis-kanami.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-kanami.webp"
+  },
+  "vroid-cis-kizuna": {
+    "file": "vroid-cis-kizuna.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-kizuna.webp"
+  },
+  "vroid-cis-konon": {
+    "file": "vroid-cis-konon.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-konon.webp"
+  },
+  "vroid-cis-memi": {
+    "file": "vroid-cis-memi.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-memi.webp"
+  },
+  "vroid-cis-miyuka": {
+    "file": "vroid-cis-miyuka.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-miyuka.webp"
+  },
+  "vroid-cis-momoa": {
+    "file": "vroid-cis-momoa.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-momoa.webp"
+  },
+  "vroid-cis-moyu": {
+    "file": "vroid-cis-moyu.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-moyu.webp"
+  },
+  "vroid-cis-noan": {
+    "file": "vroid-cis-noan.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-noan.webp"
+  },
+  "vroid-cis-nona": {
+    "file": "vroid-cis-nona.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-nona.webp"
+  },
+  "vroid-cis-rena": {
+    "file": "vroid-cis-rena.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-rena.webp"
+  },
+  "vroid-cis-rii": {
+    "file": "vroid-cis-rii.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-rii.webp"
+  },
+  "vroid-cis-rise": {
+    "file": "vroid-cis-rise.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-rise.webp"
+  },
+  "vroid-cis-rizu": {
+    "file": "vroid-cis-rizu.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-rizu.webp"
+  },
+  "vroid-cis-ruika": {
+    "file": "vroid-cis-ruika.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-ruika.webp"
+  },
+  "vroid-cis-saori": {
+    "file": "vroid-cis-saori.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-saori.webp"
+  },
+  "vroid-cis-uina": {
+    "file": "vroid-cis-uina.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-uina.webp"
+  },
+  "vroid-cis-yuduki": {
+    "file": "vroid-cis-yuduki.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-yuduki.webp"
+  },
+  "vroid-cis-yue": {
+    "file": "vroid-cis-yue.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-yue.webp"
+  },
+  "vroid-cis-yukako": {
+    "file": "vroid-cis-yukako.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-yukako.webp"
+  },
+  "vroid-cis-yukana": {
+    "file": "vroid-cis-yukana.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-yukana.webp"
+  },
+  "vroid-cis-yukina": {
+    "file": "vroid-cis-yukina.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-yukina.webp"
+  },
+  "vroid-cis-yumeka": {
+    "file": "vroid-cis-yumeka.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-yumeka.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}
