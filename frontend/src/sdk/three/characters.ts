@@ -119,8 +119,8 @@ export class PartyCharacter {
     const generation = this.modelGeneration
     const attached = () => { let node: THREE.Object3D | null = this.root; while (node) { if (node instanceof THREE.Scene) return true; node = node.parent } return false }
     void loadCharacterModel(this.player.character).then(model => {
+      if (generation !== this.modelGeneration || !attached()) { model?.dispose(); return }
       if (!model) { this.modelQuality = 'fallback'; this.auditModel(); return }
-      if (generation !== this.modelGeneration || !attached()) { model.dispose(); return }
       this.model = model
       this.modelQuality = 'glb'
       // Keep the existing body pivot and heading; hide only the procedural meshes.
@@ -129,13 +129,22 @@ export class PartyCharacter {
       this.bodyPivot.position.y = 0
       this.bodyPivot.rotation.x = 0
       this.bodyPivot.rotation.z = 0
+      // Reveal only after the selected model is attached and its animation initialized.
+      model.update(this.anim, this.animSpeed, 0.016)
+      this.bodyPivot.visible = true
       this.auditModel()
-    }).catch(() => { this.modelQuality = 'fallback'; this.auditModel() })
+    }).catch(() => {
+      if (generation !== this.modelGeneration) return
+      this.modelQuality = 'fallback'
+      this.bodyPivot.visible = false
+      this.auditModel()
+    })
   }
 
   /** Called by scene owners when removing a character, including pending loads. */
   disposeModel() {
     this.modelGeneration++
+    if (hasPlayableModel(this.player.character)) this.bodyPivot.visible = false
     this.model?.dispose()
     this.model = null
     this.modelQuality = 'fallback'
@@ -146,6 +155,12 @@ export class PartyCharacter {
     readonly player: RosterPlayer,
     index = 0,
   ) {
+    // Registered models must never flash their procedural stand-in, even on
+    // the very first render before update() starts the asynchronous request.
+    if (hasPlayableModel(player.character)) {
+      this.bodyPivot.visible = false
+      this.modelQuality = 'loading'
+    }
     this.auditModel()
     const anime = ANIME_BY_ID.get(player.character)
     if (anime) {

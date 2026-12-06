@@ -15,10 +15,12 @@ const PORTAL_MS = 2000
 const absorbing = ref(false)
 const previewScene = ref<{ capturePortalImage: (id: string) => string } | null>(null)
 const portalImage = ref('')
-const videoReady = ref(false)
-const mediaAllowed = ref(false)
+const preparing = ref(false)
+const portalVideo = ref<HTMLVideoElement | null>(null)
+const mediaAllowed = ref(!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 let timer: ReturnType<typeof setTimeout> | undefined
-onBeforeUnmount(() => clearTimeout(timer))
+let attempt = 0
+onBeforeUnmount(() => { attempt++; clearTimeout(timer); portalVideo.value?.pause() })
 const assetBase = import.meta.env.BASE_URL
 const group = ref(characterGroup(props.modelValue))
 const query = ref('')
@@ -66,13 +68,15 @@ function chooseSeries(category: (typeof categories)[number], event: MouseEvent) 
 }
 function advance(step: number) {
   const count = sequence.value.length
-  if (count > 1) index.value = (index.value + step + count) % count
+  if (!preparing.value && !absorbing.value && count > 1) index.value = (index.value + step + count) % count
 }
 async function closePreview() {
   clearTimeout(timer)
-  if (absorbing.value) emit('transition', false)
+  attempt++
+  portalVideo.value?.pause()
+  if (absorbing.value || preparing.value) emit('transition', false)
+  preparing.value = false
   absorbing.value = false
-  videoReady.value = false
   portalImage.value = ''
   dialog.value?.close()
   sequence.value = []
@@ -80,27 +84,58 @@ async function closePreview() {
   origin?.focus()
   origin = null
 }
+function finishSelection(token: number) {
+  if (token !== attempt || (!preparing.value && !absorbing.value) || !pending.value) return
+  emit('update:modelValue', pending.value)
+  void closePreview()
+}
 function confirmSelection() {
-  if (!pending.value || absorbing.value) return
+  if (!pending.value || preparing.value || absorbing.value) return
   const id = pending.value
   if (props.autoJoinOnConfirm && props.canQueueJoin) emit('confirm-intent')
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const video = portalVideo.value
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !mediaAllowed.value || !video || video.error) {
     emit('update:modelValue', id)
     void closePreview()
     return
   }
-  mediaAllowed.value = !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-  portalImage.value = previewScene.value?.capturePortalImage?.(id) || ''
-  absorbing.value = true
+  const token = ++attempt
+  preparing.value = true
   emit('transition', true)
-  timer = setTimeout(() => {
-    emit('update:modelValue', id)
-    void closePreview()
-  }, PORTAL_MS)
+  // Keep the existing preview visible until a real decoded video frame is ready.
+  // No radial CSS placeholder, even on slow mobile networks or failed playback.
+  timer = setTimeout(() => finishSelection(token), 2500)
+  try {
+    if (video.readyState >= 1) { video.currentTime = 0; paceVideo(video) }
+    void video.play().catch(() => finishSelection(token))
+  } catch { finishSelection(token) }
+}
+function portalPlaying(event: Event) {
+  const video = event.currentTarget as HTMLVideoElement
+  if (!preparing.value || video !== portalVideo.value) return
+  const token = attempt
+  const reveal = () => {
+    if (token !== attempt || !preparing.value || video !== portalVideo.value || video.readyState < 2) return
+    clearTimeout(timer)
+    portalImage.value = previewScene.value?.capturePortalImage?.(pending.value) || ''
+    absorbing.value = true
+    preparing.value = false
+    timer = setTimeout(() => finishSelection(token), PORTAL_MS)
+  }
+  // A playing event can precede compositing on iOS. Wait for the first frame
+  // where supported, otherwise require HAVE_CURRENT_DATA before revealing.
+  if (typeof video.requestVideoFrameCallback === 'function') video.requestVideoFrameCallback(reveal)
+  else reveal()
+}
+function portalError() {
+  if (preparing.value || absorbing.value) finishSelection(attempt)
+}
+function paceVideo(video: HTMLVideoElement) {
+  if (Number.isFinite(video.duration) && video.duration > 0) video.playbackRate = video.duration / (PORTAL_MS / 1000)
 }
 function pacePortalVideo(event: Event) {
   const video = event.currentTarget as HTMLVideoElement
-  if (Number.isFinite(video.duration) && video.duration > 0) video.playbackRate = video.duration / (PORTAL_MS / 1000)
+  paceVideo(video)
 }
 watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) })
 </script>
@@ -153,12 +188,11 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
     </div>
     <Teleport to="body">
       <dialog v-if="pending" ref="dialog" aria-label="角色詳細預覽" data-testid="character-preview"
-        class="preview-shell" :class="{ 'portal-shell': absorbing }" @cancel.prevent="closePreview" @keydown.left.prevent="!absorbing && advance(-1)" @keydown.right.prevent="!absorbing && advance(1)">
+        class="preview-shell" :class="{ 'portal-shell': absorbing }" @cancel.prevent="closePreview" @keydown.left.prevent="advance(-1)" @keydown.right.prevent="advance(1)">
+        <video v-if="mediaAllowed" ref="portalVideo" class="portal-video" :class="{ visible: absorbing }" data-testid="portal-video"
+          :src="assetBase + 'portal/portal-in-bg.mp4'" muted playsinline preload="auto" aria-hidden="true"
+          @loadedmetadata="pacePortalVideo" @playing="portalPlaying" @error="portalError" />
         <section v-if="absorbing" class="portal-in" data-testid="portal-in" :data-character="pending" :data-duration-ms="PORTAL_MS" :style="{'--portal-duration': PORTAL_MS + 'ms'}" aria-label="角色穿越漩渦">
-          <div class="portal-css" />
-          <video v-if="mediaAllowed" class="portal-video" :class="{ visible: videoReady }"
-            :src="assetBase + 'portal/portal-in-bg.mp4'" :poster="assetBase + 'portal/portal-in-poster.jpg'"
-            muted autoplay playsinline preload="auto" @loadedmetadata="pacePortalVideo" @playing="videoReady = true" @error="videoReady = false" @stalled="videoReady = false" />
           <img v-if="portalImage" :src="portalImage" :data-character="pending" data-testid="portal-character-image" data-source="preview" alt="" class="portal-avatar portal-cutout" @error="portalImage = ''" />
           <CharacterPortrait v-else :character="pending" class="portal-avatar" data-testid="portal-character-image" data-source="portrait" :data-character="pending" />
           <div class="portal-actions"><button v-if="canQueueJoin || joinQueued" type="button" data-testid="portal-queue-join" class="btn-primary" :disabled="joinQueued" @click="emit('queue-join')">{{ joinQueued ? '傳送中…' : '加入遊戲' }}</button><button type="button" class="btn-ghost" @click="closePreview">取消</button></div>
@@ -172,13 +206,13 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
           <div class="preview-stage">
             <CharacterScene ref="previewScene" :preview="pending" class="preview-world" />
             <button type="button" class="preview-arrow prev" data-testid="preview-previous" aria-label="上一位角色"
-              :disabled="sequence.length <= 1" @click="advance(-1)">‹</button>
+              :disabled="preparing || sequence.length <= 1" @click="advance(-1)">‹</button>
             <button type="button" class="preview-arrow next" data-testid="preview-next" aria-label="下一位角色"
-              :disabled="sequence.length <= 1" @click="advance(1)">›</button>
+              :disabled="preparing || sequence.length <= 1" @click="advance(1)">›</button>
           </div>
           <p class="preview-tip">點一下角色打招呼，也可以拖曳轉向。</p>
           <p v-if="pending===SUNSHINE_ID" class="text-center text-xs text-white/80" data-testid="sunshine-credits">Sunshine — <a class="underline" href="https://github.com/DGdev91/SharpCompanion/tree/main/vrm_samples" target="_blank" rel="noopener noreferrer">DgDev91 原始來源</a> · <a class="underline" href="https://vrm.dev/en/licenses/1.0/" target="_blank" rel="noopener noreferrer">VRM Public License 1.0</a> · <a class="underline" :href="assetBase+'character-models/vroid-sunshine-license.html'" target="_blank" rel="noopener noreferrer">改作及免責說明</a><br>僅極速連打及大廳和平互動；其餘遊戲暫以兔子代替。</p>
-          <button type="button" data-testid="confirm-character" class="btn-primary min-h-11 py-3" @click="confirmSelection">{{ autoJoinOnConfirm && canQueueJoin ? '確認選角並加入' : '確認選角' }}</button>
+          <button type="button" data-testid="confirm-character" class="btn-primary min-h-11 py-3" :disabled="preparing" @click="confirmSelection">{{ preparing ? '影片載入中…' : autoJoinOnConfirm && canQueueJoin ? '確認選角並加入' : '確認選角' }}</button>
           <button type="button" data-testid="cancel-character" class="btn-ghost min-h-11 py-2" @click="closePreview">返回，不更改</button>
         </section>
       </dialog>
@@ -230,14 +264,12 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
   .preview-head,.preview-tip,.preview-panel>button { flex-shrink:0; }
 }
  .portal-shell { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; border:0; border-radius:0; overflow:hidden; }
- .portal-in { position:fixed; inset:0; overflow:hidden; background:#110b28; }
-.portal-css,.portal-video { position:absolute; inset:0; width:100%; height:100%; }
-.portal-css { background:repeating-conic-gradient(from 0deg,#110b28 0deg,#682bd0 24deg,#50d9ff 40deg,#110b28 72deg); mask-image:radial-gradient(circle,#000 15%,#0009 55%,transparent 90%); animation:portal-spin 2s linear infinite; }
-.portal-video { object-fit:cover; opacity:0; } .portal-video.visible { opacity:1; }
+ .portal-in { position:fixed; inset:0; overflow:hidden; z-index:1; }
+.portal-video { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; pointer-events:none; }
+.portal-video.visible { opacity:1; }
 .portal-avatar { position:absolute; left:50%; top:50%; width:min(48vw,220px); animation:portal-swallow var(--portal-duration,2000ms) cubic-bezier(.35,.04,.83,.88) forwards; }
 .portal-cutout { height:min(42dvh,300px); width:min(60vw,260px); object-fit:contain; }
 .portal-actions { display:flex; gap:.5rem; white-space:nowrap; position:absolute; bottom:max(1rem,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); }
-@keyframes portal-spin { to { transform:rotate(360deg) scale(1.4); } }
 @keyframes portal-swallow {
   0% { transform:translate(-50%,-50%) rotate(0deg) scale(1); opacity:1; }
   30% { transform:translate(-50%,-50%) rotate(120deg) scale(.85); opacity:1; }

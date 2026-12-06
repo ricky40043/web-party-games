@@ -1,0 +1,43 @@
+name: Portal first-frame and final character acceptance
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  portal:
+    if: github.event.pull_request.head.ref == 'fix/portal-video-final-character-only'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: npx vitest run src/sdk/three/character-visibility.test.ts src/sdk/three/character-model.test.ts
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/portal-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/portal-server.log
+          exit 1
+      - run: npx playwright test e2e/portal-entry.spec.ts e2e/character-selection.spec.ts e2e/interactive-lobby.spec.ts e2e/game-character-route.spec.ts
+        working-directory: frontend
+        env:
+          BASE: http://localhost:8082
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portal-final-character-evidence
+          path: frontend/test-results/
