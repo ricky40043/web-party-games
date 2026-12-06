@@ -120,7 +120,9 @@ func (s *Service) AddPlayerWithCharacter(r *Room, requestedName, connID, charact
 	}
 	name := names.Sanitize(requestedName)
 	if character == "" {
-		for character == "" || character == SunshineCharacter { character = Characters[rand.Intn(len(Characters))] }
+		for character == "" || character == SunshineCharacter {
+			character = Characters[rand.Intn(len(Characters))]
+		}
 	} else if !validCharacter(character) {
 		return nil, ErrBadValue
 	}
@@ -216,7 +218,14 @@ func (r *Room) SetAppearance(playerID, color, character string) error {
 			return ErrBadValue
 		}
 		p.Character = character
-		if character == SunshineCharacter { p.Lobby.HitUntil = 0; if p.Lobby.Action == "slap" { p.Lobby.Action = ""; p.Lobby.ActionUntil = 0 }; r.LobbyRevision++ }
+		if character == SunshineCharacter {
+			p.Lobby.HitUntil = 0
+			if p.Lobby.Action == "slap" {
+				p.Lobby.Action = ""
+				p.Lobby.ActionUntil = 0
+			}
+			r.LobbyRevision++
+		}
 	}
 	r.Touch()
 	return nil

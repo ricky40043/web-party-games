@@ -41,7 +41,13 @@ func (h *Hub) snapshot(r *room.Room) map[string]any {
 	list := make([]map[string]any, 0, len(players))
 	for _, p := range players {
 		character := p.Character
-		if r.Status == room.StatusPlaying { gameID := ""; if r.Match != nil && r.Match.Round != nil { gameID = r.Match.Round.GameID }; character = room.CharacterForGame(character,gameID) }
+		if r.Status == room.StatusPlaying {
+			gameID := ""
+			if r.Match != nil && r.Match.Round != nil {
+				gameID = r.Match.Round.GameID
+			}
+			character = room.CharacterForGame(character, gameID)
+		}
 		list = append(list, map[string]any{
 			"id": p.ID, "name": p.Name, "avatar": p.Avatar, "color": p.Color, "character": character,
 			"ready": p.Ready, "connected": p.Connected, "total": totals[p.ID],

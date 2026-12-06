@@ -599,5 +599,11 @@ export const DOWNLOADED_VROID = [
     "label": "Fizz",
     "series": "Broadside 骷髏頭盔",
     "emoji": "✨"
+  },
+  {
+    "id": "vroid-sunshine",
+    "label": "Sunshine",
+    "series": "VRoid 男性角色",
+    "emoji": "✨"
   }
 ]

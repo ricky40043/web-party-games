@@ -500,6 +500,11 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "broadside-152.glb",
     "front": "-Z",
     "portrait": "broadside-152.webp"
+  },
+  "vroid-sunshine": {
+    "file": "vroid-sunshine.glb",
+    "front": "+Z",
+    "portrait": "vroid-sunshine.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}

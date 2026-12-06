@@ -1,0 +1,71 @@
+{
+  "id": "vroid-sunshine",
+  "name": "Sunshine",
+  "collection": "VRoid 男性角色",
+  "creator": "DgDev91",
+  "source": "https://github.com/DGdev91/SharpCompanion/tree/main/vrm_samples",
+  "officialModel": "https://github.com/DGdev91/SharpCompanion/blob/main/vrm_samples/Sunshine.vrm",
+  "kind": "vroid-public-license-1.0",
+  "license": "https://vrm.dev/licenses/1.0/",
+  "size": 15957680,
+  "sourceSHA256": "4a34ca87bda2e368e2159597e4351c9906d9c6c67dd3c5154d844184a1cba0c2",
+  "usage": "001-mash-sprint only; peaceful lobby interaction",
+  "sourceMeta": {
+    "name": "Sunshine",
+    "version": "1.0.0",
+    "authors": [
+      "DgDev91"
+    ],
+    "contactInformation": "https://github.com/DGdev91/SharpCompanion",
+    "thumbnailImage": 21,
+    "licenseUrl": "https://vrm.dev/licenses/1.0/",
+    "avatarPermission": "everyone",
+    "allowExcessivelyViolentUsage": false,
+    "allowExcessivelySexualUsage": false,
+    "commercialUsage": "corporation",
+    "allowPoliticalOrReligiousUsage": false,
+    "allowAntisocialOrHateUsage": false,
+    "creditNotation": "required",
+    "allowRedistribution": true,
+    "modification": "allowModificationRedistribution"
+  },
+  "sourceSHA": "4a34ca87bda2e368e2159597e4351c9906d9c6c67dd3c5154d844184a1cba0c2",
+  "sha256": "9d6ae9fc037b99f2eb8943ade307d18e9a5e9f0cda256298fab0934334fef486",
+  "bytes": 4764960,
+  "triangles": 14709,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "+Z",
+  "vrmVersion": 1,
+  "embedded": {
+    "name": "Sunshine",
+    "version": "1.0.0",
+    "authors": [
+      "DgDev91"
+    ],
+    "contactInformation": "https://github.com/DGdev91/SharpCompanion",
+    "thumbnailImage": 21,
+    "licenseUrl": "https://vrm.dev/licenses/1.0/",
+    "avatarPermission": "everyone",
+    "allowExcessivelyViolentUsage": false,
+    "allowExcessivelySexualUsage": false,
+    "commercialUsage": "corporation",
+    "allowPoliticalOrReligiousUsage": false,
+    "allowAntisocialOrHateUsage": false,
+    "creditNotation": "required",
+    "allowRedistribution": true,
+    "modification": "allowModificationRedistribution"
+  },
+  "rightsEvidence": "Pinned unmodified VRM Public License 1.0 metadata; credit mandatory. Game allowlist 001 only; no lobby slap. Not CC0.",
+  "reviewed": false
+}
