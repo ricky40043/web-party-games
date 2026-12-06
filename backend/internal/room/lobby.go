@@ -14,17 +14,17 @@ const (
 )
 
 type LobbyPose struct {
-	X           float64 `json:"x"`
-	Z           float64 `json:"z"`
-	Facing      float64 `json:"facing"`
-	Slot        int     `json:"slot"`
-	EntryAt     int64   `json:"entryAt"`
-	EntryEnd    int64   `json:"entryEnd"`
-	AppearanceVersion uint64 `json:"appearanceVersion"`
-	MoveUntil   int64   `json:"moveUntil"`
-	Action      string  `json:"action"`
-	ActionUntil int64   `json:"actionUntil"`
-	HitUntil    int64   `json:"hitUntil"`
+	X                 float64 `json:"x"`
+	Z                 float64 `json:"z"`
+	Facing            float64 `json:"facing"`
+	Slot              int     `json:"slot"`
+	EntryAt           int64   `json:"entryAt"`
+	EntryEnd          int64   `json:"entryEnd"`
+	AppearanceVersion uint64  `json:"appearanceVersion"`
+	MoveUntil         int64   `json:"moveUntil"`
+	Action            string  `json:"action"`
+	ActionUntil       int64   `json:"actionUntil"`
+	HitUntil          int64   `json:"hitUntil"`
 
 	lastMove   int64
 	lastAction int64

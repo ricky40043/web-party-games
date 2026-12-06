@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   portal:
-    if: github.event.pull_request.head.ref == 'feat/lobby-repeat-character-portal'
+    if: github.event.pull_request.head.ref == 'feat/lobby-repeat-character-portal' || github.event.pull_request.head.ref == 'fix/lobby-portal-format-and-regression'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -18,7 +18,13 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
-      - run: go test ./internal/room ./internal/ws
+      - run: |
+          go test -race -timeout 5m ./...
+          unformatted=$(gofmt -l ./cmd ./internal)
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            exit 1
+          fi
         working-directory: backend
       - run: npm ci && npm run build
         working-directory: frontend

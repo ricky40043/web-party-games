@@ -82,12 +82,24 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
       await expect.poll(()=>numberAttr(host,left,'z')).toBeGreaterThanOrEqual(firstZ-.12)
       await touch('touchMove',x+48,z)
       await expect.poll(()=>numberAttr(host,left,'x'),{timeout:10000}).toBeGreaterThan(1.55)
+      // Steer toward the actual peer: the server checks Euclidean distance.
+      await expect.poll(async()=>{
+        const [ax,az,bx,bz]=await Promise.all([
+          numberAttr(host,left,'x'),numberAttr(host,left,'z'),
+          numberAttr(host,right,'x'),numberAttr(host,right,'z'),
+        ])
+        const dx=bx-ax,dz=bz-az,dist=Math.hypot(dx,dz)
+        if(dist>=1.0)await touch('touchMove',Math.round(x+40*dx/dist),Math.round(z+40*dz/dist))
+        return dist
+      },{timeout:10000,intervals:[100,100,150]}).toBeLessThan(1.0)
     }finally{await touch('touchEnd')}
     await expect(thumb).toHaveAttribute('style',/left: 50%; top: 50%/)
     await a.waitForTimeout(180) // Allow the last already-sent frame to arrive at the host.
     const stopped=await numberAttr(host,left,'x')
     // No new movement for several client tick intervals after lifting the finger.
     await expect.poll(async()=>{await a.waitForTimeout(240);return numberAttr(host,left,'x')}).toBe(stopped)
+    const [ax,az,bx,bz]=await Promise.all([numberAttr(host,left,'x'),numberAttr(host,left,'z'),numberAttr(host,right,'x'),numberAttr(host,right,'z')])
+    expect(Math.hypot(bx-ax,bz-az)).toBeLessThan(1.85)
     await a.getByTestId('lobby-highfive').tap()
     await expect(feedback).toHaveText('擊掌成功！')
     await expect(b.getByTestId('lobby-controller-feedback')).toHaveText('擊掌成功！')

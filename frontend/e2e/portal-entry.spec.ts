@@ -93,7 +93,7 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     const initialCount=Number(await actor.getAttribute('data-arrival-count'))
     let previousEntry=Number(await actor.getAttribute('data-entry-start'))
     let version=Number(await actor.getAttribute('data-appearance-version'))
-    for (const [i,changed] of ['luffy','goku'].entries()) {
+    for (const [i,changed] of ['sanji','goku'].entries()) {
       await phone.getByTestId('lobby-character-search').fill(changed)
       expect(await select(phone,'lobby-character')).toBe(changed)
       await expect(phone.getByTestId('confirm-character')).toBeEnabled({timeout:20000})
@@ -142,7 +142,7 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     await phone.getByTestId('confirm-character').tap()
     await expect(phone.getByTestId('character-preview')).toHaveCount(0)
     await expect(phone.getByTestId('portal-in')).toHaveCount(0)
-    await phone.getByTestId('lobby-character-search').fill('luffy')
+    await phone.getByTestId('lobby-character-search').fill('sanji')
     await select(phone,'lobby-character')
     await phone.getByTestId('cancel-character').tap()
     await expect(actor).toHaveAttribute('data-appearance-version',String(version))
