@@ -425,6 +425,81 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "broadside-3602.glb",
     "front": "-Z",
     "portrait": "broadside-3602.webp"
+  },
+  "broadside-776": {
+    "file": "broadside-776.glb",
+    "front": "-Z",
+    "portrait": "broadside-776.webp"
+  },
+  "broadside-4038": {
+    "file": "broadside-4038.glb",
+    "front": "-Z",
+    "portrait": "broadside-4038.webp"
+  },
+  "broadside-1510": {
+    "file": "broadside-1510.glb",
+    "front": "-Z",
+    "portrait": "broadside-1510.webp"
+  },
+  "broadside-4261": {
+    "file": "broadside-4261.glb",
+    "front": "-Z",
+    "portrait": "broadside-4261.webp"
+  },
+  "broadside-1665": {
+    "file": "broadside-1665.glb",
+    "front": "-Z",
+    "portrait": "broadside-1665.webp"
+  },
+  "broadside-5329": {
+    "file": "broadside-5329.glb",
+    "front": "-Z",
+    "portrait": "broadside-5329.webp"
+  },
+  "broadside-1852": {
+    "file": "broadside-1852.glb",
+    "front": "-Z",
+    "portrait": "broadside-1852.webp"
+  },
+  "broadside-7155": {
+    "file": "broadside-7155.glb",
+    "front": "-Z",
+    "portrait": "broadside-7155.webp"
+  },
+  "broadside-7": {
+    "file": "broadside-7.glb",
+    "front": "-Z",
+    "portrait": "broadside-7.webp"
+  },
+  "broadside-25": {
+    "file": "broadside-25.glb",
+    "front": "-Z",
+    "portrait": "broadside-25.webp"
+  },
+  "broadside-34": {
+    "file": "broadside-34.glb",
+    "front": "-Z",
+    "portrait": "broadside-34.webp"
+  },
+  "broadside-45": {
+    "file": "broadside-45.glb",
+    "front": "-Z",
+    "portrait": "broadside-45.webp"
+  },
+  "broadside-107": {
+    "file": "broadside-107.glb",
+    "front": "-Z",
+    "portrait": "broadside-107.webp"
+  },
+  "broadside-109": {
+    "file": "broadside-109.glb",
+    "front": "-Z",
+    "portrait": "broadside-109.webp"
+  },
+  "broadside-152": {
+    "file": "broadside-152.glb",
+    "front": "-Z",
+    "portrait": "broadside-152.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}

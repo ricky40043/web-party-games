@@ -1,0 +1,42 @@
+{
+  "id": "broadside-1510",
+  "name": "Gira",
+  "number": 1510,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "archive": "Free-Anime-VRChat-Avatars-Cyberpunk-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "46312642eeea829b17c6cfa022d3cd7ab48bd889ada324f985c1067c9a3355ae",
+  "member": "vrm/Gira-Broadside-1510.vrm",
+  "size": 4979372,
+  "sourceSHA256": "521c6f4fdbed1f5c10411ce6686b421d117c095e35ab52825f9a2a8ac1e34d67",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 賽博龐克",
+  "pack": "cyber",
+  "sourceSHA": "521c6f4fdbed1f5c10411ce6686b421d117c095e35ab52825f9a2a8ac1e34d67",
+  "sha256": "a093a3e60d0de382163926aa876634735e735917e4b4121b7c83aee3d37e779d",
+  "bytes": 2501856,
+  "triangles": 5308,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Gira #1510 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

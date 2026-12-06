@@ -1,0 +1,42 @@
+{
+  "id": "broadside-25",
+  "name": "Havock",
+  "number": 25,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-skull",
+  "archive": "Free-Anime-VRChat-Avatars-Skull-Helmet-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "7d0ccafa357ee8d45365970980b7a2de8ffe6df2ca57db55854cebdfc61a5326",
+  "member": "vrm/Havock-Broadside-25.vrm",
+  "size": 6020572,
+  "sourceSHA256": "2dcbf329529e80b96d656fe28cbb1c88a4728e45730b0c03e2b0ec14f8c04d8e",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-skull",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 骷髏頭盔",
+  "pack": "skull",
+  "sourceSHA": "2dcbf329529e80b96d656fe28cbb1c88a4728e45730b0c03e2b0ec14f8c04d8e",
+  "sha256": "535fde5884de0da13d55ae8c45b3ed77f392ae9ec34fc65e6759d14bdb3c81aa",
+  "bytes": 3044940,
+  "triangles": 6548,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Havock #25 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

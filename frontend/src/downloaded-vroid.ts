@@ -509,5 +509,95 @@ export const DOWNLOADED_VROID = [
     "label": "Panotti",
     "series": "Broadside 兔耳頭盔",
     "emoji": "✨"
+  },
+  {
+    "id": "broadside-776",
+    "label": "Steph",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-4038",
+    "label": "Tomas",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1510",
+    "label": "Gira",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-4261",
+    "label": "Zeena",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1665",
+    "label": "Will",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-5329",
+    "label": "Sultress",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1852",
+    "label": "Rails",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-7155",
+    "label": "Swanson",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-7",
+    "label": "Loch",
+    "series": "Broadside 骷髏頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-25",
+    "label": "Havock",
+    "series": "Broadside 骷髏頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-34",
+    "label": "Zhulan",
+    "series": "Broadside 骷髏頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-45",
+    "label": "Zyphyr",
+    "series": "Broadside 骷髏頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-107",
+    "label": "Omeek",
+    "series": "Broadside 骷髏頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-109",
+    "label": "Zipper",
+    "series": "Broadside 骷髏頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-152",
+    "label": "Fizz",
+    "series": "Broadside 骷髏頭盔",
+    "emoji": "✨"
   }
 ]
