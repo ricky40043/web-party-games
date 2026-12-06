@@ -225,6 +225,56 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "vrm-twist-sample.glb",
     "front": "+Z",
     "portrait": "vrm-twist-sample.webp"
+  },
+  "broadside-66": {
+    "file": "broadside-66.glb",
+    "front": "-Z",
+    "portrait": "broadside-66.webp"
+  },
+  "broadside-100": {
+    "file": "broadside-100.glb",
+    "front": "-Z",
+    "portrait": "broadside-100.webp"
+  },
+  "broadside-243": {
+    "file": "broadside-243.glb",
+    "front": "-Z",
+    "portrait": "broadside-243.webp"
+  },
+  "broadside-480": {
+    "file": "broadside-480.glb",
+    "front": "-Z",
+    "portrait": "broadside-480.webp"
+  },
+  "broadside-632": {
+    "file": "broadside-632.glb",
+    "front": "-Z",
+    "portrait": "broadside-632.webp"
+  },
+  "broadside-830": {
+    "file": "broadside-830.glb",
+    "front": "-Z",
+    "portrait": "broadside-830.webp"
+  },
+  "broadside-1149": {
+    "file": "broadside-1149.glb",
+    "front": "-Z",
+    "portrait": "broadside-1149.webp"
+  },
+  "broadside-1158": {
+    "file": "broadside-1158.glb",
+    "front": "-Z",
+    "portrait": "broadside-1158.webp"
+  },
+  "broadside-1388": {
+    "file": "broadside-1388.glb",
+    "front": "-Z",
+    "portrait": "broadside-1388.webp"
+  },
+  "broadside-1444": {
+    "file": "broadside-1444.glb",
+    "front": "-Z",
+    "portrait": "broadside-1444.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}
