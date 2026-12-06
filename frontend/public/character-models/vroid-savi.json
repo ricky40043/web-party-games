@@ -1,0 +1,31 @@
+{
+  "id": "vroid-savi",
+  "name": "Savi",
+  "collection": "VRoid 男性角色",
+  "creator": "白い白米 (siroihakumai)",
+  "source": "https://hub.vroid.com/en/characters/2429851961943508100/models/8345008525443929374",
+  "license": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow",
+  "licenseType": "VRoid Hub creator terms (not CC0)",
+  "sourceSHA": "8841e42ef987fc7a76e630f907417f00cdfc258ae23ff1f83248b94ac60ece5a",
+  "sha256": "9f8600d8b1e0bce5f9cc6de25cdd7d0ed58193ce5d916bb1c1eaa39547cac16c",
+  "bytes": 4397564,
+  "triangles": 16451,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "notes": "Author permits in-game use, modification and redistribution; do not use for politics/religion. Converted, optimized and animated by Web Party Games.",
+  "portraitSHA256": "ed56ea6bf5e783fa45295174cf05074033c824890678f006294433731cee514e",
+  "portraitBytes": 12292,
+  "portraitSource": "Rendered from matching optimized geometry using standard PNG textures before texture compression"
+}

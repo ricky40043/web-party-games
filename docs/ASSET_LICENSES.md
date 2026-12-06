@@ -28,3 +28,8 @@
 - Kenney Assets（CC0 1.0 Universal）：https://kenney.nl/assets
 - Quaternius（CC0 1.0 Universal）：https://quaternius.com/
 - KayKit by Kay Lousberg（CC0 1.0 Universal）：https://kaylousberg.itch.io/
+
+### Savi
+- Original character by 白い白米 (siroihakumai), [VRoid Hub model and creator's usage terms](https://hub.vroid.com/en/characters/2429851961943508100/models/8345008525443929374).
+- The author permits in-game use. The Hub terms embedded in the supplied VRM grant commercial use, alterations and redistribution. Not CC0; do not use for politics or religion.
+- This project converted the model to glTF, simplified its mesh, optimized textures, rendered an in-game portrait and added shared gameplay animations. See `frontend/public/character-models/vroid-savi.json` for source and output digests and embedded terms.

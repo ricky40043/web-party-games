@@ -1,0 +1,69 @@
+name: Drive male character import
+on:
+  pull_request:
+    paths:
+      - 'frontend/public/character-models/vroid-savi.*'
+      - 'frontend/e2e/drive-male-import.spec.ts'
+      - '.github/workflows/drive-male-import.yml'
+permissions:
+  contents: read
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - name: Check prior 101 roles and asset digests
+        run: |
+          node scripts/audit-sunshine-review.mjs
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs'
+          import assert from 'node:assert/strict'
+          import {createHash} from 'node:crypto'
+          const root='frontend/public/character-models/vroid-savi'
+          const row=JSON.parse(fs.readFileSync(root+'.json'))
+          const glb=fs.readFileSync(root+'.glb')
+          const portrait=fs.readFileSync(root+'.webp')
+          assert.equal(createHash('sha256').update(glb).digest('hex'), row.sha256)
+          assert.equal(createHash('sha256').update(portrait).digest('hex'), row.portraitSHA256)
+          assert.equal(glb.subarray(0,4).toString(),'glTF')
+          assert.equal(glb.readUInt32LE(8),glb.length)
+          assert.ok(glb.length<=5*1024*1024 && row.triangles<=20000)
+          const model=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)))
+          assert.deepEqual(model.animations.map(a=>a.name),row.clips)
+          assert.equal(row.clips.length,10)
+          assert.ok(model.skins.length>0 && model.images.length>0)
+          JS
+      - run: go test ./...
+        working-directory: backend
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test && npm run build
+        working-directory: frontend
+      - name: Serve game
+        run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > "${RUNNER_TEMP}/drive-vrm-server.log" 2>&1 &
+          for i in $(seq 1 75); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat "${RUNNER_TEMP}/drive-vrm-server.log"
+          exit 1
+      - name: Phone selection, wave, lobby entry and gameplay with actual GLB
+        run: npx playwright test e2e/anime-series-models.spec.ts e2e/drive-male-import.spec.ts
+        working-directory: frontend
+        env:
+          CHARACTERS: vroid-savi
+          BASE: http://localhost:8082
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drive-male-import-browser-evidence
+          path: frontend/test-results/
+          if-no-files-found: ignore
