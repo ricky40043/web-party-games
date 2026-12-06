@@ -97,4 +97,6 @@ jobs:
             docs/vroid-fifth-batch-report.json
             docs/vroid-fifth-batch-render-report.json
             frontend/public/character-models/broadside-*.webp
+            frontend/public/character-models/broadside-*.glb
+            frontend/public/character-models/broadside-*.json
           if-no-files-found: warn

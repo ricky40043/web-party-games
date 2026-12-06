@@ -4,6 +4,7 @@ d=pathlib.Path('artifacts/vroid-fifth-batch')
 cfg=json.loads(pathlib.Path('scripts/vroid-fifth-batch-source.json').read_text())
 zpath=d/'source.zip'
 digest=hashlib.sha256(zpath.read_bytes()).hexdigest()
+if digest != 'aa48e85bcbf51721a2e7fa45bb0bdcf20948021493ddc27a920e9e25f84d7518': raise ValueError('publisher ZIP changed since first verified acquisition')
 with zipfile.ZipFile(zpath) as z:
     entries=z.infolist()
     if len(entries)>300 or sum(x.file_size for x in entries)>400*1024*1024: raise ValueError('unexpected archive size')

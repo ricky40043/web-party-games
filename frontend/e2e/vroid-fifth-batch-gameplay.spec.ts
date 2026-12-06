@@ -5,7 +5,7 @@ const ids=DOWNLOADED_VROID.slice(45).map(c=>c.id)
 const games=['001-mash-sprint','005-hammer-nails','295-waterway-scooters']
 for(const i of Array.from({length:Math.max(3,Math.ceil(ids.length/2))},(_,i)=>i)){
  const gameId=games[i%games.length]
- test('new downloaded characters in '+gameId,async({browser},info)=>{
+ test('new downloaded characters pair '+(i+1)+' in '+gameId,async({browser},info)=>{
   expect(ids.length).toBeGreaterThan(0)
   const pair=[ids[i*2%ids.length],ids.length>1?ids[(i*2+1)%ids.length]:DOWNLOADED_VROID[0].id]
   const party=await createParty(browser,2,{width:1280,height:720},host=>host.addInitScript(()=>{(globalThis as typeof globalThis & {__partyCharacterAudit?:boolean}).__partyCharacterAudit=true}),pair)
