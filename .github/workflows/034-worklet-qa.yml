@@ -1,0 +1,85 @@
+name: 034 AudioWorklet isolated QA
+on:
+  pull_request:
+    branches: [main]
+    types: [synchronize]
+    paths:
+      - 'scripts/music/034-ab/**'
+      - '.github/workflows/034-worklet-qa.yml'
+permissions:
+  contents: read
+jobs:
+  worklet:
+    if: github.event.pull_request.number == 84 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/034-c02-isolated-ab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Initialize evidence before setup
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/034-evidence" "$RUNNER_TEMP/034-qa"
+          { cat /etc/os-release; uname -m; echo "ImageOS=${ImageOS:-unknown}"; echo 'AudioWorklet tests not yet started'; } > "$RUNNER_TEMP/034-evidence/setup.log"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare isolated inputs and browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee -a "$RUNNER_TEMP/034-evidence/setup.log") 2>&1
+          trap 'rc=$?; echo "Preparation exit: $rc"; echo "$rc" > "$RUNNER_TEMP/034-evidence/setup.exit"; exit "$rc"' EXIT
+          cat /etc/os-release
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg rubberband-cli
+          python -m pip install --only-binary=:all: playwright==1.57.0 numpy==2.2.6 scipy==1.15.3
+          python -m playwright install --with-deps chromium
+          python scripts/music/render_conductor_qa.py --out "$RUNNER_TEMP/034-candidates"
+          cp "$RUNNER_TEMP/034-candidates/C02-034-qa.wav" "$RUNNER_TEMP/034-qa/"
+          cp "$RUNNER_TEMP/034-candidates/report.json" "$RUNNER_TEMP/034-evidence/source-report.json"
+          sha256sum "$RUNNER_TEMP/034-qa/C02-034-qa.wav" > "$RUNNER_TEMP/034-evidence/candidate-sha256.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/034-evidence/commit.txt"
+          git hash-object frontend/src/games/034-conductor/logic.ts > "$RUNNER_TEMP/034-evidence/logic-blob.txt"
+          cp scripts/music/034-ab/{worklet-preview.html,frame-tap.js,run_worklet.py,analyze_capture.py} "$RUNNER_TEMP/034-qa/"
+          (cd frontend && npm ci && npx --no-install tsc src/games/034-conductor/logic.ts --target es2022 --module es2022 --skipLibCheck --outDir "$RUNNER_TEMP/034-qa/compiled")
+          { python --version; node --version; rubberband --version; ffmpeg -version | head -1; } > "$RUNNER_TEMP/034-evidence/environment.txt" 2>&1
+      - name: Run known signal then full A/B with secure localhost
+        shell: bash
+        run: |
+          set -euo pipefail
+          qa="$RUNNER_TEMP/034-qa"
+          evidence="$RUNNER_TEMP/034-evidence"
+          # Serve only the scratch directory and only on loopback.
+          python -m http.server 18084 --bind 127.0.0.1 --directory "$qa" > "$evidence/http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          export QA_URL=http://127.0.0.1:18084/index.html
+          for i in {1..20}; do if curl -fsS http://127.0.0.1:18084/ >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:18084/ >/dev/null
+          set +e
+          python "$qa/run_worklet.py" 2>&1 | tee "$evidence/browser.log"
+          rc=${PIPESTATUS[0]}
+          echo "$rc" > "$evidence/browser.exit"
+          analysis_rc=not_run
+          if [[ "$rc" == 0 ]]; then
+            python "$qa/analyze_capture.py" "$qa" 2>&1 | tee "$evidence/onset.log"
+            analysis_rc=${PIPESTATUS[0]}
+          fi
+          echo "$analysis_rc" > "$evidence/analysis.exit"
+          # Allowlist numerical evidence only: never upload source/render WAVs or PCM.
+          for f in known_signal.json full_raw.json captures.json results.json events.csv pairs.csv onset_events.csv onset_summary.csv onset_pairs.csv detected_onsets.csv clock_summary.csv; do
+            if [[ -f "$qa/$f" ]]; then cp "$qa/$f" "$evidence/"; fi
+          done
+          if [[ "$rc" != 0 || "$analysis_rc" != 0 ]]; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr84-worklet-numeric-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/034-evidence/
+          retention-days: 7
+          if-no-files-found: warn

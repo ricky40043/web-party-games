@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>034 AudioWorklet QA</title><button id="unlock">Unlock</button><script type="module">
+/*__LOGIC__*/
+const beats=beatSchedule(40),epoch=()=>performance.timeOrigin+performance.now(), offsets=[0,.10,.19,-.04];
+let ac,tap,buffer,actual,reason,variant,source,nodes=[],segments=[],active=null,offset=0,judgeOffset=0,wall=0,logic,events=[],scores=[],life=[],next=0,timer,pcm,mask,seq=-1,lastFrame=null,stats,known=null;
+const judge=()=>active?judgeOffset+Math.max(0,epoch()-wall)/1000:judgeOffset;
+const pos=()=>active?offset+Math.max(0,ac.currentTime-active.start/ac.sampleRate):offset;
+function stopNodes(){if(source){try{source.stop()}catch{}source.disconnect();source=null}for(const [o,g] of nodes){try{o.stop()}catch{}o.disconnect();g.disconnect()}nodes=[];clearInterval(timer)}
+function ingest(b){
+ const n=b.left.length; if(b.right.length!==n||!Number.isInteger(b.frame)||!Number.isInteger(b.seq)||n<=0)throw Error('invalid block');
+ if(seq>=0&&b.seq!==seq+1){stats.sequenceErrors++;stats.missingBlocks+=Math.max(0,b.seq-seq-1)}
+ if(lastFrame!==null&&b.frame!==lastFrame){stats.frameDiscontinuities++;stats.missingRenderFrames+=Math.max(0,b.frame-lastFrame);if(b.frame<lastFrame)stats.overlapRenderFrames+=lastFrame-b.frame}
+ seq=b.seq;lastFrame=b.frame+n;stats.blocks++;stats.frames+=n;
+ if(known){const lo=Math.max(0,known.start-b.frame),hi=Math.min(n,known.end-b.frame);for(let i=lo;i<hi;i++){const j=b.frame+i-known.start;if(known.mask[j])known.duplicates++;known.mask[j]=1;const expected=((j%251)-125)/256;known.maxError=Math.max(known.maxError,Math.abs(b.left[i]-expected),Math.abs(b.right[i]+expected))}}
+ if(!pcm)return;
+ for(const s of segments){
+  const lo=Math.max(0,s.start-b.frame),hi=Math.min(n,(s.end??Infinity)-b.frame,mask.length-s.offset+s.start-b.frame);
+  for(let i=lo;i<hi;i++){const j=b.frame+i-s.start+s.offset;if(j<0||j>=mask.length)continue;if(mask[j]){stats.duplicateGameFrames++;continue}mask[j]=1;pcm[j*2]=Math.round(Math.max(-1,Math.min(1,b.left[i]))*32767);pcm[j*2+1]=Math.round(Math.max(-1,Math.min(1,b.right[i]))*32767)}
+  for(const m of s.markers){if(m.done||m.frame<b.frame||m.frame>=b.frame+n||m.frame>=(s.end??Infinity))continue;m.done=true;const stamp=ac.getOutputTimestamp?.();let sum=0;for(const x of b.left)sum+=x*x;events.push({i:m.i,target:m.target,frame:m.frame,seq:b.seq,wallMs:epoch(),audioSec:pos(),judgeSec:judge(),renderContextSec:b.frame/ac.sampleRate,scheduledContextSec:m.frame/ac.sampleRate,outputContextSec:stamp?.contextTime??null,outputPerformanceMs:stamp?.performanceTime??null,rms:Math.sqrt(sum/n)})}
+ }
+}
+async function init(mode,encoded=null){
+ if(ac){stopNodes();tap.disconnect();await ac.close()}active=null;segments=[];pcm=null;mask=null;known=null;seq=-1;lastFrame=null;stats={blocks:0,frames:0,sequenceErrors:0,missingBlocks:0,frameDiscontinuities:0,missingRenderFrames:0,overlapRenderFrames:0,duplicateGameFrames:0};
+ if(!isSecureContext)throw Error('secure context required');
+ ac=new AudioContext({sampleRate:44100});await ac.audioWorklet.addModule('./frame-tap.js');tap=new AudioWorkletNode(ac,'frame-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});tap.port.onmessage=e=>{for(const b of e.data.blocks)ingest(b)};tap.connect(ac.destination);await ac.resume();if(ac.state!=='running')throw Error('audio not running');
+ variant=actual=mode;reason=null;buffer=null;if(mode==='B'){try{if(!encoded)throw Error('missing candidate bytes');const data=Uint8Array.from(atob(encoded),x=>x.charCodeAt(0));buffer=await ac.decodeAudioData(data.buffer);if(Math.abs(buffer.duration-40)>.12)throw Error('duration')}catch(e){actual='A';reason=String(e)}}
+ return {actual,reason,sampleRate:ac.sampleRate,timeOrigin:performance.timeOrigin,state:ac.state,secure:isSecureContext,baseLatency:ac.baseLatency,outputLatency:ac.outputLatency,duration:buffer?.duration??null}
+}
+async function flush(){tap.port.postMessage('flush');await new Promise(r=>setTimeout(r,250))}
+async function knownSignal(){
+ const n=ac.sampleRate*2,start=Math.ceil((ac.currentTime+.25)*ac.sampleRate/128)*128;known={start,end:start+n,mask:new Uint8Array(n),duplicates:0,maxError:0};const b=ac.createBuffer(2,n,ac.sampleRate);
+ for(let i=0;i<n;i++){const v=((i%251)-125)/256;b.getChannelData(0)[i]=v;b.getChannelData(1)[i]=-v}const s=ac.createBufferSource();s.buffer=b;s.connect(tap);s.start(start/ac.sampleRate);await new Promise(r=>setTimeout(r,2800));await flush();s.disconnect();const result={expected:n,observed:known.mask.reduce((a,b)=>a+b,0),duplicates:known.duplicates,maxError:known.maxError,...stats};known=null;return result
+}
+function schedule(at){
+ const sr=ac.sampleRate,start=Math.ceil((ac.currentTime+Math.max(0,(at-epoch())/1000))*sr/128)*128,off=Math.round(offset*sr);offset=off/sr;
+ wall=at;const seen=new Set([...events.map(e=>e.i),...segments.flatMap(s=>s.markers.filter(m=>m.frame<(s.end??Infinity)).map(m=>m.i))]);
+ active={start,offset:off,end:null,markers:beats.flatMap((target,i)=>seen.has(i)||target<offset?[]:[{i,target,frame:start+Math.round(target*sr)-off,done:false}])};segments.push(active);
+ if(actual==='B'){source=ac.createBufferSource();source.buffer=buffer;source.connect(tap);source.start(start/sr,offset)}
+ else for(const m of active.markers){const o=ac.createOscillator(),g=ac.createGain(),t=m.frame/sr;o.frequency.value=m.i%4===0?1320:880;g.gain.setValueAtTime(m.i%4===0?.12:.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g).connect(tap);o.start(t);o.stop(t+.09);nodes.push([o,g])}
+ life.push({type:'segment',at,start,offset,judgeOffset,actual});timer=setInterval(tick,4)
+}
+function tick(){if(!active||epoch()<wall)return;const j=judge();while(next<beats.length&&beats[next]+offsets[next%4]<=j){const i=next++,target=beats[i],t=epoch(),hit=logic.swing('p',j,j);scores.push({i,target,plannedInput:target+offsets[i%4],wallMs:t,audioSec:pos(),judgeSec:j,hit})}logic.resolve(j);if(j>=40&&pos()>=40&&next===beats.length){pause();life.push({type:'done',scores:logic.scores()})}}
+function start(at=epoch()+500){stopNodes();active=null;segments=[];offset=0;judgeOffset=0;next=0;events=[];scores=[];life=[];logic=new ConductorLogic(['p'],40);mask=new Uint8Array(ac.sampleRate*40);pcm=new Int16Array(mask.length*2);stats.duplicateGameFrames=0;schedule(at)}
+function pause(){if(!active)return;const sr=ac.sampleRate,end=Math.max(active.start,Math.round(ac.currentTime*sr));offset=(active.offset+end-active.start)/sr;judgeOffset=judge();active.end=end;active=null;stopNodes();life.push({type:'pause',at:epoch(),offset,judgeSec:judgeOffset})}
+function resume(at=epoch()+500){if(!active)schedule(at)}
+function encode(a){let s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s)}
+async function pack(){await flush();return {pcm:encode(new Uint8Array(pcm.buffer)),mask:encode(mask),sampleRate:ac.sampleRate,covered:mask.reduce((a,b)=>a+b,0),frames:mask.length,stats:{...stats},segments:segments.map(s=>({start:s.start,end:s.end,offset:s.offset}))}}
+window.qa={init,knownSignal,start,pause,resume,flush,pack,read:()=>({actual,variant,reason,position:pos(),judge:judge(),running:!!active,events:[...events].sort((a,b)=>a.i-b.i),scores,life,finalScore:logic?.scores(),audioState:ac?.state,beats}),close:async()=>{stopNodes();active=null;tap.disconnect();await ac.close();return ac.state}};
+document.querySelector('#unlock').onclick=async()=>{window.initResult=await init(window.qaMode,window.qaCandidate??null)};
+</script>
