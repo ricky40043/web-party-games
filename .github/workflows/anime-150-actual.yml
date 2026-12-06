@@ -1,0 +1,74 @@
+name: Actual 150 CC0 anime candidate build
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  actual-models:
+    if: github.event.pull_request.head.ref == 'feat/actual-anime-150-candidate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - name: Acquire and convert 150 actual distinct CC0 sources
+        run: node scripts/anime-150-build.mjs artifacts/anime150
+      - name: Assemble 150 only after all pass size, rig and animation gates
+        run: node scripts/anime-150-assemble.mjs artifacts/anime150 && gofmt -w backend/internal/room/room.go
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Render every actual GLB and save matching portrait
+        working-directory: frontend
+        run: node scripts/render-anime-150.mjs ../artifacts/anime150
+      - run: npm run build
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/anime150-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/anime150-server.log
+          exit 1
+      - run: npx playwright test e2e/anime-150-candidate.spec.ts
+        working-directory: frontend
+        env:
+          BASE: http://localhost:8082
+      - name: Save candidate roster changes for review (no production publish)
+        run: |
+          git diff -- frontend/src/players.ts frontend/src/sdk/three/approved-character-models.ts backend/internal/room/room.go > artifacts/anime150/roster.patch
+          python3 -m pip install --user --break-system-packages Pillow==11.3.0
+          python3 - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import json
+          p=Path('artifacts/anime150')
+          rows=json.loads((p/'report.json').read_text())['accepted']
+          for start in range(0,len(rows),30):
+              im=Image.new('RGB',(1000,6*220),'#20243a');d=ImageDraw.Draw(im)
+              for i,r in enumerate(rows[start:start+30]):
+                  x=(i%5)*200;y=(i//5)*220
+                  a=Image.open(p/'models'/(r['id']+'.webp')).convert('RGBA');a.thumbnail((190,190))
+                  im.paste(a,(x+(200-a.width)//2,y),a);d.text((x+8,y+194),r['name'][:22],fill='white')
+              im.save(p/('sheet-%03d.jpg'%start),quality=92)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anime150-actual-models-and-evidence
+          path: |
+            artifacts/anime150/report.json
+            artifacts/anime150/candidates.json
+            artifacts/anime150/models/
+            artifacts/anime150/render-report.json
+            artifacts/anime150/roster.patch
+            artifacts/anime150/sheet-*.jpg
+            frontend/test-results/
+          if-no-files-found: warn
