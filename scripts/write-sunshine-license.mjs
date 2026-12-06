@@ -1,0 +1,3 @@
+import fs from 'node:fs'
+const p='frontend/public/character-models/vroid-sunshine-license.html'
+fs.writeFileSync(p,`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>Sunshine — DgDev91</title><body><h1>Sunshine — DgDev91</h1><p>原創角色：DgDev91。<a href="https://github.com/DGdev91/SharpCompanion/tree/main/vrm_samples">原始素材及作者</a>。依 <a href="https://vrm.dev/licenses/1.0/">VRM Public License 1.0</a> 授權，不是 CC0。</p><p>原始 SHA-256: 4a34ca87bda2e368e2159597e4351c9906d9c6c67dd3c5154d844184a1cba0c2</p><p>改作：轉標準 GLB，網格及貼圖最佳化，加入本專案骨架動作；attack、hit、swing 使用中性動作；未保留 VRM 特有物理及 MToon。頭像由改作模型渲染。</p><p>本遊戲只在極速連打及大廳非攻擊互動使用 Sunshine，其他遊戲替換角色。原始授權禁止過度暴力／色情、政治／宗教及反社會／仇恨表現，要求署名；允許商用、改作及再散布。這是本遊戲的使用範圍，並不另行限制接收者原授權權利。</p><p>素材依原授權第 4 條免責條款提供，不保證適用性。未暗示作者贊助或背書。</p></body></html>`)

@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 import CharacterPortrait from './CharacterPortrait.vue'
+import { SUNSHINE_ID } from '@/sdk/character-usage'
 import { APPROVED_CHARACTER_MODELS } from '@/sdk/three/approved-character-models'
 import { TRIAL_CHARACTER_MODELS } from '@/sdk/three/playable-character-models'
 
@@ -111,6 +112,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
       <span class="open-3d-icon" aria-hidden="true">◈</span><span><strong>開啟 3D 選角</strong><small>全身預覽・左右切換・點擊打招呼</small></span><span aria-hidden="true">›</span>
     </button>
     <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位角色｜{{ trialCount }} 位 VRoid 新角色試玩・{{ reviewedCount }} 位既有 GLB，其餘使用原始造型。</p>
+    <p v-if="CHARACTERS[SUNSHINE_ID]" class="roster-status"><a class="underline" :href="assetBase+'character-models/vroid-sunshine-license.html'" target="_blank" rel="noopener noreferrer">Sunshine © DgDev91 · VRM Public License 1.0（改作與使用範圍）</a></p>
     <p class="roster-status"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">新角色素材授權與作者（Seed-san © VirtualCast, Inc.）</a></p>
     <button
       v-if="allowRandom"
@@ -175,6 +177,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
               :disabled="sequence.length <= 1" @click="advance(1)">›</button>
           </div>
           <p class="preview-tip">點一下角色打招呼，也可以拖曳轉向。</p>
+          <p v-if="pending===SUNSHINE_ID" class="text-center text-xs text-white/80" data-testid="sunshine-credits">Sunshine — <a class="underline" href="https://github.com/DGdev91/SharpCompanion/tree/main/vrm_samples" target="_blank" rel="noopener noreferrer">DgDev91 原始來源</a> · <a class="underline" href="https://vrm.dev/en/licenses/1.0/" target="_blank" rel="noopener noreferrer">VRM Public License 1.0</a> · <a class="underline" :href="assetBase+'character-models/vroid-sunshine-license.html'" target="_blank" rel="noopener noreferrer">改作及免責說明</a><br>僅極速連打及大廳和平互動；其餘遊戲暫以兔子代替。</p>
           <button type="button" data-testid="confirm-character" class="btn-primary min-h-11 py-3" @click="confirmSelection">{{ autoJoinOnConfirm && canQueueJoin ? '確認選角並加入' : '確認選角' }}</button>
           <button type="button" data-testid="cancel-character" class="btn-ghost min-h-11 py-2" @click="closePreview">返回，不更改</button>
         </section>
