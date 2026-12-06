@@ -23,7 +23,6 @@ const assetBase = import.meta.env.BASE_URL
 const initialGroup = (id: string) => isSelectableCharacter(id) ? characterGroup(id) : (SELECTABLE_GROUPS[0] ?? characterGroup(id))
 const group = ref(initialGroup(props.modelValue))
 const query = ref('')
-const rosterCount = SELECTABLE_CHARACTERS.length
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
 const categories = SELECTABLE_GROUPS.map(series => ({
   series,
@@ -53,13 +52,6 @@ async function openPreview(ids: string[], start: string, event: MouseEvent) {
   await nextTick()
   if (dialog.value && !dialog.value.open) { dialog.value.showModal(); emit('preview-open', true) }
   title.value?.focus()
-}
-function openMainPreview(event: MouseEvent) {
-  // A prominent entry that opens a real model when available; the remaining
-  // roster is still accessible by series and search. No selection until confirm.
-  const start = (isSelectableCharacter(props.modelValue) ? props.modelValue : '') || SELECTABLE_CHARACTERS[0]
-  if (!start) return
-  void openPreview([...SELECTABLE_CHARACTERS], start, event)
 }
 function chooseSeries(category: (typeof categories)[number], event: MouseEvent) {
   group.value = category.series
@@ -158,12 +150,6 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
 <template>
   <fieldset class="min-w-0" :disabled="disabled">
     <legend class="picker-title"><span aria-hidden="true"></span>選擇角色</legend>
-    <button type="button" class="open-3d" :data-testid="testPrefix + '-open-3d'" @click="openMainPreview">
-      <span class="open-3d-icon" aria-hidden="true">◈</span><span><strong>開啟 3D 選角</strong><small>全身預覽・左右切換・點擊打招呼</small></span><span aria-hidden="true">›</span>
-    </button>
-    <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位 3D 角色可選。</p>
-    <p v-if="CHARACTERS[SUNSHINE_ID]" class="roster-status"><a class="underline" :href="assetBase+'character-models/vroid-sunshine-license.html'" target="_blank" rel="noopener noreferrer">Sunshine © DgDev91 · VRM Public License 1.0（改作與使用範圍）</a></p>
-    <p class="roster-status"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">新角色素材授權與作者（Seed-san © VirtualCast, Inc.）</a></p>
     <button
       v-if="allowRandom"
       type="button"
@@ -202,6 +188,7 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
         <span class="min-h-6 text-center text-[11px] font-bold leading-tight">{{ c.label }}</span>
       </button>
     </div>
+    <p class="mt-2 text-right text-[10px] text-white/45"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">素材授權與作者</a></p>
     <Teleport to="body">
       <dialog v-if="pending" ref="dialog" aria-label="角色詳細預覽" data-testid="character-preview"
         class="preview-shell" :class="{ 'portal-shell': absorbing }" @cancel.prevent="closePreview" @keydown.left.prevent="advance(-1)" @keydown.right.prevent="advance(1)">
@@ -239,11 +226,6 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
 </template>
 
 <style scoped>
-.open-3d { display:grid; grid-template-columns:2rem minmax(0,1fr) auto; align-items:center; gap:.7rem; width:100%; min-height:4rem; margin-bottom:.5rem; padding:.7rem .85rem; border-radius:1rem; background:linear-gradient(135deg,#7052db,#365cab); border:1px solid #c0b6ff; color:white; text-align:left; box-shadow:0 .2rem 1rem #110a4055; }
-.open-3d strong,.open-3d small { display:block; }
-.open-3d strong { font-size:1.05rem; font-weight:900; }
-.open-3d small { font-size:.72rem; color:#eeeaff; }
-.open-3d-icon { text-align:center; font-size:1.75rem; }
 .roster-status { color:#ddd1f0; font-size:.7rem; margin-bottom:.65rem; }
 .character-group-title { margin:.7rem 0 .4rem; color:#e7defa; font-size:.78rem; font-weight:800; }
 .picker-title { display:flex; align-items:center; gap:.55rem; margin-bottom:.65rem; color:#f8f5ff; font-weight:900; font-size:1.1rem; letter-spacing:.09em; }
@@ -272,7 +254,7 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
 .preview-arrow.prev { left:.45rem; }
 .preview-arrow.next { right:.45rem; }
 .preview-tip { color:#d8cdee; text-align:center; font-size:.73rem; }
-.open-3d:focus-visible, .preview-arrow:focus-visible, .series-card:focus-visible { outline:2px solid #ffce72; outline-offset:-2px; }
+.preview-arrow:focus-visible, .series-card:focus-visible { outline:2px solid #ffce72; outline-offset:-2px; }
 @media (max-width: 600px) {
   /* Avoid a clipped native dialog in mobile browsers with dynamic browser bars. */
   .preview-shell:not(.portal-shell) { position:fixed; inset:0; margin:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none; border:0; border-radius:0; overflow-y:auto; overscroll-behavior:contain; }

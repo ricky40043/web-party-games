@@ -119,7 +119,7 @@ function onScanned(roomCode: string) {
               @keyup.enter="join"
             />
           </div>
-          <CharacterPicker :model-value="character" @preview-open="pickerOpen = $event" allow-random test-prefix="join-character" @update:model-value="selectionChanged" @transition="transitionChanged" :can-queue-join="canJoin" :join-queued="queuedJoin" auto-join-on-confirm @confirm-intent="confirmIntent" @queue-join="join" />
+          <CharacterPicker :model-value="character" @preview-open="pickerOpen = $event" test-prefix="join-character" @update:model-value="selectionChanged" @transition="transitionChanged" :can-queue-join="canJoin" :join-queued="queuedJoin" auto-join-on-confirm @confirm-intent="confirmIntent" @queue-join="join" />
           <p class="text-center text-xs text-white/60">可以和其他玩家選相同角色，加入後也能在大廳更換。</p>
           <p v-if="errorText" class="rounded-2xl bg-rose-500/20 px-4 py-2.5 text-center text-sm font-bold text-rose-200" data-testid="join-error">{{ errorText }}</p>
           <button data-testid="join-btn" class="btn-primary py-4 text-xl" :disabled="!canJoin" @click="join">

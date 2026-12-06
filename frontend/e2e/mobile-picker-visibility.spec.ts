@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 for(const viewport of [{width:390,height:660},{width:375,height:550}]){
- test('mobile picker has direct visible 3D entry and unclipped preview '+viewport.width+'x'+viewport.height,async({browser},info)=>{
+ test('mobile picker shows a 3D character at once and an unclipped preview '+viewport.width+'x'+viewport.height,async({browser},info)=>{
   const host=await browser.newPage()
   const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,recordVideo:{dir:info.outputPath('phone-video')}})
   const phone=await context.newPage()
@@ -9,9 +9,11 @@ for(const viewport of [{width:390,height:660},{width:375,height:550}]){
    await host.goto('/');await host.getByTestId('create-room').click()
    const room=(await host.getByTestId('room-id').innerText()).trim()
    await phone.goto('/join/'+room)
-   const open=phone.getByTestId('join-character-open-3d')
-   await expect(open).toBeInViewport({ratio:1})
+   // the join page opens on a random character already shown in 3D; series cards open the full preview
+   await expect(phone.getByTestId('join-hero')).toBeInViewport({ratio:0.6})
    const series=phone.getByTestId('join-character-series-list')
+   const open=series.locator('button').first()
+   await open.scrollIntoViewIfNeeded()
    expect(await series.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(2)
    await phone.screenshot({path:info.outputPath('join.png')})
    await open.tap()

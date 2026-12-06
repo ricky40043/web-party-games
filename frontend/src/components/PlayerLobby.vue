@@ -51,7 +51,7 @@ function rename() {
 
 <template>
   <div v-if="me" class="h-full overflow-y-auto">
-    <div class="mx-auto flex min-h-full w-full max-w-lg flex-col justify-center gap-4 p-4 sm:py-6">
+    <div class="mx-auto flex min-h-full w-full max-w-lg flex-col justify-start gap-4 p-4 sm:py-6">
       <div class="card flex items-center justify-between gap-3 p-4">
         <PlayerChip :player="me" size="lg" />
         <button class="btn-ghost shrink-0 px-3 py-2 text-sm" @click="(editing = !editing), (newName = me.name)">改名</button>
@@ -62,6 +62,16 @@ function rename() {
       </div>
 
       <LobbyControls />
+      <!-- Ready sits right under the joystick so it is on screen without scrolling -->
+      <button
+        data-testid="ready"
+        class="btn py-3.5 text-xl shadow-xl"
+        :class="me.ready ? 'bg-emerald-400 text-black' : 'bg-party-400 text-[#2a1a00]'"
+        @click="toggleReady"
+      >
+        {{ me.ready ? '✔ 準備好了（點一下取消）' : '我準備好了！' }}
+      </button>
+      <p class="-mt-2 text-center text-xs text-white/60">房間裡 {{ room.players.length }} 人・等主持人開始</p>
       <section class="card flex flex-col gap-3 p-4">
         <h3 class="text-sm font-black tracking-wide text-white/80">🎨 顏色</h3>
         <div class="grid grid-cols-8 justify-items-center gap-2">
@@ -84,15 +94,6 @@ function rename() {
         <p v-if="changeNotice" role="status" class="text-xs text-white/75">{{ changeNotice }}</p>
       </section>
 
-      <button
-        data-testid="ready"
-        class="btn py-4 text-2xl shadow-xl"
-        :class="me.ready ? 'bg-emerald-400 text-black' : 'bg-party-400 text-[#2a1a00]'"
-        @click="toggleReady"
-      >
-        {{ me.ready ? '✔ 準備好了（點一下取消）' : '我準備好了！' }}
-      </button>
-      <p class="text-center text-sm text-white/60">房間裡 {{ room.players.length }} 人・等主持人開始</p>
     </div>
   </div>
 </template>
