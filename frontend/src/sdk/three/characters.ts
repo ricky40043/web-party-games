@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { RosterPlayer } from '../types'
 import { ANIME_BY_ID } from '@/anime-characters'
 import { buildAnimeRig } from './anime-rig'
-import { hasApprovedModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
+import { hasPlayableModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
 
 export type CharacterAnim =
   | 'idle'
@@ -112,7 +112,7 @@ export class PartyCharacter {
   }
 
   private tryApprovedModel() {
-    if (this.attemptedModel || !this.root.parent || !hasApprovedModel(this.player.character)) return
+    if (this.attemptedModel || !this.root.parent || !hasPlayableModel(this.player.character)) return
     this.attemptedModel = true
     this.modelQuality = 'loading'
     this.auditModel()

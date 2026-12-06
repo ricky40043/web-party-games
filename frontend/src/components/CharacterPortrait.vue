@@ -3,12 +3,12 @@ import { computed } from 'vue'
 import atlas from '@/assets/character-portraits.webp'
 import { characterEmoji } from '@/players'
 import { portraitColumns, portraitIndex, portraitRows } from '@/sdk/character-portrait-index'
-import { APPROVED_CHARACTER_MODELS } from '@/sdk/three/approved-character-models'
+import { PLAYABLE_CHARACTER_MODELS } from '@/sdk/three/playable-character-models'
 
 const props = defineProps<{ character: string }>()
 // A reviewed 3D model ships its own render; use it so the picker matches the in-game model.
 const modelPortrait = computed(() => {
-  const entry = Object.prototype.hasOwnProperty.call(APPROVED_CHARACTER_MODELS, props.character) ? APPROVED_CHARACTER_MODELS[props.character] : undefined
+  const entry = Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, props.character) ? PLAYABLE_CHARACTER_MODELS[props.character] : undefined
   return entry?.portrait ? import.meta.env.BASE_URL + 'character-models/' + entry.portrait : ''
 })
 const frame = computed(() => {

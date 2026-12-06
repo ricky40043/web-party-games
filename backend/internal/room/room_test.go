@@ -163,8 +163,8 @@ func TestAnimeCharacterCatalog(t *testing.T) {
 	r := s.Create("")
 	r.Lock()
 	defer r.Unlock()
-	if len(Characters) != 148 || len(CharacterNames) != len(Characters) {
-		t.Fatalf("角色目錄應有 148 個唯一角色及對應暱稱")
+	if len(Characters) != 153 || len(CharacterNames) != len(Characters) {
+		t.Fatalf("角色目錄應有 153 個唯一角色及對應暱稱")
 	}
 	seen := map[string]bool{}
 	for _, id := range Characters {
