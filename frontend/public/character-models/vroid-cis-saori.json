@@ -1,0 +1,36 @@
+{
+  "id": "vroid-cis-saori",
+  "name": "Saori",
+  "blob": "2e8d7cb9617209ccf36582a6d89f3c518eafd402",
+  "size": 18565804,
+  "source": "https://raw.githubusercontent.com/iamenahs/xlunar-ai-avatar/5e368bfff897d73090519f9f696c631a52d77397/public/models/Saori.vrm",
+  "creator": "キャラクター紹介サイト管理人",
+  "license": "https://sites.google.com/view/character-introduction-site/%E5%85%AC%E9%96%8B%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E5%88%A9%E7%94%A8%E6%9D%A1%E4%BB%B6",
+  "collection": "VRoid 原創動漫",
+  "kind": "cis",
+  "sourceSHA": "6a27bd9eaee130b3bca9f99c5cc51bac7ab540bd6ea17ca02df0abb3b23cea18",
+  "sha256": "0883caf65bd6bf76d46d27a133dcc1a9fd88a1208099f6d07bacc32bd313bf86",
+  "bytes": 4195448,
+  "triangles": 17587,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "キャラクター紹介サイト管理人",
+    "title": "Saori",
+    "licenseName": "Other",
+    "otherLicenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow"
+  },
+  "reviewed": false
+}

@@ -1,0 +1,36 @@
+{
+  "id": "vroid-cis-irori",
+  "name": "Irori",
+  "blob": "b9eca7e36636c584b36712ed25f4610777f576ab",
+  "size": 18887956,
+  "source": "https://raw.githubusercontent.com/iamenahs/xlunar-ai-avatar/5e368bfff897d73090519f9f696c631a52d77397/public/models/Irori.vrm",
+  "creator": "キャラクター紹介サイト管理人",
+  "license": "https://sites.google.com/view/character-introduction-site/%E5%85%AC%E9%96%8B%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E5%88%A9%E7%94%A8%E6%9D%A1%E4%BB%B6",
+  "collection": "VRoid 原創動漫",
+  "kind": "cis",
+  "sourceSHA": "c57eb614fecad8c5761cd7bdc1272ffc7d5b4d28aec1627cd318ac68c22ad1ed",
+  "sha256": "b40c4e0216fcff2a4a685c8beaf72aa77ee086ba779cd9381c15ba35b43d0541",
+  "bytes": 4193340,
+  "triangles": 17061,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "キャラクター紹介サイト管理人",
+    "title": "Irori",
+    "licenseName": "Other",
+    "otherLicenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow"
+  },
+  "reviewed": false
+}

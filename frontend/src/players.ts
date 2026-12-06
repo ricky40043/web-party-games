@@ -32,7 +32,7 @@ for (const c of ANIME_CHARACTERS) {
   CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series, swatch: c.hair }
 }
 for (const c of DOWNLOADED_VROID) CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series }
-export const CHARACTER_GROUPS = ['VRoid 新角色', '原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series))]
+export const CHARACTER_GROUPS = [...new Set(DOWNLOADED_VROID.map(c=>c.series)), '原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series))]
 export const characterGroup = (id: string) => CHARACTERS[id]?.series ?? '原創動物'
 
 export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'
