@@ -1,3 +1,4 @@
+import { SELECTABLE_CHARACTERS, isSelectableCharacter } from '@/players'
 import {describe,it,expect,vi} from 'vitest'
 import {practiceRoster,practiceSender,practicePress,practiceRelease,practiceAxis,practiceChoice} from './local-practice'
 import type {PlayerInput} from './types'
@@ -11,11 +12,12 @@ describe('local practice',()=>{
  })
  it('uses the selected character for P1 and preserves virtual players and fallback',()=>{
   const meta={minPlayers:2,maxPlayers:8}
-  const roster=practiceRoster(meta,8,'玩家','dino')
-  expect(roster[0]).toMatchObject({id:'local-1',name:'玩家',character:'dino',emoji:'🦖',avatar:'🦖'})
+  const roster=practiceRoster(meta,8,'玩家','naruto')
+  expect(roster[0]).toMatchObject({id:'local-1',name:'玩家',character:'naruto'})
   expect(roster.slice(1)).toEqual(practiceRoster(meta,8).slice(1))
-  expect(practiceRoster(meta,2,'玩家','invalid')[0].character).toBe('bunny')
-  expect(practiceRoster(meta,2,'玩家','constructor')[0].character).toBe('bunny')
+  // invalid and hidden (procedural / TripoSR) characters fall back to the first selectable one
+  for(const bad of ['invalid','constructor','dino','luffy'])expect(practiceRoster(meta,2,'玩家',bad)[0].character).toBe(SELECTABLE_CHARACTERS[0])
+  for(const p of practiceRoster(meta,8))expect(isSelectableCharacter(p.character)).toBe(true)
  })
  it('uses the game protocol and stops stale input after changing players',()=>{
   vi.useFakeTimers()

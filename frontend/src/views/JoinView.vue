@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isSelectableCharacter, randomSelectableCharacter } from '@/players'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import CharacterPicker from '@/components/CharacterPicker.vue'
@@ -57,7 +58,7 @@ function join() {
   if (absorbing.value) { queuedJoin.value = true; return }
   joining.value = true
   errorText.value = ''
-  socket.joinRoom(code.value, name.value.trim(), character.value)
+  socket.joinRoom(code.value, name.value.trim(), isSelectableCharacter(character.value) ? character.value : randomSelectableCharacter())
 }
 
 function onScanned(roomCode: string) {
