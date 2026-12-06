@@ -11,9 +11,14 @@ permissions:
 jobs:
   worklet:
     if: github.event.pull_request.number == 84 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/034-c02-isolated-ab'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Initialize evidence before setup
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/034-evidence" "$RUNNER_TEMP/034-qa"
+          { cat /etc/os-release; uname -m; echo "ImageOS=${ImageOS:-unknown}"; echo 'AudioWorklet tests not yet started'; } > "$RUNNER_TEMP/034-evidence/setup.log"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -27,7 +32,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/034-qa" "$RUNNER_TEMP/034-evidence"
+          exec > >(tee -a "$RUNNER_TEMP/034-evidence/setup.log") 2>&1
+          trap 'rc=$?; echo "Preparation exit: $rc"; echo "$rc" > "$RUNNER_TEMP/034-evidence/setup.exit"; exit "$rc"' EXIT
+          cat /etc/os-release
           sudo apt-get update
           sudo apt-get install -y ffmpeg rubberband-cli
           python -m pip install --only-binary=:all: playwright==1.57.0 numpy==2.2.6 scipy==1.15.3
@@ -58,7 +65,7 @@ jobs:
           python "$qa/run_worklet.py" 2>&1 | tee "$evidence/browser.log"
           rc=${PIPESTATUS[0]}
           echo "$rc" > "$evidence/browser.exit"
-          analysis_rc=0
+          analysis_rc=not_run
           if [[ "$rc" == 0 ]]; then
             python "$qa/analyze_capture.py" "$qa" 2>&1 | tee "$evidence/onset.log"
             analysis_rc=${PIPESTATUS[0]}
@@ -75,4 +82,4 @@ jobs:
           name: pr84-worklet-numeric-evidence-${{ github.run_id }}
           path: ${{ runner.temp }}/034-evidence/
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: warn
