@@ -50,5 +50,30 @@ export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacte
     "file": "conan.glb",
     "front": "+Z",
     "portrait": "conan.webp"
+  },
+  "vroid-vivi": {
+    "file": "vroid-vivi.glb",
+    "front": "-Z",
+    "portrait": "vroid-vivi.webp"
+  },
+  "vroid-vita": {
+    "file": "vroid-vita.glb",
+    "front": "-Z",
+    "portrait": "vroid-vita.webp"
+  },
+  "vroid-victoria": {
+    "file": "vroid-victoria.glb",
+    "front": "-Z",
+    "portrait": "vroid-victoria.webp"
+  },
+  "vroid-shibu": {
+    "file": "vroid-shibu.glb",
+    "front": "-Z",
+    "portrait": "vroid-shibu.webp"
+  },
+  "vroid-shino": {
+    "file": "vroid-shino.glb",
+    "front": "-Z",
+    "portrait": "vroid-shino.webp"
   }
 }
