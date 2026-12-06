@@ -12,11 +12,12 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
     const roomId=(await host.getByTestId('room-id').textContent())!.trim()
     await expect(host.getByTestId('lobby-scene').locator('canvas')).toBeVisible()
     const players:Page[]=[]
-    for(const [i,character] of ['fox','dino'].entries()){
+    for(const [i,character] of ['naruto','law'].entries()){
       const ctx=await browser.newContext({viewport:{width:i?393:390,height:i?852:844},hasTouch:true,isMobile:true})
       contexts.push(ctx)
       const page=await ctx.newPage();players.push(page)
       await page.goto('/join/'+roomId)
+      await page.getByTestId('join-character-search').fill(character)
       await page.getByTestId('join-character-'+character).click({timeout:20000})
       await expect(page.getByTestId('character-preview')).toBeVisible()
       await expect(page.getByTestId('preview-scene').locator('canvas')).toBeVisible()
@@ -57,7 +58,7 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
     // Order by the authoritative spawn slot, not connection race.
     const left=(await numberAttr(host,0,'x'))<0?0:1,right=1-left
     const leftSkin=await pose(host,left).getAttribute('data-character')
-    const a=players[leftSkin==='fox'?0:1],b=players[leftSkin==='fox'?1:0]
+    const a=players[leftSkin==='naruto'?0:1],b=players[leftSkin==='naruto'?1:0]
     const feedback=a.getByTestId('lobby-controller-feedback')
     await a.getByTestId('lobby-highfive').tap()
     await expect(feedback).toContainText('附近沒有隊友')
@@ -140,7 +141,8 @@ test('no WebGL: preview and lobby stay operable',async({browser})=>{
       } as typeof original
     })
     const page=await context.newPage();await page.goto('/join/'+roomId)
-    await page.getByTestId('join-character-fox').click({timeout:20000})
+    await page.getByTestId('join-character-search').fill('naruto')
+    await page.getByTestId('join-character-naruto').click({timeout:20000})
     await expect(page.getByTestId('preview-fallback')).toBeVisible()
     await page.getByTestId('confirm-character').click({timeout:20000})
     await expect(page.getByTestId('character-preview')).toHaveCount(0)

@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
+import { CHARACTERS, SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, isSelectableCharacter } from '@/players'
 import CharacterPortrait from './CharacterPortrait.vue'
 import { SUNSHINE_ID } from '@/sdk/character-usage'
-import { APPROVED_CHARACTER_MODELS } from '@/sdk/three/approved-character-models'
-import { TRIAL_CHARACTER_MODELS } from '@/sdk/three/playable-character-models'
 
 const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string; canQueueJoin?: boolean; joinQueued?: boolean; autoJoinOnConfirm?: boolean }>(), {
   allowRandom: false,
@@ -20,15 +18,14 @@ const mediaAllowed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(timer))
 const assetBase = import.meta.env.BASE_URL
-const group = ref(characterGroup(props.modelValue))
+const initialGroup = (id: string) => isSelectableCharacter(id) ? characterGroup(id) : (SELECTABLE_GROUPS[0] ?? characterGroup(id))
+const group = ref(initialGroup(props.modelValue))
 const query = ref('')
-const reviewedCount = Object.keys(APPROVED_CHARACTER_MODELS).length
-const trialCount = Object.keys(TRIAL_CHARACTER_MODELS).length
-const rosterCount = Object.keys(CHARACTERS).length
+const rosterCount = SELECTABLE_CHARACTERS.length
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
-const categories = CHARACTER_GROUPS.map(series => ({
+const categories = SELECTABLE_GROUPS.map(series => ({
   series,
-  ids: Object.keys(CHARACTERS).filter(id => characterGroup(id) === series),
+  ids: SELECTABLE_CHARACTERS.filter(id => characterGroup(id) === series),
 }))
 const dialog = ref<HTMLDialogElement | null>(null)
 const title = ref<HTMLHeadingElement | null>(null)
@@ -37,7 +34,7 @@ const index = ref(0)
 const pending = computed(() => sequence.value[index.value] ?? '')
 let origin: HTMLElement | null = null
 
-const visible = computed(() => Object.entries(CHARACTERS).filter(([id, c]) => {
+const visible = computed(() => Object.entries(CHARACTERS).filter(([id]) => isSelectableCharacter(id)).filter(([id, c]) => {
   const q = query.value.trim().toLowerCase()
   return q ? [id, c.label, characterGroup(id)].some(s => s.toLowerCase().includes(q)) : characterGroup(id) === group.value
 }))
@@ -54,10 +51,9 @@ async function openPreview(ids: string[], start: string, event: MouseEvent) {
 function openMainPreview(event: MouseEvent) {
   // A prominent entry that opens a real model when available; the remaining
   // roster is still accessible by series and search. No selection until confirm.
-  const start = props.modelValue || Object.keys(TRIAL_CHARACTER_MODELS).find(id => CHARACTERS[id]) || Object.keys(APPROVED_CHARACTER_MODELS).find(id => CHARACTERS[id]) || Object.keys(CHARACTERS)[0]
+  const start = (isSelectableCharacter(props.modelValue) ? props.modelValue : '') || SELECTABLE_CHARACTERS[0]
   if (!start) return
-  const ids = Object.keys(CHARACTERS)
-  void openPreview(ids, start, event)
+  void openPreview([...SELECTABLE_CHARACTERS], start, event)
 }
 function chooseSeries(category: (typeof categories)[number], event: MouseEvent) {
   group.value = category.series
@@ -102,7 +98,7 @@ function pacePortalVideo(event: Event) {
   const video = event.currentTarget as HTMLVideoElement
   if (Number.isFinite(video.duration) && video.duration > 0) video.playbackRate = video.duration / (PORTAL_MS / 1000)
 }
-watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) })
+watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group.value = characterGroup(id) })
 </script>
 
 <template>
@@ -111,7 +107,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
     <button type="button" class="open-3d" :data-testid="testPrefix + '-open-3d'" @click="openMainPreview">
       <span class="open-3d-icon" aria-hidden="true">◈</span><span><strong>開啟 3D 選角</strong><small>全身預覽・左右切換・點擊打招呼</small></span><span aria-hidden="true">›</span>
     </button>
-    <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位角色｜{{ trialCount }} 位 VRoid 新角色試玩・{{ reviewedCount }} 位既有 GLB，其餘使用原始造型。</p>
+    <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位 3D 角色可選。</p>
     <p v-if="CHARACTERS[SUNSHINE_ID]" class="roster-status"><a class="underline" :href="assetBase+'character-models/vroid-sunshine-license.html'" target="_blank" rel="noopener noreferrer">Sunshine © DgDev91 · VRM Public License 1.0（改作與使用範圍）</a></p>
     <p class="roster-status"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">新角色素材授權與作者（Seed-san © VirtualCast, Inc.）</a></p>
     <button

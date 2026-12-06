@@ -1,5 +1,6 @@
 import { DOWNLOADED_VROID } from './downloaded-vroid'
 import { ANIME_CHARACTERS } from './anime-characters'
+import { PLAYABLE_CHARACTER_MODELS } from './sdk/three/playable-character-models'
 
 // 玩家顏色與原創角色（與後端 room.Colors / room.Characters 對應）
 export const COLORS: Record<string, { hex: string; label: string }> = {
@@ -37,3 +38,16 @@ export const characterGroup = (id: string) => CHARACTERS[id]?.series ?? '原創�
 
 export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'
 export const characterEmoji = (c: string) => CHARACTERS[c]?.emoji ?? '🙂'
+
+// Only characters with a real rigged 3D model are offered. The procedural fallback looks and the
+// single-image TripoSR meshes (owner: "flat, ugly") stay in the code so old rooms keep working,
+// but cannot be picked or randomly assigned. Remove an id from HIDDEN_CHARACTERS to bring it back.
+export const HIDDEN_CHARACTERS: ReadonlySet<string> = new Set(['luffy', 'anya', 'conan', 'usagi', 'tanjiro', 'cc-sakura', 'rimuru'])
+export const isSelectableCharacter = (id: string) =>
+  Object.prototype.hasOwnProperty.call(CHARACTERS, id) &&
+  Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id) &&
+  !HIDDEN_CHARACTERS.has(id)
+export const SELECTABLE_CHARACTERS: readonly string[] = Object.keys(CHARACTERS).filter(isSelectableCharacter)
+export const SELECTABLE_GROUPS: readonly string[] = [...new Set(CHARACTER_GROUPS)].filter(g => SELECTABLE_CHARACTERS.some(id => characterGroup(id) === g))
+export const randomSelectableCharacter = (rand: () => number = Math.random) =>
+  SELECTABLE_CHARACTERS[Math.floor(rand() * SELECTABLE_CHARACTERS.length)] ?? 'bear'
