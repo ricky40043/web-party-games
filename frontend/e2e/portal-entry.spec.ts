@@ -29,6 +29,9 @@ test('mobile portal and authoritative host exit', async ({browser}, info) => {
     const portal=phone.getByTestId('portal-in')
     await expect(portal).toHaveAttribute('data-character',id)
     await expect(portal).toHaveAttribute('data-duration-ms','2000')
+    await expect(phone.locator('.portal-css')).toHaveCount(0)
+    await expect(phone.getByTestId('portal-video')).toHaveCSS('opacity','1')
+    expect(await phone.getByTestId('portal-video').evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2)
     await expect(portal.getByTestId('portal-queue-join')).toBeDisabled()
     await expect(portal.locator('[data-character]')).toHaveAttribute('data-character',id)
     const image=portal.getByTestId('portal-character-image')
@@ -87,7 +90,7 @@ test('cancel, missing video, reduced motion and rejected join', async ({page})=>
   await page.route('**/portal/portal-in-bg.mp4',route=>route.fulfill({status:404,body:''}))
   await select(page)
   await page.getByTestId('confirm-character').click()
-  await expect(page.getByTestId('portal-in').locator('.portal-css')).toBeVisible()
+  await expect(page.locator('.portal-css')).toHaveCount(0)
   await expect(page.getByTestId('portal-in')).toHaveCount(0)
   await expect(page.getByTestId('join-character-'+id)).toHaveAttribute('aria-pressed','true')
   await expect(page.getByTestId('join-error')).toBeVisible()
@@ -129,4 +132,26 @@ test('no WebGL uses exact portrait and still joins host',async ({browser},info)=
   await expect(phone.getByTestId('portal-in')).toHaveCount(0);
   await expect(host.locator('[data-testid^="lobby-pose-"]')).toHaveAttribute('data-character',id);await expect(phone).toHaveURL(url=>url.pathname.startsWith('/play/'));
  }finally{await pc.close();await hc.close()}
+})
+
+// Hold the actual video request to simulate a cold, slow iPhone connection.
+test('slow video keeps the picker visible until a decoded frame, no CSS flash', async ({page}) => {
+  await page.setViewportSize({width:390,height:844})
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/portal/portal-in-bg.mp4', async route => { await gate; await route.continue() })
+  try {
+    await page.goto('/join/0000')
+    await page.getByTestId('join-character-search').fill('pikachu')
+    await select(page)
+    await page.getByTestId('confirm-character').click()
+    await expect(page.getByTestId('confirm-character')).toHaveText('影片載入中…')
+    await expect(page.getByTestId('portal-in')).toHaveCount(0)
+    await expect(page.locator('.portal-css')).toHaveCount(0)
+    release()
+    await expect(page.getByTestId('portal-in')).toBeVisible()
+    await expect(page.getByTestId('portal-video')).toHaveCSS('opacity','1')
+    expect(await page.getByTestId('portal-video').evaluate(v => (v as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2)
+    await expect(page.getByTestId('portal-in')).toHaveCount(0)
+  } finally { release() }
 })
