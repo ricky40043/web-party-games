@@ -1,11 +1,13 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { APPROVED_CHARACTER_MODELS } from './approved-character-models'
+import { PLAYABLE_CHARACTER_MODELS } from './playable-character-models'
 import type { CharacterAnim } from './characters'
 
 export type ModelQuality = 'fallback' | 'loading' | 'glb'
 export const REQUIRED_CLIPS: readonly CharacterAnim[] = ["idle","run","jump","attack","swing","hit","fall","wave","victory","lose"]
 export function hasApprovedModel(id:string){return Object.prototype.hasOwnProperty.call(APPROVED_CHARACTER_MODELS,id)}
+export function hasPlayableModel(id:string){return Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS,id)}
 const MAX_BYTES=5*1024*1024
 const MAX_CACHE=24*1024*1024
 const buffers=new Map<string,ArrayBuffer>()
@@ -96,8 +98,8 @@ export class AnimatedCharacterModel {
   dispose(){this.mixer.stopAllAction();this.mixer.uncacheRoot(this.mixer.getRoot());disposeCharacterModel(this.root)}
 }
 export async function loadCharacterModel(id:string):Promise<AnimatedCharacterModel|null>{
-  if(!hasApprovedModel(id))return null
-  const entry=APPROVED_CHARACTER_MODELS[id]
+  if(!hasPlayableModel(id))return null
+  const entry=PLAYABLE_CHARACTER_MODELS[id]
   const url=import.meta.env.BASE_URL+'character-models/'+entry.file
   const data=await modelBytes(url)
   const gltf=await new GLTFLoader().parseAsync(data.slice(0),'')

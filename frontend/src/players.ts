@@ -1,3 +1,4 @@
+import { DOWNLOADED_VROID } from './downloaded-vroid'
 import { ANIME_CHARACTERS } from './anime-characters'
 
 // 玩家顏色與原創角色（與後端 room.Colors / room.Characters 對應）
@@ -30,7 +31,8 @@ export const CHARACTERS: Record<string, { emoji: string; label: string; series?:
 for (const c of ANIME_CHARACTERS) {
   CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series, swatch: c.hair }
 }
-export const CHARACTER_GROUPS = ['原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series))]
+for (const c of DOWNLOADED_VROID) CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series }
+export const CHARACTER_GROUPS = ['VRoid 新角色', '原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series))]
 export const characterGroup = (id: string) => CHARACTERS[id]?.series ?? '原創動物'
 
 export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'

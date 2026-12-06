@@ -1,0 +1,52 @@
+name: Five real VRoid trial characters
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  trial:
+    if: github.event.pull_request.head.ref == 'feat/playable-vroid-five'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - run: node scripts/audit-vroid-first-batch.mjs && node scripts/character-models.mjs --check
+      - run: go test ./internal/room
+        working-directory: backend
+      - run: npm ci && npm run test && npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/vroid-trial-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/vroid-trial-server.log
+          exit 1
+      - run: npx playwright test e2e/anime-series-models.spec.ts
+        working-directory: frontend
+        env:
+          BASE: http://localhost:8082
+          CHARACTERS: vroid-vivi,vroid-vita,vroid-victoria,vroid-shibu,vroid-shino
+      - run: npx playwright test e2e/vroid-five-gameplay.spec.ts
+        working-directory: frontend
+        env:
+          BASE: http://localhost:8082
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-vroid-five-phone-and-gameplay
+          path: |
+            frontend/test-results/
+            docs/vroid-first-batch-report.json
+            docs/vroid-first-batch-render-report.json

@@ -1,0 +1,27 @@
+{
+  "id": "vroid-shino",
+  "name": "千駄ヶ谷篠",
+  "file": "Sendagaya_Shino.vrm",
+  "blob": "91f7c9e9ec990efb9de305e4c1d0e32a46498830",
+  "size": 15074328,
+  "license": "https://vroid.pixiv.help/hc/en-us/articles/360013482714",
+  "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sendagaya_Shino.vrm",
+  "sourceSHA": "1e177c1a7b14f783a9c48395831db8616260d3bddd4154cb2784b779adca49b5",
+  "sha256": "44948ee1610e1f0b94effa898d4bda3d5ff9cf5f402f3b1d62a5f22d2826f165",
+  "bytes": 4814952,
+  "triangles": 17106,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "reviewed": false
+}

@@ -8,7 +8,7 @@ describe('共用 3D 角色系統', () => {
   it('支援全部原創動物與動漫造型及 8 種配色', () => {
     const charKeys = Object.keys(CHARACTERS)
     const colorKeys = Object.keys(COLORS)
-    expect(charKeys.length).toBe(148)
+    expect(charKeys.length).toBe(153)
     expect(ANIME_CHARACTERS).toHaveLength(136)
     expect(new Set(ANIME_CHARACTERS.map(c => c.id)).size).toBe(136)
     expect(colorKeys.length).toBeGreaterThanOrEqual(8)

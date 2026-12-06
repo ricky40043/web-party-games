@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch }
 import { CHARACTERS, CHARACTER_GROUPS, characterGroup } from '@/players'
 import CharacterPortrait from './CharacterPortrait.vue'
 import { APPROVED_CHARACTER_MODELS } from '@/sdk/three/approved-character-models'
+import { TRIAL_CHARACTER_MODELS } from '@/sdk/three/playable-character-models'
 
 const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string; canQueueJoin?: boolean; joinQueued?: boolean; autoJoinOnConfirm?: boolean }>(), {
   allowRandom: false,
@@ -21,6 +22,7 @@ const assetBase = import.meta.env.BASE_URL
 const group = ref(characterGroup(props.modelValue))
 const query = ref('')
 const reviewedCount = Object.keys(APPROVED_CHARACTER_MODELS).length
+const trialCount = Object.keys(TRIAL_CHARACTER_MODELS).length
 const rosterCount = Object.keys(CHARACTERS).length
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
 const categories = CHARACTER_GROUPS.map(series => ({
@@ -51,7 +53,7 @@ async function openPreview(ids: string[], start: string, event: MouseEvent) {
 function openMainPreview(event: MouseEvent) {
   // A prominent entry that opens a real model when available; the remaining
   // roster is still accessible by series and search. No selection until confirm.
-  const start = props.modelValue || Object.keys(APPROVED_CHARACTER_MODELS).find(id => CHARACTERS[id]) || Object.keys(CHARACTERS)[0]
+  const start = props.modelValue || Object.keys(TRIAL_CHARACTER_MODELS).find(id => CHARACTERS[id]) || Object.keys(APPROVED_CHARACTER_MODELS).find(id => CHARACTERS[id]) || Object.keys(CHARACTERS)[0]
   if (!start) return
   const ids = Object.keys(CHARACTERS)
   void openPreview(ids, start, event)
@@ -108,7 +110,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
     <button type="button" class="open-3d" :data-testid="testPrefix + '-open-3d'" @click="openMainPreview">
       <span class="open-3d-icon" aria-hidden="true">◈</span><span><strong>開啟 3D 選角</strong><small>全身預覽・左右切換・點擊打招呼</small></span><span aria-hidden="true">›</span>
     </button>
-    <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位角色｜{{ reviewedCount }} 位已更新高品質模型，其餘仍使用原始造型。</p>
+    <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位角色｜{{ trialCount }} 位 VRoid 新角色試玩・{{ reviewedCount }} 位既有 GLB，其餘使用原始造型。</p>
     <button
       v-if="allowRandom"
       type="button"

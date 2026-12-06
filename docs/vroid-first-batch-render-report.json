@@ -1,0 +1,27 @@
+[
+  {
+    "id": "vroid-vivi",
+    "solid": 5713,
+    "sha": "7530d35cf9bcbd4693c1bc5b60042a070dcc2edf208b778b10a26abea10bcc94"
+  },
+  {
+    "id": "vroid-vita",
+    "solid": 4636,
+    "sha": "6f685ec341f933e7e9e8b6991adf0b66bdd014cba5e66457989035c5ad37018e"
+  },
+  {
+    "id": "vroid-victoria",
+    "solid": 5606,
+    "sha": "070f9288c44ebb8737e026e0a2662d545002550dc8d815f173c99f9dae45f2cf"
+  },
+  {
+    "id": "vroid-shibu",
+    "solid": 5127,
+    "sha": "d609fca998c608dd328a2723906cabe3833caecfe7adaee1195d54cbb97459a2"
+  },
+  {
+    "id": "vroid-shino",
+    "solid": 5292,
+    "sha": "1c78b2149cae09aa8e36117610ac706c1fd7385f35cad3af2ef7ce769089ad95"
+  }
+]

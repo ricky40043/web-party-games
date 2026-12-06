@@ -1,0 +1,56 @@
+[
+  {
+    "id": "vroid-vivi",
+    "name": "Vivi",
+    "file": "Vivi.vrm",
+    "blob": "bed294ca40452e8703b530f93db4c5fc015e307d",
+    "size": 18089136,
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/360014900273",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Vivi.vrm"
+  },
+  {
+    "id": "vroid-vita",
+    "name": "Vita",
+    "file": "Vita.vrm",
+    "blob": "1d0e68333e7cee8f3df13b036aa55dc00a63282a",
+    "size": 14359044,
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/360014900113",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Vita.vrm"
+  },
+  {
+    "id": "vroid-victoria",
+    "name": "Victoria Rubin",
+    "file": "Victoria_Rubin.vrm",
+    "blob": "3c59603eee2028756ed41ed4930dca6d99330f1e",
+    "size": 15479480,
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/360014900233",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Victoria_Rubin.vrm"
+  },
+  {
+    "id": "vroid-shibu",
+    "name": "千駄ヶ谷澁",
+    "file": "Sendagaya_Shibu.vrm",
+    "blob": "233c9070f7bc3e13d2e162774dacccf72baaf566",
+    "size": 17049284,
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/360012381793",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sendagaya_Shibu.vrm"
+  },
+  {
+    "id": "vroid-shino",
+    "name": "千駄ヶ谷篠",
+    "file": "Sendagaya_Shino.vrm",
+    "blob": "91f7c9e9ec990efb9de305e4c1d0e32a46498830",
+    "size": 15074328,
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/360013482714",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sendagaya_Shino.vrm"
+  },
+  {
+    "id": "vroid-fumiriya",
+    "name": "桜田史弥",
+    "file": "Sakurada_Fumiriya.vrm",
+    "blob": "99839f8daf465bab05ac0ca7959373468bb9ce35",
+    "size": 19342280,
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/360014788554",
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sakurada_Fumiriya.vrm"
+  }
+]
