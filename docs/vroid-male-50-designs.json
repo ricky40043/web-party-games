@@ -1,0 +1,407 @@
+{
+  "baseline": 100,
+  "target": 150,
+  "legacy": 148,
+  "designs": [
+    {
+      "slot": 101,
+      "id": "vroid-male-01",
+      "category": "日系男主角",
+      "description": "黑色短碎髮｜清秀窄臉｜白襯衫黑外套",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 102,
+      "id": "vroid-male-02",
+      "category": "日系男主角",
+      "description": "深棕中分｜溫和圓眼｜駝色風衣",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 103,
+      "id": "vroid-male-03",
+      "category": "日系男主角",
+      "description": "銀白側分｜銳利眉眼｜深藍長外套",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 104,
+      "id": "vroid-male-04",
+      "category": "日系男主角",
+      "description": "深藍刺髮｜寬下顎｜紅黑短夾克",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 105,
+      "id": "vroid-male-05",
+      "category": "日系男主角",
+      "description": "栗色微捲｜柔和臉型｜針織背心",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 106,
+      "id": "vroid-male-06",
+      "category": "日系男主角",
+      "description": "金色後梳｜高鼻梁｜白色軍風外套",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 107,
+      "id": "vroid-male-07",
+      "category": "日系男主角",
+      "description": "灰紫長瀏海｜細長眼｜深紫高領",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 108,
+      "id": "vroid-male-08",
+      "category": "日系男主角",
+      "description": "墨綠短髮｜厚眉｜工裝馬甲",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 109,
+      "id": "vroid-male-09",
+      "category": "日系男主角",
+      "description": "黑色狼尾｜高顴骨｜白黑不對稱外衣",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 110,
+      "id": "vroid-male-10",
+      "category": "日系男主角",
+      "description": "紅棕卷髮｜雀斑｜淺色飛行夾克",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 111,
+      "id": "vroid-male-11",
+      "category": "奇幻劍士騎士",
+      "description": "金色短髮｜方臉｜白金胸甲",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 112,
+      "id": "vroid-male-12",
+      "category": "奇幻劍士騎士",
+      "description": "灰髮高馬尾｜成熟臉｜皮革護肩",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 113,
+      "id": "vroid-male-13",
+      "category": "奇幻劍士騎士",
+      "description": "黑髮束尾｜狹長眼｜東方劍客服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 114,
+      "id": "vroid-male-14",
+      "category": "奇幻劍士騎士",
+      "description": "深棕平頭｜健壯｜重騎士板甲",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 115,
+      "id": "vroid-male-15",
+      "category": "奇幻劍士騎士",
+      "description": "赤髮長辮｜濃眉｜荒野皮甲",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 116,
+      "id": "vroid-male-16",
+      "category": "奇幻劍士騎士",
+      "description": "淺金及肩髮｜精靈耳｜綠褐游俠服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 117,
+      "id": "vroid-male-17",
+      "category": "奇幻劍士騎士",
+      "description": "銀色短捲｜深膚色｜藍銀輕甲",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 118,
+      "id": "vroid-male-18",
+      "category": "奇幻劍士騎士",
+      "description": "深紫中長髮｜瘦長臉｜決鬥士披肩",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 119,
+      "id": "vroid-male-19",
+      "category": "刺客忍者",
+      "description": "黑色高束髮｜劍眉｜墨黑忍者衣",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 120,
+      "id": "vroid-male-20",
+      "category": "刺客忍者",
+      "description": "白色短髮｜冷眼｜灰色兜帽放下",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 121,
+      "id": "vroid-male-21",
+      "category": "刺客忍者",
+      "description": "深藍側剃｜瘦長臉｜暗色機能服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 122,
+      "id": "vroid-male-22",
+      "category": "刺客忍者",
+      "description": "栗色短髮｜傷疤｜皮革刺客服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 123,
+      "id": "vroid-male-23",
+      "category": "刺客忍者",
+      "description": "灰黑長髮｜三角臉｜深紅夜行衣",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 124,
+      "id": "vroid-male-24",
+      "category": "刺客忍者",
+      "description": "深綠微捲｜短鬍｜輕型斥候裝",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 125,
+      "id": "vroid-male-25",
+      "category": "現代潮流",
+      "description": "棕色蓬鬆捲髮｜陽光笑容｜丹寧外套",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 126,
+      "id": "vroid-male-26",
+      "category": "現代潮流",
+      "description": "黑色寸頭｜深膚色｜街頭運動裝",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 127,
+      "id": "vroid-male-27",
+      "category": "現代潮流",
+      "description": "金色側剃｜高顴骨｜棒球外套",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 128,
+      "id": "vroid-male-28",
+      "category": "現代潮流",
+      "description": "白金中分｜精緻眼型｜長版潮服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 129,
+      "id": "vroid-male-29",
+      "category": "現代潮流",
+      "description": "墨藍長瀏海｜窄臉｜寬鬆連帽衫",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 130,
+      "id": "vroid-male-30",
+      "category": "現代潮流",
+      "description": "黑色油頭｜成熟眉眼｜西裝休閒混搭",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 131,
+      "id": "vroid-male-31",
+      "category": "現代潮流",
+      "description": "紅棕短捲｜圓臉｜復古運動衣",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 132,
+      "id": "vroid-male-32",
+      "category": "現代潮流",
+      "description": "灰色後梳｜鬍渣｜機車皮衣",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 133,
+      "id": "vroid-male-33",
+      "category": "校園動漫成年男性",
+      "description": "黑色自然短髮｜眼鏡｜大學學院風",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 134,
+      "id": "vroid-male-34",
+      "category": "校園動漫成年男性",
+      "description": "褐色短刺髮｜運動體型｜球隊服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 135,
+      "id": "vroid-male-35",
+      "category": "校園動漫成年男性",
+      "description": "銀灰短髮｜安靜臉型｜大學針織衫",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 136,
+      "id": "vroid-male-36",
+      "category": "校園動漫成年男性",
+      "description": "金棕自然捲｜笑眼｜學院西裝",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 137,
+      "id": "vroid-male-37",
+      "category": "校園動漫成年男性",
+      "description": "墨綠旁分｜細眉｜科學社外套",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 138,
+      "id": "vroid-male-38",
+      "category": "校園動漫成年男性",
+      "description": "深藍短髮｜寬眉｜校隊運動外套",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 139,
+      "id": "vroid-male-39",
+      "category": "成熟男性",
+      "description": "黑灰側分｜短鬍｜深色西服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 140,
+      "id": "vroid-male-40",
+      "category": "成熟男性",
+      "description": "灰色寸頭｜寬肩｜戶外工作服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 141,
+      "id": "vroid-male-41",
+      "category": "成熟男性",
+      "description": "銀白後梳｜成熟皺紋｜長大衣",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 142,
+      "id": "vroid-male-42",
+      "category": "成熟男性",
+      "description": "深棕微捲｜圓臉鬍鬚｜休閒襯衫",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 143,
+      "id": "vroid-male-43",
+      "category": "科幻戰士",
+      "description": "銀藍短髮｜冷峻臉｜開放領輕型裝甲",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 144,
+      "id": "vroid-male-44",
+      "category": "科幻戰士",
+      "description": "黑髮側剃｜深膚色｜橙灰太空服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 145,
+      "id": "vroid-male-45",
+      "category": "科幻戰士",
+      "description": "深紅短髮｜明顯下顎｜白灰機甲服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 146,
+      "id": "vroid-male-46",
+      "category": "科幻戰士",
+      "description": "棕金碎髮｜獨特眉形｜藍黑未來機能服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 147,
+      "id": "vroid-male-47",
+      "category": "魔法師異世界",
+      "description": "白色及肩髮｜成熟細眼｜深藍星象師袍",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 148,
+      "id": "vroid-male-48",
+      "category": "魔法師異世界",
+      "description": "墨紫長髮｜修長臉｜暗紅術士服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 149,
+      "id": "vroid-male-49",
+      "category": "魔法師異世界",
+      "description": "金色短卷｜少年感成年男性｜白金學者服",
+      "status": "design_only",
+      "sourceFile": null
+    },
+    {
+      "slot": 150,
+      "id": "vroid-male-50",
+      "category": "魔法師異世界",
+      "description": "黑綠長髮｜深膚色｜森林德魯伊袍",
+      "status": "design_only",
+      "sourceFile": null
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "checked": "2026-12-06",
+  "candidates": [
+    {
+      "key": "vulpek",
+      "name": "Vulpek",
+      "creator": "華鈴堂。",
+      "url": "https://karindou.itch.io/vroid",
+      "license": "CC0",
+      "notes": "publisher verification failed in 47608830817; do not retry until recorded page reviewed",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "albert",
+      "name": "Albert",
+      "creator": "yomox9",
+      "url": "https://booth.pm/en/items/2306138",
+      "license": "CC0",
+      "notes": "free archive Albert_v01.zip; one identity, not two costumes",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "gsan",
+      "name": "Gsan",
+      "creator": "yomox9",
+      "url": "https://booth.pm/en/items/2237531",
+      "license": "CC0",
+      "notes": "free archive Gsan_v01.zip",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "chunen",
+      "name": "Chunen",
+      "creator": "yomox9",
+      "url": "https://booth.pm/en/items/2235027",
+      "license": "CC0",
+      "notes": "free archive Chunen_v03_Hige.zip",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "savi",
+      "name": "Savi",
+      "creator": "白い白米",
+      "url": "https://hub.vroid.com/en/characters/2429851961943508100/models/8345008525443929374",
+      "license": "Hub permissive",
+      "notes": "author explicitly allows in-game use; only one identity regardless of costumes",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "boy-tbb",
+      "name": "Boy TBB",
+      "creator": "GratiaXJuan",
+      "url": "https://hub.vroid.com/en/characters/8755799241991313360/models/7352278248972262517",
+      "license": "Hub permissive",
+      "notes": "original VRoid Studio, free download",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "rein41",
+      "name": "rein41",
+      "creator": "めるぞぺる",
+      "url": "https://hub.vroid.com/en/characters/5405092992877890548/models/4459977064077882933",
+      "license": "Hub permissive",
+      "notes": "VRoid Studio 1.26; verify actual VRM",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "hajime",
+      "name": "ハジメ",
+      "creator": "ぽーたー",
+      "url": "https://hub.vroid.com/en/characters/4194480458208760013/models/6745017237288504160",
+      "license": "Hub permissive",
+      "notes": "male long school coat; one identity",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "miya",
+      "name": "明都ミヤ",
+      "creator": "乙幡皇斗羽",
+      "url": "https://hub.vroid.com/en/characters/4449049494998224173/models/1228240483356503307",
+      "license": "Hub permissive",
+      "notes": "original male butler",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "businessman",
+      "name": "Businessman1.0",
+      "creator": "陽気婢",
+      "url": "https://hub.vroid.com/en/characters/8294019521438386310/models/3992546256559074205",
+      "license": "Hub permissive",
+      "notes": "middle aged entertainment industry professional",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "middle-aged",
+      "name": "Middle-Aged-Man1.0",
+      "creator": "陽気婢",
+      "url": "https://hub.vroid.com/en/characters/2522840924098558720/models/8151102512844551527",
+      "license": "Hub permissive",
+      "notes": "distinct middle aged character; visual review",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "vr-uncle",
+      "name": "VR大好きおじさん５",
+      "creator": "wahekui",
+      "url": "https://hub.vroid.com/en/characters/8828670440690081363/models/7370751087484251586",
+      "license": "Hub permissive",
+      "notes": "original male; variants count once",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    },
+    {
+      "key": "osn2205",
+      "name": "老眼さん",
+      "creator": "アツコ☆DYNAMIX",
+      "url": "https://hub.vroid.com/en/characters/2467048806988061923/models/7601051097876615060",
+      "license": "Hub permissive",
+      "notes": "middle-aged business style; other eye-patch variant does not count separately",
+      "status": "source_only",
+      "downloaded": false,
+      "visualApproved": false
+    }
+  ],
+  "downloaded": 0,
+  "accepted": 0,
+  "exclusions": [
+    "Savi alternate outfits",
+    "OSN2205 variants",
+    "Dubhgal and Aidin: redistribution prohibited",
+    "Ketchopo male: giveaway prohibited",
+    "柚希くん: Hub download disabled",
+    "existing Fumiriya, HairSample_Male, AvatarSample_C",
+    "Oratsuki: inspiration from existing manga character needs IP review",
+    "non-VRoid Broadside helmets and low-poly avatars"
+  ]
+}

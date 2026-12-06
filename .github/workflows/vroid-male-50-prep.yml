@@ -1,0 +1,25 @@
+name: VRoid male preparation - CC0 source intake
+on:
+  push:
+    branches: [assets/vroid-male-50-preparation]
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: node scripts/acquire-vroid-male-cc0-prep.mjs
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vroid-male-cc0-source-prep
+          path: artifacts/vroid-male-50-prep/
+          if-no-files-found: warn
