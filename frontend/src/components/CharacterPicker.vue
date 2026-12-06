@@ -4,14 +4,14 @@ import { CHARACTERS, SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, i
 import CharacterPortrait from './CharacterPortrait.vue'
 import { SUNSHINE_ID } from '@/sdk/character-usage'
 
-const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string; canQueueJoin?: boolean; joinQueued?: boolean; autoJoinOnConfirm?: boolean }>(), {
+const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boolean; testPrefix?: string; canQueueJoin?: boolean; joinQueued?: boolean; autoJoinOnConfirm?: boolean; lobbySwap?: boolean; disabled?: boolean }>(), {
   allowRandom: false,
   testPrefix: 'character',
 })
 const emit = defineEmits<{ 'update:modelValue': [value: string]; transition: [active: boolean]; 'queue-join': []; 'confirm-intent': [] }>()
 const PORTAL_MS = 2000
 const absorbing = ref(false)
-const previewScene = ref<{ capturePortalImage: (id: string) => string } | null>(null)
+const previewScene = ref<{ capturePortalImage: (id: string) => string; isPreviewReady: (id: string) => boolean } | null>(null)
 const portalImage = ref('')
 const preparing = ref(false)
 const portalVideo = ref<HTMLVideoElement | null>(null)
@@ -34,6 +34,8 @@ const title = ref<HTMLHeadingElement | null>(null)
 const sequence = ref<string[]>([])
 const index = ref(0)
 const pending = computed(() => sequence.value[index.value] ?? '')
+const swapModelReady = computed(() => !props.lobbySwap || pending.value === props.modelValue || !!previewScene.value?.isPreviewReady(pending.value))
+const swapNotice = ref('')
 let origin: HTMLElement | null = null
 
 const visible = computed(() => Object.entries(CHARACTERS).filter(([id]) => isSelectableCharacter(id)).filter(([id, c]) => {
@@ -41,6 +43,8 @@ const visible = computed(() => Object.entries(CHARACTERS).filter(([id]) => isSel
   return q ? [id, c.label, characterGroup(id)].some(s => s.toLowerCase().includes(q)) : characterGroup(id) === group.value
 }))
 async function openPreview(ids: string[], start: string, event: MouseEvent) {
+  if (props.disabled) return
+  swapNotice.value = ''
   const position = ids.indexOf(start)
   if (position < 0) return
   origin = event.currentTarget as HTMLElement
@@ -82,14 +86,21 @@ async function closePreview() {
 }
 function finishSelection(token: number) {
   if (token !== attempt || (!preparing.value && !absorbing.value) || !pending.value) return
+  if (props.disabled) { void closePreview(); return }
   emit('update:modelValue', pending.value)
   void closePreview()
 }
 function confirmSelection() {
-  if (!pending.value || preparing.value || absorbing.value) return
+  if (!pending.value || preparing.value || absorbing.value || props.disabled) return
   const id = pending.value
+  if (props.lobbySwap && id === props.modelValue) { void closePreview(); return }
+  if (!swapModelReady.value) return
   if (props.autoJoinOnConfirm && props.canQueueJoin) emit('confirm-intent')
   const video = portalVideo.value
+  if (props.lobbySwap && mediaAllowed.value && (!video || video.error)) {
+    swapNotice.value = '漩渦影片無法載入，原角色未更改。'
+    return
+  }
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !mediaAllowed.value || !video || video.error) {
     emit('update:modelValue', id)
     void closePreview()
@@ -100,11 +111,11 @@ function confirmSelection() {
   emit('transition', true)
   // Keep the existing preview visible until a real decoded video frame is ready.
   // No radial CSS placeholder, even on slow mobile networks or failed playback.
-  timer = setTimeout(() => finishSelection(token), 2500)
+  timer = setTimeout(() => failPortal(token), 2500)
   try {
     if (video.readyState >= 1) { video.currentTime = 0; paceVideo(video) }
-    void video.play().catch(() => finishSelection(token))
-  } catch { finishSelection(token) }
+    void video.play().catch(() => failPortal(token))
+  } catch { failPortal(token) }
 }
 function portalPlaying(event: Event) {
   const video = event.currentTarget as HTMLVideoElement
@@ -123,9 +134,15 @@ function portalPlaying(event: Event) {
   if (typeof video.requestVideoFrameCallback === 'function') video.requestVideoFrameCallback(reveal)
   else reveal()
 }
-function portalError() {
-  if (preparing.value || absorbing.value) finishSelection(attempt)
+function failPortal(token: number) {
+  if (token !== attempt || (!preparing.value && !absorbing.value)) return
+  if (!props.lobbySwap) { finishSelection(token); return }
+  void closePreview() // Cancel a failed swap; never send SET_APPEARANCE.
 }
+function portalError() {
+  if (preparing.value || absorbing.value) failPortal(attempt)
+}
+watch(() => props.disabled, disabled => { if (disabled && pending.value) void closePreview() })
 function paceVideo(video: HTMLVideoElement) {
   if (Number.isFinite(video.duration) && video.duration > 0) video.playbackRate = video.duration / (PORTAL_MS / 1000)
 }
@@ -137,7 +154,7 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
 </script>
 
 <template>
-  <fieldset class="min-w-0">
+  <fieldset class="min-w-0" :disabled="disabled">
     <legend class="picker-title"><span aria-hidden="true"></span>選擇角色</legend>
     <button type="button" class="open-3d" :data-testid="testPrefix + '-open-3d'" @click="openMainPreview">
       <span class="open-3d-icon" aria-hidden="true">◈</span><span><strong>開啟 3D 選角</strong><small>全身預覽・左右切換・點擊打招呼</small></span><span aria-hidden="true">›</span>
@@ -208,7 +225,9 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
           </div>
           <p class="preview-tip">點一下角色打招呼，也可以拖曳轉向。</p>
           <p v-if="pending===SUNSHINE_ID" class="text-center text-xs text-white/80" data-testid="sunshine-credits">Sunshine — <a class="underline" href="https://github.com/DGdev91/SharpCompanion/tree/main/vrm_samples" target="_blank" rel="noopener noreferrer">DgDev91 原始來源</a> · <a class="underline" href="https://vrm.dev/en/licenses/1.0/" target="_blank" rel="noopener noreferrer">VRM Public License 1.0</a> · <a class="underline" :href="assetBase+'character-models/vroid-sunshine-license.html'" target="_blank" rel="noopener noreferrer">改作及免責說明</a><br>僅極速連打及大廳和平互動；其餘遊戲暫以兔子代替。</p>
-          <button type="button" data-testid="confirm-character" class="btn-primary min-h-11 py-3" :disabled="preparing" @click="confirmSelection">{{ preparing ? '影片載入中…' : autoJoinOnConfirm && canQueueJoin ? '確認選角並加入' : '確認選角' }}</button>
+          <p v-if="lobbySwap && !swapModelReady" role="status" data-testid="swap-model-wait" class="text-center text-xs text-white/80">等待正確 3D 模型；若無法載入，可返回保留原角色。</p>
+          <p v-if="swapNotice" role="status" class="text-center text-xs text-white/80">{{ swapNotice }}</p>
+          <button type="button" data-testid="confirm-character" class="btn-primary min-h-11 py-3" :disabled="preparing || disabled || !swapModelReady" @click="confirmSelection">{{ preparing ? '影片載入中…' : lobbySwap ? '確認換角' : autoJoinOnConfirm && canQueueJoin ? '確認選角並加入' : '確認選角' }}</button>
           <button type="button" data-testid="cancel-character" class="btn-ghost min-h-11 py-2" @click="closePreview">返回，不更改</button>
         </section>
       </dialog>

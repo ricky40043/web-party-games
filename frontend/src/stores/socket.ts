@@ -288,6 +288,7 @@ export const useSocketStore = defineStore('socket', () => {
         room.role = data.role
         room.playerId = data.playerId ?? ''
         room.resumedPlayer = room.playerId
+        if (data.role === 'host') room.suppressLobbyReplay()
         navigate(data.role === 'host' ? `/host/${session.roomId}` : `/play/${session.roomId}`)
         break
       }

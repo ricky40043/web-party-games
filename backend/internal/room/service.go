@@ -231,6 +231,42 @@ func (r *Room) SetAppearance(playerID, color, character string) error {
 	return nil
 }
 
+// ConfirmLobbyAppearance is called under the room lock. The client's expected
+// version is an optimistic concurrency token: delayed duplicate A->B requests
+// cannot revert B->C or replay the arrival. Color-only updates never enter.
+func (r *Room) ConfirmLobbyAppearance(playerID, color, character string, expected *uint64, now time.Time) error {
+	p, ok := r.Players[playerID]
+	if !ok {
+		return ErrBadToken
+	}
+	if character == "" {
+		return r.SetAppearance(playerID, color, "")
+	}
+	if r.Status != StatusLobby || !validCharacter(character) {
+		return ErrBadValue
+	}
+	if expected != nil && *expected != p.Lobby.AppearanceVersion {
+		return nil // stale or already applied; reply with authoritative snapshot
+	}
+	if p.Character == character {
+		return r.SetAppearance(playerID, color, "")
+	}
+	if err := r.SetAppearance(playerID, color, character); err != nil {
+		return err
+	}
+	p.Lobby.AppearanceVersion++
+	p.Lobby.MoveUntil = 0
+	p.Lobby.Action, p.Lobby.ActionUntil, p.Lobby.HitUntil = "", 0, 0
+	// Do not allocate a spawn slot or change coordinates/facing.
+	previous := p.Lobby.EntryAt
+	r.BeginLobbyEntry(p, now)
+	if p.Lobby.EntryAt <= previous {
+		p.Lobby.EntryAt = previous + 1
+		p.Lobby.EntryEnd = p.Lobby.EntryAt + LobbyEntryDuration.Milliseconds()
+	}
+	return nil
+}
+
 // Rename 大廳改名（需持有鎖）
 func (r *Room) Rename(playerID, name string) error {
 	p, ok := r.Players[playerID]

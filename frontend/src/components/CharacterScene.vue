@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { hasPlayableModel } from '@/sdk/three/character-model'
-import { SUNSHINE_ID } from '@/sdk/character-usage'
 import { CHARACTERS, characterEmoji, colorHex } from '@/players'
 import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
 import { serverClock } from '@/sdk/clock'
@@ -28,6 +27,42 @@ let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
 type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
 const actors=new Map<string,Actor>()
+// Per confirmed server entry, not per render or actor allocation. A late GLB
+// gets its full original arrival sequence once ready; replayed snapshots do not.
+type Arrival = { entryAt:number; received:number; start:number; duration:number }
+const arrivals=new Map<string,Arrival>()
+const arrivalCounts=new Map<string,number>()
+const renderAudit=ref<Record<string,{character:string;quality:string;phase:string;count:number;portal:boolean}>>({})
+watch(() => room.lobbyReplayEpoch, () => { arrivals.clear() }, {flush:'sync'})
+function updateArrival(p:PlayerView,q:LobbyPose,a:Actor,now:number){
+  let event=arrivals.get(p.id)
+  if(event && event.entryAt!==q.entryAt){ arrivals.delete(p.id);event=undefined }
+  if(!event && q.entryAt>0 && q.entryEnd>now && room.claimLobbyEntry(p.id,q.entryAt)){
+    event={entryAt:q.entryAt,received:now,start:0,duration:q.entryEnd-q.entryAt}
+    arrivals.set(p.id,event)
+  }
+  if(!event)return
+  if(reduce.value || !q.entryAt || now-event.received>15000 && !event.start){
+    arrivals.delete(p.id);return
+  }
+  if(!event.start && (!hasPlayableModel(p.character)||a.character.modelQuality==='glb')){
+    event.start=Math.max(now,q.entryAt)
+    arrivalCounts.set(p.id,(arrivalCounts.get(p.id)??0)+1)
+  }
+  if(event.start && now>=event.start+event.duration)arrivals.delete(p.id)
+}
+function arrivalPose(id:string,q:LobbyPose):LobbyPose{
+  const event=arrivals.get(id)
+  return {...q,entryAt:event?.start??0,entryEnd:event?.start?event.start+event.duration:0}
+}
+function auditActor(p:PlayerView,a:Actor){
+  const event=arrivals.get(p.id)
+  const quality=a.character.modelQuality
+  const phase=event?(event.start?'entering':'loading'):(hasPlayableModel(p.character)&&quality!=='glb'?'unavailable':'landed')
+  const next={character:a.character.player.character,quality,phase,count:arrivalCounts.get(p.id)??0,portal:!!a.portal?.visible}
+  const old=renderAudit.value[p.id]
+  if(!old||Object.keys(next).some(key=>next[key as keyof typeof next]!==old[key as keyof typeof next]))renderAudit.value[p.id]=next
+}
 const modelQuality=ref<'fallback'|'loading'|'glb'>('fallback')
 const previewHasModel=computed(()=>!!props.preview&&hasPlayableModel(props.preview))
 const previewTimedOut=ref(false)
@@ -164,8 +199,7 @@ function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.cha
 const vortexViewDirection=new THREE.Vector3()
 function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const c=a.character
-  const skip=reduce.value || room.resumedPlayer===p.id
-  const entering=!skip&&q.entryEnd>now&&q.entryEnd>q.entryAt
+  const entering=!reduce.value&&q.entryEnd>now&&q.entryEnd>q.entryAt
   const progress=entering?Math.max(0,Math.min(1,(now-q.entryAt)/(q.entryEnd-q.entryAt))):1
   const fall=Math.max(0,Math.min(1,(progress-.12)/.64))
   const height=entering?4.6*(1-fall*fall):0
@@ -181,7 +215,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   c.setFacing(q.facing)
   c.setAnimation(entering?(progress<.12?'jump':progress<.76?'fall':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'||q.action==='highfive'?'wave':'attack'):q.moveUntil>now?'run':'idle')
   c.update(dt)
-  if(p.character===SUNSHINE_ID&&c.modelQuality!=='glb')c.root.visible=false
+  if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
     a.portal.visible=entering&&progress<.68
     if(a.portal.visible&&camera){
@@ -207,7 +241,8 @@ function frameArrivals(now:number,dt:number){
   if(!camera)return
   const active=reduce.value?[]:players.value.filter(p=>{
     const q=poses.value[p.id]
-    return q && room.resumedPlayer!==p.id && q.entryAt>0 && q.entryAt<=now && q.entryEnd>now
+    const event=arrivals.get(p.id)
+    return q && !!event?.start && event.start<=now && event.start+event.duration>now
   })
   const names=active.map(p=>p.name)
   if(names.length!==arrivingNames.value.length||names.some((name,i)=>name!==arrivingNames.value[i])){
@@ -219,7 +254,7 @@ function frameArrivals(now:number,dt:number){
     arrivalTarget.set(0,2.8,0)
     let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity,weight=0
     for(const p of active){
-      const q=poses.value[p.id]
+      const q=arrivalPose(p.id,poses.value[p.id])
       const travel=THREE.MathUtils.smoothstep((now-q.entryAt)/(q.entryEnd-q.entryAt),.14,.76)
       arrivalTarget.x+=q.x*travel/active.length;arrivalTarget.z+=q.z*travel/active.length
       minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x)
@@ -270,12 +305,16 @@ function loop(t:number){
     a.character.root.visible=!hasPlayableModel(id)||a.character.modelQuality==='glb'
   }else{
     const ids=new Set(players.value.map(p=>p.id))
-    for(const [id,a] of actors)if(!ids.has(id))removeActor(id,a)
+    for(const [id,a] of actors)if(!ids.has(id)){removeActor(id,a);arrivals.delete(id);arrivalCounts.delete(id);delete renderAudit.value[id]}
     const now=serverClock.now()
+    players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)updateArrival(p,q,syncActor(roster(p),i),now)})
     frameArrivals(now,dt)
-    players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)renderActor(p,q,syncActor(roster(p),i),dt,now)})
+    players.value.forEach(p=>{const q=poses.value[p.id],a=actors.get(p.id);if(q&&a)renderActor(p,arrivalPose(p.id,q),a,dt,now)})
+    // Update audit only after the real WebGL draw below succeeds.
+
   }
   try{renderer.render(scene,camera); renderedPreviewId.value=props.preview??''}catch{fallback.value=true;cancelAnimationFrame(frame);return}
+  if(!props.preview)players.value.forEach(p=>{const a=actors.get(p.id);if(a)auditActor(p,a)})
   if(props.preview&&previewState.value==='ready'&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
 }
 
@@ -325,7 +364,8 @@ function capturePortalImage(id:string):string {
     try{renderer.render(scene,camera)}catch{/* picker still has its portrait fallback */}
   }
 }
-defineExpose({capturePortalImage})
+function isPreviewReady(id:string){return !!id && props.preview===id && renderedPreviewId.value===id && previewState.value==='ready' && modelQuality.value==='glb'}
+defineExpose({capturePortalImage,isPreviewReady})
 
 function clearGesture(){
   const current=gesture
@@ -452,9 +492,10 @@ onBeforeUnmount(()=>{
       class="pointer-events-none absolute right-2 top-2 max-w-[70%] truncate rounded-full bg-amber-300 px-3 py-2 text-sm font-bold text-slate-950">
       🙌 {{highfiveNames.join('、')}} 擊掌成功！
     </div>
+    <div v-if="!preview&&!fallback&&players.some(p=>renderAudit[p.id]?.phase==='unavailable')" role="status" class="pointer-events-none absolute bottom-12 left-2 rounded bg-black/65 px-2 py-1 text-xs">部分角色模型未就緒，玩家可重新選角或離開房間。</div>
     <div v-if="!preview" class="sr-only">
       <span v-for="p in players" :key="p.id" :data-testid="'lobby-pose-'+p.id"
-        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-entry-start="poses[p.id]?.entryAt" :data-action="poses[p.id]?.actionUntil" :data-action-type="poses[p.id]?.action" :data-character="p.character" :data-ready="p.ready">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
+        :data-x="poses[p.id]?.x" :data-z="poses[p.id]?.z" :data-hit="poses[p.id]?.hitUntil" :data-entry="poses[p.id]?.entryEnd" :data-entry-start="poses[p.id]?.entryAt" :data-appearance-version="poses[p.id]?.appearanceVersion" :data-rendered-character="renderAudit[p.id]?.character" :data-model-quality="renderAudit[p.id]?.quality" :data-arrival-phase="renderAudit[p.id]?.phase" :data-arrival-count="renderAudit[p.id]?.count" :data-portal-active="renderAudit[p.id]?.portal" :data-action="poses[p.id]?.actionUntil" :data-action-type="poses[p.id]?.action" :data-character="p.character" :data-ready="p.ready">{{p.name}} {{p.ready?'已準備':'等候'}}</span>
     </div>
   </div>
 </template>
