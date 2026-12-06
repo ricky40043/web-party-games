@@ -38,6 +38,7 @@ jobs:
           cp artifacts/sunshine-review/report.json docs/sunshine-review-report.json
           cp artifacts/sunshine-review/render-report.json docs/sunshine-review-render-report.json
           for batch in first-batch next-thirty third-batch fourth-batch fifth-batch sixth-batch seventh-batch; do node scripts/audit-vroid-$batch.mjs; done
+          node scripts/audit-sunshine-review.mjs
       - run: go test ./...
         working-directory: backend
       - run: npm run test && npm run build
@@ -64,11 +65,11 @@ jobs:
           git commit -m "assets: Sunshine restricted model, portrait and tests [sunshine-reviewed]"
           git push origin HEAD:refs/heads/assets/sunshine-restricted-review
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
-          name: sunshine-validated-evidence
+          name: sunshine-review-evidence
           path: |
             docs/sunshine-review-report.json
             docs/sunshine-review-render-report.json
             frontend/test-results/
-          if-no-files-found: error
+          if-no-files-found: warn

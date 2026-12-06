@@ -9,7 +9,7 @@ const priorRows=[...JSON.parse(fs.readFileSync('docs/vroid-first-batch-report.js
 const priorIds=new Set(priorRows.map(x=>x.id)),sourceHashes=new Set(priorRows.map(x=>x.sourceSHA))
 assert.equal(priorRows.length,85);assert.equal(priorIds.size,85)
 for(const x of rows){assert.ok(!priorIds.has(x.id)&&!sourceHashes.has(x.sourceSHA));priorIds.add(x.id);sourceHashes.add(x.sourceSHA)}
-const roster=fs.readFileSync('frontend/src/downloaded-vroid.ts','utf8');const all=JSON.parse(roster.slice(roster.indexOf(' = [')+3));assert.equal(all.length,100);assert.equal(new Set(all.map(x=>x.id)).size,100);assert.deepEqual(all.slice(85).map(x=>x.id),ids)
+const roster=fs.readFileSync('frontend/src/downloaded-vroid.ts','utf8');const all=JSON.parse(roster.slice(roster.indexOf(' = [')+3));assert.ok(all.length>=100);assert.equal(new Set(all.map(x=>x.id)).size,all.length);assert.deepEqual(all.slice(0,85).map(x=>x.id),priorRows.map(x=>x.id));assert.deepEqual(all.slice(85,100).map(x=>x.id),ids)
 const required=['idle','run','jump','attack','swing','hit','fall','wave','victory','lose']
 const sha=b=>createHash('sha256').update(b).digest('hex')
 for(const row of rows){
