@@ -1,0 +1,29 @@
+name: Vulpek independent public source intake
+on:
+  push:
+    branches: [assets/vroid-vulpek-intake]
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: node scripts/acquire-vulpek-intake.mjs
+        working-directory: frontend
+      - run: python3 scripts/verify-vulpek-intake.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vulpek-source-evidence
+          path: |
+            artifacts/vulpek-intake/publisher.txt
+            artifacts/vulpek-intake/acquisition.json
+            artifacts/vulpek-intake/source-report.json
+          if-no-files-found: warn
