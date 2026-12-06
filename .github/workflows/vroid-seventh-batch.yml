@@ -1,0 +1,112 @@
+name: Import final fifteen public CC0 anime GLBs
+on:
+  push:
+    branches: [assets/vroid-seventh-final-15]
+permissions:
+  contents: write
+concurrency:
+  group: vroid-seventh-batch
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.ref == 'refs/heads/assets/vroid-seventh-final-15' && !contains(github.event.head_commit.message, '[audit-only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Obtain three archives through ordinary free publisher download
+        working-directory: frontend
+        run: |
+          for pack in cyber bunny skull; do
+            node scripts/acquire-vroid-seventh-batch.mjs "$pack"
+          done
+      - name: Verify each archive licence, identity and source hashes; exclude prior IDs
+        run: |
+          for pack in cyber bunny skull; do
+            python3 scripts/extract-vroid-seventh-batch.py "$pack"
+          done
+          node scripts/combine-vroid-seventh-batch.mjs
+      - name: Convert actual CC0 assets with rights/rig/size gates
+        run: node scripts/vroid-seventh-batch.mjs
+      - run: node scripts/vroid-seventh-batch-assemble.mjs && gofmt -w backend/internal/room/room.go backend/internal/room/room_test.go
+      - name: Render actual models and reject failed or duplicate renders
+        run: node scripts/render-vroid-seventh-batch.mjs
+        working-directory: frontend
+      - name: Reassemble only successful renders and validate all retained assets
+        run: |
+          node scripts/vroid-seventh-batch-assemble.mjs
+          gofmt -w backend/internal/room/room.go backend/internal/room/room_test.go
+          cp artifacts/vroid-seventh-batch/report.json docs/vroid-seventh-batch-report.json
+          cp artifacts/vroid-seventh-batch/render-report.json docs/vroid-seventh-batch-render-report.json
+          node scripts/audit-vroid-first-batch.mjs
+          node scripts/audit-vroid-next-thirty.mjs
+          node scripts/audit-vroid-third-batch.mjs
+          node scripts/audit-vroid-fourth-batch.mjs
+          node scripts/audit-vroid-fifth-batch.mjs
+          node scripts/audit-vroid-sixth-batch.mjs
+          node scripts/audit-vroid-seventh-batch.mjs
+          for pack in cyber bunny skull; do cp artifacts/vroid-seventh-batch/$pack/publisher-readme.txt docs/vroid-seventh-batch-$pack-source-readme.txt; done
+      - run: go test ./internal/room
+        working-directory: backend
+      - run: npm run test && npm run build
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/vroid-seventh-batch-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/vroid-seventh-batch-server.log
+          exit 1
+      - name: Sample new characters through actual phone preview and host arrival
+        working-directory: frontend
+        run: |
+          for start in 0 5 10; do
+            export CHARACTERS=$(node -p "require('../docs/vroid-seventh-batch-report.json').accepted.slice($start,$start+5).map(x=>x.id).join(',')")
+            if [ -n "$CHARACTERS" ]; then
+              npx playwright test e2e/anime-series-models.spec.ts
+              mv test-results "phone-results-$start"
+            fi
+          done
+        env:
+          BASE: http://localhost:8082
+      - name: New candidates in actual gameplay
+        working-directory: frontend
+        run: npx playwright test e2e/vroid-seventh-batch-gameplay.spec.ts
+        env:
+          BASE: http://localhost:8082
+      - name: Commit actual GLBs, rendered portraits, frontend and backend roster to candidate branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/character-models frontend/src/downloaded-vroid.ts frontend/src/players.ts frontend/src/sdk/three/playable-character-models.ts frontend/src/sdk/character-portraits.test.ts frontend/src/sdk/three/characters.test.ts backend/internal/room/room.go backend/internal/room/room_test.go docs/vroid-seventh-batch-report.json docs/vroid-seventh-batch-render-report.json docs/vroid-seventh-batch-*-source-readme.txt
+          git commit -m "assets: final 15 verified anime characters (100 new total)"
+          git push origin HEAD:refs/heads/assets/vroid-seventh-final-15
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vroid-seventh-batch-evidence
+          path: |
+            artifacts/vroid-seventh-batch/report.json
+            artifacts/vroid-seventh-batch/render-report.json
+            frontend/test-results/
+            frontend/phone-results-*/
+            artifacts/vroid-seventh-batch/*/acquisition.json
+            artifacts/vroid-seventh-batch/*/publisher-page.txt
+            artifacts/vroid-seventh-batch/*/publisher-readme.txt
+            artifacts/vroid-seventh-batch/*/sources.json
+            artifacts/vroid-seventh-batch/sources.json
+            docs/vroid-seventh-batch-report.json
+            docs/vroid-seventh-batch-render-report.json
+            frontend/public/character-models/broadside-*.webp
+            frontend/public/character-models/broadside-*.glb
+            frontend/public/character-models/broadside-*.json
+          if-no-files-found: warn

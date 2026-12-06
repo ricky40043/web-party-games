@@ -1,0 +1,226 @@
+[
+  {
+    "page": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+    "archive": "Free-Anime-VRChat-Avatars-Cyberpunk-Pack-CC0-Broadside.zip",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Broadside2037 / Vector Meldrew",
+    "collection": "Broadside 賽博龐克",
+    "characters": [
+      [
+        "Roller",
+        11
+      ],
+      [
+        "Freezey",
+        13
+      ],
+      [
+        "Spider",
+        14
+      ],
+      [
+        "Shiven",
+        54
+      ],
+      [
+        "Chalmers",
+        60
+      ],
+      [
+        "Ramz",
+        112
+      ],
+      [
+        "Atlanta",
+        148
+      ],
+      [
+        "Tripp",
+        196
+      ],
+      [
+        "Angelia",
+        420
+      ],
+      [
+        "Goblyn",
+        471
+      ],
+      [
+        "Zimmer",
+        488
+      ],
+      [
+        "Sylar",
+        742
+      ],
+      [
+        "Steph",
+        776
+      ],
+      [
+        "Gira",
+        1510
+      ],
+      [
+        "Will",
+        1665
+      ],
+      [
+        "Rails",
+        1852
+      ]
+    ],
+    "key": "cyber",
+    "expectedSHA": "46312642eeea829b17c6cfa022d3cd7ab48bd889ada324f985c1067c9a3355ae"
+  },
+  {
+    "page": "https://broadside2037.itch.io/free-vrchat-avatars-bunny",
+    "archive": "Free-Anime-VRChat-Avatars-Bunny-Pack-CC0-Broadside.zip",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Broadside2037 / Vector Meldrew",
+    "collection": "Broadside 兔耳頭盔",
+    "characters": [
+      [
+        "Jedda",
+        84
+      ],
+      [
+        "Mars",
+        212
+      ],
+      [
+        "Crimson",
+        230
+      ],
+      [
+        "Khaled",
+        889
+      ],
+      [
+        "Zeta",
+        905
+      ],
+      [
+        "Zayir",
+        1103
+      ],
+      [
+        "Squiggy",
+        1108
+      ],
+      [
+        "Abhay",
+        1178
+      ],
+      [
+        "Zeneta",
+        1203
+      ],
+      [
+        "Drivio",
+        3325
+      ],
+      [
+        "Frankie",
+        3493
+      ],
+      [
+        "Panotti",
+        3602
+      ],
+      [
+        "Tomas",
+        4038
+      ],
+      [
+        "Zeena",
+        4261
+      ],
+      [
+        "Sultress",
+        5329
+      ],
+      [
+        "Swanson",
+        7155
+      ]
+    ],
+    "key": "bunny",
+    "expectedSHA": "a6bc9858459b7eff4c2e2b30726e05b72ce2c2be8d40f12f679b9e75389ca594"
+  },
+  {
+    "page": "https://broadside2037.itch.io/free-vrchat-avatars-skull",
+    "archive": "Free-Anime-VRChat-Avatars-Skull-Helmet-Pack-CC0-Broadside.zip",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Broadside2037 / Vector Meldrew",
+    "collection": "Broadside 骷髏頭盔",
+    "characters": [
+      [
+        "Loch",
+        7
+      ],
+      [
+        "Havock",
+        25
+      ],
+      [
+        "Zhulan",
+        34
+      ],
+      [
+        "Zyphyr",
+        45
+      ],
+      [
+        "Omeek",
+        107
+      ],
+      [
+        "Zipper",
+        109
+      ],
+      [
+        "Fizz",
+        152
+      ],
+      [
+        "Zhongyuan",
+        167
+      ],
+      [
+        "Zhonglin",
+        203
+      ],
+      [
+        "Fernando",
+        217
+      ],
+      [
+        "Zayla",
+        224
+      ],
+      [
+        "Fab",
+        259
+      ],
+      [
+        "Aniella",
+        310
+      ],
+      [
+        "Hibiscus",
+        371
+      ],
+      [
+        "Zhane",
+        423
+      ],
+      [
+        "Zyah",
+        428
+      ]
+    ],
+    "key": "skull"
+  }
+]
