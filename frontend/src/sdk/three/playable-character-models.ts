@@ -510,6 +510,46 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "vroid-savi.glb",
     "front": "-Z",
     "portrait": "vroid-savi.webp"
+  },
+  "law": {
+    "file": "law.glb",
+    "front": "+Z",
+    "portrait": "law.webp"
+  },
+  "genos": {
+    "file": "genos.glb",
+    "front": "+Z",
+    "portrait": "genos.webp"
+  },
+  "hl-scientist": {
+    "file": "hl-scientist.glb",
+    "front": "+Z",
+    "portrait": "hl-scientist.webp"
+  },
+  "drive-teal": {
+    "file": "drive-teal.glb",
+    "front": "+Z",
+    "portrait": "drive-teal.webp"
+  },
+  "drive-blond": {
+    "file": "drive-blond.glb",
+    "front": "+Z",
+    "portrait": "drive-blond.webp"
+  },
+  "drive-red": {
+    "file": "drive-red.glb",
+    "front": "+Z",
+    "portrait": "drive-red.webp"
+  },
+  "drive-masked": {
+    "file": "drive-masked.glb",
+    "front": "+Z",
+    "portrait": "drive-masked.webp"
+  },
+  "drive-hoodie": {
+    "file": "drive-hoodie.glb",
+    "front": "+Z",
+    "portrait": "drive-hoodie.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}

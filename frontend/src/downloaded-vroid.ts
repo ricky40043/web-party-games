@@ -611,5 +611,53 @@ export const DOWNLOADED_VROID = [
     "label": "Savi",
     "series": "VRoid 男性角色",
     "emoji": "✨"
+  },
+  {
+    "id": "law",
+    "label": "羅",
+    "series": "航海王",
+    "emoji": "⚓"
+  },
+  {
+    "id": "genos",
+    "label": "傑諾斯",
+    "series": "一拳超人",
+    "emoji": "🦾"
+  },
+  {
+    "id": "hl-scientist",
+    "label": "科學家",
+    "series": "Half-Life",
+    "emoji": "🥼"
+  },
+  {
+    "id": "drive-teal",
+    "label": "藍綠髮少年",
+    "series": "VRoid 男性角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-blond",
+    "label": "金髮少年",
+    "series": "VRoid 男性角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-red",
+    "label": "紅髮劍士",
+    "series": "VRoid 男性角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-masked",
+    "label": "面具旅人",
+    "series": "VRoid 男性角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-hoodie",
+    "label": "藍髮少女",
+    "series": "VRoid 原創動漫",
+    "emoji": "✨"
   }
 ]

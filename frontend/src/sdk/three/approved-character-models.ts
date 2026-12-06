@@ -6,6 +6,11 @@ export interface ApprovedCharacterModel {
   portrait?: string
 }
 export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {
+  "naruto": {
+    "file": "naruto.glb",
+    "front": "+Z",
+    "portrait": "naruto.webp"
+  },
   "rimuru": {
     "file": "rimuru.glb",
     "front": "+Z",
@@ -20,6 +25,16 @@ export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacte
     "file": "luffy.glb",
     "front": "+Z",
     "portrait": "luffy.webp"
+  },
+  "zoro": {
+    "file": "zoro.glb",
+    "front": "+Z",
+    "portrait": "zoro.webp"
+  },
+  "sanji": {
+    "file": "sanji.glb",
+    "front": "+Z",
+    "portrait": "sanji.webp"
   },
   "goku": {
     "file": "goku.glb",
