@@ -1,0 +1,46 @@
+name: PR93 legacy full asset gate comparison
+on:
+  push:
+    branches: [assets/vroid-third-batch]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.event_name == 'push' || github.event.pull_request.head.ref == 'assets/vroid-third-batch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: fd004b314cac254a648d240ae5d1ad4975675b58
+          persist-credentials: false
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          ref: 93b112b0d9fc56050adaec558e6cd3b8604fa651
+          persist-credentials: false
+          path: candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - name: Record shared environment and verify original runner OS and Node
+        run: |
+          mkdir -p evidence
+          { cat /etc/os-release; uname -a; node --version; npm --version; printf 'ImageOS=%s\nImageVersion=%s\nRunnerOS=%s\nRunnerArch=%s\n' "$ImageOS" "$ImageVersion" "$RUNNER_OS" "$RUNNER_ARCH"; } | tee evidence/environment.txt
+          test "$(node --version)" = v22.23.5
+          grep -q '^VERSION_ID="26.04"' /etc/os-release
+      - name: Same exact full release command on both pinned commits and per-model comparison
+        run: node qa/scripts/compare-pr93-asset-gates.mjs baseline candidate evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr93-full-gate-comparison
+          path: evidence/
+          if-no-files-found: warn

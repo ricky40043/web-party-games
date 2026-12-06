@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   acquire:
-    if: github.ref == 'refs/heads/assets/vroid-third-batch'
+    if: github.ref == 'refs/heads/assets/vroid-third-batch' && !contains(github.event.head_commit.message, '[audit-only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
