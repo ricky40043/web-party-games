@@ -269,8 +269,8 @@ func (c *Client) handleLeaveRoom() {
 
 func (c *Client) handleSetAppearance(raw json.RawMessage) {
 	var req struct {
-		Color     string `json:"color"`
-		Character string `json:"character"`
+		Color             string  `json:"color"`
+		Character         string  `json:"character"`
 		AppearanceVersion *uint64 `json:"appearanceVersion"`
 	}
 	if err := decode(raw, &req); err != nil {
