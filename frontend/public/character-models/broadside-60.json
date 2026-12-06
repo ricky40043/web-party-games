@@ -1,0 +1,42 @@
+{
+  "id": "broadside-60",
+  "name": "Chalmers",
+  "number": 60,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "archive": "Free-Anime-VRChat-Avatars-Cyberpunk-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "46312642eeea829b17c6cfa022d3cd7ab48bd889ada324f985c1067c9a3355ae",
+  "member": "vrm/Chalmers-Broadside-60.vrm",
+  "size": 5433728,
+  "sourceSHA256": "6add6fdaae5497a449d16418af8768a9b0005c4268dc8e0de1a57aa4c4531dc8",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 賽博龐克",
+  "pack": "cyber",
+  "sourceSHA": "6add6fdaae5497a449d16418af8768a9b0005c4268dc8e0de1a57aa4c4531dc8",
+  "sha256": "ad6b3cdf2e1ddae33b7c850d76ff3d12ae2b8709c4e6b80d09226b93659e89dc",
+  "bytes": 2689036,
+  "triangles": 5995,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Chalmers #60 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

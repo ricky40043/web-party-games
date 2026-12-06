@@ -1,0 +1,42 @@
+{
+  "id": "broadside-3016",
+  "name": "Perseus",
+  "number": 3016,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "archive": "Free-Anime-VRChat-Avatars-Pink-Hair-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "aa48e85bcbf51721a2e7fa45bb0bdcf20948021493ddc27a920e9e25f84d7518",
+  "member": "vrm/Perseus-Broadside-3016.vrm",
+  "size": 4561792,
+  "sourceSHA256": "a6124a8db85c8e8038b8ee6b6ad2a6f779107c42cb4e95398ce06fb382ea7059",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 粉髮",
+  "pack": "pink",
+  "sourceSHA": "a6124a8db85c8e8038b8ee6b6ad2a6f779107c42cb4e95398ce06fb382ea7059",
+  "sha256": "c715eb46bb1c4d006b9091e4f513c64062450fabe7493847b71bdd282233992b",
+  "bytes": 2404440,
+  "triangles": 5384,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Perseus #3016 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

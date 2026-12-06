@@ -1,0 +1,42 @@
+{
+  "id": "broadside-3004",
+  "name": "Xiao",
+  "number": 3004,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "archive": "Free-Anime-VRChat-Avatars-Pink-Hair-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "aa48e85bcbf51721a2e7fa45bb0bdcf20948021493ddc27a920e9e25f84d7518",
+  "member": "vrm/Xiao-Broadside-3004.vrm",
+  "size": 4875204,
+  "sourceSHA256": "04a87bf4bd4190f9066cfe3e29871c29ec63ddd05223c8ea4a1fae5c1086ed56",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 粉髮",
+  "pack": "pink",
+  "sourceSHA": "04a87bf4bd4190f9066cfe3e29871c29ec63ddd05223c8ea4a1fae5c1086ed56",
+  "sha256": "01142ab8eef1d57469a9ead1c904044b821ebdcb47017fa7cb0b36dd510c9eaf",
+  "bytes": 2533592,
+  "triangles": 5818,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Xiao #3004 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

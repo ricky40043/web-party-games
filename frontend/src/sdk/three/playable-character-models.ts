@@ -275,6 +275,156 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "broadside-1444.glb",
     "front": "-Z",
     "portrait": "broadside-1444.webp"
+  },
+  "broadside-1471": {
+    "file": "broadside-1471.glb",
+    "front": "-Z",
+    "portrait": "broadside-1471.webp"
+  },
+  "broadside-1704": {
+    "file": "broadside-1704.glb",
+    "front": "-Z",
+    "portrait": "broadside-1704.webp"
+  },
+  "broadside-2196": {
+    "file": "broadside-2196.glb",
+    "front": "-Z",
+    "portrait": "broadside-2196.webp"
+  },
+  "broadside-3004": {
+    "file": "broadside-3004.glb",
+    "front": "-Z",
+    "portrait": "broadside-3004.webp"
+  },
+  "broadside-3016": {
+    "file": "broadside-3016.glb",
+    "front": "-Z",
+    "portrait": "broadside-3016.webp"
+  },
+  "broadside-6878": {
+    "file": "broadside-6878.glb",
+    "front": "-Z",
+    "portrait": "broadside-6878.webp"
+  },
+  "broadside-11": {
+    "file": "broadside-11.glb",
+    "front": "-Z",
+    "portrait": "broadside-11.webp"
+  },
+  "broadside-84": {
+    "file": "broadside-84.glb",
+    "front": "-Z",
+    "portrait": "broadside-84.webp"
+  },
+  "broadside-13": {
+    "file": "broadside-13.glb",
+    "front": "-Z",
+    "portrait": "broadside-13.webp"
+  },
+  "broadside-212": {
+    "file": "broadside-212.glb",
+    "front": "-Z",
+    "portrait": "broadside-212.webp"
+  },
+  "broadside-14": {
+    "file": "broadside-14.glb",
+    "front": "-Z",
+    "portrait": "broadside-14.webp"
+  },
+  "broadside-230": {
+    "file": "broadside-230.glb",
+    "front": "-Z",
+    "portrait": "broadside-230.webp"
+  },
+  "broadside-54": {
+    "file": "broadside-54.glb",
+    "front": "-Z",
+    "portrait": "broadside-54.webp"
+  },
+  "broadside-889": {
+    "file": "broadside-889.glb",
+    "front": "-Z",
+    "portrait": "broadside-889.webp"
+  },
+  "broadside-60": {
+    "file": "broadside-60.glb",
+    "front": "-Z",
+    "portrait": "broadside-60.webp"
+  },
+  "broadside-905": {
+    "file": "broadside-905.glb",
+    "front": "-Z",
+    "portrait": "broadside-905.webp"
+  },
+  "broadside-112": {
+    "file": "broadside-112.glb",
+    "front": "-Z",
+    "portrait": "broadside-112.webp"
+  },
+  "broadside-1103": {
+    "file": "broadside-1103.glb",
+    "front": "-Z",
+    "portrait": "broadside-1103.webp"
+  },
+  "broadside-148": {
+    "file": "broadside-148.glb",
+    "front": "-Z",
+    "portrait": "broadside-148.webp"
+  },
+  "broadside-1108": {
+    "file": "broadside-1108.glb",
+    "front": "-Z",
+    "portrait": "broadside-1108.webp"
+  },
+  "broadside-196": {
+    "file": "broadside-196.glb",
+    "front": "-Z",
+    "portrait": "broadside-196.webp"
+  },
+  "broadside-1178": {
+    "file": "broadside-1178.glb",
+    "front": "-Z",
+    "portrait": "broadside-1178.webp"
+  },
+  "broadside-420": {
+    "file": "broadside-420.glb",
+    "front": "-Z",
+    "portrait": "broadside-420.webp"
+  },
+  "broadside-1203": {
+    "file": "broadside-1203.glb",
+    "front": "-Z",
+    "portrait": "broadside-1203.webp"
+  },
+  "broadside-471": {
+    "file": "broadside-471.glb",
+    "front": "-Z",
+    "portrait": "broadside-471.webp"
+  },
+  "broadside-3325": {
+    "file": "broadside-3325.glb",
+    "front": "-Z",
+    "portrait": "broadside-3325.webp"
+  },
+  "broadside-488": {
+    "file": "broadside-488.glb",
+    "front": "-Z",
+    "portrait": "broadside-488.webp"
+  },
+  "broadside-3493": {
+    "file": "broadside-3493.glb",
+    "front": "-Z",
+    "portrait": "broadside-3493.webp"
+  },
+  "broadside-742": {
+    "file": "broadside-742.glb",
+    "front": "-Z",
+    "portrait": "broadside-742.webp"
+  },
+  "broadside-3602": {
+    "file": "broadside-3602.glb",
+    "front": "-Z",
+    "portrait": "broadside-3602.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}

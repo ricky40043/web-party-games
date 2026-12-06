@@ -1,0 +1,42 @@
+{
+  "id": "broadside-905",
+  "name": "Zeta",
+  "number": 905,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-bunny",
+  "archive": "Free-Anime-VRChat-Avatars-Bunny-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "a6bc9858459b7eff4c2e2b30726e05b72ce2c2be8d40f12f679b9e75389ca594",
+  "member": "vrm/Zeta-Broadside-905.vrm",
+  "size": 6858160,
+  "sourceSHA256": "e9f039bb180e8b3eea05adb6bd37a8e3e7c8ca5f0578070eaf9207510ba1d6ae",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-bunny",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 兔耳頭盔",
+  "pack": "bunny",
+  "sourceSHA": "e9f039bb180e8b3eea05adb6bd37a8e3e7c8ca5f0578070eaf9207510ba1d6ae",
+  "sha256": "6528a0f8d49db87895f15d64a3234f19d69e7831bf07bae4e91b106af2f89112",
+  "bytes": 3460428,
+  "triangles": 7612,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Zeta #905 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

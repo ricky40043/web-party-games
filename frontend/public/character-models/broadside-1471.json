@@ -1,0 +1,42 @@
+{
+  "id": "broadside-1471",
+  "name": "Electzy",
+  "number": 1471,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "archive": "Free-Anime-VRChat-Avatars-Pink-Hair-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "aa48e85bcbf51721a2e7fa45bb0bdcf20948021493ddc27a920e9e25f84d7518",
+  "member": "vrm/Electzy-Broadside-1471.vrm",
+  "size": 5205856,
+  "sourceSHA256": "0993da5d2c100b62f97c69980eede988631e699326c6a44b0c6ae4e01cf76730",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 粉髮",
+  "pack": "pink",
+  "sourceSHA": "0993da5d2c100b62f97c69980eede988631e699326c6a44b0c6ae4e01cf76730",
+  "sha256": "018123f29958081cc17ad54ee60fbf058217b91c0f2d411809cdb9eedd458874",
+  "bytes": 2644944,
+  "triangles": 5573,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Electzy #1471 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

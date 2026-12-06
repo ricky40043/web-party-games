@@ -1,0 +1,42 @@
+{
+  "id": "broadside-6878",
+  "name": "Bilge",
+  "number": 6878,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "archive": "Free-Anime-VRChat-Avatars-Pink-Hair-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "aa48e85bcbf51721a2e7fa45bb0bdcf20948021493ddc27a920e9e25f84d7518",
+  "member": "vrm/Bilge-Broadside-6878.vrm",
+  "size": 4871552,
+  "sourceSHA256": "9e7a83a04cfe130b6b97724fd503f564271a85d5323e1c3213ce55d0aa7cf66d",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 粉髮",
+  "pack": "pink",
+  "sourceSHA": "9e7a83a04cfe130b6b97724fd503f564271a85d5323e1c3213ce55d0aa7cf66d",
+  "sha256": "085465bb0aa65707db04d8f1fa317ee22be3ed090f61394159676206e02a5759",
+  "bytes": 2552884,
+  "triangles": 5818,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Bilge #6878 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

@@ -329,5 +329,185 @@ export const DOWNLOADED_VROID = [
     "label": "Feiddy",
     "series": "Broadside 原創動漫",
     "emoji": "✨"
+  },
+  {
+    "id": "broadside-1471",
+    "label": "Electzy",
+    "series": "Broadside 粉髮",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1704",
+    "label": "Makara",
+    "series": "Broadside 粉髮",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-2196",
+    "label": "Isadora",
+    "series": "Broadside 粉髮",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-3004",
+    "label": "Xiao",
+    "series": "Broadside 粉髮",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-3016",
+    "label": "Perseus",
+    "series": "Broadside 粉髮",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-6878",
+    "label": "Bilge",
+    "series": "Broadside 粉髮",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-11",
+    "label": "Roller",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-84",
+    "label": "Jedda",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-13",
+    "label": "Freezey",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-212",
+    "label": "Mars",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-14",
+    "label": "Spider",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-230",
+    "label": "Crimson",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-54",
+    "label": "Shiven",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-889",
+    "label": "Khaled",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-60",
+    "label": "Chalmers",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-905",
+    "label": "Zeta",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-112",
+    "label": "Ramz",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1103",
+    "label": "Zayir",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-148",
+    "label": "Atlanta",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1108",
+    "label": "Squiggy",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-196",
+    "label": "Tripp",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1178",
+    "label": "Abhay",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-420",
+    "label": "Angelia",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1203",
+    "label": "Zeneta",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-471",
+    "label": "Goblyn",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-3325",
+    "label": "Drivio",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-488",
+    "label": "Zimmer",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-3493",
+    "label": "Frankie",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-742",
+    "label": "Sylar",
+    "series": "Broadside 賽博龐克",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-3602",
+    "label": "Panotti",
+    "series": "Broadside 兔耳頭盔",
+    "emoji": "✨"
   }
 ]
