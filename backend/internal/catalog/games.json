@@ -2007,7 +2007,7 @@
       "tier": "P3",
       "name": "巨龍討伐",
       "category": "魔王合作戰",
-      "controllerType": "multi-button",
+      "controllerType": "joystick",
       "minPlayers": 2,
       "maxPlayers": 8,
       "duration": 90,
@@ -2017,7 +2017,7 @@
       ],
       "playStyle": "coop",
       "difficulty": "normal",
-      "mechanic": "全員合作攻擊巨龍弱點，比傷害貢獻",
+      "mechanic": "搖桿走位，靠近並面向弱點攻擊，撤出噴火區，全員合作討伐",
       "scaling": "全員合作",
       "implementationStatus": "done"
     },

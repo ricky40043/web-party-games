@@ -1,104 +1,91 @@
 import * as THREE from 'three'
-import { three, type GameContext } from '@/sdk'
-
-function mesh(g:THREE.BufferGeometry,color:THREE.ColorRepresentation,x=0,y=0,z=0){
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:0.58,flatShading:true}))
-  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m
+import { three,type GameContext } from '@/sdk'
+import { WEAK_POINTS,FIRE_ZONES,RANGE,type DragonLogic } from './logic'
+const stone=0x394b50,scale=0x315d62,spine=0xd2aa70
+function mesh(g:THREE.BufferGeometry,color:number,x=0,y=0,z=0){
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.1,flatShading:true}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m
 }
-function box(w:number,h:number,d:number,color:THREE.ColorRepresentation,x=0,y=0,z=0){
-  return mesh(new THREE.BoxGeometry(w,h,d),color,x,y,z)
-}
-function sphere(r:number,color:THREE.ColorRepresentation,x=0,y=0,z=0){
-  return mesh(new THREE.SphereGeometry(r,12,8),color,x,y,z)
-}
-
-const px=(x:number)=>(x-960)/100
-const py=(y:number)=>(540-y)/100
-function camera(){
-  const c=new THREE.OrthographicCamera(-9.6,9.6,5.4,-5.4,0.1,100)
-  c.position.set(0,0,30);c.lookAt(0,0,0);return c
-}
-import { FIRE_WARN,type DragonLogic,type Part } from './logic'
-function limb(a:THREE.Vector3,b:THREE.Vector3,r:number,color:number){
-  const m=mesh(new THREE.CapsuleGeometry(r,Math.max(0.05,a.distanceTo(b)-2*r),5,12),color)
-  m.position.copy(a).add(b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());return m
-}
-interface HeroView{ch:three.PartyCharacter;shield:THREE.Mesh}
+function ell(c:number,x:number,y:number,z:number,a:number,b:number,d:number){const m=mesh(new THREE.SphereGeometry(1,18,12),c,x,y,z);m.scale.set(a,b,d);return m}
+function joint(a:THREE.Vector3,b:THREE.Vector3,r1:number,r2:number,c:number){const m=mesh(new THREE.CylinderGeometry(r2,r1,a.distanceTo(b),12),c);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());return m}
+const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
+function ring(r:number,c:number,x:number,z:number){const m=mesh(new THREE.RingGeometry(r-.10,r,64),c,x,.055,z);m.rotation.x=-Math.PI/2;const mat=m.material;mat.side=THREE.DoubleSide;mat.emissive.set(c);mat.emissiveIntensity=.45;return m}
 export class DragonScene{
-  readonly engine:three.PartyThreeEngine
-  private cam=camera()
-  private dragon=new THREE.Group()
-  private head=new THREE.Group()
-  private wing=new THREE.Group()
-  private tail=new THREE.Group()
-  private parts:Record<Part,THREE.Group>
-  private heroes=new Map<string,HeroView>()
-  private fire:THREE.Mesh[]=[]
-  constructor(ctx:GameContext){
-    this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x7ec8ff,skyBottom:0xbbe2c2})
-    this.engine.canvas.dataset.testid='dragon-raid-3d'
-    const s=this.engine.scene
-    for(let i=0;i<7;i++){const m=mesh(new THREE.ConeGeometry(3.2,4.2+(i%3)*0.8,5),i%2?0x79a987:0x5d906c,-9+i*3,py(960),-3);m.scale.z=0.6;s.add(m)}
-    s.add(box(20,3.2,0.35,0x6aa364,0,py(925),-2.5))
-    const purple=0x8659d5
-    const body=sphere(2.08,purple,0,py(610),0);body.scale.set(1.18,0.84,0.74);this.dragon.add(body)
-    const belly=sphere(1.16,0xffb35c,0.4,py(650),1.15);belly.scale.set(1.1,0.78,0.38);this.dragon.add(belly)
-    for(const x of [-1.2,1.0]){
-      this.dragon.add(box(0.68,0.84,0.74,0x563ba2,x,py(765),0.35))
-      this.dragon.add(sphere(0.43,0x6c46bd,x+0.2,py(805),0.65))
-    }
-    this.head.position.set(px(1300),py(330),0.3)
-    this.head.add(sphere(1.1,purple))
-    const muzzle=sphere(0.65,0xa27be9,0.12,-0.40,0.88);muzzle.scale.set(1.35,0.63,0.62);this.head.add(muzzle)
-    for(const d of [-1,1]){
-      const horn=mesh(new THREE.ConeGeometry(0.23,0.92,8),0xffdf86,d*0.62,0.98,0);horn.rotation.z=-d*0.22;this.head.add(horn)
-      this.head.add(sphere(0.27,0xffffff,d*0.44,0.18,0.88),sphere(0.12,0x25193d,d*0.44,0.14,1.10),sphere(0.073,0x4a3377,d*0.22,-0.41,1.26))
-    }
-    this.dragon.add(limb(new THREE.Vector3(1.2,py(565),0),new THREE.Vector3(3.05,py(365),0.3),0.56,purple),this.head)
-    this.wing.position.set(px(900),py(400),-0.15)
-    const shape=new THREE.Shape()
-    shape.moveTo(0,-0.9);shape.lineTo(-2.2,2.35);shape.lineTo(-0.75,1.75);shape.lineTo(0.42,2.1);shape.lineTo(1.4,-0.75);shape.closePath()
-    const membrane=mesh(new THREE.ExtrudeGeometry(shape,{depth:0.20,bevelEnabled:true,bevelThickness:0.065,bevelSize:0.06,bevelSegments:1,steps:1}),0xa180e6)
-    this.wing.add(membrane)
-    for(const a of [new THREE.Vector3(-2.2,2.35,0.26),new THREE.Vector3(-0.75,1.75,0.26),new THREE.Vector3(0.42,2.1,0.26)])this.wing.add(limb(new THREE.Vector3(0,-0.9,0.26),a,0.085,0x6543b0))
-    this.dragon.add(this.wing)
-    this.tail.position.set(px(790),py(640),0.2)
-    const pts=[new THREE.Vector3(0,0,0),new THREE.Vector3(-1.0,-0.35,0.1),new THREE.Vector3(-2.0,-0.45,0.18),new THREE.Vector3(-3.0,0.12,0.22)]
-    this.tail.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.30,10,false),purple))
-    const tip=mesh(new THREE.ConeGeometry(0.50,0.85,4),0xff9f1c,-3.1,0.12,0.22);tip.rotation.z=Math.PI/2;this.tail.add(tip);this.dragon.add(this.tail)
-    this.parts={head:this.head,wing:this.wing,tail:this.tail};s.add(this.dragon)
-    ctx.players.forEach((p,i)=>{
-      const slot=1840/ctx.players.length,x=40+slot*(i+0.5)
-      const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(Math.min(0.55,slot/270));ch.root.position.set(px(x),py(1000),1.7);s.add(ch.root)
-      const shield=mesh(new THREE.SphereGeometry(0.63,16,12),0x7bcaff)
-      const mat=shield.material as THREE.MeshStandardMaterial;mat.transparent=true;mat.opacity=0.40;mat.depthWrite=false
-      shield.position.set(px(x),py(945),2.1);s.add(shield);this.heroes.set(p.id,{ch,shield})
-    })
-    for(let i=0;i<45;i++){const f=sphere(0.18,i%3===0?0xffe8a3:i%3===1?0xffa000:0xff502e);s.add(f);this.fire.push(f)}
+ readonly engine:three.PartyThreeEngine
+ private dragon=new THREE.Group()
+ private head=new THREE.Group()
+ private jaw=new THREE.Group()
+ private wings:THREE.Group[]=[]
+ private tail=new THREE.Group()
+ private heroes=new Map<string,three.PartyCharacter>()
+ private markers=WEAK_POINTS.map(q=>({q,m:ring(RANGE,0x88aeb4,q.x,q.z)}))
+ private danger:THREE.Mesh[]=[]
+ private flames:THREE.Mesh[]=[]
+ constructor(ctx:GameContext){
+  this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x172b45,skyBottom:0x4e646b})
+  this.engine.canvas.dataset.testid='dragon-raid-3d'
+  const s=this.engine.scene
+  this.engine.camera.position.set(0,22,25);this.engine.camera.lookAt(0,0,0)
+  this.engine.camera.fov=43;this.engine.camera.updateProjectionMatrix()
+  s.add(mesh(new THREE.CylinderGeometry(16,17,1,12),0x202e35,0,-.65,0))
+  s.add(mesh(new THREE.BoxGeometry(21.2,.3,21.2),stone,0,-.18,0))
+  for(let x=-10;x<=10;x+=2)for(let z=-10;z<=10;z+=2)s.add(mesh(new THREE.BoxGeometry(1.93,.04,1.93),(x+z)%4?0x46575b:0x3d4f54,x,-.005,z))
+  s.add(ring(10.4,0xc5a673,0,0),ring(2.2,0x668c8c,0,0))
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,x=13*Math.cos(a),z=13*Math.sin(a)
+   s.add(mesh(new THREE.CylinderGeometry(.5,.8,3+(i%3),6),stone,x,1.5,z),mesh(new THREE.CylinderGeometry(.85,.85,.23,6),spine,x,3+(i%3)*.5,z))
+   const gem=mesh(new THREE.OctahedronGeometry(.43),0xff8f36,x,3.6+(i%3)*.5,z);gem.material.emissive.set(0xff6420);gem.material.emissiveIntensity=.75;s.add(gem)
   }
-  update(dt:number,now:number,logic:DragonLogic,over:boolean,hitFlash:number){
-    const defeated=logic.defeatedAt!==null,glow=defeated?null:logic.glowAt(now)
-    const warn=over?null:logic.warningAt(now),breath=over?null:logic.breathingAt(now)
-    const dir=warn?.dir??breath?.dir??1,k=defeated?Math.min(1,(now-logic.defeatedAt!)/1.2):0
-    this.dragon.position.set(now-hitFlash<0.12?Math.sin(now*120)*0.06:0,-k*1.2,0)
-    this.dragon.rotation.z=-k*0.35
-    this.head.position.x=px(1300+(dir-1)*50);this.head.rotation.y=(dir-1)*0.20
-    this.wing.rotation.y=Math.sin(now*3)*0.20;this.tail.rotation.z=Math.sin(now*2)*0.12
-    for(const part of Object.keys(this.parts) as Part[]){
-      this.parts[part].traverse(o=>{if(o instanceof THREE.Mesh){const m=o.material as THREE.MeshStandardMaterial;m.emissive.set(glow===part?0xffca49:0x000000);m.emissiveIntensity=glow===part?0.45+0.25*Math.sin(now*8):0}})
-    }
-    this.heroes.forEach(({ch,shield},id)=>{
-      const h=logic.heroes.get(id)!;shield.visible=!!warn&&logic.hasShield(id,warn)
-      ch.setAnimation(defeated?'victory':logic.isStunned(id,now)&&!over?'hit':now-h.lastAt<0.2?'attack':'idle');ch.update(dt)
-    })
-    this.fire.forEach((m,i)=>{
-      m.visible=!!breath;if(!breath)return
-      const f=((now-breath.warnAt-FIRE_WARN)*2.4+i/45)%1
-      const sx=px(1300+(breath.dir-1)*50),sy=py(390),tx=px([410,890,1510][breath.dir])
-      m.position.set(sx+(tx-sx)*f+Math.sin(i*2.4)*f*2.5,sy+(py(1040)-sy)*f,2.0+Math.cos(i)*0.3)
-      m.scale.setScalar(0.6+f*2.8)
-    })
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+  const rim=new THREE.DirectionalLight(0xfab76f,1.5);rim.position.set(-10,9,-12);s.add(rim)
+  this.dragon.add(ell(scale,0,1.65,-.4,1.45,1.4,2.4),ell(0x92714d,0,1.35,1,1.13,.8,1.6))
+  for(const d of [-1,1]){
+   for(const z of [-1.6,1]){
+    this.dragon.add(joint(v(d*.8,1.6,z),v(d*1.8,.65,z+.3),.53,.36,scale),joint(v(d*1.8,.65,z+.3),v(d*1.8,.24,z+.9),.35,.23,scale),ell(scale,d*1.8,.21,z+.95,.52,.25,.7))
+    for(let k=-1;k<=1;k++)this.dragon.add(ell(spine,d*1.8+k*.26,.16,z+1.48,.10,.12,.30))
+   }
+   const w=new THREE.Group();w.position.set(d*.95,2.25,-.8)
+   const points=[v(0,0,0),v(d*2.1,1.85,-.25),v(d*4.2,1.35,.8),v(d*3.6,.15,1.55),v(d*2.6,.35,2),v(d*1.5,-.15,1.4)]
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,1,2,0,2,3,0,3,4,0,4,5].flatMap(i=>points[i].toArray()),3));g.computeVertexNormals()
+   const membrane=mesh(g,0x984c43);membrane.material.side=THREE.DoubleSide;w.add(membrane)
+   for(const end of points.slice(1))w.add(joint(points[0],end,.15,.045,scale))
+   w.add(joint(points[1],points[2],.12,.06,scale))
+   this.wings.push(w);this.dragon.add(w)
   }
-  dispose(){this.engine.dispose()}
+  this.dragon.add(joint(v(0,1.8,1),v(0,2.8,2.7),.9,.58,scale))
+  this.head.position.set(0,2.8,2.7)
+  this.head.add(ell(scale,0,0,.35,.84,.65,1.05),ell(scale,0,-.08,1.12,.62,.38,.65))
+  this.jaw.position.set(0,-.27,.48);this.jaw.add(ell(0x744b3e,0,-.07,.65,.54,.15,.65));this.head.add(this.jaw)
+  for(const d of [-1,1]){
+   this.head.add(joint(v(d*.58,.35,0),v(d*.95,1.05,-.45),.23,.025,spine))
+   const eye=ell(0xffbb42,d*.68,.17,.62,.14,.12,.22);eye.material.emissive.set(0xff9b2e);eye.material.emissiveIntensity=.8;this.head.add(eye)
+   for(let i=0;i<3;i++)this.head.add(joint(v(d*.39,-.19,.68+i*.24),v(d*.39,-.38,.68+i*.24),.075,.01,spine))
+  }
+  this.dragon.add(this.head)
+  this.tail.position.set(0,1.1,-2)
+  const pts=[v(0,0,0),v(.2,-.3,-1.1),v(-.2,-.6,-2.2),v(0,-.75,-3.3)]
+  for(let i=0;i<pts.length-1;i++)this.tail.add(joint(pts[i],pts[i+1],.65-i*.17,.48-i*.17,scale))
+  this.tail.add(joint(pts[3],v(0,-.65,-3.8),.15,.015,spine));this.dragon.add(this.tail)
+  for(let i=0;i<7;i++)this.dragon.add(joint(v(0,2.75-i*.07,1-i*.55),v(0,3.3-i*.07,.7-i*.55),.22,.015,spine))
+  s.add(this.dragon)
+  for(const {m} of this.markers)s.add(m)
+  for(const q of FIRE_ZONES){
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(q.w,q.d),new THREE.MeshBasicMaterial({color:0xff401a,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}))
+   m.rotation.x=-Math.PI/2;m.position.set(q.x,.09,q.z);m.visible=false;s.add(m);this.danger.push(m)
+  }
+  for(let i=0;i<36;i++){const m=mesh(new THREE.IcosahedronGeometry(.26,0),i%3?0xff6622:0xffc449);m.material.emissive.set(0xff5a20);m.material.emissiveIntensity=1;m.visible=false;s.add(m);this.flames.push(m)}
+  ctx.players.forEach((p,i)=>{const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(.74);s.add(ch.root);this.heroes.set(p.id,ch)})
+ }
+ update(dt:number,now:number,logic:DragonLogic,over:boolean,hitFlash:number){
+  const f=over?null:logic.warningAt(now),b=over?null:logic.breathingAt(now),lit=logic.glowAt(now)
+  const fall=logic.defeatedAt===null?0:Math.min(1,(now-logic.defeatedAt)/1.2)
+  this.dragon.position.set(now-hitFlash<.16?Math.sin(now*85)*.13:0,-fall*.9,0);this.dragon.rotation.z=fall*1.15
+  this.head.rotation.x=f?-.16:Math.sin(now*2)*.045;this.jaw.rotation.x=b?-.46:f?-.17:0
+  this.wings.forEach((w,i)=>w.rotation.z=(i===0?-1:1)*(f?.24:Math.sin(now*2.3)*.10))
+  this.tail.rotation.y=Math.sin(now*1.7)*.09
+  for(const {q,m} of this.markers){const active=q.part===lit&&!over;m.material.color.set(active?0xffd64b:0x779398);m.material.emissive.set(active?0xffd64b:0x42666b);m.material.emissiveIntensity=active?.9+.3*Math.sin(now*7):.25}
+  this.danger.forEach((m,i)=>{m.visible=(f??b)?.dir===i;(m.material as THREE.MeshBasicMaterial).opacity=b?.72:.32+.17*Math.sin(now*12)})
+  this.flames.forEach((m,i)=>{m.visible=!!b;if(b){const q=FIRE_ZONES[b.dir],k=(i/36+now*2)%1;m.position.set(q.x+Math.sin(i*2.4)*q.w*.43,.3+k*1.4,q.z+Math.cos(i*3.9)*q.d*.44);m.scale.setScalar(.5+k*1.3)}})
+  for(const [id,ch] of this.heroes){const h=logic.heroes.get(id)!;ch.root.position.set(h.x,0,h.z);ch.root.rotation.y=Math.atan2(-h.fz,h.fx);ch.setAnimation(fall?'victory':logic.isStunned(id,now)?'hit':now-h.lastAt<.34?'attack':Math.hypot(h.dx,h.dz)>.12?'run':'idle');ch.update(dt)}
+  this.engine.render()
+ }
+ dispose(){this.engine.dispose()}
 }
