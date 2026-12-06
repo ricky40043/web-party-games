@@ -1,0 +1,42 @@
+{
+  "id": "broadside-11",
+  "name": "Roller",
+  "number": 11,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "archive": "Free-Anime-VRChat-Avatars-Cyberpunk-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "46312642eeea829b17c6cfa022d3cd7ab48bd889ada324f985c1067c9a3355ae",
+  "member": "vrm/Roller-Broadside-11.vrm",
+  "size": 5277760,
+  "sourceSHA256": "d6e98bb6636ba616bd03b78984b4861211cf1a5eee8d33030f84a71c7b597ee2",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 賽博龐克",
+  "pack": "cyber",
+  "sourceSHA": "d6e98bb6636ba616bd03b78984b4861211cf1a5eee8d33030f84a71c7b597ee2",
+  "sha256": "918429bc5a1c78c7c9efa2606f80c18f1e937b0e2378a35212591c0891286bac",
+  "bytes": 2681100,
+  "triangles": 6031,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Roller #11 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

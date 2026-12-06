@@ -1,0 +1,42 @@
+{
+  "id": "broadside-1103",
+  "name": "Zayir",
+  "number": 1103,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-bunny",
+  "archive": "Free-Anime-VRChat-Avatars-Bunny-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "a6bc9858459b7eff4c2e2b30726e05b72ce2c2be8d40f12f679b9e75389ca594",
+  "member": "vrm/Zayir-Broadside-1103.vrm",
+  "size": 5712500,
+  "sourceSHA256": "ab5e7e6f2f119e0f05799f339db780ed2f8ca5939b60663c85785d0bf6f33a2c",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-bunny",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 兔耳頭盔",
+  "pack": "bunny",
+  "sourceSHA": "ab5e7e6f2f119e0f05799f339db780ed2f8ca5939b60663c85785d0bf6f33a2c",
+  "sha256": "ca5ff5a9a6ae64ac657f79568276af4f1f7c52746b68dfc5949bf14b8498723b",
+  "bytes": 2929288,
+  "triangles": 6471,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Zayir #1103 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

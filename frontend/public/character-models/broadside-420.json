@@ -1,0 +1,42 @@
+{
+  "id": "broadside-420",
+  "name": "Angelia",
+  "number": 420,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "archive": "Free-Anime-VRChat-Avatars-Cyberpunk-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "46312642eeea829b17c6cfa022d3cd7ab48bd889ada324f985c1067c9a3355ae",
+  "member": "vrm/Angelia-Broadside-420.vrm",
+  "size": 4617448,
+  "sourceSHA256": "ee477e5aba52b4c1b04a0ec76b562dd682f0fbe1efe32ff34dfe4ad9e3815add",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 賽博龐克",
+  "pack": "cyber",
+  "sourceSHA": "ee477e5aba52b4c1b04a0ec76b562dd682f0fbe1efe32ff34dfe4ad9e3815add",
+  "sha256": "2a0d4b939dd16cd2a24cd5e15fb288fa6be15bf5067cac3866b514d3337f9f0b",
+  "bytes": 2396020,
+  "triangles": 5238,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Angelia #420 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

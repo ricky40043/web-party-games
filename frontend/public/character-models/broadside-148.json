@@ -1,0 +1,42 @@
+{
+  "id": "broadside-148",
+  "name": "Atlanta",
+  "number": 148,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "archive": "Free-Anime-VRChat-Avatars-Cyberpunk-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "46312642eeea829b17c6cfa022d3cd7ab48bd889ada324f985c1067c9a3355ae",
+  "member": "vrm/Atlanta-Broadside-148.vrm",
+  "size": 5112516,
+  "sourceSHA256": "054e4fdef6226fff86426507574da0cc2e27bad26eea5d9066f69005dc51ae12",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 賽博龐克",
+  "pack": "cyber",
+  "sourceSHA": "054e4fdef6226fff86426507574da0cc2e27bad26eea5d9066f69005dc51ae12",
+  "sha256": "9f7e0d6afdd6d78741bf6eae2ca58c11a227c595ce22aa6cf5b15a2735a05e5e",
+  "bytes": 2553844,
+  "triangles": 5440,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Atlanta #148 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}
