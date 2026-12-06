@@ -111,6 +111,7 @@ watch(() => props.modelValue, id => { if (id) group.value = characterGroup(id) }
       <span class="open-3d-icon" aria-hidden="true">◈</span><span><strong>開啟 3D 選角</strong><small>全身預覽・左右切換・點擊打招呼</small></span><span aria-hidden="true">›</span>
     </button>
     <p class="roster-status" :data-testid="testPrefix + '-roster-status'">{{ rosterCount }} 位角色｜{{ trialCount }} 位 VRoid 新角色試玩・{{ reviewedCount }} 位既有 GLB，其餘使用原始造型。</p>
+    <p class="roster-status"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">新角色素材授權與作者（Seed-san © VirtualCast, Inc.）</a></p>
     <button
       v-if="allowRandom"
       type="button"

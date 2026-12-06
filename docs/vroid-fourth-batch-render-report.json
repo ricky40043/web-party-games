@@ -1,0 +1,27 @@
+[
+  {
+    "id": "vroid-sample-a",
+    "solid": 4420,
+    "sha": "a55e43f7a95515e24e9689d25cc5a2615dbfbfbce11d44d7eb1994e962436e7f"
+  },
+  {
+    "id": "vroid-sample-b",
+    "solid": 5585,
+    "sha": "1f09483e20c00b083f981ea283ad8e441eb1b22616f1b42070352d5d255c16ab"
+  },
+  {
+    "id": "vroid-sample-c",
+    "solid": 6241,
+    "sha": "28fabf65e4c9cf30247865ac625884e4d5c0794f238ae90970d9da0ab4bcf6c1"
+  },
+  {
+    "id": "vrm-seed-san",
+    "solid": 2986,
+    "sha": "b78e782493dba466a2f25322a14bd9408fa3c8e174a58b39bf8ca95d5f806ac7"
+  },
+  {
+    "id": "vrm-twist-sample",
+    "solid": 6129,
+    "sha": "38a0231e38ca4a671d75d86a34f097f3191acd4ab79c65eb045b71cf01b7d14c"
+  }
+]

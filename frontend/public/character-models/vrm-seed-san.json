@@ -1,0 +1,51 @@
+{
+  "id": "vrm-seed-san",
+  "name": "Seed-san",
+  "blob": "ff4223f9b42c8f22be35dcf23abe477d93101300",
+  "size": 10917800,
+  "source": "https://raw.githubusercontent.com/vrm-c/vrm-specification/94e82dd346fa6cf0337c4421728640e5252dd38e/samples/Seed-san/vrm/Seed-san.vrm",
+  "creator": "VirtualCast, Inc.",
+  "license": "https://vrm.dev/licenses/1.0/",
+  "officialModel": "https://github.com/vrm-c/vrm-specification/blob/94e82dd346fa6cf0337c4421728640e5252dd38e/samples/Seed-san/README.md",
+  "collection": "VRM 原創角色",
+  "kind": "vrm-public",
+  "sourceSHA": "624d0d554bc205bbdc33e22a68a2c3c20edebb3e573011ead8878a65e5329b23",
+  "sha256": "ffdbb07f469e8e9586fb5d897527505d43cc333c8f6082613c083e310892efd6",
+  "bytes": 4764888,
+  "triangles": 19307,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "+Z",
+  "vrmVersion": 1,
+  "embedded": {
+    "allowAntisocialOrHateUsage": true,
+    "allowExcessivelySexualUsage": true,
+    "allowExcessivelyViolentUsage": true,
+    "allowPoliticalOrReligiousUsage": true,
+    "allowRedistribution": true,
+    "authors": [
+      "VirtualCast, Inc."
+    ],
+    "avatarPermission": "everyone",
+    "commercialUsage": "corporation",
+    "copyrightInformation": "VirtualCast, Inc.",
+    "creditNotation": "required",
+    "licenseUrl": "https://vrm.dev/licenses/1.0/",
+    "modification": "allowModificationRedistribution",
+    "name": "Seed-san",
+    "thumbnailImage": 14,
+    "version": "1"
+  },
+  "rightsEvidence": "Official source README and VRM Public License metadata; retain author and license; do not relicense CC0",
+  "reviewed": false
+}

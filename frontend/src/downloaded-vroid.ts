@@ -239,5 +239,35 @@ export const DOWNLOADED_VROID = [
     "label": "Hair Sample M",
     "series": "VRoid 新角色",
     "emoji": "✨"
+  },
+  {
+    "id": "vroid-sample-a",
+    "label": "Avatar Sample A",
+    "series": "VRoid 新角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "vroid-sample-b",
+    "label": "Avatar Sample B",
+    "series": "VRoid 新角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "vroid-sample-c",
+    "label": "Avatar Sample C",
+    "series": "VRoid 新角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "vrm-seed-san",
+    "label": "Seed-san",
+    "series": "VRM 原創角色",
+    "emoji": "✨"
+  },
+  {
+    "id": "vrm-twist-sample",
+    "label": "VRM Sample",
+    "series": "VRM 原創角色",
+    "emoji": "✨"
   }
 ]
