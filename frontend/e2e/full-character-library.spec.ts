@@ -3,7 +3,7 @@ import { createParty } from './helpers'
 test('search and choose skins from different series', async ({ browser }) => {
   const party = await createParty(browser, 2)
   try {
-    for (const [i, id] of ['pikachu', 'hello-kitty'].entries()) {
+    for (const [i, id] of ['pikachu', 'law'].entries()) {
       const page = party.players[i]
       await page.getByTestId('lobby-character-search').fill(id)
       await page.getByTestId('lobby-character-' + id).click({timeout:20000})
