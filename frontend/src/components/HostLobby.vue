@@ -56,6 +56,7 @@ onBeforeUnmount(() => {
 
 const update = (patch: Partial<Settings>) => socket.sendOrWarn('UPDATE_SETTINGS', patch as Record<string, unknown>)
 const start = (force = false) => socket.sendOrWarn('START_MATCH', { force, soloMobile: connected.value.length === 1 })
+const closeRoom = () => confirm('要關閉房間嗎？所有玩家都會離開。') && socket.leaveRoom()
 const kick = (id: string, name: string) => confirm(`要把「${name}」請出房間嗎？`) && socket.sendOrWarn('KICK_PLAYER', { playerId: id })
 const canStart = computed(
   () => connected.value.length >= 1 && (settings.value.selectionMode === 'random' || (settings.value.playlist?.length ?? 0) > 0),
@@ -68,50 +69,59 @@ const canStart = computed(
   <main class="relative h-[100dvh] overflow-hidden bg-[#201b3c]" data-testid="host-lobby">
     <div v-if="!practiceOpen" class="absolute inset-0"><CharacterScene class="h-full w-full" /></div>
 
-    <aside class="lobby-panel absolute right-3 top-3 z-10 flex max-h-[calc(100dvh-1.5rem)] w-[min(21rem,30vw)] flex-col gap-2.5 overflow-y-auto rounded-2xl border border-white/15 bg-[#1b1440]/85 p-3 shadow-2xl backdrop-blur-md" aria-label="房間與遊戲控制">
-      <button type="button" class="mx-auto block w-full max-w-[15rem]" data-testid="qr-toggle" aria-label="放大 QR 碼" title="點一下放大" @click="qrLarge=true">
-        <QRCodeDisplay :value="room.snapshot?.joinUrl ?? ''" :size="360" class="!block w-full !rounded-2xl !p-2 !shadow-none" />
-      </button>
-      <div class="flex items-center gap-2">
-        <div class="min-w-0 flex-1">
-          <div class="text-[11px] font-bold text-white/60">🎉 掃碼加入・房號</div>
-          <div data-testid="room-id" class="text-4xl font-black leading-none tracking-[0.18em] text-party-300">{{ room.roomId }}</div>
+    <aside class="lobby-panel absolute right-3 top-3 z-10 flex max-h-[calc(100dvh-1.5rem)] w-[min(21rem,30vw)] flex-col gap-2.5 overflow-y-auto rounded-2xl border-2 border-white/15 bg-[#1b1440]/88 p-3 shadow-2xl backdrop-blur-md" aria-label="房間與遊戲控制">
+      <!-- Join: big QR, code and link -->
+      <div class="flex items-stretch gap-2.5">
+        <button type="button" class="w-[min(9.5rem,13vw)] shrink-0" data-testid="qr-toggle" aria-label="放大 QR 碼" title="點一下放大" @click="qrLarge=true">
+          <QRCodeDisplay :value="room.snapshot?.joinUrl ?? ''" :size="360" class="!block w-full !rounded-xl !p-1.5 !shadow-none" />
+        </button>
+        <div class="flex min-w-0 flex-1 flex-col justify-between gap-1">
+          <div class="text-[11px] font-bold text-white/60">🎉 掃碼加入<br>房號</div>
+          <div data-testid="room-id" class="text-[2rem] font-black leading-none tracking-[0.12em] text-party-300">{{ room.roomId }}</div>
+          <button
+            data-testid="copy-join-url"
+            class="rounded-lg border border-white/20 px-2 py-1.5 text-xs font-bold transition"
+            :class="copied ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200' : 'bg-white/5 hover:bg-white/15'"
+            @click="copyJoinUrl"
+          >{{ copied ? '✅ 已複製' : '📋 複製連結' }}</button>
         </div>
-        <button
-          data-testid="copy-join-url"
-          class="shrink-0 rounded-lg border border-white/20 px-2 py-1.5 text-xs font-bold transition"
-          :class="copied ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200' : 'bg-white/5 hover:bg-white/15'"
-          @click="copyJoinUrl"
-        >{{ copied ? '✅ 已複製' : '📋 複製連結' }}</button>
       </div>
 
       <div class="flex items-baseline justify-between gap-2 text-sm">
         <h2 class="font-black">玩家 {{ room.players.length }} / 8</h2>
         <span class="truncate text-[11px] text-white/55">{{ connected.length === 0 ? '無玩家時可由主持人試玩' : connected.length === 1 ? '手機操作，另一位對手不操作' : '主持人不算玩家，請用手機操作' }}</span>
       </div>
-      <button data-testid="start-match" class="btn-primary py-2.5 text-lg" :disabled="!canStart || !allReady" @click="start(false)">
-        {{ connected.length === 0 ? '等待玩家加入' : !allReady ? '等大家按「準備」…' : connected.length === 1 ? '單人遊玩（手機操作）' : '開始派對！' }}
-      </button>
-      <button v-if="canStart && !allReady" data-testid="force-start" class="btn-ghost py-1.5 text-xs" @click="start(true)">不等了，直接開始</button>
-      <button v-if="connected.length === 0" data-testid="host-open-practice" class="btn-blue py-2 text-sm" @click="practiceOpen=true">單人試玩（主持人操作）</button>
 
-      <div class="rounded-xl bg-black/20 p-2">
+      <!-- Start row: secondary action left, start right -->
+      <div class="grid grid-cols-2 gap-2">
+        <button v-if="connected.length === 0" data-testid="host-open-practice" class="btn-blue px-2 py-2.5 text-sm" @click="practiceOpen=true">🧪 單人試玩</button>
+        <button v-else-if="canStart && !allReady" data-testid="force-start" class="btn-ghost px-2 py-2.5 text-sm" @click="start(true)">不等了，開始</button>
+        <button data-testid="start-match" class="btn-primary px-2 py-2.5 text-base" :class="connected.length === 0 || (canStart && !allReady) ? '' : 'col-span-2'" :disabled="!canStart || !allReady" @click="start(false)">
+          {{ connected.length === 0 ? '等待玩家…' : !allReady ? '等大家準備…' : connected.length === 1 ? '▶ 單人遊玩' : '▶ 開始派對！' }}
+        </button>
+      </div>
+
+      <div class="rounded-xl bg-black/25 p-2.5">
         <button type="button" class="flex w-full items-center justify-between text-sm font-black" data-testid="lobby-menu-toggle" :aria-expanded="menuOpen" @click="menuOpen=!menuOpen">
-          <span>🎮 遊戲選單</span><span class="text-white/50">{{ menuOpen ? '收起 ▲' : '展開 ▼' }}</span>
+          <span>🎮 遊戲選單</span><span class="text-xs text-white/50">{{ menuOpen ? '收起 ▲' : '展開 ▼' }}</span>
         </button>
         <div v-show="menuOpen" class="mt-2 flex flex-col gap-2">
-          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            <label class="flex items-center gap-1.5"><input type="checkbox" :checked="settings.practice" @change="update({ practice: !settings.practice })" />預設先試玩</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" :checked="settings.intro" @change="update({ intro: !settings.intro })" />玩法說明動畫</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" :checked="settings.requireNickname" @change="update({ requireNickname: !settings.requireNickname })" />要求取名</label>
+          <div class="grid grid-cols-3 gap-1 text-[11px]">
+            <label class="flex items-center gap-1"><input type="checkbox" :checked="settings.practice" @change="update({ practice: !settings.practice })" />先試玩</label>
+            <label class="flex items-center gap-1"><input type="checkbox" :checked="settings.intro" @change="update({ intro: !settings.intro })" />說明動畫</label>
+            <label class="flex items-center gap-1"><input type="checkbox" :checked="settings.requireNickname" @change="update({ requireNickname: !settings.requireNickname })" />要求取名</label>
           </div>
           <GamePicker class="compact-picker" :settings="settings" :player-count="connected.length" @update="update" />
         </div>
       </div>
-      <button class="btn-ghost py-1.5 text-xs" @click="socket.leaveRoom()">關閉房間</button>
     </aside>
 
-    <div class="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-min(21rem,30vw)-2.25rem)] gap-2 overflow-x-auto pb-1" data-testid="lobby-players" aria-label="玩家資訊">
+    <!-- Leave: a door in the bottom-left corner, outside the panel -->
+    <button type="button" class="door-btn absolute bottom-3 left-3 z-10" data-testid="close-room" title="關閉房間" aria-label="關閉房間" @click="closeRoom">
+      <span class="text-2xl leading-none" aria-hidden="true">🚪</span><span class="text-[11px] font-black">離開</span>
+    </button>
+
+    <div class="absolute bottom-3 left-[5.25rem] z-10 flex max-w-[calc(100%-min(21rem,30vw)-6.5rem)] gap-2 overflow-x-auto pb-1" data-testid="lobby-players" aria-label="玩家資訊">
       <div v-for="p in room.players" :key="p.id" class="flex shrink-0 items-center gap-2 rounded-2xl border border-white/10 bg-[#1b1440]/80 py-1.5 pl-1.5 pr-2 backdrop-blur">
         <PlayerChip :player="p" show-ready />
         <button class="shrink-0 rounded-full bg-white/10 px-2 py-1 text-xs text-rose-200" @click="kick(p.id, p.name)">踢除</button>
@@ -135,5 +145,16 @@ const canStart = computed(
 
 <style scoped>
 .lobby-panel { scrollbar-width: thin; }
-.compact-picker :deep(button) { min-height: 0; }
+.lobby-panel > * { flex-shrink: 0; }
+.compact-picker :deep([data-testid="open-gallery"]) { padding-block: .6rem; font-size: 1rem; }
+.compact-picker :deep(.rounded-2xl) { padding: .55rem .7rem; }
+.door-btn {
+  display: grid; place-items: center; width: 4.25rem; height: 4.75rem; padding-top: .2rem;
+  border: 2px solid #120b2e; border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #8a5a2b, #5e3a17); color: #fff3dc;
+  box-shadow: 0 5px 0 #3a230d, 0 9px 16px rgba(0,0,0,.4); transition: transform .08s, box-shadow .08s, filter .15s;
+}
+.door-btn:hover { filter: brightness(1.1); }
+.door-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #3a230d; }
+.door-btn:focus-visible { outline: 3px solid #fff3b0; outline-offset: 3px; }
 </style>
