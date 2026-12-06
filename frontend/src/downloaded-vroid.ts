@@ -269,5 +269,65 @@ export const DOWNLOADED_VROID = [
     "label": "VRM Sample",
     "series": "VRM 原創角色",
     "emoji": "✨"
+  },
+  {
+    "id": "broadside-66",
+    "label": "Aleran",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-100",
+    "label": "Activity",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-243",
+    "label": "Adagio",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-480",
+    "label": "Barkley",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-632",
+    "label": "Boyd",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-830",
+    "label": "Alizia",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1149",
+    "label": "Spark",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1158",
+    "label": "Reya",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1388",
+    "label": "Nicol",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "broadside-1444",
+    "label": "Feiddy",
+    "series": "Broadside 原創動漫",
+    "emoji": "✨"
   }
 ]

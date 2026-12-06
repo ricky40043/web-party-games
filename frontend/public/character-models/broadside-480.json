@@ -1,0 +1,41 @@
+{
+  "id": "broadside-480",
+  "name": "Barkley",
+  "number": 480,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "archive": "Free-Anime-VRChat-Avatars-Pink-Hair-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "aa48e85bcbf51721a2e7fa45bb0bdcf20948021493ddc27a920e9e25f84d7518",
+  "member": "vrm/Barkley-Broadside-480.vrm",
+  "size": 5209960,
+  "sourceSHA256": "41353c0dc0d9de1471b2e92156e48482ec99e3e07c5403f9a668e31f3c1e9ae6",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-pink-hair",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 原創動漫",
+  "sourceSHA": "41353c0dc0d9de1471b2e92156e48482ec99e3e07c5403f9a668e31f3c1e9ae6",
+  "sha256": "9c3facb12bd760a1b2521419e0860f29c32065f0c4282193768e1195a0c37023",
+  "bytes": 2661520,
+  "triangles": 6000,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Barkley #480 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}
