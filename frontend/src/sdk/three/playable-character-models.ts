@@ -175,6 +175,31 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "vroid-cis-yumeka.glb",
     "front": "-Z",
     "portrait": "vroid-cis-yumeka.webp"
+  },
+  "vroid-cis-meimi": {
+    "file": "vroid-cis-meimi.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-meimi.webp"
+  },
+  "vroid-cis-yuyu": {
+    "file": "vroid-cis-yuyu.glb",
+    "front": "-Z",
+    "portrait": "vroid-cis-yuyu.webp"
+  },
+  "vroid-fumiriya": {
+    "file": "vroid-fumiriya.glb",
+    "front": "-Z",
+    "portrait": "vroid-fumiriya.webp"
+  },
+  "vroid-hair-female": {
+    "file": "vroid-hair-female.glb",
+    "front": "-Z",
+    "portrait": "vroid-hair-female.webp"
+  },
+  "vroid-hair-male": {
+    "file": "vroid-hair-male.glb",
+    "front": "-Z",
+    "portrait": "vroid-hair-male.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}

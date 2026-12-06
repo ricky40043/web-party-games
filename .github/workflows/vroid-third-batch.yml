@@ -1,0 +1,85 @@
+name: Import third batch of actual anime GLBs
+on:
+  push:
+    branches: [assets/vroid-third-batch]
+permissions:
+  contents: write
+concurrency:
+  group: vroid-third-batch
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.ref == 'refs/heads/assets/vroid-third-batch' && !contains(github.event.head_commit.message, '[audit-only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - name: Download pinned anime assets and convert with rights/rig/size gates
+        run: node scripts/vroid-third-batch.mjs
+      - run: node scripts/vroid-third-batch-assemble.mjs && gofmt -w backend/internal/room/room.go backend/internal/room/room_test.go
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Render actual models and reject failed or duplicate renders
+        run: node scripts/render-vroid-third-batch.mjs
+        working-directory: frontend
+      - name: Reassemble only successful renders and validate all retained assets
+        run: |
+          node scripts/vroid-third-batch-assemble.mjs
+          gofmt -w backend/internal/room/room.go backend/internal/room/room_test.go
+          cp artifacts/vroid-third-batch/report.json docs/vroid-third-batch-report.json
+          cp artifacts/vroid-third-batch/render-report.json docs/vroid-third-batch-render-report.json
+          node scripts/audit-vroid-first-batch.mjs
+          node scripts/audit-vroid-next-thirty.mjs
+          node scripts/audit-vroid-third-batch.mjs
+      - run: go test ./internal/room
+        working-directory: backend
+      - run: npm run test && npm run build
+        working-directory: frontend
+      - name: Commit actual GLBs, rendered portraits, frontend and backend roster to candidate branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/character-models frontend/src/downloaded-vroid.ts frontend/src/players.ts frontend/src/sdk/three/playable-character-models.ts frontend/src/sdk/character-portraits.test.ts frontend/src/sdk/three/characters.test.ts backend/internal/room/room.go backend/internal/room/room_test.go docs/vroid-third-batch-report.json docs/vroid-third-batch-render-report.json
+          git commit -m "assets: add successfully rendered original anime characters and matching game roster"
+          git push origin HEAD:refs/heads/assets/vroid-third-batch
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/vroid-third-batch-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/vroid-third-batch-server.log
+          exit 1
+      - name: Sample new characters through actual phone preview and host arrival
+        working-directory: frontend
+        run: |
+          export CHARACTERS=$(node -p "require('../docs/vroid-third-batch-report.json').accepted.slice(0,5).map(x=>x.id).join(',')")
+          npx playwright test e2e/anime-series-models.spec.ts
+        env:
+          BASE: http://localhost:8082
+      - name: New candidates in actual gameplay
+        working-directory: frontend
+        run: npx playwright test e2e/vroid-third-batch-gameplay.spec.ts
+        env:
+          BASE: http://localhost:8082
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vroid-third-batch-evidence
+          path: |
+            artifacts/vroid-third-batch/report.json
+            artifacts/vroid-third-batch/render-report.json
+            frontend/test-results/
+            docs/vroid-third-batch-report.json
+            docs/vroid-third-batch-render-report.json
+            frontend/public/character-models/vroid-cis-*.webp
+            frontend/public/character-models/vroid-fumiriya.webp
+            frontend/public/character-models/vroid-hair-*.webp
+            frontend/public/character-models/vroid-sample-*.webp
+          if-no-files-found: warn

@@ -1,0 +1,19 @@
+import {expect,test} from '@playwright/test'
+import {createParty,startWithPlaylist} from './helpers'
+import {DOWNLOADED_VROID} from '../src/downloaded-vroid'
+const ids=DOWNLOADED_VROID.slice(35).map(c=>c.id)
+for(const [i,gameId] of ['001-mash-sprint','005-hammer-nails','295-waterway-scooters'].entries()){
+ test('new downloaded characters in '+gameId,async({browser},info)=>{
+  expect(ids.length).toBeGreaterThan(0)
+  const pair=[ids[i*2%ids.length],ids[(i*2+1)%ids.length]]
+  const party=await createParty(browser,2,{width:1280,height:720},host=>host.addInitScript(()=>{(globalThis as typeof globalThis & {__partyCharacterAudit?:boolean}).__partyCharacterAudit=true}),pair)
+  try{
+   const {host}=party;await startWithPlaylist(party,[gameId]);await host.getByTestId('begin-round').click()
+   await expect(host.getByTestId('countdown')).toBeHidden({timeout:25000})
+   const canvas=host.getByTestId('game-layer').locator('canvas[data-render-engine="webgl"][data-party-character-audit]').first()
+   await expect(canvas).toBeVisible()
+   await expect.poll(async()=>JSON.parse(await canvas.getAttribute('data-party-character-audit')??'[]').filter((x:{quality:string})=>x.quality==='glb').map((x:{character:string})=>x.character).sort(),{timeout:30000}).toEqual([...pair].sort())
+   await host.screenshot({path:info.outputPath('gameplay.png')})
+  }finally{await Promise.allSettled(party.contexts.map(c=>c.close()))}
+ })
+}

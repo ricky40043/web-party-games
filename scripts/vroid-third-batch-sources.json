@@ -1,0 +1,90 @@
+[
+  {
+    "id": "vroid-cis-meimi",
+    "name": "Meimi",
+    "blob": "5f22271d6af2f03767ff6715d7c5089e687ed881",
+    "size": 18659252,
+    "source": "https://raw.githubusercontent.com/iamenahs/xlunar-ai-avatar/5e368bfff897d73090519f9f696c631a52d77397/public/models/Meimi.vrm",
+    "creator": "キャラクター紹介サイト管理人",
+    "license": "https://sites.google.com/view/character-introduction-site/%E5%85%AC%E9%96%8B%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E5%88%A9%E7%94%A8%E6%9D%A1%E4%BB%B6",
+    "collection": "VRoid 原創動漫",
+    "kind": "cis"
+  },
+  {
+    "id": "vroid-cis-yuyu",
+    "name": "Yuyu",
+    "blob": "845254579af8aea0fcd3651ffdc3d0ecaa13494b",
+    "size": 17889960,
+    "source": "https://raw.githubusercontent.com/iamenahs/xlunar-ai-avatar/5e368bfff897d73090519f9f696c631a52d77397/public/models/Yuyu.vrm",
+    "creator": "キャラクター紹介サイト管理人",
+    "license": "https://sites.google.com/view/character-introduction-site/%E5%85%AC%E9%96%8B%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E5%88%A9%E7%94%A8%E6%9D%A1%E4%BB%B6",
+    "collection": "VRoid 原創動漫",
+    "kind": "cis"
+  },
+  {
+    "id": "vroid-fumiriya",
+    "name": "桜田史弥",
+    "blob": "99839f8daf465bab05ac0ca7959373468bb9ce35",
+    "size": 19342280,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sakurada_Fumiriya.vrm",
+    "creator": "pixiv / VRoid",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+    "collection": "VRoid 新角色",
+    "kind": "cc0"
+  },
+  {
+    "id": "vroid-hair-female",
+    "name": "Hair Sample F",
+    "blob": "0e5235f9a7972fbcbceb74960479b208c27a8707",
+    "size": 17518216,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/HairSample_Female.vrm",
+    "creator": "pixiv / VRoid",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+    "collection": "VRoid 新角色",
+    "kind": "cc0"
+  },
+  {
+    "id": "vroid-hair-male",
+    "name": "Hair Sample M",
+    "blob": "46e8c583ce5df3b8ee167141b59ba3ad583a2687",
+    "size": 18481892,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/HairSample_Male.vrm",
+    "creator": "pixiv / VRoid",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+    "collection": "VRoid 新角色",
+    "kind": "cc0"
+  },
+  {
+    "id": "vroid-sample-a",
+    "name": "Avatar Sample A",
+    "blob": "3c1266141851452f51d473cbb12caceb3ce02025",
+    "size": 15096320,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/AvatarSample_A.vrm",
+    "creator": "pixiv / VRoid Project",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402394424089",
+    "collection": "VRoid 新角色",
+    "kind": "official-preset"
+  },
+  {
+    "id": "vroid-sample-b",
+    "name": "Avatar Sample B",
+    "blob": "2e191bf8dd62b820dc1c8e7beccdf72960109cc7",
+    "size": 15433736,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/AvatarSample_B.vrm",
+    "creator": "pixiv / VRoid Project",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402394424089",
+    "collection": "VRoid 新角色",
+    "kind": "official-preset"
+  },
+  {
+    "id": "vroid-sample-c",
+    "name": "Avatar Sample C",
+    "blob": "645b9e26c76586d72850cd5fdb5da4ceeb4e018b",
+    "size": 13132268,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/AvatarSample_C.vrm",
+    "creator": "pixiv / VRoid Project",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402394424089",
+    "collection": "VRoid 新角色",
+    "kind": "official-preset"
+  }
+]

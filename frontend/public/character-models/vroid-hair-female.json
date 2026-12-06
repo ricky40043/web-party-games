@@ -1,0 +1,35 @@
+{
+  "id": "vroid-hair-female",
+  "name": "Hair Sample F",
+  "blob": "0e5235f9a7972fbcbceb74960479b208c27a8707",
+  "size": 17518216,
+  "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/HairSample_Female.vrm",
+  "creator": "pixiv / VRoid",
+  "license": "https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+  "collection": "VRoid 新角色",
+  "kind": "cc0",
+  "sourceSHA": "adfd242317aaabc773f31f7fff7b013979fbb5baa47e97427a78913d9cb4e979",
+  "sha256": "3a079b6453dd2876811547cb0708d56700cb3974e4f6fbef90d5481658b93f3f",
+  "bytes": 4540088,
+  "triangles": 14783,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "",
+    "title": "HairSample_Female",
+    "licenseName": "CC0"
+  },
+  "reviewed": false
+}
