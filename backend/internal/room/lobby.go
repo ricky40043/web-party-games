@@ -20,6 +20,7 @@ type LobbyPose struct {
 	Slot        int     `json:"slot"`
 	EntryAt     int64   `json:"entryAt"`
 	EntryEnd    int64   `json:"entryEnd"`
+	AppearanceVersion uint64 `json:"appearanceVersion"`
 	MoveUntil   int64   `json:"moveUntil"`
 	Action      string  `json:"action"`
 	ActionUntil int64   `json:"actionUntil"`

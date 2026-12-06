@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { COLORS } from '@/players'
 import CharacterPicker from './CharacterPicker.vue'
 import { useRoomStore } from '@/stores/room'
@@ -15,7 +15,33 @@ const newName = ref('')
 const takenColors = computed(() => new Set(room.players.filter((p) => p.id !== room.playerId).map((p) => p.color)))
 
 const setColor = (color: string) => socket.sendOrWarn('SET_APPEARANCE', { color })
-const setCharacter = (character: string) => socket.sendOrWarn('SET_APPEARANCE', { character })
+const changing = ref(false)
+const changeNotice = ref('')
+let changeTimer: ReturnType<typeof setTimeout> | undefined
+let requestedVersion = 0
+function clearChange(message = '') {
+  clearTimeout(changeTimer)
+  changing.value = false
+  changeNotice.value = message
+}
+function setCharacter(character: string) {
+  if (!me.value || !socket.isConnected || changing.value || character === me.value.character) return
+  requestedVersion = room.lobby.poses[room.playerId]?.appearanceVersion ?? 0
+  if (!socket.send('SET_APPEARANCE', { character, appearanceVersion: requestedVersion })) {
+    clearChange('連線中斷，未送出換角。')
+    return
+  }
+  changing.value = true
+  changeNotice.value = '等候伺服器確認換角…'
+  changeTimer = setTimeout(() => clearChange('尚未收到換角確認，請核對目前角色再試。'), 5000)
+}
+watch(() => room.lobby.poses[room.playerId]?.appearanceVersion, version => {
+  if (changing.value && version !== undefined && version > requestedVersion) clearChange()
+})
+watch(() => socket.isConnected, connected => {
+  if (!connected && changing.value) clearChange('連線中斷，重連後顯示伺服器確認的角色。')
+})
+onBeforeUnmount(() => clearTimeout(changeTimer))
 const toggleReady = () => socket.sendOrWarn('SET_READY', { ready: !me.value?.ready })
 function rename() {
   if (newName.value.trim()) socket.sendOrWarn('RENAME_PLAYER', { name: newName.value.trim() })
@@ -54,7 +80,8 @@ function rename() {
       </section>
 
       <section class="card flex flex-col gap-3 p-4">
-        <CharacterPicker :model-value="me.character" test-prefix="lobby-character" @update:model-value="setCharacter" />
+        <CharacterPicker :model-value="me.character" test-prefix="lobby-character" lobby-swap :disabled="!socket.isConnected || changing" @update:model-value="setCharacter" />
+        <p v-if="changeNotice" role="status" class="text-xs text-white/75">{{ changeNotice }}</p>
       </section>
 
       <button

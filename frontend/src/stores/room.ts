@@ -5,7 +5,7 @@ import type { ControllerState, RosterPlayer } from '@/sdk/types'
 
 export interface LobbyPose {
   x: number; z: number; facing: number; slot: number
-  entryAt: number; entryEnd: number; moveUntil: number
+  entryAt: number; entryEnd: number; moveUntil: number; appearanceVersion?: number
   action: string; actionUntil: number; hitUntil: number
 }
 export interface LobbyState { revision: number; poses: Record<string, LobbyPose> }
@@ -98,6 +98,19 @@ export const useRoomStore = defineStore('room', () => {
   const lastResult = ref<RoundResultView | null>(null)
   const lobby = ref<LobbyState>({ revision: -1, poses: {} })
   const resumedPlayer = ref('')
+  const lobbyReplayEpoch = ref(0)
+  const seenLobbyEntries = new Map<string, number>()
+  function claimLobbyEntry(id: string, at: number) {
+    if (!at || at <= (seenLobbyEntries.get(id) ?? 0)) return false
+    seenLobbyEntries.set(id, at)
+    return true
+  }
+  function suppressLobbyReplay() {
+    for (const [id, q] of Object.entries(lobby.value.poses)) {
+      seenLobbyEntries.set(id, Math.max(q.entryAt, seenLobbyEntries.get(id) ?? 0))
+    }
+    lobbyReplayEpoch.value++
+  }
   const controllerState = ref<ControllerState>({})
   const controllerRoundId = ref('')
 
@@ -119,7 +132,8 @@ export const useRoomStore = defineStore('room', () => {
       s.match.standings = s.match.standings ?? []
       s.match.playlist = s.match.playlist ?? []
     }
-    if (roomId.value !== s.roomId) { lobby.value = { revision: -1, poses: {} }; resumedPlayer.value = '' }
+    if (roomId.value === s.roomId && s.status === 'lobby' && status.value === 'lobby' && s.lobby && s.lobby.revision < lobby.value.revision) return
+    if (roomId.value !== s.roomId) { lobby.value = { revision: -1, poses: {} }; resumedPlayer.value = ''; seenLobbyEntries.clear(); lobbyReplayEpoch.value++ }
     snapshot.value = s
     roomId.value = s.roomId
     if (s.lobby) applyLobby(s.roomId, s.lobby)
@@ -173,6 +187,8 @@ export const useRoomStore = defineStore('room', () => {
     snapshot.value = null
     lobby.value = { revision: -1, poses: {} }
     resumedPlayer.value = ''
+    seenLobbyEntries.clear()
+    lobbyReplayEpoch.value++
     lastResult.value = null
     controllerState.value = {}
     controllerRoundId.value = ''
@@ -195,6 +211,9 @@ export const useRoomStore = defineStore('room', () => {
     applySnapshot,
     lobby,
     resumedPlayer,
+    lobbyReplayEpoch,
+    claimLobbyEntry,
+    suppressLobbyReplay,
     applyLobby,
     applyControllerState,
     roster,

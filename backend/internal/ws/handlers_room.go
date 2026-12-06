@@ -271,6 +271,7 @@ func (c *Client) handleSetAppearance(raw json.RawMessage) {
 	var req struct {
 		Color     string `json:"color"`
 		Character string `json:"character"`
+		AppearanceVersion *uint64 `json:"appearanceVersion"`
 	}
 	if err := decode(raw, &req); err != nil {
 		c.sendError("BAD_PAYLOAD", "參數格式錯誤")
@@ -285,7 +286,7 @@ func (c *Client) handleSetAppearance(raw json.RawMessage) {
 		c.sendError("NOT_PLAYER", "房主沒有角色")
 		return
 	}
-	if err := r.SetAppearance(p.ID, req.Color, req.Character); err != nil {
+	if err := r.ConfirmLobbyAppearance(p.ID, req.Color, req.Character, req.AppearanceVersion, c.hub.now()); err != nil {
 		r.Unlock()
 		c.fail(err)
 		return
