@@ -3,7 +3,7 @@ import fs from 'node:fs'
 
 // Real-flow acceptance for reviewed GLB characters (emulated phones only; not a real device).
 // CHARACTERS=luffy,goku npx playwright test e2e/anime-series-models.spec.ts
-const ids = (process.env.CHARACTERS ?? 'luffy').split(',').filter(Boolean)
+const ids = (process.env.CHARACTERS ?? 'naruto').split(',').filter(Boolean)
 const out = 'test-results/anime-series-models'
 
 test('phone pick → preview GLB → tap wave → confirm → host vortex arrival', async ({ browser }) => {

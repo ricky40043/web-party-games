@@ -129,8 +129,17 @@ function onScanned(roomCode: string) {
   font-size: .9rem; font-weight: 900; letter-spacing: .03em; line-height: 1.25; text-align: center;
   box-shadow: 0 5px 0 var(--edge), 0 9px 16px rgba(0,0,0,.35);
   transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
-  background-image: linear-gradient(115deg, transparent 0 30%, rgba(255,255,255,.28) 30% 37%, transparent 37%), linear-gradient(180deg, var(--top), var(--base));
+  background-image: linear-gradient(180deg, var(--top), var(--base));
+  overflow: hidden;
 }
+.home-action::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.5) 50%, transparent 62%);
+  transform: translateX(-130%); animation: home-glint 4.5s ease-in-out infinite;
+}
+.home-action:disabled::after { animation: none; opacity: 0; }
+@keyframes home-glint { 0%, 72% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+@media (prefers-reduced-motion: reduce) { .home-action::after { animation: none; opacity: 0; } }
 .home-action:hover:not(:disabled) { filter: brightness(1.08); }
 .home-action:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge), 0 3px 8px rgba(0,0,0,.3); }
 .home-action-primary { --top: #ffe27a; --base: #ffb81f; --edge: #a35d00; color: #2a1600; }

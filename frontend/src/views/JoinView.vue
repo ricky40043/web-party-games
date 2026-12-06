@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isSelectableCharacter, randomSelectableCharacter } from '@/players'
+import { CHARACTERS, characterGroup, isSelectableCharacter, randomSelectableCharacter } from '@/players'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import CharacterPicker from '@/components/CharacterPicker.vue'
@@ -8,19 +8,27 @@ import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
 
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
+const CharacterScene = defineAsyncComponent(() => import('@/components/CharacterScene.vue'))
 
 const props = defineProps<{ roomId?: string }>()
 const socket = useSocketStore()
 const code = ref(sanitizeRoomCode(props.roomId ?? ''))
 const name = ref('')
-const character = ref('')
+// Start with a random 3D character so the phone shows a model immediately.
+const character = ref(randomSelectableCharacter())
+const pickerOpen = ref(false)
+function reroll() {
+  let next = randomSelectableCharacter()
+  for (let i = 0; i < 4 && next === character.value; i++) next = randomSelectableCharacter()
+  character.value = next
+}
 const nameInput = ref<HTMLInputElement | null>(null)
 const needName = ref(false)
 const joining = ref(false)
 const absorbing = ref(false)
 const queuedJoin = ref(false)
 function selectionChanged(id: string) {
-  character.value = id
+  character.value = id || randomSelectableCharacter()
   if (queuedJoin.value) {
     queuedJoin.value = false
     absorbing.value = false
@@ -74,12 +82,25 @@ function onScanned(roomCode: string) {
       <RouterLink to="/" class="self-start rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white/80 active:scale-95">‹ 首頁</RouterLink>
 
       <div class="flex flex-1 flex-col gap-3 py-3 sm:gap-6 sm:py-6">
-        <header class="text-center">
-          <h1 class="bg-gradient-to-r from-party-300 via-pink-300 to-sky2-400 bg-clip-text text-2xl font-black text-transparent sm:text-4xl">🎮 加入派對</h1>
-          <p class="mt-1 text-xs text-white/70">輸入房號，開啟 3D 選角並確認即可加入</p>
+        <header class="join-heading text-center">
+          <span class="join-kicker">JOIN THE PARTY</span>
+          <h1>加入派對</h1>
         </header>
 
-        <section class="flex flex-col gap-3 rounded-[1.5rem] border border-white/15 bg-white/10 p-3 shadow-xl backdrop-blur sm:gap-5 sm:p-6">
+        <!-- Hero: the currently chosen character, shown in 3D straight away -->
+        <section class="card !p-2" data-testid="join-hero" :data-character="character">
+          <div class="relative">
+            <CharacterScene v-if="!pickerOpen" :key="character" :preview="character" class="h-[min(42vh,20rem)] w-full rounded-[10px]" />
+            <div v-else class="h-[min(42vh,20rem)] w-full rounded-[10px] bg-[#201b3c]" />
+            <div class="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
+              <span class="join-series">{{ characterGroup(character) }}</span>
+              <span class="join-name" data-testid="join-hero-name">{{ CHARACTERS[character]?.label }}</span>
+            </div>
+            <button type="button" class="btn-ghost absolute right-2 top-2 !px-3 !py-1.5 text-sm" data-testid="join-reroll" @click="reroll">🎲 換一隻</button>
+          </div>
+        </section>
+
+        <section class="card flex flex-col gap-3 !p-3 sm:gap-5 sm:!p-6">
           <p v-if="badLink" class="rounded-2xl bg-amber-400/20 px-4 py-2.5 text-center text-sm font-bold text-amber-200">這個連結的房號不正確，請重新輸入 4 碼房號</p>
           <div>
             <label class="mb-2 block text-center text-sm font-bold text-white/70">房號</label>
@@ -98,7 +119,7 @@ function onScanned(roomCode: string) {
               @keyup.enter="join"
             />
           </div>
-          <CharacterPicker :model-value="character" allow-random test-prefix="join-character" @update:model-value="selectionChanged" @transition="transitionChanged" :can-queue-join="canJoin" :join-queued="queuedJoin" auto-join-on-confirm @confirm-intent="confirmIntent" @queue-join="join" />
+          <CharacterPicker :model-value="character" @preview-open="pickerOpen = $event" allow-random test-prefix="join-character" @update:model-value="selectionChanged" @transition="transitionChanged" :can-queue-join="canJoin" :join-queued="queuedJoin" auto-join-on-confirm @confirm-intent="confirmIntent" @queue-join="join" />
           <p class="text-center text-xs text-white/60">可以和其他玩家選相同角色，加入後也能在大廳更換。</p>
           <p v-if="errorText" class="rounded-2xl bg-rose-500/20 px-4 py-2.5 text-center text-sm font-bold text-rose-200" data-testid="join-error">{{ errorText }}</p>
           <button data-testid="join-btn" class="btn-primary py-4 text-xl" :disabled="!canJoin" @click="join">
@@ -115,3 +136,21 @@ function onScanned(roomCode: string) {
     <QrScanner v-if="scanning" @code="onScanned" @close="scanning = false" />
   </div>
 </template>
+
+<style scoped>
+.join-kicker {
+  display: inline-block; transform: rotate(-3deg);
+  border: 2px solid #120b2e; border-radius: 6px; background: #4cc9f0; color: #062033;
+  padding: .05rem .5rem; font-size: .62rem; font-weight: 900; letter-spacing: .22em; box-shadow: 3px 3px 0 #120b2e;
+}
+.join-heading h1 {
+  margin-top: .35rem; font-size: clamp(1.8rem, 8vw, 2.4rem); font-weight: 900; line-height: 1.05;
+  color: #ffd25e; -webkit-text-stroke: 2px #120b2e; paint-order: stroke fill;
+  text-shadow: 0 3px 0 #a35d00, 0 6px 0 #120b2e, 0 10px 18px rgba(0,0,0,.45);
+}
+.join-series {
+  border: 2px solid #120b2e; border-radius: 5px; background: #ffc12e; color: #2a1600;
+  padding: 0 .35rem; font-size: .65rem; font-weight: 900; box-shadow: 2px 2px 0 #120b2e; transform: rotate(-2deg);
+}
+.join-name { font-size: 1.35rem; font-weight: 900; color: #fff; -webkit-text-stroke: 1.5px #120b2e; paint-order: stroke fill; text-shadow: 0 3px 0 #120b2e; }
+</style>

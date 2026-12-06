@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{ modelValue: string; allowRandom?: boole
   allowRandom: false,
   testPrefix: 'character',
 })
-const emit = defineEmits<{ 'update:modelValue': [value: string]; transition: [active: boolean]; 'queue-join': []; 'confirm-intent': [] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string]; transition: [active: boolean]; 'queue-join': []; 'confirm-intent': []; 'preview-open': [open: boolean] }>()
 const PORTAL_MS = 2000
 const absorbing = ref(false)
 const previewScene = ref<{ capturePortalImage: (id: string) => string; isPreviewReady: (id: string) => boolean } | null>(null)
@@ -51,7 +51,7 @@ async function openPreview(ids: string[], start: string, event: MouseEvent) {
   index.value = position
   sequence.value = ids
   await nextTick()
-  if (dialog.value && !dialog.value.open) dialog.value.showModal()
+  if (dialog.value && !dialog.value.open) { dialog.value.showModal(); emit('preview-open', true) }
   title.value?.focus()
 }
 function openMainPreview(event: MouseEvent) {
@@ -71,6 +71,7 @@ function advance(step: number) {
   if (!preparing.value && !absorbing.value && count > 1) index.value = (index.value + step + count) % count
 }
 async function closePreview() {
+  emit('preview-open', false)
   clearTimeout(timer)
   attempt++
   portalVideo.value?.pause()

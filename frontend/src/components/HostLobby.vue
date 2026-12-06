@@ -68,21 +68,21 @@ const canStart = computed(
   <main class="relative h-[100dvh] overflow-hidden bg-[#201b3c]" data-testid="host-lobby">
     <div v-if="!practiceOpen" class="absolute inset-0"><CharacterScene class="h-full w-full" /></div>
 
-    <aside class="lobby-panel absolute right-3 top-3 z-10 flex max-h-[calc(100dvh-1.5rem)] w-[min(20rem,32vw)] flex-col gap-2.5 overflow-y-auto rounded-2xl border border-white/15 bg-[#1b1440]/85 p-3 shadow-2xl backdrop-blur-md" aria-label="房間與遊戲控制">
-      <div class="flex items-center gap-3">
-        <button type="button" class="w-24 shrink-0" data-testid="qr-toggle" aria-label="放大 QR 碼" title="點一下放大" @click="qrLarge=true">
-          <QRCodeDisplay :value="room.snapshot?.joinUrl ?? ''" :size="220" class="!block w-24 !rounded-xl !p-1 !shadow-none" />
-        </button>
+    <aside class="lobby-panel absolute right-3 top-3 z-10 flex max-h-[calc(100dvh-1.5rem)] w-[min(21rem,30vw)] flex-col gap-2.5 overflow-y-auto rounded-2xl border border-white/15 bg-[#1b1440]/85 p-3 shadow-2xl backdrop-blur-md" aria-label="房間與遊戲控制">
+      <button type="button" class="mx-auto block w-full max-w-[15rem]" data-testid="qr-toggle" aria-label="放大 QR 碼" title="點一下放大" @click="qrLarge=true">
+        <QRCodeDisplay :value="room.snapshot?.joinUrl ?? ''" :size="360" class="!block w-full !rounded-2xl !p-2 !shadow-none" />
+      </button>
+      <div class="flex items-center gap-2">
         <div class="min-w-0 flex-1">
           <div class="text-[11px] font-bold text-white/60">🎉 掃碼加入・房號</div>
-          <div data-testid="room-id" class="text-3xl font-black tracking-[0.18em] text-party-300">{{ room.roomId }}</div>
-          <button
-            data-testid="copy-join-url"
-            class="mt-1 w-full rounded-lg border border-white/20 px-2 py-1 text-xs font-bold transition"
-            :class="copied ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200' : 'bg-white/5 hover:bg-white/15'"
-            @click="copyJoinUrl"
-          >{{ copied ? '✅ 已複製' : '📋 複製加入連結' }}</button>
+          <div data-testid="room-id" class="text-4xl font-black leading-none tracking-[0.18em] text-party-300">{{ room.roomId }}</div>
         </div>
+        <button
+          data-testid="copy-join-url"
+          class="shrink-0 rounded-lg border border-white/20 px-2 py-1.5 text-xs font-bold transition"
+          :class="copied ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200' : 'bg-white/5 hover:bg-white/15'"
+          @click="copyJoinUrl"
+        >{{ copied ? '✅ 已複製' : '📋 複製連結' }}</button>
       </div>
 
       <div class="flex items-baseline justify-between gap-2 text-sm">
@@ -111,7 +111,7 @@ const canStart = computed(
       <button class="btn-ghost py-1.5 text-xs" @click="socket.leaveRoom()">關閉房間</button>
     </aside>
 
-    <div class="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-min(20rem,32vw)-2.25rem)] gap-2 overflow-x-auto pb-1" data-testid="lobby-players" aria-label="玩家資訊">
+    <div class="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-min(21rem,30vw)-2.25rem)] gap-2 overflow-x-auto pb-1" data-testid="lobby-players" aria-label="玩家資訊">
       <div v-for="p in room.players" :key="p.id" class="flex shrink-0 items-center gap-2 rounded-2xl border border-white/10 bg-[#1b1440]/80 py-1.5 pl-1.5 pr-2 backdrop-blur">
         <PlayerChip :player="p" show-ready />
         <button class="shrink-0 rounded-full bg-white/10 px-2 py-1 text-xs text-rose-200" @click="kick(p.id, p.name)">踢除</button>
