@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
+import { hasPlayableModel } from '@/sdk/three/character-model'
 import { CHARACTERS, characterEmoji, colorHex } from '@/players'
 import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
 import { serverClock } from '@/sdk/clock'
@@ -15,18 +16,37 @@ const mount=ref<HTMLElement|null>(null), fallback=ref(false), cached=ref(''), re
 const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
 const media=typeof window==='undefined'?null:window.matchMedia('(prefers-reduced-motion: reduce)')
 let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:THREE.PerspectiveCamera|undefined
-let renderedPreviewId = ''
+const renderedPreviewId = ref('')
 let previewPedestal: THREE.Mesh | undefined
 let observer:ResizeObserver|undefined, frame=0, previous=0, portraitCaptured=false
 const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, WAVE_MS=1000, DRAG_THRESHOLD=7
 const previewAngle=ref(0), previewAnimation=ref<'idle'|'wave'>('idle')
-const canAnimatePreview=computed(()=>!!props.preview&&!fallback.value&&!reduce.value)
+const canAnimatePreview=computed(()=>!!props.preview&&previewCanvasVisible.value&&!reduce.value)
 let previewPhase=0, angle=0, waveUntil=0, idleAfter=0, nextAngleReport=0
 let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:number;dragged:boolean}|undefined
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
 type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean}
 const actors=new Map<string,Actor>()
 const modelQuality=ref<'fallback'|'loading'|'glb'>('fallback')
+const previewHasModel=computed(()=>!!props.preview&&hasPlayableModel(props.preview))
+const previewTimedOut=ref(false)
+let previewTimer:ReturnType<typeof setTimeout>|undefined
+// A WebGL canvas can retain the previous frame after a selection change.
+// Keep it invisible until the current ID and the actual model have rendered.
+const previewState=computed<'loading'|'ready'|'portrait'>(()=> {
+  if(!props.preview)return 'ready'
+  if(fallback.value)return 'portrait'
+  if(renderedPreviewId.value!==props.preview)return previewTimedOut.value?'portrait':'loading'
+  if(!previewHasModel.value||modelQuality.value==='glb')return 'ready'
+  if(modelQuality.value==='fallback'||previewTimedOut.value)return 'portrait'
+  return 'loading'
+})
+const previewCanvasVisible=computed(()=>!fallback.value&&(!props.preview||previewState.value==='ready'))
+function resetPreviewDeadline(id?:string){
+  clearTimeout(previewTimer)
+  previewTimedOut.value=false
+  if(id&&hasPlayableModel(id))previewTimer=setTimeout(()=>{if(props.preview===id&&previewState.value==='loading')previewTimedOut.value=true},15000)
+}
 const arrivingNames=ref<string[]>([])
 const highfiveNames=ref<string[]>([])
 let highfiveCaptionTimer: ReturnType<typeof setTimeout>|undefined
@@ -244,6 +264,8 @@ function loop(t:number){
     }
     a.character.setFacing(angle);a.character.setAnimation(previewAnimation.value);a.character.update(reduce.value?0:dt)
     if(modelQuality.value!==a.character.modelQuality){modelQuality.value=a.character.modelQuality;portraitCaptured=false}
+    // Never draw the generated stand-in for a registered GLB, even while hidden.
+    a.character.root.visible=!hasPlayableModel(id)||a.character.modelQuality==='glb'
   }else{
     const ids=new Set(players.value.map(p=>p.id))
     for(const [id,a] of actors)if(!ids.has(id))removeActor(id,a)
@@ -251,14 +273,14 @@ function loop(t:number){
     frameArrivals(now,dt)
     players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)renderActor(p,q,syncActor(roster(p),i),dt,now)})
   }
-  try{renderer.render(scene,camera); renderedPreviewId=props.preview??''}catch{fallback.value=true;cancelAnimationFrame(frame);return}
-  if(props.preview&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
+  try{renderer.render(scene,camera); renderedPreviewId.value=props.preview??''}catch{fallback.value=true;cancelAnimationFrame(frame);return}
+  if(props.preview&&previewState.value==='ready'&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
 }
 
 /** Snapshot the current actor on the existing renderer, before the picker unmounts it.
  * No second WebGL context, no cached image of a previous selection. */
 function capturePortalImage(id:string):string {
-  if(!id||id!==props.preview||id!==renderedPreviewId||fallback.value||!renderer||!scene||!camera||!actors.has('preview'))return ''
+  if(!id||id!==props.preview||id!==renderedPreviewId.value||!previewCanvasVisible.value||fallback.value||!renderer||!scene||!camera||!actors.has('preview'))return ''
   const oldBackground=scene.background
   const oldAlpha=renderer.getClearAlpha()
   const oldPedestal=previewPedestal?.visible
@@ -315,12 +337,13 @@ function resetPreviewMotion(){
   previewAnimation.value='idle'
 }
 watch(()=>props.preview,id=>{
-  renderedPreviewId=''
+  renderedPreviewId.value=''
   resetPreviewMotion()
   portraitCaptured=false
-  cached.value=id?getPortrait(id):''
-  modelQuality.value='fallback'
-})
+  cached.value=id&&!hasPlayableModel(id)?getPortrait(id):''
+  modelQuality.value=id&&hasPlayableModel(id)?'loading':'fallback'
+  resetPreviewDeadline(id)
+},{flush:'sync',immediate:true})
 function wavePreview(){
   if(!canAnimatePreview.value||previewAnimation.value==='wave')return
   waveUntil=performance.now()+WAVE_MS
@@ -363,7 +386,7 @@ function motion(){
 }
 onMounted(()=>{
   motion();media?.addEventListener('change',motion)
-  if(props.preview)cached.value=getPortrait(props.preview)
+  if(props.preview&&!previewHasModel.value)cached.value=getPortrait(props.preview)
   try{
     scene=new THREE.Scene();scene.background=new THREE.Color(props.preview?0x201b3c:0x24395e)
     if(!props.preview)scene.fog=new THREE.Fog(0x24395e,29,70)
@@ -383,6 +406,7 @@ onMounted(()=>{
 })
 onBeforeUnmount(()=>{
   clearTimeout(highfiveCaptionTimer)
+  clearTimeout(previewTimer)
   media?.removeEventListener('change',motion);cancelAnimationFrame(frame);observer?.disconnect()
   for(const [id,a] of actors)removeActor(id,a)
   if(scene)dispose(scene)
@@ -391,17 +415,24 @@ onBeforeUnmount(()=>{
 </script>
 <template>
   <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="canAnimatePreview?'touch-none cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300':''" :data-testid="preview?'preview-scene':'lobby-scene'" :data-renderer="fallback?'fallback':'webgl'"
+    :data-preview-state="preview?previewState:undefined" :data-preview-id="preview" :data-rendered-preview-id="preview?renderedPreviewId:undefined"
     :data-preview-animation="preview?previewAnimation:undefined" :data-preview-angle-deg="preview?previewAngle:undefined"
     :role="canAnimatePreview?'button':undefined" :tabindex="canAnimatePreview?0:undefined"
     :aria-label="canAnimatePreview?'讓'+(CHARACTERS[preview??'']?.label??'角色')+'揮手':undefined"
     @pointerdown="down" @pointermove="move" @pointerup="finishGesture($event,true)" @pointercancel="finishGesture($event,false)"
     @lostpointercapture="finishGesture($event,false)" @click="accessibleClick"
     @keydown.enter.prevent="keyWave" @keydown.space.prevent="keyWave">
-    <div ref="mount" class="absolute inset-0" :class="fallback?'invisible':''" />
-    <div v-if="preview&&!fallback" class="pointer-events-none absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-xs" data-testid="character-model-quality">{{modelQuality==='glb'?'高品質模型':modelQuality==='loading'?'模型載入中…':'原始備援造型・高品質素材未就緒'}}</div>
-    <div v-if="fallback&&preview" class="absolute inset-0 grid place-items-center" data-testid="preview-fallback">
-      <img v-if="cached" :src="cached" :alt="CHARACTERS[preview]?.label" class="h-full w-full object-contain" />
-      <div v-else class="text-center"><div class="mx-auto mb-2 w-24"><CharacterPortrait :character="preview" /></div><p>{{CHARACTERS[preview]?.label}}</p><p class="text-xs text-white/60">3D 不可用，顯示角色頭像</p></div>
+    <div ref="mount" class="absolute inset-0" :class="previewCanvasVisible?'':'invisible'" />
+    <div v-if="preview&&!fallback" class="pointer-events-none absolute bottom-2 left-2 rounded bg-black/70 px-2 py-1 text-xs" data-testid="character-model-quality">{{previewState==='loading'?'模型載入中…':previewState==='portrait'?'3D 未就緒・角色頭像':modelQuality==='glb'?'高品質模型':'原始備援造型・高品質素材未就緒'}}</div>
+    <div v-if="preview&&previewState==='loading'" class="pointer-events-none absolute inset-0 grid place-items-center" role="status" aria-live="polite" data-testid="preview-loading">
+      <div class="flex flex-col items-center gap-3 text-sm text-indigo-100">
+        <span aria-hidden="true" class="h-10 w-10 rounded-full border-4 border-indigo-300/25 border-t-amber-300 motion-safe:animate-spin"></span>
+        <span>角色載入中…</span>
+      </div>
+    </div>
+    <div v-if="preview&&previewState==='portrait'" class="absolute inset-0 grid place-items-center" data-testid="preview-fallback">
+      <img v-if="cached&&!previewHasModel" :src="cached" :alt="CHARACTERS[preview]?.label" class="h-full w-full object-contain" />
+      <div v-else class="text-center"><div class="mx-auto mb-2 w-32"><CharacterPortrait :character="preview" /></div><p>{{CHARACTERS[preview]?.label}}</p><p class="text-xs text-white/60">3D 未就緒，顯示角色頭像</p></div>
     </div>
     <div v-if="fallback&&!preview" class="absolute inset-3 rounded-xl border border-teal-200/40 bg-teal-900/70" data-testid="lobby-fallback">
       <div v-for="p in players" :key="p.id" class="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-xs"
