@@ -1,0 +1,42 @@
+{
+  "id": "broadside-5329",
+  "name": "Sultress",
+  "number": 5329,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-bunny",
+  "archive": "Free-Anime-VRChat-Avatars-Bunny-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "a6bc9858459b7eff4c2e2b30726e05b72ce2c2be8d40f12f679b9e75389ca594",
+  "member": "vrm/Sultress-Broadside-5329.vrm",
+  "size": 5618584,
+  "sourceSHA256": "5ec1a7ab5318b69951a3b01fdf5461d1824da60eaeb1f49ba947a3c5a793ad6b",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-bunny",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 兔耳頭盔",
+  "pack": "bunny",
+  "sourceSHA": "5ec1a7ab5318b69951a3b01fdf5461d1824da60eaeb1f49ba947a3c5a793ad6b",
+  "sha256": "06858df030cd612b255222355136acc0dce3699f07171ecde8563b6a04a677ff",
+  "bytes": 2862080,
+  "triangles": 6188,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Sultress #5329 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

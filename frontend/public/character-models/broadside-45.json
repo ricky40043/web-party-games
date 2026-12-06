@@ -1,0 +1,42 @@
+{
+  "id": "broadside-45",
+  "name": "Zyphyr",
+  "number": 45,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-skull",
+  "archive": "Free-Anime-VRChat-Avatars-Skull-Helmet-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "7d0ccafa357ee8d45365970980b7a2de8ffe6df2ca57db55854cebdfc61a5326",
+  "member": "vrm/Zyphyr-Broadside-45.vrm",
+  "size": 6570900,
+  "sourceSHA256": "1ad1066fb7d83428259ae9ed7025e8f3a9e744c6cc925ca8e89ca43e5b5d824d",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-skull",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 骷髏頭盔",
+  "pack": "skull",
+  "sourceSHA": "1ad1066fb7d83428259ae9ed7025e8f3a9e744c6cc925ca8e89ca43e5b5d824d",
+  "sha256": "11e47430fab588c30457e5c00f89b60e0b9a0eac84f4d1319b96dc01e10510e4",
+  "bytes": 3290560,
+  "triangles": 7293,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Zyphyr #45 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}

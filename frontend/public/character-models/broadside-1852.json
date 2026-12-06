@@ -1,0 +1,42 @@
+{
+  "id": "broadside-1852",
+  "name": "Rails",
+  "number": 1852,
+  "source": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "archive": "Free-Anime-VRChat-Avatars-Cyberpunk-Pack-CC0-Broadside.zip",
+  "archiveSHA256": "46312642eeea829b17c6cfa022d3cd7ab48bd889ada324f985c1067c9a3355ae",
+  "member": "vrm/Rails-Broadside-1852.vrm",
+  "size": 5126632,
+  "sourceSHA256": "8e7c709145692351c5ce6f7d313c451557b3cc48860870f51ba71b010f6ff0f7",
+  "creator": "Broadside2037 / Vector Meldrew",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "officialModel": "https://broadside2037.itch.io/free-vrchat-avatars-cyberpunk",
+  "kind": "broadside-cc0",
+  "collection": "Broadside 賽博龐克",
+  "pack": "cyber",
+  "sourceSHA": "8e7c709145692351c5ce6f7d313c451557b3cc48860870f51ba71b010f6ff0f7",
+  "sha256": "c8c784d458181e836225807905908686b1d36df4c77cc821f5a375d5eaf5fa1e",
+  "bytes": 2669036,
+  "triangles": 6013,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "Vector Meldrew · Broadside",
+    "title": "Rails #1852 · Broadside",
+    "licenseName": "CC0"
+  },
+  "rightsEvidence": "Publisher itch.io pack and included README CC0; individual embedded CC0",
+  "reviewed": false
+}
