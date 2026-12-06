@@ -1,0 +1,68 @@
+[
+  {
+    "id": "vroid-sample-a",
+    "name": "Avatar Sample A",
+    "blob": "3c1266141851452f51d473cbb12caceb3ce02025",
+    "size": 15096320,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/AvatarSample_A.vrm",
+    "creator": "pixiv / VRoid Project",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402394424089",
+    "collection": "VRoid 新角色",
+    "kind": "official-preset",
+    "officialModel": "https://hub.vroid.com/en/characters/2843975675147313744/models/5644550979324015604",
+    "officialTitle": "AvatarSample_A",
+    "rightsEvidence": "Official pixiv model-specific terms explicitly permit free redistribution and alteration; not CC0. No fee for model redistribution; no character creation service, no endorsement."
+  },
+  {
+    "id": "vroid-sample-b",
+    "name": "Avatar Sample B",
+    "blob": "2e191bf8dd62b820dc1c8e7beccdf72960109cc7",
+    "size": 15433736,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/AvatarSample_B.vrm",
+    "creator": "pixiv / VRoid Project",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402394424089",
+    "collection": "VRoid 新角色",
+    "kind": "official-preset",
+    "officialModel": "https://hub.vroid.com/en/characters/7939147878897061040/models/2292219474373673889",
+    "officialTitle": "AvatarSample_B",
+    "rightsEvidence": "Official pixiv model-specific terms explicitly permit free redistribution and alteration; not CC0. No fee for model redistribution; no character creation service, no endorsement."
+  },
+  {
+    "id": "vroid-sample-c",
+    "name": "Avatar Sample C",
+    "blob": "645b9e26c76586d72850cd5fdb5da4ceeb4e018b",
+    "size": 13132268,
+    "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/AvatarSample_C.vrm",
+    "creator": "pixiv / VRoid Project",
+    "license": "https://vroid.pixiv.help/hc/en-us/articles/4402394424089",
+    "collection": "VRoid 新角色",
+    "kind": "official-preset",
+    "officialModel": "https://hub.vroid.com/en/characters/1248981995540129234/models/8640547963669442173",
+    "officialTitle": "AvatarSample_C",
+    "rightsEvidence": "Official pixiv model-specific terms explicitly permit free redistribution and alteration; not CC0. No fee for model redistribution; no character creation service, no endorsement."
+  },
+  {
+    "id": "vrm-seed-san",
+    "name": "Seed-san",
+    "blob": "ff4223f9b42c8f22be35dcf23abe477d93101300",
+    "size": 10917800,
+    "source": "https://raw.githubusercontent.com/vrm-c/vrm-specification/94e82dd346fa6cf0337c4421728640e5252dd38e/samples/Seed-san/vrm/Seed-san.vrm",
+    "creator": "VirtualCast, Inc.",
+    "license": "https://vrm.dev/licenses/1.0/",
+    "officialModel": "https://github.com/vrm-c/vrm-specification/blob/94e82dd346fa6cf0337c4421728640e5252dd38e/samples/Seed-san/README.md",
+    "collection": "VRM 原創角色",
+    "kind": "vrm-public"
+  },
+  {
+    "id": "vrm-twist-sample",
+    "name": "VRM Sample",
+    "blob": "8ee8717df1af676c4ab89c2344d5bcd907d039f9",
+    "size": 10776032,
+    "source": "https://raw.githubusercontent.com/vrm-c/vrm-specification/94e82dd346fa6cf0337c4421728640e5252dd38e/samples/VRM1_Constraint_Twist_Sample/vrm/VRM1_Constraint_Twist_Sample.vrm",
+    "creator": "pixiv Inc.",
+    "license": "https://vrm.dev/licenses/1.0/",
+    "officialModel": "https://github.com/vrm-c/vrm-specification/blob/94e82dd346fa6cf0337c4421728640e5252dd38e/samples/VRM1_Constraint_Twist_Sample/README.md",
+    "collection": "VRM 原創角色",
+    "kind": "vrm-public"
+  }
+]

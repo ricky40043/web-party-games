@@ -1,0 +1,27 @@
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
+const report=JSON.parse(fs.readFileSync('docs/vroid-fourth-batch-report.json','utf8'))
+const renders=JSON.parse(fs.readFileSync('docs/vroid-fourth-batch-render-report.json','utf8'))
+const rows=report.accepted,ids=rows.map(r=>r.id), hashes=new Set([...JSON.parse(fs.readFileSync('docs/vroid-first-batch-report.json')).accepted,...JSON.parse(fs.readFileSync('docs/vroid-next-thirty-report.json')).accepted,...JSON.parse(fs.readFileSync('docs/vroid-third-batch-report.json')).accepted].map(x=>x.sha256)),pHashes=new Set([...JSON.parse(fs.readFileSync('docs/vroid-first-batch-render-report.json')),...JSON.parse(fs.readFileSync('docs/vroid-next-thirty-render-report.json')),...JSON.parse(fs.readFileSync('docs/vroid-third-batch-render-report.json'))].map(x=>x.sha))
+assert.ok(rows.length>0&&rows.length<=10);assert.equal(new Set(ids).size,rows.length);assert.equal(renders.length,rows.length)
+const required=['idle','run','jump','attack','swing','hit','fall','wave','victory','lose']
+const sha=b=>createHash('sha256').update(b).digest('hex')
+for(const row of rows){
+ const base='frontend/public/character-models/'+row.id,meta=JSON.parse(fs.readFileSync(base+'.json','utf8'))
+ assert.equal(meta.source,row.source);assert.equal(meta.reviewed,false);assert.equal(meta.sha256,row.sha256)
+ assert.ok(row.source.startsWith('https://raw.githubusercontent.com/vrm-c/vrm-specification/94e82dd346fa6cf0337c4421728640e5252dd38e/samples/')||row.source.startsWith('https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/'));assert.ok(row.embedded&&row.license&&row.officialModel&&row.rightsEvidence);assert.deepEqual(meta,row)
+ const b=fs.readFileSync(base+'.glb'),h=sha(b);assert.equal(h,row.sha256);assert.ok(!hashes.has(h));hashes.add(h)
+ assert.equal(b.length,row.bytes);assert.ok(b.length<=5*1024*1024);assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(4),2);assert.equal(b.readUInt32LE(8),b.length);assert.equal(b.readUInt32LE(16),0x4e4f534a)
+ const g=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString())
+ assert.ok(g.skins?.length&&g.nodes.some(n=>Number.isInteger(n.skin))&&g.images?.length)
+ assert.ok(![...g.buffers,...g.images].some(x=>x.uri));assert.ok(!(g.extensionsRequired??[]).some(e=>/draco|meshopt|basisu/i.test(e)))
+ let triangles=0
+ for(const m of g.meshes)for(const p of m.primitives){assert.ok(p.mode===undefined||p.mode===4);const n=g.accessors[p.indices??p.attributes.POSITION].count;assert.ok(n>0&&n%3===0);triangles+=n/3}
+ assert.equal(triangles,row.triangles);assert.ok(triangles<=20000&&triangles>0)
+ for(const name of required)assert.ok(g.animations.find(a=>a.name===name&&a.channels.filter(c=>c.target.path==='rotation').length>=8))
+ const p=fs.readFileSync(base+'.webp'),ph=sha(p),render=renders.find(x=>x.id===row.id)
+ assert.equal(ph,render.sha);assert.ok(!pHashes.has(ph));pHashes.add(ph);assert.ok(render.solid>500)
+ assert.ok(p.length<=200*1024&&p.toString('ascii',0,4)==='RIFF'&&p.toString('ascii',8,12)==='WEBP')
+}
+console.log(JSON.stringify({actualGLBs:rows.length,uniqueGLBs:hashes.size-40,uniqueRenderedPortraits:pHashes.size-40,clipsPerModel:required.length,humanVisualReview:false}))
