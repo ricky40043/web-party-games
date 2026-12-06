@@ -1,0 +1,47 @@
+name: Homepage intro playback
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/utils/homeIntro.ts'
+      - 'frontend/src/components/HomeIntro.vue'
+      - 'frontend/public/home-intro/**'
+      - 'frontend/e2e/home-intro*.spec.ts'
+      - 'frontend/playwright.home-intro.config.ts'
+      - '.github/workflows/home-intro-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: npm ci
+      - run: npm run build
+      - name: Verify the served HD asset
+        run: |
+          echo '28c9c136dbaf67adb643d2440a5f549371f3405099a8cb9d1aa09c5501694aad  dist/home-intro/intro-1080.mp4' | sha256sum -c -
+      - name: Serve the production build through the real Go app
+        run: |
+          rm -rf ../backend/static
+          cp -R dist ../backend/static
+      - run: npx playwright test -c playwright.home-intro.config.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: homepage-playback-failures
+          path: frontend/test-results/
+          if-no-files-found: ignore

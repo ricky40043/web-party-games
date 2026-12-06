@@ -1,4 +1,10 @@
 /** Homepage-only media controller. No audio playback without a user gesture. */
+type Connection = EventTarget & { effectiveType?: string; downlink?: number; saveData?: boolean }
+const HD = '/home-intro/intro-1080.mp4'
+const SD_WEBM = '/home-intro/intro.webm'
+const SD_MP4 = '/home-intro/intro.mp4'
+const LOAD_TIMEOUT = 8000
+
 export function mountHomeIntro(
   video: HTMLVideoElement,
   audio: HTMLAudioElement,
@@ -7,15 +13,36 @@ export function mountHomeIntro(
   onMusicError: (failed: boolean) => void,
 ) {
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const desktop = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 6/5)')
+  const coarse = window.matchMedia('(pointer: coarse)')
+  const nav = navigator as Navigator & { connection?: Connection; userAgentData?: { mobile?: boolean } }
+  const connection = nav.connection
+  const eligible = () => desktop.matches && !coarse.matches && !nav.userAgentData?.mobile &&
+    !/Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent) &&
+    connection?.saveData === false && connection.effectiveType === '4g' &&
+    Number.isFinite(connection.downlink) && (connection.downlink ?? 0) >= 10
+  const sd = video.canPlayType('video/webm') ? [SD_WEBM, SD_MP4] : [SD_MP4]
+  let candidates = eligible() ? [HD, ...sd] : [...sd]
+  let index = 0
   let disposed = false
+  let active = false
   let videoVersion = 0
   let musicVersion = 0
   let musicRequested = false
-  let videoFailed = false
+  let timer: number | undefined
+  let cleanupAttempt: (() => void) | undefined
+  const allowed = () => !disposed && !document.hidden && !preference.matches
+  const clearTimer = () => { if (timer !== undefined) window.clearTimeout(timer); timer = undefined }
   const stopVideo = () => {
     ++videoVersion
+    active = false
+    clearTimer()
+    cleanupAttempt?.(); cleanupAttempt = undefined
     video.pause()
     onVideo(false)
+    video.removeAttribute('src')
+    video.querySelectorAll('source').forEach(source => source.remove())
+    video.load()
   }
   const stopMusic = () => {
     ++musicVersion
@@ -24,32 +51,49 @@ export function mountHomeIntro(
     try { audio.currentTime = 0 } catch { /* no loaded media */ }
     onMusic(false)
   }
-  const failVideo = () => {
-    videoFailed = true
-    stopVideo()
-  }
-  const startVideo = async () => {
-    if (disposed || document.hidden || preference.matches || videoFailed) return
+  const startVideo = () => {
+    if (!allowed() || active || index >= candidates.length) return
+    const src = candidates[index]
     const version = ++videoVersion
-    // Sources are attached only when motion is allowed; no reduced-motion video download.
-    if (!video.querySelector('source')) {
-      for (const [src, type] of [['/home-intro/intro.webm', 'video/webm'], ['/home-intro/intro.mp4', 'video/mp4']]) {
-        const source = document.createElement('source')
-        source.src = src
-        source.type = type
-        video.append(source)
-      }
-      video.load()
+    active = true
+    const current = () => allowed() && active && version === videoVersion
+    const fail = () => {
+      if (!current()) return
+      stopVideo()
+      ++index
+      startVideo()
+    }
+    const armTimer = () => {
+      if (!current() || timer !== undefined) return
+      timer = window.setTimeout(fail, LOAD_TIMEOUT)
+    }
+    const playing = () => {
+      if (!current() || video.paused || video.readyState < 2) return
+      if (src === HD && (video.videoWidth !== 1920 || video.videoHeight !== 1080)) { fail(); return }
+      clearTimer()
+      onVideo(true)
+    }
+    const error = () => { if (video.error) fail() }
+    video.addEventListener('error', error)
+    video.addEventListener('playing', playing)
+    video.addEventListener('waiting', armTimer)
+    cleanupAttempt = () => {
+      video.removeEventListener('error', error)
+      video.removeEventListener('playing', playing)
+      video.removeEventListener('waiting', armTimer)
     }
     video.muted = true
     video.defaultMuted = true
-    try {
-      await video.play()
-      if (disposed || version !== videoVersion) return
-      onVideo(true)
-    } catch {
-      if (!disposed && version === videoVersion) failVideo()
-    }
+    video.src = src
+    video.load()
+    armTimer()
+    void video.play().then(playing, fail)
+  }
+  // Downgrade only, never download a second quality in the background or auto-upgrade mid-visit.
+  const onEligibility = () => {
+    if (eligible() || !candidates.includes(HD)) return
+    if (candidates[index] === HD) { stopVideo(); candidates = [...sd]; index = 0; startVideo() }
+    else { candidates = candidates.slice(1); index = Math.max(0, index - 1) }
   }
   const toggleMusic = async () => {
     if (disposed || document.hidden) return
@@ -65,52 +109,43 @@ export function mountHomeIntro(
       await audio.play()
       if (disposed || version !== musicVersion) return
     } catch {
-      if (!disposed && version === musicVersion) {
-        stopMusic()
-        onMusicError(true)
-      }
+      if (!disposed && version === musicVersion) { stopMusic(); onMusicError(true) }
     }
   }
   const onAudioError = () => {
     if (!musicRequested) return
-    stopMusic()
-    onMusicError(true)
+    stopMusic(); onMusicError(true)
   }
-  const onPreferenceChange = () => {
-    if (preference.matches) stopVideo()
-    else void startVideo()
-  }
-  const onVisibility = () => {
-    if (document.hidden) { stopVideo(); stopMusic() }
-    else void startVideo()
-  }
+  const resumeVideo = () => { onEligibility(); startVideo() }
+  const onPreferenceChange = () => { if (preference.matches) stopVideo(); else resumeVideo() }
+  const onVisibility = () => { if (document.hidden) { stopVideo(); stopMusic() } else resumeVideo() }
   const onPageHide = () => { stopVideo(); stopMusic() }
-  const onPageShow = () => { void startVideo() }
-  video.addEventListener('error', failVideo)
   audio.addEventListener('error', onAudioError)
   preference.addEventListener('change', onPreferenceChange)
+  desktop.addEventListener('change', onEligibility)
+  coarse.addEventListener('change', onEligibility)
+  connection?.addEventListener('change', onEligibility)
   document.addEventListener('visibilitychange', onVisibility)
   window.addEventListener('pagehide', onPageHide)
-  window.addEventListener('pageshow', onPageShow)
-  void startVideo()
+  window.addEventListener('pageshow', resumeVideo)
+  startVideo()
   return {
     toggleMusic,
     dispose() {
       if (disposed) return
       disposed = true
-      video.removeEventListener('error', failVideo)
       audio.removeEventListener('error', onAudioError)
       preference.removeEventListener('change', onPreferenceChange)
+      desktop.removeEventListener('change', onEligibility)
+      coarse.removeEventListener('change', onEligibility)
+      connection?.removeEventListener('change', onEligibility)
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pagehide', onPageHide)
-      window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('pageshow', resumeVideo)
       stopVideo(); stopMusic()
-      // Release media buffers and prevent pending downloads on route unmount.
-      for (const media of [video, audio]) {
-        media.removeAttribute('src')
-        media.querySelectorAll('source').forEach(source => source.remove())
-        media.load()
-      }
+      audio.removeAttribute('src')
+      audio.querySelectorAll('source').forEach(source => source.remove())
+      audio.load()
     },
   }
 }
