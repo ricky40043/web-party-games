@@ -235,16 +235,22 @@ function frameArrivals(now:number,dt:number){
   const blend=reduce.value?1:1-Math.exp(-dt*8)
   cameraFocus.lerp(arrivalTarget,blend)
   arrivalZoom=THREE.MathUtils.lerp(arrivalZoom,targetZoom,blend)
-  camera.position.set(cameraFocus.x,19,Math.max(19,19/camera.aspect)+cameraFocus.z)
-  camera.lookAt(cameraFocus)
+  const f=lobbyFrame(camera.aspect)
+  camera.position.set(cameraFocus.x+f.x,f.height,f.distance+cameraFocus.z)
+  camera.lookAt(cameraFocus.x+f.x,cameraFocus.y,cameraFocus.z+f.z)
   if(Math.abs(camera.zoom-arrivalZoom)>.001){camera.zoom=arrivalZoom;camera.updateProjectionMatrix()}
+}
+// Wide host screens: the plaza fills the view and the control panel sits top-right,
+// so frame closer and shift right to centre the plaza in the free area.
+function lobbyFrame(aspect:number){
+  return aspect>=1.4?{x:2.4,height:14.2,distance:13.2,z:.9}:{x:0,height:19,distance:Math.max(19,19/aspect),z:0}
 }
 function resize(){
   if(!mount.value||!renderer||!camera)return
   const w=Math.max(1,mount.value.clientWidth),h=Math.max(1,mount.value.clientHeight)
   renderer.setSize(w,h,false);camera.aspect=w/h
   if(props.preview){camera.position.set(0,2.0,Math.max(4.4,4.4/camera.aspect));camera.lookAt(0,1.12,0)}
-  else{camera.position.set(0,19,Math.max(19,19/camera.aspect));camera.lookAt(0,.5,0)}
+  else{const f=lobbyFrame(camera.aspect);camera.position.set(f.x,f.height,f.distance);camera.lookAt(f.x,.5,f.z)}
   camera.updateProjectionMatrix()
 }
 function lose(e:Event){e.preventDefault();fallback.value=true;cancelAnimationFrame(frame)}

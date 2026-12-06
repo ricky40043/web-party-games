@@ -185,10 +185,21 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
           <div class="flex min-w-0 flex-col gap-4">
             <div>
               <div class="text-sm font-bold text-party-300">{{ String(focus.number).padStart(3, '0') }}・{{ focus.category }}・{{ styleLabel[focus.playStyle] ?? focus.playStyle }}</div>
-              <h3 class="mt-1 text-5xl font-black" data-testid="detail-title">{{ focus.name }}</h3>
+              <h3 class="mt-1 text-4xl font-black" data-testid="detail-title">{{ focus.name }}</h3>
               <p v-if="focus.implementationStatus === 'in-progress'" data-testid="beta-detail-notice" class="mt-2 rounded-xl bg-amber-400/15 p-3 text-sm font-bold text-amber-200">測試版・可在此平台直接遊玩，畫面、規則或操作仍可能有問題。</p>
-              <p class="mt-3 text-xl text-white/85">{{ focus.mechanic }}</p>
+              <p class="mt-2 text-lg text-white/85">{{ focus.mechanic }}</p>
             </div>
+            <button
+              data-testid="detail-pick"
+              class="btn py-3 text-xl"
+              :class="picked.has(focus.gameId) ? 'bg-party-400 text-black' : 'bg-white/15 hover:bg-white/25'"
+              :disabled="!picked.has(focus.gameId) && tooMany(focus)"
+              @click="toggle(focus.gameId)"
+            >
+              <template v-if="picked.has(focus.gameId)">✓ 已選（第 {{ orderOf(focus.gameId) }} 款）・點一下取消</template>
+              <template v-else-if="tooMany(focus)">最多 {{ focus.maxPlayers }} 人，現在人太多</template>
+              <template v-else>＋ 選這款</template>
+            </button>
             <div class="flex flex-wrap gap-2 text-sm">
               <span class="rounded-full bg-white/10 px-3 py-1">📱 {{ controllerLabel[focus.controllerType] }}</span>
               <span class="rounded-full bg-white/10 px-3 py-1">⏱ {{ focus.duration }} 秒</span>
@@ -208,17 +219,6 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
               </div>
               <p v-if="focus.scaling" class="mt-3 text-sm text-white/55">人數：{{ focus.scaling }}</p>
             </div>
-            <button
-              data-testid="detail-pick"
-              class="btn mt-auto py-4 text-2xl"
-              :class="picked.has(focus.gameId) ? 'bg-party-400 text-black' : 'bg-white/15 hover:bg-white/25'"
-              :disabled="!picked.has(focus.gameId) && tooMany(focus)"
-              @click="toggle(focus.gameId)"
-            >
-              <template v-if="picked.has(focus.gameId)">✓ 已選（第 {{ orderOf(focus.gameId) }} 款）・點一下取消</template>
-              <template v-else-if="tooMany(focus)">最多 {{ focus.maxPlayers }} 人，現在人太多</template>
-              <template v-else>＋ 選這款</template>
-            </button>
           </div>
         </div>
       </section>
