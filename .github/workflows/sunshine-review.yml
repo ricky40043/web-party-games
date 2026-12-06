@@ -1,0 +1,74 @@
+name: Sunshine restricted source and gameplay review
+on:
+  push:
+    branches: [assets/sunshine-restricted-review]
+permissions:
+  contents: write
+jobs:
+  review:
+    if: "!contains(github.event.head_commit.message, '[sunshine-reviewed]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - name: Reacquire exact public source corresponding to supplied attachment
+        run: |
+          mkdir -p artifacts/sunshine-review
+          curl --fail --location --max-time 90 --output artifacts/sunshine-review/vroid-sunshine.vrm https://raw.githubusercontent.com/DGdev91/SharpCompanion/main/vrm_samples/Sunshine.vrm
+          python3 scripts/acquire-sunshine-review.py
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Convert and register only pinned model
+        run: |
+          node scripts/sunshine-review.mjs
+          node scripts/sunshine-review-assemble.mjs
+          node scripts/write-sunshine-license.mjs
+          gofmt -w backend/internal/room/*.go backend/internal/ws/handlers_match.go
+      - name: Actual WebGL portrait
+        run: node scripts/render-sunshine-review.mjs
+        working-directory: frontend
+      - name: Check prior assets and prepare provenance
+        run: |
+          cp artifacts/sunshine-review/report.json docs/sunshine-review-report.json
+          cp artifacts/sunshine-review/render-report.json docs/sunshine-review-render-report.json
+          for batch in first-batch next-thirty third-batch fourth-batch fifth-batch sixth-batch seventh-batch; do node scripts/audit-vroid-$batch.mjs; done
+      - run: go test ./...
+        working-directory: backend
+      - run: npm run test && npm run build
+        working-directory: frontend
+      - run: |
+          rm -rf backend/static
+          cp -r frontend/dist backend/static
+          cd backend
+          go run ./cmd > /tmp/sunshine-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:8082/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/sunshine-server.log
+          exit 1
+      - name: Phone selection, wave, host arrival and game use gate
+        run: npx playwright test e2e/anime-series-models.spec.ts e2e/sunshine-review.spec.ts
+        working-directory: frontend
+        env:
+          CHARACTERS: vroid-sunshine
+          BASE: http://localhost:8082
+      - name: Commit only after all acceptance steps succeed, review branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/character-models/vroid-sunshine.* frontend/public/character-models/vroid-sunshine-license.html frontend/src/downloaded-vroid.ts frontend/src/players.ts frontend/src/sdk/three/playable-character-models.ts frontend/src/sdk/character-portraits.test.ts frontend/src/sdk/three/characters.test.ts backend/internal/room/room.go backend/internal/room/room_test.go backend/internal/room/character_usage.go backend/internal/room/sunshine_usage_test.go backend/internal/room/lobby.go backend/internal/room/service.go backend/internal/ws/handlers_match.go docs/sunshine-review-report.json docs/sunshine-review-render-report.json
+          git commit -m "assets: Sunshine restricted model, portrait and tests [sunshine-reviewed]"
+          git push origin HEAD:refs/heads/assets/sunshine-restricted-review
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: sunshine-validated-evidence
+          path: |
+            docs/sunshine-review-report.json
+            docs/sunshine-review-render-report.json
+            frontend/test-results/
+          if-no-files-found: error

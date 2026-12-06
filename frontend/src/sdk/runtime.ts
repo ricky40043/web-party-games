@@ -1,4 +1,5 @@
 import { RhythmMusic } from './rhythm-music'
+import { gameRoster } from './character-usage'
 import { SynthAudio } from './audio'
 import { serverClock } from './clock'
 import { inputLatency } from './latency'
@@ -77,7 +78,7 @@ export class GameRuntime {
     this.caf = caf
     const self = this
     const random = seededRandom(opts.roundId)
-    const players = opts.players
+    const players = gameRoster(opts.players,opts.game.gameId)
     players.forEach((p) => this.connected.add(p.id))
 
     this.ctx = {

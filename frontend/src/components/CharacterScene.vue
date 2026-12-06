@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { hasPlayableModel } from '@/sdk/three/character-model'
+import { SUNSHINE_ID } from '@/sdk/character-usage'
 import { CHARACTERS, characterEmoji, colorHex } from '@/players'
 import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
 import { serverClock } from '@/sdk/clock'
@@ -180,6 +181,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   c.setFacing(q.facing)
   c.setAnimation(entering?(progress<.12?'jump':progress<.76?'fall':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'||q.action==='highfive'?'wave':'attack'):q.moveUntil>now?'run':'idle')
   c.update(dt)
+  if(p.character===SUNSHINE_ID&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
     a.portal.visible=entering&&progress<.68
     if(a.portal.visible&&camera){

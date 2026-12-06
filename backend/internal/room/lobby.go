@@ -151,6 +151,7 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 			peer.Facing = math.Atan2(-dx, -dz)
 		}
 	case "slap", "wave":
+		if action == "slap" && p.Character == SunshineCharacter { return false }
 		if q.lastAction != 0 && t-q.lastAction < LobbyCooldown.Milliseconds() {
 			return false
 		}
@@ -186,6 +187,7 @@ func (r *Room) nearestLobbyPlayer(p *Player, now int64, forHighfive bool) (*Play
 		if other == p || !other.Connected || pose.EntryEnd > now {
 			continue
 		}
+		if !forHighfive && other.Character == SunshineCharacter { continue }
 		if forHighfive && (pose.HitUntil > now || pose.ActionUntil > now || (pose.lastAction != 0 && now-pose.lastAction < LobbyCooldown.Milliseconds())) {
 			continue
 		}

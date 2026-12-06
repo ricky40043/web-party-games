@@ -393,6 +393,7 @@ export class PartyCharacter {
   }
 
   setAnimation(anim: CharacterAnim, speed = 1) {
+    if(this.player.character==='vroid-sunshine'&&['attack','hit','swing'].includes(anim))anim='idle'
     if (this.anim !== anim) {
       this.anim = anim
       this.animTime = 0
