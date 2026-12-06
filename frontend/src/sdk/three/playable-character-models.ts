@@ -200,6 +200,31 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "file": "vroid-hair-male.glb",
     "front": "-Z",
     "portrait": "vroid-hair-male.webp"
+  },
+  "vroid-sample-a": {
+    "file": "vroid-sample-a.glb",
+    "front": "-Z",
+    "portrait": "vroid-sample-a.webp"
+  },
+  "vroid-sample-b": {
+    "file": "vroid-sample-b.glb",
+    "front": "-Z",
+    "portrait": "vroid-sample-b.webp"
+  },
+  "vroid-sample-c": {
+    "file": "vroid-sample-c.glb",
+    "front": "-Z",
+    "portrait": "vroid-sample-c.webp"
+  },
+  "vrm-seed-san": {
+    "file": "vrm-seed-san.glb",
+    "front": "+Z",
+    "portrait": "vrm-seed-san.webp"
+  },
+  "vrm-twist-sample": {
+    "file": "vrm-twist-sample.glb",
+    "front": "+Z",
+    "portrait": "vrm-twist-sample.webp"
   }
 }
 export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}

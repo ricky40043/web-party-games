@@ -11,7 +11,7 @@ describe('pre-rendered character portraits', () => {
     const ids = Object.keys(portraitIndex)
     expect(ids).toHaveLength(148)
     expect(ids.sort()).toEqual(expected.sort())
-    expect(newIds).toHaveLength(40)
+    expect(newIds).toHaveLength(45)
     expect(Object.keys(TRIAL_CHARACTER_MODELS).sort()).toEqual([...newIds].sort())
     for(const id of newIds)expect(TRIAL_CHARACTER_MODELS[id].portrait).toBe(id+'.webp')
     const tiles = Object.values(portraitIndex)

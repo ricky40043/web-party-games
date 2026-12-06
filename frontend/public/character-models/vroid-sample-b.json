@@ -1,0 +1,41 @@
+{
+  "id": "vroid-sample-b",
+  "name": "Avatar Sample B",
+  "blob": "2e191bf8dd62b820dc1c8e7beccdf72960109cc7",
+  "size": 15433736,
+  "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/stable/AvatarSample_B.vrm",
+  "creator": "pixiv / VRoid Project",
+  "license": "https://vroid.pixiv.help/hc/en-us/articles/4402394424089",
+  "collection": "VRoid 新角色",
+  "kind": "official-preset",
+  "officialModel": "https://hub.vroid.com/en/characters/7939147878897061040/models/2292219474373673889",
+  "officialTitle": "AvatarSample_B",
+  "rightsEvidence": "Official pixiv model-specific terms explicitly permit free redistribution and alteration; not CC0. No fee for model redistribution; no character creation service, no endorsement.",
+  "sourceSHA": "4a271bd3b5a3d19e054fd113ee154635b72e7141f4a8ccbcdba3c7f9cea6ee8d",
+  "sha256": "114acd27a7ea16d85be7c80328c9ea54fe170c7c0d73413125495c734fa4879a",
+  "bytes": 5053240,
+  "triangles": 15510,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "author": "VRoid",
+    "title": "AvatarSample_B",
+    "licenseName": "Other",
+    "otherLicenseUrl": "",
+    "allowedUserName": "Everyone",
+    "commercialUssageName": "Allow"
+  },
+  "reviewed": false
+}
