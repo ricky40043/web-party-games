@@ -1,11 +1,10 @@
-name: 新遊戲隔離瀏覽器驗收
+name: 手機與控制器瀏覽器測試
 on:
   pull_request:
     branches: [main]
     paths:
       - 'frontend/src/games/**'
       - 'frontend/src/sdk/expansion-round.ts'
-      - 'frontend/e2e/new-game.audit.ts'
       - 'frontend/e2e/helpers.ts'
       - 'frontend/e2e/maze-swipe.spec.ts'
       - 'frontend/e2e/time-scale.spec.ts'
@@ -30,7 +29,6 @@ on:
       - 'frontend/src/components/PlayerGame.vue'
       - 'frontend/src/sdk/types.ts'
       - 'frontend/e2e/bots/**'
-      - 'frontend/playwright.new-game.config.ts'
       - 'frontend/playwright.config.ts'
       - 'backend/internal/catalog/games.json'
       - '.github/workflows/new-game-audit.yml'
@@ -42,20 +40,16 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    name: audit (${{ matrix.players }}人 ${{ matrix.shard }}/12)
-    timeout-minutes: 60
+    name: audit (${{ matrix.players }}人)
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      # 183 款 × 每款完整一局，單一 job 跑不完；每個人數拆 12 組平行跑
+      # 183 款測試版遊戲擁有者都已實測過，不再每個 PR 完整遊玩驗收；只留手機畫面與控制器測試
       matrix:
         players: [2, 3, 8]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       BASE: http://localhost:18093
-      NEW_GAME_IDS: ''
       PLAYERS: ${{ matrix.players }}
-      SHARD: ${{ matrix.shard }}
-      SHARD_TOTAL: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -67,27 +61,6 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: 收集待驗收遊戲（保留正式平台測試版標記）
-        run: |
-          node --input-type=module <<'JS'
-          import {readFileSync} from 'node:fs'
-          const path = 'backend/internal/catalog/games.json'
-          const data = JSON.parse(readFileSync(path, 'utf8'))
-          // 新批次優先驗收，仍保留全部待驗收遊戲。
-          const games = data.games.filter(g=>g.number>=113 && g.implementationStatus==='in-progress').sort((a,b)=>b.number-a.number)
-          if (!games.length) throw Error('無可驗收模組')
-          // 依遊戲時長平均分組（最長的先放進目前總時長最短的組），每組總時長接近
-          const total = Number(process.env.SHARD_TOTAL), shard = Number(process.env.SHARD)
-          const bins = Array.from({length: total}, () => ({sum: 0, ids: []}))
-          for (const g of [...games].sort((a,b)=>b.duration-a.duration || a.number-b.number)) {
-            const bin = bins.reduce((m,b)=>b.sum<m.sum?b:m)
-            bin.sum += g.duration; bin.ids.push(g.gameId)
-          }
-          const mine = bins[shard-1]
-          console.log(`第 ${shard}/${total} 組：${mine.ids.length} 款、遊玩 ${mine.sum} 秒`)
-          import {appendFileSync} from 'node:fs'
-          appendFileSync(process.env.GITHUB_ENV, 'NEW_GAME_IDS='+mine.ids.join(',')+'\n')
-          JS
       - name: 安裝、建置
         working-directory: frontend
         run: |
@@ -95,10 +68,7 @@ jobs:
           npx playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
           npm run build
-      - name: 驗收測試探索（無須啟動伺服器）
-        working-directory: frontend
-        run: npx playwright test -c playwright.new-game.config.ts --list
-      - name: 本機測試伺服器及完整結算
+      - name: 本機測試伺服器及手機測試
         shell: bash
         run: |
           run_dir=$(mktemp -d)
@@ -113,22 +83,17 @@ jobs:
           done
           curl -fsS "$BASE/api/health"
           cd frontend
-          # 共用的手機與控制器測試只在每個人數的第 1 組跑一次
-          if [[ "$SHARD" == 1 ]]; then
-            if [[ "$PLAYERS" == 2 ]]; then
-              npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts swing-motion.spec.ts beta-games.spec.ts
-            fi
-            npx playwright test -c playwright.phone-visual.config.ts
+          if [[ "$PLAYERS" == 2 ]]; then
+            npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts swing-motion.spec.ts beta-games.spec.ts
           fi
-          npx playwright test -c playwright.new-game.config.ts
+          npx playwright test -c playwright.phone-visual.config.ts
       - name: 保存畫面及測試結果
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: new-game-audit-${{ matrix.players }}players-${{ matrix.shard }}
+          name: phone-audit-${{ matrix.players }}players
           path: |
-            frontend/test-results/new-game/
-            frontend/test-results/phone-visual/
+            frontend/test-results/
           if-no-files-found: warn
       - name: 伺服器錯誤
         if: failure()
