@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-8006885179281925448",
+  "name": "Itachi [Mangekyou Sharingan]",
+  "creator": "yama",
+  "source": "Drive VRM 8006885179281925448.vrm",
+  "sourceSHA": "de72196144fd08056b7ad341d25428b56cfcdefe55611b293296b797460b95e2",
+  "sha256": "45fbbd51bf1341990451857f15ce89d57ea445f22f080d9a9636db73299d2d1a",
+  "bytes": 1088500,
+  "triangles": 20323,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "8006885179281925448",
+    "creator": "yama",
+    "title": "Itachi [Mangekyou Sharingan]",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=necessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

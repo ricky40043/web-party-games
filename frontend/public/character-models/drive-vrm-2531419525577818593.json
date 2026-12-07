@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-2531419525577818593",
+  "name": "Yellow",
+  "creator": "Hannah",
+  "source": "Drive VRM 2531419525577818593.vrm",
+  "sourceSHA": "fbaef9c8f32638f59aaddebcd8d920b7e87b6d917a14edc7d9e76fc1984649a4",
+  "sha256": "024855b46c15baceeaaca4aa9d0e524aa3d57ac2afda3048be470c0635b7cc69",
+  "bytes": 3587168,
+  "triangles": 19491,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "2531419525577818593",
+    "creator": "Hannah",
+    "title": "Yellow",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=necessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

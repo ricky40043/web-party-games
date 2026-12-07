@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-8861982719771861728",
+  "name": "Male Free Model",
+  "creator": "Hannah",
+  "source": "Drive VRM 8861982719771861728.vrm",
+  "sourceSHA": "653a880223c1620be9a0c8442ab9f75c9f0919e25a77ab23ad5c9e29724bf3e1",
+  "sha256": "0bf2248e6c5732d1b0a1edbc737c05751f0027fe64bbadcf23a9ea1cad3fe67c",
+  "bytes": 3388880,
+  "triangles": 18842,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "8861982719771861728",
+    "creator": "Hannah",
+    "title": "Male Free Model",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=necessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

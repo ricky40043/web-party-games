@@ -188,7 +188,7 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
         <span class="min-h-6 text-center text-[11px] font-bold leading-tight">{{ c.label }}</span>
       </button>
     </div>
-    <p class="mt-2 text-right text-[10px] text-white/45"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">素材授權與作者</a></p>
+    <p class="mt-2 text-right text-[10px] text-white/45"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">素材授權與作者</a> · <a :href="assetBase + 'character-models/drive-vrm-credits.html'" target="_blank" rel="noopener noreferrer" class="underline">Drive 角色授權</a></p>
     <Teleport to="body">
       <dialog v-if="pending" ref="dialog" aria-label="角色詳細預覽" data-testid="character-preview"
         class="preview-shell" :class="{ 'portal-shell': absorbing }" @cancel.prevent="closePreview" @keydown.left.prevent="advance(-1)" @keydown.right.prevent="advance(1)">

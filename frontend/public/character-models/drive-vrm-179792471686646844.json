@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-179792471686646844",
+  "name": "1",
+  "creator": "1",
+  "source": "Drive VRM 179792471686646844.vrm",
+  "sourceSHA": "33935eac5431fff8f5aabaf4215e1c081aeae8a4b768174445681a4be64d1f26",
+  "sha256": "00990126305b5134ee9448aad86343893946617d5fc1a5f5e2f5ff51e954494a",
+  "bytes": 333028,
+  "triangles": 4037,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "179792471686646844",
+    "creator": "1",
+    "title": "1",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "allow",
+    "modification": "allow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

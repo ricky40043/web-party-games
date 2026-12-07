@@ -1,4 +1,4 @@
-// Generated from actual CC0 downloads; candidate batch, not 150.
+// Generated from authorized VRoid model imports; candidate batch, not 150.
 export const DOWNLOADED_VROID = [
   {
     "id": "vroid-vivi",
@@ -658,6 +658,138 @@ export const DOWNLOADED_VROID = [
     "id": "drive-hoodie",
     "label": "藍髮少女",
     "series": "VRoid 原創動漫",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-1240506149768638779",
+    "label": "minato",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-179792471686646844",
+    "label": "1",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-2145546052324132898",
+    "label": "VRoid 132898",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-2531419525577818593",
+    "label": "Yellow",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-2861061835363829081",
+    "label": "sasuke",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-3815958207988631437",
+    "label": "JinWoo v1",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-381924456204499850",
+    "label": "1",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-3930719021866106395",
+    "label": "Alan",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-4748169743500498410",
+    "label": "untitled",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-5011405940678667962",
+    "label": "VRoid 667962",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-5322322630051222762",
+    "label": "1",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-5705387240128128727",
+    "label": "pain",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-6785778170331831411",
+    "label": "Evan",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-6851608415014992982",
+    "label": "VRoid 992982",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-6932322303204853225",
+    "label": "Ryuk",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-7402565212630494522",
+    "label": "VRoid 494522",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-7518183779043534036",
+    "label": "sasori",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-7587893613865004042",
+    "label": "Boy",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-8006885179281925448",
+    "label": "Itachi [Mangekyou Sharingan]",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-8540541796829702454",
+    "label": "random guy",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-8861982719771861728",
+    "label": "Male Free Model",
+    "series": "Drive 2026 VRoid",
+    "emoji": "✨"
+  },
+  {
+    "id": "drive-vrm-8940454959860112738",
+    "label": "Tobirama",
+    "series": "Drive 2026 VRoid",
     "emoji": "✨"
   }
 ]

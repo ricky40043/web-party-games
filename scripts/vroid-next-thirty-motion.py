@@ -46,13 +46,17 @@ def generate(src,out,expected_sha=SOURCE_SHA):
     nodes=g['nodes'];parents={}
     for i,n in enumerate(nodes):
         for c in n.get('children',[]):parents[c]=i
-    def world(i):
+    def rest(i):
         n=nodes[i]
         if 'matrix' in n:raise ValueError('matrix rest transform needs explicit review')
         q=norm(n.get('rotation',I));t=n.get('translation',[0,0,0]);s=n.get('scale',[1,1,1])
-        if any(abs(x-1)>1e-4 for x in s):raise ValueError('non-unit bone scale needs review')
-        if i not in parents:return q,t
-        pq,pt=world(parents[i]);return mul(pq,q),tuple(a+c for a,c in zip(pt,vec(pq,t)))
+        if len(s)!=3 or any(not math.isfinite(x) or x<=0 for x in s):raise ValueError('invalid bone scale')
+        if i not in parents:return q,t,tuple(s)
+        pq,pt,ps=rest(parents[i]);scaled=tuple(a*b for a,b in zip(t,ps))
+        return mul(pq,q),tuple(a+c for a,c in zip(pt,vec(pq,scaled))),tuple(a*b for a,b in zip(ps,s))
+    def world(i):
+        q,t,_=rest(i)
+        return q,t
     names=['hips','spine','head','leftUpperArm','rightUpperArm','leftLowerArm','rightLowerArm','leftUpperLeg','rightUpperLeg','leftLowerLeg','rightLowerLeg']
     if not all(n in bones for n in names):raise ValueError('missing required bone')
     side={}

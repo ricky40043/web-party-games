@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-6932322303204853225",
+  "name": "Ryuk",
+  "creator": "UltramanMebius",
+  "source": "Drive VRM 6932322303204853225.vrm",
+  "sourceSHA": "fc399226d18452b418751e91d768228c5d0073179fbd28a46e7cd2f6c5523686",
+  "sha256": "0385eaf6c0c78267dbae52761ba081ec2169c9b93d1a70052856b137b5762f59",
+  "bytes": 3231188,
+  "triangles": 12014,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "6932322303204853225",
+    "creator": "UltramanMebius",
+    "title": "Ryuk",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=necessary&modification=disallow&personal_commercial_use=disallow&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

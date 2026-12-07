@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { APPROVED_CHARACTER_MODELS } from './approved-character-models'
 import { PLAYABLE_CHARACTER_MODELS } from './playable-character-models'
 import type { CharacterAnim } from './characters'
@@ -102,7 +103,8 @@ export async function loadCharacterModel(id:string):Promise<AnimatedCharacterMod
   const entry=PLAYABLE_CHARACTER_MODELS[id]
   const url=import.meta.env.BASE_URL+'character-models/'+entry.file
   const data=await modelBytes(url)
-  const gltf=await new GLTFLoader().parseAsync(data.slice(0),'')
+  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  const gltf=await loader.parseAsync(data.slice(0),'')
   try{
     let skinned=false
     gltf.scene.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skinned=true;if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}})
