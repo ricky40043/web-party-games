@@ -117,7 +117,7 @@ class JumpRope implements MiniGame {
     this.zeroMs = this.ctx.now() - this.ctx.gameTime() * 1000
     this.ctx.audio.go()
     this.ctx.audio.startBgm(138)
-    this.ctx.sendToPlayers({ prompt: '繩子甩到腳下時按「跳」！太早太晚都會絆倒', locked: false, score: '跳過 0 下' })
+    this.ctx.sendToPlayers({ prompt: '看大畫面「跳！」提示再按，太早太晚都會絆倒', locked: false, score: '跳過 0 下' })
   }
 
   private gameTimeOf(input: PlayerInput) {
@@ -203,7 +203,7 @@ class JumpRope implements MiniGame {
       const aliveIds = this.logic.alive()
       aliveIds.forEach((id) => {
         const cleared = this.logic.jumpers.get(id)!.cleared
-        this.ctx.sendToPlayers({ score: `跳過 ${cleared} 下` }, [id])
+        this.ctx.sendToPlayers({ prompt: `成功！跳過 ${cleared} 下・等下一個「跳！」提示`, score: `跳過 ${cleared} 下` }, [id])
         const idx = this.playerIndex.get(id)
         if (idx !== undefined) {
           const px = this.stage3d.playerX[idx] ?? 0
@@ -274,7 +274,7 @@ class JumpRope implements MiniGame {
     this.podiumStartAt = now
     this.ctx.audio.stopBgm()
     this.ctx.audio.victory()
-    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
+    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true }, this.logic.alive())
 
     // 復原所有角色翻滾旋轉，讓大家精神抖擻站上頒獎台
     this.chars.forEach((ch) => {
@@ -345,7 +345,7 @@ class JumpRope implements MiniGame {
 
     // 2. 中央上方狀態膠囊（y >= 86 避免與主持人工具列重疊）
     const alive = this.logic.alive().length
-    const { phase, interval } = this.logic.ropePhase(this.now)
+    const { interval } = this.logic.ropePhase(this.now)
     const speedMult = START_INTERVAL / Math.max(0.4, interval)
     draw.roundRect(g, 610, 92, 700, 66, 33, 'rgba(15, 23, 42, 0.78)', '#fde047', 3.5)
     draw.text(
@@ -358,13 +358,12 @@ class JumpRope implements MiniGame {
     )
 
     // 3. 起跳瞬間醒目提示（不遮住中央 3D 動物）
-    if (this.started && !this.logic.isOver(this.now) && phase > 0.8) {
-      const a = Math.min(1, (phase - 0.8) / 0.16)
-      g.save()
-      g.globalAlpha = a
-      draw.roundRect(g, 835, 174, 250, 72, 36, 'rgba(255, 77, 141, 0.92)', '#fffbeb', 4)
-      draw.text(g, '跳！', 960, 211, 48, '#ffffff', 'center', 900)
-      g.restore()
+    const cue = this.started && !this.logic.isOver(this.now) ? this.logic.jumpCue(this.now) : 'wait'
+    this.hud.canvas.dataset.jumpCue = cue
+    if (cue !== 'wait') {
+      const jump = cue === 'jump'
+      draw.roundRect(g, 835, 174, 250, 72, 36, jump ? '#16803d' : '#854d0e', '#fffbeb', 4)
+      draw.text(g, jump ? '跳！' : '準備', 960, 211, 48, '#ffffff', 'center', 900)
     }
 
     // 4. 底部即時排名膠囊條（2～8 人緊湊防重疊）
@@ -403,7 +402,7 @@ export default defineGame({
   gameId: '026-jump-rope',
   thumbnail: '🪢',
   instructions: [
-    '大家一起跳同一條 3D 彩虹大繩，繩子甩到腳下的瞬間按「跳」',
+    '大家一起跳同一條 3D 彩虹大繩，看大畫面綠色「跳！」提示時按「跳」',
     '太早跳會先落地、太晚跳或沒跳都會被絆倒出局；繩子會越甩越快',
     '最後留下的人獲勝，比誰跳過的次數最多！',
   ],
