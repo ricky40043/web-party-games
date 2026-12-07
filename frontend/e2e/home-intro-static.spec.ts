@@ -8,13 +8,13 @@ test.describe('static desktop homepage', () => {
       const videos: string[] = []
       page.on('request', req => {
         const path = new URL(req.url()).pathname
-        if (/^\\/home-intro\\/intro.*\\.(mp4|webm)$/.test(path)) videos.push(path)
+        if (path.startsWith('/home-intro/intro') && (path.endsWith('.mp4') || path.endsWith('.webm'))) videos.push(path)
       })
       const heroResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/home-intro/party-home-hero.webp')
       await page.goto('/')
       expect((await heroResponse).ok()).toBe(true)
       const stage = page.getByTestId('home-intro-stage')
-      await expect(stage).toHaveCSS('background-image', /party-home-hero\\.webp/)
+      await expect.poll(() => stage.evaluate(el => getComputedStyle(el).backgroundImage.includes('/home-intro/party-home-hero.webp'))).toBe(true)
       await expect(page.getByRole('heading', { name: '派對遊戲機' })).toBeVisible()
       await expect(page.getByTestId('home-intro-video')).not.toHaveAttribute('src', /.+/)
       await expect(page.getByTestId('home-intro-video')).not.toBeVisible()
@@ -28,7 +28,7 @@ test.describe('static desktop homepage', () => {
       await expect(page.getByTestId('join-room')).toBeEnabled()
       expect(videos).toEqual([])
       await page.getByTestId('join-room').click()
-      await expect(page).toHaveURL(/\\/join\\/1234$/)
+      await expect.poll(() => new URL(page.url()).pathname).toBe('/join/1234')
     })
   }
 })
