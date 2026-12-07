@@ -61,6 +61,7 @@ watch(
             <span>難度：{{ meta ? difficultyLabel[meta.difficulty] : '' }}</span>
             <span v-if="round.practiceRun">已試玩 {{ round.practiceRun }} 次</span>
           </div>
+          <div v-if="$slots.practice" class="mt-3 rounded-2xl bg-black/30 p-3" data-testid="practice-result-inline"><slot name="practice" /></div>
           <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>
         </div>
         <div class="flex min-h-0 flex-col items-center justify-center gap-2">
