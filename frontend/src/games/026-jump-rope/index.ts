@@ -274,7 +274,8 @@ class JumpRope implements MiniGame {
     this.podiumStartAt = now
     this.ctx.audio.stopBgm()
     this.ctx.audio.victory()
-    this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true }, this.logic.alive())
+    const survivors = this.logic.alive()
+    if (survivors.length) this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true }, survivors)
 
     // 復原所有角色翻滾旋轉，讓大家精神抖擻站上頒獎台
     this.chars.forEach((ch) => {
