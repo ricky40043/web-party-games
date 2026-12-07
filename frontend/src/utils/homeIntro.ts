@@ -1,8 +1,8 @@
 /** Homepage-only media controller. No audio playback without a user gesture. */
 type Connection = EventTarget & { effectiveType?: string; downlink?: number; saveData?: boolean }
 const HD = '/home-intro/intro-1080.mp4'
-const SD_WEBM = '/home-intro/intro.webm'
-const SD_MP4 = '/home-intro/intro.mp4'
+const SD_WEBM = '/home-intro/intro-720.webm'
+const SD_MP4 = '/home-intro/intro-720.mp4'
 const LOAD_TIMEOUT = 8000
 
 export function mountHomeIntro(
@@ -69,7 +69,8 @@ export function mountHomeIntro(
     }
     const playing = () => {
       if (!current() || video.paused || video.readyState < 2) return
-      if (src === HD && (video.videoWidth !== 1920 || video.videoHeight !== 1080)) { fail(); return }
+      const [width, height] = src === HD ? [1920, 1080] : [1280, 720]
+      if (video.videoWidth !== width || video.videoHeight !== height) { fail(); return }
       clearTimer()
       onVideo(true)
     }
