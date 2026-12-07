@@ -114,7 +114,8 @@ def generate(src,out,expected_sha=SOURCE_SHA):
             vals=[]
             for i in range(17):
                 d=delta(name,sample(clip,i/16))
-                if v1: d=mul(mul(axis(1,180),d),axis(1,-180))
+                # Keep local bone rotations in the model's humanoid basis for VRM 1.0 too.
+                # A world-facing 180-degree correction here inverted the shoulder axis on VRM 1.0 avatars.
                 result=norm(mul(mul(mul(inv(pq),d),pq),q))
                 if vals and sum(a*c for a,c in zip(vals[-4:],result))<0:result=tuple(-x for x in result)
                 vals.extend(result)
