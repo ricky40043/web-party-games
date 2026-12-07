@@ -42,15 +42,20 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    name: audit (${{ matrix.players }}人 ${{ matrix.shard }}/12)
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      # 183 款 × 每款完整一局，單一 job 跑不完；每個人數拆 12 組平行跑
       matrix:
         players: [2, 3, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       BASE: http://localhost:18093
       NEW_GAME_IDS: ''
       PLAYERS: ${{ matrix.players }}
+      SHARD: ${{ matrix.shard }}
+      SHARD_TOTAL: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -71,8 +76,17 @@ jobs:
           // 新批次優先驗收，仍保留全部待驗收遊戲。
           const games = data.games.filter(g=>g.number>=113 && g.implementationStatus==='in-progress').sort((a,b)=>b.number-a.number)
           if (!games.length) throw Error('無可驗收模組')
+          // 依遊戲時長平均分組（最長的先放進目前總時長最短的組），每組總時長接近
+          const total = Number(process.env.SHARD_TOTAL), shard = Number(process.env.SHARD)
+          const bins = Array.from({length: total}, () => ({sum: 0, ids: []}))
+          for (const g of [...games].sort((a,b)=>b.duration-a.duration || a.number-b.number)) {
+            const bin = bins.reduce((m,b)=>b.sum<m.sum?b:m)
+            bin.sum += g.duration; bin.ids.push(g.gameId)
+          }
+          const mine = bins[shard-1]
+          console.log(`第 ${shard}/${total} 組：${mine.ids.length} 款、遊玩 ${mine.sum} 秒`)
           import {appendFileSync} from 'node:fs'
-          appendFileSync(process.env.GITHUB_ENV, 'NEW_GAME_IDS='+games.map(g=>g.gameId).join(',')+'\n')
+          appendFileSync(process.env.GITHUB_ENV, 'NEW_GAME_IDS='+mine.ids.join(',')+'\n')
           JS
       - name: 安裝、建置
         working-directory: frontend
@@ -99,16 +113,19 @@ jobs:
           done
           curl -fsS "$BASE/api/health"
           cd frontend
-          if [[ "$PLAYERS" == 2 ]]; then
-            npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts swing-motion.spec.ts beta-games.spec.ts
+          # 共用的手機與控制器測試只在每個人數的第 1 組跑一次
+          if [[ "$SHARD" == 1 ]]; then
+            if [[ "$PLAYERS" == 2 ]]; then
+              npx playwright test -c playwright.config.ts maze-swipe.spec.ts time-scale.spec.ts swing-motion.spec.ts beta-games.spec.ts
+            fi
+            npx playwright test -c playwright.phone-visual.config.ts
           fi
-          npx playwright test -c playwright.phone-visual.config.ts
           npx playwright test -c playwright.new-game.config.ts
       - name: 保存畫面及測試結果
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: new-game-audit-${{ matrix.players }}players
+          name: new-game-audit-${{ matrix.players }}players-${{ matrix.shard }}
           path: |
             frontend/test-results/new-game/
             frontend/test-results/phone-visual/
