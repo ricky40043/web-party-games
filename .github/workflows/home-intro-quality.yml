@@ -31,9 +31,11 @@ jobs:
           cache-dependency-path: backend/go.sum
       - run: npm ci
       - run: npm run build
-      - name: Verify the served HD asset
+      - name: Verify the served HD and 720p assets
         run: |
           echo '28c9c136dbaf67adb643d2440a5f549371f3405099a8cb9d1aa09c5501694aad  dist/home-intro/intro-1080.mp4' | sha256sum -c -
+          echo '8086fe07c15107853ec21cd7f197d52e238971f239ea1cbf04e4ca0167abd43f  dist/home-intro/intro-720.mp4' | sha256sum -c -
+          echo 'ba3f4b1376e661ecb73fbc728db2d5d3fe12ed499a6e7aba8464f6855ee213d7  dist/home-intro/intro-720.webm' | sha256sum -c -
       - name: Serve the production build through the real Go app
         run: |
           rm -rf ../backend/static
