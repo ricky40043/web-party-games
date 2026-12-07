@@ -250,10 +250,11 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :players="room.roster()"
         @begin="begin"
         @skip="skip"
-      />
-      <div v-if="round?.phase === 'instructions' && practiceResult" class="absolute bottom-4 right-4 w-[30%] rounded-2xl bg-black/60 p-3 text-sm">
-        <RoundResults :result="practiceResult" :unit="game?.scoring.unit" />
-      </div>
+      >
+        <template v-if="practiceResult" #practice>
+          <RoundResults compact :result="practiceResult" :unit="game?.scoring.unit" />
+        </template>
+      </InstructionsPanel>
 
       <div v-if="round?.phase === 'countdown'" class="absolute inset-0 grid place-items-center bg-black/30" data-testid="countdown">
         <div :key="countdown" class="animate-pop-in text-[22vmin] font-black text-party-300 drop-shadow-2xl">{{ countdown > 0 ? countdown : 'GO!' }}</div>
