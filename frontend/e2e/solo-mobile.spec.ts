@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createParty, startWithPlaylist, tap, hostLatency } from './helpers'
+import { clickJoin, createParty, startWithPlaylist, tap, hostLatency } from './helpers'
 
 test('無玩家可本機試玩；手機加入後改為手機單人遊玩', async ({ browser }) => {
   const context = await browser.newContext()
@@ -14,7 +14,7 @@ test('無玩家可本機試玩；手機加入後改為手機單人遊玩', async
     try {
       const player = await mobile.newPage()
       await player.goto('/join/' + roomId)
-      await player.getByTestId('join-btn').click()
+      await clickJoin(player)
       await expect(player.getByTestId('ready')).toBeVisible()
       await expect(host.getByTestId('host-open-practice')).toHaveCount(0)
       // 手機斷線但人還在房間：不能退回主持人自己試玩
@@ -38,8 +38,11 @@ test('一支手機可開始試玩並送出輸入，不需第二支手機', async
     await host.getByTestId('begin-practice').click()
     await expect(phone.getByTestId('btn-main')).toBeVisible()
     await expect(host.getByTestId('countdown')).toHaveCount(0)
-    await tap(phone, 'btn-main')
-    await expect.poll(async () => (await hostLatency(host))?.n ?? 0).toBeGreaterThan(0)
+    // 按鈕出現時遊戲可能還沒正式開始（開始前的輸入會被丟掉），所以持續點到主畫面收到為止
+    await expect.poll(async () => {
+      await tap(phone, 'btn-main').catch(() => {})
+      return (await hostLatency(host))?.n ?? 0
+    }).toBeGreaterThan(0)
   } finally {
     await Promise.all(party.contexts.map(context => context.close()))
   }
