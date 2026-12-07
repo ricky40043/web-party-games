@@ -11,10 +11,12 @@ export function mountHomeIntro(
   onVideo: (playing: boolean) => void,
   onMusic: (playing: boolean) => void,
   onMusicError: (failed: boolean) => void,
+  staticDesktop = false,
 ) {
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
   const desktop = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 6/5)')
   const coarse = window.matchMedia('(pointer: coarse)')
+  const staticMedia = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 6/5) and (pointer: fine)')
   const nav = navigator as Navigator & { connection?: Connection; userAgentData?: { mobile?: boolean } }
   const connection = nav.connection
   const eligible = () => desktop.matches && !coarse.matches && !nav.userAgentData?.mobile &&
@@ -31,7 +33,7 @@ export function mountHomeIntro(
   let musicRequested = false
   let timer: number | undefined
   let cleanupAttempt: (() => void) | undefined
-  const allowed = () => !disposed && !document.hidden && !preference.matches
+  const allowed = () => !disposed && !document.hidden && !preference.matches && !(staticDesktop && staticMedia.matches)
   const clearTimer = () => { if (timer !== undefined) window.clearTimeout(timer); timer = undefined }
   const stopVideo = () => {
     ++videoVersion
@@ -118,12 +120,17 @@ export function mountHomeIntro(
     stopMusic(); onMusicError(true)
   }
   const resumeVideo = () => { onEligibility(); startVideo() }
+  const onStaticMediaChange = () => {
+    if (staticDesktop && staticMedia.matches) stopVideo()
+    else resumeVideo()
+  }
   const onPreferenceChange = () => { if (preference.matches) stopVideo(); else resumeVideo() }
   const onVisibility = () => { if (document.hidden) { stopVideo(); stopMusic() } else resumeVideo() }
   const onPageHide = () => { stopVideo(); stopMusic() }
   audio.addEventListener('error', onAudioError)
   preference.addEventListener('change', onPreferenceChange)
   desktop.addEventListener('change', onEligibility)
+  if (staticDesktop) staticMedia.addEventListener('change', onStaticMediaChange)
   coarse.addEventListener('change', onEligibility)
   connection?.addEventListener('change', onEligibility)
   document.addEventListener('visibilitychange', onVisibility)
@@ -138,6 +145,7 @@ export function mountHomeIntro(
       audio.removeEventListener('error', onAudioError)
       preference.removeEventListener('change', onPreferenceChange)
       desktop.removeEventListener('change', onEligibility)
+      if (staticDesktop) staticMedia.removeEventListener('change', onStaticMediaChange)
       coarse.removeEventListener('change', onEligibility)
       connection?.removeEventListener('change', onEligibility)
       document.removeEventListener('visibilitychange', onVisibility)

@@ -32,6 +32,7 @@ async function assertPlaying(page: Page, width: number, height: number) {
 }
 
 test.describe('desktop quality', () => {
+  test.skip(process.env.VITE_HOME_STATIC_HERO !== 'false', 'legacy desktop video mode; verified in the rollback build')
   test.use({ viewport: { width: 1440, height: 900 } })
   test('fast connection plays only real 1080p, loops, releases on navigation', async ({ page }) => {
     const paths = await setup(page)

@@ -34,25 +34,25 @@ function onScanned(roomCode: string) {
           <header class="home-heading">
             <p class="home-kicker">WEB PARTY GAMES</p>
             <h1>派對遊戲機</h1>
-            <p class="home-description">大螢幕開房，手機掃碼就能玩。</p>
-            <p class="home-meta">2～8 人・{{ playableGames.length }} 款小遊戲</p>
+            <p class="home-description"><span class="home-copy-original">大螢幕開房，手機掃碼就能玩。</span><span class="home-copy-gold">一個大螢幕，所有人一起玩。</span></p>
+            <p class="home-meta"><span class="home-copy-original">2～8 人・{{ playableGames.length }} 款小遊戲</span><span class="home-copy-gold">{{ playableGames.length }} 款遊戲・2–8 人同樂</span></p>
           </header>
 
           <section class="home-section" aria-labelledby="home-join-title">
-            <h2 id="home-join-title"><span class="home-num">01</span>加入派對</h2>
-            <p>輸入大螢幕上的 4 碼房號。</p>
+            <h2 id="home-join-title"><span class="home-num">01</span><svg class="home-gold-icon" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4.5"/><circle cx="21" cy="9" r="3.5"/><path d="M2 25v-4a8 8 0 0 1 16 0v4zM20 25v-4a10 10 0 0 0-2-6 6.5 6.5 0 0 1 9 6v4z"/></svg>加入派對</h2>
+            <p class="home-helper">輸入大螢幕上的 4 碼房號。</p>
             <div class="home-code">
               <RoomCodeInput v-model="code" testid="room-code" @submit="join" />
             </div>
             <div class="home-actions">
               <button data-testid="join-room" class="home-action home-action-primary" :disabled="!canJoin" @click="join">加入房間</button>
-              <button data-testid="open-scanner" class="home-action home-action-secondary" @click="scanning = true">掃描 QR Code</button>
+              <button data-testid="open-scanner" class="home-action home-action-secondary" aria-label="掃描 QR Code" title="掃描 QR Code" @click="scanning = true"><svg class="home-qr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="15" y="2" width="7" height="7" rx="1"/><rect x="2" y="15" width="7" height="7" rx="1"/><path d="M15 15h3v3h4v4h-4m-3 0v-4m4-6h3M12 4v4m-8 4h4m4 2v-3h3"/></svg><span class="home-qr-label">掃描 QR Code</span></button>
             </div>
           </section>
 
           <section class="home-section" aria-labelledby="home-host-title">
-            <h2 id="home-host-title"><span class="home-num">02</span>建立房間</h2>
-            <p>用電腦或電視當主畫面，玩家用手機加入。</p>
+            <h2 id="home-host-title"><span class="home-num">02</span><svg class="home-gold-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7h12c3 0 5 3 6 8l1 5c.4 3-2 5-4 3l-5-5h-8l-5 5c-2 2-4.4 0-4-3l1-5c1-5 3-8 6-8zM7 12v6m-3-3h6"/><circle cx="20" cy="12" r="1" fill="currentColor"/><circle cx="23" cy="15" r="1" fill="currentColor"/></svg><span class="home-host-original">建立房間</span><span class="home-host-gold">建立你的派對</span></h2>
+            <p class="home-helper">用電腦或電視當主畫面，玩家用手機加入。</p>
             <input v-model="hostName" data-testid="host-name" class="home-field" maxlength="16"
               aria-label="主持人名字（選填）" placeholder="主持人名字（選填）" />
             <button data-testid="create-room" class="home-action home-action-secondary w-full" :disabled="!socket.isConnected" @click="create">開一間房</button>
@@ -162,4 +162,5 @@ function onScanned(roomCode: string) {
   .home-content { padding-top: max(2.5rem, env(safe-area-inset-top)); }
   .home-section, .home-footer { margin-top: 1.375rem; padding-top: 1rem; }
 }
+.home-gold-icon, .home-qr-icon, .home-host-gold, .home-copy-gold { display:none; }
 </style>
