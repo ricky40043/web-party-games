@@ -17,6 +17,11 @@ test('無玩家可本機試玩；手機加入後改為手機單人遊玩', async
       await player.getByTestId('join-btn').click()
       await expect(player.getByTestId('ready')).toBeVisible()
       await expect(host.getByTestId('host-open-practice')).toHaveCount(0)
+      // 手機斷線但人還在房間：不能退回主持人自己試玩
+      await player.close()
+      await expect(host.getByTestId('lobby-players')).toContainText('離線')
+      await expect(host.getByTestId('host-open-practice')).toHaveCount(0)
+      await expect(host.getByTestId('start-match')).toBeDisabled()
     } finally {
       await mobile.close()
     }

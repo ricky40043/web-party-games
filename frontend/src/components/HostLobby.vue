@@ -14,6 +14,8 @@ const menuOpen=ref(true)
 const room = useRoomStore()
 const socket = useSocketStore()
 const connected = computed(() => room.players.filter((p) => p.connected))
+// Host practice is only for an empty room: once anyone has joined (even if their phone dropped), that player plays.
+const roomEmpty = computed(() => room.players.length === 0)
 const allReady = computed(() => connected.value.length >= 1 && connected.value.every((p) => p.ready))
 const settings = computed(() => room.settings!)
 
@@ -87,15 +89,15 @@ const canStart = computed(
 
       <div class="flex items-baseline justify-between gap-2 text-sm">
         <h2 class="font-black">玩家 {{ room.players.length }} / 8</h2>
-        <span class="truncate text-[11px] text-white/55">{{ connected.length === 0 ? '無玩家時可由主持人試玩' : connected.length === 1 ? '手機操作，另一位對手不操作' : '主持人不算玩家，請用手機操作' }}</span>
+        <span class="truncate text-[11px] text-white/55">{{ roomEmpty ? '無玩家時可由主持人試玩' : connected.length === 0 ? '玩家手機離線中，請重新開啟' : connected.length === 1 ? '手機操作，另一位對手不操作' : '主持人不算玩家，請用手機操作' }}</span>
       </div>
 
       <!-- Start row: secondary action left, start right -->
       <div class="grid grid-cols-2 gap-2">
-        <button v-if="connected.length === 0" data-testid="host-open-practice" class="btn-blue px-2 py-2.5 text-sm" @click="practiceOpen=true">🧪 單人試玩</button>
+        <button v-if="roomEmpty" data-testid="host-open-practice" class="btn-blue px-2 py-2.5 text-sm" @click="practiceOpen=true">🧪 單人試玩</button>
         <button v-else-if="canStart && !allReady" data-testid="force-start" class="btn-ghost px-2 py-2.5 text-sm" @click="start(true)">不等了，開始</button>
-        <button data-testid="start-match" class="btn-primary px-2 py-2.5 text-base" :class="connected.length === 0 || (canStart && !allReady) ? '' : 'col-span-2'" :disabled="!canStart || !allReady" @click="start(false)">
-          {{ connected.length === 0 ? '等待玩家…' : !allReady ? '等大家準備…' : connected.length === 1 ? '▶ 單人遊玩' : '▶ 開始派對！' }}
+        <button data-testid="start-match" class="btn-primary px-2 py-2.5 text-base" :class="roomEmpty || (canStart && !allReady) ? '' : 'col-span-2'" :disabled="!canStart || !allReady" @click="start(false)">
+          {{ roomEmpty ? '等待玩家…' : connected.length === 0 ? '等玩家連線…' : !allReady ? '等大家準備…' : connected.length === 1 ? '▶ 單人遊玩' : '▶ 開始派對！' }}
         </button>
       </div>
 
