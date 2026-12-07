@@ -76,12 +76,14 @@ const canStart = computed(
       <button type="button" class="block w-full" data-testid="qr-toggle" aria-label="放大 QR 碼" title="點一下放大" @click="qrLarge=true">
         <QRCodeDisplay :value="room.snapshot?.joinUrl ?? ''" :size="480" class="!block w-full !rounded-xl !p-1.5 !shadow-none" />
       </button>
-      <div class="flex items-center gap-2.5">
-        <div class="shrink-0 text-[11px] font-bold leading-tight text-white/60">🎉 掃碼加入<br>房號</div>
-        <div data-testid="room-id" class="min-w-0 flex-1 text-[2rem] font-black leading-none tracking-[0.12em] text-party-300">{{ room.roomId }}</div>
+      <div class="flex items-center gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-white/60">🎉 掃碼加入・房號</div>
+          <div data-testid="room-id" class="text-[3.25rem] font-black leading-none tracking-[0.12em] text-party-300">{{ room.roomId }}</div>
+        </div>
         <button
           data-testid="copy-join-url"
-          class="shrink-0 rounded-lg border border-white/20 px-2 py-1.5 text-xs font-bold transition"
+          class="shrink-0 self-end rounded-lg border border-white/20 px-2 py-1.5 text-xs font-bold transition"
           :class="copied ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200' : 'bg-white/5 hover:bg-white/15'"
           @click="copyJoinUrl"
         >{{ copied ? '✅ 已複製' : '📋 複製連結' }}</button>
