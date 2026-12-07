@@ -7,6 +7,14 @@ export interface Party {
   contexts: BrowserContext[]
 }
 
+/**
+ * 按下手機的「加入遊戲」。加入頁一打開就載入 3D 角色預覽；CI 沒有 GPU、用 SwiftShader 軟體繪圖，
+ * 主執行緒會卡 3～5 秒（有 GPU 時約 0.4 秒），點擊要等它空出來才送得進去，所以這一步不能用預設的 5 秒。
+ */
+export async function clickJoin(page: Page) {
+  await page.getByTestId('join-btn').click({ timeout: 30_000 })
+}
+
 /** 開房並讓 n 支「手機」加入（每支手機是獨立的 browser context，互不共用 storage） */
 export async function createParty(
   browser: Browser,
@@ -28,7 +36,8 @@ export async function createParty(
     const roomId = (await host.getByTestId('room-id').textContent())!.trim()
     const players: Page[] = []
     for (let i = 0; i < n; i++) {
-      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+      // 新版 Chromium 也有 DeviceMotionEvent.requestPermission()，測試瀏覽器預設回 denied；真手機是玩家按允許
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['accelerometer', 'gyroscope'] })
       contexts.push(ctx)
       const p = await ctx.newPage()
       await p.goto(`/join/${roomId}`)
@@ -36,10 +45,10 @@ export async function createParty(
       if (id) {
         await p.getByTestId('join-character-search').fill(id)
         const card = p.getByTestId('join-character-' + id)
-        await card.click()
-        await p.getByTestId('confirm-character').click()
+        await card.click({ timeout: 30_000 })
+        await p.getByTestId('confirm-character').click({ timeout: 30_000 })
       } else {
-        await p.getByTestId('join-btn').click()
+        await clickJoin(p)
       }
       await expect(p.getByTestId('ready')).toBeVisible()
       players.push(p)
