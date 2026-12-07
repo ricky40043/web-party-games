@@ -14,6 +14,8 @@ const menuOpen=ref(true)
 const room = useRoomStore()
 const socket = useSocketStore()
 const connected = computed(() => room.players.filter((p) => p.connected))
+// Host practice is only for an empty room: once anyone has joined (even if their phone dropped), that player plays.
+const roomEmpty = computed(() => room.players.length === 0)
 const allReady = computed(() => connected.value.length >= 1 && connected.value.every((p) => p.ready))
 const settings = computed(() => room.settings!)
 
@@ -74,12 +76,14 @@ const canStart = computed(
       <button type="button" class="block w-full" data-testid="qr-toggle" aria-label="放大 QR 碼" title="點一下放大" @click="qrLarge=true">
         <QRCodeDisplay :value="room.snapshot?.joinUrl ?? ''" :size="480" class="!block w-full !rounded-xl !p-1.5 !shadow-none" />
       </button>
-      <div class="flex items-center gap-2.5">
-        <div class="shrink-0 text-[11px] font-bold leading-tight text-white/60">🎉 掃碼加入<br>房號</div>
-        <div data-testid="room-id" class="min-w-0 flex-1 text-[2rem] font-black leading-none tracking-[0.12em] text-party-300">{{ room.roomId }}</div>
+      <div class="flex items-center gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-bold text-white/60">🎉 掃碼加入・房號</div>
+          <div data-testid="room-id" class="text-[3.25rem] font-black leading-none tracking-[0.12em] text-party-300">{{ room.roomId }}</div>
+        </div>
         <button
           data-testid="copy-join-url"
-          class="shrink-0 rounded-lg border border-white/20 px-2 py-1.5 text-xs font-bold transition"
+          class="shrink-0 self-end rounded-lg border border-white/20 px-2 py-1.5 text-xs font-bold transition"
           :class="copied ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200' : 'bg-white/5 hover:bg-white/15'"
           @click="copyJoinUrl"
         >{{ copied ? '✅ 已複製' : '📋 複製連結' }}</button>
@@ -87,15 +91,15 @@ const canStart = computed(
 
       <div class="flex items-baseline justify-between gap-2 text-sm">
         <h2 class="font-black">玩家 {{ room.players.length }} / 8</h2>
-        <span class="truncate text-[11px] text-white/55">{{ connected.length === 0 ? '無玩家時可由主持人試玩' : connected.length === 1 ? '手機操作，另一位對手不操作' : '主持人不算玩家，請用手機操作' }}</span>
+        <span class="truncate text-[11px] text-white/55">{{ roomEmpty ? '無玩家時可由主持人試玩' : connected.length === 0 ? '玩家手機離線中，請重新開啟' : connected.length === 1 ? '手機操作，另一位對手不操作' : '主持人不算玩家，請用手機操作' }}</span>
       </div>
 
       <!-- Start row: secondary action left, start right -->
       <div class="grid grid-cols-2 gap-2">
-        <button v-if="connected.length === 0" data-testid="host-open-practice" class="btn-blue px-2 py-2.5 text-sm" @click="practiceOpen=true">🧪 單人試玩</button>
+        <button v-if="roomEmpty" data-testid="host-open-practice" class="btn-blue px-2 py-2.5 text-sm" @click="practiceOpen=true">🧪 單人試玩</button>
         <button v-else-if="canStart && !allReady" data-testid="force-start" class="btn-ghost px-2 py-2.5 text-sm" @click="start(true)">不等了，開始</button>
-        <button data-testid="start-match" class="btn-primary px-2 py-2.5 text-base" :class="connected.length === 0 || (canStart && !allReady) ? '' : 'col-span-2'" :disabled="!canStart || !allReady" @click="start(false)">
-          {{ connected.length === 0 ? '等待玩家…' : !allReady ? '等大家準備…' : connected.length === 1 ? '▶ 單人遊玩' : '▶ 開始派對！' }}
+        <button data-testid="start-match" class="btn-primary px-2 py-2.5 text-base" :class="roomEmpty || (canStart && !allReady) ? '' : 'col-span-2'" :disabled="!canStart || !allReady" @click="start(false)">
+          {{ roomEmpty ? '等待玩家…' : connected.length === 0 ? '等玩家連線…' : !allReady ? '等大家準備…' : connected.length === 1 ? '▶ 單人遊玩' : '▶ 開始派對！' }}
         </button>
       </div>
 

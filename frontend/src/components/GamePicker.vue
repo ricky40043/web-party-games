@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { catalogById, controllerLabel } from '@/catalog'
-import { stableGames } from '@/games/registry'
 import type { Settings } from '@/stores/room'
 import GameCover from './GameCover.vue'
 import GameGallery from './GameGallery.vue'
@@ -66,7 +65,6 @@ const totalSeconds = computed(() => playlist.value.reduce((s, id) => s + (catalo
         />
         <span class="w-10 text-right text-2xl">{{ settings.rounds }}</span>
       </label>
-      <p class="mt-1 text-xs text-white/60">從 {{ stableGames.length }} 款正式版遊戲隨機抽，抽完一輪才會重複</p>
     </div>
 
     <template v-else>
