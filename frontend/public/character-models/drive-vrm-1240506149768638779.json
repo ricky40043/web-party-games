@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-1240506149768638779",
+  "name": "minato",
+  "creator": "Yama",
+  "source": "Drive VRM 1240506149768638779.vrm",
+  "sourceSHA": "744a7589b0b49eecadac1fac862bdf75e60b7f4551f6012559c51c7faf85734d",
+  "sha256": "bcd01be0984e81f6701552f0f4bc2578a10aea65ba0b28a0e710106464fdfc5f",
+  "bytes": 2519532,
+  "triangles": 2623,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "1240506149768638779",
+    "creator": "Yama",
+    "title": "minato",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

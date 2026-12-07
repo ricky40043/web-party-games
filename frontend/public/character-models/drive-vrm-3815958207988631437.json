@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-3815958207988631437",
+  "name": "JinWoo v1",
+  "creator": "https://www.fab.com/sellers/Flinky",
+  "source": "Drive VRM 3815958207988631437.vrm",
+  "sourceSHA": "b4fcd9cdb1634da8bd88a6a15fa6b0b96aa7eee7cc0a9bf297ce1b38da740dbf",
+  "sha256": "39e1d4687cbcbab1fafe65e6b6cd70541467ce9dd465a98c5fa9b15d94b3738c",
+  "bytes": 1747176,
+  "triangles": 13150,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "+Z",
+  "vrmVersion": 1,
+  "embedded": {
+    "sourceModelId": "3815958207988631437",
+    "creator": "https://www.fab.com/sellers/Flinky",
+    "title": "JinWoo v1",
+    "licenseUrl": "https://vrm.dev/licenses/1.0/",
+    "redistribution": "disallow",
+    "modification": "prohibited",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

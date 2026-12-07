@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-7402565212630494522",
+  "name": "VRoid 494522",
+  "creator": "",
+  "source": "Drive VRM 7402565212630494522.vrm",
+  "sourceSHA": "27e1a2527a6b7d0ed9aa98380e1ffa1a019cd808c97e0efea5bd8dbc025160b0",
+  "sha256": "749b936cfea563dc91370889099fb6e29a4fe627bec56631c5d50681ec5b5f71",
+  "bytes": 2817268,
+  "triangles": 15710,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "7402565212630494522",
+    "creator": "",
+    "title": "",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=author&corporate_commercial_use=disallow&credit=necessary&modification=disallow&personal_commercial_use=disallow&redistribution=disallow&sexual_expression=disallow&version=1&violent_expression=disallow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

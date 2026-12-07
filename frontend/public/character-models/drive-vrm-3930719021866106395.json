@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-3930719021866106395",
+  "name": "Alan",
+  "creator": "@SherryKatzu & @Rarestgrass",
+  "source": "Drive VRM 3930719021866106395.vrm",
+  "sourceSHA": "6315c197778b91ac3f3fdbefb3f2718dd50a3b0fcc49dcc52c5253d5ce517fa3",
+  "sha256": "88894a47112bc396211f09c477d557931a18bcf455c91d98bd49603180bbd80f",
+  "bytes": 3329884,
+  "triangles": 16111,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "3930719021866106395",
+    "creator": "@SherryKatzu & @Rarestgrass",
+    "title": "Alan",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=necessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=disallow&version=1&violent_expression=disallow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

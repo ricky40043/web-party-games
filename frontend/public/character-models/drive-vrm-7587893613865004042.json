@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-7587893613865004042",
+  "name": "Boy",
+  "creator": "@SherryKatzu & @Rarestgrass",
+  "source": "Drive VRM 7587893613865004042.vrm",
+  "sourceSHA": "f824bc98194fbd3cf55d0fee732e71c710f5293f122e05bfe0bd2ac701dbc066",
+  "sha256": "08d19b454c46f6366fa84b7c561aaec566a7038f126acaf7346a034f062851c9",
+  "bytes": 3427716,
+  "triangles": 18564,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "7587893613865004042",
+    "creator": "@SherryKatzu & @Rarestgrass",
+    "title": "Boy",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=necessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

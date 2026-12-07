@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-8940454959860112738",
+  "name": "Tobirama",
+  "creator": "Madara Art's Oficial",
+  "source": "Drive VRM 8940454959860112738.vrm",
+  "sourceSHA": "f8cecf9a5d79c18ebc06fb68d137bc7be1b4ac76ef35dc40b992dea2f0198396",
+  "sha256": "8dbf6a45c43b6b607d5733458d4af79c9da971488f43b155baae4defa1dbdfc4",
+  "bytes": 1051128,
+  "triangles": 20645,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "8940454959860112738",
+    "creator": "Madara Art's Oficial",
+    "title": "Tobirama",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=author&corporate_commercial_use=disallow&credit=necessary&modification=disallow&personal_commercial_use=disallow&redistribution=disallow&sexual_expression=disallow&version=1&violent_expression=disallow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

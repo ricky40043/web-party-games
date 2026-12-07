@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-6785778170331831411",
+  "name": "Evan",
+  "creator": "Samsong",
+  "source": "Drive VRM 6785778170331831411.vrm",
+  "sourceSHA": "60eb4b6c0762f866109237d8bbe79dcbdac330676d8076f042c2ab488e927af7",
+  "sha256": "a7d4a8fde79e6f65e0521b9675aa4aac04798ad88090d4121c5a2e681e6d17c1",
+  "bytes": 3146528,
+  "triangles": 14149,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "6785778170331831411",
+    "creator": "Samsong",
+    "title": "Evan",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=disallow&credit=necessary&modification=disallow&personal_commercial_use=disallow&redistribution=disallow&sexual_expression=disallow&version=1&violent_expression=disallow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}

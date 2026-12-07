@@ -1,0 +1,34 @@
+{
+  "id": "drive-vrm-5705387240128128727",
+  "name": "pain",
+  "creator": "yama",
+  "source": "Drive VRM 5705387240128128727.vrm",
+  "sourceSHA": "26928a3cd21b762b02cd0f8e6ac66a63ef575518d398b1a0e1297b6e48e9105d",
+  "sha256": "5d2fa65f9371c6a5b7b5689d4172b740167ce2521ba1635794b62dd6f65a1634",
+  "bytes": 1396812,
+  "triangles": 10842,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "embedded": {
+    "sourceModelId": "5705387240128128727",
+    "creator": "yama",
+    "title": "pain",
+    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
+    "redistribution": "disallow",
+    "modification": "disallow",
+    "separateAuthorization": "owner-confirmed"
+  },
+  "reviewed": false
+}
