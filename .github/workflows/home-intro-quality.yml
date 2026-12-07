@@ -4,6 +4,7 @@ on:
     paths:
       - 'frontend/src/utils/homeIntro.ts'
       - 'frontend/src/components/HomeIntro.vue'
+      - 'frontend/src/views/HomeView.vue'
       - 'frontend/public/home-intro/**'
       - 'frontend/e2e/home-intro*.spec.ts'
       - 'frontend/playwright.home-intro.config.ts'
@@ -14,7 +15,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: frontend
@@ -40,7 +41,19 @@ jobs:
         run: |
           rm -rf ../backend/static
           cp -R dist ../backend/static
-      - run: npx playwright test -c playwright.home-intro.config.ts
+      - name: Verify default static desktop and existing mobile experience
+        run: npx playwright test -c playwright.home-intro.config.ts
+      - name: Build original video mode (rollback)
+        env:
+          VITE_HOME_STATIC_HERO: 'false'
+        run: |
+          npm run build
+          rm -rf ../backend/static
+          cp -R dist ../backend/static
+      - name: Verify original playback and rollback controls
+        env:
+          VITE_HOME_STATIC_HERO: 'false'
+        run: npx playwright test -c playwright.home-intro.config.ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
