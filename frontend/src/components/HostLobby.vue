@@ -81,12 +81,18 @@ const canStart = computed(
         <span data-testid="room-id" class="text-[3.25rem] font-black leading-none tracking-[0.12em] text-party-300">{{ room.roomId }}</span>
         <button
           data-testid="copy-join-url"
-          class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xl transition"
+          class="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white/85 transition"
           :class="copied ? 'bg-emerald-500/25' : 'bg-white/10 hover:bg-white/20'"
           :title="copied ? '已複製加入連結' : '複製加入連結'"
           :aria-label="copied ? '已複製加入連結' : '複製加入連結'"
           @click="copyJoinUrl"
-        >{{ copied ? '✅' : '📋' }}</button>
+        >
+          <svg v-if="copied" viewBox="0 0 24 24" class="h-6 w-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <svg v-else viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="8.5" y="3" width="12" height="15" rx="3" />
+            <path d="M5.5 7.5A2.5 2.5 0 0 0 3.5 10v8.5A3 3 0 0 0 6.5 21.5h8a2.5 2.5 0 0 0 2-1" />
+          </svg>
+        </button>
       </div>
 
       <div class="flex items-baseline justify-between gap-2 text-sm">
