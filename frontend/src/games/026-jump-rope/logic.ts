@@ -99,13 +99,22 @@ export class JumpRopeLogic {
     return this.jumpers.size >= 2 && alive <= 1
   }
 
+  /** 提示直接使用判定拍點，不受繩速或相位影響。 */
+  jumpCue(now: number): 'jump' | 'ready' | 'wait' {
+    if (this.beats.some((b) => Math.abs(now - b) <= WINDOW + 1e-9)) return 'jump'
+    if (this.beats.some((b) => b - now > WINDOW && b - now <= WINDOW + 0.25)) return 'ready'
+    return 'wait'
+  }
+
   /** 繩子目前的相位：0 = 在腳下，0.5 = 在頭頂 */
   ropePhase(now: number) {
     let k = 0
     while (k < this.beats.length && this.beats[k] <= now) k++
     const prev = k === 0 ? FIRST_BEAT - START_INTERVAL : this.beats[k - 1]
     const next = k < this.beats.length ? this.beats[k] : prev + END_INTERVAL
-    return { phase: Math.max(0, Math.min(1, (now - prev) / (next - prev))), index: k, interval: next - prev }
+    // 首拍前由頭頂等待，不在 0～1.1 秒製造不存在的掃腳拍。
+    const minPhase = k === 0 ? 0.5 : 0
+    return { phase: Math.max(minPhase, Math.min(1, (now - prev) / (next - prev))), index: k, interval: next - prev }
   }
 
   scores(): Record<string, number> {

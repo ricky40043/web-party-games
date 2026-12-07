@@ -119,3 +119,36 @@ describe('026 跳繩大賽', () => {
     expect(g.ropePhase(b0 - START_INTERVAL / 2).phase).toBeCloseTo(0.5)
   })
 })
+
+describe('026 畫面提示與判定同步', () => {
+  it('首拍前繩子在頭頂等待，不顯示虛假的掃腳時機', () => {
+    const g = new JumpRopeLogic(['a'], 60)
+    expect(g.ropePhase(0).phase).toBeCloseTo(0.5)
+    expect(g.ropePhase(1.1).phase).toBeCloseTo(0.5)
+    expect(g.jumpCue(0)).toBe('wait')
+  })
+
+  it('每拍有效窗口完整顯示，準備提示不可當作起跳提示', () => {
+    const g = new JumpRopeLogic(['a', 'b'], 60)
+    for (const b of g.beats) {
+      expect(g.jumpCue(b - WINDOW - 0.01)).toBe('ready')
+      expect(g.jumpCue(b - WINDOW)).toBe('jump')
+      expect(g.jumpCue(b)).toBe('jump')
+      expect(g.jumpCue(b + WINDOW)).toBe('jump')
+      expect(g.jumpCue(b + WINDOW + 0.01)).not.toBe('jump')
+    }
+  })
+
+  it('單人與兩人跟著提示連續三拍得分，保留延遲寬限', () => {
+    for (const ids of [['a'], ['a', 'b']]) {
+      const g = new JumpRopeLogic(ids, 60)
+      for (const b of g.beats.slice(0, 3)) {
+        const t = b - WINDOW + 0.12
+        expect(g.jumpCue(t)).toBe('jump')
+        ids.forEach(id => expect(g.press(id, t, t + 0.15)).toBe(true))
+        expect(g.update(b + WINDOW + GRACE)).toEqual([])
+      }
+      ids.forEach(id => expect(g.scores()[id]).toBe(3))
+    }
+  })
+})
