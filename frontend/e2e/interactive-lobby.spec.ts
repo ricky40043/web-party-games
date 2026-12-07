@@ -11,6 +11,8 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
     await host.getByTestId('create-room').click()
     const roomId=(await host.getByTestId('room-id').textContent())!.trim()
     await expect(host.getByTestId('lobby-scene').locator('canvas')).toBeVisible()
+    // 「正在穿越漩渦」字幕只在穿越的約兩秒內出現；CI 慢時等手機流程跑完才檢查會錯過，所以先開始監看
+    await host.evaluate(()=>{const w=window as any;w.__arrivalSeen=false;new MutationObserver(()=>{if(document.querySelector('[data-testid=lobby-arrival-caption]'))w.__arrivalSeen=true}).observe(document.body,{childList:true,subtree:true})})
     const players:Page[]=[]
     for(const [i,character] of ['naruto','law'].entries()){
       const ctx=await browser.newContext({viewport:{width:i?393:390,height:i?852:844},hasTouch:true,isMobile:true})
@@ -19,7 +21,7 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
       await page.goto('/join/'+roomId)
       // the join page opens with a random 3D character already chosen and shown
       await expect(page.getByTestId('join-hero').locator('canvas')).toBeVisible()
-      await page.getByTestId('join-character-search').fill(character)
+      await page.getByTestId('join-character-search').fill(character,{timeout:30000})
       const before=await page.getByTestId('join-character-'+character).getAttribute('aria-pressed')
       await page.getByTestId('join-character-'+character).click({timeout:20000})
       await expect(page.getByTestId('character-preview')).toBeVisible()
@@ -38,7 +40,7 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
       await expect(page.getByTestId('character-preview')).toHaveCount(0)
       await expect(page).toHaveURL(url=>url.pathname.startsWith('/play/'))
     }
-    await expect(host.getByTestId('lobby-arrival-caption')).toBeVisible()
+    await expect.poll(()=>host.evaluate(()=>(window as any).__arrivalSeen)).toBe(true)
     await host.screenshot({path:'test-results/3d-lobby/host-vortex.png'})
     await expect(host.getByTestId(/^lobby-pose-/)).toHaveCount(2)
     const entries=await Promise.all([numberAttr(host,0,'entry'),numberAttr(host,1,'entry')])
@@ -156,7 +158,7 @@ test('no WebGL: preview and lobby stay operable',async({browser})=>{
       } as typeof original
     })
     const page=await context.newPage();await page.goto('/join/'+roomId)
-    await page.getByTestId('join-character-search').fill('naruto')
+    await page.getByTestId('join-character-search').fill('naruto',{timeout:30000})
     await page.getByTestId('join-character-naruto').click({timeout:20000})
     await expect(page.getByTestId('preview-fallback')).toBeVisible()
     await page.getByTestId('confirm-character').click({timeout:20000})

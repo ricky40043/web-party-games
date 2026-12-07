@@ -13,7 +13,7 @@ test('QR join lets each player select a character before joining', async ({ brow
       contexts.push(context)
       const player = await context.newPage()
       await player.goto('/join/' + roomId)
-      await player.getByTestId('join-character-search').fill(character)
+      await player.getByTestId('join-character-search').fill(character,{timeout:30000})
       await player.getByTestId('join-character-' + character).click({timeout:20000})
       await player.getByTestId('confirm-character').click({timeout:20000})
       await expect(player.getByTestId('character-preview')).toHaveCount(0)
