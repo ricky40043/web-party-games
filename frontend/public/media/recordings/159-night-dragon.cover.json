@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "159-night-dragon",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:15.543Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:06:32.709Z",
   "width": 960,
   "height": 540,
-  "bytes": 45612,
-  "sha256": "631a8d150018e671e17f918b39adcc633af8d76711617737bf9d8ddfb286c964",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 56418,
+  "sha256": "e9e6eb1bf30d60b2b5fdc3bf2b112065d9a59f229c3acacd6fd2e0ca5ea54316"
 }

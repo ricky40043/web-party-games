@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "186-ripple-fishing",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:50.239Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:22:31.927Z",
   "width": 960,
   "height": 540,
-  "bytes": 67231,
-  "sha256": "de9fa5bd9899cf645344ecd4109287349378fd6300113cdaff162011a6bed41f",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 91550,
+  "sha256": "cc874567aef28215edaf47144317b96570c763eb4b7f46f3605de7f8fe351d51"
 }

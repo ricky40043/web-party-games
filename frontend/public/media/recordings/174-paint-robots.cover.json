@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "174-paint-robots",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:35.175Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:15:06.534Z",
   "width": 960,
   "height": 540,
-  "bytes": 59153,
-  "sha256": "16935ae81cc7592f8ffedb6234a4c30380dc9cfb8a8c4008e8b5e7cd14a3093d",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 83323,
+  "sha256": "665ecc42a8ecedc9d1fbf62647374126fbc697fd0d4fcc1b9f0abe7dce3c4c3d"
 }

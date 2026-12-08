@@ -3,8 +3,8 @@
   "gameId": "193-cannon-towers",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:08:36.094Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:26:35.247Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 373,
+  "inputCount": 367,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 11.732671142578125,
-      "rawFrames": 697,
-      "uniqueFrames": 697,
-      "effectiveFps": 59.32152973027604,
-      "duplicateRatio": 0.005698005698005698,
+      "captureSeconds": 11.79956201171875,
+      "rawFrames": 702,
+      "uniqueFrames": 702,
+      "effectiveFps": 59.40898478297762,
+      "duplicateRatio": 0.0056657223796034,
       "longestFreezeMs": 33.333333333333336,
-      "longestSourceGapMs": 99.994873046875,
-      "outputFrames": 351,
-      "dynamicSeconds": 11.732671142578125,
+      "longestSourceGapMs": 116.664306640625,
+      "outputFrames": 353,
+      "dynamicSeconds": 11.79956201171875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 11.7,
-    "bytes": 324823,
-    "sha256": "2668f1dbeb977b272746c0a37ddd75b9d599b4cbb0e02de8fd02769e31216f38"
+    "seconds": 11.766667,
+    "bytes": 605444,
+    "sha256": "4e239f4be3e9ec2a1f7f49d21cf6901fb2ed9f700f7c334877bb61dbaf8dc9a2"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 11.7,
-    "bytes": 592740,
-    "sha256": "b98c656f1fbc36d4abe4d597654f669ca5ee920632b21a127221c987f4d90ff2"
+    "seconds": 11.766,
+    "bytes": 989507,
+    "sha256": "bd312f0e8a6577f899f74510ec30aa8a545d2779823f853855f88514b0b39dc6"
   },
   "notes": [],
   "failureReason": null

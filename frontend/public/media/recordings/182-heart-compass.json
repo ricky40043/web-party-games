@@ -3,8 +3,8 @@
   "gameId": "182-heart-compass",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:04:29.227Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:20:14.853Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 205,
+  "inputCount": 203,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.36596923828125,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.003383940418956,
+      "captureSeconds": 12.349541748046875,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00222640789014,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 370,
-      "dynamicSeconds": 12.36596923828125,
+      "dynamicSeconds": 12.349541748046875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 190817,
-    "sha256": "7b12200c6b97ba9c2fe0558c14c5dc63bdc142d89639f1ecc6cb05ffc1dda161"
+    "bytes": 347116,
+    "sha256": "78abff82764b8418cf8bb27854867c68c109472f49c3af9d469cc444dd7567c2"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 353629,
-    "sha256": "fac07be10690b05b98926993b337738c682cde0304cc6d95030e0885125b5c80"
+    "bytes": 651284,
+    "sha256": "0e29499cc623f72026714497fd991ddcdb4425b9f218702d31d58439fa5e1f5f"
   },
   "notes": [],
   "failureReason": null

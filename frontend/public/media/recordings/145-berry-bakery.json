@@ -3,8 +3,8 @@
   "gameId": "145-berry-bakery",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:31:29.776Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:48:38.976Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 81,
+  "inputCount": 77,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3745087890625,
-      "rawFrames": 744,
-      "uniqueFrames": 744,
-      "effectiveFps": 60.042787367585696,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 371,
-      "dynamicSeconds": 12.3745087890625,
+      "captureSeconds": 12.349922119140626,
+      "rawFrames": 735,
+      "uniqueFrames": 735,
+      "effectiveFps": 59.43357317714613,
+      "duplicateRatio": 0.005405405405405406,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 133.333740234375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349922119140626,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
       "stage": 1
     }
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.366667,
-    "bytes": 317326,
-    "sha256": "c8d16fa29d3c05fc05f6a759d4ca2a689505f6cfb96a7cea95aed9fe278fcafb"
+    "seconds": 12.333333,
+    "bytes": 349291,
+    "sha256": "78dc957ea4613c3670b8c9e12bd39582a134c272d9d3c744e64a3091d1925b2b"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.366,
-    "bytes": 548699,
-    "sha256": "5ee2806cdedcedda90894153f96cc67f48767a4717e79f4a3aaeeef00db418f5"
+    "seconds": 12.333,
+    "bytes": 658698,
+    "sha256": "64554d6b6802e0d5d83c49bfbed674cace8e1123da8ad5af464d6d76a79ff947"
   },
   "notes": [],
   "failureReason": null

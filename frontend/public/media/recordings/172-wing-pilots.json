@@ -3,8 +3,8 @@
   "gameId": "172-wing-pilots",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:42:21.647Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:14:05.527Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 259,
+  "inputCount": 267,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.632427001953126,
-      "rawFrames": 639,
-      "uniqueFrames": 639,
-      "effectiveFps": 60.00511453149902,
+      "captureSeconds": 10.79960009765625,
+      "rawFrames": 647,
+      "uniqueFrames": 647,
+      "effectiveFps": 59.81702971947973,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.667236328125,
-      "outputFrames": 318,
-      "dynamicSeconds": 10.632427001953126,
+      "longestSourceGapMs": 33.3330078125,
+      "outputFrames": 323,
+      "dynamicSeconds": 10.79960009765625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.6,
-    "bytes": 1149002,
-    "sha256": "025551f5de581f3f2adb3c78dc86eed8eab0f81e975abb1dde852e46fdc2c19a"
+    "seconds": 10.766667,
+    "bytes": 1610743,
+    "sha256": "fb9c8ddfcd06bfcdf5f7ef14ed3bcced37908230b1e8ffd902b60835a47c35d7"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.6,
-    "bytes": 1749776,
-    "sha256": "6c7beec15c596236bc02b03317dfb7781af02036f7899b4320cd344c8e17e153"
+    "seconds": 10.766,
+    "bytes": 2343461,
+    "sha256": "ce88cfcf0dfa7691dddf2e960fe8b5bfc2f190e659b4842e4daabed2efdcead2"
   },
   "notes": [],
   "failureReason": null

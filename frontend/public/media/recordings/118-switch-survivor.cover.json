@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "118-switch-survivor",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:20.884Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:44:33.649Z",
   "width": 960,
   "height": 540,
-  "bytes": 63719,
-  "sha256": "e008320b796e60289a327fe3f608ed8e47d4f3215aba665fe8fd7bcfb937a932",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 66148,
+  "sha256": "447cb36c470e070bdd946ba33d52ca84e3a18f05da6c633fd2fc5bddc4a3f2f8"
 }

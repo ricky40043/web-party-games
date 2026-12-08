@@ -3,8 +3,8 @@
   "gameId": "130-balloon-team-burst",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:24:37.957Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:51:33.725Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -17,15 +17,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.29931201171875,
+      "captureSeconds": 12.333161865234375,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.00335622812362,
+      "effectiveFps": 59.83866976402286,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.29931201171875,
+      "longestSourceGapMs": 49.9990234375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.333161865234375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 456285,
-    "sha256": "e612eee3832d3f3d78ff2cad0049d09b9d44878bed62af7af0bc06280cd52b9c"
+    "seconds": 12.3,
+    "bytes": 639053,
+    "sha256": "8a09ae9e4d72f879b4ebe8ea917c38eb6d3245102b91a9da1fc142733828c199"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 850780,
-    "sha256": "1fd2b0f73829cebffb98c6b4aa64dbf1df9673f4d7aa39999f486332c949527f"
+    "seconds": 12.3,
+    "bytes": 1179661,
+    "sha256": "e0d0406cfcddf73b005546839aa5002652e16cd7b38f4cc06d8fbbfb5ad48a70"
   },
   "notes": [],
   "failureReason": null

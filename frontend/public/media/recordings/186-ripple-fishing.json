@@ -3,8 +3,8 @@
   "gameId": "186-ripple-fishing",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:06:01.813Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:22:31.927Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 265,
+  "inputCount": 263,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.832722900390625,
-      "rawFrames": 651,
-      "uniqueFrames": 651,
-      "effectiveFps": 60.00338104988924,
+      "captureSeconds": 11.1995859375,
+      "rawFrames": 673,
+      "uniqueFrames": 673,
+      "effectiveFps": 60.002218273973575,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 324,
-      "dynamicSeconds": 10.832722900390625,
+      "longestSourceGapMs": 16.674072265625,
+      "outputFrames": 335,
+      "dynamicSeconds": 11.1995859375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.8,
-    "bytes": 960492,
-    "sha256": "a056cf791614d261f074702c88bd62eab77a4945d806ae4768a36aa35feb0aac"
+    "seconds": 11.166667,
+    "bytes": 1243560,
+    "sha256": "17f8dc055802a821d7fb8f397a738246a21e0aec4699849f30e37e938c460014"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.8,
-    "bytes": 1931332,
-    "sha256": "bc2f442f31f692af5a153ffd9263ecab15493804770dac76338fb1265ad80c49"
+    "seconds": 11.166,
+    "bytes": 2542650,
+    "sha256": "2caa8bc681698bc18f9ccc0686e8a63ceb0105d4dad0ca1f1e8cfa768b411892"
   },
   "notes": [],
   "failureReason": null

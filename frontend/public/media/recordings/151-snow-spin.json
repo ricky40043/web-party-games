@@ -3,8 +3,8 @@
   "gameId": "151-snow-spin",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:33:28.646Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:02:19.776Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 366,
+  "inputCount": 352,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.332282958984376,
+      "captureSeconds": 12.33286181640625,
       "rawFrames": 741,
       "uniqueFrames": 741,
-      "effectiveFps": 60.005110364491884,
+      "effectiveFps": 60.00229395383214,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.669921875,
+      "longestSourceGapMs": 16.668212890625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.332282958984376,
+      "dynamicSeconds": 12.33286181640625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1206473,
-    "sha256": "48802b99f10ab10e6a7428686876631ba789c8d0d233968acfb133538806a714"
+    "bytes": 1056970,
+    "sha256": "2e9adc832b1d8ab793a9180b8d300b0ff58ad46b37cf5205fccaef5e236315f5"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 2484177,
-    "sha256": "07269062836747d0b6e168bb86e15a43f98d881de1c50b19152f12ba75f2b1d0"
+    "bytes": 1873887,
+    "sha256": "203b5efa073f473e33d098716e1971e4771f4ad2659f55166393aadf2dc3f085"
   },
   "notes": [],
   "failureReason": null

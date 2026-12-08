@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "161-rotating-bridges",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:19.475Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:07:33.200Z",
   "width": 960,
   "height": 540,
-  "bytes": 77744,
-  "sha256": "e5991df39d435d53208ecff25f52122881cbb59ec752eba836156491cbfcaed4",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 86478,
+  "sha256": "79856ce9dec02c6a49b66805b643d53d6920de2495efde14830121031b44900b"
 }

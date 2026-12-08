@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "192-drone-parcels",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:57.957Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:26:01.168Z",
   "width": 960,
   "height": 540,
-  "bytes": 57004,
-  "sha256": "8de943308506057174fe389148e5ae8f6cc1c99072939173df613aee29fe1326",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 65702,
+  "sha256": "ac51390804314d2f43bac5052421b812a978e2bd704c34b58f92a010b8d6813f"
 }

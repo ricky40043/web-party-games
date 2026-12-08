@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "168-tunnel-racers",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:28.374Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:11:31.190Z",
   "width": 960,
   "height": 540,
-  "bytes": 93460,
-  "sha256": "02ee73e60ba714d774a59b70c96d357476ab10d72fded0ca5aa085fa084b5c3b",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 94745,
+  "sha256": "ec0ec50284b36f8eb011c4ccac4b89bdcab08e12087bd1d365a8e39a6b4ac866"
 }

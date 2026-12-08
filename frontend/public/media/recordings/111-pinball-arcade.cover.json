@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "111-pinball-arcade",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:44:36.147Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:58:20.455Z",
   "width": 960,
   "height": 540,
-  "bytes": 32437
+  "bytes": 31790,
+  "sha256": "bc2f8b34e6ea034d02651190387c8d95c24e1d9878eb8b9b06cdc8cac3782d22"
 }

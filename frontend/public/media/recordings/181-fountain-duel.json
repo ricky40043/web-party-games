@@ -3,8 +3,8 @@
   "gameId": "181-fountain-duel",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:04:03.413Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:19:42.238Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 629,
+  "inputCount": 532,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.34931005859375,
-      "rawFrames": 742,
-      "uniqueFrames": 742,
-      "effectiveFps": 60.003352129323716,
+      "captureSeconds": 12.3662099609375,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 59.67875382442974,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 66.664794921875,
       "outputFrames": 370,
-      "dynamicSeconds": 12.34931005859375,
+      "dynamicSeconds": 12.3662099609375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 567524,
-    "sha256": "d718209b6509880377d96e100668bfab2aedd812d43a9ed5e5d2a4b99dd374bb"
+    "bytes": 538906,
+    "sha256": "191adeb607ed61cd2adb27f41d1b21cd28b1a3c9f4dfcc1c0a358d4ee50db5b5"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 964702,
-    "sha256": "378c18ff39faf36fdf6895acc7b7e36110106077e4c3ebc1192a3445e735996d"
+    "bytes": 915591,
+    "sha256": "08a6dc5fc1490ce4737f978c199c330de1d1bc15e7c51b9807eb706f3eb581c1"
   },
   "notes": [],
   "failureReason": null

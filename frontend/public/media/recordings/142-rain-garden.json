@@ -3,8 +3,8 @@
   "gameId": "142-rain-garden",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:30:30.072Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:57:43.522Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 470,
+  "inputCount": 476,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.29931201171875,
+      "captureSeconds": 12.299529052734375,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.00335622812362,
+      "effectiveFps": 60.0022973916982,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 368,
-      "dynamicSeconds": 12.29931201171875,
+      "dynamicSeconds": 12.299529052734375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266667,
-    "bytes": 541169,
-    "sha256": "2f2e5171fc4feef11babe6f1066039610aeeaeed0f2e8f3fbba7b19b6d544cc9"
+    "bytes": 1186407,
+    "sha256": "3ba4eb3d02d08c892e0a564b8dce9d3b7db26c54582a590918b70c8f0023d6d6"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266,
-    "bytes": 974949,
-    "sha256": "d09cefa25328d8516596500b38347021b409658e33b5976d4947306169d68079"
+    "bytes": 2041010,
+    "sha256": "c0034c5f18e3e2ff74cbf415763777baaef7bfdc68a40308ce057a8009db8acc"
   },
   "notes": [],
   "failureReason": null

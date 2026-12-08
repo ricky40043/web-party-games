@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "179-nesting-shuffle",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:41.427Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:18:35.238Z",
   "width": 960,
   "height": 540,
-  "bytes": 60862,
-  "sha256": "ffee34e09c0471e5c4c5daec98133642496e46fc17cba94dedccb6cafd2c3f2d",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 73334,
+  "sha256": "9cc1f242961f5d1a1f3538fd13ffd2bed7377a47200ce8c444b52e2cc1227997"
 }

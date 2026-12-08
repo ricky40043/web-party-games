@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "136-sleepy-guard",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:45.059Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:54:40.028Z",
   "width": 960,
   "height": 540,
-  "bytes": 48275,
-  "sha256": "8ffb243073331025b42201332a70a4e7092ec6595af5c5506ca190f1cec5b054",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 76969,
+  "sha256": "17b38e8d337b39f73a33024e0c4a9473c76ab3d6a5766fd7d85deaf8d7dfda67"
 }

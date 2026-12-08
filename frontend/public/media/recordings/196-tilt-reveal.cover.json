@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "196-tilt-reveal",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:03.239Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:28:19.556Z",
   "width": 960,
   "height": 540,
-  "bytes": 68721,
-  "sha256": "4c5da3a9f1945bc31b299c6a8602b594bd78fc557005d0e9b2f43e78fb07891b",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 85174,
+  "sha256": "b6d894249f9770693d7a17b8beec2d7bdf641f8567ed267379055eee4bc62db0"
 }

@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "130-balloon-team-burst",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:37.927Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:51:33.725Z",
   "width": 960,
   "height": 540,
-  "bytes": 70734,
-  "sha256": "38f3ba14e60f2f242a23120482520d36a20543a337942bed8d108dd43dae0982",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 83916,
+  "sha256": "2cd0ba2f968700157558bb4ede9ae2b954c6c739fa8a6481decc3f1da11f156f"
 }

@@ -3,8 +3,8 @@
   "gameId": "123-baseball-derby",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:26:24.067Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:48:07.879Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -17,15 +17,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.33264404296875,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.00335349189767,
+      "captureSeconds": 12.35020703125,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 59.99899419702289,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.33264404296875,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.35020703125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 665848,
-    "sha256": "acd672d5eded9e2322e8e04126102707f7aced2b619fdbd0deb062fd5182a181"
+    "seconds": 12.333333,
+    "bytes": 708753,
+    "sha256": "9a65019f4c77fd1fff1839b7d83a7f2d4fc2a62135a70a411ac3083e5b640b1e"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1213030,
-    "sha256": "1d4e4e9fbb541bc7978aa6b8f81f844a7c767d81797447a45014fa8ee222210d"
+    "seconds": 12.333,
+    "bytes": 1274849,
+    "sha256": "9171370702bf77c2592cf99fd6829911939db024f961392e52b999a79cc78a9a"
   },
   "notes": [],
   "failureReason": null

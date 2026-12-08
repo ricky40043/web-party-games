@@ -3,8 +3,8 @@
   "gameId": "112-mountain-relay",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:44:56.157Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:58:51.829Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -19,60 +19,68 @@
     3,
     4
   ],
-  "inputCount": 564,
+  "inputCount": 533,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 3.74989794921875,
-      "rawFrames": 226,
-      "uniqueFrames": 226,
-      "effectiveFps": 60.00163285693582,
+      "captureSeconds": 3.766624755859375,
+      "rawFrames": 224,
+      "uniqueFrames": 224,
+      "effectiveFps": 59.20419857409486,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 66.6640625,
+      "outputFrames": 112,
+      "dynamicSeconds": 3.766624755859375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 3.7832919921875,
+      "rawFrames": 224,
+      "uniqueFrames": 224,
+      "effectiveFps": 58.94337536211721,
+      "duplicateRatio": 0.008849557522123894,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 66.6650390625,
+      "outputFrames": 113,
+      "dynamicSeconds": 3.7832919921875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 1,
+      "stage": 2
+    },
+    {
+      "captureSeconds": 3.7666240234375,
+      "rawFrames": 227,
+      "uniqueFrames": 227,
+      "effectiveFps": 60.000679280367265,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 112,
-      "dynamicSeconds": 3.74989794921875,
+      "dynamicSeconds": 3.7666240234375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 3
     },
     {
-      "captureSeconds": 3.78322998046875,
+      "captureSeconds": 3.783291015625,
       "rawFrames": 228,
       "uniqueFrames": 228,
-      "effectiveFps": 60.00163912104392,
+      "effectiveFps": 60.00067112534814,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
+      "longestSourceGapMs": 16.668212890625,
       "outputFrames": 113,
-      "dynamicSeconds": 3.78322998046875,
+      "dynamicSeconds": 3.783291015625,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
-    },
-    {
-      "captureSeconds": 3.766564208984375,
-      "rawFrames": 227,
-      "uniqueFrames": 227,
-      "effectiveFps": 60.00163211367082,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 112,
-      "dynamicSeconds": 3.766564208984375,
-      "quietSeconds": 0,
-      "dynamicFreezeMs": 0
-    },
-    {
-      "captureSeconds": 3.76656494140625,
-      "rawFrames": 227,
-      "uniqueFrames": 227,
-      "effectiveFps": 60.00162044614123,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 112,
-      "dynamicSeconds": 3.76656494140625,
-      "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 4
     }
   ],
   "mp4": {
@@ -80,18 +88,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 14.966667,
-    "bytes": 547848,
-    "sha256": "ab8cabecc84d812b1d3aa6eabae80752fa73299366cb5affc20921893482bd12"
+    "seconds": 15,
+    "bytes": 565850,
+    "sha256": "089e8c3312c8fda8f11aa735a865cc83efad7bbe271b09ba1a340354dbd715e6"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 14.966,
-    "bytes": 992006,
-    "sha256": "b782f89fd8cdbc7dbe8b9a5748fef7376e9c90b223f4e58c419d21a87e8ee578"
+    "seconds": 15,
+    "bytes": 1058303,
+    "sha256": "533a0c142e6883585205f697fd0b61b188db303eee61f91d389ec485a5eade92"
   },
   "notes": [],
   "failureReason": null

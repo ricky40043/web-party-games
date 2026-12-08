@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "137-spinner-blasters",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:46.258Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:55:10.474Z",
   "width": 960,
   "height": 540,
-  "bytes": 57695,
-  "sha256": "d620465b53e93f00b5ed1142c0bc3f74ef767c2302fefd0e270c366dbcda2bf1",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 75284,
+  "sha256": "b5e2f6eb142b29aa425c7dc1cccab7abf56a76be0ed015a742ee5ae8879195c9"
 }

@@ -3,8 +3,8 @@
   "gameId": "165-raft-treasure",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:39:31.436Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:09:53.357Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 780,
+  "inputCount": 866,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.298953125,
+      "captureSeconds": 12.332862060546875,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.00510714199506,
+      "effectiveFps": 59.840124407203085,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.667236328125,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.298953125,
+      "longestSourceGapMs": 49.999755859375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.332862060546875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 671804,
-    "sha256": "27cce15fb0e255b29b8aa335c543e2a2f3856619b725521e7a751e4165b2545b"
+    "seconds": 12.3,
+    "bytes": 656132,
+    "sha256": "a9081b5b171b156dd06838746dba8142d34b49b2399c2b277bd3c658527d70e2"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 1188078,
-    "sha256": "a2829988be1737bf69d8c9897fd74daff212107461179f46dd596bafbc17421f"
+    "seconds": 12.3,
+    "bytes": 1149681,
+    "sha256": "4988f85bf342d3473eac239ace256cabf8f2a5a342b8519b788008a44d2b581f"
   },
   "notes": [],
   "failureReason": null

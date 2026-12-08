@@ -3,8 +3,8 @@
   "gameId": "174-paint-robots",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:43:00.690Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:15:06.534Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 690,
+  "inputCount": 722,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.36561376953125,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00510883077075,
+      "captureSeconds": 12.316210205078125,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.002223711259916,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.667236328125,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.36561376953125,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.316210205078125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 666300,
-    "sha256": "4d1a1485d7362651cd46bf5a111ac7a4829cacbc76e150ed9f6e4b02ca1d3b9e"
+    "seconds": 12.3,
+    "bytes": 1330123,
+    "sha256": "7726c202cf4c6f91b5d8ae9f7abdf1edc655cec1ef185fdf1df503eccd927a4e"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 1320156,
-    "sha256": "bf19c62575636beacc08ceca6593728aed56ec44a497f2c2083b8fb636c64b61"
+    "seconds": 12.3,
+    "bytes": 2473001,
+    "sha256": "5dd782c67a8cf7da97a9c4795fd17ff1df87a5137047b056b588266ca8ec33fd"
   },
   "notes": [],
   "failureReason": null

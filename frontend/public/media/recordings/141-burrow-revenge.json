@@ -3,8 +3,8 @@
   "gameId": "141-burrow-revenge",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:30:10.371Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:57:13.143Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 113,
+  "inputCount": 108,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.36597509765625,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00335550899119,
+      "captureSeconds": 12.332862060546875,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.002292766030195,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.36597509765625,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.332862060546875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 280716,
-    "sha256": "0b818280ef31feccb958620b264de8fda909cf643fae21d7240ab62a5667fa54"
+    "seconds": 12.3,
+    "bytes": 502866,
+    "sha256": "010d0a3e9f5db011f4d09f18c3cde26a46e084561d20705b18aeaa4e2788647d"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 542988,
-    "sha256": "f4d5e0d69c9960fcd99d3b508caad39a5251734679ac50c04d83a9f00c7e3caa"
+    "seconds": 12.3,
+    "bytes": 894268,
+    "sha256": "701d347cd36a988bbd3886e9957d104f154c4b965dc748a7f5700b803933d8ea"
   },
   "notes": [],
   "failureReason": null

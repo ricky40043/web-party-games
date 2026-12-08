@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "108-bingo-cannon",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:43:37.643Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:55:17.863Z",
   "width": 960,
   "height": 540,
-  "bytes": 79813
+  "bytes": 80590,
+  "sha256": "1209e95c7e34ddd54582c3d01a5d15124072d8d13faa5083bdead4c5ed1fc9ab"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "104-sumo-boss",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:42:37.281Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:53:02.492Z",
   "width": 960,
   "height": 540,
-  "bytes": 28845
+  "bytes": 57044,
+  "sha256": "914ca8cf977dde13a5165a421deae5c3dbe169d8e6216184e6467b4467437093"
 }

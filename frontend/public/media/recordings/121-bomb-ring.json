@@ -3,8 +3,8 @@
   "gameId": "121-bomb-ring",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:21:32.617Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:46:51.985Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 49,
+  "inputCount": 54,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.649405029296876,
-      "rawFrames": 640,
-      "uniqueFrames": 640,
-      "effectiveFps": 60.003352134892914,
+      "captureSeconds": 11.19984619140625,
+      "rawFrames": 673,
+      "uniqueFrames": 673,
+      "effectiveFps": 60.0008239859251,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 319,
-      "dynamicSeconds": 10.649405029296876,
+      "outputFrames": 335,
+      "dynamicSeconds": 11.19984619140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.633333,
-    "bytes": 334882,
-    "sha256": "fe3b80f647a822c500c50cc1d74717107678ead6ea64fc1f00ccf0f1d4c468f7"
+    "seconds": 11.166667,
+    "bytes": 415777,
+    "sha256": "3e88bb6dc457e2a8270a4367b88dd93c3e3bab80f7c2cbe400e422a6a5f99ec1"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.633,
-    "bytes": 618586,
-    "sha256": "c7c4ae17d5cd2bfeed08c0f85f84aeb5c57f4461d62d7ea311a962ea5f1a3711"
+    "seconds": 11.166,
+    "bytes": 762550,
+    "sha256": "05e4adde188eaa59db74c9c9a7909c33bce51c9e3858de797d83305a2c32c46c"
   },
   "notes": [],
   "failureReason": null

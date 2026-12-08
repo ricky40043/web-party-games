@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "184-land-grab",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:47.472Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:21:18.789Z",
   "width": 960,
   "height": 540,
-  "bytes": 58988,
-  "sha256": "9875ec9f1c46ecfcf0ca7eaf25692ef564e0aaf82b6033dc52e5273db37c69d1",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 63028,
+  "sha256": "fd8551e79a19f499a6f263134398b298ce82f8aad15cef2d69d7b240f191fc7a"
 }

@@ -3,8 +3,8 @@
   "gameId": "111-pinball-arcade",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:44:36.147Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:58:20.455Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 162,
+  "inputCount": 163,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366330078125,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.0016330885859,
+      "captureSeconds": 12.333197021484375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.00066314605396,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.366330078125,
+      "longestSourceGapMs": 16.678955078125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.333197021484375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 186722,
-    "sha256": "c9c11e3d20658e907b279907ec848c4dadd3ccca10f3e69d43ef1a9749adaf3e"
+    "seconds": 12.3,
+    "bytes": 232973,
+    "sha256": "7b8e069be9ce384718767996c569e7ce82b0279a40b5f6296f296b2ba696dbe4"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 286858,
-    "sha256": "67eb3d4e2ed4ce123c66c6341655d91ce4d3a488480519051f502c07cd25b289"
+    "seconds": 12.3,
+    "bytes": 364151,
+    "sha256": "d4a0e99b6fd4ab2bc9fe58255d2a14ccdada26f94da9c88e3d7a78f28e5b4818"
   },
   "notes": [],
   "failureReason": null

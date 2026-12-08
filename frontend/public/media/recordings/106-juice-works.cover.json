@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "106-juice-works",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:42:57.086Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:54:14.315Z",
   "width": 960,
   "height": 540,
-  "bytes": 58549
+  "bytes": 56340,
+  "sha256": "5aeb2c7e7ef824e129c5003166a09cda402689244fa9764d19223e94aea4d758"
 }

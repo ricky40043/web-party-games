@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "158-canyon-paths",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:14.525Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:05:53.910Z",
   "width": 960,
   "height": 540,
-  "bytes": 69308,
-  "sha256": "d88117c451898659e37d5007cff2abc1419ba1a620f5d375dc0fee3ec404e637",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 70774,
+  "sha256": "e42bcc67f8051c74471782cb8b624cf58d974a5affe3cc5cce34c4f5d3762d65"
 }

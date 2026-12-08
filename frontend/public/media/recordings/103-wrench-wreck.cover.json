@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "103-wrench-wreck",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:42:16.854Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:52:30.471Z",
   "width": 960,
   "height": 540,
-  "bytes": 67483
+  "bytes": 75729,
+  "sha256": "24fd651ffe7ed3d19022c3716433755df327b0176a683caa44903a703d2bb876"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "101-dragon-raid",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:45:55.367Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:51:27.214Z",
   "width": 960,
   "height": 540,
-  "bytes": 49703
+  "bytes": 69349,
+  "sha256": "03efa6c7c9f1b53aa5e9786d242ac4ee9e6159b2958eb3be812d04794c2a6de2"
 }

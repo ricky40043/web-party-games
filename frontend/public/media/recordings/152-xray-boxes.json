@@ -3,8 +3,8 @@
   "gameId": "152-xray-boxes",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:33:49.082Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:02:50.516Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 16,
+  "inputCount": 18,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.34894677734375,
+      "captureSeconds": 12.2995283203125,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 59.76218161001284,
-      "duplicateRatio": 0.002702702702702703,
-      "longestFreezeMs": 33.333333333333336,
-      "longestSourceGapMs": 66.662109375,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.34894677734375,
+      "effectiveFps": 60.00230096476165,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.2995283203125,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 33.333333333333336,
+      "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     }
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 374588,
-    "sha256": "e2de6604443b8af520e9d3f5c9ba2321c5e6a3350a2c3231a3e3468f7d7241ae"
+    "seconds": 12.266667,
+    "bytes": 378860,
+    "sha256": "3b22f4dd9a63de3ef30a439941e7a7e67b116607683a0f7e59df1e1e3805ed7c"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 829925,
-    "sha256": "4214a4d24bda70deb344ef8de4d20dfb4e473879b7deacd9f5ecbb57ffc17e68"
+    "seconds": 12.266,
+    "bytes": 815116,
+    "sha256": "55d9930a7b87774694d1db8e7431829fa9218fd9504ba173cdefb967f73e648c"
   },
   "notes": [],
   "failureReason": null

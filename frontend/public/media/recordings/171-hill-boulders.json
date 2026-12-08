@@ -3,8 +3,8 @@
   "gameId": "171-hill-boulders",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:42:01.944Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:13:35.049Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 375,
+  "inputCount": 372,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.365613037109375,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.005112384905445,
+      "captureSeconds": 12.316213134765626,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00220943838538,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.67724609375,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.365613037109375,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.316213134765626,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 367022,
-    "sha256": "ea04e3b5a14612e800927dd3b1abdd9c91bb96f4e2a61d8b48b3a2547e7efcb5"
+    "seconds": 12.3,
+    "bytes": 646024,
+    "sha256": "e1890c4f45b322e1b152d1caf5241c305e4ff33be0d92dae159c180412f8cdca"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 700212,
-    "sha256": "a5f24a3ba79f9c907f8b9e269e6549a4825382f27ee72c880b58a1935475fa94"
+    "seconds": 12.3,
+    "bytes": 971856,
+    "sha256": "fbf27850ab744ec58c3f5f3503b78469fcd0daf1370b2f2717c69990dcf215f8"
   },
   "notes": [],
   "failureReason": null

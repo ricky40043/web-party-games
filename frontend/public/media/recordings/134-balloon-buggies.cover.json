@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "134-balloon-buggies",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:42.992Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:53:37.486Z",
   "width": 960,
   "height": 540,
-  "bytes": 60415,
-  "sha256": "f05aab0fc77fb29b33945ec68d5c34f18088de1152cecb91c99c3b684c0346f9",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 91031,
+  "sha256": "661acc32ddbb4bc774116a837cb8e859f1d9afb8164fbb2379b7d973a6b74454"
 }

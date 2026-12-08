@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "148-door-manor",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:25:00.628Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:00:48.432Z",
   "width": 960,
   "height": 540,
-  "bytes": 63601,
-  "sha256": "a546bc66129b17d7537f2728b0bef0f333500dd00ae1e836d172bda0e1e93e24",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 68987,
+  "sha256": "a05645fadc7d2e10b751269bb77c2f168ec88cbe3acc69e2d78167049174f730"
 }

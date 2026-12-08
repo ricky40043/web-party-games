@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "197-tank-crossfire",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:04.490Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:28:54.667Z",
   "width": 960,
   "height": 540,
-  "bytes": 53684,
-  "sha256": "05b8dbc9dd650939c1dade3be6a04084bf04c3bbb86385dfb1e64ed4662562da",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 62092,
+  "sha256": "f7472c9b6ed9af06c76c80b69a5f5cabcb0aea5867c8cab326824fd2a4d4d68a"
 }

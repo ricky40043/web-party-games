@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "143-critter-traps",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:53.991Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:58:14.347Z",
   "width": 960,
   "height": 540,
-  "bytes": 62026,
-  "sha256": "18811b06ab1b2002936a5694468f5279526acf7500dbd309aec316036d6f84da",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 82673,
+  "sha256": "7fb5692e457daa01fee7c573d2d11f5fb71cb725df0198f89f3850badac2b840"
 }

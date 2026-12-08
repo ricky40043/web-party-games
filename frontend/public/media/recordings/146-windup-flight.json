@@ -3,8 +3,8 @@
   "gameId": "146-windup-flight",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:31:49.704Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:59:46.701Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 650,
+  "inputCount": 642,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.315836181640625,
+      "captureSeconds": 12.316196044921876,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 60.004045937346646,
+      "effectiveFps": 60.00229269691587,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.315836181640625,
+      "dynamicSeconds": 12.316196044921876,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 251211,
-    "sha256": "7a99e8a2b2a8475ebc99214e30cdbaea3e6b306eab196bf184602aae39b9d4fd"
+    "bytes": 488949,
+    "sha256": "48e89d30640f02b1668debfb6ca992bf461cd8dc9c461f61ccc0d53568ac26ff"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 485384,
-    "sha256": "0dd5d55f0882bef0292eacaf0331490a1276e9f0f352902e1b43b5f8ec266165"
+    "bytes": 879125,
+    "sha256": "9c04c833180423db797aa023d0407c7054fcb347ad9e0daf7ec31665a03852be"
   },
   "notes": [],
   "failureReason": null

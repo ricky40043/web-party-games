@@ -3,8 +3,8 @@
   "gameId": "103-wrench-wreck",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:42:16.854Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:52:30.471Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 61,
+  "inputCount": 59,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.316330078125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00163971835538,
+      "captureSeconds": 12.299864013671876,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 59.91936164341247,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.672119140625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.316330078125,
+      "longestSourceGapMs": 33.333251953125,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299864013671876,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 319808,
-    "sha256": "763a8e304de38fb0674441484a4d42be318f97a43b6e445a2da9a7093b985003"
+    "seconds": 12.266667,
+    "bytes": 551272,
+    "sha256": "1ebb75ae487b6e1e44afca7f4cb330128345df47432093655c1964b7e170011e"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 742180,
-    "sha256": "ccddf15cb89b3dd38ea240b7c7fd8bd176b6f1af4476ba43ac6be393ce2affc4"
+    "seconds": 12.266,
+    "bytes": 1410434,
+    "sha256": "2c21e168c87dac1c81c5b8594cad4b29209e4f163f0268f6e2fe67478e31e70c"
   },
   "notes": [],
   "failureReason": null

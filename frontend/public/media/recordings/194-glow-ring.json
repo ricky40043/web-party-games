@@ -3,8 +3,8 @@
   "gameId": "194-glow-ring",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:08:55.770Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:50:10.767Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,22 +13,37 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 249,
+  "inputCount": 407,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 11.0160439453125,
-      "rawFrames": 660,
-      "uniqueFrames": 660,
-      "effectiveFps": 59.821838336112926,
+      "captureSeconds": 9.99989892578125,
+      "rawFrames": 601,
+      "uniqueFrames": 601,
+      "effectiveFps": 60.00060645144216,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 49.998046875,
-      "outputFrames": 330,
-      "dynamicSeconds": 11.0160439453125,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 299,
+      "dynamicSeconds": 9.99989892578125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 5.299946044921875,
+      "rawFrames": 317,
+      "uniqueFrames": 317,
+      "effectiveFps": 59.6232484862321,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 158,
+      "dynamicSeconds": 5.299946044921875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 2,
       "stage": 1
     }
   ],
@@ -37,18 +52,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 11,
-    "bytes": 692969,
-    "sha256": "b2d47c3885c39220bad03365305e445469e1892d7b64ebbc83cb8cdc94a116a3"
+    "seconds": 15.233333,
+    "bytes": 1266260,
+    "sha256": "5606967eeda15255a7b58f0285f299365677ca5e60ed328e2f70bca456bb93d4"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 11,
-    "bytes": 1203309,
-    "sha256": "a5260cd21f21070368872dccd28a23474555b2f58455480ad75c523ae6e1ea7c"
+    "seconds": 15.233,
+    "bytes": 2215274,
+    "sha256": "bf916f534a11bde9b51f8d11f180ac9d52a16914a5a4979db6082dfb1e6b9dad"
   },
   "notes": [],
   "failureReason": null

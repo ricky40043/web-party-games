@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "121-bomb-ring",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:24.810Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:46:51.985Z",
   "width": 960,
   "height": 540,
-  "bytes": 68228,
-  "sha256": "69a61b696595b15df035426b35db50f350dce703276197aef03e7bc6842e946d",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 76916,
+  "sha256": "3bd41be8b5346c5d608b4791354e11a5523044035c200778ee3851a2355e6248"
 }

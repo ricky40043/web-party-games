@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "110-rescue-op",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:43:58.338Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:57:32.237Z",
   "width": 960,
   "height": 540,
-  "bytes": 61624
+  "bytes": 60965,
+  "sha256": "86c0ad681bcc3023b75ac97b71e39cc75c95a259377e45613f5061d0ab52b7c2"
 }

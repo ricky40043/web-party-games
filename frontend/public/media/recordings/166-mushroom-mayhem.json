@@ -3,8 +3,8 @@
   "gameId": "166-mushroom-mayhem",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:39:51.414Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:10:23.908Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,22 +13,37 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 235,
+  "inputCount": 313,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.099139892578124,
-      "rawFrames": 607,
-      "uniqueFrames": 607,
-      "effectiveFps": 60.00510998420276,
+      "captureSeconds": 5.249798828125,
+      "rawFrames": 316,
+      "uniqueFrames": 316,
+      "effectiveFps": 60.00229919524446,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.68798828125,
-      "outputFrames": 302,
-      "dynamicSeconds": 10.099139892578124,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 157,
+      "dynamicSeconds": 5.249798828125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 5.166468017578125,
+      "rawFrames": 311,
+      "uniqueFrames": 311,
+      "effectiveFps": 60.00230698134044,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 154,
+      "dynamicSeconds": 5.166468017578125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 2,
       "stage": 1
     }
   ],
@@ -37,18 +52,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.066667,
-    "bytes": 474544,
-    "sha256": "97ebed4d89a0b988708c14dcc236435b3cbfcfdd9d031d773c51f2d20e5e82f8"
+    "seconds": 10.366667,
+    "bytes": 1101208,
+    "sha256": "82b6784ec8fca3ae940ca4975a48cb7712bfdcd05f87db4b93a06307929ca423"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.066,
-    "bytes": 846332,
-    "sha256": "fb8615b1c54488150cd72a273373b50e4e8d4e161e225a851ee1a0748392d087"
+    "seconds": 10.366,
+    "bytes": 1860640,
+    "sha256": "89a51fe41d02b8d178ebe4af48aba1ea9ccc130c499e330cf469168d988267f2"
   },
   "notes": [],
   "failureReason": null

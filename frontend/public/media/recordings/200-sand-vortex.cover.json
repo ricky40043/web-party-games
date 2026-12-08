@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "200-sand-vortex",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:08.492Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:30:32.777Z",
   "width": 960,
   "height": 540,
-  "bytes": 48485,
-  "sha256": "f40311f969b80cd93ed88011ba2fe3a925010d1a7bfcb6e5fd67ab4637cafe6d",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 76572,
+  "sha256": "2237fadd75f785f79ee171a9c9acbad76f313b8a7d8cf34518e579f749e7c7c0"
 }

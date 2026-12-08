@@ -3,8 +3,8 @@
   "gameId": "129-snowball-arena",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:24:17.701Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:51:03.331Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 506,
+  "inputCount": 509,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.33264013671875,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.00337249740639,
+      "captureSeconds": 12.366494140625,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00083706524923,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.33264013671875,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366494140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 321350,
-    "sha256": "e9973b0ae51e507b7d54e36a7cc69c3736ad4d9e12912cfcd3ea2e7906810dfe"
+    "seconds": 12.333333,
+    "bytes": 356276,
+    "sha256": "4f3af200e60ad4cc7c84b70a0cb6895567e2ec44dccdc5a5201e9c4c85dbe558"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 608061,
-    "sha256": "87825771ed70b49c9646c4ee16b61d8c97976f2ce48e63456ca41c8477c04464"
+    "seconds": 12.333,
+    "bytes": 644926,
+    "sha256": "e226d74b502f3a7b83a555793c29740d5153b9fe16329c7145dcec2048d50902"
   },
   "notes": [],
   "failureReason": null

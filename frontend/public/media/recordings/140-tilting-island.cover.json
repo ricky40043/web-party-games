@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "140-tilting-island",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:50.392Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:56:41.987Z",
   "width": 960,
   "height": 540,
-  "bytes": 47963,
-  "sha256": "33a2c8d146cb38200689fc6b2964d6f4c8df445a964ad85dc6d00fb6c774ad69",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 61477,
+  "sha256": "1b4d7fc390337160a26812f313a38ff885300f5d157eea831663cd9821cdd429"
 }

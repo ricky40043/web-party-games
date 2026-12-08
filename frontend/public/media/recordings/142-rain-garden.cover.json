@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "142-rain-garden",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:24:52.610Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T13:57:43.522Z",
   "width": 960,
   "height": 540,
-  "bytes": 55799,
-  "sha256": "63b9fdb52c319171b5fbe9e3716d062fac1973f2c7d6b27fef92cb2843c14830",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 75590,
+  "sha256": "93c71ffbae0747e7b481b65a0b65b89761a6737e10143a82dd4f274ef4ecd263"
 }
