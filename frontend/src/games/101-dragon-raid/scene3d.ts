@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
+import { StaticPropLibrary } from '@/sdk/three/static-props'
 import { WEAK_POINTS, FIRE_ZONES, RANGE, type DragonLogic } from './logic'
 
 const OBSIDIAN = 0x1e2436
@@ -59,6 +60,8 @@ function ring(r: number, c: number, x: number, z: number) {
 
 export class DragonScene {
   readonly engine: three.PartyThreeEngine
+  private readonly props = new StaticPropLibrary()
+  private disposed = false
   private dragon = new THREE.Group()
   private head = new THREE.Group()
   private jaw = new THREE.Group()
@@ -99,17 +102,36 @@ export class DragonScene {
     const pillarMat = mat(0x2e3444, 0.68, 0.22)
     const capMat = mat(HORN_GOLD, 0.32, 0.65)
     const crystalMat = mat(0xff8f36, 0.2, 0.3, 0xff4d1a, 1.1)
+    const pillarFallback = new THREE.Group()
+    s.add(pillarFallback, this.props.root)
+    const placements: { x: number; z: number; height: number; rotation: number }[] = []
     for (let i = 0; i < 12; i++) {
       const a = (i * Math.PI) / 6
       const x = 13.2 * Math.cos(a)
       const z = 13.2 * Math.sin(a)
       const h = 3.4 + (i % 3) * 0.6
-      s.add(
+      pillarFallback.add(
         mesh(new THREE.CylinderGeometry(0.48, 0.78, h, 8), pillarMat, x, h / 2, z),
         mesh(new THREE.CylinderGeometry(0.86, 0.64, 0.28, 8), capMat, x, h + 0.14, z),
-        mesh(new THREE.OctahedronGeometry(0.46, 0), crystalMat, x, h + 0.8, z),
       )
+      s.add(mesh(new THREE.OctahedronGeometry(0.46, 0), crystalMat, x, h + 0.8, z))
+      placements.push({ x, z, height: h + 0.28, rotation: -a })
     }
+
+    this.engine.canvas.dataset.dungeonProps = 'loading'
+    void this.props.place('dungeon.pillar_decorated', placements).then(() => {
+      if (this.disposed) return
+      pillarFallback.visible = false
+      this.engine.canvas.dataset.dungeonProps = 'glb'
+    }).catch(() => {
+      if (!this.disposed) this.engine.canvas.dataset.dungeonProps = 'fallback'
+    })
+    this.engine.canvas.dataset.dungeonRubble = 'loading'
+    void this.props.place('dungeon.rubble_large', [{ x: -12.5, z: -6.5, height: 0.8 }, { x: 12.5, z: -6.5, height: 0.8, rotation: Math.PI }]).then(() => {
+      if (!this.disposed) this.engine.canvas.dataset.dungeonRubble = 'glb'
+    }).catch(() => {
+      if (!this.disposed) this.engine.canvas.dataset.dungeonRubble = 'unavailable'
+    })
 
     const warmRim = new THREE.DirectionalLight(0xff9e5e, 1.8)
     warmRim.position.set(-12, 11, -12)
@@ -325,6 +347,8 @@ export class DragonScene {
   }
 
   dispose() {
+    this.disposed = true
+    this.props.dispose()
     this.engine.dispose()
   }
 }

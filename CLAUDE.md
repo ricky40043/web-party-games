@@ -25,7 +25,7 @@ node scripts/gen-roadmap.mjs                 # 依 games.json 重新產生 GAME_
 - **結算以 `roundId` 冪等。** 不要新增任何繞過 `match.Settle` 加分的路徑。
 - **遊戲資源一律透過 `ctx`**（`ctx.setTimeout`、`ctx.addListener`、`ctx.requestFrame`、`ctx.audio`），不要直接呼叫 `window.setTimeout` / `addEventListener` / `requestAnimationFrame`，否則 destroy 收不乾淨。`sdk/host.test.ts` 會檢查。
 - **`implementationStatus: done` 只能給完整可玩的遊戲**（玩法、勝負、計分、2～8 人、測試）。不能用假畫面或假資料標完成。
-- **不使用任天堂或任何既有作品的角色、名稱、圖片、音效、模型、關卡。** 美術用 Canvas／SVG／emoji 自己畫，音效用 Web Audio 合成。
+- **不使用任天堂或任何既有作品的角色、名稱、圖片、音效、模型、關卡。** UI 可使用 Canvas／SVG；3D 美術優先使用經審查、合法可再散布的原創資產，音效可使用合法素材或 Web Audio 合成。
 - 不得為了讓 build 過而刪測試或跳過錯誤。
 
 ## 新增一款遊戲的流程
@@ -43,3 +43,9 @@ node scripts/gen-roadmap.mjs                 # 依 games.json 重新產生 GAME_
 - iOS 的 `DeviceMotionEvent.requestPermission()` 必須在點擊事件的同一個呼叫堆疊裡；非 HTTPS 一律沒有感測器。
 - 部署會重啟伺服器並清掉所有記憶體中的房間。
 - 本機 shell 的 PATH 可能沒有 `/opt/homebrew/bin`（node、gh 都在那）。
+
+## 美術資產升級（優先於舊 Low Poly 開發規範）
+
+- 正式場景、怪物與道具優先使用經視覺審查的原創或可合法商用、改作、公開再散布的 GLB/glTF；保留來源、作者、授權與版本。不得使用既有作品 IP。
+- Box/Sphere/Cone 等基礎幾何可用於碰撞、警示區、程序化功能與臨時備援；不可將它們冒充精緻正式美術。不要為了換美術修改玩法與計分。
+- 美術 PR 必須在合併前提供實際 WebGL 截圖與遊玩錄影、1/4/8 人（依支援人數）、真實資產載入狀態與效能記錄。人工未核准或未能渲染即維持 Draft，不得宣告完成；單元測試通過不等同美術驗收。
