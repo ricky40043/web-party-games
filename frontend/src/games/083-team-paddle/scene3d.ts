@@ -33,7 +33,7 @@ export class PaddleScene {
       skyTop: 0x48baff, skyBottom: 0xc2f0ff, fogColor: 0xb8eaff, fogNear: 65, fogFar: 125, fov: 42,
     })
     engine.canvas.dataset.testid = 'paddle-3d'
-    engine.camera.position.set(-1, 24, 35)
+    engine.camera.position.set(-4, 18, 28)
     engine.camera.lookAt(0, 0, 0)
     const scene = engine.scene
     scene.add(box(55, 0.5, 26, 0x28a8d8, 0, -0.3, 0))

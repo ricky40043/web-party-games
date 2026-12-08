@@ -33,7 +33,7 @@ export class TugScene {
       skyTop: 0x50bfff, skyBottom: 0xc6edff, fogColor: 0xc4e8e0, fogNear: 55, fogFar: 110, fov: 40,
     })
     engine.canvas.dataset.testid = 'tug-3d'
-    engine.camera.position.set(0, 15, 37)
+    engine.camera.position.set(0, 10.5, 24)
     engine.camera.lookAt(0, 1, 0)
     const scene = engine.scene
     scene.add(box(60, 0.6, 30, 0x79bb57, 0, -0.35))
