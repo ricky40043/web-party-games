@@ -103,34 +103,69 @@ class KartDashGame implements MiniGame {
 
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
+      const sz = this.scene3d.standZ
+      const crowdRoles = ['crowd.knight.01', 'crowd.mage.01', 'crowd.barbarian.01', 'crowd.rogue.01'] as const
+      const crowdPlacements: Record<string, three.ModelPlacement[]> = {
+        'crowd.knight.01': [],
+        'crowd.mage.01': [],
+        'crowd.barbarian.01': [],
+        'crowd.rogue.01': [],
+      }
+      for (let row = 0; row < 3; row++) {
+        for (let i = 0; i < 10; i++) {
+          const role = crowdRoles[(row * 10 + i) % crowdRoles.length]
+          crowdPlacements[role].push({
+            x: -22.5 + i * 5.0 + (row % 2 ? 1.8 : 0),
+            y: 0.8 + row * 0.8,
+            z: sz - row * 1.6,
+            height: 1.65,
+            rotationY: 0,
+          })
+        }
+      }
       void Promise.all([
-        this.assets.loadPbrMaterial('material.grass.01', { repeat: [18, 18], roughness: 0.92 }).then((grassMat) => {
-          if (this.destroyed) return
-          this.scene3d.root.traverse((obj) => {
-            if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.PlaneGeometry && obj.position.y < -0.05) {
-              obj.material = grassMat
-            }
-          })
+        // 1. 地面與賽道真實 PBR 貼圖（ShapeGeometry 為世界公尺 UV，需使用 0.16~0.18 比例呈現清晰顆粒）
+        this.assets.loadPbrMaterial('material.grass.01', { repeat: [36, 28], roughness: 0.92 }).then((m) => {
+          if (!this.destroyed) this.scene3d.surfaces.ground.material = m
         }),
-        this.assets.loadPbrMaterial('material.asphalt.01', { repeat: [8, 8], roughness: 0.85 }).then((roadMat) => {
-          if (this.destroyed) return
-          this.scene3d.root.traverse((obj) => {
-            if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.ShapeGeometry && Math.abs(obj.position.y) < 0.05) {
-              obj.material = roadMat
-            }
-          })
+        this.assets.loadPbrMaterial('material.grass.01', { repeat: [0.16, 0.16], roughness: 0.9 }).then((m) => {
+          if (!this.destroyed) {
+            this.scene3d.surfaces.outerGrassRing.material = m
+            this.scene3d.surfaces.innerGrass.material = m
+          }
         }),
+        this.assets.loadPbrMaterial('material.asphalt.01', { repeat: [0.18, 0.18], roughness: 0.82, metalness: 0.05 }).then((m) => {
+          if (!this.destroyed) this.scene3d.surfaces.asphaltTrack.material = m
+        }),
+        this.assets.loadPbrMaterial('material.bricks.01', { repeat: [14, 1], roughness: 0.85 }).then((m) => {
+          if (!this.destroyed) this.scene3d.surfaces.standSteps.forEach((step) => { step.material = m })
+        }),
+        // 2. 全面替換原本 12 棵低面數幾何樹為寫實橡樹群（包含內場綠地與外圍賽道）
         this.assets.placeModel('nature.tree.oak.01', [
-          { x: -46, y: 0, z: -26, height: 11, rotationY: 0.3 },
-          { x: 46, y: 0, z: -26, height: 11.5, rotationY: 1.8 },
-          { x: 0, y: 0, z: -34, height: 12, rotationY: 0.9 },
-          { x: -48, y: 0, z: 12, height: 10, rotationY: 2.1 },
-          { x: 48, y: 0, z: 12, height: 10.5, rotationY: -0.6 },
-        ]),
+          { x: -10, y: 0, z: 3.5, height: 6.2, rotationY: 0.3 },
+          { x: 10, y: 0, z: 3.5, height: 6.4, rotationY: 1.7 },
+          { x: -16, y: 0, z: -2.2, height: 5.8, rotationY: 2.4 },
+          { x: 16, y: 0, z: -2.2, height: 6.0, rotationY: 0.9 },
+          { x: -40, y: 0, z: -22, height: 10.5, rotationY: 0.5 },
+          { x: 40, y: 0, z: -22, height: 10.8, rotationY: 2.1 },
+          { x: -42, y: 0, z: 18, height: 11.2, rotationY: 1.2 },
+          { x: 42, y: 0, z: 18, height: 11.0, rotationY: -0.7 },
+          { x: -24, y: 0, z: sz - 6.5, height: 9.5, rotationY: 0.8 },
+          { x: 24, y: 0, z: sz - 6.5, height: 9.8, rotationY: 2.6 },
+        ]).then(() => {
+          if (!this.destroyed) this.scene3d.classicTrees.visible = false
+        }),
+        // 3. 看台全面升級為 30 位真正 3D 角色觀眾（騎士／法師／野蠻人／盜賊）
+        Promise.all(crowdRoles.map((role) => this.assets.placeModel(role, crowdPlacements[role]))).then(() => {
+          if (!this.destroyed) this.scene3d.classicCrowd.visible = false
+        }),
+        // 4. 遠景寫實山壁環繞
         this.assets.placeModel('nature.rock.volcanic_face.01', [
-          { x: -58, y: -1, z: -42, height: 16, rotationY: 0.4 },
-          { x: 58, y: -1, z: -42, height: 16, rotationY: -0.4 },
+          { x: -52, y: -1, z: -42, height: 18, rotationY: 0.45 },
+          { x: 0, y: -1, z: -50, height: 22, rotationY: 0.05 },
+          { x: 52, y: -1, z: -42, height: 18, rotationY: -0.45 },
         ]),
+        // 5. 玩家寫實 Go-Kart 模型
         this.assets.loadGltf('vehicle.kart.01').then((gltf) => {
           if (this.destroyed) return
           for (const [, rig] of this.scene3d.karts) {
@@ -140,7 +175,8 @@ class KartDashGame implements MiniGame {
             rig.lean.add(shell)
           }
         }),
-        this.assets.applyHdri(this.engine.scene, 'hdri.day.01', { asBackground: false }),
+        // 6. 360° 真實日光天空 HDRI 背景與環境反射
+        this.assets.applyHdri(this.engine.scene, 'hdri.day.01', { asBackground: true, backgroundBlurriness: 0.03 }),
       ]).then(() => {
         if (!this.destroyed) this.engine.canvas.dataset.detailedScene = 'loaded'
       }).catch(() => {

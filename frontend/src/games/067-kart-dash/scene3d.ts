@@ -175,6 +175,16 @@ export interface KartSceneRefs {
   pads: PadRig[]
   board: { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture }
   podium: three.PodiumRig
+  surfaces: {
+    ground: THREE.Mesh
+    outerGrassRing: THREE.Mesh
+    innerGrass: THREE.Mesh
+    asphaltTrack: THREE.Mesh
+    standSteps: THREE.Mesh[]
+  }
+  classicTrees: THREE.Group
+  classicCrowd: THREE.Group
+  standZ: number
   updateAmbient(dt: number, t: number): void
 }
 
@@ -188,10 +198,11 @@ export function buildKartScene(players: RosterPlayer[], pads: BoostPad[], random
   ground.receiveShadow = true
   root.add(ground)
 
-  root.add(ringMesh(OUTER_WALL_R, INNER_WALL_R, 0.0, toonMat(0x5cc466, 0.92)))
-  root.add(ringMesh(TRACK_R + TRACK_HALF_W + 8, TRACK_R - TRACK_HALF_W - 8, 0.02, toonMat(0xf8fafc, 0.6)))
-  root.add(ringMesh(TRACK_R + TRACK_HALF_W, TRACK_R - TRACK_HALF_W, 0.04, toonMat(0x3a404c, 0.85)))
-  root.add(ringMesh(INNER_WALL_R, 0, 0.01, toonMat(0x338a40, 0.92)))
+  const outerGrassRing = ringMesh(OUTER_WALL_R, INNER_WALL_R, 0.0, toonMat(0x5cc466, 0.92))
+  const trackBorder = ringMesh(TRACK_R + TRACK_HALF_W + 8, TRACK_R - TRACK_HALF_W - 8, 0.02, toonMat(0xf8fafc, 0.6))
+  const asphaltTrack = ringMesh(TRACK_R + TRACK_HALF_W, TRACK_R - TRACK_HALF_W, 0.04, toonMat(0x3a404c, 0.85))
+  const innerGrass = ringMesh(INNER_WALL_R, 0, 0.01, toonMat(0x338a40, 0.92))
+  root.add(outerGrassRing, trackBorder, asphaltTrack, innerGrass)
 
   // 路肩紅白條
   root.add(stripedLoop(TRACK_HALF_W + 4, 120, 0.08, 8 * S + 0.05, 0.07, [0xe63946, 0xffffff]))
@@ -331,6 +342,10 @@ export function buildKartScene(players: RosterPlayer[], pads: BoostPad[], random
   // ── 5. 看台（遠側直道後方）與樹 ──
   const standMat = toonMat(0x94a3b8, 0.7)
   const standZ = -OUTER_WALL_R * S - 3.2
+  const standSteps: THREE.Mesh[] = []
+  const classicCrowd = new THREE.Group()
+  const classicTrees = new THREE.Group()
+  root.add(classicCrowd, classicTrees)
   const spectators: { mesh: THREE.Mesh; baseY: number; phase: number }[] = []
   const crowdColors = [0xff595e, 0xffca3a, 0x8ac926, 0x1982c4, 0x6a4c93, 0xff924c, 0xf72585, 0x4cc9f0]
   const crowdGeo = new THREE.DodecahedronGeometry(0.38, 0)
@@ -340,11 +355,12 @@ export function buildKartScene(players: RosterPlayer[], pads: BoostPad[], random
     step.position.set(0, 0.4 + row * 0.8, standZ - row * 1.6)
     step.receiveShadow = true
     root.add(step)
+    standSteps.push(step)
     for (let i = 0; i < 30; i++) {
       const sp = new THREE.Mesh(crowdGeo, crowdMats[Math.floor(random() * crowdMats.length)])
       const baseY = 1.2 + row * 0.8
       sp.position.set(-26.5 + i * 1.8 + random() * 0.4, baseY, standZ - row * 1.6)
-      root.add(sp)
+      classicCrowd.add(sp)
       spectators.push({ mesh: sp, baseY, phase: random() * Math.PI * 2 })
     }
   }
@@ -367,7 +383,7 @@ export function buildKartScene(players: RosterPlayer[], pads: BoostPad[], random
     [-14, -2, 0.7],
     [14, -2, 0.7],
   ]
-  for (const [x, z, s] of treeSpots) root.add(three.createTree(x, z, s))
+  for (const [x, z, s] of treeSpots) classicTrees.add(three.createTree(x, z, s))
   root.add(three.createBalloonPost(-6, startZ - halfTrack - 1.5, 0))
   root.add(three.createBalloonPost(5, startZ - halfTrack - 1.5, 2))
 
@@ -441,6 +457,10 @@ export function buildKartScene(players: RosterPlayer[], pads: BoostPad[], random
     pads: padRigs,
     board: { canvas: boardC, tex: boardTex },
     podium,
+    surfaces: { ground, outerGrassRing, innerGrass, asphaltTrack, standSteps },
+    classicTrees,
+    classicCrowd,
+    standZ,
     updateAmbient(_dt, t) {
       for (const sp of spectators) {
         sp.mesh.position.y = sp.baseY + Math.abs(Math.sin(t * 5 + sp.phase)) * 0.2

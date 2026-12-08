@@ -23,6 +23,7 @@
 | `nature.rock.volcanic_face.01` | nature | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/rock_face_01 |
 | `boss.dragon.shadow.01` | boss | Vinish.Dev (User-provided original) | **CC-BY-4.0** | https://vinish.dev/free-3d-models/dragons |
 | `dungeon.*` (10 props) | prop | Kay Lousberg (KayKit) | **CC0-1.0** | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
+| `crowd.knight/mage/barbarian/rogue.01` | character | Kay Lousberg (KayKit) | **CC0-1.0** | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 |
 
 > CC BY 4.0 授權全文：https://creativecommons.org/licenses/by/4.0/  
 > CC0 1.0 授權全文：https://creativecommons.org/publicdomain/zero/1.0/
