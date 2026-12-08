@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('101 dragon: capture real GLB arena and dragon', async ({ page }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   for (const n of [4, 8]) {
-    await page.goto('/e2e/visual-audit-harness.html')
+    await page.goto('/e2e/visual-audit-harness.html?artStyle=detailed')
     await page.waitForFunction(() => Array.isArray((window as any).auditGames))
     await page.evaluate(async count => {
       const runtimePath = '/src/sdk/runtime.ts'

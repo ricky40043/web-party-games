@@ -62,7 +62,10 @@ function ring(r: number, c: number, x: number, z: number) {
 
 export class DragonScene {
   readonly engine: three.PartyThreeEngine
+  readonly artStyle: three.ArtStyle
   private readonly props = new StaticPropLibrary()
+  private readonly assets: three.AssetManager
+  private readonly groupCamera: three.GroupCameraController
   private disposed = false
   private dragon = new THREE.Group()
   private boss?: RiggedDragon
@@ -75,11 +78,22 @@ export class DragonScene {
   private markers = WEAK_POINTS.map((q) => ({ q, m: ring(RANGE, 0x88aeb4, q.x, q.z) }))
   private danger: THREE.Mesh[] = []
   private flames: THREE.Mesh[] = []
+  private cameraSnapped = false
 
   constructor(ctx: GameContext) {
+    this.artStyle = three.hostArtStyle.resolveEffective(ctx.gameId || '101-dragon-raid')
+    this.assets = new three.AssetManager(this.artStyle)
+    this.groupCamera = new three.GroupCameraController({
+      preset: 'boss-raid',
+      minDistance: 15.5,
+      maxDistance: 29.0,
+      bounds: { minX: -5, maxX: 5, minZ: -4, maxZ: 6 },
+    })
     this.engine = new three.PartyThreeEngine(ctx.stage, { skyTop: 0x23192e, skyBottom: 0x874635, fogColor: 0x4a3039, fogNear: 41, fogFar: 105 })
     this.engine.canvas.dataset.testid = 'dragon-raid-3d'
+    this.engine.canvas.dataset.artStyle = this.artStyle
     const s = this.engine.scene
+    s.add(this.assets.root)
     configureDragonCamera(this.engine.camera)
 
     // 灰燼神殿競技場（石磚紋理 + 熔岩護城光環 + 12 根符文火柱）
@@ -94,10 +108,37 @@ export class DragonScene {
       roughness: 0.65,
     })
 
-    s.add(mesh(new THREE.CylinderGeometry(24, 26, 0.8, 32), lavaMat, 0, -0.72, 0))
-    s.add(mesh(new THREE.CylinderGeometry(15.6, 16.4, 0.9, 24), mat(0x232938, 0.75, 0.2), 0, -0.5, 0))
-    s.add(mesh(new THREE.BoxGeometry(21.4, 0.34, 21.4), arenaMat, 0, -0.17, 0))
+    const lavaMesh = mesh(new THREE.CylinderGeometry(36, 38, 0.8, 40), lavaMat, 0, -0.72, 0)
+    const baseRimMesh = mesh(new THREE.CylinderGeometry(15.6, 16.4, 0.9, 24), mat(0x232938, 0.75, 0.2), 0, -0.5, 0)
+    const arenaMesh = mesh(new THREE.BoxGeometry(21.4, 0.34, 21.4), arenaMat, 0, -0.17, 0)
+    s.add(lavaMesh, baseRimMesh, arenaMesh)
     s.add(ring(10.5, 0xf59e0b, 0, 0), ring(2.4, 0xff5a1f, 0, 0))
+
+    if (this.artStyle === 'detailed') {
+      this.engine.canvas.dataset.detailedScene = 'loading'
+      void Promise.all([
+        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [4, 4], roughness: 0.85, metalness: 0.08 }).then((m) => {
+          if (!this.disposed) arenaMesh.material = m
+        }),
+        this.assets.loadPbrMaterial('material.lava.01', { repeat: [6, 6], emissiveIntensity: 1.45, roughness: 0.55 }).then((m) => {
+          if (!this.disposed) lavaMesh.material = m
+        }),
+        this.assets.placeModel('nature.rock.volcanic_face.01', [
+          { x: -24, y: -1.5, z: -20, height: 15, rotationY: 0.65 },
+          { x: 0, y: -1.5, z: -27, height: 18, rotationY: 0.05 },
+          { x: 24, y: -1.5, z: -20, height: 15, rotationY: -0.65 },
+          { x: -27, y: -1.5, z: -2, height: 13, rotationY: 1.45 },
+          { x: 27, y: -1.5, z: -2, height: 13, rotationY: -1.45 },
+        ]),
+        this.assets.applyHdri(s, 'hdri.dusk.01', { asBackground: false }),
+      ]).then(() => {
+        if (!this.disposed) this.engine.canvas.dataset.detailedScene = 'loaded'
+      }).catch(() => {
+        if (!this.disposed) this.engine.canvas.dataset.detailedScene = 'partial'
+      })
+    } else {
+      this.engine.canvas.dataset.detailedScene = 'classic'
+    }
 
     const pillarMat = mat(0x2e3444, 0.68, 0.22)
     const capMat = mat(HORN_GOLD, 0.32, 0.65)
@@ -292,16 +333,20 @@ export class DragonScene {
     }
 
     s.add(this.dragon)
-    this.engine.canvas.dataset.dragonModel = 'loading'
-    void RiggedDragon.load().then(boss => {
-      if (this.disposed) { boss.dispose(); return }
-      this.boss = boss
-      s.add(boss.root)
-      this.dragon.visible = false
-      this.engine.canvas.dataset.dragonModel = 'glb'
-      this.engine.canvas.dataset.dragonAsset = DRAGON_ASSET_ID
-      this.engine.canvas.dataset.dragonClips = String(boss.clipCount)
-    }).catch(() => { if (!this.disposed) this.engine.canvas.dataset.dragonModel = 'fallback' })
+    if (this.artStyle === 'detailed') {
+      this.engine.canvas.dataset.dragonModel = 'loading'
+      void RiggedDragon.load().then(boss => {
+        if (this.disposed) { boss.dispose(); return }
+        this.boss = boss
+        s.add(boss.root)
+        this.dragon.visible = false
+        this.engine.canvas.dataset.dragonModel = 'glb'
+        this.engine.canvas.dataset.dragonAsset = DRAGON_ASSET_ID
+        this.engine.canvas.dataset.dragonClips = String(boss.clipCount)
+      }).catch(() => { if (!this.disposed) this.engine.canvas.dataset.dragonModel = 'fallback' })
+    } else {
+      this.engine.canvas.dataset.dragonModel = 'classic'
+    }
     for (const { m } of this.markers) s.add(m)
     for (const q of FIRE_ZONES) {
       const m = new THREE.Mesh(
@@ -370,19 +415,28 @@ export class DragonScene {
         m.scale.setScalar(0.55 + k * 1.35)
       }
     })
+    const camTargets: three.CameraTarget[] = [
+      { id: 'boss', x: 0, y: 0.5, z: 0, height: 5.5, radius: 3.6, weight: 2.2, active: true },
+    ]
     for (const [id, ch] of this.heroes) {
       const h = logic.heroes.get(id)!
       ch.root.position.set(h.x, 0, h.z)
       ch.setFacing(Math.atan2(h.fx, h.fz))
       ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
       ch.update(dt)
+      camTargets.push({ id, x: h.x, y: 0, z: h.z, height: 1.9, radius: 1.0, active: true })
     }
+    const camDiag = this.groupCamera.update(this.engine.camera, camTargets, dt, { snap: !this.cameraSnapped })
+    this.cameraSnapped = true
+    this.engine.canvas.dataset.cameraDistance = String(camDiag.distance)
+    this.engine.canvas.dataset.cameraState = camDiag.state
     this.engine.render()
   }
 
   dispose() {
     this.disposed = true
     this.props.dispose()
+    this.assets.dispose()
     this.boss?.dispose()
     this.engine.dispose()
   }

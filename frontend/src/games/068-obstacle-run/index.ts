@@ -32,6 +32,10 @@ class ObstacleRunGame implements MiniGame {
   private engine!: three.PartyThreeEngine
   private scene3d!: RunSceneRefs
   private particles!: three.ParticleSystem
+  private artStyle: three.ArtStyle = 'classic'
+  private assets!: three.AssetManager
+  private groupCamera!: three.GroupCameraController
+  private playCameraSnapped = false
   private chars = new Map<string, three.PartyCharacter>()
   private labels = new Map<string, THREE.Object3D>()
   private hud!: Canvas2D
@@ -76,6 +80,59 @@ class ObstacleRunGame implements MiniGame {
 
     this.scene3d = buildRunScene(this.ctx.players, this.ctx.random)
     this.engine.scene.add(this.scene3d.root)
+
+    this.artStyle = three.hostArtStyle.resolveEffective(this.ctx.gameId || '068-obstacle-run')
+    this.assets = new three.AssetManager(this.artStyle)
+    this.engine.scene.add(this.assets.root)
+    this.engine.canvas.dataset.artStyle = this.artStyle
+    const trackW = this.scene3d.trackWidth
+    this.groupCamera = new three.GroupCameraController({
+      preset: 'parkour-runner',
+      direction: [0.05, 0.42, 0.91],
+      lookAtOffset: [4.5, 1.4, -trackW * 0.04],
+      fov: 44,
+      minDistance: 16 + trackW * 0.55,
+      maxDistance: 34 + trackW * 0.9,
+      bounds: { minX: -2, maxX: 16, minZ: -trackW * 0.35, maxZ: trackW * 0.35 },
+    })
+
+    if (this.artStyle === 'detailed') {
+      this.engine.canvas.dataset.detailedScene = 'loading'
+      void Promise.all([
+        this.assets.loadPbrMaterial('material.grass.01', { repeat: [26, 18], roughness: 0.92 }).then((grassMat) => {
+          if (this.destroyed) return
+          this.scene3d.root.traverse((obj) => {
+            if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.PlaneGeometry && obj.position.y < -0.02) {
+              obj.material = grassMat
+            }
+          })
+        }),
+        this.assets.loadPbrMaterial('material.asphalt.01', { repeat: [16, 4], roughness: 0.85 }).then((baseMat) => {
+          if (this.destroyed) return
+          this.scene3d.root.traverse((obj) => {
+            if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BoxGeometry && Math.abs(obj.position.y + 0.04) < 0.01) {
+              obj.material = baseMat
+            }
+          })
+        }),
+        this.assets.placeModel('nature.tree.oak.01', [
+          { x: -6, y: 0, z: -(trackW / 2 + 7), height: 9, rotationY: 0.2 },
+          { x: 10, y: 0, z: -(trackW / 2 + 8), height: 10, rotationY: 1.4 },
+          { x: 26, y: 0, z: -(trackW / 2 + 7.5), height: 9.5, rotationY: 2.6 },
+        ]),
+        this.assets.placeModel('nature.rock.volcanic_face.01', [
+          { x: 18, y: -1, z: -(trackW / 2 + 22), height: 15, rotationY: 0.1 },
+          { x: 42, y: -1, z: -(trackW / 2 + 20), height: 14, rotationY: -0.3 },
+        ]),
+        this.assets.applyHdri(this.engine.scene, 'hdri.day.01', { asBackground: false }),
+      ]).then(() => {
+        if (!this.destroyed) this.engine.canvas.dataset.detailedScene = 'loaded'
+      }).catch(() => {
+        if (!this.destroyed) this.engine.canvas.dataset.detailedScene = 'partial'
+      })
+    } else {
+      this.engine.canvas.dataset.detailedScene = 'classic'
+    }
 
     this.particles = new three.ParticleSystem(this.ctx.random)
     this.engine.scene.add(this.particles.group)
@@ -344,11 +401,25 @@ class ObstacleRunGame implements MiniGame {
   }
 
   private updatePlayCamera(dt: number) {
-    const k = Math.min(1, dt * 5)
-    this.camPos.lerp(this.mainCamPos, k)
-    this.camLook.lerp(this.mainCamLook, k)
-    this.engine.camera.position.copy(this.camPos)
-    this.engine.camera.lookAt(this.camLook)
+    const targets: three.CameraTarget[] = this.logic.players.map((p) => {
+      const rig = this.scene3d.lanes.get(p.id)
+      const x = this.laneX.get(p.id) ?? 0
+      return {
+        id: p.id,
+        x,
+        y: rig ? rig.holder.position.y : 0,
+        z: rig ? rig.z : 0,
+        height: 2.2,
+        radius: 1.5,
+        active: !p.disconnected,
+      }
+    })
+    // 保留前方障礙物預判可視錨點
+    targets.push({ id: 'ahead-anchor', x: 11, y: 1.0, z: 0, height: 2.2, radius: 3.0, weight: 0.6, active: true })
+    const diag = this.groupCamera.update(this.engine.camera, targets, dt, { snap: !this.playCameraSnapped })
+    this.playCameraSnapped = true
+    this.engine.canvas.dataset.cameraDistance = String(diag.distance)
+    this.engine.canvas.dataset.cameraState = diag.state
   }
 
   private currentRanks(): three.RankItem[] {
@@ -466,6 +537,7 @@ class ObstacleRunGame implements MiniGame {
   destroy() {
     this.destroyed = true
     this.ctx.audio.stopBgm()
+    this.assets?.dispose()
     this.particles?.dispose()
     this.engine?.dispose()
   }

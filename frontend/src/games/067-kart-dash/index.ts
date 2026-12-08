@@ -27,6 +27,10 @@ class KartDashGame implements MiniGame {
   private engine!: three.PartyThreeEngine
   private scene3d!: KartSceneRefs
   private particles!: three.ParticleSystem
+  private artStyle: three.ArtStyle = 'classic'
+  private assets!: three.AssetManager
+  private groupCamera!: three.GroupCameraController
+  private playCameraSnapped = false
   private chars = new Map<string, three.PartyCharacter>()
   private hud!: Canvas2D
 
@@ -82,6 +86,69 @@ class KartDashGame implements MiniGame {
 
     this.scene3d = buildKartScene(this.ctx.players, this.logic.boostPads, this.ctx.random)
     this.engine.scene.add(this.scene3d.root)
+
+    this.artStyle = three.hostArtStyle.resolveEffective(this.ctx.gameId || '067-kart-dash')
+    this.assets = new three.AssetManager(this.artStyle)
+    this.engine.scene.add(this.assets.root)
+    this.engine.canvas.dataset.artStyle = this.artStyle
+    this.groupCamera = new three.GroupCameraController({
+      preset: 'racing-chase',
+      direction: [0, 0.72, 0.69],
+      lookAtOffset: [0, 0.6, 0],
+      fov: 40,
+      minDistance: 22,
+      maxDistance: 72,
+      bounds: { minX: -24, maxX: 24, minZ: -16, maxZ: 16 },
+    })
+
+    if (this.artStyle === 'detailed') {
+      this.engine.canvas.dataset.detailedScene = 'loading'
+      void Promise.all([
+        this.assets.loadPbrMaterial('material.grass.01', { repeat: [18, 18], roughness: 0.92 }).then((grassMat) => {
+          if (this.destroyed) return
+          this.scene3d.root.traverse((obj) => {
+            if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.PlaneGeometry && obj.position.y < -0.05) {
+              obj.material = grassMat
+            }
+          })
+        }),
+        this.assets.loadPbrMaterial('material.asphalt.01', { repeat: [8, 8], roughness: 0.85 }).then((roadMat) => {
+          if (this.destroyed) return
+          this.scene3d.root.traverse((obj) => {
+            if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.ShapeGeometry && Math.abs(obj.position.y) < 0.05) {
+              obj.material = roadMat
+            }
+          })
+        }),
+        this.assets.placeModel('nature.tree.oak.01', [
+          { x: -46, y: 0, z: -26, height: 11, rotationY: 0.3 },
+          { x: 46, y: 0, z: -26, height: 11.5, rotationY: 1.8 },
+          { x: 0, y: 0, z: -34, height: 12, rotationY: 0.9 },
+          { x: -48, y: 0, z: 12, height: 10, rotationY: 2.1 },
+          { x: 48, y: 0, z: 12, height: 10.5, rotationY: -0.6 },
+        ]),
+        this.assets.placeModel('nature.rock.volcanic_face.01', [
+          { x: -58, y: -1, z: -42, height: 16, rotationY: 0.4 },
+          { x: 58, y: -1, z: -42, height: 16, rotationY: -0.4 },
+        ]),
+        this.assets.loadGltf('vehicle.kart.01').then((gltf) => {
+          if (this.destroyed) return
+          for (const [, rig] of this.scene3d.karts) {
+            const shell = three.fitStaticProp(gltf.scene.clone(true), 1.35)
+            shell.rotation.y = Math.PI / 2
+            shell.position.set(0, 0.05, 0)
+            rig.lean.add(shell)
+          }
+        }),
+        this.assets.applyHdri(this.engine.scene, 'hdri.day.01', { asBackground: false }),
+      ]).then(() => {
+        if (!this.destroyed) this.engine.canvas.dataset.detailedScene = 'loaded'
+      }).catch(() => {
+        if (!this.destroyed) this.engine.canvas.dataset.detailedScene = 'partial'
+      })
+    } else {
+      this.engine.canvas.dataset.detailedScene = 'classic'
+    }
 
     this.particles = new three.ParticleSystem(this.ctx.random)
     this.engine.scene.add(this.particles.group)
@@ -365,17 +432,29 @@ class KartDashGame implements MiniGame {
     this.engine.camera.lookAt(this.camLook)
   }
 
-  /** 固定俯瞰整條賽道，所有人的相對位置一目了然 */
+  /** 動態多人賽車群組鏡頭：車陣集中時拉近、分散於賽道各彎道時平滑拉遠 */
   private updatePlayCamera(dt: number) {
-    const k = Math.min(1, dt * 4)
-    this.camPos.lerp(this.mainCamPos, k)
-    this.camLook.lerp(this.mainCamLook, k)
-    this.engine.camera.position.copy(this.camPos)
+    const targets: three.CameraTarget[] = this.ctx.players.map((rp) => {
+      const k = this.logic.karts.get(rp.id)!
+      return {
+        id: rp.id,
+        x: toWorldX(k.x),
+        y: 0.4,
+        z: toWorldZ(k.y),
+        height: 2.2,
+        radius: 2.4,
+        active: k.finishedAt === null,
+      }
+    })
+    const activeTargets = targets.some((t) => t.active) ? targets : targets.map((t) => ({ ...t, active: true }))
+    const diag = this.groupCamera.update(this.engine.camera, activeTargets, dt, { snap: !this.playCameraSnapped })
+    this.playCameraSnapped = true
+    this.engine.canvas.dataset.cameraDistance = String(diag.distance)
+    this.engine.canvas.dataset.cameraState = diag.state
     if (this.shake > 0.01) {
       this.engine.camera.position.x += Math.sin(this.now * 79) * this.shake
       this.engine.camera.position.y += Math.cos(this.now * 97) * this.shake
     }
-    this.engine.camera.lookAt(this.camLook)
   }
 
   private rankedKarts(): KartState[] {
@@ -486,6 +565,7 @@ class KartDashGame implements MiniGame {
   destroy() {
     this.destroyed = true
     this.ctx.audio.stopBgm()
+    this.assets?.dispose()
     this.particles?.dispose()
     this.engine?.dispose()
   }

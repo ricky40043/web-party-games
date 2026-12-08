@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
+import {defineGame,draw,three,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,ball,cylinder,mesh,mat,box} from '@/sdk/expansion-round'
 import {SnowArenaLogic,BUILD_PRESSES} from './logic'
 
@@ -13,7 +13,7 @@ class Game extends ExpansionRound{
   this.logic=new SnowArenaLogic(this.ctx.players.map(p=>p.id),this.ctx.duration)
   const r=this.logic.radius
   mesh(this.field,new THREE.CylinderGeometry(r,r*.83,2,64),mat(0x6886ac),0,-1.08,0)
-  mesh(this.field,new THREE.CylinderGeometry(r,r,.16,64),mat(0xf0f9ff),0,-.08,0)
+  const snowFloor=mesh(this.field,new THREE.CylinderGeometry(r,r,.16,64),mat(0xf0f9ff),0,-.08,0)
   const edge=mesh(this.field,new THREE.TorusGeometry(r-.12,.075,8,64),mat(0x60a5fa),0,.03,0);edge.rotation.x=Math.PI/2
   for(let k=0;k<24;k++){const a=k*Math.PI/12;const rock=mesh(this.field,new THREE.ConeGeometry(.55+this.ctx.random()*.35,2.4+this.ctx.random()*1.3,5),mat(0x8caac9),Math.cos(a)*(r+1.2),-2.2,Math.sin(a)*(r+1.2));rock.rotation.z=.2*Math.cos(a)}
   for(let k=0;k<8;k++){const a=k*Math.PI/4;const mark=box(this.field,.2,.025,.75,0xb8dcec,Math.cos(a)*r*.86,.02,Math.sin(a)*r*.86);mark.rotation.y=-a;const facet=mesh(this.field,new THREE.IcosahedronGeometry(.55,0),mat(0xb5e5fb),Math.cos(a)*(r+.85),-.45,Math.sin(a)*(r+.85));facet.scale.set(.8,1.4,.8)}
@@ -21,6 +21,28 @@ class Game extends ExpansionRound{
   for(let j=0;j<24;j++){const b=ball(this.field,1,0xf7fbff);b.visible=false;this.shots.push(b)}
   cylinder(this.field,r+3,.2,0x456891,0,-4,0)
   this.camPos.set(0,r*2.25+3,r*2.75+5);this.camLook.set(0,.7,0)
+  this.groupCamera=new three.GroupCameraController({
+   preset:'top-down-arena',
+   minDistance:11.5,
+   maxDistance:Math.max(22,r*3.3),
+   bounds:{minX:-r*0.5,maxX:r*0.5,minZ:-r*0.5,maxZ:r*0.5},
+  })
+  if(this.artStyle==='detailed'&&this.assets){
+   this.engine.canvas.dataset.detailedScene='loading'
+   void Promise.all([
+    this.assets.loadPbrMaterial('material.snow.01',{repeat:[4,4],roughness:0.86,metalness:0.04}).then(m=>{if(!this.destroyed)snowFloor.material=m}),
+    this.assets.placeModel('nature.rock.volcanic_face.01',[
+     {x:-(r+8),y:-2,z:-(r+5),height:11,rotationY:0.7},
+     {x:r+8,y:-2,z:-(r+5),height:11,rotationY:-0.7},
+     {x:0,y:-2,z:-(r+10),height:13,rotationY:0.1},
+    ]),
+    this.assets.placeModel('boss.golem.01',[
+     {x:0,y:0,z:-(r+2.2),height:5.2,rotationY:0},
+    ]),
+    this.assets.applyHdri(this.engine.scene,'hdri.snow.01',{asBackground:true,backgroundBlurriness:0.18}),
+   ]).then(()=>{if(!this.destroyed)this.engine.canvas.dataset.detailedScene='loaded'})
+     .catch(()=>{if(!this.destroyed)this.engine.canvas.dataset.detailedScene='partial'})
+  }
  }
  private sync(id:string){const p=this.logic.players[id];this.prompt(id,p.outAt!==null?'已淘汰':p.charge<BUILD_PRESSES?'連按造雪球！':'移動養大雪球，再按推射！',p.charge<BUILD_PRESSES?p.charge+' / '+BUILD_PRESSES:'雪球已成形',p.outAt!==null||this.finishAt!==null)}
  protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
@@ -49,6 +71,12 @@ class Game extends ExpansionRound{
   }
   this.shots.forEach((b,i)=>{const s=this.logic.shots[i];b.visible=!!s;if(s){b.position.set(s.x,s.r,s.y);b.scale.setScalar(s.r);b.rotation.x=now*5}})
   this.engine.canvas.dataset.previewSnowArena=JSON.stringify({radius:this.logic.radius,players:this.ctx.players.map(p=>this.logic.players[p.id])})
+ }
+ protected cameraTargets():three.CameraTarget[]{
+  return this.ctx.players.map(p=>{
+   const s=this.logic.players[p.id]
+   return {id:p.id,x:s.x,y:0,z:s.y,height:2.0,radius:1.3,active:s.outAt===null}
+  })
  }
  protected scores(){return this.logic.scores()}
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const out=this.logic.players[p.id].outAt;return [p.id,out===null?'存活':out.toFixed(1)+' 秒']}))}

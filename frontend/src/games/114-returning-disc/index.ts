@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
+import { defineGame, draw, three, type GameContext, type PlayerInput } from '@/sdk'
 import { ExpansionRound, box, cylinder, ball, mesh, mat, power } from '@/sdk/expansion-round'
 import { DiscLogic, trajectory, FLIGHT, DURATION, playerX, segmentY, type Impact } from './logic'
 
@@ -77,6 +77,31 @@ class Game extends ExpansionRound{
   }
   const n=this.ctx.players.length
   this.camPos.set(0,n>4?13:10.8,n>4?24:20.8);this.camLook.set(0,1,-2.3)
+  this.groupCamera=new three.GroupCameraController({
+   preset:'top-down-arena',
+   direction:[0,0.48,0.88],
+   lookAtOffset:[0,0.9,-1.2],
+   minDistance:13.5,
+   maxDistance:25.5,
+   bounds:{minX:-4,maxX:4,minZ:-4,maxZ:4},
+  })
+  if(this.artStyle==='detailed'&&this.assets){
+   this.engine.canvas.dataset.detailedScene='loading'
+   void Promise.all([
+    this.assets.loadPbrMaterial('material.planks.01',{repeat:[6,1],roughness:0.8}).then(m=>{if(!this.destroyed)stage.material=m}),
+    this.assets.loadPbrMaterial('material.bricks.01',{repeat:[8,8],color:0xf3d49f,roughness:0.92}).then(m=>{if(!this.destroyed)ground.material=m}),
+    this.assets.placeModel('nature.rock.volcanic_face.01',[
+     {x:-18,y:-0.5,z:-15,height:9,rotationY:0.55},
+     {x:18,y:-0.5,z:-15,height:9,rotationY:-0.55},
+    ]),
+    this.assets.placeModel('nature.tree.oak.01',[
+     {x:-15,y:0,z:-4,height:6.5,rotationY:0.4},
+     {x:15,y:0,z:-5,height:6.8,rotationY:-0.7},
+    ]),
+    this.assets.applyHdri(this.engine.scene,'hdri.day.01',{asBackground:false}),
+   ]).then(()=>{if(!this.destroyed)this.engine.canvas.dataset.detailedScene='loaded'})
+     .catch(()=>{if(!this.destroyed)this.engine.canvas.dataset.detailedScene='partial'})
+  }
   this.ctx.players.forEach((p,i)=>{
    const x=playerX(i,n),c=this.character(p.id,this.field,x,.32,6.45)
    c.root.scale.setScalar(n>4?1.05:1.32);c.setFacing(Math.PI)
@@ -156,6 +181,13 @@ class Game extends ExpansionRound{
    }
   }
   this.pops=this.pops.filter(p=>now-p.at<.8)
+ }
+ protected cameraTargets():three.CameraTarget[]{
+  const list:three.CameraTarget[]=[]
+  const n=this.ctx.players.length
+  this.ctx.players.forEach((p,i)=>list.push({id:p.id,x:playerX(i,n),y:0.3,z:6.45,height:2.0,radius:1.2,weight:1.4,active:true}))
+  this.logic.targets.forEach((t,i)=>{if(t.parts.some(Boolean))list.push({id:`t${i}`,x:t.x,y:0,z:t.z,height:2.5,radius:1.1,weight:0.8,active:true})})
+  return list
  }
  protected scores(){return this.logic.scores}
  protected teams(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,'coop']))}
