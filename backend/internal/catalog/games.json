@@ -1327,7 +1327,7 @@
       "tier": "P2",
       "name": "小車衝刺",
       "category": "競速與闖關",
-      "controllerType": "tilt",
+      "controllerType": "joystick",
       "minPlayers": 2,
       "maxPlayers": 8,
       "duration": 60,
@@ -1337,7 +1337,7 @@
       ],
       "playStyle": "ffa",
       "difficulty": "normal",
-      "mechanic": "傾斜手機當方向盤跑完賽道",
+      "mechanic": "使用方向鍵／搖桿操控卡丁車跑完賽道",
       "scaling": "共用賽道",
       "implementationStatus": "done"
     },

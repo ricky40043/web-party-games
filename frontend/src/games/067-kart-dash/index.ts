@@ -195,7 +195,7 @@ class KartDashGame implements MiniGame {
     this.ctx.audio.go()
     this.ctx.audio.startBgm(146)
     this.ctx.sendToPlayers({
-      prompt: '傾斜轉向！前傾加速・後傾煞車過彎，衝刺 3 圈！',
+      prompt: '方向鍵／搖桿操控！左右轉向・上加速・下煞車過彎，衝刺 3 圈！',
       score: `第 1/${TOTAL_LAPS} 圈`,
       locked: false,
     })
@@ -362,7 +362,7 @@ class KartDashGame implements MiniGame {
         } else if (k.onGrass) {
           this.sendThrottled(rp.id, { prompt: '🌿 踩到草地會減速，快回柏油路！', score })
         } else {
-          this.sendThrottled(rp.id, { prompt: '🏎️ 傾斜轉向！前傾加速・後傾過彎', score })
+          this.sendThrottled(rp.id, { prompt: '🏎️ 方向鍵／搖桿操控！左右轉向・上加速・下煞車過彎', score })
         }
       }
     }
@@ -534,7 +534,7 @@ class KartDashGame implements MiniGame {
 
     if (!this.started) {
       draw.roundRect(g, 530, 380, 860, 125, 32, 'rgba(18, 28, 42, 0.86)', '#ffd23f', 4)
-      draw.text(g, '🏎️ 傾斜轉向・前傾加速・後傾過彎！', 960, 423, 36, '#ffffff')
+      draw.text(g, '🏎️ 方向鍵／搖桿操控・上加速・下煞車過彎！', 960, 423, 36, '#ffffff')
       draw.text(g, `搶佔金色加速帶，最快跑完 ${TOTAL_LAPS} 圈奪冠！`, 960, 469, 26, '#ffd23f')
     }
 
@@ -575,11 +575,11 @@ export default defineGame({
   gameId: '067-kart-dash',
   thumbnail: '🏎️',
   instructions: [
-    '傾斜手機控制卡丁車：左右傾斜轉向，往前傾加速、往後傾煞車過彎',
+    '使用方向鍵／搖桿控制卡丁車：左右轉向，向上加速、向下煞車過彎',
     '善用賽道上的金色加速帶衝刺，避開內外草地減速區與護欄',
     '順時針跑完 3 圈即衝線！越快完賽分數越高（未完賽依圈數與進度計分）',
   ],
-  controller: { type: 'tilt' },
+  controller: { type: 'joystick' },
   scoring: { unit: '分' },
   create: (ctx) => new KartDashGame(ctx),
 })
