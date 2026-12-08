@@ -17,6 +17,9 @@ export interface ThemeAssetSpec {
   angles: number[]
   yOffset?: number
   faceCenter?: boolean
+  tint?: number
+  emissive?: number
+  emissiveIntensity?: number
 }
 
 export interface DetailedThemeConfig {
@@ -62,8 +65,8 @@ export const DETAILED_THEMES: Record<DetailedThemeId, DetailedThemeConfig> = {
     groundPbr: 'material.snow.01',
     wallPbr: 'material.ruins_wall.01',
     props: [
-      { id: 'nature.rock.volcanic_face.01', height: 16, radiusScale: 2.3, angles: [-0.95, -0.58, 0.58, 0.95], yOffset: -3.5 },
-      { id: 'boss.golem.01', height: 5.5, radiusScale: 1.6, angles: [-0.96, 0.96], faceCenter: true },
+      { id: 'nature.rock.volcanic_face.01', height: 16, radiusScale: 2.3, angles: [-0.95, -0.58, 0.58, 0.95], yOffset: -3.5, tint: 0xe6f4ff, emissive: 0x6b92b5, emissiveIntensity: 0.42 },
+      { id: 'animal.polar_bear.01', height: 3.2, radiusScale: 1.48, angles: [-0.88, 0.88], faceCenter: true },
     ],
     crowd: { count: 6, radiusScale: 1.38, height: 1.65, spreadArc: 1.45 },
   },
@@ -119,6 +122,7 @@ export const DETAILED_THEMES: Record<DetailedThemeId, DetailedThemeConfig> = {
     props: [
       { id: 'nature.tree.oak.01', height: 8.8, radiusScale: 1.48, angles: [-0.88, -0.45, 0.45, 0.88] },
       { id: 'nature.rock.volcanic_face.01', height: 14.5, radiusScale: 2.1, angles: [-0.6, 0, 0.6], yOffset: -3.5 },
+      { id: 'animal.crab.01', height: 1.4, radiusScale: 1.32, angles: [-0.75, 0.75], faceCenter: true },
     ],
     crowd: { count: 6, radiusScale: 1.3, height: 1.6, spreadArc: 1.35 },
   },

@@ -63,6 +63,11 @@ export interface ModelPlacement {
   rotationY?: number
   scaleX?: number
   scaleZ?: number
+  /** 選用：套用冷暖覆色（例如雪地岩石覆霜、太空暗岩） */
+  tint?: number
+  /** 選用：微幅自發光補色（例如雪岩冷藍光、熔岩微紅） */
+  emissive?: number
+  emissiveIntensity?: number
 }
 
 function disposeObject3DResources(roots: Iterable<THREE.Object3D>) {
@@ -186,6 +191,20 @@ export class AssetManager {
         if (obj instanceof THREE.Mesh) {
           obj.castShadow = true
           obj.receiveShadow = true
+          if (p.tint !== undefined || p.emissive !== undefined) {
+            const cloneMat = (m: THREE.Material) => {
+              const cm = m.clone()
+              if (cm instanceof THREE.MeshStandardMaterial) {
+                if (p.tint !== undefined) cm.color.setHex(p.tint)
+                if (p.emissive !== undefined) {
+                  cm.emissive.setHex(p.emissive)
+                  cm.emissiveIntensity = p.emissiveIntensity ?? 0.35
+                }
+              }
+              return cm
+            }
+            obj.material = Array.isArray(obj.material) ? obj.material.map(cloneMat) : cloneMat(obj.material)
+          }
         }
       })
       batch.add(fitted)

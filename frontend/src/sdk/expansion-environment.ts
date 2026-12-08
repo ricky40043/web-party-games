@@ -39,13 +39,20 @@ const rooms=new Set<Habitat>(['factory','laboratory','toys','kitchen','sports','
 const water=new Set<Habitat>(['sea','port','river'])
 type Shape='box'|'ball'|'cone'|'cylinder'|'rock'
 type Part={shape:Shape;color:number;x:number;y:number;z:number;w:number;h:number;d:number;rot:number;terrain:boolean}
-export interface DetailedEnvSpot{x:number;y:number;z:number;height:number;rotationY:number}
+export interface DetailedEnvSpot{x:number;y:number;z:number;height:number;rotationY:number;tint?:number;emissive?:number;emissiveIntensity?:number}
 export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,eye:THREE.Vector3,look:THREE.Vector3,detailed=false){
  const habitat=habitatForGame(id),root=new THREE.Group()
  root.name='environment:'+design.name
  const treeSpots:DetailedEnvSpot[]=[]
  const boulderSpots:DetailedEnvSpot[]=[]
  const mountainSpots:DetailedEnvSpot[]=[]
+ const buildingASpots:DetailedEnvSpot[]=[]
+ const buildingBSpots:DetailedEnvSpot[]=[]
+ const lampSpots:DetailedEnvSpot[]=[]
+ const pillarSpots:DetailedEnvSpot[]=[]
+ const torchSpots:DetailedEnvSpot[]=[]
+ const spaceSpots:DetailedEnvSpot[]=[]
+ const crowdSpots:DetailedEnvSpot[]=[]
  const dir=new THREE.Vector3(look.x-eye.x,0,look.z-eye.z)
  if(dir.lengthSq()<.01)dir.set(0,0,-1)
  dir.normalize()
@@ -85,8 +92,21 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
   if(fruit)for(let j=0;j<4;j++)add('ball',j%2?0xffc348:0xe86b43,x+Math.cos(j*1.57)*h*.27,base+h*.82,z+Math.sin(j*1.57)*h*.26,h*.105,h*.105,h*.105)
  }
  const cloud=(x:number,z:number,h:number,s:number)=>{for(let k=0;k<3;k++)add('ball',mix(0xffffff,design.skyBottom,.12),x+(k-1)*s*.64,h+(k===1?s*.16:0),z,s,s*.48,s*.64)}
- const lamp=(x:number,z:number,h:number)=>{add('cylinder',mix(a,0x49484a,.6),x,base+h/2,z,.18,h,.18);add('ball',0xffdfa1,x,base+h,z,.48,.48,.48)}
+ const lamp=(x:number,z:number,h:number)=>{
+  if(detailed){
+   lampSpots.push({...toWorld(x,base,z,0),height:Math.max(3.6,h*1.15)})
+   return
+  }
+  add('cylinder',mix(a,0x49484a,.6),x,base+h/2,z,.18,h,.18);add('ball',0xffdfa1,x,base+h,z,.48,.48,.48)
+ }
  const house=(x:number,z:number,w:number,h:number)=>{
+  if(detailed){
+   const faceRot=x<0?Math.PI/2:-Math.PI/2
+   const spot={...toWorld(x,base,z,faceRot),height:Math.max(5.5,h*1.65)}
+   if((buildingASpots.length+buildingBSpots.length)%2===0)buildingASpots.push(spot)
+   else buildingBSpots.push(spot)
+   return
+  }
   box(mix(a,0xf7dfba,.42),x,base+h/2,z,w,h,w*.7)
   box(mix(b,0x704b42,.27),x,base+h+.18,z,w*1.12,.4,w*.83)
   for(let j=0;j<3;j++){
@@ -125,12 +145,23 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
     box(mix(0xf8e9ce,b,.22),x,base+1.05,z,3.4,2.1,2.3);box(mix(0x5e7779,a,.2),x,base+2.15,z,3.65,.2,2.5)
     for(let j=0;j<3;j++){add('cylinder',j%2?0xa9b7bc:0xd8a964,x+(j-1),base+2.65,z,.75,.7,.75);box(c,x+(j-1),base+.95,z-1.18,.58,.1,.12)}
    }else if(habitat==='sports'||habitat==='theater'){
-    for(let j=0;j<3;j++){box(mix(a,b,j*.25),x,base+.45+j*.66,z+j*.9,3.5,.9,1.4);for(let k=0;k<3;k++)box(mix(c,d,(k+j)%3*.3),x+(k-1),base+1.03+j*.66,z+j*.9,.86,.33,.84)}
+    for(let j=0;j<3;j++){
+     box(mix(a,b,j*.25),x,base+.45+j*.66,z+j*.9,3.5,.9,1.4)
+     if(detailed){
+      if((i+j)%2===0)crowdSpots.push({...toWorld(x,base+.9+j*.66,z+j*.9,0),height:1.65})
+     }else{
+      for(let k=0;k<3;k++)box(mix(c,d,(k+j)%3*.3),x+(k-1),base+1.03+j*.66,z+j*.9,.86,.33,.84)
+     }
+    }
    }else if(habitat==='manor'||habitat==='gallery'){
     box(mix(b,0x6d5548,.3),x,base+2.4,z,3.4,4.8,1.25)
     for(let j=0;j<3;j++){box(0xe4cfa5,x,base+1+j*1.4,z-.67,3.1,.13,1.1);for(let k=0;k<4;k++)box(mix(a,c,rnd()),x+(k-1.5)*.7,base+1.55+j*1.4,z-.8,.5,.9,.5)}
    }else if(habitat==='cave'){
-    for(let j=0;j<3;j++){rock(mix(a,0x373244,.6),x+j*.8,base+2+j*.8,z,3+j,4+j,3);add('cone',mix(c,0xb8a9df,.35),x+j,base+1,z-1.8,.7,1.8,.7)}
+    if(detailed){
+     boulderSpots.push({...toWorld(x,base-.3,z,rnd()*Math.PI*2),height:4.2+rnd()*2.0,tint:0x8b95a8})
+    }else{
+     for(let j=0;j<3;j++){rock(mix(a,0x373244,.6),x+j*.8,base+2+j*.8,z,3+j,4+j,3);add('cone',mix(c,0xb8a9df,.35),x+j,base+1,z-1.8,.7,1.8,.7)}
+    }
    }else if(habitat==='aquarium'){
     box(0x265b78,x,base+2.5,z,3.9,5,2);box(0x83c9db,x,base+2.5,z-1.05,3.4,4.4,.22)
     for(let k=0;k<3;k++)add('ball',mix(c,0xf3ba75,rnd()),x+(k-1),base+1.8+k*.9,z-1.2,.65,.35,.25)
@@ -145,18 +176,31 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
  }else if(habitat==='space'||habitat==='sky'){
   for(let i=0;i<15;i++){
    const x=(i-7)*7+(rnd()-.5)*4,z=far+8+rnd()*17
-   if(habitat==='space'){rock(mix(a,b,rnd()),x,base+3+rnd()*16,z,3+rnd()*7,2+rnd()*6,3+rnd()*5);add('ball',mix(c,0xf6dfb5,rnd()),x,base-6-rnd()*5,z-7,5,3,5)}
-   else {cloud(x,z,base-3+rnd()*4,5+rnd()*4);cloud(x,z+14,base+9+rnd()*7,4+rnd()*3)}
+   if(habitat==='space'){
+    if(detailed){
+     if(i%3===0)spaceSpots.push({...toWorld(x,base+1+rnd()*6,z,rnd()*Math.PI*2),height:5.5+rnd()*2.5})
+     else if(i%2===0)boulderSpots.push({...toWorld(x,base+2+rnd()*10,z,rnd()*Math.PI*2),height:3.2+rnd()*3.5,tint:0x8fa3bf,emissive:0x1e293b,emissiveIntensity:0.3})
+    }else{
+     rock(mix(a,b,rnd()),x,base+3+rnd()*16,z,3+rnd()*7,2+rnd()*6,3+rnd()*5);add('ball',mix(c,0xf6dfb5,rnd()),x,base-6-rnd()*5,z-7,5,3,5)
+    }
+   }else {cloud(x,z,base-3+rnd()*4,5+rnd()*4);cloud(x,z+14,base+9+rnd()*7,4+rnd()*3)}
   }
-  for(let i=0;i<24;i++){const s=i%2?1:-1,x=s*(span+4+rnd()*9),z=-rear+i*(rear+15)/24;if(habitat==='sky')cloud(x,z,base-4+rnd()*2,5+rnd()*4);else rock(mix(a,b,rnd()),x,base-5+rnd()*4,z,4,2.8,4)}
+  for(let i=0;i<24;i++){
+   const s=i%2?1:-1,x=s*(span+4+rnd()*9),z=-rear+i*(rear+15)/24
+   if(habitat==='sky')cloud(x,z,base-4+rnd()*2,5+rnd()*4)
+   else if(detailed){
+    if(i%3===0)boulderSpots.push({...toWorld(x,base-3+rnd()*3,z,rnd()*Math.PI*2),height:2.8+rnd()*1.6,tint:0x8fa3bf,emissive:0x1e293b,emissiveIntensity:0.3})
+   }else rock(mix(a,b,rnd()),x,base-5+rnd()*4,z,4,2.8,4)
+  }
   for(let i=0;i<40;i++)add('ball',0xffefd3,(rnd()-.5)*120,base-15+rnd()*45,far+25+rnd()*35,.12,.12,.12)
  }else{
+  const snowFrost=habitat==='snow'?{tint:0xe8f5ff,emissive:0x7aa6cc,emissiveIntensity:0.48}:{}
   for(let i=0;i<11;i++){
    const x=(i-5)*(side+15)/5+(rnd()-.5)*4,z=far+12+rnd()*12,h=6+rnd()*9
    if(detailed){
     if(i%2===0){
      const wp=toWorld(x,base-2.6,z,(rnd()-.5)*1.4)
-     mountainSpots.push({...wp,height:h*1.45})
+     mountainSpots.push({...wp,height:h*1.45,...snowFrost})
     }
    }else{
     const color=habitat==='snow'?mix(0x93b0c9,0xf0f6fa,rnd()):habitat==='desert'?mix(0xc18b4d,0xe9c38a,rnd()):habitat==='lava'?mix(0x402f3c,0x83504c,rnd()):habitat==='canyon'?mix(0x967259,0xcf9d7d,rnd()):mix(0x71947c,a,.35)
@@ -180,10 +224,16 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
      if(detailed)treeSpots.push({...toWorld(x,base,z,rnd()*Math.PI*2),height:4.4+rnd()*1.6})
      else{add('cylinder',0x95734f,x,base+1.6,z,.28,3.4,.28);for(let j=0;j<5;j++)add('ball',mix(0x58964f,a,.1),x+Math.cos(j*1.26)*.8,base+3.25,z+Math.sin(j*1.26)*.8,1.9,.32,.65,j*1.26)}
     }
-   }else if(habitat==='temple'){box(mix(0xc7b898,a,.2),x,base+h/2,z,.85,h,.85);box(b,x,base+h,z,1.3,.4,1.3);box(b,x,base+.3,z,1.4,.6,1.4)}
-   else{
+   }else if(habitat==='temple'){
     if(detailed){
-     boulderSpots.push({...toWorld(x,base-.35,z,rnd()*Math.PI*2),height:Math.max(2.6,h*.95)})
+     pillarSpots.push({...toWorld(x,base,z,0),height:Math.max(4.8,h*1.35)})
+     if(i%2===0)torchSpots.push({...toWorld(x-s*1.4,base,z-.6,0),height:2.8})
+    }else{
+     box(mix(0xc7b898,a,.2),x,base+h/2,z,.85,h,.85);box(b,x,base+h,z,1.3,.4,1.3);box(b,x,base+.3,z,1.4,.6,1.4)
+    }
+   }else{
+    if(detailed){
+     boulderSpots.push({...toWorld(x,base-.35,z,rnd()*Math.PI*2),height:Math.max(2.6,h*.95),...snowFrost})
     }else{
      rock(mix(a,b,rnd()),x,base+h*.25,z,3+rnd()*3,h*.7,3);rock(mix(c,b,.55),x-1,base+.3,z+1,1.2,.7,1.1)
     }
@@ -226,5 +276,6 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
   }
   geometries[shape].dispose()
  }
- return {root,habitat,instances:parts.length+treeSpots.length+boulderSpots.length+mountainSpots.length,span,rear,base,dir,right,treeSpots,boulderSpots,mountainSpots}
+ const totalDetailed=treeSpots.length+boulderSpots.length+mountainSpots.length+buildingASpots.length+buildingBSpots.length+lampSpots.length+pillarSpots.length+torchSpots.length+spaceSpots.length+crowdSpots.length
+ return {root,habitat,instances:parts.length+totalDetailed,span,rear,base,dir,right,treeSpots,boulderSpots,mountainSpots,buildingASpots,buildingBSpots,lampSpots,pillarSpots,torchSpots,spaceSpots,crowdSpots}
 }

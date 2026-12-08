@@ -41,3 +41,4 @@
 - `scenery.city.{building_a,building_b,lamp}.01` — Kay Lousberg / KayKit (`KayKit-City-Builder-Bits-1.0`, CC0-1.0)
 - `scenery.space.{module_a,module_b}.01` — Kay Lousberg / KayKit (`KayKit-Space-Base-Bits-1.0`, CC0-1.0)
 - `nature.rock.boulder.01` — Poly Haven (`boulder_01`, CC0-1.0, https://polyhaven.com/a/boulder_01)
+- `animal.{polar_bear,crab,bee,dolphin,fish}.01` — CC0 Community via `oosawak/cc0-monsters` (CC0-1.0, https://github.com/oosawak/cc0-monsters)

@@ -274,6 +274,9 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
           z,
           height: spec.height,
           rotationY: rotY,
+          tint: spec.tint,
+          emissive: spec.emissive,
+          emissiveIntensity: spec.emissiveIntensity,
         }
       })
       tasks.push(

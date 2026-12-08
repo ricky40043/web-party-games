@@ -203,17 +203,28 @@ export function buildComposedWorldLayer(design:WorldDesign,id:number,field:THREE
   const content=new THREE.Group()
   root.add(content);content.add(environment.root,model)
   let detailedAssets:AssetManager|null=null
-  if(detailed&&(environment.treeSpots.length||environment.boulderSpots.length||environment.mountainSpots.length)){
+  const hasAnyDetailed=detailed&&(
+    environment.treeSpots.length||environment.boulderSpots.length||environment.mountainSpots.length||
+    environment.buildingASpots.length||environment.buildingBSpots.length||environment.lampSpots.length||
+    environment.pillarSpots.length||environment.torchSpots.length||environment.spaceSpots.length||environment.crowdSpots.length
+  )
+  if(hasAnyDetailed){
     detailedAssets=new AssetManager('detailed')
     environment.root.add(detailedAssets.root)
-    if(environment.treeSpots.length){
-      void detailedAssets.placeModel('nature.tree.oak.01',environment.treeSpots).catch(()=>{})
-    }
-    if(environment.boulderSpots.length){
-      void detailedAssets.placeModel('nature.rock.boulder.01',environment.boulderSpots).catch(()=>{})
-    }
-    if(environment.mountainSpots.length){
-      void detailedAssets.placeModel('nature.rock.volcanic_face.01',environment.mountainSpots).catch(()=>{})
+    if(environment.treeSpots.length)void detailedAssets.placeModel('nature.tree.oak.01',environment.treeSpots).catch(()=>{})
+    if(environment.boulderSpots.length)void detailedAssets.placeModel('nature.rock.boulder.01',environment.boulderSpots).catch(()=>{})
+    if(environment.mountainSpots.length)void detailedAssets.placeModel('nature.rock.volcanic_face.01',environment.mountainSpots).catch(()=>{})
+    if(environment.buildingASpots.length)void detailedAssets.placeModel('scenery.city.building_a.01',environment.buildingASpots).catch(()=>{})
+    if(environment.buildingBSpots.length)void detailedAssets.placeModel('scenery.city.building_b.01',environment.buildingBSpots).catch(()=>{})
+    if(environment.lampSpots.length)void detailedAssets.placeModel('scenery.city.lamp.01',environment.lampSpots).catch(()=>{})
+    if(environment.pillarSpots.length)void detailedAssets.placeModel('scenery.dungeon.pillar.01',environment.pillarSpots).catch(()=>{})
+    if(environment.torchSpots.length)void detailedAssets.placeModel('scenery.dungeon.torch.01',environment.torchSpots).catch(()=>{})
+    if(environment.spaceSpots.length)void detailedAssets.placeModel('scenery.space.module_a.01',environment.spaceSpots).catch(()=>{})
+    if(environment.crowdSpots.length){
+      const roles=['crowd.knight.01','crowd.mage.01','crowd.barbarian.01','crowd.rogue.01'] as const
+      const byRole:Record<string,typeof environment.crowdSpots>={'crowd.knight.01':[],'crowd.mage.01':[],'crowd.barbarian.01':[],'crowd.rogue.01':[]}
+      environment.crowdSpots.forEach((s,i)=>byRole[roles[i%roles.length]].push(s))
+      for(const r of roles)if(byRole[r].length)void detailedAssets.placeModel(r,byRole[r]).catch(()=>{})
     }
   }
   // Distinct per-game landmark integrated on the rear edge of the surrounding set.

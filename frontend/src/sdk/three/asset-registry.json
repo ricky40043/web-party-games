@@ -877,5 +877,95 @@
         "sha256": "51487934db898b4c24072780a451e34eca5c02e3ada24a62bbc600bbc4019e92"
       }
     }
+  },
+  {
+    "id": "animal.polar_bear.01",
+    "category": "animal",
+    "author": "CC0 Community (via oosawak/cc0-monsters)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/oosawak/cc0-monsters/blob/main/files/converted/white-bear-low-poly/bear.glb",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/animals/polar_bear.glb",
+        "bytes": 49476,
+        "sha256": "3dd60dad3c9586db3dc00118bcd53defd3c477860faf44159d237833395a40fb"
+      }
+    }
+  },
+  {
+    "id": "animal.crab.01",
+    "category": "animal",
+    "author": "CC0 Community (via oosawak/cc0-monsters)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/oosawak/cc0-monsters/blob/main/files/converted/textured-cute-monster-pack/crab.glb",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/animals/crab.glb",
+        "bytes": 151524,
+        "sha256": "e4fd17b97da9088f8ac26a9ab0237113916c869cbf7c85075a697467ebee92eb"
+      }
+    }
+  },
+  {
+    "id": "animal.bee.01",
+    "category": "animal",
+    "author": "CC0 Community (via oosawak/cc0-monsters)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/oosawak/cc0-monsters/blob/main/files/converted/textured-cute-monster-pack/bee.glb",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/animals/bee.glb",
+        "bytes": 118932,
+        "sha256": "8f4cc4f68ad241525ebd6195eb927b418351c451a243458121ba6c39ba9175ea"
+      }
+    }
+  },
+  {
+    "id": "animal.dolphin.01",
+    "category": "animal",
+    "author": "CC0 Community (via oosawak/cc0-monsters)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/oosawak/cc0-monsters/blob/main/files/converted/animated-fish/dolphin.glb",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/animals/dolphin.glb",
+        "bytes": 59628,
+        "sha256": "98e295108086f6aabd627714e020187bc03cd81c6cfb8761bf38821133ac8c46"
+      }
+    }
+  },
+  {
+    "id": "animal.fish.01",
+    "category": "animal",
+    "author": "CC0 Community (via oosawak/cc0-monsters)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/oosawak/cc0-monsters/blob/main/files/converted/animated-fish/fish1.glb",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/animals/fish.glb",
+        "bytes": 66168,
+        "sha256": "c26bed6cd1ed19aac7fa77fcb949b7a6751fc7f46138c89e2adf68506b865c2c"
+      }
+    }
   }
 ]

@@ -33,14 +33,15 @@ async function runGameCapture(
       stage.style.height = '1080px'
       const colors = ['red', 'blue', 'yellow', 'green', 'purple', 'orange', 'cyan', 'pink']
       const hex = ['#ea666f', '#5ca5e7', '#e6c34f', '#6cc69a', '#a68fe4', '#e5a567', '#65c7cf', '#d589ad']
+      const humanChars = ['anya', 'broadside-100', 'broadside-107', 'broadside-109', 'broadside-11', 'broadside-112', 'broadside-1103', 'broadside-1108']
       const players = Array.from({ length: count }, (_, i) => ({
         id: 'p' + i,
         name: 'P' + (i + 1),
-        avatar: '🐻',
+        avatar: '🧑',
         color: colors[i],
         hex: hex[i],
-        character: 'bear',
-        emoji: '🐻',
+        character: humanChars[i % humanChars.length],
+        emoji: '🧑',
       }))
       const rt = new GameRuntime({
         game,
