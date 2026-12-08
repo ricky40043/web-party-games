@@ -1,0 +1,160 @@
+import * as THREE from 'three'
+import { HumanoidAnimator } from './core/animator'
+import { LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
+import { clipMeta } from './catalog'
+import { motionQuality } from './quality'
+
+/**
+ * Drives one GLB character with retargeted mocap from semantic actions. Returns false from
+ * update() whenever it cannot (yet) animate the character, so the caller keeps the legacy
+ * clips: no T-pose while packs load, and characters without a mappable skeleton keep working.
+ */
+export class CharacterMotion {
+  readonly animator: HumanoidAnimator
+  private profile: MotionProfile | null = null
+  private action: MotionAction | null = null
+  private spec: ActionSpec | null = null
+  private clip: string | null = null
+  private queue: { id: string; mode: 'once' }[] = []
+  private started = false
+  private gaitClip: string | null = null
+  private finishedAt = -1
+  private repeatIdx = 0
+  private time = 0
+  private footBias = 0
+  private readonly onFinished = (e: { action: THREE.AnimationAction }) => { if (e.action === this.animator.currentAction) this.finishedAt = this.time }
+
+  constructor(mixer: THREE.AnimationMixer, modelKey: string, readonly sceneRoot: THREE.Object3D, readonly seed: number) {
+    this.animator = new HumanoidAnimator(mixer, modelKey, sceneRoot)
+    mixer.addEventListener('finished', this.onFinished as any)
+  }
+  get usable() { return this.animator.usable }
+  get reason() { return this.animator.reason }
+  get active() { return this.started }
+  get state() { return { action: this.action, clip: this.animator.currentId, profile: this.profile?.id ?? null } }
+
+  private ensureProfile() {
+    const game = activeMotionGame()
+    const p = profileFor(game)
+    if (p !== this.profile) {
+      this.profile = p
+      // Lazy: only this game's clips (plus core locomotion) are fetched.
+      const ids = new Set<string>()
+      for (const a of ['idle', 'run', 'jump', 'hit', 'fall', 'victory', 'lose'] as MotionAction[]) for (const c of allClipsOf(resolveAction(a, p))) ids.add(c)
+      for (const s of Object.values(p.actions)) if (s) for (const c of allClipsOf(s)) ids.add(c)
+      this.animator.preload(ids)
+      this.action = null
+    }
+  }
+
+  /** @returns true when mocap drove the skeleton this frame. */
+  update(action: MotionAction, animSpeed: number, dt: number, groundSpeed: number): boolean {
+    if (!this.animator.usable || motionQuality.get() === 'legacy') { if (this.started) this.stop(); return false }
+    this.time += dt
+    this.ensureProfile()
+    if (action !== this.action) this.enter(action)
+    const spec = this.spec!
+    // Profile keeps the original clip for this action (e.g. rowing: no free rowing mocap exists).
+    if (spec.clips[0] === LEGACY_CLIP) { if (this.started) this.stop(); this.action = action; return false }
+    // Pending transition clips (enter / exit) play once, then the main clip.
+    if (this.queue.length) {
+      const head = this.queue[0]
+      if (this.clip !== head.id) { if (this.play(head.id, 'once', 0.12)) this.clip = head.id; else this.queue.shift() }
+      else if (this.finishedAt >= 0 || this.nearEnd(0.12)) { this.queue.shift(); this.clip = null; this.finishedAt = -1 }
+    }
+    if (!this.queue.length) {
+      let want = this.gaitFor(spec, groundSpeed) ?? pickClip(spec, this.seed + this.repeatIdx)
+      if (spec.mode === 'repeat' && this.clip && this.finishedAt >= 0) {
+        // Re-trigger while the game holds the state; rotate through the pool for variety.
+        this.repeatIdx++; want = pickClip(spec, this.seed + this.repeatIdx); this.finishedAt = -1
+        if (want && this.play(want, 'once', 0.1, true)) this.clip = want
+      } else if (spec.mode === 'once' && this.clip && this.finishedAt >= 0 && this.action !== 'idle') {
+        // One-shot done: settle into the profile's idle.
+        const idle = pickClip(resolveAction('idle', this.profile!), this.seed)
+        if (idle && this.play(idle, 'loop', 0.25)) this.clip = idle
+      } else if (want && want !== this.clip && !(spec.mode === 'once' && this.clip && this.finishedAt < 0 && spec.clips.includes(this.clip))) {
+        const mode = spec.mode === 'loop' ? 'loop' : spec.mode === 'hold' ? 'hold' : 'once'
+        if (this.play(want, mode, spec.fade ?? 0.2)) { this.clip = want; this.finishedAt = -1 }
+      }
+    }
+    if (!this.started) return false
+    // Speed: locomotion follows the real ground speed (no foot sliding); others honour the game's multiplier.
+    const meta = this.clip ? clipMeta(this.clip) : undefined
+    const rate = spec.rate ?? 1
+    if (meta?.locomotion) this.animator.syncSpeed(groundSpeed, THREE.MathUtils.clamp(animSpeed, 0.6, 2.2) * rate)
+    else this.animator.currentAction?.setEffectiveTimeScale(THREE.MathUtils.clamp(animSpeed, 0.6, 1.8) * rate)
+    this.animator.mixer.update(Math.max(0, Math.min(0.1, dt)))
+    if (motionQuality.get() === 'enhanced') this.groundFeet(dt)
+    else if (this.footBias) { this.sceneRoot.position.y -= this.footBias; this.footBias = 0 }
+    return true
+  }
+
+  private enter(action: MotionAction) {
+    const prev = this.spec
+    this.action = action
+    this.spec = resolveAction(action, this.profile!)
+    this.queue = []
+    this.repeatIdx = 0
+    this.gaitClip = null
+    if (prev?.exit && this.started && clipMeta(prev.exit) && action !== 'fall' && action !== 'hit') this.queue.push({ id: prev.exit, mode: 'once' })
+    if (this.spec.enter && clipMeta(this.spec.enter)) this.queue.push({ id: this.spec.enter, mode: 'once' })
+    this.finishedAt = -1
+    this.clip = this.queue.length ? null : this.clip
+    if (!this.queue.length) this.clip = null
+  }
+
+  private gaitFor(spec: ActionSpec, v: number): string | null {
+    const g = spec.gait
+    if (!g) return null
+    // Character not translating (treadmill-style games): keep the action's main clip.
+    if (v < 0.05) return this.gaitClip ?? pickClip(spec, this.seed)
+    const h = 0.25 // hysteresis
+    const cur = this.gaitClip
+    let next = v < g.walkMax ? g.walk : v < g.runMax ? g.run : (g.sprint ?? g.run)
+    if (cur === g.walk && v < g.walkMax + h) next = g.walk
+    if (cur === g.run && v > g.walkMax - h && v < g.runMax + h) next = g.run
+    this.gaitClip = next
+    return next
+  }
+
+  private play(id: string, mode: 'loop' | 'once' | 'hold', fade: number, restart = false) {
+    if (!this.animator.has(id)) { this.animator.preload([id]); return false }
+    if (restart && this.animator.currentId === id) {
+      const a = this.animator.currentAction!
+      a.reset().play()
+      this.started = true
+      return true
+    }
+    const ok = this.animator.play(id, { mode, fade: this.started ? fade : 0 })
+    if (ok) {
+      if (!this.started) { this.started = true }
+      this.finishedAt = -1
+    }
+    return ok
+  }
+  private nearEnd(sec: number) { const a = this.animator.currentAction; return !!a && a.loop === THREE.LoopOnce && a.time >= a.getClip().duration - sec }
+
+  /** Enhanced: keeps both feet above the ground plane of the character's root (no sinking). */
+  private groundFeet(dt: number) {
+    const rig = this.animator.entry.rig
+    if (!rig?.map.leftFoot || !rig.map.rightFoot) return
+    const root = this.sceneRoot
+    const lf = root.getObjectByName(rig.map.leftFoot.name), rf = root.getObjectByName(rig.map.rightFoot.name)
+    if (!lf || !rf || !root.parent) return
+    root.parent.updateWorldMatrix(true, false); root.updateMatrixWorld(true)
+    const inv = new THREE.Matrix4().copy(root.parent.matrixWorld).invert()
+    const p = new THREE.Vector3()
+    const ly = p.setFromMatrixPosition(lf.matrixWorld).applyMatrix4(inv).y
+    const ry = p.setFromMatrixPosition(rf.matrixWorld).applyMatrix4(inv).y
+    const s = new THREE.Vector3(); root.getWorldScale(s); const ps = new THREE.Vector3(); root.parent.getWorldScale(ps)
+    const ankle = rig.ankleY * s.y / Math.max(1e-6, ps.y)
+    const base = root.position.y - this.footBias
+    const lowest = Math.min(ly, ry) - this.footBias
+    const want = Math.max(0, ankle - (lowest - base) - base) // lift only when a foot would sink below its rest ankle height
+    this.footBias += (Math.min(want, ankle * 2) - this.footBias) * Math.min(1, dt * 12)
+    root.position.y = base + this.footBias
+  }
+
+  stop() { this.animator.release(0.15); this.started = false; this.clip = null; this.action = null; if (this.footBias) { this.sceneRoot.position.y -= this.footBias; this.footBias = 0 } }
+  dispose() { this.animator.mixer.removeEventListener('finished', this.onFinished as any); this.animator.dispose() }
+}

@@ -443,7 +443,8 @@ export class DragonScene {
       const h = logic.heroes.get(id)!
       ch.root.position.set(h.x, 0, h.z)
       ch.setFacing(Math.atan2(h.fx, h.fz))
-      ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
+      // Shield raised (defend button) shows a guard; the logic's shield window is unchanged.
+      ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.shieldAt < 0.6 ? 'block' : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
       ch.update(dt)
       camTargets.push({ id, x: h.x, y: 0, z: h.z, height: 1.9, radius: 1.0, active: true })
     }

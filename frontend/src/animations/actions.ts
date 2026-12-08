@@ -1,0 +1,123 @@
+/**
+ * Semantic motion layer. Games keep calling `character.setAnimation('attack')`; this file
+ * decides which retargeted clip plays for that intent in the current game.
+ *
+ *   action  → ActionSpec (clip pool, play mode, enter / exit transitions)
+ *   gameId  → MotionProfile (per-game overrides, from game-animation-matrix.json)
+ */
+import matrix from './catalog/game-animation-matrix.json'
+import { clipMeta } from './catalog'
+
+/** The ten legacy states every game already uses. */
+export type LegacyAnim = 'idle' | 'run' | 'jump' | 'attack' | 'swing' | 'hit' | 'fall' | 'wave' | 'victory' | 'lose'
+/** Extra intents games (and profiles) may use. Each degrades to a legacy state. */
+export const EXTENDED_ACTIONS = {
+  walk: 'run', sprint: 'run', crouch: 'idle', crawl: 'run', sneak: 'run', carry: 'run', balance: 'run', hop: 'jump', land: 'idle',
+  punch: 'attack', kick: 'attack', sword: 'attack', block: 'idle', dodge: 'jump', roll: 'jump', throw: 'swing', shoot: 'attack', aim: 'idle',
+  cast: 'attack', chop: 'swing', push: 'swing', pickup: 'swing', drive: 'idle', swim: 'run', climb: 'jump', slide: 'run',
+  knockdown: 'fall', getup: 'idle', dance: 'victory', cheer: 'victory', bow: 'wave', taunt: 'wave', sad: 'lose', angry: 'lose',
+  nod: 'wave', shake: 'lose', sit: 'idle', eat: 'swing', phone: 'idle', plant: 'swing', water: 'swing', harvest: 'swing',
+} as const satisfies Record<string, LegacyAnim>
+export type ExtendedAction = keyof typeof EXTENDED_ACTIONS
+export type MotionAction = LegacyAnim | ExtendedAction
+
+export function legacyOf(action: MotionAction): LegacyAnim {
+  return (EXTENDED_ACTIONS as Record<string, LegacyAnim>)[action] ?? (action as LegacyAnim)
+}
+
+export type PlayMode = 'loop' | 'once' | 'hold' | 'repeat'
+export interface ActionSpec {
+  /** Clip pool; one is chosen per character (stable by seed) for crowd variety. */
+  clips: string[]
+  mode: PlayMode
+  /** Locomotion: pick walk/run/sprint by measured ground speed (m/s). */
+  gait?: { walk: string; run: string; sprint?: string; walkMax: number; runMax: number }
+  enter?: string
+  exit?: string
+  fade?: number
+  /** Playback rate multiplier on top of speed sync. */
+  rate?: number
+}
+
+const A = (clips: string | string[], mode: PlayMode = 'loop', extra: Partial<ActionSpec> = {}): ActionSpec => ({ clips: Array.isArray(clips) ? clips : [clips], mode, ...extra })
+const GAIT = { walk: 'walk-mocap', run: 'run-mocap', sprint: 'sprint', walkMax: 2.0, runMax: 5.5 }
+
+export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
+  idle: A(['idle', 'idle-sway']),
+  run: A('run-mocap', 'loop', { gait: GAIT }),
+  jump: A('jump-air', 'loop', { exit: 'jump-land', fade: 0.1 }),
+  attack: A(['punch-cross', 'punch-jab', 'cross-right', 'hook-right'], 'repeat', { fade: 0.08 }),
+  swing: A('chop', 'repeat', { fade: 0.1 }),
+  hit: A(['hit-chest', 'hit-head'], 'hold', { fade: 0.06 }),
+  fall: A('knockback', 'hold', { fade: 0.1, exit: 'get-up' }),
+  wave: A(['wave-idle', 'wave']),
+  victory: A(['cheer', 'victory-mocap', 'happy-idle', 'victory-mocap-2', 'proud-idle', 'dance']),
+  lose: A(['sad-idle', 'shake-no', 'angry-idle']),
+  walk: A('walk-mocap', 'loop', { gait: { walk: 'walk-mocap', run: 'walk-mocap', walkMax: 99, runMax: 99 } }),
+  sprint: A('sprint', 'loop', { gait: { walk: 'run-mocap', run: 'sprint', walkMax: 0, runMax: 3.5, sprint: 'sprint' } }),
+  crouch: A('crouch-idle'), crawl: A('crawl'), sneak: A('tiptoe'), carry: A('carry-box-walk', 'loop', { enter: 'pickup-box', exit: 'putdown-box' }),
+  balance: A('balance-walk'), hop: A('bunny-hop'), land: A('jump-land', 'once'),
+  punch: A(['jab-right', 'cross-right', 'hook-left', 'uppercut-right', 'punch-cross'], 'repeat', { fade: 0.08 }),
+  kick: A(['kick-front', 'kick-roundhouse', 'kick-side', 'kick-push'], 'repeat', { fade: 0.08 }),
+  sword: A(['sword-a', 'sword-b', 'sword-c'], 'repeat', { fade: 0.08 }),
+  block: A(['block-high', 'sword-block', 'shield-idle']), dodge: A(['dodge-left', 'dodge-right', 'duck'], 'once', { fade: 0.08 }),
+  roll: A('roll', 'once', { fade: 0.08 }), throw: A('throw', 'repeat', { fade: 0.1 }),
+  shoot: A('pistol-shoot', 'repeat', { fade: 0.06 }), aim: A('pistol-aim'), cast: A('spell-cast', 'repeat', { enter: 'spell-enter' }),
+  chop: A('chop', 'repeat'), push: A('push'), pickup: A(['pickup', 'pickup-box'], 'once'),
+  drive: A('drive'), swim: A('swim', 'loop', { gait: { walk: 'swim-idle', run: 'swim', walkMax: 0.3, runMax: 99 } }), climb: A('climb', 'repeat'),
+  slide: A('slide', 'loop', { enter: 'slide-start', exit: 'slide-exit' }),
+  knockdown: A('knockback', 'hold', { exit: 'get-up' }), getup: A(['get-up', 'lie-get-up'], 'once'),
+  dance: A(['dance', 'happy-idle', 'robot-walk']), cheer: A(['cheer', 'victory-mocap']), bow: A('bow', 'once'), taunt: A('taunt', 'once'),
+  sad: A('sad-idle'), angry: A('angry-idle'), nod: A('nod-yes', 'once'), shake: A('shake-no'), sit: A('sit-idle', 'loop', { enter: 'sit-down', exit: 'stand-up' }),
+  eat: A('eat', 'repeat'), phone: A('phone'), plant: A('plant', 'repeat'), water: A('water', 'repeat'), harvest: A('harvest', 'repeat'),
+}
+
+export interface MotionProfile { id: string; actions: Partial<Record<MotionAction, ActionSpec>> }
+interface MatrixGame { gameId: string; profile: string; overrides?: Partial<Record<string, string | string[]>>; status: string }
+interface MatrixJson { profiles: Record<string, Partial<Record<string, string | string[] | { clips: string[]; mode?: PlayMode }>>>; games: MatrixGame[] }
+const M = matrix as unknown as MatrixJson
+
+export const LEGACY_CLIP = 'legacy'
+function specFrom(base: ActionSpec, v: string | string[] | { clips: string[]; mode?: PlayMode }): ActionSpec {
+  if (typeof v === 'string' && v.startsWith('@')) return DEFAULT_ACTIONS[v.slice(1) as MotionAction] ?? base
+  if (v === LEGACY_CLIP) return { clips: [LEGACY_CLIP], mode: base.mode }
+  if (typeof v === 'string' || Array.isArray(v)) {
+    const clips = Array.isArray(v) ? v : [v]
+    // Plain clip lists inherit the action's play mode but drop gait/enter/exit (they referenced other clips).
+    return { clips, mode: base.mode, fade: base.fade }
+  }
+  return { clips: v.clips, mode: v.mode ?? base.mode, fade: base.fade }
+}
+const profileCache = new Map<string, MotionProfile>()
+export function profileFor(gameId: string | null): MotionProfile {
+  const key = gameId ?? '__lobby__'
+  let p = profileCache.get(key)
+  if (p) return p
+  const game = gameId ? M.games.find(g => g.gameId === gameId) : undefined
+  // Non-game contexts ('awards') name a profile directly; null = lobby.
+  const pid = game?.profile ?? (gameId && M.profiles[gameId] ? gameId : gameId ? 'default' : 'lobby')
+  const actions: MotionProfile['actions'] = {}
+  for (const src of [M.profiles[pid] ?? {}, game?.overrides ?? {}])
+    for (const [k, v] of Object.entries(src)) if (v) actions[k as MotionAction] = specFrom(DEFAULT_ACTIONS[k as MotionAction] ?? A('idle'), v as any)
+  p = { id: pid, actions }
+  profileCache.set(key, p)
+  return p
+}
+export function resolveAction(action: MotionAction, profile: MotionProfile): ActionSpec {
+  return profile.actions[action] ?? DEFAULT_ACTIONS[action] ?? DEFAULT_ACTIONS[legacyOf(action)]
+}
+/** Stable per-character pick so 8 players don't move in lockstep. */
+export function pickClip(spec: ActionSpec, seed: number) {
+  const pool = spec.clips.filter(c => clipMeta(c))
+  return pool.length ? pool[Math.abs(seed) % pool.length] : null
+}
+export function allClipsOf(spec: ActionSpec) {
+  return [...spec.clips, spec.enter, spec.exit, spec.gait?.walk, spec.gait?.run, spec.gait?.sprint].filter((x): x is string => !!x && !!clipMeta(x))
+}
+
+/** Which game is currently on the host stage (set by GameRuntime / lobby). */
+let activeGame: string | null = null
+const listeners = new Set<() => void>()
+export function setActiveMotionGame(gameId: string | null) { if (activeGame !== gameId) { activeGame = gameId; listeners.forEach(l => l()) } }
+export function activeMotionGame() { return activeGame }
+export function onActiveMotionGame(fn: () => void) { listeners.add(fn); return () => listeners.delete(fn) }

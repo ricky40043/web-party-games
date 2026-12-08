@@ -8,6 +8,8 @@ const router = createRouter({
     { path: '/join/:roomId?', name: 'join', component: () => import('@/views/JoinView.vue'), props: true, meta: { title: '加入遊戲 - 派對遊戲機' } },
     { path: '/host/:roomId', name: 'host', component: () => import('@/views/HostView.vue'), props: true, meta: { title: '主畫面 - 派對遊戲機' } },
     { path: '/play/:roomId', name: 'play', component: () => import('@/views/PlayerView.vue'), props: true, meta: { title: '控制器 - 派對遊戲機' } },
+    { path: '/credits', name: 'credits', component: () => import('@/views/CreditsView.vue'), meta: { title: '素材與授權 - 派對遊戲機' } },
+    { path: '/dev/animations', name: 'animation-preview', component: () => import('@/views/AnimationPreview.vue'), meta: { title: '動畫預覽 - 派對遊戲機' } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue') },
   ],
 })

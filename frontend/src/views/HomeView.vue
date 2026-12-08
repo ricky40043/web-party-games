@@ -66,6 +66,7 @@ function onScanned(roomCode: string) {
               {{ musicPlaying ? '關閉音樂' : '開啟音樂' }}
             </button>
             <p v-if="musicError" class="home-music-error" role="status">音樂無法播放，仍可正常遊玩。</p>
+            <a href="/credits" data-testid="open-credits" class="home-credits">素材與授權</a>
           </div>
         </div>
       </main>
@@ -109,6 +110,7 @@ function onScanned(roomCode: string) {
   background: rgba(36, 26, 82, .72);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 8px 20px rgba(0,0,0,.3);
 }
+.home-credits { grid-column: 1 / -1; text-align: center; font-size: .8rem; opacity: .7; text-decoration: underline; }
 .home-footer { background: transparent; border-style: dashed; box-shadow: none; }
 .home-section { display: grid; gap: .55rem; }
 .home-section h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.2rem; font-weight: 900; letter-spacing: .02em; }

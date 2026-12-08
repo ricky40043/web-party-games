@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { ParticleSystem } from '@/sdk/three/particles'
@@ -23,7 +24,9 @@ let rafId = 0
 let resizeObs: ResizeObserver | null = null
 const chars: PartyCharacter[] = []
 
+let previousMotionGame: string | null = null
 onMounted(() => {
+  previousMotionGame = activeMotionGame(); setActiveMotionGame('awards')
   const container = mountRef.value
   if (!container) return
 
@@ -291,6 +294,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  setActiveMotionGame(previousMotionGame)
   cancelAnimationFrame(rafId)
   resizeObs?.disconnect()
   resizeObs = null

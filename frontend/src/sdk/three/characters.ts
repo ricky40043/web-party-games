@@ -3,6 +3,8 @@ import type { RosterPlayer } from '../types'
 import { ANIME_BY_ID } from '@/anime-characters'
 import { buildAnimeRig } from './anime-rig'
 import { hasPlayableModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
+import { CharacterMotion } from '@/animations/character-motion'
+import { legacyOf, type MotionAction } from '@/animations/actions'
 
 export type CharacterAnim =
   | 'idle'
@@ -98,6 +100,11 @@ export class PartyCharacter {
   private tailPivot = new THREE.Group()
   private jerseyMat: THREE.MeshStandardMaterial
   private anim: CharacterAnim = 'idle'
+  /** Semantic intent (may be richer than the legacy 10, e.g. 'kick', 'drive'). */
+  private action: MotionAction = 'idle'
+  private motion: CharacterMotion | null = null
+  private lastWorld = new THREE.Vector3(NaN, 0, 0)
+  private groundSpeed = 0
   private animTime = 0
   private animSpeed = 1
   private labelSprite: THREE.Sprite | null = null
@@ -108,7 +115,7 @@ export class PartyCharacter {
 
   // Scene-local audit marker. Read only by opt-in QA on the actual rendered game canvas.
   private auditModel() {
-    this.root.userData.partyCharacterAudit = { character: this.player.character, quality: this.modelQuality, animation: this.anim }
+    this.root.userData.partyCharacterAudit = { character: this.player.character, quality: this.modelQuality, animation: this.anim, action: this.action, motion: this.motion?.state ?? null, motionFallback: this.motion && !this.motion.usable ? this.motion.reason : null }
   }
 
   private tryApprovedModel() {
@@ -123,6 +130,8 @@ export class PartyCharacter {
       if (!model) { this.modelQuality = 'fallback'; this.auditModel(); return }
       this.model = model
       this.modelQuality = 'glb'
+      let seed = 0; for (const ch of this.player.id) seed = (seed * 31 + ch.charCodeAt(0)) | 0
+      this.motion = new CharacterMotion(model.mixer, this.player.character, model.mixer.getRoot() as THREE.Object3D, seed)
       // Keep the existing body pivot and heading; hide only the procedural meshes.
       for (const child of this.bodyPivot.children) child.visible = false
       this.bodyPivot.add(model.root)
@@ -145,6 +154,8 @@ export class PartyCharacter {
   disposeModel() {
     this.modelGeneration++
     if (hasPlayableModel(this.player.character)) this.bodyPivot.visible = false
+    this.motion?.dispose()
+    this.motion = null
     this.model?.dispose()
     this.model = null
     this.modelQuality = 'fallback'
@@ -409,9 +420,16 @@ export class PartyCharacter {
     }
   }
 
-  setAnimation(anim: CharacterAnim, speed = 1) {
-    if(this.player.character==='vroid-sunshine'&&['attack','hit','swing'].includes(anim))anim='idle'
-    if (this.anim !== anim) {
+  /**
+   * Accepts the legacy ten states and richer semantic actions ('kick', 'drive', 'cheer'…).
+   * Mocap-capable characters play the action through the per-game motion profile; others
+   * use the legacy state the action degrades to.
+   */
+  setAnimation(action: CharacterAnim | MotionAction, speed = 1) {
+    if(this.player.character==='vroid-sunshine'&&['attack','hit','swing','punch','kick','sword','shoot','throw','chop'].includes(action))action='idle'
+    const anim = legacyOf(action as MotionAction) as CharacterAnim
+    this.action = action as MotionAction
+    if (this.anim !== anim || this.root.userData.partyCharacterAudit?.action !== action) {
       this.anim = anim
       this.animTime = 0
       this.auditModel()
@@ -437,6 +455,25 @@ export class PartyCharacter {
     const t = this.animTime
     const lerp = Math.min(1, Math.max(0.05, dt * 14))
 
+    // Ground speed from actual root displacement (games own movement; animation follows it).
+    this.root.getWorldPosition(_wp)
+    if (Number.isFinite(this.lastWorld.x) && dt > 0) {
+      const v = Math.hypot(_wp.x - this.lastWorld.x, _wp.z - this.lastWorld.z) / dt
+      // Ignore teleports / respawns.
+      if (v < 25) this.groundSpeed += (v - this.groundSpeed) * Math.min(1, dt * 8)
+    }
+    this.lastWorld.copy(_wp)
+
+    const driven = !!this.model && !!this.motion?.update(this.action, this.animSpeed, dt, this.groundSpeed)
+    if (this.motion && this.root.userData.partyCharacterAudit?.motion?.clip !== this.motion.state.clip) this.auditModel()
+    if (driven && this.model) {
+      // Mocap carries its own weight shift / lean; relax the procedural overlay.
+      this.model.releaseLegacy()
+      this.bodyPivot.position.y = THREE.MathUtils.lerp(this.bodyPivot.position.y, 0, lerp)
+      this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, 0, lerp)
+      this.bodyPivot.rotation.z = THREE.MathUtils.lerp(this.bodyPivot.rotation.z, 0, lerp)
+      return
+    }
     if (this.model) {
       this.model.update(this.anim, this.animSpeed, dt)
       // 在 GLB 骨架動畫上疊加全身重心與軀幹傾角（跑步前傾、划船後靠、揮手搖擺、勝利跳躍）
@@ -650,6 +687,8 @@ export class PartyCharacter {
     this.jerseyMat.emissive.setRGB(emissive, emissive * 0.2, emissive * 0.2)
   }
 }
+
+const _wp = new THREE.Vector3()
 
 function createNameplate(name: string, hex: string, laneNum: number): THREE.Sprite {
   const canvas = document.createElement('canvas')

@@ -1,0 +1,1843 @@
+{
+ "sources": {
+  "ual1": {
+   "file": "quaternius-ual1/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+   "rmFile": "quaternius-ual1/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+   "url": "https://quaternius.itch.io/universal-animation-library",
+   "author": "Quaternius",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "mocap": false
+  },
+  "ual2": {
+   "file": "quaternius-ual2/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+   "rmFile": "quaternius-ual2/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard_RM.glb",
+   "url": "https://quaternius.itch.io/universal-animation-library-2",
+   "author": "Quaternius",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "mocap": false
+  },
+  "accad-m2": {
+   "file": "accad-male2/x.bvh",
+   "restFile": "accad-male2/Male2_A1_Stand.bvh",
+   "author": "ACCAD Motion Capture Lab, The Ohio State University",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "url": "https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data",
+   "mocap": true
+  },
+  "accad-m1": {
+   "file": "accad-male1/x.bvh",
+   "restFile": "accad-male1/Male1_A1_Stand.bvh",
+   "author": "ACCAD Motion Capture Lab, The Ohio State University",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "url": "https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data",
+   "mocap": true
+  },
+  "100style": {
+   "file": "100style/100STYLE/x.bvh",
+   "restFile": "100style/100STYLE/Neutral/Neutral_ID.bvh",
+   "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://zenodo.org/records/8127870",
+   "mocap": true,
+   "boneMap": {
+    "hips": "Hips",
+    "spine": "Chest",
+    "chest": "Chest2",
+    "upperChest": "Chest4",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftCollar",
+    "leftUpperArm": "LeftShoulder",
+    "leftLowerArm": "LeftElbow",
+    "leftHand": "LeftWrist",
+    "rightShoulder": "RightCollar",
+    "rightUpperArm": "RightShoulder",
+    "rightLowerArm": "RightElbow",
+    "rightHand": "RightWrist",
+    "leftUpperLeg": "LeftHip",
+    "leftLowerLeg": "LeftKnee",
+    "leftFoot": "LeftAnkle",
+    "leftToes": "LeftToe",
+    "rightUpperLeg": "RightHip",
+    "rightLowerLeg": "RightKnee",
+    "rightFoot": "RightAnkle",
+    "rightToes": "RightToe"
+   }
+  },
+  "accad-f1": {
+   "file": "accad-female1/x.bvh",
+   "restFile": "accad-female1/Female1_A01_Stand.bvh",
+   "author": "ACCAD Motion Capture Lab, The Ohio State University",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "url": "https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data",
+   "mocap": true
+  }
+ },
+ "clips": [
+  {
+   "id": "idle",
+   "name": "待機",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Idle_Loop",
+   "loop": true
+  },
+  {
+   "id": "idle-talk",
+   "name": "聊天待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual1",
+   "take": "Idle_Talking_Loop",
+   "loop": true
+  },
+  {
+   "id": "walk",
+   "name": "走路",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Walk_Loop",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "walk-formal",
+   "name": "正式步行",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Walk_Formal_Loop",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "jog",
+   "name": "慢跑",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Jog_Fwd_Loop",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "sprint",
+   "name": "衝刺",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Sprint_Loop",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "crouch-idle",
+   "name": "蹲姿待機",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Crouch_Idle_Loop",
+   "loop": true
+  },
+  {
+   "id": "crouch-walk",
+   "name": "蹲走",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Crouch_Fwd_Loop",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "jump-start",
+   "name": "起跳",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Jump_Start"
+  },
+  {
+   "id": "jump-air",
+   "name": "滯空",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Jump_Loop",
+   "loop": true,
+   "airborne": true
+  },
+  {
+   "id": "jump-land",
+   "name": "落地",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Jump_Land"
+  },
+  {
+   "id": "roll",
+   "name": "翻滾",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Roll"
+  },
+  {
+   "id": "punch-jab",
+   "name": "刺拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual1",
+   "take": "Punch_Jab",
+   "events": {
+    "hit": 0.25
+   }
+  },
+  {
+   "id": "punch-cross",
+   "name": "直拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual1",
+   "take": "Punch_Cross",
+   "events": {
+    "hit": 0.3
+   }
+  },
+  {
+   "id": "sword-idle",
+   "name": "持劍待機",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual1",
+   "take": "Sword_Idle",
+   "loop": true
+  },
+  {
+   "id": "sword-spin",
+   "name": "迴旋斬",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual1",
+   "take": "Sword_Attack",
+   "events": {
+    "hit": 0.55
+   }
+  },
+  {
+   "id": "hit-chest",
+   "name": "胸口受擊",
+   "category": "reaction",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Hit_Chest"
+  },
+  {
+   "id": "hit-head",
+   "name": "頭部受擊",
+   "category": "reaction",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Hit_Head"
+  },
+  {
+   "id": "death",
+   "name": "倒下",
+   "category": "reaction",
+   "pack": "core",
+   "source": "ual1",
+   "take": "Death01"
+  },
+  {
+   "id": "pistol-idle",
+   "name": "持槍待機",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "ual1",
+   "take": "Pistol_Idle_Loop",
+   "loop": true
+  },
+  {
+   "id": "pistol-aim",
+   "name": "瞄準",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "ual1",
+   "take": "Pistol_Aim_Neutral",
+   "loop": true
+  },
+  {
+   "id": "pistol-aim-up",
+   "name": "向上瞄準",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "ual1",
+   "take": "Pistol_Aim_Up",
+   "loop": true
+  },
+  {
+   "id": "pistol-aim-down",
+   "name": "向下瞄準",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "ual1",
+   "take": "Pistol_Aim_Down",
+   "loop": true
+  },
+  {
+   "id": "pistol-shoot",
+   "name": "開槍",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "ual1",
+   "take": "Pistol_Shoot",
+   "events": {
+    "fire": 0.05
+   }
+  },
+  {
+   "id": "pistol-reload",
+   "name": "換彈",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "ual1",
+   "take": "Pistol_Reload"
+  },
+  {
+   "id": "spell-enter",
+   "name": "施法準備",
+   "category": "special",
+   "pack": "special",
+   "source": "ual1",
+   "take": "Spell_Simple_Enter"
+  },
+  {
+   "id": "spell-idle",
+   "name": "施法蓄力",
+   "category": "special",
+   "pack": "special",
+   "source": "ual1",
+   "take": "Spell_Simple_Idle_Loop",
+   "loop": true
+  },
+  {
+   "id": "spell-cast",
+   "name": "施放",
+   "category": "special",
+   "pack": "special",
+   "source": "ual1",
+   "take": "Spell_Simple_Shoot",
+   "events": {
+    "release": 0.2
+   }
+  },
+  {
+   "id": "spell-exit",
+   "name": "收招",
+   "category": "special",
+   "pack": "special",
+   "source": "ual1",
+   "take": "Spell_Simple_Exit"
+  },
+  {
+   "id": "push",
+   "name": "推",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual1",
+   "take": "Push_Loop",
+   "loop": true
+  },
+  {
+   "id": "pickup",
+   "name": "撿起",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual1",
+   "take": "PickUp_Table",
+   "events": {
+    "grab": 0.5
+   }
+  },
+  {
+   "id": "interact",
+   "name": "互動按壓",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual1",
+   "take": "Interact"
+  },
+  {
+   "id": "kneel-fix",
+   "name": "跪地修理",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual1",
+   "take": "Fixing_Kneeling",
+   "loop": true
+  },
+  {
+   "id": "idle-torch",
+   "name": "高舉物品",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual1",
+   "take": "Idle_Torch_Loop",
+   "loop": true
+  },
+  {
+   "id": "sit-down",
+   "name": "坐下",
+   "category": "interaction",
+   "pack": "social",
+   "source": "ual1",
+   "take": "Sitting_Enter"
+  },
+  {
+   "id": "sit-idle",
+   "name": "坐著",
+   "category": "interaction",
+   "pack": "social",
+   "source": "ual1",
+   "take": "Sitting_Idle_Loop",
+   "loop": true
+  },
+  {
+   "id": "sit-talk",
+   "name": "坐著聊天",
+   "category": "interaction",
+   "pack": "social",
+   "source": "ual1",
+   "take": "Sitting_Talking_Loop",
+   "loop": true
+  },
+  {
+   "id": "stand-up",
+   "name": "起立",
+   "category": "interaction",
+   "pack": "social",
+   "source": "ual1",
+   "take": "Sitting_Exit"
+  },
+  {
+   "id": "drive",
+   "name": "開車",
+   "category": "sports",
+   "pack": "sports",
+   "source": "ual1",
+   "take": "Driving_Loop",
+   "loop": true
+  },
+  {
+   "id": "swim",
+   "name": "游泳",
+   "category": "sports",
+   "pack": "sports",
+   "source": "ual1",
+   "take": "Swim_Fwd_Loop",
+   "loop": true,
+   "locomotion": true,
+   "airborne": true
+  },
+  {
+   "id": "swim-idle",
+   "name": "踩水",
+   "category": "sports",
+   "pack": "sports",
+   "source": "ual1",
+   "take": "Swim_Idle_Loop",
+   "loop": true,
+   "airborne": true
+  },
+  {
+   "id": "dance",
+   "name": "跳舞",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual1",
+   "take": "Dance_Loop",
+   "loop": true
+  },
+  {
+   "id": "climb",
+   "name": "攀爬",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual2",
+   "take": "ClimbUp_1m"
+  },
+  {
+   "id": "knockback",
+   "name": "擊退",
+   "category": "reaction",
+   "pack": "core",
+   "source": "ual2",
+   "take": "Hit_Knockback"
+  },
+  {
+   "id": "get-up",
+   "name": "起身",
+   "category": "reaction",
+   "pack": "core",
+   "source": "ual2",
+   "take": "LayToIdle"
+  },
+  {
+   "id": "ninja-jump",
+   "name": "大跳起跳",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual2",
+   "take": "NinjaJump_Start"
+  },
+  {
+   "id": "ninja-air",
+   "name": "大跳滯空",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual2",
+   "take": "NinjaJump_Idle_Loop",
+   "loop": true,
+   "airborne": true
+  },
+  {
+   "id": "ninja-land",
+   "name": "大跳落地",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual2",
+   "take": "NinjaJump_Land"
+  },
+  {
+   "id": "slide-start",
+   "name": "滑壘開始",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual2",
+   "take": "Slide_Start"
+  },
+  {
+   "id": "slide",
+   "name": "滑行",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual2",
+   "take": "Slide_Loop",
+   "loop": true
+  },
+  {
+   "id": "slide-exit",
+   "name": "滑行起身",
+   "category": "jump",
+   "pack": "core",
+   "source": "ual2",
+   "take": "Slide_Exit"
+  },
+  {
+   "id": "punch-hook",
+   "name": "勾拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Melee_Hook",
+   "events": {
+    "hit": 0.3
+   }
+  },
+  {
+   "id": "sword-a",
+   "name": "揮劍・上斬",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Sword_Regular_A",
+   "events": {
+    "hit": 0.3
+   }
+  },
+  {
+   "id": "sword-b",
+   "name": "揮劍・橫斬",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Sword_Regular_B",
+   "events": {
+    "hit": 0.3
+   }
+  },
+  {
+   "id": "sword-c",
+   "name": "揮劍・突刺",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Sword_Regular_C",
+   "events": {
+    "hit": 0.3
+   }
+  },
+  {
+   "id": "sword-combo",
+   "name": "劍連段",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Sword_Regular_Combo"
+  },
+  {
+   "id": "sword-heavy",
+   "name": "重劍連擊",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Sword_Heavy_Combo"
+  },
+  {
+   "id": "sword-dash",
+   "name": "突進斬",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Sword_Dash"
+  },
+  {
+   "id": "sword-block",
+   "name": "持劍格擋",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Sword_Block"
+  },
+  {
+   "id": "shield-idle",
+   "name": "舉盾",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Idle_Shield_Loop",
+   "loop": true
+  },
+  {
+   "id": "shield-bash",
+   "name": "盾擊",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Shield_OneShot"
+  },
+  {
+   "id": "shield-dash",
+   "name": "盾衝",
+   "category": "combat",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Shield_Dash"
+  },
+  {
+   "id": "shield-break",
+   "name": "破防",
+   "category": "reaction",
+   "pack": "combat",
+   "source": "ual2",
+   "take": "Idle_Shield_Break"
+  },
+  {
+   "id": "throw",
+   "name": "過肩投擲",
+   "category": "sports",
+   "pack": "sports",
+   "source": "ual2",
+   "take": "OverhandThrow",
+   "events": {
+    "release": 0.45
+   }
+  },
+  {
+   "id": "chop",
+   "name": "揮斧／木槌",
+   "category": "sports",
+   "pack": "sports",
+   "source": "ual2",
+   "take": "TreeChopping_Loop",
+   "loop": true,
+   "events": {
+    "impact": 0.55
+   }
+  },
+  {
+   "id": "carry-walk",
+   "name": "搬運行走",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual2",
+   "take": "Walk_Carry_Loop",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "open-chest",
+   "name": "開寶箱",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual2",
+   "take": "Chest_Open"
+  },
+  {
+   "id": "eat",
+   "name": "吃東西",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual2",
+   "take": "Consume"
+  },
+  {
+   "id": "harvest",
+   "name": "採收",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual2",
+   "take": "Farm_Harvest"
+  },
+  {
+   "id": "plant",
+   "name": "播種",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual2",
+   "take": "Farm_PlantSeed"
+  },
+  {
+   "id": "water",
+   "name": "澆水",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual2",
+   "take": "Farm_Watering"
+  },
+  {
+   "id": "phone",
+   "name": "講電話",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual2",
+   "take": "Idle_TalkingPhone_Loop",
+   "loop": true
+  },
+  {
+   "id": "idle-fold-arms",
+   "name": "抱胸等待",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual2",
+   "take": "Idle_FoldArms_Loop",
+   "loop": true
+  },
+  {
+   "id": "idle-lantern",
+   "name": "提燈",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "ual2",
+   "take": "Idle_Lantern_Loop",
+   "loop": true
+  },
+  {
+   "id": "rail-idle",
+   "name": "倚欄",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual2",
+   "take": "Idle_Rail_Loop",
+   "loop": true
+  },
+  {
+   "id": "rail-call",
+   "name": "倚欄呼喊",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual2",
+   "take": "Idle_Rail_Call"
+  },
+  {
+   "id": "nod-yes",
+   "name": "點頭",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual2",
+   "take": "Yes"
+  },
+  {
+   "id": "shake-no",
+   "name": "搖頭",
+   "category": "emote",
+   "pack": "social",
+   "source": "ual2",
+   "take": "Idle_No_Loop",
+   "loop": true
+  },
+  {
+   "id": "zombie-idle",
+   "name": "殭屍待機",
+   "category": "special",
+   "pack": "special",
+   "source": "ual2",
+   "take": "Zombie_Idle_Loop",
+   "loop": true
+  },
+  {
+   "id": "zombie-walk",
+   "name": "殭屍走",
+   "category": "special",
+   "pack": "special",
+   "source": "ual2",
+   "take": "Zombie_Walk_Fwd_Loop",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "zombie-scratch",
+   "name": "殭屍抓",
+   "category": "special",
+   "pack": "special",
+   "source": "ual2",
+   "take": "Zombie_Scratch"
+  },
+  {
+   "id": "walk-mocap",
+   "name": "走路（動捕）",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_B3_Walk.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.9,
+    1.4
+   ]
+  },
+  {
+   "id": "run-mocap",
+   "name": "跑步（動捕）",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_C3_Run.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.55,
+    1.0
+   ]
+  },
+  {
+   "id": "walk-mocap-f",
+   "name": "走路（動捕・女）",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-f1",
+   "take": "Female1_B03_Walk1.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.9,
+    1.4
+   ]
+  },
+  {
+   "id": "walk-back",
+   "name": "後退走",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_B5_WalkBackwards.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "id": "run-back",
+   "name": "後退跑",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_C7_RunBackwards.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "id": "strafe-left",
+   "name": "左側移",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_B22_SideStepLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "strafe-right",
+   "name": "右側移",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_B23_SideStepRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "run-start",
+   "name": "起跑",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_C1_StandToRun.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "run-stop",
+   "name": "急停",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_C2_RunToStand.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "run-turn-180",
+   "name": "跑步迴轉",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_C16_RunTurnAround.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "walk-turn-180",
+   "name": "走路迴轉",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_B15_WalkTurnAround.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "skip",
+   "name": "蹦跳步",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-f1",
+   "take": "Female1_A13_Skipping.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.6,
+    1.3
+   ]
+  },
+  {
+   "id": "crawl",
+   "name": "爬行",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_A11_Crawl.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    1.0,
+    2.4
+   ]
+  },
+  {
+   "id": "crouch-down",
+   "name": "蹲下",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_A7_Crouch.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "lie-down",
+   "name": "躺下",
+   "category": "reaction",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_A8_CrouchToLie.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "lie-get-up",
+   "name": "躺姿起身",
+   "category": "reaction",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_A10_LieToCrouch.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "idle-sway",
+   "name": "重心搖擺待機",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_A2_Sway.bvh",
+   "loop": true,
+   "cycle": [
+    2.0,
+    4.0
+   ]
+  },
+  {
+   "id": "look-around",
+   "name": "東張西望",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_A4_LookAround.bvh",
+   "trim": [
+    1.0,
+    9.0
+   ]
+  },
+  {
+   "id": "swing-arms",
+   "name": "甩手暖身",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_A3_SwingArms.bvh",
+   "loop": true,
+   "cycle": [
+    0.8,
+    2.0
+   ]
+  },
+  {
+   "id": "hop",
+   "name": "單腳跳",
+   "category": "jump",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_B17_WalkToHopToWalk.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "leap",
+   "name": "跨步飛躍",
+   "category": "jump",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_B18_WalkToLeapToWalk.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "running-jump",
+   "name": "助跑跳",
+   "category": "jump",
+   "pack": "core",
+   "source": "accad-m2",
+   "take": "Male2_C19_RunToJumpToWalk.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "pickup-box",
+   "name": "搬起箱子",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "accad-m2",
+   "take": "Male2_A5_PickUpBox.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "carry-box-walk",
+   "name": "抱箱行走",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "accad-m2",
+   "take": "Male2_B20_WalkWithBox.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.9,
+    1.4
+   ]
+  },
+  {
+   "id": "putdown-box",
+   "name": "放下箱子",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "accad-m2",
+   "take": "Male2_B21_PutDownBoxToWalk.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "cartwheel",
+   "name": "側翻",
+   "category": "special",
+   "pack": "special",
+   "source": "accad-f1",
+   "take": "Female1_D6_CartWheel.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "bow",
+   "name": "鞠躬",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_D7_WalkToBow.bvh",
+   "trim": [
+    2.0,
+    6.1
+   ]
+  },
+  {
+   "id": "victory-mocap",
+   "name": "勝利歡呼",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_D9_Victory1.bvh",
+   "trim": [
+    0.0,
+    6.0
+   ]
+  },
+  {
+   "id": "victory-mocap-2",
+   "name": "勝利慶祝",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_D10_Victory2.bvh",
+   "trim": [
+    2.4,
+    8.0
+   ]
+  },
+  {
+   "id": "wave",
+   "name": "揮手打招呼",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_D10_Victory2.bvh",
+   "window": [
+    0.8,
+    2.4
+   ],
+   "notes": "Victory2 錄製中 0.8–2.4 秒的揮手片段"
+  },
+  {
+   "id": "cheer",
+   "name": "雙手高舉歡呼",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-f1",
+   "take": "Female1_D4_RandomStuff.bvh",
+   "window": [
+    1.0,
+    3.3
+   ],
+   "notes": "RandomStuff 錄製中 1.0–3.3 秒的雙手高舉片段"
+  },
+  {
+   "id": "taunt",
+   "name": "挑釁",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_D11_ReadyToTaunt1ToReady.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "warm-up",
+   "name": "熱身",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_D9_WarmUpToReadyToWarmUp.bvh",
+   "trim": [
+    0.0,
+    4.0
+   ]
+  },
+  {
+   "id": "fight-ready",
+   "name": "備戰",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_D1_StandToReady.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "fight-bounce",
+   "name": "備戰跳步",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E8_Bounce.bvh",
+   "loop": true,
+   "cycle": [
+    0.5,
+    1.2
+   ]
+  },
+  {
+   "id": "fight-advance",
+   "name": "前進步",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E4_QuickAdvance.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "fight-retreat",
+   "name": "後撤步",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E6_QuickRetreat.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "jab-left",
+   "name": "左刺拳（動捕）",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E1_JabLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "jab-right",
+   "name": "右刺拳（動捕）",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E2_JabRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "cross-left",
+   "name": "左直拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E3_CrossLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "cross-right",
+   "name": "右直拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E4_CrossRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "hook-left",
+   "name": "左勾拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E5_HookLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "hook-right",
+   "name": "右勾拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E6_HookRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "uppercut-left",
+   "name": "左上勾拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E7_UppercutLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "uppercut-right",
+   "name": "右上勾拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E8_UppercutRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "body-hook-left",
+   "name": "左腹勾",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E9_BodyHookLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "backfist",
+   "name": "反手拳",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E12_BackfistRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "block-high",
+   "name": "高位格擋",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E17_BlockMiddleHigh.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "block-low",
+   "name": "低位格擋",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E18_BlockMiddleLow.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "block-left",
+   "name": "左側格擋",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E11_BlockLeftHigh.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "dodge-left",
+   "name": "向左閃避",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E19_DodgeLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "dodge-right",
+   "name": "向右閃避",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E20_DodgeRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "duck",
+   "name": "下潛閃躲",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_E21_DuckLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "quick-step-left",
+   "name": "快速左閃",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_C24_QuickSidestepLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "quick-step-right",
+   "name": "快速右閃",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_C25_QuickSidestepRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-front",
+   "name": "前踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G2_FrontKick.bvh",
+   "trim": "auto",
+   "events": {
+    "hit": 0.45
+   }
+  },
+  {
+   "id": "kick-side",
+   "name": "側踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G1_SidekickLeadingLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-roundhouse",
+   "name": "迴旋踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G9_RoundhouseRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-crescent",
+   "name": "新月踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G12_CrescentLeft.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-push",
+   "name": "推踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G18_PushKickRight.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-spin-back",
+   "name": "轉身後踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G4_SpinningBackKick.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-back",
+   "name": "後踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G5_BackKick.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-axe",
+   "name": "下劈踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G6_AxeKick.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "kick-double",
+   "name": "二段踢",
+   "category": "combat",
+   "pack": "combat",
+   "source": "accad-m2",
+   "take": "Male2_G16_DoubleKick.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "capoeira",
+   "name": "卡波耶拉",
+   "category": "special",
+   "pack": "special",
+   "source": "accad-m2",
+   "take": "Male2_G7_Capoeira.bvh",
+   "trim": "auto"
+  },
+  {
+   "id": "sad-idle",
+   "name": "沮喪待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Depressed/Depressed_ID.bvh",
+   "loop": true,
+   "window": [
+    16.47,
+    28.47
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "sad-walk",
+   "name": "垂頭喪氣走",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Depressed/Depressed_FW.bvh",
+   "loop": true,
+   "window": [
+    12.83,
+    22.83
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "happy-idle",
+   "name": "雀躍待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Elated/Elated_ID.bvh",
+   "loop": true,
+   "window": [
+    10.27,
+    16.73
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "angry-idle",
+   "name": "生氣待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Angry/Angry_ID.bvh",
+   "loop": true,
+   "window": [
+    10.78,
+    22.4
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "proud-idle",
+   "name": "得意待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Proud/Proud_ID.bvh",
+   "loop": true,
+   "window": [
+    12.75,
+    18.62
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "strut",
+   "name": "神氣走",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Strutting/Strutting_FW.bvh",
+   "loop": true,
+   "window": [
+    14.47,
+    24.47
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "tired-walk",
+   "name": "疲憊走",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Old/Old_FW.bvh",
+   "loop": true,
+   "window": [
+    14.55,
+    24.55
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "balance-walk",
+   "name": "平衡走",
+   "category": "sports",
+   "pack": "sports",
+   "source": "100style",
+   "take": "Balance/Balance_FW.bvh",
+   "loop": true,
+   "window": [
+    15.02,
+    25.02
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "tiptoe",
+   "name": "躡手躡腳",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "100style",
+   "take": "Tiptoe/Tiptoe_FW.bvh",
+   "loop": true,
+   "window": [
+    12.27,
+    22.27
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "bunny-hop",
+   "name": "雙腳跳行",
+   "category": "jump",
+   "pack": "core",
+   "source": "100style",
+   "take": "TwoFootJump/TwoFootJump_FW.bvh",
+   "loop": true,
+   "window": [
+    12.7,
+    22.7
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "high-knees",
+   "name": "高抬腿跑",
+   "category": "sports",
+   "pack": "sports",
+   "source": "100style",
+   "take": "HighKnees/HighKnees_FR.bvh",
+   "loop": true,
+   "window": [
+    8.63,
+    16.63
+   ],
+   "cycle": [
+    0.5,
+    1.1
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "airplane-run",
+   "name": "飛機跑",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Aeroplane/Aeroplane_FR.bvh",
+   "loop": true,
+   "window": [
+    8.98,
+    16.98
+   ],
+   "cycle": [
+    0.5,
+    1.1
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "wave-walk",
+   "name": "邊走邊揮手",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Waving/Waving_FW.bvh",
+   "loop": true,
+   "window": [
+    11.62,
+    21.62
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "wave-idle",
+   "name": "站著揮手",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Waving/Waving_ID.bvh",
+   "loop": true,
+   "window": [
+    8.85,
+    20.22
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "limp",
+   "name": "跛行",
+   "category": "reaction",
+   "pack": "core",
+   "source": "100style",
+   "take": "LimpLeft/LimpLeft_FW.bvh",
+   "loop": true,
+   "window": [
+    13.73,
+    23.73
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "march",
+   "name": "踏步行進",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "100style",
+   "take": "March/March_FW.bvh",
+   "loop": true,
+   "window": [
+    15.73,
+    25.73
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "robot-walk",
+   "name": "機器人走",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Robot/Robot_FW.bvh",
+   "loop": true,
+   "window": [
+    13.37,
+    23.37
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "penguin-walk",
+   "name": "企鵝走",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Penguin/Penguin_FW.bvh",
+   "loop": true,
+   "window": [
+    14.17,
+    24.17
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "chicken-walk",
+   "name": "小雞走",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Chicken/Chicken_FW.bvh",
+   "loop": true,
+   "window": [
+    15.65,
+    25.65
+   ],
+   "cycle": [
+    0.9,
+    1.7
+   ],
+   "locomotion": true
+  }
+ ],
+ "rejected": [
+  {
+   "source": "accad-f1",
+   "take": "Female1_C03_Run.bvh",
+   "reason": "只有 36 幀，找不到接縫誤差 <0.05 的完整步態週期（0.35），不收錄"
+  },
+  {
+   "source": "100style",
+   "take": "Drunk/Drunk_FW.bvh",
+   "reason": "醉步不具週期性，循環接縫誤差 0.50，不收錄"
+  },
+  {
+   "source": "100style",
+   "take": "Elated/Elated_FW.bvh",
+   "reason": "循環接縫誤差 0.30（放寬週期範圍後仍超標），不收錄"
+  },
+  {
+   "source": "100style",
+   "take": "Rushed/Rushed_FR.bvh",
+   "reason": "循環接縫誤差 0.71，不收錄"
+  },
+  {
+   "source": "kinemiq-glb",
+   "take": "全部 34 段",
+   "reason": "README 載明動作即 Quaternius UAL 重定向版本，與 UAL 原檔重複，依去重規則不另計"
+  }
+ ]
+}

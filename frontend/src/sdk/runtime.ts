@@ -1,3 +1,4 @@
+import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import { RhythmMusic } from './rhythm-music'
 import { gameRoster } from './character-usage'
 import { SynthAudio } from './audio'
@@ -81,6 +82,7 @@ export class GameRuntime {
     const players = gameRoster(opts.players,opts.game.gameId)
     players.forEach((p) => this.connected.add(p.id))
     opts.stage.dataset.gameId = opts.game.gameId
+    setActiveMotionGame(opts.game.gameId)
 
     this.ctx = {
       gameId: opts.game.gameId,
@@ -299,6 +301,7 @@ export class GameRuntime {
   }
 
   destroy() {
+    if (activeMotionGame() === this.ctx.gameId) setActiveMotionGame(null)
     if (this.destroyed) return
     this.destroyed = true
     try {

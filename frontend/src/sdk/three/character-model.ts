@@ -86,16 +86,20 @@ export class AnimatedCharacterModel {
       this.actions.set(name,action)
     }
   }
+  /** Another animator (mocap) took over the mixer; the next legacy update fades back in. */
+  releaseLegacy(){if(this.current){this.current.fadeOut(.15);this.current=undefined}}
   update(anim:CharacterAnim,speed:number,dt:number){
     const next=this.actions.get(anim)!
     if(next!==this.current){
       this.current?.fadeOut(.12)
+      for(const a of (this.mixer as any)._actions as THREE.AnimationAction[])if(a!==next&&a.isRunning()&&!this.isLegacy(a))a.fadeOut(.15)
       next.reset().fadeIn(.12).play()
       this.current=next
     }
     next.setEffectiveTimeScale(speed)
     this.mixer.update(Math.max(0,Math.min(.1,dt)))
   }
+  private isLegacy(a:THREE.AnimationAction){for(const v of this.actions.values())if(v===a)return true;return false}
   dispose(){this.mixer.stopAllAction();this.mixer.uncacheRoot(this.mixer.getRoot());disposeCharacterModel(this.root)}
 }
 export async function loadCharacterModel(id:string):Promise<AnimatedCharacterModel|null>{

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { setActiveMotionGame } from '@/animations/actions'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { hasPlayableModel } from '@/sdk/three/character-model'
@@ -223,7 +224,8 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   c.root.scale.setScalar(scale)
   c.setFacing(q.facing)
   const isRunning=q.moveUntil>now||movingNow
-  c.setAnimation(entering?'idle':q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'||q.action==='highfive'?'wave':'attack'):isRunning?'run':'idle',isRunning?1.2:1)
+  // Portal exit: airborne pose while falling; the jump action's exit clip (landing) adds weight on touchdown.
+  c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'||q.action==='highfive'?'wave':'punch'):isRunning?'run':'idle',isRunning?1.2:1)
   c.update(dt)
   if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
@@ -443,6 +445,7 @@ function motion(){
   if(props.preview&&reduce.value)resetPreviewMotion()
 }
 onMounted(()=>{
+  setActiveMotionGame(null)
   motion();media?.addEventListener('change',motion)
   if(props.preview&&!previewHasModel.value)cached.value=getPortrait(props.preview)
   try{

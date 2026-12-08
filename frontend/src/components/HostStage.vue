@@ -10,6 +10,7 @@ import {
   type ArtStyle,
   type ArtStyleSnapshot,
 } from '@/sdk/three/art-style'
+import { motionQuality, MOTION_QUALITY_LABEL, type MotionQuality } from '@/animations/quality'
 import { serverClock } from '@/sdk/clock'
 import { inputLatency } from '@/sdk/latency'
 import { GameRuntime } from '@/sdk/runtime'
@@ -47,6 +48,10 @@ const finishMatchNow = () => {
 const showSettings = ref(false)
 const qualitySnap = ref<QualitySnapshot>(hostQuality.getSnapshot())
 const unsubQuality = hostQuality.subscribe((s) => { qualitySnap.value = s })
+const motionOptions: MotionQuality[] = ['legacy', 'standard', 'enhanced']
+const motionSnap = ref<MotionQuality>(motionQuality.get())
+const unsubMotion = motionQuality.subscribe(q => { motionSnap.value = q })
+const setMotion = (q: MotionQuality) => motionQuality.set(q)
 const artStyleSnap = ref<ArtStyleSnapshot>(hostArtStyle.getSnapshot())
 const unsubArtStyle = hostArtStyle.subscribe((s) => { artStyleSnap.value = s })
 const currentGameId = computed(() => round.value?.gameId ?? '')
@@ -211,6 +216,7 @@ onBeforeUnmount(() => {
   unsubAudio()
   unsubQuality()
   unsubArtStyle()
+  unsubMotion()
   clearInterval(countdownTimer)
 })
 
@@ -331,6 +337,27 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
                 @click="setGlobalArtStyle('detailed')"
               >
                 精細版
+              </button>
+            </div>
+
+            <div class="my-2 border-t border-white/10" />
+
+            <!-- 角色動作品質（獨立於美術風格與渲染畫質） -->
+            <div class="mb-1.5 flex items-center justify-between px-1 text-xs text-white/60">
+              <span>角色動作（獨立於風格）</span>
+              <a href="/credits" target="_blank" rel="noopener" class="text-[10px] underline text-white/50" data-testid="motion-credits">動作素材授權</a>
+            </div>
+            <div class="mb-2 grid grid-cols-3 gap-1">
+              <button
+                v-for="opt in motionOptions"
+                :key="opt"
+                :data-testid="`motion-${opt}`"
+                class="rounded-lg px-1.5 py-1.5 text-[11px] font-bold leading-tight transition"
+                :class="motionSnap === opt ? 'bg-sky-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                :title="MOTION_QUALITY_LABEL[opt]"
+                @click="setMotion(opt)"
+              >
+                {{ opt === 'legacy' ? '舊版' : opt === 'standard' ? '標準' : '強化' }}
               </button>
             </div>
 
