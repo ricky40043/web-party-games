@@ -93,11 +93,11 @@ class KartDashGame implements MiniGame {
     this.engine.canvas.dataset.artStyle = this.artStyle
     this.groupCamera = new three.GroupCameraController({
       preset: 'racing-chase',
-      direction: [0, 0.72, 0.69],
-      lookAtOffset: [0, 0.6, 0],
-      fov: 40,
-      minDistance: 22,
-      maxDistance: 72,
+      direction: [0, 0.56, 0.83],
+      lookAtOffset: [0, 0.9, -1.5],
+      fov: 42,
+      minDistance: 27,
+      maxDistance: 74,
       bounds: { minX: -24, maxX: 24, minZ: -16, maxZ: 16 },
     })
 
@@ -140,7 +140,7 @@ class KartDashGame implements MiniGame {
         this.assets.loadPbrMaterial('material.bricks.01', { repeat: [14, 1], roughness: 0.85 }).then((m) => {
           if (!this.destroyed) this.scene3d.surfaces.standSteps.forEach((step) => { step.material = m })
         }),
-        // 2. 全面替換原本 12 棵低面數幾何樹為寫實橡樹群（包含內場綠地與外圍賽道）
+        // 2. 全面替換原本 12 棵低面數幾何樹為寫實橡樹群（包含看台後方、內場綠地與外圍賽道）
         this.assets.placeModel('nature.tree.oak.01', [
           { x: -10, y: 0, z: 3.5, height: 6.2, rotationY: 0.3 },
           { x: 10, y: 0, z: 3.5, height: 6.4, rotationY: 1.7 },
@@ -150,8 +150,10 @@ class KartDashGame implements MiniGame {
           { x: 40, y: 0, z: -22, height: 10.8, rotationY: 2.1 },
           { x: -42, y: 0, z: 18, height: 11.2, rotationY: 1.2 },
           { x: 42, y: 0, z: 18, height: 11.0, rotationY: -0.7 },
-          { x: -24, y: 0, z: sz - 6.5, height: 9.5, rotationY: 0.8 },
-          { x: 24, y: 0, z: sz - 6.5, height: 9.8, rotationY: 2.6 },
+          { x: -24, y: 0, z: sz - 6.0, height: 10.2, rotationY: 0.8 },
+          { x: -10, y: 0, z: sz - 6.8, height: 9.4, rotationY: 1.9 },
+          { x: 10, y: 0, z: sz - 6.8, height: 9.6, rotationY: 0.4 },
+          { x: 24, y: 0, z: sz - 6.0, height: 10.4, rotationY: 2.6 },
         ]).then(() => {
           if (!this.destroyed) this.scene3d.classicTrees.visible = false
         }),

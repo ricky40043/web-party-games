@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import registryJson from './asset-registry.json'
 import { fitStaticProp } from './static-props'
 import { hostQuality, type QualityProfile } from './quality'
@@ -164,14 +165,19 @@ export class AssetManager {
     return job
   }
 
-  /** 批次放置靜態或場景 3D 模型（統一落地與高度正規化，絕不影響遊戲物理座標） */
+  /** 批次放置靜態或場景 3D 模型（統一落地與高度正規化，自動支援 SkinnedMesh 骨架克隆，絕不影響遊戲物理座標） */
   async placeModel(id: string, placements: readonly ModelPlacement[]): Promise<THREE.Group> {
     const gltf = await this.loadGltf(id)
     if (this.disposed) throw new Error('AssetManager disposed')
+    let hasSkinned = false
+    gltf.scene.traverse((obj) => {
+      if ((obj as THREE.SkinnedMesh).isSkinnedMesh) hasSkinned = true
+    })
     const batch = new THREE.Group()
     batch.name = `asset:${id}`
     for (const p of placements) {
-      const fitted = fitStaticProp(gltf.scene.clone(true), p.height)
+      const cloned = hasSkinned ? cloneSkinned(gltf.scene) : gltf.scene.clone(true)
+      const fitted = fitStaticProp(cloned, p.height)
       fitted.position.set(p.x, p.y ?? 0, p.z)
       fitted.rotation.y = p.rotationY ?? 0
       if (p.scaleX !== undefined) fitted.scale.x *= p.scaleX
