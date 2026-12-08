@@ -3,10 +3,19 @@
 @tailwind utilities;
 
 @layer base {
-  html, body, #app { @apply h-full; }
+  html, body, #app {
+    @apply h-full;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     @apply bg-[#1b1340] text-white antialiased;
     overscroll-behavior: none;
+  }
+  /* 防止 iOS Safari 點擊小於 16px 的輸入框時自動放大畫面 */
+  input, textarea, select {
+    font-size: max(16px, 1em);
   }
 }
 
@@ -83,5 +92,12 @@
     user-select: none;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
+  }
+  .pad-surface button,
+  .pad-surface canvas {
+    touch-action: none;
+  }
+  .pad-surface .overflow-y-auto {
+    touch-action: pan-y;
   }
 }
