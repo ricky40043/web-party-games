@@ -11,3 +11,7 @@
 - Quaternius, Animated Monster Pack / LowPoly Animated Monsters, CC0-1.0: https://quaternius.com/packs/animatedmonster.html ; https://quaternius.itch.io/lowpoly-animated-monsters 。原作者提供 FBX/OBJ/Blend；本 GLB 為 cairnfall-public 公開 Blender 轉換版，來源 https://github.com/euuuuuuan/cairnfall-public/blob/8ee4cfd789282c59632a9339e61564b7d6c1acfe/assets/vendor/quaternius_monsters/Dragon.glb ，原始 Git blob SHA `499df45a338da67a6a36600d168368f017fedfe0`，324860 bytes，2 skins、5 clips、無外部依賴。保留二進位原檔；遊戲內調整材質與尺寸，使用 Idle/Attack2/Hit/Death 骨架動畫。非新生成模型，仍是低多邊形風格。
 - 神殿使用前批 KayKit CC0 GLB：拱牆、裂牆、殘牆、階梯、火把、石磚外圍及碎石，保持遊戲區及所有判定不變。相機降低但須以 4/8 人截圖驗證。舊幾何龍僅作載入失敗備援，不得以備援冒充完成。
 - 新版實際截圖、動畫視覺、效能及人工品質尚待驗收。
+
+## Shadow Dragon（使用者指定替換）
+
+以 Drive 提供的 Shadow Dragon GLB 取代上述 Quaternius 試作（不再載入或散布該試作模型）。作者 vinish.dev，CC BY 4.0；https://vinish.dev/free-3d-models/dragons 。原始檔 3,825,128 bytes、SHA256 `d07a7f1cb81e7bc0a3093ebb7b6f380225565151bcce502c21ccbc87bcefb321`，89,149 tris、1 skin、9 embedded images、Idle/Walk/Fly/Roar/Attack。因連接器單次二進位傳輸限制，分七段保存，載入時還原原始 GLB，無重新編碼；CI 檢驗完整 SHA256。遊戲僅調整整體位置/等比例尺寸及動畫控制，保留原材質。原檔無 Hit/Death，使用視覺 recoil/collapse；不改碰撞、計分、手機操作、鏡頭、神殿。遊戲 HUD 與素材目錄保留作者署名。新一輪視覺驗收待 CI。

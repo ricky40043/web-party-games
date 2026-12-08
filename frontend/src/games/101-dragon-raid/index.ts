@@ -69,6 +69,7 @@ class DragonRaid implements MiniGame {
       for(const [id,h] of this.logic.heroes){const p=this.ctx.player(id);if(!p)continue;g.fillStyle=p.hex;g.beginPath();g.arc(x(h.x),z(h.z),16,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.beginPath();g.moveTo(x(h.x),z(h.z));g.lineTo(x(h.x+h.fx*.65),z(h.z+h.fz*.65));g.stroke();draw.text(g,p.name,x(h.x),z(h.z)-26,20,'#fff')}
     }
     draw.text(g,'巨龍討伐 · 灰燼神殿',40,45,36,'#fff','left')
+    if(this.scene?.engine.canvas.dataset.dragonAsset==='vinish-shadow-dragon')draw.text(g,'Shadow Dragon · vinish.dev · CC BY 4.0',40,79,18,'#b8acbd','left')
     draw.timerBar(g,this.ctx.duration-this.now,this.ctx.duration)
     draw.roundRect(g,1260,24,620,42,20,'#19252d')
     draw.roundRect(g,1264,28,Math.max(0,612*this.logic.hp/this.logic.maxHp),34,16,'#d85d39')

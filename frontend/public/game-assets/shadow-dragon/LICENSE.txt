@@ -1,0 +1,4 @@
+"Shadow Dragon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Original GLB SHA256: d07a7f1cb81e7bc0a3093ebb7b6f380225565151bcce502c21ccbc87bcefb321
+Original file split byte-for-byte for transport, not re-encoded. Runtime uniform scaling, placement and animation adaptations for Web Party Games.

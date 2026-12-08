@@ -1,6 +1,0 @@
-Quaternius — Animated Monster Pack, CC0 1.0 Universal
-https://creativecommons.org/publicdomain/zero/1.0/
-Original: https://quaternius.com/packs/animatedmonster.html
-Original license: https://quaternius.itch.io/lowpoly-animated-monsters
-GLB conversion source: https://github.com/euuuuuuan/cairnfall-public/blob/8ee4cfd789282c59632a9339e61564b7d6c1acfe/assets/vendor/quaternius_monsters/Dragon.glb
-Original GLB bytes retained; runtime colors and scale adapted for Web Party Games.

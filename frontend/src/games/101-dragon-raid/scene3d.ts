@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
 import { StaticPropLibrary } from '@/sdk/three/static-props'
-import { RiggedDragon } from './rigged-dragon'
+import { RiggedDragon, DRAGON_ASSET_ID } from './rigged-dragon'
 import { configureDragonCamera, isForegroundPillar } from './camera'
 import { WEAK_POINTS, FIRE_ZONES, RANGE, type DragonLogic } from './logic'
 
@@ -299,6 +299,7 @@ export class DragonScene {
       s.add(boss.root)
       this.dragon.visible = false
       this.engine.canvas.dataset.dragonModel = 'glb'
+      this.engine.canvas.dataset.dragonAsset = DRAGON_ASSET_ID
       this.engine.canvas.dataset.dragonClips = String(boss.clipCount)
     }).catch(() => { if (!this.disposed) this.engine.canvas.dataset.dragonModel = 'fallback' })
     for (const { m } of this.markers) s.add(m)

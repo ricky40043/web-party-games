@@ -26,6 +26,7 @@ test('101 dragon: capture real GLB arena and dragon', async ({ page }, info) => 
     await expect(canvas).toHaveAttribute('data-dungeon-props','glb',{timeout:30000})
     await expect(canvas).toHaveAttribute('data-dungeon-rubble','glb',{timeout:30000})
     await expect(canvas).toHaveAttribute('data-dragon-model','glb',{timeout:30000})
+    await expect(canvas).toHaveAttribute('data-dragon-asset','vinish-shadow-dragon',{timeout:30000})
     await expect(canvas).toHaveAttribute('data-dragon-clips','5',{timeout:30000})
     await expect(canvas).toHaveAttribute('data-temple-art','glb',{timeout:30000})
     await expect(canvas).toHaveAttribute('data-dragon-animation','idle',{timeout:30000})
