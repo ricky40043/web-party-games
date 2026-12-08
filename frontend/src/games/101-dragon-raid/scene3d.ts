@@ -3,6 +3,7 @@ import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
 import { StaticPropLibrary } from '@/sdk/three/static-props'
 import { RiggedDragon } from './rigged-dragon'
+import { configureDragonCamera, isForegroundPillar } from './camera'
 import { WEAK_POINTS, FIRE_ZONES, RANGE, type DragonLogic } from './logic'
 
 const OBSIDIAN = 0x1e2436
@@ -79,10 +80,7 @@ export class DragonScene {
     this.engine = new three.PartyThreeEngine(ctx.stage, { skyTop: 0x23192e, skyBottom: 0x874635, fogColor: 0x4a3039, fogNear: 41, fogFar: 105 })
     this.engine.canvas.dataset.testid = 'dragon-raid-3d'
     const s = this.engine.scene
-    this.engine.camera.position.set(0, 17.5, 28)
-    this.engine.camera.lookAt(0, 1.8, -0.4)
-    this.engine.camera.fov = 46
-    this.engine.camera.updateProjectionMatrix()
+    configureDragonCamera(this.engine.camera)
 
     // 灰燼神殿競技場（石磚紋理 + 熔岩護城光環 + 12 根符文火柱）
     const stoneTex = createSurfaceTexture('stone', 6)
@@ -111,6 +109,8 @@ export class DragonScene {
       const a = (i * Math.PI) / 6
       const x = 13.2 * Math.cos(a)
       const z = 13.2 * Math.sin(a)
+      // Remove the near-side arch of decorative pillars from the closer camera's sightline.
+      if (isForegroundPillar(z)) continue
       const h = 3.4 + (i % 3) * 0.6
       pillarFallback.add(
         mesh(new THREE.CylinderGeometry(0.48, 0.78, h, 8), pillarMat, x, h / 2, z),
