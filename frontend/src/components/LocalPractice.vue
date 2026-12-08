@@ -12,6 +12,7 @@ import Joystick from '@/controllers/Joystick.vue'
 import GameCover from './GameCover.vue'
 import { CHARACTERS, SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, isSelectableCharacter } from '@/players'
 import PhoneVisualPanel from '@/controllers/PhoneVisualPanel.vue'
+import { hostArtStyle, getDetailedAvailability, type ArtStyle } from '@/sdk/three/art-style'
 
 const props=withDefaults(defineProps<{embedded?:boolean;initialGame?:string;hostName?:string}>(),{embedded:false,hostName:'你'})
 const emit=defineEmits<{close:[]}>()
@@ -20,6 +21,15 @@ const chosen=ref(playableGames.find(g=>g.gameId===props.initialGame)?.gameId??pl
 const query=ref(''),category=ref('')
 const filtered=computed(()=>playableGames.filter(g=>(!category.value||g.category===category.value)&&(!query.value.trim()||[g.name,g.gameId,String(g.number).padStart(3,'0'),g.mechanic].some(s=>s.toLowerCase().includes(query.value.trim().toLowerCase())))))
 const meta=computed(()=>playableGames.find(g=>g.gameId===chosen.value))
+const artStyleTick=ref(0)
+const unsubArtStyle=hostArtStyle.subscribe(()=>{artStyleTick.value++})
+const practiceArtStyle=computed<ArtStyle>(()=>{void artStyleTick.value;return hostArtStyle.resolvePreference(chosen.value)})
+const practiceDetailedReady=computed(()=>getDetailedAvailability(chosen.value)==='ready')
+function switchPracticeArt(style:ArtStyle){
+ hostArtStyle.setGlobalStyle(style)
+ if(chosen.value)hostArtStyle.setGameOverride(chosen.value,style)
+ if(phase.value==='playing'||phase.value==='paused')void start()
+}
 const requested=ref(meta.value?.minPlayers??2)
 const character=ref(SELECTABLE_CHARACTERS[0] ?? 'bunny')
 const counts=computed(()=>meta.value?Array.from(new Set([meta.value.minPlayers,2,4,6,8,meta.value.maxPlayers].filter(n=>n>=meta.value!.minPlayers&&n<=meta.value!.maxPlayers))).sort((a,b)=>a-b):[])
@@ -183,7 +193,7 @@ onMounted(()=>{
  window.addEventListener('blur',blur);document.addEventListener('visibilitychange',visibility)
 })
 onBeforeUnmount(()=>{
- disposed=true;stop()
+ disposed=true;stop();unsubArtStyle()
  window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup)
  window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility)
 })
@@ -194,6 +204,20 @@ onBeforeUnmount(()=>{
   <header class="flex shrink-0 flex-wrap items-center gap-2 px-3 pb-2 pt-[max(.5rem,env(safe-area-inset-top))]">
    <button class="btn-ghost px-3 py-2 text-sm" data-testid="practice-exit" @click="exit">← {{ embedded?'回房間':'首頁' }}</button>
    <h1 class="mr-auto text-lg font-black">單人試玩 <span class="text-sm text-emerald-300">不計分</span></h1>
+   <div class="flex items-center gap-1 rounded-xl bg-black/35 p-1 text-xs" data-testid="practice-art-toggle">
+    <button
+      type="button"
+      class="rounded-lg px-2.5 py-1 font-bold transition"
+      :class="practiceArtStyle==='classic'?'bg-amber-400 text-slate-950':'text-white/80 hover:bg-white/10'"
+      @click="switchPracticeArt('classic')"
+    >Q 版</button>
+    <button
+      type="button"
+      class="rounded-lg px-2.5 py-1 font-bold transition"
+      :class="practiceArtStyle==='detailed'?'bg-emerald-400 text-slate-950':'text-white/80 hover:bg-white/10'"
+      @click="switchPracticeArt('detailed')"
+    >精細版{{ practiceDetailedReady ? '' : '(未完成)' }}</button>
+   </div>
    <template v-if="phase!=='select'">
     <button class="btn-ghost px-3 py-2 text-sm" :disabled="phase==='loading'" data-testid="practice-select" @click="selectGames">選遊戲</button>
     <button class="btn-ghost px-3 py-2 text-sm" :disabled="phase==='loading'" data-testid="practice-restart" @click="start">重來</button>
