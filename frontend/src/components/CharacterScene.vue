@@ -206,14 +206,24 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const scale=entering?THREE.MathUtils.lerp(.02,1,THREE.MathUtils.smoothstep(progress,.08,.27)):1
   c.root.visible=!entering||progress>=.08
   // Central exit is visual only. Preserve server-assigned landing slot and collisions.
+  let movingNow=false
   if(a.first||entering){
     const travel=entering?THREE.MathUtils.smoothstep(progress,.14,.76):1
     c.root.position.set(q.x*travel,height,q.z*travel);a.first=false
   }
-  else{c.root.position.x=THREE.MathUtils.lerp(c.root.position.x,q.x,Math.min(1,dt*16));c.root.position.z=THREE.MathUtils.lerp(c.root.position.z,q.z,Math.min(1,dt*16));c.root.position.y=0}
+  else{
+    const prevX=c.root.position.x,prevZ=c.root.position.z
+    c.root.position.x=THREE.MathUtils.lerp(prevX,q.x,Math.min(1,dt*16))
+    c.root.position.z=THREE.MathUtils.lerp(prevZ,q.z,Math.min(1,dt*16))
+    c.root.position.y=0
+    const movedDist=Math.hypot(c.root.position.x-prevX,c.root.position.z-prevZ)
+    const remainDist=Math.hypot(q.x-c.root.position.x,q.z-c.root.position.z)
+    movingNow=movedDist>0.008||remainDist>0.04
+  }
   c.root.scale.setScalar(scale)
   c.setFacing(q.facing)
-  c.setAnimation(entering?(progress<.12?'jump':progress<.76?'fall':progress<.91?'hit':'idle'):q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'||q.action==='highfive'?'wave':'attack'):q.moveUntil>now?'run':'idle')
+  const isRunning=q.moveUntil>now||movingNow
+  c.setAnimation(entering?'idle':q.hitUntil>now?'hit':q.actionUntil>now?(q.action==='wave'||q.action==='highfive'?'wave':'attack'):isRunning?'run':'idle',isRunning?1.2:1)
   c.update(dt)
   if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
