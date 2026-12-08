@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "010-quick-quiz",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:00:27.097Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T10:42:02.537Z",
   "width": 960,
   "height": 540,
-  "bytes": 89738
+  "bytes": 84526,
+  "sha256": "6e10d38628cd7bc142bbb8ca47dd6ab822f13fc223315e607d5b2e5ba515118c"
 }

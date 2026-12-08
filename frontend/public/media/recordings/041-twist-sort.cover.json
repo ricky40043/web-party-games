@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "041-twist-sort",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:21:49.284Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:17:46.655Z",
   "width": 960,
   "height": 540,
-  "bytes": 74894
+  "bytes": 72701,
+  "sha256": "48eae568daaaa010d01d4a1aa0f020cff8e50d5968c4c7eef4c6438b2d1c7cfc"
 }

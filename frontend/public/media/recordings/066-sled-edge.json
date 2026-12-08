@@ -3,8 +3,8 @@
   "gameId": "066-sled-edge",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:24:59.399Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:31:19.242Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 117,
+  "inputCount": 115,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.332843994140624,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.00238066350118,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.332843994140624,
+      "captureSeconds": 12.349863037109374,
+      "rawFrames": 736,
+      "uniqueFrames": 736,
+      "effectiveFps": 59.51483006665271,
+      "duplicateRatio": 0.005405405405405406,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 116.6630859375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349863037109374,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 783408,
-    "sha256": "0f6af2601df1ffd03840e20a6a0e74399db33b676c68d5f5ff816d24ac00618f"
+    "seconds": 12.333333,
+    "bytes": 751482,
+    "sha256": "56ebd0bfa5fd378e1aa37d289719ba3f54f1199070b4f44b4cd0082b7740b9d4"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1222949,
-    "sha256": "05d159dd25e5f5f7b5385fc328e86259bd1df0d6c60de05a48f90357e08ee94b"
+    "seconds": 12.333,
+    "bytes": 1160577,
+    "sha256": "fdb6e5836628a05c6ae7e3fa8d0b11e4b5b82490f1bae0e5b99fee44ce7d16a4"
   },
   "notes": [],
   "failureReason": null

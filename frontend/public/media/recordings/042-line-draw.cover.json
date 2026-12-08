@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "042-line-draw",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:15:18.350Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:18:17.967Z",
   "width": 960,
   "height": 540,
-  "bytes": 81693
+  "bytes": 80693,
+  "sha256": "964323443e99f100736a25fd476478ecd7d81cae1a590601a7ac2f297dc14a31"
 }

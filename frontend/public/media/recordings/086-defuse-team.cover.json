@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "086-defuse-team",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:35:36.535Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:42:10.080Z",
   "width": 960,
   "height": 540,
-  "bytes": 82241
+  "bytes": 86176,
+  "sha256": "1bbca289d657361776fe57a604cd43499bb2a56bf0b446d9070284cd70f6a46e"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "082-cold-front",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd353031219ff7d908cca58422178024e640a166",
-  "capturedAt": "2026-12-03T17:50:57.932Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:40:04.677Z",
   "width": 960,
   "height": 540,
-  "bytes": 59287
+  "bytes": 58225,
+  "sha256": "187328b72a6dfd9d82e1bc3689d5ea83257f051183220f00f3729701808b1abf"
 }

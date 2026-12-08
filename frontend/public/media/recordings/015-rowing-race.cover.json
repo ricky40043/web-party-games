@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "015-rowing-race",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:02:18.029Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:02:58.661Z",
   "width": 960,
   "height": 540,
-  "bytes": 92870
+  "bytes": 91767,
+  "sha256": "862661c04fc9a6782bee020602b3f44a6224a27a96235ed9466f417242535541"
 }

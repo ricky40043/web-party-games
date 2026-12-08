@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "052-scale-guess",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:18:54.795Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:23:31.665Z",
   "width": 960,
   "height": 540,
-  "bytes": 85513
+  "bytes": 87921,
+  "sha256": "266b3c1952ed2d5a4a43b6ec541022b6fa4f086b9547ac7c203bf9098ea25ccd"
 }

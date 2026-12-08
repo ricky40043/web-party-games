@@ -3,8 +3,8 @@
   "gameId": "045-jigsaw-rush",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:16:23.814Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:19:55.595Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 106,
+  "inputCount": 105,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.349508056640625,
+      "captureSeconds": 12.3165322265625,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 59.84044033257034,
+      "effectiveFps": 60.000654925112165,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 49.998046875,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.349508056640625,
+      "longestSourceGapMs": 16.67138671875,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3165322265625,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 1606849,
-    "sha256": "fef3edb8d9389606b42a5e7056161231311dd352795d471926a1387d492bdf4d"
+    "seconds": 12.3,
+    "bytes": 1725427,
+    "sha256": "79858f3666968a0205bbfa54ef1a6cb87337977fbf6d5a80b304e91c96326fab"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 3257732,
-    "sha256": "bf493ffae4d345a5b24b2c17f60b4a18af73e2f79836d300be369e285bcdec6f"
+    "seconds": 12.3,
+    "bytes": 3694924,
+    "sha256": "8aec3df440bc42a77c17b4047bdff065c55e4d99950f271d5b81706ac5b1eddc"
   },
   "notes": [],
   "failureReason": null

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "008-observation-test",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T16:59:43.612Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T10:41:15.160Z",
   "width": 960,
   "height": 540,
-  "bytes": 89079
+  "bytes": 91585,
+  "sha256": "ed5dd35f68646d23b7c0ca04a2fec4d64773502b516f4ba01ab5c58c3925a2fa"
 }

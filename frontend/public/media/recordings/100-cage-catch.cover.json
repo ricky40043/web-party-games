@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "100-cage-catch",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:41:03.978Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:50:44.185Z",
   "width": 960,
   "height": 540,
-  "bytes": 56479
+  "bytes": 47148,
+  "sha256": "22c2ef5f87ef3ab5932d4326fbedeec070e40efb8bed0716e6559232af18b89a"
 }

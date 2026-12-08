@@ -3,9 +3,9 @@
   "gameId": "076-ice-skate-coins",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:28:35.097Z",
-  "playerCount": 8,
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:36:53.752Z",
+  "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 473,
-  "activePlayers": 8,
+  "inputCount": 234,
+  "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.319303955078125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.98715533724434,
+      "captureSeconds": 12.36653125,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 59.9197935961226,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 19.7919921875,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.319303955078125,
+      "longestSourceGapMs": 33.333984375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.36653125,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1643230,
-    "sha256": "6f7740a838b15dbf8f22b4384dbb7b91a21f08934f8d3a5180483d9e7d75605e"
+    "seconds": 12.333333,
+    "bytes": 933965,
+    "sha256": "0b5bfe6585ade046a750adf05b5bca21e40ff7a42f8683500354e8aef9adb32c"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 2895904,
-    "sha256": "dfc308bd6e1b9a2afd77d1bab4c02d88141a17babbba609d383d89459802f214"
+    "seconds": 12.333,
+    "bytes": 1538017,
+    "sha256": "31bd697745ea02dae9a39d538b49c68212b0d15b4736d8ea55c76d5315a40914"
   },
   "notes": [],
   "failureReason": null

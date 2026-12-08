@@ -3,8 +3,8 @@
   "gameId": "027-whack-mole",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:06:27.694Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:09:54.730Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 124,
+  "inputCount": 119,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3261728515625,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.95372682984259,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 26.679931640625,
+      "captureSeconds": 12.333197021484375,
+      "rawFrames": 728,
+      "uniqueFrames": 728,
+      "effectiveFps": 58.94659744213679,
+      "duplicateRatio": 0.01084010840108401,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 116.666015625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.3261728515625,
+      "dynamicSeconds": 12.333197021484375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -36,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1499536,
-    "sha256": "4d8c06b1bb26e23bd2f7713e2c71051dc83151bdfea476d6c998a6bafd467b01"
+    "bytes": 1426776,
+    "sha256": "d32f71818d6477c5d83c40c04448a7749f5e17bedef983afc11e7c0d731626ca"
   },
   "webm": {
     "codec": "vp9",
@@ -45,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 2632003,
-    "sha256": "b9539b0d0e910e4707809a7212bd128c36ff51327d24268185db4b5a44921d98"
+    "bytes": 2618176,
+    "sha256": "c147735d60727a3cb7b9ec09ef3f89455bae61b426d050460113fc2a17bda5d4"
   },
   "notes": [],
   "failureReason": null

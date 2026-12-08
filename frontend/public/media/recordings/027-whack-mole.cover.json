@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "027-whack-mole",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:06:27.694Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:09:54.730Z",
   "width": 960,
   "height": 540,
-  "bytes": 88467
+  "bytes": 88670,
+  "sha256": "01005f11467451768510517d65536b19f5cc303ebe68493d74b5f438f85e14b9"
 }

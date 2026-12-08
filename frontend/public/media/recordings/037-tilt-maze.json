@@ -3,8 +3,8 @@
   "gameId": "037-tilt-maze",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:13:34.600Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:15:39.188Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 237,
+  "inputCount": 235,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.33284521484375,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.92129043430654,
+      "captureSeconds": 12.366531982421876,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00065346167373,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.331298828125,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.33284521484375,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366531982421876,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1640126,
-    "sha256": "d2bfaeda03b260743d3d26563b2a1ed9f6d51b7cf2979be5f5856670b6946472"
+    "seconds": 12.333333,
+    "bytes": 1550943,
+    "sha256": "a764d34e09f731f0eaada87cf7c7827fc4209c9f50d83ac4df0064a592545e31"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 3756054,
-    "sha256": "035dce5010c9d092cace77bd5ade9dd32f5847c9437e1b736f7586ccb773224f"
+    "seconds": 12.333,
+    "bytes": 3596185,
+    "sha256": "e6e66c83b003222a39b15b57af2785d01a014e70c203e726515dcb5c52b6446e"
   },
   "notes": [],
   "failureReason": null

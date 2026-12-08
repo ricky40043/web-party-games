@@ -3,8 +3,8 @@
   "gameId": "089-jump-the-gun",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:36:41.057Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:43:47.072Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -17,17 +17,19 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.316177734375,
-      "rawFrames": 737,
-      "uniqueFrames": 737,
-      "effectiveFps": 59.75879983818285,
+      "captureSeconds": 12.366531982421876,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00065346167373,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 66.662841796875,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.316177734375,
+      "longestSourceGapMs": 16.677734375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366531982421876,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 170260,
-    "sha256": "b28de64300822d2d14eb6668520d95c4c9af28949b57d56e976af39d80ed6816"
+    "seconds": 12.333333,
+    "bytes": 142776,
+    "sha256": "102285f02025ab8a645926b40fc999cde0a4518fb7ca78a85e5bfe4e671f0f47"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 357687,
-    "sha256": "416b6b1e64f6c54eab05f5855ed0dd912edd8abfcc19c2c965fc8403e810565b"
+    "seconds": 12.333,
+    "bytes": 294454,
+    "sha256": "207aa63b868dd130a26d6ddc5e747ab753d12729f89dd2849350361da5a329ac"
   },
   "notes": [],
   "failureReason": null

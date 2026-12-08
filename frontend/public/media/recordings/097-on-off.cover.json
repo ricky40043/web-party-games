@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "097-on-off",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:40:10.248Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:48:41.098Z",
   "width": 960,
   "height": 540,
-  "bytes": 43023
+  "bytes": 40779,
+  "sha256": "e2f9f1af7d31da99b281a043804a4e3ee6c8d4c0e1a14d451bcfc424168c8dc5"
 }

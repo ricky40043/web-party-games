@@ -3,8 +3,8 @@
   "gameId": "056-slide-puzzle",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:20:19.672Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:25:39.207Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -17,17 +17,19 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31617822265625,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00237952391523,
+      "captureSeconds": 12.299864013671876,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.000663355276,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.31617822265625,
+      "longestSourceGapMs": 16.6689453125,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299864013671876,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1480243,
-    "sha256": "6cfba2ffec3152fb2503901e4747ff1a7db64cbb50956ef4715e49dafde08e91"
+    "seconds": 12.266667,
+    "bytes": 1577822,
+    "sha256": "cc1c14757b99bb1ed2fc0d8308c1bc1d2db0ed77d91204ca20afb2426f58bac0"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 3142917,
-    "sha256": "fab414ad03fc50e389c542859647992b72c66b5589170350a778ed82954a04dc"
+    "seconds": 12.266,
+    "bytes": 3467018,
+    "sha256": "3f2c77b26f835f80b4ee62e8d8e85f16cb72a75df03a2bcc5ccd19ec0821ea7d"
   },
   "notes": [],
   "failureReason": null

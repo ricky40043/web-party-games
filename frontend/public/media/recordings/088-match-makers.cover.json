@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "088-match-makers",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:36:19.810Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:43:15.129Z",
   "width": 960,
   "height": 540,
-  "bytes": 94578
+  "bytes": 95241,
+  "sha256": "65a052582a95aac54575484091d3fd2fb5c1903313a6eff2af61da98ca63fad2"
 }

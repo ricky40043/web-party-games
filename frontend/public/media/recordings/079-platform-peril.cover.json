@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "079-platform-peril",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd353031219ff7d908cca58422178024e640a166",
-  "capturedAt": "2026-12-03T17:50:11.185Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:38:30.034Z",
   "width": 960,
   "height": 540,
-  "bytes": 60308
+  "bytes": 57184,
+  "sha256": "eab973c25187ba60921cd3c522e18dae133ce42a8c1286309b59080c78e811aa"
 }

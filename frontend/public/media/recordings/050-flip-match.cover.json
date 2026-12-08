@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "050-flip-match",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:18:11.940Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:22:28.086Z",
   "width": 960,
   "height": 540,
-  "bytes": 101762
+  "bytes": 96811,
+  "sha256": "0593e60af8f4748d74d005d27ab259e6635c4eb3c6f5766d905ef97d6045f5ba"
 }

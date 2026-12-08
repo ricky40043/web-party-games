@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "048-math-sprint",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:17:27.091Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:21:21.891Z",
   "width": 960,
   "height": 540,
-  "bytes": 67958
+  "bytes": 68801,
+  "sha256": "d95b92786ade53248dd87c783943e1e2e21f87c3caf7b751dc8e6c7fd987cd32"
 }

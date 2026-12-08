@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "093-sunset-standoff",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:38:04.131Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:45:53.739Z",
   "width": 960,
   "height": 540,
-  "bytes": 39174
+  "bytes": 37045,
+  "sha256": "37c5778d4b75099d23215c30a074d641699a66f8f1bb974af293eb8bbe550b9e"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "011-balloon-pump",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:00:50.774Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:39:26.071Z",
   "width": 960,
   "height": 540,
-  "bytes": 87817
+  "bytes": 78149,
+  "sha256": "879e49e447268df9d6d9d5b1781196c313df87c1d0f116fcce1c33da6c1e5bc1"
 }

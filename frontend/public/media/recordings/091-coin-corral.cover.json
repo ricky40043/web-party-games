@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "091-coin-corral",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:37:22.786Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:44:49.418Z",
   "width": 960,
   "height": 540,
-  "bytes": 45477
+  "bytes": 45931,
+  "sha256": "df633878715eb282147f80cd9fa57c5764853f8c6c15861343e684181d69cca7"
 }

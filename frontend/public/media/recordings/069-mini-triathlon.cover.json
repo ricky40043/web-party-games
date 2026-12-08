@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "069-mini-triathlon",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:26:02.513Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:32:54.262Z",
   "width": 960,
   "height": 540,
-  "bytes": 54325
+  "bytes": 54589,
+  "sha256": "21962c9f421e376322392479a01ffc70ae142b4aeeee055e2f7622fe1e7cdf81"
 }

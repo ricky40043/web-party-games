@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "089-jump-the-gun",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:36:41.057Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:43:47.072Z",
   "width": 960,
   "height": 540,
-  "bytes": 51026
+  "bytes": 50204,
+  "sha256": "911b464cd8ad7cf91e246396f75a746ecde1cbbd0e03405e3ca39404c845e0bb"
 }

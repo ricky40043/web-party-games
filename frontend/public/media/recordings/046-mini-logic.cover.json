@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "046-mini-logic",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:16:45.046Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:20:27.476Z",
   "width": 960,
   "height": 540,
-  "bytes": 72606
+  "bytes": 71975,
+  "sha256": "ca08f4290aa80771c58c208d37f86e4f3a30f2e2bd01cee857f682f71440c9e2"
 }

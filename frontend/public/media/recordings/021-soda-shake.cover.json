@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "021-soda-shake",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:04:31.663Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:06:27.279Z",
   "width": 960,
   "height": 540,
-  "bytes": 80117
+  "bytes": 79186,
+  "sha256": "8c42f58e9d5932b201d075d8cbd70b8e56258d69239faae4146961243919d888"
 }

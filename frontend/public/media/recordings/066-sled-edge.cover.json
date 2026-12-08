@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "066-sled-edge",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:24:59.399Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:31:19.242Z",
   "width": 960,
   "height": 540,
-  "bytes": 61891
+  "bytes": 61993,
+  "sha256": "a439ecaa68f2ee5c76a24e0269349feca27c15eb3680d15741ea12b1b24554b6"
 }

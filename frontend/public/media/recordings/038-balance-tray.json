@@ -3,8 +3,8 @@
   "gameId": "038-balance-tray",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:13:56.130Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:16:11.096Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 235,
+  "inputCount": 234,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.32365283203125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.9659865522351,
+      "captureSeconds": 12.299864990234376,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.000658591451526,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 24.141845703125,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.32365283203125,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299864990234376,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1196453,
-    "sha256": "71fe5707df99590b639a25889bfa1c828960eaf5725739bda8e0ee4a185b28ba"
+    "seconds": 12.266667,
+    "bytes": 1191043,
+    "sha256": "b094c8d15f848e991f103c4644e781a824fc5ff4c5bf17af2c6f1131121c9b96"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 2674317,
-    "sha256": "d72f31d88f7a580abe600d22e46d1514e8ac3e43716cc278487511c9741bcd0e"
+    "seconds": 12.266,
+    "bytes": 2704452,
+    "sha256": "a9bac1e75b2b0674cc0160b5af2ede4d7a125fbf1a84a257df4bf7909b2733ef"
   },
   "notes": [],
   "failureReason": null

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "026-jump-rope",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:12:00.140Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:09:21.458Z",
   "width": 960,
   "height": 540,
-  "bytes": 83073
+  "bytes": 81657,
+  "sha256": "10207e011d2232afc4b9b4368d86a107111c3c76eea1f5f846dce4fef742e49d"
 }

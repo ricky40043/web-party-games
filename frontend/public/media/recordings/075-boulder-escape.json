@@ -3,8 +3,8 @@
   "gameId": "075-boulder-escape",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:31:28.178Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:36:21.442Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 222,
+  "inputCount": 234,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.29951220703125,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 60.00237957226533,
+      "captureSeconds": 12.34986181640625,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00067134480922,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.29951220703125,
+      "longestSourceGapMs": 16.6689453125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.34986181640625,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 1667363,
-    "sha256": "168065d914965da88305380885492449b35f9c9a23b84eea6f9ecb61d3e53946"
+    "seconds": 12.333333,
+    "bytes": 1609085,
+    "sha256": "5056c3ee5517a273eb24fc690585e10cc37d41915f112ef005fd7fbb471d1dd0"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 3146612,
-    "sha256": "5040e6edf669bf2fcf2a8431e4fc4763d4c3979494f056224b7d74c8d38f1208"
+    "seconds": 12.333,
+    "bytes": 2998891,
+    "sha256": "7b3dc9a0c5c3db0371f8848bb16f6b44e74b32ec67c2fb616766df4027c2fa81"
   },
   "notes": [],
   "failureReason": null

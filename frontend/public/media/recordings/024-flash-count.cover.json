@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "024-flash-count",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:05:37.120Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:08:11.144Z",
   "width": 960,
   "height": 540,
-  "bytes": 93712
+  "bytes": 93243,
+  "sha256": "1b2f8b0e2f94531615448aab2573014b91367faa2c93fa3fd14a3715dfebd891"
 }

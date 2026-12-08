@@ -3,8 +3,8 @@
   "gameId": "091-coin-corral",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:37:22.786Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:44:49.418Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 241,
+  "inputCount": 233,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3161767578125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.002386660392105,
+      "captureSeconds": 12.349863037109374,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.0006654141356,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.68017578125,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.3161767578125,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349863037109374,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 751544,
-    "sha256": "4938073c555796f0dc104d65ecc332fd60dc58704563981ef6a4d64dc602f7a6"
+    "seconds": 12.333333,
+    "bytes": 761506,
+    "sha256": "14dc7a3c26e82fc9fa19e63f1d855511af47beb1116401929f5594448db6b312"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1522064,
-    "sha256": "03658215be6aeb5685f45e973211a2324565af4271f3583bbac87599048571ce"
+    "seconds": 12.333,
+    "bytes": 1511274,
+    "sha256": "70fbb7ea354840cbd0d33d6e3ffddabb33399031f8bb8799d4a8b7ae5e03be9c"
   },
   "notes": [],
   "failureReason": null

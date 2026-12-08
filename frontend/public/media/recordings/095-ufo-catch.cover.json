@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "095-ufo-catch",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:39:05.401Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:47:15.205Z",
   "width": 960,
   "height": 540,
-  "bytes": 43392
+  "bytes": 43284,
+  "sha256": "c7494e3267ffef23d14826d92f85a8d1422ae7300478dee4b2974bcd501c9953"
 }

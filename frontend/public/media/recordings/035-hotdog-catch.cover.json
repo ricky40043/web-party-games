@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "035-hotdog-catch",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:09:21.367Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:14:35.805Z",
   "width": 960,
   "height": 540,
-  "bytes": 75375
+  "bytes": 81074,
+  "sha256": "639f151cc7ced56c6249f245345144fdff5387d1178767a2fbf709bd99cc635b"
 }

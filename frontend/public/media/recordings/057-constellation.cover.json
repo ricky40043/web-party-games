@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "057-constellation",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:20:41.348Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:26:11.250Z",
   "width": 960,
   "height": 540,
-  "bytes": 94950
+  "bytes": 94476,
+  "sha256": "06b09171491580241404edec82e0d78a99483f49ff9885e45d5168f470fc00f3"
 }

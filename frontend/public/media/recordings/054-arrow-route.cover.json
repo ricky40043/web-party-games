@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "054-arrow-route",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:19:38.175Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:24:36.965Z",
   "width": 960,
   "height": 540,
-  "bytes": 73715
+  "bytes": 73464,
+  "sha256": "28b523ee061b93f6cb547ff5602e9eb09ee20960b9753fdef30febc20800f845"
 }

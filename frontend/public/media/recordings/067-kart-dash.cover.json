@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "067-kart-dash",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:25:20.764Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:31:52.184Z",
   "width": 960,
   "height": 540,
-  "bytes": 83460
+  "bytes": 83997,
+  "sha256": "a94e286f96c5db1ac3041091ac1c7cb9611436104291f313c630d70db465fd92"
 }

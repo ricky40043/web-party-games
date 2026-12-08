@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "049-shadow-match",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:17:48.994Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:21:54.539Z",
   "width": 960,
   "height": 540,
-  "bytes": 77583
+  "bytes": 77584,
+  "sha256": "d1524648286863130c8371c11ebe5c44689e3648cb9737686855c9ee20774002"
 }

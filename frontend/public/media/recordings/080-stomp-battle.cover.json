@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "080-stomp-battle",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:29:48.595Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:39:01.388Z",
   "width": 960,
   "height": 540,
-  "bytes": 72046
+  "bytes": 71975,
+  "sha256": "89af4cc6485977dd597fbe7fbf8ed52e39c374dfb0c32eff476e7a2f50dfa9c0"
 }

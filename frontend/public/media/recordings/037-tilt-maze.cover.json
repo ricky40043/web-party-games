@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "037-tilt-maze",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:13:34.600Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:15:39.188Z",
   "width": 960,
   "height": 540,
-  "bytes": 79636
+  "bytes": 76699,
+  "sha256": "63764b97a3687b1fdeaa7326fa1d74c61c219935d25f0e72fe5716c004d922f2"
 }

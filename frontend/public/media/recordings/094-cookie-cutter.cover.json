@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "094-cookie-cutter",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:38:33.874Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:46:33.600Z",
   "width": 960,
   "height": 540,
-  "bytes": 57231
+  "bytes": 56391,
+  "sha256": "cd7203b12806cea342b24f193cf1b2f6400785a7e9f6339ca138bb3e5f8e8b9b"
 }

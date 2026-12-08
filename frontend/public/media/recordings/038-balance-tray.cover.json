@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "038-balance-tray",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:13:56.130Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:16:11.096Z",
   "width": 960,
   "height": 540,
-  "bytes": 68902
+  "bytes": 67741,
+  "sha256": "aaa89eea06cfce5d27d99d9f92c059d8a11582f9e28b53f23aeb5597c0c393b3"
 }

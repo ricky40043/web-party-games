@@ -3,8 +3,8 @@
   "gameId": "069-mini-triathlon",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:26:02.513Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:32:54.262Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -17,47 +17,53 @@
     2,
     3
   ],
-  "inputCount": 271,
+  "inputCount": 265,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 5.0612509765625,
-      "rawFrames": 304,
-      "uniqueFrames": 304,
-      "effectiveFps": 59.866622185527646,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 28.118896484375,
-      "outputFrames": 151,
-      "dynamicSeconds": 5.0612509765625,
-      "quietSeconds": 0,
-      "dynamicFreezeMs": 0
-    },
-    {
-      "captureSeconds": 5.049799072265625,
-      "rawFrames": 304,
-      "uniqueFrames": 304,
-      "effectiveFps": 60.0023873551977,
+      "captureSeconds": 5.033278076171875,
+      "rawFrames": 303,
+      "uniqueFrames": 303,
+      "effectiveFps": 60.00065870187129,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 151,
-      "dynamicSeconds": 5.049799072265625,
+      "outputFrames": 150,
+      "dynamicSeconds": 5.033278076171875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     },
     {
-      "captureSeconds": 5.049799072265625,
-      "rawFrames": 304,
-      "uniqueFrames": 304,
-      "effectiveFps": 60.0023873551977,
+      "captureSeconds": 5.033277099609375,
+      "rawFrames": 303,
+      "uniqueFrames": 303,
+      "effectiveFps": 60.00067034327154,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.7080078125,
-      "outputFrames": 151,
-      "dynamicSeconds": 5.049799072265625,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 150,
+      "dynamicSeconds": 5.033277099609375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 2
+    },
+    {
+      "captureSeconds": 5.01660986328125,
+      "rawFrames": 302,
+      "uniqueFrames": 302,
+      "effectiveFps": 60.00067938373083,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.6689453125,
+      "outputFrames": 150,
+      "dynamicSeconds": 5.01660986328125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 3
     }
   ],
   "mp4": {
@@ -65,18 +71,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 15.1,
-    "bytes": 1631210,
-    "sha256": "44c3d20c680e98eb7563ebca614015d30f0e799732aef5b42b7acdabdbf546a5"
+    "seconds": 15,
+    "bytes": 1702510,
+    "sha256": "bf412909f34db5bdb20bb00ace91254876c78f044a5c2d784104bead893a50a7"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 15.1,
-    "bytes": 3634203,
-    "sha256": "147461bd0ce05176fbc8808cb54743ee0acd590e0306d11cb9a27a9163d2aa76"
+    "seconds": 15,
+    "bytes": 3736247,
+    "sha256": "92819c06fad87c39fbdd5baafffb75fffde14ebce274efe92ba63bd8a56712b6"
   },
   "notes": [],
   "failureReason": null

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "013-lumber-chop",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:01:33.942Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:40:29.709Z",
   "width": 960,
   "height": 540,
-  "bytes": 95754
+  "bytes": 93285,
+  "sha256": "2656accb10c6fbef569075ce6d9a1b9792baee49b19e3b4230c01ad6f15e3d97"
 }

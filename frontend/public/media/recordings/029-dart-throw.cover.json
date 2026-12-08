@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "029-dart-throw",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:12:20.908Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:11:00.793Z",
   "width": 960,
   "height": 540,
-  "bytes": 91699
+  "bytes": 91876,
+  "sha256": "5a3af6ff3079e9e4f74081d9996c721cc241348a3fb3ff186b8f197740603391"
 }

@@ -3,8 +3,8 @@
   "gameId": "077-treasure-dive",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:28:57.706Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:37:25.906Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 218,
+  "inputCount": 216,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.332550048828125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.92272458446029,
+      "captureSeconds": 12.366531005859375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 59.838931358307455,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.038330078125,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.332550048828125,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366531005859375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1780474,
-    "sha256": "02bd8062d3d04711ec9422790b85c7fd5e3aa7be65742dc96d034cba3de50be4"
+    "seconds": 12.333333,
+    "bytes": 1842066,
+    "sha256": "e95adc0a797d0a5a63352d15b39fcd22f2cdcaad13cdcbcc90b7e9caa74ab66f"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 3219151,
-    "sha256": "e3880b7cd5fae692ea6a37b2380a0e2c9876832181952019ac472f058dbf3a94"
+    "seconds": 12.333,
+    "bytes": 3274988,
+    "sha256": "6a34b7baf1114a8cf2abbcb0244148e36cbed219dfc8973ad8ac01b0f3ff4a42"
   },
   "notes": [],
   "failureReason": null

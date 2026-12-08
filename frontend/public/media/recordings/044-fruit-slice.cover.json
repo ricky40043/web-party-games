@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "044-fruit-slice",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:16:02.502Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:19:23.165Z",
   "width": 960,
   "height": 540,
-  "bytes": 71831
+  "bytes": 72001,
+  "sha256": "7af8952c1e96c38a97b9428f797d5da57f9a0d060518a6346ea4e88d042c9c80"
 }

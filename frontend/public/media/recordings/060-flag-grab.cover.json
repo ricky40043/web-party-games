@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "060-flag-grab",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:23:19.522Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:27:45.796Z",
   "width": 960,
   "height": 540,
-  "bytes": 63820
+  "bytes": 64353,
+  "sha256": "fb17f179beca8d290aaefdcd7a28cd3957f0370d92c6d8d748f4754d66e7c5f3"
 }

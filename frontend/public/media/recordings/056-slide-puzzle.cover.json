@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "056-slide-puzzle",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:20:19.672Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:25:39.207Z",
   "width": 960,
   "height": 540,
-  "bytes": 100390
+  "bytes": 101448,
+  "sha256": "f883d82bb896f7cf3cc679cdc77ee0aa3c76ee657cadfb0a47f2776861fd7fcb"
 }

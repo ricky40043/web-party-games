@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "001-mash-sprint",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:10:31.788Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T10:36:28.736Z",
   "width": 960,
   "height": 540,
-  "bytes": 107062
+  "bytes": 105069,
+  "sha256": "ec08d284cc8515cca5dbae9673fb9cc13b902955a178136ff9a20189f5fd6c5d"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "040-flashlight-hunt",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:21:27.429Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:17:13.829Z",
   "width": 960,
   "height": 540,
-  "bytes": 61442
+  "bytes": 60179,
+  "sha256": "0087a6c096afcceafa5373d8b6d8604a305aae744dafcfdffce1675a9b07a34e"
 }

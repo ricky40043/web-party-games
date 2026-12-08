@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "098-crane-blame",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:40:32.066Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:49:16.548Z",
   "width": 960,
   "height": 540,
-  "bytes": 61128
+  "bytes": 61239,
+  "sha256": "c357bb4ff065e16217ed7a03dc7387a63a843477ceedc2803ffc5a23a378d3ec"
 }

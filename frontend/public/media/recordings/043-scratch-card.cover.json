@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "043-scratch-card",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:15:41.059Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:18:50.429Z",
   "width": 960,
   "height": 540,
-  "bytes": 92799
+  "bytes": 89599,
+  "sha256": "d5927ade7a3a5ac5ebaff15ceee91d0b4e04c266a996139c35a12ae237f28cb5"
 }

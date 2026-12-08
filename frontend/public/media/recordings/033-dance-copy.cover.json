@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "033-dance-copy",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:08:36.248Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:13:30.474Z",
   "width": 960,
   "height": 540,
-  "bytes": 83022
+  "bytes": 85689,
+  "sha256": "d3ec828fc0fac1f75736e6a7a1e41548c45614c65d975e9f784685b57cd50687"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "004-robo-arm",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T16:58:20.470Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T10:38:54.841Z",
   "width": 960,
   "height": 540,
-  "bytes": 96124
+  "bytes": 94882,
+  "sha256": "7b6911d93c62520ef9661841057ce83c8399519772b9c2f70c59ae4a0df90904"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "031-radish-pull",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:07:52.482Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:12:24.585Z",
   "width": 960,
   "height": 540,
-  "bytes": 86021
+  "bytes": 85196,
+  "sha256": "f0d57333e89a3a20eb8686ee4087f6e4357f1d6fb83fd3e95b7e9311052baee0"
 }

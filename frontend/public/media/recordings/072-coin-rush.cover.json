@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "072-coin-rush",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:27:22.243Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:34:46.210Z",
   "width": 960,
   "height": 540,
-  "bytes": 65737
+  "bytes": 66194,
+  "sha256": "e042dc6617e78d0f54960333ca1dbe1602e7729ec6d2f8b6c3ca4c92015a680a"
 }

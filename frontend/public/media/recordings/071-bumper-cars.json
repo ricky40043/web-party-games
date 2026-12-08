@@ -3,8 +3,8 @@
   "gameId": "071-bumper-cars",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:27:00.932Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:34:14.594Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 279,
+  "inputCount": 283,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.316178955078126,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00237595567742,
+      "captureSeconds": 12.366537109375,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 59.919765205592775,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.316178955078126,
+      "longestSourceGapMs": 33.333984375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366537109375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1859872,
-    "sha256": "a23ed39d0dde569a84f7cd5203479182d5f4d4ce4aa66b6b7b8cc86ed8b8ad99"
+    "seconds": 12.333333,
+    "bytes": 1804360,
+    "sha256": "753180291221b0d8161350d969806da6b672a572e1db246f8bd09ac7c1a8e9a9"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 3444668,
-    "sha256": "f2fd41114110c2a04daffb378b0792ccb306c28e500b3e1cd58fef31582f615c"
+    "seconds": 12.333,
+    "bytes": 3296570,
+    "sha256": "b0b06ce63fd3cce00108455ac51c183e3b487477f8d3db1aff6d537c2ccb5c84"
   },
   "notes": [],
   "failureReason": null

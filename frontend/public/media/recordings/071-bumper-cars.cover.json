@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "071-bumper-cars",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:27:00.932Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:34:14.594Z",
   "width": 960,
   "height": 540,
-  "bytes": 74581
+  "bytes": 72439,
+  "sha256": "a2b9f3745a8949ebfe8d784c9962ce861d2539aab564b5a739fc5b3ecf412f41"
 }

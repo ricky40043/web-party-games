@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "014-pancake-flip",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:01:56.192Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:41:02.342Z",
   "width": 960,
   "height": 540,
-  "bytes": 74334
+  "bytes": 66981,
+  "sha256": "2a1d673f5005c356362b43a036306c1575ff6b7cd11c3a6c9fd17609b5d8edf2"
 }

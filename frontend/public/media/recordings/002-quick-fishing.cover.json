@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "002-quick-fishing",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T16:57:37.420Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T10:37:51.109Z",
   "width": 960,
   "height": 540,
-  "bytes": 78445
+  "bytes": 77491,
+  "sha256": "8b829cc0652e4e8227d6269cf6bcd86967feed177888845f47dadcbd81b883f5"
 }

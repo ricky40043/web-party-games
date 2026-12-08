@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "034-conductor",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:08:58.533Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:14:02.917Z",
   "width": 960,
   "height": 540,
-  "bytes": 88573
+  "bytes": 89851,
+  "sha256": "0afc1e664436a49f8a21f74eeb0c982fa044b411b0ff7121b581ae0f4432ea56"
 }

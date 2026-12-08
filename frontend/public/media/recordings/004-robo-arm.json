@@ -3,8 +3,8 @@
   "gameId": "004-robo-arm",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T16:58:20.470Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T10:38:54.841Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 254,
+  "inputCount": 251,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.316156005859375,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00248776066355,
+      "captureSeconds": 12.299587890625,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.00201035699081,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.316156005859375,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.299587890625,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1614086,
-    "sha256": "987bf38f3015721296dbd1af389b8267ddcbf9f47fab301089838cd0fca7fc7f"
+    "seconds": 12.266667,
+    "bytes": 1763096,
+    "sha256": "a916c19dd3c4e430c74eee8a0f70a94c1ea61531b66f97e22d85fdb4858cad64"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 5180392,
-    "sha256": "3303e22f2ba30f2e209a6193c2c14288fe1732c4a5b937dac338c8628367206b"
+    "seconds": 12.266,
+    "bytes": 5505530,
+    "sha256": "e5e56c277a05a3f7a73b57b47288538fc36b18a3966afd52a510340bad2eaee6"
   },
   "notes": [],
   "failureReason": null

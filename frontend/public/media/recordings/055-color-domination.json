@@ -3,8 +3,8 @@
   "gameId": "055-color-domination",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:22:40.196Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:25:08.032Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,23 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 139,
+  "inputCount": 137,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.385950927734376,
-      "rawFrames": 744,
-      "uniqueFrames": 744,
-      "effectiveFps": 59.987319854165506,
+      "captureSeconds": 12.31653076171875,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00066206117881,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 19.776123046875,
-      "outputFrames": 371,
-      "dynamicSeconds": 12.385950927734376,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31653076171875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.366667,
-    "bytes": 1367012,
-    "sha256": "a7963d2d67ba1179ee05a6ea023abcdd42fe1ffdaf16cd21419ae943d3dc82d7"
+    "seconds": 12.3,
+    "bytes": 1410557,
+    "sha256": "a80faa55f849df155235bf83e226669cac5a04b7268a343d2109e43a06c3f2d9"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.366,
-    "bytes": 2814235,
-    "sha256": "98f4262390c91a775b51655f4baaa45346c9f71e94af3507043b163472fee711"
+    "seconds": 12.3,
+    "bytes": 3023420,
+    "sha256": "bbac073c8f493d1e2e1df878dbf89858d91f1be93dcbc01af800c5276754e9e1"
   },
   "notes": [],
   "failureReason": null

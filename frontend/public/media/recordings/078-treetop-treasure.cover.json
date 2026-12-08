@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "078-treetop-treasure",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:29:19.312Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:37:58.332Z",
   "width": 960,
   "height": 540,
-  "bytes": 86238
+  "bytes": 82251,
+  "sha256": "71275eaa3f16d42dc9a8883461410e37efbbe343c7b535af8fdb15bcd689ed75"
 }

@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "053-rotate-fit",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:19:16.764Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:24:04.901Z",
   "width": 960,
   "height": 540,
-  "bytes": 81967
+  "bytes": 90790,
+  "sha256": "36244ff8f48dc89bfe5a086d6892009b3571bb8f600b307b6f3fbd3e290a47c6"
 }

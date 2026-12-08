@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "077-treasure-dive",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:28:57.706Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:37:25.906Z",
   "width": 960,
   "height": 540,
-  "bytes": 86808
+  "bytes": 82445,
+  "sha256": "c96be8a4686a0495acf8124e4d3c3d050f7e56a1d4f704cecde6f73394d34b47"
 }

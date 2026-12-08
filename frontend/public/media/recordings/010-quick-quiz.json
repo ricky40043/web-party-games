@@ -3,8 +3,8 @@
   "gameId": "010-quick-quiz",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "2d5e0a70005975563c48064453cf693e636b8cfd",
-  "capturedAt": "2026-12-03T17:00:27.097Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:38:52.072Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -17,17 +17,19 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.331763916015625,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 59.92654457487943,
+      "captureSeconds": 12.36654296875,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00060015762034,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 32.272216796875,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.331763916015625,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.36654296875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
     }
   ],
   "mp4": {
@@ -35,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1843163,
-    "sha256": "a5c59a839f7cf59418a1bc1d6f6693d25817a7355a37fd84972b776a53feecf3"
+    "seconds": 12.333333,
+    "bytes": 1463239,
+    "sha256": "f336772ba36f7fc38d45e06a341e949f94ac3a9cf52566f562a01ae1e72a7680"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 5453192,
-    "sha256": "ff82c06ffcc45f802ce859f2c85c8676275bae461dda54214714ec042565c29f"
+    "seconds": 12.333,
+    "bytes": 4746006,
+    "sha256": "40b26d74c70dcb2249cdff461b23c9d36974addbed5df7ecaa1f614679114b8e"
   },
   "notes": [],
   "failureReason": null

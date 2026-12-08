@@ -2,9 +2,10 @@
   "version": 2,
   "gameId": "073-trampoline",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dd95fc7510132e27c5281508438da20e9b952efa",
-  "capturedAt": "2026-12-03T17:27:43.027Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T12:35:17.309Z",
   "width": 960,
   "height": 540,
-  "bytes": 74949
+  "bytes": 80695,
+  "sha256": "87f43797dc4a3c0a8347d380ea3b30b0c10c71fc13e22cf2abaad3db2602f212"
 }
