@@ -859,5 +859,23 @@
         "sha256": "3bea817d7a2f35f211f47a429e261d46d5d23d6a09f59cc5ef176804d7256c7b"
       }
     }
+  },
+  {
+    "id": "nature.rock.boulder.01",
+    "category": "nature",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/boulder_01",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/nature/boulder_01/boulder_01_1k.gltf",
+        "bytes": 2773,
+        "sha256": "51487934db898b4c24072780a451e34eca5c02e3ada24a62bbc600bbc4019e92"
+      }
+    }
   }
 ]

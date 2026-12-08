@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { safeGameplayZoom } from './expansion-visual'
 import { buildEnvironment } from './expansion-environment'
+import { AssetManager } from './three/asset-system'
 import type { Part, WorldDesign } from './expansion-world-designs'
 
 export function worldSky(design:WorldDesign){
@@ -190,7 +191,7 @@ export function buildWorldLayer(design:WorldDesign){
 // The new environment uses the same perspective as the playable camera, as in the
 // early scene3d games. Depth remains independent so decorative buildings cannot
 // hide players, hazards or information, and the ground cannot change collision.
-export function buildComposedWorldLayer(design:WorldDesign,id:number,field:THREE.Object3D,eye:THREE.Vector3,look:THREE.Vector3,hasDressing=false){
+export function buildComposedWorldLayer(design:WorldDesign,id:number,field:THREE.Object3D,eye:THREE.Vector3,look:THREE.Vector3,hasDressing=false,detailed=false){
   const legacy=buildWorldLayer(design)
   const {scene,root}=legacy
   const model=root.children[0] as THREE.Group
@@ -198,9 +199,23 @@ export function buildComposedWorldLayer(design:WorldDesign,id:number,field:THREE
   model.scale.setScalar(1);model.position.set(0,0,0);model.rotation.set(0,0,0)
   model.updateMatrixWorld(true)
   const bounds=new THREE.Box3().setFromObject(field)
-  const environment=buildEnvironment(design,id,bounds,eye,look)
+  const environment=buildEnvironment(design,id,bounds,eye,look,detailed)
   const content=new THREE.Group()
   root.add(content);content.add(environment.root,model)
+  let detailedAssets:AssetManager|null=null
+  if(detailed&&(environment.treeSpots.length||environment.boulderSpots.length||environment.mountainSpots.length)){
+    detailedAssets=new AssetManager('detailed')
+    environment.root.add(detailedAssets.root)
+    if(environment.treeSpots.length){
+      void detailedAssets.placeModel('nature.tree.oak.01',environment.treeSpots).catch(()=>{})
+    }
+    if(environment.boulderSpots.length){
+      void detailedAssets.placeModel('nature.rock.boulder.01',environment.boulderSpots).catch(()=>{})
+    }
+    if(environment.mountainSpots.length){
+      void detailedAssets.placeModel('nature.rock.volcanic_face.01',environment.mountainSpots).catch(()=>{})
+    }
+  }
   // Distinct per-game landmark integrated on the rear edge of the surrounding set.
   const solid=new THREE.Box3()
   for(const child of model.children){
@@ -224,6 +239,7 @@ export function buildComposedWorldLayer(design:WorldDesign,id:number,field:THREE
       camera.copy(source,false);camera.updateMatrixWorld(true)
     },
     update:legacy.update,
+    dispose(){detailedAssets?.dispose();detailedAssets=null},
   }
 }
 

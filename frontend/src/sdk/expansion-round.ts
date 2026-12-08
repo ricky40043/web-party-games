@@ -43,7 +43,7 @@ export abstract class ExpansionRound implements MiniGame {
   private lastInput=new Map<string,{at:number;type:string}>()
   private autoDriven=new Set<string>()
   private framing = new ComposedGameplayFraming()
-  private backdrop?: ReturnType<typeof buildVisualBackdrop>
+  private backdrop?: ReturnType<typeof buildVisualBackdrop> & { dispose?: () => void }
   private worldFeedback?:WorldFeedback
   private sceneryDressing?:THREE.Group
   protected get polishedVisuals(){return Number(this.ctx.gameId.split('-')[0])>=113}
@@ -122,7 +122,7 @@ export abstract class ExpansionRound implements MiniGame {
         improveWorldCamera(world,this.engine.camera,this.field,this.camPos,this.camLook)
         const id=Number(this.ctx.gameId.split('-')[0])
         this.sceneryDressing=buildWorldDressing(world,id,this.ctx.players.length)
-        const layer=buildComposedWorldLayer(world,id,this.field,this.camPos,this.camLook,!!this.sceneryDressing)
+        const layer=buildComposedWorldLayer(world,id,this.field,this.camPos,this.camLook,!!this.sceneryDressing,this.artStyle==='detailed')
         this.backdrop=layer
         this.engine.setScenery(layer)
         if(this.sceneryDressing)this.engine.scene.add(this.sceneryDressing)
@@ -266,5 +266,5 @@ export abstract class ExpansionRound implements MiniGame {
   onPlayerDisconnected(id:string){this.disconnect(id)}
   onPlayerReconnected(id:string){if(this.result)this.prompt(id,'回合結束',undefined,true);else this.reconnect(id)}
   getResult(){return this.result&&this.endedAt!==null&&this.now-this.endedAt>=3.5?this.result:null}
-  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
+  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.backdrop?.dispose?.();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
 }

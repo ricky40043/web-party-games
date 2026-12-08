@@ -39,9 +39,13 @@ const rooms=new Set<Habitat>(['factory','laboratory','toys','kitchen','sports','
 const water=new Set<Habitat>(['sea','port','river'])
 type Shape='box'|'ball'|'cone'|'cylinder'|'rock'
 type Part={shape:Shape;color:number;x:number;y:number;z:number;w:number;h:number;d:number;rot:number;terrain:boolean}
-export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,eye:THREE.Vector3,look:THREE.Vector3){
+export interface DetailedEnvSpot{x:number;y:number;z:number;height:number;rotationY:number}
+export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,eye:THREE.Vector3,look:THREE.Vector3,detailed=false){
  const habitat=habitatForGame(id),root=new THREE.Group()
  root.name='environment:'+design.name
+ const treeSpots:DetailedEnvSpot[]=[]
+ const boulderSpots:DetailedEnvSpot[]=[]
+ const mountainSpots:DetailedEnvSpot[]=[]
  const dir=new THREE.Vector3(look.x-eye.x,0,look.z-eye.z)
  if(dir.lengthSq()<.01)dir.set(0,0,-1)
  dir.normalize()
@@ -60,10 +64,19 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
  const mix=(x:number,y:number,t:number)=>new THREE.Color(x).lerp(new THREE.Color(y),t).getHex()
  const parts:Part[]=[]
  let terrain=false
+ const toWorld=(lx:number,ly:number,lz:number,rot=0)=>{
+  const wp=new THREE.Vector3().copy(look).addScaledVector(right,lx).addScaledVector(dir,lz)
+  return {x:wp.x,y:ly,z:wp.z,rotationY:Math.atan2(-dir.x,-dir.z)+rot}
+ }
  const add=(shape:Shape,color:number,x:number,y:number,z:number,w:number,h:number,depth:number,rot=0)=>parts.push({shape,color,x,y,z,w,h,d:depth,rot,terrain})
  const box=(color:number,x:number,y:number,z:number,w:number,h:number,depth:number,rot=0)=>add('box',color,x,y,z,w,h,depth,rot)
  const rock=(color:number,x:number,y:number,z:number,w:number,h:number,depth:number)=>add('rock',color,x,y,z,w,h,depth,rnd()*Math.PI)
  const tree=(x:number,z:number,h:number,pine=false,fruit=false)=>{
+  if(detailed){
+   const wp=toWorld(x,base,z,rnd()*Math.PI*2)
+   treeSpots.push({...wp,height:Math.max(4.6,h*1.38)})
+   return
+  }
   add('cylinder',0x79533a,x,base+h*.32,z,h*.11,h*.64,h*.11)
   for(let j=0;j<3;j++){
    if(pine)add('cone',mix(0x285e49,a,j*.12),x,base+h*(.51+j*.19),z,h*(.62-j*.12),h*.55,h*(.62-j*.12))
@@ -140,9 +153,16 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
  }else{
   for(let i=0;i<11;i++){
    const x=(i-5)*(side+15)/5+(rnd()-.5)*4,z=far+12+rnd()*12,h=6+rnd()*9
-   const color=habitat==='snow'?mix(0x93b0c9,0xf0f6fa,rnd()):habitat==='desert'?mix(0xc18b4d,0xe9c38a,rnd()):habitat==='lava'?mix(0x402f3c,0x83504c,rnd()):habitat==='canyon'?mix(0x967259,0xcf9d7d,rnd()):mix(0x71947c,a,.35)
-   rock(color,x,base+h*.22,z,11+rnd()*8,h,9+rnd()*8)
-   if(habitat==='snow')rock(0xeaf5ff,x,base+h*.62,z,5,h*.36,5)
+   if(detailed){
+    if(i%2===0){
+     const wp=toWorld(x,base-2.6,z,(rnd()-.5)*1.4)
+     mountainSpots.push({...wp,height:h*1.45})
+    }
+   }else{
+    const color=habitat==='snow'?mix(0x93b0c9,0xf0f6fa,rnd()):habitat==='desert'?mix(0xc18b4d,0xe9c38a,rnd()):habitat==='lava'?mix(0x402f3c,0x83504c,rnd()):habitat==='canyon'?mix(0x967259,0xcf9d7d,rnd()):mix(0x71947c,a,.35)
+    rock(color,x,base+h*.22,z,11+rnd()*8,h,9+rnd()*8)
+    if(habitat==='snow')rock(0xeaf5ff,x,base+h*.62,z,5,h*.36,5)
+   }
   }
   for(let i=0;i<16;i++){
    const s=i%2?1:-1,x=s*(span+2.5+rnd()*4),z=-rear*.7+Math.floor(i/2)*(rear+14)/7,h=3.2+rnd()*3
@@ -150,13 +170,24 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
    else if(habitat==='desert'){
     add('cylinder',0x658c58,x,base+h*.4,z,.48,h*.8,.48)
     for(const k of [-1,1]){box(0x658c58,x+k*.46,base+h*.5,z,.85,.25,.28);add('cylinder',0x658c58,x+k*.83,base+h*.66,z,.28,h*.42,.28)}
-    rock(0xbc9266,x,base+.22,z+1,1.2,.6,.9)
+    if(detailed)boulderSpots.push({...toWorld(x,base-.2,z+1,rnd()*Math.PI*2),height:1.6+rnd()*.8})
+    else rock(0xbc9266,x,base+.22,z+1,1.2,.6,.9)
    }else if(habitat==='street'||habitat==='market'||habitat==='port'){house(x,z,3.1+rnd()*1.9,h);lamp(x-s*1.8,z-1.5,3.1)}
    else if(habitat==='sea'){
-    rock(0xdfc399,x,base+.3,z,3.3,.8,2.8)
-    if(i%2===0){add('cylinder',0x95734f,x,base+1.6,z,.28,3.4,.28);for(let j=0;j<5;j++)add('ball',mix(0x58964f,a,.1),x+Math.cos(j*1.26)*.8,base+3.25,z+Math.sin(j*1.26)*.8,1.9,.32,.65,j*1.26)}
+    if(detailed)boulderSpots.push({...toWorld(x,base-.3,z,rnd()*Math.PI*2),height:1.8+rnd()*.9})
+    else rock(0xdfc399,x,base+.3,z,3.3,.8,2.8)
+    if(i%2===0){
+     if(detailed)treeSpots.push({...toWorld(x,base,z,rnd()*Math.PI*2),height:4.4+rnd()*1.6})
+     else{add('cylinder',0x95734f,x,base+1.6,z,.28,3.4,.28);for(let j=0;j<5;j++)add('ball',mix(0x58964f,a,.1),x+Math.cos(j*1.26)*.8,base+3.25,z+Math.sin(j*1.26)*.8,1.9,.32,.65,j*1.26)}
+    }
    }else if(habitat==='temple'){box(mix(0xc7b898,a,.2),x,base+h/2,z,.85,h,.85);box(b,x,base+h,z,1.3,.4,1.3);box(b,x,base+.3,z,1.4,.6,1.4)}
-   else{rock(mix(a,b,rnd()),x,base+h*.25,z,3+rnd()*3,h*.7,3);rock(mix(c,b,.55),x-1,base+.3,z+1,1.2,.7,1.1)}
+   else{
+    if(detailed){
+     boulderSpots.push({...toWorld(x,base-.35,z,rnd()*Math.PI*2),height:Math.max(2.6,h*.95)})
+    }else{
+     rock(mix(a,b,rnd()),x,base+h*.25,z,3+rnd()*3,h*.7,3);rock(mix(c,b,.55),x-1,base+.3,z+1,1.2,.7,1.1)
+    }
+   }
   }
   for(let i=0;i<7;i++)cloud((i-3)*11,far+21+rnd()*8,base+14+rnd()*7,3.8+rnd()*2.4)
  }
@@ -195,5 +226,5 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
   }
   geometries[shape].dispose()
  }
- return {root,habitat,instances:parts.length,span,rear,base,dir,right}
+ return {root,habitat,instances:parts.length+treeSpots.length+boulderSpots.length+mountainSpots.length,span,rear,base,dir,right,treeSpots,boulderSpots,mountainSpots}
 }
