@@ -24,7 +24,7 @@ export class RaceScene {
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x78c8ff,skyBottom:0xffe4bd,fov:43})
     this.engine.canvas.dataset.testid='jump-gun-3d'
     const scene=this.engine.scene
-    this.engine.camera.position.set(0,23,36);this.engine.camera.lookAt(0,1.0,0)
+    this.engine.camera.position.set(0,15,24);this.engine.camera.lookAt(0,0.8,0)
     scene.add(box(52,0.5,27,0x78be63,0,-0.3))
     teams.forEach((t,i)=>{
       const z=i===0?-4.5:4.5

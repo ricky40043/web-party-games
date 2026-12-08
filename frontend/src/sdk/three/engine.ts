@@ -137,6 +137,11 @@ export class PartyThreeEngine {
       this.resizeObs = new ResizeObserver(() => this.resize())
       this.resizeObs.observe(this.container)
     }
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (!this.disposed) this.ensureDetailedEnhanced()
+      })
+    }
   }
 
   /** 即時套用畫質檔位（不重啟遊戲、不斷線）：DPR、陰影、PMREM 環境反射、Bloom 後處理 */
@@ -215,9 +220,19 @@ export class PartyThreeEngine {
     layer.resize(this.camera.aspect)
   }
 
+  ensureDetailedEnhanced() {
+    if (this.disposed || !this.renderer || this.detailedChecked) return
+    this.detailedChecked = true
+    const gameId = this.container.dataset.gameId
+    if (gameId) {
+      this.detailedAssets = enhanceEngineScene(this, gameId)
+    }
+  }
+
   /** Custom camera/viewport scenes use this same opt-in audit before or after rendering. */
   captureCharacterAudit() {
     if (this.disposed || !this.renderer) return
+    this.ensureDetailedEnhanced()
     if (this.auditCharacters) {
       const actors: unknown[] = []
       this.scene.traverseVisible(object => {
@@ -237,13 +252,7 @@ export class PartyThreeEngine {
 
   render() {
     if (this.disposed || !this.renderer) return
-    if (!this.detailedChecked) {
-      this.detailedChecked = true
-      const gameId = this.container.dataset.gameId
-      if (gameId) {
-        this.detailedAssets = enhanceEngineScene(this, gameId)
-      }
-    }
+    this.ensureDetailedEnhanced()
     const nowMs = performance.now()
     if (this.lastRenderMs > 0) hostQuality.reportFrameTime(nowMs - this.lastRenderMs, nowMs)
     this.lastRenderMs = nowMs
