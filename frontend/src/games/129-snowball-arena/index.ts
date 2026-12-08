@@ -37,7 +37,7 @@ class Game extends ExpansionRound{
      {x:0,y:-2,z:-(r+10),height:13,rotationY:0.1},
     ]),
     this.assets.placeModel('boss.golem.01',[
-     {x:0,y:0,z:-(r+2.2),height:5.2,rotationY:0},
+     {x:-(r+5.2),y:-1.2,z:-(r+5.8),height:4.2,rotationY:0.45},
     ]),
     this.assets.applyHdri(this.engine.scene,'hdri.snow.01',{asBackground:true,backgroundBlurriness:0.18}),
    ]).then(()=>{if(!this.destroyed)this.engine.canvas.dataset.detailedScene='loaded'})
