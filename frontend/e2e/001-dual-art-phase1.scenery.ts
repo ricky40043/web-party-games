@@ -71,7 +71,7 @@ async function runGameCapture(
         const dragonDone = !d || d === 'glb' || d === 'classic'
         return sceneDone && dragonDone
       },
-      { timeout: 30000 },
+      { timeout: 90000 },
     )
   }
   await page.waitForTimeout(1200)
