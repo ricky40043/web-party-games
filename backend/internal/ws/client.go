@@ -260,6 +260,8 @@ func (c *Client) dispatch(msg *inMessage) {
 		c.handleRoundAbort(msg.Data)
 	case "NEXT_ROUND":
 		c.handleNextRound()
+	case "FINISH_MATCH":
+		c.handleFinishMatch()
 	case "RETURN_TO_LOBBY":
 		c.handleReturnToLobby()
 	case "REMATCH":

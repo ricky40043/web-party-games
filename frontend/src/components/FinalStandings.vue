@@ -161,13 +161,12 @@ void emit
     <!-- 底部操作列 -->
     <footer class="relative z-20 flex flex-wrap items-center justify-center gap-4">
       <template v-if="host">
-        <button data-testid="rematch" class="btn-primary px-8 py-3.5 text-xl shadow-[0_0_24px_rgba(251,191,36,0.4)]" @click="$emit('rematch')">
-          🔁 同一批人再玩一局
+        <button data-testid="to-lobby" class="btn-primary px-8 py-3.5 text-xl shadow-[0_0_24px_rgba(251,191,36,0.4)]" @click="$emit('lobby')">
+          🏠 返回遊戲大廳
         </button>
-        <button data-testid="to-lobby" class="btn-blue px-8 py-3.5 text-xl" @click="$emit('lobby')">回大廳重選遊戲</button>
         <button class="btn-ghost px-6 py-3.5" @click="$emit('close')">關閉房間</button>
       </template>
-      <p v-else class="text-white/75">等主持人決定要不要再玩一局…</p>
+      <p v-else class="text-white/75">等主持人返回遊戲大廳…</p>
     </footer>
   </main>
 </template>

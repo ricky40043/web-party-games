@@ -35,9 +35,14 @@ const game = shallowRef<ResolvedGame | null>(null)
 const showLatency = ref(false)
 const confirmExit = ref(false)
 const confirmEndGame = ref(false)
+const confirmFinishMatch = ref(false)
 const exitParty = () => {
   confirmExit.value = false
   socket.leaveRoom()
+}
+const finishMatchNow = () => {
+  confirmFinishMatch.value = false
+  socket.sendOrWarn('FINISH_MATCH')
 }
 const showVolume = ref(false)
 const showQuality = ref(false)
@@ -234,113 +239,129 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
 </script>
 
 <template>
-  <div class="flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-black">
-    <!-- 16:9 舞台，等比縮放 -->
-    <div class="relative overflow-hidden bg-[#1b1340]" style="width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9" data-testid="stage">
-      <div ref="stageEl" class="absolute inset-0" data-testid="game-layer" />
-
-      <!-- 頂部資訊列 -->
-      <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3" data-testid="host-topbar">
-        <div v-if="round" class="pointer-events-auto rounded-2xl bg-black/40 px-4 py-2 text-lg font-black">
-          {{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}<span v-if="isBetaGame(round.gameId)" class="ml-2 text-sm text-amber-200">測試版</span><span v-if="round.practice" class="ml-2 text-party-300">試玩</span><span v-if="inGame && normalizeTimeScale(round.timeScale) !== 1" data-testid="round-time-scale" class="ml-2 text-sm text-party-300">時間 ×{{ normalizeTimeScale(round.timeScale) }}</span>
-        </div>
-        <div class="pointer-events-auto flex items-center gap-2">
-          <div class="relative flex items-center gap-1 rounded-xl bg-black/40 px-2 py-1">
-            <button data-testid="toggle-mute" class="px-1 py-1" :title="muted ? '取消靜音' : '靜音'" @click="toggleMute">
-              {{ muted || volume === 0 ? '🔇' : volume < 50 ? '🔉' : '🔊' }}
-            </button>
-            <button class="px-1 py-1 text-xs text-white/80" title="音量設定" @click="showVolume = !showVolume">{{ muted ? '0%' : `${volume}%` }}</button>
-            <input
-              v-if="showVolume"
-              data-testid="volume-slider"
-              type="range"
-              min="0"
-              max="100"
-              :value="muted ? 0 : volume"
-              class="w-24 accent-amber-400"
-              @input="onVolumeInput"
-            />
-          </div>
-          <button v-if="round?.phase === 'playing'" data-testid="pause" class="rounded-xl bg-black/40 px-3 py-2" @click="pause">⏸</button>
-          <button
-            v-if="inGame"
-            data-testid="end-game"
-            class="rounded-xl bg-amber-500/70 px-3 py-2 text-sm font-bold"
-            :title="round?.practice ? '結束試玩' : '結束這款，進下一款'"
-            @click="confirmEndGame = true"
-          >
-            ⏭ {{ round?.practice ? '結束試玩' : isLast ? '結束這款' : '下一款' }}
-          </button>
-          <div class="relative">
-            <button
-              data-testid="quality-toggle"
-              class="rounded-xl bg-black/40 px-2.5 py-2 text-xs font-bold text-white/90 hover:bg-black/60"
-              :title="qualitySnap.autoReason ?? '即時切換畫質（不重啟遊戲）'"
-              @click="showQuality = !showQuality"
-            >
-              🎨 {{ qualitySnap.mode === 'auto' ? `自動(${qualitySnap.profile.label})` : qualitySnap.profile.label }}
-            </button>
-            <div
-              v-if="showQuality"
-              data-testid="quality-menu"
-              class="absolute right-0 top-11 z-40 w-60 rounded-2xl border border-white/15 bg-slate-900/95 p-2.5 shadow-2xl backdrop-blur-md"
-            >
-              <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
-                <span>遊戲美術風格</span>
-                <span
-                  class="rounded px-1.5 py-0.5 text-[10px] font-bold"
-                  :class="currentDetailedStatus === 'ready' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'"
-                >
-                  {{ currentDetailedStatus === 'ready' ? '精細版就緒' : '精細版未完成' }}
-                </span>
-              </div>
-              <div class="mb-2 grid grid-cols-2 gap-1.5">
-                <button
-                  data-testid="art-style-classic"
-                  class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
-                  :class="activeArtPref === 'classic' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
-                  @click="setGlobalArtStyle('classic')"
-                >
-                  Q 版（Classic）
-                </button>
-                <button
-                  data-testid="art-style-detailed"
-                  class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
-                  :class="activeArtPref === 'detailed' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
-                  @click="setGlobalArtStyle('detailed')"
-                >
-                  精細版
-                </button>
-              </div>
-              <p class="mb-2 px-1 text-[11px] leading-snug text-white/55">
-                目前預設：{{ getArtStyleLabel(artStyleSnap.globalStyle) }}（於進入遊戲前或下回合生效）
-              </p>
-              <div class="my-1.5 border-t border-white/10" />
-              <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
-                <span>渲染畫質（獨立於風格）</span>
-                <span class="font-mono text-emerald-300">{{ qualitySnap.fps }} FPS</span>
-              </div>
-              <button
-                v-for="opt in qualityOptions"
-                :key="opt.mode"
-                :data-testid="`quality-${opt.mode}`"
-                class="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-sm font-bold transition"
-                :class="qualitySnap.mode === opt.mode ? 'bg-amber-400 text-slate-950' : 'text-white/85 hover:bg-white/10'"
-                @click="setQualityMode(opt.mode)"
-              >
-                <span>{{ opt.label }}</span>
-                <span v-if="qualitySnap.mode === opt.mode" class="text-xs">✓</span>
-              </button>
-              <p v-if="qualitySnap.autoReason" class="mt-1.5 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
-                {{ qualitySnap.autoReason }}
-              </p>
-            </div>
-          </div>
-          <button class="rounded-xl bg-black/40 px-3 py-2" title="延遲" @click="showLatency = !showLatency">📶</button>
-          <button class="rounded-xl bg-black/40 px-3 py-2" title="全螢幕" @click="fullscreen">⛶</button>
-          <button data-testid="host-exit" class="rounded-xl bg-rose-500/60 px-3 py-2 text-sm font-bold" title="結束派對" @click="confirmExit = true">🚪 結束</button>
-        </div>
+  <div class="flex h-[100dvh] w-full flex-col overflow-hidden bg-black">
+    <!-- 獨立於遊戲畫布上方的頂部工具列：永不與任何遊戲 HUD 文字重疊 -->
+    <div
+      class="relative z-30 flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#120d2a] px-3"
+      data-testid="host-topbar"
+    >
+      <div v-if="round" class="flex items-center gap-2 truncate text-base font-black">
+        <span>{{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}</span>
+        <span v-if="isBetaGame(round.gameId)" class="rounded bg-amber-400/20 px-1.5 py-0.5 text-xs text-amber-200">測試版</span>
+        <span v-if="round.practice" class="rounded bg-party-400/20 px-1.5 py-0.5 text-xs text-party-300">試玩</span>
+        <span v-if="inGame && normalizeTimeScale(round.timeScale) !== 1" data-testid="round-time-scale" class="text-xs text-party-300">時間 ×{{ normalizeTimeScale(round.timeScale) }}</span>
       </div>
+      <div v-else />
+      <div class="flex items-center gap-2">
+        <div class="relative flex items-center gap-1 rounded-xl bg-white/10 px-2 py-1">
+          <button data-testid="toggle-mute" class="px-1 py-0.5" :title="muted ? '取消靜音' : '靜音'" @click="toggleMute">
+            {{ muted || volume === 0 ? '🔇' : volume < 50 ? '🔉' : '🔊' }}
+          </button>
+          <button class="px-1 py-0.5 text-xs text-white/80" title="音量設定" @click="showVolume = !showVolume">{{ muted ? '0%' : `${volume}%` }}</button>
+          <input
+            v-if="showVolume"
+            data-testid="volume-slider"
+            type="range"
+            min="0"
+            max="100"
+            :value="muted ? 0 : volume"
+            class="w-24 accent-amber-400"
+            @input="onVolumeInput"
+          />
+        </div>
+        <button v-if="round?.phase === 'playing'" data-testid="pause" class="rounded-xl bg-white/10 px-2.5 py-1.5 text-sm hover:bg-white/20" @click="pause">⏸</button>
+        <button
+          v-if="inGame"
+          data-testid="end-game"
+          class="rounded-xl bg-amber-500/80 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400"
+          :title="round?.practice ? '結束試玩' : '結束這款，進下一款'"
+          @click="confirmEndGame = true"
+        >
+          ⏭ {{ round?.practice ? '結束試玩' : isLast ? '結束這款' : '下一款' }}
+        </button>
+        <button
+          data-testid="finish-match"
+          class="rounded-xl bg-emerald-500/85 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+          title="提前結束本場派對，直接進入總頒獎典禮"
+          @click="confirmFinishMatch = true"
+        >
+          🏆 提前頒獎
+        </button>
+        <div class="relative">
+          <button
+            data-testid="quality-toggle"
+            class="rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white/90 hover:bg-white/20"
+            :title="qualitySnap.autoReason ?? '切換美術風格與畫質'"
+            @click="showQuality = !showQuality"
+          >
+            🎨 {{ getArtStyleLabel(activeArtPref) }} · {{ qualitySnap.mode === 'auto' ? `自動(${qualitySnap.profile.label})` : qualitySnap.profile.label }}
+          </button>
+          <div
+            v-if="showQuality"
+            data-testid="quality-menu"
+            class="absolute right-0 top-10 z-50 w-60 rounded-2xl border border-white/15 bg-slate-900/95 p-2.5 shadow-2xl backdrop-blur-md"
+          >
+            <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
+              <span>遊戲美術風格</span>
+              <span
+                class="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                :class="currentDetailedStatus === 'ready' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'"
+              >
+                {{ currentDetailedStatus === 'ready' ? '精細版就緒' : '精細版未完成' }}
+              </span>
+            </div>
+            <div class="mb-2 grid grid-cols-2 gap-1.5">
+              <button
+                data-testid="art-style-classic"
+                class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
+                :class="activeArtPref === 'classic' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                @click="setGlobalArtStyle('classic')"
+              >
+                Q 版（Classic）
+              </button>
+              <button
+                data-testid="art-style-detailed"
+                class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
+                :class="activeArtPref === 'detailed' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                @click="setGlobalArtStyle('detailed')"
+              >
+                精細版
+              </button>
+            </div>
+            <p class="mb-2 px-1 text-[11px] leading-snug text-white/55">
+              目前預設：{{ getArtStyleLabel(artStyleSnap.globalStyle) }}（於進入遊戲前或下回合生效）
+            </p>
+            <div class="my-1.5 border-t border-white/10" />
+            <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
+              <span>渲染畫質（獨立於風格）</span>
+              <span class="font-mono text-emerald-300">{{ qualitySnap.fps }} FPS</span>
+            </div>
+            <button
+              v-for="opt in qualityOptions"
+              :key="opt.mode"
+              :data-testid="`quality-${opt.mode}`"
+              class="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-sm font-bold transition"
+              :class="qualitySnap.mode === opt.mode ? 'bg-amber-400 text-slate-950' : 'text-white/85 hover:bg-white/10'"
+              @click="setQualityMode(opt.mode)"
+            >
+              <span>{{ opt.label }}</span>
+              <span v-if="qualitySnap.mode === opt.mode" class="text-xs">✓</span>
+            </button>
+            <p v-if="qualitySnap.autoReason" class="mt-1.5 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
+              {{ qualitySnap.autoReason }}
+            </p>
+          </div>
+        </div>
+        <button class="rounded-xl bg-white/10 px-2.5 py-1.5 text-sm hover:bg-white/20" title="延遲" @click="showLatency = !showLatency">📶</button>
+        <button class="rounded-xl bg-white/10 px-2.5 py-1.5 text-sm hover:bg-white/20" title="全螢幕" @click="fullscreen">⛶</button>
+        <button data-testid="host-exit" class="rounded-xl bg-rose-500/75 px-3 py-1.5 text-xs font-bold hover:bg-rose-500" title="解散房間" @click="confirmExit = true">🚪 離開</button>
+      </div>
+    </div>
+
+    <!-- 16:9 舞台，等比縮放於頂欄下方剩餘空間，完全不被工具列遮擋 -->
+    <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+    <div class="relative overflow-hidden bg-[#1b1340]" style="width: min(100vw, calc((100dvh - 3rem) * 16 / 9)); aspect-ratio: 16 / 9" data-testid="stage">
+      <div ref="stageEl" class="absolute inset-0" data-testid="game-layer" />
       <LatencyPanel v-if="showLatency" class="absolute bottom-3 left-3" />
 
       <InstructionsPanel
@@ -388,7 +409,18 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         <button data-testid="next-round" class="btn-primary px-10 py-4 text-2xl" @click="next">{{ isLast ? '看總排名 🏆' : '下一款 ▶' }}</button>
       </div>
     </div>
+    </div>
 
+    <ConfirmDialog
+      :open="confirmFinishMatch"
+      icon="🏆"
+      title="要提前結束這場派對並進入總頒獎嗎？"
+      message="會直接結算目前累計分數並進入總頒獎典禮（玩家會留在房間裡，頒獎後可返回遊戲大廳重選遊戲）。"
+      confirm-text="進入總頒獎 🏆"
+      cancel-text="繼續玩"
+      @confirm="finishMatchNow"
+      @cancel="confirmFinishMatch = false"
+    />
     <ConfirmDialog
       :open="confirmEndGame"
       icon="⏭"

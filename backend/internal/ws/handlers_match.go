@@ -495,6 +495,26 @@ func (c *Client) handleNextRound() {
 	c.hub.flush(ob)
 }
 
+func (c *Client) handleFinishMatch() {
+	r, _ := c.roomCtx(true)
+	if r == nil {
+		return
+	}
+	if r.Match == nil {
+		r.Unlock()
+		c.sendError("BAD_PHASE", "比賽還沒開始")
+		return
+	}
+	r.Match.Round = nil
+	r.Status = room.StatusFinished
+	r.Touch()
+	c.hub.reschedule(r)
+	ob := &outbox{}
+	ob.toRoom(r.ID, "MATCH_FINISHED", c.hub.withSnapshot(r, nil))
+	r.Unlock()
+	c.hub.flush(ob)
+}
+
 func (c *Client) handleReturnToLobby() {
 	r, _ := c.roomCtx(true)
 	if r == nil {
