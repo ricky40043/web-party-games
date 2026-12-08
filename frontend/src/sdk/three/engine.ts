@@ -5,6 +5,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { hostQuality, type QualityProfile } from './quality'
+import { enhanceEngineScene } from './detailed-enhancer'
+import type { AssetManager } from './asset-system'
 
 export interface ThreeEngineOptions {
   /** 天空頂部顏色 */
@@ -41,6 +43,8 @@ export class PartyThreeEngine {
   private bloomPass: UnrealBloomPass | null = null
   private unsubQuality: (() => void) | null = null
   private lastRenderMs = 0
+  private detailedChecked = false
+  private detailedAssets: AssetManager | null = null
 
   constructor(
     private container: HTMLElement,
@@ -94,6 +98,7 @@ export class PartyThreeEngine {
 
     // 漸層天空穹頂
     this.skyDome=createSkyDome(skyTop, skyBottom)
+    this.skyDome.userData.isSkyDome = true
     this.scene.add(this.skyDome)
 
     // 半球光（天藍 + 暖草地反射）
@@ -222,8 +227,23 @@ export class PartyThreeEngine {
     }
   }
 
+  hasSceneryLayer(): boolean {
+    return Boolean(this.scenery?.root.visible)
+  }
+
+  hideSkyDome() {
+    this.skyDome.visible = false
+  }
+
   render() {
     if (this.disposed || !this.renderer) return
+    if (!this.detailedChecked) {
+      this.detailedChecked = true
+      const gameId = this.container.dataset.gameId
+      if (gameId) {
+        this.detailedAssets = enhanceEngineScene(this, gameId)
+      }
+    }
     const nowMs = performance.now()
     if (this.lastRenderMs > 0) hostQuality.reportFrameTime(nowMs - this.lastRenderMs, nowMs)
     this.lastRenderMs = nowMs
@@ -258,6 +278,8 @@ export class PartyThreeEngine {
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    this.detailedAssets?.dispose()
+    this.detailedAssets = null
     this.unsubQuality?.()
     this.unsubQuality = null
     this.resizeObs?.disconnect()

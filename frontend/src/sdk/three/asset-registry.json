@@ -501,5 +501,363 @@
         "sha256": "e825437cd4d2ee9c1960b517a74a69101e33eb409ae7fa8cedc7134a998fbb7d"
       }
     }
+  },
+  {
+    "id": "hdri.studio.01",
+    "category": "environment",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/blocky_photo_studio",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "hdri",
+        "url": "/game-assets/hdri/blocky_photo_studio_1k.hdr",
+        "bytes": 1589468,
+        "sha256": "45ecf08f0d6e3f11ccfa70c5b34f478833940a4784d6ccb5842938e90e6e66ac"
+      }
+    }
+  },
+  {
+    "id": "hdri.city.01",
+    "category": "environment",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/blaubeuren_church_square",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "hdri",
+        "url": "/game-assets/hdri/blaubeuren_church_square_1k.hdr",
+        "bytes": 1753743,
+        "sha256": "9dc213964668c090a07483b57a9d9bc8d958758d458bd729b8e005818164cb7e"
+      }
+    }
+  },
+  {
+    "id": "hdri.valley.01",
+    "category": "environment",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/dam_road",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "hdri",
+        "url": "/game-assets/hdri/dam_road_1k.hdr",
+        "bytes": 1454505,
+        "sha256": "64075425c8c639ebaea712d9939fbeae2fd82b28907905b6117f30317c7b6535"
+      }
+    }
+  },
+  {
+    "id": "material.metal.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Metal064",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/metal_064/map.jpg",
+            "bytes": 1388796,
+            "sha256": "037dd5c4cd6edd3ed3499dd92306e1643b2ebff435cb64d6af4cd901f1b6be88"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/metal_064/normalMap.jpg",
+            "bytes": 643386,
+            "sha256": "29c0604a39fa72d023f2878fa15c057ac1411df0b315485afc0cc0f247c1b6c3"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/metal_064/roughnessMap.jpg",
+            "bytes": 844428,
+            "sha256": "ee5b95a55af3b9c2f01351e00a14899fc56a06cb3610ac0fb041a8cc4af0f594"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.marble.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Marble012",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/marble_012/map.jpg",
+            "bytes": 1220876,
+            "sha256": "a34b55c889c6b3819d2c351b6409bfd0baf0a0a55b073441850627dfebcdcd1e"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/marble_012/normalMap.jpg",
+            "bytes": 342955,
+            "sha256": "2e9a56525ffbb7e80854b19985a5c921f91192698ea337f4834192479ba0063b"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/marble_012/roughnessMap.jpg",
+            "bytes": 535814,
+            "sha256": "f7afd636d6cca0b470549959c514976186df58ac1013016b6c3919910a6d3a04"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.tiles.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Tiles141",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/tiles_141/map.jpg",
+            "bytes": 1135438,
+            "sha256": "5ad047e2b23efe633ed4654d7dc5856988e7d643ca66a7b1e7aaa97093dc3294"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/tiles_141/normalMap.jpg",
+            "bytes": 703536,
+            "sha256": "2e4899df376672ee6b7f9e6fd3002ee6505eb415dfe93ff3fb6edf1b0a23a3dd"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/tiles_141/roughnessMap.jpg",
+            "bytes": 578826,
+            "sha256": "174765746f9bc49f03d5989efdde4da1d490479e162a423bd0cb723d0682c624"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.sand.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Ground054",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/ground_054/map.jpg",
+            "bytes": 1551439,
+            "sha256": "77c0b5ac13eead1420887c608b2c28209a1ae5ba70761bf29953aa23cf3dc31b"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/ground_054/normalMap.jpg",
+            "bytes": 2010904,
+            "sha256": "473474b0e0570cfa757e35c13f073e7ee49389fb3e35dad4d5f06e5ce9a59234"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/ground_054/roughnessMap.jpg",
+            "bytes": 666018,
+            "sha256": "e19b6c7d4ee3d8a6b6ea4ecc525a1a4e32681be969af134a2ee5c6071b9dcec9"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.wood.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Wood099",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/wood_099/map.jpg",
+            "bytes": 424563,
+            "sha256": "75185eb5b6989ff8cc222e7b4e1de67207783c12ba9420359ef0edebb2f2b067"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/wood_099/normalMap.jpg",
+            "bytes": 215632,
+            "sha256": "1e1d67f88e4a0cb08b54927f8784e07d62e35af40dd06a73f4237d5ea226405f"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/wood_099/roughnessMap.jpg",
+            "bytes": 231050,
+            "sha256": "b163e01c886f94e44d62d2d8dd649dde4e46da1eef1f069c8fd07edb702f0a60"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "scenery.dungeon.pillar.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/dungeon/pillar.glb",
+        "bytes": 62460,
+        "sha256": "eecf7d454a1b6767a113e2490cb1536134abea0b57329a50cf2250d3ed8e2f65"
+      }
+    }
+  },
+  {
+    "id": "scenery.dungeon.torch.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/dungeon/torch_lit.glb",
+        "bytes": 31244,
+        "sha256": "45fcfeb3b129722019d42aef0acae8f6c5f8f6dbdf5d3346ceea1f084b69b396"
+      }
+    }
+  },
+  {
+    "id": "scenery.dungeon.banner.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/dungeon/banner_red.glb",
+        "bytes": 25164,
+        "sha256": "64243b0a8110bbc6e5a02f5c0acbe447dc7ea65319123319c402dd26486dad25"
+      }
+    }
+  },
+  {
+    "id": "scenery.city.building_a.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/city/building_A.gltf",
+        "bytes": 2980,
+        "sha256": "d9d21afb847de1c67a643cc34738f0b71d71f6a8926e8fa7f248bb6a434a22ba"
+      }
+    }
+  },
+  {
+    "id": "scenery.city.building_b.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/city/building_B.gltf",
+        "bytes": 2980,
+        "sha256": "d026df95a16e31d1d50827375db7978099af35eefbb255bf6674855d303fb390"
+      }
+    }
+  },
+  {
+    "id": "scenery.city.lamp.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/city/streetlight.gltf",
+        "bytes": 3067,
+        "sha256": "4399e9023844319e0f74311779a2c0ebecacec16f5dfd8123b6141a3af903c6a"
+      }
+    }
+  },
+  {
+    "id": "scenery.space.module_a.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/space/basemodule_A.gltf",
+        "bytes": 3064,
+        "sha256": "d35b464e862ea0cea36733b0e60b0ca645677615bd8393f598ef27fe19c3938e"
+      }
+    }
+  },
+  {
+    "id": "scenery.space.module_b.01",
+    "category": "scenery",
+    "author": "Kay Lousberg (KayKit)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/scenery/space/basemodule_B.gltf",
+        "bytes": 3078,
+        "sha256": "3bea817d7a2f35f211f47a429e261d46d5d23d6a09f59cc5ef176804d7256c7b"
+      }
+    }
   }
 ]

@@ -1,0 +1,221 @@
+export type DetailedThemeId =
+  | 'meadow'
+  | 'snow'
+  | 'dungeon'
+  | 'city'
+  | 'space'
+  | 'beach'
+  | 'indoor'
+  | 'arena'
+
+export interface ThemeAssetSpec {
+  id: string
+  height: number
+  /** 相對場地半徑的距離倍率 */
+  radiusScale: number
+  /** 角度偏移（弧度，0 為相機正對面遠景） */
+  angles: number[]
+  yOffset?: number
+  faceCenter?: boolean
+}
+
+export interface DetailedThemeConfig {
+  id: DetailedThemeId
+  hdri: string
+  /** 預設是否將 HDRI 設為 360° 天空背景（夜間／暗房／問答類可於單一遊戲關閉） */
+  hdriBackground: boolean
+  backgroundBlurriness: number
+  /** 預設地面主 PBR 材質 */
+  groundPbr: string
+  /** 備用建築／牆面 PBR 材質 */
+  wallPbr: string
+  /** 遠景環繞 3D 模型群 */
+  props: ThemeAssetSpec[]
+  /** 場邊 3D 觀眾（KayKit 角色），null 表示不放置 */
+  crowd?: {
+    count: number
+    radiusScale: number
+    height: number
+    spreadArc: number
+  } | null
+}
+
+export const DETAILED_THEMES: Record<DetailedThemeId, DetailedThemeConfig> = {
+  meadow: {
+    id: 'meadow',
+    hdri: 'hdri.day.01',
+    hdriBackground: true,
+    backgroundBlurriness: 0.04,
+    groundPbr: 'material.grass.01',
+    wallPbr: 'material.bricks.01',
+    props: [
+      { id: 'nature.tree.oak.01', height: 9.5, radiusScale: 1.5, angles: [-0.9, -0.52, 0.52, 0.9] },
+      { id: 'nature.rock.volcanic_face.01', height: 15, radiusScale: 2.35, angles: [-0.82, -0.45, 0.45, 0.82], yOffset: -1 },
+    ],
+    crowd: { count: 8, radiusScale: 1.32, height: 1.65, spreadArc: 1.5 },
+  },
+  snow: {
+    id: 'snow',
+    hdri: 'hdri.snow.01',
+    hdriBackground: true,
+    backgroundBlurriness: 0.04,
+    groundPbr: 'material.snow.01',
+    wallPbr: 'material.ruins_wall.01',
+    props: [
+      { id: 'nature.rock.volcanic_face.01', height: 16, radiusScale: 2.3, angles: [-0.95, -0.58, 0.58, 0.95], yOffset: -1 },
+      { id: 'boss.golem.01', height: 5.5, radiusScale: 1.6, angles: [-0.96, 0.96], faceCenter: true },
+    ],
+    crowd: { count: 6, radiusScale: 1.38, height: 1.65, spreadArc: 1.45 },
+  },
+  dungeon: {
+    id: 'dungeon',
+    hdri: 'hdri.dusk.01',
+    hdriBackground: true,
+    backgroundBlurriness: 0.06,
+    groundPbr: 'material.volcanic_tiles.01',
+    wallPbr: 'material.ruins_wall.01',
+    props: [
+      { id: 'scenery.dungeon.pillar.01', height: 6.2, radiusScale: 1.35, angles: [-0.9, -0.45, 0.45, 0.9] },
+      { id: 'scenery.dungeon.torch.01', height: 3.2, radiusScale: 1.24, angles: [-0.68, 0, 0.68] },
+      { id: 'scenery.dungeon.banner.01', height: 4.5, radiusScale: 1.32, angles: [-0.22, 0.22], faceCenter: true },
+      { id: 'nature.rock.volcanic_face.01', height: 16, radiusScale: 2.2, angles: [-0.55, 0.55], yOffset: -1 },
+    ],
+    crowd: null,
+  },
+  city: {
+    id: 'city',
+    hdri: 'hdri.city.01',
+    hdriBackground: true,
+    backgroundBlurriness: 0.05,
+    groundPbr: 'material.asphalt.01',
+    wallPbr: 'material.bricks.01',
+    props: [
+      { id: 'scenery.city.building_a.01', height: 11.5, radiusScale: 1.65, angles: [-0.75, 0.25], faceCenter: true },
+      { id: 'scenery.city.building_b.01', height: 12.5, radiusScale: 1.68, angles: [-0.25, 0.75], faceCenter: true },
+      { id: 'scenery.city.lamp.01', height: 4.8, radiusScale: 1.28, angles: [-0.92, -0.48, 0.48, 0.92], faceCenter: true },
+    ],
+    crowd: { count: 8, radiusScale: 1.22, height: 1.6, spreadArc: 1.5 },
+  },
+  space: {
+    id: 'space',
+    hdri: 'hdri.dusk.01',
+    hdriBackground: false,
+    backgroundBlurriness: 0.08,
+    groundPbr: 'material.metal.01',
+    wallPbr: 'material.volcanic_tiles.01',
+    props: [
+      { id: 'scenery.space.module_a.01', height: 7.5, radiusScale: 1.55, angles: [-0.72, 0.72], faceCenter: true },
+      { id: 'scenery.space.module_b.01', height: 8.2, radiusScale: 1.65, angles: [-0.24, 0.24], faceCenter: true },
+    ],
+    crowd: null,
+  },
+  beach: {
+    id: 'beach',
+    hdri: 'hdri.valley.01',
+    hdriBackground: true,
+    backgroundBlurriness: 0.03,
+    groundPbr: 'material.sand.01',
+    wallPbr: 'material.planks.01',
+    props: [
+      { id: 'nature.tree.oak.01', height: 8.8, radiusScale: 1.48, angles: [-0.88, -0.45, 0.45, 0.88] },
+      { id: 'nature.rock.volcanic_face.01', height: 14.5, radiusScale: 2.1, angles: [-0.6, 0, 0.6], yOffset: -1.2 },
+    ],
+    crowd: { count: 6, radiusScale: 1.3, height: 1.6, spreadArc: 1.35 },
+  },
+  indoor: {
+    id: 'indoor',
+    hdri: 'hdri.studio.01',
+    hdriBackground: false,
+    backgroundBlurriness: 0.08,
+    groundPbr: 'material.planks.01',
+    wallPbr: 'material.tiles.01',
+    props: [
+      { id: 'scenery.dungeon.banner.01', height: 4.0, radiusScale: 1.35, angles: [-0.65, 0, 0.65], faceCenter: true },
+      { id: 'scenery.dungeon.pillar.01', height: 5.5, radiusScale: 1.42, angles: [-0.95, 0.95] },
+    ],
+    crowd: { count: 6, radiusScale: 1.28, height: 1.55, spreadArc: 1.4 },
+  },
+  arena: {
+    id: 'arena',
+    hdri: 'hdri.day.01',
+    hdriBackground: true,
+    backgroundBlurriness: 0.05,
+    groundPbr: 'material.marble.01',
+    wallPbr: 'material.bricks.01',
+    props: [
+      { id: 'scenery.dungeon.pillar.01', height: 6.5, radiusScale: 1.4, angles: [-0.85, -0.35, 0.35, 0.85] },
+      { id: 'scenery.dungeon.banner.01', height: 4.8, radiusScale: 1.36, angles: [-0.6, 0, 0.6], faceCenter: true },
+      { id: 'nature.tree.oak.01', height: 9.5, radiusScale: 1.85, angles: [-0.92, 0.92] },
+    ],
+    crowd: { count: 10, radiusScale: 1.24, height: 1.65, spreadArc: 1.55 },
+  },
+}
+
+export interface GameDetailedProfile {
+  theme: DetailedThemeId
+  /** 覆寫是否開啟 360° HDRI 背景（例如夜空、問答題板、2D 風格面板遊戲應關閉） */
+  hdriBackground?: boolean
+  /** 覆寫遠景佈景半徑（公尺）；未指定時自動從相機距離推算 */
+  backdropRadius?: number
+  /** 是否跳過擺放遠景 3D 物件（例如純特寫面板／桌面解謎類，避免遮擋） */
+  skipProps?: boolean
+  /** 是否跳過場邊 3D 觀眾 */
+  skipCrowd?: boolean
+}
+
+/**
+ * 295 款遊戲精細版專屬主題與場景配置表（分 6 批每批 50 款逐一審核建立）。
+ */
+export const GAME_DETAILED_PROFILES: Record<string, GameDetailedProfile> = {
+  // ── Batch 1: #001–#050 ──
+  '001-mash-sprint': { theme: 'meadow', backdropRadius: 32 },
+  '002-quick-fishing': { theme: 'beach', backdropRadius: 20 },
+  '003-mining-race': { theme: 'dungeon', hdriBackground: false, backdropRadius: 18 },
+  '004-robo-arm': { theme: 'space', hdriBackground: false, backdropRadius: 16 },
+  '005-hammer-nails': { theme: 'indoor', backdropRadius: 16 },
+  '006-power-generator': { theme: 'space', hdriBackground: false, backdropRadius: 18 },
+  '007-cliff-stop': { theme: 'beach', backdropRadius: 24 },
+  '008-observation-test': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '009-spot-difference': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '010-quick-quiz': { theme: 'arena', hdriBackground: false, backdropRadius: 20 },
+  '011-balloon-pump': { theme: 'arena', backdropRadius: 18 },
+  '012-quick-draw': { theme: 'beach', backdropRadius: 22 },
+  '013-lumber-chop': { theme: 'meadow', backdropRadius: 20 },
+  '014-pancake-flip': { theme: 'indoor', backdropRadius: 15 },
+  '015-rowing-race': { theme: 'beach', backdropRadius: 32 },
+  '016-tower-stack': { theme: 'city', backdropRadius: 22 },
+  '017-red-light': { theme: 'city', backdropRadius: 30 },
+  '018-beat-drummer': { theme: 'arena', hdriBackground: false, backdropRadius: 18 },
+  '019-kitchen-rhythm': { theme: 'indoor', backdropRadius: 16 },
+  '020-copy-clap': { theme: 'arena', backdropRadius: 18 },
+  '021-soda-shake': { theme: 'beach', backdropRadius: 16 },
+  '022-snowball-roll': { theme: 'snow', backdropRadius: 32, skipCrowd: true },
+  '023-stopwatch': { theme: 'arena', hdriBackground: false, skipProps: true },
+  '024-flash-count': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '025-memory-lights': { theme: 'space', hdriBackground: false, skipProps: true },
+  '026-jump-rope': { theme: 'meadow', backdropRadius: 20 },
+  '027-whack-mole': { theme: 'meadow', backdropRadius: 18 },
+  '028-basket-shot': { theme: 'city', backdropRadius: 20 },
+  '029-dart-throw': { theme: 'indoor', hdriBackground: false, skipProps: true },
+  '030-firework': { theme: 'city', hdriBackground: false, backdropRadius: 26 },
+  '031-radish-pull': { theme: 'meadow', backdropRadius: 18 },
+  '032-hot-potato': { theme: 'dungeon', backdropRadius: 18 },
+  '033-dance-copy': { theme: 'arena', hdriBackground: false, backdropRadius: 18 },
+  '034-conductor': { theme: 'indoor', hdriBackground: false, backdropRadius: 18 },
+  '035-hotdog-catch': { theme: 'city', backdropRadius: 18 },
+  '036-sandwich-stack': { theme: 'indoor', backdropRadius: 16 },
+  '037-tilt-maze': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '038-balance-tray': { theme: 'indoor', backdropRadius: 16 },
+  '039-tilt-golf': { theme: 'meadow', backdropRadius: 22 },
+  '040-flashlight-hunt': { theme: 'dungeon', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '041-twist-sort': { theme: 'indoor', backdropRadius: 16 },
+  '042-line-draw': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '043-scratch-card': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '044-fruit-slice': { theme: 'indoor', hdriBackground: false, skipProps: true },
+  '045-jigsaw-rush': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '046-mini-logic': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '047-stroop-color': { theme: 'arena', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '048-math-sprint': { theme: 'arena', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '049-shadow-match': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+  '050-flip-match': { theme: 'indoor', hdriBackground: false, skipProps: true, skipCrowd: true },
+}

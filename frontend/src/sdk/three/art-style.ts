@@ -1,3 +1,5 @@
+import { GAME_DETAILED_PROFILES } from './detailed-themes'
+
 export type ArtStyle = 'classic' | 'detailed'
 export type DetailedAvailability = 'ready' | 'wip'
 
@@ -10,7 +12,7 @@ const STORAGE_KEY = 'wpg_art_style_v1'
 const VALID_STYLES: readonly ArtStyle[] = ['classic', 'detailed']
 
 /**
- * 第一階段已完成「精細模式（Detailed）」正式 3D 美術資產整合之遊戲清單。
+ * 已完成「精細模式（Detailed）」正式 3D 美術資產整合之遊戲清單（含專屬客製化代表作與分批完成審核的遊戲）。
  * 未列於此清單的遊戲會明確標記為「精細版未完成（wip）」，不得以舊版幾何模型冒充精細版。
  */
 export const DETAILED_READY_GAMES = new Set<string>([
@@ -19,6 +21,7 @@ export const DETAILED_READY_GAMES = new Set<string>([
   '129-snowball-arena',
   '067-kart-dash',
   '068-obstacle-run',
+  ...Object.keys(GAME_DETAILED_PROFILES),
 ])
 
 export function getDetailedAvailability(gameId?: string | null): DetailedAvailability {

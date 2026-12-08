@@ -55,3 +55,11 @@ export {
   type CameraMotionState,
 } from './group-camera'
 export { StaticPropLibrary, STATIC_PROPS, fitStaticProp } from './static-props'
+export {
+  DETAILED_THEMES,
+  GAME_DETAILED_PROFILES,
+  type DetailedThemeId,
+  type DetailedThemeConfig,
+  type GameDetailedProfile,
+} from './detailed-themes'
+export { enhanceEngineScene } from './detailed-enhancer'

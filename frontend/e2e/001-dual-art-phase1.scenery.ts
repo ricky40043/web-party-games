@@ -133,6 +133,25 @@ test('Phase 1 representative games: Classic vs Detailed & Dynamic Camera capture
     { gameId: '068-obstacle-run', gamePath: '/src/games/068-obstacle-run/index.ts', players: 4 },
   ]
 
+  const sampleGames = (process.env.SAMPLE_GAMES || '').split(',').map((s) => s.trim()).filter(Boolean)
+  if (sampleGames.length > 0) {
+    for (const gid of sampleGames) {
+      results.push(
+        await runGameCapture(page, {
+          gameId: gid,
+          gamePath: `/src/games/${gid}/index.ts`,
+          artStyle: 'detailed',
+          players: 4,
+          outName: `${gid}-detailed`,
+        }),
+      )
+    }
+    if (CAPTURE_DIR) {
+      fs.writeFileSync(path.join(CAPTURE_DIR, 'capture_metadata.json'), JSON.stringify(results, null, 2))
+    }
+    return
+  }
+
   const onlyGame = process.env.ONLY_GAME || ''
   for (const s of specs) {
     if (onlyGame && s.gameId !== onlyGame) continue

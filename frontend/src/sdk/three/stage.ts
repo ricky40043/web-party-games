@@ -60,6 +60,8 @@ export function createBalloonPost(x: number, z: number, colorOffset = 0): THREE.
 /** 建立可共用的 Low Poly 圓樹 */
 export function createTree(x: number, z: number, scale = 1): THREE.Group {
   const g = new THREE.Group()
+  g.userData.isClassicTree = true
+  g.userData.classicTreeScale = scale
   g.position.set(x, 0, z)
   g.scale.setScalar(scale)
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.38, 2.0, 6), toonMat(0x92400e, 0.85))
@@ -91,6 +93,7 @@ export class PodiumRig {
 
   constructor(origin = new THREE.Vector3(0, 0, 80)) {
     this.origin = origin.clone()
+    this.group.name = 'podium-rig'
     this.group.position.copy(origin)
 
     // 圓形頒獎舞台底座 + 內外雙層發光光環

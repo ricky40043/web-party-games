@@ -27,3 +27,16 @@
 
 > CC BY 4.0 授權全文：https://creativecommons.org/licenses/by/4.0/  
 > CC0 1.0 授權全文：https://creativecommons.org/publicdomain/zero/1.0/
+
+## Full-Platform Detailed Theme Assets (CC0-1.0)
+- `hdri.studio.01` — Poly Haven (`blocky_photo_studio`, CC0-1.0, https://polyhaven.com/a/blocky_photo_studio)
+- `hdri.city.01` — Poly Haven (`blaubeuren_church_square`, CC0-1.0, https://polyhaven.com/a/blaubeuren_church_square)
+- `hdri.valley.01` — Poly Haven (`dam_road`, CC0-1.0, https://polyhaven.com/a/dam_road)
+- `material.metal.01` — ambientCG (`Metal064`, CC0-1.0, https://ambientcg.com/view?id=Metal064)
+- `material.marble.01` — ambientCG (`Marble012`, CC0-1.0, https://ambientcg.com/view?id=Marble012)
+- `material.tiles.01` — ambientCG (`Tiles141`, CC0-1.0, https://ambientcg.com/view?id=Tiles141)
+- `material.sand.01` — ambientCG (`Ground054`, CC0-1.0, https://ambientcg.com/view?id=Ground054)
+- `material.wood.01` — ambientCG (`Wood099`, CC0-1.0, https://ambientcg.com/view?id=Wood099)
+- `scenery.dungeon.{pillar,torch,banner}.01` — Kay Lousberg / KayKit (`KayKit-Dungeon-Remastered-1.0`, CC0-1.0)
+- `scenery.city.{building_a,building_b,lamp}.01` — Kay Lousberg / KayKit (`KayKit-City-Builder-Bits-1.0`, CC0-1.0)
+- `scenery.space.{module_a,module_b}.01` — Kay Lousberg / KayKit (`KayKit-Space-Base-Bits-1.0`, CC0-1.0)

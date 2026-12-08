@@ -80,6 +80,7 @@ export class GameRuntime {
     const random = seededRandom(opts.roundId)
     const players = gameRoster(opts.players,opts.game.gameId)
     players.forEach((p) => this.connected.add(p.id))
+    opts.stage.dataset.gameId = opts.game.gameId
 
     this.ctx = {
       gameId: opts.game.gameId,
