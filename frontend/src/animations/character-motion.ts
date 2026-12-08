@@ -84,6 +84,7 @@ export class CharacterMotion {
     if (meta?.locomotion) this.animator.syncSpeed(groundSpeed, THREE.MathUtils.clamp(animSpeed, 0.6, 2.2) * rate)
     else this.animator.currentAction?.setEffectiveTimeScale(THREE.MathUtils.clamp(animSpeed, 0.6, 1.8) * rate)
     this.animator.mixer.update(Math.max(0, Math.min(0.1, dt)))
+    this.animator.skirt?.apply()
     if (motionQuality.get() === 'enhanced') this.groundFeet(dt)
     else if (this.footBias) { this.sceneRoot.position.y -= this.footBias; this.footBias = 0 }
     return true
