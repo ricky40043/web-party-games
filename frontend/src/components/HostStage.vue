@@ -5,6 +5,13 @@ import { isBetaGame } from '@/catalog'
 import { normalizeTimeScale } from '@/sdk/time-scale'
 import { audioSettings } from '@/sdk/audio'
 import { hostQuality, type QualityMode, type QualitySnapshot } from '@/sdk/three/quality'
+import {
+  hostArtStyle,
+  getDetailedAvailability,
+  getArtStyleLabel,
+  type ArtStyle,
+  type ArtStyleSnapshot,
+} from '@/sdk/three/art-style'
 import { serverClock } from '@/sdk/clock'
 import { inputLatency } from '@/sdk/latency'
 import { GameRuntime } from '@/sdk/runtime'
@@ -36,6 +43,17 @@ const showVolume = ref(false)
 const showQuality = ref(false)
 const qualitySnap = ref<QualitySnapshot>(hostQuality.getSnapshot())
 const unsubQuality = hostQuality.subscribe((s) => { qualitySnap.value = s })
+const artStyleSnap = ref<ArtStyleSnapshot>(hostArtStyle.getSnapshot())
+const unsubArtStyle = hostArtStyle.subscribe((s) => { artStyleSnap.value = s })
+const currentGameId = computed(() => round.value?.gameId ?? '')
+const currentDetailedStatus = computed(() => getDetailedAvailability(currentGameId.value))
+const activeArtPref = computed<ArtStyle>(() => {
+  void artStyleSnap.value
+  return hostArtStyle.resolvePreference(currentGameId.value)
+})
+const setGlobalArtStyle = (style: ArtStyle) => {
+  hostArtStyle.setGlobalStyle(style)
+}
 const qualityOptions: { mode: QualityMode; label: string }[] = [
   { mode: 'auto', label: '自動' },
   { mode: 'low', label: '輕量' },
@@ -188,6 +206,7 @@ onBeforeUnmount(() => {
   offs.forEach((f) => f())
   unsubAudio()
   unsubQuality()
+  unsubArtStyle()
   clearInterval(countdownTimer)
 })
 
@@ -264,10 +283,41 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
             <div
               v-if="showQuality"
               data-testid="quality-menu"
-              class="absolute right-0 top-11 z-40 w-48 rounded-2xl border border-white/15 bg-slate-900/95 p-2 shadow-2xl backdrop-blur-md"
+              class="absolute right-0 top-11 z-40 w-60 rounded-2xl border border-white/15 bg-slate-900/95 p-2.5 shadow-2xl backdrop-blur-md"
             >
               <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
-                <span>畫質設定</span>
+                <span>遊戲美術風格</span>
+                <span
+                  class="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                  :class="currentDetailedStatus === 'ready' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'"
+                >
+                  {{ currentDetailedStatus === 'ready' ? '精細版就緒' : '精細版未完成' }}
+                </span>
+              </div>
+              <div class="mb-2 grid grid-cols-2 gap-1.5">
+                <button
+                  data-testid="art-style-classic"
+                  class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
+                  :class="activeArtPref === 'classic' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                  @click="setGlobalArtStyle('classic')"
+                >
+                  Q 版（Classic）
+                </button>
+                <button
+                  data-testid="art-style-detailed"
+                  class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
+                  :class="activeArtPref === 'detailed' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                  @click="setGlobalArtStyle('detailed')"
+                >
+                  精細版
+                </button>
+              </div>
+              <p class="mb-2 px-1 text-[11px] leading-snug text-white/55">
+                目前預設：{{ getArtStyleLabel(artStyleSnap.globalStyle) }}（於進入遊戲前或下回合生效）
+              </p>
+              <div class="my-1.5 border-t border-white/10" />
+              <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
+                <span>渲染畫質（獨立於風格）</span>
                 <span class="font-mono text-emerald-300">{{ qualitySnap.fps }} FPS</span>
               </div>
               <button

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { catalogById, difficultyLabel } from '@/catalog'
 import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { formatSeconds, normalizeTimeScale, realSeconds } from '@/sdk/time-scale'
+import { hostArtStyle, getDetailedAvailability, type ArtStyle } from '@/sdk/three/art-style'
 import type { ResolvedGame, RosterPlayer } from '@/sdk/types'
 import { defineAsyncComponent } from 'vue'
 import type { RoundView } from '@/stores/room'
@@ -15,6 +16,16 @@ const emit = defineEmits<{ begin: [practice: boolean]; skip: []; 'update:timeSca
 const meta = computed(() => catalogById[props.round.gameId])
 const isStroop = computed(() => props.round.gameId === '047-stroop-color')
 const scale = computed(() => normalizeTimeScale(props.timeScale))
+const artStyleVersion = ref(0)
+const unsubArtStyle = hostArtStyle.subscribe(() => { artStyleVersion.value++ })
+const detailedAvailability = computed(() => getDetailedAvailability(props.round.gameId))
+const selectedArtStyle = computed<ArtStyle>(() => {
+  void artStyleVersion.value
+  return hostArtStyle.resolvePreference(props.round.gameId)
+})
+const pickArtStyle = (style: ArtStyle) => {
+  hostArtStyle.setGameOverride(props.round.gameId, style)
+}
 const duration = computed(() => realSeconds(meta.value?.duration ?? 0, scale.value))
 const durationLabel = computed(() => formatSeconds(duration.value))
 const selectedSeconds = DEFAULT_ANSWER_SECONDS
@@ -22,7 +33,7 @@ function setScale(e: Event) { emit('update:timeScale', normalizeTimeScale(Number
 // 玩法說明動畫：步驟逐條出現
 const shown = ref(0)
 let t: ReturnType<typeof setInterval> | undefined
-onBeforeUnmount(() => clearInterval(t))
+onBeforeUnmount(() => { clearInterval(t); unsubArtStyle() })
 watch(
   () => [props.round.gameId, props.game] as const,
   () => {
@@ -57,9 +68,36 @@ watch(
               <span>{{ s }}</span>
             </li>
           </ol>
-          <div class="mt-3 flex gap-4 text-base text-white/70">
+          <div class="mt-3 flex flex-wrap items-center gap-4 text-base text-white/70">
             <span>難度：{{ meta ? difficultyLabel[meta.difficulty] : '' }}</span>
             <span v-if="round.practiceRun">已試玩 {{ round.practiceRun }} 次</span>
+            <div class="flex items-center gap-1.5 rounded-xl bg-black/30 px-2.5 py-1 text-sm" data-testid="instructions-art-style">
+              <span class="text-white/70">🎨 美術風格：</span>
+              <button
+                type="button"
+                data-testid="instructions-art-classic"
+                class="rounded-lg px-2.5 py-0.5 font-bold transition"
+                :class="selectedArtStyle === 'classic' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/80 hover:bg-white/20'"
+                @click="pickArtStyle('classic')"
+              >
+                Q 版
+              </button>
+              <button
+                type="button"
+                data-testid="instructions-art-detailed"
+                class="rounded-lg px-2.5 py-0.5 font-bold transition"
+                :class="selectedArtStyle === 'detailed' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/80 hover:bg-white/20'"
+                @click="pickArtStyle('detailed')"
+              >
+                精細版
+              </button>
+              <span
+                v-if="detailedAvailability === 'wip'"
+                class="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white/60"
+              >
+                精細版未完成
+              </span>
+            </div>
           </div>
           <div v-if="$slots.practice" class="mt-3 rounded-2xl bg-black/30 p-3" data-testid="practice-result-inline"><slot name="practice" /></div>
           <p v-if="round.abortReason === 'host_reload'" class="mt-3 rounded-xl bg-amber-400/20 px-4 py-2 text-lg">主畫面重新整理過，這一款從頭開始（剛才那回合不計分）</p>

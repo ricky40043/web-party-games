@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('101 dragon: capture real GLB arena and dragon', async ({ page }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   for (const n of [4, 8]) {
-    await page.goto('/e2e/visual-audit-harness.html')
+    await page.goto('/e2e/visual-audit-harness.html?artStyle=detailed')
     await page.waitForFunction(() => Array.isArray((window as any).auditGames))
     await page.evaluate(async count => {
       const runtimePath = '/src/sdk/runtime.ts'
@@ -25,6 +25,11 @@ test('101 dragon: capture real GLB arena and dragon', async ({ page }, info) => 
     await expect(canvas).toHaveAttribute('data-render-engine','webgl',{timeout:30000})
     await expect(canvas).toHaveAttribute('data-dungeon-props','glb',{timeout:30000})
     await expect(canvas).toHaveAttribute('data-dungeon-rubble','glb',{timeout:30000})
+    await expect(canvas).toHaveAttribute('data-dragon-model','glb',{timeout:30000})
+    await expect(canvas).toHaveAttribute('data-dragon-asset','vinish-shadow-dragon',{timeout:30000})
+    await expect(canvas).toHaveAttribute('data-dragon-clips','5',{timeout:30000})
+    await expect(canvas).toHaveAttribute('data-temple-art','glb',{timeout:30000})
+    await expect(canvas).toHaveAttribute('data-dragon-animation','idle',{timeout:30000})
     await page.waitForTimeout(1200)
     await page.locator('#stage').screenshot({path:info.outputPath('101-dragon-raid-'+n+'p.png')})
     await page.evaluate(() => (window as any).dragonCaptureRuntime.destroy())

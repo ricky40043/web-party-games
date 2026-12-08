@@ -24,3 +24,34 @@ export {
   type RankItem,
   type ShowStageRefs,
 } from './stage'
+export {
+  hostArtStyle,
+  ArtStyleManager,
+  DETAILED_READY_GAMES,
+  getDetailedAvailability,
+  getArtStyleLabel,
+  type ArtStyle,
+  type ArtStyleSnapshot,
+  type DetailedAvailability,
+} from './art-style'
+export {
+  AssetManager,
+  ASSET_CATALOG,
+  ASSET_REGISTRY,
+  resolveAssetVariant,
+  type AssetEntry,
+  type AssetVariant,
+  type AssetLoadDiagnostic,
+  type ModelPlacement,
+} from './asset-system'
+export {
+  GroupCameraController,
+  CAMERA_PRESETS,
+  type CameraPresetName,
+  type CameraTarget,
+  type CameraBounds,
+  type GroupCameraConfig,
+  type CameraDiagnostics,
+  type CameraMotionState,
+} from './group-camera'
+export { StaticPropLibrary, STATIC_PROPS, fitStaticProp } from './static-props'

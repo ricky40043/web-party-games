@@ -1,0 +1,433 @@
+[
+  {
+    "id": "material.lava.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Lava004",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/lava_004/map.jpg",
+            "bytes": 1483553,
+            "sha256": "ed619f8b336fb3c4c1dec40e3447ad437a1c06eea0e74d12c5ac4a8f87919eab"
+          },
+          "emissiveMap": {
+            "url": "/game-assets/materials/lava_004/emissiveMap.jpg",
+            "bytes": 1476091,
+            "sha256": "651491faeaf46d9253c37278aac357a2991ce5c583462174b99a8fbd83f7fb04"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/lava_004/normalMap.jpg",
+            "bytes": 1861084,
+            "sha256": "68ffde8869ae7aeaaab5414047fc1018f59f49f0de02800422e0f0dd0459d28e"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/lava_004/roughnessMap.jpg",
+            "bytes": 525775,
+            "sha256": "1994eca3b839a9741aa68443547fb0e2dd0de608d3b99bf6b38365166e987773"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.snow.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Snow014",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/snow_014/map.jpg",
+            "bytes": 724157,
+            "sha256": "7bee1569cac60a74a373a620da31f17ecbd81c24e687bf6520cd9e32d2cbc509"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/snow_014/normalMap.jpg",
+            "bytes": 1672609,
+            "sha256": "c6c80e0a9e540a5ae377f0df19e7a9392ded611bc5eadcde229b1a1ea57671e1"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/snow_014/roughnessMap.jpg",
+            "bytes": 682348,
+            "sha256": "65fa6b9a48bb5d693c26b5fadcde96b434fede1f8d959f70d7fa9c3edbfd1b49"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.grass.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Grass005",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/grass_005/map.jpg",
+            "bytes": 1875015,
+            "sha256": "5fd8edc1a04e2b9b093229dd0ec41f29668dda9fc698f6610b12cdd83b7690cb"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/grass_005/normalMap.jpg",
+            "bytes": 2137845,
+            "sha256": "f89e3a1701511d379a9772774ec6b9d7b7ccf3e944fdcc2b98c09dee4cfd804f"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/grass_005/roughnessMap.jpg",
+            "bytes": 851896,
+            "sha256": "04ca3a66eee6105cac9754ac773ffd4ee63ca2222984554c4c04b0cdca80da26"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.asphalt.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Asphalt033",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/asphalt_033/map.jpg",
+            "bytes": 1229353,
+            "sha256": "126edfd31019dcc0e108ce6966eb0c23f772f130a3abcc3be6daedc590cbb7f8"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/asphalt_033/normalMap.jpg",
+            "bytes": 2213358,
+            "sha256": "34bf3e95a41a3856c291d2cb039dc75e5a72cc9499343248c6c7e9c1a91a9336"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/asphalt_033/roughnessMap.jpg",
+            "bytes": 715145,
+            "sha256": "ab1dee12de196e7f1462fd01ebb629e0ae68af9de08c26d38abd2d11dfe2022a"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.bricks.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Bricks113A",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/bricks_113a/map.jpg",
+            "bytes": 1101164,
+            "sha256": "3dc1e3fad693c5b3b052da99ecd642bcde988ff9bba24a78987905c0e0785ab7"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/bricks_113a/normalMap.jpg",
+            "bytes": 1603238,
+            "sha256": "362150e48d1000d2fd749717a75667cb6a3eed6df12dbfa39222b31121cabbe8"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/bricks_113a/roughnessMap.jpg",
+            "bytes": 680635,
+            "sha256": "fbae455fe87c581e04e9f6107638ad6707f4ee8c0b84bd920c034aaca07622bf"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.planks.01",
+    "category": "material",
+    "author": "ambientCG",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://ambientcg.com/view?id=Planks040",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "map": {
+            "url": "/game-assets/materials/planks_040/map.jpg",
+            "bytes": 1303850,
+            "sha256": "cc104143de2223bb647ef80011ba1ef4d818624c85279794887d3e0aa3e898e5"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/planks_040/normalMap.jpg",
+            "bytes": 1556856,
+            "sha256": "b771c9c7eca2e48504a9f642bcc7dbbcf3097f4fefdb56df2df60fea35806667"
+          },
+          "roughnessMap": {
+            "url": "/game-assets/materials/planks_040/roughnessMap.jpg",
+            "bytes": 541883,
+            "sha256": "8895c66670382675fd59e302db0a54795ac87ce050cd3905d5b2c5bcad9fbf34"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.volcanic_tiles.01",
+    "category": "material",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/volcanic_rock_tiles",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "roughnessMap": {
+            "url": "/game-assets/materials/volcanic_rock_tiles/roughnessMap.jpg",
+            "bytes": 2669395,
+            "sha256": "7ac68087bbf4e471aca55e351dfadcc1f0dfef6cde6274437af9c0a3c229ef05"
+          },
+          "map": {
+            "url": "/game-assets/materials/volcanic_rock_tiles/map.jpg",
+            "bytes": 3088952,
+            "sha256": "947ae421c776517c7356565f2de05b6fe6f662bd5e2a331388b11e6943b97fb4"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/volcanic_rock_tiles/normalMap.jpg",
+            "bytes": 4350260,
+            "sha256": "52f5f0f19edb6f3fb6d64ded415407a89ae408c96e76d11e8362f11f312e82d8"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "material.ruins_wall.01",
+    "category": "material",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/rabdentse_ruins_wall",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "pbr",
+        "maps": {
+          "roughnessMap": {
+            "url": "/game-assets/materials/rabdentse_ruins_wall/roughnessMap.jpg",
+            "bytes": 2978836,
+            "sha256": "99c4abf935a874fb16c436e17b5148fa762d9a58041954e11603c88da3c5bb6f"
+          },
+          "map": {
+            "url": "/game-assets/materials/rabdentse_ruins_wall/map.jpg",
+            "bytes": 3333733,
+            "sha256": "47d03e4fef1ac5c57a35cadfdf1c4ce00a09c000c9dfca6d9ae90c7cadcb17d0"
+          },
+          "normalMap": {
+            "url": "/game-assets/materials/rabdentse_ruins_wall/normalMap.jpg",
+            "bytes": 5195187,
+            "sha256": "b13aead3e6c3d4e7e4ddc53d353139310dd60496a92e646b311553adfda6f5c8"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "hdri.dusk.01",
+    "category": "environment",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/aarfontein_dusk",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "hdri",
+        "url": "/game-assets/hdri/aarfontein_dusk_1k.hdr",
+        "bytes": 1597055,
+        "sha256": "934313b7ab01271542d51c6ed501d43f2c7b6f342e5e84dc5fbfb7b017b5a519"
+      }
+    }
+  },
+  {
+    "id": "hdri.snow.01",
+    "category": "environment",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/bergen",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "hdri",
+        "url": "/game-assets/hdri/bergen_1k.hdr",
+        "bytes": 1706235,
+        "sha256": "22adc7277cae7e0972fc51da68993e647f67c562fa45a89fb0f9e8283c926420"
+      }
+    }
+  },
+  {
+    "id": "hdri.day.01",
+    "category": "environment",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/aarfontein_pan",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "hdri",
+        "url": "/game-assets/hdri/aarfontein_pan_1k.hdr",
+        "bytes": 1530066,
+        "sha256": "e82a92e5f1f4b93ced677f190aae4784d57032d956bc7e4605997215bcc038e7"
+      }
+    }
+  },
+  {
+    "id": "boss.golem.01",
+    "category": "boss",
+    "author": "Phons",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/drugdor-the-golem-animated-19c1855bdb2c4cdc89da2cfb64da48cf",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/boss/golem.glb",
+        "bytes": 1558332,
+        "sha256": "69b083131392b36f160eae20f7623b4599549c800c7ff72a2e287eea5d0b655e"
+      }
+    }
+  },
+  {
+    "id": "vehicle.kart.01",
+    "category": "vehicle",
+    "author": "Jungle Jim",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/modular-go-kart-35ed6acb",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/vehicles/go_kart.glb",
+        "bytes": 6842288,
+        "sha256": "b637d9689ec726ee894f26b33d00a9cab74b091cae97e8a00e0a1e8414dd1ea9"
+      }
+    }
+  },
+  {
+    "id": "nature.tree.oak.01",
+    "category": "nature",
+    "author": "DJMaesen",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/oak-trees-d841c3bc",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/nature/oak_trees.glb",
+        "bytes": 9347356,
+        "sha256": "6db83156173bdadf79a1f4275ed9a607dc9bc23ceffb6ce609a80f6db909be67"
+      }
+    }
+  },
+  {
+    "id": "prop.bomb.01",
+    "category": "prop",
+    "author": "AnshiNoWara NG+",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/round-bomb-87008015",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/props/bomb.glb",
+        "bytes": 2104324,
+        "sha256": "d2472fa37fecb4ed296b1d5f490f5e9bf2f66024fa72af29f3116c6bec9741c9"
+      }
+    }
+  },
+  {
+    "id": "nature.rock.volcanic_face.01",
+    "category": "nature",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/rock_face_01",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/nature/rock_face_01/rock_face_01_2k.gltf",
+        "bytes": 2793,
+        "sha256": "5ab7fa969b57de507db72627d41f1b901e11ae406e52024b1c267c7c1caad40a"
+      }
+    }
+  },
+  {
+    "id": "boss.dragon.shadow.01",
+    "category": "boss",
+    "author": "Vinish.Dev (User-provided original)",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://vinish.dev/free-3d-models/dragons",
+    "variants": {
+      "classic": {
+        "type": "procedural",
+        "factory": "legacyDragon"
+      },
+      "detailed": {
+        "type": "split-glb",
+        "parts": [
+          "/game-assets/shadow-dragon/part-0.bin",
+          "/game-assets/shadow-dragon/part-1.bin",
+          "/game-assets/shadow-dragon/part-2.bin",
+          "/game-assets/shadow-dragon/part-3.bin",
+          "/game-assets/shadow-dragon/part-4.bin",
+          "/game-assets/shadow-dragon/part-5.bin",
+          "/game-assets/shadow-dragon/part-6.bin"
+        ],
+        "expectedSha256": "d07a7f1cb81e7bc0a3093ebb7b6f380225565151bcce502c21ccbc87bcefb321"
+      }
+    }
+  }
+]

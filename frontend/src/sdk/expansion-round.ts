@@ -26,6 +26,9 @@ export abstract class ExpansionRound implements MiniGame {
   protected chars = new Map<string,three.PartyCharacter>()
   protected podium!: three.PodiumRig
   protected particles!: three.ParticleSystem
+  protected artStyle: three.ArtStyle = 'classic'
+  protected assets?: three.AssetManager
+  protected groupCamera?: three.GroupCameraController
   protected now=0
   protected started=false
   protected paused=false
@@ -57,6 +60,7 @@ export abstract class ExpansionRound implements MiniGame {
   protected disconnect(_id:string):void {}
   protected reconnect(_id:string):void {}
   protected extraHud(_g:CanvasRenderingContext2D):void {}
+  protected cameraTargets():three.CameraTarget[]|null {return null}
   protected character(id:string,parent:THREE.Object3D=this.field,x=0,y=0,z=0) {
     const i=this.ctx.players.findIndex(p=>p.id===id)
     const c=new three.PartyCharacter(this.ctx.players[i],i)
@@ -98,9 +102,20 @@ export abstract class ExpansionRound implements MiniGame {
       this.engine.resize()
     }
     this.engine.scene.add(this.field)
+    this.artStyle=three.hostArtStyle.resolveEffective(this.ctx.gameId)
+    this.assets=new three.AssetManager(this.artStyle)
+    this.field.add(this.assets.root)
+    this.engine.canvas.dataset.artStyle=this.artStyle
     this.particles=new three.ParticleSystem();this.engine.scene.add(this.particles.group)
     this.podium=new three.PodiumRig();this.engine.scene.add(this.podium.group)
     this.setup()
+    const initTargets=this.groupCamera?this.cameraTargets():null
+    if(this.groupCamera&&initTargets&&initTargets.length){
+      const d=this.groupCamera.update(this.engine.camera,initTargets,0.016,{snap:true})
+      this.camPos.set(...d.cameraPosition);this.camLook.set(...d.lookAtTarget)
+      this.engine.canvas.dataset.cameraDistance=String(d.distance)
+      this.engine.canvas.dataset.cameraState=d.state
+    }
     if(this.polishedVisuals){
       enableVisualShadows(this.field)
       if(world){
@@ -135,6 +150,16 @@ export abstract class ExpansionRound implements MiniGame {
     this.ctx.requestFrame(frame)
   }
   private updateVisuals(dt:number,t:number){
+    if(this.groupCamera){
+      const targets=this.cameraTargets()
+      if(targets&&targets.length){
+        const diag=this.groupCamera.update(this.engine.camera,targets,dt)
+        this.engine.canvas.dataset.cameraDistance=String(diag.distance)
+        this.engine.canvas.dataset.cameraState=diag.state
+      }
+      this.backdrop?.update(t)
+      return
+    }
     if(!this.polishedVisuals)return
     this.framing.update(this.engine.camera,this.field,dt);this.backdrop?.update(t)
   }
@@ -241,5 +266,5 @@ export abstract class ExpansionRound implements MiniGame {
   onPlayerDisconnected(id:string){this.disconnect(id)}
   onPlayerReconnected(id:string){if(this.result)this.prompt(id,'回合結束',undefined,true);else this.reconnect(id)}
   getResult(){return this.result&&this.endedAt!==null&&this.now-this.endedAt>=3.5?this.result:null}
-  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.particles?.dispose();this.engine?.dispose()}
+  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
 }

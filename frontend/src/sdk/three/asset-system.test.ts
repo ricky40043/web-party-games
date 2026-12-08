@@ -1,0 +1,52 @@
+import fs from 'fs'
+import path from 'path'
+import crypto from 'crypto'
+import { describe, expect, it } from 'vitest'
+import { ASSET_CATALOG, ASSET_REGISTRY, resolveAssetVariant } from './asset-system'
+
+const PUBLIC_ROOT = path.resolve(__dirname, '../../../public')
+const ALLOWED_LICENSES = new Set(['CC0-1.0', 'CC-BY-4.0'])
+
+describe('AssetRegistry integrity & license compliance', () => {
+  it('has unique IDs, valid licenses, and real files matching recorded SHA256 & bytes', () => {
+    expect(ASSET_CATALOG.length).toBeGreaterThanOrEqual(15)
+    expect(ASSET_REGISTRY.size).toBe(ASSET_CATALOG.length)
+
+    for (const entry of ASSET_CATALOG) {
+      expect(entry.id).toBeTruthy()
+      expect(entry.author).toBeTruthy()
+      expect(entry.sourceUrl).toMatch(/^https:\/\//)
+      expect(ALLOWED_LICENSES.has(entry.license)).toBe(true)
+
+      const detailed = resolveAssetVariant(entry.id, 'detailed')
+      expect(detailed).not.toBeNull()
+
+      if (detailed?.type === 'glb' || detailed?.type === 'hdri') {
+        expect(detailed.url).toBeTruthy()
+        const abs = path.join(PUBLIC_ROOT, detailed.url!.replace(/^\//, ''))
+        expect(fs.existsSync(abs), `Missing file for ${entry.id}: ${abs}`).toBe(true)
+        const buf = fs.readFileSync(abs)
+        expect(buf.length).toBe(detailed.bytes)
+        const sha = crypto.createHash('sha256').update(buf).digest('hex')
+        expect(sha).toBe(detailed.sha256)
+      } else if (detailed?.type === 'pbr' && detailed.maps) {
+        expect(Object.keys(detailed.maps).length).toBeGreaterThanOrEqual(1)
+        for (const mapRef of Object.values(detailed.maps)) {
+          if (!mapRef) continue
+          const abs = path.join(PUBLIC_ROOT, mapRef.url.replace(/^\//, ''))
+          expect(fs.existsSync(abs), `Missing PBR texture for ${entry.id}: ${abs}`).toBe(true)
+          const buf = fs.readFileSync(abs)
+          expect(buf.length).toBe(mapRef.bytes)
+          const sha = crypto.createHash('sha256').update(buf).digest('hex')
+          expect(sha).toBe(mapRef.sha256)
+        }
+      } else if (detailed?.type === 'split-glb') {
+        expect(detailed.parts?.length).toBeGreaterThan(0)
+        for (const partUrl of detailed.parts ?? []) {
+          const abs = path.join(PUBLIC_ROOT, partUrl.replace(/^\//, ''))
+          expect(fs.existsSync(abs), `Missing split part for ${entry.id}: ${abs}`).toBe(true)
+        }
+      }
+    }
+  })
+})
