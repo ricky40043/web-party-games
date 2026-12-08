@@ -34,7 +34,7 @@ test('motion showcase recording', async ({ browser }) => {
       await p.getByTestId('join-character-search').fill(id)
       await p.getByTestId('join-character-' + id).click()
       await p.getByTestId('confirm-character').click()
-      await expect(p.getByTestId('ready')).toBeVisible()
+      await expect(p.getByTestId('ready')).toBeVisible({ timeout: 60_000 })
       players.push(p)
       await host.waitForTimeout(2500) // let each portal arrival play on camera
     }
@@ -63,6 +63,8 @@ test('motion showcase recording', async ({ browser }) => {
     for (const id of games) { await host.getByTestId(`pick-${id}`).scrollIntoViewIfNeeded(); await host.getByTestId(`pick-${id}`).click() }
     await host.getByTestId('gallery-done').click()
     await allReady({ host, players, roomId, contexts })
+    await expect(host.getByTestId('start-match')).toBeEnabled()
+    await host.getByTestId('start-match').click()
     for (const [gi, gameId] of games.entries()) {
       const bot = (await import(`./bots/${gameId}.ts`)).default as Bot
       await expect(host.getByTestId('instructions')).toBeVisible({ timeout: 60_000 })
