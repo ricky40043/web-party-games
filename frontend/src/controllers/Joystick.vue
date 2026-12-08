@@ -52,15 +52,21 @@ function action(e: PointerEvent) {
   props.sender?.discrete('press', { id: 'a' })
   vibrate(10)
 }
+function secondaryAction(e: PointerEvent) {
+  e.preventDefault()
+  if (props.disabled || props.state.locked) return
+  props.sender?.discrete('press', { id: 'b' })
+  vibrate(10)
+}
 onBeforeUnmount(() => props.sender?.continuous(props.inputType, { x: 0, y: 0 }))
 </script>
 
 <template>
-  <div class="pad-surface flex h-full w-full items-center justify-around gap-4 p-4" :class="config.actionButton ? 'flex-row' : 'flex-col'">
+  <div class="pad-surface flex h-full w-full items-center justify-around gap-4 p-4" :class="config.actionButton || config.secondaryActionButton ? 'flex-row' : 'flex-col'">
     <div
       ref="base"
       data-testid="joystick"
-      class="pad-surface relative aspect-square w-[min(70vw,48vh)] rounded-full border-4 border-white/40 bg-white/10"
+      class="pad-surface relative aspect-square w-[min(56vw,44vh)] rounded-full border-4 border-white/40 bg-white/10"
       @pointerdown="down"
       @pointermove="move"
       @pointerup="up"
@@ -71,13 +77,26 @@ onBeforeUnmount(() => props.sender?.continuous(props.inputType, { x: 0, y: 0 }))
         :style="{ transform: `translate(calc(-50% + ${knob.x * 100}%), calc(-50% + ${knob.y * 100}%))` }"
       />
     </div>
-    <button
-      v-if="config.actionButton"
-      data-testid="btn-action"
-      class="pad-surface aspect-square w-28 rounded-full border-4 border-white/70 bg-rose-500 text-xl font-black active:scale-90"
-      @pointerdown="action"
+    <div
+      v-if="config.actionButton || config.secondaryActionButton"
+      class="pad-surface flex flex-col items-center justify-center gap-4 sm:flex-row"
     >
-      {{ config.actionButton }}
-    </button>
+      <button
+        v-if="config.actionButton"
+        data-testid="btn-action"
+        class="pad-surface flex aspect-square w-28 flex-col items-center justify-center whitespace-pre-line rounded-full border-4 border-white/75 bg-gradient-to-b from-rose-400 to-rose-600 text-lg font-black leading-tight text-white shadow-lg active:scale-90"
+        @pointerdown="action"
+      >
+        {{ config.actionButton }}
+      </button>
+      <button
+        v-if="config.secondaryActionButton"
+        data-testid="btn-secondary-action"
+        class="pad-surface flex aspect-square w-28 flex-col items-center justify-center whitespace-pre-line rounded-full border-4 border-white/75 bg-gradient-to-b from-sky-400 to-blue-600 text-lg font-black leading-tight text-white shadow-lg active:scale-90"
+        @pointerdown="secondaryAction"
+      >
+        {{ config.secondaryActionButton }}
+      </button>
+    </div>
   </div>
 </template>

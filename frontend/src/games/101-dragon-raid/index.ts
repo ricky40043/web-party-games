@@ -17,14 +17,19 @@ class DragonRaid implements MiniGame {
     this.scene=new DragonScene(this.ctx)
     this.c=this.ctx.createCanvas();this.c.canvas.style.pointerEvents='none'
   }
-  start(){this.started=true;this.ctx.sendToPlayers({prompt:'搖桿走位，面向弱點再攻擊',locked:false})}
+  start(){this.started=true;this.ctx.sendToPlayers({prompt:'搖桿走位，按 ⚔️ 攻擊弱點、按 🛡️ 防禦噴火',locked:false})}
   onPlayerInput(input:PlayerInput){
     if(!this.started||this.over)return
     if(input.inputType==='axis'){this.logic.setStick(input.playerId,Number(input.inputData?.x),Number(input.inputData?.y));return}
-    if(input.inputType!=='press'||input.inputData?.id!=='a')return
+    if(input.inputType!=='press')return
+    const btnId=input.inputData?.id
     const h=this.logic.heroes.get(input.playerId);if(!h)return
-    const f=this.logic.warningAt(this.now)
-    if(f&&inFire(h,f)&&!this.logic.target(h)){if(this.logic.shield(input.playerId,this.now))this.ctx.audio.beep(660,0.08);return}
+    if(btnId==='b'){
+      if(this.logic.shield(input.playerId,this.now))this.ctx.audio.beep(660,0.08)
+      else this.ctx.audio.beep(260,0.06,'triangle',0.08)
+      return
+    }
+    if(btnId!=='a')return
     const result=this.logic.attack(input.playerId,this.now)
     if(result.kind==='hit'){
       this.hitFlash=this.now
@@ -57,7 +62,7 @@ class DragonRaid implements MiniGame {
       const q=this.logic.nearest(h,lit)
       const dx=q.x-h.x,dz=q.z-h.z
       const dir=Math.abs(dx)>Math.abs(dz)?(dx>0?'右':'左'):(dz>0?'下':'上')
-      const prompt=this.logic.isStunned(id,this.now)?'被火擊中，稍候恢復':f&&inFire(h,f)?(this.logic.hasShield(id,f)?'已防禦，可撤出火區':'危險！跑出紅區；無目標時按鍵防禦'):this.logic.target(h)?'範圍內！攻擊 '+PART_NAME[this.logic.target(h)!.part]:'往'+dir+'靠近 '+PART_NAME[lit]+'，面向弱點'
+      const prompt=this.logic.isStunned(id,this.now)?'被火擊中，稍候恢復':f&&inFire(h,f)?(this.logic.hasShield(id,f)?'🛡️ 已舉盾防禦！可撤出火區':'🔥 噴火預警！按 🛡️ 防禦或跑出紅區'):this.logic.target(h)?'⚔️ 範圍內！按 ⚔️ 攻擊 '+PART_NAME[this.logic.target(h)!.part]:'往'+dir+'靠近 '+PART_NAME[lit]+'，按 ⚔️ 攻擊'
       const state={prompt,score:'傷害 '+Math.round(h.damage),locked:false}
       const key=JSON.stringify(state);if(this.sent.get(id)!==key){this.sent.set(id,key);this.ctx.sendToPlayers(state,[id])}
     }
@@ -96,6 +101,6 @@ class DragonRaid implements MiniGame {
 }
 export default defineGame({
   gameId:'101-dragon-raid',thumbnail:'🐉',
-  instructions:['搖桿走到巨龍頭、翼、尾的地面圓圈，面向弱點按攻擊。','亮起的弱點傷害三倍；遠距或背向不命中，不需連打。','紅色地面是噴火區，跑出即可躲避；無攻擊目標時按鍵可防禦。','合作討伐，成功全員加 '+DEFEAT_BONUS+' 分。'],
-  controller:{type:'joystick',actionButton:'攻擊／防禦'},scoring:{unit:'傷害'},create:ctx=>new DragonRaid(ctx)
+  instructions:['搖桿走到巨龍頭、翼、尾的地面圓圈，按 ⚔️ 攻擊（翅膀與遠處自動射光箭）。','亮起的弱點傷害三倍；不需連打，抓準節奏輸出。','紅色地面是噴火區，跑出或直接按 🛡️ 舉盾防禦即可擋下！','合作討伐，成功全員加 '+DEFEAT_BONUS+' 分。'],
+  controller:{type:'joystick',actionButton:'⚔️\n攻擊',secondaryActionButton:'🛡️\n防禦'},scoring:{unit:'傷害'},create:ctx=>new DragonRaid(ctx)
 })

@@ -78,8 +78,10 @@ export interface ControllerConfig {
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
   swingDirection?: 'down' | 'up' | 'any'
-  /** joystick：是否顯示動作鍵 */
+  /** joystick：是否顯示主要動作鍵（送出 press id:'a'） */
   actionButton?: string
+  /** joystick：是否顯示次要獨立動作鍵（送出 press id:'b'，例如獨立防禦盾牌鍵） */
+  secondaryActionButton?: string
   /** 揮動類遊戲顯示安全提示 */
   safetyNotice?: boolean
 }
