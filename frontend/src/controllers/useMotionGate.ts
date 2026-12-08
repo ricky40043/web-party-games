@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { motionSupport, requestMotionPermission, subscribeMotion, type MotionSample } from './motion'
 
 /**
@@ -57,6 +57,13 @@ export function useMotionGate(onSample: (s: MotionSample) => void, onOrientation
     fallback.value = on
     if (on) stop()
   }
+
+  onMounted(() => {
+    // 若在加入派對時已預先授權（或 Android 免彈窗），進入體感遊戲即自動啟用，不再重複詢問
+    if (motionSupport() === 'ok') {
+      void enable()
+    }
+  })
 
   onBeforeUnmount(stop)
   return { support, fallback, active, message, enable, stop, useFallback }

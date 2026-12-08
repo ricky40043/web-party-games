@@ -10,6 +10,13 @@ describe('101 arena raid',()=>{
   h.fz=-1;expect(g.attack('0',3)).toMatchObject({kind:'hit',glow:true});expect(g.hp).toBeLessThan(hp)
   expect(g.attack('0',3+MIN_GAP/2).kind).toBe('ignored')
  })
+ it('hits wing weak point with ranged arrow when standing inside wing ring facing the dragon',()=>{
+  const g=make(),h=g.heroes.get('0')!,wing=WEAK_POINTS.find(w=>w.part==='wing'&&w.x>0)!
+  // 站在右側翅膀圈內（略偏圓心內側）並朝向左側巨龍本體看
+  h.x=wing.x-0.9;h.z=wing.z;h.fx=-1;h.fz=0
+  const res=g.attack('0',1)
+  expect(res).toMatchObject({kind:'hit',part:'wing',ranged:true})
+ })
  it('continuous movement and release, facing persists',()=>{
   const g=make(),h=g.heroes.get('0')!;g.setStick('0',0,1)
   for(let i=0;i<5;i++)g.move(.1,1+i*.1)

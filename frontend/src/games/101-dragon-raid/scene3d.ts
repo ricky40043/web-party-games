@@ -78,6 +78,7 @@ export class DragonScene {
   private markers = WEAK_POINTS.map((q) => ({ q, m: ring(RANGE, 0x88aeb4, q.x, q.z) }))
   private danger: THREE.Mesh[] = []
   private flames: THREE.Mesh[] = []
+  private arrows: { group: THREE.Group; from: THREE.Vector3; to: THREE.Vector3; age: number; duration: number }[] = []
   private cameraSnapped = false
 
   constructor(ctx: GameContext) {
@@ -373,6 +374,26 @@ export class DragonScene {
     })
   }
 
+  /** 圈內遠距或攻擊翅膀時，從英雄位置射出金色發光箭矢飛向巨龍弱點 */
+  spawnArrow(fromX: number, fromZ: number, toX: number, toY: number, toZ: number, glow: boolean) {
+    if (this.disposed) return
+    const group = new THREE.Group()
+    const shaftMat = mat(glow ? 0xffe066 : 0x7ef9ff, 0.2, 0.4, glow ? 0xffa600 : 0x38bdf8, 1.4)
+    const tipMat = mat(0xffffff, 0.15, 0.6, glow ? 0xffd23f : 0x7ef9ff, 1.8)
+    const shaft = mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.35, 6), shaftMat, 0, 0, 0)
+    shaft.rotation.x = Math.PI / 2
+    const tip = mesh(new THREE.ConeGeometry(0.14, 0.36, 6), tipMat, 0, 0, 0.78)
+    tip.rotation.x = Math.PI / 2
+    const fletch = mesh(new THREE.BoxGeometry(0.32, 0.04, 0.28), tipMat, 0, 0, -0.58)
+    group.add(shaft, tip, fletch)
+    const from = new THREE.Vector3(fromX, 1.25, fromZ)
+    const to = new THREE.Vector3(toX, toY, toZ)
+    group.position.copy(from)
+    group.lookAt(to)
+    this.engine.scene.add(group)
+    this.arrows.push({ group, from, to, age: 0, duration: 0.28 })
+  }
+
   update(dt: number, now: number, logic: DragonLogic, over: boolean, hitFlash: number) {
     const f = over ? null : logic.warningAt(now)
     const b = over ? null : logic.breathingAt(now)
@@ -425,6 +446,21 @@ export class DragonScene {
       ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
       ch.update(dt)
       camTargets.push({ id, x: h.x, y: 0, z: h.z, height: 1.9, radius: 1.0, active: true })
+    }
+    for (let i = this.arrows.length - 1; i >= 0; i--) {
+      const a = this.arrows[i]
+      a.age += dt
+      const t = Math.min(1, a.age / a.duration)
+      a.group.position.lerpVectors(a.from, a.to, t)
+      a.group.position.y += Math.sin(t * Math.PI) * 1.15
+      const nextT = Math.min(1, t + 0.08)
+      const look = new THREE.Vector3().lerpVectors(a.from, a.to, nextT)
+      look.y += Math.sin(nextT * Math.PI) * 1.15
+      a.group.lookAt(look)
+      if (t >= 1) {
+        a.group.removeFromParent()
+        this.arrows.splice(i, 1)
+      }
     }
     const camDiag = this.groupCamera.update(this.engine.camera, camTargets, dt, { snap: !this.cameraSnapped })
     this.cameraSnapped = true

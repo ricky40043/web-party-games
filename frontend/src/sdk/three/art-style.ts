@@ -50,7 +50,7 @@ type Listener = (snap: ArtStyleSnapshot) => void
  * - 切換不會強制綁定畫質，可自由組合：Q 版 + 高畫質、精細版 + 低畫質等。
  */
 export class ArtStyleManager {
-  private globalStyle: ArtStyle = 'classic'
+  private globalStyle: ArtStyle = 'detailed'
   private overrides: Record<string, ArtStyle> = {}
   private listeners = new Set<Listener>()
 
@@ -149,7 +149,7 @@ export class ArtStyleManager {
   }
 
   reset() {
-    this.globalStyle = 'classic'
+    this.globalStyle = 'detailed'
     this.overrides = {}
     this.persist()
     this.notify()

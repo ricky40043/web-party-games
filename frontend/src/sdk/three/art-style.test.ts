@@ -11,14 +11,15 @@ describe('ArtStyleManager', () => {
     localStorage.clear()
   })
 
-  it('defaults to classic and persists global style + per-game override', () => {
+  it('defaults to detailed and persists global style + per-game override', () => {
     const mgr = new ArtStyleManager('test_art_style')
-    expect(mgr.currentGlobalStyle).toBe('classic')
+    expect(mgr.currentGlobalStyle).toBe('detailed')
+    expect(mgr.resolveEffective('101-dragon-raid')).toBe('detailed')
+
+    mgr.setGlobalStyle('classic')
     expect(mgr.resolveEffective('101-dragon-raid')).toBe('classic')
 
     mgr.setGlobalStyle('detailed')
-    expect(mgr.resolveEffective('101-dragon-raid')).toBe('detailed')
-
     mgr.setGameOverride('101-dragon-raid', 'classic')
     expect(mgr.resolveEffective('101-dragon-raid')).toBe('classic')
     expect(mgr.resolveEffective('114-returning-disc')).toBe('detailed')

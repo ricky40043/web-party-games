@@ -26,7 +26,16 @@ class DragonRaid implements MiniGame {
     const f=this.logic.warningAt(this.now)
     if(f&&inFire(h,f)&&!this.logic.target(h)){if(this.logic.shield(input.playerId,this.now))this.ctx.audio.beep(660,0.08);return}
     const result=this.logic.attack(input.playerId,this.now)
-    if(result.kind==='hit'){this.hitFlash=this.now;this.ctx.audio.hit();if(result.killed)this.ctx.audio.success()}
+    if(result.kind==='hit'){
+      this.hitFlash=this.now
+      if(result.ranged){
+        const ty=result.part==='wing'?2.8:result.part==='head'?3.1:1.8
+        this.scene?.spawnArrow(h.x,h.z,result.targetX*0.55,ty,result.targetZ*0.55,result.glow)
+        this.ctx.audio.whoosh()
+      }
+      this.ctx.audio.hit()
+      if(result.killed)this.ctx.audio.success()
+    }
     else if(result.kind==='miss')this.ctx.audio.beep(180,0.08,'triangle',0.1)
   }
   update(dt:number,now:number){
@@ -68,14 +77,13 @@ class DragonRaid implements MiniGame {
       for(const q of WEAK_POINTS){g.strokeStyle=q.part===lit?'#ffe36a':'#91b3b8';g.lineWidth=4;g.beginPath();g.arc(x(q.x),z(q.z),2.4*38,0,Math.PI*2);g.stroke();draw.text(g,PART_NAME[q.part],x(q.x),z(q.z),26,'#fff')}
       for(const [id,h] of this.logic.heroes){const p=this.ctx.player(id);if(!p)continue;g.fillStyle=p.hex;g.beginPath();g.arc(x(h.x),z(h.z),16,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.beginPath();g.moveTo(x(h.x),z(h.z));g.lineTo(x(h.x+h.fx*.65),z(h.z+h.fz*.65));g.stroke();draw.text(g,p.name,x(h.x),z(h.z)-26,20,'#fff')}
     }
-    draw.text(g,'巨龍討伐 · 灰燼神殿',40,45,36,'#fff','left')
-    if(this.scene?.engine.canvas.dataset.dragonAsset==='vinish-shadow-dragon')draw.text(g,'Shadow Dragon · vinish.dev · CC BY 4.0',40,79,18,'#b8acbd','left')
     draw.timerBar(g,this.ctx.duration-this.now,this.ctx.duration)
-    draw.roundRect(g,1260,24,620,42,20,'#19252d')
-    draw.roundRect(g,1264,28,Math.max(0,612*this.logic.hp/this.logic.maxHp),34,16,'#d85d39')
-    draw.text(g,Math.ceil(this.logic.hp)+' / '+this.logic.maxHp,1570,45,26,'#fff')
-    draw.roundRect(g,590,104,740,58,22,'rgba(15,24,30,.85)')
-    draw.text(g,f?'噴火預警！撤出紅區 '+Math.max(0,f.warnAt+FIRE_WARN-this.now).toFixed(1)+'s':'弱點：'+PART_NAME[lit]+' ×3 · '+(GLOW_PERIOD-this.now%GLOW_PERIOD).toFixed(1)+'s',960,132,32,f?'#ff8760':'#ffe36a')
+    draw.roundRect(g,600,82,720,38,18,'rgba(25,37,45,.9)')
+    draw.roundRect(g,604,86,Math.max(0,712*this.logic.hp/this.logic.maxHp),30,14,'#d85d39')
+    draw.text(g,'🐉 巨龍 HP  '+Math.ceil(this.logic.hp)+' / '+this.logic.maxHp,960,101,23,'#fff')
+    draw.roundRect(g,620,128,680,48,20,'rgba(15,24,30,.85)')
+    draw.text(g,f?'噴火預警！撤出紅區 '+Math.max(0,f.warnAt+FIRE_WARN-this.now).toFixed(1)+'s':'弱點：'+PART_NAME[lit]+' ×3 · '+(GLOW_PERIOD-this.now%GLOW_PERIOD).toFixed(1)+'s',960,152,27,f?'#ff8760':'#ffe36a')
+    if(this.scene?.engine.canvas.dataset.dragonAsset==='vinish-shadow-dragon')draw.text(g,'Shadow Dragon · vinish.dev · CC BY 4.0',40,968,16,'#b8acbd','left')
     const n=this.ctx.players.length
     this.ctx.players.forEach((p,i)=>{const h=this.logic.heroes.get(p.id)!;const w=1840/n,x=40+w*(i+.5);draw.roundRect(g,x-w/2+5,990,w-10,64,12,'rgba(15,24,30,.85)');draw.text(g,p.name+' · '+Math.round(h.damage),x,1022,Math.min(30,w/8),p.hex)})
     if(this.over)draw.text(g,this.logic.hp===0?'討伐成功！':'時間到',960,230,60,'#ffe36a')

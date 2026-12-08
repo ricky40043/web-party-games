@@ -5,7 +5,8 @@ export const PART_NAME: Record<Part,string> = {head:'頭',wing:'翅膀',tail:'�
 export const FIRE_DIRS = ['左側','正面','右側'] as const
 export const ARENA = 10
 export const SPEED = 5.5
-export const RANGE = 2.4
+export const RANGE = 2.7
+export const RANGED_THRESHOLD = 1.25
 export const BASE_DMG = 18
 export const GLOW_MULT = 3
 export const DARK_MULT = 0.75
@@ -30,7 +31,9 @@ export const FIRE_ZONES = [
 export function bossHp(n:number,duration=90){return Math.max(1,Math.round(Math.max(1,n)*(duration/90)*1250))}
 export interface Fire {warnAt:number;dir:0|1|2;resolved:boolean}
 export interface Hero {x:number;z:number;dx:number;dz:number;fx:number;fz:number;damage:number;hits:number;glowHits:number;lastAt:number;stunnedUntil:number;shieldAt:number;burned:number}
-export type AttackResult = {kind:'ignored'|'stunned'|'miss'} | {kind:'hit';dmg:number;glow:boolean;killed:boolean;part:Part}
+export type AttackResult =
+  | {kind:'ignored'|'stunned'|'miss'}
+  | {kind:'hit';dmg:number;glow:boolean;killed:boolean;part:Part;ranged:boolean;targetX:number;targetZ:number}
 export function inFire(h:{x:number;z:number},f:Fire){
   const q=FIRE_ZONES[f.dir]
   return Math.abs(h.x-q.x)<=q.w/2 && Math.abs(h.z-q.z)<=q.d/2
@@ -85,7 +88,13 @@ export class DragonLogic {
   target(h:Hero){
     return WEAK_POINTS.filter(q=>{
       const x=q.x-h.x,z=q.z-h.z,d=Math.hypot(x,z)
-      return d<=RANGE&&(d<0.15||(x*h.fx+z*h.fz)/d>=0.45)
+      if(d>RANGE)return false
+      if(d<0.55)return true
+      const dotPoint=(x*h.fx+z*h.fz)/d
+      const bd=Math.hypot(-h.x,-h.z)
+      const dotBoss=bd>0.1?(-h.x*h.fx+-h.z*h.fz)/bd:1
+      // 在弱點圈內只要面向弱點圓心或面向巨龍本體皆可命中（避免站在翅膀圈內朝龍攻擊被誤判 MISS）
+      return dotPoint>=0.4||dotBoss>=0.35
     }).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0]
   }
   attack(id:string,t:number):AttackResult{
@@ -95,10 +104,12 @@ export class DragonLogic {
     h.lastAt=t
     const q=this.target(h)
     if(!q)return {kind:'miss'}
+    const d=Math.hypot(q.x-h.x,q.z-h.z)
+    const ranged=q.part==='wing'||d>=RANGED_THRESHOLD
     const glow=this.glowAt(t)===q.part,dmg=Math.min(this.hp,BASE_DMG*(glow?GLOW_MULT:DARK_MULT))
     this.hp-=dmg;h.damage+=dmg;h.hits++;if(glow)h.glowHits++
     if(this.hp<=0){this.hp=0;this.defeatedAt=t}
-    return {kind:'hit',dmg,glow,killed:this.hp===0,part:q.part}
+    return {kind:'hit',dmg,glow,killed:this.hp===0,part:q.part,ranged,targetX:q.x,targetZ:q.z}
   }
   shield(id:string,t:number){
     const h=this.heroes.get(id),f=this.warningAt(t)

@@ -182,24 +182,71 @@ export class TiltFilter {
 
 // ── 瀏覽器相關 ───────────────────────────────────────────
 
+let cachedMotionGranted = false
+
+export function isMotionPermissionGranted(): boolean {
+  if (cachedMotionGranted) return true
+  try {
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('wpg_motion_granted') === '1'
+  } catch {
+    return false
+  }
+}
+
+function markMotionGranted() {
+  cachedMotionGranted = true
+  try {
+    sessionStorage.setItem('wpg_motion_granted', '1')
+  } catch {
+    /* ignore */
+  }
+}
+
 export function motionSupport(): MotionSupport {
   if (typeof window === 'undefined') return 'unsupported'
   if (!window.isSecureContext) return 'insecure'
   const DM = (window as any).DeviceMotionEvent
   if (!DM) return 'unsupported'
-  if (typeof DM.requestPermission === 'function') return 'needs-permission'
+  if (typeof DM.requestPermission === 'function') {
+    return isMotionPermissionGranted() ? 'ok' : 'needs-permission'
+  }
   return 'ok'
 }
 
 /** iOS：權限呼叫需在同一個使用者手勢內發起；只有傾斜操作需要方向感測權限。 */
 export async function requestMotionPermission(needOrientation = false): Promise<boolean> {
+  if (isMotionPermissionGranted()) return true
   try {
     const DM = (window as any).DeviceMotionEvent
     const DO = (window as any).DeviceOrientationEvent
     const requests: Promise<string>[] = []
     if (!needOrientation && DM && typeof DM.requestPermission === 'function') requests.push(DM.requestPermission())
     if (needOrientation && DO && typeof DO.requestPermission === 'function') requests.push(DO.requestPermission())
-    return (await Promise.all(requests)).every(r => r === 'granted')
+    const ok = (await Promise.all(requests)).every(r => r === 'granted')
+    if (ok) markMotionGranted()
+    return ok
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 在手機加入房間（點「加入派對」）的同一個點擊事件堆疊中，一次預先請求所有體感權限，
+ * 授權成功後整場派對自動啟用體感，不再於每款體感遊戲重複跳出詢問。
+ */
+export async function requestAllMotionPermissions(): Promise<boolean> {
+  if (isMotionPermissionGranted()) return true
+  if (motionSupport() !== 'needs-permission') return motionSupport() === 'ok'
+  try {
+    const DM = (window as any).DeviceMotionEvent
+    const DO = (window as any).DeviceOrientationEvent
+    const requests: Promise<string>[] = []
+    if (DM && typeof DM.requestPermission === 'function') requests.push(DM.requestPermission())
+    if (DO && typeof DO.requestPermission === 'function') requests.push(DO.requestPermission())
+    if (!requests.length) return true
+    const ok = (await Promise.all(requests)).every(r => r === 'granted')
+    if (ok) markMotionGranted()
+    return ok
   } catch {
     return false
   }
