@@ -3,8 +3,8 @@
   "gameId": "232-crest-rendezvous",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:25:08.668Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T16:04:07.777Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 238,
+  "inputCount": 227,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.315970947265624,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00338935226799,
+      "captureSeconds": 12.333230224609375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.00050161420202,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.674072265625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.315970947265624,
+      "dynamicSeconds": 12.333230224609375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 536006,
-    "sha256": "a14b0988c2f8425bcb0fa45ace8b8709d89fc879b64642a71b1ecdb85a66e097"
+    "bytes": 643631,
+    "sha256": "d4681b709beec1e3e78c2d5658b8e4a9cf50d3a845294ebc07df353f149aca71"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 858791,
-    "sha256": "bee7a8d859f6e5743170f3cb23826161c151f1e874815ffdf62a0295bf6e727d"
+    "bytes": 1023539,
+    "sha256": "780d94d4e53e5c94e4a63aed858733d913f33513ccf2307e4ef1000042e4ff69"
   },
   "notes": [],
   "failureReason": null

@@ -3,8 +3,8 @@
   "gameId": "231-cream-pie-duel",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:24:48.194Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:53:36.446Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 345,
+  "inputCount": 326,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.365968017578124,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00338986363647,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.667724609375,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.365968017578124,
+      "captureSeconds": 12.16635888671875,
+      "rawFrames": 662,
+      "uniqueFrames": 662,
+      "effectiveFps": 54.33014151190067,
+      "duplicateRatio": 0.02197802197802198,
+      "longestFreezeMs": 66.66666666666667,
+      "longestSourceGapMs": 149.99609375,
+      "outputFrames": 364,
+      "dynamicSeconds": 12.16635888671875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 66.66666666666667,
       "take": 1,
       "stage": 1
     }
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 603527,
-    "sha256": "d1fb3ae283ba1f7887679d9ebcabd807598ca4778feea31fdca09175915720eb"
+    "seconds": 12.133333,
+    "bytes": 773880,
+    "sha256": "5f4e3d1bec86e7b8a33f2ecb09fc4d5dd8c14e025b3000463deeb57e83b1d8aa"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 1011861,
-    "sha256": "bc0148156df12d4177da92dd3cc6da425e3c2b638c28223e502bee36b78b2ffa"
+    "seconds": 12.133,
+    "bytes": 1345949,
+    "sha256": "633672937f5ab9ad5d8da736fefbe01d6db7803eb65a744dc1bdf2237a269c85"
   },
   "notes": [],
   "failureReason": null

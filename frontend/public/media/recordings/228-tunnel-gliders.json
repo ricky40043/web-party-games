@@ -3,8 +3,8 @@
   "gameId": "228-tunnel-gliders",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:22:46.022Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T16:02:02.470Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 354,
+  "inputCount": 314,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.365968017578124,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00338986363647,
+      "captureSeconds": 12.3165439453125,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00059783664011,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.365968017578124,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3165439453125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 1746917,
-    "sha256": "7ec1f37fa94c5cd728a48332de9d5677e6595d5b4887034ee2a4e0103ee5d85d"
+    "seconds": 12.3,
+    "bytes": 1987990,
+    "sha256": "588cddae3cce6ec9836a197c29c4ce9630a1f214a890fcb510fda9ec1f90f862"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 3383551,
-    "sha256": "e4960158a2e81e47c65acd5bf0ca9e1202a07051b4d3504f78d302f6404c65aa"
+    "seconds": 12.3,
+    "bytes": 3816937,
+    "sha256": "c74083c7aa12aaec2ce2f74e63cd14bc546582863dab675a70cab8f2a27b894e"
   },
   "notes": [],
   "failureReason": null

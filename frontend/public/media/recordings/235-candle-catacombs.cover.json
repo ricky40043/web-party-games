@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "235-candle-catacombs",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:53.889Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:56:19.816Z",
   "width": 960,
   "height": 540,
-  "bytes": 47422,
-  "sha256": "483860305773c16daf2e34bd4797e86fc6f3860f96c59135e5a971487cbeb8d3",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 79920,
+  "sha256": "de21eca367718f838a9b0fd21ef3fde1bec3ee6dbf802da44cc32698174c875e"
 }

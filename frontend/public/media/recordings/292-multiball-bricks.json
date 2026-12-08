@@ -3,8 +3,8 @@
   "gameId": "292-multiball-bricks",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:37:16.649Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:35:21.369Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 359,
+  "inputCount": 371,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.365968994140625,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.003385125062366,
+      "captureSeconds": 12.31654296875,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00060259400863,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.365968994140625,
+      "longestSourceGapMs": 16.6689453125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31654296875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 382818,
-    "sha256": "a1d52e0b0b50ff724f835f375de316dc39a14d7c8370013ac7d2244c4ab310b9"
+    "seconds": 12.3,
+    "bytes": 427954,
+    "sha256": "8c4547c673e319151386a7612fd494f3a109514ca339d2bfebea215503b3cd5d"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 688283,
-    "sha256": "9c310683fb62bedd825041230374ffc0708348ada9a2b459c5604a52cd83ba49"
+    "seconds": 12.3,
+    "bytes": 819378,
+    "sha256": "29c09efe2b7cb245807aeb069af2828b960022fbbfb84fe80429d0d4e6e5ca81"
   },
   "notes": [],
   "failureReason": null

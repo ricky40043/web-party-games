@@ -3,8 +3,8 @@
   "gameId": "278-charge-ball-teams",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:14:16.115Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:27:23.689Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,37 +13,52 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 321,
+  "inputCount": 579,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 4.783065185546875,
-      "rawFrames": 288,
-      "uniqueFrames": 288,
-      "effectiveFps": 60.003363714807,
+      "captureSeconds": 6.583166259765625,
+      "rawFrames": 395,
+      "uniqueFrames": 395,
+      "effectiveFps": 59.84962014525017,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
-      "outputFrames": 143,
-      "dynamicSeconds": 4.783065185546875,
+      "longestSourceGapMs": 33.330810546875,
+      "outputFrames": 197,
+      "dynamicSeconds": 6.583166259765625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     },
     {
-      "captureSeconds": 6.0329970703125,
-      "rawFrames": 363,
-      "uniqueFrames": 363,
-      "effectiveFps": 60.00334423852935,
+      "captureSeconds": 2.44993798828125,
+      "rawFrames": 148,
+      "uniqueFrames": 148,
+      "effectiveFps": 60.00151869277622,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.667724609375,
-      "outputFrames": 180,
-      "dynamicSeconds": 6.0329970703125,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 73,
+      "dynamicSeconds": 2.44993798828125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 2,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 5.466529052734375,
+      "rawFrames": 329,
+      "uniqueFrames": 329,
+      "effectiveFps": 60.00151043484044,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 163,
+      "dynamicSeconds": 5.466529052734375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 3,
       "stage": 1
     }
   ],
@@ -52,18 +67,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.766667,
-    "bytes": 366548,
-    "sha256": "709741b3eff4fdfd4e2dd2292d3420c746b41e06c5505242c40cec94872bb1f1"
+    "seconds": 14.433333,
+    "bytes": 1018833,
+    "sha256": "3f7aaf3dfbad61e2b52daf4501e2b375661815c06d997faa70094fc83c6aa922"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.766,
-    "bytes": 731960,
-    "sha256": "765d5f51b4be1aa16e2dccc2a014510318239225b4dd5d5d0f55a1e34325e610"
+    "seconds": 14.433,
+    "bytes": 1769543,
+    "sha256": "6d36143de191087df4480d00a21b106fc4a04663bc1ebd134105b238e2e6427f"
   },
   "notes": [],
   "failureReason": null

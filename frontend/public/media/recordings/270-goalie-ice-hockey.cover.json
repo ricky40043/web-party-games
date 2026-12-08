@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "270-goalie-ice-hockey",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:37.119Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:22:59.954Z",
   "width": 960,
   "height": 540,
-  "bytes": 55104,
-  "sha256": "d9e79544cb9f83dd58a6b43add0575543ce30352b6c86e363c47b3ee8935019d",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 79965,
+  "sha256": "4f1ca6280b912dbd3ab7b0b9488340e090ee8db27e64a84298cf7e0b9d8ed42d"
 }

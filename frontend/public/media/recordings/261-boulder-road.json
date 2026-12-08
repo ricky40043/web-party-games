@@ -3,8 +3,8 @@
   "gameId": "261-boulder-road",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:07:29.716Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:17:30.833Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 315,
+  "inputCount": 319,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.33264404296875,
+      "captureSeconds": 12.33302294921875,
       "rawFrames": 741,
       "uniqueFrames": 741,
-      "effectiveFps": 60.00335349189767,
+      "effectiveFps": 60.00151001477511,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.33264404296875,
+      "dynamicSeconds": 12.33302294921875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 418866,
-    "sha256": "cc79b8474fb016147ab34ce8f30a168670aa8a085d6e2a927f116b88291c5fe4"
+    "bytes": 661030,
+    "sha256": "70d3a9c7f20e3cf7cb70c8d4d5731a6eadaa4340a0bdb6b1f39028155c396ca9"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 726914,
-    "sha256": "0e73d3bd42a66fcfa2c9ec50f362c2b08ec4dc5499408126379077f150539b62"
+    "bytes": 1121634,
+    "sha256": "844b1673f6d0ef6d3de00710ed129e0859c237ed9dd6dce0f8dd0596c4bea86d"
   },
   "notes": [],
   "failureReason": null

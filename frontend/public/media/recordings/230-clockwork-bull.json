@@ -3,8 +3,8 @@
   "gameId": "230-clockwork-bull",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:23:47.528Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T16:03:25.852Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,22 +13,37 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 301,
+  "inputCount": 360,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.566071044921875,
-      "rawFrames": 635,
-      "uniqueFrames": 635,
-      "effectiveFps": 60.00338226995972,
+      "captureSeconds": 6.06677685546875,
+      "rawFrames": 365,
+      "uniqueFrames": 365,
+      "effectiveFps": 59.998910240432025,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 316,
-      "dynamicSeconds": 10.566071044921875,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 182,
+      "dynamicSeconds": 6.06677685546875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 9.133335205078126,
+      "rawFrames": 549,
+      "uniqueFrames": 549,
+      "effectiveFps": 59.99998770386885,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 274,
+      "dynamicSeconds": 9.133335205078126,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 2,
       "stage": 1
     }
   ],
@@ -37,18 +52,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.533333,
-    "bytes": 330398,
-    "sha256": "181e4759cb443ce0e88e286072d779f103e33259ba9e1ad2b525f882bc4af7c8"
+    "seconds": 15.2,
+    "bytes": 605534,
+    "sha256": "cc9929fb912fe1babc0b4152d6c64eb26c6ad47f7b1800fa1e7c27088e1735c7"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.533,
-    "bytes": 629139,
-    "sha256": "4b1c08980cc0043a5a25d59472df257cc1e796ce4f74068b235b6f7e473bb417"
+    "seconds": 15.2,
+    "bytes": 1077800,
+    "sha256": "55e73fc78ff4a4628a1632d7838538bb74e2b2d12fa81586dd3ab3326ce17650"
   },
   "notes": [],
   "failureReason": null

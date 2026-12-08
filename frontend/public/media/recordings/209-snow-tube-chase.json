@@ -3,8 +3,8 @@
   "gameId": "209-snow-tube-chase",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:15:20.253Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:53:43.609Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 253,
+  "inputCount": 249,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.76605908203125,
-      "rawFrames": 647,
-      "uniqueFrames": 647,
-      "effectiveFps": 60.003386111653974,
+      "captureSeconds": 10.56656103515625,
+      "rawFrames": 635,
+      "uniqueFrames": 635,
+      "effectiveFps": 60.00059980637068,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
-      "outputFrames": 322,
-      "dynamicSeconds": 10.76605908203125,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 316,
+      "dynamicSeconds": 10.56656103515625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.733333,
-    "bytes": 750400,
-    "sha256": "3f463607f0caf4caacbde35c3c9f50c4758923a3850ed37068c721433e832858"
+    "seconds": 10.533333,
+    "bytes": 541275,
+    "sha256": "ae38198e91bb7b4578ad1acbf81fe5e1e4dfcbbbd8ee544a240605ab2a517734"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.733,
-    "bytes": 1577647,
-    "sha256": "3ee4f4668aa5904cde29c26c5d4a1d6880a81334eaf0bc839aed14db52ab69fc"
+    "seconds": 10.533,
+    "bytes": 988613,
+    "sha256": "d6fee694d61bb3aa8a5110ac66b0b18b55e374a69cb5c04b53e399ebbaa2b2f8"
   },
   "notes": [],
   "failureReason": null

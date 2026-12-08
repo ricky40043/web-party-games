@@ -3,8 +3,8 @@
   "gameId": "295-waterway-scooters",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:38:16.077Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:36:54.286Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 482,
+  "inputCount": 532,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31597021484375,
+      "captureSeconds": 12.3165439453125,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 60.00339292062631,
+      "effectiveFps": 60.00059783664011,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.31597021484375,
+      "dynamicSeconds": 12.3165439453125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 577110,
-    "sha256": "148d07ab241ab7a7feff1551e9ca1337f954239a41037dffd372da7fbec0b2c7"
+    "bytes": 964405,
+    "sha256": "c3ee828940ee25749f62abb803e375e8707d5d1063afb451c246822108511503"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 978715,
-    "sha256": "4b0cded025b73ec1a09865660d83c151c47458615c49d0d1f7de47b8d670678c"
+    "bytes": 1576648,
+    "sha256": "5e6863f0df5c77d7d9fc825c8cb7c99e167dc34d63502e5ca897b148f0760da8"
   },
   "notes": [],
   "failureReason": null

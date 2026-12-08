@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "210-touchdown-rush",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:21.604Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:37:03.791Z",
   "width": 960,
   "height": 540,
-  "bytes": 57204,
-  "sha256": "dfaa67af99f0a84ff6faedc7ec4b6b9cbf7cf5fd148339fcae71bbdaee64be2c",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 84075,
+  "sha256": "7a10c394b8b7da5fa2d5a4280ae5cdf446f63fcffe91f77d4dcbf277ce77e071"
 }

@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "266-ice-spike-dodge",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:32.284Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:20:40.406Z",
   "width": 960,
   "height": 540,
-  "bytes": 57813,
-  "sha256": "6c78c7fa2fe7eea8960055469c9cf9e6f716e318273252c783c61915b905c850",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 77784,
+  "sha256": "15b81a2061c8fa7e3ddeb9d4c9e50f6bd3ce94619a3a73e5705e20153940a3c9"
 }

@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "274-buoy-paddle-slalom",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:41.692Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:25:19.904Z",
   "width": 960,
   "height": 540,
-  "bytes": 53586,
-  "sha256": "9560ea7fb0c0f4475c414b58d9148b1cddc5a25fa4b6d540750e246d431fc12b",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 79394,
+  "sha256": "4ceb3637e09c414a81b6065f9daef5d48ce7aa41531d89bc24dde02d2829e763"
 }

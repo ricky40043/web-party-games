@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "206-storm-skate",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:16.049Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:34:29.894Z",
   "width": 960,
   "height": 540,
-  "bytes": 60604,
-  "sha256": "c1c0d970b124c6bfe1ad32ce3f85525be4e5bcee1bb3bdbc308246c428d0ef10",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 92248,
+  "sha256": "a476c5799d32e39442ff61363e1397be683b7d9230586581323f223c3eff18bc"
 }

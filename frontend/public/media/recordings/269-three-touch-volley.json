@@ -3,8 +3,8 @@
   "gameId": "269-three-touch-volley",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:10:19.811Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:22:28.681Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 406,
+  "inputCount": 402,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31597900390625,
+      "captureSeconds": 12.31635400390625,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 60.00335010035434,
+      "effectiveFps": 60.001523159014354,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
+      "longestSourceGapMs": 16.668212890625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.31597900390625,
+      "dynamicSeconds": 12.31635400390625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 547949,
-    "sha256": "e7c1952e0d99ffaeceb23e54162390cc8d4bd3e10184d4737ceab1f5de3614fe"
+    "bytes": 699009,
+    "sha256": "44a98342aaee9f814f6bf4264ea34b496a94bd0371c83ef97c2179b4ad9faa57"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 978427,
-    "sha256": "322517b61960490d2879b58402dcff492fb76557198a83f231c2f82f371d83f5"
+    "bytes": 1249662,
+    "sha256": "fce76abbe82e94f40cb5f5c8828a256b80dd60de6d4481488492568ac6008f38"
   },
   "notes": [],
   "failureReason": null

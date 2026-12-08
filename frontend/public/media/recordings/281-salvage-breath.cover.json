@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "281-salvage-breath",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:49.933Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:29:16.076Z",
   "width": 960,
   "height": 540,
-  "bytes": 56148,
-  "sha256": "18674eca0ef4e9f2456ce3aabbad3f6ae22517535870472862f5ed7528fc120f",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 75705,
+  "sha256": "4ea2d3228f1051861bd699459bf61085a920f9827b91786e2070b1f498b54068"
 }

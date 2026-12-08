@@ -3,8 +3,8 @@
   "gameId": "279-spark-coin-storm",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:14:43.218Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:28:12.722Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 260,
+  "inputCount": 278,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31597900390625,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00335010035434,
+      "captureSeconds": 12.349684814453125,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 59.92055757843801,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.31597900390625,
+      "longestSourceGapMs": 33.332275390625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349684814453125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 631038,
-    "sha256": "f09dd2ae8bea5029c16dc604a8b8f92a482d5b5b4d954a642cb2d0f90f9f1113"
+    "seconds": 12.333333,
+    "bytes": 793599,
+    "sha256": "0580da134371e89715fc4c47522b14a639c64bbbc3c4c80391476bcc2a1f6158"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1093804,
-    "sha256": "8d5b56529a4dea3f22ec11666034f6496473f447b1fe3408ec52188f430e7e9d"
+    "seconds": 12.333,
+    "bytes": 1360368,
+    "sha256": "0a5c0f1acbc02e6c057380de33a6f05aead8ae6ce5b984d311a47eeec5581f23"
   },
   "notes": [],
   "failureReason": null

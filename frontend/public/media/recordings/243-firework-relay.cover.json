@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "243-firework-relay",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:03.572Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:01:10.219Z",
   "width": 960,
   "height": 540,
-  "bytes": 53935,
-  "sha256": "f9803e9fa813ecd04b776244e51ecea3a76ee089a5c76f51a46957312af706d8",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 77568,
+  "sha256": "b1adfcee4a57c5b504c6ee834ce7460fc2562532dccf70c42692c80b686764b2"
 }

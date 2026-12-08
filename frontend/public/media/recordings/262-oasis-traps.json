@@ -3,8 +3,8 @@
   "gameId": "262-oasis-traps",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:07:49.432Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:18:05.103Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 303,
+  "inputCount": 349,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.29931298828125,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 60.003351463871546,
+      "captureSeconds": 12.36635302734375,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00152173881284,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.29931298828125,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.36635302734375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 502859,
-    "sha256": "4dcde2cca43500967415964d03c239866bf4b13f11c4a841ff289acbbfb39ac3"
+    "seconds": 12.333333,
+    "bytes": 658331,
+    "sha256": "e4d30da25090cd21e7fd213a7c6c2a7588b823342e14f90193deb303a0975b81"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 856894,
-    "sha256": "f134d1a14c5e3339999211ea69a733b55a8a84b0c53a9124984d9eb42c395741"
+    "seconds": 12.333,
+    "bytes": 1162804,
+    "sha256": "7c276346261dbb408de508e96183682f831835399a1f94d7348647b2e93525d5"
   },
   "notes": [],
   "failureReason": null

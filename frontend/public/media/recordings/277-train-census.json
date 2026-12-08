@@ -3,8 +3,8 @@
   "gameId": "277-train-census",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:13:55.809Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:26:52.809Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 209,
+  "inputCount": 176,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299313232421875,
+      "captureSeconds": 12.29968798828125,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.00335027280864,
+      "effectiveFps": 60.00152204699362,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
       "outputFrames": 368,
-      "dynamicSeconds": 12.299313232421875,
+      "dynamicSeconds": 12.29968798828125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266667,
-    "bytes": 668338,
-    "sha256": "2b22886d51d3b868895932cf1f524e0f677c8da13b98e188998191d876b6515c"
+    "bytes": 616053,
+    "sha256": "516f2e2f1cf77f7e35ecb5f304440f29952f19c65acb9fdfda1f469228332b09"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.266,
-    "bytes": 1271273,
-    "sha256": "1062353b06dccd1d2821c99a7010d325e66e791a07f283fec1c030cdb4356d8c"
+    "bytes": 1100237,
+    "sha256": "d2cd5bcea79ee673ae39271055d90d714fa8ca2b8f7814b8ff9f87c0e33953a3"
   },
   "notes": [],
   "failureReason": null

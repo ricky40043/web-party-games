@@ -3,8 +3,8 @@
   "gameId": "201-searchlight-pool",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:11:50.778Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:31:22.598Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 377,
+  "inputCount": 384,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.315971923828124,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.003384594457536,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "captureSeconds": 12.31677685546875,
+      "rawFrames": 734,
+      "uniqueFrames": 734,
+      "effectiveFps": 59.51232279364889,
+      "duplicateRatio": 0.0027100271002710027,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 83.331298828125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.315971923828124,
+      "dynamicSeconds": 12.31677685546875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
       "stage": 1
     }
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 278930,
-    "sha256": "d0454690beb35261858831e4f217b380365e8c516a19a92c34aa0f7b3936ca89"
+    "bytes": 1042946,
+    "sha256": "cbb02bf34a0357744590a306dd3174a3f2dd2e9e21c9bc0795011deb4ead472b"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 611811,
-    "sha256": "6d928bf003c38b6c3be2cd0ad1ad649a34a138faffa020944ecca5f69b9288b6"
+    "bytes": 1808340,
+    "sha256": "3cf710dc447d9187e88f86a3487f6218d58de25b250bf0d7964558c6def77c13"
   },
   "notes": [],
   "failureReason": null

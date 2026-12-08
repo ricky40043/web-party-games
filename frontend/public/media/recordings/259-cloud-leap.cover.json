@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "259-cloud-leap",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:23.236Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:16:18.381Z",
   "width": 960,
   "height": 540,
-  "bytes": 57405,
-  "sha256": "1e137a7475802103fe02245ea43c66e458493f266ab6801de94c7c7a3019994c",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 69257,
+  "sha256": "066ae3d32a5705ae55721364762abfd7a09c0ec269446a2613bcb78c4c104616"
 }

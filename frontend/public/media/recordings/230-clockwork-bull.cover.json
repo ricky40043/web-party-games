@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "230-clockwork-bull",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:47.189Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:52:53.857Z",
   "width": 960,
   "height": 540,
-  "bytes": 59020,
-  "sha256": "95624bcacb8ee79967764a9d2b43ba101ebdc8fc6d1f0885ba2fedbb705b9fb8",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 73882,
+  "sha256": "c81e8009cefbebbb6aa62e481667621501cc11c3ce98ca82f6630109693e01ef"
 }

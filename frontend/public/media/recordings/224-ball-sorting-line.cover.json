@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "224-ball-sorting-line",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:39.436Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:47:18.646Z",
   "width": 960,
   "height": 540,
-  "bytes": 56329,
-  "sha256": "bc1a388ae1416bde5338f0f4baa6aeba5091182cdf533936ed45a0e90a4c8dd0",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 68521,
+  "sha256": "cec7e2a31bbf2643ab69ec0b749bafef8a41bb34734e084d95ef1c5176117cf3"
 }

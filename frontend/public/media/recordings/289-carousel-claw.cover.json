@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "289-carousel-claw",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:59.800Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:33:50.790Z",
   "width": 960,
   "height": 540,
-  "bytes": 56323,
-  "sha256": "888593906cdaaff48fa533c7319c6cb1329db19943e9941d31231bf6a5cce09e",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 80163,
+  "sha256": "0895d618ca5effdb57b6e61bbf007f5055fb1b063a25e4db934fb86bebc90175"
 }

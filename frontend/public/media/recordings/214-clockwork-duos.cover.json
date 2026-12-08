@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "214-clockwork-duos",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:26.537Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:39:47.580Z",
   "width": 960,
   "height": 540,
-  "bytes": 55624,
-  "sha256": "a2806ab1b9fd43e36ce7d2ee6e5431002c1bb60c1f8a02d36c2f1614cedcd033",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 66705,
+  "sha256": "6106eb42aa8131b9e5ddbb249e5c08565b32cbd2c2ece3f55e5a3182df6f281d"
 }

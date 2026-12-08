@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "204-orbit-five",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:13.605Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:33:18.510Z",
   "width": 960,
   "height": 540,
-  "bytes": 71592,
-  "sha256": "c243c8c081d856a18c729964bc95bbb4e6b1c6f69f0661f4428b1ec6a6f8c3b1",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 66441,
+  "sha256": "680077db7b72112e312f1ec898eed875967a6d16a70d9abbbe06f0910645e3d6"
 }

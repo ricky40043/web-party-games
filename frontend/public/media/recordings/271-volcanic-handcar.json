@@ -3,8 +3,8 @@
   "gameId": "271-volcanic-handcar",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:10:59.496Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:23:31.026Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 655,
+  "inputCount": 644,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299312255859375,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 60.00335503706054,
+      "captureSeconds": 12.19968994140625,
+      "rawFrames": 733,
+      "uniqueFrames": 733,
+      "effectiveFps": 60.001524917085135,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.677001953125,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.299312255859375,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 365,
+      "dynamicSeconds": 12.19968994140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 887355,
-    "sha256": "8fd4882a33cc9d4984727913d8c4c118a2601c664b911007283230563f71e20b"
+    "seconds": 12.166667,
+    "bytes": 1223823,
+    "sha256": "034e9109f9028df13799790f9fe1cb7ab98ef9f7c2447cd41faedc35e70b0ded"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 1682695,
-    "sha256": "920710cfd722c5158851871da8d4781464c421518e9eddef922b42332e21c8ed"
+    "seconds": 12.166,
+    "bytes": 2335253,
+    "sha256": "0d0b322f42fcb11141051e4733b0e8daa981b7911d765a758864a0d5b177b8d1"
   },
   "notes": [],
   "failureReason": null

@@ -3,8 +3,8 @@
   "gameId": "251-marching-baton",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:32:19.787Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T16:11:37.894Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 258,
+  "inputCount": 267,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.365968994140625,
+      "captureSeconds": 12.36654296875,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.003385125062366,
+      "effectiveFps": 60.00060015762034,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.671875,
+      "longestSourceGapMs": 16.6689453125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.365968994140625,
+      "dynamicSeconds": 12.36654296875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 503756,
-    "sha256": "8c716228e672e77f53e7503232f015d4c7525a459a63f193bad753ec640a09cc"
+    "bytes": 529597,
+    "sha256": "dd9374de9c23b5c9752f6356afa94a2492b4a0ef8c2e31e3c5716c4ecc3da720"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 963449,
-    "sha256": "01dec9c483e4250779e4b0dca76f77376f92910945b1c99e9e3626a16e3626b2"
+    "bytes": 989517,
+    "sha256": "7f2f4acee1c00fcbd08bcec05ad1fb86efdda32152d47ae242150db135d1bf79"
   },
   "notes": [],
   "failureReason": null

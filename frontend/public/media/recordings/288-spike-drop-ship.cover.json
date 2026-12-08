@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "288-spike-drop-ship",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:58.784Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:33:09.518Z",
   "width": 960,
   "height": 540,
-  "bytes": 52035,
-  "sha256": "4fa28ca2eaff8befb2ece5968031578beda7b8d5adf17b64c4caaaa0486b3fa4",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 63992,
+  "sha256": "3fa5995157a5307212ca85b0fca924e4b97d2a404774ddbc92f53ffd86074320"
 }

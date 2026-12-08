@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "251-marching-baton",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:13.585Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T16:11:37.894Z",
   "width": 960,
   "height": 540,
-  "bytes": 68143,
-  "sha256": "cc30bd97c49aff9e3f9278f14fb74f995e55947762db5470afb239a51e7b0550",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 81405,
+  "sha256": "b8fe2219a67a4064c0253a60fb35f3021f75b7be54a518b84d648eed9f3d4d91"
 }

@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "286-lava-block-path",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:56.485Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:32:01.283Z",
   "width": 960,
   "height": 540,
-  "bytes": 65401,
-  "sha256": "c19586dcdc6180ffa0d550eeb0ededbb737a06ef2f250559a9b8cbd475f75264",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 68727,
+  "sha256": "2e5d7311723f43847f6a1f5a7d4cf693a6d3e7e159ecf301296f5fbfd790d7cf"
 }

@@ -3,8 +3,8 @@
   "gameId": "203-pogo-carousel",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:12:30.663Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:51:24.515Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,37 +13,52 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 141,
+  "inputCount": 191,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 5.633015869140625,
-      "rawFrames": 339,
-      "uniqueFrames": 339,
-      "effectiveFps": 60.00338146598643,
+      "captureSeconds": 4.166625244140625,
+      "rawFrames": 251,
+      "uniqueFrames": 251,
+      "effectiveFps": 60.00059649030496,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
-      "outputFrames": 168,
-      "dynamicSeconds": 5.633015869140625,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 124,
+      "dynamicSeconds": 4.166625244140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     },
     {
-      "captureSeconds": 4.89972216796875,
-      "rawFrames": 295,
-      "uniqueFrames": 295,
-      "effectiveFps": 60.00340221777961,
+      "captureSeconds": 2.366641845703125,
+      "rawFrames": 143,
+      "uniqueFrames": 143,
+      "effectiveFps": 60.00062927046406,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 146,
-      "dynamicSeconds": 4.89972216796875,
+      "outputFrames": 70,
+      "dynamicSeconds": 2.366641845703125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 2,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 5.183281982421875,
+      "rawFrames": 312,
+      "uniqueFrames": 312,
+      "effectiveFps": 60.000594421584225,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 155,
+      "dynamicSeconds": 5.183281982421875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 3,
       "stage": 1
     }
   ],
@@ -52,18 +67,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.466667,
-    "bytes": 610194,
-    "sha256": "4169189f5e8bf6aed1c4eb7cb51138b16e3983e564b4238c44d01449a7e85ca7"
+    "seconds": 11.633333,
+    "bytes": 1428743,
+    "sha256": "2bcf3b078667bf23cb8ed6117533f371a57d50894fefff69de2ad9d1d6b79cc5"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.466,
-    "bytes": 1221998,
-    "sha256": "9f079dab6556606c7c8589a1298e0537e860b1533b2d1c870bf6e45f2fd99820"
+    "seconds": 11.633,
+    "bytes": 2250213,
+    "sha256": "086fa9fd8d638ebd01d6e3eb93c8fa190f23d4a852c2a58b3a183adf8f26b8b7"
   },
   "notes": [],
   "failureReason": null

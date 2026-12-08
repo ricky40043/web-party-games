@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "271-volcanic-handcar",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:38.386Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:23:31.026Z",
   "width": 960,
   "height": 540,
-  "bytes": 68146,
-  "sha256": "1c6ba5d83ab0b36330247c9e3dadd1153634d44e0599e2169d68d9b17d30d68e",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 75215,
+  "sha256": "570a40764fc6ec76707f3087a3b0edfbf479e8392819398da0a243a33348e8ee"
 }

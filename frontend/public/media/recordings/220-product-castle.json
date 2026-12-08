@@ -3,8 +3,8 @@
   "gameId": "220-product-castle",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:19:31.226Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:57:53.198Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 160,
+  "inputCount": 148,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31597314453125,
+      "captureSeconds": 12.31654296875,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 60.003378647195525,
+      "effectiveFps": 60.00060259400863,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.677734375,
       "outputFrames": 369,
-      "dynamicSeconds": 12.31597314453125,
+      "dynamicSeconds": 12.31654296875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 188880,
-    "sha256": "f58461dd0d6a9a368f59a67be791c23eb8eb30767b721ef53989d0cac59a708e"
+    "bytes": 327662,
+    "sha256": "0ad7efd0a496995c3566dbf173da851a217e76e81f354a26f2adb89300bc52ab"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 425801,
-    "sha256": "d35306c825ef9152b830946ace54fd74d17893921cf507d4577f0d28bc005e19"
+    "bytes": 615485,
+    "sha256": "59e2d3b4382c7c63106ef5e08532d7bd33ab433746296155410166e953721d69"
   },
   "notes": [],
   "failureReason": null

@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "225-fence-racket",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:26:40.655Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:47:55.333Z",
   "width": 960,
   "height": 540,
-  "bytes": 71955,
-  "sha256": "2eaa462597dc11866604a5bc3476c5e40f87da73c925b58cf31712951f5afe35",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 83666,
+  "sha256": "2aa70b073e613683f5280bf0cb986a93d545f234f3a53bfb0cefe7c449023cce"
 }

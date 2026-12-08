@@ -3,8 +3,8 @@
   "gameId": "243-firework-relay",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:29:15.048Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T16:09:36.501Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 101,
+  "inputCount": 99,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.365969970703125,
+      "captureSeconds": 12.3665439453125,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.00338038648901,
+      "effectiveFps": 60.00059541948685,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.669189453125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.365969970703125,
+      "dynamicSeconds": 12.3665439453125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 334514,
-    "sha256": "24b6b6c4598a6c1aafc3d4e4e587e77b2b3ad4047c7f2b389baccba3957c21bc"
+    "bytes": 304158,
+    "sha256": "566fc5b3cb2745046ef567878479f67502b875fb852c718e8e59feb37270b5ed"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 650221,
-    "sha256": "a38ff54dc0e9af2db0d351ab37b1a4e4a05aac9789e5446228a13d93a34f5b32"
+    "bytes": 564801,
+    "sha256": "52b3d0f63d5b5db12583230ce00d750a048ddacef60d42ecbe3791d36aa9daad"
   },
   "notes": [],
   "failureReason": null

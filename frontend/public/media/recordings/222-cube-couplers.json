@@ -3,8 +3,8 @@
   "gameId": "222-cube-couplers",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T06:20:27.634Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T14:45:49.099Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 239,
+  "inputCount": 255,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.36596826171875,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00338867899287,
+      "captureSeconds": 12.31635302734375,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 59.839142184685144,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.66796875,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.36596826171875,
+      "longestSourceGapMs": 33.332763671875,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31635302734375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 252891,
-    "sha256": "85e7d9abf943c2439e0a20fe609a8fc6a267bd3d32f2c892bf6e55e855282b7c"
+    "seconds": 12.3,
+    "bytes": 358150,
+    "sha256": "35e90398172676dcb02b08384a022e27a0dbacc270dad1130c65aa049ccf232c"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 420298,
-    "sha256": "ca0fc4b6e34390379b2661b45072a23ab157f74a8c00b1f30fe6fd0f751d70ce"
+    "seconds": 12.3,
+    "bytes": 561214,
+    "sha256": "385a6ce2f487ecc6e18f96937363cf808c7c8e57cd9fd8bdd04f87ae1cfb3a42"
   },
   "notes": [],
   "failureReason": null

@@ -3,8 +3,8 @@
   "gameId": "268-coin-obstacle-road",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "e884ca50ca056b090e2337d973fdaf1fa2874bab",
-  "capturedAt": "2026-12-05T05:09:59.487Z",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:21:56.853Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 289,
+  "inputCount": 306,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.315978271484376,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.003353668707994,
+      "captureSeconds": 12.31635302734375,
+      "rawFrames": 737,
+      "uniqueFrames": 737,
+      "effectiveFps": 59.75794931876292,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 66.6650390625,
       "outputFrames": 369,
-      "dynamicSeconds": 12.315978271484376,
+      "dynamicSeconds": 12.31635302734375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1313153,
-    "sha256": "6fd875b22818c02b8f0807e36b21e18139baf84ebcce37a306fa8a361e9f37ca"
+    "bytes": 971106,
+    "sha256": "3ac62b6afed19d5c6ebeb0d96be696bbd413ef4226a8afd246e7a1b4684c2930"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1914725,
-    "sha256": "d464ac2eaa28e7825d13663f6d32d44743c0bd83806532f3f4ce8179eb017d7f"
+    "bytes": 1487163,
+    "sha256": "c299ae34403d044adb1cf16f0bb9d9dfc9b94cbb35704abbf8252de35bd35532"
   },
   "notes": [],
   "failureReason": null

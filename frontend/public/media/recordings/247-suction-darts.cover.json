@@ -1,14 +1,11 @@
 {
   "version": 2,
   "gameId": "247-suction-darts",
-  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-  "sourceRevision": "99b534dfa723976c0cd78e51651048fd2b25d661",
-  "capturedAt": "2026-12-05T00:27:08.553Z",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
+  "capturedAt": "2026-12-07T15:03:51.344Z",
   "width": 960,
   "height": 540,
-  "bytes": 50013,
-  "sha256": "2aebe406fd7130a6494a62e0f70b375968680cb78919dd21d3cefd273f569c9a",
-  "captureMode": "playwright-real-game-frame",
-  "players": 4,
-  "gameSeconds": 0.8
+  "bytes": 65155,
+  "sha256": "d8463083893c8ce6e773f631b9467a90ca15b75dffcfd3bc9bbbf853d91a6bdb"
 }
