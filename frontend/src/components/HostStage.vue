@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
-import { isBetaGame } from '@/catalog'
 import { normalizeTimeScale } from '@/sdk/time-scale'
 import { audioSettings } from '@/sdk/audio'
 import { hostQuality, type QualityMode, type QualitySnapshot } from '@/sdk/three/quality'
 import {
   hostArtStyle,
   getDetailedAvailability,
-  getArtStyleLabel,
   type ArtStyle,
   type ArtStyleSnapshot,
 } from '@/sdk/three/art-style'
@@ -38,14 +36,15 @@ const confirmEndGame = ref(false)
 const confirmFinishMatch = ref(false)
 const exitParty = () => {
   confirmExit.value = false
+  showSettings.value = false
   socket.leaveRoom()
 }
 const finishMatchNow = () => {
   confirmFinishMatch.value = false
+  showSettings.value = false
   socket.sendOrWarn('FINISH_MATCH')
 }
-const showVolume = ref(false)
-const showQuality = ref(false)
+const showSettings = ref(false)
 const qualitySnap = ref<QualitySnapshot>(hostQuality.getSnapshot())
 const unsubQuality = hostQuality.subscribe((s) => { qualitySnap.value = s })
 const artStyleSnap = ref<ArtStyleSnapshot>(hostArtStyle.getSnapshot())
@@ -68,7 +67,6 @@ const qualityOptions: { mode: QualityMode; label: string }[] = [
 ]
 const setQualityMode = (m: QualityMode) => {
   hostQuality.setMode(m)
-  showQuality.value = false
 }
 const volume = ref(Math.round(audioSettings.volume * 100))
 const muted = ref(audioSettings.muted)
@@ -82,7 +80,8 @@ const countdown = ref(0)
 let lastCountdownSpoken = -1
 const practiceResult = ref<any>(null)
 const timeScale = ref(1)
-watch(() => round.value?.index, () => { timeScale.value = 1 })
+watch(() => round.value?.index, () => { timeScale.value = 1; showSettings.value = false })
+watch(() => round.value?.phase, () => { showSettings.value = false })
 
 let runtime: GameRuntime | null = null
 let createSeq = 0
@@ -239,69 +238,75 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
 </script>
 
 <template>
-  <div class="flex h-[100dvh] w-full flex-col overflow-hidden bg-black">
-    <!-- 獨立於遊戲畫布上方的頂部工具列：永不與任何遊戲 HUD 文字重疊 -->
-    <div
-      class="relative z-30 flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#120d2a] px-3"
-      data-testid="host-topbar"
-    >
-      <div v-if="round" class="flex items-center gap-2 truncate text-base font-black">
-        <span>{{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}</span>
-        <span v-if="isBetaGame(round.gameId)" class="rounded bg-amber-400/20 px-1.5 py-0.5 text-xs text-amber-200">測試版</span>
-        <span v-if="round.practice" class="rounded bg-party-400/20 px-1.5 py-0.5 text-xs text-party-300">試玩</span>
-        <span v-if="inGame && normalizeTimeScale(round.timeScale) !== 1" data-testid="round-time-scale" class="text-xs text-party-300">時間 ×{{ normalizeTimeScale(round.timeScale) }}</span>
-      </div>
-      <div v-else />
-      <div class="flex items-center gap-2">
-        <div class="relative flex items-center gap-1 rounded-xl bg-white/10 px-2 py-1">
-          <button data-testid="toggle-mute" class="px-1 py-0.5" :title="muted ? '取消靜音' : '靜音'" @click="toggleMute">
-            {{ muted || volume === 0 ? '🔇' : volume < 50 ? '🔉' : '🔊' }}
-          </button>
-          <button class="px-1 py-0.5 text-xs text-white/80" title="音量設定" @click="showVolume = !showVolume">{{ muted ? '0%' : `${volume}%` }}</button>
-          <input
-            v-if="showVolume"
-            data-testid="volume-slider"
-            type="range"
-            min="0"
-            max="100"
-            :value="muted ? 0 : volume"
-            class="w-24 accent-amber-400"
-            @input="onVolumeInput"
-          />
-        </div>
-        <button v-if="round?.phase === 'playing'" data-testid="pause" class="rounded-xl bg-white/10 px-2.5 py-1.5 text-sm hover:bg-white/20" @click="pause">⏸</button>
-        <button
-          v-if="inGame"
-          data-testid="end-game"
-          class="rounded-xl bg-amber-500/80 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400"
-          :title="round?.practice ? '結束試玩' : '結束這款，進下一款'"
-          @click="confirmEndGame = true"
-        >
-          ⏭ {{ round?.practice ? '結束試玩' : isLast ? '結束這款' : '下一款' }}
-        </button>
-        <button
-          data-testid="finish-match"
-          class="rounded-xl bg-emerald-500/85 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
-          title="提前結束本場派對，直接進入總頒獎典禮"
-          @click="confirmFinishMatch = true"
-        >
-          🏆 提前頒獎
-        </button>
-        <div class="relative">
+  <div class="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-black">
+    <!-- 16:9 舞台，完整滿版等比縮放 -->
+    <div class="relative overflow-hidden bg-[#1b1340]" style="width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9" data-testid="stage">
+      <div ref="stageEl" class="absolute inset-0" data-testid="game-layer" />
+
+      <!-- 右上角單一齒輪設定按鈕：所有設定與控制皆收納於此，絕不遮擋遊戲 HUD -->
+      <div class="pointer-events-none absolute right-2.5 top-2.5 z-40" data-testid="host-topbar">
+        <div class="pointer-events-auto relative">
           <button
             data-testid="quality-toggle"
-            class="rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white/90 hover:bg-white/20"
-            :title="qualitySnap.autoReason ?? '切換美術風格與畫質'"
-            @click="showQuality = !showQuality"
+            class="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-xl text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-slate-900"
+            title="設定與派對控制"
+            @click="showSettings = !showSettings"
           >
-            🎨 {{ getArtStyleLabel(activeArtPref) }} · {{ qualitySnap.mode === 'auto' ? `自動(${qualitySnap.profile.label})` : qualitySnap.profile.label }}
+            ⚙️
           </button>
+
+          <!-- 點擊外部自動關閉背景遮罩 -->
+          <div v-if="showSettings" class="fixed inset-0 z-40" @click="showSettings = false" />
+
           <div
-            v-if="showQuality"
+            v-if="showSettings"
             data-testid="quality-menu"
-            class="absolute right-0 top-10 z-50 w-60 rounded-2xl border border-white/15 bg-slate-900/95 p-2.5 shadow-2xl backdrop-blur-md"
+            class="absolute right-0 top-12 z-50 max-h-[82vh] w-72 overflow-y-auto rounded-2xl border border-white/15 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-md"
           >
-            <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
+            <!-- 目前遊戲資訊 -->
+            <div v-if="round" class="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2 text-xs font-bold text-white/80">
+              <span class="truncate">{{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}</span>
+              <span v-if="round.practice" class="shrink-0 rounded bg-party-400/20 px-1.5 py-0.5 text-[10px] text-party-300">試玩</span>
+            </div>
+
+            <!-- 派對與回合控制 -->
+            <div class="mb-2.5 grid grid-cols-2 gap-1.5">
+              <button
+                v-if="round?.phase === 'playing'"
+                data-testid="pause"
+                class="rounded-xl bg-white/10 px-2.5 py-2 text-xs font-bold text-white hover:bg-white/20"
+                @click="showSettings = false; pause()"
+              >
+                ⏸ 暫停遊戲
+              </button>
+              <button
+                v-if="inGame"
+                data-testid="end-game"
+                class="rounded-xl bg-amber-500/85 px-2.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                @click="showSettings = false; confirmEndGame = true"
+              >
+                ⏭ {{ round?.practice ? '結束試玩' : isLast ? '結束這款' : '下一款' }}
+              </button>
+              <button
+                data-testid="finish-match"
+                class="rounded-xl bg-emerald-500/85 px-2.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                @click="showSettings = false; confirmFinishMatch = true"
+              >
+                🏆 提前頒獎
+              </button>
+              <button
+                data-testid="host-exit"
+                class="rounded-xl bg-rose-500/80 px-2.5 py-2 text-xs font-bold text-white hover:bg-rose-500"
+                @click="showSettings = false; confirmExit = true"
+              >
+                🚪 離開房間
+              </button>
+            </div>
+
+            <div class="my-2 border-t border-white/10" />
+
+            <!-- 遊戲美術風格 -->
+            <div class="mb-1.5 flex items-center justify-between px-1 text-xs text-white/60">
               <span>遊戲美術風格</span>
               <span
                 class="rounded px-1.5 py-0.5 text-[10px] font-bold"
@@ -328,41 +333,68 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
                 精細版
               </button>
             </div>
-            <p class="mb-2 px-1 text-[11px] leading-snug text-white/55">
-              目前預設：{{ getArtStyleLabel(artStyleSnap.globalStyle) }}（於進入遊戲前或下回合生效）
-            </p>
-            <div class="my-1.5 border-t border-white/10" />
-            <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
+
+            <div class="my-2 border-t border-white/10" />
+
+            <!-- 渲染畫質 -->
+            <div class="mb-1.5 flex items-center justify-between px-1 text-xs text-white/60">
               <span>渲染畫質（獨立於風格）</span>
               <span class="font-mono text-emerald-300">{{ qualitySnap.fps }} FPS</span>
             </div>
-            <button
-              v-for="opt in qualityOptions"
-              :key="opt.mode"
-              :data-testid="`quality-${opt.mode}`"
-              class="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-sm font-bold transition"
-              :class="qualitySnap.mode === opt.mode ? 'bg-amber-400 text-slate-950' : 'text-white/85 hover:bg-white/10'"
-              @click="setQualityMode(opt.mode)"
-            >
-              <span>{{ opt.label }}</span>
-              <span v-if="qualitySnap.mode === opt.mode" class="text-xs">✓</span>
-            </button>
-            <p v-if="qualitySnap.autoReason" class="mt-1.5 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
+            <div class="mb-2 grid grid-cols-3 gap-1">
+              <button
+                v-for="opt in qualityOptions"
+                :key="opt.mode"
+                :data-testid="`quality-${opt.mode}`"
+                class="rounded-lg px-2 py-1.5 text-xs font-bold transition"
+                :class="qualitySnap.mode === opt.mode ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                @click="setQualityMode(opt.mode)"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+            <p v-if="qualitySnap.autoReason" class="mb-2 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
               {{ qualitySnap.autoReason }}
             </p>
+
+            <div class="my-2 border-t border-white/10" />
+
+            <!-- 音量與系統工具 -->
+            <div class="mb-2 flex items-center gap-2 px-1">
+              <button data-testid="toggle-mute" class="text-base" :title="muted ? '取消靜音' : '靜音'" @click="toggleMute">
+                {{ muted || volume === 0 ? '🔇' : volume < 50 ? '🔉' : '🔊' }}
+              </button>
+              <input
+                data-testid="volume-slider"
+                type="range"
+                min="0"
+                max="100"
+                :value="muted ? 0 : volume"
+                class="min-w-0 flex-1 accent-amber-400"
+                @input="onVolumeInput"
+              />
+              <span class="w-9 text-right text-xs text-white/75">{{ muted ? '0%' : `${volume}%` }}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
+                :class="showLatency ? 'bg-sky-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                @click="showLatency = !showLatency"
+              >
+                📶 {{ showLatency ? '隱藏延遲' : '顯示延遲' }}
+              </button>
+              <button
+                class="rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white/85 hover:bg-white/20"
+                @click="showSettings = false; fullscreen()"
+              >
+                ⛶ 切換全螢幕
+              </button>
+            </div>
           </div>
         </div>
-        <button class="rounded-xl bg-white/10 px-2.5 py-1.5 text-sm hover:bg-white/20" title="延遲" @click="showLatency = !showLatency">📶</button>
-        <button class="rounded-xl bg-white/10 px-2.5 py-1.5 text-sm hover:bg-white/20" title="全螢幕" @click="fullscreen">⛶</button>
-        <button data-testid="host-exit" class="rounded-xl bg-rose-500/75 px-3 py-1.5 text-xs font-bold hover:bg-rose-500" title="解散房間" @click="confirmExit = true">🚪 離開</button>
       </div>
-    </div>
 
-    <!-- 16:9 舞台，等比縮放於頂欄下方剩餘空間，完全不被工具列遮擋 -->
-    <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-    <div class="relative overflow-hidden bg-[#1b1340]" style="width: min(100vw, calc((100dvh - 3rem) * 16 / 9)); aspect-ratio: 16 / 9" data-testid="stage">
-      <div ref="stageEl" class="absolute inset-0" data-testid="game-layer" />
-      <LatencyPanel v-if="showLatency" class="absolute bottom-3 left-3" />
+      <LatencyPanel v-if="showLatency" class="absolute bottom-3 left-3 z-30" />
 
       <InstructionsPanel
         v-if="round?.phase === 'instructions'"
@@ -408,7 +440,6 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         <p class="text-xl text-white/70">這一款不計分</p>
         <button data-testid="next-round" class="btn-primary px-10 py-4 text-2xl" @click="next">{{ isLast ? '看總排名 🏆' : '下一款 ▶' }}</button>
       </div>
-    </div>
     </div>
 
     <ConfirmDialog

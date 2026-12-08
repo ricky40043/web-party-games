@@ -523,7 +523,7 @@ class KartDashGame implements MiniGame {
     draw.roundRect(g, 24, 18, 300, 50, 25, 'rgba(16, 26, 40, 0.78)', 'rgba(255, 255, 255, 0.4)', 2.5)
     draw.text(g, `🏁 完賽 ${this.logic.finishedCount()} / ${n} 人`, 174, 43, 24, '#ffffff')
     draw.roundRect(g, 24, 76, 440, 46, 23, 'rgba(16, 26, 40, 0.72)', 'rgba(255, 210, 63, 0.45)', 2.5)
-    draw.text(g, '📱 左右傾轉向・前傾加速・後傾過彎', 244, 99, 22, '#ffe89c')
+    draw.text(g, '🕹️ 推動搖桿／方向鍵・指哪開哪', 244, 99, 22, '#ffe89c')
 
     for (const pp of this.popups) {
       const k = (this.now - pp.at) / 1.5
