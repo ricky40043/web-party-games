@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
 import { StaticPropLibrary } from '@/sdk/three/static-props'
+import { RiggedDragon } from './rigged-dragon'
 import { WEAK_POINTS, FIRE_ZONES, RANGE, type DragonLogic } from './logic'
 
 const OBSIDIAN = 0x1e2436
@@ -63,6 +64,7 @@ export class DragonScene {
   private readonly props = new StaticPropLibrary()
   private disposed = false
   private dragon = new THREE.Group()
+  private boss?: RiggedDragon
   private head = new THREE.Group()
   private jaw = new THREE.Group()
   private wings: THREE.Group[] = []
@@ -74,12 +76,12 @@ export class DragonScene {
   private flames: THREE.Mesh[] = []
 
   constructor(ctx: GameContext) {
-    this.engine = new three.PartyThreeEngine(ctx.stage, { skyTop: 0x160f29, skyBottom: 0x4b2436, fogColor: 0x2b172a, fogNear: 38, fogFar: 110 })
+    this.engine = new three.PartyThreeEngine(ctx.stage, { skyTop: 0x23192e, skyBottom: 0x874635, fogColor: 0x4a3039, fogNear: 41, fogFar: 105 })
     this.engine.canvas.dataset.testid = 'dragon-raid-3d'
     const s = this.engine.scene
-    this.engine.camera.position.set(0, 21, 24.5)
-    this.engine.camera.lookAt(0, 1.2, 0)
-    this.engine.camera.fov = 43
+    this.engine.camera.position.set(0, 17.5, 28)
+    this.engine.camera.lookAt(0, 1.8, -0.4)
+    this.engine.camera.fov = 46
     this.engine.camera.updateProjectionMatrix()
 
     // 灰燼神殿競技場（石磚紋理 + 熔岩護城光環 + 12 根符文火柱）
@@ -90,8 +92,8 @@ export class DragonScene {
       color: 0x7c2d12,
       map: lavaTex ?? undefined,
       emissive: 0xea580c,
-      emissiveIntensity: 0.55,
-      roughness: 0.45,
+      emissiveIntensity: 0.24,
+      roughness: 0.65,
     })
 
     s.add(mesh(new THREE.CylinderGeometry(24, 26, 0.8, 32), lavaMat, 0, -0.72, 0))
@@ -132,6 +134,22 @@ export class DragonScene {
     }).catch(() => {
       if (!this.disposed) this.engine.canvas.dataset.dungeonRubble = 'unavailable'
     })
+
+    // Authored temple modules outside the playable square; leave the front open for player visibility.
+    this.engine.canvas.dataset.templeArt = 'loading'
+    const walls = [-10, -5, 5, 10].map((x, i) => ({ x, z: -15.2, height: i % 2 ? 4.8 : 4.3, y: -0.2 }))
+    const side = [-1, 1].flatMap(d => [-10, -5].map(z => ({ x: d * 15, z, height: 3.6, y: -0.2, rotation: -d * Math.PI / 2 })))
+    const terrace = [-1, 1].flatMap(d => [-12, -8, -4, 0, 4, 8, 12].map(x => ({ x, z: d * 12.4, height: 0.636174, y: -0.67, rotation: ((x + 12) / 4 % 4) * Math.PI / 2 })))
+    void Promise.all([
+      this.props.place('dungeon.wall_arched', [{ x: 0, z: -15.2, height: 5, y: -0.2 }]),
+      this.props.place('dungeon.wall_cracked', walls),
+      this.props.place('dungeon.wall_broken', side),
+      this.props.place('dungeon.floor_tile_large_rocks', terrace),
+      this.props.place('dungeon.stairs', [{ x: 0, z: -18.1, height: 3.5, y: -0.2 }]),
+      this.props.place('dungeon.torch_lit', [-7.5, -2.5, 2.5, 7.5].map(x => ({ x, z: -14.5, height: 1.6, y: 2.2 }))),
+      this.props.place('dungeon.rubble_half', [-1, 1].flatMap(d => [-9, -5, 5].map(z => ({ x: d * 12.9, z, height: 0.75, rotation: d * z })))),
+    ]).then(() => { if (!this.disposed) this.engine.canvas.dataset.templeArt = 'glb' })
+      .catch(() => { if (!this.disposed) this.engine.canvas.dataset.templeArt = 'partial' })
 
     const warmRim = new THREE.DirectionalLight(0xff9e5e, 1.8)
     warmRim.position.set(-12, 11, -12)
@@ -274,6 +292,15 @@ export class DragonScene {
     }
 
     s.add(this.dragon)
+    this.engine.canvas.dataset.dragonModel = 'loading'
+    void RiggedDragon.load().then(boss => {
+      if (this.disposed) { boss.dispose(); return }
+      this.boss = boss
+      s.add(boss.root)
+      this.dragon.visible = false
+      this.engine.canvas.dataset.dragonModel = 'glb'
+      this.engine.canvas.dataset.dragonClips = String(boss.clipCount)
+    }).catch(() => { if (!this.disposed) this.engine.canvas.dataset.dragonModel = 'fallback' })
     for (const { m } of this.markers) s.add(m)
     for (const q of FIRE_ZONES) {
       const m = new THREE.Mesh(
@@ -317,6 +344,12 @@ export class DragonScene {
     this.coreOrb.rotation.y = now * 2.4
     this.coreOrb.scale.setScalar(0.92 + Math.sin(now * 6) * 0.12)
 
+    if (this.boss) {
+      const mode = fall > 0 || logic.defeatedAt !== null ? 'death' : b ? 'breath' : now - hitFlash < 0.35 ? 'hit' : f ? 'warning' : 'idle'
+      this.boss.update(dt, mode)
+      this.engine.canvas.dataset.dragonAnimation = mode
+    }
+
     for (const { q, m } of this.markers) {
       const active = q.part === lit && !over
       m.material.color.set(active ? 0xffd64b : 0x779398)
@@ -349,6 +382,7 @@ export class DragonScene {
   dispose() {
     this.disposed = true
     this.props.dispose()
+    this.boss?.dispose()
     this.engine.dispose()
   }
 }
