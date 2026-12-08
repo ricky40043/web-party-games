@@ -235,9 +235,12 @@ class KartDashGame implements MiniGame {
 
   onPlayerInput(input: PlayerInput) {
     if (this.podiumStartAt !== null) return
-    if (input.inputType !== 'tilt' && input.inputType !== 'axis') return
     const d = input.inputData ?? {}
-    this.logic.setTilt(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
+    if (input.inputType === 'axis') {
+      this.logic.setJoystick(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
+    } else if (input.inputType === 'tilt') {
+      this.logic.setTilt(input.playerId, Number(d.x) || 0, Number(d.y) || 0)
+    }
   }
 
   private worldOf(k: { x: number; y: number }, y = 0) {
@@ -575,7 +578,7 @@ export default defineGame({
   gameId: '067-kart-dash',
   thumbnail: '🏎️',
   instructions: [
-    '使用方向鍵／搖桿控制卡丁車：左右轉向，向上加速、向下煞車過彎',
+    '推動圓形搖桿（或方向鍵）：往哪個方向推，小車就往哪個方向轉彎並加速！',
     '善用賽道上的金色加速帶衝刺，避開內外草地減速區與護欄',
     '順時針跑完 3 圈即衝線！越快完賽分數越高（未完賽依圈數與進度計分）',
   ],

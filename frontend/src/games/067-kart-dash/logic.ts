@@ -92,9 +92,10 @@ export interface KartState extends physics.Body {
   finishedAt: number | null
   /** 完賽名次（1-based），未完賽為 null */
   finishRank: number | null
-  /** 玩家當前的傾斜輸入 */
+  /** 玩家當前的輸入 */
   tiltX: number
   tiltY: number
+  controlMode?: 'tilt' | 'joystick'
 }
 
 export interface BumpEvent {
@@ -308,6 +309,18 @@ export class KartDashLogic {
     if (!k) return
     const nx = Number(x) || 0
     const ny = Number(y) || 0
+    k.controlMode = 'tilt'
+    k.tiltX = Math.max(-1, Math.min(1, nx))
+    k.tiltY = Math.max(-1, Math.min(1, ny))
+  }
+
+  /** 圓形搖桿／方向鍵「指哪開哪」絕對方向控制：x 右為正、y 上為正 */
+  setJoystick(playerId: string, x: number, y: number) {
+    const k = this.karts.get(playerId)
+    if (!k) return
+    const nx = Number(x) || 0
+    const ny = Number(y) || 0
+    k.controlMode = 'joystick'
     k.tiltX = Math.max(-1, Math.min(1, nx))
     k.tiltY = Math.max(-1, Math.min(1, ny))
   }
@@ -346,17 +359,37 @@ export class KartDashLogic {
       const curProj = projectToTrack(k.x, k.y)
       k.onGrass = curProj.onGrass
 
-      // 轉向：煞車過彎時轉向略微更靈活
-      const brakeFactor = k.tiltY < 0 ? -k.tiltY : 0
-      const turnRate = (TURN_RATE + brakeFactor * BRAKE_TURN_BONUS) * (k.onGrass ? 0.85 : 1)
-      k.heading += k.tiltX * turnRate * dt
-
-      // 目標速度：基礎巡航 + 前傾加速 / 後傾煞車
+      // 轉向與目標速度
       let targetSpeed: number
-      if (k.tiltY >= 0) {
-        targetSpeed = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * k.tiltY
+      if (k.controlMode === 'joystick') {
+        const mag = Math.min(1, Math.hypot(k.tiltX, k.tiltY))
+        if (mag > 0.12) {
+          // 螢幕絕對方向導引：搖桿 y 上為正對應賽道座標 y 負方向
+          const desiredHeading = Math.atan2(-k.tiltY, k.tiltX)
+          let diff = desiredHeading - k.heading
+          while (diff > Math.PI) diff -= Math.PI * 2
+          while (diff < -Math.PI) diff += Math.PI * 2
+          const maxTurn = TURN_RATE * 2.25 * (k.onGrass ? 0.88 : 1) * dt
+          k.heading += Math.max(-maxTurn, Math.min(maxTurn, diff))
+          // 直線推滿達極速，大急彎微收油門讓過彎更穩不飛出草地
+          const turnSlowdown = Math.min(0.28, (Math.abs(diff) / Math.PI) * 0.35)
+          targetSpeed = (BASE_SPEED + (MAX_SPEED - BASE_SPEED) * mag) * (1 - turnSlowdown)
+        } else {
+          // 放開搖桿：保持目前方向平順巡航
+          targetSpeed = BASE_SPEED * 0.85
+        }
       } else {
-        targetSpeed = BASE_SPEED + (BASE_SPEED - BRAKE_SPEED) * k.tiltY
+        // 轉向：煞車過彎時轉向略微更靈活
+        const brakeFactor = k.tiltY < 0 ? -k.tiltY : 0
+        const turnRate = (TURN_RATE + brakeFactor * BRAKE_TURN_BONUS) * (k.onGrass ? 0.85 : 1)
+        k.heading += k.tiltX * turnRate * dt
+
+        // 目標速度：基礎巡航 + 前傾加速 / 後傾煞車
+        if (k.tiltY >= 0) {
+          targetSpeed = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * k.tiltY
+        } else {
+          targetSpeed = BASE_SPEED + (BASE_SPEED - BRAKE_SPEED) * k.tiltY
+        }
       }
 
       if (k.boostTimer > 0) {
