@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { WorldDesign } from './expansion-world-designs'
+import { createSurfaceTexture, type SurfacePattern } from './three/procedural-textures'
 
 // Each game keeps its own hand-authored landmark; environment families define its setting.
 const families={
@@ -160,23 +161,36 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
   for(let i=0;i<7;i++)cloud((i-3)*11,far+21+rnd()*8,base+14+rnd()*7,3.8+rnd()*2.4)
  }
  const geometries:Record<Shape,THREE.BufferGeometry>={
-  box:new THREE.BoxGeometry(1,1,1),ball:new THREE.SphereGeometry(.5,12,8),cone:new THREE.ConeGeometry(.5,1,7),
-  cylinder:new THREE.CylinderGeometry(.5,.5,1,8),rock:new THREE.IcosahedronGeometry(.5,0),
+  box:new THREE.BoxGeometry(1,1,1),ball:new THREE.SphereGeometry(.5,14,10),cone:new THREE.ConeGeometry(.5,1,9),
+  cylinder:new THREE.CylinderGeometry(.5,.5,1,10),rock:new THREE.IcosahedronGeometry(.5,1),
  }
+ const terrainPattern:SurfacePattern=water.has(habitat)?'water':habitat==='snow'?'snow':habitat==='desert'||habitat==='canyon'?'sand':habitat==='lava'?'lava':habitat==='forest'||habitat==='orchard'?'grass':habitat==='kitchen'||habitat==='manor'||habitat==='toys'||habitat==='theater'?'wood':habitat==='factory'||habitat==='laboratory'||habitat==='transport'?'metal':'stone'
+ const propPattern:SurfacePattern=habitat==='factory'||habitat==='laboratory'||habitat==='transport'?'metal':habitat==='kitchen'||habitat==='manor'||habitat==='toys'||habitat==='theater'?'wood':habitat==='snow'?'snow':'stone'
  const dummy=new THREE.Object3D(),color=new THREE.Color()
  for(const shape of Object.keys(geometries) as Shape[]){
   const lists=[parts.filter(item=>item.shape===shape&&!item.terrain),parts.filter(item=>item.shape===shape&&item.terrain)]
   if(lists.every(list=>!list.length)){geometries[shape].dispose();continue}
   for(const [batch,list] of lists.entries()){
   if(!list.length)continue
-  const m=new THREE.InstancedMesh(geometries[shape].clone(),new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),list.length)
+  const isTerrain=batch===1
+  const pattern=isTerrain?terrainPattern:propPattern
+  const tex=createSurfaceTexture(pattern,isTerrain?6:1)
+  const isWaterTerrain=isTerrain&&water.has(habitat)
+  const mat=new THREE.MeshStandardMaterial({
+   color:0xffffff,
+   map:tex??undefined,
+   flatShading:shape==='rock',
+   roughness:isWaterTerrain?.24:isTerrain&&habitat==='snow'?.52:pattern==='metal'?.42:isTerrain?.78:.68,
+   metalness:isWaterTerrain?.22:pattern==='metal'?.28:.05,
+  })
+  const m=new THREE.InstancedMesh(geometries[shape].clone(),mat,list.length)
   for(const [i,item] of list.entries()){
    dummy.position.copy(look).addScaledVector(right,item.x).addScaledVector(dir,item.z);dummy.position.y=item.y
    dummy.rotation.set(0,Math.atan2(-dir.x,-dir.z)+item.rot,0);dummy.scale.set(item.w,item.h,item.d);dummy.updateMatrix()
    m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color.setHex(item.color))
   }
   m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true
-  m.userData.environmentTerrain=batch===1
+  m.userData.environmentTerrain=isTerrain
   m.computeBoundingSphere();root.add(m)
   }
   geometries[shape].dispose()

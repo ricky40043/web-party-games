@@ -88,8 +88,9 @@ export class TugScene {
       const elapsed = now - (shakes.get(id) ?? -99)
       const active = elapsed >= 0 && elapsed < 0.22
       ch.root.position.x = x + offset
-      ch.root.rotation.z = dir * (active ? -0.18 : -0.07)
-      ch.setAnimation(active ? 'swing' : 'idle', 1.7)
+      // 拔河用力往後仰拉繩，帶出雙腳蹬地比力氣張力
+      ch.root.rotation.z = dir * (active ? -0.30 : -0.14)
+      ch.setAnimation(active ? 'swing' : 'idle', 1.85)
       ch.update(dt)
     })
     this.engine.render()

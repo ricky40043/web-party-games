@@ -35,6 +35,10 @@ export abstract class ExpansionRound implements MiniGame {
   protected camPos=new THREE.Vector3(0,18,24)
   protected camLook=new THREE.Vector3(0,1,0)
   protected lastFx=new Map<string,number>()
+  private prevPos=new Map<string,THREE.Vector3>()
+  private baseY=new Map<string,number>()
+  private lastInput=new Map<string,{at:number;type:string}>()
+  private autoDriven=new Set<string>()
   private framing = new ComposedGameplayFraming()
   private backdrop?: ReturnType<typeof buildVisualBackdrop>
   private worldFeedback?:WorldFeedback
@@ -139,12 +143,61 @@ export abstract class ExpansionRound implements MiniGame {
     this.ctx.audio.go();if(!this.ctx.music)this.ctx.audio.startBgm(138);this.ctx.sendToPlayers({prompt:this.hint,locked:false});this.begin()
   }
   onPlayerInput(input:PlayerInput) {
-    if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.chars.has(input.playerId))this.play(input)
+    if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.chars.has(input.playerId)){
+      this.lastInput.set(input.playerId,{at:this.now,type:input.inputType})
+      this.play(input)
+    }
+  }
+  private driveAutoMotion(dt:number,now:number){
+    if(dt<=0.0001)return
+    const id=this.ctx.gameId
+    const isPullGame=/tug|pull|pump|row|paddle|reel|rope|drill|saw|windup|climb|swing/i.test(id)
+    for(const [pid,ch] of this.chars){
+      const cur=ch.root.position
+      const prev=this.prevPos.get(pid)
+      if(!prev){
+        this.prevPos.set(pid,cur.clone())
+        this.baseY.set(pid,cur.y)
+        continue
+      }
+      const dx=cur.x-prev.x, dz=cur.z-prev.z
+      const horizSpeed=Math.hypot(dx,dz)/dt
+      const lifted=cur.y-(this.baseY.get(pid)??0)
+      prev.copy(cur)
+      // 只在角色未由遊戲自行指定特殊動畫（或上一幀是自動驅動）時介入，完全不干擾既有遊戲邏輯
+      if(ch.currentAnim!=='idle'&&!this.autoDriven.has(pid))continue
+      const inp=this.lastInput.get(pid)
+      const recent=inp!==undefined&&now-inp.at<0.32
+      let next:'idle'|'run'|'jump'|'attack'|'swing'='idle'
+      let spd=1
+      if(lifted>0.42){
+        next='jump'
+      }else if(horizSpeed>0.45){
+        next='run'
+        spd=Math.min(2.2,Math.max(0.9,horizSpeed/4.5))
+      }else if(recent){
+        if(inp.type==='shake'||inp.type==='swing'||isPullGame){
+          next='swing'
+          spd=1.45
+        }else if(inp.type==='press'||inp.type==='swipe'){
+          next='attack'
+          spd=1.25
+        }
+      }
+      if(next!=='idle'){
+        this.autoDriven.add(pid)
+        ch.setAnimation(next,spd)
+      }else if(this.autoDriven.has(pid)){
+        this.autoDriven.delete(pid)
+        ch.setAnimation('idle',1)
+      }
+    }
   }
   update(dt:number,now:number) {
     this.now=now
     if(this.started&&!this.result){
       this.simulate(dt,now);this.renderGame(dt,now)
+      this.driveAutoMotion(dt,now)
       this.worldFeedback?.update(now,this.chars,this.particles)
       if(this.isOver()){
         this.result={scores:this.scores(),details:this.details(),teams:this.teams()}

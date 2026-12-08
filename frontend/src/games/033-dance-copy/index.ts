@@ -154,7 +154,25 @@ class DanceCopy implements MiniGame {
   start() {
     this.startMs = this.ctx.now()
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '🔴↑　🔵↓　🟢←　🟡→（雙押要同時按兩顆）', locked: false, score: '0 分' })
+    this.ctx.sendToPlayers({
+      prompt: '🔴↑　🔵↓　🟢←　🟡→（雙押要同時按兩顆）',
+      locked: false,
+      score: '0 分',
+      phoneVisual: {
+        kind: 'rhythm',
+        title: '舞步節拍同步軌道',
+        originMs: this.startMs,
+        lanes: 4,
+        laneLabels: [
+          { label: '↑', color: '#ff4d6d' },
+          { label: '↓', color: '#3a86ff' },
+          { label: '←', color: '#2ec27e' },
+          { label: '→', color: '#ffd23f' },
+        ],
+        lookaheadMs: 1700,
+        notes: this.logic.chart.flatMap((n) => n.lanes.map((lane) => ({ t: n.t, lane }))),
+      },
+    })
   }
 
   private songMs() {

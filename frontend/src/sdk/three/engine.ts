@@ -1,4 +1,10 @@
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { hostQuality, type QualityProfile } from './quality'
 
 export interface ThreeEngineOptions {
   /** 天空頂部顏色 */
@@ -30,6 +36,11 @@ export class PartyThreeEngine {
   private readonly auditCharacters = (globalThis as typeof globalThis & { __partyCharacterAudit?: boolean }).__partyCharacterAudit === true
   private readonly skyDome: THREE.Mesh
   private scenery?: {scene:THREE.Scene;camera:THREE.Camera;root:THREE.Object3D;resize:(aspect:number)=>void;syncCamera?:(camera:THREE.PerspectiveCamera)=>void}
+  private envRT: THREE.WebGLRenderTarget | null = null
+  private composer: EffectComposer | null = null
+  private bloomPass: UnrealBloomPass | null = null
+  private unsubQuality: (() => void) | null = null
+  private lastRenderMs = 0
 
   constructor(
     private container: HTMLElement,
@@ -51,15 +62,25 @@ export class PartyThreeEngine {
     this.container.appendChild(this.canvas)
 
     let renderer: THREE.WebGLRenderer | null = null
+    const initialProfile = hostQuality.profile
     try {
       renderer = new THREE.WebGLRenderer({
         canvas: this.canvas,
-        antialias: true,
+        antialias: initialProfile.antialias,
         powerPreference: 'high-performance',
         alpha: false,
       })
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-      renderer.shadowMap.enabled = true
+      // 回報實際 GPU 名稱給自動畫質系統（若為軟體繪圖或弱效顯卡立即自動切輕量）
+      try {
+        const gl = renderer.getContext()
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info')
+        const gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? '') : ''
+        if (gpuName) hostQuality.reportRenderer(gpuName)
+      } catch {
+        /* ignore */
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hostQuality.profile.maxDpr))
+      renderer.shadowMap.enabled = hostQuality.profile.shadows
       renderer.shadowMap.type = THREE.PCFSoftShadowMap
       renderer.toneMapping = THREE.ACESFilmicToneMapping
       renderer.toneMappingExposure = 1.08
@@ -103,10 +124,73 @@ export class PartyThreeEngine {
     this.scene.add(rim)
 
     this.resize()
+    if (this.renderer) {
+      this.applyQuality(hostQuality.profile)
+      this.unsubQuality = hostQuality.subscribe((snap) => this.applyQuality(snap.profile))
+    }
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObs = new ResizeObserver(() => this.resize())
       this.resizeObs.observe(this.container)
     }
+  }
+
+  /** 即時套用畫質檔位（不重啟遊戲、不斷線）：DPR、陰影、PMREM 環境反射、Bloom 後處理 */
+  applyQuality(profile: QualityProfile) {
+    if (this.disposed || !this.renderer) return
+    const renderer = this.renderer
+    const dpr = Math.min(window.devicePixelRatio || 1, profile.maxDpr)
+    renderer.setPixelRatio(dpr)
+    renderer.shadowMap.enabled = profile.shadows
+    this.sun.castShadow = profile.shadows
+    if (profile.shadows && this.sun.shadow.mapSize.x !== profile.shadowMapSize) {
+      this.sun.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize)
+      this.sun.shadow.map?.dispose()
+      this.sun.shadow.map = null
+    }
+
+    // PMREM 環境反射（High / Ultra 開啟，Low / Medium 關閉以節省 GPU）
+    if (profile.envReflections) {
+      if (!this.envRT) {
+        try {
+          const pmrem = new THREE.PMREMGenerator(renderer)
+          const room = new RoomEnvironment()
+          this.envRT = pmrem.fromScene(room, 0.04)
+          room.dispose()
+          pmrem.dispose()
+        } catch {
+          this.envRT = null
+        }
+      }
+      this.scene.environment = this.envRT?.texture ?? null
+      this.scene.environmentIntensity = profile.envIntensity
+    } else {
+      this.scene.environment = null
+      this.scene.environmentIntensity = 0
+    }
+
+    // 輕量 Bloom 後處理（僅 Ultra 開啟，降檔時立即切回原生直出渲染零開銷）
+    if (profile.bloom) {
+      if (!this.composer) {
+        try {
+          const w = this.container.clientWidth || 1280
+          const h = this.container.clientHeight || 720
+          const composer = new EffectComposer(renderer)
+          composer.addPass(new RenderPass(this.scene, this.camera))
+          const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), profile.bloomStrength, 0.45, 0.86)
+          composer.addPass(bloom)
+          composer.addPass(new OutputPass())
+          this.composer = composer
+          this.bloomPass = bloom
+        } catch {
+          this.composer = null
+          this.bloomPass = null
+        }
+      } else if (this.bloomPass) {
+        this.bloomPass.strength = profile.bloomStrength
+      }
+    }
+    this.canvas.dataset.qualityTier = profile.tier
+    this.resize()
   }
 
   resize() {
@@ -116,6 +200,7 @@ export class PartyThreeEngine {
     this.camera.aspect = w / Math.max(1, h)
     this.camera.updateProjectionMatrix()
     this.renderer.setSize(w, h, false)
+    this.composer?.setSize(w, h)
   }
 
   /** Optional independent 3D environment pass. Render behind the entire game,
@@ -139,9 +224,18 @@ export class PartyThreeEngine {
 
   render() {
     if (this.disposed || !this.renderer) return
+    const nowMs = performance.now()
+    if (this.lastRenderMs > 0) hostQuality.reportFrameTime(nowMs - this.lastRenderMs, nowMs)
+    this.lastRenderMs = nowMs
+
     this.captureCharacterAudit()
     const renderer=this.renderer, layer=this.scenery
-    if(!layer?.root.visible){this.canvas.dataset.sceneryPass='inactive';renderer.render(this.scene,this.camera);return}
+    if(!layer?.root.visible){
+      this.canvas.dataset.sceneryPass='inactive'
+      if (hostQuality.profile.bloom && this.composer) this.composer.render()
+      else renderer.render(this.scene,this.camera)
+      return
+    }
     layer.resize(this.camera.aspect)
     layer.syncCamera?.(this.camera)
     const oldClear=renderer.autoClear, oldBackground=this.scene.background, oldSky=this.skyDome.visible
@@ -164,8 +258,16 @@ export class PartyThreeEngine {
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    this.unsubQuality?.()
+    this.unsubQuality = null
     this.resizeObs?.disconnect()
     this.resizeObs = null
+    this.envRT?.dispose()
+    this.envRT = null
+    this.scene.environment = null
+    this.composer?.dispose()
+    this.composer = null
+    this.bloomPass = null
     const disposeObject=(obj:THREE.Object3D) => {
       if(obj instanceof THREE.InstancedMesh)obj.dispose()
       if ((obj as THREE.Mesh).geometry) {
@@ -195,13 +297,14 @@ function disposeMaterial(m: THREE.Material) {
 }
 
 function createSkyDome(topHex: number, bottomHex: number): THREE.Mesh {
-  const geo = new THREE.SphereGeometry(220, 24, 16)
+  const geo = new THREE.SphereGeometry(220, 32, 20)
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
       topColor: { value: new THREE.Color(topHex) },
       bottomColor: { value: new THREE.Color(bottomHex) },
+      sunDir: { value: new THREE.Vector3(0.42, 0.48, -0.77).normalize() },
     },
     vertexShader: `
       varying vec3 vPos;
@@ -213,11 +316,75 @@ function createSkyDome(topHex: number, bottomHex: number): THREE.Mesh {
     fragmentShader: `
       uniform vec3 topColor;
       uniform vec3 bottomColor;
+      uniform vec3 sunDir;
       varying vec3 vPos;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash21(i);
+        float b = hash21(i + vec2(1.0, 0.0));
+        float c = hash21(i + vec2(0.0, 1.0));
+        float d = hash21(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p *= 2.04;
+          a *= 0.5;
+        }
+        return v;
+      }
+
       void main() {
-        float h = normalize(vPos).y;
-        float t = clamp(pow(max(h, 0.0), 0.55), 0.0, 1.0);
-        gl_FragColor = vec4(mix(bottomColor, topColor, t), 1.0);
+        vec3 dir = normalize(vPos);
+        float h = clamp(dir.y, -0.2, 1.0);
+        float t = clamp(pow(max(h, 0.0), 0.52), 0.0, 1.0);
+        vec3 sky = mix(bottomColor, topColor, t);
+
+        // 地平線大氣柔和霧帶
+        float horizonGlow = exp(-abs(h) * 7.5);
+        vec3 hazeCol = mix(bottomColor, vec3(1.0, 0.96, 0.9), 0.25);
+        sky = mix(sky, hazeCol, horizonGlow * 0.35);
+
+        // 判斷日夜：較亮的天空加太陽光暈與白雲，深色夜空加繁星與月暈
+        float skyLuma = dot(topColor, vec3(0.299, 0.587, 0.114));
+        float sunDot = max(dot(dir, sunDir), 0.0);
+        vec3 sunTint = skyLuma > 0.26 ? vec3(1.0, 0.95, 0.82) : vec3(0.78, 0.88, 1.0);
+        sky += sunTint * (pow(sunDot, 10.0) * 0.22 + pow(sunDot, 140.0) * 0.55);
+
+        if (h > 0.02) {
+          vec2 cloudUv = dir.xz / (h + 0.22) * 1.45;
+          float n1 = fbm(cloudUv + vec2(1.7, 3.1));
+          float n2 = fbm(cloudUv * 2.1 - vec2(4.2, 1.3));
+          float clouds = smoothstep(0.50, 0.78, n1 * 0.72 + n2 * 0.28);
+          float fade = smoothstep(0.02, 0.22, h) * (1.0 - smoothstep(0.75, 1.0, h) * 0.35);
+          if (skyLuma > 0.22) {
+            vec3 cloudLight = mix(vec3(0.95, 0.97, 1.0), vec3(1.0, 0.94, 0.84), pow(sunDot, 3.0) * 0.6);
+            vec3 cloudShadow = mix(bottomColor, topColor, 0.35);
+            vec3 cloudCol = mix(cloudShadow, cloudLight, smoothstep(0.48, 0.82, n1));
+            sky = mix(sky, cloudCol, clouds * fade * 0.52);
+          } else {
+            // 夜空繁星與薄雲
+            vec2 starCell = floor(dir.xz / (h + 0.15) * 42.0);
+            float star = step(0.986, hash21(starCell)) * smoothstep(0.08, 0.35, h);
+            sky += vec3(0.92, 0.96, 1.0) * star * 0.75;
+            sky = mix(sky, topColor * 1.35 + vec3(0.08, 0.1, 0.16), clouds * fade * 0.22);
+          }
+        }
+
+        gl_FragColor = vec4(sky, 1.0);
       }
     `,
   })

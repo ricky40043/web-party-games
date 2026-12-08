@@ -12,6 +12,7 @@ import SwipeDirection from './SwipeDirection.vue'
 import SwingController from './SwingController.vue'
 import TiltController from './TiltController.vue'
 import Touchpad from './Touchpad.vue'
+import PhoneMoleGrid from './PhoneMoleGrid.vue'
 import PhoneVisualPanel from './PhoneVisualPanel.vue'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
@@ -33,11 +34,23 @@ const current = computed(() => props.config.type === 'multi-button' && props.con
 
 <template>
   <div class="flex h-full w-full flex-col">
-    <p v-if="state.prompt" data-testid="controller-prompt" class="px-4 pt-2 text-center text-xl font-black leading-snug">{{ state.prompt }}</p>
-    <div v-if="state.phoneVisual && state.score" class="shrink-0 text-center text-sm font-bold">{{ state.score }}</div>
-    <PhoneVisualPanel v-if="state.phoneVisual && config.type !== 'touchpad'" :visual="state.phoneVisual" class="max-h-[42vh] shrink-0 overflow-y-auto" />
-    <div class="min-h-0 flex-1">
-      <component :is="current" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+    <p v-if="state.prompt" data-testid="controller-prompt" class="px-4 pt-2 text-center text-lg font-black leading-snug">{{ state.prompt }}</p>
+    <div v-if="state.phoneVisual && state.score" class="shrink-0 text-center text-sm font-bold text-amber-200">{{ state.score }}</div>
+
+    <!-- 打地鼠類：直接把 9 格做成可點擊冒地鼠盤面，不重複顯示上下兩組九宮格 -->
+    <div v-if="state.phoneVisual?.kind === 'mole'" class="min-h-0 flex-1">
+      <PhoneMoleGrid :visual="state.phoneVisual" :sender="sender" :disabled="disabled" :locked="state.locked" />
     </div>
+
+    <template v-else>
+      <PhoneVisualPanel
+        v-if="state.phoneVisual && config.type !== 'touchpad'"
+        :visual="state.phoneVisual"
+        :class="state.phoneVisual.kind === 'rhythm' ? 'min-h-[220px] flex-1' : 'max-h-[42vh] shrink-0 overflow-y-auto'"
+      />
+      <div :class="state.phoneVisual?.kind === 'rhythm' ? 'shrink-0 pb-3 pt-1' : 'min-h-0 flex-1'">
+        <component :is="current" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+      </div>
+    </template>
   </div>
 </template>

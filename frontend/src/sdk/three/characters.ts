@@ -155,6 +155,8 @@ export class PartyCharacter {
     readonly player: RosterPlayer,
     index = 0,
   ) {
+    // 使用 YXZ 旋轉順序，確保先套用朝向 (Y)，再沿角色自身軸線前傾/後靠 (X) 與側擺 (Z)
+    this.bodyPivot.rotation.order = 'YXZ'
     // Registered models must never flash their procedural stand-in, even on
     // the very first render before update() starts the asynchronous request.
     if (hasPlayableModel(player.character)) {
@@ -431,13 +433,86 @@ export class PartyCharacter {
 
   update(dt: number) {
     this.tryApprovedModel()
-    if (this.model) {
-      this.model.update(this.anim, this.animSpeed, dt)
-      return
-    }
     this.animTime += dt * this.animSpeed
     const t = this.animTime
-    const lerp = Math.min(1, dt * 16)
+    const lerp = Math.min(1, Math.max(0.05, dt * 14))
+
+    if (this.model) {
+      this.model.update(this.anim, this.animSpeed, dt)
+      // 在 GLB 骨架動畫上疊加全身重心與軀幹傾角（跑步前傾、划船後靠、揮手搖擺、勝利跳躍）
+      let bodyY = 0
+      let bodyPitch = 0
+      let bodyRoll = 0
+      switch (this.anim) {
+        case 'idle': {
+          bodyY = Math.sin(t * 2.8) * 0.025
+          bodyRoll = Math.sin(t * 1.4) * 0.02
+          break
+        }
+        case 'run': {
+          const w = t * 11.0
+          bodyY = Math.abs(Math.sin(w)) * 0.14
+          // 跑步明顯往前傾，速度越快前傾越明顯
+          bodyPitch = 0.2 + Math.min(0.16, Math.max(0, this.animSpeed - 1) * 0.08)
+          bodyRoll = Math.sin(w) * 0.065
+          break
+        }
+        case 'swing': {
+          // 划船 / 揮拉：前半前探抓水、後半大幅往後靠拉槳
+          const cycle = Math.sin(t * 7.5)
+          bodyPitch = -0.14 - cycle * 0.24
+          bodyY = Math.max(0, -cycle) * 0.05
+          bodyRoll = Math.cos(t * 7.5) * 0.04
+          break
+        }
+        case 'wave': {
+          // 打招呼揮手：親切微傾 + 輕快左右搖擺
+          bodyY = Math.abs(Math.sin(t * 4.2)) * 0.045
+          bodyPitch = 0.05
+          bodyRoll = Math.sin(t * 4.2) * 0.09
+          break
+        }
+        case 'jump': {
+          bodyY = 0.22 + Math.sin(t * 6.5) * 0.12
+          bodyPitch = -0.1
+          break
+        }
+        case 'attack': {
+          const s = Math.sin(t * 10)
+          bodyPitch = 0.12 + Math.max(0, s) * 0.2
+          bodyRoll = -s * 0.08
+          break
+        }
+        case 'hit': {
+          bodyPitch = -0.32
+          bodyY = 0.06
+          bodyRoll = Math.sin(t * 26) * 0.12
+          break
+        }
+        case 'fall': {
+          bodyPitch = 0.42 + Math.sin(t * 8) * 0.18
+          bodyRoll = Math.sin(t * 12) * 0.22
+          break
+        }
+        case 'victory': {
+          const w = t * 6.8
+          bodyY = Math.abs(Math.sin(w)) * 0.28
+          bodyPitch = -0.06
+          bodyRoll = Math.sin(w * 0.5) * 0.09
+          break
+        }
+        case 'lose': {
+          bodyY = -0.06
+          bodyPitch = 0.18
+          bodyRoll = Math.sin(t * 2.2) * 0.05
+          break
+        }
+      }
+      this.bodyPivot.position.y = THREE.MathUtils.lerp(this.bodyPivot.position.y, bodyY, lerp)
+      this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, bodyPitch, lerp)
+      this.bodyPivot.rotation.z = THREE.MathUtils.lerp(this.bodyPivot.rotation.z, bodyRoll, lerp)
+      return
+    }
 
     let bodyY = 0
     let bodyPitch = 0
@@ -499,7 +574,8 @@ export class PartyCharacter {
       }
       case 'swing': {
         const s = Math.sin(t * 9)
-        bodyRoll = s * 0.2
+        bodyPitch = -0.16 - s * 0.24
+        bodyRoll = s * 0.14
         lArmX = -1.4 + s * 1.2
         rArmX = -1.4 + s * 1.2
         lArmZ = 0.2

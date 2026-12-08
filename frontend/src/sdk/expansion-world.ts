@@ -107,22 +107,62 @@ export function buildWorldLayer(design:WorldDesign){
   const scene=new THREE.Scene()
   scene.background=new THREE.Color(design.skyBottom)
   scene.add(root)
-  const hemi=new THREE.HemisphereLight(0xffffff,0x8396b0,1.6)
-  const sun=new THREE.DirectionalLight(0xfff3df,2.2)
-  sun.position.set(-7,12,15)
-  scene.add(hemi,sun)
+  const hemi=new THREE.HemisphereLight(0xfffdf8,0x64748b,1.45)
+  const sun=new THREE.DirectionalLight(0xfff1d6,2.15)
+  sun.position.set(14,18,16)
+  const rim=new THREE.DirectionalLight(0x93c5fd,0.75)
+  rim.position.set(-16,10,-14)
+  scene.add(hemi,sun,rim)
   const camera=new THREE.OrthographicCamera(-12,12,7,-7,.1,100)
   camera.position.set(0,0,36)
   camera.lookAt(0,0,0)
-  // Camera-facing gradient behind the geometry. It never appears in game physics.
+  // Camera-facing atmospheric sky behind the geometry (clouds, sun halo, horizon haze / stars).
   const gradient=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
     depthWrite:false,depthTest:false,
     uniforms:{top:{value:new THREE.Color(design.skyTop)},bottom:{value:new THREE.Color(design.skyBottom)}},
     vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.999,1.0);}',
-    fragmentShader:'varying vec2 vUv;uniform vec3 top;uniform vec3 bottom;void main(){gl_FragColor=vec4(mix(bottom,top,smoothstep(0.0,1.0,vUv.y)),1.0); #include <colorspace_fragment>\n}'
+    fragmentShader:`
+      varying vec2 vUv;
+      uniform vec3 top;
+      uniform vec3 bottom;
+      float h21(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+34.5);return fract(p.x*p.y);}
+      float n2(vec2 p){
+        vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+        return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);
+      }
+      float fbm(vec2 p){
+        float v=0.0,a=0.5;
+        for(int i=0;i<4;i++){v+=a*n2(p);p*=2.05;a*=0.5;}
+        return v;
+      }
+      void main(){
+        float y = clamp(vUv.y, 0.0, 1.0);
+        vec3 col = mix(bottom, top, pow(y, 0.72));
+        float luma = dot(top, vec3(0.299, 0.587, 0.114));
+        // 地平線柔霧光
+        float haze = exp(-abs(y - 0.34) * 5.2);
+        col = mix(col, mix(bottom, vec3(1.0, 0.96, 0.88), 0.26), haze * 0.32);
+        // 太陽 / 月光光暈
+        float d = distance(vUv, vec2(0.78, 0.80));
+        vec3 orb = luma > 0.25 ? vec3(1.0, 0.94, 0.78) : vec3(0.75, 0.86, 1.0);
+        col += orb * (exp(-d * 4.5) * 0.22 + exp(-d * 22.0) * 0.42);
+        // 雲層或星點
+        if (y > 0.35) {
+          float c = fbm(vec2(vUv.x * 5.2, y * 4.4) + vec2(2.3, 1.1));
+          float band = smoothstep(0.50, 0.78, c) * smoothstep(0.35, 0.55, y);
+          if (luma > 0.22) {
+            col = mix(col, mix(vec3(0.96, 0.98, 1.0), orb, 0.25), band * 0.44);
+          } else {
+            float star = step(0.992, h21(floor(vUv * vec2(140.0, 80.0)))) * smoothstep(0.42, 0.72, y);
+            col += vec3(0.92, 0.96, 1.0) * star * 0.75;
+            col = mix(col, top * 1.4 + vec3(0.06, 0.08, 0.14), band * 0.22);
+          }
+        }
+        gl_FragColor = vec4(col, 1.0);
+#include <colorspace_fragment>
+      }
+    `
   }))
-  // GLSL preprocessor directives must start on a separate line.
-  gradient.material.fragmentShader=gradient.material.fragmentShader.replace('; #include',';\n#include')
   gradient.frustumCulled=false;gradient.renderOrder=-1000
   scene.add(gradient)
   group.updateMatrixWorld(true)

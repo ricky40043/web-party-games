@@ -30,6 +30,7 @@ class WhackMole implements MiniGame {
   private particles!: three.ParticleSystem
   private hud!: Canvas2D
   private now = 0
+  private startMs = 0
   private started = false
   private destroyed = false
   private preTime = 0
@@ -97,12 +98,37 @@ class WhackMole implements MiniGame {
     this.ctx.requestFrame(preTick)
   }
 
+  private buildPhoneMoleVisual(hitIds: number[] = []) {
+    return {
+      kind: 'mole' as const,
+      title: '🐹 地鼠即時同步板（直接看手機按對應編號！）',
+      originMs: this.startMs,
+      rows: 3,
+      cols: 3,
+      hitIds,
+      events: this.logic.moles.map((m) => ({
+        id: m.id,
+        hole: m.hole,
+        appearMs: Math.round(m.start * 1000),
+        hideMs: Math.round(m.end * 1000),
+        icon: m.kind === 'bomb' ? '💣' : m.kind === 'gold' ? '🌟' : '🐹',
+        color: m.kind === 'bomb' ? '#ef4444' : m.kind === 'gold' ? '#facc15' : '#4ade80',
+        danger: m.kind === 'bomb',
+      })),
+    }
+  }
+
   start() {
+    this.startMs = this.ctx.now()
     this.started = true
     this.ctx.audio.go()
     this.ctx.audio.startBgm(144)
-    // 手機只顯示分數，地鼠位置要看大螢幕
-    this.ctx.sendToPlayers({ prompt: '看大螢幕，按對應的洞！', locked: false, score: '0 分' })
+    this.ctx.sendToPlayers({
+      prompt: '看到 🐹🌟 就按對應編號，別打 💣！',
+      locked: false,
+      score: '0 分',
+      phoneVisual: this.buildPhoneMoleVisual(),
+    })
   }
 
   private inputGameTime(input: PlayerInput) {
@@ -186,7 +212,8 @@ class WhackMole implements MiniGame {
       if (now - (this.lastSent.get(id) ?? -1) < 0.3) return
       this.dirty.delete(id)
       this.lastSent.set(id, now)
-      this.ctx.sendToPlayers({ score: `${this.logic.players.get(id)!.score} 分` }, [id])
+      const pl = this.logic.players.get(id)!
+      this.ctx.sendToPlayers({ score: `${pl.score} 分`, phoneVisual: this.buildPhoneMoleVisual([...pl.whacked]) }, [id])
     })
 
     // 判斷是否進入 3.0 秒 3D 頒獎台階段

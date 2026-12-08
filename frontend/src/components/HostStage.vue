@@ -4,6 +4,7 @@ import { gameName, loadGame } from '@/games/registry'
 import { isBetaGame } from '@/catalog'
 import { normalizeTimeScale } from '@/sdk/time-scale'
 import { audioSettings } from '@/sdk/audio'
+import { hostQuality, type QualityMode, type QualitySnapshot } from '@/sdk/three/quality'
 import { serverClock } from '@/sdk/clock'
 import { inputLatency } from '@/sdk/latency'
 import { GameRuntime } from '@/sdk/runtime'
@@ -32,6 +33,20 @@ const exitParty = () => {
   socket.leaveRoom()
 }
 const showVolume = ref(false)
+const showQuality = ref(false)
+const qualitySnap = ref<QualitySnapshot>(hostQuality.getSnapshot())
+const unsubQuality = hostQuality.subscribe((s) => { qualitySnap.value = s })
+const qualityOptions: { mode: QualityMode; label: string }[] = [
+  { mode: 'auto', label: '自動' },
+  { mode: 'low', label: '輕量' },
+  { mode: 'medium', label: '標準' },
+  { mode: 'high', label: '高畫質' },
+  { mode: 'ultra', label: '極致' },
+]
+const setQualityMode = (m: QualityMode) => {
+  hostQuality.setMode(m)
+  showQuality.value = false
+}
 const volume = ref(Math.round(audioSettings.volume * 100))
 const muted = ref(audioSettings.muted)
 const unsubAudio = audioSettings.subscribe(() => {
@@ -70,6 +85,7 @@ async function ensureRuntime() {
   if (runtime && runtime.roundId !== r.roundId) destroyRuntime()
   if (!runtime) {
     const seq = ++createSeq
+    const loadStart = performance.now()
     const def = await loadGame(r.gameId)
     if (seq !== createSeq || !stageEl.value) return
     const roundId = r.roundId
@@ -86,6 +102,8 @@ async function ensureRuntime() {
     runtime = rt
     try {
       await rt.init()
+      // 偵測載入時間：若前端裝置載入超過 3.5 秒，Auto 模式下自動切換至輕量模式
+      hostQuality.reportLoadDuration(performance.now() - loadStart)
     } catch (err) {
       console.error(err)
       ui.showError('遊戲載入失敗，請跳過這款')
@@ -169,6 +187,7 @@ onBeforeUnmount(() => {
   socket.setLiveRoundProvider(null)
   offs.forEach((f) => f())
   unsubAudio()
+  unsubQuality()
   clearInterval(countdownTimer)
 })
 
@@ -233,6 +252,40 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
           >
             ⏭ {{ round?.practice ? '結束試玩' : isLast ? '結束這款' : '下一款' }}
           </button>
+          <div class="relative">
+            <button
+              data-testid="quality-toggle"
+              class="rounded-xl bg-black/40 px-2.5 py-2 text-xs font-bold text-white/90 hover:bg-black/60"
+              :title="qualitySnap.autoReason ?? '即時切換畫質（不重啟遊戲）'"
+              @click="showQuality = !showQuality"
+            >
+              🎨 {{ qualitySnap.mode === 'auto' ? `自動(${qualitySnap.profile.label})` : qualitySnap.profile.label }}
+            </button>
+            <div
+              v-if="showQuality"
+              data-testid="quality-menu"
+              class="absolute right-0 top-11 z-40 w-48 rounded-2xl border border-white/15 bg-slate-900/95 p-2 shadow-2xl backdrop-blur-md"
+            >
+              <div class="mb-1.5 flex items-center justify-between px-2 text-xs text-white/60">
+                <span>畫質設定</span>
+                <span class="font-mono text-emerald-300">{{ qualitySnap.fps }} FPS</span>
+              </div>
+              <button
+                v-for="opt in qualityOptions"
+                :key="opt.mode"
+                :data-testid="`quality-${opt.mode}`"
+                class="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-sm font-bold transition"
+                :class="qualitySnap.mode === opt.mode ? 'bg-amber-400 text-slate-950' : 'text-white/85 hover:bg-white/10'"
+                @click="setQualityMode(opt.mode)"
+              >
+                <span>{{ opt.label }}</span>
+                <span v-if="qualitySnap.mode === opt.mode" class="text-xs">✓</span>
+              </button>
+              <p v-if="qualitySnap.autoReason" class="mt-1.5 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
+                {{ qualitySnap.autoReason }}
+              </p>
+            </div>
+          </div>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="延遲" @click="showLatency = !showLatency">📶</button>
           <button class="rounded-xl bg-black/40 px-3 py-2" title="全螢幕" @click="fullscreen">⛶</button>
           <button data-testid="host-exit" class="rounded-xl bg-rose-500/60 px-3 py-2 text-sm font-bold" title="結束派對" @click="confirmExit = true">🚪 結束</button>

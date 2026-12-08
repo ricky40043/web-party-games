@@ -140,7 +140,24 @@ class KitchenRhythm implements MiniGame {
     this.startMs = this.ctx.now()
     this.started = true
     // 不啟動額外 BGM，保留原節拍音軌清晰節奏
-    this.ctx.sendToPlayers({ prompt: '🔴🔪 切　🔵🥄 攪　🟢🍳 翻', locked: false, score: '0 分' })
+    this.ctx.sendToPlayers({
+      prompt: '🔴🔪 切　🔵🥄 攪　🟢🍳 翻',
+      locked: false,
+      score: '0 分',
+      phoneVisual: {
+        kind: 'rhythm',
+        title: '料理節拍同步軌道',
+        originMs: this.startMs,
+        lanes: 3,
+        laneLabels: [
+          { label: '🔪', color: '#ff4d6d' },
+          { label: '🥄', color: '#3a86ff' },
+          { label: '🍳', color: '#2ec27e' },
+        ],
+        lookaheadMs: 1700,
+        notes: this.logic.chart.map((n) => ({ t: n.t, lane: n.lane })),
+      },
+    })
   }
 
   private songMs() {

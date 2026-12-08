@@ -22,7 +22,30 @@ export interface VisualGrid {
   art?: Art
 }
 export interface Point { x: number; y: number }
+export interface PhoneRhythmNote { t: number; lane: number; label?: string; color?: string }
+export interface PhoneRhythmVisual {
+  kind: 'rhythm'
+  title?: string
+  /** 開賽基準時間（serverClock 毫秒），手機端本機 60fps 捲動零延遲 */
+  originMs: number
+  lanes: number
+  laneLabels?: { label: string; color: string }[]
+  lookaheadMs?: number
+  notes: PhoneRhythmNote[]
+}
+export interface PhoneMoleEvent { id: number; hole: number; appearMs: number; hideMs: number; icon: string; color: string; danger?: boolean }
+export interface PhoneMoleVisual {
+  kind: 'mole'
+  title?: string
+  originMs: number
+  rows: number
+  cols: number
+  hitIds?: number[]
+  events: PhoneMoleEvent[]
+}
 export type PhoneVisual = VisualGrid
+  | PhoneRhythmVisual
+  | PhoneMoleVisual
   | { kind: 'draw'; title: string; points: Point[]; closed: boolean; round: number }
   | { kind: 'scratch'; title: string; cells: (string | null)[]; mask: string; resolution: number; round: number }
   | { kind: 'stars'; title: string; points: (Point & { mark?: string; lit?: boolean })[]; linked: number[]; round: number; target: Point[] }

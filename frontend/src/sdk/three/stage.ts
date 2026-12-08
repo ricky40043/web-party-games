@@ -83,6 +83,9 @@ export class PodiumRig {
   private spots: THREE.Vector3[] = []
   private origin: THREE.Vector3
   private confettiAcc = 0
+  private fireworkAcc = 0
+  private beams: THREE.Mesh[] = []
+  private crownRing: THREE.Group | null = null
   /** 剛上頒獎台的第一格要直接切鏡頭：從場地慢慢移過來會穿過場景模型 */
   private needCut = true
 
@@ -90,49 +93,141 @@ export class PodiumRig {
     this.origin = origin.clone()
     this.group.position.copy(origin)
 
-    // 圓形頒獎舞台底座
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.5, 0.4, 24), toonMat(0x312e81, 0.65))
-    floor.position.y = -0.2
+    // 圓形頒獎舞台底座 + 內外雙層發光光環
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(11.2, 11.8, 0.45, 36),
+      new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.35, metalness: 0.25 }),
+    )
+    floor.position.y = -0.22
     floor.receiveShadow = true
     this.group.add(floor)
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(10.8, 0.18, 8, 32), toonMat(0xfacc15, 0.35, 0.2))
-    ring.rotation.x = Math.PI / 2
-    ring.position.y = 0.04
-    this.group.add(ring)
+    const outerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(10.9, 0.2, 10, 48),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.6 }),
+    )
+    outerRing.rotation.x = Math.PI / 2
+    outerRing.position.y = 0.05
+    this.group.add(outerRing)
+
+    const innerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(6.4, 0.12, 8, 40),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.55, roughness: 0.2, metalness: 0.5 }),
+    )
+    innerRing.rotation.x = Math.PI / 2
+    innerRing.position.y = 0.04
+    this.group.add(innerRing)
+
+    // 舞台後方發光弧形榮耀拱門
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(6.8, 0.28, 12, 40, Math.PI),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.48, roughness: 0.25, metalness: 0.65 }),
+    )
+    arch.position.set(0, 0.2, -3.4)
+    this.group.add(arch)
+
+    // 拱門上的 9 顆星光燈球
+    for (let i = 0; i <= 8; i++) {
+      const a = (i / 8) * Math.PI
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 10, 8),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfffbeb : 0x7dd3fc }),
+      )
+      bulb.position.set(Math.cos(a) * 6.8, 0.2 + Math.sin(a) * 6.8, -3.2)
+      this.group.add(bulb)
+    }
+
+    // 4 道半透明動態舞台聚光燈光束
+    const beamConfigs = [
+      { x: -6.2, z: -2.2, color: 0xfde047, tilt: -0.35 },
+      { x: 6.2, z: -2.2, color: 0x38bdf8, tilt: 0.35 },
+      { x: -3.8, z: -4.2, color: 0xf472b6, tilt: -0.2 },
+      { x: 3.8, z: -4.2, color: 0x4ade80, tilt: 0.2 },
+    ]
+    for (const bc of beamConfigs) {
+      const beamGeo = new THREE.ConeGeometry(2.1, 13, 18, 1, true)
+      beamGeo.translate(0, -6.5, 0)
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: bc.color,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+      const beam = new THREE.Mesh(beamGeo, beamMat)
+      beam.position.set(bc.x, 10.5, bc.z)
+      beam.rotation.z = bc.tilt
+      beam.userData.baseTilt = bc.tilt
+      this.group.add(beam)
+      this.beams.push(beam)
+    }
 
     const configs = [
-      { x: 0, z: 0, h: 2.2, color: 0xfacc15, label: '1' },
-      { x: -2.6, z: 0.2, h: 1.5, color: 0xe2e8f0, label: '2' },
-      { x: 2.6, z: 0.2, h: 1.0, color: 0xd97706, label: '3' },
+      { x: 0, z: 0, h: 2.3, color: 0xfacc15, emissive: 0xb45309, label: '1' },
+      { x: -2.7, z: 0.25, h: 1.55, color: 0xe2e8f0, emissive: 0x475569, label: '2' },
+      { x: 2.7, z: 0.25, h: 1.05, color: 0xd97706, emissive: 0x7c2d12, label: '3' },
     ]
     for (const c of configs) {
-      const box = new THREE.Mesh(new THREE.BoxGeometry(2.2, c.h, 2.2), toonMat(c.color, 0.35, 0.2))
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(2.3, c.h, 2.3),
+        new THREE.MeshStandardMaterial({ color: c.color, emissive: c.emissive, emissiveIntensity: 0.2, roughness: 0.28, metalness: 0.48 }),
+      )
       box.position.set(c.x, c.h / 2, c.z)
       box.castShadow = true
       box.receiveShadow = true
       this.group.add(box)
 
+      // 頒獎台頂部發光邊框
+      const cap = new THREE.Mesh(
+        new THREE.BoxGeometry(2.44, 0.12, 2.44),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: c.color, emissiveIntensity: 0.45, roughness: 0.2, metalness: 0.5 }),
+      )
+      cap.position.set(c.x, c.h - 0.04, c.z)
+      this.group.add(cap)
+
       const badge = createBadge(c.label)
-      badge.position.set(c.x, c.h * 0.55, c.z + 1.13)
+      badge.position.set(c.x, c.h * 0.52, c.z + 1.18)
       this.group.add(badge)
 
       this.spots.push(new THREE.Vector3(origin.x + c.x, origin.y + c.h, origin.z + c.z))
     }
 
+    // 冠軍上方浮動發光星環
+    const crownGroup = new THREE.Group()
+    crownGroup.position.set(0, 5.4, 0)
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.08, 8, 28),
+      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.9, roughness: 0.15, metalness: 0.7 }),
+    )
+    halo.rotation.x = Math.PI / 2
+    crownGroup.add(halo)
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2
+      const star = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.18, 0),
+        new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfacc15, emissiveIntensity: 0.9 }),
+      )
+      star.position.set(Math.cos(a) * 0.95, 0.18, Math.sin(a) * 0.95)
+      crownGroup.add(star)
+    }
+    this.group.add(crownGroup)
+    this.crownRing = crownGroup
+
     // 氣球與樹木裝飾
-    this.group.add(createBalloonPost(-5.2, -2.5, 0))
-    this.group.add(createBalloonPost(5.2, -2.5, 3))
-    this.group.add(createTree(-7.2, -4.5, 1.1))
-    this.group.add(createTree(7.2, -4.5, 1.15))
+    this.group.add(createBalloonPost(-5.4, -2.2, 0))
+    this.group.add(createBalloonPost(5.4, -2.2, 3))
+    this.group.add(createTree(-7.6, -4.6, 1.1))
+    this.group.add(createTree(7.6, -4.6, 1.15))
 
     this.group.visible = false
   }
 
-  /** 把全部動物角色安排上頒獎台（前三名勝利動畫、其餘失敗動畫） */
+  /** 把全部角色安排上頒獎台（前三名勝利動畫、其餘失敗動畫） */
   placeCharacters(ranks: RankItem[], chars: Map<string, PartyCharacter>, particles?: ParticleSystem) {
     this.group.visible = true
     this.needCut = true
+    this.fireworkAcc = 0
     ranks.forEach((entry, idx) => {
       const ch = chars.get(entry.id)
       if (!ch) return
@@ -150,18 +245,20 @@ export class PodiumRig {
         ch.setAnimation('lose', 1)
       }
     })
-    particles?.spawnConfetti(this.origin.x, this.origin.y + 4.8, this.origin.z, 80)
+    particles?.spawnConfetti(this.origin.x, this.origin.y + 5.2, this.origin.z, 110)
+    particles?.spawnSparks(this.origin.x - 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0xfacc15, 28)
+    particles?.spawnSparks(this.origin.x + 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0x38bdf8, 28)
   }
 
   updateCamera(camera: THREE.PerspectiveCamera, dt: number, elapsed: number, particles?: ParticleSystem) {
-    const orbit = Math.sin(elapsed * 0.75) * 0.26
-    const dist = 10.8
+    const orbit = Math.sin(elapsed * 0.75) * 0.28
+    const dist = 10.6
     const targetPos = new THREE.Vector3(
       this.origin.x + Math.sin(orbit) * dist,
-      this.origin.y + 4.4,
+      this.origin.y + 4.35,
       this.origin.z + Math.cos(orbit) * dist,
     )
-    const look = new THREE.Vector3(this.origin.x, this.origin.y + 2.3, this.origin.z)
+    const look = new THREE.Vector3(this.origin.x, this.origin.y + 2.4, this.origin.z)
     if (this.needCut) {
       this.needCut = false
       camera.position.copy(targetPos)
@@ -170,11 +267,34 @@ export class PodiumRig {
     }
     camera.lookAt(look)
 
+    // 聚光燈左右掃射 + 冠軍光環旋轉漂浮
+    this.beams.forEach((beam, i) => {
+      const base = (beam.userData.baseTilt as number) ?? 0
+      beam.rotation.z = base + Math.sin(elapsed * (1.8 + i * 0.35) + i * 1.4) * 0.24
+    })
+    if (this.crownRing) {
+      this.crownRing.rotation.y = elapsed * 1.8
+      this.crownRing.position.y = 5.25 + Math.sin(elapsed * 3.2) * 0.16
+    }
+
     if (particles) {
       this.confettiAcc += dt
-      if (this.confettiAcc >= 0.55) {
+      if (this.confettiAcc >= 0.42) {
         this.confettiAcc = 0
-        particles.spawnConfetti(this.origin.x, this.origin.y + 5.0, this.origin.z, 22)
+        particles.spawnConfetti(this.origin.x + (Math.random() - 0.5) * 3.5, this.origin.y + 5.6, this.origin.z, 26)
+      }
+      this.fireworkAcc += dt
+      if (this.fireworkAcc >= 0.85) {
+        this.fireworkAcc = 0
+        const side = Math.random() > 0.5 ? 1 : -1
+        const color = DECOR_COLORS[Math.floor(Math.random() * DECOR_COLORS.length)]
+        particles.spawnSparks(
+          this.origin.x + side * (3.2 + Math.random() * 2.8),
+          this.origin.y + 4.8 + Math.random() * 2.4,
+          this.origin.z - 2.2,
+          color,
+          24,
+        )
       }
     }
   }

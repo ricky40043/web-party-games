@@ -133,7 +133,23 @@ class BeatDrummer implements MiniGame {
   start() {
     this.startMs = this.ctx.now()
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '🔴 左邊＝大鼓「咚」　🔵 右邊＝小鼓「噠」', locked: false, score: '0 分' })
+    this.ctx.sendToPlayers({
+      prompt: '🔴 左邊＝大鼓「咚」　🔵 右邊＝小鼓「噠」',
+      locked: false,
+      score: '0 分',
+      phoneVisual: {
+        kind: 'rhythm',
+        title: '節拍同步軌道（看手機也能直接打！）',
+        originMs: this.startMs,
+        lanes: 2,
+        laneLabels: [
+          { label: '咚', color: '#ff4d6d' },
+          { label: '噠', color: '#3a86ff' },
+        ],
+        lookaheadMs: 1700,
+        notes: this.logic.chart.map((n) => ({ t: n.t, lane: n.lane })),
+      },
+    })
   }
 
   /** 曲目時間（ms，伺服器時鐘） */

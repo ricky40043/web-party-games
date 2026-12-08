@@ -22,17 +22,27 @@ function hit(e: PointerEvent, lane: number) {
 </script>
 
 <template>
-  <div class="pad-surface grid h-full w-full gap-3 p-4" :style="{ gridTemplateColumns: `repeat(${lanes}, minmax(0, 1fr))` }">
-    <button
-      v-for="i in lanes"
-      :key="i"
-      :data-testid="`lane-${i - 1}`"
-      class="pad-surface rounded-3xl border-4 border-white/70 text-3xl font-black shadow-xl"
-      :style="{ background: labels[i - 1]?.color ?? COLORS[(i - 1) % COLORS.length], filter: flash === i - 1 ? 'brightness(1.5)' : '' }"
-      @pointerdown="hit($event, i - 1)"
-      @contextmenu.prevent
+  <div class="pad-surface flex h-full w-full items-center justify-center px-3 py-2">
+    <div
+      class="grid w-full max-w-[380px] gap-3"
+      :style="{ gridTemplateColumns: `repeat(${lanes}, minmax(0, 1fr))` }"
     >
-      {{ labels[i - 1]?.label ?? '♪' }}
-    </button>
+      <button
+        v-for="i in lanes"
+        :key="i"
+        :data-testid="`lane-${i - 1}`"
+        class="pad-surface relative flex aspect-square max-h-[124px] w-full items-center justify-center overflow-hidden rounded-3xl border-[3px] border-white/80 text-3xl font-black text-white shadow-[0_7px_0_rgba(0,0,0,0.45),0_12px_24px_rgba(0,0,0,0.35)] transition-transform duration-75 active:translate-y-1"
+        :style="{
+          background: `linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.22) 100%), ${labels[i - 1]?.color ?? COLORS[(i - 1) % COLORS.length]}`,
+          transform: flash === i - 1 ? 'translateY(4px) scale(0.96)' : '',
+          filter: flash === i - 1 ? 'brightness(1.35)' : '',
+        }"
+        @pointerdown="hit($event, i - 1)"
+        @contextmenu.prevent
+      >
+        <span class="pointer-events-none absolute inset-x-3 top-1.5 h-2 rounded-full bg-white/35" />
+        <span class="relative drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">{{ labels[i - 1]?.label ?? '♪' }}</span>
+      </button>
+    </div>
   </div>
 </template>

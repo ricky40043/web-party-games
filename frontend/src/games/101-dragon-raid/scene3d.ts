@@ -1,91 +1,330 @@
 import * as THREE from 'three'
-import { three,type GameContext } from '@/sdk'
-import { WEAK_POINTS,FIRE_ZONES,RANGE,type DragonLogic } from './logic'
-const stone=0x394b50,scale=0x315d62,spine=0xd2aa70
-function mesh(g:THREE.BufferGeometry,color:number,x=0,y=0,z=0){
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.1,flatShading:true}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m
+import { three, type GameContext } from '@/sdk'
+import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
+import { WEAK_POINTS, FIRE_ZONES, RANGE, type DragonLogic } from './logic'
+
+const OBSIDIAN = 0x1e2436
+const SCALE_DARK = 0x2a1f3d
+const SCALE_MID = 0x4c1d3d
+const BELLY_GOLD = 0xd99b43
+const HORN_GOLD = 0xf5d07a
+const EMBER = 0xff5a1f
+
+function mat(color: number, roughness = 0.48, metalness = 0.25, emissive = 0, emissiveIntensity = 0, flat = false) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, flatShading: flat })
+  if (emissive) {
+    m.emissive.set(emissive)
+    m.emissiveIntensity = emissiveIntensity
+  }
+  return m
 }
-function ell(c:number,x:number,y:number,z:number,a:number,b:number,d:number){const m=mesh(new THREE.SphereGeometry(1,18,12),c,x,y,z);m.scale.set(a,b,d);return m}
-function joint(a:THREE.Vector3,b:THREE.Vector3,r1:number,r2:number,c:number){const m=mesh(new THREE.CylinderGeometry(r2,r1,a.distanceTo(b),12),c);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());return m}
-const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
-function ring(r:number,c:number,x:number,z:number){const m=mesh(new THREE.RingGeometry(r-.10,r,64),c,x,.055,z);m.rotation.x=-Math.PI/2;const mat=m.material;mat.side=THREE.DoubleSide;mat.emissive.set(c);mat.emissiveIntensity=.45;return m}
-export class DragonScene{
- readonly engine:three.PartyThreeEngine
- private dragon=new THREE.Group()
- private head=new THREE.Group()
- private jaw=new THREE.Group()
- private wings:THREE.Group[]=[]
- private tail=new THREE.Group()
- private heroes=new Map<string,three.PartyCharacter>()
- private markers=WEAK_POINTS.map(q=>({q,m:ring(RANGE,0x88aeb4,q.x,q.z)}))
- private danger:THREE.Mesh[]=[]
- private flames:THREE.Mesh[]=[]
- constructor(ctx:GameContext){
-  this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x172b45,skyBottom:0x4e646b})
-  this.engine.canvas.dataset.testid='dragon-raid-3d'
-  const s=this.engine.scene
-  this.engine.camera.position.set(0,22,25);this.engine.camera.lookAt(0,0,0)
-  this.engine.camera.fov=43;this.engine.camera.updateProjectionMatrix()
-  s.add(mesh(new THREE.CylinderGeometry(16,17,1,12),0x202e35,0,-.65,0))
-  s.add(mesh(new THREE.BoxGeometry(21.2,.3,21.2),stone,0,-.18,0))
-  for(let x=-10;x<=10;x+=2)for(let z=-10;z<=10;z+=2)s.add(mesh(new THREE.BoxGeometry(1.93,.04,1.93),(x+z)%4?0x46575b:0x3d4f54,x,-.005,z))
-  s.add(ring(10.4,0xc5a673,0,0),ring(2.2,0x668c8c,0,0))
-  for(let i=0;i<12;i++){
-   const a=i*Math.PI/6,x=13*Math.cos(a),z=13*Math.sin(a)
-   s.add(mesh(new THREE.CylinderGeometry(.5,.8,3+(i%3),6),stone,x,1.5,z),mesh(new THREE.CylinderGeometry(.85,.85,.23,6),spine,x,3+(i%3)*.5,z))
-   const gem=mesh(new THREE.OctahedronGeometry(.43),0xff8f36,x,3.6+(i%3)*.5,z);gem.material.emissive.set(0xff6420);gem.material.emissiveIntensity=.75;s.add(gem)
+
+function mesh(g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) {
+  const o = new THREE.Mesh(g, m)
+  o.position.set(x, y, z)
+  o.castShadow = true
+  o.receiveShadow = true
+  return o
+}
+
+function ell(m: THREE.Material, x: number, y: number, z: number, a: number, b: number, d: number) {
+  const o = mesh(new THREE.SphereGeometry(1, 20, 14), m, x, y, z)
+  o.scale.set(a, b, d)
+  return o
+}
+
+function joint(a: THREE.Vector3, b: THREE.Vector3, r1: number, r2: number, m: THREE.Material) {
+  const o = mesh(new THREE.CylinderGeometry(r2, r1, a.distanceTo(b), 12), m)
+  o.position.copy(a).add(b).multiplyScalar(0.5)
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize())
+  return o
+}
+
+const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+
+function ring(r: number, c: number, x: number, z: number) {
+  const m = new THREE.MeshStandardMaterial({
+    color: c,
+    roughness: 0.35,
+    metalness: 0.3,
+    side: THREE.DoubleSide,
+    emissive: new THREE.Color(c),
+    emissiveIntensity: 0.55,
+  })
+  const o = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 64), m)
+  o.position.set(x, 0.055, z)
+  o.rotation.x = -Math.PI / 2
+  return o
+}
+
+export class DragonScene {
+  readonly engine: three.PartyThreeEngine
+  private dragon = new THREE.Group()
+  private head = new THREE.Group()
+  private jaw = new THREE.Group()
+  private wings: THREE.Group[] = []
+  private tail = new THREE.Group()
+  private coreOrb: THREE.Mesh
+  private heroes = new Map<string, three.PartyCharacter>()
+  private markers = WEAK_POINTS.map((q) => ({ q, m: ring(RANGE, 0x88aeb4, q.x, q.z) }))
+  private danger: THREE.Mesh[] = []
+  private flames: THREE.Mesh[] = []
+
+  constructor(ctx: GameContext) {
+    this.engine = new three.PartyThreeEngine(ctx.stage, { skyTop: 0x160f29, skyBottom: 0x4b2436, fogColor: 0x2b172a, fogNear: 38, fogFar: 110 })
+    this.engine.canvas.dataset.testid = 'dragon-raid-3d'
+    const s = this.engine.scene
+    this.engine.camera.position.set(0, 21, 24.5)
+    this.engine.camera.lookAt(0, 1.2, 0)
+    this.engine.camera.fov = 43
+    this.engine.camera.updateProjectionMatrix()
+
+    // 灰燼神殿競技場（石磚紋理 + 熔岩護城光環 + 12 根符文火柱）
+    const stoneTex = createSurfaceTexture('stone', 6)
+    const lavaTex = createSurfaceTexture('lava', 5)
+    const arenaMat = new THREE.MeshStandardMaterial({ color: 0x3b4252, map: stoneTex ?? undefined, roughness: 0.78, metalness: 0.15 })
+    const lavaMat = new THREE.MeshStandardMaterial({
+      color: 0x7c2d12,
+      map: lavaTex ?? undefined,
+      emissive: 0xea580c,
+      emissiveIntensity: 0.55,
+      roughness: 0.45,
+    })
+
+    s.add(mesh(new THREE.CylinderGeometry(24, 26, 0.8, 32), lavaMat, 0, -0.72, 0))
+    s.add(mesh(new THREE.CylinderGeometry(15.6, 16.4, 0.9, 24), mat(0x232938, 0.75, 0.2), 0, -0.5, 0))
+    s.add(mesh(new THREE.BoxGeometry(21.4, 0.34, 21.4), arenaMat, 0, -0.17, 0))
+    s.add(ring(10.5, 0xf59e0b, 0, 0), ring(2.4, 0xff5a1f, 0, 0))
+
+    const pillarMat = mat(0x2e3444, 0.68, 0.22)
+    const capMat = mat(HORN_GOLD, 0.32, 0.65)
+    const crystalMat = mat(0xff8f36, 0.2, 0.3, 0xff4d1a, 1.1)
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6
+      const x = 13.2 * Math.cos(a)
+      const z = 13.2 * Math.sin(a)
+      const h = 3.4 + (i % 3) * 0.6
+      s.add(
+        mesh(new THREE.CylinderGeometry(0.48, 0.78, h, 8), pillarMat, x, h / 2, z),
+        mesh(new THREE.CylinderGeometry(0.86, 0.64, 0.28, 8), capMat, x, h + 0.14, z),
+        mesh(new THREE.OctahedronGeometry(0.46, 0), crystalMat, x, h + 0.8, z),
+      )
+    }
+
+    const warmRim = new THREE.DirectionalLight(0xff9e5e, 1.8)
+    warmRim.position.set(-12, 11, -12)
+    const fireGlow = new THREE.PointLight(0xff5a1f, 2.8, 22)
+    fireGlow.position.set(0, 3.2, 2.2)
+    s.add(warmRim, fireGlow)
+
+    // ── 重製：威風暗黑烈焰巨龍魔王 ──
+    const bodyMat = mat(OBSIDIAN, 0.36, 0.38)
+    const armorMat = mat(SCALE_MID, 0.34, 0.42)
+    const darkScaleMat = mat(SCALE_DARK, 0.42, 0.3)
+    const bellyMat = mat(BELLY_GOLD, 0.42, 0.48)
+    const hornMat = mat(HORN_GOLD, 0.25, 0.65)
+    const clawMat = mat(0xfef3c7, 0.22, 0.5)
+    const eyeMat = mat(0xffd23f, 0.15, 0.1, 0xff3b00, 1.4)
+    const emberCoreMat = mat(0xff9f1c, 0.2, 0.2, EMBER, 1.2)
+    const wingMembraneMat = new THREE.MeshStandardMaterial({
+      color: 0x991b1b,
+      emissive: 0x450a0a,
+      emissiveIntensity: 0.45,
+      roughness: 0.52,
+      metalness: 0.18,
+      side: THREE.DoubleSide,
+    })
+
+    // 流線厚實胸腔、腰腹與發光熔岩龍心
+    this.dragon.add(
+      ell(bodyMat, 0, 1.85, 0.15, 1.55, 1.38, 2.35),
+      ell(armorMat, 0, 2.05, 0.75, 1.48, 1.15, 1.45),
+      ell(darkScaleMat, 0, 1.6, -1.25, 1.18, 1.05, 1.35),
+    )
+    // 胸腹金色鱗片層疊甲
+    for (let i = 0; i < 5; i++) {
+      this.dragon.add(ell(bellyMat, 0, 1.1 + i * 0.12, 1.65 - i * 0.68, 1.05 - i * 0.08, 0.32, 0.56))
+    }
+    this.coreOrb = mesh(new THREE.OctahedronGeometry(0.55, 1), emberCoreMat, 0, 1.8, 1.75)
+    this.dragon.add(this.coreOrb)
+
+    // 強壯四肢 + 肩甲 + 銳利金爪
+    for (const d of [-1, 1]) {
+      // 肩甲鱗刺
+      const pauldron = ell(armorMat, d * 1.35, 2.25, 0.9, 0.72, 0.58, 0.85)
+      pauldron.rotation.z = -d * 0.35
+      this.dragon.add(pauldron)
+      this.dragon.add(joint(v(d * 1.45, 2.45, 0.85), v(d * 2.05, 3.05, 0.55), 0.18, 0.02, hornMat))
+
+      for (const z of [-1.55, 1.1]) {
+        const knee = v(d * 1.95, 0.92, z + 0.38)
+        const foot = v(d * 2.0, 0.26, z + 0.98)
+        this.dragon.add(
+          joint(v(d * 0.95, 1.65, z), knee, 0.52, 0.36, bodyMat),
+          joint(knee, foot, 0.35, 0.25, darkScaleMat),
+          ell(bodyMat, foot.x, 0.24, foot.z + 0.1, 0.56, 0.28, 0.72),
+        )
+        for (let k = -1; k <= 1; k++) {
+          this.dragon.add(joint(v(foot.x + k * 0.26, 0.2, foot.z + 0.58), v(foot.x + k * 0.32, 0.06, foot.z + 1.05), 0.11, 0.015, clawMat))
+        }
+      }
+
+      // 宏偉雙節骨翼 + 熔岩紅蝠翅膜 + 翼頂爪刺
+      const w = new THREE.Group()
+      w.position.set(d * 1.05, 2.45, -0.35)
+      const pts = [
+        v(0, 0, 0),
+        v(d * 2.2, 2.25, -0.4),
+        v(d * 5.2, 2.15, 0.55),
+        v(d * 4.5, 0.45, 1.65),
+        v(d * 3.1, 0.65, 2.15),
+        v(d * 1.65, -0.1, 1.45),
+      ]
+      const wingGeo = new THREE.BufferGeometry()
+      wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5].flatMap((idx) => pts[idx].toArray()), 3))
+      wingGeo.computeVertexNormals()
+      w.add(mesh(wingGeo, wingMembraneMat))
+      w.add(joint(pts[0], pts[1], 0.2, 0.14, armorMat), joint(pts[1], pts[2], 0.14, 0.07, armorMat))
+      for (const tip of pts.slice(3)) w.add(joint(pts[1], tip, 0.09, 0.035, bodyMat))
+      // 翼肘金刺
+      w.add(joint(pts[1], v(d * 2.45, 2.95, -0.1), 0.14, 0.02, hornMat))
+      this.wings.push(w)
+      this.dragon.add(w)
+    }
+
+    // 修長威嚴龍頸（兩節微彎）
+    this.dragon.add(
+      joint(v(0, 1.95, 1.15), v(0, 2.85, 2.15), 0.85, 0.66, bodyMat),
+      joint(v(0, 2.85, 2.15), v(0, 3.45, 3.05), 0.66, 0.52, armorMat),
+    )
+
+    // 威嚴稜角龍頭 + 雙曲金角 + 赤紅發光龍眼 + 尖牙巨口
+    this.head.position.set(0, 3.45, 3.05)
+    const cranium = mesh(new THREE.BoxGeometry(1.42, 1.05, 1.55), bodyMat, 0, 0.06, 0.38)
+    const snout = mesh(new THREE.BoxGeometry(1.06, 0.62, 1.38), armorMat, 0, -0.06, 1.45)
+    const noseRidge = mesh(new THREE.ConeGeometry(0.28, 0.65, 6), hornMat, 0, 0.38, 1.92)
+    noseRidge.rotation.x = 0.5
+    this.head.add(cranium, snout, noseRidge)
+
+    // 下顎與口內烈焰光
+    this.jaw.position.set(0, -0.34, 0.58)
+    this.jaw.add(
+      mesh(new THREE.BoxGeometry(0.92, 0.3, 1.32), darkScaleMat, 0, -0.08, 0.72),
+      ell(emberCoreMat, 0, 0.06, 0.72, 0.38, 0.12, 0.55),
+    )
+    this.head.add(this.jaw)
+
+    for (const d of [-1, 1]) {
+      // 雙段彎曲螺旋金角 + 側頰角
+      const midHorn = v(d * 0.92, 0.85, -0.38)
+      this.head.add(
+        joint(v(d * 0.52, 0.42, 0.08), midHorn, 0.24, 0.15, hornMat),
+        joint(midHorn, v(d * 1.38, 1.55, -1.12), 0.15, 0.025, hornMat),
+        joint(v(d * 0.65, -0.05, 0.1), v(d * 1.15, -0.15, -0.45), 0.14, 0.02, hornMat),
+      )
+      // 兇悍眉骨 + 發光赤紅龍眼
+      const brow = mesh(new THREE.BoxGeometry(0.45, 0.16, 0.55), armorMat, d * 0.55, 0.32, 0.82)
+      brow.rotation.z = -d * 0.28
+      this.head.add(brow, ell(eyeMat, d * 0.58, 0.14, 0.86, 0.18, 0.13, 0.25))
+      // 上顎尖銳獠牙
+      for (let i = 0; i < 4; i++) {
+        this.head.add(joint(v(d * 0.44, -0.34, 1.0 + i * 0.32), v(d * 0.44, -0.62, 1.02 + i * 0.32), 0.075, 0.01, clawMat))
+      }
+    }
+    this.dragon.add(this.head)
+
+    // 霸氣多節龍尾 + 尾端烈焰戰斧刃
+    this.tail.position.set(0, 1.25, -2.05)
+    const tPts = [v(0, 0, 0), v(0.25, -0.25, -1.15), v(-0.22, -0.45, -2.35), v(0.08, -0.55, -3.55), v(0, -0.35, -4.5)]
+    for (let i = 0; i < tPts.length - 1; i++) {
+      this.tail.add(joint(tPts[i], tPts[i + 1], 0.68 - i * 0.13, 0.52 - i * 0.12, i % 2 ? armorMat : bodyMat))
+    }
+    const tailBlade = mesh(new THREE.OctahedronGeometry(0.65, 0), emberCoreMat, 0, -0.32, -4.75)
+    tailBlade.scale.set(0.25, 0.8, 1.45)
+    this.tail.add(tailBlade)
+    this.dragon.add(this.tail)
+
+    // 整排金色背棘
+    for (let i = 0; i < 9; i++) {
+      const z = 2.1 - i * 0.58
+      const y = i < 2 ? 3.25 - i * 0.15 : 2.95 - (i - 2) * 0.14
+      this.dragon.add(joint(v(0, y, z), v(0, y + 0.68, z - 0.36), 0.2, 0.02, hornMat))
+    }
+
+    s.add(this.dragon)
+    for (const { m } of this.markers) s.add(m)
+    for (const q of FIRE_ZONES) {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(q.w, q.d),
+        new THREE.MeshBasicMaterial({ color: 0xff401a, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
+      )
+      m.rotation.x = -Math.PI / 2
+      m.position.set(q.x, 0.09, q.z)
+      m.visible = false
+      s.add(m)
+      this.danger.push(m)
+    }
+    for (let i = 0; i < 40; i++) {
+      const m = mesh(new THREE.IcosahedronGeometry(0.28, 0), mat(i % 3 ? 0xff6622 : 0xffd23f, 0.2, 0.1, 0xff4500, 1.2))
+      m.visible = false
+      s.add(m)
+      this.flames.push(m)
+    }
+    ctx.players.forEach((p, i) => {
+      const ch = new three.PartyCharacter(p, i)
+      ch.root.scale.setScalar(0.76)
+      s.add(ch.root)
+      this.heroes.set(p.id, ch)
+    })
   }
-  const rim=new THREE.DirectionalLight(0xfab76f,1.5);rim.position.set(-10,9,-12);s.add(rim)
-  this.dragon.add(ell(scale,0,1.65,-.4,1.45,1.4,2.4),ell(0x92714d,0,1.35,1,1.13,.8,1.6))
-  for(const d of [-1,1]){
-   for(const z of [-1.6,1]){
-    this.dragon.add(joint(v(d*.8,1.6,z),v(d*1.8,.65,z+.3),.53,.36,scale),joint(v(d*1.8,.65,z+.3),v(d*1.8,.24,z+.9),.35,.23,scale),ell(scale,d*1.8,.21,z+.95,.52,.25,.7))
-    for(let k=-1;k<=1;k++)this.dragon.add(ell(spine,d*1.8+k*.26,.16,z+1.48,.10,.12,.30))
-   }
-   const w=new THREE.Group();w.position.set(d*.95,2.25,-.8)
-   const points=[v(0,0,0),v(d*2.1,1.85,-.25),v(d*4.2,1.35,.8),v(d*3.6,.15,1.55),v(d*2.6,.35,2),v(d*1.5,-.15,1.4)]
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,1,2,0,2,3,0,3,4,0,4,5].flatMap(i=>points[i].toArray()),3));g.computeVertexNormals()
-   const membrane=mesh(g,0x984c43);membrane.material.side=THREE.DoubleSide;w.add(membrane)
-   for(const end of points.slice(1))w.add(joint(points[0],end,.15,.045,scale))
-   w.add(joint(points[1],points[2],.12,.06,scale))
-   this.wings.push(w);this.dragon.add(w)
+
+  update(dt: number, now: number, logic: DragonLogic, over: boolean, hitFlash: number) {
+    const f = over ? null : logic.warningAt(now)
+    const b = over ? null : logic.breathingAt(now)
+    const lit = logic.glowAt(now)
+    const fall = logic.defeatedAt === null ? 0 : Math.min(1, (now - logic.defeatedAt) / 1.2)
+    this.dragon.position.set(now - hitFlash < 0.16 ? Math.sin(now * 85) * 0.15 : 0, Math.sin(now * 2.2) * 0.1 - fall * 0.95, 0)
+    this.dragon.rotation.z = fall * 1.15
+    this.head.rotation.x = f ? -0.22 : b ? -0.1 : Math.sin(now * 2.2) * 0.06
+    this.head.rotation.y = Math.sin(now * 1.4) * 0.08
+    this.jaw.rotation.x = b ? 0.52 : f ? 0.26 : 0.06 + Math.sin(now * 2.5) * 0.04
+    this.wings.forEach((w, i) => {
+      w.rotation.z = (i === 0 ? -1 : 1) * (f ? 0.34 : Math.sin(now * 2.8) * 0.16)
+    })
+    this.tail.rotation.y = Math.sin(now * 2.0) * 0.16
+    this.coreOrb.rotation.y = now * 2.4
+    this.coreOrb.scale.setScalar(0.92 + Math.sin(now * 6) * 0.12)
+
+    for (const { q, m } of this.markers) {
+      const active = q.part === lit && !over
+      m.material.color.set(active ? 0xffd64b : 0x779398)
+      m.material.emissive.set(active ? 0xffd64b : 0x42666b)
+      m.material.emissiveIntensity = active ? 0.95 + 0.35 * Math.sin(now * 7) : 0.25
+    }
+    this.danger.forEach((m, i) => {
+      m.visible = (f ?? b)?.dir === i
+      ;(m.material as THREE.MeshBasicMaterial).opacity = b ? 0.72 : 0.34 + 0.18 * Math.sin(now * 12)
+    })
+    this.flames.forEach((m, i) => {
+      m.visible = !!b
+      if (b) {
+        const q = FIRE_ZONES[b.dir]
+        const k = (i / 40 + now * 2.1) % 1
+        m.position.set(q.x + Math.sin(i * 2.4) * q.w * 0.43, 0.3 + k * 1.5, q.z + Math.cos(i * 3.9) * q.d * 0.44)
+        m.scale.setScalar(0.55 + k * 1.35)
+      }
+    })
+    for (const [id, ch] of this.heroes) {
+      const h = logic.heroes.get(id)!
+      ch.root.position.set(h.x, 0, h.z)
+      ch.setFacing(Math.atan2(h.fx, h.fz))
+      ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
+      ch.update(dt)
+    }
+    this.engine.render()
   }
-  this.dragon.add(joint(v(0,1.8,1),v(0,2.8,2.7),.9,.58,scale))
-  this.head.position.set(0,2.8,2.7)
-  this.head.add(ell(scale,0,0,.35,.84,.65,1.05),ell(scale,0,-.08,1.12,.62,.38,.65))
-  this.jaw.position.set(0,-.27,.48);this.jaw.add(ell(0x744b3e,0,-.07,.65,.54,.15,.65));this.head.add(this.jaw)
-  for(const d of [-1,1]){
-   this.head.add(joint(v(d*.58,.35,0),v(d*.95,1.05,-.45),.23,.025,spine))
-   const eye=ell(0xffbb42,d*.68,.17,.62,.14,.12,.22);eye.material.emissive.set(0xff9b2e);eye.material.emissiveIntensity=.8;this.head.add(eye)
-   for(let i=0;i<3;i++)this.head.add(joint(v(d*.39,-.19,.68+i*.24),v(d*.39,-.38,.68+i*.24),.075,.01,spine))
+
+  dispose() {
+    this.engine.dispose()
   }
-  this.dragon.add(this.head)
-  this.tail.position.set(0,1.1,-2)
-  const pts=[v(0,0,0),v(.2,-.3,-1.1),v(-.2,-.6,-2.2),v(0,-.75,-3.3)]
-  for(let i=0;i<pts.length-1;i++)this.tail.add(joint(pts[i],pts[i+1],.65-i*.17,.48-i*.17,scale))
-  this.tail.add(joint(pts[3],v(0,-.65,-3.8),.15,.015,spine));this.dragon.add(this.tail)
-  for(let i=0;i<7;i++)this.dragon.add(joint(v(0,2.75-i*.07,1-i*.55),v(0,3.3-i*.07,.7-i*.55),.22,.015,spine))
-  s.add(this.dragon)
-  for(const {m} of this.markers)s.add(m)
-  for(const q of FIRE_ZONES){
-   const m=new THREE.Mesh(new THREE.PlaneGeometry(q.w,q.d),new THREE.MeshBasicMaterial({color:0xff401a,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}))
-   m.rotation.x=-Math.PI/2;m.position.set(q.x,.09,q.z);m.visible=false;s.add(m);this.danger.push(m)
-  }
-  for(let i=0;i<36;i++){const m=mesh(new THREE.IcosahedronGeometry(.26,0),i%3?0xff6622:0xffc449);m.material.emissive.set(0xff5a20);m.material.emissiveIntensity=1;m.visible=false;s.add(m);this.flames.push(m)}
-  ctx.players.forEach((p,i)=>{const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(.74);s.add(ch.root);this.heroes.set(p.id,ch)})
- }
- update(dt:number,now:number,logic:DragonLogic,over:boolean,hitFlash:number){
-  const f=over?null:logic.warningAt(now),b=over?null:logic.breathingAt(now),lit=logic.glowAt(now)
-  const fall=logic.defeatedAt===null?0:Math.min(1,(now-logic.defeatedAt)/1.2)
-  this.dragon.position.set(now-hitFlash<.16?Math.sin(now*85)*.13:0,-fall*.9,0);this.dragon.rotation.z=fall*1.15
-  this.head.rotation.x=f?-.16:Math.sin(now*2)*.045;this.jaw.rotation.x=b?-.46:f?-.17:0
-  this.wings.forEach((w,i)=>w.rotation.z=(i===0?-1:1)*(f?.24:Math.sin(now*2.3)*.10))
-  this.tail.rotation.y=Math.sin(now*1.7)*.09
-  for(const {q,m} of this.markers){const active=q.part===lit&&!over;m.material.color.set(active?0xffd64b:0x779398);m.material.emissive.set(active?0xffd64b:0x42666b);m.material.emissiveIntensity=active?.9+.3*Math.sin(now*7):.25}
-  this.danger.forEach((m,i)=>{m.visible=(f??b)?.dir===i;(m.material as THREE.MeshBasicMaterial).opacity=b?.72:.32+.17*Math.sin(now*12)})
-  this.flames.forEach((m,i)=>{m.visible=!!b;if(b){const q=FIRE_ZONES[b.dir],k=(i/36+now*2)%1;m.position.set(q.x+Math.sin(i*2.4)*q.w*.43,.3+k*1.4,q.z+Math.cos(i*3.9)*q.d*.44);m.scale.setScalar(.5+k*1.3)}})
-  for(const [id,ch] of this.heroes){const h=logic.heroes.get(id)!;ch.root.position.set(h.x,0,h.z);ch.root.rotation.y=Math.atan2(-h.fz,h.fx);ch.setAnimation(fall?'victory':logic.isStunned(id,now)?'hit':now-h.lastAt<.34?'attack':Math.hypot(h.dx,h.dz)>.12?'run':'idle');ch.update(dt)}
-  this.engine.render()
- }
- dispose(){this.engine.dispose()}
 }

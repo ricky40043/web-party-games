@@ -12,6 +12,17 @@ const here = dirname(fileURLToPath(import.meta.url))
 const output = mediaOutput()
 const sourceRevision = process.env.MEDIA_SOURCE_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const players = Number(process.env.PLAYERS ?? 4)
+// 固定 2 男 2 女（8 人時 4 男 4 女）VRoid 3D 新角色陣容，髮色與服裝色系鮮明不撞色
+const MEDIA_CAST = [
+  'drive-red',       // 男 1：紅髮劍士
+  'vroid-victoria',  // 女 1：Victoria Rubin
+  'drive-teal',      // 男 2：藍綠髮少年
+  'vroid-vivi',      // 女 2：Vivi
+  'drive-blond',     // 男 3：金髮少年
+  'vroid-shino',     // 女 3：千駄ヶ谷篠
+  'vroid-sunshine',  // 男 4：Sunshine
+  'vroid-vita',      // 女 4：Vita
+] as const
 const coverOnly = process.env.COVER_ONLY === '1'
 const mode = process.env.FORCE === '1' ? 'force' : process.env.MEDIA_MODE ?? 'resume'
 const stageCount: Record<number, number> = {
@@ -68,7 +79,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
             activePlayers.add(message.data.playerId)
           }
         }))
-      })
+      }, MEDIA_CAST.slice(0, playerCount))
       const { host } = party
       const botErrors: string[] = []
       host.on('pageerror', error => notes.push(error.message))
@@ -93,8 +104,10 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
         await startWithPlaylist(party, [id])
         if (answerSeconds !== undefined) {
           const answerTime = host.getByTestId(`stroop-seconds-${answerSeconds}`)
-          await answerTime.click()
-          await expect(answerTime).toHaveAttribute('aria-pressed', 'true')
+          if ((await answerTime.count()) > 0) {
+            await answerTime.click()
+            await expect(answerTime).toHaveAttribute('aria-pressed', 'true')
+          }
         }
         const bot = (await import(`../bots/${id}.ts`)).default as Bot
         const maxTakes = count === 1 && recordVideo ? 5 : 1

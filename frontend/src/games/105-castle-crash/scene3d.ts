@@ -6,7 +6,6 @@ function mesh(g:THREE.BufferGeometry,c:THREE.ColorRepresentation,x=0,y=0,z=0){
 }
 function box(w:number,h:number,d:number,c:THREE.ColorRepresentation,x=0,y=0,z=0){return mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z)}
 function ball(r:number,c:THREE.ColorRepresentation,x=0,y=0,z=0){return mesh(new THREE.SphereGeometry(r,16,10),c,x,y,z)}
-function oval(r:number,c:THREE.ColorRepresentation,x:number,y:number,z:number,sx:number,sy:number,sz:number){const m=ball(r,c,x,y,z);m.scale.set(sx,sy,sz);return m}
 
 const S=0.02
 const wx=(x:number)=>(x-960)*S,wz=(y:number)=>(y-540)*S
@@ -65,11 +64,48 @@ export class CastleScene{
     const c=this.stages[2],dais=floor(110,160,1700,170,0x6b387f),carpet=floor(830,STAGE3_BOUNDS.top,260,STAGE3_BOUNDS.bottom-STAGE3_BOUNDS.top,0x7c3749)
     // 避免地毯與石磚同平面 Z-fighting。
     carpet.position.y=-0.025;c.add(dais,carpet)
-    const r=BOSS_R*S
-    this.boss.add(oval(r,0x40314f,0,0.9,0,0.9,0.75,0.78),ball(0.72,0x655079,0,1.8,-0.35))
-    for(const d of [-1,1]){this.boss.add(oval(0.65,0x8760b6,d*1.17,1.15,0,1.1,0.65,0.85),ball(0.36,0x3e344f,d*1.30,0.55,0.35))
-      const horn=mesh(new THREE.ConeGeometry(0.22,0.85,8),0xceb6ee,d*0.50,2.18,-0.32);horn.rotation.z=-d*0.45;this.boss.add(horn)
-      this.boss.add(ball(0.10,0xff566e,d*0.24,2.10,-0.80))}
+    // 重製：威嚴暗黑魔鎧魔王（黑金盔甲、巨型魔角皇冠、燃燒披風、發光赤眼、巨劍）
+    const r = BOSS_R * S
+    const armorMat = new THREE.MeshStandardMaterial({ color: 0x261a3b, roughness: 0.32, metalness: 0.55 })
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.75 })
+    const capeMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x450a0a, emissiveIntensity: 0.35, roughness: 0.6 })
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0xff1e42, emissiveIntensity: 1.4, roughness: 0.15 })
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x9333ea, emissiveIntensity: 1.1, roughness: 0.2 })
+
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.92, 1.55, 12), armorMat)
+    torso.position.set(0, 0.95, 0)
+    const chestGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), coreMat)
+    chestGem.position.set(0, 1.05, 0.82)
+    const cape = new THREE.Mesh(new THREE.BoxGeometry(r * 1.9, 1.35, 0.22), capeMat)
+    cape.position.set(0, 0.85, -0.92)
+    const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.76, 0.9, 10), armorMat)
+    helm.position.set(0, 2.05, -0.1)
+    const crown = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.1, 8, 20), trimMat)
+    crown.rotation.x = Math.PI / 2
+    crown.position.set(0, 2.48, -0.1)
+    this.boss.add(torso, chestGem, cape, helm, crown)
+
+    for (const d of [-1, 1]) {
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.76, 12, 10), armorMat)
+      pauldron.scale.set(1.15, 0.72, 0.95)
+      pauldron.position.set(d * 1.32, 1.42, 0)
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.78, 8), trimMat)
+      spike.position.set(d * 1.72, 1.78, 0)
+      spike.rotation.z = -d * 0.65
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 1.05, 10), armorMat)
+      arm.position.set(d * 1.48, 0.75, 0.35)
+      arm.rotation.x = 0.55
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.15, 8), trimMat)
+      horn.position.set(d * 0.62, 2.75, -0.15)
+      horn.rotation.z = -d * 0.48
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), eyeMat)
+      eye.position.set(d * 0.28, 2.1, 0.62)
+      this.boss.add(pauldron, spike, arm, horn, eye)
+    }
+    // 右手烈焰魔劍
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 2.1), coreMat)
+    blade.position.set(1.58, 0.62, 1.55)
+    this.boss.add(blade)
     c.add(this.boss)
     ctx.players.forEach((p,i)=>{const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(0.55);s.add(ch.root);this.chars.set(p.id,ch)})
   }
