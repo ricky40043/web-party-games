@@ -308,14 +308,15 @@ class RescueOpGame implements MiniGame {
   }
 
   private renderHighland(g: CanvasRenderingContext2D) {
-    if(!this.scene?.engine.renderer){
-    // 立體土坡底影
-    draw.roundRect(g, HIGHLAND.x - 10, HIGHLAND.y - 6, HIGHLAND.w + 20, HIGHLAND.h + 24, 42, '#5c7c47')
-    // 翠綠高地草坪
-    draw.roundRect(g, HIGHLAND.x, HIGHLAND.y, HIGHLAND.w, HIGHLAND.h, 36, '#74c668', '#d8f3dc', 5)
+    if (!this.scene?.engine.renderer) {
+      draw.roundRect(g, HIGHLAND.x - 10, HIGHLAND.y - 6, HIGHLAND.w + 20, HIGHLAND.h + 24, 42, '#5c7c47')
+      draw.roundRect(g, HIGHLAND.x, HIGHLAND.y, HIGHLAND.w, HIGHLAND.h, 36, '#74c668', '#d8f3dc', 5)
+      draw.text(g, '▲ 高地安全撤離區 ▲', HIGHLAND.x + HIGHLAND.w / 2, HIGHLAND.y + 30, 22, 'rgba(255,255,255,0.88)', 'center', 800)
+    } else {
+      const pt = this.scene.projectLogic(HIGHLAND.x + HIGHLAND.w / 2, HIGHLAND.y + 24, 1.0)
+      draw.roundRect(g, pt.x - 125, pt.y - 18, 250, 36, 14, 'rgba(20,40,25,0.72)')
+      draw.text(g, '▲ 高地安全撤離區 ▲', pt.x, pt.y, 20, '#ffffff', 'center', 800)
     }
-    // 高地標籤
-    draw.text(g, '▲ 高地安全撤離區 ▲', HIGHLAND.x + HIGHLAND.w / 2, HIGHLAND.y + 30, 22, 'rgba(255,255,255,0.88)', 'center', 800)
   }
 
   private renderDropZones(g: CanvasRenderingContext2D) {
@@ -329,6 +330,19 @@ class RescueOpGame implements MiniGame {
     })
 
     for (const z of DROP_ZONES) {
+      if (this.scene?.engine.renderer) {
+        const pt = this.scene.projectLogic(z.x, z.y, 2.3)
+        draw.roundRect(g, pt.x - 86, pt.y - 18, 172, 36, 14, 'rgba(20,30,45,0.82)')
+        draw.text(
+          g,
+          z.id === 'helipad' ? `🚁 小動物 +${SCORE_ANIMAL}` : `⛺ 補給箱 +${SCORE_SUPPLY}`,
+          pt.x,
+          pt.y,
+          20,
+          z.id === 'helipad' ? '#ffe066' : '#8ce99a',
+        )
+        continue
+      }
       const highlight = (z.accepts === 'animal' && anyAnimalCarried) || (z.accepts === 'supply' && anySupplyCarried)
       const pulse = highlight ? 1 + Math.sin(this.now * 7) * 0.06 : 1
 
@@ -412,6 +426,16 @@ class RescueOpGame implements MiniGame {
   }
 
   private renderFloodZones(g: CanvasRenderingContext2D) {
+    if (this.scene?.engine.renderer) {
+      for (const z of this.logic.floodZones) {
+        if (z.phase !== 'warning') continue
+        const leftSec = Math.max(1, Math.ceil(z.floodAt - this.now))
+        const pt = this.scene.projectLogic(z.x + z.w / 2, z.y + z.h / 2, 1.0)
+        draw.roundRect(g, pt.x - 138, pt.y - 26, 276, 52, 16, 'rgba(12, 74, 110, 0.85)', '#7dd3fc', 3)
+        draw.text(g, `⚠️ 漲潮預警 ${leftSec}s`, pt.x, pt.y + 1, 26, '#e0f2fe')
+      }
+      return
+    }
     for (const z of this.logic.floodZones) {
       if (z.phase === 'dry') continue
       g.save()
@@ -480,6 +504,14 @@ class RescueOpGame implements MiniGame {
 
     for (const it of this.logic.items) {
       if (it.state !== 'ground') continue
+      if (this.scene?.engine.renderer) {
+        if (it.kind === 'animal') {
+          const pt = this.scene.projectLogic(it.x, it.y, 1.55)
+          draw.roundRect(g, pt.x - 13, pt.y - 13, 26, 26, 13, '#ff4d4d')
+          draw.text(g, '!', pt.x, pt.y, 18, '#fff')
+        }
+        continue
+      }
       const bob = Math.sin(this.now * 4 + it.bobPhase) * 4
       const isAnimal = it.kind === 'animal'
 
@@ -527,6 +559,7 @@ class RescueOpGame implements MiniGame {
   }
 
   private renderGuideArrows(g: CanvasRenderingContext2D) {
+    const active3d = !!this.scene?.engine.renderer
     for (const p of this.logic.players) {
       if (p.carryingId === null) continue
       const it = this.logic.item(p.carryingId)
@@ -539,21 +572,29 @@ class RescueOpGame implements MiniGame {
       const dist = Math.hypot(dx, dy)
       if (dist < zone.r + 30) continue
 
+      const p0 = active3d
+        ? this.scene!.projectLogic(p.x + (dx / dist) * 40, p.y + (dy / dist) * 40, 0.8)
+        : { x: p.x + (dx / dist) * 40, y: p.y + (dy / dist) * 40 }
+      const p1 = active3d
+        ? this.scene!.projectLogic(zone.x - (dx / dist) * (zone.r + 8), zone.y - (dy / dist) * (zone.r + 8), 0.8)
+        : { x: zone.x - (dx / dist) * (zone.r + 8), y: zone.y - (dy / dist) * (zone.r + 8) }
+
       const roster = this.ctx.player(p.id)
       g.save()
       g.strokeStyle = roster?.hex ?? '#fff'
-      g.globalAlpha = 0.55
-      g.lineWidth = 4
+      g.globalAlpha = 0.65
+      g.lineWidth = 5
       g.setLineDash([12, 10])
       g.beginPath()
-      g.moveTo(p.x + (dx / dist) * 40, p.y + (dy / dist) * 40)
-      g.lineTo(zone.x - (dx / dist) * (zone.r + 8), zone.y - (dy / dist) * (zone.r + 8))
+      g.moveTo(p0.x, p0.y)
+      g.lineTo(p1.x, p1.y)
       g.stroke()
       g.restore()
     }
   }
 
   private renderPlayers(g: CanvasRenderingContext2D) {
+    if (this.scene?.engine.renderer) return
     for (const p of this.logic.players) {
       const rp = this.ctx.player(p.id)
       if (!rp) continue
@@ -602,14 +643,16 @@ class RescueOpGame implements MiniGame {
   }
 
   private renderEffects(g: CanvasRenderingContext2D) {
+    const active3d = !!this.scene?.engine.renderer
     // 水花圈
     this.splashes = this.splashes.filter((s) => this.now - s.at < 0.6)
     for (const s of this.splashes) {
+      const sp = active3d ? this.scene!.projectLogic(s.x, s.y, 0.5) : { x: s.x, y: s.y }
       const t = (this.now - s.at) / 0.6
       g.save()
       g.globalAlpha = 1 - t
       g.beginPath()
-      g.arc(s.x, s.y, 24 + t * 65, 0, Math.PI * 2)
+      g.arc(sp.x, sp.y, 24 + t * 65, 0, Math.PI * 2)
       g.strokeStyle = '#bae6fd'
       g.lineWidth = 6 * (1 - t)
       g.stroke()
@@ -619,10 +662,11 @@ class RescueOpGame implements MiniGame {
     // 飄字
     this.floats = this.floats.filter((f) => this.now - f.at < 1.1)
     for (const f of this.floats) {
+      const fp = active3d ? this.scene!.projectLogic(f.x, f.y, 2.2) : { x: f.x, y: f.y }
       const t = (this.now - f.at) / 1.1
       g.save()
       g.globalAlpha = 1 - t * t
-      draw.text(g, f.text, f.x, f.y - t * 48, 28, f.color)
+      draw.text(g, f.text, fp.x, fp.y - t * 48, 28, f.color)
       g.restore()
     }
   }

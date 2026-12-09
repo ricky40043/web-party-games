@@ -252,51 +252,55 @@ class CookieCutter implements MiniGame {
     })
     }
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    // 已切的刀痕
-    this.cuts.forEach((l, i) => this.drawChord(g, l, i === this.cuts.length - 1 && this.phase === 'reveal' ? '#fff' : '#6b3410', 10))
-
-    // 躲藏者標記
-    const hitR = HIT_R * CR * 2
-    for (const id of Object.keys(this.target)) {
-      const p = this.ctx.player(id)
-      if (!p) continue
-      const s = toScreen(this.shown[id])
-      const alive = this.logic.alive.has(id)
-      const justOut = this.phase === 'reveal' && this.last?.out.includes(id)
-      if (alive || justOut) {
-        g.beginPath()
-        g.arc(s.x, s.y, hitR, 0, Math.PI * 2)
-        g.fillStyle = justOut ? 'rgba(255,40,40,0.35)' : 'rgba(255,255,255,0.25)'
-        g.fill()
+    // 2D 降級模式才在 2D 畫刀痕、光環與切線；3D 模式全改在 3D 餅乾表面立體呈現以避免透視錯位
+    if (!active3d) {
+      this.cuts.forEach((l, i) => this.drawChord(g, l, i === this.cuts.length - 1 && this.phase === 'reveal' ? '#fff' : '#6b3410', 10))
+      const hitR = HIT_R * CR * 2
+      for (const id of Object.keys(this.target)) {
+        const p = this.ctx.player(id)
+        if (!p) continue
+        const s = toScreen(this.shown[id])
+        const alive = this.logic.alive.has(id)
+        const justOut = this.phase === 'reveal' && this.last?.out.includes(id)
+        if (alive || justOut) {
+          g.beginPath()
+          g.arc(s.x, s.y, hitR, 0, Math.PI * 2)
+          g.fillStyle = justOut ? 'rgba(255,40,40,0.35)' : 'rgba(255,255,255,0.25)'
+          g.fill()
+        }
+        g.globalAlpha = alive || justOut ? 1 : 0.35
+        draw.avatar(g, p, s.x, s.y, 30)
+        g.globalAlpha = 1
+        if (!alive) draw.text(g, '💔', s.x + 24, s.y - 24, 34)
       }
-      g.globalAlpha = alive || justOut ? 1 : 0.35
-      if(!active3d)draw.avatar(g, p, s.x, s.y, 30)
-      else if(alive || justOut)draw.text(g,p.name.slice(0,6),s.x,s.y+hitR+12,18,'#5a2f12')
-      g.globalAlpha = 1
-      if (!alive) draw.text(g, '💔', s.x + 24, s.y - 24, 34)
-    }
-
-    // 切刀手正在畫的線（預覽）
-    if (this.phase === 'cut' && this.dragStart && this.dragCur) {
-      const valid = isValidCut(this.dragStart, this.dragCur)
-      if (valid) {
-        const ch = chord(this.dragStart, this.dragCur)
-        if (ch) {
-          g.setLineDash([24, 18])
-          this.drawChord(g, ch, 'rgba(220,0,40,0.55)', 6)
-          g.setLineDash([])
+      if (this.phase === 'cut' && this.dragStart && this.dragCur) {
+        const valid = isValidCut(this.dragStart, this.dragCur)
+        if (valid) {
+          const ch = chord(this.dragStart, this.dragCur)
+          if (ch) {
+            g.setLineDash([24, 18])
+            this.drawChord(g, ch, 'rgba(220,0,40,0.55)', 6)
+            g.setLineDash([])
+          }
+        }
+        const a = toScreen(this.dragStart)
+        const b = toScreen(this.dragCur)
+        g.strokeStyle = '#e0002a'
+        g.lineWidth = 10
+        g.lineCap = 'round'
+        g.beginPath()
+        g.moveTo(a.x, a.y)
+        g.lineTo(b.x, b.y)
+        g.stroke()
+        draw.text(g, '🔪', b.x, b.y, 64)
+      }
+    } else {
+      for (const id of Object.keys(this.target)) {
+        if (!this.logic.alive.has(id) && this.shown[id]) {
+          const pt = this.scene!.projectCookie(this.shown[id], 1.2)
+          draw.text(g, '💔', pt.x, pt.y, 38)
         }
       }
-      const a = toScreen(this.dragStart)
-      const b = toScreen(this.dragCur)
-      g.strokeStyle = '#e0002a'
-      g.lineWidth = 10
-      g.lineCap = 'round'
-      g.beginPath()
-      g.moveTo(a.x, a.y)
-      g.lineTo(b.x, b.y)
-      g.stroke()
-      if(!active3d)draw.text(g, '🔪', b.x, b.y, 64)
     }
 
     this.renderSide(g)
