@@ -142,47 +142,49 @@ class CageCatch implements MiniGame {
 
     const s = this.logic.segment
     const cage = this.logic.cage
-    // 落點陰影
-    if (cage && !cage.landed) {
-      const r = this.logic.shadowRadius(this.now)
-      const k = Math.min(1, (this.now - cage.dropAt) / DROP_TIME)
-      g.beginPath()
-      g.arc(cage.x, cage.y, r, 0, Math.PI * 2)
-      g.fillStyle = `rgba(40,20,60,${0.15 + 0.35 * k})`
-      g.fill()
-      g.setLineDash([16, 10])
-      g.strokeStyle = '#ff4d6d'
-      g.lineWidth = 5
-      g.beginPath()
-      g.arc(cage.x, cage.y, CAGE_R, 0, Math.PI * 2)
-      g.stroke()
-      g.setLineDash([])
+    // 落點陰影與角色（3D 模式已改由 3D 地面光環與角色頭頂 3D 名牌顯示）
+    if (!active3d) {
+      if (cage && !cage.landed) {
+        const r = this.logic.shadowRadius(this.now)
+        const k = Math.min(1, (this.now - cage.dropAt) / DROP_TIME)
+        g.beginPath()
+        g.arc(cage.x, cage.y, r, 0, Math.PI * 2)
+        g.fillStyle = `rgba(40,20,60,${0.15 + 0.35 * k})`
+        g.fill()
+        g.setLineDash([16, 10])
+        g.strokeStyle = '#ff4d6d'
+        g.lineWidth = 5
+        g.beginPath()
+        g.arc(cage.x, cage.y, CAGE_R, 0, Math.PI * 2)
+        g.stroke()
+        g.setLineDash([])
+      }
+      const runners = this.logic.aliveRunners().sort((a, b) => a.y - b.y)
+      for (const r of runners) {
+        const p = this.ctx.player(r.id)
+        if (p) this.drawRunner(g, p, r.x, r.y, r.r)
+      }
+      if (cage) this.drawCage(g)
     }
-    // 落地的吊籠（底層：籠底）
-    const runners = this.logic.aliveRunners().sort((a, b) => a.y - b.y)
-    for (const r of runners) {
-      const p = this.ctx.player(r.id)
-      if(p){if(!active3d)this.drawRunner(g,p,r.x,r.y,r.r)
-      else{draw.roundRect(g,r.x-54,r.y+r.r+6,108,26,13,'rgba(60,30,70,0.65)');draw.text(g,p.name.slice(0,6),r.x,r.y+r.r+19,18,'#fff')}}
-    }
-    if(cage&&!active3d)this.drawCage(g)
     for (const d of this.dust) {
       const k = (this.now - d.at) / 0.6
+      const pt = active3d ? this.scene!.projectLogic(d.x, d.y, 0.2) : d
       g.globalAlpha = 1 - k
       g.strokeStyle = '#fff'
       g.lineWidth = 8
       g.beginPath()
-      g.arc(d.x, d.y, CAGE_R + k * 80, 0, Math.PI * 2)
+      g.arc(pt.x, pt.y, CAGE_R * (active3d ? 0.65 : 1) + k * 80, 0, Math.PI * 2)
       g.stroke()
     }
     g.globalAlpha = 1
-    // 準心
-    if (s && this.logic.phase(this.now) !== 'closed') this.drawAim(g)
+    // 準心（3D 模式已改為 3D 地面光環）
+    if (!active3d && s && this.logic.phase(this.now) !== 'closed') this.drawAim(g)
 
     for (const pp of this.popups) {
       const age = (this.now - pp.at) / 1.2
+      const pt = active3d ? this.scene!.projectLogic(pp.x, pp.y, 2.0 + age * 1.4) : { x: pp.x, y: pp.y - age * 60 }
       g.globalAlpha = Math.max(0, 1 - age)
-      draw.text(g, pp.text, pp.x, pp.y - age * 60, 42, pp.color, 'center', 900)
+      draw.text(g, pp.text, pt.x, pt.y, 42, pp.color, 'center', 900)
     }
     g.globalAlpha = 1
     this.drawHud(g)
