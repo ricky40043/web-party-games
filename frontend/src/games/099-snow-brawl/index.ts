@@ -178,21 +178,30 @@ class SnowBrawl implements MiniGame {
         draw.avatar(g, p, f.x, f.y, f.r)
       }
       }
-      if(active3d&&f.king)draw.text(g,'👑',f.x,f.y-f.r-26,42)
-      // 面向箭頭
-      g.strokeStyle = p.hex
-      g.lineWidth = 6
-      g.beginPath()
-      g.moveTo(f.x + f.faceX * (f.r + 6), f.y + f.faceY * (f.r + 6))
-      g.lineTo(f.x + f.faceX * (f.r + 26), f.y + f.faceY * (f.r + 26))
-      g.stroke()
-      g.globalAlpha = 1
-      draw.text(g, p.name, f.x, f.y + f.r + 26, f.king ? 30 : 22, '#1b2a4a')
-      // 血量
-      const bw = f.king ? 180 : 76
-      const by = f.y - f.r - (f.king ? 66 : 18)
-      draw.roundRect(g, f.x - bw / 2, by - 8, bw, 14, 7, 'rgba(0,0,0,0.25)')
-      draw.roundRect(g, f.x - bw / 2, by - 8, Math.max(8, (bw * f.hp) / f.maxHp), 14, 7, f.king ? '#ff4d6d' : '#3ddc84')
+      if (active3d) {
+        if (f.king) {
+          const pt = this.scene!.projectLogic(f.x, f.y, 3.8)
+          draw.text(g, `👑 ${p.name.slice(0, 6)}`, pt.x, pt.y, 28, '#1e3a8a')
+        }
+        g.globalAlpha = 1
+      } else {
+        // 面向箭頭（3D 模式已由 3D 箭頭指示）
+        g.strokeStyle = p.hex
+        g.lineWidth = 6
+        g.beginPath()
+        g.moveTo(f.x + f.faceX * (f.r + 6), f.y + f.faceY * (f.r + 6))
+        g.lineTo(f.x + f.faceX * (f.r + 26), f.y + f.faceY * (f.r + 26))
+        g.stroke()
+        g.globalAlpha = 1
+        draw.text(g, p.name, f.x, f.y + f.r + 26, f.king ? 30 : 22, '#1b2a4a')
+      }
+      // 血量（3D 模式以世界座標即時投影至角色頭頂）
+      const bw = f.king ? 180 : 86
+      const hpPt = active3d
+        ? this.scene!.projectLogic(f.x, f.y, f.king ? 4.35 : 3.25)
+        : { x: f.x, y: f.y - f.r - (f.king ? 66 : 18) }
+      draw.roundRect(g, hpPt.x - bw / 2, hpPt.y - 8, bw, 14, 7, 'rgba(0,0,0,0.35)')
+      draw.roundRect(g, hpPt.x - bw / 2, hpPt.y - 8, Math.max(8, (bw * f.hp) / f.maxHp), 14, 7, f.king ? '#ff4d6d' : '#3ddc84')
     }
     // 雪球
     for (const b of active3d?[]:this.logic.balls) {

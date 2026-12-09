@@ -180,16 +180,12 @@ class UfoCatch implements MiniGame {
     this.drawBench(g)
 
     const s = this.logic.segment
-    // 逃跑方
+    // 逃跑方（3D 模式已由角色內建 3D 頭頂名牌顯示）
     const runners = [...this.logic.runners.values()].filter((r) => r.caughtAt === null).sort((a, b) => a.y - b.y)
-    for (const r of runners) {
-      const p = this.ctx.player(r.id)
-      if(p){
-        if(!active3d)this.drawRunner(g,p,r.x,r.y,r.r)
-        else {
-          draw.roundRect(g,r.x-54,r.y+r.r+6,108,26,13,'rgba(0,0,0,0.65)')
-          draw.text(g,p.name.slice(0,6),r.x,r.y+r.r+19,18,'#fff')
-        }
+    if (!active3d) {
+      for (const r of runners) {
+        const p = this.ctx.player(r.id)
+        if (p) this.drawRunner(g, p, r.x, r.y, r.r)
       }
     }
     // 飛碟
@@ -197,17 +193,19 @@ class UfoCatch implements MiniGame {
       if(!active3d)this.drawUfo(g)
       else {
         const u=this.logic.ufo,cd=this.logic.beamCooldown(this.now),beam=this.logic.beamActive(this.now)
-        draw.text(g,this.name(s.hunterId),u.x,u.y-152,24,'#fff')
+        const pt=this.scene!.projectLogic(u.x,u.y,5.6)
+        draw.text(g,this.name(s.hunterId),pt.x,pt.y-24,24,'#fff')
         const label=beam?'光束發射！':cd>0?`冷卻 ${cd.toFixed(1)}s`:'光束就緒'
-        draw.roundRect(g,u.x-74,u.y-128,148,28,12,'rgba(15,23,42,0.82)')
-        draw.text(g,label,u.x,u.y-114,20,beam?'#e8ff9e':'#fff')
+        draw.roundRect(g,pt.x-74,pt.y-8,148,28,12,'rgba(15,23,42,0.82)')
+        draw.text(g,label,pt.x,pt.y+6,20,beam?'#e8ff9e':'#fff')
       }
     }
 
     for (const pp of this.popups) {
       const age = (this.now - pp.at) / 1.2
+      const pt = active3d ? this.scene!.projectLogic(pp.x, pp.y, 2.2 + age * 1.5) : { x: pp.x, y: pp.y - age * 60 }
       g.globalAlpha = Math.max(0, 1 - age)
-      draw.text(g, pp.text, pp.x, pp.y - age * 60, 40, pp.color, 'center', 900)
+      draw.text(g, pp.text, pt.x, pt.y, 40, pp.color, 'center', 900)
     }
     g.globalAlpha = 1
 

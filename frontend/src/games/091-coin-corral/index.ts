@@ -110,14 +110,16 @@ class CoinCorral implements MiniGame {
       g.clearRect(0,0,this.c.width,this.c.height)
       PENS.forEach(p=>{
         const t=this.logic.teams[p.team]
-        if(t)draw.text(g,`${t.name}圍欄`,p.inner.x+p.inner.w/2,p.inner.y+p.inner.h+50,28,t.color,'center',900)
+        if(t){
+          const pt=this.scene!.projectLogic(p.inner.x+p.inner.w/2,p.inner.y+p.inner.h+40,0.4)
+          draw.text(g,`${t.name}圍欄`,pt.x,pt.y,28,t.color,'center',900)
+        }
       })
-      this.logic.coins.forEach(c=>{if(c.value>1)draw.text(g,String(c.value),c.body.x,c.body.y,25,'#7a4a00','center',900)})
-      this.ctx.players.forEach(p=>{
-        const pu=this.logic.pushers.get(p.id);if(!pu)return
-        const {x,y,r}=pu.body
-        draw.roundRect(g,x-55,y+r+4,110,26,13,this.logic.teams[pu.team].color)
-        draw.text(g,p.name.slice(0,6),x,y+r+17,17,'#fff','center',800)
+      this.logic.coins.forEach(c=>{
+        if(c.value>1){
+          const pt=this.scene!.projectLogic(c.body.x,c.body.y,0.45)
+          draw.text(g,String(c.value),pt.x,pt.y,26,'#7a4a00','center',900)
+        }
       })
     }else{
       draw.clear(g, '#bde8a4', '#86c96b')
@@ -127,6 +129,7 @@ class CoinCorral implements MiniGame {
     }
     for (const f of this.floats) {
       const age = this.now - f.at
+      const pt = this.scene?.engine.renderer ? this.scene.projectLogic(f.x, f.y, 1.5 + age * 1.4) : { x: f.x, y: f.y - age * 60 }
       g.save()
       g.globalAlpha = Math.max(0, 1 - age * age)
       g.font = '900 38px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
@@ -134,9 +137,9 @@ class CoinCorral implements MiniGame {
       g.textBaseline = 'middle'
       g.lineWidth = 7
       g.strokeStyle = 'rgba(0,0,0,0.55)'
-      g.strokeText(f.text, f.x, f.y - age * 60)
+      g.strokeText(f.text, pt.x, pt.y)
       g.fillStyle = f.color
-      g.fillText(f.text, f.x, f.y - age * 60)
+      g.fillText(f.text, pt.x, pt.y)
       g.restore()
     }
     this.drawScoreboard(g)

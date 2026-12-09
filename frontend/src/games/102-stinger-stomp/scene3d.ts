@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
-import { FIELD, BOSS_R, JUMP_TIME, NEEDLE_R, type StingerStompLogic } from './logic'
+import { FIELD, BOSS_R, DIVE_RADIUS, JUMP_TIME, NEEDLE_R, type StingerStompLogic } from './logic'
 
 const S = 0.02
 const wx = (x: number) => (x - 960) * S
@@ -25,40 +25,72 @@ function addM(parent: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Materi
   return o
 }
 
-function camera() {
-  // 微斜 3D 俯角，看清楚暗黑機甲黃蜂女皇的流線裝甲、光翼與皇家冠冕
-  const c = new THREE.OrthographicCamera(-19.2, 19.2, 11.2, -11.2, 0.1, 140)
-  c.position.set(0, 42, 12)
-  c.lookAt(0, 0.2, 0.4)
-  return c
-}
-
 export class BeeScene {
   readonly engine: three.PartyThreeEngine
-  private cam = camera()
+  private artStyle: three.ArtStyle
+  private assets: three.AssetManager
+  private groupCamera: three.GroupCameraController
   private bee = new THREE.Group()
+  private classicBee = new THREE.Group()
+  private hornetMixer: THREE.AnimationMixer | null = null
   private wings: THREE.Group[] = []
   private heroes = new Map<string, three.PartyCharacter>()
   private needles: THREE.Mesh[] = []
   private shadow: THREE.Mesh
+  private diveFill: THREE.Mesh
+  private diveRing: THREE.Mesh
+  private restRing: THREE.Mesh
+  private disposed = false
 
   constructor(ctx: GameContext, flowers: { x: number; y: number; c: string; s: number }[]) {
-    this.engine = new three.PartyThreeEngine(ctx.stage, { skyTop: 0x38bdf8, skyBottom: 0xbbf7d0 })
+    this.engine = new three.PartyThreeEngine(ctx.stage, {
+      skyTop: 0x38bdf8,
+      skyBottom: 0xbbf7d0,
+      fogColor: 0xcffafe,
+      fogNear: 55,
+      fogFar: 140,
+      fov: 42,
+    })
     this.engine.canvas.dataset.testid = 'stinger-stomp-3d'
+    this.artStyle = three.hostArtStyle.resolveEffective(ctx.gameId || '102-stinger-stomp')
+    this.assets = new three.AssetManager(this.artStyle)
+    this.engine.canvas.dataset.artStyle = this.artStyle
     const s = this.engine.scene
+    s.add(this.assets.root)
+
+    // 動態多人跟隨鏡頭（斜 3D 透視，隨玩家與大黃蜂位置平滑縮放）
+    this.groupCamera = new three.GroupCameraController({
+      preset: 'boss-raid',
+      direction: [0, 0.68, 0.73],
+      lookAtOffset: [0, 0.8, 0],
+      fov: 42,
+      minDistance: 17,
+      maxDistance: 36,
+      bounds: { minX: -12, maxX: 12, minZ: -8, maxZ: 8 },
+    })
 
     const grassTex = createSurfaceTexture('grass', 8)
-    const outerGrass = new THREE.MeshStandardMaterial({ color: 0x4b873d, map: grassTex ?? undefined, roughness: 0.85 })
-    const innerGrass = new THREE.MeshStandardMaterial({ color: 0x7bc257, map: grassTex ?? undefined, roughness: 0.8 })
-    addM(s, new THREE.BoxGeometry(44, 0.4, 28), outerGrass, 0, -0.45, 0)
-    addM(
-      s,
-      new THREE.BoxGeometry((FIELD.right - FIELD.left) * S, 0.18, (FIELD.bottom - FIELD.top) * S),
-      innerGrass,
-      wx((FIELD.left + FIELD.right) / 2),
-      -0.06,
-      wz((FIELD.top + FIELD.bottom) / 2),
-    )
+    const outerGrassMat = new THREE.MeshStandardMaterial({ color: 0x4b873d, map: grassTex ?? undefined, roughness: 0.88 })
+    const innerGrassMat = new THREE.MeshStandardMaterial({ color: 0x7bc257, map: grassTex ?? undefined, roughness: 0.84 })
+    const outerFloor = addM(s, new THREE.BoxGeometry(110, 0.4, 90), outerGrassMat, 0, -0.45, 0)
+    const fw = (FIELD.right - FIELD.left) * S
+    const fh = (FIELD.bottom - FIELD.top) * S
+    const fcx = wx((FIELD.left + FIELD.right) / 2)
+    const fcz = wz((FIELD.top + FIELD.bottom) / 2)
+    const innerFloor = addM(s, new THREE.BoxGeometry(fw, 0.18, fh), innerGrassMat, fcx, -0.06, fcz)
+
+    // 場地四周立體木柵欄（強化 3D 空間邊界感）
+    const fenceWood = mat(0x9a6437, 0.78, 0.04)
+    const railH = 0.65
+    addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz - fh / 2 - 0.25)
+    addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz + fh / 2 + 0.25)
+    addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx - fw / 2 - 0.25, railH, fcz)
+    addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx + fw / 2 + 0.25, railH, fcz)
+    for (let x = -fw / 2; x <= fw / 2 + 0.01; x += fw / 8) {
+      for (const sz of [-fh / 2 - 0.25, fh / 2 + 0.25]) {
+        addM(s, new THREE.BoxGeometry(0.32, 1.15, 0.32), fenceWood, fcx + x, 0.55, fcz + sz)
+      }
+    }
 
     const centerMat = mat(0xffc53d, 0.5, 0.05)
     flowers.forEach((f) => {
@@ -71,7 +103,7 @@ export class BeeScene {
       addM(s, new THREE.SphereGeometry(r * 0.58, 8, 6), centerMat, wx(f.x), 0.18, wz(f.y))
     })
 
-    // ── 重製：流線銳利「暗黑機甲黃蜂女皇（Cyber Hornet Queen）」 ──
+    // ── Q 版幾何巨蜂（Classic 保留，精細版載入寫實大黃蜂 GLB 後自動隱藏） ──
     const R = BOSS_R * S
     const obsidian = mat(0x181826, 0.28, 0.55)
     const goldPlate = mat(0xfacc15, 0.24, 0.62, 0xb45309, 0.22)
@@ -89,7 +121,6 @@ export class BeeScene {
       depthWrite: false,
     })
 
-    // 流線尖尾蜂腹（多段銳利裝甲錐節，取代原本胖橢圓球）
     const segSpecs = [
       { z: -0.25, r1: R * 0.58, r2: R * 0.72, len: 0.95, m: goldPlate },
       { z: 0.45, r1: R * 0.72, r2: R * 0.62, len: 0.85, m: obsidian },
@@ -97,104 +128,202 @@ export class BeeScene {
       { z: 1.78, r1: R * 0.42, r2: R * 0.16, len: 0.75, m: obsidian },
     ]
     for (const seg of segSpecs) {
-      const m = addM(this.bee, new THREE.CylinderGeometry(seg.r1, seg.r2, seg.len, 10), seg.m, 0, 0.15, seg.z)
+      const m = addM(this.classicBee, new THREE.CylinderGeometry(seg.r1, seg.r2, seg.len, 10), seg.m, 0, 0.15, seg.z)
       m.rotation.x = Math.PI / 2
     }
-    // 尾部赤紅電漿巨針
-    const sting = addM(this.bee, new THREE.ConeGeometry(0.28, 1.35, 8), plasmaRed, 0, 0.1, 2.7)
+    const sting = addM(this.classicBee, new THREE.ConeGeometry(0.28, 1.35, 8), plasmaRed, 0, 0.1, 2.7)
     sting.rotation.x = Math.PI / 2
-
-    // 裝甲胸腔 + 雙肩噴射裝甲引擎
-    const thorax = addM(this.bee, new THREE.OctahedronGeometry(R * 0.58, 1), obsidian, 0, 0.35, -0.95)
+    const thorax = addM(this.classicBee, new THREE.OctahedronGeometry(R * 0.58, 1), obsidian, 0, 0.35, -0.95)
     thorax.scale.set(1.05, 0.85, 1.15)
     for (const d of [-1, 1]) {
-      const pod = addM(this.bee, new THREE.CylinderGeometry(0.24, 0.34, 1.05, 8), goldPlate, d * 1.12, 0.52, -0.82)
+      const pod = addM(this.classicBee, new THREE.CylinderGeometry(0.24, 0.34, 1.05, 8), goldPlate, d * 1.12, 0.52, -0.82)
       pod.rotation.x = Math.PI / 2
-      addM(this.bee, new THREE.SphereGeometry(0.2, 8, 6), visorGlow, d * 1.12, 0.52, -0.28)
+      addM(this.classicBee, new THREE.SphereGeometry(0.2, 8, 6), visorGlow, d * 1.12, 0.52, -0.28)
     }
-
-    // 銳利戰機頭盔 + V 字發光翡翠複眼面罩 + 女皇金冠
-    const head = addM(this.bee, new THREE.ConeGeometry(R * 0.48, 1.25, 6), obsidian, 0, 0.32, -1.85)
+    const head = addM(this.classicBee, new THREE.ConeGeometry(R * 0.48, 1.25, 6), obsidian, 0, 0.32, -1.85)
     head.rotation.x = -Math.PI / 2
-    const crownRing = addM(this.bee, new THREE.TorusGeometry(0.45, 0.08, 8, 18), goldPlate, 0, 0.92, -1.62)
+    const crownRing = addM(this.classicBee, new THREE.TorusGeometry(0.45, 0.08, 8, 18), goldPlate, 0, 0.92, -1.62)
     crownRing.rotation.x = Math.PI / 2
     for (let k = -1; k <= 1; k++) {
-      addM(this.bee, new THREE.ConeGeometry(0.11, 0.46, 5), goldPlate, k * 0.32, 1.2, -1.62)
+      addM(this.classicBee, new THREE.ConeGeometry(0.11, 0.46, 5), goldPlate, k * 0.32, 1.2, -1.62)
     }
     for (const d of [-1, 1]) {
-      const visor = addM(this.bee, new THREE.BoxGeometry(0.55, 0.24, 0.52), visorGlow, d * 0.44, 0.42, -1.96)
+      const visor = addM(this.classicBee, new THREE.BoxGeometry(0.55, 0.24, 0.52), visorGlow, d * 0.44, 0.42, -1.96)
       visor.rotation.y = -d * 0.42
       visor.rotation.z = -d * 0.18
-      const ant = addM(this.bee, new THREE.ConeGeometry(0.06, 0.95, 6), goldPlate, d * 0.42, 0.65, -2.55)
-      ant.rotation.x = -Math.PI / 2.4
-      ant.rotation.z = -d * 0.35
-
-      // 雙層刀鋒能量光翼（銳利稜角翅膀）
       for (const [layer, scale, zOff] of [[0, 1.0, -0.45], [1, 0.72, 0.25]] as const) {
         const wg = new THREE.Group()
         wg.position.set(d * 0.72, 0.78 - layer * 0.12, zOff)
         const blade = addM(wg, new THREE.BoxGeometry(2.65 * scale, 0.06, 0.92 * scale), wingMat, d * 1.32 * scale, 0, 0.18)
         blade.rotation.y = -d * 0.22
-        const rib = addM(wg, new THREE.BoxGeometry(2.7 * scale, 0.09, 0.12), goldPlate, d * 1.32 * scale, 0.02, -0.22)
-        rib.rotation.y = -d * 0.22
         wg.userData.side = d
         this.wings.push(wg)
-        this.bee.add(wg)
+        this.classicBee.add(wg)
       }
     }
-
+    this.bee.add(this.classicBee)
     s.add(this.bee)
 
-    this.shadow = addM(s, new THREE.TorusGeometry(R, 0.09, 8, 48), mat(0x1e3a1e, 0.8, 0), 0, 0.1, 0)
+    // 3D 地面警示圈（俯衝紅圈 + 喘氣金圈，與透視地面 100% 貼合）
+    this.shadow = addM(s, new THREE.TorusGeometry(R, 0.11, 8, 48), mat(0x1e3a1e, 0.8, 0), 0, 0.09, 0)
     this.shadow.rotation.x = Math.PI / 2
 
+    const diveR = DIVE_RADIUS * S
+    this.diveFill = new THREE.Mesh(
+      new THREE.CircleGeometry(diveR, 48),
+      new THREE.MeshBasicMaterial({ color: 0xff2b2b, transparent: true, opacity: 0.3, depthWrite: false }),
+    )
+    this.diveFill.rotation.x = -Math.PI / 2
+    this.diveFill.position.y = 0.08
+    this.diveFill.visible = false
+    s.add(this.diveFill)
+
+    this.diveRing = new THREE.Mesh(
+      new THREE.RingGeometry(diveR - 0.18, diveR + 0.06, 48),
+      new THREE.MeshBasicMaterial({ color: 0xff3b3b, side: THREE.DoubleSide, transparent: true, opacity: 0.92, depthWrite: false }),
+    )
+    this.diveRing.rotation.x = -Math.PI / 2
+    this.diveRing.position.y = 0.09
+    this.diveRing.visible = false
+    s.add(this.diveRing)
+
+    this.restRing = new THREE.Mesh(
+      new THREE.RingGeometry(R + 0.25, R + 0.55, 48),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false }),
+    )
+    this.restRing.rotation.x = -Math.PI / 2
+    this.restRing.position.y = 0.1
+    this.restRing.visible = false
+    s.add(this.restRing)
+
+    // 人物全面放大 2 倍，開啟 3D 頭頂名牌
     ctx.players.forEach((p, i) => {
       const ch = new three.PartyCharacter(p, i)
-      ch.root.scale.setScalar(0.68)
-      ch.setLabelVisible(false)
+      ch.root.scale.setScalar(1.38)
+      ch.setLabelVisible(true)
       s.add(ch.root)
       this.heroes.set(p.id, ch)
     })
+
+    // 精細版：寫實大黃蜂 GLB + 真實草地 PBR + 寫實橡樹林 + 遠景山壁 + 360° 日光 HDRI
+    if (this.artStyle === 'detailed') {
+      this.engine.canvas.dataset.detailedScene = 'loading'
+      this.classicBee.scale.setScalar(1.22)
+      void Promise.all([
+        this.assets.loadPbrMaterial('material.grass.01', { repeat: [18, 14], roughness: 0.92 }).then((m) => {
+          if (!this.disposed) outerFloor.material = m
+        }),
+        this.assets.loadPbrMaterial('material.grass.01', { repeat: [8, 5], roughness: 0.88, color: 0xd8f8c4 }).then((m) => {
+          if (!this.disposed) innerFloor.material = m
+        }),
+        this.assets.placeModel('nature.tree.oak.01', [
+          { x: -20, y: -0.2, z: -13, height: 9.5, rotationY: 0.4 },
+          { x: -11, y: -0.2, z: -15, height: 8.8, rotationY: 1.5 },
+          { x: 0, y: -0.2, z: -16, height: 10.2, rotationY: 2.3 },
+          { x: 11, y: -0.2, z: -15, height: 9.0, rotationY: 0.9 },
+          { x: 20, y: -0.2, z: -13, height: 9.8, rotationY: 2.8 },
+          { x: -22, y: -0.2, z: -2, height: 8.5, rotationY: 1.1 },
+          { x: 22, y: -0.2, z: -2, height: 8.6, rotationY: -0.8 },
+          { x: -21, y: -0.2, z: 9, height: 8.2, rotationY: 0.2 },
+          { x: 21, y: -0.2, z: 9, height: 8.4, rotationY: 2.1 },
+        ]),
+        this.assets.placeModel('nature.rock.volcanic_face.01', [
+          { x: -28, y: -3.5, z: -28, height: 16, rotationY: 0.4 },
+          { x: 0, y: -3.5, z: -32, height: 18, rotationY: 0.05 },
+          { x: 28, y: -3.5, z: -28, height: 16, rotationY: -0.4 },
+        ]),
+        this.assets.applyHdri(s, 'hdri.day.01', { asBackground: true, backgroundBlurriness: 0.04 }).then(() => {
+          if (!this.disposed) this.engine.hideSkyDome()
+        }),
+      ]).then(() => {
+        if (!this.disposed) this.engine.canvas.dataset.detailedScene = 'loaded'
+      }).catch(() => {
+        if (!this.disposed) this.engine.canvas.dataset.detailedScene = 'partial'
+      })
+    } else {
+      this.engine.canvas.dataset.detailedScene = 'classic'
+    }
+  }
+
+  /** 將邏輯座標 (x, y) 與高度 (yWorld) 投影到 1920×1080 2D HUD 座標 */
+  projectLogic(lx: number, ly: number, yWorld = 0.5): { x: number; y: number } {
+    const v = new THREE.Vector3(wx(lx), yWorld, wz(ly)).project(this.engine.camera)
+    return { x: (v.x * 0.5 + 0.5) * 1920, y: (-v.y * 0.5 + 0.5) * 1080 }
   }
 
   update(dt: number, now: number, L: StingerStompLogic) {
     const b = L.boss
     const alt = L.altitude()
     const tired = b.state === 'rest' || b.state === 'defeated'
-    this.bee.position.set(wx(b.x), 1.35 + alt * 2.8, wz(b.y) - alt * 2.4)
+    const bx = wx(b.x)
+    const bz = wz(b.y)
+    this.bee.position.set(bx, 1.5 + alt * 3.2, bz)
     this.bee.rotation.y = -b.facing + Math.PI / 2
-    this.bee.rotation.z = tired ? 0.18 : Math.sin(now * 6) * 0.05
+    this.bee.rotation.z = tired ? 0.22 : Math.sin(now * 6) * 0.05
+    if (this.hornetMixer) {
+      this.hornetMixer.update(dt * (tired ? 0.35 : 1.0))
+    }
     this.wings.forEach((w) => {
       const d = (w.userData.side as number) ?? 1
       w.rotation.z = d * (0.18 + Math.sin(now * (tired ? 5 : 44)) * (tired ? 0.12 : 0.55))
     })
-    this.shadow.position.set(wx(b.x), 0.1, wz(b.y))
+    this.shadow.position.set(bx, 0.09, bz)
     this.shadow.scale.setScalar(1 - alt * 0.15)
+
+    // 3D 俯衝警示紅圈與喘氣金環
+    const showDive = b.state === 'warn' || b.state === 'dive'
+    this.diveFill.visible = showDive
+    this.diveRing.visible = showDive
+    if (showDive) {
+      const p = b.state === 'warn' ? Math.min(1, b.t / b.dur) : 1
+      const tx = wx(b.tx)
+      const tz = wz(b.ty)
+      this.diveFill.position.set(tx, 0.08, tz)
+      this.diveFill.scale.setScalar(Math.max(0.08, p))
+      this.diveRing.position.set(tx, 0.09, tz)
+    }
+    this.restRing.visible = b.state === 'rest'
+    if (b.state === 'rest') {
+      const pulse = 1 + 0.08 * Math.sin(now * 12)
+      this.restRing.position.set(bx, 0.1, bz)
+      this.restRing.scale.setScalar(pulse)
+    }
+
+    const targets: three.CameraTarget[] = [{ id: 'boss', x: bx, y: 1.5, z: bz, radius: 2.8 }]
     this.heroes.forEach((ch, id) => {
       const h = L.heroes.get(id)!
-      const lift = h.air > 0 ? Math.sin((1 - h.air / JUMP_TIME) * Math.PI) * 70 : 0
-      ch.root.position.set(wx(h.x), 0.12 + lift * S, wz(h.y - lift))
+      const lift = h.air > 0 ? Math.sin((1 - h.air / JUMP_TIME) * Math.PI) * 90 : 0
+      const hx = wx(h.x)
+      const hz = wz(h.y)
+      ch.root.position.set(hx, 0.08 + lift * S, hz)
       if (Math.hypot(h.vx, h.vy) > 5) ch.setFacing(Math.atan2(h.vx, h.vy))
       ch.root.visible = h.stun > 0 || h.invuln <= 0 || Math.floor(now * 12) % 2 !== 0
       ch.setAnimation(h.stun > 0 ? 'hit' : h.air > 0 ? 'jump' : Math.hypot(h.vx, h.vy) > 20 ? 'run' : 'idle')
       ch.update(dt)
+      targets.push({ id, x: hx, y: 1.0, z: hz, radius: 1.6 })
     })
+
     while (this.needles.length < L.needles.length) {
-      const m = addM(this.engine.scene, new THREE.ConeGeometry(NEEDLE_R * S * 0.75, NEEDLE_R * S * 4.2, 8), mat(0xff4d6d, 0.25, 0.2, 0xef4444, 0.9))
+      const m = addM(this.engine.scene, new THREE.ConeGeometry(NEEDLE_R * S * 0.85, NEEDLE_R * S * 4.5, 8), mat(0xff4d6d, 0.25, 0.2, 0xef4444, 0.9))
       this.needles.push(m)
     }
     this.needles.forEach((m, i) => {
       const n = L.needles[i]
       m.visible = !!n
       if (n) {
-        m.position.set(wx(n.x), 0.35, wz(n.y))
+        m.position.set(wx(n.x), 0.55, wz(n.y))
         m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(n.vx, 0, n.vy).normalize())
       }
     })
-    this.engine.renderer?.render(this.engine.scene, this.cam)
+
+    // 動態跟隨縮放並使用主引擎渲染
+    this.groupCamera.update(this.engine.camera, targets, Math.max(dt, 0.016), { snap: dt === 0 })
+    this.engine.render()
   }
 
   dispose() {
+    this.disposed = true
+    this.assets.dispose()
     this.engine.dispose()
   }
 }

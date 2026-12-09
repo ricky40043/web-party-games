@@ -180,7 +180,8 @@ class StingerStompGame implements MiniGame {
     }
 
     }
-    // 俯衝預告紅圈
+    if (!active3d) {
+    // 俯衝預告紅圈（3D 模式已改由 3D 地面光環精準繪製）
     if (b.state === 'warn' || b.state === 'dive') {
       const p = b.state === 'warn' ? Math.min(1, b.t / b.dur) : 1
       g.fillStyle = 'rgba(255,40,40,0.22)'
@@ -209,6 +210,7 @@ class StingerStompGame implements MiniGame {
       g.beginPath()
       g.arc(b.x, b.y, BOSS_R + 18 + pulse * 8, 0, Math.PI * 2)
       g.stroke()
+    }
     }
 
     if(!active3d){
@@ -249,21 +251,36 @@ class StingerStompGame implements MiniGame {
     }
 
     }else{
-      for(const p of this.ctx.players){const h=L.heroes.get(p.id)!;const lift=h.air>0?Math.sin((1-h.air/JUMP_TIME)*Math.PI)*70:0;draw.text(g,p.name.slice(0,5),h.x,h.y-lift+PLAYER_R+20,22,'#fff');if(h.stun>0)draw.text(g,'💫',h.x,h.y-PLAYER_R-20,28)}
-      if(b.state==='rest')draw.text(g,'喘氣中！',b.x,b.y+ BOSS_R+28,30,'#fff')
+      for(const p of this.ctx.players){
+        const h=L.heroes.get(p.id)!
+        if(h.stun>0){
+          const pt=this.scene!.projectLogic(h.x,h.y,2.8)
+          draw.text(g,'💫',pt.x,pt.y,32)
+        }
+      }
+      if(b.state==='warn'||b.state==='dive'){
+        const pt=this.scene!.projectLogic(b.tx,b.ty,0.4)
+        draw.text(g,'⚠',pt.x,pt.y,64,'#ff2b2b')
+      }
+      if(b.state==='rest'){
+        const pt=this.scene!.projectLogic(b.x,b.y,3.4)
+        draw.text(g,'🦶 喘氣中！快踩！',pt.x,pt.y,34,'#fef08a')
+      }
     }
     for (const f of this.fx) {
+      const pt = active3d ? this.scene!.projectLogic(f.x, f.y, 1.0) : f
       g.globalAlpha = 1 - f.life / f.max
       g.fillStyle = f.color
       g.beginPath()
-      g.arc(f.x, f.y, f.r, 0, Math.PI * 2)
+      g.arc(pt.x, pt.y, f.r, 0, Math.PI * 2)
       g.fill()
     }
     g.globalAlpha = 1
     for (const p of this.popups) {
       const t = this.now - p.at
+      const pt = active3d ? this.scene!.projectLogic(p.x, p.y, 1.8 + t * 1.5) : { x: p.x, y: p.y - t * 60 }
       g.globalAlpha = Math.max(0, 1 - t / 1.2)
-      draw.text(g, p.text, p.x, p.y - t * 60, 34, p.color)
+      draw.text(g, p.text, pt.x, pt.y, 34, p.color)
     }
     g.globalAlpha = 1
     g.restore()
