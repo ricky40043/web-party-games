@@ -81,5 +81,10 @@ export const isSelectableCharacter = (id: string) =>
   !HIDDEN_CHARACTERS.has(id)
 export const SELECTABLE_CHARACTERS: readonly string[] = Object.keys(CHARACTERS).filter(isSelectableCharacter)
 export const SELECTABLE_GROUPS: readonly string[] = [...PICKER_CATEGORIES].filter(g => SELECTABLE_CHARACTERS.some(id => characterGroup(id) === g))
-export const randomSelectableCharacter = (rand: () => number = Math.random) =>
-  SELECTABLE_CHARACTERS[Math.floor(rand() * SELECTABLE_CHARACTERS.length)] ?? 'bear'
+export type RandomGender = 'any' | 'female' | 'male'
+/** Random selectable character, optionally only women or only men (see animations/body-type). */
+export function randomSelectableCharacter(rand: () => number = Math.random, gender: RandomGender = 'any') {
+  const pool = gender === 'any' ? SELECTABLE_CHARACTERS : SELECTABLE_CHARACTERS.filter(id => bodyTypeOf(id) === gender)
+  const list = pool.length ? pool : SELECTABLE_CHARACTERS
+  return list[Math.floor(rand() * list.length)] ?? 'bear'
+}

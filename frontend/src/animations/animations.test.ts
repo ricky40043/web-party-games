@@ -167,8 +167,11 @@ describe('semantic actions and game profiles', () => {
     for (const id of [null, 'awards', '008-observation-test']) expect(resolveAction('idle', profileFor(id)).clips).not.toContain('idle')
     expect(bodyTypeOf('vroid-vivi')).toBe('female'); expect(bodyTypeOf('drive-teal')).toBe('male'); expect(bodyTypeOf('broadside-100')).toBe('neutral')
   })
-  it('greeting is a single full one-hand wave in the lobby and repeats at the award stage', () => {
+  it('greeting is a single full wave in the lobby, different for women and men, and repeats at the award stage', () => {
     expect(resolveAction('wave', profileFor(null))).toMatchObject({ clips: ['wave'], mode: 'once' })
+    expect(pickClip(resolveAction('wave', profileFor(null)), 3, 'female')).toBe('wave-cute')
+    expect(pickClip(resolveAction('wave', profileFor(null)), 3, 'male')).toBe('wave')
+    expect(pickClip(resolveAction('highfive', profileFor(null)), 0)).toBe('high-five')
     expect(resolveAction('wave', profileFor('awards'))).toMatchObject({ clips: ['wave'], mode: 'repeat' })
     const meta = clipMeta('wave')!
     expect(meta.duration).toBeGreaterThan(1.5) // raise, several swings, lower

@@ -5717,6 +5717,38 @@
    "notes": ""
   },
   {
+   "id": "wave-cute",
+   "name": "可愛揮手（女）",
+   "category": "emote",
+   "pack": "social",
+   "loop": false,
+   "duration": 2.4,
+   "fps": 30,
+   "frames": 73,
+   "speed": 0.0804,
+   "locomotion": false,
+   "events": {},
+   "source": {
+    "id": "accad-f1",
+    "file": "accad-female1/Female1_A02_Sway.bvh",
+    "take": "Female1_A02_Sway.bvh",
+    "url": "https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data",
+    "author": "ACCAD Motion Capture Lab, The Ohio State University",
+    "license": "CC-BY-3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "mocap": true,
+    "sha256": "3204542c265fc479993137407deaf0418a46e0d01ac99fc679a7536dd77c991e"
+   },
+   "convertedSha256": "64c3f06dd8a7fb2d01e383435bd2af65a1ea63b0c7fb7d241e6a8570e8dfc7e0",
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "original wave-cute gesture keyed for this project over the captured body motion"
+   ],
+   "notes": "身體為 Female1_A02_Sway 真人站姿動捕；臉旁小幅揮手為本專案原創關鍵影格"
+  },
+  {
    "id": "clap",
    "name": "拍手",
    "category": "emote",

@@ -20,14 +20,14 @@ let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:
 const renderedPreviewId = ref('')
 let previewPedestal: THREE.Mesh | undefined
 let observer:ResizeObserver|undefined, frame=0, previous=0, portraitCaptured=false
-const GREET_HOLD_MS=2200
+const GREET_HOLD_MS=2200, HIGHFIVE_HOLD_MS=1500
 const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, WAVE_MS=1000, DRAG_THRESHOLD=7
 const previewAngle=ref(0), previewAnimation=ref<'idle'|'wave'>('idle')
 const canAnimatePreview=computed(()=>!!props.preview&&previewCanvasVisible.value&&!reduce.value)
 let previewPhase=0, angle=0, waveUntil=0, idleAfter=0, nextAngleReport=0
 let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:number;dragged:boolean}|undefined
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
-type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean; greetSeen?:number; greetUntil?:number}
+type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'}
 const actors=new Map<string,Actor>()
 // Per confirmed server entry, not per render or actor allocation. A late GLB
 // gets its full original arrival sequence once ready; replayed snapshots do not.
@@ -228,11 +228,11 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   // The server keeps a wave/high five for only ~0.4–0.65 s (input cooldown); a mocap greeting needs about two
   // seconds to raise the hand, wave and lower it, so the lobby holds it locally unless the player starts moving.
   const greeting=q.actionUntil>now&&(q.action==='wave'||q.action==='highfive')
-  if(greeting&&a.greetSeen!==q.actionUntil){a.greetSeen=q.actionUntil;a.greetUntil=now+GREET_HOLD_MS}
+  if(greeting&&a.greetSeen!==q.actionUntil){a.greetSeen=q.actionUntil;a.greetKind=q.action==='highfive'?'highfive':'wave';a.greetUntil=now+(a.greetKind==='highfive'?HIGHFIVE_HOLD_MS:GREET_HOLD_MS)}
   if(isRunning||q.hitUntil>now)a.greetUntil=0
   const greetHeld=greeting||(a.greetUntil??0)>now
   // Portal exit: airborne pose while falling; the jump action's exit clip (landing) adds weight on touchdown.
-  c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?'wave':q.actionUntil>now?'punch':isRunning?'run':'idle',isRunning?1.2:1)
+  c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):q.actionUntil>now?'punch':isRunning?'run':'idle',isRunning?1.2:1)
   c.update(dt)
   if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){

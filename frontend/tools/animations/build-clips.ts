@@ -121,7 +121,7 @@ async function sampleSource(r: ClipRecipe, s: SourceDef): Promise<Sampled> {
 const deg = THREE.MathUtils.degToRad
 /** Rz·Ry·Rx (Rx = twist about the arm's own axis first). */
 const qe = (x: number, y: number, z: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(x), deg(y), deg(z), 'ZYX'))
-type OverlayKind = 'wave-right' | 'clap' | 'cheer-fist' | 'cheer-arms-up'
+type OverlayKind = 'wave-right' | 'wave-cute' | 'clap' | 'cheer-fist' | 'cheer-arms-up'
 type Pose = [HumanoidBone, THREE.Quaternion][]
 const PALM = -90 // twist that turns the palm forward (right arm) / inward-forward (left arm)
 const OVERLAYS: Record<OverlayKind, { raise: number; lower: number; pose: (t: number, sw: number) => Pose; extra?: (t: number) => Pose }> = {
@@ -135,6 +135,18 @@ const OVERLAYS: Record<OverlayKind, { raise: number; lower: number; pose: (t: nu
       ['rightHand', qe(PALM, 10, -100 + 32 * sw)],
     ],
     extra: () => [['head', qe(0, -6, -7)], ['upperChest', qe(0, -3, -3)]],
+  },
+  // feminine greeting: hand beside the face at cheek height, small quick waves, other hand at the chest, head tilted
+  'wave-cute': {
+    raise: 0.3, lower: 0.35,
+    pose: (_t, sw) => [
+      ['rightShoulder', qe(0, 4, -6)],
+      ['rightUpperArm', qe(PALM, 30, 38)],
+      ['rightLowerArm', qe(PALM, 18, -96 + 16 * sw)],
+      ['rightHand', qe(PALM, 18, -96 + 30 * sw)],
+      ['leftUpperArm', qe(PALM, -40, -55)], ['leftLowerArm', qe(PALM, -125, 25)], ['leftHand', qe(PALM, -125, 25)],
+    ],
+    extra: () => [['head', qe(0, -8, -12)], ['upperChest', qe(0, -2, -3)]],
   },
   // both hands meet in front of the chest and open again (~2.4 claps per second)
   clap: {
@@ -175,7 +187,7 @@ const OVERLAYS: Record<OverlayKind, { raise: number; lower: number; pose: (t: nu
     extra: () => [['head', qe(-10, 0, 0)]],
   },
 }
-const OVERLAY_HZ: Record<OverlayKind, number> = { 'wave-right': 2.1, clap: 2.4, 'cheer-fist': 1.8, 'cheer-arms-up': 2.2 }
+const OVERLAY_HZ: Record<OverlayKind, number> = { 'wave-right': 2.1, 'wave-cute': 3.2, clap: 2.4, 'cheer-fist': 1.8, 'cheer-arms-up': 2.2 }
 function applyOverlay(c: Sampled, kind: OverlayKind, loop: boolean) {
   const o = OVERLAYS[kind]; if (!o) throw new Error(`unknown overlay ${kind}`)
   const ix = (b: HumanoidBone) => HUMANOID_BONES.indexOf(b)

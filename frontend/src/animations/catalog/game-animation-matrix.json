@@ -25,9 +25,19 @@
     "punch-jab",
     "punch-cross"
    ],
-   "wave": [
-    "wave"
-   ]
+   "wave": {
+    "clips": [
+     "wave"
+    ],
+    "byBody": {
+     "female": [
+      "wave-cute"
+     ],
+     "male": [
+      "wave"
+     ]
+    }
+   }
   },
   "awards": {
    "victory": {
@@ -55,7 +65,15 @@
     "clips": [
      "wave"
     ],
-    "mode": "repeat"
+    "mode": "repeat",
+    "byBody": {
+     "female": [
+      "wave-cute"
+     ],
+     "male": [
+      "wave"
+     ]
+    }
    },
    "lose": {
     "clips": [

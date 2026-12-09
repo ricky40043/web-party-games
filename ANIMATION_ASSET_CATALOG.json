@@ -1,12 +1,12 @@
 {
  "generatedBy": "scripts/animations/write-docs.mjs",
  "summary": {
-  "total": 204,
-  "motionCapture": 123,
+  "total": 205,
+  "motionCapture": 124,
   "handKeyed": 81,
   "byLicense": {
    "CC0-1.0": 81,
-   "CC-BY-3.0": 67,
+   "CC-BY-3.0": 68,
    "CMU-free": 30,
    "CC-BY-4.0": 26
   }
@@ -6585,6 +6585,43 @@
    ],
    "usedByGames": 2,
    "notes": ""
+  },
+  {
+   "animationId": "wave-cute",
+   "name": "可愛揮手（女）",
+   "category": "emote",
+   "pack": "social",
+   "loop": false,
+   "duration": 2.4,
+   "fps": 30,
+   "frames": 73,
+   "locomotionSpeedHipHeightsPerSec": 0.0804,
+   "events": {},
+   "sourceFile": "accad-female1/Female1_A02_Sway.bvh",
+   "sourceTake": "Female1_A02_Sway.bvh",
+   "sourceUrl": "https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data",
+   "author": "ACCAD Motion Capture Lab, The Ohio State University",
+   "license": "CC-BY-3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "sourceSha256": "3204542c265fc479993137407deaf0418a46e0d01ac99fc679a7536dd77c991e",
+   "convertedSha256": "64c3f06dd8a7fb2d01e383435bd2af65a1ea63b0c7fb7d241e6a8570e8dfc7e0",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "original wave-cute gesture keyed for this project over the captured body motion"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": "身體為 Female1_A02_Sway 真人站姿動捕；臉旁小幅揮手為本專案原創關鍵影格"
   },
   {
    "animationId": "clap",

@@ -12,8 +12,8 @@
 | 設定檔 | 覆寫內容（其餘用預設） |
 |---|---|
 | default | （全部預設） |
-| lobby | idle→idle-sway/proud-idle/look-around（女：idle-sway/look-around；男：proud-idle/idle-sway/look-around）；attack→punch-jab/punch-cross；wave→wave |
-| awards | victory→cheer-fist/cheer-jump/cheer/victory-mocap（女：cheer-jump/cheer/happy-idle；男：cheer-fist/flex/victory-mocap/cheer-open）；wave→wave（repeat）；lose→sad-idle/shake-no（女：sad-idle/cry；男：sad-idle/shake-no/angry-idle） |
+| lobby | idle→idle-sway/proud-idle/look-around（女：idle-sway/look-around；男：proud-idle/idle-sway/look-around）；attack→punch-jab/punch-cross；wave→wave（女：wave-cute；男：wave） |
+| awards | victory→cheer-fist/cheer-jump/cheer/victory-mocap（女：cheer-jump/cheer/happy-idle；男：cheer-fist/flex/victory-mocap/cheer-open）；wave→wave（repeat）（女：wave-cute；男：wave）；lose→sad-idle/shake-no（女：sad-idle/cry；男：sad-idle/shake-no/angry-idle） |
 | fight | idle→fight-bounce；attack→jab-right/cross-right/hook-left/uppercut-right/kick-front/kick-roundhouse；swing→kick-roundhouse/kick-side/kick-push；hit→hit-head/hit-chest；fall→@knockdown；victory→taunt/victory-mocap/cheer |
 | sword | idle→sword-idle；attack→sword-a/sword-b/sword-c；swing→sword-heavy/sword-spin；block→sword-block/shield-idle；hit→hit-chest/hit-head；fall→@knockdown |
 | hammer | swing→hammer-nail/chop；attack→hammer-nail/chop |
@@ -61,7 +61,7 @@
 | rake | swing→rake；attack→rake |
 | stun | hit→dizzy |
 
-預設對應：`dance`→女：dance / dance-wiggle / dance-bouncy；男：dance-wild / dance-whirl / dance-morris / dance-arms-round；`idle`→idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）；`run`→walk-mocap ↔ run-mocap ↔ sprint（依實際速度）；`jump`→jump-air → jump-land；`attack`→punch-cross / punch-jab / cross-right / hook-right；`swing`→chop；`hit`→hit-chest / hit-head；`fall`→knockback → get-up；`wave`→wave（單手招手）；`victory`→cheer / victory-mocap / happy-idle …；`lose`→sad-idle / shake-no / angry-idle
+預設對應：`dance`→女：dance / dance-wiggle / dance-bouncy；男：dance-wild / dance-whirl / dance-morris / dance-arms-round；`idle`→idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）；`run`→walk-mocap ↔ run-mocap ↔ sprint（依實際速度）；`jump`→jump-air → jump-land；`attack`→punch-cross / punch-jab / cross-right / hook-right；`swing`→chop；`hit`→hit-chest / hit-head；`fall`→knockback → get-up；`wave`→女：wave-cute（臉旁小揮手）；男：wave（單手過頭揮手）；`victory`→cheer / victory-mocap / happy-idle …；`lose`→sad-idle / shake-no / angry-idle
 
 ## 每款遊戲
 
@@ -151,7 +151,7 @@
 | 82 | 082-cold-front | 寒流來襲 | 寒流掃過時躲到暖爐旁，撐到最後 | joystick | 人形（PartyCharacter） | hit, idle, run, victory | cold（名稱「寒流」） | hit→shiver；idle→shiver；run→walk-mocap ↔ run-mocap ↔ sprint（依實際速度）；victory→cheer / victory-mocap / happy-idle … | CMU-free | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |
 | 83 | 083-team-paddle | 團隊划槳 | 同隊一起揮動划槳，動作越同步船越快 | swing | 人形（PartyCharacter） | idle, swing | row（名稱「划槳」） | idle→row-stroke；swing→row-stroke | CMU-free | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |
 | 84 | 084-team-tug | 團隊拔河 | 同隊一起搖晃手機拔河 | shake | 人形（PartyCharacter） | idle, swing | tug（名稱「拔河」） | idle→tug-pull；swing→tug-pull | CMU-free | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |
-| 85 | 085-two-axis-taxi | 雙軸計程車 | 一人控制左右、一人控制上下，合作載客 | joystick | 人形（PartyCharacter） | idle, victory, wave | default | idle→idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）；victory→cheer / victory-mocap / happy-idle …；wave→wave（單手招手） | CC0-1.0, CC-BY-3.0 | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |
+| 85 | 085-two-axis-taxi | 雙軸計程車 | 一人控制左右、一人控制上下，合作載客 | joystick | 人形（PartyCharacter） | idle, victory, wave | default | idle→idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）；victory→cheer / victory-mocap / happy-idle …；wave→女：wave-cute（臉旁小揮手）；男：wave（單手過頭揮手） | CC0-1.0, CC-BY-3.0 | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |
 | 86 | 086-defuse-team | 拆彈小組 | 每人手機只看到部分線索，溝通後剪對線 | multi-button | 人形（PartyCharacter） | hit, idle, victory | default | hit→hit-chest / hit-head；idle→idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）；victory→cheer / victory-mocap / happy-idle … | CC0-1.0, CC-BY-3.0 | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |
 | 87 | 087-shadow-sync | 默契影子 | 同隊做出相同動作才得分 | multi-button | 人形（PartyCharacter） | idle, question, victory | default | idle→idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）；question→question；victory→cheer / victory-mocap / happy-idle … | CC0-1.0, CC-BY-3.0 | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |
 | 88 | 088-match-makers | 配對高手 | 隊友分工找出成對的圖案 | touchpad | 人形（PartyCharacter） | idle, lose, swing | default | idle→idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）；lose→sad-idle / shake-no / angry-idle；swing→chop | CC0-1.0, CC-BY-3.0 | 骨架不相容或品質設為舊版時用原動畫 | INTEGRATED | 設定檔單元測試✓；人工試玩：待驗 |

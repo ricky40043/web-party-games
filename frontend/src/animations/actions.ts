@@ -58,7 +58,8 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   swing: A('chop', 'repeat', { fade: 0.1 }),
   hit: A(['hit-chest', 'hit-head'], 'hold', { fade: 0.06 }),
   fall: A('knockback', 'hold', { fade: 0.1, exit: 'get-up' }),
-  wave: A('wave', 'once'),
+  // Men raise a hand high above the head; women wave small and quick beside the face.
+  wave: A('wave', 'once', { byBody: { female: ['wave-cute'], male: ['wave'] } }),
   // Women cheer with a two-foot jump and both arms up; men punch a fist up or flex.
   victory: A(['cheer-fist', 'cheer-jump', 'cheer', 'victory-mocap', 'happy-idle'], 'loop', { byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }),
   lose: A(['sad-idle', 'shake-no', 'angry-idle'], 'loop', { byBody: { female: ['sad-idle', 'cry'], male: ['sad-idle', 'shake-no', 'angry-idle'] } }),

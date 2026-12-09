@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CHARACTERS, HIDDEN_CHARACTERS, SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, isSelectableCharacter, randomSelectableCharacter } from '@/players'
+import { bodyTypeOf } from '@/animations/body-type'
 import { PLAYABLE_CHARACTER_MODELS } from '@/sdk/three/playable-character-models'
 
 describe('selectable roster', () => {
@@ -21,5 +22,10 @@ describe('selectable roster', () => {
     expect(SELECTABLE_GROUPS).not.toContain('原創動物')
     expect(new Set(SELECTABLE_GROUPS).size).toBe(SELECTABLE_GROUPS.length)
     for (const r of [0, 0.25, 0.5, 0.999]) expect(isSelectableCharacter(randomSelectableCharacter(() => r))).toBe(true)
+    // random woman / random man only ever return that body type
+    for (const r of [0, 0.3, 0.6, 0.999]) {
+      expect(bodyTypeOf(randomSelectableCharacter(() => r, 'female'))).toBe('female')
+      expect(bodyTypeOf(randomSelectableCharacter(() => r, 'male'))).toBe('male')
+    }
   })
 })
