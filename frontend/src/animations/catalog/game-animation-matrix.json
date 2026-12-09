@@ -3,20 +3,30 @@
  "profiles": {
   "default": {},
   "lobby": {
-   "idle": [
-    "idle",
-    "idle-sway",
-    "idle-fold-arms",
-    "idle-talk",
-    "look-around"
-   ],
+   "idle": {
+    "clips": [
+     "idle-sway",
+     "proud-idle",
+     "look-around"
+    ],
+    "byBody": {
+     "female": [
+      "idle-sway",
+      "look-around"
+     ],
+     "male": [
+      "proud-idle",
+      "idle-sway",
+      "look-around"
+     ]
+    }
+   },
    "attack": [
     "punch-jab",
     "punch-cross"
    ],
    "wave": [
-    "wave",
-    "wave-idle"
+    "wave"
    ]
   },
   "awards": {
@@ -28,10 +38,12 @@
     "happy-idle",
     "dance"
    ],
-   "wave": [
-    "wave-idle",
-    "wave"
-   ],
+   "wave": {
+    "clips": [
+     "wave"
+    ],
+    "mode": "repeat"
+   },
    "lose": [
     "sad-idle",
     "shake-no"
@@ -170,10 +182,7 @@
    ]
   },
   "rhythm": {
-   "idle": [
-    "dance",
-    "happy-idle"
-   ],
+   "idle": "@dance",
    "attack": [
     "punch-jab"
    ],
@@ -315,7 +324,7 @@
   },
   "quiz": {
    "idle": [
-    "idle",
+    "idle-sway",
     "idle-fold-arms",
     "idle-talk"
    ],

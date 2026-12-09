@@ -31,6 +31,8 @@ interface ClipRecipe {
   airborne?: boolean; loop?: boolean; cycle?: [number, number]; trim?: [number, number] | 'auto'; window?: [number, number]
   locomotion?: boolean; rootMotion?: 'inplace' | 'keep'; events?: Record<string, number>; notes?: string
   speedScale?: number
+  /** Original gesture layered over the captured body motion (see applyOverlay). */
+  overlay?: 'wave-right'
 }
 const recipes: { sources: Record<string, SourceDef>; clips: ClipRecipe[] } = JSON.parse(fs.readFileSync(path.join(HERE, 'clips.json'), 'utf8'))
 
@@ -106,6 +108,48 @@ async function sampleSource(r: ClipRecipe, s: SourceDef): Promise<Sampled> {
     foot[f] = (Math.min(fy(map.leftFoot!), fy(map.rightFoot!)) - rig.ankleY) / rig.hipHeight
   }
   return { fps, frames, rot, hips, foot }
+}
+
+// ---------- original gesture overlays ----------
+// A greeting wave keyed for this project (no suitable capture exists in the free sets: the takes
+// only lift the hand to the neck or wave both arms). The body, head and left arm keep the captured
+// standing motion; the right arm is raised beside the head, forearm upright, palm forward, and the
+// forearm swings side to side from the elbow. Canonical frame: Y up, +Z forward, character left +X,
+// so the right arm's T-pose direction is -X and its bone axis is X.
+const deg = THREE.MathUtils.degToRad
+const qe = (x: number, y: number, z: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(x), deg(y), deg(z), 'ZYX'))
+function applyOverlay(c: Sampled, kind: 'wave-right') {
+  if (kind !== 'wave-right') return
+  const ix = (b: HumanoidBone) => HUMANOID_BONES.indexOf(b)
+  const dur = (c.frames - 1) / c.fps
+  const raise = 0.38, lower = 0.42, hz = 2.1
+  const cur = new THREE.Quaternion(), tgt = new THREE.Quaternion(), tmp = new THREE.Quaternion()
+  const twist = qe(-90, 0, 0)          // palm turned forward
+  for (let f = 0; f < c.frames; f++) {
+    const t = f / c.fps
+    const w = THREE.MathUtils.smootherstep(t, 0, raise) * (1 - THREE.MathUtils.smootherstep(t, dur - lower, dur))
+    const env = THREE.MathUtils.smoothstep(t, raise * 0.6, raise + 0.25) * (1 - THREE.MathUtils.smoothstep(t, dur - lower - 0.25, dur - lower * 0.5))
+    const sw = Math.sin((t - raise * 0.6) * hz * Math.PI * 2) * env
+    const targets: [HumanoidBone, THREE.Quaternion][] = [
+      ['rightShoulder', qe(0, 6, -14)],
+      // upper arm out to the side and up ~50° above horizontal, slightly forward
+      ['rightUpperArm', qe(0, 16, -52).multiply(twist)],
+      // forearm upright, leaning out a little, swinging ±24° from the elbow
+      ['rightLowerArm', qe(0, 10, -100 + 24 * sw).multiply(twist)],
+      ['rightHand', qe(0, 10, -100 + 32 * sw).multiply(twist)],
+    ]
+    for (const [b, q] of targets) {
+      const o = (f * NB + ix(b)) * 4
+      cur.fromArray(c.rot, o); tgt.copy(q)
+      if (cur.dot(tgt) < 0) tgt.set(-tgt.x, -tgt.y, -tgt.z, -tgt.w)
+      tmp.copy(cur).slerp(tgt, w).toArray(c.rot, o)
+    }
+    // a friendly head tilt toward the raised hand and a small chest lean
+    for (const [b, q, k] of [['head', qe(0, -6, -7), 1], ['upperChest', qe(0, -3, -3), 1]] as [HumanoidBone, THREE.Quaternion, number][]) {
+      const o = (f * NB + ix(b)) * 4
+      cur.fromArray(c.rot, o); tmp.copy(q).multiply(cur); cur.slerp(tmp, w * k).toArray(c.rot, o)
+    }
+  }
 }
 
 // ---------- post processing ----------
@@ -257,6 +301,7 @@ for (const r of recipes.clips) {
           if (Math.abs(groundShift) > 0.04) for (let f = 0; f < c.frames; f++) c.hips[f * 3 + 1] -= groundShift
           else groundShift = 0
         }
+        if (r.overlay) applyOverlay(c, r.overlay)
         let loopErr = 0
         if (r.loop && r.cycle) { const e = extractCycle(c, r.cycle); c = e.cut; loopErr = e.err }
         faceForward(c, !!r.locomotion)
@@ -279,7 +324,7 @@ for (const r of recipes.clips) {
     speed: entry.speed, locomotion: !!r.locomotion, events: r.events ?? {},
     source: { id: r.source, file: entry.sourceFile, take: r.take ?? null, url: s.url, author: s.author, license: s.license, licenseUrl: s.licenseUrl, mocap: s.mocap, sha256: entry.sourceSha256 },
     convertedSha256: entry.convertedSha256,
-    modifications: ['retargeted to canonical humanoid', 'resampled 30 fps', (r.rootMotion ?? 'inplace') === 'inplace' ? 'root motion removed (in-place)' : 'root motion kept', ...(r.loop && r.cycle ? ['gait cycle extracted and loop-blended'] : r.loop ? ['loop seam blended'] : []), ...(entry?.spikes ? [`${entry.spikes} capture glitch frame(s) repaired`] : []), ...(entry?.groundShift ? [`grounded (hips shifted ${entry.groundShift} hip heights)`] : []), ...(r.trim === 'auto' ? ['idle lead-in/out trimmed'] : r.trim ? [`trimmed ${r.trim[0]}–${r.trim[1]} s`] : [])],
+    modifications: ['retargeted to canonical humanoid', 'resampled 30 fps', (r.rootMotion ?? 'inplace') === 'inplace' ? 'root motion removed (in-place)' : 'root motion kept', ...(r.loop && r.cycle ? ['gait cycle extracted and loop-blended'] : r.loop ? ['loop seam blended'] : []), ...(entry?.spikes ? [`${entry.spikes} capture glitch frame(s) repaired`] : []), ...(entry?.groundShift ? [`grounded (hips shifted ${entry.groundShift} hip heights)`] : []), ...(r.overlay ? [`original ${r.overlay} gesture keyed for this project over the captured body motion`] : []), ...(r.trim === 'auto' ? ['idle lead-in/out trimmed'] : r.trim ? [`trimmed ${r.trim[0]}–${r.trim[1]} s`] : [])],
     notes: r.notes ?? '',
   })
 }

@@ -95,7 +95,7 @@ for id, name, cat, pack, src, take, kw in [
  ("bow","鞠躬","emote","social","accad-m2","Male2_D7_WalkToBow.bvh",dict(trim=[2.0,6.1])),
  ("victory-mocap","勝利歡呼","emote","social","accad-m2","Male2_D9_Victory1.bvh",dict(trim=[0.0,6.0])),
  ("victory-mocap-2","勝利慶祝","emote","social","accad-m2","Male2_D10_Victory2.bvh",dict(trim=[2.4,8.0])),
- ("wave","揮手打招呼","emote","social","accad-m2","Male2_D10_Victory2.bvh",dict(window=[0.8,2.4],notes="Victory2 錄製中 0.8–2.4 秒的揮手片段")),
+ ("wave","揮手打招呼","emote","social","accad-f1","Female1_A01_Stand.bvh",dict(window=[1.0,3.2],overlay="wave-right",notes="身體、頭與左手為 Female1_A01_Stand 1.0–3.2 秒的真人站姿動捕；右手舉高揮動為本專案原創關鍵影格（免費動捕集沒有乾淨的單手招手；舊版取自 Victory2 0.8–2.4 秒，身體側轉下蹲、不像招手，已替換）")),
  ("cheer","雙手高舉歡呼","emote","social","accad-f1","Female1_D4_RandomStuff.bvh",dict(window=[1.0,3.3],notes="RandomStuff 錄製中 1.0–3.3 秒的雙手高舉片段")),
  ("taunt","挑釁","emote","social","accad-m2","Male2_D11_ReadyToTaunt1ToReady.bvh",dict(trim=A)),
  ("warm-up","熱身","emote","social","accad-m2","Male2_D9_WarmUpToReadyToWarmUp.bvh",dict(trim=[0.0,4.0])),
@@ -164,6 +164,11 @@ for args in [
  ("limp","跛行","reaction","core","LimpLeft","FW"), ("march","踏步行進","locomotion","core","March","FW"),
  ("robot-walk","機器人走","emote","social","Robot","FW"), ("penguin-walk","企鵝走","emote","social","Penguin","FW"),
  ("chicken-walk","小雞走","emote","social","Chicken","FW"),
+ # in-place dance styles (performed idles), split into feminine / masculine dance pools at runtime.
+ # Reviewed and rejected: GracefulArms (one arm frozen out), FairySteps / Robot (barely move), SwingShoulders (turns its back), Star (static).
+ ("dance-wiggle","扭臀舞","dance","social","WiggleHips","ID"), ("dance-bouncy","彈跳舞步","dance","social","BouncyLeft","ID"),
+ ("dance-wild","狂野手舞","dance","social","WildArms","ID"), ("dance-whirl","旋臂舞","dance","social","WhirlArms","ID"),
+ ("dance-morris","踢踏民俗舞","dance","social","Morris","ID"), ("dance-arms-round","大繞臂舞","dance","social","SwingArmsRound","ID"),
 ]: style(*args)
 ids=[c["id"] for c in clips]; assert len(ids)==len(set(ids)), "duplicate id"
 def span(c): w=c.get("window") or (c.get("trim") if isinstance(c.get("trim"),list) else None); return w or [0,1e9]

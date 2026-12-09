@@ -1138,13 +1138,14 @@
    "name": "揮手打招呼",
    "category": "emote",
    "pack": "social",
-   "source": "accad-m2",
-   "take": "Male2_D10_Victory2.bvh",
+   "source": "accad-f1",
+   "take": "Female1_A01_Stand.bvh",
    "window": [
-    0.8,
-    2.4
+    1.0,
+    3.2
    ],
-   "notes": "Victory2 錄製中 0.8–2.4 秒的揮手片段"
+   "overlay": "wave-right",
+   "notes": "身體、頭與左手為 Female1_A01_Stand 1.0–3.2 秒的真人站姿動捕；右手舉高揮動為本專案原創關鍵影格（免費動捕集沒有乾淨的單手招手；舊版取自 Victory2 0.8–2.4 秒，身體側轉下蹲、不像招手，已替換）"
   },
   {
    "id": "cheer",
@@ -1811,6 +1812,108 @@
     1.7
    ],
    "locomotion": true
+  },
+  {
+   "id": "dance-wiggle",
+   "name": "扭臀舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "WiggleHips/WiggleHips_ID.bvh",
+   "loop": true,
+   "window": [
+    11.77,
+    23.77
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-bouncy",
+   "name": "彈跳舞步",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "BouncyLeft/BouncyLeft_ID.bvh",
+   "loop": true,
+   "window": [
+    9.57,
+    19.73
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-wild",
+   "name": "狂野手舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "WildArms/WildArms_ID.bvh",
+   "loop": true,
+   "window": [
+    8.72,
+    20.72
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-whirl",
+   "name": "旋臂舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "WhirlArms/WhirlArms_ID.bvh",
+   "loop": true,
+   "window": [
+    9.73,
+    21.15
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-morris",
+   "name": "踢踏民俗舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "Morris/Morris_ID.bvh",
+   "loop": true,
+   "window": [
+    10.52,
+    22.12
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-arms-round",
+   "name": "大繞臂舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "SwingArmsRound/SwingArmsRound_ID.bvh",
+   "loop": true,
+   "window": [
+    10.2,
+    22.2
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
   }
  ],
  "rejected": [
