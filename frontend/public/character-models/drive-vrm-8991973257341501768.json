@@ -1,0 +1,24 @@
+{
+  "id": "drive-vrm-8991973257341501768",
+  "name": "Drive VRM 899197",
+  "kind": "drive-vrm",
+  "sourceSHA": "ee09a2b2d0dcb2b5e2590d2a9d670b6f5ba3f43dfb329ed31efc5ded32d4c1ec",
+  "sha256": "8aa96d34fd924451c2af6d92e42b4fa5ebf65d257c507dc5eb5665116778ea45",
+  "bytes": 6705716,
+  "triangles": 18661,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "reviewed": false
+}

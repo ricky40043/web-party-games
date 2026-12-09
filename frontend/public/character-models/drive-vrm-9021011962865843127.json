@@ -1,0 +1,24 @@
+{
+  "id": "drive-vrm-9021011962865843127",
+  "name": "Drive VRM 902101",
+  "kind": "drive-vrm",
+  "sourceSHA": "afcc7f2e4096b821ca2026deb25e846facd7a7d5aa24af5ba3709735c0fe8f6f",
+  "sha256": "22e400c13c4ab67fea80b792a78be0bad02742e39ddfb4ce2b791e7c5e3484b3",
+  "bytes": 1115544,
+  "triangles": 10839,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "reviewed": false
+}

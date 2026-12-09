@@ -1,0 +1,24 @@
+{
+  "id": "drive-vrm-2351442366949295466",
+  "name": "Drive VRM 235144",
+  "kind": "drive-vrm",
+  "sourceSHA": "e92287a367166bb7beae4066bcc7c2199c5ad30455ef3261b811f8be1ebcd490",
+  "sha256": "423ec7f9b6e3bbc87c88bfa16914edcd247637d1355b06b74396f9ea11a149fc",
+  "bytes": 503984,
+  "triangles": 8203,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "reviewed": false
+}

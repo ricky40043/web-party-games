@@ -1,0 +1,24 @@
+{
+  "id": "drive-vrm-4400594943451194853",
+  "name": "Drive VRM 440059",
+  "kind": "drive-vrm",
+  "sourceSHA": "f52ac4dab8d2c4f4504b4cbbe056f58d948c544f74145ac651612b305d69ed6e",
+  "sha256": "0e6e22c87d2c40484ab15ec519a6668a7b0942cf6a809e882beb0def63766f08",
+  "bytes": 1142824,
+  "triangles": 8714,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "reviewed": false
+}
