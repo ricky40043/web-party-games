@@ -1885,6 +1885,20 @@
    "loop": true
   },
   {
+   "id": "wave-cute",
+   "name": "可愛揮手（女）",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-f1",
+   "take": "Female1_A02_Sway.bvh",
+   "window": [
+    2.0,
+    4.4
+   ],
+   "overlay": "wave-cute",
+   "notes": "身體為 Female1_A02_Sway 真人站姿動捕；臉旁小幅揮手為本專案原創關鍵影格"
+  },
+  {
    "id": "clap",
    "name": "拍手",
    "category": "emote",

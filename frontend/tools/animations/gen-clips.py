@@ -170,6 +170,7 @@ for id,name,cat,pack,take,w,kw in [
  ("tug-pull","拔河拉繩","sports","sports","81_07",[4.0,9.4],dict(loop=True)),
 ]: add(id,name,cat,pack,"cmu",take+".bvh",window=w,**kw)
 # ---------- original gestures over captured standing / hopping bodies ----------
+add("wave-cute","可愛揮手（女）","emote","social","accad-f1","Female1_A02_Sway.bvh",window=[2.0,4.4],overlay="wave-cute",notes="身體為 Female1_A02_Sway 真人站姿動捕；臉旁小幅揮手為本專案原創關鍵影格")
 add("clap","拍手","emote","social","accad-m1","Male1_A1_Stand.bvh",window=[0.4,3.0],overlay="clap",notes="身體為 Male1_A1_Stand 真人站姿動捕；雙手拍擊為本專案原創關鍵影格（免費動捕集沒有乾淨的拍手）")
 add("cheer-fist","握拳振臂（男）","emote","social","accad-m2","Male2_A1_Stand.bvh",window=[0.4,3.6],overlay="cheer-fist",notes="身體為 Male2_A1_Stand 真人站姿動捕；右手握拳振臂為本專案原創關鍵影格")
 import os

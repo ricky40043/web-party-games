@@ -46,11 +46,11 @@ const PATTERNS: Record<HumanoidBone, RegExp[]> = {
   leftShoulder: [/^(jbipl)?shoulderl$/, /^leftshoulder$/, /^claviclel$/, /^lshoulder$/, /^jointleftshoulder$/, /^gclavicleL$/i],
   leftUpperArm: [/^(jbipl)?upperarml$/, /^leftarm$/, /^upperarml$/, /^larm$/, /^jointleftarm$/, /^gupperarml$/],
   leftLowerArm: [/^(jbipl)?lowerarml$/, /^leftforearm$/, /^forearml$/, /^lowerarml$/, /^lelbow$/, /^leftelbow$/, /^jointleftelbow$/, /^gforearml$/],
-  leftHand: [/^(jbipl)?handl$/, /^lefthand$/, /^lwrist$/, /^leftwrist$/, /^jointlefthand$/, /^ghandl$/],
+  leftHand: [/^(jbipl)?handl$/, /^lefthand$/, /^lwrist$/, /^leftwrist$/, /^jointlefthand$/, /^jointleftwrist$/, /^ghandl$/],
   rightShoulder: [/^(jbipr)?shoulderr$/, /^rightshoulder$/, /^clavicler$/, /^rshoulder$/, /^jointrightshoulder$/, /^gclavicler$/],
   rightUpperArm: [/^(jbipr)?upperarmr$/, /^rightarm$/, /^upperarmr$/, /^rarm$/, /^jointrightarm$/, /^gupperarmr$/],
   rightLowerArm: [/^(jbipr)?lowerarmr$/, /^rightforearm$/, /^forearmr$/, /^lowerarmr$/, /^relbow$/, /^rightelbow$/, /^jointrightelbow$/, /^gforearmr$/],
-  rightHand: [/^(jbipr)?handr$/, /^righthand$/, /^rwrist$/, /^rightwrist$/, /^jointrighthand$/, /^ghandr$/],
+  rightHand: [/^(jbipr)?handr$/, /^righthand$/, /^rwrist$/, /^rightwrist$/, /^jointrighthand$/, /^jointrightwrist$/, /^ghandr$/],
   leftUpperLeg: [/^(jbipl)?upperlegl$/, /^leftupleg$/, /^thighl$/, /^leftleg$/, /^lleg$/, /^jointlefthip$/, /^gthighl$/],
   leftLowerLeg: [/^(jbipl)?lowerlegl$/, /^leftleg$/, /^calfl$/, /^shinl$/, /^leftknee$/, /^lknee$/, /^jointleftknee$/, /^gcalfl$/],
   leftFoot: [/^(jbipl)?footl$/, /^leftfoot$/, /^leftankle$/, /^lankle$/, /^lfoot$/, /^jointleftfoot$/, /^gfootl$/],
@@ -64,7 +64,7 @@ const PATTERNS: Record<HumanoidBone, RegExp[]> = {
 export function normalizeBoneName(name: string) {
   return name.toLowerCase()
     .replace(/^mixamorig\d*[:_]?/, '')
-    .replace(/^\d+\.!?/, '')          // "24.joint_LeftHip" (MMD exports)
+    .replace(/^\d+\.?!?/, '')        // "24.joint_LeftHip" (MMD exports; three.js drops the dot → "24joint_LeftHip")
     .replace(/[\s_.:\-|]/g, '')
     .replace(/^jbipc/, '')
     .replace(/^jbip([lr])(.+)$/, '$2$1')   // VRoid J_Bip_L_UpperArm → upperarml

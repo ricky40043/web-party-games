@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CHARACTERS, characterGroup, isSelectableCharacter, randomSelectableCharacter } from '@/players'
+import { CHARACTERS, characterGroup, isSelectableCharacter, randomSelectableCharacter, type RandomGender } from '@/players'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import CharacterPicker from '@/components/CharacterPicker.vue'
@@ -15,12 +15,18 @@ const props = defineProps<{ roomId?: string }>()
 const socket = useSocketStore()
 const code = ref(sanitizeRoomCode(props.roomId ?? ''))
 const name = ref('')
-// Start with a random 3D character so the phone shows a model immediately.
-const character = ref(randomSelectableCharacter())
+// Start with a random 3D character so the phone shows a model immediately. Players can ask for a random
+// woman or man; the choice is remembered so the next visit starts with the same kind of character.
+const GENDER_KEY = 'wpg.randomGender'
+const readGender = (): RandomGender => { try { const v = localStorage.getItem(GENDER_KEY); return v === 'female' || v === 'male' ? v : 'any' } catch { return 'any' } }
+const randomGender = ref<RandomGender>(readGender())
+const character = ref(randomSelectableCharacter(Math.random, randomGender.value))
 const pickerOpen = ref(false)
-function reroll() {
-  let next = randomSelectableCharacter()
-  for (let i = 0; i < 4 && next === character.value; i++) next = randomSelectableCharacter()
+function reroll(gender: RandomGender = randomGender.value) {
+  randomGender.value = gender
+  try { localStorage.setItem(GENDER_KEY, gender) } catch { /* private mode */ }
+  let next = randomSelectableCharacter(Math.random, gender)
+  for (let i = 0; i < 4 && next === character.value; i++) next = randomSelectableCharacter(Math.random, gender)
   character.value = next
 }
 const nameInput = ref<HTMLInputElement | null>(null)
@@ -99,7 +105,11 @@ function onScanned(roomCode: string) {
               <span class="join-series">{{ characterGroup(character) }}</span>
               <span class="join-name" data-testid="join-hero-name">{{ CHARACTERS[character]?.label }}</span>
             </div>
-            <button type="button" class="btn-ghost absolute right-2 top-2 !px-3 !py-1.5 text-sm" data-testid="join-reroll" @click="reroll">🎲 換一隻</button>
+            <div class="absolute right-2 top-2 flex flex-col items-end gap-1.5" role="group" aria-label="隨機選角">
+              <button type="button" class="btn-ghost !px-3 !py-1.5 text-sm" data-testid="join-reroll" :aria-pressed="randomGender === 'any'" :class="randomGender === 'any' ? 'reroll-on' : ''" @click="reroll('any')">🎲 隨機</button>
+              <button type="button" class="btn-ghost !px-3 !py-1.5 text-sm" data-testid="join-reroll-female" :aria-pressed="randomGender === 'female'" :class="randomGender === 'female' ? 'reroll-on' : ''" @click="reroll('female')">👧 隨機女生</button>
+              <button type="button" class="btn-ghost !px-3 !py-1.5 text-sm" data-testid="join-reroll-male" :aria-pressed="randomGender === 'male'" :class="randomGender === 'male' ? 'reroll-on' : ''" @click="reroll('male')">👦 隨機男生</button>
+            </div>
           </div>
         </section>
 
@@ -156,4 +166,5 @@ function onScanned(roomCode: string) {
   padding: 0 .35rem; font-size: .65rem; font-weight: 900; box-shadow: 2px 2px 0 #120b2e; transform: rotate(-2deg);
 }
 .join-name { font-size: 1.35rem; font-weight: 900; color: #fff; -webkit-text-stroke: 1.5px #120b2e; paint-order: stroke fill; text-shadow: 0 3px 0 #120b2e; }
+.reroll-on { border-color:#ffcd70 !important; background:#ffca6033 !important; }
 </style>
