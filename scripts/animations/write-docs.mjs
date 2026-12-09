@@ -30,7 +30,7 @@ for (const c of clips) { const k = c.author + '|' + c.sourceUrl; if (!bySrc.has(
 const md = ['# 角色動畫素材授權（ANIMATION_CREDITS）', '',
   `共 ${summary.total} 段動畫：真人動作捕捉 ${summary.motionCapture} 段、手工動畫 ${summary.handKeyed} 段。遊戲內可在首頁「素材與授權」或主持端齒輪選單「動作素材授權」（/credits）查看。`, '',
   '**修改聲明**：所有動畫皆經本專案修改——重定向至標準人形骨架與各角色骨架、重新取樣為 30 FPS、移除根位移（原地化）、接地校正，部分裁切片段、擷取並混合循環接縫、修補動捕跳點。原作者未對本專案背書。', '',
-  ...[...bySrc.values()].flatMap(list => { const c = list[0]; return [`## ${c.author}`, '', `- 來源：${c.sourceUrl}`, `- 授權：${c.license}（${c.licenseUrl}）`, `- 類型：${c.motionCapture ? '真人動作捕捉' : '手工動畫'}`, `- 使用 ${list.length} 段：${list.map(x => `${x.name}（${x.animationId}，${x.sourceTake ?? x.sourceFile}）`).join('、')}`, ''] }),
+  ...[...bySrc.values()].flatMap(list => { const c = list[0]; return [`## ${c.author}`, '', `- 來源：${c.sourceUrl}`, `- 授權：${c.license}（${c.licenseUrl}）`, `- 類型：${c.motionCapture ? '真人動作捕捉' : '手工動畫'}`, ...(c.license === 'CMU-free' ? ['- 授權原文：CMU 表示「This data is free for use in research and commercial projects worldwide.」；BVH 轉檔者 B. Hahne 聲明不另加限制。', '- 致謝：The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.'] : []), `- 使用 ${list.length} 段：${list.map(x => `${x.name}（${x.animationId}，${x.sourceTake ?? x.sourceFile}）`).join('、')}`, ''] }),
   '## 未收錄／去重', '', ...(recipes.rejected ?? []).map(r => `- ${r.source} ${r.take}：${r.reason}`), '',
   '> CC BY 3.0：https://creativecommons.org/licenses/by/3.0/ ・ CC BY 4.0：https://creativecommons.org/licenses/by/4.0/ ・ CC0 1.0：https://creativecommons.org/publicdomain/zero/1.0/', '']
 fs.writeFileSync(path.join(ROOT, 'ANIMATION_CREDITS.md'), md.join('\n'))

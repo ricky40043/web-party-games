@@ -18,17 +18,18 @@ const gamesJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/internal/c
 const PROFILES = {
   default: {},
   lobby: { idle: { clips: ['idle-sway', 'proud-idle', 'look-around'], byBody: { female: ['idle-sway', 'look-around'], male: ['proud-idle', 'idle-sway', 'look-around'] } }, attack: ['punch-jab', 'punch-cross'], wave: ['wave'] },
-  awards: { victory: ['cheer', 'victory-mocap', 'victory-mocap-2', 'proud-idle', 'happy-idle', 'dance'], wave: { clips: ['wave'], mode: 'repeat' }, lose: ['sad-idle', 'shake-no'] },
+  awards: { victory: { clips: ['cheer-fist', 'cheer-jump', 'cheer', 'victory-mocap'], byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }, wave: { clips: ['wave'], mode: 'repeat' }, lose: { clips: ['sad-idle', 'shake-no'], byBody: { female: ['sad-idle', 'cry'], male: ['sad-idle', 'shake-no', 'angry-idle'] } } },
   fight: { idle: ['fight-bounce'], attack: ['jab-right', 'cross-right', 'hook-left', 'uppercut-right', 'kick-front', 'kick-roundhouse'], swing: ['kick-roundhouse', 'kick-side', 'kick-push'], hit: ['hit-head', 'hit-chest'], fall: '@knockdown', victory: ['taunt', 'victory-mocap', 'cheer'] },
   sword: { idle: ['sword-idle'], attack: ['sword-a', 'sword-b', 'sword-c'], swing: ['sword-heavy', 'sword-spin'], block: ['sword-block', 'shield-idle'], hit: ['hit-chest', 'hit-head'], fall: '@knockdown' },
-  hammer: { swing: ['chop'], attack: ['chop'] },
+  hammer: { swing: ['hammer-nail', 'chop'], attack: ['hammer-nail', 'chop'] },
+  lumber: { swing: ['chop-wood'], attack: ['chop-wood'] },
   throw: { attack: ['throw'], swing: ['throw'] },
   shoot: { idle: ['pistol-idle'], attack: ['pistol-shoot'], swing: ['pistol-reload'] },
-  archery: { idle: ['pistol-aim'], attack: ['pistol-shoot'], swing: ['pistol-aim-up'] },
+  archery: { idle: ['pistol-aim'], attack: ['archery'], swing: ['archery'] },
   drive: { idle: ['drive'], run: ['drive'], jump: ['drive'], attack: ['drive'], swing: ['drive'], hit: ['drive'] },
   swim: { run: '@swim', idle: ['swim-idle'], swing: ['swim'] },
-  row: { idle: 'legacy', run: 'legacy', swing: 'legacy', attack: 'legacy' },
-  fish: { swing: ['throw'], attack: ['throw'] },
+  row: { idle: ['row-stroke'], run: ['row-stroke'], swing: ['row-stroke'], attack: ['row-stroke'] },
+  fish: { swing: ['fish-cast'], attack: ['fish-cast'] },
   rhythm: { idle: '@dance', attack: ['punch-jab'], swing: ['cheer'] },
   jumprope: { idle: ['idle-sway'], fall: ['hit-head'] },
   carry: { run: ['carry-box-walk'], swing: ['pickup-box'], attack: ['putdown-box'] },
@@ -40,21 +41,38 @@ const PROFILES = {
   spell: { idle: ['spell-idle'], attack: ['spell-cast'], swing: ['spell-cast'] },
   farm: { swing: ['harvest', 'plant', 'water'], attack: ['harvest'] },
   eat: { swing: ['eat'], attack: ['eat'] },
-  kickball: { attack: ['kick-front'], swing: ['kick-push'] },
-  ballthrow: { attack: ['throw'], swing: ['throw'] },
-  batswing: { swing: ['sword-b'], attack: ['sword-b'] },
-  dig: { swing: ['chop'], attack: ['chop'] },
+  kickball: { attack: ['kick-ball'], swing: ['kick-ball'] },
+  ballthrow: { attack: ['pitch', 'throw'], swing: ['pitch', 'throw'] },
+  hoop: { attack: ['shoot-hoop'], swing: ['shoot-hoop'] },
+  disc: { attack: ['throw-disc'], swing: ['throw-disc'] },
+  batswing: { swing: ['bat-swing'], attack: ['bat-swing'] },
+  golf: { swing: ['golf-swing'], attack: ['golf-swing'] },
+  dig: { swing: ['dig-shovel'], attack: ['dig-shovel'] },
   craft: { swing: ['interact'], attack: ['kneel-fix'] },
   quiz: { idle: ['idle-sway', 'idle-fold-arms', 'idle-talk'], attack: ['interact'], swing: ['nod-yes'] },
   sumo: { attack: ['push', 'shield-bash'], swing: ['push'], hit: ['knockback'] },
   slide: { run: ['slide'] },
   fly: { run: ['airplane-run'], idle: ['ninja-air'] },
-  tug: { swing: 'legacy', attack: 'legacy' },
+  tug: { idle: ['tug-pull'], run: ['tug-pull'], swing: ['tug-pull'], attack: ['tug-pull'] },
+  armwrestle: { idle: ['arm-wrestle'], swing: ['arm-wrestle'], attack: ['arm-wrestle'], hit: ['arm-wrestle'] },
+  drum: { attack: ['drum'], swing: ['drum'] },
+  conduct: { attack: ['conduct'], swing: ['conduct'] },
+  clap: { attack: ['clap'], swing: ['clap'] },
+  flag: { attack: ['flag-signal'], swing: ['flag-signal'] },
+  cold: { idle: ['shiver'], hit: ['shiver'] },
+  ride: { idle: ['ride'], run: ['ride'] },
+  skate: { run: ['skate-push'] },
+  kitchen: { swing: ['stir'], attack: ['stir'] },
+  rake: { swing: ['rake'], attack: ['rake'] },
+  // default-profile games whose rules stun players: being hit means a dizzy sway, not a flinch
+  stun: { hit: ['dizzy'] },
 }
 // Ordered: first match wins. Tested against name, then category + mechanic.
 const RULES = [
   // [profile, name regex, optional mechanic regex (only strong, unambiguous words)]
-  ['jumprope', /跳繩/], ['drive', /賽車|卡丁|開車|駕駛|碰碰車|飆車/, /卡丁|駕駛|開車/], ['row', /划船|龍舟|划槳|獨木舟|賽艇|槳/],
+  ['jumprope', /跳繩/], ['armwrestle', /腕力/], ['golf', /高爾夫/], ['hoop', /投籃|籃球/], ['disc', /迴旋|飛盤/], ['lumber', /伐木|劈柴/],
+  ['drum', /鼓手|打鼓/], ['conduct', /指揮|儀隊/], ['clap', /拍拍|拍手/], ['flag', /雙旗|旗語/], ['cold', /寒流/],
+  ['ride', /三輪車|腳踏車|單車|機車|木馬/], ['skate', /滑板/], ['kitchen', /煎餅|廚房|煎煎/], ['drive', /賽車|卡丁|開車|駕駛|碰碰車|飆車/, /卡丁|駕駛|開車/], ['row', /划船|龍舟|划槳|獨木舟|賽艇|槳/],
   ['swim', /游泳|潛水/], ['fish', /釣/], ['tug', /拔河/], ['sumo', /相撲|推擠/],
   ['sword', /劍|騎士|巨龍|討伐|勇者|魔王|斬/], ['fight', /拳擊|格鬥|擂台|摔角|武術|功夫/],
   ['archery', /弓|射箭/], ['shoot', /射擊|水槍|狙擊|打靶|槍手|槍/, /射擊/], ['hammer', /槌|鎚|敲|打地鼠|釘|伐木|砍/, /槌|鎚|敲打/],
@@ -100,6 +118,7 @@ for (const g of games) {
   let profile = 'default', matched = ''
   for (const [p, re] of RULES) { if (re.test(g.name)) { profile = p; matched = `名稱「${g.name.match(re)[0]}」`; break } }
   if (profile === 'default') for (const [p, , mre] of RULES) { if (mre?.test(g.mechanic)) { profile = p; matched = `玩法「${g.mechanic.match(mre)[0]}」`; break } }
+  if (profile === 'default' && /暈眩|暈/.test(g.mechanic)) { profile = 'stun'; matched = '玩法「暈眩」' }
   const status = !exists ? 'NOT_IMPLEMENTED' : humanoid ? 'INTEGRATED' : 'NOT_APPLICABLE'
   rows.push({ gameId: g.gameId, number: g.number, name: g.name, implementationStatus: g.implementationStatus, controllerType: g.controllerType, mechanic: g.mechanic, humanoid, via: direct ? 'PartyCharacter' : via.join('+'), usedActions: [...used].sort(), profile: humanoid ? profile : null, matched, status })
 }

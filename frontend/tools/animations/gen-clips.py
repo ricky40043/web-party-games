@@ -13,6 +13,10 @@ sources = {
  "100style": dict(file="100style/100STYLE/x.bvh", restFile="100style/100STYLE/Neutral/Neutral_ID.bvh", author="Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)", license="CC-BY-4.0", licenseUrl="https://creativecommons.org/licenses/by/4.0/", url="https://zenodo.org/records/8127870", mocap=True,
    boneMap=dict(hips="Hips",spine="Chest",chest="Chest2",upperChest="Chest4",neck="Neck",head="Head",leftShoulder="LeftCollar",leftUpperArm="LeftShoulder",leftLowerArm="LeftElbow",leftHand="LeftWrist",rightShoulder="RightCollar",rightUpperArm="RightShoulder",rightLowerArm="RightElbow",rightHand="RightWrist",leftUpperLeg="LeftHip",leftLowerLeg="LeftKnee",leftFoot="LeftAnkle",leftToes="LeftToe",rightUpperLeg="RightHip",rightLowerLeg="RightKnee",rightFoot="RightAnkle",rightToes="RightToe")),
  "accad-f1": dict(file="accad-female1/x.bvh", restFile="accad-female1/Female1_A01_Stand.bvh", **ACCAD),
+ # CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne; frame 0 of every take is a T-pose).
+ "cmu": dict(file="cmu/x.bvh", restFile="@self", author="CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   license="CMU-free", licenseUrl="https://mocap.cs.cmu.edu/faqs.php", url="https://mocap.cs.cmu.edu/", mocap=True,
+   boneMap=dict(hips="Hips",spine="LowerBack",chest="Spine",upperChest="Spine1",neck="Neck",head="Head",leftShoulder="LeftShoulder",leftUpperArm="LeftArm",leftLowerArm="LeftForeArm",leftHand="LeftHand",rightShoulder="RightShoulder",rightUpperArm="RightArm",rightLowerArm="RightForeArm",rightHand="RightHand",leftUpperLeg="LeftUpLeg",leftLowerLeg="LeftLeg",leftFoot="LeftFoot",leftToes="LeftToeBase",rightUpperLeg="RightUpLeg",rightLowerLeg="RightLeg",rightFoot="RightFoot",rightToes="RightToeBase")),
 }
 clips = []
 def add(id, name, cat, pack, src, take, **kw): clips.append(dict(id=id, name=name, category=cat, pack=pack, source=src, take=take, **kw))
@@ -132,7 +136,47 @@ for id, name, cat, pack, src, take, kw in [
  ("kick-double","二段踢","combat","combat","accad-m2","Male2_G16_DoubleKick.bvh",dict(trim=A)),
  ("capoeira","卡波耶拉","special","special","accad-m2","Male2_G7_Capoeira.bvh",dict(trim=A)),
 ]: add(id,name,cat,pack,src,take,**kw)
+# ---------- CMU Graphics Lab (cut to single repetitions by hand-speed analysis, reviewed frame by frame) ----------
+for id,name,cat,pack,take,w,kw in [
+ ("archery","拉弓射箭","shooting","shooting","79_86",[0.7,3.4],{}),
+ ("row-stroke","坐姿划槳","sports","sports","79_95",[1.0,6.5],dict(loop=True,lowerFrom="sit-idle",rootMotion="keep",notes="上半身為 CMU 79_95 划槳動捕，下半身與骨盆取自 sit-idle（Quaternius）坐姿")),
+ ("arm-wrestle","比腕力","sports","sports","22_17",[1.2,6.9],dict(loop=True)),
+ ("golf-swing","高爾夫揮桿","sports","sports","64_01",[0.9,3.6],{}),
+ ("bat-swing","棒球揮棒","sports","sports","124_07",[2.0,4.4],{}),
+ ("pitch","投球","sports","sports","124_01",[1.2,4.6],{}),
+ ("kick-ball","踢球射門","sports","sports","10_01",[3.6,6.2],{}),
+ ("shoot-hoop","投籃","sports","sports","124_03",[2.4,4.4],{}),
+ ("throw-disc","擲飛盤","sports","sports","79_92",[0.6,4.4],{}),
+ ("skate-push","滑板蹬地","sports","sports","134_06",[0.3,2.4],{}),
+ ("ride","騎車姿勢","sports","sports","85_09",[0.3,2.0],dict(loop=True)),
+ ("high-five","擊掌","interaction","social","20_11",[0.3,1.9],{}),
+ ("conduct","指揮","emote","social","120_04",[1.8,8.4],dict(loop=True)),
+ ("flag-signal","揮旗指揮","emote","social","13_26",[1.0,7.0],dict(loop=True)),
+ ("surprised","驚訝","emote","social","120_15",[3.0,5.6],{}),
+ ("laugh","大笑","emote","social","79_70",[0.5,5.6],{}),
+ ("cry","哭泣","emote","social","79_72",[0.6,7.0],dict(loop=True)),
+ ("scared","害怕縮身","emote","social","79_73",[4.4,6.4],{}),
+ ("cheer-open","張臂歡呼","emote","social","79_69",[0.7,5.8],{}),
+ ("flex","秀肌肉","emote","social","79_94",[1.5,6.5],{}),
+ ("shiver","冷到發抖","reaction","core","80_41",[1.0,6.5],dict(loop=True)),
+ ("dizzy","暈眩搖晃","reaction","core","137_15",[2.2,9.0],dict(loop=True)),
+ ("drum","打鼓","interaction","interaction","79_18",[0.5,6.0],dict(loop=True)),
+ ("fish-cast","拋竿收線","interaction","interaction","79_34",[0.4,5.4],{}),
+ ("dig-shovel","鏟土","interaction","interaction","79_04",[0.5,3.0],{}),
+ ("chop-wood","劈柴","interaction","interaction","79_01",[1.6,3.0],{}),
+ ("hammer-nail","敲釘子","interaction","interaction","62_07",[0.6,2.0],{}),
+ ("stir","攪拌","interaction","interaction","79_13",[0.5,5.0],dict(loop=True)),
+ ("rake","耙地","interaction","interaction","79_87",[1.0,5.8],dict(loop=True)),
+ ("tug-pull","拔河拉繩","sports","sports","81_07",[4.0,9.4],dict(loop=True)),
+]: add(id,name,cat,pack,"cmu",take+".bvh",window=w,**kw)
+# ---------- original gestures over captured standing / hopping bodies ----------
+add("clap","拍手","emote","social","accad-m1","Male1_A1_Stand.bvh",window=[0.4,3.0],overlay="clap",notes="身體為 Male1_A1_Stand 真人站姿動捕；雙手拍擊為本專案原創關鍵影格（免費動捕集沒有乾淨的拍手）")
+add("cheer-fist","握拳振臂（男）","emote","social","accad-m2","Male2_A1_Stand.bvh",window=[0.4,3.6],overlay="cheer-fist",notes="身體為 Male2_A1_Stand 真人站姿動捕；右手握拳振臂為本專案原創關鍵影格")
 import os
+if os.environ.get('CMU_REVIEW'):
+  import re as _re
+  for take,w in json.load(open(os.environ['CMU_REVIEW'])).items():
+    clips.append(dict(id="cmu-"+take,name=take,category="candidate",pack="candidates",source="cmu",take=take+".bvh",window=w,trim="auto"))
 if os.environ.get('CANDIDATES'):
   for id,src,take,w in [("cand-d4a","accad-f1","Female1_D4_RandomStuff.bvh",[1.0,3.3]),("cand-d4b","accad-f1","Female1_D4_RandomStuff.bvh",[11.8,14.4]),("cand-d4c","accad-f1","Female1_D4_RandomStuff.bvh",[5.8,7.5]),("cand-d5","accad-f1","Female1_D5_RandomStuff2.bvh",[6.2,8.0]),("cand-d5a","accad-f1","Female1_D5_RandomStuff2.bvh",[1.0,3.0]),("cand-v1","accad-m2","Male2_D9_Victory1.bvh",[2.4,4.9]),("cand-v2","accad-m2","Male2_D10_Victory2.bvh",[0.8,2.4]),("cand-d2","accad-f1","Female1_D2_Wait.bvh",[21.8,24.3])]:
     clips.append(dict(id=id,name=id,category="candidate",pack="candidates",source=src,take=take,window=w))
@@ -170,6 +214,7 @@ for args in [
  ("dance-wild","狂野手舞","dance","social","WildArms","ID"), ("dance-whirl","旋臂舞","dance","social","WhirlArms","ID"),
  ("dance-morris","踢踏民俗舞","dance","social","Morris","ID"), ("dance-arms-round","大繞臂舞","dance","social","SwingArmsRound","ID"),
 ]: style(*args)
+style("cheer-jump","雙腳跳歡呼（女）","emote","social","TwoFootJump","FR",extra=dict(overlay="cheer-arms-up",notes="身體為 100STYLE TwoFootJump（FR 錄製，轉為原地）雙腳跳動捕；雙手 V 字揮舞為本專案原創關鍵影格"))
 ids=[c["id"] for c in clips]; assert len(ids)==len(set(ids)), "duplicate id"
 def span(c): w=c.get("window") or (c.get("trim") if isinstance(c.get("trim"),list) else None); return w or [0,1e9]
 real=[c for c in clips if c["category"]!="candidate"]

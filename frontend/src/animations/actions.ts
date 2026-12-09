@@ -17,6 +17,9 @@ export const EXTENDED_ACTIONS = {
   cast: 'attack', chop: 'swing', push: 'swing', pickup: 'swing', drive: 'idle', swim: 'run', climb: 'jump', slide: 'run',
   knockdown: 'fall', getup: 'idle', dance: 'victory', cheer: 'victory', bow: 'wave', taunt: 'wave', sad: 'lose', angry: 'lose',
   nod: 'wave', shake: 'lose', sit: 'idle', eat: 'swing', phone: 'idle', plant: 'swing', water: 'swing', harvest: 'swing',
+  clap: 'wave', highfive: 'wave', laugh: 'victory', cry: 'lose', surprised: 'hit', scared: 'hit', dizzy: 'hit', shiver: 'idle',
+  archery: 'attack', row: 'swing', tug: 'swing', armwrestle: 'swing', golf: 'swing', bat: 'swing', pitch: 'swing', kickball: 'attack',
+  hoop: 'swing', fish: 'swing', dig: 'swing', stir: 'swing', rake: 'swing', drum: 'swing', conduct: 'swing', flag: 'wave', ride: 'idle', skate: 'run',
 } as const satisfies Record<string, LegacyAnim>
 export type ExtendedAction = keyof typeof EXTENDED_ACTIONS
 export type MotionAction = LegacyAnim | ExtendedAction
@@ -56,8 +59,9 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   hit: A(['hit-chest', 'hit-head'], 'hold', { fade: 0.06 }),
   fall: A('knockback', 'hold', { fade: 0.1, exit: 'get-up' }),
   wave: A('wave', 'once'),
-  victory: A(['cheer', 'victory-mocap', 'happy-idle', 'victory-mocap-2', 'proud-idle', 'dance']),
-  lose: A(['sad-idle', 'shake-no', 'angry-idle']),
+  // Women cheer with a two-foot jump and both arms up; men punch a fist up or flex.
+  victory: A(['cheer-fist', 'cheer-jump', 'cheer', 'victory-mocap', 'happy-idle'], 'loop', { byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }),
+  lose: A(['sad-idle', 'shake-no', 'angry-idle'], 'loop', { byBody: { female: ['sad-idle', 'cry'], male: ['sad-idle', 'shake-no', 'angry-idle'] } }),
   walk: A('walk-mocap', 'loop', { gait: { walk: 'walk-mocap', run: 'walk-mocap', walkMax: 99, runMax: 99 } }),
   sprint: A('sprint', 'loop', { gait: { walk: 'run-mocap', run: 'sprint', walkMax: 0, runMax: 3.5, sprint: 'sprint' } }),
   crouch: A('crouch-idle'), crawl: A('crawl'), sneak: A('tiptoe'), carry: A('carry-box-walk', 'loop', { enter: 'pickup-box', exit: 'putdown-box' }),
@@ -72,8 +76,14 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   drive: A('drive'), swim: A('swim', 'loop', { gait: { walk: 'swim-idle', run: 'swim', walkMax: 0.3, runMax: 99 } }), climb: A('climb', 'repeat'),
   slide: A('slide', 'loop', { enter: 'slide-start', exit: 'slide-exit' }),
   knockdown: A('knockback', 'hold', { exit: 'get-up' }), getup: A(['get-up', 'lie-get-up'], 'once'),
-  dance: A(['dance', 'dance-wild', 'dance-whirl', 'dance-bouncy'], 'loop', { byBody: { female: ['dance', 'dance-wiggle', 'dance-bouncy'], male: ['dance-wild', 'dance-whirl', 'dance-morris', 'dance-arms-round'] } }), cheer: A(['cheer', 'victory-mocap']), bow: A('bow', 'once'), taunt: A('taunt', 'once'),
+  dance: A(['dance', 'dance-wild', 'dance-whirl', 'dance-bouncy'], 'loop', { byBody: { female: ['dance', 'dance-wiggle', 'dance-bouncy'], male: ['dance-wild', 'dance-whirl', 'dance-morris', 'dance-arms-round'] } }), cheer: A(['cheer-fist', 'cheer-jump', 'cheer'], 'loop', { byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }), bow: A('bow', 'once'), taunt: A('taunt', 'once'),
   sad: A('sad-idle'), angry: A('angry-idle'), nod: A('nod-yes', 'once'), shake: A('shake-no'), sit: A('sit-idle', 'loop', { enter: 'sit-down', exit: 'stand-up' }),
+  clap: A('clap', 'repeat'), highfive: A('high-five', 'once'), laugh: A('laugh', 'once'), cry: A('cry'),
+  surprised: A('surprised', 'once', { fade: 0.08 }), scared: A('scared', 'once', { fade: 0.08 }), dizzy: A('dizzy', 'loop', { fade: 0.15 }), shiver: A('shiver'),
+  archery: A('archery', 'repeat'), row: A('row-stroke'), tug: A('tug-pull'), armwrestle: A('arm-wrestle'), golf: A('golf-swing', 'once'),
+  bat: A('bat-swing', 'once'), pitch: A('pitch', 'once'), kickball: A('kick-ball', 'once', { fade: 0.08 }), hoop: A('shoot-hoop', 'once'),
+  fish: A('fish-cast', 'once'), dig: A('dig-shovel', 'repeat'), stir: A('stir'), rake: A('rake'), drum: A('drum'), conduct: A('conduct'),
+  flag: A('flag-signal'), ride: A('ride'), skate: A('skate-push', 'repeat'),
   eat: A('eat', 'repeat'), phone: A('phone'), plant: A('plant', 'repeat'), water: A('water', 'repeat'), harvest: A('harvest', 'repeat'),
 }
 

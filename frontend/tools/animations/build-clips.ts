@@ -32,7 +32,9 @@ interface ClipRecipe {
   locomotion?: boolean; rootMotion?: 'inplace' | 'keep'; events?: Record<string, number>; notes?: string
   speedScale?: number
   /** Original gesture layered over the captured body motion (see applyOverlay). */
-  overlay?: 'wave-right'
+  overlay?: OverlayKind
+  /** Take hips (position + rotation) and legs from another, earlier clip (e.g. rowing arms over a seated body). */
+  lowerFrom?: string
 }
 const recipes: { sources: Record<string, SourceDef>; clips: ClipRecipe[] } = JSON.parse(fs.readFileSync(path.join(HERE, 'clips.json'), 'utf8'))
 
@@ -84,7 +86,8 @@ async function sampleSource(r: ClipRecipe, s: SourceDef): Promise<Sampled> {
   // not anatomical) the first frame of the same actor's neutral standing take.
   const mixer = new THREE.AnimationMixer(root)
   if (s.restFile) {
-    const ref = file.endsWith('.glb') ? null : loadBvh(path.join(SRC, s.restFile))
+    // '@self': the take's own frame 0 is a T-pose (CMU conversions); actors differ in bone lengths per take.
+    const ref = file.endsWith('.glb') ? null : loadBvh(s.restFile === '@self' ? path.join(SRC, path.dirname(s.file), r.take!) : path.join(SRC, s.restFile))
     if (ref) {
       const rm = new THREE.AnimationMixer(ref.root); rm.clipAction(ref.clip).play(); rm.setTime(0); ref.root.updateMatrixWorld(true)
       ref.root.traverse(o => { const t = root.getObjectByName(o.name); if (t && o !== ref.root) { t.quaternion.copy(o.quaternion); t.position.copy(o.position) } })
@@ -111,43 +114,88 @@ async function sampleSource(r: ClipRecipe, s: SourceDef): Promise<Sampled> {
 }
 
 // ---------- original gesture overlays ----------
-// A greeting wave keyed for this project (no suitable capture exists in the free sets: the takes
-// only lift the hand to the neck or wave both arms). The body, head and left arm keep the captured
-// standing motion; the right arm is raised beside the head, forearm upright, palm forward, and the
-// forearm swings side to side from the elbow. Canonical frame: Y up, +Z forward, character left +X,
-// so the right arm's T-pose direction is -X and its bone axis is X.
+// Gestures keyed for this project where the free capture sets have no clean take (one-hand greeting,
+// clapping, gendered cheers). The captured body motion (legs, hips, spine, head) is kept; only the arms
+// listed by the overlay are replaced, blended in/out. Canonical frame: Y up, +Z forward, character left
+// +X, so the right arm's T-pose direction is -X, the left arm's +X, and an arm's bone axis is X.
 const deg = THREE.MathUtils.degToRad
+/** Rz·Ry·Rx (Rx = twist about the arm's own axis first). */
 const qe = (x: number, y: number, z: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(deg(x), deg(y), deg(z), 'ZYX'))
-function applyOverlay(c: Sampled, kind: 'wave-right') {
-  if (kind !== 'wave-right') return
+type OverlayKind = 'wave-right' | 'clap' | 'cheer-fist' | 'cheer-arms-up'
+type Pose = [HumanoidBone, THREE.Quaternion][]
+const PALM = -90 // twist that turns the palm forward (right arm) / inward-forward (left arm)
+const OVERLAYS: Record<OverlayKind, { raise: number; lower: number; pose: (t: number, sw: number) => Pose; extra?: (t: number) => Pose }> = {
+  // right hand beside the head, palm forward, forearm swinging from the elbow
+  'wave-right': {
+    raise: 0.38, lower: 0.42,
+    pose: (_t, sw) => [
+      ['rightShoulder', qe(0, 6, -14)],
+      ['rightUpperArm', qe(PALM, 16, -52)],
+      ['rightLowerArm', qe(PALM, 10, -100 + 24 * sw)],
+      ['rightHand', qe(PALM, 10, -100 + 32 * sw)],
+    ],
+    extra: () => [['head', qe(0, -6, -7)], ['upperChest', qe(0, -3, -3)]],
+  },
+  // both hands meet in front of the chest and open again (~2.4 claps per second)
+  clap: {
+    raise: 0.3, lower: 0.35,
+    pose: (_t, sw) => {
+      const open = (1 + sw) / 2 // 0 = hands together, 1 = apart
+      return [
+        ['rightUpperArm', qe(PALM, 58 - 8 * open, 58)], ['leftUpperArm', qe(PALM, -58 + 8 * open, -58)],
+        ['rightLowerArm', qe(PALM, 128 - 30 * open, 28)], ['leftLowerArm', qe(PALM, -128 + 30 * open, -28)],
+        ['rightHand', qe(PALM, 128 - 30 * open, 28)], ['leftHand', qe(PALM, -128 + 30 * open, -28)],
+      ]
+    },
+  },
+  // masculine cheer: right fist punched up above the head, pumping
+  'cheer-fist': {
+    raise: 0.25, lower: 0.4,
+    pose: (_t, sw) => {
+      const pump = (1 + sw) / 2
+      return [
+        ['rightShoulder', qe(0, 4, -18)],
+        ['rightUpperArm', qe(PALM, 8, -58 - 22 * pump)],
+        ['rightLowerArm', qe(PALM, 6, -92 - 6 * pump)],
+        ['rightHand', qe(PALM, 6, -92 - 6 * pump)],
+        ['leftUpperArm', qe(PALM, -20, 62)], ['leftLowerArm', qe(PALM, -95, 30)], ['leftHand', qe(PALM, -95, 30)],
+      ]
+    },
+    extra: () => [['head', qe(-8, 0, 0)], ['upperChest', qe(-4, 0, 0)]],
+  },
+  // feminine cheer: both arms up in a V, hands waving, over a two-foot jumping body
+  'cheer-arms-up': {
+    raise: 0.25, lower: 0.35,
+    pose: (_t, sw) => [
+      ['rightShoulder', qe(0, 4, -16)], ['leftShoulder', qe(0, -4, 16)],
+      ['rightUpperArm', qe(PALM, 12, -62)], ['leftUpperArm', qe(PALM, -12, 62)],
+      ['rightLowerArm', qe(PALM, 10, -78 + 16 * sw)], ['leftLowerArm', qe(PALM, -10, 78 + 16 * sw)],
+      ['rightHand', qe(PALM, 10, -78 + 26 * sw)], ['leftHand', qe(PALM, -10, 78 + 26 * sw)],
+    ],
+    extra: () => [['head', qe(-10, 0, 0)]],
+  },
+}
+const OVERLAY_HZ: Record<OverlayKind, number> = { 'wave-right': 2.1, clap: 2.4, 'cheer-fist': 1.8, 'cheer-arms-up': 2.2 }
+function applyOverlay(c: Sampled, kind: OverlayKind, loop: boolean) {
+  const o = OVERLAYS[kind]; if (!o) throw new Error(`unknown overlay ${kind}`)
   const ix = (b: HumanoidBone) => HUMANOID_BONES.indexOf(b)
   const dur = (c.frames - 1) / c.fps
-  const raise = 0.38, lower = 0.42, hz = 2.1
+  const hz = loop ? Math.max(1, Math.round(OVERLAY_HZ[kind] * dur)) / dur : OVERLAY_HZ[kind] // whole cycles per loop
   const cur = new THREE.Quaternion(), tgt = new THREE.Quaternion(), tmp = new THREE.Quaternion()
-  const twist = qe(-90, 0, 0)          // palm turned forward
   for (let f = 0; f < c.frames; f++) {
     const t = f / c.fps
-    const w = THREE.MathUtils.smootherstep(t, 0, raise) * (1 - THREE.MathUtils.smootherstep(t, dur - lower, dur))
-    const env = THREE.MathUtils.smoothstep(t, raise * 0.6, raise + 0.25) * (1 - THREE.MathUtils.smoothstep(t, dur - lower - 0.25, dur - lower * 0.5))
-    const sw = Math.sin((t - raise * 0.6) * hz * Math.PI * 2) * env
-    const targets: [HumanoidBone, THREE.Quaternion][] = [
-      ['rightShoulder', qe(0, 6, -14)],
-      // upper arm out to the side and up ~50° above horizontal, slightly forward
-      ['rightUpperArm', qe(0, 16, -52).multiply(twist)],
-      // forearm upright, leaning out a little, swinging ±24° from the elbow
-      ['rightLowerArm', qe(0, 10, -100 + 24 * sw).multiply(twist)],
-      ['rightHand', qe(0, 10, -100 + 32 * sw).multiply(twist)],
-    ]
-    for (const [b, q] of targets) {
-      const o = (f * NB + ix(b)) * 4
-      cur.fromArray(c.rot, o); tgt.copy(q)
+    const w = loop ? 1 : THREE.MathUtils.smootherstep(t, 0, o.raise) * (1 - THREE.MathUtils.smootherstep(t, dur - o.lower, dur))
+    const env = loop ? 1 : THREE.MathUtils.smoothstep(t, o.raise * 0.6, o.raise + 0.25) * (1 - THREE.MathUtils.smoothstep(t, dur - o.lower - 0.25, dur - o.lower * 0.5))
+    const sw = Math.sin((t - (loop ? 0 : o.raise * 0.6)) * hz * Math.PI * 2) * env
+    for (const [b, q] of o.pose(t, sw)) {
+      const k = (f * NB + ix(b)) * 4
+      cur.fromArray(c.rot, k); tgt.copy(q)
       if (cur.dot(tgt) < 0) tgt.set(-tgt.x, -tgt.y, -tgt.z, -tgt.w)
-      tmp.copy(cur).slerp(tgt, w).toArray(c.rot, o)
+      tmp.copy(cur).slerp(tgt, w).toArray(c.rot, k)
     }
-    // a friendly head tilt toward the raised hand and a small chest lean
-    for (const [b, q, k] of [['head', qe(0, -6, -7), 1], ['upperChest', qe(0, -3, -3), 1]] as [HumanoidBone, THREE.Quaternion, number][]) {
-      const o = (f * NB + ix(b)) * 4
-      cur.fromArray(c.rot, o); tmp.copy(q).multiply(cur); cur.slerp(tmp, w * k).toArray(c.rot, o)
+    for (const [b, q] of o.extra?.(t) ?? []) { // relative tweak on top of the captured pose
+      const k = (f * NB + ix(b)) * 4
+      cur.fromArray(c.rot, k); tmp.copy(q).multiply(cur); cur.slerp(tmp, w).toArray(c.rot, k)
     }
   }
 }
@@ -301,10 +349,21 @@ for (const r of recipes.clips) {
           if (Math.abs(groundShift) > 0.04) for (let f = 0; f < c.frames; f++) c.hips[f * 3 + 1] -= groundShift
           else groundShift = 0
         }
-        if (r.overlay) applyOverlay(c, r.overlay)
         let loopErr = 0
         if (r.loop && r.cycle) { const e = extractCycle(c, r.cycle); c = e.cut; loopErr = e.err }
         faceForward(c, !!r.locomotion)
+        if (r.overlay) applyOverlay(c, r.overlay, !!r.loop)
+        if (r.lowerFrom) {
+          const src = JSON.parse(fs.readFileSync(path.join(CACHE, `${r.lowerFrom}.json`), 'utf8'))
+          const bRot = Buffer.from(src.rot, 'base64'), bHip = Buffer.from(src.hips, 'base64')
+          const sr = new Int16Array(bRot.buffer, bRot.byteOffset, bRot.length / 2), sh = new Int16Array(bHip.buffer, bHip.byteOffset, bHip.length / 2)
+          const LOWER: HumanoidBone[] = ['hips', 'leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'leftToes', 'rightUpperLeg', 'rightLowerLeg', 'rightFoot', 'rightToes']
+          for (let f = 0; f < c.frames; f++) {
+            const g = f % src.frames
+            for (const b of LOWER) { const i = HUMANOID_BONES.indexOf(b); for (let k = 0; k < 4; k++) c.rot[(f * NB + i) * 4 + k] = sr[(g * NB + i) * 4 + k] / 32767 }
+            for (let k = 0; k < 3; k++) c.hips[f * 3 + k] = sh[g * 3 + k] / 4096
+          }
+        }
         const speed = (r.rootMotion ?? 'inplace') === 'inplace' ? makeInPlace(c, !!r.loop) * (r.speedScale ?? 1) : 0
         if (r.loop) closeLoop(c)
         fixHemisphere(c)
