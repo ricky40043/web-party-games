@@ -5,6 +5,7 @@ import { buildAnimeRig } from './anime-rig'
 import { hasPlayableModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
 import { CharacterMotion } from '@/animations/character-motion'
 import { legacyOf, type MotionAction } from '@/animations/actions'
+import { detectBoneMap } from '@/animations/core/humanoid'
 
 export type CharacterAnim =
   | 'idle'
@@ -129,6 +130,7 @@ export class PartyCharacter {
       if (generation !== this.modelGeneration || !attached()) { model?.dispose(); return }
       if (!model) { this.modelQuality = 'fallback'; this.auditModel(); return }
       this.model = model
+      this.handBone = undefined
       this.modelQuality = 'glb'
       let seed = 0; for (const ch of this.player.id) seed = (seed * 31 + ch.charCodeAt(0)) | 0
       this.motion = new CharacterMotion(model.mixer, this.player.character, model.mixer.getRoot() as THREE.Object3D, seed)
@@ -437,6 +439,22 @@ export class PartyCharacter {
     this.animSpeed = Math.max(0.4, Math.min(4.0, speed))
   }
 
+  private handBone: THREE.Object3D | null | undefined
+  /**
+   * World position of the right hand: the GLB's hand bone when the model has one, otherwise the
+   * procedural arm's end. Props (weapons) follow it every frame.
+   */
+  handWorld(out: THREE.Vector3): THREE.Vector3 {
+    if (this.model && this.handBone === undefined) this.handBone = detectBoneMap(this.model.root).rightHand ?? null
+    if (this.model && this.handBone) return this.handBone.getWorldPosition(out)
+    this.rightArmPivot.updateWorldMatrix(true, false)
+    return out.set(0, -0.55, 0.05).applyMatrix4(this.rightArmPivot.matrixWorld)
+  }
+  /** World rotation of the body (its +Z is the direction the character faces). */
+  bodyWorldQuaternion(out: THREE.Quaternion): THREE.Quaternion {
+    return this.bodyPivot.getWorldQuaternion(out)
+  }
+
   setFacing(rad: number) {
     this.bodyPivot.rotation.y = rad
   }
@@ -447,6 +465,10 @@ export class PartyCharacter {
 
   get currentAnim() {
     return this.anim
+  }
+  /** The semantic action last requested (e.g. 'aim', 'drive'); currentAnim is its legacy fallback. */
+  get currentAction(): MotionAction {
+    return this.action
   }
 
   update(dt: number) {

@@ -190,7 +190,8 @@ export abstract class ExpansionRound implements MiniGame {
       const lifted=cur.y-(this.baseY.get(pid)??0)
       prev.copy(cur)
       // 只在角色未由遊戲自行指定特殊動畫（或上一幀是自動驅動）時介入，完全不干擾既有遊戲邏輯
-      if(ch.currentAnim!=='idle'&&!this.autoDriven.has(pid))continue
+      // currentAction, not currentAnim: semantic actions such as 'aim' or 'drive' fall back to legacy 'idle'
+      if(ch.currentAction!=='idle'&&!this.autoDriven.has(pid))continue
       const inp=this.lastInput.get(pid)
       const recent=inp!==undefined&&now-inp.at<0.32
       let next:'idle'|'run'|'jump'|'attack'|'swing'='idle'

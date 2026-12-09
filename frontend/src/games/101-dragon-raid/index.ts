@@ -35,7 +35,7 @@ class DragonRaid implements MiniGame {
       this.hitFlash=this.now
       if(result.ranged){
         const ty=result.part==='wing'?2.8:result.part==='head'?3.1:1.8
-        this.scene?.spawnArrow(h.x,h.z,result.targetX*0.55,ty,result.targetZ*0.55,result.glow)
+        this.scene?.spawnArrow(h.x,h.z,result.targetX*0.55,ty,result.targetZ*0.55,result.glow,input.playerId)
         this.ctx.audio.whoosh()
       }
       this.ctx.audio.hit()

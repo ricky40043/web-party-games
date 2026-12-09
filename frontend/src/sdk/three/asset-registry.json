@@ -967,5 +967,43 @@
         "sha256": "c26bed6cd1ed19aac7fa77fcb949b7a6751fc7f46138c89e2adf68506b865c2c"
       }
     }
+  },
+  {
+    "id": "weapon.kunai.01",
+    "category": "prop",
+    "author": "Mathew_Lee_Griffiths1 (Sketchfab)",
+    "license": "CC-BY-NC-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/kunai-a6e15f91386044d18d2e7466209b2194",
+    "notes": "擁有者 2026-12-10 決定例外採用；CC BY-NC 僅限非商業用途，商業化前必須替換。原檔 SHA256 d0751a2aa0548b1d508b992d23d85a71434c4bb321c5548b13bd3cd57336a930，以 gltf-transform 4.5.0 簡化至 3%、貼圖 256 px WebP、meshopt 壓縮",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/weapons/kunai.glb",
+        "bytes": 149960,
+        "sha256": "b9eb2b25ae4799f09d755cf8c47e496b1914e7abb6abf67755e6f7998c7aa363"
+      }
+    }
+  },
+  {
+    "id": "weapon.rifle.01",
+    "category": "prop",
+    "author": "suspensy (Sketchfab)",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/akmn-8a32337fe2eb4d528f82021d44e13bc8",
+    "notes": "原檔 SHA256 eb65aaea942f4de19913502bc1d3205108881c1d946e5d8de37c16275205d5c8，以 gltf-transform 4.5.0 簡化至 35%、貼圖 512 px WebP、meshopt 壓縮",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/weapons/akmn.glb",
+        "bytes": 811644,
+        "sha256": "43576269c54510ef8e9b6fb6284fdb2a30ef6ed1274206ab1eac2750ddcd7ca8"
+      }
+    }
   }
 ]
