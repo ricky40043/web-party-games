@@ -15,6 +15,8 @@ const s = reactive({
   character: characters.includes('vroid-cis-aisa') ? 'vroid-cis-aisa' : characters[0],
   clip: CLIPS[0]?.id ?? '', legacy: 'run', count: 1, compare: true, skeleton: false, grid: true, feet: true,
   rate: 1, moveSpeed: 0, mode: 'loop' as 'loop' | 'once', paused: false,
+  /** compare against: legacy clips, or the same mocap without the skirt fix */
+  compareMode: 'legacy' as 'legacy' | 'skirt',
 })
 const status = reactive({ fps: 0, state: '', reason: '', loading: false })
 const meta = computed(() => clipMeta(s.clip))
@@ -43,7 +45,7 @@ async function rebuild() {
     model.root.position.set((col - (Math.min(n, 4) - 1) / 2) * 2.6 + (s.compare ? (legacy ? -0.9 : 0.9) * (n === 1 ? 1.4 : 0.55) : 0), 0, -row * 2.8)
     scene.add(model.root)
     const sceneRoot = model.mixer.getRoot() as THREE.Object3D
-    const anim = legacy ? null : new HumanoidAnimator(model.mixer, s.character, sceneRoot)
+    const anim = legacy && s.compareMode === 'legacy' ? null : new HumanoidAnimator(model.mixer, s.character, sceneRoot)
     if (anim && !anim.usable) status.reason = anim.reason
     const feet: THREE.Mesh[] = []
     for (let k = 0; k < 2; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.05), new THREE.MeshBasicMaterial({ color: 0xf43f5e, depthTest: false })); m.renderOrder = 9; scene.add(m); feet.push(m) }
@@ -71,12 +73,13 @@ function loop() {
   frames++; fpsT += dt; if (fpsT > 0.5) { status.fps = Math.round(frames / fpsT); frames = 0; fpsT = 0 }
   const step = s.paused ? 0 : dt
   for (const a of actors.value) {
-    if (a.legacy) { a.model.update(s.legacy as any, s.rate, step) }
+    if (a.legacy && !a.anim) { a.model.update(s.legacy as any, s.rate, step) }
     else if (a.anim) {
       if (a.anim.currentId !== s.clip) a.anim.play(s.clip, { fade: 0.2, mode: s.mode === 'once' ? 'hold' : 'loop', timeScale: s.rate })
       const ts = s.moveSpeed > 0 ? a.anim.syncSpeed(s.moveSpeed, s.rate) : (a.anim.currentAction?.setEffectiveTimeScale(s.rate), s.rate)
       status.state = `${a.anim.currentId ?? '載入中'} ×${ts.toFixed(2)}`
       a.model.mixer.update(step)
+      if (!a.legacy) a.anim.skirt?.apply()
     }
     const fn = footNodes(a); a.feet.forEach((m, i) => { const n = fn[i]; m.visible = s.feet && !!n; if (n) n.getWorldPosition(m.position) })
   }
@@ -101,10 +104,10 @@ onMounted(() => {
   const resize = () => { const w = host.value!.clientWidth, h = host.value!.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix() }
   resize(); addEventListener('resize', resize)
   view('front'); void rebuild(); loop()
-  ;(window as any).__animPreview = { state: s, status, actors, view, rebuild, ready: () => !status.loading && actors.value.every(a => a.legacy || a.anim?.currentId === s.clip) }
+  ;(window as any).__animPreview = { state: s, status, actors, view, rebuild, ready: () => !status.loading && actors.value.every(a => (a.legacy && !a.anim) || a.anim?.currentId === s.clip) }
 })
 onBeforeUnmount(() => { cancelAnimationFrame(raf); generation++; for (const a of actors.value) { a.anim?.dispose(); a.model.dispose() } renderer?.dispose() })
-watch(() => [s.character, s.count, s.compare, s.skeleton], () => void rebuild())
+watch(() => [s.character, s.count, s.compare, s.skeleton, s.compareMode], () => void rebuild())
 watch(() => s.clip, applyClip)
 watch(() => s.grid, v => { grid.visible = v })
 </script>
@@ -127,7 +130,8 @@ watch(() => s.grid, v => { grid.visible = v })
         <select v-model="s.legacy" class="mt-1 w-full rounded bg-slate-800 p-1"><option v-for="c in REQUIRED_CLIPS" :key="c" :value="c">{{ c }}</option></select>
       </label>
       <div class="flex flex-wrap gap-2">
-        <label><input v-model="s.compare" type="checkbox"> 新舊並排</label>
+        <label><input v-model="s.compare" type="checkbox"> 並排比較</label>
+        <select v-model="s.compareMode" class="rounded bg-slate-800 px-1"><option value="legacy">左：舊版動作</option><option value="skirt">左：未修正裙子</option></select>
         <label><input v-model="s.skeleton" type="checkbox"> 骨架</label>
         <label><input v-model="s.grid" type="checkbox"> 網格</label>
         <label><input v-model="s.feet" type="checkbox"> 腳掌點</label>

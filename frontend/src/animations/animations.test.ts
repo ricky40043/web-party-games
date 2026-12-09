@@ -174,3 +174,29 @@ describe('semantic actions and game profiles', () => {
     expect(pickClip(spec, 5)).toBe(pickClip(spec, 5))
   })
 })
+
+describe('skirt follow (no cloth physics in game)', () => {
+  it('keeps thigh-parented skirt bones hanging from the pelvis when the thigh lifts', async () => {
+    const { SkirtFollow } = await import('./core/skirt')
+    const { root, bones } = makeRig(VROID)
+    const thigh = bones.get('leftUpperLeg')!
+    const skirt = new THREE.Bone(); skirt.name = 'J_Sec_L_SkirtFront0'; skirt.position.set(0, -0.05, 0.08); thigh.add(skirt)
+    const tip = new THREE.Bone(); tip.name = 'J_Sec_L_SkirtFront1'; tip.position.set(0, -0.3, 0); skirt.add(tip)
+    root.updateMatrixWorld(true)
+    const restDir = tip.getWorldPosition(new THREE.Vector3()).sub(skirt.getWorldPosition(new THREE.Vector3())).normalize()
+    const follow = new SkirtFollow(root, detectBoneMap(root), 0)
+    expect(follow.count).toBe(1)
+    thigh.rotation.x = -Math.PI / 2 // sit: thigh forward
+    root.updateMatrixWorld(true)
+    const flipped = tip.getWorldPosition(new THREE.Vector3()).sub(skirt.getWorldPosition(new THREE.Vector3())).normalize()
+    expect(flipped.angleTo(restDir)).toBeGreaterThan(1.4) // without the fix the skirt points forward
+    follow.apply()
+    const fixedDir = tip.getWorldPosition(new THREE.Vector3()).sub(skirt.getWorldPosition(new THREE.Vector3())).normalize()
+    expect(fixedDir.angleTo(restDir)).toBeLessThan(1e-3) // hangs down again
+  })
+  it('ignores rigs without thigh-parented secondary bones', async () => {
+    const { SkirtFollow } = await import('./core/skirt')
+    const { root } = makeRig(MIXAMO)
+    expect(new SkirtFollow(root, detectBoneMap(root)).count).toBe(0)
+  })
+})

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { bakeClip, buildHumanoidRig, detectBoneMap, missingRequired, type HumanoidBone, type HumanoidRig } from './humanoid'
 import { loadPack, type PackedClip } from './clip-pack'
 import { clipMeta } from '../catalog'
+import { SkirtFollow } from './skirt'
 
 /** Per-model (not per-player) retarget cache: same GLB → same rig description and baked clips. */
 interface ModelEntry { rig: HumanoidRig | null; reason: string; clips: Map<string, Promise<THREE.AnimationClip | null>> }
@@ -52,8 +53,11 @@ export class HumanoidAnimator {
   private current: { id: string; action: THREE.AnimationAction; meta: ReturnType<typeof clipMeta> } | null = null
   private pending = new Set<string>()
   private worldHip = 0
+  /** Keeps thigh-parented skirt bones hanging from the pelvis (no cloth physics in game). */
+  readonly skirt: SkirtFollow | null
   constructor(readonly mixer: THREE.AnimationMixer, readonly modelKey: string, readonly sceneRoot: THREE.Object3D, explicit?: Partial<Record<HumanoidBone, string>>) {
     this.entry = rigFor(modelKey, sceneRoot, explicit)
+    this.skirt = this.entry.rig ? new SkirtFollow(sceneRoot, this.entry.rig.map) : null
   }
   get usable() { return !!this.entry.rig }
   get reason() { return this.entry.reason }
