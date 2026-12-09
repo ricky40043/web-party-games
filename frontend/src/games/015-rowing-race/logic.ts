@@ -50,6 +50,7 @@ export class RowingLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly finish: number = FINISH,
   ) {
     ids.forEach((id) => this.boats.set(id, { x: 0, v: 0, strokes: 0, lastStrokeMs: null, lastFactor: 0, lastTag: 'first', finishedAt: null }))
   }
@@ -81,11 +82,11 @@ export class RowingLogic {
       const before = b.x
       b.x += dx
       b.v *= decay
-      if (b.x >= FINISH) {
+      if (b.x >= this.finish) {
         // 用這一格內的比例內插出抵達時間，避免受畫面更新率影響
-        const frac = dx > 0 ? (FINISH - before) / dx : 1
+        const frac = dx > 0 ? (this.finish - before) / dx : 1
         b.finishedAt = Math.min(gameTime, gameTime - dt + dt * frac)
-        b.x = FINISH
+        b.x = this.finish
         b.v = 0
       }
     })
@@ -99,7 +100,7 @@ export class RowingLogic {
   scores(): Record<string, number> {
     const out: Record<string, number> = {}
     this.boats.forEach((b, id) => {
-      out[id] = b.finishedAt !== null ? FINISH + Math.round((this.duration - b.finishedAt) * 100) / 100 : Math.round(b.x * 10) / 10
+      out[id] = b.finishedAt !== null ? this.finish + Math.round((this.duration - b.finishedAt) * 100) / 100 : Math.round(b.x * 10) / 10
     })
     return out
   }

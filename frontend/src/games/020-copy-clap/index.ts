@@ -82,7 +82,7 @@ class CopyClap implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new CopyClapLogic(this.ctx.players.map((p) => p.id))
+    this.logic = new CopyClapLogic(this.ctx.players.map((p) => p.id), this.ctx.options?.rounds ?? ROUNDS)
 
     // 1. 建立共用 Three.js 3D 引擎（歡樂派對音樂秀夜空漸層）
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -457,13 +457,13 @@ class CopyClap implements MiniGame {
     let headerText = '👏 跟我拍拍 — 派對節奏秀'
     let headerStroke = '#facc15'
     if (this.phase === 'intro' || this.phase === 'demo') {
-      headerText = `👀 先聽示範 ・ 第 ${round} / ${ROUNDS} 輪（${noteCount} 下）`
+      headerText = `👀 先聽示範 ・ 第 ${round} / ${this.logic.rounds} 輪（${noteCount} 下）`
       headerStroke = '#facc15'
     } else if (this.phase === 'play') {
-      headerText = `👏 換你拍！第 ${round} / ${ROUNDS} 輪（共 ${noteCount} 下）`
+      headerText = `👏 換你拍！第 ${round} / ${this.logic.rounds} 輪（共 ${noteCount} 下）`
       headerStroke = '#4ade80'
     } else if (this.phase === 'result') {
-      headerText = `✨ 第 ${round} / ${ROUNDS} 輪 判定結果！`
+      headerText = `✨ 第 ${round} / ${this.logic.rounds} 輪 判定結果！`
       headerStroke = '#38bdf8'
     } else if (this.phase === 'podium' || this.phase === 'done') {
       headerText = '🏆 派對節奏大師誕生！ 🏆'
@@ -793,11 +793,11 @@ class CopyClap implements MiniGame {
     const round = Math.max(0, this.logic.round) + 1
     const tag =
       this.phase === 'intro' || this.phase === 'demo'
-        ? `第 ${round}/${ROUNDS} 輪・👀 先聽示範`
+        ? `第 ${round}/${this.logic.rounds} 輪・👀 先聽示範`
         : this.phase === 'play'
-          ? `第 ${round}/${ROUNDS} 輪・👏 換你拍！`
+          ? `第 ${round}/${this.logic.rounds} 輪・👏 換你拍！`
           : this.phase === 'result'
-            ? `第 ${round}/${ROUNDS} 輪・✨ 結果公布`
+            ? `第 ${round}/${this.logic.rounds} 輪・✨ 結果公布`
             : '👏 跟我拍拍・準備開始'
     draw.roundRect(g, 36, 92, 390, 52, 26, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
     draw.text(g, tag, 231, 119, 25, '#ffffff')

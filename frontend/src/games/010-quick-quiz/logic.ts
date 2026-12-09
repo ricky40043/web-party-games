@@ -63,6 +63,8 @@ export class QuickQuizLogic {
     readonly ids: string[],
     readonly items: QuizItem[],
     readonly duration: number,
+    readonly answerSeconds = ANSWER_SEC,
+    readonly wrongPenalty = WRONG_PENALTY,
   ) {
     ids.forEach((id) => this.stats.set(id, { score: 0, correct: 0 }))
   }
@@ -95,9 +97,9 @@ export class QuickQuizLogic {
     // 上一題按的按鈕晚到，不能算到這一題
     if (atMs < this.questionStartMs) return 'ignored'
     const correct = choice === item.answerIndex
-    const a: Answer = { choice, atMs, correct, points: correct ? 0 : WRONG_PENALTY }
+    const a: Answer = { choice, atMs, correct, points: correct ? 0 : this.wrongPenalty }
     this.answers.set(id, a)
-    if (!correct) stat.score += WRONG_PENALTY
+    if (!correct) stat.score += this.wrongPenalty
     return correct ? 'ok' : 'wrong'
   }
 
@@ -132,7 +134,7 @@ export class QuickQuizLogic {
     if (this.phase === 'idle') {
       return this.nextQuestion(gameTime, serverMs) ? 'next' : 'end'
     }
-    if (this.phase === 'question' && (this.allAnswered() || gameTime - this.phaseStartedAt >= ANSWER_SEC)) {
+    if (this.phase === 'question' && (this.allAnswered() || gameTime - this.phaseStartedAt >= this.answerSeconds)) {
       this.reveal(gameTime)
       return 'reveal'
     }

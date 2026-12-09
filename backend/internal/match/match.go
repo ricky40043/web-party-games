@@ -57,21 +57,22 @@ var (
 
 // Round 一個回合（同一款遊戲的試玩與正式各是一個回合）
 type Round struct {
-	RoundID     string   `json:"roundId"`
-	GameID      string   `json:"gameId"`
-	Index       int      `json:"index"`
-	Total       int      `json:"total"`
-	Practice    bool     `json:"practice"`
-	Phase       Phase    `json:"phase"`
-	Roster      []string `json:"roster"`
-	Duration    float64  `json:"duration"`
-	TimeScale   float64  `json:"timeScale"`
-	StartsAt    int64    `json:"startsAt,omitempty"` // 伺服器毫秒：倒數結束、開始遊玩的時間
-	EndsAt      int64    `json:"endsAt,omitempty"`   // 伺服器毫秒：截止時間（含寬限）
-	PausedAt    int64    `json:"pausedAt,omitempty"`
-	PauseReason string   `json:"pauseReason,omitempty"`
-	AbortReason string   `json:"abortReason,omitempty"`
-	PracticeRun int      `json:"practiceRun"` // 這款已經試玩過幾次
+	RoundID     string         `json:"roundId"`
+	GameID      string         `json:"gameId"`
+	Index       int            `json:"index"`
+	Total       int            `json:"total"`
+	Practice    bool           `json:"practice"`
+	Phase       Phase          `json:"phase"`
+	Roster      []string       `json:"roster"`
+	Duration    float64        `json:"duration"`
+	TimeScale   float64        `json:"timeScale"`
+	Options     map[string]int `json:"options,omitempty"`
+	StartsAt    int64          `json:"startsAt,omitempty"` // 伺服器毫秒：倒數結束、開始遊玩的時間
+	EndsAt      int64          `json:"endsAt,omitempty"`   // 伺服器毫秒：截止時間（含寬限）
+	PausedAt    int64          `json:"pausedAt,omitempty"`
+	PauseReason string         `json:"pauseReason,omitempty"`
+	AbortReason string         `json:"abortReason,omitempty"`
+	PracticeRun int            `json:"practiceRun"` // 這款已經試玩過幾次
 
 	resumeTo Phase
 	lastSeq  map[string]int64

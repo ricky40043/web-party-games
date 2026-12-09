@@ -42,7 +42,7 @@ class Stopwatch implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const raws = Array.from({ length: ROUNDS }, () => this.ctx.random())
+    const raws = Array.from({ length: this.ctx.options?.rounds ?? ROUNDS }, () => this.ctx.random())
     this.logic = new StopwatchLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
@@ -405,7 +405,7 @@ class Stopwatch implements MiniGame {
 
     // 2. 左上補充膠囊（y = 92 >= 86，確保不與主持人工具列重疊）
     const L = this.logic
-    const roundText = L.phase === 'done' ? '全部結束' : `第 ${L.round + 1}/${ROUNDS} 輪`
+    const roundText = L.phase === 'done' ? '全部結束' : `第 ${L.round + 1}/${this.logic.rounds} 輪`
     const targetVal = realSeconds(L.targets[L.round] ?? L.target ?? 0, this.ctx.timeScale).toFixed(1)
     draw.roundRect(g, 36, 92, 410, 56, 28, 'rgba(15, 23, 42, 0.82)', '#facc15', 3.5)
     draw.text(g, `⏱️ ${roundText} ・ 目標 ${targetVal} 秒`, 241, 121, 26, '#fde047')

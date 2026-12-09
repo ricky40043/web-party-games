@@ -115,9 +115,10 @@ export class ScratchLogic {
     ids: string[],
     private rnd: () => number,
     readonly duration: number,
+    readonly rounds: number = ROUNDS,
   ) {
     const pool = [...THEMES]
-    this.themes = Array.from({ length: ROUNDS }, () => pool.splice(randInt(rnd, pool.length), 1)[0])
+    this.themes = Array.from({ length: this.rounds }, () => pool.splice(randInt(rnd, pool.length), 1)[0])
     ids.forEach((id) =>
       this.players.set(id, {
         card: makeCard(this.themes[0], rnd),
@@ -133,7 +134,7 @@ export class ScratchLogic {
   }
 
   get theme() {
-    return this.themes[Math.min(this.round, ROUNDS - 1)]
+    return this.themes[Math.min(this.round, this.rounds - 1)]
   }
 
   private active(s: Scratcher, now: number) {
@@ -231,7 +232,7 @@ export class ScratchLogic {
     }
     if (now - this.phaseStart >= REVEAL_TIME - 1e-9) {
       this.round += 1
-      if (this.round >= ROUNDS) {
+      if (this.round >= this.rounds) {
         this.phase = 'over'
         return 'over'
       }

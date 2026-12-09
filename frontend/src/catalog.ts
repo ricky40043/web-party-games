@@ -24,6 +24,7 @@ export interface CatalogEntry {
   minPlayers: number
   maxPlayers: number
   duration: number
+  options?: { key: string; label: string; values: number[]; default: number }[]
   supportedModes: string[]
   playStyle: string
   difficulty: 'easy' | 'normal' | 'hard'

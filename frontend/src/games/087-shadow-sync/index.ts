@@ -15,7 +15,7 @@ class ShadowSync implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new ShadowSyncLogic(ids, buildTeams(ids, this.ctx.random), pickQuestions(QUESTIONS, this.ctx.random), this.ctx.duration)
+    this.logic = new ShadowSyncLogic(ids, buildTeams(ids, this.ctx.random), pickQuestions(QUESTIONS, this.ctx.random, this.ctx.options?.questions ?? ROUND_SIZE), this.ctx.duration)
     this.scene = new ShadowScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
     this.c.canvas.style.pointerEvents = 'none'
@@ -40,7 +40,7 @@ class ShadowSync implements MiniGame {
     const q = this.logic.current!
     const buttons: ControllerButton[] = q.options.map((label, i) => ({ id: String(i), label, color: COLORS[i] }))
     if (!targets) this.ctx.audio.whoosh()
-    this.ctx.sendToPlayers({ prompt: `${q.q}（猜隊友會選什麼！）`, buttons, columns: 1, locked: false, score: `第 ${this.logic.index + 1} / ${ROUND_SIZE} 題` }, targets)
+    this.ctx.sendToPlayers({ prompt: `${q.q}（猜隊友會選什麼！）`, buttons, columns: 1, locked: false, score: `第 ${this.logic.index + 1} / ${this.logic.items.length} 題` }, targets)
   }
 
   private sendReveal() {
@@ -86,7 +86,7 @@ class ShadowSync implements MiniGame {
     g.clearRect(0,0,width,height)
     draw.timerBar(g,this.ctx.duration-this.now,this.ctx.duration)
     const q=this.logic.current, reveal=this.logic.phase==='reveal'
-    draw.text(g,`默契影子・第 ${Math.max(1,this.logic.index+1)} / ${ROUND_SIZE} 題`,40,48,34,'#fff','left')
+    draw.text(g,`默契影子・第 ${Math.max(1,this.logic.index+1)} / ${this.logic.items.length} 題`,40,48,34,'#fff','left')
     if(this.logic.phase==='done') draw.text(g,'默契大考驗結束！',960,160,64,'#fff')
     else if(!q) draw.text(g,'選和隊友一樣的答案！',960,160,62,'#fff')
     else {
@@ -145,8 +145,8 @@ class ShadowSync implements MiniGame {
     }
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.roundRect(g, 40, 22, 280, 50, 25, 'rgba(0,0,0,0.25)')
-    const qNo = Math.max(1, Math.min(this.logic.index + 1, ROUND_SIZE))
-    draw.text(g, this.logic.phase === 'idle' ? '默契影子' : `第 ${qNo} / ${ROUND_SIZE} 題`, 180, 48, 30)
+    const qNo = Math.max(1, Math.min(this.logic.index + 1, this.logic.items.length))
+    draw.text(g, this.logic.phase === 'idle' ? '默契影子' : `第 ${qNo} / ${this.logic.items.length} 題`, 180, 48, 30)
 
     const q = this.logic.current
     if (this.logic.phase === 'done') {

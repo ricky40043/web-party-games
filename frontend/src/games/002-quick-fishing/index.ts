@@ -82,6 +82,8 @@ class QuickFishing implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.rounds ?? ROUNDS,
+      this.ctx.options?.windowMs ?? WINDOW_MS,
     )
     this.phone = new PhoneSender(this.ctx)
 
@@ -161,7 +163,7 @@ class QuickFishing implements MiniGame {
   }
 
   private sendWaitPrompt() {
-    this.phone.queue({ prompt: `第 ${this.logic.round + 1} / ${ROUNDS} 輪：盯著浮標，看到「！」再拉竿`, locked: false })
+    this.phone.queue({ prompt: `第 ${this.logic.round + 1} / ${this.logic.rounds} 輪：盯著浮標，看到「！」再拉竿`, locked: false })
     this.ctx.players.forEach((p) => this.phone.queue({ score: `${this.logic.totals.get(p.id)!.points} 分` }, [p.id]))
   }
 
@@ -431,9 +433,9 @@ class QuickFishing implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - t), this.ctx.duration)
 
     // 左上輪次膠囊（y >= 86，避開左上角主持人標題）
-    const roundNo = Math.min(this.logic.round + 1, ROUNDS)
+    const roundNo = Math.min(this.logic.round + 1, this.logic.rounds)
     draw.roundRect(g, 32, 92, 232, 52, 26, 'rgba(15, 23, 42, 0.78)', '#38bdf8', 3)
-    draw.text(g, `第 ${roundNo} / ${ROUNDS} 輪`, 148, 118, 28, '#f8fafc')
+    draw.text(g, `第 ${roundNo} / ${this.logic.rounds} 輪`, 148, 118, 28, '#f8fafc')
 
     // 中央上方狀態橫幅（位於天空區，不遮擋動物與浮標）
     if (!this.started) {
@@ -444,7 +446,7 @@ class QuickFishing implements MiniGame {
       draw.text(g, '噓…靜待魚兒上鉤', 960, 134, 34, '#e0f2fe')
     } else if (phase === 'bite') {
       const pulse = 1 + Math.sin((t - this.logic.phaseStart) * 28) * 0.08
-      const left = Math.max(0, WINDOW_MS / 1000 - (t - this.logic.phaseStart))
+      const left = Math.max(0, this.logic.windowMs / 1000 - (t - this.logic.phaseStart))
       draw.roundRect(g, 735, 92, 450, 92, 46, 'rgba(220, 38, 38, 0.92)', '#fef08a', 5)
       draw.text(g, `！拉竿！ ${left.toFixed(1)}s`, 960, 138, Math.round(46 * pulse), '#ffffff', 'center', 900)
     } else if (phase === 'result') {

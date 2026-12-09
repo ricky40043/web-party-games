@@ -19,7 +19,7 @@ import (
 
 // 測試用目錄：兩款完成、一款未完成；g-short 只有 1 秒，用來測截止逾時
 const testCatalog = `{"games":[
- {"gameId":"g-a","number":1,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"done"},
+ {"gameId":"g-a","number":1,"options":[{"key":"rounds","values":[1,2,3]}],"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"done"},
  {"gameId":"g-b","number":2,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"done"},
  {"gameId":"g-short","number":3,"minPlayers":2,"maxPlayers":8,"duration":1,"implementationStatus":"done"},
  {"gameId":"g-todo","number":4,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"planned"},
@@ -789,4 +789,24 @@ func TestLobbyInputIsolationAndReconnect(t *testing.T) {
 	a2.send("LOBBY_INPUT", map[string]any{"action": "move", "x": 1, "z": 0})
 	h.none("LOBBY_STATE", 100*time.Millisecond)
 	h.none("PLAYER_INPUT", 100*time.Millisecond)
+}
+
+func TestRoundOptionsValidatedAndBroadcast(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a := e.player(t, h.roomID)
+	e.player(t, h.roomID)
+	h.send("UPDATE_SETTINGS", map[string]any{"selectionMode": "custom", "playlist": []string{"g-a"}})
+	h.send("START_MATCH", map[string]any{"force": true})
+	h.expect("MATCH_STARTED")
+	h.send("ROUND_BEGIN", map[string]any{"options": map[string]any{"rounds": 4}})
+	if d := h.expect("ERROR"); d["code"] != "BAD_REQUEST" {
+		t.Fatalf("expected an invalid option error: %v", d)
+	}
+	h.send("ROUND_BEGIN", map[string]any{"options": map[string]any{"rounds": 2}})
+	r := snapshotRound(a.expect("ROUND_COUNTDOWN"))
+	options, ok := r["options"].(map[string]any)
+	if !ok || options["rounds"] != float64(2) {
+		t.Fatalf("expected options in the player snapshot: %v", r)
+	}
 }

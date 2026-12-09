@@ -14,6 +14,7 @@ import {
   ITEM_NAMES,
   ObservationLogic,
   QUESTION_COUNT,
+  generateQuiz,
   REVEAL_SEC,
   TOTAL_SEC,
   VIEW_SEC,
@@ -61,6 +62,7 @@ class ObservationTest implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      generateQuiz(this.ctx.random, this.ctx.options?.questions ?? QUESTION_COUNT),
     )
 
     // 1. 建立 Three.js Low Poly 3D 偵探綜藝攝影棚引擎
@@ -397,11 +399,11 @@ class ObservationTest implements MiniGame {
     }
 
     // 左上題號膠囊（y = 86 避開主持人左上固定標題徽章，且不重複畫遊戲名稱）
-    const num = Math.max(1, Math.min(L.index + 1, QUESTION_COUNT))
+    const num = Math.max(1, Math.min(L.index + 1, L.questions.length))
     draw.roundRect(g, 36, 86, 236, 48, 24, 'rgba(15, 23, 42, 0.82)', '#facc15', 3)
     draw.text(
       g,
-      !this.started || !q ? '🔍 準備中…' : `🔍 第 ${num} / ${QUESTION_COUNT} 題`,
+      !this.started || !q ? '🔍 準備中…' : `🔍 第 ${num} / ${L.questions.length} 題`,
       154,
       111,
       24,

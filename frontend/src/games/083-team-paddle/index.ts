@@ -26,7 +26,7 @@ class TeamPaddle implements MiniGame {
       2,
       this.ctx.random,
     )
-    this.logic = new PaddleLogic(this.teamList, this.ctx.duration)
+    this.logic = new PaddleLogic(this.teamList, this.ctx.duration, this.ctx.options?.finishMeters ?? FINISH)
     this.teamList.forEach((t) => this.shown.set(t.id, 0))
     this.scene = new PaddleScene(this.ctx, this.teamList)
     this.c = this.ctx.createCanvas()
@@ -63,7 +63,7 @@ class TeamPaddle implements MiniGame {
         const last = this.lastSent.get(id) ?? -1
         if (this.now - last < 0.3) return
         this.lastSent.set(id, this.now)
-        this.ctx.sendToPlayers({ prompt: label, score: `${boat.team.name} ${Math.min(FINISH, boat.distance).toFixed(0)} / ${FINISH} m・齊划 ${this.logic.syncs.get(id)} 次` }, [id])
+        this.ctx.sendToPlayers({ prompt: label, score: `${boat.team.name} ${Math.min(this.logic.finish, boat.distance).toFixed(0)} / ${this.logic.finish} m・齊划 ${this.logic.syncs.get(id)} 次` }, [id])
       })
     })
   }
@@ -80,7 +80,7 @@ class TeamPaddle implements MiniGame {
     }
     this.logic.boats.forEach((b, id) => {
       const cur = this.shown.get(id) ?? 0
-      this.shown.set(id, cur + (Math.min(FINISH, b.distance) - cur) * Math.min(1, dt * 5))
+      this.shown.set(id, cur + (Math.min(this.logic.finish, b.distance) - cur) * Math.min(1, dt * 5))
     })
     if (this.logic.isOver(now)) {
       if (this.started) {
@@ -111,9 +111,9 @@ class TeamPaddle implements MiniGame {
       const y = 888
       draw.roundRect(g, x, y, 896, 146, 24, 'rgba(15,23,42,0.86)', t.color, 5)
       draw.text(g, t.name, x + 110, y + 36, 35, t.color)
-      draw.text(g, `${Math.min(FINISH, b.distance).toFixed(1)} / ${FINISH} m`, x + 850, y + 36, 35, '#fff', 'right')
+      draw.text(g, `${Math.min(this.logic.finish, b.distance).toFixed(1)} / ${this.logic.finish} m`, x + 850, y + 36, 35, '#fff', 'right')
       draw.roundRect(g, x + 26, y + 64, 844, 22, 11, '#475569')
-      const progress = Math.min(1, b.distance / FINISH)
+      const progress = Math.min(1, b.distance / this.logic.finish)
       if (progress > 0) draw.roundRect(g, x + 26, y + 64, Math.max(22, 844 * progress), 22, 11, t.color)
       const last = this.lastStroke.get(t.id)
       const fresh = last && this.now - last.at < 0.9
@@ -156,7 +156,7 @@ class TeamPaddle implements MiniGame {
 
     const startX = 420
     const endX = 1780
-    const toX = (m: number) => startX + ((endX - startX) * m) / FINISH
+    const toX = (m: number) => startX + ((endX - startX) * m) / this.logic.finish
     const lanes = draw.lanes(this.teamList.length, 100, 1060)
     this.teamList.forEach((t, i) => {
       const lane = lanes[i]
@@ -173,16 +173,16 @@ class TeamPaddle implements MiniGame {
         g.stroke()
       }
       // 距離線與終點
-      for (let m = 25; m < FINISH; m += 25) {
+      for (let m = 25; m < this.logic.finish; m += 25) {
         g.fillStyle = 'rgba(255,255,255,0.3)'
         g.fillRect(toX(m) - 2, lane.top + 14, 4, lane.h - 28)
         draw.text(g, `${m}`, toX(m), lane.top + 30, 20, 'rgba(255,255,255,0.8)')
       }
       for (let y = lane.top + 10; y < lane.top + lane.h - 10; y += 26) {
         g.fillStyle = (y / 26) % 2 < 1 ? '#fff' : '#222'
-        g.fillRect(toX(FINISH), y, 14, 13)
+        g.fillRect(toX(this.logic.finish), y, 14, 13)
         g.fillStyle = (y / 26) % 2 < 1 ? '#222' : '#fff'
-        g.fillRect(toX(FINISH), y + 13, 14, 13)
+        g.fillRect(toX(this.logic.finish), y + 13, 14, 13)
       }
       // 隊名
       draw.roundRect(g, 310, lane.top + 20, 150, 50, 25, t.color)
@@ -249,7 +249,7 @@ class TeamPaddle implements MiniGame {
         const label = st.synced ? (st.ratio >= 1 ? '全員齊划！' : `齊划 ${Math.round(st.ratio * 100)}%`) : '零散…'
         draw.text(g, label, x, lane.y + lane.h * 0.36 - since * 30, Math.min(40, lane.h * 0.12), col)
       }
-      draw.text(g, `${Math.min(FINISH, b.distance).toFixed(1)} m`, 1880, lane.y + lane.h * 0.34, 34, '#fff', 'right')
+      draw.text(g, `${Math.min(this.logic.finish, b.distance).toFixed(1)} m`, 1880, lane.y + lane.h * 0.34, 34, '#fff', 'right')
       if (b.finishedAt !== null) draw.text(g, '🏁 抵達！', 1880, lane.y - lane.h * 0.3, 40, '#ffe066', 'right')
     })
 
@@ -281,7 +281,7 @@ export default defineGame({
   instructions: [
     '自動分成兩隊，每隊划一條龍舟',
     '揮動手機划槳：同隊 0.35 秒內一起揮才算「齊划」，全隊都划最快；一個人亂划效果很差',
-    `跟著鼓聲一起揮！先划完 ${FINISH} 公尺的隊伍獲勝，時間到比距離`,
+    `跟著鼓聲一起揮！先划完 100（預設） 公尺的隊伍獲勝，時間到比距離`,
   ],
   controller: { type: 'swing', swingDirection: 'any', safetyNotice: true },
   scoring: { unit: 'm' },

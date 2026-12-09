@@ -44,7 +44,7 @@ class MashSprint implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new MashSprintLogic(ids, this.ctx.duration)
+    this.logic = new MashSprintLogic(ids, this.ctx.duration, this.ctx.options?.finishSteps ?? FINISH)
 
     // 1. 建立共用 Three.js 3D 引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -110,7 +110,7 @@ class MashSprint implements MiniGame {
     this.setPhaseTag('racing')
     this.ctx.audio.go()
     this.ctx.audio.startBgm(152)
-    this.ctx.sendToPlayers({ prompt: '狂按衝刺！🏃', score: `0 / ${FINISH} 步`, locked: false })
+    this.ctx.sendToPlayers({ prompt: '狂按衝刺！🏃', score: `0 / ${this.logic.finish} 步`, locked: false })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -155,7 +155,7 @@ class MashSprint implements MiniGame {
     const last = this.lastSent.get(input.playerId) ?? -1
     if (this.now - last > 0.3) {
       this.lastSent.set(input.playerId, this.now)
-      this.ctx.sendToPlayers({ score: `${r.steps} / ${FINISH} 步` }, [input.playerId])
+      this.ctx.sendToPlayers({ score: `${r.steps} / ${this.logic.finish} 步` }, [input.playerId])
     }
   }
 
@@ -191,7 +191,7 @@ class MashSprint implements MiniGame {
       this.ctx.players.forEach((p) => {
         const r = this.logic.runners.get(p.id)!
         const ch = this.chars.get(p.id)!
-        const targetX = r.finishedAt !== null ? FINISH_RUNOUT_X : (r.steps / FINISH) * TRACK_LEN
+        const targetX = r.finishedAt !== null ? FINISH_RUNOUT_X : (r.steps / this.logic.finish) * TRACK_LEN
         const curX = this.visualX.get(p.id) ?? 0
         const nextX = THREE.MathUtils.lerp(curX, targetX, Math.min(1, safeDt * 12))
         this.visualX.set(p.id, nextX)
@@ -506,7 +506,7 @@ export default defineGame({
   instructions: [
     '看到 GO 就狂按手機上的大按鈕，驅動你的 3D 動物選手全力奔跑！',
     '按得越快跑步動畫越快，還會噴出衝刺煙塵與速度線',
-    `先衝破 ${FINISH} 步終點彩帶登上 3D 頒獎台的人獲勝！`,
+    `先衝破 100（預設） 步終點彩帶登上 3D 頒獎台的人獲勝！`,
   ],
   controller: { type: 'single-button', label: '衝刺！' },
   scoring: { unit: '步' },

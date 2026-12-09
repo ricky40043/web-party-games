@@ -53,6 +53,7 @@ export class PaddleLogic {
   constructor(
     readonly teams: Team[],
     readonly duration: number,
+    readonly finish: number = FINISH,
   ) {
     teams.forEach((t) => {
       this.boats.set(t.id, { team: t, distance: 0, finishedAt: null, strokes: 0, window: null })
@@ -127,7 +128,7 @@ export class PaddleLogic {
       boat.strokes += 1
       w.members.forEach((id) => this.syncs.set(id, (this.syncs.get(id) ?? 0) + 1))
     }
-    if (boat.distance >= FINISH) {
+    if (boat.distance >= this.finish) {
       boat.finishedAt = gameTime
       this.ended = true
     }
@@ -163,7 +164,7 @@ export class PaddleLogic {
     const out: Record<string, string> = {}
     this.boats.forEach((b) => {
       b.team.members.forEach((id) => {
-        out[id] = `${b.team.name} ${Math.min(FINISH, b.distance).toFixed(1)} m・齊划 ${this.syncs.get(id) ?? 0} 次`
+        out[id] = `${b.team.name} ${Math.min(this.finish, b.distance).toFixed(1)} m・齊划 ${this.syncs.get(id) ?? 0} 次`
       })
     })
     return out

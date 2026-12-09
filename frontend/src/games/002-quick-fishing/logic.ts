@@ -49,8 +49,10 @@ export class QuickFishingLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly rounds: number = ROUNDS,
+    readonly windowMs: number = WINDOW_MS,
   ) {
-    this.waits = Array.from({ length: ROUNDS }, () => WAIT_MIN + random() * (WAIT_MAX - WAIT_MIN))
+    this.waits = Array.from({ length: this.rounds }, () => WAIT_MIN + random() * (WAIT_MAX - WAIT_MIN))
     ids.forEach((id) => this.totals.set(id, { points: 0, fish: 0, totalReaction: 0 }))
     this.resetEntries()
   }
@@ -70,7 +72,7 @@ export class QuickFishingLogic {
   }
 
   get currentWait() {
-    return this.waits[Math.min(this.round, ROUNDS - 1)]
+    return this.waits[Math.min(this.round, this.rounds - 1)]
   }
 
   /** 每幀呼叫。serverMs = 伺服器時鐘現在；轉換到「！」時記成信號時間 */
@@ -93,12 +95,12 @@ export class QuickFishingLogic {
         }
         return null
       case 'bite':
-        if (this.allResolved() || elapsed >= WINDOW_MS / 1000 + GRACE_SEC) return this.toResult(gameTime)
+        if (this.allResolved() || elapsed >= this.windowMs / 1000 + GRACE_SEC) return this.toResult(gameTime)
         return null
       case 'result':
         if (elapsed >= RESULT_SEC) {
           this.round += 1
-          if (this.round >= ROUNDS) {
+          if (this.round >= this.rounds) {
             this.phase = 'done'
             return 'done'
           }
@@ -154,7 +156,7 @@ export class QuickFishingLogic {
       e.status = 'early'
       return 'early'
     }
-    if (reaction > WINDOW_MS) {
+    if (reaction > this.windowMs) {
       e.status = 'miss'
       return 'late'
     }

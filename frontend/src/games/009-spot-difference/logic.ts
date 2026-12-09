@@ -117,14 +117,15 @@ export class SpotLogic {
     readonly ids: string[],
     rnd: () => number,
     readonly duration: number,
+    readonly rounds: number = ROUNDS,
   ) {
-    this.puzzles = Array.from({ length: ROUNDS }, () => makePuzzle(rnd))
+    this.puzzles = Array.from({ length: this.rounds }, () => makePuzzle(rnd))
     this.finds = this.puzzles.map(() => [])
     this.connected = new Set(ids)
   }
 
   get puzzle() {
-    return this.puzzles[Math.min(this.round, ROUNDS - 1)]
+    return this.puzzles[Math.min(this.round, this.rounds - 1)]
   }
 
   hasFound(id: string, round = this.round) {
@@ -169,7 +170,7 @@ export class SpotLogic {
       return null
     }
     if (gameTime - this.phaseStart >= REVEAL_TIME) {
-      if (this.round + 1 >= ROUNDS) {
+      if (this.round + 1 >= this.rounds) {
         this.phase = 'over'
         return 'over'
       }

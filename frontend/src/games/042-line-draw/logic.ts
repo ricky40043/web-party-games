@@ -223,20 +223,21 @@ export class LineDrawLogic {
     ids: string[],
     rnd: () => number,
     readonly duration: number,
+    readonly rounds: number = ROUNDS,
   ) {
     ids.forEach((id) =>
       this.drawers.set(id, { current: null, last: null, roundScore: null, total: 0, lastInputAt: 0, history: [] }),
     )
     const pool = [...SHAPES]
     this.shapes = []
-    for (let i = 0; i < ROUNDS; i++) {
+    for (let i = 0; i < this.rounds; i++) {
       const k = Math.min(pool.length - 1, Math.floor(rnd() * pool.length))
       this.shapes.push(pool.splice(k, 1)[0])
     }
   }
 
   get shape() {
-    return this.shapes[Math.min(this.round, ROUNDS - 1)]
+    return this.shapes[Math.min(this.round, this.rounds - 1)]
   }
 
   private accepting(now: number) {
@@ -311,7 +312,7 @@ export class LineDrawLogic {
     }
     if (this.phase === 'reveal' && now - this.phaseStart >= REVEAL_TIME) {
       this.round += 1
-      if (this.round >= ROUNDS) {
+      if (this.round >= this.rounds) {
         this.phase = 'over'
         return { ev: 'over', stale }
       }

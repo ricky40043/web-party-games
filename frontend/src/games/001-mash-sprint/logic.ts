@@ -32,6 +32,7 @@ export class MashSprintLogic {
   constructor(
     readonly ids: string[],
     readonly duration: number,
+    readonly finish: number = FINISH,
   ) {
     ids.forEach((id) =>
       this.runners.set(id, {
@@ -56,7 +57,7 @@ export class MashSprintLogic {
     while (r.recentPressMs.length > 0 && r.recentPressMs[0] < cutoff) {
       r.recentPressMs.shift()
     }
-    if (r.steps >= FINISH) {
+    if (r.steps >= this.finish) {
       r.finishedAt = gameTime
       if (this.firstFinisherId === null) {
         this.firstFinisherId = id
@@ -88,7 +89,7 @@ export class MashSprintLogic {
   scores(): Record<string, number> {
     const out: Record<string, number> = {}
     this.runners.forEach((r, id) => {
-      out[id] = r.finishedAt !== null ? FINISH + Math.round((this.duration - r.finishedAt) * 100) / 100 : r.steps
+      out[id] = r.finishedAt !== null ? this.finish + Math.round((this.duration - r.finishedAt) * 100) / 100 : r.steps
     })
     return out
   }
@@ -110,7 +111,7 @@ export class MashSprintLogic {
         id,
         rank: 1,
         steps: r.steps,
-        progress: Math.min(1, r.steps / FINISH),
+        progress: Math.min(1, r.steps / this.finish),
         finishedAt: r.finishedAt,
         score: s[id] ?? 0,
       }

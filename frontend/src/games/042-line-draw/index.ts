@@ -125,6 +125,7 @@ const s=this.logic.shape;return {kind:'draw',title:s.name,points:s.points.map(p=
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      this.ctx.options?.rounds ?? ROUNDS,
     )
 
     // 1. 建立 Three.js 3D 引擎（藝術綜藝畫室紫藍氛圍）
@@ -199,7 +200,7 @@ const s=this.logic.shape;return {kind:'draw',title:s.name,points:s.points.map(p=
   private announce() {
     const s = this.logic.shape
     this.ctx.sendToPlayers({
-      prompt: `第 ${this.logic.round + 1} / ${ROUNDS} 題：一筆畫出「${s.name}」${s.emoji}`,
+      prompt: `第 ${this.logic.round + 1} / ${this.logic.rounds} 題：一筆畫出「${s.name}」${s.emoji}`,
       locked: false,
       score: '手指按下到放開為一筆，可重畫',
     })
@@ -498,7 +499,7 @@ const s=this.logic.shape;return {kind:'draw',title:s.name,points:s.points.map(p=
 
     // 頂部標題帶
     draw.roundRect(g, 20, 14, W - 40, 58, 22, 'rgba(15, 23, 42, 0.72)', 'rgba(250, 204, 21, 0.55)', 3)
-    draw.text(g, `✍️ 第 ${Math.min(L.round + 1, ROUNDS)} / ${ROUNDS} 題`, 46, 44, 30, '#fde047', 'left')
+    draw.text(g, `✍️ 第 ${Math.min(L.round + 1, this.logic.rounds)} / ${this.logic.rounds} 題`, 46, 44, 30, '#fde047', 'left')
     draw.text(g, `一筆畫出「${s.emoji} ${s.name}」`, W / 2, 44, 34, '#ffffff', 'center', 900)
 
     const left =
@@ -773,7 +774,7 @@ export default defineGame({
   instructions: [
     '大螢幕出現一個圖形，用手指在手機上一筆畫出來',
     `手指按下到放開算一筆，每題 ${DRAW_TIME} 秒，可以重畫，以最後一筆為準`,
-    `越像越高分（0～100），${ROUNDS} 題總分最高的人獲勝`,
+    `越像越高分（0～100），4（預設） 題總分最高的人獲勝`,
   ],
   controller: { type: 'touchpad', mode: 'free' },
   scoring: { unit: '分' },

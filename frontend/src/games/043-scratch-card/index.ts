@@ -101,6 +101,7 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      this.ctx.options?.rounds ?? ROUNDS,
     )
 
     // 1. 建立 Three.js Low Poly 3D 嘉年華舞台引擎
@@ -196,7 +197,7 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
     this.ctx.players.forEach((p) => {
       this.resetDeskLight(p.id, p.hex)
       this.sendTo(p.id, {
-        prompt: `第 ${this.logic.round + 1} / ${ROUNDS} 張：刮開找出 ${t.target}（${t.name}）`,
+        prompt: `第 ${this.logic.round + 1} / ${this.logic.rounds} 張：刮開找出 ${t.target}（${t.name}）`,
         score: '拖曳＝刮開，看到後在那裡點一下',
         locked: false,
       })
@@ -440,7 +441,7 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
     draw.roundRect(g, 18, 12, W - 36, 78, 22, 'rgba(91, 18, 56, 0.9)', '#facc15', 4)
 
     const t = L.theme
-    const roundText = `第 ${Math.min(L.round + 1, ROUNDS)}/${ROUNDS} 張`
+    const roundText = `第 ${Math.min(L.round + 1, this.logic.rounds)}/${this.logic.rounds} 張`
     draw.roundRect(g, 32, 24, 174, 54, 16, '#be123c', '#fde047', 2.5)
     draw.text(g, roundText, 119, 52, 26, '#ffffff')
 
@@ -631,7 +632,7 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
     // 左上與右上輕量嘉年華回合提示膠囊（不遮中央 3D LED 大螢幕）
     const L = this.logic
     draw.roundRect(g, 36, 20, 260, 52, 26, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
-    draw.text(g, `🎫 第 ${Math.min(L.round + 1, ROUNDS)} / ${ROUNDS} 張`, 166, 47, 26, '#fde047')
+    draw.text(g, `🎫 第 ${Math.min(L.round + 1, this.logic.rounds)} / ${this.logic.rounds} 張`, 166, 47, 26, '#fde047')
 
     const t = L.theme
     draw.roundRect(g, width - 320, 20, 284, 52, 26, 'rgba(15, 23, 42, 0.78)', '#f472b6', 3)
@@ -680,7 +681,7 @@ export default defineGame({
   instructions: [
     '大螢幕上每人一張刮刮卡，手機上拖曳就能刮開自己那張',
     '刮到題目要的圖案後，在手機同一個位置「點一下」確認',
-    `點對依先後得 100 / 80 / 65…分，點錯鎖 ${WRONG_LOCK} 秒；${ROUNDS} 張總分最高者勝`,
+    `點對依先後得 100 / 80 / 65…分，點錯鎖 ${WRONG_LOCK} 秒；5（預設） 張總分最高者勝`,
   ],
   controller: { type: 'touchpad', mode: 'free' },
   scoring: { unit: '分' },

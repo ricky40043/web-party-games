@@ -45,7 +45,7 @@ class QuickDraw implements MiniGame {
   initialize() {
     this.logic = new QuickDrawLogic(
       this.ctx.players.map((p) => p.id),
-      makeWaits(this.ctx.random),
+      makeWaits(this.ctx.random, this.ctx.options?.rounds ?? ROUNDS),
       this.ctx.duration,
     )
 
@@ -120,7 +120,7 @@ class QuickDraw implements MiniGame {
     this.started = true
     this.ctx.audio.startBgm(134)
     this.ctx.audio.beep(440, 0.16, 'triangle', 0.12)
-    this.ctx.sendToPlayers({ prompt: `第 1 / ${ROUNDS} 輪：預備…別動！`, score: '0 分', locked: false })
+    this.ctx.sendToPlayers({ prompt: `第 1 / ${this.logic.rounds} 輪：預備…別動！`, score: '0 分', locked: false })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -240,7 +240,7 @@ class QuickDraw implements MiniGame {
           rig.spotRing.emissiveIntensity = 0.35
         }
         const pts = this.logic.players.get(p.id)!.points
-        this.ctx.sendToPlayers({ prompt: `第 ${round} / ${ROUNDS} 輪：預備…別動！`, score: `${pts} 分`, locked: false }, [p.id])
+        this.ctx.sendToPlayers({ prompt: `第 ${round} / ${this.logic.rounds} 輪：預備…別動！`, score: `${pts} 分`, locked: false }, [p.id])
       })
     } else if (phase === 'result') {
       let hasWinner = false
@@ -452,7 +452,7 @@ class QuickDraw implements MiniGame {
     draw.timerBar(g, remaining, this.ctx.duration)
 
     // 3. 左上輪次膠囊（y >= 86 避免與主持人頂部工具列重疊）
-    const roundLabel = `🤠 第 ${Math.min(ROUNDS, this.logic.round + 1)} / ${ROUNDS} 輪`
+    const roundLabel = `🤠 第 ${Math.min(this.logic.rounds, this.logic.round + 1)} / ${this.logic.rounds} 輪`
     draw.roundRect(g, 36, 90, 270, 56, 28, 'rgba(62, 26, 8, 0.82)', '#facc15', 3.5)
     draw.text(g, roundLabel, 171, 119, 28, '#fef3c7')
 
@@ -474,7 +474,7 @@ class QuickDraw implements MiniGame {
         textColor = '#fffbeb'
         scale = 1 + Math.max(0, 0.28 - sinceDraw) * 0.75
       } else if (phase === 'result') {
-        sign = `第 ${Math.min(ROUNDS, this.logic.round + 1)} 輪結果`
+        sign = `第 ${Math.min(this.logic.rounds, this.logic.round + 1)} 輪結果`
         border = '#fde047'
         textColor = '#fde047'
       }

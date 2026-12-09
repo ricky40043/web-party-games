@@ -85,7 +85,8 @@ const countdown = ref(0)
 let lastCountdownSpoken = -1
 const practiceResult = ref<any>(null)
 const timeScale = ref(1)
-watch(() => round.value?.index, () => { timeScale.value = 1; showSettings.value = false })
+const gameOptions = ref<Record<string, number>>({})
+watch(() => round.value?.index, () => { timeScale.value = 1; gameOptions.value = {}; showSettings.value = false })
 watch(() => round.value?.phase, () => { showSettings.value = false })
 
 let runtime: GameRuntime | null = null
@@ -121,6 +122,7 @@ async function ensureRuntime() {
       roundId,
       practice: r.practice,
       timeScale: normalizeTimeScale(r.timeScale),
+      options: r.options,
       players: room.roster(),
       stage: stageEl.value,
       sendToPlayers: (state, targets) => socket.send('HOST_TO_PLAYERS', { roundId, targets: targets ?? [], state }),
@@ -220,7 +222,7 @@ onBeforeUnmount(() => {
   clearInterval(countdownTimer)
 })
 
-const begin = (practice: boolean) => socket.sendOrWarn('ROUND_BEGIN', { practice, timeScale: normalizeTimeScale(timeScale.value) })
+const begin = (practice: boolean) => socket.sendOrWarn('ROUND_BEGIN', { practice, timeScale: normalizeTimeScale(timeScale.value), options: gameOptions.value })
 const skip = () => socket.sendOrWarn('ROUND_ABORT', { roundId: round.value?.roundId ?? '' })
 const restart = () => socket.sendOrWarn('ROUND_ABORT', { roundId: round.value?.roundId ?? '', restart: true })
 const next = () => socket.sendOrWarn('NEXT_ROUND')
@@ -430,6 +432,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :intro="room.settings?.intro ?? true"
         :practice-default="room.settings?.practice ?? true"
         v-model:time-scale="timeScale"
+        v-model:game-options="gameOptions"
         :players="room.roster()"
         @begin="begin"
         @skip="skip"

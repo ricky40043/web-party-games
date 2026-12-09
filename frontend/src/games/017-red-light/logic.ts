@@ -53,6 +53,7 @@ export class RedLightLogic {
     ids: string[],
     readonly duration: number,
     readonly schedule: Segment[],
+    readonly finish: number = FINISH,
   ) {
     ids.forEach((id) => this.walkers.set(id, { steps: 0, best: 0, penalties: 0, lastPressAt: -Infinity, finishedAt: null }))
   }
@@ -84,7 +85,7 @@ export class RedLightLogic {
     }
     w.steps += 1
     w.best = Math.max(w.best, w.steps)
-    if (w.steps >= FINISH) {
+    if (w.steps >= this.finish) {
       w.finishedAt = gameTime
       return 'finish'
     }
@@ -99,7 +100,7 @@ export class RedLightLogic {
   scores(): Record<string, number> {
     const out: Record<string, number> = {}
     this.walkers.forEach((w, id) => {
-      out[id] = w.finishedAt !== null ? FINISH + Math.round((this.duration - w.finishedAt) * 100) / 100 : w.steps
+      out[id] = w.finishedAt !== null ? this.finish + Math.round((this.duration - w.finishedAt) * 100) / 100 : w.steps
     })
     return out
   }

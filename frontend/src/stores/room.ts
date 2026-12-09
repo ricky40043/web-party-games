@@ -30,6 +30,7 @@ export interface RoundView {
   roster: string[] | null
   duration: number
   timeScale?: number
+  options?: Record<string, number>
   startsAt?: number
   endsAt?: number
   pausedAt?: number

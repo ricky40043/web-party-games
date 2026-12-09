@@ -46,6 +46,7 @@ class PinballArcade implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.lives ?? LIVES,
     )
     this.ctx.players.forEach((p) => this.bumperFlash.set(p.id, [-9, -9, -9]))
     this.scene=new PinballScene(this.ctx)
@@ -57,7 +58,7 @@ class PinballArcade implements MiniGame {
 
   start() {
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '按一下擋板揮動！別讓彈珠掉下去', locked: false, score: `0 分 ・ ${'⚪'.repeat(LIVES)}` })
+    this.ctx.sendToPlayers({ prompt: '按一下擋板揮動！別讓彈珠掉下去', locked: false, score: `0 分 ・ ${'⚪'.repeat(this.logic.lives)}` })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -143,7 +144,7 @@ class PinballArcade implements MiniGame {
     if(!this.scene?.engine.renderer) draw.avatar(g, p, nameX + 20, hy, 20)
     draw.text(g, p.name, nameX + 48, hy, 24, '#fff', 'left')
     draw.text(g, `${t.score}`, cell.cx + Math.max(w / 2, 150) - 70, hy, 30, '#ffc12e', 'right', 900)
-    draw.text(g, '●'.repeat(Math.max(0, t.lives)) + '○'.repeat(LIVES - Math.max(0, t.lives)), cell.cx + Math.max(w / 2, 150), hy, 20, '#fff', 'right')
+    draw.text(g, '●'.repeat(Math.max(0, t.lives)) + '○'.repeat(this.logic.lives - Math.max(0, t.lives)), cell.cx + Math.max(w / 2, 150), hy, 20, '#fff', 'right')
 
     g.save()
     g.translate(ox, oy)

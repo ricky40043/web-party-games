@@ -20,17 +20,23 @@ const (
 	StatusDone       Status = "done"
 )
 
+type GameOption struct {
+	Key    string `json:"key"`
+	Values []int  `json:"values"`
+}
+
 // Game 目錄裡的一款遊戲（後端只需要的欄位）
 type Game struct {
-	GameID               string `json:"gameId"`
-	Number               int    `json:"number"`
-	Tier                 string `json:"tier"`
-	Name                 string `json:"name"`
-	ControllerType       string `json:"controllerType"`
-	MinPlayers           int    `json:"minPlayers"`
-	MaxPlayers           int    `json:"maxPlayers"`
-	Duration             int    `json:"duration"`
-	ImplementationStatus Status `json:"implementationStatus"`
+	Options              []GameOption `json:"options,omitempty"`
+	GameID               string       `json:"gameId"`
+	Number               int          `json:"number"`
+	Tier                 string       `json:"tier"`
+	Name                 string       `json:"name"`
+	ControllerType       string       `json:"controllerType"`
+	MinPlayers           int          `json:"minPlayers"`
+	MaxPlayers           int          `json:"maxPlayers"`
+	Duration             int          `json:"duration"`
+	ImplementationStatus Status       `json:"implementationStatus"`
 }
 
 // Catalog 依 gameId 索引的目錄

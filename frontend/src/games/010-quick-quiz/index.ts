@@ -201,11 +201,13 @@ class QuickQuiz implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const items = pickQuestions(QUESTIONS, this.ctx.random, ROUND_SIZE)
+    const items = pickQuestions(QUESTIONS, this.ctx.random, this.ctx.options?.questions ?? ROUND_SIZE)
     this.logic = new QuickQuizLogic(
       this.ctx.players.map((p) => p.id),
       items,
       this.ctx.duration,
+      this.ctx.options?.answerSeconds ?? ANSWER_SEC,
+      -(this.ctx.options?.wrongPenalty ?? -WRONG_PENALTY),
     )
 
     // 1. 建立 Three.js Low Poly 霓虹綜藝攝影棚引擎
@@ -378,7 +380,7 @@ class QuickQuiz implements MiniGame {
     this.ctx.players.forEach((p) => {
       const a = this.logic.answers.get(p.id)
       const total = this.logic.stats.get(p.id)!.score
-      const gain = !a ? '沒作答' : a.correct ? `答對 +${a.points}` : `答錯 ${WRONG_PENALTY}`
+      const gain = !a ? '沒作答' : a.correct ? `答對 +${a.points}` : `答錯 ${this.logic.wrongPenalty}`
       this.ctx.sendToPlayers({ prompt: `正解：${right}`, locked: true, score: `${gain}｜總分 ${total}` }, [p.id])
 
       const ch = this.stage.chars.get(p.id)
@@ -438,7 +440,7 @@ class QuickQuiz implements MiniGame {
 
     if (res === 'wrong') {
       this.ctx.audio.fail()
-      this.ctx.sendToPlayers({ locked: true, score: `答錯了 ${WRONG_PENALTY}，等待公布…` }, [input.playerId])
+      this.ctx.sendToPlayers({ locked: true, score: `答錯了 ${this.logic.wrongPenalty}，等待公布…` }, [input.playerId])
     } else {
       this.ctx.audio.tick()
       this.ctx.sendToPlayers({ locked: true, score: '已作答，等待公布…' }, [input.playerId])
@@ -564,7 +566,7 @@ class QuickQuiz implements MiniGame {
     const cx = 640
     draw.roundRect(g, 90, 68, 1100, 584, 42, 'rgba(15, 23, 42, 0.65)', '#facc15', 5)
     draw.roundRect(g, cx - 170, 108, 340, 50, 25, '#4338ca', '#a5b4fc', 3)
-    draw.text(g, `⚡ 共 ${ROUND_SIZE} 題限時搶答 ⚡`, cx, 134, 26, '#fde047', 'center', 900)
+    draw.text(g, `⚡ 共 ${this.logic.items.length} 題限時搶答 ⚡`, cx, 134, 26, '#fde047', 'center', 900)
 
     draw.text(g, '極 速 搶 答 秀', cx, 245, 92, '#ffffff', 'center', 900)
     draw.text(g, '看大螢幕題目，用手機選出正確顏色！', cx, 336, 36, '#e0e7ff', 'center', 700)
@@ -578,12 +580,12 @@ class QuickQuiz implements MiniGame {
     }
 
     draw.roundRect(g, 210, 542, 860, 68, 22, 'rgba(255,255,255,0.1)')
-    draw.text(g, `答對依先後得 100 / 70 / 50… 分　｜　答錯 ${WRONG_PENALTY} 分`, cx, 577, 28, '#fde047', 'center', 800)
+    draw.text(g, `答對依先後得 100 / 70 / 50… 分　｜　答錯 ${this.logic.wrongPenalty} 分`, cx, 577, 28, '#fde047', 'center', 800)
   }
 
   private drawScreenQuestion(g: CanvasRenderingContext2D, question: string, t: number) {
     const cat = getCategory(question)
-    const qNo = Math.min(ROUND_SIZE, Math.max(1, this.logic.index + 1))
+    const qNo = Math.min(this.logic.items.length, Math.max(1, this.logic.index + 1))
     const phase = this.logic.phase
     const elapsed = this.now - this.logic.phaseStartedAt
 
@@ -592,10 +594,10 @@ class QuickQuiz implements MiniGame {
     draw.text(g, cat.label, 151, 51, 24, '#ffffff', 'center', 900)
 
     draw.roundRect(g, 272, 26, 196, 48, 24, 'rgba(15, 23, 42, 0.78)', '#facc15', 2.5)
-    draw.text(g, `第 ${qNo} / ${ROUND_SIZE} 題`, 370, 51, 24, '#fde047', 'center', 900)
+    draw.text(g, `第 ${qNo} / ${this.logic.items.length} 題`, 370, 51, 24, '#fde047', 'center', 900)
 
     if (phase === 'question') {
-      const left = Math.max(0, ANSWER_SEC - elapsed)
+      const left = Math.max(0, this.logic.answerSeconds - elapsed)
       const answered = this.logic.answers.size
       draw.roundRect(g, 836, 26, 240, 48, 24, 'rgba(15, 23, 42, 0.78)', '#38bdf8', 2.5)
       draw.text(g, `已作答 ${answered} / ${this.ctx.players.length}`, 956, 51, 24, '#e0f2fe', 'center', 800)
@@ -621,8 +623,8 @@ class QuickQuiz implements MiniGame {
 
     // 題目倒數進度條或揭曉最快排名條
     if (phase === 'question') {
-      const left = Math.max(0, ANSWER_SEC - elapsed)
-      const ratio = Math.max(0, Math.min(1, left / ANSWER_SEC))
+      const left = Math.max(0, this.logic.answerSeconds - elapsed)
+      const ratio = Math.max(0, Math.min(1, left / this.logic.answerSeconds))
       const urgent = left < 2
       draw.roundRect(g, 84, 236, 1112, 18, 9, '#e2e8f0')
       draw.roundRect(
@@ -747,11 +749,11 @@ class QuickQuiz implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
     // 左上題號補充膠囊（遵循規範 y >= 86，避免與主持人頂部工具列重疊）
-    const qNo = Math.min(ROUND_SIZE, Math.max(1, this.logic.index + 1))
+    const qNo = Math.min(this.logic.items.length, Math.max(1, this.logic.index + 1))
     draw.roundRect(g, 36, 90, 260, 50, 25, 'rgba(15, 23, 42, 0.8)', '#facc15', 3)
     draw.text(
       g,
-      this.logic.phase === 'idle' ? '⚡ 準備搶答！' : `第 ${qNo} / ${ROUND_SIZE} 題`,
+      this.logic.phase === 'idle' ? '⚡ 準備搶答！' : `第 ${qNo} / ${this.logic.items.length} 題`,
       166,
       116,
       26,

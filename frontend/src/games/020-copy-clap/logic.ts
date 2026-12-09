@@ -123,7 +123,7 @@ export class CopyClapLogic {
   open = false
   finished = false
 
-  constructor(readonly ids: string[]) {
+  constructor(readonly ids: string[], readonly rounds: number = ROUNDS) {
     ids.forEach((id) => {
       this.totals.set(id, 0)
       this.perfects.set(id, 0)
@@ -163,7 +163,7 @@ export class CopyClapLogic {
       this.totals.set(id, (this.totals.get(id) ?? 0) + j.points)
       this.perfects.set(id, (this.perfects.get(id) ?? 0) + j.perfect)
     })
-    if (this.round >= ROUNDS - 1) this.finished = true
+    if (this.round >= this.rounds - 1) this.finished = true
     return this.lastRound
   }
 

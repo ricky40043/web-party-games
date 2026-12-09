@@ -69,6 +69,10 @@ export class QuickDrawLogic {
     ids.forEach((id) => this.players.set(id, { points: 0, totalMs: 0, falseStart: false, reactMs: null, history: [] }))
   }
 
+  get rounds() {
+    return this.waits.length
+  }
+
   get currentWait() {
     return this.waits[this.round] ?? MIN_WAIT
   }
@@ -99,7 +103,7 @@ export class QuickDrawLogic {
     }
     if (this.phase === 'result' && t >= RESULT_SHOW) {
       this.round += 1
-      if (this.round >= ROUNDS) {
+      if (this.round >= this.rounds) {
         this.phase = 'done'
         return 'done'
       }
@@ -169,7 +173,7 @@ export class QuickDrawLogic {
 
   scores(): Record<string, number> {
     const out: Record<string, number> = {}
-    const worst = ROUNDS * DRAW_WINDOW * 1000 + 1
+    const worst = this.rounds * DRAW_WINDOW * 1000 + 1
     this.players.forEach((p, id) => {
       const tie = Math.max(0, Math.min(0.999, 1 - p.totalMs / worst))
       out[id] = Math.round((p.points + tie) * 10000) / 10000

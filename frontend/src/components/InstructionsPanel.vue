@@ -11,8 +11,8 @@ import ControllerIcon from './ControllerIcon.vue'
 import GamePreview from './GamePreview.vue'
 const StroopInstructionPreview = defineAsyncComponent(() => import('./StroopInstructionPreview.vue'))
 
-const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; timeScale?: number; players?: RosterPlayer[] }>()
-const emit = defineEmits<{ begin: [practice: boolean]; skip: []; 'update:timeScale': [scale: number] }>()
+const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; timeScale?: number; gameOptions?: Record<string, number>; players?: RosterPlayer[] }>()
+const emit = defineEmits<{ begin: [practice: boolean]; skip: []; 'update:timeScale': [scale: number]; 'update:gameOptions': [options: Record<string, number>] }>()
 const meta = computed(() => catalogById[props.round.gameId])
 const isStroop = computed(() => props.round.gameId === '047-stroop-color')
 const scale = computed(() => normalizeTimeScale(props.timeScale))
@@ -28,7 +28,7 @@ const pickArtStyle = (style: ArtStyle) => {
 }
 const duration = computed(() => realSeconds(meta.value?.duration ?? 0, scale.value))
 const durationLabel = computed(() => formatSeconds(duration.value))
-const selectedSeconds = DEFAULT_ANSWER_SECONDS
+const selectedSeconds = computed(() => props.gameOptions?.answerSeconds ?? DEFAULT_ANSWER_SECONDS)
 function setScale(e: Event) { emit('update:timeScale', normalizeTimeScale(Number((e.target as HTMLInputElement).value))) }
 // 玩法說明動畫：步驟逐條出現
 const shown = ref(0)
@@ -125,7 +125,19 @@ watch(
             <span data-testid="scaled-duration" class="shrink-0 font-black text-party-300">{{ durationLabel }} 秒</span>
             <button type="button" data-testid="reset-time-scale" class="shrink-0 rounded-lg bg-white/15 px-2 py-1 text-xs" @click="emit('update:timeScale', 1)">恢復預設</button>
           </div>
-          <div v-if="isStroop" class="text-xs text-white/80">每題：預設 5 秒 → {{ formatSeconds(realSeconds(5, scale)) }} 秒</div>
+          <div v-if="meta?.options?.length" class="flex flex-wrap gap-x-4 gap-y-2">
+            <label v-for="option in meta.options" :key="option.key" class="flex items-center gap-2 text-sm">
+              {{ option.label }}
+              <select
+                :value="gameOptions?.[option.key] ?? option.default"
+                class="rounded bg-slate-800 px-2 py-1"
+                @change="emit('update:gameOptions', { ...gameOptions, [option.key]: Number(($event.target as HTMLSelectElement).value) })"
+              >
+                <option v-for="value in option.values" :key="value" :value="value">{{ value }}</option>
+              </select>
+            </label>
+          </div>
+          <div v-if="isStroop" class="text-xs text-white/80">每題實際作答時間 {{ formatSeconds(realSeconds(selectedSeconds, scale)) }} 秒</div>
         </div>
         <button data-testid="begin-practice" class="btn shrink-0 px-6 py-3 text-xl" :class="practiceDefault && !round.practiceRun ? 'bg-party-400 text-black' : 'bg-white/15'" @click="emit('begin', true)">
           🧪 試玩一次

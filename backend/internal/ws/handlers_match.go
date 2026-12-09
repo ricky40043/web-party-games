@@ -257,8 +257,9 @@ func (c *Client) startMatchLocked(r *room.Room, playlist []string, solo bool) {
 
 func (c *Client) handleRoundBegin(raw json.RawMessage) {
 	var req struct {
-		Practice  bool     `json:"practice"`
-		TimeScale *float64 `json:"timeScale"`
+		Practice  bool           `json:"practice"`
+		TimeScale *float64       `json:"timeScale"`
+		Options   map[string]int `json:"options"`
 	}
 	if err := decode(raw, &req); err != nil {
 		c.sendError("BAD_REQUEST", "遊戲時間倍率格式錯誤")
@@ -293,7 +294,8 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 		return
 	}
 	duration := 60
-	if g, ok := c.hub.catalog.Get(r.Match.Round.GameID); ok {
+	g, ok := c.hub.catalog.Get(r.Match.Round.GameID)
+	if ok {
 		duration = g.Duration
 	}
 	scale := 1.0
@@ -305,11 +307,33 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 		c.sendError("BAD_REQUEST", "遊戲時間倍率必須介於 0.5 到 2")
 		return
 	}
+	options := map[string]int{}
+	for key, value := range req.Options {
+		valid := false
+		for _, option := range g.Options {
+			if option.Key == key {
+				for _, allowed := range option.Values {
+					if value == allowed {
+						valid = true
+						break
+					}
+				}
+				break
+			}
+		}
+		if !valid {
+			r.Unlock()
+			c.sendError("BAD_REQUEST", "遊戲參數無效")
+			return
+		}
+		options[key] = value
+	}
 	if _, err := r.Match.BeginScaled(req.Practice, roster, duration, scale, c.hub.now()); err != nil {
 		r.Unlock()
 		c.fail(err)
 		return
 	}
+	r.Match.Round.Options = options
 	r.Touch()
 	c.hub.reschedule(r)
 	ob := &outbox{}

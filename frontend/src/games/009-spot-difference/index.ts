@@ -76,6 +76,7 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      this.ctx.options?.rounds ?? ROUNDS,
     )
 
     // 1. 建立 Three.js Low Poly 3D 美術畫廊舞台引擎
@@ -152,7 +153,7 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
 
   private announceRound() {
     this.ctx.sendToPlayers({
-      prompt: `第 ${this.logic.round + 1} / ${ROUNDS} 題：右圖哪一格不一樣？`,
+      prompt: `第 ${this.logic.round + 1} / ${this.logic.rounds} 題：右圖哪一格不一樣？`,
       locked: false,
       rows: ROWS,
       cols: COLS,
@@ -362,14 +363,14 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
       started: this.started,
       phase: L.phase,
       round: L.round,
-      totalRounds: ROUNDS,
+      totalRounds: this.logic.rounds,
       puzzle: L.puzzle,
       timeLeft: realSeconds(timeLeft, this.ctx.timeScale),
       roundTime: realSeconds(ROUND_TIME, this.ctx.timeScale),
       now: this.now,
       ambientTime,
       players: this.ctx.players,
-      finds: L.finds[Math.min(L.round, ROUNDS - 1)] ?? [],
+      finds: L.finds[Math.min(L.round, this.logic.rounds - 1)] ?? [],
       findFx: this.findFx,
       wrongFx: this.wrongFx,
       hasFound: (id) => L.hasFound(id),
@@ -416,11 +417,11 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
 
     // 左上題號膠囊（放在 y = 86 避開主持人頂部工具列）
     const L = this.logic
-    const num = Math.min(L.round + 1, ROUNDS)
+    const num = Math.min(L.round + 1, this.logic.rounds)
     draw.roundRect(g, 36, 86, 250, 48, 24, 'rgba(15, 23, 42, 0.82)', '#facc15', 3)
     draw.text(
       g,
-      !this.started ? '🔍 準備中…' : `🔍 第 ${num} / ${ROUNDS} 題`,
+      !this.started ? '🔍 準備中…' : `🔍 第 ${num} / ${this.logic.rounds} 題`,
       161,
       111,
       24,
@@ -468,7 +469,7 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
     }
     const L = this.logic
     const locked = L.phase !== 'playing' || L.hasFound(playerId) || L.isLocked(playerId, this.now)
-    this.ctx.sendToPlayers({ prompt: `第 ${L.round + 1} / ${ROUNDS} 題：右圖哪一格不一樣？`, locked, rows: ROWS, cols: COLS }, [playerId])
+    this.ctx.sendToPlayers({ prompt: `第 ${L.round + 1} / ${this.logic.rounds} 題：右圖哪一格不一樣？`, locked, rows: ROWS, cols: COLS }, [playerId])
     this.syncPhoneVisual([playerId])
   }
 
@@ -491,7 +492,7 @@ export default defineGame({
   instructions: [
     '大螢幕有左右兩張圖，右圖恰好有一格不一樣',
     '在手機上點那一格的座標（例如 B4），越早答對分數越高',
-    `點錯會被鎖 ${WRONG_LOCK} 秒；共 ${ROUNDS} 題，每題 ${ROUND_TIME} 秒`,
+    `點錯會被鎖 ${WRONG_LOCK} 秒；共 5（預設） 題，每題 ${ROUND_TIME} 秒`,
   ],
   controller: { type: 'touchpad', mode: 'grid', rows: ROWS, cols: COLS },
   scoring: { unit: '分' },

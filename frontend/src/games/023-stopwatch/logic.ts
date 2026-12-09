@@ -38,6 +38,10 @@ export class StopwatchLogic {
   lastPressSeen = 0
   entries = new Map<string, RoundEntry[]>()
 
+  get rounds() {
+    return this.raws.length
+  }
+
   constructor(
     readonly ids: string[],
     readonly duration: number,
@@ -49,7 +53,7 @@ export class StopwatchLogic {
 
   /** 依目前時間算出這一輪可用的最大目標，保證剩下的輪次（最壞情況）也跑得完 */
   maxTargetAt(now: number, roundIdx: number) {
-    const after = ROUNDS - roundIdx - 1
+    const after = this.rounds - roundIdx - 1
     return this.duration - END_MARGIN - now - INTRO - LATE - REVEAL - after * MIN_ROUND
   }
 
@@ -97,7 +101,7 @@ export class StopwatchLogic {
       this.phaseStart = now
     }
     if (this.phase === 'reveal' && now >= this.phaseStart + REVEAL) {
-      if (this.round + 1 >= ROUNDS) this.phase = 'done'
+      if (this.round + 1 >= this.rounds) this.phase = 'done'
       else {
         this.round += 1
         this.beginRound(now)
@@ -135,7 +139,7 @@ export class StopwatchLogic {
   total(id: string) {
     const list = this.entries.get(id) ?? []
     let sum = 0
-    for (let i = 0; i < ROUNDS; i++) sum += list[i]?.error ?? MISS
+    for (let i = 0; i < this.rounds; i++) sum += list[i]?.error ?? MISS
     return r2(sum)
   }
 

@@ -65,6 +65,7 @@ class RedLight implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       makeSchedule(this.ctx.random, this.ctx.duration + 5),
+      this.ctx.options?.finishSteps ?? FINISH,
     )
 
     // 1. 建立共用 Three.js 3D 引擎（陽光公園藍天白雲氛圍）
@@ -135,7 +136,7 @@ class RedLight implements MiniGame {
     this.offsetMs = this.ctx.now() - this.ctx.gameTime() * 1000
     this.ctx.audio.go()
     this.ctx.audio.startBgm(138)
-    this.ctx.sendToPlayers({ prompt: '看大螢幕的燈號！綠燈才按', score: `0 / ${FINISH} 步`, locked: false })
+    this.ctx.sendToPlayers({ prompt: '看大螢幕的燈號！綠燈才按', score: `0 / ${this.logic.finish} 步`, locked: false })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -158,7 +159,7 @@ class RedLight implements MiniGame {
         this.particles.spawnSparks(curX, 1.5, ch.root.position.z, 0xff2233, 18)
         this.particles.spawnDust(curX, 0.2, ch.root.position.z, 5)
       }
-      this.queue(id, { prompt: '🔴 紅燈還按！退回起點', score: `0 / ${FINISH} 步` })
+      this.queue(id, { prompt: '🔴 紅燈還按！退回起點', score: `0 / ${this.logic.finish} 步` })
     } else if (out === 'finish') {
       if (this.firstBannerAt === null) {
         this.firstBannerAt = this.now
@@ -174,7 +175,7 @@ class RedLight implements MiniGame {
       }
       this.pending.delete(id)
       this.ctx.sendToPlayers(
-        { prompt: `🏁 抵達終點！${w.finishedAt!.toFixed(2)} 秒`, score: `${FINISH} / ${FINISH} 步`, locked: true },
+        { prompt: `🏁 抵達終點！${w.finishedAt!.toFixed(2)} 秒`, score: `${this.logic.finish} / ${this.logic.finish} 步`, locked: true },
         [id],
       )
     } else {
@@ -187,7 +188,7 @@ class RedLight implements MiniGame {
           this.particles.spawnDust(ch.root.position.x - 0.35, 0.08, ch.root.position.z, 2)
         }
       }
-      this.queue(id, { prompt: '看大螢幕的燈號！綠燈才按', score: `${w.steps} / ${FINISH} 步` })
+      this.queue(id, { prompt: '看大螢幕的燈號！綠燈才按', score: `${w.steps} / ${this.logic.finish} 步` })
     }
   }
 
@@ -276,7 +277,7 @@ class RedLight implements MiniGame {
           ch.update(safeDt)
         } else {
           // 正常奔跑或紅燈木頭人定格
-          const targetX = (w.steps / FINISH) * TRACK_LEN
+          const targetX = (w.steps / this.logic.finish) * TRACK_LEN
           const curX = this.visualX.get(p.id) ?? 0
           const nextX = THREE.MathUtils.lerp(curX, targetX, Math.min(1, safeDt * 14))
           this.visualX.set(p.id, nextX)
@@ -462,7 +463,7 @@ class RedLight implements MiniGame {
     })
 
     draw.text(g, LIGHT_TEXT[this.light], cardX + 162, cardY + 42, 34, activeColor, 'left')
-    draw.text(g, `目標 ${FINISH} 步 ・ 紅燈別按！`, cardX + 26, cardY + 86, 22, '#e2e8f0', 'left')
+    draw.text(g, `目標 ${this.logic.finish} 步 ・ 紅燈別按！`, cardX + 26, cardY + 86, 22, '#e2e8f0', 'left')
 
     // 4. 第一名衝線橫幅
     if (this.firstBannerAt !== null) {
@@ -516,7 +517,7 @@ export default defineGame({
   instructions: [
     '看大螢幕的紅綠燈機器人：綠燈（和黃燈）時每按一下前進一步',
     '紅燈時機器人轉身掃射雷射，還在按就會被彈飛退回起點！',
-    `先走完 ${FINISH} 步衝線登上 3D 頒獎台的人獲勝，時間到則比誰走最遠`,
+    `先走完 60（預設） 步衝線登上 3D 頒獎台的人獲勝，時間到則比誰走最遠`,
   ],
   controller: { type: 'single-button', label: '走！' },
   scoring: { unit: '步' },

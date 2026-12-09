@@ -156,7 +156,7 @@ export interface StepEvents {
 
 export class Table {
   ball: Ball | null = null
-  lives = LIVES
+  lives: number
   score = 0
   time = 0
   respawnAt = 0
@@ -168,7 +168,8 @@ export class Table {
   private acc = 0
   private slowFor = 0
 
-  constructor(private rnd: Rnd) {
+  constructor(private rnd: Rnd, lives = LIVES) {
+    this.lives = lives
     const mk = (side: 'L' | 'R'): Flipper => {
       const d = FLIPPER_DEF[side]
       return { side, ...d, angle: d.rest, omega: 0, upUntil: -1 }
@@ -342,8 +343,9 @@ export class PinballLogic {
     readonly ids: string[],
     readonly duration: number,
     rnd: Rnd,
+    readonly lives: number = LIVES,
   ) {
-    ids.forEach((id) => this.tables.set(id, new Table(rnd)))
+    ids.forEach((id) => this.tables.set(id, new Table(rnd, this.lives)))
   }
 
   flip(id: string, side: string, lagSec = 0) {

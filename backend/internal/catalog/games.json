@@ -3,6 +3,7 @@
   "games": [
     {
       "gameId": "001-mash-sprint",
+      "options": [{"key": "finishSteps", "label": "終點步數", "values": [60, 80, 100, 120], "default": 100}],
       "number": 1,
       "tier": "P0",
       "name": "極速連打",
@@ -23,6 +24,7 @@
     },
     {
       "gameId": "002-quick-fishing",
+      "options": [{"key": "rounds", "label": "釣魚輪數", "values": [1, 2, 3, 4, 5], "default": 5}, {"key": "windowMs", "label": "收竿時限（毫秒）", "values": [750, 1000, 1250, 1500], "default": 1500}],
       "number": 2,
       "tier": "P0",
       "name": "快手釣魚",
@@ -143,6 +145,7 @@
     },
     {
       "gameId": "008-observation-test",
+      "options": [{"key": "questions", "label": "題數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "number": 8,
       "tier": "P0",
       "name": "觀察力測驗",
@@ -163,6 +166,7 @@
     },
     {
       "gameId": "009-spot-difference",
+      "options": [{"key": "rounds", "label": "題數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "number": 9,
       "tier": "P0",
       "name": "找不同",
@@ -183,6 +187,7 @@
     },
     {
       "gameId": "010-quick-quiz",
+      "options": [{"key": "questions", "label": "題數", "values": [1, 2, 3, 4, 5, 6, 7, 8], "default": 8}, {"key": "answerSeconds", "label": "每題作答秒數", "values": [3, 4, 5, 6, 7], "default": 7}, {"key": "wrongPenalty", "label": "答錯扣分", "values": [0, 10, 20, 30], "default": 20}],
       "number": 10,
       "tier": "P0",
       "name": "極速搶答",
@@ -223,6 +228,7 @@
     },
     {
       "gameId": "012-quick-draw",
+      "options": [{"key": "rounds", "label": "對決輪數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "number": 12,
       "tier": "P0",
       "name": "西部快槍手",
@@ -283,6 +289,7 @@
     },
     {
       "gameId": "015-rowing-race",
+      "options": [{"key": "finishMeters", "label": "終點距離（公尺）", "values": [100, 150, 200, 250], "default": 200}],
       "number": 15,
       "tier": "P0",
       "name": "划船競速",
@@ -323,6 +330,7 @@
     },
     {
       "gameId": "017-red-light",
+      "options": [{"key": "finishSteps", "label": "終點步數", "values": [30, 45, 60, 75], "default": 60}],
       "number": 17,
       "tier": "P0",
       "name": "紅綠燈",
@@ -383,6 +391,7 @@
     },
     {
       "gameId": "020-copy-clap",
+      "options": [{"key": "rounds", "label": "節奏輪數", "values": [1, 2, 3, 4], "default": 4}],
       "number": 20,
       "tier": "P0",
       "name": "跟我拍拍",
@@ -443,6 +452,7 @@
     },
     {
       "gameId": "023-stopwatch",
+      "options": [{"key": "rounds", "label": "挑戰輪數", "values": [1, 2, 3], "default": 3}],
       "number": 23,
       "tier": "P0",
       "name": "盲停碼錶",
@@ -823,6 +833,7 @@
     },
     {
       "gameId": "042-line-draw",
+      "options": [{"key": "rounds", "label": "題數", "values": [1, 2, 3, 4], "default": 4}],
       "number": 42,
       "tier": "P1",
       "name": "一筆畫",
@@ -843,6 +854,7 @@
     },
     {
       "gameId": "043-scratch-card",
+      "options": [{"key": "rounds", "label": "刮刮卡張數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "number": 43,
       "tier": "P1",
       "name": "刮刮樂",
@@ -923,6 +935,7 @@
     },
     {
       "gameId": "047-stroop-color",
+      "options": [{"key": "answerSeconds", "label": "每題作答秒數", "values": [3, 4, 5], "default": 5}],
       "number": 47,
       "tier": "P1",
       "name": "顏色陷阱",
@@ -1643,6 +1656,7 @@
     },
     {
       "gameId": "083-team-paddle",
+      "options": [{"key": "finishMeters", "label": "終點距離（公尺）", "values": [50, 75, 100, 125], "default": 100}],
       "number": 83,
       "tier": "P3",
       "name": "團隊划槳",
@@ -1723,6 +1737,7 @@
     },
     {
       "gameId": "087-shadow-sync",
+      "options": [{"key": "questions", "label": "題數", "values": [1, 2, 3, 4, 5, 6], "default": 6}],
       "number": 87,
       "tier": "P3",
       "name": "默契影子",
@@ -2203,6 +2218,7 @@
     },
     {
       "gameId": "111-pinball-arcade",
+      "options": [{"key": "lives", "label": "彈珠數", "values": [1, 2, 3, 4, 5], "default": 3}],
       "number": 111,
       "tier": "P3",
       "name": "彈珠台",

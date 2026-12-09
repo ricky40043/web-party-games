@@ -62,6 +62,7 @@ class RowingRace implements MiniGame {
     this.logic = new RowingLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+      this.ctx.options?.finishMeters ?? FINISH,
     )
 
     // 1. 建立陽光湖畔 Three.js 3D 引擎
@@ -187,7 +188,7 @@ class RowingRace implements MiniGame {
     const last = this.lastSent.get(input.playerId) ?? -1
     if (this.now - last >= 0.3) {
       this.lastSent.set(input.playerId, this.now)
-      this.ctx.sendToPlayers({ prompt: TAG_TEXT[b.lastTag], score: `${b.x.toFixed(0)} / ${FINISH} m` }, [input.playerId])
+      this.ctx.sendToPlayers({ prompt: TAG_TEXT[b.lastTag], score: `${b.x.toFixed(0)} / ${this.logic.finish} m` }, [input.playerId])
     }
   }
 
@@ -288,7 +289,7 @@ class RowingRace implements MiniGame {
       vis.wakeCooldown -= dt
 
       // 船身位置平滑推進
-      const targetX = b.finishedAt !== null ? FINISH_RUNOUT_X : (b.x / FINISH) * COURSE_LEN
+      const targetX = b.finishedAt !== null ? FINISH_RUNOUT_X : (b.x / this.logic.finish) * COURSE_LEN
       vis.x = THREE.MathUtils.lerp(vis.x, targetX, Math.min(1, dt * 11))
       rig.root.position.x = vis.x
 
@@ -512,7 +513,7 @@ export default defineGame({
   instructions: [
     '每揮一下手機就划一槳，力道越大推得越遠',
     `節奏最重要：大約每 ${TARGET_MIN}～${TARGET_MAX} 秒一槳最快，連續好節奏還會發金光加速！`,
-    `先划完 ${FINISH} 公尺衝破終點彩帶的人獲勝，時間到則比距離`,
+    `先划完 200（預設） 公尺衝破終點彩帶的人獲勝，時間到則比距離`,
   ],
   controller: { type: 'swing', swingDirection: 'any', safetyNotice: true },
   scoring: { unit: 'm' },
