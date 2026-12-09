@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
-import { normalizeTimeScale } from '@/sdk/time-scale'
+import { formatSeconds, normalizeTimeScale, realSeconds } from '@/sdk/time-scale'
+import { catalogById } from '@/catalog'
+import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { audioSettings } from '@/sdk/audio'
 import { hostQuality, type QualityMode, type QualitySnapshot } from '@/sdk/three/quality'
 import {
@@ -86,6 +88,15 @@ let lastCountdownSpoken = -1
 const practiceResult = ref<any>(null)
 const timeScale = ref(1)
 const gameOptions = ref<Record<string, number>>({})
+const roundMeta = computed(() => catalogById[currentGameId.value])
+const scaledDuration = computed(() => formatSeconds(realSeconds(roundMeta.value?.duration ?? 0, timeScale.value)))
+const answerSeconds = computed(() => gameOptions.value.answerSeconds ?? DEFAULT_ANSWER_SECONDS)
+function setTimeScale(event: Event) {
+  timeScale.value = normalizeTimeScale(Number((event.target as HTMLInputElement).value))
+}
+function setRoundArtStyle(style: ArtStyle) {
+  hostArtStyle.setGameOverride(currentGameId.value, style)
+}
 watch(() => round.value?.index, () => { timeScale.value = 1; gameOptions.value = {}; showSettings.value = false })
 watch(() => round.value?.phase, () => { showSettings.value = false })
 
@@ -252,12 +263,16 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
       <div ref="stageEl" class="absolute inset-0" data-testid="game-layer" />
 
       <!-- 右上角單一齒輪設定按鈕：所有設定與控制皆收納於此，絕不遮擋遊戲 HUD -->
-      <div class="pointer-events-none absolute right-2.5 top-2.5 z-40" data-testid="host-topbar">
+      <div class="pointer-events-none absolute right-2.5 top-2.5 z-40" data-testid="host-topbar" @keydown.esc.stop="showSettings = false">
         <div class="pointer-events-auto relative">
           <button
             data-testid="quality-toggle"
-            class="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-xl text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-slate-900"
+            class="relative z-50 grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-xl text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-slate-900"
+            type="button"
             title="設定與派對控制"
+            aria-label="設定與派對控制"
+            aria-controls="host-settings-panel"
+            :aria-expanded="showSettings"
             @click="showSettings = !showSettings"
           >
             ⚙️
@@ -268,6 +283,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
 
           <div
             v-if="showSettings"
+            id="host-settings-panel"
             data-testid="quality-menu"
             class="absolute right-0 top-12 z-50 max-h-[82vh] w-72 overflow-y-auto rounded-2xl border border-white/15 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-md"
           >
@@ -276,6 +292,75 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
               <span class="truncate">{{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}</span>
               <span v-if="round.practice" class="shrink-0 rounded bg-party-400/20 px-1.5 py-0.5 text-[10px] text-party-300">試玩</span>
             </div>
+
+            <section
+              v-if="round?.phase === 'instructions'"
+              aria-labelledby="round-settings-heading"
+              class="mb-3 space-y-2 rounded-xl bg-black/25 p-2.5 text-xs"
+              data-testid="advanced-game-settings"
+            >
+              <h2 id="round-settings-heading" class="font-bold text-white">進階遊戲設定</h2>
+              <div class="flex items-center justify-between gap-2">
+                <label for="game-time-scale" class="font-medium">時間倍率</label>
+                <span data-testid="selected-time-scale" class="font-bold text-party-300">×{{ timeScale }}</span>
+                <button type="button" data-testid="reset-time-scale" class="rounded-lg bg-white/15 px-2 py-1" @click="timeScale = 1">恢復預設</button>
+              </div>
+              <input
+                id="game-time-scale"
+                data-testid="game-time-scale"
+                type="range"
+                min="0.5"
+                max="2"
+                step="0.05"
+                :value="timeScale"
+                class="w-full accent-amber-400"
+                @input="setTimeScale"
+              />
+              <p class="text-white/70">
+                {{ roundMeta?.duration }} 秒 → <span data-testid="scaled-duration" class="font-bold text-party-300">{{ scaledDuration }} 秒</span>
+              </p>
+              <label v-for="option in roundMeta?.options" :key="option.key" class="flex items-center justify-between gap-2">
+                {{ option.label }}
+                <select
+                  :value="gameOptions[option.key] ?? option.default"
+                  @change="gameOptions[option.key] = Number(($event.target as HTMLSelectElement).value)"
+                  :data-testid="`game-option-${option.key}`"
+                  class="rounded bg-slate-800 px-2 py-1"
+                >
+                  <option v-for="value in option.values" :key="value" :value="value">{{ value }}</option>
+                </select>
+              </label>
+              <p v-if="round.gameId === '047-stroop-color'" class="text-white/70">
+                每題實際作答時間 {{ formatSeconds(realSeconds(answerSeconds, timeScale)) }} 秒
+              </p>
+              <div class="flex items-center gap-1.5 rounded-xl bg-black/30 px-2.5 py-1 text-sm" data-testid="instructions-art-style">
+                <span class="text-white/70">此款美術風格</span>
+                <button
+                  type="button"
+                  data-testid="instructions-art-classic"
+                  class="rounded-lg px-2.5 py-0.5 font-bold transition"
+                  :class="activeArtPref === 'classic' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/80 hover:bg-white/20'"
+                  @click="setRoundArtStyle('classic')"
+                >
+                  Q 版
+                </button>
+                <button
+                  type="button"
+                  data-testid="instructions-art-detailed"
+                  class="rounded-lg px-2.5 py-0.5 font-bold transition"
+                  :class="activeArtPref === 'detailed' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/80 hover:bg-white/20'"
+                  @click="setRoundArtStyle('detailed')"
+                >
+                  精細版
+                </button>
+                <span
+                  v-if="currentDetailedStatus === 'wip'"
+                  class="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white/60"
+                >
+                  精細版未完成
+                </span>
+              </div>
+            </section>
 
             <!-- 派對與回合控制 -->
             <div class="mb-2.5 grid grid-cols-2 gap-1.5">
@@ -315,7 +400,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
 
             <!-- 遊戲美術風格 -->
             <div class="mb-1.5 flex items-center justify-between px-1 text-xs text-white/60">
-              <span>遊戲美術風格</span>
+              <span>全域美術風格</span>
               <span
                 class="rounded px-1.5 py-0.5 text-[10px] font-bold"
                 :class="currentDetailedStatus === 'ready' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'"
@@ -327,7 +412,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
               <button
                 data-testid="art-style-classic"
                 class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
-                :class="activeArtPref === 'classic' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                :class="artStyleSnap.globalStyle === 'classic' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
                 @click="setGlobalArtStyle('classic')"
               >
                 Q 版（Classic）
@@ -335,7 +420,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
               <button
                 data-testid="art-style-detailed"
                 class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
-                :class="activeArtPref === 'detailed' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+                :class="artStyleSnap.globalStyle === 'detailed' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/85 hover:bg-white/20'"
                 @click="setGlobalArtStyle('detailed')"
               >
                 精細版
@@ -431,8 +516,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :game="game"
         :intro="room.settings?.intro ?? true"
         :practice-default="room.settings?.practice ?? true"
-        v-model:time-scale="timeScale"
-        v-model:game-options="gameOptions"
+        :answer-seconds="answerSeconds"
         :players="room.roster()"
         @begin="begin"
         @skip="skip"
