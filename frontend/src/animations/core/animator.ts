@@ -8,6 +8,11 @@ import { SkirtFollow } from './skirt'
 interface ModelEntry { rig: HumanoidRig | null; reason: string; clips: Map<string, Promise<THREE.AnimationClip | null>> }
 const models = new Map<string, ModelEntry>()
 const MAX_MODELS = 48
+/**
+ * Mascot-proportioned models (huge head, short limbs) that do map to a humanoid skeleton but look
+ * stretched and lumpy under human motion capture. They keep their own baked animation.
+ */
+export const KEEP_OWN_ANIMATION: ReadonlySet<string> = new Set(['pikachu'])
 
 export function rigFor(modelKey: string, sceneRoot: THREE.Object3D, explicit?: Partial<Record<HumanoidBone, string>>): ModelEntry {
   let e = models.get(modelKey)
@@ -15,7 +20,8 @@ export function rigFor(modelKey: string, sceneRoot: THREE.Object3D, explicit?: P
   const map = detectBoneMap(sceneRoot, explicit)
   const miss = missingRequired(map)
   let rig: HumanoidRig | null = null, reason = ''
-  if (miss.length) reason = `缺少人形骨架：${miss.join(', ')}`
+  if (KEEP_OWN_ANIMATION.has(modelKey)) reason = 'Q 版吉祥物比例，套用人類動捕會變形，保留原本動畫'
+  else if (miss.length) reason = `缺少人形骨架：${miss.join(', ')}`
   else {
     try {
       rig = buildHumanoidRig(sceneRoot, map)
