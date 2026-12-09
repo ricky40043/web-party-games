@@ -71,7 +71,7 @@ export class UfoScene {
     })
     scene.add(box(5.4,0.24,h*S,0x4d477a,wx(1755),0,z))
     ctx.players.forEach((p,i)=>{
-      const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(0.58);ch.setLabelVisible(false);ch.root.visible=false
+      const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(1.25);ch.setLabelVisible(false);ch.root.visible=false
       scene.add(ch.root);this.chars.set(p.id,ch)
     })
     const radius=UFO_R*S
