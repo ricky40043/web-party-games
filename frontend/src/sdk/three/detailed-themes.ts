@@ -277,7 +277,7 @@ export const GAME_DETAILED_PROFILES: Record<string, GameDetailedProfile> = {
 
   // ── Batch 3: #101–#150 ──
   '101-dragon-raid': { theme: 'dungeon', backdropRadius: 26 },
-  '102-stinger-stomp': { theme: 'meadow', backdropRadius: 24 },
+  '102-stinger-stomp': { theme: 'dungeon', backdropRadius: 24 },
   '103-wrench-wreck': { theme: 'space', hdriBackground: false, backdropRadius: 22 },
   '104-sumo-boss': { theme: 'arena', backdropRadius: 22 },
   '105-castle-crash': { theme: 'dungeon', backdropRadius: 26 },
