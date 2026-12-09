@@ -58,7 +58,14 @@ const LABEL_FIX: Record<string, string> = {
   'drive-vrm-6932322303204853225': '路克', 'drive-vrm-3815958207988631437': '程肖宇',
 }
 for (const [id, label] of Object.entries(LABEL_FIX)) if (CHARACTERS[id]) CHARACTERS[id].label = label
-const FAN_ORDER = ['火影忍者', '航海王', '七龍珠', '寶可夢', '一拳超人', '死亡筆記本', '我獨自升級', 'Half-Life']
+for (const c of DRIVE_VRM_CHARACTERS) {
+  if (!FAN_SERIES_OF[c.id]) FAN_SERIES_OF[c.id] = c.series
+}
+const FAN_ORDER = [
+  '火影忍者', '航海王', '七龍珠', '我推的孩子', '鬼滅之刃', '獵人',
+  '鏈鋸人', '咒術迴戰', '葬送的芙莉蓮', 'BLEACH 死神', '進擊的巨人',
+  '音速小子', 'VOCALOID', '寶可夢', '一拳超人', '死亡筆記本', '我獨自升級', 'Half-Life', '原創角色',
+]
 export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', '頭盔戰士', '骷髏頭盔', ...FAN_ORDER, '原創動物'] as const
 export function characterGroup(id: string): string {
   const series = CHARACTERS[id]?.series
