@@ -2,7 +2,7 @@ import {PartyRound,dist} from '@/sdk/round-196-base'
 type Shot={x:number;z:number;vx:number;vz:number;owner:string;lob:boolean;age:number;gone:boolean}
 export class Logic extends PartyRound{
  pillars:{x:number;z:number}[]=[{x:0,z:0},{x:-2.5,z:0},{x:2.5,z:0}];shots:Shot[]=[]
- constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);for(const id of ids){const p=this.players[id];p.x*=1.7;p.z*=1.7;p.hp=2;p.score=2}}
+ constructor(ids:string[],random:()=>number,duration:number,readonly startingHealth=2){super(ids,random,duration);for(const id of ids){const p=this.players[id];p.x*=1.7;p.z*=1.7;p.hp=this.startingHealth;p.score=2}}
  press(id:string,now:number){if(!this.can(id,now,.55))return false;const p=this.players[id],lob=Math.hypot(p.dx,p.dz)<.12;this.shots.push({x:p.x+p.fx*.52,z:p.z+p.fz*.52,vx:p.fx*(lob?5:10),vz:p.fz*(lob?5:10),owner:id,lob,age:0,gone:false});p.last=now;return true}
  step(dt:number,now:number){super.step(dt,now);for(const id of this.ids){const p=this.players[id];if(p.out)continue;const old={x:p.x,z:p.z};this.move(p,dt,3.8,5.8);if(this.pillars.some(q=>dist(p,q)<.83)||this.ids.some(j=>j!==id&&!this.players[j].out&&dist(p,this.players[j])<.65)){p.x=old.x;p.z=old.z}}
  for(const q of this.shots){q.age+=dt;q.x+=q.vx*dt;q.z+=q.vz*dt;if(Math.abs(q.x)>6.4||Math.abs(q.z)>6.4||q.age>2.2||(!q.lob&&this.pillars.some(p=>dist(q,p)<.5)))q.gone=true}

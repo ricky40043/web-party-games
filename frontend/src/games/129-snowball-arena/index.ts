@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {defineGame,draw,three,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,ball,cylinder,mesh,mat,box} from '@/sdk/expansion-round'
-import {SnowArenaLogic,BUILD_PRESSES} from './logic'
+import {SnowArenaLogic} from './logic'
 
 class Game extends ExpansionRound{
  private logic!:SnowArenaLogic
@@ -10,7 +10,7 @@ class Game extends ExpansionRound{
  private finishAt:number|null=null
  constructor(ctx:GameContext){super(ctx,'雪球攻防淘汰賽','連按造球｜移動養大｜再按推射')}
  protected setup(){
-  this.logic=new SnowArenaLogic(this.ctx.players.map(p=>p.id),this.ctx.duration)
+  this.logic=new SnowArenaLogic(this.ctx.players.map(p=>p.id),this.ctx.duration, this.ctx.options?.buildPresses)
   const r=this.logic.radius
   mesh(this.field,new THREE.CylinderGeometry(r,r*.83,2,64),mat(0x6886ac),0,-1.08,0)
   const snowFloor=mesh(this.field,new THREE.CylinderGeometry(r,r,.16,64),mat(0xf0f9ff),0,-.08,0)
@@ -44,7 +44,7 @@ class Game extends ExpansionRound{
      .catch(()=>{if(!this.destroyed)this.engine.canvas.dataset.detailedScene='partial'})
   }
  }
- private sync(id:string){const p=this.logic.players[id];this.prompt(id,p.outAt!==null?'已淘汰':p.charge<BUILD_PRESSES?'連按造雪球！':'移動養大雪球，再按推射！',p.charge<BUILD_PRESSES?p.charge+' / '+BUILD_PRESSES:'雪球已成形',p.outAt!==null||this.finishAt!==null)}
+ private sync(id:string){const p=this.logic.players[id];this.prompt(id,p.outAt!==null?'已淘汰':p.charge<this.logic.buildPresses?'連按造雪球！':'移動養大雪球，再按推射！',p.charge<this.logic.buildPresses?p.charge+' / '+this.logic.buildPresses:'雪球已成形',p.outAt!==null||this.finishAt!==null)}
  protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
  protected play(i:PlayerInput){
   if(this.finishAt!==null)return
@@ -66,7 +66,7 @@ class Game extends ExpansionRound{
    c.root.visible=s.outAt===null||age<1.1
    c.root.position.set(s.x+s.vx*age*.24,-age*age*4,s.y+s.vy*age*.24)
    c.setFacing(Math.atan2(s.dirX,s.dirY))
-   c.setAnimation(s.outAt!==null?'lose':now<s.hitUntil?'hit':Math.hypot(s.vx,s.vy)>.25?'run':s.charge>0&&s.charge<BUILD_PRESSES?'attack':'idle')
+   c.setAnimation(s.outAt!==null?'lose':now<s.hitUntil?'hit':Math.hypot(s.vx,s.vy)>.25?'run':s.charge>0&&s.charge<this.logic.buildPresses?'attack':'idle')
    const h=this.logic.held(s);b.visible=s.outAt===null&&s.charge>0;b.position.set(h.x,h.r,h.y);b.scale.setScalar(h.r)
   }
   this.shots.forEach((b,i)=>{const s=this.logic.shots[i];b.visible=!!s;if(s){b.position.set(s.x,s.r,s.y);b.scale.setScalar(s.r);b.rotation.x=now*5}})

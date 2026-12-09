@@ -42,6 +42,7 @@ return {kind:'grid',title:b.team.name+'｜找出完全相同的兩格',rows:ROWS
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.pairCount,
     )
     this.phone = new PhoneSync(this.ctx)
     this.scene = new MatchScene(this.ctx, this.logic)
@@ -264,7 +265,7 @@ export default defineGame({
   gameId: '088-match-makers',
   thumbnail: '🧩',
   instructions: [
-    `自動分成兩隊，每隊一張 4×6 的圖案牌，裡面藏著 ${PAIRS} 對完全相同的圖案`,
+    `自動分成兩隊，每隊一張 4×6 的圖案牌，裡面預設藏著 ${PAIRS} 對完全相同的圖案`,
     '符號、顏色、點數都一樣才算一對；看大螢幕，在手機上依序點那兩格',
     `配錯會被鎖 ${LOCK_TIME} 秒；隊友可以分頭找，找完自動換新盤`,
     '時間到比隊伍找到的對數，人少的隊伍有補正',

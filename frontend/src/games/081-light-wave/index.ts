@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { CX, CY, KO_BONUS, LightWaveLogic, SHRINK_DELAY, SURVIVOR_BONUS, WAVE_COOLDOWN, type WavePlayer } from './logic'
+import { CX, CY, KO_BONUS, LightWaveLogic, SHRINK_DELAY, SURVIVOR_BONUS, type WavePlayer } from './logic'
 import { ARENA_R0, buildWaveScene, S, STAGE_TOP, toWorldX, toWorldZ, type WaveRig, type WaveSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
@@ -70,6 +70,7 @@ class LightWaveGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    (this.ctx.options?.waveCooldownMs ?? 850) / 1000,
     )
     for (const p of this.ctx.players) this.prevReady.set(p.id, true)
 
@@ -522,7 +523,7 @@ class LightWaveGame implements MiniGame {
         const p = this.logic.players.get(rp.id)!
         if (!p.alive || p.waveCd <= 0) continue
         const s = this.project(this.tmp.set(toWorldX(p.x), STAGE_TOP + 3.35, toWorldZ(p.y)))
-        const ratio = 1 - p.waveCd / WAVE_COOLDOWN
+        const ratio = 1 - p.waveCd / this.logic.waveCooldownMs
         g.lineWidth = 6
         g.strokeStyle = 'rgba(10, 12, 34, 0.6)'
         g.beginPath()

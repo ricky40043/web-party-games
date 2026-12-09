@@ -3,9 +3,9 @@ export type Phase='wait'|'fake'|'answer'|'reveal'|'over'
 export class FlagLogic{
  readonly alive:Set<string>; readonly points:Record<string,number>;readonly answers=new Map<string,Flag>();readonly eliminatedAt=new Map<string,number>()
  phase:Phase='wait';round=0;deadline=1.3;target:Flag='red';fake=false
- constructor(readonly ids:string[],private random:()=>number,readonly duration=45){this.alive=new Set(ids);this.points=Object.fromEntries(ids.map(id=>[id,0]))}
+ constructor(readonly ids:string[],private random:()=>number,readonly duration=45,readonly fakeFromRound=3){this.alive=new Set(ids);this.points=Object.fromEntries(ids.map(id=>[id,0]))}
  private open(now:number){this.phase='answer';this.deadline=now+Math.max(.78,1.85-this.round*.07)}
- private next(now:number){this.round++;this.target=this.random()<.5?'red':'white';this.fake=this.round>=3&&this.random()<.48;this.answers.clear();this.phase=this.fake?'fake':'answer';if(this.fake)this.deadline=now+.48;else this.open(now)}
+ private next(now:number){this.round++;this.target=this.random()<.5?'red':'white';this.fake=this.round>=this.fakeFromRound&&this.random()<.48;this.answers.clear();this.phase=this.fake?'fake':'answer';if(this.fake)this.deadline=now+.48;else this.open(now)}
  answer(id:string,flag:Flag,now:number){if(!this.alive.has(id)||this.answers.has(id)||now>=this.deadline||!['red','white'].includes(flag)||!['fake','answer'].includes(this.phase))return false
   this.answers.set(id,flag);if(this.phase==='fake'||flag!==this.target){this.alive.delete(id);this.eliminatedAt.set(id,now)}return true}
  step(now:number){if(this.phase==='over')return false;if(now>=this.duration){this.phase='over';return true}if(now<this.deadline)return false

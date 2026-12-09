@@ -142,7 +142,7 @@ export class DartHallScene {
   private flyingDarts: FlyingDart[] = []
   private random: () => number
 
-  constructor(players: RosterPlayer[], random: () => number = Math.random) {
+  constructor(players: RosterPlayer[], random: () => number = Math.random, private readonly dartCount = DARTS) {
     this.random = random
     const n = Math.max(1, players.length)
     const twoRows = n >= 5
@@ -257,7 +257,7 @@ export class DartHallScene {
       this.root.add(tube)
     })
 
-    // 牆面頂部復古霓虹招牌「PARTY DARTS」
+    // 牆面頂部復古霓虹招牌「PARTY dartCount」
     const bannerMesh = createBannerMesh()
     bannerMesh.position.set(0, twoRows ? 8.45 : 6.05, wallZ + 0.58)
     this.root.add(bannerMesh)
@@ -438,7 +438,7 @@ export class DartHallScene {
         g.fillText(`${score}分`, 298, 34)
 
         // 剩餘鏢點點
-        for (let d = 0; d < DARTS; d++) {
+        for (let d = 0; d < this.dartCount; d++) {
           const active = d < left
           g.beginPath()
           g.arc(34 + d * 30, 68, 9, 0, Math.PI * 2)
@@ -458,7 +458,7 @@ export class DartHallScene {
         }
         signTex.needsUpdate = true
       }
-      updateSign(0, DARTS)
+      updateSign(0, this.dartCount)
 
       // ── 發光 3D 瞄準準心環（Reticle） ──
       const reticleGroup = new THREE.Group()
@@ -531,7 +531,7 @@ export class DartHallScene {
         signCanvas,
         signTex,
         lastScore: 0,
-        lastLeft: DARTS,
+        lastLeft: this.dartCount,
         updateSign,
       })
     })

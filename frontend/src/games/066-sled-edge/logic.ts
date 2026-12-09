@@ -109,6 +109,7 @@ export class SledEdgeLogic {
     playerIds: string[],
     readonly duration: number,
     private rng: () => number = Math.random,
+    readonly rounds = TOTAL_ROUNDS,
   ) {
     this.order = [...playerIds]
     // 以基礎配置加上極微幅隨機變化（±4%），保留每輪鮮明特色又具重玩性
@@ -233,7 +234,7 @@ export class SledEdgeLogic {
     if (this.phase === 'settle') {
       this.settleTimer -= safeDt
       if (this.settleTimer <= 0) {
-        if (this.roundIndex + 1 >= TOTAL_ROUNDS) {
+        if (this.roundIndex + 1 >= this.rounds) {
           this.ended = true
           this.phase = 'finished'
           events.push({ type: 'finished' })

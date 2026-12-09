@@ -24,6 +24,7 @@ class BallVolley implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.winPoints,
     )
     this.phone = new PhoneSync(this.ctx)
     this.scene=new VolleyScene(this.ctx)
@@ -159,7 +160,7 @@ class BallVolley implements MiniGame {
     draw.text(g, ':', 960, 130, 60, '#2a1d5c')
     draw.text(g, `${L.points[1]}`, 1060, 134, 76, tb.color)
     draw.text(g, tb.name, 1220, 134, 40, tb.color)
-    draw.text(g, `🏐 排球對打｜先到 ${WIN_POINTS} 分`, 40, 47, 34, '#fff', 'left')
+    draw.text(g, `🏐 排球對打｜先到 ${this.logic.winPoints} 分`, 40, 47, 34, '#fff', 'left')
 
     // 防守區域與球員
     const ball = L.ball
@@ -293,7 +294,7 @@ export default defineGame({
     '自動分成左右兩隊，每位隊員負責己方場地的一段',
     '球要落在你的區域時手機會喊「快揮！」，在球落地前揮動就擊回；太早揮會揮空',
     '揮得越用力球飛得越遠；漏接對方得 1 分',
-    `先到 ${WIN_POINTS} 分或時間到時分數高的隊伍獲勝；握牢手機、與旁人保持距離`,
+    `先到 ${WIN_POINTS}（預設） 分或時間到時分數高的隊伍獲勝；握牢手機、與旁人保持距離`,
   ],
   controller: { type: 'swing', swingDirection: 'any', safetyNotice: true },
   scoring: { unit: '分' },

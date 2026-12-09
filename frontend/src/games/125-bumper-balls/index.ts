@@ -8,7 +8,7 @@ class Game extends ExpansionRound{
  private finishAt:number|null=null
  constructor(ctx:GameContext){super(ctx,'碰碰球淘汰賽','用慣性推落對手｜注意固定平台邊緣')}
  protected setup(){
-  this.logic=new BallArenaLogic(this.ctx.players.map(p=>p.id),this.ctx.duration)
+  this.logic=new BallArenaLogic(this.ctx.players.map(p=>p.id),this.ctx.duration, (this.ctx.options?.maxSpeed ?? 72) / 10)
   const r=this.logic.radius
   cylinder(this.field,r,.6,0x55627a,0,-.3,0)
   cylinder(this.field,r-.15,.09,0x9da8ba,0,.045,0)

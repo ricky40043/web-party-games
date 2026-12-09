@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { ROUND_DURATION, SledEdgeLogic, TOTAL_ROUNDS } from './logic'
+import { ROUND_DURATION, SledEdgeLogic } from './logic'
 import {
   buildSledScene,
   CANYON_DEPTH,
@@ -72,6 +72,7 @@ class SledEdgeGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.rounds,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -159,7 +160,7 @@ class SledEdgeGame implements MiniGame {
       const sp = this.logic.players.get(p.id)!
       this.sendImmediate(p.id, {
         locked: false,
-        prompt: `第 ${roundNo}/${TOTAL_ROUNDS} 輪【${profile.name}】右推加速・左拉煞車！`,
+        prompt: `第 ${roundNo}/${this.logic.rounds} 輪【${profile.name}】右推加速・左拉煞車！`,
         score: `🛷 準備出發 · 累計 ${sp.totalScore} 分`,
       })
     }
@@ -497,7 +498,7 @@ class SledEdgeGame implements MiniGame {
     draw.roundRect(g, 24, 18, 610, 56, 28, 'rgba(7, 25, 52, 0.8)', 'rgba(130, 220, 255, 0.7)', 3)
     draw.text(
       g,
-      `第 ${this.logic.roundIndex + 1}/${TOTAL_ROUNDS} 輪 · ${profile.badge} · 滑度 ${'⚡'.repeat(profile.slipLevel)}`,
+      `第 ${this.logic.roundIndex + 1}/${this.logic.rounds} 輪 · ${profile.badge} · 滑度 ${'⚡'.repeat(profile.slipLevel)}`,
       329,
       47,
       26,
@@ -527,7 +528,7 @@ class SledEdgeGame implements MiniGame {
     // 輪次結算橫幅
     if (this.started && this.logic.phase === 'settle') {
       draw.roundRect(g, 610, 300, 700, 126, 30, 'rgba(7, 25, 52, 0.88)', '#ffe066', 4)
-      const isLast = this.logic.roundIndex + 1 >= TOTAL_ROUNDS
+      const isLast = this.logic.roundIndex + 1 >= this.logic.rounds
       draw.text(g, `第 ${this.logic.roundIndex + 1} 輪結算完成！`, 960, 343, 38, '#ffe066')
       draw.text(
         g,
@@ -571,10 +572,10 @@ class SledEdgeGame implements MiniGame {
       draw.text(g, p.name.slice(0, compact ? 3 : 5), x + 58, y + 28, compact ? 18 : 22, '#ffffff', 'left')
       draw.text(g, entry.stat, x + cardW - 12, y + 28, compact ? 18 : 21, '#fde047', 'right')
       // 各輪紀錄：綠=停穩、紅=墜崖、藍=本輪、灰=未開始
-      for (let r = 0; r < TOTAL_ROUNDS; r++) {
+      for (let r = 0; r < this.logic.rounds; r++) {
         const done = r < sp.roundHistory.length
         const fell = done && sp.fellHistory[r]
-        const cx = x + 22 + r * ((cardW - 34) / TOTAL_ROUNDS)
+        const cx = x + 22 + r * ((cardW - 34) / this.logic.rounds)
         const col = !done ? (r === this.logic.roundIndex ? '#4cc9f0' : 'rgba(255,255,255,0.22)') : fell ? '#ff5a5f' : '#3ddc84'
         g.fillStyle = col
         g.beginPath()

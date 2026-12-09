@@ -44,6 +44,7 @@ class UfoCatch implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    (this.ctx.options?.beamCooldownMs ?? 2500) / 1000,
     )
     this.phone = new PhoneNotifier(this.ctx)
     for (let i = 0; i < 26; i++) {
@@ -109,7 +110,7 @@ class UfoCatch implements MiniGame {
         this.ctx.audio.beep(320, 0.5, 'sawtooth', 0.12)
         this.ctx.audio.beep(640, 0.6, 'sine', 0.1)
         this.beamReadyShown.set(input.playerId, false)
-        this.phone.queue(input.playerId, { prompt: `⚡ 光束發射！冷卻 ${BEAM_COOLDOWN} 秒` })
+        this.phone.queue(input.playerId, { prompt: `⚡ 光束發射！冷卻 ${this.logic.beamCooldownMs} 秒` })
       }
     }
   }
@@ -364,7 +365,7 @@ class UfoCatch implements MiniGame {
     // 冷卻環
     const cd = this.logic.beamCooldown(this.now)
     if (cd > 0 && !beam) {
-      const ratio = 1 - Math.min(1, cd / BEAM_COOLDOWN)
+      const ratio = 1 - Math.min(1, cd / this.logic.beamCooldownMs)
       g.beginPath()
       g.arc(u.x, top - 70, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio)
       g.strokeStyle = '#ffd166'
@@ -428,7 +429,7 @@ export default defineGame({
   thumbnail: '🛸',
   instructions: [
     '回合分成好幾段，每段輪一個人駕駛飛碟，其他人在麥田裡逃跑',
-    `飛碟比較快：按「光束」放下 ${BEAM_TIME} 秒光束，圈內的人被抓上飛碟（冷卻 ${BEAM_COOLDOWN} 秒）`,
+    `飛碟比較快：按「光束」放下 ${BEAM_TIME} 秒光束，圈內的人被抓上飛碟（冷卻 ${BEAM_COOLDOWN}（預設） 秒）`,
     '駕駛抓越多人分越高、逃跑方撐越久分越高，各段加總排名',
   ],
   controller: { type: 'joystick', actionButton: '光束' },

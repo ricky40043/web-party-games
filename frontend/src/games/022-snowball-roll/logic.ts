@@ -53,6 +53,7 @@ export class SnowballLogic {
     ids: string[],
     readonly duration: number,
     readonly rocks: Rock[],
+    readonly crushBonus = CRUSH_BONUS,
   ) {
     ids.forEach((id) =>
       this.players.set(id, { x: 0, r: START_R, shakes: 0, smashes: 0, crushes: 0, nextRock: 0, refR: START_R, refX: 0, lastShakeAt: -Infinity }),
@@ -86,7 +87,7 @@ export class SnowballLogic {
       const rock = this.rocks[k]
       // 浮點誤差容忍：剛好等於門檻算通過
       if (p.r >= this.rockSize(id, k) - 1e-9) {
-        p.r *= CRUSH_BONUS
+        p.r *= this.crushBonus
         p.crushes += 1
         crushed.push(rock)
       } else {

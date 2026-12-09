@@ -11,7 +11,7 @@ class Game extends ExpansionRound{
  private finishAt:number|null=null
  constructor(ctx:GameContext){super(ctx,'彩島求生賽','看色牌與數字｜搶上安全島')}
  protected setup(){
-  this.logic=new IslandLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration)
+  this.logic=new IslandLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration, (this.ctx.options?.sinkMs ?? 950) / 1000)
   mesh(this.field,new THREE.CylinderGeometry(15,15,.3,48),mat(0x167fa5),0,-2.6,0)
   TILES.forEach((t,k)=>{
    const g=new THREE.Group();g.position.set(t.x,0,t.y);this.field.add(g)

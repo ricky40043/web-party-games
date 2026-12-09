@@ -25,7 +25,7 @@ export class DiscLogic{
   readonly flights:Flight[]=[]
   readonly targets:Target[]
   readonly impacts:Impact[]=[]
-  constructor(readonly ids:string[],random:()=>number){
+  constructor(readonly ids:string[],random:()=>number,readonly headPoints=3){
     this.scores=Object.fromEntries(ids.map(id=>[id,0]))
     this.targets=Array.from({length:ids.length+5},(_,i)=>({
       x:Math.max(-9.5,Math.min(9.5,(i%4-1.5)*5+(random()-.5)*1.5)),
@@ -67,7 +67,7 @@ export class DiscLogic{
             if(d<dist){best=i;dist=d}
           }
           if(best<0)continue
-          const key=k+':'+best,head=best===t.parts.length-1,y=segmentY(t,best),points=head?3:1
+          const key=k+':'+best,head=best===t.parts.length-1,y=segmentY(t,best),points=head?this.headPoints:1
           const next=trajectory(f,at+.01)
           t.parts[best]=false;f.hit.add(key);this.scores[f.id]+=points
           this.impacts.push({id:f.id,target:k,part:best,head,x:t.x,y,z:t.z,points,vx:(next.x-p.x)*100,vz:(next.z-p.z)*100,at})

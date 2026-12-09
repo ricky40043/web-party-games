@@ -66,6 +66,7 @@ export class BallVolleyLogic {
     ids: string[],
     readonly duration: number,
     private random: () => number,
+    readonly winPoints = WIN_POINTS,
   ) {
     this.teams = teamsUtil.makeTeams(ids, 2, random)
     this.teams.forEach((t, i) => t.members.forEach((id) => this.sideOf.set(id, i)))
@@ -177,7 +178,7 @@ export class BallVolleyLogic {
       this.lastLand = { x: b.landX, at: now, side: b.side }
       const missedBy = b.receiver
       this.ball = null
-      if (this.points[scorer] >= WIN_POINTS) {
+      if (this.points[scorer] >= this.winPoints) {
         this.phase = 'over'
         return { kind: 'point', side: scorer, missedBy, over: true }
       }

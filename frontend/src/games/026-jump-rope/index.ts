@@ -43,7 +43,7 @@ class JumpRope implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new JumpRopeLogic(ids, this.ctx.duration)
+    this.logic = new JumpRopeLogic(ids, this.ctx.duration, this.ctx.options?.rampBeats)
 
     // 1. 建立 Three.js Low Poly 3D 引擎（陽光校園藍天）
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

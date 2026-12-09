@@ -58,6 +58,7 @@ class PlatformPerilGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.unstablePlatforms,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

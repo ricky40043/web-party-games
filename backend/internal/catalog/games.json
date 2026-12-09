@@ -45,6 +45,7 @@
     },
     {
       "gameId": "003-mining-race",
+      "options": [{"key": "veinDepth", "label": "礦脈深度", "values": [100, 200, 400, 600], "default": 600}],
       "number": 3,
       "tier": "P0",
       "name": "挖礦大賽",
@@ -65,6 +66,7 @@
     },
     {
       "gameId": "004-robo-arm",
+      "options": [{"key": "forceRamp", "label": "機械馬力每秒增量", "values": [1, 2, 3, 4], "default": 2}],
       "number": 4,
       "tier": "P0",
       "name": "機械腕力王",
@@ -85,6 +87,7 @@
     },
     {
       "gameId": "005-hammer-nails",
+      "options": [{"key": "perfectMargin", "label": "完美敲擊容許誤差", "values": [4, 6, 8, 10, 12], "default": 8}],
       "number": 5,
       "tier": "P0",
       "name": "敲釘子",
@@ -105,6 +108,7 @@
     },
     {
       "gameId": "006-power-generator",
+      "options": [{"key": "energyPerTurn", "label": "每圈發電量", "values": [5, 8, 10, 12, 15], "default": 10}],
       "number": 6,
       "tier": "P0",
       "name": "發電大賽",
@@ -125,6 +129,7 @@
     },
     {
       "gameId": "007-cliff-stop",
+      "options": [{"key": "decel", "label": "煞車減速度", "values": [12, 15, 18, 21, 24], "default": 18}],
       "number": 7,
       "tier": "P0",
       "name": "懸崖急停",
@@ -208,6 +213,7 @@
     },
     {
       "gameId": "011-balloon-pump",
+      "options": [{"key": "pumpPercent", "label": "每下打氣量比例（％）", "values": [75, 90, 100, 120, 140], "default": 100}],
       "number": 11,
       "tier": "P0",
       "name": "氣球打氣",
@@ -249,6 +255,7 @@
     },
     {
       "gameId": "013-lumber-chop",
+      "options": [{"key":"stunMs","label":"撞樹枝暈眩（毫秒）","values":[750,1000,1500,2000],"default":1500}],
       "number": 13,
       "tier": "P0",
       "name": "伐木衝刺",
@@ -269,6 +276,7 @@
     },
     {
       "gameId": "014-pancake-flip",
+      "options": [{"key": "dropRecoveryMs", "label": "掉落後補煎餅時間（毫秒）", "values": [1000, 1250, 1500, 2000], "default": 1500}],
       "number": 14,
       "tier": "P0",
       "name": "煎餅翻翻",
@@ -310,6 +318,7 @@
     },
     {
       "gameId": "016-tower-stack",
+      "options": [{"key": "speedStep", "label": "每層方塊速度增加量", "values": [3, 6, 9, 12], "default": 6}],
       "number": 16,
       "tier": "P0",
       "name": "疊疊高塔",
@@ -351,6 +360,7 @@
     },
     {
       "gameId": "018-beat-drummer",
+      "options": [{"key": "comboAt", "label": "觸發加分所需連擊數", "values": [5, 8, 10, 15], "default": 10}],
       "number": 18,
       "tier": "P0",
       "name": "節拍鼓手",
@@ -371,6 +381,7 @@
     },
     {
       "gameId": "019-kitchen-rhythm",
+      "options": [{"key": "comboAt", "label": "觸發加分所需連擊數", "values": [5, 8, 10, 15], "default": 10}],
       "number": 19,
       "tier": "P0",
       "name": "節奏廚房",
@@ -412,6 +423,7 @@
     },
     {
       "gameId": "021-soda-shake",
+      "options": [{"key":"leakRate","label":"每秒壓力流失","values":[0,1,2,3],"default":1}],
       "number": 21,
       "tier": "P0",
       "name": "搖搖汽水",
@@ -432,6 +444,7 @@
     },
     {
       "gameId": "022-snowball-roll",
+      "options": [{"key": "crushPercent", "label": "壓過石頭的半徑倍率（％）", "values": [100, 105, 110, 115], "default": 105}],
       "number": 22,
       "tier": "P0",
       "name": "雪球滾滾",
@@ -494,6 +507,7 @@
     },
     {
       "gameId": "025-memory-lights",
+      "options": [{"key":"sequenceLength","label":"初始燈號長度","values":[2,3,4,5],"default":3}],
       "number": 25,
       "tier": "P0",
       "name": "記憶燈號",
@@ -514,6 +528,7 @@
     },
     {
       "gameId": "026-jump-rope",
+      "options": [{"key": "rampBeats", "label": "繩速加快到最快所需拍數", "values": [15, 20, 30, 40], "default": 30}],
       "number": 26,
       "tier": "P0",
       "name": "跳繩大賽",
@@ -534,6 +549,7 @@
     },
     {
       "gameId": "027-whack-mole",
+      "options": [{"key": "stayMs", "label": "地鼠停留時間（毫秒）", "values": [600, 750, 900, 1200], "default": 900}],
       "number": 27,
       "tier": "P0",
       "name": "打地鼠派對",
@@ -554,6 +570,7 @@
     },
     {
       "gameId": "028-basket-shot",
+      "options": [{"key":"shotCooldownMs","label":"投籃間隔（毫秒）","values":[500,750,1000,1250],"default":1000}],
       "number": 28,
       "tier": "P0",
       "name": "投籃高手",
@@ -574,6 +591,7 @@
     },
     {
       "gameId": "029-dart-throw",
+      "options": [{"key": "darts", "label": "每人飛鏢數", "values": [2, 3, 4, 5], "default": 5}],
       "number": 29,
       "tier": "P0",
       "name": "射飛鏢",
@@ -615,6 +633,7 @@
     },
     {
       "gameId": "031-radish-pull",
+      "options": [{"key": "radishes", "label": "每人蘿蔔數", "values": [2, 3, 4, 5], "default": 5}],
       "number": 31,
       "tier": "P0",
       "name": "拔蘿蔔",
@@ -635,6 +654,7 @@
     },
     {
       "gameId": "032-hot-potato",
+      "options": [{"key": "fusePercent", "label": "引信長度比例（％）", "values": [70, 85, 100, 120], "default": 100}],
       "number": 32,
       "tier": "P0",
       "name": "燙手山芋",
@@ -655,6 +675,7 @@
     },
     {
       "gameId": "033-dance-copy",
+      "options": [{"key": "comboAt", "label": "觸發加分所需連擊數", "values": [5, 8, 10, 15], "default": 10}],
       "number": 33,
       "tier": "P0",
       "name": "舞步模仿",
@@ -675,6 +696,7 @@
     },
     {
       "gameId": "034-conductor",
+      "options": [{"key": "comboAt", "label": "觸發加分所需連擊數", "values": [5, 8, 10, 15], "default": 10}],
       "number": 34,
       "tier": "P0",
       "name": "小小指揮家",
@@ -695,6 +717,7 @@
     },
     {
       "gameId": "035-hotdog-catch",
+      "options": [{"key":"wrongPenalty","label":"空拍扣分","values":[0,25,50,75],"default":50}],
       "number": 35,
       "tier": "P0",
       "name": "熱狗接接樂",
@@ -715,6 +738,7 @@
     },
     {
       "gameId": "036-sandwich-stack",
+      "options": [{"key":"wrongPenalty","label":"空拍扣分","values":[0,25,50,75],"default":50}],
       "number": 36,
       "tier": "P0",
       "name": "三明治疊疊",
@@ -735,6 +759,7 @@
     },
     {
       "gameId": "037-tilt-maze",
+      "options": [{"key":"finishBonus","label":"走出迷宮獎勵分數","values":[500,750,1000,1250],"default":1000}],
       "number": 37,
       "tier": "P1",
       "name": "傾斜迷宮",
@@ -755,6 +780,7 @@
     },
     {
       "gameId": "038-balance-tray",
+      "options": [{"key": "cupInterval", "label": "加杯間隔（秒）", "values": [5, 6, 8, 10], "default": 8}],
       "number": 38,
       "tier": "P1",
       "name": "平衡托盤",
@@ -775,6 +801,7 @@
     },
     {
       "gameId": "039-tilt-golf",
+      "options": [{"key": "holeSeconds", "label": "每洞限時（秒）", "values": [8, 10, 12, 14], "default": 14}],
       "number": 39,
       "tier": "P1",
       "name": "滾球高爾夫",
@@ -795,6 +822,7 @@
     },
     {
       "gameId": "040-flashlight-hunt",
+      "options": [{"key":"meteorPoints","label":"流星分數","values":[2,3,5],"default":3}],
       "number": 40,
       "tier": "P1",
       "name": "夜空手電筒",
@@ -815,6 +843,7 @@
     },
     {
       "gameId": "041-twist-sort",
+      "options": [{"key": "dropGapMs", "label": "物品落下間隔（毫秒）", "values": [150, 250, 350, 500], "default": 250}],
       "number": 41,
       "tier": "P1",
       "name": "旋轉分類",
@@ -877,6 +906,7 @@
     },
     {
       "gameId": "044-fruit-slice",
+      "options": [{"key":"bombPenalty","label":"切到炸彈扣分","values":[0,3,5,10],"default":5}],
       "number": 44,
       "tier": "P1",
       "name": "水果切切",
@@ -897,6 +927,7 @@
     },
     {
       "gameId": "045-jigsaw-rush",
+      "options": [{"key": "maxCorrect", "label": "打亂後最多預先放對的拼圖片數", "values": [0, 1, 2, 3, 4], "default": 2}],
       "number": 45,
       "tier": "P1",
       "name": "拼圖快手",
@@ -1001,6 +1032,7 @@
     },
     {
       "gameId": "050-flip-match",
+      "options": [{"key":"turnSeconds","label":"每次翻牌限時（秒）","values":[3,4,6,8],"default":6}],
       "number": 50,
       "tier": "P1",
       "name": "翻牌記憶",
@@ -1084,6 +1116,7 @@
     },
     {
       "gameId": "054-arrow-route",
+      "options": [{"key": "mazeSeconds", "label": "每個迷宮限時（秒）", "values": [8, 10, 12, 15], "default": 15}],
       "number": 54,
       "tier": "P1",
       "name": "迷宮指路",
@@ -1104,6 +1137,7 @@
     },
     {
       "gameId": "055-color-domination",
+      "options": [{"key": "starSeconds", "label": "星星保留時間（秒）", "values": [2, 3, 4, 6], "default": 4}],
       "number": 55,
       "tier": "P1",
       "name": "色塊佔地",
@@ -1124,6 +1158,7 @@
     },
     {
       "gameId": "056-slide-puzzle",
+      "options": [{"key": "scrambleMoves", "label": "打亂步數", "values": [10, 20, 30, 40, 60], "default": 40}],
       "number": 56,
       "tier": "P1",
       "name": "滑塊快拼",
@@ -1186,6 +1221,7 @@
     },
     {
       "gameId": "059-ice-push",
+      "options": [{"key":"dashCooldownMs","label":"衝刺冷卻（毫秒）","values":[1500,2000,2500,3000],"default":2500}],
       "number": 59,
       "tier": "P2",
       "name": "冰原推推樂",
@@ -1206,6 +1242,7 @@
     },
     {
       "gameId": "060-flag-grab",
+      "options": [{"key":"flagCount","label":"場上一般旗幟數","values":[2,4,6,8],"default":4}],
       "number": 60,
       "tier": "P2",
       "name": "搶旗大戰",
@@ -1226,6 +1263,7 @@
     },
     {
       "gameId": "061-rock-dodge",
+      "options": [{"key":"survivorBonus","label":"生還獎勵分數","values":[0,5,10,15],"default":10}],
       "number": 61,
       "tier": "P2",
       "name": "落石閃避",
@@ -1246,6 +1284,7 @@
     },
     {
       "gameId": "062-hot-floor",
+      "options": [{"key":"survivorBonus","label":"生還獎勵分數","values":[0,5,10,15],"default":10}],
       "number": 62,
       "tier": "P2",
       "name": "熱地板跳跳",
@@ -1266,6 +1305,7 @@
     },
     {
       "gameId": "063-falling-floor",
+      "options": [{"key":"survivorBonus","label":"生還獎勵分數","values":[0,5,10,15],"default":10}],
       "number": 63,
       "tier": "P2",
       "name": "消失的地板",
@@ -1286,6 +1326,7 @@
     },
     {
       "gameId": "064-spin-dodge",
+      "options": [{"key":"armSpeed","label":"首支旋轉臂起始速度（百分之一弧度／秒）","values":[65,85,105],"default":85}],
       "number": 64,
       "tier": "P2",
       "name": "旋轉臂閃避",
@@ -1306,6 +1347,7 @@
     },
     {
       "gameId": "065-block-squeeze",
+      "options": [{"key":"survivorBonus","label":"生還獎勵分數","values":[0,5,10,15],"default":10}],
       "number": 65,
       "tier": "P2",
       "name": "磚塊夾擊",
@@ -1326,6 +1368,7 @@
     },
     {
       "gameId": "066-sled-edge",
+      "options": [{"key":"rounds","label":"滑雪輪數","values":[1,2,3],"default":3}],
       "number": 66,
       "tier": "P2",
       "name": "雪橇衝崖",
@@ -1367,6 +1410,7 @@
     },
     {
       "gameId": "068-obstacle-run",
+      "options": [{"key":"perfectDodgePoints","label":"完美閃避分數","values":[20,25,30,40],"default":30}],
       "number": 68,
       "tier": "P2",
       "name": "障礙跑酷",
@@ -1387,6 +1431,7 @@
     },
     {
       "gameId": "069-mini-triathlon",
+      "options": [{"key": "finishBonusRate", "label": "完賽後每剩一秒的加分", "values": [0, 5, 10, 15], "default": 10}],
       "number": 69,
       "tier": "P2",
       "name": "迷你三項",
@@ -1407,6 +1452,7 @@
     },
     {
       "gameId": "070-burning-bridge",
+      "options": [{"key":"survivorBonus","label":"生還獎勵分數","values":[0,5,10,15],"default":10}],
       "number": 70,
       "tier": "P2",
       "name": "燃燒的橋",
@@ -1427,6 +1473,7 @@
     },
     {
       "gameId": "071-bumper-cars",
+      "options": [{"key":"knockoutPoints","label":"擊飛得分","values":[20,30,40,50],"default":40}],
       "number": 71,
       "tier": "P2",
       "name": "碰碰車",
@@ -1447,6 +1494,7 @@
     },
     {
       "gameId": "072-coin-rush",
+      "options": [{"key":"droppedCoins","label":"撞擊最多掉落金幣數","values":[0,1,2,3],"default":2}],
       "number": 72,
       "tier": "P2",
       "name": "金幣大搜刮",
@@ -1467,6 +1515,7 @@
     },
     {
       "gameId": "073-trampoline",
+      "options": [{"key": "crownPoints", "label": "皇冠分數", "values": [50, 60, 70, 90], "default": 70}],
       "number": 73,
       "tier": "P2",
       "name": "彈跳床",
@@ -1487,6 +1536,7 @@
     },
     {
       "gameId": "074-shuttle-dock",
+      "options": [{"key": "stages", "label": "接駁關數", "values": [1, 2, 3], "default": 3}],
       "number": 74,
       "tier": "P2",
       "name": "太空接駁",
@@ -1507,6 +1557,7 @@
     },
     {
       "gameId": "075-boulder-escape",
+      "options": [{"key":"survivorBonus","label":"生還獎勵分數","values":[0,5,10,15],"default":10}],
       "number": 75,
       "tier": "P2",
       "name": "滾石逃亡",
@@ -1527,6 +1578,7 @@
     },
     {
       "gameId": "076-ice-skate-coins",
+      "options": [{"key":"snowballPenalty","label":"撞雪球扣分","values":[0,3,5,10],"default":5}],
       "number": 76,
       "tier": "P2",
       "name": "溜冰撿幣",
@@ -1547,6 +1599,7 @@
     },
     {
       "gameId": "077-treasure-dive",
+      "options": [{"key":"oxygenPenalty","label":"氧氣歸零扣分","values":[0,10,20,30],"default":20}],
       "number": 77,
       "tier": "P2",
       "name": "寶藏潛水",
@@ -1567,6 +1620,7 @@
     },
     {
       "gameId": "078-treetop-treasure",
+      "options": [{"key":"maxJumps","label":"落地前最多跳躍次數","values":[1,2,3],"default":2}],
       "number": 78,
       "tier": "P2",
       "name": "樹頂尋寶",
@@ -1587,6 +1641,7 @@
     },
     {
       "gameId": "079-platform-peril",
+      "options": [{"key":"unstablePlatforms","label":"同時不穩定的平台上限","values":[2,3,4],"default":4}],
       "number": 79,
       "tier": "P2",
       "name": "平台危機",
@@ -1607,6 +1662,7 @@
     },
     {
       "gameId": "080-stomp-battle",
+      "options": [{"key":"stompPoints","label":"踩中對手基礎分數","values":[15,20,25,30],"default":25}],
       "number": 80,
       "tier": "P2",
       "name": "踩踩大戰",
@@ -1627,6 +1683,7 @@
     },
     {
       "gameId": "081-light-wave",
+      "options": [{"key":"waveCooldownMs","label":"光波冷卻（毫秒）","values":[650,850,1100,1500],"default":850}],
       "number": 81,
       "tier": "P2",
       "name": "光波對決",
@@ -1647,6 +1704,7 @@
     },
     {
       "gameId": "082-cold-front",
+      "options": [{"key":"blizzardSeconds","label":"暴風雪持續時間（秒）","values":[1,2,3],"default":2}],
       "number": 82,
       "tier": "P2",
       "name": "寒流來襲",
@@ -1688,6 +1746,7 @@
     },
     {
       "gameId": "084-team-tug",
+      "options": [{"key":"winBonus","label":"拔河勝隊獎勵分數","values":[0,25,50,75],"default":50}],
       "number": 84,
       "tier": "P3",
       "name": "團隊拔河",
@@ -1708,6 +1767,7 @@
     },
     {
       "gameId": "085-two-axis-taxi",
+      "options": [{"key":"fareGoal","label":"單車隊目標載客數","values":[3,4,6,8],"default":6}],
       "number": 85,
       "tier": "P3",
       "name": "雙軸計程車",
@@ -1728,6 +1788,7 @@
     },
     {
       "gameId": "086-defuse-team",
+      "options": [{"key": "bombs", "label": "待拆炸彈數", "values": [1, 2, 3], "default": 3}],
       "number": 86,
       "tier": "P3",
       "name": "拆彈小組",
@@ -1769,6 +1830,7 @@
     },
     {
       "gameId": "088-match-makers",
+      "options": [{"key": "pairCount", "label": "每張牌的配對數", "values": [4, 5, 6, 7, 8], "default": 6}],
       "number": 88,
       "tier": "P3",
       "name": "配對高手",
@@ -1810,6 +1872,7 @@
     },
     {
       "gameId": "090-turntable",
+      "options": [{"key":"starPoints","label":"星星分數","values":[1,2,3],"default":1}],
       "number": 90,
       "tier": "P3",
       "name": "旋轉盤收集",
@@ -1851,6 +1914,7 @@
     },
     {
       "gameId": "092-produce-pick",
+      "options": [{"key":"rotPenalty","label":"採收過量扣分","values":[0,1,2,3],"default":1}],
       "number": 92,
       "tier": "P3",
       "name": "果菜採收",
@@ -1871,6 +1935,7 @@
     },
     {
       "gameId": "093-sunset-standoff",
+      "options": [{"key":"keeperPoints","label":"守方滿阻擋基準分","values":[1,2,3],"default":2}],
       "number": 93,
       "tier": "P3",
       "name": "夕陽對決",
@@ -1891,6 +1956,7 @@
     },
     {
       "gameId": "094-cookie-cutter",
+      "options": [{"key": "keeperPoints", "label": "切刀手滿命中基準分", "values": [2, 3, 4], "default": 3}],
       "number": 94,
       "tier": "P3",
       "name": "餅乾切割",
@@ -1911,6 +1977,7 @@
     },
     {
       "gameId": "095-ufo-catch",
+      "options": [{"key":"beamCooldownMs","label":"光束冷卻（毫秒）","values":[1500,2000,2500,3000],"default":2500}],
       "number": 95,
       "tier": "P3",
       "name": "飛碟抓人",
@@ -1931,6 +1998,7 @@
     },
     {
       "gameId": "096-arch-rival",
+      "options": [{"key":"maxTurns","label":"輪替人次上限","values":[2,3,4],"default":4}],
       "number": 96,
       "tier": "P3",
       "name": "拱門平衡",
@@ -1951,6 +2019,7 @@
     },
     {
       "gameId": "097-on-off",
+      "options": [{"key":"keeperPoints","label":"開關手滿命中基準分","values":[2,3,4],"default":3}],
       "number": 97,
       "tier": "P3",
       "name": "開關陷阱",
@@ -2013,6 +2082,7 @@
     },
     {
       "gameId": "100-cage-catch",
+      "options": [{"key":"runnerSpeed","label":"逃跑者移動速度","values":[320,360,400,440],"default":400}],
       "number": 100,
       "tier": "P3",
       "name": "吊籠捕手",
@@ -2033,6 +2103,7 @@
     },
     {
       "gameId": "101-dragon-raid",
+      "options": [{"key":"weakPointSeconds","label":"弱點切換間隔（秒）","values":[6,8,10,12],"default":8}],
       "number": 101,
       "tier": "P3",
       "name": "巨龍討伐",
@@ -2053,6 +2124,7 @@
     },
     {
       "gameId": "102-stinger-stomp",
+      "options": [{"key":"victoryBonus","label":"擊倒魔王的獎勵分數","values":[100,150,200,250],"default":200}],
       "number": 102,
       "tier": "P3",
       "name": "赤龍踩踏",
@@ -2073,6 +2145,7 @@
     },
     {
       "gameId": "103-wrench-wreck",
+      "options": [{"key":"victoryBonus","label":"拆光零件的團隊獎勵","values":[0,100,200,300],"default":300}],
       "number": 103,
       "tier": "P3",
       "name": "扳手機器人",
@@ -2093,6 +2166,7 @@
     },
     {
       "gameId": "104-sumo-boss",
+      "options": [{"key":"outPenalty","label":"出圈扣分","values":[0,10,20,30],"default":20}],
       "number": 104,
       "tier": "P3",
       "name": "相撲魔王",
@@ -2113,6 +2187,7 @@
     },
     {
       "gameId": "105-castle-crash",
+      "options": [{"key":"fuseMs","label":"魔王炸彈引信（毫秒）","values":[5000,6500,7500,9000],"default":7500}],
       "number": 105,
       "tier": "P3",
       "name": "魔王城突擊",
@@ -2133,6 +2208,7 @@
     },
     {
       "gameId": "106-juice-works",
+      "options": [{"key":"orderSeconds","label":"每筆訂單限時（秒）","values":[6,9,12,15],"default":12}],
       "number": 106,
       "tier": "P3",
       "name": "果汁工廠",
@@ -2153,6 +2229,7 @@
     },
     {
       "gameId": "107-ball-volley",
+      "options": [{"key":"winPoints","label":"獲勝所需分數","values":[3,5,7,9],"default":7}],
       "number": 107,
       "tier": "P3",
       "name": "排球對打",
@@ -2173,6 +2250,7 @@
     },
     {
       "gameId": "108-bingo-cannon",
+      "options": [{"key":"linePoints","label":"賓果每條連線分數","values":[2,3,4,5],"default":3}],
       "number": 108,
       "tier": "P3",
       "name": "賓果砲台",
@@ -2193,6 +2271,7 @@
     },
     {
       "gameId": "109-triple-challenge",
+      "options": [{"key": "awardPercent", "label": "各關名次獎勵比例（％）", "values": [50, 75, 100, 125, 150], "default": 100}],
       "number": 109,
       "tier": "P3",
       "name": "三連冠挑戰",
@@ -2255,6 +2334,7 @@
     },
     {
       "gameId": "112-mountain-relay",
+      "options": [{"key":"maxSpeed","label":"接力最大速度","values":[16,18,20,22,24],"default":20}],
       "number": 112,
       "tier": "P3",
       "name": "山道接力賽",
@@ -2275,6 +2355,7 @@
     },
     {
       "gameId": "113-tower-smash",
+      "options": [{"key": "hitsPerSegment", "label": "每節積木需敲擊次數", "values": [3, 4, 5, 6, 7], "default": 5}],
       "number": 113,
       "tier": "P0",
       "name": "積木塔粉碎賽",
@@ -2295,6 +2376,7 @@
     },
     {
       "gameId": "114-returning-disc",
+      "options": [{"key": "headPoints", "label": "命中塔頂分數", "values": [2, 3, 4, 5], "default": 3}],
       "number": 114,
       "tier": "P0",
       "name": "迴旋飛鏢團",
@@ -2315,6 +2397,7 @@
     },
     {
       "gameId": "115-six-face-grill",
+      "options": [{"key":"cookMs","label":"每面加熱時間（毫秒）","values":[1000,1300,1650,2000],"default":1650}],
       "number": 115,
       "tier": "P0",
       "name": "六面煎煎樂",
@@ -2377,6 +2460,7 @@
     },
     {
       "gameId": "118-switch-survivor",
+      "options": [{"key": "turnSeconds", "label": "每次選擇限時（秒）", "values": [2, 3, 4, 5], "default": 4}],
       "number": 118,
       "tier": "P0",
       "name": "爆破開關生存賽",
@@ -2418,6 +2502,7 @@
     },
     {
       "gameId": "120-flag-signal",
+      "options": [{"key": "fakeFromRound", "label": "從第幾輪起可能出現假訊號", "values": [1, 2, 3, 4, 5], "default": 3}],
       "number": 120,
       "tier": "P0",
       "name": "雙旗反應挑戰",
@@ -2438,6 +2523,7 @@
     },
     {
       "gameId": "121-bomb-ring",
+      "options": [{"key": "rounds", "label": "炸彈攻防輪數", "values": [2, 3, 4, 5], "default": 5}],
       "number": 121,
       "tier": "P0",
       "name": "團隊炸彈攻防",
@@ -2479,6 +2565,7 @@
     },
     {
       "gameId": "123-baseball-derby",
+      "options": [{"key": "balls", "label": "投球數", "values": [10, 15, 20, 25, 30], "default": 30}],
       "number": 123,
       "tier": "P0",
       "name": "棒球打擊王",
@@ -2499,6 +2586,7 @@
     },
     {
       "gameId": "124-popcorn-catch",
+      "options": [{"key":"stunMs","label":"落石擊中暈眩（毫秒）","values":[500,750,1000,1250],"default":1000}],
       "number": 124,
       "tier": "P0",
       "name": "爆米花搶接大戰",
@@ -2519,6 +2607,7 @@
     },
     {
       "gameId": "125-bumper-balls",
+      "options": [{"key":"maxSpeed","label":"碰撞球最高速度（十分之一單位／秒）","values":[60,66,72,80],"default":72}],
       "number": 125,
       "tier": "P0",
       "name": "碰碰球淘汰賽",
@@ -2539,6 +2628,7 @@
     },
     {
       "gameId": "126-penguin-parade",
+      "options": [{"key": "waveIntervalPercent", "label": "企鵝波次間隔比例（％）", "values": [80, 90, 100, 120], "default": 100}],
       "number": 126,
       "tier": "P0",
       "name": "企鵝大推擠",
@@ -2559,6 +2649,7 @@
     },
     {
       "gameId": "127-book-escape",
+      "options": [{"key": "restMs", "label": "巨書落地後間隔（毫秒）", "values": [500, 750, 1000, 1250], "default": 750}],
       "number": 127,
       "tier": "P0",
       "name": "巨書躲躲樂",
@@ -2600,6 +2691,7 @@
     },
     {
       "gameId": "129-snowball-arena",
+      "options": [{"key":"buildPresses","label":"製作雪球按鍵次數","values":[3,4,5,6],"default":5}],
       "number": 129,
       "tier": "P0",
       "name": "雪球攻防淘汰賽",
@@ -2641,6 +2733,7 @@
     },
     {
       "gameId": "131-leaf-climb",
+      "options": [{"key":"jumpMs","label":"成功跳躍耗時（毫秒）","values":[300,380,460,550],"default":380}],
       "number": 131,
       "tier": "P0",
       "name": "藤蔓登高賽",
@@ -2661,6 +2754,7 @@
     },
     {
       "gameId": "132-pattern-islands",
+      "options": [{"key":"sinkMs","label":"浮島下沉前等待（毫秒）","values":[650,800,950,1100],"default":950}],
       "number": 132,
       "tier": "P0",
       "name": "彩島求生賽",
@@ -2681,6 +2775,7 @@
     },
     {
       "gameId": "133-orchard-hive",
+      "options": [{"key": "turnMs", "label": "取果思考限時（毫秒）", "values": [2000, 2800, 3600, 4400], "default": 2800}],
       "number": 133,
       "tier": "P0",
       "name": "果園蜂巢陷阱",
@@ -2701,6 +2796,7 @@
     },
     {
       "gameId": "134-balloon-buggies",
+      "options": [{"key": "collisionMs", "label": "碰撞暈眩（毫秒）", "values": [200, 350, 500, 650], "default": 350}],
       "number": 134,
       "name": "氣球碰碰車",
       "category": "玩家攻防、碰撞與追捕",
@@ -2721,6 +2817,7 @@
     },
     {
       "gameId": "135-dizzy-notes",
+      "options": [{"key":"jumpMs","label":"跳躍停留（毫秒）","values":[500,680,800,950],"default":680}],
       "number": 135,
       "name": "暈眩音符大亂鬥",
       "category": "收集、搶奪與搬運",
@@ -2741,6 +2838,7 @@
     },
     {
       "gameId": "136-sleepy-guard",
+      "options": [{"key":"hideMs","label":"放手轉入躲藏的時間（毫秒）","values":[250,420,550,700],"default":420}],
       "number": 136,
       "name": "偷偷逃出警衛室",
       "category": "生存與障礙閃避",
@@ -2761,6 +2859,7 @@
     },
     {
       "gameId": "137-spinner-blasters",
+      "options": [{"key":"reloadMs","label":"砲台裝填時間（毫秒）","values":[1000,1500,2000],"default":1500}],
       "number": 137,
       "name": "旋轉砲台大亂鬥",
       "category": "玩家攻防、碰撞與追捕",
@@ -2781,6 +2880,7 @@
     },
     {
       "gameId": "138-mail-mayhem",
+      "options": [{"key": "mailIntervalPercent", "label": "信件出現間隔比例（％）", "values": [80, 90, 100, 120], "default": 100}],
       "number": 138,
       "name": "郵差搶信大作戰",
       "category": "收集、搶奪與搬運",
@@ -2822,6 +2922,7 @@
     },
     {
       "gameId": "140-tilting-island",
+      "options": [{"key": "ballIntervalPercent", "label": "砲彈出現間隔比例（％）", "values": [80, 90, 100, 120], "default": 100}],
       "number": 140,
       "name": "浮島砲彈求生",
       "category": "生存與障礙閃避",
@@ -2842,6 +2943,7 @@
     },
     {
       "gameId": "141-burrow-revenge",
+      "options": [{"key": "stunMs", "label": "中槌暈眩（毫秒）", "values": [800, 1000, 1300, 1600], "default": 1300}],
       "number": 141,
       "name": "地洞反擊戰",
       "category": "反應與時機",
@@ -2862,6 +2964,7 @@
     },
     {
       "gameId": "142-rain-garden",
+      "options": [{"key": "cloudIntervalMs", "label": "雨雲出現間隔（毫秒）", "values": [1500, 2000, 2500, 3000], "default": 2500}],
       "number": 142,
       "name": "追雨雲種花大賽",
       "category": "收集、搶奪與搬運",
@@ -2924,6 +3027,7 @@
     },
     {
       "gameId": "145-berry-bakery",
+      "options": [{"key": "mistakeMs", "label": "拿錯食材暈眩（毫秒）", "values": [300, 550, 750, 1000], "default": 550}],
       "number": 145,
       "name": "草莓蛋糕工廠",
       "category": "協作分工與任務",
@@ -2944,6 +3048,7 @@
     },
     {
       "gameId": "146-windup-flight",
+      "options": [{"key": "windupSeconds", "label": "發條蓄力秒數", "values": [6, 8, 10, 12], "default": 10}],
       "number": 146,
       "name": "發條飛行競賽",
       "category": "連打、蓄力與力量控制",
@@ -2964,6 +3069,7 @@
     },
     {
       "gameId": "147-shelf-memory",
+      "options": [{"key": "memorySeconds", "label": "出題記憶時間（秒）", "values": [3, 4, 6, 8], "default": 6}],
       "number": 147,
       "name": "玩具歸位記憶賽",
       "category": "觀察、記憶與問答",
@@ -2984,6 +3090,7 @@
     },
     {
       "gameId": "148-door-manor",
+      "options": [{"key": "floors", "label": "逃生樓層數", "values": [2, 3, 4], "default": 4}],
       "number": 148,
       "name": "鬼屋迷門逃生",
       "category": "解謎、策略與心理戰",
@@ -3025,6 +3132,7 @@
     },
     {
       "gameId": "150-rocking-race",
+      "options": [{"key": "topSpeed", "label": "木馬最高速度", "values": [8, 9, 11, 13], "default": 11}],
       "number": 150,
       "name": "木馬耐力競速",
       "category": "競速與闖關",
@@ -3045,6 +3153,7 @@
     },
     {
       "gameId": "151-snow-spin",
+      "options": [{"key": "jumps", "label": "跳台挑戰次數", "values": [1, 2, 3], "default": 3}],
       "number": 151,
       "name": "滑雪空中旋轉王",
       "category": "反應與時機",
@@ -3065,6 +3174,7 @@
     },
     {
       "gameId": "152-xray-boxes",
+      "options": [{"key":"boxIntervalMs","label":"換箱間隔（毫秒）","values":[1000,1250,1500,1750],"default":1500}],
       "number": 152,
       "name": "X 光開箱淘金",
       "category": "觀察、記憶與問答",
@@ -3085,6 +3195,7 @@
     },
     {
       "gameId": "153-pizza-feast",
+      "options": [{"key": "biteMs", "label": "同隊咬食冷卻（毫秒）", "values": [80, 120, 160, 200], "default": 120}],
       "number": 153,
       "name": "巨型披薩吃吃樂",
       "category": "連打、蓄力與力量控制",
@@ -3105,6 +3216,7 @@
     },
     {
       "gameId": "154-island-chip",
+      "options": [{"key": "aimSeconds", "label": "擊球準備時間（秒）", "values": [6, 8, 10, 12], "default": 12}],
       "number": 154,
       "name": "島嶼短桿高爾夫",
       "category": "運動與球類",
@@ -3125,6 +3237,7 @@
     },
     {
       "gameId": "155-bomb-conveyor",
+      "options": [{"key": "stunMs", "label": "受爆炸暈眩（毫秒）", "values": [750, 1000, 1150, 1450], "default": 1150}],
       "number": 155,
       "name": "炸彈輸送帶攻防",
       "category": "玩家攻防、碰撞與追捕",
@@ -3146,6 +3259,7 @@
     {
       "number": 156,
       "gameId": "156-treasure-cast",
+      "options": [{"key": "reelPresses", "label": "收繩按鍵次數", "values": [3, 4, 5, 6, 7], "default": 5}],
       "name": "海上拋繩淘寶",
       "controllerType": "joystick",
       "duration": 60,
@@ -3166,6 +3280,7 @@
     {
       "number": 157,
       "gameId": "157-face-match",
+      "options": [{"key": "featureSpeedPercent", "label": "五官移動速度比例（％）", "values": [70, 85, 100, 120], "default": 100}],
       "name": "搞怪表情複製賽",
       "controllerType": "joystick",
       "duration": 30,
@@ -3186,6 +3301,7 @@
     {
       "number": 158,
       "gameId": "158-canyon-paths",
+      "options": [{"key": "recoveryMs", "label": "墜落後恢復時間（毫秒）", "values": [500, 700, 900, 1100], "default": 900}],
       "name": "峽谷窄橋競走",
       "controllerType": "joystick",
       "duration": 60,
@@ -3206,6 +3322,7 @@
     {
       "number": 159,
       "gameId": "159-night-dragon",
+      "options": [{"key": "warningMs", "label": "火龍攻擊預警（毫秒）", "values": [500, 700, 900, 1100], "default": 700}],
       "name": "暗夜火龍求生",
       "controllerType": "joystick",
       "duration": 30,
@@ -3226,6 +3343,7 @@
     {
       "number": 160,
       "gameId": "160-vine-swing",
+      "options": [{"key": "recoveryMs", "label": "跳躍失敗恢復時間（毫秒）", "values": [400, 600, 800, 1000], "default": 800}],
       "name": "叢林藤蔓飛躍",
       "controllerType": "single-button",
       "duration": 45,
@@ -3246,6 +3364,7 @@
     {
       "number": 161,
       "gameId": "161-rotating-bridges",
+      "options": [{"key": "speedPercent", "label": "橋面旋轉速度比例（％）", "values": [70, 85, 100, 120], "default": 100}],
       "name": "旋轉橋迷陣",
       "controllerType": "joystick",
       "duration": 45,
@@ -3287,6 +3406,7 @@
     {
       "number": 163,
       "gameId": "163-asteroid-float",
+      "options": [{"key": "recoveryMs", "label": "撞隕石暈眩（毫秒）", "values": [500, 750, 1000, 1250], "default": 750}],
       "name": "太空隕石漂流",
       "controllerType": "joystick",
       "duration": 45,
@@ -3307,6 +3427,7 @@
     {
       "number": 164,
       "gameId": "164-cherry-relay",
+      "options": [{"key": "handoffMs", "label": "櫻桃交接期限（毫秒）", "values": [1600, 1900, 2250, 2600, 3000], "default": 2250}],
       "name": "盪繩櫻桃接力",
       "controllerType": "single-button",
       "duration": 30,
@@ -3327,6 +3448,7 @@
     {
       "number": 165,
       "gameId": "165-raft-treasure",
+      "options": [{"key": "coinIntervalMs", "label": "落水金幣袋出現間隔（毫秒）", "values": [480, 640, 800, 1000], "default": 640}],
       "name": "雙槳木筏淘金",
       "controllerType": "joystick",
       "duration": 30,
@@ -3347,6 +3469,7 @@
     {
       "number": 166,
       "gameId": "166-mushroom-mayhem",
+      "options": [{"key": "powerSeconds", "label": "巨大化持續秒數", "values": [4, 5, 6, 8], "default": 6}],
       "name": "巨化方塊追逐戰",
       "controllerType": "joystick",
       "duration": 60,
@@ -3367,6 +3490,7 @@
     {
       "number": 167,
       "gameId": "167-speed-hockey",
+      "options": [{"key": "winGoals", "label": "獲勝進球數", "values": [2, 3, 4, 5], "default": 3}],
       "name": "極速氣墊球團戰",
       "controllerType": "joystick",
       "duration": 60,
@@ -3408,6 +3532,7 @@
     {
       "number": 169,
       "gameId": "169-cube-chase",
+      "options": [{"key": "soloStepMs", "label": "小方塊移動間隔（毫秒）", "values": [140, 190, 240, 290], "default": 190}],
       "name": "巨方塊圍捕戰",
       "controllerType": "joystick",
       "duration": 30,
@@ -3428,6 +3553,7 @@
     {
       "number": 170,
       "gameId": "170-wave-boat",
+      "options": [{"key": "crewJumpMs", "label": "逃生方跳躍時間（毫秒）", "values": [450, 580, 700, 850], "default": 580}],
       "name": "浪潮跳躍攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -3448,6 +3574,7 @@
     {
       "number": 171,
       "gameId": "171-hill-boulders",
+      "options": [{"key": "launchMs", "label": "滾石投放間隔（毫秒）", "values": [450, 650, 850, 1050], "default": 650}],
       "name": "山坡滾石攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -3468,6 +3595,7 @@
     {
       "number": 172,
       "gameId": "172-wing-pilots",
+      "options": [{"key": "finishDistance", "label": "飛行終點距離（公尺）", "values": [70, 85, 100], "default": 100}],
       "name": "雙翼飛行接力賽",
       "controllerType": "joystick",
       "duration": 60,
@@ -3488,6 +3616,7 @@
     {
       "number": 173,
       "gameId": "173-belt-bounty",
+      "options": [{"key": "spawnMs", "label": "物品出現間隔（毫秒）", "values": [500, 680, 850, 1000], "default": 680}],
       "name": "雙層輸送帶淘金",
       "controllerType": "joystick",
       "duration": 30,
@@ -3508,6 +3637,7 @@
     {
       "number": 174,
       "gameId": "174-paint-robots",
+      "options": [{"key": "targetsCount", "label": "彩彈目標數", "values": [7, 9, 11, 13], "default": 11}],
       "name": "彩彈機器人爭奪戰",
       "controllerType": "joystick",
       "duration": 30,
@@ -3528,6 +3658,7 @@
     {
       "number": 175,
       "gameId": "175-sky-catapult",
+      "options": [{"key": "launches", "label": "每隊彈射次數", "values": [2, 3, 4, 5], "default": 4}],
       "name": "雲端蹺蹺板淘金",
       "controllerType": "joystick",
       "duration": 60,
@@ -3548,6 +3679,7 @@
     {
       "number": 176,
       "gameId": "176-barrel-rally",
+      "options": [{"key": "finishDistance", "label": "終點距離（公尺）", "values": [30, 45, 60], "default": 60}],
       "name": "滾桶草地競速",
       "controllerType": "joystick",
       "duration": 40,
@@ -3568,6 +3700,7 @@
     {
       "number": 177,
       "gameId": "177-magnet-haul",
+      "options": [{"key": "grabMs", "label": "磁鐵吸取冷卻（毫秒）", "values": [150, 200, 300, 400], "default": 200}],
       "name": "磁力飛船搬運賽",
       "controllerType": "joystick",
       "duration": 30,
@@ -3588,6 +3721,7 @@
     {
       "number": 178,
       "gameId": "178-pancake-pile",
+      "options": [{"key": "plateExtra", "label": "開局額外鬆餅堆數", "values": [1, 2, 3, 4], "default": 3}],
       "name": "鬆餅疊疊搶食",
       "controllerType": "joystick",
       "duration": 35,
@@ -3608,6 +3742,7 @@
     {
       "number": 179,
       "gameId": "179-nesting-shuffle",
+      "options": [{"key": "swapCount", "label": "套娃交換次數", "values": [5, 8, 10, 12], "default": 12}],
       "name": "套娃追蹤王",
       "controllerType": "joystick",
       "duration": 25,
@@ -3628,6 +3763,7 @@
     {
       "number": 180,
       "gameId": "180-grid-charge",
+      "options": [{"key": "waveMs", "label": "衝鋒波次間隔（毫秒）", "values": [1800, 2100, 2400, 2800], "default": 2400}],
       "name": "球場衝鋒閃避",
       "controllerType": "joystick",
       "duration": 30,
@@ -3648,6 +3784,7 @@
     {
       "number": 181,
       "gameId": "181-fountain-duel",
+      "options": [{"key": "ammoCapacity", "label": "水槍每次補給發數", "values": [3, 5, 7], "default": 5}],
       "name": "噴泉水槍擂台",
       "controllerType": "joystick",
       "duration": 30,
@@ -3668,6 +3805,7 @@
     {
       "number": 182,
       "gameId": "182-heart-compass",
+      "options": [{"key": "rounds", "label": "方向題數", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "default": 10}],
       "name": "愛心方向反應賽",
       "controllerType": "joystick",
       "duration": 35,
@@ -3688,6 +3826,7 @@
     {
       "number": 183,
       "gameId": "183-fish-feeder",
+      "options": [{"key": "throwMs", "label": "投球冷卻（毫秒）", "values": [250, 350, 450, 600], "default": 350}],
       "name": "機械魚投球秀",
       "controllerType": "joystick",
       "duration": 30,
@@ -3708,6 +3847,7 @@
     {
       "number": 184,
       "gameId": "184-land-grab",
+      "options": [{"key": "rounds", "label": "地塊爭奪輪數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "name": "地塊大小搶先選",
       "controllerType": "joystick",
       "duration": 50,
@@ -3749,6 +3889,7 @@
     {
       "number": 186,
       "gameId": "186-ripple-fishing",
+      "options": [{"key": "fishPerPlayer", "label": "每位玩家增加的魚量", "values": [2, 3, 4, 5], "default": 3}],
       "name": "深海探波釣魚",
       "controllerType": "joystick",
       "duration": 45,
@@ -3769,6 +3910,7 @@
     {
       "number": 187,
       "gameId": "187-pulse-match",
+      "options": [{"key": "rounds", "label": "辨識輪數", "values": [1, 2, 3], "default": 3}],
       "name": "聲波辨識王",
       "controllerType": "multi-button",
       "duration": 30,
@@ -3810,6 +3952,7 @@
     {
       "number": 189,
       "gameId": "189-coin-roulette",
+      "options": [{"key": "landingLockMs", "label": "重踏後恢復時間（毫秒）", "values": [250, 350, 450, 600], "default": 450}],
       "name": "金幣輪盤重踏",
       "controllerType": "single-button",
       "duration": 20,
@@ -3830,6 +3973,7 @@
     {
       "number": 190,
       "gameId": "190-crab-hammers",
+      "options": [{"key": "windupMs", "label": "機械蟹落槌預警（毫秒）", "values": [450, 550, 700, 850], "default": 550}],
       "name": "雙槌機械蟹攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -3850,6 +3994,7 @@
     {
       "number": 191,
       "gameId": "191-vacuum-hoses",
+      "options": [{"key": "dustStart", "label": "基礎灰塵數", "values": [24, 36, 48, 60], "default": 48}],
       "name": "吸塵聯合作戰",
       "controllerType": "joystick",
       "duration": 30,
@@ -3870,6 +4015,7 @@
     {
       "number": 192,
       "gameId": "192-drone-parcels",
+      "options": [{"key": "extraParcels", "label": "基礎包裹數", "values": [12, 18, 24, 30], "default": 24}],
       "name": "空地包裹爭奪",
       "controllerType": "joystick",
       "duration": 40,
@@ -3890,6 +4036,7 @@
     {
       "number": 193,
       "gameId": "193-cannon-towers",
+      "options": [{"key": "cannonCooldownMs", "label": "大砲冷卻（毫秒）", "values": [1000, 1400, 1800, 2200], "default": 1400}],
       "name": "雙塔砲擊競速",
       "controllerType": "joystick",
       "duration": 35,
@@ -3910,6 +4057,7 @@
     {
       "number": 194,
       "gameId": "194-glow-ring",
+      "options": [{"key": "goal", "label": "獲勝命中數", "values": [10, 15, 20, 25], "default": 20}],
       "name": "光球拳擊擂台",
       "controllerType": "joystick",
       "duration": 35,
@@ -3930,6 +4078,7 @@
     {
       "number": 195,
       "gameId": "195-bomb-racket",
+      "options": [{"key": "respawnMs", "label": "羽球重生間隔（毫秒）", "values": [450, 650, 850, 1050], "default": 650}],
       "name": "空降彈羽球攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -3950,6 +4099,7 @@
     {
       "number": 196,
       "gameId": "196-tilt-reveal",
+      "options": [{"key": "jumpCooldownMs", "label": "跳躍冷卻（毫秒）", "values": [600, 800, 1000, 1200], "default": 800}],
       "name": "斜板翻圖競速",
       "controllerType": "joystick",
       "duration": 30,
@@ -3970,6 +4120,7 @@
     {
       "number": 197,
       "gameId": "197-tank-crossfire",
+      "options": [{"key": "startingHealth", "label": "坦克生命值", "values": [1, 2, 3, 4], "default": 2}],
       "name": "機甲坦克交鋒",
       "controllerType": "joystick",
       "duration": 60,
@@ -3990,6 +4141,7 @@
     {
       "number": 198,
       "gameId": "198-countdown-deck",
+      "options": [{"key": "tickIntervalPercent", "label": "陷落間隔比例（％）", "values": [80, 90, 100, 120], "default": 100}],
       "name": "倒數陷落擂台",
       "controllerType": "joystick",
       "duration": 30,
@@ -4010,6 +4162,7 @@
     {
       "number": 199,
       "gameId": "199-panel-archery",
+      "options": [{"key": "archerMoveSpeed", "label": "射手速度（百分之一單位／秒）", "values": [450, 550, 650], "default": 550}],
       "name": "移動靶牌攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -4030,6 +4183,7 @@
     {
       "number": 200,
       "gameId": "200-sand-vortex",
+      "options": [{"key": "coinStart", "label": "基礎金幣數", "values": [15, 20, 30, 40], "default": 30}],
       "name": "流沙漩渦淘金",
       "controllerType": "joystick",
       "duration": 30,
@@ -4050,6 +4204,7 @@
     {
       "number": 201,
       "gameId": "201-searchlight-pool",
+      "options": [{"key": "diveMs", "label": "泳者潛水時間（毫秒）", "values": [1500, 1800, 2200, 2500], "default": 2200}],
       "name": "深夜探照燈追捕",
       "controllerType": "joystick",
       "duration": 30,
@@ -4070,6 +4225,7 @@
     {
       "number": 202,
       "gameId": "202-goal-barrage",
+      "options": [{"key": "goalPercent", "label": "進球目標比例（％）", "values": [70, 85, 100, 120], "default": 100}],
       "name": "守門員極限攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -4090,6 +4246,7 @@
     {
       "number": 203,
       "gameId": "203-pogo-carousel",
+      "options": [{"key": "bounceMs", "label": "自動跳躍間隔（毫秒）", "values": [700, 900, 1100, 1300], "default": 900}],
       "name": "旋盤彈跳避洞",
       "controllerType": "joystick",
       "duration": 30,
@@ -4110,6 +4267,7 @@
     {
       "number": 204,
       "gameId": "204-orbit-five",
+      "options": [{"key": "matchSize", "label": "消除需連成的球數", "values": [3, 4, 5, 6], "default": 5}],
       "name": "旋環五色連珠",
       "controllerType": "joystick",
       "duration": 45,
@@ -4130,6 +4288,7 @@
     {
       "number": 205,
       "gameId": "205-rising-star-blocks",
+      "options": [{"key": "riseSeconds", "label": "方塊升一層間隔（秒）", "values": [3, 4, 5, 6], "default": 4}],
       "name": "升層星塊消除",
       "controllerType": "joystick",
       "duration": 60,
@@ -4150,6 +4309,7 @@
     {
       "number": 206,
       "gameId": "206-storm-skate",
+      "options": [{"key": "finishDistance", "label": "脫逃目標距離（公尺）", "values": [60, 80, 100, 120], "default": 100}],
       "name": "暴雨滑板追逐",
       "controllerType": "joystick",
       "duration": 45,
@@ -4170,6 +4330,7 @@
     {
       "number": 207,
       "gameId": "207-secret-glance",
+      "options": [{"key": "rounds", "label": "猜拳輪數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "name": "五向心理猜拳",
       "controllerType": "joystick",
       "duration": 25,
@@ -4190,6 +4351,7 @@
     {
       "number": 208,
       "gameId": "208-coconut-barrel",
+      "options": [{"key": "warningMs", "label": "果實下落預警（毫秒）", "values": [500, 700, 900, 1100], "default": 700}],
       "name": "椰林木桶逃生",
       "controllerType": "joystick",
       "duration": 30,
@@ -4210,6 +4372,7 @@
     {
       "number": 209,
       "gameId": "209-snow-tube-chase",
+      "options": [{"key": "finishDistance", "label": "逃生終點距離（公尺）", "values": [80, 100, 120], "default": 120}],
       "name": "雪道刺輪追逃",
       "controllerType": "joystick",
       "duration": 35,
@@ -4230,6 +4393,7 @@
     {
       "number": 210,
       "gameId": "210-touchdown-rush",
+      "options": [{"key": "boostCount", "label": "持球手衝刺次數", "values": [1, 2, 3, 4], "default": 3}],
       "name": "達陣衝鋒攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -4250,6 +4414,7 @@
     {
       "number": 211,
       "gameId": "211-spike-shelter",
+      "options": [{"key": "telegraphMs", "label": "刺柱伸出預警（毫秒）", "values": [400, 550, 700, 850], "default": 550}],
       "name": "四向機關避難",
       "controllerType": "joystick",
       "duration": 20,
@@ -4270,6 +4435,7 @@
     {
       "number": 212,
       "gameId": "212-sync-dungeon",
+      "options": [{"key": "syncMs", "label": "同步踏步容許時間（毫秒）", "values": [400, 550, 700, 850], "default": 550}],
       "name": "熔岩同步踏步",
       "controllerType": "joystick",
       "duration": 45,
@@ -4290,6 +4456,7 @@
     {
       "number": 213,
       "gameId": "213-crayon-rescue",
+      "options": [{"key": "goal", "label": "獲勝救援次數", "values": [2, 3, 4, 5], "default": 5}],
       "name": "雙筆圈圈救援",
       "controllerType": "joystick",
       "duration": 30,
@@ -4310,6 +4477,7 @@
     {
       "number": 214,
       "gameId": "214-clockwork-duos",
+      "options": [{"key": "pumpGoal", "label": "最後階段所需泵氣次數", "values": [6, 9, 12, 15], "default": 12}],
       "name": "機關地城雙隊闖關",
       "controllerType": "joystick",
       "duration": 60,
@@ -4330,6 +4498,7 @@
     {
       "number": 215,
       "gameId": "215-ricochet-soccer",
+      "options": [{"key": "targetCount", "label": "每側球靶數", "values": [3, 5, 7], "default": 7}],
       "name": "反彈球靶足球",
       "controllerType": "joystick",
       "duration": 60,
@@ -4350,6 +4519,7 @@
     {
       "number": 216,
       "gameId": "216-lens-focus",
+      "options": [{"key": "lockMs", "label": "對焦保持時間（毫秒）", "values": [250, 400, 550, 700], "default": 400}],
       "name": "鏡頭對焦競速",
       "controllerType": "joystick",
       "duration": 30,
@@ -4412,6 +4582,7 @@
     {
       "number": 219,
       "gameId": "219-ice-sculpture",
+      "options": [{"key": "stockPerPlayer", "label": "每人冰料份數", "values": [10, 15, 20, 25], "default": 20}],
       "name": "刨冰高塔接力",
       "controllerType": "joystick",
       "duration": 30,
@@ -4453,6 +4624,7 @@
     {
       "number": 221,
       "gameId": "221-acorn-crates",
+      "options": [{"key": "crateLimit", "label": "每隊交箱上限", "values": [3, 4, 5, 6], "default": 5}],
       "name": "橡果箱秤重競賽",
       "controllerType": "joystick",
       "duration": 60,
@@ -4473,6 +4645,7 @@
     {
       "number": 222,
       "gameId": "222-cube-couplers",
+      "options": [{"key": "goal", "label": "獲勝拼合次數", "values": [1, 2, 3, 4], "default": 3}],
       "name": "雙人立方體拼合",
       "controllerType": "joystick",
       "duration": 45,
@@ -4493,6 +4666,7 @@
     {
       "number": 223,
       "gameId": "223-fruit-brackets",
+      "options": [{"key": "winPoints", "label": "獲勝所需配對分數", "values": [1, 2, 3, 4, 5], "default": 3}],
       "name": "水果框選默契賽",
       "controllerType": "joystick",
       "duration": 45,
@@ -4513,6 +4687,7 @@
     {
       "number": 224,
       "gameId": "224-ball-sorting-line",
+      "options": [{"key": "spawnMs", "label": "新球出現間隔（毫秒）", "values": [500, 720, 900, 1100], "default": 720}],
       "name": "球類傳遞分類線",
       "controllerType": "joystick",
       "duration": 30,
@@ -4533,6 +4708,7 @@
     {
       "number": 225,
       "gameId": "225-fence-racket",
+      "options": [{"key": "warningMs", "label": "落彈預警（毫秒）", "values": [450, 650, 850, 1050], "default": 650}],
       "name": "網牆落彈攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -4553,6 +4729,7 @@
     {
       "number": 226,
       "gameId": "226-pole-grip",
+      "options": [{"key": "goal", "label": "登頂所需步數", "values": [10, 15, 20, 25], "default": 20}],
       "name": "攀桿握放競速",
       "controllerType": "joystick",
       "duration": 30,
@@ -4573,6 +4750,7 @@
     {
       "number": 227,
       "gameId": "227-rainbow-pump",
+      "options": [{"key": "goal", "label": "盛開所需正確澆水次數", "values": [9, 12, 15, 18], "default": 18}],
       "name": "彩虹水柱養花",
       "controllerType": "joystick",
       "duration": 35,
@@ -4593,6 +4771,7 @@
     {
       "number": 228,
       "gameId": "228-tunnel-gliders",
+      "options": [{"key": "startingHealth", "label": "飛翼生命值", "values": [2, 3, 4, 5], "default": 3}],
       "name": "隧道飛翼生存",
       "controllerType": "joystick",
       "duration": 30,
@@ -4613,6 +4792,7 @@
     {
       "number": 229,
       "gameId": "229-slippery-crossing",
+      "options": [{"key": "stunMs", "label": "踩果皮暈眩（毫秒）", "values": [500, 750, 1000, 1250], "default": 1000}],
       "name": "果皮岔路競走",
       "controllerType": "joystick",
       "duration": 35,
@@ -4633,6 +4813,7 @@
     {
       "number": 230,
       "gameId": "230-clockwork-bull",
+      "options": [{"key": "aimMs", "label": "衝鋒前瞄準時間（毫秒）", "values": [900, 1200, 1400, 1600], "default": 1200}],
       "name": "發條機獸鬥牛",
       "controllerType": "joystick",
       "duration": 30,
@@ -4653,6 +4834,7 @@
     {
       "number": 231,
       "gameId": "231-cream-pie-duel",
+      "options": [{"key": "ammoCapacity", "label": "每次補給飛派數", "values": [1, 2, 3, 4], "default": 2}],
       "name": "奶油飛派攻防",
       "controllerType": "joystick",
       "duration": 30,
@@ -4673,6 +4855,7 @@
     {
       "number": 232,
       "gameId": "232-crest-rendezvous",
+      "options": [{"key": "stunMs", "label": "碰到電球暈眩（毫秒）", "values": [450, 650, 800, 1000], "default": 800}],
       "name": "雙半徽章接合賽",
       "controllerType": "joystick",
       "duration": 60,
@@ -4693,6 +4876,7 @@
     {
       "number": 233,
       "gameId": "233-river-net-sync",
+      "options": [{"key": "fishIntervalMs", "label": "魚群出現間隔（毫秒）", "values": [220, 280, 360, 450], "default": 280}],
       "name": "河川同步抬網",
       "controllerType": "joystick",
       "duration": 30,
@@ -4713,6 +4897,7 @@
     {
       "number": 234,
       "gameId": "234-shuffle-suits",
+      "options": [{"key": "requiredResults", "label": "勝敗所需輪數", "values": [2, 3, 4], "default": 4}],
       "name": "花色換位記憶",
       "controllerType": "joystick",
       "duration": 70,
@@ -4733,6 +4918,7 @@
     {
       "number": 235,
       "gameId": "235-candle-catacombs",
+      "options": [{"key": "candleCount", "label": "蠟燭數", "values": [18, 24, 30], "default": 30}],
       "name": "古堡燭火救援",
       "controllerType": "joystick",
       "duration": 30,
@@ -4753,6 +4939,7 @@
     {
       "number": 236,
       "gameId": "236-kitchen-orders",
+      "options": [{"key": "cartStunMs", "label": "碰服務車暈眩時間（毫秒）", "values": [350, 500, 650, 800], "default": 650}],
       "name": "餐廳食材接單",
       "controllerType": "joystick",
       "duration": 60,
@@ -4773,6 +4960,7 @@
     {
       "number": 237,
       "gameId": "237-string-pattern",
+      "options": [{"key": "goal", "label": "獲勝造型次數", "values": [1, 2, 3, 4], "default": 3}],
       "name": "雙端繩索造型",
       "controllerType": "joystick",
       "duration": 75,
@@ -4793,6 +4981,7 @@
     {
       "number": 238,
       "gameId": "238-caboose-clash",
+      "options": [{"key": "startingHealth", "label": "列車尾節生命值", "values": [2, 3, 4, 5], "default": 3}],
       "name": "列車尾節攻防",
       "controllerType": "joystick",
       "duration": 60,
@@ -4813,6 +5002,7 @@
     {
       "number": 239,
       "gameId": "239-balloon-guard",
+      "options": [{"key": "carrierCount", "label": "每隊最多持球者", "values": [1, 2, 3], "default": 2}],
       "name": "護球木槌團戰",
       "controllerType": "joystick",
       "duration": 30,
@@ -4833,6 +5023,7 @@
     {
       "number": 240,
       "gameId": "240-quadrant-trap",
+      "options": [{"key": "rounds", "label": "紅區挑戰輪數", "values": [1, 2, 3], "default": 3}],
       "name": "旋轉紅區陷落",
       "controllerType": "joystick",
       "duration": 36,
@@ -4853,6 +5044,7 @@
     {
       "number": 241,
       "gameId": "241-roller-jump",
+      "options": [{"key": "rollerCount", "label": "滾輪波次數", "values": [6, 8, 10, 12], "default": 12}],
       "name": "雙向滾輪跳躍",
       "controllerType": "joystick",
       "duration": 35,
@@ -4873,6 +5065,7 @@
     {
       "number": 242,
       "gameId": "242-penguin-herd",
+      "options": [{"key": "birdCount", "label": "幼鳥數", "values": [6, 9, 12, 15], "default": 12}],
       "name": "雪地幼鳥歸巢",
       "controllerType": "joystick",
       "duration": 60,
@@ -4893,6 +5086,7 @@
     {
       "number": 243,
       "gameId": "243-firework-relay",
+      "options": [{"key": "legs", "label": "接力段數", "values": [2, 3, 4], "default": 4}],
       "name": "窄道煙火接力",
       "controllerType": "joystick",
       "duration": 60,
@@ -4913,6 +5107,7 @@
     {
       "number": 244,
       "gameId": "244-fan-balloon-route",
+      "options": [{"key": "rounds", "label": "氣球航線輪數", "values": [1, 2, 3], "default": 3}],
       "name": "風扇氣球航線",
       "controllerType": "joystick",
       "duration": 45,
@@ -4933,6 +5128,7 @@
     {
       "number": 245,
       "gameId": "245-crystal-cart",
+      "options": [{"key": "stunMs", "label": "礦車碰撞停頓（毫秒）", "values": [400, 700, 1000, 1300], "default": 700}],
       "name": "水晶礦車合力搬運",
       "controllerType": "joystick",
       "duration": 45,
@@ -4953,6 +5149,7 @@
     {
       "number": 246,
       "gameId": "246-forked-corridor",
+      "options": [{"key": "forks", "label": "岔路數", "values": [4, 6, 8, 10], "default": 10}],
       "name": "暗道岔路追逃",
       "controllerType": "joystick",
       "duration": 40,
@@ -4973,6 +5170,7 @@
     {
       "number": 247,
       "gameId": "247-suction-darts",
+      "options": [{"key": "ammoCapacity", "label": "每人飛鏢數", "values": [3, 4, 5, 6], "default": 5}],
       "name": "吸盤飛鏢圍捕",
       "controllerType": "joystick",
       "duration": 30,
@@ -4993,6 +5191,7 @@
     {
       "number": 248,
       "gameId": "248-canopy-fruit",
+      "options": [{"key": "fruitIntervalMs", "label": "落果間隔（毫秒）", "values": [400, 550, 700, 850], "default": 550}],
       "name": "雙層樹冠接果",
       "controllerType": "joystick",
       "duration": 30,
@@ -5013,6 +5212,7 @@
     {
       "number": 249,
       "gameId": "249-crystal-switches",
+      "options": [{"key": "perZone", "label": "每區水晶數", "values": [1, 2, 3], "default": 3}],
       "name": "水晶開關搬運",
       "controllerType": "joystick",
       "duration": 60,
@@ -5033,6 +5233,7 @@
     {
       "number": 250,
       "gameId": "250-tablecloth-pull",
+      "options": [{"key": "timingMs", "label": "抽布得分容許誤差（毫秒）", "values": [180, 230, 280, 330], "default": 280}],
       "name": "餐桌抽布節奏",
       "controllerType": "joystick",
       "duration": 36,
@@ -5053,6 +5254,7 @@
     {
       "number": 251,
       "gameId": "251-marching-baton",
+      "options": [{"key": "timingMs", "label": "揮棒得分容許時間（毫秒）", "values": [180, 230, 280, 330], "default": 280}],
       "name": "儀隊起停節拍",
       "controllerType": "joystick",
       "duration": 36,
@@ -5073,6 +5275,7 @@
     {
       "number": 252,
       "gameId": "252-scoop-tower",
+      "options": [{"key": "spawnMs", "label": "冰淇淋出現間隔（毫秒）", "values": [320, 420, 540, 650], "default": 420}],
       "name": "冰淇淋接球高塔",
       "controllerType": "joystick",
       "duration": 30,
@@ -5093,6 +5296,7 @@
     {
       "number": 253,
       "gameId": "253-open-goal",
+      "options": [{"key": "goalLimit", "label": "提前獲勝進球數（0 為限時制）", "values": [0, 3, 5, 7], "default": 0}],
       "name": "無門將足球賽",
       "controllerType": "joystick",
       "duration": 60,
@@ -5113,6 +5317,7 @@
     {
       "number": 254,
       "gameId": "254-cliff-tug",
+      "options": [{"key": "winDistance", "label": "拉出界所需距離（十分之一單位）", "values": [20, 26, 32, 38], "default": 38}],
       "name": "峽谷一對多拔河",
       "controllerType": "joystick",
       "duration": 20,
@@ -5133,6 +5338,7 @@
     {
       "number": 255,
       "gameId": "255-towed-river",
+      "options": [{"key": "spawnMs", "label": "金幣出現間隔（毫秒）", "values": [320, 430, 550, 700], "default": 430}],
       "name": "牽引河道淘金",
       "controllerType": "joystick",
       "duration": 30,
@@ -5153,6 +5359,7 @@
     {
       "number": 256,
       "gameId": "256-fossil-drill",
+      "options": [{"key": "sampleCount", "label": "輪廓取樣點數", "values": [24, 32, 40, 48], "default": 40}],
       "name": "化石輪廓鑽切",
       "controllerType": "joystick",
       "duration": 30,
@@ -5173,6 +5380,7 @@
     {
       "number": 257,
       "gameId": "257-sky-column-coins",
+      "options": [{"key": "spawnMs", "label": "掉落物出現間隔（毫秒）", "values": [350, 450, 600, 750], "default": 450}],
       "name": "高柱落槌淘金",
       "controllerType": "joystick",
       "duration": 30,
@@ -5193,6 +5401,7 @@
     {
       "number": 258,
       "gameId": "258-parasol-drift",
+      "options": [{"key": "spawnMs", "label": "道具出現間隔（毫秒）", "values": [300, 390, 520, 650], "default": 390}],
       "name": "開合傘空中淘金",
       "controllerType": "joystick",
       "duration": 30,
@@ -5213,6 +5422,7 @@
     {
       "number": 259,
       "gameId": "259-cloud-leap",
+      "options": [{"key": "jumpPower", "label": "大跳初始速度（十分之一單位／秒）", "values": [58, 68, 78, 88], "default": 78}],
       "name": "雲端彈跳登高",
       "controllerType": "joystick",
       "duration": 30,
@@ -5254,6 +5464,7 @@
     {
       "number": 261,
       "gameId": "261-boulder-road",
+      "options": [{"key": "segments", "label": "需清空的石障路段數", "values": [2, 3, 4, 5], "default": 5}],
       "name": "碎石開路接力",
       "controllerType": "joystick",
       "duration": 60,
@@ -5274,6 +5485,7 @@
     {
       "number": 262,
       "gameId": "262-oasis-traps",
+      "options": [{"key": "spawnMs", "label": "掉落物出現間隔（毫秒）", "values": [220, 280, 360, 450], "default": 280}],
       "name": "綠洲食人陷阱淘金",
       "controllerType": "joystick",
       "duration": 30,
@@ -5294,6 +5506,7 @@
     {
       "number": 263,
       "gameId": "263-pair-block-crush",
+      "options": [{"key": "goal", "label": "獲勝分數", "values": [50, 75, 100, 125], "default": 100}],
       "name": "雙色落塊壓縮戰",
       "controllerType": "joystick",
       "duration": 75,
@@ -5314,6 +5527,7 @@
     {
       "number": 264,
       "gameId": "264-duo-ice-sled",
+      "options": [{"key": "finishDistance", "label": "終點距離（公尺）", "values": [90, 120, 150], "default": 150}],
       "name": "雙隊冰槽雪橇競速",
       "controllerType": "joystick",
       "duration": 60,
@@ -5334,6 +5548,7 @@
     {
       "number": 265,
       "gameId": "265-fruit-skewer-beat",
+      "options": [{"key": "timingMs", "label": "穿刺得分容許誤差（毫秒）", "values": [160, 210, 260, 310], "default": 260}],
       "name": "飛果穿刺節拍",
       "controllerType": "joystick",
       "duration": 36,
@@ -5354,6 +5569,7 @@
     {
       "number": 266,
       "gameId": "266-ice-spike-dodge",
+      "options": [{"key": "jumpCooldownMs", "label": "跳躍冷卻（毫秒）", "values": [650, 800, 950, 1150], "default": 950}],
       "name": "冰場刺球生存",
       "controllerType": "joystick",
       "duration": 30,
@@ -5374,6 +5590,7 @@
     {
       "number": 267,
       "gameId": "267-bounce-spin-isles",
+      "options": [{"key": "spinRadius", "label": "旋擊範圍（百分之一單位）", "values": [110, 135, 160, 185], "default": 160}],
       "name": "彈球旋擊浮島",
       "controllerType": "joystick",
       "duration": 30,
@@ -5394,6 +5611,7 @@
     {
       "number": 268,
       "gameId": "268-coin-obstacle-road",
+      "options": [{"key": "penalty", "label": "失誤扣金幣數", "values": [0, 1, 2, 3, 5], "default": 3}],
       "name": "金幣障礙長廊",
       "controllerType": "joystick",
       "duration": 45,
@@ -5414,6 +5632,7 @@
     {
       "number": 269,
       "gameId": "269-three-touch-volley",
+      "options": [{"key": "winPoints", "label": "獲勝分數", "values": [3, 5, 7, 9], "default": 7}],
       "name": "沙灘三觸排球",
       "controllerType": "joystick",
       "duration": 60,
@@ -5434,6 +5653,7 @@
     {
       "number": 270,
       "gameId": "270-goalie-ice-hockey",
+      "options": [{"key": "shotPower", "label": "強力射門速度", "values": [10, 12, 14, 16], "default": 14}],
       "name": "冰球守門攻防",
       "controllerType": "joystick",
       "duration": 60,
@@ -5454,6 +5674,7 @@
     {
       "number": 271,
       "gameId": "271-volcanic-handcar",
+      "options": [{"key": "finishDistance", "label": "終點距離（公尺）", "values": [60, 90, 120], "default": 120}],
       "name": "火山手搖軌道競速",
       "controllerType": "joystick",
       "duration": 60,
@@ -5474,6 +5695,7 @@
     {
       "number": 272,
       "gameId": "272-lava-team-turnstile",
+      "options": [{"key": "rotationPercent", "label": "旋臂轉速比例（％）", "values": [75, 90, 100, 120], "default": 100}],
       "name": "熔岩雙隊旋臂跳躍",
       "controllerType": "joystick",
       "duration": 35,
@@ -5494,6 +5716,7 @@
     {
       "number": 273,
       "gameId": "273-stacked-critter-count",
+      "options": [{"key": "spawnSeconds", "label": "生物出現到第幾秒", "values": [12, 16, 20, 24], "default": 24}],
       "name": "疊塔生物計數",
       "controllerType": "joystick",
       "duration": 30,
@@ -5514,6 +5737,7 @@
     {
       "number": 274,
       "gameId": "274-buoy-paddle-slalom",
+      "options": [{"key": "finishDistance", "label": "終點距離（公尺）", "values": [65, 80, 101], "default": 101}],
       "name": "浮標雙側划槳",
       "controllerType": "joystick",
       "duration": 60,
@@ -5534,6 +5758,7 @@
     {
       "number": 275,
       "gameId": "275-two-axis-portrait",
+      "options": [{"key": "rounds", "label": "吊放次數", "values": [1, 2, 3], "default": 3}],
       "name": "雙軸吊臂拼臉",
       "controllerType": "joystick",
       "duration": 30,
@@ -5554,6 +5779,7 @@
     {
       "number": 276,
       "gameId": "276-photo-platform",
+      "options": [{"key": "rounds", "label": "拍照輪數", "values": [1, 2, 3], "default": 3}],
       "name": "攝影棚搶鏡大戰",
       "controllerType": "joystick",
       "duration": 30,
@@ -5574,6 +5800,7 @@
     {
       "number": 277,
       "gameId": "277-train-census",
+      "options": [{"key": "decoys", "label": "不計分乘客數", "values": [3, 6, 9, 12], "default": 6}],
       "name": "移動車廂人口清點",
       "controllerType": "joystick",
       "duration": 25,
@@ -5594,6 +5821,7 @@
     {
       "number": 278,
       "gameId": "278-charge-ball-teams",
+      "options": [{"key": "dashCooldownMs", "label": "衝刺冷卻（毫秒）", "values": [750, 950, 1150, 1450], "default": 1150}],
       "name": "蓄衝碰碰球團戰",
       "controllerType": "joystick",
       "duration": 40,
@@ -5614,6 +5842,7 @@
     {
       "number": 279,
       "gameId": "279-spark-coin-storm",
+      "options": [{"key": "coinIntervalMs", "label": "金幣出現間隔（毫秒）", "values": [280, 380, 500, 620], "default": 380}],
       "name": "雙電塔金幣風暴",
       "controllerType": "joystick",
       "duration": 20,
@@ -5634,6 +5863,7 @@
     {
       "number": 280,
       "gameId": "280-clock-hand-hop",
+      "options": [{"key": "rotationPercent", "label": "兩支指針轉速比例（％）", "values": [75, 90, 100, 120], "default": 100}],
       "name": "雙指針變速跳躍",
       "controllerType": "joystick",
       "duration": 40,
@@ -5654,6 +5884,7 @@
     {
       "number": 281,
       "gameId": "281-salvage-breath",
+      "options": [{"key": "airSeconds", "label": "滿氧可潛水秒數", "values": [8, 10, 12, 15], "default": 12}],
       "name": "深海搬箱換氣",
       "controllerType": "joystick",
       "duration": 60,
@@ -5674,6 +5905,7 @@
     {
       "number": 282,
       "gameId": "282-shadow-union",
+      "options": [{"key": "winPoints", "label": "獲勝配對分數", "values": [1, 2, 3, 4, 5], "default": 3}],
       "name": "雙輪剪影合成",
       "controllerType": "joystick",
       "duration": 75,
@@ -5694,6 +5926,7 @@
     {
       "number": 283,
       "gameId": "283-three-role-cage",
+      "options": [{"key": "warningMs", "label": "吊籠落下預警（毫秒）", "values": [450, 650, 850, 1050], "default": 650}],
       "name": "三職吊籠水池圍捕",
       "controllerType": "joystick",
       "duration": 30,
@@ -5735,6 +5968,7 @@
     {
       "number": 285,
       "gameId": "285-pulse-ring-duel",
+      "options": [{"key": "startingHealth", "label": "每人生命值", "values": [1, 2, 3], "default": 3}],
       "name": "重踏光環三命戰",
       "controllerType": "joystick",
       "duration": 60,
@@ -5755,6 +5989,7 @@
     {
       "number": 286,
       "gameId": "286-lava-block-path",
+      "options": [{"key": "goal", "label": "過橋所需格數", "values": [6, 9, 12], "default": 12}],
       "name": "熔岩拼橋選塊",
       "controllerType": "joystick",
       "duration": 70,
@@ -5775,6 +6010,7 @@
     {
       "number": 287,
       "gameId": "287-key-gate-memory",
+      "options": [{"key": "turnSeconds", "label": "每人輪流限時（秒）", "values": [4, 5, 6, 8], "default": 6}],
       "name": "古堡鑰匙推理",
       "controllerType": "joystick",
       "duration": 90,
@@ -5795,6 +6031,7 @@
     {
       "number": 288,
       "gameId": "288-spike-drop-ship",
+      "options": [{"key": "dropCooldownMs", "label": "投板冷卻（毫秒）", "values": [900, 1100, 1250, 1500], "default": 1250}],
       "name": "旋翼尖板空降",
       "controllerType": "joystick",
       "duration": 30,
@@ -5815,6 +6052,7 @@
     {
       "number": 289,
       "gameId": "289-carousel-claw",
+      "options": [{"key": "dropMs", "label": "落爪前預警（毫秒）", "values": [350, 450, 600, 750], "default": 450}],
       "name": "旋轉膠囊抓取",
       "controllerType": "joystick",
       "duration": 45,
@@ -5835,6 +6073,7 @@
     {
       "number": 290,
       "gameId": "290-axis-track-race",
+      "options": [{"key": "stunMs", "label": "撞障礙暈眩（毫秒）", "values": [400, 550, 650, 850], "default": 650}],
       "name": "雙軸機車障礙賽",
       "controllerType": "joystick",
       "duration": 60,
@@ -5855,6 +6094,7 @@
     {
       "number": 291,
       "gameId": "291-fireball-rows",
+      "options": [{"key": "fireballIntervalPercent", "label": "火球出現間隔比例（％）", "values": [80, 90, 100, 120], "default": 100}],
       "name": "三列火球跳躍",
       "controllerType": "joystick",
       "duration": 45,
@@ -5875,6 +6115,7 @@
     {
       "number": 292,
       "gameId": "292-multiball-bricks",
+      "options": [{"key": "respawnMs", "label": "落球重生等待（毫秒）", "values": [450, 650, 850, 1050], "default": 850}],
       "name": "多球磚塊反彈",
       "controllerType": "joystick",
       "duration": 60,

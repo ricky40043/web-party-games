@@ -91,6 +91,7 @@ class HotdogCatch implements MiniGame {
     this.logic = new HotdogLogic(
       this.ctx.players.map((p) => p.id),
       this.notes,
+    this.ctx.options?.wrongPenalty,
     )
 
     // 1. 建立陽光藍天 3D 引擎

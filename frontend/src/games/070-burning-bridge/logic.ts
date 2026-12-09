@@ -75,7 +75,7 @@ export class BurningBridgeLogic {
   finished = false
   finishedAt = 0
 
-  constructor(playerIds: string[], duration = 60, rng: () => number = Math.random) {
+  constructor(playerIds: string[], duration = 60, rng: () => number = Math.random, readonly survivorBonus = SURVIVOR_BONUS) {
     this.duration = duration
     this.rng = rng
 
@@ -326,7 +326,7 @@ export class BurningBridgeLogic {
     const refTime = this.finished ? this.finishedAt : this.duration
     for (const p of this.players) {
       const base = this.survivedSeconds(p, refTime)
-      const bonus = p.alive ? SURVIVOR_BONUS : 0
+      const bonus = p.alive ? this.survivorBonus : 0
       out[p.id] = Math.round((base + bonus) * 10) / 10
     }
     return out
@@ -337,7 +337,7 @@ export class BurningBridgeLogic {
     const refTime = this.finished ? this.finishedAt : this.duration
     for (const p of this.players) {
       const sec = this.survivedSeconds(p, refTime).toFixed(1)
-      out[p.id] = p.alive ? `存活 ${sec} 秒 (+${SURVIVOR_BONUS})` : `存活 ${sec} 秒`
+      out[p.id] = p.alive ? `存活 ${sec} 秒 (+${this.survivorBonus})` : `存活 ${sec} 秒`
     }
     return out
   }

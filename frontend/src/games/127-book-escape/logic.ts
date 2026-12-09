@@ -5,7 +5,7 @@ export type Reader=Body&{id:string;outAt:number|null;pages:number}
 export class BookLogic{
  readonly players:Record<string,Reader>;readonly stick=new StickState()
  holes:Hole[]=[];page=0;startedAt=0;landAt=0;phase:'open'|'landed'|'over'='open';nextAt=0
- constructor(readonly ids:string[],private random:()=>number,readonly duration=45){
+ constructor(readonly ids:string[],private random:()=>number,readonly duration=45,readonly restMs=0.75){
   const sp=spawnRing(ids.length,0,0,2.8)
   this.players=Object.fromEntries(ids.map((id,i)=>[id,{id,...sp[i],vx:0,vy:0,r:.43,outAt:null,pages:0}]))
   this.next(0)
@@ -34,7 +34,7 @@ export class BookLogic{
   collideAll(ps,.05);for(const p of ps)keepInRect(p,-W,-H,W,H,.1)
   if(now>=this.landAt){
    for(const p of ps){if(this.safe(p))p.pages++;else{p.outAt=now;this.clear(p.id);falls.push(p.id)}p.vx=p.vy=0}
-   this.phase='landed';this.nextAt=now+.75
+   this.phase='landed';this.nextAt=now+this.restMs
   }
   return falls
  }

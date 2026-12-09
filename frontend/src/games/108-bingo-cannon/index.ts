@@ -48,6 +48,7 @@ class BingoCannon implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.linePoints,
     )
     this.phone = new PhoneSync(this.ctx)
     this.scene=new BingoScene(this.ctx)
@@ -100,7 +101,7 @@ class BingoCannon implements MiniGame {
           r.lines.forEach((li) => this.ctx.after(FLIGHT, () => this.lineFlash.push({ cells: LINES[li], at: this.now, color })))
           const team = this.logic.teams[ti]
           team.members.forEach((m) =>
-            this.phone.send(m, { prompt: `🎉 ${p?.name ?? ''} 完成賓果線！+${LINE_POINTS}` }, this.now),
+            this.phone.send(m, { prompt: `🎉 ${p?.name ?? ''} 完成賓果線！+${this.logic.linePoints}` }, this.now),
           )
         } else {
           this.phone.send(id, { prompt: r.stolen ? `🏴 搶下 ${cellLabel(r.cell)}！` : `🚩 佔下 ${cellLabel(r.cell)}！` }, this.now)
@@ -149,7 +150,7 @@ class BingoCannon implements MiniGame {
     else draw.clear(g, '#ffcf6b', '#ff8a5c')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '💣 賓果砲台', 40, 47, 38, '#fff', 'left')
-    draw.text(g, `連線 +${LINE_POINTS}｜每格 +1`, 1880, 47, 30, '#fff', 'right')
+    draw.text(g, `連線 +${this.logic.linePoints}｜每格 +1`, 1880, 47, 30, '#fff', 'right')
 
     // 盤面
     if(!active3d)draw.roundRect(g, BX - 24, BY - 24, BOARD + 48, BOARD + 48, 30, 'rgba(255,255,255,0.35)', '#fff', 6)
@@ -212,7 +213,7 @@ class BingoCannon implements MiniGame {
       draw.text(g, t.name, px + 260, 160, 52, t.color)
       draw.text(g, `${L.rawTeamScore(t.id)}`, px + 260, 250, 110, t.color)
       const hc = L.handicap[t.id] ?? 1
-      draw.text(g, `${L.lines.get(t.id) ?? 0} 線 × ${LINE_POINTS} ＋ ${L.cellsOf(t.id)} 格`, px + 260, 330, 30, '#2a1d5c')
+      draw.text(g, `${L.lines.get(t.id) ?? 0} 線 × ${this.logic.linePoints} ＋ ${L.cellsOf(t.id)} 格`, px + 260, 330, 30, '#2a1d5c')
       if (hc > 1) draw.text(g, `人數補正 ×${hc.toFixed(2)} → ${(L.teamScore(t.id)).toFixed(1)}`, px + 260, 372, 24, '#7a5cff')
       const n = t.members.length
       const rowH = Math.min(96, 400 / Math.max(1, n))
@@ -301,7 +302,7 @@ export default defineGame({
   instructions: [
     '自動分成兩隊，共用大螢幕上的 5×5 賓果盤',
     `在手機上點格子發射砲彈佔領（每人 ${COOLDOWN_MS / 1000} 秒冷卻）；對方佔的格子要打兩下才搶得過來`,
-    `連成一條線（橫、直、斜）+${LINE_POINTS} 分，線上的格子鎖定不能再搶`,
+    `連成一條線（橫、直、斜）+${LINE_POINTS}（預設） 分，線上的格子鎖定不能再搶`,
     '時間到比「線數×3 + 佔格數」，人少的隊伍有補正',
   ],
   controller: { type: 'touchpad', mode: 'grid', rows: SIZE, cols: SIZE },

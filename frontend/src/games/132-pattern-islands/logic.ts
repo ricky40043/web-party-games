@@ -16,7 +16,7 @@ export class IslandLogic{
  phase:'travel'|'sink'='travel'
  phaseAt=0
  deadline=4.5
- constructor(readonly ids:string[],readonly random:()=>number,readonly duration=60){
+ constructor(readonly ids:string[],readonly random:()=>number,readonly duration=60, readonly sinkMs = SINK){
   this.players=Object.fromEntries(ids.map((id,i)=>{const a=i*2*Math.PI/ids.length;return [id,{id,x:Math.cos(a)*1.8,y:Math.sin(a)*1.8,vx:0,vy:0,r:.43,m:1,outAt:null,stunUntil:0,jumpAt:null,slam:false,faceX:0,faceY:1}]}))
   this.next(0)
  }
@@ -38,7 +38,7 @@ export class IslandLogic{
  step(dt:number,now:number){
   const falls:string[]=[],stuns:string[]=[];let changed=false
   if(this.over(now))return {falls,stuns,changed}
-  if(this.phase==='travel'&&now>=this.deadline){this.phase='sink';this.phaseAt=now;this.deadline=now+SINK;changed=true}
+  if(this.phase==='travel'&&now>=this.deadline){this.phase='sink';this.phaseAt=now;this.deadline=now+this.sinkMs;changed=true}
   const active=this.survivors.map(id=>this.players[id]),h=Math.max(0,Math.min(.06,dt))
   for(const p of active){
    const s=this.sticks.get(p.id)

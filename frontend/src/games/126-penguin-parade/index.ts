@@ -17,7 +17,7 @@ class Game extends ExpansionRound{
  private finished:number|null=null
  constructor(ctx:GameContext){super(ctx,'企鵝大推擠','找企鵝間的空隙｜別被推進海裡')}
  protected setup(){
-  this.logic=new ParadeLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration)
+  this.logic=new ParadeLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,this.ctx.options?.waveIntervalPercent)
   box(this.field,38,.22,24,0x237ba1,0,-.62,0)
   box(this.field,2*W,.58,2*H,0xa5d6e9,0,-.31,0);box(this.field,2*W,.07,2*H,0xe8f7fc,0,.02,0)
   for(let i=0;i<12;i++){const x=-W+1+(i%6)*2.8,z=i<6?-H+.7:H-.7;box(this.field,1.8,.025,.07,0xa4c9de,x,.072,z)}

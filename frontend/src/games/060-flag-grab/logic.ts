@@ -97,6 +97,7 @@ export class FlagGrabLogic {
     playerIds: string[],
     readonly duration: number,
     private rng: () => number = Math.random,
+    readonly flagCount = NORMAL_FLAG_TARGET,
   ) {
     this.order = [...playerIds]
     const spawns = physics.spawnRing(playerIds.length, ARENA_CX, ARENA_CY, 260)
@@ -125,7 +126,7 @@ export class FlagGrabLogic {
 
   /** 目前目標普通旗幟數量（最後 15 秒雙倍） */
   normalTarget(now: number): number {
-    return this.isFever(now) ? NORMAL_FLAG_TARGET * 2 : NORMAL_FLAG_TARGET
+    return this.isFever(now) ? this.flagCount * 2 : this.flagCount
   }
 
   isFever(now: number): boolean {

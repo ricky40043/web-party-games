@@ -10,13 +10,13 @@ export function makeLeaves(random:()=>number,n=100):Side[]{
 }
 export class LeafLogic{
  readonly climbers:Record<string,Climber>
- constructor(readonly ids:string[],readonly leaves:Side[],readonly duration=30){this.climbers=Object.fromEntries(ids.map(id=>[id,{level:0,side:leaves[0],move:null}]))}
+ constructor(readonly ids:string[],readonly leaves:Side[],readonly duration=30, readonly jumpMs = JUMP){this.climbers=Object.fromEntries(ids.map(id=>[id,{level:0,side:leaves[0],move:null}]))}
  jump(id:string,side:Side,now:number){
   const p=this.climbers[id];if(!p||p.move||now>=this.duration||!Number.isFinite(now)||(side!==-1&&side!==1)||p.level+1>=this.leaves.length)return false
   const miss=this.leaves[p.level+1]!==side
   let to=p.level+1
   if(miss){to=p.level-1;while(to>0&&this.leaves[to]!==side)to--;to=Math.max(0,to)}
-  p.move={from:p.level,to,fromSide:p.side,toSide:this.leaves[to],at:now,duration:miss?FALL:JUMP,miss}
+  p.move={from:p.level,to,fromSide:p.side,toSide:this.leaves[to],at:now,duration:miss?FALL:this.jumpMs,miss}
   return true
  }
  step(now:number){

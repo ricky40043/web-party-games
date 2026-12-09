@@ -54,7 +54,7 @@ class MiningRace implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const vein = generateVein(this.ctx.random)
+    const vein = generateVein(this.ctx.random, this.ctx.options?.veinDepth)
     this.logic = new MiningLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,

@@ -70,7 +70,7 @@ class MemoryLights implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new MemoryLightsLogic(ids, this.ctx.random)
+    this.logic = new MemoryLightsLogic(ids, this.ctx.random, this.ctx.options?.sequenceLength)
 
     // 1. 深紫星夜科幻派對舞台 Three.js 引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

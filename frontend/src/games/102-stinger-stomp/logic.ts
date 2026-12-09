@@ -120,6 +120,7 @@ export class StingerStompLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number = Math.random,
+    readonly victoryBonus = DEFEAT_BONUS,
   ) {
     const spots = physics.spawnRing(ids.length, 960, 700, 300, Math.PI / 2)
     ids.forEach((id, i) => {
@@ -395,7 +396,7 @@ export class StingerStompLogic {
 
   scoreOf(id: string): number {
     const h = this.heroes.get(id)!
-    return h.stomps * STOMP_POINTS + survivalBonus(h.hits) + (this.defeatedAt !== null ? DEFEAT_BONUS : 0)
+    return h.stomps * STOMP_POINTS + survivalBonus(h.hits) + (this.defeatedAt !== null ? this.victoryBonus : 0)
   }
 
   scores(): Record<string, number> {

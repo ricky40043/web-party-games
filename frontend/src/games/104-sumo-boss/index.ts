@@ -1,5 +1,5 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
-import { BOSS_R, CX, CY, OUT_PENALTY, PLAYER_R, RESPAWN_DELAY, RING_R, SumoBossLogic, type Wrestler } from './logic'
+import { BOSS_R, CX, CY, PLAYER_R, RESPAWN_DELAY, RING_R, SumoBossLogic, type Wrestler } from './logic'
 import { SumoScene } from './scene3d'
 import { PlayerSender } from './send'
 
@@ -41,6 +41,7 @@ class SumoBossGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.outPenalty,
     )
     this.sender = new PlayerSender(this.ctx)
     this.scene=new SumoScene(this.ctx)
@@ -124,7 +125,7 @@ class SumoBossGame implements MiniGame {
       const p = this.ctx.player(o.id)
       this.ctx.audio.fail()
       this.burst(o.x, o.y, 18, '#c8a46a', 300)
-      this.popups.push({ x: o.x, y: o.y - 50, text: `💫 ${p?.name ?? ''} 出圈 -${OUT_PENALTY}`, color: '#ff8b8b', at: now })
+      this.popups.push({ x: o.x, y: o.y - 50, text: `💫 ${p?.name ?? ''} 出圈 -${this.logic.outPenalty}`, color: '#ff8b8b', at: now })
       const w = this.logic.wrestlers.get(o.id)!
       this.sender.send(o.id, { prompt: `💫 出圈了！${RESPAWN_DELAY} 秒後從邊緣回場`, score: this.status(w) })
     }

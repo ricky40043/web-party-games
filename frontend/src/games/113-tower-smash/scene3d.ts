@@ -105,9 +105,9 @@ export function buildTowerArena(players: RosterPlayer[]) {
   return { root, rigs, chars, podium, camera, look }
 }
 
-export function updateTower(rig: TowerRig, hits: number, now: number, dt: number) {
-  const removed = Math.floor(hits / HITS_PER_SEGMENT)
-  const damage = hits % HITS_PER_SEGMENT
+export function updateTower(rig: TowerRig, hits: number, now: number, dt: number, hitsPerSegment = HITS_PER_SEGMENT) {
+  const removed = Math.floor(hits / hitsPerSegment)
+  const damage = hits % hitsPerSegment
   for (let i = 0; i < rig.blocks.length; i++) {
     const block = rig.blocks[i]
     if (i < removed) {

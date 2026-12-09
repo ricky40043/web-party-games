@@ -61,6 +61,7 @@ class HotFloorGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.survivorBonus,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -425,7 +426,7 @@ class HotFloorGame implements MiniGame {
 
     // 底部規則提示（排名列上方）
     draw.roundRect(g, 560, 930, 800, 44, 22, 'rgba(15,23,42,0.6)')
-    draw.text(g, `最後倖存者額外 +${SURVIVOR_BONUS} 分！小心推擠別被撞進熔岩`, 960, 953, 23, 'rgba(255,235,210,0.95)', 'center', 700)
+    draw.text(g, `最後倖存者額外 +${this.logic.survivorBonus} 分！小心推擠別被撞進熔岩`, 960, 953, 23, 'rgba(255,235,210,0.95)', 'center', 700)
 
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
@@ -480,7 +481,7 @@ export default defineGame({
   instructions: [
     '用手機搖桿在 6×4 機關地板上自由移動，大家可互相輕微推擠卡位',
     '每波會有越來越多地板先閃爍變黃橘色預警，接著變成發紅光、冒熱氣的燙地板，踩在上面會被燙飛淘汰！',
-    `藍綠色是安全格。存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者額外 +${SURVIVOR_BONUS} 分！`,
+    `藍綠色是安全格。存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者額外 +${SURVIVOR_BONUS}（預設） 分！`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

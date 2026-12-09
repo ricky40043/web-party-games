@@ -45,6 +45,7 @@ export class HammerNailsLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly perfectMargin = PERFECT_MARGIN,
   ) {
     ids.forEach((id) =>
       this.boards.set(id, { remaining: NAIL_HEIGHT, flush: 0, perfect: 0, bent: 0, hits: 0, lastSwingAt: -Infinity, cooling: false }),
@@ -72,7 +73,7 @@ export class HammerNailsLogic {
       b.cooling = true
       return { kind: 'bent', drive, overshoot }
     }
-    const perfect = overshoot <= PERFECT_MARGIN
+    const perfect = overshoot <= this.perfectMargin
     b.flush += 1
     if (perfect) b.perfect += 1
     return { kind: 'flush', drive, overshoot, perfect }
@@ -102,7 +103,7 @@ export class HammerNailsLogic {
     const pct = this.percentLeft(id)
     const r = b.remaining
     let advice: string
-    if (r <= BASE_DRIVE + PERFECT_MARGIN) advice = '輕輕一下就好！'
+    if (r <= BASE_DRIVE + this.perfectMargin) advice = '輕輕一下就好！'
     else if (r <= BASE_DRIVE + POWER_DRIVE * 0.4) advice = '輕一點！'
     else if (r <= BASE_DRIVE + POWER_DRIVE) advice = '中等力道收尾！'
     else advice = '可以用力敲！'

@@ -92,7 +92,7 @@ export class ObstacleRunLogic {
   private lastKind: ObstacleKind | null = null
   private sameKindStreak = 0
 
-  constructor(playerIds: string[], duration = 50, rng: () => number = Math.random) {
+  constructor(playerIds: string[], duration = 50, rng: () => number = Math.random, readonly perfectDodgePoints = PERFECT_DODGE_SCORE) {
     this.duration = duration
     this.rng = rng
     this.players = playerIds.map((id) => ({
@@ -272,7 +272,7 @@ export class ObstacleRunLogic {
           const perfect = ratio >= PERFECT_RATIO_MIN && ratio <= PERFECT_RATIO_MAX
           if (perfect) p.perfectCount += 1
 
-          const points = perfect ? PERFECT_DODGE_SCORE : DODGE_SCORE
+          const points = perfect ? this.perfectDodgePoints : DODGE_SCORE
           p.dodgeScore += points
           p.speed = this.computeSpeed(p)
 

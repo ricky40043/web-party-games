@@ -53,9 +53,9 @@ export function makeGusts(random: () => number, duration: number): Gust[] {
 }
 
 /** 新杯子的落點（所有人相同）：離中心 0.35 以內 */
-export function makeDrops(random: () => number, duration: number): { at: number; x: number; y: number }[] {
+export function makeDrops(random: () => number, duration: number, cupInterval = CUP_EVERY): { at: number; x: number; y: number }[] {
   const out: { at: number; x: number; y: number }[] = []
-  for (let t = CUP_EVERY; t < duration; t += CUP_EVERY) {
+  for (let t = cupInterval; t < duration; t += cupInterval) {
     const a = random() * Math.PI * 2
     const r = random() * 0.35
     out.push({ at: t, x: Math.cos(a) * r, y: Math.sin(a) * r })

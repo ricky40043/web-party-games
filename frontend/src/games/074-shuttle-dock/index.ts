@@ -15,7 +15,6 @@ import {
   SAFE_DOCK_SPEED,
   SHIP_R,
   ShuttleDockLogic,
-  STAGE_COUNT,
   type ShipState,
 } from './logic'
 import { ARENA_D, ARENA_W, FLY_Y, S, buildShuttleScene, localX, localZ, type ArenaRig, type ShuttleSceneRefs } from './scene3d'
@@ -48,7 +47,7 @@ class ShuttleDockGame implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new ShuttleDockLogic(ids, this.ctx.duration, this.ctx.random)
+    this.logic = new ShuttleDockLogic(ids, this.ctx.duration, this.ctx.random, undefined, this.ctx.options?.stages)
 
     // 太空：深色天空（不用預設藍天）
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -216,7 +215,7 @@ class ShuttleDockGame implements MiniGame {
     if (this.now - prev < 0.35) return
     this.lastSent.set(playerId, this.now)
     const ship = this.logic.ships.get(playerId)
-    const stText = ship && ship.clearedAt === null ? `第 ${ship.stageIndex + 1}/${STAGE_COUNT} 關` : '全通'
+    const stText = ship && ship.clearedAt === null ? `第 ${ship.stageIndex + 1}/${this.logic.stageCount} 關` : '全通'
     this.ctx.sendToPlayers({ prompt, score: `${stText}・${this.logic.scoreOf(playerId)} 分`, locked }, [playerId])
   }
 
@@ -478,7 +477,7 @@ class ShuttleDockGame implements MiniGame {
     draw.text(g, p.name.slice(0, 6), hx + 12, hy + 19, 20, '#ffffff', 'left', 800)
     draw.text(g, `${this.logic.scoreOf(p.id)} 分`, hx + hw - 12, hy + 19, 20, '#ffc12e', 'right', 800)
     const dotX = hx + hw / 2 - 4
-    for (let s = 0; s < STAGE_COUNT; s++) {
+    for (let s = 0; s < this.logic.stageCount; s++) {
       const dx = dotX + (s - 1) * 18
       const done = ship.stageIndex > s
       const active = ship.stageIndex === s && !cleared

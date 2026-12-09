@@ -7,7 +7,7 @@ type Rig={ball:THREE.Mesh;arrow:THREE.Group;meter:THREE.Mesh;club:THREE.Group}
 class Game extends ExpansionRound{
  private logic!:ChipLogic;private rigs=new Map<string,Rig>()
  constructor(ctx:GameContext){super(ctx,'島嶼短桿高爾夫','左右瞄準｜上下調力量｜一球定勝負')}
- protected setup(){this.logic=new ChipLogic(this.ctx.players.map(p=>p.id));for(const {p,group} of this.stationGrid(5.2,8.8)){box(group,4.95,.05,8.4,0x37a1c4,0,.02,0);const teeZ=2.9,z=teeZ-HOLE*S;cylinder(group,1.18,.22,0xbab38b,0,.10,teeZ);cylinder(group,1.06,.06,0x5ca65a,0,.24,teeZ);cylinder(group,ISLAND*S,.33,0xb48b5b,0,.17,z);cylinder(group,ISLAND*S,.07,0x70b45d,0,.37,z);cylinder(group,.092,.015,0x202c38,0,.41,z);cylinder(group,.025,1.25,0xe2e8f0,0,1.01,z);box(group,.42,.25,.035,0xf87171,.19,1.49,z)
+ protected setup(){this.logic=new ChipLogic(this.ctx.players.map(p=>p.id), this.ctx.options?.aimSeconds);for(const {p,group} of this.stationGrid(5.2,8.8)){box(group,4.95,.05,8.4,0x37a1c4,0,.02,0);const teeZ=2.9,z=teeZ-HOLE*S;cylinder(group,1.18,.22,0xbab38b,0,.10,teeZ);cylinder(group,1.06,.06,0x5ca65a,0,.24,teeZ);cylinder(group,ISLAND*S,.33,0xb48b5b,0,.17,z);cylinder(group,ISLAND*S,.07,0x70b45d,0,.37,z);cylinder(group,.092,.015,0x202c38,0,.41,z);cylinder(group,.025,1.25,0xe2e8f0,0,1.01,z);box(group,.42,.25,.035,0xf87171,.19,1.49,z)
  const arrow=new THREE.Group();group.add(arrow);arrow.position.set(0,.31,teeZ);box(arrow,.065,.045,.85,p.hex,0,0,-.42);const tip=mesh(arrow,new THREE.ConeGeometry(.14,.3,3),mat(p.hex),0,0,-.98);tip.rotation.x=-Math.PI/2
  const b=ball(group,.12,0xffffff,0,.43,teeZ);const c=this.character(p.id,group,-.65,.28,teeZ+.38);c.root.scale.setScalar(.62);c.setFacing(Math.PI*.8);const club=new THREE.Group();c.root.add(club);club.position.set(.4,.56,.2);cylinder(club,.035,.8,0x64748b,0,-.3,0);box(club,.26,.10,.15,0x334155,.08,-.71,0)
  box(group,1.45,.07,.18,0x334155,0,.08,4);const meter=box(group,1.45,.08,.14,0xfbbf24,0,.13,4);this.rigs.set(p.id,{ball:b,arrow,meter,club})}this.cameraForStations()}
@@ -20,6 +20,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.shotAt===null?'未擊球':s.miss?'落水':s.distance===0?'進洞！':s.distance.toFixed(2)+' m']}))}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'調整方向及力量',undefined,this.logic.players[id].shotAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.now<12?'12秒內擊球｜力量條越長飛越遠':'距離洞口最近者勝',960,126,27,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.now<this.logic.aimSeconds?this.logic.aimSeconds+' 秒內擊球｜力量條越長飛越遠':'距離洞口最近者勝',960,126,27,'#fef08a')}
 }
 export default defineGame({gameId:'154-island-chip',thumbnail:'⛳',instructions:['搖桿左右微調瞄準角度，上下調整擊球力量。','每人僅一球，12秒未擊球將自動擊球；球飛過水面，落島上距洞最近勝。','進洞最高分，落水0分。'],controller:{type:'joystick',actionButton:'擊球'},scoring:{unit:'精準分'},create:ctx=>new Game(ctx)})

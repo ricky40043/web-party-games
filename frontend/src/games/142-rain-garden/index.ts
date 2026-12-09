@@ -5,7 +5,7 @@ import {GardenLogic} from './logic'
 class Game extends ExpansionRound{
  private logic!:GardenLogic;private cloud=new THREE.Group();private drops:THREE.Mesh[]=[];private plants=new Map<string,THREE.Group>();private hazards:{g:THREE.Group;head:THREE.Mesh}[]=[]
  constructor(ctx:GameContext){super(ctx,'追雨雲種花大賽','追著雨雲澆水｜躲開地洞障礙')}
- protected setup(){this.logic=new GardenLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);const w=this.logic.w,h=this.logic.h
+ protected setup(){this.logic=new GardenLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,(this.ctx.options?.cloudIntervalMs ?? 2500) / 1000);const w=this.logic.w,h=this.logic.h
  box(this.field,w*2,.4,h*2,0xceb58a,0,-.22,0);for(const x of [-w,w]){box(this.field,.14,.9,h*2,0x99734b,x,.45,0);for(let z=-h;z<=h;z+=2)cylinder(this.field,.12,1.2,0x805a39,x,.6,z)}
  for(const z of [-h,h])box(this.field,w*2,.9,.14,0x99734b,0,.45,z)
  this.field.add(this.cloud);const r=this.logic.rainRadius;for(let k=0;k<9;k++){const a=k*Math.PI*2/9;ball(this.cloud,r*.59,0x8c9dae,Math.cos(a)*r*.52,4.5+Math.sin(k)*.2,Math.sin(a)*r*.52)}ball(this.cloud,r*.8,0xa5b3c1,0,4.8,0)

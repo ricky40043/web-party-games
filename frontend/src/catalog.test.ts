@@ -27,3 +27,25 @@ describe('核心玩法分類', () => {
     expect(category(285)).toBe('玩家攻防、碰撞與追捕')
   })
 })
+
+describe('房主進階遊戲設定', () => {
+  const entrySources = import.meta.glob('./games/*/index.ts', { query: '?raw', import: 'default', eager: true })
+
+  it('每款可玩的遊戲都有設定，且每個設定都有合法預設值和遊戲入口', () => {
+    for (const game of playableGames) {
+      const options = game.options ?? []
+      expect(options.length, game.gameId).toBeGreaterThan(0)
+      expect(new Set(options.map(option => option.key)).size, game.gameId).toBe(options.length)
+      const source = String(entrySources[`./games/${game.gameId}/index.ts`])
+      for (const option of options) {
+        const name = game.gameId + '/' + option.key
+        expect(option.label, name).not.toBe('')
+        expect(option.values.length, name).toBeGreaterThan(1)
+        expect(option.values, name).toEqual([...new Set(option.values)].sort((a, b) => a - b))
+        expect(option.values.every(Number.isInteger), name).toBe(true)
+        expect(option.values, name).toContain(option.default)
+        expect(source, name).toMatch(new RegExp(`ctx\\.options\\?\\.${option.key}\\b`))
+      }
+    }
+  })
+})

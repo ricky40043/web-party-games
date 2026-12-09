@@ -5,7 +5,7 @@ const S=.30
 class Game extends ExpansionRound{
  private logic!:Logic
  constructor(ctx:GameContext){super(ctx,'峽谷窄橋競走','左右岔路｜別掉下窄橋')}
- protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);for(const {p,group} of this.stationGrid(5,9.5)){box(group,4.8,.25,9,0x546f8e,0,-.24,0);for(const s of this.logic.segments){const dx=(s.bx-s.ax)*S,dz=-(s.by-s.ay)*S,m=box(group,.39,.15,Math.hypot(dx,dz)+.28,0xc9ab75,(s.ax+s.bx)*S/2,.2,3.6-(s.ay+s.by)*S/2);m.rotation.y=Math.atan2(dx,dz)}for(const y of [0,12,24])box(group,.65,.19,.65,y===24?0x76d78b:0xa7b9cc,0,.24,3.6-y*S);const c=this.character(p.id,group,0,.3,3.6);c.root.scale.setScalar(.36)}this.cameraForStations()}
+ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,(this.ctx.options?.recoveryMs ?? 900) / 1000);for(const {p,group} of this.stationGrid(5,9.5)){box(group,4.8,.25,9,0x546f8e,0,-.24,0);for(const s of this.logic.segments){const dx=(s.bx-s.ax)*S,dz=-(s.by-s.ay)*S,m=box(group,.39,.15,Math.hypot(dx,dz)+.28,0xc9ab75,(s.ax+s.bx)*S/2,.2,3.6-(s.ay+s.by)*S/2);m.rotation.y=Math.atan2(dx,dz)}for(const y of [0,12,24])box(group,.65,.19,.65,y===24?0x76d78b:0xa7b9cc,0,.24,3.6-y*S);const c=this.character(p.id,group,0,.3,3.6);c.root.scale.setScalar(.36)}this.cameraForStations()}
  protected play(i:PlayerInput){if(i.inputType==='axis')this.logic.axis(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}
  protected disconnect(id:string){this.logic.axis(id,0,0)}

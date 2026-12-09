@@ -41,6 +41,7 @@ class WrenchWreck implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.victoryBonus,
     )
     this.scene=new RobotScene(this.ctx)
     this.c = this.ctx.createCanvas()
@@ -195,7 +196,7 @@ class WrenchWreck implements MiniGame {
       const win = this.logic.wonAt !== null
       draw.roundRect(g, 560, 430, 800, 180, 40, 'rgba(0,0,0,0.65)')
       draw.text(g, win ? '🎉 機器人拆光了！' : '⏰ 時間到！', 960, 490, 70, '#ffd23f')
-      draw.text(g, win ? `全員 +${WIN_BONUS} 分` : `還剩 ${alive} 個零件`, 960, 570, 40, '#fff')
+      draw.text(g, win ? `全員 +${this.logic.victoryBonus} 分` : `還剩 ${alive} 個零件`, 960, 570, 40, '#fff')
     }
   }
 
@@ -343,7 +344,7 @@ export default defineGame({
     '全員合作拆掉巨大機器人身上的 6 個螺栓！手機會告訴你要敲哪一個',
     `用力揮動手機（力道要 ${Math.round(MIN_POWER * 100)}% 以上）才算敲到，零件 HP 歸零就會掉下來`,
     `機器人開「護盾」時要停手，敲了反而自己暈 ${STUN} 秒`,
-    `個人分數 = 敲掉的 HP；全部拆光全員再 +${WIN_BONUS}`,
+    `個人分數 = 敲掉的 HP；全部拆光全員再 +${WIN_BONUS}（預設）`,
   ],
   controller: { type: 'swing', swingDirection: 'any', safetyNotice: true },
   scoring: { unit: 'HP' },

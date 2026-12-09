@@ -4,9 +4,9 @@ export type Phase='sleep'|'warning'|'awake'
 export class SneakLogic{
  readonly players:Record<string,Sneaker>
  phase:Phase='sleep';deadline:number
- constructor(readonly ids:string[],readonly random:()=>number,readonly duration=60){this.deadline=this.nap();this.players=Object.fromEntries(ids.map(id=>[id,{id,pos:0,velocity:0,axis:0,hideAt:-Infinity,opened:false,outAt:null,escapedAt:null}]))}
+ constructor(readonly ids:string[],readonly random:()=>number,readonly duration=60, readonly hideMs = HIDE){this.deadline=this.nap();this.players=Object.fromEntries(ids.map(id=>[id,{id,pos:0,velocity:0,axis:0,hideAt:-Infinity,opened:false,outAt:null,escapedAt:null}]))}
  private nap(){return 1.8+this.random()*2.2}
- set(id:string,y:number,now:number){const p=this.players[id];if(!p||p.outAt!==null||p.escapedAt!==null||!Number.isFinite(y))return;const v=Math.max(-1,Math.min(1,y));if(Math.abs(v)>.12){p.axis=v;p.hideAt=Infinity}else if(p.axis!==0){p.axis=0;p.hideAt=now+HIDE}}
+ set(id:string,y:number,now:number){const p=this.players[id];if(!p||p.outAt!==null||p.escapedAt!==null||!Number.isFinite(y))return;const v=Math.max(-1,Math.min(1,y));if(Math.abs(v)>.12){p.axis=v;p.hideAt=Infinity}else if(p.axis!==0){p.axis=0;p.hideAt=now+this.hideMs}}
  clear(id:string,now:number){this.set(id,0,now)}
  hidden(p:Sneaker,now:number){return p.axis===0&&now>=p.hideAt&&Math.abs(p.velocity)<.2}
  get active(){return this.ids.filter(id=>this.players[id].outAt===null&&this.players[id].escapedAt===null)}

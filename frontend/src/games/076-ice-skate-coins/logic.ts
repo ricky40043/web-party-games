@@ -112,7 +112,7 @@ export class IceSkateCoinsLogic {
   readonly targetCoins: number
   readonly targetDiamonds: number
 
-  constructor(playerIds: string[], duration = 45, rng: () => number = Math.random) {
+  constructor(playerIds: string[], duration = 45, rng: () => number = Math.random, readonly snowballPenalty = SNOWBALL_PENALTY) {
     this.order = [...playerIds]
     this.duration = duration
     this.rng = rng
@@ -306,7 +306,7 @@ export class IceSkateCoinsLogic {
           s.stunnedUntil = now + STUN_DURATION
           s.invulnUntil = now + INVULN_DURATION
           const prev = s.score
-          s.score = Math.max(0, s.score - SNOWBALL_PENALTY)
+          s.score = Math.max(0, s.score - this.snowballPenalty)
           s.hits += 1
           events.snowballHits.push({
             playerId: s.id,

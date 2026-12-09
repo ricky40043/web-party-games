@@ -70,7 +70,7 @@ class TripleChallenge implements MiniGame {
 
   initialize() {
     this.ids = this.ctx.players.map((p) => p.id)
-    this.logic = new TripleLogic(this.ids, this.ctx.duration, this.ctx.random)
+    this.logic = new TripleLogic(this.ids, this.ctx.duration, this.ctx.random, this.ctx.options?.awardPercent)
     this.out = new Outbox(this.ctx)
     this.scene=new TripleScene(this.ctx)
     this.c = this.ctx.createCanvas()

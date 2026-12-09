@@ -141,3 +141,11 @@ describe('088 配對高手', () => {
     expect(g.pending.has(id)).toBe(false)
   })
 })
+
+it.each([4, 5, 6, 7, 8])('設定 %i 對後，牌盤維持 24 格', pairCount => {
+  const tiles = makeBoard(seededRandom('host-options'), pairCount)
+  const counts = new Map<string, number>()
+  tiles.forEach(tile => counts.set(keyOf(tile), (counts.get(keyOf(tile)) ?? 0) + 1))
+  expect(tiles).toHaveLength(CELLS)
+  expect([...counts.values()].filter(count => count === 2)).toHaveLength(pairCount)
+})

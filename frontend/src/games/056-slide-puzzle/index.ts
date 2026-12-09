@@ -69,6 +69,7 @@ return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,co
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      this.ctx.options?.scrambleMoves,
     )
 
     // 1. 離屏繪製本回合熱氣球目標圖

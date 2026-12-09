@@ -115,6 +115,7 @@ export class HotFloorLogic {
     playerIds: string[],
     readonly duration: number,
     private rng: () => number,
+    readonly survivorBonus = SURVIVOR_BONUS,
   ) {
     const spawns = physics.spawnRing(playerIds.length, BOARD_CX, BOARD_CY, 230)
     this.players = playerIds.map((id, i) => ({
@@ -263,7 +264,7 @@ export class HotFloorLogic {
     const soleSurvivorId = survivors.length === 1 ? survivors[0].id : null
     for (const p of this.players) {
       const sec = this.survivalSeconds(p.id)
-      res[p.id] = p.id === soleSurvivorId ? round1(sec + SURVIVOR_BONUS) : sec
+      res[p.id] = p.id === soleSurvivorId ? round1(sec + this.survivorBonus) : sec
     }
     return res
   }
@@ -276,7 +277,7 @@ export class HotFloorLogic {
     for (const p of this.players) {
       const sec = this.survivalSeconds(p.id)
       if (p.id === soleSurvivorId) {
-        res[p.id] = `🔥 最後倖存 ${sec.toFixed(1)}s (+${SURVIVOR_BONUS})`
+        res[p.id] = `🔥 最後倖存 ${sec.toFixed(1)}s (+${this.survivorBonus})`
       } else if (p.alive) {
         res[p.id] = `✅ 存活 ${sec.toFixed(1)}s`
       } else {

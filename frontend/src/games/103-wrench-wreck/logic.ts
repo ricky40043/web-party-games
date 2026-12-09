@@ -56,6 +56,7 @@ export class WrenchLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly victoryBonus = WIN_BONUS,
   ) {
     const hp = partHp(ids.length)
     for (let i = 0; i < PART_COUNT; i++) this.bolts.push({ hp, maxHp: hp, fellAt: null })
@@ -131,7 +132,7 @@ export class WrenchLogic {
 
   scores(): Record<string, number> {
     const out: Record<string, number> = {}
-    const bonus = this.wonAt !== null ? WIN_BONUS : 0
+    const bonus = this.wonAt !== null ? this.victoryBonus : 0
     this.mechs.forEach((m, id) => (out[id] = m.damage + bonus))
     return out
   }

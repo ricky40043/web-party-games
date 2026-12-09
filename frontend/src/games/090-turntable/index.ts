@@ -43,6 +43,7 @@ class Turntable implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.starPoints,
     )
     this.scene = new TurntableScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
@@ -309,7 +310,7 @@ class Turntable implements MiniGame {
         draw.text(g, `${p.name.slice(0, 5)} ${r.delivered}`, left ? xx + 44 : xx - 44, yy, 22, '#3a2a10', left ? 'left' : 'right', 800)
       })
     })
-    draw.text(g, `⭐ ${STAR_VALUE} 分　💎 ${GEM_VALUE} 分`, CX, 96, 24, '#7a3e00', 'center', 800)
+    draw.text(g, `⭐ ${this.logic.starPoints} 分　💎 ${GEM_VALUE} 分`, CX, 96, 24, '#7a3e00', 'center', 800)
   }
 
   pause() {}
@@ -341,7 +342,7 @@ export default defineGame({
   thumbnail: '🌀',
   instructions: [
     '兩隊共用一個會轉的大圓盤，轉速會一直變，有時還會反轉！站著不動也會被盤子帶走',
-    `用搖桿撿盤上的寶物（⭐ ${STAR_VALUE} 分、💎 ${GEM_VALUE} 分，最多拿 ${CARRY_MAX} 個），送回盤邊自己隊的基地才算分`,
+    `用搖桿撿盤上的寶物（⭐ ${STAR_VALUE}（預設） 分、💎 ${GEM_VALUE} 分，最多拿 ${CARRY_MAX} 個），送回盤邊自己隊的基地才算分`,
     '高速撞到人會讓手上的寶物掉出來！隊伍總分高的隊獲勝，個人貢獻看自己送回的分數',
   ],
   controller: { type: 'joystick' },

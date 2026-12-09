@@ -59,6 +59,7 @@ class DartThrow implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.darts,
     )
 
     // 1. 建立 Three.js 3D 派對引擎（溫馨派對飛鏢館暖夜配色）
@@ -72,7 +73,7 @@ class DartThrow implements MiniGame {
     })
 
     // 2. 建立 3D 派對飛鏢館舞台（含 1～8 面飛鏢靶與動物選手）
-    this.hall = new DartHallScene(this.ctx.players, this.ctx.random)
+    this.hall = new DartHallScene(this.ctx.players, this.ctx.random, this.logic.dartCount)
     this.engine.scene.add(this.hall.root)
 
     // 3. 建立 3D 粒子系統與 3D 頒獎台（置於遠處 z=80）
@@ -120,7 +121,7 @@ class DartThrow implements MiniGame {
     this.started = true
     this.ctx.audio.go()
     this.ctx.audio.startBgm(138)
-    this.ctx.sendToPlayers({ prompt: '按住瞄準，放開射出！', locked: false, score: `第 1/${DARTS} 鏢 · 0 分` })
+    this.ctx.sendToPlayers({ prompt: '按住瞄準，放開射出！', locked: false, score: `第 1/${this.logic.dartCount} 鏢 · 0 分` })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -147,15 +148,15 @@ class DartThrow implements MiniGame {
 
     const t = this.logic.throwers.get(id)!
     const total = this.logic.total(id)
-    const left = DARTS - t.darts.length
+    const left = this.logic.dartCount - t.darts.length
     const pHex = this.ctx.player(id)?.hex ?? '#ffffff'
 
     // 立即更新手機端狀態
-    if (t.darts.length >= DARTS) {
+    if (t.darts.length >= this.logic.dartCount) {
       this.ctx.sendToPlayers({ prompt: `🎯 投完了！總分 ${total}`, locked: true, score: `${total} 分` }, [id])
     } else {
       this.ctx.sendToPlayers(
-        { prompt: dart.points ? `+${dart.points} 分！` : '脫靶了…', score: `第 ${t.darts.length + 1}/${DARTS} 鏢 · ${total} 分` },
+        { prompt: dart.points ? `+${dart.points} 分！` : '脫靶了…', score: `第 ${t.darts.length + 1}/${this.logic.dartCount} 鏢 · ${total} 分` },
         [id],
       )
     }
@@ -298,7 +299,7 @@ class DartThrow implements MiniGame {
         } else {
           this.reactions.delete(p.id)
           ch.setFacing(0)
-          if (t.darts.length >= DARTS && p.id === leaderId) {
+          if (t.darts.length >= this.logic.dartCount && p.id === leaderId) {
             ch.setAnimation('victory', 0.95)
           } else {
             ch.setAnimation('idle', 1)
@@ -352,7 +353,7 @@ class DartThrow implements MiniGame {
     const details: Record<string, string> = {}
     this.ctx.players.forEach((p) => {
       const t = this.logic.throwers.get(p.id)!
-      details[p.id] = `${scores[p.id] ?? 0} 分 (${t.darts.length}/${DARTS})`
+      details[p.id] = `${scores[p.id] ?? 0} 分 (${t.darts.length}/${this.logic.dartCount})`
     })
     return three.rankByScores(this.ctx.players, scores, details, false)
   }
@@ -382,7 +383,7 @@ class DartThrow implements MiniGame {
 
     // 2. 左上角補充說明膠囊（嚴格位於 y >= 86，不與主持人工具列重疊）
     draw.roundRect(g, 36, 92, 430, 50, 25, 'rgba(15, 23, 42, 0.78)', 'rgba(250, 204, 21, 0.65)', 2.5)
-    draw.text(g, `🎯 按住瞄準放開射出 · 每人 ${DARTS} 鏢`, 251, 118, 22, '#fef08a')
+    draw.text(g, `🎯 按住瞄準放開射出 · 每人 ${this.logic.dartCount} 鏢`, 251, 118, 22, '#fef08a')
 
     // 3. 3D 投影手抖警示與浮動得分字
     this.engine.camera.updateMatrixWorld()
@@ -444,7 +445,7 @@ export default defineGame({
   instructions: [
     '按住按鈕，3D 發光準心會在飛鏢靶上晃動；放開瞬間射出立體飛鏢！',
     '按越久越穩，但超過 3 秒手會開始抖並亮紅警示',
-    `每人 ${DARTS} 鏢：紅心 50、內環 25，往外 20/15/10/5，脫靶彈落 0 分，總分最高登頒獎台！`,
+    `預設每人 ${DARTS} 鏢：紅心 50、內環 25，往外 20/15/10/5，脫靶彈落 0 分，總分最高登頒獎台！`,
   ],
   controller: { type: 'hold-release', label: '按住瞄準' },
   scoring: { unit: '分' },

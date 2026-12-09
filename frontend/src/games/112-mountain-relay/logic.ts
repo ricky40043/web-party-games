@@ -96,6 +96,7 @@ export class MountainRelayLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly maxSpeed = VMAX,
   ) {
     this.teams = makeTeams(ids, 2, random)
     // 兩隊共用同一份落石表
@@ -169,7 +170,7 @@ export class MountainRelayLogic {
       const s = this.stick(id)
       const stunned = now < run.stunUntil
       if (!stunned) {
-        run.d += Math.max(0, s.y) * VMAX * this.speedMul(run) * dt
+        run.d += Math.max(0, s.y) * this.maxSpeed * this.speedMul(run) * dt
         run.x += s.x * LAT_SPEED * dt
         // 碎石區會往一側打滑
         if (terrainAt(run.d) === 'gravel') run.x += Math.sin(run.d * 0.09) * 0.35 * dt

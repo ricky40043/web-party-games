@@ -49,6 +49,7 @@ class LumberChop implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       makeBranches(this.ctx.random),
+    (this.ctx.options?.stunMs ?? 1500) / 1000,
     )
 
     // 1. 建立 Three.js Low Poly 3D 引擎（晴朗森林藍天）
@@ -494,7 +495,7 @@ export default defineGame({
   thumbnail: '🪓',
   instructions: [
     '按「左砍」站到樹左邊砍一節，按「右砍」站到右邊砍一節',
-    `樹往下掉時，若你那側有樹枝就會被打暈 ${STUN_SEC} 秒——看大螢幕換邊閃開`,
+    `樹往下掉時，若你那側有樹枝就會被打暈 ${STUN_SEC}（預設） 秒——看大螢幕換邊閃開`,
     '體力會一直下降，砍樹才能回復；歸零就出局，砍最多節的人獲勝',
   ],
   controller: {

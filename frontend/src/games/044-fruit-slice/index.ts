@@ -94,6 +94,7 @@ class FruitSlice implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+    this.ctx.options?.bombPenalty,
     )
 
     // 1. 建立陽光熱帶果園 3D 引擎
@@ -168,7 +169,7 @@ class FruitSlice implements MiniGame {
     this.started = true
     this.ctx.audio.go()
     this.ctx.audio.startBgm(138)
-    this.ctx.sendToPlayers({ prompt: `快速劃線切水果！別切到 💣（−${BOMB_PENALTY}）`, locked: false, score: '0 分' })
+    this.ctx.sendToPlayers({ prompt: `快速劃線切水果！別切到 💣（−${this.logic.bombPenalty}）`, locked: false, score: '0 分' })
   }
 
   private boardPtToWorld(station: FruitStation, pt: Pt, zOffset: number): THREE.Vector3 {
@@ -241,7 +242,7 @@ class FruitSlice implements MiniGame {
         this.particles.spawnSparks(wPos.x, wPos.y, wPos.z, 0xff3b30, 18)
         this.particles.spawnDust(wPos.x, wPos.y, wPos.z, 7)
         this.popups.push({
-          text: `💥 −${BOMB_PENALTY}`,
+          text: `💥 −${this.logic.bombPenalty}`,
           color: '#ff4d4d',
           worldPos: wPos,
           bornAt: this.now,
@@ -576,7 +577,7 @@ export default defineGame({
   instructions: [
     '大螢幕上每人一座 3D 切果木台，熱帶水果會從下方拋上來',
     '在手機上快速劃線揮出 3D 發光刀光，劃過自己果台的水果就切開 +1',
-    `一刀連切多顆有連段加成，切到 💣 扣 ${BOMB_PENALTY} 分；時間到分數最高者勝`,
+    `一刀連切多顆有連段加成，切到 💣 扣 ${BOMB_PENALTY}（預設） 分；時間到分數最高者勝`,
   ],
   controller: { type: 'touchpad', mode: 'free' },
   scoring: { unit: '分' },

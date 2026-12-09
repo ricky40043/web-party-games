@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { BEAM_R, FlashlightLogic, HOLD, METEOR_VALUE } from './logic'
+import { BEAM_R, FlashlightLogic, HOLD } from './logic'
 import {
   arenaToWorld,
   BEAM_WORLD_R,
@@ -67,6 +67,7 @@ class FlashlightHunt implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.meteorPoints,
     )
 
     // 1. 建立深藍夢幻夜空 Three.js 3D 引擎
@@ -237,7 +238,7 @@ class FlashlightHunt implements MiniGame {
         const b = this.logic.beams.get(c.playerId)!
         this.send(c.playerId, {
           score: `${b.score} 分`,
-          prompt: meteor ? `🌠 抓到流星！+${METEOR_VALUE}` : '⭐ 收集一顆星星！',
+          prompt: meteor ? `🌠 抓到流星！+${this.logic.meteorPoints}` : '⭐ 收集一顆星星！',
         })
       }
 

@@ -74,8 +74,9 @@ export class ArchRivalLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly maxTurns = MAX_TURNS,
   ) {
-    this.turns = Math.max(1, Math.min(ids.length, MAX_TURNS))
+    this.turns = Math.max(1, Math.min(ids.length, this.maxTurns))
     this.order = rotation(ids, this.turns, random)
     this.segLen = duration / this.turns
     this.activeLen = Math.max(1, this.segLen - PREP)

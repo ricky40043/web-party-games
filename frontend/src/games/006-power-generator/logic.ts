@@ -29,6 +29,7 @@ export class PowerLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly energyPerTurn = KJ_PER_TURN,
   ) {
     ids.forEach((id) => this.gens.set(id, { energy: 0, lastAngle: 0, lastAt: null, lastSpinAt: -Infinity, rate: 0 }))
   }
@@ -59,7 +60,7 @@ export class PowerLogic {
     g.lastAngle = angle // 超過上限的部分直接捨去
     if (atMs > g.lastAt) g.lastAt = atMs
     if (counted <= 0) return 0
-    const kj = (counted / TAU) * KJ_PER_TURN
+    const kj = (counted / TAU) * this.energyPerTurn
     g.energy += kj
     const inst = elapsed > 0 ? counted / TAU / elapsed : 0
     // 距離上次轉動太久就直接用這次的速度，否則平滑

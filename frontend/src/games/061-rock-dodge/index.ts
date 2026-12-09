@@ -54,6 +54,7 @@ class RockDodge implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.survivorBonus,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -383,7 +384,7 @@ class RockDodge implements MiniGame {
     if (!this.started) {
       draw.roundRect(g, 560, 420, 800, 140, 28, 'rgba(42,24,12,0.82)', '#ffc12e', 5)
       draw.text(g, '🪨 閃開紅圈與落石黑影！', 960, 472, 46, '#fff')
-      draw.text(g, `活到最後或最後生還者額外 +${SURVIVOR_BONUS} 分`, 960, 524, 28, '#ffd23f')
+      draw.text(g, `活到最後或最後生還者額外 +${this.logic.survivorBonus} 分`, 960, 524, 28, '#ffd23f')
     }
 
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
@@ -431,7 +432,7 @@ export default defineGame({
     '推手機搖桿在峽谷裡自由閃避，別被別人擠進危險區！',
     '地面出現逐漸變紅的落點陰影時，岩石馬上就要從天上砸下來',
     '隨時間推移落石越來越密，還會有巨型落石從天而降',
-    `存活秒數即為分數，撐到最後或最後生還者額外 +${SURVIVOR_BONUS} 分！`,
+    `存活秒數即為分數，撐到最後或最後生還者額外 +${SURVIVOR_BONUS}（預設） 分！`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

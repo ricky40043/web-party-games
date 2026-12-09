@@ -14,7 +14,7 @@ export class SnowArenaLogic {
  readonly players:Record<string,Fighter>
  readonly sticks=new StickState()
  shots:Shot[]=[]
- constructor(readonly ids:string[],readonly duration=60){
+ constructor(readonly ids:string[],readonly duration=60, readonly buildPresses = BUILD_PRESSES){
   this.radius=Math.max(7.5,6.5+ids.length*.42)
   const sp=spawnRing(ids.length,0,0,this.radius*.54)
   this.players=Object.fromEntries(ids.map((id,i)=>[id,{id,...sp[i],vx:0,vy:0,r:.48,m:1,dirX:-sp[i].x/(this.radius*.54),dirY:-sp[i].y/(this.radius*.54),charge:0,growth:0,readyAt:Infinity,lastPress:-Infinity,hitUntil:-Infinity,outAt:null}]))
@@ -28,7 +28,7 @@ export class SnowArenaLogic {
  action(id:string,now:number):'build'|'throw'|null{
   const p=this.players[id]
   if(!p||p.outAt!==null||!Number.isFinite(now)||this.over(now)||now<p.hitUntil||now-p.lastPress<BUILD_GAP)return null
-  if(p.charge<BUILD_PRESSES){p.lastPress=now;p.charge++;if(p.charge===BUILD_PRESSES)p.readyAt=now+READY_DELAY;return 'build'}
+  if(p.charge<this.buildPresses){p.lastPress=now;p.charge++;if(p.charge===this.buildPresses)p.readyAt=now+READY_DELAY;return 'build'}
   if(now<p.readyAt)return null
   const b=this.held(p),speed=12-b.r*2
   this.shots.push({...b,vx:p.dirX*speed,vy:p.dirY*speed,born:now})
@@ -45,10 +45,10 @@ export class SnowArenaLogic {
     if(now<p.hitUntil){p.vx*=Math.exp(-1.4*h);p.vy*=Math.exp(-1.4*h)}
     else{
      if(moving>.12){p.dirX=s.x/moving;p.dirY=-s.y/moving}
-     steer(p,s.x,s.y,h,24,p.charge===0?6.1:p.charge<BUILD_PRESSES?2.2:5.1-snowRadius(p)*1.5,4)
+     steer(p,s.x,s.y,h,24,p.charge===0?6.1:p.charge<this.buildPresses?2.2:5.1-snowRadius(p)*1.5,4)
     }
     integrate(p,h)
-    if(p.charge===BUILD_PRESSES&&now>=p.hitUntil&&moving>.12)p.growth=Math.min(MAX_GROWTH,p.growth+Math.hypot(p.vx,p.vy)*h*.072)
+    if(p.charge===this.buildPresses&&now>=p.hitUntil&&moving>.12)p.growth=Math.min(MAX_GROWTH,p.growth+Math.hypot(p.vx,p.vy)*h*.072)
    }
    collideAll(active,.2)
    for(const s of this.shots){s.x+=s.vx*h;s.y+=s.vy*h}
@@ -62,7 +62,7 @@ export class SnowArenaLogic {
     if(Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r){remove(a);remove(b)}
    }
    for(const s of snow){
-    if(gone.has(s)||s.fighter&&s.fighter.charge<BUILD_PRESSES)continue
+    if(gone.has(s)||s.fighter&&s.fighter.charge<this.buildPresses)continue
     for(const p of active){
      if(p.id===s.owner||Math.hypot(p.x-s.x,p.y-s.y)>=p.r+s.r)continue
      let dx=p.x-s.x,dy=p.y-s.y

@@ -38,6 +38,7 @@ export class HotPotatoLogic {
     ids: string[],
     readonly durationMs: number,
     private random: () => number = Math.random,
+    readonly fuseFactor = 1,
   ) {
     this.order = ids.slice()
     ids.forEach((id) => {
@@ -63,7 +64,7 @@ export class HotPotatoLogic {
     this.round++
     this.holder = pool[Math.floor(this.random() * pool.length)]
     this.receivedAt = nowMs
-    this.fuseAt = nowMs + FUSE_MIN_MS + this.random() * (FUSE_MAX_MS - FUSE_MIN_MS)
+    this.fuseAt = nowMs + (FUSE_MIN_MS + this.random() * (FUSE_MAX_MS - FUSE_MIN_MS)) * this.fuseFactor
     this.phase = 'playing'
     return { type: 'round', round: this.round, holder: this.holder }
   }

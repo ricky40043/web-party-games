@@ -105,6 +105,7 @@ class IceSkateCoins implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.snowballPenalty,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -602,7 +603,7 @@ class IceSkateCoins implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
     draw.roundRect(g, 24, 20, 520, 50, 25, 'rgba(15, 45, 78, 0.75)', 'rgba(255,255,255,0.4)', 2.5)
-    draw.text(g, `🪙 +${COIN_VALUE}　💎 +${DIAMOND_VALUE}　撞雪球 ❄️ -${SNOWBALL_PENALTY}`, 284, 46, 22, '#ffffff')
+    draw.text(g, `🪙 +${COIN_VALUE}　💎 +${DIAMOND_VALUE}　撞雪球 ❄️ -${this.logic.snowballPenalty}`, 284, 46, 22, '#ffffff')
 
     for (const f of this.floats) {
       const age = (this.now - f.at) / 0.9
@@ -672,7 +673,7 @@ export default defineGame({
   instructions: [
     '用搖桿在超滑的溜冰場上滑行，享受冰面慣性與甩尾轉彎！',
     '收集金幣 🪙 (+10 分) 與限時閃耀冰鑽 💎 (+25 分)，小心對手輕微互撞搶位',
-    `閃開場上彈跳的雪球 ❄️！撞到會打滑暈眩並扣 ${SNOWBALL_PENALTY} 分，45 秒內最高分獲勝`,
+    `閃開場上彈跳的雪球 ❄️！撞到會打滑暈眩並扣 ${SNOWBALL_PENALTY}（預設） 分，45 秒內最高分獲勝`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

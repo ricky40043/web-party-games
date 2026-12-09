@@ -81,6 +81,7 @@ class SandwichStack implements MiniGame {
     this.logic = new SandwichLogic(
       this.ctx.players.map((p) => p.id),
       this.notes,
+    this.ctx.options?.wrongPenalty,
     )
 
     // 1. 陽光歐式烘焙坊 Three.js 引擎

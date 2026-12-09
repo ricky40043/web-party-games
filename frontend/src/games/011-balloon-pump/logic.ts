@@ -20,8 +20,8 @@ export interface Balloon {
 }
 
 /** 用亂數產生共用的打氣量序列（每下 2～4%，取到 0.1） */
-export function makeIncrements(random: () => number, n = MAX_PUMPS): number[] {
-  return Array.from({ length: n }, () => Math.round((2 + random() * 2) * 10) / 10)
+export function makeIncrements(random: () => number, n = MAX_PUMPS, pumpFactor = 1): number[] {
+  return Array.from({ length: n }, () => Math.round((2 + random() * 2) * pumpFactor * 10) / 10)
 }
 
 export function scoreFor(b: Balloon): number {

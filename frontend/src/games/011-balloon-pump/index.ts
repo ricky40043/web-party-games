@@ -50,7 +50,7 @@ class BalloonPump implements MiniGame {
     this.logic = new BalloonLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
-      makeIncrements(this.ctx.random),
+      makeIncrements(this.ctx.random, undefined, (this.ctx.options?.pumpPercent ?? 100) / 100),
     )
 
     // 1. 建立 Three.js 晴朗陽光藍天 3D 引擎

@@ -100,6 +100,7 @@ export class TurntableLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number,
+    readonly starPoints = STAR_VALUE,
   ) {
     this.teams = teamsSdk.makeTeams(ids, 2, random)
     this.teamScore = this.teams.map(() => 0)
@@ -138,7 +139,7 @@ export class TurntableLogic {
       x: CX + Math.cos(a) * r,
       y: CY + Math.sin(a) * r,
       kind: gem ? 'gem' : 'star',
-      value: gem ? GEM_VALUE : STAR_VALUE,
+      value: gem ? GEM_VALUE : this.starPoints,
       lockOwner: null,
       lockUntil: 0,
       spawnedAt: now,

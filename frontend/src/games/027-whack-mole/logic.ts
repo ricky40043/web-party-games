@@ -22,7 +22,7 @@ export interface Mole {
   end: number
 }
 
-export function makeMoles(random: () => number, duration: number): Mole[] {
+export function makeMoles(random: () => number, duration: number, staySec = STAY_SEC): Mole[] {
   const moles: Mole[] = []
   let t = FIRST_AT
   while (t < duration - 0.3) {
@@ -34,7 +34,7 @@ export function makeMoles(random: () => number, duration: number): Mole[] {
       const hole = free[Math.floor(random() * free.length)]
       const r = random()
       const kind: MoleKind = r < 0.12 ? 'bomb' : r < 0.22 ? 'gold' : 'normal'
-      moles.push({ id: moles.length, hole, kind, start: t, end: t + STAY_SEC })
+      moles.push({ id: moles.length, hole, kind, start: t, end: t + staySec })
     }
     t += 0.5 + random() * 0.5
   }

@@ -127,6 +127,7 @@ export class TrampolineLogic {
     playerIds: string[],
     readonly duration: number = 45,
     private readonly rng: () => number = Math.random,
+    readonly crownPoints = 70,
   ) {
     const startV = launchVelocityForLevel(MIN_LEVEL)
     for (const id of playerIds) {
@@ -163,7 +164,7 @@ export class TrampolineLogic {
       id: this.nextItemId++,
       slot,
       kind: spec.kind,
-      points: spec.points,
+      points: spec.kind === 'crown' ? this.crownPoints : spec.points,
       y: this.randomY(spec),
       radiusY: spec.radiusY,
       phase: this.rng() * Math.PI * 2,

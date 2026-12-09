@@ -52,6 +52,7 @@ export class UfoCatchLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly beamCooldownMs = BEAM_COOLDOWN,
   ) {
     this.segments = planSegments(ids, duration, random)
     this.ledger = new Ledger(ids)
@@ -102,7 +103,7 @@ export class UfoCatchLogic {
     if (!s || s.hunterId !== id || this.phase(now) !== 'play') return false
     if (now < this.beamReadyAt) return false
     this.beamStart = now
-    this.beamReadyAt = now + BEAM_TIME + BEAM_COOLDOWN
+    this.beamReadyAt = now + BEAM_TIME + this.beamCooldownMs
     return true
   }
 

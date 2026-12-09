@@ -9,7 +9,7 @@ class Game extends ExpansionRound{
  private flags!:Record<Flag,THREE.Group>
  private boats=new Map<string,{g:THREE.Group;flags:Record<Flag,THREE.Group>;rope:THREE.Mesh;x:number}>()
  constructor(ctx:GameContext){super(ctx,'雙旗反應挑戰','看清紅白旗｜假動作別按｜錯誤淘汰')}
- protected setup(){this.logic=new FlagLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration)
+ protected setup(){this.logic=new FlagLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,this.ctx.options?.fakeFromRound)
   box(this.field,35,.4,27,0x318bba,0,-.4,0);box(this.field,8,.6,3.8,0x9b653d,0,.65,-4.7)
   box(this.field,8.2,.16,3.9,0xe4ad6a,0,1,-4.7)
   for(let k=0;k<10;k++)box(this.field,.055,.03,3.7,0xb9824f,(k-4.5)*.77,1.09,-4.7)

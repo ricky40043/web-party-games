@@ -1,8 +1,8 @@
 import {PartyRound} from '@/sdk/round-216-base'
 export class Logic extends PartyRound{
  readyGrip:Record<string,boolean>={}
- constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);for(const id of ids)this.readyGrip[id]=false}
- press(id:string,now:number){if(!this.can(id,now,.24)||!this.readyGrip[id]||this.players[id].dz<.5)return false;const p=this.players[id];p.last=now;this.readyGrip[id]=false;p.score++;if(p.score>=20){p.finish=now;p.out=true;p.hit=now}return true}
+ constructor(ids:string[],random:()=>number,duration:number,readonly goal=20){super(ids,random,duration);for(const id of ids)this.readyGrip[id]=false}
+ press(id:string,now:number){if(!this.can(id,now,.24)||!this.readyGrip[id]||this.players[id].dz<.5)return false;const p=this.players[id];p.last=now;this.readyGrip[id]=false;p.score++;if(p.score>=this.goal){p.finish=now;p.out=true;p.hit=now}return true}
  step(dt:number,now:number){super.step(dt,now);for(const id of this.ids)if(this.players[id].dz<-.5&&!this.players[id].out)this.readyGrip[id]=true}
- over(){return super.over()||this.ids.some(id=>this.players[id].score>=20)}
+ over(){return super.over()||this.ids.some(id=>this.players[id].score>=this.goal)}
 }

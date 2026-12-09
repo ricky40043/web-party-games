@@ -82,6 +82,7 @@ class TreasureDive implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.oxygenPenalty,
     )
 
     // 水下：藍綠色霧
@@ -236,7 +237,7 @@ class TreasureDive implements MiniGame {
         this.lastSent.set(emg.playerId, now)
         this.lastStatus.set(emg.playerId, 'surfacing')
         this.ctx.sendToPlayers(
-          { prompt: `🫧 氧氣歸零！緊急上浮回水面（-${OXYGEN_EMPTY_PENALTY} 分）`, score: `${diver?.score ?? 0} 分 · 🫧0%` },
+          { prompt: `🫧 氧氣歸零！緊急上浮回水面（-${this.logic.oxygenPenalty} 分）`, score: `${diver?.score ?? 0} 分 · 🫧0%` },
           [emg.playerId],
         )
       }
@@ -684,7 +685,7 @@ export default defineGame({
   thumbnail: '🤿',
   instructions: [
     '用搖桿自由潛入海底世界！中層撿珍珠貝 🐚 (+15)，深海沉船搶寶箱 💎 (+35) 與限時黃金皇冠 👑 (+60)',
-    `注意頭頂氧氣條！深海耗氧較快，記得游回頂部水面補氣；氧氣歸零會緊急上浮並扣 ${OXYGEN_EMPTY_PENALTY} 分`,
+    `注意頭頂氧氣條！深海耗氧較快，記得游回頂部水面補氣；氧氣歸零會緊急上浮並扣 ${OXYGEN_EMPTY_PENALTY}（預設） 分`,
     `小心慢速飄動的發光水母 🪼（碰到扣 ${JELLY_OXYGEN_LOSS}% 氧氣並震退），50 秒內最高分獲勝！`,
   ],
   controller: { type: 'joystick' },

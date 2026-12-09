@@ -42,6 +42,7 @@ class MountainRelay implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.maxSpeed,
     )
     this.scene=new MountainScene(this.ctx,this.logic)
     this.c = this.ctx.createCanvas()

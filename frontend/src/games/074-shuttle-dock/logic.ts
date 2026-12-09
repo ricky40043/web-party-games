@@ -215,7 +215,7 @@ export class ShuttleDockLogic {
   readonly playerIds: string[]
   readonly duration: number
 
-  constructor(playerIds: string[], duration: number, rng: () => number, customStages?: StageConfig[]) {
+  constructor(playerIds: string[], duration: number, rng: () => number, customStages?: StageConfig[], readonly stageCount = STAGE_COUNT) {
     this.playerIds = [...playerIds]
     this.duration = duration
     this.stages = customStages ?? generateStages(rng)
@@ -416,7 +416,7 @@ export class ShuttleDockLogic {
             ship.dockTimer = 0
             ship.clearFlashTimer = 0.75
 
-            if (ship.stageIndex >= STAGE_COUNT) {
+            if (ship.stageIndex >= this.stageCount) {
               ship.clearedAt = now
               ship.vx = 0
               ship.vy = 0
@@ -469,7 +469,7 @@ export class ShuttleDockLogic {
     if (!ship) return 0
     if (ship.clearedAt !== null) {
       const remaining = Math.max(0, this.duration - ship.clearedAt)
-      return STAGE_COUNT * STAGE_CLEAR_POINTS + Math.round(remaining * REMAINING_SEC_BONUS)
+      return this.stageCount * STAGE_CLEAR_POINTS + Math.round(remaining * REMAINING_SEC_BONUS)
     }
     const base = ship.stageIndex * STAGE_CLEAR_POINTS
     const progressBonus = Math.round(this.stageProgress(playerId) * MAX_PROGRESS_POINTS)
@@ -504,7 +504,7 @@ export class ShuttleDockLogic {
         out[id] = `全通 ${ship.clearedAt.toFixed(1)}s (+${Math.round(remaining * REMAINING_SEC_BONUS)})`
       } else {
         const pct = Math.round(this.stageProgress(id) * 100)
-        out[id] = `${ship.stageIndex}/${STAGE_COUNT} 關・進度 ${pct}%`
+        out[id] = `${ship.stageIndex}/${this.stageCount} 關・進度 ${pct}%`
       }
     }
     return out

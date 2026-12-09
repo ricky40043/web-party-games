@@ -61,6 +61,7 @@ export class FlashlightLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number,
+    readonly meteorPoints = METEOR_VALUE,
   ) {
     const n = ids.length
     const cx = (ARENA.left + ARENA.right) / 2
@@ -182,7 +183,7 @@ export class FlashlightLogic {
         }
       }
       if (winner) {
-        const value = s.kind === 'meteor' ? METEOR_VALUE : STAR_VALUE
+        const value = s.kind === 'meteor' ? this.meteorPoints : STAR_VALUE
         const b = this.beams.get(winner)!
         b.score += value
         if (s.kind === 'meteor') b.meteors += 1

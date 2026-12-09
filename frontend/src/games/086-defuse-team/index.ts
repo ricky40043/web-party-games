@@ -43,7 +43,7 @@ class DefuseTeam implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const puzzles = Array.from({ length: BOMB_COUNT }, () => makePuzzle(this.ctx.random))
+    const puzzles = Array.from({ length: this.ctx.options?.bombs ?? BOMB_COUNT }, () => makePuzzle(this.ctx.random))
     this.logic = new DefuseLogic(
       this.ctx.players.map((p) => p.id),
       puzzles,
@@ -68,7 +68,7 @@ class DefuseTeam implements MiniGame {
     const t = this.logic.teamOf.get(id)
     if (!t) return
     if (t.finishedAt !== null) {
-      this.phone.send(id, { prompt: `🎉 ${BOMB_COUNT} 顆全部拆除！`, buttons: BUTTONS, columns: 2, locked: true, score: `${t.team.name}｜完成`, ...extra })
+      this.phone.send(id, { prompt: `🎉 ${this.logic.puzzles.length} 顆全部拆除！`, buttons: BUTTONS, columns: 2, locked: true, score: `${t.team.name}｜完成`, ...extra })
       return
     }
     const clues = this.logic.cluesFor(id)
@@ -80,7 +80,7 @@ class DefuseTeam implements MiniGame {
       columns: 2,
       enabled: BUTTONS.map((b) => b.id).filter((b) => !t.wrongCuts.some((w) => String(w) === b)),
       locked,
-      score: `${t.team.name}｜已拆 ${t.defused} / ${BOMB_COUNT}`,
+      score: `${t.team.name}｜已拆 ${t.defused} / ${this.logic.puzzles.length}`,
       ...extra,
     })
   }
@@ -163,9 +163,9 @@ class DefuseTeam implements MiniGame {
     draw.roundRect(g, x, y, w, 80, 32, t.team.color)
     draw.text(g, t.team.name, x + 30, y + 40, 40, '#fff', 'left')
     // 進度
-    for (let b = 0; b < BOMB_COUNT; b++) {
+    for (let b = 0; b < this.logic.puzzles.length; b++) {
       const done = b < t.defused
-      draw.text(g, done ? '✅' : b === t.bomb ? '💣' : '⚪', x + w - 60 - (BOMB_COUNT - 1 - b) * 62, y + 40, 40)
+      draw.text(g, done ? '✅' : b === t.bomb ? '💣' : '⚪', x + w - 60 - (this.logic.puzzles.length - 1 - b) * 62, y + 40, 40)
     }
 
     const p = this.logic.puzzleOf(t)
@@ -301,7 +301,7 @@ export default defineGame({
   instructions: [
     '每顆炸彈有 4 條彩色線，規則手冊被拆給隊員：每人手機上的線索都不一樣',
     '把自己的線索唸給隊友聽，綜合全部線索只會剩一條線能剪',
-    `任何隊員按「剪 X 線」就作答：剪錯全隊罰停 ${PENALTY_SEC} 秒；${BOMB_COUNT} 顆拆完或時間到比拆除數，同數比速度`,
+    `任何隊員按「剪 X 線」就作答：剪錯全隊罰停 ${PENALTY_SEC} 秒；全部拆完或時間到比拆除數，同數比速度`,
   ],
   controller: { type: 'multi-button', buttons: BUTTONS, columns: 2 },
   scoring: { unit: '分' },

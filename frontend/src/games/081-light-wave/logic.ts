@@ -121,6 +121,7 @@ export class LightWaveLogic {
     readonly ids: string[],
     readonly duration: number,
     _random: () => number = Math.random,
+    readonly waveCooldownMs = WAVE_COOLDOWN,
   ) {
     const spots = physics.spawnRing(ids.length, CX, CY, SPAWN_R)
     ids.forEach((id, i) => {
@@ -203,7 +204,7 @@ export class LightWaveLogic {
       age: 0,
     }
     this.waves.push(wave)
-    p.waveCd = WAVE_COOLDOWN
+    p.waveCd = this.waveCooldownMs
     return wave
   }
 

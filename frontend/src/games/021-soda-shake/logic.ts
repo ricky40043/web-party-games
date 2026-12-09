@@ -39,6 +39,7 @@ export class SodaShakeLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly leakRate = LEAK_PER_SEC,
   ) {
     ids.forEach((id) => this.bottles.set(id, { pressure: 0, burst: false, burstAt: null, shakes: 0, lastShakeAt: -Infinity }))
   }
@@ -67,7 +68,7 @@ export class SodaShakeLogic {
     if (effective <= 0) return
     this.bottles.forEach((b) => {
       if (b.burst) return
-      b.pressure = Math.max(0, b.pressure - LEAK_PER_SEC * effective)
+      b.pressure = Math.max(0, b.pressure - this.leakRate * effective)
     })
   }
 

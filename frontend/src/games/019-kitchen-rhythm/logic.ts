@@ -59,9 +59,9 @@ export function judgeOffset(offsetMs: number): Judgment {
 }
 
 /** 依連擊（判定前的連擊數）算分 */
-export function pointsFor(j: Judgment, comboBefore: number) {
+export function pointsFor(j: Judgment, comboBefore: number, comboAt = COMBO_BONUS_AT) {
   const base = POINTS[j]
-  return comboBefore >= COMBO_BONUS_AT ? Math.round(base * (1 + COMBO_BONUS)) : base
+  return comboBefore >= comboAt ? Math.round(base * (1 + COMBO_BONUS)) : base
 }
 
 /** 產生譜面：前兩小節固定暖身（不換軌），最後一小節收尾，其餘隨機節奏型並隨機換軌 */
@@ -144,6 +144,7 @@ export class KitchenRhythmLogic {
   constructor(
     ids: string[],
     readonly chart: Note[],
+    readonly comboAt = COMBO_BONUS_AT,
   ) {
     ids.forEach((id) =>
       this.players.set(id, {
@@ -178,7 +179,7 @@ export class KitchenRhythmLogic {
       return { kind: 'empty' }
     }
     const judgment = judgeOffset(atMs - best.t)
-    const points = pointsFor(judgment, p.combo)
+    const points = pointsFor(judgment, p.combo, this.comboAt)
     this.record(p, best.id, judgment, points, atMs)
     return { kind: 'judged', judgment, points, noteId: best.id, lane }
   }

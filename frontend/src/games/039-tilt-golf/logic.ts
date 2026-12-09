@@ -111,6 +111,7 @@ export class TiltGolfLogic {
     ids: string[],
     readonly duration: number,
     readonly courses: Course[],
+    readonly holeSeconds = HOLE_LIMIT,
   ) {
     ids.forEach((id) =>
       this.golfers.set(id, {
@@ -145,7 +146,7 @@ export class TiltGolfLogic {
   remaining(id: string, now: number) {
     const g = this.golfers.get(id)
     if (!g || g.hole >= HOLES || g.restUntil !== null) return 0
-    return Math.max(0, g.holeStart + HOLE_LIMIT - now)
+    return Math.max(0, g.holeStart + this.holeSeconds - now)
   }
 
   private collide(g: Golfer, c: Course) {
@@ -196,9 +197,9 @@ export class TiltGolfLogic {
   }
 
   private finishHole(g: Golfer, now: number, sunk: boolean) {
-    const sec = sunk ? now - g.holeStart : HOLE_LIMIT
+    const sec = sunk ? now - g.holeStart : this.holeSeconds
     g.seconds.push(sec)
-    g.strokes.push(sunk ? strokesFor(sec) : TIMEOUT_STROKES)
+    g.strokes.push(sunk ? strokesFor(sec) : strokesFor(this.holeSeconds) + TIMEOUT_PENALTY)
     g.lastEvent = sunk ? 'sunk' : 'timeout'
     g.vx = 0
     g.vy = 0
@@ -228,7 +229,7 @@ export class TiltGolfLogic {
         g.y = c.start.y
       }
       const c = this.courses[g.hole]
-      if (now - g.holeStart >= HOLE_LIMIT) {
+      if (now - g.holeStart >= this.holeSeconds) {
         this.finishHole(g, now, false)
         res.timeout.push(id)
         return

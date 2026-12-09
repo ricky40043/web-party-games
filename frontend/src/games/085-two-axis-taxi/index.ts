@@ -41,6 +41,7 @@ class TwoAxisTaxi implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.fareGoal,
     )
     this.panels = draw.grid(this.logic.cabs.length, 96, 1064, 24, 1896)
     this.scene = new TaxiScene(this.ctx, this.logic.cabs)
@@ -151,7 +152,7 @@ class TwoAxisTaxi implements MiniGame {
     const solo = this.logic.cabs.length === 1
     draw.text(
       g,
-      solo ? `挑戰目標：${SOLO_TARGET} 位乘客` : '載客最多的車隊獲勝',
+      solo ? `挑戰目標：${this.logic.fareGoal} 位乘客` : '載客最多的車隊獲勝',
       1880,
       46,
       28,
@@ -196,7 +197,7 @@ class TwoAxisTaxi implements MiniGame {
       draw.text(g, `${tag}${pl.name.slice(0, 4)}`, x + 38, p.y + 38, 20, '#333', 'left', 800)
       x += 150
     }
-    const goal = this.logic.cabs.length === 1 ? ` / ${SOLO_TARGET}` : ''
+    const goal = this.logic.cabs.length === 1 ? ` / ${this.logic.fareGoal}` : ''
     draw.text(g, `🧍 ${cab.delivered}${goal}`, p.x + p.w - 30, p.y + 38, 34, '#13315c', 'right', 900)
 
     const m = this.mapRect(i)
@@ -381,7 +382,7 @@ export default defineGame({
   instructions: [
     '兩人一台計程車：一人只能控制左右、另一人只能控制上下，看手機上寫你負責哪個軸',
     '先開到乘客身邊讓他上車，再送到 🏁 目的地，送達 +1 位；3 人組的第三人負責按「喇叭加速」',
-    `時間到載客最多的車隊獲勝；只有一組時挑戰載滿 ${SOLO_TARGET} 位！操作越多個人貢獻越高`,
+    `時間到載客最多的車隊獲勝；只有一組時挑戰載滿 ${SOLO_TARGET}（預設） 位！操作越多個人貢獻越高`,
   ],
   controller: { type: 'joystick', actionButton: '喇叭加速' },
   scoring: { unit: '分' },

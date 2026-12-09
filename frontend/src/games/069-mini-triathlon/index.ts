@@ -72,6 +72,7 @@ class MiniTriathlonGame implements MiniGame {
     this.logic = new TriathlonLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+      this.ctx.options?.finishBonusRate,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

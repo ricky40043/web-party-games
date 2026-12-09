@@ -36,6 +36,7 @@ class FallingFloorGame implements MiniGame {
     this.logic = new FallingFloorLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+    this.ctx.options?.survivorBonus,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -271,7 +272,7 @@ class FallingFloorGame implements MiniGame {
     const stats: Record<string, string> = {}
     for (const ps of this.logic.players) {
       const sec = this.logic.survivedSeconds(ps, this.now)
-      scores[ps.id] = ps.alive ? sec + SURVIVOR_BONUS : sec
+      scores[ps.id] = ps.alive ? sec + this.logic.survivorBonus : sec
       stats[ps.id] = ps.alive ? `${sec.toFixed(1)} 秒` : `💀 ${sec.toFixed(1)} 秒`
     }
     return three.rankByScores(this.ctx.players, scores, stats)
@@ -301,7 +302,7 @@ class FallingFloorGame implements MiniGame {
     if (!this.started) {
       draw.roundRect(g, 540, 420, 840, 140, 28, 'rgba(20,32,60,0.84)', '#ffe066', 5)
       draw.text(g, `🕳️ 踩過的地磚 ${CRACK_DURATION} 秒後就會掉下去！`, 960, 472, 40, '#fff')
-      draw.text(g, `踩空或走出邊界就墜落；撐到最後額外 +${SURVIVOR_BONUS} 分`, 960, 524, 28, '#ffe066')
+      draw.text(g, `踩空或走出邊界就墜落；撐到最後額外 +${this.logic.survivorBonus} 分`, 960, 524, 28, '#ffe066')
     }
 
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
@@ -352,7 +353,7 @@ export default defineGame({
   instructions: [
     `大家共用 ${COLS}×${ROWS} 塊懸空地磚，用搖桿移動並卡位搶地盤！`,
     `踩上完整地磚就會開始晃動變紅，${CRACK_DURATION} 秒後旋轉掉進雲海，停在原地必掉無疑`,
-    `踩空或跑出邊界即墜落淘汰！存活越久分數越高，最後站著或撐到結束額外 +${SURVIVOR_BONUS} 分`,
+    `踩空或跑出邊界即墜落淘汰！存活越久分數越高，最後站著或撐到結束額外 +${SURVIVOR_BONUS}（預設） 分`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

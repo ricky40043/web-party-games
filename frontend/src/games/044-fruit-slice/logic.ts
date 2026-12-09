@@ -107,6 +107,7 @@ export class FruitLogic {
     ids: string[],
     rnd: () => number,
     readonly duration: number,
+    readonly bombPenalty = BOMB_PENALTY,
   ) {
     this.items = makeSchedule(rnd, duration)
     ids.forEach((id) =>
@@ -151,7 +152,7 @@ export class FruitLogic {
     for (const { it } of hits) {
       s.cut.set(it.id, now)
       if (it.bomb) {
-        s.score -= BOMB_PENALTY
+        s.score -= this.bombPenalty
         s.bombs += 1
         s.combo = 0
         res.bomb = true

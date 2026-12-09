@@ -23,11 +23,11 @@ export interface Star {
 }
 
 /** ⭐ 出現序列：第 4～7 秒第一顆，之後每 5～8 秒一顆，最後 3 秒不再出 */
-export function makeStars(random: () => number, duration: number, cells: number): Star[] {
+export function makeStars(random: () => number, duration: number, cells: number, starSeconds = STAR_LIFE): Star[] {
   const stars: Star[] = []
   let t = 4 + random() * 3
   while (t < duration - 3) {
-    stars.push({ id: stars.length, cell: Math.floor(random() * cells), start: t, end: Math.min(duration, t + STAR_LIFE), takenBy: null })
+    stars.push({ id: stars.length, cell: Math.floor(random() * cells), start: t, end: Math.min(duration, t + starSeconds), takenBy: null })
     t += 5 + random() * 3
   }
   return stars

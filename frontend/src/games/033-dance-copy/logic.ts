@@ -59,9 +59,9 @@ export function judgeOffset(offsetMs: number): Judgment {
   return 'miss'
 }
 
-export function pointsFor(j: Judgment, comboBefore: number) {
+export function pointsFor(j: Judgment, comboBefore: number, comboAt = COMBO_BONUS_AT) {
   const base = POINTS[j]
-  return comboBefore >= COMBO_BONUS_AT ? Math.round(base * (1 + COMBO_BONUS)) : base
+  return comboBefore >= comboAt ? Math.round(base * (1 + COMBO_BONUS)) : base
 }
 
 /**
@@ -162,6 +162,7 @@ export class DanceCopyLogic {
   constructor(
     ids: string[],
     readonly chart: Note[],
+    readonly comboAt = COMBO_BONUS_AT,
   ) {
     ids.forEach((id) =>
       this.players.set(id, {
@@ -210,7 +211,7 @@ export class DanceCopyLogic {
       worst = part.worst
     }
     const judgment = judgeOffset(worst)
-    const points = pointsFor(judgment, p.combo)
+    const points = pointsFor(judgment, p.combo, this.comboAt)
     this.record(p, best.id, judgment, points, atMs)
     return { kind: 'judged', judgment, points, noteId: best.id, lanes: best.lanes }
   }

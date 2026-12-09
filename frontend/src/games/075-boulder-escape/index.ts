@@ -64,6 +64,7 @@ class BoulderEscapeGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.survivorBonus,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -425,7 +426,7 @@ class BoulderEscapeGame implements MiniGame {
       'left',
       800,
     )
-    draw.text(g, `搖桿往上狂奔 · 倖存 +${SURVIVOR_BONUS} 分`, 42, 128, 20, 'rgba(255,255,255,0.7)', 'left', 700)
+    draw.text(g, `搖桿往上狂奔 · 倖存 +${this.logic.survivorBonus} 分`, 42, 128, 20, 'rgba(255,255,255,0.7)', 'left', 700)
 
     if (this.started) {
       for (const ps of L.players) {
@@ -510,7 +511,7 @@ export default defineGame({
   instructions: [
     '2～8 人共用山道逃亡跑道，搖桿往上推向前狂奔、左右閃避障礙！',
     '避開擋路的樹樁、岩石與減速泥潭（-45%），搶踩金色加速箭頭甩開身後逼近的巨型滾石',
-    `落後被巨石碾過即淘汰！存活越久分數越高，最後倖存者或撐滿 50 秒額外 +${SURVIVOR_BONUS} 分`,
+    `落後被巨石碾過即淘汰！存活越久分數越高，最後倖存者或撐滿 50 秒額外 +${SURVIVOR_BONUS}（預設） 分`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

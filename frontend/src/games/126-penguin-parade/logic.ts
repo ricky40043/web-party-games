@@ -5,7 +5,7 @@ export type Penguin=Body&{id:number;speed:number;large:boolean;lane:number}
 export class ParadeLogic{
  readonly players:Record<string,Walker>;readonly stick=new StickState()
  penguins:Penguin[]=[];nextWave=.6;private serial=0
- constructor(readonly ids:string[],private random:()=>number,readonly duration=30){
+ constructor(readonly ids:string[],private random:()=>number,readonly duration=30,readonly waveIntervalPercent=100){
   const sp=spawnRing(ids.length,2,0,2.9)
   this.players=Object.fromEntries(ids.map((id,i)=>[id,{id,...sp[i],vx:0,vy:0,r:.46,m:1,outAt:null}]))
  }
@@ -20,7 +20,7 @@ export class ParadeLogic{
    const large=now>9&&this.random()<.28,r=large?.83:.49,speed=(large?2.7:3.4)+this.random()*1.4
    this.penguins.push({id:this.serial++,x:W+1.1,y:lanes[i],lane:lanes[i],r,m:large?8:5,vx:-speed,vy:0,speed,large})
   }
-  this.nextWave=now+Math.max(.85,1.75-this.ids.length*.065-now*.012)
+  this.nextWave=now+Math.max(.85,1.75-this.ids.length*.065-now*.012)*this.waveIntervalPercent/100
  }
  step(dt:number,now:number){
   const falls:string[]=[]

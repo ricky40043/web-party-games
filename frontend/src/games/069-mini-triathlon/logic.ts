@@ -168,6 +168,7 @@ export class TriathlonLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly finishBonusRate = 10,
   ) {
     this.order = [...ids]
     for (const id of ids) {
@@ -383,7 +384,7 @@ export class TriathlonLogic {
   scoreOf(a: Athlete): number {
     if (a.finishedAt !== null) {
       const remaining = Math.max(0, this.duration - a.finishedAt)
-      return FINISH + Math.round(remaining * 10)
+      return FINISH + Math.round(remaining * this.finishBonusRate)
     }
     return Math.min(FINISH - 1, Math.max(0, Math.floor(a.x)))
   }

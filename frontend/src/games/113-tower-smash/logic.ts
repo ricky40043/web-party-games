@@ -14,7 +14,7 @@ export class TowerSmashLogic {
   winnerId: string | null = null
   finishedAt: number | null = null
 
-  constructor(ids: string[], readonly duration: number) {
+  constructor(ids: string[], readonly duration: number, readonly hitsPerSegment = HITS_PER_SEGMENT) {
     for (const id of ids) this.towers.set(id, { hits: 0, lastHit: -Infinity })
   }
 
@@ -24,8 +24,8 @@ export class TowerSmashLogic {
       this.isOver(now) || atMs - t.lastHit < MIN_GAP_MS) return null
     t.lastHit = atMs
     t.hits++
-    const broken = t.hits % HITS_PER_SEGMENT === 0 ? t.hits / HITS_PER_SEGMENT - 1 : null
-    const won = t.hits >= TOTAL_HITS
+    const broken = t.hits % this.hitsPerSegment === 0 ? t.hits / this.hitsPerSegment - 1 : null
+    const won = t.hits >= this.totalHits
     if (won) {
       this.winnerId = id
       this.finishedAt = now
@@ -34,13 +34,15 @@ export class TowerSmashLogic {
   }
 
   isOver(now: number) { return this.winnerId !== null || now >= this.duration }
-  remaining(id: string) { return SEGMENTS - Math.floor((this.towers.get(id)?.hits ?? 0) / HITS_PER_SEGMENT) }
+  get totalHits() { return SEGMENTS * this.hitsPerSegment }
+
+  remaining(id: string) { return SEGMENTS - Math.floor((this.towers.get(id)?.hits ?? 0) / this.hitsPerSegment) }
   scores(): Record<string, number> {
     return Object.fromEntries([...this.towers].map(([id, t]) => [id, t.hits]))
   }
   details(): Record<string, string> {
     return Object.fromEntries([...this.towers].map(([id, t]) => [
-      id, id === this.winnerId ? '全部擊破！' : Math.floor(t.hits / HITS_PER_SEGMENT) + ' 節／' + t.hits + ' 擊',
+      id, id === this.winnerId ? '全部擊破！' : Math.floor(t.hits / this.hitsPerSegment) + ' 節／' + t.hits + ' 擊',
     ]))
   }
 }

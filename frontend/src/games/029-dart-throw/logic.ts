@@ -77,21 +77,22 @@ export class DartThrowLogic {
     ids: string[],
     readonly duration: number,
     random: () => number = Math.random,
+    readonly dartCount = DARTS,
   ) {
     ids.forEach((id) => this.throwers.set(id, { darts: [], pressAt: null }))
-    this.phases = Array.from({ length: DARTS }, () => [random() * Math.PI * 2, random() * Math.PI * 2] as [number, number])
+    this.phases = Array.from({ length: this.dartCount }, () => [random() * Math.PI * 2, random() * Math.PI * 2] as [number, number])
   }
 
   /** 目前這鏢的相位（丟完了就回傳最後一鏢的） */
   phaseFor(id: string): [number, number] {
     const t = this.throwers.get(id)
-    const k = Math.min(DARTS - 1, t ? t.darts.length : 0)
+    const k = Math.min(this.dartCount - 1, t ? t.darts.length : 0)
     return this.phases[k]
   }
 
   press(id: string, atMs: number, gameTime: number): boolean {
     const t = this.throwers.get(id)
-    if (!t || this.isOver(gameTime) || t.darts.length >= DARTS || t.pressAt !== null) return false
+    if (!t || this.isOver(gameTime) || t.darts.length >= this.dartCount || t.pressAt !== null) return false
     t.pressAt = atMs
     return true
   }
@@ -103,7 +104,7 @@ export class DartThrowLogic {
     const heldMs = Math.max(0, atMs - t.pressAt)
     const phase = this.phaseFor(id)
     t.pressAt = null
-    if (this.isOver(gameTime) || t.darts.length >= DARTS) return null
+    if (this.isOver(gameTime) || t.darts.length >= this.dartCount) return null
     const p = aimAt(heldMs, phase)
     const dart: Dart = { ...p, points: ringPoints(p), heldMs }
     t.darts.push(dart)
@@ -122,7 +123,7 @@ export class DartThrowLogic {
 
   isOver(gameTime: number) {
     if (gameTime >= this.duration) return true
-    return [...this.throwers.values()].every((t) => t.darts.length >= DARTS)
+    return [...this.throwers.values()].every((t) => t.darts.length >= this.dartCount)
   }
 
   scores(): Record<string, number> {
@@ -133,7 +134,7 @@ export class DartThrowLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.throwers.forEach((t, id) => (out[id] = `${this.total(id)} 分（${t.darts.length}/${DARTS} 鏢）`))
+    this.throwers.forEach((t, id) => (out[id] = `${this.total(id)} 分（${t.darts.length}/${this.dartCount} 鏢）`))
     return out
   }
 }

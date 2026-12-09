@@ -48,7 +48,7 @@ class Conductor implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new ConductorLogic(ids, this.ctx.duration, this.ctx.music?.beats.filter(t=>t>=1&&t<=this.ctx.duration-.3))
+    this.logic = new ConductorLogic(ids, this.ctx.duration, this.ctx.music?.beats.filter(t=>t>=1&&t<=this.ctx.duration-.3), this.ctx.options?.comboAt)
 
     // 1. 建立 Three.js 金色音樂廳 3D 引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

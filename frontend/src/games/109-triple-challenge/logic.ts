@@ -30,12 +30,12 @@ export type Rnd = () => number
 export const stageStart = (i: number) => i * (STAGE_SEC + RANK_SEC)
 
 /** 依分數排名給獎勵分：同分同名次（名次 = 1 + 分數嚴格比自己高的人數）；分數 ≤ 0 不給 */
-export function rankAwards(points: Map<string, number>): Map<string, number> {
+export function rankAwards(points: Map<string, number>, awardPercent = 100): Map<string, number> {
   const out = new Map<string, number>()
   const vals = [...points.values()]
   points.forEach((p, id) => {
     const rank = 1 + vals.filter((v) => v > p).length
-    out.set(id, p > 0 ? AWARDS[Math.min(rank - 1, AWARDS.length - 1)] : 0)
+    out.set(id, p > 0 ? Math.round(AWARDS[Math.min(rank - 1, AWARDS.length - 1)] * awardPercent / 100) : 0)
   })
   return out
 }
@@ -466,6 +466,7 @@ export class TripleLogic {
     readonly ids: string[],
     readonly duration: number,
     private rnd: Rnd,
+    readonly awardPercent = 100,
   ) {
     ids.forEach((id) => this.totals.set(id, 0))
   }
@@ -515,7 +516,7 @@ export class TripleLogic {
 
   private closeStage(ev: FlowEvent[]) {
     const s = this.stage!
-    const awards = rankAwards(s.points)
+    const awards = rankAwards(s.points, this.awardPercent)
     this.stagePoints[this.index] = new Map(s.points)
     this.stageAwards[this.index] = awards
     awards.forEach((a, id) => this.totals.set(id, (this.totals.get(id) ?? 0) + a))

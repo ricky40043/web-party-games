@@ -42,13 +42,14 @@ export class MemoryLightsLogic {
   constructor(
     readonly ids: string[],
     private rnd: () => number,
+    readonly sequenceLength = START_LENGTH,
   ) {
     ids.forEach((id) => {
       this.best.set(id, 0)
       this.bestLength.set(id, 0)
     })
     this.alive = new Set(ids)
-    for (let i = 0; i < START_LENGTH - 1; i++) this.seq.push(this.randomColor())
+    for (let i = 0; i < this.sequenceLength - 1; i++) this.seq.push(this.randomColor())
   }
 
   private randomColor(): Color {

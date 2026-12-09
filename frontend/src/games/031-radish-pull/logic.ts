@@ -35,14 +35,15 @@ export class RadishPullLogic {
     ids: string[],
     readonly duration: number,
     random: () => number = Math.random,
+    readonly radishCount = RADISHES,
   ) {
     ids.forEach((id) => this.pullers.set(id, { index: 0, results: [], errorSum: 0, pressAt: null, attempts: 0 }))
-    this.rates = Array.from({ length: RADISHES }, () => Math.round(40 + random() * 35))
+    this.rates = Array.from({ length: this.radishCount }, () => Math.round(40 + random() * 35))
   }
 
   rateFor(id: string) {
     const p = this.pullers.get(id)
-    return this.rates[Math.min(RADISHES - 1, p ? p.index : 0)]
+    return this.rates[Math.min(this.radishCount - 1, p ? p.index : 0)]
   }
 
   /** 按住 heldMs 後的張力（%） */
@@ -57,12 +58,12 @@ export class RadishPullLogic {
 
   done(id: string) {
     const p = this.pullers.get(id)
-    return !p || p.index >= RADISHES
+    return !p || p.index >= this.radishCount
   }
 
   press(id: string, atMs: number, gameTime: number): boolean {
     const p = this.pullers.get(id)
-    if (!p || this.isOver(gameTime) || p.index >= RADISHES || p.pressAt !== null) return false
+    if (!p || this.isOver(gameTime) || p.index >= this.radishCount || p.pressAt !== null) return false
     p.pressAt = atMs
     return true
   }
@@ -73,14 +74,14 @@ export class RadishPullLogic {
     if (!p || p.pressAt === null) return null
     const t = this.tension(id, atMs - p.pressAt)
     p.pressAt = null
-    if (this.isOver(gameTime) || p.index >= RADISHES) return null
+    if (this.isOver(gameTime) || p.index >= this.radishCount) return null
     return { outcome: this.resolve(p, t), tension: t }
   }
 
   /** 主畫面每格呼叫：按太久沒放開就判繩斷。回傳斷掉的張力或 null */
   checkOverhold(id: string, nowMs: number): number | null {
     const p = this.pullers.get(id)
-    if (!p || p.pressAt === null || p.index >= RADISHES) return null
+    if (!p || p.pressAt === null || p.index >= this.radishCount) return null
     const held = nowMs - p.pressAt
     if (held <= this.breakMs(id) + BREAK_GRACE_MS) return null
     const t = this.tension(id, held)
@@ -116,7 +117,7 @@ export class RadishPullLogic {
 
   isOver(gameTime: number) {
     if (gameTime >= this.duration) return true
-    return [...this.pullers.values()].every((p) => p.index >= RADISHES)
+    return [...this.pullers.values()].every((p) => p.index >= this.radishCount)
   }
 
   scores(): Record<string, number> {

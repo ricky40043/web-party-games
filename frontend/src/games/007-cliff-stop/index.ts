@@ -53,6 +53,7 @@ class CliffStop implements MiniGame {
     this.logic = new CliffStopLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+      this.ctx.options?.decel,
     )
 
     // 1. 建立 Three.js 3D 引擎（晴朗藍天白雲峽谷氛圍）

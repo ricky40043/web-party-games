@@ -60,6 +60,7 @@ class HotPotato implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration * 1000,
       this.ctx.random,
+      (this.ctx.options?.fusePercent ?? 100) / 100,
     )
 
     // 1. 建立暖橘暮色火山派對 Three.js 引擎
@@ -268,7 +269,7 @@ class HotPotato implements MiniGame {
     } else if (this.started) {
       // ── 比賽進行中 ──
       const left = this.logic.fuseLeft(ms)
-      const urgency = this.logic.phase === 'playing' ? THREE.MathUtils.clamp(1 - left / FUSE_MAX_MS, 0, 1) : 0
+      const urgency = this.logic.phase === 'playing' ? THREE.MathUtils.clamp(1 - left / (FUSE_MAX_MS * this.logic.fuseFactor), 0, 1) : 0
 
       // 引信滴答聲：越接近爆炸越急促
       if (this.logic.phase === 'playing' && now >= this.nextTick) {

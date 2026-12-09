@@ -2,7 +2,7 @@ import {PartyRound,clamp} from '@/sdk/round-216-base'
 type Pair={x:number;y:number;rot:number;colors:number[]}
 export class Logic extends PartyRound{
  boards:Record<string,number[][]>={};pairs:Record<string,Pair>={};sequence:number[][]=[];index:Record<string,number>={};fallAt:Record<string,number>={};moveAt:Record<string,number>={};compress=0
- constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);this.sequence=Array.from({length:300},(_,i)=>[1+Math.floor(random()*4),i%9===8?5:1+Math.floor(random()*4)]);for(const id of ids){this.boards[id]=Array.from({length:6},()=>Array(10).fill(0));this.index[id]=0;this.fallAt[id]=.65;this.moveAt[id]=0;this.spawn(id)}}
+ constructor(ids:string[],random:()=>number,duration:number,readonly goal=100){super(ids,random,duration);this.sequence=Array.from({length:300},(_,i)=>[1+Math.floor(random()*4),i%9===8?5:1+Math.floor(random()*4)]);for(const id of ids){this.boards[id]=Array.from({length:6},()=>Array(10).fill(0));this.index[id]=0;this.fallAt[id]=.65;this.moveAt[id]=0;this.spawn(id)}}
  spawn(id:string){this.pairs[id]={x:2,y:0,rot:0,colors:this.sequence[this.index[id]++%this.sequence.length]};if(!this.fits(id,this.pairs[id]))this.players[id].out=true}
  cells(q:Pair){const v=[[0,-1],[1,0],[0,1],[-1,0]][q.rot];return [{x:q.x,y:q.y,c:q.colors[0]},{x:q.x+v[0],y:q.y+v[1],c:q.colors[1]}]}
  fits(id:string,q:Pair){const b=this.boards[id];return this.cells(q).every(v=>v.x>=0&&v.x<6&&v.y<10&&(v.y<0||b[v.x][v.y]===0))}
@@ -11,5 +11,5 @@ export class Logic extends PartyRound{
  drop(id:string){const q=this.pairs[id];if(this.fits(id,{...q,y:q.y+1})){q.y++;return true}const cells=this.cells(q);if(cells.some(v=>v.y<0)){this.players[id].out=true;return false}for(const v of cells)this.boards[id][v.x][v.y]=v.c;this.gravity(id);this.clear(id);this.spawn(id);return false}
  press(id:string,now:number){if(!this.can(id,now,.17))return false;const q=this.pairs[id],next={...q,rot:(q.rot+1)%4};if(this.fits(id,next))q.rot=next.rot;this.players[id].last=now;return true}
  step(dt:number,now:number){super.step(dt,now);const stage=Math.floor(now/12);if(stage>this.compress){this.compress=stage;for(const id of this.ids){if(this.players[id].out)continue;for(const col of this.boards[id])col[9]=0;this.gravity(id);this.clear(id)}}for(const id of this.ids){const p=this.players[id],q=this.pairs[id];if(p.out)continue;if(now>=this.moveAt[id]){if(Math.abs(p.dx)>.4){const n={...q,x:clamp(q.x+Math.sign(p.dx),0,5)};if(this.fits(id,n))q.x=n.x;this.moveAt[id]=now+.16}else if(p.dz<-.65){for(let i=0;i<12&&this.drop(id);i++){}this.moveAt[id]=now+.38}}if(now>=this.fallAt[id]){this.drop(id);this.fallAt[id]=now+(p.dz>.4?.15:.62)}}}
- over(){return super.over()||this.ids.some(id=>this.players[id].score>=100)||this.ids.filter(id=>!this.players[id].out).length<=1}
+ over(){return super.over()||this.ids.some(id=>this.players[id].score>=this.goal)||this.ids.filter(id=>!this.players[id].out).length<=1}
 }

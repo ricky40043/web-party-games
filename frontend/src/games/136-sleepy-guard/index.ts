@@ -5,7 +5,7 @@ import {SneakLogic,SWITCH} from './logic'
 class Game extends ExpansionRound{
  private logic!:SneakLogic;private rigs=new Map<string,{root:THREE.Group;barrel:THREE.Group;door:THREE.Mesh;button:THREE.Mesh}>();private guard=new THREE.Group();private eyes:THREE.Mesh[]=[];private finishAt:number|null=null
  constructor(ctx:GameContext){super(ctx,'偷偷逃出警衛室','趁睡著移動｜警衛醒前藏好')}
- protected setup(){this.logic=new SneakLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);const n=this.ctx.players.length,w=n*2.55
+ protected setup(){this.logic=new SneakLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration, (this.ctx.options?.hideMs ?? 420) / 1000);const n=this.ctx.players.length,w=n*2.55
  box(this.field,w+2,.45,25,0x475569,0,-.25,-9);box(this.field,w+2,4,.6,0x263449,0,2,-22)
  for(const [i,p] of this.ctx.players.entries()){const x=(i-(n-1)/2)*2.55;box(this.field,2.35,.06,21,0x64748b,x,.025,-10);box(this.field,.045,.08,21,0xd6d3d1,x+1.19,.07,-10)
  const root=new THREE.Group();root.position.x=x;this.field.add(root);const c=this.character(p.id,root);c.root.scale.setScalar(.75)

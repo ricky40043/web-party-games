@@ -14,7 +14,7 @@ class Game extends ExpansionRound{
  private burst=false
  constructor(ctx:GameContext){super(ctx,'爆破開關生存賽','輪流選開關｜安全換人｜爆破淘汰')}
  protected setup(){
-  this.logic=new SwitchLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
+  this.logic=new SwitchLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.options?.turnSeconds)
   box(this.field,25,.5,18,0x243447,0,-.3,0)
   box(this.field,24,7,.5,0x475569,0,3,-8)
   for(const x of [-10,-5,0,5,10]){box(this.field,.3,6,.6,0x94a3b8,x,3,-7.7);box(this.field,2.7,.26,.15,0x38bdf8,x,5.6,-7.4)}

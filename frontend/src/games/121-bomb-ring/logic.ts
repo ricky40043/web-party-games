@@ -2,10 +2,10 @@ import {MIN_HOLD_MS,BREAK_MS} from '../032-hot-potato/logic'
 export type Bomb={id:number;holder:string;received:number;from:string;passAt:number}
 export class RingLogic{
  readonly alive:Set<string>;readonly eliminatedAt=new Map<string,number>();readonly connected:Set<string>; bombs:Bomb[]=[];round=0;deadline=0;phase:'waiting'|'playing'|'between'|'over'='waiting'
- constructor(readonly ids:string[],readonly teamOf:Record<string,string>,private random:()=>number,readonly duration=60){this.alive=new Set(ids);this.connected=new Set(ids)}
+ constructor(readonly ids:string[],readonly teamOf:Record<string,string>,private random:()=>number,readonly duration=60,readonly rounds=5){this.alive=new Set(ids);this.connected=new Set(ids)}
  private pool(){return this.ids.filter(id=>this.alive.has(id))}
  private pick(n:number){return Math.floor(Math.min(.999999,Math.max(0,this.random()))*n)}
- begin(now:number){if(this.phase!=='waiting'&&this.phase!=='between')return;const pool=this.pool();if(new Set(pool.map(id=>this.teamOf[id])).size<=1||this.round>=5){this.phase='over';return}
+ begin(now:number){if(this.phase!=='waiting'&&this.phase!=='between')return;const pool=this.pool();if(new Set(pool.map(id=>this.teamOf[id])).size<=1||this.round>=this.rounds){this.phase='over';return}
   this.round++;const count=Math.min(pool.length-1,[6,4,3,1,1][this.round-1],Math.max(1,Math.ceil(pool.length*.75)));const choices=[...pool];this.bombs=Array.from({length:count},(_,i)=>{const holder=choices.splice(this.pick(choices.length),1)[0];return {id:i,holder,received:now,from:holder,passAt:now}});this.phase='playing';this.deadline=now+7+this.random()*3}
  next(id:string){const pool=this.pool(),i=pool.indexOf(id);return i<0?undefined:pool[(i+1)%pool.length]}
  pass(id:string,now:number){if(this.phase!=='playing'||now>=this.deadline)return false;const b=this.bombs.find(b=>b.holder===id),to=this.next(id);if(!b||!to||to===id||this.bombs.some(v=>v.holder===to)||now-b.received<MIN_HOLD_MS/1000)return false;b.from=id;b.holder=to;b.received=now;b.passAt=now;return true}

@@ -263,7 +263,7 @@ export class PlatformPerilLogic {
   finished = false
   finishedAt = 0
 
-  constructor(playerIds: string[], duration = 50, rng: () => number = Math.random) {
+  constructor(playerIds: string[], duration = 50, rng: () => number = Math.random, readonly unstablePlatforms = MAX_UNSTABLE_PLATFORMS) {
     this.duration = duration
     this.rng = rng
 
@@ -430,7 +430,7 @@ export class PlatformPerilLogic {
         if (pl.stateTimer <= 0) {
           if (pl.isCenter && now < CENTER_SAFE_TIME) {
             pl.stateTimer = CENTER_SAFE_TIME - now + 1.5
-          } else if (this.unstableCount() >= MAX_UNSTABLE_PLATFORMS) {
+          } else if (this.unstableCount() >= this.unstablePlatforms) {
             // 確保場上永遠留有足夠的實體平台可落腳
             pl.stateTimer = 0.8 + this.rng() * 0.8
           } else {

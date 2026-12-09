@@ -8,7 +8,7 @@ export class PopcornLogic{
  readonly stick=new StickState()
  readonly schedule:Drop[]=[]
  active:Drop[]=[];private cursor=0
- constructor(readonly ids:string[],random:()=>number,readonly duration=30){
+ constructor(readonly ids:string[],random:()=>number,readonly duration=30, readonly stunMs = STUN){
   const sp=spawnRing(ids.length,0,0,3.4)
   this.players=Object.fromEntries(ids.map((id,i)=>[id,{id,...sp[i],vx:0,vy:0,r:.52,score:0,stunUntil:0,lastCatch:-Infinity,lastRock:-Infinity}]))
   let t=1.65
@@ -39,7 +39,7 @@ export class PopcornLogic{
   for(const d of landed){
    const candidates=Object.values(this.players).map(p=>({p,dist:Math.hypot(p.x-d.x,p.y-d.y)})).sort((a,b)=>a.dist-b.dist)
    if(d.rock){
-    for(const {p,dist} of candidates)if(dist<=1.1){p.score=Math.floor(p.score/2);p.stunUntil=now+STUN;p.lastRock=now;events.push({id:p.id,rock:true,drop:d})}
+    for(const {p,dist} of candidates)if(dist<=1.1){p.score=Math.floor(p.score/2);p.stunUntil=now+this.stunMs;p.lastRock=now;events.push({id:p.id,rock:true,drop:d})}
    }else{
     const winner=candidates.find(c=>c.dist<=1.05&&now>=c.p.stunUntil)
     if(winner){winner.p.score++;winner.p.lastCatch=now;events.push({id:winner.p.id,rock:false,drop:d})}

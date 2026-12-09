@@ -96,6 +96,7 @@ class DanceCopy implements MiniGame {
     this.logic = new DanceCopyLogic(
       this.ctx.players.map((p) => p.id),
       chart,
+      this.ctx.options?.comboAt,
     )
 
     // 1. 建立 Three.js 3D 迪斯可夜店氛圍引擎

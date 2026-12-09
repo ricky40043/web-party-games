@@ -163,6 +163,7 @@ export class TreasureDiveLogic {
     readonly playerIds: string[],
     readonly duration = 50,
     private readonly rng: () => number = Math.random,
+    readonly oxygenPenalty = OXYGEN_EMPTY_PENALTY,
   ) {
     const n = playerIds.length
     this.targetShells = Math.min(12, Math.max(6, 5 + n))
@@ -316,7 +317,7 @@ export class TreasureDiveLogic {
     d.oxygen = 0
     d.surfacing = true
     d.stunUntil = -1
-    const lost = Math.min(d.score, OXYGEN_EMPTY_PENALTY)
+    const lost = Math.min(d.score, this.oxygenPenalty)
     d.score -= lost
     d.emergencies += 1
     d.body.vx *= 0.25

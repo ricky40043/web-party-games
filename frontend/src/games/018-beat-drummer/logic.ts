@@ -62,9 +62,9 @@ export function judgeOffset(offsetMs: number): Judgment {
 }
 
 /** 依連擊（判定前的連擊數）算分 */
-export function pointsFor(j: Judgment, comboBefore: number) {
+export function pointsFor(j: Judgment, comboBefore: number, comboAt = COMBO_BONUS_AT) {
   const base = POINTS[j]
-  return comboBefore >= COMBO_BONUS_AT ? Math.round(base * (1 + COMBO_BONUS)) : base
+  return comboBefore >= comboAt ? Math.round(base * (1 + COMBO_BONUS)) : base
 }
 
 /** 產生鼓譜：前兩小節固定暖身，第 4 的倍數小節與最後一小節是過門，其餘隨機鼓型 */
@@ -133,6 +133,7 @@ export class BeatDrummerLogic {
   constructor(
     ids: string[],
     readonly chart: Note[],
+    readonly comboAt = COMBO_BONUS_AT,
   ) {
     ids.forEach((id) =>
       this.players.set(id, {
@@ -167,7 +168,7 @@ export class BeatDrummerLogic {
       return { kind: 'empty' }
     }
     const judgment = judgeOffset(atMs - best.t)
-    const points = pointsFor(judgment, p.combo)
+    const points = pointsFor(judgment, p.combo, this.comboAt)
     this.record(p, best.id, judgment, points, atMs)
     return { kind: 'judged', judgment, points, noteId: best.id, lane }
   }

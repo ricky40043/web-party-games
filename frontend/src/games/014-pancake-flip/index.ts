@@ -45,6 +45,7 @@ class PancakeFlip implements MiniGame {
     this.logic = new PancakeLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+      (this.ctx.options?.dropRecoveryMs ?? 1500) / 1000,
     )
 
     // 1. 暖黃明亮早午餐 3D 引擎
@@ -230,7 +231,7 @@ class PancakeFlip implements MiniGame {
       const last = pan.last
       const baseRot = pan.side * Math.PI
       if (last) {
-        const dur = busyFor(last.kind)
+        const dur = busyFor(last.kind, this.logic.dropBusy)
         const elapsed = now - last.at
         const s = Math.min(1, Math.max(0, elapsed / dur))
 

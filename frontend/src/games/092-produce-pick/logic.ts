@@ -79,6 +79,7 @@ export class ProducePickLogic {
     readonly duration: number,
     random: () => number,
     teamList?: Team[],
+    readonly rotPenalty = ROT_PENALTY,
   ) {
     const tl = teamList ?? makeTeams(ids, 2, random)
     this.factor = handicap(tl)
@@ -135,7 +136,7 @@ export class ProducePickLogic {
   private scoreOf(id: string) {
     const g = this.gardenOf.get(id)
     const f = g ? (this.factor[g.team.id] ?? 1) : 1
-    const raw = (this.used.get(id) ?? 0) - (this.rotted.get(id) ?? 0) * ROT_PENALTY
+    const raw = (this.used.get(id) ?? 0) - (this.rotted.get(id) ?? 0) * this.rotPenalty
     return Math.round(raw * f * 1000) / 1000
   }
 

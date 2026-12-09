@@ -433,7 +433,7 @@ function createCloud(scale = 1): THREE.Group {
 }
 
 /** 建立 3D 陽光開心農場菜園場景 */
-export function buildFarmScene(players: RosterPlayer[]): FarmSceneRefs {
+export function buildFarmScene(players: RosterPlayer[], count = RADISHES): FarmSceneRefs {
   const root = new THREE.Group()
   const n = Math.max(1, players.length)
   const twoRows = n > 4
@@ -637,7 +637,7 @@ export function buildFarmScene(players: RosterPlayer[]): FarmSceneRefs {
     // 5 格收成槽（排在菜圃正前方，一眼看出拔了幾根／斷了幾根）
     const slotPulled: THREE.Object3D[] = []
     const slotBroken: THREE.Object3D[] = []
-    for (let k = 0; k < RADISHES; k++) {
+    for (let k = 0; k < count; k++) {
       const sx = -1.12 + k * 0.56
       const sz = 1.24
       // 底座凹槽點
@@ -650,7 +650,7 @@ export function buildFarmScene(players: RosterPlayer[]): FarmSceneRefs {
       mini.position.set(sx, SOIL_TOP_Y + 0.24, sz)
       const miniBody = new THREE.Mesh(
         new THREE.ConeGeometry(0.13, 0.34, 7),
-        toonMat(k === RADISHES - 1 ? 0xfacc15 : 0xfffbeb, 0.45),
+        toonMat(k === count - 1 ? 0xfacc15 : 0xfffbeb, 0.45),
       )
       miniBody.rotation.x = Math.PI
       const miniLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 5), toonMat(0x22c55e, 0.55))

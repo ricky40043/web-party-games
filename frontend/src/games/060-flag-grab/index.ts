@@ -76,6 +76,7 @@ class FlagGrab implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.flagCount,
     )
 
     // 1. 陽光天空 3D 引擎

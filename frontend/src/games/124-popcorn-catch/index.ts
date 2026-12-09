@@ -9,7 +9,7 @@ class Game extends ExpansionRound{
  private cups=new Map<string,{cup:THREE.Group;contents:THREE.Mesh[]}>()
  constructor(ctx:GameContext){super(ctx,'爆米花搶接大戰','接爆米花｜避開紅色落石影子')}
  protected setup(){
-  this.logic=new PopcornLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
+  this.logic=new PopcornLogic(this.ctx.players.map(p=>p.id),this.ctx.random, undefined, (this.ctx.options?.stunMs ?? 1000) / 1000)
   cylinder(this.field,RADIUS+.5,.6,0xa77a4a,0,-.3,0);cylinder(this.field,RADIUS,.12,0xe6ba76,0,.02,0)
   for(let k=0;k<32;k++){const a=k*Math.PI/16;const m=box(this.field,1.1,.42,.55,0xc99760,Math.cos(a)*(RADIUS+.28),.21,Math.sin(a)*(RADIUS+.28));m.rotation.y=-a+Math.PI/2}
   for(let k=0;k<18;k++){const a=k*Math.PI/9;const m=box(this.field,.68,.13,.36,k%2?0xfce7b2:0xdf9153,Math.cos(a)*(RADIUS+.1),.44,Math.sin(a)*(RADIUS+.1));m.rotation.y=-a}

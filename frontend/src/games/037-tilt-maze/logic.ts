@@ -193,6 +193,7 @@ export class TiltMazeLogic {
     ids: string[],
     readonly duration: number,
     readonly maze: Maze,
+    readonly finishBonus = FINISH_BONUS,
   ) {
     ids.forEach((id) =>
       this.marbles.set(id, {
@@ -352,7 +353,7 @@ export class TiltMazeLogic {
     const out: Record<string, number> = {}
     const total = this.maze.cols * this.maze.rows
     this.marbles.forEach((m, id) => {
-      out[id] = m.finishedAt !== null ? FINISH_BONUS + Math.round((this.duration - m.finishedAt) * 10) : total - this.distance(id)
+      out[id] = m.finishedAt !== null ? this.finishBonus + Math.round((this.duration - m.finishedAt) * 10) : total - this.distance(id)
     })
     return out
   }

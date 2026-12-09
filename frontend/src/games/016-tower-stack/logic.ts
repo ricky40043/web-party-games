@@ -16,8 +16,8 @@ export const BASE_SPEED = 45 // 單位／秒
 export const SPEED_STEP = 6
 export const MAX_SPEED = 170
 
-export function speedFor(level: number) {
-  return Math.min(MAX_SPEED, BASE_SPEED + level * SPEED_STEP)
+export function speedFor(level: number, step = SPEED_STEP) {
+  return Math.min(MAX_SPEED, BASE_SPEED + level * step)
 }
 
 export interface Block {
@@ -62,6 +62,7 @@ export class TowerStackLogic {
     ids: string[],
     readonly duration: number,
     startT = 0,
+    readonly speedStep = SPEED_STEP,
   ) {
     ids.forEach((id) =>
       this.towers.set(id, {
@@ -115,7 +116,7 @@ export class TowerStackLogic {
       width: result.block.width,
       startT: at + NEXT_DELAY,
       fromRight: level % 2 === 1,
-      speed: speedFor(level),
+      speed: speedFor(level, this.speedStep),
     }
     return result
   }

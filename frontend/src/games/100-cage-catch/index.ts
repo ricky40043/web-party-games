@@ -29,6 +29,7 @@ class CageCatch implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.runnerSpeed,
     )
     this.phone = new PhoneNotifier(this.ctx)
     this.scene=new CageScene(this.ctx)

@@ -4,7 +4,7 @@ export const FRONT=1.07,REAR=1.25
 export const point=(p:Car,d:number)=>({x:p.x+Math.sin(p.angle)*d,y:p.y+Math.cos(p.angle)*d})
 export class BuggyLogic{
  readonly cars:Record<string,Car>;readonly sticks=new StickState();readonly radius:number
- constructor(readonly ids:string[],readonly duration=30){this.radius=6.8+ids.length*.45;const s=spawnRing(ids.length,0,0,this.radius*.62);this.cars=Object.fromEntries(ids.map((id,i)=>[id,{id,...s[i],r:.85,m:1,vx:0,vy:0,angle:Math.atan2(-s[i].x,-s[i].y),stun:0,outAt:null}]))}
+ constructor(readonly ids:string[],readonly duration=30,readonly collisionMs=0.35){this.radius=6.8+ids.length*.45;const s=spawnRing(ids.length,0,0,this.radius*.62);this.cars=Object.fromEntries(ids.map((id,i)=>[id,{id,...s[i],r:.85,m:1,vx:0,vy:0,angle:Math.atan2(-s[i].x,-s[i].y),stun:0,outAt:null}]))}
  get alive(){return this.ids.filter(id=>this.cars[id].outAt===null)}
  over(now:number){return now>=this.duration||this.alive.length<=1}
  set(id:string,x:number,y:number){if(this.cars[id]?.outAt===null&&Number.isFinite(x)&&Number.isFinite(y))this.sticks.set(id,x,y)}
@@ -16,7 +16,7 @@ export class BuggyLogic{
  const victims=new Set<Car>()
  for(const p of a){if(now<p.stun||this.sticks.get(p.id).y<.15)continue;const f=point(p,FRONT);for(const q of a){if(p===q)continue;const b=point(q,-REAR);if(Math.hypot(f.x-b.x,f.y-b.y)<.68)victims.add(q)}}
  for(const q of victims){q.outAt=now;this.clear(q.id);popped.push(q.id)}
- const live=a.filter(p=>p.outAt===null);collideAll(live,.15,(i,j,impact)=>{if(impact>.6){for(const p of [live[i],live[j]]){p.stun=now+.35;bumps.push(p.id)}}})
+ const live=a.filter(p=>p.outAt===null);collideAll(live,.15,(i,j,impact)=>{if(impact>.6){for(const p of [live[i],live[j]]){p.stun=now+this.collisionMs;bumps.push(p.id)}}})
  if(this.alive.length<=1)break
  }return {popped,bumps}}
  scores(){return Object.fromEntries(this.ids.map(id=>[id,this.cars[id].outAt===null?1000:Math.round(this.cars[id].outAt!*100)/100]))}

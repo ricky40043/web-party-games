@@ -80,6 +80,7 @@ class ColdFrontGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.blizzardSeconds,
     )
     for (const p of this.ctx.players) this.prevWarm.set(p.id, false)
 

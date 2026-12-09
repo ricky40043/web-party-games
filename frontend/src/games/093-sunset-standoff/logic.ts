@@ -57,7 +57,7 @@ export interface PlayerStats {
 export class StandoffLogic {
   readonly stats = new Map<string, PlayerStats>()
 
-  constructor(readonly ids: string[]) {
+  constructor(readonly ids: string[], readonly keeperPoints = KEEPER_FACTOR) {
     ids.forEach((id) => this.stats.set(id, { score: 0, hits: 0, dodges: 0, soaked: 0 }))
   }
 
@@ -73,7 +73,7 @@ export class StandoffLogic {
     const k = this.stats.get(keeper)
     if (k && m > 0) {
       k.hits += wet.length
-      k.score += (KEEPER_FACTOR * wet.length) / m
+      k.score += (this.keeperPoints * wet.length) / m
     }
     dry.forEach((id) => {
       const s = this.stats.get(id)!

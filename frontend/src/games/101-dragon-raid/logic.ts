@@ -45,21 +45,21 @@ export class DragonLogic {
   defeatedAt:number|null=null
   glows:{start:number;part:Part}[]=[]
   fires:Fire[]=[]
-  constructor(ids:string[],readonly duration:number,random:()=>number){
+  constructor(ids:string[],readonly duration:number,random:()=>number, readonly weakPointSeconds = GLOW_PERIOD){
     ids.forEach((id,i)=>{
       const x=(i-(ids.length-1)/2)*1.65
       this.heroes.set(id,{x,z:8,dx:0,dz:0,fx:0,fz:-1,damage:0,hits:0,glowHits:0,lastAt:-Infinity,stunnedUntil:-Infinity,shieldAt:-Infinity,burned:0})
     })
     this.hp=this.maxHp=bossHp(ids.length,duration)
     let prev:Part|null=null
-    for(let t=0;t<=duration;t+=GLOW_PERIOD){
+    for(let t=0;t<=duration;t+=this.weakPointSeconds){
       const choices:Part[]=PARTS.filter(p=>p!==prev)
       const part:Part=choices[Math.floor(random()*choices.length)%choices.length]
       this.glows.push({start:t,part});prev=part
     }
     for(let t=FIRST_FIRE;t+FIRE_WARN<duration-1;t+=10+random()*4)this.fires.push({warnAt:t,dir:Math.floor(random()*3) as 0|1|2,resolved:false})
   }
-  glowAt(t:number){return this.glows[Math.max(0,Math.min(this.glows.length-1,Math.floor(t/GLOW_PERIOD)))].part}
+  glowAt(t:number){return this.glows[Math.max(0,Math.min(this.glows.length-1,Math.floor(t/this.weakPointSeconds)))].part}
   warningAt(t:number){return this.fires.find(f=>t>=f.warnAt&&t<f.warnAt+FIRE_WARN)??null}
   breathingAt(t:number){return this.fires.find(f=>t>=f.warnAt+FIRE_WARN&&t<f.warnAt+FIRE_WARN+0.8)??null}
   isStunned(id:string,t:number){const h=this.heroes.get(id);return !!h&&t<h.stunnedUntil}

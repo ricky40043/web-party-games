@@ -2,7 +2,7 @@ import {TeamsRound} from '@/sdk/round-216-base'
 type Roller={from:number;at:number;speed:number}
 export class Logic extends TeamsRound{
  rollers:Roller[]=[];jump:Record<string,number>={}
- constructor(ids:string[],random:()=>number,duration:number){super(ids,random,duration);for(let i=0;i<12;i++)this.rollers.push({from:i%2?-7:7,at:2+i*2.6,speed:4.8+random()*2.2});for(const [i,id] of ids.entries()){this.players[id].x=(i-(ids.length-1)/2)*1.3;this.players[id].z=0;this.jump[id]=-99}}
+ constructor(ids:string[],random:()=>number,duration:number,readonly rollerCount=12){super(ids,random,duration);for(let i=0;i<this.rollerCount;i++)this.rollers.push({from:i%2?-7:7,at:2+i*2.6,speed:4.8+random()*2.2});for(const [i,id] of ids.entries()){this.players[id].x=(i-(ids.length-1)/2)*1.3;this.players[id].z=0;this.jump[id]=-99}}
  height(id:string,now=this.now){const t=(now-this.jump[id])/.7;return t>=0&&t<=1?Math.sin(t*Math.PI)*1.3:0}
  pos(q:Roller,now=this.now){return q.from-Math.sign(q.from)*Math.max(0,now-q.at)*q.speed}
  press(id:string,now:number){if(!this.can(id,now,.82))return false;this.jump[id]=now;this.players[id].last=now;return true}

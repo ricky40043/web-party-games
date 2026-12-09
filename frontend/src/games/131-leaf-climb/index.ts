@@ -9,7 +9,7 @@ class Game extends ExpansionRound{
  private lanes=new Map<string,Lane>()
  constructor(ctx:GameContext){super(ctx,'藤蔓登高賽','看下一片葉子｜按左或右跳躍')}
  protected setup(){
-  this.logic=new LeafLogic(this.ctx.players.map(p=>p.id),makeLeaves(this.ctx.random,100),this.ctx.duration)
+  this.logic=new LeafLogic(this.ctx.players.map(p=>p.id),makeLeaves(this.ctx.random,100),this.ctx.duration, (this.ctx.options?.jumpMs ?? 380) / 1000)
   const n=this.ctx.players.length,span=3.45
   for(const [i,p] of this.ctx.players.entries()){
    const root=new THREE.Group();root.position.x=(i-(n-1)/2)*span;this.field.add(root)

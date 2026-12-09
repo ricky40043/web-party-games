@@ -75,6 +75,7 @@ export class JuiceLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number,
+    readonly orderSeconds = ORDER_TIME,
   ) {
     this.stations = assignStations(ids, 0)
     ids.forEach((id) => this.ops.set(id, 0))
@@ -162,7 +163,7 @@ export class JuiceLogic {
     let timeout = false
     let shifted = false
     const o = this.current(now)
-    if (o && now - o.startAt >= ORDER_TIME) {
+    if (o && now - o.startAt >= this.orderSeconds) {
       o.scrappedAt = now
       o.scrapReason = 'timeout'
       this.scrapped += 1

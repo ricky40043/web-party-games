@@ -60,7 +60,7 @@ export function fallTime(t: number, duration: number) {
 }
 
 /** 依亂數產生整回合共用的物品序列（落地時間超過 duration 的不產生） */
-export function generateItems(random: () => number, duration: number): Item[] {
+export function generateItems(random: () => number, duration: number, gap = GAP): Item[] {
   const out: Item[] = []
   let t = FIRST_DROP
   let prev: Category | null = null
@@ -75,7 +75,7 @@ export function generateItems(random: () => number, duration: number): Item[] {
     prev = cat
     const list = ITEMS[cat]
     out.push({ index: i, cat, emoji: list[Math.floor(random() * list.length) % list.length], spawn: t, land: t + fall, resolved: false })
-    t += fall + GAP
+    t += fall + gap
   }
   return out
 }

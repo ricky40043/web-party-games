@@ -11,7 +11,6 @@ import {
 } from '@/sdk'
 import {
   FLOOR_Y,
-  STOMP_BASE_POINTS,
   STOMP_COMBO_BONUS,
   StompBattleLogic,
   type FighterState,
@@ -65,6 +64,7 @@ class StompBattleGame implements MiniGame {
     this.logic = new StompBattleLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+    this.ctx.options?.stompPoints,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -499,7 +499,7 @@ class StompBattleGame implements MiniGame {
     draw.roundRect(g, 30, 80, 560, 44, 22, 'rgba(15,23,42,0.68)', 'rgba(255,255,255,0.35)', 2)
     draw.text(
       g,
-      `👟 踩頭 +${STOMP_BASE_POINTS}   🔥 空中連踩 +${STOMP_BASE_POINTS + STOMP_COMBO_BONUS}`,
+      `👟 踩頭 +${this.logic.stompPoints}   🔥 空中連踩 +${this.logic.stompPoints + STOMP_COMBO_BONUS}`,
       310,
       103,
       22,

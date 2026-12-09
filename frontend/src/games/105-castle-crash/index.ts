@@ -88,6 +88,7 @@ class CastleCrashGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    (this.ctx.options?.fuseMs ?? 7500) / 1000,
     )
     this.scene=new CastleScene(this.ctx)
     this.c = this.ctx.createCanvas()

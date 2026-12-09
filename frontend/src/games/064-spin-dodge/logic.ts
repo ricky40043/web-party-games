@@ -107,7 +107,7 @@ export class SpinDodgeLogic {
   /** 記錄某玩家在本次跳躍中已經閃過哪幾根臂，避免同一跳重複觸發 dodged 事件 */
   private dodgedThisJump = new Map<string, Set<number>>()
 
-  constructor(playerIds: string[], duration = 60, rng: () => number = Math.random) {
+  constructor(playerIds: string[], duration = 60, rng: () => number = Math.random, readonly armSpeed = BASE_ARM1_SPEED) {
     this.duration = duration
     const spawns = physics.spawnRing(playerIds.length, ARENA_CX, ARENA_CY, SPAWN_R)
     this.players = playerIds.map((id, i) => ({
@@ -130,7 +130,7 @@ export class SpinDodgeLogic {
         id: 1,
         angle: startAngle1,
         dir: dir1,
-        speed: BASE_ARM1_SPEED,
+        speed: this.armSpeed,
         active: false,
         warning: true,
       },
@@ -187,7 +187,7 @@ export class SpinDodgeLogic {
     const arm1 = this.arms[0]
     const arm2 = this.arms[1]
 
-    arm1.speed = BASE_ARM1_SPEED + this.now * ARM1_ACCEL
+    arm1.speed = this.armSpeed + this.now * ARM1_ACCEL
     if (this.now >= ARM_WARMUP) {
       if (!this.arm1Notified) {
         this.arm1Notified = true

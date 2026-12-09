@@ -62,6 +62,7 @@ class TowerStack implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       FIRST_MOVE,
+      this.ctx.options?.speedStep,
     )
 
     // 1. 建立 Three.js Low Poly 3D 引擎

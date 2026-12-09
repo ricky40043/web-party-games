@@ -72,6 +72,7 @@ export class ConductorLogic {
     ids: string[],
     readonly duration: number,
     measuredBeats?: number[],
+    readonly comboAt = COMBO_BONUS_AT,
   ) {
     this.beats = measuredBeats ?? beatSchedule(duration)
     ids.forEach((id) =>
@@ -125,7 +126,7 @@ export class ConductorLogic {
       m.combo += 1
       m.maxCombo = Math.max(m.maxCombo, m.combo)
       m[grade] += 1
-      const points = BASE[grade] + (m.combo >= COMBO_BONUS_AT ? 1 : 0)
+      const points = BASE[grade] + (m.combo >= this.comboAt ? 1 : 0)
       m.score += points
       hit = { grade, points, combo: m.combo, beat: idx, offsetMs }
     }

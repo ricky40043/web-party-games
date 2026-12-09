@@ -193,6 +193,7 @@ export class TaxiLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly fareGoal = SOLO_TARGET,
   ) {
     this.crews = makeCrews(ids, random)
     this.fares = makeFares(60, random)
@@ -359,7 +360,7 @@ export class TaxiLogic {
       for (const id of cab.team.members) {
         const t = this.activeTime.get(id) ?? 0
         const pct = total > 0 ? Math.round((t / total) * 100) : 0
-        const goal = solo ? (cab.delivered >= SOLO_TARGET ? '・達成目標！' : `・目標 ${SOLO_TARGET} 位`) : ''
+        const goal = solo ? (cab.delivered >= this.fareGoal ? '・達成目標！' : `・目標 ${this.fareGoal} 位`) : ''
         out[id] = `${cab.team.name} 載客 ${cab.delivered} 位${goal}・操作 ${pct}%`
       }
     }

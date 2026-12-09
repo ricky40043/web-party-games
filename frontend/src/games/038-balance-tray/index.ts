@@ -36,13 +36,15 @@ class BalanceTray implements MiniGame {
 
   constructor(private ctx: GameContext) {}
 
+  private get cupInterval() { return this.ctx.options?.cupInterval ?? CUP_EVERY }
+
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
     this.logic = new BalanceTrayLogic(
       ids,
       this.ctx.duration,
       makeGusts(this.ctx.random, this.ctx.duration),
-      makeDrops(this.ctx.random, this.ctx.duration),
+      makeDrops(this.ctx.random, this.ctx.duration, this.cupInterval),
     )
 
     // 1. 建立 Three.js 暖陽派對露天咖啡廳引擎
@@ -343,7 +345,7 @@ class BalanceTray implements MiniGame {
     draw.timerBar(g, remaining, this.ctx.duration)
 
     // 2. 右上補杯倒數提示膠囊
-    const nextCup = Math.ceil((this.now + 1e-6) / CUP_EVERY) * CUP_EVERY
+    const nextCup = Math.ceil((this.now + 1e-6) / this.cupInterval) * this.cupInterval
     const cupText =
       nextCup < this.ctx.duration
         ? `☕ 下一杯 ${Math.max(0, nextCup - this.now).toFixed(0)}s`
@@ -407,7 +409,7 @@ export default defineGame({
   thumbnail: '🍽️',
   instructions: [
     '傾斜手機（或推搖桿）控制 3D 銀色托盤角度，立體飲料杯會往低的一邊滑',
-    `每 ${CUP_EVERY} 秒多放一杯飲料，還會有陣風吹襲咖啡廳！`,
+    `隔一段時間會多放一杯飲料，還會有陣風吹襲咖啡廳！`,
     '每秒得到「托盤上杯數」的分數，杯子全掉光就出局',
   ],
   controller: { type: 'tilt' },

@@ -91,6 +91,7 @@ export class RockDodgeLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number,
+    readonly survivorBonus = SURVIVOR_BONUS,
   ) {
     const cx = (ARENA.left + ARENA.right) / 2
     const cy = (ARENA.top + ARENA.bottom) / 2
@@ -341,7 +342,7 @@ export class RockDodgeLogic {
     const endT = this.endedAt ?? Math.min(this.lastNow, this.duration)
     this.players.forEach((p, id) => {
       if (p.alive) {
-        out[id] = round1(round1(endT) + SURVIVOR_BONUS)
+        out[id] = round1(round1(endT) + this.survivorBonus)
       } else {
         out[id] = round1(p.eliminatedAt ?? endT)
       }
@@ -356,7 +357,7 @@ export class RockDodgeLogic {
     this.players.forEach((p, id) => {
       if (p.alive) {
         const sec = round1(endT).toFixed(1)
-        out[id] = aliveN === 1 && this.ids.length >= 2 ? `最後生還 ${sec} 秒 (+${SURVIVOR_BONUS})` : `存活 ${sec} 秒 (+${SURVIVOR_BONUS})`
+        out[id] = aliveN === 1 && this.ids.length >= 2 ? `最後生還 ${sec} 秒 (+${this.survivorBonus})` : `存活 ${sec} 秒 (+${this.survivorBonus})`
       } else {
         const sec = round1(p.eliminatedAt ?? endT).toFixed(1)
         out[id] = `存活 ${sec} 秒`

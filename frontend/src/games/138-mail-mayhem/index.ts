@@ -7,7 +7,7 @@ class Game extends ExpansionRound{
  constructor(ctx:GameContext){super(ctx,'郵差搶信大作戰','拾信後交給移動郵差｜粉信3分')}
  private envelope(parent:THREE.Object3D){const g=new THREE.Group();parent.add(g);box(g,.82,.54,.10,0xffffff);const flap=mesh(g,new THREE.ConeGeometry(.43,.4,3),mat(0x94a3b8),0,.04,.061);flap.rotation.z=Math.PI;flap.scale.z=.08;return g}
  private tint(g:THREE.Group,value:number){(g.children[0] as THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>).material.color.setHex(value===3?0xfb7185:0xffffff)}
- protected setup(){this.logic=new MailLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);const w=this.logic.halfW,h=this.logic.halfH
+ protected setup(){this.logic=new MailLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,this.ctx.options?.mailIntervalPercent);const w=this.logic.halfW,h=this.logic.halfH
  box(this.field,2*w,.38,2*h,0xa0c9bd,0,-.2,0);for(let x=-w+1;x<w;x+=2)for(let z=-h+1;z<h;z+=2)box(this.field,1.89,.045,1.89,0xe5dfc7,x,.035,z)
  box(this.field,6,3.1,2.2,0xf1d09b,0,1.5,-h-1.1);const roof=mesh(this.field,new THREE.ConeGeometry(3.9,1.5,4),mat(0x0d6571),0,3.8,-h-1.1);roof.rotation.y=Math.PI/4;box(this.field,1.2,2.1,.12,0x5d4534,0,1.05,-h+.04)
  for(const x of [-w,w])for(const z of [-h,h]){cylinder(this.field,.18,2.5,0x64748b,x,1.25,z);ball(this.field,.35,0xfef3c7,x,2.5,z)}

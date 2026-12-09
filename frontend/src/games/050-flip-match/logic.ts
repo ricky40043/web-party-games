@@ -53,6 +53,7 @@ export class FlipMatchLogic {
     ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly turnSeconds = TURN_TIME,
   ) {
     this.order = ids.slice()
     this.connected = new Set(ids)
@@ -80,14 +81,14 @@ export class FlipMatchLogic {
 
   /** 本回合剩餘秒數 */
   turnRemaining(now: number) {
-    return Math.max(0, TURN_TIME - (now - this.turnStart))
+    return Math.max(0, this.turnSeconds - (now - this.turnStart))
   }
 
   tap(id: string, cell: number, now: number): TapResult {
     if (this.isOver(now) || this.phase !== 'pick' || id !== this.current) return { kind: 'ignored' }
     if (!Number.isInteger(cell) || cell < 0 || cell >= this.cards.length) return { kind: 'ignored' }
     if (this.isFaceUp(cell)) return { kind: 'ignored' }
-    if (now - this.turnStart >= TURN_TIME) return { kind: 'ignored' }
+    if (now - this.turnStart >= this.turnSeconds) return { kind: 'ignored' }
     this.flipped.push(cell)
     if (this.flipped.length < 2) return { kind: 'first', cell }
     const [a, b] = this.flipped as [number, number]
@@ -111,7 +112,7 @@ export class FlipMatchLogic {
       if (now < this.missUntil) return null
       return this.advance(now)
     }
-    if (now - this.turnStart >= TURN_TIME) {
+    if (now - this.turnStart >= this.turnSeconds) {
       const who = this.current
       this.advance(now)
       return { kind: 'timeout', playerId: who }

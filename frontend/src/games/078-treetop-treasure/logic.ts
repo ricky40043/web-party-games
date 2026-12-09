@@ -158,6 +158,7 @@ export class TreetopTreasureLogic {
     playerIds: string[],
     readonly duration: number,
     private rng: () => number = Math.random,
+    readonly maxJumps = MAX_JUMPS,
   ) {
     this.order = [...playerIds]
     const n = Math.max(1, playerIds.length)
@@ -175,7 +176,7 @@ export class TreetopTreasureLogic {
         facing: x > (ARENA.left + ARENA.right) / 2 ? -1 : 1,
         grounded: true,
         platformId: 'ground',
-        jumpsLeft: MAX_JUMPS,
+        jumpsLeft: this.maxJumps,
         coyoteUntil: 0,
         upJumpArmed: true,
         score: 0,
@@ -237,7 +238,7 @@ export class TreetopTreasureLogic {
       p.grounded = false
       p.platformId = null
       p.coyoteUntil = -1
-      p.jumpsLeft = MAX_JUMPS - 1
+      p.jumpsLeft = this.maxJumps - 1
       p.lastJumpAt = now
       return { playerId: p.id, x: p.x, y: p.y + p.r, isDouble: false }
     }
@@ -443,13 +444,13 @@ export class TreetopTreasureLogic {
           p.vy = 0
           p.grounded = true
           p.platformId = landed.id
-          p.jumpsLeft = MAX_JUMPS
+          p.jumpsLeft = this.maxJumps
         } else if (newBottom >= GROUND_Y) {
           p.y = GROUND_Y - p.r
           p.vy = 0
           p.grounded = true
           p.platformId = 'ground'
-          p.jumpsLeft = MAX_JUMPS
+          p.jumpsLeft = this.maxJumps
         }
       }
 

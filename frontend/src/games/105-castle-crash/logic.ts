@@ -255,6 +255,7 @@ export class CastleCrashLogic {
     playerIds: string[],
     duration = 120,
     private rng: () => number = Math.random,
+    readonly fuseMs = BOMB_FUSE_SEC,
   ) {
     this.playerIds = [...playerIds]
     this.duration = duration
@@ -911,7 +912,7 @@ export class CastleCrashLogic {
       vy: 60 + this.rng() * 80,
       r: BOMB_R,
       state: 'idle',
-      fuseLeft: BOMB_FUSE_SEC,
+      fuseLeft: this.fuseMs,
     })
   }
 

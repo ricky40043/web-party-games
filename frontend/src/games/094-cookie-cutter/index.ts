@@ -59,7 +59,7 @@ class CookieCutter implements MiniGame {
 
   initialize() {
     this.ids = this.ctx.players.map((p) => p.id)
-    this.logic = new CookieLogic(this.ids)
+    this.logic = new CookieLogic(this.ids, this.ctx.options?.keeperPoints)
     this.keepers = teams.rotation(this.ids, segmentsThatFit(this.ids.length, this.ctx.duration), this.ctx.random)
     for (let i = 0; i < 26; i++) {
       const a = this.ctx.random() * Math.PI * 2

@@ -73,6 +73,7 @@ class TrampolineGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.crownPoints,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

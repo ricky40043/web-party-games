@@ -4,10 +4,10 @@ export type Bolt={id:number;owner:string;x:number;y:number;dx:number;dy:number;b
 export const RELOAD=1.5,STOP=.38,SPEED=15
 export class BlasterLogic{
  readonly turrets:Record<string,Turret>;bolts:Bolt[]=[];private serial=0;readonly radius:number
- constructor(readonly ids:string[],readonly duration=60){this.radius=6.4+ids.length*.44;const a=spawnRing(ids.length,0,0,this.radius);this.turrets=Object.fromEntries(ids.map((id,i)=>[id,{id,...a[i],angle:Math.atan2(-a[i].x,-a[i].y)+.8,hp:3,lastFire:-Infinity,stopUntil:0,outAt:null}]))}
+ constructor(readonly ids:string[],readonly duration=60, readonly reloadMs = RELOAD){this.radius=6.4+ids.length*.44;const a=spawnRing(ids.length,0,0,this.radius);this.turrets=Object.fromEntries(ids.map((id,i)=>[id,{id,...a[i],angle:Math.atan2(-a[i].x,-a[i].y)+.8,hp:3,lastFire:-Infinity,stopUntil:0,outAt:null}]))}
  get alive(){return this.ids.filter(id=>this.turrets[id].hp>0)}
  over(now:number){return now>=this.duration||this.alive.length<=1}
- fire(id:string,now:number){const p=this.turrets[id];if(!p||p.hp<=0||!Number.isFinite(now)||this.over(now)||now-p.lastFire<RELOAD)return false;p.lastFire=now;p.stopUntil=now+STOP;const dx=Math.sin(p.angle),dy=Math.cos(p.angle);this.bolts.push({id:this.serial++,owner:id,x:p.x+dx*1.15,y:p.y+dy*1.15,dx,dy,born:now});return true}
+ fire(id:string,now:number){const p=this.turrets[id];if(!p||p.hp<=0||!Number.isFinite(now)||this.over(now)||now-p.lastFire<this.reloadMs)return false;p.lastFire=now;p.stopUntil=now+STOP;const dx=Math.sin(p.angle),dy=Math.cos(p.angle);this.bolts.push({id:this.serial++,owner:id,x:p.x+dx*1.15,y:p.y+dy*1.15,dx,dy,born:now});return true}
  step(dt:number,now:number){const hits:string[]=[],blocked:number[]=[],clashes:{x:number;y:number}[]=[];if(this.over(now))return {hits,blocked,clashes}
  const t=Math.max(0,Math.min(.08,dt)),steps=Math.max(1,Math.ceil(t/.012)),h=t/steps
  for(let k=0;k<steps;k++){

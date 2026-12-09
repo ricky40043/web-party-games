@@ -50,7 +50,7 @@ class WhackMole implements MiniGame {
     this.logic = new WhackMoleLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
-      makeMoles(this.ctx.random, this.ctx.duration),
+      makeMoles(this.ctx.random, this.ctx.duration, (this.ctx.options?.stayMs ?? 900) / 1000),
     )
 
     // 1. 建立 Three.js 晴朗藍天派對引擎

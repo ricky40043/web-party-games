@@ -52,7 +52,7 @@ export class OnOffLogic {
   keeper = ''
   alive = new Set<string>()
 
-  constructor(readonly ids: string[]) {
+  constructor(readonly ids: string[], readonly keeperPoints = KEEPER_FACTOR) {
     ids.forEach((id) => this.stats.set(id, { score: 0, drops: 0, survived: 0 }))
   }
 
@@ -70,7 +70,7 @@ export class OnOffLogic {
     const k = this.stats.get(this.keeper)
     if (k && m > 0) {
       k.drops += fell.length
-      k.score += (KEEPER_FACTOR * fell.length) / m
+      k.score += (this.keeperPoints * fell.length) / m
     }
     safe.forEach((id) => {
       const s = this.stats.get(id)!

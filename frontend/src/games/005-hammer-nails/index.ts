@@ -55,7 +55,7 @@ class HammerNails implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new HammerNailsLogic(ids, this.ctx.duration)
+    this.logic = new HammerNailsLogic(ids, this.ctx.duration, this.ctx.options?.perfectMargin)
     this.ctx.players.forEach((p) =>
       this.fx.set(p.id, { swingAt: -9, result: null, perfect: false, resultAt: -9, animUntil: -9 }),
     )

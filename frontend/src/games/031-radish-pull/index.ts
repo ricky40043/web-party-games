@@ -26,8 +26,8 @@ interface PlayerAnimState {
   knockback: number
 }
 
-function isGoldenIndex(index: number) {
-  return index === 2 || index === RADISHES - 1
+function isGoldenIndex(index: number, count: number) {
+  return index === 2 || index === count - 1
 }
 
 class RadishPull implements MiniGame {
@@ -63,6 +63,7 @@ class RadishPull implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.radishes,
     )
 
     // 1. 建立共用 Three.js 3D 引擎（陽光藍天農場色調）
@@ -76,7 +77,7 @@ class RadishPull implements MiniGame {
     })
 
     // 2. 建立 3D 陽光開心農場菜園（依人數 1～4 單排 / 5～8 雙排階梯式）
-    this.farm = buildFarmScene(this.ctx.players)
+    this.farm = buildFarmScene(this.ctx.players, this.logic.radishCount)
     this.engine.scene.add(this.farm.root)
 
     // 3. 3D 粒子系統（泥土碎塊、金色星光、彩紙）
@@ -132,7 +133,7 @@ class RadishPull implements MiniGame {
     this.started = true
     this.ctx.audio.go()
     this.ctx.audio.startBgm(134)
-    this.ctx.sendToPlayers({ prompt: '按住拉繩，張力到綠區就放開！', locked: false, score: `0 / ${RADISHES} 根` })
+    this.ctx.sendToPlayers({ prompt: '按住拉繩，張力到綠區就放開！', locked: false, score: `0 / ${this.logic.radishCount} 根` })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -169,7 +170,7 @@ class RadishPull implements MiniGame {
 
       if (plot) {
         const pulledIdx = Math.max(0, (u?.index ?? 1) - 1)
-        const wasGolden = isGoldenIndex(pulledIdx)
+        const wasGolden = isGoldenIndex(pulledIdx, this.logic.radishCount)
         this.farm.spawnFlyingRadish(plot.radishWorldPos, wasGolden, this.ctx.random)
         this.particles.spawnDust(plot.radishWorldPos.x, plot.radishWorldPos.y, plot.radishWorldPos.z, 10)
         this.particles.spawnSparks(
@@ -217,11 +218,11 @@ class RadishPull implements MiniGame {
 
     const n = this.logic.pulled(id)
     if (this.logic.done(id)) {
-      this.ctx.sendToPlayers({ prompt: `完成！拔起 ${n} 根`, locked: true, score: `${n} / ${RADISHES} 根` }, [id])
+      this.ctx.sendToPlayers({ prompt: `完成！拔起 ${n} 根`, locked: true, score: `${n} / ${this.logic.radishCount} 根` }, [id])
     } else if (this.now - (this.lastSent.get(id) ?? -9) >= 0.3) {
       // 同一人最多每 300ms 更新一次手機（快速亂點時不洗訊息）
       this.lastSent.set(id, this.now)
-      this.ctx.sendToPlayers({ prompt: OUTCOME_TEXT[outcome], score: `${n} / ${RADISHES} 根` }, [id])
+      this.ctx.sendToPlayers({ prompt: OUTCOME_TEXT[outcome], score: `${n} / ${this.logic.radishCount} 根` }, [id])
     }
   }
 
@@ -279,14 +280,14 @@ class RadishPull implements MiniGame {
       const ratio = Math.min(1, tension / 100)
 
       // 1. 同步 5 格收成槽
-      for (let k = 0; k < RADISHES; k++) {
+      for (let k = 0; k < this.logic.radishCount; k++) {
         const res = u.results[k]
         plot.slotPulled[k].visible = res === 'pulled'
         plot.slotBroken[k].visible = res === 'broken'
       }
 
       // 2. 同步目前蘿蔔外觀（普通白胖 vs 閃亮黃金）與縮放彈出動畫
-      const golden = isGoldenIndex(u.index)
+      const golden = isGoldenIndex(u.index, this.logic.radishCount)
       plot.isGolden = golden
       plot.radishNormalGroup.visible = !golden
       plot.radishGoldenGroup.visible = golden
@@ -480,7 +481,7 @@ class RadishPull implements MiniGame {
     // 4. 底部即時排名膠囊條（顯示拔起根數，2～8 人自動縮放防重疊）
     const hudRanks: three.RankItem[] = ranks.map((r) => ({
       ...r,
-      stat: `${this.logic.pulled(r.id)}/${RADISHES} 根`,
+      stat: `${this.logic.pulled(r.id)}/${this.logic.radishCount} 根`,
     }))
     three.drawHudRankBar(g, this.ctx.players, hudRanks, width, height)
   }
@@ -520,7 +521,7 @@ export default defineGame({
   instructions: [
     '按住按鈕拉繩子，3D 張力柱會上升（每根速度不同）',
     `張力在綠區（${GREEN_LO}～${GREEN_HI}%）時放開就拔起來；太早放開要重拉，超過 100% 繩子會斷`,
-    `每人 ${RADISHES} 根，拔起最多的人獲勝；同數量比誰最接近綠區中心`,
+    `每人預設 ${RADISHES} 根，拔起最多的人獲勝；同數量比誰最接近綠區中心`,
   ],
   controller: { type: 'hold-release', label: '按住拉' },
   scoring: { unit: '分' },

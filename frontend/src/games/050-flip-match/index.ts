@@ -62,6 +62,7 @@ class FlipMatch implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.turnSeconds,
     )
 
     // 1. 建立奇幻魔法派對 3D 引擎
@@ -466,7 +467,7 @@ class FlipMatch implements MiniGame {
       g.fill()
 
       const remain = L.phase === 'miss' ? 0 : L.turnRemaining(this.now)
-      const ratio = Math.max(0, Math.min(1, remain / TURN_TIME))
+      const ratio = Math.max(0, Math.min(1, remain / this.logic.turnSeconds))
       const tip = L.phase === 'miss' ? '沒配到！' : L.flipped.length === 1 ? '再翻一張…' : `翻兩張（${Math.ceil(realSeconds(remain, this.ctx.timeScale))}s）`
 
       draw.text(g, `輪到 ${cur.name.slice(0, 6)}`, boxX + 64, boxY + 29, 25, '#ffffff', 'left')
@@ -558,7 +559,7 @@ export default defineGame({
   instructions: [
     '大家輪流在 3D 魔法牌桌翻牌，輪到你時手機才能點',
     `在手機點兩格翻開兩張牌，相同就得 1 分並可再翻；不同 ${MISS_SHOW} 秒後蓋回換人`,
-    `每回合限時 ${TURN_TIME} 秒，配對最多登上 3D 頒獎台的人獲勝！`,
+    `每回合限時 ${TURN_TIME}（預設） 秒，配對最多登上 3D 頒獎台的人獲勝！`,
   ],
   controller: { type: 'touchpad', mode: 'grid', rows: ROWS, cols: COLS },
   scoring: { unit: '對' },

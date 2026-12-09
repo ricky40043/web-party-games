@@ -122,6 +122,7 @@ export class CoinRushLogic {
     playerIds: string[],
     readonly duration: number,
     private rng: () => number = Math.random,
+    readonly droppedCoins = DROP_COUNT,
   ) {
     this.order = [...playerIds]
     const spawns = physics.spawnRing(playerIds.length, ARENA_CX, ARENA_CY, 260)
@@ -283,7 +284,7 @@ export class CoinRushLogic {
   private dropCoinsFrom(victim: Collector, attackerId: string, awayX: number, awayY: number, now: number): DropEvent | null {
     if (now - victim.lastDropAt < DROP_HIT_COOLDOWN) return null
     const affordable = Math.floor(victim.score / COIN_VALUE)
-    const count = Math.min(DROP_COUNT, affordable)
+    const count = Math.min(this.droppedCoins, affordable)
     if (count <= 0) return null
 
     victim.score -= count * COIN_VALUE

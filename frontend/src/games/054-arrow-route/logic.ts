@@ -161,6 +161,7 @@ export class ArrowRouteLogic {
     readonly ids: string[],
     random: () => number,
     readonly duration = TOTAL_TIME,
+    readonly mazeSeconds = MAZE_TIME,
   ) {
     this.mazes = MAZE_SIZES.map((s) => boundedMaze(s.cols, s.rows, s.maxLen, random))
     this.connected = new Set(ids)
@@ -179,7 +180,7 @@ export class ArrowRouteLogic {
 
   /** 本階段（迷宮或休息）剩餘秒數 */
   remaining(now: number) {
-    const len = this.phase === 'play' ? MAZE_TIME : this.phase === 'break' ? BREAK_TIME : 0
+    const len = this.phase === 'play' ? this.mazeSeconds : this.phase === 'break' ? BREAK_TIME : 0
     return Math.max(0, len - (now - this.phaseStart))
   }
 
@@ -210,7 +211,7 @@ export class ArrowRouteLogic {
     }
     if (this.phase === 'play') {
       const allIn = this.ids.filter((id) => this.connected.has(id)).every((id) => this.walkers.get(id)!.finishedMs !== null)
-      if (now - this.phaseStart >= MAZE_TIME || allIn) {
+      if (now - this.phaseStart >= this.mazeSeconds || allIn) {
         this.scoreMaze()
         if (this.mazeIdx >= this.mazes.length - 1) {
           this.phase = 'over'

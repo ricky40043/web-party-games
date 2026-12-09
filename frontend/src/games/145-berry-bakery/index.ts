@@ -8,7 +8,7 @@ class Game extends ExpansionRound{
  private logic!:BakeryLogic;private rigs=new Map<string,Rig>();private held=new Map<string,{base:THREE.Group;berry:THREE.Group}>();private noticeAt=0
  constructor(ctx:GameContext){super(ctx,'草莓蛋糕工廠','抓取後放置｜蛋糕底先、草莓後')}
  private ingredient(parent:THREE.Object3D,kind:Ingredient){const g=new THREE.Group();parent.add(g);if(kind==='base'){cylinder(g,.48,.28,0xe8ae62,0,.14,0);cylinder(g,.49,.075,0xfff4df,0,.31,0)}else{const b=ball(g,.27,0xe94452,0,.28,0);b.scale.y=1.2;for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leaf=ball(g,.1,0x369857,Math.sin(a)*.12,.54,Math.cos(a)*.12);leaf.scale.y=.35}}return g}
- protected setup(){const groups=makeTeams(this.ctx.players.map(p=>p.id),2,this.ctx.random);this.logic=new BakeryLogic(groups,this.ctx.duration)
+ protected setup(){const groups=makeTeams(this.ctx.players.map(p=>p.id),2,this.ctx.random);this.logic=new BakeryLogic(groups,this.ctx.duration,(this.ctx.options?.mistakeMs ?? 550) / 1000)
  for(const [i,t] of groups.entries()){const root=new THREE.Group();root.position.x=i===0?-7.3:7.3;this.field.add(root);box(root,13.4,.5,12.6,0xf3dfc3,0,-.3,0);box(root,13.4,.16,.24,t.color,0,.1,6.2)
  const trays:Record<Ingredient,THREE.Group[]>={base:[],berry:[]};for(const [k,role] of (['base','berry'] as Ingredient[]).entries()){const x=k===0?-3.9:3.9;box(root,2.2,.65,8.2,0x354155,x,.35,-1.5);for(let j=0;j<13;j++)box(root,2,.06,.15,0x8291a0,x,.72,-5.3+j*.62);box(root,2.24,.08,3.15,0x72cba4,x,.78,-1.25);for(let j=0;j<1;j++){const g=this.ingredient(root,role);g.position.set(x,.78,-4+j*1.45);trays[role].push(g)}}
  cylinder(root,1.45,.14,0xf8fafc,0,.82,2.7);box(root,3.7,.76,2.3,0xb27c55,0,.38,2.7);const base=this.ingredient(root,'base');base.position.set(0,.91,2.7);base.visible=false

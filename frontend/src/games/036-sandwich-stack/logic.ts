@@ -111,6 +111,7 @@ export class SandwichLogic {
   constructor(
     ids: string[],
     readonly notes: Note[],
+    readonly wrongPenalty = STRAY_PENALTY,
   ) {
     this.groups = notes.length ? notes[notes.length - 1].group + 1 : 0
     ids.forEach((id) =>
@@ -160,7 +161,7 @@ export class SandwichLogic {
     }
     if (best < 0) {
       p.combo = 0
-      p.score = Math.max(0, p.score - STRAY_PENALTY)
+      p.score = Math.max(0, p.score - this.wrongPenalty)
       // 右手亂壓吐司 = 蓋錯時機，正在做的這份散掉
       const broke = lane === 1 ? this.breakGroup(p, this.currentGroup(id, songMs)) : false
       return { type: 'stray', playerId: id, lane, broke }

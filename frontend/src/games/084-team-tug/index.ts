@@ -24,7 +24,7 @@ class TeamTug implements MiniGame {
       2,
       this.ctx.random,
     )
-    this.logic = new TugLogic(this.teamList, teams.handicap(this.teamList), this.ctx.duration)
+    this.logic = new TugLogic(this.teamList, teams.handicap(this.teamList), this.ctx.duration, this.ctx.options?.winBonus)
     this.scene = new TugScene(this.ctx, this.teamList)
     this.c = this.ctx.createCanvas()
     this.c.canvas.style.pointerEvents = 'none'

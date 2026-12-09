@@ -36,20 +36,21 @@ export const cellLabel = (cell: number) => `${String.fromCharCode(65 + Math.floo
  * 產生一張盤：6 個基本圖案各出現兩次（成對），另外 12 格是「只改一個屬性」的干擾圖案，
  * 干擾圖案彼此、以及和成對圖案都不重複，所以整張盤剛好 6 對。
  */
-export function makeBoard(rnd: () => number): Tile[] {
+export function makeBoard(rnd: () => number, pairCount = PAIRS): Tile[] {
   const used = new Set<string>()
   const bases: Pattern[] = []
-  while (bases.length < PAIRS) {
+  while (bases.length < pairCount) {
     const p = { sym: Math.floor(rnd() * SYMBOLS.length), color: Math.floor(rnd() * TILE_COLORS.length), dots: 1 + Math.floor(rnd() * MAX_DOTS) }
     if (used.has(keyOf(p))) continue
     used.add(keyOf(p))
     bases.push(p)
   }
   const decoys: Pattern[] = []
+  const decoyCount = CELLS - pairCount * 2
   for (const b of bases) {
     let made = 0
     let guard = 0
-    while (made < 2 && guard++ < 200) {
+    while (made < 2 && decoys.length < decoyCount && guard++ < 200) {
       const d = { ...b }
       const which = Math.floor(rnd() * 3)
       if (which === 0) d.sym = Math.floor(rnd() * SYMBOLS.length)
@@ -62,7 +63,7 @@ export function makeBoard(rnd: () => number): Tile[] {
     }
   }
   // 屬性空間 8×4×3=96 種，一定湊得到 12 個；保險起見仍補齊
-  while (decoys.length < CELLS - PAIRS * 2) {
+  while (decoys.length < decoyCount) {
     const d = { sym: Math.floor(rnd() * SYMBOLS.length), color: Math.floor(rnd() * TILE_COLORS.length), dots: 1 + Math.floor(rnd() * MAX_DOTS) }
     if (used.has(keyOf(d))) continue
     used.add(keyOf(d))
@@ -111,6 +112,7 @@ export class MatchMakersLogic {
     ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly pairCount = PAIRS,
   ) {
     this.teams = teamsUtil.makeTeams(ids, 2, random)
     this.handicap = teamsUtil.handicap(this.teams)
@@ -124,7 +126,7 @@ export class MatchMakersLogic {
   }
 
   boardAt(k: number) {
-    return makeBoard(seededRandom(this.seed + k * 7919))
+    return makeBoard(seededRandom(this.seed + k * 7919), this.pairCount)
   }
 
   boardOf(playerId: string) {

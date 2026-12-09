@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { CX, CY, DASH_COOLDOWN, IcePushLogic, SHRINK_DELAY, type IcePlayer } from './logic'
+import { CX, CY, IcePushLogic, SHRINK_DELAY, type IcePlayer } from './logic'
 import { buildIceScene, ICE_R0, ICE_TOP, S, toWorldX, toWorldZ, type IceSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
@@ -69,6 +69,7 @@ class IcePushGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    (this.ctx.options?.dashCooldownMs ?? 2500) / 1000,
     )
     for (const p of this.ctx.players) this.prevReady.set(p.id, true)
 
@@ -200,7 +201,7 @@ class IcePushGame implements MiniGame {
         }
         this.sendThrottled(input.playerId, {
           prompt: '💨 衝撞爆發！',
-          score: `🧊 存活中 · 冷卻 ${DASH_COOLDOWN.toFixed(1)}s`,
+          score: `🧊 存活中 · 冷卻 ${this.logic.dashCooldownMs.toFixed(1)}s`,
         })
       }
     }
@@ -491,7 +492,7 @@ class IcePushGame implements MiniGame {
         if (!ip.alive || ip.dashCd <= 0) continue
         const s = this.project(this.tmp.set(toWorldX(ip.x), ICE_TOP + 3.35, toWorldZ(ip.y)))
         if (s.behind) continue
-        const ratio = 1 - ip.dashCd / DASH_COOLDOWN
+        const ratio = 1 - ip.dashCd / this.logic.dashCooldownMs
         g.lineWidth = 6
         g.strokeStyle = 'rgba(12, 40, 70, 0.55)'
         g.beginPath()

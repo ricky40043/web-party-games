@@ -59,6 +59,7 @@ return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,a
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      this.ctx.options?.maxCorrect,
     )
 
     // 1. 離屏繪製本回合隨機原創拼圖原圖

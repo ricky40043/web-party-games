@@ -89,6 +89,7 @@ export class IcePushLogic {
     readonly ids: string[],
     readonly duration: number,
     _random: () => number = Math.random,
+    readonly dashCooldownMs = DASH_COOLDOWN,
   ) {
     const spots = physics.spawnRing(ids.length, CX, CY, SPAWN_R)
     ids.forEach((id, i) => {
@@ -156,7 +157,7 @@ export class IcePushLogic {
     p.vx = dx * targetSpeed
     p.vy = dy * targetSpeed
     p.dashTimer = DASH_DURATION
-    p.dashCd = DASH_COOLDOWN
+    p.dashCd = this.dashCooldownMs
     p.m = DASH_MASS
     return true
   }

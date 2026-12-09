@@ -1,5 +1,5 @@
 import { defineGame,draw,type Canvas2D,type GameContext,type MiniGame,type PlayerInput } from '@/sdk'
-import { ARENA,DragonLogic,FIRE_WARN,FIRE_ZONES,GLOW_PERIOD,PART_NAME,WEAK_POINTS,DEFEAT_BONUS,inFire } from './logic'
+import { ARENA,DragonLogic,FIRE_WARN,FIRE_ZONES,PART_NAME,WEAK_POINTS,DEFEAT_BONUS,inFire } from './logic'
 import { DragonScene } from './scene3d'
 class DragonRaid implements MiniGame {
   private logic!:DragonLogic
@@ -13,7 +13,7 @@ class DragonRaid implements MiniGame {
   private lastSync=-1
   constructor(private ctx:GameContext){}
   initialize(){
-    this.logic=new DragonLogic(this.ctx.players.map(p=>p.id),this.ctx.duration,this.ctx.random)
+    this.logic=new DragonLogic(this.ctx.players.map(p=>p.id),this.ctx.duration,this.ctx.random, this.ctx.options?.weakPointSeconds)
     this.scene=new DragonScene(this.ctx)
     this.c=this.ctx.createCanvas();this.c.canvas.style.pointerEvents='none'
   }
@@ -87,7 +87,7 @@ class DragonRaid implements MiniGame {
     draw.roundRect(g,604,86,Math.max(0,712*this.logic.hp/this.logic.maxHp),30,14,'#d85d39')
     draw.text(g,'🐉 巨龍 HP  '+Math.ceil(this.logic.hp)+' / '+this.logic.maxHp,960,101,23,'#fff')
     draw.roundRect(g,620,128,680,48,20,'rgba(15,24,30,.85)')
-    draw.text(g,f?'噴火預警！撤出紅區 '+Math.max(0,f.warnAt+FIRE_WARN-this.now).toFixed(1)+'s':'弱點：'+PART_NAME[lit]+' ×3 · '+(GLOW_PERIOD-this.now%GLOW_PERIOD).toFixed(1)+'s',960,152,27,f?'#ff8760':'#ffe36a')
+    draw.text(g,f?'噴火預警！撤出紅區 '+Math.max(0,f.warnAt+FIRE_WARN-this.now).toFixed(1)+'s':'弱點：'+PART_NAME[lit]+' ×3 · '+(this.logic.weakPointSeconds-this.now%this.logic.weakPointSeconds).toFixed(1)+'s',960,152,27,f?'#ff8760':'#ffe36a')
     if(this.scene?.engine.canvas.dataset.dragonAsset==='vinish-shadow-dragon')draw.text(g,'Shadow Dragon · vinish.dev · CC BY 4.0',40,968,16,'#b8acbd','left')
     const n=this.ctx.players.length
     this.ctx.players.forEach((p,i)=>{const h=this.logic.heroes.get(p.id)!;const w=1840/n,x=40+w*(i+.5);draw.roundRect(g,x-w/2+5,990,w-10,64,12,'rgba(15,24,30,.85)');draw.text(g,p.name+' · '+Math.round(h.damage),x,1022,Math.min(30,w/8),p.hex)})

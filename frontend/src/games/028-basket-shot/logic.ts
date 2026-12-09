@@ -65,6 +65,7 @@ export class BasketShotLogic {
     ids: string[],
     readonly duration: number,
     private random: () => number,
+    readonly shotCooldownMs = COOLDOWN_MS,
   ) {
     this.schedule = idealSchedule(duration, random)
     ids.forEach((id) => this.shooters.set(id, { score: 0, attempts: 0, made: 0, swishes: 0, lastShotMs: -Infinity, last: null }))
@@ -85,7 +86,7 @@ export class BasketShotLogic {
   shoot(id: string, power: number, atMs: number, gameTime: number): Shot | null {
     const s = this.shooters.get(id)
     if (!s || this.isOver(gameTime)) return null
-    if (atMs - s.lastShotMs < COOLDOWN_MS) return null
+    if (atMs - s.lastShotMs < this.shotCooldownMs) return null
     const p = Number.isFinite(power) ? Math.max(0, Math.min(1, power)) : 0
     s.lastShotMs = atMs
     const ideal = this.idealAt(gameTime)

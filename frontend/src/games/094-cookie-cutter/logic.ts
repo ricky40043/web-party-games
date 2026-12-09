@@ -108,7 +108,7 @@ export class CookieLogic {
   /** 本段還沒被切到的躲藏者 */
   alive = new Set<string>()
 
-  constructor(readonly ids: string[]) {
+  constructor(readonly ids: string[], readonly keeperPoints = KEEPER_FACTOR){
     ids.forEach((id) => this.stats.set(id, { score: 0, hits: 0, survived: 0 }))
   }
 
@@ -127,7 +127,7 @@ export class CookieLogic {
     const k = this.stats.get(this.keeper)
     if (k && m > 0) {
       k.hits += out.length
-      k.score += (KEEPER_FACTOR * out.length) / m
+      k.score += (this.keeperPoints * out.length) / m
     }
     survivors.forEach((id) => {
       const s = this.stats.get(id)!

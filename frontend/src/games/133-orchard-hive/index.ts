@@ -23,7 +23,7 @@ class Game extends ExpansionRound{
   return g
  }
  protected setup(){
-  this.logic=new OrchardLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration)
+  this.logic=new OrchardLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,(this.ctx.options?.turnMs ?? 2800) / 1000)
   box(this.field,28,.55,16,0x6ca34e,0,-.3,0)
   cylinder(this.field,1.1,7.5,0x805331,0,3.7,-4.5)
   for(let i=0;i<9;i++){const a=i*Math.PI*2/9;ball(this.field,2.1,0x329852,Math.cos(a)*3.1,7.4+Math.sin(i)*.65,-4.5+Math.sin(a)*1.8)}

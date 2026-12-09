@@ -78,6 +78,7 @@ class TreetopTreasure implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.maxJumps,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

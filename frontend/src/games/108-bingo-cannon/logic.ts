@@ -57,6 +57,7 @@ export class BingoCannonLogic {
     ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly linePoints = LINE_POINTS,
   ) {
     this.teams = teamsUtil.makeTeams(ids, 2, random)
     this.handicap = teamsUtil.handicap(this.teams)
@@ -112,7 +113,7 @@ export class BingoCannonLogic {
 
   /** 隊伍原始分數（未補正） */
   rawTeamScore(teamId: string) {
-    return (this.lines.get(teamId) ?? 0) * LINE_POINTS + this.cellsOf(teamId)
+    return (this.lines.get(teamId) ?? 0) * this.linePoints + this.cellsOf(teamId)
   }
 
   /** 隊伍分數（含人數補正） */

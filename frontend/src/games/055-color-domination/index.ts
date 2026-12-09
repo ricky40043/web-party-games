@@ -59,6 +59,8 @@ return {kind:'grid',title:'點格子搶占顏色｜⭐特殊格',rows:this.logic
 
   constructor(private ctx: GameContext) {}
 
+  private get starSeconds() { return this.ctx.options?.starSeconds ?? STAR_LIFE }
+
   initialize() {
     const { cols, rows } = boardSize(this.ctx.players.length)
     this.logic = new ColorDominationLogic(
@@ -66,7 +68,7 @@ return {kind:'grid',title:'點格子搶占顏色｜⭐特殊格',rows:this.logic
       cols,
       rows,
       this.ctx.duration,
-      makeStars(this.ctx.random, this.ctx.duration, cols * rows),
+      makeStars(this.ctx.random, this.ctx.duration, cols * rows, this.starSeconds),
     )
 
     // 1. 建立霓虹派對競技場 3D 引擎
@@ -330,7 +332,7 @@ return {kind:'grid',title:'點格子搶占顏色｜⭐特殊格',rows:this.logic
       sp.group.visible = true
       sp.group.position.set(tile.basePos.x, tile.basePos.y + 0.18, tile.basePos.z)
 
-      const remainRatio = Math.max(0, Math.min(1, (st.end - now) / STAR_LIFE))
+      const remainRatio = Math.max(0, Math.min(1, (st.end - now) / this.starSeconds))
       const urgent = remainRatio < 0.35
       const spinSpeed = urgent ? 7.5 : 3.4
       const bob = Math.sin(now * (urgent ? 12 : 6) + st.id) * 0.22

@@ -10,7 +10,7 @@ class Game extends ExpansionRound{
  private displayed=0
  constructor(ctx:GameContext){super(ctx,'巨書躲躲樂','看洞口的位置｜書頁落下前跑進去')}
  protected setup(){
-  this.logic=new BookLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration)
+  this.logic=new BookLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,(this.ctx.options?.restMs ?? 750) / 1000)
   box(this.field,31,.7,24,0xb27e47,0,-1.05,0)
   box(this.field,2*W+.8,.26,2*H+.9,0x694b72,0,-.45,0)
   for(let i=0;i<8;i++)box(this.field,2*W+.18,.046,2*H+.18,i%2?0xe5cb99:0xd5b683,0,-.32+i*.046,0)

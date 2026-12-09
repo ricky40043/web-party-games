@@ -90,6 +90,7 @@ class CoinRush implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.droppedCoins,
     )
     this.ctx.players.forEach((p) => this.ownerColors.set(p.id, new THREE.Color(p.hex).getHex()))
 
@@ -586,7 +587,7 @@ class CoinRush implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
     draw.roundRect(g, 24, 20, 520, 50, 25, 'rgba(15, 23, 42, 0.72)', 'rgba(255,255,255,0.35)', 2.5)
-    draw.text(g, `🪙 +${COIN_VALUE}　💎 +${GEM_VALUE}　衝刺撞人噴 ${DROP_COUNT} 枚`, 284, 46, 22, '#ffffff')
+    draw.text(g, `🪙 +${COIN_VALUE}　💎 +${GEM_VALUE}　衝刺撞人噴 ${this.logic.droppedCoins} 枚`, 284, 46, 22, '#ffffff')
 
     if (this.logic.rush) {
       const pulse = 0.5 + 0.5 * Math.sin(this.now * 10)
@@ -684,7 +685,7 @@ export default defineGame({
   thumbnail: '🪙',
   instructions: [
     `用搖桿在寶藏廣場搜刮金幣！普通金幣 🪙 +${COIN_VALUE} 分、寶石袋 💎 +${GEM_VALUE} 分`,
-    `按「衝刺」短暫加速（冷卻 ${DASH_COOLDOWN} 秒），高速撞擊對手可撞出 ${DROP_COUNT} 枚金幣！`,
+    `按「衝刺」短暫加速（冷卻 ${DASH_COOLDOWN} 秒），高速撞擊對手可撞出 ${DROP_COUNT}（預設） 枚金幣！`,
     `掉落的金幣在 ${DROP_LOCK_DURATION} 秒內原主人無法立刻撿回，趁機搶走吧！時間到最高分勝`,
   ],
   controller: { type: 'joystick', actionButton: '衝刺' },

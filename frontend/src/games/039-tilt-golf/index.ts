@@ -66,6 +66,7 @@ class TiltGolf implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       courses,
+      this.ctx.options?.holeSeconds,
     )
 
     // 1. 建立陽光高爾夫俱樂部 Three.js 3D 引擎
@@ -440,7 +441,7 @@ class TiltGolf implements MiniGame {
       const done = p.hole >= HOLES
       const strokes = p.strokes.reduce((a, b) => a + b, 0)
       const rem = this.logic.remaining(pl.id, this.now)
-      const used = HOLE_LIMIT - rem
+      const used = this.logic.holeSeconds - rem
       const curEst = Math.max(1, Math.ceil(used / SEC_PER_STROKE))
 
       // 球場頂緣投影：顯示「玩家名・洞數・剩餘秒數」
@@ -538,7 +539,7 @@ export default defineGame({
   thumbnail: '⛳',
   instructions: [
     '傾斜手機（或推搖桿）讓整座 3D 球場傾斜，把高爾夫球滾進紅旗果嶺洞 ⛳',
-    `共 ${HOLES} 洞，每 ${SEC_PER_STROKE} 秒算 1 桿；每洞限時 ${HOLE_LIMIT} 秒，超時再罰 ${TIMEOUT_PENALTY} 桿`,
+    `共 ${HOLES} 洞，每 ${SEC_PER_STROKE} 秒算 1 桿；每洞預設限時 ${HOLE_LIMIT} 秒，超時再罰 ${TIMEOUT_PENALTY} 桿`,
     '黃色沙坑箭頭區會推球，球太快會滑過洞口；總桿數最少的人登上 3D 頒獎台！',
   ],
   controller: { type: 'tilt' },

@@ -73,6 +73,7 @@ class BeatDrummer implements MiniGame {
     this.logic = new BeatDrummerLogic(
       this.ctx.players.map((p) => p.id),
       chart,
+      this.ctx.options?.comboAt,
     )
 
     // 1. 建立 Three.js 霓虹搖滾夜空引擎

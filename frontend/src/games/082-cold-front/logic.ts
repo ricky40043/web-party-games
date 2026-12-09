@@ -132,6 +132,7 @@ export class ColdFrontLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number = Math.random,
+    readonly blizzardSeconds = BLIZZARD_DURATION,
   ) {
     const spots = physics.spawnRing(ids.length, CX, CY, SPAWN_R)
     ids.forEach((id, i) => {
@@ -279,8 +280,8 @@ export class ColdFrontLogic {
         waveStarted = this.wave
       } else if (this.phase === 'warning') {
         this.phase = 'blizzard'
-        this.phaseDuration = BLIZZARD_DURATION
-        this.phaseTimer = BLIZZARD_DURATION
+        this.phaseDuration = this.blizzardSeconds
+        this.phaseTimer = this.blizzardSeconds
         phaseChanged = 'blizzard'
       } else {
         // 暴風雪結束，存活者計數 +1 並清零受寒時間

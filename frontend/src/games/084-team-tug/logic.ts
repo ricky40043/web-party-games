@@ -32,6 +32,7 @@ export class TugLogic {
     teams: Team[],
     handicap: Record<string, number>,
     readonly duration: number,
+    readonly winBonus = WIN_BONUS,
   ) {
     this.left = teams[0]
     this.right = teams[1]
@@ -107,7 +108,7 @@ export class TugLogic {
       const h = this.hc[t.id] ?? 1
       t.members.forEach((id) => {
         const base = (this.power.get(id) ?? 0) * h
-        out[id] = Math.round((base + (t.id === w ? WIN_BONUS * h : 0)) * 1000) / 1000
+        out[id] = Math.round((base + (t.id === w ? this.winBonus * h : 0)) * 1000) / 1000
       })
     })
     return out

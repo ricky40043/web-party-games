@@ -214,6 +214,7 @@ export class BlockSqueezeLogic {
     playerIds: string[],
     readonly duration: number,
     private rng: () => number,
+    readonly survivorBonus = SURVIVOR_BONUS,
   ) {
     const spawns = physics.spawnRing(playerIds.length, ARENA_CX, ARENA_CY, 210)
     this.players = playerIds.map((id, i) => ({
@@ -453,7 +454,7 @@ export class BlockSqueezeLogic {
 
     for (const p of this.players) {
       const sec = this.survivalSeconds(p.id)
-      res[p.id] = bonusEligible(p) ? round1(sec + SURVIVOR_BONUS) : sec
+      res[p.id] = bonusEligible(p) ? round1(sec + this.survivorBonus) : sec
     }
     return res
   }
@@ -467,9 +468,9 @@ export class BlockSqueezeLogic {
     for (const p of this.players) {
       const sec = this.survivalSeconds(p.id)
       if (p.alive && survivors.length === 1) {
-        res[p.id] = `🧱 最後倖存 ${sec.toFixed(1)}s (+${SURVIVOR_BONUS})`
+        res[p.id] = `🧱 最後倖存 ${sec.toFixed(1)}s (+${this.survivorBonus})`
       } else if (p.alive && endedByTime) {
-        res[p.id] = `🏆 撐到結束 ${sec.toFixed(1)}s (+${SURVIVOR_BONUS})`
+        res[p.id] = `🏆 撐到結束 ${sec.toFixed(1)}s (+${this.survivorBonus})`
       } else if (p.alive) {
         res[p.id] = `✅ 存活 ${sec.toFixed(1)}s`
       } else {

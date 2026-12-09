@@ -14,19 +14,19 @@ export const START_INTERVAL = 1.4
 export const END_INTERVAL = 0.6
 export const RAMP_BEATS = 30
 
-export function intervalAfter(k: number) {
-  const r = Math.min(1, k / RAMP_BEATS)
+export function intervalAfter(k: number, rampBeats = RAMP_BEATS) {
+  const r = Math.min(1, k / rampBeats)
   return START_INTERVAL + (END_INTERVAL - START_INTERVAL) * r
 }
 
 /** 所有能在時限內結算完的拍子 */
-export function makeBeats(duration: number): number[] {
+export function makeBeats(duration: number, rampBeats = RAMP_BEATS): number[] {
   const out: number[] = []
   let t = FIRST_BEAT
   let k = 0
   while (t + WINDOW + GRACE <= duration) {
     out.push(t)
-    t += intervalAfter(k)
+    t += intervalAfter(k, rampBeats)
     k++
   }
   return out
@@ -48,8 +48,9 @@ export class JumpRopeLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    rampBeats = RAMP_BEATS,
   ) {
-    this.beats = makeBeats(duration)
+    this.beats = makeBeats(duration, rampBeats)
     ids.forEach((id) => this.jumpers.set(id, { lastJump: -Infinity, jumps: [], cleared: 0, outAt: null }))
   }
 

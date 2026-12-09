@@ -9,12 +9,12 @@ export class OrchardLogic{
  queue:Fruit[]=[]
  turn=0
  current:string
- deadline=TURN
+ deadline:number
  turnAt=0
  phase:'choose'|'reveal'|'over'='choose'
  pick:Pick|null=null
  stage=0
- constructor(readonly ids:string[],readonly random:()=>number,readonly duration=100){
+ constructor(readonly ids:string[],readonly random:()=>number,readonly duration=100,readonly turnSeconds=TURN){this.deadline=this.turnSeconds;
   this.alive=[...ids];this.current=ids[0];this.newQueue()
  }
  private newQueue(){
@@ -43,7 +43,7 @@ export class OrchardLogic{
    if(this.alive.length<=1){this.phase='over';return true}
    if(this.pick?.out)this.newQueue()
    this.turn%=this.alive.length;this.current=this.alive[this.turn]
-   this.phase='choose';this.turnAt=now;this.deadline=now+TURN;this.pick=null;return true
+   this.phase='choose';this.turnAt=now;this.deadline=now+this.turnSeconds;this.pick=null;return true
   }
   return false
  }

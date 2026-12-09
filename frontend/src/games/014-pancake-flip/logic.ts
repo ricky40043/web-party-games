@@ -41,8 +41,8 @@ export function classify(power: number): FlipKind {
   return 'flip'
 }
 
-export function busyFor(kind: FlipKind) {
-  return kind === 'drop' ? DROP_BUSY : kind === 'weak' ? WEAK_BUSY : FLIP_BUSY
+export function busyFor(kind: FlipKind, dropBusy = DROP_BUSY) {
+  return kind === 'drop' ? dropBusy : kind === 'weak' ? WEAK_BUSY : FLIP_BUSY
 }
 
 export class PancakeLogic {
@@ -51,6 +51,7 @@ export class PancakeLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly dropBusy = DROP_BUSY,
   ) {
     ids.forEach((id) => this.pans.set(id, { flips: 0, perfects: 0, drops: 0, busyUntil: 0, side: 0, last: null }))
   }
@@ -68,7 +69,7 @@ export class PancakeLogic {
     } else if (kind === 'drop') {
       pan.drops += 1
     }
-    pan.busyUntil = gameTime + busyFor(kind)
+    pan.busyUntil = gameTime + busyFor(kind, this.dropBusy)
     pan.last = { kind, power: p, at: gameTime }
     return pan.last
   }

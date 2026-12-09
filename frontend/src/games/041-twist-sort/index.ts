@@ -76,7 +76,7 @@ class TwistSort implements MiniGame {
   initialize() {
     this.logic = new TwistSortLogic(
       this.ctx.players.map((p) => p.id),
-      generateItems(this.ctx.random, this.ctx.duration),
+      generateItems(this.ctx.random, this.ctx.duration, (this.ctx.options?.dropGapMs ?? 250) / 1000),
       this.ctx.duration,
     )
 

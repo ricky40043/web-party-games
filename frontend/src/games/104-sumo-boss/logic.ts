@@ -97,6 +97,7 @@ export class SumoBossLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number = Math.random,
+    readonly outPenalty = OUT_PENALTY,
   ) {
     const spots = physics.spawnRing(ids.length, CX, CY, RING_R * 0.72, Math.PI / 2)
     ids.forEach((id, i) => {
@@ -341,7 +342,7 @@ export class SumoBossLogic {
 
   scoreOf(id: string) {
     const w = this.wrestlers.get(id)!
-    return this.pushPoints(id) - w.outs * OUT_PENALTY + (this.wonAt !== null ? WIN_BONUS : 0)
+    return this.pushPoints(id) - w.outs * this.outPenalty + (this.wonAt !== null ? WIN_BONUS : 0)
   }
 
   scores(): Record<string, number> {

@@ -5,7 +5,7 @@ import {DizzyLogic} from './logic'
 class Game extends ExpansionRound{
  private logic!:DizzyLogic;private disc=new THREE.Group();private notes:THREE.Group[]=[];private arrows=new Map<string,THREE.Group>()
  constructor(ctx:GameContext){super(ctx,'暈眩音符大亂鬥','方向不斷偏轉｜跳起搶音符')}
- protected setup(){this.logic=new DizzyLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration);const r=this.logic.radius;this.field.add(this.disc)
+ protected setup(){this.logic=new DizzyLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration, (this.ctx.options?.jumpMs ?? 680) / 1000);const r=this.logic.radius;this.field.add(this.disc)
  mesh(this.disc,new THREE.CylinderGeometry(r,r,.4,64),mat(0x161b31),0,-.2,0)
  for(let i=1;i<=7;i++){const ring=mesh(this.disc,new THREE.TorusGeometry(r*i/8,.035,5,64),mat(i%2?0x545f91:0x363f63),0,.02,0);ring.rotation.x=Math.PI/2}
  cylinder(this.disc,1.55,.07,0xec4899,0,.035,0);box(this.disc,.22,.08,r-1.2,0x22d3ee,0,.045,r/2)

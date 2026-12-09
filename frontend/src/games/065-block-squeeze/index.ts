@@ -90,6 +90,7 @@ class BlockSqueezeGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.survivorBonus,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -556,7 +557,7 @@ class BlockSqueezeGame implements MiniGame {
     }
     draw.roundRect(g, 36, 84, 280, 42, 21, phaseBg, phaseBorder, 3)
     draw.text(g, phaseText, 176, 105, 23, phaseColor, 'center', 800)
-    draw.text(g, `躲進綠色缺口！倖存 +${SURVIVOR_BONUS} 分`, 330, 105, 20, 'rgba(255,240,220,0.85)', 'left', 700)
+    draw.text(g, `躲進綠色缺口！倖存 +${this.logic.survivorBonus} 分`, 330, 105, 20, 'rgba(255,240,220,0.85)', 'left', 700)
     draw.text(g, '最後倖存或撐到結束都加分', 330, 140, 18, 'rgba(255,240,220,0.6)', 'left', 700)
 
     // 「安全區」字樣投影到地墊上
@@ -631,7 +632,7 @@ export default defineGame({
   instructions: [
     '用手機搖桿在磚塊機關場地中自由移動，2～8 人可互相推擠卡位',
     '每波左右或上下的彩色磚牆會往中央合攏，預警時快躲進綠色安全缺口！',
-    `存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者或撐到結束者額外 +${SURVIVOR_BONUS} 分！`,
+    `存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者或撐到結束者額外 +${SURVIVOR_BONUS}（預設） 分！`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

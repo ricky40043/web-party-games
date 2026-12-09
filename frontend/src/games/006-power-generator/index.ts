@@ -46,6 +46,7 @@ class PowerGenerator implements MiniGame {
     this.logic = new PowerLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+      this.ctx.options?.energyPerTurn,
     )
     this.ctx.players.forEach((p) => {
       this.spin.set(p.id, 0)
@@ -331,7 +332,7 @@ class PowerGenerator implements MiniGame {
 
     // 2. 左上與右上補充資訊膠囊（嚴格置於 y >= 86，避免重疊主持人頂部工具列）
     draw.roundRect(g, 36, 92, 340, 56, 28, 'rgba(15, 23, 42, 0.78)', '#38bdf8', 3)
-    draw.text(g, `⚡ 發電大賽｜每圈 ${KJ_PER_TURN} kJ`, 206, 121, 24, '#fef08a')
+    draw.text(g, `⚡ 發電大賽｜每圈 ${this.logic.energyPerTurn} kJ`, 206, 121, 24, '#fef08a')
 
     let totalKj = 0
     this.ctx.players.forEach((p) => (totalKj += this.logic.energyOf(p.id)))
@@ -375,7 +376,7 @@ export default defineGame({
   thumbnail: '⚡',
   instructions: [
     '手機是發電機搖桿：手指按住在圓盤上順時針畫圓，驅動 3D 動物賣力搖轉發電！',
-    `每轉一圈發 ${KJ_PER_TURN} kJ 電，每 ${KJ_PER_BULB} kJ 充能點亮巨型燈泡與遠景城市`,
+    `預設每轉一圈發 ${KJ_PER_TURN} kJ 電，每 ${KJ_PER_BULB} kJ 充能點亮巨型燈泡與遠景城市`,
     '時間到時總電量最多的人登上 3D 頒獎台獲勝（穩穩地轉最划算）',
   ],
   controller: { type: 'touchpad', mode: 'crank' },

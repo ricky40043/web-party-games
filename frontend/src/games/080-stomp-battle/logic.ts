@@ -101,6 +101,7 @@ export class StompBattleLogic {
   constructor(
     playerIds: string[],
     readonly duration: number,
+    readonly stompPoints = STOMP_BASE_POINTS,
   ) {
     const n = Math.max(1, playerIds.length)
     const span = ARENA_RIGHT - ARENA_LEFT - 240
@@ -363,7 +364,7 @@ export class StompBattleLogic {
         if (reachedHead && cameFromAbove) {
           const isNewVictimInAir = !a.airStompedIds.has(v.id)
           const isCombo = a.airCombo >= 1 && isNewVictimInAir
-          const points = STOMP_BASE_POINTS + (isCombo ? STOMP_COMBO_BONUS : 0)
+          const points = this.stompPoints + (isCombo ? STOMP_COMBO_BONUS : 0)
 
           a.score += points
           a.stomps += 1

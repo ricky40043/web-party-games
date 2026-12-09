@@ -7,7 +7,7 @@ class Game extends ExpansionRound{
  private rigs=new Map<string,{root:THREE.Group;balloon:THREE.Mesh}>()
  private finishAt:number|null=null
  constructor(ctx:GameContext){super(ctx,'氣球碰碰車','上下前進後退｜左右轉向｜刺破車尾氣球')}
- protected setup(){this.logic=new BuggyLogic(this.ctx.players.map(p=>p.id),this.ctx.duration);const r=this.logic.radius
+ protected setup(){this.logic=new BuggyLogic(this.ctx.players.map(p=>p.id),this.ctx.duration,(this.ctx.options?.collisionMs ?? 350) / 1000);const r=this.logic.radius
  mesh(this.field,new THREE.CylinderGeometry(r,r,.55,64),mat(0x334155),0,-.28,0)
  const ring=mesh(this.field,new THREE.TorusGeometry(r,.13,8,64),mat(0xfbbf24),0,.8,0);ring.rotation.x=Math.PI/2
  for(let i=0;i<40;i++){const a=i*Math.PI/20;cylinder(this.field,.07,1.3,0x94a3b8,Math.cos(a)*r,.65,Math.sin(a)*r)}

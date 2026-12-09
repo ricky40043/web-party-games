@@ -50,6 +50,7 @@ class StingerStompGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.victoryBonus,
     )
     this.sender = new PlayerSender(this.ctx)
     const colors = ['#ff8fc7', '#ffffff', '#ffd23f', '#b48bff']

@@ -61,6 +61,7 @@ export class CageCatchLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly runnerSpeed = RUNNER_SPEED,
   ) {
     this.segments = planSegments(ids, duration, random)
     this.ledger = new Ledger(ids)
@@ -195,7 +196,7 @@ export class CageCatchLogic {
     const alive = this.aliveRunners()
     for (const r of alive) {
       const st = this.sticks.get(r.id)
-      physics.steer(r, st.x, st.y, dt, 2400, RUNNER_SPEED, 6)
+      physics.steer(r, st.x, st.y, dt, 2400, this.runnerSpeed, 6)
       physics.integrate(r, dt)
     }
     physics.collideAll(alive, 0.4)

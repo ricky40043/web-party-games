@@ -40,35 +40,35 @@ export function holdDistance(t: number) {
 }
 
 /** 按住 H 秒後放開，最終停止位置（不考慮懸崖） */
-export function stopPosition(H: number) {
+export function stopPosition(H: number, decel = DECEL) {
   const v = speedAfterHold(H)
-  return holdDistance(H) + (v * v) / (2 * DECEL)
+  return holdDistance(H) + (v * v) / (2 * decel)
 }
 
 /** 按住 H 秒（Infinity = 還沒放開）時，press 後第 t 秒的位置與速度（不考慮懸崖） */
-export function motionAt(H: number, t: number): { x: number; v: number } {
+export function motionAt(H: number, t: number, decel = DECEL): { x: number; v: number } {
   t = Math.max(0, t)
   if (t <= H) return { x: holdDistance(t), v: speedAfterHold(t) }
   const v0 = speedAfterHold(H)
-  const tb = Math.min(t - H, v0 / DECEL)
-  return { x: holdDistance(H) + v0 * tb - 0.5 * DECEL * tb * tb, v: v0 - DECEL * tb }
+  const tb = Math.min(t - H, v0 / decel)
+  return { x: holdDistance(H) + v0 * tb - 0.5 * decel * tb * tb, v: v0 - decel * tb }
 }
 
 /** 按住 H 秒後放開，從 press 到完全停下的秒數 */
-export function stopTime(H: number) {
-  return H + speedAfterHold(H) / DECEL
+export function stopTime(H: number, decel = DECEL) {
+  return H + speedAfterHold(H) / decel
 }
 
 /** 位置第一次超過崖邊的時間（press 後秒數）；不會掉下去回傳 null */
-export function crossTime(H: number): number | null {
-  if (Number.isFinite(H) && stopPosition(H) <= CLIFF) return null
+export function crossTime(H: number, decel = DECEL): number | null {
+  if (Number.isFinite(H) && stopPosition(H, decel) <= CLIFF) return null
   if (H >= T_HOLD_FALL) return T_HOLD_FALL
   // 在煞車段越過崖邊：位置對時間單調遞增，二分搜尋即可
   let lo = H
-  let hi = stopTime(H)
+  let hi = stopTime(H, decel)
   for (let i = 0; i < 60; i++) {
     const mid = (lo + hi) / 2
-    if (motionAt(H, mid).x > CLIFF) hi = mid
+    if (motionAt(H, mid, decel).x > CLIFF) hi = mid
     else lo = mid
   }
   return hi
@@ -100,6 +100,7 @@ export class CliffStopLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly decel = DECEL,
   ) {
     ids.forEach((id) => this.cars.set(id, { pressAt: null, releaseAt: null, hold: null, fallen: false }))
   }
@@ -118,7 +119,7 @@ export class CliffStopLogic {
     if (!c || c.pressAt === null || c.hold !== null) return false
     c.releaseAt = Math.max(atMs, c.pressAt)
     c.hold = (c.releaseAt - c.pressAt) / 1000
-    c.fallen = stopPosition(c.hold) > CLIFF
+    c.fallen = stopPosition(c.hold, this.decel) > CLIFF
     return true
   }
 
@@ -149,8 +150,8 @@ export class CliffStopLogic {
     const c = this.cars.get(id)
     if (!c || c.pressAt === null || c.hold === null) return false
     const t = (nowMs - c.pressAt) / 1000
-    if (c.fallen) return t * 1000 >= (crossTime(c.hold) ?? 0) * 1000 + FALL_ANIM_MS
-    return t * 1000 >= stopTime(c.hold) * 1000 + SETTLE_MS
+    if (c.fallen) return t * 1000 >= (crossTime(c.hold, this.decel) ?? 0) * 1000 + FALL_ANIM_MS
+    return t * 1000 >= stopTime(c.hold, this.decel) * 1000 + SETTLE_MS
   }
 
   isOver(nowMs: number, gameTime: number) {
@@ -163,14 +164,14 @@ export class CliffStopLogic {
     if (!c || c.pressAt === null) return { x: 0, v: 0, phase: 'idle', releaseX: null, fallFor: 0 }
     const t = Math.max(0, (nowMs - c.pressAt) / 1000)
     const H = c.hold ?? Infinity
-    const cross = c.fallen ? crossTime(H) : null
+    const cross = c.fallen ? crossTime(H, this.decel) : null
     if (cross !== null && t >= cross) {
       // 越過崖邊後以越過時的速度水平飛出
-      const v = motionAt(H, cross).v
+      const v = motionAt(H, cross, this.decel).v
       const fallFor = t - cross
       return { x: CLIFF + v * fallFor, v, phase: 'falling', releaseX: c.hold !== null && c.hold < cross ? holdDistance(c.hold) : null, fallFor }
     }
-    const m = motionAt(H, t)
+    const m = motionAt(H, t, this.decel)
     const releaseX = c.hold !== null && t > c.hold ? holdDistance(c.hold) : null
     let phase: Phase = 'accel'
     if (t > H) phase = m.v <= 0 ? 'stopped' : 'brake'
@@ -184,7 +185,7 @@ export class CliffStopLogic {
     if (c.pressAt === null) return 0
     if (c.hold === null) return null
     if (c.fallen) return -1
-    return stopPosition(c.hold)
+    return stopPosition(c.hold, this.decel)
   }
 
   scores(): Record<string, number> {

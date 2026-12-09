@@ -61,7 +61,7 @@ export class FallingFloorLogic {
   finished = false
   finishedAt = 0
 
-  constructor(playerIds: string[], duration = 60) {
+  constructor(playerIds: string[], duration = 60, readonly survivorBonus = SURVIVOR_BONUS) {
     this.duration = duration
     this.tiles = Array.from({ length: COLS * ROWS }, (_, idx) => ({
       col: idx % COLS,
@@ -231,7 +231,7 @@ export class FallingFloorLogic {
     const out: Record<string, number> = {}
     for (const p of this.players) {
       const survived = this.survivedSeconds(p, this.finishedAt)
-      const bonus = p.alive ? SURVIVOR_BONUS : 0
+      const bonus = p.alive ? this.survivorBonus : 0
       out[p.id] = round1(survived + bonus)
     }
     return out
@@ -242,7 +242,7 @@ export class FallingFloorLogic {
     for (const p of this.players) {
       const survived = this.survivedSeconds(p, this.finishedAt)
       if (p.alive) {
-        out[p.id] = `${survived.toFixed(1)} 秒 (+${SURVIVOR_BONUS} 勝)`
+        out[p.id] = `${survived.toFixed(1)} 秒 (+${this.survivorBonus} 勝)`
       } else {
         out[p.id] = `${survived.toFixed(1)} 秒`
       }

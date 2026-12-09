@@ -110,6 +110,7 @@ export class HotdogLogic {
   constructor(
     ids: string[],
     readonly notes: Note[],
+    readonly wrongPenalty = STRAY_PENALTY,
   ) {
     ids.forEach((id) =>
       this.players.set(id, {
@@ -141,7 +142,7 @@ export class HotdogLogic {
     }
     if (best < 0) {
       p.combo = 0
-      p.score = Math.max(0, p.score - STRAY_PENALTY)
+      p.score = Math.max(0, p.score - this.wrongPenalty)
       return { type: 'stray', playerId: id }
     }
     const judge = judgeOffset(bestDiff)

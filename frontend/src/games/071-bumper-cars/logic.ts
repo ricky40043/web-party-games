@@ -119,6 +119,7 @@ export class BumperCarsLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number = Math.random,
+    readonly knockoutPoints = KO_SCORE,
   ) {
     const spots = physics.spawnRing(ids.length, CX, CY, SPAWN_R)
     ids.forEach((id, i) => {
@@ -378,7 +379,7 @@ export class BumperCarsLogic {
         if (c.lastHitBy && c.lastHitBy !== c.id && now - c.lastHitAt <= KO_WINDOW) {
           const killer = this.cars.get(c.lastHitBy)
           if (killer) {
-            killer.score += KO_SCORE
+            killer.score += this.knockoutPoints
             killer.knockouts += 1
             killerId = killer.id
           }

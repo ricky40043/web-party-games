@@ -25,14 +25,14 @@ export function isSolved(board: number[]) {
 }
 
 /** 產生打亂的盤面：保證不是完成狀態，且放對的塊數不超過 MAX_CORRECT_AFTER_SHUFFLE */
-export function scramble(random: () => number, n = N): number[] {
+export function scramble(random: () => number, n = N, maxCorrect = MAX_CORRECT_AFTER_SHUFFLE): number[] {
   for (;;) {
     const b = Array.from({ length: n }, (_, i) => i)
     for (let i = n - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1))
       ;[b[i], b[j]] = [b[j], b[i]]
     }
-    if (!isSolved(b) && countCorrect(b) <= Math.min(MAX_CORRECT_AFTER_SHUFFLE, n - 2)) return b
+    if (!isSolved(b) && countCorrect(b) <= Math.min(maxCorrect, n - 2)) return b
   }
 }
 
@@ -60,8 +60,9 @@ export class JigsawLogic {
     readonly ids: string[],
     random: () => number,
     readonly duration: number,
+    maxCorrect = MAX_CORRECT_AFTER_SHUFFLE,
   ) {
-    this.start = scramble(random)
+    this.start = scramble(random, N, maxCorrect)
     ids.forEach((id) => this.solvers.set(id, { board: this.start.slice(), selected: null, swaps: 0, finishedMs: null, finishedAt: null }))
     this.connected = new Set(ids)
   }

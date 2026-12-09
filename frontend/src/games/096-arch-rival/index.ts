@@ -31,6 +31,7 @@ class ArchRival implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.maxTurns,
     )
     this.scene=new ArchScene(this.ctx)
     this.c=this.ctx.createCanvas()

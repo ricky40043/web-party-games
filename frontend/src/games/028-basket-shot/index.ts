@@ -88,6 +88,7 @@ class BasketShot implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.shotCooldownMs,
     )
     this.shownIdeal = this.logic.idealAt(0)
 

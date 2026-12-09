@@ -51,6 +51,7 @@ export class LumberChopLogic {
     ids: string[],
     readonly duration: number,
     readonly branches: Branch[],
+    readonly stunMs = STUN_SEC,
   ) {
     ids.forEach((id) =>
       this.players.set(id, {
@@ -87,7 +88,7 @@ export class LumberChopLogic {
     p.stamina = Math.min(1, p.stamina + STAMINA_PER_CHOP)
     if (this.branchAt(p.chopped) === side) {
       p.hits += 1
-      p.stunUntil = t + STUN_SEC
+      p.stunUntil = t + this.stunMs
       return 'hit'
     }
     return 'ok'

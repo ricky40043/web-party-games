@@ -48,6 +48,7 @@ class RoboArm implements MiniGame {
     this.logic = new RoboArmLogic(
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
+      this.ctx.options?.forceRamp,
     )
 
     // 1. 建立科幻霓虹電競風格 Three.js 3D 引擎
@@ -223,7 +224,7 @@ class RoboArm implements MiniGame {
   }
 
   private updateBattleScene(dt: number, now: number) {
-    const force = machineForce(Math.min(now, this.ctx.duration))
+    const force = machineForce(Math.min(now, this.ctx.duration), this.logic.forceRamp)
     let activePushingCount = 0
 
     this.ctx.players.forEach((p) => {
@@ -324,7 +325,7 @@ class RoboArm implements MiniGame {
     draw.timerBar(g, remaining, this.ctx.duration)
 
     // 2. 右上機器馬力膠囊（遵守 y >= 86 規範，不與頂部主持人工具列重疊）
-    const force = machineForce(Math.min(this.now, this.ctx.duration))
+    const force = machineForce(Math.min(this.now, this.ctx.duration), this.logic.forceRamp)
     const forceColor = force >= 50 ? '#ff4d6d' : force >= 32 ? '#facc15' : '#38bdf8'
     draw.roundRect(g, width - 310, 92, 274, 56, 28, 'rgba(15, 23, 42, 0.82)', forceColor, 3.5)
     draw.text(g, `🤖 機器馬力 ${Math.round(force)}`, width - 173, 121, 26, '#ffffff')

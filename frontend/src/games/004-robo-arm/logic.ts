@@ -32,8 +32,8 @@ export interface Arm {
   endedAt: number | null
 }
 
-export function machineForce(t: number) {
-  return FORCE_BASE + FORCE_RAMP * Math.max(0, t)
+export function machineForce(t: number, ramp = FORCE_RAMP) {
+  return FORCE_BASE + ramp * Math.max(0, t)
 }
 
 export function pushFor(power: number, fallback: boolean) {
@@ -50,6 +50,7 @@ export class RoboArmLogic {
   constructor(
     ids: string[],
     readonly duration: number,
+    readonly forceRamp = FORCE_RAMP,
   ) {
     ids.forEach((id) =>
       this.arms.set(id, { angle: START_ANGLE, pushes: [], lastInputMs: -Infinity, outcome: 'playing', endedAt: null }),
@@ -95,7 +96,7 @@ export class RoboArmLogic {
     const h = step / n
     for (let k = 0; k < n; k++) {
       const t = this.time + h * (k + 1)
-      const force = machineForce(t)
+      const force = machineForce(t, this.forceRamp)
       this.arms.forEach((a, id) => {
         if (a.outcome !== 'playing') return
         a.angle += (this.rate(id, t) - force) * ANGLE_GAIN * h

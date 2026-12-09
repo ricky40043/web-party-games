@@ -52,6 +52,7 @@ class ProducePick implements MiniGame {
       makeOrders(this.ctx.random),
       this.ctx.duration,
       this.ctx.random,
+    undefined, this.ctx.options?.rotPenalty,
     )
     this.scene = new ProduceScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()
@@ -186,7 +187,7 @@ class ProducePick implements MiniGame {
         const fy = fieldTop + 60 + f.kind * 115 - t * 300
         g.globalAlpha = 1 - t
         if(!active3d||f.rot)draw.text(g, f.rot ? '🤢' : KINDS[f.kind].emoji, fx, fy, 60)
-        if (f.rot) draw.text(g, `-${ROT_PENALTY}`, fx + 50, fy - 20, 36, '#d00')
+        if (f.rot) draw.text(g, `-${this.logic.rotPenalty}`, fx + 50, fy - 20, 36, '#d00')
         g.globalAlpha = 1
       })
 
@@ -237,7 +238,7 @@ export default defineGame({
   instructions: [
     '兩隊各有一片菜園，照訂單板採收：例如「需要 3🥕 2🍅 1🥬」',
     '每人手機只有自己負責的蔬果按鈕，按一下採 1 個；湊齊訂單自動出貨',
-    `已經夠了還採會爛掉（扣 ${ROT_PENALTY} 分），跟隊友喊清楚！出貨越多越好`,
+    `已經夠了還採會爛掉（扣 ${ROT_PENALTY}（預設） 分），跟隊友喊清楚！出貨越多越好`,
   ],
   controller: { type: 'multi-button', columns: 1 },
   scoring: { unit: '分' },

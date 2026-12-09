@@ -45,6 +45,7 @@ class TiltMaze implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       maze,
+    this.ctx.options?.finishBonus,
     )
 
     // 1. 建立共用 Three.js 3D 引擎（明亮陽光天空）

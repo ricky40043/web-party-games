@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { BumperCarsLogic, CX, CY, DASH_COOLDOWN, HIT_SCORE, KO_SCORE, RESPAWN_DELAY, type BumperCar } from './logic'
+import { BumperCarsLogic, CX, CY, DASH_COOLDOWN, HIT_SCORE, RESPAWN_DELAY, type BumperCar } from './logic'
 import { buildBumperScene, S, STAGE_Y, toWorldX, toWorldZ, type BumperSceneRefs, type CarRig } from './scene3d'
 
 const SEND_GAP_MS = 320
@@ -71,6 +71,7 @@ class BumperCarsGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.knockoutPoints,
     )
     for (const p of this.ctx.players) this.prevReady.set(p.id, true)
 
@@ -332,7 +333,7 @@ class BumperCarsGame implements MiniGame {
       this.particles.spawnConfetti(ox, STAGE_Y + 1, oz, 26)
 
       const label = killer
-        ? `🚀 ${killer.name} 擊飛 ${victim?.name ?? ''}！+${KO_SCORE}`
+        ? `🚀 ${killer.name} 擊飛 ${victim?.name ?? ''}！+${this.logic.knockoutPoints}`
         : `💫 ${victim?.name ?? ''} 衝出舞台！${ro.penaltyApplied > 0 ? `-${ro.penaltyApplied}` : ''}`
       this.popups.push({ pos: new THREE.Vector3(ox, STAGE_Y + 2.8, oz), text: label, color: killer ? '#ff79c6' : '#ff8b8b', at: now })
 
@@ -350,7 +351,7 @@ class BumperCarsGame implements MiniGame {
           this.ctx.audio.beep(1040, 0.16, 'triangle', 0.22)
           this.cheerUntil.set(ro.killerId, now + 0.9)
           this.sendThrottled(ro.killerId, {
-            prompt: `🚀 漂亮擊飛 ${victim?.name ?? '對手'}！+${KO_SCORE} 分`,
+            prompt: `🚀 漂亮擊飛 ${victim?.name ?? '對手'}！+${this.logic.knockoutPoints} 分`,
             score: this.scoreLabel(kc),
           })
         }
@@ -597,7 +598,7 @@ class BumperCarsGame implements MiniGame {
 
     // 左上計分規則牌（避開右上主持人工具列）
     draw.roundRect(g, 36, 22, 390, 48, 24, 'rgba(18, 12, 46, 0.76)', 'rgba(255, 210, 63, 0.6)', 2.5)
-    draw.text(g, `💥 猛撞 +${HIT_SCORE} · 🚀 擊飛 +${KO_SCORE}`, 231, 47, 24, '#ffe999')
+    draw.text(g, `💥 猛撞 +${HIT_SCORE} · 🚀 擊飛 +${this.logic.knockoutPoints}`, 231, 47, 24, '#ffe999')
     draw.roundRect(g, 36, 78, 390, 44, 22, 'rgba(18, 12, 46, 0.76)', 'rgba(255, 92, 168, 0.6)', 2.5)
     draw.text(g, '💫 出界 -20（1.5秒無敵重生）', 231, 101, 22, '#ffc2df')
 

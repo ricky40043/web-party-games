@@ -46,7 +46,7 @@ class OnOff implements MiniGame {
 
   initialize() {
     this.ids = this.ctx.players.map((p) => p.id)
-    this.logic = new OnOffLogic(this.ids)
+    this.logic = new OnOffLogic(this.ids, this.ctx.options?.keeperPoints)
     this.keepers = teams.rotation(this.ids, segmentsThatFit(this.ids.length, this.ctx.duration), this.ctx.random)
     this.scene=new OnOffScene(this.ctx)
     this.c = this.ctx.createCanvas()

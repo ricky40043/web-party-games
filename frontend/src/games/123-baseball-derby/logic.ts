@@ -5,8 +5,8 @@ export type PitchKind = 'normal'|'fast'|'slow'|'curve'
 export type Pitch = { id:number; kind:PitchKind; start:number; release:number; impact:number }
 const KINDS:PitchKind[]=['normal','fast','slow','curve']
 const WINDUP=[.3,.7,.16,.82], FLIGHT=[.52,.28,.87,.39]
-export function makePitches(random:()=>number):Pitch[]{
- return Array.from({length:BALLS},(_,id)=>{
+export function makePitches(random:()=>number,count=BALLS):Pitch[]{
+ return Array.from({length:count},(_,id)=>{
   const k=Math.min(3,Math.max(0,Math.floor(random()*4))),start=.8+id*1.37
   return {id,kind:KINDS[k],start,release:start+WINDUP[k],impact:start+WINDUP[k]+FLIGHT[k]}
  })
@@ -19,8 +19,8 @@ type Batter={hit:Set<number>;last:number;lastHit:number;lastPitch:number|null}
 export class DerbyLogic{
  readonly pitches:Pitch[]
  readonly batters:Record<string,Batter>
- constructor(readonly ids:string[],random:()=>number){
-  this.pitches=makePitches(random)
+ constructor(readonly ids:string[],random:()=>number,count=BALLS){
+  this.pitches=makePitches(random,count)
   this.batters=Object.fromEntries(ids.map(id=>[id,{hit:new Set<number>(),last:-Infinity,lastHit:-Infinity,lastPitch:null}]))
  }
  swing(id:string,now:number):{accepted:boolean;hit:boolean;pitch?:number}{

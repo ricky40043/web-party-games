@@ -5,7 +5,7 @@ import {BurrowLogic} from './logic'
 class Game extends ExpansionRound{
  private logic!:BurrowLogic;private enemies:{root:THREE.Group;hammer:THREE.Group}[]=[];private rings:THREE.Mesh[]=[]
  constructor(ctx:GameContext){super(ctx,'地洞反擊戰','探頭累計秒數｜敵人舉槌就縮回')}
- protected setup(){this.logic=new BurrowLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration)
+ protected setup(){this.logic=new BurrowLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,(this.ctx.options?.stunMs ?? 1300) / 1000)
  box(this.field,16,.4,13,0xc5a573,0,-.22,0)
  for(const h of this.logic.holes){const dark=cylinder(this.field,.95,.045,0x342820,h.x,.025,h.y);dark.scale.y=.5;const ring=mesh(this.field,new THREE.TorusGeometry(.93,.16,8,28),mat(0x88683f),h.x,.07,h.y);ring.rotation.x=Math.PI/2;const warn=mesh(this.field,new THREE.RingGeometry(.98,1.18,32),mat(0xfb503f),h.x,.10,h.y);warn.rotation.x=-Math.PI/2;warn.visible=false;this.rings.push(warn)}
  for(const p of this.ctx.players){const h=this.logic.holes[this.logic.players[p.id].hole];this.character(p.id,this.field,h.x,-1.1,h.y)}

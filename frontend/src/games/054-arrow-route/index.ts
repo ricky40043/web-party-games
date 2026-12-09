@@ -80,6 +80,7 @@ class ArrowRoute implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      this.ctx.options?.mazeSeconds,
     )
 
     // 1. 建立 Three.js 3D 引擎（晴朗藍天暖陽花園）
@@ -463,8 +464,8 @@ class ArrowRoute implements MiniGame {
     }
 
     // 頂部計時條
-    const rem = L.phase === 'play' ? L.remaining(this.now) : L.phase === 'break' ? MAZE_TIME : 0
-    draw.timerBar(g, rem, MAZE_TIME)
+    const rem = L.phase === 'play' ? L.remaining(this.now) : L.phase === 'break' ? this.logic.mazeSeconds : 0
+    draw.timerBar(g, rem, this.logic.mazeSeconds)
 
     // 左上角關卡與狀態膠囊（下移避開主持人左上角固定徽章）
     const arrivedCount = this.ctx.players.filter((p) => L.walkers.get(p.id)?.finishedMs !== null).length
@@ -562,7 +563,7 @@ export default defineGame({
   instructions: [
     '在手機面板往上、下、左、右滑一下，角色會持續沿該方向移動；再滑轉向、輕點停止',
     '撞牆不會穿過，每格仍受 0.3 秒移動間隔限制，滑向通道即可轉彎！',
-    `共 ${MAZE_SIZES.length} 個迷宮、每個 ${MAZE_TIME} 秒，越早走到 🏁 名次分越高`,
+    `共 ${MAZE_SIZES.length} 個迷宮、每個預設 ${MAZE_TIME} 秒，越早走到 🏁 名次分越高`,
   ],
   controller: { type: 'multi-button', buttons: BUTTONS, swipeRepeatMs: 330 },
   scoring: { unit: '分' },

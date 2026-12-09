@@ -8,7 +8,7 @@ class Game extends ExpansionRound{
  private positions=new Map<string,THREE.Vector3>()
  private bombs:THREE.Group[]=[]
  constructor(ctx:GameContext){super(ctx,'團隊炸彈攻防','把炸彈傳給下一位空手玩家｜團隊生存')}
- protected setup(){const ts=teams.makeTeams(this.ctx.players.map(p=>p.id),2,this.ctx.random);this.teamOf=teams.teamMap(ts);const ids:string[]=[];for(let i=0;i<Math.max(...ts.map(t=>t.members.length));i++)for(const t of ts)if(t.members[i])ids.push(t.members[i]);this.logic=new RingLogic(ids,this.teamOf,this.ctx.random,this.ctx.duration)
+ protected setup(){const ts=teams.makeTeams(this.ctx.players.map(p=>p.id),2,this.ctx.random);this.teamOf=teams.teamMap(ts);const ids:string[]=[];for(let i=0;i<Math.max(...ts.map(t=>t.members.length));i++)for(const t of ts)if(t.members[i])ids.push(t.members[i]);this.logic=new RingLogic(ids,this.teamOf,this.ctx.random,this.ctx.duration,this.ctx.options?.rounds)
   cylinder(this.field,10,.5,0x475569,0,-.3,0);const ring=mesh(this.field,new THREE.TorusGeometry(8.9,.17,8,64),mat(0xfbbf24),0,.04,0);ring.rotation.x=Math.PI/2
   ids.forEach((id,i)=>{const a=i*2*Math.PI/ids.length,x=6.4*Math.cos(a),z=6.4*Math.sin(a);this.positions.set(id,new THREE.Vector3(x,0,z));const c=this.character(id,this.field,x,0,z);c.setFacing(Math.atan2(x,z));cylinder(this.field,.95,.12,this.teamOf[id]==='red'?0xf43f5e:0x38bdf8,x,.04,z)})
   for(let j=0;j<6;j++){const g=new THREE.Group();ball(g,.42,0x202936);cylinder(g,.11,.24,0x9ca3af,0,.46,0);ball(g,.12,0xff9234,0,.65,0);g.visible=false;this.field.add(g);this.bombs.push(g)}
@@ -28,4 +28,4 @@ class Game extends ExpansionRound{
  protected reconnect(id:string){this.logic.connected.add(id);this.sync()}
  protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+this.logic.round+' 輪 · '+(this.logic.phase==='between'?'爆破！':Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒'),960,126,32,'#fef08a');const s=this.logic.teamScores();draw.text(g,'紅隊 '+Math.round((s.red??0)*100)+'% ｜ 藍隊 '+Math.round((s.blue??0)*100)+'%',960,170,26)}
 }
-export default defineGame({gameId:'121-bomb-ring',thumbnail:'💣',instructions:['紅藍兩隊交錯圍圈，拿到炸彈時按傳遞鍵。','下一位必須空手才能傳；時間到，仍拿炸彈的人出局。','最多五輪，炸彈逐輪減少。最後存活隊勝；時間到比各隊存活比例。'],controller:{type:'single-button',label:'傳出去！'},scoring:{unit:'團隊存活分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'121-bomb-ring',thumbnail:'💣',instructions:['紅藍兩隊交錯圍圈，拿到炸彈時按傳遞鍵。','下一位必須空手才能傳；時間到，仍拿炸彈的人出局。','炸彈逐輪減少。最後存活隊勝；時間到比各隊存活比例。'],controller:{type:'single-button',label:'傳出去！'},scoring:{unit:'團隊存活分'},create:ctx=>new Game(ctx)})

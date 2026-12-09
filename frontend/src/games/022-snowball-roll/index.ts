@@ -58,7 +58,7 @@ class SnowballRoll implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new SnowballLogic(ids, this.ctx.duration, makeRocks(this.ctx.random))
+    this.logic = new SnowballLogic(ids, this.ctx.duration, makeRocks(this.ctx.random), (this.ctx.options?.crushPercent ?? 105) / 100)
 
     // 1. 建立陽光冬日藍天 Three.js 引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {

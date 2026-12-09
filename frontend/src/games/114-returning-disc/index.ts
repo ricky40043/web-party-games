@@ -48,7 +48,7 @@ class Game extends ExpansionRound{
  private projected=new THREE.Vector3()
   constructor(ctx:GameContext){super(ctx,'迴旋飛鏢團','向前揮出｜刺球身體 +1｜頭部 +3')}
  protected setup(){
-  this.logic=new DiscLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
+  this.logic=new DiscLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.options?.headPoints)
   // A connected arena rather than an isolated floating rectangular platform.
   const ground=mesh(this.field,new THREE.PlaneGeometry(34,30),mat(SAND),0,-.13,-2);ground.rotation.x=-Math.PI/2;ground.userData.cameraDecor=true
   const stage=box(this.field,22,.4,2.35,0xb97c46,0,.02,6.4)
@@ -200,7 +200,7 @@ class Game extends ExpansionRound{
    const age=this.now-p.at
    this.projected.copy(p.pos);this.projected.y+=age*1.1;this.projected.project(this.engine.camera)
    if(Math.abs(this.projected.x)>1||Math.abs(this.projected.y)>1)continue
-   g.save();g.globalAlpha=Math.min(1,(.8-age)*4);g.font='900 '+(p.points===3?68:48)+'px sans-serif';g.textAlign='center';g.lineWidth=9;g.strokeStyle='#603b25';g.fillStyle=p.points===3?'#ffe068':'#ffffff'
+   g.save();g.globalAlpha=Math.min(1,(.8-age)*4);g.font='900 '+(p.points===this.logic.headPoints?68:48)+'px sans-serif';g.textAlign='center';g.lineWidth=9;g.strokeStyle='#603b25';g.fillStyle=p.points===this.logic.headPoints?'#ffe068':'#ffffff'
    const x=(this.projected.x+1)*960,y=(1-this.projected.y)*540
    g.strokeText('+'+p.points,x,y);g.fillText('+'+p.points,x,y);g.restore()
   }

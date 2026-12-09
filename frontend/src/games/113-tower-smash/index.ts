@@ -2,7 +2,7 @@ import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame
 import { enableVisualShadows, ComposedGameplayFraming } from '@/sdk/expansion-visual'
 import { buildComposedWorldLayer, worldSky } from '@/sdk/expansion-world'
 import { worldForGame } from '@/sdk/expansion-world-designs'
-import { TowerSmashLogic, TOTAL_HITS } from './logic'
+import { TowerSmashLogic } from './logic'
 import { buildTowerArena, updateTower } from './scene3d'
 
 const PODIUM_SEC = 3
@@ -25,7 +25,7 @@ class TowerSmash implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new TowerSmashLogic(this.ctx.players.map(p => p.id), this.ctx.duration)
+    this.logic = new TowerSmashLogic(this.ctx.players.map(p => p.id), this.ctx.duration, this.ctx.options?.hitsPerSegment)
     const world=worldForGame(this.ctx.gameId)!
     this.engine = new three.PartyThreeEngine(this.ctx.stage, { ...worldSky(world), fogNear: 80, fogFar: 180, fov: 43 })
     this.arena = buildTowerArena(this.ctx.players)
@@ -87,7 +87,7 @@ class TowerSmash implements MiniGame {
       this.particles.spawnSparks(x + 1.05, y + 0.65, z, 0xfbbf24, 12)
       this.particles.spawnDust(x + 1.05, y + 0.35, z, 5)
       this.ctx.audio.hit()
-      this.ctx.sendToPlayers({ score: this.logic.scores()[input.playerId] + ' / ' + TOTAL_HITS + ' 擊', prompt: '剩 ' + this.logic.remaining(input.playerId) + ' 節！' }, [input.playerId])
+      this.ctx.sendToPlayers({ score: this.logic.scores()[input.playerId] + ' / ' + this.logic.totalHits + ' 擊', prompt: '剩 ' + this.logic.remaining(input.playerId) + ' 節！' }, [input.playerId])
     }
     if (event.won) {
       const { x, y, z } = rig.root.position
@@ -126,7 +126,7 @@ class TowerSmash implements MiniGame {
     } else {
       this.arena.rigs.forEach((rig, id) => {
         const t = this.logic.towers.get(id)!
-        updateTower(rig, t.hits, now, dt)
+        updateTower(rig, t.hits, now, dt, this.logic.hitsPerSegment)
         if (this.settleAt === null && now - rig.lastHit > 0.23) rig.char.setAnimation('idle', 1)
       })
     }
@@ -148,7 +148,7 @@ class TowerSmash implements MiniGame {
     }
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
     draw.roundRect(g, 36, 100, 480, 50, 25, 'rgba(15,23,42,0.82)', '#fbbf24', 3)
-    draw.text(g, '每五擊破壞一節｜最快清空獲勝', 276, 126, 24)
+    draw.text(g, '累計敲擊破壞一節｜最快清空獲勝', 276, 126, 24)
     if (this.settleAt !== null) {
       const winner = this.logic.winnerId ? this.ctx.player(this.logic.winnerId)?.name : null
       draw.roundRect(g, 640, 155, 640, 72, 30, 'rgba(15,23,42,0.9)', '#fbbf24', 4)
@@ -161,7 +161,7 @@ class TowerSmash implements MiniGame {
   resume() { this.paused = false; if (this.started && this.settleAt === null) this.ctx.audio.resumeBgm() }
   onPlayerDisconnected() { /* 離散輸入；保留已取得的分數 */ }
   onPlayerReconnected(id: string) {
-    this.ctx.sendToPlayers({ locked: this.settleAt !== null, score: (this.logic.scores()[id] ?? 0) + ' / ' + TOTAL_HITS + ' 擊', prompt: this.settleAt === null ? '繼續連打！' : '遊戲結束' }, [id])
+    this.ctx.sendToPlayers({ locked: this.settleAt !== null, score: (this.logic.scores()[id] ?? 0) + ' / ' + this.logic.totalHits + ' 擊', prompt: this.settleAt === null ? '繼續連打！' : '遊戲結束' }, [id])
   }
   getResult() {
     if (this.podiumAt === null || this.now - this.podiumAt < PODIUM_SEC) return null
@@ -173,7 +173,7 @@ class TowerSmash implements MiniGame {
 export default defineGame({
   gameId: '113-tower-smash',
   thumbnail: '🔨',
-  instructions: ['快速連打手機的大按鈕，揮槌擊打自己的積木塔。', '每五擊打飛一節，共八節；最先全部擊破的人獲勝。', '25 秒內無人清空時，依有效擊數排名，同分平手。'],
+  instructions: ['快速連打手機的大按鈕，揮槌擊打自己的積木塔。', '累計敲擊打飛一節，共八節；最先全部擊破的人獲勝。', '25 秒內無人清空時，依有效擊數排名，同分平手。'],
   controller: { type: 'single-button', label: '敲！' },
   scoring: { unit: '擊' },
   create: ctx => new TowerSmash(ctx),

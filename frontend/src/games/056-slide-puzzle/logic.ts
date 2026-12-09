@@ -88,8 +88,9 @@ export class SlideLogic {
     readonly ids: string[],
     random: () => number,
     readonly duration: number,
+    scrambleMoves = SCRAMBLE_MOVES,
   ) {
-    this.start = scramble(random)
+    this.start = scramble(random, scrambleMoves)
     ids.forEach((id) => this.solvers.set(id, { board: this.start.slice(), moves: 0, finishedMs: null, finishedAt: null }))
     this.connected = new Set(ids)
   }

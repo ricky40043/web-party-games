@@ -26,6 +26,7 @@ class JuiceWorks implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+    this.ctx.options?.orderSeconds,
     )
     this.scene=new JuiceScene(this.ctx)
     this.c = this.ctx.createCanvas()
@@ -155,8 +156,8 @@ class JuiceWorks implements MiniGame {
           draw.text(g, (done ? '✔ ' : '') + s, cx, y + 110, 34, '#2a1a00')
         })
         if (cur) {
-          const left = Math.max(0, ORDER_TIME - (this.now - o.startAt))
-          const ratio = left / ORDER_TIME
+          const left = Math.max(0, this.logic.orderSeconds - (this.now - o.startAt))
+          const ratio = left / this.logic.orderSeconds
           draw.roundRect(g, x + 120, y + 22, 600, 22, 11, 'rgba(0,0,0,0.15)')
           draw.roundRect(g, x + 120, y + 22, Math.max(10, 600 * ratio), 22, 11, ratio < 0.3 ? '#ff4d4d' : '#2ec27e')
         }
@@ -248,7 +249,7 @@ export default defineGame({
   instructions: [
     '全員合作經營果汁流水線：榨汁 → 裝瓶 → 出貨，手機會顯示你負責的站',
     '看訂單板，輪到你的站時按下對的按鈕（品項／瓶型／店家）；按錯整單作廢',
-    `每單 ${ORDER_TIME} 秒內要做完，回合過半會換班`,
+    `每單 ${ORDER_TIME}（預設） 秒內要做完，回合過半會換班`,
     `個人分數 = 完成訂單中你做對的次數；全隊每完成一單，每人再 +${TEAM_BONUS}`,
   ],
   controller: { type: 'multi-button', buttons: DEFAULT_BUTTONS, columns: 2 },
