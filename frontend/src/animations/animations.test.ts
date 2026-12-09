@@ -50,7 +50,8 @@ describe('animation catalog', () => {
     expect(CLIPS.length).toBeGreaterThanOrEqual(100)
     expect(new Set(CLIPS.map(c => c.id)).size).toBe(CLIPS.length)
     for (const c of CLIPS) {
-      expect(['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0']).toContain(c.source.license)
+      // CMU-free: "free for use in research and commercial projects worldwide" (mocap.cs.cmu.edu)
+      expect(['CC0-1.0', 'CC-BY-3.0', 'CC-BY-4.0', 'CMU-free']).toContain(c.source.license)
       expect(c.source.sha256).toMatch(/^[0-9a-f]{64}$/)
       expect(c.convertedSha256).toMatch(/^[0-9a-f]{64}$/)
       expect(c.source.url).toMatch(/^https:\/\//)
@@ -152,18 +153,35 @@ describe('semantic actions and game profiles', () => {
     expect(Object.keys(EXTENDED_ACTIONS).length).toBeGreaterThan(30)
   })
   it('profiles only reference known clips (or explicit legacy)', () => {
-    for (const [p, acts] of Object.entries(matrix.profiles)) for (const [a, v] of Object.entries(acts as Record<string, string | string[]>))
-      for (const c of Array.isArray(v) ? v : [v]) expect(c === 'legacy' || c.startsWith('@') || !!clipMeta(c), `${p}.${a}=${c}`).toBe(true)
+    for (const [p, acts] of Object.entries(matrix.profiles)) for (const [a, v] of Object.entries(acts as Record<string, string | string[] | { clips: string[]; byBody?: Record<string, string[]> }>))
+      for (const c of Array.isArray(v) ? v : typeof v === 'object' ? [...v.clips, ...Object.values((v as { byBody?: Record<string, string[]> }).byBody ?? {}).flat()] : [v]) expect(c === 'legacy' || c.startsWith('@') || !!clipMeta(c), `${p}.${a}=${c}`).toBe(true)
+  })
+  it('women and men dance differently, idles stand upright, and every selectable character has a body type', async () => {
+    const { bodyTypeOf } = await import('./body-type')
+    const dance = resolveAction('dance', profileFor(null))
+    const f = dance.byBody!.female!, m = dance.byBody!.male!
+    expect(f.length).toBeGreaterThan(1); expect(m.length).toBeGreaterThan(1)
+    expect(f.some(c => m.includes(c))).toBe(false)
+    for (const c of [...f, ...m, ...dance.clips]) expect(clipMeta(c), c).toBeTruthy()
+    expect(f).toContain(pickClip(dance, 7, 'female')); expect(m).toContain(pickClip(dance, 7, 'male'))
+    for (const id of [null, 'awards', '008-observation-test']) expect(resolveAction('idle', profileFor(id)).clips).not.toContain('idle')
+    expect(bodyTypeOf('vroid-vivi')).toBe('female'); expect(bodyTypeOf('drive-teal')).toBe('male'); expect(bodyTypeOf('broadside-100')).toBe('neutral')
+  })
+  it('greeting is a single full one-hand wave in the lobby and repeats at the award stage', () => {
+    expect(resolveAction('wave', profileFor(null))).toMatchObject({ clips: ['wave'], mode: 'once' })
+    expect(resolveAction('wave', profileFor('awards'))).toMatchObject({ clips: ['wave'], mode: 'repeat' })
+    const meta = clipMeta('wave')!
+    expect(meta.duration).toBeGreaterThan(1.5) // raise, several swings, lower
   })
   it('every humanoid game has a profile and representative games get genre motion', () => {
     expect(matrix.games.length).toBeGreaterThan(200)
     expect(resolveAction('attack', profileFor('101-dragon-raid')).clips[0]).toMatch(/^sword-/)
     expect(resolveAction('block', profileFor('101-dragon-raid')).clips).toContain('sword-block')
-    expect(resolveAction('swing', profileFor('005-hammer-nails')).clips).toEqual(['chop'])
+    expect(resolveAction('swing', profileFor('005-hammer-nails')).clips).toEqual(['hammer-nail', 'chop'])
     expect(resolveAction('attack', profileFor('029-dart-throw')).clips).toEqual(['throw'])
     expect(resolveAction('idle', profileFor('071-bumper-cars')).clips).toEqual(['drive'])
     expect(resolveAction('run', profileFor('001-mash-sprint')).gait).toBeTruthy()
-    expect(resolveAction('swing', profileFor('015-rowing-race')).clips).toEqual(['legacy'])
+    expect(resolveAction('swing', profileFor('015-rowing-race')).clips).toEqual(['row-stroke'])
     expect(profileFor(null).id).toBe('lobby')
     expect(profileFor('awards').id).toBe('awards')
   })

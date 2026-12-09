@@ -3,39 +3,77 @@
  "profiles": {
   "default": {},
   "lobby": {
-   "idle": [
-    "idle",
-    "idle-sway",
-    "idle-fold-arms",
-    "idle-talk",
-    "look-around"
-   ],
+   "idle": {
+    "clips": [
+     "idle-sway",
+     "proud-idle",
+     "look-around"
+    ],
+    "byBody": {
+     "female": [
+      "idle-sway",
+      "look-around"
+     ],
+     "male": [
+      "proud-idle",
+      "idle-sway",
+      "look-around"
+     ]
+    }
+   },
    "attack": [
     "punch-jab",
     "punch-cross"
    ],
    "wave": [
-    "wave",
-    "wave-idle"
+    "wave"
    ]
   },
   "awards": {
-   "victory": [
-    "cheer",
-    "victory-mocap",
-    "victory-mocap-2",
-    "proud-idle",
-    "happy-idle",
-    "dance"
-   ],
-   "wave": [
-    "wave-idle",
-    "wave"
-   ],
-   "lose": [
-    "sad-idle",
-    "shake-no"
-   ]
+   "victory": {
+    "clips": [
+     "cheer-fist",
+     "cheer-jump",
+     "cheer",
+     "victory-mocap"
+    ],
+    "byBody": {
+     "female": [
+      "cheer-jump",
+      "cheer",
+      "happy-idle"
+     ],
+     "male": [
+      "cheer-fist",
+      "flex",
+      "victory-mocap",
+      "cheer-open"
+     ]
+    }
+   },
+   "wave": {
+    "clips": [
+     "wave"
+    ],
+    "mode": "repeat"
+   },
+   "lose": {
+    "clips": [
+     "sad-idle",
+     "shake-no"
+    ],
+    "byBody": {
+     "female": [
+      "sad-idle",
+      "cry"
+     ],
+     "male": [
+      "sad-idle",
+      "shake-no",
+      "angry-idle"
+     ]
+    }
+   }
   },
   "fight": {
    "idle": [
@@ -90,10 +128,20 @@
   },
   "hammer": {
    "swing": [
+    "hammer-nail",
     "chop"
    ],
    "attack": [
+    "hammer-nail",
     "chop"
+   ]
+  },
+  "lumber": {
+   "swing": [
+    "chop-wood"
+   ],
+   "attack": [
+    "chop-wood"
    ]
   },
   "throw": {
@@ -120,10 +168,10 @@
     "pistol-aim"
    ],
    "attack": [
-    "pistol-shoot"
+    "archery"
    ],
    "swing": [
-    "pistol-aim-up"
+    "archery"
    ]
   },
   "drive": {
@@ -156,24 +204,29 @@
    ]
   },
   "row": {
-   "idle": "legacy",
-   "run": "legacy",
-   "swing": "legacy",
-   "attack": "legacy"
+   "idle": [
+    "row-stroke"
+   ],
+   "run": [
+    "row-stroke"
+   ],
+   "swing": [
+    "row-stroke"
+   ],
+   "attack": [
+    "row-stroke"
+   ]
   },
   "fish": {
    "swing": [
-    "throw"
+    "fish-cast"
    ],
    "attack": [
-    "throw"
+    "fish-cast"
    ]
   },
   "rhythm": {
-   "idle": [
-    "dance",
-    "happy-idle"
-   ],
+   "idle": "@dance",
    "attack": [
     "punch-jab"
    ],
@@ -275,34 +328,60 @@
   },
   "kickball": {
    "attack": [
-    "kick-front"
+    "kick-ball"
    ],
    "swing": [
-    "kick-push"
+    "kick-ball"
    ]
   },
   "ballthrow": {
    "attack": [
+    "pitch",
     "throw"
    ],
    "swing": [
+    "pitch",
     "throw"
+   ]
+  },
+  "hoop": {
+   "attack": [
+    "shoot-hoop"
+   ],
+   "swing": [
+    "shoot-hoop"
+   ]
+  },
+  "disc": {
+   "attack": [
+    "throw-disc"
+   ],
+   "swing": [
+    "throw-disc"
    ]
   },
   "batswing": {
    "swing": [
-    "sword-b"
+    "bat-swing"
    ],
    "attack": [
-    "sword-b"
+    "bat-swing"
+   ]
+  },
+  "golf": {
+   "swing": [
+    "golf-swing"
+   ],
+   "attack": [
+    "golf-swing"
    ]
   },
   "dig": {
    "swing": [
-    "chop"
+    "dig-shovel"
    ],
    "attack": [
-    "chop"
+    "dig-shovel"
    ]
   },
   "craft": {
@@ -315,7 +394,7 @@
   },
   "quiz": {
    "idle": [
-    "idle",
+    "idle-sway",
     "idle-fold-arms",
     "idle-talk"
    ],
@@ -352,8 +431,106 @@
    ]
   },
   "tug": {
-   "swing": "legacy",
-   "attack": "legacy"
+   "idle": [
+    "tug-pull"
+   ],
+   "run": [
+    "tug-pull"
+   ],
+   "swing": [
+    "tug-pull"
+   ],
+   "attack": [
+    "tug-pull"
+   ]
+  },
+  "armwrestle": {
+   "idle": [
+    "arm-wrestle"
+   ],
+   "swing": [
+    "arm-wrestle"
+   ],
+   "attack": [
+    "arm-wrestle"
+   ],
+   "hit": [
+    "arm-wrestle"
+   ]
+  },
+  "drum": {
+   "attack": [
+    "drum"
+   ],
+   "swing": [
+    "drum"
+   ]
+  },
+  "conduct": {
+   "attack": [
+    "conduct"
+   ],
+   "swing": [
+    "conduct"
+   ]
+  },
+  "clap": {
+   "attack": [
+    "clap"
+   ],
+   "swing": [
+    "clap"
+   ]
+  },
+  "flag": {
+   "attack": [
+    "flag-signal"
+   ],
+   "swing": [
+    "flag-signal"
+   ]
+  },
+  "cold": {
+   "idle": [
+    "shiver"
+   ],
+   "hit": [
+    "shiver"
+   ]
+  },
+  "ride": {
+   "idle": [
+    "ride"
+   ],
+   "run": [
+    "ride"
+   ]
+  },
+  "skate": {
+   "run": [
+    "skate-push"
+   ]
+  },
+  "kitchen": {
+   "swing": [
+    "stir"
+   ],
+   "attack": [
+    "stir"
+   ]
+  },
+  "rake": {
+   "swing": [
+    "rake"
+   ],
+   "attack": [
+    "rake"
+   ]
+  },
+  "stun": {
+   "hit": [
+    "dizzy"
+   ]
   }
  },
  "games": [
@@ -374,7 +551,7 @@
   },
   {
    "gameId": "004-robo-arm",
-   "profile": "default",
+   "profile": "armwrestle",
    "status": "INTEGRATED"
   },
   {
@@ -419,12 +596,12 @@
   },
   {
    "gameId": "013-lumber-chop",
-   "profile": "hammer",
+   "profile": "lumber",
    "status": "INTEGRATED"
   },
   {
    "gameId": "014-pancake-flip",
-   "profile": "default",
+   "profile": "kitchen",
    "status": "INTEGRATED"
   },
   {
@@ -444,17 +621,17 @@
   },
   {
    "gameId": "018-beat-drummer",
-   "profile": "rhythm",
+   "profile": "drum",
    "status": "INTEGRATED"
   },
   {
    "gameId": "019-kitchen-rhythm",
-   "profile": "rhythm",
+   "profile": "kitchen",
    "status": "INTEGRATED"
   },
   {
    "gameId": "020-copy-clap",
-   "profile": "default",
+   "profile": "clap",
    "status": "INTEGRATED"
   },
   {
@@ -494,7 +671,7 @@
   },
   {
    "gameId": "028-basket-shot",
-   "profile": "ballthrow",
+   "profile": "hoop",
    "status": "INTEGRATED"
   },
   {
@@ -524,7 +701,7 @@
   },
   {
    "gameId": "034-conductor",
-   "profile": "default",
+   "profile": "conduct",
    "status": "INTEGRATED"
   },
   {
@@ -549,7 +726,7 @@
   },
   {
    "gameId": "039-tilt-golf",
-   "profile": "batswing",
+   "profile": "golf",
    "status": "INTEGRATED"
   },
   {
@@ -764,7 +941,7 @@
   },
   {
    "gameId": "082-cold-front",
-   "profile": "default",
+   "profile": "cold",
    "status": "INTEGRATED"
   },
   {
@@ -924,12 +1101,12 @@
   },
   {
    "gameId": "114-returning-disc",
-   "profile": "throw",
+   "profile": "disc",
    "status": "INTEGRATED"
   },
   {
    "gameId": "115-six-face-grill",
-   "profile": "default",
+   "profile": "kitchen",
    "status": "INTEGRATED"
   },
   {
@@ -949,12 +1126,12 @@
   },
   {
    "gameId": "119-trike-dash",
-   "profile": "default",
+   "profile": "ride",
    "status": "INTEGRATED"
   },
   {
    "gameId": "120-flag-signal",
-   "profile": "default",
+   "profile": "flag",
    "status": "INTEGRATED"
   },
   {
@@ -974,7 +1151,7 @@
   },
   {
    "gameId": "124-popcorn-catch",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1014,7 +1191,7 @@
   },
   {
    "gameId": "132-pattern-islands",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1029,7 +1206,7 @@
   },
   {
    "gameId": "135-dizzy-notes",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1099,12 +1276,12 @@
   },
   {
    "gameId": "149-rapid-hovercraft",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
    "gameId": "150-rocking-race",
-   "profile": "default",
+   "profile": "ride",
    "status": "INTEGRATED"
   },
   {
@@ -1114,7 +1291,7 @@
   },
   {
    "gameId": "152-xray-boxes",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1124,7 +1301,7 @@
   },
   {
    "gameId": "154-island-chip",
-   "profile": "batswing",
+   "profile": "golf",
    "status": "INTEGRATED"
   },
   {
@@ -1164,7 +1341,7 @@
   },
   {
    "gameId": "163-asteroid-float",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1199,7 +1376,7 @@
   },
   {
    "gameId": "171-hill-boulders",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1209,7 +1386,7 @@
   },
   {
    "gameId": "174-paint-robots",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1299,7 +1476,7 @@
   },
   {
    "gameId": "206-storm-skate",
-   "profile": "slide",
+   "profile": "skate",
    "status": "INTEGRATED"
   },
   {
@@ -1309,7 +1486,7 @@
   },
   {
    "gameId": "208-coconut-barrel",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1319,7 +1496,7 @@
   },
   {
    "gameId": "210-touchdown-rush",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1379,7 +1556,7 @@
   },
   {
    "gameId": "229-slippery-crossing",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1404,7 +1581,7 @@
   },
   {
    "gameId": "238-caboose-clash",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1434,7 +1611,7 @@
   },
   {
    "gameId": "251-marching-baton",
-   "profile": "rhythm",
+   "profile": "conduct",
    "status": "INTEGRATED"
   },
   {
@@ -1444,7 +1621,7 @@
   },
   {
    "gameId": "255-towed-river",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1464,7 +1641,7 @@
   },
   {
    "gameId": "261-boulder-road",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1484,7 +1661,7 @@
   },
   {
    "gameId": "266-ice-spike-dodge",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1524,7 +1701,7 @@
   },
   {
    "gameId": "276-photo-platform",
-   "profile": "default",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {

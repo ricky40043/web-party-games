@@ -3,6 +3,8 @@ import { test, expect, type Page } from '@playwright/test'
 test.use({ video: 'on', trace: 'retain-on-failure' })
 async function select(page: Page, prefix = 'join-character', exclude = '') {
   const item = page.locator('button[data-testid^="'+prefix+'-"]:has([data-character])').filter({hasNot:page.locator('.series-copy')}).filter({hasNot:page.locator('[data-character="'+(exclude||'__none__')+'"]')}).first()
+  // categories start folded on the join page: unfold the first one to reveal its characters
+  if (!(await item.count())) await page.locator('[data-testid^="'+prefix+'-group-"]').first().click()
   const id = (await item.locator('[data-character]').getAttribute('data-character'))!
   await item.click()
   await expect(page.getByTestId('confirm-character')).toBeVisible()

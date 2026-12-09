@@ -17,6 +17,9 @@ export const EXTENDED_ACTIONS = {
   cast: 'attack', chop: 'swing', push: 'swing', pickup: 'swing', drive: 'idle', swim: 'run', climb: 'jump', slide: 'run',
   knockdown: 'fall', getup: 'idle', dance: 'victory', cheer: 'victory', bow: 'wave', taunt: 'wave', sad: 'lose', angry: 'lose',
   nod: 'wave', shake: 'lose', sit: 'idle', eat: 'swing', phone: 'idle', plant: 'swing', water: 'swing', harvest: 'swing',
+  clap: 'wave', highfive: 'wave', laugh: 'victory', cry: 'lose', surprised: 'hit', scared: 'hit', dizzy: 'hit', shiver: 'idle',
+  archery: 'attack', row: 'swing', tug: 'swing', armwrestle: 'swing', golf: 'swing', bat: 'swing', pitch: 'swing', kickball: 'attack',
+  hoop: 'swing', fish: 'swing', dig: 'swing', stir: 'swing', rake: 'swing', drum: 'swing', conduct: 'swing', flag: 'wave', ride: 'idle', skate: 'run',
 } as const satisfies Record<string, LegacyAnim>
 export type ExtendedAction = keyof typeof EXTENDED_ACTIONS
 export type MotionAction = LegacyAnim | ExtendedAction
@@ -25,11 +28,15 @@ export function legacyOf(action: MotionAction): LegacyAnim {
   return (EXTENDED_ACTIONS as Record<string, LegacyAnim>)[action] ?? (action as LegacyAnim)
 }
 
+import type { BodyType } from './body-type'
+
 export type PlayMode = 'loop' | 'once' | 'hold' | 'repeat'
 export interface ActionSpec {
   /** Clip pool; one is chosen per character (stable by seed) for crowd variety. */
   clips: string[]
   mode: PlayMode
+  /** Per-body-type pools that replace `clips` for that body type (e.g. feminine vs masculine dances). */
+  byBody?: Partial<Record<BodyType, string[]>>
   /** Locomotion: pick walk/run/sprint by measured ground speed (m/s). */
   gait?: { walk: string; run: string; sprint?: string; walkMax: number; runMax: number }
   enter?: string
@@ -43,16 +50,18 @@ const A = (clips: string | string[], mode: PlayMode = 'loop', extra: Partial<Act
 const GAIT = { walk: 'walk-mocap', run: 'run-mocap', sprint: 'sprint', walkMax: 2.0, runMax: 5.5 }
 
 export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
-  idle: A(['idle', 'idle-sway']),
+  // Upright captured idles. The Quaternius 'idle' leans forward with hanging arms (reads as hunched).
+  idle: A(['idle-sway', 'proud-idle'], 'loop', { byBody: { female: ['idle-sway'], male: ['proud-idle', 'idle-sway'] } }),
   run: A('run-mocap', 'loop', { gait: GAIT }),
   jump: A('jump-air', 'loop', { exit: 'jump-land', fade: 0.1 }),
   attack: A(['punch-cross', 'punch-jab', 'cross-right', 'hook-right'], 'repeat', { fade: 0.08 }),
   swing: A('chop', 'repeat', { fade: 0.1 }),
   hit: A(['hit-chest', 'hit-head'], 'hold', { fade: 0.06 }),
   fall: A('knockback', 'hold', { fade: 0.1, exit: 'get-up' }),
-  wave: A(['wave-idle', 'wave']),
-  victory: A(['cheer', 'victory-mocap', 'happy-idle', 'victory-mocap-2', 'proud-idle', 'dance']),
-  lose: A(['sad-idle', 'shake-no', 'angry-idle']),
+  wave: A('wave', 'once'),
+  // Women cheer with a two-foot jump and both arms up; men punch a fist up or flex.
+  victory: A(['cheer-fist', 'cheer-jump', 'cheer', 'victory-mocap', 'happy-idle'], 'loop', { byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }),
+  lose: A(['sad-idle', 'shake-no', 'angry-idle'], 'loop', { byBody: { female: ['sad-idle', 'cry'], male: ['sad-idle', 'shake-no', 'angry-idle'] } }),
   walk: A('walk-mocap', 'loop', { gait: { walk: 'walk-mocap', run: 'walk-mocap', walkMax: 99, runMax: 99 } }),
   sprint: A('sprint', 'loop', { gait: { walk: 'run-mocap', run: 'sprint', walkMax: 0, runMax: 3.5, sprint: 'sprint' } }),
   crouch: A('crouch-idle'), crawl: A('crawl'), sneak: A('tiptoe'), carry: A('carry-box-walk', 'loop', { enter: 'pickup-box', exit: 'putdown-box' }),
@@ -67,8 +76,14 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   drive: A('drive'), swim: A('swim', 'loop', { gait: { walk: 'swim-idle', run: 'swim', walkMax: 0.3, runMax: 99 } }), climb: A('climb', 'repeat'),
   slide: A('slide', 'loop', { enter: 'slide-start', exit: 'slide-exit' }),
   knockdown: A('knockback', 'hold', { exit: 'get-up' }), getup: A(['get-up', 'lie-get-up'], 'once'),
-  dance: A(['dance', 'happy-idle', 'robot-walk']), cheer: A(['cheer', 'victory-mocap']), bow: A('bow', 'once'), taunt: A('taunt', 'once'),
+  dance: A(['dance', 'dance-wild', 'dance-whirl', 'dance-bouncy'], 'loop', { byBody: { female: ['dance', 'dance-wiggle', 'dance-bouncy'], male: ['dance-wild', 'dance-whirl', 'dance-morris', 'dance-arms-round'] } }), cheer: A(['cheer-fist', 'cheer-jump', 'cheer'], 'loop', { byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }), bow: A('bow', 'once'), taunt: A('taunt', 'once'),
   sad: A('sad-idle'), angry: A('angry-idle'), nod: A('nod-yes', 'once'), shake: A('shake-no'), sit: A('sit-idle', 'loop', { enter: 'sit-down', exit: 'stand-up' }),
+  clap: A('clap', 'repeat'), highfive: A('high-five', 'once'), laugh: A('laugh', 'once'), cry: A('cry'),
+  surprised: A('surprised', 'once', { fade: 0.08 }), scared: A('scared', 'once', { fade: 0.08 }), dizzy: A('dizzy', 'loop', { fade: 0.15 }), shiver: A('shiver'),
+  archery: A('archery', 'repeat'), row: A('row-stroke'), tug: A('tug-pull'), armwrestle: A('arm-wrestle'), golf: A('golf-swing', 'once'),
+  bat: A('bat-swing', 'once'), pitch: A('pitch', 'once'), kickball: A('kick-ball', 'once', { fade: 0.08 }), hoop: A('shoot-hoop', 'once'),
+  fish: A('fish-cast', 'once'), dig: A('dig-shovel', 'repeat'), stir: A('stir'), rake: A('rake'), drum: A('drum'), conduct: A('conduct'),
+  flag: A('flag-signal'), ride: A('ride'), skate: A('skate-push', 'repeat'),
   eat: A('eat', 'repeat'), phone: A('phone'), plant: A('plant', 'repeat'), water: A('water', 'repeat'), harvest: A('harvest', 'repeat'),
 }
 
@@ -78,7 +93,7 @@ interface MatrixJson { profiles: Record<string, Partial<Record<string, string | 
 const M = matrix as unknown as MatrixJson
 
 export const LEGACY_CLIP = 'legacy'
-function specFrom(base: ActionSpec, v: string | string[] | { clips: string[]; mode?: PlayMode }): ActionSpec {
+function specFrom(base: ActionSpec, v: string | string[] | { clips: string[]; mode?: PlayMode; byBody?: ActionSpec['byBody'] }): ActionSpec {
   if (typeof v === 'string' && v.startsWith('@')) return DEFAULT_ACTIONS[v.slice(1) as MotionAction] ?? base
   if (v === LEGACY_CLIP) return { clips: [LEGACY_CLIP], mode: base.mode }
   if (typeof v === 'string' || Array.isArray(v)) {
@@ -86,7 +101,7 @@ function specFrom(base: ActionSpec, v: string | string[] | { clips: string[]; mo
     // Plain clip lists inherit the action's play mode but drop gait/enter/exit (they referenced other clips).
     return { clips, mode: base.mode, fade: base.fade }
   }
-  return { clips: v.clips, mode: v.mode ?? base.mode, fade: base.fade }
+  return { clips: v.clips, mode: v.mode ?? base.mode, fade: base.fade, ...(v.byBody ? { byBody: v.byBody } : {}) }
 }
 const profileCache = new Map<string, MotionProfile>()
 export function profileFor(gameId: string | null): MotionProfile {
@@ -107,12 +122,12 @@ export function resolveAction(action: MotionAction, profile: MotionProfile): Act
   return profile.actions[action] ?? DEFAULT_ACTIONS[action] ?? DEFAULT_ACTIONS[legacyOf(action)]
 }
 /** Stable per-character pick so 8 players don't move in lockstep. */
-export function pickClip(spec: ActionSpec, seed: number) {
-  const pool = spec.clips.filter(c => clipMeta(c))
+export function pickClip(spec: ActionSpec, seed: number, body: BodyType = 'neutral') {
+  const pool = (spec.byBody?.[body] ?? spec.clips).filter(c => clipMeta(c))
   return pool.length ? pool[Math.abs(seed) % pool.length] : null
 }
 export function allClipsOf(spec: ActionSpec) {
-  return [...spec.clips, spec.enter, spec.exit, spec.gait?.walk, spec.gait?.run, spec.gait?.sprint].filter((x): x is string => !!x && !!clipMeta(x))
+  return [...spec.clips, ...Object.values(spec.byBody ?? {}).flat(), spec.enter, spec.exit, spec.gait?.walk, spec.gait?.run, spec.gait?.sprint].filter((x): x is string => !!x && !!clipMeta(x))
 }
 
 /** Which game is currently on the host stage (set by GameRuntime / lobby). */

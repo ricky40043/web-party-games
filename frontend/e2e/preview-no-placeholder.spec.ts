@@ -4,7 +4,8 @@ test.use({ video: 'on' })
 const ids=['vroid-vivi','vroid-vita','vroid-victoria']
 async function open(page:Page){
   await page.goto('/join/0000')
-  await page.getByTestId('join-character-group-VRoid 新角色').click()
+  await page.getByTestId('join-character-group-女生・百變造型').click()
+  await page.getByTestId('join-character-'+ids[0]).click()
   return page.getByTestId('preview-scene')
 }
 test('delayed and out-of-order GLBs never expose a placeholder or stale canvas',async ({browser},info)=>{

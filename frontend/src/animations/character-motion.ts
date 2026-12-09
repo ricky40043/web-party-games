@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { HumanoidAnimator } from './core/animator'
+import { bodyTypeOf, type BodyType } from './body-type'
 import { LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
 import { clipMeta } from './catalog'
 import { motionQuality } from './quality'
@@ -22,10 +23,12 @@ export class CharacterMotion {
   private repeatIdx = 0
   private time = 0
   private footBias = 0
+  readonly body: BodyType
   private readonly onFinished = (e: { action: THREE.AnimationAction }) => { if (e.action === this.animator.currentAction) this.finishedAt = this.time }
 
   constructor(mixer: THREE.AnimationMixer, modelKey: string, readonly sceneRoot: THREE.Object3D, readonly seed: number) {
     this.animator = new HumanoidAnimator(mixer, modelKey, sceneRoot)
+    this.body = bodyTypeOf(modelKey)
     mixer.addEventListener('finished', this.onFinished as any)
   }
   get usable() { return this.animator.usable }
@@ -63,14 +66,14 @@ export class CharacterMotion {
       else if (this.finishedAt >= 0 || this.nearEnd(0.12)) { this.queue.shift(); this.clip = null; this.finishedAt = -1 }
     }
     if (!this.queue.length) {
-      let want = this.gaitFor(spec, groundSpeed) ?? pickClip(spec, this.seed + this.repeatIdx)
+      let want = this.gaitFor(spec, groundSpeed) ?? pickClip(spec, this.seed + this.repeatIdx, this.body)
       if (spec.mode === 'repeat' && this.clip && this.finishedAt >= 0) {
         // Re-trigger while the game holds the state; rotate through the pool for variety.
-        this.repeatIdx++; want = pickClip(spec, this.seed + this.repeatIdx); this.finishedAt = -1
+        this.repeatIdx++; want = pickClip(spec, this.seed + this.repeatIdx, this.body); this.finishedAt = -1
         if (want && this.play(want, 'once', 0.1, true)) this.clip = want
       } else if (spec.mode === 'once' && this.clip && this.finishedAt >= 0 && this.action !== 'idle') {
         // One-shot done: settle into the profile's idle.
-        const idle = pickClip(resolveAction('idle', this.profile!), this.seed)
+        const idle = pickClip(resolveAction('idle', this.profile!), this.seed, this.body)
         if (idle && this.play(idle, 'loop', 0.25)) this.clip = idle
       } else if (want && want !== this.clip && !(spec.mode === 'once' && this.clip && this.finishedAt < 0 && spec.clips.includes(this.clip))) {
         const mode = spec.mode === 'loop' ? 'loop' : spec.mode === 'hold' ? 'hold' : 'once'
@@ -108,7 +111,7 @@ export class CharacterMotion {
     const g = spec.gait
     if (!g) return null
     // Character not translating (treadmill-style games): keep the action's main clip.
-    if (v < 0.05) return this.gaitClip ?? pickClip(spec, this.seed)
+    if (v < 0.05) return this.gaitClip ?? pickClip(spec, this.seed, this.body)
     const h = 0.25 // hysteresis
     const cur = this.gaitClip
     let next = v < g.walkMax ? g.walk : v < g.runMax ? g.run : (g.sprint ?? g.run)

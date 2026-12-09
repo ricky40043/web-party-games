@@ -77,6 +77,39 @@
    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
    "url": "https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data",
    "mocap": true
+  },
+  "cmu": {
+   "file": "cmu/x.bvh",
+   "restFile": "@self",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "url": "https://mocap.cs.cmu.edu/",
+   "mocap": true,
+   "boneMap": {
+    "hips": "Hips",
+    "spine": "LowerBack",
+    "chest": "Spine",
+    "upperChest": "Spine1",
+    "neck": "Neck",
+    "head": "Head",
+    "leftShoulder": "LeftShoulder",
+    "leftUpperArm": "LeftArm",
+    "leftLowerArm": "LeftForeArm",
+    "leftHand": "LeftHand",
+    "rightShoulder": "RightShoulder",
+    "rightUpperArm": "RightArm",
+    "rightLowerArm": "RightForeArm",
+    "rightHand": "RightHand",
+    "leftUpperLeg": "LeftUpLeg",
+    "leftLowerLeg": "LeftLeg",
+    "leftFoot": "LeftFoot",
+    "leftToes": "LeftToeBase",
+    "rightUpperLeg": "RightUpLeg",
+    "rightLowerLeg": "RightLeg",
+    "rightFoot": "RightFoot",
+    "rightToes": "RightToeBase"
+   }
   }
  },
  "clips": [
@@ -1138,13 +1171,14 @@
    "name": "揮手打招呼",
    "category": "emote",
    "pack": "social",
-   "source": "accad-m2",
-   "take": "Male2_D10_Victory2.bvh",
+   "source": "accad-f1",
+   "take": "Female1_A01_Stand.bvh",
    "window": [
-    0.8,
-    2.4
+    1.0,
+    3.2
    ],
-   "notes": "Victory2 錄製中 0.8–2.4 秒的揮手片段"
+   "overlay": "wave-right",
+   "notes": "身體、頭與左手為 Female1_A01_Stand 1.0–3.2 秒的真人站姿動捕；右手舉高揮動為本專案原創關鍵影格（免費動捕集沒有乾淨的單手招手；舊版取自 Victory2 0.8–2.4 秒，身體側轉下蹲、不像招手，已替換）"
   },
   {
    "id": "cheer",
@@ -1474,6 +1508,409 @@
    "source": "accad-m2",
    "take": "Male2_G7_Capoeira.bvh",
    "trim": "auto"
+  },
+  {
+   "id": "archery",
+   "name": "拉弓射箭",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "cmu",
+   "take": "79_86.bvh",
+   "window": [
+    0.7,
+    3.4
+   ]
+  },
+  {
+   "id": "row-stroke",
+   "name": "坐姿划槳",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "79_95.bvh",
+   "window": [
+    1.0,
+    6.5
+   ],
+   "loop": true,
+   "lowerFrom": "sit-idle",
+   "rootMotion": "keep",
+   "notes": "上半身為 CMU 79_95 划槳動捕，下半身與骨盆取自 sit-idle（Quaternius）坐姿"
+  },
+  {
+   "id": "arm-wrestle",
+   "name": "比腕力",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "22_17.bvh",
+   "window": [
+    1.2,
+    6.9
+   ],
+   "loop": true
+  },
+  {
+   "id": "golf-swing",
+   "name": "高爾夫揮桿",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "64_01.bvh",
+   "window": [
+    0.9,
+    3.6
+   ]
+  },
+  {
+   "id": "bat-swing",
+   "name": "棒球揮棒",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "124_07.bvh",
+   "window": [
+    2.0,
+    4.4
+   ]
+  },
+  {
+   "id": "pitch",
+   "name": "投球",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "124_01.bvh",
+   "window": [
+    1.2,
+    4.6
+   ]
+  },
+  {
+   "id": "kick-ball",
+   "name": "踢球射門",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "10_01.bvh",
+   "window": [
+    3.6,
+    6.2
+   ]
+  },
+  {
+   "id": "shoot-hoop",
+   "name": "投籃",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "124_03.bvh",
+   "window": [
+    2.4,
+    4.4
+   ]
+  },
+  {
+   "id": "throw-disc",
+   "name": "擲飛盤",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "79_92.bvh",
+   "window": [
+    0.6,
+    4.4
+   ]
+  },
+  {
+   "id": "skate-push",
+   "name": "滑板蹬地",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "134_06.bvh",
+   "window": [
+    0.3,
+    2.4
+   ]
+  },
+  {
+   "id": "ride",
+   "name": "騎車姿勢",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "85_09.bvh",
+   "window": [
+    0.3,
+    2.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "high-five",
+   "name": "擊掌",
+   "category": "interaction",
+   "pack": "social",
+   "source": "cmu",
+   "take": "20_11.bvh",
+   "window": [
+    0.3,
+    1.9
+   ]
+  },
+  {
+   "id": "conduct",
+   "name": "指揮",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "120_04.bvh",
+   "window": [
+    1.8,
+    8.4
+   ],
+   "loop": true
+  },
+  {
+   "id": "flag-signal",
+   "name": "揮旗指揮",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "13_26.bvh",
+   "window": [
+    1.0,
+    7.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "surprised",
+   "name": "驚訝",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "120_15.bvh",
+   "window": [
+    3.0,
+    5.6
+   ]
+  },
+  {
+   "id": "laugh",
+   "name": "大笑",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "79_70.bvh",
+   "window": [
+    0.5,
+    5.6
+   ]
+  },
+  {
+   "id": "cry",
+   "name": "哭泣",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "79_72.bvh",
+   "window": [
+    0.6,
+    7.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "scared",
+   "name": "害怕縮身",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "79_73.bvh",
+   "window": [
+    4.4,
+    6.4
+   ]
+  },
+  {
+   "id": "cheer-open",
+   "name": "張臂歡呼",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "79_69.bvh",
+   "window": [
+    0.7,
+    5.8
+   ]
+  },
+  {
+   "id": "flex",
+   "name": "秀肌肉",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "79_94.bvh",
+   "window": [
+    1.5,
+    6.5
+   ]
+  },
+  {
+   "id": "shiver",
+   "name": "冷到發抖",
+   "category": "reaction",
+   "pack": "core",
+   "source": "cmu",
+   "take": "80_41.bvh",
+   "window": [
+    1.0,
+    6.5
+   ],
+   "loop": true
+  },
+  {
+   "id": "dizzy",
+   "name": "暈眩搖晃",
+   "category": "reaction",
+   "pack": "core",
+   "source": "cmu",
+   "take": "137_15.bvh",
+   "window": [
+    2.2,
+    9.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "drum",
+   "name": "打鼓",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "cmu",
+   "take": "79_18.bvh",
+   "window": [
+    0.5,
+    6.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "fish-cast",
+   "name": "拋竿收線",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "cmu",
+   "take": "79_34.bvh",
+   "window": [
+    0.4,
+    5.4
+   ]
+  },
+  {
+   "id": "dig-shovel",
+   "name": "鏟土",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "cmu",
+   "take": "79_04.bvh",
+   "window": [
+    0.5,
+    3.0
+   ]
+  },
+  {
+   "id": "chop-wood",
+   "name": "劈柴",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "cmu",
+   "take": "79_01.bvh",
+   "window": [
+    1.6,
+    3.0
+   ]
+  },
+  {
+   "id": "hammer-nail",
+   "name": "敲釘子",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "cmu",
+   "take": "62_07.bvh",
+   "window": [
+    0.6,
+    2.0
+   ]
+  },
+  {
+   "id": "stir",
+   "name": "攪拌",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "cmu",
+   "take": "79_13.bvh",
+   "window": [
+    0.5,
+    5.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "rake",
+   "name": "耙地",
+   "category": "interaction",
+   "pack": "interaction",
+   "source": "cmu",
+   "take": "79_87.bvh",
+   "window": [
+    1.0,
+    5.8
+   ],
+   "loop": true
+  },
+  {
+   "id": "tug-pull",
+   "name": "拔河拉繩",
+   "category": "sports",
+   "pack": "sports",
+   "source": "cmu",
+   "take": "81_07.bvh",
+   "window": [
+    4.0,
+    9.4
+   ],
+   "loop": true
+  },
+  {
+   "id": "clap",
+   "name": "拍手",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m1",
+   "take": "Male1_A1_Stand.bvh",
+   "window": [
+    0.4,
+    3.0
+   ],
+   "overlay": "clap",
+   "notes": "身體為 Male1_A1_Stand 真人站姿動捕；雙手拍擊為本專案原創關鍵影格（免費動捕集沒有乾淨的拍手）"
+  },
+  {
+   "id": "cheer-fist",
+   "name": "握拳振臂（男）",
+   "category": "emote",
+   "pack": "social",
+   "source": "accad-m2",
+   "take": "Male2_A1_Stand.bvh",
+   "window": [
+    0.4,
+    3.6
+   ],
+   "overlay": "cheer-fist",
+   "notes": "身體為 Male2_A1_Stand 真人站姿動捕；右手握拳振臂為本專案原創關鍵影格"
   },
   {
    "id": "sad-idle",
@@ -1809,6 +2246,128 @@
    "cycle": [
     0.9,
     1.7
+   ],
+   "locomotion": true
+  },
+  {
+   "id": "dance-wiggle",
+   "name": "扭臀舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "WiggleHips/WiggleHips_ID.bvh",
+   "loop": true,
+   "window": [
+    11.77,
+    23.77
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-bouncy",
+   "name": "彈跳舞步",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "BouncyLeft/BouncyLeft_ID.bvh",
+   "loop": true,
+   "window": [
+    9.57,
+    19.73
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-wild",
+   "name": "狂野手舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "WildArms/WildArms_ID.bvh",
+   "loop": true,
+   "window": [
+    8.72,
+    20.72
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-whirl",
+   "name": "旋臂舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "WhirlArms/WhirlArms_ID.bvh",
+   "loop": true,
+   "window": [
+    9.73,
+    21.15
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-morris",
+   "name": "踢踏民俗舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "Morris/Morris_ID.bvh",
+   "loop": true,
+   "window": [
+    10.52,
+    22.12
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "dance-arms-round",
+   "name": "大繞臂舞",
+   "category": "dance",
+   "pack": "social",
+   "source": "100style",
+   "take": "SwingArmsRound/SwingArmsRound_ID.bvh",
+   "loop": true,
+   "window": [
+    10.2,
+    22.2
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "cheer-jump",
+   "name": "雙腳跳歡呼（女）",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "TwoFootJump/TwoFootJump_FR.bvh",
+   "loop": true,
+   "window": [
+    11.83,
+    19.83
+   ],
+   "overlay": "cheer-arms-up",
+   "notes": "身體為 100STYLE TwoFootJump（FR 錄製，轉為原地）雙腳跳動捕；雙手 V 字揮舞為本專案原創關鍵影格",
+   "cycle": [
+    0.5,
+    1.1
    ],
    "locomotion": true
   }

@@ -9,7 +9,7 @@ for(const viewport of [{width:390,height:660},{width:375,height:550}]){
    await host.goto('/');await host.getByTestId('create-room').click()
    const room=(await host.getByTestId('room-id').innerText()).trim()
    await phone.goto('/join/'+room)
-   // the join page opens on a random character already shown in 3D; series cards open the full preview
+   // the join page opens on a random character already shown in 3D; a series card unfolds its characters, a character opens the full preview
    await expect(phone.getByTestId('join-hero')).toBeInViewport({ratio:0.6})
    const series=phone.getByTestId('join-character-series-list')
    const open=series.locator('button').first()
@@ -17,6 +17,7 @@ for(const viewport of [{width:390,height:660},{width:375,height:550}]){
    expect(await series.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(2)
    await phone.screenshot({path:info.outputPath('join.png')})
    await open.tap()
+   await phone.getByTestId('join-character-character-list').locator('button').first().tap()
    const dialog=phone.getByTestId('character-preview')
    await expect(dialog).toBeVisible()
    const stage=phone.getByTestId('preview-scene')
@@ -30,7 +31,7 @@ for(const viewport of [{width:390,height:660},{width:375,height:550}]){
    await phone.getByTestId('cancel-character').tap()
    await expect(dialog).toHaveCount(0)
    await expect(host.getByTestId(/^lobby-pose-/)).toHaveCount(0)
-   await open.tap()
+   await phone.getByTestId('join-character-character-list').locator('button').first().tap()
    await phone.getByTestId('confirm-character').tap()
    await expect(phone.getByTestId('portal-in')).toHaveAttribute('data-duration-ms','2000')
    await expect(phone).toHaveURL(url=>url.pathname.startsWith('/play/'))

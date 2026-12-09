@@ -17,19 +17,20 @@ const gamesJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/internal/c
 // ---------- profiles: action → clip(s). '@x' = reuse built-in action x; 'legacy' = keep original clip ----------
 const PROFILES = {
   default: {},
-  lobby: { idle: ['idle', 'idle-sway', 'idle-fold-arms', 'idle-talk', 'look-around'], attack: ['punch-jab', 'punch-cross'], wave: ['wave', 'wave-idle'] },
-  awards: { victory: ['cheer', 'victory-mocap', 'victory-mocap-2', 'proud-idle', 'happy-idle', 'dance'], wave: ['wave-idle', 'wave'], lose: ['sad-idle', 'shake-no'] },
+  lobby: { idle: { clips: ['idle-sway', 'proud-idle', 'look-around'], byBody: { female: ['idle-sway', 'look-around'], male: ['proud-idle', 'idle-sway', 'look-around'] } }, attack: ['punch-jab', 'punch-cross'], wave: ['wave'] },
+  awards: { victory: { clips: ['cheer-fist', 'cheer-jump', 'cheer', 'victory-mocap'], byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }, wave: { clips: ['wave'], mode: 'repeat' }, lose: { clips: ['sad-idle', 'shake-no'], byBody: { female: ['sad-idle', 'cry'], male: ['sad-idle', 'shake-no', 'angry-idle'] } } },
   fight: { idle: ['fight-bounce'], attack: ['jab-right', 'cross-right', 'hook-left', 'uppercut-right', 'kick-front', 'kick-roundhouse'], swing: ['kick-roundhouse', 'kick-side', 'kick-push'], hit: ['hit-head', 'hit-chest'], fall: '@knockdown', victory: ['taunt', 'victory-mocap', 'cheer'] },
   sword: { idle: ['sword-idle'], attack: ['sword-a', 'sword-b', 'sword-c'], swing: ['sword-heavy', 'sword-spin'], block: ['sword-block', 'shield-idle'], hit: ['hit-chest', 'hit-head'], fall: '@knockdown' },
-  hammer: { swing: ['chop'], attack: ['chop'] },
+  hammer: { swing: ['hammer-nail', 'chop'], attack: ['hammer-nail', 'chop'] },
+  lumber: { swing: ['chop-wood'], attack: ['chop-wood'] },
   throw: { attack: ['throw'], swing: ['throw'] },
   shoot: { idle: ['pistol-idle'], attack: ['pistol-shoot'], swing: ['pistol-reload'] },
-  archery: { idle: ['pistol-aim'], attack: ['pistol-shoot'], swing: ['pistol-aim-up'] },
+  archery: { idle: ['pistol-aim'], attack: ['archery'], swing: ['archery'] },
   drive: { idle: ['drive'], run: ['drive'], jump: ['drive'], attack: ['drive'], swing: ['drive'], hit: ['drive'] },
   swim: { run: '@swim', idle: ['swim-idle'], swing: ['swim'] },
-  row: { idle: 'legacy', run: 'legacy', swing: 'legacy', attack: 'legacy' },
-  fish: { swing: ['throw'], attack: ['throw'] },
-  rhythm: { idle: ['dance', 'happy-idle'], attack: ['punch-jab'], swing: ['cheer'] },
+  row: { idle: ['row-stroke'], run: ['row-stroke'], swing: ['row-stroke'], attack: ['row-stroke'] },
+  fish: { swing: ['fish-cast'], attack: ['fish-cast'] },
+  rhythm: { idle: '@dance', attack: ['punch-jab'], swing: ['cheer'] },
   jumprope: { idle: ['idle-sway'], fall: ['hit-head'] },
   carry: { run: ['carry-box-walk'], swing: ['pickup-box'], attack: ['putdown-box'] },
   push: { run: ['push'], swing: ['push'], attack: ['push', 'shield-bash'] },
@@ -40,21 +41,38 @@ const PROFILES = {
   spell: { idle: ['spell-idle'], attack: ['spell-cast'], swing: ['spell-cast'] },
   farm: { swing: ['harvest', 'plant', 'water'], attack: ['harvest'] },
   eat: { swing: ['eat'], attack: ['eat'] },
-  kickball: { attack: ['kick-front'], swing: ['kick-push'] },
-  ballthrow: { attack: ['throw'], swing: ['throw'] },
-  batswing: { swing: ['sword-b'], attack: ['sword-b'] },
-  dig: { swing: ['chop'], attack: ['chop'] },
+  kickball: { attack: ['kick-ball'], swing: ['kick-ball'] },
+  ballthrow: { attack: ['pitch', 'throw'], swing: ['pitch', 'throw'] },
+  hoop: { attack: ['shoot-hoop'], swing: ['shoot-hoop'] },
+  disc: { attack: ['throw-disc'], swing: ['throw-disc'] },
+  batswing: { swing: ['bat-swing'], attack: ['bat-swing'] },
+  golf: { swing: ['golf-swing'], attack: ['golf-swing'] },
+  dig: { swing: ['dig-shovel'], attack: ['dig-shovel'] },
   craft: { swing: ['interact'], attack: ['kneel-fix'] },
-  quiz: { idle: ['idle', 'idle-fold-arms', 'idle-talk'], attack: ['interact'], swing: ['nod-yes'] },
+  quiz: { idle: ['idle-sway', 'idle-fold-arms', 'idle-talk'], attack: ['interact'], swing: ['nod-yes'] },
   sumo: { attack: ['push', 'shield-bash'], swing: ['push'], hit: ['knockback'] },
   slide: { run: ['slide'] },
   fly: { run: ['airplane-run'], idle: ['ninja-air'] },
-  tug: { swing: 'legacy', attack: 'legacy' },
+  tug: { idle: ['tug-pull'], run: ['tug-pull'], swing: ['tug-pull'], attack: ['tug-pull'] },
+  armwrestle: { idle: ['arm-wrestle'], swing: ['arm-wrestle'], attack: ['arm-wrestle'], hit: ['arm-wrestle'] },
+  drum: { attack: ['drum'], swing: ['drum'] },
+  conduct: { attack: ['conduct'], swing: ['conduct'] },
+  clap: { attack: ['clap'], swing: ['clap'] },
+  flag: { attack: ['flag-signal'], swing: ['flag-signal'] },
+  cold: { idle: ['shiver'], hit: ['shiver'] },
+  ride: { idle: ['ride'], run: ['ride'] },
+  skate: { run: ['skate-push'] },
+  kitchen: { swing: ['stir'], attack: ['stir'] },
+  rake: { swing: ['rake'], attack: ['rake'] },
+  // default-profile games whose rules stun players: being hit means a dizzy sway, not a flinch
+  stun: { hit: ['dizzy'] },
 }
 // Ordered: first match wins. Tested against name, then category + mechanic.
 const RULES = [
   // [profile, name regex, optional mechanic regex (only strong, unambiguous words)]
-  ['jumprope', /跳繩/], ['drive', /賽車|卡丁|開車|駕駛|碰碰車|飆車/, /卡丁|駕駛|開車/], ['row', /划船|龍舟|划槳|獨木舟|賽艇|槳/],
+  ['jumprope', /跳繩/], ['armwrestle', /腕力/], ['golf', /高爾夫/], ['hoop', /投籃|籃球/], ['disc', /迴旋|飛盤/], ['lumber', /伐木|劈柴/],
+  ['drum', /鼓手|打鼓/], ['conduct', /指揮|儀隊/], ['clap', /拍拍|拍手/], ['flag', /雙旗|旗語/], ['cold', /寒流/],
+  ['ride', /三輪車|腳踏車|單車|機車|木馬/], ['skate', /滑板/], ['kitchen', /煎餅|廚房|煎煎/], ['drive', /賽車|卡丁|開車|駕駛|碰碰車|飆車/, /卡丁|駕駛|開車/], ['row', /划船|龍舟|划槳|獨木舟|賽艇|槳/],
   ['swim', /游泳|潛水/], ['fish', /釣/], ['tug', /拔河/], ['sumo', /相撲|推擠/],
   ['sword', /劍|騎士|巨龍|討伐|勇者|魔王|斬/], ['fight', /拳擊|格鬥|擂台|摔角|武術|功夫/],
   ['archery', /弓|射箭/], ['shoot', /射擊|水槍|狙擊|打靶|槍手|槍/, /射擊/], ['hammer', /槌|鎚|敲|打地鼠|釘|伐木|砍/, /槌|鎚|敲打/],
@@ -100,23 +118,27 @@ for (const g of games) {
   let profile = 'default', matched = ''
   for (const [p, re] of RULES) { if (re.test(g.name)) { profile = p; matched = `名稱「${g.name.match(re)[0]}」`; break } }
   if (profile === 'default') for (const [p, , mre] of RULES) { if (mre?.test(g.mechanic)) { profile = p; matched = `玩法「${g.mechanic.match(mre)[0]}」`; break } }
+  if (profile === 'default' && /暈眩|暈/.test(g.mechanic)) { profile = 'stun'; matched = '玩法「暈眩」' }
   const status = !exists ? 'NOT_IMPLEMENTED' : humanoid ? 'INTEGRATED' : 'NOT_APPLICABLE'
   rows.push({ gameId: g.gameId, number: g.number, name: g.name, implementationStatus: g.implementationStatus, controllerType: g.controllerType, mechanic: g.mechanic, humanoid, via: direct ? 'PartyCharacter' : via.join('+'), usedActions: [...used].sort(), profile: humanoid ? profile : null, matched, status })
 }
 
 // Validate every referenced clip exists.
 const problems = []
-for (const [p, acts] of Object.entries(PROFILES)) for (const [a, v] of Object.entries(acts)) for (const c of (Array.isArray(v) ? v : [v])) if (!c.startsWith('@') && c !== 'legacy' && !CLIP.has(c)) problems.push(`profile ${p}.${a}: unknown clip ${c}`)
+/** Clip ids of a profile value: a list, a single id/'@action'/'legacy', or { clips, mode }. */
+const clipsOf = v => Array.isArray(v) ? v : typeof v === 'object' ? [...v.clips, ...Object.values(v.byBody ?? {}).flat()] : [v]
+const showVal = (v, sep) => typeof v === 'object' && !Array.isArray(v) ? `${v.clips.join(sep)}${v.mode ? `（${v.mode}）` : ''}${v.byBody ? `（女：${(v.byBody.female ?? []).join(sep)}；男：${(v.byBody.male ?? []).join(sep)}）` : ''}` : Array.isArray(v) ? v.join(sep) : v
+for (const [p, acts] of Object.entries(PROFILES)) for (const [a, v] of Object.entries(acts)) for (const c of clipsOf(v)) if (!c.startsWith('@') && c !== 'legacy' && !CLIP.has(c)) problems.push(`profile ${p}.${a}: unknown clip ${c}`)
 if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
 
-const DEFAULT = { idle: 'idle / idle-sway', run: 'walk-mocap ↔ run-mocap ↔ sprint（依實際速度）', jump: 'jump-air → jump-land', attack: 'punch-cross / punch-jab / cross-right / hook-right', swing: 'chop', hit: 'hit-chest / hit-head', fall: 'knockback → get-up', wave: 'wave-idle / wave', victory: 'cheer / victory-mocap / happy-idle …', lose: 'sad-idle / shake-no / angry-idle' }
-const resolved = (profile, a) => { const v = PROFILES[profile]?.[a]; if (!v) return DEFAULT[a] ?? a; return Array.isArray(v) ? v.join(' / ') : v === 'legacy' ? '（保留舊版）' : `內建 ${v.slice(1)}` }
+const DEFAULT = { dance: '女：dance / dance-wiggle / dance-bouncy；男：dance-wild / dance-whirl / dance-morris / dance-arms-round',  idle: 'idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）', run: 'walk-mocap ↔ run-mocap ↔ sprint（依實際速度）', jump: 'jump-air → jump-land', attack: 'punch-cross / punch-jab / cross-right / hook-right', swing: 'chop', hit: 'hit-chest / hit-head', fall: 'knockback → get-up', wave: 'wave（單手招手）', victory: 'cheer / victory-mocap / happy-idle …', lose: 'sad-idle / shake-no / angry-idle' }
+const resolved = (profile, a) => { const v = PROFILES[profile]?.[a]; if (!v) return DEFAULT[a] ?? a; return typeof v === 'object' ? showVal(v, ' / ') : v === 'legacy' ? '（保留舊版）' : `內建 ${v.slice(1)}` }
 const licenseOf = ids => [...new Set(ids.flatMap(id => { const c = CLIP.get(id); return c ? [c.source.license] : [] }))]
 for (const r of rows) {
   if (!r.humanoid) continue
   const acts = r.usedActions.length ? r.usedActions : ['idle']
   r.mapping = Object.fromEntries(acts.map(a => [a, resolved(r.profile, a)]))
-  const clipIds = acts.flatMap(a => { const v = PROFILES[r.profile]?.[a]; return Array.isArray(v) ? v : [] })
+  const clipIds = acts.flatMap(a => { const v = PROFILES[r.profile]?.[a]; return typeof v === 'object' ? clipsOf(v) : [] })
   r.licenses = licenseOf(clipIds.length ? clipIds : ['idle', 'run-mocap', 'punch-cross'])
 }
 
@@ -133,7 +155,7 @@ const md = [
   '- 觸發條件＝遊戲原本呼叫 `setAnimation(動作)` 的時機；優先權：受擊／倒地 > 攻擊 > 移動 > 待機（由遊戲邏輯決定，動畫層不改判定）。',
   '- 事件時間點（命中、釋放）見 `ANIMATION_ASSET_CATALOG.json` 的 `events`；動畫只呈現，不改變計分、冷卻或同步。', '',
   '## 設定檔', '', '| 設定檔 | 覆寫內容（其餘用預設） |', '|---|---|',
-  ...Object.entries(PROFILES).map(([p, a]) => `| ${p} | ${Object.entries(a).map(([k, v]) => `${k}→${Array.isArray(v) ? v.join('/') : v}`).join('；') || '（全部預設）'} |`), '',
+  ...Object.entries(PROFILES).map(([p, a]) => `| ${p} | ${Object.entries(a).map(([k, v]) => `${k}→${showVal(v, '/')}`).join('；') || '（全部預設）'} |`), '',
   '預設對應：' + Object.entries(DEFAULT).map(([k, v]) => `\`${k}\`→${v}`).join('；'), '',
   '## 每款遊戲', '', '| # | Game ID | 名稱 | 核心玩法 | 操作 | 角色 | 實際使用動作 | 設定檔（判斷依據） | 動作對應 | 授權 | Fallback | 整合狀態 | 測試狀態 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
   ...rows.map(r => `| ${r.number} | ${r.gameId} | ${r.name} | ${r.mechanic.replace(/\|/g, '/')} | ${r.controllerType} | ${r.humanoid ? '人形（' + r.via + '）' : '無'} | ${r.usedActions.join(', ') || (r.humanoid ? '（由 SDK 控制）' : '—')} | ${r.profile ? `${r.profile}${r.matched ? '（' + r.matched + '）' : ''}` : '—'} | ${r.mapping ? Object.entries(r.mapping).map(([k, v]) => `${k}→${v}`).join('；') : '—'} | ${r.licenses?.join(', ') ?? '—'} | ${r.humanoid ? '骨架不相容或品質設為舊版時用原動畫' : '—'} | ${r.status} | ${r.humanoid ? '設定檔單元測試✓；人工試玩：' + (REVIEWED[r.gameId] ?? '待驗') : '—'} |`),

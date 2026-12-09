@@ -1,6 +1,7 @@
 import { DOWNLOADED_VROID } from './downloaded-vroid'
 import { ANIME_CHARACTERS } from './anime-characters'
 import { PLAYABLE_CHARACTER_MODELS } from './sdk/three/playable-character-models'
+import { bodyTypeOf } from './animations/body-type'
 
 // 玩家顏色與原創角色（與後端 room.Colors / room.Characters 對應）
 export const COLORS: Record<string, { hex: string; label: string }> = {
@@ -34,7 +35,27 @@ for (const c of ANIME_CHARACTERS) {
 }
 for (const c of DOWNLOADED_VROID) CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series }
 export const CHARACTER_GROUPS = [...new Set(DOWNLOADED_VROID.map(c=>c.series)), '原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series))]
-export const characterGroup = (id: string) => CHARACTERS[id]?.series ?? '原創動物'
+/** Original download series (credits / search). The picker groups by characterGroup below. */
+export const characterSeries = (id: string) => CHARACTERS[id]?.series ?? '原創動物'
+
+// Picker categories: by gender first, then by look, so similar characters sit together.
+// Fan-made models of existing anime / game characters are kept apart in one group (pending review).
+export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', '頭盔戰士', '骷髏頭盔', '動漫同人角色', '原創動物'] as const
+const FAN_SERIES = new Set(['火影忍者', '寶可夢', '航海王', '七龍珠', '一拳超人', 'Half-Life'])
+const FAN_IDS = new Set([
+  'drive-vrm-1240506149768638779', 'drive-vrm-179792471686646844', 'drive-vrm-2861061835363829081', 'drive-vrm-3815958207988631437',
+  'drive-vrm-4748169743500498410', 'drive-vrm-5705387240128128727', 'drive-vrm-6932322303204853225', 'drive-vrm-7518183779043534036',
+  'drive-vrm-8006885179281925448', 'drive-vrm-8940454959860112738',
+])
+export function characterGroup(id: string): string {
+  const series = CHARACTERS[id]?.series
+  if (!series) return '原創動物'
+  if (FAN_SERIES.has(series) || FAN_IDS.has(id)) return '動漫同人角色'
+  if (series.startsWith('Broadside')) return series.includes('骷髏') ? '骷髏頭盔' : series.includes('兔耳') || series.includes('賽博') ? '頭盔戰士' : '街頭潮人'
+  const body = bodyTypeOf(id)
+  if (body === 'female') return id.startsWith('vroid-cis-') ? '女生・學院制服' : '女生・百變造型'
+  return '男生角色'
+}
 
 export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'
 export const characterEmoji = (c: string) => CHARACTERS[c]?.emoji ?? '🙂'
@@ -48,6 +69,6 @@ export const isSelectableCharacter = (id: string) =>
   Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id) &&
   !HIDDEN_CHARACTERS.has(id)
 export const SELECTABLE_CHARACTERS: readonly string[] = Object.keys(CHARACTERS).filter(isSelectableCharacter)
-export const SELECTABLE_GROUPS: readonly string[] = [...new Set(CHARACTER_GROUPS)].filter(g => SELECTABLE_CHARACTERS.some(id => characterGroup(id) === g))
+export const SELECTABLE_GROUPS: readonly string[] = [...PICKER_CATEGORIES].filter(g => SELECTABLE_CHARACTERS.some(id => characterGroup(id) === g))
 export const randomSelectableCharacter = (rand: () => number = Math.random) =>
   SELECTABLE_CHARACTERS[Math.floor(rand() * SELECTABLE_CHARACTERS.length)] ?? 'bear'

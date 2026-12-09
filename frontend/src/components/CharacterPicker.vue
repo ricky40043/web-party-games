@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { CHARACTERS, SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, isSelectableCharacter } from '@/players'
+import { CHARACTERS, SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, characterSeries, isSelectableCharacter } from '@/players'
 import CharacterPortrait from './CharacterPortrait.vue'
 import { SUNSHINE_ID } from '@/sdk/character-usage'
 
@@ -39,8 +39,11 @@ let origin: HTMLElement | null = null
 
 const visible = computed(() => Object.entries(CHARACTERS).filter(([id]) => isSelectableCharacter(id)).filter(([id, c]) => {
   const q = query.value.trim().toLowerCase()
-  return q ? [id, c.label, characterGroup(id)].some(s => s.toLowerCase().includes(q)) : characterGroup(id) === group.value
+  return q ? [id, c.label, characterGroup(id), characterSeries(id)].some(s => s.toLowerCase().includes(q)) : characterGroup(id) === group.value
 }))
+/** Category currently expanded in the accordion ('' = all collapsed). In the lobby the current character's
+ *  category starts open so players see who they are; the join page starts with every category folded. */
+const expanded = ref(props.lobbySwap && isSelectableCharacter(props.modelValue) ? characterGroup(props.modelValue) : '')
 async function openPreview(ids: string[], start: string, event: MouseEvent) {
   if (props.disabled) return
   swapNotice.value = ''
@@ -53,10 +56,12 @@ async function openPreview(ids: string[], start: string, event: MouseEvent) {
   if (dialog.value && !dialog.value.open) { dialog.value.showModal(); emit('preview-open', true) }
   title.value?.focus()
 }
-function chooseSeries(category: (typeof categories)[number], event: MouseEvent) {
-  group.value = category.series
+// Tapping a category only unfolds its characters below it (two per row); tapping a character opens the
+// large 3D preview, where the arrows browse that same category.
+function chooseSeries(category: (typeof categories)[number]) {
   query.value = ''
-  void openPreview(category.ids, category.ids[0], event)
+  expanded.value = expanded.value === category.series ? '' : category.series
+  if (expanded.value) group.value = category.series
 }
 function advance(step: number) {
   const count = sequence.value.length
@@ -144,7 +149,11 @@ function pacePortalVideo(event: Event) {
   const video = event.currentTarget as HTMLVideoElement
   paceVideo(video)
 }
-watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group.value = characterGroup(id) })
+watch(() => props.modelValue, id => {
+  if (!id || !isSelectableCharacter(id)) return
+  group.value = characterGroup(id)
+  if (props.lobbySwap && !expanded.value) expanded.value = group.value
+})
 </script>
 
 <template>
@@ -160,34 +169,44 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
       @click="emit('update:modelValue', '')"
     >隨機分配</button>
     <input v-model="query" type="search" class="field mb-3 w-full text-sm" aria-label="搜尋角色或系列" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
-    <div v-if="!query.trim()" class="series-grid" :data-testid="testPrefix + '-series-list'" aria-label="角色系列">
-      <button v-for="category in categories" :key="category.series" type="button"
-        :data-testid="testPrefix + '-group-' + category.series"
-        :aria-pressed="group === category.series"
-        class="series-card"
-        @click="chooseSeries(category, $event)">
-        <CharacterPortrait :character="category.ids[0]" class="series-portrait" />
-        <span class="series-copy">
-          <strong>{{ category.series }}</strong>
-          <small>{{ category.ids.length }} 位角色</small>
-        </span>
-        <span class="series-chevron" aria-hidden="true">›</span>
-      </button>
-    </div>
     <p v-if="swapNotice && !pending" role="status" class="mb-2 text-xs text-white/80">{{ swapNotice }}</p>
     <p v-if="modelValue && CHARACTERS[modelValue]" class="mb-2 text-xs text-white/75">已選擇：{{ CHARACTERS[modelValue].label }}</p>
-    <p v-if="!visible.length" class="py-4 text-center text-sm text-white/60">沒有符合的角色</p>
-    <p v-if="!query.trim()" class="character-group-title">{{ group }} · 點選角色查看 3D 全身</p>
-    <div class="grid grid-cols-4 gap-2 sm:grid-cols-6" :data-testid="testPrefix + '-character-list'">
-      <button v-for="[id, c] in visible" :key="id" type="button"
-        :data-testid="testPrefix + '-' + id" :aria-pressed="modelValue === id"
-        class="flex min-w-0 flex-col items-center justify-start gap-1.5 rounded-xl border px-1.5 pb-2 pt-1.5 transition active:scale-95"
-        :class="modelValue === id ? 'border-party-300 bg-party-400 text-[#2a1a00] shadow-md' : 'border-transparent bg-white/10 text-white hover:bg-white/20'"
-        @click="openPreview(visible.map(([character]) => character), id, $event)">
-        <CharacterPortrait :character="id" class="max-w-[4.5rem]" />
-        <span class="min-h-6 text-center text-[11px] font-bold leading-tight">{{ c.label }}</span>
-      </button>
+    <div v-if="!query.trim()" class="series-list" :data-testid="testPrefix + '-series-list'" aria-label="角色分類">
+      <section v-for="category in categories" :key="category.series" class="series-item">
+        <button type="button"
+          :data-testid="testPrefix + '-group-' + category.series"
+          :aria-pressed="group === category.series"
+          :aria-expanded="expanded === category.series"
+          class="series-card"
+          @click="chooseSeries(category)">
+          <CharacterPortrait :character="category.ids[0]" class="series-portrait" />
+          <span class="series-copy">
+            <strong>{{ category.series }}</strong>
+            <small>{{ category.ids.length }} 位角色</small>
+          </span>
+          <span class="series-chevron" aria-hidden="true">{{ expanded === category.series ? '⌃' : '⌄' }}</span>
+        </button>
+        <div v-if="expanded === category.series" class="character-grid" :data-testid="testPrefix + '-character-list'">
+          <button v-for="id in category.ids" :key="id" type="button"
+            :data-testid="testPrefix + '-' + id" :aria-pressed="modelValue === id"
+            class="character-card" @click="openPreview(category.ids, id, $event)">
+            <CharacterPortrait :character="id" class="character-card-portrait" />
+            <span>{{ CHARACTERS[id]?.label }}</span>
+          </button>
+        </div>
+      </section>
     </div>
+    <template v-else>
+      <p v-if="!visible.length" class="py-4 text-center text-sm text-white/60">沒有符合的角色</p>
+      <div class="character-grid" :data-testid="testPrefix + '-character-list'">
+        <button v-for="[id, c] in visible" :key="id" type="button"
+          :data-testid="testPrefix + '-' + id" :aria-pressed="modelValue === id"
+          class="character-card" @click="openPreview(visible.map(([character]) => character), id, $event)">
+          <CharacterPortrait :character="id" class="character-card-portrait" />
+          <span>{{ c.label }}</span>
+        </button>
+      </div>
+    </template>
     <p class="mt-2 text-right text-[10px] text-white/45"><a :href="assetBase + 'character-models/fourth-batch-credits.html'" target="_blank" rel="noopener noreferrer" data-testid="character-asset-credits" class="underline">素材授權與作者</a> · <a :href="assetBase + 'character-models/drive-vrm-credits.html'" target="_blank" rel="noopener noreferrer" class="underline">Drive 角色授權</a></p>
     <Teleport to="body">
       <dialog v-if="pending" ref="dialog" aria-label="角色詳細預覽" data-testid="character-preview"
@@ -230,8 +249,15 @@ watch(() => props.modelValue, id => { if (id && isSelectableCharacter(id)) group
 .character-group-title { margin:.7rem 0 .4rem; color:#e7defa; font-size:.78rem; font-weight:800; }
 .picker-title { display:flex; align-items:center; gap:.55rem; margin-bottom:.65rem; color:#f8f5ff; font-weight:900; font-size:1.1rem; letter-spacing:.09em; }
 .picker-title span { display:block; width:.3rem; height:1.05rem; border-radius:999px; background:#ffce72; box-shadow:0 0 .8rem #ffca6050; }
-.series-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.42rem; margin-bottom:.75rem; padding:1px .2rem 1px 1px; }
-.series-card { min-width:0; display:grid; grid-template-columns:clamp(2rem,8vw,2.6rem) minmax(0,1fr) .45rem; align-items:center; gap:.4rem; padding:.34rem; min-height:3rem; border:1px solid #a299cd44; border-radius:.7rem; text-align:left; background:linear-gradient(125deg,#484065,#30294e); color:#fff; }
+.series-list { display:flex; flex-direction:column; gap:.42rem; margin-bottom:.75rem; }
+.series-item { min-width:0; }
+.character-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; padding:.5rem .1rem .3rem; }
+.character-card { min-width:0; display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:.5rem .4rem .6rem; border:1px solid transparent; border-radius:.8rem; background:#ffffff14; color:#fff; font-size:.8rem; font-weight:800; line-height:1.2; text-align:center; transition:transform .12s; }
+.character-card:active { transform:scale(.96); }
+.character-card:hover { background:#ffffff24; }
+.character-card[aria-pressed="true"] { border-color:#ffcd70; background:#ffca6033; }
+.character-card-portrait { width:min(100%,8.5rem); }
+.series-card { width:100%; min-width:0; display:grid; grid-template-columns:clamp(2.4rem,10vw,3rem) minmax(0,1fr) 1rem; align-items:center; gap:.4rem; padding:.34rem; min-height:3rem; border:1px solid #a299cd44; border-radius:.7rem; text-align:left; background:linear-gradient(125deg,#484065,#30294e); color:#fff; }
 .series-card[aria-pressed="true"] { border-color:#ffcd70; background:linear-gradient(135deg,#554572,#3c3158); }
 .series-card:hover { border-color:#f0c695; }
 .series-portrait { min-width:0; }

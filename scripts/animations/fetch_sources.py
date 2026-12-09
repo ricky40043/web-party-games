@@ -23,6 +23,21 @@ SOURCES = [
   {"id": "100style", "url": "https://zenodo.org/records/8127870/files/100STYLE.zip?download=1",
    "license": "CC-BY-4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE)", "mocap": True,
    "page": "https://www.ianxmason.com/100style/"},
+  # CMU Graphics Lab Motion Capture Database, BVH conversion by Bruce Hahne (individual files, no login).
+  # CMU: "This data is free for use in research and commercial projects worldwide."; the converter adds no restrictions.
+  {"id": "cmu", "base": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/",
+   "license": "CMU-free", "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php", "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH conversion by B. Hahne", "mocap": True,
+   "page": "https://mocap.cs.cmu.edu/",
+   "files": [
+     "79_86", "79_95", "22_17", "23_17", "64_01", "64_02", "64_05", "124_07", "124_01", "124_08", "20_11", "21_11", "120_04",
+     "120_15", "120_16", "79_70", "79_72", "80_45", "80_46", "79_69", "80_43", "13_14", "10_01", "10_02", "91_09", "137_15",
+     "137_16", "134_06", "134_08", "79_76", "80_38", "79_02", "80_72", "79_34", "80_12", "79_04", "80_05", "79_01", "80_71",
+     "79_13", "80_16", "62_07", "62_08", "62_03", "81_07", "18_03", "79_92", "79_93", "79_94", "79_88", "79_65", "79_30",
+     "79_77", "79_87", "33_01", "13_26", "13_27", "86_14", "124_03", "124_05", "22_22", "80_41", "80_42", "79_68", "79_73",
+     "79_71", "85_09", "79_18", "80_13", "79_17", "79_19", "79_43", "79_31", "79_91", "79_96", "80_03", "79_08", "80_10",
+     "79_25", "81_05", "81_06", "82_06", "79_33", "79_38", "79_12", "79_15", "79_42", "80_08", "79_27", "80_09", "79_26",
+     "86_07", "56_03", "111_37", "113_27", "104_12", "104_13", "82_12", "13_28", "79_09", "79_10", "80_02", "80_32",
+   ]},
 ]
 
 def sha256(p):
@@ -61,6 +76,20 @@ def main():
   failed = []
   for s in SOURCES:
     if only and s["id"] not in only: continue
+    if "files" in s:  # individually hosted files (resumable per file, each hashed)
+      out = cache / s["id"]; out.mkdir(exist_ok=True)
+      entry = manifest.get(s["id"], {**{k: v for k, v in s.items() if k != "files"}, "files": {}})
+      for take in s["files"]:
+        f = out / f"{take}.bvh"; known = entry["files"].get(take)
+        if f.exists() and known and known == sha256(f): continue
+        subject = take.split("_")[0].zfill(3)
+        try:
+          download(f"{s['base']}{subject}/{take}.bvh", f); entry["files"][take] = sha256(f)
+        except Exception as e:
+          print(f"FAILED {s['id']}/{take}: {e}", file=sys.stderr); failed.append(s["id"])
+      entry["fetchedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+      manifest[s["id"]] = entry; manifest_p.write_text(json.dumps(manifest, indent=2))
+      print(f"{s['id']}: {len(entry['files'])}/{len(s['files'])} files"); continue
     zip_p = cache / f"{s['id']}.zip"; out = cache / s["id"]
     done = manifest.get(s["id"])
     if done and zip_p.exists() and out.exists() and done.get("sha256") == sha256(zip_p):
