@@ -123,12 +123,9 @@ class Turntable implements MiniGame {
       g.clearRect(0,0,this.c.width,this.c.height)
       this.logic.teams.forEach((t,i)=>{
         const a=BASE_ANGLES[i]
-        draw.text(g,`${t.name}基地`,CX+Math.cos(a)*(DISC_R+120),CY+Math.sin(a)*(DISC_R+120)+40,30,t.color)
-      })
-      this.ctx.players.forEach(p=>{
-        const r=this.logic.runners.get(p.id);if(!r)return
-        draw.roundRect(g,r.body.x-53,r.body.y+r.body.r+8,106,25,12,'rgba(0,0,0,0.65)')
-        draw.text(g,p.name.slice(0,6),r.body.x,r.body.y+r.body.r+20,18,'#fff')
+        const pt=this.scene!.projectLogic(CX+Math.cos(a)*(DISC_R+135),CY+Math.sin(a)*(DISC_R+135),2.7)
+        draw.roundRect(g,pt.x-82,pt.y-22,164,44,14,'rgba(255,255,255,0.9)',t.color,4)
+        draw.text(g,`${t.name}基地`,pt.x,pt.y,26,t.color,'center',900)
       })
       const omega=this.logic.omega
       draw.roundRect(g,CX-150,1028,300,40,20,'rgba(0,0,0,0.65)')
@@ -145,6 +142,7 @@ class Turntable implements MiniGame {
     }
     for (const f of this.floats) {
       const age = this.now - f.at
+      const pt = this.scene?.engine.renderer ? this.scene.projectLogic(f.x, f.y, 1.8) : { x: f.x, y: f.y }
       g.save()
       g.globalAlpha = Math.max(0, 1 - age * age)
       g.font = '900 42px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
@@ -152,9 +150,9 @@ class Turntable implements MiniGame {
       g.textBaseline = 'middle'
       g.lineWidth = 7
       g.strokeStyle = 'rgba(0,0,0,0.6)'
-      g.strokeText(f.text, f.x, f.y - age * 60)
+      g.strokeText(f.text, pt.x, pt.y - age * 60)
       g.fillStyle = f.color
-      g.fillText(f.text, f.x, f.y - age * 60)
+      g.fillText(f.text, pt.x, pt.y - age * 60)
       g.restore()
     }
     this.drawScoreboard(g)

@@ -186,8 +186,8 @@ class SumoBossGame implements MiniGame {
     g.fillRect(CX + 54, CY - 60, 16, 120)
 
     }
-    // 蓄力預告箭頭
-    if (b.state === 'windup') {
+    // 蓄力預告箭頭（3D 模式已改用貼地 3D 箭頭，避免透視錯位）
+    if (!active3d && b.state === 'windup') {
       const p = Math.min(1, b.t / b.dur)
       const len = 180 + 260 * p
       g.save()
@@ -210,25 +210,41 @@ class SumoBossGame implements MiniGame {
     // 玩家
     for (const p of this.ctx.players) {
       const w = L.wrestlers.get(p.id)!
-      if(!w.out){if(!active3d)this.drawWrestler(g,p,w);else{draw.text(g,p.name.slice(0,5),w.x,w.y+PLAYER_R+18,22,'#3a1d00');if(w.daze>0)draw.text(g,'💫',w.x,w.y-PLAYER_R-16,28)}}
+      if (!w.out) {
+        if (!active3d) this.drawWrestler(g, p, w)
+        else if (w.daze > 0) {
+          const pt = this.scene!.projectLogic(w.x, w.y, 3.1)
+          draw.text(g, '💫', pt.x, pt.y, 32)
+        }
+      }
     }
 
     // 魔王
-    if(!active3d)this.drawBoss(g)
-    else {if(b.state==='windup'){this.ctx.random();this.ctx.random()}draw.text(g,'山嵐大關',b.x,b.y-BOSS_R-50,30,'#5b2a86')}
+    if (!active3d) this.drawBoss(g)
+    else {
+      if (b.state === 'windup') {
+        this.ctx.random()
+        this.ctx.random()
+      }
+      const bpt = this.scene!.projectLogic(b.x, b.y, 5.8)
+      draw.roundRect(g, bpt.x - 84, bpt.y - 22, 168, 44, 16, 'rgba(30,20,60,0.82)', '#facc15', 3)
+      draw.text(g, '山嵐大關', bpt.x, bpt.y, 26, '#fde68a')
+    }
 
     for (const f of this.fx) {
+      const fp = active3d ? this.scene!.projectLogic(f.x, f.y, 1.0) : { x: f.x, y: f.y }
       g.globalAlpha = 1 - f.life / f.max
       g.fillStyle = f.color
       g.beginPath()
-      g.arc(f.x, f.y, f.r, 0, Math.PI * 2)
+      g.arc(fp.x, fp.y, f.r, 0, Math.PI * 2)
       g.fill()
     }
     g.globalAlpha = 1
     for (const p of this.popups) {
       const t = this.now - p.at
+      const pp = active3d ? this.scene!.projectLogic(p.x, p.y, 2.2) : { x: p.x, y: p.y }
       g.globalAlpha = Math.max(0, 1 - t / 1.3)
-      draw.text(g, p.text, draw.clamp(p.x, 200, 1720), p.y - t * 50, 32, p.color)
+      draw.text(g, p.text, draw.clamp(pp.x, 200, 1720), pp.y - t * 50, 32, p.color)
     }
     g.globalAlpha = 1
     g.restore()

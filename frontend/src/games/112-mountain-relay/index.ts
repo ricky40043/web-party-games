@@ -210,12 +210,18 @@ class MountainRelay implements MiniGame {
       const y = yOf(d)
       if (y < VIEW_TOP - 40 || y > 1100) continue
       const top = k === run.team.members.length
-      g.fillStyle = top ? '#ff4d6d' : '#ffffff'
-      for (let x = x0 + 40; x < x0 + w - 40; x += 40) g.fillRect(x, y - 6, 20, 12)
-      draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, cx, y - 30, 30, '#1b2a4a')
+      if (!active3d) {
+        g.fillStyle = top ? '#ff4d6d' : '#ffffff'
+        for (let x = x0 + 40; x < x0 + w - 40; x += 40) g.fillRect(x, y - 6, 20, 12)
+        draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, cx, y - 30, 30, '#1b2a4a')
+      } else {
+        const gpt = this.scene!.projectLogic(cx, y, 2.5)
+        draw.roundRect(g, gpt.x - 115, gpt.y - 20, 230, 40, 14, 'rgba(255,255,255,0.88)')
+        draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, gpt.x, gpt.y, 24, '#1b2a4a')
+      }
     }
     // 落石
-    for (const r of active3d?[]:run.rocks) {
+    for (const r of active3d ? [] : run.rocks) {
       const y = yOf(r.d)
       if (y < VIEW_TOP - 60) continue
       g.save()
@@ -229,10 +235,15 @@ class MountainRelay implements MiniGame {
     const p = this.ctx.player(id)
     if (p) {
       const stunned = this.now < run.stunUntil
-      const bob = stunned ? 0 : Math.sin(run.d * 0.8) * 6
-      if(!active3d)draw.avatar(g, p, cx + run.x * LAT_PX, RUNNER_Y + bob, 38)
-      if (stunned) draw.text(g, '💫', cx + run.x * LAT_PX, RUNNER_Y - 56, 40)
-      draw.text(g, p.name, cx + run.x * LAT_PX, RUNNER_Y + 62, 26, '#1b2a4a')
+      if (!active3d) {
+        const bob = stunned ? 0 : Math.sin(run.d * 0.8) * 6
+        draw.avatar(g, p, cx + run.x * LAT_PX, RUNNER_Y + bob, 38)
+        if (stunned) draw.text(g, '💫', cx + run.x * LAT_PX, RUNNER_Y - 56, 40)
+        draw.text(g, p.name, cx + run.x * LAT_PX, RUNNER_Y + 62, 26, '#1b2a4a')
+      } else if (stunned) {
+        const spt = this.scene!.projectLogic(cx + run.x * LAT_PX, RUNNER_Y, 3.2)
+        draw.text(g, '💫', spt.x, spt.y, 38)
+      }
     }
     // 交棒、被砸的閃光
     const hit = this.now - (this.hitFx.get(run.team.id) ?? -9)

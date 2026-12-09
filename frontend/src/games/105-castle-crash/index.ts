@@ -525,32 +525,36 @@ class CastleCrashGame implements MiniGame {
     }
 
     // 衝擊波與粒子
+    const active3d = !!this.scene?.engine.renderer
     for (const rg of this.rings) {
+      const rp = active3d ? this.scene!.projectLogic(rg.x, rg.y, 0.6) : { x: rg.x, y: rg.y }
       const k = rg.life / rg.maxLife
       g.globalAlpha = Math.max(0, 1 - k)
       g.strokeStyle = rg.color
       g.lineWidth = rg.lw * (1 - k * 0.45)
       g.beginPath()
-      g.arc(rg.x, rg.y, draw.lerp(rg.r0, rg.r1, k), 0, Math.PI * 2)
+      g.arc(rp.x, rp.y, draw.lerp(rg.r0, rg.r1, k), 0, Math.PI * 2)
       g.stroke()
     }
     g.globalAlpha = 1
 
     for (const pt of this.particles) {
+      const p2 = active3d ? this.scene!.projectLogic(pt.x, pt.y, 1.0) : { x: pt.x, y: pt.y }
       const k = pt.life / pt.maxLife
       g.globalAlpha = Math.max(0, 1 - k)
       g.fillStyle = pt.color
       g.beginPath()
-      g.arc(pt.x, pt.y, pt.r * (1 - k * 0.4), 0, Math.PI * 2)
+      g.arc(p2.x, p2.y, pt.r * (1 - k * 0.4), 0, Math.PI * 2)
       g.fill()
     }
     g.globalAlpha = 1
 
     // 漂浮戰報文字
     for (const pp of this.popups) {
+      const p2 = active3d ? this.scene!.projectLogic(pp.x, pp.y, 2.2) : { x: pp.x, y: pp.y }
       const k = (t - pp.at) / 1.35
       g.globalAlpha = Math.max(0, 1 - k)
-      draw.text(g, pp.text, pp.x, pp.y - k * 56, pp.size, pp.color)
+      draw.text(g, pp.text, p2.x, p2.y - k * 56, pp.size, pp.color)
       g.globalAlpha = 1
     }
 
@@ -619,21 +623,27 @@ class CastleCrashGame implements MiniGame {
     }
 
     }
-    // 發光攻城槌區域
-    const pulse = 0.22 + 0.12 * Math.sin(t * 5)
-    draw.roundRect(
-      g,
-      RAM_ZONE.x,
-      RAM_ZONE.y,
-      RAM_ZONE.w,
-      RAM_ZONE.h,
-      28,
-      `rgba(255, 193, 46, ${pulse})`,
-      '#ffd23f',
-      4,
-    )
-    draw.text(g, '按「動作」合力撞門！', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + 34, 26, '#fff3b0')
-    draw.text(g, '同時間一起按 ×1.5 / ×2.2 合擊', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + RAM_ZONE.h - 28, 22, '#ffd23f')
+    // 發光攻城槌區域（3D 模式已改由 3D 地面光區呈現，這裡僅用投影顯示文字）
+    if (!active3d) {
+      const pulse = 0.22 + 0.12 * Math.sin(t * 5)
+      draw.roundRect(
+        g,
+        RAM_ZONE.x,
+        RAM_ZONE.y,
+        RAM_ZONE.w,
+        RAM_ZONE.h,
+        28,
+        `rgba(255, 193, 46, ${pulse})`,
+        '#ffd23f',
+        4,
+      )
+      draw.text(g, '按「動作」合力撞門！', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + 34, 26, '#fff3b0')
+      draw.text(g, '同時間一起按 ×1.5 / ×2.2 合擊', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + RAM_ZONE.h - 28, 22, '#ffd23f')
+    } else {
+      const rpt = this.scene!.projectLogic(RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + RAM_ZONE.h / 2, 2.2)
+      draw.roundRect(g, rpt.x - 140, rpt.y - 20, 280, 40, 14, 'rgba(20,14,48,0.78)', '#ffd23f', 2.5)
+      draw.text(g, '按「動作」合力撞門！', rpt.x, rpt.y, 22, '#fff3b0')
+    }
 
     if(!active3d){
     // 攻城槌主體（撞擊時向右猛衝）
@@ -688,28 +698,37 @@ class CastleCrashGame implements MiniGame {
       g.stroke()
     }
     }
-    draw.text(g, '🏰 城門', GATE_X + 90, 325, 30, '#ffd23f')
+    if (!active3d) {
+      draw.text(g, '🏰 城門', GATE_X + 90, 325, 30, '#ffd23f')
+      // 滾油 / 石塊紅圈預警
+      for (const h of this.logic.hazards) {
+        const k = Math.min(1, h.elapsed / h.warnDuration)
+        g.fillStyle = 'rgba(255, 77, 77, 0.18)'
+        g.beginPath()
+        g.arc(h.x, h.y, h.r, 0, Math.PI * 2)
+        g.fill()
 
-    // 滾油 / 石塊紅圈預警
-    for (const h of this.logic.hazards) {
-      const k = Math.min(1, h.elapsed / h.warnDuration)
-      g.fillStyle = 'rgba(255, 77, 77, 0.18)'
-      g.beginPath()
-      g.arc(h.x, h.y, h.r, 0, Math.PI * 2)
-      g.fill()
+        g.fillStyle = 'rgba(255, 77, 77, 0.36)'
+        g.beginPath()
+        g.arc(h.x, h.y, h.r * k, 0, Math.PI * 2)
+        g.fill()
 
-      g.fillStyle = 'rgba(255, 77, 77, 0.36)'
-      g.beginPath()
-      g.arc(h.x, h.y, h.r * k, 0, Math.PI * 2)
-      g.fill()
+        g.strokeStyle = k > 0.75 ? '#ffffff' : '#ff4d4d'
+        g.lineWidth = 5
+        g.beginPath()
+        g.arc(h.x, h.y, h.r, 0, Math.PI * 2)
+        g.stroke()
 
-      g.strokeStyle = k > 0.75 ? '#ffffff' : '#ff4d4d'
-      g.lineWidth = 5
-      g.beginPath()
-      g.arc(h.x, h.y, h.r, 0, Math.PI * 2)
-      g.stroke()
-
-      draw.text(g, h.kind === 'oil' ? '🔥' : '🪨', h.x, h.y, 34, '#fff')
+        draw.text(g, h.kind === 'oil' ? '🔥' : '🪨', h.x, h.y, 34, '#fff')
+      }
+    } else {
+      const gpt = this.scene!.projectLogic(GATE_X + 90, 577, 3.4)
+      draw.roundRect(g, gpt.x - 68, gpt.y - 20, 136, 40, 14, 'rgba(20,14,48,0.8)', '#ffd23f', 2.5)
+      draw.text(g, '🏰 城門', gpt.x, gpt.y, 24, '#ffd23f')
+      for (const h of this.logic.hazards) {
+        const hpt = this.scene!.projectLogic(h.x, h.y, 0.6)
+        draw.text(g, h.kind === 'oil' ? '🔥' : '🪨', hpt.x, hpt.y, 32, '#fff')
+      }
     }
   }
 
@@ -748,26 +767,29 @@ class CastleCrashGame implements MiniGame {
       draw.roundRect(g, STAGE2_BOUNDS.right + 28, y - 16, 28, 32, 6, '#0f172a', '#ff5ca8', 2.5)
     }
     }
-    draw.text(g, '🏹 箭塔', STAGE2_BOUNDS.right + 98, 210, 26, '#ff9eb8')
-
-    // 金色鑰匙
-    for (const k of this.logic.keys) {
-      const bob = Math.sin(k.bobPhase) * 6
-      g.save()
-      g.translate(k.x, k.y + bob)
-      // 光環
-      const glow = 0.28 + 0.16 * Math.sin(t * 6 + k.id)
-      g.fillStyle = `rgba(255, 210, 63, ${glow})`
-      g.beginPath()
-      g.arc(0, 0, k.r + 14, 0, Math.PI * 2)
-      g.fill()
-      g.strokeStyle = '#ffd23f'
-      g.lineWidth = 3.5
-      g.beginPath()
-      g.arc(0, 0, k.r + 4, 0, Math.PI * 2)
-      g.stroke()
-      if(!active3d)draw.text(g, '🔑', 0, 2, 38, '#fff')
-      g.restore()
+    if (!active3d) {
+      draw.text(g, '🏹 箭塔', STAGE2_BOUNDS.right + 98, 210, 26, '#ff9eb8')
+      // 金色鑰匙
+      for (const k of this.logic.keys) {
+        const bob = Math.sin(k.bobPhase) * 6
+        g.save()
+        g.translate(k.x, k.y + bob)
+        const glow = 0.28 + 0.16 * Math.sin(t * 6 + k.id)
+        g.fillStyle = `rgba(255, 210, 63, ${glow})`
+        g.beginPath()
+        g.arc(0, 0, k.r + 14, 0, Math.PI * 2)
+        g.fill()
+        g.strokeStyle = '#ffd23f'
+        g.lineWidth = 3.5
+        g.beginPath()
+        g.arc(0, 0, k.r + 4, 0, Math.PI * 2)
+        g.stroke()
+        draw.text(g, '🔑', 0, 2, 38, '#fff')
+        g.restore()
+      }
+    } else {
+      const tpt = this.scene!.projectLogic(STAGE2_BOUNDS.right + 98, 320, 3.0)
+      draw.text(g, '🏹 箭塔', tpt.x, tpt.y, 24, '#ff9eb8')
     }
 
     // 橫向飛箭
@@ -972,6 +994,22 @@ class CastleCrashGame implements MiniGame {
   }
 
   private drawBomb(g: CanvasRenderingContext2D, b: BombItem, t: number) {
+    if (this.scene?.engine.renderer) {
+      if (b.state !== 'kicked') {
+        let near = false
+        for (const p of this.logic.players.values()) {
+          if (Math.hypot(p.body.x - b.x, p.body.y - b.y) <= BOMB_KICK_RANGE) {
+            near = true
+            break
+          }
+        }
+        if (near) {
+          const bpt = this.scene.projectLogic(b.x, b.y, 2.0)
+          draw.text(g, '踢！', bpt.x, bpt.y, 28, '#3ddc84')
+        }
+      }
+      return
+    }
     g.save()
     g.translate(b.x, b.y)
 
@@ -1029,6 +1067,13 @@ class CastleCrashGame implements MiniGame {
   }
 
   private drawPlayer(g: CanvasRenderingContext2D, rp: RosterPlayer, p: CastlePlayer, t: number) {
+    if (this.scene?.engine.renderer) {
+      if (p.stunLeft > 0) {
+        const pt = this.scene.projectLogic(p.body.x, p.body.y, 3.1)
+        draw.text(g, '💫', pt.x, pt.y, 30, '#ffd23f')
+      }
+      return
+    }
     const x = p.body.x
     const y = p.body.y
 
