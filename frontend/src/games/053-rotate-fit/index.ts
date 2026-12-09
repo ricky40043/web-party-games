@@ -61,6 +61,7 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      this.ctx.options?.questionCount ?? QUESTIONS,
     )
 
     // 1. 建立明亮積木工坊 Three.js 引擎
@@ -86,7 +87,7 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
 
     // 4. 預繪 5 題原創圖並切出 2×2 高清積木正面貼圖
     this.pics = shuffle(SCENES, this.ctx.random)
-      .slice(0, QUESTIONS)
+      .slice(0, this.logic.questionCount)
       .map((s) => {
         const canvas = document.createElement('canvas')
         canvas.width = PIC
@@ -181,7 +182,7 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
 
   private announce(targets?: string[]) {
     this.ctx.sendToPlayers(
-      { prompt: `第 ${this.logic.q + 1} / ${QUESTIONS} 題：點圖塊轉 90°，四塊都轉正！`, locked: false, rows: ROWS, cols: COLS },
+      { prompt: `第 ${this.logic.q + 1} / ${this.logic.questionCount} 題：點圖塊轉 90°，四塊都轉正！`, locked: false, rows: ROWS, cols: COLS },
       targets,
     )
     if (!targets) this.ctx.audio.whoosh()
@@ -428,7 +429,7 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
     // 2. 左上題目資訊與本題倒數膠囊
     if (pic) {
       draw.roundRect(g, 36, 20, 560, 68, 34, 'rgba(15, 23, 42, 0.8)', '#fde047', 3.5)
-      draw.text(g, `🔄 第 ${Math.min(L.q + 1, QUESTIONS)} / ${QUESTIONS} 題：${pic.name}`, 62, 55, 30, '#ffffff', 'left')
+      draw.text(g, `🔄 第 ${Math.min(L.q + 1, this.logic.questionCount)} / ${this.logic.questionCount} 題：${pic.name}`, 62, 55, 30, '#ffffff', 'left')
 
       const left =
         L.phase === 'playing'
@@ -493,7 +494,7 @@ export default defineGame({
   instructions: [
     '大螢幕上每人一座 3D 對位轉盤，四塊立體積木都被轉歪了',
     '在手機點對應的格子（A1/A2/B1/B2），積木順時針轉 90° 喀噠嵌入凹槽',
-    `共 ${QUESTIONS} 題、每題 ${ROUND_TIME} 秒，越早全部對齊完成分數越高（100/80/65…）`,
+    `共 ${QUESTIONS}（預設） 題、每題 ${ROUND_TIME} 秒，越早全部對齊完成分數越高（100/80/65…）`,
   ],
   controller: { type: 'touchpad', mode: 'grid', rows: ROWS, cols: COLS },
   scoring: { unit: '分' },

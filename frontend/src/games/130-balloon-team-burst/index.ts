@@ -14,7 +14,7 @@ class Game extends ExpansionRound{
  constructor(ctx:GameContext){super(ctx,'團隊氣球爆破競速','按住吸氣｜滿格放開｜先爆破獲勝')}
  protected setup(){
   const groups=teams.makeTeams(this.ctx.players.map(p=>p.id),2,this.ctx.random)
-  this.logic=new BalloonTeamLogic(groups,this.ctx.duration)
+  this.logic=new BalloonTeamLogic(groups,this.ctx.duration,this.ctx.options?.burstPressure)
   groups.forEach((t,k)=>{
    const x=k===0?-6.5:6.5,color=k===0?0xf43f5e:0x3b82f6,stage=new THREE.Group();stage.position.x=x;this.field.add(stage)
    box(stage,11.8,.65,11.6,color,0,-.33,0)
@@ -52,7 +52,7 @@ class Game extends ExpansionRound{
   })
   this.camPos.set(0,18.5,31);this.camLook.set(0,1.5,0)
  }
- private sync(id:string){const p=this.logic.pumps[id],t=this.logic.teamOf[id];this.prompt(id,this.logic.ended?'回合結束':p.heldAt===null?'按住吸氣！':this.logic.gauge(id,this.now)>=.99?'滿格，放開！':'吸氣中…',this.logic.pressure[t].toFixed(0)+'%',this.logic.ended)}
+ private sync(id:string){const p=this.logic.pumps[id],t=this.logic.teamOf[id];this.prompt(id,this.logic.ended?'回合結束':p.heldAt===null?'按住吸氣！':this.logic.gauge(id,this.now)>=.99?'滿格，放開！':'吸氣中…',(100*this.logic.pressure[t]/this.logic.target).toFixed(0)+'%',this.logic.ended)}
  protected begin(){this.ctx.players.forEach(p=>this.sync(p.id))}
  protected play(i:PlayerInput){
   if(this.finishAt!==null||this.logic.ended)return
@@ -80,7 +80,7 @@ class Game extends ExpansionRound{
    const c=this.chars.get(id)!;c.setAnimation(p.heldAt!==null?'attack':now-p.lastRelease<.25?'swing':'idle')
   }
   for(const [t,b] of this.balloons){
-   const fill=this.logic.pressure[t]/100,target=.64+fill*.78
+   const fill=this.logic.pressure[t]/this.logic.target,target=.64+fill*.78
    b.root.visible=this.logic.winner!==t
    b.root.scale.setScalar(THREE.MathUtils.lerp(b.root.scale.x,target*(1+Math.max(0,fill-.8)*.1*Math.sin(now*22)),Math.min(1,dt*9)))
    b.root.position.y=1.4+b.root.scale.y*1.85
@@ -88,13 +88,13 @@ class Game extends ExpansionRound{
  }
  protected scores(){return this.logic.scores()}
  protected teams(){return this.logic.teamOf}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const t=this.logic.teamOf[p.id],group=this.logic.groups.find(g=>g.id===t)!;return [p.id,group.name+' · '+this.logic.pressure[t].toFixed(0)+'% · '+this.logic.pumps[p.id].pumps+' 次']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const t=this.logic.teamOf[p.id],group=this.logic.groups.find(g=>g.id===t)!;return [p.id,group.name+' · '+(100*this.logic.pressure[t]/this.logic.target).toFixed(0)+'% · '+this.logic.pumps[p.id].pumps+' 次']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
  protected disconnect(id:string){this.logic.disconnect(id)}
  protected reconnect(id:string){this.sync(id)}
  protected extraHud(g:CanvasRenderingContext2D){
   this.logic.groups.forEach((t,k)=>{
-   const x=k===0?770:1410,fill=this.logic.pressure[t.id]/100,color=k===0?'#fb7185':'#60a5fa'
+   const x=k===0?770:1410,fill=this.logic.pressure[t.id]/this.logic.target,color=k===0?'#fb7185':'#60a5fa'
    draw.text(g,t.name+' '+Math.floor(fill*100)+'%',x,124,29,color)
    draw.roundRect(g,x-110,153,220,18,9,'#1e293b','#e2e8f0',2)
    if(fill>0)draw.roundRect(g,x-108,155,216*fill,14,7,color)

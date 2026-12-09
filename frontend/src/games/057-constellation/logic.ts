@@ -105,9 +105,10 @@ export class ConstellationLogic {
     random: () => number,
     readonly duration: number,
     puzzles?: Puzzle[],
+    readonly questionCount = QUESTIONS,
   ) {
     this.ids = ids
-    this.puzzles = puzzles ?? makePuzzles(random)
+    this.puzzles = puzzles ?? makePuzzles(random, this.questionCount)
     ids.forEach((id) => {
       this.connected.add(id)
       this.totals.set(id, 0)

@@ -91,6 +91,7 @@ export class SnowBrawlLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly challengerHealth: number = CH_HP,
   ) {
     this.turns = Math.max(1, Math.min(ids.length, MAX_TURNS))
     this.order = rotation(ids, this.turns, random)
@@ -139,7 +140,7 @@ export class SnowBrawlLogic {
       ...others.map((id, i) => {
         const span = ARENA.bottom - ARENA.top - 200
         const y = others.length === 1 ? midY : ARENA.top + 100 + (span * i) / (others.length - 1)
-        return this.makeFighter(id, false, ARENA.left + 200 + (i % 2) * 90, y, CH_HP, 1)
+        return this.makeFighter(id, false, ARENA.left + 200 + (i % 2) * 90, y, this.challengerHealth, 1)
       }),
     ]
   }
@@ -276,7 +277,7 @@ export class SnowBrawlLogic {
     const kingF = this.fighter(kingId)!
     const surv = (f: Fighter) => (f.alive ? 1 : Math.max(0, Math.min(1, (f.outAt ?? 0) / this.activeLen)))
     const kt = this.tally.get(kingId)!
-    kt.points += (60 * kingF.hits) / (CH_HP * n) + 40 * surv(kingF)
+    kt.points += (60 * kingF.hits) / (this.challengerHealth * n) + 40 * surv(kingF)
     kt.kingTurns++
     if (kingWon) kt.kingWins++
     const share = kingF.maxHp / n

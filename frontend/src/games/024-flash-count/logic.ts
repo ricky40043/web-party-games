@@ -104,7 +104,7 @@ export class FlashCountLogic {
   index = -1
   open = false
 
-  constructor(readonly ids: string[]) {
+  constructor(readonly ids: string[], readonly questionCount = QUESTIONS) {
     ids.forEach((id) => {
       this.totals.set(id, 0)
       this.correct.set(id, 0)
@@ -147,7 +147,7 @@ export class FlashCountLogic {
   }
 
   get finished() {
-    return this.index >= QUESTIONS - 1 && !this.open
+    return this.index >= this.questionCount - 1 && !this.open
   }
 
   scores(): Record<string, number> {
@@ -158,7 +158,7 @@ export class FlashCountLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.totals.forEach((total, id) => (out[id] = `${total} 分・答對 ${this.correct.get(id) ?? 0} / ${QUESTIONS} 題`))
+    this.totals.forEach((total, id) => (out[id] = `${total} 分・答對 ${this.correct.get(id) ?? 0} / ${this.questionCount} 題`))
     return out
   }
 }

@@ -60,6 +60,7 @@ export class JumpGunLogic {
   constructor(
     readonly teams: Team[],
     readonly duration: number,
+    readonly finish = FINISH,
   ) {
     teams.forEach((t) => {
       this.position.set(t.id, 0)
@@ -131,7 +132,7 @@ export class JumpGunLogic {
         result = 'dash'
       } else result = 'miss'
       this.position.set(t.id, pos)
-      if (pos >= FINISH) this.finishedTeams.push(t.id)
+      if (pos >= this.finish) this.finishedTeams.push(t.id)
       out.push({ teamId: t.id, result, position: pos })
     })
     return out
@@ -168,7 +169,7 @@ export class JumpGunLogic {
     const out: Record<string, string> = {}
     this.teams.forEach((t) => {
       t.members.forEach((id) => {
-        out[id] = `${t.name} ${this.position.get(t.id)}/${FINISH} 段・準時 ${this.onTime.get(id)}・偷跑 ${this.falseStarts.get(id)}`
+        out[id] = `${t.name} ${this.position.get(t.id)}/${this.finish} 段・準時 ${this.onTime.get(id)}・偷跑 ${this.falseStarts.get(id)}`
       })
     })
     return out

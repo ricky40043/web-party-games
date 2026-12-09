@@ -1,5 +1,5 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
-import {
+import { HIT_TARGET,
   CRATE_W,
   CraneBlameLogic,
   FALL_TIME,
@@ -55,6 +55,7 @@ class CraneBlame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.hitsPerRunner ?? HIT_TARGET,
     )
     this.phone = new PhoneNotifier(this.ctx)
     for (let i = 0; i < 6; i++) this.clouds.push({ x: this.ctx.random() * 1920, y: 330 + this.ctx.random() * 250, s: 0.6 + this.ctx.random() * 0.8 })

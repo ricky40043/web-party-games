@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder,mesh,mat,clamp} from '@/sdk/expansion-round'
-import {PhotoLogic,cameraPosition,RADIUS,SHOT} from './logic'
+import { ROUNDS,PhotoLogic,cameraPosition,RADIUS,SHOT} from './logic'
 class Game extends ExpansionRound{
  private logic!:PhotoLogic
  private cameras:THREE.Group[]=[]
@@ -9,7 +9,7 @@ class Game extends ExpansionRound{
  private lastPhase=''
  constructor(ctx:GameContext){super(ctx,'搶鏡頭大作戰','跑到相機正前方｜推開對手｜七次拍照')}
  protected setup(){
-  this.logic=new PhotoLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
+  this.logic=new PhotoLogic(this.ctx.players.map(p=>p.id),this.ctx.random, this.ctx.options?.roundCount ?? ROUNDS)
   cylinder(this.field,10,.35,0xcaa77a,0,-.2,0);cylinder(this.field,RADIUS,.18,0xa64655,0,.02,0)
   const ring=mesh(this.field,new THREE.TorusGeometry(RADIUS-.13,.08,8,64),mat(0xffd66b),0,.14,0);ring.rotation.x=Math.PI/2
   for(let i=0;i<5;i++){

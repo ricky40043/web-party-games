@@ -67,7 +67,7 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new MiniLogicLogic(this.ctx.players.map((p) => p.id))
+    this.logic = new MiniLogicLogic(this.ctx.players.map((p) => p.id), this.ctx.options?.questionCount ?? QUESTIONS)
 
     // 1. 建立 Three.js Low Poly 綜藝攝影棚引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -330,7 +330,7 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
     this.ctx.players.forEach((p) => {
       const total = scores[p.id] ?? 0
       if (this.phase === 'podium' || this.phase === 'done') {
-        stats[p.id] = `${total} 分（${this.logic.correct.get(p.id) ?? 0}/${QUESTIONS}）`
+        stats[p.id] = `${total} 分（${this.logic.correct.get(p.id) ?? 0}/${this.logic.questionCount}）`
       } else {
         const a = this.logic.answers.get(p.id)
         if (this.phase === 'ask') {
@@ -466,11 +466,11 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
     draw.roundRect(g, px, 64, pw, 592, 34, 'rgba(15, 23, 42, 0.72)', 'rgba(250, 204, 21, 0.45)', 4)
 
     // 題號膠囊
-    const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
+    const num = Math.min(this.logic.questionCount, Math.max(0, this.logic.index) + 1)
     draw.roundRect(g, cx - 135, 88, 270, 48, 24, '#4338ca', '#a5b4fc', 3)
     draw.text(
       g,
-      this.phase === 'wait' ? '準備開賽！' : `第 ${num} / ${QUESTIONS} 題`,
+      this.phase === 'wait' ? '準備開賽！' : `第 ${num} / ${this.logic.questionCount} 題`,
       cx,
       113,
       28,
@@ -570,11 +570,11 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
     // 左上題號膠囊
-    const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
+    const num = Math.min(this.logic.questionCount, Math.max(0, this.logic.index) + 1)
     draw.roundRect(g, 40, 26, 260, 50, 25, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
     draw.text(
       g,
-      this.phase === 'wait' ? '🧩 準備中…' : `第 ${num} / ${QUESTIONS} 題`,
+      this.phase === 'wait' ? '🧩 準備中…' : `第 ${num} / ${this.logic.questionCount} 題`,
       170,
       52,
       26,
@@ -626,7 +626,7 @@ export default defineGame({
   instructions: [
     '大螢幕出現 3×3 數字方格：每一列、每一欄都要有 1、2、3 各一個',
     '推理出「?」那格是幾，在手機上按 1、2 或 3',
-    `答對依先後得 100 / 80 / 65… 分，答錯 0 分並鎖住；共 ${QUESTIONS} 題`,
+    `答對依先後得 100 / 80 / 65… 分，答錯 0 分並鎖住；共 ${QUESTIONS}（預設） 題`,
   ],
   controller: { type: 'multi-button', buttons: [], columns: 3 },
   scoring: { unit: '分' },

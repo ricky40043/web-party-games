@@ -103,8 +103,8 @@ export function makeQuestion(q: number, rnd: () => number): Question {
   }
 }
 
-export function makeRound(rnd: () => number): Question[] {
-  return Array.from({ length: QUESTIONS }, (_, q) => makeQuestion(q, rnd))
+export function makeRound(rnd: () => number, count = QUESTIONS): Question[] {
+  return Array.from({ length: count }, (_, q) => makeQuestion(q, rnd))
 }
 
 /** 答對的分數：0 秒 100 分，線性降到 6 秒 40 分 */

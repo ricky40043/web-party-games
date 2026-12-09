@@ -28,7 +28,7 @@ class JumpTheGun implements MiniGame {
       2,
       this.ctx.random,
     )
-    this.logic = new JumpGunLogic(this.teamList, this.ctx.duration)
+    this.logic = new JumpGunLogic(this.teamList, this.ctx.duration,this.ctx.options?.finish ?? FINISH)
     this.teamList.forEach((t) => this.shown.set(t.id, 0))
     this.scene = new RaceScene(this.ctx, this.teamList)
     this.c = this.ctx.createCanvas()
@@ -105,7 +105,7 @@ class JumpTheGun implements MiniGame {
     this.outcomes.forEach((o) => {
       const t = this.teamList.find((x) => x.id === o.teamId)!
       const text = o.result === 'dash' ? '💨 全隊準時，衝刺！' : o.result === 'back' ? '😱 有人偷跑，退一步！' : '😅 有人沒按到，原地不動'
-      this.ctx.sendToPlayers({ prompt: `${text}（${o.position}/${FINISH}）` }, t.members)
+      this.ctx.sendToPlayers({ prompt: `${text}（${o.position}/${this.logic.finish}）` }, t.members)
     })
     this.phase = 'result'
     this.nextRoundAt = now + RESULT_SEC
@@ -144,7 +144,7 @@ class JumpTheGun implements MiniGame {
     this.teamList.forEach((t,i)=>{
       const x=40+i*940,y=868
       draw.roundRect(g,x,y,900,165,24,'rgba(15,23,42,0.88)',t.color,4)
-      draw.text(g,`${t.name}  ${this.logic.position.get(t.id)}/${FINISH}`,x+26,y+38,36,t.color,'left')
+      draw.text(g,`${t.name}  ${this.logic.position.get(t.id)}/${this.logic.finish}`,x+26,y+38,36,t.color,'left')
       const o=this.outcomes.find(v=>v.teamId===t.id)
       if(o&&this.phase==='result')draw.text(g,o.result==='dash'?'衝刺！':o.result==='back'?'偷跑！退一步':'沒到齊…',x+860,y+38,32,'#fff','right')
       t.members.forEach((id,k)=>{
@@ -194,17 +194,17 @@ class JumpTheGun implements MiniGame {
     // 跑道
     const startX = 330
     const endX = 1760
-    const toX = (s: number) => startX + ((endX - startX) * s) / FINISH
+    const toX = (s: number) => startX + ((endX - startX) * s) / this.logic.finish
     const lanes = draw.lanes(this.teamList.length, 350, 1060)
     this.teamList.forEach((t, i) => {
       const lane = lanes[i]
       draw.roundRect(g, 30, lane.top + 8, 1860, lane.h - 16, 24, i % 2 ? '#c4563a' : '#d0643f')
-      for (let s = 0; s <= FINISH; s++) {
-        g.fillStyle = s === FINISH ? '#fff' : 'rgba(255,255,255,0.4)'
-        g.fillRect(toX(s) - 3, lane.top + 16, s === FINISH ? 10 : 6, lane.h - 32)
+      for (let s = 0; s <= this.logic.finish; s++) {
+        g.fillStyle = s === this.logic.finish ? '#fff' : 'rgba(255,255,255,0.4)'
+        g.fillRect(toX(s) - 3, lane.top + 16, s === this.logic.finish ? 10 : 6, lane.h - 32)
       }
       draw.roundRect(g, 46, lane.top + 22, 230, 56, 28, t.color, '#fff', 4)
-      draw.text(g, `${t.name} ${this.logic.position.get(t.id)}/${FINISH}`, 161, lane.top + 50, 28, '#fff')
+      draw.text(g, `${t.name} ${this.logic.position.get(t.id)}/${this.logic.finish}`, 161, lane.top + 50, 28, '#fff')
 
       // 隊員擠成一團一起跑
       const x = toX(this.shown.get(t.id) ?? 0)
@@ -271,7 +271,7 @@ export default defineGame({
   instructions: [
     '自動分成兩隊賽跑，看主畫面的起跑燈',
     `綠燈亮後 ${WINDOW_MS / 1000} 秒內全隊每個人都按到，隊伍才衝刺一段；黃燈是假動作！`,
-    `綠燈前按＝偷跑，全隊退一步。先跑完 ${FINISH} 段的隊伍獲勝`,
+    `綠燈前按＝偷跑，全隊退一步。先跑完 6（預設） 段的隊伍獲勝`,
   ],
   controller: { type: 'single-button', label: '起跑！' },
   scoring: { unit: '分' },

@@ -29,10 +29,10 @@ export interface Hit {
   points: number
 }
 
-export function makeShots(random: () => number): Shot[] {
+export function makeShots(random: () => number, count = SHOTS): Shot[] {
   const out: Shot[] = []
   let t = LEAD
-  for (let i = 0; i < SHOTS; i++) {
+  for (let i = 0; i < count; i++) {
     const rise = MIN_RISE + (MAX_RISE - MIN_RISE) * random()
     const height = 0.55 + 0.37 * random()
     out.push({ launch: t, rise, apex: t + rise, end: t + 2 * rise, height })

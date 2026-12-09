@@ -56,7 +56,7 @@ class Firework implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const shots = makeShots(this.ctx.random)
+    const shots = makeShots(this.ctx.random, this.ctx.options?.shots ?? SHOTS)
     this.logic = new FireworkLogic(
       this.ctx.players.map((p) => p.id),
       shots,
@@ -232,10 +232,10 @@ class Firework implements MiniGame {
     } else if (this.started) {
       // 檢查下一發是否發射升空
       const next = this.launched + 1
-      if (next < SHOTS && now >= this.logic.shots[next].launch) {
+      if (next < this.logic.shots.length && now >= this.logic.shots[next].launch) {
         this.launched = next
         this.ctx.audio.whoosh()
-        this.ctx.sendToPlayers({ prompt: `🎆 第 ${next + 1} / ${SHOTS} 發升空！最高點按下` })
+        this.ctx.sendToPlayers({ prompt: `🎆 第 ${next + 1} / ${this.logic.shots.length} 發升空！最高點按下` })
         // 所有發射筒點火閃光與噴火星
         this.sceneRefs.launchers.forEach((rig) => {
           rig.muzzleFlashAge = 0
@@ -269,7 +269,7 @@ class Firework implements MiniGame {
       if (!rig || !row) return
 
       // 若前幾發剛落地且沒按，給選手短暫失落動畫
-      for (let k = 0; k < SHOTS; k++) {
+      for (let k = 0; k < this.logic.shots.length; k++) {
         const s = this.logic.shots[k]
         const key = `${p.id}:${k}`
         if (!row[k] && now > s.end && !this.missNotified.has(key)) {
@@ -421,10 +421,10 @@ class Firework implements MiniGame {
     const cur = this.logic.shotAt(this.now)
     const statusText =
       cur >= 0
-        ? `🎆 第 ${cur + 1} / ${SHOTS} 發升空中！`
-        : this.launched + 1 >= SHOTS
+        ? `🎆 第 ${cur + 1} / ${this.logic.shots.length} 發升空中！`
+        : this.launched + 1 >= this.logic.shots.length
           ? '✨ 煙火施放完畢'
-          : `⏳ 準備第 ${this.launched + 2} / ${SHOTS} 發`
+          : `⏳ 準備第 ${this.launched + 2} / ${this.logic.shots.length} 發`
     draw.roundRect(g, 36, 92, 370, 56, 28, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
     draw.text(g, statusText, 221, 121, 25, '#fde047')
 
@@ -432,7 +432,7 @@ class Firework implements MiniGame {
     const pillW = 248
     const pillX = width - pillW - 36
     draw.roundRect(g, pillX, 92, pillW, 56, 28, 'rgba(15, 23, 42, 0.78)', 'rgba(255,255,255,0.28)', 2.5)
-    for (let k = 0; k < SHOTS; k++) {
+    for (let k = 0; k < this.logic.shots.length; k++) {
       const cx = pillX + 38 + k * 43
       const cy = 120
       const active = k === cur
@@ -485,7 +485,7 @@ export default defineGame({
   gameId: '030-firework',
   thumbnail: '🎆',
   instructions: [
-    `共 ${SHOTS} 發煙火，每發高度和速度都不同`,
+    `共 ${SHOTS}（預設） 發煙火，每發高度和速度都不同`,
     '煙火升到最高點的瞬間按下引爆，每發只能按一次',
     '越接近最高點分數越高（滿分 100，差 0.5 秒以上 0 分），比 5 發總分',
   ],

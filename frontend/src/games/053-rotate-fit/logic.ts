@@ -51,10 +51,11 @@ export class RotateLogic {
     readonly ids: string[],
     random: () => number,
     readonly duration: number,
+    readonly questionCount = QUESTIONS,
   ) {
-    this.puzzles = Array.from({ length: QUESTIONS }, () => makeRotations(random))
+    this.puzzles = Array.from({ length: this.questionCount }, () => makeRotations(random))
     this.connected = new Set(ids)
-    this.finishes = Array.from({ length: QUESTIONS }, () => [])
+    this.finishes = Array.from({ length: this.questionCount }, () => [])
     this.resetBoards()
   }
 
@@ -110,7 +111,7 @@ export class RotateLogic {
       return null
     }
     if (gameTime - this.phaseStart >= REVEAL_TIME) {
-      if (this.q >= QUESTIONS - 1) {
+      if (this.q >= this.questionCount - 1) {
         this.phase = 'over'
         return 'over'
       }
@@ -130,7 +131,7 @@ export class RotateLogic {
 
   total(id: string) {
     let sum = 0
-    for (let q = 0; q < QUESTIONS; q++) {
+    for (let q = 0; q < this.questionCount; q++) {
       const r = this.rank(id, q)
       if (r !== null) sum += POINTS[Math.min(r, POINTS.length) - 1]
     }
@@ -149,7 +150,7 @@ export class RotateLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.ids.forEach((id) => (out[id] = `完成 ${this.solvedCount(id)} / ${QUESTIONS} 題`))
+    this.ids.forEach((id) => (out[id] = `完成 ${this.solvedCount(id)} / ${this.questionCount} 題`))
     return out
   }
 }

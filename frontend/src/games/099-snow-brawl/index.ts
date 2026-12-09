@@ -1,5 +1,5 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { ARENA, BALL_LIFE, SnowBrawlLogic, type BrawlEvent } from './logic'
+import { CH_HP, ARENA, BALL_LIFE, SnowBrawlLogic, type BrawlEvent } from './logic'
 import { SnowScene } from './scene3d'
 
 interface Puff {
@@ -28,6 +28,7 @@ class SnowBrawl implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.challengerHealth ?? CH_HP,
     )
     this.scene=new SnowScene(this.ctx)
     this.c = this.ctx.createCanvas()

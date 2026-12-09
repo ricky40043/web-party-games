@@ -61,6 +61,8 @@ class PriceGuess implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      undefined,
+      this.ctx.options?.questionCount ?? QUESTIONS,
     )
 
     // 1. 建立 Three.js Low Poly 3D 電視購物攝影棚引擎
@@ -129,7 +131,7 @@ class PriceGuess implements MiniGame {
 
   private roundPrompt() {
     const L = this.logic
-    return `第 ${L.round + 1} / ${QUESTIONS} 題：${L.item.emoji} ${L.item.name} 多少錢？左右拖曳選價格（最右 ${formatPrice(L.max)}），放開就鎖定`
+    return `第 ${L.round + 1} / ${this.logic.questionCount} 題：${L.item.emoji} ${L.item.name} 多少錢？左右拖曳選價格（最右 ${formatPrice(L.max)}），放開就鎖定`
   }
 
   start() {
@@ -383,7 +385,7 @@ class PriceGuess implements MiniGame {
       started: this.started,
       phase: L.phase,
       round: L.round,
-      totalRounds: QUESTIONS,
+      totalRounds: this.logic.questionCount,
       item: L.item,
       maxPrice: L.max,
       timeLeft,
@@ -437,11 +439,11 @@ class PriceGuess implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
     // 左上題號膠囊（下移避開主持人左上角固定徽章）
-    const num = Math.min(this.logic.round + 1, QUESTIONS)
+    const num = Math.min(this.logic.round + 1, this.logic.questionCount)
     draw.roundRect(g, 36, 86, 250, 48, 24, 'rgba(15, 23, 42, 0.8)', '#facc15', 3)
     draw.text(
       g,
-      !this.started ? '🏷️ 準備中…' : `🏷️ 第 ${num} / ${QUESTIONS} 題`,
+      !this.started ? '🏷️ 準備中…' : `🏷️ 第 ${num} / ${this.logic.questionCount} 題`,
       161,
       111,
       24,
@@ -498,7 +500,7 @@ export default defineGame({
   instructions: [
     '大螢幕出現一樣生活用品，猜猜它在台灣大概賣多少錢',
     '手機整個觸控板就是滑桿：手指按著左右拖曳選價格（越右越貴），放開就鎖定',
-    `誤差越小分數越高，最接近的人再 +${CLOSEST_BONUS}；共 ${QUESTIONS} 題，每題 ${QUESTION_TIME} 秒`,
+    `誤差越小分數越高，最接近的人再 +${CLOSEST_BONUS}；共 ${QUESTIONS}（預設） 題，每題 ${QUESTION_TIME} 秒`,
   ],
   controller: { type: 'touchpad', mode: 'free' },
   scoring: { unit: '分' },

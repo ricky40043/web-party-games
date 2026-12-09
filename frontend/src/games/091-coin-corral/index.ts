@@ -1,5 +1,5 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { BIG_VALUE, CoinCorralLogic, FIELD, PENS, type Coin } from './logic'
+import { START_COINS, BIG_VALUE, CoinCorralLogic, FIELD, PENS, type Coin } from './logic'
 import { CoinScene } from './scene3d'
 
 interface FloatFx {
@@ -31,6 +31,7 @@ class CoinCorral implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.startCoins ?? START_COINS,
     )
     this.scene = new CoinScene(this.ctx, this.logic)
     this.c = this.ctx.createCanvas()

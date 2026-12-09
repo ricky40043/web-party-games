@@ -47,7 +47,7 @@ class FlashCount implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.logic = new FlashCountLogic(this.ctx.players.map((p) => p.id))
+    this.logic = new FlashCountLogic(this.ctx.players.map((p) => p.id), this.ctx.options?.questionCount ?? QUESTIONS)
 
     // 1. 建立 Three.js 魔法馬戲團夜空派對引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -357,7 +357,7 @@ class FlashCount implements MiniGame {
     // 左上題號補充膠囊（y = 92 >= 86，絕不與主持人工具列重疊）
     const num = Math.max(0, this.logic.index) + 1
     draw.roundRect(g, 36, 92, 236, 54, 27, 'rgba(15, 23, 42, 0.82)', '#facc15', 3.5)
-    draw.text(g, `🎪 第 ${num} / ${QUESTIONS} 題`, 154, 120, 26, '#fde047')
+    draw.text(g, `🎪 第 ${num} / ${this.logic.questionCount} 題`, 154, 120, 26, '#fde047')
 
     // 右上階段提示膠囊（y = 92 >= 86）
     const stageBadge =

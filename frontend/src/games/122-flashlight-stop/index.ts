@@ -6,7 +6,7 @@ class Game extends ExpansionRound{
  private logic!:LightLogic
  private rigs=new Map<string,{monster:THREE.Group;light:THREE.Mesh;beam:THREE.Mesh;head:THREE.Mesh;lane:number}>()
  constructor(ctx:GameContext){super(ctx,'極限照光挑戰','等怪獸接近再照光｜太晚就撞到')}
- protected setup(){this.logic=new LightLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
+ protected setup(){this.logic=new LightLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.options?.rounds)
   const n=this.ctx.players.length,w=n*3.1
   box(this.field,w+1,.3,25,0x283445,0,-.16,-3)
   for(let i=0;i<n;i++){const x=(i-(n-1)/2)*3.1;for(let k=0;k<6;k++)box(this.field,1.45,.025,.07,0x72839a,x,.012,-11+k*3);box(this.field,2.65,.035,.12,0xffce73,x,.02,6.2)}
@@ -30,6 +30,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.states[p.id].points+' 分']))}
  protected isOver(){return this.logic.done||super.isOver()}
  protected reconnect(){this.sync()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(3,this.logic.round+1)+' / 3 輪',960,126,32,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+' / '+this.logic.rounds+' 輪',960,126,32,'#fef08a')}
 }
 export default defineGame({gameId:'122-flashlight-stop',thumbnail:'🔦',instructions:['每人的機械怪獸會從遠處以不同速度接近。','越靠近才按照光得分越高，但太晚被撞到就零分；每輪只能按一次。','共三輪，累計分數最高者勝。'],controller:{type:'single-button',label:'照光！'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

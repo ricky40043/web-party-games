@@ -263,6 +263,7 @@ export class KartDashLogic {
     playerIds: string[],
     public readonly duration = 60,
     public readonly random: () => number = Math.random,
+    readonly lapCount = TOTAL_LAPS,
   ) {
     this.order = [...playerIds]
     this.boostPads = createBoostPads()
@@ -473,7 +474,7 @@ export class KartDashLogic {
         k.checkpoint = 0
         events.laps.push({ playerId: k.id, lap: k.laps })
 
-        if (k.laps >= TOTAL_LAPS) {
+        if (k.laps >= this.lapCount) {
           k.finishedAt = now
           this.finishCount += 1
           k.finishRank = this.finishCount
@@ -588,9 +589,9 @@ export class KartDashLogic {
     for (const id of this.order) {
       const k = this.karts.get(id)!
       if (k.finishedAt !== null) {
-        out[id] = `🏁 ${TOTAL_LAPS} 圈（${k.finishedAt.toFixed(1)}s）`
+        out[id] = `🏁 ${this.lapCount} 圈（${k.finishedAt.toFixed(1)}s）`
       } else {
-        out[id] = `第 ${k.laps}/${TOTAL_LAPS} 圈（${Math.round(k.lapProgress * 100)}%）`
+        out[id] = `第 ${k.laps}/${this.lapCount} 圈（${Math.round(k.lapProgress * 100)}%）`
       }
     }
     return out

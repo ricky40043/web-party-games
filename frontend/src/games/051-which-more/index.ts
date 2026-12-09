@@ -72,7 +72,7 @@ return {kind:'scatter',title:'哪邊比較多？',sides:[q.left,q.right].map(s=>
   initialize() {
     this.logic = new WhichMoreLogic(
       this.ctx.players.map((p) => p.id),
-      makeQuestions(this.ctx.random),
+      makeQuestions(this.ctx.random, this.ctx.options?.questions ?? QUESTIONS),
     )
 
     // 1. 建立 Three.js 3D 引擎（夜空綜藝棚色調）
@@ -415,7 +415,7 @@ return {kind:'scatter',title:'哪邊比較多？',sides:[q.left,q.right].map(s=>
 
     // 頂部題號膠囊
     draw.roundRect(g, 34, 16, 220, 52, 26, 'rgba(15,23,42,0.85)', '#facc15', 3)
-    draw.text(g, `第 ${Math.max(0, this.logic.index) + 1} / ${QUESTIONS} 題`, 144, 43, 28, '#fde047')
+    draw.text(g, `第 ${Math.max(0, this.logic.index) + 1} / ${this.logic.questions.length} 題`, 144, 43, 28, '#fde047')
 
     // 右上作答進度膠囊
     const answered = this.logic.answers.size

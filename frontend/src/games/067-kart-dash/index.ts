@@ -64,6 +64,7 @@ class KartDashGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.lapCount ?? TOTAL_LAPS,
     )
 
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -234,7 +235,7 @@ class KartDashGame implements MiniGame {
     this.ctx.audio.startBgm(146)
     this.ctx.sendToPlayers({
       prompt: '方向鍵／搖桿操控！左右轉向・上加速・下煞車過彎，衝刺 3 圈！',
-      score: `第 1/${TOTAL_LAPS} 圈`,
+      score: `第 1/${this.logic.lapCount} 圈`,
       locked: false,
     })
   }
@@ -336,24 +337,24 @@ class KartDashGame implements MiniGame {
       this.particles.spawnSparks(toWorldX(k.x), 0.6, toWorldZ(k.y), 0xffd23f, 10)
       this.sendThrottled(bs.playerId, {
         prompt: '⚡ 踩中加速帶！全速衝刺！',
-        score: `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`,
+        score: `第 ${Math.min(k.laps + 1, this.logic.lapCount)}/${this.logic.lapCount} 圈`,
       })
     }
 
     for (const lp of ev.laps) {
-      if (lp.lap < TOTAL_LAPS) {
+      if (lp.lap < this.logic.lapCount) {
         this.ctx.audio.beep(880 + lp.lap * 140, 0.16, 'triangle', 0.22)
         const rp = this.ctx.player(lp.playerId)
         const k = this.logic.karts.get(lp.playerId)!
         this.popups.push({
           world: this.worldOf(k, 4.2),
-          text: lp.lap === TOTAL_LAPS - 1 ? `🔥 ${rp?.name ?? ''} 最後一圈！` : `🏁 ${rp?.name ?? ''} 完成第 ${lp.lap} 圈`,
-          color: lp.lap === TOTAL_LAPS - 1 ? '#ff9f1c' : '#7ef9ff',
+          text: lp.lap === this.logic.lapCount - 1 ? `🔥 ${rp?.name ?? ''} 最後一圈！` : `🏁 ${rp?.name ?? ''} 完成第 ${lp.lap} 圈`,
+          color: lp.lap === this.logic.lapCount - 1 ? '#ff9f1c' : '#7ef9ff',
           at: now,
         })
         this.sendThrottled(lp.playerId, {
-          prompt: lp.lap === TOTAL_LAPS - 1 ? '🔥 最後一圈！全力衝線！' : `👍 完成第 ${lp.lap} 圈！繼續衝！`,
-          score: `第 ${lp.lap + 1}/${TOTAL_LAPS} 圈`,
+          prompt: lp.lap === this.logic.lapCount - 1 ? '🔥 最後一圈！全力衝線！' : `👍 完成第 ${lp.lap} 圈！繼續衝！`,
+          score: `第 ${lp.lap + 1}/${this.logic.lapCount} 圈`,
         })
       }
     }
@@ -373,7 +374,7 @@ class KartDashGame implements MiniGame {
       this.sendImmediate(fn.playerId, {
         locked: true,
         prompt: `${medal} 完賽！第 ${fn.rank} 名（${fn.time.toFixed(1)} 秒）`,
-        score: `🏁 3/${TOTAL_LAPS} 圈完成`,
+        score: `🏁 ${this.logic.lapCount}/${this.logic.lapCount} 圈完成`,
       })
     }
 
@@ -397,7 +398,7 @@ class KartDashGame implements MiniGame {
       const statusKey = k.wrongWay ? 'wrong' : k.onGrass ? 'grass' : `lap-${k.laps}`
       if (statusKey !== this.lastStatus.get(rp.id)) {
         this.lastStatus.set(rp.id, statusKey)
-        const score = `第 ${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} 圈`
+        const score = `第 ${Math.min(k.laps + 1, this.logic.lapCount)}/${this.logic.lapCount} 圈`
         if (k.wrongWay) {
           this.sendThrottled(rp.id, { prompt: '↩️ 逆向了！快轉回順時針方向！', score })
         } else if (k.onGrass) {
@@ -434,7 +435,7 @@ class KartDashGame implements MiniGame {
       } else if (k.wrongWay) {
         paintTag(rig.tag, '↩️ 逆向', '#ffffff', 'rgba(220, 38, 38, 0.92)')
       } else {
-        paintTag(rig.tag, `L${k.laps + 1}/${TOTAL_LAPS}`, '#ffffff', 'rgba(15, 24, 38, 0.76)')
+        paintTag(rig.tag, `L${k.laps + 1}/${this.logic.lapCount}`, '#ffffff', 'rgba(15, 24, 38, 0.76)')
       }
       rig.tag.sprite.material.opacity = k.wrongWay && k.finishedAt === null ? 0.65 + 0.35 * Math.sin(this.now * 14) : 1
 
@@ -511,7 +512,7 @@ class KartDashGame implements MiniGame {
       stat:
         k.finishedAt !== null
           ? `🏁${k.finishedAt.toFixed(1)}s`
-          : `L${Math.min(k.laps + 1, TOTAL_LAPS)}/${TOTAL_LAPS} ${Math.round(k.lapProgress * 100)}%`,
+          : `L${Math.min(k.laps + 1, this.logic.lapCount)}/${this.logic.lapCount} ${Math.round(k.lapProgress * 100)}%`,
     }))
   }
 
@@ -522,7 +523,7 @@ class KartDashGame implements MiniGame {
     if (!g) return
     g.fillStyle = '#12341a'
     g.fillRect(0, 0, 640, 220)
-    draw.text(g, `🏎️ 小車衝刺・${TOTAL_LAPS} 圈競速`, 320, 40, 38, '#ffe066')
+    draw.text(g, `🏎️ 小車衝刺・${this.logic.lapCount} 圈競速`, 320, 40, 38, '#ffe066')
     const medals = ['🥇', '🥈', '🥉']
     this.rankedKarts()
       .slice(0, 3)
@@ -532,7 +533,7 @@ class KartDashGame implements MiniGame {
         const rx = 115 + idx * 205
         draw.roundRect(g, rx - 95, 82, 190, 120, 18, 'rgba(0,0,0,0.3)', rp.hex, 4)
         draw.text(g, `${medals[idx]} ${rp.name.slice(0, 4)}`, rx, 118, 30, '#ffffff')
-        const sub = k.finishedAt !== null ? `${k.finishedAt.toFixed(1)}s` : `L${Math.min(k.laps + 1, TOTAL_LAPS)} ${Math.round(k.lapProgress * 100)}%`
+        const sub = k.finishedAt !== null ? `${k.finishedAt.toFixed(1)}s` : `L${Math.min(k.laps + 1, this.logic.lapCount)} ${Math.round(k.lapProgress * 100)}%`
         draw.text(g, sub, rx, 168, 30, k.finishedAt !== null ? '#ffd23f' : '#d8f5e0')
       })
     tex.needsUpdate = true
@@ -576,7 +577,7 @@ class KartDashGame implements MiniGame {
     if (!this.started) {
       draw.roundRect(g, 530, 380, 860, 125, 32, 'rgba(18, 28, 42, 0.86)', '#ffd23f', 4)
       draw.text(g, '🏎️ 方向鍵／搖桿操控・上加速・下煞車過彎！', 960, 423, 36, '#ffffff')
-      draw.text(g, `搶佔金色加速帶，最快跑完 ${TOTAL_LAPS} 圈奪冠！`, 960, 469, 26, '#ffd23f')
+      draw.text(g, `搶佔金色加速帶，最快跑完 ${this.logic.lapCount} 圈奪冠！`, 960, 469, 26, '#ffd23f')
     }
 
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)

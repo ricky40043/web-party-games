@@ -151,12 +151,12 @@ export class RescueOpLogic {
   private pendingKinds: ItemKind[] = []
   private rng: () => number
 
-  constructor(playerIds: string[], duration = 120, rng: () => number = Math.random) {
+  constructor(playerIds: string[], duration = 120, rng: () => number = Math.random, goalPerPlayer = GOAL_PER_PLAYER) {
     this.duration = duration
     this.rng = rng
 
     const n = Math.max(1, playerIds.length)
-    this.teamGoal = n * GOAL_PER_PLAYER
+    this.teamGoal = n * goalPerPlayer
 
     const spawns = physics.spawnRing(playerIds.length, HIGHLAND_CENTER.x, HIGHLAND_CENTER.y + 90, Math.min(100, 55 + n * 6))
     this.players = playerIds.map((id, i) => ({

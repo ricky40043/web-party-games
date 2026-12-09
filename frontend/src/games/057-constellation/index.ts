@@ -81,6 +81,8 @@ return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
+      undefined,
+      this.ctx.options?.questionCount ?? QUESTIONS,
     )
 
     // 1. 建立深藍星空 3D 引擎
@@ -160,7 +162,7 @@ return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.
   private roundPrompt() {
     const L = this.logic
     const pz = L.puzzle
-    return `第 ${L.round + 1} / ${QUESTIONS} 題：找出「${pz.shape.name}」，依 1→${pz.order.length} 的順序點星星（觸控板 = 大螢幕上你的星空）`
+    return `第 ${L.round + 1} / ${this.logic.questionCount} 題：找出「${pz.shape.name}」，依 1→${pz.order.length} 的順序點星星（觸控板 = 大螢幕上你的星空）`
   }
 
   start() {
@@ -576,7 +578,7 @@ return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
     const pz = L.puzzle
     draw.roundRect(g, 28, 22, 260, 52, 26, 'rgba(15, 23, 42, 0.78)', 'rgba(250, 204, 21, 0.65)', 2.5)
-    draw.text(g, `第 ${Math.min(L.round + 1, QUESTIONS)} / ${QUESTIONS} 題`, 158, 49, 28, '#fde047')
+    draw.text(g, `第 ${Math.min(L.round + 1, this.logic.questionCount)} / ${this.logic.questionCount} 題`, 158, 49, 28, '#fde047')
 
     const left =
       L.phase === 'playing'
@@ -688,7 +690,7 @@ export default defineGame({
   instructions: [
     '手機的觸控板就是大螢幕上中央的 3D 星座星盤，手指放上去可以看到自己的星光游標',
     '找出左邊的目標星座，從綠色 1 號開始依序點星星；點對連出立體星光束，點錯這題重來',
-    `共 ${QUESTIONS} 題，越早連完分數越高（${FINISH_POINTS.slice(0, 3).join('／')}…）`,
+    `共 ${QUESTIONS}（預設） 題，越早連完分數越高（${FINISH_POINTS.slice(0, 3).join('／')}…）`,
   ],
   controller: { type: 'touchpad', mode: 'free' },
   scoring: { unit: '分' },

@@ -114,7 +114,7 @@ class MathSprint implements MiniGame {
 
   initialize() {
     this.logic = new MathSprintLogic(this.ctx.players.map((p) => p.id))
-    this.round = makeRound(this.ctx.random)
+    this.round = makeRound(this.ctx.random, this.ctx.options?.questions ?? QUESTIONS)
 
     // 1. 建立 Three.js 3D 綜藝攝影棚引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -313,7 +313,7 @@ class MathSprint implements MiniGame {
     this.ctx.players.forEach((p) => {
       const pts = this.logic.totals.get(p.id) ?? 0
       const ok = this.logic.correct.get(p.id) ?? 0
-      shortStats[p.id] = `${pts}分 (${ok}/${QUESTIONS})`
+      shortStats[p.id] = `${pts}分 (${ok}/${this.round.length})`
     })
     this.finalRanks = three.rankByScores(this.ctx.players, this.logic.scores(), shortStats)
     this.podium.placeCharacters(this.finalRanks, this.stage.chars, this.particles)
@@ -428,15 +428,15 @@ class MathSprint implements MiniGame {
       draw.roundRect(g, 160, 150, 960, 420, 44, 'rgba(15,23,42,0.72)', '#facc15', 6)
       draw.text(g, '➗ 算術衝刺 ✖️', W / 2, 285, 86, '#fde047', 'center', 900)
       draw.text(g, 'MATH SPRINT SHOW', W / 2, 370, 36, '#93c5fd', 'center', 800)
-      draw.text(g, `共 ${QUESTIONS} 題・越快答對分數越高！`, W / 2, 465, 40, '#ffffff', 'center', 700)
+      draw.text(g, `共 ${this.round.length} 題・越快答對分數越高！`, W / 2, 465, 40, '#ffffff', 'center', 700)
       this.stage.screenTex.needsUpdate = true
       return
     }
 
     // 頂部題號與難度標籤
-    const num = Math.min(QUESTIONS, Math.max(0, this.logic.index) + 1)
+    const num = Math.min(this.round.length, Math.max(0, this.logic.index) + 1)
     draw.roundRect(g, 36, 26, 270, 56, 28, 'rgba(15,23,42,0.68)', 'rgba(255,255,255,0.28)', 3)
-    draw.text(g, `第 ${num} / ${QUESTIONS} 題`, 171, 55, 32, '#ffffff', 'center', 900)
+    draw.text(g, `第 ${num} / ${this.round.length} 題`, 171, 55, 32, '#ffffff', 'center', 900)
 
     draw.roundRect(g, W - 316, 26, 280, 56, 28, 'rgba(255,255,255,0.92)', '#f43f5e', 3)
     draw.text(g, `🔥 ${q.level}`, W - 176, 55, 30, '#be123c', 'center', 900)
@@ -590,7 +590,7 @@ export default defineGame({
   instructions: [
     '大螢幕連續出心算題：加減、九九乘法、混合運算，越來越難！',
     '在手機 4 個選項中選出答案，每題 6 秒',
-    `答對越快分數越高（100～40 分），答錯 0 分；共 ${QUESTIONS} 題`,
+    `答對越快分數越高（100～40 分），答錯 0 分；共 ${QUESTIONS}（預設） 題`,
   ],
   controller: { type: 'multi-button', buttons: [], columns: 2 },
   scoring: { unit: '分' },

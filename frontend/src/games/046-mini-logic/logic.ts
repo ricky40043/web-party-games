@@ -118,7 +118,7 @@ export class MiniLogicLogic {
   open = false
   startMs = 0
 
-  constructor(readonly ids: string[]) {
+  constructor(readonly ids: string[], readonly questionCount = QUESTIONS) {
     ids.forEach((id) => {
       this.totals.set(id, 0)
       this.correct.set(id, 0)
@@ -163,7 +163,7 @@ export class MiniLogicLogic {
   }
 
   get finished() {
-    return this.index >= QUESTIONS - 1 && !this.open
+    return this.index >= this.questionCount - 1 && !this.open
   }
 
   scores(): Record<string, number> {
@@ -174,7 +174,7 @@ export class MiniLogicLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.totals.forEach((v, id) => (out[id] = `${v} 分・答對 ${this.correct.get(id) ?? 0} / ${QUESTIONS} 題`))
+    this.totals.forEach((v, id) => (out[id] = `${v} 分・答對 ${this.correct.get(id) ?? 0} / ${this.questionCount} 題`))
     return out
   }
 }

@@ -71,6 +71,7 @@ export class CraneBlameLogic {
     readonly ids: string[],
     readonly duration: number,
     random: () => number,
+    readonly hitsPerRunner: number = HIT_TARGET,
   ) {
     this.segments = planSegments(ids, duration, random)
     this.ledger = new Ledger(ids)
@@ -165,7 +166,7 @@ export class CraneBlameLogic {
       role: 'hunter',
       count: hits,
       seconds: 0,
-      score: hunterScore(hits, this.runners.size * HIT_TARGET),
+      score: hunterScore(hits, this.runners.size * this.hitsPerRunner),
     })
   }
 

@@ -12,7 +12,7 @@ class Game extends ExpansionRound{
  private wakeAt=-Infinity
  constructor(ctx:GameContext){super(ctx,'別吵醒睡熊','輪到你才輕揮｜吵醒睡熊分數歸零')}
  protected setup(){
-  this.logic=new SleepLogic(this.ctx.players.map(p=>p.id),this.ctx.random)
+  this.logic=new SleepLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.options?.turnSeconds)
   cylinder(this.field,10,.45,0x527b47,0,-.28,0)
   cylinder(this.field,4.4,.2,0xe2bd83,0,.02,0)
   for(let k=0;k<12;k++){const a=k*Math.PI/6;const flower=ball(this.field,.18,k%2?0xf9a8d4:0xfde68a,8.1*Math.cos(a),.16,8.1*Math.sin(a));flower.scale.y=.5}

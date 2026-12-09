@@ -16,7 +16,7 @@ export function photoScores(ps:Model[],camera:number){
 export class PhotoLogic{
  readonly players:Record<string,Model>;readonly stick=new StickState()
  round=0;startedAt=0;camera=0;phase:'move'|'photo'|'over'='move';lastCamera=-1
- constructor(readonly ids:string[],private random:()=>number){
+ constructor(readonly ids:string[],private random:()=>number, readonly roundCount = ROUNDS){
   const sp=spawnRing(ids.length,0,0,3)
   this.players=Object.fromEntries(ids.map((id,i)=>[id,{id,...sp[i],vx:0,vy:0,r:.48,score:0,photo:0,dirX:0,dirY:-1,lastPunch:-Infinity,hitAt:-Infinity}]))
   this.next(0)
@@ -32,7 +32,7 @@ export class PhotoLogic{
  }
  step(dt:number,now:number){
   if(this.phase==='over')return false
-  if(this.phase==='photo'){if(now-this.startedAt>=ROUND_SEC){if(this.round>=ROUNDS)this.phase='over';else this.next(now);return true}return false}
+  if(this.phase==='photo'){if(now-this.startedAt>=ROUND_SEC){if(this.round>=this.roundCount)this.phase='over';else this.next(now);return true}return false}
   const ps=Object.values(this.players)
   for(const p of ps){const s=this.stick.get(p.id);if(Math.hypot(s.x,s.y)>.1){const d=Math.hypot(s.x,s.y);p.dirX=s.x/d;p.dirY=-s.y/d}steer(p,s.x,s.y,dt,25,Math.max(5.8,Math.hypot(p.vx,p.vy)*Math.exp(-4*dt)),4);integrate(p,dt)}
   collideAll(ps,.45)

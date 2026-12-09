@@ -12,7 +12,7 @@ export class BalloonTeamLogic{
  readonly teamOf:Record<string,string>
  winner:string|null=null
  ended=false
- constructor(readonly groups:Team[],readonly duration=30){
+ constructor(readonly groups:Team[],readonly duration=30,readonly target=TARGET){
   this.teamOf=Object.fromEntries(groups.flatMap(t=>t.members.map(id=>[id,t.id])))
   this.pumps=Object.fromEntries(Object.keys(this.teamOf).map(id=>[id,{heldAt:null,lastRelease:-Infinity,contribution:0,pumps:0,lastAir:0}]))
   this.pressure=Object.fromEntries(groups.map(t=>[t.id,0]))
@@ -25,9 +25,9 @@ export class BalloonTeamLogic{
   if(this.ended||now>=this.duration||held<MIN_STROKE)return 0
   const team=this.teamOf[id],n=this.groups.find(t=>t.id===team)!.members.length
   // Equal average pumping skill produces equal team pressure, even 1 vs 2 or 3 vs 4.
-  const air=Math.min(TARGET-this.pressure[team],AIR_PER_STROKE*fill/n)
+  const air=Math.min(this.target-this.pressure[team],AIR_PER_STROKE*fill/n)
   this.pressure[team]+=air;p.contribution+=air;p.lastAir=air;p.pumps++
-  if(this.pressure[team]>=TARGET-1e-8){this.pressure[team]=TARGET;this.winner=team;this.ended=true}
+  if(this.pressure[team]>=this.target-1e-8){this.pressure[team]=this.target;this.winner=team;this.ended=true}
   return air
  }
  disconnect(id:string){const p=this.pumps[id];if(p)p.heldAt=null}
@@ -42,7 +42,7 @@ export class BalloonTeamLogic{
    if(this.winner!==team.id){for(const id of team.members)out[id]=0;continue}
    // Integer team total prevents floating-point team rank discrepancies; contribution remains visible.
    let remaining=120
-   team.members.forEach((id,i)=>{const s=i===n-1?remaining:Math.min(remaining,Math.round(120*this.pumps[id].contribution/TARGET));out[id]=s;remaining-=s})
+   team.members.forEach((id,i)=>{const s=i===n-1?remaining:Math.min(remaining,Math.round(120*this.pumps[id].contribution/this.target));out[id]=s;remaining-=s})
   }
   return out
  }

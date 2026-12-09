@@ -158,6 +158,7 @@ export class CoinCorralLogic {
     readonly ids: string[],
     readonly duration: number,
     private random: () => number,
+    readonly startCoins: number = START_COINS,
   ) {
     this.teams = teamsSdk.makeTeams(ids, 2, random)
     this.teams.forEach((t, ti) => {
@@ -173,7 +174,7 @@ export class CoinCorralLogic {
         })
       })
     })
-    for (let i = 0; i < START_COINS; i++) {
+    for (let i = 0; i < this.startCoins; i++) {
       const x = 760 + this.random() * 400
       const y = FIELD.top + 80 + this.random() * (FIELD.bottom - FIELD.top - 160)
       this.addCoin(x, y, (this.random() - 0.5) * 160, (this.random() - 0.5) * 160, 0)

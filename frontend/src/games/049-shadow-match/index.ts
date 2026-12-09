@@ -196,7 +196,7 @@ return {kind:'figures',title:'找出和黑色剪影相符的圖案',figures:[{la
   initialize() {
     this.logic = new ShadowMatchLogic(
       this.ctx.players.map((p) => p.id),
-      makeQuestions(this.ctx.random),
+      makeQuestions(this.ctx.random, this.ctx.options?.questions ?? QUESTIONS),
     )
 
     // 1. 建立 Three.js 3D 攝影棚引擎（深紫綜藝聚光燈夜色）
@@ -541,7 +541,7 @@ return {kind:'figures',title:'找出和黑色剪影相符的圖案',figures:[{la
 
     // 頂部左側題號膠囊
     draw.roundRect(g, 32, 22, 230, 54, 27, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
-    draw.text(g, `第 ${this.logic.index + 1} / ${QUESTIONS} 題`, 147, 50, 28, '#fde047')
+    draw.text(g, `第 ${this.logic.index + 1} / ${this.logic.questions.length} 題`, 147, 50, 28, '#fde047')
 
     // 上半部：純白高對比聚光燈剪影框
     const silBoxX = 430
@@ -652,7 +652,7 @@ return {kind:'figures',title:'找出和黑色剪影相符的圖案',figures:[{la
     // 左上角題號浮空膠囊
     const qNum = Math.max(0, this.logic.index) + 1
     draw.roundRect(g, 48, 22, 240, 52, 26, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
-    draw.text(g, `👤 第 ${qNum} / ${QUESTIONS} 題`, 168, 49, 26, '#fde047')
+    draw.text(g, `👤 第 ${qNum} / ${this.logic.questions.length} 題`, 168, 49, 26, '#fde047')
 
     // 底部緊湊即時排名膠囊條（2～8 人不重疊、不擋中央 3D 舞台）
     three.drawHudRankBar(g, this.ctx.players, this.buildRankItems(), width, height)

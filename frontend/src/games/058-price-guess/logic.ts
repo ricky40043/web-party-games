@@ -122,9 +122,10 @@ export class PriceGuessLogic {
     random: () => number,
     readonly duration: number,
     items?: Item[],
+    readonly questionCount = QUESTIONS,
   ) {
     this.ids = ids
-    this.items = items ?? shuffle(ITEMS, random).slice(0, QUESTIONS)
+    this.items = items ?? shuffle(ITEMS, random).slice(0, this.questionCount)
     ids.forEach((id) => {
       this.connected.add(id)
       this.totals.set(id, 0)

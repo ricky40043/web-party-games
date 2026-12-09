@@ -62,7 +62,7 @@ return {kind:'grid',title:questionText(q),rows:q.clues.length,cols:3,cells:q.clu
   initialize() {
     this.logic = new ScaleGuessLogic(
       this.ctx.players.map((p) => p.id),
-      makeQuestions(this.ctx.random),
+      makeQuestions(this.ctx.random, this.ctx.options?.questions ?? QUESTIONS),
     )
 
     // 1. 建立 Three.js 3D 引擎（實驗室深藍科技綜藝配色）
@@ -336,7 +336,7 @@ return {kind:'grid',title:questionText(q),rows:q.clues.length,cols:3,cells:q.clu
       phase: this.phase,
       question: q,
       questionIndex: this.logic.index,
-      totalQuestions: QUESTIONS,
+      totalQuestions: this.logic.questions.length,
       questionPrompt: q ? questionText(q) : '',
       timeLeft,
       answerSec: ANSWER_SEC,

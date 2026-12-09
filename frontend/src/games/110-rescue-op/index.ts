@@ -76,6 +76,7 @@ class RescueOpGame implements MiniGame {
       this.ctx.players.map((p) => p.id),
       this.ctx.duration,
       this.ctx.random,
+      this.ctx.options?.goalPerPlayer,
     )
     this.scene=new RescueScene(this.ctx,HOUSES,TREES,this.logic)
     this.c = this.ctx.createCanvas()

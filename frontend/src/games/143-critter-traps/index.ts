@@ -5,7 +5,7 @@ import {TrapLogic,CAGE,ROUND,WINDOW} from './logic'
 class Game extends ExpansionRound{
  private logic!:TrapLogic;private cages=new Map<string,THREE.Group>();private critters:THREE.Group[]=[];private prevRound=0
  constructor(ctx:GameContext){super(ctx,'一鍵落籠搶捕賽','抓準動物聚集時機｜每輪只能落籠一次')}
- protected setup(){this.logic=new TrapLogic(this.ctx.players.map(p=>p.id),this.ctx.random);const r=this.logic.radius;mesh(this.field,new THREE.CylinderGeometry(r,r,.35,64),mat(0x9fbd76),0,-.18,0)
+ protected setup(){this.logic=new TrapLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.options?.rounds);const r=this.logic.radius;mesh(this.field,new THREE.CylinderGeometry(r,r,.35,64),mat(0x9fbd76),0,-.18,0)
  for(const p of this.ctx.players){const t=this.logic.traps[p.id],g=new THREE.Group();g.position.set(t.x,4,t.y);this.field.add(g);const top=mesh(g,new THREE.TorusGeometry(CAGE,.09,8,36),mat(p.hex),0,1.9,0);top.rotation.x=Math.PI/2;const bottom=mesh(g,new THREE.TorusGeometry(CAGE,.075,8,36),mat(p.hex));bottom.rotation.x=Math.PI/2;for(let i=0;i<16;i++){const a=i*Math.PI/8;cylinder(g,.045,1.9,p.hex,Math.cos(a)*CAGE,.95,Math.sin(a)*CAGE)}cylinder(g,.07,2,0x6b7280,0,2.9,0);this.cages.set(p.id,g)
  const mark=mesh(this.field,new THREE.RingGeometry(CAGE-.06,CAGE+.04,40),mat(p.hex),t.x,.04,t.y);mark.rotation.x=-Math.PI/2
  const a=Math.atan2(t.x,t.y),x=Math.sin(a)*(r+1),z=Math.cos(a)*(r+1);cylinder(this.field,.82,.55,p.hex,x,.13,z);const c=this.character(p.id,this.field,x,.42,z);c.root.scale.setScalar(.8);c.setFacing(a+Math.PI)}
@@ -21,6 +21,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over||super.isOver()}
  protected reconnect(id:string){const t=this.logic.traps[id];this.prompt(id,t.droppedAt===null?'看準時機落籠':'已落籠',String(t.score),t.droppedAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(3,this.logic.round+1)+' / 3 輪｜'+(this.now%ROUND<WINDOW?'金色 3 分':'結算'),960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+' / '+this.logic.rounds+' 輪｜'+(this.now%ROUND<WINDOW?'金色 3 分':'結算'),960,126,29,'#fef08a')}
 }
-export default defineGame({gameId:'143-critter-traps',thumbnail:'🪤',instructions:['每人一個固定捕捉區，觀察小動物移動。','按一次放下籠子，普通1分、金色3分，逾時自動落籠。','三輪總分最高者獲勝。'],controller:{type:'single-button',label:'落籠！'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'143-critter-traps',thumbnail:'🪤',instructions:['每人一個固定捕捉區，觀察小動物移動。','按一次放下籠子，普通1分、金色3分，逾時自動落籠。','完成所有輪次後，總分最高者獲勝。'],controller:{type:'single-button',label:'落籠！'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

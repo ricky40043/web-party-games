@@ -473,6 +473,7 @@
     },
     {
       "gameId": "024-flash-count",
+      "options": [{"key": "questionCount", "label": "題數", "values": [1, 2, 3, 4, 5, 6], "default": 6}],
       "number": 24,
       "tier": "P0",
       "name": "數字閃現",
@@ -593,6 +594,7 @@
     },
     {
       "gameId": "030-firework",
+      "options": [{"key": "shots", "label": "煙火發數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "number": 30,
       "tier": "P0",
       "name": "煙火時機",
@@ -915,6 +917,7 @@
     },
     {
       "gameId": "046-mini-logic",
+      "options": [{"key": "questionCount", "label": "題數", "values": [1, 2, 3, 4, 5, 6, 7, 8], "default": 8}],
       "number": 46,
       "tier": "P1",
       "name": "數字小方塊",
@@ -956,6 +959,7 @@
     },
     {
       "gameId": "048-math-sprint",
+      "options": [{"key": "questions", "label": "題數", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "default": 10}],
       "number": 48,
       "tier": "P1",
       "name": "算術衝刺",
@@ -976,6 +980,7 @@
     },
     {
       "gameId": "049-shadow-match",
+      "options": [{"key": "questions", "label": "題數", "values": [1, 2, 3, 4, 5, 6, 7, 8], "default": 8}],
       "number": 49,
       "tier": "P1",
       "name": "影子配對",
@@ -1016,6 +1021,7 @@
     },
     {
       "gameId": "051-which-more",
+      "options": [{"key": "questions", "label": "題數", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "default": 10}],
       "number": 51,
       "tier": "P1",
       "name": "哪邊比較多",
@@ -1036,6 +1042,7 @@
     },
     {
       "gameId": "052-scale-guess",
+      "options": [{"key": "questions", "label": "題數", "values": [1, 2, 3, 4, 5, 6], "default": 6}],
       "number": 52,
       "tier": "P1",
       "name": "天平猜重",
@@ -1056,6 +1063,7 @@
     },
     {
       "gameId": "053-rotate-fit",
+      "options": [{"key": "questionCount", "label": "題數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "number": 53,
       "tier": "P1",
       "name": "旋轉對位",
@@ -1136,6 +1144,7 @@
     },
     {
       "gameId": "057-constellation",
+      "options": [{"key": "questionCount", "label": "題數", "values": [1, 2, 3, 4, 5, 6], "default": 6}],
       "number": 57,
       "tier": "P1",
       "name": "星座連線",
@@ -1156,6 +1165,7 @@
     },
     {
       "gameId": "058-price-guess",
+      "options": [{"key": "questionCount", "label": "題數", "values": [1, 2, 3, 4, 5, 6, 7, 8], "default": 8}],
       "number": 58,
       "tier": "P1",
       "name": "價格猜猜",
@@ -1336,6 +1346,7 @@
     },
     {
       "gameId": "067-kart-dash",
+      "options": [{"key": "lapCount", "label": "競速圈數", "values": [1, 2, 3], "default": 3}],
       "number": 67,
       "tier": "P2",
       "name": "小車衝刺",
@@ -1778,6 +1789,7 @@
     },
     {
       "gameId": "089-jump-the-gun",
+      "options": [{"key": "finish", "label": "終點段數", "values": [3, 4, 5, 6], "default": 6}],
       "number": 89,
       "tier": "P3",
       "name": "搶先起跑",
@@ -1818,6 +1830,7 @@
     },
     {
       "gameId": "091-coin-corral",
+      "options": [{"key": "startCoins", "label": "開局金幣數", "values": [12, 18, 24, 30], "default": 18}],
       "number": 91,
       "tier": "P3",
       "name": "牧場圍幣",
@@ -1958,6 +1971,7 @@
     },
     {
       "gameId": "098-crane-blame",
+      "options": [{"key": "hitsPerRunner", "label": "每名跑者的滿分命中基準", "values": [1, 2, 3, 4], "default": 2}],
       "number": 98,
       "tier": "P3",
       "name": "起重機危機",
@@ -1978,6 +1992,7 @@
     },
     {
       "gameId": "099-snow-brawl",
+      "options": [{"key": "challengerHealth", "label": "挑戰者生命值", "values": [2, 3, 4, 5], "default": 3}],
       "number": 99,
       "tier": "P3",
       "name": "雪球大亂鬥",
@@ -2198,6 +2213,7 @@
     },
     {
       "gameId": "110-rescue-op",
+      "options": [{"key": "goalPerPlayer", "label": "每位玩家對應的救援目標分數", "values": [60, 75, 90, 105], "default": 90}],
       "number": 110,
       "tier": "P3",
       "name": "救援大作戰",
@@ -2319,6 +2335,7 @@
     },
     {
       "gameId": "116-candy-jar",
+      "options": [{"key": "candyCount", "label": "每罐糖果數", "values": [6, 9, 12], "default": 12}],
       "number": 116,
       "tier": "P0",
       "name": "糖罐搖搖樂",
@@ -2339,6 +2356,7 @@
     },
     {
       "gameId": "117-sleepy-bear",
+      "options": [{"key": "turnSeconds", "label": "行動後的回合秒數", "values": [3, 4, 5, 6, 7], "default": 5}],
       "number": 117,
       "tier": "P0",
       "name": "別吵醒睡熊",
@@ -2379,6 +2397,7 @@
     },
     {
       "gameId": "119-trike-dash",
+      "options": [{"key": "finish", "label": "終點距離（公尺）", "values": [130, 195, 260], "default": 260}],
       "number": 119,
       "tier": "P0",
       "name": "三輪車衝刺",
@@ -2439,6 +2458,7 @@
     },
     {
       "gameId": "122-flashlight-stop",
+      "options": [{"key": "rounds", "label": "挑戰輪數", "values": [1, 2, 3], "default": 3}],
       "number": 122,
       "tier": "P0",
       "name": "極限照光挑戰",
@@ -2559,6 +2579,7 @@
     },
     {
       "gameId": "128-photo-scramble",
+      "options": [{"key": "roundCount", "label": "拍照輪數", "values": [1, 2, 3, 4, 5, 6, 7], "default": 7}],
       "number": 128,
       "tier": "P0",
       "name": "搶鏡頭大作戰",
@@ -2599,6 +2620,7 @@
     },
     {
       "gameId": "130-balloon-team-burst",
+      "options": [{"key": "burstPressure", "label": "爆破所需氣量", "values": [70, 85, 100, 115], "default": 100}],
       "number": 130,
       "tier": "P0",
       "name": "團隊氣球爆破競速",
@@ -2779,6 +2801,7 @@
     },
     {
       "gameId": "139-fish-escape",
+      "options": [{"key": "finish", "label": "終點距離（公尺）", "values": [60, 80, 100], "default": 100}],
       "number": 139,
       "name": "巨魚追逐逃生賽",
       "category": "競速與闖關",
@@ -2859,6 +2882,7 @@
     },
     {
       "gameId": "143-critter-traps",
+      "options": [{"key": "rounds", "label": "捕捉輪數", "values": [1, 2, 3], "default": 3}],
       "number": 143,
       "name": "一鍵落籠搶捕賽",
       "category": "反應與時機",
@@ -2879,6 +2903,7 @@
     },
     {
       "gameId": "144-slot-speedway",
+      "options": [{"key": "laps", "label": "競速圈數", "values": [1, 2, 3, 4], "default": 4}],
       "number": 144,
       "name": "軌道飛車四圈賽",
       "category": "競速與闖關",
@@ -2979,6 +3004,7 @@
     },
     {
       "gameId": "149-rapid-hovercraft",
+      "options": [{"key": "finish", "label": "終點距離（公尺）", "values": [80, 110, 140], "default": 140}],
       "number": 149,
       "name": "急流氣墊船競速",
       "category": "競速與闖關",
@@ -3240,6 +3266,7 @@
     {
       "number": 162,
       "gameId": "162-ice-laps",
+      "options": [{"key": "laps", "label": "競速圈數", "values": [2, 3, 4, 5], "default": 5}],
       "name": "冰上五圈競速",
       "controllerType": "joystick",
       "duration": 60,
@@ -3360,6 +3387,7 @@
     {
       "number": 168,
       "gameId": "168-tunnel-racers",
+      "options": [{"key": "gateCount", "label": "隧道關卡數", "values": [6, 9, 12], "default": 12}],
       "name": "電光管道競速",
       "controllerType": "joystick",
       "duration": 60,
@@ -3700,6 +3728,7 @@
     {
       "number": 185,
       "gameId": "185-metal-scout",
+      "options": [{"key": "sitesPerPlayer", "label": "每位玩家增加的埋藏點數", "values": [3, 5, 7], "default": 5}],
       "name": "沙灘探金冒險",
       "controllerType": "joystick",
       "duration": 30,
@@ -3760,6 +3789,7 @@
     {
       "number": 188,
       "gameId": "188-cloud-bid",
+      "options": [{"key": "rounds", "label": "競標輪數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "name": "雲島金幣心理戰",
       "controllerType": "multi-button",
       "duration": 40,
@@ -4340,6 +4370,7 @@
     {
       "number": 217,
       "gameId": "217-missing-mascot",
+      "options": [{"key": "rounds", "label": "觀察輪數", "values": [1, 2, 3], "default": 3}],
       "name": "失蹤公仔觀察賽",
       "controllerType": "joystick",
       "duration": 36,
@@ -4360,6 +4391,7 @@
     {
       "number": 218,
       "gameId": "218-trap-quiz",
+      "options": [{"key": "rounds", "label": "問答輪數", "values": [1, 2, 3], "default": 3}],
       "name": "記憶陷落問答",
       "controllerType": "joystick",
       "duration": 45,
@@ -4400,6 +4432,7 @@
     {
       "number": 220,
       "gameId": "220-product-castle",
+      "options": [{"key": "rounds", "label": "攻城輪數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "name": "乘數砲塔對決",
       "controllerType": "joystick",
       "duration": 40,
@@ -5200,6 +5233,7 @@
     {
       "number": 260,
       "gameId": "260-curtain-hide",
+      "options": [{"key": "rounds", "label": "躲藏輪數", "values": [1, 2, 3], "default": 3}],
       "name": "布幕藏身猜測",
       "controllerType": "joystick",
       "duration": 45,
@@ -5680,6 +5714,7 @@
     {
       "number": 284,
       "gameId": "284-shutter-odd-one",
+      "options": [{"key": "rounds", "label": "觀察輪數", "values": [1, 2, 3, 4, 5], "default": 5}],
       "name": "升降閘門找異類",
       "controllerType": "joystick",
       "duration": 75,
@@ -5860,6 +5895,7 @@
     {
       "number": 293,
       "gameId": "293-equal-slice",
+      "options": [{"key": "rounds", "label": "切分輪數", "values": [1, 2, 3], "default": 3}],
       "name": "雙人等面積切割",
       "controllerType": "joystick",
       "duration": 30,
@@ -5880,6 +5916,7 @@
     {
       "number": 294,
       "gameId": "294-cog-secret-turn",
+      "options": [{"key": "rounds", "label": "轉盤輪數", "values": [1, 2, 3, 4, 5, 6, 7], "default": 7}],
       "name": "齒輪密選轉盤",
       "controllerType": "joystick",
       "duration": 70,
@@ -5900,6 +5937,7 @@
     {
       "number": 295,
       "gameId": "295-waterway-scooters",
+      "options": [{"key": "coinCount", "label": "河道金幣數", "values": [15, 24, 33], "default": 33}],
       "name": "河道重艇金幣競爭",
       "controllerType": "joystick",
       "duration": 45,
