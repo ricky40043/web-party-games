@@ -63,7 +63,7 @@ export class CoinScene {
       const root=new THREE.Group(),r=pu.body.r*S
       root.add(mesh(new THREE.CylinderGeometry(r,r,0.24,32),logic.teams[pu.team].color,0,0.12))
       root.add(mesh(new THREE.CylinderGeometry(r-0.14,r-0.14,0.10,32),0xf5f5ef,0,0.28))
-      const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(0.64);ch.root.position.y=0.33;ch.setLabelVisible(false)
+      const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(1.28);ch.root.position.y=0.33;ch.setLabelVisible(false)
       root.add(ch.root);scene.add(root);this.pushers.set(p.id,{root,ch})
     })
   }
