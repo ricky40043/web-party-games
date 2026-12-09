@@ -1,0 +1,24 @@
+{
+  "id": "drive-vrm-4012944760923712328",
+  "name": "Drive VRM 401294",
+  "kind": "drive-vrm",
+  "sourceSHA": "db16221dcfe92b51bc7fba5be1701e4413b8d2b91e5548523c73e7e7c598c032",
+  "sha256": "4c651fe4df44b086b5cb22c7c8bfe6d0e96f4605f2f599414065635fa459a32a",
+  "bytes": 1055040,
+  "triangles": 5054,
+  "clips": [
+    "idle",
+    "run",
+    "jump",
+    "attack",
+    "swing",
+    "hit",
+    "fall",
+    "wave",
+    "victory",
+    "lose"
+  ],
+  "front": "-Z",
+  "vrmVersion": 0,
+  "reviewed": false
+}

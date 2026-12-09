@@ -1,12 +1,11 @@
 {
   "id": "drive-vrm-2861061835363829081",
-  "name": "sasuke",
-  "creator": "yama",
-  "source": "Drive VRM 2861061835363829081.vrm",
+  "name": "Drive VRM 286106",
+  "kind": "drive-vrm",
   "sourceSHA": "24c2e09a6275f0138450a95450af3fde93ff49c318d752262c60c635199c1114",
-  "sha256": "a44828965c939f63089d8486645a13c714626b0b62ed7f85aa0f40362b5230bf",
-  "bytes": 3738212,
-  "triangles": 2919,
+  "sha256": "3392e9de3ff0449819572c5477ee4f09457a4febf1a8b136c82f03a88e158c5d",
+  "bytes": 3673020,
+  "triangles": 5419,
   "clips": [
     "idle",
     "run",
@@ -21,14 +20,5 @@
   ],
   "front": "-Z",
   "vrmVersion": 0,
-  "embedded": {
-    "sourceModelId": "2861061835363829081",
-    "creator": "yama",
-    "title": "sasuke",
-    "licenseUrl": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=disallow&personal_commercial_use=profit&redistribution=disallow&sexual_expression=allow&version=1&violent_expression=allow",
-    "redistribution": "disallow",
-    "modification": "disallow",
-    "separateAuthorization": "owner-confirmed"
-  },
   "reviewed": false
 }

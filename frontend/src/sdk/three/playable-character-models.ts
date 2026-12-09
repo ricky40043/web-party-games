@@ -662,4 +662,129 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
     "portrait": "drive-vrm-8940454959860112738.webp"
   }
 }
-export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS}
+export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {...APPROVED_CHARACTER_MODELS,...TRIAL_CHARACTER_MODELS,
+  "drive-vrm-1714716549723617137": {
+    "file": "drive-vrm-1714716549723617137.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-1881038370999093848": {
+    "file": "drive-vrm-1881038370999093848.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-2351442366949295466": {
+    "file": "drive-vrm-2351442366949295466.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-2829455611345264776": {
+    "file": "drive-vrm-2829455611345264776.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-3207299144306890529": {
+    "file": "drive-vrm-3207299144306890529.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-3384082866828365030": {
+    "file": "drive-vrm-3384082866828365030.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-3525043541554790875": {
+    "file": "drive-vrm-3525043541554790875.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-3670781288375008967": {
+    "file": "drive-vrm-3670781288375008967.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-3901654770087219644": {
+    "file": "drive-vrm-3901654770087219644.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-3967275601872646647": {
+    "file": "drive-vrm-3967275601872646647.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-4012944760923712328": {
+    "file": "drive-vrm-4012944760923712328.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-4328776757768057579": {
+    "file": "drive-vrm-4328776757768057579.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-4400594943451194853": {
+    "file": "drive-vrm-4400594943451194853.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-4592657800668539269": {
+    "file": "drive-vrm-4592657800668539269.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-5120883618463686378": {
+    "file": "drive-vrm-5120883618463686378.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-5583293456854137352": {
+    "file": "drive-vrm-5583293456854137352.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-5687271529366335108": {
+    "file": "drive-vrm-5687271529366335108.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-5695276742145937629": {
+    "file": "drive-vrm-5695276742145937629.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-639106420226012412": {
+    "file": "drive-vrm-639106420226012412.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-6633345318536563986": {
+    "file": "drive-vrm-6633345318536563986.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-6656586954493392716": {
+    "file": "drive-vrm-6656586954493392716.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-6896014018007976127": {
+    "file": "drive-vrm-6896014018007976127.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-7125742087912228467": {
+    "file": "drive-vrm-7125742087912228467.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-7535030957077201612": {
+    "file": "drive-vrm-7535030957077201612.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-7674795155506982054": {
+    "file": "drive-vrm-7674795155506982054.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-8400049718397641289": {
+    "file": "drive-vrm-8400049718397641289.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-8669388601910529539": {
+    "file": "drive-vrm-8669388601910529539.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-8688481635474892591": {
+    "file": "drive-vrm-8688481635474892591.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-8759076128427663637": {
+    "file": "drive-vrm-8759076128427663637.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-9021011962865843127": {
+    "file": "drive-vrm-9021011962865843127.glb",
+    "front": "-Z"
+  },
+  "drive-vrm-9194654833395403063": {
+    "file": "drive-vrm-9194654833395403063.glb",
+    "front": "-Z"
+  }
+}
