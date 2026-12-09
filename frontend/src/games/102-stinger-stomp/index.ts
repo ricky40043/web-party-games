@@ -69,7 +69,7 @@ class StingerStompGame implements MiniGame {
   start() {
     this.started = true
     this.ctx.sendToPlayers({
-      prompt: '躲開紅圈與毒針！魔王降落喘氣時按「跳」踩牠！',
+      prompt: '躲開紅圈與龍炎彈！赤龍降落喘氣時按「跳」踩牠背！',
       score: '踩踏 0',
       locked: false,
     })
@@ -126,7 +126,7 @@ class StingerStompGame implements MiniGame {
       if (ev.defeated) {
         this.ctx.audio.success()
         this.burst(this.logic.boss.x, this.logic.boss.y, 60, '#ffd23f', 600)
-        this.ctx.sendToPlayers({ prompt: '🏆 打倒嗡嗡女王了！全員 +200' })
+        this.ctx.sendToPlayers({ prompt: '🏆 打倒赤紅巨龍了！全員 +200' })
       }
       if (this.logic.isOver(now)) this.ctx.end()
     }
@@ -291,20 +291,20 @@ class StingerStompGame implements MiniGame {
     const ratio = b.hp / b.maxHp
     draw.roundRect(g, 86, 90, Math.max(40, 748 * ratio), 38, 19, ratio < 0.5 ? '#ff5c5c' : '#ffb02e')
     const isDragon = this.scene?.engine.canvas.dataset.artStyle === 'detailed'
-    draw.text(g, `${isDragon ? '🐉 暗影巨龍' : '🐝 嗡嗡女王'} ${b.hp} / ${b.maxHp}`, 460, 110, 28, '#fff')
+    draw.text(g, `${isDragon ? '🐉 赤紅巨龍' : '🐝 嗡嗡女王'} ${b.hp} / ${b.maxHp}`, 460, 110, 28, '#fff')
     const label =
       b.state === 'rest'
         ? `🦶 喘氣中！快踩！ ${Math.max(0, REST_TIME - b.t).toFixed(1)}s`
         : b.state === 'warn'
           ? '⚠ 俯衝來了！離開紅圈或跳起來'
           : b.state === 'defeated'
-            ? '🏆 魔王倒下了！'
+            ? '🏆 巨龍倒下了！'
             : L.enraged
               ? isDragon
-                ? '😡 巨龍發怒：暗影彈加倍！'
+                ? '😡 赤龍發怒：龍炎彈加倍！'
                 : '😡 魔王發怒：毒針加倍！'
               : isDragon
-                ? '🐉 躲開暗影彈，等巨龍俯衝'
+                ? '🐉 躲開龍炎彈，等赤龍俯衝'
                 : '🐝 躲開毒針，等魔王俯衝'
     draw.text(g, label, 1500, 110, 34, '#fff')
     if (b.state === 'defeated') {
@@ -453,11 +453,11 @@ class StingerStompGame implements MiniGame {
 
 export default defineGame({
   gameId: '102-stinger-stomp',
-  thumbnail: '🐝',
+  thumbnail: '🐉',
   instructions: [
-    '全員合作打倒巨大蜜蜂魔王！用搖桿移動，按「跳」跳起來（0.6 秒滯空、空中無敵）',
-    '地上出現紅圈代表 1 秒後魔王俯衝；毒針會直線放射，被打中會暈 1.5 秒',
-    '魔王俯衝後會降落喘氣 2 秒：跳起來落在牠背上就能造成傷害！踩越多、被打越少，分數越高',
+    '全員合作在古堡廣場討伐赤紅巨龍！用搖桿移動，按「跳」跳起來（0.6 秒滯空、空中無敵）',
+    '地上出現紅圈代表 1 秒後赤龍俯衝砸地；龍炎彈會直線放射，被打中會暈 1.5 秒',
+    '赤龍俯衝後會降落喘氣 2 秒：跳起來踩在牠背上就能造成傷害！踩越多、被打越少，分數越高',
   ],
   controller: { type: 'joystick', actionButton: '跳' },
   scoring: { unit: '分' },

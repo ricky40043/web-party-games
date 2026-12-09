@@ -43,65 +43,80 @@ export class BeeScene {
   private disposed = false
 
   constructor(ctx: GameContext, flowers: { x: number; y: number; c: string; s: number }[]) {
+    this.artStyle = three.hostArtStyle.resolveEffective(ctx.gameId || '102-stinger-stomp')
+    const isDetailed = this.artStyle === 'detailed'
     this.engine = new three.PartyThreeEngine(ctx.stage, {
-      skyTop: 0x38bdf8,
-      skyBottom: 0xbbf7d0,
-      fogColor: 0xcffafe,
-      fogNear: 55,
-      fogFar: 140,
+      skyTop: isDetailed ? 0x2a1426 : 0x38bdf8,
+      skyBottom: isDetailed ? 0x9a3412 : 0xbbf7d0,
+      fogColor: isDetailed ? 0x3b1c2a : 0xcffafe,
+      fogNear: 52,
+      fogFar: 145,
       fov: 42,
     })
     this.engine.canvas.dataset.testid = 'stinger-stomp-3d'
-    this.artStyle = three.hostArtStyle.resolveEffective(ctx.gameId || '102-stinger-stomp')
     this.assets = new three.AssetManager(this.artStyle)
     this.engine.canvas.dataset.artStyle = this.artStyle
     const s = this.engine.scene
     s.add(this.assets.root)
 
-    // 動態多人跟隨鏡頭（斜 3D 透視，隨玩家與大黃蜂位置平滑縮放）
+    // 動態多人跟隨鏡頭（斜 3D 透視，隨玩家與赤紅巨龍位置平滑縮放）
     this.groupCamera = new three.GroupCameraController({
       preset: 'boss-raid',
-      direction: [0, 0.68, 0.73],
-      lookAtOffset: [0, 0.8, 0],
+      direction: [0, 0.66, 0.75],
+      lookAtOffset: [0, 0.9, 0],
       fov: 42,
-      minDistance: 17,
-      maxDistance: 36,
+      minDistance: 15,
+      maxDistance: 28,
       bounds: { minX: -12, maxX: 12, minZ: -8, maxZ: 8 },
     })
 
     const grassTex = createSurfaceTexture('grass', 8)
-    const outerGrassMat = new THREE.MeshStandardMaterial({ color: 0x4b873d, map: grassTex ?? undefined, roughness: 0.88 })
-    const innerGrassMat = new THREE.MeshStandardMaterial({ color: 0x7bc257, map: grassTex ?? undefined, roughness: 0.84 })
-    const outerFloor = addM(s, new THREE.BoxGeometry(110, 0.4, 90), outerGrassMat, 0, -0.45, 0)
+    const outerGrassMat = new THREE.MeshStandardMaterial({ color: isDetailed ? 0x33273d : 0x4b873d, map: isDetailed ? undefined : grassTex ?? undefined, roughness: 0.88 })
+    const innerGrassMat = new THREE.MeshStandardMaterial({ color: isDetailed ? 0x4b3f59 : 0x7bc257, map: isDetailed ? undefined : grassTex ?? undefined, roughness: 0.84 })
+    const outerFloor = addM(s, new THREE.BoxGeometry(120, 0.5, 95), outerGrassMat, 0, -0.5, 0)
     const fw = (FIELD.right - FIELD.left) * S
     const fh = (FIELD.bottom - FIELD.top) * S
     const fcx = wx((FIELD.left + FIELD.right) / 2)
     const fcz = wz((FIELD.top + FIELD.bottom) / 2)
-    const innerFloor = addM(s, new THREE.BoxGeometry(fw, 0.18, fh), innerGrassMat, fcx, -0.06, fcz)
+    const innerFloor = addM(s, new THREE.BoxGeometry(fw, 0.24, fh), innerGrassMat, fcx, -0.08, fcz)
 
-    // 場地四周立體木柵欄（強化 3D 空間邊界感）
-    const fenceWood = mat(0x9a6437, 0.78, 0.04)
-    const railH = 0.65
-    addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz - fh / 2 - 0.25)
-    addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz + fh / 2 + 0.25)
-    addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx - fw / 2 - 0.25, railH, fcz)
-    addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx + fw / 2 + 0.25, railH, fcz)
-    for (let x = -fw / 2; x <= fw / 2 + 0.01; x += fw / 8) {
-      for (const sz of [-fh / 2 - 0.25, fh / 2 + 0.25]) {
-        addM(s, new THREE.BoxGeometry(0.32, 1.15, 0.32), fenceWood, fcx + x, 0.55, fcz + sz)
+    // 場地四周圍牆：精細版為古堡石砌矮牆與城垛，Q 版保留木柵欄與花海
+    if (isDetailed) {
+      const stoneWallMat = mat(0x47415c, 0.82, 0.08)
+      const trimMat = mat(0x6b6382, 0.76, 0.1)
+      addM(s, new THREE.BoxGeometry(fw + 1.0, 0.95, 0.55), stoneWallMat, fcx, 0.45, fcz - fh / 2 - 0.3)
+      addM(s, new THREE.BoxGeometry(fw + 1.0, 0.65, 0.45), stoneWallMat, fcx, 0.3, fcz + fh / 2 + 0.3)
+      addM(s, new THREE.BoxGeometry(0.55, 0.95, fh + 1.0), stoneWallMat, fcx - fw / 2 - 0.3, 0.45, fcz)
+      addM(s, new THREE.BoxGeometry(0.55, 0.95, fh + 1.0), stoneWallMat, fcx + fw / 2 + 0.3, 0.45, fcz)
+      for (let x = -fw / 2; x <= fw / 2 + 0.01; x += fw / 10) {
+        addM(s, new THREE.BoxGeometry(0.75, 0.45, 0.65), trimMat, fcx + x, 1.1, fcz - fh / 2 - 0.3)
       }
+      // 廣場中央微發光古老魔法紋章環
+      const rune = addM(s, new THREE.TorusGeometry(4.2, 0.08, 8, 48), mat(0xf97316, 0.3, 0.2, 0xea580c, 0.65), fcx, 0.06, fcz)
+      rune.rotation.x = Math.PI / 2
+    } else {
+      const fenceWood = mat(0x9a6437, 0.78, 0.04)
+      const railH = 0.65
+      addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz - fh / 2 - 0.25)
+      addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz + fh / 2 + 0.25)
+      addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx - fw / 2 - 0.25, railH, fcz)
+      addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx + fw / 2 + 0.25, railH, fcz)
+      for (let x = -fw / 2; x <= fw / 2 + 0.01; x += fw / 8) {
+        for (const sz of [-fh / 2 - 0.25, fh / 2 + 0.25]) {
+          addM(s, new THREE.BoxGeometry(0.32, 1.15, 0.32), fenceWood, fcx + x, 0.55, fcz + sz)
+        }
+      }
+      const centerMat = mat(0xffc53d, 0.5, 0.05)
+      flowers.forEach((f) => {
+        const r = f.s * S
+        const pMat = mat(f.c, 0.6, 0)
+        for (let k = 0; k < 5; k++) {
+          const a = (k * Math.PI * 2) / 5
+          addM(s, new THREE.SphereGeometry(r * 0.7, 8, 6), pMat, wx(f.x) + Math.cos(a) * r, 0.12, wz(f.y) + Math.sin(a) * r)
+        }
+        addM(s, new THREE.SphereGeometry(r * 0.58, 8, 6), centerMat, wx(f.x), 0.18, wz(f.y))
+      })
     }
-
-    const centerMat = mat(0xffc53d, 0.5, 0.05)
-    flowers.forEach((f) => {
-      const r = f.s * S
-      const pMat = mat(f.c, 0.6, 0)
-      for (let k = 0; k < 5; k++) {
-        const a = (k * Math.PI * 2) / 5
-        addM(s, new THREE.SphereGeometry(r * 0.7, 8, 6), pMat, wx(f.x) + Math.cos(a) * r, 0.12, wz(f.y) + Math.sin(a) * r)
-      }
-      addM(s, new THREE.SphereGeometry(r * 0.58, 8, 6), centerMat, wx(f.x), 0.18, wz(f.y))
-    })
 
     // ── Q 版幾何巨蜂（Classic 保留，精細版載入寫實大黃蜂 GLB 後自動隱藏） ──
     const R = BOSS_R * S
@@ -205,12 +220,28 @@ export class BeeScene {
       this.heroes.set(p.id, ch)
     })
 
-    // 精細版：寫實暗影巨龍 GLB（帶完整彩色 PBR 貼圖與展翼動畫）+ 真實草地 PBR + 寫實橡樹林 + 遠景山壁 + 360° 日光 HDRI
+    // 精細版：寫實赤紅炎龍 GLB（調色為火紅鱗甲＋熔岩橘金翼膜）+ 古堡火山石磚廣場 + 騎士石柱/火炬/戰旗 + 暮色 HDRI
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
-        this.assets.loadAnimatedModel('boss.dragon.shadow.01', 4.8).then(({ group, mixer, clips }) => {
+        this.assets.loadAnimatedModel('boss.dragon.shadow.01', 5.2).then(({ group, mixer, clips }) => {
           if (this.disposed) return
+          // 將暗影巨龍精細貼圖調色為霸氣赤紅炎龍，同時保留完整鱗片與翼膜紋理
+          group.traverse((obj) => {
+            if (!(obj instanceof THREE.Mesh)) return
+            const tint = (m: THREE.Material) => {
+              const cm = m.clone()
+              if (cm instanceof THREE.MeshStandardMaterial) {
+                cm.color.setHex(0xff3b2f)
+                cm.emissive.setHex(0x991b1b)
+                cm.emissiveIntensity = 0.52
+                cm.roughness = Math.min(cm.roughness, 0.48)
+                cm.metalness = Math.max(cm.metalness, 0.18)
+              }
+              return cm
+            }
+            obj.material = Array.isArray(obj.material) ? obj.material.map(tint) : tint(obj.material)
+          })
           group.position.set(0, -1.1, 0)
           group.rotation.y = Math.PI
           this.bee.add(group)
@@ -219,29 +250,37 @@ export class BeeScene {
           const clip = clips.find((c) => /fly|flap|hover|wing/i.test(c.name)) ?? clips[0]
           if (clip) mixer.clipAction(clip).play()
         }),
-        this.assets.loadPbrMaterial('material.grass.01', { repeat: [18, 14], roughness: 0.92 }).then((m) => {
+        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [18, 14], roughness: 0.9, color: 0x453a54 }).then((m) => {
           if (!this.disposed) outerFloor.material = m
         }),
-        this.assets.loadPbrMaterial('material.grass.01', { repeat: [8, 5], roughness: 0.88, color: 0xd8f8c4 }).then((m) => {
+        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [8, 5], roughness: 0.84, color: 0x766c8a }).then((m) => {
           if (!this.disposed) innerFloor.material = m
         }),
-        this.assets.placeModel('nature.tree.oak.01', [
-          { x: -20, y: -0.2, z: -13, height: 9.5, rotationY: 0.4 },
-          { x: -11, y: -0.2, z: -15, height: 8.8, rotationY: 1.5 },
-          { x: 0, y: -0.2, z: -16, height: 10.2, rotationY: 2.3 },
-          { x: 11, y: -0.2, z: -15, height: 9.0, rotationY: 0.9 },
-          { x: 20, y: -0.2, z: -13, height: 9.8, rotationY: 2.8 },
-          { x: -22, y: -0.2, z: -2, height: 8.5, rotationY: 1.1 },
-          { x: 22, y: -0.2, z: -2, height: 8.6, rotationY: -0.8 },
-          { x: -21, y: -0.2, z: 9, height: 8.2, rotationY: 0.2 },
-          { x: 21, y: -0.2, z: 9, height: 8.4, rotationY: 2.1 },
+        this.assets.placeModel('scenery.dungeon.pillar.01', [
+          { x: fcx - fw / 2 - 0.4, y: 0, z: fcz - fh / 2 - 0.5, height: 5.2, rotationY: 0 },
+          { x: fcx - fw / 6, y: 0, z: fcz - fh / 2 - 0.6, height: 5.2, rotationY: 0 },
+          { x: fcx + fw / 6, y: 0, z: fcz - fh / 2 - 0.6, height: 5.2, rotationY: 0 },
+          { x: fcx + fw / 2 + 0.4, y: 0, z: fcz - fh / 2 - 0.5, height: 5.2, rotationY: 0 },
+          { x: fcx - fw / 2 - 0.4, y: 0, z: fcz + fh / 2 + 0.5, height: 4.6, rotationY: 0 },
+          { x: fcx + fw / 2 + 0.4, y: 0, z: fcz + fh / 2 + 0.5, height: 4.6, rotationY: 0 },
+        ]),
+        this.assets.placeModel('scenery.dungeon.torch.01', [
+          { x: fcx - fw / 2 - 0.4, y: 1.9, z: fcz - fh / 2 + 0.2, height: 2.7, rotationY: 0 },
+          { x: fcx - fw / 6, y: 1.9, z: fcz - fh / 2 + 0.1, height: 2.7, rotationY: 0 },
+          { x: fcx + fw / 6, y: 1.9, z: fcz - fh / 2 + 0.1, height: 2.7, rotationY: 0 },
+          { x: fcx + fw / 2 + 0.4, y: 1.9, z: fcz - fh / 2 + 0.2, height: 2.7, rotationY: 0 },
+        ]),
+        this.assets.placeModel('scenery.dungeon.banner.01', [
+          { x: fcx - fw / 3, y: 1.6, z: fcz - fh / 2 - 0.5, height: 3.2, rotationY: 0 },
+          { x: fcx, y: 1.6, z: fcz - fh / 2 - 0.5, height: 3.4, rotationY: 0 },
+          { x: fcx + fw / 3, y: 1.6, z: fcz - fh / 2 - 0.5, height: 3.2, rotationY: 0 },
         ]),
         this.assets.placeModel('nature.rock.volcanic_face.01', [
-          { x: -28, y: -3.5, z: -28, height: 16, rotationY: 0.4 },
-          { x: 0, y: -3.5, z: -32, height: 18, rotationY: 0.05 },
-          { x: 28, y: -3.5, z: -28, height: 16, rotationY: -0.4 },
+          { x: -25, y: -3.5, z: -22, height: 16, rotationY: 0.4 },
+          { x: 0, y: -3.5, z: -26, height: 18, rotationY: 0.05 },
+          { x: 25, y: -3.5, z: -22, height: 16, rotationY: -0.4 },
         ]),
-        this.assets.applyHdri(s, 'hdri.day.01', { asBackground: true, backgroundBlurriness: 0.04 }).then(() => {
+        this.assets.applyHdri(s, 'hdri.dusk.01', { asBackground: true, backgroundBlurriness: 0.05 }).then(() => {
           if (!this.disposed) this.engine.hideSkyDome()
         }),
       ]).then(() => {
@@ -313,7 +352,11 @@ export class BeeScene {
     })
 
     while (this.needles.length < L.needles.length) {
-      const m = addM(this.engine.scene, new THREE.ConeGeometry(NEEDLE_R * S * 0.85, NEEDLE_R * S * 4.5, 8), mat(0xff4d6d, 0.25, 0.2, 0xef4444, 0.9))
+      const m = addM(
+        this.engine.scene,
+        new THREE.ConeGeometry(NEEDLE_R * S * 1.0, NEEDLE_R * S * 4.8, 8),
+        mat(0xff6b2b, 0.2, 0.2, 0xff3b00, 1.35),
+      )
       this.needles.push(m)
     }
     this.needles.forEach((m, i) => {
