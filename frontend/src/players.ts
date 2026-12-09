@@ -1,5 +1,6 @@
 import { DOWNLOADED_VROID } from './downloaded-vroid'
 import { ANIME_CHARACTERS } from './anime-characters'
+import { DRIVE_VRM_CHARACTERS } from './drive-vrm-characters'
 import { PLAYABLE_CHARACTER_MODELS } from './sdk/three/playable-character-models'
 
 // 玩家顏色與原創角色（與後端 room.Colors / room.Characters 對應）
@@ -33,7 +34,8 @@ for (const c of ANIME_CHARACTERS) {
   CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series, swatch: c.hair }
 }
 for (const c of DOWNLOADED_VROID) CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series }
-export const CHARACTER_GROUPS = [...new Set(DOWNLOADED_VROID.map(c=>c.series)), '原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series))]
+for (const c of DRIVE_VRM_CHARACTERS) CHARACTERS[c.id] = { emoji: c.emoji, label: c.label, series: c.series }
+export const CHARACTER_GROUPS = [...new Set(DOWNLOADED_VROID.map(c=>c.series)), '原創動物', ...new Set(ANIME_CHARACTERS.map(c => c.series)), ...new Set(DRIVE_VRM_CHARACTERS.map(c => c.series))]
 export const characterGroup = (id: string) => CHARACTERS[id]?.series ?? '原創動物'
 
 export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'
