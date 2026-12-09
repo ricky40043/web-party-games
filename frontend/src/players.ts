@@ -38,19 +38,30 @@ export const CHARACTER_GROUPS = [...new Set(DOWNLOADED_VROID.map(c=>c.series)), 
 /** Original download series (credits / search). The picker groups by characterGroup below. */
 export const characterSeries = (id: string) => CHARACTERS[id]?.series ?? '原創動物'
 
-// Picker categories: by gender first, then by look, so similar characters sit together.
-// Fan-made models of existing anime / game characters are kept apart in one group (pending review).
-export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', '頭盔戰士', '骷髏頭盔', '動漫同人角色', '原創動物'] as const
-const FAN_SERIES = new Set(['火影忍者', '寶可夢', '航海王', '七龍珠', '一拳超人', 'Half-Life'])
-const FAN_IDS = new Set([
-  'drive-vrm-1240506149768638779', 'drive-vrm-179792471686646844', 'drive-vrm-2861061835363829081', 'drive-vrm-3815958207988631437',
-  'drive-vrm-4748169743500498410', 'drive-vrm-5705387240128128727', 'drive-vrm-6932322303204853225', 'drive-vrm-7518183779043534036',
-  'drive-vrm-8006885179281925448', 'drive-vrm-8940454959860112738',
-])
+// Picker categories: original characters by gender first, then by look; fan-made models of existing
+// anime / game characters are grouped by their series (owner keeps them).
+const FAN_SERIES_OF: Record<string, string> = {
+  naruto: '火影忍者', 'drive-masked': '火影忍者', 'drive-vrm-1240506149768638779': '火影忍者', 'drive-vrm-2861061835363829081': '火影忍者',
+  'drive-vrm-8006885179281925448': '火影忍者', 'drive-vrm-5705387240128128727': '火影忍者', 'drive-vrm-7518183779043534036': '火影忍者',
+  'drive-vrm-8940454959860112738': '火影忍者',
+  zoro: '航海王', sanji: '航海王', law: '航海王', 'drive-vrm-4748169743500498410': '航海王',
+  goku: '七龍珠', pikachu: '寶可夢', 'drive-vrm-179792471686646844': '寶可夢', genos: '一拳超人', 'hl-scientist': 'Half-Life',
+  'drive-vrm-6932322303204853225': '死亡筆記本', 'drive-vrm-3815958207988631437': '我獨自升級',
+}
+/** Readable names for imported models whose file names were placeholders or English. */
+const LABEL_FIX: Record<string, string> = {
+  'drive-masked': '白', 'drive-vrm-1240506149768638779': '四代火影', 'drive-vrm-2861061835363829081': '佐助',
+  'drive-vrm-8006885179281925448': '鼬', 'drive-vrm-5705387240128128727': '培因', 'drive-vrm-7518183779043534036': '蠍',
+  'drive-vrm-8940454959860112738': '二代火影 扉間', 'drive-vrm-4748169743500498410': '魯夫', 'drive-vrm-179792471686646844': '皮卡丘（VRoid 版）',
+  'drive-vrm-6932322303204853225': '路克', 'drive-vrm-3815958207988631437': '程肖宇',
+}
+for (const [id, label] of Object.entries(LABEL_FIX)) if (CHARACTERS[id]) CHARACTERS[id].label = label
+const FAN_ORDER = ['火影忍者', '航海王', '七龍珠', '寶可夢', '一拳超人', '死亡筆記本', '我獨自升級', 'Half-Life']
+export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', '頭盔戰士', '骷髏頭盔', ...FAN_ORDER, '原創動物'] as const
 export function characterGroup(id: string): string {
   const series = CHARACTERS[id]?.series
   if (!series) return '原創動物'
-  if (FAN_SERIES.has(series) || FAN_IDS.has(id)) return '動漫同人角色'
+  if (FAN_SERIES_OF[id]) return FAN_SERIES_OF[id]
   if (series.startsWith('Broadside')) return series.includes('骷髏') ? '骷髏頭盔' : series.includes('兔耳') || series.includes('賽博') ? '頭盔戰士' : '街頭潮人'
   const body = bodyTypeOf(id)
   if (body === 'female') return id.startsWith('vroid-cis-') ? '女生・學院制服' : '女生・百變造型'

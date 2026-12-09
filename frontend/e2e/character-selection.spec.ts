@@ -38,9 +38,10 @@ test('series portrait opens the first character with single-canvas carousel and 
     const page = await context.newPage()
     await page.goto('/join/' + roomId)
     const zoroBefore = await page.getByTestId('join-character-zoro').getAttribute('aria-pressed').catch(() => null)
-    // categories group by gender / look; fan-made anime models share one group
-    const category = page.getByTestId('join-character-group-動漫同人角色')
-    await expect(category.getByTestId('character-portrait')).toHaveAttribute('data-character', 'naruto')
+    // original characters group by gender / look; fan-made anime models group by series
+    const category = page.getByTestId('join-character-group-航海王')
+    await expect(category.getByTestId('character-portrait')).toHaveAttribute('data-character', 'zoro')
+    await expect(page.getByTestId('join-character-group-火影忍者').getByTestId('character-portrait')).toHaveAttribute('data-character', 'naruto')
     await expect(page.getByTestId('join-character-group-女生・學院制服').getByTestId('character-portrait')).toHaveAttribute('data-character', 'vroid-cis-aisa')
     // hidden legacy series are not offered
     await expect(page.getByTestId('join-character-group-BLEACH 死神')).toHaveCount(0)
@@ -52,7 +53,7 @@ test('series portrait opens the first character with single-canvas carousel and 
     await expect(page.getByTestId('character-preview')).toHaveCount(0)
     await page.getByTestId('join-character-zoro').tap()
     await expect(page.getByTestId('preview-character-name')).toHaveText('索隆')
-    await expect(page.getByTestId('preview-character-position')).toHaveText('3 / 18')
+    await expect(page.getByTestId('preview-character-position')).toHaveText('1 / 4')
     const stage = page.getByTestId('preview-scene')
     const canvas = stage.locator('canvas')
     await expect(canvas).toBeVisible()
@@ -64,7 +65,7 @@ test('series portrait opens the first character with single-canvas carousel and 
     await page.getByTestId('preview-next').tap()
     await expect(page.getByTestId('preview-character-name')).toHaveText('香吉士')
     await expect(canvas).toHaveAttribute('data-carousel-reuse', 'same')
-    await expect(page.getByTestId('preview-character-position')).toHaveText('4 / 18')
+    await expect(page.getByTestId('preview-character-position')).toHaveText('2 / 4')
     // every offered character is a GLB; greeting starts once the model has rendered
     await expect(page.getByTestId('character-model-quality')).toHaveText('高品質模型', {timeout:20000})
     await stage.tap()
