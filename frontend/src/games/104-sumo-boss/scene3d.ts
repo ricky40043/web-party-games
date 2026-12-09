@@ -60,11 +60,11 @@ export class SumoScene {
 
     this.groupCamera = new three.GroupCameraController({
       preset: 'boss-raid',
-      direction: [0, 0.7, 0.72],
-      lookAtOffset: [0, 0.8, wz(CY)],
+      direction: [0, 0.66, 0.75],
+      lookAtOffset: [0, 0.9, wz(CY)],
       fov: 42,
-      minDistance: 21,
-      maxDistance: 36,
+      minDistance: 15,
+      maxDistance: 25,
       bounds: { minX: -12, maxX: 12, minZ: -9, maxZ: 10 },
     })
 
@@ -217,33 +217,33 @@ export class SumoScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
-        this.assets.loadPbrMaterial('material.wood.planks.01', { repeat: [16, 12], roughness: 0.74, color: 0x9c6b42 }).then((m) => {
+        this.assets.loadPbrMaterial('material.planks.01', { repeat: [16, 12], roughness: 0.74, color: 0x9c6b42 }).then((m) => {
           if (!this.disposed) outerFloor.material = m
         }),
-        this.assets.loadPbrMaterial('material.wood.planks.01', { repeat: [6, 6], roughness: 0.78, color: 0x7c4e2a }).then((m) => {
+        this.assets.loadPbrMaterial('material.wood.01', { repeat: [6, 6], roughness: 0.78, color: 0x7c4e2a }).then((m) => {
           if (!this.disposed) platform.material = m
         }),
         this.assets.loadPbrMaterial('material.sand.01', { repeat: [4, 4], roughness: 0.9, color: 0xf0d6a8 }).then((m) => {
           if (!this.disposed) dohyo.material = m
         }),
-        this.assets.placeModel('dungeon.torch.01', [
-          { x: -13.5, y: 0.5, z: z - 10, height: 3.4, rotationY: 0 },
-          { x: 13.5, y: 0.5, z: z - 10, height: 3.4, rotationY: 0 },
-          { x: -15.5, y: 0.5, z: z + 2, height: 3.2, rotationY: 0 },
-          { x: 15.5, y: 0.5, z: z + 2, height: 3.2, rotationY: 0 },
+        this.assets.placeModel('scenery.dungeon.torch.01', [
+          { x: -11.5, y: 0.2, z: z - 8.5, height: 3.4, rotationY: 0 },
+          { x: 11.5, y: 0.2, z: z - 8.5, height: 3.4, rotationY: 0 },
+          { x: -12.5, y: 0.2, z: z + 2, height: 3.2, rotationY: 0 },
+          { x: 12.5, y: 0.2, z: z + 2, height: 3.2, rotationY: 0 },
         ]),
-        this.assets.placeModel('dungeon.banner.red.01', [
-          { x: -11.5, y: 1.8, z: z - 12.5, height: 3.2, rotationY: 0 },
-          { x: 0, y: 2.0, z: z - 13.5, height: 3.5, rotationY: 0 },
-          { x: 11.5, y: 1.8, z: z - 12.5, height: 3.2, rotationY: 0 },
+        this.assets.placeModel('scenery.dungeon.banner.01', [
+          { x: -9.5, y: 1.5, z: z - 10.5, height: 3.2, rotationY: 0 },
+          { x: 0, y: 1.6, z: z - 11.2, height: 3.5, rotationY: 0 },
+          { x: 9.5, y: 1.5, z: z - 10.5, height: 3.2, rotationY: 0 },
         ]),
         this.assets.placeModel('nature.tree.oak.01', [
-          { x: -20, y: -0.2, z: z - 15, height: 9.2, rotationY: 0.5 },
-          { x: 20, y: -0.2, z: z - 15, height: 9.2, rotationY: 2.1 },
-          { x: -23, y: -0.2, z: z - 2, height: 8.6, rotationY: 1.3 },
-          { x: 23, y: -0.2, z: z - 2, height: 8.6, rotationY: -0.9 },
+          { x: -18, y: -0.2, z: z - 12, height: 8.8, rotationY: 0.5 },
+          { x: 18, y: -0.2, z: z - 12, height: 8.8, rotationY: 2.1 },
+          { x: -20, y: -0.2, z: z - 2, height: 8.2, rotationY: 1.3 },
+          { x: 20, y: -0.2, z: z - 2, height: 8.2, rotationY: -0.9 },
         ]),
-        this.assets.applyHdri(s, 'hdri.sunset.01', { asBackground: true, backgroundBlurriness: 0.05 }).then(() => {
+        this.assets.applyHdri(s, 'hdri.dusk.01', { asBackground: true, backgroundBlurriness: 0.05 }).then(() => {
           if (!this.disposed) this.engine.hideSkyDome()
         }),
       ])
@@ -291,7 +291,7 @@ export class SumoScene {
 
     ;(this.edge.material as THREE.MeshStandardMaterial).color.set(L.danger() > 0.75 ? 0xff4d6d : 0xfef3c7)
 
-    const targets: three.CameraTarget[] = [{ id: 'boss', x: bx, y: 1.8, z: bz, radius: 4.5 }]
+    const targets: three.CameraTarget[] = [{ id: 'boss', x: bx, y: 1.8, z: bz, radius: 3.2 }]
     this.chars.forEach((ch, id) => {
       const w = L.wrestlers.get(id)!
       ch.root.visible = !w.out && (w.invuln <= 0 || Math.floor(now * 12) % 2 !== 0)

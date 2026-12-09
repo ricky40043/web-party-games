@@ -181,7 +181,7 @@ export class TaxiScene {
         this.assets.loadPbrMaterial('material.asphalt.01', { repeat: [6, 4], roughness: 0.84, color: 0x697285 }).then((m) => {
           if (!this.disposed) roadMeshes.forEach((rm) => (rm.material = m))
         }),
-        this.assets.loadPbrMaterial('material.stone.tiles.01', { repeat: [3, 2], roughness: 0.82, color: 0xd8d6c8 }).then((m) => {
+        this.assets.loadPbrMaterial('material.tiles.01', { repeat: [3, 2], roughness: 0.82, color: 0xd8d6c8 }).then((m) => {
           if (!this.disposed) sidewalkMeshes.forEach((sm) => (sm.material = m))
         }),
         this.assets.applyHdri(this.engine.scene, 'hdri.day.01', { asBackground: true, backgroundBlurriness: 0.06 }).then(() => {

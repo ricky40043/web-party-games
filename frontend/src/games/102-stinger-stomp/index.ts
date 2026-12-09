@@ -290,7 +290,8 @@ class StingerStompGame implements MiniGame {
     draw.roundRect(g, 80, 84, 760, 50, 25, 'rgba(0,0,0,0.4)')
     const ratio = b.hp / b.maxHp
     draw.roundRect(g, 86, 90, Math.max(40, 748 * ratio), 38, 19, ratio < 0.5 ? '#ff5c5c' : '#ffb02e')
-    draw.text(g, `🐝 嗡嗡女王 ${b.hp} / ${b.maxHp}`, 460, 110, 28, '#fff')
+    const isDragon = this.scene?.engine.canvas.dataset.artStyle === 'detailed'
+    draw.text(g, `${isDragon ? '🐉 暗影巨龍' : '🐝 嗡嗡女王'} ${b.hp} / ${b.maxHp}`, 460, 110, 28, '#fff')
     const label =
       b.state === 'rest'
         ? `🦶 喘氣中！快踩！ ${Math.max(0, REST_TIME - b.t).toFixed(1)}s`
@@ -299,8 +300,12 @@ class StingerStompGame implements MiniGame {
           : b.state === 'defeated'
             ? '🏆 魔王倒下了！'
             : L.enraged
-              ? '😡 魔王發怒：毒針加倍！'
-              : '🐝 躲開毒針，等魔王俯衝'
+              ? isDragon
+                ? '😡 巨龍發怒：暗影彈加倍！'
+                : '😡 魔王發怒：毒針加倍！'
+              : isDragon
+                ? '🐉 躲開暗影彈，等巨龍俯衝'
+                : '🐝 躲開毒針，等魔王俯衝'
     draw.text(g, label, 1500, 110, 34, '#fff')
     if (b.state === 'defeated') {
       draw.roundRect(g, 560, 440, 800, 200, 40, 'rgba(0,0,0,0.55)')

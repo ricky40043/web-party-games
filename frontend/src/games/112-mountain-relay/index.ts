@@ -144,7 +144,7 @@ class MountainRelay implements MiniGame {
     if(this.scene?.engine.renderer)g.clearRect(0,0,this.c.width,this.c.height)
     else draw.clear(g, '#8fd3ff', '#cdeeff')
     // 左右兩隊各 900 寬，中間 120 留給山形進度圖
-    this.logic.runs.forEach((run, i) => this.drawLane(run, i * 1020, 900))
+    this.logic.runs.forEach((run, i) => this.drawLane(run, i, i * 1020, 900))
     this.drawMiniMap()
     if (this.logic.over) {
       const winner = [...this.logic.runs].sort((a, b) => this.logic.teamScore(b) - this.logic.teamScore(a))[0]
@@ -155,7 +155,7 @@ class MountainRelay implements MiniGame {
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
   }
 
-  private drawLane(run: TeamRun, x0: number, w: number) {
+  private drawLane(run: TeamRun, laneIdx: number, x0: number, w: number) {
     const { g } = this.c
     const cx = x0 + w / 2
     const yOf = (d: number) => RUNNER_Y - (d - run.d) * PX_PER_M
@@ -215,7 +215,7 @@ class MountainRelay implements MiniGame {
         for (let x = x0 + 40; x < x0 + w - 40; x += 40) g.fillRect(x, y - 6, 20, 12)
         draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, cx, y - 30, 30, '#1b2a4a')
       } else {
-        const gpt = this.scene!.projectLogic(cx, y, 2.5)
+        const gpt = this.scene!.projectLogic(laneIdx, cx, y, 2.5)
         draw.roundRect(g, gpt.x - 115, gpt.y - 20, 230, 40, 14, 'rgba(255,255,255,0.88)')
         draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, gpt.x, gpt.y, 24, '#1b2a4a')
       }
@@ -241,7 +241,7 @@ class MountainRelay implements MiniGame {
         if (stunned) draw.text(g, '💫', cx + run.x * LAT_PX, RUNNER_Y - 56, 40)
         draw.text(g, p.name, cx + run.x * LAT_PX, RUNNER_Y + 62, 26, '#1b2a4a')
       } else if (stunned) {
-        const spt = this.scene!.projectLogic(cx + run.x * LAT_PX, RUNNER_Y, 3.2)
+        const spt = this.scene!.projectLogic(laneIdx, cx + run.x * LAT_PX, RUNNER_Y, 3.2)
         draw.text(g, '💫', spt.x, spt.y, 38)
       }
     }

@@ -82,11 +82,11 @@ export class RescueScene {
 
     this.groupCamera = new three.GroupCameraController({
       preset: 'top-down-arena',
-      direction: [0, 0.72, 0.69],
+      direction: [0, 0.68, 0.73],
       lookAtOffset: [0, 0.5, 0],
       fov: 42,
-      minDistance: 22,
-      maxDistance: 40,
+      minDistance: 15,
+      maxDistance: 27,
       bounds: { minX: -14, maxX: 14, minZ: -9, maxZ: 9 },
     })
 
@@ -251,7 +251,7 @@ export class RescueScene {
     })
 
     const targets: three.CameraTarget[] = [
-      { id: 'highland', x: wx(HIGHLAND.x + HIGHLAND.w / 2), y: 0.6, z: wz(HIGHLAND.y + HIGHLAND.h / 2), radius: 6.5 },
+      { id: 'highland', x: wx(HIGHLAND.x + HIGHLAND.w / 2), y: 0.6, z: wz(HIGHLAND.y + HIGHLAND.h / 2), radius: 4.2 },
     ]
     L.players.forEach((p) => {
       const ch = this.chars.get(p.id)

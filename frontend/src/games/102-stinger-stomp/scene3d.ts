@@ -205,11 +205,20 @@ export class BeeScene {
       this.heroes.set(p.id, ch)
     })
 
-    // 精細版：寫實大黃蜂 GLB + 真實草地 PBR + 寫實橡樹林 + 遠景山壁 + 360° 日光 HDRI
+    // 精細版：寫實暗影巨龍 GLB（帶完整彩色 PBR 貼圖與展翼動畫）+ 真實草地 PBR + 寫實橡樹林 + 遠景山壁 + 360° 日光 HDRI
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
-      this.classicBee.scale.setScalar(1.22)
       void Promise.all([
+        this.assets.loadAnimatedModel('boss.dragon.shadow.01', 4.8).then(({ group, mixer, clips }) => {
+          if (this.disposed) return
+          group.position.set(0, -1.1, 0)
+          group.rotation.y = Math.PI
+          this.bee.add(group)
+          this.classicBee.visible = false
+          this.hornetMixer = mixer
+          const clip = clips.find((c) => /fly|flap|hover|wing/i.test(c.name)) ?? clips[0]
+          if (clip) mixer.clipAction(clip).play()
+        }),
         this.assets.loadPbrMaterial('material.grass.01', { repeat: [18, 14], roughness: 0.92 }).then((m) => {
           if (!this.disposed) outerFloor.material = m
         }),

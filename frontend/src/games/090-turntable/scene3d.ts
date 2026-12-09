@@ -192,22 +192,22 @@ export class TurntableScene {
         this.assets.loadPbrMaterial('material.grass.01', { repeat: [20, 16], roughness: 0.92 }).then((m) => {
           if (!this.disposed) outerGround.material = m
         }),
-        this.assets.loadPbrMaterial('material.stone.tiles.01', { repeat: [8, 8], roughness: 0.85, color: 0xe6c8a2 }).then((m) => {
+        this.assets.loadPbrMaterial('material.tiles.01', { repeat: [8, 8], roughness: 0.85, color: 0xe6c8a2 }).then((m) => {
           if (!this.disposed) plaza.material = m
         }),
-        this.assets.loadPbrMaterial('material.wood.planks.01', { repeat: [2, 2], roughness: 0.72, color: 0xfff0c2 }).then((m) => {
+        this.assets.loadPbrMaterial('material.planks.01', { repeat: [2, 2], roughness: 0.72, color: 0xfff0c2 }).then((m) => {
           if (!this.disposed) oddSlices.forEach((s) => (s.material = m))
         }),
-        this.assets.loadPbrMaterial('material.wood.planks.01', { repeat: [2, 2], roughness: 0.78, color: 0xefc06b }).then((m) => {
+        this.assets.loadPbrMaterial('material.planks.01', { repeat: [2, 2], roughness: 0.78, color: 0xefc06b }).then((m) => {
           if (!this.disposed) evenSlices.forEach((s) => (s.material = m))
         }),
-        this.assets.placeModel('dungeon.pillar.01', [
+        this.assets.placeModel('scenery.dungeon.pillar.01', [
           { x: -13.5, y: -0.2, z: -10.5, height: 4.5, rotationY: 0 },
           { x: 13.5, y: -0.2, z: -10.5, height: 4.5, rotationY: 0 },
           { x: -15.5, y: -0.2, z: 6.5, height: 4.2, rotationY: 0 },
           { x: 15.5, y: -0.2, z: 6.5, height: 4.2, rotationY: 0 },
         ]),
-        this.assets.placeModel('dungeon.banner.red.01', [
+        this.assets.placeModel('scenery.dungeon.banner.01', [
           { x: -13.5, y: 1.6, z: -9.8, height: 2.2, rotationY: 0 },
           { x: 13.5, y: 1.6, z: -9.8, height: 2.2, rotationY: 0 },
         ]),
