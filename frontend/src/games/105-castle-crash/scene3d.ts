@@ -74,11 +74,11 @@ export class CastleScene {
 
     this.groupCamera = new three.GroupCameraController({
       preset: 'top-down-arena',
-      direction: [0, 0.72, 0.69],
+      direction: [0, 0.68, 0.73],
       lookAtOffset: [0, 0.6, 0],
       fov: 42,
-      minDistance: 22,
-      maxDistance: 40,
+      minDistance: 15,
+      maxDistance: 27,
       bounds: { minX: -14, maxX: 14, minZ: -9, maxZ: 9 },
     })
 
@@ -214,39 +214,39 @@ export class CastleScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
-        this.assets.loadPbrMaterial('material.stone.tiles.01', { repeat: [12, 8], roughness: 0.84, color: 0x80799a }).then((m) => {
+        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [10, 6], roughness: 0.84, color: 0x80799a }).then((m) => {
           if (!this.disposed) stageFloors.forEach((fl) => (fl.material = m))
         }),
-        this.assets.loadPbrMaterial('material.stone.tiles.01', { repeat: [20, 16], roughness: 0.9, color: 0x3b3154 }).then((m) => {
+        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [16, 12], roughness: 0.9, color: 0x4b3f68 }).then((m) => {
           if (!this.disposed) outerGround.material = m
         }),
-        this.assets.loadPbrMaterial('material.wood.planks.01', { repeat: [2, 4], roughness: 0.78, color: 0x9b6238 }).then((m) => {
+        this.assets.loadPbrMaterial('material.planks.01', { repeat: [2, 4], roughness: 0.78, color: 0x9b6238 }).then((m) => {
           if (!this.disposed) {
             this.gate.material = m
             ramLog.material = m
           }
         }),
-        this.assets.placeModel('dungeon.pillar.01', [
+        this.assets.placeModel('scenery.dungeon.pillar.01', [
           { x: -15.5, y: 0, z: -7.5, height: 4.8, rotationY: 0 },
           { x: -5.5, y: 0, z: -7.5, height: 4.8, rotationY: 0 },
           { x: 4.5, y: 0, z: -7.5, height: 4.8, rotationY: 0 },
           { x: -15.5, y: 0, z: 8.8, height: 4.5, rotationY: 0 },
           { x: 4.5, y: 0, z: 8.8, height: 4.5, rotationY: 0 },
         ]),
-        this.assets.placeModel('dungeon.torch.01', [
+        this.assets.placeModel('scenery.dungeon.torch.01', [
           { x: -15.5, y: 1.8, z: -6.9, height: 2.6, rotationY: 0 },
           { x: -5.5, y: 1.8, z: -6.9, height: 2.6, rotationY: 0 },
           { x: 4.5, y: 1.8, z: -6.9, height: 2.6, rotationY: 0 },
         ]),
-        this.assets.placeModel('dungeon.banner.red.01', [
+        this.assets.placeModel('scenery.dungeon.banner.01', [
           { x: -10.5, y: 1.5, z: -7.5, height: 3.0, rotationY: 0 },
           { x: -0.5, y: 1.5, z: -7.5, height: 3.0, rotationY: 0 },
         ]),
         this.assets.placeModel('nature.rock.volcanic_face.01', [
-          { x: -28, y: -3.5, z: -26, height: 15, rotationY: 0.35 },
-          { x: 28, y: -3.5, z: -26, height: 15, rotationY: -0.35 },
+          { x: -24, y: -3.5, z: -22, height: 15, rotationY: 0.35 },
+          { x: 24, y: -3.5, z: -22, height: 15, rotationY: -0.35 },
         ]),
-        this.assets.applyHdri(s, 'hdri.sunset.01', { asBackground: true, backgroundBlurriness: 0.06 }).then(() => {
+        this.assets.applyHdri(s, 'hdri.dusk.01', { asBackground: true, backgroundBlurriness: 0.06 }).then(() => {
           if (!this.disposed) this.engine.hideSkyDome()
         }),
       ])
@@ -325,9 +325,9 @@ export class CastleScene {
     })
 
     const targets: three.CameraTarget[] = []
-    if (L.stage === 1) targets.push({ id: 'ram-gate', x: wx(GATE_X - 180), y: 1.0, z: wz(580), radius: 7.5 })
-    else if (L.stage === 2) targets.push({ id: 'wall-center', x: 0, y: 0.5, z: wz(580), radius: 8.5 })
-    else targets.push({ id: 'boss', x: wx(L.bossX), y: 1.6, z: wz(BOSS_Y), radius: 6.5 })
+    if (L.stage === 1) targets.push({ id: 'ram-gate', x: wx(GATE_X - 240), y: 1.0, z: wz(580), radius: 5.0 })
+    else if (L.stage === 2) targets.push({ id: 'wall-center', x: 0, y: 0.5, z: wz(580), radius: 5.5 })
+    else targets.push({ id: 'boss', x: wx(L.bossX), y: 1.6, z: wz(BOSS_Y), radius: 4.5 })
 
     this.chars.forEach((ch, id) => {
       const p = L.players.get(id)!

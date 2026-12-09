@@ -125,19 +125,40 @@ export class AssetManager {
     return this.diagnostics.some((d) => d.style === 'detailed' && d.status === 'loaded' && !d.isFallback)
   }
 
-  /** 載入並快取單一 GLB/glTF 資產模板（支援請求去重） */
+  /** 載入並快取單一 GLB/glTF 資產模板（支援 glb 與 split-glb 請求去重） */
   loadGltf(id: string): Promise<GLTF> {
     if (this.disposed) return Promise.reject(new Error('AssetManager disposed'))
     const variant = resolveAssetVariant(id, this.style)
-    if (!variant || variant.type !== 'glb' || !variant.url) {
+    const isGlb = variant?.type === 'glb' && !!variant.url
+    const isSplitGlb = variant?.type === 'split-glb' && !!variant.parts?.length
+    if (!variant || (!isGlb && !isSplitGlb)) {
       return Promise.reject(new Error(`No GLB variant for asset "${id}" in style "${this.style}"`))
     }
     const existing = this.gltfCache.get(id)
     if (existing) return existing
 
     const start = performance.now()
-    const job = this.gltfLoader
-      .loadAsync(variant.url)
+    const loadPromise: Promise<GLTF> = isGlb
+      ? this.gltfLoader.loadAsync(variant.url!)
+      : Promise.all(
+          variant.parts!.map((u) =>
+            fetch(u).then((res) => {
+              if (!res.ok) throw new Error(`HTTP ${res.status} for ${u}`)
+              return res.arrayBuffer()
+            }),
+          ),
+        ).then((chunks) => {
+          const total = chunks.reduce((s, b) => s + b.byteLength, 0)
+          const merged = new Uint8Array(total)
+          let offset = 0
+          for (const c of chunks) {
+            merged.set(new Uint8Array(c), offset)
+            offset += c.byteLength
+          }
+          return this.gltfLoader.parseAsync(merged.buffer, '')
+        })
+
+    const job = loadPromise
       .then((gltf) => {
         if (this.disposed) {
           disposeObject3DResources([gltf.scene])

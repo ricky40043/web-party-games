@@ -59,11 +59,11 @@ export class CookieScene {
 
     this.groupCamera = new three.GroupCameraController({
       preset: 'top-down-arena',
-      direction: [0, 0.74, 0.67],
+      direction: [0, 0.72, 0.69],
       lookAtOffset: [0, 0.6, wz(CY)],
       fov: 42,
-      minDistance: 21,
-      maxDistance: 34,
+      minDistance: 15,
+      maxDistance: 24,
       bounds: { minX: -10, maxX: 10, minZ: -8, maxZ: 10 },
     })
 
@@ -154,7 +154,7 @@ export class CookieScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
-        this.assets.loadPbrMaterial('material.wood.planks.01', { repeat: [14, 10], roughness: 0.75, color: 0xdfb184 }).then((m) => {
+        this.assets.loadPbrMaterial('material.planks.01', { repeat: [14, 10], roughness: 0.75, color: 0xdfb184 }).then((m) => {
           if (!this.disposed) table.material = m
         }),
         this.assets.loadPbrMaterial('material.sand.01', { repeat: [3, 3], roughness: 0.92, color: 0xf4c57b }).then((m) => {
@@ -204,7 +204,7 @@ export class CookieScene {
       ;(g.material as THREE.MeshStandardMaterial).color.set(i === cuts.length - 1 && phase === 'reveal' ? 0xffffff : 0x5d2e0f)
     })
 
-    const targets: three.CameraTarget[] = [{ id: 'cookie-center', x: 0, y: 0.8, z: wz(CY), radius: 7.5 }]
+    const targets: three.CameraTarget[] = [{ id: 'cookie-center', x: 0, y: 0.8, z: wz(CY), radius: 5.6 }]
     this.chars.forEach((view, id) => {
       const p = shown[id]
       const alive = logic.alive.has(id)
