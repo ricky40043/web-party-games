@@ -66,12 +66,12 @@ const FAN_ORDER = [
   '鏈鋸人', '咒術迴戰', '葬送的芙莉蓮', 'BLEACH 死神', '進擊的巨人', '電馭叛客：邊緣行者',
   '音速小子', 'VOCALOID', '寶可夢', '一拳超人', '死亡筆記本', '我獨自升級', 'Half-Life', '原創角色',
 ]
-export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', '頭盔戰士', '骷髏頭盔', ...FAN_ORDER, '原創動物'] as const
+export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', ...FAN_ORDER, '原創動物'] as const
 export function characterGroup(id: string): string {
   const series = CHARACTERS[id]?.series
   if (!series) return '原創動物'
   if (FAN_SERIES_OF[id]) return FAN_SERIES_OF[id]
-  if (series.startsWith('Broadside')) return series.includes('骷髏') ? '骷髏頭盔' : series.includes('兔耳') || series.includes('賽博') ? '頭盔戰士' : '街頭潮人'
+  if (series.startsWith('Broadside')) return '街頭潮人'
   const body = bodyTypeOf(id)
   if (body === 'female') return id.startsWith('vroid-cis-') ? '女生・學院制服' : '女生・百變造型'
   return '男生角色'
