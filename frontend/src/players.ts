@@ -63,7 +63,7 @@ for (const c of DRIVE_VRM_CHARACTERS) {
 }
 const FAN_ORDER = [
   '火影忍者', '航海王', '七龍珠', '我推的孩子', '鬼滅之刃', '獵人',
-  '鏈鋸人', '咒術迴戰', '葬送的芙莉蓮', 'BLEACH 死神', '進擊的巨人',
+  '鏈鋸人', '咒術迴戰', '葬送的芙莉蓮', 'BLEACH 死神', '進擊的巨人', '電馭叛客：邊緣行者',
   '音速小子', 'VOCALOID', '寶可夢', '一拳超人', '死亡筆記本', '我獨自升級', 'Half-Life', '原創角色',
 ]
 export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', '頭盔戰士', '骷髏頭盔', ...FAN_ORDER, '原創動物'] as const

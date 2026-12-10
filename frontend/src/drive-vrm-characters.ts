@@ -52,12 +52,12 @@ export const DRIVE_VRM_CHARACTERS: readonly DriveVrmCharacter[] = [
 
   // 原創／未標註作品
   { id: 'drive-vrm-3384082866828365030', label: 'Boredtest', emoji: '🧑', series: '原創角色' },
-  { id: 'drive-vrm-3525043541554790875', label: '原創角色 3525', emoji: '🧑', series: '原創角色' },
-  { id: 'drive-vrm-3967275601872646647', label: '原創角色 3967', emoji: '🧑', series: '原創角色' },
-  { id: 'drive-vrm-4012944760923712328', label: '原創角色 FBX', emoji: '🧑', series: '原創角色' },
+  { id: 'drive-vrm-3525043541554790875', label: '妮可·羅賓', emoji: '🌸', series: '航海王' },
+  { id: 'drive-vrm-3967275601872646647', label: '時透無一郎', emoji: '🌫️', series: '鬼滅之刃' },
+  { id: 'drive-vrm-4012944760923712328', label: '西魯', emoji: '🪲', series: '七龍珠' },
   { id: 'drive-vrm-4748169743500498410', label: '原創角色 4748', emoji: '🧑', series: '原創角色' },
-  { id: 'drive-vrm-6633345318536563986', label: '原創角色 R', emoji: '🧑', series: '原創角色' },
-  { id: 'drive-vrm-6656586954493392716', label: '原創角色 6656', emoji: '🧑', series: '原創角色' },
-  { id: 'drive-vrm-7535030957077201612', label: '原創角色 D', emoji: '🧑', series: '原創角色' },
-  { id: 'drive-vrm-9021011962865843127', label: '原創角色 9021', emoji: '🧑', series: '原創角色' },
+  { id: 'drive-vrm-6633345318536563986', label: '松本亂菊', emoji: '⚔️', series: 'BLEACH 死神' },
+  { id: 'drive-vrm-6656586954493392716', label: '酷拉皮卡', emoji: '⛓️', series: '獵人' },
+  { id: 'drive-vrm-7535030957077201612', label: '大衛·馬丁尼茲', emoji: '⚡', series: '電馭叛客：邊緣行者' },
+  { id: 'drive-vrm-9021011962865843127', label: '日向雛田', emoji: '👁️', series: '火影忍者' },
 ]
