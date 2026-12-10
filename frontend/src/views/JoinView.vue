@@ -106,7 +106,6 @@ function onScanned(roomCode: string) {
               <span class="join-name" data-testid="join-hero-name">{{ CHARACTERS[character]?.label }}</span>
             </div>
             <div class="absolute right-2 top-2 flex flex-col items-end gap-1.5" role="group" aria-label="隨機選角">
-              <button type="button" class="btn-ghost !px-3 !py-1.5 text-sm" data-testid="join-reroll" :aria-pressed="randomGender === 'any'" :class="randomGender === 'any' ? 'reroll-on' : ''" @click="reroll('any')">🎲 隨機</button>
               <button type="button" class="btn-ghost !px-3 !py-1.5 text-sm" data-testid="join-reroll-female" :aria-pressed="randomGender === 'female'" :class="randomGender === 'female' ? 'reroll-on' : ''" @click="reroll('female')">👧 隨機女生</button>
               <button type="button" class="btn-ghost !px-3 !py-1.5 text-sm" data-testid="join-reroll-male" :aria-pressed="randomGender === 'male'" :class="randomGender === 'male' ? 'reroll-on' : ''" @click="reroll('male')">👦 隨機男生</button>
             </div>
