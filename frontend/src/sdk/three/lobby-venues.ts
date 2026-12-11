@@ -26,8 +26,8 @@ export const LOBBY_PROP_META: Record<string, { label: string; verb: string; emoj
   bomb: { label: '手榴彈', verb: '投擲', emoji: '💣', color: 0xff4d4f, glb: 'game-assets/weapons/stick_grenade.glb', height: 0.72 },
   shuriken: { label: '苦無', verb: '射出', emoji: '🗡️', color: 0x38bdf8, glb: 'game-assets/weapons/kunai.glb', height: 0.75 },
   hammer: { label: '步槍', verb: '射擊', emoji: '🔫', color: 0xfacc15, glb: 'game-assets/weapons/akmn.glb', height: 0.52 },
-  pie: { label: '雕花戰鎚', verb: '重砸', emoji: '🔨', color: 0xd97706, glb: 'game-assets/weapons/ornate_war_hammer.glb', height: 1.15 },
-  snowball: { label: '軍刀', verb: '揮砍', emoji: '⚔️', color: 0x67e8f9, glb: 'game-assets/weapons/wooden_handle_saber.glb', height: 1.18 },
+  pie: { label: '雕花戰鎚', verb: '重砸', emoji: '🔨', color: 0xd97706, glb: 'game-assets/weapons/ornate_war_hammer.glb', height: 1.25 },
+  snowball: { label: '軍刀', verb: '揮砍', emoji: '⚔️', color: 0x0284c7, glb: 'game-assets/weapons/wooden_handle_saber.glb', height: 1.48 },
 }
 
 export function normalizeLobbyVenue(v?: string): LobbyVenueId {
@@ -379,63 +379,69 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
 export function createLobbyPropMesh(kind: string): THREE.Group {
   const g = new THREE.Group()
   if (kind === 'bullet') {
-    // High-visibility golden tracer beam
+    // High-contrast fiery orange + bright gold tracer beam (clearly visible even on bright marble)
     const core = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.055, 0.03, 1.55, 8),
-      new THREE.MeshBasicMaterial({ color: 0xfffbeb }),
+      new THREE.CylinderGeometry(0.06, 0.035, 2.4, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffd700 }),
     )
     core.rotation.x = Math.PI / 2
     const glow = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.06, 1.85, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.65 }),
+      new THREE.CylinderGeometry(0.14, 0.08, 2.7, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff4500, transparent: true, opacity: 0.8 }),
     )
     glow.rotation.x = Math.PI / 2
     g.add(core, glow)
     return g
   }
   if (kind === 'slash') {
-    // Bright cyan/white sword slash crescent arc
-    const arc = new THREE.Mesh(
-      new THREE.RingGeometry(0.9, 2.05, 24, 1, -Math.PI * 0.45, Math.PI * 0.9),
-      new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
+    // High-contrast deep blue + electric cyan sword slash crescent arc (pops on marble & dark floors)
+    const outer = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 2.35, 28, 1, -Math.PI * 0.48, Math.PI * 0.96),
+      new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
     )
-    arc.rotation.x = -Math.PI / 2
+    outer.rotation.x = -Math.PI / 2
     const inner = new THREE.Mesh(
-      new THREE.RingGeometry(1.45, 1.98, 24, 1, -Math.PI * 0.4, Math.PI * 0.8),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, side: THREE.DoubleSide }),
+      new THREE.RingGeometry(1.45, 2.18, 28, 1, -Math.PI * 0.44, Math.PI * 0.88),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.95, side: THREE.DoubleSide }),
     )
     inner.rotation.x = -Math.PI / 2
     inner.position.y = 0.02
-    g.add(arc, inner)
+    const edge = new THREE.Mesh(
+      new THREE.RingGeometry(1.92, 2.12, 28, 1, -Math.PI * 0.4, Math.PI * 0.8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98, side: THREE.DoubleSide }),
+    )
+    edge.rotation.x = -Math.PI / 2
+    edge.position.y = 0.04
+    g.add(outer, inner, edge)
     return g
   }
   if (kind === 'slam') {
-    // Heavy war-hammer golden shockwave rings
+    // Heavy war-hammer golden-orange shockwave rings
     const outer = new THREE.Mesh(
-      new THREE.RingGeometry(0.4, 0.95, 28),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
+      new THREE.RingGeometry(0.4, 1.05, 28),
+      new THREE.MeshBasicMaterial({ color: 0xea580c, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
     )
     outer.rotation.x = -Math.PI / 2
     const pillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.35, 0.7, 1.4, 14, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.65, side: THREE.DoubleSide }),
+      new THREE.CylinderGeometry(0.38, 0.78, 1.6, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.78, side: THREE.DoubleSide }),
     )
-    pillar.position.y = 0.7
+    pillar.position.y = 0.8
     g.add(outer, pillar)
     return g
   }
   if (kind === 'kunai') {
-    // Straight-flying kunai with cyan air-streak trail
+    // Straight-flying kunai with high-contrast deep-blue/cyan wind streak trail
     const streak = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.025, 0.08, 1.25, 8),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }),
+      new THREE.CylinderGeometry(0.04, 0.14, 2.0, 8),
+      new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.82 }),
     )
     streak.rotation.x = Math.PI / 2
-    streak.position.z = -0.55
+    streak.position.z = -0.95
     g.add(streak)
     loadGlbTemplate(LOBBY_PROP_META.shuriken.glb)
       .then((tpl) => {
-        const fitted = fitStaticProp(tpl.clone(true), 0.75)
+        const fitted = fitStaticProp(tpl.clone(true), 0.95)
         const box = new THREE.Box3().setFromObject(fitted)
         fitted.position.sub(box.getCenter(new THREE.Vector3()))
         fitted.rotation.x = Math.PI / 2

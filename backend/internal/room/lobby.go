@@ -325,7 +325,7 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 
 			switch kind {
 			case "snowball": // Saber: close-range melee slash
-				q.Action, q.ActionUntil = "slash", t+360
+				q.Action, q.ActionUntil = "slash", t+440
 				target, dist := findNearest(3.0)
 				hitID := ""
 				if target != nil {
@@ -346,10 +346,10 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 					FromID:      p.ID,
 					StartX:      q.X,
 					StartZ:      q.Z,
-					EndX:        q.X + math.Sin(q.Facing)*1.8,
-					EndZ:        q.Z + math.Cos(q.Facing)*1.8,
+					EndX:        q.X + math.Sin(q.Facing)*2.0,
+					EndZ:        q.Z + math.Cos(q.Facing)*2.0,
 					LaunchedAt:  t,
-					LandAt:      t + 280,
+					LandAt:      t + 480,
 					HitPlayerID: hitID,
 				})
 
@@ -390,8 +390,8 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 				})
 
 			case "shuriken": // Kunai: fast straight-line dart shot
-				q.Action, q.ActionUntil = "throw_kunai", t+320
-				target, dist := findNearest(9.5)
+				q.Action, q.ActionUntil = "throw_kunai", t+360
+				target, dist := findNearest(12.0)
 				var endX, endZ float64
 				hitID := ""
 				if target != nil {
@@ -419,7 +419,7 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 					EndX:        endX,
 					EndZ:        endZ,
 					LaunchedAt:  t,
-					LandAt:      t + 170,
+					LandAt:      t + 360,
 					HitPlayerID: hitID,
 				})
 
@@ -453,13 +453,13 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 					EndX:        endX,
 					EndZ:        endZ,
 					LaunchedAt:  t,
-					LandAt:      t + 120,
+					LandAt:      t + 280,
 					HitPlayerID: hitID,
 				})
 
 			default: // Stick Grenade: parabolic lob + AoE explosion
 				q.Action, q.ActionUntil = "throw_grenade", t+450
-				target, dist := findNearest(7.8)
+				target, dist := findNearest(12.0)
 				var endX, endZ float64
 				hitID := ""
 				if target != nil {
@@ -500,7 +500,7 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 					EndX:        endX,
 					EndZ:        endZ,
 					LaunchedAt:  t,
-					LandAt:      t + 460,
+					LandAt:      t + 580,
 					HitPlayerID: hitID,
 				})
 			}
