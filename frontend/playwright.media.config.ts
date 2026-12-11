@@ -21,6 +21,8 @@ export default defineConfig({
     launchOptions: {
       args: [
         ...(gl === 'metal' ? ['--use-angle=metal'] : []),
+        ...(gl === 'hardware' && process.platform === 'linux' && process.env.MEDIA_ANGLE === 'vulkan'
+          ? ['--use-angle=vulkan', '--enable-features=Vulkan'] : []),
         '--enable-gpu',
         '--ignore-gpu-blocklist',
         '--disable-background-timer-throttling',
