@@ -672,11 +672,12 @@ export function buildBakeryScene(players: RosterPlayer[]): BakerySceneRefs {
     guideBeam.position.set(x, plateTopY + 0.72, 0.6)
     root.add(guideBeam)
 
-    // 動物大廚站在餐檯後方（面向 +Z 鏡頭）
+    // 動物大廚站在餐檯後方（面向 +Z 鏡頭）；關閉頭頂名字牌避免遮擋疊起來的三明治，改由 HUD 顯示在餐檯下方
     const ch = new three.PartyCharacter(p, i)
     ch.root.position.set(x, 0, -1.05)
     ch.setFacing(0)
     ch.setAnimation('idle', 1)
+    ch.setLabelVisible(false)
     attachChefHat(ch)
     root.add(ch.root)
     chars.set(p.id, ch)

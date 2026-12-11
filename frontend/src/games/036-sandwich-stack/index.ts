@@ -27,8 +27,20 @@ import {
 const JUDGE_TEXT: Record<Judge, string> = { perfect: '完美！', great: '很棒！', good: '還行', miss: '失誤' }
 const JUDGE_COLOR: Record<Judge, string> = { perfect: '#ffd23f', great: '#3ddc84', good: '#4cc9f0', miss: '#ff4d4d' }
 const JUDGE_HEX: Record<Judge, number> = { perfect: 0xffd23f, great: 0x3ddc84, good: 0x4cc9f0, miss: 0xff4d4d }
+const KIND_ICON: Record<Kind, string> = {
+  bread: '🍞',
+  lettuce: '🥬',
+  tomato: '🍅',
+  cheese: '🧀',
+  ham: '🍖',
+  egg: '🍳',
+  onion: '🧅',
+  cucumber: '🥒',
+  bacon: '🥓',
+}
 const SCALE = [294, 330, 370, 440, 494, 587, 659, 740] // D 大調五聲
 const TRAVEL_MS = BEAT_MS * 2.6 // 食材在餐盤上方滑過抵達導引框的時間
+const HUD_LOOKAHEAD_MS = 2300 // 大螢幕高對比節拍輸送帶提前顯示毫秒
 const PODIUM_SEC = 3.0
 
 interface Popup {
@@ -63,7 +75,7 @@ class SandwichStack implements MiniGame {
   private playedNote = 0
   private playedBeat = 0
   private popups: Popup[] = []
-  private lastSent = new Map<string, number>()
+  private feedbackSeq = 0
   private animResetAt = new Map<string, number>()
   private stackSnapshots = new Map<string, StackSnapshot>()
 
@@ -130,10 +142,34 @@ class SandwichStack implements MiniGame {
     this.ctx.requestFrame(preTick)
   }
 
+  private buildPhoneVisual() {
+    return {
+      kind: 'rhythm' as const,
+      title: '🔴 左鍵放料　🔵 右鍵蓋吐司',
+      originMs: this.startMs,
+      lanes: 2,
+      laneLabels: [
+        { label: '放料', color: '#ff4d6d' },
+        { label: '吐司', color: '#3a86ff' },
+      ],
+      lookaheadMs: 1800,
+      notes: this.notes.map((n) => ({
+        t: n.t,
+        lane: n.lane,
+        label: KIND_ICON[n.kind],
+      })),
+    }
+  }
+
   start() {
     this.startMs = this.ctx.now()
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '左：放料　右：蓋吐司', locked: false, score: '0 分' })
+    this.ctx.sendToPlayers({
+      prompt: '🔴 左：放料　🔵 右：蓋吐司',
+      locked: false,
+      score: '0 分 · 🥪×0',
+      phoneVisual: this.buildPhoneVisual(),
+    })
   }
 
   private songMs() {
@@ -244,11 +280,35 @@ class SandwichStack implements MiniGame {
       this.ctx.audio.fail()
     }
 
-    const last = this.lastSent.get(ev.playerId) ?? -1e9
-    if (t - last >= 300) {
-      this.lastSent.set(ev.playerId, t)
-      this.ctx.sendToPlayers({ score: `${p.score} 分 · 🥪×${p.completed}` }, [ev.playerId])
+    // 即時零節流回傳分數與手機判定回饋（震動 + 大字徽章）
+    let fbText = ''
+    let fbColor = '#ffd23f'
+    let fbKind: 'perfect' | 'great' | 'good' | 'miss' = 'good'
+    let fbLane: number | undefined
+    if (ev.type === 'stray') {
+      fbText = ev.lane === 1 ? '蓋錯時機！' : '太早／太晚'
+      fbColor = '#ff6b6b'
+      fbKind = 'miss'
+      fbLane = ev.lane
+    } else {
+      fbText = ev.completed ? '🥪 完成 +500!' : JUDGE_TEXT[ev.judge]
+      fbColor = ev.completed ? '#ffd23f' : JUDGE_COLOR[ev.judge]
+      fbKind = ev.judge
+      fbLane = ev.note.lane
     }
+    this.ctx.sendToPlayers(
+      {
+        score: `${p.score} 分 · 🥪×${p.completed}`,
+        feedback: {
+          text: ev.broke ? '💥 散掉了！' : fbText,
+          color: ev.broke ? '#ff4d4d' : fbColor,
+          kind: ev.broke ? 'miss' : fbKind,
+          lane: fbLane,
+          seq: ++this.feedbackSeq,
+        },
+      },
+      [ev.playerId],
+    )
   }
 
   private lastBroken(id: string) {
@@ -415,6 +475,7 @@ class SandwichStack implements MiniGame {
     this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
 
     const ranks = this.computeRanks()
+    this.bakery.chars.forEach((ch) => ch.setLabelVisible(true))
     this.bakery.podium.placeCharacters(ranks, this.bakery.chars, this.particles)
   }
 
@@ -507,11 +568,13 @@ class SandwichStack implements MiniGame {
     const remaining = Math.max(0, this.ctx.duration - this.now)
     draw.timerBar(g, remaining, this.ctx.duration)
 
-    // 2. 右上軌道操作提示膠囊（y = 92，嚴格 >= 86 避免與主持人工具列重疊）
-    draw.roundRect(g, width - 468, 92, 432, 54, 27, 'rgba(15, 23, 42, 0.78)', 'rgba(255, 210, 63, 0.75)', 3)
-    draw.text(g, '🔴 左鍵放料　🔵 右鍵蓋吐司', width - 252, 120, 25, '#fef3c7')
+    // 2. 頂部超高對比「節拍輸送帶軌道」（y = 88 ~ 200，清楚標示每一拍何時該按放料或蓋吐司）
+    this.drawRhythmHighway(g, width, this.songMs())
 
-    // 3. 每個玩家餐盤上方的浮動判定文字（完美！/ 很棒！/ 🥪 +500 / 💥 散掉了！）
+    // 3. 每位角色的名字膠囊改畫在各自餐檯底部正下方（絕不遮擋疊起來的三明治與食材）
+    this.drawBottomNameTags(g, height)
+
+    // 4. 每個玩家餐盤上方的浮動判定文字（完美！/ 很棒！/ 🥪 +500 / 💥 散掉了！）
     const t = this.songMs()
     for (const pp of this.popups) {
       if (t < pp.at) continue
@@ -527,14 +590,159 @@ class SandwichStack implements MiniGame {
       g.restore()
     }
 
-    // 4. 賽前提示橫幅
+    // 5. 賽前提示橫幅
     if (!this.started) {
       draw.roundRect(g, 610, height - 210, 700, 82, 41, 'rgba(15, 23, 42, 0.82)', '#ffd23f', 4)
       draw.text(g, '🥪 跟著節拍疊出美味三明治！', 960, height - 168, 38, '#fef3c7')
     }
 
-    // 5. 底部即時排名條（2～8 人緊湊防重疊）
+    // 6. 底部即時排名條（2～8 人緊湊防重疊）
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+  }
+
+  /** 繪製大螢幕上方高對比節拍軌道（讓所有玩家一眼看清何時該按「放料」或「蓋吐司」） */
+  private drawRhythmHighway(g: CanvasRenderingContext2D, width: number, t: number) {
+    const barX = 180
+    const barY = 88
+    const barW = width - 360
+    const barH = 108
+    const judgeX = barX + 170
+    const midY = barY + barH / 2
+    const trackRight = barX + barW - 36
+    const trackLen = trackRight - judgeX
+
+    // 深色半透明軌道底框（高對比）
+    draw.roundRect(g, barX, barY, barW, barH, 28, 'rgba(15, 23, 42, 0.86)', 'rgba(255, 210, 63, 0.78)', 3.5)
+
+    // 左側快捷說明
+    draw.text(g, '🔴 放料', barX + 68, barY + 34, 21, '#ff6b8b')
+    draw.text(g, '🔵 蓋吐司', barX + 68, barY + 74, 21, '#60a5fa')
+
+    // 輸送帶水平導線
+    g.save()
+    g.strokeStyle = 'rgba(255, 255, 255, 0.22)'
+    g.lineWidth = 4
+    g.beginPath()
+    g.moveTo(judgeX, midY)
+    g.lineTo(trackRight, midY)
+    g.stroke()
+
+    // 節拍豎線（隨音樂拍點往左移動，強化節奏感）
+    const beatMs = this.ctx.music ? 60000 / this.ctx.music.bpm : BEAT_MS
+    const firstBeat = Math.floor(t / beatMs) * beatMs
+    for (let bt = firstBeat; bt <= t + HUD_LOOKAHEAD_MS; bt += beatMs) {
+      const ahead = bt - t
+      if (ahead < -100 || ahead > HUD_LOOKAHEAD_MS) continue
+      const bx = judgeX + (ahead / HUD_LOOKAHEAD_MS) * trackLen
+      g.strokeStyle = 'rgba(255, 255, 255, 0.14)'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(bx, barY + 14)
+      g.lineTo(bx, barY + barH - 14)
+      g.stroke()
+    }
+
+    // 檢查目前是否有音符落在可擊打黃金區間
+    let nearNote: Note | null = null
+    for (const n of this.notes) {
+      const ahead = n.t - t
+      if (ahead > 200) break
+      if (ahead >= -180 && ahead <= 200) {
+        nearNote = n
+        break
+      }
+    }
+
+    // 發光判定區間帶與金色目標判定圈
+    const zoneW = (180 / HUD_LOOKAHEAD_MS) * trackLen * 2
+    g.fillStyle = nearNote
+      ? nearNote.lane === 0
+        ? 'rgba(255, 77, 109, 0.28)'
+        : 'rgba(58, 134, 255, 0.30)'
+      : 'rgba(250, 204, 21, 0.14)'
+    g.fillRect(judgeX - zoneW / 2, barY + 6, zoneW, barH - 12)
+
+    const ringR = nearNote ? 42 : 36
+    g.beginPath()
+    g.arc(judgeX, midY, ringR, 0, Math.PI * 2)
+    g.fillStyle = nearNote ? 'rgba(250, 204, 21, 0.28)' : 'rgba(15, 23, 42, 0.7)'
+    g.fill()
+    g.lineWidth = nearNote ? 6 : 4.5
+    g.strokeStyle = nearNote ? '#fef08a' : '#facc15'
+    g.stroke()
+
+    // 繪製可視區間內的所有拍點音符（由右往左滑向判定圈）
+    for (const n of this.notes) {
+      const ahead = n.t - t
+      if (ahead > HUD_LOOKAHEAD_MS) break
+      if (ahead < -220) continue
+      const nx = judgeX + (ahead / HUD_LOOKAHEAD_MS) * trackLen
+      const isBread = n.lane === 1
+      const isNear = Math.abs(ahead) <= 170
+      const r = isNear ? 34 : isBread ? 31 : 27
+      const fill = isBread ? '#2563eb' : '#e11d48'
+      const border = isNear ? '#fef08a' : '#ffffff'
+
+      g.save()
+      if (ahead < 0) g.globalAlpha = Math.max(0.15, 1 + ahead / 220)
+      g.beginPath()
+      g.arc(nx, midY, r, 0, Math.PI * 2)
+      g.fillStyle = fill
+      g.fill()
+      g.lineWidth = isNear ? 5 : 3
+      g.strokeStyle = border
+      g.stroke()
+      draw.text(g, KIND_ICON[n.kind], nx, midY + 1, isNear ? 30 : 26, '#ffffff')
+      if (isBread) {
+        draw.text(g, '吐司', nx, barY + barH - 12, 14, '#bfdbfe')
+      }
+      g.restore()
+    }
+
+    // 判定圈上方文字標示
+    draw.text(
+      g,
+      nearNote ? (nearNote.lane === 1 ? '蓋吐司!' : '放料!') : '判定線',
+      judgeX,
+      barY + 16,
+      15,
+      nearNote ? '#fef08a' : '#fde68a',
+    )
+    g.restore()
+  }
+
+  /** 將每位角色的名字牌改畫在各自餐檯底部正下方（絕不遮到疊起來的三明治與食材） */
+  private drawBottomNameTags(g: CanvasRenderingContext2D, height: number) {
+    const n = this.ctx.players.length
+    const compact = n >= 6
+    const pillW = compact ? 156 : 196
+    const pillH = compact ? 42 : 48
+    // 確保名字膠囊在底部排名條（y = height - 106）之上，且緊貼各自餐檯下方
+    const maxY = height - 134
+
+    this.ctx.players.forEach((p, idx) => {
+      const st = this.bakery.stations.get(p.id)
+      const ps = this.logic.players.get(p.id)
+      if (!st) return
+      const anchor = this.projectToHud(st.x, 0.25, 1.48)
+      const px = Math.max(pillW / 2 + 12, Math.min(this.hud.width - pillW / 2 - 12, anchor.x))
+      const py = Math.min(maxY, Math.max(240, anchor.y + 18))
+
+      draw.roundRect(
+        g,
+        px - pillW / 2,
+        py - pillH / 2,
+        pillW,
+        pillH,
+        pillH / 2,
+        'rgba(15, 23, 42, 0.86)',
+        p.hex,
+        3.5,
+      )
+      const shortName = p.name.slice(0, compact ? 4 : 6)
+      const countText = ps ? ` 🥪${ps.completed}` : ''
+      draw.text(g, `${idx + 1}. ${shortName}${countText}`, px, py + 1, compact ? 19 : 22, '#ffffff')
+    })
   }
 
   pause() {
@@ -545,6 +753,9 @@ class SandwichStack implements MiniGame {
     if (!this.pausedAt) return
     this.startMs += this.ctx.now() - this.pausedAt
     this.pausedAt = 0
+    if (this.started) {
+      this.ctx.sendToPlayers({ phoneVisual: this.buildPhoneVisual() })
+    }
   }
 
   onPlayerDisconnected() {
@@ -574,7 +785,14 @@ export default defineGame({
     '藍色（右鍵）：每 4 個料後的吐司到了才按，蓋錯時機整份散掉',
     '判定分＋每完成一份三明治 +500，總分最高登上 3D 頒獎台獲勝！',
   ],
-  controller: { type: 'rhythm', lanes: 2 },
+  controller: {
+    type: 'rhythm',
+    lanes: 2,
+    buttons: [
+      { id: '0', label: '🥬 放料', color: '#ff4d6d' },
+      { id: '1', label: '🍞 吐司', color: '#3a86ff' },
+    ],
+  },
   scoring: { unit: '分' },
   create: (ctx) => new SandwichStack(ctx),
 })
