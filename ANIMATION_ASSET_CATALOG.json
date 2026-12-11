@@ -1,17 +1,22 @@
 {
  "generatedBy": "scripts/animations/write-docs.mjs",
  "summary": {
-  "total": 205,
-  "motionCapture": 124,
+  "total": 209,
+  "motionCapture": 128,
   "handKeyed": 81,
   "byLicense": {
    "CC0-1.0": 81,
    "CC-BY-3.0": 68,
    "CMU-free": 30,
-   "CC-BY-4.0": 26
+   "CC-BY-4.0": 30
   }
  },
  "rejected": [
+  {
+   "source": "100style",
+   "take": "HandsBetweenLegs/HandsBetweenLegs_ID.bvh",
+   "reason": "站姿整段彎腰到膝蓋，當待機姿勢會像跌倒，不收錄"
+  },
   {
    "source": "accad-f1",
    "take": "Female1_C03_Run.bvh",
@@ -2750,7 +2755,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 13,
+   "usedByGames": 0,
    "notes": ""
   },
   {
@@ -7382,6 +7387,154 @@
    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
    "sourceSha256": "b7ac7ebed6832f240b25280d181a4a2aafc189c6fcb8042cf1df66ce9f7cb094",
    "convertedSha256": "a29cf77bd3d92ab6490118e5a67d70b572c226fa733ae0a8528ec192280bb497",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "idle-akimbo",
+   "name": "叉腰待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.167,
+   "fps": 30,
+   "frames": 66,
+   "locomotionSpeedHipHeightsPerSec": 0.0034,
+   "events": {},
+   "sourceFile": "100style/100STYLE/Akimbo/Akimbo_ID.bvh",
+   "sourceTake": "Akimbo/Akimbo_ID.bvh",
+   "sourceUrl": "https://zenodo.org/records/8127870",
+   "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourceSha256": "5669e8987c17ea66beb54e575ed670fcc88b1d55f344e33d1c4ce7fe4e4c3e29",
+   "convertedSha256": "140ae19c5e5fe31e3bd9b182f0f7a2d0d398b3a619214482bcf406230e61892e",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 1,
+   "notes": ""
+  },
+  {
+   "animationId": "idle-hands-back",
+   "name": "背手待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.033,
+   "fps": 30,
+   "frames": 62,
+   "locomotionSpeedHipHeightsPerSec": 0.0004,
+   "events": {},
+   "sourceFile": "100style/100STYLE/ArmsBehindBack/ArmsBehindBack_ID.bvh",
+   "sourceTake": "ArmsBehindBack/ArmsBehindBack_ID.bvh",
+   "sourceUrl": "https://zenodo.org/records/8127870",
+   "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourceSha256": "3994fa04798328a1e907ebca6e4fd864b674deaea8314addc5e20a5e02228bdc",
+   "convertedSha256": "389aabdeca364defda5a5b36095e3b87874af16c16fc6dc5d6d68cbeee49af9c",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 13,
+   "notes": ""
+  },
+  {
+   "animationId": "idle-arms-crossed",
+   "name": "抱胸待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.833,
+   "fps": 30,
+   "frames": 86,
+   "locomotionSpeedHipHeightsPerSec": 0.0011,
+   "events": {},
+   "sourceFile": "100style/100STYLE/ArmsFolded/ArmsFolded_ID.bvh",
+   "sourceTake": "ArmsFolded/ArmsFolded_ID.bvh",
+   "sourceUrl": "https://zenodo.org/records/8127870",
+   "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourceSha256": "94d32c7200b6359fec0be3118b67fd36b836917a36980f59cdd31052950bb296",
+   "convertedSha256": "951133edc2f2c52c92e27d8677088186298067a63bf1ea59c4294f69d1252810",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 13,
+   "notes": ""
+  },
+  {
+   "animationId": "idle-pockets",
+   "name": "插口袋待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.6,
+   "fps": 30,
+   "frames": 79,
+   "locomotionSpeedHipHeightsPerSec": 0.0016,
+   "events": {},
+   "sourceFile": "100style/100STYLE/HandsInPockets/HandsInPockets_ID.bvh",
+   "sourceTake": "HandsInPockets/HandsInPockets_ID.bvh",
+   "sourceUrl": "https://zenodo.org/records/8127870",
+   "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourceSha256": "27d182eac9439b5356dddc3f6d1a72eff3114ae4ea9eb3b5302f6826e2757b88",
+   "convertedSha256": "7b5d95d36728e5ad6df902ecf805c5ffdf0e2a9ad3408a7ee1f7de908d8b8b14",
    "motionCapture": true,
    "modifications": [
     "retargeted to canonical humanoid",

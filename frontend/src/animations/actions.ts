@@ -19,7 +19,7 @@ export const EXTENDED_ACTIONS = {
   nod: 'wave', shake: 'lose', sit: 'idle', eat: 'swing', phone: 'idle', plant: 'swing', water: 'swing', harvest: 'swing',
   clap: 'wave', highfive: 'wave', laugh: 'victory', cry: 'lose', surprised: 'hit', scared: 'hit', dizzy: 'hit', shiver: 'idle',
   archery: 'attack', row: 'swing', tug: 'swing', armwrestle: 'swing', golf: 'swing', bat: 'swing', pitch: 'swing', kickball: 'attack',
-  hoop: 'swing', fish: 'swing', dig: 'swing', stir: 'swing', rake: 'swing', drum: 'swing', conduct: 'swing', flag: 'wave', ride: 'idle', skate: 'run',
+  emote: 'wave', hoop: 'swing', fish: 'swing', dig: 'swing', stir: 'swing', rake: 'swing', drum: 'swing', conduct: 'swing', flag: 'wave', ride: 'idle', skate: 'run',
 } as const satisfies Record<string, LegacyAnim>
 export type ExtendedAction = keyof typeof EXTENDED_ACTIONS
 export type MotionAction = LegacyAnim | ExtendedAction
@@ -44,6 +44,8 @@ export interface ActionSpec {
   fade?: number
   /** Playback rate multiplier on top of speed sync. */
   rate?: number
+  /** Pick a random clip from the pool every time the action starts, instead of one fixed clip per character. */
+  shuffle?: boolean
 }
 
 const A = (clips: string | string[], mode: PlayMode = 'loop', extra: Partial<ActionSpec> = {}): ActionSpec => ({ clips: Array.isArray(clips) ? clips : [clips], mode, ...extra })
@@ -51,7 +53,8 @@ const GAIT = { walk: 'walk-mocap', run: 'run-mocap', sprint: 'sprint', walkMax: 
 
 export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   // Upright captured idles. The Quaternius 'idle' leans forward with hanging arms (reads as hunched).
-  idle: A(['idle-sway', 'proud-idle'], 'loop', { byBody: { female: ['idle-sway'], male: ['proud-idle', 'idle-sway'] } }),
+  // Each character keeps one ready pose (stable by seed); the arms-down sway read as odd, so it is no longer used.
+  idle: A(['idle-akimbo', 'idle-hands-back', 'idle-arms-crossed', 'idle-pockets'], 'loop', { byBody: { female: ['idle-hands-back', 'idle-akimbo', 'idle-arms-crossed'], male: ['idle-pockets', 'idle-akimbo', 'idle-arms-crossed'] } }),
   run: A('run-mocap', 'loop', { gait: GAIT }),
   jump: A('jump-air', 'loop', { exit: 'jump-land', fade: 0.1 }),
   attack: A(['punch-cross', 'punch-jab', 'cross-right', 'hook-right'], 'repeat', { fade: 0.08 }),
@@ -79,6 +82,8 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   knockdown: A('knockback', 'hold', { exit: 'get-up' }), getup: A(['get-up', 'lie-get-up'], 'once'),
   dance: A(['dance', 'dance-wild', 'dance-whirl', 'dance-bouncy'], 'loop', { byBody: { female: ['dance', 'dance-wiggle', 'dance-bouncy'], male: ['dance-wild', 'dance-whirl', 'dance-morris', 'dance-arms-round'] } }), cheer: A(['cheer-fist', 'cheer-jump', 'cheer'], 'loop', { byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }), bow: A('bow', 'once'), taunt: A('taunt', 'once'),
   sad: A('sad-idle'), angry: A('angry-idle'), nod: A('nod-yes', 'once'), shake: A('shake-no'), sit: A('sit-idle', 'loop', { enter: 'sit-down', exit: 'stand-up' }),
+  // Tapping a character: a random reaction each time (never the same one twice in a row).
+  emote: A(['wave', 'clap', 'bow', 'cheer', 'happy-idle'], 'once', { shuffle: true, byBody: { female: ['wave-cute', 'clap', 'bow', 'happy-idle', 'dance-wiggle'], male: ['wave', 'cheer-fist', 'clap', 'bow', 'flex'] } }),
   clap: A('clap', 'repeat'), highfive: A('high-five', 'once'), laugh: A('laugh', 'once'), cry: A('cry'),
   surprised: A('surprised', 'once', { fade: 0.08 }), scared: A('scared', 'once', { fade: 0.08 }), dizzy: A('dizzy', 'loop', { fade: 0.15 }), shiver: A('shiver'),
   archery: A('archery', 'repeat'), row: A('row-stroke'), tug: A('tug-pull'), armwrestle: A('arm-wrestle'), golf: A('golf-swing', 'once'),

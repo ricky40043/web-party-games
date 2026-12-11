@@ -2264,6 +2264,74 @@
    "locomotion": true
   },
   {
+   "id": "idle-akimbo",
+   "name": "叉腰待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "Akimbo/Akimbo_ID.bvh",
+   "loop": true,
+   "window": [
+    8.68,
+    19.13
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "idle-hands-back",
+   "name": "背手待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "ArmsBehindBack/ArmsBehindBack_ID.bvh",
+   "loop": true,
+   "window": [
+    8.5,
+    20.5
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "idle-arms-crossed",
+   "name": "抱胸待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "ArmsFolded/ArmsFolded_ID.bvh",
+   "loop": true,
+   "window": [
+    8.33,
+    20.33
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
+   "id": "idle-pockets",
+   "name": "插口袋待機",
+   "category": "emote",
+   "pack": "social",
+   "source": "100style",
+   "take": "HandsInPockets/HandsInPockets_ID.bvh",
+   "loop": true,
+   "window": [
+    9.75,
+    21.75
+   ],
+   "cycle": [
+    2.0,
+    4.5
+   ]
+  },
+  {
    "id": "dance-wiggle",
    "name": "扭臀舞",
    "category": "dance",
@@ -2387,6 +2455,11 @@
   }
  ],
  "rejected": [
+  {
+   "source": "100style",
+   "take": "HandsBetweenLegs/HandsBetweenLegs_ID.bvh",
+   "reason": "站姿整段彎腰到膝蓋，當待機姿勢會像跌倒，不收錄"
+  },
   {
    "source": "accad-f1",
    "take": "Female1_C03_Run.bvh",

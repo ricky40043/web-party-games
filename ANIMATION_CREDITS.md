@@ -1,6 +1,6 @@
 # 角色動畫素材授權（ANIMATION_CREDITS）
 
-共 205 段動畫：真人動作捕捉 124 段、手工動畫 81 段。遊戲內可在首頁「素材與授權」或主持端齒輪選單「動作素材授權」（/credits）查看。
+共 209 段動畫：真人動作捕捉 128 段、手工動畫 81 段。遊戲內可在首頁「素材與授權」或主持端齒輪選單「動作素材授權」（/credits）查看。
 
 **修改聲明**：所有動畫皆經本專案修改——重定向至標準人形骨架與各角色骨架、重新取樣為 30 FPS、移除根位移（原地化）、接地校正，部分裁切片段、擷取並混合循環接縫、修補動捕跳點。原作者未對本專案背書。
 
@@ -39,10 +39,11 @@
 - 來源：https://zenodo.org/records/8127870
 - 授權：CC-BY-4.0（https://creativecommons.org/licenses/by/4.0/）
 - 類型：真人動作捕捉
-- 使用 26 段：沮喪待機（sad-idle，Depressed/Depressed_ID.bvh）、垂頭喪氣走（sad-walk，Depressed/Depressed_FW.bvh）、雀躍待機（happy-idle，Elated/Elated_ID.bvh）、生氣待機（angry-idle，Angry/Angry_ID.bvh）、得意待機（proud-idle，Proud/Proud_ID.bvh）、神氣走（strut，Strutting/Strutting_FW.bvh）、疲憊走（tired-walk，Old/Old_FW.bvh）、平衡走（balance-walk，Balance/Balance_FW.bvh）、躡手躡腳（tiptoe，Tiptoe/Tiptoe_FW.bvh）、雙腳跳行（bunny-hop，TwoFootJump/TwoFootJump_FW.bvh）、高抬腿跑（high-knees，HighKnees/HighKnees_FR.bvh）、飛機跑（airplane-run，Aeroplane/Aeroplane_FR.bvh）、邊走邊揮手（wave-walk，Waving/Waving_FW.bvh）、站著揮手（wave-idle，Waving/Waving_ID.bvh）、跛行（limp，LimpLeft/LimpLeft_FW.bvh）、踏步行進（march，March/March_FW.bvh）、機器人走（robot-walk，Robot/Robot_FW.bvh）、企鵝走（penguin-walk，Penguin/Penguin_FW.bvh）、小雞走（chicken-walk，Chicken/Chicken_FW.bvh）、扭臀舞（dance-wiggle，WiggleHips/WiggleHips_ID.bvh）、彈跳舞步（dance-bouncy，BouncyLeft/BouncyLeft_ID.bvh）、狂野手舞（dance-wild，WildArms/WildArms_ID.bvh）、旋臂舞（dance-whirl，WhirlArms/WhirlArms_ID.bvh）、踢踏民俗舞（dance-morris，Morris/Morris_ID.bvh）、大繞臂舞（dance-arms-round，SwingArmsRound/SwingArmsRound_ID.bvh）、雙腳跳歡呼（女）（cheer-jump，TwoFootJump/TwoFootJump_FR.bvh）
+- 使用 30 段：沮喪待機（sad-idle，Depressed/Depressed_ID.bvh）、垂頭喪氣走（sad-walk，Depressed/Depressed_FW.bvh）、雀躍待機（happy-idle，Elated/Elated_ID.bvh）、生氣待機（angry-idle，Angry/Angry_ID.bvh）、得意待機（proud-idle，Proud/Proud_ID.bvh）、神氣走（strut，Strutting/Strutting_FW.bvh）、疲憊走（tired-walk，Old/Old_FW.bvh）、平衡走（balance-walk，Balance/Balance_FW.bvh）、躡手躡腳（tiptoe，Tiptoe/Tiptoe_FW.bvh）、雙腳跳行（bunny-hop，TwoFootJump/TwoFootJump_FW.bvh）、高抬腿跑（high-knees，HighKnees/HighKnees_FR.bvh）、飛機跑（airplane-run，Aeroplane/Aeroplane_FR.bvh）、邊走邊揮手（wave-walk，Waving/Waving_FW.bvh）、站著揮手（wave-idle，Waving/Waving_ID.bvh）、跛行（limp，LimpLeft/LimpLeft_FW.bvh）、踏步行進（march，March/March_FW.bvh）、機器人走（robot-walk，Robot/Robot_FW.bvh）、企鵝走（penguin-walk，Penguin/Penguin_FW.bvh）、小雞走（chicken-walk，Chicken/Chicken_FW.bvh）、叉腰待機（idle-akimbo，Akimbo/Akimbo_ID.bvh）、背手待機（idle-hands-back，ArmsBehindBack/ArmsBehindBack_ID.bvh）、抱胸待機（idle-arms-crossed，ArmsFolded/ArmsFolded_ID.bvh）、插口袋待機（idle-pockets，HandsInPockets/HandsInPockets_ID.bvh）、扭臀舞（dance-wiggle，WiggleHips/WiggleHips_ID.bvh）、彈跳舞步（dance-bouncy，BouncyLeft/BouncyLeft_ID.bvh）、狂野手舞（dance-wild，WildArms/WildArms_ID.bvh）、旋臂舞（dance-whirl，WhirlArms/WhirlArms_ID.bvh）、踢踏民俗舞（dance-morris，Morris/Morris_ID.bvh）、大繞臂舞（dance-arms-round，SwingArmsRound/SwingArmsRound_ID.bvh）、雙腳跳歡呼（女）（cheer-jump，TwoFootJump/TwoFootJump_FR.bvh）
 
 ## 未收錄／去重
 
+- 100style HandsBetweenLegs/HandsBetweenLegs_ID.bvh：站姿整段彎腰到膝蓋，當待機姿勢會像跌倒，不收錄
 - accad-f1 Female1_C03_Run.bvh：只有 36 幀，找不到接縫誤差 <0.05 的完整步態週期（0.35），不收錄
 - 100style Drunk/Drunk_FW.bvh：醉步不具週期性，循環接縫誤差 0.50，不收錄
 - 100style Elated/Elated_FW.bvh：循環接縫誤差 0.30（放寬週期範圍後仍超標），不收錄

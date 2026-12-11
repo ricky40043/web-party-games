@@ -21,6 +21,7 @@ export class CharacterMotion {
   private gaitClip: string | null = null
   private finishedAt = -1
   private repeatIdx = 0
+  private shuffleClip: string | null = null
   private time = 0
   private footBias = 0
   readonly body: BodyType
@@ -43,7 +44,7 @@ export class CharacterMotion {
       this.profile = p
       // Lazy: only this game's clips (plus core locomotion) are fetched.
       const ids = new Set<string>()
-      for (const a of ['idle', 'run', 'jump', 'hit', 'fall', 'victory', 'lose'] as MotionAction[]) for (const c of allClipsOf(resolveAction(a, p))) ids.add(c)
+      for (const a of ['idle', 'run', 'jump', 'hit', 'fall', 'victory', 'lose', 'wave', 'emote'] as MotionAction[]) for (const c of allClipsOf(resolveAction(a, p))) ids.add(c)
       for (const s of Object.values(p.actions)) if (s) for (const c of allClipsOf(s)) ids.add(c)
       this.animator.preload(ids)
       this.action = null
@@ -66,7 +67,7 @@ export class CharacterMotion {
       else if (this.finishedAt >= 0 || this.nearEnd(0.12)) { this.queue.shift(); this.clip = null; this.finishedAt = -1 }
     }
     if (!this.queue.length) {
-      let want = this.gaitFor(spec, groundSpeed) ?? pickClip(spec, this.seed + this.repeatIdx, this.body)
+      let want = this.gaitFor(spec, groundSpeed) ?? (spec.shuffle ? this.shuffleClip : pickClip(spec, this.seed + this.repeatIdx, this.body))
       if (spec.mode === 'repeat' && this.clip && this.finishedAt >= 0) {
         // Re-trigger while the game holds the state; rotate through the pool for variety.
         this.repeatIdx++; want = pickClip(spec, this.seed + this.repeatIdx, this.body); this.finishedAt = -1
@@ -99,6 +100,11 @@ export class CharacterMotion {
     this.spec = resolveAction(action, this.profile!)
     this.queue = []
     this.repeatIdx = 0
+    if (this.spec.shuffle) {
+      const pool = (this.spec.byBody?.[this.body] ?? this.spec.clips).filter(c => clipMeta(c))
+      const others = pool.length > 1 ? pool.filter(c => c !== this.shuffleClip) : pool
+      this.shuffleClip = others.length ? others[Math.floor(Math.random() * others.length)] : null
+    }
     this.gaitClip = null
     if (prev?.exit && this.started && clipMeta(prev.exit) && action !== 'fall' && action !== 'hit') this.queue.push({ id: prev.exit, mode: 'once' })
     if (this.spec.enter && clipMeta(this.spec.enter)) this.queue.push({ id: this.spec.enter, mode: 'once' })

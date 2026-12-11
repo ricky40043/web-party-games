@@ -17,7 +17,7 @@ const gamesJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/internal/c
 // ---------- profiles: action → clip(s). '@x' = reuse built-in action x; 'legacy' = keep original clip ----------
 const PROFILES = {
   default: {},
-  lobby: { idle: { clips: ['idle-sway', 'proud-idle', 'look-around'], byBody: { female: ['idle-sway', 'look-around'], male: ['proud-idle', 'idle-sway', 'look-around'] } }, attack: ['punch-jab', 'punch-cross'], wave: { clips: ['wave'], byBody: { female: ['wave-cute'], male: ['wave'] } } },
+  lobby: { idle: { clips: ['idle-akimbo', 'idle-hands-back', 'idle-arms-crossed', 'idle-pockets'], byBody: { female: ['idle-hands-back', 'idle-akimbo', 'idle-arms-crossed'], male: ['idle-pockets', 'idle-akimbo', 'idle-arms-crossed'] } }, attack: ['punch-jab', 'punch-cross'], wave: { clips: ['wave'], byBody: { female: ['wave-cute'], male: ['wave'] } } },
   awards: { victory: { clips: ['cheer-fist', 'cheer-jump', 'cheer', 'victory-mocap'], byBody: { female: ['cheer-jump', 'cheer', 'happy-idle'], male: ['cheer-fist', 'flex', 'victory-mocap', 'cheer-open'] } }, wave: { clips: ['wave'], mode: 'repeat', byBody: { female: ['wave-cute'], male: ['wave'] } }, lose: { clips: ['sad-idle', 'shake-no'], byBody: { female: ['sad-idle', 'cry'], male: ['sad-idle', 'shake-no', 'angry-idle'] } } },
   fight: { idle: ['fight-bounce'], attack: ['jab-right', 'cross-right', 'hook-left', 'uppercut-right', 'kick-front', 'kick-roundhouse'], swing: ['kick-roundhouse', 'kick-side', 'kick-push'], hit: ['hit-head', 'hit-chest'], fall: '@knockdown', victory: ['taunt', 'victory-mocap', 'cheer'] },
   sword: { idle: ['sword-idle'], attack: ['sword-a', 'sword-b', 'sword-c'], swing: ['sword-heavy', 'sword-spin'], block: ['sword-block', 'shield-idle'], hit: ['hit-chest', 'hit-head'], fall: '@knockdown' },
@@ -31,7 +31,7 @@ const PROFILES = {
   row: { idle: ['row-stroke'], run: ['row-stroke'], swing: ['row-stroke'], attack: ['row-stroke'] },
   fish: { swing: ['fish-cast'], attack: ['fish-cast'] },
   rhythm: { idle: '@dance', attack: ['punch-jab'], swing: ['cheer'] },
-  jumprope: { idle: ['idle-sway'], fall: ['hit-head'] },
+  jumprope: { idle: ['idle-akimbo'], fall: ['hit-head'] },
   carry: { run: ['carry-box-walk'], swing: ['pickup-box'], attack: ['putdown-box'] },
   push: { run: ['push'], swing: ['push'], attack: ['push', 'shield-bash'] },
   climb: { run: ['climb'], jump: ['climb'] },
@@ -49,7 +49,7 @@ const PROFILES = {
   golf: { swing: ['golf-swing'], attack: ['golf-swing'] },
   dig: { swing: ['dig-shovel'], attack: ['dig-shovel'] },
   craft: { swing: ['interact'], attack: ['kneel-fix'] },
-  quiz: { idle: ['idle-sway', 'idle-fold-arms', 'idle-talk'], attack: ['interact'], swing: ['nod-yes'] },
+  quiz: { idle: ['idle-arms-crossed', 'idle-hands-back', 'idle-talk'], attack: ['interact'], swing: ['nod-yes'] },
   sumo: { attack: ['push', 'shield-bash'], swing: ['push'], hit: ['knockback'] },
   slide: { run: ['slide'] },
   fly: { run: ['airplane-run'], idle: ['ninja-air'] },
@@ -131,7 +131,7 @@ const showVal = (v, sep) => typeof v === 'object' && !Array.isArray(v) ? `${v.cl
 for (const [p, acts] of Object.entries(PROFILES)) for (const [a, v] of Object.entries(acts)) for (const c of clipsOf(v)) if (!c.startsWith('@') && c !== 'legacy' && !CLIP.has(c)) problems.push(`profile ${p}.${a}: unknown clip ${c}`)
 if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
 
-const DEFAULT = { dance: '女：dance / dance-wiggle / dance-bouncy；男：dance-wild / dance-whirl / dance-morris / dance-arms-round',  idle: 'idle-sway / proud-idle（女：idle-sway；男：proud-idle / idle-sway）', run: 'walk-mocap ↔ run-mocap ↔ sprint（依實際速度）', jump: 'jump-air → jump-land', attack: 'punch-cross / punch-jab / cross-right / hook-right', swing: 'chop', hit: 'hit-chest / hit-head', fall: 'knockback → get-up', wave: '女：wave-cute（臉旁小揮手）；男：wave（單手過頭揮手）', victory: 'cheer / victory-mocap / happy-idle …', lose: 'sad-idle / shake-no / angry-idle' }
+const DEFAULT = { dance: '女：dance / dance-wiggle / dance-bouncy；男：dance-wild / dance-whirl / dance-morris / dance-arms-round',  idle: '每人固定一種站姿（女：背手 / 叉腰 / 抱胸；男：插口袋 / 叉腰 / 抱胸）', emote: '點擊角色隨機反應（女：可愛揮手 / 拍手 / 鞠躬 / 雀躍 / 扭臀舞；男：揮手 / 握拳歡呼 / 拍手 / 鞠躬 / 秀肌肉）', run: 'walk-mocap ↔ run-mocap ↔ sprint（依實際速度）', jump: 'jump-air → jump-land', attack: 'punch-cross / punch-jab / cross-right / hook-right', swing: 'chop', hit: 'hit-chest / hit-head', fall: 'knockback → get-up', wave: '女：wave-cute（臉旁小揮手）；男：wave（單手過頭揮手）', victory: 'cheer / victory-mocap / happy-idle …', lose: 'sad-idle / shake-no / angry-idle' }
 const resolved = (profile, a) => { const v = PROFILES[profile]?.[a]; if (!v) return DEFAULT[a] ?? a; return typeof v === 'object' ? showVal(v, ' / ') : v === 'legacy' ? '（保留舊版）' : `內建 ${v.slice(1)}` }
 const licenseOf = ids => [...new Set(ids.flatMap(id => { const c = CLIP.get(id); return c ? [c.source.license] : [] }))]
 for (const r of rows) {

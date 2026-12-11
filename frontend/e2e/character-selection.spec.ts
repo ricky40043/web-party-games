@@ -69,7 +69,7 @@ test('series portrait opens the first character with single-canvas carousel and 
     // every offered character is a GLB; greeting starts once the model has rendered
     await expect(page.getByTestId('character-model-quality')).toHaveText('高品質模型', {timeout:20000})
     await stage.tap()
-    await expect(stage).toHaveAttribute('data-preview-animation', 'wave')
+    await expect(stage).toHaveAttribute('data-preview-animation', 'emote')
     await page.screenshot({path:'test-results/character-picker/mobile-greeting.png'})
     await expect(stage).toHaveAttribute('data-preview-animation', 'idle')
     await page.getByTestId('preview-previous').tap()

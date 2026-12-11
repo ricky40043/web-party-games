@@ -211,6 +211,9 @@ for args in [
  ("chicken-walk","小雞走","emote","social","Chicken","FW"),
  # in-place dance styles (performed idles), split into feminine / masculine dance pools at runtime.
  # Reviewed and rejected: GracefulArms (one arm frozen out), FairySteps / Robot (barely move), SwingShoulders (turns its back), Star (static).
+ # Standing idles for the lobby / picker (replace the arms-down sway as the default ready pose).
+ ("idle-akimbo","叉腰待機","emote","social","Akimbo","ID"), ("idle-hands-back","背手待機","emote","social","ArmsBehindBack","ID"),
+ ("idle-arms-crossed","抱胸待機","emote","social","ArmsFolded","ID"), ("idle-pockets","插口袋待機","emote","social","HandsInPockets","ID"),
  ("dance-wiggle","扭臀舞","dance","social","WiggleHips","ID"), ("dance-bouncy","彈跳舞步","dance","social","BouncyLeft","ID"),
  ("dance-wild","狂野手舞","dance","social","WildArms","ID"), ("dance-whirl","旋臂舞","dance","social","WhirlArms","ID"),
  ("dance-morris","踢踏民俗舞","dance","social","Morris","ID"), ("dance-arms-round","大繞臂舞","dance","social","SwingArmsRound","ID"),
@@ -224,6 +227,6 @@ for i,a in enumerate(real):
     if (a["source"],a["take"])==(b["source"],b["take"]):
       wa,wb=span(a),span(b)
       assert wa[1]<=wb[0] or wb[1]<=wa[0], f"overlapping segments of one take: {a['id']} / {b['id']}"
-REJECTED=[{"source":"accad-f1","take":"Female1_C03_Run.bvh","reason":"只有 36 幀，找不到接縫誤差 <0.05 的完整步態週期（0.35），不收錄"},{"source":"100style","take":"Drunk/Drunk_FW.bvh","reason":"醉步不具週期性，循環接縫誤差 0.50，不收錄"},{"source":"100style","take":"Elated/Elated_FW.bvh","reason":"循環接縫誤差 0.30（放寬週期範圍後仍超標），不收錄"},{"source":"100style","take":"Rushed/Rushed_FR.bvh","reason":"循環接縫誤差 0.71，不收錄"},{"source":"kinemiq-glb","take":"全部 34 段","reason":"README 載明動作即 Quaternius UAL 重定向版本，與 UAL 原檔重複，依去重規則不另計"}]
+REJECTED=[{"source":"100style","take":"HandsBetweenLegs/HandsBetweenLegs_ID.bvh","reason":"站姿整段彎腰到膝蓋，當待機姿勢會像跌倒，不收錄"},{"source":"accad-f1","take":"Female1_C03_Run.bvh","reason":"只有 36 幀，找不到接縫誤差 <0.05 的完整步態週期（0.35），不收錄"},{"source":"100style","take":"Drunk/Drunk_FW.bvh","reason":"醉步不具週期性，循環接縫誤差 0.50，不收錄"},{"source":"100style","take":"Elated/Elated_FW.bvh","reason":"循環接縫誤差 0.30（放寬週期範圍後仍超標），不收錄"},{"source":"100style","take":"Rushed/Rushed_FR.bvh","reason":"循環接縫誤差 0.71，不收錄"},{"source":"kinemiq-glb","take":"全部 34 段","reason":"README 載明動作即 Quaternius UAL 重定向版本，與 UAL 原檔重複，依去重規則不另計"}]
 json.dump({"sources":sources,"clips":clips,"rejected":REJECTED}, open("clips.json","w"), ensure_ascii=False, indent=1)
 print(len(clips),"clips")

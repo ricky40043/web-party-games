@@ -236,7 +236,7 @@ watch(() => props.modelValue, id => {
             <button type="button" class="preview-arrow next" data-testid="preview-next" aria-label="下一位角色"
               :disabled="preparing || sequence.length <= 1" @click="advance(1)">›</button>
           </div>
-          <p class="preview-tip">點一下角色打招呼，也可以拖曳轉向。</p>
+          <p class="preview-tip">點一下角色會隨機做動作，也可以拖曳轉向。</p>
           <p v-if="pending===SUNSHINE_ID" class="text-center text-xs text-white/80" data-testid="sunshine-credits">Sunshine — <a class="underline" href="https://github.com/DGdev91/SharpCompanion/tree/main/vrm_samples" target="_blank" rel="noopener noreferrer">DgDev91 原始來源</a> · <a class="underline" href="https://vrm.dev/en/licenses/1.0/" target="_blank" rel="noopener noreferrer">VRM Public License 1.0</a> · <a class="underline" :href="assetBase+'character-models/vroid-sunshine-license.html'" target="_blank" rel="noopener noreferrer">改作及免責說明</a><br>僅極速連打及大廳和平互動；其餘遊戲暫以兔子代替。</p>
           <p v-if="lobbySwap && !swapModelReady" role="status" data-testid="swap-model-wait" class="text-center text-xs text-white/80">等待正確 3D 模型；若無法載入，可返回保留原角色。</p>
           <p v-if="swapNotice" role="status" class="text-center text-xs text-white/80">{{ swapNotice }}</p>
