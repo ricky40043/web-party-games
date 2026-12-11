@@ -488,13 +488,26 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
         a.heldMesh.rotation.set(0.15, q.facing, Math.PI + 0.68)
       }
     }else if(a.heldKind==='pie'){
-      // War Hammer: always gripped in right hand, clearly raised & slammed forward-down during slam
+      // War Hammer: back-sheathed diagonally like the saber when idle/moving; drawn into right hand & slammed forward-down during slam
       a.heldMesh.rotation.order='YXZ'
       const slamming=a.localActKind==='slam'&&actElapsed<480
-      const slamT=slamming?actElapsed/480:0
-      const pitch=slamming?(slamT<0.35?-1.05*(slamT/0.35):-1.05+2.55*((slamT-0.35)/0.65)):0.22
-      a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(q.facing)*0.32, slamming?(slamT<0.35?0.35:-0.15):0.18, Math.cos(q.facing)*0.32))
-      a.heldMesh.rotation.set(pitch,q.facing,0)
+      if(slamming){
+        const slamT=actElapsed/480
+        // High wind-up (-1.15 rad) then heavy downward smash (+1.65 rad) right in front of the right hand
+        const pitch=slamT<0.32?(-1.15*(slamT/0.32)):(-1.15+2.8*((slamT-0.32)/0.68))
+        const fwd=slamT<0.32?0.20:0.20+0.55*((slamT-0.32)/0.68)
+        const lift=slamT<0.32?0.48:0.48-0.75*((slamT-0.32)/0.68)
+        a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(q.facing)*fwd, lift, Math.cos(q.facing)*fwd))
+        a.heldMesh.rotation.set(pitch,q.facing,0)
+      }else{
+        const backDist=-0.28
+        a.heldMesh.position.set(
+          q.x+Math.sin(q.facing)*backDist,
+          1.26,
+          q.z+Math.cos(q.facing)*backDist,
+        )
+        a.heldMesh.rotation.set(0.15, q.facing, Math.PI + 0.68)
+      }
     }else{
       // Kunai & Stick Grenade: glued directly to the real right-hand bone so they swing naturally with the arm!
       a.heldMesh.rotation.order='YXZ'
