@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { HeldWeapon, WeaponFx } from '@/sdk/three/weapons'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
 import { StaticPropLibrary } from '@/sdk/three/static-props'
@@ -75,6 +76,11 @@ export class DragonScene {
   private tail = new THREE.Group()
   private coreOrb: THREE.Mesh
   private heroes = new Map<string, three.PartyCharacter>()
+  // Ranged shots: ninja characters throw kunai, everyone else fires a rifle burst (visual only).
+  private weapons = new Map<string, HeldWeapon>()
+  private shotAt = new Map<string, number>()
+  private weaponFx!: WeaponFx
+  private lastNow = 0
   private markers = WEAK_POINTS.map((q) => ({ q, m: ring(RANGE, 0x88aeb4, q.x, q.z) }))
   private danger: THREE.Mesh[] = []
   private flames: THREE.Mesh[] = []
@@ -371,12 +377,28 @@ export class DragonScene {
       ch.root.scale.setScalar(0.76)
       s.add(ch.root)
       this.heroes.set(p.id, ch)
+      this.weaponFx ??= new WeaponFx(s)
+      this.weapons.set(p.id, new HeldWeapon(s, ch))
     })
   }
 
   /** 圈內遠距或攻擊翅膀時，從英雄位置射出金色發光箭矢飛向巨龍弱點 */
-  spawnArrow(fromX: number, fromZ: number, toX: number, toY: number, toZ: number, glow: boolean) {
+  spawnArrow(fromX: number, fromZ: number, toX: number, toY: number, toZ: number, glow: boolean, heroId?: string) {
     if (this.disposed) return
+    const ch = heroId ? this.heroes.get(heroId) : undefined
+    const w = heroId ? this.weapons.get(heroId) : undefined
+    if (ch && w) {
+      this.shotAt.set(heroId!, this.lastNow)
+      const shots = Number(this.engine.canvas.dataset.weaponShots ?? 0) + 1
+      this.engine.canvas.dataset.weaponShots = String(shots)
+      this.engine.canvas.dataset.weaponLast = w.kind
+      const from = ch.handWorld(new THREE.Vector3())
+      from.y = Math.max(from.y, 0.9)
+      const to = new THREE.Vector3(toX, toY, toZ)
+      if (w.kind === 'kunai') this.weaponFx.kunai(from, to, 0.3)
+      else this.weaponFx.burst(from, to, 6, 0.05, glow ? 0.25 : 0.15)
+      return
+    }
     const group = new THREE.Group()
     const shaftMat = mat(glow ? 0xffe066 : 0x7ef9ff, 0.2, 0.4, glow ? 0xffa600 : 0x38bdf8, 1.4)
     const tipMat = mat(0xffffff, 0.15, 0.6, glow ? 0xffd23f : 0x7ef9ff, 1.8)
@@ -395,6 +417,8 @@ export class DragonScene {
   }
 
   update(dt: number, now: number, logic: DragonLogic, over: boolean, hitFlash: number) {
+    this.lastNow = now
+    this.weaponFx?.update(dt)
     const f = over ? null : logic.warningAt(now)
     const b = over ? null : logic.breathingAt(now)
     const lit = logic.glowAt(now)
@@ -444,8 +468,11 @@ export class DragonScene {
       ch.root.position.set(h.x, 0, h.z)
       ch.setFacing(Math.atan2(h.fx, h.fz))
       // Shield raised (defend button) shows a guard; the logic's shield window is unchanged.
-      ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.shieldAt < 0.6 ? 'block' : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
+      const shooting = !fall && now - (this.shotAt.get(id) ?? -9) < 0.6
+      const weapon = this.weapons.get(id)
+      ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.shieldAt < 0.6 ? 'block' : shooting ? (weapon?.kind === 'kunai' ? 'throw' : 'shoot') : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
       ch.update(dt)
+      weapon?.update(shooting)
       camTargets.push({ id, x: h.x, y: 0, z: h.z, height: 1.9, radius: 1.0, active: true })
     }
     for (let i = this.arrows.length - 1; i >= 0; i--) {
@@ -472,6 +499,8 @@ export class DragonScene {
 
   dispose() {
     this.disposed = true
+    for (const w of this.weapons.values()) w.dispose()
+    this.weaponFx?.dispose()
     this.props.dispose()
     this.assets.dispose()
     this.boss?.dispose()

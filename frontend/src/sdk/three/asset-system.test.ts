@@ -6,6 +6,9 @@ import { ASSET_CATALOG, ASSET_REGISTRY, resolveAssetVariant } from './asset-syst
 
 const PUBLIC_ROOT = path.resolve(__dirname, '../../../public')
 const ALLOWED_LICENSES = new Set(['CC0-1.0', 'CC-BY-4.0'])
+// Recorded exceptions only: the owner decided on 2026-12-10 to use this CC BY-NC kunai (non-commercial use only;
+// must be replaced before any commercial release). Every other asset must be CC0 or CC BY 4.0.
+const LICENSE_EXCEPTIONS: Record<string, string> = { 'weapon.kunai.01': 'CC-BY-NC-4.0' }
 
 describe('AssetRegistry integrity & license compliance', () => {
   it('has unique IDs, valid licenses, and real files matching recorded SHA256 & bytes', () => {
@@ -16,7 +19,7 @@ describe('AssetRegistry integrity & license compliance', () => {
       expect(entry.id).toBeTruthy()
       expect(entry.author).toBeTruthy()
       expect(entry.sourceUrl).toMatch(/^https:\/\//)
-      expect(ALLOWED_LICENSES.has(entry.license)).toBe(true)
+      expect(ALLOWED_LICENSES.has(entry.license) || LICENSE_EXCEPTIONS[entry.id] === entry.license).toBe(true)
 
       const detailed = resolveAssetVariant(entry.id, 'detailed')
       expect(detailed).not.toBeNull()

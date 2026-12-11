@@ -42,3 +42,12 @@
 - `scenery.space.{module_a,module_b}.01` — Kay Lousberg / KayKit (`KayKit-Space-Base-Bits-1.0`, CC0-1.0)
 - `nature.rock.boulder.01` — Poly Haven (`boulder_01`, CC0-1.0, https://polyhaven.com/a/boulder_01)
 - `animal.{polar_bear,crab,bee,dolphin,fish}.01` — CC0 Community via `oosawak/cc0-monsters` (CC0-1.0, https://github.com/oosawak/cc0-monsters)
+
+## 武器道具（`frontend/public/game-assets/weapons/`）
+| Asset ID | 作者 | 授權 | 原始來源 | 用途 |
+|---|---|---|---|---|
+| `weapon.rifle.01` | suspensy（"AKMN"） | **CC-BY-4.0** | https://sketchfab.com/3d-models/akmn-8a32337fe2eb4d528f82021d44e13bc8 | 非忍者角色的遠距射擊（101、199） |
+| `weapon.kunai.01` | Mathew_Lee_Griffiths1（"Kunai"） | **CC-BY-NC-4.0（例外）** | https://sketchfab.com/3d-models/kunai-a6e15f91386044d18d2e7466209b2194 | 火影忍者角色的遠距投擲（101、199） |
+
+- 兩者皆由擁有者提供，以 gltf-transform 4.5.0 減面、貼圖縮為 WebP 並以 meshopt 壓縮（原檔 SHA256 記錄於 `asset-registry.json`）。
+- **例外說明**：苦無為 CC BY-NC 4.0，與本文件「僅收錄 CC0／CC BY」的原則不符。擁有者於 2026-12-10 明確決定照用；**僅限非商業用途，若商業化必須替換**。
