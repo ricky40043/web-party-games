@@ -11,9 +11,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 10,
+   "seconds": 10.166667,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "002-quick-fishing": {
@@ -30,7 +30,7 @@
    "version": 2,
    "seconds": 12.266667,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "003-mining-race": {
@@ -81,7 +81,7 @@
    "version": 2,
    "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "006-power-generator": {
@@ -96,9 +96,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.266667,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "007-cliff-stop": {
@@ -181,9 +181,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.266667,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "012-quick-draw": {
@@ -200,7 +200,7 @@
    "version": 2,
    "seconds": 12.266667,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "013-lumber-chop": {
@@ -302,7 +302,7 @@
    "version": 2,
    "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "019-kitchen-rhythm": {
@@ -402,9 +402,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.266667,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "025-memory-lights": {
@@ -574,7 +574,7 @@
    "version": 2,
    "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "035-hotdog-catch": {
@@ -606,9 +606,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.266667,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "037-tilt-maze": {
@@ -659,7 +659,7 @@
    "version": 2,
    "seconds": 12.266667,
    "outputFps": 30,
-   "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c"
+   "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098"
   }
  },
  "040-flashlight-hunt": {
@@ -1717,7 +1717,7 @@
   }
  },
  "102-stinger-stomp": {
-  "thumbnail": "🐝",
+  "thumbnail": "🐉",
   "is3D": true,
   "cover": true,
   "preview": true,
