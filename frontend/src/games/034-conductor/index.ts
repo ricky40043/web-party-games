@@ -8,10 +8,21 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { bpmAt, COMBO_BONUS_AT, ConductorLogic, type Grade } from './logic'
+import { COMBO_BONUS_AT, ConductorLogic, type Grade } from './logic'
+import {
+  buildConductorSchedule,
+  ConductorMusicPlayer,
+  movementAt,
+  movementBpmAt,
+  playOrchestraBeat,
+  type ConductorBeat,
+  type MovementSpec,
+} from './music'
 import { buildConcertHall, type ConcertHallRefs } from './scene3d'
 
 const PODIUM_SEC = 3.0
+// 手機揮動感測本身有約 65ms 偵測延遲，補償後手感更貼合拍點
+const SWING_LATENCY_SEC = 0.065
 const INSTRUMENTS = ['🎻', '🎺', '🥁', '🎷', '🎹', '🎸', '🪗', '🪕']
 const GRADE_TEXT: Record<Grade, string> = { perfect: '完美！', good: '好！', ok: '普通', miss: '亂揮…' }
 const GRADE_COLOR: Record<Grade, string> = { perfect: '#ffd43b', good: '#69db7c', ok: '#74c0fc', miss: '#ff8787' }
@@ -33,7 +44,14 @@ class Conductor implements MiniGame {
   private nextBeat = 0 // 下一個要播放節拍音的拍點
   private lastBeatAt = -9 // 最近一拍的遊戲時間
   private lastBeatIdx = -1
-  private lastSent = new Map<string, number>()
+
+  // 四大樂章動態拍表與變速不變調 MP3 樂曲播放器
+  private movements: MovementSpec[] = []
+  private timeline: ConductorBeat[] = []
+  private currentMovementId = -1
+  private movementBannerUntil = -9
+  private musicPlayer = new ConductorMusicPlayer()
+  private hasMp3 = false
 
   // 演出狀態
   private harmony = 0.5 // 樂團和諧度 0 ~ 1
@@ -48,7 +66,10 @@ class Conductor implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new ConductorLogic(ids, this.ctx.duration, this.ctx.music?.beats.filter(t=>t>=1&&t<=this.ctx.duration-.3), this.ctx.options?.comboAt)
+    const schedule = buildConductorSchedule(this.ctx.duration)
+    this.movements = schedule.movements
+    this.timeline = schedule.timeline
+    this.logic = new ConductorLogic(ids, this.ctx.duration, schedule.beats, this.ctx.options?.comboAt)
 
     // 1. 建立 Three.js 金色音樂廳 3D 引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -103,18 +124,30 @@ class Conductor implements MiniGame {
     this.ctx.requestFrame(preTick)
   }
 
+  async loadAssets() {
+    this.hasMp3 = await this.musicPlayer.load(this.ctx.roundId, this.ctx.options?.musicTrack)
+  }
+
   start() {
     this.started = true
-    // 不啟動額外 BGM，保留樂曲節拍器清晰拍點
-    this.ctx.sendToPlayers({ prompt: '跟著大螢幕的光圈，在拍點揮動！', locked: false })
+    const firstMov = this.movements[0]
+    this.currentMovementId = firstMov?.id ?? 0
+    this.movementBannerUntil = 3.0
+    this.musicPlayer.start(firstMov?.startBpm ?? 90)
+    this.ctx.sendToPlayers({
+      prompt: `🎼 ${firstMov?.name ?? '第一樂章'}！跟著音樂節拍揮動！`,
+      locked: false,
+      score: '0 分',
+    })
   }
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'swing') return
     if (this.podiumStartAt !== null) return
-    // 換算成遊戲時間：現在的遊戲時間減掉「輸入發生到現在」經過的時間，抵消網路延遲
+    // 換算成遊戲時間並補償揮動偵測延遲（約 65ms），抵消網路與感測延遲
     const ago = Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000)
-    const hit = this.logic.swing(input.playerId, this.ctx.music ? this.ctx.gameTime()-ago : this.now - ago, this.ctx.music ? this.ctx.gameTime() : this.now)
+    const inputAt = Math.max(0, this.now - ago - SWING_LATENCY_SEC)
+    const hit = this.logic.swing(input.playerId, inputAt, this.now)
     if (!hit) return
 
     if (hit.grade === 'perfect') {
@@ -151,17 +184,24 @@ class Conductor implements MiniGame {
       this.lampFlashUntil.set(input.playerId, this.now + 0.35)
     }
 
-    // 手機即時回饋（保留原有節流與訊息格式）
-    const last = this.lastSent.get(input.playerId) ?? -1
-    if (this.now - last >= 0.3) {
-      this.lastSent.set(input.playerId, this.now)
-      const m = this.logic.musicians.get(input.playerId)!
-      const combo = hit.combo >= 2 ? `　連擊 ${hit.combo}` : ''
-      this.ctx.sendToPlayers(
-        { prompt: `${GRADE_TEXT[hit.grade]}${hit.points ? ` +${hit.points}` : ''}${combo}（共 ${m.score} 分）` },
-        [input.playerId],
-      )
-    }
+    // 手機即時零節流回饋（明確提示完美/好/普通/太早/太晚與最新分數）
+    const m = this.logic.musicians.get(input.playerId)!
+    const combo = hit.combo >= 2 ? `・連擊 ${hit.combo}` : ''
+    const timingHint =
+      hit.grade === 'miss'
+        ? hit.offsetMs < -120
+          ? '（太早）'
+          : hit.offsetMs > 120
+            ? '（太晚）'
+            : ''
+        : ''
+    this.ctx.sendToPlayers(
+      {
+        prompt: `${GRADE_TEXT[hit.grade]}${timingHint}${hit.points ? ` +${hit.points}` : ''}${combo}`,
+        score: `${m.score} 分${combo}`,
+      },
+      [input.playerId],
+    )
   }
 
   update(dt: number, now: number) {
@@ -169,12 +209,31 @@ class Conductor implements MiniGame {
     const safeDt = Math.min(0.05, Math.max(0, dt))
 
     if (this.started && this.podiumStartAt === null) {
+      // 動態同步當前樂章與 MP3 播放速度（變速不變調）
+      const curMov = movementAt(this.movements, now)
+      const curBpm = movementBpmAt(this.movements, now)
+      this.musicPlayer.setBpm(curBpm)
+      if (curMov.id !== this.currentMovementId) {
+        this.currentMovementId = curMov.id
+        this.movementBannerUntil = now + 2.8
+        this.ctx.audio.beep(curMov.id === 2 ? 523.25 : 880, 0.14, 'triangle', 0.14)
+        this.ctx.sendToPlayers({
+          prompt: `🎼 ${curMov.name}（${curMov.subtitle}）`,
+        })
+      }
+
       const beats = this.logic.beats
-      // 節拍器：每拍一聲，每 4 拍的第一拍重音
+      // 交響樂拍點：定音鼓重音 + 弦樂和弦旋律 + 雙連揮半拍提示音
       while (this.nextBeat < beats.length && beats[this.nextBeat] <= now) {
-        const accent = this.nextBeat % 4 === 0
-        if (!this.ctx.music && now - beats[this.nextBeat] < 0.1) {
-          this.ctx.audio.beep(accent ? 1320 : 880, 0.07, 'sine', accent ? 0.12 : 0.08)
+        const beatMeta = this.timeline[this.nextBeat]
+        const accent = beatMeta ? beatMeta.strong : this.nextBeat % 4 === 0
+        if (now - beats[this.nextBeat] < 0.12 && beatMeta) {
+          playOrchestraBeat(
+            (f, d, tp, v) => this.ctx.audio.beep(f, d, tp, v),
+            this.nextBeat,
+            beatMeta,
+            this.hasMp3,
+          )
         }
         this.lastBeatAt = beats[this.nextBeat]
         this.lastBeatIdx = this.nextBeat
@@ -235,6 +294,7 @@ class Conductor implements MiniGame {
     this.podiumStartAt = now
     this.ctx.audio.stopBgm()
     this.ctx.music?.stop()
+    this.musicPlayer.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 演奏會圓滿落幕！頒獎典禮！', locked: true })
 
@@ -328,8 +388,27 @@ class Conductor implements MiniGame {
       }
       draw.text(g, `${b + 1}`, bx, by + 1, 18, active ? '#1e1136' : 'rgba(255,255,255,0.65)')
     }
-    const bpm = Math.round(this.ctx.music?.bpm??bpmAt(this.now, this.ctx.duration))
-    draw.text(g, `♩ = ${bpm}`, 360, 56, 30, '#fde047')
+    const curMov = this.movements.length ? movementAt(this.movements, this.now) : null
+    const bpm = Math.round(this.movements.length ? movementBpmAt(this.movements, this.now) : 90)
+    draw.text(g, `♩ = ${bpm}`, 360, 56, 30, curMov?.color ?? '#fde047')
+
+    // 中央上方樂章標題膠囊（換樂章時高亮放大提示速度與節拍變化）
+    if (curMov) {
+      const bannerHot = this.now < this.movementBannerUntil
+      draw.roundRect(
+        g,
+        W / 2 - 195,
+        20,
+        390,
+        72,
+        24,
+        bannerHot ? 'rgba(30, 17, 54, 0.92)' : 'rgba(15, 23, 42, 0.72)',
+        curMov.color,
+        bannerHot ? 5 : 3,
+      )
+      draw.text(g, curMov.name, W / 2, 46, 22, curMov.color)
+      draw.text(g, curMov.subtitle, W / 2, 72, 16, 'rgba(255,255,255,0.88)')
+    }
 
     // 右上樂團和諧度條
     draw.roundRect(g, W - 456, 22, 420, 68, 22, 'rgba(15, 23, 42, 0.68)', 'rgba(250, 204, 21, 0.55)', 3)
@@ -354,19 +433,21 @@ class Conductor implements MiniGame {
       if (until < -0.15) continue
       if (until > 2.0) break
       const dist = (until / 2.0) * 520
-      const strong = i % 4 === 0
+      const meta = this.timeline[i]
+      const strong = meta ? meta.strong : i % 4 === 0
+      const isDouble = meta?.isDouble ?? false
       const alpha = Math.max(0, Math.min(1, 1 - Math.abs(until) / 2.1))
       for (const dir of [-1, 1]) {
         const nx = cx + dir * (R + dist)
         g.save()
         g.globalAlpha = alpha
         g.beginPath()
-        g.arc(nx, cy, strong ? 20 : 13, 0, Math.PI * 2)
-        g.fillStyle = strong ? '#ffd43b' : '#e2e8f0'
+        g.arc(nx, cy, strong ? 20 : isDouble ? 16 : 13, 0, Math.PI * 2)
+        g.fillStyle = strong ? '#ffd43b' : isDouble ? '#38bdf8' : '#e2e8f0'
         g.fill()
-        if (strong) {
-          g.lineWidth = 4
-          g.strokeStyle = '#ffffff'
+        if (strong || isDouble) {
+          g.lineWidth = isDouble ? 3.5 : 4
+          g.strokeStyle = isDouble ? '#f0abfc' : '#ffffff'
           g.stroke()
         }
         g.restore()
@@ -487,9 +568,10 @@ class Conductor implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
     // 左上與右上補充資訊膠囊（嚴格置於 y >= 86，避免重疊主持人工具列）
-    const bpm = Math.round(bpmAt(this.now, this.ctx.duration))
-    draw.roundRect(g, 36, 92, 240, 56, 28, 'rgba(15, 23, 42, 0.78)', '#facc15', 3)
-    draw.text(g, `🎼 ♩ = ${bpm}`, 156, 121, 28, '#fde047')
+    const curMov = this.movements.length ? movementAt(this.movements, this.now) : null
+    const bpm = Math.round(this.movements.length ? movementBpmAt(this.movements, this.now) : 90)
+    draw.roundRect(g, 36, 92, 340, 56, 28, 'rgba(15, 23, 42, 0.82)', curMov?.color ?? '#facc15', 3)
+    draw.text(g, `🎼 ${curMov ? curMov.name.split('・')[1] ?? curMov.name : '交響'}・♩=${bpm}`, 206, 121, 24, curMov?.color ?? '#fde047')
 
     const pct = Math.round(this.harmony * 100)
     const harmColor = this.harmony >= 0.75 ? '#facc15' : this.harmony >= 0.45 ? '#69db7c' : '#ff8787'
@@ -500,8 +582,12 @@ class Conductor implements MiniGame {
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  pause() {}
-  resume() {}
+  pause() {
+    this.musicPlayer.pause()
+  }
+  resume() {
+    this.musicPlayer.resume()
+  }
   onPlayerDisconnected() {
     // 揮動是離散輸入；斷線的人之後的拍會被算成漏拍
   }
@@ -515,6 +601,7 @@ class Conductor implements MiniGame {
   destroy() {
     this.destroyed = true
     this.ctx.audio.stopBgm()
+    this.musicPlayer.dispose()
     this.hall?.dispose()
     this.particles?.dispose()
     this.engine?.dispose()
