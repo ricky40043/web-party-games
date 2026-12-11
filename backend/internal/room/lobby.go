@@ -269,104 +269,241 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 				return false
 			}
 			q.HeldProp = r.LobbyProps[bestIdx].Kind
-			if q.HeldProp == "hammer" {
-				q.HeldAmmo = 5
-			} else {
-				q.HeldAmmo = 1
+			switch q.HeldProp {
+			case "hammer":
+				q.HeldAmmo = 5 // rifle: 5 shots
+			case "snowball":
+				q.HeldAmmo = 4 // saber: 4 melee slashes
+			case "pie":
+				q.HeldAmmo = 3 // war hammer: 3 heavy slams
+			case "shuriken":
+				q.HeldAmmo = 3 // kunai: 3 straight throws
+			default:
+				q.HeldAmmo = 1 // grenade: 1 throw
 			}
 			r.LobbyProps[bestIdx].RespawnAt = t + 4500
 			q.Action, q.ActionUntil = "pickup", t+320
 			q.lastAction = t
 		} else {
-			isRifle := q.HeldProp == "hammer"
-			cooldown := int64(450)
-			if isRifle {
+			kind := q.HeldProp
+			cooldown := int64(380)
+			if kind == "hammer" {
 				cooldown = 240
+			} else if kind == "shuriken" {
+				cooldown = 280
 			}
 			if q.lastAction != 0 && t-q.lastAction < cooldown {
 				return false
 			}
-			kind := q.HeldProp
-			projKind := kind
-			if isRifle {
-				projKind = "bullet"
-				q.HeldAmmo--
-				if q.HeldAmmo <= 0 {
-					q.HeldProp = ""
-					q.HeldAmmo = 0
-				}
-				q.Action, q.ActionUntil = "shoot", t+240
-			} else {
+
+			q.HeldAmmo--
+			if q.HeldAmmo <= 0 {
 				q.HeldProp = ""
 				q.HeldAmmo = 0
-				q.Action, q.ActionUntil = "throw", t+450
 			}
 			q.lastAction = t
 
-			var target *Player
-			bestDist := 7.8
-			if isRifle {
-				bestDist = 11.5
-			}
-			for _, other := range r.Players {
-				pose := &other.Lobby
-				if other == p || !other.Connected || pose.EntryEnd > t || other.Character == SunshineCharacter {
-					continue
+			findNearest := func(maxDist float64) (*Player, float64) {
+				var target *Player
+				best := maxDist
+				for _, other := range r.Players {
+					pose := &other.Lobby
+					if other == p || !other.Connected || pose.EntryEnd > t || other.Character == SunshineCharacter {
+						continue
+					}
+					d := math.Hypot(pose.X-q.X, pose.Z-q.Z)
+					if d < best {
+						best = d
+						target = other
+					}
 				}
-				d := math.Hypot(pose.X-q.X, pose.Z-q.Z)
-				if d < bestDist {
-					bestDist = d
-					target = other
-				}
-			}
-
-			var endX, endZ float64
-			hitID := ""
-			if target != nil {
-				dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
-				dist := math.Hypot(dx, dz)
-				if dist < .001 {
-					dx, dz, dist = math.Sin(q.Facing), math.Cos(q.Facing), 1
-				}
-				q.Facing = math.Atan2(dx, dz)
-				endX, endZ = target.Lobby.X, target.Lobby.Z
-				hitID = target.ID
-				knock := 0.95
-				if kind == "bomb" {
-					knock = 1.35
-				} else if isRifle {
-					knock = 0.65
-				}
-				target.Lobby.X = clampLobby(target.Lobby.X + dx/dist*knock)
-				target.Lobby.Z = clampLobby(target.Lobby.Z + dz/dist*knock)
-				target.Lobby.HitUntil = t + 480
-				target.Lobby.MoveUntil = t
-			} else {
-				rng := 5.8
-				if isRifle {
-					rng = 10.5
-				}
-				endX = clampLobby(q.X + math.Sin(q.Facing)*rng)
-				endZ = clampLobby(q.Z + math.Cos(q.Facing)*rng)
+				return target, best
 			}
 
-			flightMs := int64(420)
-			if isRifle {
-				flightMs = 150
-			}
 			r.LobbyPropSeq++
-			r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
-				ID:          fmt.Sprintf("proj-%d", r.LobbyPropSeq),
-				Kind:        projKind,
-				FromID:      p.ID,
-				StartX:      q.X,
-				StartZ:      q.Z,
-				EndX:        endX,
-				EndZ:        endZ,
-				LaunchedAt:  t,
-				LandAt:      t + flightMs,
-				HitPlayerID: hitID,
-			})
+			projID := fmt.Sprintf("proj-%d", r.LobbyPropSeq)
+
+			switch kind {
+			case "snowball": // Saber: close-range melee slash
+				q.Action, q.ActionUntil = "slash", t+360
+				target, dist := findNearest(3.0)
+				hitID := ""
+				if target != nil {
+					dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
+					if dist < .001 {
+						dx, dz, dist = math.Sin(q.Facing), math.Cos(q.Facing), 1
+					}
+					q.Facing = math.Atan2(dx, dz)
+					hitID = target.ID
+					target.Lobby.X = clampLobby(target.Lobby.X + dx/dist*1.1)
+					target.Lobby.Z = clampLobby(target.Lobby.Z + dz/dist*1.1)
+					target.Lobby.HitUntil = t + 450
+					target.Lobby.MoveUntil = t
+				}
+				r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
+					ID:          projID,
+					Kind:        "slash",
+					FromID:      p.ID,
+					StartX:      q.X,
+					StartZ:      q.Z,
+					EndX:        q.X + math.Sin(q.Facing)*1.8,
+					EndZ:        q.Z + math.Cos(q.Facing)*1.8,
+					LaunchedAt:  t,
+					LandAt:      t + 280,
+					HitPlayerID: hitID,
+				})
+
+			case "pie": // War Hammer: heavy ground slam AoE
+				q.Action, q.ActionUntil = "slam", t+440
+				slamX := clampLobby(q.X + math.Sin(q.Facing)*1.3)
+				slamZ := clampLobby(q.Z + math.Cos(q.Facing)*1.3)
+				hitID := ""
+				for _, other := range r.Players {
+					pose := &other.Lobby
+					if other == p || !other.Connected || pose.EntryEnd > t || other.Character == SunshineCharacter {
+						continue
+					}
+					dx, dz := pose.X-slamX, pose.Z-slamZ
+					d := math.Hypot(dx, dz)
+					if d <= 3.3 {
+						if d < .001 {
+							dx, dz, d = math.Sin(q.Facing), math.Cos(q.Facing), 1
+						}
+						hitID = other.ID
+						pose.X = clampLobby(pose.X + dx/d*1.45)
+						pose.Z = clampLobby(pose.Z + dz/d*1.45)
+						pose.HitUntil = t + 580
+						pose.MoveUntil = t
+					}
+				}
+				r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
+					ID:          projID,
+					Kind:        "slam",
+					FromID:      p.ID,
+					StartX:      q.X,
+					StartZ:      q.Z,
+					EndX:        slamX,
+					EndZ:        slamZ,
+					LaunchedAt:  t,
+					LandAt:      t + 340,
+					HitPlayerID: hitID,
+				})
+
+			case "shuriken": // Kunai: fast straight-line dart shot
+				q.Action, q.ActionUntil = "throw_kunai", t+320
+				target, dist := findNearest(9.5)
+				var endX, endZ float64
+				hitID := ""
+				if target != nil {
+					dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
+					if dist < .001 {
+						dx, dz, dist = math.Sin(q.Facing), math.Cos(q.Facing), 1
+					}
+					q.Facing = math.Atan2(dx, dz)
+					endX, endZ = target.Lobby.X, target.Lobby.Z
+					hitID = target.ID
+					target.Lobby.X = clampLobby(target.Lobby.X + dx/dist*0.75)
+					target.Lobby.Z = clampLobby(target.Lobby.Z + dz/dist*0.75)
+					target.Lobby.HitUntil = t + 420
+					target.Lobby.MoveUntil = t
+				} else {
+					endX = clampLobby(q.X + math.Sin(q.Facing)*8.8)
+					endZ = clampLobby(q.Z + math.Cos(q.Facing)*8.8)
+				}
+				r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
+					ID:          projID,
+					Kind:        "kunai",
+					FromID:      p.ID,
+					StartX:      q.X,
+					StartZ:      q.Z,
+					EndX:        endX,
+					EndZ:        endZ,
+					LaunchedAt:  t,
+					LandAt:      t + 170,
+					HitPlayerID: hitID,
+				})
+
+			case "hammer": // AKMN Rifle: fast straight-line bullet shot + muzzle flash
+				q.Action, q.ActionUntil = "shoot", t+240
+				target, dist := findNearest(12.0)
+				var endX, endZ float64
+				hitID := ""
+				if target != nil {
+					dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
+					if dist < .001 {
+						dx, dz, dist = math.Sin(q.Facing), math.Cos(q.Facing), 1
+					}
+					q.Facing = math.Atan2(dx, dz)
+					endX, endZ = target.Lobby.X, target.Lobby.Z
+					hitID = target.ID
+					target.Lobby.X = clampLobby(target.Lobby.X + dx/dist*0.65)
+					target.Lobby.Z = clampLobby(target.Lobby.Z + dz/dist*0.65)
+					target.Lobby.HitUntil = t + 400
+					target.Lobby.MoveUntil = t
+				} else {
+					endX = clampLobby(q.X + math.Sin(q.Facing)*11.0)
+					endZ = clampLobby(q.Z + math.Cos(q.Facing)*11.0)
+				}
+				r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
+					ID:          projID,
+					Kind:        "bullet",
+					FromID:      p.ID,
+					StartX:      q.X,
+					StartZ:      q.Z,
+					EndX:        endX,
+					EndZ:        endZ,
+					LaunchedAt:  t,
+					LandAt:      t + 120,
+					HitPlayerID: hitID,
+				})
+
+			default: // Stick Grenade: parabolic lob + AoE explosion
+				q.Action, q.ActionUntil = "throw_grenade", t+450
+				target, dist := findNearest(7.8)
+				var endX, endZ float64
+				hitID := ""
+				if target != nil {
+					dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
+					if dist < .001 {
+						dx, dz, dist = math.Sin(q.Facing), math.Cos(q.Facing), 1
+					}
+					q.Facing = math.Atan2(dx, dz)
+					endX, endZ = target.Lobby.X, target.Lobby.Z
+				} else {
+					endX = clampLobby(q.X + math.Sin(q.Facing)*6.0)
+					endZ = clampLobby(q.Z + math.Cos(q.Facing)*6.0)
+				}
+				for _, other := range r.Players {
+					pose := &other.Lobby
+					if other == p || !other.Connected || pose.EntryEnd > t || other.Character == SunshineCharacter {
+						continue
+					}
+					dx, dz := pose.X-endX, pose.Z-endZ
+					d := math.Hypot(dx, dz)
+					if d <= 3.0 {
+						if d < .001 {
+							dx, dz, d = math.Sin(q.Facing), math.Cos(q.Facing), 1
+						}
+						hitID = other.ID
+						pose.X = clampLobby(pose.X + dx/d*1.55)
+						pose.Z = clampLobby(pose.Z + dz/d*1.55)
+						pose.HitUntil = t + 600
+						pose.MoveUntil = t
+					}
+				}
+				r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
+					ID:          projID,
+					Kind:        "grenade",
+					FromID:      p.ID,
+					StartX:      q.X,
+					StartZ:      q.Z,
+					EndX:        endX,
+					EndZ:        endZ,
+					LaunchedAt:  t,
+					LandAt:      t + 460,
+					HitPlayerID: hitID,
+				})
+			}
 		}
 	default:
 		return false

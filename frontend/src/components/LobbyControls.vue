@@ -64,7 +64,7 @@ function send(action: 'move' | 'skip' | 'wave' | 'highfive' | 'prop', data: Reco
 }
 const heldPropMeta = computed(() => {
   const k = pose.value?.heldProp
-  return k ? (LOBBY_PROP_META[k] ?? { label: '道具', emoji: '🎁', color: 0xffffff }) : null
+  return k ? (LOBBY_PROP_META[k] ?? { label: '武器', verb: '使用', emoji: '🎁', color: 0xffffff }) : null
 })
 const nearbyProp = computed(() => {
   const q = pose.value
@@ -76,15 +76,15 @@ const nearbyProp = computed(() => {
     const d = Math.hypot(p.x - q.x, p.z - q.z)
     if (d < 2.6 && (!best || d < best.dist)) best = { kind: p.kind, dist: d }
   }
-  return best ? (LOBBY_PROP_META[best.kind] ?? { label: '道具', emoji: '🎁', color: 0xffffff }) : null
+  return best ? (LOBBY_PROP_META[best.kind] ?? { label: '武器', verb: '使用', emoji: '🎁', color: 0xffffff }) : null
 })
-const isHoldingRifle = computed(() => pose.value?.heldProp === 'hammer')
 const heldAmmo = computed(() => pose.value?.heldAmmo ?? 0)
 function useProp() {
   if (!enabled.value) return
   if (heldPropMeta.value) {
     if (send('prop')) {
-      feedbackFor(isHoldingRifle.value ? `碰！開槍射擊！（剩餘 ${Math.max(0, heldAmmo.value - 1)} 發）` : `丟出了${heldPropMeta.value.label}！`, 1400)
+      const rem = Math.max(0, heldAmmo.value - 1)
+      feedbackFor(`${heldPropMeta.value.verb}${heldPropMeta.value.label}！${rem > 0 ? `（剩餘 ${rem} 次）` : ''}`, 1400)
     }
   } else if (nearbyProp.value) {
     if (send('prop')) feedbackFor(`撿起了${nearbyProp.value.label}！`, 1600)
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex min-w-0 flex-col gap-2">
         <button type="button" class="btn-primary min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-prop" :disabled="!enabled" @click="useProp">
-          {{ heldPropMeta ? (isHoldingRifle ? `🔫 開槍射擊 (${heldAmmo})` : `${heldPropMeta.emoji} 丟${heldPropMeta.label}`) : nearbyProp ? `${nearbyProp.emoji} 撿${nearbyProp.label}` : '🎁 撿武器' }}
+          {{ heldPropMeta ? `${heldPropMeta.emoji} ${heldPropMeta.verb}${heldPropMeta.label}${heldAmmo > 1 ? ` (${heldAmmo})` : ''}` : nearbyProp ? `${nearbyProp.emoji} 撿${nearbyProp.label}` : '🎁 撿武器' }}
         </button>
         <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-highfive" :disabled="!enabled || pending" @click="highfive">🙌 擊掌</button>
         <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-wave" :disabled="!enabled" @click="send('wave')">👋 揮手</button>

@@ -22,12 +22,12 @@ export const LOBBY_VENUES: readonly LobbyVenueInfo[] = [
   { id: 'beach_resort', name: '陽光海島', emoji: '🏖️', bg: 0x67c8f5, fog: 0x89d9fb, hdri: 'blaubeuren_church_square_1k.hdr' },
 ]
 
-export const LOBBY_PROP_META: Record<string, { label: string; emoji: string; color: number; glb: string; height: number }> = {
-  bomb: { label: '手榴彈', emoji: '💣', color: 0xff4d4f, glb: 'game-assets/weapons/stick_grenade.glb', height: 0.78 },
-  shuriken: { label: '苦無', emoji: '🗡️', color: 0x38bdf8, glb: 'game-assets/weapons/kunai.glb', height: 0.85 },
-  hammer: { label: '步槍', emoji: '🔫', color: 0xfacc15, glb: 'game-assets/weapons/akmn.glb', height: 1.05 },
-  pie: { label: '雕花戰鎚', emoji: '🔨', color: 0xd97706, glb: 'game-assets/weapons/ornate_war_hammer.glb', height: 1.1 },
-  snowball: { label: '軍刀', emoji: '⚔️', color: 0xe0f2fe, glb: 'game-assets/weapons/wooden_handle_saber.glb', height: 1.15 },
+export const LOBBY_PROP_META: Record<string, { label: string; verb: string; emoji: string; color: number; glb: string; height: number }> = {
+  bomb: { label: '手榴彈', verb: '投擲', emoji: '💣', color: 0xff4d4f, glb: 'game-assets/weapons/stick_grenade.glb', height: 0.72 },
+  shuriken: { label: '苦無', verb: '射出', emoji: '🗡️', color: 0x38bdf8, glb: 'game-assets/weapons/kunai.glb', height: 0.75 },
+  hammer: { label: '步槍', verb: '射擊', emoji: '🔫', color: 0xfacc15, glb: 'game-assets/weapons/akmn.glb', height: 0.52 },
+  pie: { label: '雕花戰鎚', verb: '重砸', emoji: '🔨', color: 0xd97706, glb: 'game-assets/weapons/ornate_war_hammer.glb', height: 1.15 },
+  snowball: { label: '軍刀', verb: '揮砍', emoji: '⚔️', color: 0x67e8f9, glb: 'game-assets/weapons/wooden_handle_saber.glb', height: 1.18 },
 }
 
 export function normalizeLobbyVenue(v?: string): LobbyVenueId {
@@ -379,15 +379,73 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
 export function createLobbyPropMesh(kind: string): THREE.Group {
   const g = new THREE.Group()
   if (kind === 'bullet') {
-    const tracer = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.045, 0.75, 8),
-      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 2.2, roughness: 0.1 }),
+    // High-visibility golden tracer beam
+    const core = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.03, 1.55, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfffbeb }),
     )
-    tracer.rotation.x = Math.PI / 2
-    g.add(tracer)
+    core.rotation.x = Math.PI / 2
+    const glow = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.06, 1.85, 8),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.65 }),
+    )
+    glow.rotation.x = Math.PI / 2
+    g.add(core, glow)
     return g
   }
-  const meta = LOBBY_PROP_META[kind] ?? LOBBY_PROP_META.bomb
+  if (kind === 'slash') {
+    // Bright cyan/white sword slash crescent arc
+    const arc = new THREE.Mesh(
+      new THREE.RingGeometry(0.9, 2.05, 24, 1, -Math.PI * 0.45, Math.PI * 0.9),
+      new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
+    )
+    arc.rotation.x = -Math.PI / 2
+    const inner = new THREE.Mesh(
+      new THREE.RingGeometry(1.45, 1.98, 24, 1, -Math.PI * 0.4, Math.PI * 0.8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, side: THREE.DoubleSide }),
+    )
+    inner.rotation.x = -Math.PI / 2
+    inner.position.y = 0.02
+    g.add(arc, inner)
+    return g
+  }
+  if (kind === 'slam') {
+    // Heavy war-hammer golden shockwave rings
+    const outer = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 0.95, 28),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
+    )
+    outer.rotation.x = -Math.PI / 2
+    const pillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.35, 0.7, 1.4, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.65, side: THREE.DoubleSide }),
+    )
+    pillar.position.y = 0.7
+    g.add(outer, pillar)
+    return g
+  }
+  if (kind === 'kunai') {
+    // Straight-flying kunai with cyan air-streak trail
+    const streak = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.08, 1.25, 8),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }),
+    )
+    streak.rotation.x = Math.PI / 2
+    streak.position.z = -0.55
+    g.add(streak)
+    loadGlbTemplate(LOBBY_PROP_META.shuriken.glb)
+      .then((tpl) => {
+        const fitted = fitStaticProp(tpl.clone(true), 0.75)
+        const box = new THREE.Box3().setFromObject(fitted)
+        fitted.position.sub(box.getCenter(new THREE.Vector3()))
+        fitted.rotation.x = Math.PI / 2
+        g.add(fitted)
+      })
+      .catch(() => {})
+    return g
+  }
+  const lookupKey = kind === 'grenade' ? 'bomb' : kind
+  const meta = LOBBY_PROP_META[lookupKey] ?? LOBBY_PROP_META.bomb
   loadGlbTemplate(meta.glb)
     .then((tpl) => {
       const fitted = fitStaticProp(tpl.clone(true), meta.height)

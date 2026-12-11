@@ -19,7 +19,7 @@ const activeVenue=computed<LobbyVenueId>(()=>props.venue ?? normalizeLobbyVenue(
 let currentVenue:BuiltLobbyVenue|undefined
 type PropVisual={group:THREE.Group; mesh:THREE.Group; ring:THREE.Mesh; kind:string}
 const propVisuals=new Map<string,PropVisual>()
-type ProjVisual={mesh:THREE.Group; ring:THREE.Mesh; kind:string}
+type ProjVisual={mesh:THREE.Group; ring:THREE.Mesh; flash:THREE.Mesh; kind:string}
 const projVisuals=new Map<string,ProjVisual>()
 const mount=ref<HTMLElement|null>(null), fallback=ref(false), cached=ref(''), reduce=ref(false)
 const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
@@ -171,48 +171,129 @@ function syncLobbyPropsAndProjectiles(now:number, tSec:number){
   const projs=room.lobby.projectiles??[]
   const activeProjIds=new Set(projs.map(pr=>pr.id))
   for(const [id,vis] of projVisuals){
-    if(!activeProjIds.has(id)){dispose(vis.mesh);dispose(vis.ring);projVisuals.delete(id)}
+    if(!activeProjIds.has(id)){dispose(vis.mesh);dispose(vis.ring);dispose(vis.flash);projVisuals.delete(id)}
   }
   for(const pr of projs){
     let vis=projVisuals.get(pr.id)
     if(!vis){
       const m=createLobbyPropMesh(pr.kind)
-      m.scale.setScalar(1.15)
+      const ringColor=pr.kind==='grenade'?0xff5722:pr.kind==='slam'?0xfbbf24:pr.kind==='kunai'?0x38bdf8:0xfef08a
       const ring=new THREE.Mesh(
-        new THREE.RingGeometry(0.25,0.52,24),
-        new THREE.MeshBasicMaterial({color:0xfb7185,transparent:true,opacity:0.9,side:THREE.DoubleSide}),
+        new THREE.RingGeometry(0.28,0.62,24),
+        new THREE.MeshBasicMaterial({color:ringColor,transparent:true,opacity:0.95,side:THREE.DoubleSide}),
       )
       ring.rotation.x=-Math.PI/2
       ring.visible=false
-      scene.add(m,ring)
-      vis={mesh:m,ring,kind:pr.kind}
+      const flash=new THREE.Mesh(
+        new THREE.SphereGeometry(pr.kind==='grenade'?0.65:0.28,12,10),
+        new THREE.MeshBasicMaterial({color:pr.kind==='grenade'?0xff6b35:0xfff59d,transparent:true,opacity:0.95}),
+      )
+      flash.visible=false
+      scene.add(m,ring,flash)
+      vis={mesh:m,ring,flash,kind:pr.kind}
       projVisuals.set(pr.id,vis)
     }
     const dur=Math.max(1,pr.landAt-pr.launchedAt)
     const u=(now-pr.launchedAt)/dur
-    const isBullet=pr.kind==='bullet'
-    if(u<1){
-      const t=Math.max(0,u)
-      vis.mesh.visible=true
+    const yaw=Math.atan2(pr.endX-pr.startX,pr.endZ-pr.startZ)
+    if(pr.kind==='slash'){
+      vis.mesh.visible=u>=0&&u<1
       vis.ring.visible=false
-      vis.mesh.position.set(
-        THREE.MathUtils.lerp(pr.startX,pr.endX,t),
-        isBullet?1.15:1.1+Math.sin(t*Math.PI)*2.4,
-        THREE.MathUtils.lerp(pr.startZ,pr.endZ,t),
-      )
-      if(isBullet){
-        vis.mesh.rotation.set(0,Math.atan2(pr.endX-pr.startX,pr.endZ-pr.startZ),0)
+      vis.flash.visible=false
+      if(vis.mesh.visible){
+        vis.mesh.position.set(pr.startX,1.08,pr.startZ)
+        vis.mesh.rotation.set(0,yaw-1.0+u*2.2,0)
+        vis.mesh.scale.setScalar(0.8+u*0.35)
+        vis.mesh.traverse(o=>{if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=0.95*(1-u)})
+      }
+    }else if(pr.kind==='slam'){
+      vis.mesh.visible=u>=0&&u<1.4
+      vis.ring.visible=false
+      vis.flash.visible=false
+      if(vis.mesh.visible){
+        const p=Math.min(1,Math.max(0,u/1.4))
+        vis.mesh.position.set(pr.endX,0.06,pr.endZ)
+        vis.mesh.scale.set(0.6+p*3.2,1-p*0.7,0.6+p*3.2)
+        vis.mesh.traverse(o=>{if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=0.9*(1-p)})
+      }
+    }else if(pr.kind==='bullet'){
+      // Bright muzzle flash at shooter's gun barrel + fast straight tracer beam
+      const flashU=(now-pr.launchedAt)/95
+      vis.flash.visible=flashU>=0&&flashU<1
+      if(vis.flash.visible){
+        vis.flash.position.set(pr.startX+Math.sin(yaw)*0.95,1.15,pr.startZ+Math.cos(yaw)*0.95)
+        vis.flash.scale.setScalar(1.25-flashU*0.8)
+        ;(vis.flash.material as THREE.MeshBasicMaterial).opacity=0.95*(1-flashU)
+      }
+      if(u<1){
+        const t=Math.max(0,u)
+        vis.mesh.visible=true
+        vis.ring.visible=false
+        vis.mesh.position.set(
+          THREE.MathUtils.lerp(pr.startX+Math.sin(yaw)*0.85,pr.endX,t),
+          1.15,
+          THREE.MathUtils.lerp(pr.startZ+Math.cos(yaw)*0.85,pr.endZ,t),
+        )
+        vis.mesh.rotation.set(0,yaw,0)
       }else{
-        vis.mesh.rotation.set(t*14,t*18,0)
+        vis.mesh.visible=false
+        const impact=(now-pr.landAt)/320
+        vis.ring.visible=impact>=0&&impact<1
+        if(vis.ring.visible){
+          vis.ring.position.set(pr.endX,1.0,pr.endZ)
+          vis.ring.scale.setScalar(0.5+impact*1.8)
+          ;(vis.ring.material as THREE.MeshBasicMaterial).opacity=0.95*(1-impact)
+        }
+      }
+    }else if(pr.kind==='kunai'){
+      // Straight high-speed ninja kunai dart (no tumbling!)
+      vis.flash.visible=false
+      if(u<1){
+        const t=Math.max(0,u)
+        vis.mesh.visible=true
+        vis.ring.visible=false
+        vis.mesh.position.set(
+          THREE.MathUtils.lerp(pr.startX,pr.endX,t),
+          1.15,
+          THREE.MathUtils.lerp(pr.startZ,pr.endZ,t),
+        )
+        vis.mesh.rotation.set(0,yaw,0)
+      }else{
+        vis.mesh.visible=false
+        const impact=(now-pr.landAt)/350
+        vis.ring.visible=impact>=0&&impact<1
+        if(vis.ring.visible){
+          vis.ring.position.set(pr.endX,0.9,pr.endZ)
+          vis.ring.scale.setScalar(0.5+impact*1.9)
+          ;(vis.ring.material as THREE.MeshBasicMaterial).opacity=0.9*(1-impact)
+        }
       }
     }else{
-      vis.mesh.visible=false
-      const impact=(now-pr.landAt)/450
-      vis.ring.visible=impact>=0&&impact<1
-      if(vis.ring.visible){
-        vis.ring.position.set(pr.endX,0.08,pr.endZ)
-        vis.ring.scale.setScalar(0.6+impact*2.6)
-        ;(vis.ring.material as THREE.MeshBasicMaterial).opacity=0.9*(1-impact)
+      // Parabolic grenade throw + fireball explosion
+      if(u<1){
+        const t=Math.max(0,u)
+        vis.mesh.visible=true
+        vis.ring.visible=false
+        vis.flash.visible=false
+        vis.mesh.position.set(
+          THREE.MathUtils.lerp(pr.startX,pr.endX,t),
+          1.1+Math.sin(t*Math.PI)*2.6,
+          THREE.MathUtils.lerp(pr.startZ,pr.endZ,t),
+        )
+        vis.mesh.rotation.set(t*12,yaw,0)
+      }else{
+        vis.mesh.visible=false
+        const impact=(now-pr.landAt)/480
+        vis.ring.visible=impact>=0&&impact<1
+        vis.flash.visible=impact>=0&&impact<1
+        if(vis.ring.visible){
+          vis.ring.position.set(pr.endX,0.08,pr.endZ)
+          vis.ring.scale.setScalar(0.8+impact*4.2)
+          ;(vis.ring.material as THREE.MeshBasicMaterial).opacity=0.95*(1-impact)
+          vis.flash.position.set(pr.endX,0.65+impact*0.5,pr.endZ)
+          vis.flash.scale.setScalar(0.9+impact*2.6)
+          ;(vis.flash.material as THREE.MeshBasicMaterial).opacity=0.9*(1-impact)
+        }
       }
     }
   }
@@ -317,8 +398,9 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   if(greeting&&a.greetSeen!==q.actionUntil){a.greetSeen=q.actionUntil;a.greetKind=q.action==='highfive'?'highfive':'wave';a.greetUntil=now+(a.greetKind==='highfive'?HIGHFIVE_HOLD_MS:GREET_HOLD_MS)}
   if(isRunning||q.hitUntil>now)a.greetUntil=0
   const greetHeld=greeting||(a.greetUntil??0)>now
+  const actionAnim=q.actionUntil>now?(q.action==='slash'||q.action==='slam'?'swing':'attack'):''
   // Portal exit: airborne pose while falling; the jump action's exit clip (landing) adds weight on touchdown.
-  c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):q.actionUntil>now?'punch':isRunning?'run':'idle',isRunning?1.2:1)
+  c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):actionAnim?actionAnim:isRunning?'run':'idle',isRunning?1.2:1)
   c.update(dt)
   if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
@@ -353,13 +435,43 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   }
   if(a.heldMesh){
     a.heldMesh.visible=!entering
+    const actRem=Math.max(0,q.actionUntil-now)
     if(a.heldKind==='hammer'){
-      // Hold rifle steady pointing forward at waist/chest level
-      a.heldMesh.position.set(q.x+Math.sin(q.facing+0.42)*0.52, 1.12, q.z+Math.cos(q.facing+0.42)*0.52)
-      a.heldMesh.rotation.set(0,q.facing+Math.PI/2,0)
+      // AKMN Rifle: native barrel along Z axis -> align directly with q.facing, with sharp recoil kickback when shooting
+      const recoil=q.action==='shoot'&&actRem>0?Math.sin((actRem/240)*Math.PI):0
+      const fwd=0.45-recoil*0.24
+      const side=0.32
+      a.heldMesh.position.set(
+        q.x+Math.sin(q.facing)*fwd+Math.cos(q.facing)*side,
+        1.10+recoil*0.08,
+        q.z+Math.cos(q.facing)*fwd-Math.sin(q.facing)*side,
+      )
+      a.heldMesh.rotation.set(-recoil*0.28,q.facing,0)
+    }else if(a.heldKind==='snowball'){
+      // Saber: held in right hand, sweeps a wide 150-deg horizontal arc when slashing
+      const slashT=q.action==='slash'&&actRem>0?1-actRem/360:0
+      const sweepAngle=q.action==='slash'&&actRem>0?(-1.35+slashT*2.7):0.45
+      const ang=q.facing+sweepAngle
+      a.heldMesh.position.set(q.x+Math.sin(ang)*0.68, 1.05, q.z+Math.cos(ang)*0.68)
+      a.heldMesh.rotation.set(q.action==='slash'&&actRem>0?Math.PI/2:0.35, ang, -0.25)
+    }else if(a.heldKind==='pie'){
+      // War Hammer: raised high then slammed downward onto the ground
+      const slamT=q.action==='slam'&&actRem>0?1-actRem/440:0
+      const pitch=q.action==='slam'&&actRem>0?(slamT<0.35?-0.95*(slamT/0.35):-0.95+2.4*((slamT-0.35)/0.65)):0.25
+      a.heldMesh.position.set(
+        q.x+Math.sin(q.facing)*0.52+Math.cos(q.facing)*0.34,
+        1.15+(q.action==='slam'&&actRem>0?(slamT<0.35?0.45:-0.25):0),
+        q.z+Math.cos(q.facing)*0.52-Math.sin(q.facing)*0.34,
+      )
+      a.heldMesh.rotation.set(pitch,q.facing,0)
     }else{
-      a.heldMesh.position.set(q.x+Math.sin(q.facing+0.6)*0.55, 1.55+Math.sin(now*0.006)*0.08, q.z+Math.cos(q.facing+0.6)*0.55)
-      a.heldMesh.rotation.y=now*0.004
+      // Kunai / Stick Grenade: held ready in right hand
+      a.heldMesh.position.set(
+        q.x+Math.sin(q.facing)*0.38+Math.cos(q.facing)*0.36,
+        1.08+Math.sin(now*0.005)*0.04,
+        q.z+Math.cos(q.facing)*0.38-Math.sin(q.facing)*0.36,
+      )
+      a.heldMesh.rotation.set(0.3,q.facing,0)
     }
   }
 }
@@ -591,7 +703,7 @@ onBeforeUnmount(()=>{
   media?.removeEventListener('change',motion);cancelAnimationFrame(frame);observer?.disconnect()
   for(const [id,a] of actors)removeActor(id,a)
   for(const [,v] of propVisuals)dispose(v.group);propVisuals.clear()
-  for(const [,v] of projVisuals){dispose(v.mesh);dispose(v.ring)};projVisuals.clear()
+  for(const [,v] of projVisuals){dispose(v.mesh);dispose(v.ring);dispose(v.flash)};projVisuals.clear()
   if(currentVenue){currentVenue.dispose();dispose(currentVenue.group);currentVenue=undefined}
   if(scene)dispose(scene)
   if(renderer){renderer.domElement.removeEventListener('webglcontextlost',lose);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}
