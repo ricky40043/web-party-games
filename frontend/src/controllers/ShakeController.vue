@@ -35,7 +35,7 @@ function mash(e: PointerEvent) {
     :active="gate.active.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
-    :can-use-motion="gate.support === 'ok' || gate.support === 'needs-permission'"
+    :can-use-motion="gate.canUseMotion"
     :safety-notice="config.safetyNotice !== false"
     verb="搖晃"
     @enable="gate.enable()"

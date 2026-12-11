@@ -80,7 +80,7 @@ onBeforeUnmount(cancelCharge)
     :active="gate.active.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
-    :can-use-motion="gate.support === 'ok' || gate.support === 'needs-permission'"
+    :can-use-motion="gate.canUseMotion"
     :safety-notice="config.safetyNotice !== false"
     verb="揮動"
     @enable="gate.enable()"

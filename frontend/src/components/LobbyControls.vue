@@ -4,6 +4,7 @@ import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import { serverClock } from '@/sdk/clock'
 import { LOBBY_PROP_META } from '@/sdk/three/lobby-venues'
+import { vibrate } from '@/controllers/motion'
 
 const room = useRoomStore(), socket = useSocketStore()
 const now = ref(serverClock.now())
@@ -31,7 +32,7 @@ watch(() => pose.value?.hitUntil, (until) => {
   hitAlert.value = true
   clearTimeout(hitAlertTimer)
   hitAlertTimer = setTimeout(() => { hitAlert.value = false }, 650)
-  try { navigator.vibrate?.([80, 40, 110]) } catch { /* ignore unsupported */ }
+  vibrate([80, 40, 110])
   feedbackFor('💥 哎呀！你被攻擊了！', 1400)
 })
 function feedbackFor(message: string, duration = 2200) {

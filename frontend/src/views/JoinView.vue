@@ -3,10 +3,11 @@ import { CHARACTERS, characterGroup, isSelectableCharacter, randomSelectableChar
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import CharacterPicker from '@/components/CharacterPicker.vue'
+import PhoneControllerSetup from '@/components/PhoneControllerSetup.vue'
 import { useSocketStore } from '@/stores/socket'
 import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
-import { requestAllMotionPermissions } from '@/controllers/motion'
+import { isTouchDevice, phonePreferences, savePhonePreferences } from '@/controllers/phone-preferences'
 
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
 const CharacterScene = defineAsyncComponent(() => import('@/components/CharacterScene.vue'))
@@ -70,9 +71,8 @@ watch(() => socket.isConnected, connected => { if (!connected) { joining.value =
 
 function join() {
   if (!canJoin.value) return
-  // 必須在點擊「加入派對」的同一個手勢堆疊中預先請求 iOS 體感權限，之後進遊戲就不再重複詢問
-  void requestAllMotionPermissions()
   if (absorbing.value) { queuedJoin.value = true; return }
+  if (isTouchDevice() && !phonePreferences.value) savePhonePreferences({ motion: false, vibration: false })
   joining.value = true
   errorText.value = ''
   socket.joinRoom(code.value, name.value.trim(), isSelectableCharacter(character.value) ? character.value : randomSelectableCharacter())
@@ -95,6 +95,8 @@ function onScanned(roomCode: string) {
           <span class="join-kicker">JOIN THE PARTY</span>
           <h1>加入派對</h1>
         </header>
+
+        <PhoneControllerSetup />
 
         <!-- Hero: the currently chosen character, shown in 3D straight away -->
         <section class="card !p-2" data-testid="join-hero" :data-character="character">

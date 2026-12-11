@@ -6,6 +6,7 @@ import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import PlayerChip from './PlayerChip.vue'
 import LobbyControls from './LobbyControls.vue'
+import PhoneControllerSetup from './PhoneControllerSetup.vue'
 
 const room = useRoomStore()
 const socket = useSocketStore()
@@ -72,6 +73,7 @@ function rename() {
         {{ me.ready ? '✔ 準備好了（點一下取消）' : '我準備好了！' }}
       </button>
       <p class="-mt-2 text-center text-xs text-white/60">房間裡 {{ room.players.length }} 人・等主持人開始</p>
+      <PhoneControllerSetup />
       <section class="card flex flex-col gap-3 p-4">
         <h3 class="text-sm font-black tracking-wide text-white/80">🎨 顏色</h3>
         <div class="grid grid-cols-8 justify-items-center gap-2">

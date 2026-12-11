@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { motionSupport, requestMotionPermission, subscribeMotion, type MotionSample } from './motion'
+import { motionSupport, pendingMotionPermission, requestMotionPermission, subscribeMotion, type MotionSample } from './motion'
+import { phonePreferences } from './phone-preferences'
 
 /**
  * 體感控制器共用的開關流程：
@@ -7,26 +8,33 @@ import { motionSupport, requestMotionPermission, subscribeMotion, type MotionSam
  * 任何一步失敗都自動切到觸控替代，玩家也可以隨時手動切換。
  */
 export function useMotionGate(onSample: (s: MotionSample) => void, onOrientation?: (beta: number, gamma: number) => void) {
-  const support = motionSupport()
-  // 不能用體感時一開始就是替代模式
-  const fallback = ref(support === 'insecure' || support === 'unsupported')
+  const needOrientation = Boolean(onOrientation)
+  const support = motionSupport(needOrientation)
+  const motionDisabled = phonePreferences.value?.motion === false
+  const canUseMotion = !motionDisabled && (support === 'ok' || support === 'needs-permission')
+  const missingPermission = support === 'needs-permission' && phonePreferences.value?.motion === true
+  const fallback = ref(!canUseMotion || missingPermission)
   const active = ref(false)
+  const deniedMessage = '沒有取得體感權限，已改用按鍵操作'
   const message = ref(
-    support === 'insecure' ? '需要 HTTPS 才能使用體感，已改用按鍵操作' : support === 'unsupported' ? '這台裝置不支援體感，已改用按鍵操作' : '',
+    support === 'insecure' ? '需要 HTTPS 才能使用體感，已改用按鍵操作'
+      : support === 'unsupported' ? '這台裝置不支援體感，已改用按鍵操作'
+      : missingPermission ? deniedMessage : '',
   )
   let sub: ReturnType<typeof subscribeMotion> | null = null
   let watchdog: ReturnType<typeof setTimeout> | null = null
   let generation = 0
 
   async function enable() {
+    if (!canUseMotion) return
     stop()
     const request = generation
-    if (support === 'needs-permission') {
-      const ok = await requestMotionPermission(Boolean(onOrientation))
+    if (motionSupport(needOrientation) === 'needs-permission') {
+      const ok = await requestMotionPermission(needOrientation)
       if (request !== generation) return
       if (!ok) {
         fallback.value = true
-        message.value = '沒有取得體感權限，已改用按鍵操作'
+        message.value = deniedMessage
         return
       }
     }
@@ -56,15 +64,18 @@ export function useMotionGate(onSample: (s: MotionSample) => void, onOrientation
   function useFallback(on: boolean) {
     fallback.value = on
     if (on) stop()
+    else if (motionSupport(needOrientation) === 'ok') void enable()
   }
 
-  onMounted(() => {
-    // 若在加入派對時已預先授權（或 Android 免彈窗），進入體感遊戲即自動啟用，不再重複詢問
-    if (motionSupport() === 'ok') {
-      void enable()
-    }
+  onMounted(async () => {
+    if (!canUseMotion) return
+    const request = generation
+    const pending = pendingMotionPermission(needOrientation)
+    if (pending) await pending
+    // 只沿用進場時的授權，掛載控制器時不觸發瀏覽器提示。
+    if (request === generation && motionSupport(needOrientation) === 'ok') void enable()
   })
 
   onBeforeUnmount(stop)
-  return { support, fallback, active, message, enable, stop, useFallback }
+  return { canUseMotion, fallback, active, message, enable, stop, useFallback }
 }

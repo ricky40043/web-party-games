@@ -2,6 +2,7 @@
  * 手機體感：權限、相容性、校正、濾波、揮動／搖晃偵測。
  * 偵測器（SwingDetector、ShakeDetector、TiltFilter）是純邏輯，單元測試直接餵樣本。
  */
+import { phonePreferences } from './phone-preferences'
 
 export interface MotionSample {
   /** 線性加速度（m/s²，已去掉重力）；裝置座標：x 右、y 上、z 朝螢幕外 */
@@ -21,7 +22,7 @@ export interface SwingEvent {
   power: number // 0..1
 }
 
-export type MotionSupport = 'ok' | 'needs-permission' | 'insecure' | 'unsupported' | 'denied'
+export type MotionSupport = 'ok' | 'needs-permission' | 'insecure' | 'unsupported'
 
 /** 一階低通濾波 */
 export class LowPass {
@@ -182,71 +183,52 @@ export class TiltFilter {
 
 // ── 瀏覽器相關 ───────────────────────────────────────────
 
-let cachedMotionGranted = false
+type Sensor = 'motion' | 'orientation'
+type PermissionEvent = { requestPermission?: () => Promise<PermissionState> }
+const granted = new Set<Sensor>()
+const requests = new Map<Sensor, Promise<boolean>>()
+const sensorFor = (needOrientation: boolean): Sensor => needOrientation ? 'orientation' : 'motion'
+const permissionKey = (sensor: Sensor) => `wpg.sensorGranted.${sensor}`
 
-export function isMotionPermissionGranted(): boolean {
-  if (cachedMotionGranted) return true
-  try {
-    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('wpg_motion_granted') === '1'
-  } catch {
-    return false
-  }
+function sensorEvent(sensor: Sensor): PermissionEvent | undefined {
+  return (sensor === 'orientation' ? window.DeviceOrientationEvent : window.DeviceMotionEvent) as PermissionEvent | undefined
 }
 
-function markMotionGranted() {
-  cachedMotionGranted = true
-  try {
-    sessionStorage.setItem('wpg_motion_granted', '1')
-  } catch {
-    /* ignore */
-  }
-}
-
-export function motionSupport(): MotionSupport {
+export function motionSupport(needOrientation = false): MotionSupport {
   if (typeof window === 'undefined') return 'unsupported'
   if (!window.isSecureContext) return 'insecure'
-  const DM = (window as any).DeviceMotionEvent
-  if (!DM) return 'unsupported'
-  if (typeof DM.requestPermission === 'function') {
-    return isMotionPermissionGranted() ? 'ok' : 'needs-permission'
-  }
-  return 'ok'
+  const sensor = sensorFor(needOrientation)
+  const event = sensorEvent(sensor)
+  if (!event) return 'unsupported'
+  if (!event.requestPermission || granted.has(sensor)) return 'ok'
+  try {
+    if (sessionStorage.getItem(permissionKey(sensor)) === '1') return 'ok'
+  } catch { /* 使用本頁已取得的權限 */ }
+  return 'needs-permission'
 }
 
-/** iOS：權限呼叫需在同一個使用者手勢內發起；只有傾斜操作需要方向感測權限。 */
+export function pendingMotionPermission(needOrientation = false) {
+  return requests.get(sensorFor(needOrientation))
+}
+
+/** iOS 的權限請求必須在使用者點擊時立即發起。 */
 export async function requestMotionPermission(needOrientation = false): Promise<boolean> {
-  if (isMotionPermissionGranted()) return true
+  const support = motionSupport(needOrientation)
+  if (support !== 'needs-permission') return support === 'ok'
+  const sensor = sensorFor(needOrientation)
+  const pending = requests.get(sensor)
+  if (pending) return pending
+  const event = sensorEvent(sensor)
+  if (!event?.requestPermission) return false
   try {
-    const DM = (window as any).DeviceMotionEvent
-    const DO = (window as any).DeviceOrientationEvent
-    const requests: Promise<string>[] = []
-    if (!needOrientation && DM && typeof DM.requestPermission === 'function') requests.push(DM.requestPermission())
-    if (needOrientation && DO && typeof DO.requestPermission === 'function') requests.push(DO.requestPermission())
-    const ok = (await Promise.all(requests)).every(r => r === 'granted')
-    if (ok) markMotionGranted()
-    return ok
-  } catch {
-    return false
-  }
-}
-
-/**
- * 在手機加入房間（點「加入派對」）的同一個點擊事件堆疊中，一次預先請求所有體感權限，
- * 授權成功後整場派對自動啟用體感，不再於每款體感遊戲重複跳出詢問。
- */
-export async function requestAllMotionPermissions(): Promise<boolean> {
-  if (isMotionPermissionGranted()) return true
-  if (motionSupport() !== 'needs-permission') return motionSupport() === 'ok'
-  try {
-    const DM = (window as any).DeviceMotionEvent
-    const DO = (window as any).DeviceOrientationEvent
-    const requests: Promise<string>[] = []
-    if (DM && typeof DM.requestPermission === 'function') requests.push(DM.requestPermission())
-    if (DO && typeof DO.requestPermission === 'function') requests.push(DO.requestPermission())
-    if (!requests.length) return true
-    const ok = (await Promise.all(requests)).every(r => r === 'granted')
-    if (ok) markMotionGranted()
-    return ok
+    const request = event.requestPermission().then(result => {
+      if (result !== 'granted') return false
+      granted.add(sensor)
+      try { sessionStorage.setItem(permissionKey(sensor), '1') } catch { /* 保留本頁授權 */ }
+      return true
+    }).catch(() => false).finally(() => requests.delete(sensor))
+    requests.set(sensor, request)
+    return request
   } catch {
     return false
   }
@@ -316,9 +298,10 @@ export function subscribeMotion(
   }
 }
 
-export function vibrate(ms = 12) {
+export function vibrate(pattern: number | number[] = 12) {
+  if (phonePreferences.value?.vibration === false) return
   try {
-    navigator.vibrate?.(ms)
+    navigator.vibrate?.(pattern)
   } catch {
     /* iOS 沒有 */
   }

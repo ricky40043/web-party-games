@@ -36,7 +36,7 @@ function recalibrate() {
     :active="gate.active.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
-    :can-use-motion="gate.support === 'ok' || gate.support === 'needs-permission'"
+    :can-use-motion="gate.canUseMotion"
     :safety-notice="false"
     verb="傾斜"
     @enable="gate.enable()"
