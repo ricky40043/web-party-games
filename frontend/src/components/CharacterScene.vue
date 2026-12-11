@@ -370,6 +370,7 @@ function syncActor(p:RosterPlayer,i:number){
 }
 function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);if(a.portal)dispose(a.portal);if(a.heldMesh)dispose(a.heldMesh);dispose(a.dust);dispose(a.ready);actors.delete(id)}
 const vortexViewDirection=new THREE.Vector3()
+const handPosVec=new THREE.Vector3()
 function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const c=a.character
   const entering=!reduce.value&&q.entryEnd>now&&q.entryEnd>q.entryAt
@@ -435,47 +436,44 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   for(const o of a.dust.children)if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=.65*(1-dustTime)
   a.ready.visible=!entering;a.ready.position.set(q.x,.035,q.z)
   ;(a.ready.material as THREE.MeshBasicMaterial).color.setHex(p.connected?(p.ready?0x86efac:0xfbbf24):0x64748b)
-  const held=q.heldProp??''
+  if(q.actionUntil && q.actionUntil!==a.lastActUntil){
+    a.lastActUntil=q.actionUntil
+    a.localActStart=performance.now()
+    a.localActKind=q.action
+  }
+  const actElapsed=a.localActStart?performance.now()-a.localActStart:9999
+  const meleeActive=(a.localActKind==='slash'||a.localActKind==='slam')&&actElapsed<480
+  // Keep melee weapon mesh alive during the final swing even after server clears heldProp
+  const held=q.heldProp||(meleeActive?(a.localActKind==='slash'?'snowball':'pie'):'')
   if(held!==(a.heldKind??'')){
     if(a.heldMesh){dispose(a.heldMesh);a.heldMesh=undefined}
     a.heldKind=held
     if(held&&scene){
       a.heldMesh=createLobbyPropMesh(held)
-      a.heldMesh.scale.setScalar(0.85)
+      a.heldMesh.scale.setScalar(held==='snowball'||held==='pie'?1.05:0.88)
       scene.add(a.heldMesh)
     }
   }
   if(a.heldMesh){
     a.heldMesh.visible=!entering
-    if(q.actionUntil && q.actionUntil!==a.lastActUntil){
-      a.lastActUntil=q.actionUntil
-      a.localActStart=performance.now()
-      a.localActKind=q.action
-    }
-    const actElapsed=a.localActStart?performance.now()-a.localActStart:9999
+    c.root.updateWorldMatrix(true,true)
+    c.handWorld(handPosVec)
     if(a.heldKind==='hammer'){
-      // AKMN Rifle: native barrel along Z axis -> align directly with q.facing, with sharp recoil kickback when shooting
+      // AKMN Rifle: anchored to right hand, pointing forward along q.facing with recoil
       const recoil=a.localActKind==='shoot'&&actElapsed<240?Math.sin((1-actElapsed/240)*Math.PI):0
-      const fwd=0.45-recoil*0.24
-      const side=0.32
-      a.heldMesh.position.set(
-        q.x+Math.sin(q.facing)*fwd+Math.cos(q.facing)*side,
-        1.10+recoil*0.08,
-        q.z+Math.cos(q.facing)*fwd-Math.sin(q.facing)*side,
-      )
+      a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(q.facing)*(0.22-recoil*0.20), 0.06+recoil*0.06, Math.cos(q.facing)*(0.22-recoil*0.20)))
       a.heldMesh.rotation.set(-recoil*0.28,q.facing,0)
     }else if(a.heldKind==='snowball'){
-      // Saber: sheathed upside-down diagonally across the back while idle/running; drawn forward to slash when attacking
+      // Saber: back-sheathed upside-down when idle/running; attached to right hand & sweeping forward when slashing
       a.heldMesh.rotation.order='YXZ'
-      if(a.localActKind==='slash'&&actElapsed<440){
-        const slashT=actElapsed/440
-        const sweepAngle=-1.2+slashT*2.4
+      if(a.localActKind==='slash'&&actElapsed<480){
+        const slashT=actElapsed/480
+        const sweepAngle=-1.25+slashT*2.5
         const ang=q.facing+sweepAngle
-        a.heldMesh.position.set(q.x+Math.sin(ang)*0.88, 1.08, q.z+Math.cos(ang)*0.88)
+        a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(ang)*0.55, 0.05, Math.cos(ang)*0.55))
         a.heldMesh.rotation.set(Math.PI/2, ang, 0)
       }else{
-        // Back-sheathed upside-down diagonally across the back (clearly visible hilt & blade)
-        const backDist=-0.30
+        const backDist=-0.28
         a.heldMesh.position.set(
           q.x+Math.sin(q.facing)*backDist,
           1.26,
@@ -484,24 +482,18 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
         a.heldMesh.rotation.set(0.15, q.facing, Math.PI + 0.68)
       }
     }else if(a.heldKind==='pie'){
-      // War Hammer: raised high then slammed downward onto the ground
-      const slamming=a.localActKind==='slam'&&actElapsed<440
-      const slamT=slamming?actElapsed/440:0
-      const pitch=slamming?(slamT<0.35?-0.95*(slamT/0.35):-0.95+2.4*((slamT-0.35)/0.65)):0.25
-      a.heldMesh.position.set(
-        q.x+Math.sin(q.facing)*0.52+Math.cos(q.facing)*0.34,
-        1.15+(slamming?(slamT<0.35?0.45:-0.25):0),
-        q.z+Math.cos(q.facing)*0.52-Math.sin(q.facing)*0.34,
-      )
+      // War Hammer: always gripped in right hand, clearly raised & slammed forward-down during slam
+      a.heldMesh.rotation.order='YXZ'
+      const slamming=a.localActKind==='slam'&&actElapsed<480
+      const slamT=slamming?actElapsed/480:0
+      const pitch=slamming?(slamT<0.35?-1.05*(slamT/0.35):-1.05+2.55*((slamT-0.35)/0.65)):0.22
+      a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(q.facing)*0.32, slamming?(slamT<0.35?0.35:-0.15):0.18, Math.cos(q.facing)*0.32))
       a.heldMesh.rotation.set(pitch,q.facing,0)
     }else{
-      // Kunai / Stick Grenade: held ready in right hand
-      a.heldMesh.position.set(
-        q.x+Math.sin(q.facing)*0.38+Math.cos(q.facing)*0.36,
-        1.08+Math.sin(now*0.005)*0.04,
-        q.z+Math.cos(q.facing)*0.38-Math.sin(q.facing)*0.36,
-      )
-      a.heldMesh.rotation.set(0.3,q.facing,0)
+      // Kunai & Stick Grenade: glued directly to the real right-hand bone so they swing naturally with the arm!
+      a.heldMesh.rotation.order='YXZ'
+      a.heldMesh.position.copy(handPosVec)
+      a.heldMesh.rotation.set(a.heldKind==='shuriken'?-0.95:0.25, q.facing, 0)
     }
   }
 }
