@@ -398,9 +398,17 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   if(greeting&&a.greetSeen!==q.actionUntil){a.greetSeen=q.actionUntil;a.greetKind=q.action==='highfive'?'highfive':'wave';a.greetUntil=now+(a.greetKind==='highfive'?HIGHFIVE_HOLD_MS:GREET_HOLD_MS)}
   if(isRunning||q.hitUntil>now)a.greetUntil=0
   const greetHeld=greeting||(a.greetUntil??0)>now
-  const actionAnim=q.actionUntil>now?(q.action==='slash'||q.action==='slam'?'swing':'attack'):''
+  const actionAnim=q.actionUntil>now?(
+    q.action==='slash'?'sword'
+    :q.action==='slam'?'chop'
+    :q.action==='shoot'?'shoot'
+    :q.action==='throw_kunai'||q.action==='throw_grenade'?'throw'
+    :q.action==='pickup'?'pickup'
+    :'punch'
+  ):''
+  const idleAnim=q.heldProp==='hammer'?'aim':'idle'
   // Portal exit: airborne pose while falling; the jump action's exit clip (landing) adds weight on touchdown.
-  c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):actionAnim?actionAnim:isRunning?'run':'idle',isRunning?1.2:1)
+  c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):actionAnim?actionAnim:isRunning?'run':idleAnim,isRunning?1.2:1)
   c.update(dt)
   if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
