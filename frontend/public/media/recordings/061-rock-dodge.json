@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "061-rock-dodge",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T12:28:16.485Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
+  "capturedAt": "2026-12-11T17:48:43.819Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 253,
+  "inputCount": 248,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.316530029296874,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.000665629212776,
+      "captureSeconds": 12.33283984375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.0024008561998,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.669189453125,
+      "longestSourceGapMs": 16.6708984375,
       "outputFrames": 369,
-      "dynamicSeconds": 12.316530029296874,
+      "dynamicSeconds": 12.33283984375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 925034,
-    "sha256": "86b486cb4cb32814654c01ceb292e9da00d527599a50c3b8588022793eda7e1c"
+    "bytes": 1301743,
+    "sha256": "a5368bd3b1676da6d1ef0d041d8da4c78636640af2c6c02c1f4bc65a6928d888"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1608479,
-    "sha256": "08ecc4d559cd99887fcbc78c20900f5464882707e624003c2ceee63980272f8b"
+    "bytes": 2539599,
+    "sha256": "9b8e22eaad32492b1da329f461c887708ba58e1eb796a71423a0affb89af526f"
   },
   "notes": [],
   "failureReason": null
