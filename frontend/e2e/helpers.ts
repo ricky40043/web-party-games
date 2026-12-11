@@ -41,6 +41,8 @@ export async function createParty(
       contexts.push(ctx)
       const p = await ctx.newPage()
       await p.goto(`/join/${roomId}`)
+      // First visit asks about phone motion / vibration; tests use touch controls.
+      await p.getByRole('button', { name: '先用觸控' }).click({ timeout: 8_000 }).catch(() => {})
       const id = characterIds?.[i]
       if (id) {
         await p.getByTestId('join-character-search').fill(id)

@@ -187,7 +187,7 @@ class LightWaveGame implements MiniGame {
     }
     if (input.inputType === 'press' && input.inputData?.id === 'a') {
       if (!this.started) return
-      const wave = this.logic.fireWave(input.playerId)
+      const wave = this.logic.fireWave(input.playerId, Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000))
       if (wave) {
         const p = this.logic.players.get(input.playerId)!
         this.prevReady.set(input.playerId, false)

@@ -220,7 +220,8 @@ class ObstacleRunGame implements MiniGame {
     const id = String(input.inputData?.id ?? '')
     if (id !== 'jump' && id !== 'slide') return
 
-    if (this.logic.triggerAction(input.playerId, id)) {
+    const lag = Math.min(0.5, Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000))
+    if (this.logic.triggerAction(input.playerId, id, lag)) {
       const rig = this.scene3d.lanes.get(input.playerId)
       const x = this.laneX.get(input.playerId) ?? 0
       if (id === 'jump') {

@@ -88,6 +88,8 @@ export class ObstacleRunLogic {
   private readonly playerMap = new Map<string, RunnerState>()
   private readonly rng: () => number
   private nextObstacleId = 1
+  /** Last collision per runner, so a press that was made in time but arrived late (network delay) can undo it. */
+  private lastHit = new Map<string, { at: number; required: PlayerAction; combo: number }>()
   private generatedUntil = 0
   private lastKind: ObstacleKind | null = null
   private sameKindStreak = 0
@@ -136,17 +138,32 @@ export class ObstacleRunLogic {
   }
 
   /** 觸發跳躍或滑行動作；回傳是否成功觸發 */
-  triggerAction(playerId: string, action: 'jump' | 'slide'): boolean {
+  triggerAction(playerId: string, action: 'jump' | 'slide', lagSec = 0): boolean {
     if (this.ended) return false
     const p = this.playerMap.get(playerId)
     if (!p || p.disconnected) return false
+    // The player pressed `lagSec` ago: if the right move would have cleared an obstacle hit in that window, undo the hit.
+    const hit = this.lastHit.get(playerId)
+    if (lagSec > 0 && hit && hit.required === action && this.now - hit.at <= lagSec && p.stumbleLeft > 0) {
+      this.lastHit.delete(playerId)
+      p.hitCount = Math.max(0, p.hitCount - 1)
+      p.stumbleLeft = 0
+      p.combo = hit.combo + 1
+      if (p.combo > p.maxCombo) p.maxCombo = p.combo
+      p.dodgedCount += 1
+      p.dodgeScore += DODGE_SCORE
+      p.speed = this.computeSpeed(p)
+      p.action = action
+      p.actionLeft = Math.max(0.05, ACTION_DURATION - lagSec)
+      return true
+    }
     // 絆倒減速中無法起跳或滑行
     if (p.stumbleLeft > 0) return false
     // 禁止同一個動作尚未結束時重複刷新（防止狂按無限浮空／滑行）
     if (p.action === action && p.actionLeft > 0) return false
 
     p.action = action
-    p.actionLeft = ACTION_DURATION
+    p.actionLeft = Math.max(0.15, ACTION_DURATION - Math.min(lagSec, 0.4))
     return true
   }
 
@@ -294,6 +311,7 @@ export class ObstacleRunLogic {
         }
 
         // 超過中心點仍未做出正確動作 -> 撞上障礙絆倒！
+        this.lastHit.set(p.id, { at: this.now, required, combo: p.combo })
         p.nextObstacleIdx += 1
         p.combo = 0
         p.hitCount += 1

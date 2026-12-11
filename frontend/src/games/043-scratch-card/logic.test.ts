@@ -173,3 +173,16 @@ describe('043 刮刮樂：流程', () => {
     expect(M.scores()).toEqual({ a: 0, b: 0 })
   })
 })
+
+describe('043-scratch-card: ranked by when the player tapped', () => {
+  it('a find that arrives later but was tapped earlier takes first place', () => {
+    const L = new ScratchLogic(['a', 'b'], seq(), 30)
+    const ta = L.players.get('a')!.card.target, tb = L.players.get('b')!.card.target
+    scrub(L, 'a', ta, 1); scrub(L, 'b', tb, 1)
+    // b's tap at 2.0 s arrives first, a's tap at 1.9 s arrives afterwards
+    expect(click(L, 'b', tb, 2.0)).toMatchObject({ result: 'correct', rank: 1, points: POINTS[0] })
+    expect(click(L, 'a', ta, 1.9)).toMatchObject({ result: 'correct', rank: 1, points: POINTS[0] })
+    expect(L.players.get('b')!.foundRank).toBe(2)
+    expect(L.scores().b).toBe(POINTS[1]); expect(L.scores().a).toBe(POINTS[0])
+  })
+})
