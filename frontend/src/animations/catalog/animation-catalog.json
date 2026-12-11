@@ -6421,6 +6421,134 @@
    "notes": ""
   },
   {
+   "id": "idle-akimbo",
+   "name": "叉腰待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.167,
+   "fps": 30,
+   "frames": 66,
+   "speed": 0.0034,
+   "locomotion": false,
+   "events": {},
+   "source": {
+    "id": "100style",
+    "file": "100style/100STYLE/Akimbo/Akimbo_ID.bvh",
+    "take": "Akimbo/Akimbo_ID.bvh",
+    "url": "https://zenodo.org/records/8127870",
+    "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "mocap": true,
+    "sha256": "5669e8987c17ea66beb54e575ed670fcc88b1d55f344e33d1c4ce7fe4e4c3e29"
+   },
+   "convertedSha256": "140ae19c5e5fe31e3bd9b182f0f7a2d0d398b3a619214482bcf406230e61892e",
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "idle-hands-back",
+   "name": "背手待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.033,
+   "fps": 30,
+   "frames": 62,
+   "speed": 0.0004,
+   "locomotion": false,
+   "events": {},
+   "source": {
+    "id": "100style",
+    "file": "100style/100STYLE/ArmsBehindBack/ArmsBehindBack_ID.bvh",
+    "take": "ArmsBehindBack/ArmsBehindBack_ID.bvh",
+    "url": "https://zenodo.org/records/8127870",
+    "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "mocap": true,
+    "sha256": "3994fa04798328a1e907ebca6e4fd864b674deaea8314addc5e20a5e02228bdc"
+   },
+   "convertedSha256": "389aabdeca364defda5a5b36095e3b87874af16c16fc6dc5d6d68cbeee49af9c",
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "idle-arms-crossed",
+   "name": "抱胸待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.833,
+   "fps": 30,
+   "frames": 86,
+   "speed": 0.0011,
+   "locomotion": false,
+   "events": {},
+   "source": {
+    "id": "100style",
+    "file": "100style/100STYLE/ArmsFolded/ArmsFolded_ID.bvh",
+    "take": "ArmsFolded/ArmsFolded_ID.bvh",
+    "url": "https://zenodo.org/records/8127870",
+    "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "mocap": true,
+    "sha256": "94d32c7200b6359fec0be3118b67fd36b836917a36980f59cdd31052950bb296"
+   },
+   "convertedSha256": "951133edc2f2c52c92e27d8677088186298067a63bf1ea59c4294f69d1252810",
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "idle-pockets",
+   "name": "插口袋待機",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 2.6,
+   "fps": 30,
+   "frames": 79,
+   "speed": 0.0016,
+   "locomotion": false,
+   "events": {},
+   "source": {
+    "id": "100style",
+    "file": "100style/100STYLE/HandsInPockets/HandsInPockets_ID.bvh",
+    "take": "HandsInPockets/HandsInPockets_ID.bvh",
+    "url": "https://zenodo.org/records/8127870",
+    "author": "Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "mocap": true,
+    "sha256": "27d182eac9439b5356dddc3f6d1a72eff3114ae4ea9eb3b5302f6826e2757b88"
+   },
+   "convertedSha256": "7b5d95d36728e5ad6df902ecf805c5ffdf0e2a9ad3408a7ee1f7de908d8b8b14",
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "gait cycle extracted and loop-blended"
+   ],
+   "notes": ""
+  },
+  {
    "id": "dance-wiggle",
    "name": "扭臀舞",
    "category": "dance",

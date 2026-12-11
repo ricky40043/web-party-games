@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { setActiveMotionGame } from '@/animations/actions'
+import { clipMeta } from '@/animations/catalog'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { hasPlayableModel } from '@/sdk/three/character-model'
@@ -21,10 +22,10 @@ const renderedPreviewId = ref('')
 let previewPedestal: THREE.Mesh | undefined
 let observer:ResizeObserver|undefined, frame=0, previous=0, portraitCaptured=false
 const GREET_HOLD_MS=2200, HIGHFIVE_HOLD_MS=1500
-const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, WAVE_MS=1000, DRAG_THRESHOLD=7
-const previewAngle=ref(0), previewAnimation=ref<'idle'|'wave'>('idle')
+const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, EMOTE_MAX_MS=4500, DRAG_THRESHOLD=7
+const previewAngle=ref(0), previewAnimation=ref<'idle'|'emote'>('idle'), previewClip=ref('')
 const canAnimatePreview=computed(()=>!!props.preview&&previewCanvasVisible.value&&!reduce.value)
-let previewPhase=0, angle=0, waveUntil=0, idleAfter=0, nextAngleReport=0
+let previewPhase=0, angle=0, waveUntil=0, emoteStart=0, emoteFrom='', emoteSized=false, idleAfter=0, nextAngleReport=0
 let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:number;dragged:boolean}|undefined
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
 type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'}
@@ -315,7 +316,7 @@ function loop(t:number){
   const dt=previous?Math.min(.06,(t-previous)/1000):.033;previous=t
   if(props.preview){
     const id=props.preview, a=syncActor({id:'preview',name:CHARACTERS[id]?.label??id,avatar:'',character:id,color:'blue',hex:'#3a86ff',emoji:characterEmoji(id)},0)
-    if(previewAnimation.value==='wave'&&t>=waveUntil)previewAnimation.value='idle'
+    if(previewAnimation.value==='emote'&&t>=waveUntil)previewAnimation.value='idle'
     if(canAnimatePreview.value&&!gesture&&previewAnimation.value==='idle'&&t>=idleAfter){
       previewPhase=(previewPhase+dt*2*Math.PI/PREVIEW_PERIOD)%(2*Math.PI)
       angle=PREVIEW_ARC*Math.sin(previewPhase)
@@ -325,6 +326,10 @@ function loop(t:number){
       nextAngleReport=t+120
     }
     a.character.setFacing(angle);a.character.setAnimation(previewAnimation.value);a.character.update(reduce.value?0:dt)
+    // Tap reaction: hold the emote for the length of the clip that was picked (random per tap), then back to the ready pose.
+    const clip=a.character.motionClip??''
+    if(previewAnimation.value==='emote'&&!emoteSized&&clip&&clip!==emoteFrom){emoteSized=true;waveUntil=emoteStart+Math.min(EMOTE_MAX_MS,(clipMeta(clip)?.duration??1.5)*1000)}
+    if(previewClip.value!==clip)previewClip.value=clip
     if(modelQuality.value!==a.character.modelQuality){modelQuality.value=a.character.modelQuality;portraitCaptured=false}
     // Never draw the generated stand-in for a registered GLB, even while hidden.
     a.character.root.visible=!hasPlayableModel(id)||a.character.modelQuality==='glb'
@@ -412,9 +417,9 @@ watch(()=>props.preview,id=>{
   resetPreviewDeadline(id)
 },{flush:'sync',immediate:true})
 function wavePreview(){
-  if(!canAnimatePreview.value||previewAnimation.value==='wave')return
-  waveUntil=performance.now()+WAVE_MS
-  previewAnimation.value='wave'
+  if(!canAnimatePreview.value||previewAnimation.value==='emote')return
+  emoteStart=performance.now();waveUntil=emoteStart+1500;emoteFrom=previewClip.value;emoteSized=false
+  previewAnimation.value='emote'
 }
 function keyWave(event:KeyboardEvent){
   if(!event.repeat)wavePreview()
@@ -484,7 +489,7 @@ onBeforeUnmount(()=>{
 <template>
   <div class="relative isolate overflow-hidden bg-[#201b3c]" :class="canAnimatePreview?'touch-none cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300':''" :data-testid="preview?'preview-scene':'lobby-scene'" :data-renderer="fallback?'fallback':'webgl'"
     :data-preview-state="preview?previewState:undefined" :data-preview-id="preview" :data-rendered-preview-id="preview?renderedPreviewId:undefined"
-    :data-preview-animation="preview?previewAnimation:undefined" :data-preview-angle-deg="preview?previewAngle:undefined"
+    :data-preview-animation="preview?previewAnimation:undefined" :data-preview-clip="preview?previewClip:undefined" :data-preview-angle-deg="preview?previewAngle:undefined"
     :role="canAnimatePreview?'button':undefined" :tabindex="canAnimatePreview?0:undefined"
     :aria-label="canAnimatePreview?'讓'+(CHARACTERS[preview??'']?.label??'角色')+'揮手':undefined"
     @pointerdown="down" @pointermove="move" @pointerup="finishGesture($event,true)" @pointercancel="finishGesture($event,false)"

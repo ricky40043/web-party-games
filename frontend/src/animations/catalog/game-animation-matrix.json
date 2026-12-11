@@ -5,19 +5,21 @@
   "lobby": {
    "idle": {
     "clips": [
-     "idle-sway",
-     "proud-idle",
-     "look-around"
+     "idle-akimbo",
+     "idle-hands-back",
+     "idle-arms-crossed",
+     "idle-pockets"
     ],
     "byBody": {
      "female": [
-      "idle-sway",
-      "look-around"
+      "idle-hands-back",
+      "idle-akimbo",
+      "idle-arms-crossed"
      ],
      "male": [
-      "proud-idle",
-      "idle-sway",
-      "look-around"
+      "idle-pockets",
+      "idle-akimbo",
+      "idle-arms-crossed"
      ]
     }
    },
@@ -254,7 +256,7 @@
   },
   "jumprope": {
    "idle": [
-    "idle-sway"
+    "idle-akimbo"
    ],
    "fall": [
     "hit-head"
@@ -412,8 +414,8 @@
   },
   "quiz": {
    "idle": [
-    "idle-sway",
-    "idle-fold-arms",
+    "idle-arms-crossed",
+    "idle-hands-back",
     "idle-talk"
    ],
    "attack": [

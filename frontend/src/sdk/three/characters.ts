@@ -130,7 +130,7 @@ export class PartyCharacter {
       if (!model) { this.modelQuality = 'fallback'; this.auditModel(); return }
       this.model = model
       this.modelQuality = 'glb'
-      let seed = 0; for (const ch of this.player.id) seed = (seed * 31 + ch.charCodeAt(0)) | 0
+      let seed = 0; for (const ch of this.player.id + this.player.character) seed = (seed * 31 + ch.charCodeAt(0)) | 0
       this.motion = new CharacterMotion(model.mixer, this.player.character, model.mixer.getRoot() as THREE.Object3D, seed)
       // Keep the existing body pivot and heading; hide only the procedural meshes.
       for (const child of this.bodyPivot.children) child.visible = false
@@ -425,6 +425,9 @@ export class PartyCharacter {
    * Mocap-capable characters play the action through the per-game motion profile; others
    * use the legacy state the action degrades to.
    */
+  /** The mocap clip playing now (null when the character uses its own / procedural animation). */
+  get motionClip() { return this.motion?.active ? this.motion.state.clip : null }
+
   setAnimation(action: CharacterAnim | MotionAction, speed = 1) {
     if(this.player.character==='vroid-sunshine'&&['attack','hit','swing','punch','kick','sword','shoot','throw','chop'].includes(action))action='idle'
     const anim = legacyOf(action as MotionAction) as CharacterAnim
