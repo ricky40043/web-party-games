@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { motionSupport, pendingMotionPermission, requestMotionPermission, subscribeMotion, type MotionSample } from './motion'
 import { phonePreferences } from './phone-preferences'
 
@@ -10,23 +10,21 @@ import { phonePreferences } from './phone-preferences'
 export function useMotionGate(onSample: (s: MotionSample) => void, onOrientation?: (beta: number, gamma: number) => void) {
   const needOrientation = Boolean(onOrientation)
   const support = motionSupport(needOrientation)
-  const motionDisabled = phonePreferences.value?.motion === false
-  const canUseMotion = !motionDisabled && (support === 'ok' || support === 'needs-permission')
-  const missingPermission = support === 'needs-permission' && phonePreferences.value?.motion === true
-  const fallback = ref(!canUseMotion || missingPermission)
+  const motionChoice = computed(() => phonePreferences.value?.motion)
+  const canUseMotion = computed(() => motionChoice.value !== false && (support === 'ok' || support === 'needs-permission'))
+  const fallback = ref(!canUseMotion.value)
   const active = ref(false)
   const deniedMessage = '沒有取得體感權限，已改用按鍵操作'
   const message = ref(
     support === 'insecure' ? '需要 HTTPS 才能使用體感，已改用按鍵操作'
-      : support === 'unsupported' ? '這台裝置不支援體感，已改用按鍵操作'
-      : missingPermission ? deniedMessage : '',
+      : support === 'unsupported' ? '這台裝置不支援體感，已改用按鍵操作' : '',
   )
   let sub: ReturnType<typeof subscribeMotion> | null = null
   let watchdog: ReturnType<typeof setTimeout> | null = null
   let generation = 0
 
   async function enable() {
-    if (!canUseMotion) return
+    if (!canUseMotion.value) return
     stop()
     const request = generation
     if (motionSupport(needOrientation) === 'needs-permission') {
@@ -67,14 +65,25 @@ export function useMotionGate(onSample: (s: MotionSample) => void, onOrientation
     else if (motionSupport(needOrientation) === 'ok') void enable()
   }
 
-  onMounted(async () => {
-    if (!canUseMotion) return
+  async function applyMotionChoice() {
+    if (!canUseMotion.value) {
+      stop()
+      fallback.value = true
+      if (motionChoice.value === false) message.value = ''
+      return
+    }
     const request = generation
     const pending = pendingMotionPermission(needOrientation)
+    if (pending || motionChoice.value === true) fallback.value = !active.value
     if (pending) await pending
+    if (request !== generation || !canUseMotion.value) return
     // 只沿用進場時的授權，掛載控制器時不觸發瀏覽器提示。
-    if (request === generation && motionSupport(needOrientation) === 'ok') void enable()
-  })
+    if (motionSupport(needOrientation) === 'ok') void enable()
+    else if (motionChoice.value === true) message.value = deniedMessage
+  }
+
+  onMounted(applyMotionChoice)
+  watch([motionChoice, () => phonePreferences.value?.confirmed], applyMotionChoice)
 
   onBeforeUnmount(stop)
   return { canUseMotion, fallback, active, message, enable, stop, useFallback }

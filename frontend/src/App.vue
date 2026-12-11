@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { onMounted,watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useSocketStore } from '@/stores/socket'
 import { useUIStore } from '@/stores/ui'
+import { isTouchDevice } from '@/controllers/phone-preferences'
+import PhoneControllerSetup from '@/components/PhoneControllerSetup.vue'
 
 const socket = useSocketStore()
 const ui = useUIStore()
@@ -11,6 +13,9 @@ const { blockingDialog } = storeToRefs(socket)
 const { toasts } = storeToRefs(ui)
 
 const route=useRoute()
+const touchDevice = isTouchDevice()
+const showPhoneSetup = computed(() => touchDevice && !blockingDialog.value &&
+  (route.name === 'home' || route.name === 'join' || route.name === 'play'))
 onMounted(() => { if(route.name!=='practice')socket.connect() })
 watch(()=>route.name,(name,previous)=>{if(name==='practice')socket.disconnect();else if(previous==='practice')socket.connect()})
 
@@ -26,6 +31,7 @@ const toastClass = (kind: string) =>
 <template>
   <div class="party-bg h-full">
     <RouterView />
+    <PhoneControllerSetup v-if="showPhoneSetup" />
     <div class="pointer-events-none fixed inset-x-0 top-3 z-[70] flex flex-col items-center gap-2 px-4">
       <TransitionGroup name="fade">
         <div

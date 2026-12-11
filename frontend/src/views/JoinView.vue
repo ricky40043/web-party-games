@@ -3,17 +3,17 @@ import { CHARACTERS, characterGroup, isSelectableCharacter, randomSelectableChar
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import CharacterPicker from '@/components/CharacterPicker.vue'
-import PhoneControllerSetup from '@/components/PhoneControllerSetup.vue'
 import { useSocketStore } from '@/stores/socket'
 import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
-import { isTouchDevice, phonePreferences, savePhonePreferences } from '@/controllers/phone-preferences'
+import { isTouchDevice, phoneSetupRequested } from '@/controllers/phone-preferences'
 
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
 const CharacterScene = defineAsyncComponent(() => import('@/components/CharacterScene.vue'))
 
 const props = defineProps<{ roomId?: string }>()
 const socket = useSocketStore()
+const touchDevice = isTouchDevice()
 const code = ref(sanitizeRoomCode(props.roomId ?? ''))
 const name = ref('')
 // Start with a random 3D character so the phone shows a model immediately. Players can ask for a random
@@ -72,7 +72,6 @@ watch(() => socket.isConnected, connected => { if (!connected) { joining.value =
 function join() {
   if (!canJoin.value) return
   if (absorbing.value) { queuedJoin.value = true; return }
-  if (isTouchDevice() && !phonePreferences.value) savePhonePreferences({ motion: false, vibration: false })
   joining.value = true
   errorText.value = ''
   socket.joinRoom(code.value, name.value.trim(), isSelectableCharacter(character.value) ? character.value : randomSelectableCharacter())
@@ -96,7 +95,7 @@ function onScanned(roomCode: string) {
           <h1>加入派對</h1>
         </header>
 
-        <PhoneControllerSetup />
+        <button v-if="touchDevice" type="button" class="self-center px-2 py-1 text-sm font-bold text-white/80 underline" @click="phoneSetupRequested = true">手機控制器設定</button>
 
         <!-- Hero: the currently chosen character, shown in 3D straight away -->
         <section class="card !p-2" data-testid="join-hero" :data-character="character">
