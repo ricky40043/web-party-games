@@ -23,11 +23,21 @@ const assetBase = import.meta.env.BASE_URL
 const initialGroup = (id: string) => isSelectableCharacter(id) ? characterGroup(id) : (SELECTABLE_GROUPS[0] ?? characterGroup(id))
 const group = ref(initialGroup(props.modelValue))
 const query = ref('')
-const portraitView = ref<'head' | 'full'>('head')
+// Category and character cards always use the closer face portrait.
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
 const categories = SELECTABLE_GROUPS.map(series => ({
   series,
-  ids: SELECTABLE_CHARACTERS.filter(id => characterGroup(id) === series),
+  ids: SELECTABLE_CHARACTERS.filter(id => characterGroup(id) === series).sort((a, b) => {
+    // Put the most recognizable lead character first in series cards and the expanded list.
+    const lead: Record<string, string> = {
+      '女生・學院制服': 'vroid-cis-meimi',
+      火影忍者: 'naruto', 航海王: 'zoro', 七龍珠: 'goku', 寶可夢: 'pikachu',
+      '葬送的芙莉蓮': 'frieren', '進擊的巨人': 'eren', 'BLEACH 死神': 'ichigo',
+      '鬼滅之刃': 'nezuko', '咒術迴戰': 'yuji', 獵人: 'gon',
+    }
+    const preferred = lead[series]
+    return a === preferred ? -1 : b === preferred ? 1 : 0
+  }),
 }))
 const dialog = ref<HTMLDialogElement | null>(null)
 const title = ref<HTMLHeadingElement | null>(null)
@@ -171,11 +181,10 @@ watch(() => props.modelValue, id => {
     >隨機分配</button>
     <div class="mb-3 flex items-center gap-2">
       <input v-model="query" type="search" class="field min-w-0 flex-1 text-sm" aria-label="搜尋角色或系列" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
-      <button type="button" class="btn-ghost shrink-0 !px-3 !py-2 text-xs" @click="portraitView = portraitView === 'head' ? 'full' : 'head'">{{ portraitView === 'head' ? '🧑 大頭貼' : '🧍 全身照' }}</button>
     </div>
     <p v-if="swapNotice && !pending" role="status" class="mb-2 text-xs text-white/80">{{ swapNotice }}</p>
     <p v-if="modelValue && CHARACTERS[modelValue]" class="mb-2 text-xs text-white/75">已選擇：{{ CHARACTERS[modelValue].label }}</p>
-    <div v-if="!query.trim()" class="series-list" :class="{ 'is-full-view': portraitView === 'full' }" :data-testid="testPrefix + '-series-list'" aria-label="角色分類">
+    <div v-if="!query.trim()" class="series-list" :data-testid="testPrefix + '-series-list'" aria-label="角色分類">
       <section v-for="category in categories" :key="category.series" class="series-item">
         <button type="button"
           :data-testid="testPrefix + '-group-' + category.series"
@@ -183,7 +192,7 @@ watch(() => props.modelValue, id => {
           :aria-expanded="expanded === category.series"
           class="series-card"
           @click="chooseSeries(category)">
-          <CharacterPortrait :character="category.ids[0]" :view="portraitView" class="series-portrait" />
+          <CharacterPortrait :character="category.ids[0]" view="head" class="series-portrait" />
           <span class="series-copy">
             <strong>{{ category.series }}</strong>
             <small>{{ category.ids.length }} 位角色</small>
@@ -194,7 +203,7 @@ watch(() => props.modelValue, id => {
           <button v-for="id in category.ids" :key="id" type="button"
             :data-testid="testPrefix + '-' + id" :aria-pressed="modelValue === id"
             class="character-card" @click="openPreview(category.ids, id, $event)">
-            <CharacterPortrait :character="id" :view="portraitView" class="character-card-portrait" />
+            <CharacterPortrait :character="id" view="head" class="character-card-portrait" />
             <span>{{ CHARACTERS[id]?.label }}</span>
           </button>
         </div>
