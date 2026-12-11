@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:f
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import { createParty, resumeBots, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
+import { allReady, createParty, resumeBots, startWithPlaylist, stopBots, sleep, type Bot } from '../helpers'
 import { capture, confirmHardware, fps, height, sample, webglSelector, width } from './frames'
 import { encode, verifyCover, verifyVideo } from './encode'
 import { checksum, clipPasses, fileSize, mediaOutput, planRecordings, readRecord, root } from '../../../scripts/media-inventory.mjs'
@@ -165,7 +165,10 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
           stopBots(party.players)
           await Promise.allSettled(botTasks)
           resumeBots(party.players)
-          await host.getByTestId('rematch').click()
+          await host.getByTestId('to-lobby').click()
+          await allReady(party)
+          await host.getByTestId('start-match').click()
+          await expect(host.getByTestId('instructions')).toBeVisible()
         }
       } catch (error) {
         gameplayError = error
