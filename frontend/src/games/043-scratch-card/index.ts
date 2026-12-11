@@ -257,8 +257,10 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
     const p = { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) }
     const id = input.playerId
 
+    // Judge at the moment the player touched the card (phone clock), not when the message arrived.
+    const at = Math.max(0, this.now - Math.min(0.5, Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000)))
     if (input.inputType === 'tap') {
-      const ok = this.logic.tap(id, p, this.now)
+      const ok = this.logic.tap(id, p, at)
       if (ok) this.triggerScratchFx(id)
       return
     }
@@ -272,7 +274,7 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
       !this.logic.hasFound(id) &&
       !this.logic.isLocked(id, this.now)
 
-    const res = this.logic.drag(id, p, down, this.now)
+    const res = this.logic.drag(id, p, down, at)
 
     if (canScratch) {
       this.triggerScratchFx(id)

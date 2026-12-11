@@ -231,3 +231,22 @@ describe('068-obstacle-run logic', () => {
     expect(logic.triggerAction('p1', 'jump')).toBe(false)
   })
 })
+
+describe('068-obstacle-run: a jump pressed in time but delivered late still dodges', () => {
+  it('undoes the hit when the late press covers it, otherwise keeps the hit', async () => {
+    const { ObstacleRunLogic } = await import('./logic')
+    const run = (lag: number) => {
+      const logic = new ObstacleRunLogic(['p1'], 50, () => 0.1)
+      const p = logic.players[0]
+      for (let i = 0; i < 2000 && p.hitCount === 0; i++) logic.step(0.02)
+      const obs = logic.obstacles[p.nextObstacleIdx - 1]
+      const action = obs.kind === 'low' ? 'jump' : 'slide'
+      logic.step(0.05)
+      return { ok: logic.triggerAction('p1', action, lag), p }
+    }
+    const late = run(0.3)
+    expect(late.ok).toBe(true); expect(late.p.hitCount).toBe(0); expect(late.p.stumbleLeft).toBe(0); expect(late.p.dodgedCount).toBe(1)
+    const tooLate = run(0)
+    expect(tooLate.p.hitCount).toBe(1)
+  })
+})

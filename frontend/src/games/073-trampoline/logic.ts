@@ -121,6 +121,9 @@ export class TrampolineLogic {
   private nextItemId = 1
 
   elapsed = 0
+  /** Recent timing zones per jumper, so a press can be judged at the moment the player pressed (network delay). */
+  private zoneHistory = new Map<string, { t: number; zone: TimingZone; bounce: number; unjudged: boolean }[]>()
+  private bounceCount = new Map<string, number>()
   ended = false
 
   constructor(
@@ -199,12 +202,26 @@ export class TrampolineLogic {
   /**
    * 玩家按下「彈跳！」按鈕
    */
-  press(playerId: string): TrampolineEvent | null {
+  press(playerId: string, lagSec = 0): TrampolineEvent | null {
     if (this.ended) return null
     const j = this.jumperMap.get(playerId)
     if (!j || j.disconnected) return null
 
-    const zone = getTimingZone(j)
+    let zone = getTimingZone(j)
+    // Judge at press time: look up the zone `lagSec` ago. If that moment belonged to the previous bounce
+    // (the press arrived after the trampoline already launched), undo the "no press" penalty of that bounce.
+    let earlierBounce = false
+    if (lagSec > 0) {
+      const hist = this.zoneHistory.get(playerId) ?? []
+      const at = this.elapsed - lagSec
+      let snap: (typeof hist)[number] | undefined
+      for (const h of hist) if (h.t <= at) snap = h
+      const current = this.bounceCount.get(playerId) ?? 0
+      if (snap && snap.zone !== 'none' && snap.bounce < current && snap.unjudged) { zone = snap.zone; earlierBounce = true }
+      else if (snap && snap.bounce === current && !j.judgedThisBounce) zone = snap.zone
+    }
+    if (earlierBounce) { j.level = Math.min(MAX_LEVEL, j.level + 1); j.judgedThisBounce = false }
+    const keepJudged = earlierBounce
     let judgment: BounceJudgment
 
     if (zone === 'perfect') {
@@ -228,6 +245,7 @@ export class TrampolineLogic {
       j.judgedThisBounce = true
     }
 
+    if (keepJudged) j.judgedThisBounce = false
     if (j.level > j.maxLevelReached) {
       j.maxLevelReached = j.level
     }
@@ -338,6 +356,7 @@ export class TrampolineLogic {
           j.bedTimer = 0
           j.bedDip = 0
           j.judgedThisBounce = false
+          this.bounceCount.set(j.id, (this.bounceCount.get(j.id) ?? 0) + 1)
           events.push({
             type: 'bounce',
             playerId: j.id,
@@ -345,6 +364,13 @@ export class TrampolineLogic {
           })
         }
       }
+    }
+
+    for (const j of this.jumpers) {
+      const hist = this.zoneHistory.get(j.id) ?? []
+      hist.push({ t: this.elapsed, zone: getTimingZone({ ...j, judgedThisBounce: false }), bounce: this.bounceCount.get(j.id) ?? 0, unjudged: !j.judgedThisBounce })
+      while (hist.length && hist[0].t < this.elapsed - 0.6) hist.shift()
+      this.zoneHistory.set(j.id, hist)
     }
 
     if (this.elapsed >= this.duration) {
