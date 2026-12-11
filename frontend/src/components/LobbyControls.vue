@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import { serverClock } from '@/sdk/clock'
+import { LOBBY_PROP_META } from '@/sdk/three/lobby-venues'
 
 const room = useRoomStore(), socket = useSocketStore()
 const now = ref(serverClock.now())
@@ -58,8 +59,34 @@ let timer: ReturnType<typeof setInterval> | undefined
 let held: { pointer: number; target: HTMLElement } | undefined
 const keys = new Set<string>()
 const arrowKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
-function send(action: 'move' | 'skip' | 'wave' | 'highfive', data: Record<string, number> = {}) {
+function send(action: 'move' | 'skip' | 'wave' | 'highfive' | 'prop', data: Record<string, number> = {}) {
   return room.status === 'lobby' && socket.isConnected && socket.send('LOBBY_INPUT', { action, ...data })
+}
+const heldPropMeta = computed(() => {
+  const k = pose.value?.heldProp
+  return k ? (LOBBY_PROP_META[k] ?? { label: '道具', emoji: '🎁', color: 0xffffff }) : null
+})
+const nearbyProp = computed(() => {
+  const q = pose.value
+  if (!q || q.heldProp) return null
+  const list = room.lobby.props ?? []
+  let best: { kind: string; dist: number } | null = null
+  for (const p of list) {
+    if (p.respawnAt && p.respawnAt > now.value) continue
+    const d = Math.hypot(p.x - q.x, p.z - q.z)
+    if (d < 2.6 && (!best || d < best.dist)) best = { kind: p.kind, dist: d }
+  }
+  return best ? (LOBBY_PROP_META[best.kind] ?? { label: '道具', emoji: '🎁', color: 0xffffff }) : null
+})
+function useProp() {
+  if (!enabled.value) return
+  if (heldPropMeta.value) {
+    if (send('prop')) feedbackFor(`丟出了${heldPropMeta.value.label}！`, 1400)
+  } else if (nearbyProp.value) {
+    if (send('prop')) feedbackFor(`撿起了${nearbyProp.value.label}！再按一次丟出去`, 1800)
+  } else {
+    feedbackFor('附近沒有武器道具，移動到發光道具旁再按！', 1800)
+  }
 }
 function setVector(x: number, z: number) {
   const n = Math.hypot(x, z)
@@ -143,7 +170,10 @@ onBeforeUnmount(() => {
         <span class="joystick-thumb" data-testid="lobby-joystick-thumb" aria-hidden="true" :style="thumbStyle"/>
       </div>
       <div class="flex min-w-0 flex-col gap-2">
-        <button type="button" class="btn-primary min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-highfive" :disabled="!enabled || pending" @click="highfive">🙌 擊掌</button>
+        <button type="button" class="btn-primary min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-prop" :disabled="!enabled" @click="useProp">
+          {{ heldPropMeta ? `${heldPropMeta.emoji} 丟${heldPropMeta.label}` : nearbyProp ? `${nearbyProp.emoji} 撿${nearbyProp.label}` : '🎁 撿武器' }}
+        </button>
+        <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-highfive" :disabled="!enabled || pending" @click="highfive">🙌 擊掌</button>
         <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-wave" :disabled="!enabled" @click="send('wave')">👋 揮手</button>
       </div>
     </div>

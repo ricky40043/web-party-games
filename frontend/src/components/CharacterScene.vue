@@ -9,11 +9,18 @@ import { CHARACTERS, characterEmoji, colorHex } from '@/players'
 import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
 import { serverClock } from '@/sdk/clock'
 import { getPortrait, rememberPortrait } from '@/sdk/lobby-portraits'
+import { buildLobbyVenue, createLobbyPropMesh, normalizeLobbyVenue, type BuiltLobbyVenue, type LobbyVenueId } from '@/sdk/three/lobby-venues'
 import type { RosterPlayer } from '@/sdk/types'
 import CharacterPortrait from './CharacterPortrait.vue'
 
-const props=defineProps<{preview?:string}>()
+const props=defineProps<{preview?:string; venue?:LobbyVenueId}>()
 const room=useRoomStore()
+const activeVenue=computed<LobbyVenueId>(()=>props.venue ?? normalizeLobbyVenue(room.settings?.lobbyVenue))
+let currentVenue:BuiltLobbyVenue|undefined
+type PropVisual={group:THREE.Group; mesh:THREE.Group; ring:THREE.Mesh; kind:string}
+const propVisuals=new Map<string,PropVisual>()
+type ProjVisual={mesh:THREE.Group; ring:THREE.Mesh; kind:string}
+const projVisuals=new Map<string,ProjVisual>()
 const mount=ref<HTMLElement|null>(null), fallback=ref(false), cached=ref(''), reduce=ref(false)
 const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
 const media=typeof window==='undefined'?null:window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -28,7 +35,7 @@ const canAnimatePreview=computed(()=>!!props.preview&&previewCanvasVisible.value
 let previewPhase=0, angle=0, waveUntil=0, emoteStart=0, emoteFrom='', emoteSized=false, idleAfter=0, nextAngleReport=0
 let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:number;dragged:boolean}|undefined
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
-type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'}
+type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; heldMesh?:THREE.Group; heldKind?:string; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'}
 const actors=new Map<string,Actor>()
 // Per confirmed server entry, not per render or actor allocation. A late GLB
 // gets its full original arrival sequence once ready; replayed snapshots do not.
@@ -118,18 +125,91 @@ const mat=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.8})
 function mesh(parent:THREE.Object3D,g:THREE.BufferGeometry,m:THREE.Material,x=0,y=0,z=0){
   const o=new THREE.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o
 }
-function buildSet(s:THREE.Scene){
-  mesh(s,new THREE.CylinderGeometry(11,11.4,.65,48),mat(0x337c75),0,-.37,0)
-  mesh(s,new THREE.BoxGeometry(14.7,.06,14.7),mat(0x4b8d85),0,-.025,0)
-  const grid=new THREE.GridHelper(14,14,0x8dc2aa,0x65a59b);grid.position.y=.016;s.add(grid)
-  const rail=mat(0xe2b873)
-  for(const x of [-7.4,7.4])mesh(s,new THREE.BoxGeometry(.20,.43,14.9),rail,x,.20,0)
-  for(const z of [-7.4,7.4])mesh(s,new THREE.BoxGeometry(14.9,.43,.20),rail,0,.20,z)
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6,x=Math.cos(a)*9.4,z=Math.sin(a)*9.4
-    mesh(s,new THREE.CylinderGeometry(.15,.24,1.2,7),mat(0x644a48),x,.55,z)
-    mesh(s,new THREE.ConeGeometry(.85,2.3,7),mat(i%2?0x32716e:0x3b827a),x,2.1,z)
-    mesh(s,new THREE.DodecahedronGeometry(.43),mat(0xc4a6f3),x*.92,.40,z*.92)
+function applyVenue(venueId:LobbyVenueId){
+  if(!scene||props.preview)return
+  if(currentVenue){dispose(currentVenue.group);currentVenue=undefined}
+  currentVenue=buildLobbyVenue(scene,venueId)
+}
+watch(activeVenue,(v)=>{applyVenue(v)})
+
+function syncLobbyPropsAndProjectiles(now:number, tSec:number){
+  if(!scene||props.preview)return
+  const list=room.lobby.props??[]
+  const activePropIds=new Set(list.map(p=>p.id))
+  for(const [id,vis] of propVisuals){
+    if(!activePropIds.has(id)){dispose(vis.group);propVisuals.delete(id)}
+  }
+  for(const p of list){
+    const ready=!p.respawnAt||now>=p.respawnAt
+    let vis=propVisuals.get(p.id)
+    if(vis && vis.kind!==p.kind){dispose(vis.group);propVisuals.delete(p.id);vis=undefined}
+    if(!vis){
+      const group=new THREE.Group()
+      const m=createLobbyPropMesh(p.kind)
+      const ring=new THREE.Mesh(
+        new THREE.RingGeometry(0.42,0.58,24),
+        new THREE.MeshBasicMaterial({color:0xfef08a,transparent:true,opacity:0.75,side:THREE.DoubleSide}),
+      )
+      ring.rotation.x=-Math.PI/2
+      ring.position.y=0.04
+      group.add(ring,m)
+      scene.add(group)
+      vis={group,mesh:m,ring,kind:p.kind}
+      propVisuals.set(p.id,vis)
+    }
+    vis.group.position.set(p.x,0,p.z)
+    vis.mesh.visible=ready
+    vis.ring.visible=ready
+    if(ready){
+      vis.mesh.position.y=0.65+Math.sin(tSec*3.2+p.x)*0.14
+      vis.mesh.rotation.y=tSec*2.4
+      const pulse=1+Math.sin(tSec*4+p.z)*0.08
+      vis.ring.scale.setScalar(pulse)
+    }
+  }
+
+  const projs=room.lobby.projectiles??[]
+  const activeProjIds=new Set(projs.map(pr=>pr.id))
+  for(const [id,vis] of projVisuals){
+    if(!activeProjIds.has(id)){dispose(vis.mesh);dispose(vis.ring);projVisuals.delete(id)}
+  }
+  for(const pr of projs){
+    let vis=projVisuals.get(pr.id)
+    if(!vis){
+      const m=createLobbyPropMesh(pr.kind)
+      m.scale.setScalar(1.15)
+      const ring=new THREE.Mesh(
+        new THREE.RingGeometry(0.25,0.52,24),
+        new THREE.MeshBasicMaterial({color:0xfb7185,transparent:true,opacity:0.9,side:THREE.DoubleSide}),
+      )
+      ring.rotation.x=-Math.PI/2
+      ring.visible=false
+      scene.add(m,ring)
+      vis={mesh:m,ring,kind:pr.kind}
+      projVisuals.set(pr.id,vis)
+    }
+    const dur=Math.max(1,pr.landAt-pr.launchedAt)
+    const u=(now-pr.launchedAt)/dur
+    if(u<1){
+      const t=Math.max(0,u)
+      vis.mesh.visible=true
+      vis.ring.visible=false
+      vis.mesh.position.set(
+        THREE.MathUtils.lerp(pr.startX,pr.endX,t),
+        1.1+Math.sin(t*Math.PI)*2.4,
+        THREE.MathUtils.lerp(pr.startZ,pr.endZ,t),
+      )
+      vis.mesh.rotation.set(t*14,t*18,0)
+    }else{
+      vis.mesh.visible=false
+      const impact=(now-pr.landAt)/450
+      vis.ring.visible=impact>=0&&impact<1
+      if(vis.ring.visible){
+        vis.ring.position.set(pr.endX,0.08,pr.endZ)
+        vis.ring.scale.setScalar(0.6+impact*2.6)
+        ;(vis.ring.material as THREE.MeshBasicMaterial).opacity=0.9*(1-impact)
+      }
+    }
   }
 }
 // One billboard and one draw call per visible arrival. Its asymmetric arms
@@ -198,7 +278,7 @@ function syncActor(p:RosterPlayer,i:number){
   if(!a||a.key!==key){if(a)removeActor(p.id,a);a=createActor(p,key,i);actors.set(p.id,a)}
   return a
 }
-function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);if(a.portal)dispose(a.portal);dispose(a.dust);dispose(a.ready);actors.delete(id)}
+function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);if(a.portal)dispose(a.portal);if(a.heldMesh)dispose(a.heldMesh);dispose(a.dust);dispose(a.ready);actors.delete(id)}
 const vortexViewDirection=new THREE.Vector3()
 function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const c=a.character
@@ -256,6 +336,21 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   for(const o of a.dust.children)if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=.65*(1-dustTime)
   a.ready.visible=!entering;a.ready.position.set(q.x,.035,q.z)
   ;(a.ready.material as THREE.MeshBasicMaterial).color.setHex(p.connected?(p.ready?0x86efac:0xfbbf24):0x64748b)
+  const held=q.heldProp??''
+  if(held!==(a.heldKind??'')){
+    if(a.heldMesh){dispose(a.heldMesh);a.heldMesh=undefined}
+    a.heldKind=held
+    if(held&&scene){
+      a.heldMesh=createLobbyPropMesh(held)
+      a.heldMesh.scale.setScalar(0.85)
+      scene.add(a.heldMesh)
+    }
+  }
+  if(a.heldMesh){
+    a.heldMesh.visible=!entering
+    a.heldMesh.position.set(q.x+Math.sin(q.facing+0.6)*0.55, 1.55+Math.sin(now*0.006)*0.08, q.z+Math.cos(q.facing+0.6)*0.55)
+    a.heldMesh.rotation.y=now*0.004
+  }
 }
 function frameArrivals(now:number,dt:number){
   if(!camera)return
@@ -340,6 +435,8 @@ function loop(t:number){
     players.value.forEach((p,i)=>{const q=poses.value[p.id];if(q)updateArrival(p,q,syncActor(roster(p),i),now)})
     frameArrivals(now,dt)
     players.value.forEach(p=>{const q=poses.value[p.id],a=actors.get(p.id);if(q&&a)renderActor(p,arrivalPose(p.id,q),a,dt,now)})
+    currentVenue?.update(t*0.001)
+    syncLobbyPropsAndProjectiles(now,t*0.001)
     // Update audit only after the real WebGL draw below succeeds.
 
   }
@@ -472,7 +569,7 @@ onMounted(()=>{
     scene.add(new THREE.HemisphereLight(0xfff5e9,0x4a5c8a,2.0))
     const light=new THREE.DirectionalLight(0xfff0d9,2.2);light.position.set(5,10,7);scene.add(light)
     if(props.preview)previewPedestal=mesh(scene,new THREE.CylinderGeometry(.99,1.09,.16,40),mat(0x6655a5),0,-.10,0)
-    else buildSet(scene)
+    else applyVenue(activeVenue.value)
     observer=new ResizeObserver(resize);observer.observe(mount.value!);resize()
     frame=requestAnimationFrame(loop)
   }catch{fallback.value=true}
@@ -482,6 +579,9 @@ onBeforeUnmount(()=>{
   clearTimeout(previewTimer)
   media?.removeEventListener('change',motion);cancelAnimationFrame(frame);observer?.disconnect()
   for(const [id,a] of actors)removeActor(id,a)
+  for(const [,v] of propVisuals)dispose(v.group);propVisuals.clear()
+  for(const [,v] of projVisuals){dispose(v.mesh);dispose(v.ring)};projVisuals.clear()
+  if(currentVenue){dispose(currentVenue.group);currentVenue=undefined}
   if(scene)dispose(scene)
   if(renderer){renderer.domElement.removeEventListener('webglcontextlost',lose);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}
 })

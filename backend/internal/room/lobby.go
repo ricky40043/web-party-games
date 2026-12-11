@@ -1,6 +1,7 @@
 package room
 
 import (
+	"fmt"
 	"math"
 	"time"
 )
@@ -25,14 +26,78 @@ type LobbyPose struct {
 	Action            string  `json:"action"`
 	ActionUntil       int64   `json:"actionUntil"`
 	HitUntil          int64   `json:"hitUntil"`
+	HeldProp          string  `json:"heldProp,omitempty"`
 
 	lastMove   int64
 	lastAction int64
 }
 
+type LobbyProp struct {
+	ID        string  `json:"id"`
+	Kind      string  `json:"kind"`
+	X         float64 `json:"x"`
+	Z         float64 `json:"z"`
+	RespawnAt int64   `json:"respawnAt,omitempty"`
+}
+
+type LobbyProjectile struct {
+	ID          string  `json:"id"`
+	Kind        string  `json:"kind"`
+	FromID      string  `json:"fromId"`
+	StartX      float64 `json:"startX"`
+	StartZ      float64 `json:"startZ"`
+	EndX        float64 `json:"endX"`
+	EndZ        float64 `json:"endZ"`
+	LaunchedAt  int64   `json:"launchedAt"`
+	LandAt      int64   `json:"landAt"`
+	HitPlayerID string  `json:"hitPlayerId,omitempty"`
+}
+
 type LobbySnapshot struct {
-	Revision uint64               `json:"revision"`
-	Poses    map[string]LobbyPose `json:"poses"`
+	Revision    uint64               `json:"revision"`
+	Poses       map[string]LobbyPose `json:"poses"`
+	Props       []LobbyProp          `json:"props,omitempty"`
+	Projectiles []LobbyProjectile    `json:"projectiles,omitempty"`
+}
+
+var lobbyPropKinds = []string{"bomb", "shuriken", "pie", "snowball", "hammer"}
+
+func (r *Room) ensureLobbyProps(now int64) {
+	if len(r.LobbyProps) == 0 {
+		spots := [][3]any{
+			{"prop-1", "bomb", [2]float64{-4.8, -3.8}},
+			{"prop-2", "shuriken", [2]float64{4.8, -3.8}},
+			{"prop-3", "pie", [2]float64{-4.8, 3.8}},
+			{"prop-4", "snowball", [2]float64{4.8, 3.8}},
+			{"prop-5", "hammer", [2]float64{0, -4.6}},
+		}
+		r.LobbyProps = make([]LobbyProp, len(spots))
+		for i, sp := range spots {
+			pos := sp[2].([2]float64)
+			r.LobbyProps[i] = LobbyProp{
+				ID:   sp[0].(string),
+				Kind: sp[1].(string),
+				X:    pos[0],
+				Z:    pos[1],
+			}
+		}
+	}
+	for i := range r.LobbyProps {
+		if r.LobbyProps[i].RespawnAt > 0 && now >= r.LobbyProps[i].RespawnAt {
+			r.LobbyProps[i].RespawnAt = 0
+			r.LobbyPropSeq++
+			r.LobbyProps[i].Kind = lobbyPropKinds[int(r.LobbyPropSeq)%len(lobbyPropKinds)]
+		}
+	}
+	if len(r.LobbyProjectiles) > 0 {
+		kept := r.LobbyProjectiles[:0]
+		for _, pr := range r.LobbyProjectiles {
+			if now < pr.LandAt+900 {
+				kept = append(kept, pr)
+			}
+		}
+		r.LobbyProjectiles = kept
+	}
 }
 
 // Lobby state is owned by the room mutex. Client coordinates are never trusted.
@@ -83,11 +148,21 @@ func (r *Room) BeginLobbyEntry(p *Player, now time.Time) {
 }
 
 func (r *Room) LobbyState() LobbySnapshot {
+	r.ensureLobbyProps(time.Now().UnixMilli())
 	poses := make(map[string]LobbyPose, len(r.Players))
 	for id, p := range r.Players {
 		poses[id] = p.Lobby
 	}
-	return LobbySnapshot{Revision: r.LobbyRevision, Poses: poses}
+	props := make([]LobbyProp, len(r.LobbyProps))
+	copy(props, r.LobbyProps)
+	projs := make([]LobbyProjectile, len(r.LobbyProjectiles))
+	copy(projs, r.LobbyProjectiles)
+	return LobbySnapshot{
+		Revision:    r.LobbyRevision,
+		Poses:       poses,
+		Props:       props,
+		Projectiles: projs,
+	}
 }
 
 func clampLobby(v float64) float64 { return math.Max(-LobbyLimit, math.Min(LobbyLimit, v)) }
@@ -173,6 +248,89 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 				target.Lobby.HitUntil = t + 350
 				target.Lobby.MoveUntil = t
 			}
+		}
+	case "prop":
+		r.ensureLobbyProps(t)
+		if q.HeldProp == "" {
+			bestIdx := -1
+			bestDist := 2.6
+			for i, prop := range r.LobbyProps {
+				if prop.RespawnAt > t {
+					continue
+				}
+				d := math.Hypot(prop.X-q.X, prop.Z-q.Z)
+				if d < bestDist {
+					bestDist = d
+					bestIdx = i
+				}
+			}
+			if bestIdx < 0 {
+				return false
+			}
+			q.HeldProp = r.LobbyProps[bestIdx].Kind
+			r.LobbyProps[bestIdx].RespawnAt = t + 4500
+			q.Action, q.ActionUntil = "pickup", t+320
+			q.lastAction = t
+		} else {
+			if q.lastAction != 0 && t-q.lastAction < 450 {
+				return false
+			}
+			kind := q.HeldProp
+			q.HeldProp = ""
+			q.lastAction = t
+			q.Action, q.ActionUntil = "throw", t+450
+
+			var target *Player
+			bestDist := 7.8
+			for _, other := range r.Players {
+				pose := &other.Lobby
+				if other == p || !other.Connected || pose.EntryEnd > t || other.Character == SunshineCharacter {
+					continue
+				}
+				d := math.Hypot(pose.X-q.X, pose.Z-q.Z)
+				if d < bestDist {
+					bestDist = d
+					target = other
+				}
+			}
+
+			var endX, endZ float64
+			hitID := ""
+			if target != nil {
+				dx, dz := target.Lobby.X-q.X, target.Lobby.Z-q.Z
+				dist := math.Hypot(dx, dz)
+				if dist < .001 {
+					dx, dz, dist = math.Sin(q.Facing), math.Cos(q.Facing), 1
+				}
+				q.Facing = math.Atan2(dx, dz)
+				endX, endZ = target.Lobby.X, target.Lobby.Z
+				hitID = target.ID
+				knock := 0.95
+				if kind == "bomb" || kind == "hammer" {
+					knock = 1.35
+				}
+				target.Lobby.X = clampLobby(target.Lobby.X + dx/dist*knock)
+				target.Lobby.Z = clampLobby(target.Lobby.Z + dz/dist*knock)
+				target.Lobby.HitUntil = t + 550
+				target.Lobby.MoveUntil = t
+			} else {
+				endX = clampLobby(q.X + math.Sin(q.Facing)*5.8)
+				endZ = clampLobby(q.Z + math.Cos(q.Facing)*5.8)
+			}
+
+			r.LobbyPropSeq++
+			r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
+				ID:          fmt.Sprintf("proj-%d", r.LobbyPropSeq),
+				Kind:        kind,
+				FromID:      p.ID,
+				StartX:      q.X,
+				StartZ:      q.Z,
+				EndX:        endX,
+				EndZ:        endZ,
+				LaunchedAt:  t,
+				LandAt:      t + 420,
+				HitPlayerID: hitID,
+			})
 		}
 	default:
 		return false

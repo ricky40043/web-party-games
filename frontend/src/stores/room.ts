@@ -7,8 +7,22 @@ export interface LobbyPose {
   x: number; z: number; facing: number; slot: number
   entryAt: number; entryEnd: number; moveUntil: number; appearanceVersion?: number
   action: string; actionUntil: number; hitUntil: number
+  heldProp?: string
 }
-export interface LobbyState { revision: number; poses: Record<string, LobbyPose> }
+export interface LobbyProp {
+  id: string; kind: string; x: number; z: number; respawnAt?: number
+}
+export interface LobbyProjectile {
+  id: string; kind: string; fromId: string
+  startX: number; startZ: number; endX: number; endZ: number
+  launchedAt: number; landAt: number; hitPlayerId?: string
+}
+export interface LobbyState {
+  revision: number
+  poses: Record<string, LobbyPose>
+  props?: LobbyProp[]
+  projectiles?: LobbyProjectile[]
+}
 export interface PlayerView {
   id: string
   name: string
@@ -76,6 +90,7 @@ export interface Settings {
   practice: boolean
   intro: boolean
   requireNickname: boolean
+  lobbyVenue?: string
 }
 
 export interface Snapshot {

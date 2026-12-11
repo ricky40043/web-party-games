@@ -208,6 +208,16 @@ type Settings struct {
 	Practice        bool     `json:"practice"`      // 每款開始前預設提供試玩
 	Intro           bool     `json:"intro"`         // 播玩法說明動畫
 	RequireNickname bool     `json:"requireNickname"`
+	LobbyVenue      string   `json:"lobbyVenue,omitempty"`
+}
+
+func ValidLobbyVenue(v string) bool {
+	switch v {
+	case "cyber_rooftop", "sakura_shrine", "beach_resort", "sky_castle":
+		return true
+	default:
+		return false
+	}
 }
 
 // Room 一間房
@@ -228,7 +238,10 @@ type Room struct {
 
 	Settings Settings
 
-	LobbyRevision uint64
+	LobbyRevision    uint64
+	LobbyProps       []LobbyProp
+	LobbyProjectiles []LobbyProjectile
+	LobbyPropSeq     uint64
 
 	CreatedAt    time.Time
 	LastActivity time.Time

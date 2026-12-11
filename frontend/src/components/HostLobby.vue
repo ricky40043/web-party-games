@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue'
 import { useRoomStore, type Settings } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
+import { LOBBY_VENUES, normalizeLobbyVenue, type LobbyVenueId } from '@/sdk/three/lobby-venues'
 import GamePicker from './GamePicker.vue'
 import PlayerChip from './PlayerChip.vue'
 import QRCodeDisplay from './QRCodeDisplay.vue'
@@ -57,6 +58,12 @@ onBeforeUnmount(() => {
 })
 
 const update = (patch: Partial<Settings>) => socket.sendOrWarn('UPDATE_SETTINGS', patch as Record<string, unknown>)
+const localVenue = ref<LobbyVenueId | null>(null)
+const currentVenue = computed<LobbyVenueId>(() => localVenue.value ?? normalizeLobbyVenue(settings.value?.lobbyVenue))
+function selectVenue(id: LobbyVenueId) {
+  localVenue.value = id
+  update({ lobbyVenue: id })
+}
 const start = (force = false) => socket.sendOrWarn('START_MATCH', { force, soloMobile: connected.value.length === 1 })
 const closeRoom = () => confirm('要關閉房間嗎？所有玩家都會離開。') && socket.leaveRoom()
 const kick = (id: string, name: string) => confirm(`要把「${name}」請出房間嗎？`) && socket.sendOrWarn('KICK_PLAYER', { playerId: id })
@@ -69,7 +76,21 @@ const canStart = computed(
   <!-- The portal plaza fills the screen so players greeting each other read clearly from the sofa;
        joining info, game menu and start sit in a compact panel at the top right. -->
   <main class="relative h-[100dvh] overflow-hidden bg-[#201b3c]" data-testid="host-lobby">
-    <div v-if="!practiceOpen" class="absolute inset-0"><CharacterScene class="h-full w-full" /></div>
+    <div v-if="!practiceOpen" class="absolute inset-0"><CharacterScene class="h-full w-full" :venue="currentVenue" /></div>
+
+    <div v-if="!practiceOpen" class="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/15 bg-[#1b1440]/80 px-2.5 py-2 shadow-xl backdrop-blur-md" role="group" aria-label="大廳場地切換" data-testid="lobby-venue-switcher">
+      <span class="px-1 text-xs font-black text-white/70">場地</span>
+      <button
+        v-for="v in LOBBY_VENUES"
+        :key="v.id"
+        type="button"
+        :data-testid="'lobby-venue-' + v.id"
+        :aria-pressed="currentVenue === v.id"
+        class="rounded-xl px-2.5 py-1.5 text-xs font-bold transition"
+        :class="currentVenue === v.id ? 'bg-party-400 text-[#2a1a00] shadow' : 'bg-white/10 text-white/85 hover:bg-white/20'"
+        @click="selectVenue(v.id)"
+      >{{ v.emoji }} {{ v.name }}</button>
+    </div>
 
     <aside class="lobby-panel absolute right-3 top-3 z-10 flex max-h-[calc(100dvh-1.5rem)] w-[min(21rem,30vw)] flex-col gap-2.5 overflow-y-auto rounded-2xl border-2 border-white/15 bg-[#1b1440]/88 p-3 shadow-2xl backdrop-blur-md" aria-label="房間與遊戲控制">
       <!-- Join: QR spans the full panel width so it scans from across the room -->

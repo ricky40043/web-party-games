@@ -372,6 +372,7 @@ func (c *Client) handleUpdateSettings(raw json.RawMessage) {
 		Practice        *bool     `json:"practice"`
 		Intro           *bool     `json:"intro"`
 		RequireNickname *bool     `json:"requireNickname"`
+		LobbyVenue      *string   `json:"lobbyVenue"`
 	}
 	if err := decode(raw, &req); err != nil {
 		c.sendError("BAD_PAYLOAD", "設定格式錯誤")
@@ -410,6 +411,9 @@ func (c *Client) handleUpdateSettings(raw json.RawMessage) {
 	}
 	if req.RequireNickname != nil {
 		s.RequireNickname = *req.RequireNickname
+	}
+	if req.LobbyVenue != nil && room.ValidLobbyVenue(*req.LobbyVenue) {
+		s.LobbyVenue = *req.LobbyVenue
 	}
 	r.Touch()
 	c.broadcastRoomUpdated(r)
