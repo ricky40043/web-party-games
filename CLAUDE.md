@@ -49,5 +49,6 @@ node scripts/gen-roadmap.mjs                 # 依 games.json 重新產生 GAME_
 - **雙版本美術架構（必守）**：新遊戲與改造遊戲一律使用共用 `ArtStyleManager`（`hostArtStyle`）與 `AssetManager`（`frontend/src/sdk/three/asset-system.ts`），不得自行重複開發 Asset Loader；保留 `Classic`（Q 版）並逐步補齊 `Detailed`（精細版），與 `QualityManager` 畫質設定完全解耦。尚未完成精細版之遊戲須明確標記為未完成，不得以舊模型冒充。
 - 正式場景、怪物與道具優先使用經視覺審查的原創或可合法商用、改作、公開再散布的 GLB/glTF、PBR 與 HDRI；保留來源、作者、授權與 SHA256 於 `asset-registry.json` 與 `THIRD_PARTY_ASSETS.md`。不得使用既有作品 IP。
 - Box/Sphere/Cone 等基礎幾何可用於碰撞、警示區、程序化功能與臨時備援；不可將它們冒充精緻正式美術。不要為了換美術修改玩法與計分，不得忽略完整場景構圖與背景。
+- **大廳場地與道具嚴禁純幾何拼裝（必守）**：大廳 3D 場地與互動道具（武器、投擲物、建築裝飾、地面）一律必須使用 `frontend/public/game-assets/` 中的真實 `.glb`/`.gltf` 模型、PBR 貼圖（`materials/*/{map,normalMap,roughnessMap}.jpg`）與 HDRI 環境光（`hdri/*.hdr`）；禁止再以無貼圖的 `BoxGeometry`/`CylinderGeometry`/`SphereGeometry`/`ConeGeometry` 隨便拼湊場地或道具。預設大廳場地為 `sky_castle`（星光浮島）。
 - **動態多人鏡頭（必守）**：近距離鏡頭為優先原則；適用動態鏡頭之遊戲須使用共用 `GroupCameraController`（玩家集中時拉近、分散時拉遠、重新集中平滑回縮），不適用者使用經人工驗證之合理固定構圖。
 - 必須先實機預覽素材再整合；CI 通過不等同美術驗收。美術 PR 必須在合併前提供真實 1920×1080 WebGL 截圖（Classic vs Detailed、1/4/8 人）、真實資產載入狀態與效能記錄；人工未核准即維持 Draft，不得宣告完成。

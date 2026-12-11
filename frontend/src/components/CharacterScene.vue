@@ -127,7 +127,7 @@ function mesh(parent:THREE.Object3D,g:THREE.BufferGeometry,m:THREE.Material,x=0,
 }
 function applyVenue(venueId:LobbyVenueId){
   if(!scene||props.preview)return
-  if(currentVenue){dispose(currentVenue.group);currentVenue=undefined}
+  if(currentVenue){currentVenue.dispose();dispose(currentVenue.group);currentVenue=undefined}
   currentVenue=buildLobbyVenue(scene,venueId)
 }
 watch(activeVenue,(v)=>{applyVenue(v)})
@@ -581,7 +581,7 @@ onBeforeUnmount(()=>{
   for(const [id,a] of actors)removeActor(id,a)
   for(const [,v] of propVisuals)dispose(v.group);propVisuals.clear()
   for(const [,v] of projVisuals){dispose(v.mesh);dispose(v.ring)};projVisuals.clear()
-  if(currentVenue){dispose(currentVenue.group);currentVenue=undefined}
+  if(currentVenue){currentVenue.dispose();dispose(currentVenue.group);currentVenue=undefined}
   if(scene)dispose(scene)
   if(renderer){renderer.domElement.removeEventListener('webglcontextlost',lose);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}
 })
