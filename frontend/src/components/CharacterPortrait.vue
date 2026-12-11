@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import atlas from '@/assets/character-portraits.webp'
 import { characterEmoji } from '@/players'
 import { portraitColumns, portraitIndex, portraitRows } from '@/sdk/character-portrait-index'
 import { PLAYABLE_CHARACTER_MODELS } from '@/sdk/three/playable-character-models'
 
-const props = defineProps<{ character: string }>()
+const props = defineProps<{ character: string; view?: 'head' | 'full' }>()
+const fullFallback = ref(false)
+watch(() => [props.character, props.view], () => { fullFallback.value = false })
 // A reviewed 3D model ships its own render; use it so the picker matches the in-game model.
 const modelPortrait = computed(() => {
   const entry = Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, props.character) ? PLAYABLE_CHARACTER_MODELS[props.character] : undefined
-  return entry?.portrait ? import.meta.env.BASE_URL + 'character-models/' + entry.portrait : ''
+  if (!entry?.portrait) return ''
+  const file = props.view === 'full' && !fullFallback.value ? entry.portrait.replace(/\.webp$/, '-full.webp') : entry.portrait
+  return import.meta.env.BASE_URL + 'character-models/' + file
 })
 const frame = computed(() => {
   const i = Object.prototype.hasOwnProperty.call(portraitIndex, props.character) ? portraitIndex[props.character] : undefined
@@ -26,7 +30,9 @@ const frame = computed(() => {
 
 <template>
   <img v-if="modelPortrait" :src="modelPortrait" alt="" loading="lazy" decoding="async" draggable="false"
-    class="aspect-square w-full rounded-lg border border-white/15 bg-indigo-950 object-cover shadow-sm"
+    class="aspect-square w-full rounded-lg border border-white/15 bg-indigo-950 shadow-sm"
+    :class="view === 'full' ? 'object-contain' : 'object-cover'"
+    @error="fullFallback = true"
     aria-hidden="true" data-testid="character-portrait" data-source="model" :data-character="character" />
   <span v-else-if="frame" class="aspect-square w-full rounded-lg border border-white/15 bg-indigo-950 bg-no-repeat shadow-sm"
     aria-hidden="true" data-testid="character-portrait" :data-character="character" :style="frame" />

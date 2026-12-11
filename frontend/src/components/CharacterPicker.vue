@@ -183,7 +183,7 @@ watch(() => props.modelValue, id => {
           :aria-expanded="expanded === category.series"
           class="series-card"
           @click="chooseSeries(category)">
-          <CharacterPortrait :character="category.ids[0]" class="series-portrait" />
+          <CharacterPortrait :character="category.ids[0]" :view="portraitView" class="series-portrait" />
           <span class="series-copy">
             <strong>{{ category.series }}</strong>
             <small>{{ category.ids.length }} 位角色</small>
@@ -194,7 +194,7 @@ watch(() => props.modelValue, id => {
           <button v-for="id in category.ids" :key="id" type="button"
             :data-testid="testPrefix + '-' + id" :aria-pressed="modelValue === id"
             class="character-card" @click="openPreview(category.ids, id, $event)">
-            <CharacterPortrait :character="id" class="character-card-portrait" />
+            <CharacterPortrait :character="id" :view="portraitView" class="character-card-portrait" />
             <span>{{ CHARACTERS[id]?.label }}</span>
           </button>
         </div>
