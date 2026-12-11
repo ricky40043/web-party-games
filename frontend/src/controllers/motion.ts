@@ -212,25 +212,31 @@ export function pendingMotionPermission(needOrientation = false) {
 }
 
 /** iOS 的權限請求必須在使用者點擊時立即發起。 */
-export async function requestMotionPermission(needOrientation = false): Promise<boolean> {
+export async function requestMotionPermission(needOrientation = false, retry = false): Promise<boolean> {
   const support = motionSupport(needOrientation)
-  if (support !== 'needs-permission') return support === 'ok'
+  if (support === 'insecure' || support === 'unsupported') return false
+  if (support === 'ok' && !retry) return true
   const sensor = sensorFor(needOrientation)
   const pending = requests.get(sensor)
   if (pending) return pending
   const event = sensorEvent(sensor)
-  if (!event?.requestPermission) return false
+  if (!event?.requestPermission) return support === 'ok'
+  const clearGrant = () => {
+    granted.delete(sensor)
+    try { sessionStorage.removeItem(permissionKey(sensor)) } catch { /* 本頁權限已清除 */ }
+    return false
+  }
   try {
     const request = event.requestPermission().then(result => {
-      if (result !== 'granted') return false
+      if (result !== 'granted') return clearGrant()
       granted.add(sensor)
       try { sessionStorage.setItem(permissionKey(sensor), '1') } catch { /* 保留本頁授權 */ }
       return true
-    }).catch(() => false).finally(() => requests.delete(sensor))
+    }).catch(clearGrant).finally(() => requests.delete(sensor))
     requests.set(sensor, request)
     return request
   } catch {
-    return false
+    return clearGrant()
   }
 }
 
@@ -298,12 +304,12 @@ export function subscribeMotion(
   }
 }
 
-export function vibrate(pattern: number | number[] = 12) {
-  if (phonePreferences.value?.vibration === false) return
+export function vibrate(pattern: number | number[] = 25) {
+  if (phonePreferences.value?.vibration === false) return false
   try {
-    navigator.vibrate?.(pattern)
+    return navigator.vibrate?.(typeof pattern === 'number' && pattern > 0 ? Math.max(25, pattern) : pattern) ?? false
   } catch {
-    /* iOS 沒有 */
+    return false
   }
 }
 

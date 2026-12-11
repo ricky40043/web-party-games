@@ -4,7 +4,7 @@ import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import Joystick from './Joystick.vue'
 import MotionGate from './MotionGate.vue'
-import { TiltFilter } from './motion'
+import { TiltFilter, vibrate } from './motion'
 import { useMotionGate } from './useMotionGate'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
@@ -12,6 +12,7 @@ const filter = new TiltFilter()
 const tilt = ref({ x: 0, y: 0 })
 let last = { beta: 0, gamma: 0 }
 let calibrated = false
+let tilted = false
 const blocked = computed(() => props.disabled || Boolean(props.state.locked))
 
 function onOrientation(beta: number, gamma: number) {
@@ -22,11 +23,19 @@ function onOrientation(beta: number, gamma: number) {
   }
   const v = filter.push(beta, gamma)
   tilt.value = v
-  if (!blocked.value) props.sender?.continuous('tilt', { x: v.x, y: -v.y })
+  if (blocked.value || !props.sender) { tilted = false; return }
+  props.sender.continuous('tilt', { x: v.x, y: -v.y })
+  const intensity = Math.max(Math.abs(v.x), Math.abs(v.y))
+  if (intensity < 0.12) tilted = false
+  if (intensity >= 0.3 && !tilted) {
+    tilted = true
+    vibrate(25)
+  }
 }
 const gate = useMotionGate(() => {}, onOrientation)
 
 function recalibrate() {
+  tilted = false
   filter.calibrate(last.beta, last.gamma)
 }
 </script>
@@ -34,6 +43,7 @@ function recalibrate() {
 <template>
   <MotionGate
     :active="gate.active.value"
+    :checking="gate.checking.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
     :can-use-motion="gate.canUseMotion.value"

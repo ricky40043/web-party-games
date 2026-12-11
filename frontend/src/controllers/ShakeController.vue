@@ -33,6 +33,7 @@ function mash(e: PointerEvent) {
 <template>
   <MotionGate
     :active="gate.active.value"
+    :checking="gate.checking.value"
     :fallback="gate.fallback.value"
     :message="gate.message.value"
     :can-use-motion="gate.canUseMotion.value"

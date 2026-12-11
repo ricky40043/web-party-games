@@ -20,8 +20,13 @@ const countdown = ref(0)
 
 watch(
   () => round.value?.gameId,
-  async (id) => {
-    game.value = id ? await loadGame(id).catch(() => null) : null
+  async (id, _, onCleanup) => {
+    game.value = null
+    if (!id) return
+    let current = true
+    onCleanup(() => { current = false })
+    const loaded = await loadGame(id).catch(() => null)
+    if (current) game.value = loaded
   },
   { immediate: true },
 )
