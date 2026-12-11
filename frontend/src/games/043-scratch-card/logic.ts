@@ -45,6 +45,7 @@ export interface Scratcher {
   pendingReveal: number // 按下之前那一格已刮開的比例
   lockUntil: number // 遊戲時間（秒）
   foundRank: number | null // 本題第幾個找到
+  foundAt: number | null // 找到的時間（玩家按下的時刻），名次依此排序
   total: number
   found: number
 }
@@ -127,6 +128,7 @@ export class ScratchLogic {
         pendingReveal: 0,
         lockUntil: -Infinity,
         foundRank: null,
+        foundAt: null,
         total: 0,
         found: 0,
       }),
@@ -186,9 +188,18 @@ export class ScratchLogic {
     if (s.pendingReveal < MIN_REVEAL) return { result: 'none' } // 還沒刮開，當作在刮
     if (cell === s.card.target) {
       this.foundCount += 1
-      const rank = this.foundCount
-      const points = POINTS[Math.min(rank, POINTS.length) - 1]
+      // Rank by when the player actually tapped (phone clock), not by message arrival: anyone already ranked
+      // who tapped later moves down one place and their points are adjusted.
+      const pts = (r: number) => POINTS[Math.min(r, POINTS.length) - 1]
+      let rank = 1
+      for (const [oid, o] of this.players) {
+        if (oid === id || o.foundRank === null || o.foundAt === null) continue
+        if (o.foundAt <= now) rank += 1
+        else { o.total += pts(o.foundRank + 1) - pts(o.foundRank); o.foundRank += 1 }
+      }
+      const points = pts(rank)
       s.foundRank = rank
+      s.foundAt = now
       s.total += points
       s.found += 1
       return { result: 'correct', rank, points }
@@ -245,6 +256,7 @@ export class ScratchLogic {
         s.pending = null
         s.lockUntil = -Infinity
         s.foundRank = null
+        s.foundAt = null
       })
       return 'next'
     }

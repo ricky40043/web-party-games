@@ -61,6 +61,8 @@ export interface WavePlayer extends physics.Body {
 
 export interface LightWave {
   id: number
+  /** extra seconds to move on the first step (network delay of the fire press) */
+  catchUp?: number
   ownerId: string
   x: number
   y: number
@@ -170,7 +172,7 @@ export class LightWaveLogic {
   }
 
   /** 發射光波；成功回傳建立的光波，冷卻中、已淘汰或已結束回傳 null */
-  fireWave(id: string): LightWave | null {
+  fireWave(id: string, lagSec = 0): LightWave | null {
     if (this.ended) return null
     const p = this.players.get(id)
     if (!p || !p.alive || p.waveCd > 0) return null
@@ -202,6 +204,8 @@ export class LightWaveLogic {
       dirY: dy,
       r: WAVE_R,
       age: 0,
+      // fired `lagSec` ago on the phone: the first step moves it that much further (hit-tested along the way)
+      catchUp: Math.min(0.3, Math.max(0, lagSec)),
     }
     this.waves.push(wave)
     p.waveCd = this.waveCooldownMs
@@ -292,9 +296,11 @@ export class LightWaveLogic {
     for (const w of this.waves) {
       w.prevX = w.x
       w.prevY = w.y
-      w.x += w.vx * dt
-      w.y += w.vy * dt
-      w.age += dt
+      const mv = dt + (w.catchUp ?? 0)
+      w.catchUp = 0
+      w.x += w.vx * mv
+      w.y += w.vy * mv
+      w.age += mv
 
       if (w.age > WAVE_LIFETIME || w.x < -120 || w.x > 2040 || w.y < -120 || w.y > 1200) {
         continue

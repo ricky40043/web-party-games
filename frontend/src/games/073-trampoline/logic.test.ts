@@ -216,3 +216,18 @@ describe('073-trampoline logic', () => {
     expect(tiedRes.scores.p2).toBe(150)
   })
 })
+
+describe('073-trampoline: judged at press time (network delay)', () => {
+  it('a press made at the lowest point but arriving 0.25 s later is still perfect', () => {
+    const logic = new TrampolineLogic(['p1'], 45, makeRng(3))
+    advanceToBedCenter(logic, 'p1')
+    for (let i = 0; i < 25; i++) logic.step(0.01) // message arrives 0.25 s later: the bed has already launched
+    expect(getTimingZone(logic.getJumper('p1')!)).toBe('none')
+    expect((logic.press('p1') as any)?.judgment).toBe('miss') // judged on arrival it would be a miss
+    const fresh = new TrampolineLogic(['p1'], 45, makeRng(3))
+    advanceToBedCenter(fresh, 'p1')
+    for (let i = 0; i < 25; i++) fresh.step(0.01)
+    const ev = fresh.press('p1', 0.25) as any
+    expect(ev?.judgment).toBe('perfect')
+  })
+})

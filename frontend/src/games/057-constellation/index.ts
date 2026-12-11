@@ -194,7 +194,8 @@ return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.
     this.cursors.set(id, { x, y, down: true, at: this.now })
     const L = this.logic
     const n = L.puzzle.order.length
-    const res = L.tap(id, x, y, this.ctx.gameTime())
+    // Time of the actual tap on the phone (network delay removed).
+    const res = L.tap(id, x, y, Math.max(0, this.ctx.gameTime() - Math.min(0.5, Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000))))
     const player = this.ctx.player(id)
     const colorHex = player ? new THREE.Color(player.hex).getHex() : 0xfacc15
     const ch = this.chars.get(id)

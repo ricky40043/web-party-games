@@ -160,7 +160,7 @@ class TrampolineGame implements MiniGame {
   onPlayerInput(input: PlayerInput) {
     if (!this.started || this.paused || this.logic.ended) return
     if (input.inputType !== 'press') return
-    const ev = this.logic.press(input.playerId)
+    const ev = this.logic.press(input.playerId, Math.min(0.5, Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000)))
     if (ev) this.handleEvent(ev)
   }
 

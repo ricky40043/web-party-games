@@ -4,6 +4,10 @@ import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldF
 import { buildVisualBackdrop, enableVisualShadows, ComposedGameplayFraming, visualSky, visualTheme } from './expansion-visual'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
+/** Input kinds that are single moments (judged at press time); joystick axes stay on arrival time. */
+const TIMED_INPUTS=new Set(['press','tap','swipe','shake','swing','release'])
+const MAX_REWIND=0.5
+
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 export const power = (v: unknown) => Number.isFinite(Number(v)) ? clamp(Number(v), 0, 1) : 0
 export const mat = (color: THREE.ColorRepresentation) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, flatShading: true })
@@ -170,8 +174,22 @@ export abstract class ExpansionRound implements MiniGame {
   onPlayerInput(input:PlayerInput) {
     if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.chars.has(input.playerId)){
       this.lastInput.set(input.playerId,{at:this.now,type:input.inputType})
-      this.play(input)
+      // Discrete actions are judged at the moment the player pressed (phone clock, synced to the server),
+      // not when the message arrived: play() sees `now` rewound by that player's network delay.
+      if(!TIMED_INPUTS.has(input.inputType)){this.play(input);return}
+      const arrived=this.now
+      this.now=this.pressTime(input)
+      try{this.play(input)}finally{this.now=arrived}
     }
+  }
+  private lastPress=new Map<string,number>()
+  /** Game time (s) at which the player pressed: arrival time minus that input's delay (≤0.5 s), never earlier than the player's previous press. */
+  protected pressTime(input:PlayerInput){
+    const lag=Math.min(MAX_REWIND,Math.max(0,(this.ctx.now()-this.ctx.inputTime(input))/1000))
+    const base=this.ctx.music?this.ctx.gameTime():this.now
+    const t=Math.max(this.lastPress.get(input.playerId)??0,base-lag,0)
+    this.lastPress.set(input.playerId,t)
+    return t
   }
   private driveAutoMotion(dt:number,now:number){
     if(dt<=0.0001)return
