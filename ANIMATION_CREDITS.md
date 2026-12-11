@@ -1,6 +1,6 @@
 # 角色動畫素材授權（ANIMATION_CREDITS）
 
-共 209 段動畫：真人動作捕捉 128 段、手工動畫 81 段。遊戲內可在首頁「素材與授權」或主持端齒輪選單「動作素材授權」（/credits）查看。
+共 218 段動畫：真人動作捕捉 137 段、手工動畫 81 段。遊戲內可在首頁「素材與授權」或主持端齒輪選單「動作素材授權」（/credits）查看。
 
 **修改聲明**：所有動畫皆經本專案修改——重定向至標準人形骨架與各角色骨架、重新取樣為 30 FPS、移除根位移（原地化）、接地校正，部分裁切片段、擷取並混合循環接縫、修補動捕跳點。原作者未對本專案背書。
 
@@ -32,7 +32,7 @@
 - 類型：真人動作捕捉
 - 授權原文：CMU 表示「This data is free for use in research and commercial projects worldwide.」；BVH 轉檔者 B. Hahne 聲明不另加限制。
 - 致謝：The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
-- 使用 30 段：拉弓射箭（archery，79_86.bvh）、坐姿划槳（row-stroke，79_95.bvh）、比腕力（arm-wrestle，22_17.bvh）、高爾夫揮桿（golf-swing，64_01.bvh）、棒球揮棒（bat-swing，124_07.bvh）、投球（pitch，124_01.bvh）、踢球射門（kick-ball，10_01.bvh）、投籃（shoot-hoop，124_03.bvh）、擲飛盤（throw-disc，79_92.bvh）、滑板蹬地（skate-push，134_06.bvh）、騎車姿勢（ride，85_09.bvh）、擊掌（high-five，20_11.bvh）、指揮（conduct，120_04.bvh）、揮旗指揮（flag-signal，13_26.bvh）、驚訝（surprised，120_15.bvh）、大笑（laugh，79_70.bvh）、哭泣（cry，79_72.bvh）、害怕縮身（scared，79_73.bvh）、張臂歡呼（cheer-open，79_69.bvh）、秀肌肉（flex，79_94.bvh）、冷到發抖（shiver，80_41.bvh）、暈眩搖晃（dizzy，137_15.bvh）、打鼓（drum，79_18.bvh）、拋竿收線（fish-cast，79_34.bvh）、鏟土（dig-shovel，79_04.bvh）、劈柴（chop-wood，79_01.bvh）、敲釘子（hammer-nail，62_07.bvh）、攪拌（stir，79_13.bvh）、耙地（rake，79_87.bvh）、拔河拉繩（tug-pull，81_07.bvh）
+- 使用 39 段：拉弓射箭（archery，79_86.bvh）、坐姿划槳（row-stroke，79_95.bvh）、比腕力（arm-wrestle，22_17.bvh）、高爾夫揮桿（golf-swing，64_01.bvh）、棒球揮棒（bat-swing，124_07.bvh）、投球（pitch，124_01.bvh）、踢球射門（kick-ball，10_01.bvh）、投籃（shoot-hoop，124_03.bvh）、擲飛盤（throw-disc，79_92.bvh）、滑板蹬地（skate-push，134_06.bvh）、騎車姿勢（ride，85_09.bvh）、擊掌（high-five，20_11.bvh）、指揮（conduct，120_04.bvh）、揮旗指揮（flag-signal，13_26.bvh）、驚訝（surprised，120_15.bvh）、大笑（laugh，79_70.bvh）、哭泣（cry，79_72.bvh）、害怕縮身（scared，79_73.bvh）、張臂歡呼（cheer-open，79_69.bvh）、秀肌肉（flex，79_94.bvh）、冷到發抖（shiver，80_41.bvh）、暈眩搖晃（dizzy，137_15.bvh）、打鼓（drum，79_18.bvh）、拋竿收線（fish-cast，79_34.bvh）、鏟土（dig-shovel，79_04.bvh）、劈柴（chop-wood，79_01.bvh）、敲釘子（hammer-nail，62_07.bvh）、攪拌（stir，79_13.bvh）、耙地（rake，79_87.bvh）、拔河拉繩（tug-pull，81_07.bvh）、原地跳上跳下（女勝利，#10）（jump-joy，49_02.bvh）、揮手打招呼（女，#24）（wave-hello，141_16.bvh）、大揮手（男，#25）（wave-big，143_25.bvh）、捧腹大笑（笑零分的人，#34）（laugh-point，14_17.bvh）、扭扭舞（#35）（dance-twist，141_12.bvh）、小雞舞（#36）（dance-chicken，143_34.bvh）、瑪卡蓮娜舞（#37）（dance-macarena，143_35.bvh）、律動舞（#43）（dance-groove，111_05.bvh）、超級英雄姿勢（總冠軍，#46）（superhero，55_22.bvh）
 
 ## Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)
 

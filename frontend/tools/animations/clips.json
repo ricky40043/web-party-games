@@ -1885,6 +1885,121 @@
    "loop": true
   },
   {
+   "id": "jump-joy",
+   "name": "原地跳上跳下（女勝利，#10）",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "49_02.bvh",
+   "window": [
+    0.3,
+    8.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "wave-hello",
+   "name": "揮手打招呼（女，#24）",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "141_16.bvh",
+   "window": [
+    0.3,
+    2.45
+   ]
+  },
+  {
+   "id": "wave-big",
+   "name": "大揮手（男，#25）",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "143_25.bvh",
+   "window": [
+    0.3,
+    5.45
+   ]
+  },
+  {
+   "id": "laugh-point",
+   "name": "捧腹大笑（笑零分的人，#34）",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "14_17.bvh",
+   "window": [
+    2.0,
+    10.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "dance-twist",
+   "name": "扭扭舞（#35）",
+   "category": "dance",
+   "pack": "social",
+   "source": "cmu",
+   "take": "141_12.bvh",
+   "window": [
+    0.3,
+    4.65
+   ],
+   "loop": true
+  },
+  {
+   "id": "dance-chicken",
+   "name": "小雞舞（#36）",
+   "category": "dance",
+   "pack": "social",
+   "source": "cmu",
+   "take": "143_34.bvh",
+   "window": [
+    0.3,
+    6.45
+   ],
+   "loop": true
+  },
+  {
+   "id": "dance-macarena",
+   "name": "瑪卡蓮娜舞（#37）",
+   "category": "dance",
+   "pack": "social",
+   "source": "cmu",
+   "take": "143_35.bvh",
+   "window": [
+    0.3,
+    10.0
+   ],
+   "loop": true
+  },
+  {
+   "id": "dance-groove",
+   "name": "律動舞（#43）",
+   "category": "dance",
+   "pack": "social",
+   "source": "cmu",
+   "take": "111_05.bvh",
+   "window": [
+    0.3,
+    7.65
+   ],
+   "loop": true
+  },
+  {
+   "id": "superhero",
+   "name": "超級英雄姿勢（總冠軍，#46）",
+   "category": "emote",
+   "pack": "social",
+   "source": "cmu",
+   "take": "55_22.bvh",
+   "window": [
+    5.0,
+    13.0
+   ],
+   "loop": true
+  },
+  {
    "id": "wave-cute",
    "name": "可愛揮手（女）",
    "category": "emote",

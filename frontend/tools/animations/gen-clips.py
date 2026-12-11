@@ -168,6 +168,16 @@ for id,name,cat,pack,take,w,kw in [
  ("stir","攪拌","interaction","interaction","79_13",[0.5,5.0],dict(loop=True)),
  ("rake","耙地","interaction","interaction","79_87",[1.0,5.8],dict(loop=True)),
  ("tug-pull","拔河拉繩","sports","sports","81_07",[4.0,9.4],dict(loop=True)),
+ # Picked by the owner from the 2026-12-11 candidate reel (numbers refer to 14-動作候選 video).
+ ("jump-joy","原地跳上跳下（女勝利，#10）","emote","social","49_02",[0.3,8.0],dict(loop=True)),
+ ("wave-hello","揮手打招呼（女，#24）","emote","social","141_16",[0.3,2.45],{}),
+ ("wave-big","大揮手（男，#25）","emote","social","143_25",[0.3,5.45],{}),
+ ("laugh-point","捧腹大笑（笑零分的人，#34）","emote","social","14_17",[2.0,10.0],dict(loop=True)),
+ ("dance-twist","扭扭舞（#35）","dance","social","141_12",[0.3,4.65],dict(loop=True)),
+ ("dance-chicken","小雞舞（#36）","dance","social","143_34",[0.3,6.45],dict(loop=True)),
+ ("dance-macarena","瑪卡蓮娜舞（#37）","dance","social","143_35",[0.3,10.0],dict(loop=True)),
+ ("dance-groove","律動舞（#43）","dance","social","111_05",[0.3,7.65],dict(loop=True)),
+ ("superhero","超級英雄姿勢（總冠軍，#46）","emote","social","55_22",[5.0,13.0],dict(loop=True)),
 ]: add(id,name,cat,pack,"cmu",take+".bvh",window=w,**kw)
 # ---------- original gestures over captured standing / hopping bodies ----------
 add("wave-cute","可愛揮手（女）","emote","social","accad-f1","Female1_A02_Sway.bvh",window=[2.0,4.4],overlay="wave-cute",notes="身體為 Female1_A02_Sway 真人站姿動捕；臉旁小幅揮手為本專案原創關鍵影格")
