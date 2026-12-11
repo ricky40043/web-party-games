@@ -23,6 +23,7 @@ const assetBase = import.meta.env.BASE_URL
 const initialGroup = (id: string) => isSelectableCharacter(id) ? characterGroup(id) : (SELECTABLE_GROUPS[0] ?? characterGroup(id))
 const group = ref(initialGroup(props.modelValue))
 const query = ref('')
+const portraitView = ref<'head' | 'full'>('head')
 const CharacterScene = defineAsyncComponent(() => import('./CharacterScene.vue'))
 const categories = SELECTABLE_GROUPS.map(series => ({
   series,
@@ -168,10 +169,13 @@ watch(() => props.modelValue, id => {
       :class="!modelValue ? 'border-party-300 bg-party-400 text-[#2a1a00]' : 'border-white/20 bg-white/10'"
       @click="emit('update:modelValue', '')"
     >隨機分配</button>
-    <input v-model="query" type="search" class="field mb-3 w-full text-sm" aria-label="搜尋角色或系列" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
+    <div class="mb-3 flex items-center gap-2">
+      <input v-model="query" type="search" class="field min-w-0 flex-1 text-sm" aria-label="搜尋角色或系列" placeholder="搜尋角色或動漫系列" :data-testid="testPrefix + '-search'" />
+      <button type="button" class="btn-ghost shrink-0 !px-3 !py-2 text-xs" @click="portraitView = portraitView === 'head' ? 'full' : 'head'">{{ portraitView === 'head' ? '🧑 大頭貼' : '🧍 全身照' }}</button>
+    </div>
     <p v-if="swapNotice && !pending" role="status" class="mb-2 text-xs text-white/80">{{ swapNotice }}</p>
     <p v-if="modelValue && CHARACTERS[modelValue]" class="mb-2 text-xs text-white/75">已選擇：{{ CHARACTERS[modelValue].label }}</p>
-    <div v-if="!query.trim()" class="series-list" :data-testid="testPrefix + '-series-list'" aria-label="角色分類">
+    <div v-if="!query.trim()" class="series-list" :class="{ 'is-full-view': portraitView === 'full' }" :data-testid="testPrefix + '-series-list'" aria-label="角色分類">
       <section v-for="category in categories" :key="category.series" class="series-item">
         <button type="button"
           :data-testid="testPrefix + '-group-' + category.series"
