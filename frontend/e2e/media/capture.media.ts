@@ -63,30 +63,40 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
     let renderer = ''
     let inputCount = 0
     const activePlayers = new Set<string>()
+    const cast = MEDIA_CAST.slice(0, process.env.PLAYERS ? players : number === 76 ? 8 : players)
+    let roomPlayers: { id: string; character: string; connected: boolean }[] = []
     let coverComplete = !replaceCover
     const answerSeconds = number === 47 ? 4 : undefined
     let failureReason = ''
     let gameplayError: unknown
-    const playerCount = process.env.PLAYERS ? players : number === 76 ? 8 : players
+    const playerCount = cast.length
     try {
       if (!existsSync(join(here, '../bots', id + '.ts'))) throw new Error(`缺少手機 Bot（${id}.ts）`)
       const party = await createParty(browser, playerCount, { width, height }, async page => {
         await page.addInitScript(() => localStorage.setItem('wpg_quality_host', 'medium'))
         page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
-          if (typeof payload !== 'string' || !payload.includes('PLAYER_INPUT')) return
+          if (typeof payload !== 'string') return
+          if (!payload.includes('PLAYER_INPUT') && !payload.includes('ROOM_UPDATED')) return
           const message = JSON.parse(payload)
+          if (message.type === 'ROOM_UPDATED' && Array.isArray(message.data?.snapshot?.players)) {
+            roomPlayers = message.data.snapshot.players
+          }
           if (message.type === 'PLAYER_INPUT' && typeof message.data?.playerId === 'string') {
             inputCount++
             activePlayers.add(message.data.playerId)
           }
         }))
-      }, MEDIA_CAST.slice(0, playerCount))
+      }, cast)
       const { host } = party
       const botErrors: string[] = []
       host.on('pageerror', error => notes.push(error.message))
       await host.exposeFunction('reportMediaContextLoss', () => { notes.push('WebGL context loss') })
       let botTasks: Promise<void>[] = []
       try {
+        await expect.poll(() => roomPlayers.filter(player => player.connected).map(player => player.character),
+          { message: '主持人收到的選角順序必須符合錄影名單' }).toEqual(cast)
+        const playerIds = new Set(roomPlayers.map(player => player.id).filter(Boolean))
+        expect(playerIds.size, '每位錄影 Bot 必須有獨立玩家身分').toBe(playerCount)
         await host.addStyleTag({ content: '[data-testid=host-topbar]{visibility:hidden!important}' })
         await host.evaluate(() => {
           document.documentElement.dataset.mediaCapture = ''
@@ -206,7 +216,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
       renameSync(temp.mp4, files.mp4)
       renameSync(temp.webm, files.webm)
       writeRecord(files.proof, {
-        version: 2, gameId: id, complete: true, renderer, sourceRevision, capturedAt, playerCount,
+        version: 2, gameId: id, complete: true, renderer, sourceRevision, capturedAt, playerCount, cast,
         captureMethod: 'cdp-screencast', answerSeconds, requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, mp4, webm,
         notes, failureReason: null,
       })
@@ -218,7 +228,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
     } finally {
       if (failureReason) writeRecord(files.attempt, {
         version: 2, gameId: id, complete: false, operation: recordVideo ? 'video' : 'cover', coverComplete, renderer, sourceRevision, capturedAt,
-        playerCount, captureMethod: 'cdp-screencast', answerSeconds, requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, notes, failureReason,
+        playerCount, cast, captureMethod: 'cdp-screencast', answerSeconds, requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, notes, failureReason,
       })
       for (const path of Object.values(temp)) rmSync(path, { force: true })
     }
