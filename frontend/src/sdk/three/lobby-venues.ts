@@ -22,12 +22,12 @@ export const LOBBY_VENUES: readonly LobbyVenueInfo[] = [
   { id: 'beach_resort', name: '陽光海島', emoji: '🏖️', bg: 0x67c8f5, fog: 0x89d9fb, hdri: 'blaubeuren_church_square_1k.hdr' },
 ]
 
-export const LOBBY_PROP_META: Record<string, { label: string; emoji: string; color: number; glb?: string; height?: number }> = {
-  bomb: { label: '炸彈', emoji: '💣', color: 0xff4d4f, glb: 'game-assets/props/bomb.glb', height: 0.72 },
+export const LOBBY_PROP_META: Record<string, { label: string; emoji: string; color: number; glb: string; height: number }> = {
+  bomb: { label: '手榴彈', emoji: '💣', color: 0xff4d4f, glb: 'game-assets/weapons/stick_grenade.glb', height: 0.78 },
   shuriken: { label: '苦無', emoji: '🗡️', color: 0x38bdf8, glb: 'game-assets/weapons/kunai.glb', height: 0.85 },
-  hammer: { label: '步槍', emoji: '🔫', color: 0xfacc15, glb: 'game-assets/weapons/akmn.glb', height: 0.95 },
-  pie: { label: '爆裂木桶', emoji: '🛢️', color: 0xd97706, glb: 'game-assets/kaykit-dungeon/barrel_large.glb', height: 0.78 },
-  snowball: { label: '冰霜雪球', emoji: '❄️', color: 0xe0f2fe },
+  hammer: { label: '步槍', emoji: '🔫', color: 0xfacc15, glb: 'game-assets/weapons/akmn.glb', height: 1.05 },
+  pie: { label: '雕花戰鎚', emoji: '🔨', color: 0xd97706, glb: 'game-assets/weapons/ornate_war_hammer.glb', height: 1.1 },
+  snowball: { label: '軍刀', emoji: '⚔️', color: 0xe0f2fe, glb: 'game-assets/weapons/wooden_handle_saber.glb', height: 1.15 },
 }
 
 export function normalizeLobbyVenue(v?: string): LobbyVenueId {
@@ -378,22 +378,15 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
 
 export function createLobbyPropMesh(kind: string): THREE.Group {
   const g = new THREE.Group()
-  const meta = LOBBY_PROP_META[kind]
-  if (meta?.glb) {
-    loadGlbTemplate(meta.glb)
-      .then((tpl) => {
-        const fitted = fitStaticProp(tpl.clone(true), meta.height ?? 0.8)
-        // Center vertically so rotation looks clean while floating/flying
-        const box = new THREE.Box3().setFromObject(fitted)
-        const c = box.getCenter(new THREE.Vector3())
-        fitted.position.sub(c)
-        g.add(fitted)
-      })
-      .catch(() => {})
-  } else {
-    // Snowball with real snow PBR texture
-    const snowMat = makePbrMaterial('snow_014', 2, 2, { roughness: 0.55, metalness: 0.05 })
-    addMesh(g, new THREE.SphereGeometry(0.32, 20, 16), snowMat)
-  }
+  const meta = LOBBY_PROP_META[kind] ?? LOBBY_PROP_META.bomb
+  loadGlbTemplate(meta.glb)
+    .then((tpl) => {
+      const fitted = fitStaticProp(tpl.clone(true), meta.height)
+      const box = new THREE.Box3().setFromObject(fitted)
+      const c = box.getCenter(new THREE.Vector3())
+      fitted.position.sub(c)
+      g.add(fitted)
+    })
+    .catch(() => {})
   return g
 }

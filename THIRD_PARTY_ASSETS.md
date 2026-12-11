@@ -51,3 +51,8 @@
 
 - 兩者皆由擁有者提供，以 gltf-transform 4.5.0 減面、貼圖縮為 WebP 並以 meshopt 壓縮（原檔 SHA256 記錄於 `asset-registry.json`）。
 - **例外說明**：苦無為 CC BY-NC 4.0，與本文件「僅收錄 CC0／CC BY」的原則不符。擁有者於 2026-12-10 明確決定照用；**僅限非商業用途，若商業化必須替換**。
+
+## Lobby Realistic Weapons (Poly Haven CC0)
+- `frontend/public/game-assets/weapons/stick_grenade.glb` — Stick Grenade by Poly Haven (CC0, https://polyhaven.com/a/stick_grenade)
+- `frontend/public/game-assets/weapons/ornate_war_hammer.glb` — Ornate War Hammer by Poly Haven (CC0, https://polyhaven.com/a/ornate_war_hammer)
+- `frontend/public/game-assets/weapons/wooden_handle_saber.glb` — Wooden Handle Saber by Poly Haven (CC0, https://polyhaven.com/a/wooden_handle_saber)
