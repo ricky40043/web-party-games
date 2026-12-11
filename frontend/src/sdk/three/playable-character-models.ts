@@ -663,7 +663,7 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   },
   "drive-vrm-2829455611345264776": {
     "file": "drive-vrm-2829455611345264776.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-2829455611345264776.webp"
   },
   "drive-vrm-3207299144306890529": {
@@ -758,7 +758,7 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   },
   "drive-vrm-3901654770087219644": {
     "file": "drive-vrm-3901654770087219644.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-3901654770087219644.webp"
   },
   "drive-vrm-5151073746469944000": {
@@ -768,7 +768,7 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   },
   "drive-vrm-2351442366949295466": {
     "file": "drive-vrm-2351442366949295466.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-2351442366949295466.webp"
   },
   "drive-vrm-4592657800668539269": {
@@ -783,7 +783,7 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   },
   "drive-vrm-7125742087912228467": {
     "file": "drive-vrm-7125742087912228467.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-7125742087912228467.webp"
   },
   "drive-vrm-8991973257341501768": {
@@ -833,7 +833,7 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   },
   "drive-vrm-7535030957077201612": {
     "file": "drive-vrm-7535030957077201612.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-7535030957077201612.webp"
   },
   "drive-vrm-9021011962865843127": {
@@ -855,12 +855,12 @@ export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacte
   },
   "drive-vrm-2351442366949295466": {
     "file": "drive-vrm-2351442366949295466.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-2351442366949295466.webp"
   },
   "drive-vrm-2829455611345264776": {
     "file": "drive-vrm-2829455611345264776.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-2829455611345264776.webp"
   },
   "drive-vrm-3207299144306890529": {
@@ -885,7 +885,7 @@ export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacte
   },
   "drive-vrm-3901654770087219644": {
     "file": "drive-vrm-3901654770087219644.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-3901654770087219644.webp"
   },
   "drive-vrm-3967275601872646647": {
@@ -955,12 +955,12 @@ export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacte
   },
   "drive-vrm-7125742087912228467": {
     "file": "drive-vrm-7125742087912228467.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-7125742087912228467.webp"
   },
   "drive-vrm-7535030957077201612": {
     "file": "drive-vrm-7535030957077201612.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-7535030957077201612.webp"
   },
   "drive-vrm-7674795155506982054": {
