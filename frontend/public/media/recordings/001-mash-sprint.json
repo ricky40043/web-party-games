@@ -3,8 +3,8 @@
   "gameId": "001-mash-sprint",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T10:36:28.736Z",
+  "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098",
+  "capturedAt": "2026-12-11T16:39:52.669Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -17,15 +17,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.032889892578124,
-      "rawFrames": 603,
-      "uniqueFrames": 603,
-      "effectiveFps": 60.00265192238701,
+      "captureSeconds": 10.199724853515624,
+      "rawFrames": 612,
+      "uniqueFrames": 612,
+      "effectiveFps": 59.903576692012585,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 300,
-      "dynamicSeconds": 10.032889892578124,
+      "longestSourceGapMs": 33.332763671875,
+      "outputFrames": 305,
+      "dynamicSeconds": 10.199724853515624,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10,
-    "bytes": 2143651,
-    "sha256": "891e084a13ae3a584cda07a4ec3b73b327443b7b980eaf76b98a86e728806368"
+    "seconds": 10.166667,
+    "bytes": 2231110,
+    "sha256": "66cfa055806f78f88f1cabe9cbd4366488b7717f0e24dfe7d546c2eaa1e9c035"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10,
-    "bytes": 6330260,
-    "sha256": "f06f4964c53861047bd151948e772d25a0094d7dcd6f56e4caeaa120b4980020"
+    "seconds": 10.166,
+    "bytes": 6902934,
+    "sha256": "80536df39371f24216ecbd56662dcac6089f7ad24f60d7a96bdad4799aee42ab"
   },
   "notes": [],
   "failureReason": null

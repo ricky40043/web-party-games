@@ -3,8 +3,8 @@
   "gameId": "034-conductor",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T12:14:02.917Z",
+  "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098",
+  "capturedAt": "2026-12-11T17:04:10.759Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 98,
+  "inputCount": 100,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.33319677734375,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.00066433379139,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "captureSeconds": 12.316422119140626,
+      "rawFrames": 735,
+      "uniqueFrames": 735,
+      "effectiveFps": 59.59522927192549,
+      "duplicateRatio": 0.0027100271002710027,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 99.996826171875,
       "outputFrames": 369,
-      "dynamicSeconds": 12.33319677734375,
+      "dynamicSeconds": 12.316422119140626,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
       "stage": 1
     }
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1803530,
-    "sha256": "6f1e80dedb40aaa3b70c07c9d1313ae0a96bb0a90098655f8d21d35d8107b882"
+    "bytes": 2070101,
+    "sha256": "26c3bbfc6627f837b8f9ddf06b0d110a9f16aefe98cb56be84f9ec6805b140d2"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 5620134,
-    "sha256": "b428cf8cbda6ca0b3cbbaddc7274b410b3bbd7adee8ce7ff60169863934cfe88"
+    "bytes": 7394330,
+    "sha256": "06163115450f39320e3f4b17781a029a68ea661172d3b7f672de0cc884c8e974"
   },
   "notes": [],
   "failureReason": null

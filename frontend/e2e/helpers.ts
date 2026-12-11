@@ -40,6 +40,13 @@ export async function createParty(
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['accelerometer', 'gyroscope'] })
       contexts.push(ctx)
       const p = await ctx.newPage()
+      // These simulated phones start with touch controls already selected.
+      await p.addInitScript(() => {
+        const key = 'wpg.phonePreferences'
+        if (sessionStorage.getItem(key) === null) {
+          sessionStorage.setItem(key, JSON.stringify({ motion: false, vibration: false, confirmed: true }))
+        }
+      })
       await p.goto(`/join/${roomId}`)
       // First visit asks about phone motion / vibration; tests use touch controls.
       await p.getByRole('button', { name: '先用觸控' }).click({ timeout: 8_000 }).catch(() => {})
