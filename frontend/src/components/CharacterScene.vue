@@ -409,8 +409,13 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
     :q.action==='shoot'?'shoot'
     :q.action==='throw_kunai'||q.action==='throw_grenade'?'throw'
     :q.action==='pickup'?'pickup'
+    :q.action==='dance'?'dance'
     :'punch'
   ):''
+  // Re-trigger dance clip shuffle when player taps dance again while already dancing
+  if(q.action==='dance'&&q.actionUntil>now&&q.actionUntil!==a.lastActUntil&&c.currentAction==='dance'){
+    c.setAnimation('idle')
+  }
   const idleAnim=q.heldProp==='hammer'?'aim':'idle'
   // Portal exit: airborne pose while falling; the jump action's exit clip (landing) adds weight on touchdown.
   c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):actionAnim?actionAnim:isRunning?'run':idleAnim,isRunning?1.2:1)
@@ -435,7 +440,8 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   a.dust.scale.setScalar(.35+dustTime*1.3)
   for(const o of a.dust.children)if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=.65*(1-dustTime)
   a.ready.visible=!entering;a.ready.position.set(q.x,.035,q.z)
-  ;(a.ready.material as THREE.MeshBasicMaterial).color.setHex(p.connected?(p.ready?0x86efac:0xfbbf24):0x64748b)
+  const ringHex=q.hitUntil>now?0xff2a2a:q.action==='dance'&&q.actionUntil>now?0xe879f9:p.connected?(p.ready?0x86efac:0xfbbf24):0x64748b
+  ;(a.ready.material as THREE.MeshBasicMaterial).color.setHex(ringHex)
   if(q.actionUntil && q.actionUntil!==a.lastActUntil){
     a.lastActUntil=q.actionUntil
     a.localActStart=performance.now()

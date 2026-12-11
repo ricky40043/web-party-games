@@ -213,6 +213,10 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 		q.X, q.Z = clampLobby(q.X+x*LobbySpeed*dt), clampLobby(q.Z+z*LobbySpeed*dt)
 		q.Facing = math.Atan2(x, z)
 		q.MoveUntil = t + 140
+		if q.Action == "dance" {
+			q.Action = ""
+			q.ActionUntil = 0
+		}
 	case "highfive":
 		target, distance, _ := r.lobbyHighfive(p, t)
 		if target == nil {
@@ -250,6 +254,12 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 				target.Lobby.MoveUntil = t
 			}
 		}
+	case "dance":
+		if q.lastAction != 0 && t-q.lastAction < 400 {
+			return false
+		}
+		q.lastAction = t
+		q.Action, q.ActionUntil = "dance", t+5500
 	case "prop":
 		r.ensureLobbyProps(t)
 		if q.HeldProp == "" {

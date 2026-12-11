@@ -19,9 +19,21 @@ const thumbStyle = computed(() => ({
 }))
 
 const feedback = ref('')
+const hitAlert = ref(false)
+let hitAlertTimer: ReturnType<typeof setTimeout> | undefined
+let lastHitSeen = 0
 let feedbackTimer: ReturnType<typeof setTimeout> | undefined
 let replyTimer: ReturnType<typeof setTimeout> | undefined
 const pending = ref(false)
+watch(() => pose.value?.hitUntil, (until) => {
+  if (!until || until <= serverClock.now() || until === lastHitSeen) return
+  lastHitSeen = until
+  hitAlert.value = true
+  clearTimeout(hitAlertTimer)
+  hitAlertTimer = setTimeout(() => { hitAlert.value = false }, 650)
+  try { navigator.vibrate?.([80, 40, 110]) } catch { /* ignore unsupported */ }
+  feedbackFor('💥 哎呀！你被攻擊了！', 1400)
+})
 function feedbackFor(message: string, duration = 2200) {
   clearTimeout(feedbackTimer)
   feedback.value = message
@@ -59,8 +71,12 @@ let timer: ReturnType<typeof setInterval> | undefined
 let held: { pointer: number; target: HTMLElement } | undefined
 const keys = new Set<string>()
 const arrowKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
-function send(action: 'move' | 'skip' | 'wave' | 'highfive' | 'prop', data: Record<string, number> = {}) {
+function send(action: 'move' | 'skip' | 'wave' | 'highfive' | 'prop' | 'dance', data: Record<string, number> = {}) {
   return room.status === 'lobby' && socket.isConnected && socket.send('LOBBY_INPUT', { action, ...data })
+}
+function dance() {
+  if (!enabled.value) return
+  if (send('dance')) feedbackFor('💃 隨機切換舞步中！再按一次換下一個舞步', 1800)
 }
 const heldPropMeta = computed(() => {
   const k = pose.value?.heldProp
@@ -152,6 +168,7 @@ onBeforeUnmount(() => {
   clearInterval(timer)
   clearTimeout(feedbackTimer)
   clearTimeout(replyTimer)
+  clearTimeout(hitAlertTimer)
   stop()
   window.removeEventListener('blur', stop)
   document.removeEventListener('visibilitychange', visibility)
@@ -159,7 +176,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="card flex flex-col gap-3 p-3" data-testid="lobby-controls">
+  <Teleport to="body">
+    <div v-if="hitAlert" class="hit-vignette pointer-events-none fixed inset-0 z-50" aria-hidden="true" data-testid="lobby-hit-border" />
+  </Teleport>
+  <section class="card flex flex-col gap-3 p-3" :class="{ 'hit-shake': hitAlert }" data-testid="lobby-controls">
     <div v-if="entering" class="flex items-center justify-between gap-2 rounded-lg bg-black/35 px-3 py-1 text-sm" data-testid="lobby-entering">
       <span role="status">傳送門入場中…</span>
       <button type="button" class="btn-ghost min-h-11 px-3 py-1 text-sm" data-testid="lobby-skip" @click="send('skip')">跳過</button>
@@ -177,8 +197,11 @@ onBeforeUnmount(() => {
         <button type="button" class="btn-primary min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-prop" :disabled="!enabled" @click="useProp">
           {{ heldPropMeta ? `${heldPropMeta.emoji} ${heldPropMeta.verb}${heldPropMeta.label}${heldAmmo > 1 ? ` (${heldAmmo})` : ''}` : nearbyProp ? `${nearbyProp.emoji} 撿${nearbyProp.label}` : '🎁 撿武器' }}
         </button>
-        <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-highfive" :disabled="!enabled || pending" @click="highfive">🙌 擊掌</button>
-        <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-wave" :disabled="!enabled" @click="send('wave')">👋 揮手</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-2.5 py-2 text-sm" data-testid="lobby-dance" :disabled="!enabled" @click="dance">💃 跳舞</button>
+          <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-2.5 py-2 text-sm" data-testid="lobby-highfive" :disabled="!enabled || pending" @click="highfive">🙌 擊掌</button>
+        </div>
+        <button type="button" class="btn-ghost min-h-10 whitespace-nowrap px-4 py-1.5 text-sm" data-testid="lobby-wave" :disabled="!enabled" @click="send('wave')">👋 揮手</button>
       </div>
     </div>
     <p class="min-h-5 text-center text-xs" :class="feedback ? 'font-bold text-amber-200' : 'text-white/75'"
@@ -215,5 +238,25 @@ onBeforeUnmount(() => {
 .joystick-active .joystick-thumb { transition: none; background: radial-gradient(circle at 36% 30%, #fff0a9, #ffc453 65%, #b26b16); }
 .joystick[aria-disabled='true'] { opacity: .55; }
 .joystick:focus-visible { outline: 2px solid #fbd25c; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .joystick-thumb { transition: none; } }
+.hit-vignette {
+  border: 6px solid rgba(239, 68, 68, 0.95);
+  box-shadow: inset 0 0 44px 14px rgba(220, 38, 38, 0.85);
+  animation: hit-flash 0.65s ease-out forwards;
+}
+.hit-shake {
+  animation: hit-shake 0.36s cubic-bezier(.36, .07, .19, .97) both;
+}
+@keyframes hit-flash {
+  0% { opacity: 1; }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes hit-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-7px, 2px, 0); }
+  40% { transform: translate3d(7px, -2px, 0); }
+  60% { transform: translate3d(-5px, 2px, 0); }
+  80% { transform: translate3d(4px, -1px, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .joystick-thumb { transition: none; } .hit-shake { animation: none; } }
 </style>
