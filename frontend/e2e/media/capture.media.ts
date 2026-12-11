@@ -70,7 +70,8 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
     const playerCount = process.env.PLAYERS ? players : number === 76 ? 8 : players
     try {
       if (!existsSync(join(here, '../bots', id + '.ts'))) throw new Error(`缺少手機 Bot（${id}.ts）`)
-      const party = await createParty(browser, playerCount, { width, height }, page => {
+      const party = await createParty(browser, playerCount, { width, height }, async page => {
+        await page.addInitScript(() => localStorage.setItem('wpg_quality_host', 'medium'))
         page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
           if (typeof payload !== 'string' || !payload.includes('PLAYER_INPUT')) return
           const message = JSON.parse(payload)
@@ -115,8 +116,10 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
           await host.evaluate(take => { document.documentElement.dataset.previewTake = String(take) }, take)
           await host.bringToFront()
           await host.getByTestId('begin-round').click()
-          await expect(host.getByTestId('pause')).toBeAttached({ timeout: 15_000 })
-          await expect(host.locator(webglSelector).first()).toBeVisible()
+          // The pause button now lives inside a closed settings menu; wait for the
+          // actual game canvas instead of a control that is not mounted by default.
+          await expect(host.locator(webglSelector).first()).toBeVisible({ timeout: 30_000 })
+          await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 15_000 })
           renderer = await confirmHardware(host, webglSelector)
           botTasks = party.players.map((page, index) => bot(page, index, host)
             .catch(error => { if (!page.isClosed()) botErrors.push(`Bot ${index + 1}：${String(error)}`) }))
