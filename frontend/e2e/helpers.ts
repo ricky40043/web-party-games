@@ -41,6 +41,8 @@ export async function createParty(
       contexts.push(ctx)
       const p = await ctx.newPage()
       await p.goto(`/join/${roomId}`)
+      const setup = p.getByTestId('phone-controller-setup')
+      if (await setup.isVisible()) await setup.getByRole('button', { name: '先用觸控' }).click()
       const id = characterIds?.[i]
       if (id) {
         await p.getByTestId('join-character-search').fill(id)
