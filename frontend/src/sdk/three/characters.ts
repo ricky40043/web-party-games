@@ -453,6 +453,13 @@ export class PartyCharacter {
     this.rightArmPivot.updateWorldMatrix(true, false)
     return out.set(0, -0.55, 0.05).applyMatrix4(this.rightArmPivot.matrixWorld)
   }
+  /** World quaternion of the right hand bone so weapons rotate identically with real mocap swings. */
+  handWorldQuaternion(out: THREE.Quaternion): THREE.Quaternion {
+    if (this.model && this.handBone === undefined) this.handBone = detectBoneMap(this.model.root).rightHand ?? null
+    if (this.model && this.handBone) return this.handBone.getWorldQuaternion(out)
+    this.rightArmPivot.updateWorldMatrix(true, false)
+    return this.rightArmPivot.getWorldQuaternion(out)
+  }
   /** World rotation of the body (its +Z is the direction the character faces). */
   bodyWorldQuaternion(out: THREE.Quaternion): THREE.Quaternion {
     return this.bodyPivot.getWorldQuaternion(out)

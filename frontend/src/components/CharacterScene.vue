@@ -371,6 +371,10 @@ function syncActor(p:RosterPlayer,i:number){
 function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);if(a.portal)dispose(a.portal);if(a.heldMesh)dispose(a.heldMesh);dispose(a.dust);dispose(a.ready);actors.delete(id)}
 const vortexViewDirection=new THREE.Vector3()
 const handPosVec=new THREE.Vector3()
+const handQuat=new THREE.Quaternion()
+const gripOffsetQuat=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2, 0, 0))
+const kunaiGripQuat=new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.95, 0, 0))
+const meleeHandleOffset=new THREE.Vector3()
 function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const c=a.character
   const entering=!reduce.value&&q.entryEnd>now&&q.entryEnd>q.entryAt
@@ -405,7 +409,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const greetHeld=greeting||(a.greetUntil??0)>now
   const actionAnim=q.actionUntil>now?(
     q.action==='slash'?'sword'
-    :q.action==='slam'?'chop'
+    :q.action==='slam'?'slam'
     :q.action==='shoot'?'shoot'
     :q.action==='throw_kunai'||q.action==='throw_grenade'?'throw'
     :q.action==='pickup'?'pickup'
@@ -464,55 +468,40 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
     a.heldMesh.visible=!entering
     c.root.updateWorldMatrix(true,true)
     c.handWorld(handPosVec)
+    c.handWorldQuaternion(handQuat)
     if(a.heldKind==='hammer'){
       // AKMN Rifle: anchored to right hand, pointing forward along q.facing with recoil
       const recoil=a.localActKind==='shoot'&&actElapsed<240?Math.sin((1-actElapsed/240)*Math.PI):0
       a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(q.facing)*(0.22-recoil*0.20), 0.06+recoil*0.06, Math.cos(q.facing)*(0.22-recoil*0.20)))
       a.heldMesh.rotation.set(-recoil*0.28,q.facing,0)
     }else if(a.heldKind==='snowball'){
-      // Saber: back-sheathed upside-down when idle/running; attached to right hand & sweeping forward when slashing
-      a.heldMesh.rotation.order='YXZ'
+      // Saber: back-sheathed upside-down when idle/running; locked to rightHand bone quaternion during real mocap 'sword' slash!
       if(a.localActKind==='slash'&&actElapsed<480){
-        const slashT=actElapsed/480
-        const sweepAngle=-1.25+slashT*2.5
-        const ang=q.facing+sweepAngle
-        a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(ang)*0.55, 0.05, Math.cos(ang)*0.55))
-        a.heldMesh.rotation.set(Math.PI/2, ang, 0)
+        a.heldMesh.quaternion.copy(handQuat).multiply(gripOffsetQuat)
+        meleeHandleOffset.set(0, 0.48, 0).applyQuaternion(a.heldMesh.quaternion)
+        a.heldMesh.position.copy(handPosVec).add(meleeHandleOffset)
       }else{
+        a.heldMesh.rotation.order='YXZ'
         const backDist=-0.28
-        a.heldMesh.position.set(
-          q.x+Math.sin(q.facing)*backDist,
-          1.26,
-          q.z+Math.cos(q.facing)*backDist,
-        )
+        a.heldMesh.position.set(q.x+Math.sin(q.facing)*backDist, 1.26, q.z+Math.cos(q.facing)*backDist)
         a.heldMesh.rotation.set(0.15, q.facing, Math.PI + 0.68)
       }
     }else if(a.heldKind==='pie'){
-      // War Hammer: back-sheathed diagonally like the saber when idle/moving; drawn into right hand & slammed forward-down during slam
-      a.heldMesh.rotation.order='YXZ'
-      const slamming=a.localActKind==='slam'&&actElapsed<480
-      if(slamming){
-        const slamT=actElapsed/480
-        // High wind-up (-1.15 rad) then heavy downward smash (+1.65 rad) right in front of the right hand
-        const pitch=slamT<0.32?(-1.15*(slamT/0.32)):(-1.15+2.8*((slamT-0.32)/0.68))
-        const fwd=slamT<0.32?0.20:0.20+0.55*((slamT-0.32)/0.68)
-        const lift=slamT<0.32?0.48:0.48-0.75*((slamT-0.32)/0.68)
-        a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(q.facing)*fwd, lift, Math.cos(q.facing)*fwd))
-        a.heldMesh.rotation.set(pitch,q.facing,0)
+      // Heavy Sledgehammer: back-sheathed when idle/moving; locked to rightHand bone quaternion during real mocap 'sword-heavy' slam!
+      if(a.localActKind==='slam'&&actElapsed<480){
+        a.heldMesh.quaternion.copy(handQuat).multiply(gripOffsetQuat)
+        meleeHandleOffset.set(0, 0.52, 0).applyQuaternion(a.heldMesh.quaternion)
+        a.heldMesh.position.copy(handPosVec).add(meleeHandleOffset)
       }else{
+        a.heldMesh.rotation.order='YXZ'
         const backDist=-0.28
-        a.heldMesh.position.set(
-          q.x+Math.sin(q.facing)*backDist,
-          1.26,
-          q.z+Math.cos(q.facing)*backDist,
-        )
+        a.heldMesh.position.set(q.x+Math.sin(q.facing)*backDist, 1.26, q.z+Math.cos(q.facing)*backDist)
         a.heldMesh.rotation.set(0.15, q.facing, Math.PI + 0.68)
       }
     }else{
-      // Kunai & Stick Grenade: glued directly to the real right-hand bone so they swing naturally with the arm!
-      a.heldMesh.rotation.order='YXZ'
+      // Kunai & Stick Grenade: locked directly to rightHand bone position + rotation so they swing 100% with the hand!
       a.heldMesh.position.copy(handPosVec)
-      a.heldMesh.rotation.set(a.heldKind==='shuriken'?-0.95:0.25, q.facing, 0)
+      a.heldMesh.quaternion.copy(handQuat).multiply(a.heldKind==='shuriken'?kunaiGripQuat:gripOffsetQuat)
     }
   }
 }
