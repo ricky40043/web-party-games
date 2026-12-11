@@ -212,7 +212,8 @@ onMounted(() => {
     const spot = spotMap.get(idx + 1)
     if (spot && idx < 3) {
       ch.root.position.copy(spot)
-      ch.setAnimation('victory', idx === 0 ? 1.25 : 1.05)
+      // Overall champion strikes the superhero pose (owner's pick #46); 2nd and 3rd celebrate.
+      ch.setAnimation(idx === 0 ? 'superhero' : 'victory', idx === 0 ? 1 : 1.05)
       ch.setLabelVisible(true)
     } else {
       const side = idx % 2 === 0 ? 1 : -1

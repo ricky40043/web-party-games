@@ -29,14 +29,14 @@
    ],
    "wave": {
     "clips": [
-     "wave"
+     "wave-big"
     ],
     "byBody": {
      "female": [
-      "wave-cute"
+      "wave-hello"
      ],
      "male": [
-      "wave"
+      "wave-big"
      ]
     }
    }
@@ -44,36 +44,29 @@
   "awards": {
    "victory": {
     "clips": [
-     "cheer-fist",
-     "cheer-jump",
-     "cheer",
-     "victory-mocap"
+     "cheer-open",
+     "jump-joy"
     ],
     "byBody": {
      "female": [
-      "cheer-jump",
-      "cheer",
-      "happy-idle"
+      "jump-joy"
      ],
      "male": [
-      "cheer-fist",
-      "flex",
-      "victory-mocap",
       "cheer-open"
      ]
     }
    },
    "wave": {
     "clips": [
-     "wave"
+     "wave-big"
     ],
     "mode": "repeat",
     "byBody": {
      "female": [
-      "wave-cute"
+      "wave-hello"
      ],
      "male": [
-      "wave"
+      "wave-big"
      ]
     }
    },
@@ -1466,6 +1459,11 @@
   },
   {
    "gameId": "197-tank-crossfire",
+   "profile": "shoot",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "199-panel-archery",
    "profile": "shoot",
    "status": "INTEGRATED"
   },

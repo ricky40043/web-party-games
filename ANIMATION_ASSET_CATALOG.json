@@ -1,13 +1,13 @@
 {
  "generatedBy": "scripts/animations/write-docs.mjs",
  "summary": {
-  "total": 209,
-  "motionCapture": 128,
+  "total": 218,
+  "motionCapture": 137,
   "handKeyed": 81,
   "byLicense": {
    "CC0-1.0": 81,
    "CC-BY-3.0": 68,
-   "CMU-free": 30,
+   "CMU-free": 39,
    "CC-BY-4.0": 30
   }
  },
@@ -78,7 +78,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -266,7 +266,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -416,7 +416,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -453,7 +453,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -527,7 +527,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -566,7 +566,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -680,7 +680,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -716,7 +716,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -790,7 +790,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 2,
+   "usedByGames": 3,
    "notes": ""
   },
   {
@@ -939,7 +939,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 2,
+   "usedByGames": 3,
    "notes": ""
   },
   {
@@ -975,7 +975,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 2,
+   "usedByGames": 3,
    "notes": ""
   },
   {
@@ -1607,7 +1607,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -1680,7 +1680,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -1717,7 +1717,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -2462,7 +2462,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -2938,7 +2938,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -3088,7 +3088,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -3126,7 +3126,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -3688,7 +3688,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -4099,7 +4099,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -4136,7 +4136,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -4173,7 +4173,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": "身體、頭與左手為 Female1_A01_Stand 1.0–3.2 秒的真人站姿動捕；右手舉高揮動為本專案原創關鍵影格（免費動捕集沒有乾淨的單手招手；舊版取自 Victory2 0.8–2.4 秒，身體側轉下蹲、不像招手，已替換）"
   },
   {
@@ -4210,7 +4210,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": "RandomStuff 錄製中 1.0–3.3 秒的雙手高舉片段"
   },
   {
@@ -4588,7 +4588,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -4663,7 +4663,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -6592,6 +6592,339 @@
    "notes": ""
   },
   {
+   "animationId": "jump-joy",
+   "name": "原地跳上跳下（女勝利，#10）",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 7.7,
+   "fps": 30,
+   "frames": 232,
+   "locomotionSpeedHipHeightsPerSec": 0.0282,
+   "events": {},
+   "sourceFile": "cmu/49_02.bvh",
+   "sourceTake": "49_02.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "cf201c93b7cf1337c8a41d74c96d2062a51b621a9b1e272961e1fe4dd6590924",
+   "convertedSha256": "d9b4b3ed2eee3695ec98222de0372256e8afc453cab3be237b2eb14741fe70fb",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "wave-hello",
+   "name": "揮手打招呼（女，#24）",
+   "category": "emote",
+   "pack": "social",
+   "loop": false,
+   "duration": 2.167,
+   "fps": 30,
+   "frames": 66,
+   "locomotionSpeedHipHeightsPerSec": 0.0872,
+   "events": {},
+   "sourceFile": "cmu/141_16.bvh",
+   "sourceTake": "141_16.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "d428d2c4fa8873d077537567ad32c95b9687a479a10522d314b203fddea37daf",
+   "convertedSha256": "deb47974ead3d445f4c98aa1d1128d27e3f1c3b3d3251c0070055d9a8cc9502c",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "wave-big",
+   "name": "大揮手（男，#25）",
+   "category": "emote",
+   "pack": "social",
+   "loop": false,
+   "duration": 5.167,
+   "fps": 30,
+   "frames": 156,
+   "locomotionSpeedHipHeightsPerSec": 0.0017,
+   "events": {},
+   "sourceFile": "cmu/143_25.bvh",
+   "sourceTake": "143_25.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "4e2e283ff5fc9029ed11d8d7e7047688a92337500e2fdb129f850be7f4bcf736",
+   "convertedSha256": "a4a3d1c3fe76b6c5c85d9cb0e68b173d6b4800b74320371e3139590314b4952b",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "laugh-point",
+   "name": "捧腹大笑（笑零分的人，#34）",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 8,
+   "fps": 30,
+   "frames": 241,
+   "locomotionSpeedHipHeightsPerSec": 0.0391,
+   "events": {},
+   "sourceFile": "cmu/14_17.bvh",
+   "sourceTake": "14_17.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "839a7665388226bfc84f3a19f684cecb8800ca86089cc892a467dfed46971d77",
+   "convertedSha256": "bb8cb5d7e37fcb568e23d77e3c9ed30a4c1293addfb69e4ff8bf56a439b14ab5",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "dance-twist",
+   "name": "扭扭舞（#35）",
+   "category": "dance",
+   "pack": "social",
+   "loop": true,
+   "duration": 4.367,
+   "fps": 30,
+   "frames": 132,
+   "locomotionSpeedHipHeightsPerSec": 0.1545,
+   "events": {},
+   "sourceFile": "cmu/141_12.bvh",
+   "sourceTake": "141_12.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "c584d1db3847d1c8c538b8f68e40ade76036c561d766865474aba48e7001337d",
+   "convertedSha256": "451d6ad93e94a755070953a6ba8f59d6a330d16ddcbbe3480805c99dcc5aebdc",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended",
+    "grounded (hips shifted -0.058 hip heights)"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "dance-chicken",
+   "name": "小雞舞（#36）",
+   "category": "dance",
+   "pack": "social",
+   "loop": true,
+   "duration": 6.167,
+   "fps": 30,
+   "frames": 186,
+   "locomotionSpeedHipHeightsPerSec": 0.0227,
+   "events": {},
+   "sourceFile": "cmu/143_34.bvh",
+   "sourceTake": "143_34.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "d9b61efc78f7acdddd0267a6c5e50b20ab03c69a1b2f48f4be6fef95dda662cc",
+   "convertedSha256": "b68426d3fda8d3d74c974600b51b86daf57e389ccf8a1e82b6f9932435bcc439",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "dance-macarena",
+   "name": "瑪卡蓮娜舞（#37）",
+   "category": "dance",
+   "pack": "social",
+   "loop": true,
+   "duration": 9.7,
+   "fps": 30,
+   "frames": 292,
+   "locomotionSpeedHipHeightsPerSec": 0.0178,
+   "events": {},
+   "sourceFile": "cmu/143_35.bvh",
+   "sourceTake": "143_35.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "eff9576d050c59a1adbfe09319bd6ff3b1f747542ea269d94675ba0d9baa8a83",
+   "convertedSha256": "1d527b759766d693769cb4ae96c2c4305220355bbaaa1bf06203bf4281db5b42",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "dance-groove",
+   "name": "律動舞（#43）",
+   "category": "dance",
+   "pack": "social",
+   "loop": true,
+   "duration": 7.367,
+   "fps": 30,
+   "frames": 222,
+   "locomotionSpeedHipHeightsPerSec": 0.0469,
+   "events": {},
+   "sourceFile": "cmu/111_05.bvh",
+   "sourceTake": "111_05.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "8dec4d7ab3949cf332592a46e6419e13dbc714e839585c57ddb5dce2e2d7a091",
+   "convertedSha256": "1e729c459e054688cf67386646119d85e03715e425c7ebbf8003db49d6768895",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
+   "animationId": "superhero",
+   "name": "超級英雄姿勢（總冠軍，#46）",
+   "category": "emote",
+   "pack": "social",
+   "loop": true,
+   "duration": 8,
+   "fps": 30,
+   "frames": 241,
+   "locomotionSpeedHipHeightsPerSec": 0.1545,
+   "events": {},
+   "sourceFile": "cmu/55_22.bvh",
+   "sourceTake": "55_22.bvh",
+   "sourceUrl": "https://mocap.cs.cmu.edu/",
+   "author": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
+   "license": "CMU-free",
+   "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
+   "sourceSha256": "2786f7ed961229d66de364aca5dc0ac61321b52c4d52699cf4ecaee448259b01",
+   "convertedSha256": "3e83b65b8cfeeb300c4430a457460a7ff046204bd18ed88e4a49b28da8c1f09e",
+   "motionCapture": true,
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended",
+    "grounded (hips shifted 0.048 hip heights)"
+   ],
+   "supportedSkeletons": [
+    "VRM 0.x / 1.0 (VRoid J_Bip)",
+    "Mixamo-style",
+    "Unreal/Quaternius",
+    "Rigify-lite (project)",
+    "MMD/CATS-named VRM",
+    "BVH (ACCAD, 100STYLE)"
+   ],
+   "usedByGames": 0,
+   "notes": ""
+  },
+  {
    "animationId": "wave-cute",
    "name": "可愛揮手（女）",
    "category": "emote",
@@ -6736,7 +7069,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -6810,7 +7143,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -6847,7 +7180,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -6884,7 +7217,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {
@@ -7217,7 +7550,7 @@
     "MMD/CATS-named VRM",
     "BVH (ACCAD, 100STYLE)"
    ],
-   "usedByGames": 244,
+   "usedByGames": 245,
    "notes": ""
   },
   {

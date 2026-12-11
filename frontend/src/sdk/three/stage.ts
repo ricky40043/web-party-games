@@ -248,9 +248,38 @@ export class PodiumRig {
         ch.setAnimation('lose', 1)
       }
     })
+    this.laughAtZero(ranks, chars)
     particles?.spawnConfetti(this.origin.x, this.origin.y + 5.2, this.origin.z, 110)
     particles?.spawnSparks(this.origin.x - 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0xfacc15, 28)
     particles?.spawnSparks(this.origin.x + 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0x38bdf8, 28)
+  }
+
+  /**
+   * When someone finished on 0 points (and not everyone did), the other players turn towards the nearest
+   * zero-score player and laugh (owner's pick #34); the zero-score players play the losing motion.
+   * The winner keeps celebrating unless nobody else is there to laugh.
+   */
+  private laughAtZero(ranks: RankItem[], chars: Map<string, PartyCharacter>) {
+    const zero = ranks.filter(r => r.score === 0)
+    if (!zero.length || zero.length === ranks.length) return
+    for (const r of zero) chars.get(r.id)?.setAnimation('lose', 1)
+    let laughers = ranks.slice(1).filter(r => r.score !== 0)
+    if (!laughers.length) laughers = ranks.slice(0, 1)
+    const p = new THREE.Vector3(), q = new THREE.Vector3()
+    for (const r of laughers) {
+      const ch = chars.get(r.id)
+      if (!ch) continue
+      ch.root.getWorldPosition(p)
+      let best: THREE.Vector3 | null = null, bestD = Infinity
+      for (const z of zero) {
+        const zc = chars.get(z.id); if (!zc) continue
+        zc.root.getWorldPosition(q); const d = p.distanceToSquared(q)
+        if (d < bestD) { bestD = d; best = q.clone() }
+      }
+      if (!best) continue
+      ch.setFacing(Math.atan2(best.x - p.x, best.z - p.z))
+      ch.setAnimation('laugh', 1)
+    }
   }
 
   updateCamera(camera: THREE.PerspectiveCamera, dt: number, elapsed: number, particles?: ParticleSystem) {

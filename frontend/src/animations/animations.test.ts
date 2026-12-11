@@ -159,21 +159,23 @@ describe('semantic actions and game profiles', () => {
   it('women and men dance differently, idles stand upright, and every selectable character has a body type', async () => {
     const { bodyTypeOf } = await import('./body-type')
     const dance = resolveAction('dance', profileFor(null))
-    const f = dance.byBody!.female!, m = dance.byBody!.male!
-    expect(f.length).toBeGreaterThan(1); expect(m.length).toBeGreaterThan(1)
-    expect(f.some(c => m.includes(c))).toBe(false)
-    for (const c of [...f, ...m, ...dance.clips]) expect(clipMeta(c), c).toBeTruthy()
-    expect(f).toContain(pickClip(dance, 7, 'female')); expect(m).toContain(pickClip(dance, 7, 'male'))
+    // Owner's picks from the candidate reel (#35–37, #43), shared by everyone and shuffled.
+    expect(dance.clips).toEqual(['dance-twist', 'dance-chicken', 'dance-macarena', 'dance-groove']); expect(dance.shuffle).toBe(true)
+    for (const c of dance.clips) expect(clipMeta(c), c).toBeTruthy()
+    const win = resolveAction('victory', profileFor(null))
+    expect(pickClip(win, 7, 'female')).toBe('jump-joy'); expect(pickClip(win, 7, 'male')).toBe('cheer-open')
+    expect(resolveAction('laugh', profileFor(null)).clips).toEqual(['laugh-point'])
+    expect(resolveAction('superhero', profileFor('awards')).clips).toEqual(['superhero'])
     for (const id of [null, 'awards', '008-observation-test']) expect(resolveAction('idle', profileFor(id)).clips).not.toContain('idle')
     expect(bodyTypeOf('vroid-vivi')).toBe('female'); expect(bodyTypeOf('drive-teal')).toBe('male'); expect(bodyTypeOf('broadside-100')).toBe('neutral')
   })
   it('greeting is a single full wave in the lobby, different for women and men, and repeats at the award stage', () => {
-    expect(resolveAction('wave', profileFor(null))).toMatchObject({ clips: ['wave'], mode: 'once' })
-    expect(pickClip(resolveAction('wave', profileFor(null)), 3, 'female')).toBe('wave-cute')
-    expect(pickClip(resolveAction('wave', profileFor(null)), 3, 'male')).toBe('wave')
+    expect(resolveAction('wave', profileFor(null))).toMatchObject({ clips: ['wave-big'], mode: 'once' })
+    expect(pickClip(resolveAction('wave', profileFor(null)), 3, 'female')).toBe('wave-hello')
+    expect(pickClip(resolveAction('wave', profileFor(null)), 3, 'male')).toBe('wave-big')
     expect(pickClip(resolveAction('highfive', profileFor(null)), 0)).toBe('high-five')
-    expect(resolveAction('wave', profileFor('awards'))).toMatchObject({ clips: ['wave'], mode: 'repeat' })
-    const meta = clipMeta('wave')!
+    expect(resolveAction('wave', profileFor('awards'))).toMatchObject({ clips: ['wave-big'], mode: 'repeat' })
+    const meta = clipMeta('wave-hello')!
     expect(meta.duration).toBeGreaterThan(1.5) // raise, several swings, lower
   })
   it('every humanoid game has a profile and representative games get genre motion', () => {
@@ -190,8 +192,9 @@ describe('semantic actions and game profiles', () => {
   })
   it('crowd variety: different seeds pick different victory clips, same seed is stable', () => {
     const spec = resolveAction('victory', profileFor(null))
+    // The owner picked one winning motion per body type (#1 men, #10 women); neutral characters alternate between both.
     const picks = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(s => pickClip(spec, s)))
-    expect(picks.size).toBeGreaterThan(2)
+    expect(picks.size).toBe(2)
     expect(pickClip(spec, 5)).toBe(pickClip(spec, 5))
   })
 })
