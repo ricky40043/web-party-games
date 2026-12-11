@@ -16,7 +16,13 @@ export const LANES = 4
 export const ARROWS = ['↑', '↓', '←', '→']
 export const CHORD_CHANCE = 0.14
 
-export const WINDOW = { perfect: 60, great: 120, good: 200 } as const
+export interface HitWindow {
+  readonly perfect: number
+  readonly great: number
+  readonly good: number
+}
+
+export const WINDOW: HitWindow = { perfect: 60, great: 120, good: 200 } as const
 export const POINTS = { perfect: 300, great: 200, good: 100, miss: 0 } as const
 export const COMBO_BONUS_AT = 10
 export const COMBO_BONUS = 0.1
@@ -51,11 +57,11 @@ const RHYTHMS: number[][] = [
   [0, 1, 2],
 ]
 
-export function judgeOffset(offsetMs: number): Judgment {
+export function judgeOffset(offsetMs: number, window: HitWindow = WINDOW): Judgment {
   const d = Math.abs(offsetMs)
-  if (d <= WINDOW.perfect) return 'perfect'
-  if (d <= WINDOW.great) return 'great'
-  if (d <= WINDOW.good) return 'good'
+  if (d <= window.perfect) return 'perfect'
+  if (d <= window.great) return 'great'
+  if (d <= window.good) return 'good'
   return 'miss'
 }
 
@@ -163,6 +169,7 @@ export class DanceCopyLogic {
     ids: string[],
     readonly chart: Note[],
     readonly comboAt = COMBO_BONUS_AT,
+    readonly window: HitWindow = WINDOW,
   ) {
     ids.forEach((id) =>
       this.players.set(id, {
@@ -186,10 +193,10 @@ export class DanceCopyLogic {
     if (!p || !Number.isInteger(lane) || lane < 0 || lane >= LANES || !Number.isFinite(atMs)) return { kind: 'ignored' }
     let best: Note | null = null
     for (const n of this.chart) {
-      if (n.t - atMs > WINDOW.good) break
+      if (n.t - atMs > this.window.good) break
       if (!n.lanes.includes(lane) || p.judged.has(n.id)) continue
       if (p.partial.get(n.id)?.lanes.has(lane)) continue
-      if (Math.abs(n.t - atMs) > WINDOW.good) continue
+      if (Math.abs(n.t - atMs) > this.window.good) continue
       if (!best || Math.abs(n.t - atMs) < Math.abs(best.t - atMs)) best = n
     }
     if (!best) {
@@ -210,21 +217,48 @@ export class DanceCopyLogic {
       p.partial.delete(best.id)
       worst = part.worst
     }
-    const judgment = judgeOffset(worst)
+    const judgment = judgeOffset(worst, this.window)
     const points = pointsFor(judgment, p.combo, this.comboAt)
     this.record(p, best.id, judgment, points, atMs)
     return { kind: 'judged', judgment, points, noteId: best.id, lanes: best.lanes }
+  }
+
+  /** 診斷空拍原因，讓手機控制器能明確提示「按錯方向 / 太早了 / 太晚了 / 空拍」 */
+  diagnoseEmpty(id: string, lane: number, atMs: number): 'wrong-lane' | 'early' | 'late' | 'empty' {
+    const p = this.players.get(id)
+    if (!p) return 'empty'
+    // 1. 先檢查當下判定視窗內是否有「別的方向」的未判定音符
+    for (const n of this.chart) {
+      if (n.t - atMs > this.window.good) break
+      if (p.judged.has(n.id)) continue
+      if (Math.abs(n.t - atMs) <= this.window.good && !n.lanes.includes(lane)) {
+        return 'wrong-lane'
+      }
+    }
+    // 2. 再檢查同軌道附近（good ~ good + 320ms）是否有音符，判斷太早或太晚
+    let nearestDiff: number | null = null
+    const maxHint = this.window.good + 320
+    for (const n of this.chart) {
+      if (n.t - atMs > maxHint) break
+      if (!n.lanes.includes(lane) || p.judged.has(n.id)) continue
+      const diff = atMs - n.t // 負 = 太早，正 = 太晚
+      if (Math.abs(diff) <= maxHint && (nearestDiff === null || Math.abs(diff) < Math.abs(nearestDiff))) {
+        nearestDiff = diff
+      }
+    }
+    if (nearestDiff !== null) return nearestDiff < 0 ? 'early' : 'late'
+    return 'empty'
   }
 
   /** 過了判定範圍還沒完成的音符（含只按一半的雙押）記為 Miss */
   sweep(songMs: number): string[] {
     const missed = new Set<string>()
     for (const n of this.chart) {
-      if (n.t + WINDOW.good >= songMs) break
+      if (n.t + this.window.good >= songMs) break
       this.players.forEach((p, id) => {
         if (p.judged.has(n.id)) return
         p.partial.delete(n.id)
-        this.record(p, n.id, 'miss', 0, n.t + WINDOW.good)
+        this.record(p, n.id, 'miss', 0, n.t + this.window.good)
         missed.add(id)
       })
     }

@@ -44,13 +44,27 @@ const HW_BOTTOM = 682
 const TARGET_Y = 126
 const PX_PER_MS = 0.36 // 箭頭往上捲的速度
 
+// 真實手機連線與派對體感用的寬鬆判定視窗（保留 logic.ts 預設 60/120/200 供單元測試）
+const PARTY_WINDOW = { perfect: 95, great: 190, good: 320 } as const
+
 interface DanceMoveState {
   until: number
-  anim: three.CharacterAnim
+  anim: Parameters<three.PartyCharacter['setAnimation']>[0]
+  speed: number
   facing: number
   tiltZ: number
   offsetX: number
+  offsetY: number
   isError: boolean
+}
+
+interface PhoneFeedbackPayload {
+  text: string
+  color: string
+  sub?: string
+  kind: 'perfect' | 'great' | 'good' | 'partial' | 'miss'
+  lane?: number
+  seq: number
 }
 
 interface RecentFeedback {
@@ -78,7 +92,7 @@ class DanceCopy implements MiniGame {
   private preLastMs = 0
   private destroyed = false
   private podiumStartAt: number | null = null
-  private lastSent = new Map<string, number>()
+  private feedbackSeq = 0
 
   // 3D 舞步互動與大螢幕回饋狀態
   private danceMoves = new Map<string, DanceMoveState>()
@@ -97,6 +111,7 @@ class DanceCopy implements MiniGame {
       this.ctx.players.map((p) => p.id),
       chart,
       this.ctx.options?.comboAt,
+      PARTY_WINDOW,
     )
 
     // 1. 建立 Three.js 3D 迪斯可夜店氛圍引擎
@@ -142,7 +157,10 @@ class DanceCopy implements MiniGame {
 
       const beatPulse = Math.max(0, 1 - ((this.preTime * 2) % 1) * 2.5)
       this.disco.updateAmbient(dt, this.preTime, Math.floor(this.preTime * 2), beatPulse)
-      this.disco.stage.chars.forEach((ch) => ch.update(dt))
+      this.disco.stage.chars.forEach((ch) => {
+        ch.setAnimation('dance', 0.85)
+        ch.update(dt)
+      })
       this.updateIntroCamera(dt)
       this.renderLedScreen(0)
       this.engine.render()
@@ -152,27 +170,33 @@ class DanceCopy implements MiniGame {
     this.ctx.requestFrame(preTick)
   }
 
+  private buildPhoneVisual() {
+    return {
+      kind: 'rhythm' as const,
+      title: '舞步節拍同步軌道（看手機就能踩點！）',
+      originMs: this.startMs,
+      lanes: 4,
+      laneLabels: [
+        { label: '↑', color: '#ff4d6d' },
+        { label: '↓', color: '#3a86ff' },
+        { label: '←', color: '#2ec27e' },
+        { label: '→', color: '#ffd23f' },
+      ],
+      lookaheadMs: 1700,
+      notes: this.logic.chart.flatMap((n) => n.lanes.map((lane) => ({ t: n.t, lane }))),
+    }
+  }
+
   start() {
     this.startMs = this.ctx.now()
     this.started = true
+    // 開賽立刻讓所有舞台角色開始熱舞
+    this.disco.stage.chars.forEach((ch) => ch.setAnimation('dance', 1.15))
     this.ctx.sendToPlayers({
-      prompt: '🔴↑　🔵↓　🟢←　🟡→（雙押要同時按兩顆）',
+      prompt: '🔴↑　🔵↓　🟢←　🟡→（雙押同時按兩顆）',
       locked: false,
-      score: '0 分',
-      phoneVisual: {
-        kind: 'rhythm',
-        title: '舞步節拍同步軌道',
-        originMs: this.startMs,
-        lanes: 4,
-        laneLabels: [
-          { label: '↑', color: '#ff4d6d' },
-          { label: '↓', color: '#3a86ff' },
-          { label: '←', color: '#2ec27e' },
-          { label: '→', color: '#ffd23f' },
-        ],
-        lookaheadMs: 1700,
-        notes: this.logic.chart.flatMap((n) => n.lanes.map((lane) => ({ t: n.t, lane }))),
-      },
+      score: '0 分・連擊 0',
+      phoneVisual: this.buildPhoneVisual(),
     })
   }
 
@@ -182,10 +206,12 @@ class DanceCopy implements MiniGame {
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'beat' || !this.started || this.podiumStartAt !== null) return
-    const at = this.ctx.inputTime(input) - this.startMs
+    const song = this.songMs()
+    const rawAt = this.ctx.inputTime(input) - this.startMs
+    // 若手機時鐘未同步或嚴重偏移超過 350ms，自動改用主機當下曲目時間，避免整場 0 分
+    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 350 ? rawAt : song
     const lane = Number(input.inputData?.lane)
     const r = this.logic.hit(input.playerId, lane, at)
-    const song = this.songMs()
     const player = this.ctx.player(input.playerId)
     const st = this.logic.players.get(input.playerId)
 
@@ -201,7 +227,15 @@ class DanceCopy implements MiniGame {
           at: song,
         }
       }
-      this.pushScore(input.playerId)
+      const label = r.judgment === 'perfect' ? 'PERFECT!' : r.judgment === 'great' ? 'GREAT' : 'GOOD'
+      this.pushFeedback(input.playerId, {
+        text: `${label} +${r.points}`,
+        sub: (st?.combo ?? 0) >= 2 ? `${st?.combo} 連擊` : undefined,
+        color: J_COLOR[r.judgment],
+        kind: r.judgment,
+        lane: Number.isInteger(lane) ? lane : r.lanes[0],
+        seq: ++this.feedbackSeq,
+      })
     } else if (r.kind === 'partial') {
       this.laneFlash[r.lane] = song
       const ch = this.disco.stage.chars.get(input.playerId)
@@ -209,6 +243,14 @@ class DanceCopy implements MiniGame {
         this.particles.spawnSparks(ch.root.position.x, 1.35, ch.root.position.z, LANE_HEX[r.lane] ?? 0xffffff, 4)
       }
       if (player) this.disco.flashPlayer(input.playerId, player.hex, false)
+      this.pushFeedback(input.playerId, {
+        text: '雙押 1/2！',
+        sub: '快按另一顆',
+        color: '#c084fc',
+        kind: 'partial',
+        lane: r.lane,
+        seq: ++this.feedbackSeq,
+      })
     } else if (r.kind === 'empty') {
       this.triggerDanceError(input.playerId, song)
       if (player) {
@@ -220,7 +262,22 @@ class DanceCopy implements MiniGame {
           at: song,
         }
       }
-      this.pushScore(input.playerId)
+      const reason = this.logic.diagnoseEmpty(input.playerId, lane, at)
+      const reasonText =
+        reason === 'wrong-lane'
+          ? '按錯方向！'
+          : reason === 'early'
+            ? '太早了！'
+            : reason === 'late'
+              ? '太晚了！'
+              : '空拍'
+      this.pushFeedback(input.playerId, {
+        text: reasonText,
+        color: '#ff6b6b',
+        kind: 'miss',
+        lane: Number.isInteger(lane) ? lane : undefined,
+        seq: ++this.feedbackSeq,
+      })
     }
   }
 
@@ -229,51 +286,61 @@ class DanceCopy implements MiniGame {
     const player = this.ctx.player(playerId)
     if (!ch || !player) return
 
-    let anim: three.CharacterAnim = 'jump'
+    let anim: Parameters<three.PartyCharacter['setAnimation']>[0] = 'dance'
+    let speed = 1.32
     let facing = 0
     let tiltZ = 0
     let offsetX = 0
+    let offsetY = 0
 
     if (lanes.length > 1) {
-      // 雙押：高舉雙手勝利跳躍
+      // 雙押：高舉雙手勝利慶祝
       anim = 'victory'
-      facing = 0
-      tiltZ = 0
+      speed = 1.25
+      offsetY = 0.16
     } else {
       const l = lanes[0]
       if (l === 0) {
-        // ↑ 跳躍
-        anim = 'jump'
+        // ↑ 高舉歡呼跳躍
+        anim = judgment === 'perfect' ? 'cheer' : 'jump'
+        speed = 1.25
+        offsetY = 0.14
       } else if (l === 1) {
-        // ↓ 低蹲出招
-        anim = 'attack'
+        // ↓ 節奏加速蹲點熱舞
+        anim = 'dance'
+        speed = 1.48
+        offsetY = -0.05
       } else if (l === 2) {
-        // ← 向左甩手傾斜
-        anim = 'swing'
-        facing = -0.48
-        tiltZ = 0.16
-        offsetX = -0.22
+        // ← 向左轉身滑步熱舞
+        anim = 'dance'
+        speed = 1.35
+        facing = -0.58
+        tiltZ = 0.14
+        offsetX = -0.35
       } else {
-        // → 向右甩手傾斜
-        anim = 'swing'
-        facing = 0.48
-        tiltZ = -0.16
-        offsetX = 0.22
+        // → 向右轉身滑步熱舞
+        anim = 'dance'
+        speed = 1.35
+        facing = 0.58
+        tiltZ = -0.14
+        offsetX = 0.35
       }
     }
 
     this.danceMoves.set(playerId, {
-      until: song + 420,
+      until: song + 680,
       anim,
+      speed,
       facing,
       tiltZ,
       offsetX,
+      offsetY,
       isError: false,
     })
 
     this.disco.flashPlayer(playerId, player.hex, false)
     const sparkColor = LANE_HEX[lanes[0]] ?? 0xffd23f
-    const sparkCount = judgment === 'perfect' ? 12 : judgment === 'great' ? 8 : 5
+    const sparkCount = judgment === 'perfect' ? 14 : judgment === 'great' ? 9 : 6
     this.particles.spawnSparks(ch.root.position.x, 1.45, ch.root.position.z, sparkColor, sparkCount)
 
     // 高連擊或 Perfect 高連擊噴彩紙
@@ -284,22 +351,28 @@ class DanceCopy implements MiniGame {
 
   private triggerDanceError(playerId: string, song: number) {
     this.danceMoves.set(playerId, {
-      until: song + 360,
+      until: song + 340,
       anim: 'hit',
+      speed: 1.35,
       facing: 0,
       tiltZ: 0,
       offsetX: 0,
+      offsetY: 0,
       isError: true,
     })
     this.disco.flashPlayer(playerId, 0xff2a4b, true)
   }
 
-  private pushScore(id: string) {
-    const t = this.songMs()
-    if (t - (this.lastSent.get(id) ?? -1e9) < 300) return
-    this.lastSent.set(id, t)
-    const p = this.logic.players.get(id)!
-    this.ctx.sendToPlayers({ score: `${p.score} 分・連擊 ${p.combo}` }, [id])
+  private pushFeedback(id: string, feedback: PhoneFeedbackPayload) {
+    const p = this.logic.players.get(id)
+    if (!p) return
+    this.ctx.sendToPlayers(
+      {
+        score: `${p.score} 分・連擊 ${p.combo}`,
+        feedback,
+      },
+      [id],
+    )
   }
 
   update(dt: number, now: number) {
@@ -327,6 +400,12 @@ class DanceCopy implements MiniGame {
       const missed = this.logic.sweep(song)
       for (const id of missed) {
         this.triggerDanceError(id, song)
+        this.pushFeedback(id, {
+          text: 'MISS',
+          color: '#ff6b6b',
+          kind: 'miss',
+          seq: ++this.feedbackSeq,
+        })
       }
       while (this.toneIdx < this.tones.length && this.tones[this.toneIdx].t <= song) {
         const t = this.tones[this.toneIdx++]
@@ -362,19 +441,20 @@ class DanceCopy implements MiniGame {
 
       const mv = this.danceMoves.get(p.id)
       if (mv && song < mv.until) {
-        ch.setAnimation(mv.anim, mv.isError ? 1.4 : 1.35)
+        ch.setAnimation(mv.anim, mv.speed)
         const targetFacing = mv.isError ? Math.sin(song * 0.045) * 0.35 : mv.facing
         ch.setFacing(targetFacing)
         ch.root.rotation.z = THREE.MathUtils.lerp(ch.root.rotation.z, mv.tiltZ, k)
         ch.root.position.x = THREE.MathUtils.lerp(ch.root.position.x, base.x + mv.offsetX, k)
-        ch.root.position.y = THREE.MathUtils.lerp(ch.root.position.y, base.y, k)
+        ch.root.position.y = THREE.MathUtils.lerp(ch.root.position.y, base.y + mv.offsetY + beatPulse * 0.06, k)
       } else {
-        ch.setAnimation('idle', 1.25)
-        ch.setFacing(0)
+        // 音樂進行中全程跳真實動捕舞步，不再站著發呆
+        ch.setAnimation('dance', 1.15)
+        ch.setFacing(Math.sin(song * 0.0022) * 0.14)
         ch.root.rotation.z = THREE.MathUtils.lerp(ch.root.rotation.z, 0, k)
         ch.root.position.x = THREE.MathUtils.lerp(ch.root.position.x, base.x, k)
-        // 隨節拍微幅彈跳律動
-        ch.root.position.y = base.y + beatPulse * 0.09
+        // 隨節拍彈性律動
+        ch.root.position.y = THREE.MathUtils.lerp(ch.root.position.y, base.y + beatPulse * 0.1, k)
       }
       ch.update(dt)
     })
@@ -680,7 +760,10 @@ class DanceCopy implements MiniGame {
   }
 
   resume() {
-    if (this.started && this.pausedAt) this.startMs += this.ctx.now() - this.pausedAt
+    if (this.started && this.pausedAt) {
+      this.startMs += this.ctx.now() - this.pausedAt
+      this.ctx.sendToPlayers({ phoneVisual: this.buildPhoneVisual() })
+    }
     this.pausedAt = 0
   }
 

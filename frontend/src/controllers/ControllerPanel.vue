@@ -46,7 +46,8 @@ const current = computed(() => props.config.type === 'multi-button' && props.con
       <PhoneVisualPanel
         v-if="state.phoneVisual && config.type !== 'touchpad'"
         :visual="state.phoneVisual"
-        :class="state.phoneVisual.kind === 'rhythm' ? 'min-h-[220px] flex-1' : 'max-h-[42vh] shrink-0 overflow-y-auto'"
+        :feedback="state.feedback"
+        :class="state.phoneVisual.kind === 'rhythm' ? 'min-h-[200px] flex-1' : 'max-h-[42vh] shrink-0 overflow-y-auto'"
       />
       <div :class="state.phoneVisual?.kind === 'rhythm' ? 'shrink-0 pb-3 pt-1' : 'min-h-0 flex-1'">
         <component :is="current" :config="config" :state="state" :sender="sender" :disabled="disabled" />

@@ -1,13 +1,37 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { serverClock } from '@/sdk/clock'
 import type { PhoneRhythmVisual } from '@/sdk/phone-visual'
 
-const props = defineProps<{ visual: PhoneRhythmVisual }>()
+interface CanvasFeedback {
+  text: string
+  color: string
+  kind?: string
+  lane?: number
+  seq: number
+}
+
+const props = defineProps<{ visual: PhoneRhythmVisual; feedback?: CanvasFeedback | null }>()
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const DEFAULT_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#ffd23f']
 
 let rafId = 0
+let burst: { lane: number; color: string; at: number; isMiss: boolean } | null = null
+let lastSeq = -1
+
+watch(
+  () => props.feedback,
+  (fb) => {
+    if (!fb || fb.seq === lastSeq) return
+    lastSeq = fb.seq
+    burst = {
+      lane: typeof fb.lane === 'number' ? fb.lane : -1,
+      color: fb.color,
+      at: performance.now(),
+      isMiss: fb.kind === 'miss',
+    }
+  },
+)
 
 onMounted(() => {
   const canvas = canvasRef.value
@@ -37,11 +61,26 @@ onMounted(() => {
     ctx.fillRect(0, 0, w, h)
 
     // 軌道分隔與底部目標圈
+    const readyLanes = new Set<number>()
+    for (const note of v.notes) {
+      const dt = note.t - songMs
+      if (Math.abs(dt) <= 220) readyLanes.add(note.lane)
+    }
+
+    // 底部發光判定帶（清楚標示可按下區間）
+    const bandGrad = ctx.createLinearGradient(0, judgeY - 26, 0, judgeY + 26)
+    bandGrad.addColorStop(0, 'rgba(250, 204, 21, 0)')
+    bandGrad.addColorStop(0.5, 'rgba(250, 204, 21, 0.22)')
+    bandGrad.addColorStop(1, 'rgba(250, 204, 21, 0)')
+    ctx.fillStyle = bandGrad
+    ctx.fillRect(0, judgeY - 26, w, 52)
+
     for (let i = 0; i < lanes; i++) {
       const lx = i * laneW
       const cx = lx + laneW / 2
       const col = v.laneLabels?.[i]?.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length]
       const lbl = v.laneLabels?.[i]?.label ?? '♪'
+      const isReady = readyLanes.has(i)
 
       ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.06)'
       ctx.fillRect(lx, 0, laneW, h)
@@ -55,17 +94,48 @@ onMounted(() => {
         ctx.stroke()
       }
 
-      // 判定圈
-      ctx.strokeStyle = col
-      ctx.lineWidth = 3
+      // 判定圈（音符進入可按區間時放大並發出金光）
+      ctx.save()
+      if (isReady) {
+        ctx.shadowColor = '#fde047'
+        ctx.shadowBlur = 14
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.22)'
+        ctx.beginPath()
+        ctx.arc(cx, judgeY, 21, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.strokeStyle = isReady ? '#fef08a' : col
+      ctx.lineWidth = isReady ? 3.5 : 3
       ctx.beginPath()
-      ctx.arc(cx, judgeY, 17, 0, Math.PI * 2)
+      ctx.arc(cx, judgeY, isReady ? 20 : 17, 0, Math.PI * 2)
       ctx.stroke()
-      ctx.fillStyle = 'rgba(255,255,255,0.5)'
-      ctx.font = '900 13px system-ui, sans-serif'
+      ctx.fillStyle = isReady ? '#ffffff' : 'rgba(255,255,255,0.55)'
+      ctx.font = '900 14px system-ui, sans-serif'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillText(lbl, cx, judgeY)
+      ctx.restore()
+    }
+
+    // 繪製最近一次判定的擴散光環特效
+    if (burst) {
+      const age = (performance.now() - burst.at) / 340
+      if (age >= 1) {
+        burst = null
+      } else {
+        const targets = burst.lane >= 0 && burst.lane < lanes ? [burst.lane] : Array.from({ length: lanes }, (_, i) => i)
+        for (const li of targets) {
+          const cx = (li + 0.5) * laneW
+          ctx.save()
+          ctx.globalAlpha = 1 - age
+          ctx.strokeStyle = burst.color
+          ctx.lineWidth = burst.isMiss ? 3 : 4
+          ctx.beginPath()
+          ctx.arc(cx, judgeY, 18 + age * 28, 0, Math.PI * 2)
+          ctx.stroke()
+          ctx.restore()
+        }
+      }
     }
 
     // 發光判定線
