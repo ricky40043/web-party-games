@@ -26,7 +26,7 @@ export const LOBBY_PROP_META: Record<string, { label: string; verb: string; emoj
   bomb: { label: '手榴彈', verb: '投擲', emoji: '💣', color: 0xff4d4f, glb: 'game-assets/weapons/stick_grenade.glb', height: 0.72 },
   shuriken: { label: '苦無', verb: '射出', emoji: '🗡️', color: 0x38bdf8, glb: 'game-assets/weapons/kunai.glb', height: 0.75 },
   hammer: { label: '步槍', verb: '射擊', emoji: '🔫', color: 0xfacc15, glb: 'game-assets/weapons/akmn.glb', height: 0.52 },
-  pie: { label: '雕花戰鎚', verb: '重砸', emoji: '🔨', color: 0xd97706, glb: 'game-assets/weapons/ornate_war_hammer.glb', height: 1.25 },
+  pie: { label: '重型鐵鎚', verb: '重砸', emoji: '🔨', color: 0xd97706, glb: 'game-assets/weapons/sledgehammer_01.glb', height: 1.38 },
   snowball: { label: '軍刀', verb: '揮砍', emoji: '⚔️', color: 0x0284c7, glb: 'game-assets/weapons/wooden_handle_saber.glb', height: 1.48 },
 }
 

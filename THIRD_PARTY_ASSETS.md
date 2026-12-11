@@ -56,3 +56,4 @@
 - `frontend/public/game-assets/weapons/stick_grenade.glb` — Stick Grenade by Poly Haven (CC0, https://polyhaven.com/a/stick_grenade)
 - `frontend/public/game-assets/weapons/ornate_war_hammer.glb` — Ornate War Hammer by Poly Haven (CC0, https://polyhaven.com/a/ornate_war_hammer)
 - `frontend/public/game-assets/weapons/wooden_handle_saber.glb` — Wooden Handle Saber by Poly Haven (CC0, https://polyhaven.com/a/wooden_handle_saber)
+- `frontend/public/game-assets/weapons/sledgehammer_01.glb` — Sledgehammer 01 by Poly Haven (CC0, https://polyhaven.com/a/sledgehammer_01)
