@@ -3,8 +3,8 @@
   "gameId": "005-hammer-nails",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T10:39:27.411Z",
+  "sourceRevision": "a905ebef7b3c6ed579ae1f51a5985a8bfd7fa098",
+  "capturedAt": "2026-12-11T16:43:02.181Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,21 +13,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 152,
+  "inputCount": 145,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31625390625,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00201080825295,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.67919921875,
+      "captureSeconds": 12.30381787109375,
+      "rawFrames": 638,
+      "uniqueFrames": 638,
+      "effectiveFps": 51.772547893166575,
+      "duplicateRatio": 0.0027100271002710027,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 83.3310546875,
       "outputFrames": 369,
-      "dynamicSeconds": 12.31625390625,
+      "dynamicSeconds": 12.30381787109375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
       "stage": 1
     }
@@ -38,8 +38,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1651009,
-    "sha256": "a4cf69186f405632c7f75716ca6c5431a5b4148ba67896116051e2d0e5895a56"
+    "bytes": 2475064,
+    "sha256": "50fab0c8aa6aa1aa3769df62c5008c18e4492de1c958d116be033ada7766b233"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +47,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 4985674,
-    "sha256": "a2bb8713189fe718eaa536274bf6630aba35a3d45982b471af0d159ef68579d7"
+    "bytes": 8862356,
+    "sha256": "2351e38457233104c104c753d82c213224c87aec27777f1c93e4bd311bad06a6"
   },
   "notes": [],
   "failureReason": null

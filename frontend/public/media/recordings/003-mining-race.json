@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "003-mining-race",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T10:38:22.785Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
+  "capturedAt": "2026-12-11T17:19:42.484Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 536,
+  "inputCount": 521,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366251953125,
+      "captureSeconds": 12.366171875,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.00201215474134,
+      "effectiveFps": 60.00240070252137,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.366251953125,
+      "dynamicSeconds": 12.366171875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 1830339,
-    "sha256": "13bff55becc7083586befb32168907f5ba54b195549a465bf304ab249b7f55fe"
+    "bytes": 2482986,
+    "sha256": "9669bca06ba33cb945dafa49264527e71713dd58dd6771615c321ed3c7a1fe81"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 4544820,
-    "sha256": "02a179ad3070270d6cfeb49757cea6544f65d7f3dd776716e2b38ae5048f3b18"
+    "bytes": 7283824,
+    "sha256": "251db52f10db6bc7627bb1621d3044b3dd79ade1bfb3697957b61948f8b08dec"
   },
   "notes": [],
   "failureReason": null

@@ -2,9 +2,9 @@
   "version": 2,
   "gameId": "295-waterway-scooters",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T15:36:54.286Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "7920c6038d4889b957510c6256f61f59634f33b0",
+  "capturedAt": "2026-12-11T17:17:44.026Z",
   "playerCount": 4,
   "captureMethod": "cdp-screencast",
   "requiredStages": [
@@ -13,19 +13,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 532,
+  "inputCount": 483,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3165439453125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00059783664011,
+      "captureSeconds": 12.366171875,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 59.59807185681705,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.3165439453125,
+      "longestSourceGapMs": 49.998046875,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366171875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +37,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 964405,
-    "sha256": "c3ee828940ee25749f62abb803e375e8707d5d1063afb451c246822108511503"
+    "seconds": 12.333008,
+    "bytes": 1045498,
+    "sha256": "874744a6a596737f5f300bdb37cdef8038d3574b09adeaad85dcccc7d1990e36"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1576648,
-    "sha256": "5e6863f0df5c77d7d9fc825c8cb7c99e167dc34d63502e5ca897b148f0760da8"
+    "seconds": 12.333,
+    "bytes": 1798103,
+    "sha256": "dd117586febbe4873d8db86f8960f0929ff8d8e3271d69f1c87902073143791b"
   },
   "notes": [],
   "failureReason": null
