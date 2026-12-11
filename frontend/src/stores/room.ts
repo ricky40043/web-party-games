@@ -8,6 +8,7 @@ export interface LobbyPose {
   entryAt: number; entryEnd: number; moveUntil: number; appearanceVersion?: number
   action: string; actionUntil: number; hitUntil: number
   heldProp?: string
+  heldAmmo?: number
 }
 export interface LobbyProp {
   id: string; kind: string; x: number; z: number; respawnAt?: number

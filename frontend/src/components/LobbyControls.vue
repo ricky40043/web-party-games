@@ -78,14 +78,18 @@ const nearbyProp = computed(() => {
   }
   return best ? (LOBBY_PROP_META[best.kind] ?? { label: '道具', emoji: '🎁', color: 0xffffff }) : null
 })
+const isHoldingRifle = computed(() => pose.value?.heldProp === 'hammer')
+const heldAmmo = computed(() => pose.value?.heldAmmo ?? 0)
 function useProp() {
   if (!enabled.value) return
   if (heldPropMeta.value) {
-    if (send('prop')) feedbackFor(`丟出了${heldPropMeta.value.label}！`, 1400)
+    if (send('prop')) {
+      feedbackFor(isHoldingRifle.value ? `碰！開槍射擊！（剩餘 ${Math.max(0, heldAmmo.value - 1)} 發）` : `丟出了${heldPropMeta.value.label}！`, 1400)
+    }
   } else if (nearbyProp.value) {
-    if (send('prop')) feedbackFor(`撿起了${nearbyProp.value.label}！再按一次丟出去`, 1800)
+    if (send('prop')) feedbackFor(`撿起了${nearbyProp.value.label}！`, 1600)
   } else {
-    feedbackFor('附近沒有武器道具，移動到發光道具旁再按！', 1800)
+    feedbackFor('附近沒有武器道具，移動到發光武器旁再按！', 1800)
   }
 }
 function setVector(x: number, z: number) {
@@ -171,7 +175,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="flex min-w-0 flex-col gap-2">
         <button type="button" class="btn-primary min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-prop" :disabled="!enabled" @click="useProp">
-          {{ heldPropMeta ? `${heldPropMeta.emoji} 丟${heldPropMeta.label}` : nearbyProp ? `${nearbyProp.emoji} 撿${nearbyProp.label}` : '🎁 撿武器' }}
+          {{ heldPropMeta ? (isHoldingRifle ? `🔫 開槍射擊 (${heldAmmo})` : `${heldPropMeta.emoji} 丟${heldPropMeta.label}`) : nearbyProp ? `${nearbyProp.emoji} 撿${nearbyProp.label}` : '🎁 撿武器' }}
         </button>
         <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-highfive" :disabled="!enabled || pending" @click="highfive">🙌 擊掌</button>
         <button type="button" class="btn-ghost min-h-11 whitespace-nowrap px-4 py-2" data-testid="lobby-wave" :disabled="!enabled" @click="send('wave')">👋 揮手</button>

@@ -190,16 +190,21 @@ function syncLobbyPropsAndProjectiles(now:number, tSec:number){
     }
     const dur=Math.max(1,pr.landAt-pr.launchedAt)
     const u=(now-pr.launchedAt)/dur
+    const isBullet=pr.kind==='bullet'
     if(u<1){
       const t=Math.max(0,u)
       vis.mesh.visible=true
       vis.ring.visible=false
       vis.mesh.position.set(
         THREE.MathUtils.lerp(pr.startX,pr.endX,t),
-        1.1+Math.sin(t*Math.PI)*2.4,
+        isBullet?1.15:1.1+Math.sin(t*Math.PI)*2.4,
         THREE.MathUtils.lerp(pr.startZ,pr.endZ,t),
       )
-      vis.mesh.rotation.set(t*14,t*18,0)
+      if(isBullet){
+        vis.mesh.rotation.set(0,Math.atan2(pr.endX-pr.startX,pr.endZ-pr.startZ),0)
+      }else{
+        vis.mesh.rotation.set(t*14,t*18,0)
+      }
     }else{
       vis.mesh.visible=false
       const impact=(now-pr.landAt)/450
@@ -348,8 +353,14 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   }
   if(a.heldMesh){
     a.heldMesh.visible=!entering
-    a.heldMesh.position.set(q.x+Math.sin(q.facing+0.6)*0.55, 1.55+Math.sin(now*0.006)*0.08, q.z+Math.cos(q.facing+0.6)*0.55)
-    a.heldMesh.rotation.y=now*0.004
+    if(a.heldKind==='hammer'){
+      // Hold rifle steady pointing forward at waist/chest level
+      a.heldMesh.position.set(q.x+Math.sin(q.facing+0.42)*0.52, 1.12, q.z+Math.cos(q.facing+0.42)*0.52)
+      a.heldMesh.rotation.set(0,q.facing+Math.PI/2,0)
+    }else{
+      a.heldMesh.position.set(q.x+Math.sin(q.facing+0.6)*0.55, 1.55+Math.sin(now*0.006)*0.08, q.z+Math.cos(q.facing+0.6)*0.55)
+      a.heldMesh.rotation.y=now*0.004
+    }
   }
 }
 function frameArrivals(now:number,dt:number){

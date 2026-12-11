@@ -378,6 +378,15 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
 
 export function createLobbyPropMesh(kind: string): THREE.Group {
   const g = new THREE.Group()
+  if (kind === 'bullet') {
+    const tracer = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.045, 0.75, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 2.2, roughness: 0.1 }),
+    )
+    tracer.rotation.x = Math.PI / 2
+    g.add(tracer)
+    return g
+  }
   const meta = LOBBY_PROP_META[kind] ?? LOBBY_PROP_META.bomb
   loadGlbTemplate(meta.glb)
     .then((tpl) => {

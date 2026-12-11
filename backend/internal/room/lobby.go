@@ -27,6 +27,7 @@ type LobbyPose struct {
 	ActionUntil       int64   `json:"actionUntil"`
 	HitUntil          int64   `json:"hitUntil"`
 	HeldProp          string  `json:"heldProp,omitempty"`
+	HeldAmmo          int     `json:"heldAmmo,omitempty"`
 
 	lastMove   int64
 	lastAction int64
@@ -268,20 +269,45 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 				return false
 			}
 			q.HeldProp = r.LobbyProps[bestIdx].Kind
+			if q.HeldProp == "hammer" {
+				q.HeldAmmo = 5
+			} else {
+				q.HeldAmmo = 1
+			}
 			r.LobbyProps[bestIdx].RespawnAt = t + 4500
 			q.Action, q.ActionUntil = "pickup", t+320
 			q.lastAction = t
 		} else {
-			if q.lastAction != 0 && t-q.lastAction < 450 {
+			isRifle := q.HeldProp == "hammer"
+			cooldown := int64(450)
+			if isRifle {
+				cooldown = 240
+			}
+			if q.lastAction != 0 && t-q.lastAction < cooldown {
 				return false
 			}
 			kind := q.HeldProp
-			q.HeldProp = ""
+			projKind := kind
+			if isRifle {
+				projKind = "bullet"
+				q.HeldAmmo--
+				if q.HeldAmmo <= 0 {
+					q.HeldProp = ""
+					q.HeldAmmo = 0
+				}
+				q.Action, q.ActionUntil = "shoot", t+240
+			} else {
+				q.HeldProp = ""
+				q.HeldAmmo = 0
+				q.Action, q.ActionUntil = "throw", t+450
+			}
 			q.lastAction = t
-			q.Action, q.ActionUntil = "throw", t+450
 
 			var target *Player
 			bestDist := 7.8
+			if isRifle {
+				bestDist = 11.5
+			}
 			for _, other := range r.Players {
 				pose := &other.Lobby
 				if other == p || !other.Connected || pose.EntryEnd > t || other.Character == SunshineCharacter {
@@ -306,29 +332,39 @@ func (r *Room) LobbyInput(p *Player, action string, x, z float64, now time.Time)
 				endX, endZ = target.Lobby.X, target.Lobby.Z
 				hitID = target.ID
 				knock := 0.95
-				if kind == "bomb" || kind == "hammer" {
+				if kind == "bomb" {
 					knock = 1.35
+				} else if isRifle {
+					knock = 0.65
 				}
 				target.Lobby.X = clampLobby(target.Lobby.X + dx/dist*knock)
 				target.Lobby.Z = clampLobby(target.Lobby.Z + dz/dist*knock)
-				target.Lobby.HitUntil = t + 550
+				target.Lobby.HitUntil = t + 480
 				target.Lobby.MoveUntil = t
 			} else {
-				endX = clampLobby(q.X + math.Sin(q.Facing)*5.8)
-				endZ = clampLobby(q.Z + math.Cos(q.Facing)*5.8)
+				rng := 5.8
+				if isRifle {
+					rng = 10.5
+				}
+				endX = clampLobby(q.X + math.Sin(q.Facing)*rng)
+				endZ = clampLobby(q.Z + math.Cos(q.Facing)*rng)
 			}
 
+			flightMs := int64(420)
+			if isRifle {
+				flightMs = 150
+			}
 			r.LobbyPropSeq++
 			r.LobbyProjectiles = append(r.LobbyProjectiles, LobbyProjectile{
 				ID:          fmt.Sprintf("proj-%d", r.LobbyPropSeq),
-				Kind:        kind,
+				Kind:        projKind,
 				FromID:      p.ID,
 				StartX:      q.X,
 				StartZ:      q.Z,
 				EndX:        endX,
 				EndZ:        endZ,
 				LaunchedAt:  t,
-				LandAt:      t + 420,
+				LandAt:      t + flightMs,
 				HitPlayerID: hitID,
 			})
 		}
