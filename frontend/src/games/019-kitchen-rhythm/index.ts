@@ -22,6 +22,8 @@ import {
 import { buildKitchenStage, type KitchenStageRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
+// 真實跨裝置手機連線的派對判定視窗（保留 logic.ts 預設 60/120/200 供單元測試）
+const PARTY_WINDOW = { perfect: 95, great: 190, good: 320 } as const
 
 // 中央 1280×720 3D LED 節拍菜單大螢幕佈局參數
 const SCR_W = 1280
@@ -79,6 +81,7 @@ class KitchenRhythm implements MiniGame {
       this.ctx.players.map((p) => p.id),
       chart,
       this.ctx.options?.comboAt,
+      PARTY_WINDOW,
     )
 
     // 1. 建立共用 Three.js 3D 引擎（溫暖明亮的節奏廚房派對燈光）
@@ -171,7 +174,9 @@ class KitchenRhythm implements MiniGame {
 
   onPlayerInput(input: PlayerInput) {
     if (input.inputType !== 'beat' || !this.started || this.podiumStartAt !== null) return
-    const at = this.ctx.inputTime(input) - this.startMs
+    const song = this.songMs()
+    const rawAt = this.ctx.inputTime(input) - this.startMs
+    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 350 ? rawAt : song
     const r = this.logic.hit(input.playerId, Number(input.inputData?.lane), at)
     if (r.kind === 'ignored') return
 

@@ -12,7 +12,13 @@ export const LEAD_MS = 2000 // 第一個音符前的預備時間
 export const MEASURES = 14 // 14 小節 × 4 拍 = 56 拍 ≈ 33.6 秒
 export const LANES = 2 // 0 大鼓、1 小鼓
 
-export const WINDOW = { perfect: 60, great: 120, good: 200 } as const
+export interface HitWindow {
+  readonly perfect: number
+  readonly great: number
+  readonly good: number
+}
+
+export const WINDOW: HitWindow = { perfect: 60, great: 120, good: 200 } as const
 export const POINTS = { perfect: 300, great: 200, good: 100, miss: 0 } as const
 export const COMBO_BONUS_AT = 10
 export const COMBO_BONUS = 0.1
@@ -53,11 +59,11 @@ const FILLS: Pattern[] = [
   [[0, 1], [0.5, 1], [1, 1], [2, 0], [2.5, 0], [3, 1]],
 ]
 
-export function judgeOffset(offsetMs: number): Judgment {
+export function judgeOffset(offsetMs: number, window: HitWindow = WINDOW): Judgment {
   const d = Math.abs(offsetMs)
-  if (d <= WINDOW.perfect) return 'perfect'
-  if (d <= WINDOW.great) return 'great'
-  if (d <= WINDOW.good) return 'good'
+  if (d <= window.perfect) return 'perfect'
+  if (d <= window.great) return 'great'
+  if (d <= window.good) return 'good'
   return 'miss'
 }
 
@@ -134,6 +140,7 @@ export class BeatDrummerLogic {
     ids: string[],
     readonly chart: Note[],
     readonly comboAt = COMBO_BONUS_AT,
+    readonly window: HitWindow = WINDOW,
   ) {
     ids.forEach((id) =>
       this.players.set(id, {
@@ -157,9 +164,9 @@ export class BeatDrummerLogic {
     if (!p || !Number.isInteger(lane) || lane < 0 || lane >= LANES || !Number.isFinite(atMs)) return { kind: 'ignored' }
     let best: Note | null = null
     for (const n of this.chart) {
-      if (n.t - atMs > WINDOW.good) break
+      if (n.t - atMs > this.window.good) break
       if (n.lane !== lane || p.judged.has(n.id)) continue
-      if (Math.abs(n.t - atMs) > WINDOW.good) continue
+      if (Math.abs(n.t - atMs) > this.window.good) continue
       if (!best || Math.abs(n.t - atMs) < Math.abs(best.t - atMs)) best = n
     }
     if (!best) {
@@ -167,7 +174,7 @@ export class BeatDrummerLogic {
       p.last = { judgment: 'break', at: atMs }
       return { kind: 'empty' }
     }
-    const judgment = judgeOffset(atMs - best.t)
+    const judgment = judgeOffset(atMs - best.t, this.window)
     const points = pointsFor(judgment, p.combo, this.comboAt)
     this.record(p, best.id, judgment, points, atMs)
     return { kind: 'judged', judgment, points, noteId: best.id, lane }
@@ -177,10 +184,10 @@ export class BeatDrummerLogic {
   sweep(songMs: number, arrivalGraceMs = 0): string[] {
     const missed = new Set<string>()
     for (const n of this.chart) {
-      if (n.t + WINDOW.good + arrivalGraceMs >= songMs) break
+      if (n.t + this.window.good + arrivalGraceMs >= songMs) break
       this.players.forEach((p, id) => {
         if (p.judged.has(n.id)) return
-        this.record(p, n.id, 'miss', 0, n.t + WINDOW.good)
+        this.record(p, n.id, 'miss', 0, n.t + this.window.good)
         missed.add(id)
       })
     }

@@ -17,12 +17,28 @@ const DEFAULT_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#ffd23f']
 let rafId = 0
 type Burst = { lane: number; color: string; at: number; isMiss: boolean }
 let bursts: Burst[] = []
+let clearedNotes = new Set<string>()
+let lastSongMs = 0
+function noteKey(lane: number, t: number) { return `${lane}:${t}` }
 function flash(lane: number, color: string, isMiss = false) {
   bursts.push({ lane, color, at: performance.now(), isMiss })
   if (bursts.length > 8) bursts.shift()
 }
+watch(() => props.visual.originMs, () => { clearedNotes.clear() })
 watch(() => props.strike, strike => {
-  if (strike) flash(strike.lane, '#e0faff')
+  if (!strike) return
+  flash(strike.lane, '#e0faff')
+  // 按下時若該軌道判定視窗內有音符，立刻把它「敲掉」消失，體感對拍更明確
+  let best: (typeof props.visual.notes)[number] | null = null
+  const hitWin = Math.max(240, props.visual.hitWindowMs ?? 240)
+  for (const note of props.visual.notes) {
+    if (note.lane !== strike.lane) continue
+    const key = noteKey(note.lane, note.t)
+    if (clearedNotes.has(key)) continue
+    const dist = Math.abs(note.t - lastSongMs)
+    if (dist <= hitWin && (!best || dist < Math.abs(best.t - lastSongMs))) best = note
+  }
+  if (best) clearedNotes.add(noteKey(best.lane, best.t))
 })
 watch(() => props.feedback, fb => {
   // 只有實際命中判定（非 MISS）且有明確軌道時才加強漣漪；沒按漏拍的 MISS 絕對不起漣漪
@@ -52,6 +68,7 @@ onMounted(() => {
     const lookahead = v.lookaheadMs ?? 1700
     const now = serverClock.now()
     const songMs = props.clock ? rhythmPosition(props.clock, now) : now - v.originMs
+    lastSongMs = songMs
     const nearest = v.notes.reduce<(typeof v.notes)[number] | undefined>((best, note) =>
       !best || Math.abs(note.t - songMs) < Math.abs(best.t - songMs) ? note : best, undefined)
     canvas.dataset.beatAt = nearest ? String(nearest.t) : ''
@@ -120,8 +137,9 @@ onMounted(() => {
     ctx.lineTo(w, judgeY)
     ctx.stroke()
 
-    // 繪製可視視窗內的音符（零延遲依 serverClock 精準落下）
+    // 繪製可視視窗內的音符（零延遲依 serverClock 精準落下；已敲掉的音符不再繼續滑過）
     for (const note of v.notes) {
+      if (clearedNotes.has(noteKey(note.lane, note.t))) continue
       const dt = note.t - songMs
       if (dt < -180 || dt > lookahead) continue
       const progress = 1 - dt / lookahead

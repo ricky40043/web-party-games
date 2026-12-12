@@ -77,8 +77,15 @@ export class RhythmMusic extends BeatTimeline{
   })
  }
  private stopSource(){if(this.source){try{this.source.stop()}catch{/* already stopped */}this.source.disconnect();this.source=null}}
+ private outputDelay() {
+  if (this.silent) return 0
+  const ac = this.ac as AudioContext & { outputLatency?: number; baseLatency?: number }
+  const out = Number.isFinite(ac.outputLatency) ? Math.max(0, ac.outputLatency!) : 0
+  const base = Number.isFinite(ac.baseLatency) ? Math.max(0, ac.baseLatency!) : 0
+  return Math.min(0.25, out + base)
+ }
  start(){if(this.closed)return;this.stopSource();this.running=false;this.offset=0;this.stopped=false;this.resume()}
- position(){return this.offset+(this.running?Math.max(0,this.clock()-this.anchor)*this.rate:0)}
+ position(){return Math.max(0,this.offset+(this.running?Math.max(0,this.clock()-this.anchor-this.outputDelay())*this.rate:0))}
  pause(){if(!this.running)return;this.offset=this.position();this.running=false;this.stopSource()}
  resume(){if(this.running||this.closed)return;this.anchor=this.clock();this.running=true;if(!this.silent&&!this.stopped&&this.offset<this.buffer.duration){const s=this.ac.createBufferSource();s.buffer=this.buffer;s.playbackRate.value=this.rate;s.connect(this.gain);s.start(this.anchor,this.offset);this.source=s}}
  stop(){this.stopped=true;this.stopSource()}
