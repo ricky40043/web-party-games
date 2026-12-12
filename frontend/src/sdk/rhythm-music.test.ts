@@ -37,6 +37,25 @@ describe('optional Gemini rhythm music',()=>{
 
 
 describe('rhythm transport lifecycle',()=>{
+ it('places guides on the decoded soundtrack sample grid, including subdivisions',()=>{
+  const rate = 8000
+  const stereo = [new Float32Array(rate * 2), new Float32Array(rate * 2)]
+  const ac = { destination: {}, createGain: () => ({ gain: { value: 0 }, connect: vi.fn(), disconnect: vi.fn() }),
+   close: vi.fn().mockResolvedValue(undefined) }
+  const buffer = { sampleRate: rate, duration: 2, length: rate * 2, numberOfChannels: 2,
+   getChannelData: (channel: number) => stereo[channel] }
+  const track = { id: 'A01', file: 'A01.mp3', bpm: 120, offset: .1, duration: 2, beats: [.1, .6, 1.1] }
+  const music = new RhythmMusic(track, track.beats, ac as unknown as AudioContext, buffer as AudioBuffer, 1, .6)
+  music.addGuide([{ t: 350, lane: 0 }, { t: 350, lane: 1 }, { t: 600, lane: 2 }])
+  for (const channel of stereo) {
+   expect(channel.slice(0, 2800).every(sample => sample === 0)).toBe(true)
+   expect(channel.slice(2810, 2920).some(sample => Math.abs(sample) > .03)).toBe(true)
+   expect(channel.slice(3400, 4800).every(sample => sample === 0)).toBe(true)
+   expect(channel.slice(4810, 4920).some(sample => Math.abs(sample) > .03)).toBe(true)
+  }
+  music.close()
+ })
+
  it('pauses, resumes, restarts without overlapping sources and closes once',()=>{
   const sources: {stop:ReturnType<typeof vi.fn>;disconnect:ReturnType<typeof vi.fn>;start:ReturnType<typeof vi.fn>;connect:ReturnType<typeof vi.fn>;playbackRate:{value:number}}[]=[]
   const ac={currentTime:0,destination:{},createGain:()=>({gain:{value:0},connect:vi.fn(),disconnect:vi.fn()}),

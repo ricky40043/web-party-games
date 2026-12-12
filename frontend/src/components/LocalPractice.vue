@@ -5,6 +5,7 @@ import { coreCategories,controllerLabel } from '@/catalog'
 import { loadGame,playableGames } from '@/games/registry'
 import { GameRuntime } from '@/sdk/runtime'
 import { InputSender } from '@/sdk/input'
+import { isRhythmGame } from '@/sdk/rhythm-clock'
 import { directTypes,practiceAxis,practiceChoice,practicePress,practiceRelease,practiceRoster,practiceSender } from '@/sdk/local-practice'
 import type { ControllerState,GameResult,ResolvedGame,RosterPlayer } from '@/sdk/types'
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
@@ -48,11 +49,14 @@ const inputCount=ref(0)
 let runtime:GameRuntime|null=null
 const senders=new Map<string,InputSender>()
 let generation=0,disposed=false
-const direct=computed(()=>!!game.value&&directTypes.has(game.value.controller.type))
+const rhythmGame=computed(()=>!!game.value&&isRhythmGame(game.value.gameId))
+const direct=computed(()=>!!game.value&&!rhythmGame.value&&directTypes.has(game.value.controller.type))
 const axis=computed(()=>game.value?.controller.type==='joystick'||game.value?.controller.type==='tilt')
 const simple=computed(()=>direct.value&&!axis.value)
 const enabled=computed(()=>phase.value==='playing'&&!state.value.locked&&!!sender.value)
 const help=computed(()=>{
+ if(rhythmGame.value&&game.value?.controller.rhythmTap)return '音符到線時點下方按鈕，或按空白鍵'
+ if(rhythmGame.value&&game.value?.controller.type==='joystick')return '對準方向，再按動作鍵或空白鍵'
  switch(game.value?.controller.type){
   case 'single-button':return '點遊戲畫面或按空白鍵'
   case 'shake':return '連點畫面或空白鍵，模擬搖晃'
@@ -170,6 +174,14 @@ function keydown(e:KeyboardEvent){
  if(!enabled.value||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target as HTMLElement)?.tagName??'')||(e.target as HTMLElement)?.isContentEditable)return
  const k=e.key.toLowerCase(),cfg=game.value!.controller,s=sender.value!
  if(axis.value&&directionKeys.has(k)){e.preventDefault();keys.add(k);keyboardAxis();return}
+ if(k===' '&&rhythmGame.value&&(cfg.type==='swing'||cfg.type==='joystick')){
+  e.preventDefault()
+  if(!e.repeat){
+   if(cfg.type==='swing')practiceRelease(cfg,s,100)
+   else{ s.flush(true);practicePress(cfg,s) }
+  }
+  return
+ }
  if(k===' '&&direct.value){
   e.preventDefault();if(e.repeat||spaceHeld||pointer!==null)return
   spaceHeld=true;heldAt=performance.now();practicePress(cfg,s)
@@ -285,7 +297,7 @@ onBeforeUnmount(()=>{
     <div v-if="game&&simple" class="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 p-2">
      <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl min-h-12 flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
     </div>
-    <Joystick v-else-if="game&&axis" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
+    <Joystick v-else-if="game&&axis&&!rhythmGame" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
     <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto">
      <ControllerPanel :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled"/>
     </div>

@@ -46,7 +46,6 @@ const J_COLOR: Record<Judgment | 'break', string> = {
 class KitchenRhythm implements MiniGame {
   private logic!: KitchenRhythmLogic
   private tones: Tone[] = []
-  private toneIdx = 0
 
   private engine!: three.PartyThreeEngine
   private kitchen!: KitchenStageRefs
@@ -57,7 +56,6 @@ class KitchenRhythm implements MiniGame {
   private now = 0
   private startMs = 0
   private started = false
-  private pausedAt = 0
   private preTime = 0
   private preLastMs = 0
   private destroyed = false
@@ -70,6 +68,7 @@ class KitchenRhythm implements MiniGame {
   private animHold = new Map<string, number>()
   private laneFlash = [0, 0, 0]
   private lastSent = new Map<string, number>()
+  private feedbackSeq = 0
 
   constructor(private ctx: GameContext) {}
 
@@ -138,7 +137,8 @@ class KitchenRhythm implements MiniGame {
   }
 
   start() {
-    this.startMs = this.ctx.now()
+    this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
+    this.ctx.audio.setRhythmTrack?.(this.tones)
     this.started = true
     // 不啟動額外 BGM，保留原節拍音軌清晰節奏
     this.ctx.sendToPlayers({
@@ -162,7 +162,7 @@ class KitchenRhythm implements MiniGame {
   }
 
   private songMs() {
-    return this.started ? this.ctx.now() - this.startMs : 0
+    return this.started ? this.ctx.gameTime() * 1000 : 0
   }
 
   private beatPulse(song: number) {
@@ -208,7 +208,11 @@ class KitchenRhythm implements MiniGame {
       }
     }
 
-    this.pushScore(input.playerId)
+    const grade = r.kind === 'judged' ? r.judgment : 'miss'
+    const styles = { perfect: ['完美！', '#fef08a'], great: ['很棒！', '#86efac'], good: ['有打到', '#7dd3fc'], miss: ['未命中', '#fda4af'] }
+    const [text, color] = styles[grade]
+    this.ctx.sendToPlayers({ score: `${stats!.score} 分・連擊 ${stats!.combo}`,
+      feedback: { text, color, kind: grade, lane: Number(input.inputData?.lane), seq: ++this.feedbackSeq } }, [input.playerId])
   }
 
   private pushScore(id: string) {
@@ -246,7 +250,7 @@ class KitchenRhythm implements MiniGame {
       }
     } else if (this.started) {
       // 1. 掃描錯過音符並觸發 Miss 焦煙與受擊動畫
-      const missedIds = this.logic.sweep(song)
+      const missedIds = this.logic.sweep(song, 180 / (this.ctx.timeScale ?? 1))
       for (const id of missedIds) {
         this.kitchen.triggerMiss(id)
         const ch = this.kitchen.stage.chars.get(id)
@@ -255,12 +259,6 @@ class KitchenRhythm implements MiniGame {
           this.animHold.set(id, 0.42)
         }
         this.pushScore(id)
-      }
-
-      // 2. 播放原創節拍音軌（完全保留原本邏輯）
-      while (this.toneIdx < this.tones.length && this.tones[this.toneIdx].t <= song) {
-        const t = this.tones[this.toneIdx++]
-        if (song - t.t < 120) this.ctx.audio.beep(t.freq, t.dur, t.type, t.vol)
       }
 
       // 3. 上菜收尾歡呼
@@ -302,6 +300,7 @@ class KitchenRhythm implements MiniGame {
   }
 
   private enterPodium(now: number) {
+    this.ctx.audio.setRhythmTrack?.([])
     this.podiumStartAt = now
     this.ctx.music?.stop()
     this.ctx.audio.victory()
@@ -558,14 +557,9 @@ class KitchenRhythm implements MiniGame {
     three.drawHudRankBar(g, this.ctx.players, hudRanks, width, height)
   }
 
-  pause() {
-    this.pausedAt = this.ctx.now()
-  }
+  pause() {}
 
-  resume() {
-    if (this.started && this.pausedAt) this.startMs += this.ctx.now() - this.pausedAt
-    this.pausedAt = 0
-  }
+  resume() {}
 
   onPlayerDisconnected() {
     // 沒有連續輸入；斷線的人之後的音符自然記為 Miss

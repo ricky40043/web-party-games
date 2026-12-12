@@ -1,4 +1,5 @@
 import type { RhythmMusic } from './rhythm-music'
+import type { RhythmClockSample, RhythmFeedback, RhythmTone } from './rhythm-clock'
 import type { CatalogEntry, ControllerType } from '@/catalog'
 import type { PhoneVisual } from './phone-visual'
 
@@ -78,6 +79,8 @@ export interface ControllerConfig {
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
   swingDirection?: 'down' | 'up' | 'any'
+  /** Rhythm swing games use an immediate tap for the touch fallback. */
+  rhythmTap?: boolean
   /** joystick：是否顯示主要動作鍵（送出 press id:'a'） */
   actionButton?: string
   /** joystick：是否顯示次要獨立動作鍵（送出 press id:'b'，例如獨立防禦盾牌鍵） */
@@ -93,6 +96,8 @@ export interface ControllerState {
   locked?: boolean
   /** 僅當前玩家可見的 2D 狀態；不得包含隱藏答案 */
   phoneVisual?: PhoneVisual | null
+  rhythmClock?: RhythmClockSample
+  feedback?: RhythmFeedback | null
   /** 個人即時分數或狀態文字 */
   score?: string
   /** 只讓某些按鈕可按 */
@@ -137,6 +142,7 @@ export interface GameAudio {
   stopBgm(): void
   pauseBgm(): void
   resumeBgm(): void
+  setRhythmTrack?(tones: readonly RhythmTone[]): void
 }
 
 export interface GameContext {

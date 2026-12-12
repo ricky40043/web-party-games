@@ -8,7 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { COMBO_BONUS_AT, ConductorLogic, type Grade } from './logic'
+import { COMBO_BONUS_AT, ConductorLogic, PERFECT_MS, type Grade } from './logic'
 import {
   buildConductorSchedule,
   ConductorOrchestraSynth,
@@ -43,6 +43,9 @@ class Conductor implements MiniGame {
   private nextBeat = 0 // 下一個要播放節拍音的拍點
   private lastBeatAt = -9 // 最近一拍的遊戲時間
   private lastBeatIdx = -1
+  private audioBeat = 0
+  private originMs = 0
+  private feedbackSeq = 0
 
   // 四大樂章動態拍表與 100% 拍點鎖定的室內交響合成樂曲
   private movements: MovementSpec[] = []
@@ -124,6 +127,7 @@ class Conductor implements MiniGame {
 
   start() {
     this.started = true
+    this.originMs = this.ctx.now()
     const firstMov = this.movements[0]
     this.currentMovementId = firstMov?.id ?? 0
     this.movementBannerUntil = 3.0
@@ -132,15 +136,26 @@ class Conductor implements MiniGame {
       prompt: `🎼 ${firstMov?.name ?? '第一樂章'}！跟著音樂節拍揮動！`,
       locked: false,
       score: '0 分',
+      phoneVisual: {
+        kind: 'rhythm',
+        title: '音符到線時揮動或點擊',
+        originMs: this.originMs,
+        lanes: 1,
+        laneLabels: [{ label: '♪', color: '#fcd34d' }],
+        hitWindowMs: PERFECT_MS,
+        notes: this.timeline.map(beat => ({
+          t: beat.t * 1000, lane: 0, label: String(beat.beatInBar + 1), color: beat.movement.color,
+        })),
+      },
     })
   }
 
   onPlayerInput(input: PlayerInput) {
-    if (input.inputType !== 'swing') return
+    if (!this.started || input.inputType !== 'swing') return
     if (this.podiumStartAt !== null) return
     // 換算成遊戲時間並補償揮動偵測延遲（約 65ms），抵消網路與感測延遲
-    const ago = Math.max(0, (this.ctx.now() - this.ctx.inputTime(input)) / 1000)
-    const inputAt = Math.max(0, this.now - ago - SWING_LATENCY_SEC)
+    const gestureDelay = input.inputData?.fallback === true ? 0 : SWING_LATENCY_SEC / (this.ctx.timeScale ?? 1)
+    const inputAt = Math.max(0, (this.ctx.inputTime(input) - this.originMs) / 1000 - gestureDelay)
     const hit = this.logic.swing(input.playerId, inputAt, this.now)
     if (!hit) return
 
@@ -191,8 +206,9 @@ class Conductor implements MiniGame {
         : ''
     this.ctx.sendToPlayers(
       {
-        prompt: `${GRADE_TEXT[hit.grade]}${timingHint}${hit.points ? ` +${hit.points}` : ''}${combo}`,
         score: `${m.score} 分${combo}`,
+        feedback: { text: `${GRADE_TEXT[hit.grade]}${timingHint}${hit.points ? ` +${hit.points}` : ''}`,
+          color: GRADE_COLOR[hit.grade], kind: hit.grade === 'ok' ? 'good' : hit.grade, lane: 0, seq: ++this.feedbackSeq },
       },
       [input.playerId],
     )
@@ -208,20 +224,21 @@ class Conductor implements MiniGame {
       if (curMov.id !== this.currentMovementId) {
         this.currentMovementId = curMov.id
         this.movementBannerUntil = now + 2.8
-        this.synth.playMovementCue(curMov.id)
         this.ctx.sendToPlayers({
           prompt: `🎼 ${curMov.name}（${curMov.subtitle}）`,
         })
       }
 
       const beats = this.logic.beats
+      while (this.audioBeat < beats.length && (beats[this.audioBeat] - now) * (this.ctx.timeScale ?? 1) <= .10) {
+        const beat = this.timeline[this.audioBeat++]
+        const delay = (beat.t - now) * (this.ctx.timeScale ?? 1)
+        if (delay >= -.065) this.synth.playBeat(beat, this.harmony, Math.max(0, delay))
+      }
       // 每一拍精準同步奏出《歡樂頌》/ 進行曲室內交響旋律＋定音鼓拍點，100% 不跑拍
       while (this.nextBeat < beats.length && beats[this.nextBeat] <= now) {
         const beatMeta = this.timeline[this.nextBeat]
         const accent = beatMeta ? beatMeta.strong : this.nextBeat % 4 === 0
-        if (now - beats[this.nextBeat] < 0.12 && beatMeta) {
-          this.synth.playBeat(beatMeta, this.harmony)
-        }
         this.lastBeatAt = beats[this.nextBeat]
         this.lastBeatIdx = this.nextBeat
         this.hall.pulseBeat(accent)
@@ -358,7 +375,7 @@ class Conductor implements MiniGame {
 
     // 頂部狀態條：4 拍強弱指示燈 + BPM + 樂團和諧度
     draw.roundRect(g, 36, 22, 420, 68, 22, 'rgba(15, 23, 42, 0.68)', 'rgba(250, 204, 21, 0.55)', 3)
-    const curBeatMod = this.lastBeatIdx >= 0 ? this.lastBeatIdx % 4 : -1
+    const curBeatMod = this.timeline[this.lastBeatIdx]?.beatInBar ?? -1
     for (let b = 0; b < 4; b++) {
       const bx = 82 + b * 54
       const by = 56
@@ -443,7 +460,7 @@ class Conductor implements MiniGame {
     // 中央強弱拍指揮光圈與預告收縮圈
     const since = this.now - this.lastBeatAt
     const flash = since >= 0 && since < 0.28 ? 1 - since / 0.28 : 0
-    const lastStrong = this.lastBeatIdx >= 0 && this.lastBeatIdx % 4 === 0
+    const lastStrong = this.timeline[this.lastBeatIdx]?.strong ?? false
 
     if (flash > 0) {
       g.beginPath()
@@ -465,7 +482,7 @@ class Conductor implements MiniGame {
     if (next !== undefined) {
       const until = next - this.now
       if (until >= 0 && until < 0.95) {
-        const nextStrong = this.nextBeat % 4 === 0
+        const nextStrong = this.timeline[this.nextBeat]?.strong ?? false
         g.beginPath()
         g.arc(cx, cy, R * (1 + until * 1.45), 0, Math.PI * 2)
         g.lineWidth = nextStrong ? 8 : 5
@@ -487,7 +504,7 @@ class Conductor implements MiniGame {
     g.fillRect(-7, -R * 0.25, 14, R * 0.25)
     g.restore()
 
-    const count = this.lastBeatIdx >= 0 ? (this.lastBeatIdx % 4) + 1 : 0
+    const count = (this.timeline[this.lastBeatIdx]?.beatInBar ?? -1) + 1
     draw.text(g, count ? `${count}` : '準備', cx, cy - 6, 68, flash > 0.2 ? '#2b133d' : '#ffffff')
     draw.text(g, `🎼 光圈收縮到中心時揮動！　連擊 ${COMBO_BONUS_AT} 以上每拍多 +1`, cx, cy + R + 48, 28, 'rgba(255,248,220,0.92)')
 
@@ -602,7 +619,7 @@ export default defineGame({
     '越準分數越高：完美 3 分、好 2 分、普通 1 分，同一拍只算一次',
     `節奏會越來越快；亂揮或漏拍會中斷連擊，連擊 ${COMBO_BONUS_AT} 以上每拍多 1 分`,
   ],
-  controller: { type: 'swing', swingDirection: 'any', safetyNotice: true },
+  controller: { type: 'swing', swingDirection: 'any', safetyNotice: true, rhythmTap: true },
   scoring: { unit: '分' },
   create: (ctx) => new Conductor(ctx),
 })

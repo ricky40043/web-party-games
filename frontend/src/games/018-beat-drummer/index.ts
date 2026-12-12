@@ -39,7 +39,6 @@ const J_COLOR: Record<Judgment | 'break', string> = {
 class BeatDrummer implements MiniGame {
   private logic!: BeatDrummerLogic
   private tones: Tone[] = []
-  private toneIdx = 0
 
   private engine!: three.PartyThreeEngine
   private stage!: FestivalStageRefs
@@ -50,7 +49,6 @@ class BeatDrummer implements MiniGame {
   private now = 0
   private startMs = 0
   private started = false
-  private pausedAt = 0
   private preTime = 0
   private preLastMs = 0
   private destroyed = false
@@ -62,7 +60,7 @@ class BeatDrummer implements MiniGame {
 
   private hitFx = new Map<string, { lane: number; at: number }>()
   private animHoldUntil = new Map<string, number>()
-  private lastSent = new Map<string, number>()
+  private feedbackSeq = 0
 
   constructor(private ctx: GameContext) {}
 
@@ -132,7 +130,8 @@ class BeatDrummer implements MiniGame {
   }
 
   start() {
-    this.startMs = this.ctx.now()
+    this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
+    this.ctx.audio.setRhythmTrack?.(this.tones)
     this.started = true
     this.ctx.sendToPlayers({
       prompt: '🔴 左邊＝大鼓「咚」　🔵 右邊＝小鼓「噠」',
@@ -155,7 +154,7 @@ class BeatDrummer implements MiniGame {
 
   /** 曲目時間（ms，伺服器時鐘） */
   private songMs() {
-    return this.started ? this.ctx.now() - this.startMs : 0
+    return this.started ? this.ctx.gameTime() * 1000 : 0
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -193,16 +192,14 @@ class BeatDrummer implements MiniGame {
       }
     }
 
-    if (r.kind !== 'ignored') this.pushScore(input.playerId)
-  }
-
-  private pushScore(id: string) {
-    const last = this.lastSent.get(id) ?? -1e9
-    const t = this.songMs()
-    if (t - last < 300) return
-    this.lastSent.set(id, t)
-    const p = this.logic.players.get(id)!
-    this.ctx.sendToPlayers({ score: `${p.score} 分・連擊 ${p.combo}` }, [id])
+    if (r.kind !== 'ignored') {
+      const grade = r.kind === 'judged' ? r.judgment : 'miss'
+      const styles = { perfect: ['完美！', '#fef08a'], great: ['很棒！', '#86efac'], good: ['有打到', '#7dd3fc'], miss: ['未命中', '#fda4af'] }
+      const [text, color] = styles[grade]
+      const p = this.logic.players.get(input.playerId)!
+      this.ctx.sendToPlayers({ score: `${p.score} 分・連擊 ${p.combo}`,
+        feedback: { text, color, kind: grade, lane, seq: ++this.feedbackSeq } }, [input.playerId])
+    }
   }
 
   update(dt: number, now: number) {
@@ -227,7 +224,7 @@ class BeatDrummer implements MiniGame {
         this.ctx.end()
       }
     } else if (this.started) {
-      const missedIds = this.logic.sweep(song)
+      const missedIds = this.logic.sweep(song, 180 / (this.ctx.timeScale ?? 1))
       for (const id of missedIds) {
         this.stage.triggerDrumHit(id, 0, 'miss')
         const ch = this.stage.chars.get(id)
@@ -235,12 +232,6 @@ class BeatDrummer implements MiniGame {
           ch.setAnimation('hit', 1.2)
           this.animHoldUntil.set(id, now + 0.32)
         }
-      }
-
-      // 合成伴奏：保留原曲節拍音軌（時間到就播，落後太多略過）
-      while (this.toneIdx < this.tones.length && this.tones[this.toneIdx].t <= song) {
-        const t = this.tones[this.toneIdx++]
-        if (song - t.t < 120) this.ctx.audio.beep(t.freq, t.dur, t.type, t.vol)
       }
 
       // 角色動作回復為節奏律動 idle
@@ -267,6 +258,7 @@ class BeatDrummer implements MiniGame {
   }
 
   private enterPodium(now: number) {
+    this.ctx.audio.setRhythmTrack?.([])
     this.podiumStartAt = now
     this.ctx.music?.stop()
     this.ctx.audio.victory()
@@ -476,15 +468,9 @@ class BeatDrummer implements MiniGame {
     return out
   }
 
-  pause() {
-    this.pausedAt = this.ctx.now()
-  }
+  pause() {}
 
-  resume() {
-    // 曲目時間跟著暫停，判定與畫面一起往後延
-    if (this.started && this.pausedAt) this.startMs += this.ctx.now() - this.pausedAt
-    this.pausedAt = 0
-  }
+  resume() {}
 
   onPlayerDisconnected() {
     // 節奏遊戲沒有連續輸入；斷線的人之後的音符自然記為 Miss

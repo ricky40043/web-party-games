@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
 import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
 import { buildVisualBackdrop, enableVisualShadows, ComposedGameplayFraming, visualSky, visualTheme } from './expansion-visual'
+import { isRhythmGame } from './rhythm-clock'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
 /** Input kinds that are single moments (judged at press time); joystick axes stay on arrival time. */
@@ -169,7 +170,7 @@ export abstract class ExpansionRound implements MiniGame {
   }
   start() {
     this.started=true;this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)
-    this.ctx.audio.go();if(!this.ctx.music)this.ctx.audio.startBgm(138);this.ctx.sendToPlayers({prompt:this.hint,locked:false});this.begin()
+    this.ctx.audio.go();if(!this.ctx.music&&!isRhythmGame(this.ctx.gameId))this.ctx.audio.startBgm(138);this.ctx.sendToPlayers({prompt:this.hint,locked:false});this.begin()
   }
   onPlayerInput(input:PlayerInput) {
     if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.chars.has(input.playerId)){
@@ -186,7 +187,7 @@ export abstract class ExpansionRound implements MiniGame {
   /** Game time (s) at which the player pressed: arrival time minus that input's delay (≤0.5 s), never earlier than the player's previous press. */
   protected pressTime(input:PlayerInput){
     const lag=Math.min(MAX_REWIND,Math.max(0,(this.ctx.now()-this.ctx.inputTime(input))/1000))
-    const base=this.ctx.music?this.ctx.gameTime():this.now
+    const base=isRhythmGame(this.ctx.gameId)?this.ctx.gameTime():this.now
     const t=Math.max(this.lastPress.get(input.playerId)??0,base-lag,0)
     this.lastPress.set(input.playerId,t)
     return t
@@ -246,7 +247,7 @@ export abstract class ExpansionRound implements MiniGame {
       if(this.isOver()){
         this.result={scores:this.scores(),details:this.details(),teams:this.teams()}
         this.endedAt=now
-        this.ctx.music?.stop();this.ctx.audio.stopBgm();this.ctx.audio.finish()
+        this.ctx.music?.stop();this.ctx.audio.stopBgm();this.ctx.audio.setRhythmTrack?.([]);this.ctx.audio.finish()
         this.ctx.sendToPlayers({prompt:'回合結束！',locked:true})
       }
     }

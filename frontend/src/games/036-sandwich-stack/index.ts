@@ -66,14 +66,11 @@ class SandwichStack implements MiniGame {
 
   private now = 0
   private startMs = 0
-  private pausedAt = 0
   private started = false
   private destroyed = false
   private preTime = 0
   private preLastMs = 0
 
-  private playedNote = 0
-  private playedBeat = 0
   private popups: Popup[] = []
   private feedbackSeq = 0
   private animResetAt = new Map<string, number>()
@@ -162,7 +159,8 @@ class SandwichStack implements MiniGame {
   }
 
   start() {
-    this.startMs = this.ctx.now()
+    if (!this.ctx.music) this.ctx.audio.setRhythmTrack?.(this.buildRhythmTrack())
+    this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
     this.started = true
     this.ctx.sendToPlayers({
       prompt: '🔴 左：放料　🔵 右：蓋吐司',
@@ -174,7 +172,7 @@ class SandwichStack implements MiniGame {
 
   private songMs() {
     if (!this.started) return 0
-    return (this.pausedAt || this.ctx.now()) - this.startMs
+    return this.ctx.gameTime() * 1000
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -340,9 +338,8 @@ class SandwichStack implements MiniGame {
       if (elapsed >= PODIUM_SEC) {
         this.ctx.end()
       }
-    } else if (this.started && !this.pausedAt) {
+    } else if (this.started) {
       const t = this.songMs()
-      this.playMusic(t)
       this.logic.sweep(t).forEach((ev) => this.handle(ev))
       this.popups = this.popups.filter((pp) => t - pp.at < 850)
 
@@ -468,6 +465,7 @@ class SandwichStack implements MiniGame {
   }
 
   private enterPodium(now: number) {
+    this.ctx.audio.setRhythmTrack?.([])
     this.podiumStartAt = now
     this.clearAllNoteMeshes()
     this.ctx.music?.stop()
@@ -526,20 +524,21 @@ class SandwichStack implements MiniGame {
     this.engine.camera.lookAt(this.camLook)
   }
 
-  private playMusic(t: number) {
-    if(this.ctx.music)return
-    const durMs = this.ctx.duration * 1000
-    while (this.playedBeat * BEAT_MS <= t && this.playedBeat * BEAT_MS < durMs) {
-      const b = this.playedBeat++
-      if (b % 2 === 0) this.ctx.audio.beep(85, 0.14, 'sine', 0.16)
-      else this.ctx.audio.beep(160, 0.06, 'triangle', 0.06)
-      this.ctx.audio.beep(2200, 0.02, 'square', 0.02)
-    }
-    while (this.playedNote < this.notes.length && this.notes[this.playedNote].t <= t) {
-      const n = this.notes[this.playedNote++]
-      if (n.kind === 'bread') this.ctx.audio.beep(147, 0.25, 'sawtooth', 0.05)
-      else this.ctx.audio.beep(SCALE[n.pitch], 0.14, 'triangle', 0.07)
-    }
+  private buildRhythmTrack() {
+    const beat = Array.from({ length: Math.ceil(this.ctx.duration * 1000 / BEAT_MS) }, (_, i) => ({
+      t: i * BEAT_MS,
+      freq: i % 2 ? 160 : 85,
+      dur: i % 2 ? 0.06 : 0.14,
+      type: i % 2 ? 'triangle' as const : 'sine' as const,
+      vol: i % 2 ? 0.06 : 0.16,
+    }))
+    return [...beat, ...this.notes.map(n => ({
+      t: n.t,
+      freq: n.kind === 'bread' ? 147 : SCALE[n.pitch],
+      dur: n.kind === 'bread' ? 0.25 : 0.14,
+      type: n.kind === 'bread' ? 'sawtooth' as const : 'triangle' as const,
+      vol: n.kind === 'bread' ? 0.05 : 0.09,
+    }))]
   }
 
   /** 將 3D 世界座標投影到 1920x1080 HUD 座標 */
@@ -628,9 +627,11 @@ class SandwichStack implements MiniGame {
     g.stroke()
 
     // 節拍豎線（隨音樂拍點往左移動，強化節奏感）
-    const beatMs = this.ctx.music ? 60000 / this.ctx.music.bpm : BEAT_MS
-    const firstBeat = Math.floor(t / beatMs) * beatMs
-    for (let bt = firstBeat; bt <= t + HUD_LOOKAHEAD_MS; bt += beatMs) {
+    const measured = this.ctx.music?.beats
+    const firstBeat = measured ? Math.max(0, this.ctx.music!.indexAt((t - 100) / 1000)) : Math.floor(t / BEAT_MS)
+    for (let i = firstBeat; ; i++) {
+      const bt = measured ? (measured[i] ?? Infinity) * 1000 : i * BEAT_MS
+      if (bt > t + HUD_LOOKAHEAD_MS) break
       const ahead = bt - t
       if (ahead < -100 || ahead > HUD_LOOKAHEAD_MS) continue
       const bx = judgeX + (ahead / HUD_LOOKAHEAD_MS) * trackLen
@@ -745,18 +746,9 @@ class SandwichStack implements MiniGame {
     })
   }
 
-  pause() {
-    if (this.started && !this.pausedAt) this.pausedAt = this.ctx.now()
-  }
+  pause() {}
 
-  resume() {
-    if (!this.pausedAt) return
-    this.startMs += this.ctx.now() - this.pausedAt
-    this.pausedAt = 0
-    if (this.started) {
-      this.ctx.sendToPlayers({ phoneVisual: this.buildPhoneVisual() })
-    }
-  }
+  resume() {}
 
   onPlayerDisconnected() {
     // 單次點擊節奏遊戲沒有連續狀態；斷線的人之後的食材都會失誤

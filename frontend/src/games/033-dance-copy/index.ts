@@ -78,7 +78,6 @@ interface RecentFeedback {
 class DanceCopy implements MiniGame {
   private logic!: DanceCopyLogic
   private tones: Tone[] = []
-  private toneIdx = 0
   private engine!: three.PartyThreeEngine
   private disco!: DiscoSceneRefs
   private particles!: three.ParticleSystem
@@ -87,7 +86,6 @@ class DanceCopy implements MiniGame {
   private now = 0
   private startMs = 0
   private started = false
-  private pausedAt = 0
   private preTime = 0
   private preLastMs = 0
   private destroyed = false
@@ -188,7 +186,8 @@ class DanceCopy implements MiniGame {
   }
 
   start() {
-    this.startMs = this.ctx.now()
+    this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
+    this.ctx.audio.setRhythmTrack?.(this.tones)
     this.started = true
     // 開賽立刻讓所有舞台角色開始熱舞
     this.disco.stage.chars.forEach((ch) => ch.setAnimation('dance', 1.15))
@@ -201,7 +200,7 @@ class DanceCopy implements MiniGame {
   }
 
   private songMs() {
-    return this.started ? this.ctx.now() - this.startMs : 0
+    return this.started ? this.ctx.gameTime() * 1000 : 0
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -397,7 +396,7 @@ class DanceCopy implements MiniGame {
       }
     } else if (this.started) {
       // 保留原本節拍音軌與掃描 Miss 規則
-      const missed = this.logic.sweep(song)
+      const missed = this.logic.sweep(song, 180 / (this.ctx.timeScale ?? 1))
       for (const id of missed) {
         this.triggerDanceError(id, song)
         this.pushFeedback(id, {
@@ -406,10 +405,6 @@ class DanceCopy implements MiniGame {
           kind: 'miss',
           seq: ++this.feedbackSeq,
         })
-      }
-      while (this.toneIdx < this.tones.length && this.tones[this.toneIdx].t <= song) {
-        const t = this.tones[this.toneIdx++]
-        if (song - t.t < 120) this.ctx.audio.beep(t.freq, t.dur, t.type, t.vol)
       }
 
       const relSong = song - LEAD_MS
@@ -491,6 +486,7 @@ class DanceCopy implements MiniGame {
   }
 
   private enterPodium(now: number) {
+    this.ctx.audio.setRhythmTrack?.([])
     this.podiumStartAt = now
     this.ctx.music?.stop()
     this.ctx.audio.victory()
@@ -755,17 +751,9 @@ class DanceCopy implements MiniGame {
     }
   }
 
-  pause() {
-    this.pausedAt = this.ctx.now()
-  }
+  pause() {}
 
-  resume() {
-    if (this.started && this.pausedAt) {
-      this.startMs += this.ctx.now() - this.pausedAt
-      this.ctx.sendToPlayers({ phoneVisual: this.buildPhoneVisual() })
-    }
-    this.pausedAt = 0
-  }
+  resume() {}
 
   onPlayerDisconnected() {
     // 沒有連續輸入；斷線的人之後的音符自然記為 Miss

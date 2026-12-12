@@ -7,6 +7,7 @@ import { SwingDetector, resolveSwingDirection, capture, vibrate, type MotionSamp
 import { useMotionGate } from './useMotionGate'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
+const emit = defineEmits<{ strike: [lane: number] }>()
 const detector = new SwingDetector()
 const lastPower = ref(0)
 const swings = ref(0)
@@ -30,6 +31,7 @@ function onSample(s: MotionSample) {
   props.sender.discrete('swing', { dir, measuredDir: ev.dir, power: Math.round(ev.power * 100) / 100 })
   lastPower.value = ev.power
   swings.value++
+  emit('strike', 0)
   vibrate(20)
 }
 const gate = useMotionGate(onSample)
@@ -46,6 +48,12 @@ function tick() {
 function holdDown(e: PointerEvent) {
   e.preventDefault()
   if (blocked.value || !props.sender || charging.value) return
+  if (props.config.rhythmTap) {
+    props.sender.discrete('swing', { dir: 'down', power: 0.65, fallback: true })
+    emit('strike', 0)
+    vibrate(20)
+    return
+  }
   capture(e)
   charging.value = true
   startAt = performance.now()
@@ -87,30 +95,31 @@ onBeforeUnmount(cancelCharge)
     @enable="gate.enable()"
     @fallback="gate.useFallback($event)"
   >
-    <div class="flex h-full flex-col items-center justify-center gap-6 text-center">
-      <div class="text-8xl" :class="blocked ? 'opacity-40' : 'animate-swing'">🔨</div>
-      <p class="text-2xl font-black">{{ blocked ? '等一下…' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
+    <div class="flex h-full flex-col items-center justify-center text-center" :class="config.rhythmTap ? 'gap-1' : 'gap-6'">
+      <div :class="[config.rhythmTap ? 'text-4xl' : 'text-8xl', blocked ? 'opacity-40' : 'animate-swing']">{{ config.rhythmTap ? '🎼' : '🔨' }}</div>
+      <p class="font-black" :class="config.rhythmTap ? 'text-base' : 'text-2xl'">{{ blocked ? '等一下…' : config.rhythmTap ? '音符到線時揮動' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
       <p data-testid="swing-feedback" class="text-lg font-bold text-party-300" aria-live="polite">已偵測 {{ swings }} 次揮動</p>
-      <p class="text-sm text-white/70">感測加速度 {{ liveMagnitude }} m/s² · 輕鬆揮動手腕即可</p>
-      <div class="h-4 w-64 overflow-hidden rounded-full bg-white/15">
+      <p v-if="!config.rhythmTap" class="text-sm text-white/70">感測加速度 {{ liveMagnitude }} m/s² · 輕鬆揮動手腕即可</p>
+      <div v-if="!config.rhythmTap" class="h-4 w-64 overflow-hidden rounded-full bg-white/15">
         <div class="h-full bg-party-400 transition-all" :style="{ width: `${lastPower * 100}%` }" />
       </div>
     </div>
     <template #fallback>
-      <div class="flex h-full flex-col items-center justify-center gap-4 p-6">
+      <div class="flex h-full flex-col items-center justify-center" :class="config.rhythmTap ? 'gap-1 px-3 py-1' : 'gap-4 p-6'">
         <button
           data-testid="btn-swing"
-          class="pad-surface relative aspect-square w-[min(74vw,50vh)] overflow-hidden rounded-full border-[8px] border-white/80 bg-sky2-400 text-3xl font-black text-[#00263a]"
+          class="pad-surface relative overflow-hidden border-white/80 bg-sky2-400 text-3xl font-black text-[#00263a]"
           :class="blocked ? 'opacity-40' : ''"
+          :style="config.rhythmTap ? 'height: min(94px, 16dvh); width: min(84vw, 380px); border-width: 3px; border-radius: 1.5rem' : 'aspect-ratio: 1; width: min(74vw, 50vh); border-width: 8px; border-radius: 9999px'"
           @pointerdown="holdDown"
           @pointerup="holdUp"
           @pointercancel="cancelCharge"
           @lostpointercapture="cancelCharge"
         >
           <span class="absolute inset-x-0 bottom-0 bg-rose-500/70" :style="{ height: `${charge * 100}%` }" />
-          <span class="relative">{{ charging ? '放開出手' : '按住蓄力' }}</span>
+          <span class="relative">{{ config.rhythmTap ? '♪ 指揮' : charging ? '放開出手' : '按住蓄力' }}</span>
         </button>
-        <p class="text-white/70">按越久力道越大，放開就揮</p>
+        <p class="text-xs text-white/75">{{ config.rhythmTap ? '音符到線時點一下' : '按越久力道越大，放開就揮' }}</p>
       </div>
     </template>
   </MotionGate>

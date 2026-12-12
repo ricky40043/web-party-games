@@ -251,10 +251,10 @@ export class DanceCopyLogic {
   }
 
   /** 過了判定範圍還沒完成的音符（含只按一半的雙押）記為 Miss */
-  sweep(songMs: number): string[] {
+  sweep(songMs: number, arrivalGraceMs = 0): string[] {
     const missed = new Set<string>()
     for (const n of this.chart) {
-      if (n.t + this.window.good >= songMs) break
+      if (n.t + this.window.good + arrivalGraceMs >= songMs) break
       this.players.forEach((p, id) => {
         if (p.judged.has(n.id)) return
         p.partial.delete(n.id)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, type Component } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import HoldRelease from './HoldRelease.vue'
@@ -14,6 +14,7 @@ import TiltController from './TiltController.vue'
 import Touchpad from './Touchpad.vue'
 import PhoneMoleGrid from './PhoneMoleGrid.vue'
 import PhoneVisualPanel from './PhoneVisualPanel.vue'
+import { vibrate } from './motion'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 
@@ -30,11 +31,36 @@ const components: Record<ControllerConfig['type'], Component> = {
 }
 const current = computed(() => props.config.type === 'multi-button' && props.config.swipeRepeatMs !== undefined
   ? SwipeDirection : components[props.config.type])
+const rhythm = computed(() => Boolean(props.state.rhythmClock || props.state.phoneVisual?.kind === 'rhythm'))
+const strike = ref<{ lane: number; seq: number } | null>(null)
+const feedback = ref(props.state.feedback ?? null)
+let seq = 0
+let strikeTimer: ReturnType<typeof setTimeout> | undefined
+let feedbackTimer: ReturnType<typeof setTimeout> | undefined
+function pressed(lane = 0) {
+  if (!rhythm.value && props.config.type !== 'rhythm') return
+  strike.value = { lane, seq: ++seq }
+  clearTimeout(strikeTimer)
+  strikeTimer = setTimeout(() => { strike.value = null }, 300)
+}
+watch(() => props.state.feedback, (value) => {
+  clearTimeout(feedbackTimer)
+  feedback.value = value ?? null
+  if (!value) return
+  if (value.kind === 'perfect') vibrate(24)
+  else if (value.kind === 'miss') vibrate([24, 30, 24])
+  else if (value.kind !== 'input') vibrate(14)
+  feedbackTimer = setTimeout(() => { feedback.value = null }, 650)
+})
+onBeforeUnmount(() => {
+  clearTimeout(strikeTimer)
+  clearTimeout(feedbackTimer)
+})
 </script>
 
 <template>
-  <div class="flex h-full w-full flex-col">
-    <p v-if="state.prompt" data-testid="controller-prompt" class="px-4 pt-2 text-center text-lg font-black leading-snug">{{ state.prompt }}</p>
+  <div class="relative flex h-full w-full flex-col">
+    <p v-if="state.prompt" data-testid="controller-prompt" class="shrink-0 px-3 pt-2 text-center font-black leading-snug" :class="rhythm ? 'text-sm' : 'text-lg'">{{ state.prompt }}</p>
     <div v-if="state.phoneVisual && state.score" class="shrink-0 text-center text-sm font-bold text-amber-200">{{ state.score }}</div>
 
     <!-- 打地鼠類：直接把 9 格做成可點擊冒地鼠盤面，不重複顯示上下兩組九宮格 -->
@@ -46,12 +72,34 @@ const current = computed(() => props.config.type === 'multi-button' && props.con
       <PhoneVisualPanel
         v-if="state.phoneVisual && config.type !== 'touchpad'"
         :visual="state.phoneVisual"
-        :feedback="state.feedback"
-        :class="state.phoneVisual.kind === 'rhythm' ? 'min-h-[200px] flex-1' : 'max-h-[42vh] shrink-0 overflow-y-auto'"
+        :feedback="feedback"
+        :rhythm-clock="state.rhythmClock"
+        :strike="strike"
+        :class="state.phoneVisual.kind === 'rhythm' ? 'min-h-[115px] flex-1' : 'max-h-[42vh] shrink-0 overflow-y-auto'"
       />
-      <div :class="state.phoneVisual?.kind === 'rhythm' ? 'shrink-0 pb-3 pt-1' : 'min-h-0 flex-1'">
-        <component :is="current" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+      <div v-if="rhythm" class="pointer-events-none grid h-9 shrink-0 place-items-center" aria-live="polite">
+        <div
+          v-if="feedback" :key="'grade-' + feedback.seq" data-testid="rhythm-feedback"
+          :data-grade="feedback.kind" class="rhythm-result rounded-full border-2 bg-slate-950 px-4 text-lg font-black"
+          :style="{ color: feedback.color, borderColor: feedback.color, boxShadow: '0 0 16px ' + feedback.color + '70' }"
+        >{{ feedback.text }} <small v-if="feedback.sub" class="text-xs text-white">{{ feedback.sub }}</small></div>
+        <span v-else-if="strike" :key="'tap-' + strike.seq" class="rhythm-result text-sm font-black tracking-wider text-white">已按下</span>
+      </div>
+      <div class="relative" :class="state.phoneVisual?.kind === 'rhythm' ? 'shrink-0 pb-2' : 'min-h-0 flex-1'">
+        <component :is="current" :config="config" :state="state" :sender="sender" :disabled="disabled" @strike="pressed" />
+        <div v-if="strike" :key="strike.seq" data-testid="rhythm-tap-flash" :data-lane="strike.lane" aria-hidden="true" class="rhythm-impact pointer-events-none absolute inset-1 rounded-3xl" />
       </div>
     </template>
   </div>
 </template>
+
+<style scoped>
+.rhythm-impact { animation: rhythm-impact 300ms ease-out both; border: 3px solid #d5fbff; }
+.rhythm-result { animation: rhythm-result 190ms cubic-bezier(.18,.8,.3,1.32) both; }
+@keyframes rhythm-impact {
+  0% { opacity: 1; box-shadow: inset 0 0 32px #8af3ffc0, 0 0 18px #67e8f9; }
+  100% { opacity: 0; transform: scale(1.025); box-shadow: inset 0 0 0 #8af3ff00; }
+}
+@keyframes rhythm-result { from { transform: scale(.75); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rhythm-impact, .rhythm-result { animation: none; } }
+</style>

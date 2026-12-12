@@ -1,8 +1,10 @@
 import {audioSettings} from './audio'
 import {BeatTimeline,chooseTrack,extendTimeline,type MusicCatalog,type MusicTrack} from './rhythm-timeline'
+import { rhythmGuide } from './rhythm-clock'
 export class RhythmMusic extends BeatTimeline{
  private source:AudioBufferSourceNode|null=null
  private anchor=0
+ private silent=false
  private offset=0
  private running=false
  private stopped=false
@@ -15,6 +17,26 @@ export class RhythmMusic extends BeatTimeline{
   super(beats,track.bpm);this.gain=ac.createGain();this.gain.connect(ac.destination);this.unsub=audioSettings.subscribe(()=>this.sync());this.sync()
  }
  private sync(){this.gain.gain.value=audioSettings.effectiveVolume*this.level}
+ /** Mix the brief guide into the decoded track so it shares the source sample clock. */
+ addGuide(notes: readonly { t: number; lane: number }[]) {
+  if (this.running || this.closed) return
+  const rate = this.buffer.sampleRate
+  for (const cue of rhythmGuide(notes)) {
+   const at = Math.round(cue.t * rate / 1000)
+   if (at < 0 || at >= this.buffer.length) continue
+   const length = Math.min(Math.round(rate * cue.dur), this.buffer.length - at)
+   const tone = Float32Array.from({ length }, (_, i) => {
+    const envelope = Math.min(1, i / (rate * .003)) * (1 - i / length) ** 2
+    return Math.sin(2 * Math.PI * cue.freq * i / rate) * cue.vol * envelope
+   })
+   for (let ch = 0; ch < this.buffer.numberOfChannels; ch++) {
+    const samples = this.buffer.getChannelData(ch)
+    for (let i = 0; i < length; i++) samples[at + i] = Math.max(-1, Math.min(1, samples[at + i] + tone[i]))
+   }
+  }
+ }
+ useSilentClock() { this.silent = true }
+ private clock() { return this.silent ? performance.now() / 1000 : this.ac.currentTime }
  static async load(game:string,round:string,duration:number,timeScale:number,selected?:number){
   // Staged assets must not change production gameplay without explicit opt-in.
   if(import.meta.env.VITE_ENABLE_GEMINI_RHYTHM!=='true')return
@@ -46,7 +68,7 @@ export class RhythmMusic extends BeatTimeline{
   return new Promise(resolve=>{
    const panel=document.createElement('div');panel.style.cssText='position:absolute;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:12px;padding:20px;background:#334155;color:white;border-radius:12px'
    const b=document.createElement('button');this.button=b;b.textContent='點擊啟用音樂並開始遊戲';b.dataset.testid='rhythm-unlock'
-   const skip=document.createElement('button');skip.textContent='不播放新音樂，繼續遊戲';skip.dataset.testid='rhythm-skip'
+   const skip=document.createElement('button');skip.textContent='靜音開始遊戲';skip.dataset.testid='rhythm-skip'
    const finish=(ok:boolean)=>{panel.remove();this.button=null;this.finishUnlock=null;resolve(ok)}
    this.finishUnlock=finish
    b.onclick=()=>{void this.ac.resume().then(()=>{if(!this.closed&&this.ac.state==='running')this.finishUnlock?.(true)}).catch(()=>{})}
@@ -56,9 +78,9 @@ export class RhythmMusic extends BeatTimeline{
  }
  private stopSource(){if(this.source){try{this.source.stop()}catch{/* already stopped */}this.source.disconnect();this.source=null}}
  start(){if(this.closed)return;this.stopSource();this.running=false;this.offset=0;this.stopped=false;this.resume()}
- position(){return this.offset+(this.running?Math.max(0,this.ac.currentTime-this.anchor)*this.rate:0)}
+ position(){return this.offset+(this.running?Math.max(0,this.clock()-this.anchor)*this.rate:0)}
  pause(){if(!this.running)return;this.offset=this.position();this.running=false;this.stopSource()}
- resume(){if(this.running||this.closed)return;this.anchor=this.ac.currentTime;this.running=true;if(!this.stopped&&this.offset<this.buffer.duration){const s=this.ac.createBufferSource();s.buffer=this.buffer;s.playbackRate.value=this.rate;s.connect(this.gain);s.start(this.anchor,this.offset);this.source=s}}
+ resume(){if(this.running||this.closed)return;this.anchor=this.clock();this.running=true;if(!this.silent&&!this.stopped&&this.offset<this.buffer.duration){const s=this.ac.createBufferSource();s.buffer=this.buffer;s.playbackRate.value=this.rate;s.connect(this.gain);s.start(this.anchor,this.offset);this.source=s}}
  stop(){this.stopped=true;this.stopSource()}
  close(){if(this.closed)return;this.closed=true;this.finishUnlock?.(false);this.button?.remove();this.pause();this.stop();this.gain.disconnect();this.unsub();void this.ac.close().catch(()=>{})}
 }

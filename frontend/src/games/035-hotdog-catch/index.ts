@@ -9,6 +9,8 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { BEAT_MS, BPM, generateChart, HotdogLogic, type HitEvent, type Judge, type Note, type Topping } from './logic'
+import { drawRhythmRail } from '@/sdk/rhythm-stage'
+import type { PhoneRhythmNote } from '@/sdk/phone-visual'
 import {
   BUN_BASE_Y,
   BUN_Z,
@@ -54,6 +56,7 @@ interface DropAnim {
 class HotdogCatch implements MiniGame {
   private logic!: HotdogLogic
   private notes!: Note[]
+  private phoneNotes: PhoneRhythmNote[] = []
   private engine!: three.PartyThreeEngine
   private scene3d!: HotdogSceneRefs
   private particles!: three.ParticleSystem
@@ -69,15 +72,13 @@ class HotdogCatch implements MiniGame {
   // 時間與狀態
   private now = 0
   private startMs = 0
-  private pausedAt = 0
   private started = false
   private destroyed = false
   private preTime = 0
   private preLastMs = 0
-  private playedNote = 0
-  private playedBeat = 0
   private podiumStartAt: number | null = null
   private lastSent = new Map<string, number>()
+  private feedbackSeq = 0
 
   // 鏡頭平滑插值
   private camPos = new THREE.Vector3()
@@ -88,6 +89,7 @@ class HotdogCatch implements MiniGame {
 
   initialize() {
     this.notes = generateChart(this.ctx.random, this.ctx.duration, this.ctx.music ? b=>this.ctx.music!.beatAt(b)*1000 : undefined)
+    this.phoneNotes = this.notes.map(n => ({ t: n.t, lane: 0, label: '♪', color: '#fba656' }))
     this.logic = new HotdogLogic(
       this.ctx.players.map((p) => p.id),
       this.notes,
@@ -152,14 +154,18 @@ class HotdogCatch implements MiniGame {
   }
 
   start() {
-    this.startMs = this.ctx.now()
+    if (!this.ctx.music) this.ctx.audio.setRhythmTrack?.(this.buildRhythmTrack())
+    this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '配料掉到麵包上時按下！', locked: false, score: '0 分' })
+    this.ctx.sendToPlayers({ prompt: '配料到線時按「接住」', locked: false, score: '0 分', phoneVisual: {
+      kind: 'rhythm', title: '熱狗攤拍譜', originMs: this.startMs, lanes: 1,
+      laneLabels: [{ label: '接住', color: '#fba656' }], notes: this.phoneNotes,
+    } })
   }
 
   private songMs() {
     if (!this.started) return 0
-    return (this.pausedAt || this.ctx.now()) - this.startMs
+    return this.ctx.gameTime() * 1000
   }
 
   private getPlayCameraPose(): { pos: THREE.Vector3; look: THREE.Vector3 } {
@@ -191,6 +197,12 @@ class HotdogCatch implements MiniGame {
     const ev = this.logic.hit(input.playerId, this.ctx.inputTime(input) - this.startMs)
     if (!ev) return
     this.handle(ev)
+    const grade = ev.type === 'stray' ? 'miss' : ev.judge
+    const p = this.logic.players.get(ev.playerId)!
+    this.ctx.sendToPlayers({ score: `${p.score} 分 · ${p.combo} 連擊`, feedback: {
+      text: ev.type === 'stray' ? '太早／太晚' : JUDGE_TEXT[grade], color: JUDGE_COLOR[grade],
+      kind: grade, lane: 0, seq: ++this.feedbackSeq,
+    } }, [ev.playerId])
   }
 
   private handle(ev: HitEvent) {
@@ -322,9 +334,8 @@ class HotdogCatch implements MiniGame {
       if (elapsed >= PODIUM_SEC) {
         this.ctx.end()
       }
-    } else if (this.started && !this.pausedAt) {
+    } else if (this.started) {
       const t = this.songMs()
-      this.playMusic(t)
       this.logic.sweep(t).forEach((ev) => this.handle(ev))
       this.popups = this.popups.filter((p) => t - p.at < 700)
 
@@ -352,6 +363,7 @@ class HotdogCatch implements MiniGame {
   }
 
   private enterPodium(now: number) {
+    this.ctx.audio.setRhythmTrack?.([])
     this.podiumStartAt = now
     this.clearAllFallingMeshes()
     this.ctx.music?.stop()
@@ -500,18 +512,15 @@ class HotdogCatch implements MiniGame {
   }
 
   /** 合成伴奏：每拍鼓聲＋音符出現時的旋律（保留原節拍音軌） */
-  private playMusic(t: number) {
-    if(this.ctx.music)return
-    const durMs = this.ctx.duration * 1000
-    while (this.playedBeat * BEAT_MS <= t && this.playedBeat * BEAT_MS < durMs) {
-      const b = this.playedBeat++
-      if (b % 2 === 0) this.ctx.audio.beep(90, 0.14, 'sine', 0.16)
-      else this.ctx.audio.beep(1800, 0.03, 'square', 0.025)
-    }
-    while (this.playedNote < this.notes.length && this.notes[this.playedNote].t <= t) {
-      const n = this.notes[this.playedNote++]
-      this.ctx.audio.beep(SCALE[n.pitch], 0.16, 'triangle', 0.07)
-    }
+  private buildRhythmTrack() {
+    const beat = Array.from({ length: Math.ceil(this.ctx.duration * 1000 / BEAT_MS) }, (_, i) => ({
+      t: i * BEAT_MS,
+      freq: i % 2 ? 1800 : 90,
+      dur: i % 2 ? 0.03 : 0.14,
+      type: i % 2 ? 'square' as const : 'sine' as const,
+      vol: i % 2 ? 0.025 : 0.16,
+    }))
+    return [...beat, ...this.notes.map(n => ({ t: n.t, freq: SCALE[n.pitch], dur: 0.16, type: 'triangle' as const, vol: 0.09 }))]
   }
 
   private projectToHud(wx: number, wy: number, wz: number, width: number, height: number) {
@@ -546,6 +555,7 @@ class HotdogCatch implements MiniGame {
 
     // 3. 連擊徽章與判定浮字（3D 投影至各選手上方）
     if (this.started) {
+      drawRhythmRail(g, this.phoneNotes, t, '配料落線 · 接住', 156)
       this.ctx.players.forEach((p) => {
         const st = this.logic.players.get(p.id)!
         const station = this.scene3d.stations.get(p.id)
@@ -584,15 +594,9 @@ class HotdogCatch implements MiniGame {
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
   }
 
-  pause() {
-    if (this.started && !this.pausedAt) this.pausedAt = this.ctx.now()
-  }
+  pause() {}
 
-  resume() {
-    if (!this.pausedAt) return
-    this.startMs += this.ctx.now() - this.pausedAt
-    this.pausedAt = 0
-  }
+  resume() {}
 
   onPlayerDisconnected() {
     // 單次點擊遊戲沒有連續狀態；斷線的人之後的配料都會掉到地上
@@ -620,7 +624,7 @@ export default defineGame({
     '完美／很棒疊上熱狗、還行掉一半、失誤掉地上；亂按會扣分',
     '連擊越多加成越高，總分最高的人登上 3D 頒獎台！',
   ],
-  controller: { type: 'rhythm', lanes: 1 },
+  controller: { type: 'rhythm', lanes: 1, buttons: [{ id: '0', label: '接住 🌭', color: '#f08a43' }] },
   scoring: { unit: '分' },
   create: (ctx) => new HotdogCatch(ctx),
 })

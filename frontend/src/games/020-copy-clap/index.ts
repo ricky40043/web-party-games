@@ -21,6 +21,7 @@ const LANE_FREQ = [880, 220]
 const LANE_COLOR = ['#ff4d6d', '#3a86ff']
 const LANE_HEX_NUM = [0xff4d6d, 0x3a86ff]
 const LANE_NAME = ['高音', '低音']
+const LANE_LABELS = LANE_NAME.map((label, i) => ({ label, color: LANE_COLOR[i] }))
 
 type Phase = 'wait' | 'intro' | 'demo' | 'play' | 'result' | 'podium' | 'done'
 
@@ -58,6 +59,7 @@ class CopyClap implements MiniGame {
 
   private now = 0
   private phase: Phase = 'wait'
+  private feedbackSeq = 0
   private started = false
   private destroyed = false
   private preTime = 0
@@ -168,27 +170,34 @@ class CopyClap implements MiniGame {
       this.setDeskFlash(p.id, new THREE.Color(p.hex), 0.45)
     })
 
-    this.ctx.sendToPlayers({ prompt: `第 ${r + 1} 輪：仔細聽…`, locked: true })
+    const demoMs = (this.ctx.gameTime() + INTRO) * 1000
+    this.ctx.audio.setRhythmTrack?.(pattern.map(note => ({
+      t: demoMs + note.t, freq: LANE_FREQ[note.lane], dur: .16,
+      type: note.lane === 0 ? 'triangle' : 'square', vol: .12,
+    })))
+    this.ctx.sendToPlayers({
+      prompt: `第 ${r + 1} 輪：仔細聽…`, locked: true, feedback: null,
+      phoneVisual: {
+        kind: 'rhythm', title: '聽示範，記住左右和間隔', originMs: 0,
+        lanes: 2, laneLabels: LANE_LABELS,
+        notes: pattern.map(note => ({ t: demoMs + note.t, lane: note.lane })),
+      },
+    })
     this.ctx.after(INTRO, () => {
-      if (this.destroyed || this.phase === 'podium' || this.phase === 'done') return
-      this.setPhase('demo')
-      pattern.forEach((note, i) => {
-        this.ctx.after(note.t / 1000, () => {
-          if (this.destroyed || this.phase !== 'demo') return
-          this.demoNote = i
-          this.lit[note.lane] = this.ctx.gameTime() + 0.24
-          this.ctx.audio.beep(LANE_FREQ[note.lane], 0.18, note.lane === 0 ? 'triangle' : 'square', 0.12)
-
-          // 3D 舞台音箱脈動閃金光 + 對應鼓面彈跳 + 舞台上方星光粒子
-          const lane = note.lane as 0 | 1
-          this.stage.pulseBeat(lane, 1.0)
-          const spX = lane === 0 ? -8.7 : 8.7
-          this.particles.spawnSparks(spX, 4.9, -3.4, 0xfacc15, 7)
-        })
+      if (!this.destroyed && this.phase === 'intro') this.setPhase('demo')
+    })
+    pattern.forEach((note, i) => {
+      this.ctx.after(INTRO + note.t / 1000, () => {
+        if (this.destroyed || this.phase !== 'demo') return
+        this.demoNote = i
+        this.lit[note.lane] = this.ctx.gameTime() + 0.24
+        const lane = note.lane as 0 | 1
+        this.stage.pulseBeat(lane, 1.0)
+        this.particles.spawnSparks(lane === 0 ? -8.7 : 8.7, 4.9, -3.4, 0xfacc15, 7)
       })
-      this.ctx.after(patternLength(pattern) / 1000 + DEMO_TAIL, () => {
-        if (!this.destroyed && this.phase === 'demo') this.openPlay()
-      })
+    })
+    this.ctx.after(INTRO + patternLength(pattern) / 1000 + DEMO_TAIL, () => {
+      if (!this.destroyed && this.phase === 'demo') this.openPlay()
     })
   }
 
@@ -197,7 +206,10 @@ class CopyClap implements MiniGame {
     this.logic.openInput()
     this.playStartAt = this.now
     this.playDuration = patternLength(this.logic.pattern) / 1000 + PLAY_SLACK
-    this.ctx.sendToPlayers({ prompt: `換你！第 ${this.logic.round + 1} 輪（左高音・右低音）`, locked: false })
+    this.ctx.sendToPlayers({
+      prompt: `換你！第 ${this.logic.round + 1} 輪（左高音・右低音）`, locked: false,
+      phoneVisual: { kind: 'rhythm', title: '照剛才的順序與間隔拍回去', originMs: 0, lanes: 2, laneLabels: LANE_LABELS, notes: [] },
+    })
     this.ctx.audio.tick()
     this.playEnd = this.ctx.after(this.playDuration, () => this.closeRound())
   }
@@ -281,6 +293,9 @@ class CopyClap implements MiniGame {
     if (input.inputType !== 'beat' || this.phase !== 'play') return
     const lane = Number(input.inputData?.lane)
     if (!this.logic.tap(input.playerId, lane, this.ctx.inputTime(input))) return
+    this.ctx.sendToPlayers({ feedback: {
+      text: `已拍・${LANE_NAME[lane]}`, color: LANE_COLOR[lane], kind: 'input', lane, seq: ++this.feedbackSeq,
+    } }, [input.playerId])
 
     this.lastTapAt.set(input.playerId, this.now)
     this.playerFlashAt.set(input.playerId, this.now + 0.22)

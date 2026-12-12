@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { GameRuntime } from './runtime'
 import { RhythmMusic } from './rhythm-music'
 import { serverClock } from './clock'
+import { rhythmPosition } from './rhythm-clock'
 import type { GameContext, MiniGame, PlayerInput, ResolvedGame } from './types'
 
 function fakeGame(make: (ctx: GameContext, calls: string[]) => Partial<MiniGame>) {
@@ -38,6 +39,7 @@ function makeRuntime(def: ResolvedGame, onResult = vi.fn(), timeScale = 1) {
   const frames = new Map<number, FrameRequestCallback>()
   let id = 0
   const stage = document.createElement('div')
+  const sendToPlayers = vi.fn()
   const rt = new GameRuntime({
     game: def,
     roundId: 'round-1',
@@ -45,7 +47,7 @@ function makeRuntime(def: ResolvedGame, onResult = vi.fn(), timeScale = 1) {
     timeScale,
     players: [{ id: 'p1', name: 'A', avatar: '', color: 'red', hex: '#f00', character: 'cat', emoji: '🐱' }],
     stage,
-    sendToPlayers: vi.fn(),
+    sendToPlayers,
     onResult,
     raf: (cb) => {
       frames.set(++id, cb)
@@ -53,7 +55,7 @@ function makeRuntime(def: ResolvedGame, onResult = vi.fn(), timeScale = 1) {
     },
     caf: (i) => void frames.delete(i),
   })
-  return { rt, frames, stage, onResult }
+  return { rt, frames, stage, onResult, sendToPlayers }
 }
 
 const input = (over: Partial<PlayerInput> = {}): PlayerInput => ({
@@ -70,6 +72,48 @@ const input = (over: Partial<PlayerInput> = {}): PlayerInput => ({
 })
 
 describe('GameRuntime', () => {
+  it('projects the same rhythm time on the phone through scaling, a pause and reconnect', async () => {
+    const wall = vi.spyOn(serverClock, 'now').mockReturnValue(100_000)
+    const mono = vi.spyOn(performance, 'now').mockReturnValue(0)
+    const { def, ctx } = fakeGame(c => ({
+      start: () => c.sendToPlayers({
+        phoneVisual: { kind: 'rhythm', originMs: c.now(), lanes: 1, notes: [{ t: 800, lane: 0 }] },
+        feedback: { seq: 1, text: '舊判定', color: '#ffffff' },
+      }),
+    }))
+    def.gameId = '018-beat-drummer'
+    const { rt, sendToPlayers } = makeRuntime(def, vi.fn(), 2)
+    try {
+      await rt.init()
+      rt.start()
+      const start = sendToPlayers.mock.lastCall![0].rhythmClock
+      expect(rhythmPosition(start, 101_600)).toBe(800)
+      mono.mockReturnValue(1200)
+      wall.mockReturnValue(101_200)
+      rt.pause()
+      const paused = sendToPlayers.mock.lastCall![0].rhythmClock
+      expect(rhythmPosition(paused, 104_200)).toBe(600)
+      mono.mockReturnValue(4200)
+      wall.mockReturnValue(104_200)
+      rt.resume()
+      const resumed = sendToPlayers.mock.lastCall![0].rhythmClock
+      expect(rhythmPosition(resumed, 104_600)).toBe(800)
+      mono.mockReturnValue(4700)
+      wall.mockReturnValue(104_700)
+      const tapped = ctx().inputTime(input({ timestamp: 104_600, serverTs: 104_680 }))
+      expect(tapped).toBe(100_800)
+      rt.playerConnection('p1', false)
+      rt.playerConnection('p1', true)
+      expect(sendToPlayers.mock.calls.at(-2)?.[0]).toMatchObject({ phoneVisual: { kind: 'rhythm' } })
+      expect(sendToPlayers.mock.calls.at(-2)?.[0]).not.toHaveProperty('feedback')
+      expect(sendToPlayers.mock.lastCall?.[0].rhythmClock.songMs).toBe(850)
+    } finally {
+      rt.destroy()
+      wall.mockRestore()
+      mono.mockRestore()
+    }
+  })
+
   it('依序呼叫生命週期，start 前的輸入被忽略', async () => {
     const { def, calls } = fakeGame(() => ({}))
     const { rt } = makeRuntime(def)

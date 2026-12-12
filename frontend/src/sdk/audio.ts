@@ -1,4 +1,5 @@
 import type { GameAudio } from './types'
+import type { RhythmTone } from './rhythm-clock'
 
 const STORAGE_VOL = 'wpg_volume'
 const STORAGE_MUTE = 'wpg_muted'
@@ -97,6 +98,9 @@ export class SynthAudio implements GameAudio {
   private bgmPaused = false
   private unsub: () => void
   private timers = new Set<number>()
+  private rhythmTones: RhythmTone[] = []
+  private rhythmIndex = 0
+  private rhythmSources = new Set<OscillatorNode>()
 
   constructor(private readonly timeScale = 1) {
     this.unsub = audioSettings.subscribe(() => this.syncGain())
@@ -136,15 +140,64 @@ export class SynthAudio implements GameAudio {
     if (!pair) return
     const { ac, master } = pair
     if (ac.state === 'suspended') void ac.resume().catch(() => {})
+    this.tone(ac, master, ac.currentTime, freq, duration, type, volume)
+  }
+
+  private tone(ac: AudioContext, master: GainNode, at: number, freq: number, duration: number, type: OscillatorType, volume: number) {
     const osc = ac.createOscillator()
     const gain = ac.createGain()
     osc.type = type
     osc.frequency.value = freq
-    gain.gain.setValueAtTime(volume, ac.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + duration)
+    gain.gain.setValueAtTime(volume, at)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
     osc.connect(gain).connect(master)
-    osc.start()
-    osc.stop(ac.currentTime + duration + 0.02)
+    osc.start(at)
+    osc.stop(at + duration + 0.02)
+    osc.onended = () => {
+      this.rhythmSources.delete(osc)
+      osc.disconnect()
+      gain.disconnect()
+    }
+    return osc
+  }
+
+  setRhythmTrack(tones: readonly RhythmTone[]) {
+    this.clearRhythmSources()
+    this.rhythmTones = [...tones].sort((a, b) => a.t - b.t)
+    this.rhythmIndex = 0
+  }
+
+  updateRhythmTrack(songMs: number) {
+    if (this.rhythmIndex >= this.rhythmTones.length) return
+    const pair = this.ctx()
+    if (!pair) return
+    const { ac, master } = pair
+    if (ac.state !== 'running') {
+      if (ac.state === 'suspended') void ac.resume().catch(() => {})
+      return
+    }
+    const anchor = ac.currentTime
+    while (this.rhythmIndex < this.rhythmTones.length) {
+      const cue = this.rhythmTones[this.rhythmIndex]
+      const delta = (cue.t - songMs) * this.timeScale / 1000
+      if (delta > 0.10) break
+      this.rhythmIndex++
+      // A stalled tab should never replay a burst of notes that already passed.
+      if (delta < -0.065) continue
+      const source = this.tone(ac, master, anchor + Math.max(0, delta), cue.freq, cue.dur, cue.type, cue.vol)
+      this.rhythmSources.add(source)
+    }
+  }
+
+  pauseRhythmTrack(songMs: number) {
+    this.clearRhythmSources()
+    const next = this.rhythmTones.findIndex(cue => cue.t > songMs)
+    this.rhythmIndex = next < 0 ? this.rhythmTones.length : next
+  }
+
+  private clearRhythmSources() {
+    for (const node of this.rhythmSources) node.stop()
+    this.rhythmSources.clear()
   }
 
   private noiseBurst(duration: number, volume: number, highpass = 800) {
