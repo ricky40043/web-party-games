@@ -91,6 +91,7 @@ onBeforeUnmount(()=>{alive=false;cancelAnimationFrame(raf);window.removeEventLis
    <button :disabled="!enabled" data-testid="voyage-right" @pointerdown.prevent="shift(45)">↻ 右轉</button>
   </div>
   <div class="controls"><button v-if="manual&&canMotion" @click="activate">啟用手機旋轉</button><button v-if="!manual" @click="useManual">觸控替代</button><button @click="reset">校正正前方</button><small>{{sensor?'體感已連線':status||'雙手持穩手機；輕轉即可'}}</small></div>
+  <a class="photo-credit" href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener noreferrer">星空照片：ESO/S. Brunier · CC BY 4.0</a>
  </div>
 </template>
 <style scoped>
@@ -98,4 +99,5 @@ onBeforeUnmount(()=>{alive=false;cancelAnimationFrame(raf);window.removeEventLis
 .hud{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;font-weight:800;padding:2px 5px;color:#c7eeff}.viewport{flex:1;min-height:0;position:relative}.viewport canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;position:relative;z-index:1}.viewport{overflow:hidden;isolation:isolate}
 .legend{font-size:10px;text-align:center;line-height:1.35;color:#e4c8ff}.tap{color:#79d9ff}.slide{color:#ffc873}.catch{color:#53f8c1}.avoid{color:#ff9180}
 .controls{display:flex;align-items:center;justify-content:center;gap:5px}.controls input{flex:1;min-width:48px;max-width:220px;accent-color:#70e8ff;touch-action:pan-x}.controls button{min-height:38px;padding:3px 10px;border-radius:9px;border:1px solid #477694;background:#152c45;color:#e7f8ff;font-weight:700;font-size:12px;white-space:nowrap}.controls button:disabled{opacity:.5}.controls small{font-size:10px;flex:1}
+.photo-credit{font-size:10px;color:#a8c9e6;text-align:center;flex-shrink:0;text-decoration:underline}
 </style>

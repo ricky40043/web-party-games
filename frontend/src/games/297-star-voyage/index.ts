@@ -44,6 +44,8 @@ class StarVoyage implements MiniGame {
   g.clearRect(0,0,w,h)
   this.flight.begin(w,h)
   draw.text(g,'星際節奏航行',w/2,91,42,'#c9f4ff')
+  draw.text(g,'FIRST PERSON · 銀河航道',24,91,21,'#9ecfff','left')
+  draw.text(g,'星空照片：ESO/S. Brunier',w-24,91,21,'#b7d9f0','right')
   draw.timerBar(g,Math.max(0,40-now),40)
   const tiles=draw.grid(this.ctx.players.length,127,h-28,18,w-18)
   this.ctx.players.forEach((p,i)=>{

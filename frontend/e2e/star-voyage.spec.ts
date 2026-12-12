@@ -22,8 +22,16 @@ test('star voyage shows the same game locally, steers and judges a beat without 
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')
  await expect(host).toHaveAttribute('data-asset-ids',/rhythm\.ship/)
+ await expect(host).toHaveAttribute('data-camera-mode','first-person-nose')
+ await expect(host).toHaveAttribute('data-background','eso-milkyway')
+ await expect(host).toHaveAttribute('data-scenery-rocks','9')
+ await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-camera-mode','first-person-nose')
+ await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-background','eso-milkyway')
+ await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-scenery-rocks','5')
  await expect(page.getByTestId('voyage-host-hud')).toBeVisible()
  await page.screenshot({path:info.outputPath('voyage-phone-and-stage.png')})
+ await page.getByTestId('practice-stage').screenshot({path:info.outputPath('297-first-person-host.png')})
+ await page.getByTestId('voyage-phone').screenshot({path:info.outputPath('297-first-person-phone.png')})
  expect(sockets.filter(url=>new URL(url).pathname==='/ws')).toHaveLength(0)
 })
 test('eight player host view renders without eight WebGL contexts',async({page},info)=>{
@@ -41,7 +49,10 @@ test('eight player host view renders without eight WebGL contexts',async({page},
  await expect(page.getByTestId('practice-stage').locator('canvas[data-render-engine="webgl"]')).toHaveCount(1)
  await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-asset-status','loaded')
  await expect(page.getByTestId('voyage-host-hud')).toBeVisible()
+ await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-camera-mode','first-person-nose')
+ await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-background','eso-milkyway')
  await page.screenshot({path:info.outputPath('voyage-eight-views.png')})
+ await page.getByTestId('practice-stage').screenshot({path:info.outputPath('297-eight-host.png')})
 })
 
 test('laundry eight-player stage and unobstructed phone ring load imported assets',async({page},info)=>{

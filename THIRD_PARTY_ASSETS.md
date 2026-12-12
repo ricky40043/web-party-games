@@ -69,3 +69,8 @@ Kenney CC0 1.0: [Furniture Kit](https://kenney.nl/assets/furniture-kit), [Space 
 - Nesnad, [Inside of coin laundry laundromat in Tokyo area - panorama - Aug 12 2020](https://commons.wikimedia.org/wiki/File:Inside_of_coin_laundry_laundromat_in_Tokyo_area_-_panorama_-_Aug_12_2020.jpeg) — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: cropped, downsampled, privacy/brand text blurred, defocused, reduced saturation and JPEG compressed. No endorsement implied. Original photo not distributed.
 
 See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source sizes and modification notes.
+
+
+### #297 photographic galaxy
+
+[The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) — ESO/S. Brunier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reused from the pinned [geoql/maplibre-gl-starfield example mirror](https://github.com/geoql/maplibre-gl-starfield/blob/8843e738a17b54c45427114d4bd87aaa4dba7f77/example/public/milkyway.jpg); mirror documents resizing. Runtime spherical projection and exposure adjustment; visible credit on both game views. No ESO endorsement implied. See `frontend/public/game-assets/voyage-297/provenance.json`.

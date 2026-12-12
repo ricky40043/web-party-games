@@ -17,3 +17,6 @@
 
 ## 現成素材重製
 本版手機與主持端共用 WebGL 場景，真實 Kenney GLB racer、meteor、crystal 及本地星空全景 PNG；無 WebGL 則保留 HUD 與判定，不自行畫物件。主機仍單一 context 分割視角，手機額外一個 context。#296 採 Kenney 家具 GLB 及原始衣物/泡泡 PNG sprites，手機縮放圓環。來源與授權見 THIRD_PARTY_ASSETS.md 及 provenance.json。仍需實機效能及美術審查。
+
+## 第一人稱銀河航道 v1
+主持人和手機均不再採第三人稱追尾。攝影機位於既有 racer GLB 船頭上方，後半截在近裁切面後，只露下方鼻端；航行視角固定，星空與判定物依 roll 旋轉。真正 ESO/S. Brunier 的銀河全景 JPEG（CC BY 4.0，鏡像固定 commit / blob，保留署名）作球面遠景和環境反射，既有 meteor GLB 做非判分的中景飛掠隕石；原節奏目標仍是原始 GLB，HUD 及速度線是特效。單一主持 WebGL context，手機一個，素材共用；不新增手工物件。保留 40 秒音樂、判分與 8 人分割。這是首輪候選，不宣稱已匹配概念圖。高精細隕石、星雲近景與駕駛艙模型尚待素材；實機效能和真實截圖需驗收。

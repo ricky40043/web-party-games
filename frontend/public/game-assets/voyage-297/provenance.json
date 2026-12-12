@@ -1,0 +1,13 @@
+{
+  "file": "milkyway.jpg",
+  "bytes": 3030292,
+  "gitBlobSha": "0ef373f256217e11e8ca72bfdac8a47702c24db3",
+  "title": "The Milky Way panorama",
+  "credit": "ESO/S. Brunier",
+  "source": "https://www.eso.org/public/images/eso0932a/",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "mirror": "https://github.com/geoql/maplibre-gl-starfield/blob/8843e738a17b54c45427114d4bd87aaa4dba7f77/example/public/milkyway.jpg",
+  "mirrorRef": "8843e738a17b54c45427114d4bd87aaa4dba7f77",
+  "changes": "Mirror documentation reports resize to 4096x2048. Exact mirror JPEG bytes retained; rendered spherical projection and exposure adjusted. Original ESO download unavailable here; mirror identity supported by source credit and pinned blob, not independently compared against full original."
+}
