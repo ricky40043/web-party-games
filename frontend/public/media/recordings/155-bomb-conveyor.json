@@ -3,8 +3,8 @@
   "gameId": "155-bomb-conveyor",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:31:34.495Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:48:48.883Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 318,
+  "inputCount": 312,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299508056640626,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 60.002399819686,
+      "captureSeconds": 12.366172119140625,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00239951791683,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.667236328125,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.299508056640626,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366172119140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -43,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 802150,
-    "sha256": "efef1e053729a782e8a7f8d247d5efdc688e43ba8d9d70df035e6e718b19192f"
+    "seconds": 12.333333,
+    "bytes": 813500,
+    "sha256": "4b83a318a0e5649667ff48b5c6269eec3f0028a23e3e3e710f9ae93e6eb71161"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 1479868,
-    "sha256": "265cd4f5b1959c35533abbf66feec71cb342af28348bcbc38f3e7e20cec4c648"
+    "seconds": 12.333,
+    "bytes": 1494006,
+    "sha256": "9aef2e233ed11444d74c37134bc4dbfc206b529e63237a81de14af96a15fd21c"
   },
   "notes": [],
   "failureReason": null

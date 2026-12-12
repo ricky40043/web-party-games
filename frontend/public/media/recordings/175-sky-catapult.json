@@ -3,8 +3,8 @@
   "gameId": "175-sky-catapult",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:43:43.296Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T19:00:43.657Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,7 +19,7 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 202,
+  "inputCount": 197,
   "activePlayers": 4,
   "clips": [
     {
@@ -38,15 +38,15 @@
       "stage": 1
     },
     {
-      "captureSeconds": 5.883097900390625,
-      "rawFrames": 353,
-      "uniqueFrames": 353,
-      "effectiveFps": 59.83242263852654,
+      "captureSeconds": 5.933095947265625,
+      "rawFrames": 357,
+      "uniqueFrames": 357,
+      "effectiveFps": 60.002400629315474,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.33203125,
-      "outputFrames": 176,
-      "dynamicSeconds": 5.883097900390625,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 177,
+      "dynamicSeconds": 5.933095947265625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 2,
@@ -58,18 +58,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 15.2,
-    "bytes": 1536401,
-    "sha256": "47a014606039ba078538d0b247a9d8b0ba101613a94778b8ba10de636b01ec32"
+    "seconds": 15.233333,
+    "bytes": 1557641,
+    "sha256": "46360250ff9259f5e8afbd9c145d94a78cf9b298828c7f6a1d6bce2f47ad2582"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 15.2,
-    "bytes": 2594386,
-    "sha256": "fbffb201fcf16e4335c582184fc9fcc1873cf84f885aa00a9c3f067c579c873a"
+    "seconds": 15.233,
+    "bytes": 2566553,
+    "sha256": "56540f89af9d93273b4d767514f8469bd1647a01dbc455c34975f1abb2b966a3"
   },
   "notes": [],
   "failureReason": null

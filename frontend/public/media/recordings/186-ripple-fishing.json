@@ -3,8 +3,8 @@
   "gameId": "186-ripple-fishing",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:50:00.883Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:00:46.214Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 255,
+  "inputCount": 245,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.866232177734375,
-      "rawFrames": 653,
-      "uniqueFrames": 653,
-      "effectiveFps": 60.0023991145699,
+      "captureSeconds": 10.64957421875,
+      "rawFrames": 637,
+      "uniqueFrames": 637,
+      "effectiveFps": 59.720697460395826,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.667236328125,
-      "outputFrames": 325,
-      "dynamicSeconds": 10.866232177734375,
+      "longestSourceGapMs": 33.33203125,
+      "outputFrames": 319,
+      "dynamicSeconds": 10.64957421875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -43,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.833333,
-    "bytes": 1025505,
-    "sha256": "fa870f316babce39b0a74ada3a9393c9072f4cf9b5a6b8cc2c7a6ceb51242081"
+    "seconds": 10.633333,
+    "bytes": 1019679,
+    "sha256": "557f0315a4eb8dbaad6879e1e831dac2da045326f1669bdde5461dab801d992e"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.833,
-    "bytes": 1999618,
-    "sha256": "837a4f2eef5af3ceee57361f25d30674af10d671f14589f8ec25788168fbc5e2"
+    "seconds": 10.633,
+    "bytes": 1973532,
+    "sha256": "d0dc739e2b02abebefbb238d5821cb78a3a6928feb4f5b5ac4e7d3fc8ef058f0"
   },
   "notes": [],
   "failureReason": null

@@ -3,8 +3,8 @@
   "gameId": "159-night-dragon",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:33:49.845Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:51:03.780Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 409,
+  "inputCount": 343,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3661708984375,
+      "captureSeconds": 12.366172119140625,
       "rawFrames": 741,
       "uniqueFrames": 741,
-      "effectiveFps": 59.84067388988624,
+      "effectiveFps": 59.84066798282811,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 49.997802734375,
+      "longestSourceGapMs": 49.998046875,
       "outputFrames": 370,
-      "dynamicSeconds": 12.3661708984375,
+      "dynamicSeconds": 12.366172119140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -43,9 +43,9 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333008,
-    "bytes": 1184547,
-    "sha256": "640f45cd3fb3079763596d38e5d9adea3bb8eae53ee33bba80b361c8e2ad58db"
+    "seconds": 12.333333,
+    "bytes": 1085301,
+    "sha256": "785aa617fd718a367c9b119b129287e60ef3060beabc20f457e0e4384c1b1285"
   },
   "webm": {
     "codec": "vp9",
@@ -53,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 2046744,
-    "sha256": "9b1a9f62e16bdeedf3443fded70689e8ea365cfb7aae67bb11eefcd27712741b"
+    "bytes": 1920732,
+    "sha256": "7bea1b95e6fbf6eb18721aa3a8e8ce82acbb95cfb7784f1f4baf428ed7af9255"
   },
   "notes": [],
   "failureReason": null

@@ -3,8 +3,8 @@
   "gameId": "189-coin-roulette",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:51:33.097Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:02:18.872Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 320,
+  "inputCount": 323,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3161728515625,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 59.92121163729633,
+      "captureSeconds": 12.349505859375,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00240077925689,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.333251953125,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.3161728515625,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349505859375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -43,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1183811,
-    "sha256": "4e62a36c1fd4fa4d615a9ec31683a36198f8746b4fcf06026a879759afcb33c2"
+    "seconds": 12.333333,
+    "bytes": 1142350,
+    "sha256": "f269e1b70cbe477ceec97b01c911eadb016dbeba3becf64aeec0a1e0799dddc1"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1999977,
-    "sha256": "bb5241ae80ff56d63464eacf71f10a464d26400e08bc920be4b098843968bd10"
+    "seconds": 12.333,
+    "bytes": 1962086,
+    "sha256": "dc48ad9c1089ca6d2dc52f094e485f922c85bd16899b1921f8ad3b745ed69c94"
   },
   "notes": [],
   "failureReason": null

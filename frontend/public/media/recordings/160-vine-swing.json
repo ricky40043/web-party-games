@@ -3,8 +3,8 @@
   "gameId": "160-vine-swing",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:34:21.582Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:51:35.298Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,37 +19,22 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 41,
+  "inputCount": 34,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 9.99960009765625,
-      "rawFrames": 599,
-      "uniqueFrames": 599,
-      "effectiveFps": 59.802391511652736,
+      "captureSeconds": 12.09951611328125,
+      "rawFrames": 727,
+      "uniqueFrames": 727,
+      "effectiveFps": 60.002399534233696,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.33203125,
-      "outputFrames": 299,
-      "dynamicSeconds": 9.99960009765625,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 362,
+      "dynamicSeconds": 12.09951611328125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
-      "stage": 1
-    },
-    {
-      "captureSeconds": 5.2997880859375,
-      "rawFrames": 317,
-      "uniqueFrames": 317,
-      "effectiveFps": 59.62502554365842,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.33203125,
-      "outputFrames": 158,
-      "dynamicSeconds": 5.2997880859375,
-      "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
-      "take": 2,
       "stage": 1
     }
   ],
@@ -58,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 15.233333,
-    "bytes": 747408,
-    "sha256": "206b40ebd23169cec505b1c44d3a29f82bb92b83cc5299e93fb0e0b946641624"
+    "seconds": 12.066667,
+    "bytes": 599775,
+    "sha256": "ef164e42dbf49dbfe45f3989634419545a6829aa369689247e1604f73dc0155a"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 15.233,
-    "bytes": 1574352,
-    "sha256": "3b716fa9b2b4a1d0d77689f7fb645adda3fcf176fab209d184b09157016ec5e3"
+    "seconds": 12.066,
+    "bytes": 1190244,
+    "sha256": "c37d77caa94945d75183418e36cebefb688b582a73770c226b87d720715eddb1"
   },
   "notes": [],
   "failureReason": null

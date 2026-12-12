@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "139-fish-escape",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T13:56:11.630Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:40:27.875Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,21 +19,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 323,
+  "inputCount": 308,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299527099609374,
-      "rawFrames": 734,
-      "uniqueFrames": 734,
-      "effectiveFps": 59.59578722528931,
-      "duplicateRatio": 0.002717391304347826,
-      "longestFreezeMs": 33.333333333333336,
-      "longestSourceGapMs": 83.330810546875,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.299527099609374,
+      "captureSeconds": 12.34950634765625,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00239840685054,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.34950634765625,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 33.333333333333336,
+      "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     }
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 452863,
-    "sha256": "70c3231d9d0766cf5339aa14205d0235cbda7701981e58532d18e21021c2bdd7"
+    "seconds": 12.333333,
+    "bytes": 414373,
+    "sha256": "451915e594b69dc96f9c13e3eea83950fc06e618e3b6d30e02cd5a9935eb6abb"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 903224,
-    "sha256": "f5f0d95f4584be9756e94dbd945aaf7f8bc0f65a1dc71beca5285bd47c2fe473"
+    "seconds": 12.333,
+    "bytes": 791020,
+    "sha256": "153207cbdf9f84db66ea804f55ceeddb59df35a41f1b73e25795fff7e6b8f53c"
   },
   "notes": [],
   "failureReason": null

@@ -3,8 +3,8 @@
   "gameId": "162-ice-laps",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:35:56.194Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:52:56.407Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -23,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.349505859375,
-      "rawFrames": 742,
-      "uniqueFrames": 742,
-      "effectiveFps": 60.00240077925689,
+      "captureSeconds": 12.332840087890625,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.00239966839362,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.667236328125,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.349505859375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.332840087890625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -43,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 610997,
-    "sha256": "b386c9f5340d8da87051a4e84bf9acc0608ee3cf572af8f4654730ab8bbf1d0b"
+    "seconds": 12.3,
+    "bytes": 612443,
+    "sha256": "142fa41a2178b1bf69970bfbeb81c615a00faf8badbf90ddc43fb846db030a7c"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 1109993,
-    "sha256": "1196690c49f4532e9edcd8b2577641fbb085b3212a34828f886d3cc4de4cefd1"
+    "seconds": 12.3,
+    "bytes": 1116772,
+    "sha256": "1f2cebd590dbc32348312d2bf1a08c6dc17407d4bea65ed5300bf52cf75c1461"
   },
   "notes": [],
   "failureReason": null

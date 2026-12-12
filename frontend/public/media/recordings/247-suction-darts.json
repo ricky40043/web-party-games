@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "247-suction-darts",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T16:10:37.180Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:36:20.047Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 409,
+  "inputCount": 390,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366543212890624,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.0005989730869,
+      "captureSeconds": 12.349506103515624,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.002399593053696,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.6689453125,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.366543212890624,
+      "dynamicSeconds": 12.349506103515624,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 169348,
-    "sha256": "5de225f6a9ce6325c0ef17acc22099ffe7b491c56ff3b12f7b1076d6145a1a77"
+    "bytes": 181207,
+    "sha256": "4d715ed6ddc8c734c86af70f877803786f0d55fa1f43f2ad953a4bcad897ffe5"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 322666,
-    "sha256": "be97abea8b9517f17dfb94545b5bffd0e409402c842b90cd456ac65435819bb1"
+    "bytes": 356747,
+    "sha256": "a7208aae8ff355285711946a7a722cda5a88a556fee0f53d2c7caa5e687e872a"
   },
   "notes": [],
   "failureReason": null

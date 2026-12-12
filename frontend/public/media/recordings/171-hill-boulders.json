@@ -3,8 +3,8 @@
   "gameId": "171-hill-boulders",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:41:36.638Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:58:37.589Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 331,
+  "inputCount": 361,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366171875,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00240070252137,
+      "captureSeconds": 12.349505859375,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00240077925689,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 16.667236328125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.366171875,
+      "dynamicSeconds": 12.349505859375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -44,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 1166711,
-    "sha256": "784b5d546d26af4af712f9273abf290156aecedd86bd672be7d1c3862624ce78"
+    "bytes": 1196309,
+    "sha256": "d9ed1ef8e4ceb781dcfbb8b470b1d88c297ea01ec11f4ad4fc0380a88acb98da"
   },
   "webm": {
     "codec": "vp9",
@@ -53,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 1814012,
-    "sha256": "b9e18283a24021cc423b85eb8edd879d913f0809c0f25a5082700e022645eb20"
+    "bytes": 1943205,
+    "sha256": "3e3ffd7bf33f8966096438b2dac81222586857927a921bc573e0c3b715062a2d"
   },
   "notes": [],
   "failureReason": null

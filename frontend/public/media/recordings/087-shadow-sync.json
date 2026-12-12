@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "087-shadow-sync",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T12:42:42.003Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:08:46.966Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.349864990234375,
+      "captureSeconds": 12.33284033203125,
       "rawFrames": 741,
       "uniqueFrames": 741,
-      "effectiveFps": 59.91968337995218,
+      "effectiveFps": 60.002398480587495,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.3330078125,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.349864990234375,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.33284033203125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 278649,
-    "sha256": "6df9d5d8a64820c9620b6c2b86d8181be78e1a90503c691531997a5b9db22e24"
+    "seconds": 12.3,
+    "bytes": 380097,
+    "sha256": "14dea4945c8716b37ccc5a3712915a6223dcc916c5d25653bc8c726f0c3afe36"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 589638,
-    "sha256": "86181138bd3773053c379337c63a7565b6128b2f423c958177cbada699b9a3a9"
+    "seconds": 12.3,
+    "bytes": 620543,
+    "sha256": "97594be68ed15dfcb0505438c251c8645bec4103065a577e1c8c2e537b28b0d5"
   },
   "notes": [],
   "failureReason": null

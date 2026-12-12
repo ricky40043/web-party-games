@@ -3,8 +3,8 @@
   "gameId": "168-tunnel-racers",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:39:21.989Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:56:26.448Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 232,
+  "inputCount": 281,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.349506103515624,
-      "rawFrames": 742,
-      "uniqueFrames": 742,
-      "effectiveFps": 60.002399593053696,
+      "captureSeconds": 12.332840087890625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 59.92131534451741,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.6708984375,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.349506103515624,
+      "longestSourceGapMs": 33.331787109375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.332840087890625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -43,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 1424994,
-    "sha256": "adf86f5dfafefed6185a18b4d216624d8979b17a419e83b5b5dc71c7ae0e49ae"
+    "seconds": 12.3,
+    "bytes": 1427391,
+    "sha256": "923612ddfe13ef45617857af97754d524be9b7f1537828fd3aad4b2677f768ca"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 5127912,
-    "sha256": "0b0c23be11608fa634b3c50d29ea04f20cb9bcf11a4afa3452dbbc9a63942ba2"
+    "seconds": 12.3,
+    "bytes": 5139622,
+    "sha256": "b75dee33331120abd117153ed1927e4ed5cf6dad9cb2f0c5ffda1cd568857486"
   },
   "notes": [],
   "failureReason": null

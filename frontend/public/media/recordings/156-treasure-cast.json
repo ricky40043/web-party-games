@@ -3,8 +3,8 @@
   "gameId": "156-treasure-cast",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:32:06.267Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:49:20.179Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 175,
+  "inputCount": 152,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3328408203125,
+      "captureSeconds": 12.332840087890625,
       "rawFrames": 741,
       "uniqueFrames": 741,
-      "effectiveFps": 60.00239610497537,
+      "effectiveFps": 60.00239966839362,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.677978515625,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.3328408203125,
+      "dynamicSeconds": 12.332840087890625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -44,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 609470,
-    "sha256": "a04c8394541746dcebd0cb5b50a3bcd1963a317f3936bfff23497b3364de810d"
+    "bytes": 565882,
+    "sha256": "43f876e699dc4b1f89bbcab53fdf102b70abffe9fd1e8880cccc20bb0ce8cd7b"
   },
   "webm": {
     "codec": "vp9",
@@ -53,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1054221,
-    "sha256": "915f5c52edf8b325f6f39f0e3d7f648f14b6da6b8bf79e93536927a353a83408"
+    "bytes": 982756,
+    "sha256": "1119764f9ceaad029f0f9637c4be90b9191bc933fa6de8b4a546db9aba2370df"
   },
   "notes": [],
   "failureReason": null

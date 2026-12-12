@@ -3,8 +3,8 @@
   "gameId": "172-wing-pilots",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
-  "capturedAt": "2026-12-11T17:42:08.225Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:59:09.037Z",
   "playerCount": 4,
   "cast": [
     "drive-red",
@@ -19,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 269,
+  "inputCount": 266,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.716238037109376,
-      "rawFrames": 644,
-      "uniqueFrames": 644,
-      "effectiveFps": 60.002399888220886,
+      "captureSeconds": 10.666240966796876,
+      "rawFrames": 641,
+      "uniqueFrames": 641,
+      "effectiveFps": 60.00239465733682,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.667236328125,
-      "outputFrames": 321,
-      "dynamicSeconds": 10.716238037109376,
+      "longestSourceGapMs": 16.68798828125,
+      "outputFrames": 319,
+      "dynamicSeconds": 10.666240966796876,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -43,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.7,
-    "bytes": 1251315,
-    "sha256": "1967434cf22a875475a837a9da3a847ef26318dab297af594abfedd6a80b4002"
+    "seconds": 10.633333,
+    "bytes": 1918778,
+    "sha256": "5efd2bd29d12f52f256869b1e7809ac880a4f9e3d9323dcc41a209d28370d991"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.7,
-    "bytes": 3293557,
-    "sha256": "3bd8392b33937bb5d7986011495464132bcdb8077d0017bde998847ed51b76bb"
+    "seconds": 10.633,
+    "bytes": 3176810,
+    "sha256": "11f447bd02800907568f8ff8dff3d8575db9457d5567207d1fd541e88eecf3f6"
   },
   "notes": [],
   "failureReason": null

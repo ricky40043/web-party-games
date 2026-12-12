@@ -3,9 +3,15 @@
   "gameId": "295-waterway-scooters",
   "complete": true,
   "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
-  "sourceRevision": "7920c6038d4889b957510c6256f61f59634f33b0",
-  "capturedAt": "2026-12-11T17:17:44.026Z",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T17:57:18.353Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 483,
+  "inputCount": 462,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366171875,
-      "rawFrames": 738,
-      "uniqueFrames": 738,
-      "effectiveFps": 59.59807185681705,
+      "captureSeconds": 12.316173095703125,
+      "rawFrames": 736,
+      "uniqueFrames": 736,
+      "effectiveFps": 59.677628293193386,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
       "longestSourceGapMs": 49.998046875,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.366171875,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.316173095703125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333008,
-    "bytes": 1045498,
-    "sha256": "874744a6a596737f5f300bdb37cdef8038d3574b09adeaad85dcccc7d1990e36"
+    "seconds": 12.3,
+    "bytes": 1052769,
+    "sha256": "4907e4ea283e449b107354fed3ec48ec80a22cded67b1a94aaf160ea55704106"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 1798103,
-    "sha256": "dd117586febbe4873d8db86f8960f0929ff8d8e3271d69f1c87902073143791b"
+    "seconds": 12.3,
+    "bytes": 1887299,
+    "sha256": "95045516973dbeddb237fdfcaa7f0df6484b4d785d708238f845b27a779b1235"
   },
   "notes": [],
   "failureReason": null

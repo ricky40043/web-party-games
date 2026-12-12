@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "091-coin-corral",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T12:44:49.418Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:10:57.908Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 233,
+  "inputCount": 248,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.349863037109374,
+      "captureSeconds": 12.366172119140625,
       "rawFrames": 742,
       "uniqueFrames": 742,
-      "effectiveFps": 60.0006654141356,
+      "effectiveFps": 59.92153375037247,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 33.33203125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.349863037109374,
+      "dynamicSeconds": 12.366172119140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 761506,
-    "sha256": "14dc7a3c26e82fc9fa19e63f1d855511af47beb1116401929f5594448db6b312"
+    "bytes": 2113902,
+    "sha256": "e915eec37dd83e460e61b20a9ad7c62ca5fe3ef96413fcff33ceb7351d6366d6"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 1511274,
-    "sha256": "70fbb7ea354840cbd0d33d6e3ffddabb33399031f8bb8799d4a8b7ae5e03be9c"
+    "bytes": 7039394,
+    "sha256": "188f5d241ce9b48e197094039d514297c1932705b60380f3b07620104bd4cb02"
   },
   "notes": [],
   "failureReason": null

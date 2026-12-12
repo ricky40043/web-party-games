@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "149-rapid-hovercraft",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T14:01:18.720Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:45:42.645Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.332862060546875,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.002292766030195,
+      "captureSeconds": 12.3161728515625,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 59.840017583587255,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 33.33203125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.332862060546875,
+      "dynamicSeconds": 12.3161728515625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 550357,
-    "sha256": "43e10a2350b07ba607622d88e7c0d0f2d3651b3a3c1d4dfe913a8f77f293bfa0"
+    "bytes": 638205,
+    "sha256": "64fb8e41addf10e77e1613d0a7ec7e660a9a0ff993e716cbcf92ba8d1e8f02ca"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1301117,
-    "sha256": "07bc2a5580aaa30a431b75e65e58a275e92f0dc72ff01c10adbe6892ac89ec63"
+    "bytes": 1467603,
+    "sha256": "9636914be7421cf92833cdad5b6fb1fab02966aa7d3f88eed8ea9efe88532b1a"
   },
   "notes": [],
   "failureReason": null
