@@ -258,6 +258,11 @@ export function buildFestivalStage(players: RosterPlayer[]): FestivalStageRefs {
     triggerDrumHit(playerId, lane, quality) {
       const kit = drums.get(playerId)
       if (!kit) return
+      // 漏拍（miss）沒有真的敲鼓，只閃紅燈提示，不讓鼓面或鼓棒自己亂動
+      if (quality === 'miss') {
+        kit.missFlash = 1.0
+        return
+      }
       if (lane === 0) {
         kit.bassPulse = 1.0
         kit.leftStickAnim = 1.0
@@ -270,7 +275,7 @@ export function buildFestivalStage(players: RosterPlayer[]): FestivalStageRefs {
         kit.perfectFlash = 1.0
         kit.cymbalShake = 1.0
         globalBeamFlash = 1.0
-      } else if (quality === 'miss' || quality === 'break') {
+      } else if (quality === 'break') {
         kit.missFlash = 1.0
       }
     },

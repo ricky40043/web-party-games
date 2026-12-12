@@ -232,6 +232,16 @@ class BeatDrummer implements MiniGame {
           ch.setAnimation('hit', 1.2)
           this.animHoldUntil.set(id, now + 0.32)
         }
+        const p = this.logic.players.get(id)
+        if (p) {
+          this.ctx.sendToPlayers(
+            {
+              score: `${p.score} 分・連擊 ${p.combo}`,
+              feedback: { text: 'MISS', color: '#fda4af', kind: 'miss', seq: ++this.feedbackSeq },
+            },
+            [id],
+          )
+        }
       }
 
       // 角色動作回復為節奏律動 idle
