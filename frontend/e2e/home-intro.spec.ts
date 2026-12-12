@@ -45,7 +45,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
       expect(controls).not.toBeNull()
       if (kind === 'mobile') {
         expect(media!.width).toBeCloseTo(page.viewportSize()!.width, 0)
-        expect(media!.width / media!.height).toBeCloseTo(16 / 9, 2)
+        expect(media!.width / media!.height).toBeGreaterThanOrEqual(2.3)
         expect(media!.y + media!.height).toBeLessThanOrEqual(controls!.y + 1)
         const join = await panel.getByTestId('join-room').boundingBox()
         expect(join!.y + join!.height).toBeLessThan(page.viewportSize()!.height)
@@ -126,4 +126,42 @@ test('play rejection keeps fallback and controls available', async ({ page }) =>
   await expect(page.getByTestId('home-intro-music-toggle')).toHaveAttribute('aria-pressed', 'false')
   await page.getByTestId('open-practice').click()
   await expect(page).toHaveURL(/\/practice$/)
+})
+
+test.describe('compact portrait phone launcher', () => {
+  const { userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7']
+  test.use({ userAgent, deviceScaleFactor, isMobile, hasTouch })
+  for (const viewport of [{ width: 320, height: 568 }, { width: 393, height: 660 }, { width: 430, height: 740 }]) {
+    test(`primary controls fit without scrolling at ${viewport.width}x${viewport.height}`, async ({ page }, testInfo) => {
+      await page.setViewportSize(viewport)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/')
+      const panel = page.getByTestId('home-panel')
+      const stage = page.getByTestId('home-intro-stage')
+      const join = panel.getByTestId('join-room')
+      const create = panel.getByTestId('create-room')
+      const input = panel.getByTestId('room-code')
+      await expect(stage).toBeInViewport({ ratio: 1 })
+      await expect(join).toBeInViewport({ ratio: 1 })
+      await expect(panel.getByTestId('open-scanner')).toBeInViewport({ ratio: 1 })
+      await expect(create).toBeInViewport({ ratio: 1 })
+      await expect(panel.locator('.home-helper').first()).not.toBeVisible()
+      await expect(panel.locator('.home-description')).not.toBeVisible()
+      await expect(panel.getByTestId('host-name')).toBeVisible()
+      const cells = panel.locator('.home-code [aria-hidden="true"] > div')
+      await expect(cells).toHaveCount(4)
+      for (const cell of await cells.all()) {
+        const box = await cell.boundingBox()
+        expect(box!.width).toBeGreaterThanOrEqual(54)
+        expect(box!.height).toBeGreaterThanOrEqual(54)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
+      await expect(join).toBeDisabled()
+      await page.screenshot({ path: testInfo.outputPath('compact-mobile.png') })
+      await input.fill('1234')
+      await expect(join).toBeEnabled()
+      await join.click()
+      await expect(page).toHaveURL(/\/join\/1234$/)
+    })
+  }
 })
