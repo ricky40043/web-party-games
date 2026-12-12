@@ -22,7 +22,7 @@ import { MemoryLightsScene, TOWER_COLORS } from './scene3d'
 
 const INTRO = 0.8
 const RESULT = 1.3
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 type Phase = 'wait' | 'intro' | 'show' | 'input' | 'result' | 'podium' | 'done'
 

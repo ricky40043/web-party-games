@@ -30,7 +30,7 @@ import {
   type WrongMarkFx,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class SpotDifference implements MiniGame {
   private phoneVisual?: PhoneVisualSync

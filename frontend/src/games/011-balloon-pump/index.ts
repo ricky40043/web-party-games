@@ -11,7 +11,7 @@ import {
 import { BalloonLogic, makeIncrements, POP_AT, TARGET_HIGH, TARGET_LOW } from './logic'
 import { buildBalloonPlaza, radiusForSize, type BalloonPlazaRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PLUNGER_REST_Y = 1.25
 
 class BalloonPump implements MiniGame {

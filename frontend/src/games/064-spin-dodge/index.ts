@@ -34,7 +34,7 @@ import {
   type SpinDodgeSceneRefs,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 /** 結束後先讓最後的擊飛演出跑完，再切頒獎台 */
 const END_HOLD_SEC = 1.0
 /** 跳躍最高點（世界單位）：低臂高度約 0.42～0.8，跳起來明顯越過 */

@@ -11,7 +11,7 @@ import {
 import { FUSE_MAX_MS, HotPotatoLogic, type PotatoEvent } from './logic'
 import { buildVolcanoArena, type VolcanoArenaRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PASS_DURATION = 0.24
 
 interface BlastAnim {

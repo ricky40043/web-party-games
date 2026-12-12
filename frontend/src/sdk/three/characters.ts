@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { audienceYaw } from './audience'
 import type { RosterPlayer } from '../types'
 import { ANIME_BY_ID } from '@/anime-characters'
 import { buildAnimeRig } from './anime-rig'
@@ -429,6 +430,10 @@ export class PartyCharacter {
    */
   /** The mocap clip playing now (null when the character uses its own / procedural animation). */
   get motionClip() { return this.motion?.active ? this.motion.state.clip : null }
+  /** Plays the current action again from the start; shuffle actions (dance) pick another clip. */
+  restartAction() { this.motion?.restart() }
+  /** Seconds the mocap clip for `action` lasts on this character (null without mocap). */
+  actionSeconds(action: MotionAction): number | null { return this.motion?.usable ? this.motion.clipSeconds(action) : null }
 
   setAnimation(action: CharacterAnim | MotionAction, speed = 1) {
     if(this.player.character==='vroid-sunshine'&&['attack','hit','swing','punch','kick','sword','shoot','throw','chop'].includes(action))action='idle'
@@ -466,7 +471,22 @@ export class PartyCharacter {
   }
 
   setFacing(rad: number) {
+    this.facing = rad
     this.bodyPivot.rotation.y = rad
+  }
+  private facing = 0
+  private cheerTurn = 0
+
+  /** Winners cheer towards the screen even when the game still sets its gameplay heading (#139). */
+  private faceAudienceWhileCheering(dt: number) {
+    const cheering = CHEER_ACTIONS.has(this.action)
+    this.cheerTurn = THREE.MathUtils.clamp(this.cheerTurn + (cheering ? dt : -dt) * 3, 0, 1)
+    if (this.cheerTurn <= 0) return
+    const want = audienceYaw(this.bodyPivot)
+    if (want === null) return
+    // shortest way round from the game's heading to the camera
+    const d = Math.atan2(Math.sin(want - this.facing), Math.cos(want - this.facing))
+    this.bodyPivot.rotation.y = this.facing + d * THREE.MathUtils.smoothstep(this.cheerTurn, 0, 1)
   }
 
   setLabelVisible(visible: boolean) {
@@ -495,6 +515,7 @@ export class PartyCharacter {
       if (v < 25) this.groundSpeed += (v - this.groundSpeed) * Math.min(1, dt * 8)
     }
     this.lastWorld.copy(_wp)
+    this.faceAudienceWhileCheering(dt)
 
     const driven = !!this.model && !!this.motion?.update(this.action, this.animSpeed, dt, this.groundSpeed)
     if (this.motion && this.root.userData.partyCharacterAudit?.motion?.clip !== this.motion.state.clip) this.auditModel()
@@ -721,6 +742,7 @@ export class PartyCharacter {
 }
 
 const _wp = new THREE.Vector3()
+const CHEER_ACTIONS = new Set<string>(['victory', 'cheer', 'superhero'])
 
 function createNameplate(name: string, hex: string, laneNum: number): THREE.Sprite {
   const canvas = document.createElement('canvas')

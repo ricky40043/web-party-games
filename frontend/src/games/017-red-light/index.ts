@@ -12,7 +12,7 @@ import {
 import { FINISH, makeSchedule, RedLightLogic, type Light } from './logic'
 import { buildParkScene, ROBOT_X, TRACK_LEN, type ParkSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const FINISH_RUNOUT_X = TRACK_LEN + 1.8
 const PENALTY_FLY_SEC = 0.42
 const PENALTY_FALL_SEC = 0.78

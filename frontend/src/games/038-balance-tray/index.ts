@@ -11,7 +11,7 @@ import {
 import { BalanceTrayLogic, CUP_EVERY, makeDrops, makeGusts, MAX_ANGLE } from './logic'
 import { buildCafeScene, type CafeSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class BalanceTray implements MiniGame {
   private logic!: BalanceTrayLogic

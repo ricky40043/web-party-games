@@ -33,7 +33,7 @@ import {
 } from './scene3d'
 
 const SEND_THROTTLE_SEC = 0.4
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const END_HOLD_SEC = 1.2
 /** 被夾扁：先壓扁停留，再彈飛到場外觀戰 */
 const SQUASH_SEC = 0.5

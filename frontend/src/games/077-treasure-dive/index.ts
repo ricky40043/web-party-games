@@ -37,7 +37,7 @@ interface OpenFx {
   at: number
 }
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 /** 角色縮放：身體直徑約等於判定半徑 DIVER_RADIUS×2 */
 const DIVER_SCALE = 0.62
 

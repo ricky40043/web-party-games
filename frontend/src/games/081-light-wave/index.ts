@@ -13,7 +13,7 @@ import { CX, CY, KO_BONUS, LightWaveLogic, SHRINK_DELAY, SURVIVOR_BONUS, type Wa
 import { ARENA_R0, buildWaveScene, S, STAGE_TOP, toWorldX, toWorldZ, type WaveRig, type WaveSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const POPUP_SEC = 1.55
 const WAVE_Y = 0.95
 

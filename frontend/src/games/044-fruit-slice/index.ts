@@ -21,7 +21,7 @@ import {
   type OrchardRefs,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const BLADE_LIFE = 0.25
 const POPUP_LIFE = 0.85
 

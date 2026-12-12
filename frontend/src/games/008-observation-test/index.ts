@@ -27,7 +27,7 @@ import {
   type DetectiveDecorRefs,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class ObservationTest implements MiniGame {
   private logic!: ObservationLogic

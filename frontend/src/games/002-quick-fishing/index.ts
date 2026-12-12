@@ -17,7 +17,7 @@ import {
 } from './scene3d'
 
 const MIN_SEND_MS = 300
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 /** 手機狀態節流：同一人至少間隔 300ms，期間的更新合併成最新的一筆 */
 class PhoneSender {

@@ -37,7 +37,7 @@ interface FloatingText {
   life: number
 }
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PHONE_THROTTLE_SEC = 0.35
 const LEVEL_COLORS = ['#64748b', '#38bdf8', '#3ddc84', '#facc15', '#fb923c', '#ff5ca8', '#ffd700']
 

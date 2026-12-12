@@ -11,7 +11,7 @@ import {
 import { GREEN_HI, GREEN_LO, RADISHES, RadishPullLogic, type PullOutcome } from './logic'
 import { buildFarmScene, updatePlotMeter, updatePlotRope, type FarmSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 const OUTCOME_TEXT: Record<PullOutcome, string> = {
   pulled: '🥕 拔起來了！',

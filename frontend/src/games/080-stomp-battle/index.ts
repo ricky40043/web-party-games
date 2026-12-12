@@ -19,7 +19,7 @@ import {
 import { buildStompScene, S, toWorldX, toWorldY, type StompSceneRefs } from './scene3d'
 
 const PHONE_THROTTLE_SEC = 0.35
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const CHAR_SCALE = 0.8
 
 interface FloatingText {

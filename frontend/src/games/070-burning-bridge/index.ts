@@ -27,7 +27,7 @@ import {
 } from './scene3d'
 
 const SCORE_SYNC_INTERVAL = 0.5
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const END_HOLD_SEC = 1.2
 /** 燒斷的木板往下掉的演出時間 */
 const PLANK_FALL_SEC = 1.6

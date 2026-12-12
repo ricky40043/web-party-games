@@ -14,7 +14,7 @@ import { CLIFF, CliffStopLogic } from './logic'
 import { buildCliffScene, CLIFF_3D, START_PAD, WORLD_PER_M, type CliffSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320 // 同一人手機更新的最小間隔
-const PODIUM_SEC = 3.0 // 賽後 3D 頒獎台展示秒數
+const PODIUM_SEC = 5.5 // 賽後 3D 頒獎台展示秒數
 const FALL_GRAVITY = 28 // 3D 墜落深淵重力加速度
 
 class CliffStop implements MiniGame {

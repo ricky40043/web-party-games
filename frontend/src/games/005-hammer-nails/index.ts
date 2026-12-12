@@ -27,7 +27,7 @@ interface Fx {
 }
 
 const SEND_GAP = 0.3 // 手機提示同一人最少間隔（秒）
-const PODIUM_SEC = 3.0 // 賽後 3D 頒獎台演出秒數
+const PODIUM_SEC = 5.5 // 賽後 3D 頒獎台演出秒數
 
 class HammerNails implements MiniGame {
   private logic!: HammerNailsLogic

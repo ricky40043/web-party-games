@@ -16,7 +16,7 @@ import { buildCarnivalDecor, type CarnivalDecor } from './scene3d'
 
 const SCREEN_W = 14.2
 const SCREEN_H = (SCREEN_W * 9) / 16 // 7.9875，與 1280×720 嚴格 16:9 對應
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface CellRect {
   x: number

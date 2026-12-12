@@ -41,7 +41,7 @@ const KIND_ICON: Record<Kind, string> = {
 const SCALE = [294, 330, 370, 440, 494, 587, 659, 740] // D 大調五聲
 const TRAVEL_MS = BEAT_MS * 2.6 // 食材在餐盤上方滑過抵達導引框的時間
 const HUD_LOOKAHEAD_MS = 2300 // 大螢幕高對比節拍輸送帶提前顯示毫秒
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface Popup {
   playerId: string

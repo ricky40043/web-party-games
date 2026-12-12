@@ -29,7 +29,7 @@ import {
   type PickupRig,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const MARK_LIFE = 2.1
 /** 身體傾斜：每 1 px/s² 加速度傾斜的弧度與上限 */
 const LEAN_PER_ACCEL = 0.00045

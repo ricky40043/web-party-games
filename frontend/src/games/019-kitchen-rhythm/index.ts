@@ -21,7 +21,7 @@ import {
 } from './logic'
 import { buildKitchenStage, type KitchenStageRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 // 中央 1280×720 3D LED 節拍菜單大螢幕佈局參數
 const SCR_W = 1280

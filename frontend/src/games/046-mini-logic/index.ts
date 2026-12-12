@@ -12,7 +12,7 @@ import {
 import { ANSWER_SEC, makePuzzle, MiniLogicLogic, QUESTIONS, REVEAL_SEC, type Puzzle } from './logic'
 
 const NUM_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e']
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 const PREVIEW_PUZZLE: Puzzle = {
   solution: [

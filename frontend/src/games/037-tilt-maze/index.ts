@@ -11,7 +11,7 @@ import {
 import { BALL_R, FALL_TIME, makeMaze, TiltMazeLogic } from './logic'
 import { buildTiltMazeScene, CELL, MAX_TILT_RAD, type TiltMazeSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class TiltMaze implements MiniGame {
   private logic!: TiltMazeLogic

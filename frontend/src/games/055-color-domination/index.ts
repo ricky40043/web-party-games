@@ -12,7 +12,7 @@ import {
 import { boardSize, ColorDominationLogic, makeStars, MIN_GAP_MS, STAR_LIFE } from './logic'
 import { buildNeonArena, type NeonArenaRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface CharMood {
   anim: three.CharacterAnim

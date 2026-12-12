@@ -11,7 +11,7 @@ import {
 import { BULBS, bulbsLit, KJ_PER_BULB, KJ_PER_TURN, PowerLogic, TAU } from './logic'
 import { buildPowerPlantStage, type PowerPlantStage } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const MAX_VISUAL_ENERGY = BULBS * KJ_PER_BULB
 
 class PowerGenerator implements MiniGame {

@@ -13,7 +13,7 @@ import { CX, CY, IcePushLogic, SHRINK_DELAY, type IcePlayer } from './logic'
 import { buildIceScene, ICE_R0, ICE_TOP, S, toWorldX, toWorldZ, type IceSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const POPUP_SEC = 1.4
 
 interface Popup {

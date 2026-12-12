@@ -11,7 +11,7 @@ import {
 import { FINISH, MashSprintLogic } from './logic'
 import { buildStadium, TRACK_LEN, type StadiumRefs } from './stadium'
 
-const PODIUM_SEC = 3.8
+const PODIUM_SEC = 5.5
 const FINISH_RUNOUT_X = TRACK_LEN + 2.4
 
 class MashSprint implements MiniGame {

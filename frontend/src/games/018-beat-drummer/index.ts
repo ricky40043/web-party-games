@@ -21,7 +21,7 @@ import {
 } from './logic'
 import { buildFestivalStage, type FestivalStageRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const SCREEN_W = 1280
 const SCREEN_H = 720
 const JUDGE_X = 335

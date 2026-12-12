@@ -27,7 +27,7 @@ import {
   type GolfClubRefs,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const MAX_TILT_RAD = 0.16
 const PODIUM_ORIGIN = new THREE.Vector3(0, 0, 95)
 

@@ -13,7 +13,7 @@ import { BumperCarsLogic, CX, CY, DASH_COOLDOWN, HIT_SCORE, RESPAWN_DELAY, type 
 import { buildBumperScene, S, STAGE_Y, toWorldX, toWorldZ, type BumperSceneRefs, type CarRig } from './scene3d'
 
 const SEND_GAP_MS = 320
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const POPUP_SEC = 1.45
 const CHAR_SCALE = 0.85
 

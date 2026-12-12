@@ -7,6 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { hostQuality, type QualityProfile } from './quality'
 import { enhanceEngineScene } from './detailed-enhancer'
 import type { AssetManager } from './asset-system'
+import { clearAudienceCamera, setAudienceCamera } from './audience'
 
 export interface ThreeEngineOptions {
   /** 天空頂部顏色 */
@@ -258,6 +259,7 @@ export class PartyThreeEngine {
     this.lastRenderMs = nowMs
 
     this.captureCharacterAudit()
+    setAudienceCamera(this.camera, this.scene)
     const renderer=this.renderer, layer=this.scenery
     if(!layer?.root.visible){
       this.canvas.dataset.sceneryPass='inactive'
@@ -287,6 +289,7 @@ export class PartyThreeEngine {
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    clearAudienceCamera(this.scene)
     this.detailedAssets?.dispose()
     this.detailedAssets = null
     this.unsubQuality?.()

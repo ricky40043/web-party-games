@@ -11,7 +11,7 @@ import {
 import { BURST, SAFE_HIGH, SAFE_LOW, SodaShakeLogic, zoneOf, type Zone } from './logic'
 import { buildBeachSodaScene, ZONE_CSS, ZONE_HEX, type BeachSodaSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class SodaShake implements MiniGame {
   private logic!: SodaShakeLogic

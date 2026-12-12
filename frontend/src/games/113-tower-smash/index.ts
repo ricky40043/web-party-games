@@ -5,7 +5,7 @@ import { worldForGame } from '@/sdk/expansion-world-designs'
 import { TowerSmashLogic } from './logic'
 import { buildTowerArena, updateTower } from './scene3d'
 
-const PODIUM_SEC = 3
+const PODIUM_SEC = 5.5
 class TowerSmash implements MiniGame {
   private logic!: TowerSmashLogic
   private engine!: three.PartyThreeEngine

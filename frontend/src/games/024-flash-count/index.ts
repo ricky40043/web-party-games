@@ -18,7 +18,7 @@ import {
 } from './scene3d'
 
 const REVEAL = 1.15 // 公布秒數（6 題最壞情況剛好塞進 50 秒）
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class FlashCount implements MiniGame {
   private logic!: FlashCountLogic

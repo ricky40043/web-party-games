@@ -34,7 +34,7 @@ const GRACE = 0.12
 /** 物品從導流口飛進籃子的動畫秒數 */
 const FLY = 0.34
 /** 賽後 3D 頒獎台展示秒數 */
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface Flight3D {
   playerId: string

@@ -29,7 +29,7 @@ interface SourceDef { file: string; rmFile?: string; boneMap?: Partial<Record<Hu
 interface ClipRecipe {
   id: string; name: string; category: string; pack: string; source: string; take?: string
   airborne?: boolean; loop?: boolean; cycle?: [number, number]; trim?: [number, number] | 'auto'; window?: [number, number]
-  locomotion?: boolean; rootMotion?: 'inplace' | 'keep'; events?: Record<string, number>; notes?: string
+  locomotion?: boolean; facing?: 'median'; rootMotion?: 'inplace' | 'keep'; events?: Record<string, number>; notes?: string
   speedScale?: number
   /** Original gesture layered over the captured body motion (see applyOverlay). */
   overlay?: OverlayKind
@@ -305,9 +305,14 @@ function makeInPlace(c: Sampled, loop: boolean) {
   return speed
 }
 /** Rotates the whole clip around Y so the overall travel / starting heading faces +Z. */
-function faceForward(c: Sampled, locomotion: boolean) {
+function faceForward(c: Sampled, locomotion: boolean, facing?: 'median') {
   let yaw: number
-  if (locomotion) {
+  if (facing === 'median') {
+    // The performer turns away soon after the start (e.g. a dance done side-on): face the heading held most of the clip.
+    const ys: number[] = [], qh = new THREE.Quaternion(), f = new THREE.Vector3()
+    for (let i = 0; i < c.frames; i++) { qh.fromArray(c.rot, i * NB * 4); f.set(0, 0, 1).applyQuaternion(qh); ys.push(Math.atan2(f.x, f.z)) }
+    ys.sort((a, b) => a - b); yaw = ys[ys.length >> 1]
+  } else if (locomotion) {
     const n = c.frames
     const dx = c.hips[(n - 1) * 3] - c.hips[0], dz = c.hips[(n - 1) * 3 + 2] - c.hips[2]
     if (Math.hypot(dx, dz) < 0.05) return
@@ -363,7 +368,7 @@ for (const r of recipes.clips) {
         }
         let loopErr = 0
         if (r.loop && r.cycle) { const e = extractCycle(c, r.cycle); c = e.cut; loopErr = e.err }
-        faceForward(c, !!r.locomotion)
+        faceForward(c, !!r.locomotion, r.facing)
         if (r.overlay) applyOverlay(c, r.overlay, !!r.loop)
         if (r.lowerFrom) {
           const src = JSON.parse(fs.readFileSync(path.join(CACHE, `${r.lowerFrom}.json`), 'utf8'))
