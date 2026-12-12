@@ -1,5 +1,4 @@
 import { audioSettings } from '@/sdk/audio'
-import { chooseTrack, type MusicCatalog, type MusicTrack } from '@/sdk/rhythm-timeline'
 
 export interface MovementSpec {
   id: number
@@ -10,20 +9,19 @@ export interface MovementSpec {
   endSec: number
   startBpm: number
   endBpm: number
-  /** 每 4 拍中額外插入半拍雙連揮的拍位（例如 [2] 代表第 3 拍多一個 3.5 拍） */
-  doubleBeats: number[]
 }
 
 export interface ConductorBeat {
   t: number
   strong: boolean
-  isDouble: boolean
+  beatInBar: number
+  beatInMovement: number
   bpm: number
   movement: MovementSpec
 }
 
 /**
- * 四大交響樂章（依遊戲總長度等比縮放，讓拍子有明顯慢→快→戲劇慢轉快→狂飆終章起伏）
+ * 四大交響樂章：純粹四拍、無雜亂切分，速度變化鮮明（慢 → 快 → 戲劇慢轉快 → 高潮終章）
  */
 export function buildMovements(duration: number): MovementSpec[] {
   const s = (ratio: number) => duration * ratio
@@ -31,46 +29,42 @@ export function buildMovements(duration: number): MovementSpec[] {
     {
       id: 0,
       name: '第一樂章・優雅序曲',
-      subtitle: '沉穩四拍暖身',
+      subtitle: '慢板 80 BPM・輕鬆找拍點',
       color: '#93c5fd',
       startSec: 0,
       endSec: s(0.26),
-      startBpm: 84,
-      endBpm: 92,
-      doubleBeats: [],
+      startBpm: 80,
+      endBpm: 84,
     },
     {
       id: 1,
-      name: '第二樂章・活潑快板 ⚡',
-      subtitle: '加速＋雙連揮！',
+      name: '第二樂章・輕快進行曲 ⚡',
+      subtitle: '明顯加速 108 BPM！',
       color: '#4ade80',
       startSec: s(0.26),
       endSec: s(0.54),
-      startBpm: 112,
-      endBpm: 120,
-      doubleBeats: [2],
+      startBpm: 108,
+      endBpm: 112,
     },
     {
       id: 2,
-      name: '第三樂章・戲劇間奏 🎭',
-      subtitle: '突放慢 → 急加速！',
+      name: '第三樂章・戲劇轉折 🎭',
+      subtitle: '突然放慢 72 → 漸快 116！',
       color: '#c084fc',
       startSec: s(0.54),
       endSec: s(0.76),
-      startBpm: 76,
-      endBpm: 128,
-      doubleBeats: [],
+      startBpm: 72,
+      endBpm: 116,
     },
     {
       id: 3,
       name: '第四樂章・輝煌終章 🔥',
-      subtitle: '全場狂飆高潮！',
+      subtitle: '高潮快板 128 → 136 BPM！',
       color: '#facc15',
       startSec: s(0.76),
       endSec: duration,
-      startBpm: 132,
-      endBpm: 146,
-      doubleBeats: [1, 3],
+      startBpm: 128,
+      endBpm: 136,
     },
   ]
 }
@@ -89,7 +83,7 @@ export function movementBpmAt(movements: MovementSpec[], t: number): number {
   return m.startBpm + (m.endBpm - m.startBpm) * p
 }
 
-/** 產生具備明顯速度起伏、切分雙連拍與樂章標記的動態拍點表 */
+/** 產生純淨四拍、拍點 100% 明確的四樂章拍點表 */
 export function buildConductorSchedule(duration: number): {
   movements: MovementSpec[]
   timeline: ConductorBeat[]
@@ -98,41 +92,28 @@ export function buildConductorSchedule(duration: number): {
   const movements = buildMovements(duration)
   const timeline: ConductorBeat[] = []
   let t = 1.0
-  let beatInBar = 0
+  let beatInMovement = 0
   let prevMovementId = -1
 
   while (t <= duration - 0.35) {
     const mov = movementAt(movements, t)
     if (mov.id !== prevMovementId) {
-      beatInBar = 0
+      beatInMovement = 0
       prevMovementId = mov.id
     }
     const bpm = movementBpmAt(movements, t)
     const step = 60 / bpm
-    const strong = beatInBar % 4 === 0
+    const beatInBar = beatInMovement % 4
     timeline.push({
       t: Math.round(t * 10000) / 10000,
-      strong,
-      isDouble: false,
+      strong: beatInBar === 0,
+      beatInBar,
+      beatInMovement,
       bpm,
       movement: mov,
     })
 
-    // 若該樂章在此拍有雙連揮（半拍切分），且下一拍還在同樂章內，就插入一個清晰半拍
-    if (mov.doubleBeats.includes(beatInBar % 4) && t + step * 0.5 <= duration - 0.45) {
-      const halfT = Math.round((t + step * 0.5) * 10000) / 10000
-      if (movementAt(movements, halfT).id === mov.id) {
-        timeline.push({
-          t: halfT,
-          strong: false,
-          isDouble: true,
-          bpm,
-          movement: mov,
-        })
-      }
-    }
-
-    beatInBar++
+    beatInMovement++
     t += step
   }
 
@@ -143,144 +124,225 @@ export function buildConductorSchedule(duration: number): {
   }
 }
 
+// 每個樂章專屬的簡單、經典、一聽就懂的四拍旋律（一拍一音，絕不雜亂！）
+// 音名轉頻率輔助
+const N: Record<string, number> = {
+  G2: 98.0, A2: 110.0, B2: 123.47,
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0,
+}
+
+interface ScoreNote {
+  melody: number
+  bass: number
+  chord?: number[]
+}
+
+// 第一樂章：經典《歡樂頌》風格（C 大調，溫柔清楚的一拍一音）
+const MOV0_MELODY = ['E4', 'E4', 'F4', 'G4', 'G4', 'F4', 'E4', 'D4', 'C4', 'C4', 'D4', 'E4', 'E4', 'D4', 'D4', 'G4']
+const MOV0_BASS = ['C3', 'G3', 'C3', 'G3', 'G2', 'D3', 'G2', 'D3', 'A2', 'E3', 'F3', 'C3', 'G2', 'D3', 'G2', 'B2']
+
+// 第二樂章：輕快進行曲（G 大調，明亮上揚、拍點清脆）
+const MOV1_MELODY = ['G4', 'B4', 'D5', 'B4', 'C5', 'A4', 'B4', 'G4', 'A4', 'C5', 'B4', 'G4', 'A4', 'D5', 'B4', 'G4']
+const MOV1_BASS = ['G2', 'D3', 'G2', 'D3', 'C3', 'G3', 'G2', 'D3', 'D3', 'A3', 'G2', 'D3', 'D3', 'A3', 'G2', 'D3']
+
+// 第三樂章：戲劇小調轉折（A 小調，慢板沉穩再漸快推升張力）
+const MOV2_MELODY = ['A4', 'E4', 'F4', 'E4', 'D4', 'E4', 'F4', 'E4', 'A4', 'B4', 'C5', 'B4', 'A4', 'G4', 'A4', 'E5']
+const MOV2_BASS = ['A2', 'E3', 'A2', 'E3', 'D3', 'A3', 'E3', 'B2', 'A2', 'E3', 'F3', 'C3', 'D3', 'E3', 'A2', 'E3']
+
+// 第四樂章：輝煌高潮終章（高八度《歡樂頌》大齊奏）
+const MOV3_MELODY = ['E5', 'E5', 'F5', 'G5', 'G5', 'F5', 'E5', 'D5', 'C5', 'C5', 'D5', 'E5', 'D5', 'C5', 'C5', 'G5']
+const MOV3_BASS = ['C3', 'G3', 'C3', 'G3', 'G2', 'D3', 'G2', 'D3', 'A2', 'E3', 'F3', 'C3', 'G2', 'G2', 'C3', 'C3']
+
+function noteForBeat(beat: ConductorBeat): ScoreNote {
+  const i = beat.beatInMovement % 16
+  if (beat.movement.id === 0) {
+    return { melody: N[MOV0_MELODY[i]], bass: N[MOV0_BASS[i]], chord: [N.C4, N.E4, N.G4] }
+  }
+  if (beat.movement.id === 1) {
+    return { melody: N[MOV1_MELODY[i]], bass: N[MOV1_BASS[i]], chord: [N.G3, N.B3, N.D4] }
+  }
+  if (beat.movement.id === 2) {
+    return { melody: N[MOV2_MELODY[i]], bass: N[MOV2_BASS[i]], chord: [N.A3, N.C4, N.E4] }
+  }
+  return { melody: N[MOV3_MELODY[i]], bass: N[MOV3_BASS[i]], chord: [N.C4, N.E4, N.G4] }
+}
+
 /**
- * 034 專屬變速不變調 MP3 播放器：
- * 直接載入 catalog.json 中為 034 準備的 5 首真實樂曲（C01–C05），
- * 並以 preservesPitch=true 動態隨四樂章 BPM 即時變速，不變鴨子音！
+ * 034 專屬「拍點鎖定」室內交響合成器：
+ * 每個音符直接由遊戲拍點觸發，100% 毫秒級對齊指揮光圈與指揮棒，
+ * 使用溫暖 ADSR 弦樂＋鋼琴音色＋清晰定音鼓重音，乾淨好聽、絕不雜亂跑拍。
  */
-export class ConductorMusicPlayer {
-  private audio: HTMLAudioElement | null = null
-  private track: MusicTrack | null = null
+export class ConductorOrchestraSynth {
+  private ac: AudioContext | null = null
+  private master: GainNode | null = null
   private unsub: (() => void) | null = null
   private disposed = false
-  private playing = false
 
-  async load(roundId: string, selected?: number): Promise<boolean> {
-    if (typeof window === 'undefined' || typeof Audio === 'undefined') return false
-    try {
-      const base = import.meta.env.BASE_URL + 'media/music/'
-      const res = await fetch(base + 'catalog.json')
-      if (!res.ok) return false
-      const catalog = (await res.json()) as MusicCatalog
-      const track = chooseTrack(catalog, '034-conductor', roundId, selected)
-      if (!track || this.disposed) return false
-
-      const el = new Audio(base + track.file)
-      el.preload = 'auto'
-      el.loop = true
-      el.crossOrigin = 'anonymous'
-      // 變速不變調（支援標準與 Safari/Firefox 屬性）
-      const pitchEl = el as HTMLAudioElement & {
-        preservesPitch?: boolean
-        webkitPreservesPitch?: boolean
-        mozPreservesPitch?: boolean
-      }
-      pitchEl.preservesPitch = true
-      pitchEl.webkitPreservesPitch = true
-      pitchEl.mozPreservesPitch = true
-
-      this.audio = el
-      this.track = track
+  private ensureContext(): AudioContext | null {
+    if (this.disposed || typeof window === 'undefined') return null
+    if (!this.ac) {
+      const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!Ctor) return null
+      this.ac = new Ctor()
+      this.master = this.ac.createGain()
+      this.master.connect(this.ac.destination)
       this.syncVolume()
       this.unsub = audioSettings.subscribe(() => this.syncVolume())
-      return true
-    } catch {
-      return false
     }
-  }
-
-  get trackId() {
-    return this.track?.id ?? null
+    if (this.ac.state === 'suspended') {
+      void this.ac.resume().catch(() => {})
+    }
+    return this.ac
   }
 
   private syncVolume() {
-    if (this.audio) {
-      this.audio.volume = Math.max(0, Math.min(1, audioSettings.effectiveVolume * 0.68))
+    if (this.master) {
+      this.master.gain.value = audioSettings.effectiveVolume * 0.72
     }
   }
 
-  start(initialBpm: number) {
-    if (!this.audio || !this.track || this.disposed) return
-    this.playing = true
-    this.setBpm(initialBpm)
-    this.audio.currentTime = Math.max(0, this.track.offset ?? 0)
-    void this.audio.play().catch(() => {
-      // 若瀏覽器暫時阻擋自動播放，靜默退回內建交響合成伴奏
+  unlock() {
+    this.ensureContext()
+  }
+
+  /** 在精準拍點上奏出這一拍的旋律、低音與清晰鼓點 */
+  playBeat(beat: ConductorBeat, harmony: number) {
+    const ac = this.ensureContext()
+    if (!ac || !this.master) return
+    const t0 = ac.currentTime
+    const beatDur = Math.min(0.75, 60 / Math.max(60, beat.bpm))
+    const note = noteForBeat(beat)
+    const energy = 0.75 + harmony * 0.25
+
+    // 1. 清晰拍點敲擊（定音鼓重音 / 溫潤木魚弱拍），讓每一拍都超好踩！
+    if (beat.strong) {
+      // 定音鼓：低頻下潛，第 1 拍很有份量
+      const kickOsc = ac.createOscillator()
+      const kickGain = ac.createGain()
+      kickOsc.type = 'sine'
+      kickOsc.frequency.setValueAtTime(145, t0)
+      kickOsc.frequency.exponentialRampToValueAtTime(58, t0 + 0.16)
+      kickGain.gain.setValueAtTime(0.001, t0)
+      kickGain.gain.linearRampToValueAtTime(0.45 * energy, t0 + 0.008)
+      kickGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24)
+      kickOsc.connect(kickGain)
+      kickGain.connect(this.master)
+      kickOsc.start(t0)
+      kickOsc.stop(t0 + 0.25)
+    } else {
+      // 弱拍：清脆木塊／指揮輕敲感，不會刺耳
+      const tickOsc = ac.createOscillator()
+      const tickGain = ac.createGain()
+      tickOsc.type = 'triangle'
+      tickOsc.frequency.setValueAtTime(beat.beatInBar === 2 ? 720 : 580, t0)
+      tickGain.gain.setValueAtTime(0.001, t0)
+      tickGain.gain.linearRampToValueAtTime(0.14 * energy, t0 + 0.004)
+      tickGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.055)
+      tickOsc.connect(tickGain)
+      tickGain.connect(this.master)
+      tickOsc.start(t0)
+      tickOsc.stop(t0 + 0.06)
+    }
+
+    // 2. 主旋律（溫暖鋼琴／豎琴感：三角波＋泛音＋低通濾波＋自然衰減）
+    const melOsc = ac.createOscillator()
+    const melFilter = ac.createBiquadFilter()
+    const melGain = ac.createGain()
+    melOsc.type = beat.movement.id === 3 ? 'sawtooth' : 'triangle'
+    melOsc.frequency.setValueAtTime(note.melody, t0)
+    melFilter.type = 'lowpass'
+    melFilter.frequency.setValueAtTime(beat.movement.id === 3 ? 2200 : 1700, t0)
+    melFilter.frequency.exponentialRampToValueAtTime(700, t0 + beatDur * 0.9)
+
+    const melPeak = (beat.strong ? 0.24 : 0.19) * energy
+    melGain.gain.setValueAtTime(0.001, t0)
+    melGain.gain.linearRampToValueAtTime(melPeak, t0 + 0.012)
+    melGain.gain.exponentialRampToValueAtTime(0.001, t0 + beatDur * 0.92)
+
+    melOsc.connect(melFilter)
+    melFilter.connect(melGain)
+    melGain.connect(this.master)
+    melOsc.start(t0)
+    melOsc.stop(t0 + beatDur * 0.95)
+
+    // 3. 大提琴低音（穩住和聲與節奏骨架）
+    const bassOsc = ac.createOscillator()
+    const bassGain = ac.createGain()
+    bassOsc.type = 'triangle'
+    bassOsc.frequency.setValueAtTime(note.bass, t0)
+    bassGain.gain.setValueAtTime(0.001, t0)
+    bassGain.gain.linearRampToValueAtTime((beat.strong ? 0.22 : 0.12) * energy, t0 + 0.015)
+    bassGain.gain.exponentialRampToValueAtTime(0.001, t0 + beatDur * 0.85)
+    bassOsc.connect(bassGain)
+    bassGain.connect(this.master)
+    bassOsc.start(t0)
+    bassOsc.stop(t0 + beatDur * 0.88)
+
+    // 4. 每小節第 1 拍加上柔和弦樂和弦鋪底，讓音樂聽起來像真正交響樂團
+    if (beat.strong && note.chord) {
+      for (const freq of note.chord) {
+        const padOsc = ac.createOscillator()
+        const padGain = ac.createGain()
+        padOsc.type = 'sine'
+        padOsc.frequency.setValueAtTime(freq, t0)
+        padGain.gain.setValueAtTime(0.001, t0)
+        padGain.gain.linearRampToValueAtTime(0.055 * energy, t0 + 0.04)
+        padGain.gain.exponentialRampToValueAtTime(0.001, t0 + beatDur * 1.6)
+        padOsc.connect(padGain)
+        padGain.connect(this.master)
+        padOsc.start(t0)
+        padOsc.stop(t0 + beatDur * 1.65)
+      }
+    }
+  }
+
+  /** 換樂章時的亮麗提示和弦 */
+  playMovementCue(movementId: number) {
+    const ac = this.ensureContext()
+    if (!ac || !this.master) return
+    const t0 = ac.currentTime
+    const notes = movementId === 2 ? [N.A4, N.C5, N.E5] : [N.C5, N.E5, N.G5]
+    notes.forEach((f, idx) => {
+      const osc = ac.createOscillator()
+      const gain = ac.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(f, t0 + idx * 0.045)
+      gain.gain.setValueAtTime(0.001, t0 + idx * 0.045)
+      gain.gain.linearRampToValueAtTime(0.14, t0 + idx * 0.045 + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + idx * 0.045 + 0.28)
+      osc.connect(gain)
+      gain.connect(this.master!)
+      osc.start(t0 + idx * 0.045)
+      osc.stop(t0 + idx * 0.045 + 0.3)
     })
   }
 
-  setBpm(bpm: number) {
-    if (!this.audio || !this.track || this.disposed) return
-    const ratio = bpm / Math.max(60, this.track.bpm)
-    const clamped = Math.max(0.62, Math.min(1.55, ratio))
-    if (Math.abs(this.audio.playbackRate - clamped) > 0.01) {
-      this.audio.playbackRate = clamped
+  pause() {
+    if (this.ac && this.ac.state === 'running') {
+      void this.ac.suspend().catch(() => {})
     }
   }
 
-  pause() {
-    if (!this.audio || !this.playing) return
-    this.audio.pause()
-  }
-
   resume() {
-    if (!this.audio || !this.playing || this.disposed) return
-    void this.audio.play().catch(() => {})
+    if (this.ac && this.ac.state === 'suspended') {
+      void this.ac.resume().catch(() => {})
+    }
   }
 
   stop() {
-    this.playing = false
-    if (!this.audio) return
-    this.audio.pause()
-    this.audio.currentTime = 0
+    this.pause()
   }
 
   dispose() {
     this.disposed = true
-    this.stop()
     this.unsub?.()
     this.unsub = null
-    if (this.audio) {
-      this.audio.src = ''
-      this.audio = null
+    if (this.ac) {
+      void this.ac.close().catch(() => {})
+      this.ac = null
+      this.master = null
     }
-  }
-}
-
-// 交響合成樂句（和弦進行 + 旋律），作為每拍強化提示與 MP3 備援伴奏
-const CHORD_PROGRESSION = [
-  [261.63, 329.63, 392.0, 523.25], // C major
-  [220.0, 261.63, 329.63, 440.0],  // A minor
-  [174.61, 220.0, 261.63, 349.23], // F major
-  [196.0, 246.94, 293.66, 392.0],  // G major
-]
-
-export function playOrchestraBeat(
-  beep: (freq: number, dur?: number, type?: OscillatorType, vol?: number) => void,
-  beatIndex: number,
-  beat: ConductorBeat,
-  hasMp3: boolean,
-) {
-  const bar = Math.floor(beatIndex / 4)
-  const chord = CHORD_PROGRESSION[bar % CHORD_PROGRESSION.length]
-  const stepInBar = beatIndex % 4
-  // 每個樂章逐漸升高音域與能量
-  const octaveMul = beat.movement.id === 3 ? 1.5 : beat.movement.id === 1 ? 1.25 : 1.0
-  const baseVol = hasMp3 ? 0.055 : 0.13
-
-  if (beat.isDouble) {
-    // 雙連揮半拍：清脆短促的小提琴撥弦/木魚提示音，讓人一聽就知道有雙連拍！
-    beep(chord[3] * octaveMul, 0.07, 'triangle', baseVol * 1.15)
-    return
-  }
-
-  if (beat.strong) {
-    // 強拍：定音鼓低音 + 輝煌銅管和弦根音
-    beep(chord[0] * 0.5, 0.18, 'sine', hasMp3 ? 0.12 : 0.24)
-    beep(chord[2] * octaveMul, 0.14, 'triangle', baseVol)
-  } else {
-    // 弱拍：弦樂伴奏音符（依小節內拍位走旋律）
-    const note = chord[stepInBar % chord.length] * octaveMul
-    beep(note, 0.1, 'triangle', baseVol * 0.85)
   }
 }

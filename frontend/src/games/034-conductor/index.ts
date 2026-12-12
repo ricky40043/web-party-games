@@ -11,10 +11,9 @@ import {
 import { COMBO_BONUS_AT, ConductorLogic, type Grade } from './logic'
 import {
   buildConductorSchedule,
-  ConductorMusicPlayer,
+  ConductorOrchestraSynth,
   movementAt,
   movementBpmAt,
-  playOrchestraBeat,
   type ConductorBeat,
   type MovementSpec,
 } from './music'
@@ -45,13 +44,12 @@ class Conductor implements MiniGame {
   private lastBeatAt = -9 // 最近一拍的遊戲時間
   private lastBeatIdx = -1
 
-  // 四大樂章動態拍表與變速不變調 MP3 樂曲播放器
+  // 四大樂章動態拍表與 100% 拍點鎖定的室內交響合成樂曲
   private movements: MovementSpec[] = []
   private timeline: ConductorBeat[] = []
   private currentMovementId = -1
   private movementBannerUntil = -9
-  private musicPlayer = new ConductorMusicPlayer()
-  private hasMp3 = false
+  private synth = new ConductorOrchestraSynth()
 
   // 演出狀態
   private harmony = 0.5 // 樂團和諧度 0 ~ 1
@@ -124,16 +122,12 @@ class Conductor implements MiniGame {
     this.ctx.requestFrame(preTick)
   }
 
-  async loadAssets() {
-    this.hasMp3 = await this.musicPlayer.load(this.ctx.roundId, this.ctx.options?.musicTrack)
-  }
-
   start() {
     this.started = true
     const firstMov = this.movements[0]
     this.currentMovementId = firstMov?.id ?? 0
     this.movementBannerUntil = 3.0
-    this.musicPlayer.start(firstMov?.startBpm ?? 90)
+    this.synth.unlock()
     this.ctx.sendToPlayers({
       prompt: `🎼 ${firstMov?.name ?? '第一樂章'}！跟著音樂節拍揮動！`,
       locked: false,
@@ -209,31 +203,24 @@ class Conductor implements MiniGame {
     const safeDt = Math.min(0.05, Math.max(0, dt))
 
     if (this.started && this.podiumStartAt === null) {
-      // 動態同步當前樂章與 MP3 播放速度（變速不變調）
+      // 檢查是否切換到下一個樂章
       const curMov = movementAt(this.movements, now)
-      const curBpm = movementBpmAt(this.movements, now)
-      this.musicPlayer.setBpm(curBpm)
       if (curMov.id !== this.currentMovementId) {
         this.currentMovementId = curMov.id
         this.movementBannerUntil = now + 2.8
-        this.ctx.audio.beep(curMov.id === 2 ? 523.25 : 880, 0.14, 'triangle', 0.14)
+        this.synth.playMovementCue(curMov.id)
         this.ctx.sendToPlayers({
           prompt: `🎼 ${curMov.name}（${curMov.subtitle}）`,
         })
       }
 
       const beats = this.logic.beats
-      // 交響樂拍點：定音鼓重音 + 弦樂和弦旋律 + 雙連揮半拍提示音
+      // 每一拍精準同步奏出《歡樂頌》/ 進行曲室內交響旋律＋定音鼓拍點，100% 不跑拍
       while (this.nextBeat < beats.length && beats[this.nextBeat] <= now) {
         const beatMeta = this.timeline[this.nextBeat]
         const accent = beatMeta ? beatMeta.strong : this.nextBeat % 4 === 0
         if (now - beats[this.nextBeat] < 0.12 && beatMeta) {
-          playOrchestraBeat(
-            (f, d, tp, v) => this.ctx.audio.beep(f, d, tp, v),
-            this.nextBeat,
-            beatMeta,
-            this.hasMp3,
-          )
+          this.synth.playBeat(beatMeta, this.harmony)
         }
         this.lastBeatAt = beats[this.nextBeat]
         this.lastBeatIdx = this.nextBeat
@@ -294,7 +281,7 @@ class Conductor implements MiniGame {
     this.podiumStartAt = now
     this.ctx.audio.stopBgm()
     this.ctx.music?.stop()
-    this.musicPlayer.stop()
+    this.synth.stop()
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 演奏會圓滿落幕！頒獎典禮！', locked: true })
 
@@ -435,19 +422,18 @@ class Conductor implements MiniGame {
       const dist = (until / 2.0) * 520
       const meta = this.timeline[i]
       const strong = meta ? meta.strong : i % 4 === 0
-      const isDouble = meta?.isDouble ?? false
       const alpha = Math.max(0, Math.min(1, 1 - Math.abs(until) / 2.1))
       for (const dir of [-1, 1]) {
         const nx = cx + dir * (R + dist)
         g.save()
         g.globalAlpha = alpha
         g.beginPath()
-        g.arc(nx, cy, strong ? 20 : isDouble ? 16 : 13, 0, Math.PI * 2)
-        g.fillStyle = strong ? '#ffd43b' : isDouble ? '#38bdf8' : '#e2e8f0'
+        g.arc(nx, cy, strong ? 20 : 13, 0, Math.PI * 2)
+        g.fillStyle = strong ? '#ffd43b' : '#e2e8f0'
         g.fill()
-        if (strong || isDouble) {
-          g.lineWidth = isDouble ? 3.5 : 4
-          g.strokeStyle = isDouble ? '#f0abfc' : '#ffffff'
+        if (strong) {
+          g.lineWidth = 4
+          g.strokeStyle = '#ffffff'
           g.stroke()
         }
         g.restore()
@@ -583,10 +569,10 @@ class Conductor implements MiniGame {
   }
 
   pause() {
-    this.musicPlayer.pause()
+    this.synth.pause()
   }
   resume() {
-    this.musicPlayer.resume()
+    this.synth.resume()
   }
   onPlayerDisconnected() {
     // 揮動是離散輸入；斷線的人之後的拍會被算成漏拍
@@ -601,7 +587,7 @@ class Conductor implements MiniGame {
   destroy() {
     this.destroyed = true
     this.ctx.audio.stopBgm()
-    this.musicPlayer.dispose()
+    this.synth.dispose()
     this.hall?.dispose()
     this.particles?.dispose()
     this.engine?.dispose()
