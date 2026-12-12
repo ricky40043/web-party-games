@@ -6195,6 +6195,65 @@
       "playStyle": "team",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 296,
+      "gameId": "296-laundry-rhythm",
+      "options": [
+        {
+          "key": "difficulty",
+          "label": "洗衣譜面難度",
+          "values": [
+            1,
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "key": "musicTrack",
+          "label": "洗衣舞曲 A01–D05（0–19）",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "default": 0
+        }
+      ],
+      "name": "泡泡洗衣舞會",
+      "controllerType": "rhythm",
+      "duration": 40,
+      "mechanic": "八方向圓形音符、雙押、長按、滑動、觸碰與脫水搖晃；手機本地判定，潔淨度以加權準確率計算。",
+      "scaling": "1–8 人各自判定，共同舞台與排名",
+      "tier": "P3",
+      "category": "節奏與音樂",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

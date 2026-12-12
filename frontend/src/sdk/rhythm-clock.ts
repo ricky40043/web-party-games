@@ -1,4 +1,4 @@
-export const RHYTHM_GAMES = new Set(['018', '019', '020', '033', '034', '035', '036', '250', '251', '265'])
+export const RHYTHM_GAMES = new Set(['018', '019', '020', '033', '034', '035', '036', '250', '251', '265', '296'])
 
 export function isRhythmGame(gameId: string) {
   return RHYTHM_GAMES.has(gameId.slice(0, 3))

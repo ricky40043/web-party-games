@@ -1,7 +1,7 @@
 export interface MusicTrack { id:string; file:string; bpm:number; offset:number; duration:number; beats:number[] }
 export interface MusicCatalog { version:number; tracks:MusicTrack[]; gamePools:Record<string,string[]> }
 export function chooseTrack(c:MusicCatalog, game:string, round:string, selected?:number){
- const pool=c.gamePools[game.slice(0,3)]; if(!pool?.length)return
+ const pool=game.startsWith('296-')?c.tracks.map(t=>t.id):c.gamePools[game.slice(0,3)]; if(!pool?.length)return
  let hash=2166136261; for(const k of round)hash=Math.imul(hash^k.charCodeAt(0),16777619)
  const i=selected!==undefined&&Number.isInteger(selected)&&selected>=0&&selected<pool.length?selected:(hash>>>0)%pool.length
  const t=c.tracks.find(x=>x.id===pool[i])
