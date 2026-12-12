@@ -15,6 +15,7 @@ import Touchpad from './Touchpad.vue'
 import PhoneMoleGrid from './PhoneMoleGrid.vue'
 import PhoneVisualPanel from './PhoneVisualPanel.vue'
 import { vibrate } from './motion'
+import LaundryPhone from '@/games/296-laundry-rhythm/LaundryPhone.vue'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 
@@ -59,7 +60,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex h-full w-full flex-col">
+  <LaundryPhone v-if="config.laundryRing" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <div v-else class="relative flex h-full w-full flex-col">
     <p v-if="state.prompt" data-testid="controller-prompt" class="shrink-0 px-3 pt-2 text-center font-black leading-snug" :class="rhythm ? 'text-sm' : 'text-lg'">{{ state.prompt }}</p>
     <div v-if="state.phoneVisual && state.score" class="shrink-0 text-center text-sm font-bold text-amber-200">{{ state.score }}</div>
 

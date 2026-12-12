@@ -75,6 +75,8 @@ export interface ControllerConfig {
   mode?: 'crank' | 'grid' | 'free'
   rows?: number
   cols?: number
+  /** Dedicated circular laundry rhythm controller. */
+  laundryRing?: boolean
   /** rhythm 的軌道數 */
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
