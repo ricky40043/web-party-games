@@ -80,3 +80,6 @@ NASA 3D Resources, [1999 RQ36 asteroid (Bennu)](https://github.com/nasa/NASA-3D-
 
 ### #297 PBR surface iteration
 Reuses the existing `nature.rock.boulder.01` (Poly Haven, CC0, https://polyhaven.com/a/boulder_01) and `material.metal.01` (ambientCG Metal064, CC0, https://ambientcg.com/view?id=Metal064) files without copies. Runtime color tint/roughness, hull UV mapping and lighting only; NASA remains fallback. Existing Kenney hull has not been replaced.
+
+### #297 Insurgent spacecraft
+Quaternius [Ultimate Spaceships Pack](https://quaternius.com/packs/ultimatespaceships.html), CC0-1.0. Original textured Insurgent GLB acquired from `trebeljahr/quaternius-showcase` at `e47a86cdc6a7c57ea8c8e515602953da2e24c50e`, `public/glb/spaceships_pack/Insurgent.glb`. Exact binary copied; runtime orientation, scale and lighting only. Provenance: `frontend/public/game-assets/voyage-297/insurgent-provenance.json`.

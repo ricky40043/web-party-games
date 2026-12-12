@@ -29,3 +29,6 @@ Active rhythm rocks load NASA's original 1999 RQ36 (Bennu) GLB (329596 bytes, 18
 
 ## Flight v4 — existing PBR assets (interim)
 Active rocks use the already-vendored Poly Haven boulder_01 (66,122 triangles, original 1K color/normal/roughness maps, CC0). Bennu remains a fallback and low-poly distant objects stay lightweight with a neutral rock tint. The existing racer receives ambientCG Metal064 maps with planar UVs, lowered placement and less saturated cinematic lighting; this is not a replacement spacecraft. No source geometry generated and no gameplay changes. Existing assets pinned by Git blob hashes. Physical-device and visual acceptance pending.
+
+## Flight v5 — textured Insurgent spacecraft
+Replaces the Kenney racer with Quaternius Insurgent (8,292 triangles, 2,460,520 bytes, original embedded PNG). Source pack CC0, pinned showcase mirror and Git blob hash in `insurgent-provenance.json`. Model faces forward with its actual narrow nose at the lower edge of the judgement area; original geometry and UVs retained. Brighter rock and ship lighting, longer speed streaks. Retains Poly Haven boulder PBR model, song/chart scoring and shared host WebGL context. No new procedural physical objects. Browser and visual acceptance pending.

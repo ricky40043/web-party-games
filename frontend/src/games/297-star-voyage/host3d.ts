@@ -9,7 +9,7 @@ const rad=Math.PI/180
 const limit=(n:number)=>Math.max(0,Math.min(1,n))
 /** One WebGL context, one scene, shared GLTF templates, scissored player cameras.
  * Physical objects are loaded from the existing registry, never generated.
- * Uses pinned local NASA asteroid and Kenney assets; no generated physical geometry.
+ * Uses a pinned Quaternius spacecraft, Poly Haven rocks and Kenney fallback assets. No generated physical geometry.
  */
 export class VoyageHost3D {
  readonly canvas=document.createElement('canvas')
@@ -20,7 +20,9 @@ export class VoyageHost3D {
  private rocks:THREE.Group[]=[]
  private bennuTemplate:THREE.Group|null=null
  private boulderTemplate:THREE.Group|null=null
- private hullTextures:THREE.Texture[]=[]
+ private shipTemplate:THREE.Group|null=null
+ private hullZ=0
+ private hullY=0
  private crystals:THREE.Group[]=[]
  private sceneryRocks:THREE.Group[]=[]
  private streaks:THREE.LineSegments<THREE.BufferGeometry,THREE.LineBasicMaterial>
@@ -39,22 +41,22 @@ export class VoyageHost3D {
   this.canvas.style.pointerEvents='none'
   this.canvas.dataset.assetStatus='loading'
   this.canvas.dataset.cameraMode='first-person-nose'
-  this.canvas.dataset.voyageArt='flight-v4-textured'
+  this.canvas.dataset.voyageArt='flight-v5-insurgent'
   this.canvas.dataset.photoCredit='ESO/S. Brunier'
   stage.append(this.canvas)
   this.scene.background=new THREE.Color(0x070e22)
   this.camera.position.set(0,0,0);this.camera.lookAt(0,0,-1)
-  this.scene.add(new THREE.HemisphereLight(0xc9d9ed,0x171b29,.75))
-  const key=new THREE.DirectionalLight(0xffe9d2,3.6);key.position.set(-4,5,1);this.scene.add(key)
+  this.scene.add(new THREE.HemisphereLight(0xe4efff,0x4f515a,1.35))
+  const key=new THREE.DirectionalLight(0xffebd9,3.0);key.position.set(-4,5,2);this.scene.add(key)
   const rim=new THREE.DirectionalLight(0x8cb9ed,1.7);rim.position.set(4,2,-5);this.scene.add(rim)
-  const fill=new THREE.DirectionalLight(0xa8c9ff,.35);fill.position.set(0,2,3);this.scene.add(fill)
+  const fill=new THREE.DirectionalLight(0xc7e3ff,.9);fill.position.set(0,2,3);this.scene.add(fill)
   this.scene.add(this.assets.root)
   const streakGeometry=new THREE.BufferGeometry();streakGeometry.setAttribute('position',new THREE.BufferAttribute(this.streakPositions,3).setUsage(THREE.DynamicDrawUsage));streakGeometry.setAttribute('color',new THREE.BufferAttribute(this.streakColors,3).setUsage(THREE.DynamicDrawUsage))
-  this.streaks=new THREE.LineSegments(streakGeometry,new THREE.LineBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.62,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));this.streaks.frustumCulled=false;this.scene.add(this.streaks)
+  this.streaks=new THREE.LineSegments(streakGeometry,new THREE.LineBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.83,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));this.streaks.frustumCulled=false;this.scene.add(this.streaks)
   try{
    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:true,powerPreference:'high-performance'})
    this.renderer.setPixelRatio(1);this.renderer.outputColorSpace=THREE.SRGBColorSpace
-   this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0
+   this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08
    this.canvas.dataset.renderEngine='webgl'
   }catch{this.canvas.dataset.renderEngine='unavailable'}
  }
@@ -89,7 +91,7 @@ export class VoyageHost3D {
    this.boulderTemplate=gltf.scene
    let textured=0
    gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial&&m.map&&m.normalMap){
-    m.color.set(0xb1a7a0);m.metalness=0;m.roughness=.88;m.side=THREE.FrontSide;m.normalScale.set(.85,.85);m.needsUpdate=true;textured++
+    m.color.set(0xf1e9df);m.metalness=0;m.roughness=.88;m.side=THREE.FrontSide;m.normalScale.set(.85,.85);m.needsUpdate=true;textured++
    }})
    if(!textured)throw new Error('rock textures missing')
    const batch=new THREE.Group()
@@ -103,14 +105,39 @@ export class VoyageHost3D {
    return this.loadBennu(count)
   }
  }
- private async loadHullTextures(){
-  const loader=new THREE.TextureLoader()
-  const results=await Promise.allSettled(['map.jpg','normalMap.jpg','roughnessMap.jpg'].map(name=>loader.loadAsync('/game-assets/materials/metal_064/'+name)))
-  const textures=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[])
-  if(this.closed||textures.length!==3){textures.forEach(t=>t.dispose());if(this.closed)return;throw new Error('hull material unavailable')}
-  textures[0].colorSpace=THREE.SRGBColorSpace
-  for(const t of textures){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=2}
-  this.hullTextures=textures
+ private async loadInsurgent(){
+  const gltf=await new GLTFLoader().loadAsync('/game-assets/voyage-297/insurgent.glb')
+  if(this.closed){this.disposeBennu(gltf.scene);throw new Error('voyage disposed')}
+  this.shipTemplate=gltf.scene
+  const rawBounds=new THREE.Box3().setFromObject(gltf.scene)
+  const length=rawBounds.getSize(new THREE.Vector3()).z
+  if(!Number.isFinite(length)||length<=0)throw new Error('invalid Insurgent geometry')
+  // Source geometry points toward +Z; orient its narrower nose toward camera forward (-Z).
+  gltf.scene.rotation.y=Math.PI
+  gltf.scene.scale.setScalar(5.4/length)
+  gltf.scene.updateMatrixWorld(true)
+  const bounds=new THREE.Box3().setFromObject(gltf.scene)
+  this.hullZ=-bounds.min.z-1.95
+  const slope=.60*Math.tan(this.camera.fov*rad/2)
+  const point=new THREE.Vector3()
+  let upper=-Infinity,textured=0
+  gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){
+   const p=o.geometry.getAttribute('position')
+   for(let i=0;i<p.count;i++){
+    point.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld)
+    // Place the real nose below the main playfield; the rear hull remains behind the camera.
+    upper=Math.max(upper,point.y+slope*(-point.z-this.hullZ))
+   }
+   for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial&&m.map){
+    m.color.set(0xffffff);m.metalness=.08;m.roughness=.65;m.side=THREE.FrontSide
+    m.emissive.set(0x101b25);m.emissiveIntensity=.24;m.needsUpdate=true;textured++
+   }
+  }})
+  if(!textured||!Number.isFinite(upper))throw new Error('Insurgent texture or bounds missing')
+  this.hullY=-upper-.035
+  this.canvas.dataset.hullModel='quaternius-insurgent'
+  this.canvas.dataset.hullMaterial='original-texture'
+  return gltf.scene
  }
  async load(){
   if(!this.renderer){this.canvas.dataset.assetStatus='webgl-unavailable';return}
@@ -118,7 +145,7 @@ export class VoyageHost3D {
   const scenery=Array.from({length:this.phone?5:9},()=>({x:0,y:0,z:0,height:1}))
   const results=await Promise.allSettled([
    this.loadTexturedRocks(positions.length),
-   this.assets.place(VOYAGE_MODEL_IDS[1],[{x:0,y:0,z:0,height:1}]),
+   this.loadInsurgent(),
    this.assets.place(VOYAGE_MODEL_IDS[2],positions),
    new THREE.TextureLoader().loadAsync('/game-assets/voyage-297/milkyway.jpg').then(tex=>{
     if(this.closed){tex.dispose();return}
@@ -133,8 +160,7 @@ export class VoyageHost3D {
     if(this.closed){tex.dispose();return}
     tex.colorSpace=THREE.SRGBColorSpace;tex.mapping=THREE.EquirectangularReflectionMapping;this.oldSky=tex;this.scene.background=tex;this.canvas.dataset.background='legacy-sky-fallback';throw error
    }),
-   this.assets.place(VOYAGE_MODEL_IDS[0],scenery),
-   this.loadHullTextures()
+   this.assets.place(VOYAGE_MODEL_IDS[0],scenery)
   ])
   if(this.closed)return
   const pool=(batch:THREE.Group,output:THREE.Group[])=>{
@@ -145,34 +171,16 @@ export class VoyageHost3D {
   if(results[0].status==='fulfilled')pool(results[0].value,this.rocks)
   if(results[1].status==='fulfilled'){
    this.ship=new THREE.Group()
-   const obj=results[1].value.children[0];obj.position.y=0
-   // Existing racer GLB, with a real ambientCG metal surface. Planar UVs are
-   // remapped only on the existing mesh; no new hull geometry is generated.
-   const remapped=new Set<THREE.BufferGeometry>()
-   obj.traverse(o=>{if(o instanceof THREE.Mesh){
-    if(!remapped.has(o.geometry)&&this.hullTextures.length===3){
-     const p=o.geometry.getAttribute('position'),uv=new Float32Array(p.count*2)
-     for(let i=0;i<p.count;i++){uv[i*2]=p.getX(i)*1.4;uv[i*2+1]=p.getZ(i)*1.4}
-     o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));remapped.add(o.geometry)
-    }
-    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){
-     m.metalness=.35;m.roughness=.72
-     m.color.set(m.name==='dark'?0x313941:m.name==='metalRed'?0x567385:0xb3bbc4)
-     if(this.hullTextures.length===3){[m.map,m.normalMap,m.roughnessMap]=this.hullTextures;m.normalScale.set(.5,.5)}
-     m.needsUpdate=true
-    }
-   }})
-   this.canvas.dataset.hullMaterial=this.hullTextures.length===3?'ambientcg-metal064':'legacy'
-   this.ship.add(obj);this.scene.add(this.ship)
+   this.ship.add(results[1].value);this.scene.add(this.ship)
   }
   if(results[2].status==='fulfilled')pool(results[2].value,this.crystals)
   if(results[4].status==='fulfilled'){
    pool(results[4].value,this.sceneryRocks)
    for(const r of this.sceneryRocks)r.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.color.set(0x746c65);m.roughness=.98;m.metalness=0;m.needsUpdate=true}})
   }
-  this.ready=results.every(r=>r.status==='fulfilled')&&this.canvas.dataset.asteroidModel==='polyhaven-boulder'
+  this.ready=results.every(r=>r.status==='fulfilled')&&this.canvas.dataset.asteroidModel==='polyhaven-boulder'&&this.canvas.dataset.hullModel==='quaternius-insurgent'
   this.canvas.dataset.sceneryRocks=String(this.sceneryRocks.length)
-  this.canvas.dataset.assetIds=VOYAGE_MODEL_IDS.filter((_,i)=>results[i].status==='fulfilled').join(',')+(this.sky?',eso.milkyway':this.oldSky?',rhythm.sky':'')+(this.canvas.dataset.asteroidModel==='nasa-bennu'?',nasa.bennu':this.canvas.dataset.asteroidModel==='polyhaven-boulder'?',nature.rock.boulder.01':'')+(this.hullTextures.length===3?',material.metal.01':'')
+  this.canvas.dataset.assetIds=[results[0].status==='fulfilled'?'rhythm.meteor':'',results[1].status==='fulfilled'?'quaternius.insurgent':'',results[2].status==='fulfilled'?'rhythm.crystal':''].filter(Boolean).join(',')+(this.sky?',eso.milkyway':this.oldSky?',rhythm.sky':'')+(this.canvas.dataset.asteroidModel==='nasa-bennu'?',nasa.bennu':this.canvas.dataset.asteroidModel==='polyhaven-boulder'?',nature.rock.boulder.01':'')
   this.canvas.dataset.assetStatus=this.ready?'loaded':'failed'
  }
  begin(w:number,h:number){
@@ -218,23 +226,22 @@ export class VoyageHost3D {
   // Speed streaks are additive VFX, not fake physical props. All share one draw call.
   for(let i=0;i<48;i++){
    const phase=((i*.61803398875+f.song*.00028)%1+1)%1,angle=i*2.399963-f.roll*rad
-   const d=r*(.78+phase*1.65),tail=Math.max(r*.72,d-r*(.035+.38*phase*phase))
+   const d=r*(.82+phase*1.85),tail=Math.max(r*.76,d-r*(.06+.52*phase*phase))
    const z=16+(1-phase)*60
    const p=project(cx+d*Math.cos(angle),cy+d*Math.sin(angle),z)
    const q=project(cx+tail*Math.cos(angle),cy+tail*Math.sin(angle),z+2)
    this.streakPositions.set([q.x,q.y,q.z,p.x,p.y,p.z],i*6)
    const strength=.24+.76*phase
-   this.streakColors.set([.035,.08,.13,.34*strength,.72*strength,strength],i*6)
+   this.streakColors.set([.02,.05,.10,.47*strength,.79*strength,strength],i*6)
   }
   this.streaks.geometry.attributes.position.needsUpdate=true
   this.streaks.geometry.attributes.color.needsUpdate=true
   if(this.ship){
-   const depth=Math.max(3.1,1.7+1.10/this.camera.aspect)
    // Keep the full hull ahead of the near plane. Align the deck with the bottom
    // of each viewport, including narrow phone and eight-player tiles.
    this.ship.scale.setScalar(1)
-   this.ship.position.set(0,-.69*depth*tan-0.72,-depth)
-   this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.09)
+   this.ship.position.set(0,this.hullY,this.hullZ)
+   this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.025)
   }
   // The cockpit is fixed relative to the viewer; the universe and incoming notes bank around it.
   this.scene.backgroundRotation.set(.11,1.22+f.song*.000007,-f.roll*rad*.78)
@@ -247,7 +254,7 @@ export class VoyageHost3D {
   this.ship?.removeFromParent();this.sky?.dispose();this.oldSky?.dispose();this.streaks.geometry.dispose();this.streaks.material.dispose()
   if(this.bennuTemplate){this.disposeBennu(this.bennuTemplate);this.bennuTemplate=null}
   if(this.boulderTemplate){this.disposeBennu(this.boulderTemplate);this.boulderTemplate=null}
-  this.hullTextures.forEach(t=>t.dispose());this.hullTextures=[]
+  if(this.shipTemplate){this.disposeBennu(this.shipTemplate);this.shipTemplate=null}
   this.assets.dispose();this.scene.clear()
   this.renderer?.dispose();this.renderer?.forceContextLoss();this.canvas.remove()
  }

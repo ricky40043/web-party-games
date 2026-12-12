@@ -43,3 +43,18 @@ describe('297 real PBR surfaces',()=>{
   expect(j.materials[0].normalTexture).toBeDefined();expect(j.materials[0].pbrMetallicRoughness.baseColorTexture).toBeDefined()
  })
 })
+
+describe('297 Insurgent ship',()=>{
+ it('ships the pinned textured Quaternius model, not a placeholder',()=>{
+  const dir=resolve(process.cwd(),'public/game-assets/voyage-297')
+  const p=JSON.parse(readFileSync(resolve(dir,'insurgent-provenance.json'),'utf8'))
+  const b=readFileSync(resolve(dir,'insurgent.glb'))
+  expect(b.length).toBe(2460520);expect(b.readUInt32LE(0)).toBe(0x46546c67);expect(b.readUInt32LE(4)).toBe(2);expect(b.readUInt32LE(8)).toBe(b.length)
+  expect(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')).toBe('9e6d97204c7722e43cf1006fd780d1868dd72dc9')
+  expect(p.gitBlobSha).toBe('9e6d97204c7722e43cf1006fd780d1868dd72dc9');expect(p.license).toBe('CC0-1.0')
+  const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'))
+  expect(j.meshes.flatMap((m:{primitives:any[]})=>m.primitives).reduce((n:number,v:any)=>n+j.accessors[v.indices??v.attributes.POSITION].count/3,0)).toBe(8292)
+  expect(j.materials.some((m:any)=>m.pbrMetallicRoughness?.baseColorTexture)).toBe(true)
+  for(const item of [...(j.images??[]),...(j.buffers??[])])expect(!item.uri||item.uri.startsWith('data:')).toBe(true)
+ })
+})
