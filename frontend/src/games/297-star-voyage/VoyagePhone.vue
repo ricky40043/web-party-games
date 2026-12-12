@@ -7,9 +7,12 @@ import type { ControllerConfig,ControllerState } from '@/sdk/types'
 import { requestMotionPermission,motionSupport,vibrate } from '@/controllers/motion'
 import { phonePreferences } from '@/controllers/phone-preferences'
 import { VoyageJudge,aimAt,wrap,stats,type Voyage,type Entry,type Grade,type Note } from './logic'
-import { geometry,renderSpace } from './visual'
+import { geometry } from './visual'
+import { VoyageHost3D,drawVoyageHostHud } from './host3d'
 const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean}>()
 const round=computed(()=>props.state.voyage as Voyage|undefined)
+const viewport=ref<HTMLElement>()
+let flight:VoyageHost3D|undefined,lastDraw=0
 const canvas=ref<HTMLCanvasElement>(),roll=ref(0),sensor=ref(false),status=ref(''),manual=ref(true),permission=ref(false),revision=ref(0)
 const enabled=computed(()=>!props.disabled&&!props.state.locked&&!!props.state.rhythmClock&&!props.state.rhythmClock.paused)
 const canMotion=computed(()=>phonePreferences.value?.motion!==false&&['ok','needs-permission'].includes(motionSupport()))
@@ -65,7 +68,7 @@ function frame(){
  if(c){
   const w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),dpr=Math.min(devicePixelRatio||1,2)
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
-  const g=c.getContext('2d');if(g){g.setTransform(dpr,0,0,dpr,0,0);renderSpace(g,w,h,{notes:round.value?.notes??[],judged:judge?.judged??new Map(),song:t,roll:roll.value,effect})}
+  if(now-lastDraw>=30){lastDraw=now;const f={notes:round.value?.notes??[],judged:judge?.judged??new Map(),song:t,roll:roll.value,effect};flight?.begin(w,h);flight?.render(0,0,w,h,w,h,f);flight?.end();const g=c.getContext('2d');if(g){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);drawVoyageHostHud(g,w,h,f);if(flight?.canvas.dataset.assetStatus==='webgl-unavailable'||flight?.canvas.dataset.assetStatus==='failed'){g.fillStyle='#ffd7a0';g.font='12px sans-serif';g.textAlign='center';g.fillText('3D 無法載入，仍可使用節奏判定',w/2,22)}}}
   c.dataset.songMs=String(Math.round(t));c.dataset.roll=String(Math.round(roll.value))
  }
  raf=requestAnimationFrame(frame)
@@ -74,13 +77,13 @@ function position(e:PointerEvent){const rect=canvas.value!.getBoundingClientRect
 function down(e:PointerEvent){if(!enabled.value||!judge)return;e.preventDefault();canvas.value?.setPointerCapture(e.pointerId);starts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});judge.press(e.pointerId,position(e),song())}
 function move(e:PointerEvent){const p=starts.get(e.pointerId);if(!p||!enabled.value)return;const now=performance.now(),travel=now-p.t<=140?Math.hypot(e.clientX-p.x,e.clientY-p.y):0;judge?.move(e.pointerId,position(e),song(),travel);if(now-p.t>140||travel>=12)starts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:now})}
 function up(e:PointerEvent){starts.delete(e.pointerId);judge?.release(e.pointerId)}
-onMounted(()=>{window.addEventListener('devicemotion',motion);raf=requestAnimationFrame(frame)})
-onBeforeUnmount(()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('devicemotion',motion);judge?.clear()})
+onMounted(()=>{if(viewport.value){flight=new VoyageHost3D(viewport.value,true);void flight.load()}window.addEventListener('devicemotion',motion);raf=requestAnimationFrame(frame)})
+onBeforeUnmount(()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('devicemotion',motion);judge?.clear();flight?.dispose()})
 </script>
 <template>
  <div class="voyage-phone" data-testid="voyage-phone">
   <div class="hud"><span>{{round?.title??'星際航行'}}・{{round?.bpm??'—'}} BPM</span><span data-testid="voyage-score">{{result.score}} 分</span><span data-testid="voyage-combo">{{result.combo}} COMBO</span></div>
-  <div class="viewport"><canvas ref="canvas" data-testid="voyage-canvas" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent/></div>
+  <div ref="viewport" class="viewport"><canvas ref="canvas" data-testid="voyage-canvas" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent/></div>
   <div class="legend"><span class="tap">小隕石：點</span> <span class="slide">橙：保持接觸</span> <span class="catch">綠：轉向接收</span> <span class="avoid">紅大石：閃避</span> 紫：掃擊</div>
   <div class="controls" v-if="manual">
    <button :disabled="!enabled" data-testid="voyage-left" @pointerdown.prevent="shift(-45)">↺ 左轉</button>
@@ -92,7 +95,7 @@ onBeforeUnmount(()=>{alive=false;cancelAnimationFrame(raf);window.removeEventLis
 </template>
 <style scoped>
 .voyage-phone{height:100%;min-height:0;display:flex;flex-direction:column;background:#040c1d;color:#e6f8ff;gap:4px;padding:5px}
-.hud{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;font-weight:800;padding:2px 5px;color:#c7eeff}.viewport{flex:1;min-height:0;position:relative}.viewport canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;font-weight:800;padding:2px 5px;color:#c7eeff}.viewport{flex:1;min-height:0;position:relative}.viewport canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;position:relative;z-index:1}.viewport{overflow:hidden;isolation:isolate}
 .legend{font-size:10px;text-align:center;line-height:1.35;color:#e4c8ff}.tap{color:#79d9ff}.slide{color:#ffc873}.catch{color:#53f8c1}.avoid{color:#ff9180}
 .controls{display:flex;align-items:center;justify-content:center;gap:5px}.controls input{flex:1;min-width:48px;max-width:220px;accent-color:#70e8ff;touch-action:pan-x}.controls button{min-height:38px;padding:3px 10px;border-radius:9px;border:1px solid #477694;background:#152c45;color:#e7f8ff;font-weight:700;font-size:12px;white-space:nowrap}.controls button:disabled{opacity:.5}.controls small{font-size:10px;flex:1}
 </style>
