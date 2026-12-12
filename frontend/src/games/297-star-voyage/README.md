@@ -17,3 +17,18 @@
 
 ## 現成素材重製
 本版手機與主持端共用 WebGL 場景，真實 Kenney GLB racer、meteor、crystal 及本地星空全景 PNG；無 WebGL 則保留 HUD 與判定，不自行畫物件。主機仍單一 context 分割視角，手機額外一個 context。#296 採 Kenney 家具 GLB 及原始衣物/泡泡 PNG sprites，手機縮放圓環。來源與授權見 THIRD_PARTY_ASSETS.md 及 provenance.json。仍需實機效能及美術審查。
+
+## 第一人稱銀河航道 v1
+主持人和手機均不再採第三人稱追尾。攝影機位於既有 racer GLB 船頭上方，後半截在近裁切面後，只露下方鼻端；航行視角固定，星空與判定物依 roll 旋轉。真正 ESO/S. Brunier 的銀河全景 JPEG（CC BY 4.0，鏡像固定 commit / blob，保留署名）作球面遠景和環境反射，既有 meteor GLB 做非判分的中景飛掠隕石；原節奏目標仍是原始 GLB，HUD 及速度線是特效。單一主持 WebGL context，手機一個，素材共用；不新增手工物件。保留 40 秒音樂、判分與 8 人分割。這是首輪候選，不宣稱已匹配概念圖。高精細隕石、星雲近景與駕駛艙模型尚待素材；實機效能和真實截圖需驗收。
+
+## Flight v2（美術修正候選）
+保留原本真實銀河與授權 GLB。依 racer 實際尺寸將船體移至近裁切面前方，改為可見前甲板、冷色材質與輕微側傾；放大節奏隕石和外圈飛掠，加入漸層速度線、雙束命中光效、衝擊擴散和撞擊邊緣警示。取消照片的 PMREM 環境反射以降低雙 WebGL context 開銷，保留真實背景及方向光。手機縮短輔助控制列；判分、音樂與共用 SDK 不改。E2E 截圖在判分測試前取得，明確拒絕結果遮罩。仍使用既有低面數 Kenney 模型，不宣稱高精度駕駛艙或完成實機美術驗收。
+
+## Flight v3 — NASA Bennu detail (partial art replacement)
+Active rhythm rocks load NASA's original 1999 RQ36 (Bennu) GLB (329596 bytes, 18240 triangles), with neutral stone material and normalized scale. Far scenery keeps Kenney's light GLB, and asset failures fall back to it. Scoring, timing and eight-player shared context unchanged. The spacecraft is still the existing racer; a high-detail replacement has not yet been acquired. Source and hash in bennu-provenance.json. No NASA endorsement implied. Browser screenshots and performance require acceptance.
+
+## Flight v4 — existing PBR assets (interim)
+Active rocks use the already-vendored Poly Haven boulder_01 (66,122 triangles, original 1K color/normal/roughness maps, CC0). Bennu remains a fallback and low-poly distant objects stay lightweight with a neutral rock tint. The existing racer receives ambientCG Metal064 maps with planar UVs, lowered placement and less saturated cinematic lighting; this is not a replacement spacecraft. No source geometry generated and no gameplay changes. Existing assets pinned by Git blob hashes. Physical-device and visual acceptance pending.
+
+## Flight v5 — textured Insurgent spacecraft
+Replaces the Kenney racer with Quaternius Insurgent (8,292 triangles, 2,460,520 bytes, original embedded PNG). Source pack CC0, pinned showcase mirror and Git blob hash in `insurgent-provenance.json`. Model faces forward with its actual narrow nose at the lower edge of the judgement area; original geometry and UVs retained. Brighter rock and ship lighting, longer speed streaks. Retains Poly Haven boulder PBR model, song/chart scoring and shared host WebGL context. No new procedural physical objects. Browser and visual acceptance pending.

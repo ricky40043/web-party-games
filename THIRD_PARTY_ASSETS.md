@@ -69,3 +69,17 @@ Kenney CC0 1.0: [Furniture Kit](https://kenney.nl/assets/furniture-kit), [Space 
 - Nesnad, [Inside of coin laundry laundromat in Tokyo area - panorama - Aug 12 2020](https://commons.wikimedia.org/wiki/File:Inside_of_coin_laundry_laundromat_in_Tokyo_area_-_panorama_-_Aug_12_2020.jpeg) — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: cropped, downsampled, privacy/brand text blurred, defocused, reduced saturation and JPEG compressed. No endorsement implied. Original photo not distributed.
 
 See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source sizes and modification notes.
+
+
+### #297 photographic galaxy
+
+[The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) — ESO/S. Brunier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reused from the pinned [geoql/maplibre-gl-starfield example mirror](https://github.com/geoql/maplibre-gl-starfield/blob/8843e738a17b54c45427114d4bd87aaa4dba7f77/example/public/milkyway.jpg); mirror documents resizing. Runtime spherical projection and exposure adjustment; visible credit on both game views. No ESO endorsement implied. See `frontend/public/game-assets/voyage-297/provenance.json`.
+
+### #297 detailed asteroid
+NASA 3D Resources, [1999 RQ36 asteroid (Bennu)](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/3D%20Models/1999%20RQ36%20asteroid). Original GLB, public-domain NASA resource subject to [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media). Runtime scale/neutral stone material only; no endorsement implied. See `frontend/public/game-assets/voyage-297/bennu-provenance.json`.
+
+### #297 PBR surface iteration
+Reuses the existing `nature.rock.boulder.01` (Poly Haven, CC0, https://polyhaven.com/a/boulder_01) and `material.metal.01` (ambientCG Metal064, CC0, https://ambientcg.com/view?id=Metal064) files without copies. Runtime color tint/roughness, hull UV mapping and lighting only; NASA remains fallback. Existing Kenney hull has not been replaced.
+
+### #297 Insurgent spacecraft
+Quaternius [Ultimate Spaceships Pack](https://quaternius.com/packs/ultimatespaceships.html), CC0-1.0. Original textured Insurgent GLB acquired from `trebeljahr/quaternius-showcase` at `e47a86cdc6a7c57ea8c8e515602953da2e24c50e`, `public/glb/spaceships_pack/Insurgent.glb`. Exact binary copied; runtime orientation, scale and lighting only. Provenance: `frontend/public/game-assets/voyage-297/insurgent-provenance.json`.
