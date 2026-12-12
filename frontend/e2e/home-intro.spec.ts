@@ -35,6 +35,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
     test.use(kind === 'mobile' ? { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } : { viewport: { width: 1440, height: 900 } })
     test('gives the animation its own unobstructed stage', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       const stage = page.getByTestId('home-intro-stage')
       const panel = page.getByTestId('home-panel')
       await expect(panel.getByRole('heading', { name: '派對遊戲機' })).toBeVisible()
@@ -62,6 +63,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
     })
     test('muted autoplay, loop, music toggle, trial navigation', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       const video = page.getByTestId('home-intro-video')
       const audio = page.getByTestId('home-intro-audio')
       const toggle = page.getByTestId('home-intro-music-toggle')
@@ -86,6 +88,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
     })
     test('join navigation stops both media', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       await page.getByTestId('home-intro-music-toggle').click()
       await expect.poll(() => page.getByTestId('home-intro-audio').evaluate(el => (el as HTMLAudioElement).paused)).toBe(false)
       await page.getByTestId('room-code').fill('1234')
@@ -94,6 +97,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
     })
     test('create-room navigation stops both media', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       await page.getByTestId('home-intro-music-toggle').click()
       await expect.poll(() => page.getByTestId('home-intro-audio').evaluate(el => (el as HTMLAudioElement).paused)).toBe(false)
       await expect(page.getByTestId('create-room')).toBeEnabled()
