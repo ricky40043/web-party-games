@@ -34,25 +34,25 @@ jobs:
       - run: npm run build
       - name: Verify the served HD and 720p assets
         run: |
-          echo '28c9c136dbaf67adb643d2440a5f549371f3405099a8cb9d1aa09c5501694aad  dist/home-intro/intro-1080.mp4' | sha256sum -c -
-          echo '8086fe07c15107853ec21cd7f197d52e238971f239ea1cbf04e4ca0167abd43f  dist/home-intro/intro-720.mp4' | sha256sum -c -
-          echo 'ba3f4b1376e661ecb73fbc728db2d5d3fe12ed499a6e7aba8464f6855ee213d7  dist/home-intro/intro-720.webm' | sha256sum -c -
+          echo '680d810147a2b24fe83db4ed8c80310c14eeb153cf61df64f3daef9f4eb980fe  dist/home-intro/intro-1080.mp4' | sha256sum -c -
+          echo 'c8e76e31eca2386aca74390c89abdace4b02799d9f3dcccf1781402211f674be  dist/home-intro/intro-720.mp4' | sha256sum -c -
+          echo '3e279fa2eb65898ef728460273dc2c94a5dd23a11923e486e95f9b49ecb87069  dist/home-intro/intro-720.webm' | sha256sum -c -
       - name: Serve the production build through the real Go app
         run: |
           rm -rf ../backend/static
           cp -R dist ../backend/static
-      - name: Verify default static desktop and existing mobile experience
+      - name: Verify default desktop and mobile playback
         run: npx playwright test -c playwright.home-intro.config.ts
-      - name: Build original video mode (rollback)
+      - name: Build static desktop fallback
         env:
-          VITE_HOME_STATIC_HERO: 'false'
+          VITE_HOME_STATIC_HERO: 'true'
         run: |
           npm run build
           rm -rf ../backend/static
           cp -R dist ../backend/static
-      - name: Verify original playback and rollback controls
+      - name: Verify static desktop fallback and mobile controls
         env:
-          VITE_HOME_STATIC_HERO: 'false'
+          VITE_HOME_STATIC_HERO: 'true'
         run: npx playwright test -c playwright.home-intro.config.ts
       - uses: actions/upload-artifact@v4
         if: failure()

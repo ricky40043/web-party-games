@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('static desktop homepage', () => {
-  test.skip(process.env.VITE_HOME_STATIC_HERO === 'false', 'original video build')
+  test.skip(process.env.VITE_HOME_STATIC_HERO !== 'true', 'static desktop fallback is disabled')
   for (const viewport of [{ width: 1600, height: 900 }, { width: 1280, height: 720 }]) {
     test(`loads only static hero at ${viewport.width}x${viewport.height}`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport)

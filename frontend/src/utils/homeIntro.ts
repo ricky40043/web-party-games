@@ -107,6 +107,7 @@ export function mountHomeIntro(
     onMusic(true)
     audio.loop = true
     audio.volume = 0.65
+    if (!video.paused && video.readyState >= 2) audio.currentTime = video.currentTime
     try {
       // Must call play() directly within the click event, without awaiting anything first.
       await audio.play()

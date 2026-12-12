@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { mountHomeIntro } from '@/utils/homeIntro'
 
 // Desktop-only static artwork; false restores the previous intro playback.
-const staticHero = import.meta.env.VITE_HOME_STATIC_HERO !== 'false'
+const staticHero = import.meta.env.VITE_HOME_STATIC_HERO === 'true'
   && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
   && !(navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile
 const video = ref<HTMLVideoElement>()
