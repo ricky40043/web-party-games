@@ -1,0 +1,59 @@
+name: Laundry 296 real room acceptance
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/games/296-laundry-rhythm/**'
+      - 'frontend/public/game-assets/laundry-296/**'
+      - 'frontend/e2e/laundry-room.spec.ts'
+      - 'frontend/playwright.laundry.config.ts'
+      - '.github/workflows/laundry-296.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Verify assets and unchanged judgment
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run type-check
+          npx vitest run src/games/296-laundry-rhythm/logic.test.ts src/games/296-laundry-rhythm/assets.test.ts src/games/296-laundry-rhythm/stage-layout.test.ts
+          npm run build
+      - name: Start Go backend with frontend
+        run: |
+          mkdir -p backend/static
+          cp -a frontend/dist/. backend/static/
+          cd backend
+          go build -o /tmp/wpg-laundry ./cmd
+          PORT=8082 FRONTEND_URL=http://127.0.0.1:8082 /tmp/wpg-laundry >/tmp/wpg-laundry.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8082/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wpg-laundry.log
+          exit 1
+      - name: Independent host and phone test
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test -c playwright.laundry.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laundry-296-real-room
+          path: |
+            frontend/test-results/laundry-room/
+            /tmp/wpg-laundry.log
+          if-no-files-found: warn

@@ -52,15 +52,19 @@ function dual(n:Note){return round.value?.notes.some(o=>o.id!==n.id&&o.t===n.t)?
 function radius(n:Note){return n.kind==='touch'||n.kind==='touchHold'||n.kind==='shake'?5+Math.max(0,Math.min(8,(n.t-song.value)/100)):3.7}
 </script>
 <template>
- <div class="laundry-phone" data-testid="laundry-phone">
-  <div class="stats"><span>潔淨度 <b>{{result.clean}}%</b></span><span>分數 <b>{{result.score}}</b></span><span>COMBO <b>{{result.combo}}</b></span></div>
-  <div class="track">{{round?.title??'準備洗衣'}}・{{round?.bpm??'—'}} BPM</div>
+ <div class="laundry-phone" data-testid="laundry-phone"><div class="laundry-layout">
+  <div class="readouts"><div class="stats"><span>潔淨度 <b>{{result.clean}}%</b></span><span>分數 <b>{{result.score}}</b></span><span>COMBO <b>{{result.combo}}</b></span></div>
+  <div class="track">{{round?.title??'準備洗衣'}}・{{round?.bpm??'—'}} BPM</div></div>
   <div class="drum">
    <svg ref="svg" viewBox="0 0 100 100" class="drum-svg" data-testid="laundry-ring" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent>
-    <defs><radialGradient id="wash-drum"><stop stop-color="#184e70"/><stop offset="1" stop-color="#061426"/></radialGradient></defs>
-    <circle cx="50" cy="50" r="48" fill="#183754" stroke="#6dabc6" stroke-width="2"/>
+    <defs>
+     <radialGradient id="wash-drum"><stop stop-color="#1f5368"/><stop offset=".75" stop-color="#102c45"/><stop offset="1" stop-color="#071321"/></radialGradient>
+     <linearGradient id="wash-steel" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#f3e5d0"/><stop offset=".32" stop-color="#697989"/><stop offset=".55" stop-color="#c3d4df"/><stop offset="1" stop-color="#424b5c"/></linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="48" fill="#152a3a" stroke="url(#wash-steel)" stroke-width="3"/>
+    <circle cx="50" cy="50" r="45.7" fill="none" stroke="#7de9e2" stroke-opacity=".65" stroke-width=".65"/>
     <image href="/game-assets/rhythm-kenney/bubble.png" x="24" y="24" width="52" height="52" opacity=".11" pointer-events="none"/>
-    <circle cx="50" cy="50" r="40" fill="url(#wash-drum)" fill-opacity=".78" stroke="#a4edff" stroke-width=".8"/>
+    <circle cx="50" cy="50" r="40" fill="url(#wash-drum)" fill-opacity=".78" stroke="#b7f7ef" stroke-width=".8"/>
     <image href="/game-assets/rhythm-kenney/shirt.png" x="39" y="38" width="22" height="22" opacity=".24" pointer-events="none"/>
     <circle cx="50" cy="50" r="28" fill="none" stroke="#7baec8" stroke-width=".35" stroke-dasharray="2 3"/>
     <g v-for="lane in 8" :key="lane"><circle :cx="point(lane-1).x" :cy="point(lane-1).y" r="6" fill="#163f58" stroke="#b5ecff" stroke-width=".9"/><text :x="point(lane-1).x" :y="point(lane-1).y+.9" fill="#e9f7ff" font-size="2.6" text-anchor="middle">{{lane}}</text></g>
@@ -77,16 +81,29 @@ function radius(n:Note){return n.kind==='touch'||n.kind==='touchHold'||n.kind===
     <text v-if="feedback" x="50" y="57" text-anchor="middle" font-size="5" font-weight="900" :fill="feedback==='MISS'?'#ff9292':'#fff1a6'" stroke="#0b172c" stroke-width=".3" paint-order="stroke">{{feedback}}</text>
    </svg>
   </div>
-  <div class="legend">● 點擊　H 按住　★ 沿線滑　＋ 觸碰</div>
+  <div class="controls"><div class="legend">● 點擊　H 按住　★ 沿線滑　＋ 觸碰</div>
   <button class="shake" data-testid="laundry-shake" :disabled="blocked" @pointerdown.prevent="shake">脫水節拍・點擊替代搖晃</button>
   <button v-if="motion.canUseMotion.value&&!motion.active.value" class="motion" @click="motion.enable()">啟用手機體感</button>
   <span v-else-if="motion.active.value" class="legend">體感已啟用，輕搖即可</span>
-  <div class="legend" v-if="motion.message.value">{{motion.message.value}}</div>
- </div>
+  <div class="legend" v-if="motion.message.value">{{motion.message.value}}</div></div>
+ </div></div>
 </template>
 <style scoped>
-.laundry-phone{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 10px;background:radial-gradient(ellipse at center,#214c64,#0a1730);overflow:auto;color:#e9f8ff}
-.stats{flex-shrink:0;display:flex;justify-content:space-between;width:100%;max-width:480px;gap:8px;font-size:12px;text-align:center}.stats b{display:block;color:#a4ffdf;font-size:20px}
-.track,.legend{flex-shrink:0;font-size:11px;text-align:center;color:#d1eaff}.drum{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;container-type:size;overflow:hidden}.drum-svg{width:min(100cqw,100cqh,460px);height:auto;max-width:100%;max-height:100%;aspect-ratio:1;display:block;touch-action:none;user-select:none;overflow:hidden}
-.shake,.motion{flex-shrink:0;width:100%;max-width:480px;min-height:44px;border-radius:12px;background:#174e61;border:1px solid #a4e6e6;color:white;font-weight:800;font-size:14px}.shake:active{background:#347f83}.shake:disabled{opacity:.5}.motion{background:#223650;font-size:12px;min-height:35px}
+.laundry-phone{height:100%;min-height:0;container-type:size;background:radial-gradient(ellipse at 50% 35%,#244454,#161e30 64%,#101421);color:#e9f8ff;overflow:auto}
+.laundry-layout{box-sizing:border-box;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 10px}
+.readouts,.controls{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:480px;flex-shrink:0}
+.stats{display:flex;justify-content:space-between;width:100%;gap:8px;font-size:12px;text-align:center}
+.stats span{flex:1;padding:5px 3px;border:1px solid #344c5f;border-radius:10px;background:#101d2c}
+.stats b{display:block;color:#b8fae6;font-size:23px;font-variant-numeric:tabular-nums}
+.track,.legend{flex-shrink:0;font-size:11px;text-align:center;color:#d1eaff}
+.drum{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;container-type:size;overflow:hidden}
+.drum-svg{width:min(100cqw,100cqh,460px);height:auto;max-width:100%;max-height:100%;aspect-ratio:1;display:block;touch-action:none;user-select:none;overflow:hidden}
+.shake,.motion{flex-shrink:0;width:100%;max-width:480px;min-height:44px;border-radius:12px;background:#174e61;border:1px solid #a4e6e6;color:white;font-weight:800;font-size:14px}
+.shake:active{background:#347f83}.shake:disabled{opacity:.5}.motion{background:#223650;font-size:12px;min-height:35px}
+@container (min-width:600px) and (max-height:400px){
+ .laundry-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;padding:8px 20px}
+ .drum{grid-column:1;grid-row:1/3;height:100%;align-self:stretch}
+ .readouts{grid-column:2;grid-row:1;align-self:end}
+ .controls{grid-column:2;grid-row:2;align-self:start}
+}
 </style>

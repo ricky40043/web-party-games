@@ -1,0 +1,35 @@
+{
+  "room": {
+    "file": "self-service-laundromat.glb",
+    "bytes": 1730064,
+    "sha256": "ae8bbd3f454c7d7bd1fbd231d61f8151a508d584592b165f003f8fa809adcccd",
+    "author": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/self-service-laundromat-12-x-7-m-complete-c13b3f7e",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Original bytes; runtime front opening, placement and lighting only."
+  },
+  "washer": {
+    "file": "front-load-washing-machine.glb",
+    "bytes": 1098460,
+    "sha256": "6fb0a4900324c91e8c25be793028afc14e1b13e26655f36b56defb8983bb31c1",
+    "author": "Mint",
+    "source": "https://mint.gg/free-3d-models/front-load-washing-machine",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Original bytes; runtime normalized size and placement only."
+  },
+  "photo": {
+    "file": "296-laundry-background.jpg",
+    "bytes": 58127,
+    "sha256": "e4820552e44e3ab810b0bdf8f0245697f93aa9787708b8c6dd0c5bdf0a5827ad",
+    "originalSha256": "0aa66828949ef64a9c4cfd3121a9940b2df6b9dce06b0097cb0edf88cc185576",
+    "originalBytes": 10115205,
+    "title": "Inside of coin laundry laundromat in Tokyo area - panorama - Aug 12 2020",
+    "author": "Nesnad",
+    "source": "https://commons.wikimedia.org/wiki/File:Inside_of_coin_laundry_laundromat_in_Tokyo_area_-_panorama_-_Aug_12_2020.jpeg",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Cropped to x=45%-92.5%, y=2%-94%; downsampled to 1473x800; signs and machine control bands blurred, overall defocus, saturation reduced, recompressed JPEG; no clearly identifiable faces seen in review; original not published."
+  }
+}
