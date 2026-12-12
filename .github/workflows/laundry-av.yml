@@ -1,0 +1,48 @@
+name: Laundry 296 actual audio recording
+on:
+  pull_request:
+    paths:
+      - 'frontend/e2e/laundry-av.spec.ts'
+      - 'frontend/playwright.laundry-av.config.ts'
+      - '.github/workflows/laundry-av.yml'
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install capture tools
+        run: sudo apt-get update && sudo apt-get install -y xvfb pulseaudio pulseaudio-utils ffmpeg
+      - name: Install browser
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Record actual browser picture and sound
+        working-directory: frontend
+        run: |
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=wpg_record
+          pactl set-default-sink wpg_record
+          export PULSE_SINK=wpg_record
+          xvfb-run -a -s "-screen 0 1600x900x24" npx playwright test -c playwright.laundry-av.config.ts
+      - name: Validate audio is not silent
+        working-directory: frontend
+        run: |
+          cd test-results/laundry-av
+          ffmpeg -hide_banner -i 296-live-music.mp4 -vn -af volumedetect -f null - 2>volume.log
+          cat volume.log
+          python -c "import re; s=open('volume.log').read(); m=re.search(r'mean_volume: (-?[0-9.]+) dB',s); assert m and float(m.group(1)) > -45, 'silent or nearly silent recording'"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laundry-296-live-av
+          path: frontend/test-results/laundry-av/
+          if-no-files-found: warn
