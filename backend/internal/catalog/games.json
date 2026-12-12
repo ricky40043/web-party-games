@@ -6254,6 +6254,66 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 297,
+      "gameId": "297-star-voyage",
+      "options": [
+        {
+          "key": "difficulty",
+          "label": "航行譜面難度",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "default": 2
+        },
+        {
+          "key": "musicTrack",
+          "label": "航行舞曲 A01–D05（0–19）",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "default": 0
+        }
+      ],
+      "name": "星際節奏航行",
+      "controllerType": "rhythm",
+      "duration": 40,
+      "mechanic": "旋轉手機控制飛船、擊破小隕石、保持接觸、掃擊、接收能量與閃避大型隕石；手機本地判分。",
+      "scaling": "1–8 人共享歌曲時鐘，各自駕駛，主畫面呈現所有視角",
+      "tier": "P3",
+      "category": "節奏與音樂",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

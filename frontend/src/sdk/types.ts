@@ -77,6 +77,8 @@ export interface ControllerConfig {
   cols?: number
   /** Dedicated circular laundry rhythm controller. */
   laundryRing?: boolean
+  /** Dedicated rotation-control space rhythm cockpit. */
+  voyageRoll?: boolean
   /** rhythm 的軌道數 */
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
