@@ -11,6 +11,8 @@ import { checksum, clipPasses, fileSize, mediaOutput, planRecordings, readRecord
 const here = dirname(fileURLToPath(import.meta.url))
 const output = mediaOutput()
 const sourceRevision = process.env.MEDIA_SOURCE_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const quality = process.env.MEDIA_QUALITY ?? 'medium'
+if (!['low', 'medium'].includes(quality)) throw new Error('MEDIA_QUALITY 必須為 low 或 medium')
 const players = Number(process.env.PLAYERS ?? 4)
 // 固定 2 男 2 女（8 人時 4 男 4 女）VRoid 3D 新角色陣容，髮色與服裝色系鮮明不撞色
 const MEDIA_CAST = [
@@ -73,7 +75,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
     try {
       if (!existsSync(join(here, '../bots', id + '.ts'))) throw new Error(`缺少手機 Bot（${id}.ts）`)
       const party = await createParty(browser, playerCount, { width, height }, async page => {
-        await page.addInitScript(() => localStorage.setItem('wpg_quality_host', 'medium'))
+        await page.addInitScript(quality => localStorage.setItem('wpg_quality_host', quality), quality)
         page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
           if (typeof payload !== 'string') return
           if (!payload.includes('PLAYER_INPUT') && !payload.includes('ROOM_UPDATED')) return
@@ -219,7 +221,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
       renameSync(temp.mp4, files.mp4)
       renameSync(temp.webm, files.webm)
       writeRecord(files.proof, {
-        version: 2, gameId: id, complete: true, renderer, sourceRevision, capturedAt, playerCount, cast,
+        version: 2, gameId: id, complete: true, renderer, sourceRevision, capturedAt, quality, playerCount, cast,
         captureMethod: 'cdp-screencast', answerSeconds, requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, mp4, webm,
         notes, failureReason: null,
       })
@@ -230,7 +232,7 @@ for (const { game, files, replaceCover, recordVideo } of jobs) {
       throw error
     } finally {
       if (failureReason) writeRecord(files.attempt, {
-        version: 2, gameId: id, complete: false, operation: recordVideo ? 'video' : 'cover', coverComplete, renderer, sourceRevision, capturedAt,
+        version: 2, gameId: id, complete: false, operation: recordVideo ? 'video' : 'cover', coverComplete, renderer, sourceRevision, capturedAt, quality,
         playerCount, cast, captureMethod: 'cdp-screencast', answerSeconds, requiredStages: stages, capturedStages, inputCount, activePlayers: activePlayers.size, clips, notes, failureReason,
       })
       for (const path of Object.values(temp)) rmSync(path, { force: true })
