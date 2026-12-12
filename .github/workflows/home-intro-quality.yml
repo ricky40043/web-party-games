@@ -55,8 +55,8 @@ jobs:
           VITE_HOME_STATIC_HERO: 'true'
         run: npx playwright test -c playwright.home-intro.config.ts
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: homepage-playback-failures
+          name: homepage-playback-screenshots
           path: frontend/test-results/
           if-no-files-found: ignore
