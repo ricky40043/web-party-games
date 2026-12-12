@@ -12,7 +12,7 @@ import { HOLES, makeMoles, POINTS, WhackMoleLogic } from './logic'
 import { BOARD_TOP_Y, buildWhackMoleScene, type WhackSceneRefs } from './scene3d'
 
 const POP_SEC = 0.12 // 地鼠冒出／縮回的動畫時間
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface FloatingFx {
   hole: number

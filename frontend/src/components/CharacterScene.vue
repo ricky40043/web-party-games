@@ -29,7 +29,9 @@ const renderedPreviewId = ref('')
 let previewPedestal: THREE.Mesh | undefined
 let observer:ResizeObserver|undefined, frame=0, previous=0, portraitCaptured=false
 const GREET_HOLD_MS=2200, HIGHFIVE_HOLD_MS=1500
-const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, EMOTE_MAX_MS=4500, DRAG_THRESHOLD=7
+/** A wave plays to the end (the men's big wave lasts about 5 s); GREET_HOLD_MS covers characters without mocap. */
+const greetHoldMs=(c:PartyCharacter)=>Math.max(GREET_HOLD_MS,Math.min(6000,(c.actionSeconds('wave')??0)*1000))
+const PREVIEW_ARC=Math.PI/4, PREVIEW_PERIOD=7, EMOTE_MAX_MS=8000, EMOTE_LOOP_MS=6500, DRAG_THRESHOLD=7
 const previewAngle=ref(0), previewAnimation=ref<'idle'|'emote'>('idle'), previewClip=ref('')
 const canAnimatePreview=computed(()=>!!props.preview&&previewCanvasVisible.value&&!reduce.value)
 let previewPhase=0, angle=0, waveUntil=0, emoteStart=0, emoteFrom='', emoteSized=false, idleAfter=0, nextAngleReport=0
@@ -404,7 +406,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   // The server keeps a wave/high five for only ~0.4–0.65 s (input cooldown); a mocap greeting needs about two
   // seconds to raise the hand, wave and lower it, so the lobby holds it locally unless the player starts moving.
   const greeting=q.actionUntil>now&&(q.action==='wave'||q.action==='highfive')
-  if(greeting&&a.greetSeen!==q.actionUntil){a.greetSeen=q.actionUntil;a.greetKind=q.action==='highfive'?'highfive':'wave';a.greetUntil=now+(a.greetKind==='highfive'?HIGHFIVE_HOLD_MS:GREET_HOLD_MS)}
+  if(greeting&&a.greetSeen!==q.actionUntil){a.greetSeen=q.actionUntil;a.greetKind=q.action==='highfive'?'highfive':'wave';a.greetUntil=now+(a.greetKind==='highfive'?HIGHFIVE_HOLD_MS:greetHoldMs(c))}
   if(isRunning||q.hitUntil>now)a.greetUntil=0
   const greetHeld=greeting||(a.greetUntil??0)>now
   const actionAnim=q.actionUntil>now?(
@@ -416,10 +418,8 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
     :q.action==='dance'?'dance'
     :'punch'
   ):''
-  // Re-trigger dance clip shuffle when player taps dance again while already dancing
-  if(q.action==='dance'&&q.actionUntil>now&&q.actionUntil!==a.lastActUntil&&c.currentAction==='dance'){
-    c.setAnimation('idle')
-  }
+  // Pressing dance again while already dancing switches to another dance from the pool.
+  if(q.action==='dance'&&q.actionUntil>now&&q.actionUntil!==a.lastActUntil&&c.currentAction==='dance')c.restartAction()
   const idleAnim=q.heldProp==='hammer'?'aim':'idle'
   // Portal exit: airborne pose while falling; the jump action's exit clip (landing) adds weight on touchdown.
   c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):actionAnim?actionAnim:isRunning?'run':idleAnim,isRunning?1.2:1)
@@ -576,7 +576,7 @@ function loop(t:number){
     a.character.setFacing(angle);a.character.setAnimation(previewAnimation.value);a.character.update(reduce.value?0:dt)
     // Tap reaction: hold the emote for the length of the clip that was picked (random per tap), then back to the ready pose.
     const clip=a.character.motionClip??''
-    if(previewAnimation.value==='emote'&&!emoteSized&&clip&&clip!==emoteFrom){emoteSized=true;waveUntil=emoteStart+Math.min(EMOTE_MAX_MS,(clipMeta(clip)?.duration??1.5)*1000)}
+    if(previewAnimation.value==='emote'&&!emoteSized&&clip&&clip!==emoteFrom){emoteSized=true;const m=clipMeta(clip);waveUntil=emoteStart+Math.min(m?.loop?EMOTE_LOOP_MS:EMOTE_MAX_MS,(m?.duration??1.5)*1000)}
     if(previewClip.value!==clip)previewClip.value=clip
     if(modelQuality.value!==a.character.modelQuality){modelQuality.value=a.character.modelQuality;portraitCaptured=false}
     // Never draw the generated stand-in for a registered GLB, even while hidden.

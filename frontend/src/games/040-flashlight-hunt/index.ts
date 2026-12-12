@@ -22,7 +22,7 @@ import {
 } from './scene3d'
 
 const SEND_GAP_MS = 320
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PODIUM_ORIGIN = new THREE.Vector3(0, 0, 80)
 
 interface Popup3D {

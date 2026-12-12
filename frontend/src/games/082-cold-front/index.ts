@@ -22,7 +22,7 @@ import {
 } from './scene3d'
 
 const SEND_GAP_MS = 320
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const ICE_BLUE = new THREE.Color(0x7dd3fc)
 const FIELD_SNOW = new THREE.Color(0xf5fbff)
 const FIELD_COLD = new THREE.Color(0xa9d4f2)

@@ -34,7 +34,7 @@ interface OpenFx {
   at: number
 }
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 /** 角色縮放：身高約為判定直徑 */
 const CLIMBER_SCALE = 0.74
 /** jump 動畫會把身體抬高約 0.55（角色單位），空中時扣回來讓腳底對齊判定 */

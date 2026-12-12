@@ -19,7 +19,7 @@ import {
   type PlatformPerilSceneRefs,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PLAYER_FALL_ANIM = 1.2
 const SCORE_SYNC_INTERVAL = 0.5
 const JUMP_LIFT = 2.4

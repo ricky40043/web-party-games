@@ -18,7 +18,7 @@ import {
   type TreeTower,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class LumberChop implements MiniGame {
   private logic!: LumberChopLogic

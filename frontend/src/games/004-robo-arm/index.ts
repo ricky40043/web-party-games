@@ -11,7 +11,7 @@ import {
 import { machineForce, RoboArmLogic } from './logic'
 import { buildRoboArena, type ArenaRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class RoboArm implements MiniGame {
   private logic!: RoboArmLogic

@@ -12,7 +12,7 @@ import {
 import { MAX_SPEED, RockDodgeLogic, SURVIVOR_BONUS, type Rock } from './logic'
 import { buildRockDodgeScene, toWorldX, toWorldZ, type RockDodgeSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface Popup {
   x: number

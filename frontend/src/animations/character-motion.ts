@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { HumanoidAnimator } from './core/animator'
 import { bodyTypeOf, type BodyType } from './body-type'
-import { LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
+import { LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, shuffleClipOf, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
 import { clipMeta } from './catalog'
 import { motionQuality } from './quality'
 
@@ -76,7 +76,7 @@ export class CharacterMotion {
         // One-shot done: settle into the profile's idle.
         const idle = pickClip(resolveAction('idle', this.profile!), this.seed, this.body)
         if (idle && this.play(idle, 'loop', 0.25)) this.clip = idle
-      } else if (want && want !== this.clip && !(spec.mode === 'once' && this.clip && this.finishedAt < 0 && spec.clips.includes(this.clip))) {
+      } else if (want && want !== this.clip && !(spec.mode === 'once' && this.clip && this.finishedAt < 0 && allClipsOf(spec).includes(this.clip))) {
         const mode = spec.mode === 'loop' ? 'loop' : spec.mode === 'hold' ? 'hold' : 'once'
         if (this.play(want, mode, spec.fade ?? 0.2)) { this.clip = want; this.finishedAt = -1 }
       }
@@ -100,17 +100,30 @@ export class CharacterMotion {
     this.spec = resolveAction(action, this.profile!)
     this.queue = []
     this.repeatIdx = 0
-    if (this.spec.shuffle) {
-      const pool = (this.spec.byBody?.[this.body] ?? this.spec.clips).filter(c => clipMeta(c))
-      const others = pool.length > 1 ? pool.filter(c => c !== this.shuffleClip) : pool
-      this.shuffleClip = others.length ? others[Math.floor(Math.random() * others.length)] : null
-    }
+    if (this.spec.shuffle) this.shuffleClip = shuffleClipOf(this.spec, this.body, this.shuffleClip)
     this.gaitClip = null
     if (prev?.exit && this.started && clipMeta(prev.exit) && action !== 'fall' && action !== 'hit') this.queue.push({ id: prev.exit, mode: 'once' })
     if (this.spec.enter && clipMeta(this.spec.enter)) this.queue.push({ id: this.spec.enter, mode: 'once' })
     this.finishedAt = -1
     this.clip = this.queue.length ? null : this.clip
     if (!this.queue.length) this.clip = null
+  }
+
+  /**
+   * Starts the current action over: a `shuffle` action draws a new clip (pressing 'dance' again
+   * switches to another dance), others replay from the start.
+   */
+  restart() {
+    if (!this.action || !this.profile) return
+    const action = this.action
+    this.enter(action)
+  }
+  /** Length in seconds of the clip this character plays for `action` (the drawn one for shuffle actions). */
+  clipSeconds(action: MotionAction): number | null {
+    this.ensureProfile()
+    const spec = resolveAction(action, this.profile!)
+    const id = spec.shuffle && action === this.action ? this.shuffleClip : pickClip(spec, this.seed, this.body)
+    return id ? clipMeta(id)?.duration ?? null : null
   }
 
   private gaitFor(spec: ActionSpec, v: number): string | null {

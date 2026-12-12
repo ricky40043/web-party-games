@@ -19,7 +19,7 @@ import {
   type FireworkSceneRefs,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PODIUM_ORIGIN = new THREE.Vector3(0, 0, 80)
 
 interface CharReaction {

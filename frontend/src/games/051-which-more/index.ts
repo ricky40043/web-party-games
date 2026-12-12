@@ -22,7 +22,7 @@ import {
   type Side,
 } from './logic'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const CHOICE_COLOR: Record<Choice, string> = { left: '#ff4d6d', right: '#3a86ff', same: '#9b5de5' }
 
 const SCREEN_AREAS = {

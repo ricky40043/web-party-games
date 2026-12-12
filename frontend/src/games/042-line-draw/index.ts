@@ -14,7 +14,7 @@ import { DRAW_TIME, LineDrawLogic, REVEAL_TIME, ROUNDS, type Pt, type ShapeDef }
 
 /** 手機觸控板大約的寬高比（直式），大螢幕畫布用這個比例畫玩家的筆跡 */
 const PAD_ASPECT = 0.6
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 function strokePath(g: CanvasRenderingContext2D, pts: Pt[], x: number, y: number, w: number, h: number) {
   g.beginPath()

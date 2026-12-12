@@ -24,7 +24,7 @@ import {
 } from './logic'
 
 const OPTION_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#ff9f1c']
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
 

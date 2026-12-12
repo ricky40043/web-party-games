@@ -13,7 +13,7 @@ import {
 import { HotFloorLogic, SURVIVOR_BONUS, tileIndexAt, tileRect, type StepEvent, type WavePhase } from './logic'
 import { buildHotFloorScene, toWorldX, toWorldZ, type HotFloorSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const SEND_THROTTLE_SEC = 0.4
 const MAX_SPEED = 560 // 與 logic.step 的 steer 上限一致（只用於動畫速度）
 const FLY_LIFE = 1.4

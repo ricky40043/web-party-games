@@ -21,7 +21,7 @@ import {
 } from './scene3d'
 
 const PIC = 600
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class SlidePuzzle implements MiniGame {
   private phoneSamples: number[]=[]

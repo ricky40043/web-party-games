@@ -19,7 +19,7 @@ import {
 } from './logic'
 import { ARENA_D, ARENA_W, FLY_Y, S, buildShuttleScene, localX, localZ, type ArenaRig, type ShuttleSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class ShuttleDockGame implements MiniGame {
   private logic!: ShuttleDockLogic

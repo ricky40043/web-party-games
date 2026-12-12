@@ -21,7 +21,7 @@ import { buildLabDecor, OPTION_COLORS, renderLedScreen, type LabDecorRefs } from
 
 type Phase = 'wait' | 'ask' | 'reveal' | 'podium' | 'done'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class ScaleGuess implements MiniGame {
   private phoneVisual?: PhoneVisualSync

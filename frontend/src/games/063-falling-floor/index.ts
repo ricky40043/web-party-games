@@ -3,7 +3,7 @@ import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame
 import { COLS, CRACK_DURATION, FallingFloorLogic, PLAYER_MAX_SPEED, ROWS, SURVIVOR_BONUS } from './logic'
 import { buildFallingFloorScene, toWorldX, toWorldZ, type FallingFloorSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PLAYER_FALL_ANIM = 1.8
 const SCORE_SYNC_INTERVAL = 0.5
 

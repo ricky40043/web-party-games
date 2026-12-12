@@ -16,7 +16,7 @@ import { QUESTIONS } from './questions'
 const CHOICE_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#f4a100']
 const CHOICE_DARK = ['#9f1239', '#1d4ed8', '#15803d', '#b45309']
 const CHOICE_MARKS = ['▲', '●', '■', '◆']
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface CategoryMeta {
   label: string

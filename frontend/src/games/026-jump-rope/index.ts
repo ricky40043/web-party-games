@@ -11,7 +11,7 @@ import {
 import { AIR, JumpRopeLogic, START_INTERVAL } from './logic'
 import { buildJumpRopeScene, type JumpRopeSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class JumpRope implements MiniGame {
   private logic!: JumpRopeLogic

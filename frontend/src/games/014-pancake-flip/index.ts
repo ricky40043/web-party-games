@@ -11,7 +11,7 @@ import {
 import { busyFor, FLIP_MAX, FLIP_MIN, PancakeLogic, PERFECT_MAX, PERFECT_MIN, type FlipKind } from './logic'
 import { buildKitchenScene, type KitchenSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const PAN_REST_X = -0.18
 const PAN_REST_Y = 1.63
 const PAN_REST_Z = 0.08

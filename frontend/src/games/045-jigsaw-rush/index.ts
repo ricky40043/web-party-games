@@ -15,7 +15,7 @@ import { drawScene, pickStyle } from './picture'
 import { buildWorkshopDecor, renderJigsawScreen, type WorkshopDecor } from './scene3d'
 
 const PIC = 600 // 離屏拼圖原圖邊長
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class JigsawRush implements MiniGame {
   private phoneArt?: Art

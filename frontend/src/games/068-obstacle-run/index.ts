@@ -13,7 +13,7 @@ import { ACTION_DURATION, BASE_SPEED, ObstacleRunLogic } from './logic'
 import { buildRunScene, type RunSceneRefs } from './scene3d'
 
 const PHONE_THROTTLE_SEC = 0.45
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 /** 選手在畫面上依領先/落後前後錯開的最大公尺數 */
 const SPREAD_CLAMP = 8
 const JUMP_HEIGHT = 1.75

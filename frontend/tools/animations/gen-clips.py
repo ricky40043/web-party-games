@@ -176,7 +176,7 @@ for id,name,cat,pack,take,w,kw in [
  ("dance-twist","扭扭舞（#35）","dance","social","141_12",[0.3,4.65],dict(loop=True)),
  ("dance-chicken","小雞舞（#36）","dance","social","143_34",[0.3,6.45],dict(loop=True)),
  ("dance-macarena","瑪卡蓮娜舞（#37）","dance","social","143_35",[0.3,10.0],dict(loop=True)),
- ("dance-groove","律動舞（#43）","dance","social","111_05",[0.3,7.65],dict(loop=True)),
+ ("dance-groove","律動舞（#43）","dance","social","111_05",[0.3,7.65],dict(loop=True,facing="median")),
  ("superhero","超級英雄姿勢（總冠軍，#46）","emote","social","55_22",[5.0,13.0],dict(loop=True)),
 ]: add(id,name,cat,pack,"cmu",take+".bvh",window=w,**kw)
 # ---------- original gestures over captured standing / hopping bodies ----------

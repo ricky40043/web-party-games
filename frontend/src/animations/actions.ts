@@ -85,8 +85,9 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   knockdown: A('knockback', 'hold', { exit: 'get-up' }), getup: A(['get-up', 'lie-get-up'], 'once'),
   dance: A(['dance-twist', 'dance-chicken', 'dance-macarena', 'dance-groove'], 'loop', { shuffle: true }), cheer: A(['cheer-open', 'jump-joy'], 'loop', { byBody: { female: ['jump-joy'], male: ['cheer-open'] } }), bow: A('bow', 'once'), taunt: A('taunt', 'once'),
   sad: A('sad-idle'), angry: A('angry-idle'), nod: A('nod-yes', 'once'), shake: A('shake-no'), sit: A('sit-idle', 'loop', { enter: 'sit-down', exit: 'stand-up' }),
-  // Tapping a character: a random reaction each time (never the same one twice in a row).
-  emote: A(['wave-big', 'clap', 'bow', 'cheer-open', 'happy-idle'], 'once', { shuffle: true, byBody: { female: ['wave-hello', 'clap', 'bow', 'happy-idle', 'jump-joy'], male: ['wave-big', 'cheer-open', 'clap', 'bow', 'flex'] } }),
+  // Tapping a character: one of five reactions at random (never the same one twice in a row) —
+  // wave, cheer, a random dance, clap, bow. '@dance' draws from the dance pool.
+  emote: A(['wave-big', 'cheer-open', '@dance', 'clap', 'bow'], 'once', { shuffle: true, byBody: { female: ['wave-hello', 'jump-joy', '@dance', 'clap', 'bow'], male: ['wave-big', 'cheer-open', '@dance', 'clap', 'bow'] } }),
   clap: A('clap', 'repeat'), highfive: A('high-five', 'once'), laugh: A('laugh-point', 'loop'), superhero: A('superhero', 'loop'), cry: A('cry'),
   surprised: A('surprised', 'once', { fade: 0.08 }), scared: A('scared', 'once', { fade: 0.08 }), dizzy: A('dizzy', 'loop', { fade: 0.15 }), shiver: A('shiver'),
   archery: A('archery', 'repeat'), row: A('row-stroke'), tug: A('tug-pull'), armwrestle: A('arm-wrestle'), golf: A('golf-swing', 'once'),
@@ -135,8 +136,22 @@ export function pickClip(spec: ActionSpec, seed: number, body: BodyType = 'neutr
   const pool = (spec.byBody?.[body] ?? spec.clips).filter(c => clipMeta(c))
   return pool.length ? pool[Math.abs(seed) % pool.length] : null
 }
-export function allClipsOf(spec: ActionSpec) {
-  return [...spec.clips, ...Object.values(spec.byBody ?? {}).flat(), spec.enter, spec.exit, spec.gait?.walk, spec.gait?.run, spec.gait?.sprint].filter((x): x is string => !!x && !!clipMeta(x))
+export function allClipsOf(spec: ActionSpec): string[] {
+  const raw: string[] = [...spec.clips, ...Object.values(spec.byBody ?? {}).flat()].flatMap(c => c.startsWith('@') ? allClipsOf(DEFAULT_ACTIONS[c.slice(1) as MotionAction] ?? A([])) : [c])
+  return [...raw, spec.enter, spec.exit, spec.gait?.walk, spec.gait?.run, spec.gait?.sprint].filter((x): x is string => !!x && !!clipMeta(x))
+}
+/**
+ * A random clip for a `shuffle` action, never `prev` when there is another choice. Pool entries
+ * like '@dance' stand for one slot that draws from that action's own pool.
+ */
+export function shuffleClipOf(spec: ActionSpec, body: BodyType, prev: string | null, rand: () => number = Math.random): string | null {
+  const slots = (spec.byBody?.[body] ?? spec.clips).map(c => c.startsWith('@')
+    ? (() => { const sub = DEFAULT_ACTIONS[c.slice(1) as MotionAction]; return sub ? (sub.byBody?.[body] ?? sub.clips).filter(x => clipMeta(x)) : [] })()
+    : clipMeta(c) ? [c] : []).filter(s => s.length)
+  const open = slots.length > 1 ? slots.map(s => s.filter(c => c !== prev)).filter(s => s.length) : slots
+  if (!open.length) return null
+  const slot = open[Math.floor(rand() * open.length) % open.length]
+  return slot[Math.floor(rand() * slot.length) % slot.length]
 }
 
 /** Which game is currently on the host stage (set by GameRuntime / lobby). */

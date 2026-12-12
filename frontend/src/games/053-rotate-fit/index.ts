@@ -16,7 +16,7 @@ import { SCENES } from './scenes'
 import { buildWorkshopScene, updateStationBadge, type WorkshopSceneRefs } from './scene3d'
 
 const PIC = 400
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const LIFT_FLOAT = 0.34
 const LIFT_SEATED = 0.1
 

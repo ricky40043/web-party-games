@@ -29,7 +29,7 @@ const JUDGE_HEX: Record<Judge, number> = { perfect: 0xffd23f, great: 0x3ddc84, g
 // C 大調五聲音階（旋律）
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659]
 const FALL_MS = BEAT_MS * 2 // 配料從上方落到麵包要兩拍
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const MAX_STACK_H = 3.1
 const MAX_GROUND_ITEMS = 10
 

@@ -11,7 +11,7 @@ import {
 import { aimAt, DARTS, DartThrowLogic, STEADY_MS } from './logic'
 import { DartHallScene } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface PopText {
   worldPos: THREE.Vector3

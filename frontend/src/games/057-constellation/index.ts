@@ -32,7 +32,7 @@ interface ActionState {
   until: number
 }
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class Constellation implements MiniGame {
   private phoneVisual?: PhoneVisualSync

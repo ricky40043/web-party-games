@@ -13,7 +13,7 @@ import {
 import { describeDiff, MISS, REVEAL, ROUNDS, StopwatchLogic, VISIBLE } from './logic'
 import { StopwatchScene3D } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 class Stopwatch implements MiniGame {
   private logic!: StopwatchLogic

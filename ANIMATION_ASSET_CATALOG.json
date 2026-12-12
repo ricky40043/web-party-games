@@ -6867,7 +6867,7 @@
    "license": "CMU-free",
    "licenseUrl": "https://mocap.cs.cmu.edu/faqs.php",
    "sourceSha256": "8dec4d7ab3949cf332592a46e6419e13dbc714e839585c57ddb5dce2e2d7a091",
-   "convertedSha256": "1e729c459e054688cf67386646119d85e03715e425c7ebbf8003db49d6768895",
+   "convertedSha256": "9aa486451fedcd06ea25df0cc8258252f78bd6acb1a1ad8f98072a7aafc5cc09",
    "motionCapture": true,
    "modifications": [
     "retargeted to canonical humanoid",

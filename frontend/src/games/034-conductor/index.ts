@@ -19,7 +19,7 @@ import {
 } from './music'
 import { buildConcertHall, type ConcertHallRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 // 手機揮動感測本身有約 65ms 偵測延遲，補償後手感更貼合拍點
 const SWING_LATENCY_SEC = 0.065
 const INSTRUMENTS = ['🎻', '🎺', '🥁', '🎷', '🎹', '🎸', '🪗', '🪕']

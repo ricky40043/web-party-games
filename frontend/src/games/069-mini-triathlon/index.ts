@@ -13,7 +13,7 @@ import { FINISH, STAGE_INFO, SWIM_END, BIKE_END, TriathlonLogic, type FeedbackTa
 import { buildTriScene, M, paintText, WATER_Y, type TriSceneRefs } from './scene3d'
 
 const PROMPT_THROTTLE = 0.35
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 /** 游泳趴姿時讓身體中心對齊判定距離 */
 const SWIM_BODY_SHIFT = 0.85
 

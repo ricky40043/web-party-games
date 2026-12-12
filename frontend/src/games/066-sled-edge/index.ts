@@ -24,7 +24,7 @@ import {
 } from './scene3d'
 
 const SEND_GAP_MS = 320
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const FALL_GRAVITY = 22
 
 interface Popup {

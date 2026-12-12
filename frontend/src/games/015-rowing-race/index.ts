@@ -11,7 +11,7 @@ import {
 import { FINISH, RowingLogic, TARGET_MAX, TARGET_MIN, type RhythmTag } from './logic'
 import { buildRowingScene, COURSE_LEN, type RowingSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const FINISH_RUNOUT_X = COURSE_LEN + 2.6
 
 const TAG_TEXT: Record<RhythmTag, string> = {

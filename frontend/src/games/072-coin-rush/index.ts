@@ -30,7 +30,7 @@ import {
   type LootRig,
 } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const FLY_SEC = 0.32
 /** 被撞噴出的金幣在空中飛行的秒數（拋物線） */
 const ARC_SEC = 0.55

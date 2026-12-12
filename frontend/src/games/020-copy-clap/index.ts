@@ -15,7 +15,7 @@ const INTRO = 0.9 // 每輪開頭「仔細聽」
 const DEMO_TAIL = 0.6 // 示範最後一個音之後的停頓
 const PLAY_SLACK = 2.5 // 玩家作答時間 = 節奏長度 + 這個
 const RESULT = 1.8 // 每輪公布
-const PODIUM_SEC = 3.0 // 賽後 3D 頒獎台演出時間
+const PODIUM_SEC = 5.5 // 賽後 3D 頒獎台演出時間
 
 const LANE_FREQ = [880, 220]
 const LANE_COLOR = ['#ff4d6d', '#3a86ff']

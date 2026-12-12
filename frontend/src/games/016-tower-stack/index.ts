@@ -14,7 +14,7 @@ import { TowerCityScene } from './scene3d'
 /** 第一塊方塊開始移動的時間（秒），給大家看清楚 */
 const FIRST_MOVE = 0.6
 /** 賽後 3D 頒獎台展示秒數 */
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 /** 完美對齊音階遞升頻率（C 大調五聲/大調） */
 const PERFECT_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98]
 

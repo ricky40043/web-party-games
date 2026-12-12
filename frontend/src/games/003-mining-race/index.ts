@@ -11,7 +11,7 @@ import {
 import { generateVein, MiningLogic, ORES, type Side } from './logic'
 import { ANCHOR_ROW, BLOCK_H, buildMineScene, SURFACE_Y, type MineSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const SIDE_LABEL: Record<Side, string> = { L: '⛏ 左', R: '右 ⛏' }
 
 interface Popup {

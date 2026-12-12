@@ -20,7 +20,7 @@ import {
 
 const FLIGHT = 0.6 // 球飛到籃框高度的秒數
 const AFTER = 0.55 // 進籃或落地的秒數
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 const LABEL: Record<ShotKind, string> = {
   swish: '空心！+3',

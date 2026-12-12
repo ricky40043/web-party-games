@@ -13,7 +13,7 @@ import { KART_R, KartDashLogic, TOTAL_LAPS, type KartState } from './logic'
 import { buildKartScene, paintTag, S, toWorldX, toWorldZ, type KartSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 interface Popup {
   world: THREE.Vector3

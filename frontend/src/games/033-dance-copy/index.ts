@@ -23,7 +23,7 @@ import {
 } from './logic'
 import { buildDiscoScene, type DiscoSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const LANE_COLOR = ['#ff4d6d', '#3a86ff', '#2ec27e', '#ffd23f'] // 與手機按鈕顏色相同（左到右）
 const LANE_HEX = [0xff4d6d, 0x3a86ff, 0x2ec27e, 0xffd23f]
 const J_COLOR: Record<Judgment | 'break', string> = {

@@ -13,7 +13,7 @@ import {
 import { COLS, FlipMatchLogic, MISS_SHOW, PAIRS, ROWS, TURN_TIME, type TickEvent } from './logic'
 import { buildMagicHall, type MagicHallRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const FLIP_SPEED = 4.4
 
 interface CharMood {

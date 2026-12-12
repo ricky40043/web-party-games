@@ -12,7 +12,7 @@ import {
 import { ArrowRouteLogic, MAZE_SIZES, MAZE_TIME, type Dir, type TickEvent } from './logic'
 import { buildArrowRouteScene, CELL, FLOOR_Y, type ArrowRouteSceneRefs } from './scene3d'
 
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 
 const BUTTONS: ControllerButton[] = [
   { id: 'up', label: '⬆️ 上', color: '#3a86ff' },

@@ -19,7 +19,7 @@ import {
 } from './scene3d'
 
 const SCORE_SYNC_INTERVAL = 0.5
-const PODIUM_SEC = 3.0
+const PODIUM_SEC = 5.5
 const END_HOLD_SEC = 1.2
 
 class BoulderEscapeGame implements MiniGame {
