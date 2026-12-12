@@ -167,7 +167,7 @@ function onScanned(roomCode: string) {
 .home-gold-icon, .home-qr-icon, .home-host-gold, .home-copy-gold { display:none; }
 
 /* Compact portrait launcher: reserve the first screen for joining and hosting. */
-@media (max-width: 600px) and (orientation: portrait) {
+@media (max-width: 600px) {
   .home-content {
     padding: .65rem max(.75rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
   }
