@@ -1,6 +1,6 @@
 import { test, expect, devices, type Page } from '@playwright/test'
 
-const legacyVideo = process.env.VITE_HOME_STATIC_HERO === 'false'
+const videoMode = process.env.VITE_HOME_STATIC_HERO !== 'true'
 
 async function assertLoops(media: ReturnType<Page['getByTestId']>) {
   const duration = await media.evaluate(el => {
@@ -35,6 +35,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
     test.use(kind === 'mobile' ? { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } : { viewport: { width: 1440, height: 900 } })
     test('gives the animation its own unobstructed stage', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       const stage = page.getByTestId('home-intro-stage')
       const panel = page.getByTestId('home-panel')
       await expect(panel.getByRole('heading', { name: '派對遊戲機' })).toBeVisible()
@@ -49,7 +50,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
         expect(media!.y + media!.height).toBeLessThanOrEqual(controls!.y + 1)
         const join = await panel.getByTestId('join-room').boundingBox()
         expect(join!.y + join!.height).toBeLessThan(page.viewportSize()!.height)
-      } else if (!legacyVideo) {
+      } else if (!videoMode) {
         expect(media!.width).toBeCloseTo(page.viewportSize()!.width, 0)
         expect(media!.height).toBeCloseTo(page.viewportSize()!.height, 0)
         expect(controls!.width).toBeLessThan(media!.width * .5)
@@ -62,12 +63,13 @@ for (const kind of ['desktop', 'mobile'] as const) {
     })
     test('muted autoplay, loop, music toggle, trial navigation', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       const video = page.getByTestId('home-intro-video')
       const audio = page.getByTestId('home-intro-audio')
       const toggle = page.getByTestId('home-intro-music-toggle')
       await expect(toggle).toHaveAttribute('aria-pressed', 'false')
       expect(await audio.evaluate(el => (el as HTMLAudioElement).paused)).toBe(true)
-      if (kind === 'mobile' || legacyVideo) {
+      if (kind === 'mobile' || videoMode) {
         await expect.poll(() => video.evaluate(el => { const v = el as HTMLVideoElement; return v.muted && v.loop && v.playsInline && !v.paused && v.currentTime > 0 })).toBe(true)
         await assertLoops(video)
       } else {
@@ -86,6 +88,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
     })
     test('join navigation stops both media', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       await page.getByTestId('home-intro-music-toggle').click()
       await expect.poll(() => page.getByTestId('home-intro-audio').evaluate(el => (el as HTMLAudioElement).paused)).toBe(false)
       await page.getByTestId('room-code').fill('1234')
@@ -94,6 +97,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
     })
     test('create-room navigation stops both media', async ({ page }) => {
       await page.goto('/')
+      if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       await page.getByTestId('home-intro-music-toggle').click()
       await expect.poll(() => page.getByTestId('home-intro-audio').evaluate(el => (el as HTMLAudioElement).paused)).toBe(false)
       await expect(page.getByTestId('create-room')).toBeEnabled()
@@ -107,7 +111,7 @@ test('reduced motion avoids video load; poster and controls still work', async (
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.getByTestId('home-intro-video').locator('source')).toHaveCount(0)
-  if (legacyVideo) await expect(page.locator('.home-intro-poster')).toBeVisible()
+  if (videoMode) await expect(page.locator('.home-intro-poster')).toBeVisible()
   else await expect(page.getByTestId('home-intro-stage')).toBeVisible()
   await page.getByTestId('open-practice').click()
   await expect(page).toHaveURL(/\/practice$/)
@@ -118,7 +122,7 @@ test('play rejection keeps fallback and controls available', async ({ page }) =>
     HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('Blocked', 'NotAllowedError'))
   })
   await page.goto('/')
-  if (legacyVideo) await expect(page.locator('.home-intro-poster')).toBeVisible()
+  if (videoMode) await expect(page.locator('.home-intro-poster')).toBeVisible()
   else await expect(page.getByTestId('home-intro-stage')).toBeVisible()
   await expect(page.getByTestId('home-intro-video')).not.toHaveClass(/is-playing/)
   await page.getByTestId('home-intro-music-toggle').click()

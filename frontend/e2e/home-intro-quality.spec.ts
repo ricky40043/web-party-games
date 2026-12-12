@@ -32,7 +32,7 @@ async function assertPlaying(page: Page, width: number, height: number) {
 }
 
 test.describe('desktop quality', () => {
-  test.skip(process.env.VITE_HOME_STATIC_HERO !== 'false', 'legacy desktop video mode; verified in the rollback build')
+  test.skip(process.env.VITE_HOME_STATIC_HERO === 'true', 'desktop video is disabled in the static fallback')
   test.use({ viewport: { width: 1440, height: 900 } })
   test('fast connection plays only real 1080p, loops, releases on navigation', async ({ page }) => {
     const paths = await setup(page)
@@ -48,8 +48,14 @@ test.describe('desktop quality', () => {
     await expect.poll(() => video.evaluate(el => {
       const v = el as HTMLMediaElement; return !v.paused && !v.seeking && v.currentTime < 2
     })).toBe(true)
+    await video.evaluate(el => { (el as HTMLMediaElement).currentTime = 12 })
+    await expect.poll(() => video.evaluate(el => (el as HTMLMediaElement).seeking)).toBe(false)
     await page.getByTestId('home-intro-music-toggle').click()
-    await expect.poll(() => audio.evaluate(el => (el as HTMLMediaElement).paused)).toBe(false)
+    await expect.poll(() => audio.evaluate(el => {
+      const music = el as HTMLAudioElement
+      const intro = document.querySelector<HTMLVideoElement>('[data-testid="home-intro-video"]')!
+      return !music.paused && Math.abs(intro.currentTime - music.currentTime) < 1
+    })).toBe(true)
     const handles = [await video.elementHandle(), await audio.elementHandle()]
     await page.getByTestId('open-practice').click()
     await expect(page).toHaveURL(/\/practice$/)
