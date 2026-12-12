@@ -165,4 +165,38 @@ function onScanned(roomCode: string) {
   .home-section, .home-footer { margin-top: 1.375rem; padding-top: 1rem; }
 }
 .home-gold-icon, .home-qr-icon, .home-host-gold, .home-copy-gold { display:none; }
+
+/* Compact portrait launcher: reserve the first screen for joining and hosting. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .home-content {
+    padding: .65rem max(.75rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+  }
+  .home-heading { text-align: center; }
+  .home-kicker { transform: none; font-size: .62rem; padding: 0 .5rem; }
+  .home-heading h1 { margin-top: .25rem; font-size: clamp(1.85rem, 8vw, 2.45rem); line-height: 1.1; }
+  .home-description, .home-section .home-helper { display: none; }
+  .home-meta { margin-top: .35rem; font-size: .72rem; }
+  .home-section {
+    margin-top: .65rem; padding: .65rem; gap: .45rem;
+    border-color: rgba(162, 137, 255, .35); border-radius: 14px;
+    background: linear-gradient(145deg, #2c205e, #201747);
+  }
+  .home-section h2 { font-size: 1.08rem; line-height: 1.25; }
+  .home-num { display: none; }
+  .home-gold-icon { display: inline-block; width: 1.35rem; height: 1.35rem; color: #8ce8ff; flex-shrink: 0; }
+  .home-code { width: 100%; }
+  .home-code :deep(> div) { max-width: none; }
+  .home-code :deep([aria-hidden="true"]) { gap: .55rem; }
+  .home-code :deep([aria-hidden="true"] > div) {
+    aspect-ratio: auto; height: clamp(54px, 16vw, 72px);
+    border-radius: .65rem; font-size: clamp(1.8rem, 8vw, 2.5rem);
+  }
+  .home-actions { gap: .5rem; }
+  .home-action { min-height: 46px; padding: .4rem .35rem; font-size: .88rem; }
+  .home-qr-icon { display: inline-block; width: 1.05rem; height: 1.05rem; vertical-align: -.15em; margin-right: .25rem; }
+  .home-field { min-height: 42px; padding: .35rem .65rem; font-size: 16px; }
+  [data-testid="create-room"] { --top: #ffe27a; --base: #ffb81f; --edge: #a35d00; color: #2a1600; }
+  .home-footer { margin-top: .65rem; padding: .55rem 0; border: 0; gap: .45rem; }
+  .home-footer .home-action { min-height: 44px; }
+}
 </style>

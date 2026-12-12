@@ -124,4 +124,10 @@ onBeforeUnmount(() => controller?.dispose())
   .static-hero :deep(.home-copy-gold) { display:inline; }
 }
 
+
+/* Keep the original media sources; crop only the portrait-phone display. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .home-intro-stage { aspect-ratio: 2.35 / 1; max-height: 27vh; max-height: 27svh; }
+  .home-intro-poster, .home-intro-video { object-fit: cover; object-position: center; }
+}
 </style>
