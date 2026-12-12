@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PhoneVisual } from '@/sdk/phone-visual'
+import type { RhythmClockSample, RhythmFeedback } from '@/sdk/rhythm-clock'
 import VisualCell from './VisualCell.vue'
 import PhoneMoleGrid from './PhoneMoleGrid.vue'
 import PhoneRhythmCanvas from './PhoneRhythmCanvas.vue'
 import { usePhoneArtwork } from './phoneArtwork'
-const props = defineProps<{ visual: PhoneVisual; feedback?: any }>()
+const props = defineProps<{ visual: PhoneVisual; feedback?: RhythmFeedback | null; rhythmClock?: RhythmClockSample; strike?: { lane: number; seq: number } | null }>()
 const image = usePhoneArtwork(computed(() => props.visual.kind === 'grid' ? props.visual.art : undefined))
 const faceBase = [[-.62,.52],[.62,.52],[0,0],[-.45,-.54],[.45,-.54]]
 </script>
@@ -17,7 +18,7 @@ const faceBase = [[-.62,.52],[.62,.52],[0,0],[-.45,-.54],[.45,-.54]]
         <div v-for="(cell,i) in visual.cells" :key="i" class="aspect-square min-w-0 rounded-lg bg-white/10"><VisualCell :cell="cell" :image="image" :rows="visual.rows" :cols="visual.cols" /></div>
       </div>
     </template>
-    <PhoneRhythmCanvas v-else-if="visual.kind === 'rhythm'" :visual="visual" :feedback="feedback" />
+    <PhoneRhythmCanvas v-else-if="visual.kind === 'rhythm'" :visual="visual" :feedback="feedback" :clock="rhythmClock" :strike="strike" />
     <PhoneMoleGrid v-else-if="visual.kind === 'mole'" :visual="visual" />
     <div v-else-if="visual.kind === 'text'" class="rounded-xl bg-white/10 px-5 py-2 text-center text-4xl font-black" :style="{color: visual.color}">{{ visual.text }}</div>
     <div v-else-if="visual.kind === 'figures'" class="flex w-full flex-wrap items-center justify-center gap-1">

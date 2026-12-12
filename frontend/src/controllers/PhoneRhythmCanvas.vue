@@ -3,35 +3,30 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { serverClock } from '@/sdk/clock'
 import type { PhoneRhythmVisual } from '@/sdk/phone-visual'
 
-interface CanvasFeedback {
-  text: string
-  color: string
-  kind?: string
-  lane?: number
-  seq: number
-}
+import { rhythmPosition, type RhythmClockSample, type RhythmFeedback } from '@/sdk/rhythm-clock'
 
-const props = defineProps<{ visual: PhoneRhythmVisual; feedback?: CanvasFeedback | null }>()
+const props = defineProps<{
+  visual: PhoneRhythmVisual
+  feedback?: RhythmFeedback | null
+  clock?: RhythmClockSample
+  strike?: { lane: number; seq: number } | null
+}>()
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const DEFAULT_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#ffd23f']
 
 let rafId = 0
-let burst: { lane: number; color: string; at: number; isMiss: boolean } | null = null
-let lastSeq = -1
-
-watch(
-  () => props.feedback,
-  (fb) => {
-    if (!fb || fb.seq === lastSeq) return
-    lastSeq = fb.seq
-    burst = {
-      lane: typeof fb.lane === 'number' ? fb.lane : -1,
-      color: fb.color,
-      at: performance.now(),
-      isMiss: fb.kind === 'miss',
-    }
-  },
-)
+type Burst = { lane: number; color: string; at: number; isMiss: boolean }
+let bursts: Burst[] = []
+function flash(lane: number, color: string, isMiss = false) {
+  bursts.push({ lane, color, at: performance.now(), isMiss })
+  if (bursts.length > 8) bursts.shift()
+}
+watch(() => props.strike, strike => {
+  if (strike) flash(strike.lane, '#e0faff')
+})
+watch(() => props.feedback, fb => {
+  if (fb) flash(fb.lane ?? -1, fb.color, fb.kind === 'miss')
+})
 
 onMounted(() => {
   const canvas = canvasRef.value
@@ -41,8 +36,8 @@ onMounted(() => {
 
   const tick = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const w = Math.max(240, canvas.clientWidth || 340)
-    const h = Math.max(120, canvas.clientHeight || 168)
+    const w = Math.max(1, canvas.clientWidth || 340)
+    const h = Math.max(1, canvas.clientHeight || 168)
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
@@ -52,19 +47,31 @@ onMounted(() => {
     const v = props.visual
     const lanes = Math.max(1, v.lanes)
     const lookahead = v.lookaheadMs ?? 1700
-    const songMs = serverClock.now() - v.originMs
+    const now = serverClock.now()
+    const songMs = props.clock ? rhythmPosition(props.clock, now) : now - v.originMs
+    const nearest = v.notes.reduce<(typeof v.notes)[number] | undefined>((best, note) =>
+      !best || Math.abs(note.t - songMs) < Math.abs(best.t - songMs) ? note : best, undefined)
+    canvas.dataset.beatAt = nearest ? String(nearest.t) : ''
+    canvas.dataset.beatLane = nearest ? String(nearest.lane) : ''
+    canvas.dataset.songMs = String(Math.round(songMs))
     const judgeY = h - 28
     const laneW = w / lanes
 
     // 背景深色高對比音遊軌道
-    ctx.fillStyle = '#0f172a'
+    const backdrop = ctx.createLinearGradient(0, 0, 0, h)
+    backdrop.addColorStop(0, '#101c34')
+    backdrop.addColorStop(1, '#030b18')
+    ctx.fillStyle = backdrop
     ctx.fillRect(0, 0, w, h)
+    const step = Math.max(20, h / 8)
+    ctx.fillStyle = '#7dd3fc14'
+    for (let y = (songMs / lookahead * h) % step; y < h; y += step) ctx.fillRect(0, y, w, 1)
 
     // 軌道分隔與底部目標圈
     const readyLanes = new Set<number>()
     for (const note of v.notes) {
       const dt = note.t - songMs
-      if (Math.abs(dt) <= 220) readyLanes.add(note.lane)
+      if (Math.abs(dt) <= (v.hitWindowMs ?? 120)) readyLanes.add(note.lane)
     }
 
     // 底部發光判定帶（清楚標示可按下區間）
@@ -118,26 +125,6 @@ onMounted(() => {
     }
 
     // 繪製最近一次判定的擴散光環特效
-    if (burst) {
-      const age = (performance.now() - burst.at) / 340
-      if (age >= 1) {
-        burst = null
-      } else {
-        const targets = burst.lane >= 0 && burst.lane < lanes ? [burst.lane] : Array.from({ length: lanes }, (_, i) => i)
-        for (const li of targets) {
-          const cx = (li + 0.5) * laneW
-          ctx.save()
-          ctx.globalAlpha = 1 - age
-          ctx.strokeStyle = burst.color
-          ctx.lineWidth = burst.isMiss ? 3 : 4
-          ctx.beginPath()
-          ctx.arc(cx, judgeY, 18 + age * 28, 0, Math.PI * 2)
-          ctx.stroke()
-          ctx.restore()
-        }
-      }
-    }
-
     // 發光判定線
     ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)'
     ctx.lineWidth = 2.5
@@ -179,6 +166,29 @@ onMounted(() => {
       ctx.restore()
     }
 
+    const frame = performance.now()
+    bursts = bursts.filter(burst => frame - burst.at < 340)
+    for (const burst of bursts) {
+      const age = (frame - burst.at) / 340
+      const targets = burst.lane >= 0 && burst.lane < lanes ? [burst.lane] : Array.from({ length: lanes }, (_, i) => i)
+      for (const lane of targets) {
+        const x = (lane + 0.5) * laneW
+        ctx.save()
+        ctx.globalAlpha = (1 - age) * 0.30
+        ctx.fillStyle = burst.color
+        ctx.fillRect(lane * laneW, judgeY - 38, laneW, 74)
+        ctx.globalAlpha = 1 - age
+        ctx.strokeStyle = burst.color
+        ctx.shadowColor = burst.color
+        ctx.shadowBlur = 14
+        ctx.lineWidth = burst.isMiss ? 3 : 5
+        ctx.beginPath()
+        ctx.arc(x, judgeY, 20 + age * 31, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.restore()
+      }
+    }
+
     rafId = requestAnimationFrame(tick)
   }
 
@@ -194,6 +204,6 @@ onBeforeUnmount(() => {
   <canvas
     ref="canvasRef"
     data-testid="phone-rhythm-canvas"
-    class="min-h-[200px] w-full max-w-[380px] flex-1 rounded-2xl border-2 border-white/20 shadow-lg"
+    class="min-h-[100px] w-full max-w-[380px] flex-1 rounded-2xl border-2 border-white/20 shadow-lg"
   />
 </template>

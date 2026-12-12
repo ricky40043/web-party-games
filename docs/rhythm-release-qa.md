@@ -1,5 +1,13 @@
 # A–D music acceptance checklist (draft, not release approval)
 
+The current rhythm runtime sends the same transport to the phone, host chart,
+and input judge. Optional MP3s use the measured source grid and mix a short
+guide into the decoded audio at each playable target, including subdivisions.
+020 plays its own demonstrated pattern without an unrelated backing track.
+034 plays its four-movement orchestra from the same beat schedule used for
+judging. The pilot notes below describe the earlier MP3 experiments; the
+physical-device listening checks still apply.
+
 ## Provenance and repeatable measurements
 
 `python3 scripts/music/probe.py frontend/public/media/music --auditions ./auditions`

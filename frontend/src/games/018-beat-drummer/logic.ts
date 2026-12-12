@@ -174,10 +174,10 @@ export class BeatDrummerLogic {
   }
 
   /** 已過判定範圍還沒被打的音符記為 Miss，回傳這次新增 Miss 的玩家 */
-  sweep(songMs: number): string[] {
+  sweep(songMs: number, arrivalGraceMs = 0): string[] {
     const missed = new Set<string>()
     for (const n of this.chart) {
-      if (n.t + WINDOW.good >= songMs) break
+      if (n.t + WINDOW.good + arrivalGraceMs >= songMs) break
       this.players.forEach((p, id) => {
         if (p.judged.has(n.id)) return
         this.record(p, n.id, 'miss', 0, n.t + WINDOW.good)

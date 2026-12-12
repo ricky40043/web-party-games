@@ -8,6 +8,7 @@ const props = withDefaults(
   defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean; inputType?: string }>(),
   { inputType: 'axis' },
 )
+const emit = defineEmits<{ strike: [lane: number] }>()
 const base = ref<HTMLElement | null>(null)
 const knob = ref({ x: 0, y: 0 })
 let pointer = -1
@@ -48,8 +49,13 @@ function up(e: PointerEvent) {
 }
 function action(e: PointerEvent) {
   e.preventDefault()
-  if (props.disabled || props.state.locked) return
-  props.sender?.discrete('press', { id: 'a' })
+  if (props.disabled || props.state.locked || !props.sender) return
+  // The direction held at the moment of pressing must precede the discrete action.
+  if (props.state.rhythmClock) props.sender.flush(true)
+  props.sender.discrete('press', { id: 'a' })
+  const { x, y } = knob.value
+  const lane = props.config.rhythmTap ? 0 : Math.abs(x) > Math.abs(y) ? (x < 0 ? 2 : 3) : (y < 0 ? 0 : 1)
+  emit('strike', lane)
   vibrate(10)
 }
 function secondaryAction(e: PointerEvent) {
@@ -62,11 +68,13 @@ onBeforeUnmount(() => props.sender?.continuous(props.inputType, { x: 0, y: 0 }))
 </script>
 
 <template>
-  <div class="pad-surface flex h-full w-full items-center justify-around gap-4 p-4" :class="config.actionButton || config.secondaryActionButton ? 'flex-row' : 'flex-col'">
+  <div class="pad-surface flex h-full w-full items-center justify-around gap-4" :class="[config.actionButton || config.secondaryActionButton ? 'flex-row' : 'flex-col', state.rhythmClock ? 'px-3 py-1' : 'p-4']">
     <div
+      v-if="!config.rhythmTap"
       ref="base"
       data-testid="joystick"
-      class="pad-surface relative aspect-square w-[min(56vw,44vh)] rounded-full border-4 border-white/40 bg-white/10"
+      class="pad-surface relative aspect-square rounded-full border-4 border-white/40 bg-white/10"
+      :class="state.rhythmClock ? 'w-[min(30vw,15dvh)]' : 'w-[min(56vw,44vh)]'"
       @pointerdown="down"
       @pointermove="move"
       @pointerup="up"

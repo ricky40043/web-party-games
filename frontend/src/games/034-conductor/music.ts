@@ -208,10 +208,10 @@ export class ConductorOrchestraSynth {
   }
 
   /** 在精準拍點上奏出這一拍的旋律、低音與清晰鼓點 */
-  playBeat(beat: ConductorBeat, harmony: number) {
+  playBeat(beat: ConductorBeat, harmony: number, delay = 0) {
     const ac = this.ensureContext()
     if (!ac || !this.master) return
-    const t0 = ac.currentTime
+    const t0 = ac.currentTime + delay
     const beatDur = Math.min(0.75, 60 / Math.max(60, beat.bpm))
     const note = noteForBeat(beat)
     const energy = 0.75 + harmony * 0.25
@@ -296,27 +296,6 @@ export class ConductorOrchestraSynth {
         padOsc.stop(t0 + beatDur * 1.65)
       }
     }
-  }
-
-  /** 換樂章時的亮麗提示和弦 */
-  playMovementCue(movementId: number) {
-    const ac = this.ensureContext()
-    if (!ac || !this.master) return
-    const t0 = ac.currentTime
-    const notes = movementId === 2 ? [N.A4, N.C5, N.E5] : [N.C5, N.E5, N.G5]
-    notes.forEach((f, idx) => {
-      const osc = ac.createOscillator()
-      const gain = ac.createGain()
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(f, t0 + idx * 0.045)
-      gain.gain.setValueAtTime(0.001, t0 + idx * 0.045)
-      gain.gain.linearRampToValueAtTime(0.14, t0 + idx * 0.045 + 0.01)
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + idx * 0.045 + 0.28)
-      osc.connect(gain)
-      gain.connect(this.master!)
-      osc.start(t0 + idx * 0.045)
-      osc.stop(t0 + idx * 0.045 + 0.3)
-    })
   }
 
   pause() {

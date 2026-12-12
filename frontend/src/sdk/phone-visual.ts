@@ -31,6 +31,7 @@ export interface PhoneRhythmVisual {
   lanes: number
   laneLabels?: { label: string; color: string }[]
   lookaheadMs?: number
+  hitWindowMs?: number
   notes: PhoneRhythmNote[]
 }
 export interface PhoneMoleEvent { id: number; hole: number; appearMs: number; hideMs: number; icon: string; color: string; danger?: boolean }
