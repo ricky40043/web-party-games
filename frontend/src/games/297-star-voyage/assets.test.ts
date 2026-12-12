@@ -33,3 +33,13 @@ describe('297 NASA asteroid',()=>{
   for(const item of [...(j.images??[]),...(j.buffers??[])])expect(!item.uri||item.uri.startsWith('data:')).toBe(true)
  })
 })
+
+describe('297 real PBR surfaces',()=>{
+ it('reuses the existing licensed source bytes unchanged',()=>{
+  const assets=[["nature/boulder_01/boulder_01_1k.gltf","d9a76340e587790f2e4287564c7e95e72545d185"],["nature/boulder_01/boulder_01.bin","b7e374c653f5a87c36570a75f854f62e077974e4"],["nature/boulder_01/textures/boulder_01_arm_1k.jpg","0e00a7870e4823215516750616a7f17850e711a6"],["nature/boulder_01/textures/boulder_01_diff_1k.jpg","1a55b27906174331617289b6db54d9e852640e75"],["nature/boulder_01/textures/boulder_01_nor_gl_1k.jpg","18f12d5e43fed3d48882eca22181ba9476e818b3"],["materials/metal_064/map.jpg","1a78a2f4e23389d75ceaffa0f75d2caf7f618e99"],["materials/metal_064/normalMap.jpg","3075effb43f036a0567aa9b9ba9e6c126fccd560"],["materials/metal_064/roughnessMap.jpg","bce5a12d57ec83e192b5aaa4397c92fcc2669e11"]]
+  for(const [path,sha] of assets){const b=readFileSync(resolve(process.cwd(),'public/game-assets',path));expect(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')).toBe(sha)}
+  const j=JSON.parse(readFileSync(resolve(process.cwd(),'public/game-assets/nature/boulder_01/boulder_01_1k.gltf'),'utf8'))
+  expect(j.accessors[j.meshes[0].primitives[0].indices].count/3).toBe(66122)
+  expect(j.materials[0].normalTexture).toBeDefined();expect(j.materials[0].pbrMetallicRoughness.baseColorTexture).toBeDefined()
+ })
+})

@@ -19,6 +19,8 @@ export class VoyageHost3D {
  private assets=new StaticPropLibrary()
  private rocks:THREE.Group[]=[]
  private bennuTemplate:THREE.Group|null=null
+ private boulderTemplate:THREE.Group|null=null
+ private hullTextures:THREE.Texture[]=[]
  private crystals:THREE.Group[]=[]
  private sceneryRocks:THREE.Group[]=[]
  private streaks:THREE.LineSegments<THREE.BufferGeometry,THREE.LineBasicMaterial>
@@ -37,29 +39,29 @@ export class VoyageHost3D {
   this.canvas.style.pointerEvents='none'
   this.canvas.dataset.assetStatus='loading'
   this.canvas.dataset.cameraMode='first-person-nose'
-  this.canvas.dataset.voyageArt='flight-v3-bennu'
+  this.canvas.dataset.voyageArt='flight-v4-textured'
   this.canvas.dataset.photoCredit='ESO/S. Brunier'
   stage.append(this.canvas)
   this.scene.background=new THREE.Color(0x070e22)
   this.camera.position.set(0,0,0);this.camera.lookAt(0,0,-1)
-  this.scene.add(new THREE.HemisphereLight(0xd1e7ff,0x283647,1.65))
-  const key=new THREE.DirectionalLight(0xffe6c9,3);key.position.set(-3,5,2);this.scene.add(key)
-  const rim=new THREE.DirectionalLight(0x72c7ff,2.4);rim.position.set(4,1,-5);this.scene.add(rim)
-  const fill=new THREE.DirectionalLight(0x9abfff,1.0);fill.position.set(0,2,3);this.scene.add(fill)
+  this.scene.add(new THREE.HemisphereLight(0xc9d9ed,0x171b29,.75))
+  const key=new THREE.DirectionalLight(0xffe9d2,3.6);key.position.set(-4,5,1);this.scene.add(key)
+  const rim=new THREE.DirectionalLight(0x8cb9ed,1.7);rim.position.set(4,2,-5);this.scene.add(rim)
+  const fill=new THREE.DirectionalLight(0xa8c9ff,.35);fill.position.set(0,2,3);this.scene.add(fill)
   this.scene.add(this.assets.root)
   const streakGeometry=new THREE.BufferGeometry();streakGeometry.setAttribute('position',new THREE.BufferAttribute(this.streakPositions,3).setUsage(THREE.DynamicDrawUsage));streakGeometry.setAttribute('color',new THREE.BufferAttribute(this.streakColors,3).setUsage(THREE.DynamicDrawUsage))
   this.streaks=new THREE.LineSegments(streakGeometry,new THREE.LineBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.62,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));this.streaks.frustumCulled=false;this.scene.add(this.streaks)
   try{
    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:true,powerPreference:'high-performance'})
    this.renderer.setPixelRatio(1);this.renderer.outputColorSpace=THREE.SRGBColorSpace
-   this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2
+   this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.0
    this.canvas.dataset.renderEngine='webgl'
   }catch{this.canvas.dataset.renderEngine='unavailable'}
  }
  private disposeBennu(root:THREE.Object3D){
   const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>()
   root.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)}})
-  geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())
+  const textures=new Set<THREE.Texture>();materials.forEach(m=>{for(const v of Object.values(m))if(v instanceof THREE.Texture)textures.add(v);m.dispose()});textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose())
  }
  private async loadBennu(count:number){
   try{
@@ -80,12 +82,42 @@ export class VoyageHost3D {
    return this.assets.place(VOYAGE_MODEL_IDS[0],Array.from({length:count},()=>({x:0,y:0,z:0,height:1})))
   }
  }
+ private async loadTexturedRocks(count:number){
+  try{
+   const gltf=await new GLTFLoader().loadAsync('/game-assets/nature/boulder_01/boulder_01_1k.gltf')
+   if(this.closed){this.disposeBennu(gltf.scene);throw new Error('voyage disposed')}
+   this.boulderTemplate=gltf.scene
+   let textured=0
+   gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial&&m.map&&m.normalMap){
+    m.color.set(0xb1a7a0);m.metalness=0;m.roughness=.88;m.side=THREE.FrontSide;m.normalScale.set(.85,.85);m.needsUpdate=true;textured++
+   }})
+   if(!textured)throw new Error('rock textures missing')
+   const batch=new THREE.Group()
+   for(let i=0;i<count;i++)batch.add(fitStaticProp(gltf.scene.clone(true),1))
+   this.canvas.dataset.asteroidModel='polyhaven-boulder'
+   this.canvas.dataset.rockMaterial='original-pbr'
+   return batch
+  }catch(error){
+   if(this.boulderTemplate){this.disposeBennu(this.boulderTemplate);this.boulderTemplate=null}
+   if(this.closed)throw error
+   return this.loadBennu(count)
+  }
+ }
+ private async loadHullTextures(){
+  const loader=new THREE.TextureLoader()
+  const results=await Promise.allSettled(['map.jpg','normalMap.jpg','roughnessMap.jpg'].map(name=>loader.loadAsync('/game-assets/materials/metal_064/'+name)))
+  const textures=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[])
+  if(this.closed||textures.length!==3){textures.forEach(t=>t.dispose());if(this.closed)return;throw new Error('hull material unavailable')}
+  textures[0].colorSpace=THREE.SRGBColorSpace
+  for(const t of textures){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=2}
+  this.hullTextures=textures
+ }
  async load(){
   if(!this.renderer){this.canvas.dataset.assetStatus='webgl-unavailable';return}
   const positions=Array.from({length:12},()=>({x:0,y:0,z:0,height:1}))
   const scenery=Array.from({length:this.phone?5:9},()=>({x:0,y:0,z:0,height:1}))
   const results=await Promise.allSettled([
-   this.loadBennu(positions.length),
+   this.loadTexturedRocks(positions.length),
    this.assets.place(VOYAGE_MODEL_IDS[1],[{x:0,y:0,z:0,height:1}]),
    this.assets.place(VOYAGE_MODEL_IDS[2],positions),
    new THREE.TextureLoader().loadAsync('/game-assets/voyage-297/milkyway.jpg').then(tex=>{
@@ -101,7 +133,8 @@ export class VoyageHost3D {
     if(this.closed){tex.dispose();return}
     tex.colorSpace=THREE.SRGBColorSpace;tex.mapping=THREE.EquirectangularReflectionMapping;this.oldSky=tex;this.scene.background=tex;this.canvas.dataset.background='legacy-sky-fallback';throw error
    }),
-   this.assets.place(VOYAGE_MODEL_IDS[0],scenery)
+   this.assets.place(VOYAGE_MODEL_IDS[0],scenery),
+   this.loadHullTextures()
   ])
   if(this.closed)return
   const pool=(batch:THREE.Group,output:THREE.Group[])=>{
@@ -113,20 +146,33 @@ export class VoyageHost3D {
   if(results[1].status==='fulfilled'){
    this.ship=new THREE.Group()
    const obj=results[1].value.children[0];obj.position.y=0
-   // Preserve the real racer mesh. Its normalized dimensions are approximately
-   // 1.6 x 1 x 2.7; position the viewer above its forward deck rather than through it.
-   obj.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){
-    m.metalness=.22;m.roughness=.48
-    if(m.name==='metalRed')m.color.set(0x467f9c)
-    m.needsUpdate=true
+   // Existing racer GLB, with a real ambientCG metal surface. Planar UVs are
+   // remapped only on the existing mesh; no new hull geometry is generated.
+   const remapped=new Set<THREE.BufferGeometry>()
+   obj.traverse(o=>{if(o instanceof THREE.Mesh){
+    if(!remapped.has(o.geometry)&&this.hullTextures.length===3){
+     const p=o.geometry.getAttribute('position'),uv=new Float32Array(p.count*2)
+     for(let i=0;i<p.count;i++){uv[i*2]=p.getX(i)*1.4;uv[i*2+1]=p.getZ(i)*1.4}
+     o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));remapped.add(o.geometry)
+    }
+    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){
+     m.metalness=.35;m.roughness=.72
+     m.color.set(m.name==='dark'?0x313941:m.name==='metalRed'?0x567385:0xb3bbc4)
+     if(this.hullTextures.length===3){[m.map,m.normalMap,m.roughnessMap]=this.hullTextures;m.normalScale.set(.5,.5)}
+     m.needsUpdate=true
+    }
    }})
+   this.canvas.dataset.hullMaterial=this.hullTextures.length===3?'ambientcg-metal064':'legacy'
    this.ship.add(obj);this.scene.add(this.ship)
   }
   if(results[2].status==='fulfilled')pool(results[2].value,this.crystals)
-  if(results[4].status==='fulfilled')pool(results[4].value,this.sceneryRocks)
-  this.ready=results.every(r=>r.status==='fulfilled')
+  if(results[4].status==='fulfilled'){
+   pool(results[4].value,this.sceneryRocks)
+   for(const r of this.sceneryRocks)r.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.color.set(0x746c65);m.roughness=.98;m.metalness=0;m.needsUpdate=true}})
+  }
+  this.ready=results.every(r=>r.status==='fulfilled')&&this.canvas.dataset.asteroidModel==='polyhaven-boulder'
   this.canvas.dataset.sceneryRocks=String(this.sceneryRocks.length)
-  this.canvas.dataset.assetIds=VOYAGE_MODEL_IDS.filter((_,i)=>results[i].status==='fulfilled').join(',')+(this.sky?',eso.milkyway':this.oldSky?',rhythm.sky':'')+(this.canvas.dataset.asteroidModel==='nasa-bennu'?',nasa.bennu':'')
+  this.canvas.dataset.assetIds=VOYAGE_MODEL_IDS.filter((_,i)=>results[i].status==='fulfilled').join(',')+(this.sky?',eso.milkyway':this.oldSky?',rhythm.sky':'')+(this.canvas.dataset.asteroidModel==='nasa-bennu'?',nasa.bennu':this.canvas.dataset.asteroidModel==='polyhaven-boulder'?',nature.rock.boulder.01':'')+(this.hullTextures.length===3?',material.metal.01':'')
   this.canvas.dataset.assetStatus=this.ready?'loaded':'failed'
  }
  begin(w:number,h:number){
@@ -152,7 +198,7 @@ export class VoyageHost3D {
     const p=limit(1-(n.t-f.song)/1500),angle=wrap(n.angle-f.roll)*rad,z=5+(1-p)*65
     const px=cx+r*p*p*Math.cos(angle),py=cy+r*p*p*Math.sin(angle)
     object.position.copy(project(px,py,z))
-    const size=r*(n.kind==='avoid'?.58:n.kind==='tap'?.28:.17)*(.37+.63*p)
+    const size=r*(n.kind==='avoid'?.46:n.kind==='tap'?.23:.17)*(.42+.58*p)
     object.scale.setScalar(size/h*2*z*tan)
     object.rotation.set(f.song*.001+n.id,n.id*.7+f.song*.0008,n.id*.43)
    })
@@ -160,13 +206,13 @@ export class VoyageHost3D {
   placePool(this.rocks,active.filter(n=>n.kind==='tap'||n.kind==='avoid'))
   placePool(this.crystals,active.filter(n=>n.kind!=='tap'&&n.kind!=='avoid'))
   // Distant fly-by objects retain the lightweight Kenney LOD. Only active targets
-  // use the NASA shape; decorative objects never affect scoring.
+  // use the photographed rock's full PBR mesh; decorative objects never affect scoring.
   this.sceneryRocks.forEach((rock,i)=>{
    const phase=((i*.173+f.song*.00010)%1+1)%1,z=8+(1-phase)*100
    const angle=(i*2.399963-f.roll*rad)
-   const distance=r*(1.22+phase*.90)
+   const distance=r*(1.30+phase*.90)
    rock.position.copy(project(cx+distance*Math.cos(angle),cy+distance*Math.sin(angle),z))
-   rock.scale.setScalar((.35+phase*.65)*r/h*2*z*tan*.48)
+   rock.scale.setScalar((.30+phase*.70)*r/h*2*z*tan*.35)
    rock.rotation.set(i+f.song*.00014,i*.7+f.song*.0002,i*.4);rock.visible=true
   })
   // Speed streaks are additive VFX, not fake physical props. All share one draw call.
@@ -183,15 +229,15 @@ export class VoyageHost3D {
   this.streaks.geometry.attributes.position.needsUpdate=true
   this.streaks.geometry.attributes.color.needsUpdate=true
   if(this.ship){
-   const depth=Math.max(2.85,1.4+1.05/this.camera.aspect)
+   const depth=Math.max(3.1,1.7+1.10/this.camera.aspect)
    // Keep the full hull ahead of the near plane. Align the deck with the bottom
    // of each viewport, including narrow phone and eight-player tiles.
    this.ship.scale.setScalar(1)
-   this.ship.position.set(0,-.60*depth*tan-0.68,-depth)
+   this.ship.position.set(0,-.69*depth*tan-0.72,-depth)
    this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.09)
   }
   // The cockpit is fixed relative to the viewer; the universe and incoming notes bank around it.
-  this.scene.backgroundRotation.set(.11,1.22+f.song*.000012,-f.roll*rad)
+  this.scene.backgroundRotation.set(.11,1.22+f.song*.000007,-f.roll*rad*.78)
   renderer.render(this.scene,this.camera)
  }
  end(){this.renderer?.setScissorTest(false)}
@@ -200,6 +246,8 @@ export class VoyageHost3D {
   for(const r of [...this.rocks,...this.crystals,...this.sceneryRocks])r.removeFromParent()
   this.ship?.removeFromParent();this.sky?.dispose();this.oldSky?.dispose();this.streaks.geometry.dispose();this.streaks.material.dispose()
   if(this.bennuTemplate){this.disposeBennu(this.bennuTemplate);this.bennuTemplate=null}
+  if(this.boulderTemplate){this.disposeBennu(this.boulderTemplate);this.boulderTemplate=null}
+  this.hullTextures.forEach(t=>t.dispose());this.hullTextures=[]
   this.assets.dispose();this.scene.clear()
   this.renderer?.dispose();this.renderer?.forceContextLoss();this.canvas.remove()
  }

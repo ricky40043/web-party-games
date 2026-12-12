@@ -77,3 +77,6 @@ See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source
 
 ### #297 detailed asteroid
 NASA 3D Resources, [1999 RQ36 asteroid (Bennu)](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/3D%20Models/1999%20RQ36%20asteroid). Original GLB, public-domain NASA resource subject to [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media). Runtime scale/neutral stone material only; no endorsement implied. See `frontend/public/game-assets/voyage-297/bennu-provenance.json`.
+
+### #297 PBR surface iteration
+Reuses the existing `nature.rock.boulder.01` (Poly Haven, CC0, https://polyhaven.com/a/boulder_01) and `material.metal.01` (ambientCG Metal064, CC0, https://ambientcg.com/view?id=Metal064) files without copies. Runtime color tint/roughness, hull UV mapping and lighting only; NASA remains fallback. Existing Kenney hull has not been replaced.

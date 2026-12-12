@@ -26,3 +26,6 @@
 
 ## Flight v3 — NASA Bennu detail (partial art replacement)
 Active rhythm rocks load NASA's original 1999 RQ36 (Bennu) GLB (329596 bytes, 18240 triangles), with neutral stone material and normalized scale. Far scenery keeps Kenney's light GLB, and asset failures fall back to it. Scoring, timing and eight-player shared context unchanged. The spacecraft is still the existing racer; a high-detail replacement has not yet been acquired. Source and hash in bennu-provenance.json. No NASA endorsement implied. Browser screenshots and performance require acceptance.
+
+## Flight v4 — existing PBR assets (interim)
+Active rocks use the already-vendored Poly Haven boulder_01 (66,122 triangles, original 1K color/normal/roughness maps, CC0). Bennu remains a fallback and low-poly distant objects stay lightweight with a neutral rock tint. The existing racer receives ambientCG Metal064 maps with planar UVs, lowered placement and less saturated cinematic lighting; this is not a replacement spacecraft. No source geometry generated and no gameplay changes. Existing assets pinned by Git blob hashes. Physical-device and visual acceptance pending.
