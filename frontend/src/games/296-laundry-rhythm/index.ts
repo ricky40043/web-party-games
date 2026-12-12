@@ -74,7 +74,7 @@ class LaundryRhythm implements MiniGame {
    draw.text(g,'COMBO '+(this.done?s.maxCombo:s.combo),x+boxW/2,h-66,20,'#a4f4ff')
    draw.text(g,this.done?(s.clean>=95?'閃亮如新':s.clean>=80?'乾淨清香':s.clean>=60?'還有污漬':'重新洗一次'):(fx&&now<fx.until?fx.grade.toUpperCase():'潔淨 '+s.clean+'%'),x+boxW/2,h-36,18,fx?.grade==='miss'?'#ff9292':'#a9ffcc')
   })
-  if(now>=40&&!this.done){this.done=true;this.ctx.sendToPlayers({locked:true});this.chars.forEach((c,id)=>c.setAnimation(stats(this.chart.notes,this.scores.get(id)!).clean>=80?'victory':'lose'));this.ctx.audio.finish()}
+  if(now>=40&&!this.done){this.done=true;for(const judged of this.scores.values())for(const n of this.chart.notes)if(!judged.has(n.id))judged.set(n.id,'miss');this.ctx.sendToPlayers({locked:true});this.chars.forEach((c,id)=>c.setAnimation(stats(this.chart.notes,this.scores.get(id)!).clean>=80?'victory':'lose'));this.ctx.audio.finish()}
  }
  pause(){} resume(){} onPlayerDisconnected(){}
  getResult(){if(!this.done||this.now<42)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,judged] of this.scores){const s=stats(this.chart.notes,judged);scores[id]=s.score;details[id]='潔淨 '+s.clean+'%・最高連擊 '+s.maxCombo}return {scores,details}}

@@ -40,12 +40,13 @@ function frame(){
 }
 onMounted(()=>{raf=requestAnimationFrame(frame)})
 onBeforeUnmount(()=>cancelAnimationFrame(raf))
-function coords(e:PointerEvent){const r=svg.value!.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100}}
+function coords(e:PointerEvent){const matrix=svg.value?.getScreenCTM();if(!matrix)return {x:-100,y:-100};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());return {x:p.x,y:p.y}}
 function down(e:PointerEvent){if(blocked.value||!judge)return;e.preventDefault();svg.value?.setPointerCapture(e.pointerId);const p=coords(e);judge.press(e.pointerId,p.x,p.y,songNow())}
 function move(e:PointerEvent){if(!svg.value)return;const p=coords(e);judge?.move(e.pointerId,p.x,p.y)}
 function up(e:PointerEvent){if(!blocked.value)judge?.release(e.pointerId,songNow());else judge?.pointers.delete(e.pointerId)}
 function location(n:Note){const p=target(n);if(n.kind==='touch'||n.kind==='touchHold'||n.kind==='shake')return p;const f=Math.max(0,Math.min(1,1-(n.t-song.value)/1350));return {x:50+(p.x-50)*f,y:50+(p.y-50)*f}}
 function path(n:Note){return Array.from({length:25},(_,i)=>{const p=slidePoint(n,i/24);return (i?'L':'M')+p.x+' '+p.y}).join(' ')}
+function arrowAngle(n:Note,p:number){const a=slidePoint(n,p),b=slidePoint(n,p+.01);return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
 function color(n:Note){return ({tap:'#ff75b8',hold:'#fbbf24',slide:'#7deaff',touch:'#67e8f9',touchHold:'#b6a1ff',break:'#ff883c',ex:'#e9fdff',shake:'#98ffb4'})[n.kind]}
 function dual(n:Note){return round.value?.notes.some(o=>o.id!==n.id&&o.t===n.t)??false}
 function radius(n:Note){return n.kind==='touch'||n.kind==='touchHold'||n.kind==='shake'?5+Math.max(0,Math.min(8,(n.t-song.value)/100)):3.7}
@@ -63,6 +64,7 @@ function radius(n:Note){return n.kind==='touch'||n.kind==='touchHold'||n.kind===
     <g v-for="lane in 8" :key="lane"><circle :cx="point(lane-1).x" :cy="point(lane-1).y" r="6" fill="#163f58" stroke="#b5ecff" stroke-width=".9"/><text :x="point(lane-1).x" :y="point(lane-1).y+.9" fill="#e9f7ff" font-size="2.6" text-anchor="middle">{{lane}}</text></g>
     <g v-for="n in visible" :key="n.id">
      <path v-if="n.kind==='slide'" :d="path(n)" fill="none" stroke="#6ee7ff" stroke-width="2.3" stroke-dasharray="2 1.3" opacity=".75"/>
+     <g v-if="n.kind==='slide'" fill="none" stroke="#e7fcff" stroke-width=".65" opacity=".9"><path v-for="step in 5" :key="step" :transform="'translate('+slidePoint(n,step/6).x+' '+slidePoint(n,step/6).y+') rotate('+arrowAngle(n,step/6)+')'" d="M -1.5 -1.4 L 0 0 L -1.5 1.4"/></g>
      <g v-if="n.kind==='slide'&&song>=n.t"><circle :cx="slidePoint(n,Math.min(1,(song-n.t)/(n.end-n.t))).x" :cy="slidePoint(n,Math.min(1,(song-n.t)/(n.end-n.t))).y" r="4.2" fill="#e7fcff" stroke="#32d3ff" stroke-width="1.5"/></g>
      <g v-else>
       <circle :cx="location(n).x" :cy="location(n).y" :r="radius(n)" :fill="color(n)" fill-opacity=".27" :stroke="dual(n)?'#ffed7b':color(n)" stroke-width="1.25"/>

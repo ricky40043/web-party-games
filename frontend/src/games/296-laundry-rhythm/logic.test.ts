@@ -23,6 +23,7 @@ describe('laundry rhythm local judgement',()=>{
  })
  it('shake, EX and missed notes are independent; results are idempotent and bounded',()=>{
  const a=n('shake'),j=new LaundryJudge([a]);j.shake(1000);expect(j.judged.get(0)).toBe('perfect')
+ const ex=new LaundryJudge([n('ex')]);const p=target(n('ex'));ex.press(1,p.x,p.y,1090);expect(ex.judged.get(0)).toBe('perfect')
  const m=new LaundryJudge([n('tap')]);m.tick(1200);expect(m.judged.get(0)).toBe('miss')
  const judged=new Map<number,Grade>();expect(acceptEntries([a],judged,[[0,'perfect']],100)).toEqual([])
  expect(acceptEntries([a],judged,[[0,'perfect'],[0,'great'],[77,'perfect']],1000)).toEqual([[0,'perfect']])
