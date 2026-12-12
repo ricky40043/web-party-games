@@ -427,86 +427,121 @@ class Conductor implements MiniGame {
       draw.roundRect(g, barX, barY, Math.max(24, barW * this.harmony), 24, 12, fillColor)
     }
 
-    // 即將到來的拍點音符軌跡（從左右向中央收斂，強拍亮金）
-    const cx = W / 2
+    // ── 高對比「單向節拍軌道＋精準金色垂直判定線」──
+    // 左側獨立指揮棒區（不擋拍點軌道），右側為由右往左滾動的清晰拍點軌道
     const cy = staffCenterY
-    const R = 112
+    const trackX = 240
+    const trackRight = W - 44
+    const judgeX = 360
+    const trackSpan = trackRight - judgeX
+    const lookaheadSec = 2.2
+    const targetR = 34
     const beats = this.logic.beats
-    for (let i = Math.max(0, this.nextBeat - 1); i < beats.length; i++) {
-      const until = beats[i] - this.now
-      if (until < -0.15) continue
-      if (until > 2.0) break
-      const dist = (until / 2.0) * 520
-      const meta = this.timeline[i]
-      const strong = meta ? meta.strong : i % 4 === 0
-      const alpha = Math.max(0, Math.min(1, 1 - Math.abs(until) / 2.1))
-      for (const dir of [-1, 1]) {
-        const nx = cx + dir * (R + dist)
-        g.save()
-        g.globalAlpha = alpha
-        g.beginPath()
-        g.arc(nx, cy, strong ? 20 : 13, 0, Math.PI * 2)
-        g.fillStyle = strong ? '#ffd43b' : '#e2e8f0'
-        g.fill()
-        if (strong) {
-          g.lineWidth = 4
-          g.strokeStyle = '#ffffff'
-          g.stroke()
-        }
-        g.restore()
-      }
-    }
 
-    // 中央強弱拍指揮光圈與預告收縮圈
     const since = this.now - this.lastBeatAt
-    const flash = since >= 0 && since < 0.28 ? 1 - since / 0.28 : 0
-    const lastStrong = this.timeline[this.lastBeatIdx]?.strong ?? false
+    const flash = since >= 0 && since < 0.24 ? 1 - since / 0.24 : 0
+    const count = (this.timeline[this.lastBeatIdx]?.beatInBar ?? -1) + 1
 
-    if (flash > 0) {
-      g.beginPath()
-      g.arc(cx, cy, R + 68 * (1 - flash) + 12, 0, Math.PI * 2)
-      g.fillStyle = lastStrong ? `rgba(255, 212, 59, ${0.42 * flash})` : `rgba(255, 243, 191, ${0.28 * flash})`
-      g.fill()
-    }
-
-    g.beginPath()
-    g.arc(cx, cy, R, 0, Math.PI * 2)
-    g.fillStyle = flash > 0 ? `rgba(255, 236, 153, ${0.45 + 0.5 * flash})` : 'rgba(255, 255, 255, 0.12)'
-    g.fill()
-    g.lineWidth = lastStrong && flash > 0 ? 12 : 8
-    g.strokeStyle = lastStrong ? '#ffd43b' : '#fde68a'
-    g.stroke()
-
-    // 收縮預告圈
-    const next = beats[this.nextBeat]
-    if (next !== undefined) {
-      const until = next - this.now
-      if (until >= 0 && until < 0.95) {
-        const nextStrong = this.timeline[this.nextBeat]?.strong ?? false
-        g.beginPath()
-        g.arc(cx, cy, R * (1 + until * 1.45), 0, Math.PI * 2)
-        g.lineWidth = nextStrong ? 8 : 5
-        g.strokeStyle = nextStrong ? `rgba(255, 212, 59, ${0.95 - until * 0.55})` : `rgba(255, 255, 255, ${0.9 - until * 0.6})`
-        g.stroke()
-      }
-    }
-
-    // 大螢幕中央擺動指揮棒
-    const beatPhase = this.lastBeatIdx >= 0 ? Math.min(1, Math.max(0, since / 0.4)) : 0
+    // 1. 左側指揮棒與當前拍數卡（乾淨獨立，絕不跟音符重疊）
+    draw.roundRect(g, 36, cy - 110, 180, 220, 26, 'rgba(15, 23, 42, 0.82)', 'rgba(250, 204, 21, 0.55)', 3)
+    const beatPhase = this.lastBeatIdx >= 0 ? Math.min(1, Math.max(0, since / 0.35)) : 0
     const side = this.lastBeatIdx % 2 === 0 ? 1 : -1
     const ang = -Math.PI / 2 + side * (0.65 - 0.65 * beatPhase)
     g.save()
-    g.translate(cx, cy + 32)
+    g.translate(126, cy + 28)
     g.rotate(ang + Math.PI / 2)
     g.fillStyle = '#fff9db'
-    g.fillRect(-4, -R * 0.96, 8, R * 0.96)
+    g.fillRect(-3.5, -86, 7, 86)
     g.fillStyle = '#b45309'
-    g.fillRect(-7, -R * 0.25, 14, R * 0.25)
+    g.fillRect(-6, -22, 12, 22)
+    g.restore()
+    draw.text(g, count ? `第 ${count} 拍` : '準備', 126, cy + 78, 28, flash > 0.2 ? '#ffd43b' : '#ffffff')
+
+    // 2. 右側高對比節拍軌道底框
+    draw.roundRect(g, trackX, cy - 110, trackRight - trackX, 220, 28, 'rgba(15, 23, 42, 0.86)', 'rgba(250, 204, 21, 0.6)', 3.5)
+
+    // 軌道中央水平導引線
+    g.strokeStyle = 'rgba(255, 255, 255, 0.22)'
+    g.lineWidth = 4
+    g.beginPath()
+    g.moveTo(trackX + 24, cy)
+    g.lineTo(trackRight - 24, cy)
+    g.stroke()
+
+    // 檢查當下是否有音符正踩在可揮區間內（±0.14s）
+    let nearBeat: ConductorBeat | null = null
+    for (let i = Math.max(0, this.nextBeat - 1); i < beats.length; i++) {
+      const until = beats[i] - this.now
+      if (until > 0.14) break
+      if (Math.abs(until) <= 0.14) {
+        nearBeat = this.timeline[i] ?? null
+        break
+      }
+    }
+
+    // 3. 精準判定區間帶＋金色垂直判定線（讓所有玩家一眼鎖定唯一揮棒點）
+    const perfectHalfPx = (0.12 / lookaheadSec) * trackSpan
+    g.fillStyle = nearBeat ? 'rgba(250, 204, 21, 0.28)' : 'rgba(250, 204, 21, 0.12)'
+    g.fillRect(judgeX - perfectHalfPx, cy - 104, perfectHalfPx * 2, 208)
+
+    g.save()
+    g.strokeStyle = nearBeat ? '#fef08a' : '#facc15'
+    g.lineWidth = nearBeat ? 7 : 5
+    g.beginPath()
+    g.moveTo(judgeX, cy - 104)
+    g.lineTo(judgeX, cy + 104)
+    g.stroke()
+
+    // 精準小圓目標框（大小剛好等於音符，球心套進圓框＝拍點到了！）
+    g.beginPath()
+    g.arc(judgeX, cy, nearBeat ? targetR + 5 : targetR, 0, Math.PI * 2)
+    g.fillStyle = nearBeat ? 'rgba(250, 204, 21, 0.34)' : 'rgba(15, 23, 42, 0.72)'
+    g.fill()
+    g.lineWidth = nearBeat ? 6 : 4.5
+    g.strokeStyle = nearBeat ? '#ffffff' : '#ffd43b'
+    g.stroke()
     g.restore()
 
-    const count = (this.timeline[this.lastBeatIdx]?.beatInBar ?? -1) + 1
-    draw.text(g, count ? `${count}` : '準備', cx, cy - 6, 68, flash > 0.2 ? '#2b133d' : '#ffffff')
-    draw.text(g, `🎼 光圈收縮到中心時揮動！　連擊 ${COMBO_BONUS_AT} 以上每拍多 +1`, cx, cy + R + 48, 28, 'rgba(255,248,220,0.92)')
+    draw.text(g, nearBeat ? '⚡ 揮！ ⚡' : '▼ 揮！ ▼', judgeX, cy - 80, nearBeat ? 26 : 22, nearBeat ? '#fef08a' : '#fde047')
+
+    // 4. 繪製由右往左滾向金色判定線的拍點音符
+    for (let i = Math.max(0, this.nextBeat - 1); i < beats.length; i++) {
+      const until = beats[i] - this.now
+      if (until < -0.22) continue
+      if (until > lookaheadSec) break
+      const nx = judgeX + (until / lookaheadSec) * trackSpan
+      if (nx < trackX + 24 || nx > trackRight - 20) continue
+      const meta = this.timeline[i]
+      const strong = meta ? meta.strong : i % 4 === 0
+      const beatNum = (meta?.beatInBar ?? i % 4) + 1
+      const isNear = Math.abs(until) <= 0.12
+      const r = strong ? 32 : 25
+
+      g.save()
+      if (until < 0) g.globalAlpha = Math.max(0.15, 1 + until / 0.22)
+
+      // 垂直細拍線，強化節拍間距與加速感
+      g.strokeStyle = strong ? 'rgba(255, 212, 59, 0.45)' : 'rgba(255, 255, 255, 0.16)'
+      g.lineWidth = strong ? 3 : 1.5
+      g.beginPath()
+      g.moveTo(nx, cy - 68)
+      g.lineTo(nx, cy + 68)
+      g.stroke()
+
+      // 音符本體
+      g.beginPath()
+      g.arc(nx, cy, isNear ? r + 4 : r, 0, Math.PI * 2)
+      g.fillStyle = strong ? '#f59e0b' : '#38bdf8'
+      g.fill()
+      g.lineWidth = isNear ? 5 : 3.5
+      g.strokeStyle = isNear ? '#fef08a' : '#ffffff'
+      g.stroke()
+
+      draw.text(g, `${beatNum}`, nx, cy + 1, strong ? 28 : 22, '#ffffff')
+      g.restore()
+    }
+
+    draw.text(g, `🎼 音符撞到金色「揮！」線時揮動手機！　連擊 ${COMBO_BONUS_AT} 以上每拍多 +1`, W / 2, cy + 148, 27, 'rgba(255,248,220,0.92)')
 
     // 底部每位樂手即時判定與連擊帶
     const n = this.ctx.players.length
