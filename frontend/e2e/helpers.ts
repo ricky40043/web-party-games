@@ -48,8 +48,8 @@ export async function createParty(
         }
       })
       await p.goto(`/join/${roomId}`)
-      const setup = p.getByTestId('phone-controller-setup')
-      if (await setup.isVisible()) await setup.getByRole('button', { name: '先用觸控' }).click()
+      // First visit asks about phone motion / vibration; tests use touch controls.
+      await p.getByRole('button', { name: '先用觸控' }).click({ timeout: 8_000 }).catch(() => {})
       const id = characterIds?.[i]
       if (id) {
         await p.getByTestId('join-character-search').fill(id)
