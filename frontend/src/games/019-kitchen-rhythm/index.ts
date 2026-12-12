@@ -67,7 +67,6 @@ class KitchenRhythm implements MiniGame {
 
   private animHold = new Map<string, number>()
   private laneFlash = [0, 0, 0]
-  private lastSent = new Map<string, number>()
   private feedbackSeq = 0
 
   constructor(private ctx: GameContext) {}
@@ -215,14 +214,6 @@ class KitchenRhythm implements MiniGame {
       feedback: { text, color, kind: grade, lane: Number(input.inputData?.lane), seq: ++this.feedbackSeq } }, [input.playerId])
   }
 
-  private pushScore(id: string) {
-    const t = this.songMs()
-    if (t - (this.lastSent.get(id) ?? -1e9) < 300) return
-    this.lastSent.set(id, t)
-    const p = this.logic.players.get(id)!
-    this.ctx.sendToPlayers({ score: `${p.score} 分・連擊 ${p.combo}` }, [id])
-  }
-
   update(dt: number, now: number) {
     this.now = now
     const safeDt = Math.min(0.05, Math.max(0, dt))
@@ -249,7 +240,7 @@ class KitchenRhythm implements MiniGame {
         this.ctx.end()
       }
     } else if (this.started) {
-      // 1. 掃描錯過音符並觸發 Miss 焦煙與受擊動畫
+      // 1. 掃描錯過音符並觸發 Miss 焦煙、受擊動畫與手機 MISS 提示（不起漣漪）
       const missedIds = this.logic.sweep(song, 180 / (this.ctx.timeScale ?? 1))
       for (const id of missedIds) {
         this.kitchen.triggerMiss(id)
@@ -258,7 +249,16 @@ class KitchenRhythm implements MiniGame {
           ch.setAnimation('hit', 1.1)
           this.animHold.set(id, 0.42)
         }
-        this.pushScore(id)
+        const p = this.logic.players.get(id)
+        if (p) {
+          this.ctx.sendToPlayers(
+            {
+              score: `${p.score} 分・連擊 ${p.combo}`,
+              feedback: { text: 'MISS', color: '#fda4af', kind: 'miss', seq: ++this.feedbackSeq },
+            },
+            [id],
+          )
+        }
       }
 
       // 3. 上菜收尾歡呼
