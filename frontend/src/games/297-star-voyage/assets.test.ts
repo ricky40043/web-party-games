@@ -19,3 +19,17 @@ describe('297 photographic panorama',()=>{
   expect(p.credit).toBe('ESO/S. Brunier');expect(p.license).toBe('CC-BY-4.0')
  })
 })
+
+describe('297 NASA asteroid',()=>{
+ it('contains the pinned detailed Bennu GLB with self-contained dependencies',()=>{
+  const p=JSON.parse(readFileSync(resolve(process.cwd(),'public/game-assets/voyage-297/bennu-provenance.json'),'utf8'))
+  const b=readFileSync(resolve(process.cwd(),'public/game-assets/voyage-297/bennu.glb'))
+  expect(b.length).toBe(329596);expect(b.readUInt32LE(0)).toBe(0x46546c67);expect(b.readUInt32LE(4)).toBe(2);expect(b.readUInt32LE(8)).toBe(b.length)
+  expect(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')).toBe(p.gitBlobSha)
+  expect(p.gitBlobSha).toBe('f79542a6d5b4b5b8e4301dcca7605c4005a8d2c6')
+  const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString('utf8'))
+  const tris=j.meshes.flatMap((m:{primitives:any[]})=>m.primitives).reduce((n:number,v:any)=>n+j.accessors[v.indices??v.attributes.POSITION].count/3,0)
+  expect(tris).toBe(18240)
+  for(const item of [...(j.images??[]),...(j.buffers??[])])expect(!item.uri||item.uri.startsWith('data:')).toBe(true)
+ })
+})

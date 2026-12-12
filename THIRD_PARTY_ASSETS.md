@@ -74,3 +74,6 @@ See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source
 ### #297 photographic galaxy
 
 [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) — ESO/S. Brunier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reused from the pinned [geoql/maplibre-gl-starfield example mirror](https://github.com/geoql/maplibre-gl-starfield/blob/8843e738a17b54c45427114d4bd87aaa4dba7f77/example/public/milkyway.jpg); mirror documents resizing. Runtime spherical projection and exposure adjustment; visible credit on both game views. No ESO endorsement implied. See `frontend/public/game-assets/voyage-297/provenance.json`.
+
+### #297 detailed asteroid
+NASA 3D Resources, [1999 RQ36 asteroid (Bennu)](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/3D%20Models/1999%20RQ36%20asteroid). Original GLB, public-domain NASA resource subject to [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media). Runtime scale/neutral stone material only; no endorsement implied. See `frontend/public/game-assets/voyage-297/bennu-provenance.json`.

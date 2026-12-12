@@ -91,7 +91,7 @@ onBeforeUnmount(()=>{alive=false;cancelAnimationFrame(raf);window.removeEventLis
    <button :disabled="!enabled" data-testid="voyage-right" @pointerdown.prevent="shift(45)">↻ 右轉</button>
   </div>
   <div class="controls utility"><button v-if="manual&&canMotion" @click="activate">啟用手機旋轉</button><button v-if="!manual" @click="useManual">觸控替代</button><button @click="reset">校正正前方</button><small role="status">{{sensor?'體感已連線':status||'輕轉手機'}}</small></div>
-  <a class="photo-credit" href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener noreferrer">星空照片：ESO/S. Brunier · CC BY 4.0</a>
+  <a class="photo-credit" href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener noreferrer">星空：ESO/S. Brunier · CC BY 4.0</a><a class="photo-credit" href="https://github.com/nasa/NASA-3D-Resources" target="_blank" rel="noopener noreferrer">小行星模型：NASA</a>
  </div>
 </template>
 <style scoped>

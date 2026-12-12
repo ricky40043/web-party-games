@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import {StaticPropLibrary} from '@/sdk/three/static-props'
+import {StaticPropLibrary,fitStaticProp} from '@/sdk/three/static-props'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {geometry,palette,labels,type SpaceFrame} from './visual'
 import {wrap,stats} from './logic'
 
@@ -8,7 +9,7 @@ const rad=Math.PI/180
 const limit=(n:number)=>Math.max(0,Math.min(1,n))
 /** One WebGL context, one scene, shared GLTF templates, scissored player cameras.
  * Physical objects are loaded from the existing registry, never generated.
- * Uses pinned, locally vendored Kenney assets; no generated physical geometry.
+ * Uses pinned local NASA asteroid and Kenney assets; no generated physical geometry.
  */
 export class VoyageHost3D {
  readonly canvas=document.createElement('canvas')
@@ -17,6 +18,7 @@ export class VoyageHost3D {
  private camera=new THREE.PerspectiveCamera(58,1,.12,200)
  private assets=new StaticPropLibrary()
  private rocks:THREE.Group[]=[]
+ private bennuTemplate:THREE.Group|null=null
  private crystals:THREE.Group[]=[]
  private sceneryRocks:THREE.Group[]=[]
  private streaks:THREE.LineSegments<THREE.BufferGeometry,THREE.LineBasicMaterial>
@@ -35,7 +37,7 @@ export class VoyageHost3D {
   this.canvas.style.pointerEvents='none'
   this.canvas.dataset.assetStatus='loading'
   this.canvas.dataset.cameraMode='first-person-nose'
-  this.canvas.dataset.voyageArt='flight-v2'
+  this.canvas.dataset.voyageArt='flight-v3-bennu'
   this.canvas.dataset.photoCredit='ESO/S. Brunier'
   stage.append(this.canvas)
   this.scene.background=new THREE.Color(0x070e22)
@@ -54,12 +56,36 @@ export class VoyageHost3D {
    this.canvas.dataset.renderEngine='webgl'
   }catch{this.canvas.dataset.renderEngine='unavailable'}
  }
+ private disposeBennu(root:THREE.Object3D){
+  const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>()
+  root.traverse(o=>{if(o instanceof THREE.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)}})
+  geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())
+ }
+ private async loadBennu(count:number){
+  try{
+   const gltf=await new GLTFLoader().loadAsync('/game-assets/voyage-297/bennu.glb')
+   if(this.closed){this.disposeBennu(gltf.scene);throw new Error('voyage disposed')}
+   this.bennuTemplate=gltf.scene
+   gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){
+    if(!o.geometry.getAttribute('normal'))o.geometry.computeVertexNormals()
+    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.color.set(0x77716d);m.metalness=0;m.roughness=.94;m.needsUpdate=true}
+   }})
+   const batch=new THREE.Group()
+   for(let i=0;i<count;i++)batch.add(fitStaticProp(gltf.scene.clone(true),1))
+   this.canvas.dataset.asteroidModel='nasa-bennu'
+   return batch
+  }catch(error){
+   if(this.closed)throw error
+   this.canvas.dataset.asteroidModel='kenney-fallback'
+   return this.assets.place(VOYAGE_MODEL_IDS[0],Array.from({length:count},()=>({x:0,y:0,z:0,height:1})))
+  }
+ }
  async load(){
   if(!this.renderer){this.canvas.dataset.assetStatus='webgl-unavailable';return}
   const positions=Array.from({length:12},()=>({x:0,y:0,z:0,height:1}))
   const scenery=Array.from({length:this.phone?5:9},()=>({x:0,y:0,z:0,height:1}))
   const results=await Promise.allSettled([
-   this.assets.place(VOYAGE_MODEL_IDS[0],positions),
+   this.loadBennu(positions.length),
    this.assets.place(VOYAGE_MODEL_IDS[1],[{x:0,y:0,z:0,height:1}]),
    this.assets.place(VOYAGE_MODEL_IDS[2],positions),
    new THREE.TextureLoader().loadAsync('/game-assets/voyage-297/milkyway.jpg').then(tex=>{
@@ -100,7 +126,7 @@ export class VoyageHost3D {
   if(results[4].status==='fulfilled')pool(results[4].value,this.sceneryRocks)
   this.ready=results.every(r=>r.status==='fulfilled')
   this.canvas.dataset.sceneryRocks=String(this.sceneryRocks.length)
-  this.canvas.dataset.assetIds=VOYAGE_MODEL_IDS.filter((_,i)=>results[i].status==='fulfilled').join(',')+(this.sky?',eso.milkyway':this.oldSky?',rhythm.sky':'')
+  this.canvas.dataset.assetIds=VOYAGE_MODEL_IDS.filter((_,i)=>results[i].status==='fulfilled').join(',')+(this.sky?',eso.milkyway':this.oldSky?',rhythm.sky':'')+(this.canvas.dataset.asteroidModel==='nasa-bennu'?',nasa.bennu':'')
   this.canvas.dataset.assetStatus=this.ready?'loaded':'failed'
  }
  begin(w:number,h:number){
@@ -133,8 +159,8 @@ export class VoyageHost3D {
   }
   placePool(this.rocks,active.filter(n=>n.kind==='tap'||n.kind==='avoid'))
   placePool(this.crystals,active.filter(n=>n.kind!=='tap'&&n.kind!=='avoid'))
-  // Decorative fly-by objects stay outside the judgement ring. They share the same
-  // licensed meteor GLB as the targets but are never chart notes or collision objects.
+  // Distant fly-by objects retain the lightweight Kenney LOD. Only active targets
+  // use the NASA shape; decorative objects never affect scoring.
   this.sceneryRocks.forEach((rock,i)=>{
    const phase=((i*.173+f.song*.00010)%1+1)%1,z=8+(1-phase)*100
    const angle=(i*2.399963-f.roll*rad)
@@ -173,6 +199,7 @@ export class VoyageHost3D {
   if(this.closed)return;this.closed=true
   for(const r of [...this.rocks,...this.crystals,...this.sceneryRocks])r.removeFromParent()
   this.ship?.removeFromParent();this.sky?.dispose();this.oldSky?.dispose();this.streaks.geometry.dispose();this.streaks.material.dispose()
+  if(this.bennuTemplate){this.disposeBennu(this.bennuTemplate);this.bennuTemplate=null}
   this.assets.dispose();this.scene.clear()
   this.renderer?.dispose();this.renderer?.forceContextLoss();this.canvas.remove()
  }

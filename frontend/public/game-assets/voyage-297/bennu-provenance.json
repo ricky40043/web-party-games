@@ -1,0 +1,13 @@
+{
+  "file": "bennu.glb",
+  "bytes": 329596,
+  "gitBlobSha": "f79542a6d5b4b5b8e4301dcca7605c4005a8d2c6",
+  "triangles": 18240,
+  "credit": "NASA 3D Resources",
+  "sourceRepo": "nasa/NASA-3D-Resources",
+  "sourceRef": "11ebb4ee043715aefbba6aeec8a61746fad67fa7",
+  "sourcePath": "3D Models/1999 RQ36 asteroid/1999 RQ36 asteroid.glb",
+  "license": "NASA 3D Resources public-domain asset; NASA media usage guidelines apply",
+  "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media",
+  "changes": "Original GLB unchanged. Runtime normalization and neutral rock material; active targets only. No NASA endorsement."
+}

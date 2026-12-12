@@ -23,3 +23,6 @@
 
 ## Flight v2（美術修正候選）
 保留原本真實銀河與授權 GLB。依 racer 實際尺寸將船體移至近裁切面前方，改為可見前甲板、冷色材質與輕微側傾；放大節奏隕石和外圈飛掠，加入漸層速度線、雙束命中光效、衝擊擴散和撞擊邊緣警示。取消照片的 PMREM 環境反射以降低雙 WebGL context 開銷，保留真實背景及方向光。手機縮短輔助控制列；判分、音樂與共用 SDK 不改。E2E 截圖在判分測試前取得，明確拒絕結果遮罩。仍使用既有低面數 Kenney 模型，不宣稱高精度駕駛艙或完成實機美術驗收。
+
+## Flight v3 — NASA Bennu detail (partial art replacement)
+Active rhythm rocks load NASA's original 1999 RQ36 (Bennu) GLB (329596 bytes, 18240 triangles), with neutral stone material and normalized scale. Far scenery keeps Kenney's light GLB, and asset failures fall back to it. Scoring, timing and eight-player shared context unchanged. The spacecraft is still the existing racer; a high-detail replacement has not yet been acquired. Source and hash in bennu-provenance.json. No NASA endorsement implied. Browser screenshots and performance require acceptance.
