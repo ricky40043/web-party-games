@@ -7,7 +7,8 @@ import { STATIC_PROPS, fitStaticProp } from './static-props'
 
 describe('static art asset pilot', () => {
   it('ships every declared original GLB with matching Git blob hash and embedded dependencies', () => {
-    expect(STATIC_PROPS.size).toBe(10)
+    expect(STATIC_PROPS.size).toBeGreaterThanOrEqual(21)
+    for (const id of ['washer','dryer','cabinet','sink','lamp','rug','plant','bench','ship','meteor','crystal']) expect(STATIC_PROPS.has('rhythm.'+id)).toBe(true)
     for (const entry of STATIC_PROPS.values()) {
       const data = readFileSync(resolve(process.cwd(), 'public', entry.url.slice(1)))
       expect(data.length).toBe(entry.bytes)
