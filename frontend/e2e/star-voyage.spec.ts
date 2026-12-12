@@ -63,9 +63,11 @@ test('laundry eight-player stage and unobstructed phone ring load imported asset
  await expect(host).toHaveAttribute('data-asset-ids',/laundry\.hero-washer/)
  await expect(host).toHaveAttribute('data-asset-ids',/laundry\.photo/)
  await expect.poll(async()=>Number(await host.getAttribute('data-art-meshes'))).toBeGreaterThan(11)
- await expect(host).toHaveAttribute('data-stage-art','laundry-photo-glb-v4')
+ await expect(host).toHaveAttribute('data-stage-art','laundry-photo-glb-v5')
  await expect(host).toHaveAttribute('data-asset-ids',/material\.marble\.01/)
  await expect(host).toHaveAttribute('data-asset-ids',/hdri\.studio\.01/)
+ await expect(host).toHaveAttribute('data-reflection','imported-hdri')
+ await expect(host).toHaveAttribute('data-visible-actors','8',{timeout:20000})
  const a=await ring.boundingBox(),b=await shake.boundingBox()
  // In a short wide practice panel the controls sit beside the ring, not over it.
  expect(a!.y+a!.height<=b!.y+1||a!.x+a!.width<=b!.x+1).toBe(true)

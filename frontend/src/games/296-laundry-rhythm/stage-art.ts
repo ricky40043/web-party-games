@@ -37,14 +37,24 @@ export class LaundryStageArt{
     if(this.closed){disposeObject(room);return}
     room.name='laundry-room'
     // Original room is x=[0,12], z=[-7,0], y floor=.1. Open its front for the stage camera.
-    room.scale.setScalar(1.9);room.position.set(-11.4,-.035,5.3)
+    room.scale.setScalar(1.9);room.position.set(-11.4,0,5.3)
     room.traverse(o=>{
      if(!(o instanceof THREE.Mesh))return
      const name=normalize(o.name)
-     if(name.includes('shopfront frames')||name.includes('walls and shopfront - door glass')||name.includes('bench seats')||name.includes('tv, black')||name.includes('table and counter tops')||name.includes('panels and frames, grey')&&name.includes('folding tables'))o.visible=false
-     // Keep the imported perimeter and dryer bank, clear the middle bank for the performance area.
+     const materials=Array.isArray(o.material)?o.material:[o.material]
+     const names=materials.map(m=>normalize(m.name))
+     // GLTFLoader sanitizes punctuation. Match exact imported materials as well as node names.
+     if(name.startsWith('floor ')||names.includes('floor, tiles')||name.includes('shopfront frames')||name.includes('walls and shopfront - door glass')||names.includes('bench seats, orange')||names.includes('tv, black')||names.includes('table and counter tops, light laminate')||name.includes('folding tables')&&names.includes('panels and frames, grey'))o.visible=false
      if(name.includes('washers back to back'))o.visible=false
-     if(o.material instanceof THREE.MeshStandardMaterial&&name.includes('door glass')){o.material.roughness=.22;o.material.opacity=.78;o.material.transparent=true;o.material.depthWrite=false}
+     for(const m of materials){
+      if(!(m instanceof THREE.MeshStandardMaterial))continue
+      const materialName=normalize(m.name)
+      if(materialName.includes('door glass')){m.color.set(0x324552);m.roughness=.19;m.metalness=.25;m.opacity=.9;m.transparent=true;m.depthWrite=false}
+      else if(materialName.includes('stainless steel')){m.color.set(0xb6b9ba);m.metalness=.94;m.roughness=.27}
+      else if(materialName.includes('chrome')){m.metalness=1;m.roughness=.17}
+      else if(materialName.includes('walls, painted'))m.color.set(0xbdb6a9)
+      else if(materialName.includes('indicator')){m.emissive.set(0x45dbb0);m.emissiveIntensity=.65}
+     }
     })
     meshShadows(room)
     this.root.add(room);this.loadedIds.push(LAUNDRY_ART_IDS[0])
@@ -52,7 +62,7 @@ export class LaundryStageArt{
    loader.loadAsync(LAUNDRY_ART_URL+'front-load-washing-machine.glb').then(({scene})=>{
     if(this.closed){disposeObject(scene);return}
     const hero=fitStaticProp(scene,3.4)
-    hero.name='laundry-hero-washer';hero.position.set(0,0,.55)
+    hero.name='laundry-hero-washer';hero.position.set(0,0,.35)
     meshShadows(hero);this.root.add(hero);this.loadedIds.push(LAUNDRY_ART_IDS[1])
    }),
    new THREE.TextureLoader().loadAsync(LAUNDRY_ART_URL+'296-laundry-background.jpg').then(tex=>{
@@ -62,10 +72,10 @@ export class LaundryStageArt{
     // Real 3D props and characters occlude it normally; never screen-overlay the playfield.
     // A narrow inset at the height of the actual back wall, not a giant backdrop.
     // Keep the entire photograph aspect ratio; its edges are bounded by the real wood panel.
-    const width=3.55,height=width*800/1473
+    const width=5.1,height=width*800/1473
     const material=new THREE.MeshStandardMaterial({map:tex,color:0xddd1c7,roughness:.94,metalness:0,emissive:0x332922,emissiveIntensity:.13})
     const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material)
-    backdrop.name='laundry-photographic-depth';backdrop.position.set(-5.8,4.83,-7.52)
+    backdrop.name='laundry-photographic-depth';backdrop.position.set(-7.4,4.56,-7.48)
     this.root.add(backdrop);this.loadedIds.push(LAUNDRY_ART_IDS[2])
    })
   ])
@@ -79,12 +89,13 @@ export class LaundryStageArt{
   // Assign the real studio HDRI to reflective imported surfaces; the shared quality manager may reset scene.environment.
   this.root.traverse(o=>{
    if(!(o instanceof THREE.Mesh))return
-   const hero=o.parent?.parent?.name==='laundry-hero-washer'||o.parent?.name==='laundry-hero-washer'||o.name==='Mesh'
+   let ancestor:THREE.Object3D|null=o;let hero=false
+   while(ancestor){if(ancestor.name==='laundry-hero-washer'){hero=true;break}ancestor=ancestor.parent}
    for(const m of Array.isArray(o.material)?o.material:[o.material]){
     if(!(m instanceof THREE.MeshStandardMaterial))continue
     if(hero||/chrome|stainless|door glass/i.test(m.name)){
-     m.envMap=texture;m.envMapIntensity=hero?1.35:1.1
-     if(hero)m.roughness=.62
+     m.envMap=texture;m.envMapIntensity=hero?1.75:1.4
+     if(hero){m.color.set(0xc5c9cb);m.metalness=.88;m.roughness=.46}
      m.needsUpdate=true
     }
    }
