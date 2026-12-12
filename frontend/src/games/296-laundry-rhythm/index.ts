@@ -21,6 +21,7 @@ class LaundryRhythm implements MiniGame {
  private chart!:LaundryRound
  private particles!:three.ParticleSystem
  private drumLight?:THREE.PointLight
+ private floorEnvironment?:THREE.Texture
  private contactTexture?:THREE.CanvasTexture
  private contactShadows=new Map<string,THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>>()
  private now=0
@@ -73,11 +74,11 @@ class LaundryRhythm implements MiniGame {
  }
  async loadAssets(){
   const jobs=await Promise.allSettled([
-   this.stageArt.load().then(()=>this.assets.applyHdri(this.engine.scene,'hdri.studio.01')).then(tex=>{if(!tex&&!this.closed)throw Error('laundry HDRI unavailable');if(tex&&!this.closed){this.stageArt.setReflection(tex);for(const o of this.surfaces.children){if(o instanceof THREE.Mesh&&o.material instanceof THREE.MeshStandardMaterial&&o.name==='laundry-floor'){o.material.envMap=tex;o.material.envMapIntensity=.65;o.material.needsUpdate=true}}this.engine.canvas.dataset.reflection='imported-hdri'}}),
+   this.stageArt.load().then(()=>this.assets.applyHdri(this.engine.scene,'hdri.studio.01')).then(tex=>{if(!tex&&!this.closed)throw Error('laundry HDRI unavailable');if(tex&&!this.closed){this.stageArt.setReflection(tex);this.floorEnvironment=tex;for(const o of this.surfaces.children){if(o instanceof THREE.Mesh&&o.material instanceof THREE.MeshStandardMaterial&&o.name==='laundry-floor'){o.material.envMap=tex;o.material.envMapIntensity=.65;o.material.needsUpdate=true}}this.engine.canvas.dataset.reflection='imported-hdri'}}),
    // Use the licensed textured floor over the imported slab; stage-art hides only its old floor surface.
    this.assets.loadPbrMaterial('material.marble.01',{repeat:[6,4],color:0xb4bbb9,metalness:.24,roughness:.4}).then(material=>{
     if(this.closed)return
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,24),material);floor.name='laundry-floor';floor.rotation.x=-Math.PI/2;floor.position.set(0,-.008,2);material.roughnessMap=null;material.roughness=.4;floor.receiveShadow=true;this.surfaces.add(floor)
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,24),material);floor.name='laundry-floor';floor.rotation.x=-Math.PI/2;floor.position.set(0,-.008,2);material.roughnessMap=null;material.roughness=.4;if(this.floorEnvironment){material.envMap=this.floorEnvironment;material.envMapIntensity=.65;material.needsUpdate=true}floor.receiveShadow=true;this.surfaces.add(floor)
    }),
    this.assets.loadPbrMaterial('material.planks.01',{repeat:[8,2],color:0xb59a7f,roughness:.68}).then(material=>{
     if(this.closed)return

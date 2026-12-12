@@ -29,7 +29,7 @@ jobs:
         run: |
           npm ci
           npm run type-check
-          npx vitest run src/games/296-laundry-rhythm/logic.test.ts src/games/296-laundry-rhythm/assets.test.ts
+          npx vitest run src/games/296-laundry-rhythm/logic.test.ts src/games/296-laundry-rhythm/assets.test.ts src/games/296-laundry-rhythm/stage-layout.test.ts
           npm run build
       - name: Start Go backend with frontend
         run: |
