@@ -60,3 +60,12 @@
 
 ## #296 / #297 Rhythm visual overhaul
 Kenney CC0 1.0: [Furniture Kit](https://kenney.nl/assets/furniture-kit), [Space Kit](https://kenney.nl/assets/space-kit), [Skyboxes](https://kenney.nl/assets/skyboxes), [Fish Pack](https://kenney.nl/assets/fish-pack), [Character Pack](https://kenney.nl/assets/character-pack). Source mirror pinned to `shorepine/kenney@3694c6879e487c108f55677be7dd2ca75b07cc3b`. Original unmodified files, Git blob hashes and sizes are in `frontend/public/game-assets/rhythm-kenney/provenance.json`. PNG clothes and bubbles are sprites, not 3D garments. CC0 permits commercial use and redistribution.
+
+
+### #296 Laundry stage — imported assets
+
+- Innerscene, [Self-service laundromat 12 × 7 m, complete](https://www.innerscene.com/tools/library/3d-parts/self-service-laundromat-12-x-7-m-complete-c13b3f7e) — [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Original GLB.
+- Mint, [Front-load washing machine](https://mint.gg/free-3d-models/front-load-washing-machine) — [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Original GLB.
+- Nesnad, [Inside of coin laundry laundromat in Tokyo area - panorama - Aug 12 2020](https://commons.wikimedia.org/wiki/File:Inside_of_coin_laundry_laundromat_in_Tokyo_area_-_panorama_-_Aug_12_2020.jpeg) — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: cropped, downsampled, privacy/brand text blurred, defocused, reduced saturation and JPEG compressed. No endorsement implied. Original photo not distributed.
+
+See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source sizes and modification notes.

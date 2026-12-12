@@ -1,11 +1,7 @@
-# #296 stage rebuild — candidate, not final art approval
+# #296 art rebuild
 
-Only #296 visual scene and controller styling. Reuses existing Kenney GLBs, ambientCG marble/tile/wood PBR and Poly Haven studio HDRI. No new handmade prop meshes. Architectural planes use existing textures. Existing rhythm judgment and networking unchanged.
+This version actually includes the two original GLBs and the privacy-reviewed photo derivative in public/game-assets/laundry-296. Source SHA-256 and licenses verified against Drive manifest; no Drive permissions changed. A processed JPEG copy was placed in the same Drive folder as an intermediate transfer, not the original. The complete room is scaled and opened at the front, the middle washer bank moved rearward, the high-detail hero washer is placed centrally, and the photo is depth-tested behind real props. Existing PBR foreground floor and studio HDRI are reused. Characters face the audience and are spaced to leave the hero visible. No changes to judgment, chart, protocol, game duration, or #297.
 
-## Remaining asset gate
-A full photographic laundromat backdrop and higher-detail washer are not yet imported: external binary download is unavailable in the current editor. Do not claim this matches the concept art. Candidate sources (verify downloaded bytes and license before integration):
-- https://www.innerscene.com/tools/library/3d-parts/self-service-laundromat-12-x-7-m-complete-c13b3f7e (CC0, complete GLB)
-- https://mint.gg/free-3d-models/front-load-washing-machine (CC0, 1.1 MB GLB)
-- https://commons.wikimedia.org/wiki/File:Inside_of_coin_laundry_laundromat_in_Tokyo_area_-_panorama_-_Aug_12_2020.jpeg (CC BY 4.0, Nesnad; attribution required)
+## Acceptance
 
-Existing star-voyage isolated acceptance captures 296-host.png and 296-phone.png. Visual review and real phone performance remain separate gates.
+Original file hashes and derivative are checked by the dedicated asset test. Existing practice test captures eight-player stage and controller. Additional network test runs real host and independent phone contexts via Go backend. Results require actual CI completion; no claim of physical iPhone validation or concept-art parity.
