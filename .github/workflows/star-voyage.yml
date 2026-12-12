@@ -1,0 +1,38 @@
+name: Star voyage isolated acceptance
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/games/297-star-voyage/**'
+      - 'frontend/src/controllers/ControllerPanel.vue'
+      - 'frontend/src/sdk/rhythm-*.ts'
+      - 'frontend/src/gameMedia.json'
+      - 'frontend/e2e/star-voyage.spec.ts'
+      - 'frontend/playwright.star-voyage.config.ts'
+      - '.github/workflows/star-voyage.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run type-check
+      - run: npx vitest run src/games/297-star-voyage/logic.test.ts src/games/296-laundry-rhythm/logic.test.ts src/media.test.ts src/catalog.test.ts src/sdk/rhythm-timeline.test.ts
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.star-voyage.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: star-voyage-screenshots
+          path: frontend/test-results/star-voyage/
+          if-no-files-found: warn

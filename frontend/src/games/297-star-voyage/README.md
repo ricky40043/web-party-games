@@ -1,0 +1,16 @@
+# 297 星際節奏航行
+
+原創太空航行改編；不是 Rotaeno 的素材、曲目或譜面移植。
+
+參考（可讀資料）：
+- https://www.rotaeno.com/en/post/dev-talk-4-our-level-design-procedure — 官方說明旋轉與 Catch 譜面導引。
+- https://wikiwiki.jp/rotaeno/ルール — TAP、SLIDE/小 SLIDE、CATCH、FLICK、雙方向 ROTATE、特殊避障音符及判定。
+- https://wikiwiki.jp/rotaeno/Tutorial — 進階教學的混合音符。
+- https://www.youtube.com/watch?v=iEd1Mb8RzkA — 手持遊玩影片參考入口；工具只能開啟公開頁面，未實際逐幀觀看。
+
+玩法：外圈音符由遠方飛近，TAP 點擊、SLIDE 手指停留、Mini SLIDE 更小容差、FLICK 任意快速掃過、CATCH 旋入兩側接收區、ROTATE 指定方向快速轉動、AVOID 大隕石避開接收區；難度 IV 有Tap／Slide／Mini Slide／Flick 與 Catch 混合判定、雙押、半拍。原創曲庫實測拍點程式化生成，四級難度；分數最高 1,000,000，護盾另計。不是原版精確計分、譜面或故事的完整複製。
+
+本地判分不等待網路；Go GAME_INPUT 只轉發合併判定和低頻轉向顯示。主機去重音符 ID、重新加權計分，非防作弊證明。兩端共享 Canvas 2D 透視飛行渲染器，非真實 WebGL 3D；主畫面 1–8 個玩家視角。體感以重力平面角及旋轉速率備援，Safari 權限、方向符號、實機同步與多人效能需驗收。未取得實際商業模型或錄影封面。
+
+## 主持端真實資產改版
+主持端改用一個 Three.js WebGLRenderer、分割 viewport，真實 boulder glTF 與兩個既有太空艙 glTF；HUD 仍以 Canvas 繪製，手機判分與原先手機畫面不變。既有庫沒有太空船、星空 HDRI、能量晶體模型，所以暫不畫替代實體；HUD 明示待補，不可當作正式美術完成。#296 亦移除自製洗衣機、衣物方塊與泡泡球；使用已登錄 tiles PBR 材質和既有 GLB 角色，等待真實洗衣機、衣物、泡泡模型。沒有引入外部素材，也沒有將太空艙冒充飛船。兩款仍是 beta。
