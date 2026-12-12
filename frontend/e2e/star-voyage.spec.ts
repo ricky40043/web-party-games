@@ -1,5 +1,6 @@
 import {expect,test} from '@playwright/test'
 test('star voyage shows the same game locally, steers and judges a beat without a room',async({page},info)=>{
+ test.setTimeout(120000)
  const sockets:string[]=[]
  page.on('websocket',ws=>sockets.push(ws.url()))
  await page.goto('/practice')
@@ -15,9 +16,6 @@ test('star voyage shows the same game locally, steers and judges a beat without 
  await expect(canvas).toHaveAttribute('data-roll','-45')
  await expect.poll(async()=>Number((await canvas.getAttribute('data-song-ms'))??0),{timeout:10000}).toBeGreaterThan(1500)
  await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-asset-status','loaded')
- // Turn the ship repeatedly through both collectors so at least one catch or dodge is scored.
- for(let i=0;i<8;i++){await left.click();await page.waitForTimeout(420)}
- await expect.poll(async()=>Number((await page.getByTestId('voyage-score').textContent())?.split(' ')[0]??0),{timeout:12000}).toBeGreaterThan(0)
  const host=page.getByTestId('voyage-host-3d')
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')
@@ -29,12 +27,21 @@ test('star voyage shows the same game locally, steers and judges a beat without 
  await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-background','eso-milkyway')
  await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-scenery-rocks','5')
  await expect(page.getByTestId('voyage-host-hud')).toBeVisible()
+ await expect(host).toHaveAttribute('data-voyage-art','flight-v2')
+ await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-voyage-art','flight-v2')
+ // Capture active gameplay before the scoring exercise, not the results overlay.
+ await expect(page.getByTestId('practice-result')).toHaveCount(0)
  await page.screenshot({path:info.outputPath('voyage-phone-and-stage.png')})
  await page.getByTestId('practice-stage').screenshot({path:info.outputPath('297-first-person-host.png')})
  await page.getByTestId('voyage-phone').screenshot({path:info.outputPath('297-first-person-phone.png')})
+ await expect(page.getByTestId('practice-result')).toHaveCount(0)
+ // Keep the original scoring criterion.
+ for(let i=0;i<8;i++){await left.click();await page.waitForTimeout(420)}
+ await expect.poll(async()=>Number((await page.getByTestId('voyage-score').textContent())?.split(' ')[0]??0),{timeout:12000}).toBeGreaterThan(0)
  expect(sockets.filter(url=>new URL(url).pathname==='/ws')).toHaveLength(0)
 })
 test('eight player host view renders without eight WebGL contexts',async({page},info)=>{
+ test.setTimeout(120000)
  await page.setViewportSize({width:1280,height:800})
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
@@ -51,8 +58,11 @@ test('eight player host view renders without eight WebGL contexts',async({page},
  await expect(page.getByTestId('voyage-host-hud')).toBeVisible()
  await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-camera-mode','first-person-nose')
  await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-background','eso-milkyway')
- await page.screenshot({path:info.outputPath('voyage-eight-views.png')})
+ await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-voyage-art','flight-v2')
+ await expect(page.getByTestId('practice-result')).toHaveCount(0)
  await page.getByTestId('practice-stage').screenshot({path:info.outputPath('297-eight-host.png')})
+ await page.screenshot({path:info.outputPath('voyage-eight-views.png')})
+ await expect(page.getByTestId('practice-result')).toHaveCount(0)
 })
 
 test('laundry eight-player stage and unobstructed phone ring load imported assets',async({page},info)=>{

@@ -21,6 +21,7 @@ export class VoyageHost3D {
  private sceneryRocks:THREE.Group[]=[]
  private streaks:THREE.LineSegments<THREE.BufferGeometry,THREE.LineBasicMaterial>
  private readonly streakPositions=new Float32Array(48*6)
+ private readonly streakColors=new Float32Array(48*6)
  private ship:THREE.Group|null=null
  private sky:THREE.Texture|null=null
  private oldSky:THREE.Texture|null=null
@@ -34,16 +35,18 @@ export class VoyageHost3D {
   this.canvas.style.pointerEvents='none'
   this.canvas.dataset.assetStatus='loading'
   this.canvas.dataset.cameraMode='first-person-nose'
+  this.canvas.dataset.voyageArt='flight-v2'
   this.canvas.dataset.photoCredit='ESO/S. Brunier'
   stage.append(this.canvas)
   this.scene.background=new THREE.Color(0x070e22)
   this.camera.position.set(0,0,0);this.camera.lookAt(0,0,-1)
-  this.scene.add(new THREE.HemisphereLight(0xc1e2ff,0x182039,1.5))
+  this.scene.add(new THREE.HemisphereLight(0xd1e7ff,0x283647,1.65))
   const key=new THREE.DirectionalLight(0xffe6c9,3);key.position.set(-3,5,2);this.scene.add(key)
-  const rim=new THREE.DirectionalLight(0x72c7ff,2);rim.position.set(4,-1,-5);this.scene.add(rim)
+  const rim=new THREE.DirectionalLight(0x72c7ff,2.4);rim.position.set(4,1,-5);this.scene.add(rim)
+  const fill=new THREE.DirectionalLight(0x9abfff,1.0);fill.position.set(0,2,3);this.scene.add(fill)
   this.scene.add(this.assets.root)
-  const streakGeometry=new THREE.BufferGeometry();streakGeometry.setAttribute('position',new THREE.BufferAttribute(this.streakPositions,3).setUsage(THREE.DynamicDrawUsage))
-  this.streaks=new THREE.LineSegments(streakGeometry,new THREE.LineBasicMaterial({color:0x84c9ff,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));this.streaks.frustumCulled=false;this.scene.add(this.streaks)
+  const streakGeometry=new THREE.BufferGeometry();streakGeometry.setAttribute('position',new THREE.BufferAttribute(this.streakPositions,3).setUsage(THREE.DynamicDrawUsage));streakGeometry.setAttribute('color',new THREE.BufferAttribute(this.streakColors,3).setUsage(THREE.DynamicDrawUsage))
+  this.streaks=new THREE.LineSegments(streakGeometry,new THREE.LineBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.62,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));this.streaks.frustumCulled=false;this.scene.add(this.streaks)
   try{
    this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:true,powerPreference:'high-performance'})
    this.renderer.setPixelRatio(1);this.renderer.outputColorSpace=THREE.SRGBColorSpace
@@ -62,7 +65,9 @@ export class VoyageHost3D {
    new THREE.TextureLoader().loadAsync('/game-assets/voyage-297/milkyway.jpg').then(tex=>{
     if(this.closed){tex.dispose();return}
     tex.colorSpace=THREE.SRGBColorSpace;tex.mapping=THREE.EquirectangularReflectionMapping
-    this.sky=tex;this.scene.background=tex;this.scene.environment=tex;this.scene.backgroundIntensity=1.15;this.scene.environmentIntensity=.7
+    this.sky=tex;this.scene.background=tex;this.scene.backgroundIntensity=.85
+    // The photograph is a distant panorama, not a per-context HDR reflection probe.
+    // Direct lighting avoids an expensive PMREM bake on mobile and software WebGL.
     this.canvas.dataset.background='eso-milkyway'
    }).catch(async error=>{
     if(this.closed)return
@@ -82,9 +87,13 @@ export class VoyageHost3D {
   if(results[1].status==='fulfilled'){
    this.ship=new THREE.Group()
    const obj=results[1].value.children[0];obj.position.y=0
-   // Actual racer GLB points toward -Z. Camera sits above/behind the forward nose;
-   // the rear of the model extends behind the near plane, never a chase-camera miniature.
-   obj.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.metalness=.64;m.roughness=.36;m.envMapIntensity=.85;m.needsUpdate=true}})
+   // Preserve the real racer mesh. Its normalized dimensions are approximately
+   // 1.6 x 1 x 2.7; position the viewer above its forward deck rather than through it.
+   obj.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){
+    m.metalness=.22;m.roughness=.48
+    if(m.name==='metalRed')m.color.set(0x467f9c)
+    m.needsUpdate=true
+   }})
    this.ship.add(obj);this.scene.add(this.ship)
   }
   if(results[2].status==='fulfilled')pool(results[2].value,this.crystals)
@@ -96,7 +105,7 @@ export class VoyageHost3D {
  }
  begin(w:number,h:number){
   const renderer=this.renderer;if(!renderer)return
-  const width=Math.max(1,Math.min(this.phone?640:1600,this.stage.clientWidth||960))
+  const width=Math.max(1,Math.min(this.phone?480:1280,this.stage.clientWidth||960))
   const height=Math.max(1,Math.round(width*h/w))
   if(width!==this.width||height!==this.height){this.width=width;this.height=height;renderer.setSize(width,height,false)}
   renderer.setScissorTest(false);renderer.setViewport(0,0,width,height);renderer.setClearColor(0x030713,1);renderer.clear()
@@ -117,7 +126,7 @@ export class VoyageHost3D {
     const p=limit(1-(n.t-f.song)/1500),angle=wrap(n.angle-f.roll)*rad,z=5+(1-p)*65
     const px=cx+r*p*p*Math.cos(angle),py=cy+r*p*p*Math.sin(angle)
     object.position.copy(project(px,py,z))
-    const size=r*(n.kind==='avoid'?.48:n.kind==='tap'?.23:.14)*(.28+.72*p)
+    const size=r*(n.kind==='avoid'?.58:n.kind==='tap'?.28:.17)*(.37+.63*p)
     object.scale.setScalar(size/h*2*z*tan)
     object.rotation.set(f.song*.001+n.id,n.id*.7+f.song*.0008,n.id*.43)
    })
@@ -129,25 +138,31 @@ export class VoyageHost3D {
   this.sceneryRocks.forEach((rock,i)=>{
    const phase=((i*.173+f.song*.00010)%1+1)%1,z=8+(1-phase)*100
    const angle=(i*2.399963-f.roll*rad)
-   const distance=r*(1.16+phase*.82)
+   const distance=r*(1.22+phase*.90)
    rock.position.copy(project(cx+distance*Math.cos(angle),cy+distance*Math.sin(angle),z))
-   rock.scale.setScalar((.34+phase*.65)*r/h*2*z*tan*.34)
+   rock.scale.setScalar((.35+phase*.65)*r/h*2*z*tan*.48)
    rock.rotation.set(i+f.song*.00014,i*.7+f.song*.0002,i*.4);rock.visible=true
   })
   // Speed streaks are additive VFX, not fake physical props. All share one draw call.
   for(let i=0;i<48;i++){
-   const phase=((i*.61803398875+f.song*.00020)%1+1)%1,angle=i*2.399963-f.roll*rad
-   const d=r*(.72+phase*1.45),tail=Math.max(r*.68,d-r*(.035+.18*phase))
+   const phase=((i*.61803398875+f.song*.00028)%1+1)%1,angle=i*2.399963-f.roll*rad
+   const d=r*(.78+phase*1.65),tail=Math.max(r*.72,d-r*(.035+.38*phase*phase))
    const z=16+(1-phase)*60
    const p=project(cx+d*Math.cos(angle),cy+d*Math.sin(angle),z)
    const q=project(cx+tail*Math.cos(angle),cy+tail*Math.sin(angle),z+2)
    this.streakPositions.set([q.x,q.y,q.z,p.x,p.y,p.z],i*6)
+   const strength=.24+.76*phase
+   this.streakColors.set([.035,.08,.13,.34*strength,.72*strength,strength],i*6)
   }
   this.streaks.geometry.attributes.position.needsUpdate=true
+  this.streaks.geometry.attributes.color.needsUpdate=true
   if(this.ship){
-   this.ship.scale.setScalar(1.35)
-   this.ship.position.set(0,-1.62,-.45)
-   this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.045)
+   const depth=Math.max(2.85,1.4+1.05/this.camera.aspect)
+   // Keep the full hull ahead of the near plane. Align the deck with the bottom
+   // of each viewport, including narrow phone and eight-player tiles.
+   this.ship.scale.setScalar(1)
+   this.ship.position.set(0,-.60*depth*tan-0.68,-depth)
+   this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.09)
   }
   // The cockpit is fixed relative to the viewer; the universe and incoming notes bank around it.
   this.scene.backgroundRotation.set(.11,1.22+f.song*.000012,-f.roll*rad)
@@ -188,7 +203,18 @@ export function drawVoyageHostHud(g:CanvasRenderingContext2D,w:number,h:number,f
 
  if(f.effect&&f.song-f.effect.at<460&&f.song>=f.effect.at){
   const e=f.effect,c=e.grade==='miss'?'#ff907f':'#fff1ab',a=wrap(e.note.angle-f.roll)*rad
-  if(e.grade!=='miss'&&e.note.kind==='tap'){g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(bx,by);g.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));g.stroke()}
+  const age=(f.song-e.at)/460,fade=1-age,tx=cx+r*Math.cos(a),ty=cy+r*Math.sin(a)
+  g.save()
+  if(e.grade!=='miss'&&e.note.kind==='tap'){
+   g.globalAlpha=fade;g.strokeStyle='#56d8ff';g.lineWidth=Math.max(2,r*.035)
+   for(const side of [-1,1]){g.beginPath();g.moveTo(bx+side*r*.18,by);g.lineTo(tx,ty);g.stroke()}
+   g.strokeStyle='#f1fcff';g.lineWidth=Math.max(1,r*.012);g.beginPath();g.moveTo(bx,by);g.lineTo(tx,ty);g.stroke()
+   circle(tx,ty,r*(.045+.24*age),c,Math.max(1,r*.018)*fade)
+   for(let i=0;i<8;i++){const k=i*Math.PI/4;g.beginPath();g.moveTo(tx+Math.cos(k)*r*(.06+.18*age),ty+Math.sin(k)*r*(.06+.18*age));g.lineTo(tx+Math.cos(k)*r*(.10+.32*age),ty+Math.sin(k)*r*(.10+.32*age));g.stroke()}
+  }else if(e.grade==='miss'&&e.note.kind==='avoid'){
+   g.globalAlpha=.45*fade;g.strokeStyle='#ff655a';g.lineWidth=Math.max(2,r*.065);g.strokeRect(0,0,w,h)
+  }
+  g.restore()
   text(e.grade.toUpperCase(),cx,cy+r*.2,r*.13,c)
  }
  g.fillStyle='rgba(3,12,24,.72)';g.fillRect(0,0,w,h*.105);g.fillRect(0,h*.905,w,h*.095)
