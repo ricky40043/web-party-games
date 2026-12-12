@@ -1,0 +1,13 @@
+{
+  "file": "insurgent.glb",
+  "bytes": 2460520,
+  "gitBlobSha": "9e6d97204c7722e43cf1006fd780d1868dd72dc9",
+  "triangles": 8292,
+  "author": "Quaternius",
+  "license": "CC0-1.0",
+  "source": "https://quaternius.com/packs/ultimatespaceships.html",
+  "sourceRepo": "trebeljahr/quaternius-showcase",
+  "sourceRef": "e47a86cdc6a7c57ea8c8e515602953da2e24c50e",
+  "sourcePath": "public/glb/spaceships_pack/Insurgent.glb",
+  "changes": "Exact original mirror GLB, runtime orientation, scale, material factors only."
+}
