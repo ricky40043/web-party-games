@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "187-pulse-match",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T14:23:03.346Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:01:16.380Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3162119140625,
+      "captureSeconds": 12.33283984375,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 60.00221538541562,
+      "effectiveFps": 59.92131653071845,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 33.33203125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.3162119140625,
+      "dynamicSeconds": 12.33283984375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 279369,
-    "sha256": "d33104463fb5dff0c174d424db8eb57b2233d741af71e7ba2f9292ebc8c7e433"
+    "bytes": 265123,
+    "sha256": "aca585d449e4788186824143c3172ed37a53c3f9cb9b031bf989a82e109276b0"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 566489,
-    "sha256": "d12c30e8b122dfb1364a925180a7c45813a72b55e8da93aa83b72324f0dda6e0"
+    "bytes": 533756,
+    "sha256": "f26e1976b3571770069b296f4d29baaa7b056b648caf222bd23a9cbdf7b4244b"
   },
   "notes": [],
   "failureReason": null

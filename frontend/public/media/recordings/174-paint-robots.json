@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "174-paint-robots",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T14:15:06.534Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T19:00:11.767Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 722,
+  "inputCount": 712,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.316210205078125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.002223711259916,
+      "captureSeconds": 12.3328388671875,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.00240560742498,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.316210205078125,
+      "dynamicSeconds": 12.3328388671875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1330123,
-    "sha256": "7726c202cf4c6f91b5d8ae9f7abdf1edc655cec1ef185fdf1df503eccd927a4e"
+    "bytes": 1482294,
+    "sha256": "de43ff1b9bb519f5eae41e0e1c513ae30bb8ae97550b0b839ad7dd27eaab3ab3"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 2473001,
-    "sha256": "5dd782c67a8cf7da97a9c4795fd17ff1df87a5137047b056b588266ca8ec33fd"
+    "bytes": 2815630,
+    "sha256": "5b9cc16508ae68bba06439887550e8ec991ee9295e60bafda90487c953cabaaf"
   },
   "notes": [],
   "failureReason": null

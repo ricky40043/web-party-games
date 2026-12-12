@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "171-hill-boulders",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T14:13:35.049Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:58:37.589Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 372,
+  "inputCount": 361,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.316213134765626,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00220943838538,
+      "captureSeconds": 12.349505859375,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.00240077925689,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.316213134765626,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349505859375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 646024,
-    "sha256": "e1890c4f45b322e1b152d1caf5241c305e4ff33be0d92dae159c180412f8cdca"
+    "seconds": 12.333333,
+    "bytes": 1196309,
+    "sha256": "d9ed1ef8e4ceb781dcfbb8b470b1d88c297ea01ec11f4ad4fc0380a88acb98da"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 971856,
-    "sha256": "fbf27850ab744ec58c3f5f3503b78469fcd0daf1370b2f2717c69990dcf215f8"
+    "seconds": 12.333,
+    "bytes": 1943205,
+    "sha256": "3e3ffd7bf33f8966096438b2dac81222586857927a921bc573e0c3b715062a2d"
   },
   "notes": [],
   "failureReason": null

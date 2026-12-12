@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "111-pinball-arcade",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T12:58:20.455Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:25:03.778Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 163,
+  "inputCount": 164,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.333197021484375,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.00066314605396,
+      "captureSeconds": 12.3161728515625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.0024056910054,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.678955078125,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.333197021484375,
+      "dynamicSeconds": 12.3161728515625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 232973,
-    "sha256": "7b8e069be9ce384718767996c569e7ce82b0279a40b5f6296f296b2ba696dbe4"
+    "bytes": 244226,
+    "sha256": "b0ccec989aac3362ab9749973fb39fadd8262e8f120b7ca0ea2bec3e57ffb04f"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 364151,
-    "sha256": "d4a0e99b6fd4ab2bc9fe58255d2a14ccdada26f94da9c88e3d7a78f28e5b4818"
+    "bytes": 396015,
+    "sha256": "7519af9365e5aa7ac96e60022d87f9697163ef9bd1cc8bf93beffc7dc3b4ccd6"
   },
   "notes": [],
   "failureReason": null

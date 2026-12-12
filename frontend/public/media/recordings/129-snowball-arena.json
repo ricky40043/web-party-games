@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "129-snowball-arena",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T13:51:03.331Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:35:11.950Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 509,
+  "inputCount": 458,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366494140625,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.00083706524923,
+      "captureSeconds": 12.366171142578125,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 59.92153848240489,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 33.33203125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.366494140625,
+      "dynamicSeconds": 12.366171142578125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 356276,
-    "sha256": "4f3af200e60ad4cc7c84b70a0cb6895567e2ec44dccdc5a5201e9c4c85dbe558"
+    "bytes": 2735723,
+    "sha256": "813c31f7ef23b63d751287a354b0b54b8eba63106ec5429ef9818557a1cfeb5e"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 644926,
-    "sha256": "e226d74b502f3a7b83a555793c29740d5153b9fe16329c7145dcec2048d50902"
+    "bytes": 9163545,
+    "sha256": "6845e87bcc3c9185d9db46d7f3cc30c02cb58b7b13d9ee53112bc8488058ed4d"
   },
   "notes": [],
   "failureReason": null

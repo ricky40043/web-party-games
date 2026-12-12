@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "215-ricochet-soccer",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T15:56:22.051Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:17:45.604Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 493,
+  "inputCount": 428,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.299876953125,
+      "captureSeconds": 12.316174072265625,
       "rawFrames": 739,
       "uniqueFrames": 739,
-      "effectiveFps": 60.00060023466317,
+      "effectiveFps": 59.921205698275834,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.6689453125,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.299876953125,
+      "longestSourceGapMs": 33.331787109375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.316174072265625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 505325,
-    "sha256": "98e7a259ba0f14912ced2fbcf5a41baddc5dc28c55f2f022a3dec30e5b8d4bc3"
+    "seconds": 12.3,
+    "bytes": 641412,
+    "sha256": "58c7a87ba603cf6e4deaa9430b1ebe2f54a8b9cde0d27ef266ebf5556a1ce112"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 855449,
-    "sha256": "df272803a9e8fb431bbcff5909bd35ff7f299bd41537b2756923a8345aa216a0"
+    "seconds": 12.3,
+    "bytes": 1174285,
+    "sha256": "d4fb07f7831f1f6c544cdc7bf4be1e0df82fc3b9d443ede021e034f7ecee3938"
   },
   "notes": [],
   "failureReason": null

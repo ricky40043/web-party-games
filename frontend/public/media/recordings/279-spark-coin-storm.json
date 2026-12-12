@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "279-spark-coin-storm",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T15:28:12.722Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:53:50.228Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.349684814453125,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 59.92055757843801,
+      "captureSeconds": 12.366171875,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 59.92153493338051,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.332275390625,
+      "longestSourceGapMs": 33.331787109375,
       "outputFrames": 370,
-      "dynamicSeconds": 12.349684814453125,
+      "dynamicSeconds": 12.366171875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 793599,
-    "sha256": "0580da134371e89715fc4c47522b14a639c64bbbc3c4c80391476bcc2a1f6158"
+    "bytes": 722841,
+    "sha256": "e59c428a66902995c5ca4d9cd63b1b4b4de841d35ca78fd77609e7c07fcdb067"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 1360368,
-    "sha256": "0a5c0f1acbc02e6c057380de33a6f05aead8ae6ce5b984d311a47eeec5581f23"
+    "bytes": 1236920,
+    "sha256": "6705c2cf35d1b29204bee6e35de25b457e771d14961fc3073559dd87375389cc"
   },
   "notes": [],
   "failureReason": null

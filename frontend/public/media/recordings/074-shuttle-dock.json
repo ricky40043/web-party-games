@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "074-shuttle-dock",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T12:35:49.358Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:01:43.841Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 193,
+  "inputCount": 189,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.36653125,
+      "captureSeconds": 12.366172119140625,
       "rawFrames": 743,
       "uniqueFrames": 743,
-      "effectiveFps": 60.00065701528066,
+      "effectiveFps": 60.00239951791683,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 370,
-      "dynamicSeconds": 12.36653125,
+      "dynamicSeconds": 12.366172119140625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 446913,
-    "sha256": "8e81f275f78606f2a60165f570e13ab1c61050c3d3b6e3a95c9414dde249981b"
+    "bytes": 447942,
+    "sha256": "d9ab3947839bd39a5c49c405b1c32ed775c8a50b55ecbeb68fa6ba53aaca1cd5"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 857498,
-    "sha256": "5336bc0ec1bc4e4812cf515f72a4777a440287aa63851aeb7f7111e5d07e2b69"
+    "bytes": 864080,
+    "sha256": "bcf216dbb92afc71d075e69ede1d78637d6c7b7293303dcc0a5aaba0917f962f"
   },
   "notes": [],
   "failureReason": null

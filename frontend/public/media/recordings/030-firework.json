@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "030-firework",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T12:11:52.283Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T17:57:52.398Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,17 +23,17 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31653125,
-      "rawFrames": 738,
-      "uniqueFrames": 738,
-      "effectiveFps": 59.8382763003991,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.332763671875,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.31653125,
+      "captureSeconds": 12.366172119140625,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 59.67893644773938,
+      "duplicateRatio": 0.002702702702702703,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 83.330078125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.366172119140625,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
       "stage": 1
     }
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1251254,
-    "sha256": "051eb56266aa75e254f8020bb135006f49002b659f7c5e567072a0d8de6bca66"
+    "seconds": 12.333333,
+    "bytes": 1465376,
+    "sha256": "0a5e8f46d3ad37b0c8dc3243080fa761a596834aca2e0d68d295e8fc6baf3a81"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 2299944,
-    "sha256": "6692f8c22ae75bd37e3547885201f14ff27bc202448f25a0324fbe8e2270cf06"
+    "seconds": 12.333,
+    "bytes": 3106716,
+    "sha256": "3a2f62ac2f249b6de52fe45f680f131fcecc8402ba3dafc6fd1efb6e6a346c57"
   },
   "notes": [],
   "failureReason": null

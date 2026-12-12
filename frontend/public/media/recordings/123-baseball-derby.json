@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "123-baseball-derby",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T15:48:07.879Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:32:03.773Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.35020703125,
-      "rawFrames": 742,
-      "uniqueFrames": 742,
-      "effectiveFps": 59.99899419702289,
+      "captureSeconds": 12.2995078125,
+      "rawFrames": 739,
+      "uniqueFrames": 739,
+      "effectiveFps": 60.002401010711175,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.669189453125,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.35020703125,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.2995078125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 708753,
-    "sha256": "9a65019f4c77fd1fff1839b7d83a7f2d4fc2a62135a70a411ac3083e5b640b1e"
+    "seconds": 12.266667,
+    "bytes": 777361,
+    "sha256": "703442faa903e63a5d8c5f5fdb6c4c445ae5057981ea8994b15ef17df0f6a580"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 1274849,
-    "sha256": "9171370702bf77c2592cf99fd6829911939db024f961392e52b999a79cc78a9a"
+    "seconds": 12.266,
+    "bytes": 1353113,
+    "sha256": "02682614f7717b39268837f59c752bfec77e60450726f5c36a79f2c8aeadf357"
   },
   "notes": [],
   "failureReason": null

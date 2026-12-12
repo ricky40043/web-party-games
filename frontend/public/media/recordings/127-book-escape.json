@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "127-book-escape",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T13:50:02.140Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:34:09.002Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 354,
+  "inputCount": 335,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.366495849609375,
+      "captureSeconds": 12.316173095703125,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 59.75823782153641,
+      "effectiveFps": 60.00240450159172,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 49.9990234375,
-      "outputFrames": 370,
-      "dynamicSeconds": 12.366495849609375,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.316173095703125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333333,
-    "bytes": 387976,
-    "sha256": "b9c68eeb93041857464404ad542cc3c9e1343f42c3c96e9c569c0248474f348d"
+    "seconds": 12.3,
+    "bytes": 536537,
+    "sha256": "88a2a508cc03cdc89f01e71f74a9d24279e47b07fe4dbf40814da7066279e76a"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.333,
-    "bytes": 706807,
-    "sha256": "5f7d9c575d9621755a3d045a8f870ea9c0423504dcc373d41ffcba57e3c0b63c"
+    "seconds": 12.3,
+    "bytes": 982059,
+    "sha256": "303d43ae14aaf6d472bc6ac5c4d3c40f01d1357fa63f69640bb5f5c0b11d6662"
   },
   "notes": [],
   "failureReason": null

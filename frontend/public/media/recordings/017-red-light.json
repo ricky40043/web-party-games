@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "017-red-light",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T15:42:17.605Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
+  "capturedAt": "2026-12-11T17:25:42.335Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,19 +19,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 271,
+  "inputCount": 270,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3332109375,
+      "captureSeconds": 12.316174072265625,
       "rawFrames": 740,
       "uniqueFrames": 740,
-      "effectiveFps": 59.919513559361754,
+      "effectiveFps": 60.00239974393745,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.3310546875,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.3332109375,
+      "dynamicSeconds": 12.316174072265625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1585604,
-    "sha256": "0412b7798451dd70af4af6c386d61149c10b81a510be463319b4f228c40c908f"
+    "bytes": 1700512,
+    "sha256": "86cd3172ae4603e9ae28e2ae478e7261457b05af7963ad95c1394a769b6abc11"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 2960815,
-    "sha256": "da40f4bb49d22ab9ab4095e2ca6d2439f4199bd1ec6177cef10ab0a9bb2f3a0a"
+    "bytes": 5449272,
+    "sha256": "6af041395f7c38b9ba93e9f3515105f855cf6f40d36328e8234b4f9473278518"
   },
   "notes": [],
   "failureReason": null

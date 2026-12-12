@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "130-balloon-team-burst",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T13:51:33.725Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:35:46.001Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.333161865234375,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 59.83866976402286,
+      "captureSeconds": 12.316174072265625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00239974393745,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 49.9990234375,
+      "longestSourceGapMs": 16.667236328125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.333161865234375,
+      "dynamicSeconds": 12.316174072265625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -38,8 +44,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 639053,
-    "sha256": "8a09ae9e4d72f879b4ebe8ea917c38eb6d3245102b91a9da1fc142733828c199"
+    "bytes": 556904,
+    "sha256": "ec2f6b0e93306b853ae950cbcd96214f1c993a904883afa4c3a6d702fb4bdab2"
   },
   "webm": {
     "codec": "vp9",
@@ -47,8 +53,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 1179661,
-    "sha256": "e0d0406cfcddf73b005546839aa5002652e16cd7b38f4cc06d8fbbfb5ad48a70"
+    "bytes": 1027711,
+    "sha256": "923dbaef04184e93feb0a9a0ad794fcafefc208380e84da534a8ac47492e681c"
   },
   "notes": [],
   "failureReason": null

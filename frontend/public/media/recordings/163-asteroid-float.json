@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "163-asteroid-float",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T14:08:53.516Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12",
+  "capturedAt": "2026-12-11T18:53:27.760Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -13,22 +19,37 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 219,
+  "inputCount": 412,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 10.566262939453125,
-      "rawFrames": 635,
-      "uniqueFrames": 635,
-      "effectiveFps": 60.00229254495665,
+      "captureSeconds": 8.91631005859375,
+      "rawFrames": 536,
+      "uniqueFrames": 536,
+      "effectiveFps": 60.0023997016966,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.682861328125,
-      "outputFrames": 316,
-      "dynamicSeconds": 10.566262939453125,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 267,
+      "dynamicSeconds": 8.91631005859375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 6.349745849609375,
+      "rawFrames": 382,
+      "uniqueFrames": 382,
+      "effectiveFps": 60.00240151713134,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 190,
+      "dynamicSeconds": 6.349745849609375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 2,
       "stage": 1
     }
   ],
@@ -37,18 +58,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.533333,
-    "bytes": 528267,
-    "sha256": "dad1cf791e34d62fcd93a4448f4113cf2d67c9e8e0b8327a5dd6bdcf03e45131"
+    "seconds": 15.233333,
+    "bytes": 909891,
+    "sha256": "25270eaf677a8dcefa4b7a98b9a809e6395ba58788de5483a8168f250ebef16c"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 10.533,
-    "bytes": 1054202,
-    "sha256": "0931950196e765469d5a4b72388295d28ab14b2aa08e8e90d6a514b81dbdfc80"
+    "seconds": 15.233,
+    "bytes": 1883189,
+    "sha256": "ee95e67b070d5dab09aaebbf0749b8442a3dd0fd396dbd9af4acc2365b34fddd"
   },
   "notes": [],
   "failureReason": null

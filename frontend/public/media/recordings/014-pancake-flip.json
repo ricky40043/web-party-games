@@ -2,10 +2,16 @@
   "version": 2,
   "gameId": "014-pancake-flip",
   "complete": true,
-  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "b3da3b8a8007f257a484e7c577fe92691d4fc35c",
-  "capturedAt": "2026-12-07T15:41:02.342Z",
+  "renderer": "ANGLE (Intel, Vulkan 1.4.335 (Intel(R) Graphics (ARL) (0x00007D51)), Intel open-source Mesa driver)",
+  "sourceRevision": "349d5bf6a5d5b22325055c352fa306a12d7f8a78",
+  "capturedAt": "2026-12-11T17:23:47.925Z",
   "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
   "captureMethod": "cdp-screencast",
   "requiredStages": [
     1
@@ -17,15 +23,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3332109375,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.00059544509838,
+      "captureSeconds": 12.349506103515624,
+      "rawFrames": 742,
+      "uniqueFrames": 742,
+      "effectiveFps": 60.002399593053696,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.669189453125,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.3332109375,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.349506103515624,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -37,18 +43,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1312552,
-    "sha256": "18659536635c86dc4fd2da56052ff83964bebc59b347327180e0d31969b24fb4"
+    "seconds": 12.333333,
+    "bytes": 1318050,
+    "sha256": "d5d38903c170efcdaf13e9b0a2cdeb09255377deeca2542d3bcf9e013b3d5760"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 2770060,
-    "sha256": "2a0c92dc160066851c76df7a0c217a0de5444caa7473bcc354917ac2ad8152be"
+    "seconds": 12.333,
+    "bytes": 5351682,
+    "sha256": "fa25de1f615aa5cb831b76515be6e468bde6a018126c72f37426fb46b29a659f"
   },
   "notes": [],
   "failureReason": null
