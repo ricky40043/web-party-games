@@ -117,8 +117,8 @@ export class VoyageHost3D {
   gltf.scene.scale.setScalar(5.4/length)
   gltf.scene.updateMatrixWorld(true)
   const bounds=new THREE.Box3().setFromObject(gltf.scene)
-  this.hullZ=-bounds.min.z-1.95
-  const slope=.60*Math.tan(this.camera.fov*rad/2)
+  this.hullZ=-bounds.min.z-1.15
+  const slope=.48*Math.tan(this.camera.fov*rad/2)
   const point=new THREE.Vector3()
   let upper=-Infinity,textured=0
   gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){
@@ -126,7 +126,8 @@ export class VoyageHost3D {
    for(let i=0;i<p.count;i++){
     point.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld)
     // Place the real nose below the main playfield; the rear hull remains behind the camera.
-    upper=Math.max(upper,point.y+slope*(-point.z-this.hullZ))
+    const depth=-point.z-this.hullZ
+    if(depth>.15)upper=Math.max(upper,point.y+slope*depth)
    }
    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial&&m.map){
     m.color.set(0xffffff);m.metalness=.08;m.roughness=.65;m.side=THREE.FrontSide
@@ -134,7 +135,7 @@ export class VoyageHost3D {
    }
   }})
   if(!textured||!Number.isFinite(upper))throw new Error('Insurgent texture or bounds missing')
-  this.hullY=-upper-.035
+  this.hullY=-upper-.015
   this.canvas.dataset.hullModel='quaternius-insurgent'
   this.canvas.dataset.hullMaterial='original-texture'
   return gltf.scene
@@ -150,7 +151,7 @@ export class VoyageHost3D {
    new THREE.TextureLoader().loadAsync('/game-assets/voyage-297/milkyway.jpg').then(tex=>{
     if(this.closed){tex.dispose();return}
     tex.colorSpace=THREE.SRGBColorSpace;tex.mapping=THREE.EquirectangularReflectionMapping
-    this.sky=tex;this.scene.background=tex;this.scene.backgroundIntensity=.85
+    this.sky=tex;this.scene.background=tex;this.scene.backgroundIntensity=1.05
     // The photograph is a distant panorama, not a per-context HDR reflection probe.
     // Direct lighting avoids an expensive PMREM bake on mobile and software WebGL.
     this.canvas.dataset.background='eso-milkyway'
@@ -218,7 +219,7 @@ export class VoyageHost3D {
   this.sceneryRocks.forEach((rock,i)=>{
    const phase=((i*.173+f.song*.00010)%1+1)%1,z=8+(1-phase)*100
    const angle=(i*2.399963-f.roll*rad)
-   const distance=r*(1.30+phase*.90)
+   const distance=r*(1.38+phase*.95)
    rock.position.copy(project(cx+distance*Math.cos(angle),cy+distance*Math.sin(angle),z))
    rock.scale.setScalar((.30+phase*.70)*r/h*2*z*tan*.35)
    rock.rotation.set(i+f.song*.00014,i*.7+f.song*.0002,i*.4);rock.visible=true
@@ -241,7 +242,7 @@ export class VoyageHost3D {
    // of each viewport, including narrow phone and eight-player tiles.
    this.ship.scale.setScalar(1)
    this.ship.position.set(0,this.hullY,this.hullZ)
-   this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.025)
+   this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.012)
   }
   // The cockpit is fixed relative to the viewer; the universe and incoming notes bank around it.
   this.scene.backgroundRotation.set(.11,1.22+f.song*.000007,-f.roll*rad*.78)
