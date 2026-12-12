@@ -1,7 +1,7 @@
 import {expect,test} from '@playwright/test'
 import {createParty,startWithPlaylist} from './helpers'
 test('laundry real room host and independent portrait phone',async({browser},info)=>{
- const party=await createParty(browser,2,{width:1600,height:900},undefined,['naruto','law'])
+ const party=await createParty(browser,2,{width:1600,height:900})
  try{
   await startWithPlaylist(party,['296-laundry-rhythm'])
   const {host,players}=party
@@ -15,6 +15,7 @@ test('laundry real room host and independent portrait phone',async({browser},inf
   await expect(ring).toBeVisible()
   const a=await ring.boundingBox(),b=await shake.boundingBox()
   expect(a!.y+a!.height).toBeLessThanOrEqual(b!.y+1)
+  expect(a!.width).toBeGreaterThanOrEqual(280)
   await host.screenshot({path:info.outputPath('296-real-host.png')})
   await phone.screenshot({path:info.outputPath('296-real-phone.png')})
   await expect(host.getByTestId('round-results')).toBeVisible({timeout:65000})

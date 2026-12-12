@@ -13,7 +13,7 @@ function disposeObject(root:THREE.Object3D){
   geometries.add(o.geometry)
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    materials.add(m)
-   for(const value of Object.values(m))if(value instanceof THREE.Texture)textures.add(value)
+   for(const value of Object.values(m))if(value instanceof THREE.Texture&&value!== (m as THREE.MeshStandardMaterial).envMap)textures.add(value)
   }
  })
  textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());geometries.forEach(g=>g.dispose())
@@ -37,13 +37,14 @@ export class LaundryStageArt{
     if(this.closed){disposeObject(room);return}
     room.name='laundry-room'
     // Original room is x=[0,12], z=[-7,0], y floor=.1. Open its front for the stage camera.
-    room.scale.setScalar(1.9);room.position.set(-11.4,-.19,5.3)
+    room.scale.setScalar(1.9);room.position.set(-11.4,-.035,5.3)
     room.traverse(o=>{
      if(!(o instanceof THREE.Mesh))return
      const name=normalize(o.name)
-     if(name.includes('shopfront frames')||name.includes('shopfront - door glass')||name.includes('bench seats'))o.visible=false
-     // Move the middle bank rearward, leaving an unobstructed dance area and hero-machine gap.
-     if(name.includes('washers back to back'))o.position.z-=.92
+     if(name.includes('shopfront frames')||name.includes('walls and shopfront - door glass')||name.includes('bench seats')||name.includes('tv, black')||name.includes('table and counter tops')||name.includes('panels and frames, grey')&&name.includes('folding tables'))o.visible=false
+     // Keep the imported perimeter and dryer bank, clear the middle bank for the performance area.
+     if(name.includes('washers back to back'))o.visible=false
+     if(o.material instanceof THREE.MeshStandardMaterial&&name.includes('door glass')){o.material.roughness=.22;o.material.opacity=.78;o.material.transparent=true;o.material.depthWrite=false}
     })
     meshShadows(room)
     this.root.add(room);this.loadedIds.push(LAUNDRY_ART_IDS[0])
@@ -51,7 +52,7 @@ export class LaundryStageArt{
    loader.loadAsync(LAUNDRY_ART_URL+'front-load-washing-machine.glb').then(({scene})=>{
     if(this.closed){disposeObject(scene);return}
     const hero=fitStaticProp(scene,3.4)
-    hero.name='laundry-hero-washer';hero.position.set(0,0,1.15)
+    hero.name='laundry-hero-washer';hero.position.set(0,0,.55)
     meshShadows(hero);this.root.add(hero);this.loadedIds.push(LAUNDRY_ART_IDS[1])
    }),
    new THREE.TextureLoader().loadAsync(LAUNDRY_ART_URL+'296-laundry-background.jpg').then(tex=>{
@@ -59,10 +60,12 @@ export class LaundryStageArt{
     tex.colorSpace=THREE.SRGBColorSpace
     // The photographed distant bank sits inside the back wall, behind the actual dryers.
     // Real 3D props and characters occlude it normally; never screen-overlay the playfield.
-    const width=21.4,height=width*800/1473
-    const material=new THREE.MeshBasicMaterial({map:tex,color:0xc8beb4,toneMapped:false})
+    // A narrow inset at the height of the actual back wall, not a giant backdrop.
+    // Keep the entire photograph aspect ratio; its edges are bounded by the real wood panel.
+    const width=3.55,height=width*800/1473
+    const material=new THREE.MeshStandardMaterial({map:tex,color:0xddd1c7,roughness:.94,metalness:0,emissive:0x332922,emissiveIntensity:.13})
     const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material)
-    backdrop.name='laundry-photographic-depth';backdrop.position.set(0,3.0,-7.8)
+    backdrop.name='laundry-photographic-depth';backdrop.position.set(-5.8,4.83,-7.52)
     this.root.add(backdrop);this.loadedIds.push(LAUNDRY_ART_IDS[2])
    })
   ])
@@ -70,7 +73,22 @@ export class LaundryStageArt{
   this.meshCount=0;this.root.traverse(o=>{if(o instanceof THREE.Mesh&&o.visible)this.meshCount++})
   const failures=jobs.filter(x=>x.status==='rejected')
   if(failures.length)throw new Error('Laundry assets failed: '+failures.map(x=>x.status==='rejected'?String(x.reason):'').join('; '))
-  if(this.loadedIds.length!==3||this.meshCount<20)throw new Error('Incomplete laundry stage')
+  if(this.loadedIds.length!==3||this.meshCount<12)throw new Error('Incomplete laundry stage')
+ }
+ setReflection(texture:THREE.Texture){
+  // Assign the real studio HDRI to reflective imported surfaces; the shared quality manager may reset scene.environment.
+  this.root.traverse(o=>{
+   if(!(o instanceof THREE.Mesh))return
+   const hero=o.parent?.parent?.name==='laundry-hero-washer'||o.parent?.name==='laundry-hero-washer'||o.name==='Mesh'
+   for(const m of Array.isArray(o.material)?o.material:[o.material]){
+    if(!(m instanceof THREE.MeshStandardMaterial))continue
+    if(hero||/chrome|stainless|door glass/i.test(m.name)){
+     m.envMap=texture;m.envMapIntensity=hero?1.35:1.1
+     if(hero)m.roughness=.62
+     m.needsUpdate=true
+    }
+   }
+  })
  }
  dispose(){this.closed=true;disposeObject(this.root);this.root.clear()}
 }
