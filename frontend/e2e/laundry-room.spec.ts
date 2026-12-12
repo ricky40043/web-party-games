@@ -52,6 +52,8 @@ test('laundry real room host and independent portrait phone',async({browser},inf
   expect(a!.y+a!.height).toBeLessThanOrEqual(b!.y+1)
   expect(a!.width).toBeGreaterThanOrEqual(280)
   await expect(canvas).toHaveAttribute('data-visible-actors','2',{timeout:20000})
+  await expect(canvas).toHaveAttribute('data-hero-height','4.76')
+  await expect(canvas).toHaveAttribute('data-side-machines','4')
   await host.screenshot({path:info.outputPath('296-real-host.png')})
   await phone.screenshot({path:info.outputPath('296-real-phone.png')})
   await expect(host.getByTestId('round-results')).toBeVisible({timeout:65000})
