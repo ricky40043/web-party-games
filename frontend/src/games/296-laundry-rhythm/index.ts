@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {StaticPropLibrary} from '@/sdk/three/static-props'
 import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { acceptEntries, makeChart, stats, type Grade, type LaundryRound } from './logic'
 class LaundryRhythm implements MiniGame {
@@ -6,6 +7,11 @@ class LaundryRhythm implements MiniGame {
  private hud!:Canvas2D
  private assets=new three.AssetManager('detailed')
  private surfaces=new THREE.Group()
+ private props=new StaticPropLibrary()
+ private sprites:THREE.Sprite[]=[]
+ private spriteMaterials:THREE.SpriteMaterial[]=[]
+ private spriteTextures:THREE.Texture[]=[]
+ private closed=false
  private chars=new Map<string,three.PartyCharacter>()
  private effects=new Map<string,{until:number;grade:Grade;kind:string}>()
  private scores=new Map<string,Map<number,Grade>>()
@@ -24,24 +30,51 @@ class LaundryRhythm implements MiniGame {
   this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x102b4b,skyBottom:0x154667,fogColor:0x153b54,fogNear:40,fogFar:90,fov:43})
   const scene=this.engine.scene
   this.engine.canvas.dataset.detailedScene='asset-only'
-  this.engine.canvas.dataset.missingAssets='washing-machine,clothing,bubble'
+  this.engine.canvas.dataset.testid='laundry-host-3d'
   this.engine.canvas.dataset.assetStatus='loading'
   this.engine.hideSkyDome()
-  scene.add(this.assets.root,this.surfaces)
-  ctx.players.forEach((p,i)=>{const c=new three.PartyCharacter(p,i);const count=ctx.players.length;const x=(i-(count-1)/2)*Math.min(3.1,21/Math.max(1,count-1));c.root.position.set(x,0,2.1);c.setFacing(-Math.PI/2);scene.add(c.root);this.chars.set(p.id,c);this.scores.set(p.id,new Map())})
+  scene.add(this.assets.root,this.surfaces,this.props.root)
+  scene.background=new THREE.Color(0x6da5bb)
+  const fill=new THREE.DirectionalLight(0xffe4c5,2.2);fill.position.set(-5,8,6);scene.add(fill)
+  ctx.players.forEach((p,i)=>{const c=new three.PartyCharacter(p,i);const count=ctx.players.length;const x=(i-(count-1)/2)*Math.min(2.15,15/Math.max(1,count-1));c.root.position.set(x,0,2.5);c.setFacing(-Math.PI/2);scene.add(c.root);this.chars.set(p.id,c);this.scores.set(p.id,new Map())})
   this.particles=new three.ParticleSystem(ctx.random);scene.add(this.particles.group)
-  this.engine.camera.position.set(0,8.6,24);this.engine.camera.lookAt(0,3.1,-1)
+  const spread=Math.max(7,ctx.players.length*2.1)
+  this.engine.camera.position.set(0,5.4,Math.max(11.5,spread*.87));this.engine.camera.lookAt(0,2.05,0)
   this.hud=ctx.createCanvas();this.hud.canvas.style.pointerEvents='none'
  }
  async loadAssets(){
-  try{
-   const material=await this.assets.loadPbrMaterial('material.tiles.01',{repeat:[8,4]})
-   // Flat architectural surfaces only; all texture maps are existing registered PBR assets.
-   const floor=new THREE.Mesh(new THREE.PlaneGeometry(28,16),material);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;this.surfaces.add(floor)
-   const wall=new THREE.Mesh(new THREE.PlaneGeometry(28,10),material);wall.position.set(0,5,-7);wall.receiveShadow=true;this.surfaces.add(wall)
-   this.engine.canvas.dataset.assetIds='material.tiles.01'
-   this.engine.canvas.dataset.assetStatus='loaded'
-  }catch{this.engine.canvas.dataset.assetStatus='failed'}
+  const place=(id:string,placements:Parameters<StaticPropLibrary['place']>[1])=>this.props.place('rhythm.'+id,placements)
+  const jobs=await Promise.allSettled([
+   place('washer',[{x:0,z:-2.6,height:3.8},{x:-5.2,z:-3.8,height:2.05},{x:5.2,z:-3.8,height:2.05}]),
+   place('dryer',[{x:-7.2,z:-3.8,height:2.05},{x:7.2,z:-3.8,height:2.05}]),
+   place('cabinet',[{x:-5.2,y:2.6,z:-5,height:1.1},{x:5.2,y:2.6,z:-5,height:1.1}]),
+   place('sink',[{x:0,z:-5.8,height:1.1}]),
+   place('lamp',[{x:-8.2,z:-1,height:2.6},{x:8.2,z:-1,height:2.6}]),
+   place('plant',[{x:-7.8,z:.9,height:1.3},{x:7.8,z:.9,height:1.3}]),
+   place('bench',[{x:-4.4,z:-.8,height:.7},{x:4.4,z:-.8,height:.7}]),
+   place('rug',[{x:0,z:2.5,height:.06}]),
+   this.assets.loadPbrMaterial('material.tiles.01',{repeat:[5,3],color:0xbde4ef}).then(material=>{
+    if(this.closed)return
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,14),material);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;this.surfaces.add(floor)
+   }),
+   this.assets.loadPbrMaterial('material.planks.01',{repeat:[6,2],color:0xaed6e6}).then(material=>{
+    if(this.closed)return
+    const wall=new THREE.Mesh(new THREE.PlaneGeometry(24,7),material);wall.position.set(0,3.5,-6.5);wall.receiveShadow=true;this.surfaces.add(wall)
+   }),
+   ...['bubble','shirt','shirt2'].map(async(id,i)=>{
+    const tex=await new THREE.TextureLoader().loadAsync('/game-assets/rhythm-kenney/'+id+'.png')
+    if(this.closed){tex.dispose();return}
+    tex.colorSpace=THREE.SRGBColorSpace;this.spriteTextures.push(tex)
+    const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:i===0?.75:1});this.spriteMaterials.push(mat)
+    for(let j=0;j<(i===0?18:3);j++){
+     const sprite=new THREE.Sprite(mat);sprite.userData.kind=i;sprite.userData.index=j
+     this.sprites.push(sprite);this.engine.scene.add(sprite)
+    }
+   })
+  ])
+  if(this.closed)return
+  this.engine.canvas.dataset.assetIds='rhythm.washer,rhythm.dryer,rhythm.cabinet,rhythm.sink,rhythm.lamp,rhythm.plant,rhythm.bench,rhythm.rug,material.tiles.01,material.planks.01,rhythm.bubble,rhythm.shirt,rhythm.shirt2'
+  this.engine.canvas.dataset.assetStatus=jobs.every(x=>x.status==='fulfilled')?'loaded':'failed'
  }
  start(){
   if(!this.ctx.music)this.ctx.audio.setRhythmTrack?.(this.chart.notes.filter(n=>n.kind!=='shake').map(n=>({t:n.t,freq:440+n.lane*55,dur:.08,type:'triangle',vol:.12})))
@@ -61,13 +94,15 @@ class LaundryRhythm implements MiniGame {
  }
  update(dt:number,now:number){
   this.now=now
+  const pulse=this.ctx.music?.pulse(now,.2)??0
+  for(const s of this.sprites){const i=Number(s.userData.index),kind=Number(s.userData.kind);if(kind===0){s.position.set(Math.sin(now*.9+i*2.3)*(2+i%5),.6+(now*(now>34?2:1)+i*.67)%4.9,-1.1+Math.cos(i)*1.5);s.scale.setScalar((.22+(i%4)*.09)*(1+pulse*.22))}else{s.position.set((kind===1?-1:1)*(2.6+i*.44),.85+Math.sin(now*2+i)*.12,-.6);s.scale.setScalar(.48)}}
 
   this.chars.forEach((c,id)=>{if(!this.done&&now>(this.effects.get(id)?.until??0))c.setAnimation('dance',1);c.update(dt);c.root.visible=c.modelQuality==='glb'})
   this.particles.update(dt);this.engine.render()
   const {g,width:w,height:h}=this.hud;g.clearRect(0,0,w,h)
   draw.timerBar(g,Math.max(0,40-now),40)
   draw.text(g,'泡泡洗衣舞會',w/2,120,48,'#eaffff')
-  draw.text(g,'測試版：洗衣機與衣物模型待補',w/2,235,28,'#f5ce91')
+  if(this.engine.canvas.dataset.assetStatus==='failed')draw.text(g,'部分美術載入失敗',w/2,235,24,'#f5ce91')
   draw.text(g,this.done?'洗衣完成！':now>=34?'脫水衝刺！':now>=22?'沖水時間': '節拍搓洗',w/2,180,30,'#9ef9de')
   const boxW=(w-64)/Math.max(1,this.ctx.players.length)
   this.ctx.players.forEach((p,i)=>{const x=32+i*boxW;const s=stats(this.chart.notes,this.scores.get(p.id)!);const fx=this.effects.get(p.id)
@@ -81,6 +116,6 @@ class LaundryRhythm implements MiniGame {
  }
  pause(){} resume(){} onPlayerDisconnected(){}
  getResult(){if(!this.done||this.now<42)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,judged] of this.scores){const s=stats(this.chart.notes,judged);scores[id]=s.score;details[id]='潔淨 '+s.clean+'%・最高連擊 '+s.maxCombo}return {scores,details}}
- destroy(){this.ctx.audio.setRhythmTrack?.([]);this.chars.forEach(c=>c.disposeModel());this.particles?.dispose();this.surfaces.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});this.surfaces.removeFromParent();this.assets.dispose();this.engine?.dispose()}
+ destroy(){this.closed=true;for(const s of this.sprites)s.removeFromParent();this.spriteMaterials.forEach(m=>m.dispose());this.spriteTextures.forEach(t=>t.dispose());this.props.dispose();this.ctx.audio.setRhythmTrack?.([]);this.chars.forEach(c=>c.disposeModel());this.particles?.dispose();this.surfaces.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});this.surfaces.removeFromParent();this.assets.dispose();this.engine?.dispose()}
 }
 export default defineGame({gameId:'296-laundry-rhythm',thumbnail:'🫧',controller:{type:'rhythm',lanes:8,laundryRing:true},scoring:{unit:'分'},instructions:['音符由中心向八個外圈判定點移動，抵達時點擊；黃色雙押要同時按兩個。','H 按住至完成，★ 先點中再沿箭頭曲線跟隨，內圈＋在縮合時觸碰。','脫水段跟拍輕搖手機，或點擊替代按鈕；準度越高衣服越乾淨。'],create:ctx=>new LaundryRhythm(ctx)})

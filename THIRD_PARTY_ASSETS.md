@@ -57,3 +57,6 @@
 - `frontend/public/game-assets/weapons/ornate_war_hammer.glb` — Ornate War Hammer by Poly Haven (CC0, https://polyhaven.com/a/ornate_war_hammer)
 - `frontend/public/game-assets/weapons/wooden_handle_saber.glb` — Wooden Handle Saber by Poly Haven (CC0, https://polyhaven.com/a/wooden_handle_saber)
 - `frontend/public/game-assets/weapons/sledgehammer_01.glb` — Sledgehammer 01 by Poly Haven (CC0, https://polyhaven.com/a/sledgehammer_01)
+
+## #296 / #297 Rhythm visual overhaul
+Kenney CC0 1.0: [Furniture Kit](https://kenney.nl/assets/furniture-kit), [Space Kit](https://kenney.nl/assets/space-kit), [Skyboxes](https://kenney.nl/assets/skyboxes), [Fish Pack](https://kenney.nl/assets/fish-pack), [Character Pack](https://kenney.nl/assets/character-pack). Source mirror pinned to `shorepine/kenney@3694c6879e487c108f55677be7dd2ca75b07cc3b`. Original unmodified files, Git blob hashes and sizes are in `frontend/public/game-assets/rhythm-kenney/provenance.json`. PNG clothes and bubbles are sprites, not 3D garments. CC0 permits commercial use and redistribution.

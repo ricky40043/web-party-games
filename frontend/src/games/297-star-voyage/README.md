@@ -14,3 +14,6 @@
 
 ## 主持端真實資產改版
 主持端改用一個 Three.js WebGLRenderer、分割 viewport，真實 boulder glTF 與兩個既有太空艙 glTF；HUD 仍以 Canvas 繪製，手機判分與原先手機畫面不變。既有庫沒有太空船、星空 HDRI、能量晶體模型，所以暫不畫替代實體；HUD 明示待補，不可當作正式美術完成。#296 亦移除自製洗衣機、衣物方塊與泡泡球；使用已登錄 tiles PBR 材質和既有 GLB 角色，等待真實洗衣機、衣物、泡泡模型。沒有引入外部素材，也沒有將太空艙冒充飛船。兩款仍是 beta。
+
+## 現成素材重製
+本版手機與主持端共用 WebGL 場景，真實 Kenney GLB racer、meteor、crystal 及本地星空全景 PNG；無 WebGL 則保留 HUD 與判定，不自行畫物件。主機仍單一 context 分割視角，手機額外一個 context。#296 採 Kenney 家具 GLB 及原始衣物/泡泡 PNG sprites，手機縮放圓環。來源與授權見 THIRD_PARTY_ASSETS.md 及 provenance.json。仍需實機效能及美術審查。

@@ -57,7 +57,7 @@ class StarVoyage implements MiniGame {
    g.restore();g.strokeStyle=p.hex;g.lineWidth=3;g.strokeRect(x,y,ww,hh)
   })
   this.flight.end()
-  draw.text(g,'測試版：太空船模型待補',w-24,91,22,'#f5ce91','right')
+  if(this.flight.canvas.dataset.assetStatus==='failed')draw.text(g,'部分美術載入失敗',w-24,91,22,'#f5ce91','right')
  }
  pause(){} resume(){} onPlayerDisconnected(){}
  getResult(){if(!this.done||this.now<43)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,map] of this.judged){const s=stats(this.chart.notes,map);scores[id]=s.score;details[id]='準度 '+s.accuracy+'%・閃避 '+s.evaded+'・最高連擊 '+s.maxCombo}return {scores,details}}

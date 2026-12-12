@@ -108,5 +108,126 @@
     "license": "CC0-1.0",
     "sourceRepo": "KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
     "sourceRef": "b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07"
+  },
+  {
+    "id": "rhythm.washer",
+    "url": "/game-assets/rhythm-kenney/washer.glb",
+    "sourcePath": "3d/furniture/washer.glb",
+    "gitBlobSha": "1a5922b09c142c82a0219e7267f447b9a72df094",
+    "bytes": 48104,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.dryer",
+    "url": "/game-assets/rhythm-kenney/dryer.glb",
+    "sourcePath": "3d/furniture/dryer.glb",
+    "gitBlobSha": "ad3e0ab80d348f8c152e9e267d980dfbe24bb1aa",
+    "bytes": 17760,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.cabinet",
+    "url": "/game-assets/rhythm-kenney/cabinet.glb",
+    "sourcePath": "3d/furniture/kitchenCabinetUpperDouble.glb",
+    "gitBlobSha": "925b83263e05352b944d06cfc62e14968edf58eb",
+    "bytes": 18184,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.sink",
+    "url": "/game-assets/rhythm-kenney/sink.glb",
+    "sourcePath": "3d/furniture/kitchenSink.glb",
+    "gitBlobSha": "58daf66a6e2ffdc16e24b886cbcd53f3a0973e5d",
+    "bytes": 23480,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.lamp",
+    "url": "/game-assets/rhythm-kenney/lamp.glb",
+    "sourcePath": "3d/furniture/lampRoundFloor.glb",
+    "gitBlobSha": "69f7c9df4fb9e2fb327c59f3b20e8669faf7df0d",
+    "bytes": 6600,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.rug",
+    "url": "/game-assets/rhythm-kenney/rug.glb",
+    "sourcePath": "3d/furniture/rugRectangle.glb",
+    "gitBlobSha": "2ca3bb1a8a54f863d782c62d2bcc32bb15c9a733",
+    "bytes": 3188,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.plant",
+    "url": "/game-assets/rhythm-kenney/plant.glb",
+    "sourcePath": "3d/furniture/pottedPlant.glb",
+    "gitBlobSha": "774d659a2d2be3f9af3fea78e13b2f250fdbb262",
+    "bytes": 7576,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.bench",
+    "url": "/game-assets/rhythm-kenney/bench.glb",
+    "sourcePath": "3d/furniture/bench.glb",
+    "gitBlobSha": "7897dd0652ad3c6e94ae1dbdbbfc6180dab6b4e8",
+    "bytes": 10756,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.ship",
+    "url": "/game-assets/rhythm-kenney/ship.glb",
+    "sourcePath": "3d/space/craft_racer.glb",
+    "gitBlobSha": "74b938aa085b1f2a46efeb6d476b7545b9dec0ac",
+    "bytes": 19228,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.meteor",
+    "url": "/game-assets/rhythm-kenney/meteor.glb",
+    "sourcePath": "3d/space/meteor_detailed.glb",
+    "gitBlobSha": "dd69b30cfc40ee208e784bc68a39a5007493c3ee",
+    "bytes": 14208,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
+  },
+  {
+    "id": "rhythm.crystal",
+    "url": "/game-assets/rhythm-kenney/crystal.glb",
+    "sourcePath": "3d/space/rock_crystals.glb",
+    "gitBlobSha": "c2acb1618d98b54928b24ab6fe9f818719633b1d",
+    "bytes": 25156,
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceRepo": "shorepine/kenney",
+    "sourceRef": "3694c6879e487c108f55677be7dd2ca75b07cc3b"
   }
 ]
