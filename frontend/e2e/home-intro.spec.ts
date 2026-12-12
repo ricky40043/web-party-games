@@ -169,3 +169,30 @@ test.describe('compact portrait phone launcher', () => {
     })
   }
 })
+
+test('compact mobile homepage stays compact during keyboard-sized viewport changes', async ({ browser }, info) => {
+ const page = await browser.newPage({viewport:{width:393,height:660},isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:devices['iPhone 13'].userAgent})
+ try {
+  await page.goto('/')
+  const code=page.getByTestId('room-code'), panel=page.getByTestId('home-panel'), stage=page.getByTestId('home-intro-stage')
+  const cells=panel.locator('.home-code [aria-hidden="true"] > div')
+  const before=await cells.first().boundingBox(), video=await stage.boundingBox()
+  expect(before!.width).toBeGreaterThan(60)
+  await code.focus()
+  await page.setViewportSize({width:393,height:300})
+  await code.fill('12')
+  await expect(panel.locator('.home-description')).not.toBeVisible()
+  await expect(panel.locator('.home-num').first()).not.toBeVisible()
+  await expect(panel.locator('.home-gold-icon').first()).toBeVisible()
+  expect((await cells.last().boundingBox())!.width).toBeCloseTo(before!.width,0)
+  expect((await stage.boundingBox())!.height).toBeCloseTo(video!.height,0)
+  await page.screenshot({path:info.outputPath('keyboard-compact.png')})
+  await code.fill('1234')
+  await code.blur()
+  await page.setViewportSize({width:393,height:660})
+  await expect(page.getByTestId('join-room')).toBeEnabled()
+  await expect(page.getByTestId('create-room')).toBeInViewport({ratio:1})
+  await expect(code).toHaveValue('1234')
+  await page.screenshot({path:info.outputPath('keyboard-dismissed.png')})
+ } finally {await page.close()}
+})
