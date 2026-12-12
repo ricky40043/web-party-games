@@ -23,6 +23,7 @@ export class VoyageHost3D {
  private shipTemplate:THREE.Group|null=null
  private hullZ=0
  private hullY=0
+ private nearScenery:THREE.Group[]=[]
  private crystals:THREE.Group[]=[]
  private sceneryRocks:THREE.Group[]=[]
  private streaks:THREE.LineSegments<THREE.BufferGeometry,THREE.LineBasicMaterial>
@@ -41,7 +42,7 @@ export class VoyageHost3D {
   this.canvas.style.pointerEvents='none'
   this.canvas.dataset.assetStatus='loading'
   this.canvas.dataset.cameraMode='first-person-nose'
-  this.canvas.dataset.voyageArt='flight-v5-insurgent'
+  this.canvas.dataset.voyageArt='flight-v7-insurgent'
   this.canvas.dataset.photoCredit='ESO/S. Brunier'
   stage.append(this.canvas)
   this.scene.background=new THREE.Color(0x070e22)
@@ -179,7 +180,16 @@ export class VoyageHost3D {
    pool(results[4].value,this.sceneryRocks)
    for(const r of this.sceneryRocks)r.traverse(o=>{if(o instanceof THREE.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.color.set(0x746c65);m.roughness=.98;m.metalness=0;m.needsUpdate=true}})
   }
-  this.ready=results.every(r=>r.status==='fulfilled')&&this.canvas.dataset.asteroidModel==='polyhaven-boulder'&&this.canvas.dataset.hullModel==='quaternius-insurgent'
+  // Reuse two high-detail PBR meshes for close fly-bys, retaining the cheap
+  // distant pool and sharing all geometry/materials across viewports.
+  if(this.boulderTemplate){
+   for(let i=0;i<2;i++){
+    const pivot=new THREE.Group(),obj=fitStaticProp(this.boulderTemplate.clone(true),1)
+    obj.position.y=-.5;pivot.add(obj);pivot.visible=false;this.scene.add(pivot);this.nearScenery.push(pivot)
+   }
+  }
+  this.canvas.dataset.nearScenery=String(this.nearScenery.length)
+  this.ready=this.nearScenery.length===2&&results.every(r=>r.status==='fulfilled')&&this.canvas.dataset.asteroidModel==='polyhaven-boulder'&&this.canvas.dataset.hullModel==='quaternius-insurgent'
   this.canvas.dataset.sceneryRocks=String(this.sceneryRocks.length)
   this.canvas.dataset.assetIds=[results[0].status==='fulfilled'?'rhythm.meteor':'',results[1].status==='fulfilled'?'quaternius.insurgent':'',results[2].status==='fulfilled'?'rhythm.crystal':''].filter(Boolean).join(',')+(this.sky?',eso.milkyway':this.oldSky?',rhythm.sky':'')+(this.canvas.dataset.asteroidModel==='nasa-bennu'?',nasa.bennu':this.canvas.dataset.asteroidModel==='polyhaven-boulder'?',nature.rock.boulder.01':'')
   this.canvas.dataset.assetStatus=this.ready?'loaded':'failed'
@@ -224,6 +234,15 @@ export class VoyageHost3D {
    rock.scale.setScalar((.30+phase*.70)*r/h*2*z*tan*.35)
    rock.rotation.set(i+f.song*.00014,i*.7+f.song*.0002,i*.4);rock.visible=true
   })
+  this.nearScenery.forEach((rock,i)=>{
+   const phase=((i*.5+f.song*.00019)%1+1)%1
+   const z=5+(1-phase)*55,angle=(i===0?-2.65:-.49)-f.roll*rad
+   const distance=r*(1.45+phase*.85)
+   rock.position.copy(project(cx+distance*Math.cos(angle),cy+distance*Math.sin(angle),z))
+   rock.scale.setScalar(r/h*2*z*tan*(.22+.40*phase))
+   rock.rotation.set(i+f.song*.0002,i*.8+f.song*.0003,i*.7)
+   rock.visible=true
+  })
   // Speed streaks are additive VFX, not fake physical props. All share one draw call.
   for(let i=0;i<48;i++){
    const phase=((i*.61803398875+f.song*.00028)%1+1)%1,angle=i*2.399963-f.roll*rad
@@ -241,7 +260,10 @@ export class VoyageHost3D {
    // Keep the full hull ahead of the near plane. Align the deck with the bottom
    // of each viewport, including narrow phone and eight-player tiles.
    this.ship.scale.setScalar(1)
-   this.ship.position.set(0,this.hullY,this.hullZ)
+   // Raise the nose only into the space below the actual judgement ring.
+   const clearance=Math.min(.48,Math.max(-.15,2*(cy+r)/h-1+.035))
+   const lift=(.48-clearance)*tan*.95
+   this.ship.position.set(0,this.hullY+lift,this.hullZ)
    this.ship.rotation.set(0,0,Math.sin(f.roll*rad)*.012)
   }
   // The cockpit is fixed relative to the viewer; the universe and incoming notes bank around it.
@@ -251,7 +273,7 @@ export class VoyageHost3D {
  end(){this.renderer?.setScissorTest(false)}
  dispose(){
   if(this.closed)return;this.closed=true
-  for(const r of [...this.rocks,...this.crystals,...this.sceneryRocks])r.removeFromParent()
+  for(const r of [...this.rocks,...this.crystals,...this.sceneryRocks,...this.nearScenery])r.removeFromParent()
   this.ship?.removeFromParent();this.sky?.dispose();this.oldSky?.dispose();this.streaks.geometry.dispose();this.streaks.material.dispose()
   if(this.bennuTemplate){this.disposeBennu(this.bennuTemplate);this.bennuTemplate=null}
   if(this.boulderTemplate){this.disposeBennu(this.boulderTemplate);this.boulderTemplate=null}
@@ -289,6 +311,8 @@ export function drawVoyageHostHud(g:CanvasRenderingContext2D,w:number,h:number,f
   const age=(f.song-e.at)/460,fade=1-age,tx=cx+r*Math.cos(a),ty=cy+r*Math.sin(a)
   g.save()
   if(e.grade!=='miss'&&e.note.kind==='tap'){
+   g.globalAlpha=fade*.36;g.strokeStyle='#38aaff';g.lineWidth=Math.max(3,r*.075)
+   for(const side of [-1,1]){g.beginPath();g.moveTo(bx+side*r*.18,by);g.lineTo(tx,ty);g.stroke()}
    g.globalAlpha=fade;g.strokeStyle='#56d8ff';g.lineWidth=Math.max(2,r*.035)
    for(const side of [-1,1]){g.beginPath();g.moveTo(bx+side*r*.18,by);g.lineTo(tx,ty);g.stroke()}
    g.strokeStyle='#f1fcff';g.lineWidth=Math.max(1,r*.012);g.beginPath();g.moveTo(bx,by);g.lineTo(tx,ty);g.stroke()
