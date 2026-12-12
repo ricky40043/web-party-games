@@ -57,10 +57,10 @@ function radius(n:Note){return n.kind==='touch'||n.kind==='touchHold'||n.kind===
   <div class="track">{{round?.title??'準備洗衣'}}・{{round?.bpm??'—'}} BPM</div>
   <div class="drum">
    <svg ref="svg" viewBox="0 0 100 100" class="drum-svg" data-testid="laundry-ring" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent>
-    <defs><radialGradient id="wash-drum"><stop stop-color="#184e70"/><stop offset="1" stop-color="#061426"/></radialGradient></defs>
-    <circle cx="50" cy="50" r="48" fill="#183754" stroke="#6dabc6" stroke-width="2"/>
+    <defs><radialGradient id="wash-drum"><stop stop-color="#24596a"/><stop offset="1" stop-color="#061426"/></radialGradient></defs>
+    <circle cx="50" cy="50" r="48" fill="#1c303e" stroke="#e5c5a2" stroke-width="2"/>
     <image href="/game-assets/rhythm-kenney/bubble.png" x="24" y="24" width="52" height="52" opacity=".11" pointer-events="none"/>
-    <circle cx="50" cy="50" r="40" fill="url(#wash-drum)" fill-opacity=".78" stroke="#a4edff" stroke-width=".8"/>
+    <circle cx="50" cy="50" r="40" fill="url(#wash-drum)" fill-opacity=".78" stroke="#b7f7ef" stroke-width=".8"/>
     <image href="/game-assets/rhythm-kenney/shirt.png" x="39" y="38" width="22" height="22" opacity=".24" pointer-events="none"/>
     <circle cx="50" cy="50" r="28" fill="none" stroke="#7baec8" stroke-width=".35" stroke-dasharray="2 3"/>
     <g v-for="lane in 8" :key="lane"><circle :cx="point(lane-1).x" :cy="point(lane-1).y" r="6" fill="#163f58" stroke="#b5ecff" stroke-width=".9"/><text :x="point(lane-1).x" :y="point(lane-1).y+.9" fill="#e9f7ff" font-size="2.6" text-anchor="middle">{{lane}}</text></g>
@@ -85,8 +85,8 @@ function radius(n:Note){return n.kind==='touch'||n.kind==='touchHold'||n.kind===
  </div>
 </template>
 <style scoped>
-.laundry-phone{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 10px;background:radial-gradient(ellipse at center,#214c64,#0a1730);overflow:auto;color:#e9f8ff}
-.stats{flex-shrink:0;display:flex;justify-content:space-between;width:100%;max-width:480px;gap:8px;font-size:12px;text-align:center}.stats b{display:block;color:#a4ffdf;font-size:20px}
+.laundry-phone{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 10px;background:radial-gradient(ellipse at 50% 35%,#244454,#161e30 64%,#101421);overflow:auto;color:#e9f8ff}
+.stats{flex-shrink:0;display:flex;justify-content:space-between;width:100%;max-width:480px;gap:8px;font-size:12px;text-align:center}.stats b{display:block;color:#b8fae6;font-size:20px}
 .track,.legend{flex-shrink:0;font-size:11px;text-align:center;color:#d1eaff}.drum{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;container-type:size;overflow:hidden}.drum-svg{width:min(100cqw,100cqh,460px);height:auto;max-width:100%;max-height:100%;aspect-ratio:1;display:block;touch-action:none;user-select:none;overflow:hidden}
 .shake,.motion{flex-shrink:0;width:100%;max-width:480px;min-height:44px;border-radius:12px;background:#174e61;border:1px solid #a4e6e6;color:white;font-weight:800;font-size:14px}.shake:active{background:#347f83}.shake:disabled{opacity:.5}.motion{background:#223650;font-size:12px;min-height:35px}
 </style>

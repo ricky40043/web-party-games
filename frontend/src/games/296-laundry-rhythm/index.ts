@@ -27,40 +27,60 @@ class LaundryRhythm implements MiniGame {
   void trackIndex
   const beats=ctx.music?.beats??Array.from({length:80},(_,i)=>i*.5)
   this.chart={round:ctx.roundId,notes:makeChart(beats,difficulty),title:ctx.music?.track.id??'原創備援節拍',bpm:Math.round(ctx.music?.bpm??120),duration:40}
-  this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x102b4b,skyBottom:0x154667,fogColor:0x153b54,fogNear:40,fogFar:90,fov:43})
+  this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x201714,skyBottom:0x201714,fov:39})
   const scene=this.engine.scene
   this.engine.canvas.dataset.detailedScene='asset-only'
   this.engine.canvas.dataset.testid='laundry-host-3d'
   this.engine.canvas.dataset.assetStatus='loading'
   this.engine.hideSkyDome()
   scene.add(this.assets.root,this.surfaces,this.props.root)
-  scene.background=new THREE.Color(0x6da5bb)
-  const fill=new THREE.DirectionalLight(0xffe4c5,2.2);fill.position.set(-5,8,6);scene.add(fill)
-  ctx.players.forEach((p,i)=>{const c=new three.PartyCharacter(p,i);const count=ctx.players.length;const x=(i-(count-1)/2)*Math.min(2.15,15/Math.max(1,count-1));c.root.position.set(x,0,2.5);c.setFacing(-Math.PI/2);scene.add(c.root);this.chars.set(p.id,c);this.scores.set(p.id,new Map())})
+  scene.background=new THREE.Color(0x201714)
+  this.engine.canvas.dataset.stageArt='laundry-studio-v2'
+  // Indoor lighting instead of the outdoor engine defaults. All props remain imported GLBs.
+  scene.traverse(o=>{
+   if(o instanceof THREE.HemisphereLight){o.color.set(0xffedda);o.groundColor.set(0x594039);o.intensity=.65}
+   else if(o instanceof THREE.DirectionalLight&&o!==this.engine.sun)o.intensity=.15
+  })
+  const sun=this.engine.sun;sun.color.set(0xffe0b7);sun.intensity=2.0;sun.position.set(-7,10,6)
+  sun.shadow.camera.left=-11;sun.shadow.camera.right=11;sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8
+  sun.shadow.camera.near=.5;sun.shadow.camera.far=32;sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.025
+  const fill=new THREE.DirectionalLight(0xb6d8ff,.85);fill.position.set(6,5,8);scene.add(fill)
+  const rim=new THREE.DirectionalLight(0xffbc80,1.25);rim.position.set(0,5,-5);scene.add(rim)
+  const practical=new THREE.PointLight(0xffc27a,18,12,2);practical.position.set(-4.8,4.3,-2.1);scene.add(practical)
+  const practical2=new THREE.PointLight(0xffc27a,18,12,2);practical2.position.set(4.8,4.3,-2.1);scene.add(practical2)
+  ctx.players.forEach((p,i)=>{const c=new three.PartyCharacter(p,i);const count=ctx.players.length;const x=(i-(count-1)/2)*Math.min(1.85,13/Math.max(1,count-1));c.root.position.set(x,0,2.7);c.setFacing(-Math.PI/2);scene.add(c.root);this.chars.set(p.id,c);this.scores.set(p.id,new Map())})
   this.particles=new three.ParticleSystem(ctx.random);scene.add(this.particles.group)
-  const spread=Math.max(7,ctx.players.length*2.1)
-  this.engine.camera.position.set(0,5.4,Math.max(11.5,spread*.87));this.engine.camera.lookAt(0,2.05,0)
+  const spread=Math.max(10,ctx.players.length*1.85)
+  this.engine.camera.position.set(0,3.65,Math.max(13.1,spread*.97));this.engine.camera.lookAt(0,1.95,-.5)
   this.hud=ctx.createCanvas();this.hud.canvas.style.pointerEvents='none'
  }
  async loadAssets(){
   const place=(id:string,placements:Parameters<StaticPropLibrary['place']>[1])=>this.props.place('rhythm.'+id,placements)
   const jobs=await Promise.allSettled([
-   place('washer',[{x:0,z:-2.6,height:3.8},{x:-5.2,z:-3.8,height:2.05},{x:5.2,z:-3.8,height:2.05}]),
-   place('dryer',[{x:-7.2,z:-3.8,height:2.05},{x:7.2,z:-3.8,height:2.05}]),
-   place('cabinet',[{x:-5.2,y:2.6,z:-5,height:1.1},{x:5.2,y:2.6,z:-5,height:1.1}]),
-   place('sink',[{x:0,z:-5.8,height:1.1}]),
-   place('lamp',[{x:-8.2,z:-1,height:2.6},{x:8.2,z:-1,height:2.6}]),
-   place('plant',[{x:-7.8,z:.9,height:1.3},{x:7.8,z:.9,height:1.3}]),
-   place('bench',[{x:-4.4,z:-.8,height:.7},{x:4.4,z:-.8,height:.7}]),
-   place('rug',[{x:0,z:2.5,height:.06}]),
-   this.assets.loadPbrMaterial('material.tiles.01',{repeat:[5,3],color:0xbde4ef}).then(material=>{
+   place('washer',[{x:0,z:-2.9,height:4.0},{x:-3.9,z:-3.7,height:2.25},{x:3.9,z:-3.7,height:2.25},{x:-6.2,z:-3.7,height:2.25},{x:6.2,z:-3.7,height:2.25}]),
+   place('dryer',[{x:-8.45,z:-3.9,height:2.25,rotation:.18},{x:8.45,z:-3.9,height:2.25,rotation:-.18}]),
+   place('cabinet',[{x:-4.6,y:2.65,z:-5.4,height:1.1},{x:4.6,y:2.65,z:-5.4,height:1.1}]),
+   place('sink',[{x:-8.5,z:-.3,height:1.1,rotation:.4}]),
+   place('lamp',[{x:-7.6,z:-1.7,height:2.8},{x:7.6,z:-1.7,height:2.8}]),
+   place('plant',[{x:-9,z:-2,height:1.65},{x:9,z:-2,height:1.65},{x:-8.6,z:4.4,height:1.45},{x:8.6,z:4.4,height:1.45}]),
+   place('bench',[{x:-8.3,z:1.5,height:.85,rotation:Math.PI/2},{x:8.3,z:1.5,height:.85,rotation:-Math.PI/2}]),
+   // Architectural surfaces use the repository's licensed ambientCG PBR textures.
+   this.assets.loadPbrMaterial('material.marble.01',{repeat:[7,5],color:0xe3d4bd,metalness:.08}).then(material=>{
     if(this.closed)return
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,14),material);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;this.surfaces.add(floor)
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,24),material);floor.rotation.x=-Math.PI/2;floor.position.z=2;floor.receiveShadow=true;this.surfaces.add(floor)
    }),
-   this.assets.loadPbrMaterial('material.planks.01',{repeat:[6,2],color:0xaed6e6}).then(material=>{
+   this.assets.loadPbrMaterial('material.tiles.01',{repeat:[5,2],color:0xd9c8b3}).then(material=>{
     if(this.closed)return
-    const wall=new THREE.Mesh(new THREE.PlaneGeometry(24,7),material);wall.position.set(0,3.5,-6.5);wall.receiveShadow=true;this.surfaces.add(wall)
+    const wall=new THREE.Mesh(new THREE.PlaneGeometry(24,7.5),material);wall.position.set(0,3.75,-6.3);wall.receiveShadow=true;this.surfaces.add(wall)
    }),
+   this.assets.loadPbrMaterial('material.wood.01',{repeat:[4,2],color:0xaa8969}).then(material=>{
+    if(this.closed)return
+    for(const side of [-1,1]){
+     const wall=new THREE.Mesh(new THREE.PlaneGeometry(19,7.5),material);wall.rotation.y=-side*Math.PI/2;wall.position.set(side*10,3.75,2.9);wall.receiveShadow=true;this.surfaces.add(wall)
+    }
+    const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(20,19),material);ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,7.5,2.9);this.surfaces.add(ceiling)
+   }),
+   this.assets.applyHdri(this.engine.scene,'hdri.studio.01').then(tex=>{if(!tex&&!this.closed)throw Error('laundry HDRI unavailable')}),
    ...['bubble','shirt','shirt2'].map(async(id,i)=>{
     const tex=await new THREE.TextureLoader().loadAsync('/game-assets/rhythm-kenney/'+id+'.png')
     if(this.closed){tex.dispose();return}
@@ -73,7 +93,7 @@ class LaundryRhythm implements MiniGame {
    })
   ])
   if(this.closed)return
-  this.engine.canvas.dataset.assetIds='rhythm.washer,rhythm.dryer,rhythm.cabinet,rhythm.sink,rhythm.lamp,rhythm.plant,rhythm.bench,rhythm.rug,material.tiles.01,material.planks.01,rhythm.bubble,rhythm.shirt,rhythm.shirt2'
+  this.engine.canvas.dataset.assetIds='rhythm.washer,rhythm.dryer,rhythm.cabinet,rhythm.sink,rhythm.lamp,rhythm.plant,rhythm.bench,material.tiles.01,material.marble.01,material.wood.01,hdri.studio.01,rhythm.bubble,rhythm.shirt,rhythm.shirt2'
   this.engine.canvas.dataset.assetStatus=jobs.every(x=>x.status==='fulfilled')?'loaded':'failed'
  }
  start(){
@@ -101,12 +121,12 @@ class LaundryRhythm implements MiniGame {
   this.particles.update(dt);this.engine.render()
   const {g,width:w,height:h}=this.hud;g.clearRect(0,0,w,h)
   draw.timerBar(g,Math.max(0,40-now),40)
-  draw.text(g,'泡泡洗衣舞會',w/2,120,48,'#eaffff')
+  draw.text(g,'泡泡洗衣舞會',w/2,105,48,'#fff1d7')
   if(this.engine.canvas.dataset.assetStatus==='failed')draw.text(g,'部分美術載入失敗',w/2,235,24,'#f5ce91')
-  draw.text(g,this.done?'洗衣完成！':now>=34?'脫水衝刺！':now>=22?'沖水時間': '節拍搓洗',w/2,180,30,'#9ef9de')
+  draw.text(g,this.done?'洗衣完成！':now>=34?'脫水衝刺！':now>=22?'沖水時間': '節拍搓洗',w/2,157,30,'#99f5ee')
   const boxW=(w-64)/Math.max(1,this.ctx.players.length)
   this.ctx.players.forEach((p,i)=>{const x=32+i*boxW;const s=stats(this.chart.notes,this.scores.get(p.id)!);const fx=this.effects.get(p.id)
-   draw.roundRect(g,x+4,h-160,boxW-8,140,14,'#071b32e8',p.hex,3)
+   draw.roundRect(g,x+4,h-160,boxW-8,140,14,'#171321e8',p.hex,3)
    draw.text(g,p.name.slice(0,8),x+boxW/2,h-135,22,'#fff')
    draw.text(g,this.done?'潔淨 '+s.clean+'%':s.score.toLocaleString(),x+boxW/2,h-100,30,'#fff3ac')
    draw.text(g,'COMBO '+(this.done?s.maxCombo:s.combo),x+boxW/2,h-66,20,'#a4f4ff')
