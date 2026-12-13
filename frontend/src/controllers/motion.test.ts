@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ShakeDetector, SwingDetector, TiltFilter, dominantDir, normalizePower, resolveSwingDirection, MotionSampler } from './motion'
+import { ForwardThrustDetector, ShakeDetector, SwingDetector, TiltFilter, dominantDir, normalizePower, resolveSwingDirection, MotionSampler } from './motion'
 
 const sample = (t: number, x = 0, y = 0, z = 0) => ({ t, x, y, z })
 
@@ -134,5 +134,27 @@ describe('單次揮動實機問題回歸', () => {
     expect(s.read({ acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 0, y: 22, z: 0 } }, 40)?.y).toBeGreaterThan(9)
     expect(s.read({ rotationRate: { alpha: 180, beta: 0, gamma: 0 } }, 60)?.rotation).toBe(180)
     expect(s.read({ acceleration: { x: NaN, y: 0, z: 0 } }, 80)).toBeNull()
+  })
+})
+
+
+describe('forward rhythm thrust', () => {
+  it('returns one forward event with the peak timestamp and ignores its return', () => {
+    const d = new ForwardThrustDetector()
+    expect(d.push(sample(10, 1, 0, -13))).toBeNull()
+    expect(d.push(sample(26, 1, 0, -9))).toMatchObject({ dir: 'forward', at: 10 })
+    expect(d.push(sample(42, 0, 0, 16))).toBeNull()
+    expect(d.push(sample(100, 0, 0, -17))).toBeNull()
+    d.push(sample(200))
+    d.push(sample(250))
+    expect(d.push(sample(280, 1, 0, -8))).toBeNull()
+    expect(d.push(sample(296, 1, 0, -12))).toMatchObject({ dir: 'forward', at: 296 })
+  })
+
+  it.each([
+    [15, 1, -5, 0], [0, -15, -4, 0], [1, 0, 15, 0], [1, 0, -10, 145],
+  ])('does not score the wrong direction or a rotation', (x, y, z, rotation) => {
+    const d = new ForwardThrustDetector()
+    for (let i = 0; i < 5; i++) expect(d.push({ x, y, z, rotation, t: i * 16 })).toBeNull()
   })
 })

@@ -16,6 +16,8 @@ const round = computed(() => room.round)
 const game = shallowRef<ResolvedGame | null>(null)
 const sender = shallowRef<InputSender | null>(null)
 const inRoster = computed(() => Boolean(round.value?.roster?.includes(room.playerId)))
+const canPrepareRhythm = computed(() => round.value?.phase === 'instructions'
+  && Boolean(game.value?.controller.voyageRoll || game.value?.controller.laundryRing || game.value?.controller.swingDirection === 'forward'))
 const countdown = ref(0)
 
 watch(
@@ -66,7 +68,7 @@ onBeforeUnmount(() => {
   <div class="relative h-full">
     <!-- 同一款遊戲期間保留同一個控制器實例（例如體感權限在說明階段就能先開） -->
     <ControllerPanel
-      v-if="game && inRoster && round && ['instructions', 'countdown', 'playing', 'paused'].includes(round.phase)"
+      v-if="game && round && (inRoster || canPrepareRhythm) && ['instructions', 'countdown', 'playing', 'paused'].includes(round.phase)"
       :key="round.gameId"
       :config="game.controller"
       :state="room.controllerState"

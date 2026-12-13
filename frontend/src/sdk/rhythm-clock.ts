@@ -43,3 +43,10 @@ export function rhythmGuide(notes: readonly { t: number; lane: number }[]): Rhyt
   }
   return [...cues.values()]
 }
+
+/** Modern pointer events carry a performance-clock timestamp from before dispatch. */
+export function rhythmEventServerTime(serverNow: number, eventTime?: number) {
+  if (eventTime === undefined) return serverNow
+  const age = performance.now() - eventTime
+  return age >= 0 && age <= 1000 ? serverNow - age : serverNow
+}

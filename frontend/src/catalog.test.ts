@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { catalog, coreCategories } from './catalog'
 import { playableGames } from './games/registry'
+import { isRhythmGame } from './sdk/rhythm-clock'
+import runtimeSource from './sdk/runtime.ts?raw'
 
 describe('核心玩法分類', () => {
   it('每款目錄遊戲只有一個合法主類別，ID 與編號不重複', () => {
@@ -44,6 +46,11 @@ describe('房主進階遊戲設定', () => {
         expect(option.values, name).toEqual([...new Set(option.values)].sort((a, b) => a - b))
         expect(option.values.every(Number.isInteger), name).toBe(true)
         expect(option.values, name).toContain(option.default)
+        if (option.key === 'musicTrack') {
+          expect(isRhythmGame(game.gameId), name).toBe(true)
+          expect(runtimeSource, name).toMatch(/RhythmMusic\.load\([^\n]*this\.ctx\.options\?\.musicTrack\)/)
+          continue
+        }
         expect(source, name).toMatch(new RegExp(`ctx\\.options\\?\\.${option.key}\\b`))
       }
     }

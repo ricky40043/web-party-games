@@ -6,35 +6,59 @@ afterEach(()=>{
  vi.unstubAllGlobals()
 })
 
-describe('optional Gemini rhythm music',()=>{
- const prepare=(flag:string)=>{
-  vi.stubEnv('VITE_ENABLE_GEMINI_RHYTHM',flag)
-  vi.stubGlobal('AudioContext',class {})
-  const fetch=vi.fn().mockResolvedValue({ok:false})
+describe('built-in rhythm scores',()=>{
+ const prepare=()=>{
+  const createBuffer=vi.fn((_channels:number,length:number,sampleRate:number)=>{
+   const samples=new Float32Array(length)
+   return {getChannelData:()=>samples,length,sampleRate}
+  })
+  const fetch=vi.fn()
   vi.stubGlobal('fetch',fetch)
-  return fetch
+  vi.stubGlobal('AudioContext',class {
+   destination={}
+   createBuffer=createBuffer
+   createGain(){return {gain:{value:0},connect:vi.fn(),disconnect:vi.fn()}}
+   async close(){}
+  })
+  return {createBuffer,fetch}
  }
 
- it.each(['false','TRUE','1',''])('does not request assets without an exact opt-in: %s',async flag=>{
-  const fetch=prepare(flag)
-  await expect(RhythmMusic.load('018-beat-drummer','round',40,1)).resolves.toBeUndefined()
+ it('leaves other game soundtracks alone',async()=>{
+  const {createBuffer,fetch}=prepare()
+  await expect(RhythmMusic.load('017-red-light','test',40,1)).resolves.toBeUndefined()
+  expect(createBuffer).not.toHaveBeenCalled()
   expect(fetch).not.toHaveBeenCalled()
  })
 
- it('keeps conductor on the original tempo schedule even with opt-in',async()=>{
-  const fetch=prepare('true')
-  await expect(RhythmMusic.load('034-conductor','round',40,1)).resolves.toBeUndefined()
+ it.each([['018-beat-drummer','B02'],['019-kitchen-rhythm','A01'],['033-dance-copy','B04'],
+  ['035-hotdog-catch','A03'],['036-sandwich-stack','D02'],['250-tablecloth-pull','D03'],
+  ['251-marching-baton','C02'],['265-fruit-skewer-beat','B03'],['296-laundry-rhythm','A04'], ['297-star-voyage','D04']])
+ ('loads a beat-grid score for %s without fetching an MP3',async(game,id)=>{
+  const {fetch}=prepare()
+  const score=await RhythmMusic.load(game,'test',8,1)
+  expect(score?.track.id).toBe(id)
+  expect(score!.beats.length).toBeGreaterThan(10)
   expect(fetch).not.toHaveBeenCalled()
+  score!.close()
  })
 
- it.each(['018-beat-drummer','020-copy-clap'])('permits supported games after explicit opt-in: %s',async game=>{
-  const fetch=prepare('true')
-  await expect(RhythmMusic.load(game,'round',40,1)).resolves.toBeUndefined()
-  expect(fetch).toHaveBeenCalledOnce()
-  expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/media\/music\/catalog\.json$/))
+ it('uses the song selected by the host for a shared rhythm score',async()=>{
+  prepare()
+  const score=await RhythmMusic.load('297-star-voyage','test',8,1,4)
+  expect(score?.track.id).toBe('A05')
+  score!.close()
+ })
+
+ it('gives copy clap a live audio timeline for the call-and-response',async()=>{
+  const {createBuffer,fetch}=prepare()
+  const score=await RhythmMusic.load('020-copy-clap','test',45,1)
+  expect(score?.track.id).toBe('左右拍手組曲')
+  expect(score?.beats).toEqual([])
+  expect(createBuffer).toHaveBeenCalledWith(1,45*24000,24000)
+  expect(fetch).not.toHaveBeenCalled()
+  score!.close()
  })
 })
-
 
 describe('rhythm transport lifecycle',()=>{
  it('places guides on the decoded soundtrack sample grid, including subdivisions',()=>{
@@ -67,5 +91,63 @@ describe('rhythm transport lifecycle',()=>{
   ac.currentTime=10;music.resume();expect(sources[1].start).toHaveBeenCalledWith(10,3)
   music.start();expect(sources[1].stop).toHaveBeenCalledOnce();expect(sources[2].start).toHaveBeenCalledWith(10,0)
   music.close();music.close();expect(sources[2].stop).toHaveBeenCalledOnce();expect(ac.close).toHaveBeenCalledOnce()
+ })
+})
+
+describe('sample-aligned music for the two phone rhythm games', () => {
+ it('renders all selectable scores and both charts on the same ordered beat grid', async () => {
+  const { makeRhythmScore } = await import('./rhythm-score')
+  const { makeChart: laundryChart } = await import('../games/296-laundry-rhythm/logic')
+  const { makeChart: voyageChart } = await import('../games/297-star-voyage/logic')
+  let pcm: Float32Array
+  const ac = { createBuffer: (_channels: number, length: number) => {
+   pcm = new Float32Array(length)
+   return { getChannelData: () => pcm, length }
+  }} as unknown as AudioContext
+  const ids = new Set()
+  for (let slot = 0; slot < 20; slot++) {
+   const { track } = makeRhythmScore(ac, '296-laundry-rhythm', 'test', 40, slot)
+   ids.add(track.id)
+   expect(pcm!.length).toBe(960000)
+   const grid = new Set(track.beats.map(t => t * 1000).map(Math.round))
+   const hasBeat = (t: number) => grid.has(t)
+   expect(laundryChart(track.beats, 2).every(n => hasBeat(n.t) && hasBeat(n.end))).toBe(true)
+   expect(voyageChart(track.beats, 2).every(n => hasBeat(n.t))).toBe(true)
+   for (const at of track.beats.filter(t => t < 39.95)) {
+    const start = Math.round(at * 24000)
+    const onset = pcm!.subarray(start + 30, start + 216)
+    expect(Math.max(...onset) - Math.min(...onset)).toBeGreaterThan(.28)
+   }
+  }
+  expect(ids.size).toBe(20)
+ })
+
+ it('uses the speaker output timestamp and preserves the position across pauses', () => {
+  let perf = 1000
+  const spy = vi.spyOn(performance, 'now').mockImplementation(() => perf)
+  const ac = {
+   state: 'running', currentTime: 1, destination: {},
+   getOutputTimestamp: () => ({ contextTime: ac.currentTime - .09, performanceTime: perf - 10 }),
+   createGain: () => ({ gain: { value: 0 }, connect: vi.fn(), disconnect: vi.fn() }),
+   createBufferSource: () => ({ stop: vi.fn(), disconnect: vi.fn(), start: vi.fn(), connect: vi.fn(), playbackRate: { value: 1 } }),
+   close: vi.fn().mockResolvedValue(undefined)
+  }
+  const track = { id: 'A01', file: '', bpm: 120, offset: 0, duration: 40, beats: [0, .5, 1] }
+  const music = new RhythmMusic(track, track.beats, ac as unknown as AudioContext, { duration: 40 } as AudioBuffer, 1, 1, null, true)
+  try {
+   music.start()
+   expect(music.position()).toBe(0)
+   perf = 1400; ac.currentTime = 1.4
+   expect(music.position()).toBeCloseTo(.32)
+   music.pause()
+   perf = 2000; ac.currentTime = 2
+   expect(music.position()).toBeCloseTo(.32)
+   music.resume()
+   perf = 2180; ac.currentTime = 2.18
+   expect(music.position()).toBeCloseTo(.42)
+  } finally {
+   music.close()
+   spy.mockRestore()
+  }
  })
 })

@@ -10,7 +10,7 @@ export function drawRhythmRail(g: CanvasRenderingContext2D, notes: readonly Phon
   const right = 1280
   const target = left + 101
   const upcoming = notes.filter(note => note.t - songMs >= -210 && note.t - songMs <= 1700)
-  const active = upcoming.some(note => Math.abs(note.t - songMs) <= 110)
+  const active = upcoming.some(note => songMs >= note.t && songMs - note.t < 85)
   g.save()
   draw.roundRect(g, left, y, right - left, 94, 18, '#081426ee', active ? '#fef08a' : '#73a7c8', active ? 4 : 2)
   draw.text(g, label, left + 20, y + 21, 20, '#e0f2fe', 'left')
@@ -59,21 +59,23 @@ export abstract class RhythmStage<L extends Round> extends BatchStage<L> {
       lanes: this.rhythmLabels.length, laneLabels: this.rhythmLabels, notes: this.chart }
   }
 
+  protected rhythmInput(input: PlayerInput) { return input.inputType === 'press' }
+
   protected play(input: PlayerInput) {
-    if (input.inputType !== 'press') {
-      super.play(input)
+    if (!this.rhythmInput(input)) {
+      if (input.inputType === 'axis') super.play(input)
       return
     }
     const player = this.logic.players[input.playerId]
     if (!player) return
     const before = player.score
-    const accepted = this.logic.press(input.playerId, this.now)
+    const hitAt = Math.max(0, this.ctx.inputTime(input) - this.chartOrigin)
+    const accepted = this.logic.press(input.playerId, hitAt / 1000)
     const points = player.score - before
     const kind = points >= 3 ? 'perfect' : points > 0 ? 'good' : 'miss'
     const text = kind === 'perfect' ? '完美 +3' : kind === 'good' ? '稍偏 +1' : accepted ? '沒踩到拍點' : '未命中'
     const color = kind === 'perfect' ? '#fef08a' : kind === 'good' ? '#86efac' : '#fda4af'
     const elapsed = this.ctx.gameTime()
-    const hitAt = this.now * 1000
     const nearest = this.chart.reduce<PhoneRhythmNote | undefined>((best, note) =>
       !best || Math.abs(note.t - hitAt) < Math.abs(best.t - hitAt) ? note : best, undefined)
     this.lastGrade = { at: elapsed, name: this.ctx.player(input.playerId)?.name ?? '', text, color }

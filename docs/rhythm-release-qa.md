@@ -1,12 +1,16 @@
 # A–D music acceptance checklist (draft, not release approval)
 
-The current rhythm runtime sends the same transport to the phone, host chart,
-and input judge. Optional MP3s use the measured source grid and mix a short
-guide into the decoded audio at each playable target, including subdivisions.
-020 plays its own demonstrated pattern without an unrelated backing track.
-034 plays its four-movement orchestra from the same beat schedule used for
-judging. The pilot notes below describe the earlier MP3 experiments; the
-physical-device listening checks still apply.
+The twelve rhythm games generate their active score and timing from the same
+transport. Standard games render the selected built-in arrangement and its
+chart guides together. 020 schedules its live demonstration patterns on that
+audio clock. 034 performs a single piano arrangement of Beethoven’s Ode to Joy at 100 BPM. Its left-hand attacks are the conductor’s quarter-note targets. The handset uses the synchronized
+transport for presentation and judging.
+
+The MP3 experiments below document earlier timing work. The playable scores
+above use the built-in arrangements. Physical-device listening checks still
+apply. For local video review, compare recorded audio onsets against the
+recorded frame markers and report those raw differences separately from the
+audio's beat-to-beat difference against the planned score.
 
 ## Provenance and repeatable measurements
 

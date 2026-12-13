@@ -82,7 +82,7 @@ export interface ControllerConfig {
   /** rhythm 的軌道數 */
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
-  swingDirection?: 'down' | 'up' | 'any'
+  swingDirection?: 'down' | 'up' | 'forward' | 'any'
   /** Rhythm swing games use an immediate tap for the touch fallback. */
   rhythmTap?: boolean
   /** joystick：是否顯示主要動作鍵（送出 press id:'a'） */

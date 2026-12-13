@@ -20,6 +20,7 @@ export type SwingDir = 'up' | 'down' | 'left' | 'right' | 'forward' | 'back'
 export interface SwingEvent {
   dir: SwingDir
   power: number // 0..1
+  at: number // 時間以最大力道的感測樣本為準
 }
 
 export type MotionSupport = 'ok' | 'needs-permission' | 'insecure' | 'unsupported'
@@ -51,6 +52,7 @@ export class SwingDetector {
   private peak = 0
   private onset = { x: 0, y: 0, z: 0 }
   private startedAt = 0
+  private peakAt = 0
   private lastFire = -Infinity
 
   constructor(
@@ -74,6 +76,7 @@ export class SwingDetector {
       this.armed = false
       this.startedAt = s.t
       this.peak = mag
+      this.peakAt = s.t
       this.onset = { x: s.x, y: s.y, z: s.z }
       return null
     }
@@ -82,12 +85,12 @@ export class SwingDetector {
     const onsetMag = Math.hypot(this.onset.x, this.onset.y, this.onset.z)
     const reversed = onsetMag >= this.threshold / 2 && linear >= this.threshold / 2 && dot < -0.35 * onsetMag * linear
     // 煞車不應改寫起始方向，也不應因反向高峰將力道灌大。
-    if (!reversed) this.peak = Math.max(this.peak, mag)
+    if (!reversed && mag > this.peak) { this.peak = mag; this.peakAt = s.t }
     if (!quiet && !reversed && s.t - this.startedAt < this.captureMs) return null
     this.active = false
     this.armed = quiet
     this.lastFire = s.t
-    return { dir: dominantDir(this.onset), power: normalizePower(this.peak, this.threshold, this.maxMag) }
+    return { dir: dominantDir(this.onset), power: normalizePower(this.peak, this.threshold, this.maxMag), at: this.peakAt }
   }
 
   reset() {
@@ -99,8 +102,53 @@ export class SwingDetector {
   }
 }
 
+/** A forward poke starts with two axial samples. The return and sideways swings require a new quiet start. */
+export class ForwardThrustDetector {
+  private candidate?: MotionSample
+  private quietSince: number | undefined
+  private blocked = false
+  private lastFire = -Infinity
+
+  push(sample: MotionSample): SwingEvent | null {
+    const { x, y, z, t, rotation = 0 } = sample
+    if (![x, y, z, t, rotation].every(Number.isFinite)) return null
+    const quiet = Math.hypot(x, y, z) < 2.7 && rotation < 65
+    if (quiet) {
+      this.candidate = undefined
+      this.quietSince ??= t
+      if (t - this.quietSince >= 45 && t - this.lastFire >= 175) this.blocked = false
+      return null
+    }
+    this.quietSince = undefined
+    if (this.blocked) return null
+    const speed = -z
+    if (speed < 6.3 || speed < Math.hypot(x, y) * 1.55 || rotation > 110) {
+      this.candidate = undefined
+      if (Math.hypot(x, y, z) >= 6.3 || rotation > 110) this.blocked = true
+      return null
+    }
+    const previous = this.candidate
+    if (!previous || t <= previous.t || t - previous.t > 85) {
+      this.candidate = sample
+      return null
+    }
+    const peak = previous.z < z ? previous : sample
+    this.candidate = undefined
+    this.blocked = true
+    this.lastFire = t
+    return { dir: 'forward', power: normalizePower(-peak.z, 6.3, 24), at: peak.t }
+  }
+
+  reset() {
+    this.candidate = undefined
+    this.quietSince = undefined
+    this.blocked = false
+    this.lastFire = -Infinity
+  }
+}
+
 /** 目前各遊戲的方向為操作提示，而非獨立計分規則；不因手機握法或座標軸不同丟棄輸入。 */
-export function resolveSwingDirection(want: 'up' | 'down' | 'any' | undefined, measured: SwingDir): SwingDir {
+export function resolveSwingDirection(want: 'up' | 'down' | 'forward' | 'any' | undefined, measured: SwingDir): SwingDir {
   return want === 'up' || want === 'down' ? want : measured
 }
 

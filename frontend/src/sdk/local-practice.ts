@@ -15,7 +15,7 @@ export function practiceRoster(meta:Pick<CatalogEntry,'minPlayers'|'maxPlayers'>
 /** Reject stale controller events (including unmount-time neutral updates) before they can restart a sender timer. */
 class LocalInputSender extends InputSender {
  constructor(gameId:string,roundId:string,send:ConstructorParameters<typeof InputSender>[2],private allowed:()=>boolean){super(gameId,roundId,send)}
- override discrete(type:string,data:Record<string,unknown>={}){if(this.allowed())super.discrete(type,data)}
+ override discrete(type:string,data:Record<string,unknown>={},eventTime?:number){if(this.allowed())super.discrete(type,data,eventTime)}
  override continuous(type:string,data:Record<string,unknown>){if(this.allowed())super.continuous(type,data)}
  override flush(force=false){if(this.allowed())super.flush(force)}
 }
@@ -34,7 +34,7 @@ export function practicePress(config:ControllerConfig,sender:InputSender){
 }
 export function practiceRelease(config:ControllerConfig,sender:InputSender,ms:number){
  if(config.type==='hold-release')sender.discrete('release')
- if(config.type==='swing')sender.discrete('swing',{dir:config.swingDirection==='up'?'up':'down',power:Math.round(Math.max(.05,Math.min(1,ms/900))*100)/100,fallback:true})
+ if(config.type==='swing')sender.discrete('swing',{dir:config.swingDirection==='forward'?'forward':config.swingDirection==='up'?'up':'down',power:Math.round(Math.max(.05,Math.min(1,ms/900))*100)/100,fallback:true})
 }
 export function practiceAxis(config:ControllerConfig,sender:InputSender,x:number,y:number,flush=false){
  const len=Math.max(1,Math.hypot(x,y))

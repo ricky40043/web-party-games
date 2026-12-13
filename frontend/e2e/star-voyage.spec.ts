@@ -1,23 +1,55 @@
 import {expect,test} from '@playwright/test'
-test('star voyage shows the same game locally, steers and judges a beat without a room',async({page},info)=>{
+import {holdAngle, makeChart, wrap} from '../src/games/297-star-voyage/logic'
+import {geometry} from '../src/games/297-star-voyage/visual'
+import {makeChart as laundryChart, target as laundryTarget} from '../src/games/296-laundry-rhythm/logic'
+
+test('star voyage steers through a catch and dodges a meteor using motion events', async ({page},info)=>{
  const sockets:string[]=[]
  page.on('websocket',ws=>sockets.push(ws.url()))
+ await page.addInitScript(()=>{
+  Object.defineProperty(DeviceMotionEvent,'requestPermission',{configurable:true,value:async()=> 'granted'})
+ })
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-start').click()
- const left=page.getByTestId('voyage-left'),unlock=page.getByTestId('rhythm-unlock')
- await expect.poll(async()=>await left.isEnabled()||await unlock.isVisible(),{timeout:25000}).toBe(true)
- if(await unlock.isVisible())await unlock.click()
- await expect(left).toBeEnabled()
- await left.click()
- const canvas=page.getByTestId('voyage-canvas')
- await expect(canvas).toHaveAttribute('data-roll','-45')
- await expect.poll(async()=>Number((await canvas.getAttribute('data-song-ms'))??0),{timeout:10000}).toBeGreaterThan(1500)
- await expect(page.getByTestId('voyage-phone-3d')).toHaveAttribute('data-asset-status','loaded')
- // Turn the ship repeatedly through both collectors so at least one catch or dodge is scored.
- for(let i=0;i<8;i++){await left.click();await page.waitForTimeout(420)}
- await expect.poll(async()=>Number((await page.getByTestId('voyage-score').textContent())?.split(' ')[0]??0),{timeout:12000}).toBeGreaterThan(0)
+ const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
+ await phone.getByTestId('voyage-motion').click()
+ const unlocked=page.getByTestId('rhythm-unlock')
+ if(await unlocked.isVisible())await unlocked.click()
+ await expect(phone.getByTestId('voyage-phone-3d')).toHaveAttribute('data-asset-status','loaded')
+ const title=phone.locator('.hud span').first()
+ await expect(title).toHaveText(/A0|B0|C0|D0/)
+ const bpm=Number((await title.textContent())!.match(/(\d+) BPM/)![1])
+ const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
+ const first=chart.find(n=>n.kind==='catch')!
+ const hazard=chart.find(n=>n.kind==='avoid')!
+ const bank=wrap(first.angle)
+ await page.evaluate(({bank,firstAt,avoidAt,away})=>{
+  const audit:unknown[]=[{firstAt,avoidAt,bank,away}]
+  ;(window as unknown as {voyageAudit:unknown[]}).voyageAudit=audit
+  const canvas=document.querySelector<HTMLCanvasElement>('[data-testid="voyage-canvas"]')!
+  function tilt(){
+   const t=Number(canvas.dataset.songMs)
+   const angle=(90+(t>=avoidAt-660?away:t>=firstAt-650?bank:0))*Math.PI/180
+   window.dispatchEvent(new DeviceMotionEvent('devicemotion',{
+    accelerationIncludingGravity:{x:9.8*Math.sin(angle),y:-9.8*Math.cos(angle),z:0}
+   }))
+   if(t>avoidAt-700&&t<avoidAt+300)audit.push([t,angle,canvas.dataset.roll])
+   if(!Number.isFinite(t)||t<avoidAt+1200)requestAnimationFrame(tilt)
+  }
+  tilt()
+ },{bank,firstAt:first.t,avoidAt:hazard.t,away:hazard.escapeRoll!})
+ await expect(phone).toHaveAttribute('data-steering','motion')
+ await expect(phone.getByTestId('voyage-steering-slider')).toHaveCount(0)
+ await expect(canvas).toHaveAttribute('data-roll',String(bank),{timeout:6000})
+ await expect(phone.getByTestId('rhythm-input-feedback')).toHaveAttribute('data-grade','perfect+')
+ try {
+  await expect(phone.getByTestId('rhythm-input-feedback')).toHaveText('成功閃避',{timeout:7000})
+ } finally {
+  await info.attach('device-roll', {body:JSON.stringify(await page.evaluate(()=> (window as unknown as {voyageAudit:unknown[]}).voyageAudit)),contentType:'application/json'})
+ }
+ await expect.poll(async()=>Number((await phone.getByTestId('voyage-score').textContent())?.split(' ')[0]??0)).toBeGreaterThan(0)
  const host=page.getByTestId('voyage-host-3d')
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')
@@ -26,6 +58,53 @@ test('star voyage shows the same game locally, steers and judges a beat without 
  await page.screenshot({path:info.outputPath('voyage-phone-and-stage.png')})
  expect(sockets.filter(url=>new URL(url).pathname==='/ws')).toHaveLength(0)
 })
+
+test('the circular phone board scores a timed tap, a complete hold, and a swipe', async ({page}, info)=>{
+ await page.setViewportSize({width:1280,height:800})
+ await page.goto('/practice')
+ await page.getByTestId('practice-search').fill('297')
+ await page.getByTestId('practice-pick-297-star-voyage').click()
+ await page.getByTestId('practice-start').click()
+ const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
+ await phone.getByTestId('voyage-touch-fallback').click()
+ const unlock=page.getByTestId('rhythm-unlock')
+ if(await unlock.isVisible())await unlock.click()
+ await expect(phone.getByTestId('voyage-phone-3d')).toHaveAttribute('data-asset-status','loaded')
+ const bpm=Number((await phone.locator('.hud span').first().textContent())!.match(/(\d+) BPM/)![1])
+ const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
+ const tap=chart.find(n=>n.kind==='tap')!,hold=chart.find(n=>n.kind==='slide')!,flick=chart.find(n=>n.kind==='flick')!
+ const box=(await canvas.boundingBox())!
+ const {cx,cy,r,rx}=geometry(box.width,box.height,true)
+ const where=(angle:number)=>({x:box.x+cx+rx*Math.cos(angle*Math.PI/180),y:box.y+cy+r*Math.sin(angle*Math.PI/180)})
+ const at=async (song:number)=>page.waitForFunction(t=>Number(document.querySelector('[data-testid="voyage-canvas"]')?.getAttribute('data-song-ms'))>=t,song,{polling:'raf'})
+ const feedback=phone.getByTestId('rhythm-input-feedback')
+ const first=where(tap.angle)
+ await page.mouse.move(first.x,first.y)
+ await at(tap.t-40)
+ await page.mouse.down()
+ await page.mouse.up()
+ await expect(feedback).toHaveAttribute('data-grade',/perfect/)
+ const holdPoint=where(hold.angle)
+ await page.mouse.move(holdPoint.x,holdPoint.y)
+ await at(hold.t-115)
+ await page.mouse.down()
+ await at(hold.t+80)
+ await expect(canvas).toHaveAttribute('data-holding','1')
+ await at(hold.end!+20)
+ await expect(feedback).toHaveAttribute('data-grade',/perfect/)
+ const tail=where(holdAngle(hold,hold.end!))
+ await page.mouse.move(tail.x,tail.y)
+ await page.mouse.up()
+ const swipe=where(flick.angle)
+ await page.mouse.move(swipe.x,swipe.y)
+ await at(flick.t-42)
+ await page.mouse.down()
+ await page.mouse.move(swipe.x,swipe.y+14)
+ await page.mouse.up()
+ await expect(feedback).toHaveAttribute('data-grade',/perfect|good/)
+ await page.screenshot({path:info.outputPath('voyage-circular-board.png')})
+})
+
 test('eight player host view renders without eight WebGL contexts',async({page},info)=>{
  await page.setViewportSize({width:1280,height:800})
  await page.goto('/practice')
@@ -33,10 +112,13 @@ test('eight player host view renders without eight WebGL contexts',async({page},
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-count-8').click()
  await page.getByTestId('practice-start').click()
- const left=page.getByTestId('voyage-left'),unlock=page.getByTestId('rhythm-unlock')
- await expect.poll(async()=>await left.isEnabled()||await unlock.isVisible(),{timeout:25000}).toBe(true)
+ await page.getByTestId('voyage-touch-fallback').click()
+ const slider=page.getByTestId('voyage-steering-slider'),unlock=page.getByTestId('rhythm-unlock')
+ await expect.poll(async()=>await slider.isEnabled()||await unlock.isVisible(),{timeout:25000}).toBe(true)
  if(await unlock.isVisible())await unlock.click()
- await expect(left).toBeEnabled()
+ await expect(slider).toBeEnabled()
+ await slider.fill('36')
+ await expect(page.getByTestId('voyage-canvas')).toHaveAttribute('data-roll','36')
  await expect(page.getByTestId('practice-player-8')).toBeVisible()
  await expect(page.getByTestId('practice-stage').locator('canvas[data-render-engine="webgl"]')).toHaveCount(1)
  await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-asset-status','loaded')
@@ -56,6 +138,18 @@ test('laundry eight-player stage and unobstructed phone ring load imported asset
  await expect.poll(async()=>await shake.isEnabled()||await unlock.isVisible(),{timeout:30000}).toBe(true)
  if(await unlock.isVisible())await unlock.click()
  await expect(shake).toBeEnabled()
+ const ack=phone.getByTestId('rhythm-input-feedback')
+ await shake.click()
+ await expect(ack).toHaveText('收到搖晃')
+ const bpm=Number((await phone.locator('.track').textContent())!.match(/(\d+) BPM/)![1])
+ const first=laundryChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))[0]
+ const target=laundryTarget(first)
+ const box=(await ring.boundingBox())!
+ await page.mouse.move(box.x+box.width*target.x/100,box.y+box.height*target.y/100)
+ await page.waitForFunction(at=>Number(document.querySelector('[data-testid="laundry-ring"]')?.getAttribute('data-song-ms'))>=at-48,first.t,{polling:'raf'})
+ await page.mouse.down()
+ await page.mouse.up()
+ await expect(ack).toHaveAttribute('data-grade',/^(perfect|great)$/)
  const host=stage.getByTestId('laundry-host-3d')
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')

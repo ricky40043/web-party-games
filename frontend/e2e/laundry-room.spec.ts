@@ -37,6 +37,7 @@ test('laundry real room host and independent portrait phone',async({browser},inf
   const party={host,players,roomId,contexts}
   await expect(host.getByTestId('lobby-players').locator('> div')).toHaveCount(2)
   await startWithPlaylist(party,['296-laundry-rhythm'])
+  await expect(players[0].getByTestId('laundry-ring')).toBeVisible()
   await host.getByTestId('begin-round').click()
   const canvas=host.getByTestId('laundry-host-3d')
   await expect(canvas).toHaveAttribute('data-render-engine','webgl',{timeout:45000})
