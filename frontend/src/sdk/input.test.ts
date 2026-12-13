@@ -25,7 +25,9 @@ describe('InputSender', () => {
     vi.advanceTimersByTime(200)
     sender.discrete('beat', { lane: 0 }, performance.now() - 77)
     sender.discrete('beat', { lane: 0 }, performance.now() - 1400)
-    expect(sent.map(input => input.timestamp)).toEqual([4923, 5000])
+    // performance.now() keeps moving between the two calls, so allow a few ms.
+    expect(sent[0].timestamp as number).toBeCloseTo(4923, -1)
+    expect(sent[1].timestamp).toBe(5000)
   })
 
   it('連續輸入以 25Hz 合併，只送最新狀態', () => {

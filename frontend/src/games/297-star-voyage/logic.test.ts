@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { escapeField, geometry, shipX, targetPoint } from './visual'
+import { CATCH_ZONE_DEGREES, geometry, targetPoint } from './visual'
 import {
-  acceptEntries, aimAt, catchDistance, escapeGrade, holdAngle, makeChart, stats, VoyageJudge, wrap,
+  acceptEntries, aimAt, catchDistance, catchTurn, makeChart, stats, VoyageJudge, wrap,
   type Grade, type Note,
 } from './logic'
 
+const chart0NoHazards = (charts: Note[][]) => charts.every(c => c.every(n => ['tap', 'slide', 'miniSlide', 'catch', 'flick', 'rotate'].includes(n.kind)) && c.filter(n => n.kind === 'catch').length >= 4)
 const note = (kind: Note['kind'], extra: Partial<Note> = {}): Note => ({ id: 0, t: 1000, kind, angle: 0, ...extra })
 const point = (angle = 0, radius = 1) => ({ angle, radius })
 
@@ -18,36 +19,34 @@ describe('star voyage rotation and rhythm', () => {
       expect(chart.every((n, i) => n.id === i && grid.has(n.t) && (n.end === undefined || n.t < n.end && grid.has(n.end)))).toBe(true)
       expect(chart.filter(n => n.kind === 'rotate').map(n => n.dir)).toEqual(expect.arrayContaining([1, -1]))
     }
-    expect(charts[1].some(n => n.endAngle !== undefined && n.endAngle !== n.angle)).toBe(true)
+    expect(chart0NoHazards(charts)).toBe(true)
     expect(charts[2].some(n => n.kind === 'miniSlide')).toBe(true)
     expect(charts[3].some(n => n.combined && n.kind === 'flick')).toBe(true)
     expect(charts[3].length).toBeGreaterThan(charts[0].length)
   })
 
-  it('judges two thumbs independently, only at the outside ring and at the note angle', () => {
+  it('judges two thumbs independently by time, anywhere on the screen', () => {
     const a = note('tap', { angle: 35 }), b = note('tap', { id: 1, angle: -145 })
     const judge = new VoyageJudge([a, b])
-    judge.sample(35, 990)
-    judge.press(0, point(0, .4), 1000)
-    judge.press(0, point(45), 1000)
+    judge.press(0, point(0, .4), 700)
     expect(judge.judged.size).toBe(0)
-    judge.press(1, point(), 1000)
-    judge.press(2, point(180), 1000)
+    judge.press(1, point(90, .2), 1000)
+    judge.press(2, point(-120, 1.4), 1010)
     expect(stats([a, b], judge.judged)).toMatchObject({ score: 1000000, combo: 2 })
-    const actual = targetPoint(a, 35, 100, 100, 60)
-    expect(aimAt(actual.x, actual.y, 100, 100, 60)).toEqual(point())
   })
 
-  it('places landscape touch targets within thumb reach and maps them back to the same angles', () => {
-    const { cx, cy, r, rx } = geometry(844, 270, true)
-    expect(rx).toBeGreaterThan(844 / 4)
+  it('draws a true circle taller than the landscape phone, turning the world against the roll', () => {
+    const { cx, cy, r, rx } = geometry(844, 390, true)
+    expect(rx).toBe(r)
+    expect(r * 2).toBeGreaterThan(390)
+    expect(r * 2).toBeLessThan(844)
     for (const angle of [0, 180, -39, 214]) {
-      const target = targetPoint(note('tap', { angle }), 0, cx, cy, r, 1000, rx)
-      const aim = aimAt(target.x, target.y, cx, cy, r, rx)
-      expect(wrap(aim.angle - angle)).toBeCloseTo(0)
+      const target = targetPoint(note('tap', { angle }), 30, cx, cy, r, 1000)
+      const aim = aimAt(target.x, target.y, cx, cy, r)
+      expect(wrap(aim.angle - (angle - 30))).toBeCloseTo(0)
       expect(aim.radius).toBeCloseTo(1)
     }
-    expect(geometry(390, 720, true).rx).toBe(geometry(390, 720, true).r)
+    expect(Math.abs(catchTurn(50, 50 - CATCH_ZONE_DEGREES / 2))).toBeLessThanOrEqual(CATCH_ZONE_DEGREES)
   })
 
   it('only grants a hold after the tail and reports early release', () => {
@@ -66,26 +65,6 @@ describe('star voyage rotation and rhythm', () => {
     release.release(1)
     release.tick(1066)
     expect(release.judged.get(0)).toBe('miss')
-  })
-
-  it('requires the finger to follow a curved slide and keeps the shorter hit target narrower', () => {
-    const n = note('miniSlide', { end: 1500, angle: -20, endAngle: 20 })
-    const still = new VoyageJudge([n])
-    still.press(1, point(-20), 1000)
-    for (let t = 1000; t <= 1500; t += 10) still.tick(t)
-    expect(still.judged.get(0)).toBe('miss')
-    const moving = new VoyageJudge([n])
-    moving.press(1, point(-20), 1000)
-    for (let t = 1000; t <= 1500; t += 10) {
-      moving.move(1, point(holdAngle(n, t)), t, 2)
-      moving.tick(t)
-    }
-    expect(moving.judged.get(0)).toBe('perfect+')
-    const short = new VoyageJudge([note('miniSlide')])
-    short.press(1, point(20), 980)
-    short.tick(1000)
-    short.tick(1160)
-    expect(short.judged.get(0)).toBe('miss')
   })
 
   it('accepts a catch at either collector without touch, using the angle on the beat', () => {
@@ -129,39 +108,10 @@ describe('star voyage rotation and rhythm', () => {
     judge.move(1, point(4), 1010, 16)
     expect(judge.judged.get(0)).toBe('perfect+')
     const wrong = new VoyageJudge([note('tap', { angle: 45, combined: true })])
+    wrong.sample(-20, 990)
     wrong.press(1, point(45), 1000)
     wrong.tick(1160)
     expect(wrong.judged.get(0)).toBe('miss')
-  })
-
-  it('keeps a clear route amid the meteors and judges both directions at crossing', () => {
-    const chart = makeChart(Array.from({ length: 80 }, (_, i) => i * .5))
-    for (const dir of [-1, 1] as const) {
-      const hazard = chart.find(n => n.kind === 'avoid' && n.dir === dir)!
-      const field = escapeField(hazard, hazard.t, 200, 100, 100)
-      expect(field.targetX).toBe(shipX(200, 100, hazard.escapeRoll!))
-      expect(Math.sign(field.targetX - 200)).toBe(dir)
-      expect(field.rocks.length).toBeGreaterThanOrEqual(5)
-      expect(field.rocks.every(rock => Math.abs(rock.x - field.targetX) > field.clearance)).toBe(true)
-      const moved = new VoyageJudge([hazard])
-      moved.sample(hazard.escapeRoll!, hazard.t - 10)
-      moved.tick(hazard.t)
-      expect(moved.judged.get(hazard.id)).toBe('perfect+')
-      const unavailable = new VoyageJudge([hazard])
-      unavailable.sample(hazard.escapeRoll!, hazard.t - 10)
-      unavailable.tick(hazard.t, false)
-      expect(unavailable.judged.has(hazard.id)).toBe(false)
-      const wrong = new VoyageJudge([hazard])
-      wrong.sample(-hazard.escapeRoll!, hazard.t - 10)
-      wrong.tick(hazard.t)
-      expect(wrong.judged.get(hazard.id)).toBe('miss')
-      expect(escapeGrade(hazard, 0)).toBe('miss')
-    }
-    const hazard = note('avoid')
-    const old = new VoyageJudge([hazard])
-    old.sample(0, 991)
-    old.tick(1000)
-    expect(stats([hazard], old.judged).shield).toBe(80)
   })
 
   it('rejects malformed, repeated and premature packets, including a hold reported before its tail', () => {

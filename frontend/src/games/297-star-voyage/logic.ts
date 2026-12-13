@@ -1,4 +1,4 @@
-export type Kind = 'tap' | 'slide' | 'miniSlide' | 'catch' | 'flick' | 'rotate' | 'avoid'
+export type Kind = 'tap' | 'slide' | 'miniSlide' | 'catch' | 'flick' | 'rotate'
 export type Grade = 'perfect+' | 'perfect' | 'good' | 'miss'
 export interface Note {
   id: number
@@ -7,7 +7,6 @@ export interface Note {
   angle: number
   dir?: -1 | 1
   combined?: boolean
-  escapeRoll?: number
   end?: number
   endAngle?: number
 }
@@ -20,7 +19,6 @@ export const distance = (a: number, b: number) => Math.abs(wrap(a - b))
 export const catchDistance = (angle: number, roll: number) => Math.min(distance(angle, roll), distance(angle, roll + 180))
 export const catchTurn = (angle: number, roll: number) => ((angle - roll + 90) % 180 + 180) % 180 - 90
 export const isHold = (note: Note) => note.kind === 'slide' || note.kind === 'miniSlide'
-export const ESCAPE_CLEARANCE_DEGREES = 20
 export const NOTE_LEAD_MS = 1350
 const HIT_WINDOW = 155
 const grades: Grade[] = ['perfect+', 'perfect', 'good', 'miss']
@@ -28,15 +26,6 @@ const points: Record<Grade, number> = { 'perfect+': 100, perfect: 99, good: 40, 
 const weaker = (a: Grade, b: Grade) => grades[Math.max(grades.indexOf(a), grades.indexOf(b))]
 export const timing = (delta: number): Grade => Math.abs(delta) <= 55 ? 'perfect+' : Math.abs(delta) <= 95 ? 'perfect' : Math.abs(delta) <= HIT_WINDOW ? 'good' : 'miss'
 const alignment = (delta: number): Grade => delta <= 10 ? 'perfect+' : delta <= 18 ? 'perfect' : delta <= 28 ? 'good' : 'miss'
-
-export function escapeGrade(note: Note, roll: number): Grade {
-  if (note.escapeRoll === undefined) {
-    const clearance = catchDistance(note.angle, roll)
-    return clearance >= 48 ? 'perfect+' : clearance >= 40 ? 'perfect' : clearance >= 28 ? 'good' : 'miss'
-  }
-  const error = distance(note.escapeRoll, roll)
-  return error <= 10 ? 'perfect+' : error <= 15 ? 'perfect' : error <= ESCAPE_CLEARANCE_DEGREES ? 'good' : 'miss'
-}
 
 export function holdAngle(note: Note, time: number) {
   if (note.end === undefined || note.endAngle === undefined) return note.angle
@@ -49,16 +38,16 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
   const grid = beats.map(t => Math.round(t * 1000)).filter(t => t >= 2100 && t <= 38500)
   const notes: Omit<Note, 'id'>[] = []
   const shapes = [
-    { catch: -35, escape: 33, turn: -1 },
-    { catch: 27, escape: -33, turn: 1 },
-    { catch: 48, escape: -30, turn: 1 },
-    { catch: -47, escape: 32, turn: -1 },
+    { catch: -35, next: 33, turn: -1 },
+    { catch: 27, next: -33, turn: 1 },
+    { catch: 48, next: -30, turn: 1 },
+    { catch: -47, next: 32, turn: -1 },
   ] as const
   const phrases = [
-    ['tap', 'tap', 'hold', 'catch', 'tap', 'turn', 'swipe', 'escape'],
-    ['tap', 'hold', 'tap', 'catch', 'tap', 'turn', 'swipe', 'escape'],
-    ['hold', 'tap', 'tap', 'catch', 'tap', 'turn', 'swipe', 'escape'],
-    ['tap', 'swipe', 'hold', 'catch', 'tap', 'turn', 'tap', 'escape'],
+    ['tap', 'tap', 'hold', 'catch', 'tap', 'turn', 'swipe', 'recatch'],
+    ['tap', 'hold', 'tap', 'catch', 'tap', 'turn', 'swipe', 'recatch'],
+    ['hold', 'tap', 'tap', 'catch', 'tap', 'turn', 'swipe', 'recatch'],
+    ['tap', 'swipe', 'hold', 'catch', 'tap', 'turn', 'tap', 'recatch'],
   ]
   const steps = [0, 1, 2, 4, 5, 7, 8, 11]
   const add = (index: number, kind: Kind, angle: number, extra: Partial<Note> = {}) => {
@@ -67,8 +56,8 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
   for (let start = 0, phrase = 0; start < grid.length; start += 14, phrase++) {
     const pattern = phrases[phrase % phrases.length]
     const shape = shapes[phrase % shapes.length]
-    // The first phrase starts flat. Later starts continue from the preceding escape corridor.
-    const startBank = phrase === 0 ? 0 : shapes[(phrase - 1) % shapes.length].escape
+    // The first phrase starts level. Later phrases continue from the preceding catch angle.
+    const startBank = phrase === 0 ? 0 : shapes[(phrase - 1) % shapes.length].next
     const side = phrase % 2 ? 180 : 0
     pattern.forEach((action, step) => {
       const index = start + steps[step]
@@ -84,8 +73,7 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
           const end = grid[index + 1]
           if (end === undefined) break
           const kind = difficulty >= 3 && phrase % 2 ? 'miniSlide' : 'slide'
-          const slide = phrase > 0 && (difficulty >= 2 || phrase % 2 === 0)
-          add(index, kind, angle - 14, { end, endAngle: wrap(angle + (slide ? 20 : -14)) })
+          add(index, kind, angle - 14, { end, endAngle: wrap(angle - 14) })
           break
         }
         case 'catch':
@@ -97,37 +85,36 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
         case 'swipe':
           add(index, 'flick', angle, { combined: difficulty === 4 && phrase > 0 })
           break
-        case 'escape':
-          add(index, 'avoid', shape.catch + side, { dir: shape.escape > 0 ? 1 : -1, escapeRoll: shape.escape })
+        case 'recatch':
+          // A second catch on the other side of level makes the player turn back across the ring.
+          add(index, 'catch', shape.next + side)
           break
       }
     })
-    if (difficulty >= 3) add(start + 13, 'tap', shape.escape + side + 180)
+    if (difficulty >= 3) add(start + 13, 'tap', shape.next + side + 180)
   }
   return notes.sort((a, b) => a.t - b.t).map((note, id) => ({ ...note, id }))
 }
 
 export function stats(notes: readonly Note[], judged: ReadonlyMap<number, Grade>) {
-  let score = 0, combo = 0, maxCombo = 0, shots = 0, evaded = 0, damage = 0
+  let score = 0, combo = 0, maxCombo = 0, shots = 0, caught = 0, misses = 0
   for (const [id, grade] of judged) {
     const note = notes[id]
     if (!note) continue
     score += points[grade]
     combo = grade === 'miss' ? 0 : combo + 1
     maxCombo = Math.max(maxCombo, combo)
-    if (note.kind === 'avoid') {
-      if (grade === 'miss') damage++
-      else evaded++
-    } else if (grade !== 'miss') shots++
+    if (grade === 'miss') misses++
+    else if (note.kind === 'catch') caught++
+    else shots++
   }
   const accuracy = notes.length ? score / notes.length : 0
-  return { score: Math.round(accuracy * 10_000), accuracy: Math.round(accuracy * 10) / 10, combo, maxCombo, shots, evaded, damage, shield: Math.max(0, 100 - 20 * damage), done: judged.size }
+  return { score: Math.round(accuracy * 10_000), accuracy: Math.round(accuracy * 10) / 10, combo, maxCombo, shots, caught, misses, done: judged.size }
 }
 
-function within(note: Note, point: Aim, roll: number, t: number) {
-  const tolerance = note.kind === 'miniSlide' ? 13 : isHold(note) ? 23 : 21
-  return point.radius >= .73 && point.radius <= 1.25 && distance(holdAngle(note, t), point.angle + roll) <= tolerance
-}
+/** Touch notes are judged by time only: a thumb anywhere on the screen counts,
+ * so both hands can stay on the sides while the phone turns. */
+const within = (..._unused: unknown[]) => true
 
 interface ActiveHold { pointer: number | undefined; grade: Grade; lastContact: number }
 export class VoyageJudge {
@@ -261,8 +248,6 @@ export class VoyageJudge {
           const live = weaker(alignment(catchDistance(note.angle, this.roll)), timing(t - note.t))
           const grade = onBeat === 'miss' ? live : onBeat
           if (grade !== 'miss') this.finish(note, grade)
-        } else if (note.kind === 'avoid') {
-          this.finish(note, escapeGrade(note, this.rollAt(note.t)))
         }
       }
     }

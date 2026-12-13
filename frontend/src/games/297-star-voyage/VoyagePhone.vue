@@ -48,10 +48,8 @@ watch([()=>round.value?.round,()=>props.sender],()=>{
   const note=notes[id]
   effect={grade,note,at:song()}
   const point=note.kind==='rotate'?undefined:notePoint(note)
-  const label=note.kind==='avoid'?(grade==='miss'?'撞到隕石':'成功閃避'):undefined
-  feedback.value?.judgment(grade,point,label)
+  feedback.value?.judgment(grade,point)
   if(grade!=='miss')vibrate(grade==='perfect+'?38:25)
-  else if(note.kind==='avoid')vibrate([35,35,35])
  }):undefined
  // Keep the calibrated neutral and active mode when a new round begins.
  revision.value++
@@ -102,8 +100,8 @@ function steerTouch(e: Event) {
 function notePoint(note: Note) {
  const c=canvas.value
  if(!c?.clientWidth||!c.clientHeight)return undefined
- const {cx,cy,r,rx}=geometry(c.clientWidth,c.clientHeight,true)
- const point=targetPoint(note,roll.value,cx,cy,r,song(),rx)
+ const {cx,cy,r}=geometry(c.clientWidth,c.clientHeight,true)
+ const point=targetPoint(note,roll.value,cx,cy,r,song())
  return {x:point.x/c.clientWidth*100,y:point.y/c.clientHeight*100}
 }
 function send(entries:Entry[]){
@@ -139,14 +137,15 @@ function frame(){
   c.dataset.songMs=String(Math.round(t))
   c.dataset.roll=String(Math.round(roll.value))
   c.dataset.holding=String(judge?.holds.size??0)
+  c.dataset.caught=String(result.value.caught)
  }
  raf=requestAnimationFrame(frame)
 }
 function position(e:PointerEvent){
  const rect=canvas.value!.getBoundingClientRect()
- const {cx,cy,r,rx}=geometry(rect.width,rect.height,true)
+ const {cx,cy,r}=geometry(rect.width,rect.height,true)
  const x=e.clientX-rect.left,y=e.clientY-rect.top
- return {aim:aimAt(x,y,cx,cy,r,rx),point:{x:x/rect.width*100,y:y/rect.height*100}}
+ return {aim:aimAt(x,y,cx,cy,r),point:{x:x/rect.width*100,y:y/rect.height*100}}
 }
 function down(e:PointerEvent){
  if(!enabled.value||!judge)return
@@ -188,14 +187,14 @@ onBeforeUnmount(()=>{
    <span class="score" data-testid="voyage-score">{{ result.score }} 分</span>
   </header>
   <div ref="viewport" class="viewport">
-   <canvas ref="canvas" data-testid="voyage-canvas" aria-label="星際節奏航行圓形譜面"
+   <canvas ref="canvas" data-testid="voyage-canvas" aria-label="星際節奏航行旋轉判定環"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent />
    <RhythmInputFeedback ref="feedback" />
   </div>
   <footer class="dock">
    <div v-if="mode==='touch'" class="steering">
     <label for="voyage-roll">模擬轉動</label>
-    <input id="voyage-roll" data-testid="voyage-steering-slider" aria-label="觸控替代轉向" type="range" min="-90" max="90" :value="roll" @input="steerTouch" />
+    <input id="voyage-roll" data-testid="voyage-steering-slider" aria-label="觸控替代轉向" type="range" min="-120" max="120" :value="roll" @input="steerTouch" />
     <output>{{ Math.round(roll) }}°</output>
    </div>
    <div v-if="!steeringReady" class="setup">
@@ -204,7 +203,7 @@ onBeforeUnmount(()=>{
     <button v-if="mode!=='touch'" data-testid="voyage-touch-fallback" @click="useTouch">觸控滑桿</button>
    </div>
    <div v-else class="setup">
-    <p class="legend"><span>點擊</span><span>按住／滑動</span><span>傾斜接收</span><span>快轉</span><span>掃擊</span></p>
+    <p class="legend"><span>藍：點任意處</span><span>橘：按住</span><span>綠：轉進兩側接收</span><span>紅右／藍左：快轉</span><span>紫：劃一下</span></p>
     <button v-if="sensor" class="calibrate" @click="reset">校正</button>
     <button v-else-if="canMotion" class="calibrate" data-testid="voyage-motion" :disabled="requesting" @click="activate">改用體感</button>
    </div>

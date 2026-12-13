@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { hostArtStyle } from '@/sdk/three/art-style'
 import { AssetManager } from '@/sdk/three/asset-system'
-import { escapeField, fieldAt, geometry, shipX, type SpaceFrame } from './visual'
+import { geometry, type SpaceFrame } from './visual'
 
-export const VOYAGE_MODEL_IDS = ['rhythm.meteor', 'rhythm.ship', 'rhythm.crystal'] as const
+export const VOYAGE_MODEL_IDS = ['rhythm.crystal'] as const
 const RAD = Math.PI / 180
 
 /** The cameras share the same scene and imported model instances across all host tiles. */
@@ -13,9 +13,7 @@ export class VoyageHost3D {
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(50, 1, .1, 200)
   private assets = new AssetManager(hostArtStyle.resolveEffective('297-star-voyage'))
-  private rocks: THREE.Group[] = []
   private crystal?: THREE.Group
-  private ship?: THREE.Group
   private sky?: THREE.Texture
   private closed = false
   private width = 1
@@ -53,9 +51,7 @@ export class VoyageHost3D {
     }
     const placement = { x: 0, z: 0, height: 1, y: -.5 }
     const results = await Promise.allSettled([
-      this.assets.placeModel(VOYAGE_MODEL_IDS[0], Array.from({ length: 9 }, () => placement)),
-      this.assets.placeModel(VOYAGE_MODEL_IDS[1], [placement]),
-      this.assets.placeModel(VOYAGE_MODEL_IDS[2], [placement]),
+      this.assets.placeModel(VOYAGE_MODEL_IDS[0], [placement]),
       new THREE.TextureLoader().loadAsync('/game-assets/rhythm-kenney/sky.png').then(texture => {
         if (this.closed) {
           texture.dispose()
@@ -75,9 +71,7 @@ export class VoyageHost3D {
       this.scene.add(pivot)
       return pivot
     })
-    if (results[0].status === 'fulfilled') this.rocks = pivots(results[0].value)
-    if (results[1].status === 'fulfilled') this.ship = pivots(results[1].value)[0]
-    if (results[2].status === 'fulfilled') this.crystal = pivots(results[2].value)[0]
+    if (results[0].status === 'fulfilled') this.crystal = pivots(results[0].value)[0]
     this.canvas.dataset.assetIds = VOYAGE_MODEL_IDS.filter((_, i) => results[i].status === 'fulfilled').join(',') + (this.sky ? ',rhythm.sky' : '')
     this.canvas.dataset.assetStatus = results.every(result => result.status === 'fulfilled') ? 'loaded' : 'failed'
   }
@@ -110,33 +104,19 @@ export class VoyageHost3D {
     renderer.clearDepth()
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
-    const { cx, cy, r, rx } = geometry(w, h, this.phone)
+    const { cx, cy, r } = geometry(w, h, this.phone)
     const tan = Math.tan(this.camera.fov * RAD / 2)
     const project = (object: THREE.Group, px: number, py: number, z: number, size: number) => {
       object.position.set((px / w * 2 - 1) * z * tan * this.camera.aspect, (1 - py / h * 2) * z * tan, -z)
       object.scale.setScalar(size / h * 2 * z * tan)
     }
-    const field = fieldAt(frame)
-    const formation = field && escapeField(field, frame.song, cx, cy, r, rx)
-    this.rocks.forEach((object, i) => {
-      const rock = formation && formation.rocks[i]
-      object.visible = !!rock
-      if (!rock || !formation) return
-      const { progress } = formation
-      project(object, rock.x, rock.y, 5 + (1 - progress) * 38, r * (.13 + .21 * progress))
-      object.rotation.set(frame.song * .00046 + rock.i, rock.i * 1.32 + frame.song * .00058, rock.i * .72)
-    })
-    if (this.ship) {
-      this.ship.visible = !!field
-      project(this.ship, shipX(cx, rx, frame.roll), cy + r * .74, 3.8, r * .23)
-      this.ship.rotation.set(.36, Math.PI, Math.sin(frame.roll * RAD) * .62)
-    }
+    // A slowly spinning crystal sits behind the centre combo; the sky turns with the playfield.
     if (this.crystal) {
-      this.crystal.visible = !field
-      project(this.crystal, cx, cy, 6, r * .15)
+      this.crystal.visible = true
+      project(this.crystal, cx, cy, 6, r * .2)
       this.crystal.rotation.set(.35, frame.song * .0013, -frame.roll * RAD)
     }
-    this.scene.backgroundRotation.set(0, frame.song * .00004, -frame.roll * RAD * .69)
+    this.scene.backgroundRotation.set(0, frame.song * .00004, -frame.roll * RAD)
     renderer.render(this.scene, this.camera)
   }
 

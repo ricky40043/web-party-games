@@ -1,9 +1,8 @@
 import {expect,test} from '@playwright/test'
-import {holdAngle, makeChart, wrap} from '../src/games/297-star-voyage/logic'
-import {geometry} from '../src/games/297-star-voyage/visual'
+import {makeChart, wrap} from '../src/games/297-star-voyage/logic'
 import {makeChart as laundryChart, target as laundryTarget} from '../src/games/296-laundry-rhythm/logic'
 
-test('star voyage steers through a catch and dodges a meteor using motion events', async ({page},info)=>{
+test('star voyage catches on both sides by turning the phone with motion events', async ({page},info)=>{
  const sockets:string[]=[]
  page.on('websocket',ws=>sockets.push(ws.url()))
  await page.addInitScript(()=>{
@@ -23,8 +22,8 @@ test('star voyage steers through a catch and dodges a meteor using motion events
  const bpm=Number((await title.textContent())!.match(/(\d+) BPM/)![1])
  const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
  const first=chart.find(n=>n.kind==='catch')!
- const hazard=chart.find(n=>n.kind==='avoid')!
- const bank=wrap(first.angle)
+ const second=chart.find(n=>n.kind==='catch'&&n.t>first.t)!
+ const bank=wrap(first.angle),away=wrap(second.angle)
  await page.evaluate(({bank,firstAt,avoidAt,away})=>{
   const audit:unknown[]=[{firstAt,avoidAt,bank,away}]
   ;(window as unknown as {voyageAudit:unknown[]}).voyageAudit=audit
@@ -39,13 +38,14 @@ test('star voyage steers through a catch and dodges a meteor using motion events
    if(!Number.isFinite(t)||t<avoidAt+1200)requestAnimationFrame(tilt)
   }
   tilt()
- },{bank,firstAt:first.t,avoidAt:hazard.t,away:hazard.escapeRoll!})
+ },{bank,firstAt:first.t,avoidAt:second.t,away})
  await expect(phone).toHaveAttribute('data-steering','motion')
  await expect(phone.getByTestId('voyage-steering-slider')).toHaveCount(0)
  await expect(canvas).toHaveAttribute('data-roll',String(bank),{timeout:6000})
  await expect(phone.getByTestId('rhythm-input-feedback')).toHaveAttribute('data-grade','perfect+')
  try {
-  await expect(phone.getByTestId('rhythm-input-feedback')).toHaveText('成功閃避',{timeout:7000})
+  await expect(canvas).toHaveAttribute('data-roll',String(away),{timeout:9000})
+  await expect(canvas).toHaveAttribute('data-caught','2',{timeout:7000})
  } finally {
   await info.attach('device-roll', {body:JSON.stringify(await page.evaluate(()=> (window as unknown as {voyageAudit:unknown[]}).voyageAudit)),contentType:'application/json'})
  }
@@ -53,7 +53,7 @@ test('star voyage steers through a catch and dodges a meteor using motion events
  const host=page.getByTestId('voyage-host-3d')
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')
- await expect(host).toHaveAttribute('data-asset-ids',/rhythm\.ship/)
+ await expect(host).toHaveAttribute('data-asset-ids',/rhythm\.crystal/)
  await expect(page.getByTestId('voyage-host-hud')).toBeVisible()
  await page.screenshot({path:info.outputPath('voyage-phone-and-stage.png')})
  expect(sockets.filter(url=>new URL(url).pathname==='/ws')).toHaveLength(0)
@@ -74,8 +74,8 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
  const tap=chart.find(n=>n.kind==='tap')!,hold=chart.find(n=>n.kind==='slide')!,flick=chart.find(n=>n.kind==='flick')!
  const box=(await canvas.boundingBox())!
- const {cx,cy,r,rx}=geometry(box.width,box.height,true)
- const where=(angle:number)=>({x:box.x+cx+rx*Math.cos(angle*Math.PI/180),y:box.y+cy+r*Math.sin(angle*Math.PI/180)})
+ // Touch notes count anywhere: use the thumb areas at the left and right edges.
+ const where=(angle:number)=>({x:box.x+(Math.cos(angle*Math.PI/180)>=0?box.width-40:40),y:box.y+box.height/2})
  const at=async (song:number)=>page.waitForFunction(t=>Number(document.querySelector('[data-testid="voyage-canvas"]')?.getAttribute('data-song-ms'))>=t,song,{polling:'raf'})
  const feedback=phone.getByTestId('rhythm-input-feedback')
  const first=where(tap.angle)
@@ -92,8 +92,6 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  await expect(canvas).toHaveAttribute('data-holding','1')
  await at(hold.end!+20)
  await expect(feedback).toHaveAttribute('data-grade',/perfect/)
- const tail=where(holdAngle(hold,hold.end!))
- await page.mouse.move(tail.x,tail.y)
  await page.mouse.up()
  const swipe=where(flick.angle)
  await page.mouse.move(swipe.x,swipe.y)
