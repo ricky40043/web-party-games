@@ -14,7 +14,12 @@ describe('star voyage rotation and rhythm', () => {
     const beats = Array.from({ length: 80 }, (_, i) => i * .493 + Math.sin(i) * .006)
     const grid = new Set(beats.map(t => Math.round(t * 1000)))
     const charts = [1, 2, 3, 4].map(difficulty => makeChart(beats, difficulty))
-    expect(charts[0].slice(0, 7).map(n => n.kind)).toEqual(['tap', 'tap', 'slide', 'catch', 'tap', 'rotate', 'flick'])
+    expect(charts[1].slice(0, 7).map(n => n.kind)).toEqual(['tap', 'tap', 'slide', 'catch', 'tap', 'tap', 'rotate'])
+    // Default difficulty: every beat in the playable span is a press, a release or a turn.
+    const playable = [...grid].filter(t => t >= 2100 && t <= 38500)
+    const used = new Set(charts[1].flatMap(n => n.end === undefined ? [n.t] : [n.t, n.end]))
+    expect(playable.every(t => used.has(t))).toBe(true)
+    expect(charts[0].length).toBeLessThan(charts[1].length)
     for (const chart of charts) {
       expect(chart.every((n, i) => n.id === i && grid.has(n.t) && (n.end === undefined || n.t < n.end && grid.has(n.end)))).toBe(true)
       expect(chart.filter(n => n.kind === 'rotate').map(n => n.dir)).toEqual(expect.arrayContaining([1, -1]))

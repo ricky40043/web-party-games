@@ -33,7 +33,12 @@ export function holdAngle(note: Note, time: number) {
   return wrap(note.angle + wrap(note.endAngle - note.angle) * progress)
 }
 
-/** The opening introduces each gesture separately. Later phrases reuse the gestures in different orders. */
+/**
+ * Every beat of the music carries an action (a hold uses two: press on one beat,
+ * release on the next). A 16-beat phrase introduces the turning actions between
+ * runs of taps, so the strong beats the player hears are always ones to play.
+ * Difficulty 1 leaves the off-beats of plain taps empty.
+ */
 export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
   const grid = beats.map(t => Math.round(t * 1000)).filter(t => t >= 2100 && t <= 38500)
   const notes: Omit<Note, 'id'>[] = []
@@ -43,41 +48,42 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
     { catch: 48, next: -30, turn: 1 },
     { catch: -47, next: 32, turn: -1 },
   ] as const
+  // One action per beat; 'hold' also uses the following beat for its tail.
   const phrases = [
-    ['tap', 'tap', 'hold', 'catch', 'tap', 'turn', 'swipe', 'recatch'],
-    ['tap', 'hold', 'tap', 'catch', 'tap', 'turn', 'swipe', 'recatch'],
-    ['hold', 'tap', 'tap', 'catch', 'tap', 'turn', 'swipe', 'recatch'],
-    ['tap', 'swipe', 'hold', 'catch', 'tap', 'turn', 'tap', 'recatch'],
+    ['tap', 'tap', 'hold', '', 'catch', 'tap', 'tap', 'turn', 'tap', 'swipe', 'tap', 'tap', 'recatch', 'tap', 'hold', ''],
+    ['tap', 'swipe', 'tap', 'tap', 'catch', 'hold', '', 'turn', 'tap', 'tap', 'swipe', 'tap', 'recatch', 'tap', 'tap', 'tap'],
+    ['hold', '', 'tap', 'tap', 'catch', 'tap', 'swipe', 'turn', 'hold', '', 'tap', 'tap', 'recatch', 'swipe', 'tap', 'tap'],
+    ['tap', 'tap', 'swipe', 'tap', 'catch', 'tap', 'hold', '', 'turn', 'tap', 'tap', 'swipe', 'recatch', 'tap', 'hold', ''],
   ]
-  const steps = [0, 1, 2, 4, 5, 7, 8, 11]
   const add = (index: number, kind: Kind, angle: number, extra: Partial<Note> = {}) => {
     if (grid[index] !== undefined) notes.push({ t: grid[index], kind, angle: wrap(angle), ...extra })
   }
-  for (let start = 0, phrase = 0; start < grid.length; start += 14, phrase++) {
+  for (let start = 0, phrase = 0; start < grid.length; start += 16, phrase++) {
     const pattern = phrases[phrase % phrases.length]
     const shape = shapes[phrase % shapes.length]
     // The first phrase starts level. Later phrases continue from the preceding catch angle.
     const startBank = phrase === 0 ? 0 : shapes[(phrase - 1) % shapes.length].next
-    const side = phrase % 2 ? 180 : 0
     pattern.forEach((action, step) => {
-      const index = start + steps[step]
-      const other = step % 2 ? 180 : 0
-      const bank = step <= 3 ? startBank : step <= 5 ? shape.catch : shape.catch + shape.turn * 30
-      const angle = bank + side + other
+      const index = start + step
+      const bank = step < 4 ? startBank : step < 8 ? shape.catch : step < 12 ? shape.catch + shape.turn * 30 : shape.next
+      // Alternate sides so the notes land under the left and right thumbs in turn.
+      const angle = bank + (step % 2 ? 180 : 0) + (step % 4 >= 2 ? 14 : -14)
+      const strong = step % 2 === 0
       switch (action) {
         case 'tap':
-          add(index, 'tap', angle + (step === 4 ? 0 : 17), { combined: difficulty === 4 && step === 4 })
-          if (difficulty >= 3 && step === 4 && phrase > 0) add(index, 'tap', angle + 180)
+          if (difficulty === 1 && !strong) break
+          add(index, 'tap', angle, { combined: difficulty === 4 && step === 5 })
+          if (difficulty >= 3 && step % 4 === 0) add(index, 'tap', angle + 180)
           break
         case 'hold': {
           const end = grid[index + 1]
           if (end === undefined) break
           const kind = difficulty >= 3 && phrase % 2 ? 'miniSlide' : 'slide'
-          add(index, kind, angle - 14, { end, endAngle: wrap(angle - 14) })
+          add(index, kind, angle, { end, endAngle: wrap(angle) })
           break
         }
         case 'catch':
-          add(index, 'catch', shape.catch + side)
+          add(index, 'catch', shape.catch + (phrase % 2 ? 180 : 0))
           break
         case 'turn':
           add(index, 'rotate', angle, { dir: shape.turn })
@@ -86,12 +92,11 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
           add(index, 'flick', angle, { combined: difficulty === 4 && phrase > 0 })
           break
         case 'recatch':
-          // A second catch on the other side of level makes the player turn back across the ring.
-          add(index, 'catch', shape.next + side)
+          // The next catch sits on the other side of level, so the player turns back across.
+          add(index, 'catch', shape.next + (phrase % 2 ? 0 : 180))
           break
       }
     })
-    if (difficulty >= 3) add(start + 13, 'tap', shape.next + side + 180)
   }
   return notes.sort((a, b) => a.t - b.t).map((note, id) => ({ ...note, id }))
 }

@@ -46,6 +46,27 @@ export function travel(noteTime: number, song: number) {
   return .06 + .94 * progress ** 1.6
 }
 
+/** Meteor size (diameter in px) for a tap or hold note at a radius. */
+export const meteorSize = (r: number, head: number) => r * (.06 + .08 * Math.min(1, head / r))
+
+/** Screen placements of the meteors: tap heads, hold heads and hold tails. */
+export function meteors(f: Pick<SpaceFrame, 'notes' | 'judged' | 'song' | 'roll'>, cx: number, cy: number, r: number) {
+  const out: { id: number; x: number; y: number; size: number; tail: boolean }[] = []
+  for (const note of f.notes) {
+    if (f.judged.has(note.id) || (note.kind !== 'tap' && !isHold(note))) continue
+    if (note.t - f.song > NOTE_LEAD_MS || f.song > (note.end ?? note.t) + 155) continue
+    const head = Math.min(r, travel(note.t, f.song) * r)
+    const p = polar(cx, cy, head, holdAngle(note, f.song) - f.roll)
+    out.push({ id: note.id, ...p, size: meteorSize(r, head) * (isHold(note) ? 1.25 : 1), tail: false })
+    if (isHold(note) && note.end !== undefined) {
+      const tail = Math.min(r, travel(note.end, f.song) * r)
+      const q = polar(cx, cy, tail, holdAngle(note, f.song) - f.roll)
+      out.push({ id: note.id, ...q, size: meteorSize(r, tail) * .8, tail: true })
+    }
+  }
+  return out
+}
+
 function simultaneous(notes: readonly Note[]) {
   const counts = new Map<number, number>()
   for (const note of notes) if (note.kind !== 'catch' && note.kind !== 'rotate') counts.set(note.t, (counts.get(note.t) ?? 0) + 1)
@@ -95,11 +116,9 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     }
   }
   // The judgement ring.
-  g.save()
-  g.shadowColor = '#cfe3ff'; g.shadowBlur = r * .06
   g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2)
+  g.strokeStyle = '#cfe3ff33'; g.lineWidth = lw * 4; g.stroke()
   g.strokeStyle = '#f4f8ff'; g.lineWidth = lw; g.stroke()
-  g.restore()
 
   // Notes, farthest first so the next one is drawn on top.
   for (const note of incoming.slice().reverse()) {
@@ -111,8 +130,7 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       const col = (note.dir ?? 1) > 0 ? color : ROTATE_CCW
       const span = 62
       for (const base of [note.angle, note.angle + 180]) {
-        g.save(); g.shadowColor = col; g.shadowBlur = r * .05
-        g.beginPath(); g.arc(0, 0, head, (base - span / 2) * RAD, (base + span / 2) * RAD)
+        g.save();        g.beginPath(); g.arc(0, 0, head, (base - span / 2) * RAD, (base + span / 2) * RAD)
         g.strokeStyle = col; g.lineWidth = Math.max(3, r * .05); g.stroke()
         g.restore()
         const dir = note.dir ?? 1
@@ -133,11 +151,11 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       const s = r * (.028 + .03 * head / r)
       g.save(); g.translate(p.x, p.y); g.rotate(note.angle * RAD)
       g.beginPath(); g.moveTo(0, -s); g.lineTo(s * .85, 0); g.lineTo(0, s); g.lineTo(-s * .85, 0); g.closePath()
-      g.fillStyle = color; g.shadowColor = color; g.shadowBlur = r * .04; g.fill()
+      g.fillStyle = color; g.fill()
       g.restore()
       continue
     }
-    const span = note.kind === 'miniSlide' ? 9 : 14
+    const span = note.kind === 'miniSlide' ? 8 : isHold(note) ? 11 : 14
     if (isHold(note) && note.end !== undefined) {
       // Hold: a beam from the tail (still near the centre) to the head on the ring.
       const tail = travel(note.end, f.song) * r
@@ -150,15 +168,33 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       g.arc(0, 0, Math.min(tail, head), (a + span / 2) * RAD, (a - span / 2) * RAD, true)
       g.closePath()
       const beam = g.createRadialGradient(0, 0, Math.min(tail, head), 0, 0, head + 1)
-      beam.addColorStop(0, '#ffc76822'); beam.addColorStop(1, holding ? '#fff2c6' : '#ffc768aa')
+      beam.addColorStop(0, '#ff7a3a22'); beam.addColorStop(1, holding ? '#fff2c6' : '#ffb15caa')
       g.fillStyle = beam; g.fill()
       g.restore()
     }
-    // Tap, flick and hold heads: a short bar on the circle that grows outward.
     const a = isHold(note) && note.t <= f.song ? holdAngle(note, f.song) : note.angle
+    if (note.kind !== 'flick') {
+      // Tap and hold heads are meteors (3D, drawn behind this overlay). Mark their colour
+      // and, without WebGL, draw a stand-in rock.
+      const p = polar(0, 0, head, a)
+      const size = meteorSize(r, head) * (isHold(note) ? 1.25 : 1)
+      g.save()
+      if (f.background === false) {
+        g.beginPath(); g.arc(p.x, p.y, size * .45, 0, Math.PI * 2)
+        g.fillStyle = '#8a5a43'; g.fill()
+      }
+      if ((doubles.get(note.t) ?? 0) > 1 || note.combined) {
+        g.beginPath(); g.arc(p.x, p.y, size * .72, 0, Math.PI * 2)
+        g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2.5, r * .016); g.stroke()
+      }
+      g.beginPath(); g.arc(p.x, p.y, size * .6, 0, Math.PI * 2)
+      g.strokeStyle = color; g.lineWidth = Math.max(1.8, r * .011); g.stroke()
+      g.restore()
+      continue
+    }
+    // Flick: a short bar on the circle with outward chevrons.
     const width = Math.max(3, r * (.022 + .03 * head / r))
     g.save()
-    g.shadowColor = color; g.shadowBlur = r * .035
     if ((doubles.get(note.t) ?? 0) > 1 || note.combined) {
       g.beginPath(); g.arc(0, 0, head, (a - span / 2 - 1.5) * RAD, (a + span / 2 + 1.5) * RAD)
       g.strokeStyle = '#ffffff'; g.lineWidth = width + Math.max(3, r * .018); g.stroke()
@@ -207,7 +243,6 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     const fan = g.createRadialGradient(cx, cy, r * .55, cx, cy, r * 1.02)
     fan.addColorStop(0, 'rgba(120,255,170,0)'); fan.addColorStop(1, catchSoon ? 'rgba(120,255,170,.22)' : 'rgba(140,170,230,.07)')
     g.fillStyle = fan; g.fill()
-    g.shadowColor = col; g.shadowBlur = catchSoon ? r * .06 : 0
     g.beginPath(); g.arc(cx, cy, r * 1.0, (center - CATCH_ZONE_DEGREES) * RAD, (center + CATCH_ZONE_DEGREES) * RAD)
     g.strokeStyle = col; g.lineWidth = lw * (catchSoon ? 2.6 : 1.8); g.stroke()
     g.restore()

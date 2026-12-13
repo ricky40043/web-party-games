@@ -17,7 +17,11 @@ export function slidePoint(n:Note,p:number) {
 }
 export function gradeAt(n:Note,delta:number):Grade { const d=Math.abs(delta);return d<=(n.kind==='ex'?105:65)?'perfect':d<=110?'great':d<=windowFor(n)?'good':'miss' }
 export function makeChart(beats:readonly number[], difficulty=2):Note[] {
- const b=beats.map(t=>Math.round(t*1000)).filter(t=>t>=1800&&t<=37500)
+ // Start the pattern on a bar downbeat (every 4th beat of the music), so its rests never land on one.
+ const all=beats.map(t=>Math.round(t*1000))
+ let first=all.findIndex(t=>t>=1800)
+ if(first>0)first+= (4-first%4)%4
+ const b=first<0?[]:all.slice(first).filter(t=>t<=37500)
  const out:Note[]=[]
  const add=(i:number,kind:Kind,lane:number,span=0,turn=0)=>{if(b[i]===undefined||b[i+span]===undefined)return;out.push({id:out.length,t:b[i],kind,lane:(lane+8)%8,end:b[i+span],turn})}
  for(let i=0;i<b.length;){

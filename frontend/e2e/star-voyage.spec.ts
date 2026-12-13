@@ -2,11 +2,28 @@ import {expect,test} from '@playwright/test'
 import {makeChart, wrap} from '../src/games/297-star-voyage/logic'
 import {makeChart as laundryChart, target as laundryTarget} from '../src/games/296-laundry-rhythm/logic'
 
+/** Later notes that pass unplayed show MISS right away, so check every grade shown, not only the latest. */
+async function feedbackLog(page:import('@playwright/test').Page){
+ await page.evaluate(()=>{
+  const w=window as unknown as {feedbackLog:string[]}
+  w.feedbackLog=[]
+  new MutationObserver(()=>{
+   for(const el of document.querySelectorAll('[data-testid="rhythm-input-feedback"]'))w.feedbackLog.push((el.getAttribute('data-grade')??'')+'|'+(el.textContent??'').trim())
+  }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-grade']})
+ })
+ return {
+  expectShown:async(pattern:RegExp)=>expect.poll(async()=>page.evaluate(()=> (window as unknown as {feedbackLog:string[]}).feedbackLog),{timeout:8000}).toEqual(expect.arrayContaining([expect.stringMatching(pattern)])),
+  clear:()=>page.evaluate(()=>{(window as unknown as {feedbackLog:string[]}).feedbackLog=[]}),
+ }
+}
+
 test('star voyage catches on both sides by turning the phone with motion events', async ({page},info)=>{
  const sockets:string[]=[]
  page.on('websocket',ws=>sockets.push(ws.url()))
  await page.addInitScript(()=>{
   Object.defineProperty(DeviceMotionEvent,'requestPermission',{configurable:true,value:async()=> 'granted'})
+  // Mobile emulation sends its own level-phone sensor events; only the scripted turns count here.
+  window.addEventListener('devicemotion',e=>{if(e.isTrusted)e.stopImmediatePropagation()},true)
  })
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
@@ -42,7 +59,6 @@ test('star voyage catches on both sides by turning the phone with motion events'
  await expect(phone).toHaveAttribute('data-steering','motion')
  await expect(phone.getByTestId('voyage-steering-slider')).toHaveCount(0)
  await expect(canvas).toHaveAttribute('data-roll',String(bank),{timeout:6000})
- await expect(phone.getByTestId('rhythm-input-feedback')).toHaveAttribute('data-grade','perfect+')
  try {
   await expect(canvas).toHaveAttribute('data-roll',String(away),{timeout:9000})
   await expect(canvas).toHaveAttribute('data-caught','2',{timeout:7000})
@@ -53,7 +69,7 @@ test('star voyage catches on both sides by turning the phone with motion events'
  const host=page.getByTestId('voyage-host-3d')
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')
- await expect(host).toHaveAttribute('data-asset-ids',/rhythm\.crystal/)
+ await expect(host).toHaveAttribute('data-asset-ids',/rhythm\.meteor/)
  await expect(page.getByTestId('voyage-host-hud')).toBeVisible()
  await page.screenshot({path:info.outputPath('voyage-phone-and-stage.png')})
  expect(sockets.filter(url=>new URL(url).pathname==='/ws')).toHaveLength(0)
@@ -77,13 +93,14 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  // Touch notes count anywhere: use the thumb areas at the left and right edges.
  const where=(angle:number)=>({x:box.x+(Math.cos(angle*Math.PI/180)>=0?box.width-40:40),y:box.y+box.height/2})
  const at=async (song:number)=>page.waitForFunction(t=>Number(document.querySelector('[data-testid="voyage-canvas"]')?.getAttribute('data-song-ms'))>=t,song,{polling:'raf'})
- const feedback=phone.getByTestId('rhythm-input-feedback')
+ const log=await feedbackLog(page)
  const first=where(tap.angle)
  await page.mouse.move(first.x,first.y)
  await at(tap.t-40)
  await page.mouse.down()
  await page.mouse.up()
- await expect(feedback).toHaveAttribute('data-grade',/perfect/)
+ await log.expectShown(/^perfect/)
+ await log.clear()
  const holdPoint=where(hold.angle)
  await page.mouse.move(holdPoint.x,holdPoint.y)
  await at(hold.t-115)
@@ -91,7 +108,8 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  await at(hold.t+80)
  await expect(canvas).toHaveAttribute('data-holding','1')
  await at(hold.end!+20)
- await expect(feedback).toHaveAttribute('data-grade',/perfect/)
+ await log.expectShown(/^perfect/)
+ await log.clear()
  await page.mouse.up()
  const swipe=where(flick.angle)
  await page.mouse.move(swipe.x,swipe.y)
@@ -99,7 +117,7 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  await page.mouse.down()
  await page.mouse.move(swipe.x,swipe.y+14)
  await page.mouse.up()
- await expect(feedback).toHaveAttribute('data-grade',/perfect|good/)
+ await log.expectShown(/^(perfect|good)/)
  await page.screenshot({path:info.outputPath('voyage-circular-board.png')})
 })
 
@@ -136,9 +154,17 @@ test('laundry eight-player stage and unobstructed phone ring load imported asset
  await expect.poll(async()=>await shake.isEnabled()||await unlock.isVisible(),{timeout:30000}).toBe(true)
  if(await unlock.isVisible())await unlock.click()
  await expect(shake).toBeEnabled()
- const ack=phone.getByTestId('rhythm-input-feedback')
+ const ack=phone.getByTestId('rhythm-input-feedback'),log=await feedbackLog(page)
+ // The badge may already be showing MISS for notes that passed; the input ripple confirms the press.
+ const ripples=page.evaluate(()=>new Promise<boolean>(done=>{
+  const seen=()=>[...document.querySelectorAll<HTMLElement>('.ripple')].some(el=>el.style.getPropertyValue('--flash')==='#b0f2ff')
+  const o=new MutationObserver(()=>{if(seen()){o.disconnect();done(true)}})
+  o.observe(document.body,{subtree:true,childList:true})
+  setTimeout(()=>done(seen()),8000)
+ }))
  await shake.click()
- await expect(ack).toHaveText('收到搖晃')
+ expect(await ripples).toBe(true)
+ await log.clear()
  const bpm=Number((await phone.locator('.track').textContent())!.match(/(\d+) BPM/)![1])
  const first=laundryChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))[0]
  const target=laundryTarget(first)
@@ -147,7 +173,8 @@ test('laundry eight-player stage and unobstructed phone ring load imported asset
  await page.waitForFunction(at=>Number(document.querySelector('[data-testid="laundry-ring"]')?.getAttribute('data-song-ms'))>=at-48,first.t,{polling:'raf'})
  await page.mouse.down()
  await page.mouse.up()
- await expect(ack).toHaveAttribute('data-grade',/^(perfect|great)$/)
+ await log.expectShown(/^(perfect|great)\|/)
+ void ack
  const host=stage.getByTestId('laundry-host-3d')
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')

@@ -1,9 +1,10 @@
 import * as THREE from 'three'
 import { hostArtStyle } from '@/sdk/three/art-style'
 import { AssetManager } from '@/sdk/three/asset-system'
-import { geometry, type SpaceFrame } from './visual'
+import { geometry, meteors, type SpaceFrame } from './visual'
 
-export const VOYAGE_MODEL_IDS = ['rhythm.crystal'] as const
+export const VOYAGE_MODEL_IDS = ['rhythm.meteor'] as const
+const METEOR_POOL = 24
 const RAD = Math.PI / 180
 
 /** The cameras share the same scene and imported model instances across all host tiles. */
@@ -13,7 +14,7 @@ export class VoyageHost3D {
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(50, 1, .1, 200)
   private assets = new AssetManager(hostArtStyle.resolveEffective('297-star-voyage'))
-  private crystal?: THREE.Group
+  private rocks: THREE.Group[] = []
   private sky?: THREE.Texture
   private closed = false
   private width = 1
@@ -51,7 +52,7 @@ export class VoyageHost3D {
     }
     const placement = { x: 0, z: 0, height: 1, y: -.5 }
     const results = await Promise.allSettled([
-      this.assets.placeModel(VOYAGE_MODEL_IDS[0], [placement]),
+      this.assets.placeModel(VOYAGE_MODEL_IDS[0], Array.from({ length: METEOR_POOL }, () => placement)),
       new THREE.TextureLoader().loadAsync('/game-assets/rhythm-kenney/sky.png').then(texture => {
         if (this.closed) {
           texture.dispose()
@@ -71,7 +72,7 @@ export class VoyageHost3D {
       this.scene.add(pivot)
       return pivot
     })
-    if (results[0].status === 'fulfilled') this.crystal = pivots(results[0].value)[0]
+    if (results[0].status === 'fulfilled') this.rocks = pivots(results[0].value)
     this.canvas.dataset.assetIds = VOYAGE_MODEL_IDS.filter((_, i) => results[i].status === 'fulfilled').join(',') + (this.sky ? ',rhythm.sky' : '')
     this.canvas.dataset.assetStatus = results.every(result => result.status === 'fulfilled') ? 'loaded' : 'failed'
   }
@@ -110,12 +111,15 @@ export class VoyageHost3D {
       object.position.set((px / w * 2 - 1) * z * tan * this.camera.aspect, (1 - py / h * 2) * z * tan, -z)
       object.scale.setScalar(size / h * 2 * z * tan)
     }
-    // A slowly spinning crystal sits behind the centre combo; the sky turns with the playfield.
-    if (this.crystal) {
-      this.crystal.visible = true
-      project(this.crystal, cx, cy, 6, r * .2)
-      this.crystal.rotation.set(.35, frame.song * .0013, -frame.roll * RAD)
-    }
+    // Tap and hold notes are meteors flying out to the ring; the sky turns with the playfield.
+    const placed = meteors(frame, cx, cy, r)
+    this.rocks.forEach((rock, i) => {
+      const m = placed[i]
+      rock.visible = !!m
+      if (!m) return
+      project(rock, m.x, m.y, 6, m.size)
+      rock.rotation.set(frame.song * .0011 + m.id, m.id * 1.7 + frame.song * .0016, m.tail ? 1 : 0)
+    })
     this.scene.backgroundRotation.set(0, frame.song * .00004, -frame.roll * RAD)
     renderer.render(this.scene, this.camera)
   }
