@@ -13,7 +13,7 @@ function down(e: PointerEvent) {
   if (props.disabled || props.state.locked || !props.sender) return
   pressed.value = true
   count.value++
-  props.sender.discrete('press')
+  props.sender.discrete('press', {}, e.timeStamp)
   vibrate(8)
 }
 </script>

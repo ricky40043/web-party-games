@@ -30,10 +30,9 @@ class LaundryRhythm implements MiniGame {
  initialize(){
   const {ctx}=this
   const difficulty=ctx.options?.difficulty??2
-  const trackIndex=ctx.options?.musicTrack
-  void trackIndex
   const beats=ctx.music?.beats??Array.from({length:80},(_,i)=>i*.5)
   this.chart={round:ctx.roundId,notes:makeChart(beats,difficulty),title:ctx.music?.track.id??'原創備援節拍',bpm:Math.round(ctx.music?.bpm??120),duration:40}
+  ctx.music?.addGuide(this.chart.notes.flatMap(n=>n.end>n.t?[n,{t:n.end,lane:n.lane}]:[n]))
   this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x10202a,skyBottom:0x10202a,fov:laundryCamera(ctx.players.length).fov})
   const scene=this.engine.scene
   this.engine.canvas.dataset.detailedScene='asset-only'

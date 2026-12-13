@@ -1,3 +1,4 @@
+import { buildConductorSchedule, CONDUCTOR_BPM } from './music'
 import { describe, expect, it } from 'vitest'
 import { beatSchedule, bpmAt, BPM_END, BPM_START, COMBO_BONUS_AT, ConductorLogic, FIRST_BEAT, gradeOf } from './logic'
 
@@ -85,4 +86,14 @@ describe('034 小小指揮家', () => {
     expect(g.swing('a', 39.9, 40)).toBeNull()
     expect(g.scores()).toEqual({ a: 0, b: 0 })
   })
+})
+
+
+it('conducts all sixteen bars at a constant pulse through the final cadence', () => {
+  const { beats, timeline } = buildConductorSchedule(40)
+  expect(beats).toHaveLength(64)
+  expect(beats[0]).toBe(1)
+  expect(beats.at(-1)).toBe(38.8)
+  beats.slice(1).forEach((beat, index) => expect(beat - beats[index]).toBeCloseTo(60 / CONDUCTOR_BPM))
+  expect(timeline.filter(beat => beat.strong)).toHaveLength(16)
 })

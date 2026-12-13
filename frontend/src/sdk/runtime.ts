@@ -117,7 +117,7 @@ export class GameRuntime {
       createCanvas: () => self.createCanvas(),
       sendToPlayers: (state, targets) => {
         if (self.rhythm) {
-          if (state.phoneVisual?.kind === 'rhythm' && self.chartMusic && !self.musicGuideAdded) {
+          if (state.phoneVisual?.kind === 'rhythm' && self.chartMusic && !self.musicGuideAdded && !/^0(?:20|34)-/.test(self.ctx.gameId)) {
             self.chartMusic.addGuide(state.phoneVisual.notes)
             self.musicGuideAdded = true
           }
@@ -185,9 +185,7 @@ export class GameRuntime {
   }
 
   async init() {
-    // Copy Clap's demonstrated pattern is the score. An unrelated backing loop obscures those cues.
-    const music = this.ctx.gameId.startsWith('020-') ? undefined :
-      await RhythmMusic.load(this.ctx.gameId, this.ctx.roundId, this.ctx.duration, this.timeScale, this.ctx.options?.musicTrack)
+    const music = await RhythmMusic.load(this.ctx.gameId, this.ctx.roundId, this.ctx.duration, this.timeScale, this.ctx.options?.musicTrack)
     if(this.destroyed){music?.close();return}
     this.ctx.music=music
     this.game = this.opts.game.create(this.ctx)

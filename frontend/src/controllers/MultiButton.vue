@@ -14,7 +14,7 @@ const isEnabled = (id: string) => !props.state.enabled || props.state.enabled.in
 function press(e: PointerEvent, id: string) {
   e.preventDefault()
   if (props.disabled || props.state.locked || !props.sender || !isEnabled(id)) return
-  props.sender.discrete('press', { id })
+  props.sender.discrete('press', { id }, e.timeStamp)
   vibrate(10)
 }
 </script>

@@ -59,7 +59,7 @@
 - `frontend/public/game-assets/weapons/sledgehammer_01.glb` — Sledgehammer 01 by Poly Haven (CC0, https://polyhaven.com/a/sledgehammer_01)
 
 ## #296 / #297 Rhythm visual overhaul
-Kenney CC0 1.0: [Furniture Kit](https://kenney.nl/assets/furniture-kit), [Space Kit](https://kenney.nl/assets/space-kit), [Skyboxes](https://kenney.nl/assets/skyboxes), [Fish Pack](https://kenney.nl/assets/fish-pack), [Character Pack](https://kenney.nl/assets/character-pack). Source mirror pinned to `shorepine/kenney@3694c6879e487c108f55677be7dd2ca75b07cc3b`. Original unmodified files, Git blob hashes and sizes are in `frontend/public/game-assets/rhythm-kenney/provenance.json`. PNG clothes and bubbles are sprites, not 3D garments. CC0 permits commercial use and redistribution.
+Kenney CC0 1.0: [Furniture Kit](https://kenney.nl/assets/furniture-kit), [Space Kit](https://kenney.nl/assets/space-kit), [Skyboxes](https://kenney.nl/assets/skyboxes), [Fish Pack](https://kenney.nl/assets/fish-pack), [Character Pack](https://kenney.nl/assets/character-pack). Source mirror pinned to `shorepine/kenney@3694c6879e487c108f55677be7dd2ca75b07cc3b`. Original unmodified files, Git blob hashes and sizes are in `frontend/public/game-assets/rhythm-kenney/provenance.json`. PNG clothes and bubbles are sprites, not 3D garments. CC0 permits commercial use and redistribution. The shared asset registry records SHA-256 hashes for the original ship, meteor and crystal GLBs used by #297.
 
 
 ### #296 Laundry stage — imported assets

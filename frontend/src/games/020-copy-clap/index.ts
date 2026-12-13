@@ -8,6 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import type { RhythmTone } from '@/sdk/rhythm-clock'
 import { CopyClapLogic, makePattern, NOTE_COUNTS, patternLength, ROUNDS, type Judgement } from './logic'
 import { buildCopyClapStage, type CopyClapStage } from './scene3d'
 
@@ -171,10 +172,12 @@ class CopyClap implements MiniGame {
     })
 
     const demoMs = (this.ctx.gameTime() + INTRO) * 1000
-    this.ctx.audio.setRhythmTrack?.(pattern.map(note => ({
+    const cueTones: RhythmTone[] = pattern.map(note => ({
       t: demoMs + note.t, freq: LANE_FREQ[note.lane], dur: .16,
-      type: note.lane === 0 ? 'triangle' : 'square', vol: .12,
-    })))
+      type: note.lane === 0 ? 'triangle' : 'square', vol: .16,
+    }))
+    if (this.ctx.music) this.ctx.music.setCues(cueTones)
+    else this.ctx.audio.setRhythmTrack?.(cueTones)
     this.ctx.sendToPlayers({
       prompt: `第 ${r + 1} 輪：仔細聽…`, locked: true, feedback: null,
       phoneVisual: {

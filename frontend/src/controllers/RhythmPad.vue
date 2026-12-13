@@ -17,7 +17,7 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
 function hit(e: PointerEvent, lane: number) {
   e.preventDefault()
   if (props.disabled || props.state.locked || !props.sender) return
-  props.sender.discrete('beat', { lane })
+  props.sender.discrete('beat', { lane }, e.timeStamp)
   emit('strike', lane)
   flash.value = lane
   vibrate(10)

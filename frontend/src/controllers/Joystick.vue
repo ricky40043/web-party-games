@@ -52,7 +52,7 @@ function action(e: PointerEvent) {
   if (props.disabled || props.state.locked || !props.sender) return
   // The direction held at the moment of pressing must precede the discrete action.
   if (props.state.rhythmClock) props.sender.flush(true)
-  props.sender.discrete('press', { id: 'a' })
+  props.sender.discrete('press', { id: 'a' }, e.timeStamp)
   const { x, y } = knob.value
   const lane = props.config.rhythmTap ? 0 : Math.abs(x) > Math.abs(y) ? (x < 0 ? 2 : 3) : (y < 0 ? 0 : 1)
   emit('strike', lane)

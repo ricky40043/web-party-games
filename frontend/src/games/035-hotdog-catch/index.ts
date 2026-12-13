@@ -66,6 +66,8 @@ class HotdogCatch implements MiniGame {
 
   // 動態 3D 配料物件追蹤（key: `${playerId}:${noteId}`）
   private fallingMeshes = new Map<string, THREE.Object3D>()
+  private toppingTemplates = new Map<string, THREE.Group>()
+  private syncHalo?: THREE.Mesh
   private drops: DropAnim[] = []
   private popups: Popup[] = []
 
@@ -109,6 +111,18 @@ class HotdogCatch implements MiniGame {
     // 2. 建立陽光野餐美式餐車熱狗攤舞台
     this.scene3d = buildHotdogScene(this.ctx.players, this.ctx.random)
     this.engine.scene.add(this.scene3d.root)
+    const templates = new THREE.Group()
+    templates.visible = false
+    for (const kind of new Set(this.notes.map(note => note.kind))) {
+      for (const half of [false, true]) {
+        const topping = createToppingMesh(kind, half)
+        this.toppingTemplates.set(`${kind}:${half}`, topping)
+        templates.add(topping)
+      }
+    }
+    this.syncHalo = createSyncHalo()
+    templates.add(this.syncHalo)
+    this.engine.scene.add(templates)
 
     // 3. 3D 粒子系統（金星火花、草地煙塵、頒獎彩紙）
     this.particles = new three.ParticleSystem(this.ctx.random)
@@ -272,10 +286,14 @@ class HotdogCatch implements MiniGame {
     }
   }
 
+  private topping(kind: Topping, half = false) {
+    return this.toppingTemplates.get(`${kind}:${half}`)!.clone(true)
+  }
+
   private addStackMesh(playerId: string, kind: Topping, half: boolean) {
     const station = this.scene3d.stations.get(playerId)
     if (!station) return
-    const mesh = createToppingMesh(kind, half)
+    const mesh = this.topping(kind, half)
     mesh.rotation.y = (this.ctx.random() - 0.5) * 0.25
     station.stackGroup.add(mesh)
     station.stackCount = station.stackGroup.children.length
@@ -284,7 +302,7 @@ class HotdogCatch implements MiniGame {
   private spawnDrop(playerId: string, kind: Topping, half: boolean) {
     const station = this.scene3d.stations.get(playerId)
     if (!station) return
-    const mesh = createToppingMesh(kind, half)
+    const mesh = this.topping(kind, half)
     mesh.position.set(station.x, JUDGE_Y, BUN_Z)
     this.scene3d.dropLayer.add(mesh)
     const dir = (this.ctx.random() < 0.5 ? -1 : 1) * (0.65 + this.ctx.random() * 0.75)
@@ -392,11 +410,11 @@ class HotdogCatch implements MiniGame {
         let mesh = this.fallingMeshes.get(key)
         if (!mesh) {
           const wrap = new THREE.Group()
-          const item = createToppingMesh(note.kind, false)
+          const item = this.topping(note.kind)
           item.scale.setScalar(1.12)
           wrap.add(item)
           if (note.sync) {
-            wrap.add(createSyncHalo())
+            wrap.add(this.syncHalo!.clone())
           }
           this.scene3d.fallingLayer.add(wrap)
           this.fallingMeshes.set(key, wrap)

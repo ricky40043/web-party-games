@@ -17,6 +17,19 @@ describe('InputSender', () => {
     expect(typeof sent[0].timestamp).toBe('number')
   })
 
+  it('keeps the real event time when the visual thread dispatches a beat late', () => {
+    const sent: Record<string, unknown>[] = []
+    const clock = new ServerClock()
+    vi.spyOn(clock, 'now').mockReturnValue(5000)
+    const sender = new InputSender('g', 'r', (_type, input) => sent.push(input), 25, clock)
+    vi.advanceTimersByTime(200)
+    sender.discrete('beat', { lane: 0 }, performance.now() - 77)
+    sender.discrete('beat', { lane: 0 }, performance.now() - 1400)
+    // performance.now() keeps moving between the two calls, so allow a few ms.
+    expect(sent[0].timestamp as number).toBeCloseTo(4923, -1)
+    expect(sent[1].timestamp).toBe(5000)
+  })
+
   it('連續輸入以 25Hz 合併，只送最新狀態', () => {
     const sent: any[] = []
     const s = new InputSender('g', 'r', (_t, d) => sent.push(d))

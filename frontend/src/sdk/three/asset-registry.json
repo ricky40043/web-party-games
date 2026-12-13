@@ -1005,5 +1005,59 @@
         "sha256": "43576269c54510ef8e9b6fb6284fdb2a30ef6ed1274206ab1eac2750ddcd7ca8"
       }
     }
+  },
+  {
+    "id": "rhythm.ship",
+    "category": "model",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/shorepine/kenney/blob/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/rhythm-kenney/ship.glb",
+        "bytes": 19228,
+        "sha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa"
+      },
+      "detailed": {
+        "type": "procedural"
+      }
+    }
+  },
+  {
+    "id": "rhythm.meteor",
+    "category": "model",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/shorepine/kenney/blob/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/meteor_detailed.glb",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/rhythm-kenney/meteor.glb",
+        "bytes": 14208,
+        "sha256": "f30379abd7d772a2fdc52ebb72ad2b5fc94768343cb8f6788614820f632c5e63"
+      },
+      "detailed": {
+        "type": "procedural"
+      }
+    }
+  },
+  {
+    "id": "rhythm.crystal",
+    "category": "model",
+    "author": "Kenney",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/shorepine/kenney/blob/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/rock_crystals.glb",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/rhythm-kenney/crystal.glb",
+        "bytes": 25156,
+        "sha256": "fbe5ce9cf6a036594b0eb4fc475633753bcd05780bf60bd82aa9c63fcbfd4e76"
+      },
+      "detailed": {
+        "type": "procedural"
+      }
+    }
   }
 ]

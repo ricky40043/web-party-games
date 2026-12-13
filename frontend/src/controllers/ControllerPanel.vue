@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
           :data-grade="feedback.kind" class="rhythm-result rounded-full border-2 bg-slate-950 px-4 text-lg font-black"
           :style="{ color: feedback.color, borderColor: feedback.color, boxShadow: '0 0 16px ' + feedback.color + '70' }"
         >{{ feedback.text }} <small v-if="feedback.sub" class="text-xs text-white">{{ feedback.sub }}</small></div>
-        <span v-else-if="strike" :key="'tap-' + strike.seq" class="rhythm-result text-sm font-black tracking-wider text-white">已按下</span>
+        <span v-else-if="strike" :key="'tap-' + strike.seq" class="rhythm-result text-sm font-black tracking-wider text-white">{{ config.swingDirection === 'forward' ? '已偵測穿刺' : '已按下' }}</span>
       </div>
       <div class="relative" :class="state.phoneVisual?.kind === 'rhythm' ? 'shrink-0 pb-2' : 'min-h-0 flex-1'">
         <component :is="current" :config="config" :state="state" :sender="sender" :disabled="disabled" @strike="pressed" />

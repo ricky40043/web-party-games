@@ -147,7 +147,7 @@ onMounted(() => {
       const cx = (note.lane + 0.5) * laneW
       const col = note.color ?? v.laneLabels?.[note.lane]?.color ?? DEFAULT_COLORS[note.lane % DEFAULT_COLORS.length]
       const lbl = note.label ?? v.laneLabels?.[note.lane]?.label ?? '♪'
-      const near = Math.abs(dt) < 110
+      const near = dt <= 0 && dt > -85
       const radius = near ? 19 : 15
 
       ctx.save()
@@ -194,6 +194,7 @@ onMounted(() => {
       }
     }
 
+    canvas.dataset.crossingBeat = v.notes.filter(n => !clearedNotes.has(noteKey(n.lane, n.t)) && n.t - songMs <= 0 && n.t - songMs > -85).map(n => n.lane).join(',')
     rafId = requestAnimationFrame(tick)
   }
 

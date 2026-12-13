@@ -55,6 +55,9 @@ const axis=computed(()=>game.value?.controller.type==='joystick'||game.value?.co
 const simple=computed(()=>direct.value&&!axis.value)
 const enabled=computed(()=>phase.value==='playing'&&!state.value.locked&&!!sender.value)
 const help=computed(()=>{
+ if(game.value?.controller.voyageRoll)return '把手機像方向盤一樣轉動；音符到外圈時點擊、滑動或轉動'
+ if(game.value?.controller.laundryRing)return '音符抵達判定點時觸碰圓盤'
+ if(game.value?.controller.swingDirection==='forward')return '螢幕朝自己，水果到線時把手機向前短推。電腦可按空白鍵模擬。'
  if(rhythmGame.value&&game.value?.controller.rhythmTap)return '音符到線時點下方按鈕，或按空白鍵'
  if(rhythmGame.value&&game.value?.controller.type==='joystick')return '對準方向，再按動作鍵或空白鍵'
  switch(game.value?.controller.type){
@@ -187,7 +190,7 @@ function keydown(e:KeyboardEvent){
   spaceHeld=true;heldAt=performance.now();practicePress(cfg,s)
   charging.value=['hold-release','swing'].includes(cfg.type);return
  }
- if(/^[1-9]$/.test(k)&&(cfg.type==='multi-button'||cfg.type==='rhythm')){e.preventDefault();if(!e.repeat)practiceChoice(cfg,state.value,s,Number(k)-1)}
+ if(/^[1-9]$/.test(k)&&(cfg.type==='multi-button'||cfg.type==='rhythm'&&!cfg.voyageRoll&&!cfg.laundryRing)){e.preventDefault();if(!e.repeat)practiceChoice(cfg,state.value,s,Number(k)-1)}
 }
 function keyup(e:KeyboardEvent){
  const k=e.key.toLowerCase()

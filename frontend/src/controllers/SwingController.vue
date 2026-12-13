@@ -3,12 +3,13 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import MotionGate from './MotionGate.vue'
-import { SwingDetector, resolveSwingDirection, capture, vibrate, type MotionSample } from './motion'
+import { ForwardThrustDetector, SwingDetector, resolveSwingDirection, capture, vibrate, type MotionSample } from './motion'
 import { useMotionGate } from './useMotionGate'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 const emit = defineEmits<{ strike: [lane: number] }>()
-const detector = new SwingDetector()
+const thrust = computed(() => props.config.swingDirection === 'forward')
+const detector = computed(() => thrust.value ? new ForwardThrustDetector() : new SwingDetector())
 const lastPower = ref(0)
 const swings = ref(0)
 const liveMagnitude = ref(0)
@@ -22,13 +23,13 @@ function onSample(s: MotionSample) {
   }
   // 倒數、暫停、答題鎖定、斷線等期間不累積揮動，也不在解鎖後補送。
   if (blocked.value || !props.sender) {
-    detector.reset()
+    detector.value.reset()
     return
   }
-  const ev = detector.push(s)
+  const ev = detector.value.push(s)
   if (!ev) return
   const dir = resolveSwingDirection(props.config.swingDirection, ev.dir)
-  props.sender.discrete('swing', { dir, measuredDir: ev.dir, power: Math.round(ev.power * 100) / 100 })
+  props.sender.discrete('swing', { dir, measuredDir: ev.dir, power: Math.round(ev.power * 100) / 100 }, props.config.rhythmTap ? ev.at : undefined)
   lastPower.value = ev.power
   swings.value++
   emit('strike', 0)
@@ -49,7 +50,7 @@ function holdDown(e: PointerEvent) {
   e.preventDefault()
   if (blocked.value || !props.sender || charging.value) return
   if (props.config.rhythmTap) {
-    props.sender.discrete('swing', { dir: 'down', power: 0.65, fallback: true })
+    props.sender.discrete('swing', { dir: thrust.value ? 'forward' : 'down', power: 0.65, fallback: true }, e.timeStamp)
     emit('strike', 0)
     vibrate(20)
     return
@@ -77,9 +78,9 @@ function cancelCharge() {
   cancelAnimationFrame(raf)
   charge.value = 0
 }
-watch(blocked, () => { detector.reset(); cancelCharge() })
-watch(() => gate.active.value, () => { detector.reset(); lastSampleAt = -Infinity; liveMagnitude.value = 0; cancelCharge() })
-watch(() => props.sender, () => { detector.reset(); swings.value = 0; lastPower.value = 0; cancelCharge() })
+watch(blocked, () => { detector.value.reset(); cancelCharge() })
+watch(() => gate.active.value, () => { detector.value.reset(); lastSampleAt = -Infinity; liveMagnitude.value = 0; cancelCharge() })
+watch(() => props.sender, () => { detector.value.reset(); swings.value = 0; lastPower.value = 0; cancelCharge() })
 onBeforeUnmount(cancelCharge)
 </script>
 
@@ -91,14 +92,14 @@ onBeforeUnmount(cancelCharge)
     :message="gate.message.value"
     :can-use-motion="gate.canUseMotion.value"
     :safety-notice="config.safetyNotice !== false"
-    verb="揮動"
+    :verb="thrust ? '往前穿刺' : '揮動'"
     @enable="gate.enable()"
     @fallback="gate.useFallback($event)"
   >
     <div class="flex h-full flex-col items-center justify-center text-center" :class="config.rhythmTap ? 'gap-1' : 'gap-6'">
-      <div :class="[config.rhythmTap ? 'text-4xl' : 'text-8xl', blocked ? 'opacity-40' : 'animate-swing']">{{ config.rhythmTap ? '🎼' : '🔨' }}</div>
-      <p class="font-black" :class="config.rhythmTap ? 'text-base' : 'text-2xl'">{{ blocked ? '等一下…' : config.rhythmTap ? '音符到線時揮動' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
-      <p data-testid="swing-feedback" class="text-lg font-bold text-party-300" aria-live="polite">已偵測 {{ swings }} 次揮動</p>
+      <div :class="[config.rhythmTap ? 'text-4xl' : 'text-8xl', blocked ? 'opacity-40' : 'animate-swing']">{{ thrust ? '🍓' : config.rhythmTap ? '🎼' : '🔨' }}</div>
+      <p class="font-black" :class="config.rhythmTap ? 'text-base' : 'text-2xl'">{{ blocked ? '等一下…' : thrust ? '螢幕朝自己，水果到線時把手機向前短推' : config.rhythmTap ? '音符到線時揮動' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
+      <p data-testid="swing-feedback" class="text-lg font-bold text-party-300" aria-live="polite">已偵測 {{ swings }} 次{{ thrust ? '穿刺' : '揮動' }}</p>
       <p v-if="!config.rhythmTap" class="text-sm text-white/70">感測加速度 {{ liveMagnitude }} m/s² · 輕鬆揮動手腕即可</p>
       <div v-if="!config.rhythmTap" class="h-4 w-64 overflow-hidden rounded-full bg-white/15">
         <div class="h-full bg-party-400 transition-all" :style="{ width: `${lastPower * 100}%` }" />
@@ -117,7 +118,7 @@ onBeforeUnmount(cancelCharge)
           @lostpointercapture="cancelCharge"
         >
           <span class="absolute inset-x-0 bottom-0 bg-rose-500/70" :style="{ height: `${charge * 100}%` }" />
-          <span class="relative">{{ config.rhythmTap ? '♪ 指揮' : charging ? '放開出手' : '按住蓄力' }}</span>
+          <span class="relative">{{ thrust ? '模擬穿刺' : config.rhythmTap ? '♪ 指揮' : charging ? '放開出手' : '按住蓄力' }}</span>
         </button>
         <p class="text-xs text-white/75">{{ config.rhythmTap ? '音符到線時點一下' : '按越久力道越大，放開就揮' }}</p>
       </div>

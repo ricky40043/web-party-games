@@ -1,4 +1,5 @@
 import { serverClock } from './clock'
+import { rhythmEventServerTime } from './rhythm-clock'
 
 export type SendFn = (type: string, data: Record<string, unknown>) => void
 
@@ -24,22 +25,22 @@ export class InputSender {
     private clock = serverClock,
   ) {}
 
-  private emit(type: string, data: Record<string, unknown>, continuous: boolean) {
+  private emit(type: string, data: Record<string, unknown>, continuous: boolean, eventTime?: number) {
     this.seq += 1
     this.sent += 1
     this.send('GAME_INPUT', {
       gameId: this.gameId,
       roundId: this.roundId,
       sequenceNumber: this.seq,
-      timestamp: this.clock.now(),
+      timestamp: rhythmEventServerTime(this.clock.now(), eventTime),
       inputType: type,
       continuous,
       inputData: data,
     })
   }
 
-  discrete(type: string, data: Record<string, unknown> = {}) {
-    this.emit(type, data, false)
+  discrete(type: string, data: Record<string, unknown> = {}, eventTime?: number) {
+    this.emit(type, data, false, eventTime)
   }
 
   continuous(type: string, data: Record<string, unknown>) {
