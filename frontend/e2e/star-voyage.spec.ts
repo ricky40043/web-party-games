@@ -17,6 +17,16 @@ async function feedbackLog(page:import('@playwright/test').Page){
  }
 }
 
+/** 297 waits for every phone to be held sideways before the music starts. */
+async function passGate(page:import('@playwright/test').Page){
+ const gate=page.getByTestId('voyage-gate')
+ await expect(gate).toBeVisible({timeout:20000})
+ const size=page.viewportSize()
+ if(size&&size.height>size.width)await page.setViewportSize({width:size.height,height:size.width})
+ await page.getByTestId('voyage-ready').click()
+ await expect(gate).toHaveCount(0,{timeout:20000})
+}
+
 test('star voyage catches on both sides by turning the phone with motion events', async ({page},info)=>{
  const sockets:string[]=[]
  page.on('websocket',ws=>sockets.push(ws.url()))
@@ -30,6 +40,7 @@ test('star voyage catches on both sides by turning the phone with motion events'
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-start').click()
  const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
+ await passGate(page)
  await phone.getByTestId('voyage-motion').click()
  const unlocked=page.getByTestId('rhythm-unlock')
  if(await unlocked.isVisible())await unlocked.click()
@@ -82,6 +93,7 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-start').click()
  const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
+ await passGate(page)
  await phone.getByTestId('voyage-touch-fallback').click()
  const unlock=page.getByTestId('rhythm-unlock')
  if(await unlock.isVisible())await unlock.click()
@@ -128,6 +140,7 @@ test('eight player host view renders without eight WebGL contexts',async({page},
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-count-8').click()
  await page.getByTestId('practice-start').click()
+ await passGate(page)
  await page.getByTestId('voyage-touch-fallback').click()
  const slider=page.getByTestId('voyage-steering-slider'),unlock=page.getByTestId('rhythm-unlock')
  await expect.poll(async()=>await slider.isEnabled()||await unlock.isVisible(),{timeout:25000}).toBe(true)
@@ -208,6 +221,7 @@ test('voyage uses silent haptics even with vibration enabled, and stores a per-d
  await page.getByTestId('practice-search').fill('297')
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-start').click()
+ await passGate(page)
  await page.getByTestId('voyage-touch-fallback').click()
  const unlock=page.getByTestId('rhythm-unlock')
  if(await unlock.isVisible())await unlock.click()
@@ -228,6 +242,7 @@ test('landscape practice gives the entire viewport to the phone and pause restor
  await page.goto('/practice?game=297-star-voyage')
  await expect(page.getByTestId('practice-pick-297-star-voyage')).toBeVisible()
  await page.getByTestId('practice-start').click()
+ await passGate(page)
  await page.getByTestId('voyage-touch-fallback').click()
  const unlock=page.getByTestId('rhythm-unlock')
  if(await unlock.isVisible())await unlock.click()

@@ -69,6 +69,7 @@ export class GameRuntime {
   private started = false
   private ready = false
   private wantStart = false
+  private gate: 'none' | 'waiting' | 'done' = 'none'
   private paused = false
   private ended = false
   private resultSent = false
@@ -206,6 +207,15 @@ export class GameRuntime {
       this.wantStart = true
       return
     }
+    if (this.game.beforeStart && this.gate !== 'done') {
+      if (this.gate === 'waiting') return
+      this.gate = 'waiting'
+      void this.game.beforeStart().catch(() => {}).then(() => {
+        this.gate = 'done'
+        if (!this.destroyed && !this.started) this.start()
+      })
+      return
+    }
     if(this.ctx.music){
       if(this.musicStarting)return
       this.musicStarting=true
@@ -293,8 +303,13 @@ export class GameRuntime {
   }
 
   input(input: PlayerInput) {
-    if (this.destroyed || !this.started || this.paused) return
+    if (this.destroyed || this.paused) return
     if (input.roundId !== this.opts.roundId) return
+    if (!this.started) {
+      // Only a game waiting in beforeStart hears inputs before the music starts.
+      if (this.gate === 'waiting') this.game.onPlayerInput(input)
+      return
+    }
     const firstBeat=this.chartMusic?.firstPlayableBeat
     // Use validated input time, not arrival time: a queued tap from the silent
     // intro must not turn into a hit or a stray penalty after the intro ends.

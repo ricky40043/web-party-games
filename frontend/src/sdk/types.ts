@@ -40,6 +40,8 @@ export interface GameResult {
 export interface MiniGame {
   initialize(): void | Promise<void>
   loadAssets?(): Promise<void>
+  /** 選填：倒數結束後、音樂開始前要等的條件（例如所有人把手機打橫）。等待期間 onPlayerInput 仍會收到輸入。 */
+  beforeStart?(): Promise<void>
   start(): void
   onPlayerInput(input: PlayerInput): void
   /** dt：秒；now：遊戲時間（秒，暫停時不前進） */
