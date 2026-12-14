@@ -128,3 +128,62 @@ describe('star voyage rotation and rhythm', () => {
     expect(stats([n], judged).score).toBe(1000000)
   })
 })
+
+it('recognises a 25° flick after a long steady hold, including across ±180°', () => {
+  for (const dir of [-1,1] as const) {
+    const judge = new VoyageJudge([note('rotate', {dir})])
+    for (let t=700; t<=900; t+=10) judge.sample(175,t)
+    for (let i=1; i<=10; i++) judge.sample(wrap(175 + dir*2.5*i),900+i*10)
+    expect(judge.judged.get(0)).toBe('perfect+')
+  }
+})
+
+it('does not reward a slow tilt or a motion that ended before the timing window', () => {
+  for (const slow of [true,false]) {
+    const judge = new VoyageJudge([note('rotate', {dir:1})])
+    for(let t=500;t<=1160;t+=10) judge.sample(slow ? (t-500)*.12 : Math.min(30, Math.max(0,t-740)*.5), t)
+    judge.tick(1160)
+    expect(judge.judged.get(0)).toBe('miss')
+  }
+})
+
+it('uses the finger release timestamp when the final animation frame is late', () => {
+  const judge = new VoyageJudge([note('slide', {end:1500})])
+  judge.press(1,point(),990)
+  judge.tick(1002)
+  judge.tick(1430)
+  judge.release(1,1501)
+  judge.tick(1555)
+  expect(judge.judged.get(0)).toBe('perfect+')
+})
+
+it('keeps every default beat playable even when the music ends on a hold head', () => {
+  for (let bpm=104;bpm<=136;bpm++) {
+    const beats=Array.from({length:95},(_,i)=>i*60/bpm)
+    const chart=makeChart(beats)
+    const grid=beats.map(t=>Math.round(t*1000)).filter(t=>t>=2100&&t<=38500)
+    expect(chart.flatMap(n=>n.end?[n.t,n.end]:[n.t])).toEqual(grid)
+  }
+})
+
+it('links a quick turn into the next collector without over-rotating the wrist', () => {
+  let roll = 0
+  for (const n of makeChart(Array.from({length:90},(_,i)=>i*.45))) {
+    if(n.kind==='rotate') roll+=30*n.dir!
+    if(n.kind==='catch') {
+      const turn=catchTurn(n.angle,roll)
+      expect(Math.abs(turn)).toBeLessThanOrEqual(50)
+      roll+=turn
+    }
+    expect(Math.abs(roll)).toBeLessThanOrEqual(50)
+  }
+})
+
+it('does not score an angle correction after sensor suspension as a quick turn', () => {
+  const judge=new VoyageJudge([note('rotate',{dir:1})])
+  judge.sample(0,900)
+  judge.sample(35,985,true)
+  judge.sample(35,1010)
+  judge.tick(1160)
+  expect(judge.judged.get(0)).toBe('miss')
+})

@@ -2,7 +2,7 @@ import { catchTurn, holdAngle, isHold, NOTE_LEAD_MS, stats, type Grade, type Not
 
 const RAD = Math.PI / 180
 /** Device-fixed catch zones: half-width in degrees around screen 0° and 180°. */
-export const CATCH_ZONE_DEGREES = 24
+export const CATCH_ZONE_DEGREES = 28
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 const polar = (cx: number, cy: number, radius: number, angle: number) => ({
   x: cx + radius * Math.cos(angle * RAD), y: cy + radius * Math.sin(angle * RAD),
@@ -21,7 +21,7 @@ export interface SpaceFrame {
 }
 
 export const palette: Record<Note['kind'], string> = {
-  tap: '#7fe8ff', slide: '#ffc768', miniSlide: '#ffc768', catch: '#9dffb4', flick: '#e3a8ff', rotate: '#ff6f7d',
+  tap: '#40dfff', slide: '#ffbc47', miniSlide: '#ffbc47', catch: '#50ffc0', flick: '#dc83ff', rotate: '#ff6f7d',
 }
 const ROTATE_CCW = '#6fb5ff'
 
@@ -31,7 +31,7 @@ const ROTATE_CCW = '#6fb5ff'
  * are cropped, as the playfield is meant to be seen through a turning window.
  */
 export function geometry(w: number, h: number, phone = false) {
-  const r = phone ? Math.max(10, Math.min(h * .56, w * .47)) : Math.max(10, Math.min(w, h) * .41)
+  const r = phone ? Math.max(10, Math.min(h * .665, w * .424)) : Math.max(10, Math.min(w, h) * .41)
   return { cx: w / 2, cy: h / 2, r, rx: r }
 }
 
@@ -43,11 +43,11 @@ export function targetPoint(note: Note, roll: number, cx: number, cy: number, r:
 /** Fraction of the ring radius a note has travelled from the centre. */
 export function travel(noteTime: number, song: number) {
   const progress = clamp(1 - (noteTime - song) / NOTE_LEAD_MS)
-  return .06 + .94 * progress ** 1.6
+  return .12 + .88 * progress ** 1.37
 }
 
 /** Meteor size (diameter in px) for a tap or hold note at a radius. */
-export const meteorSize = (r: number, head: number) => r * (.06 + .08 * Math.min(1, head / r))
+export const meteorSize = (r: number, head: number) => r * (.055 + .105 * Math.min(1, head / r))
 
 /** Screen placements of the meteors: tap heads, hold heads and hold tails. */
 export function meteors(f: Pick<SpaceFrame, 'notes' | 'judged' | 'song' | 'roll'>, cx: number, cy: number, r: number) {
@@ -67,43 +67,63 @@ export function meteors(f: Pick<SpaceFrame, 'notes' | 'judged' | 'song' | 'roll'
   return out
 }
 
+const chordCache = new WeakMap<readonly Note[], Map<number,number>>()
 function simultaneous(notes: readonly Note[]) {
+  const cached = chordCache.get(notes)
+  if (cached) return cached
   const counts = new Map<number, number>()
   for (const note of notes) if (note.kind !== 'catch' && note.kind !== 'rotate') counts.set(note.t, (counts.get(note.t) ?? 0) + 1)
+  chordCache.set(notes,counts)
   return counts
 }
 
 export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: number, f: SpaceFrame, phone = false) {
   const { cx, cy, r } = geometry(w, h, phone)
   const state = stats(f.notes, f.judged)
-  const lw = Math.max(1.5, r * .022)
+  const lw = Math.max(1.5, r * .012)
   const incoming = f.notes.filter(note => !f.judged.has(note.id) && note.t - f.song <= NOTE_LEAD_MS && f.song <= (note.end ?? note.t) + 155)
   const doubles = simultaneous(f.notes)
   const nextCatch = incoming.find(note => note.kind === 'catch')
   const catchSoon = nextCatch && nextCatch.t - f.song <= 900
-  const lined = nextCatch && Math.abs(catchTurn(nextCatch.angle, f.roll)) <= CATCH_ZONE_DEGREES * .5
+  const lined = nextCatch && Math.abs(catchTurn(nextCatch.angle, f.roll)) <= 10
 
-  // Background shade: the starfield behind stays visible through the middle.
-  const shade = g.createRadialGradient(cx, cy, r * .1, cx, cy, Math.max(w, h) * .75)
-  shade.addColorStop(0, f.background === false ? '#13203a' : '#0b1124aa')
-  shade.addColorStop(.6, '#070b1acc')
-  shade.addColorStop(1, '#03050ef5')
-  g.fillStyle = shade
-  g.fillRect(0, 0, w, h)
+  // A quiet central well keeps incoming notes readable above the nebula.
+  const shade = g.createRadialGradient(cx,cy,0,cx,cy,r*1.72)
+  shade.addColorStop(0,'#030925db')
+  shade.addColorStop(.38,'#11164180')
+  shade.addColorStop(.62,'#28387055')
+  shade.addColorStop(1,'#060b22db')
+  g.fillStyle=shade
+  g.fillRect(0,0,w,h)
+  for (const side of [-1,1]) {
+    const x=cx+side*r*.91, y=cy+side*r*.32
+    const haze=g.createRadialGradient(x,y,0,x,y,r*.94)
+    haze.addColorStop(0,side<0?'#1465ea55':'#962bfc44')
+    haze.addColorStop(1,'#13134400')
+    g.fillStyle=haze
+    g.fillRect(x-r,y-r,2*r,2*r)
+  }
 
   // ---- World space: everything here turns opposite to the phone, so it stays still in the room.
   g.save()
   g.translate(cx, cy)
   g.rotate(-f.roll * RAD)
   g.lineCap = 'round'
-  for (const ratio of [.35, .62, .84]) {
+  // A sparse field of tiny stars gives the roll a stable visual reference.
+  for (let i=0; i<90; i++) {
+    const radius=r*(.15+((i*47)%89)/47)
+    const size=i%7===0?1.8:1
+    g.fillStyle=i%7===0?'#eff8ffbb':'#b2dfff65'
+    g.fillRect(radius*Math.sin(i*2.4),radius*Math.cos(i*2.4),size,size)
+  }
+  for (const ratio of [.5, .82, 1.14]) {
     g.beginPath(); g.arc(0, 0, r * ratio, 0, Math.PI * 2)
     g.strokeStyle = '#8fb6ff16'; g.lineWidth = 1; g.stroke()
   }
-  for (let degree = 0; degree < 360; degree += 15) {
+  for (let degree = 0; degree < 360; degree += 5) {
     const a = polar(0, 0, r * 1.035, degree), b = polar(0, 0, r * (degree % 45 ? 1.06 : 1.1), degree)
     g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y)
-    g.strokeStyle = degree % 45 ? '#c8d8ff40' : '#e6eeff90'; g.lineWidth = 1.2; g.stroke()
+    g.strokeStyle = degree % 45 ? '#b0d4ff4a' : '#e6eeffad'; g.lineWidth = 1.2; g.stroke()
   }
   // Catch tracks: two lines through the centre on which catch notes ride.
   for (const note of incoming) {
@@ -117,9 +137,32 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
   }
   // The judgement ring.
   g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2)
-  g.strokeStyle = '#cfe3ff33'; g.lineWidth = lw * 4; g.stroke()
+  g.strokeStyle = '#77ccff18'; g.lineWidth = lw * 6; g.stroke()
+  g.strokeStyle = '#86dbff47'; g.lineWidth = lw * 2.7; g.stroke()
   g.strokeStyle = '#f4f8ff'; g.lineWidth = lw; g.stroke()
 
+  // Coloured trails expand towards a thin landing marker. Its centre and
+  // the 3D meteor both use the same radius at the audible beat.
+  for (const n of incoming) {
+    if(n.kind==='rotate') continue
+    const color=palette[n.kind], a=n.angle*RAD
+    const fraction=travel(n.t,f.song), head=r*fraction
+    const width=(isHold(n)?9:6)*RAD
+    const end=n.kind==='tap'||isHold(n)?head-meteorSize(r,head)*.48:head
+    g.save()
+    g.rotate(a)
+    const trail=g.createLinearGradient(0,0,end,0)
+    trail.addColorStop(0,color+'00')
+    trail.addColorStop(.67,color+'44')
+    trail.addColorStop(1,color+'b5')
+    g.fillStyle=trail
+    g.beginPath();g.moveTo(0,0);g.arc(0,0,end,-width,width);g.closePath();g.fill()
+    g.strokeStyle=color+'88';g.lineWidth=1;g.stroke()
+    g.globalAlpha=clamp((fraction-.2)*1.5)
+    g.beginPath();g.arc(0,0,r,-width,width)
+    g.lineWidth=lw*2.6;g.strokeStyle=color;g.stroke()
+    g.restore()
+  }
   // Notes, farthest first so the next one is drawn on top.
   for (const note of incoming.slice().reverse()) {
     const color = palette[note.kind]
@@ -128,14 +171,18 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     if (note.kind === 'rotate') {
       // A wide arc that sweeps outward; red turns right (clockwise), blue turns left.
       const col = (note.dir ?? 1) > 0 ? color : ROTATE_CCW
-      const span = 62
+      const span = 78
       for (const base of [note.angle, note.angle + 180]) {
-        g.save();        g.beginPath(); g.arc(0, 0, head, (base - span / 2) * RAD, (base + span / 2) * RAD)
+        g.save()
+        g.beginPath(); g.arc(0,0,head,(base-span/2)*RAD,(base+span/2)*RAD)
+        g.strokeStyle=col+'33';g.lineWidth=r*.155;g.stroke()
+        g.strokeStyle=col+'77';g.lineWidth=r*.1;g.stroke()
+        g.beginPath(); g.arc(0, 0, head, (base - span / 2) * RAD, (base + span / 2) * RAD)
         g.strokeStyle = col; g.lineWidth = Math.max(3, r * .05); g.stroke()
         g.restore()
         const dir = note.dir ?? 1
-        for (let k = -1; k <= 1; k++) {
-          const a = base + k * span / 3.2
+        for (let k = -2; k <= 2; k++) {
+          const a = base + k * span / 5.4
           const p = polar(0, 0, head, a)
           g.save(); g.translate(p.x, p.y); g.rotate((a + 90 * dir) * RAD)
           g.beginPath(); const s = Math.max(4, r * .035)
@@ -148,10 +195,12 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     }
     if (note.kind === 'catch') {
       const p = polar(0, 0, head, note.angle)
-      const s = r * (.028 + .03 * head / r)
+      const s = r * (.038 + .044 * head / r)
       g.save(); g.translate(p.x, p.y); g.rotate(note.angle * RAD)
       g.beginPath(); g.moveTo(0, -s); g.lineTo(s * .85, 0); g.lineTo(0, s); g.lineTo(-s * .85, 0); g.closePath()
-      g.fillStyle = color; g.fill()
+      g.fillStyle = '#093042'; g.fill()
+      g.lineWidth=lw*1.5;g.strokeStyle=color;g.stroke()
+      g.scale(.54,.54);g.rotate(Math.PI/4);g.fillStyle='#c2fff1';g.fillRect(-s/2,-s/2,s,s)
       g.restore()
       continue
     }
@@ -170,6 +219,10 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       const beam = g.createRadialGradient(0, 0, Math.min(tail, head), 0, 0, head + 1)
       beam.addColorStop(0, '#ff7a3a22'); beam.addColorStop(1, holding ? '#fff2c6' : '#ffb15caa')
       g.fillStyle = beam; g.fill()
+      g.strokeStyle=holding?'#fff9b6':'#ffcb56';g.lineWidth=lw;g.stroke()
+      const cap=polar(0,0,tail,a)
+      g.beginPath();g.arc(cap.x,cap.y,r*.04,0,Math.PI*2)
+      g.fillStyle='#fff0ae';g.fill()
       g.restore()
     }
     const a = isHold(note) && note.t <= f.song ? holdAngle(note, f.song) : note.angle
@@ -179,6 +232,12 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       const p = polar(0, 0, head, a)
       const size = meteorSize(r, head) * (isHold(note) ? 1.25 : 1)
       g.save()
+      const aura=g.createRadialGradient(p.x,p.y,size*.27,p.x,p.y,size*1.23)
+      aura.addColorStop(0,color+'00')
+      aura.addColorStop(.32,color+'99')
+      aura.addColorStop(1,color+'00')
+      g.fillStyle=aura
+      g.fillRect(p.x-size*1.25,p.y-size*1.25,2.5*size,2.5*size)
       if (f.background === false) {
         g.beginPath(); g.arc(p.x, p.y, size * .45, 0, Math.PI * 2)
         g.fillStyle = '#8a5a43'; g.fill()
@@ -188,7 +247,12 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
         g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2.5, r * .016); g.stroke()
       }
       g.beginPath(); g.arc(p.x, p.y, size * .6, 0, Math.PI * 2)
-      g.strokeStyle = color; g.lineWidth = Math.max(1.8, r * .011); g.stroke()
+      g.strokeStyle = color; g.lineWidth = Math.max(3, size * .125); g.stroke()
+      g.strokeStyle='#f1fcff';g.lineWidth=Math.max(1.2,size*.048);g.stroke()
+      if (f.holding?.has(note.id)) {
+        g.strokeStyle='#fff7c0';g.lineWidth=lw*2
+        g.beginPath();g.arc(p.x,p.y,size*.86,0,Math.PI*2);g.stroke()
+      }
       g.restore()
       continue
     }
@@ -228,6 +292,15 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       const p = polar(0, 0, r, holdAngle(effect.note, f.song))
       g.beginPath(); g.arc(p.x, p.y, r * (.05 + age * .16), 0, Math.PI * 2)
       g.strokeStyle = col; g.lineWidth = Math.max(2, r * .02); g.stroke()
+      if (!miss) {
+        g.translate(p.x,p.y)
+        for(let i=0;i<12;i++){
+          const length=r*(.10+.18*age)*(1+.25*(i%3))
+          g.rotate(Math.PI/6)
+          g.fillStyle=i%2?palette[effect.note.kind]:'#ffffff'
+          g.fillRect(length,-1.2,r*.065*(1-age),2.4)
+        }
+      }
     }
     g.restore()
   }
@@ -235,7 +308,7 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
 
   // ---- Device space: catch zones stay at the phone's left and right edges.
   for (const center of [0, 180]) {
-    const col = lined && catchSoon ? '#d8ffe3' : catchSoon ? palette.catch : '#7f9ccf'
+    const col = lined && catchSoon ? '#d8ffe3' : catchSoon ? palette.catch : '#d8f5ff'
     g.save()
     g.beginPath(); g.moveTo(cx, cy)
     g.arc(cx, cy, r * 1.02, (center - CATCH_ZONE_DEGREES) * RAD, (center + CATCH_ZONE_DEGREES) * RAD)
@@ -244,7 +317,18 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     fan.addColorStop(0, 'rgba(120,255,170,0)'); fan.addColorStop(1, catchSoon ? 'rgba(120,255,170,.22)' : 'rgba(140,170,230,.07)')
     g.fillStyle = fan; g.fill()
     g.beginPath(); g.arc(cx, cy, r * 1.0, (center - CATCH_ZONE_DEGREES) * RAD, (center + CATCH_ZONE_DEGREES) * RAD)
-    g.strokeStyle = col; g.lineWidth = lw * (catchSoon ? 2.6 : 1.8); g.stroke()
+    g.strokeStyle = col; g.lineWidth = lw * (catchSoon ? 2.8 : 1.2); g.stroke()
+    g.translate(cx,cy)
+    g.rotate(center*RAD)
+    g.strokeStyle=catchSoon?palette.catch:'#7edbffaa'
+    for (const sign of [-1,1]) {
+      g.save();g.rotate(sign*CATCH_ZONE_DEGREES*RAD)
+      g.lineWidth=lw;g.beginPath();g.moveTo(.965*r,0);g.lineTo(1.055*r,0)
+      g.lineTo(1.055*r,-sign*r*.075);g.stroke()
+      g.restore()
+    }
+    g.beginPath();g.moveTo(1.025*r,0);g.lineTo(1.08*r,-r*.032)
+    g.lineTo(1.08*r,r*.032);g.closePath();g.fillStyle=col;g.fill()
     g.restore()
   }
   // Helper arrows on the ring that point to where the next catch track meets it.
@@ -260,16 +344,19 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     }
   }
 
-  // Centre: combo in a diamond.
-  const d = Math.max(14, r * .11)
-  g.save(); g.translate(cx, cy); g.rotate(Math.PI / 4)
-  g.fillStyle = '#0c1430e6'; g.strokeStyle = '#e8efff'; g.lineWidth = Math.max(1.5, r * .012)
-  g.fillRect(-d / 1.45, -d / 1.45, d * 1.38, d * 1.38); g.strokeRect(-d / 1.45, -d / 1.45, d * 1.38, d * 1.38)
-  g.restore()
+  const d = Math.max(14,r*.106)
   const font = (size: number, mono = true) => `800 ${Math.max(9, size)}px ${mono ? 'ui-monospace, monospace' : 'system-ui, sans-serif'}`
-  g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillStyle = '#ffffff'; g.font = font(d * .62)
-  g.fillText(String(state.combo), cx, cy)
+  g.save();g.translate(cx,cy)
+  const halo=g.createRadialGradient(0,0,0,0,0,d*1.55)
+  halo.addColorStop(0,'#060d27');halo.addColorStop(.6,'#070e2ac9');halo.addColorStop(1,'#08113900')
+  g.fillStyle=halo;g.fillRect(-d*1.6,-d*1.6,d*3.2,d*3.2)
+  g.textAlign='center';g.textBaseline='middle'
+  g.fillStyle='#ffffff';g.font=font(d*1.06,false)
+  g.fillText(String(state.combo),0,-d*.1)
+  g.fillStyle='#a0ddff';g.font=font(d*.35)
+  g.fillText('COMBO',0,d*.64)
+  g.restore()
+  g.textAlign='center';g.textBaseline='middle'
 
   // Short guidance only for the two turning actions.
   const cue = incoming.find(note => (note.kind === 'catch' || note.kind === 'rotate') && note.t - f.song <= 900)
@@ -279,16 +366,16 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     if (cue.kind === 'rotate') label = (cue.dir ?? 1) > 0 ? '↻ 拍點時往右轉' : '↺ 拍點時往左轉'
     else {
       const turn = catchTurn(cue.angle, f.roll)
-      label = Math.abs(turn) <= CATCH_ZONE_DEGREES * .5 ? '對準了，保持住' : turn > 0 ? '→ 往右轉接住' : '← 往左轉接住'
+      label = Math.abs(turn) <= 10 ? '對準了，保持住' : turn > 0 ? '→ 往右轉接住' : '← 往左轉接住'
     }
     g.font = font(textSize, false)
     g.fillStyle = cue.kind === 'rotate' ? ((cue.dir ?? 1) > 0 ? palette.rotate : ROTATE_CCW) : palette.catch
-    g.fillText(label, cx, cy + d * 1.55)
+    g.fillText(label, cx, cy + d * 2.32)
   }
 
   // Top bar: progress, and on the host tiles the name and score.
-  g.fillStyle = '#ffffff22'; g.fillRect(w * .3, h * .03, w * .4, 3)
-  g.fillStyle = '#8fd8ff'; g.fillRect(w * .3, h * .03, w * .4 * clamp(f.song / (f.duration ?? 40000)), 3)
+  g.fillStyle = '#ffffff22'; g.fillRect(w * .3, h * .075, w * .4, 3)
+  g.fillStyle = '#8fd8ff'; g.fillRect(w * .3, h * .075, w * .4 * clamp(f.song / (f.duration ?? 40000)), 3)
   if (!phone) {
     g.font = font(textSize, false); g.textAlign = 'left'; g.fillStyle = '#e6eeff'
     g.fillText(f.name ?? '', w * .04, h * .08)

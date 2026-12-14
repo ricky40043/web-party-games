@@ -19,7 +19,7 @@ const props=withDefaults(defineProps<{embedded?:boolean;initialGame?:string;host
 const emit=defineEmits<{close:[]}>()
 const router=useRouter()
 const chosen=ref(playableGames.find(g=>g.gameId===props.initialGame)?.gameId??playableGames[0]?.gameId??'')
-const query=ref(''),category=ref('')
+const query=ref(!props.embedded && props.initialGame===chosen.value ? chosen.value : ''),category=ref('')
 const filtered=computed(()=>playableGames.filter(g=>(!category.value||g.category===category.value)&&(!query.value.trim()||[g.name,g.gameId,String(g.number).padStart(3,'0'),g.mechanic].some(s=>s.toLowerCase().includes(query.value.trim().toLowerCase())))))
 const meta=computed(()=>playableGames.find(g=>g.gameId===chosen.value))
 const artStyleTick=ref(0)
@@ -47,6 +47,7 @@ const sender=shallowRef<InputSender|null>(null)
 const result=ref<GameResult|null>(null),error=ref('')
 const inputCount=ref(0)
 let runtime:GameRuntime|null=null
+const localSong=()=>runtime?.ctx.music?.position()
 const senders=new Map<string,InputSender>()
 let generation=0,disposed=false
 const rhythmGame=computed(()=>!!game.value&&isRhythmGame(game.value.gameId))
@@ -301,14 +302,20 @@ onBeforeUnmount(()=>{
      <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl min-h-12 flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
     </div>
     <Joystick v-else-if="game&&axis&&!rhythmGame" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
-    <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto">
-     <ControllerPanel :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled"/>
+    <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto" :class="{ 'voyage-practice': game.controller.voyageRoll && state.rhythmClock && phase==='playing' }">
+     <button v-if="game.controller.voyageRoll" class="voyage-pause" data-testid="voyage-practice-pause" aria-label="暫停試玩" @click="pause">Ⅱ</button>
+     <ControllerPanel :local-song="localSong" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled"/>
     </div>
    </section>
   </template>
  </main>
 </template>
 <style scoped>
+.voyage-pause{display:none}
+@media (orientation:landscape) and (max-height:540px) {
+ .voyage-practice{position:fixed;inset:0;z-index:20;overflow:hidden}
+ .voyage-practice .voyage-pause{display:block;position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:0;padding:2px 22px 8px;color:#d5e9ff;font-size:13px}
+}
 .practice-panel :deep(.pad-surface){max-height:100%;min-height:0}
 .practice-panel :deep([data-testid="joystick"]){width:min(45vw,26dvh,200px);height:min(45vw,26dvh,200px);flex-shrink:0}
 .practice-panel :deep([data-testid="crank"]){width:min(60vw,30dvh,240px);height:min(60vw,30dvh,240px)}
