@@ -1,8 +1,75 @@
-import {describe,it,expect} from 'vitest'
-import {Logic} from './logic'
-const make=()=>new Logic(['a','b'],()=>.42,36)
-describe('250-tablecloth-pull',()=>{
- it('核心規則',()=>{const g=make();expect(g.press('a',1.5)).toBe(true);expect(g.players.a.score).toBe(3);expect(g.press('a',1.7)).toBe(false)})
- it.each([2,3,5,8])('%i 人有效結算',n=>{const ids=Array.from({length:n},(_,i)=>String(i));let seed=17;const g=new Logic(ids,()=>((seed=seed*16807%2147483647)/2147483647),36);for(let i=0;i<=36*20&&!g.over();i++){const t=i/20;for(const id of ids){g.axis(id,Math.sin(t+Number(id)),Math.cos(t));if(i%13===0)g.press(id,t)}g.step(.05,t)}expect(g.over()).toBe(true);expect(Object.keys(g.scores())).toEqual(ids);expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)})
- it('非法輸入與斷線',()=>{const g=make(),before=g.scores();g.axis('missing',Infinity,NaN);g.press('missing',0);expect(g.scores()).toEqual(before);g.axis('a',1,-1);g.disconnect('a');expect(g.players.a.dx).toBe(0);expect(g.players.a.dz).toBe(0);g.axis('b',NaN,Infinity);g.step(.05,.05);expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)})
+import { describe, it, expect } from 'vitest'
+import { Logic } from './logic'
+
+const make = () => {
+  let seed = 42
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  return new Logic(['a', 'b'], rng, 36)
+}
+
+describe('250-tablecloth-pull', () => {
+  it('核心規則：高密度節拍、方向加分、推反翻桌與陷阱扣分', () => {
+    const g = make()
+    // 新版全場至少有 25 個以上抽布拍點（不再 3 秒才一次）
+    expect(g.cues.length).toBeGreaterThanOrEqual(25)
+
+    // 第一拍準時抽布＋推對方向得高分，且不可同拍連按
+    const first = g.cues[0]
+    if (first.dir === 'left') g.axis('a', -1, 0)
+    else if (first.dir === 'right') g.axis('a', 1, 0)
+    else g.axis('a', 0, 1)
+    expect(g.press('a', first.at)).toBe(true)
+    expect(g.players.a.score).toBeGreaterThanOrEqual(4)
+    expect(g.outcome.a).toBe('perfect')
+    expect(g.press('a', first.at + 0.05)).toBe(false)
+
+    // 推錯反方向抽布會翻桌 0 分並斷連擊
+    const second = g.cues.find((c, i) => i > 0 && c.kind === 'normal' && c.dir !== 'down')!
+    g.axis('a', second.dir === 'left' ? 1 : -1, 0)
+    const beforeWrong = g.players.a.score
+    expect(g.press('a', second.at)).toBe(true)
+    expect(g.players.a.score).toBe(beforeWrong)
+    expect(g.outcome.a).toBe('wrong-dir')
+    expect(g.combo.a).toBe(0)
+
+    // 抽到陷阱紅布會扣分並斷連擊
+    const trap = g.cues.find((c) => c.kind === 'trap')
+    expect(trap).toBeDefined()
+    const beforeTrap = g.players.a.score
+    expect(g.press('a', trap!.at)).toBe(true)
+    expect(g.players.a.score).toBe(Math.max(0, beforeTrap - 2))
+    expect(g.outcome.a).toBe('trap')
+  })
+
+  it.each([2, 3, 5, 8])('%i 人有效結算', (n) => {
+    const ids = Array.from({ length: n }, (_, i) => String(i))
+    let seed = 17
+    const g = new Logic(ids, () => ((seed = (seed * 16807) % 2147483647) / 2147483647), 36)
+    for (let i = 0; i <= 36 * 20 && !g.over(); i++) {
+      const t = i / 20
+      for (const id of ids) {
+        g.axis(id, Math.sin(t + Number(id)), Math.cos(t))
+        if (i % 13 === 0) g.press(id, t)
+      }
+      g.step(0.05, t)
+    }
+    expect(g.over()).toBe(true)
+    expect(Object.keys(g.scores())).toEqual(ids)
+    expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)
+  })
+
+  it('非法輸入與斷線', () => {
+    const g = make()
+    const before = g.scores()
+    g.axis('missing', Infinity, NaN)
+    g.press('missing', 0)
+    expect(g.scores()).toEqual(before)
+    g.axis('a', 1, -1)
+    g.disconnect('a')
+    expect(g.players.a.dx).toBe(0)
+    expect(g.players.a.dz).toBe(0)
+    g.axis('b', NaN, Infinity)
+    g.step(0.05, 0.05)
+    expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)
+  })
 })
