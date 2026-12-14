@@ -71,6 +71,7 @@ export class GameRuntime {
   private ready = false
   private wantStart = false
   private gate: 'none' | 'waiting' | 'done' = 'none'
+  private musicUnlocked = false
   private paused = false
   private ended = false
   private resultSent = false
@@ -208,24 +209,28 @@ export class GameRuntime {
       this.wantStart = true
       return
     }
-    if (this.game.beforeStart && this.gate !== 'done') {
-      if (this.gate === 'waiting') return
-      this.gate = 'waiting'
-      void this.game.beforeStart().catch(() => {}).then(() => {
-        this.gate = 'done'
-        if (!this.destroyed && !this.started) this.start()
-      })
-      return
-    }
-    if(this.ctx.music){
+    // Unlock audio first, so a game's beforeStart can already play sound (e.g. a metronome).
+    if(this.ctx.music&&!this.musicUnlocked){
       if(this.musicStarting)return
       this.musicStarting=true
       void this.ctx.music.unlock(this.opts.stage,true).then(ok=>{
         this.musicStarting=false
         if(this.destroyed||this.started)return
         if(!ok)this.ctx.music?.useSilentClock()
-        if(!this.paused)this.startReady()
+        this.musicUnlocked=true
+        if(!this.paused)this.start()
         else this.wantStart=true
+      })
+      return
+    }
+    if (this.game.beforeStart && this.gate !== 'done') {
+      if (this.gate === 'waiting') return
+      this.gate = 'waiting'
+      void this.game.beforeStart().catch(() => {}).then(() => {
+        this.gate = 'done'
+        if (this.destroyed || this.started) return
+        if (!this.paused) this.start()
+        else this.wantStart = true
       })
       return
     }

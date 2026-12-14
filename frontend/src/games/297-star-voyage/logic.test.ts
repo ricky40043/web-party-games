@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATCH_ZONE_DEGREES, geometry, targetPoint } from './visual'
 import {
-  acceptEntries, aimAt, catchDistance, catchTurn, makeChart, stats, VoyageJudge, wrap,
+  acceptEntries, aimAt, calibrationOffset, catchDistance, catchTurn, makeChart, stats, VoyageJudge, wrap,
   type Grade, type Note,
 } from './logic'
 
@@ -187,4 +187,15 @@ it('does not score an angle correction after sensor suspension as a quick turn',
   judge.sample(35,1010)
   judge.tick(1230)
   expect(judge.judged.get(0)).toBe('miss')
+})
+
+describe('star voyage tap calibration', () => {
+  it('uses the median tap error, ignoring one stray tap', () => {
+    expect(calibrationOffset([82, 90, 78, 400, 86])).toBe(85)
+    expect(calibrationOffset([-40, -38, -45, -41, 10])).toBe(-40)
+  })
+  it('clamps to the offset slider range and handles no taps', () => {
+    expect(calibrationOffset([300, 320, 310, 305, 330])).toBe(250)
+    expect(calibrationOffset([])).toBe(0)
+  })
 })
