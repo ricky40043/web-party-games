@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
-import { BOSS_SCALE, CX, CY, SPOT_R, type StageStarLogic, type StarPlayer } from './logic'
+import { CX, CY, ITEM_LIFE, ITEM_R, MEGA_HALF_ANGLE, MEGA_RANGE, BOMB_RADIUS, SPOT_R, type ItemKind, type StageStarLogic, type StarPlayer } from './logic'
 
 /** 1920×1080 邏輯座標 → 世界座標（1 px = 0.02 m） */
 export const S = 0.02
@@ -33,6 +33,61 @@ interface PlayerView {
   scale: number
   fall: FallAnim | null
   wasOnStage: boolean
+}
+
+export const ITEM_LOOK: Record<ItemKind, { icon: string; label: string; color: string }> = {
+  bomb: { icon: '💣', label: '炸彈', color: '#ff5d5d' },
+  megaphone: { icon: '📢', label: '大聲公', color: '#4cc9f0' },
+  grow: { icon: '⬆️', label: '變大', color: '#ffb703' },
+  shrink: { icon: '⬇️', label: '變小', color: '#b388ff' },
+}
+
+/** 道具徽章貼圖：彩色圓牌＋圖示＋中文名稱 */
+function itemTexture(kind: ItemKind) {
+  const look = ITEM_LOOK[kind]
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const g = c.getContext('2d')
+  if (g) {
+    g.beginPath()
+    g.arc(128, 112, 96, 0, Math.PI * 2)
+    g.fillStyle = 'rgba(20, 8, 24, 0.88)'
+    g.fill()
+    g.lineWidth = 12
+    g.strokeStyle = look.color
+    g.stroke()
+    g.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText(look.icon, 128, 116)
+    g.font = 'bold 44px "PingFang TC","Noto Sans TC",sans-serif'
+    g.lineWidth = 8
+    g.strokeStyle = 'rgba(0,0,0,0.85)'
+    g.strokeText(look.label, 128, 230)
+    g.fillStyle = '#ffffff'
+    g.fillText(look.label, 128, 230)
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+interface ItemView {
+  root: THREE.Group
+  sprite: THREE.Sprite
+  ring: THREE.Mesh
+  ringMat: THREE.MeshBasicMaterial
+  spriteMat: THREE.SpriteMaterial
+  bornAt: number
+}
+
+interface Pulse {
+  mesh: THREE.Mesh
+  mat: THREE.MeshBasicMaterial
+  age: number
+  life: number
+  from: number
+  to: number
 }
 
 /** 布幕：沿寬度方向做正弦皺褶的平面（程序化布料，不是拼湊的方塊） */
@@ -101,6 +156,9 @@ export class StageStarScene {
   private footlights: THREE.MeshStandardMaterial[] = []
   private spotPos = new THREE.Vector3()
   private disposed = false
+  private items = new Map<number, ItemView>()
+  private itemTextures = new Map<ItemKind, THREE.CanvasTexture>()
+  private pulses: Pulse[] = []
   private shakeUntil = 0
   private tmp = new THREE.Vector3()
   readonly stageR: number
@@ -394,7 +452,7 @@ export class StageStarScene {
     for (const p of logic.players) {
       const v = this.views.get(p.id)
       if (!v) continue
-      const targetScale = logic.isBoss(p.id) ? BOSS_SCALE : 1
+      const targetScale = logic.scale(p.id)
       v.scale += (targetScale - v.scale) * Math.min(1, dt * 6)
       if (p.onStage) {
         if (!v.wasOnStage) {
@@ -411,9 +469,9 @@ export class StageStarScene {
         v.label?.scale.copy(v.labelBase).divideScalar(v.scale)
         v.ch.setFacing(f)
         const guard = p.guardLeft > 0
-        if (!live) v.ch.setAnimation(logic.holder === p.id ? 'cheer' : 'idle', 1)
-        else if (logic.holder === p.id && !p.holding) v.ch.setAnimation('cheer', 1)
-        else if (p.holding) v.ch.setAnimation('run', 1.1)
+        // 拿著聚光燈就一直唱：站著時做唱歌（指揮式）手勢，走動時照常跑
+        if (p.holding && live) v.ch.setAnimation('run', 1.1)
+        else if (logic.holder === p.id) v.ch.setAnimation('conduct', 1)
         else v.ch.setAnimation('idle', 1)
         v.ch.root.visible = !guard || Math.floor(now * 12) % 2 === 0
         v.ring.visible = v.arrow.visible = true
@@ -423,8 +481,9 @@ export class StageStarScene {
         v.arrow.rotation.y = f
         v.arrow.scale.setScalar(v.scale * (p.holding ? 1.25 : 1))
         v.ringMat.opacity = p.holding ? 1 : 0.75
-        v.aura.visible = logic.isBoss(p.id)
+        v.aura.visible = logic.isBig(p.id)
         if (v.aura.visible) {
+          ;(v.aura.material as THREE.MeshBasicMaterial).color.setHex(logic.isBoss(p.id) ? 0xff2d55 : 0xffc300)
           v.aura.position.set(x, 0.08 + Math.sin(now * 6) * 0.05, z)
           v.aura.scale.setScalar(v.scale * (1 + 0.08 * Math.sin(now * 8)))
         }
@@ -478,6 +537,21 @@ export class StageStarScene {
     if (free) targets.push({ id: 'spot', x: this.spotPos.x, y: 0.5, z: this.spotPos.z, radius: 1.5 })
     this.footlights.forEach((m, i) => (m.emissiveIntensity = 1 + 0.35 * Math.sin(now * 3 + i)))
 
+    this.syncItems(dt, now, logic)
+    for (const pu of this.pulses) {
+      pu.age += dt
+      const k = Math.min(1, pu.age / pu.life)
+      pu.mesh.scale.setScalar(pu.from + (pu.to - pu.from) * (1 - (1 - k) * (1 - k)))
+      pu.mat.opacity = 0.75 * (1 - k)
+    }
+    this.pulses = this.pulses.filter((pu) => {
+      if (pu.age < pu.life) return true
+      this.engine.scene.remove(pu.mesh)
+      pu.mesh.geometry.dispose()
+      pu.mat.dispose()
+      return false
+    })
+
     this.particles.update(dt)
     this.camera.update(this.engine.camera, targets, Math.max(dt, 0.016), { snap: dt === 0 })
     if (now < this.shakeUntil) {
@@ -485,6 +559,97 @@ export class StageStarScene {
       this.engine.camera.position.x += (this.ctx.random() - 0.5) * s
       this.engine.camera.position.y += (this.ctx.random() - 0.5) * s
     }
+  }
+
+  /** 舞台上的道具：依 logic.items 建立／移除徽章，浮動旋轉，快消失時閃爍 */
+  private syncItems(dt: number, now: number, logic: StageStarLogic) {
+    const alive = new Set(logic.items.map((i) => i.id))
+    for (const [id, v] of this.items) {
+      if (alive.has(id)) continue
+      this.engine.scene.remove(v.root)
+      v.ring.geometry.dispose()
+      v.ringMat.dispose()
+      v.spriteMat.dispose()
+      this.items.delete(id)
+    }
+    for (const it of logic.items) {
+      let v = this.items.get(it.id)
+      if (!v) {
+        const look = ITEM_LOOK[it.kind]
+        let tex = this.itemTextures.get(it.kind)
+        if (!tex) {
+          tex = itemTexture(it.kind)
+          this.itemTextures.set(it.kind, tex)
+        }
+        const root = new THREE.Group()
+        const spriteMat = new THREE.SpriteMaterial({ map: tex, depthWrite: false })
+        const sprite = new THREE.Sprite(spriteMat)
+        sprite.scale.setScalar(1.5)
+        const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(look.color), transparent: true, opacity: 0.8, depthWrite: false })
+        const ring = new THREE.Mesh(new THREE.RingGeometry(ITEM_R * S * 0.9, ITEM_R * S * 1.25, 40), ringMat)
+        ring.rotation.x = -Math.PI / 2
+        ring.position.y = 0.03
+        root.add(sprite, ring)
+        root.position.set(wx(it.x), 0, wz(it.y))
+        this.engine.scene.add(root)
+        this.particles.spawnSparks(wx(it.x), 0.6, wz(it.y), new THREE.Color(look.color).getHex(), 10)
+        v = { root, sprite, ring, ringMat, spriteMat, bornAt: now }
+        this.items.set(it.id, v)
+      }
+      const age = now - v.bornAt
+      const pop = Math.min(1, age * 4)
+      v.sprite.position.y = 1.1 + Math.sin(now * 3 + it.id) * 0.18
+      v.sprite.scale.setScalar(1.5 * pop)
+      v.ring.scale.setScalar(1 + 0.12 * Math.sin(now * 5 + it.id))
+      const left = ITEM_LIFE - (logic.now - it.bornAt)
+      const blink = left < 2.5 && Math.floor(now * 8) % 2 === 0
+      v.spriteMat.opacity = blink ? 0.35 : 1
+    }
+    void dt
+  }
+
+  private addPulse(geo: THREE.BufferGeometry, color: number, x: number, z: number, rotY: number, life: number, from: number, to: number) {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+    const mesh = new THREE.Mesh(geo, mat)
+    mesh.rotation.set(-Math.PI / 2, 0, rotY)
+    mesh.position.set(x, 0.06, z)
+    mesh.scale.setScalar(from)
+    this.engine.scene.add(mesh)
+    this.pulses.push({ mesh, mat, age: 0, life, from, to })
+  }
+
+  /** 炸彈爆炸：衝擊波光環＋火花＋煙塵 */
+  explosion(lx: number, ly: number, now: number) {
+    const x = wx(lx)
+    const z = wz(ly)
+    const R = BOMB_RADIUS * S
+    this.addPulse(new THREE.RingGeometry(R * 0.82, R, 64), 0xff7a3d, x, z, 0, 0.55, 0.15, 1)
+    this.addPulse(new THREE.CircleGeometry(R * 0.7, 48), 0xffd166, x, z, 0, 0.35, 0.2, 1)
+    this.particles.spawnSparks(x, 0.8, z, 0xff7a3d, 26)
+    this.particles.spawnSparks(x, 1.2, z, 0xffd166, 18)
+    this.particles.spawnDust(x, 0, z, 12)
+    this.shake(now, 0.45)
+  }
+
+  /** 大聲公：朝面向方向張開的扇形音波 */
+  megaphone(lx: number, ly: number, angle: number, now: number) {
+    const x = wx(lx)
+    const z = wz(ly)
+    const R = MEGA_RANGE * S
+    // 世界座標：logic 的 (cos a, sin a) 對應 (x, z)；扇形畫在 XY 平面後轉到地面
+    const wedge = (inner: number) => new THREE.RingGeometry(R * inner, R * (inner + 0.08), 40, 1, -MEGA_HALF_ANGLE, MEGA_HALF_ANGLE * 2)
+    const rot = -angle
+    this.addPulse(wedge(0.2), 0x4cc9f0, x, z, rot, 0.45, 0.25, 1)
+    this.addPulse(wedge(0.55), 0x90e0ef, x, z, rot, 0.55, 0.25, 1)
+    this.addPulse(wedge(0.9), 0x4cc9f0, x, z, rot, 0.65, 0.25, 1)
+    this.particles.spawnSparks(x + Math.cos(angle) * 1.2, 1.2, z + Math.sin(angle) * 1.2, 0x4cc9f0, 10)
+    this.shake(now, 0.15)
+  }
+
+  /** 撿到變大／變小的特效 */
+  sizeBurst(lx: number, ly: number, color: number) {
+    this.particles.spawnSparks(wx(lx), 1.2, wz(ly), color, 18)
+    this.addPulse(new THREE.RingGeometry(0.9, 1.1, 40), color, wx(lx), wz(ly), 0, 0.5, 0.4, 2.2)
   }
 
   /** 頒獎台：隱藏舞台上的輔助標記，交給 PodiumRig 擺位與運鏡 */
@@ -499,6 +664,7 @@ export class StageStarScene {
       v.label?.scale.copy(v.labelBase)
     })
     this.freeRing.visible = false
+    for (const v of this.items.values()) v.root.visible = false
     this.podium.placeCharacters(ranks, this.chars, this.particles)
     const o = this.podium.group.position
     this.engine.sun.intensity = 1.3
@@ -518,6 +684,7 @@ export class StageStarScene {
 
   dispose() {
     this.disposed = true
+    this.itemTextures.forEach((t) => t.dispose())
     this.particles.dispose()
     this.assets.dispose()
     this.engine.dispose()

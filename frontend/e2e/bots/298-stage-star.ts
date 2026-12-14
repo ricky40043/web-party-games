@@ -5,6 +5,7 @@ type Star = {
   holder: number
   boss: number
   spot: [number, number]
+  items?: { k: string; x: number; y: number }[]
   radius: number
   players: { x: number; y: number; f: number; d: number; on: boolean; s: number }[]
 }
@@ -49,6 +50,16 @@ const bot: Bot = async (page, index, host) => {
       ty = st.players[st.holder].y
     } else {
       ;[tx, ty] = st.spot
+    }
+    // 沒拿燈的機器人：道具比目標近很多就先去撿（偶數號比較愛撿）
+    if (st.holder !== index && st.items?.length) {
+      const near = st.items
+        .map((it) => ({ it, d: Math.hypot(it.x - me.x, it.y - me.y) }))
+        .sort((a, b) => a.d - b.d)[0]
+      if (near && near.d < Math.hypot(tx - me.x, ty - me.y) * (index % 2 === 0 ? 1.4 : 0.7)) {
+        tx = near.it.x
+        ty = near.it.y
+      }
     }
     const far = Math.hypot(tx - me.x, ty - me.y)
     // 持燈者離中央夠近就站著不動；其他人：面向目標 ±0.45 rad 內才衝（部分機器人比較莽撞）

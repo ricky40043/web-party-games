@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk'
 import {
   ACT_SEC,
+  BOMB_FUSE,
+  GROW_SEC,
+  ITEM_FIRST_SEC,
+  ITEM_LIFE,
+  SHRINK_SEC,
   BOSS_SCALE,
   BREAK_SEC,
   CX,
@@ -234,5 +239,124 @@ describe('298 舞台搶鏡王', () => {
       expect(Number.isFinite(p.body.x) && Number.isFinite(p.body.y)).toBe(true)
     }
     expect(L.players.some((p) => p.falls > 0)).toBe(true)
+  })
+
+  describe('道具', () => {
+    it('每幕開演後定時出現在舞台上，沒人撿會消失，關掉道具就不出現', () => {
+      const L = new StageStarLogic(ids(4), seededRandom(20))
+      park(L)
+      const ev = run(L, ITEM_FIRST_SEC + 0.1)
+      const spawn = ev.find((e) => e.type === 'item-spawn')
+      expect(spawn).toBeTruthy()
+      expect(L.items).toHaveLength(1)
+      const it = L.items[0]
+      expect(Math.hypot(it.x - CX, it.y - CY)).toBeLessThan(L.radius)
+      const later = run(L, ITEM_LIFE)
+      expect(later).toContainEqual({ type: 'item-gone', itemId: it.id })
+      const off = new StageStarLogic(ids(4), seededRandom(20), undefined, false)
+      run(off, 20, 0.05)
+      expect(off.items).toHaveLength(0)
+    })
+
+    it('走過去碰到就撿起並立刻發動', () => {
+      const L = new StageStarLogic(ids(3), seededRandom(21))
+      park(L)
+      run(L, ITEM_FIRST_SEC + 0.1)
+      const it = L.items[0]
+      const p = L.players[0]
+      p.body.x = it.x
+      p.body.y = it.y
+      const ev = L.step(1 / 60)
+      expect(ev).toContainEqual({ type: 'item-pick', playerId: p.id, kind: it.kind, itemId: it.id })
+      expect(L.items.find((i) => i.id === it.id)).toBeUndefined()
+    })
+
+    it('炸彈：2 秒後在持有者身邊爆炸，附近的人（含持燈者）往外飛，持有者不受影響', () => {
+      const L = new StageStarLogic(ids(3), seededRandom(22), undefined, false)
+      const [a, b, c] = L.players
+      a.body.x = CX
+      a.body.y = CY
+      b.body.x = CX + 120
+      b.body.y = CY
+      c.body.x = CX - L.radius * 0.9
+      c.body.y = CY
+      ;[a, b, c].forEach((p) => (p.facing = Math.PI / 2))
+      L.holder = b.id
+      L.applyItem(a, 'bomb')
+      run(L, BOMB_FUSE - 0.2)
+      expect(b.body.vx).toBe(0)
+      const ev = run(L, 0.3)
+      const boom = ev.find((e) => e.type === 'bomb') as Extract<StarEvent, { type: 'bomb' }>
+      expect(boom.hits).toEqual([b.id])
+      expect(b.body.vx).toBeGreaterThan(200)
+      expect(Math.abs(a.body.vx)).toBeLessThan(1)
+      expect(b.lastHitBy).toBe(a.id)
+    })
+
+    it('大聲公：只推前方扇形內的人', () => {
+      const L = new StageStarLogic(ids(3), seededRandom(23), undefined, false)
+      const [a, b, c] = L.players
+      a.body.x = CX - 100
+      a.body.y = CY
+      a.facing = 0
+      b.body.x = CX + 100
+      b.body.y = CY
+      c.body.x = CX - 100
+      c.body.y = CY + 250
+      const ev = L.applyItem(a, 'megaphone')
+      const blast = ev.find((e) => e.type === 'megaphone') as Extract<StarEvent, { type: 'megaphone' }>
+      expect(blast.hits).toEqual([b.id])
+      expect(b.body.vx).toBeGreaterThan(200)
+      expect(c.body.vx).toBe(0)
+      expect(c.body.vy).toBe(0)
+    })
+
+    it('變大：6 秒內體型 2 倍、撞人 2 倍、被撞減半，時間到恢復', () => {
+      const L = new StageStarLogic(ids(2), seededRandom(24), undefined, false)
+      park(L)
+      const p = L.players[0]
+      L.applyItem(p, 'grow')
+      expect(p.body.r).toBe(PLAYER_R * 2)
+      expect(L.attack(p.id)).toBe(2)
+      expect(L.defense(p.id)).toBe(0.5)
+      const ev = run(L, GROW_SEC + 0.1)
+      expect(ev).toContainEqual({ type: 'effect-end', playerId: p.id, kind: 'grow' })
+      expect(p.body.r).toBe(PLAYER_R)
+      expect(L.attack(p.id)).toBe(1)
+    })
+
+    it('變小：其他所有人縮小一半、撞人力量減半，自己不變', () => {
+      const L = new StageStarLogic(ids(3), seededRandom(25), undefined, false)
+      park(L)
+      const [a, b, c] = L.players
+      L.applyItem(a, 'shrink')
+      expect(a.body.r).toBe(PLAYER_R)
+      expect(b.body.r).toBe(PLAYER_R / 2)
+      expect(c.body.r).toBe(PLAYER_R / 2)
+      expect(L.attack(b.id)).toBe(0.5)
+      run(L, SHRINK_SEC + 0.1)
+      expect(b.body.r).toBe(PLAYER_R)
+    })
+
+    it('魔王被縮小時仍是魔王，體型回到 1 倍、撞力 1 倍', () => {
+      const L = new StageStarLogic(ids(2), seededRandom(26), undefined, false)
+      park(L)
+      L.boss = L.players[1].id
+      L.applyItem(L.players[0], 'shrink')
+      expect(L.scale(L.players[1].id)).toBe(1)
+      expect(L.attack(L.players[1].id)).toBe(1)
+    })
+
+    it('下一幕開演會清掉舞台道具與身上效果', () => {
+      const L = new StageStarLogic(ids(3), seededRandom(27))
+      park(L)
+      run(L, ITEM_FIRST_SEC + 0.1)
+      L.applyItem(L.players[0], 'grow')
+      run(L, ACT_SEC + BREAK_SEC - ITEM_FIRST_SEC, 0.05)
+      expect(L.act).toBe(2)
+      expect(L.items).toHaveLength(0)
+      expect(L.players[0].growLeft).toBe(0)
+      expect(L.players[0].body.r).toBe(PLAYER_R)
+    })
   })
 })

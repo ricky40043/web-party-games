@@ -9,7 +9,8 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { ACT_COUNT, ACT_SEC, BOSS_SEC, StageStarLogic, roundTenth, type StarEvent } from './logic'
-import { StageStarScene } from './scene3d'
+import { ITEM_LOOK, StageStarScene } from './scene3d'
+import { ARIA_STEP_SEC, ariaNoteAt, voicedFreq } from './aria'
 
 const PODIUM_SEC = 5.5
 const END_HOLD_SEC = 1.2
@@ -17,6 +18,8 @@ const END_HOLD_SEC = 1.2
 interface FloatText {
   lx: number
   ly: number
+  /** HUD 上的水平漂移（px），音符用 */
+  dx?: number
   text: string
   color: string
   age: number
@@ -43,12 +46,17 @@ class StageStarGame implements MiniGame {
   private phoneState = new Map<string, string>()
   private lastScoreSend = -1
   private lastLogicNow: number | null = null
+  /** 詠嘆調已經唱到第幾個八分音符 */
+  private ariaStep = -1
+  private picks = 0
+  private sung = 0
 
   constructor(private ctx: GameContext) {}
 
   initialize() {
     const spin = Number(this.ctx.options?.spinSpeed ?? 260) / 100
-    this.logic = new StageStarLogic(this.ctx.players.map((p) => p.id), this.ctx.random, spin > 0 ? spin : 2.6)
+    const items = Number(this.ctx.options?.items ?? 1) !== 0
+    this.logic = new StageStarLogic(this.ctx.players.map((p) => p.id), this.ctx.random, spin > 0 ? spin : 2.6, items)
     this.view = new StageStarScene(this.ctx, this.logic)
     this.hud = this.ctx.createCanvas()
     this.hud.canvas.style.pointerEvents = 'none'
@@ -112,6 +120,7 @@ class StageStarGame implements MiniGame {
     if (this.started && !this.paused && !this.logic.ended) {
       for (const ev of this.logic.step(logicDt)) this.handleEvent(ev)
       this.syncPhones(false)
+      this.sing(now)
     }
     if (this.started && this.logic.ended && this.endedAt === null) this.endedAt = now
     if (this.endedAt !== null && this.podiumStartAt === null && now - this.endedAt >= END_HOLD_SEC) {
@@ -139,6 +148,37 @@ class StageStarGame implements MiniGame {
     this.renderHud()
   }
 
+  /**
+   * 拿著聚光燈就一直唱：依 BGM 的八分音符格點唱原創詠嘆調，頭上飄音符。
+   * BGM 在 start() 從 0 開始、整局不停，now 也從 0 開始，所以用 now 換算音符格點。
+   */
+  private sing(now: number) {
+    const step = Math.floor(now / ARIA_STEP_SEC)
+    if (step === this.ariaStep) return
+    this.ariaStep = step
+    const L = this.logic
+    if (L.phase !== 'act' || !L.holder) return
+    const h = L.getPlayer(L.holder)
+    if (!h || !h.onStage) return
+    // 慢機器一格可能跳過好幾步：只看這一步有沒有要開始的音，跳過的就不補唱
+    const note = ariaNoteAt(step)
+    if (!note) return
+    const big = L.isBig(h.id)
+    const small = L.isShrunk(h.id)
+    const scale = this.ctx.timeScale ?? 1
+    this.sung++
+    this.ctx.audio.sing?.(voicedFreq(note.freq, big, small), note.len * ARIA_STEP_SEC * scale * 0.95, big ? 0.1 : 0.08, note.vowel)
+    this.floats.push({
+      lx: h.body.x,
+      ly: h.body.y,
+      dx: (this.ctx.random() - 0.5) * 70,
+      text: note.len >= 4 ? '♫' : '♪',
+      color: ['#ffe066', '#ff9ecd', '#9be7ff'][step % 3],
+      age: 0,
+      life: 1.3,
+    })
+  }
+
   private lastExpose = -1
   /** 給 E2E 機器人與驗收用：每 0.2 秒把舞台狀態寫在 3D 畫布的 data 屬性上 */
   private exposeState() {
@@ -152,6 +192,9 @@ class StageStarGame implements MiniGame {
       holder: L.holder ? L.players.findIndex((p) => p.id === L.holder) : -1,
       boss: L.boss ? L.players.findIndex((p) => p.id === L.boss) : -1,
       spot: [r(L.spotX), r(L.spotY)],
+      items: L.items.map((i) => ({ k: i.kind, x: r(i.x), y: r(i.y) })),
+      picks: this.picks,
+      sung: this.sung,
       radius: r(L.radius),
       players: L.players.map((p) => ({
         x: r(p.body.x),
@@ -231,18 +274,58 @@ class StageStarGame implements MiniGame {
         break
       case 'break':
         a.finish()
-        this.ctx.audio.pauseBgm()
         this.showBanner(`第 ${ev.act} 幕落幕`, '中場休息，看看目前排名', '#ffe066', 3)
         break
       case 'act-start':
         a.go()
-        this.ctx.audio.resumeBgm()
         this.showBanner(
           `第 ${ev.act} 幕 開演！`,
           ev.act === ACT_COUNT ? `最後 ${BOSS_SEC} 秒：最低分的人變魔王！` : '聚光燈重新落在舞台上',
           ev.act === ACT_COUNT ? '#ff5d7a' : '#ffe066',
           2.2,
         )
+        break
+      case 'item-pick': {
+        this.picks++
+        const look = ITEM_LOOK[ev.kind]
+        const p = this.logic.getPlayer(ev.playerId)
+        a.success()
+        if (p) {
+          this.floats.push({ lx: p.body.x, ly: p.body.y, text: `${look.icon} ${look.label}！`, color: look.color, age: 0, life: 1.2 })
+          if (ev.kind === 'grow') {
+            this.view.sizeBurst(p.body.x, p.body.y, 0xffc300)
+            a.beep(330, 0.12, 'triangle', 0.12)
+            a.beep(660, 0.2, 'triangle', 0.1)
+          } else if (ev.kind === 'shrink') {
+            this.view.sizeBurst(p.body.x, p.body.y, 0xb388ff)
+            a.beep(990, 0.12, 'sine', 0.1)
+            a.beep(1480, 0.18, 'sine', 0.08)
+          }
+        }
+        const what =
+          ev.kind === 'bomb'
+            ? '2 秒後爆炸！'
+            : ev.kind === 'megaphone'
+              ? '音波往前方推人！'
+              : ev.kind === 'grow'
+                ? '變大 6 秒，撞人 2 倍力！'
+                : '其他人全部縮小 5 秒！'
+        this.showBanner(`${this.name(ev.playerId)} 撿到 ${look.icon} ${look.label}`, what, look.color, 1.6)
+        break
+      }
+      case 'bomb':
+        a.hit()
+        a.beep(70, 0.5, 'sawtooth', 0.2)
+        a.beep(120, 0.35, 'square', 0.12)
+        this.view.explosion(ev.x, ev.y, this.now)
+        break
+      case 'megaphone':
+        a.beep(520, 0.28, 'sawtooth', 0.12)
+        a.beep(780, 0.22, 'square', 0.06)
+        this.view.megaphone(ev.x, ev.y, ev.angle, this.now)
+        break
+      case 'effect-end':
+        a.beep(ev.kind === 'grow' ? 260 : 520, 0.12, 'triangle', 0.08)
         break
       case 'end':
         this.ctx.audio.stopBgm()
@@ -263,8 +346,14 @@ class StageStarGame implements MiniGame {
       } else if (!p.onStage) {
         prompt = `💥 掉下舞台！${Math.ceil(p.respawnLeft)} 秒後回場`
         locked = true
+      } else if (p.bombLeft > 0) {
+        prompt = '💣 你身上有炸彈！衝到別人旁邊再爆炸'
       } else if (L.holder === p.id) {
-        prompt = L.isBoss(p.id) ? '👹🎤 魔王拿到聚光燈！別被撞下去' : '🎤 聚光燈在你身上！別被撞下去'
+        prompt = L.isBoss(p.id) ? '👹🎤 魔王正在唱歌！別被撞下去' : '🎤 你正在聚光燈下唱歌！別被撞下去'
+      } else if (p.growLeft > 0) {
+        prompt = '⬆️ 變大中！衝過去撞人'
+      } else if (p.shrinkLeft > 0) {
+        prompt = '⬇️ 你被縮小了，小心別被撞飛'
       } else if (L.isBoss(p.id)) {
         prompt = '👹 你是魔王！按住衝過去撞人'
       } else if (L.holder === null) {
@@ -324,7 +413,18 @@ class StageStarGame implements MiniGame {
         if (!s.ok) continue
         const dx = 54 * k
         if (L.holder === p.id) draw.text(g, '🎤', s.x + dx, s.y, 44, '#ffe066', 'center', 900)
-        if (L.isBoss(p.id)) draw.text(g, '👹', s.x + dx, s.y + (L.holder === p.id ? 48 : 0), 40, '#ff5d7a', 'center', 900)
+        if (p.bombLeft > 0) {
+          const b = this.view.project(p.body.x, p.body.y, 3.6 * k + 1.2)
+          if (b.ok) {
+            draw.text(g, '💣', b.x, b.y, 48, '#ff5d5d', 'center', 900)
+            draw.text(g, p.bombLeft.toFixed(1), b.x, b.y + 40, 28, '#ffffff', 'center', 900)
+          }
+        }
+        if (L.isBoss(p.id)) {
+          // 畫在魔王腳下紅圈的正前方（靠鏡頭那側），不會被誤認成旁邊的人
+          const f = this.view.project(p.body.x, p.body.y + p.body.r * 1.15, 0)
+          if (f.ok) draw.text(g, '👹', f.x, f.y, 40, '#ff5d7a', 'center', 900)
+        }
       } else if (L.phase === 'act') {
         const s = this.view.project(p.fallX, p.fallY, 1.2)
         if (!s.ok) continue
@@ -338,7 +438,8 @@ class StageStarGame implements MiniGame {
       if (!s.ok) continue
       g.save()
       g.globalAlpha = Math.max(0, 1 - f.age / f.life)
-      draw.text(g, f.text, s.x, s.y, 34, f.color, 'center', 900)
+      const sway = f.dx === undefined ? 0 : f.dx * f.age + Math.sin(f.age * 9) * 10
+      draw.text(g, f.text, s.x + sway, s.y, f.dx === undefined ? 34 : 44, f.color, 'center', 900)
       g.restore()
     }
 
@@ -383,6 +484,7 @@ export default defineGame({
     '角色會一直原地轉圈，按住手機按鈕就往箭頭方向前進',
     '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人要把你撞下舞台搶走它',
     '共三幕；最後 30 秒分數最低的人變魔王：體型 2 倍、撞人 2 倍力、被撞只退一半',
+    '舞台會出現道具，碰到就發動：💣炸彈、📢大聲公、⬆️變大、⬇️變小',
   ],
   thumbnail: '🎭',
   controller: { type: 'hold-release', label: '按住前進' },

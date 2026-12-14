@@ -149,6 +149,8 @@ export interface GameAudio {
   pauseBgm(): void
   resumeBgm(): void
   setRhythmTrack?(tones: readonly RhythmTone[]): void
+  /** 合成歌聲（母音 a／o／e、含顫音），角色唱歌用 */
+  sing?(freq: number, duration: number, volume?: number, vowel?: 'a' | 'o' | 'e'): void
 }
 
 export interface GameContext {
