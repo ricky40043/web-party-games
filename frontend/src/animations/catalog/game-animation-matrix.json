@@ -1771,6 +1771,11 @@
    "gameId": "295-waterway-scooters",
    "profile": "default",
    "status": "INTEGRATED"
+  },
+  {
+   "gameId": "298-stage-star",
+   "profile": "default",
+   "status": "INTEGRATED"
   }
  ]
 }

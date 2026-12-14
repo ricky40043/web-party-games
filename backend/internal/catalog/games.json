@@ -10108,6 +10108,38 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 298,
+      "gameId": "298-stage-star",
+      "options": [
+        {
+          "key": "spinSpeed",
+          "label": "角色自轉速度（百分之一弧度／秒）",
+          "values": [
+            200,
+            260,
+            320
+          ],
+          "default": 260
+        }
+      ],
+      "name": "舞台搶鏡王",
+      "controllerType": "hold-release",
+      "duration": 96,
+      "mechanic": "角色在圓形舞台上不停自轉，按住只能往面向方向前進；搶到聚光燈後燈跟著你加分，把持燈者撞下舞台就搶走。三幕，最後 30 秒最低分者變魔王（體型 2 倍、撞人 2 倍、被撞減半）。",
+      "scaling": "2–8 人共用圓形舞台，人數越多舞台越大",
+      "tier": "P2",
+      "category": "玩家攻防、碰撞與追捕",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
