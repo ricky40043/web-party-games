@@ -6,6 +6,7 @@ import { loadGame,playableGames } from '@/games/registry'
 import { GameRuntime } from '@/sdk/runtime'
 import { InputSender } from '@/sdk/input'
 import { isRhythmGame } from '@/sdk/rhythm-clock'
+import { CUSTOM_TRACK_RANDOM,musicTrackLabel,sortMusicTrackValues } from '@/sdk/custom-tracks'
 import { directTypes,practiceAxis,practiceChoice,practicePress,practiceRelease,practiceRoster,practiceSender } from '@/sdk/local-practice'
 import type { ControllerState,GameResult,ResolvedGame,RosterPlayer } from '@/sdk/types'
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
@@ -33,6 +34,9 @@ function switchPracticeArt(style:ArtStyle){
 }
 const requested=ref(meta.value?.minPlayers??2)
 const character=ref(SELECTABLE_CHARACTERS[0] ?? 'bunny')
+const musicTrackOption=computed(()=>meta.value?.options?.find(o=>o.key==='musicTrack'))
+const selectedTrack=ref<number>(musicTrackOption.value?.default??CUSTOM_TRACK_RANDOM)
+watch(chosen,()=>{selectedTrack.value=musicTrackOption.value?.default??CUSTOM_TRACK_RANDOM})
 const counts=computed(()=>meta.value?Array.from(new Set([meta.value.minPlayers,2,4,6,8,meta.value.maxPlayers].filter(n=>n>=meta.value!.minPlayers&&n<=meta.value!.maxPlayers))).sort((a,b)=>a-b):[])
 const count=computed(()=>meta.value?practiceRoster(meta.value,requested.value).length:0)
 watch(counts,values=>{if(values.length&&!values.includes(requested.value))requested.value=values[0]})
@@ -106,6 +110,7 @@ async function start(){
   if(disposed||token!==generation||!stage.value)return
   const rid='practice-'+Date.now()+'-'+token
   const rt=new GameRuntime({game:def,roundId:rid,practice:true,players:roster.value,stage:stage.value,
+   options:musicTrackOption.value?{musicTrack:selectedTrack.value}:undefined,
    sendToPlayers:(patch,targets)=>{
     if(token!==generation)return
     for(const p of roster.value)if(!targets?.length||targets.includes(p.id))states.value[p.id]={...states.value[p.id],...patch}
@@ -262,6 +267,12 @@ onBeforeUnmount(()=>{
       <optgroup v-for="series in SELECTABLE_GROUPS" :key="series" :label="series">
        <option v-for="[id,c] in Object.entries(CHARACTERS).filter(([id])=>isSelectableCharacter(id)&&characterGroup(id)===series)" :key="id" :value="id">{{c.emoji}} {{c.label}}</option>
       </optgroup>
+     </select>
+    </div>
+    <div v-if="musicTrackOption" class="mt-2 flex items-center gap-2">
+     <label for="practice-music-track" class="shrink-0 text-sm">{{musicTrackOption.label}}</label>
+     <select id="practice-music-track" v-model.number="selectedTrack" data-testid="practice-music-track" class="field min-w-0 flex-1">
+      <option v-for="v in sortMusicTrackValues(musicTrackOption.values)" :key="v" :value="v">{{musicTrackLabel(chosen,v)}}</option>
      </select>
     </div>
     <div class="mt-2 flex flex-wrap items-center gap-2">

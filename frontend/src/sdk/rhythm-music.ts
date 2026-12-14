@@ -2,7 +2,14 @@ import {audioSettings} from './audio'
 import {BeatTimeline,type MusicTrack} from './rhythm-timeline'
 import { isRhythmGame, rhythmGuide, type RhythmTone } from './rhythm-clock'
 import { makeRhythmScore } from './rhythm-score'
-import { CUSTOM_MP3_TRACKS, CUSTOM_TRACK_OFFSET, loadCustomMp3Track } from './custom-tracks'
+import {
+ CUSTOM_MP3_TRACKS,
+ CUSTOM_TRACK_OFFSET,
+ CUSTOM_TRACK_RANDOM,
+ LEGACY_TRACK_DEFAULT,
+ loadCustomMp3Track,
+ pickCustomTrackIndex,
+} from './custom-tracks'
 export class RhythmMusic extends BeatTimeline{
  private source:AudioBufferSourceNode|null=null
  private anchor=0
@@ -49,20 +56,32 @@ export class RhythmMusic extends BeatTimeline{
   let ac:AudioContext|undefined
   try {
    ac = new Ctor()
-   // 全站所有音樂節奏遊戲（除 020 拍手記憶外）：musicTrack 20..29 一律對應 10 首新歌 MP3，同時完整保留原本所有舊曲！
-   if (!game.startsWith('020-') && selected !== undefined && Number.isInteger(selected) && selected >= CUSTOM_TRACK_OFFSET && selected < CUSTOM_TRACK_OFFSET + CUSTOM_MP3_TRACKS.length) {
-    const custom = await loadCustomMp3Track(ac, selected - CUSTOM_TRACK_OFFSET, duration)
-    if (custom) return new RhythmMusic(custom.track, custom.track.beats, ac, custom.buffer, 1/timeScale, .76, null, true)
+   // 全站所有音樂節奏遊戲（除 020 拍手記憶外）：
+   // - 預設（undefined 或 -1）：每局依 roundId 自動隨機輪播 10 首新歌 MP3（若載入失敗則自動降級回舊合成曲）
+   // - 20..29：直接播放指定的第 1..10 首新歌 MP3
+   // - 其他值（如 -2、0..19）：保留原本所有舊曲與古典／原創合成曲，一首都不砍！
+   if (!game.startsWith('020-')) {
+    let customIdx: number | null = null
+    if (selected === undefined || selected === CUSTOM_TRACK_RANDOM) {
+     customIdx = pickCustomTrackIndex(round)
+    } else if (Number.isInteger(selected) && selected >= CUSTOM_TRACK_OFFSET && selected < CUSTOM_TRACK_OFFSET + CUSTOM_MP3_TRACKS.length) {
+     customIdx = selected - CUSTOM_TRACK_OFFSET
+    }
+    if (customIdx !== null) {
+     const custom = await loadCustomMp3Track(ac, customIdx, duration)
+     if (custom) return new RhythmMusic(custom.track, custom.track.beats, ac, custom.buffer, 1/timeScale, .76, null, true)
+    }
    }
+   const legacySelected = selected === CUSTOM_TRACK_RANDOM || selected === LEGACY_TRACK_DEFAULT ? undefined : selected
    if (game.startsWith('034-')) {
     const { renderConductorMusic } = await import('../games/034-conductor/music')
-    const { buffer, beats, piece } = await renderConductorMusic(duration, round, selected)
+    const { buffer, beats, piece } = await renderConductorMusic(duration, round, legacySelected)
     return new RhythmMusic({ id:piece.title, file:'', bpm:piece.tempos[0].startBpm, offset:0, duration, beats },
      beats, ac, buffer, 1/timeScale, .78, null, true)
    }
    if (game.startsWith('035-')) {
     const { renderHotdogMusic } = await import('../games/035-hotdog-catch/music')
-    const { track, buffer } = renderHotdogMusic(ac, round, duration, selected)
+    const { track, buffer } = renderHotdogMusic(ac, round, duration, legacySelected)
     return new RhythmMusic(track, track.beats, ac, buffer, 1/timeScale, .85, null, true)
    }
    if (game.startsWith('020-')) {
@@ -70,7 +89,7 @@ export class RhythmMusic extends BeatTimeline{
     return new RhythmMusic({ id:'左右拍手組曲', file:'', bpm:0, offset:0, duration, beats:[] },
      [], ac, buffer, 1/timeScale, 1, null, true)
    }
-   const { track, buffer } = makeRhythmScore(ac, game, round, duration, selected)
+   const { track, buffer } = makeRhythmScore(ac, game, round, duration, legacySelected)
    return new RhythmMusic(track, track.beats, ac, buffer, 1/timeScale, .85, null, true)
   } catch (error) {
    if (ac) void ac.close().catch(()=>{})

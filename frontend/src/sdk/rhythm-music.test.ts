@@ -1,5 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest'
 import {RhythmMusic} from './rhythm-music'
+import {CUSTOM_MP3_TRACKS,CUSTOM_TRACK_OFFSET,CUSTOM_TRACK_RANDOM,LEGACY_TRACK_DEFAULT,musicTrackLabel,pickCustomTrackIndex} from './custom-tracks'
 
 afterEach(()=>{
  vi.unstubAllEnvs()
@@ -33,13 +34,34 @@ describe('built-in rhythm scores',()=>{
  it.each([['018-beat-drummer','B02'],['019-kitchen-rhythm','A01'],['033-dance-copy','B04'],
   ['036-sandwich-stack','D02'],['250-tablecloth-pull','D03'],
   ['251-marching-baton','C02'],['265-fruit-skewer-beat','B03'],['296-laundry-rhythm','A04'], ['297-star-voyage','D04']])
- ('loads a beat-grid score for %s without fetching an MP3',async(game,id)=>{
+ ('attempts random custom MP3 by default for %s and falls back to built-in beat-grid score',async(game,id)=>{
   const {fetch}=prepare()
   const score=await RhythmMusic.load(game,'test',8,1)
+  expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/media\/music\/custom\/.*\.mp3$/))
   expect(score?.track.id).toBe(id)
   expect(score!.beats.length).toBeGreaterThan(10)
+  score!.close()
+ })
+
+ it('loads legacy built-in score directly without fetching when LEGACY_TRACK_DEFAULT is selected',async()=>{
+  const {fetch}=prepare()
+  const score=await RhythmMusic.load('018-beat-drummer','test',8,1,LEGACY_TRACK_DEFAULT)
+  expect(score?.track.id).toBe('B02')
   expect(fetch).not.toHaveBeenCalled()
   score!.close()
+ })
+
+ it('formats track labels and picks deterministic custom track indices',()=>{
+  expect(musicTrackLabel('018-beat-drummer',CUSTOM_TRACK_RANDOM)).toContain('隨機新歌')
+  expect(musicTrackLabel('018-beat-drummer',LEGACY_TRACK_DEFAULT)).toContain('舊版預設合成曲')
+  expect(musicTrackLabel('018-beat-drummer',CUSTOM_TRACK_OFFSET)).toContain('01 Neon Party')
+  expect(musicTrackLabel('034-conductor',1)).toContain('歡樂頌')
+  expect(musicTrackLabel('035-hotdog-catch',1)).toContain('陽光美式野餐')
+  expect(musicTrackLabel('296-laundry-rhythm',0)).toContain('A01')
+  const picks=new Set(Array.from({length:40},(_,i)=>pickCustomTrackIndex(`round-${i}`)))
+  expect(picks.size).toBeGreaterThan(5)
+  for(const p of picks)expect(p).toBeGreaterThanOrEqual(0)
+  for(const p of picks)expect(p).toBeLessThan(CUSTOM_MP3_TRACKS.length)
  })
 
  it('uses the song selected by the host for a shared rhythm score',async()=>{

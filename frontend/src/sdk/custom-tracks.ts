@@ -9,6 +9,10 @@ export interface CustomMp3Spec {
   duration: number
 }
 
+/** 預設隨機輪播 10 首新歌 MP3 */
+export const CUSTOM_TRACK_RANDOM = -1
+/** 切回遊戲原本預設舊合成曲 */
+export const LEGACY_TRACK_DEFAULT = -2
 /** 全站統一的新歌 MP3 起始選項編號（20..29 對應以下 10 首新歌，完全保留舊歌不刪） */
 export const CUSTOM_TRACK_OFFSET = 20
 
@@ -25,6 +29,64 @@ export const CUSTOM_MP3_TRACKS: readonly CustomMp3Spec[] = [
   { id: 'N09', title: '09 Moonlit Steps', file: 'custom/09-moonlit-steps.mp3', bpm: 88, offset: 0.051, duration: 40 },
   { id: 'N10', title: '10 Golden Hour', file: 'custom/10-golden-hour.mp3', bpm: 103, offset: 0.102, duration: 40 },
 ]
+
+const CONDUCTOR_CLASSIC_NAMES = [
+  '貝多芬《歡樂頌》',
+  '史特勞斯《藍色多瑙河》',
+  '莫札特《土耳其進行曲》',
+  '奧芬巴赫《康康舞曲》',
+  '葛利格《山魔王的大廳》',
+]
+
+const HOTDOG_ORIGINAL_NAMES = [
+  '陽光美式野餐',
+  '墨西哥辣醬森巴',
+  '復古迪斯可餐車',
+  '夜市快炒爵士',
+  '極速熱狗大胃王',
+]
+
+/** 依 roundId 雜湊從 10 首新歌 MP3 中穩定隨機挑出一首（同回合所有玩家與主機一致） */
+export function pickCustomTrackIndex(roundId: string): number {
+  let hash = 2166136261
+  for (const ch of roundId || 'default') hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619)
+  return (hash >>> 0) % CUSTOM_MP3_TRACKS.length
+}
+
+/** 下拉選單顯示順序：先顯示隨機新歌、再顯示 10 首新歌 MP3，最後列出舊歌 */
+export function sortMusicTrackValues(values: readonly number[]): number[] {
+  const rank = (v: number): number => {
+    if (v === CUSTOM_TRACK_RANDOM) return 0
+    if (v >= CUSTOM_TRACK_OFFSET && v < CUSTOM_TRACK_OFFSET + CUSTOM_MP3_TRACKS.length) return 1 + (v - CUSTOM_TRACK_OFFSET)
+    return 100 + v
+  }
+  return [...values].sort((a, b) => rank(a) - rank(b))
+}
+
+/** 將 musicTrack 數值轉成好讀的中文／英文歌名顯示於房間設定與單人試玩下拉選單 */
+export function musicTrackLabel(gameId: string, value: number): string {
+  if (value === CUSTOM_TRACK_RANDOM) return '🎲 隨機新歌（10 首 MP3 輪播）'
+  if (value === LEGACY_TRACK_DEFAULT) return '🎹 舊版預設合成曲'
+  if (value >= CUSTOM_TRACK_OFFSET && value < CUSTOM_TRACK_OFFSET + CUSTOM_MP3_TRACKS.length) {
+    const t = CUSTOM_MP3_TRACKS[value - CUSTOM_TRACK_OFFSET]
+    return `🎵 ${t.title} (${t.bpm} BPM)`
+  }
+  const prefix = gameId.slice(0, 3)
+  if (prefix === '034') {
+    if (value === 0) return '🎼 隨機古典交響（5 首）'
+    if (value >= 1 && value <= CONDUCTOR_CLASSIC_NAMES.length) return `🎼 ${CONDUCTOR_CLASSIC_NAMES[value - 1]}`
+  }
+  if (prefix === '035') {
+    if (value === 0) return '🌭 隨機熱狗原創（5 首）'
+    if (value >= 1 && value <= HOTDOG_ORIGINAL_NAMES.length) return `🌭 ${HOTDOG_ORIGINAL_NAMES[value - 1]}`
+  }
+  if (value >= 0 && value < 20) {
+    const family = String.fromCharCode(65 + Math.floor(value / 5))
+    const num = String((value % 5) + 1).padStart(2, '0')
+    return `🎹 舊曲 ${family}${num}`
+  }
+  return String(value)
+}
 
 export function buildCustomTrackBeats(spec: CustomMp3Spec, duration: number): number[] {
   const period = 60 / spec.bpm

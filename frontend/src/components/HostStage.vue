@@ -5,6 +5,7 @@ import { formatSeconds, normalizeTimeScale, realSeconds } from '@/sdk/time-scale
 import { catalogById } from '@/catalog'
 import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { audioSettings } from '@/sdk/audio'
+import { musicTrackLabel, sortMusicTrackValues } from '@/sdk/custom-tracks'
 import { hostQuality, type QualityMode, type QualitySnapshot } from '@/sdk/three/quality'
 import {
   hostArtStyle,
@@ -327,7 +328,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
                   :data-testid="`game-option-${option.key}`"
                   class="rounded bg-slate-800 px-2 py-1"
                 >
-                  <option v-for="value in option.values" :key="value" :value="value">{{ value }}</option>
+                  <option v-for="value in (option.key === 'musicTrack' ? sortMusicTrackValues(option.values) : option.values)" :key="value" :value="value">{{ option.key === 'musicTrack' ? musicTrackLabel(currentGameId, value) : value }}</option>
                 </select>
               </label>
               <p v-if="round.gameId === '047-stroop-color'" class="text-white/70">

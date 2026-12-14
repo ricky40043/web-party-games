@@ -613,8 +613,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "曲目（-1 預設舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -2,
             -1,
             20,
             21,
@@ -664,8 +665,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "曲目（-1 預設舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -2,
             -1,
             20,
             21,
@@ -1146,8 +1148,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "曲目（-1 預設舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -2,
             -1,
             20,
             21,
@@ -1197,8 +1200,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "交響曲目（0 隨機／1–5 古典／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -1,
             0,
             1,
             2,
@@ -1216,7 +1220,7 @@
             28,
             29
           ],
-          "default": 0
+          "default": -1
         },
         {
           "key": "comboAt",
@@ -1253,8 +1257,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "熱狗主題曲（0 隨機／1–5 原創／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -1,
             0,
             1,
             2,
@@ -1272,7 +1277,7 @@
             28,
             29
           ],
-          "default": 0
+          "default": -1
         },
         {
           "key": "wrongPenalty",
@@ -1309,8 +1314,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "曲目（-1 預設舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -2,
             -1,
             20,
             21,
@@ -8397,8 +8403,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "曲目（-1 預設舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -2,
             -1,
             20,
             21,
@@ -8448,8 +8455,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "曲目（-1 預設舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -2,
             -1,
             20,
             21,
@@ -8926,8 +8934,9 @@
       "options": [
         {
           "key": "musicTrack",
-          "label": "曲目（-1 預設舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -2,
             -1,
             20,
             21,
@@ -9975,8 +9984,9 @@
         },
         {
           "key": "musicTrack",
-          "label": "洗衣舞曲（0–19 舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -1,
             0,
             1,
             2,
@@ -10008,7 +10018,7 @@
             28,
             29
           ],
-          "default": 0
+          "default": -1
         }
       ],
       "name": "泡泡洗衣舞會",
@@ -10045,8 +10055,9 @@
         },
         {
           "key": "musicTrack",
-          "label": "星際航行曲目（0–19 舊曲／20–29 新歌 MP3）",
+          "label": "選擇曲目",
           "values": [
+            -1,
             0,
             1,
             2,
@@ -10078,7 +10089,7 @@
             28,
             29
           ],
-          "default": 0
+          "default": -1
         }
       ],
       "name": "星際節奏航行",
