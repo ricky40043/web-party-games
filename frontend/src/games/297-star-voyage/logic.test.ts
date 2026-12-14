@@ -10,11 +10,12 @@ const note = (kind: Note['kind'], extra: Partial<Note> = {}): Note => ({ id: 0, 
 const point = (angle = 0, radius = 1) => ({ angle, radius })
 
 describe('star voyage rotation and rhythm', () => {
-  it('charts the six gestures on the audible beats, including both ends of a hold', () => {
+  it('charts only the three actions on the strong beats, including both ends of a hold', () => {
     const beats = Array.from({ length: 80 }, (_, i) => i * .493 + Math.sin(i) * .006)
     const grid = new Set(beats.map(t => Math.round(t * 1000)))
     const charts = [1, 2, 3, 4].map(difficulty => makeChart(beats, difficulty))
-    expect(charts[1].slice(0, 6).map(n => n.kind)).toEqual(['tap', 'slide', 'catch', 'tap', 'rotate', 'flick'])
+    expect(charts[1].slice(0, 6).map(n => n.kind)).toEqual(['tap', 'slide', 'catch', 'tap', 'tap', 'tap'])
+    for (const chart of charts) expect(new Set(chart.map(n => n.kind === 'miniSlide' ? 'slide' : n.kind))).toEqual(new Set(['tap', 'slide', 'catch']))
     // Default difficulty: every strong beat (1 and 3 of each bar) is played, and no off-beat is.
     const playable = [...grid].filter(t => t >= 2100 && t <= 38500)
     const used = new Set(charts[1].flatMap(n => n.end === undefined ? [n.t] : [n.t, n.end]))
@@ -24,11 +25,9 @@ describe('star voyage rotation and rhythm', () => {
     expect(charts[0].length).toBeLessThan(charts[1].length)
     for (const chart of charts) {
       expect(chart.every((n, i) => n.id === i && grid.has(n.t) && (n.end === undefined || n.t < n.end && grid.has(n.end)))).toBe(true)
-      expect(chart.filter(n => n.kind === 'rotate').map(n => n.dir)).toEqual(expect.arrayContaining([1, -1]))
     }
     expect(chart0NoHazards(charts)).toBe(true)
     expect(charts[2].some(n => n.kind === 'miniSlide')).toBe(true)
-    expect(charts[3].some(n => n.combined && n.kind === 'flick')).toBe(true)
     expect(charts[3].length).toBeGreaterThan(charts[0].length)
   })
 
@@ -85,7 +84,7 @@ describe('star voyage rotation and rhythm', () => {
     const wrong = new VoyageJudge([n])
     wrong.sample(-20, 999)
     wrong.tick(1000)
-    wrong.tick(1160)
+    wrong.tick(1230)
     expect(wrong.judged.get(0)).toBe('miss')
   })
 
@@ -95,14 +94,14 @@ describe('star voyage rotation and rhythm', () => {
       const judge = new VoyageJudge([n])
       judge.sample(0, time)
       judge.sample(ending, 1000)
-      judge.tick(1160)
+      judge.tick(1230)
       expect(judge.judged.get(0)).toBe(result)
     }
     const early = new VoyageJudge([n])
     early.sample(0, 600)
     early.sample(32, 740)
     early.sample(32, 980)
-    early.tick(1160)
+    early.tick(1230)
     expect(early.judged.get(0)).toBe('miss')
     expect(wrap(-179 - 179)).toBe(2)
   })
@@ -117,7 +116,7 @@ describe('star voyage rotation and rhythm', () => {
     const wrong = new VoyageJudge([note('tap', { angle: 45, combined: true })])
     wrong.sample(-20, 990)
     wrong.press(1, point(45), 1000)
-    wrong.tick(1160)
+    wrong.tick(1230)
     expect(wrong.judged.get(0)).toBe('miss')
   })
 
@@ -143,8 +142,8 @@ it('recognises a 25° flick after a long steady hold, including across ±180°',
 it('does not reward a slow tilt or a motion that ended before the timing window', () => {
   for (const slow of [true,false]) {
     const judge = new VoyageJudge([note('rotate', {dir:1})])
-    for(let t=500;t<=1160;t+=10) judge.sample(slow ? (t-500)*.12 : Math.min(30, Math.max(0,t-740)*.5), t)
-    judge.tick(1160)
+    for(let t=500;t<=1160;t+=10) judge.sample(slow ? (t-500)*.12 : Math.min(30, Math.max(0,t-700)*.5), t)
+    judge.tick(1230)
     expect(judge.judged.get(0)).toBe('miss')
   }
 })
@@ -174,7 +173,7 @@ it('links a quick turn into the next collector without over-rotating the wrist',
     if(n.kind==='rotate') roll+=30*n.dir!
     if(n.kind==='catch') {
       const turn=catchTurn(n.angle,roll)
-      expect(Math.abs(turn)).toBeLessThanOrEqual(50)
+      expect(Math.abs(turn)).toBeLessThanOrEqual(45)
       roll+=turn
     }
     expect(Math.abs(roll)).toBeLessThanOrEqual(50)
@@ -186,6 +185,6 @@ it('does not score an angle correction after sensor suspension as a quick turn',
   judge.sample(0,900)
   judge.sample(35,985,true)
   judge.sample(35,1010)
-  judge.tick(1160)
+  judge.tick(1230)
   expect(judge.judged.get(0)).toBe('miss')
 })

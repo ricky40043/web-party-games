@@ -1,4 +1,4 @@
-import { catchTurn, holdAngle, isHold, NOTE_LEAD_MS, stats, type Grade, type Note } from './logic'
+import { catchTurn, holdAngle, isHold, NOTE_LEAD_MS, stats, wrap, type Grade, type Note } from './logic'
 
 const RAD = Math.PI / 180
 /** Device-fixed catch zones: half-width in degrees around screen 0° and 180°. */
@@ -125,15 +125,29 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y)
     g.strokeStyle = degree % 45 ? '#b0d4ff4a' : '#e6eeffad'; g.lineWidth = 1.2; g.stroke()
   }
-  // Catch tracks: two lines through the centre on which catch notes ride.
+  // Escape lanes: a green corridor straight through the centre. Steer the ships into it.
   for (const note of incoming) {
     if (note.kind !== 'catch') continue
     const glow = clamp(1 - (note.t - f.song) / NOTE_LEAD_MS)
-    for (const side of [0, 180]) {
-      const end = polar(0, 0, r, note.angle + side)
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(end.x, end.y)
-      g.strokeStyle = `rgba(235,255,240,${.18 + .5 * glow})`; g.lineWidth = Math.max(1.2, r * .008); g.stroke()
+    const half = r * .075
+    g.save()
+    g.rotate(note.angle * RAD)
+    const lane = g.createLinearGradient(-r * 1.1, 0, r * 1.1, 0)
+    lane.addColorStop(0, `rgba(80,255,170,${.32 * glow + .08})`)
+    lane.addColorStop(.5, 'rgba(80,255,170,0.02)')
+    lane.addColorStop(1, `rgba(80,255,170,${.32 * glow + .08})`)
+    g.fillStyle = lane
+    g.fillRect(-r * 1.1, -half, r * 2.2, half * 2)
+    g.strokeStyle = `rgba(170,255,210,${.35 + .55 * glow})`; g.lineWidth = Math.max(1.2, r * .007)
+    for (const y of [-half, half]) { g.beginPath(); g.moveTo(-r * 1.1, y); g.lineTo(r * 1.1, y); g.stroke() }
+    // Chevrons flowing outward along the lane.
+    const flow = (f.song / 600) % 1
+    g.strokeStyle = `rgba(200,255,225,${.25 + .5 * glow})`; g.lineWidth = Math.max(1.5, r * .01)
+    for (const dir of [-1, 1]) for (let k = 0; k < 4; k++) {
+      const x = dir * r * (.25 + .2 * (k + flow))
+      g.beginPath(); g.moveTo(x - dir * half * .6, -half * .55); g.lineTo(x, 0); g.lineTo(x - dir * half * .6, half * .55); g.stroke()
     }
+    g.restore()
   }
   // The judgement ring.
   g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2)
@@ -194,14 +208,17 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       continue
     }
     if (note.kind === 'catch') {
-      const p = polar(0, 0, head, note.angle)
-      const s = r * (.038 + .044 * head / r)
-      g.save(); g.translate(p.x, p.y); g.rotate(note.angle * RAD)
-      g.beginPath(); g.moveTo(0, -s); g.lineTo(s * .85, 0); g.lineTo(0, s); g.lineTo(-s * .85, 0); g.closePath()
-      g.fillStyle = '#093042'; g.fill()
-      g.lineWidth=lw*1.5;g.strokeStyle=color;g.stroke()
-      g.scale(.54,.54);g.rotate(Math.PI/4);g.fillStyle='#c2fff1';g.fillRect(-s/2,-s/2,s,s)
-      g.restore()
+      // A warp gate travels out along both ends of the lane; it marks the beat.
+      for (const side of [0, 180]) {
+        const p = polar(0, 0, head, note.angle + side)
+        const s = r * (.045 + .05 * head / r)
+        g.save(); g.translate(p.x, p.y); g.rotate((note.angle + side) * RAD)
+        g.beginPath(); g.ellipse(0, 0, s * .45, s, 0, 0, Math.PI * 2)
+        g.strokeStyle = color + '55'; g.lineWidth = lw * 4; g.stroke()
+        g.strokeStyle = color; g.lineWidth = lw * 1.6; g.stroke()
+        g.strokeStyle = '#e9fff3'; g.lineWidth = lw * .7; g.stroke()
+        g.restore()
+      }
       continue
     }
     const span = note.kind === 'miniSlide' ? 8 : isHold(note) ? 11 : 14
@@ -292,6 +309,14 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       const p = polar(0, 0, r, holdAngle(effect.note, f.song))
       g.beginPath(); g.arc(p.x, p.y, r * (.05 + age * .16), 0, Math.PI * 2)
       g.strokeStyle = col; g.lineWidth = Math.max(2, r * .02); g.stroke()
+      if (!miss && effect.note.kind !== 'catch') {
+        // Laser from the nearer ship to the meteor it destroyed.
+        const shipA = wrap(holdAngle(effect.note, f.song) - f.roll)
+        const ship = polar(0, 0, r * 1.06, Math.abs(shipA) <= 90 ? f.roll : f.roll + 180)
+        g.beginPath(); g.moveTo(ship.x, ship.y); g.lineTo(p.x, p.y)
+        g.strokeStyle = '#7ff6ff55'; g.lineWidth = r * .03 * (1 - age); g.stroke()
+        g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1.5, r * .009) * (1 - age); g.stroke()
+      }
       if (!miss) {
         g.translate(p.x,p.y)
         for(let i=0;i<12;i++){
@@ -327,8 +352,22 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
       g.lineTo(1.055*r,-sign*r*.075);g.stroke()
       g.restore()
     }
-    g.beginPath();g.moveTo(1.025*r,0);g.lineTo(1.08*r,-r*.032)
-    g.lineTo(1.08*r,r*.032);g.closePath();g.fillStyle=col;g.fill()
+    // Your ship sits on the ring, nose towards the centre.
+    const sz = r * .085
+    g.translate(r * 1.0, 0)
+    const engine = g.createRadialGradient(sz * .9, 0, 0, sz * .9, 0, sz * .9)
+    engine.addColorStop(0, '#9ff3ffcc'); engine.addColorStop(1, '#2a6cff00')
+    g.fillStyle = engine; g.fillRect(sz * .1, -sz, sz * 1.8, sz * 2)
+    g.beginPath()
+    g.moveTo(-sz, 0); g.lineTo(sz * .55, -sz * .62); g.lineTo(sz * .3, 0); g.lineTo(sz * .55, sz * .62); g.closePath()
+    g.fillStyle = lined && catchSoon ? '#2c8f5d' : '#1d3a72'; g.fill()
+    g.strokeStyle = col; g.lineWidth = lw * 1.4; g.stroke()
+    g.beginPath(); g.ellipse(-sz * .25, 0, sz * .22, sz * .12, 0, 0, Math.PI * 2)
+    g.fillStyle = '#bff4ff'; g.fill()
+    if (lined && catchSoon) {
+      g.beginPath(); g.arc(-sz * .1, 0, sz * 1.15, 0, Math.PI * 2)
+      g.strokeStyle = '#8dffc0aa'; g.lineWidth = lw * 1.5; g.stroke()
+    }
     g.restore()
   }
   // Helper arrows on the ring that point to where the next catch track meets it.
@@ -358,7 +397,7 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
   g.restore()
   g.textAlign='center';g.textBaseline='middle'
 
-  // Short guidance only for the two turning actions.
+  // Short guidance only for steering into the escape lane.
   const cue = incoming.find(note => (note.kind === 'catch' || note.kind === 'rotate') && note.t - f.song <= 900)
   const textSize = Math.max(10, Math.min(20, r * .085))
   if (cue) {
@@ -366,7 +405,7 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
     if (cue.kind === 'rotate') label = (cue.dir ?? 1) > 0 ? '↻ 拍點時往右轉' : '↺ 拍點時往左轉'
     else {
       const turn = catchTurn(cue.angle, f.roll)
-      label = Math.abs(turn) <= 10 ? '對準了，保持住' : turn > 0 ? '→ 往右轉接住' : '← 往左轉接住'
+      label = Math.abs(turn) <= 10 ? '進入航道，保持住' : turn > 0 ? '→ 往右轉，飛船開進航道' : '← 往左轉，飛船開進航道'
     }
     g.font = font(textSize, false)
     g.fillStyle = cue.kind === 'rotate' ? ((cue.dir ?? 1) > 0 ? palette.rotate : ROTATE_CCW) : palette.catch

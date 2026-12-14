@@ -264,7 +264,7 @@ onBeforeUnmount(()=>{
     <button v-if="mode!=='touch'" data-testid="voyage-touch-fallback" @click="useTouch">觸控滑桿</button>
    </div>
    <div v-else class="setup">
-    <p class="legend"><span>藍：點任意處</span><span>橘：按住</span><span>綠：轉進兩側接收</span><span>紅右／藍左：快轉</span><span>紫：劃一下</span></p>
+    <p class="legend"><span>隕石：點擊擊落</span><span>長隕石：按住雷射</span><span>綠色航道：轉手機讓飛船開進去</span></p>
     <button v-if="sensor" class="calibrate" @click="reset">回正</button>
     <button data-testid="voyage-settings" :aria-expanded="settings" @click="settings=!settings">音畫校正</button>
     <button v-if="!sensor&&canMotion" class="calibrate" data-testid="voyage-motion" :disabled="requesting" @click="activate">改用體感</button>

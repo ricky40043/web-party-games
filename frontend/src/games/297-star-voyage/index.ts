@@ -32,13 +32,13 @@ class StarVoyage implements MiniGame {
   })
  }
  async loadAssets(){await this.flight.load()}
- /** Wait until every phone is held sideways and its player pressed ready (at most 20 s). */
+ /** Wait until every phone is held sideways and its player pressed ready (at most 10 s). */
  beforeStart(){
   const {ctx}=this
   // Practice stand-ins (P2…) have no phone of their own.
   for(const p of ctx.players)if(/^local-(?!1$)/.test(p.id))this.ready.add(p.id)
   this.gateOpen=true
-  this.gateEnds=performance.now()+20000
+  this.gateEnds=performance.now()+10000
   ctx.sendToPlayers({voyage:this.chart,voyageGate:true,locked:true,prompt:''})
   return new Promise<void>(resolve=>{
    const tick=()=>{
@@ -106,9 +106,9 @@ class StarVoyage implements MiniGame {
 export default defineGame({
  gameId:'297-star-voyage',thumbnail:'🚀',controller:{type:'rhythm',lanes:2,voyageRoll:true},scoring:{unit:'分'},
  instructions:[
-  '雙手橫握手機、保持水平再啟用體感。整個圓環固定不動，轉手機就像轉動看出去的視窗。',
-  '音符從中心飛向外圈，碰到白色圓環就是拍點：藍色點螢幕任意處，橘色按住到尾端，紫色劃一下。',
-  '綠色菱形沿著白線飛出：轉動手機，讓白線對準螢幕左右兩側的接收區，就會自動接住。',
-  '紅色大弧往右轉、藍色大弧往左轉，在碰到圓環的拍點快速轉一下手機。',
+  '雙手橫握手機、按「準備好了」，那時的姿勢就是水平。圓環左右兩側是你的兩艘飛船。',
+  '打隕石：隕石飛到圓環時，點螢幕任意處開砲擊落。',
+  '長隕石：拖著長尾巴的隕石，按住不放，雷射一路打到尾巴通過。',
+  '逃生航道：出現綠色直線航道時，轉動手機讓飛船開進航道，拍點時保持住。',
  ],create:ctx=>new StarVoyage(ctx),
 })

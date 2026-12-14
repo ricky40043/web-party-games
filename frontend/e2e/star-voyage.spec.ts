@@ -86,7 +86,7 @@ test('star voyage catches on both sides by turning the phone with motion events'
  expect(sockets.filter(url=>new URL(url).pathname==='/ws')).toHaveLength(0)
 })
 
-test('the circular phone board scores a timed tap, a complete hold, and a swipe', async ({page}, info)=>{
+test('the circular phone board scores a timed meteor tap, a complete hold, and a later meteor', async ({page}, info)=>{
  await page.setViewportSize({width:1280,height:800})
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
@@ -100,7 +100,7 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  await expect(phone.getByTestId('voyage-phone-3d')).toHaveAttribute('data-asset-status','loaded')
  const bpm=Number((await phone.locator('.hud span').first().textContent())!.match(/(\d+) BPM/)![1])
  const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
- const tap=chart.find(n=>n.kind==='tap')!,hold=chart.find(n=>n.kind==='slide')!,flick=chart.find(n=>n.kind==='flick')!
+ const tap=chart.find(n=>n.kind==='tap')!,hold=chart.find(n=>n.kind==='slide')!,later=chart.find(n=>n.kind==='tap'&&n.t>hold.end!)!
  const box=(await canvas.boundingBox())!
  // Touch notes count anywhere: use the thumb areas at the left and right edges.
  const where=(angle:number)=>({x:box.x+(Math.cos(angle*Math.PI/180)>=0?box.width-40:40),y:box.y+box.height/2})
@@ -123,11 +123,10 @@ test('the circular phone board scores a timed tap, a complete hold, and a swipe'
  await log.expectShown(/^perfect/)
  await log.clear()
  await page.mouse.up()
- const swipe=where(flick.angle)
- await page.mouse.move(swipe.x,swipe.y)
- await at(flick.t-42)
+ const shot=where(later.angle)
+ await page.mouse.move(shot.x,shot.y)
+ await at(later.t-42)
  await page.mouse.down()
- await page.mouse.move(swipe.x,swipe.y+14)
  await page.mouse.up()
  await log.expectShown(/^(perfect|good)/)
  await page.screenshot({path:info.outputPath('voyage-circular-board.png')})
