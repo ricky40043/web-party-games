@@ -291,3 +291,12 @@ export function aimAt(x: number, y: number, cx: number, cy: number, radius: numb
   const dx = (x - cx) / rx, dy = (y - cy) / radius
   return { angle: Math.atan2(dy, dx) * 180 / Math.PI, radius: Math.hypot(dx, dy) }
 }
+
+/** Tap-along calibration: median tap error (ms, + = late) rounded to 5 ms, clamped to the ±250 ms offset range. */
+export function calibrationOffset(errors: readonly number[]): number {
+  if (!errors.length) return 0
+  const sorted = [...errors].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+  return Math.max(-250, Math.min(250, Math.round(median / 5) * 5))
+}

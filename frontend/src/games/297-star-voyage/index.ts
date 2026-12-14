@@ -2,6 +2,7 @@ import {defineGame,draw,type Canvas2D,type GameContext,type MiniGame,type Player
 import {acceptEntries,makeChart,stats,wrap,type Grade,type Note,type Voyage} from './logic'
 import {VoyageHost3D} from './host3d'
 import {drawVoyageHostHud} from './visual'
+import {serverClock} from '@/sdk/clock'
 class StarVoyage implements MiniGame {
  private canvas!:Canvas2D
  private flight!:VoyageHost3D
@@ -15,6 +16,7 @@ class StarVoyage implements MiniGame {
  private ready=new Set<string>()
  private gateOpen=false
  private gateEnds=0
+ private calibrating=new Set<string>()
  constructor(private ctx:GameContext){}
  initialize(){
   const {ctx}=this
@@ -39,11 +41,19 @@ class StarVoyage implements MiniGame {
   for(const p of ctx.players)if(/^local-(?!1$)/.test(p.id))this.ready.add(p.id)
   this.gateOpen=true
   this.gateEnds=performance.now()+10000
-  ctx.sendToPlayers({voyage:this.chart,voyageGate:true,locked:true,prompt:''})
+  // Calibration metronome on the TV: one click per strong beat of this song (every 2 beats, like the notes), for up to 30 s.
+  // Phones compare their taps with these server times, which includes the TV's own sound delay.
+  const intervalMs=Math.round(120000/(this.chart.bpm||120))
+  const startServerMs=Math.round(serverClock.now()+1200)
+  const count=Math.ceil(30000/intervalMs)
+  const offset=performance.now()-serverClock.now()
+  const playing=ctx.music?.metronome(Array.from({length:count},(_,i)=>startServerMs+i*intervalMs+offset))??false
+  ctx.sendToPlayers({voyage:this.chart,voyageGate:true,locked:true,prompt:'',
+   voyageMetronome:playing?{startServerMs,intervalMs,count}:null})
   return new Promise<void>(resolve=>{
    const tick=()=>{
     const all=ctx.players.every(p=>this.ready.has(p.id))
-    if(all||performance.now()>=this.gateEnds){this.gateOpen=false;resolve();return}
+    if(all||performance.now()>=this.gateEnds){this.gateOpen=false;ctx.music?.stopMetronome();resolve();return}
     this.drawGate()
     ctx.requestFrame(tick)
    }
@@ -55,12 +65,13 @@ class StarVoyage implements MiniGame {
   g.clearRect(0,0,w,h)
   g.fillStyle='#060d22f0';g.fillRect(0,0,w,h)
   draw.text(g,'星際節奏航行',w/2,h*.2,48,'#c9f4ff')
-  draw.text(g,'請把手機打橫、雙手握好，按「準備好了」',w/2,h*.32,34,'#ffffff')
+  draw.text(g,'請把手機打橫、雙手握好，可先跟著「嗒」聲點 5 下校正，再按「準備好了」',w/2,h*.32,30,'#ffffff')
   const left=Math.max(0,Math.ceil((this.gateEnds-performance.now())/1000))
   draw.text(g,`全員準備好就開始（最多再等 ${left} 秒）`,w/2,h*.4,26,'#9fdcff')
   this.ctx.players.forEach((p,i)=>{
    const ok=this.ready.has(p.id)
-   draw.text(g,(ok?'✓ ':'… ')+p.name,w/2,h*.5+i*44,30,ok?'#8dffb8':'#ffcf8a')
+   const busy=!ok&&this.calibrating.has(p.id)
+   draw.text(g,(ok?'✓ ':busy?'♪ ':'… ')+p.name+(busy?'（校正中）':''),w/2,h*.5+i*44,30,ok?'#8dffb8':'#ffcf8a')
   })
  }
  start(){
@@ -69,6 +80,14 @@ class StarVoyage implements MiniGame {
   this.ctx.sendToPlayers({voyage:this.chart,voyageGate:false,locked:false,prompt:''})
  }
  onPlayerInput(input:PlayerInput){
+  if(input.inputType==='voyage-calibrating'){
+   // Give a player who is tapping along up to 8 more seconds (once each).
+   if(this.gateOpen&&!this.calibrating.has(input.playerId)&&this.ctx.players.some(p=>p.id===input.playerId)){
+    this.calibrating.add(input.playerId)
+    this.gateEnds=Math.max(this.gateEnds,performance.now()+8000)
+   }
+   return
+  }
   if(input.inputType==='voyage-ready'){if(this.gateOpen&&this.ctx.players.some(p=>p.id===input.playerId))this.ready.add(input.playerId);return}
   if(!this.started||this.done||input.inputData?.round!==this.chart.round)return
   const map=this.judged.get(input.playerId);if(!map)return
@@ -101,7 +120,7 @@ class StarVoyage implements MiniGame {
  }
  pause(){} resume(){} onPlayerDisconnected(){}
  getResult(){if(!this.done||this.now<43)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,map] of this.judged){const s=stats(this.chart.notes,map);scores[id]=s.score;details[id]='準度 '+s.accuracy+'%・接住 '+s.caught+'・最高連擊 '+s.maxCombo}return {scores,details}}
- destroy(){this.ctx.audio.setRhythmTrack?.([]);this.flight?.dispose()}
+ destroy(){this.ctx.music?.stopMetronome();this.ctx.audio.setRhythmTrack?.([]);this.flight?.dispose()}
 }
 export default defineGame({
  gameId:'297-star-voyage',thumbnail:'🚀',controller:{type:'rhythm',lanes:2,voyageRoll:true},scoring:{unit:'分'},

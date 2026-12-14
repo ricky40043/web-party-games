@@ -18,11 +18,19 @@ async function feedbackLog(page:import('@playwright/test').Page){
 }
 
 /** 297 waits for every phone to be held sideways before the music starts. */
-async function passGate(page:import('@playwright/test').Page){
+async function passGate(page:import('@playwright/test').Page,calibrate=false){
  const gate=page.getByTestId('voyage-gate')
  await expect(gate).toBeVisible({timeout:20000})
  const size=page.viewportSize()
  if(size&&size.height>size.width)await page.setViewportSize({width:size.height,height:size.width})
+ if(calibrate){
+  // Tap-along calibration: five taps on the pad produce per-tap errors and an applied offset.
+  await page.getByTestId('voyage-calibrate').click()
+  const pad=page.getByTestId('voyage-calibrate-pad')
+  await page.waitForTimeout(1500)
+  for(let i=0;i<5;i++){ await pad.click(); await page.waitForTimeout(250) }
+  await expect(page.getByTestId('voyage-calibration-result')).toContainText(/已套用校正 [+-]?\d+ ms/)
+ }
  await page.getByTestId('voyage-ready').click()
  await expect(gate).toHaveCount(0,{timeout:20000})
 }
@@ -40,7 +48,7 @@ test('star voyage catches on both sides by turning the phone with motion events'
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-start').click()
  const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
- await passGate(page)
+ await passGate(page,true)
  await phone.getByTestId('voyage-motion').click()
  const unlocked=page.getByTestId('rhythm-unlock')
  if(await unlocked.isVisible())await unlocked.click()

@@ -96,6 +96,45 @@ export class RhythmMusic extends BeatTimeline{
   }
  }
 
+ private clicks = new Set<OscillatorNode>()
+ /** Seconds the browser reports between scheduling and hearing a sound. */
+ private outputLag() {
+  if (this.silent) return 0
+  const stamp = this.ac.getOutputTimestamp?.()
+  if (stamp?.performanceTime && stamp.contextTime != null) {
+   const audible = stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
+   return Math.max(0, this.ac.currentTime - audible)
+  }
+  return this.ac.outputLatency || 0
+ }
+ /** Calibration metronome: clicks become audible at the given performance.now() times (ms).
+  *  Used before the song starts; stopMetronome() cancels the rest. */
+ metronome(times: readonly number[]) {
+  this.stopMetronome()
+  if (this.closed || this.silent || this.ac.state !== 'running') return false
+  const lag = this.outputLag()
+  for (const [i, ms] of times.entries()) {
+   const at = this.ac.currentTime + (ms - performance.now()) / 1000 - lag
+   if (at < this.ac.currentTime) continue
+   const osc = this.ac.createOscillator(), gain = this.ac.createGain()
+   osc.type = 'square'
+   osc.frequency.value = i % 4 === 0 ? 1568 : 1046
+   gain.gain.setValueAtTime(.0001, at)
+   gain.gain.linearRampToValueAtTime(.32, at + .002)
+   gain.gain.exponentialRampToValueAtTime(.0001, at + .06)
+   osc.connect(gain).connect(this.gain)
+   osc.start(at)
+   osc.stop(at + .07)
+   this.clicks.add(osc)
+   osc.onended = () => { this.clicks.delete(osc); osc.disconnect(); gain.disconnect() }
+  }
+  return true
+ }
+ stopMetronome() {
+  for (const osc of this.clicks) { try { osc.stop() } catch { /* already ended */ } }
+  this.clicks.clear()
+ }
+
  private stopCues() {
   for (const source of this.cueSources) source.stop()
   this.cueSources.clear()
@@ -149,5 +188,5 @@ export class RhythmMusic extends BeatTimeline{
  pause(){if(!this.running)return;this.offset=this.position();this.running=false;this.stopSource();this.stopCues()}
  resume(){if(this.running||this.closed)return;this.anchor=this.clock();this.running=true;if(!this.silent&&!this.stopped&&this.offset<this.buffer.duration){const s=this.ac.createBufferSource();s.buffer=this.buffer;s.playbackRate.value=this.rate;s.connect(this.gain);s.start(this.anchor,this.offset);this.source=s}this.scheduleCues()}
  stop(){this.stopped=true;this.stopSource();this.stopCues()}
- close(){if(this.closed)return;this.closed=true;this.finishUnlock?.(false);this.button?.remove();this.pause();this.stop();this.gain.disconnect();this.unsub();void this.ac.close().catch(()=>{})}
+ close(){if(this.closed)return;this.stopMetronome();this.closed=true;this.finishUnlock?.(false);this.button?.remove();this.pause();this.stop();this.gain.disconnect();this.unsub();void this.ac.close().catch(()=>{})}
 }
