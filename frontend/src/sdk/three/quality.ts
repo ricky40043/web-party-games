@@ -87,11 +87,11 @@ export function detectHardwareTier(role: DeviceRole, rendererName = ''): Quality
 
   if (isMobile) return mem <= 4 ? 'low' : 'medium'
   if (/apple m[1-9]|rtx|radeon rx|geforce gtx 16|geforce gtx 20|geforce rtx/.test(lower)) {
-    return cores >= 8 ? 'high' : 'medium'
+    // 預設以標準畫質（1.25x DPR、1024 陰影、關閉昂貴 PMREM）兼顧高流暢度與防卡頓；玩家仍可手動切高畫質/極致
+    return 'medium'
   }
   if (cores <= 2 || mem <= 4) return 'low'
-  if (cores <= 4) return 'medium'
-  return 'high'
+  return 'medium'
 }
 
 export interface QualitySnapshot {

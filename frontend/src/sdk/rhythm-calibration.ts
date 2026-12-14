@@ -1,7 +1,11 @@
+import type { ControllerConfig } from './types'
+
 export const RHYTHM_CALIBRATION_TAPS = 5
 export const RHYTHM_OFFSET_STORAGE_KEY = 'party-rhythm-offset-ms'
 export const RHYTHM_OFFSET_MIN_MS = -350
 export const RHYTHM_OFFSET_MAX_MS = 350
+
+export type CalibrationInputMode = 'tap' | 'swing' | 'thrust' | 'swipe' | 'action'
 
 export interface RhythmCalibrationState {
   round: string
@@ -9,6 +13,25 @@ export interface RhythmCalibrationState {
   beatMs: number
   bpm: number
   endsServerMs: number
+  mode?: CalibrationInputMode
+  actionLabel?: string
+}
+
+export function resolveCalibrationMode(config?: ControllerConfig): { mode: CalibrationInputMode; actionLabel: string } {
+  if (!config) return { mode: 'tap', actionLabel: '點擊對拍' }
+  if (config.type === 'swing') {
+    if (config.swingDirection === 'forward') return { mode: 'thrust', actionLabel: '把手機往前短推' }
+    return { mode: 'swing', actionLabel: '揮動手機' }
+  }
+  if (config.swipeRepeatMs !== undefined) return { mode: 'swipe', actionLabel: '由上往下滑動' }
+  if (config.type === 'joystick') {
+    return { mode: 'action', actionLabel: `按下「${config.actionButton || '動作'}」鍵` }
+  }
+  return { mode: 'tap', actionLabel: '點擊圓盤' }
+}
+
+export function storageKeyForMode(mode: CalibrationInputMode = 'tap'): string {
+  return mode === 'tap' ? RHYTHM_OFFSET_STORAGE_KEY : `${RHYTHM_OFFSET_STORAGE_KEY}:${mode}`
 }
 
 export function clampRhythmOffset(ms: number): number {
@@ -40,9 +63,9 @@ export function computeCalibrationOffset(deltas: readonly number[]): number {
   return clampRhythmOffset(median)
 }
 
-export function loadSavedRhythmOffset(): number | null {
+export function loadSavedRhythmOffset(mode: CalibrationInputMode = 'tap'): number | null {
   try {
-    const raw = window.localStorage.getItem(RHYTHM_OFFSET_STORAGE_KEY)
+    const raw = window.localStorage.getItem(storageKeyForMode(mode))
     if (raw === null) return null
     const parsed = Number(raw)
     if (!Number.isFinite(parsed)) return null
@@ -52,10 +75,10 @@ export function loadSavedRhythmOffset(): number | null {
   }
 }
 
-export function saveRhythmOffset(offsetMs: number): number {
+export function saveRhythmOffset(offsetMs: number, mode: CalibrationInputMode = 'tap'): number {
   const clamped = clampRhythmOffset(offsetMs)
   try {
-    window.localStorage.setItem(RHYTHM_OFFSET_STORAGE_KEY, String(clamped))
+    window.localStorage.setItem(storageKeyForMode(mode), String(clamped))
   } catch {}
   return clamped
 }

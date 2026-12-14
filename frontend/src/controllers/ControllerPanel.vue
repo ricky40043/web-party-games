@@ -64,7 +64,7 @@ onBeforeUnmount(() => {
 <template>
   <VoyagePhone v-if="config.voyageRoll" :local-song="localSong" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <LaundryPhone v-else-if="config.laundryRing" :config="config" :state="state" :sender="sender" :disabled="disabled" />
-  <RhythmCalibrationOverlay v-else-if="state.rhythmCalibrate && !disabled" :calibration="state.rhythmCalibrate" :sender="sender" :disabled="disabled" />
+  <RhythmCalibrationOverlay v-else-if="state.rhythmCalibrate && !disabled" :config="config" :calibration="state.rhythmCalibrate" :sender="sender" :disabled="disabled" />
   <div v-else class="relative flex h-full w-full flex-col">
     <p v-if="state.prompt" data-testid="controller-prompt" class="shrink-0 px-3 pt-2 text-center font-black leading-snug" :class="rhythm ? 'text-sm' : 'text-lg'">{{ state.prompt }}</p>
     <div v-if="state.phoneVisual && state.score" class="shrink-0 text-center text-sm font-bold text-amber-200">{{ state.score }}</div>

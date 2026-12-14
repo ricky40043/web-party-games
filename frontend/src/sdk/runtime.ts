@@ -4,6 +4,7 @@ import { isRhythmGame } from './rhythm-clock'
 import {
   RHYTHM_CALIBRATION_TAPS,
   clampRhythmOffset,
+  resolveCalibrationMode,
   type RhythmCalibrationState,
 } from './rhythm-calibration'
 import * as draw from './draw'
@@ -283,12 +284,15 @@ export class GameRuntime {
     this.calEndsPerf = nowPerf + 11000
     this.calMaxPerf = nowPerf + 28000
 
+    const { mode, actionLabel } = resolveCalibrationMode(this.opts.game.controller)
     const calState: RhythmCalibrationState = {
       round: this.ctx.roundId,
       originServerMs,
       beatMs,
       bpm,
       endsServerMs: originServerMs + 11000,
+      mode,
+      actionLabel,
     }
     this.opts.sendToPlayers({
       rhythmCalibrate: calState,
@@ -386,11 +390,12 @@ export class GameRuntime {
     g.fillStyle = 'rgba(6, 16, 30, 0.72)'
     g.fillRect(0, 0, w, h)
 
-    draw.roundRect(g, w / 2 - 420, 56, 840, 132, 24, '#071c2cee', '#67e8f9', 2.5)
+    const { actionLabel } = resolveCalibrationMode(this.opts.game.controller)
+    draw.roundRect(g, w / 2 - 440, 56, 880, 132, 24, '#071c2cee', '#67e8f9', 2.5)
     draw.text(g, '🎯 開局拍點自動校正', w / 2, 100, 42, '#f0fdff')
     draw.text(
       g,
-      `跟著節拍在手機點 ${RHYTHM_CALIBRATION_TAPS} 下，自動補償音畫延遲（剩餘 ${Math.ceil(leftSec)} 秒）`,
+      `跟著節拍「${actionLabel}」${RHYTHM_CALIBRATION_TAPS} 下，自動補償延遲（剩餘 ${Math.ceil(leftSec)} 秒）`,
       w / 2,
       152,
       23,
@@ -477,9 +482,18 @@ export class GameRuntime {
     if (!this.rhythm || !this.started) return
     const serverMs = serverClock.now()
     if (!targets) this.lastRhythmSync = serverMs
-    this.opts.sendToPlayers({ rhythmClock: {
-      serverMs, songMs: this.rhythmTransportSeconds() * 1000, timeScale: this.timeScale, paused: this.paused || this.resultSent,
-    } }, targets)
+    const songMs = this.rhythmTransportSeconds() * 1000
+    const paused = this.paused || this.resultSent
+    const hasCustomOffset = this.playerOffsets.size > 0
+    if (!hasCustomOffset) {
+      this.opts.sendToPlayers({ rhythmClock: { serverMs, songMs, timeScale: this.timeScale, paused, offsetMs: 0 } }, targets)
+      return
+    }
+    const list = targets ?? this.ctx.players.map((p) => p.id)
+    for (const id of list) {
+      const offsetMs = this.playerOffsets.get(id) ?? 0
+      this.opts.sendToPlayers({ rhythmClock: { serverMs, songMs, timeScale: this.timeScale, paused, offsetMs } }, [id])
+    }
   }
 
   private loop = () => {

@@ -4,7 +4,6 @@ import { serverClock } from '@/sdk/clock'
 import type { PhoneRhythmVisual } from '@/sdk/phone-visual'
 
 import { rhythmPosition, type RhythmClockSample, type RhythmFeedback } from '@/sdk/rhythm-clock'
-import { loadSavedRhythmOffset } from '@/sdk/rhythm-calibration'
 
 const props = defineProps<{
   visual: PhoneRhythmVisual
@@ -68,7 +67,8 @@ onMounted(() => {
     const lanes = Math.max(1, v.lanes)
     const lookahead = v.lookaheadMs ?? 1700
     const now = serverClock.now()
-    const userOffsetMs = loadSavedRhythmOffset() ?? 0
+    // 永遠以主機下發的 offsetMs 為準，確保手機音符視覺與主機判定 100% 鎖相
+    const userOffsetMs = props.clock?.offsetMs ?? 0
     const rawSongMs = props.clock ? rhythmPosition(props.clock, now) : now - v.originMs
     const songMs = Math.max(0, rawSongMs - userOffsetMs)
     lastSongMs = songMs

@@ -5,7 +5,9 @@ import {
   computeCalibrationOffset,
   loadSavedRhythmOffset,
   nearestBeatDeltaMs,
+  resolveCalibrationMode,
   saveRhythmOffset,
+  storageKeyForMode,
 } from './rhythm-calibration'
 import { GameRuntime } from './runtime'
 import { RhythmMusic } from './rhythm-music'
@@ -15,6 +17,9 @@ import type { GameContext, MiniGame, PlayerInput, ResolvedGame } from './types'
 afterEach(() => {
   vi.restoreAllMocks()
   window.localStorage.removeItem(RHYTHM_OFFSET_STORAGE_KEY)
+  for (const mode of ['swing', 'thrust', 'swipe', 'action'] as const) {
+    window.localStorage.removeItem(storageKeyForMode(mode))
+  }
 })
 
 describe('rhythm calibration math & persistence', () => {
@@ -29,10 +34,19 @@ describe('rhythm calibration math & persistence', () => {
     expect(clampRhythmOffset(-999)).toBe(-350)
   })
 
-  it('persists and loads saved rhythm offset in localStorage', () => {
-    expect(loadSavedRhythmOffset()).toBeNull()
-    expect(saveRhythmOffset(73)).toBe(75)
-    expect(loadSavedRhythmOffset()).toBe(75)
+  it('persists and loads saved rhythm offset per input mode in localStorage', () => {
+    expect(loadSavedRhythmOffset('tap')).toBeNull()
+    expect(saveRhythmOffset(73, 'tap')).toBe(75)
+    expect(saveRhythmOffset(118, 'swing')).toBe(120)
+    expect(loadSavedRhythmOffset('tap')).toBe(75)
+    expect(loadSavedRhythmOffset('swing')).toBe(120)
+    expect(loadSavedRhythmOffset('swipe')).toBeNull()
+
+    expect(resolveCalibrationMode({ type: 'swing', swingDirection: 'any' }).mode).toBe('swing')
+    expect(resolveCalibrationMode({ type: 'swing', swingDirection: 'forward' }).mode).toBe('thrust')
+    expect(resolveCalibrationMode({ type: 'multi-button', swipeRepeatMs: 180 }).mode).toBe('swipe')
+    expect(resolveCalibrationMode({ type: 'joystick', actionButton: '抽布' }).mode).toBe('action')
+    expect(resolveCalibrationMode({ type: 'rhythm', lanes: 2 }).mode).toBe('tap')
   })
 })
 
@@ -139,6 +153,10 @@ describe('GameRuntime unified rhythm calibration', () => {
 
       expect(started).toHaveBeenCalledTimes(1)
       expect(sendToPlayers).toHaveBeenCalledWith({ rhythmCalibrate: null, locked: false })
+      expect(sendToPlayers).toHaveBeenCalledWith(
+        expect.objectContaining({ rhythmClock: expect.objectContaining({ offsetMs: 80 }) }),
+        ['p1'],
+      )
 
       // Verify inputTime subtracts player's +80ms offset
       wall.mockReturnValue(101_080)

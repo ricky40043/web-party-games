@@ -9,6 +9,8 @@ export interface RhythmClockSample {
   songMs: number
   timeScale: number
   paused: boolean
+  /** 該玩家在主機端實際套用的拍點補償（ms），確保手機視覺軌道與主機判定 100% 鎖相 */
+  offsetMs?: number
 }
 
 /** The phone projects the host's transport from its server timestamp, not packet arrival. */
