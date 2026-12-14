@@ -67,8 +67,17 @@ function tapCell(e: PointerEvent, row: number, col: number) {
 }
 
 // ── free ──
-function rel(e: PointerEvent) {
+/** 星空要照原比例畫（置中、不拉伸），觸控座標也換算到畫出來的那一塊 */
+function fieldRect() {
   const r = pad.value!.getBoundingClientRect()
+  const v = visual.value
+  if (v?.kind !== 'stars' || !v.aspect) return r
+  const a = v.aspect
+  const w = Math.min(r.width, r.height * a), h = w / a
+  return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h }
+}
+function rel(e: PointerEvent) {
+  const r = fieldRect()
   return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }
 }
 function freeDown(e: PointerEvent) {
@@ -161,7 +170,7 @@ const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
       ref="pad"
       data-testid="freepad"
       class="pad-surface relative min-h-0 w-full overflow-hidden rounded-3xl border-4 border-white/40 bg-white/10"
-      :class="visual?.kind==='cookie' || visual?.kind==='scratch' || visual?.kind==='draw' || visual?.kind==='stars' ? 'aspect-square max-h-full max-w-[min(88vw,48vh)]' : 'h-full'"
+      :class="visual?.kind==='stars' ? 'flex-1 bg-slate-950' : visual?.kind==='cookie' || visual?.kind==='scratch' || visual?.kind==='draw' ? 'aspect-square max-h-full max-w-[min(88vw,48vh)]' : 'h-full'"
       @pointerdown="freeDown"
       @pointermove="freeMove"
       @pointerup="freeUp"

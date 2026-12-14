@@ -71,7 +71,12 @@ describe('057 星座連線', () => {
     expect(g.scores()).toEqual({ a: FINISH_POINTS[1], b: FINISH_POINTS[0], c: 0 })
   })
 
-  it('點錯星這題重來；點空白處不算', () => {
+  it('每題 15 秒，預設 6 題放得進遊戲時間 100 秒', () => {
+    expect(QUESTION_TIME).toBe(15)
+    expect(QUESTIONS * (QUESTION_TIME + REVEAL_TIME)).toBeLessThanOrEqual(100)
+  })
+
+  it('點錯星記一次錯但進度保留；點空白處不算', () => {
     const g = new ConstellationLogic(['a', 'b'], seededRandom(2), 100)
     const pz = g.puzzle
     const s0 = pz.stars[pz.order[0]]
@@ -79,7 +84,7 @@ describe('057 星座連線', () => {
     const decoy = pz.stars.findIndex((_, i) => !pz.order.includes(i))
     const r = g.tap('a', pz.stars[decoy].x, pz.stars[decoy].y, 1)
     expect(r).toEqual({ kind: 'wrong', star: decoy })
-    expect(g.progress.get('a')).toBe(0)
+    expect(g.progress.get('a')).toBe(1)
     // 跳號（直接點第 3 顆）也算錯
     const s2 = pz.stars[pz.order[2]]
     expect(g.tap('a', s2.x, s2.y, 1).kind).toBe('wrong')
@@ -90,6 +95,10 @@ describe('057 星座連線', () => {
     expect(empty).not.toBeNull()
     expect(g.tap('a', empty![0], empty![1], 1).kind).toBe('empty')
     expect(g.mistakes.get('a')).toBe(2)
+    // 點錯之後接著點正確的第 2 顆，照樣連下去
+    const s1 = pz.stars[pz.order[1]]
+    expect(g.tap('a', s1.x, s1.y, 1)).toEqual({ kind: 'next', star: pz.order[1] })
+    expect(g.progress.get('a')).toBe(2)
   })
 
   it('全員完成提前公布；公布後換題、進度歸零；最後一題後結束', () => {

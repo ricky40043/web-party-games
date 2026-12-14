@@ -49,7 +49,7 @@ export type PhoneVisual = VisualGrid
   | PhoneMoleVisual
   | { kind: 'draw'; title: string; points: Point[]; closed: boolean; round: number }
   | { kind: 'scratch'; title: string; cells: (string | null)[]; mask: string; resolution: number; round: number }
-  | { kind: 'stars'; title: string; points: (Point & { mark?: string; lit?: boolean })[]; linked: number[]; round: number; target: Point[] }
+  | { kind: 'stars'; title: string; points: (Point & { mark?: string; lit?: boolean })[]; linked: number[]; round: number; target: Point[]; /** 星空寬 / 高；手機照這個比例畫並換算觸控座標 */ aspect?: number }
   | { kind: 'text'; text: string; color?: string; title?: string }
   | { kind: 'figures'; title: string; figures: { parts: VisualPart[]; label: string }[] }
   | { kind: 'scatter'; title: string; sides: { symbol: string; items: (Point & { size: number; rotation: number })[] }[] }
