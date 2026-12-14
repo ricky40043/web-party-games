@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest'
-import { LaundryJudge,OUTER_RADIUS,SPAWN_RADIUS,hitOuterLane,makeChart,point,target,slidePoint,stats,acceptEntries,type Note,type Grade } from './logic'
+import { LaundryJudge,OUTER_RADIUS,SPAWN_RADIUS,computeCalibrationOffset,hitOuterLane,makeChart,measureBeatTapDelta,point,target,slidePoint,stats,acceptEntries,type Note,type Grade } from './logic'
 import { MOVE_LEAD_MS,outerApproachState } from './drum-renderer'
 const n=(kind:Note['kind'],end=1000):Note=>({id:0,kind,t:1000,end,lane:0,turn:3})
 describe('laundry rhythm local judgement',()=>{
@@ -65,5 +65,20 @@ describe('laundry rhythm local judgement',()=>{
  const judged=new Map<number,Grade>();expect(acceptEntries([a],judged,[[0,'perfect']],100)).toEqual([])
  expect(acceptEntries([a],judged,[[0,'perfect'],[0,'great'],[77,'perfect']],1000)).toEqual([[0,'perfect']])
  expect(stats([a],judged).clean).toBe(100)
+ })
+ it('computes 5-tap beat calibration offset with outlier rejection and aligns subsequent taps',()=>{
+ const beatMs=500
+ // 模擬喇叭與觸控整體延遲約 +42ms，其中第 3 下手滑點成 +140ms
+ const rawTaps=[540,1044,1640,2042,2538]
+ const deltas=rawTaps.map(t=>measureBeatTapDelta(t,beatMs)!.deltaMs)
+ expect(deltas).toEqual([40,44,140,42,38])
+ const {offsetMs,spreadMs}=computeCalibrationOffset(deltas)
+ // 去掉最低 38 與最高 140，取 [40, 42, 44] 平均 = +42ms！
+ expect(offsetMs).toBe(42)
+ expect(spreadMs).toBe(4)
+ // 套用 calibratedSong = rawSong - offsetMs 後，玩家在 t=1042ms 點擊 t=1000ms 的音符即為 0ms 完美命中！
+ const note=n('tap'),p=target(note),j=new LaundryJudge([note])
+ j.press(1,p.x,p.y,1042-offsetMs)
+ expect(j.judged.get(0)).toBe('perfect')
  })
 })

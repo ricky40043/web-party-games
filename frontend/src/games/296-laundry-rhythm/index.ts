@@ -2,7 +2,9 @@ import * as THREE from 'three'
 import { LaundryStageArt } from './stage-art'
 import { HERO_HEIGHT, HERO_Z, laundrySlot, laundryCamera } from './stage-layout'
 import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
+import { serverClock } from '@/sdk/clock'
 import {
+ CALIBRATION_TAPS,
  acceptEntries,
  gradeAt,
  makeChart,
@@ -12,6 +14,7 @@ import {
  windowFor,
  type Grade,
  type Kind,
+ type LaundryCalibration,
  type LaundryRound,
 } from './logic'
 import { renderLaundryDrum, type HitBurst, type LanePressFx } from './drum-renderer'
@@ -43,6 +46,12 @@ class LaundryRhythm implements MiniGame {
  private now = 0
  private started = false
  private done = false
+ private calOpen = false
+ private calEndsPerf = 0
+ private calMaxPerf = 0
+ private calState?: LaundryCalibration
+ private calReady = new Set<string>()
+ private calProgress = new Map<string, { taps: number; offsetMs: number | null }>()
 
  constructor(private ctx: GameContext) {}
 
@@ -291,7 +300,186 @@ class LaundryRhythm implements MiniGame {
   this.engine.canvas.dataset.assetStatus = jobs.every(x => x.status === 'fulfilled') ? 'loaded' : 'failed'
  }
 
+ /** 開局前 5 次點擊拍點自動校正階段：主畫面發出真實節拍鼓點，手機點 5 次自動算出個人音畫補償毫秒數 */
+ beforeStart() {
+  const { ctx } = this
+  this.calReady.clear()
+  this.calProgress.clear()
+  for (const p of ctx.players) {
+   // 單機試玩的虛擬替身玩家 (local-2..local-8) 無獨立手機，預設直接就緒
+   if (/^local-(?!1$)/.test(p.id)) {
+    this.calReady.add(p.id)
+    this.calProgress.set(p.id, { taps: CALIBRATION_TAPS, offsetMs: 0 })
+   } else {
+    this.calProgress.set(p.id, { taps: 0, offsetMs: null })
+   }
+  }
+
+  const bpm = Math.max(96, Math.min(144, this.chart.bpm || 120))
+  const scale = ctx.timeScale || 1
+  const beatMs = Math.round((60000 / bpm) * scale)
+  const originServerMs = serverClock.now()
+  const nowPerf = performance.now()
+  this.calOpen = true
+  // 無人操作時 11 秒自動開局（相容 CI 自動化測試）；有人開始點擊時自動延長給予充裕校準與驗收時間
+  this.calEndsPerf = nowPerf + 11000
+  this.calMaxPerf = nowPerf + 28000
+  this.calState = {
+   round: this.chart.round,
+   originServerMs,
+   beatMs,
+   bpm,
+   endsServerMs: originServerMs + 11000,
+  }
+  ctx.sendToPlayers({
+   laundry: this.chart,
+   laundryCalibrate: this.calState,
+   locked: true,
+   prompt: '',
+  })
+
+  let lastSpokenBeat = 0
+  let lastFramePerf = nowPerf
+  let allReadySince = 0
+
+  return new Promise<void>(resolve => {
+   const finish = () => {
+    this.calOpen = false
+    this.calState = undefined
+    resolve()
+   }
+   const tick = (perf: number) => {
+    if (this.closed) {
+     finish()
+     return
+    }
+    const dt = Math.min(0.05, Math.max(0.001, (perf - lastFramePerf) / 1000))
+    lastFramePerf = perf
+
+    const elapsedMs = serverClock.now() - originServerMs
+    const beatFloat = elapsedMs / beatMs
+    const currentBeat = Math.floor(beatFloat)
+    if (currentBeat >= 1 && currentBeat > lastSpokenBeat) {
+     lastSpokenBeat = currentBeat
+     const downbeat = currentBeat % 4 === 1
+     ctx.audio.beep(downbeat ? 987.77 : 659.25, 0.075, 'triangle', downbeat ? 0.17 : 0.13)
+     ctx.audio.beep(downbeat ? 196 : 146.83, 0.085, 'sine', downbeat ? 0.12 : 0.08)
+    }
+
+    const allReady = ctx.players.every(p => this.calReady.has(p.id))
+    if (allReady) {
+     if (!allReadySince) allReadySince = perf
+     if (perf - allReadySince >= 550) {
+      finish()
+      return
+     }
+    } else if (perf >= this.calEndsPerf) {
+     finish()
+     return
+    }
+
+    this.drawCalibrationStage(dt, elapsedMs, beatMs, Math.max(0, (this.calEndsPerf - perf) / 1000))
+    ctx.requestFrame(tick)
+   }
+   ctx.requestFrame(tick)
+  })
+ }
+
+ private drawCalibrationStage(dt: number, elapsedMs: number, beatMs: number, leftSec: number) {
+  const phase = ((elapsedMs % beatMs) + beatMs) % beatMs / beatMs
+  const pulse = elapsedMs >= beatMs ? Math.max(0, 1 - phase / 0.35) : 0
+
+  if (this.drumLight) {
+   this.drumLight.color.setHex(0x72e3ff)
+   this.drumLight.intensity = 10 + 8 * pulse
+  }
+  this.rhythmRings.forEach((ring, i) => {
+   ring.material.opacity = 0.28 + 0.42 * pulse
+   ring.scale.setScalar(1 + 0.04 * pulse * (i + 1))
+  })
+  this.chars.forEach(c => {
+   c.setAnimation('dance', 0.95 + pulse * 0.2)
+   c.update(dt)
+   c.root.visible = c.modelQuality === 'glb'
+   const shadow = this.contactShadows.get(c.player.id)
+   if (shadow) shadow.visible = c.root.visible
+  })
+  this.engine.render()
+  this.engine.canvas.dataset.visibleActors = String([...this.chars.values()].filter(c => c.root.visible).length)
+
+  const { g, width: w, height: h } = this.hud
+  g.clearRect(0, 0, w, h)
+  g.fillStyle = 'rgba(6, 18, 30, 0.56)'
+  g.fillRect(0, 0, w, h)
+
+  draw.roundRect(g, w / 2 - 390, 56, 780, 126, 24, '#071c2ceef', '#67e8f9', 2.5)
+  draw.text(g, '🎯 開局拍點自動校正', w / 2, 98, 40, '#f0fdff')
+  draw.text(
+   g,
+   `跟著節拍在手機點 ${CALIBRATION_TAPS} 下，系統自動對齊音畫延遲（剩餘 ${Math.ceil(leftSec)} 秒）`,
+   w / 2,
+   148,
+   23,
+   '#a5f3fc',
+  )
+
+  // 中央大型視覺節拍對準圓環：內環每拍等速擴張至外圈判定環，重合瞬間即為拍點！
+  const cx = w / 2
+  const cy = h * 0.49
+  const targetR = 132
+  const spawnR = 32
+  const approachR = spawnR + (targetR - spawnR) * phase
+
+  g.save()
+  g.beginPath()
+  g.arc(cx, cy, targetR + 24, 0, Math.PI * 2)
+  g.fillStyle = 'rgba(8, 28, 44, 0.86)'
+  g.fill()
+  g.lineWidth = 3
+  g.strokeStyle = 'rgba(103, 232, 249, 0.45)'
+  g.stroke()
+
+  // 外圈固定目標判定環
+  g.beginPath()
+  g.arc(cx, cy, targetR, 0, Math.PI * 2)
+  g.lineWidth = 6 + pulse * 5
+  g.strokeStyle = pulse > 0.45 ? '#fde047' : '#bae6fd'
+  g.stroke()
+
+  // 等速向外擴張的拍點環
+  g.beginPath()
+  g.arc(cx, cy, approachR, 0, Math.PI * 2)
+  g.lineWidth = 6
+  g.strokeStyle = '#ff5ca8'
+  g.stroke()
+
+  draw.text(g, pulse > 0.45 ? '拍！' : `${this.calState?.bpm ?? 120} BPM`, cx, cy, pulse > 0.45 ? 44 : 30, pulse > 0.45 ? '#fde047' : '#e0f2fe')
+  g.restore()
+
+  // 底部各玩家即時校正進度與補償毫秒數
+  const boxW = (w - 64) / Math.max(1, this.ctx.players.length)
+  this.ctx.players.forEach((p, i) => {
+   const x = 32 + i * boxW
+   const prog = this.calProgress.get(p.id) ?? { taps: 0, offsetMs: null }
+   const ready = this.calReady.has(p.id)
+   draw.roundRect(g, x + 4, h - 148, boxW - 8, 128, 16, '#0b1928f0', ready ? '#4ade80' : p.hex, ready ? 3 : 2)
+   draw.text(g, p.name.slice(0, 8), x + boxW / 2, h - 120, 22, '#ffffff')
+   const dots = Array.from({ length: CALIBRATION_TAPS }, (_, k) => (k < prog.taps ? '●' : '○')).join(' ')
+   draw.text(g, dots, x + boxW / 2, h - 84, 22, ready ? '#86efac' : '#fde047')
+   const statusText = ready
+    ? prog.offsetMs !== null
+     ? `✓ 自動補償 ${prog.offsetMs > 0 ? '+' : ''}${prog.offsetMs} ms`
+     : '✓ 準備完成'
+    : prog.taps >= CALIBRATION_TAPS && prog.offsetMs !== null
+     ? `試點驗收中 (${prog.offsetMs > 0 ? '+' : ''}${prog.offsetMs}ms)`
+     : `請點 ${CALIBRATION_TAPS - prog.taps} 下對拍`
+   draw.text(g, statusText, x + boxW / 2, h - 46, 18, ready ? '#86efac' : '#bae6fd')
+  })
+ }
+
  start() {
+  this.calOpen = false
+  this.calState = undefined
   this.started = true
   if (!this.ctx.music) {
    // 備援合成鼓組與輕快旋律（4/4 拍重低音大鼓 + 清脆音符提示音）
@@ -312,7 +500,7 @@ class LaundryRhythm implements MiniGame {
    }))
    this.ctx.audio.setRhythmTrack?.([...backing, ...melody])
   }
-  this.ctx.sendToPlayers({ laundry: this.chart, locked: false, prompt: '' })
+  this.ctx.sendToPlayers({ laundry: this.chart, laundryCalibrate: null, locked: false, prompt: '' })
   this.chars.forEach(c => c.setAnimation('dance', 1))
  }
 
@@ -359,6 +547,35 @@ class LaundryRhythm implements MiniGame {
  }
 
  onPlayerInput(input: PlayerInput) {
+  if (this.calOpen) {
+   if (!this.ctx.players.some(p => p.id === input.playerId)) return
+   if (input.inputType === 'laundry-cal-progress') {
+    const taps = Math.max(0, Math.min(CALIBRATION_TAPS, Number(input.inputData?.taps) || 0))
+    const rawOff = Number(input.inputData?.offsetMs)
+    const offsetMs = Number.isFinite(rawOff) ? Math.max(-240, Math.min(240, Math.round(rawOff))) : null
+    this.calProgress.set(input.playerId, { taps, offsetMs })
+    // 玩家正在主動點擊校正或試點驗收時，自動延長等待時間，絕不中途切斷！
+    this.calEndsPerf = Math.min(this.calMaxPerf, Math.max(this.calEndsPerf, performance.now() + 10000))
+    if (this.calState) {
+     this.calState = {
+      ...this.calState,
+      endsServerMs: serverClock.now() + Math.round(this.calEndsPerf - performance.now()),
+     }
+     this.ctx.sendToPlayers({ laundryCalibrate: this.calState })
+    }
+    return
+   }
+   if (input.inputType === 'laundry-cal-done') {
+    const rawOff = Number(input.inputData?.offsetMs)
+    const offsetMs = Number.isFinite(rawOff) ? Math.max(-240, Math.min(240, Math.round(rawOff))) : 0
+    const prev = this.calProgress.get(input.playerId)
+    this.calProgress.set(input.playerId, { taps: prev?.taps || CALIBRATION_TAPS, offsetMs })
+    this.calReady.add(input.playerId)
+    return
+   }
+   return
+  }
+
   if (this.done) return
   const judged = this.scores.get(input.playerId)
   if (!judged) return

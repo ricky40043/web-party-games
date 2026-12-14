@@ -51,6 +51,20 @@ export interface DrumRenderState {
  hostOverlay?: boolean
 }
 
+export interface CalibrationDrumState {
+ /** 當前拍內進度 0..1（1 / 0 為正中拍點重合瞬間） */
+ beatPhase: number
+ bpm: number
+ mode: 'measure' | 'verify' | 'ready'
+ measureCount: number
+ verifyCount: number
+ targetTaps: number
+ offsetMs: number
+ lastTapDeltaMs: number | null
+ lastTapAtPerf: number
+ nowPerfMs: number
+}
+
 const NOTE_COLORS: Record<Kind, string> = {
  tap: '#ff5ca8',
  hold: '#fbbf24',
@@ -757,6 +771,170 @@ export function renderLaundryDrum(ctx: CanvasRenderingContext2D, width: number, 
   ctx.fillStyle = state.combo >= 15 ? '#fde047' : '#e0f2fe'
   ctx.fillText(String(state.combo), 0, 2.2)
   ctx.restore()
+ }
+
+ ctx.restore()
+}
+
+/**
+ * 繪製開局前「點 5 次自動拍點校正 ＋ 再點 5 次對準驗收」互動滾筒畫面
+ */
+export function renderCalibrationDrum(
+ ctx: CanvasRenderingContext2D,
+ width: number,
+ height: number,
+ state: CalibrationDrumState,
+) {
+ const size = Math.min(width, height)
+ const ox = (width - size) / 2
+ const oy = (height - size) / 2
+ const u = size / 100
+
+ ctx.save()
+ ctx.translate(ox, oy)
+ ctx.scale(u, u)
+
+ const { beatPhase, mode, measureCount, verifyCount, targetTaps, offsetMs, lastTapDeltaMs, lastTapAtPerf, nowPerfMs } = state
+ const nearBeat = beatPhase < 0.14 || beatPhase > 0.88
+ const pulse = beatPhase < 0.28 ? 1 - beatPhase / 0.28 : 0
+ const tapAge = (nowPerfMs - lastTapAtPerf) / 380
+ const hasTapFx = lastTapAtPerf > 0 && tapAge >= 0 && tapAge < 1
+
+ // 底盤
+ const bg = ctx.createRadialGradient(50, 48, 4, 50, 50, 49)
+ bg.addColorStop(0, mode === 'measure' ? '#1a4a63' : '#144943')
+ bg.addColorStop(0.7, '#0c2238')
+ bg.addColorStop(1, '#06101e')
+ ctx.fillStyle = bg
+ ctx.beginPath()
+ ctx.arc(50, 50, 48.5, 0, Math.PI * 2)
+ ctx.fill()
+
+ // 外框金屬環
+ ctx.strokeStyle = mode === 'measure' ? '#7dd3fc' : '#6ee7b7'
+ ctx.lineWidth = 2.2
+ ctx.beginPath()
+ ctx.arc(50, 50, 48.2, 0, Math.PI * 2)
+ ctx.stroke()
+
+ // 外圈固定目標判定環 (r = 38)：當擴張環抵達此圈時點擊！
+ const targetR = 38
+ ctx.beginPath()
+ ctx.arc(50, 50, targetR, 0, Math.PI * 2)
+ ctx.lineWidth = nearBeat ? 2.4 : 1.4
+ ctx.strokeStyle = nearBeat ? '#fde047' : 'rgba(186, 230, 253, 0.72)'
+ ctx.stroke()
+
+ // 8 個外圈方位參考點（同步閃動）
+ for (let lane = 0; lane < 8; lane++) {
+  const p = point(lane, targetR)
+  ctx.beginPath()
+  ctx.arc(p.x, p.y, 2.3 + pulse * 0.6, 0, Math.PI * 2)
+  ctx.fillStyle = nearBeat ? '#fde047' : '#0f2d44'
+  ctx.fill()
+  ctx.lineWidth = 0.8
+  ctx.strokeStyle = nearBeat ? '#ffffff' : '#7dd3fc'
+  ctx.stroke()
+ }
+
+ // 中心生成環 (r = 10)
+ const spawnR = 10
+ ctx.beginPath()
+ ctx.arc(50, 50, spawnR, 0, Math.PI * 2)
+ ctx.strokeStyle = 'rgba(186, 230, 253, 0.28)'
+ ctx.lineWidth = 0.6
+ ctx.stroke()
+
+ // 等速向外擴張的對拍圓環：從 spawnR 等速走到 targetR，在 beatPhase === 0/1 時與外圈 1:1 完美重合！
+ const approachR = spawnR + (targetR - spawnR) * beatPhase
+ ctx.save()
+ ctx.beginPath()
+ ctx.arc(50, 50, approachR, 0, Math.PI * 2)
+ ctx.strokeStyle = mode === 'measure' ? '#ff5ca8' : '#4ade80'
+ ctx.lineWidth = 2.2
+ ctx.stroke()
+ ctx.beginPath()
+ ctx.arc(50, 50, approachR, 0, Math.PI * 2)
+ ctx.strokeStyle = '#ffffff'
+ ctx.lineWidth = 0.7
+ ctx.stroke()
+ ctx.restore()
+
+ // 點擊瞬間的擴散波紋回饋
+ if (hasTapFx) {
+  ctx.save()
+  ctx.globalAlpha = 1 - tapAge
+  ctx.beginPath()
+  ctx.arc(50, 50, targetR + tapAge * 7, 0, Math.PI * 2)
+  ctx.strokeStyle = mode === 'measure' ? '#fde047' : Math.abs(lastTapDeltaMs ?? 0) <= 50 ? '#4ade80' : '#fbbf24'
+  ctx.lineWidth = 2.6 * (1 - tapAge)
+  ctx.stroke()
+  ctx.restore()
+ }
+
+ // 中央文字與 5 顆進度圓點
+ ctx.textAlign = 'center'
+ ctx.textBaseline = 'middle'
+
+ if (mode === 'ready') {
+  ctx.fillStyle = '#86efac'
+  ctx.font = '900 5.5px system-ui, sans-serif'
+  ctx.fillText('✓ 校正完成', 50, 44)
+  ctx.fillStyle = '#e0f2fe'
+  ctx.font = '800 3.8px system-ui, sans-serif'
+  ctx.fillText(`自動補償 ${offsetMs > 0 ? '+' : ''}${offsetMs} ms`, 50, 52)
+  ctx.fillStyle = '#93c5fd'
+  ctx.font = '700 3.0px system-ui, sans-serif'
+  ctx.fillText('等待其他玩家開局…', 50, 59)
+ } else {
+  const isVerify = mode === 'verify'
+  ctx.fillStyle = isVerify ? '#86efac' : '#fde047'
+  ctx.font = '900 4.0px system-ui, sans-serif'
+  ctx.fillText(isVerify ? '第 2 步：試點驗收拍點' : '第 1 步：跟著拍點點 5 下', 50, 34)
+
+  ctx.fillStyle = '#e0f2fe'
+  ctx.font = '700 2.9px system-ui, sans-serif'
+  ctx.fillText(
+   isVerify
+    ? `已自動套用 ${offsetMs > 0 ? '+' : ''}${offsetMs} ms・再點 ${targetTaps} 下確認準度`
+    : '圓環擴張碰到外圈（聽到鼓聲）時點畫面',
+   50,
+   40,
+  )
+
+  // 5 顆進度燈
+  const count = isVerify ? verifyCount : measureCount
+  for (let i = 0; i < targetTaps; i++) {
+   const dx = 50 + (i - (targetTaps - 1) / 2) * 6.2
+   const filled = i < count
+   ctx.beginPath()
+   ctx.arc(dx, 48.5, 2.15, 0, Math.PI * 2)
+   ctx.fillStyle = filled ? (isVerify ? '#4ade80' : '#fde047') : 'rgba(15, 38, 58, 0.9)'
+   ctx.fill()
+   ctx.lineWidth = 0.75
+   ctx.strokeStyle = filled ? '#ffffff' : '#64748b'
+   ctx.stroke()
+  }
+
+  // 即時單拍誤差回饋
+  if (lastTapDeltaMs !== null) {
+   const absD = Math.abs(lastTapDeltaMs)
+   const signText = `${lastTapDeltaMs > 0 ? '+' : ''}${lastTapDeltaMs} ms`
+   if (isVerify) {
+    const tag = absD <= 45 ? 'PERFECT 超準！' : absD <= 85 ? 'PERFECT 準確！' : absD <= 135 ? 'GREAT' : '偏離拍點，可重校'
+    ctx.fillStyle = absD <= 85 ? '#fde047' : absD <= 135 ? '#86efac' : '#fca5a5'
+    ctx.font = '900 4.1px system-ui, sans-serif'
+    ctx.fillText(`${tag} (${signText})`, 50, 57.5)
+   } else {
+    ctx.fillStyle = '#bae6fd'
+    ctx.font = '800 3.7px system-ui, sans-serif'
+    ctx.fillText(`第 ${measureCount} 拍偵測偏移：${signText}`, 50, 57.5)
+   }
+  } else {
+   ctx.fillStyle = 'rgba(186, 230, 253, 0.75)'
+   ctx.font = '800 3.4px system-ui, sans-serif'
+   ctx.fillText('👆 點擊圓筒任意處對拍', 50, 57.5)
+  }
  }
 
  ctx.restore()

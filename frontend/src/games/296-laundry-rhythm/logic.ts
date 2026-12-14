@@ -3,6 +3,14 @@ export type Grade = 'perfect'|'great'|'good'|'miss'
 export type TimingBias = 'fast'|'late'|'exact'
 export interface Note { id:number; t:number; kind:Kind; lane:number; end:number; turn:number }
 export interface LaundryRound { round:string; notes:Note[]; title:string; bpm:number; duration:number }
+export interface LaundryCalibration {
+ round: string
+ originServerMs: number
+ beatMs: number
+ bpm: number
+ endsServerMs: number
+}
+export const CALIBRATION_TAPS = 5
 export type Entry = [number,Grade]
 export interface JudgeDetail { id:number; grade:Grade; bias:TimingBias; deltaMs:number; note:Note }
 
@@ -69,6 +77,42 @@ export function gradeAt(n:Note, delta:number):Grade {
 export function biasAt(delta:number):TimingBias {
  if (Math.abs(delta) <= 32) return 'exact'
  return delta < 0 ? 'fast' : 'late'
+}
+
+/**
+ * 計算單次點擊相對於節拍器網格的簽名時間偏差（毫秒）：
+ * - 正值 (+ms)：玩家點擊時間晚於理論拍點（例如電視/喇叭有輸出延遲）
+ * - 負值 (-ms)：玩家點擊時間早於理論拍點
+ * 套用後曲目時間為 `calibratedSongMs = rawSongMs - offsetMs`，即可自動將拍點與影像對齊玩家手感！
+ */
+export function measureBeatTapDelta(tapElapsedMs:number, beatMs:number):{ beatIndex:number; deltaMs:number } | null {
+ if (!Number.isFinite(tapElapsedMs) || !Number.isFinite(beatMs) || beatMs <= 100) return null
+ const beatIndex = Math.round(tapElapsedMs / beatMs)
+ if (beatIndex < 1) return null
+ const deltaMs = Math.round(tapElapsedMs - beatIndex * beatMs)
+ return { beatIndex, deltaMs }
+}
+
+/**
+ * 由 5 次對拍點擊誤差自動算出最佳補償毫秒數（去掉最高與最低極端值後取中間 3 次截尾平均，抗手滑干擾）
+ */
+export function computeCalibrationOffset(deltas:readonly number[]):{ offsetMs:number; spreadMs:number } {
+ const valid = deltas.filter(d => Number.isFinite(d)).map(d => Math.max(-240, Math.min(240, Math.round(d))))
+ if (!valid.length) return { offsetMs: 0, spreadMs: 0 }
+ const sorted = [...valid].sort((a, b) => a - b)
+ if (sorted.length >= 5) {
+  const core = sorted.slice(1, sorted.length - 1)
+  const avg = Math.round(core.reduce((sum, v) => sum + v, 0) / core.length)
+  return {
+   offsetMs: Math.max(-220, Math.min(220, avg)),
+   spreadMs: core[core.length - 1] - core[0],
+  }
+ }
+ const mid = sorted[Math.floor(sorted.length / 2)]
+ return {
+  offsetMs: Math.max(-220, Math.min(220, mid)),
+  spreadMs: sorted[sorted.length - 1] - sorted[0],
+ }
 }
 
 /** 左右鏡像對稱軌道（雙手最好按的 maimai 經典對稱雙押：0↔7, 1↔6, 2↔5, 3↔4） */
