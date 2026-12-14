@@ -31,7 +31,7 @@ describe('built-in rhythm scores',()=>{
  })
 
  it.each([['018-beat-drummer','B02'],['019-kitchen-rhythm','A01'],['033-dance-copy','B04'],
-  ['035-hotdog-catch','A03'],['036-sandwich-stack','D02'],['250-tablecloth-pull','D03'],
+  ['036-sandwich-stack','D02'],['250-tablecloth-pull','D03'],
   ['251-marching-baton','C02'],['265-fruit-skewer-beat','B03'],['296-laundry-rhythm','A04'], ['297-star-voyage','D04']])
  ('loads a beat-grid score for %s without fetching an MP3',async(game,id)=>{
   const {fetch}=prepare()

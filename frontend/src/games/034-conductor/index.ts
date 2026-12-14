@@ -9,7 +9,7 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { COMBO_BONUS_AT, ConductorLogic, PERFECT_MS, type Grade } from './logic'
-import { buildConductorSchedule, CONDUCTOR_BPM, CONDUCTOR_COLOR, CONDUCTOR_TITLE, type ConductorBeat } from './music'
+import { buildConductorSchedule, type ConductorBeat, type ConductorPiece } from './music'
 import { buildConcertHall, type ConcertHallRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -37,6 +37,7 @@ class Conductor implements MiniGame {
   private originMs = 0
   private feedbackSeq = 0
 
+  private piece!: ConductorPiece
   private timeline: ConductorBeat[] = []
 
   // 演出狀態
@@ -52,9 +53,49 @@ class Conductor implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    const schedule = buildConductorSchedule(this.ctx.duration)
-    this.timeline = schedule.timeline
-    this.logic = new ConductorLogic(ids, this.ctx.duration, schedule.beats, this.ctx.options?.comboAt)
+    const schedule = buildConductorSchedule(this.ctx.duration, this.ctx.roundId, this.ctx.options?.musicTrack)
+    this.piece = schedule.piece
+    // 若選用新歌 MP3（ctx.music.track.file 非空），改以該 MP3 的實測拍點建立有強拍與快拍變化的指揮時間軸！
+    if (this.ctx.music?.track.file) {
+      const mp3 = this.ctx.music.track
+      const rawBeats = this.ctx.music.beats.filter(t => t >= 1 && t <= this.ctx.duration - 0.35)
+      const tl: ConductorBeat[] = []
+      const bpm = Math.round(mp3.bpm)
+      for (let i = 0; i < rawBeats.length; i++) {
+        const bar = Math.floor(i / 4)
+        const beatInBar = i % 4
+        // 交替加入留白呼吸拍與雙連快拍，讓 MP3 指揮也有豐富拍點變化
+        if (bar % 4 === 3 && beatInBar === 3) continue
+        tl.push({
+          t: rawBeats[i],
+          strong: beatInBar === 0,
+          beatInBar,
+          beatsPerBar: 4,
+          style: beatInBar === 0 ? 'strong' : beatInBar === 2 && bar % 2 === 1 ? 'accent' : 'normal',
+          bpm,
+          label: String(beatInBar + 1),
+          section: '實曲指揮',
+        })
+        if (bar >= 1 && bar % 2 === 1 && beatInBar === 2 && rawBeats[i + 1] !== undefined) {
+          tl.push({
+            t: Math.round(((rawBeats[i] + rawBeats[i + 1]) / 2) * 1000) / 1000,
+            strong: false,
+            beatInBar: 2,
+            beatsPerBar: 4,
+            style: 'sub',
+            bpm,
+            label: '⚡',
+            section: '雙連快揮',
+          })
+        }
+      }
+      this.piece = { ...this.piece, title: mp3.id, subtitle: '4/4 實曲指揮', beatsPerBar: 4 }
+      this.timeline = tl
+      this.logic = new ConductorLogic(ids, this.ctx.duration, tl.map(b => b.t), this.ctx.options?.comboAt)
+    } else {
+      this.timeline = schedule.timeline
+      this.logic = new ConductorLogic(ids, this.ctx.duration, schedule.beats, this.ctx.options?.comboAt)
+    }
 
     // 1. 建立 Three.js 金色音樂廳 3D 引擎
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -109,25 +150,42 @@ class Conductor implements MiniGame {
     this.ctx.requestFrame(preTick)
   }
 
+  private beatColor(beat: ConductorBeat) {
+    if (beat.style === 'strong') return '#f59e0b'
+    if (beat.style === 'sub') return '#e879f9'
+    if (beat.style === 'accent') return '#fb7185'
+    return '#38bdf8'
+  }
+
+  private currentMeta() {
+    const idx = Math.max(0, Math.min(this.timeline.length - 1, this.lastBeatIdx >= 0 ? this.lastBeatIdx : 0))
+    const cur = this.timeline[idx]
+    return {
+      bpm: cur?.bpm ?? this.piece.tempos[0].startBpm,
+      section: cur?.section ?? this.piece.subtitle,
+    }
+  }
+
   start() {
     this.started = true
     this.originMs = this.ctx.now()
     if (!this.ctx.music) this.ctx.audio.setRhythmTrack?.(this.timeline.map(beat => ({
-      t: beat.t * 1000, freq: beat.strong ? 660 : 880, dur: .075, type: 'triangle', vol: .14,
+      t: beat.t * 1000, freq: beat.style === 'strong' ? 660 : beat.style === 'sub' ? 1174 : 880, dur: .075, type: 'triangle', vol: .14,
     })))
+    const meterName = this.piece.beatsPerBar === 3 ? '三拍圓舞' : this.piece.beatsPerBar === 2 ? '二拍進行' : '四拍節奏'
     this.ctx.sendToPlayers({
-      prompt: `${CONDUCTOR_TITLE}・跟著四拍揮動`,
+      prompt: `${this.piece.title}・${meterName}（⚡ 為快揮）`,
       locked: false,
       score: '0 分',
       phoneVisual: {
         kind: 'rhythm',
-        title: '音符到線時揮動或點擊',
+        title: `${this.piece.title}・音符到線時揮動或點擊`,
         originMs: this.originMs,
         lanes: 1,
-        laneLabels: [{ label: '♪', color: '#fcd34d' }],
+        laneLabels: [{ label: '♪', color: this.piece.color }],
         hitWindowMs: PERFECT_MS,
         notes: this.timeline.map(beat => ({
-          t: beat.t * 1000, lane: 0, label: String(beat.beatInBar + 1), color: CONDUCTOR_COLOR,
+          t: beat.t * 1000, lane: 0, label: beat.label, color: this.beatColor(beat),
         })),
       },
     })
@@ -333,11 +391,14 @@ class Conductor implements MiniGame {
       g.stroke()
     }
 
-    // 頂部狀態條：4 拍強弱指示燈 + BPM + 樂團和諧度
+    // 頂部狀態條：動態拍號指示燈（2/3/4 拍）+ 即時 BPM + 樂段曲名 + 樂團和諧度
+    const metaNow = this.currentMeta()
+    const bpb = this.piece.beatsPerBar
     draw.roundRect(g, 36, 22, 420, 68, 22, 'rgba(15, 23, 42, 0.68)', 'rgba(250, 204, 21, 0.55)', 3)
     const curBeatMod = this.timeline[this.lastBeatIdx]?.beatInBar ?? -1
-    for (let b = 0; b < 4; b++) {
-      const bx = 82 + b * 54
+    const stepX = bpb === 2 ? 78 : bpb === 3 ? 64 : 52
+    for (let b = 0; b < bpb; b++) {
+      const bx = 80 + b * stepX
       const by = 56
       const active = b === curBeatMod
       const isStrong = b === 0
@@ -352,10 +413,10 @@ class Conductor implements MiniGame {
       }
       draw.text(g, `${b + 1}`, bx, by + 1, 18, active ? '#1e1136' : 'rgba(255,255,255,0.65)')
     }
-    draw.text(g, `♩ = ${CONDUCTOR_BPM}`, 360, 56, 30, CONDUCTOR_COLOR)
-    draw.roundRect(g, W / 2 - 195, 20, 390, 72, 24, 'rgba(15, 23, 42, 0.72)', CONDUCTOR_COLOR, 3)
-    draw.text(g, CONDUCTOR_TITLE, W / 2, 46, 24, CONDUCTOR_COLOR)
-    draw.text(g, '鋼琴改編 · 四四拍', W / 2, 74, 17, '#fff8ea')
+    draw.text(g, `♩ = ${metaNow.bpm}`, 368, 56, 30, this.piece.color)
+    draw.roundRect(g, W / 2 - 205, 20, 410, 72, 24, 'rgba(15, 23, 42, 0.72)', this.piece.color, 3)
+    draw.text(g, this.piece.title, W / 2, 45, 23, this.piece.color)
+    draw.text(g, `${bpb}/4 拍 · ${metaNow.section}`, W / 2, 74, 17, '#fff8ea')
 
     // 右上樂團和諧度條
     draw.roundRect(g, W - 456, 22, 420, 68, 22, 'rgba(15, 23, 42, 0.68)', 'rgba(250, 204, 21, 0.55)', 3)
@@ -456,31 +517,43 @@ class Conductor implements MiniGame {
       if (nx < trackX + 24 || nx > trackRight - 20) continue
       const meta = this.timeline[i]
       const strong = meta ? meta.strong : i % 4 === 0
-      const beatNum = (meta?.beatInBar ?? i % 4) + 1
+      const isSub = meta?.style === 'sub'
+      const beatLabel = meta?.label ?? String((meta?.beatInBar ?? i % 4) + 1)
       const isNear = Math.abs(until) <= 0.12
-      const r = strong ? 32 : 25
+      const r = strong ? 32 : isSub ? 22 : 26
+      const noteColor = meta ? this.beatColor(meta) : strong ? '#f59e0b' : '#38bdf8'
 
       g.save()
       if (until < 0) g.globalAlpha = Math.max(0.15, 1 + until / 0.22)
 
-      // 垂直細拍線，強化節拍間距與加速感
-      g.strokeStyle = strong ? 'rgba(255, 212, 59, 0.45)' : 'rgba(255, 255, 255, 0.16)'
-      g.lineWidth = strong ? 3 : 1.5
+      // 垂直細拍線，強化節拍間距、休止與加速感
+      g.strokeStyle = strong ? 'rgba(255, 212, 59, 0.5)' : isSub ? 'rgba(232, 121, 249, 0.45)' : 'rgba(255, 255, 255, 0.16)'
+      g.lineWidth = strong ? 3 : isSub ? 2 : 1.5
       g.beginPath()
       g.moveTo(nx, cy - 68)
       g.lineTo(nx, cy + 68)
       g.stroke()
 
-      // 音符本體
-      g.beginPath()
-      g.arc(nx, cy, isNear ? r + 4 : r, 0, Math.PI * 2)
-      g.fillStyle = strong ? '#f59e0b' : '#38bdf8'
+      // 音符本體（快拍 ⚡ 繪製亮粉紫發光菱形，強拍為金色大圓，重音為珊瑚粉圓）
+      if (isSub) {
+        const d = isNear ? r + 5 : r + 2
+        g.beginPath()
+        g.moveTo(nx, cy - d)
+        g.lineTo(nx + d, cy)
+        g.lineTo(nx, cy + d)
+        g.lineTo(nx - d, cy)
+        g.closePath()
+      } else {
+        g.beginPath()
+        g.arc(nx, cy, isNear ? r + 4 : r, 0, Math.PI * 2)
+      }
+      g.fillStyle = noteColor
       g.fill()
       g.lineWidth = isNear ? 5 : 3.5
       g.strokeStyle = isNear ? '#fef08a' : '#ffffff'
       g.stroke()
 
-      draw.text(g, `${beatNum}`, nx, cy + 1, strong ? 28 : 22, '#ffffff')
+      draw.text(g, beatLabel, nx, cy + 1, strong ? 28 : isSub ? 20 : 22, '#ffffff')
       g.restore()
     }
 
@@ -549,8 +622,9 @@ class Conductor implements MiniGame {
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
     // 左上與右上補充資訊膠囊（嚴格置於 y >= 86，避免重疊主持人工具列）
-    draw.roundRect(g, 36, 92, 340, 56, 28, 'rgba(15, 23, 42, 0.82)', CONDUCTOR_COLOR, 3)
-    draw.text(g, `${CONDUCTOR_TITLE} · ♩=${CONDUCTOR_BPM}`, 206, 121, 24, CONDUCTOR_COLOR)
+    const hudMeta = this.currentMeta()
+    draw.roundRect(g, 36, 92, 410, 56, 28, 'rgba(15, 23, 42, 0.82)', this.piece.color, 3)
+    draw.text(g, `${this.piece.title} · ♩=${hudMeta.bpm}`, 241, 121, 22, this.piece.color)
 
     const pct = Math.round(this.harmony * 100)
     const harmColor = this.harmony >= 0.75 ? '#facc15' : this.harmony >= 0.45 ? '#69db7c' : '#ff8787'

@@ -25,12 +25,17 @@ describe('026 跳繩大賽', () => {
     expect(beats[beats.length - 1] + WINDOW + GRACE).toBeLessThanOrEqual(60)
   })
 
-  it('在 ±180ms 內起跳安全，視窗邊界也算', () => {
+  it('在 ±WINDOW 內起跳當下即刻記分，視窗邊界也算且不重複計分', () => {
     const g = new JumpRopeLogic(['a', 'b', 'c'], 60)
     const b = g.beats[0]
-    g.press('a', b - WINDOW, b)
-    g.press('b', b + WINDOW, b + WINDOW)
-    g.press('c', b, b)
+    const ra = g.pressDetailed('a', b - WINDOW, b)
+    const rb = g.pressDetailed('b', b + WINDOW, b + WINDOW)
+    const rc = g.pressDetailed('c', b, b)
+    expect(ra.clearedBeat).toBe(0)
+    expect(rb.clearedBeat).toBe(0)
+    expect(rc.clearedBeat).toBe(0)
+    // 不必等 update(GRACE) 就已經立刻得分！
+    expect(g.scores()).toEqual({ a: 1, b: 1, c: 1 })
     expect(g.update(b + WINDOW + GRACE)).toEqual([])
     expect(g.scores()).toEqual({ a: 1, b: 1, c: 1 })
   })
@@ -51,8 +56,8 @@ describe('026 跳繩大賽', () => {
     const g = new JumpRopeLogic(['a', 'b', 'c'], 60)
     const b = g.beats[0]
     g.press('c', b, b)
-    expect(g.press('a', b - 0.3, b - 0.3)).toBe(true)
-    expect(g.press('a', b - 0.1, b - 0.1)).toBe(false) // 還在空中（0.36 秒）
+    expect(g.press('a', b - 0.35, b - 0.35)).toBe(true)
+    expect(g.press('a', b - 0.1, b - 0.1)).toBe(false) // 還在空中（0.44 秒）
     expect(g.isAirborne('a', b - 0.1)).toBe(true)
     g.press('b', b, b)
     g.update(b + WINDOW + GRACE)
@@ -65,29 +70,36 @@ describe('026 跳繩大賽', () => {
     const g = new JumpRopeLogic(['a', 'b'], 60)
     const b = g.beats[0]
     g.update(b + WINDOW) // 還沒到結算時間
-    expect(g.press('a', b + 0.05, b + WINDOW + 0.2)).toBe(true) // 晚 330ms 收到
+    expect(g.press('a', b + 0.05, b + WINDOW + 0.12)).toBe(true) // 晚到但仍在結算前
     g.press('b', b, b)
     expect(g.update(b + WINDOW + GRACE)).toEqual([])
     expect(g.scores().a).toBe(1)
   })
 
-  it('只剩一人就結束，最後留下的人分數最高', () => {
+  it('其他人淘汰後存活者繼續跳下去，直到全員淘汰或時間到才結束', () => {
     const g = new JumpRopeLogic(['a', 'b', 'c'], 60)
     jumpBeats(g, ['a', 'b', 'c'], 2)
-    // 第 3 拍 c 沒跳
+    // 第 3 拍 c 沒跳 → c 個別淘汰，a、b 繼續跳
     const b2 = g.beats[2]
     g.press('a', b2, b2)
     g.press('b', b2, b2)
     expect(g.update(b2 + WINDOW + GRACE)).toEqual(['c'])
     expect(g.isOver(b2 + 1)).toBe(false)
+    // 第 4 拍 b 沒跳 → 只剩 a 一人存活，遊戲不中斷，a 可繼續刷高分！
     const b3 = g.beats[3]
     g.press('a', b3, b3)
     expect(g.update(b3 + WINDOW + GRACE)).toEqual(['b'])
-    expect(g.isOver(b3 + 1)).toBe(true)
-    const s = g.scores()
-    expect(s).toEqual({ a: 4, b: 3, c: 2 })
-    expect(g.details().a).toContain('撐到最後')
-    expect(g.details().c).toContain('絆倒')
+    expect(g.isOver(b3 + 1)).toBe(false)
+    // 第 5 拍 a 繼續跳過！
+    const b4 = g.beats[4]
+    expect(g.press('a', b4, b4)).toBe(true)
+    expect(g.update(b4 + WINDOW + GRACE)).toEqual([])
+    expect(g.scores()).toEqual({ a: 5, b: 3, c: 2 })
+    // 第 6 拍 a 沒跳 → 全員淘汰才結束
+    const b5 = g.beats[5]
+    expect(g.update(b5 + WINDOW + GRACE)).toEqual(['a'])
+    expect(g.isOver(b5 + 1)).toBe(true)
+    expect(g.details().c).toContain('淘汰')
     // 結束後不再結算、不能再跳
     expect(g.update(59)).toEqual([])
     expect(g.press('a', 59, 59)).toBe(false)

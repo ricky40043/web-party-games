@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk/random'
+import { buildHotdogBeats, chooseHotdogTrack, HOTDOG_TRACKS } from './music'
 import {
   BEAT_MS,
   gainFor,
@@ -37,6 +38,29 @@ describe('035 熱狗接接樂：譜面', () => {
     expect(a.map((n) => n.t)).not.toEqual(b.map((n) => n.t))
     const anySync = ['a', 'b', 'c', 'd', 'e'].some((s) => generateChart(seededRandom(s), 40).some((n) => n.sync))
     expect(anySync).toBe(true)
+  })
+
+  it('提供 5 首不同風格熱狗主題曲，且每首都有變速與切分快接變化', () => {
+    expect(HOTDOG_TRACKS.length).toBeGreaterThanOrEqual(5)
+    const titles = new Set<string>()
+    for (let slot = 1; slot <= HOTDOG_TRACKS.length; slot++) {
+      const track = chooseHotdogTrack('r-hotdog', slot)
+      titles.add(track.title)
+      const beats = buildHotdogBeats(track, 40)
+      expect(beats.length).toBeGreaterThan(50)
+      // 確認曲目隨時間漸快（後半拍距小於前半拍距）
+      expect(beats[beats.length - 1] - beats[beats.length - 2]).toBeLessThan(beats[1] - beats[0])
+      const notes = generateChart(seededRandom('r-hotdog'), 40, (b) => {
+        const i = Math.floor(b)
+        const a = beats[i] ?? beats[beats.length - 1]
+        const c = beats[i + 1] ?? a + 0.5
+        return (a + (c - a) * (b - i)) * 1000
+      }, track.patterns)
+      expect(notes.some((n) => n.sync)).toBe(true)
+      const gaps = new Set(notes.slice(1).map((n, i) => Math.round((n.t - notes[i].t) / 40)))
+      expect(gaps.size).toBeGreaterThanOrEqual(4)
+    }
+    expect(titles.size).toBe(HOTDOG_TRACKS.length)
   })
 })
 

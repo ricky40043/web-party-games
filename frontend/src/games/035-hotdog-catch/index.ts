@@ -9,6 +9,7 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { BEAT_MS, BPM, generateChart, HotdogLogic, type HitEvent, type Judge, type Note, type Topping } from './logic'
+import { chooseHotdogTrack, type HotdogTrack } from './music'
 import { drawRhythmRail } from '@/sdk/rhythm-stage'
 import type { PhoneRhythmNote } from '@/sdk/phone-visual'
 import {
@@ -55,6 +56,7 @@ interface DropAnim {
 
 class HotdogCatch implements MiniGame {
   private logic!: HotdogLogic
+  private track!: HotdogTrack
   private notes!: Note[]
   private phoneNotes: PhoneRhythmNote[] = []
   private engine!: three.PartyThreeEngine
@@ -90,8 +92,19 @@ class HotdogCatch implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.notes = generateChart(this.ctx.random, this.ctx.duration, this.ctx.music ? b=>this.ctx.music!.beatAt(b)*1000 : undefined)
-    this.phoneNotes = this.notes.map(n => ({ t: n.t, lane: 0, label: '♪', color: '#fba656' }))
+    this.track = chooseHotdogTrack(this.ctx.roundId, this.ctx.options?.musicTrack)
+    this.notes = generateChart(
+      this.ctx.random,
+      this.ctx.duration,
+      this.ctx.music ? b => this.ctx.music!.beatAt(b) * 1000 : undefined,
+      this.track.patterns,
+    )
+    this.phoneNotes = this.notes.map(n => ({
+      t: n.t,
+      lane: 0,
+      label: n.sync ? '⚡' : '♪',
+      color: n.sync ? '#e879f9' : this.track.color,
+    }))
     this.logic = new HotdogLogic(
       this.ctx.players.map((p) => p.id),
       this.notes,
@@ -171,9 +184,9 @@ class HotdogCatch implements MiniGame {
     if (!this.ctx.music) this.ctx.audio.setRhythmTrack?.(this.buildRhythmTrack())
     this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
     this.started = true
-    this.ctx.sendToPlayers({ prompt: '配料到線時按「接住」', locked: false, score: '0 分', phoneVisual: {
-      kind: 'rhythm', title: '熱狗攤拍譜', originMs: this.startMs, lanes: 1,
-      laneLabels: [{ label: '接住', color: '#fba656' }], notes: this.phoneNotes,
+    this.ctx.sendToPlayers({ prompt: `🌭 ${this.track.title}・到線按「接住」（⚡ 為快接）`, locked: false, score: '0 分', phoneVisual: {
+      kind: 'rhythm', title: `${this.track.title} · 熱狗拍譜`, originMs: this.startMs, lanes: 1,
+      laneLabels: [{ label: '接住', color: this.track.color }], notes: this.phoneNotes,
     } })
   }
 
@@ -565,9 +578,14 @@ class HotdogCatch implements MiniGame {
     // 1. 頂部倒數計時條
     draw.timerBar(g, Math.max(0, this.ctx.duration - this.now), this.ctx.duration)
 
-    // 2. 左上角補充提示膠囊（y >= 86 避開主持人工具列）
-    draw.roundRect(g, 36, 92, 340, 52, 26, 'rgba(15, 23, 42, 0.72)', 'rgba(255, 210, 63, 0.75)', 3)
-    draw.text(g, `🌭 BPM ${Math.round(this.ctx.music?.bpm??BPM)} · 準拍接住！`, 206, 119, 23, '#fde047')
+    // 2. 左上角補充提示膠囊（y >= 86 避開主持人工具列，顯示當前曲名與即時 BPM）
+    const musicTitle = this.ctx.music?.track.id || this.track.title
+    const frac = Math.max(0, Math.min(1, this.now / Math.max(1, this.ctx.duration)))
+    const liveBpm = this.ctx.music && this.ctx.music.track.file
+      ? Math.round(this.ctx.music.bpm)
+      : Math.round(this.track.startBpm + (this.track.endBpm - this.track.startBpm) * frac)
+    draw.roundRect(g, 36, 92, 410, 52, 26, 'rgba(15, 23, 42, 0.78)', this.track.color, 3)
+    draw.text(g, `🌭 ${musicTitle} · ${liveBpm} BPM`, 241, 119, 22, '#fde047')
 
     const t = this.songMs()
 

@@ -1,4 +1,4 @@
-import { buildConductorSchedule, CONDUCTOR_BPM } from './music'
+import { buildConductorSchedule, chooseConductorPiece, CONDUCTOR_PIECES } from './music'
 import { describe, expect, it } from 'vitest'
 import { beatSchedule, bpmAt, BPM_END, BPM_START, COMBO_BONUS_AT, ConductorLogic, FIRST_BEAT, gradeOf } from './logic'
 
@@ -89,11 +89,28 @@ describe('034 小小指揮家', () => {
 })
 
 
-it('conducts all sixteen bars at a constant pulse through the final cadence', () => {
-  const { beats, timeline } = buildConductorSchedule(40)
-  expect(beats).toHaveLength(64)
-  expect(beats[0]).toBe(1)
-  expect(beats.at(-1)).toBe(38.8)
-  beats.slice(1).forEach((beat, index) => expect(beat - beats[index]).toBeCloseTo(60 / CONDUCTOR_BPM))
-  expect(timeline.filter(beat => beat.strong)).toHaveLength(16)
+it('provides 5 distinct classical pieces with varied meters, tempo ramps, and rhythmic subdivisions', () => {
+  expect(CONDUCTOR_PIECES.length).toBeGreaterThanOrEqual(5)
+  const meters = new Set<number>()
+  for (let slot = 1; slot <= CONDUCTOR_PIECES.length; slot++) {
+    const piece = chooseConductorPiece('round-test', slot)
+    meters.add(piece.beatsPerBar)
+    const { beats, timeline } = buildConductorSchedule(40, 'round-test', slot)
+    expect(beats.length).toBeGreaterThan(35)
+    expect(beats[0]).toBe(1)
+    expect(beats.at(-1)!).toBeLessThan(40)
+    // 拍點嚴格遞增，且因變速、快拍與休止留白而具有多種拍距變化（不再是單調等距）
+    const intervals = new Set<number>()
+    for (let i = 1; i < beats.length; i++) {
+      expect(beats[i]).toBeGreaterThan(beats[i - 1])
+      intervals.add(Math.round((beats[i] - beats[i - 1]) * 20))
+    }
+    expect(intervals.size).toBeGreaterThanOrEqual(4)
+    expect(timeline.some(b => b.style === 'sub')).toBe(true)
+    expect(timeline.some(b => b.strong)).toBe(true)
+    // 速度曲線有明顯加快變化
+    expect(timeline.at(-1)!.bpm).toBeGreaterThan(timeline[0].bpm)
+  }
+  // 至少涵蓋 2/4、3/4、4/4 三種不同拍號
+  expect(meters).toEqual(new Set([2, 3, 4]))
 })

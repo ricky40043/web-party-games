@@ -2,6 +2,7 @@ import {audioSettings} from './audio'
 import {BeatTimeline,type MusicTrack} from './rhythm-timeline'
 import { isRhythmGame, rhythmGuide, type RhythmTone } from './rhythm-clock'
 import { makeRhythmScore } from './rhythm-score'
+import { CUSTOM_MP3_TRACKS, CUSTOM_TRACK_OFFSET, loadCustomMp3Track } from './custom-tracks'
 export class RhythmMusic extends BeatTimeline{
  private source:AudioBufferSourceNode|null=null
  private anchor=0
@@ -48,11 +49,21 @@ export class RhythmMusic extends BeatTimeline{
   let ac:AudioContext|undefined
   try {
    ac = new Ctor()
+   // 全站所有音樂節奏遊戲（除 020 拍手記憶外）：musicTrack 20..29 一律對應 10 首新歌 MP3，同時完整保留原本所有舊曲！
+   if (!game.startsWith('020-') && selected !== undefined && Number.isInteger(selected) && selected >= CUSTOM_TRACK_OFFSET && selected < CUSTOM_TRACK_OFFSET + CUSTOM_MP3_TRACKS.length) {
+    const custom = await loadCustomMp3Track(ac, selected - CUSTOM_TRACK_OFFSET, duration)
+    if (custom) return new RhythmMusic(custom.track, custom.track.beats, ac, custom.buffer, 1/timeScale, .76, null, true)
+   }
    if (game.startsWith('034-')) {
-    const { renderConductorMusic, CONDUCTOR_TITLE, CONDUCTOR_BPM } = await import('../games/034-conductor/music')
-    const { buffer, beats } = await renderConductorMusic(duration)
-    return new RhythmMusic({ id:CONDUCTOR_TITLE, file:'', bpm:CONDUCTOR_BPM, offset:0, duration, beats },
+    const { renderConductorMusic } = await import('../games/034-conductor/music')
+    const { buffer, beats, piece } = await renderConductorMusic(duration, round, selected)
+    return new RhythmMusic({ id:piece.title, file:'', bpm:piece.tempos[0].startBpm, offset:0, duration, beats },
      beats, ac, buffer, 1/timeScale, .78, null, true)
+   }
+   if (game.startsWith('035-')) {
+    const { renderHotdogMusic } = await import('../games/035-hotdog-catch/music')
+    const { track, buffer } = renderHotdogMusic(ac, round, duration, selected)
+    return new RhythmMusic(track, track.beats, ac, buffer, 1/timeScale, .85, null, true)
    }
    if (game.startsWith('020-')) {
     const buffer = ac.createBuffer(1, Math.ceil(duration*24000), 24000)

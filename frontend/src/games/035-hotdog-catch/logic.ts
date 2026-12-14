@@ -30,7 +30,7 @@ export interface Note {
   sync: boolean // 是否是切分音（落在半拍）
 }
 
-/** 每小節的節奏型（拍內位置）；含 .5 的是切分音 */
+/** 每小節的節奏型（拍內位置）；含 .5 的是切分／雙連快接 */
 const SIMPLE: number[][] = [
   [0, 1, 2, 3],
   [0, 2],
@@ -44,20 +44,40 @@ const SYNCOPATED: number[][] = [
   [0, 1.5, 3],
   [0, 2, 3.5],
   [0.5, 1.5, 2, 3],
+  [0, 0.5, 1, 2.5, 3],
+  [0, 1, 1.5, 2, 3.5],
+  [0, 0.5, 1, 2, 2.5, 3],
 ]
 
-/** 產生譜面：同一個 random 會得到同一份譜（全場共用一首曲子） */
-export function generateChart(random: () => number, durationSec: number, atBeat = (beat:number)=>beat*BEAT_MS): Note[] {
+/** 產生譜面：同一個 random 會得到同一份譜（全場共用一首曲子，支援曲目專屬多變節奏型） */
+export function generateChart(
+  random: () => number,
+  durationSec: number,
+  atBeat = (beat: number) => beat * BEAT_MS,
+  customPatterns?: readonly (readonly number[])[],
+): Note[] {
   const endMs = durationSec * 1000 - 2000
   const notes: Note[] = []
   let bar = 0
   let pitch = 4
   let kindIdx = Math.floor(random() * TOPPINGS.length)
   for (let beat = LEAD_BEATS; ; beat += 4, bar++) {
-    // 前兩小節暖身只用簡單節奏，之後 30% 機率切分
-    const useSync = bar >= 2 && random() < 0.3
-    const pool = useSync ? SYNCOPATED : SIMPLE
-    const pattern = pool[Math.floor(random() * pool.length)]
+    let pattern: readonly number[]
+    if (bar === 0) {
+      // 第 1 小節暖身對拍（帶一拍留白呼吸）
+      pattern = [0, 1, 2]
+    } else if (customPatterns && customPatterns.length > 0) {
+      // 依曲目專屬多變節奏型交替＋偶爾隨機穿插，確保每小節都有鮮明節奏起伏！
+      const pick = random() < 0.72
+        ? customPatterns[(bar - 1) % customPatterns.length]
+        : customPatterns[Math.floor(random() * customPatterns.length)]
+      pattern = pick
+    } else {
+      // 預設模式也大幅提高切分／雙連／留白變化比例（70% 多變切分）
+      const useSync = bar >= 1 && random() < 0.7
+      const pool = useSync ? SYNCOPATED : SIMPLE
+      pattern = pool[Math.floor(random() * pool.length)]
+    }
     let added = false
     for (const off of pattern) {
       const t = Math.round(atBeat(beat + off))

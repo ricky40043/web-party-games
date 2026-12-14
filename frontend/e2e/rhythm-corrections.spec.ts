@@ -53,9 +53,8 @@ test('fruit skewer accepts a forward phone thrust on the beat and rejects sidewa
   await expect(page.getByTestId('btn-swing')).toHaveCount(0)
 })
 
-test('conductor shows the one Beethoven theme and playable quarter notes', async ({ page }) => {
+test('conductor shows one of the classical repertoire pieces with playable beats', async ({ page }) => {
   const rail = await practice(page, '034-conductor')
-  await expect(page.getByTestId('controller-prompt')).toHaveText('貝多芬《歡樂頌》・跟著四拍揮動')
+  await expect(page.getByTestId('controller-prompt')).toHaveText(/《.+》/)
   await expect(rail).toHaveAttribute('data-beat-at', /\d+/)
-  await expect(page.getByTestId('controller-prompt')).toHaveText(/歡樂頌/)
 })
