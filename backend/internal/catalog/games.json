@@ -1659,17 +1659,8 @@
         {
           "key": "questionCount",
           "label": "題數",
-          "values": [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8
-          ],
-          "default": 8
+          "values": [1, 2, 3, 4, 5],
+          "default": 5
         }
       ],
       "number": 46,
@@ -1679,14 +1670,14 @@
       "controllerType": "multi-button",
       "minPlayers": 2,
       "maxPlayers": 8,
-      "duration": 50,
+      "duration": 100,
       "supportedModes": [
         "ffa",
         "practice"
       ],
       "playStyle": "ffa",
       "difficulty": "normal",
-      "mechanic": "依規則在 3×3 方格填入缺少的數字",
+      "mechanic": "依規則在 3×3 到 5×5 方格推理缺少的數字",
       "scaling": "同題同時作答",
       "implementationStatus": "done"
     },

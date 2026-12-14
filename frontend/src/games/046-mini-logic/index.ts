@@ -9,12 +9,15 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { ANSWER_SEC, makePuzzle, MiniLogicLogic, QUESTIONS, REVEAL_SEC, type Puzzle } from './logic'
+import { answerSec, makePuzzle, MiniLogicLogic, QUESTIONS, REVEAL_SEC, SIZES, type Puzzle } from './logic'
 
-const NUM_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e']
+const NUM_COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#f59e0b', '#a855f7']
+const digits = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
+const ruleText = (n: number) => `都要有 ${digits(n).join('、')} 各一個`
 const PODIUM_SEC = 5.5
 
 const PREVIEW_PUZZLE: Puzzle = {
+  size: 3,
   solution: [
     [1, 2, 3],
     [2, 3, 1],
@@ -39,7 +42,7 @@ class MiniLogic implements MiniGame {
   }
   private buildPhoneVisual(_id: string): PhoneVisual | null {
     const q=this.logic.puzzle;if(this.phase!=='ask'||!q)return null
-return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.board.flatMap((row,r)=>row.map((n,c)=>({text:n?String(n):r===q.ask.r&&c===q.ask.c?'？':'',color:n?NUM_COLORS[n-1]:'#334155',selected:r===q.ask.r&&c===q.ask.c})))}
+return {kind:'grid',title:`每列每欄各有 ${digits(q.size).join('、')}`,rows:q.size,cols:q.size,cells:q.board.flatMap((row,r)=>row.map((n,c)=>({text:n?String(n):r===q.ask.r&&c===q.ask.c?'？':'',color:n?NUM_COLORS[n-1]:'#334155',selected:r===q.ask.r&&c===q.ask.c})))}
   }
   private logic!: MiniLogicLogic
   private engine!: three.PartyThreeEngine
@@ -161,18 +164,20 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
   private nextQuestion() {
     if (this.phase === 'podium' || this.phase === 'done') return
     const q = this.logic.index + 1
-    this.logic.begin(makePuzzle(q, this.ctx.random), this.ctx.now())
+    const puzzle = makePuzzle(q, this.ctx.random)
+    const size = puzzle.size
+    this.logic.begin(puzzle, this.ctx.now())
     this.setPhase('ask')
     this.resetStageForQuestion()
     this.ctx.audio.whoosh()
     this.ctx.sendToPlayers({
       phoneVisual: this.buildPhoneVisual(''),
-      prompt: `第 ${q + 1} 題：「?」要填幾？`,
-      buttons: [1, 2, 3].map((v, i) => ({ id: String(v), label: String(v), color: NUM_COLORS[i] })),
-      columns: 3,
+      prompt: `第 ${q + 1} 題（${size}×${size}）：「?」要填幾？`,
+      buttons: digits(size).map((v, i) => ({ id: String(v), label: String(v), color: NUM_COLORS[i] })),
+      columns: size,
       locked: false,
     })
-    this.closeTimer = this.ctx.after(ANSWER_SEC, () => this.reveal())
+    this.closeTimer = this.ctx.after(answerSec(size), () => this.reveal())
   }
 
   private reveal() {
@@ -391,16 +396,18 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
   }
 
   private drawScreenGrid(g: CanvasRenderingContext2D, p: Puzzle, reveal: boolean, t: number) {
-    const cell = 172
+    const n = p.size
+    const size = 516
+    const cell = size / n
     const gx = 68
     const gy = 102
-    const size = cell * 3
+    const font = cell * 0.6
 
     // 外發光背板
     draw.roundRect(g, gx - 24, gy - 24, size + 48, size + 48, 36, '#ffffff', '#facc15', 7)
 
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 3; c++) {
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
         const x = gx + c * cell
         const y = gy + r * cell
         const v = p.board[r][c]
@@ -416,7 +423,7 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
             y + 10 - pulse,
             cell - 20 + pulse * 2,
             cell - 20 + pulse * 2,
-            24,
+            cell / 7,
             fill,
             stroke,
             7,
@@ -426,19 +433,19 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
             reveal ? String(p.answer) : '?',
             x + cell / 2,
             y + cell / 2 + 5,
-            108,
+            font * 1.04,
             reveal ? '#ffffff' : '#7c2d12',
             'center',
             900,
           )
         } else if (v === 0) {
-          draw.roundRect(g, x + 10, y + 10, cell - 20, cell - 20, 24, '#e2e8f0', '#cbd5e1', 4)
+          draw.roundRect(g, x + 8, y + 8, cell - 16, cell - 16, cell / 7, '#e2e8f0', '#cbd5e1', 4)
           if (reveal) {
-            draw.text(g, String(p.solution[r][c]), x + cell / 2, y + cell / 2 + 5, 96, '#94a3b8', 'center', 900)
+            draw.text(g, String(p.solution[r][c]), x + cell / 2, y + cell / 2 + 5, font * 0.92, '#94a3b8', 'center', 900)
           }
         } else {
-          draw.roundRect(g, x + 10, y + 10, cell - 20, cell - 20, 24, '#f1f5f9')
-          draw.text(g, String(v), x + cell / 2, y + cell / 2 + 5, 104, NUM_COLORS[v - 1], 'center', 900)
+          draw.roundRect(g, x + 8, y + 8, cell - 16, cell - 16, cell / 7, '#f1f5f9')
+          draw.text(g, String(v), x + cell / 2, y + cell / 2 + 5, font, NUM_COLORS[v - 1], 'center', 900)
         }
       }
     }
@@ -447,7 +454,7 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
     g.save()
     g.strokeStyle = '#312e81'
     g.lineWidth = 4
-    for (let i = 1; i < 3; i++) {
+    for (let i = 1; i < n; i++) {
       g.beginPath()
       g.moveTo(gx + i * cell, gy + 8)
       g.lineTo(gx + i * cell, gy + size - 8)
@@ -483,25 +490,27 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
     draw.text(g, '🧩 數字小方塊', cx, 188, 52, '#ffffff', 'center', 900)
     draw.roundRect(g, px + 36, 232, pw - 72, 110, 22, 'rgba(255, 255, 255, 0.08)')
     draw.text(g, '每一列、每一欄', cx, 268, 32, '#e0e7ff', 'center', 700)
-    draw.text(g, '都要有 1、2、3 各一個', cx, 312, 34, '#fde047', 'center', 900)
+    draw.text(g, ruleText(p.size), cx, 312, p.size > 4 ? 30 : 34, '#fde047', 'center', 900)
 
     if (this.phase === 'ask') {
       draw.text(g, '「?」要填幾？用手機作答！', cx, 390, 34, '#fb923c', 'center', 900)
 
-      // 1 / 2 / 3 選項提示徽章
-      for (let i = 0; i < 3; i++) {
-        const bx = cx + (i - 1) * 145
-        draw.roundRect(g, bx - 48, 428, 96, 78, 20, NUM_COLORS[i], '#ffffff', 4)
+      // 1～N 選項提示徽章
+      const step = Math.min(145, (pw - 80) / p.size)
+      for (let i = 0; i < p.size; i++) {
+        const bx = cx + (i - (p.size - 1) / 2) * step
+        draw.roundRect(g, bx - 44, 428, 88, 78, 20, NUM_COLORS[i], '#ffffff', 4)
         draw.text(g, String(i + 1), bx, 469, 48, '#ffffff', 'center', 900)
       }
 
       // 本題剩餘時間條
-      const left = Math.max(0, ANSWER_SEC - (this.now - this.phaseAt))
-      const ratio = Math.max(0, Math.min(1, left / ANSWER_SEC))
+      const limit = answerSec(p.size)
+      const left = Math.max(0, limit - (this.now - this.phaseAt))
+      const ratio = Math.max(0, Math.min(1, left / limit))
       const barX = px + 48
       const barW = pw - 96
       draw.roundRect(g, barX, 534, barW, 24, 12, 'rgba(255,255,255,0.16)')
-      draw.roundRect(g, barX, 534, Math.max(24, barW * ratio), 24, 12, left < 1.5 ? '#ef4444' : '#22c55e')
+      draw.roundRect(g, barX, 534, Math.max(24, barW * ratio), 24, 12, left < 3 ? '#ef4444' : '#22c55e')
 
       draw.text(
         g,
@@ -542,7 +551,7 @@ return {kind:'grid',title:'每列每欄各有 1、2、3',rows:3,cols:3,cells:q.b
         draw.text(g, '😅 這題沒人答對，下題加油！', cx, 578, 30, '#fda4af', 'center', 800)
       }
     } else {
-      draw.text(g, '看清楚九宮格再搶答！', cx, 420, 36, '#38bdf8', 'center', 900)
+      draw.text(g, `${SIZES.map((n) => `${n}×${n}`).join(' → ')}，越來越難！`, cx, 420, 30, '#38bdf8', 'center', 900)
       for (let i = 0; i < 3; i++) {
         const bx = cx + (i - 1) * 145
         draw.roundRect(g, bx - 48, 476, 96, 78, 20, NUM_COLORS[i], '#ffffff', 4)
@@ -624,9 +633,9 @@ export default defineGame({
   gameId: '046-mini-logic',
   thumbnail: '🧩',
   instructions: [
-    '大螢幕出現 3×3 數字方格：每一列、每一欄都要有 1、2、3 各一個',
-    '推理出「?」那格是幾，在手機上按 1、2 或 3',
-    `答對依先後得 100 / 80 / 65… 分，答錯 0 分並鎖住；共 ${QUESTIONS}（預設） 題`,
+    `共 ${QUESTIONS} 題，方格由 3×3 變大到 5×5：每一列、每一欄都要有 1～N 各一個`,
+    '空格很多，要一步步推理出「?」那格是幾，在手機上按對應的數字',
+    '答對依先後得 100 / 80 / 65… 分，答錯 0 分並鎖住',
   ],
   controller: { type: 'multi-button', buttons: [], columns: 3 },
   scoring: { unit: '分' },
