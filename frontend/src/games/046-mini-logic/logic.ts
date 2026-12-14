@@ -1,21 +1,33 @@
 /**
  * 046 數字小方塊：純規則，不碰畫面。
- * - 每題是一個 3×3 拉丁方（每列、每欄都是 1/2/3 各一次），挖掉 1 格；偶爾挖 2 格，但只問其中一格（標「?」）
- * - 手機 1/2/3 三顆按鈕；每人每題只能作答一次，答錯 0 分並鎖住
+ * - 共 5 題，盤面由小到大：3×3 → 4×4 → 4×4 → 5×5 → 5×5（N×N 拉丁方：每列、每欄 1～N 各一次）
+ * - 每題挖掉多格（3×3 挖 4、4×4 挖 7、5×5 挖 11），保證整盤只有一種填法；只問其中一格（標「?」）
+ * - 手機 1～N 按鈕；每人每題只能作答一次，答錯 0 分並鎖住
  * - 公布時答對者依作答時間（伺服器時鐘 ms）先後拿 100 / 80 / 65 / 50 / 40 / 30 / 20 / 10（同毫秒同分）
- * - 共 8 題；每題 ANSWER_SEC 秒或全員作答就公布，REVEAL_SEC 秒後下一題（8 ×（4.5＋1.5）＝ 48 秒）
+ * - 每題 answerSec(N) 秒或全員作答就公布，REVEAL_SEC 秒後下一題
  */
 import { shuffle } from '@/sdk/random'
 
-export const QUESTIONS = 8
-export const ANSWER_SEC = 4.5
-export const REVEAL_SEC = 1.5
+/** 每一題的盤面大小 */
+export const SIZES = [3, 4, 4, 5, 5] as const
+export const QUESTIONS = SIZES.length
+export const REVEAL_SEC = 2.5
 export const POINTS = [100, 80, 65, 50, 40, 30, 20, 10]
+const BLANKS: Record<number, number> = { 3: 4, 4: 7, 5: 11 }
+const ANSWER: Record<number, number> = { 3: 10, 4: 15, 5: 20 }
+
+export const sizeFor = (q: number) => SIZES[Math.min(Math.max(0, q), SIZES.length - 1)]
+export const answerSec = (size: number) => ANSWER[size] ?? 20
+export const blanksFor = (size: number) => BLANKS[size] ?? 1
+/** 前 count 題全部作答與公布所需秒數 */
+export const totalSec = (count = QUESTIONS) =>
+  SIZES.slice(0, count).reduce((t, n) => t + answerSec(n) + REVEAL_SEC, 0)
 
 /** 0 = 空格 */
 export type Grid = number[][]
 
 export interface Puzzle {
+  size: number
   /** 完整解答 */
   solution: Grid
   /** 顯示用盤面（挖空的格子為 0） */
@@ -25,69 +37,79 @@ export interface Puzzle {
   answer: number
 }
 
-const BASE: Grid = [
-  [1, 2, 3],
-  [2, 3, 1],
-  [3, 1, 2],
-]
-
-/** 打亂列、欄、數字，涵蓋全部 12 種 3×3 拉丁方 */
-export function makeLatinSquare(rnd: () => number): Grid {
-  const rows = shuffle([0, 1, 2], rnd)
-  const cols = shuffle([0, 1, 2], rnd)
-  const sym = shuffle([1, 2, 3], rnd)
-  return rows.map((r) => cols.map((c) => sym[BASE[r][c] - 1]))
+/** 隨機 N×N 拉丁方（逐格回溯、數字順序隨機，任何拉丁方都可能出現） */
+export function makeLatinSquare(rnd: () => number, n = 3): Grid {
+  const g: Grid = Array.from({ length: n }, () => Array(n).fill(0))
+  const fill = (k: number): boolean => {
+    if (k === n * n) return true
+    const r = Math.floor(k / n), c = k % n
+    for (const v of shuffle(Array.from({ length: n }, (_, i) => i + 1), rnd)) {
+      if (g[r].includes(v) || g.some((row) => row[c] === v)) continue
+      g[r][c] = v
+      if (fill(k + 1)) return true
+    }
+    g[r][c] = 0
+    return false
+  }
+  fill(0)
+  return g
 }
 
 export function isLatinSquare(g: Grid): boolean {
-  if (g.length !== 3 || g.some((row) => row.length !== 3)) return false
-  for (let i = 0; i < 3; i++) {
+  const n = g.length
+  if (n < 1 || g.some((row) => row.length !== n)) return false
+  for (let i = 0; i < n; i++) {
     const row = new Set(g[i])
     const col = new Set(g.map((r) => r[i]))
-    for (let v = 1; v <= 3; v++) if (!row.has(v) || !col.has(v)) return false
+    for (let v = 1; v <= n; v++) if (!row.has(v) || !col.has(v)) return false
   }
   return true
 }
 
-/** 列舉所有合法填法（暴力法，最多 3^空格數 種） */
-export function solutions(board: Grid): Grid[] {
+/** 列舉合法填法（回溯並即時檢查列欄衝突；limit 封頂以免大盤面爆量） */
+export function solutions(board: Grid, limit = Infinity): Grid[] {
+  const n = board.length
   const blanks: [number, number][] = []
   board.forEach((row, r) => row.forEach((v, c) => v === 0 && blanks.push([r, c])))
   const out: Grid[] = []
   const g = board.map((row) => row.slice())
   const walk = (k: number) => {
+    if (out.length >= limit) return
     if (k === blanks.length) {
       if (isLatinSquare(g)) out.push(g.map((row) => row.slice()))
       return
     }
     const [r, c] = blanks[k]
-    for (let v = 1; v <= 3; v++) {
+    for (let v = 1; v <= n; v++) {
+      if (g[r].includes(v) || g.some((row) => row[c] === v)) continue
       g[r][c] = v
       walk(k + 1)
+      g[r][c] = 0
     }
-    g[r][c] = 0
   }
   walk(0)
   return out
 }
 
-/** 第 q 題（0 起算）挖 2 格的機率：前面多半 1 格，後面較常 2 格 */
-export function twoBlankChance(q: number) {
-  return q < 2 ? 0 : q < 5 ? 0.35 : 0.6
-}
+export const isUnique = (board: Grid) => solutions(board, 2).length === 1
 
+/** 第 q 題（0 起算）：依 SIZES 決定大小，盡量挖到目標空格數且整盤唯一解 */
 export function makePuzzle(q: number, rnd: () => number): Puzzle {
-  const solution = makeLatinSquare(rnd)
-  const cells = shuffle(
-    Array.from({ length: 9 }, (_, i) => i),
-    rnd,
-  )
-  const blanks = rnd() < twoBlankChance(q) ? 2 : 1
+  const size = sizeFor(q)
+  const solution = makeLatinSquare(rnd, size)
   const board = solution.map((row) => row.slice())
-  cells.slice(0, blanks).forEach((i) => (board[Math.floor(i / 3)][i % 3] = 0))
-  const askCell = cells[0]
-  const ask = { r: Math.floor(askCell / 3), c: askCell % 3 }
-  return { solution, board, ask, answer: solution[ask.r][ask.c] }
+  const target = blanksFor(size)
+  const dug: number[] = []
+  for (const i of shuffle(Array.from({ length: size * size }, (_, k) => k), rnd)) {
+    if (dug.length >= target) break
+    const r = Math.floor(i / size), c = i % size
+    board[r][c] = 0
+    if (isUnique(board)) dug.push(i)
+    else board[r][c] = solution[r][c]
+  }
+  const askCell = dug[Math.floor(rnd() * dug.length)]
+  const ask = { r: Math.floor(askCell / size), c: askCell % size }
+  return { size, solution, board, ask, answer: solution[ask.r][ask.c] }
 }
 
 /** 「?」那一格的答案是否唯一：所有合法填法在該格都相同 */
@@ -118,7 +140,8 @@ export class MiniLogicLogic {
   open = false
   startMs = 0
 
-  constructor(readonly ids: string[], readonly questionCount = QUESTIONS) {
+  constructor(readonly ids: string[], readonly questionCount: number = QUESTIONS) {
+    this.questionCount = Math.max(1, Math.min(QUESTIONS, Math.round(questionCount) || QUESTIONS))
     ids.forEach((id) => {
       this.totals.set(id, 0)
       this.correct.set(id, 0)
@@ -137,7 +160,7 @@ export class MiniLogicLogic {
   answer(id: string, value: number, atMs: number): AnswerResult {
     const p = this.puzzle
     if (!p || !this.open || !this.totals.has(id) || this.answers.has(id)) return 'ignored'
-    if (!Number.isInteger(value) || value < 1 || value > 3) return 'ignored'
+    if (!Number.isInteger(value) || value < 1 || value > p.size) return 'ignored'
     if (atMs < this.startMs) return 'ignored' // 上一題晚到的輸入
     const correct = value === p.answer
     this.answers.set(id, { value, atMs, correct, points: 0 })

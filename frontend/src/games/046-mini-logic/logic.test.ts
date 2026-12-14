@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk/random'
 import {
-  ANSWER_SEC,
+  answerSec,
   askedAnswerUnique,
+  blanksFor,
   isLatinSquare,
   makeLatinSquare,
   makePuzzle,
@@ -10,11 +11,14 @@ import {
   POINTS,
   QUESTIONS,
   REVEAL_SEC,
+  SIZES,
   solutions,
+  totalSec,
   type Puzzle,
 } from './logic'
 
 const P: Puzzle = {
+  size: 3,
   solution: [
     [1, 2, 3],
     [2, 3, 1],
@@ -30,8 +34,12 @@ const P: Puzzle = {
 }
 
 describe('046 數字小方塊', () => {
-  it('8 題放得進 50 秒', () => {
-    expect(QUESTIONS * (ANSWER_SEC + REVEAL_SEC)).toBeLessThanOrEqual(50)
+  it('5 題由 3×3 變大到 5×5，總時間放得進 100 秒', () => {
+    expect(QUESTIONS).toBe(5)
+    expect(SIZES).toEqual([3, 4, 4, 5, 5])
+    expect(totalSec()).toBe(QUESTIONS * REVEAL_SEC + SIZES.reduce((t, n) => t + answerSec(n), 0))
+    expect(totalSec()).toBeLessThanOrEqual(100)
+    expect(answerSec(5)).toBeGreaterThan(answerSec(3))
   })
 
   it('拉丁方檢查', () => {
@@ -46,23 +54,32 @@ describe('046 數字小方塊', () => {
     ).toBe(false)
   })
 
-  it('打亂後一定是合法拉丁方，而且 12 種都會出現', () => {
+  it('3×3 打亂後一定合法而且 12 種都會出現；4×4、5×5 也一定合法', () => {
     const seen = new Set<string>()
     const rnd = seededRandom(7)
     for (let i = 0; i < 2000; i++) {
-      const g = makeLatinSquare(rnd)
+      const g = makeLatinSquare(rnd, 3)
       expect(isLatinSquare(g)).toBe(true)
       seen.add(JSON.stringify(g))
     }
     expect(seen.size).toBe(12)
+    for (let i = 0; i < 200; i++) {
+      for (const n of [4, 5]) {
+        const g = makeLatinSquare(rnd, n)
+        expect(g).toHaveLength(n)
+        expect(isLatinSquare(g)).toBe(true)
+      }
+    }
   })
 
-  it('產生的謎題：解答合法、盤面與解答一致、挖 1～2 格、問的是空格、答案唯一', () => {
-    let twoBlanks = 0
-    for (let s = 0; s < 200; s++) {
+  it('產生的謎題：大小照順序、空格多、盤面與解答一致、問的是空格、整盤唯一解', () => {
+    const blankTotals = new Map<number, number>()
+    const SEEDS = 60
+    for (let s = 0; s < SEEDS; s++) {
       const rnd = seededRandom(s)
       for (let q = 0; q < QUESTIONS; q++) {
         const p = makePuzzle(q, rnd)
+        expect(p.size).toBe(SIZES[q])
         expect(isLatinSquare(p.solution)).toBe(true)
         let blanks = 0
         p.board.forEach((row, r) =>
@@ -71,19 +88,20 @@ describe('046 數字小方塊', () => {
             else expect(v).toBe(p.solution[r][c])
           }),
         )
-        expect(blanks === 1 || blanks === 2).toBe(true)
-        if (blanks === 2) twoBlanks++
-        if (q < 2) expect(blanks).toBe(1)
+        expect(blanks).toBeLessThanOrEqual(blanksFor(p.size))
+        blankTotals.set(p.size, (blankTotals.get(p.size) ?? 0) + blanks)
         expect(p.board[p.ask.r][p.ask.c]).toBe(0)
         expect(p.answer).toBe(p.solution[p.ask.r][p.ask.c])
-        // 整個盤面只有一種填法 → 「?」的答案唯一
         const all = solutions(p.board)
         expect(all).toHaveLength(1)
         expect(all[0]).toEqual(p.solution)
         expect(askedAnswerUnique(p)).toBe(true)
       }
     }
-    expect(twoBlanks).toBeGreaterThan(100) // 偶爾挖 2 格
+    // 平均空格數接近目標：3×3 至少 3 格、4×4 至少 6 格、5×5 至少 10 格
+    expect(blankTotals.get(3)! / SEEDS).toBeGreaterThanOrEqual(3)
+    expect(blankTotals.get(4)! / (SEEDS * 2)).toBeGreaterThanOrEqual(6)
+    expect(blankTotals.get(5)! / (SEEDS * 2)).toBeGreaterThanOrEqual(10)
   })
 
   it('答案不唯一的盤面會被檢查出來', () => {
@@ -106,7 +124,7 @@ describe('046 數字小方塊', () => {
     expect(g.answer('c', 3, 1400)).toBe('ok')
     expect(g.answer('d', 3, 1500)).toBe('ok') // 與 a 同毫秒
     expect(g.answer('e', 3, 999)).toBe('ignored') // 早於出題（上一題晚到）
-    expect(g.answer('e', 4, 1800)).toBe('ignored')
+    expect(g.answer('e', 4, 1800)).toBe('ignored') // 3×3 只能答 1～3
     expect(g.answer('ghost', 3, 1800)).toBe('ignored')
     expect(g.allAnswered()).toBe(false)
     g.close()
@@ -126,7 +144,21 @@ describe('046 數字小方塊', () => {
     expect(g.scores().p9).toBe(10)
   })
 
-  it('8 題後結束，累計分數與答對題數', () => {
+  it('5×5 題可以答 4、5，超出範圍忽略', () => {
+    const p = makePuzzle(4, seededRandom(3))
+    const g = new MiniLogicLogic(['a', 'b'])
+    g.begin(p, 0)
+    expect(g.answer('a', 6, 10)).toBe('ignored')
+    expect(g.answer('a', p.answer, 10)).toBe('ok')
+    expect(p.answer).toBeLessThanOrEqual(5)
+  })
+
+  it('舊設定的題數 8 會被限制成 5', () => {
+    expect(new MiniLogicLogic(['a'], 8).questionCount).toBe(5)
+    expect(new MiniLogicLogic(['a'], 2).questionCount).toBe(2)
+  })
+
+  it('5 題後結束，累計分數與答對題數', () => {
     const g = new MiniLogicLogic(['a', 'b'])
     for (let i = 0; i < QUESTIONS; i++) {
       expect(g.finished).toBe(false)
@@ -136,8 +168,8 @@ describe('046 數字小方塊', () => {
       g.close()
     }
     expect(g.finished).toBe(true)
-    expect(g.scores()).toEqual({ a: 800, b: 320 })
-    expect(g.details().a).toBe('800 分・答對 8 / 8 題')
-    expect(g.details().b).toBe('320 分・答對 4 / 8 題')
+    expect(g.scores()).toEqual({ a: 500, b: 160 })
+    expect(g.details().a).toBe('500 分・答對 5 / 5 題')
+    expect(g.details().b).toBe('160 分・答對 2 / 5 題')
   })
 })

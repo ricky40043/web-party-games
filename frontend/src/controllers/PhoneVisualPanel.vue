@@ -14,7 +14,7 @@ const faceBase = [[-.62,.52],[.62,.52],[0,0],[-.45,-.54],[.45,-.54]]
   <div data-testid="phone-visual-panel" class="flex min-h-0 w-full flex-col items-center gap-1 overflow-hidden px-3 py-1">
     <p v-if="visual.title" class="shrink-0 text-center text-xs font-bold text-white/80">{{ visual.title }}</p>
     <template v-if="visual.kind === 'grid'">
-      <div class="grid w-full max-w-[320px] gap-1" :style="{gridTemplateColumns: 'repeat(' + visual.cols + ',minmax(0,1fr))'}">
+      <div class="grid w-full max-w-[min(320px,34vh)] gap-1" :style="{gridTemplateColumns: 'repeat(' + visual.cols + ',minmax(0,1fr))'}">
         <div v-for="(cell,i) in visual.cells" :key="i" class="aspect-square min-w-0 rounded-lg bg-white/10"><VisualCell :cell="cell" :image="image" :rows="visual.rows" :cols="visual.cols" /></div>
       </div>
     </template>
