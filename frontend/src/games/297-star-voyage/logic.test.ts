@@ -14,11 +14,13 @@ describe('star voyage rotation and rhythm', () => {
     const beats = Array.from({ length: 80 }, (_, i) => i * .493 + Math.sin(i) * .006)
     const grid = new Set(beats.map(t => Math.round(t * 1000)))
     const charts = [1, 2, 3, 4].map(difficulty => makeChart(beats, difficulty))
-    expect(charts[1].slice(0, 7).map(n => n.kind)).toEqual(['tap', 'tap', 'slide', 'catch', 'tap', 'tap', 'rotate'])
-    // Default difficulty: every beat in the playable span is a press, a release or a turn.
+    expect(charts[1].slice(0, 6).map(n => n.kind)).toEqual(['tap', 'slide', 'catch', 'tap', 'rotate', 'flick'])
+    // Default difficulty: every strong beat (1 and 3 of each bar) is played, and no off-beat is.
     const playable = [...grid].filter(t => t >= 2100 && t <= 38500)
     const used = new Set(charts[1].flatMap(n => n.end === undefined ? [n.t] : [n.t, n.end]))
-    expect(playable.every(t => used.has(t))).toBe(true)
+    expect(playable.filter((_, i) => i % 2 === 0).every(t => used.has(t))).toBe(true)
+    expect(playable.filter((_, i) => i % 2 === 1).some(t => used.has(t))).toBe(false)
+    expect(used.size).toBeLessThanOrEqual(Math.ceil(playable.length / 2))
     expect(charts[0].length).toBeLessThan(charts[1].length)
     for (const chart of charts) {
       expect(chart.every((n, i) => n.id === i && grid.has(n.t) && (n.end === undefined || n.t < n.end && grid.has(n.end)))).toBe(true)
@@ -157,12 +159,12 @@ it('uses the finger release timestamp when the final animation frame is late', (
   expect(judge.judged.get(0)).toBe('perfect+')
 })
 
-it('keeps every default beat playable even when the music ends on a hold head', () => {
+it('plays every strong beat once, even when the music ends on a hold head', () => {
   for (let bpm=104;bpm<=136;bpm++) {
     const beats=Array.from({length:95},(_,i)=>i*60/bpm)
     const chart=makeChart(beats)
     const grid=beats.map(t=>Math.round(t*1000)).filter(t=>t>=2100&&t<=38500)
-    expect(chart.flatMap(n=>n.end?[n.t,n.end]:[n.t])).toEqual(grid)
+    expect(chart.flatMap(n=>n.end?[n.t,n.end]:[n.t])).toEqual(grid.filter((_,i)=>i%2===0))
   }
 })
 
