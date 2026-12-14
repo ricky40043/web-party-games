@@ -200,6 +200,58 @@ export class SynthAudio implements GameAudio {
     this.rhythmSources.clear()
   }
 
+  /**
+   * 合成歌聲：鋸齒波聲帶＋延遲顫音＋三個母音共振峰（a／o／e），給角色唱歌用。
+   * 全部節點在 duration 後停止並斷開，close() 時隨 AudioContext 一起釋放。
+   */
+  sing(freq: number, duration: number, volume = 0.08, vowel: 'a' | 'o' | 'e' = 'a') {
+    const pair = this.ctx()
+    if (!pair || duration <= 0) return
+    const { ac, master } = pair
+    if (ac.state === 'suspended') void ac.resume().catch(() => {})
+    const at = ac.currentTime
+    const end = at + duration
+    const voice = ac.createOscillator()
+    voice.type = 'sawtooth'
+    voice.frequency.setValueAtTime(freq * 0.985, at)
+    voice.frequency.exponentialRampToValueAtTime(freq, at + Math.min(0.08, duration * 0.3))
+    // 歌劇式顫音：音頭先直、約 0.25 秒後才開始抖
+    const lfo = ac.createOscillator()
+    lfo.frequency.value = 5.4
+    const depth = ac.createGain()
+    depth.gain.setValueAtTime(0, at)
+    depth.gain.linearRampToValueAtTime(freq * 0.024, at + Math.min(0.3, duration * 0.6))
+    lfo.connect(depth).connect(voice.frequency)
+    const out = ac.createGain()
+    const release = Math.min(0.14, duration * 0.3)
+    out.gain.setValueAtTime(0.0001, at)
+    out.gain.exponentialRampToValueAtTime(volume, at + Math.min(0.07, duration * 0.25))
+    out.gain.setValueAtTime(volume, end - release)
+    out.gain.exponentialRampToValueAtTime(0.0001, end)
+    const FORMANTS: Record<'a' | 'o' | 'e', [number, number][]> = {
+      a: [[730, 1], [1090, 0.5], [2440, 0.22]],
+      o: [[500, 1], [870, 0.45], [2500, 0.16]],
+      e: [[480, 1], [1750, 0.42], [2550, 0.2]],
+    }
+    const nodes: AudioNode[] = [voice, lfo, depth, out]
+    for (const [f, g] of FORMANTS[vowel]) {
+      const bp = ac.createBiquadFilter()
+      bp.type = 'bandpass'
+      bp.frequency.value = f
+      bp.Q.value = f / 90
+      const gain = ac.createGain()
+      gain.gain.value = g * 3.2
+      voice.connect(bp).connect(gain).connect(out)
+      nodes.push(bp, gain)
+    }
+    out.connect(master)
+    voice.start(at)
+    lfo.start(at)
+    voice.stop(end + 0.02)
+    lfo.stop(end + 0.02)
+    voice.onended = () => nodes.forEach((n) => n.disconnect())
+  }
+
   private noiseBurst(duration: number, volume: number, highpass = 800) {
     const pair = this.ctx()
     if (!pair) return

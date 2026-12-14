@@ -44,6 +44,36 @@ export const SPAWN_GUARD_SEC = 0.8
 export const CREDIT_SEC = 2.5
 export const SPOT_R = 62
 
+// ── 道具（碰到就自動發動：手機只有一顆按鈕） ──
+export type ItemKind = 'bomb' | 'megaphone' | 'grow' | 'shrink'
+export const ITEM_KINDS: readonly ItemKind[] = ['bomb', 'megaphone', 'grow', 'shrink']
+export const ITEM_R = 30
+/** 每幕開演後第一個道具出現的秒數，之後每隔 ITEM_EVERY 秒補一個 */
+export const ITEM_FIRST_SEC = 4
+export const ITEM_EVERY = 6
+export const ITEM_MAX = 2
+/** 沒人撿的道具幾秒後消失 */
+export const ITEM_LIFE = 10
+export const BOMB_FUSE = 2
+export const BOMB_RADIUS = 240
+export const BOMB_PUSH = 640
+export const MEGA_RANGE = 380
+/** 大聲公扇形半角（約 ±40 度） */
+export const MEGA_HALF_ANGLE = 0.7
+export const MEGA_PUSH = 560
+export const GROW_SEC = 6
+export const SHRINK_SEC = 5
+export const SHRINK_SCALE = 0.5
+export const SHRINK_ATTACK = 0.5
+
+export interface StageItem {
+  id: number
+  kind: ItemKind
+  x: number
+  y: number
+  bornAt: number
+}
+
 export function stageRadius(n: number) {
   return 330 + Math.max(0, Math.min(8, n) - 2) * 22
 }
@@ -73,6 +103,12 @@ export interface StarPlayer {
   fallY: number
   fallVx: number
   fallVy: number
+  /** 變大剩餘秒數 */
+  growLeft: number
+  /** 被縮小剩餘秒數 */
+  shrinkLeft: number
+  /** 身上炸彈的引信剩餘秒數；0 表示沒有炸彈 */
+  bombLeft: number
 }
 
 export type StarEvent =
@@ -85,6 +121,12 @@ export type StarEvent =
   | { type: 'fall'; playerId: string; by: string | null; x: number; y: number }
   | { type: 'respawn'; playerId: string }
   | { type: 'boss'; playerId: string; prev: string | null }
+  | { type: 'item-spawn'; item: StageItem }
+  | { type: 'item-gone'; itemId: number }
+  | { type: 'item-pick'; playerId: string; kind: ItemKind; itemId: number }
+  | { type: 'bomb'; playerId: string; x: number; y: number; hits: string[] }
+  | { type: 'megaphone'; playerId: string; x: number; y: number; angle: number; hits: string[] }
+  | { type: 'effect-end'; playerId: string; kind: 'grow' | 'shrink' }
   | { type: 'end' }
 
 export class StageStarLogic {
@@ -103,11 +145,17 @@ export class StageStarLogic {
   private byId = new Map<string, StarPlayer>()
   /** 同一對玩家的碰撞冷卻（避免貼在一起時每格都觸發） */
   private pairHitAt = new Map<string, number>()
+  /** 舞台上的道具 */
+  items: StageItem[] = []
+  private nextItemAt = ITEM_FIRST_SEC
+  private itemSeq = 0
 
   constructor(
     ids: string[],
     private random: () => number = Math.random,
     readonly spinSpeed = SPIN_SPEED,
+    /** 房主可關掉道具 */
+    readonly itemsEnabled = true,
   ) {
     this.radius = stageRadius(ids.length)
     this.players = ids.map((id, index) => {
@@ -130,6 +178,9 @@ export class StageStarLogic {
         fallY: 0,
         fallVx: 0,
         fallVy: 0,
+        growLeft: 0,
+        shrinkLeft: 0,
+        bombLeft: 0,
       }
       this.byId.set(id, p)
       return p
@@ -161,8 +212,17 @@ export class StageStarLogic {
     return this.boss === id
   }
 
+  /** 是否處於「大」狀態（魔王或吃了變大）：體型 2 倍、撞人 2 倍、被撞減半 */
+  isBig(id: string) {
+    return this.boss === id || (this.byId.get(id)?.growLeft ?? 0) > 0
+  }
+
+  isShrunk(id: string) {
+    return (this.byId.get(id)?.shrinkLeft ?? 0) > 0
+  }
+
   scale(id: string) {
-    return this.boss === id ? BOSS_SCALE : 1
+    return (this.isBig(id) ? BOSS_SCALE : 1) * (this.isShrunk(id) ? SHRINK_SCALE : 1)
   }
 
   setHolding(id: string, holding: boolean) {
@@ -181,15 +241,20 @@ export class StageStarLogic {
       p.body.y = CY + Math.sin(a) * ring
       p.body.vx = 0
       p.body.vy = 0
-      p.body.r = PLAYER_R * this.scale(p.id)
       p.facing = this.random() * Math.PI * 2
       p.onStage = true
       p.respawnLeft = 0
       p.guardLeft = 0
       p.lastHitBy = null
       p.lastHitAt = -99
+      p.growLeft = 0
+      p.shrinkLeft = 0
+      p.bombLeft = 0
+      p.body.r = PLAYER_R * this.scale(p.id)
     })
     this.holder = null
+    this.items = []
+    this.nextItemAt = this.now + ITEM_FIRST_SEC
     this.placeSpotRandom(this.radius * 0.45)
   }
 
@@ -220,21 +285,24 @@ export class StageStarLogic {
     if (!next || next.id === this.boss) return
     const prev = this.boss
     this.boss = next.id
-    if (prev) {
-      const pp = this.byId.get(prev)
-      if (pp) pp.body.r = PLAYER_R
-    }
-    next.body.r = PLAYER_R * BOSS_SCALE
-    // 變大後若超出舞台邊緣，往內收回，不要一變身就掉下去
-    if (next.onStage) {
-      const d = Math.hypot(next.body.x - CX, next.body.y - CY)
-      const maxD = this.radius - next.body.r * 0.6
+    this.syncSizes()
+    events.push({ type: 'boss', playerId: next.id, prev })
+  }
+
+  /** 依魔王／變大／變小狀態更新碰撞半徑；變大時若超出舞台邊緣就往內收，不要一變身就掉下去 */
+  private syncSizes() {
+    for (const p of this.players) {
+      const r = PLAYER_R * this.scale(p.id)
+      const grew = r > p.body.r + 1e-6
+      p.body.r = r
+      if (!grew || !p.onStage) continue
+      const d = Math.hypot(p.body.x - CX, p.body.y - CY)
+      const maxD = this.radius - r * 0.6
       if (d > maxD && d > 1e-6) {
-        next.body.x = CX + ((next.body.x - CX) / d) * maxD
-        next.body.y = CY + ((next.body.y - CY) / d) * maxD
+        p.body.x = CX + ((p.body.x - CX) / d) * maxD
+        p.body.y = CY + ((p.body.y - CY) / d) * maxD
       }
     }
-    events.push({ type: 'boss', playerId: next.id, prev })
   }
 
   /**
@@ -290,11 +358,141 @@ export class StageStarLogic {
 
     const actDt = this.now - prevNow
     this.updateBoss(events)
+    this.tickEffects(actDt, events)
     this.movePlayers(actDt)
     this.resolveCollisions(events)
+    this.updateItems(events)
     this.checkFalls(events)
     this.updateRespawns(actDt, events)
     this.updateSpotlight(actDt, events)
+    return events
+  }
+
+  /** 變大／變小倒數、炸彈引信 */
+  private tickEffects(dt: number, events: StarEvent[]) {
+    let sizeChanged = false
+    for (const p of this.players) {
+      if (p.growLeft > 0) {
+        p.growLeft = Math.max(0, p.growLeft - dt)
+        if (p.growLeft === 0) {
+          sizeChanged = true
+          events.push({ type: 'effect-end', playerId: p.id, kind: 'grow' })
+        }
+      }
+      if (p.shrinkLeft > 0) {
+        p.shrinkLeft = Math.max(0, p.shrinkLeft - dt)
+        if (p.shrinkLeft === 0) {
+          sizeChanged = true
+          events.push({ type: 'effect-end', playerId: p.id, kind: 'shrink' })
+        }
+      }
+      if (p.bombLeft > 0) {
+        p.bombLeft = Math.max(0, p.bombLeft - dt)
+        if (p.bombLeft === 0) this.explodeBomb(p, events)
+      }
+    }
+    if (sizeChanged) this.syncSizes()
+  }
+
+  private pushAway(from: StarPlayer, q: StarPlayer, dx: number, dy: number, strength: number) {
+    const d = Math.hypot(dx, dy) || 1
+    const imp = strength * this.defense(q.id)
+    q.body.vx += (dx / d) * imp
+    q.body.vy += (dy / d) * imp
+    q.lastHitBy = from.id
+    q.lastHitAt = this.now
+  }
+
+  /** 炸彈：在持有者位置爆炸，把附近其他人往外炸飛（持有者自己不受影響） */
+  private explodeBomb(p: StarPlayer, events: StarEvent[]) {
+    const x = p.onStage ? p.body.x : p.fallX
+    const y = p.onStage ? p.body.y : p.fallY
+    const hits: string[] = []
+    for (const q of this.players) {
+      if (q === p || !q.onStage || q.guardLeft > 0) continue
+      const dx = q.body.x - x
+      const dy = q.body.y - y
+      const d = Math.hypot(dx, dy)
+      if (d > BOMB_RADIUS + q.body.r) continue
+      this.pushAway(p, q, dx, dy, BOMB_PUSH * (1 - 0.45 * Math.min(1, d / BOMB_RADIUS)))
+      hits.push(q.id)
+    }
+    events.push({ type: 'bomb', playerId: p.id, x, y, hits })
+  }
+
+  /** 大聲公：朝面向方向發出音波，前方扇形內的人被推遠 */
+  private blastMegaphone(p: StarPlayer, events: StarEvent[]) {
+    const hits: string[] = []
+    for (const q of this.players) {
+      if (q === p || !q.onStage || q.guardLeft > 0) continue
+      const dx = q.body.x - p.body.x
+      const dy = q.body.y - p.body.y
+      const d = Math.hypot(dx, dy)
+      if (d > MEGA_RANGE + q.body.r) continue
+      let diff = Math.atan2(dy, dx) - p.facing
+      while (diff > Math.PI) diff -= Math.PI * 2
+      while (diff < -Math.PI) diff += Math.PI * 2
+      // 貼身的人就算在側邊也會被震到
+      if (Math.abs(diff) > MEGA_HALF_ANGLE && d > p.body.r + q.body.r + 10) continue
+      this.pushAway(p, q, dx, dy, MEGA_PUSH * this.attack(p.id) * (1 - 0.35 * Math.min(1, d / MEGA_RANGE)))
+      hits.push(q.id)
+    }
+    events.push({ type: 'megaphone', playerId: p.id, x: p.body.x, y: p.body.y, angle: p.facing, hits })
+  }
+
+  /** 道具：定時出現在舞台上、過期消失、碰到就撿起並立刻發動 */
+  private updateItems(events: StarEvent[]) {
+    if (!this.itemsEnabled) return
+    this.items = this.items.filter((it) => {
+      if (this.now - it.bornAt < ITEM_LIFE) return true
+      events.push({ type: 'item-gone', itemId: it.id })
+      return false
+    })
+    if (this.now >= this.nextItemAt) {
+      this.nextItemAt = this.now + ITEM_EVERY
+      if (this.items.length < ITEM_MAX) this.spawnItem(events)
+    }
+    for (const p of this.players) {
+      if (!p.onStage) continue
+      const it = this.items.find((i) => Math.hypot(i.x - p.body.x, i.y - p.body.y) <= p.body.r + ITEM_R)
+      if (!it) continue
+      this.items = this.items.filter((i) => i !== it)
+      events.push({ type: 'item-pick', playerId: p.id, kind: it.kind, itemId: it.id })
+      this.applyItem(p, it.kind, events)
+    }
+  }
+
+  private spawnItem(events: StarEvent[]) {
+    const kind = ITEM_KINDS[Math.floor(this.random() * ITEM_KINDS.length) % ITEM_KINDS.length]
+    let best = { x: CX, y: CY, d: -1 }
+    for (let k = 0; k < 14; k++) {
+      const a = this.random() * Math.PI * 2
+      const r = Math.sqrt(this.random()) * this.radius * 0.72
+      const x = CX + Math.cos(a) * r
+      const y = CY + Math.sin(a) * r
+      let d = Math.hypot(x - this.spotX, y - this.spotY)
+      for (const p of this.players) if (p.onStage) d = Math.min(d, Math.hypot(p.body.x - x, p.body.y - y) - p.body.r)
+      for (const i of this.items) d = Math.min(d, Math.hypot(i.x - x, i.y - y))
+      if (d > best.d) best = { x, y, d }
+      if (d > 140) break
+    }
+    const item: StageItem = { id: ++this.itemSeq, kind, x: best.x, y: best.y, bornAt: this.now }
+    this.items.push(item)
+    events.push({ type: 'item-spawn', item })
+  }
+
+  /** 立刻發動撿到的道具（測試也直接呼叫） */
+  applyItem(p: StarPlayer, kind: ItemKind, events: StarEvent[] = []) {
+    if (kind === 'bomb') p.bombLeft = BOMB_FUSE
+    else if (kind === 'megaphone') this.blastMegaphone(p, events)
+    else if (kind === 'grow') {
+      p.growLeft = GROW_SEC
+      p.shrinkLeft = 0
+    } else {
+      for (const q of this.players) if (q !== p) q.shrinkLeft = SHRINK_SEC
+      p.shrinkLeft = 0
+    }
+    this.syncSizes()
     return events
   }
 
@@ -327,12 +525,12 @@ export class StageStarLogic {
     }
   }
 
-  private attack(id: string) {
-    return this.boss === id ? BOSS_ATTACK : 1
+  attack(id: string) {
+    return (this.isBig(id) ? BOSS_ATTACK : 1) * (this.isShrunk(id) ? SHRINK_ATTACK : 1)
   }
 
-  private defense(id: string) {
-    return this.boss === id ? BOSS_DEFENSE : 1
+  defense(id: string) {
+    return this.isBig(id) ? BOSS_DEFENSE : 1
   }
 
   /**
