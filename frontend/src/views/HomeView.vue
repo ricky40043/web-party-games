@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSocketStore } from '@/stores/socket'
 import { playableGames } from '@/games/registry'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import HomeIntro from '@/components/HomeIntro.vue'
 import { isValidRoomCode } from '@/utils/roomCode'
+import { checkRoom } from '@/utils/roomCheck'
 
 // 相機掃描只在按下按鈕時才載入（連 QR 解碼庫一起延後載入）
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
@@ -15,14 +16,49 @@ const router = useRouter()
 const hostName = ref('')
 const code = ref('')
 const scanning = ref(false)
-const canJoin = computed(() => isValidRoomCode(code.value))
+const checking = ref(false)
+const roomError = ref('')
+let checkCtrl: AbortController | null = null
+let checkSeq = 0
+
+const canJoin = computed(() => isValidRoomCode(code.value) && !checking.value)
+
+async function verifyCode(roomCode: string) {
+  checkCtrl?.abort()
+  const ctrl = new AbortController()
+  checkCtrl = ctrl
+  const seq = ++checkSeq
+  checking.value = true
+  const res = await checkRoom(roomCode, ctrl.signal)
+  if (seq !== checkSeq || ctrl.signal.aborted) return null
+  checking.value = false
+  if (res.status === 'not_found' || res.status === 'full') {
+    roomError.value = res.message
+    return false
+  }
+  roomError.value = ''
+  return true
+}
+
+watch(code, (val) => {
+  roomError.value = ''
+  checkCtrl?.abort()
+  checking.value = false
+  if (isValidRoomCode(val)) void verifyCode(val)
+})
+onBeforeUnmount(() => { checkCtrl?.abort() })
 
 const create = () => socket.createRoom(hostName.value.trim())
-const go = (roomCode: string) => router.push(`/join/${roomCode}`)
-const join = () => canJoin.value && go(code.value)
+async function go(roomCode: string) {
+  if (!isValidRoomCode(roomCode)) return
+  const ok = await verifyCode(roomCode)
+  if (ok) await router.push(`/join/${roomCode}`)
+}
+const join = () => canJoin.value && void go(code.value)
 function onScanned(roomCode: string) {
   scanning.value = false
-  go(roomCode)
+  code.value = roomCode
+  void go(roomCode)
 }
 </script>
 
@@ -44,8 +80,9 @@ function onScanned(roomCode: string) {
             <div class="home-code">
               <RoomCodeInput v-model="code" testid="room-code" @submit="join" />
             </div>
+            <p v-if="roomError" class="home-join-error" role="alert" data-testid="home-join-error">{{ roomError }}</p>
             <div class="home-actions">
-              <button data-testid="join-room" class="home-action home-action-primary" :disabled="!canJoin" @click="join">加入房間</button>
+              <button data-testid="join-room" class="home-action home-action-primary" :disabled="!canJoin" @click="join">{{ checking ? '確認中…' : '加入房間' }}</button>
               <button data-testid="open-scanner" class="home-action home-action-secondary" aria-label="掃描 QR Code" title="掃描 QR Code" @click="scanning = true"><svg class="home-qr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="15" y="2" width="7" height="7" rx="1"/><rect x="2" y="15" width="7" height="7" rx="1"/><path d="M15 15h3v3h4v4h-4m-3 0v-4m4-6h3M12 4v4m-8 4h4m4 2v-3h3"/></svg><span class="home-qr-label">掃描 QR Code</span></button>
             </div>
           </section>
@@ -154,6 +191,11 @@ function onScanned(roomCode: string) {
 .home-action:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.6); box-shadow: 0 3px 0 var(--edge); }
 .home-action:focus-visible, .home-field:focus-visible { outline: 3px solid #fff3b0; outline-offset: 3px; }
 .home-field::placeholder { color: #a99fd0; }
+.home-join-error {
+  margin: 0; padding: .5rem .75rem; border-radius: 10px;
+  border: 1px solid rgba(251, 113, 133, .65); background: rgba(244, 63, 94, .22);
+  color: #fecdd3 !important; font-size: .85rem !important; font-weight: 800; text-align: center;
+}
 .home-music-error { grid-column: 1 / -1; }
 
 @media (min-width: 900px) and (min-aspect-ratio: 6/5) {

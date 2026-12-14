@@ -92,6 +92,14 @@ func setupRoutes(cfg *config.Config, hub *ws.Hub) *gin.Engine {
 	router.GET("/api/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "time": time.Now().UnixMilli(), "stats": hub.HealthStats()})
 	})
+	router.GET("/api/rooms/:id", func(c *gin.Context) {
+		res := hub.LookupRoom(c.Param("id"))
+		if !res.Exists {
+			c.JSON(http.StatusNotFound, res)
+			return
+		}
+		c.JSON(http.StatusOK, res)
+	})
 	router.GET("/ws", func(c *gin.Context) { ws.ServeWS(hub, c.Writer, c.Request) })
 	router.Static("/assets", filepath.Join(staticRoot, "assets"))
 	router.NoRoute(func(c *gin.Context) {

@@ -11,6 +11,7 @@ test.describe('static desktop homepage', () => {
         if (path.startsWith('/home-intro/intro') && (path.endsWith('.mp4') || path.endsWith('.webm'))) videos.push(path)
       })
       const heroResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/home-intro/party-home-hero.webp')
+      await page.route('**/api/rooms/1234', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ exists: true, roomId: '1234', full: false }) }))
       await page.goto('/')
       expect((await heroResponse).ok()).toBe(true)
       const stage = page.getByTestId('home-intro-stage')

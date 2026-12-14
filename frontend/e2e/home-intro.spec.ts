@@ -87,6 +87,7 @@ for (const kind of ['desktop', 'mobile'] as const) {
       await expect(page).toHaveURL(/\/practice$/)
     })
     test('join navigation stops both media', async ({ page }) => {
+      await page.route('**/api/rooms/1234', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ exists: true, roomId: '1234', full: false }) }))
       await page.goto('/')
       if (kind === 'mobile') await page.getByTestId('phone-controller-setup').getByRole('button', { name: '先用觸控' }).click()
       await page.getByTestId('home-intro-music-toggle').click()

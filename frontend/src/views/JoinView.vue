@@ -6,6 +6,7 @@ import CharacterPicker from '@/components/CharacterPicker.vue'
 import { useSocketStore } from '@/stores/socket'
 import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
+import { checkRoom } from '@/utils/roomCheck'
 import { isTouchDevice, phoneSetupRequested } from '@/controllers/phone-preferences'
 
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
@@ -52,8 +53,30 @@ function transitionChanged(active: boolean) {
 }
 const scanning = ref(false)
 const errorText = ref('')
+const roomMissingText = ref('')
+const roomVerified = ref(false)
+let roomCheckCtrl: AbortController | null = null
+let roomCheckSeq = 0
 const badLink = Boolean(props.roomId) && !isValidRoomCode(code.value)
 const canJoin = computed(() => isValidRoomCode(code.value) && socket.isConnected && !joining.value)
+
+async function verifyRoomCode(roomCode: string) {
+  roomCheckCtrl?.abort()
+  roomMissingText.value = ''
+  roomVerified.value = false
+  if (!isValidRoomCode(roomCode)) return
+  const ctrl = new AbortController()
+  roomCheckCtrl = ctrl
+  const seq = ++roomCheckSeq
+  const res = await checkRoom(roomCode, ctrl.signal)
+  if (seq !== roomCheckSeq || ctrl.signal.aborted) return
+  if (res.status === 'not_found' || res.status === 'full') {
+    roomMissingText.value = res.message
+    errorText.value = res.message
+  } else if (res.status === 'ok') {
+    roomVerified.value = true
+  }
+}
 
 const off = on('error', (e: { code: string; message?: string }) => {
   joining.value = false
@@ -65,8 +88,15 @@ const off = on('error', (e: { code: string; message?: string }) => {
     errorText.value = e.message || '加入失敗，請確認房號'
   }
 })
-onBeforeUnmount(off)
-watch(code, () => { errorText.value = ''; queuedJoin.value = false })
+onBeforeUnmount(() => {
+  off()
+  roomCheckCtrl?.abort()
+})
+watch(code, (val) => {
+  errorText.value = ''
+  queuedJoin.value = false
+  void verifyRoomCode(val)
+}, { immediate: true })
 watch(() => socket.isConnected, connected => { if (!connected) { joining.value = false; queuedJoin.value = false } })
 
 function join() {
@@ -118,6 +148,8 @@ function onScanned(roomCode: string) {
           <div>
             <label class="mb-2 block text-center text-sm font-bold text-white/70">房號</label>
             <RoomCodeInput v-model="code" testid="join-code" :autofocus="!code" @submit="join" />
+            <p v-if="roomMissingText" class="mt-2 rounded-2xl border border-rose-400/60 bg-rose-500/20 px-4 py-2 text-center text-sm font-bold text-rose-200" role="alert" data-testid="join-room-missing">{{ roomMissingText }}</p>
+            <p v-else-if="roomVerified" class="mt-1.5 text-center text-xs font-bold text-emerald-300" data-testid="join-room-ok">✓ 已找到房間</p>
           </div>
           <div>
             <label class="mb-2 block text-sm font-bold text-white/70">暱稱</label>

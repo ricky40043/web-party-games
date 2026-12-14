@@ -296,3 +296,44 @@ func encode(typ string, data any) []byte {
 	}
 	return b
 }
+
+// RoomLookup 供 HTTP 端點即時檢查房間是否存在與是否滿員（免進選角頁才發現不存在）
+type RoomLookup struct {
+	Exists      bool   `json:"exists"`
+	RoomID      string `json:"roomId,omitempty"`
+	PlayerCount int    `json:"playerCount,omitempty"`
+	MaxPlayers  int    `json:"maxPlayers,omitempty"`
+	Full        bool   `json:"full,omitempty"`
+	Code        string `json:"code,omitempty"`
+	Message     string `json:"message,omitempty"`
+}
+
+// LookupRoom 查詢指定房號目前是否存在
+func (h *Hub) LookupRoom(roomID string) RoomLookup {
+	r, err := h.rooms.Get(roomID)
+	if err != nil {
+		return RoomLookup{
+			Exists:  false,
+			Code:    "ROOM_NOT_FOUND",
+			Message: room.ErrRoomNotFound.Error(),
+		}
+	}
+	r.Lock()
+	count := len(r.Players)
+	id := r.ID
+	r.Unlock()
+	maxP := h.rooms.MaxPlayers()
+	full := maxP > 0 && count >= maxP
+	out := RoomLookup{
+		Exists:      true,
+		RoomID:      id,
+		PlayerCount: count,
+		MaxPlayers:  maxP,
+		Full:        full,
+	}
+	if full {
+		out.Code = "ROOM_FULL"
+		out.Message = room.ErrRoomFull.Error()
+	}
+	return out
+}

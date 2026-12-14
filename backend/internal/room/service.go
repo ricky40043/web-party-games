@@ -93,6 +93,11 @@ func (s *Service) Count() int {
 	return len(s.rooms)
 }
 
+// MaxPlayers 單房人數上限
+func (s *Service) MaxPlayers() int {
+	return s.maxPlayers
+}
+
 // All 全部房間（清理用）
 func (s *Service) All() []*Room {
 	s.mu.RLock()
