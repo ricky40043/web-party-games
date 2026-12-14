@@ -61,6 +61,7 @@ export class GameRuntime {
   private rhythmStartedAt = 0
   private rhythmOffset = 0
   private lastRhythmSync = -Infinity
+  private earlyRhythmSynced = false
   private rhythmPlayerState = new Map<string, ControllerState>()
   private musicGuideAdded = false
   private elapsed = 0
@@ -234,12 +235,18 @@ export class GameRuntime {
   private startReady(){
     this.musicEpoch=this.ctx.now()
     this.rhythmStartedAt = performance.now()
+    this.earlyRhythmSynced = false
     this.started = true
     this.game.start()
     this.ctx.music?.start()
     this.syncRhythmClock()
     this.lastFrame = null
     this.loop()
+  }
+
+  private rhythmTransportSeconds() {
+    if (this.chartMusic) return this.chartMusic.transportSeconds?.() ?? this.chartMusic.position()
+    return this.rhythmOffset + (this.paused ? 0 : Math.max(0, performance.now() - this.rhythmStartedAt) / (1000 * this.timeScale))
   }
 
   private rhythmSeconds() {
@@ -252,7 +259,7 @@ export class GameRuntime {
     const serverMs = serverClock.now()
     if (!targets) this.lastRhythmSync = serverMs
     this.opts.sendToPlayers({ rhythmClock: {
-      serverMs, songMs: this.rhythmSeconds() * 1000, timeScale: this.timeScale, paused: this.paused || this.resultSent,
+      serverMs, songMs: this.rhythmTransportSeconds() * 1000, timeScale: this.timeScale, paused: this.paused || this.resultSent,
     } }, targets)
   }
 
@@ -277,6 +284,10 @@ export class GameRuntime {
     if (this.destroyed || this.paused || !this.started || this.resultSent) return
     const dt = logicalSeconds(visualDt, this.timeScale)
     this.elapsed = this.rhythm ? this.rhythmSeconds() : this.elapsed + logicalSeconds(realElapsed, this.timeScale)
+    if (this.rhythm && !this.earlyRhythmSynced && this.elapsed >= 0.25) {
+      this.earlyRhythmSynced = true
+      this.syncRhythmClock()
+    }
     if (this.rhythm && serverClock.now() >= this.lastRhythmSync + 1500) this.syncRhythmClock()
     if (this.scheduled.length) {
       const due = this.scheduled.filter((s) => s.at <= this.elapsed)

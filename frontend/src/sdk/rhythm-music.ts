@@ -118,12 +118,11 @@ export class RhythmMusic extends BeatTimeline{
  }
  private stopSource(){if(this.source){try{this.source.stop()}catch{/* already stopped */}this.source.disconnect();this.source=null}}
  start(){if(this.closed)return;this.stopSource();this.running=false;this.offset=0;this.lastPosition=0;this.stopped=false;this.resume()}
- position() {
-  if (!this.running) return this.offset
+ private audibleClock() {
   const now = this.clock()
   let audible = now
   if (this.followOutput && !this.silent) {
-   if (this.ac.state !== 'running') return this.lastPosition
+   if (this.ac.state !== 'running') return null
    const stamp = this.ac.getOutputTimestamp?.()
    if (stamp?.performanceTime && stamp.contextTime != null) {
     audible = Math.min(now, stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000)
@@ -131,6 +130,19 @@ export class RhythmMusic extends BeatTimeline{
     audible -= this.ac.outputLatency || 0
    }
   }
+  return audible
+ }
+ /** Signed transport position preserving initial audio output latency so phone clock sync never jumps ahead at start. */
+ transportSeconds() {
+  if (!this.running) return this.offset
+  const audible = this.audibleClock()
+  if (audible === null) return this.lastPosition
+  return this.offset + (audible - this.anchor) * this.rate
+ }
+ position() {
+  if (!this.running) return this.offset
+  const audible = this.audibleClock()
+  if (audible === null) return this.lastPosition
   this.lastPosition = Math.max(this.lastPosition, this.offset + Math.max(0, audible - this.anchor) * this.rate)
   return this.lastPosition
  }

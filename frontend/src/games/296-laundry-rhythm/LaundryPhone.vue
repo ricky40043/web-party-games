@@ -7,122 +7,525 @@ import { rhythmEventServerTime, rhythmPosition } from '@/sdk/rhythm-clock'
 import { ShakeDetector, vibrate, type MotionSample } from '@/controllers/motion'
 import RhythmInputFeedback from '@/controllers/RhythmInputFeedback.vue'
 import { useMotionGate } from '@/controllers/useMotionGate'
-import { LaundryJudge, point, target, slidePoint, stats, type LaundryRound, type Note, type Entry } from './logic'
-const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean}>()
-const round=computed(()=>props.state.laundry as LaundryRound|undefined)
-const svg=ref<SVGSVGElement>()
-const song=ref(0),revision=ref(0)
-const feedback=ref<InstanceType<typeof RhythmInputFeedback>>()
-let judge: LaundryJudge|undefined,raf=0,lastSend=0,lastReplay=0
-let pending:Entry[]=[]
-const blocked=computed(()=>!!props.disabled||!!props.state.locked||!props.state.rhythmClock||props.state.rhythmClock.paused)
-const result=computed(()=>{void revision.value;return stats(round.value?.notes??[],judge?.judged??new Map())})
-const visible=computed(()=>{void revision.value;return (round.value?.notes??[]).filter(n=>!judge?.judged.has(n.id)&&song.value>=n.t-1350&&song.value<=n.end+210)})
-const detector=new ShakeDetector(7,450,1,120)
-function shake(eventTime?: number){
- if(blocked.value||!judge)return
- feedback.value?.input({x:50,y:50},'收到搖晃')
- judge.shake(songNow(eventTime))
+import {
+ LaundryJudge,
+ hitOuterLane,
+ point,
+ slidePoint,
+ stats,
+ target,
+ type Entry,
+ type JudgeDetail,
+ type LaundryRound,
+ type Note,
+} from './logic'
+import {
+ createLaundryHitSfx,
+ renderLaundryDrum,
+ type HitBurst,
+ type LanePressFx,
+} from './drum-renderer'
+
+const props = defineProps<{
+ config: ControllerConfig
+ state: ControllerState
+ sender: InputSender | null
+ disabled?: boolean
+}>()
+
+const round = computed(() => props.state.laundry as LaundryRound | undefined)
+const canvasRef = ref<HTMLCanvasElement>()
+const feedback = ref<InstanceType<typeof RhythmInputFeedback>>()
+const revision = ref(0)
+const sfx = createLaundryHitSfx()
+
+let judge: LaundryJudge | undefined
+let raf = 0
+let lastReplay = 0
+let smoothSongMs = 0
+let lastFramePerf = 0
+let pending: Entry[] = []
+let bursts: HitBurst[] = []
+let laneFlashes: LanePressFx[] = []
+const heldKeys = new Set<number>()
+
+const blocked = computed(
+ () => !!props.disabled || !!props.state.locked || !props.state.rhythmClock || props.state.rhythmClock.paused,
+)
+const result = computed(() => {
+ void revision.value
+ return stats(round.value?.notes ?? [], judge?.judged ?? new Map())
+})
+
+const detector = new ShakeDetector(6.5, 420, 1, 110)
+
+function rawSongNow(eventTime?: number) {
+ return props.state.rhythmClock
+  ? rhythmPosition(props.state.rhythmClock, rhythmEventServerTime(serverClock.now(), eventTime))
+  : 0
 }
-const activeNotes=computed(()=>{void revision.value;return new Set([...judge?.active.values()??[]].map(a=>a.note.id))})
-const motion=useMotionGate((s:MotionSample)=>{if(detector.push(s))shake()})
-function songNow(eventTime?: number){return props.state.rhythmClock?rhythmPosition(props.state.rhythmClock,rhythmEventServerTime(serverClock.now(),eventTime)):0}
-watch([()=>round.value?.round,()=>props.sender],()=>{
- pending=[];feedback.value?.reset();song.value=0;revision.value++
- judge=round.value?new LaundryJudge(round.value.notes,e=>{
-  pending.push(e);revision.value++
-  const note=round.value!.notes[e[0]]
-  const where=note.kind==='slide'&&e[1]!=='miss'?slidePoint(note,1):target(note)
-  feedback.value?.judgment(e[1],where)
-  if(e[1]!=='miss')vibrate(e[1]==='perfect'?36:25)
- }):undefined
-},{immediate:true})
-function send(entries:Entry[]){if(!props.sender||!round.value)return;for(let i=0;i<entries.length;i+=24)props.sender.discrete('laundry-judgments',{round:round.value.round,entries:entries.slice(i,i+24)})}
-function frame(){
- song.value=songNow()
- if(!blocked.value){judge?.tick(song.value);const t=performance.now()
-  if(t-lastSend>=180&&pending.length&&props.sender){send(pending);pending=[];lastSend=t}
-  // Idempotent replay recovers dropped result packets without affecting local judgement.
-  if(t-lastReplay>=2200&&judge&&props.sender){send([...judge.judged]);lastReplay=t}
+
+function flushPending() {
+ if (!pending.length || !props.sender || !round.value) return
+ const batch = pending
+ pending = []
+ for (let i = 0; i < batch.length; i += 24) {
+  props.sender.discrete('laundry-judgments', {
+   round: round.value.round,
+   entries: batch.slice(i, i + 24),
+  })
  }
- raf=requestAnimationFrame(frame)
 }
-onMounted(()=>{raf=requestAnimationFrame(frame)})
-onBeforeUnmount(()=>cancelAnimationFrame(raf))
-function coords(e:PointerEvent){const matrix=svg.value?.getScreenCTM();if(!matrix)return {x:-100,y:-100};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());return {x:p.x,y:p.y}}
-function down(e:PointerEvent){
- if(blocked.value||!judge)return
+
+function sendAllReplay() {
+ if (!judge || !props.sender || !round.value || !judge.judged.size) return
+ const all = [...judge.judged]
+ for (let i = 0; i < all.length; i += 24) {
+  props.sender.discrete('laundry-judgments', {
+   round: round.value.round,
+   entries: all.slice(i, i + 24),
+  })
+ }
+}
+
+function pushBurst(n: Note, detail: Pick<JudgeDetail, 'grade' | 'bias'>) {
+ const pt = n.kind === 'slide' && detail.grade !== 'miss' ? slidePoint(n, 1) : target(n)
+ bursts.push({
+  x: pt.x,
+  y: pt.y,
+  lane: n.lane,
+  grade: detail.grade,
+  bias: detail.bias,
+  kind: n.kind,
+  atMs: performance.now(),
+ })
+ if (bursts.length > 18) bursts = bursts.slice(-18)
+ feedback.value?.judgment(detail.grade, pt)
+}
+
+function pushStartBurst(n: Note) {
+ const pt = target(n)
+ const active = [...(judge?.active.values() ?? [])].find(a => a.note.id === n.id)
+ const grade = active?.grade ?? 'perfect'
+ const bias = active?.bias ?? 'exact'
+ bursts.push({
+  x: pt.x,
+  y: pt.y,
+  lane: n.lane,
+  grade,
+  bias,
+  kind: n.kind,
+  atMs: performance.now(),
+ })
+ if (bursts.length > 18) bursts = bursts.slice(-18)
+ sfx.hit(grade, n.kind)
+ vibrate(22)
+}
+
+function flashLane(lane: number | null) {
+ if (lane === null || lane < 0 || lane >= 8) return
+ laneFlashes = laneFlashes.filter(f => f.lane !== lane)
+ laneFlashes.push({ lane, atMs: performance.now() })
+}
+
+function shake(eventTime?: number) {
+ if (blocked.value || !judge) return
+ feedback.value?.input({ x: 50, y: 50 }, '收到搖晃')
+ const hit = judge.shake(rawSongNow(eventTime))
+ if (!hit) sfx.tapBlank()
+ flushPending()
+}
+
+const motion = useMotionGate((s: MotionSample) => {
+ if (detector.push(s)) shake()
+})
+
+watch(
+ [() => round.value?.round, () => props.sender],
+ () => {
+  pending = []
+  bursts = []
+  laneFlashes = []
+  heldKeys.clear()
+  feedback.value?.reset()
+  smoothSongMs = rawSongNow()
+  lastFramePerf = performance.now()
+  revision.value++
+  judge = round.value
+   ? new LaundryJudge(round.value.notes, (entry, detail) => {
+      pending.push(entry)
+      revision.value++
+      if (detail) {
+       pushBurst(detail.note, detail)
+       sfx.hit(detail.grade, detail.note.kind)
+      }
+      if (entry[1] !== 'miss') vibrate(entry[1] === 'perfect' ? 32 : 20)
+      flushPending()
+     })
+   : undefined
+ },
+ { immediate: true },
+)
+
+function beatPulse(songMs: number) {
+ const bpm = round.value?.bpm ?? 120
+ const beatMs = 60000 / Math.max(60, bpm)
+ const phase = ((songMs % beatMs) + beatMs) % beatMs
+ return Math.max(0, 1 - phase / Math.min(220, beatMs * 0.45))
+}
+
+function frame(nowPerf: number) {
+ const targetSong = rawSongNow()
+ const dtPerf = lastFramePerf > 0 ? Math.max(0, Math.min(80, nowPerf - lastFramePerf)) : 16
+ lastFramePerf = nowPerf
+
+ if (!props.state.rhythmClock || props.state.rhythmClock.paused) {
+  smoothSongMs = targetSong
+ } else {
+  const predicted = smoothSongMs + dtPerf / (props.state.rhythmClock.timeScale || 1)
+  const err = targetSong - predicted
+  // 大跳躍直接對齊；微小網路時鐘抖動平滑收斂，確保音符飛行 100% 絲滑不跳針！
+  smoothSongMs = Math.abs(err) > 160 ? targetSong : predicted + err * 0.24
+ }
+
+ if (!blocked.value && judge) {
+  judge.tick(targetSong)
+  if (pending.length) flushPending()
+  if (nowPerf - lastReplay >= 2200 && props.sender) {
+   sendAllReplay()
+   lastReplay = nowPerf
+  }
+ }
+
+ bursts = bursts.filter(b => nowPerf - b.atMs < 500)
+ laneFlashes = laneFlashes.filter(f => nowPerf - f.atMs < 250)
+
+ const canvas = canvasRef.value
+ if (canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const cw = Math.max(1, canvas.clientWidth || 320)
+  const ch = Math.max(1, canvas.clientHeight || 320)
+  const pw = Math.round(cw * dpr)
+  const ph = Math.round(ch * dpr)
+  if (canvas.width !== pw || canvas.height !== ph) {
+   canvas.width = pw
+   canvas.height = ph
+  }
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+   ctx.clearRect(0, 0, cw, ch)
+   const activeIds = new Set<number>()
+   const slideSteps = new Map<number, number>()
+   if (judge) {
+    for (const a of judge.active.values()) {
+     activeIds.add(a.note.id)
+     if (a.note.kind === 'slide') slideSteps.set(a.note.id, a.spatial)
+    }
+   }
+   renderLaundryDrum(ctx, cw, ch, {
+    notes: round.value?.notes ?? [],
+    judged: judge?.judged ?? new Map(),
+    activeNoteIds: activeIds,
+    activeSlideSteps: slideSteps,
+    songMs: smoothSongMs,
+    nowPerfMs: nowPerf,
+    combo: result.value.combo,
+    clean: result.value.clean,
+    pulse: beatPulse(smoothSongMs),
+    bursts,
+    laneFlashes,
+   })
+  }
+  canvas.dataset.songMs = String(Math.round(targetSong))
+ }
+
+ raf = requestAnimationFrame(frame)
+}
+
+function coords(e: PointerEvent) {
+ const canvas = canvasRef.value
+ if (!canvas) return { x: -100, y: -100 }
+ const rect = canvas.getBoundingClientRect()
+ const size = Math.min(rect.width, rect.height)
+ if (size <= 0) return { x: -100, y: -100 }
+ const ox = rect.left + (rect.width - size) / 2
+ const oy = rect.top + (rect.height - size) / 2
+ return {
+  x: ((e.clientX - ox) / size) * 100,
+  y: ((e.clientY - oy) / size) * 100,
+ }
+}
+
+function down(e: PointerEvent) {
+ if (blocked.value || !judge) return
  e.preventDefault()
- svg.value?.setPointerCapture(e.pointerId)
- const p=coords(e)
- judge.press(e.pointerId,p.x,p.y,songNow(e.timeStamp))
- const held=judge.active.get(e.pointerId)
- feedback.value?.input(p,held?(held.note.kind==='slide'?'沿亮點滑動':'已按住，保持到尾拍'):'已觸碰')
- if(held){revision.value++;vibrate(25)}
+ try { canvasRef.value?.setPointerCapture(e.pointerId) } catch { /* ignore */ }
+ const p = coords(e)
+ const sector = hitOuterLane(p.x, p.y)
+ flashLane(sector)
+ const hit = judge.press(e.pointerId, p.x, p.y, rawSongNow(e.timeStamp))
+ const held = judge.active.get(e.pointerId)
+ feedback.value?.input(p, held ? (held.note.kind === 'slide' ? '沿箭頭滑動' : '已按住，保持到尾拍') : '已觸碰')
+ if (hit && hit.end > hit.t) {
+  revision.value++
+  pushStartBurst(hit)
+ } else if (!hit) {
+  sfx.tapBlank()
+ }
+ flushPending()
 }
-function move(e:PointerEvent){if(!svg.value)return;const p=coords(e);judge?.move(e.pointerId,p.x,p.y)}
-function up(e:PointerEvent){if(!blocked.value)judge?.release(e.pointerId,songNow(e.timeStamp));else judge?.pointers.delete(e.pointerId)}
-function location(n:Note){const p=target(n);if(n.kind==='touch'||n.kind==='touchHold'||n.kind==='shake')return p;const f=Math.max(0,Math.min(1,1-(n.t-song.value)/1350));return {x:50+(p.x-50)*f,y:50+(p.y-50)*f}}
-function path(n:Note){return Array.from({length:25},(_,i)=>{const p=slidePoint(n,i/24);return (i?'L':'M')+p.x+' '+p.y}).join(' ')}
-function arrowAngle(n:Note,p:number){const a=slidePoint(n,p),b=slidePoint(n,p+.01);return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
-function color(n:Note){return ({tap:'#ff75b8',hold:'#fbbf24',slide:'#7deaff',touch:'#67e8f9',touchHold:'#b6a1ff',break:'#ff883c',ex:'#e9fdff',shake:'#98ffb4'})[n.kind]}
-function dual(n:Note){return round.value?.notes.some(o=>o.id!==n.id&&o.t===n.t)??false}
-function radius(n:Note){return n.kind==='touch'||n.kind==='touchHold'||n.kind==='shake'?5+Math.max(0,Math.min(8,(n.t-song.value)/100)):3.7}
+
+function move(e: PointerEvent) {
+ if (!canvasRef.value || !judge) return
+ const p = coords(e)
+ judge.move(e.pointerId, p.x, p.y)
+ if (pending.length) flushPending()
+}
+
+function up(e: PointerEvent) {
+ if (!judge) return
+ if (!blocked.value) {
+  judge.release(e.pointerId, rawSongNow(e.timeStamp))
+  flushPending()
+ } else {
+  judge.pointers.delete(e.pointerId)
+ }
+}
+
+function onKeyDown(e: KeyboardEvent) {
+ if (blocked.value || !judge || e.ctrlKey || e.metaKey || e.altKey) return
+ const tag = (e.target as HTMLElement)?.tagName ?? ''
+ if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return
+ if (e.key === ' ') {
+  if (!e.repeat) {
+   e.preventDefault()
+   shake(e.timeStamp)
+  }
+  return
+ }
+ if (/^[1-8]$/.test(e.key) && !e.repeat) {
+  const lane = Number(e.key) - 1
+  if (heldKeys.has(lane)) return
+  e.preventDefault()
+  heldKeys.add(lane)
+  flashLane(lane)
+  const hit = judge.pressLane(1000 + lane, lane, rawSongNow(e.timeStamp))
+  feedback.value?.input(point(lane), '已按鍵')
+  if (hit && hit.end > hit.t) {
+   revision.value++
+   pushStartBurst(hit)
+  } else if (!hit) {
+   sfx.tapBlank()
+  }
+  flushPending()
+ }
+}
+
+function onKeyUp(e: KeyboardEvent) {
+ if (!/^[1-8]$/.test(e.key)) return
+ const lane = Number(e.key) - 1
+ if (!heldKeys.delete(lane) || !judge) return
+ if (!blocked.value) {
+  judge.release(1000 + lane, rawSongNow(e.timeStamp))
+  flushPending()
+ } else {
+  judge.pointers.delete(1000 + lane)
+ }
+}
+
+onMounted(() => {
+ window.addEventListener('keydown', onKeyDown, { capture: true })
+ window.addEventListener('keyup', onKeyUp, { capture: true })
+ raf = requestAnimationFrame(frame)
+})
+
+onBeforeUnmount(() => {
+ cancelAnimationFrame(raf)
+ window.removeEventListener('keydown', onKeyDown, { capture: true })
+ window.removeEventListener('keyup', onKeyUp, { capture: true })
+ sfx.close()
+})
 </script>
+
 <template>
- <div class="laundry-phone" data-testid="laundry-phone"><div class="laundry-layout">
-  <div class="readouts"><div class="stats"><span>潔淨度 <b>{{result.clean}}%</b></span><span>分數 <b>{{result.score}}</b></span><span>COMBO <b>{{result.combo}}</b></span></div>
-  <div class="track">{{round?.title??'準備洗衣'}}・{{round?.bpm??'—'}} BPM</div></div>
-  <div class="drum"><div class="drum-playfield">
-   <svg ref="svg" viewBox="0 0 100 100" class="drum-svg" data-testid="laundry-ring" :data-song-ms="Math.round(song)" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent>
-    <defs>
-     <radialGradient id="wash-drum"><stop stop-color="#1f5368"/><stop offset=".75" stop-color="#102c45"/><stop offset="1" stop-color="#071321"/></radialGradient>
-     <linearGradient id="wash-steel" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#f3e5d0"/><stop offset=".32" stop-color="#697989"/><stop offset=".55" stop-color="#c3d4df"/><stop offset="1" stop-color="#424b5c"/></linearGradient>
-    </defs>
-    <circle cx="50" cy="50" r="48" fill="#152a3a" stroke="url(#wash-steel)" stroke-width="3"/>
-    <circle cx="50" cy="50" r="45.7" fill="none" stroke="#7de9e2" stroke-opacity=".65" stroke-width=".65"/>
-    <image href="/game-assets/rhythm-kenney/bubble.png" x="24" y="24" width="52" height="52" opacity=".11" pointer-events="none"/>
-    <circle cx="50" cy="50" r="40" fill="url(#wash-drum)" fill-opacity=".78" stroke="#b7f7ef" stroke-width=".8"/>
-    <image href="/game-assets/rhythm-kenney/shirt.png" x="39" y="38" width="22" height="22" opacity=".24" pointer-events="none"/>
-    <circle cx="50" cy="50" r="28" fill="none" stroke="#7baec8" stroke-width=".35" stroke-dasharray="2 3"/>
-    <g v-for="lane in 8" :key="lane"><circle :cx="point(lane-1).x" :cy="point(lane-1).y" r="6" fill="#163f58" stroke="#b5ecff" stroke-width=".9"/><text :x="point(lane-1).x" :y="point(lane-1).y+.9" fill="#e9f7ff" font-size="2.6" text-anchor="middle">{{lane}}</text></g>
-    <g v-for="n in visible" :key="n.id" :opacity="activeNotes.has(n.id)?1:.92">
-     <path v-if="n.kind==='slide'" :d="path(n)" fill="none" stroke="#6ee7ff" :stroke-width="activeNotes.has(n.id)?3.2:2.3" stroke-dasharray="2 1.3" :opacity="activeNotes.has(n.id)?1:.68"/>
-     <g v-if="n.kind==='slide'" fill="none" stroke="#e7fcff" stroke-width=".65" opacity=".9"><path v-for="step in 5" :key="step" :transform="'translate('+slidePoint(n,step/6).x+' '+slidePoint(n,step/6).y+') rotate('+arrowAngle(n,step/6)+')'" d="M -1.5 -1.4 L 0 0 L -1.5 1.4"/></g>
-     <g v-if="n.kind==='slide'&&song>=n.t"><circle :cx="slidePoint(n,Math.min(1,(song-n.t)/(n.end-n.t))).x" :cy="slidePoint(n,Math.min(1,(song-n.t)/(n.end-n.t))).y" r="4.2" fill="#e7fcff" stroke="#32d3ff" stroke-width="1.5"/></g>
-     <g v-else>
-      <circle :cx="location(n).x" :cy="location(n).y" :r="radius(n)" :fill="color(n)" :fill-opacity="activeNotes.has(n.id)?.95:.54" :stroke="dual(n)?'#ffed7b':color(n)" stroke-width="1.25"/>
-      <text :x="location(n).x" :y="location(n).y+1" text-anchor="middle" font-size="3" fill="white" font-weight="bold">{{n.kind==='slide'?'★':n.kind==='hold'||n.kind==='touchHold'?'H':n.kind==='break'?'!':n.kind==='shake'?'搖':n.kind==='ex'?'EX':n.kind==='touch'?'＋':'●'}}</text>
-      <circle v-if="n.end>n.t&&song>=n.t" :cx="target(n).x" :cy="target(n).y" r="6" fill="none" stroke="#fff" :stroke-dasharray="(Math.max(0,1-(song-n.t)/(n.end-n.t))*37.7)+' 38'" stroke-width="1"/>
-     </g>
-    </g>
-   </svg>
-   <RhythmInputFeedback ref="feedback" />
-  </div></div>
-  <div class="controls"><div class="legend">● 點擊　H 按住　★ 沿線滑　＋ 觸碰</div>
-  <button class="shake" data-testid="laundry-shake" :disabled="blocked" @pointerdown.prevent="shake($event.timeStamp)">脫水節拍・點擊替代搖晃</button>
-  <button v-if="motion.canUseMotion.value&&!motion.active.value" class="motion" @click="motion.enable()">啟用手機體感</button>
-  <span v-else-if="motion.active.value" class="legend">體感已啟用，輕搖即可</span>
-  <div class="legend" v-if="motion.message.value">{{motion.message.value}}</div></div>
- </div></div>
+ <div class="laundry-phone" data-testid="laundry-phone">
+  <div class="laundry-layout">
+   <div class="readouts">
+    <div class="stats">
+     <span>潔淨度 <b>{{ result.clean }}%</b></span>
+     <span>分數 <b>{{ result.score.toLocaleString() }}</b></span>
+     <span>COMBO <b>{{ result.combo }}</b></span>
+    </div>
+    <div class="track">{{ round?.title ?? '準備洗衣' }}・{{ round?.bpm ?? '—' }} BPM</div>
+   </div>
+
+   <div class="drum">
+    <div class="drum-playfield">
+     <canvas
+      ref="canvasRef"
+      class="drum-svg"
+      data-testid="laundry-ring"
+      @pointerdown="down"
+      @pointermove="move"
+      @pointerup="up"
+      @pointercancel="up"
+      @lostpointercapture="up"
+      @contextmenu.prevent
+     />
+     <RhythmInputFeedback ref="feedback" />
+    </div>
+   </div>
+
+   <div class="controls">
+    <div class="legend">◯ 外圈重合拍擊　🟨 黃線雙押　H 長按至收合　★ 拍後順箭頭滑　❖ 快門縮合觸碰</div>
+    <button
+     class="shake"
+     data-testid="laundry-shake"
+     :disabled="blocked"
+     @pointerdown.prevent="shake($event.timeStamp)"
+    >
+     🌊 脫水節拍・點擊或輕搖手機
+    </button>
+    <button v-if="motion.canUseMotion.value && !motion.active.value" class="motion" @click="motion.enable()">
+     啟用手機體感搖晃
+    </button>
+    <span v-else-if="motion.active.value" class="legend">體感已啟用，脫水段輕搖即可</span>
+    <div v-if="motion.message.value" class="legend">{{ motion.message.value }}</div>
+   </div>
+  </div>
+ </div>
 </template>
+
 <style scoped>
-.laundry-phone{height:100%;min-height:0;container-type:size;background:radial-gradient(ellipse at 50% 35%,#244454,#161e30 64%,#101421);color:#e9f8ff;overflow:auto}
-.laundry-layout{box-sizing:border-box;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 10px}
-.readouts,.controls{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:480px;flex-shrink:0}
-.stats{display:flex;justify-content:space-between;width:100%;gap:8px;font-size:12px;text-align:center}
-.stats span{flex:1;padding:5px 3px;border:1px solid #344c5f;border-radius:10px;background:#101d2c}
-.stats b{display:block;color:#b8fae6;font-size:23px;font-variant-numeric:tabular-nums}
-.track,.legend{flex-shrink:0;font-size:11px;text-align:center;color:#d1eaff}
-.drum{flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;container-type:size;overflow:hidden}
-.drum-playfield{position:relative;width:min(100cqw,100cqh,460px);aspect-ratio:1}
-.drum-svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;overflow:hidden}
-.shake,.motion{flex-shrink:0;width:100%;max-width:480px;min-height:44px;border-radius:12px;background:#174e61;border:1px solid #a4e6e6;color:white;font-weight:800;font-size:14px}
-.shake:active{background:#347f83}.shake:disabled{opacity:.5}.motion{background:#223650;font-size:12px;min-height:35px}
-@container (min-width:600px) and (max-height:400px){
- .laundry-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;padding:8px 20px}
- .drum{grid-column:1;grid-row:1/3;height:100%;align-self:stretch}
- .readouts{grid-column:2;grid-row:1;align-self:end}
- .controls{grid-column:2;grid-row:2;align-self:start}
+.laundry-phone {
+ height: 100%;
+ min-height: 0;
+ container-type: size;
+ background: radial-gradient(ellipse at 50% 35%, #1e4256, #111b2e 64%, #0a0f1d);
+ color: #e9f8ff;
+ overflow: auto;
+}
+.laundry-layout {
+ box-sizing: border-box;
+ min-height: 0;
+ height: 100%;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ padding: 8px 10px;
+}
+.readouts,
+.controls {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 6px;
+ width: 100%;
+ max-width: 480px;
+ flex-shrink: 0;
+}
+.stats {
+ display: flex;
+ justify-content: space-between;
+ width: 100%;
+ gap: 8px;
+ font-size: 12px;
+ text-align: center;
+}
+.stats span {
+ flex: 1;
+ padding: 5px 3px;
+ border: 1px solid #355269;
+ border-radius: 10px;
+ background: #0d1a29;
+}
+.stats b {
+ display: block;
+ color: #b8fae6;
+ font-size: 22px;
+ font-variant-numeric: tabular-nums;
+}
+.track,
+.legend {
+ flex-shrink: 0;
+ font-size: 11px;
+ text-align: center;
+ color: #d1eaff;
+}
+.drum {
+ flex: 1 1 0;
+ min-height: 0;
+ width: 100%;
+ display: grid;
+ place-items: center;
+ container-type: size;
+ overflow: hidden;
+}
+.drum-playfield {
+ position: relative;
+ width: min(100cqw, 100cqh, 460px);
+ aspect-ratio: 1;
+}
+.drum-svg {
+ width: 100%;
+ height: 100%;
+ display: block;
+ touch-action: none;
+ user-select: none;
+ overflow: hidden;
+}
+.shake,
+.motion {
+ flex-shrink: 0;
+ width: 100%;
+ max-width: 480px;
+ min-height: 44px;
+ border-radius: 12px;
+ background: linear-gradient(180deg, #1b647a, #134859);
+ border: 1px solid #7de9e2;
+ color: white;
+ font-weight: 800;
+ font-size: 14px;
+ box-shadow: 0 2px 10px rgba(56, 189, 248, 0.2);
+}
+.shake:active {
+ background: #2c8a91;
+ transform: scale(0.99);
+}
+.shake:disabled {
+ opacity: 0.5;
+}
+.motion {
+ background: #1e334d;
+ font-size: 12px;
+ min-height: 35px;
+}
+@container (min-width: 600px) and (max-height: 400px) {
+ .laundry-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 18px;
+  padding: 8px 20px;
+ }
+ .drum {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  height: 100%;
+  align-self: stretch;
+ }
+ .readouts {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+ }
+ .controls {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+ }
 }
 </style>
