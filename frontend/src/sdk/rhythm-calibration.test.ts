@@ -1,0 +1,162 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  RHYTHM_OFFSET_STORAGE_KEY,
+  clampRhythmOffset,
+  computeCalibrationOffset,
+  loadSavedRhythmOffset,
+  nearestBeatDeltaMs,
+  saveRhythmOffset,
+} from './rhythm-calibration'
+import { GameRuntime } from './runtime'
+import { RhythmMusic } from './rhythm-music'
+import { serverClock } from './clock'
+import type { GameContext, MiniGame, PlayerInput, ResolvedGame } from './types'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  window.localStorage.removeItem(RHYTHM_OFFSET_STORAGE_KEY)
+})
+
+describe('rhythm calibration math & persistence', () => {
+  it('computes signed delta to nearest beat and rejects outliers in 5-tap median', () => {
+    // 500ms per beat, beats at 500, 1000, 1500, 2000, 2500
+    expect(nearestBeatDeltaMs(580, 0, 500)).toBe(80)
+    expect(nearestBeatDeltaMs(960, 0, 500)).toBe(-40)
+    // Outlier 380ms is trimmed; median of [76, 82, 85] -> 82 -> rounded to 80
+    expect(computeCalibrationOffset([76, 82, 380, 85, -120])).toBe(80)
+    expect(computeCalibrationOffset([-58, -62, -60, -59, -61])).toBe(-60)
+    expect(clampRhythmOffset(999)).toBe(350)
+    expect(clampRhythmOffset(-999)).toBe(-350)
+  })
+
+  it('persists and loads saved rhythm offset in localStorage', () => {
+    expect(loadSavedRhythmOffset()).toBeNull()
+    expect(saveRhythmOffset(73)).toBe(75)
+    expect(loadSavedRhythmOffset()).toBe(75)
+  })
+})
+
+describe('GameRuntime unified rhythm calibration', () => {
+  it('runs pre-start calibration for rhythm games and compensates ctx.inputTime by player offset', async () => {
+    const wall = vi.spyOn(serverClock, 'now').mockReturnValue(100_000)
+    let perfNow = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => perfNow)
+
+    const fakeMusic = {
+      bpm: 120,
+      beats: [0.5, 1, 1.5, 2],
+      track: { id: 'N01', file: 'custom/01-neon-party.mp3', bpm: 120, offset: 0, duration: 40, beats: [0.5, 1, 1.5, 2] },
+      unlock: vi.fn().mockResolvedValue(true),
+      start: vi.fn(),
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+      close: vi.fn(),
+      position: vi.fn().mockReturnValue(1),
+      transportSeconds: vi.fn().mockReturnValue(1),
+      addGuide: vi.fn(),
+      useSilentClock: vi.fn(),
+    } as unknown as RhythmMusic
+    vi.spyOn(RhythmMusic, 'load').mockResolvedValue(fakeMusic)
+
+    let ctxRef!: GameContext
+    const started = vi.fn()
+    const def = {
+      gameId: '034-conductor',
+      instructions: [],
+      thumbnail: '🎼',
+      controller: { type: 'swing' },
+      scoring: {},
+      meta: { duration: 40 } as any,
+      create: (ctx: GameContext): MiniGame => {
+        ctxRef = ctx
+        return {
+          initialize: () => {},
+          start: started,
+          onPlayerInput: () => {},
+          update: () => {},
+          pause: () => {},
+          resume: () => {},
+          onPlayerDisconnected: () => {},
+          getResult: () => null,
+          destroy: () => {},
+        }
+      },
+    } as unknown as ResolvedGame
+
+    const frames: FrameRequestCallback[] = []
+    const sendToPlayers = vi.fn()
+    const stage = document.createElement('div')
+    const rt = new GameRuntime({
+      game: def,
+      roundId: 'round-cal-1',
+      practice: false,
+      players: [{ id: 'p1', name: 'A', avatar: '', color: 'red', hex: '#f00', character: 'cat', emoji: '🐱' }],
+      stage,
+      sendToPlayers,
+      onResult: vi.fn(),
+      raf: (cb) => {
+        frames.push(cb)
+        return frames.length
+      },
+      caf: () => {},
+    })
+
+    try {
+      await rt.init()
+      rt.start()
+      // Wait for unlock microtask to start calibration
+      await new Promise((r) => setTimeout(r, 0))
+
+      expect(started).not.toHaveBeenCalled()
+      expect(sendToPlayers).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rhythmCalibrate: expect.objectContaining({ round: 'round-cal-1', bpm: 120 }),
+          locked: false,
+        }),
+      )
+
+      // Player finishes calibration with +80ms offset
+      const calDone: PlayerInput = {
+        playerId: 'p1',
+        gameId: '034-conductor',
+        roundId: 'round-cal-1',
+        sequenceNumber: 1,
+        timestamp: 100_500,
+        serverTs: 100_500,
+        inputType: 'rhythm-cal-done',
+        continuous: false,
+        inputData: { offsetMs: 80 },
+      }
+      rt.input(calDone)
+
+      // Advance calibration RAF past 550ms ready hold
+      perfNow = 100
+      frames.shift()?.(perfNow)
+      perfNow = 700
+      frames.shift()?.(perfNow)
+      await new Promise((r) => setTimeout(r, 0))
+
+      expect(started).toHaveBeenCalledTimes(1)
+      expect(sendToPlayers).toHaveBeenCalledWith({ rhythmCalibrate: null, locked: false })
+
+      // Verify inputTime subtracts player's +80ms offset
+      wall.mockReturnValue(101_080)
+      const gameTap: PlayerInput = {
+        playerId: 'p1',
+        gameId: '034-conductor',
+        roundId: 'round-cal-1',
+        sequenceNumber: 2,
+        timestamp: 101_080,
+        serverTs: 101_080,
+        inputType: 'press',
+        continuous: false,
+        inputData: {},
+      }
+      // musicEpoch=100_000, rhythmSeconds=1s (1000ms), offsetMs=80 -> 100_000 + 1000 - 0 - 80 = 100_920
+      expect(ctxRef.inputTime(gameTap)).toBe(100_920)
+    } finally {
+      rt.destroy()
+    }
+  })
+})

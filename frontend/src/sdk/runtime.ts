@@ -1,6 +1,12 @@
 import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import { RhythmMusic } from './rhythm-music'
 import { isRhythmGame } from './rhythm-clock'
+import {
+  RHYTHM_CALIBRATION_TAPS,
+  clampRhythmOffset,
+  type RhythmCalibrationState,
+} from './rhythm-calibration'
+import * as draw from './draw'
 import { gameRoster } from './character-usage'
 import { SynthAudio } from './audio'
 import { serverClock } from './clock'
@@ -63,6 +69,13 @@ export class GameRuntime {
   private lastRhythmSync = -Infinity
   private earlyRhythmSynced = false
   private rhythmPlayerState = new Map<string, ControllerState>()
+  private playerOffsets = new Map<string, number>()
+  private calActive = false
+  private calEndsPerf = 0
+  private calMaxPerf = 0
+  private calReady = new Set<string>()
+  private calProgress = new Map<string, { taps: number; offsetMs: number | null }>()
+  private calCanvas: HTMLCanvasElement | null = null
   private musicGuideAdded = false
   private elapsed = 0
   private lastFrame: number | null = null
@@ -111,7 +124,8 @@ export class GameRuntime {
         const t = input.timestamp
         const trusted = !Number.isFinite(t) || t > input.serverTs + 50 || input.serverTs - t > 1000 ? input.serverTs : t
         if (self.rhythm && self.started) {
-          return self.musicEpoch + self.rhythmSeconds() * 1000 - (serverClock.now() - trusted) / self.timeScale
+          const offsetMs = self.playerOffsets.get(input.playerId) ?? 0
+          return self.musicEpoch + self.rhythmSeconds() * 1000 - (serverClock.now() - trusted) / self.timeScale - offsetMs / self.timeScale
         }
         return logicalTimestamp(trusted)
       },
@@ -234,7 +248,207 @@ export class GameRuntime {
       })
       return
     }
+    if (this.rhythm && this.ctx.music && this.gate !== 'done') {
+      if (this.gate === 'waiting') return
+      this.gate = 'waiting'
+      void this.runRhythmCalibration().catch(() => {}).then(() => {
+        this.gate = 'done'
+        if (this.destroyed || this.started) return
+        if (!this.paused) this.start()
+        else this.wantStart = true
+      })
+      return
+    }
     this.startReady()
+  }
+
+  private runRhythmCalibration(): Promise<void> {
+    this.calReady.clear()
+    this.calProgress.clear()
+    const players = this.ctx.players
+    for (const p of players) {
+      if (/^local-(?!1$)/.test(p.id)) {
+        this.calReady.add(p.id)
+        this.calProgress.set(p.id, { taps: RHYTHM_CALIBRATION_TAPS, offsetMs: 0 })
+      } else {
+        this.calProgress.set(p.id, { taps: 0, offsetMs: null })
+      }
+    }
+
+    const bpm = Math.max(96, Math.min(144, Math.round(this.ctx.music?.bpm || 120)))
+    const beatMs = Math.round((60000 / bpm) * this.timeScale)
+    const originServerMs = serverClock.now()
+    const nowPerf = performance.now()
+    this.calActive = true
+    this.calEndsPerf = nowPerf + 11000
+    this.calMaxPerf = nowPerf + 28000
+
+    const calState: RhythmCalibrationState = {
+      round: this.ctx.roundId,
+      originServerMs,
+      beatMs,
+      bpm,
+      endsServerMs: originServerMs + 11000,
+    }
+    this.opts.sendToPlayers({
+      rhythmCalibrate: calState,
+      locked: false,
+      prompt: '',
+    })
+
+    const canvas = document.createElement('canvas')
+    canvas.width = STAGE_W
+    canvas.height = STAGE_H
+    canvas.dataset.testid = 'rhythm-calibration-overlay'
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;z-index:50;pointer-events:none'
+    this.opts.stage.appendChild(canvas)
+    this.calCanvas = canvas
+    const g = canvas.getContext('2d')
+
+    let lastBeat = 0
+    let allReadySince = 0
+
+    return new Promise<void>((resolve) => {
+      const finish = () => {
+        if (!this.calActive) return
+        this.calActive = false
+        this.calCanvas?.remove()
+        this.calCanvas = null
+        if (!this.destroyed) {
+          this.opts.sendToPlayers({ rhythmCalibrate: null, locked: false })
+        }
+        resolve()
+      }
+
+      const tick = (perf: number) => {
+        if (this.destroyed || !this.calActive) {
+          finish()
+          return
+        }
+        const elapsedMs = serverClock.now() - originServerMs
+        const currentBeat = Math.floor(elapsedMs / beatMs)
+        if (!this.paused && currentBeat >= 1 && currentBeat > lastBeat) {
+          lastBeat = currentBeat
+          const downbeat = currentBeat % 4 === 1
+          this.audio.beep(downbeat ? 987.77 : 659.25, 0.075, 'triangle', downbeat ? 0.17 : 0.13)
+          this.audio.beep(downbeat ? 196 : 146.83, 0.085, 'sine', downbeat ? 0.12 : 0.08)
+        }
+
+        const allReady = players.every((p) => this.calReady.has(p.id))
+        if (allReady) {
+          if (!allReadySince) allReadySince = perf
+          if (perf - allReadySince >= 550) {
+            finish()
+            return
+          }
+        } else if (perf >= this.calEndsPerf) {
+          finish()
+          return
+        }
+
+        if (g) {
+          this.drawCalibrationOverlay(g, elapsedMs, beatMs, Math.max(0, (this.calEndsPerf - perf) / 1000))
+        }
+        this.ctx.requestFrame(tick)
+      }
+      this.ctx.requestFrame(tick)
+    })
+  }
+
+  private handleCalibrationInput(input: PlayerInput) {
+    const data = (input.inputData ?? {}) as Record<string, unknown>
+    if (input.inputType === 'rhythm-cal-progress') {
+      const taps = Math.max(0, Math.min(RHYTHM_CALIBRATION_TAPS, Number(data.taps) || 0))
+      const rawOffset = typeof data.offsetMs === 'number' && Number.isFinite(data.offsetMs)
+        ? clampRhythmOffset(data.offsetMs)
+        : null
+      if (rawOffset !== null) this.playerOffsets.set(input.playerId, rawOffset)
+      this.calProgress.set(input.playerId, { taps, offsetMs: rawOffset })
+      this.calEndsPerf = Math.min(this.calMaxPerf, Math.max(this.calEndsPerf, performance.now() + 10000))
+      return
+    }
+    if (input.inputType === 'rhythm-cal-done') {
+      const offsetMs = clampRhythmOffset(Number(data.offsetMs) || 0)
+      this.playerOffsets.set(input.playerId, offsetMs)
+      this.calReady.add(input.playerId)
+      const prev = this.calProgress.get(input.playerId)
+      this.calProgress.set(input.playerId, { taps: prev?.taps || RHYTHM_CALIBRATION_TAPS, offsetMs })
+    }
+  }
+
+  private drawCalibrationOverlay(g: CanvasRenderingContext2D, elapsedMs: number, beatMs: number, leftSec: number) {
+    const w = STAGE_W
+    const h = STAGE_H
+    const phase = (((elapsedMs % beatMs) + beatMs) % beatMs) / beatMs
+    const pulse = elapsedMs >= beatMs ? Math.max(0, 1 - phase / 0.35) : 0
+
+    g.clearRect(0, 0, w, h)
+    g.fillStyle = 'rgba(6, 16, 30, 0.72)'
+    g.fillRect(0, 0, w, h)
+
+    draw.roundRect(g, w / 2 - 420, 56, 840, 132, 24, '#071c2cee', '#67e8f9', 2.5)
+    draw.text(g, '🎯 開局拍點自動校正', w / 2, 100, 42, '#f0fdff')
+    draw.text(
+      g,
+      `跟著節拍在手機點 ${RHYTHM_CALIBRATION_TAPS} 下，自動補償音畫延遲（剩餘 ${Math.ceil(leftSec)} 秒）`,
+      w / 2,
+      152,
+      23,
+      '#a5f3fc',
+    )
+
+    const cx = w / 2
+    const cy = h * 0.49
+    const targetR = 136
+    const spawnR = 32
+    const approachR = spawnR + (targetR - spawnR) * phase
+
+    g.save()
+    g.beginPath()
+    g.arc(cx, cy, targetR + 24, 0, Math.PI * 2)
+    g.fillStyle = 'rgba(8, 28, 44, 0.88)'
+    g.fill()
+    g.lineWidth = 3
+    g.strokeStyle = 'rgba(103, 232, 249, 0.45)'
+    g.stroke()
+
+    g.beginPath()
+    g.arc(cx, cy, targetR, 0, Math.PI * 2)
+    g.lineWidth = 6 + pulse * 6
+    g.strokeStyle = pulse > 0.35 ? '#fde047' : '#67e8f9'
+    g.stroke()
+
+    g.beginPath()
+    g.arc(cx, cy, approachR, 0, Math.PI * 2)
+    g.lineWidth = 5
+    g.strokeStyle = 'rgba(255, 255, 255, 0.92)'
+    g.stroke()
+    g.restore()
+
+    draw.text(g, pulse > 0.4 ? 'TAP!' : '跟拍', cx, cy + 12, pulse > 0.4 ? 44 : 30, pulse > 0.4 ? '#fde047' : '#e0faff')
+
+    const players = this.ctx.players
+    const cardW = Math.min(280, Math.floor((w - 160) / Math.max(1, players.length)) - 14)
+    const totalW = players.length * cardW + Math.max(0, players.length - 1) * 14
+    const startX = (w - totalW) / 2
+    const cardY = h - 220
+
+    players.forEach((p, idx) => {
+      const x = startX + idx * (cardW + 14)
+      const ready = this.calReady.has(p.id)
+      const prog = this.calProgress.get(p.id) ?? { taps: 0, offsetMs: null }
+      draw.roundRect(g, x, cardY, cardW, 138, 18, ready ? '#063d2eee' : '#0b2236ee', ready ? '#34d399' : p.hex, 3)
+      draw.text(g, `${p.emoji} ${p.name}`, x + cardW / 2, cardY + 34, 24, '#f8fafc')
+      const dots = Array.from({ length: RHYTHM_CALIBRATION_TAPS }, (_, k) => (k < prog.taps ? '●' : '○')).join(' ')
+      draw.text(g, dots, x + cardW / 2, cardY + 74, 24, ready ? '#6ee7b7' : '#7dd3fc')
+      const offsetStr = prog.offsetMs === null ? '' : `${prog.offsetMs >= 0 ? '+' : ''}${prog.offsetMs}ms`
+      const status = ready
+        ? `✅ 已就緒${offsetStr ? ` (${offsetStr})` : ''}`
+        : prog.taps >= RHYTHM_CALIBRATION_TAPS && prog.offsetMs !== null
+          ? `驗收中 (${offsetStr})`
+          : `請點 ${RHYTHM_CALIBRATION_TAPS - prog.taps} 下對拍`
+      draw.text(g, status, x + cardW / 2, cardY + 112, 20, ready ? '#a7f3d0' : '#bae6fd')
+    })
   }
 
   private startReady(){
@@ -322,7 +536,11 @@ export class GameRuntime {
     if (this.destroyed || this.paused) return
     if (input.roundId !== this.opts.roundId) return
     if (!this.started) {
-      // Only a game waiting in beforeStart hears inputs before the music starts.
+      // Only a game waiting in beforeStart or built-in calibration hears inputs before the music starts.
+      if (this.calActive) {
+        this.handleCalibrationInput(input)
+        return
+      }
       if (this.gate === 'waiting') this.game.onPlayerInput(input)
       return
     }
@@ -388,6 +606,9 @@ export class GameRuntime {
     if (activeMotionGame() === this.ctx.gameId) setActiveMotionGame(null)
     if (this.destroyed) return
     this.destroyed = true
+    this.calActive = false
+    this.calCanvas?.remove()
+    this.calCanvas = null
     try {
       this.game?.destroy()
     } catch (err) {

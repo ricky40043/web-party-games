@@ -180,7 +180,7 @@ function keyboardAxis(){
  practiceAxis(game.value.controller,sender.value,x,y,true)
 }
 function keydown(e:KeyboardEvent){
- if(!enabled.value||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target as HTMLElement)?.tagName??'')||(e.target as HTMLElement)?.isContentEditable)return
+ if(!enabled.value||state.value.rhythmCalibrate||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target as HTMLElement)?.tagName??'')||(e.target as HTMLElement)?.isContentEditable)return
  const k=e.key.toLowerCase(),cfg=game.value!.controller,s=sender.value!
  if(axis.value&&directionKeys.has(k)){e.preventDefault();keys.add(k);keyboardAxis();return}
  if(k===' '&&rhythmGame.value&&(cfg.type==='swing'||cfg.type==='joystick')){

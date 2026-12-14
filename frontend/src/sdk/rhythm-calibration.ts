@@ -1,0 +1,61 @@
+export const RHYTHM_CALIBRATION_TAPS = 5
+export const RHYTHM_OFFSET_STORAGE_KEY = 'party-rhythm-offset-ms'
+export const RHYTHM_OFFSET_MIN_MS = -350
+export const RHYTHM_OFFSET_MAX_MS = 350
+
+export interface RhythmCalibrationState {
+  round: string
+  originServerMs: number
+  beatMs: number
+  bpm: number
+  endsServerMs: number
+}
+
+export function clampRhythmOffset(ms: number): number {
+  if (!Number.isFinite(ms)) return 0
+  return Math.max(RHYTHM_OFFSET_MIN_MS, Math.min(RHYTHM_OFFSET_MAX_MS, Math.round(ms / 5) * 5))
+}
+
+/**
+ * 計算點擊時間與最近拍點的有號誤差（ms）：
+ * 正數代表按得偏晚（聲音／畫面延遲），負數代表按得偏早。
+ */
+export function nearestBeatDeltaMs(tapServerMs: number, originServerMs: number, beatMs: number): number {
+  if (!Number.isFinite(beatMs) || beatMs <= 0) return 0
+  const elapsed = tapServerMs - originServerMs
+  const nearestBeat = Math.max(1, Math.round(elapsed / beatMs))
+  const targetMs = originServerMs + nearestBeat * beatMs
+  return tapServerMs - targetMs
+}
+
+/**
+ * 從 5 次點擊誤差計算穩健補償值（剔除極端離群值後取中位數並四捨五入至 5ms）。
+ */
+export function computeCalibrationOffset(deltas: readonly number[]): number {
+  const valid = deltas.filter((d) => Number.isFinite(d) && Math.abs(d) <= 420).sort((a, b) => a - b)
+  if (!valid.length) return 0
+  const trimmed = valid.length >= 5 ? valid.slice(1, -1) : valid
+  const mid = Math.floor(trimmed.length / 2)
+  const median = trimmed.length % 2 === 1 ? trimmed[mid] : (trimmed[mid - 1] + trimmed[mid]) / 2
+  return clampRhythmOffset(median)
+}
+
+export function loadSavedRhythmOffset(): number | null {
+  try {
+    const raw = window.localStorage.getItem(RHYTHM_OFFSET_STORAGE_KEY)
+    if (raw === null) return null
+    const parsed = Number(raw)
+    if (!Number.isFinite(parsed)) return null
+    return clampRhythmOffset(parsed)
+  } catch {
+    return null
+  }
+}
+
+export function saveRhythmOffset(offsetMs: number): number {
+  const clamped = clampRhythmOffset(offsetMs)
+  try {
+    window.localStorage.setItem(RHYTHM_OFFSET_STORAGE_KEY, String(clamped))
+  } catch {}
+  return clamped
+}

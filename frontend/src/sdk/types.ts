@@ -1,5 +1,6 @@
 import type { RhythmMusic } from './rhythm-music'
 import type { RhythmClockSample, RhythmFeedback, RhythmTone } from './rhythm-clock'
+import type { RhythmCalibrationState } from './rhythm-calibration'
 import type { CatalogEntry, ControllerType } from '@/catalog'
 import type { PhoneVisual } from './phone-visual'
 
@@ -103,6 +104,7 @@ export interface ControllerState {
   /** 僅當前玩家可見的 2D 狀態；不得包含隱藏答案 */
   phoneVisual?: PhoneVisual | null
   rhythmClock?: RhythmClockSample
+  rhythmCalibrate?: RhythmCalibrationState | null
   feedback?: RhythmFeedback | null
   /** 個人即時分數或狀態文字 */
   score?: string

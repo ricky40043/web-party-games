@@ -4,6 +4,7 @@ import { serverClock } from '@/sdk/clock'
 import type { PhoneRhythmVisual } from '@/sdk/phone-visual'
 
 import { rhythmPosition, type RhythmClockSample, type RhythmFeedback } from '@/sdk/rhythm-clock'
+import { loadSavedRhythmOffset } from '@/sdk/rhythm-calibration'
 
 const props = defineProps<{
   visual: PhoneRhythmVisual
@@ -67,7 +68,9 @@ onMounted(() => {
     const lanes = Math.max(1, v.lanes)
     const lookahead = v.lookaheadMs ?? 1700
     const now = serverClock.now()
-    const songMs = props.clock ? rhythmPosition(props.clock, now) : now - v.originMs
+    const userOffsetMs = loadSavedRhythmOffset() ?? 0
+    const rawSongMs = props.clock ? rhythmPosition(props.clock, now) : now - v.originMs
+    const songMs = Math.max(0, rawSongMs - userOffsetMs)
     lastSongMs = songMs
     const nearest = v.notes.reduce<(typeof v.notes)[number] | undefined>((best, note) =>
       !best || Math.abs(note.t - songMs) < Math.abs(best.t - songMs) ? note : best, undefined)
