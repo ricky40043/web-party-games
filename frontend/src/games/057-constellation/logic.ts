@@ -3,13 +3,13 @@
  * - 共 QUESTIONS 題，每題一片星空（STAR_COUNT 顆星）＋一個目標星座（5～7 顆星，依序連線）
  * - 星空座標 x,y 都是 0..1，與手機觸控板的正規化座標一一對應；距離用「實體比例」算
  *   （星空寬:高 = FIELD_ASPECT，跟直立手機的觸控板差不多）
- * - 玩家點（tap）星星：點到下一顆正確的星就連線；點到已連的星不算；點到其他星 → 這題重來；點空白處不算
+ * - 玩家點（tap）星星：點到下一顆正確的星就連線；點到已連的星不算；點到其他星 → 記一次錯、進度保留；點空白處不算
  * - 最先連完的依順序得 FINISH_POINTS；全員連完或時間到就公布，然後下一題
  */
 import { shuffle } from '@/sdk/random'
 
 export const QUESTIONS = 6
-export const QUESTION_TIME = 9
+export const QUESTION_TIME = 15
 export const REVEAL_TIME = 1.5
 export const FIELD_ASPECT = 0.75 // 星空寬 / 高
 export const STAR_COUNT = 16
@@ -150,7 +150,6 @@ export class ConstellationLogic {
     const p = this.progress.get(id)!
     if (order.slice(0, p).includes(star)) return { kind: 'repeat' }
     if (order[p] !== star) {
-      this.progress.set(id, 0)
       this.mistakes.set(id, this.mistakes.get(id)! + 1)
       return { kind: 'wrong', star }
     }

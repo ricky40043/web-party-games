@@ -12,6 +12,7 @@ import {
 } from '@/sdk'
 import {
   ConstellationLogic,
+  FIELD_ASPECT,
   FINISH_POINTS,
   QUESTION_TIME,
   QUESTIONS,
@@ -43,7 +44,7 @@ class Constellation implements MiniGame {
   private buildPhoneVisual(id: string): PhoneVisual | null {
     const L=this.logic;if(L.phase!=='playing')return null
 const pz=L.puzzle,linked=pz.order.slice(0,L.progress.get(id)??0)
-return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.y,lit:linked.includes(i)})),linked,round:L.round,target:pz.shape.points.map(([x,y])=>({x,y}))}
+return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.y,lit:linked.includes(i)})),linked,round:L.round,target:pz.shape.points.map(([x,y])=>({x,y}))}
   }
   private logic!: ConstellationLogic
   private engine!: three.PartyThreeEngine
@@ -201,6 +202,9 @@ return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.
     const ch = this.chars.get(id)
 
     switch (res.kind) {
+      case 'empty':
+        this.status.set(id, `沒點到星星，點準一點（已連 ${L.progress.get(id)} / ${n}）`)
+        break
       case 'next': {
         this.flash.set(id, { at: this.now, ok: true, star: res.star })
         const prog = L.progress.get(id)!
@@ -217,7 +221,7 @@ return {kind:'stars',title:pz.shape.name,points:pz.stars.map((p,i)=>({x:p.x,y:p.
       case 'wrong': {
         this.flash.set(id, { at: this.now, ok: false, star: res.star })
         this.ctx.audio.fail()
-        this.status.set(id, `❌ 點錯了，從第 1 顆重來（已連 0 / ${n}）`)
+        this.status.set(id, `❌ 不是這顆，再找找（已連 ${L.progress.get(id)} / ${n}）`)
         this.actions.set(id, { anim: 'hit', until: this.now + 0.55 })
         this.rimFlashAt = this.now
         this.rimFlashOk = false
@@ -690,7 +694,7 @@ export default defineGame({
   thumbnail: '✨',
   instructions: [
     '手機的觸控板就是大螢幕上中央的 3D 星座星盤，手指放上去可以看到自己的星光游標',
-    '找出左邊的目標星座，從綠色 1 號開始依序點星星；點對連出立體星光束，點錯這題重來',
+    '找出左邊的目標星座，從綠色 1 號開始依序點星星；點對連出立體星光束，點錯不用重來，再找下一顆就好',
     `共 ${QUESTIONS}（預設） 題，越早連完分數越高（${FINISH_POINTS.slice(0, 3).join('／')}…）`,
   ],
   controller: { type: 'touchpad', mode: 'free' },
