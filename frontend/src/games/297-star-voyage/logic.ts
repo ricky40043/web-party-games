@@ -34,10 +34,10 @@ export function holdAngle(note: Note, time: number) {
 }
 
 /**
- * Every beat of the music carries an action (a hold uses two: press on one beat,
- * release on the next). A 16-beat phrase introduces the turning actions between
- * runs of taps, so the strong beats the player hears are always ones to play.
- * Difficulty 1 leaves the off-beats of plain taps empty.
+ * Every strong beat (beats 1 and 3 of each bar) carries an action and the
+ * off-beats are left empty, so the player never chases small subdivisions.
+ * A 16-beat phrase introduces the turning actions between taps.
+ * Difficulty 1 also leaves beat 3 taps empty.
  */
 export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
   const grid = beats.map(t => Math.round(t * 1000)).filter(t => t >= 2100 && t <= 38500)
@@ -50,12 +50,13 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
     { catch: 28, next: -30, turn: -1 },
     { catch: -36, next: 15, turn: 1 },
   ] as const
-  // One action per beat; 'hold' also uses the following beat for its tail.
-  const phrases = [
-    ['tap', 'tap', 'hold', '', 'catch', 'tap', 'tap', 'turn', 'tap', 'swipe', 'tap', 'tap', 'recatch', 'tap', 'hold', ''],
-    ['tap', 'swipe', 'tap', 'tap', 'catch', 'hold', '', 'turn', 'tap', 'tap', 'swipe', 'tap', 'recatch', 'tap', 'tap', 'tap'],
-    ['hold', '', 'tap', 'tap', 'catch', 'tap', 'swipe', 'turn', 'hold', '', 'tap', 'tap', 'recatch', 'swipe', 'tap', 'tap'],
-    ['tap', 'tap', 'swipe', 'tap', 'catch', 'tap', 'hold', '', 'turn', 'tap', 'tap', 'swipe', 'recatch', 'tap', 'hold', ''],
+  // Actions only on the strong beats (1 and 3 of every bar, the kick of the music);
+  // the off-beats stay empty. A hold presses on one strong beat and releases on the next.
+  const phrases: Record<number, string>[] = [
+    { 0: 'tap', 2: 'hold', 6: 'catch', 8: 'tap', 10: 'turn', 12: 'swipe', 14: 'recatch' },
+    { 0: 'hold', 4: 'tap', 6: 'catch', 8: 'swipe', 10: 'turn', 12: 'tap', 14: 'recatch' },
+    { 0: 'tap', 2: 'hold', 6: 'catch', 8: 'swipe', 10: 'turn', 12: 'tap', 14: 'recatch' },
+    { 0: 'swipe', 2: 'tap', 4: 'tap', 6: 'catch', 8: 'tap', 10: 'turn', 12: 'tap', 14: 'recatch' },
   ]
   const add = (index: number, kind: Kind, angle: number, extra: Partial<Note> = {}) => {
     if (grid[index] !== undefined) notes.push({ t: grid[index], kind, angle: wrap(angle), ...extra })
@@ -65,20 +66,21 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
     const shape = shapes[phrase % shapes.length]
     // The first phrase starts level. Later phrases continue from the preceding catch angle.
     const startBank = phrase === 0 ? 0 : shapes[(phrase - 1) % shapes.length].next
-    pattern.forEach((action, step) => {
+    for (const [key, action] of Object.entries(pattern)) {
+      const step = Number(key)
       const index = start + step
-      const bank = step < 4 ? startBank : step < 8 ? shape.catch : step < 12 ? shape.catch + shape.turn * 30 : shape.next
+      const bank = step < 6 ? startBank : step < 10 ? shape.catch : step < 14 ? shape.catch + shape.turn * 30 : shape.next
       // Alternate sides so the notes land under the left and right thumbs in turn.
-      const angle = bank + (step % 2 ? 180 : 0) + (step % 4 >= 2 ? 14 : -14)
-      const strong = step % 2 === 0
+      const angle = bank + (step % 4 ? 180 : 0) + (step % 8 >= 4 ? 14 : -14)
+      const downbeat = step % 4 === 0
       switch (action) {
         case 'tap':
-          if (difficulty === 1 && !strong) break
-          add(index, 'tap', angle, { combined: difficulty === 4 && step === 5 })
-          if (difficulty >= 3 && step % 4 === 0) add(index, 'tap', angle + 180)
+          if (difficulty === 1 && !downbeat) break
+          add(index, 'tap', angle, { combined: difficulty === 4 && step === 8 })
+          if (difficulty >= 3 && downbeat) add(index, 'tap', angle + 180)
           break
         case 'hold': {
-          const end = grid[index + 1]
+          const end = grid[index + 2]
           if (end === undefined) { add(index, 'tap', angle); break }
           const kind = difficulty >= 3 && phrase % 2 ? 'miniSlide' : 'slide'
           add(index, kind, angle, { end, endAngle: wrap(angle) })
@@ -98,7 +100,7 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
           add(index, 'catch', shape.next + (phrase % 2 ? 0 : 180))
           break
       }
-    })
+    }
   }
   return notes.sort((a, b) => a.t - b.t).map((note, id) => ({ ...note, id }))
 }
