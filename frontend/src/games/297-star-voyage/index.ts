@@ -12,6 +12,9 @@ class StarVoyage implements MiniGame {
  private now=0
  private done=false
  private started=false
+ private ready=new Set<string>()
+ private gateOpen=false
+ private gateEnds=0
  constructor(private ctx:GameContext){}
  initialize(){
   const {ctx}=this
@@ -29,12 +32,44 @@ class StarVoyage implements MiniGame {
   })
  }
  async loadAssets(){await this.flight.load()}
+ /** Wait until every phone is held sideways and its player pressed ready (at most 20 s). */
+ beforeStart(){
+  const {ctx}=this
+  // Practice stand-ins (P2…) have no phone of their own.
+  for(const p of ctx.players)if(/^local-(?!1$)/.test(p.id))this.ready.add(p.id)
+  this.gateOpen=true
+  this.gateEnds=performance.now()+20000
+  ctx.sendToPlayers({voyage:this.chart,voyageGate:true,locked:true,prompt:''})
+  return new Promise<void>(resolve=>{
+   const tick=()=>{
+    const all=ctx.players.every(p=>this.ready.has(p.id))
+    if(all||performance.now()>=this.gateEnds){this.gateOpen=false;resolve();return}
+    this.drawGate()
+    ctx.requestFrame(tick)
+   }
+   tick()
+  })
+ }
+ private drawGate(){
+  const {g,width:w,height:h}=this.canvas
+  g.clearRect(0,0,w,h)
+  g.fillStyle='#060d22f0';g.fillRect(0,0,w,h)
+  draw.text(g,'星際節奏航行',w/2,h*.2,48,'#c9f4ff')
+  draw.text(g,'請把手機打橫、雙手握好，按「準備好了」',w/2,h*.32,34,'#ffffff')
+  const left=Math.max(0,Math.ceil((this.gateEnds-performance.now())/1000))
+  draw.text(g,`全員準備好就開始（最多再等 ${left} 秒）`,w/2,h*.4,26,'#9fdcff')
+  this.ctx.players.forEach((p,i)=>{
+   const ok=this.ready.has(p.id)
+   draw.text(g,(ok?'✓ ':'… ')+p.name,w/2,h*.5+i*44,30,ok?'#8dffb8':'#ffcf8a')
+  })
+ }
  start(){
   this.started=true
   if(!this.ctx.music)this.ctx.audio.setRhythmTrack?.(this.guide().map(cue=>({t:cue.t,freq:[440,523,659,220][cue.lane],dur:.08,type:'triangle',vol:.1})))
-  this.ctx.sendToPlayers({voyage:this.chart,locked:false,prompt:''})
+  this.ctx.sendToPlayers({voyage:this.chart,voyageGate:false,locked:false,prompt:''})
  }
  onPlayerInput(input:PlayerInput){
+  if(input.inputType==='voyage-ready'){if(this.gateOpen&&this.ctx.players.some(p=>p.id===input.playerId))this.ready.add(input.playerId);return}
   if(!this.started||this.done||input.inputData?.round!==this.chart.round)return
   const map=this.judged.get(input.playerId);if(!map)return
   if(input.inputType==='voyage-bank'){const bank=input.inputData.roll;if(typeof bank==='number'&&Number.isFinite(bank))this.banks.set(input.playerId,wrap(bank));return}

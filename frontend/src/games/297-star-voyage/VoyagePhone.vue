@@ -14,6 +14,10 @@ import { drawVoyageHostHud, geometry, targetPoint } from './visual'
 import { VoyageHost3D } from './host3d'
 const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean;localSong?:()=>number|undefined}>()
 const round=computed(()=>props.state.voyage as Voyage|undefined)
+// Before the music starts the host waits for every phone to be held sideways.
+const gate=computed(()=>props.state.voyageGate===true)
+const landscape=ref(typeof window==='undefined'||window.innerWidth>window.innerHeight||navigator.maxTouchPoints===0)
+const readySent=ref(false),readying=ref(false)
 const viewport=ref<HTMLElement>()
 let flight:VoyageHost3D|undefined
 let waitingLandscape=false
@@ -59,6 +63,7 @@ function reset(){
 
 watch([()=>round.value?.round,()=>props.sender],()=>{
  pending=[];effect=undefined;lastSend=lastReplay=lastRollSend=0
+ readySent.value=false
  feedback.value?.reset()
  clock=new VoyageTransport()
  const notes=toRaw(round.value?.notes)
@@ -107,6 +112,28 @@ async function activate(){
  requesting.value=false
  if(ok)startMotion()
  else {mode.value='unselected';status.value='體感權限未開啟，可重試或使用滑桿'}
+}
+async function readyUp(){
+ if(!props.sender||!round.value||readying.value||!landscape.value)return
+ readying.value=true
+ if(hits.value)sound.unlock()
+ // Same tap grants motion permission on iOS; without it the slider stays available.
+ if(canMotion&&!(mode.value==='motion'&&sensor.value)&&phonePreferences.value?.motion!==false)await activate()
+ if(!alive)return
+ if(mode.value==='motion')reset()
+ else if(mode.value==='unselected')useTouch()
+ // The posture held now is level: the next sensor sample becomes the neutral.
+ status.value=''
+ props.sender.discrete('voyage-ready',{round:round.value.round})
+ readySent.value=true
+ readying.value=false
+}
+function orientation(){
+ const wide=window.innerWidth>window.innerHeight||navigator.maxTouchPoints===0
+ const changed=wide!==landscape.value
+ landscape.value=wide
+ // A new screen orientation means a new neutral: re-level instead of turning the ring by 90°.
+ if(changed&&mode.value==='motion'){reset();status.value=''}
 }
 function useTouch(){
  request++
@@ -195,6 +222,8 @@ function up(e:PointerEvent){starts.delete(e.pointerId);judge?.release(e.pointerI
 onMounted(()=>{
  if(viewport.value){flight=new VoyageHost3D(viewport.value,true);void flight.load()}
  window.addEventListener('devicemotion',motion)
+ window.addEventListener('resize',orientation)
+ window.addEventListener('orientationchange',orientation)
  if(navigator.maxTouchPoints>0&&phonePreferences.value?.motion!==false&&motionSupport()==='ok')startMotion()
  if(!canMotion)status.value=motionSupport()==='insecure'?'體感需要 HTTPS，可使用滑桿測試':'裝置不支援體感，可使用滑桿測試'
  raf=requestAnimationFrame(frame)
@@ -203,6 +232,8 @@ onBeforeUnmount(()=>{
  alive=false
  cancelAnimationFrame(raf)
  window.removeEventListener('devicemotion',motion)
+ window.removeEventListener('resize',orientation)
+ window.removeEventListener('orientationchange',orientation)
  judge?.clear()
  sound.dispose()
  flight?.dispose()
@@ -239,6 +270,15 @@ onBeforeUnmount(()=>{
     <button v-if="!sensor&&canMotion" class="calibrate" data-testid="voyage-motion" :disabled="requesting" @click="activate">改用體感</button>
    </div>
   </footer>
+  <div v-if="gate" class="gate" data-testid="voyage-gate">
+   <template v-if="readySent"><b>準備完成</b><span>等其他玩家，全員準備好就開始</span></template>
+   <template v-else-if="!landscape"><b>請把手機打橫</b><span>雙手橫握。若畫面沒有轉過來，請關閉手機的「螢幕方向鎖定」。</span></template>
+   <template v-else>
+    <b>雙手橫握，保持水平</b>
+    <span>按下時的姿勢就是「水平」。之後轉動手機，圓環會固定在房間裡不動。</span>
+    <button class="primary" data-testid="voyage-ready" :disabled="readying" @click="readyUp">{{ readying ? '啟用中…' : '準備好了' }}</button>
+   </template>
+  </div>
   <div v-if="settings" class="tuning">
    <label for="voyage-delay">音畫校正　{{ delay>0?'+':'' }}{{ delay }} ms</label>
    <input type="range" id="voyage-delay" data-testid="voyage-offset" min="-250" max="250" step="5" v-model.number="delay">
@@ -274,7 +314,11 @@ button:disabled{opacity:.55}
 .legend{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;margin:0;font-weight:750}
 .live .legend{display:none}
 .legend span:nth-child(1){color:#8ce4ff}.legend span:nth-child(2){color:#ffca77}.legend span:nth-child(3){color:#a4f9ba}.legend span:nth-child(4){color:#ffe399}.legend span:nth-child(5){color:#e6afff}
+.gate{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:#060d22f2}
+.gate b{font-size:clamp(18px,5cqh,30px);color:#fff}.gate span{max-width:30em;font-size:14px;color:#a8dcff;line-height:1.5}.gate button{min-height:48px;padding:0 28px;font-size:17px}
 .tuning{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;gap:12px;padding:16px;width:min(94%,330px);border:1px solid #a8c6ff70;border-radius:16px;background:#08152df5;font-size:14px}
 .tuning input{accent-color:#83eaff}.tuning div{display:flex;align-items:center;justify-content:space-between}
-@container (max-height:270px){.dock{padding:2px}.setup button{min-height:27px;padding:0 6px;font-size:10px}.legend{display:none}.tuning{gap:4px;padding:8px}.steering{position:absolute;inset:auto 16% 4px}.setup{justify-content:space-between}.live .steering label,.live .steering output{display:none}}
+@container (max-height:270px){.dock{padding:2px}.setup button{min-height:27px;padding:0 6px;font-size:10px}.legend{display:none}.gate{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:#060d22f2}
+.gate b{font-size:clamp(18px,5cqh,30px);color:#fff}.gate span{max-width:30em;font-size:14px;color:#a8dcff;line-height:1.5}.gate button{min-height:48px;padding:0 28px;font-size:17px}
+.tuning{gap:4px;padding:8px}.steering{position:absolute;inset:auto 16% 4px}.setup{justify-content:space-between}.live .steering label,.live .steering output{display:none}}
 </style>
