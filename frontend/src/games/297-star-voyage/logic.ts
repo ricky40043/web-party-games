@@ -20,12 +20,13 @@ export const catchDistance = (angle: number, roll: number) => Math.min(distance(
 export const catchTurn = (angle: number, roll: number) => ((angle - roll + 90) % 180 + 180) % 180 - 90
 export const isHold = (note: Note) => note.kind === 'slide' || note.kind === 'miniSlide'
 export const NOTE_LEAD_MS = 1350
-const HIT_WINDOW = 155
+// Wide enough for a thumb following the TV's sound instead of the phone picture.
+const HIT_WINDOW = 210
 const grades: Grade[] = ['perfect+', 'perfect', 'good', 'miss']
 const points: Record<Grade, number> = { 'perfect+': 100, perfect: 99, good: 40, miss: 0 }
 const weaker = (a: Grade, b: Grade) => grades[Math.max(grades.indexOf(a), grades.indexOf(b))]
-export const timing = (delta: number): Grade => Math.abs(delta) <= 55 ? 'perfect+' : Math.abs(delta) <= 95 ? 'perfect' : Math.abs(delta) <= HIT_WINDOW ? 'good' : 'miss'
-const alignment = (delta: number): Grade => delta <= 10 ? 'perfect+' : delta <= 18 ? 'perfect' : delta <= 28 ? 'good' : 'miss'
+export const timing = (delta: number): Grade => Math.abs(delta) <= 70 ? 'perfect+' : Math.abs(delta) <= 125 ? 'perfect' : Math.abs(delta) <= HIT_WINDOW ? 'good' : 'miss'
+const alignment = (delta: number): Grade => delta <= 12 ? 'perfect+' : delta <= 20 ? 'perfect' : delta <= 30 ? 'good' : 'miss'
 
 export function holdAngle(note: Note, time: number) {
   if (note.end === undefined || note.endAngle === undefined) return note.angle
@@ -34,29 +35,27 @@ export function holdAngle(note: Note, time: number) {
 }
 
 /**
- * Every strong beat (beats 1 and 3 of each bar) carries an action and the
- * off-beats are left empty, so the player never chases small subdivisions.
- * A 16-beat phrase introduces the turning actions between taps.
+ * Every strong beat (beats 1 and 3 of each bar) carries one of three actions and
+ * the off-beats are left empty, so the player never chases small subdivisions.
  * Difficulty 1 also leaves beat 3 taps empty.
  */
 export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
   const grid = beats.map(t => Math.round(t * 1000)).filter(t => t >= 2100 && t <= 38500)
   const notes: Omit<Note, 'id'>[] = []
-  // Turn back towards level. Continuing outwards can leave the next catch
-  // behind the player’s wrist and the nearest collector on the wrong side.
+  // Each lane is at most 45° from the last, so a wrist turn reaches it within a beat or two.
   const shapes = [
-    { catch: -35, next: 33, turn: 1 },
-    { catch: 27, next: -22, turn: -1 },
-    { catch: 28, next: -30, turn: -1 },
-    { catch: -36, next: 15, turn: 1 },
+    { catch: -30, next: 15 },
+    { catch: 30, next: -15 },
+    { catch: -25, next: 20 },
+    { catch: 25, next: -20 },
   ] as const
-  // Actions only on the strong beats (1 and 3 of every bar, the kick of the music);
-  // the off-beats stay empty. A hold presses on one strong beat and releases on the next.
+  // Three actions only, all on the strong beats (1 and 3 of every bar):
+  // shoot a meteor (tap), hold the laser on a comet (hold), steer into the escape lane (catch).
   const phrases: Record<number, string>[] = [
-    { 0: 'tap', 2: 'hold', 6: 'catch', 8: 'tap', 10: 'turn', 12: 'swipe', 14: 'recatch' },
-    { 0: 'hold', 4: 'tap', 6: 'catch', 8: 'swipe', 10: 'turn', 12: 'tap', 14: 'recatch' },
-    { 0: 'tap', 2: 'hold', 6: 'catch', 8: 'swipe', 10: 'turn', 12: 'tap', 14: 'recatch' },
-    { 0: 'swipe', 2: 'tap', 4: 'tap', 6: 'catch', 8: 'tap', 10: 'turn', 12: 'tap', 14: 'recatch' },
+    { 0: 'tap', 2: 'hold', 6: 'catch', 8: 'tap', 10: 'tap', 12: 'tap', 14: 'recatch' },
+    { 0: 'hold', 4: 'tap', 6: 'catch', 8: 'hold', 12: 'tap', 14: 'recatch' },
+    { 0: 'tap', 2: 'tap', 4: 'tap', 6: 'catch', 8: 'tap', 10: 'hold', 14: 'recatch' },
+    { 0: 'tap', 2: 'hold', 6: 'catch', 8: 'tap', 10: 'tap', 12: 'tap', 14: 'recatch' },
   ]
   const add = (index: number, kind: Kind, angle: number, extra: Partial<Note> = {}) => {
     if (grid[index] !== undefined) notes.push({ t: grid[index], kind, angle: wrap(angle), ...extra })
@@ -64,19 +63,19 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
   for (let start = 0, phrase = 0; start < grid.length; start += 16, phrase++) {
     const pattern = phrases[phrase % phrases.length]
     const shape = shapes[phrase % shapes.length]
-    // The first phrase starts level. Later phrases continue from the preceding catch angle.
+    // The first phrase starts level. Later phrases continue from the preceding lane angle.
     const startBank = phrase === 0 ? 0 : shapes[(phrase - 1) % shapes.length].next
     for (const [key, action] of Object.entries(pattern)) {
       const step = Number(key)
       const index = start + step
-      const bank = step < 6 ? startBank : step < 10 ? shape.catch : step < 14 ? shape.catch + shape.turn * 30 : shape.next
-      // Alternate sides so the notes land under the left and right thumbs in turn.
-      const angle = bank + (step % 4 ? 180 : 0) + (step % 8 >= 4 ? 14 : -14)
+      const bank = step < 6 ? startBank : step < 14 ? shape.catch : shape.next
+      // Alternate sides so the meteors arrive at the left and right ships in turn.
+      const angle = bank + (step % 4 ? 180 : 0) + (step % 8 >= 4 ? 12 : -12)
       const downbeat = step % 4 === 0
       switch (action) {
         case 'tap':
           if (difficulty === 1 && !downbeat) break
-          add(index, 'tap', angle, { combined: difficulty === 4 && step === 8 })
+          add(index, 'tap', angle)
           if (difficulty >= 3 && downbeat) add(index, 'tap', angle + 180)
           break
         case 'hold': {
@@ -89,14 +88,8 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
         case 'catch':
           add(index, 'catch', shape.catch + (phrase % 2 ? 180 : 0))
           break
-        case 'turn':
-          add(index, 'rotate', angle, { dir: shape.turn })
-          break
-        case 'swipe':
-          add(index, 'flick', angle, { combined: difficulty === 4 && phrase > 0 })
-          break
         case 'recatch':
-          // The next catch sits on the other side of level, so the player turns back across.
+          // The next lane sits on the other side of level, so the player turns back across.
           add(index, 'catch', shape.next + (phrase % 2 ? 0 : 180))
           break
       }
