@@ -18,7 +18,6 @@ class StarVoyage implements MiniGame {
   const difficulty=ctx.options?.difficulty??2
   const beats=ctx.music?.beats??Array.from({length:80},(_,i)=>i*.5)
   this.chart={round:ctx.roundId,title:ctx.music?.track.id??'備援節拍',bpm:Math.round(ctx.music?.bpm??120),notes:makeChart(beats,difficulty),duration:40}
-  ctx.music?.addGuide(this.guide())
   this.flight=new VoyageHost3D(ctx.stage)
   this.canvas=ctx.createCanvas();this.canvas.canvas.style.pointerEvents='none';this.canvas.canvas.dataset.testid='voyage-host-hud'
   for(const p of ctx.players){this.judged.set(p.id,new Map());this.banks.set(p.id,0)}

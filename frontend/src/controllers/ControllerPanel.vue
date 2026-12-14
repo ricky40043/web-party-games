@@ -18,7 +18,7 @@ import { vibrate } from './motion'
 import LaundryPhone from '@/games/296-laundry-rhythm/LaundryPhone.vue'
 import VoyagePhone from '@/games/297-star-voyage/VoyagePhone.vue'
 
-const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
+const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean; localSong?: () => number | undefined }>()
 
 const components: Record<ControllerConfig['type'], Component> = {
   'single-button': SingleButton,
@@ -48,7 +48,7 @@ function pressed(lane = 0) {
 watch(() => props.state.feedback, (value) => {
   clearTimeout(feedbackTimer)
   feedback.value = value ?? null
-  if (!value) return
+  if (!value || props.config.voyageRoll) return
   if (value.kind === 'perfect') vibrate(24)
   else if (value.kind === 'miss') vibrate([24, 30, 24])
   else if (value.kind !== 'input') vibrate(14)
@@ -61,7 +61,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <VoyagePhone v-if="config.voyageRoll" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <VoyagePhone v-if="config.voyageRoll" :local-song="localSong" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <LaundryPhone v-else-if="config.laundryRing" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <div v-else class="relative flex h-full w-full flex-col">
     <p v-if="state.prompt" data-testid="controller-prompt" class="shrink-0 px-3 pt-2 text-center font-black leading-snug" :class="rhythm ? 'text-sm' : 'text-lg'">{{ state.prompt }}</p>

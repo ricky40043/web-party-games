@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch, toRaw } from 'vue'
 import { serverClock } from '@/sdk/clock'
-import { rhythmEventServerTime, rhythmPosition } from '@/sdk/rhythm-clock'
+import { VoyageTransport } from './transport'
+import { VoyageHits } from './hit-sound'
 import type { InputSender } from '@/sdk/input'
 import type { ControllerConfig,ControllerState } from '@/sdk/types'
-import { requestMotionPermission,motionSupport,vibrate } from '@/controllers/motion'
+import { requestMotionPermission,motionSupport } from '@/controllers/motion'
 import { phonePreferences } from '@/controllers/phone-preferences'
 import RhythmInputFeedback from '@/controllers/RhythmInputFeedback.vue'
 import { VoyageSteering } from './steering'
 import { VoyageJudge, aimAt, stats, type Voyage, type Entry, type Grade, type Note } from './logic'
 import { drawVoyageHostHud, geometry, targetPoint } from './visual'
 import { VoyageHost3D } from './host3d'
-const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean}>()
+const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean;localSong?:()=>number|undefined}>()
 const round=computed(()=>props.state.voyage as Voyage|undefined)
 const viewport=ref<HTMLElement>()
-let flight:VoyageHost3D|undefined,lastDraw=0
+let flight:VoyageHost3D|undefined
+let waitingLandscape=false
 const canvas=ref<HTMLCanvasElement>(),roll=ref(0),revision=ref(0)
 const feedback=ref<InstanceType<typeof RhythmInputFeedback>>()
 const tilt=new VoyageSteering()
@@ -26,8 +28,25 @@ const steeringReady=computed(()=>mode.value==='touch'||(mode.value==='motion'&&s
 let judge:VoyageJudge|undefined,raf=0,lastSend=0,lastReplay=0,lastRollSend=0,lastSensorAt=0,alive=true,request=0
 let pending:Entry[]=[],effect:{grade:Grade;note:Note;at:number}|undefined
 const starts=new Map<number,{x:number;y:number;t:number}>()
-const song=(eventTime?:number)=>props.state.rhythmClock
- ?rhythmPosition(props.state.rhythmClock,rhythmEventServerTime(serverClock.now(),eventTime)):0
+let clock=new VoyageTransport()
+const stamp=(eventTime?:number)=>{
+ const now=performance.now()
+ return eventTime!==undefined && eventTime<=now && eventTime>=now-1000 ? eventTime : now
+}
+const song=(eventTime?:number)=>clock.event(stamp(eventTime))
+const settings=ref(false), delay=ref(0), hits=ref(true)
+const sound=new VoyageHits()
+try {
+ const stored=Number(localStorage.getItem('wpg.voyage.delay'))
+ if(Number.isFinite(stored)&&Math.abs(stored)<=250)delay.value=stored
+ hits.value=localStorage.getItem('wpg.voyage.hits')!=='off'
+} catch { /* Private browsing may block storage. */ }
+watch([delay,hits],()=>{
+ try {
+  localStorage.setItem('wpg.voyage.delay',String(delay.value))
+  localStorage.setItem('wpg.voyage.hits',hits.value?'on':'off')
+ } catch { /* Keep this round's settings in memory. */ }
+})
 
 function reset(){
  tilt.reset()
@@ -41,7 +60,8 @@ function reset(){
 watch([()=>round.value?.round,()=>props.sender],()=>{
  pending=[];effect=undefined;lastSend=lastReplay=lastRollSend=0
  feedback.value?.reset()
- const notes=round.value?.notes
+ clock=new VoyageTransport()
+ const notes=toRaw(round.value?.notes)
  judge=notes?new VoyageJudge(notes,([id,grade])=>{
   pending.push([id,grade])
   revision.value++
@@ -49,7 +69,7 @@ watch([()=>round.value?.round,()=>props.sender],()=>{
   effect={grade,note,at:song()}
   const point=note.kind==='rotate'?undefined:notePoint(note)
   feedback.value?.judgment(grade,point)
-  if(grade!=='miss')vibrate(grade==='perfect+'?38:25)
+  if(grade!=='miss'&&hits.value)sound.play(note)
  }):undefined
  // Keep the calibrated neutral and active mode when a new round begins.
  revision.value++
@@ -62,20 +82,23 @@ const result=computed(()=>{void revision.value;return stats(round.value?.notes??
 
 function motion(e:DeviceMotionEvent){
  if(mode.value!=='motion')return
- const now=performance.now(),angle=tilt.sample(e,now)
+ const now=stamp(e.timeStamp),angle=tilt.sample(e,now)
  if(angle===null)return
  roll.value=angle
  sensor.value=true
+ status.value=''
  lastSensorAt=now
- if(enabled.value)judge?.sample(angle,song(e.timeStamp))
+ if(enabled.value)judge?.sample(angle,song(now),tilt.recovering)
 }
 function startMotion(){
+ waitingLandscape=window.innerHeight>window.innerWidth
  mode.value='motion'
  status.value='請雙手橫握，先保持水平'
  reset()
 }
 async function activate(){
  if(!canMotion||requesting.value)return
+ if(hits.value)sound.unlock()
  const ID=++request
  requesting.value=true
  status.value='正在啟用體感…'
@@ -109,31 +132,35 @@ function send(entries:Entry[]){
  for(let i=0;i<entries.length;i+=24)props.sender.discrete('voyage-judgments',{round:round.value.round,entries:entries.slice(i,i+24)})
 }
 function frame(){
- const t=song(),now=performance.now(),c=canvas.value
- if(mode.value==='motion'&&now-lastSensorAt>(sensor.value?1500:3500)&&status.value!=='讀不到體感資料，請橫握後重新校正'){
+ const now=performance.now(),c=canvas.value
+ if(waitingLandscape&&mode.value==='motion'&&window.innerWidth>window.innerHeight){
+  waitingLandscape=false
   reset()
+ }
+ const sample=props.state.rhythmClock
+ const t=sample?clock.frame(sample,serverClock.now(),now,delay.value,props.localSong?.()):0
+ if(mode.value==='motion'&&now-lastSensorAt>(sensor.value?1500:3500)&&status.value!=='讀不到體感資料，請橫握後重新校正'){
+  sensor.value=false
+  judge?.clear()
   status.value='讀不到體感資料，請橫握後重新校正'
  }
  if(enabled.value){
   if(mode.value==='touch')judge?.sample(roll.value,t)
   judge?.tick(t,steeringReady.value)
-  if(pending.length&&now-lastSend>=180&&props.sender){send(pending);pending=[];lastSend=now}
+  if(pending.length&&now-lastSend>=35&&props.sender){send(pending);pending=[];lastSend=now}
   if(judge&&props.sender&&now-lastReplay>=2500){send([...judge.judged]);lastReplay=now}
-  if(props.sender&&round.value&&now-lastRollSend>=125){props.sender.discrete('voyage-bank',{round:round.value.round,roll:Math.round(roll.value)});lastRollSend=now}
+  if(props.sender&&round.value&&now-lastRollSend>=60){props.sender.discrete('voyage-bank',{round:round.value.round,roll:Math.round(roll.value)});lastRollSend=now}
  }
  if(c){
   const w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),dpr=Math.min(devicePixelRatio||1,2)
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
-  if(now-lastDraw>=15) {
-   lastDraw=now
-   const f={notes:round.value?.notes??[],judged:judge?.judged??new Map(),song:t,roll:roll.value,effect,holding:judge?.holds,
+  const f={notes:judge?.notes??[],judged:judge?.judged??new Map(),song:t,roll:sensor.value?tilt.display(now):roll.value,effect,holding:judge?.holds,
     background:flight?.canvas.dataset.assetStatus==='loaded',duration:(round.value?.duration??40)*1000}
-   flight?.begin(w,h)
-   flight?.render(0,0,w,h,w,h,f)
-   flight?.end()
-   const g=c.getContext('2d')
-   if(g){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);drawVoyageHostHud(g,w,h,f,true)}
-  }
+  flight?.begin(w,h)
+  flight?.render(0,0,w,h,w,h,f)
+  flight?.end()
+  const g=c.getContext('2d')
+  if(g){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);drawVoyageHostHud(g,w,h,f,true)}
   c.dataset.songMs=String(Math.round(t))
   c.dataset.roll=String(Math.round(roll.value))
   c.dataset.holding=String(judge?.holds.size??0)
@@ -150,8 +177,9 @@ function position(e:PointerEvent){
 function down(e:PointerEvent){
  if(!enabled.value||!judge)return
  e.preventDefault()
- canvas.value?.setPointerCapture(e.pointerId)
- starts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()})
+ if(hits.value)sound.unlock()
+ if(e.isTrusted)canvas.value?.setPointerCapture(e.pointerId)
+ starts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:stamp(e.timeStamp)})
  const {aim,point}=position(e)
  feedback.value?.input(point)
  judge.press(e.pointerId,aim,song(e.timeStamp))
@@ -159,11 +187,11 @@ function down(e:PointerEvent){
 function move(e:PointerEvent){
  const p=starts.get(e.pointerId)
  if(!p||!enabled.value)return
- const now=performance.now(),travel=now-p.t<=140?Math.hypot(e.clientX-p.x,e.clientY-p.y):0
+ const now=stamp(e.timeStamp),travel=now-p.t<=140?Math.hypot(e.clientX-p.x,e.clientY-p.y):0
  judge?.move(e.pointerId,position(e).aim,song(e.timeStamp),travel)
  if(now-p.t>140||travel>=12)starts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:now})
 }
-function up(e:PointerEvent){starts.delete(e.pointerId);judge?.release(e.pointerId)}
+function up(e:PointerEvent){starts.delete(e.pointerId);judge?.release(e.pointerId,song(e.timeStamp))}
 onMounted(()=>{
  if(viewport.value){flight=new VoyageHost3D(viewport.value,true);void flight.load()}
  window.addEventListener('devicemotion',motion)
@@ -176,16 +204,18 @@ onBeforeUnmount(()=>{
  cancelAnimationFrame(raf)
  window.removeEventListener('devicemotion',motion)
  judge?.clear()
+ sound.dispose()
  flight?.dispose()
 })
 </script>
 <template>
- <section class="voyage-phone" data-testid="voyage-phone" :data-steering="steeringReady ? mode : 'waiting'">
+ <section class="voyage-phone" :class="{live:enabled&&steeringReady}" data-testid="voyage-phone" :data-steering="steeringReady ? mode : 'waiting'">
   <header class="hud">
-   <span>{{ round ? `${round.title} · ${round.bpm} BPM` : '星際節奏航行' }}</span>
-   <span data-testid="voyage-combo">{{ result.combo }} COMBO</span>
-   <span class="score" data-testid="voyage-score">{{ result.score }} 分</span>
+   <span class="title">{{ round ? `${round.title} · ${round.bpm} BPM` : '星際節奏航行' }}</span>
+   <span class="combo" data-testid="voyage-combo">{{ result.combo }} COMBO</span>
+   <span class="score" data-testid="voyage-score">{{ String(result.score).padStart(7,'0') }}</span>
   </header>
+  <div v-if="mode==='motion'" class="portrait-hint">雙手橫握，再按「回正」</div>
   <div ref="viewport" class="viewport">
    <canvas ref="canvas" data-testid="voyage-canvas" aria-label="星際節奏航行旋轉判定環"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent />
@@ -204,25 +234,47 @@ onBeforeUnmount(()=>{
    </div>
    <div v-else class="setup">
     <p class="legend"><span>藍：點任意處</span><span>橘：按住</span><span>綠：轉進兩側接收</span><span>紅右／藍左：快轉</span><span>紫：劃一下</span></p>
-    <button v-if="sensor" class="calibrate" @click="reset">校正</button>
-    <button v-else-if="canMotion" class="calibrate" data-testid="voyage-motion" :disabled="requesting" @click="activate">改用體感</button>
+    <button v-if="sensor" class="calibrate" @click="reset">回正</button>
+    <button data-testid="voyage-settings" :aria-expanded="settings" @click="settings=!settings">音畫校正</button>
+    <button v-if="!sensor&&canMotion" class="calibrate" data-testid="voyage-motion" :disabled="requesting" @click="activate">改用體感</button>
    </div>
   </footer>
+  <div v-if="settings" class="tuning">
+   <label for="voyage-delay">音畫校正　{{ delay>0?'+':'' }}{{ delay }} ms</label>
+   <input type="range" id="voyage-delay" data-testid="voyage-offset" min="-250" max="250" step="5" v-model.number="delay">
+   <small>先聽到鼓聲就往左調，先看到過線就往右調。</small>
+   <div>
+    <label><input type="checkbox" v-model="hits" @change="sound.unlock()"> 命中音</label>
+    <button @click="delay=0">歸零</button>
+    <button class="primary" @click="settings=false">完成</button>
+   </div>
+  </div>
  </section>
 </template>
 <style scoped>
-.voyage-phone{--trim:#34564a;height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;background:#101b17;color:#d5e8dd;overflow:hidden}
-.hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:7px 11px;border-bottom:1px solid var(--trim);background:#121f19;font:700 clamp(10px,2.4vw,13px)/1.3 ui-monospace,monospace}
-.hud .score{color:#ffe4a2;font-size:1.12em}
-.viewport{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;background:#071713}
+.voyage-phone{height:100%;min-height:0;min-width:0;position:relative;display:flex;flex-direction:column;background:#060d22;color:#e4f5ff;overflow:hidden;isolation:isolate;container-type:size}
+.hud{position:absolute;z-index:2;left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right));top:max(4%,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:700 clamp(10px,1.6cqw,14px)/1.1 ui-monospace,monospace;letter-spacing:.09em;text-shadow:0 1px 4px #000}
+.portrait-hint{display:none}
+@container (orientation:portrait){.portrait-hint{display:block;position:absolute;bottom:16%;width:100%;text-align:center;color:#acf7ff;font-size:13px;z-index:2;pointer-events:none}}
+.hud .title{color:#94ebff}.score{font-size:1.42em;font-variant-numeric:tabular-nums}.combo{position:absolute;opacity:0}
+.viewport{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;background:#060d22}
 .viewport canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;position:relative;z-index:1}
-.dock{padding:3px 6px;border-top:1px solid var(--trim);box-shadow:0 -2px 10px #080e0b88;background:#111f19}
-.setup,.steering{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;line-height:1.3}
-.steering{justify-content:center}.steering input{max-width:360px;width:65%;accent-color:#9bf3b8;touch-action:pan-x}
-.setup button{min-height:34px;flex:none;border:1px solid #557767;border-radius:5px;background:#23382e;color:#e7f8ed;padding:0 8px;font-size:11px;font-weight:750;white-space:nowrap}
-.setup .primary{border-color:#a1e3ae;background:#c1f2c3;color:#132f21}
-.setup button:disabled{opacity:.55}
-.setup .calibrate{min-height:28px}
+.viewport :deep(.badge){top:27%;font:italic 900 clamp(14px,4.8cqh,28px)/1 system-ui;letter-spacing:.055em;background:none;border:0;box-shadow:none;text-shadow:0 1px 4px #070b1c,0 0 14px var(--flash)}
+.viewport :deep(.badge:not([data-grade])){display:none}
+.dock{padding:5px max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#081229}
+.live .dock{position:absolute;z-index:2;inset:auto 0 0;background:none;pointer-events:none}
+.live .dock :is(button,input){pointer-events:auto}
+.setup,.steering{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;line-height:1.3}
+.live .setup{justify-content:space-between;padding:0 1%}
+.steering input{max-width:340px;width:60%;accent-color:#83eaff;touch-action:pan-x}
+.steering{font-variant-numeric:tabular-nums}.steering output{width:4em}
+button{min-height:34px;flex:none;border:1px solid #97caff66;border-radius:18px;background:#091737c9;color:#e7f8ff;padding:0 12px;font-size:12px;font-weight:650;white-space:nowrap}
+.primary{background:#97edff;color:#061127}
+button:disabled{opacity:.55}
 .legend{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;margin:0;font-weight:750}
+.live .legend{display:none}
 .legend span:nth-child(1){color:#8ce4ff}.legend span:nth-child(2){color:#ffca77}.legend span:nth-child(3){color:#a4f9ba}.legend span:nth-child(4){color:#ffe399}.legend span:nth-child(5){color:#e6afff}
+.tuning{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;gap:12px;padding:16px;width:min(94%,330px);border:1px solid #a8c6ff70;border-radius:16px;background:#08152df5;font-size:14px}
+.tuning input{accent-color:#83eaff}.tuning div{display:flex;align-items:center;justify-content:space-between}
+@container (max-height:270px){.dock{padding:2px}.setup button{min-height:27px;padding:0 6px;font-size:10px}.legend{display:none}.tuning{gap:4px;padding:8px}.steering{position:absolute;inset:auto 16% 4px}.setup{justify-content:space-between}.live .steering label,.live .steering output{display:none}}
 </style>

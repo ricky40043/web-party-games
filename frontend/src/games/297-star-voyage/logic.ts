@@ -42,11 +42,13 @@ export function holdAngle(note: Note, time: number) {
 export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
   const grid = beats.map(t => Math.round(t * 1000)).filter(t => t >= 2100 && t <= 38500)
   const notes: Omit<Note, 'id'>[] = []
+  // Turn back towards level. Continuing outwards can leave the next catch
+  // behind the player’s wrist and the nearest collector on the wrong side.
   const shapes = [
-    { catch: -35, next: 33, turn: -1 },
-    { catch: 27, next: -33, turn: 1 },
-    { catch: 48, next: -30, turn: 1 },
-    { catch: -47, next: 32, turn: -1 },
+    { catch: -35, next: 33, turn: 1 },
+    { catch: 27, next: -22, turn: -1 },
+    { catch: 28, next: -30, turn: -1 },
+    { catch: -36, next: 15, turn: 1 },
   ] as const
   // One action per beat; 'hold' also uses the following beat for its tail.
   const phrases = [
@@ -77,7 +79,7 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
           break
         case 'hold': {
           const end = grid[index + 1]
-          if (end === undefined) break
+          if (end === undefined) { add(index, 'tap', angle); break }
           const kind = difficulty >= 3 && phrase % 2 ? 'miniSlide' : 'slide'
           add(index, kind, angle, { end, endAngle: wrap(angle) })
           break
@@ -175,7 +177,12 @@ export class VoyageJudge {
     }
   }
 
-  release(id: number) {
+  release(id: number, t?: number) {
+    if (t !== undefined && this.pointers.has(id)) {
+      for (const [key, hold] of this.holds) {
+        if (hold.pointer === id) this.tickHold(this.notes[key], t)
+      }
+    }
     this.pointers.delete(id)
     this.flicked.delete(id)
   }
@@ -187,22 +194,33 @@ export class VoyageJudge {
     for (const hold of this.holds.values()) hold.pointer = undefined
   }
 
-  sample(roll: number, t: number) {
+  sample(roll: number, t: number, recovering = false) {
     this.roll = wrap(roll)
     if (!Number.isFinite(t)) return
-    if (this.history.length && t < this.history[this.history.length - 1].t) this.history = []
-    this.history = this.history.filter(sample => t - sample.t <= 195)
-    const prior = this.history.find(sample => t - sample.t >= 45)
-    if (prior && t - this.lastRotate >= 180) {
-      const delta = wrap(this.roll - prior.roll)
-      const speed = Math.abs(delta) * 1000 / (t - prior.t)
-      if (Math.abs(delta) >= 24 && speed >= 145) {
-        const note = this.notes.find(note => note.kind === 'rotate' && !this.judged.has(note.id)
-          && note.dir === Math.sign(delta) && Math.abs(t - note.t) <= HIT_WINDOW)
-        if (note) {
-          this.finish(note, timing(t - note.t))
-          this.lastRotate = t
-          this.history = []
+    if (recovering) {
+      this.history = []
+      return
+    }
+    const last = this.history[this.history.length - 1]
+    if (last && t < last.t) this.history = []
+    while (this.history.length && t - this.history[0].t > 195) this.history.shift()
+    // Test the actual burst, excluding stationary samples before the turn.
+    // A stationary endpoint must not resurrect a gesture completed too early.
+    if (last && t > last.t && t - this.lastRotate >= 180) {
+      const recent = wrap(this.roll - last.roll)
+      const note = this.notes.find(n => n.kind === 'rotate' && !this.judged.has(n.id)
+        && n.dir === Math.sign(recent) && Math.abs(t - n.t) <= HIT_WINDOW)
+      if (note && Math.abs(recent) * 1000 >= 45 * (t - last.t)) {
+        for (let i = this.history.length - 1; i >= 0; i--) {
+          const prior = this.history[i]
+          const span = t - prior.t
+          const delta = wrap(this.roll - prior.roll) * note.dir!
+          if (span >= 45 && delta >= 24 && delta * 1000 >= 145 * span) {
+            this.finish(note, timing(t - note.t))
+            this.lastRotate = t
+            this.history = []
+            break
+          }
         }
       }
     }
@@ -221,11 +239,11 @@ export class VoyageJudge {
   private tickHold(note: Note, t: number) {
     const active = this.holds.get(note.id)
     if (active) {
-      if (active.pointer === undefined) active.pointer = [...this.pointers].find(([, aim]) => within(note, aim, this.roll, t))?.[0]
+      if (active.pointer === undefined || !this.pointers.has(active.pointer)) active.pointer = [...this.pointers].find(([, aim]) => within(note, aim, this.roll, t))?.[0]
       const point = active.pointer === undefined ? undefined : this.pointers.get(active.pointer)
       if (point && within(note, point, this.roll, t)) active.lastContact = t
-      if (t - active.lastContact > 65) this.finish(note, 'miss')
-      else if (t >= note.end! && active.lastContact >= note.end! - 28) this.finish(note, active.grade)
+      if (t >= note.end! && active.lastContact >= note.end! - 28) this.finish(note, active.grade)
+      else if (t - active.lastContact > 65) this.finish(note, 'miss')
       return
     }
     if (t > note.t + HIT_WINDOW) {

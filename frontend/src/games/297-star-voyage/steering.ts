@@ -1,39 +1,72 @@
 import { wrap } from './logic'
 
-/** Clockwise screen roll is positive. Gravity supplies the absolute angle;
- * Z-axis gyro keeps it responsive, including when the phone is nearly flat. */
+type Sensor = Pick<DeviceMotionEvent, 'accelerationIncludingGravity' | 'rotationRate'> & Partial<Pick<DeviceMotionEvent, 'acceleration'>>
+
+/** Screen roll is clockwise positive. Integrate angular velocity, using gravity
+ * only as a slow drift reference when gyro data is available. */
 export class VoyageSteering {
-  private zero: number | undefined
-  private lastTime: number | undefined
+  private zero?: number
+  private lastTime?: number
   private roll = 0
+  private speed = 0
+  private lastRaw?: number
+  private recoverUntil = 0
 
   reset() {
-    this.zero = undefined
-    this.lastTime = undefined
-    this.roll = 0
+    this.zero = this.lastTime = this.lastRaw = undefined
+    this.roll = this.speed = this.recoverUntil = 0
   }
 
-  sample(event: Pick<DeviceMotionEvent, 'accelerationIncludingGravity' | 'rotationRate'>, now: number): number | null {
-    const gravity = event.accelerationIncludingGravity
-    const x = gravity?.x
-    const y = gravity?.y
-    const zRate = event.rotationRate?.alpha
-    const raw = typeof x === 'number' && typeof y === 'number' && Number.isFinite(Math.hypot(x, y)) && Math.hypot(x, y) >= 3
-      ? Math.atan2(x, -y) * 180 / Math.PI : null
-    const rate = typeof zRate === 'number' && Number.isFinite(zRate) ? zRate : null
-    if (raw === null && rate === null) return null
-    const elapsed = this.lastTime === undefined ? 0 : now - this.lastTime
-    const dt = elapsed > 0 && elapsed <= 120 ? elapsed / 1000 : 0
+  sample(event: Sensor, now: number): number | null {
+    if (!Number.isFinite(now)) return null
+    if (this.lastTime !== undefined && now <= this.lastTime) return this.roll
+    const g = event.accelerationIncludingGravity
+    const linear = event.acceleration
+    const x = (g?.x ?? NaN) - (linear?.x ?? 0)
+    const y = (g?.y ?? NaN) - (linear?.y ?? 0)
+    const magnitude = Math.hypot(x, y)
+    const raw = magnitude >= 3 && magnitude < 13 ? Math.atan2(x, -y) * 180 / Math.PI : null
+    const z = event.rotationRate?.alpha
+    const gyro = typeof z === 'number' && Number.isFinite(z)
+    if (raw === null && !gyro) return null
+    const dt = this.lastTime === undefined ? 0 : (now - this.lastTime) / 1000
     this.lastTime = now
-    const predicted = wrap(this.roll - (rate !== null && Math.abs(rate) >= 2 ? rate * dt : 0))
-    if (raw === null) {
-      this.roll = predicted
-    } else {
-      this.zero ??= wrap(raw - predicted)
-      const absolute = wrap(raw - this.zero)
-      const weight = dt ? 1 - Math.exp(-dt / (rate === null ? .027 : .065)) : 1
-      this.roll = wrap(predicted + wrap(absolute - predicted) * weight)
+    this.speed = gyro && Math.abs(z) > 1.6 ? -z : 0
+    if (!dt || dt > .15) {
+      // Never move the calibrated neutral when the browser stalls mid-turn.
+      // Ignore the stale rate and reacquire the absolute roll over several frames.
+      if (raw !== null) this.zero ??= wrap(raw - this.roll)
+      if (dt > .15) this.recoverUntil = now + 220
+      this.speed = 0
+      this.lastRaw = raw ?? undefined
+      return this.roll
     }
+    const predicted = wrap(this.roll + this.speed * dt)
+    let correction = 0
+    if (raw !== null) {
+      this.zero ??= wrap(raw - predicted)
+      const error = wrap(raw - this.zero - predicted)
+      // A single acceleration spike during a tap must not move the field.
+      const spike = this.lastRaw !== undefined && Math.abs(wrap(raw - this.lastRaw) - this.speed * dt) > 10
+      this.lastRaw = raw
+      const tau = now < this.recoverUntil ? .032 : gyro ? .32 : Math.abs(error) < 2 ? .06 : .021
+      if (!spike && Math.abs(error) > (gyro ? .35 : .12)) {
+        correction = error * (1 - Math.exp(-dt / tau))
+      }
+    }
+    this.roll = wrap(predicted + correction)
     return this.roll
+  }
+
+  // Drift correction after a suspended tab is not a physical rotation.
+  get recovering() {
+    return this.lastTime !== undefined && this.lastTime < this.recoverUntil
+  }
+
+  /** Bridge the short gap between a sensor report and the next display frame.
+   * Never extrapolate for judgement or after missing samples. */
+  display(now: number) {
+    const age = now - (this.lastTime ?? now)
+    return wrap(this.roll + this.speed * Math.max(0, Math.min(16, age, 45 - age)) / 1000)
   }
 }
