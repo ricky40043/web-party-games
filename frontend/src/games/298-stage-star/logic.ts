@@ -73,9 +73,11 @@ export interface StageItem {
 
 /** 擁有者 2026-12-16 試玩後要求舞台放大 1.3 倍 */
 export const STAGE_SCALE = 1.3
+/** 房主可調的舞台大小倍率（0.5～2，1＝2026-12-16 上線時的大小），預設 1.2 */
+export const STAGE_SIZE = 1.2
 
-export function stageRadius(n: number) {
-  return (330 + Math.max(0, Math.min(8, n) - 2) * 22) * STAGE_SCALE
+export function stageRadius(n: number, size = STAGE_SIZE) {
+  return (330 + Math.max(0, Math.min(8, n) - 2) * 22) * STAGE_SCALE * size
 }
 
 export const roundTenth = (v: number) => Math.round(v * 10) / 10
@@ -159,8 +161,10 @@ export class StageStarLogic {
     readonly spinSpeed = SPIN_SPEED,
     /** 房主可關掉道具 */
     readonly itemsEnabled = true,
+    /** 舞台大小倍率 */
+    readonly stageSize = STAGE_SIZE,
   ) {
-    this.radius = stageRadius(ids.length)
+    this.radius = stageRadius(ids.length, stageSize)
     this.players = ids.map((id, index) => {
       const p: StarPlayer = {
         id,

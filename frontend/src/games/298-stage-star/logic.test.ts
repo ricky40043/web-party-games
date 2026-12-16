@@ -228,6 +228,22 @@ describe('298 舞台搶鏡王', () => {
     }
   })
 
+  it('舞台大小預設 1.2 倍，0.5～2 倍都能開局且 8 人不重疊、都在舞台上', () => {
+    expect(new StageStarLogic(ids(4), seededRandom(1)).radius).toBeCloseTo((330 + 44) * 1.3 * 1.2, 5)
+    for (const size of [0.5, 1, 2]) {
+      for (const n of [2, 8]) {
+        const L = new StageStarLogic(ids(n), seededRandom(n), undefined, true, size)
+        expect(L.radius).toBeCloseTo((330 + (n - 2) * 22) * 1.3 * size, 5)
+        L.players.forEach((p, i) => {
+          expect(Math.hypot(p.body.x - CX, p.body.y - CY)).toBeLessThan(L.radius - PLAYER_R)
+          for (const q of L.players.slice(i + 1)) expect(Math.hypot(p.body.x - q.body.x, p.body.y - q.body.y)).toBeGreaterThan(PLAYER_R * 2)
+        })
+        run(L, TOTAL_SEC + 0.5, 0.05)
+        expect(L.ended).toBe(true)
+      }
+    }
+  })
+
   it('8 人亂衝整局不會產生 NaN，分數總和不超過幕的總秒數', () => {
     const rnd = seededRandom(11)
     const L = new StageStarLogic(ids(8), seededRandom(12))

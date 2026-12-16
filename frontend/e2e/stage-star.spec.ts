@@ -7,6 +7,8 @@ import bot from './bots/298-stage-star'
  *   BASE=http://localhost:8095 PLAYERS=4 npx playwright test e2e/stage-star.spec.ts
  */
 const N = Number(process.env.PLAYERS ?? 4)
+/** 舞台大小（百分比，50～200）；不給就用預設 */
+const SIZE = process.env.STAGE_SIZE
 // 大廳 3D 在無 GPU 的機器上用軟體繪圖，主執行緒常忙到點擊要等好幾秒
 test.use({ actionTimeout: 20_000 })
 
@@ -16,6 +18,14 @@ test(`298 舞台搶鏡王 ${N} 人實玩到結算`, async ({ browser }, info) =>
   const { host, players } = party
   try {
     await startWithPlaylist(party, ['298-stage-star'])
+    // 進階設定收在右上角齒輪裡
+    const gear = host.getByTestId('quality-toggle')
+    await gear.click()
+    const slider = host.getByTestId('game-option-stageSize')
+    await expect(host.getByTestId('stage-size-value')).toHaveText('1.2 倍')
+    if (SIZE) await slider.fill(SIZE)
+    await host.screenshot({ path: info.outputPath(`298-${N}p-options.png`) })
+    await gear.click()
     await host.getByTestId('begin-round').click()
     const canvas = host.getByTestId('stage-star-3d')
     await expect(canvas).toHaveAttribute('data-render-engine', 'webgl', { timeout: 45_000 })

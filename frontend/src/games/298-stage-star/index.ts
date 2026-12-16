@@ -56,7 +56,8 @@ class StageStarGame implements MiniGame {
   initialize() {
     const spin = Number(this.ctx.options?.spinSpeed ?? 260) / 100
     const items = Number(this.ctx.options?.items ?? 1) !== 0
-    this.logic = new StageStarLogic(this.ctx.players.map((p) => p.id), this.ctx.random, spin > 0 ? spin : 2.6, items)
+    const size = Number(this.ctx.options?.stageSize ?? 120) / 100
+    this.logic = new StageStarLogic(this.ctx.players.map((p) => p.id), this.ctx.random, spin > 0 ? spin : 2.6, items, size > 0 ? size : undefined)
     this.view = new StageStarScene(this.ctx, this.logic)
     this.hud = this.ctx.createCanvas()
     this.hud.canvas.style.pointerEvents = 'none'

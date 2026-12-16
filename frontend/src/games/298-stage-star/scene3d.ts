@@ -177,12 +177,14 @@ export class StageStarScene {
   constructor(private ctx: GameContext, logic: StageStarLogic) {
     this.stageR = logic.radius * S
     const R = this.stageR
+    /** 鏡頭距離、霧與光束高度都跟著舞台大小走 */
+    const zoom = STAGE_SCALE * logic.stageSize
     this.engine = new three.PartyThreeEngine(ctx.stage, {
       skyTop: 0x1a0b24,
       skyBottom: 0x2b0f1e,
       fogColor: 0x1a0a16,
-      fogNear: 40 * STAGE_SCALE,
-      fogFar: 110 * STAGE_SCALE,
+      fogNear: 40 * Math.max(1, zoom),
+      fogFar: 110 * Math.max(1, zoom),
       fov: 40,
     })
     this.engine.canvas.dataset.testid = 'stage-star-3d'
@@ -210,8 +212,8 @@ export class StageStarScene {
       direction: [0, 0.78, 0.63],
       lookAtOffset: [0, 0.6, 0.4],
       fov: 40,
-      minDistance: 17,
-      maxDistance: 30 * STAGE_SCALE,
+      minDistance: 17 * Math.min(1, zoom),
+      maxDistance: 30 * zoom,
       bounds: { minX: -R, maxX: R, minZ: -R, maxZ: R },
     })
 
@@ -306,7 +308,7 @@ export class StageStarScene {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     })
-    const coneH = 16
+    const coneH = 16 * Math.max(1, logic.stageSize)
     const cone = new THREE.CylinderGeometry(0.25, SPOT_R * S * 1.25, coneH, 40, 1, true)
     cone.translate(0, coneH / 2, 0)
     this.spotCone = new THREE.Mesh(cone, this.spotConeMat)
