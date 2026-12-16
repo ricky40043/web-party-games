@@ -14,17 +14,13 @@ import { drawVoyageHostHud, geometry, targetPoint } from './visual'
 import { VoyageHost3D } from './host3d'
 const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean;localSong?:()=>number|undefined}>()
 const round=computed(()=>props.state.voyage as Voyage|undefined)
-// Before the music starts the host waits for every phone to be held sideways.
+import { CALIBRATION_TAPS as CAL_TAPS, TURN_TARGETS, calibrationPulse, nextTurn, type Metronome } from './calibration'
 const gate=computed(()=>props.state.voyageGate===true)
 const landscape=ref(typeof window==='undefined'||window.innerWidth>window.innerHeight||navigator.maxTouchPoints===0)
-const readySent=ref(false),readying=ref(false)
-// Tap-along calibration: the TV clicks on known server times; five taps give this phone's offset.
-type Metronome={startServerMs:number;intervalMs:number;count:number}
 const metro=computed(()=>props.state.voyageMetronome as Metronome|null|undefined)
-const CAL_TAPS=5
-const calib=ref<'idle'|'tapping'|'done'>('idle'),taps=ref<number[]>([])
+const taps=ref<number[]>([]),turns=ref(0),beat=ref(-1),pulse=ref(false),left=ref(10)
 const fmt=(v:number)=>(v>0?'+':'')+v+' ms'
-const spread=computed(()=>taps.value.length?Math.max(...taps.value)-Math.min(...taps.value):0)
+let lastBeat=-1,alignedSince=0
 const viewport=ref<HTMLElement>()
 let flight:VoyageHost3D|undefined
 let waitingLandscape=false
@@ -70,8 +66,7 @@ function reset(){
 
 watch([()=>round.value?.round,()=>props.sender],()=>{
  pending=[];effect=undefined;lastSend=lastReplay=lastRollSend=0
- readySent.value=false
- calib.value='idle';taps.value=[]
+ taps.value=[];turns.value=0;lastBeat=-1;alignedSince=0
  feedback.value?.reset()
  clock=new VoyageTransport()
  const notes=toRaw(round.value?.notes)
@@ -121,40 +116,34 @@ async function activate(){
  if(ok)startMotion()
  else {mode.value='unselected';status.value='體感權限未開啟，可重試或使用滑桿'}
 }
-function startCalibration(){
- if(!props.sender||!round.value)return
- taps.value=[]
- calib.value='tapping'
- props.sender.discrete('voyage-calibrating',{round:round.value.round})
-}
 function calTap(e:PointerEvent){
  const m=metro.value
- if(calib.value!=='tapping'||!m)return
+ if(!gate.value||!m||!landscape.value||taps.value.length>=CAL_TAPS)return
  e.preventDefault()
- // The tap's own time on the shared server clock, not when this handler ran.
- const tap=serverClock.now()-(performance.now()-stamp(e.timeStamp))
- const k=Math.round((tap-m.startServerMs)/m.intervalMs)
- if(k<0||k>=m.count)return
- taps.value=[...taps.value,Math.round(tap-(m.startServerMs+k*m.intervalMs))]
- if(taps.value.length<CAL_TAPS)return
- // Median ignores one stray tap. Positive = you hear the click later than the phone thinks.
- delay.value=calibrationOffset(taps.value)
- calib.value='done'
-}
-async function readyUp(){
- if(!props.sender||!round.value||readying.value||!landscape.value)return
- readying.value=true
  if(hits.value)sound.unlock()
- // Same tap grants motion permission on iOS; without it the slider stays available.
- if(canMotion&&!(mode.value==='motion'&&sensor.value)&&phonePreferences.value?.motion!==false)await activate()
- if(!alive)return
- if(mode.value==='motion')reset()
- else if(mode.value==='unselected')useTouch()
- // The posture held now is level: the next sensor sample becomes the neutral.
- status.value=''
- props.sender.discrete('voyage-ready',{round:round.value.round})
- readySent.value=true
- readying.value=false
+ const tap=serverClock.now()-(performance.now()-stamp(e.timeStamp))
+ const hit=calibrationPulse(m,tap,lastBeat)
+ if(!hit)return
+ if(!taps.value.length)props.sender?.discrete('voyage-calibrating',{round:round.value?.round})
+ lastBeat=hit.index
+ taps.value.push(hit.delta)
+ if(taps.value.length===CAL_TAPS)delay.value=calibrationOffset(taps.value)
+}
+function updateCalibration(){
+ const m=metro.value
+ if(!gate.value||!m)return
+ const now=serverClock.now(),elapsed=now-m.startServerMs
+ left.value=Math.max(0,Math.ceil((m.endsServerMs-now)/1000))
+ beat.value=Math.floor(elapsed/m.intervalMs)
+ pulse.value=elapsed>=0&&beat.value<m.count&&elapsed%m.intervalMs<120
+ if(taps.value.length<CAL_TAPS||turns.value>=TURN_TARGETS.length)return
+ const next=nextTurn(turns.value,roll.value)
+ if(!landscape.value||!steeringReady.value||next===turns.value){alignedSince=0;return}
+ if(!alignedSince)alignedSince=now
+ if(now-alignedSince<100)return
+ turns.value=next
+ alignedSince=0
+ if(next===TURN_TARGETS.length)props.sender?.discrete('voyage-ready',{round:round.value?.round})
 }
 function orientation(){
  const wide=window.innerWidth>window.innerHeight||navigator.maxTouchPoints===0
@@ -187,6 +176,7 @@ function send(entries:Entry[]){
  for(let i=0;i<entries.length;i+=24)props.sender.discrete('voyage-judgments',{round:round.value.round,entries:entries.slice(i,i+24)})
 }
 function frame(){
+ updateCalibration()
  const now=performance.now(),c=canvas.value
  if(waitingLandscape&&mode.value==='motion'&&window.innerWidth>window.innerHeight){
   waitingLandscape=false
@@ -298,29 +288,30 @@ onBeforeUnmount(()=>{
     <button v-if="!sensor&&canMotion" class="calibrate" data-testid="voyage-motion" :disabled="requesting" @click="activate">改用體感</button>
    </div>
   </footer>
-  <div v-if="gate" class="gate" data-testid="voyage-gate">
-   <template v-if="readySent"><b>準備完成</b><span>等其他玩家，全員準備好就開始</span></template>
-   <template v-else-if="!landscape"><b>請把手機打橫</b><span>雙手橫握。若畫面沒有轉過來，請關閉手機的「螢幕方向鎖定」。</span></template>
-   <template v-else>
-    <b>雙手橫握，保持水平</b>
-    <div v-if="metro" class="calib" data-testid="voyage-calibration">
-     <template v-if="calib==='idle'">
-      <span>先校正拍點：電視會發出「嗒、嗒」聲，跟著聲音點 5 下。目前校正 {{ fmt(delay) }}</span>
-      <button data-testid="voyage-calibrate" @click="startCalibration">開始校正</button>
-     </template>
-     <div v-else-if="calib==='tapping'" class="calib-pad" data-testid="voyage-calibrate-pad" @pointerdown="calTap">
-      <b>跟著電視的「嗒」聲點這裡</b>
-      <span class="dots"><i v-for="i in CAL_TAPS" :key="i" :class="{on:i<=taps.length}" /></span>
-      <small>{{ taps.map(fmt).join('　') }}</small>
-     </div>
-     <template v-else>
-      <span data-testid="voyage-calibration-result">每一下差：{{ taps.map(fmt).join('　') }}<br>已套用校正 <b>{{ fmt(delay) }}</b>（＋代表你聽到的聲音比畫面晚）</span>
-      <span v-if="spread>150" class="warn">5 下差距 {{ spread }} ms，點得不太穩，建議重測</span>
-      <button @click="startCalibration">重測</button>
-     </template>
+  <div v-if="gate" class="gate" data-testid="voyage-gate" :data-turns="turns">
+   <b>橫握校正 · {{ left }} 秒後開始</b>
+   <template v-if="!landscape"><b>請把手機打橫</b><span>若畫面沒有轉過來，請關閉螢幕方向鎖定。</span></template>
+   <template v-else-if="metro">
+    <div v-if="taps.length<CAL_TAPS" class="calib-pad" :class="{pulse}" data-testid="voyage-calibrate-pad" :data-beat="beat" @pointerdown="calTap">
+     <b>{{ metro.audible ? '跟著主機的「嗒」聲' : '跟著亮光' }}點 5 下</b>
+     <span class="dots"><i v-for="i in CAL_TAPS" :key="i" :class="{on:i<=taps.length}" /></span>
+     <small>保持水平，接著左右轉動手機</small>
     </div>
-    <span>按「準備好了」時的姿勢就是水平，之後轉動手機，圓環固定在房間裡不動。</span>
-    <button class="primary" data-testid="voyage-ready" :disabled="readying" @click="readyUp">{{ readying ? '啟用中…' : '準備好了' }}</button>
+    <template v-else>
+     <span data-testid="voyage-calibration-result">已套用校正 {{ fmt(delay) }}</span>
+     <template v-if="turns<TURN_TARGETS.length">
+      <b>{{ ['向左慢轉','向右慢轉','回正'][turns] }} · 讓綠線對齊兩側白點</b>
+      <div class="course"><i :style="{transform:'rotate('+(TURN_TARGETS[turns]-roll)+'deg)'}"/></div>
+     </template>
+     <b v-else>準備完成</b>
+    </template>
+    <div class="methods">
+     <button v-if="canMotion&&!sensor" data-testid="voyage-calibrate-motion" :disabled="requesting" @click="activate">啟用體感</button>
+     <button v-if="sensor" @click="reset">回正</button>
+     <button v-if="mode!=='touch'" @click="useTouch">改用滑桿</button>
+     <input v-else aria-label="滑桿轉向校正" type="range" min="-120" max="120" :value="roll" @input="steerTouch">
+    </div>
+    <small v-if="status">{{ status }}</small>
    </template>
   </div>
   <div v-if="settings" class="tuning">
@@ -358,17 +349,16 @@ button:disabled{opacity:.55}
 .legend{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;margin:0;font-weight:750}
 .live .legend{display:none}
 .legend span:nth-child(1){color:#8ce4ff}.legend span:nth-child(2){color:#ffca77}.legend span:nth-child(3){color:#a4f9ba}.legend span:nth-child(4){color:#ffe399}.legend span:nth-child(5){color:#e6afff}
-.gate{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:#060d22f2}
-.calib{display:flex;flex-direction:column;align-items:center;gap:6px}.calib span{color:#d7f2ff}.calib .warn{color:#ffcf8a}
-.calib-pad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:min(80vw,420px);height:min(34vh,150px);border:2px solid #7fe8ff;border-radius:18px;background:#0b2a4ccc;touch-action:none;user-select:none;cursor:pointer}
+.gate{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;padding:2cqh;text-align:center;background:#060d22f2}
+.gate b{font-size:clamp(14px,5cqh,24px);color:white}.gate span,.gate small{color:#a8dcff;font-size:clamp(11px,4cqh,16px)}
+.calib-pad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;width:min(80vw,420px);height:min(42cqh,160px);border:2px solid #538cb7;border-radius:18px;background:#0b2a4ccc;touch-action:none;user-select:none;cursor:pointer}
+.calib-pad.pulse{border-color:#9cfbff;background:#125077;box-shadow:0 0 20px #7fe8ff55}
 .dots{display:flex;gap:10px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #7fe8ff}.dots i.on{background:#7fe8ff}
-.gate b{font-size:clamp(18px,5cqh,30px);color:#fff}.gate span{max-width:30em;font-size:14px;color:#a8dcff;line-height:1.5}.gate button{min-height:48px;padding:0 28px;font-size:17px}
+.course{display:flex;width:min(60cqh,210px);height:min(24cqh,84px);align-items:center;gap:6px}
+.course::before,.course::after{content:'';width:10px;height:10px;border-radius:50%;background:white}
+.course i{flex:1;height:4px;border-radius:4px;background:#65ffaf;box-shadow:0 0 10px #65ffaf}
+.methods{display:flex;gap:12px}.methods button{min-height:clamp(30px,13cqh,48px);padding:0 14px;font-size:clamp(12px,4cqh,17px)}.methods input{width:min(60vw,340px);accent-color:#83eaff}
 .tuning{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;gap:12px;padding:16px;width:min(94%,330px);border:1px solid #a8c6ff70;border-radius:16px;background:#08152df5;font-size:14px}
 .tuning input{accent-color:#83eaff}.tuning div{display:flex;align-items:center;justify-content:space-between}
-@container (max-height:270px){.dock{padding:2px}.setup button{min-height:27px;padding:0 6px;font-size:10px}.legend{display:none}.gate{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:#060d22f2}
-.calib{display:flex;flex-direction:column;align-items:center;gap:6px}.calib span{color:#d7f2ff}.calib .warn{color:#ffcf8a}
-.calib-pad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:min(80vw,420px);height:min(34vh,150px);border:2px solid #7fe8ff;border-radius:18px;background:#0b2a4ccc;touch-action:none;user-select:none;cursor:pointer}
-.dots{display:flex;gap:10px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #7fe8ff}.dots i.on{background:#7fe8ff}
-.gate b{font-size:clamp(18px,5cqh,30px);color:#fff}.gate span{max-width:30em;font-size:14px;color:#a8dcff;line-height:1.5}.gate button{min-height:48px;padding:0 28px;font-size:17px}
-.tuning{gap:4px;padding:8px}.steering{position:absolute;inset:auto 16% 4px}.setup{justify-content:space-between}.live .steering label,.live .steering output{display:none}}
+@container (max-height:270px){.dock{padding:2px}.setup button{min-height:27px;padding:0 6px;font-size:10px}.legend{display:none}.tuning{gap:4px;padding:8px}.steering{position:absolute;inset:auto 16% 4px}.setup{justify-content:space-between}.live .steering label,.live .steering output{display:none}}
 </style>

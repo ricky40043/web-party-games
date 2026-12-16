@@ -2,6 +2,7 @@ import {defineGame,draw,type Canvas2D,type GameContext,type MiniGame,type Player
 import {acceptEntries,makeChart,stats,wrap,type Grade,type Note,type Voyage} from './logic'
 import {VoyageHost3D} from './host3d'
 import {drawVoyageHostHud} from './visual'
+import {calibrationSchedule, VOYAGE_CALIBRATION_MS} from './calibration'
 import {serverClock} from '@/sdk/clock'
 class StarVoyage implements MiniGame {
  private canvas!:Canvas2D
@@ -34,26 +35,22 @@ class StarVoyage implements MiniGame {
   })
  }
  async loadAssets(){await this.flight.load()}
- /** Wait until every phone is held sideways and its player pressed ready (at most 10 s). */
+ /** One bounded pre-roll. All players can practice turns until the song starts. */
  beforeStart(){
   const {ctx}=this
   // Practice stand-ins (P2…) have no phone of their own.
   for(const p of ctx.players)if(/^local-(?!1$)/.test(p.id))this.ready.add(p.id)
   this.gateOpen=true
-  this.gateEnds=performance.now()+10000
-  // Calibration metronome on the TV: one click per strong beat of this song (every 2 beats, like the notes), for up to 30 s.
-  // Phones compare their taps with these server times, which includes the TV's own sound delay.
-  const intervalMs=Math.round(120000/(this.chart.bpm||120))
-  const startServerMs=Math.round(serverClock.now()+1200)
-  const count=Math.ceil(30000/intervalMs)
-  const offset=performance.now()-serverClock.now()
-  const playing=ctx.music?.metronome(Array.from({length:count},(_,i)=>startServerMs+i*intervalMs+offset))??false
+  const now=performance.now()
+  const serverNow=serverClock.now()
+  this.gateEnds=now+VOYAGE_CALIBRATION_MS
+  const m=calibrationSchedule(serverNow,this.chart.bpm)
+  const audible=ctx.music?.metronome(Array.from({length:m.count},(_,i)=>m.startServerMs+i*m.intervalMs+now-serverNow))??false
   ctx.sendToPlayers({voyage:this.chart,voyageGate:true,locked:true,prompt:'',
-   voyageMetronome:playing?{startServerMs,intervalMs,count}:null})
+   voyageMetronome:{...m,audible}})
   return new Promise<void>(resolve=>{
    const tick=()=>{
-    const all=ctx.players.every(p=>this.ready.has(p.id))
-    if(all||performance.now()>=this.gateEnds){this.gateOpen=false;ctx.music?.stopMetronome();resolve();return}
+    if(performance.now()>=this.gateEnds){this.gateOpen=false;ctx.music?.stopMetronome();resolve();return}
     this.drawGate()
     ctx.requestFrame(tick)
    }
@@ -65,9 +62,9 @@ class StarVoyage implements MiniGame {
   g.clearRect(0,0,w,h)
   g.fillStyle='#060d22f0';g.fillRect(0,0,w,h)
   draw.text(g,'星際節奏航行',w/2,h*.2,48,'#c9f4ff')
-  draw.text(g,'請把手機打橫、雙手握好，可先跟著「嗒」聲點 5 下校正，再按「準備好了」',w/2,h*.32,30,'#ffffff')
+  draw.text(g,'雙手橫握，跟拍點 5 下，再向左、向右轉入綠色航道並回正',w/2,h*.32,30,'#ffffff')
   const left=Math.max(0,Math.ceil((this.gateEnds-performance.now())/1000))
-  draw.text(g,`全員準備好就開始（最多再等 ${left} 秒）`,w/2,h*.4,26,'#9fdcff')
+  draw.text(g,`${left} 秒後自動開始`,w/2,h*.4,26,'#9fdcff')
   this.ctx.players.forEach((p,i)=>{
    const ok=this.ready.has(p.id)
    const busy=!ok&&this.calibrating.has(p.id)
@@ -81,10 +78,8 @@ class StarVoyage implements MiniGame {
  }
  onPlayerInput(input:PlayerInput){
   if(input.inputType==='voyage-calibrating'){
-   // Give a player who is tapping along up to 8 more seconds (once each).
    if(this.gateOpen&&!this.calibrating.has(input.playerId)&&this.ctx.players.some(p=>p.id===input.playerId)){
     this.calibrating.add(input.playerId)
-    this.gateEnds=Math.max(this.gateEnds,performance.now()+8000)
    }
    return
   }
@@ -125,7 +120,7 @@ class StarVoyage implements MiniGame {
 export default defineGame({
  gameId:'297-star-voyage',thumbnail:'🚀',controller:{type:'rhythm',lanes:2,voyageRoll:true},scoring:{unit:'分'},
  instructions:[
-  '雙手橫握手機、按「準備好了」，那時的姿勢就是水平。圓環左右兩側是你的兩艘飛船。',
+  '雙手橫握手機，開局 10 秒跟拍點 5 下，再左右轉動對準航道並回正。',
   '打隕石：隕石飛到圓環時，點螢幕任意處開砲擊落。',
   '長隕石：拖著長尾巴的隕石，按住不放，雷射一路打到尾巴通過。',
   '逃生航道：出現綠色直線航道時，轉動手機讓飛船開進航道，拍點時保持住。',
