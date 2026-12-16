@@ -321,8 +321,22 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
                 {{ roundMeta?.duration }} 秒 → <span data-testid="scaled-duration" class="font-bold text-party-300">{{ scaledDuration }} 秒</span>
               </p>
               <label v-for="option in roundMeta?.options" :key="option.key" class="flex items-center justify-between gap-2">
-                {{ option.label }}
+                <template v-if="option.key === 'stageSize'">
+                  <span class="whitespace-nowrap">舞台大小：<span data-testid="stage-size-value" class="font-bold text-party-300">{{ ((gameOptions[option.key] ?? option.default) / 100).toFixed(1) }} 倍</span></span>
+                  <input
+                    type="range"
+                    :min="option.values[0]"
+                    :max="option.values[option.values.length - 1]"
+                    :step="option.values[1] - option.values[0]"
+                    :value="gameOptions[option.key] ?? option.default"
+                    :data-testid="`game-option-${option.key}`"
+                    class="w-full accent-amber-400"
+                    @input="gameOptions[option.key] = Number(($event.target as HTMLInputElement).value)"
+                  />
+                </template>
+                <template v-else>{{ option.label }}</template>
                 <select
+                  v-if="option.key !== 'stageSize'"
                   :value="gameOptions[option.key] ?? option.default"
                   @change="gameOptions[option.key] = Number(($event.target as HTMLSelectElement).value)"
                   :data-testid="`game-option-${option.key}`"
