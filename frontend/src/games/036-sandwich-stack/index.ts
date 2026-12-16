@@ -11,6 +11,7 @@ import {
 import {
   BEAT_MS,
   generateChart,
+  chartForTrack,
   SandwichLogic,
   type HitEvent,
   type Judge,
@@ -86,7 +87,10 @@ class SandwichStack implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    this.notes = generateChart(this.ctx.random, this.ctx.duration, this.ctx.music ? b=>this.ctx.music!.beatAt(b)*1000 : undefined)
+    const music = this.ctx.music
+    this.notes = music
+      ? chartForTrack(this.ctx.random, music.beats, Math.min(this.ctx.duration, music.track.duration))
+      : generateChart(this.ctx.random, this.ctx.duration)
     this.logic = new SandwichLogic(
       this.ctx.players.map((p) => p.id),
       this.notes,

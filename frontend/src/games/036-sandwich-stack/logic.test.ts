@@ -1,9 +1,12 @@
+import { buildCustomTrackBeats, CUSTOM_MP3_TRACKS } from '@/sdk/custom-tracks'
+import { playableTimes } from '@/sdk/beat-evidence'
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk/random'
 import {
   BEAT_MS,
   gainFor,
   generateChart,
+  chartForTrack,
   ITEMS_PER_SANDWICH,
   judgeOffset,
   LEAD_BEATS,
@@ -126,5 +129,27 @@ describe('036 三明治疊疊：判定與計分', () => {
     expect(g.scores()).toEqual({ a: 0, b: 300, c: 300 })
     expect(g.isOver(39.99, 40)).toBe(false)
     expect(g.isOver(40, 40)).toBe(true)
+  })
+})
+
+const songs = [
+  ...CUSTOM_MP3_TRACKS.map(spec => ({ id: spec.id, beats: buildCustomTrackBeats(spec, 40) })),
+  { id: 'legacy', beats: Array.from({ length: 75 }, (_, i) => Math.round(i * 60000 / 112) / 1000) },
+]
+it.each(songs)('$id 每個強拍都有動作，保留完整四料一蓋', ({ id, beats }) => {
+  const notes = chartForTrack(seededRandom(id), beats, 40)
+  const times = playableTimes(beats, Math.round(beats[LEAD_BEATS] * 1000), 39250)
+  const hits = new Set(notes.map(n => n.t))
+  const allowed = new Set(times.map(n => n.t))
+  expect(notes.length % 5).toBe(0)
+  expect(hits.size).toBe(notes.length)
+  for (const { t, index } of times) {
+    if (index % 2 === 0) expect(hits.has(t)).toBe(true)
+  }
+  notes.forEach((note, i) => {
+    expect(allowed.has(note.t)).toBe(true)
+    expect(note.group).toBe(Math.floor(i / 5))
+    expect(note.lane).toBe(i % 5 === 4 ? 1 : 0)
+    expect(note.kind === 'bread').toBe(note.lane === 1)
   })
 })

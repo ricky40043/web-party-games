@@ -1,3 +1,5 @@
+import { playableTimes } from '@/sdk/beat-evidence'
+
 /**
  * 036 三明治疊疊：純規則，不碰畫面。
  * - 譜面：BPM 105、兩軌。每份三明治 = 4 個食材（lane 0 放料）＋ 1 片吐司（lane 1 蓋上），之後休息 2 拍
@@ -44,6 +46,31 @@ const PATTERNS: number[][] = [
   [0, 1.5, 2, 3],
   [0, 1, 1.5, 3],
 ]
+
+export function chartForTrack(random: () => number, beats: readonly number[], duration: number): Note[] {
+  if (beats.length <= LEAD_BEATS) return []
+  const from = Math.round(beats[LEAD_BEATS] * 1000)
+  const times = playableTimes(beats, from, duration * 1000 - 750)
+  const size = ITEMS_PER_SANDWICH + 1
+  // 每份必須四料一蓋。僅從尾段減少多餘的半拍，再考慮弱拍，保留全部重拍。
+  let extra = times.length % size
+  for (const halves of [true, false]) {
+    for (let i = times.length - 1; extra && i >= 0; i--) {
+      const index = times[i].index
+      if (halves ? !Number.isInteger(index) : index % 2 === 1) {
+        times.splice(i, 1)
+        extra--
+      }
+    }
+  }
+  return times.map(({ t }, id) => {
+    const group = Math.floor(id / size)
+    const step = id % size
+    if (step === ITEMS_PER_SANDWICH) return { id, t, group, lane: 1, kind: 'bread', pitch: 0 }
+    const kind = INGREDIENTS[Math.floor(random() * INGREDIENTS.length)]
+    return { id, t, group, lane: 0, kind, pitch: step * 2 }
+  })
+}
 
 export function generateChart(random: () => number, durationSec: number, atBeat = (beat:number)=>beat*BEAT_MS): Note[] {
   const endMs = durationSec * 1000 - 2000
