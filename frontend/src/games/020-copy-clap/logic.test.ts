@@ -104,3 +104,13 @@ describe('020 跟我拍拍', () => {
     expect(g.scores()).toEqual({ a: 0, b: 0 })
   })
 })
+
+it.each(NOTE_COUNTS)('%i 音示範的每個主拍都能拍回，短拍必有前後兩拍', n => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const pattern = makePattern(n, seededRandom(seed))
+    const times = pattern.map(note => note.t)
+    expect(times[n-1] % 500).toBe(0)
+    for (let t=0; t<=times[n-1]; t+=500) expect(times).toContain(t)
+    expect(judge(pattern, pattern.map(note => ({...note,t:note.t+1500}))).perfect).toBe(n)
+  }
+})

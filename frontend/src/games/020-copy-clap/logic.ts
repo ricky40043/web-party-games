@@ -15,7 +15,7 @@ export const GRADES = [
   { within: 350, points: 1 },
 ]
 /** 兩個音的間隔（毫秒） */
-export const GAPS = [300, 450, 600]
+export const CLAP_BEAT_MS = 500
 /** 每輪每人最多記錄幾下（避免亂按灌爆訊息） */
 export const MAX_TAPS = 24
 
@@ -43,10 +43,12 @@ export interface Judgement {
 /** 產生 n 個音的節奏；兩軌都至少出現一次 */
 export function makePattern(n: number, rnd: () => number): Note[] {
   const notes: Note[] = []
-  let t = 0
-  for (let i = 0; i < n; i++) {
-    if (i > 0) t += GAPS[Math.floor(rnd() * GAPS.length)]
+  // 與開局校正同為 120 BPM；插入半拍時一定演示完整的「主、半、主」。
+  for (let t = 0; notes.length < n; t += CLAP_BEAT_MS) {
     notes.push({ lane: rnd() < 0.5 ? 0 : 1, t })
+    if (notes.length + 2 <= n && rnd() < .45) {
+      notes.push({ lane: rnd() < 0.5 ? 0 : 1, t: t + CLAP_BEAT_MS / 2 })
+    }
   }
   if (n >= 2 && notes.every((x) => x.lane === notes[0].lane)) {
     const k = 1 + Math.floor(rnd() * (n - 1))
