@@ -1,3 +1,5 @@
+import { playableTimes } from '@/sdk/beat-evidence'
+
 /**
  * 035 熱狗接接樂：純規則，不碰畫面。
  * - 譜面：BPM 95、單軌；每小節從節奏型裡挑一種，偶爾出現切分音（落在半拍上）
@@ -55,12 +57,23 @@ export function generateChart(
   durationSec: number,
   atBeat = (beat: number) => beat * BEAT_MS,
   customPatterns?: readonly (readonly number[])[],
+  recordedBeats?: readonly number[],
 ): Note[] {
-  const endMs = durationSec * 1000 - 2000
+  const endMs = durationSec * 1000 - (customPatterns || recordedBeats ? 750 : 2000)
   const notes: Note[] = []
   let bar = 0
   let pitch = 4
   let kindIdx = Math.floor(random() * TOPPINGS.length)
+  const add = (t: number, sync: boolean) => {
+    pitch = Math.max(0, Math.min(7, pitch + Math.floor(random() * 5) - 2))
+    if (random() < 0.6) kindIdx = (kindIdx + 1 + Math.floor(random() * (TOPPINGS.length - 1))) % TOPPINGS.length
+    notes.push({ id: notes.length, t, kind: TOPPINGS[kindIdx], pitch, sync })
+  }
+  if (recordedBeats) {
+    const from = Math.round(recordedBeats[LEAD_BEATS] * 1000)
+    for (const { t, index } of playableTimes(recordedBeats, from, endMs)) add(t, !Number.isInteger(index))
+    return notes
+  }
   for (let beat = LEAD_BEATS; ; beat += 4, bar++) {
     let pattern: readonly number[]
     if (bar === 0) {
@@ -79,12 +92,11 @@ export function generateChart(
       pattern = pool[Math.floor(random() * pool.length)]
     }
     let added = false
-    for (const off of pattern) {
+    // 五首原創曲在每個整拍和半拍均有敲擊。保留切分，同時補齊每小節兩個重音。
+    for (const off of [...new Set([0, 2, ...pattern])].sort((a, b) => a - b)) {
       const t = Math.round(atBeat(beat + off))
       if (t > endMs) break
-      pitch = Math.max(0, Math.min(7, pitch + Math.floor(random() * 5) - 2))
-      if (random() < 0.6) kindIdx = (kindIdx + 1 + Math.floor(random() * (TOPPINGS.length - 1))) % TOPPINGS.length
-      notes.push({ id: notes.length, t, kind: TOPPINGS[kindIdx], pitch, sync: off % 1 !== 0 })
+      add(t, !Number.isInteger(off))
       added = true
     }
     if (!added) break

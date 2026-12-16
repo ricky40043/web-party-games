@@ -1,3 +1,5 @@
+import { buildCustomTrackBeats, CUSTOM_MP3_TRACKS } from '@/sdk/custom-tracks'
+import { playableTimes } from '@/sdk/beat-evidence'
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk/random'
 import { buildHotdogBeats, chooseHotdogTrack, HOTDOG_TRACKS } from './music'
@@ -56,6 +58,15 @@ describe('035 熱狗接接樂：譜面', () => {
         const c = beats[i + 1] ?? a + 0.5
         return (a + (c - a) * (b - i)) * 1000
       }, track.patterns)
+      const hits = new Set(notes.map(n => n.t))
+      const drums = new Set<number>()
+      beats.forEach((t, i) => {
+        if (i < LEAD_BEATS || t > 39.25) return
+        if (i % 2 === 0) expect(hits.has(Math.round(t * 1000))).toBe(true)
+        drums.add(Math.round(t * 1000))
+        drums.add(Math.round((t + (beats[i + 1] - t) * 0.5) * 1000))
+      })
+      expect(notes.every(n => drums.has(n.t))).toBe(true)
       expect(notes.some((n) => n.sync)).toBe(true)
       const gaps = new Set(notes.slice(1).map((n, i) => Math.round((n.t - notes[i].t) / 40)))
       expect(gaps.size).toBeGreaterThanOrEqual(4)
@@ -136,4 +147,12 @@ describe('035 熱狗接接樂：判定', () => {
     expect(g.isOver(39.9, 40)).toBe(false)
     expect(g.isOver(40, 40)).toBe(true)
   })
+})
+
+it.each(CUSTOM_MP3_TRACKS)('$id 不套用熱狗原創節奏型，只接原曲實測連拍', spec => {
+  const beats = buildCustomTrackBeats(spec, spec.duration)
+  const notes = generateChart(seededRandom(spec.id), spec.duration, undefined, undefined, beats)
+  const times = playableTimes(beats, Math.round(beats[LEAD_BEATS] * 1000), spec.duration * 1000 - 750)
+  expect(notes.map(n => n.t)).toEqual(times.map(n => n.t))
+  expect(notes.map(n => n.sync)).toEqual(times.map(n => !Number.isInteger(n.index)))
 })

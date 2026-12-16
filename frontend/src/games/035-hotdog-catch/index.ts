@@ -98,6 +98,7 @@ class HotdogCatch implements MiniGame {
       this.ctx.duration,
       this.ctx.music ? b => this.ctx.music!.beatAt(b) * 1000 : undefined,
       this.track.patterns,
+      this.ctx.music?.track.file ? this.ctx.music.beats : undefined,
     )
     this.phoneNotes = this.notes.map(n => ({
       t: n.t,
