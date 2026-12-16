@@ -25,14 +25,16 @@ class SnowGame implements MiniGame{
   this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x759cc5,skyBottom:0xe9f5ff,fogColor:0xc9deef,fogNear:45,fogFar:100,fov:42})
   this.engine.camera.position.set(0,28,24);this.engine.camera.lookAt(0,0,0)
   const floor=new THREE.Mesh(new THREE.BoxGeometry(32,.45,20),new THREE.MeshStandardMaterial({color:0xe8f5ff,roughness:1}));floor.position.y=-.25;floor.receiveShadow=true;this.engine.scene.add(floor)
-  this.assets=new three.AssetManager(three.hostArtStyle.resolveEffective(this.ctx.gameId));this.engine.scene.add(this.assets.root)
+  // This beta is not marked Detailed-ready yet. Load existing licensed snow assets.
+  const compact=three.hostArtStyle.resolvePreference(this.ctx.gameId)==='classic'
+  this.assets=new three.AssetManager('detailed');this.engine.scene.add(this.assets.root)
   if(this.engine.renderer){
    void Promise.allSettled([
     this.assets.loadPbrMaterial('material.snow.01',{repeat:[7,4],roughness:.92,metalness:0}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
-    this.assets.placeModel('nature.rock.boulder.01',Array.from({length:14},(_,i)=>({x:-22+i*3.4,y:-.4,z:-12-(i%2)*2,height:2+i%3}))),
-    this.assets.placeModel('nature.tree.oak.01',Array.from({length:10},(_,i)=>({x:-21+i*4.6,y:-.4,z:-17-(i%2)*2,height:6+i%3}))),
+    this.assets.placeModel('nature.rock.boulder.01',Array.from({length:compact?8:14},(_,i)=>({x:-22+i*(compact?6:3.4),y:-.4,z:-12-(i%2)*2,height:2+i%3,tint:0xc8dbe8}))),
+    this.assets.placeModel('nature.tree.oak.01',Array.from({length:compact?5:10},(_,i)=>({x:-21+i*(compact?10:4.6),y:-.4,z:-17-(i%2)*2,height:6+i%3,tint:0xc9dbe9}))),
     this.assets.applyHdri(this.engine.scene,'hdri.snow.01',{asBackground:true,backgroundBlurriness:.12}),
-   ]).then(results=>{if(!this.destroyed)this.engine.canvas.dataset.snowAssets=results.every(r=>r.status==='fulfilled')?'loaded':'partial'})
+   ]).then(results=>{if(!this.destroyed)this.engine.canvas.dataset.snowAssets=results.every(r=>r.status==='fulfilled'&&r.value!==null)?'loaded':'partial'})
   }
   this.particles=new three.ParticleSystem();this.engine.scene.add(this.particles.group)
   for(const [i,f] of this.logic.fighters.entries()){
