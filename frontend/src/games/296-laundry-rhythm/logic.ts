@@ -1,3 +1,4 @@
+import { playableBeat, subdivisionMs } from '@/sdk/beat-evidence'
 export type Kind = 'tap'|'hold'|'slide'|'touch'|'touchHold'|'break'|'ex'|'shake'
 export type Grade = 'perfect'|'great'|'good'|'miss'
 export type TimingBias = 'fast'|'late'|'exact'
@@ -133,14 +134,20 @@ export function makeChart(beats:readonly number[], difficulty=2):Note[] {
 
  // 盡量從小節第 1 拍（idx % 4 === 0）起算，讓 16 拍樂句與音樂小節完全同相
  const alignedStart = indexed.findIndex(item => item.idx % 4 === 0 && item.idx <= indexed[0].idx + 3)
- const b = (alignedStart >= 0 && indexed.length - alignedStart >= 20 ? indexed.slice(alignedStart) : indexed).map(x => x.t)
+ const aligned = (alignedStart >= 0 && indexed.length - alignedStart >= 20 ? indexed.slice(alignedStart) : indexed)
+ const b = aligned.map(x => x.t)
+ const audible = (i:number) => !!aligned[i] && playableBeat(beats,aligned[i].idx)
 
- const out:Note[] = []
+ // Cover strong beats between the approach lead-in and the first complete bar.
+ const out:Note[] = indexed.filter(x=>x.idx<aligned[0].idx).filter(x=>x.idx%2===0)
+  .map(({t,idx},id)=>({id,t,kind:'tap',lane:idx%8,end:t,turn:0}))
  const shakeBeats = Math.min(6, Math.max(2, Math.floor(b.length / 10)))
  const mainEnd = Math.max(0, b.length - shakeBeats)
 
  const add = (i:number, kind:Kind, lane:number, span=0, turn=0) => {
   if (b[i] === undefined || b[i + span] === undefined) return
+  if (!audible(i)) return
+  if (span && !audible(i+span)) { kind = kind==='touchHold'?'touch':'tap'; span=0 }
   out.push({ id: out.length, t: b[i], kind, lane: ((lane % 8) + 8) % 8, end: b[i + span], turn })
  }
 
@@ -160,8 +167,8 @@ export function makeChart(beats:readonly number[], difficulty=2):Note[] {
   if (p === 1) {
    if (difficulty >= 2) add(i, 'tap', base + dir)
    if (difficulty === 3 && b[i + 1] !== undefined && b[i + 1] - b[i] >= 400) {
-    const mid = Math.round((b[i] + b[i + 1]) / 2)
-    out.push({ id: out.length, t: mid, kind: 'tap', lane: ((base + dir * 2) % 8 + 8) % 8, end: mid, turn: 0 })
+    const mid = subdivisionMs(beats,aligned[i].idx)
+    if (mid !== undefined && audible(i) && mid-b[i]>=200 && b[i+1]-mid>=200) out.push({ id: out.length, t: mid, kind: 'tap', lane: ((base + dir * 2) % 8 + 8) % 8, end: mid, turn: 0 })
    }
    i += 1
    continue
@@ -229,7 +236,7 @@ export function makeChart(beats:readonly number[], difficulty=2):Note[] {
 
  // 脫水衝刺段：踩在最後數拍的中央滾筒節拍
  for (let i = mainEnd; i < b.length; i++) {
-  if (difficulty === 1 && (i - mainEnd) % 2 === 1 && i < b.length - 1) continue
+  if (difficulty === 1 && aligned[i].idx % 2 === 1) continue
   add(i, 'shake', i % 8)
  }
 

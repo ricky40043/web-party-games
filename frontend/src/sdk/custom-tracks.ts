@@ -1,3 +1,4 @@
+import { measuredBeats } from './beat-evidence'
 import type { MusicTrack } from './rhythm-timeline'
 
 export interface CustomMp3Spec {
@@ -89,6 +90,8 @@ export function musicTrackLabel(gameId: string, value: number): string {
 }
 
 export function buildCustomTrackBeats(spec: CustomMp3Spec, duration: number): number[] {
+  const measured = measuredBeats(spec.file, duration)
+  if (measured) return measured
   const period = 60 / spec.bpm
   const beats: number[] = []
   for (let i = 0; ; i++) {
@@ -111,12 +114,12 @@ export async function loadCustomMp3Track(
     const res = await fetch(url)
     if (!res.ok) return null
     const decoded = await ac.decodeAudioData(await res.arrayBuffer())
-    const beats = buildCustomTrackBeats(spec, Math.max(duration, decoded.duration))
+    const beats = buildCustomTrackBeats(spec, Math.min(duration, decoded.duration))
     const track: MusicTrack = {
       id: spec.title,
       file: spec.file,
       bpm: spec.bpm,
-      offset: spec.offset,
+      offset: beats[0] ?? spec.offset,
       duration: decoded.duration,
       beats,
     }

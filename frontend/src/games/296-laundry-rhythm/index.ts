@@ -48,7 +48,6 @@ class LaundryRhythm implements MiniGame {
  private done = false
  private calOpen = false
  private calEndsPerf = 0
- private calMaxPerf = 0
  private calState?: LaundryCalibration
  private calReady = new Set<string>()
  private calProgress = new Map<string, { taps: number; offsetMs: number | null }>()
@@ -317,24 +316,23 @@ class LaundryRhythm implements MiniGame {
 
   const bpm = Math.max(96, Math.min(144, this.chart.bpm || 120))
   const scale = ctx.timeScale || 1
-  const beatMs = Math.round((60000 / bpm) * scale)
+  const beatMs = Math.min(800, Math.round((60000 / bpm) * scale))
   const originServerMs = serverClock.now()
   const nowPerf = performance.now()
   this.calOpen = true
-  // 無人操作時 11 秒自動開局（相容 CI 自動化測試）；有人開始點擊時自動延長給予充裕校準與驗收時間
-  this.calEndsPerf = nowPerf + 11000
-  this.calMaxPerf = nowPerf + 28000
+  // 量測和驗收共用十秒，重試不延長。
+  this.calEndsPerf = nowPerf + 10000
   this.calState = {
    round: this.chart.round,
    originServerMs,
    beatMs,
    bpm,
-   endsServerMs: originServerMs + 11000,
+   endsServerMs: originServerMs + 10000,
   }
   ctx.sendToPlayers({
    laundry: this.chart,
    laundryCalibrate: this.calState,
-   locked: true,
+   locked: false,
    prompt: '',
   })
 
@@ -349,7 +347,7 @@ class LaundryRhythm implements MiniGame {
     resolve()
    }
    const tick = (perf: number) => {
-    if (this.closed) {
+    if (this.closed || perf >= this.calEndsPerf) {
      finish()
      return
     }
@@ -373,9 +371,6 @@ class LaundryRhythm implements MiniGame {
       finish()
       return
      }
-    } else if (perf >= this.calEndsPerf) {
-     finish()
-     return
     }
 
     this.drawCalibrationStage(dt, elapsedMs, beatMs, Math.max(0, (this.calEndsPerf - perf) / 1000))
@@ -554,15 +549,6 @@ class LaundryRhythm implements MiniGame {
     const rawOff = Number(input.inputData?.offsetMs)
     const offsetMs = Number.isFinite(rawOff) ? Math.max(-240, Math.min(240, Math.round(rawOff))) : null
     this.calProgress.set(input.playerId, { taps, offsetMs })
-    // 玩家正在主動點擊校正或試點驗收時，自動延長等待時間，絕不中途切斷！
-    this.calEndsPerf = Math.min(this.calMaxPerf, Math.max(this.calEndsPerf, performance.now() + 10000))
-    if (this.calState) {
-     this.calState = {
-      ...this.calState,
-      endsServerMs: serverClock.now() + Math.round(this.calEndsPerf - performance.now()),
-     }
-     this.ctx.sendToPlayers({ laundryCalibrate: this.calState })
-    }
     return
    }
    if (input.inputType === 'laundry-cal-done') {

@@ -82,3 +82,25 @@ describe('laundry rhythm local judgement',()=>{
  expect(j.judged.get(0)).toBe('perfect')
  })
 })
+import { CUSTOM_MP3_TRACKS, buildCustomTrackBeats } from '@/sdk/custom-tracks'
+import { playableBeat, subdivisionMs } from '@/sdk/beat-evidence'
+import { makeRhythmScore } from '@/sdk/rhythm-score'
+
+it('covers strong beats and only charts audible runs on all 30 songs',()=>{
+ const ac={createBuffer:(_:number,length:number)=>{const pcm=new Float32Array(length);return {getChannelData:()=>pcm}}} as unknown as AudioContext
+ const grids=CUSTOM_MP3_TRACKS.map(track=>buildCustomTrackBeats(track,40))
+ for(let i=0;i<20;i++)grids.push(makeRhythmScore(ac,'296-laundry-rhythm','audit',40,i).track.beats)
+ for(const beats of grids)for(const level of [1,2,3]){
+  const chart=makeChart(beats,level)
+  const used=new Set(chart.flatMap(n=>[n.t,n.end]))
+  const allowed=new Set<number>()
+  beats.forEach((sec,i)=>{
+   const t=Math.round(sec*1000)
+   if(t>=1800&&t<=37500&&i%2===0)expect(used.has(t)).toBe(true)
+   if(playableBeat(beats,i))allowed.add(t)
+   const mid=subdivisionMs(beats,i)
+   if(mid!==undefined)allowed.add(mid)
+  })
+  expect([...used].every(t=>allowed.has(t))).toBe(true)
+ }
+},30000)
