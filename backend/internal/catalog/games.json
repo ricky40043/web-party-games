@@ -10172,6 +10172,37 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 299,
+      "gameId": "299-snowcraft",
+      "options": [
+        {
+          "key": "teamSize",
+          "label": "每隊總人數（含電腦）",
+          "values": [
+            5,
+            10
+          ],
+          "default": 10
+        }
+      ],
+      "name": "雪球大亂鬥",
+      "controllerType": "joystick",
+      "duration": 60,
+      "mechanic": "隨機均衡分隊，拉動雪球控制射程與冷卻，暈眩期間免傷，累計三次命中淘汰；以存活人數決勝。",
+      "scaling": "1–8 真人，電腦補至每隊5或10人",
+      "tier": "P2",
+      "category": "玩家攻防、碰撞與追捕",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "team",
+        "practice"
+      ],
+      "playStyle": "team",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }

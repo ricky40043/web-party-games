@@ -5064,5 +5064,12 @@
    "outputFps": 30,
    "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f"
   }
+ },
+ "299-snowcraft": {
+  "thumbnail": "❄️",
+  "is3D": true,
+  "cover": false,
+  "preview": false,
+  "formats": []
  }
 }

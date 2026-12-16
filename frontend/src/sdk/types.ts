@@ -82,6 +82,8 @@ export interface ControllerConfig {
   laundryRing?: boolean
   /** Dedicated rotation-control space rhythm cockpit. */
   voyageRoll?: boolean
+  /** SnowCraft dual-touch movement and slingshot. */
+  snowSling?: boolean
   /** rhythm 的軌道數 */
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
