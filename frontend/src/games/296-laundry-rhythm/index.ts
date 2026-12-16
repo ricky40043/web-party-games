@@ -5,6 +5,7 @@ import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame
 import { serverClock } from '@/sdk/clock'
 import {
  CALIBRATION_TAPS,
+ laundryCountIn,
  acceptEntries,
  gradeAt,
  makeChart,
@@ -317,11 +318,11 @@ class LaundryRhythm implements MiniGame {
    }
   }
 
-  const bpm = Math.max(96, Math.min(144, this.chart.bpm || 120))
-  const scale = ctx.timeScale || 1
-  const beatMs = Math.min(800, Math.round((60000 / bpm) * scale))
   const originServerMs = serverClock.now()
   const nowPerf = performance.now()
+  const {beatMs, clicks} = laundryCountIn(this.chart.bpm, ctx.timeScale || 1, nowPerf)
+  const scheduled = ctx.music?.metronome(clicks)
+  const bpm = Math.round(60000 / beatMs)
   this.calOpen = true
   // 量測和驗收共用十秒，重試不延長。
   this.calEndsPerf = nowPerf + 10000
@@ -345,6 +346,7 @@ class LaundryRhythm implements MiniGame {
 
   return new Promise<void>(resolve => {
    const finish = () => {
+    ctx.music?.stopMetronome()
     this.calOpen = false
     this.calState = undefined
     resolve()
@@ -360,7 +362,7 @@ class LaundryRhythm implements MiniGame {
     const elapsedMs = serverClock.now() - originServerMs
     const beatFloat = elapsedMs / beatMs
     const currentBeat = Math.floor(beatFloat)
-    if (currentBeat >= 1 && currentBeat > lastSpokenBeat) {
+    if (!scheduled && currentBeat >= 1 && currentBeat > lastSpokenBeat) {
      lastSpokenBeat = currentBeat
      const downbeat = currentBeat % 4 === 1
      ctx.audio.beep(downbeat ? 987.77 : 659.25, 0.075, 'triangle', downbeat ? 0.17 : 0.13)

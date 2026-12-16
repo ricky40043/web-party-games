@@ -12,6 +12,12 @@ export interface LaundryCalibration {
  endsServerMs: number
 }
 export const CALIBRATION_TAPS = 5
+export function laundryCountIn(bpm: number, scale: number, start: number) {
+ const beatMs = 60000 * scale / (bpm || 120)
+ const clicks: number[] = []
+ for (let i=1; i*beatMs < 10000; i++) clicks.push(start + i*beatMs)
+ return {beatMs, clicks}
+}
 export type Entry = [number,Grade]
 export interface JudgeDetail { id:number; grade:Grade; bias:TimingBias; deltaMs:number; note:Note }
 

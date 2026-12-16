@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest'
-import { LaundryJudge,OUTER_RADIUS,SPAWN_RADIUS,computeCalibrationOffset,hitOuterLane,makeChart,measureBeatTapDelta,point,target,slidePoint,stats,acceptEntries,type Note,type Grade } from './logic'
+import { laundryCountIn, LaundryJudge,OUTER_RADIUS,SPAWN_RADIUS,computeCalibrationOffset,hitOuterLane,makeChart,measureBeatTapDelta,point,target,slidePoint,stats,acceptEntries,type Note,type Grade } from './logic'
 import { MOVE_LEAD_MS,outerApproachState } from './drum-renderer'
 const n=(kind:Note['kind'],end=1000):Note=>({id:0,kind,t:1000,end,lane:0,turn:3})
 describe('laundry rhythm local judgement',()=>{
@@ -104,3 +104,11 @@ it('covers strong beats and only charts audible runs on all 30 songs',()=>{
   expect([...used].every(t=>allowed.has(t))).toBe(true)
  }
 },30000)
+
+it.each([88,93,100,103,112,123,124,130,150])('校正使用 %i BPM 原速，十秒後不再發聲', bpm => {
+ const {beatMs, clicks} = laundryCountIn(bpm, 1, 321)
+ expect(beatMs).toBeCloseTo(60000/bpm)
+ expect(clicks[0]).toBeCloseTo(321 + beatMs)
+ expect(clicks.at(-1)).toBeLessThan(10321)
+ expect(clicks.at(-1)! + beatMs).toBeGreaterThanOrEqual(10321 - 1e-6)
+})
