@@ -102,8 +102,11 @@ class StageStarGame implements MiniGame {
 
   onPlayerInput(input: PlayerInput) {
     if (!this.started || this.paused || this.logic.ended) return
-    if (input.inputType === 'press') this.logic.setHolding(input.playerId, true)
-    else if (input.inputType === 'release') this.logic.setHolding(input.playerId, false)
+    if (input.inputType === 'press') {
+      // 玩家是看著當下的畫面按的：把訊號在路上的時間補回去，方向才會是他看到的那個方向
+      const lag = (this.ctx.now() - this.ctx.inputTime(input)) / 1000
+      this.logic.setHolding(input.playerId, true, Number.isFinite(lag) ? lag : 0)
+    } else if (input.inputType === 'release') this.logic.setHolding(input.playerId, false)
   }
 
   onPlayerDisconnected(playerId: string) {
@@ -218,6 +221,7 @@ class StageStarGame implements MiniGame {
         on: p.onStage,
         s: roundTenth(p.score),
         b: Math.ceil(p.bombLeft),
+        q: this.logic.isFlung(p) ? 1 : 0,
       })),
     })
   }
@@ -321,7 +325,7 @@ class StageStarGame implements MiniGame {
           ev.kind === 'bomb'
             ? `${BOMB_FUSE} 秒後爆炸，快撞別人傳出去！`
             : ev.kind === 'megaphone'
-              ? '全場的人都被震開！'
+              ? '全場的人都被震飛出舞台！'
               : ev.kind === 'grow'
                 ? '變大 6 秒，撞人 2 倍力！'
                 : '自己變小 5 秒，小心被撞飛！'
@@ -360,13 +364,10 @@ class StageStarGame implements MiniGame {
     const L = this.logic
     for (const p of L.players) {
       let prompt: string
-      let locked = false
       if (L.phase === 'break') {
         prompt = '🎭 中場休息…'
-        locked = true
       } else if (!p.onStage) {
-        prompt = `💥 出局！${Math.ceil(p.respawnLeft)} 秒後回場`
-        locked = true
+        prompt = `💥 出局！${Math.ceil(p.respawnLeft)} 秒後回場，可以先按住`
       } else if (p.bombLeft > 0) {
         prompt = `💣 ${Math.ceil(p.bombLeft)} 秒後爆炸！快撞別人把炸彈傳出去`
       } else if (L.holder === p.id) {
@@ -382,11 +383,11 @@ class StageStarGame implements MiniGame {
       } else {
         prompt = `按住衝刺，把 ${this.name(L.holder)} 撞下舞台！`
       }
-      const key = `${prompt}|${locked}`
+      const key = prompt
       if (!force && this.phoneState.get(p.id) === key) continue
       this.phoneState.set(p.id, key)
-      if (locked) L.setHolding(p.id, false)
-      this.ctx.sendToPlayers({ prompt, locked }, [p.id])
+      // 出局和中場也不鎖按鈕：解鎖訊息要再等一趟網路，先按住就能一回場馬上走
+      this.ctx.sendToPlayers({ prompt, locked: false }, [p.id])
     }
     if (force || L.now - this.lastScoreSend >= 0.5) {
       this.lastScoreSend = L.now
@@ -503,7 +504,7 @@ export default defineGame({
     '角色會一直原地轉圈，按住手機按鈕就停止轉圈、朝面向的方向直線前進',
     '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人要把你撞下舞台搶走它',
     '共三幕；最後 30 秒分數最低的人變魔王：體型 2 倍、撞人 2 倍力、被撞只退一半',
-    '舞台會出現道具，碰到就發動：💣定時炸彈（撞人就傳出去，10 秒後炸飛拿著的人）、📢大聲公（震開全場）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
+    '舞台會出現道具，碰到就發動：💣定時炸彈（撞人就傳出去，10 秒後炸飛拿著的人）、📢大聲公（把全場震飛出去）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
   ],
   thumbnail: '🎭',
   controller: { type: 'hold-release', label: '按住前進' },

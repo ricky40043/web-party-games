@@ -48,14 +48,14 @@ test(`298 舞台搶鏡王 ${N} 人實玩到結算`, async ({ browser }, info) =>
         lastState = (await canvas.getAttribute('data-stage-star', { timeout: 1000 }).catch(() => null)) ?? lastState
         // 每種道具第一次出現、第一次有人頂著炸彈時各拍一張，供人工看模型與大小
         const st = lastState ? JSON.parse(lastState) : null
-        const seen = [...(st?.items ?? []).map((i: { k: string }) => i.k), ...(st?.players.some((p: { b: number }) => p.b > 0) ? ['carry'] : [])]
+        const seen = [...(st?.items ?? []).map((i: { k: string }) => i.k), ...(st?.players.some((p: { b: number }) => p.b > 0) ? ['carry'] : []), ...(st?.players.some((p: { q: number }) => p.q) ? ['quake'] : [])]
         for (const k of seen) {
           if (shotKinds.has(k)) continue
           shotKinds.add(k)
-          await new Promise((r) => setTimeout(r, 500))
+          if (k !== 'quake') await new Promise((r) => setTimeout(r, 500))
           await host.screenshot({ path: info.outputPath(`298-${N}p-item-${k}.png`) }).catch(() => {})
         }
-        await new Promise((r) => setTimeout(r, 500))
+        await new Promise((r) => setTimeout(r, 200))
       }
     })()
     snap('item', 50_000)
