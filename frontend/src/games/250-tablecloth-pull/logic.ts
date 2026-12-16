@@ -1,3 +1,4 @@
+import { playableTimes } from '@/sdk/beat-evidence'
 import { PartyRound } from '@/sdk/round-216-base'
 
 export type PullDir = 'left' | 'right' | 'down'
@@ -16,7 +17,7 @@ function detectPlayerDir(dx: number, dz: number): PullDir | null {
   if (!Number.isFinite(dx) || !Number.isFinite(dz)) return null
   if (Math.hypot(dx, dz) < 0.3) return null
   if (Math.abs(dx) >= Math.abs(dz)) return dx < 0 ? 'left' : 'right'
-  return dz > 0 ? 'down' : 'down'
+  return dz > 0 ? 'down' : null
 }
 
 export class Logic extends PartyRound {
@@ -48,19 +49,14 @@ export class Logic extends PartyRound {
 
   private buildCues(duration: number, random: () => number, beats?: readonly number[]) {
     // 優先直接以歌曲真實拍點建立三階段漸進式節奏譜面；無外部拍點時以 120 BPM (0.5s/beat) 建立
-    const grid =
-      beats && beats.length >= 16
-        ? beats.filter((t) => t >= 1.3 && t <= duration - 0.6)
-        : Array.from({ length: Math.floor((duration - 1.5) / 0.5) }, (_, i) => Math.round((1.5 + i * 0.5) * 1000) / 1000)
-
-    let idx = 0
-    let cueNum = 0
+    const grid = beats?.length ? beats : Array.from({ length: duration * 2 }, (_, i) => i / 2)
     let prevDir: PullDir = 'down'
-    while (idx < grid.length) {
-      const rawAt = grid[idx]
-      const at = this.atBeat ? this.atBeat(rawAt) : rawAt
-      if (at >= duration - 0.5) break
-      const progress = at / Math.max(1, duration)
+    let weakCount = 0
+    for (const {t, index} of playableTimes(grid, 1300, (duration - .6) * 1000, false)) {
+      const at = !beats?.length && this.atBeat ? this.atBeat(t / 1000) : t / 1000
+      const progress = at / duration
+      const weak = index % 2 === 1
+      if (weak && (progress < .3 || (progress < .65 && index % 4 !== 3))) continue
 
       // 決定方向（避免連續三次同方向，增加操作變化）
       let dir = DIRS[Math.floor(random() * DIRS.length)]
@@ -71,25 +67,9 @@ export class Logic extends PartyRound {
 
       // 決定桌布種類：前段純練習，中段加陷阱紅布，後段加金色香檳塔＋高密集雙連抽
       let kind: PullKind = 'normal'
-      if (progress >= 0.3 && cueNum >= 4) {
-        const roll = random()
-        if (roll < (progress >= 0.65 ? 0.22 : 0.16)) kind = 'trap'
-        else if (progress >= 0.55 && roll < 0.48) kind = 'gold'
-      }
-
+      if (weak && weakCount++ % 4 === 0) kind = 'trap'
+      else if (progress >= .55 && random() < .28) kind = 'gold'
       this.cues.push({ at, dir, kind })
-      cueNum++
-
-      // 節奏密度三階段漸快：前段 2 拍一抽，中段加入 1 拍雙連抽，後段 1~2 拍高能連抽
-      let stepBeats = 2
-      if (progress < 0.3) {
-        stepBeats = 2
-      } else if (progress < 0.65) {
-        stepBeats = kind === 'trap' ? 2 : cueNum % 3 === 0 ? 1 : 2
-      } else {
-        stepBeats = kind === 'trap' ? 2 : cueNum % 2 === 0 ? 1 : 2
-      }
-      idx += stepBeats
     }
   }
 
@@ -149,7 +129,7 @@ export class Logic extends PartyRound {
     }
 
     const pushedDir = detectPlayerDir(p.dx, p.dz)
-    if (pushedDir !== null && pushedDir !== cue.dir) {
+    if (pushedDir !== cue.dir) {
       // 推錯方向把杯子全掃倒
       this.combo[id] = 0
       this.result[id] = 0
@@ -157,20 +137,13 @@ export class Logic extends PartyRound {
       return true
     }
 
-    const matchedDir = pushedDir === cue.dir
     const perfectWin = cue.kind === 'gold' ? 0.08 : 0.095
     const isPerfect = err <= perfectWin
 
     this.combo[id] = (this.combo[id] ?? 0) + 1
     const comboBonus = Math.min(3, Math.floor(this.combo[id] / 3))
 
-    let base = 0
-    if (cue.kind === 'gold') {
-      base = isPerfect ? (matchedDir ? 7 : 4) : matchedDir ? 3 : 2
-    } else {
-      base = isPerfect ? (matchedDir ? 4 : 3) : matchedDir ? 2 : 1
-    }
-
+    const base = cue.kind === 'gold' ? (isPerfect ? 7 : 3) : (isPerfect ? 4 : 2)
     p.score += base + comboBonus
     this.result[id] = isPerfect ? 3 : 1
     this.outcome[id] = isPerfect ? 'perfect' : 'good'

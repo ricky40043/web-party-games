@@ -73,3 +73,29 @@ describe('250-tablecloth-pull', () => {
     expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)
   })
 })
+
+import { buildCustomTrackBeats, CUSTOM_MP3_TRACKS } from '@/sdk/custom-tracks'
+import { playableBeat } from '@/sdk/beat-evidence'
+
+it.each([...CUSTOM_MP3_TRACKS, null])('保留主拍，連拍須有敲擊 %s', spec => {
+  const grid = spec ? buildCustomTrackBeats(spec, 36) : Array.from({length:72}, (_,i) => i/2)
+  const g = new Logic(['a'], () => .42, 36, undefined, undefined, grid)
+  const times = g.cues.filter(c => c.kind !== 'trap').map(c => c.at)
+  const ms = grid.map(t => Math.round(t*1000))
+  const actual = times.map(t => Math.round(t*1000))
+  ms.forEach((t,i) => {
+    if (i%2===0 && t>=1300 && t<=35400) expect(actual).toContain(t)
+  })
+  for (const t of actual) expect(playableBeat(grid, ms.indexOf(t))).toBe(true)
+})
+
+it('往上或搖桿置中都不能代替向下抽布', () => {
+  const game = make()
+  const down = game.cues.find(c => c.dir === 'down' && c.kind === 'normal')!
+  game.axis('a', 0, -1)
+  for (const id of ['a','b']) {
+    game.press(id, down.at)
+    expect(game.outcome[id]).toBe('wrong-dir')
+    expect(game.players[id].score).toBe(0)
+  }
+})

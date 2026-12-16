@@ -164,7 +164,7 @@ class Game extends RhythmStage<Logic> {
       })
 
       const targetAt = cue?.at ?? now + 1
-      const onBeat = now >= targetAt - 0.08 && now <= targetAt + 0.12
+      const onBeat = now >= targetAt && now <= targetAt + 0.12
       const lampMat = a.lamp.material as THREE.MeshStandardMaterial
       if (cue?.kind === 'trap') lampMat.color.setHex(onBeat ? 0xef4444 : 0x7f1d1d)
       else if (cue?.kind === 'gold') lampMat.color.setHex(onBeat ? 0xfef08a : 0xca8a04)
@@ -199,7 +199,7 @@ export default defineGame({
     '越後面節奏越快，還會出現金色香檳塔（雙倍分）！',
     '看到 💣 紅色陷阱布千萬別抽，抽錯會翻桌扣分！',
   ],
-  controller: { type: 'joystick', rhythmTap: true, actionButton: '抽布' },
+  controller: { type: 'joystick', actionButton: '抽布' },
   scoring: { unit: '分' },
   create: (ctx) => new Game(ctx),
 })
