@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {defineGame,draw,three,type GameContext,type MiniGame,type Canvas2D,type PlayerInput,type GameResult,type RosterPlayer} from '@/sdk'
-import {SnowLogic,HALF_X,HALF_Y,type Fighter} from './logic'
+import {SnowLogic} from './logic'
 const COLORS={red:'#f43f5e',blue:'#0284c7'} as const
 const LABELS={red:'紅隊',blue:'藍隊'} as const
 class SnowGame implements MiniGame{
