@@ -1,3 +1,5 @@
+import { playableBeat } from '../../sdk/beat-evidence'
+
 export type Kind = 'tap' | 'slide' | 'miniSlide' | 'catch' | 'flick' | 'rotate'
 export type Grade = 'perfect+' | 'perfect' | 'good' | 'miss'
 export interface Note {
@@ -34,13 +36,14 @@ export function holdAngle(note: Note, time: number) {
   return wrap(note.angle + wrap(note.endAngle - note.angle) * progress)
 }
 
-/**
- * Every strong beat (beats 1 and 3 of each bar) carries one of three actions and
- * the off-beats are left empty, so the player never chases small subdivisions.
- * Difficulty 1 also leaves beat 3 taps empty.
- */
+// Preserve the recording's bar phase when the intro ends on a weak beat.
+export const firstPlayableIndex = (beats: readonly number[]) =>
+  beats.findIndex((t, i) => i % 2 === 0 && Math.round(t * 1000) >= 2100)
+
 export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
-  const grid = beats.map(t => Math.round(t * 1000)).filter(t => t >= 2100 && t <= 38500)
+  const first = firstPlayableIndex(beats)
+  if (first < 0) return []
+  const grid = beats.slice(first).map(t => Math.round(t * 1000)).filter(t => t <= 38500)
   const notes: Omit<Note, 'id'>[] = []
   // Each lane is at most 45° from the last, so a wrist turn reaches it within a beat or two.
   const shapes = [
@@ -49,7 +52,7 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
     { catch: -25, next: 20 },
     { catch: 25, next: -20 },
   ] as const
-  // Three actions only, all on the strong beats (1 and 3 of every bar):
+  // Three main actions on the strong beats (1 and 3 of every bar):
   // shoot a meteor (tap), hold the laser on a comet (hold), steer into the escape lane (catch).
   const phrases: Record<number, string>[] = [
     { 0: 'tap', 2: 'hold', 6: 'catch', 8: 'tap', 10: 'tap', 12: 'tap', 14: 'recatch' },
@@ -74,7 +77,6 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
       const downbeat = step % 4 === 0
       switch (action) {
         case 'tap':
-          if (difficulty === 1 && !downbeat) break
           add(index, 'tap', angle)
           if (difficulty >= 3 && downbeat) add(index, 'tap', angle + 180)
           break
@@ -93,6 +95,14 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
           add(index, 'catch', shape.next + (phrase % 2 ? 0 : 180))
           break
       }
+    }
+    // Leave the player free to hold the laser through its release beat.
+    if (difficulty > 1) for (let step = 1; step < 16; step += 2) {
+      const index = start + step
+      if (grid[index] === undefined || !playableBeat(beats, first + index)) continue
+      if (notes.some(n => n.end !== undefined && n.t < grid[index] && grid[index] < n.end)) continue
+      const bank = step < 6 ? startBank : step < 14 ? shape.catch : shape.next
+      add(index, 'tap', bank + (step % 4 === 1 ? 180 : 0) + (step % 8 >= 4 ? 12 : -12))
     }
   }
   return notes.sort((a, b) => a.t - b.t).map((note, id) => ({ ...note, id }))

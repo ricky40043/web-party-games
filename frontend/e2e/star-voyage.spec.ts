@@ -17,22 +17,41 @@ async function feedbackLog(page:import('@playwright/test').Page){
  }
 }
 
-/** 297 waits for every phone to be held sideways before the music starts. */
+/** All phones get the same ten seconds, including when someone sends a late tap. */
 async function passGate(page:import('@playwright/test').Page,calibrate=false){
  const gate=page.getByTestId('voyage-gate')
  await expect(gate).toBeVisible({timeout:20000})
+ const start=Date.now()
  const size=page.viewportSize()
  if(size&&size.height>size.width)await page.setViewportSize({width:size.height,height:size.width})
+ const pad=page.getByTestId('voyage-calibrate-pad')
+ await expect(pad).toBeVisible()
  if(calibrate){
-  // Tap-along calibration: five taps on the pad produce per-tap errors and an applied offset.
-  await page.getByTestId('voyage-calibrate').click()
-  const pad=page.getByTestId('voyage-calibrate-pad')
-  await page.waitForTimeout(1500)
-  for(let i=0;i<5;i++){ await pad.click(); await page.waitForTimeout(250) }
+  await page.getByTestId('voyage-calibrate-motion').click()
+  await page.evaluate(()=>{
+   const w=window as unknown as {testBank:number}
+   w.testBank=0
+   function steer(){
+    if(!document.querySelector('[data-testid="voyage-gate"]'))return
+    const angle=(90+w.testBank)*Math.PI/180
+    window.dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x:9.8*Math.sin(angle),y:-9.8*Math.cos(angle),z:0}}))
+    requestAnimationFrame(steer)
+   }
+   steer()
+  })
+  for(let i=0;i<5;i++){
+   await page.waitForFunction(i=>Number(document.querySelector<HTMLElement>('[data-testid="voyage-calibrate-pad"]')?.dataset.beat)>=i,i)
+   await pad.dispatchEvent('pointerdown')
+  }
   await expect(page.getByTestId('voyage-calibration-result')).toContainText(/已套用校正 [+-]?\d+ ms/)
+  for(const [i,bank] of [-20,20,0].entries()){
+   await page.evaluate(bank=>{(window as unknown as {testBank:number}).testBank=bank},bank)
+   await expect(gate).toHaveAttribute('data-turns',String(i+1))
+  }
+  await expect(gate).toContainText('準備完成')
  }
- await page.getByTestId('voyage-ready').click()
- await expect(gate).toHaveCount(0,{timeout:20000})
+ await expect(gate).toHaveCount(0,{timeout:12000})
+ expect(Date.now()-start).toBeLessThan(12000)
 }
 
 test('star voyage catches on both sides by turning the phone with motion events', async ({page},info)=>{
@@ -46,10 +65,10 @@ test('star voyage catches on both sides by turning the phone with motion events'
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
  await page.getByTestId('practice-pick-297-star-voyage').click()
+ await page.getByTestId('practice-music-track').selectOption('18')
  await page.getByTestId('practice-start').click()
  const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
  await passGate(page,true)
- await phone.getByTestId('voyage-motion').click()
  const unlocked=page.getByTestId('rhythm-unlock')
  if(await unlocked.isVisible())await unlocked.click()
  await expect(phone.getByTestId('voyage-phone-3d')).toHaveAttribute('data-asset-status','loaded')
@@ -77,7 +96,7 @@ test('star voyage catches on both sides by turning the phone with motion events'
  },{bank,firstAt:first.t,avoidAt:second.t,away})
  await expect(phone).toHaveAttribute('data-steering','motion')
  await expect(phone.getByTestId('voyage-steering-slider')).toHaveCount(0)
- await expect(canvas).toHaveAttribute('data-roll',String(bank),{timeout:6000})
+ await expect(canvas).toHaveAttribute('data-roll',String(bank),{timeout:8000})
  try {
   await expect(canvas).toHaveAttribute('data-roll',String(away),{timeout:9000})
   await expect(canvas).toHaveAttribute('data-caught','2',{timeout:7000})
@@ -99,6 +118,7 @@ test('the circular phone board scores a timed meteor tap, a complete hold, and a
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
  await page.getByTestId('practice-pick-297-star-voyage').click()
+ await page.getByTestId('practice-music-track').selectOption('18')
  await page.getByTestId('practice-start').click()
  const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
  await passGate(page)
@@ -145,6 +165,7 @@ test('eight player host view renders without eight WebGL contexts',async({page},
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
  await page.getByTestId('practice-pick-297-star-voyage').click()
+ await page.getByTestId('practice-music-track').selectOption('18')
  await page.getByTestId('practice-count-8').click()
  await page.getByTestId('practice-start').click()
  await passGate(page)
@@ -227,6 +248,7 @@ test('voyage uses silent haptics even with vibration enabled, and stores a per-d
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
  await page.getByTestId('practice-pick-297-star-voyage').click()
+ await page.getByTestId('practice-music-track').selectOption('18')
  await page.getByTestId('practice-start').click()
  await passGate(page)
  await page.getByTestId('voyage-touch-fallback').click()

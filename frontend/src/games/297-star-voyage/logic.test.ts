@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { playableBeat } from '../../sdk/beat-evidence'
+import { CUSTOM_MP3_TRACKS, buildCustomTrackBeats } from '../../sdk/custom-tracks'
+import { calibrationPulse, calibrationSchedule, TURN_TARGETS, nextTurn } from './calibration'
 import { CATCH_ZONE_DEGREES, geometry, targetPoint } from './visual'
 import {
   acceptEntries, aimAt, calibrationOffset, catchDistance, catchTurn, makeChart, stats, VoyageJudge, wrap,
@@ -10,25 +13,42 @@ const note = (kind: Note['kind'], extra: Partial<Note> = {}): Note => ({ id: 0, 
 const point = (angle = 0, radius = 1) => ({ angle, radius })
 
 describe('star voyage rotation and rhythm', () => {
-  it('charts only the three actions on the strong beats, including both ends of a hold', () => {
+  it('retains three actions and aligns difficulty to the original song grid', () => {
     const beats = Array.from({ length: 80 }, (_, i) => i * .493 + Math.sin(i) * .006)
     const grid = new Set(beats.map(t => Math.round(t * 1000)))
     const charts = [1, 2, 3, 4].map(difficulty => makeChart(beats, difficulty))
-    expect(charts[1].slice(0, 6).map(n => n.kind)).toEqual(['tap', 'slide', 'catch', 'tap', 'tap', 'tap'])
-    for (const chart of charts) expect(new Set(chart.map(n => n.kind === 'miniSlide' ? 'slide' : n.kind))).toEqual(new Set(['tap', 'slide', 'catch']))
-    // Default difficulty: every strong beat (1 and 3 of each bar) is played, and no off-beat is.
-    const playable = [...grid].filter(t => t >= 2100 && t <= 38500)
-    const used = new Set(charts[1].flatMap(n => n.end === undefined ? [n.t] : [n.t, n.end]))
-    expect(playable.filter((_, i) => i % 2 === 0).every(t => used.has(t))).toBe(true)
-    expect(playable.filter((_, i) => i % 2 === 1).some(t => used.has(t))).toBe(false)
-    expect(used.size).toBeLessThanOrEqual(Math.ceil(playable.length / 2))
-    expect(charts[0].length).toBeLessThan(charts[1].length)
+    const strong = new Set([...grid].filter((t,i) => t >= 2100 && t <= 38500 && i%2===0))
+    expect(charts[1].filter(n=>strong.has(n.t)).slice(0, 6).map(n => n.kind)).toEqual(['tap', 'slide', 'catch', 'tap', 'tap', 'tap'])
     for (const chart of charts) {
+      expect(new Set(chart.map(n => n.kind === 'miniSlide' ? 'slide' : n.kind))).toEqual(new Set(['tap', 'slide', 'catch']))
       expect(chart.every((n, i) => n.id === i && grid.has(n.t) && (n.end === undefined || n.t < n.end && grid.has(n.end)))).toBe(true)
+      const used = new Set(chart.flatMap(n => n.end === undefined ? [n.t] : [n.t, n.end]))
+      expect([...strong].every(t=>used.has(t))).toBe(true)
     }
+    expect(charts[0].length).toBeLessThan(charts[1].length)
     expect(chart0NoHazards(charts)).toBe(true)
     expect(charts[2].some(n => n.kind === 'miniSlide')).toBe(true)
     expect(charts[3].length).toBeGreaterThan(charts[0].length)
+  })
+
+  it('covers all playable strong beats on 10 MP3 and 20 synthesized grids without inventing subdivisions', () => {
+    const songs = CUSTOM_MP3_TRACKS.map(spec=>buildCustomTrackBeats(spec,40))
+    for(const bpm of [112,116,120,124,128,108,114,122,128,134,104,110,118,126,132,106,112,120,126,136]){
+      songs.push(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
+    }
+    expect(songs).toHaveLength(30)
+    for(const beats of songs){
+      const grid=beats.map(t=>Math.round(t*1000))
+      const strong=grid.filter((t,i)=>t>=2100&&t<=38500&&i%2===0)
+      for(const level of [1,2,3,4]){
+        const chart=makeChart(beats,level)
+        const times=chart.flatMap(n=>n.end?[n.t,n.end]:[n.t])
+        expect(chart[0].t).toBe(strong[0])
+        expect(strong.every(t=>times.includes(t))).toBe(true)
+        expect(times.every(t=>grid.includes(t)&&(grid.indexOf(t)%2===0||(level>1&&playableBeat(beats,grid.indexOf(t)))))).toBe(true)
+        for(const n of chart.filter(n=>n.end!==undefined))expect(times.some(t=>t>n.t&&t<n.end!)).toBe(false)
+      }
+    }
   })
 
   it('judges two thumbs independently by time, anywhere on the screen', () => {
@@ -161,9 +181,9 @@ it('uses the finger release timestamp when the final animation frame is late', (
 it('plays every strong beat once, even when the music ends on a hold head', () => {
   for (let bpm=104;bpm<=136;bpm++) {
     const beats=Array.from({length:95},(_,i)=>i*60/bpm)
-    const chart=makeChart(beats)
-    const grid=beats.map(t=>Math.round(t*1000)).filter(t=>t>=2100&&t<=38500)
-    expect(chart.flatMap(n=>n.end?[n.t,n.end]:[n.t])).toEqual(grid.filter((_,i)=>i%2===0))
+    const chart=makeChart(beats,1)
+    const grid=beats.map(t=>Math.round(t*1000)).filter((t,i)=>t>=2100&&t<=38500&&i%2===0)
+    expect(chart.flatMap(n=>n.end?[n.t,n.end]:[n.t])).toEqual(grid)
   }
 })
 
@@ -198,4 +218,25 @@ describe('star voyage tap calibration', () => {
     expect(calibrationOffset([300, 320, 310, 305, 330])).toBe(250)
     expect(calibrationOffset([])).toBe(0)
   })
+})
+
+it('keeps calibration under ten real seconds and ignores duplicate taps on the same beat',()=>{
+  for(const bpm of [88,126,150]){
+    const m=calibrationSchedule(1234,bpm)
+    expect(m.endsServerMs).toBe(11234)
+    expect(m.count).toBeGreaterThanOrEqual(9)
+    expect(m.startServerMs+(m.count-1)*m.intervalMs).toBeLessThan(m.endsServerMs)
+    expect(calibrationPulse(m,m.startServerMs+34,-1)).toEqual({index:0,delta:34})
+    expect(calibrationPulse(m,m.startServerMs+38,0)).toBeNull()
+    expect(calibrationPulse(m,m.endsServerMs,-1)).toBeNull()
+  }
+})
+it('checks real left and right alignment, then a neutral return before starting',()=>{
+  let step=0
+  for(const target of TURN_TARGETS){
+    expect(nextTurn(step,target+35)).toBe(step)
+    step=nextTurn(step,target+3)
+  }
+  expect(step).toBe(3)
+  expect(nextTurn(step,0)).toBe(3)
 })

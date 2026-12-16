@@ -1,4 +1,4 @@
-import { makeChart } from './logic'
+import { firstPlayableIndex, makeChart } from './logic'
 import type { MusicTrack } from '../../sdk/rhythm-timeline'
 
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
@@ -23,7 +23,7 @@ export function renderVoyage(ac: AudioContext, track: MusicTrack, slot: number) 
   const left = buffer.getChannelData(0), right = buffer.getChannelData(1)
   const beats = track.beats.filter(t => t < 40)
   const step = 60 / track.bpm
-  const first = beats.findIndex(t => t >= 2.1)
+  const first = firstPlayableIndex(beats)
   const root = 45 + slot % 5
   const family = Math.floor(slot/5)
   let seed = 0x4a2947

@@ -313,7 +313,7 @@ onBeforeUnmount(()=>{
      <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl min-h-12 flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
     </div>
     <Joystick v-else-if="game&&axis&&!rhythmGame" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
-    <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto" :class="{ 'voyage-practice': game.controller.voyageRoll && state.rhythmClock && phase==='playing' }">
+    <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto" :class="{ 'voyage-practice': game.controller.voyageRoll && (state.rhythmClock || state.voyageGate) && phase==='playing' }">
      <button v-if="game.controller.voyageRoll" class="voyage-pause" data-testid="voyage-practice-pause" aria-label="暫停試玩" @click="pause">Ⅱ</button>
      <ControllerPanel :local-song="localSong" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled"/>
     </div>

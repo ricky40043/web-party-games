@@ -1,4 +1,4 @@
-import measured from './beat-evidence.json'
+import measured from './beat-evidence.json' with { type: 'json' }
 
 type Evidence = {ms:number[]; weak:number[]; halves:Record<string,number>}
 const sources = new WeakMap<readonly number[], Evidence>()
