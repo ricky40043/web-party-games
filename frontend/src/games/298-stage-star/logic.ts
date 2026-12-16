@@ -2,7 +2,7 @@
  * 298 舞台搶鏡王：純邏輯（1920×1080 俯視座標，不碰 DOM）。
  *
  * 規則（擁有者 2026-12-15 定案）：
- * - 圓形舞台；每位玩家的角色一直原地自轉，手機只能「按住前進」，朝當下面向的方向走。
+ * - 圓形舞台；每位玩家的角色一直原地自轉，手機只能「按住前進」：按住時停止自轉、朝當下面向的方向直線走。
  * - 聚光燈一開始落在舞台上的隨機位置；第一個走進去的人搶到後，聚光燈就一直跟在他身上，
  *   持有期間每秒累積 1 分（以 0.1 秒計）。其他人要把他撞下舞台，撞下去的人接手聚光燈。
  * - 被撞出舞台要等復活時間，再從舞台邊緣回場。
@@ -23,8 +23,6 @@ export const BOSS_SEC = 30
 export const PLAYER_R = 34
 /** 自轉速度（弧度／秒）：約 2.4 秒轉一圈 */
 export const SPIN_SPEED = 2.6
-/** 按住前進時仍會轉，但放慢成這個倍率，才走得出直線 */
-export const HOLD_SPIN_FACTOR = 0.3
 export const ACCEL = 1500
 export const MAX_SPEED = 330
 /** 放開後的滑行摩擦（越大停越快） */
@@ -54,12 +52,11 @@ export const ITEM_EVERY = 6
 export const ITEM_MAX = 2
 /** 沒人撿的道具幾秒後消失 */
 export const ITEM_LIFE = 10
-export const BOMB_FUSE = 2
-export const BOMB_RADIUS = 240
-export const BOMB_PUSH = 640
-export const MEGA_RANGE = 380
-/** 大聲公扇形半角（約 ±40 度） */
-export const MEGA_HALF_ANGLE = 0.7
+/** 定時炸彈：撿到後倒數幾秒，爆炸時只有拿著的人出局 */
+export const BOMB_FUSE = 10
+/** 剛接到炸彈的人要過這麼久才能再傳出去，避免兩人貼著時來回亂跳 */
+export const BOMB_PASS_COOLDOWN = 0.6
+/** 大聲公：全場其他人都被往外推，越遠稍弱 */
 export const MEGA_PUSH = 560
 export const GROW_SEC = 6
 export const SHRINK_SEC = 5
@@ -74,8 +71,11 @@ export interface StageItem {
   bornAt: number
 }
 
+/** 擁有者 2026-12-16 試玩後要求舞台放大 1.3 倍 */
+export const STAGE_SCALE = 1.3
+
 export function stageRadius(n: number) {
-  return 330 + Math.max(0, Math.min(8, n) - 2) * 22
+  return (330 + Math.max(0, Math.min(8, n) - 2) * 22) * STAGE_SCALE
 }
 
 export const roundTenth = (v: number) => Math.round(v * 10) / 10
@@ -105,10 +105,12 @@ export interface StarPlayer {
   fallVy: number
   /** 變大剩餘秒數 */
   growLeft: number
-  /** 被縮小剩餘秒數 */
+  /** 變小剩餘秒數 */
   shrinkLeft: number
   /** 身上炸彈的引信剩餘秒數；0 表示沒有炸彈 */
   bombLeft: number
+  /** 拿到炸彈的時間（剛拿到時暫時不能傳） */
+  bombAt: number
 }
 
 export type StarEvent =
@@ -118,14 +120,15 @@ export type StarEvent =
   | { type: 'steal'; playerId: string; from: string }
   | { type: 'drop'; from: string; x: number; y: number }
   | { type: 'bump'; a: string; b: string; impact: number; x: number; y: number }
-  | { type: 'fall'; playerId: string; by: string | null; x: number; y: number }
+  | { type: 'fall'; playerId: string; by: string | null; x: number; y: number; bombed: boolean }
   | { type: 'respawn'; playerId: string }
   | { type: 'boss'; playerId: string; prev: string | null }
   | { type: 'item-spawn'; item: StageItem }
   | { type: 'item-gone'; itemId: number }
   | { type: 'item-pick'; playerId: string; kind: ItemKind; itemId: number }
-  | { type: 'bomb'; playerId: string; x: number; y: number; hits: string[] }
-  | { type: 'megaphone'; playerId: string; x: number; y: number; angle: number; hits: string[] }
+  | { type: 'bomb-pass'; from: string; to: string }
+  | { type: 'bomb'; playerId: string; x: number; y: number }
+  | { type: 'megaphone'; playerId: string; x: number; y: number; hits: string[] }
   | { type: 'effect-end'; playerId: string; kind: 'grow' | 'shrink' }
   | { type: 'end' }
 
@@ -181,6 +184,7 @@ export class StageStarLogic {
         growLeft: 0,
         shrinkLeft: 0,
         bombLeft: 0,
+        bombAt: -99,
       }
       this.byId.set(id, p)
       return p
@@ -403,24 +407,14 @@ export class StageStarLogic {
     q.lastHitAt = this.now
   }
 
-  /** 炸彈：在持有者位置爆炸，把附近其他人往外炸飛（持有者自己不受影響） */
+  /** 定時炸彈：時間到只有拿著的人出局，其他人不受影響 */
   private explodeBomb(p: StarPlayer, events: StarEvent[]) {
-    const x = p.onStage ? p.body.x : p.fallX
-    const y = p.onStage ? p.body.y : p.fallY
-    const hits: string[] = []
-    for (const q of this.players) {
-      if (q === p || !q.onStage || q.guardLeft > 0) continue
-      const dx = q.body.x - x
-      const dy = q.body.y - y
-      const d = Math.hypot(dx, dy)
-      if (d > BOMB_RADIUS + q.body.r) continue
-      this.pushAway(p, q, dx, dy, BOMB_PUSH * (1 - 0.45 * Math.min(1, d / BOMB_RADIUS)))
-      hits.push(q.id)
-    }
-    events.push({ type: 'bomb', playerId: p.id, x, y, hits })
+    if (!p.onStage) return
+    events.push({ type: 'bomb', playerId: p.id, x: p.body.x, y: p.body.y })
+    this.knockOut(p, null, true, events)
   }
 
-  /** 大聲公：朝面向方向發出音波，前方扇形內的人被推遠 */
+  /** 大聲公：全場其他人都被往外震開 */
   private blastMegaphone(p: StarPlayer, events: StarEvent[]) {
     const hits: string[] = []
     for (const q of this.players) {
@@ -428,16 +422,10 @@ export class StageStarLogic {
       const dx = q.body.x - p.body.x
       const dy = q.body.y - p.body.y
       const d = Math.hypot(dx, dy)
-      if (d > MEGA_RANGE + q.body.r) continue
-      let diff = Math.atan2(dy, dx) - p.facing
-      while (diff > Math.PI) diff -= Math.PI * 2
-      while (diff < -Math.PI) diff += Math.PI * 2
-      // 貼身的人就算在側邊也會被震到
-      if (Math.abs(diff) > MEGA_HALF_ANGLE && d > p.body.r + q.body.r + 10) continue
-      this.pushAway(p, q, dx, dy, MEGA_PUSH * this.attack(p.id) * (1 - 0.35 * Math.min(1, d / MEGA_RANGE)))
+      this.pushAway(p, q, dx, dy, MEGA_PUSH * this.attack(p.id) * (1 - 0.35 * Math.min(1, d / (this.radius * 2))))
       hits.push(q.id)
     }
-    events.push({ type: 'megaphone', playerId: p.id, x: p.body.x, y: p.body.y, angle: p.facing, hits })
+    events.push({ type: 'megaphone', playerId: p.id, x: p.body.x, y: p.body.y, hits })
   }
 
   /** 道具：定時出現在舞台上、過期消失、碰到就撿起並立刻發動 */
@@ -463,7 +451,9 @@ export class StageStarLogic {
   }
 
   private spawnItem(events: StarEvent[]) {
-    const kind = ITEM_KINDS[Math.floor(this.random() * ITEM_KINDS.length) % ITEM_KINDS.length]
+    // 這一幕剩下的時間不夠炸彈倒數完，就不出炸彈
+    const kinds = this.phaseLeft() > BOMB_FUSE + 2 ? ITEM_KINDS : ITEM_KINDS.filter((k) => k !== 'bomb')
+    const kind = kinds[Math.floor(this.random() * kinds.length) % kinds.length]
     let best = { x: CX, y: CY, d: -1 }
     for (let k = 0; k < 14; k++) {
       const a = this.random() * Math.PI * 2
@@ -483,14 +473,20 @@ export class StageStarLogic {
 
   /** 立刻發動撿到的道具（測試也直接呼叫） */
   applyItem(p: StarPlayer, kind: ItemKind, events: StarEvent[] = []) {
-    if (kind === 'bomb') p.bombLeft = BOMB_FUSE
-    else if (kind === 'megaphone') this.blastMegaphone(p, events)
+    // 身上已經有炸彈時再撿一顆，不會重新倒數
+    if (kind === 'bomb') {
+      if (p.bombLeft <= 0) {
+        p.bombLeft = BOMB_FUSE
+        p.bombAt = this.now
+      }
+    } else if (kind === 'megaphone') this.blastMegaphone(p, events)
     else if (kind === 'grow') {
       p.growLeft = GROW_SEC
       p.shrinkLeft = 0
     } else {
-      for (const q of this.players) if (q !== p) q.shrinkLeft = SHRINK_SEC
-      p.shrinkLeft = 0
+      // 變小的是撿到的人自己
+      p.shrinkLeft = SHRINK_SEC
+      p.growLeft = 0
     }
     this.syncSizes()
     return events
@@ -500,8 +496,8 @@ export class StageStarLogic {
     for (const p of this.players) {
       if (!p.onStage) continue
       p.guardLeft = Math.max(0, p.guardLeft - dt)
-      const spin = this.spinSpeed * (p.holding ? HOLD_SPIN_FACTOR : 1)
-      p.facing += p.spinDir * spin * dt
+      // 走路時不轉，直線前進；放開才繼續自轉
+      if (!p.holding) p.facing += p.spinDir * this.spinSpeed * dt
       if (p.facing > Math.PI) p.facing -= Math.PI * 2
       if (p.facing < -Math.PI) p.facing += Math.PI * 2
       const b = p.body
@@ -589,6 +585,7 @@ export class StageStarLogic {
           a.lastHitBy = b.id
           a.lastHitAt = this.now
         }
+        this.passBomb(a, b, events)
         events.push({
           type: 'bump',
           a: a.id,
@@ -601,37 +598,51 @@ export class StageStarLogic {
     }
   }
 
+  /** 撞到別人就把炸彈傳過去，倒數接著算；兩人都有炸彈時各拿各的 */
+  private passBomb(a: StarPlayer, b: StarPlayer, events: StarEvent[]) {
+    if ((a.bombLeft > 0) === (b.bombLeft > 0)) return
+    const [from, to] = a.bombLeft > 0 ? [a, b] : [b, a]
+    if (this.now - from.bombAt < BOMB_PASS_COOLDOWN) return
+    to.bombLeft = from.bombLeft
+    to.bombAt = this.now
+    from.bombLeft = 0
+    events.push({ type: 'bomb-pass', from: from.id, to: to.id })
+  }
+
   private checkFalls(events: StarEvent[]) {
     for (const p of this.players) {
       if (!p.onStage) continue
-      const d = Math.hypot(p.body.x - CX, p.body.y - CY)
       // 身體中心越過舞台邊緣就掉下去
-      if (d <= this.radius) continue
-      p.onStage = false
-      p.holding = false
-      p.respawnLeft = RESPAWN_SEC
-      p.falls++
-      p.fallX = p.body.x
-      p.fallY = p.body.y
-      p.fallVx = p.body.vx
-      p.fallVy = p.body.vy
+      if (Math.hypot(p.body.x - CX, p.body.y - CY) <= this.radius) continue
       const credited = p.lastHitBy && this.now - p.lastHitAt <= CREDIT_SEC ? p.lastHitBy : null
-      const by = credited && this.byId.get(credited)?.onStage ? credited : null
-      if (by) this.byId.get(by)!.knockouts++
-      events.push({ type: 'fall', playerId: p.id, by, x: p.body.x, y: p.body.y })
-      if (this.holder === p.id) {
-        if (by) {
-          this.holder = by
-          events.push({ type: 'steal', playerId: by, from: p.id })
-        } else {
-          // 自己走下去：聚光燈留在舞台上，落在隨機位置讓大家搶
-          this.holder = null
-          this.placeSpotRandom(this.radius * 0.6)
-          events.push({ type: 'drop', from: p.id, x: this.spotX, y: this.spotY })
-        }
-      }
-      p.body.vx = 0
-      p.body.vy = 0
+      this.knockOut(p, credited && this.byId.get(credited)?.onStage ? credited : null, false, events)
+    }
+  }
+
+  /** 出局（被撞下舞台、自己走下去、炸彈爆炸）：等復活；持燈者出局時交出聚光燈 */
+  private knockOut(p: StarPlayer, by: string | null, bombed: boolean, events: StarEvent[]) {
+    p.onStage = false
+    p.holding = false
+    p.respawnLeft = RESPAWN_SEC
+    p.bombLeft = 0
+    p.falls++
+    p.fallX = p.body.x
+    p.fallY = p.body.y
+    p.fallVx = p.body.vx
+    p.fallVy = p.body.vy
+    p.body.vx = 0
+    p.body.vy = 0
+    if (by) this.byId.get(by)!.knockouts++
+    events.push({ type: 'fall', playerId: p.id, by, x: p.fallX, y: p.fallY, bombed })
+    if (this.holder !== p.id) return
+    if (by) {
+      this.holder = by
+      events.push({ type: 'steal', playerId: by, from: p.id })
+    } else {
+      // 沒有人撞他：聚光燈留在舞台上，落在隨機位置讓大家搶
+      this.holder = null
+      this.placeSpotRandom(this.radius * 0.6)
+      events.push({ type: 'drop', from: p.id, x: this.spotX, y: this.spotY })
     }
   }
 

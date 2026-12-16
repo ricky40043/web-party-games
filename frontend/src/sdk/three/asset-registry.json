@@ -1059,5 +1059,89 @@
         "type": "procedural"
       }
     }
+  },
+  {
+    "id": "stagestar.mushroom-red",
+    "category": "prop",
+    "author": "Mint",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://mint.gg/free-3d-models/cartoon-mushroom",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/mushroom-red.glb",
+        "bytes": 622408,
+        "sha256": "a3ab8d177b4f716a4b684a5b67d17f39646123544515dfb2cdba2398ac2f4ac2"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/mushroom-red.glb",
+        "bytes": 622408,
+        "sha256": "a3ab8d177b4f716a4b684a5b67d17f39646123544515dfb2cdba2398ac2f4ac2"
+      }
+    }
+  },
+  {
+    "id": "stagestar.mushroom-blue",
+    "category": "prop",
+    "author": "Mint",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://mint.gg/free-3d-models/cartoon-mushroom",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/mushroom-blue.glb",
+        "bytes": 624184,
+        "sha256": "5e5a61ef51b635b44c0274ba787797a268b553ae4034c40869785b1fd2723dd7"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/mushroom-blue.glb",
+        "bytes": 624184,
+        "sha256": "5e5a61ef51b635b44c0274ba787797a268b553ae4034c40869785b1fd2723dd7"
+      }
+    }
+  },
+  {
+    "id": "stagestar.time-bomb",
+    "category": "prop",
+    "author": "CreativeTrio",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://poly.pizza/m/zal0xmobqX",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/time-bomb.glb",
+        "bytes": 106360,
+        "sha256": "0aa73758675df406e96f3c1ec6a9982e903a841c183b96125aa773e24b977941"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/time-bomb.glb",
+        "bytes": 106360,
+        "sha256": "0aa73758675df406e96f3c1ec6a9982e903a841c183b96125aa773e24b977941"
+      }
+    }
+  },
+  {
+    "id": "stagestar.megaphone",
+    "category": "prop",
+    "author": "Ethan Simon-Law (Poly Haven)",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://mint.gg/free-3d-models/megaphone",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/megaphone.glb",
+        "bytes": 504824,
+        "sha256": "69cda6048940e18942e8e2e0cda12d00b52b2fafee07a5fc2008247448c37d66"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/stage-star-298/megaphone.glb",
+        "bytes": 504824,
+        "sha256": "69cda6048940e18942e8e2e0cda12d00b52b2fafee07a5fc2008247448c37d66"
+      }
+    }
   }
 ]
