@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "gameId": "297-star-voyage",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f",
+  "capturedAt": "2026-12-16T09:15:38.167Z",
+  "quality": "medium",
+  "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 884,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.365933837890625,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 59.59921908539963,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 66.6630859375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.365933837890625,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 671553,
+    "sha256": "810ce1161cfb08b3f33735eefd6dea854cdd03e8dee755129e081b65fecda158"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 967598,
+    "sha256": "34e474cf03039d45a5cf2402312c740ac234569c14cb166485f1d4aadbc070bf"
+  },
+  "notes": [],
+  "failureReason": null
+}

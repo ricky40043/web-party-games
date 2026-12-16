@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "296-laundry-rhythm",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f",
+  "capturedAt": "2026-12-16T09:12:49.956Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 106673,
+  "sha256": "9e931a664a4d187f351b31bfbf9c84b52be24576ed166378c811c5806a3d6230"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "297-star-voyage",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f",
+  "capturedAt": "2026-12-16T09:13:54.684Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 52461,
+  "sha256": "87ea35d1299eb997f420b33c702ce9fd946eab029ca619bf260e33252a0bcc4c"
+}

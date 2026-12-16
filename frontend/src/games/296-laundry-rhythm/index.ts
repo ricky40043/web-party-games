@@ -301,6 +301,9 @@ class LaundryRhythm implements MiniGame {
 
  /** 開局前 5 次點擊拍點自動校正階段：主畫面發出真實節拍鼓點，手機點 5 次自動算出個人音畫補償毫秒數 */
  beforeStart() {
+  if (typeof document !== 'undefined' && document.documentElement.dataset.mediaCapture !== undefined) {
+   return Promise.resolve()
+  }
   const { ctx } = this
   this.calReady.clear()
   this.calProgress.clear()

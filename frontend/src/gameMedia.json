@@ -5014,7 +5014,55 @@
    "sourceRevision": "4c8412eb51e6821e9585c55b7d2d42aa9674cb12"
   }
  },
-  "296-laundry-rhythm": {"thumbnail":"🫧","is3D":true,"cover":false,"preview":false},
-  "297-star-voyage": {"thumbnail":"🚀","is3D":true,"cover":false,"preview":false},
-  "298-stage-star": {"thumbnail":"🎭","is3D":true,"cover":false,"preview":false}
+ "296-laundry-rhythm": {
+  "thumbnail": "🫧",
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f"
+  }
+ },
+ "297-star-voyage": {
+  "thumbnail": "🚀",
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f"
+  }
+ },
+ "298-stage-star": {
+  "thumbnail": "🎭",
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f"
+  }
+ }
 }

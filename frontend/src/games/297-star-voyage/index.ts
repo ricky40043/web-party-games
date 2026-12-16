@@ -37,6 +37,9 @@ class StarVoyage implements MiniGame {
  async loadAssets(){await this.flight.load()}
  /** One bounded pre-roll. All players can practice turns until the song starts. */
  beforeStart(){
+  if (typeof document !== 'undefined' && document.documentElement.dataset.mediaCapture !== undefined) {
+   return Promise.resolve()
+  }
   const {ctx}=this
   // Practice stand-ins (P2…) have no phone of their own.
   for(const p of ctx.players)if(/^local-(?!1$)/.test(p.id))this.ready.add(p.id)

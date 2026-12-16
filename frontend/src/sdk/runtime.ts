@@ -264,6 +264,9 @@ export class GameRuntime {
   }
 
   private runRhythmCalibration(): Promise<void> {
+    if (typeof document !== 'undefined' && document.documentElement.dataset.mediaCapture !== undefined) {
+      return Promise.resolve()
+    }
     this.calReady.clear()
     this.calProgress.clear()
     const players = this.ctx.players
