@@ -1,3 +1,5 @@
+import { playableTimes } from '@/sdk/beat-evidence'
+
 /**
  * 033 舞步模仿：純規則，不碰畫面。
  * - 四條軌：0 ↑、1 ↓、2 ←、3 →
@@ -113,6 +115,24 @@ export function generateChart(random: () => number, measures = MEASURES, atBeat 
   }
   notes.forEach((n, i) => (n.id = i))
   return notes
+}
+
+export function chartForTrack(random: () => number, beats: readonly number[], duration: number): Note[] {
+  const times = playableTimes(beats, LEAD_MS, duration * 1000 - 750)
+  // 快速連步不疊雙押，預留雙腳切換時間。
+  let previous: number[] = []
+  return times.map(({ t, index }, id) => {
+    const pool = [0, 1, 2, 3].filter(lane => !previous.includes(lane))
+    const lanes = [id < 4 ? id : pool.splice(Math.floor(random() * pool.length), 1)[0]]
+    if (id >= 4 && previous.length === 1 && index % 2 === 0 &&
+        t - times[id - 1].t >= 350 && (id === times.length - 1 || times[id + 1].t - t >= 350) &&
+        random() < CHORD_CHANCE) {
+      lanes.push(pool[Math.floor(random() * pool.length)])
+      lanes.sort()
+    }
+    previous = lanes
+    return { id, t, lanes }
+  })
 }
 
 const BASS = [110, 147, 131, 165] // A D C E

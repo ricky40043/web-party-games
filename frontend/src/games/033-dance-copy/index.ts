@@ -14,6 +14,7 @@ import {
   BPM,
   DanceCopyLogic,
   generateChart,
+  chartForTrack,
   generateMusic,
   JUDGMENT_LABEL,
   LEAD_MS,
@@ -102,7 +103,10 @@ class DanceCopy implements MiniGame {
   constructor(private ctx: GameContext) {}
 
   initialize() {
-    const chart = generateChart(this.ctx.random, undefined, this.ctx.music ? b=>this.ctx.music!.beatAt(b,LEAD_MS/1000)*1000 : undefined)
+    const music = this.ctx.music
+    const chart = music
+      ? chartForTrack(this.ctx.random, music.beats, Math.min(this.ctx.duration, music.track.duration))
+      : generateChart(this.ctx.random)
     this.tones = generateMusic(chart, this.ctx.random)
     if(this.ctx.music)this.tones=[]
     this.logic = new DanceCopyLogic(
