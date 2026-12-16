@@ -32,7 +32,7 @@ const gameplayCharts: Record<string, { duration: number; targets: (grid: BeatTim
    return Array.from({ length: 12 }, (_, i) => game.target(i))
   } },
  '251': { duration: 36, targets: grid => new March(pair, random, 36, grid.beats).beats.map(b => b.at) },
- '265': { duration: 36, targets: grid => new Skewer(pair, random, 36, t => grid.align(t)).beats },
+ '265': { duration: 36, targets: grid => new Skewer(pair, random, 36, grid.beats).beats },
 }
 describe('complete MP3 chart pools',()=>{
  it.each(Object.entries(gameplayCharts).flatMap(([id, game]) => catalog.gamePools[id].map(track => [id, track, game] as const)))(
