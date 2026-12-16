@@ -6,6 +6,9 @@ import {
   GROW_SEC,
   ITEM_FIRST_SEC,
   ITEM_LIFE,
+  FLING_MAX_SEC,
+  MAX_SPEED,
+  QUAKE_SEC,
   SHRINK_SEC,
   BOSS_SCALE,
   BREAK_SEC,
@@ -68,6 +71,44 @@ describe('298 舞台搶鏡王', () => {
     L.setHolding(p.id, false)
     L.step(0.1)
     expect(Math.abs(p.facing)).toBeCloseTo(SPIN_SPEED * 0.1, 5)
+  })
+
+  it('按下立刻全速起步，方向補償成按下那一刻看到的方向；剛被撞時不能靠狂按抵消擊退', () => {
+    const L = new StageStarLogic(ids(2), seededRandom(2), undefined, false)
+    park(L)
+    run(L, 1)
+    const p = L.players[0]
+    const seen = p.facing
+    run(L, 0.3)
+    L.setHolding(p.id, true, 0.3)
+    expect(Math.cos(p.facing - seen)).toBeCloseTo(1, 3)
+    expect(Math.hypot(p.body.vx, p.body.vy)).toBeCloseTo(MAX_SPEED, 5)
+    // 放開後只轉了 0.1 秒，最多退回 0.1 秒
+    L.setHolding(p.id, false)
+    const f = p.facing
+    run(L, 0.1)
+    L.setHolding(p.id, true, 0.5)
+    expect(Math.cos(p.facing - f)).toBeCloseTo(1, 3)
+    L.setHolding(p.id, false)
+    p.body.vx = 200
+    p.body.vy = 0
+    p.lastHitAt = L.now
+    L.setHolding(p.id, true)
+    expect(p.body.vx).toBe(200)
+  })
+
+  it('出局時還按著，回場就直接往中央走', () => {
+    const L = new StageStarLogic(ids(2), seededRandom(6), undefined, false)
+    park(L)
+    const p = L.players[0]
+    L.setHolding(p.id, true)
+    p.body.x = CX + L.radius + 1
+    p.body.y = CY
+    L.step(1 / 60)
+    expect(p.onStage).toBe(false)
+    run(L, RESPAWN_SEC + 0.5)
+    expect(p.onStage).toBe(true)
+    expect(p.body.x).toBeLessThan(CX + L.radius - PLAYER_R - 30)
   })
 
   it('聚光燈開場在隨機位置，第一個走進去的人搶到後燈就跟著他並累積分數', () => {
@@ -340,25 +381,32 @@ describe('298 舞台搶鏡王', () => {
       expect(ram()).toContainEqual({ type: 'bomb-pass', from: b.id, to: a.id })
     })
 
-    it('大聲公：全場其他人都往外震開，不分方向與距離', () => {
-      const L = new StageStarLogic(ids(4), seededRandom(23), undefined, false)
-      const [a, b, c, d] = L.players
-      a.body.x = CX - L.radius * 0.8
-      a.body.y = CY
-      a.facing = Math.PI
-      b.body.x = CX + L.radius * 0.8
-      b.body.y = CY
-      c.body.x = a.body.x
-      c.body.y = CY + 150
-      d.body.x = CX
-      d.body.y = CY - 100
-      const ev = L.applyItem(a, 'megaphone')
-      const blast = ev.find((e) => e.type === 'megaphone') as Extract<StarEvent, { type: 'megaphone' }>
-      expect(blast.hits).toEqual([b.id, c.id, d.id])
-      expect(b.body.vx).toBeGreaterThan(200)
-      expect(c.body.vy).toBeGreaterThan(200)
-      expect(d.body.vy).toBeLessThan(0)
-      expect(a.body.vx).toBe(0)
+    it('大聲公：全場其他人震動後全部飛出舞台（含魔王），持燈者被震飛時使用者接手聚光燈', () => {
+      for (const size of [0.5, 1.2, 2]) {
+        const L = new StageStarLogic(ids(4), seededRandom(23), undefined, false, size)
+        const [a, b, c, d] = L.players
+        a.body.x = CX - L.radius * 0.8
+        a.body.y = CY
+        b.body.x = CX + L.radius * 0.8
+        b.body.y = CY
+        c.body.x = CX - L.radius * 0.5
+        c.body.y = CY + L.radius * 0.5
+        d.body.x = CX
+        d.body.y = CY - L.radius * 0.1
+        L.boss = d.id
+        L.holder = b.id
+        const ev = L.applyItem(a, 'megaphone')
+        expect(ev).toContainEqual(expect.objectContaining({ type: 'megaphone', hits: [b.id, c.id, d.id] }))
+        // 震動期間在原地，按前進也沒用
+        const x = d.body.x
+        L.setHolding(d.id, true)
+        run(L, QUAKE_SEC - 0.1)
+        expect(d.body.x).toBe(x)
+        const out = run(L, FLING_MAX_SEC + 0.3)
+        for (const q of [b, c, d]) expect(out).toContainEqual(expect.objectContaining({ type: 'fall', playerId: q.id, by: a.id }))
+        expect(a.onStage).toBe(true)
+        expect(L.holder).toBe(a.id)
+      }
     })
 
     it('變大：6 秒內體型 2 倍、撞人 2 倍、被撞減半，時間到恢復', () => {

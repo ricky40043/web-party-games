@@ -56,8 +56,15 @@ export const ITEM_LIFE = 10
 export const BOMB_FUSE = 10
 /** 剛接到炸彈的人要過這麼久才能再傳出去，避免兩人貼著時來回亂跳 */
 export const BOMB_PASS_COOLDOWN = 0.6
-/** 大聲公：全場其他人都被往外推，越遠稍弱 */
-export const MEGA_PUSH = 560
+/** 大聲公：全場其他人先原地震動，再一路飛出舞台 */
+export const QUAKE_SEC = 0.45
+export const FLING_SPEED = 900
+/** 不管離邊緣多遠，最多飛這麼久就要出場 */
+export const FLING_MAX_SEC = 0.8
+/** 按下時最多回推多久的自轉（手機訊號延遲補償） */
+export const MAX_LAG_SEC = 0.6
+/** 剛被撞的這段時間按前進不會瞬間全速，否則狂按就能抵消擊退 */
+export const STAGGER_SEC = 0.45
 export const GROW_SEC = 6
 export const SHRINK_SEC = 5
 export const SHRINK_SCALE = 0.5
@@ -113,6 +120,12 @@ export interface StarPlayer {
   bombLeft: number
   /** 拿到炸彈的時間（剛拿到時暫時不能傳） */
   bombAt: number
+  /** 被大聲公震動的剩餘秒數，歸零後飛出去 */
+  quakeLeft: number
+  /** 被震飛中：固定速度往外飛，不能控制 */
+  fling: { vx: number; vy: number } | null
+  /** 這次開始自轉的時間（按下時只能回推到這裡） */
+  spinSince: number
 }
 
 export type StarEvent =
@@ -189,6 +202,9 @@ export class StageStarLogic {
         shrinkLeft: 0,
         bombLeft: 0,
         bombAt: -99,
+        quakeLeft: 0,
+        fling: null,
+        spinSince: 0,
       }
       this.byId.set(id, p)
       return p
@@ -233,9 +249,30 @@ export class StageStarLogic {
     return (this.isBig(id) ? BOSS_SCALE : 1) * (this.isShrunk(id) ? SHRINK_SCALE : 1)
   }
 
-  setHolding(id: string, holding: boolean) {
+  /**
+   * 按下／放開。lagSec＝從玩家按下到主畫面收到的秒數：
+   * 角色在這段時間多轉了一點，退回玩家按下那一刻看到的方向，並立刻全速起步。
+   */
+  setHolding(id: string, holding: boolean, lagSec = 0) {
     const p = this.byId.get(id)
-    if (p) p.holding = holding
+    if (!p || p.holding === holding) return
+    p.holding = holding
+    if (!holding) {
+      p.spinSince = this.now
+      return
+    }
+    if (!p.onStage || this.phase !== 'act' || this.isFlung(p)) return
+    const back = Math.min(Math.max(0, lagSec), MAX_LAG_SEC, this.now - p.spinSince)
+    p.facing -= p.spinDir * this.spinSpeed * back
+    if (this.now - p.lastHitAt < STAGGER_SEC) return
+    if (Math.hypot(p.body.vx, p.body.vy) > MAX_SPEED) return
+    p.body.vx = Math.cos(p.facing) * MAX_SPEED
+    p.body.vy = Math.sin(p.facing) * MAX_SPEED
+  }
+
+  /** 正被大聲公震動或震飛（不能控制、不和人碰撞、不能撿東西） */
+  isFlung(p: StarPlayer) {
+    return p.quakeLeft > 0 || p.fling !== null
   }
 
   /** 每一幕開場：所有人回到舞台上的出生圈、聚光燈落在隨機位置 */
@@ -258,6 +295,9 @@ export class StageStarLogic {
       p.growLeft = 0
       p.shrinkLeft = 0
       p.bombLeft = 0
+      p.quakeLeft = 0
+      p.fling = null
+      p.spinSince = this.now
       p.body.r = PLAYER_R * this.scale(p.id)
     })
     this.holder = null
@@ -402,15 +442,6 @@ export class StageStarLogic {
     if (sizeChanged) this.syncSizes()
   }
 
-  private pushAway(from: StarPlayer, q: StarPlayer, dx: number, dy: number, strength: number) {
-    const d = Math.hypot(dx, dy) || 1
-    const imp = strength * this.defense(q.id)
-    q.body.vx += (dx / d) * imp
-    q.body.vy += (dy / d) * imp
-    q.lastHitBy = from.id
-    q.lastHitAt = this.now
-  }
-
   /** 定時炸彈：時間到只有拿著的人出局，其他人不受影響 */
   private explodeBomb(p: StarPlayer, events: StarEvent[]) {
     if (!p.onStage) return
@@ -418,15 +449,33 @@ export class StageStarLogic {
     this.knockOut(p, null, true, events)
   }
 
-  /** 大聲公：全場其他人都被往外震開 */
+  /** 大聲公：全場其他人（不分距離、體型、有沒有拿燈）先震動，再一路飛出舞台 */
   private blastMegaphone(p: StarPlayer, events: StarEvent[]) {
     const hits: string[] = []
     for (const q of this.players) {
-      if (q === p || !q.onStage || q.guardLeft > 0) continue
-      const dx = q.body.x - p.body.x
-      const dy = q.body.y - p.body.y
+      if (q === p || !q.onStage || this.isFlung(q)) continue
+      const x = q.body.x - CX
+      const y = q.body.y - CY
+      let dx = q.body.x - p.body.x
+      let dy = q.body.y - p.body.y
       const d = Math.hypot(dx, dy)
-      this.pushAway(p, q, dx, dy, MEGA_PUSH * this.attack(p.id) * (1 - 0.35 * Math.min(1, d / (this.radius * 2))))
+      if (d < 1e-6) {
+        dx = 1
+        dy = 0
+      } else {
+        dx /= d
+        dy /= d
+      }
+      // 沿著遠離大聲公的方向到舞台邊緣還有多遠
+      const along = x * dx + y * dy
+      const toEdge = -along + Math.sqrt(Math.max(0, along * along + this.radius * this.radius - x * x - y * y))
+      const speed = Math.max(FLING_SPEED, (toEdge + q.body.r) / FLING_MAX_SEC)
+      q.quakeLeft = QUAKE_SEC
+      q.fling = { vx: dx * speed, vy: dy * speed }
+      q.body.vx = 0
+      q.body.vy = 0
+      q.lastHitBy = p.id
+      q.lastHitAt = this.now
       hits.push(q.id)
     }
     events.push({ type: 'megaphone', playerId: p.id, x: p.body.x, y: p.body.y, hits })
@@ -445,7 +494,7 @@ export class StageStarLogic {
       if (this.items.length < ITEM_MAX) this.spawnItem(events)
     }
     for (const p of this.players) {
-      if (!p.onStage) continue
+      if (!p.onStage || this.isFlung(p)) continue
       const it = this.items.find((i) => Math.hypot(i.x - p.body.x, i.y - p.body.y) <= p.body.r + ITEM_R)
       if (!it) continue
       this.items = this.items.filter((i) => i !== it)
@@ -500,6 +549,17 @@ export class StageStarLogic {
     for (const p of this.players) {
       if (!p.onStage) continue
       p.guardLeft = Math.max(0, p.guardLeft - dt)
+      if (p.quakeLeft > 0) {
+        p.quakeLeft = Math.max(0, p.quakeLeft - dt)
+        continue
+      }
+      if (p.fling) {
+        p.body.vx = p.fling.vx
+        p.body.vy = p.fling.vy
+        p.body.x += p.body.vx * dt
+        p.body.y += p.body.vy * dt
+        continue
+      }
       // 走路時不轉，直線前進；放開才繼續自轉
       if (!p.holding) p.facing += p.spinDir * this.spinSpeed * dt
       if (p.facing > Math.PI) p.facing -= Math.PI * 2
@@ -538,7 +598,7 @@ export class StageStarLogic {
    * 給對方的擊退＝(基本＋自己衝過去的速度×倍率)×自己的攻擊倍率×對方的防禦倍率。
    */
   private resolveCollisions(events: StarEvent[]) {
-    const live = this.players.filter((p) => p.onStage && p.guardLeft <= 0)
+    const live = this.players.filter((p) => p.onStage && p.guardLeft <= 0 && !this.isFlung(p))
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) {
         const a = live[i]
@@ -626,9 +686,11 @@ export class StageStarLogic {
   /** 出局（被撞下舞台、自己走下去、炸彈爆炸）：等復活；持燈者出局時交出聚光燈 */
   private knockOut(p: StarPlayer, by: string | null, bombed: boolean, events: StarEvent[]) {
     p.onStage = false
-    p.holding = false
+    // 不清掉 holding：玩家還按著的話，回場就直接往中央走，不用放開重按
     p.respawnLeft = RESPAWN_SEC
     p.bombLeft = 0
+    p.quakeLeft = 0
+    p.fling = null
     p.falls++
     p.fallX = p.body.x
     p.fallY = p.body.y
@@ -666,6 +728,7 @@ export class StageStarLogic {
       p.onStage = true
       p.respawnLeft = 0
       p.guardLeft = SPAWN_GUARD_SEC
+      p.spinSince = this.now
       p.lastHitBy = null
       events.push({ type: 'respawn', playerId: p.id })
     }
@@ -676,7 +739,7 @@ export class StageStarLogic {
       let best: StarPlayer | null = null
       let bestD = Infinity
       for (const p of this.players) {
-        if (!p.onStage) continue
+        if (!p.onStage || this.isFlung(p)) continue
         const d = Math.hypot(p.body.x - this.spotX, p.body.y - this.spotY)
         if (d <= SPOT_R + p.body.r * 0.5 && d < bestD) {
           best = p

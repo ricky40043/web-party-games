@@ -499,18 +499,22 @@ export class StageStarScene {
           v.fall = null
           this.particles.spawnSparks(wx(p.body.x), 0.6, wz(p.body.y), new THREE.Color(this.ctx.player(p.id)?.hex ?? '#ffffff').getHex(), 14)
         }
-        const x = wx(p.body.x)
-        const z = wz(p.body.y)
-        const f = Math.atan2(Math.cos(p.facing), Math.sin(p.facing))
+        // 被大聲公震到：先劇烈抖動，再打轉飛出去
+        const quake = p.quakeLeft > 0
+        const x = wx(p.body.x) + (quake ? Math.sin(now * 95 + p.index) * 0.22 : 0)
+        const z = wz(p.body.y) + (quake ? Math.cos(now * 83 + p.index) * 0.12 : 0)
+        const flying = p.fling !== null && !quake
+        const f = flying ? now * 16 : Math.atan2(Math.cos(p.facing), Math.sin(p.facing))
         v.ch.root.visible = true
         v.ch.root.rotation.set(0, 0, 0)
-        v.ch.root.position.set(x, STAGE_TOP, z)
+        v.ch.root.position.set(x, STAGE_TOP + (flying ? 0.7 : 0), z)
         v.ch.root.scale.setScalar(CHAR_SCALE * v.scale)
         v.label?.scale.copy(v.labelBase).divideScalar(v.scale)
         v.ch.setFacing(f)
         const guard = p.guardLeft > 0
         // 拿著聚光燈就一直唱：站著時做唱歌（指揮式）手勢，走動時照常跑
-        if (p.holding && live) v.ch.setAnimation('run', 1.1)
+        if (quake || flying) v.ch.setAnimation('fall', 1.4)
+        else if (p.holding && live) v.ch.setAnimation('run', 1.1)
         else if (logic.holder === p.id) v.ch.setAnimation('conduct', 1)
         else v.ch.setAnimation('idle', 1)
         v.ch.root.visible = !guard || Math.floor(now * 12) % 2 === 0
@@ -700,7 +704,7 @@ export class StageStarScene {
     for (const [color, life] of [[0x4cc9f0, 0.6], [0x90e0ef, 0.8], [0x4cc9f0, 1]] as const)
       this.addPulse(new THREE.RingGeometry(R * 0.93, R, 96), color, x, z, 0, life, 0.04, 1)
     this.particles.spawnSparks(x, 1.2, z, 0x4cc9f0, 16)
-    this.shake(now, 0.3)
+    this.shake(now, 0.8)
   }
 
   /** 撿到變大／變小的特效 */
