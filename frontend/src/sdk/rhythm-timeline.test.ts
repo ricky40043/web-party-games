@@ -31,7 +31,7 @@ const gameplayCharts: Record<string, { duration: number; targets: (grid: BeatTim
    const game = new Tablecloth(pair, random, 36, t => grid.nearest(t))
    return Array.from({ length: 12 }, (_, i) => game.target(i))
   } },
- '251': { duration: 36, targets: grid => new March(pair, random, 36, t => grid.align(t)).beats.map(b => b.at) },
+ '251': { duration: 36, targets: grid => new March(pair, random, 36, grid.beats).beats.map(b => b.at) },
  '265': { duration: 36, targets: grid => new Skewer(pair, random, 36, t => grid.align(t)).beats },
 }
 describe('complete MP3 chart pools',()=>{
