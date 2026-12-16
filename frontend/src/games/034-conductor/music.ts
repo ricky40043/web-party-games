@@ -1,3 +1,5 @@
+import { playableTimes } from '@/sdk/beat-evidence'
+
 export type BeatStyle = 'strong' | 'normal' | 'sub' | 'accent'
 
 export interface ConductorBeat {
@@ -57,7 +59,7 @@ const ODE_PIECE: ConductorPiece = {
     // 標準莊嚴四拍
     [{ pos: 0, style: 'strong', label: '1' }, { pos: 1, style: 'normal', label: '2' }, { pos: 2, style: 'normal', label: '3' }, { pos: 3, style: 'normal', label: '4' }],
     // 附點呼吸拍（第 3 拍長音留白，第 4 拍重音收束）
-    [{ pos: 0, style: 'strong', label: '1' }, { pos: 1, style: 'normal', label: '2' }, { pos: 2.5, style: 'sub', label: '⚡' }, { pos: 3, style: 'accent', label: '4' }],
+    [{ pos: 0, style: 'strong', label: '1' }, { pos: 1, style: 'normal', label: '2' }, { pos: 2, style: 'accent', label: '3' }, { pos: 2.5, style: 'sub', label: '⚡' }, { pos: 3, style: 'accent', label: '4' }],
     // 雙連快揮（第 3 拍拆成雙連揮）
     [{ pos: 0, style: 'strong', label: '1' }, { pos: 1, style: 'normal', label: '2' }, { pos: 2, style: 'normal', label: '3' }, { pos: 2.5, style: 'sub', label: '⚡' }, { pos: 3, style: 'normal', label: '4' }],
     // 休止留白重音（1、2、3 揮完，第 4 拍留白蓄力！）
@@ -304,6 +306,23 @@ function buildBeatClock(piece: ConductorPiece) {
   }
 }
 
+export function buildRecordedSchedule(beats: readonly number[], bpm: number, duration: number): ConductorBeat[] {
+  return playableTimes(beats, COUNT_IN_SECONDS * 1000, duration * 1000 - 350).map(({ t, index }) => {
+    const sub = !Number.isInteger(index)
+    const beatInBar = Math.floor(index) % 4
+    return {
+      t: t / 1000,
+      strong: index % 4 === 0,
+      beatInBar,
+      beatsPerBar: 4,
+      style: sub ? 'sub' : beatInBar === 0 ? 'strong' : beatInBar === 2 ? 'accent' : 'normal',
+      bpm,
+      label: sub ? '⚡' : String(beatInBar + 1),
+      section: sub ? '雙連快揮' : '實曲指揮',
+    }
+  })
+}
+
 export function buildConductorSchedule(duration: number, roundId = '', selected?: number) {
   const piece = chooseConductorPiece(roundId, selected)
   const atBeat = buildBeatClock(piece)
@@ -411,6 +430,15 @@ export async function renderConductorMusic(duration: number, roundId = '', selec
     const head = atBeat(barStart)
     if (head.t >= duration - 0.15) break
     playTimpani(context, head.t, 440 * 2 ** ((root - 69) / 12), 0.22)
+    // 古典曲的雙連揮以同一份樂譜演奏兩下定音鼓。小節第一拍已經有低鼓。
+    const drumHz = 440 * 2 ** ((fifth - 69) / 12)
+    for (const ev of piece.barPatterns[bar % piece.barPatterns.length]) {
+      if (ev.style !== 'sub') continue
+      const second = atBeat(barStart + ev.pos).t
+      if (second >= duration - 0.35) continue
+      if (ev.pos > 0.5) playTimpani(context, atBeat(barStart + ev.pos - 0.5).t, drumHz, 0.15)
+      playTimpani(context, second, drumHz, 0.13)
+    }
     for (let b = 0; b < bpb; b++) {
       const cur = atBeat(barStart + b)
       const next = atBeat(barStart + b + 1)

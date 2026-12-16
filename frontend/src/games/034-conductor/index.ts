@@ -9,7 +9,7 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { COMBO_BONUS_AT, ConductorLogic, PERFECT_MS, type Grade } from './logic'
-import { buildConductorSchedule, type ConductorBeat, type ConductorPiece } from './music'
+import { buildRecordedSchedule, buildConductorSchedule, type ConductorBeat, type ConductorPiece } from './music'
 import { buildConcertHall, type ConcertHallRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -58,37 +58,7 @@ class Conductor implements MiniGame {
     // 若選用新歌 MP3（ctx.music.track.file 非空），改以該 MP3 的實測拍點建立有強拍與快拍變化的指揮時間軸！
     if (this.ctx.music?.track.file) {
       const mp3 = this.ctx.music.track
-      const rawBeats = this.ctx.music.beats.filter(t => t >= 1 && t <= this.ctx.duration - 0.35)
-      const tl: ConductorBeat[] = []
-      const bpm = Math.round(mp3.bpm)
-      for (let i = 0; i < rawBeats.length; i++) {
-        const bar = Math.floor(i / 4)
-        const beatInBar = i % 4
-        // 交替加入留白呼吸拍與雙連快拍，讓 MP3 指揮也有豐富拍點變化
-        if (bar % 4 === 3 && beatInBar === 3) continue
-        tl.push({
-          t: rawBeats[i],
-          strong: beatInBar === 0,
-          beatInBar,
-          beatsPerBar: 4,
-          style: beatInBar === 0 ? 'strong' : beatInBar === 2 && bar % 2 === 1 ? 'accent' : 'normal',
-          bpm,
-          label: String(beatInBar + 1),
-          section: '實曲指揮',
-        })
-        if (bar >= 1 && bar % 2 === 1 && beatInBar === 2 && rawBeats[i + 1] !== undefined) {
-          tl.push({
-            t: Math.round(((rawBeats[i] + rawBeats[i + 1]) / 2) * 1000) / 1000,
-            strong: false,
-            beatInBar: 2,
-            beatsPerBar: 4,
-            style: 'sub',
-            bpm,
-            label: '⚡',
-            section: '雙連快揮',
-          })
-        }
-      }
+      const tl = buildRecordedSchedule(this.ctx.music.beats, mp3.bpm, Math.min(mp3.duration, this.ctx.duration))
       this.piece = { ...this.piece, title: mp3.id, subtitle: '4/4 實曲指揮', beatsPerBar: 4 }
       this.timeline = tl
       this.logic = new ConductorLogic(ids, this.ctx.duration, tl.map(b => b.t), this.ctx.options?.comboAt)

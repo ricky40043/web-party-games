@@ -1,4 +1,6 @@
-import { buildConductorSchedule, chooseConductorPiece, CONDUCTOR_PIECES } from './music'
+import { buildCustomTrackBeats, CUSTOM_MP3_TRACKS } from '@/sdk/custom-tracks'
+import { playableTimes } from '@/sdk/beat-evidence'
+import { buildRecordedSchedule, buildConductorSchedule, chooseConductorPiece, CONDUCTOR_PIECES } from './music'
 import { describe, expect, it } from 'vitest'
 import { beatSchedule, bpmAt, BPM_END, BPM_START, COMBO_BONUS_AT, ConductorLogic, FIRST_BEAT, gradeOf } from './logic'
 
@@ -113,4 +115,25 @@ it('provides 5 distinct classical pieces with varied meters, tempo ramps, and rh
   }
   // 至少涵蓋 2/4、3/4、4/4 三種不同拍號
   expect(meters).toEqual(new Set([2, 3, 4]))
+})
+
+it.each(CUSTOM_MP3_TRACKS)('$id 預備後保留原小節拍號，快揮只對應實測連擊', spec => {
+  const beats = buildCustomTrackBeats(spec, spec.duration)
+  const timeline = buildRecordedSchedule(beats, spec.bpm, spec.duration)
+  const times = playableTimes(beats, 1000, spec.duration * 1000 - 350)
+  expect(timeline.map(b => b.t)).toEqual(times.map(n => n.t / 1000))
+  timeline.forEach((b, i) => {
+    expect(b.strong).toBe(times[i].index % 4 === 0)
+    expect(b.style === 'sub').toBe(!Number.isInteger(times[i].index))
+  })
+})
+
+it.each(CONDUCTOR_PIECES)('$id 每個小節有強拍，四拍子含次強拍，雙連揮先有正拍', piece => {
+  for (const bar of piece.barPatterns) {
+    expect(bar[0].pos).toBe(0)
+    if (piece.beatsPerBar === 4) expect(bar.some(b => b.pos === 2)).toBe(true)
+    bar.forEach((beat, i) => {
+      if (beat.style === 'sub') expect(bar[i - 1].pos).toBe(beat.pos - 0.5)
+    })
+  }
 })
