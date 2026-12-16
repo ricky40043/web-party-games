@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
-import { CX, CY, ITEM_LIFE, ITEM_R, MEGA_HALF_ANGLE, MEGA_RANGE, BOMB_RADIUS, SPOT_R, type ItemKind, type StageStarLogic, type StarPlayer } from './logic'
+import { CX, CY, ITEM_LIFE, ITEM_R, SPOT_R, STAGE_SCALE, type ItemKind, type StageStarLogic, type StarPlayer } from './logic'
 
 /** 1920×1080 邏輯座標 → 世界座標（1 px = 0.02 m） */
 export const S = 0.02
@@ -19,7 +19,12 @@ interface FallAnim {
   vz: number
   spin: number
   age: number
+  /** 被炸彈炸飛：在舞台上被炸上天再落回台面 */
+  bombed: boolean
 }
+
+/** 頭上炸彈離地高度：在名牌上方，體型越大越高 */
+export const bombHeight = (scale: number) => 3.4 * scale + 0.9
 
 interface PlayerView {
   ch: three.PartyCharacter
@@ -28,27 +33,46 @@ interface PlayerView {
   labelBase: THREE.Vector3
   ring: THREE.Mesh
   ringMat: THREE.MeshBasicMaterial
-  arrow: THREE.Mesh
   aura: THREE.Mesh
+  /** 頭上的定時炸彈 */
+  bomb: THREE.Object3D | null
   scale: number
   fall: FallAnim | null
   wasOnStage: boolean
 }
 
 export const ITEM_LOOK: Record<ItemKind, { icon: string; label: string; color: string }> = {
-  bomb: { icon: '💣', label: '炸彈', color: '#ff5d5d' },
+  bomb: { icon: '💣', label: '定時炸彈', color: '#ff5d5d' },
   megaphone: { icon: '📢', label: '大聲公', color: '#4cc9f0' },
-  grow: { icon: '⬆️', label: '變大', color: '#ffb703' },
-  shrink: { icon: '⬇️', label: '變小', color: '#b388ff' },
+  grow: { icon: '🍄', label: '紅蘑菇', color: '#ff4d4d' },
+  shrink: { icon: '🔵', label: '藍蘑菇', color: '#4d9dff' },
 }
 
-/** 道具徽章貼圖：彩色圓牌＋圖示＋中文名稱 */
-function itemTexture(kind: ItemKind) {
+/** 道具的 3D 模型（來源與授權見 THIRD_PARTY_ASSETS.md）、名牌文字與高度（公尺） */
+const ITEM_MODEL: Record<ItemKind, { id: string; tag: string; height: number }> = {
+  bomb: { id: 'stagestar.time-bomb', tag: '定時炸彈', height: 0.9 },
+  megaphone: { id: 'stagestar.megaphone', tag: '大聲公', height: 1.5 },
+  grow: { id: 'stagestar.mushroom-red', tag: '變大', height: 1.75 },
+  shrink: { id: 'stagestar.mushroom-blue', tag: '變小', height: 1.75 },
+}
+
+/** 道具貼圖：有 3D 模型時只放名稱；模型還沒載入或載入失敗時用彩色圓牌＋圖示頂著 */
+function itemTexture(kind: ItemKind, tagOnly: boolean) {
   const look = ITEM_LOOK[kind]
   const c = document.createElement('canvas')
   c.width = c.height = 256
   const g = c.getContext('2d')
-  if (g) {
+  if (g && tagOnly) {
+    g.font = 'bold 48px "PingFang TC","Noto Sans TC",sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.lineWidth = 10
+    g.strokeStyle = 'rgba(0,0,0,0.85)'
+    const text = ITEM_MODEL[kind].tag
+    g.strokeText(text, 128, 226)
+    g.fillStyle = look.color
+    g.fillText(text, 128, 226)
+  } else if (g) {
     g.beginPath()
     g.arc(128, 112, 96, 0, Math.PI * 2)
     g.fillStyle = 'rgba(20, 8, 24, 0.88)'
@@ -75,6 +99,7 @@ function itemTexture(kind: ItemKind) {
 interface ItemView {
   root: THREE.Group
   sprite: THREE.Sprite
+  model: THREE.Object3D | null
   ring: THREE.Mesh
   ringMat: THREE.MeshBasicMaterial
   spriteMat: THREE.SpriteMaterial
@@ -121,21 +146,6 @@ function radialTexture(inner: string, outer: string) {
   return t
 }
 
-function arrowShape() {
-  const s = new THREE.Shape()
-  s.moveTo(0, 0.95)
-  s.lineTo(0.36, 0.5)
-  s.lineTo(0.14, 0.5)
-  s.lineTo(0.14, 0.2)
-  s.lineTo(-0.14, 0.2)
-  s.lineTo(-0.14, 0.5)
-  s.lineTo(-0.36, 0.5)
-  s.closePath()
-  const g = new THREE.ShapeGeometry(s)
-  g.rotateX(-Math.PI / 2)
-  return g
-}
-
 /** 歌劇院舞台：圓形木舞台、樂池、紅絲絨布幕、大理石柱、觀眾席與跟人走的聚光燈 */
 export class StageStarScene {
   readonly engine: three.PartyThreeEngine
@@ -157,7 +167,8 @@ export class StageStarScene {
   private spotPos = new THREE.Vector3()
   private disposed = false
   private items = new Map<number, ItemView>()
-  private itemTextures = new Map<ItemKind, THREE.CanvasTexture>()
+  private itemTextures = new Map<string, THREE.CanvasTexture>()
+  private itemModels = new Map<ItemKind, THREE.Object3D>()
   private pulses: Pulse[] = []
   private shakeUntil = 0
   private tmp = new THREE.Vector3()
@@ -170,8 +181,8 @@ export class StageStarScene {
       skyTop: 0x1a0b24,
       skyBottom: 0x2b0f1e,
       fogColor: 0x1a0a16,
-      fogNear: 40,
-      fogFar: 110,
+      fogNear: 40 * STAGE_SCALE,
+      fogFar: 110 * STAGE_SCALE,
       fov: 40,
     })
     this.engine.canvas.dataset.testid = 'stage-star-3d'
@@ -200,7 +211,7 @@ export class StageStarScene {
       lookAtOffset: [0, 0.6, 0.4],
       fov: 40,
       minDistance: 17,
-      maxDistance: 30,
+      maxDistance: 30 * STAGE_SCALE,
       bounds: { minX: -R, maxX: R, minZ: -R, maxZ: R },
     })
 
@@ -318,8 +329,7 @@ export class StageStarScene {
     this.freeRing.position.y = 0.03
     scene.add(this.freeRing)
 
-    // 角色＋腳下顏色圈＋面向箭頭（玩家看箭頭抓「按下去會往哪走」）
-    const arrowGeo = arrowShape()
+    // 角色＋腳下顏色圈（玩家看角色面向抓「按下去會往哪走」）
     ctx.players.forEach((p, i) => {
       const ch = new three.PartyCharacter(p, i)
       ch.root.scale.setScalar(CHAR_SCALE)
@@ -332,8 +342,6 @@ export class StageStarScene {
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), ringMat)
       ring.rotation.x = -Math.PI / 2
       scene.add(ring)
-      const arrow = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false }))
-      scene.add(arrow)
       const aura = new THREE.Mesh(
         new THREE.TorusGeometry(0.95, 0.09, 8, 40),
         new THREE.MeshBasicMaterial({ color: 0xff2d55, transparent: true, opacity: 0.85, depthWrite: false }),
@@ -348,8 +356,8 @@ export class StageStarScene {
         labelBase: label ? label.scale.clone() : new THREE.Vector3(1, 1, 1),
         ring,
         ringMat,
-        arrow,
         aura,
+        bomb: null,
         scale: 1,
         fall: null,
         wasOnStage: true,
@@ -361,8 +369,37 @@ export class StageStarScene {
     this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, 90))
     scene.add(this.podium.group)
 
+    this.loadItemModels()
     if (this.artStyle === 'detailed') this.loadDetailed(floorMat, sideMat, velvet)
     else this.engine.canvas.dataset.detailedScene = 'classic'
+  }
+
+  /** 預先載入四種道具模型；載入失敗就維持圖示圓牌，不影響遊戲 */
+  private loadItemModels() {
+    for (const kind of Object.keys(ITEM_MODEL) as ItemKind[]) {
+      const { id, height } = ITEM_MODEL[kind]
+      this.assets
+        .placeModel(id, [{ x: 0, z: 0, height }])
+        .then((batch) => {
+          if (this.disposed) return
+          batch.removeFromParent()
+          // 劇院燈光暗，讓道具帶一點自發光才看得清楚
+          batch.traverse((o) => {
+            if (!(o instanceof THREE.Mesh)) return
+            for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+              if (!(m instanceof THREE.MeshStandardMaterial)) continue
+              m.metalness = 0
+              m.emissive.copy(m.color)
+              m.emissiveMap = m.map
+              m.emissiveIntensity = 0.35
+              m.needsUpdate = true
+            }
+          })
+          this.itemModels.set(kind, batch)
+          this.engine.canvas.dataset.itemModels = String(this.itemModels.size)
+        })
+        .catch(() => undefined)
+    }
   }
 
   private loadDetailed(floorMat: THREE.MeshStandardMaterial, sideMat: THREE.MeshStandardMaterial, velvet: THREE.MeshStandardMaterial) {
@@ -427,26 +464,27 @@ export class StageStarScene {
   }
 
   /** 掉下舞台：沿撞擊方向飛出、旋轉、落入樂池 */
-  startFall(p: StarPlayer) {
+  startFall(p: StarPlayer, bombed = false) {
     const v = this.views.get(p.id)
     if (!v) return
     const d = Math.hypot(p.fallX - CX, p.fallY - CY) || 1
-    const sp = Math.max(260, Math.hypot(p.fallVx, p.fallVy))
+    const sp = bombed ? 0 : Math.max(260, Math.hypot(p.fallVx, p.fallVy))
     v.fall = {
       x: wx(p.fallX),
       y: STAGE_TOP,
       z: wz(p.fallY),
       vx: ((p.fallX - CX) / d) * sp * S,
-      vy: 5.5,
+      vy: bombed ? 13 : 5.5,
       vz: ((p.fallY - CY) / d) * sp * S,
       spin: 0,
       age: 0,
+      bombed,
     }
     this.particles.spawnDust(v.fall.x, 0, v.fall.z, 6)
   }
 
   update(dt: number, now: number, logic: StageStarLogic, live: boolean) {
-    const targets: three.CameraTarget[] = [{ id: 'stage', x: 0, y: 0.5, z: 0, radius: this.stageR * 0.55 }]
+    const targets: three.CameraTarget[] = [{ id: 'stage', x: 0, y: 0.5, z: 0, radius: this.stageR * 0.78 }]
     const holder = logic.holder ? logic.getPlayer(logic.holder) : undefined
 
     for (const p of logic.players) {
@@ -474,12 +512,9 @@ export class StageStarScene {
         else if (logic.holder === p.id) v.ch.setAnimation('conduct', 1)
         else v.ch.setAnimation('idle', 1)
         v.ch.root.visible = !guard || Math.floor(now * 12) % 2 === 0
-        v.ring.visible = v.arrow.visible = true
+        v.ring.visible = true
         v.ring.position.set(x, 0.025, z)
         v.ring.scale.setScalar(v.scale)
-        v.arrow.position.set(x, 0.04, z)
-        v.arrow.rotation.y = f
-        v.arrow.scale.setScalar(v.scale * (p.holding ? 1.25 : 1))
         v.ringMat.opacity = p.holding ? 1 : 0.75
         v.aura.visible = logic.isBig(p.id)
         if (v.aura.visible) {
@@ -489,7 +524,7 @@ export class StageStarScene {
         }
         targets.push({ id: p.id, x, y: 1, z, radius: 1.2 * v.scale })
       } else {
-        v.ring.visible = v.arrow.visible = v.aura.visible = false
+        v.ring.visible = v.aura.visible = false
         const k = v.fall
         if (k) {
           k.age += dt
@@ -498,17 +533,30 @@ export class StageStarScene {
           k.y += k.vy * dt
           k.z += k.vz * dt
           k.spin += 10 * dt
-          if (k.y <= PIT_Y) {
-            k.y = PIT_Y
+          const ground = k.bombed ? STAGE_TOP : PIT_Y
+          if (k.y <= ground) {
+            k.y = ground
             k.vx = k.vz = 0
           }
           v.ch.root.position.set(k.x, k.y, k.z)
           v.ch.root.rotation.set(0, k.spin, 0)
-          v.ch.setAnimation(k.y <= PIT_Y ? 'knockdown' : 'fall', 1.2)
-          v.ch.root.visible = k.age < 1.4
+          v.ch.setAnimation(k.y <= ground ? 'knockdown' : 'fall', 1.2)
+          v.ch.root.visible = k.age < (k.bombed ? 1.8 : 1.4)
         } else {
           v.ch.root.visible = false
         }
+      }
+      if (p.bombLeft > 0 && !v.bomb) {
+        v.bomb = this.itemModels.get('bomb')?.clone(true) ?? null
+        if (v.bomb) this.engine.scene.add(v.bomb)
+      }
+      if (v.bomb) {
+        v.bomb.visible = p.bombLeft > 0 && p.onStage
+        // 越接近爆炸跳得越快
+        const beat = p.bombLeft < 3 ? 18 : 7
+        v.bomb.scale.setScalar(1 + 0.14 * Math.sin(now * beat))
+        v.bomb.rotation.set(-0.6, Math.sin(now * 2) * 0.35, 0)
+        v.bomb.position.set(wx(p.body.x), bombHeight(v.scale), wz(p.body.y))
       }
       v.wasOnStage = p.onStage
       v.ch.update(dt)
@@ -576,10 +624,12 @@ export class StageStarScene {
       let v = this.items.get(it.id)
       if (!v) {
         const look = ITEM_LOOK[it.kind]
-        let tex = this.itemTextures.get(it.kind)
+        const model = this.itemModels.get(it.kind)?.clone(true) ?? null
+        const texKey = `${it.kind}|${model ? 'tag' : 'badge'}`
+        let tex = this.itemTextures.get(texKey)
         if (!tex) {
-          tex = itemTexture(it.kind)
-          this.itemTextures.set(it.kind, tex)
+          tex = itemTexture(it.kind, !!model)
+          this.itemTextures.set(texKey, tex)
         }
         const root = new THREE.Group()
         const spriteMat = new THREE.SpriteMaterial({ map: tex, depthWrite: false })
@@ -590,10 +640,11 @@ export class StageStarScene {
         ring.rotation.x = -Math.PI / 2
         ring.position.y = 0.03
         root.add(sprite, ring)
+        if (model) root.add(model)
         root.position.set(wx(it.x), 0, wz(it.y))
         this.engine.scene.add(root)
         this.particles.spawnSparks(wx(it.x), 0.6, wz(it.y), new THREE.Color(look.color).getHex(), 10)
-        v = { root, sprite, ring, ringMat, spriteMat, bornAt: now }
+        v = { root, sprite, model, ring, ringMat, spriteMat, bornAt: now }
         this.items.set(it.id, v)
       }
       const age = now - v.bornAt
@@ -604,6 +655,15 @@ export class StageStarScene {
       const left = ITEM_LIFE - (logic.now - it.bornAt)
       const blink = left < 2.5 && Math.floor(now * 8) % 2 === 0
       v.spriteMat.opacity = blink ? 0.35 : 1
+      if (v.model) {
+        // 名稱放在道具靠鏡頭那側的地面上；模型往鏡頭傾一點、左右搖，俯視也看得出是什麼
+        v.sprite.position.set(0, 0.75, 1.15)
+        v.sprite.scale.setScalar(2.6 * pop)
+        v.model.position.y = 0.3 + Math.sin(now * 3 + it.id) * 0.12
+        v.model.rotation.set(-0.45, Math.sin(now * 1.6 + it.id) * 0.6, 0)
+        v.model.scale.setScalar(Math.max(0.001, pop))
+        v.model.visible = !blink
+      }
     }
     void dt
   }
@@ -618,32 +678,27 @@ export class StageStarScene {
     this.pulses.push({ mesh, mat, age: 0, life, from, to })
   }
 
-  /** 炸彈爆炸：衝擊波光環＋火花＋煙塵 */
+  /** 炸彈爆炸：只炸拿著的人，光環範圍就是他身邊 */
   explosion(lx: number, ly: number, now: number) {
     const x = wx(lx)
     const z = wz(ly)
-    const R = BOMB_RADIUS * S
-    this.addPulse(new THREE.RingGeometry(R * 0.82, R, 64), 0xff7a3d, x, z, 0, 0.55, 0.15, 1)
-    this.addPulse(new THREE.CircleGeometry(R * 0.7, 48), 0xffd166, x, z, 0, 0.35, 0.2, 1)
+    this.addPulse(new THREE.RingGeometry(1.6, 2, 64), 0xff7a3d, x, z, 0, 0.5, 0.15, 1)
+    this.addPulse(new THREE.CircleGeometry(1.5, 48), 0xffd166, x, z, 0, 0.35, 0.2, 1)
     this.particles.spawnSparks(x, 0.8, z, 0xff7a3d, 26)
     this.particles.spawnSparks(x, 1.2, z, 0xffd166, 18)
     this.particles.spawnDust(x, 0, z, 12)
-    this.shake(now, 0.45)
+    this.shake(now, 0.35)
   }
 
-  /** 大聲公：朝面向方向張開的扇形音波 */
-  megaphone(lx: number, ly: number, angle: number, now: number) {
+  /** 大聲公：一圈圈音波掃過全場 */
+  megaphone(lx: number, ly: number, now: number) {
     const x = wx(lx)
     const z = wz(ly)
-    const R = MEGA_RANGE * S
-    // 世界座標：logic 的 (cos a, sin a) 對應 (x, z)；扇形畫在 XY 平面後轉到地面
-    const wedge = (inner: number) => new THREE.RingGeometry(R * inner, R * (inner + 0.08), 40, 1, -MEGA_HALF_ANGLE, MEGA_HALF_ANGLE * 2)
-    const rot = -angle
-    this.addPulse(wedge(0.2), 0x4cc9f0, x, z, rot, 0.45, 0.25, 1)
-    this.addPulse(wedge(0.55), 0x90e0ef, x, z, rot, 0.55, 0.25, 1)
-    this.addPulse(wedge(0.9), 0x4cc9f0, x, z, rot, 0.65, 0.25, 1)
-    this.particles.spawnSparks(x + Math.cos(angle) * 1.2, 1.2, z + Math.sin(angle) * 1.2, 0x4cc9f0, 10)
-    this.shake(now, 0.15)
+    const R = this.stageR * 2
+    for (const [color, life] of [[0x4cc9f0, 0.6], [0x90e0ef, 0.8], [0x4cc9f0, 1]] as const)
+      this.addPulse(new THREE.RingGeometry(R * 0.93, R, 96), color, x, z, 0, life, 0.04, 1)
+    this.particles.spawnSparks(x, 1.2, z, 0x4cc9f0, 16)
+    this.shake(now, 0.3)
   }
 
   /** 撿到變大／變小的特效 */
@@ -655,7 +710,7 @@ export class StageStarScene {
   /** 頒獎台：隱藏舞台上的輔助標記，交給 PodiumRig 擺位與運鏡 */
   enterPodium(ranks: three.RankItem[]) {
     this.views.forEach((v) => {
-      v.ring.visible = v.arrow.visible = v.aura.visible = false
+      v.ring.visible = v.aura.visible = false
       v.fall = null
       v.scale = 1
       v.ch.root.visible = true
@@ -665,6 +720,7 @@ export class StageStarScene {
     })
     this.freeRing.visible = false
     for (const v of this.items.values()) v.root.visible = false
+    this.views.forEach((v) => v.bomb && (v.bomb.visible = false))
     this.podium.placeCharacters(ranks, this.chars, this.particles)
     const o = this.podium.group.position
     this.engine.sun.intensity = 1.3

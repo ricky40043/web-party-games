@@ -69,3 +69,9 @@ Kenney CC0 1.0: [Furniture Kit](https://kenney.nl/assets/furniture-kit), [Space 
 - Nesnad, [Inside of coin laundry laundromat in Tokyo area - panorama - Aug 12 2020](https://commons.wikimedia.org/wiki/File:Inside_of_coin_laundry_laundromat_in_Tokyo_area_-_panorama_-_Aug_12_2020.jpeg) — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: cropped, downsampled, privacy/brand text blurred, defocused, reduced saturation and JPEG compressed. No endorsement implied. Original photo not distributed.
 
 See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source sizes and modification notes.
+
+## #298 舞台搶鏡王道具（`frontend/public/game-assets/stage-star-298/`）
+全部為 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
+- `mushroom-red.glb`、`mushroom-blue.glb` — Mint，[Cartoon mushroom](https://mint.gg/free-3d-models/cartoon-mushroom)。已修改：貼圖縮為 512 px WebP；藍菇把傘面貼圖由紅色改成藍色。
+- `megaphone.glb` — Ethan Simon-Law（Poly Haven），[Megaphone](https://mint.gg/free-3d-models/megaphone)。已修改：貼圖縮為 512 px WebP。
+- `time-bomb.glb` — CreativeTrio，[Bomb](https://poly.pizza/m/zal0xmobqX)。原檔未修改。

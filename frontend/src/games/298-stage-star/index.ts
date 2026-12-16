@@ -8,8 +8,8 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { ACT_COUNT, ACT_SEC, BOSS_SEC, StageStarLogic, roundTenth, type StarEvent } from './logic'
-import { ITEM_LOOK, StageStarScene } from './scene3d'
+import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, StageStarLogic, roundTenth, type StarEvent } from './logic'
+import { ITEM_LOOK, StageStarScene, bombHeight } from './scene3d'
 import { ARIA_STEP_SEC, ariaNoteAt, voicedFreq } from './aria'
 
 const PODIUM_SEC = 5.5
@@ -120,6 +120,7 @@ class StageStarGame implements MiniGame {
     if (this.started && !this.paused && !this.logic.ended) {
       for (const ev of this.logic.step(logicDt)) this.handleEvent(ev)
       this.syncPhones(false)
+      this.tickBombs()
       this.sing(now)
     }
     if (this.started && this.logic.ended && this.endedAt === null) this.endedAt = now
@@ -179,6 +180,18 @@ class StageStarGame implements MiniGame {
     })
   }
 
+  /** 定時炸彈滴答聲：每秒一聲，最後 3 秒每半秒一聲 */
+  private bombTick = new Map<string, number>()
+  private tickBombs() {
+    for (const p of this.logic.players) {
+      const left = p.bombLeft
+      const beat = left <= 0 ? -1 : left <= 3 ? Math.ceil(left * 2) : Math.ceil(left) + 10
+      if (this.bombTick.get(p.id) === beat) continue
+      this.bombTick.set(p.id, beat)
+      if (beat > 0) this.ctx.audio.beep(left <= 3 ? 1320 : 880, 0.06, 'square', 0.07)
+    }
+  }
+
   private lastExpose = -1
   /** 給 E2E 機器人與驗收用：每 0.2 秒把舞台狀態寫在 3D 畫布的 data 屬性上 */
   private exposeState() {
@@ -203,6 +216,7 @@ class StageStarGame implements MiniGame {
         d: p.spinDir,
         on: p.onStage,
         s: roundTenth(p.score),
+        b: Math.ceil(p.bombLeft),
       })),
     })
   }
@@ -254,9 +268,9 @@ class StageStarGame implements MiniGame {
       case 'fall': {
         a.fail()
         const p = this.logic.getPlayer(ev.playerId)
-        if (p) this.view.startFall(p)
+        if (p) this.view.startFall(p, ev.bombed)
         this.view.shake(this.now, 0.25)
-        this.floats.push({ lx: ev.x, ly: ev.y, text: '💥 掉下舞台！', color: '#ff6b6b', age: 0, life: 1.1 })
+        this.floats.push({ lx: ev.x, ly: ev.y, text: ev.bombed ? '💥 被炸飛了！' : '💥 掉下舞台！', color: '#ff6b6b', age: 0, life: 1.1 })
         break
       }
       case 'respawn':
@@ -293,23 +307,23 @@ class StageStarGame implements MiniGame {
         if (p) {
           this.floats.push({ lx: p.body.x, ly: p.body.y, text: `${look.icon} ${look.label}！`, color: look.color, age: 0, life: 1.2 })
           if (ev.kind === 'grow') {
-            this.view.sizeBurst(p.body.x, p.body.y, 0xffc300)
+            this.view.sizeBurst(p.body.x, p.body.y, 0xff4d4d)
             a.beep(330, 0.12, 'triangle', 0.12)
             a.beep(660, 0.2, 'triangle', 0.1)
           } else if (ev.kind === 'shrink') {
-            this.view.sizeBurst(p.body.x, p.body.y, 0xb388ff)
+            this.view.sizeBurst(p.body.x, p.body.y, 0x4d9dff)
             a.beep(990, 0.12, 'sine', 0.1)
             a.beep(1480, 0.18, 'sine', 0.08)
           }
         }
         const what =
           ev.kind === 'bomb'
-            ? '2 秒後爆炸！'
+            ? `${BOMB_FUSE} 秒後爆炸，拿著的人會被炸飛！`
             : ev.kind === 'megaphone'
-              ? '音波往前方推人！'
+              ? '全場的人都被震開！'
               : ev.kind === 'grow'
                 ? '變大 6 秒，撞人 2 倍力！'
-                : '其他人全部縮小 5 秒！'
+                : '自己變小 5 秒，小心被撞飛！'
         this.showBanner(`${this.name(ev.playerId)} 撿到 ${look.icon} ${look.label}`, what, look.color, 1.6)
         break
       }
@@ -322,7 +336,7 @@ class StageStarGame implements MiniGame {
       case 'megaphone':
         a.beep(520, 0.28, 'sawtooth', 0.12)
         a.beep(780, 0.22, 'square', 0.06)
-        this.view.megaphone(ev.x, ev.y, ev.angle, this.now)
+        this.view.megaphone(ev.x, ev.y, this.now)
         break
       case 'effect-end':
         a.beep(ev.kind === 'grow' ? 260 : 520, 0.12, 'triangle', 0.08)
@@ -344,20 +358,20 @@ class StageStarGame implements MiniGame {
         prompt = '🎭 中場休息…'
         locked = true
       } else if (!p.onStage) {
-        prompt = `💥 掉下舞台！${Math.ceil(p.respawnLeft)} 秒後回場`
+        prompt = `💥 出局！${Math.ceil(p.respawnLeft)} 秒後回場`
         locked = true
       } else if (p.bombLeft > 0) {
-        prompt = '💣 你身上有炸彈！衝到別人旁邊再爆炸'
+        prompt = `💣 你身上有定時炸彈！${Math.ceil(p.bombLeft)} 秒後爆炸`
       } else if (L.holder === p.id) {
         prompt = L.isBoss(p.id) ? '👹🎤 魔王正在唱歌！別被撞下去' : '🎤 你正在聚光燈下唱歌！別被撞下去'
       } else if (p.growLeft > 0) {
-        prompt = '⬆️ 變大中！衝過去撞人'
+        prompt = '🍄 變大中！衝過去撞人'
       } else if (p.shrinkLeft > 0) {
-        prompt = '⬇️ 你被縮小了，小心別被撞飛'
+        prompt = '🔵 你變小了，小心別被撞飛'
       } else if (L.isBoss(p.id)) {
         prompt = '👹 你是魔王！按住衝過去撞人'
       } else if (L.holder === null) {
-        prompt = '按住往箭頭方向走，搶地上的聚光燈'
+        prompt = '轉到想去的方向就按住直走，搶聚光燈'
       } else {
         prompt = `按住衝刺，把 ${this.name(L.holder)} 撞下舞台！`
       }
@@ -414,11 +428,9 @@ class StageStarGame implements MiniGame {
         const dx = 54 * k
         if (L.holder === p.id) draw.text(g, '🎤', s.x + dx, s.y, 44, '#ffe066', 'center', 900)
         if (p.bombLeft > 0) {
-          const b = this.view.project(p.body.x, p.body.y, 3.6 * k + 1.2)
-          if (b.ok) {
-            draw.text(g, '💣', b.x, b.y, 48, '#ff5d5d', 'center', 900)
-            draw.text(g, p.bombLeft.toFixed(1), b.x, b.y + 40, 28, '#ffffff', 'center', 900)
-          }
+          // 3D 炸彈在頭上，倒數數字畫在炸彈右邊
+          const b = this.view.project(p.body.x, p.body.y, bombHeight(k) + 0.4)
+          if (b.ok) draw.text(g, String(Math.ceil(p.bombLeft)), b.x + 52, b.y, 46, p.bombLeft <= 3 ? '#ff4d4d' : '#ffffff', 'center', 900)
         }
         if (L.isBoss(p.id)) {
           // 畫在魔王腳下紅圈的正前方（靠鏡頭那側），不會被誤認成旁邊的人
@@ -481,10 +493,10 @@ class StageStarGame implements MiniGame {
 export default defineGame({
   gameId: '298-stage-star',
   instructions: [
-    '角色會一直原地轉圈，按住手機按鈕就往箭頭方向前進',
+    '角色會一直原地轉圈，按住手機按鈕就停止轉圈、朝面向的方向直線前進',
     '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人要把你撞下舞台搶走它',
     '共三幕；最後 30 秒分數最低的人變魔王：體型 2 倍、撞人 2 倍力、被撞只退一半',
-    '舞台會出現道具，碰到就發動：💣炸彈、📢大聲公、⬆️變大、⬇️變小',
+    '舞台會出現道具，碰到就發動：💣定時炸彈（10 秒後炸飛拿著的人）、📢大聲公（震開全場）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
   ],
   thumbnail: '🎭',
   controller: { type: 'hold-release', label: '按住前進' },

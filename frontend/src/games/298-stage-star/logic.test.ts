@@ -11,7 +11,6 @@ import {
   BREAK_SEC,
   CX,
   CY,
-  HOLD_SPIN_FACTOR,
   PLAYER_R,
   RESPAWN_SEC,
   SPIN_SPEED,
@@ -51,7 +50,7 @@ describe('298 舞台搶鏡王', () => {
     expect(Object.keys(L.getResult().scores).sort()).toEqual(ids(4))
   })
 
-  it('角色一直自轉；按住前進時轉速放慢並朝面向方向移動', () => {
+  it('角色一直自轉；按住前進時停止自轉、朝面向方向直線移動，放開後繼續轉', () => {
     const L = new StageStarLogic(ids(2), seededRandom(2))
     park(L)
     const p = L.players[0]
@@ -62,10 +61,13 @@ describe('298 舞台搶鏡王', () => {
     p.body.y = CY
     p.facing = 0
     L.setHolding(p.id, true)
-    const f1 = p.facing
+    run(L, 0.5)
+    expect(p.facing).toBe(0)
+    expect(p.body.x).toBeGreaterThan(CX + 50)
+    expect(p.body.y).toBeCloseTo(CY, 5)
+    L.setHolding(p.id, false)
     L.step(0.1)
-    expect(Math.abs(p.facing - f1)).toBeCloseTo(SPIN_SPEED * HOLD_SPIN_FACTOR * 0.1, 5)
-    expect(p.body.x).toBeGreaterThan(CX)
+    expect(Math.abs(p.facing)).toBeCloseTo(SPIN_SPEED * 0.1, 5)
   })
 
   it('聚光燈開場在隨機位置，第一個走進去的人搶到後燈就跟著他並累積分數', () => {
@@ -271,44 +273,51 @@ describe('298 舞台搶鏡王', () => {
       expect(L.items.find((i) => i.id === it.id)).toBeUndefined()
     })
 
-    it('炸彈：2 秒後在持有者身邊爆炸，附近的人（含持燈者）往外飛，持有者不受影響', () => {
+    it('定時炸彈：10 秒後只有拿著的人出局，旁邊的人沒事；拿燈的人被炸掉時聚光燈落回舞台', () => {
+      expect(BOMB_FUSE).toBe(10)
       const L = new StageStarLogic(ids(3), seededRandom(22), undefined, false)
-      const [a, b, c] = L.players
+      park(L)
+      const [a, b] = L.players
       a.body.x = CX
       a.body.y = CY
       b.body.x = CX + 120
       b.body.y = CY
-      c.body.x = CX - L.radius * 0.9
-      c.body.y = CY
-      ;[a, b, c].forEach((p) => (p.facing = Math.PI / 2))
-      L.holder = b.id
+      L.holder = a.id
       L.applyItem(a, 'bomb')
-      run(L, BOMB_FUSE - 0.2)
-      expect(b.body.vx).toBe(0)
+      run(L, 5)
+      // 再撿一顆不會重新倒數
+      L.applyItem(a, 'bomb')
+      run(L, 4.8)
+      expect(a.onStage).toBe(true)
       const ev = run(L, 0.3)
-      const boom = ev.find((e) => e.type === 'bomb') as Extract<StarEvent, { type: 'bomb' }>
-      expect(boom.hits).toEqual([b.id])
-      expect(b.body.vx).toBeGreaterThan(200)
-      expect(Math.abs(a.body.vx)).toBeLessThan(1)
-      expect(b.lastHitBy).toBe(a.id)
+      expect(ev).toContainEqual(expect.objectContaining({ type: 'bomb', playerId: a.id }))
+      expect(ev).toContainEqual(expect.objectContaining({ type: 'fall', playerId: a.id, by: null, bombed: true }))
+      expect(ev).toContainEqual(expect.objectContaining({ type: 'drop', from: a.id }))
+      expect(a.onStage).toBe(false)
+      expect(b.onStage).toBe(true)
+      expect(b.body.vx).toBe(0)
+      expect(run(L, RESPAWN_SEC + 0.1)).toContainEqual({ type: 'respawn', playerId: a.id })
     })
 
-    it('大聲公：只推前方扇形內的人', () => {
-      const L = new StageStarLogic(ids(3), seededRandom(23), undefined, false)
-      const [a, b, c] = L.players
-      a.body.x = CX - 100
+    it('大聲公：全場其他人都往外震開，不分方向與距離', () => {
+      const L = new StageStarLogic(ids(4), seededRandom(23), undefined, false)
+      const [a, b, c, d] = L.players
+      a.body.x = CX - L.radius * 0.8
       a.body.y = CY
-      a.facing = 0
-      b.body.x = CX + 100
+      a.facing = Math.PI
+      b.body.x = CX + L.radius * 0.8
       b.body.y = CY
-      c.body.x = CX - 100
-      c.body.y = CY + 250
+      c.body.x = a.body.x
+      c.body.y = CY + 150
+      d.body.x = CX
+      d.body.y = CY - 100
       const ev = L.applyItem(a, 'megaphone')
       const blast = ev.find((e) => e.type === 'megaphone') as Extract<StarEvent, { type: 'megaphone' }>
-      expect(blast.hits).toEqual([b.id])
+      expect(blast.hits).toEqual([b.id, c.id, d.id])
       expect(b.body.vx).toBeGreaterThan(200)
-      expect(c.body.vx).toBe(0)
-      expect(c.body.vy).toBe(0)
+      expect(c.body.vy).toBeGreaterThan(200)
+      expect(d.body.vy).toBeLessThan(0)
+      expect(a.body.vx).toBe(0)
     })
 
     it('變大：6 秒內體型 2 倍、撞人 2 倍、被撞減半，時間到恢復', () => {
@@ -325,24 +334,25 @@ describe('298 舞台搶鏡王', () => {
       expect(L.attack(p.id)).toBe(1)
     })
 
-    it('變小：其他所有人縮小一半、撞人力量減半，自己不變', () => {
+    it('變小：只有撿到的人自己縮小一半、撞人力量減半，其他人不變', () => {
       const L = new StageStarLogic(ids(3), seededRandom(25), undefined, false)
       park(L)
       const [a, b, c] = L.players
       L.applyItem(a, 'shrink')
-      expect(a.body.r).toBe(PLAYER_R)
-      expect(b.body.r).toBe(PLAYER_R / 2)
-      expect(c.body.r).toBe(PLAYER_R / 2)
-      expect(L.attack(b.id)).toBe(0.5)
-      run(L, SHRINK_SEC + 0.1)
+      expect(a.body.r).toBe(PLAYER_R / 2)
       expect(b.body.r).toBe(PLAYER_R)
+      expect(c.body.r).toBe(PLAYER_R)
+      expect(L.attack(a.id)).toBe(0.5)
+      expect(L.attack(b.id)).toBe(1)
+      run(L, SHRINK_SEC + 0.1)
+      expect(a.body.r).toBe(PLAYER_R)
     })
 
-    it('魔王被縮小時仍是魔王，體型回到 1 倍、撞力 1 倍', () => {
+    it('魔王吃到變小時仍是魔王，體型回到 1 倍、撞力 1 倍', () => {
       const L = new StageStarLogic(ids(2), seededRandom(26), undefined, false)
       park(L)
       L.boss = L.players[1].id
-      L.applyItem(L.players[0], 'shrink')
+      L.applyItem(L.players[1], 'shrink')
       expect(L.scale(L.players[1].id)).toBe(1)
       expect(L.attack(L.players[1].id)).toBe(1)
     })
