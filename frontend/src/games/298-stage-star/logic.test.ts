@@ -299,6 +299,31 @@ describe('298 舞台搶鏡王', () => {
       expect(run(L, RESPAWN_SEC + 0.1)).toContainEqual({ type: 'respawn', playerId: a.id })
     })
 
+    it('定時炸彈：撞到別人就傳過去，倒數接著算，0.6 秒內不會馬上傳回來', () => {
+      const L = new StageStarLogic(ids(3), seededRandom(28), undefined, false)
+      const [a, b, c] = L.players
+      c.body.x = CX
+      c.body.y = CY + L.radius * 0.8
+      L.applyItem(a, 'bomb')
+      const ram = () => {
+        a.body.x = CX - PLAYER_R + 1
+        b.body.x = CX + PLAYER_R - 1
+        a.body.y = b.body.y = CY
+        a.body.vx = 300
+        b.body.vx = 0
+        return L.step(1 / 120)
+      }
+      run(L, 3)
+      expect(ram()).toContainEqual({ type: 'bomb-pass', from: a.id, to: b.id })
+      expect(a.bombLeft).toBe(0)
+      expect(b.bombLeft).toBeCloseTo(BOMB_FUSE - 3, 1)
+      run(L, 0.3)
+      expect(ram().some((e) => e.type === 'bump')).toBe(true)
+      expect(b.bombLeft).toBeGreaterThan(0)
+      run(L, 0.5)
+      expect(ram()).toContainEqual({ type: 'bomb-pass', from: b.id, to: a.id })
+    })
+
     it('大聲公：全場其他人都往外震開，不分方向與距離', () => {
       const L = new StageStarLogic(ids(4), seededRandom(23), undefined, false)
       const [a, b, c, d] = L.players

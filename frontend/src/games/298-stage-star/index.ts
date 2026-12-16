@@ -318,13 +318,19 @@ class StageStarGame implements MiniGame {
         }
         const what =
           ev.kind === 'bomb'
-            ? `${BOMB_FUSE} 秒後爆炸，拿著的人會被炸飛！`
+            ? `${BOMB_FUSE} 秒後爆炸，快撞別人傳出去！`
             : ev.kind === 'megaphone'
               ? '全場的人都被震開！'
               : ev.kind === 'grow'
                 ? '變大 6 秒，撞人 2 倍力！'
                 : '自己變小 5 秒，小心被撞飛！'
         this.showBanner(`${this.name(ev.playerId)} 撿到 ${look.icon} ${look.label}`, what, look.color, 1.6)
+        break
+      }
+      case 'bomb-pass': {
+        a.whoosh()
+        const p = this.logic.getPlayer(ev.to)
+        if (p) this.floats.push({ lx: p.body.x, ly: p.body.y, text: '💣 炸彈傳給你！', color: '#ff5d5d', age: 0, life: 1.1 })
         break
       }
       case 'bomb':
@@ -361,7 +367,7 @@ class StageStarGame implements MiniGame {
         prompt = `💥 出局！${Math.ceil(p.respawnLeft)} 秒後回場`
         locked = true
       } else if (p.bombLeft > 0) {
-        prompt = `💣 你身上有定時炸彈！${Math.ceil(p.bombLeft)} 秒後爆炸`
+        prompt = `💣 ${Math.ceil(p.bombLeft)} 秒後爆炸！快撞別人把炸彈傳出去`
       } else if (L.holder === p.id) {
         prompt = L.isBoss(p.id) ? '👹🎤 魔王正在唱歌！別被撞下去' : '🎤 你正在聚光燈下唱歌！別被撞下去'
       } else if (p.growLeft > 0) {
@@ -496,7 +502,7 @@ export default defineGame({
     '角色會一直原地轉圈，按住手機按鈕就停止轉圈、朝面向的方向直線前進',
     '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人要把你撞下舞台搶走它',
     '共三幕；最後 30 秒分數最低的人變魔王：體型 2 倍、撞人 2 倍力、被撞只退一半',
-    '舞台會出現道具，碰到就發動：💣定時炸彈（10 秒後炸飛拿著的人）、📢大聲公（震開全場）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
+    '舞台會出現道具，碰到就發動：💣定時炸彈（撞人就傳出去，10 秒後炸飛拿著的人）、📢大聲公（震開全場）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
   ],
   thumbnail: '🎭',
   controller: { type: 'hold-release', label: '按住前進' },

@@ -54,6 +54,8 @@ export const ITEM_MAX = 2
 export const ITEM_LIFE = 10
 /** 定時炸彈：撿到後倒數幾秒，爆炸時只有拿著的人出局 */
 export const BOMB_FUSE = 10
+/** 剛接到炸彈的人要過這麼久才能再傳出去，避免兩人貼著時來回亂跳 */
+export const BOMB_PASS_COOLDOWN = 0.6
 /** 大聲公：全場其他人都被往外推，越遠稍弱 */
 export const MEGA_PUSH = 560
 export const GROW_SEC = 6
@@ -107,6 +109,8 @@ export interface StarPlayer {
   shrinkLeft: number
   /** 身上炸彈的引信剩餘秒數；0 表示沒有炸彈 */
   bombLeft: number
+  /** 拿到炸彈的時間（剛拿到時暫時不能傳） */
+  bombAt: number
 }
 
 export type StarEvent =
@@ -122,6 +126,7 @@ export type StarEvent =
   | { type: 'item-spawn'; item: StageItem }
   | { type: 'item-gone'; itemId: number }
   | { type: 'item-pick'; playerId: string; kind: ItemKind; itemId: number }
+  | { type: 'bomb-pass'; from: string; to: string }
   | { type: 'bomb'; playerId: string; x: number; y: number }
   | { type: 'megaphone'; playerId: string; x: number; y: number; hits: string[] }
   | { type: 'effect-end'; playerId: string; kind: 'grow' | 'shrink' }
@@ -179,6 +184,7 @@ export class StageStarLogic {
         growLeft: 0,
         shrinkLeft: 0,
         bombLeft: 0,
+        bombAt: -99,
       }
       this.byId.set(id, p)
       return p
@@ -468,8 +474,12 @@ export class StageStarLogic {
   /** 立刻發動撿到的道具（測試也直接呼叫） */
   applyItem(p: StarPlayer, kind: ItemKind, events: StarEvent[] = []) {
     // 身上已經有炸彈時再撿一顆，不會重新倒數
-    if (kind === 'bomb') p.bombLeft = p.bombLeft > 0 ? p.bombLeft : BOMB_FUSE
-    else if (kind === 'megaphone') this.blastMegaphone(p, events)
+    if (kind === 'bomb') {
+      if (p.bombLeft <= 0) {
+        p.bombLeft = BOMB_FUSE
+        p.bombAt = this.now
+      }
+    } else if (kind === 'megaphone') this.blastMegaphone(p, events)
     else if (kind === 'grow') {
       p.growLeft = GROW_SEC
       p.shrinkLeft = 0
@@ -575,6 +585,7 @@ export class StageStarLogic {
           a.lastHitBy = b.id
           a.lastHitAt = this.now
         }
+        this.passBomb(a, b, events)
         events.push({
           type: 'bump',
           a: a.id,
@@ -585,6 +596,17 @@ export class StageStarLogic {
         })
       }
     }
+  }
+
+  /** 撞到別人就把炸彈傳過去，倒數接著算；兩人都有炸彈時各拿各的 */
+  private passBomb(a: StarPlayer, b: StarPlayer, events: StarEvent[]) {
+    if ((a.bombLeft > 0) === (b.bombLeft > 0)) return
+    const [from, to] = a.bombLeft > 0 ? [a, b] : [b, a]
+    if (this.now - from.bombAt < BOMB_PASS_COOLDOWN) return
+    to.bombLeft = from.bombLeft
+    to.bombAt = this.now
+    from.bombLeft = 0
+    events.push({ type: 'bomb-pass', from: from.id, to: to.id })
   }
 
   private checkFalls(events: StarEvent[]) {
