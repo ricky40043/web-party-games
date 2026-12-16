@@ -63,8 +63,9 @@ const help=computed(()=>{
  if(game.value?.controller.voyageRoll)return '把手機像方向盤一樣轉動；音符到外圈時點擊、滑動或轉動'
  if(game.value?.controller.laundryRing)return '音符抵達判定點時觸碰圓盤'
  if(game.value?.controller.swingDirection==='forward')return '螢幕朝自己，水果到線時把手機向前短推。電腦可按空白鍵模擬。'
+ if(rhythmGame.value&&game.value?.controller.type==='swing')return '依拍點揮動手機，電腦可按空白鍵模擬'
+ if(rhythmGame.value&&game.value?.controller.type==='joystick')return '搖桿或方向鍵推對方向，再按動作鍵或空白鍵'
  if(rhythmGame.value&&game.value?.controller.rhythmTap)return '音符到線時點下方按鈕，或按空白鍵'
- if(rhythmGame.value&&game.value?.controller.type==='joystick')return '對準方向，再按動作鍵或空白鍵'
  switch(game.value?.controller.type){
   case 'single-button':return '點遊戲畫面或按空白鍵'
   case 'shake':return '連點畫面或空白鍵，模擬搖晃'
@@ -135,7 +136,7 @@ async function start(){
  }
 }
 function selectPlayer(id:string){
- if(id===activeId.value||phase.value!=='playing')return
+ if(state.value.rhythmCalibrate||id===activeId.value||phase.value!=='playing')return
  neutral(true);activeId.value=id;sender.value=senders.get(id)??null
 }
 function selectGames(){stop();phase.value='select';game.value=null;result.value=null}
@@ -304,7 +305,7 @@ onBeforeUnmount(()=>{
      <span data-testid="practice-input-count">輸入 {{inputCount}}</span>
     </div>
     <div class="flex shrink-0 gap-1 overflow-x-auto px-2 pb-1">
-     <button v-for="(p,i) in roster" :key="p.id" :data-testid="'practice-player-'+(i+1)" class="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold" :style="{borderColor:p.hex}" :class="activeId===p.id?'bg-white/25':'bg-black/20'" :disabled="phase!=='playing'" @click="selectPlayer(p.id)">{{i===0?'P1 你':'P'+(i+1)}} {{activeId===p.id?'操作中':''}}</button>
+     <button v-for="(p,i) in roster" :key="p.id" :data-testid="'practice-player-'+(i+1)" class="shrink-0 rounded-lg border px-2 py-1 text-xs font-bold" :style="{borderColor:p.hex}" :class="activeId===p.id?'bg-white/25':'bg-black/20'" :disabled="phase!=='playing'||!!state.rhythmCalibrate" @click="selectPlayer(p.id)">{{i===0?'P1 你':'P'+(i+1)}} {{activeId===p.id?'操作中':''}}</button>
     </div>
     <p class="shrink-0 px-2 text-center text-xs text-white/80">{{help}}</p>
     <p v-if="direct&&state.prompt" class="shrink-0 px-2 text-center text-sm font-bold">{{state.prompt}}</p>

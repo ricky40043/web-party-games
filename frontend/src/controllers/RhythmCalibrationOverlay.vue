@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { serverClock } from '@/sdk/clock'
-import type { InputSender } from '@/sdk/input'
+import { InputSender } from '@/sdk/input'
 import type { ControllerConfig } from '@/sdk/types'
-import { rhythmEventServerTime } from '@/sdk/rhythm-clock'
 import {
   RHYTHM_CALIBRATION_TAPS,
   computeCalibrationOffset,
@@ -11,351 +10,159 @@ import {
   nearestBeatDeltaMs,
   resolveCalibrationMode,
   saveRhythmOffset,
-  type CalibrationInputMode,
   type RhythmCalibrationState,
 } from '@/sdk/rhythm-calibration'
-import { ForwardThrustDetector, SwingDetector, vibrate, type MotionSample } from './motion'
-import { useMotionGate } from './useMotionGate'
+import Joystick from './Joystick.vue'
+import RhythmPad from './RhythmPad.vue'
+import SwingController from './SwingController.vue'
+import SwipeDirection from './SwipeDirection.vue'
 
 const props = defineProps<{
-  config?: ControllerConfig
+  config: ControllerConfig
   calibration: RhythmCalibrationState
   sender: InputSender | null
   disabled?: boolean
 }>()
 
-const resolved = computed(() => {
-  if (props.calibration.mode && props.calibration.actionLabel) {
-    return { mode: props.calibration.mode, actionLabel: props.calibration.actionLabel }
-  }
-  return resolveCalibrationMode(props.config)
+// ControllerPanel keys this component by round. Use the real controls, including
+// motion permission/fallback and original event timestamps, without sending
+// gameplay inputs to the host before the song starts.
+const cal = props.calibration
+const mode = cal.mode ?? resolveCalibrationMode(props.config).mode
+const pulling = cal.gameId?.startsWith('250-')
+const directions = pulling ? ['←', '↓', '→'] : ['↑', '↓', '←', '→']
+const config = mode === 'action' ? { ...props.config, rhythmTap: false } : props.config
+const controls = { tap: RhythmPad, action: Joystick, swing: SwingController, thrust: SwingController, swipe: SwipeDirection }
+const controlState = {
+  rhythmCalibrate: cal,
+  buttons: cal.gameId?.startsWith('020-') ? [{ id: '0', label: '高音' }, { id: '1', label: '低音' }] : config.buttons,
+}
+const deltas = ref<number[]>([])
+const offset = ref(loadSavedRhythmOffset(mode))
+const done = computed(() => deltas.value.length >= RHYTHM_CALIBRATION_TAPS)
+const lane = computed(() => deltas.value.length % (config.lanes ?? 2))
+const direction = computed(() => directions[deltas.value.length % directions.length])
+const prompt = computed(() => {
+  if (done.value) return '校正完成'
+  if (mode === 'action') return `推住 ${direction.value} ＋ 按${config.actionButton}`
+  if (mode === 'tap') return `按「${controlState.buttons?.[lane.value]?.label ?? lane.value + 1}」`
+  return cal.actionLabel
 })
-const mode = computed<CalibrationInputMode>(() => resolved.value.mode)
-const actionLabel = computed(() => resolved.value.actionLabel)
-const isMotionMode = computed(() => mode.value === 'swing' || mode.value === 'thrust')
-const isSwipeMode = computed(() => mode.value === 'swipe')
-
-const canvasRef = ref<HTMLCanvasElement | null>(null)
-const phase = ref<'measure' | 'verify' | 'done'>('measure')
-const measureDeltas = ref<number[]>([])
-const verifyDeltas = ref<number[]>([])
-const savedOffset = ref<number | null>(loadSavedRhythmOffset(mode.value))
-const activeOffsetMs = ref<number>(savedOffset.value ?? 0)
-const lastDelta = ref<number | null>(null)
-const lastTapAt = ref(0)
-
-// 揮動／前推感測器：與遊戲本體使用完全相同的偵測器，確保校正值 100% 反映真實感測器延遲
-const detector = computed(() => (mode.value === 'thrust' ? new ForwardThrustDetector() : new SwingDetector()))
-function onMotionSample(s: MotionSample) {
-  if (!isMotionMode.value || props.disabled || phase.value === 'done') {
-    detector.value.reset()
+const hint = ref('兩側光點會合時跟拍')
+const seconds = ref(10)
+const meter = ref<HTMLElement>()
+let raf = 0
+let lastBeat = 0
+let axis = ''
+const local = new InputSender(cal.gameId ?? '', cal.round, (_, event) => {
+  if (props.disabled || done.value || !props.sender) return
+  const data = event.inputData as Record<string, unknown>
+  if (event.inputType === 'axis') {
+    const x = Number(data.x), y = Number(data.y)
+    axis = Math.hypot(x, y) < (pulling ? 0.3 : 0.35) ? ''
+      : Math.abs(x) > Math.abs(y) ? (x < 0 ? '←' : '→') : (y > 0 ? '↑' : '↓')
     return
   }
-  const ev = detector.value.push(s)
-  if (!ev) return
-  handleBeatInput(ev.at)
-}
-const gate = useMotionGate(onMotionSample)
-
-// 滑動模式追蹤
-let swipePointerId: number | null = null
-let swipeStartX = 0
-let swipeStartY = 0
-let swipeTriggered = false
-
-let rafId = 0
-
-const formattedOffset = computed(() => {
-  const v = activeOffsetMs.value
-  return `${v >= 0 ? '+' : ''}${v} ms`
-})
-
-const lastHint = computed(() => {
-  if (lastDelta.value === null) return ''
-  const d = Math.round(lastDelta.value)
-  if (Math.abs(d) <= 35) return `✨ 超準！(${d >= 0 ? '+' : ''}${d}ms)`
-  return d > 0 ? `偏晚 +${d}ms` : `偏早 ${d}ms`
-})
-
-const centerCta = computed(() => {
-  if (phase.value === 'done') return '準備開局！'
-  if (mode.value === 'thrust') return gate.active.value ? '往前短推！' : '前推或點擊'
-  if (mode.value === 'swing') return gate.active.value ? '揮動手機！' : '揮動或點擊'
-  if (mode.value === 'swipe') return '↓ 往下滑動'
-  if (mode.value === 'action') return props.config?.actionButton || '按動作鍵'
-  return '點這裡對拍'
-})
-
-function resetState() {
-  phase.value = 'measure'
-  measureDeltas.value = []
-  verifyDeltas.value = []
-  lastDelta.value = null
-  savedOffset.value = loadSavedRhythmOffset(mode.value)
-  activeOffsetMs.value = savedOffset.value ?? 0
-  detector.value.reset()
-}
-
-watch([() => props.calibration.round, mode], resetState)
-
-function handleBeatInput(eventTime?: number) {
-  if (props.disabled || phase.value === 'done') return
-  const cal = props.calibration
-  const tapServerMs = rhythmEventServerTime(serverClock.now(), eventTime)
-  lastTapAt.value = performance.now()
-  vibrate(16)
-
-  if (phase.value === 'measure') {
-    const delta = nearestBeatDeltaMs(tapServerMs, cal.originServerMs, cal.beatMs)
-    lastDelta.value = delta
-    measureDeltas.value = [...measureDeltas.value, delta]
-
-    if (measureDeltas.value.length >= RHYTHM_CALIBRATION_TAPS) {
-      const computedOffset = saveRhythmOffset(computeCalibrationOffset(measureDeltas.value), mode.value)
-      activeOffsetMs.value = computedOffset
-      savedOffset.value = computedOffset
-      phase.value = 'verify'
-      verifyDeltas.value = []
-      props.sender?.discrete('rhythm-cal-progress', {
-        taps: RHYTHM_CALIBRATION_TAPS,
-        offsetMs: computedOffset,
-      })
-    } else {
-      props.sender?.discrete('rhythm-cal-progress', {
-        taps: measureDeltas.value.length,
-        offsetMs: null,
-      })
-    }
+  if (mode === 'action' && (data.id !== 'a' || axis !== direction.value)) {
+    hint.value = `先推住 ${direction.value} 再按${config.actionButton}`
     return
   }
-
-  // 驗收模式：扣掉已套用的個人補償後檢查是否精準落在拍點上
-  const correctedTapMs = tapServerMs - activeOffsetMs.value
-  const verifyDelta = nearestBeatDeltaMs(correctedTapMs, cal.originServerMs, cal.beatMs)
-  lastDelta.value = verifyDelta
-  verifyDeltas.value = [...verifyDeltas.value, verifyDelta]
-  props.sender?.discrete('rhythm-cal-progress', {
-    taps: RHYTHM_CALIBRATION_TAPS,
-    offsetMs: activeOffsetMs.value,
-  })
-  if (verifyDeltas.value.length >= RHYTHM_CALIBRATION_TAPS) {
-    finishCalibration(activeOffsetMs.value)
+  if (mode === 'tap' && data.lane !== lane.value) {
+    hint.value = `請${prompt.value}`
+    return
   }
-}
+  if (mode === 'swipe' && data.id !== 'down') return
+  const time = Number(event.timestamp)
+  const beat = Math.round((time - cal.originServerMs) / cal.beatMs)
+  if (time >= cal.endsServerMs || beat <= lastBeat) {
+    hint.value = '等下一拍'
+    return
+  }
+  lastBeat = beat
+  const delta = nearestBeatDeltaMs(time, cal.originServerMs, cal.beatMs)
+  deltas.value.push(delta)
+  hint.value = Math.abs(delta) <= 35 ? '準！' : `${delta > 0 ? '晚' : '早'} ${Math.round(Math.abs(delta))} ms`
+  // Give the host a robust provisional estimate if the deadline cuts us short.
+  if (deltas.value.length >= 3) offset.value = computeCalibrationOffset(deltas.value)
+  props.sender.discrete('rhythm-cal-progress', { taps: deltas.value.length, offsetMs: offset.value })
+  if (done.value) {
+    offset.value = saveRhythmOffset(offset.value ?? 0, mode)
+    props.sender.discrete('rhythm-cal-done', { offsetMs: offset.value })
+  }
+})
 
-function finishCalibration(offsetMs: number) {
-  const saved = saveRhythmOffset(offsetMs, mode.value)
-  activeOffsetMs.value = saved
-  phase.value = 'done'
-  props.sender?.discrete('rhythm-cal-done', { offsetMs: saved })
+const keys: Record<string, [number, number]> = {
+  arrowleft: [-1, 0], arrowright: [1, 0], arrowdown: [0, -1], arrowup: [0, 1],
+  a: [-1, 0], d: [1, 0], s: [0, -1], w: [0, 1],
 }
-
-function restartMeasure() {
-  phase.value = 'measure'
-  measureDeltas.value = []
-  verifyDeltas.value = []
-  lastDelta.value = null
-  detector.value.reset()
-  props.sender?.discrete('rhythm-cal-progress', { taps: 0, offsetMs: null })
-}
-
-function onPointerDown(e: PointerEvent) {
-  if (e.button !== 0) return
+function keyboard(e: KeyboardEvent) {
+  if (props.disabled || done.value || e.repeat || e.ctrlKey || e.metaKey || e.altKey ||
+    (e.target as HTMLElement)?.closest?.('input,select,textarea,[contenteditable]')) return
+  const key = e.key.toLowerCase()
+  if (mode === 'action' && keys[key]) {
+    const [x, y] = e.type === 'keydown' ? keys[key] : [0, 0]
+    local.continuous('axis', { x, y })
+    local.flush(true)
+  } else if (e.type === 'keyup') return
+  else if (mode === 'tap' && /^[1-9]$/.test(key)) local.discrete('beat', { lane: Number(key) - 1 }, e.timeStamp)
+  else if (key === ' ' && mode === 'action') local.discrete('press', { id: 'a' }, e.timeStamp)
+  else if (key === ' ' && (mode === 'swing' || mode === 'thrust')) local.discrete('swing', {}, e.timeStamp)
+  else return
   e.preventDefault()
-  if (isSwipeMode.value) {
-    swipePointerId = e.pointerId
-    swipeStartX = e.clientX
-    swipeStartY = e.clientY
-    swipeTriggered = false
-    try {
-      ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    } catch {}
-    return
-  }
-  handleBeatInput(e.timeStamp)
 }
 
-function onPointerMove(e: PointerEvent) {
-  if (!isSwipeMode.value || swipePointerId !== e.pointerId || swipeTriggered) return
-  const dx = e.clientX - swipeStartX
-  const dy = e.clientY - swipeStartY
-  if (Math.hypot(dx, dy) >= 28) {
-    swipeTriggered = true
-    handleBeatInput(e.timeStamp)
-  }
-}
-
-function onPointerUp(e: PointerEvent) {
-  if (swipePointerId === e.pointerId) {
-    swipePointerId = null
-    swipeTriggered = false
-  }
-}
-
-function onKeyDown(e: KeyboardEvent) {
-  if (props.disabled || phase.value === 'done') return
-  if (e.code === 'Space' && !e.repeat) {
-    e.preventDefault()
-    handleBeatInput(e.timeStamp)
-  }
+function tick() {
+  const now = serverClock.now()
+  seconds.value = Math.max(0, Math.ceil((cal.endsServerMs - now) / 1000))
+  const beats = Math.max(0, now - cal.originServerMs) / cal.beatMs
+  const progress = beats % 1
+  meter.value?.style.setProperty('--travel', `${progress * 50}%`)
+  meter.value?.classList.toggle('pulse', beats >= 1 && progress < 0.2)
+  if (seconds.value && !done.value) raf = requestAnimationFrame(tick)
 }
 
 onMounted(() => {
-  window.addEventListener('keydown', onKeyDown)
-  const canvas = canvasRef.value
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-
-  const tick = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const w = Math.max(1, canvas.clientWidth || 220)
-    const h = Math.max(1, canvas.clientHeight || 180)
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr)
-      canvas.height = Math.round(h * dpr)
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, w, h)
-
-    const cal = props.calibration
-    const offsetForVisual = phase.value === 'verify' ? activeOffsetMs.value : 0
-    const elapsedMs = serverClock.now() - cal.originServerMs - offsetForVisual
-    const beatPhase = (((elapsedMs % cal.beatMs) + cal.beatMs) % cal.beatMs) / cal.beatMs
-    const beatPulse = elapsedMs >= cal.beatMs ? Math.max(0, 1 - beatPhase / 0.35) : 0
-    const tapFlash = Math.max(0, 1 - (performance.now() - lastTapAt.value) / 220)
-
-    const cx = w / 2
-    const cy = h / 2
-    const targetR = Math.max(38, Math.min(w, h) * 0.38)
-    const spawnR = targetR * 0.22
-    const approachR = spawnR + (targetR - spawnR) * beatPhase
-
-    // 外圓底盤
-    ctx.beginPath()
-    ctx.arc(cx, cy, targetR + 10, 0, Math.PI * 2)
-    ctx.fillStyle = tapFlash > 0 ? `rgba(56, 189, 248, ${0.18 + tapFlash * 0.25})` : 'rgba(8, 25, 45, 0.85)'
-    ctx.fill()
-
-    // 目標判定圈
-    ctx.beginPath()
-    ctx.arc(cx, cy, targetR, 0, Math.PI * 2)
-    ctx.lineWidth = 4 + beatPulse * 4
-    ctx.strokeStyle = phase.value === 'verify' ? '#34d399' : beatPulse > 0.35 ? '#fde047' : '#38bdf8'
-    ctx.stroke()
-
-    // 擴張拍點環
-    ctx.beginPath()
-    ctx.arc(cx, cy, approachR, 0, Math.PI * 2)
-    ctx.lineWidth = 3.5
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'
-    ctx.stroke()
-
-    // 中央文字
-    ctx.fillStyle = beatPulse > 0.4 ? '#fde047' : '#f0fdff'
-    ctx.font = '900 18px system-ui, -apple-system, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(centerCta.value, cx, cy)
-
-    rafId = requestAnimationFrame(tick)
-  }
-  rafId = requestAnimationFrame(tick)
+  if (offset.value !== null) props.sender?.discrete('rhythm-cal-progress', { taps: 0, offsetMs: offset.value })
+  window.addEventListener('keydown', keyboard)
+  window.addEventListener('keyup', keyboard)
+  tick()
 })
-
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeyDown)
-  cancelAnimationFrame(rafId)
+onUnmounted(() => {
+  cancelAnimationFrame(raf)
+  window.removeEventListener('keydown', keyboard)
+  window.removeEventListener('keyup', keyboard)
+  local.stop()
 })
 </script>
 
 <template>
-  <div
-    data-testid="rhythm-calibration-overlay"
-    :data-cal-mode="mode"
-    class="flex h-full w-full flex-col items-center justify-between gap-2 bg-[#081529] px-3 py-2 text-white select-none"
-  >
-    <div class="text-center">
-      <div class="text-base font-black text-cyan-200">
-        {{ phase === 'measure' ? `🎯 拍點自動校正（${actionLabel}）` : phase === 'verify' ? '✅ 補償已套用！再試 5 下驗收' : '🚀 校正完成！等待開局…' }}
+  <div data-testid="rhythm-calibration-overlay" class="flex h-full w-full flex-col items-center overflow-y-auto [justify-content:safe_center] bg-slate-950 px-3 text-center font-bold text-white">
+    <template v-if="done">
+      <p class="text-2xl text-emerald-300">✓ 校正完成</p>
+      <p>已補償 {{ offset }} ms，等待開局</p>
+    </template>
+    <template v-else>
+      <div class="flex w-full max-w-sm shrink-0 justify-between pt-1 text-sm text-cyan-200">
+        <span>開局對拍 · {{ seconds }} 秒</span>
+        <span>{{ deltas.length }} / {{ RHYTHM_CALIBRATION_TAPS }}</span>
       </div>
-      <p class="mt-0.5 text-xs text-cyan-100/80">
-        <template v-if="phase === 'measure'">
-          聽到節拍或白圈碰外環時「<b>{{ actionLabel }}</b>」（<b>{{ measureDeltas.length }} / {{ RHYTHM_CALIBRATION_TAPS }}</b>）
-        </template>
-        <template v-else-if="phase === 'verify'">
-          已補償 <b class="text-emerald-300">{{ formattedOffset }}</b> · 驗收 <b>{{ verifyDeltas.length }} / {{ RHYTHM_CALIBRATION_TAPS }}</b>（空白鍵也可）
-        </template>
-        <template v-else>
-          已套用個人補償 <b class="text-emerald-300">{{ formattedOffset }}</b>
-        </template>
-      </p>
-      <div v-if="isMotionMode && !gate.active.value && gate.canUseMotion.value" class="mt-1">
-        <button
-          type="button"
-          class="rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-950"
-          @click="gate.enable()"
-        >
-          📱 開啟體感以「{{ actionLabel }}」校正
-        </button>
+      <p class="shrink-0 text-xl font-black text-yellow-200">{{ prompt }}</p>
+      <div ref="meter" class="meter relative my-2 h-1 w-4/5 max-w-xs shrink-0 rounded bg-cyan-300/30" aria-hidden="true"><i /></div>
+      <p data-testid="rhythm-calibration-hint" class="shrink-0 text-sm text-cyan-100" aria-live="polite">{{ hint }}</p>
+      <div class="w-full max-w-lg shrink-0" :class="mode === 'swing' || mode === 'thrust' ? 'h-72' : mode === 'action' ? 'h-[min(28dvh,216px)]' : 'h-32'">
+        <component :is="controls[mode]" :config="config" :state="controlState" :sender="local" :disabled="disabled || !sender" />
       </div>
-    </div>
-
-    <div
-      data-testid="rhythm-calibration-tap-zone"
-      class="relative flex min-h-[120px] w-full max-w-[320px] flex-1 cursor-pointer items-center justify-center rounded-2xl border-2 border-cyan-400/40 bg-slate-900/70 touch-none active:scale-[0.98]"
-      @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
-      @pointerup="onPointerUp"
-      @pointercancel="onPointerUp"
-    >
-      <canvas ref="canvasRef" class="h-full w-full" />
-      <div
-        v-if="lastHint"
-        data-testid="rhythm-calibration-hint"
-        class="pointer-events-none absolute bottom-2 rounded-full bg-slate-950/90 px-3 py-0.5 text-xs font-black text-amber-300"
-      >
-        {{ lastHint }}
-      </div>
-    </div>
-
-    <div class="flex w-full max-w-[360px] flex-wrap items-center justify-center gap-2 pb-1">
-      <button
-        v-if="phase === 'measure' && savedOffset !== null"
-        type="button"
-        data-testid="rhythm-calibration-use-saved"
-        class="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black text-slate-950"
-        @click="finishCalibration(savedOffset)"
-      >
-        ⚡ 沿用上次 ({{ savedOffset >= 0 ? '+' : '' }}{{ savedOffset }}ms) 直接開始
-      </button>
-      <button
-        v-if="phase === 'measure'"
-        type="button"
-        data-testid="rhythm-calibration-skip"
-        class="rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-white/90"
-        @click="finishCalibration(0)"
-      >
-        略過（0ms）直接開始
-      </button>
-      <template v-else-if="phase === 'verify'">
-        <button
-          type="button"
-          data-testid="rhythm-calibration-retry"
-          class="rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-white"
-          @click="restartMeasure"
-        >
-          🔄 重測 5 下
-        </button>
-        <button
-          type="button"
-          data-testid="rhythm-calibration-start"
-          class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-black text-slate-950"
-          @click="finishCalibration(activeOffsetMs)"
-        >
-          🚀 直接開始遊戲
-        </button>
-      </template>
-    </div>
+    </template>
   </div>
 </template>
+
+<style scoped>
+.meter::before, .meter::after, .meter i {
+  content: ''; position: absolute; top: 50%; width: 13px; height: 13px;
+  border-radius: 50%; background: #a5f3fc; transform: translate(-50%, -50%);
+}
+.meter::before { left: var(--travel) }
+.meter::after { left: calc(100% - var(--travel)) }
+.meter i { left: 50%; background: #15284b; box-shadow: 0 0 0 3px white }
+.meter.pulse i { background: #fde047; box-shadow: 0 0 16px 7px #fde047 }
+</style>

@@ -47,6 +47,10 @@ export class LowPass {
  * 必須回到安靜區才能重新啟動，避免持續震動、回彈多算。
  */
 export class SwingDetector {
+  // Conductor double swings can be 188 ms apart. Retain quiet re-arming
+  // and direction reversal checks while shortening the capture and cooldown.
+  static forRhythm() { return new SwingDetector(8, 30, 110, 45) }
+
   private active = false
   private armed = true
   private peak = 0

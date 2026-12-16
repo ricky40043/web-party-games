@@ -61,6 +61,8 @@ describe('GameRuntime unified rhythm calibration', () => {
       beats: [0.5, 1, 1.5, 2],
       track: { id: 'N01', file: 'custom/01-neon-party.mp3', bpm: 120, offset: 0, duration: 40, beats: [0.5, 1, 1.5, 2] },
       unlock: vi.fn().mockResolvedValue(true),
+      metronome: vi.fn().mockReturnValue(true),
+      stopMetronome: vi.fn(),
       start: vi.fn(),
       pause: vi.fn(),
       resume: vi.fn(),
@@ -130,6 +132,14 @@ describe('GameRuntime unified rhythm calibration', () => {
         }),
       )
 
+      const clicks = Array.from({ length: 19 }, (_, i) => (i + 1) * 500)
+      expect(fakeMusic.metronome).toHaveBeenCalledWith(clicks)
+      rt.pause()
+      expect(fakeMusic.stopMetronome).toHaveBeenCalledTimes(1)
+      rt.resume()
+      expect(fakeMusic.metronome).toHaveBeenCalledTimes(2)
+      expect(fakeMusic.metronome).toHaveBeenLastCalledWith(clicks)
+
       // Player finishes calibration with +80ms offset
       const calDone: PlayerInput = {
         playerId: 'p1',
@@ -152,6 +162,7 @@ describe('GameRuntime unified rhythm calibration', () => {
       await new Promise((r) => setTimeout(r, 0))
 
       expect(started).toHaveBeenCalledTimes(1)
+      expect(fakeMusic.stopMetronome).toHaveBeenCalledTimes(2)
       expect(sendToPlayers).toHaveBeenCalledWith({ rhythmCalibrate: null, locked: false })
       expect(sendToPlayers).toHaveBeenCalledWith(
         expect.objectContaining({ rhythmClock: expect.objectContaining({ offsetMs: 80 }) }),

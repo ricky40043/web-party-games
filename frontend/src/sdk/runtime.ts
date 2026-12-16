@@ -3,6 +3,7 @@ import { RhythmMusic } from './rhythm-music'
 import { isRhythmGame } from './rhythm-clock'
 import {
   RHYTHM_CALIBRATION_TAPS,
+  RHYTHM_CALIBRATION_MS,
   clampRhythmOffset,
   resolveCalibrationMode,
   type RhythmCalibrationState,
@@ -73,7 +74,8 @@ export class GameRuntime {
   private playerOffsets = new Map<string, number>()
   private calActive = false
   private calEndsPerf = 0
-  private calMaxPerf = 0
+  private calState?: RhythmCalibrationState
+  private calibrationScheduled = false
   private calReady = new Set<string>()
   private calProgress = new Map<string, { taps: number; offsetMs: number | null }>()
   private calCanvas: HTMLCanvasElement | null = null
@@ -249,7 +251,7 @@ export class GameRuntime {
       })
       return
     }
-    if (this.rhythm && this.ctx.music && this.gate !== 'done') {
+    if (this.rhythm && this.gate !== 'done') {
       if (this.gate === 'waiting') return
       this.gate = 'waiting'
       void this.runRhythmCalibration().catch(() => {}).then(() => {
@@ -261,6 +263,17 @@ export class GameRuntime {
       return
     }
     this.startReady()
+  }
+
+  private scheduleCalibrationClicks() {
+    if (!this.calState || !this.ctx.music?.metronome) return
+    // Use the same audio clock and output-latency compensation as the song.
+    // The original wall-clock deadline and beat grid also survive a pause.
+    const { beatMs } = this.calState
+    const start = this.calEndsPerf - RHYTHM_CALIBRATION_MS
+    const times: number[] = []
+    for (let beat = 1; beat * beatMs < RHYTHM_CALIBRATION_MS; beat++) times.push(start + beat * beatMs)
+    this.calibrationScheduled = this.ctx.music.metronome(times)
   }
 
   private runRhythmCalibration(): Promise<void> {
@@ -279,26 +292,26 @@ export class GameRuntime {
       }
     }
 
-    const bpm = Math.max(96, Math.min(144, Math.round(this.ctx.music?.bpm || 120)))
-    const beatMs = Math.round((60000 / bpm) * this.timeScale)
+    const beatMs = Math.min(1000, Math.max(350, (60000 / (this.ctx.music?.bpm || 120)) * this.timeScale))
+    const bpm = Math.round(60000 / beatMs)
     const originServerMs = serverClock.now()
     const nowPerf = performance.now()
     this.calActive = true
-    this.calEndsPerf = nowPerf + 11000
-    this.calMaxPerf = nowPerf + 28000
+    this.calEndsPerf = nowPerf + RHYTHM_CALIBRATION_MS
 
     const { mode, actionLabel } = resolveCalibrationMode(this.opts.game.controller)
-    const calState: RhythmCalibrationState = {
+    this.calState = {
+      gameId: this.ctx.gameId,
       round: this.ctx.roundId,
       originServerMs,
       beatMs,
       bpm,
-      endsServerMs: originServerMs + 11000,
+      endsServerMs: originServerMs + RHYTHM_CALIBRATION_MS,
       mode,
       actionLabel,
     }
     this.opts.sendToPlayers({
-      rhythmCalibrate: calState,
+      rhythmCalibrate: this.calState,
       locked: false,
       prompt: '',
     })
@@ -312,12 +325,17 @@ export class GameRuntime {
     this.calCanvas = canvas
     const g = canvas.getContext('2d')
 
+    this.scheduleCalibrationClicks()
     let lastBeat = 0
     let allReadySince = 0
 
     return new Promise<void>((resolve) => {
       const finish = () => {
         if (!this.calActive) return
+        window.clearTimeout(deadline)
+        this.timeouts.delete(deadline)
+        this.ctx.music?.stopMetronome?.()
+        this.calState = undefined
         this.calActive = false
         this.calCanvas?.remove()
         this.calCanvas = null
@@ -327,14 +345,17 @@ export class GameRuntime {
         resolve()
       }
 
+      // Wall-clock deadline, independent of game speed, animation throttling and late inputs.
+      const deadline = window.setTimeout(finish, RHYTHM_CALIBRATION_MS)
+      this.timeouts.add(deadline)
       const tick = (perf: number) => {
-        if (this.destroyed || !this.calActive) {
+        if (this.destroyed || !this.calActive || perf >= this.calEndsPerf) {
           finish()
           return
         }
         const elapsedMs = serverClock.now() - originServerMs
         const currentBeat = Math.floor(elapsedMs / beatMs)
-        if (!this.paused && currentBeat >= 1 && currentBeat > lastBeat) {
+        if (!this.calibrationScheduled && !this.paused && currentBeat >= 1 && currentBeat > lastBeat) {
           lastBeat = currentBeat
           const downbeat = currentBeat % 4 === 1
           this.audio.beep(downbeat ? 987.77 : 659.25, 0.075, 'triangle', downbeat ? 0.17 : 0.13)
@@ -348,9 +369,6 @@ export class GameRuntime {
             finish()
             return
           }
-        } else if (perf >= this.calEndsPerf) {
-          finish()
-          return
         }
 
         if (g) {
@@ -371,7 +389,6 @@ export class GameRuntime {
         : null
       if (rawOffset !== null) this.playerOffsets.set(input.playerId, rawOffset)
       this.calProgress.set(input.playerId, { taps, offsetMs: rawOffset })
-      this.calEndsPerf = Math.min(this.calMaxPerf, Math.max(this.calEndsPerf, performance.now() + 10000))
       return
     }
     if (input.inputType === 'rhythm-cal-done') {
@@ -433,7 +450,7 @@ export class GameRuntime {
     g.stroke()
     g.restore()
 
-    draw.text(g, pulse > 0.4 ? 'TAP!' : '跟拍', cx, cy + 12, pulse > 0.4 ? 44 : 30, pulse > 0.4 ? '#fde047' : '#e0faff')
+    draw.text(g, pulse > 0.4 ? '現在！' : '跟拍', cx, cy + 12, pulse > 0.4 ? 44 : 30, pulse > 0.4 ? '#fde047' : '#e0faff')
 
     const players = this.ctx.players
     const cardW = Math.min(280, Math.floor((w - 160) / Math.max(1, players.length)) - 14)
@@ -453,8 +470,8 @@ export class GameRuntime {
       const status = ready
         ? `✅ 已就緒${offsetStr ? ` (${offsetStr})` : ''}`
         : prog.taps >= RHYTHM_CALIBRATION_TAPS && prog.offsetMs !== null
-          ? `驗收中 (${offsetStr})`
-          : `請點 ${RHYTHM_CALIBRATION_TAPS - prog.taps} 下對拍`
+          ? `已測量 (${offsetStr})`
+          : `還有 ${RHYTHM_CALIBRATION_TAPS - prog.taps} 拍`
       draw.text(g, status, x + cardW / 2, cardY + 112, 20, ready ? '#a7f3d0' : '#bae6fd')
     })
   }
@@ -577,6 +594,10 @@ export class GameRuntime {
     } else if (connected && !this.connected.has(playerId) && this.opts.players.some((p) => p.id === playerId)) {
       this.connected.add(playerId)
       this.game.onPlayerReconnected?.(playerId)
+      if (this.calState) {
+        this.opts.sendToPlayers({ rhythmCalibrate: this.calState, locked: false, prompt: '' }, [playerId])
+        return
+      }
       const state = this.rhythmPlayerState.get(playerId)
       if (state) this.opts.sendToPlayers(state, [playerId])
       this.syncRhythmClock([playerId])
@@ -588,6 +609,7 @@ export class GameRuntime {
     if (this.rhythm && this.started) this.rhythmOffset = this.rhythmSeconds()
     this.paused = true
     if (this.rhythm) this.audio.pauseRhythmTrack(this.rhythmOffset * 1000)
+    if (this.calActive) this.ctx.music?.stopMetronome?.()
     this.ctx.music?.pause()
     this.game?.pause()
     this.syncRhythmClock()
@@ -599,6 +621,7 @@ export class GameRuntime {
     this.paused = false
     this.lastFrame = null
     this.game?.resume()
+    if (this.calActive) this.scheduleCalibrationClicks()
     if(this.started&&!this.resultSent){
       this.ctx.music?.resume()
       this.syncRhythmClock()

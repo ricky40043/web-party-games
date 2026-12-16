@@ -1,3 +1,5 @@
+import { playableTimes } from '@/sdk/beat-evidence'
+
 /**
  * 018 節拍鼓手：純規則，不碰畫面。
  * - 譜面：BPM 100，以拍數定義（原創鼓譜，每小節從節奏型裡用亂數挑選並加花）
@@ -87,6 +89,17 @@ export function generateChart(random: () => number, measures = MEASURES, atBeat 
   notes.sort((a, b) => a.t - b.t || a.lane - b.lane)
   notes.forEach((n, i) => (n.id = i))
   return notes
+}
+
+export function chartForTrack(random: () => number, beats: readonly number[], duration: number): Note[] {
+  const times = playableTimes(beats, LEAD_MS, duration * 1000 - 750)
+  // 大鼓落在正拍，喀聲接反拍；同一拍內的加花交替兩軌。
+  let prev = 1
+  return times.map(({ t, index }, id) => {
+    const lane = Number.isInteger(index) ? (index % 2 || (index % 4 === 2 && random() < 0.3 ? 1 : 0)) : 1 - prev
+    prev = lane
+    return { id, t, lane }
+  })
 }
 
 const BASS = [131, 110, 87, 98] // C A F G

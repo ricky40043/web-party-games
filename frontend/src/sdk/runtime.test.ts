@@ -72,6 +72,36 @@ const input = (over: Partial<PlayerInput> = {}): PlayerInput => ({
 })
 
 describe('GameRuntime', () => {
+  it.each(['018', '019', '020', '033', '034', '035', '036', '250', '251', '265'])(
+    'calibrates %s even without music and never extends the deadline on reconnect or last-second input',
+    async id => {
+      const { def, calls } = fakeGame(() => ({}))
+      def.gameId = id + '-test'
+      const loader = vi.spyOn(RhythmMusic, 'load').mockResolvedValue(undefined)
+      const { rt, sendToPlayers } = makeRuntime(def)
+      vi.useFakeTimers()
+      try {
+        await rt.init()
+        rt.start()
+        const cal = sendToPlayers.mock.lastCall![0].rhythmCalibrate
+        expect(cal.endsServerMs - cal.originServerMs).toBe(10_000)
+        await vi.advanceTimersByTimeAsync(9900)
+        expect(calls).not.toContain('start')
+        rt.playerConnection('p1', false)
+        rt.playerConnection('p1', true)
+        expect(sendToPlayers.mock.lastCall![0].rhythmCalibrate).toEqual(cal)
+        rt.input(input({ gameId: def.gameId, inputType: 'rhythm-cal-progress', inputData: { taps: 3, offsetMs: 60 } }))
+        await vi.advanceTimersByTimeAsync(100)
+        expect(calls.filter(call => call === 'start')).toHaveLength(1)
+        expect(sendToPlayers.mock.lastCall![0].rhythmClock.offsetMs).toBe(60)
+      } finally {
+        rt.destroy()
+        loader.mockRestore()
+        vi.useRealTimers()
+      }
+    },
+  )
+
   it('projects the same rhythm time on the phone through scaling, a pause and reconnect', async () => {
     const wall = vi.spyOn(serverClock, 'now').mockReturnValue(100_000)
     const mono = vi.spyOn(performance, 'now').mockReturnValue(0)
@@ -82,10 +112,13 @@ describe('GameRuntime', () => {
       }),
     }))
     def.gameId = '018-beat-drummer'
-    const { rt, sendToPlayers } = makeRuntime(def, vi.fn(), 2)
+    const { rt, frames, sendToPlayers } = makeRuntime(def, vi.fn(), 2)
     try {
       await rt.init()
       rt.start()
+      expect(sendToPlayers.mock.lastCall![0].rhythmCalibrate.endsServerMs).toBe(110_000)
+      frames.values().next().value?.(10_000)
+      await new Promise(r => setTimeout(r, 0))
       const start = sendToPlayers.mock.lastCall![0].rhythmClock
       expect(rhythmPosition(start, 101_600)).toBe(800)
       mono.mockReturnValue(1200)

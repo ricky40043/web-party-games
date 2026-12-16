@@ -1,5 +1,6 @@
 import type { ControllerConfig } from './types'
 
+export const RHYTHM_CALIBRATION_MS = 10_000
 export const RHYTHM_CALIBRATION_TAPS = 5
 export const RHYTHM_OFFSET_STORAGE_KEY = 'party-rhythm-offset-ms'
 export const RHYTHM_OFFSET_MIN_MS = -350
@@ -8,6 +9,7 @@ export const RHYTHM_OFFSET_MAX_MS = 350
 export type CalibrationInputMode = 'tap' | 'swing' | 'thrust' | 'swipe' | 'action'
 
 export interface RhythmCalibrationState {
+  gameId?: string
   round: string
   originServerMs: number
   beatMs: number
@@ -25,9 +27,9 @@ export function resolveCalibrationMode(config?: ControllerConfig): { mode: Calib
   }
   if (config.swipeRepeatMs !== undefined) return { mode: 'swipe', actionLabel: '由上往下滑動' }
   if (config.type === 'joystick') {
-    return { mode: 'action', actionLabel: `按下「${config.actionButton || '動作'}」鍵` }
+    return { mode: 'action', actionLabel: `推對方向再按「${config.actionButton || '動作'}」鍵` }
   }
-  return { mode: 'tap', actionLabel: '點擊圓盤' }
+  return { mode: 'tap', actionLabel: '依提示按下節奏鍵' }
 }
 
 export function storageKeyForMode(mode: CalibrationInputMode = 'tap'): string {

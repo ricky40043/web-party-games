@@ -4,6 +4,12 @@ import { ForwardThrustDetector, ShakeDetector, SwingDetector, TiltFilter, domina
 const sample = (t: number, x = 0, y = 0, z = 0) => ({ t, x, y, z })
 
 describe('SwingDetector', () => {
+  it('accepts separate 188 ms rhythm swings but ignores rebound', () => {
+    const d = SwingDetector.forRhythm()
+    const events = [0, 188].flatMap(start => [9, 15, 12, 10, 0, -13, 0].map((v, i) => d.push(sample(start + i * 16, 0, v))))
+    expect(events.filter(Boolean).map(e => e?.at)).toEqual([16, 204])
+  })
+
   it('一次揮動只觸發一次，方向與力道正確', () => {
     const d = new SwingDetector(14, 45, 350)
     const events: { dir: string; power: number }[] = []

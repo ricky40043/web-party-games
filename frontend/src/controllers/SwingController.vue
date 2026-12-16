@@ -9,7 +9,7 @@ import { useMotionGate } from './useMotionGate'
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean }>()
 const emit = defineEmits<{ strike: [lane: number] }>()
 const thrust = computed(() => props.config.swingDirection === 'forward')
-const detector = computed(() => thrust.value ? new ForwardThrustDetector() : new SwingDetector())
+const detector = computed(() => thrust.value ? new ForwardThrustDetector() : props.config.rhythmTap ? SwingDetector.forRhythm() : new SwingDetector())
 const lastPower = ref(0)
 const swings = ref(0)
 const liveMagnitude = ref(0)
@@ -98,7 +98,7 @@ onBeforeUnmount(cancelCharge)
   >
     <div class="flex h-full flex-col items-center justify-center text-center" :class="config.rhythmTap ? 'gap-1' : 'gap-6'">
       <div :class="[config.rhythmTap ? 'text-4xl' : 'text-8xl', blocked ? 'opacity-40' : 'animate-swing']">{{ thrust ? '🍓' : config.rhythmTap ? '🎼' : '🔨' }}</div>
-      <p class="font-black" :class="config.rhythmTap ? 'text-base' : 'text-2xl'">{{ blocked ? '等一下…' : thrust ? '螢幕朝自己，水果到線時把手機向前短推' : config.rhythmTap ? '音符到線時揮動' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
+      <p class="font-black" :class="config.rhythmTap ? 'text-base' : 'text-2xl'">{{ blocked ? '等一下…' : state.rhythmCalibrate ? (thrust ? '螢幕朝自己，跟著節拍向前短推' : '跟著節拍輕揮手腕') : thrust ? '螢幕朝自己，水果到線時把手機向前短推' : config.rhythmTap ? '音符到線時揮動' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
       <p data-testid="swing-feedback" class="text-lg font-bold text-party-300" aria-live="polite">已偵測 {{ swings }} 次{{ thrust ? '穿刺' : '揮動' }}</p>
       <p v-if="!config.rhythmTap" class="text-sm text-white/70">感測加速度 {{ liveMagnitude }} m/s² · 輕鬆揮動手腕即可</p>
       <div v-if="!config.rhythmTap" class="h-4 w-64 overflow-hidden rounded-full bg-white/15">
@@ -120,7 +120,7 @@ onBeforeUnmount(cancelCharge)
           <span class="absolute inset-x-0 bottom-0 bg-rose-500/70" :style="{ height: `${charge * 100}%` }" />
           <span class="relative">{{ thrust ? '模擬穿刺' : config.rhythmTap ? '♪ 指揮' : charging ? '放開出手' : '按住蓄力' }}</span>
         </button>
-        <p class="text-xs text-white/75">{{ config.rhythmTap ? '音符到線時點一下' : '按越久力道越大，放開就揮' }}</p>
+        <p class="text-xs text-white/75">{{ state.rhythmCalibrate ? '跟著節拍點一下' : config.rhythmTap ? '音符到線時點一下' : '按越久力道越大，放開就揮' }}</p>
       </div>
     </template>
   </MotionGate>
