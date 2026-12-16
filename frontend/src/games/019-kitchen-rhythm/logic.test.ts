@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { buildCustomTrackBeats, CUSTOM_MP3_TRACKS } from '@/sdk/custom-tracks'
+import { playableBeat, subdivisionMs } from '@/sdk/beat-evidence'
 import { seededRandom } from '@/sdk/random'
 import {
   BEAT_MS,
   KitchenRhythmLogic,
   generateChart,
+  chartForTrack,
   generateMusic,
   judgeOffset,
   LEAD_MS,
@@ -119,4 +122,28 @@ describe('019 節奏廚房', () => {
     expect(g.scores()).toEqual({ a: 300, b: 300 })
     expect(g.details().a).toContain('300 分')
   })
+})
+
+it.each(CUSTOM_MP3_TRACKS)('$id 全曲整拍不漏，連打僅用已量到的起音', spec => {
+  const beats = buildCustomTrackBeats(spec, spec.duration)
+  const notes = chartForTrack(seededRandom(spec.id), beats, spec.duration)
+  const hits = new Set(notes.map(n => n.t))
+  expect(hits.size).toBe(notes.length)
+  expect(notes.length).toBeGreaterThan(20)
+  const allowed = new Set<number>()
+  beats.forEach((sec, i) => {
+    if (sec < LEAD_MS / 1000 || sec > spec.duration - 0.75 || !playableBeat(beats, i)) return
+    const t = Math.round(sec * 1000)
+    expect(hits.has(t)).toBe(true)
+    allowed.add(t)
+    const half = subdivisionMs(beats, i)
+    if (half !== undefined) allowed.add(half)
+  })
+  expect(notes.every(n => allowed.has(n.t))).toBe(true)
+})
+
+it('舊曲每一拍都有鼓聲，從預備結束排到尾奏', () => {
+  const beats = Array.from({ length: 80 }, (_, i) => i * 0.5)
+  const notes = chartForTrack(seededRandom('legacy'), beats, 40)
+  expect(notes.map(n => n.t)).toEqual(beats.slice(4, -1).map(t => t * 1000))
 })

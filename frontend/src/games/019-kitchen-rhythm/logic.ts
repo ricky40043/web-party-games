@@ -1,3 +1,6 @@
+import { playableTimes } from '@/sdk/beat-evidence'
+import { shuffle } from '@/sdk/random'
+
 /**
  * 019 節奏廚房：純規則，不碰畫面。
  * - 三條軌：0 切🔪、1 攪🥄、2 翻🍳
@@ -92,6 +95,22 @@ export function generateChart(random: () => number, measures = MEASURES, atBeat 
   notes.sort((a, b) => a.t - b.t || a.lane - b.lane)
   notes.forEach((n, i) => (n.id = i))
   return notes
+}
+
+export function chartForTrack(random: () => number, beats: readonly number[], duration: number): Note[] {
+  const times = playableTimes(beats, LEAD_MS, duration * 1000 - 750)
+  // 每小節換一次切、炒、盛的順序，半拍連擊沿用前一個動作。
+  let order = [0, 1, 2]
+  let bar = -1
+  return times.map(({ t, index }, id) => {
+    const current = Math.floor(index / 4)
+    if (current !== bar) {
+      bar = current
+      if (id >= 8) order = shuffle([0, 1, 2], random)
+    }
+    const step = Math.floor(index) % 4
+    return { id, t, lane: order[Math.max(0, step - 1)] }
+  })
 }
 
 const BASS = [147, 196, 165, 220] // D G E A
