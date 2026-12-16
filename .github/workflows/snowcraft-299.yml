@@ -1,0 +1,47 @@
+name: SnowCraft 299 verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/src/games/299-snowcraft/**'
+      - 'frontend/src/controllers/ControllerPanel.vue'
+      - 'frontend/src/sdk/types.ts'
+      - 'frontend/e2e/snowcraft-299.spec.ts'
+      - 'frontend/playwright.snowcraft-299.config.ts'
+      - 'backend/internal/catalog/games.json'
+      - '.github/workflows/snowcraft-299.yml'
+permissions:
+  contents: read
+jobs:
+  snowcraft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: backend/go.sum
+      - run: npm ci
+        working-directory: frontend
+      - run: npx vitest run src/games/299-snowcraft/logic.test.ts src/catalog.test.ts src/games/registry.test.ts src/media.test.ts
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: go test ./internal/catalog ./internal/scoring
+        working-directory: backend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npx playwright test -c playwright.snowcraft-299.config.ts
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snowcraft-299-screenshots
+          path: frontend/test-results/snowcraft-299/
+          if-no-files-found: warn
