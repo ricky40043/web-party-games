@@ -15,6 +15,8 @@ import {
   CX,
   CY,
   PLAYER_R,
+  SPOT_R,
+  ITEM_R,
   RESPAWN_SEC,
   SPIN_SPEED,
   StageStarLogic,
@@ -128,12 +130,108 @@ describe('298 舞台搶鏡王', () => {
     expect(L.players[0].score).toBe(0)
   })
 
+  it('放大角色、聚光燈、四種道具的圈，圈邊接觸即生效', () => {
+    expect(PLAYER_R).toBeGreaterThan(34)
+    expect(SPOT_R).toBeGreaterThan(62)
+    expect(ITEM_R).toBeGreaterThan(30)
+    const L = new StageStarLogic(ids(2), seededRandom(31), undefined, false)
+    park(L)
+    const [a, b] = L.players
+    L.spotX = CX
+    L.spotY = CY
+    a.body.x = CX + SPOT_R + PLAYER_R + 1
+    a.body.y = CY
+    expect(L.step(0.05).some(e => e.type === 'grab')).toBe(false)
+    a.body.x -= 2
+    expect(L.step(0.05)).toContainEqual({ type: 'grab', playerId: a.id })
+    b.body.x = a.body.x + PLAYER_R * 2 - 1
+    b.body.y = CY
+    expect(L.step(0.05)).toContainEqual({ type: 'steal', playerId: b.id, from: a.id })
+    for (const kind of ['bomb', 'megaphone', 'grow', 'shrink'] as const) {
+      const M = new StageStarLogic(ids(2), seededRandom(32))
+      park(M)
+      const p = M.players[0]
+      M.items = [{ id: 99, kind, x: CX, y: CY, bornAt: 0 }]
+      p.body.x = CX + ITEM_R + PLAYER_R + 1
+      p.body.y = CY
+      expect(M.step(0.05).some(e => e.type === 'item-pick')).toBe(false)
+      p.body.x -= 2
+      expect(M.step(0.05)).toContainEqual({ type: 'item-pick', playerId: p.id, kind, itemId: 99 })
+    }
+  })
+
   it('不同局的聚光燈起始位置不同（隨機）', () => {
     const spots = new Set([1, 2, 3, 4, 5].map((s) => {
       const L = new StageStarLogic(ids(4), seededRandom(s))
       return `${Math.round(L.spotX)},${Math.round(L.spotY)}`
     }))
     expect(spots.size).toBeGreaterThan(3)
+  })
+
+  it('任何新接觸立即搶燈，不必撞落，持續接觸不反覆交換，其他玩家可立即搶走', () => {
+    const L = new StageStarLogic(ids(3), seededRandom(4), undefined, false)
+    park(L)
+    const [a, b, c] = L.players
+    L.holder = a.id
+    a.body.x = CX
+    a.body.y = CY
+    b.body.x = CX + PLAYER_R * 2 - 1
+    b.body.y = CY
+    const first = L.step(0.05)
+    expect(first).toContainEqual({ type: 'steal', playerId: b.id, from: a.id })
+    expect(a.onStage && b.onStage).toBe(true)
+    expect(L.holder).toBe(b.id)
+    expect(a.score).toBe(0)
+    expect(b.score).toBeGreaterThan(0)
+    for (let i = 0; i < 20; i++) {
+      a.body.x = CX
+      b.body.x = CX + PLAYER_R * 2 - 1
+      expect(L.step(0.05).filter(e => e.type === 'steal')).toHaveLength(0)
+    }
+    c.body.x = b.body.x + PLAYER_R * 2 - 1
+    c.body.y = CY
+    expect(L.step(0.05)).toContainEqual({ type: 'steal', playerId: c.id, from: b.id })
+    expect(L.holder).toBe(c.id)
+  })
+
+  it('撞開後很快又碰上並貼住時，冷卻一過就搶得回來；原本就貼著的人拿到燈也會被搶', () => {
+    const L = new StageStarLogic(ids(3), seededRandom(4), undefined, false)
+    park(L)
+    const [a, b] = L.players
+    const put = (gap: number) => {
+      a.body.x = CX
+      b.body.x = CX + PLAYER_R * 2 + gap
+      a.body.y = b.body.y = CY
+      a.body.vx = a.body.vy = b.body.vx = b.body.vy = 0
+    }
+    L.holder = null
+    L.spotX = CX
+    L.spotY = CY - L.radius * 0.9
+    put(-1)
+    L.step(0.05)
+    L.holder = a.id
+    put(-1)
+    expect(L.step(0.05)).toContainEqual({ type: 'steal', playerId: b.id, from: a.id })
+    put(20)
+    L.step(0.05)
+    const got: StarEvent[] = []
+    for (let i = 0; i < 12; i++) {
+      put(-1)
+      got.push(...L.step(0.05))
+    }
+    expect(got.filter((e) => e.type === 'steal')).toEqual([{ type: 'steal', playerId: a.id, from: b.id }])
+  })
+
+  it('復活保護中的玩家不觸發搶燈', () => {
+    const L = new StageStarLogic(ids(2), seededRandom(4), undefined, false)
+    const [a, b] = L.players
+    L.holder = a.id
+    a.body.x = CX
+    a.body.y = b.body.y = CY
+    b.body.x = CX + PLAYER_R * 2 - 1
+    b.guardLeft = 0.8
+    expect(L.step(0.05).filter(e => e.type === 'steal')).toHaveLength(0)
+    expect(L.holder).toBe(a.id)
   })
 
   it('把持燈者撞下舞台的人接手聚光燈，被撞的人要等復活才回場', () => {
@@ -276,6 +374,7 @@ describe('298 舞台搶鏡王', () => {
         const L = new StageStarLogic(ids(n), seededRandom(n), undefined, true, size)
         expect(L.radius).toBeCloseTo((330 + (n - 2) * 22) * 1.3 * size, 5)
         L.players.forEach((p, i) => {
+          expect(Math.hypot(p.body.x - L.spotX, p.body.y - L.spotY)).toBeGreaterThan(L.spotR + p.body.r)
           expect(Math.hypot(p.body.x - CX, p.body.y - CY)).toBeLessThan(L.radius - PLAYER_R)
           for (const q of L.players.slice(i + 1)) expect(Math.hypot(p.body.x - q.body.x, p.body.y - q.body.y)).toBeGreaterThan(PLAYER_R * 2)
         })

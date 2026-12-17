@@ -4,7 +4,7 @@
  * 規則（擁有者 2026-12-15 定案）：
  * - 圓形舞台；每位玩家的角色一直原地自轉，手機只能「按住前進」：按住時停止自轉、朝當下面向的方向直線走。
  * - 聚光燈一開始落在舞台上的隨機位置；第一個走進去的人搶到後，聚光燈就一直跟在他身上，
- *   持有期間每秒累積 1 分（以 0.1 秒計）。其他人要把他撞下舞台，撞下去的人接手聚光燈。
+ *   持有期間每秒累積 1 分（以 0.1 秒計）。其他人只要碰撞持燈者就立即接手聚光燈，不必撞下舞台。
  * - 被撞出舞台要等復活時間，再從舞台邊緣回場。
  * - 三幕各 30 秒、中間休息；最後 30 秒（第三幕）分數最低者變魔王：體型 2 倍、
  *   撞人擊飛力 2 倍、被撞擊飛減半。直到另一位玩家的分數比現任魔王更低才換人。
@@ -20,7 +20,8 @@ export const TOTAL_SEC = ACT_COUNT * ACT_SEC + (ACT_COUNT - 1) * BREAK_SEC
 /** 最後 30 秒＝第三幕才有魔王 */
 export const BOSS_SEC = 30
 
-export const PLAYER_R = 34
+/** 腳下碰撞圈（畫面上的圈就是判定範圍），2026-12-17 擁有者要求放大：34 → 56 */
+export const PLAYER_R = 56
 /** 自轉速度（弧度／秒）：約 2.4 秒轉一圈 */
 export const SPIN_SPEED = 2.6
 export const ACCEL = 1500
@@ -40,12 +41,16 @@ export const RESPAWN_SEC = 2
 export const SPAWN_GUARD_SEC = 0.8
 /** 被撞後這段時間內掉下舞台，都算撞人者的功勞 */
 export const CREDIT_SEC = 2.5
-export const SPOT_R = 62
+/** 無主聚光燈的地面搶奪半徑：62 → 110；很小的舞台會等比縮小（見 spotR） */
+export const SPOT_R = 110
+/** 同一對玩家兩次搶燈的最短間隔，避免撞開瞬間來回跳 */
+export const STEAL_COOLDOWN = 0.4
 
 // ── 道具（碰到就自動發動：手機只有一顆按鈕） ──
 export type ItemKind = 'bomb' | 'megaphone' | 'grow' | 'shrink'
 export const ITEM_KINDS: readonly ItemKind[] = ['bomb', 'megaphone', 'grow', 'shrink']
-export const ITEM_R = 30
+/** 四種地面道具共用拾取半徑：30 → 56 */
+export const ITEM_R = 56
 /** 每幕開演後第一個道具出現的秒數，之後每隔 ITEM_EVERY 秒補一個 */
 export const ITEM_FIRST_SEC = 4
 export const ITEM_EVERY = 6
@@ -150,6 +155,8 @@ export type StarEvent =
 export class StageStarLogic {
   readonly players: StarPlayer[]
   readonly radius: number
+  /** 這一局聚光燈的地面半徑 */
+  readonly spotR: number
   /** 經過的邏輯秒數（含休息） */
   now = 0
   phase: Phase = 'act'
@@ -163,6 +170,9 @@ export class StageStarLogic {
   private byId = new Map<string, StarPlayer>()
   /** 同一對玩家的碰撞冷卻（避免貼在一起時每格都觸發） */
   private pairHitAt = new Map<string, number>()
+  /** 剛交換過聚光燈、還沒分開的玩家對 */
+  private spotLocked = new Set<string>()
+  private spotStealAt = new Map<string, number>()
   /** 舞台上的道具 */
   items: StageItem[] = []
   private nextItemAt = ITEM_FIRST_SEC
@@ -178,6 +188,7 @@ export class StageStarLogic {
     readonly stageSize = STAGE_SIZE,
   ) {
     this.radius = stageRadius(ids.length, stageSize)
+    this.spotR = Math.min(SPOT_R, this.radius * 0.4)
     this.players = ids.map((id, index) => {
       const p: StarPlayer = {
         id,
@@ -278,7 +289,7 @@ export class StageStarLogic {
   /** 每一幕開場：所有人回到舞台上的出生圈、聚光燈落在隨機位置 */
   private setupAct() {
     const n = this.players.length
-    const ring = this.radius * 0.62
+    const ring = Math.min(this.radius - PLAYER_R - 8, Math.max(this.radius * 0.62, this.spotR + PLAYER_R + 12))
     const start = this.random() * Math.PI * 2
     this.players.forEach((p, i) => {
       const a = start + (i / n) * Math.PI * 2
@@ -301,6 +312,8 @@ export class StageStarLogic {
       p.body.r = PLAYER_R * this.scale(p.id)
     })
     this.holder = null
+    this.spotLocked.clear()
+    this.spotStealAt.clear()
     this.items = []
     this.nextItemAt = this.now + ITEM_FIRST_SEC
     this.placeSpotRandom(this.radius * 0.45)
@@ -308,17 +321,21 @@ export class StageStarLogic {
 
   private placeSpotRandom(maxR: number) {
     // 避開玩家正腳下，讓大家都得走過去搶
-    let best = { x: CX, y: CY, d: -1 }
-    for (let k = 0; k < 12; k++) {
+    const clearance = (x: number, y: number) =>
+      Math.min(...this.players.filter((p) => p.onStage).map((p) => Math.hypot(p.body.x - x, p.body.y - y) - p.body.r))
+    let best = { x: CX, y: CY, d: -Infinity }
+    for (let k = 0; k < 24; k++) {
       const a = this.random() * Math.PI * 2
       const r = Math.sqrt(this.random()) * maxR
       const x = CX + Math.cos(a) * r
       const y = CY + Math.sin(a) * r
-      let d = Infinity
-      for (const p of this.players) if (p.onStage) d = Math.min(d, Math.hypot(p.body.x - x, p.body.y - y))
+      const d = clearance(x, y)
       if (d > best.d) best = { x, y, d }
-      if (d > SPOT_R + PLAYER_R * 2.5) break
+      if (d > this.spotR + 8) break
     }
+    // 小舞台隨機點都太靠近人時，中央是離大家最遠的位置
+    const mid = clearance(CX, CY)
+    if (best.d <= this.spotR && mid > best.d) best = { x: CX, y: CY, d: mid }
     this.spotX = best.x
     this.spotY = best.y
   }
@@ -507,17 +524,22 @@ export class StageStarLogic {
     // 這一幕剩下的時間不夠炸彈倒數完，就不出炸彈
     const kinds = this.phaseLeft() > BOMB_FUSE + 2 ? ITEM_KINDS : ITEM_KINDS.filter((k) => k !== 'bomb')
     const kind = kinds[Math.floor(this.random() * kinds.length) % kinds.length]
-    let best = { x: CX, y: CY, d: -1 }
-    for (let k = 0; k < 14; k++) {
+    let best = { x: CX, y: CY, d: -Infinity }
+    for (let k = 0; k < 40; k++) {
       const a = this.random() * Math.PI * 2
       const r = Math.sqrt(this.random()) * this.radius * 0.72
       const x = CX + Math.cos(a) * r
       const y = CY + Math.sin(a) * r
-      let d = Math.hypot(x - this.spotX, y - this.spotY)
+      let d = Math.min(this.radius - Math.hypot(x - CX, y - CY), Math.hypot(x - this.spotX, y - this.spotY) - this.spotR)
       for (const p of this.players) if (p.onStage) d = Math.min(d, Math.hypot(p.body.x - x, p.body.y - y) - p.body.r)
-      for (const i of this.items) d = Math.min(d, Math.hypot(i.x - x, i.y - y))
+      for (const i of this.items) d = Math.min(d, Math.hypot(i.x - x, i.y - y) - ITEM_R)
       if (d > best.d) best = { x, y, d }
       if (d > 140) break
+    }
+    // 不在玩家腳下或其他道具圈內生成；太擠就 1 秒後再試
+    if (best.d <= ITEM_R) {
+      this.nextItemAt = this.now + 1
+      return
     }
     const item: StageItem = { id: ++this.itemSeq, kind, x: best.x, y: best.y, bornAt: this.now }
     this.items.push(item)
@@ -599,6 +621,8 @@ export class StageStarLogic {
    */
   private resolveCollisions(events: StarEvent[]) {
     const live = this.players.filter((p) => p.onStage && p.guardLeft <= 0 && !this.isFlung(p))
+    const locked = new Set<string>()
+    let stolen = false
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) {
         const a = live[i]
@@ -607,6 +631,19 @@ export class StageStarLogic {
         const dy = b.body.y - a.body.y
         const dist = Math.hypot(dx, dy)
         const minDist = a.body.r + b.body.r
+        const key = a.index < b.index ? `${a.id}|${b.id}` : `${b.id}|${a.id}`
+        // 這一對剛交換過、還貼著（含 2px 遲滯）：分開後再碰才算下一次，避免貼住時每格互換
+        if (dist <= minDist + 2 && this.spotLocked.has(key)) locked.add(key)
+        if (dist > minDist) continue
+        const from = this.holder === a.id ? a : this.holder === b.id ? b : null
+        if (from && !stolen && !this.spotLocked.has(key) && this.now - (this.spotStealAt.get(key) ?? -99) >= STEAL_COOLDOWN) {
+          const to = from === a ? b : a
+          stolen = true
+          this.holder = to.id
+          this.spotStealAt.set(key, this.now)
+          locked.add(key)
+          events.push({ type: 'steal', playerId: to.id, from: from.id })
+        }
         if (dist >= minDist) continue
         const nx = dist > 1e-6 ? dx / dist : 1
         const ny = dist > 1e-6 ? dy / dist : 0
@@ -621,7 +658,6 @@ export class StageStarLogic {
         const ua = Math.max(0, a.body.vx * nx + a.body.vy * ny)
         const ub = Math.max(0, -(b.body.vx * nx + b.body.vy * ny))
         if (ua + ub < 25) continue
-        const key = a.index < b.index ? `${a.id}|${b.id}` : `${b.id}|${a.id}`
         if (this.now - (this.pairHitAt.get(key) ?? -99) < BUMP_COOLDOWN) continue
         this.pairHitAt.set(key, this.now)
         // 去掉彼此靠近的分量，再加上擊退
@@ -660,6 +696,7 @@ export class StageStarLogic {
         })
       }
     }
+    this.spotLocked = locked
   }
 
   /** 撞到別人就把炸彈傳過去，倒數接著算；兩人都有炸彈時各拿各的 */
@@ -741,7 +778,7 @@ export class StageStarLogic {
       for (const p of this.players) {
         if (!p.onStage || this.isFlung(p)) continue
         const d = Math.hypot(p.body.x - this.spotX, p.body.y - this.spotY)
-        if (d <= SPOT_R + p.body.r * 0.5 && d < bestD) {
+        if (d <= this.spotR + p.body.r && d < bestD) {
           best = p
           bestD = d
         }

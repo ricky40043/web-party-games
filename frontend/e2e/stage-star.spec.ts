@@ -9,13 +9,20 @@ import bot from './bots/298-stage-star'
 const N = Number(process.env.PLAYERS ?? 4)
 /** 舞台大小（百分比，50～200）；不給就用預設 */
 const SIZE = process.env.STAGE_SIZE
+/** 道具模型延後幾毫秒才載到，驗收慢網路時的道具外觀 */
+const MODEL_DELAY = Number(process.env.MODEL_DELAY ?? 0)
 // 大廳 3D 在無 GPU 的機器上用軟體繪圖，主執行緒常忙到點擊要等好幾秒
 test.use({ actionTimeout: 20_000 })
 
 test(`298 舞台搶鏡王 ${N} 人實玩到結算`, async ({ browser }, info) => {
-  test.setTimeout(300_000)
+  test.setTimeout(420_000)
   const party = await createParty(browser, N)
   const { host, players } = party
+  if (MODEL_DELAY)
+    await host.route('**/stage-star-298/*.glb', async (r) => {
+      await new Promise((done) => setTimeout(done, MODEL_DELAY))
+      await r.continue().catch(() => {})
+    })
   try {
     await startWithPlaylist(party, ['298-stage-star'])
     // 進階設定收在右上角齒輪裡
@@ -42,10 +49,12 @@ test(`298 舞台搶鏡王 ${N} 人實玩到結算`, async ({ browser }, info) =>
     snap('podium', 104_000)
     let lastState: string | null = null
     let watching = true
+    let models: string | null = null
     const shotKinds = new Set<string>()
     const watch = (async () => {
       while (watching) {
         lastState = (await canvas.getAttribute('data-stage-star', { timeout: 1000 }).catch(() => null)) ?? lastState
+        models = (await canvas.getAttribute('data-item-models', { timeout: 1000 }).catch(() => null)) ?? models
         // 每種道具第一次出現、第一次有人頂著炸彈時各拍一張，供人工看模型與大小
         const st = lastState ? JSON.parse(lastState) : null
         const seen = [...(st?.items ?? []).map((i: { k: string }) => i.k), ...(st?.players.some((p: { b: number }) => p.b > 0) ? ['carry'] : []), ...(st?.players.some((p: { q: number }) => p.q) ? ['quake'] : [])]
@@ -67,6 +76,8 @@ test(`298 舞台搶鏡王 ${N} 人實玩到結算`, async ({ browser }, info) =>
     console.log('[298 最後狀態]', lastState)
     // 道具要真的被撿到發動過
     expect(JSON.parse(lastState ?? '{}').picks ?? 0).toBeGreaterThan(0)
+    // 四種道具模型都載到了
+    expect(models).toBe('4')
     // 持燈者有唱歌（每個音符都呼叫合成歌聲）
     expect(JSON.parse(lastState ?? '{}').sung ?? 0).toBeGreaterThan(20)
     await players[0].screenshot({ path: info.outputPath(`298-${N}p-phone.png`) })
