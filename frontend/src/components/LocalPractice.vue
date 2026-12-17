@@ -62,7 +62,7 @@ const simple=computed(()=>direct.value&&!axis.value)
 const enabled=computed(()=>phase.value==='playing'&&!state.value.locked&&!!sender.value)
 const help=computed(()=>{
  if(game.value?.controller.snowSling)return '左手搖桿或方向鍵 WASD 移動；右手反向拉雪球放開即可無冷卻連發'
- if(game.value?.controller.voyageRoll)return '把手機像方向盤一樣轉動；音符到外圈時點擊、滑動或轉動'
+ if(game.value?.controller.voyageRoll)return '雙手橫握，隕石到外圈時點擊或長按，轉動手機對準綠色航道'
  if(game.value?.controller.laundryRing)return '音符抵達判定點時觸碰圓盤'
  if(game.value?.controller.swingDirection==='forward')return '螢幕朝自己，水果到線時把手機向前短推。電腦可按空白鍵模擬。'
  if(rhythmGame.value&&game.value?.controller.type==='swing')return '依拍點揮動手機，電腦可按空白鍵模擬'
@@ -281,7 +281,7 @@ onBeforeUnmount(()=>{
     <div class="mt-2 flex flex-wrap items-center gap-2">
      <span class="text-sm">場內人數（含自己）</span>
      <button v-for="n in counts" :key="n" :data-testid="'practice-count-'+n" class="rounded-lg border px-3 py-2" :class="requested===n?'border-party-300 bg-party-400 text-black':'border-white/30'" @click="requested=n">{{n}} 人</button>
-     <button class="btn-primary ml-auto px-5 py-2" :disabled="!meta" data-testid="practice-start" @click="start">開始試玩</button>
+     <button class="btn-primary ml-auto px-5 py-2" :disabled="!meta" data-testid="practice-start" @click="start">{{chosen==='297-star-voyage'?'橫握開始試玩':'開始試玩'}}</button>
     </div><p class="mt-1 text-xs text-white/60">實際場內 {{count}} 人；只需你一個人操作。</p>
    </div>
   </section>
@@ -316,7 +316,7 @@ onBeforeUnmount(()=>{
      <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl min-h-12 flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
     </div>
     <Joystick v-else-if="game&&axis&&!rhythmGame&&!customController" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
-    <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto" :class="{ 'voyage-practice': game.controller.voyageRoll && (state.rhythmClock || state.voyageGate) && phase==='playing' }">
+    <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto" :class="{ 'voyage-practice voyage-screen': game.controller.voyageRoll && (state.rhythmClock || state.voyageGate) && phase==='playing' }">
      <button v-if="game.controller.voyageRoll" class="voyage-pause" data-testid="voyage-practice-pause" aria-label="暫停試玩" @click="pause">Ⅱ</button>
      <ControllerPanel :local-song="localSong" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled"/>
     </div>
@@ -326,8 +326,8 @@ onBeforeUnmount(()=>{
 </template>
 <style scoped>
 .voyage-pause{display:none}
-@media (orientation:landscape) and (max-height:540px) {
- .voyage-practice{position:fixed;inset:0;z-index:20;overflow:hidden}
+@media (orientation:portrait), (pointer:coarse), (max-height:540px) {
+ .voyage-practice{z-index:20;overflow:hidden}
  .voyage-practice .voyage-pause{display:block;position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:0;padding:2px 22px 8px;color:#d5e9ff;font-size:13px}
 }
 .practice-panel :deep(.pad-surface){max-height:100%;min-height:0}

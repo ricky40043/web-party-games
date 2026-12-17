@@ -16,7 +16,7 @@ const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:In
 const round=computed(()=>props.state.voyage as Voyage|undefined)
 import { CALIBRATION_TAPS as CAL_TAPS, TURN_TARGETS, rehearsalNotes, calibrationPulse, nextTurn, type Metronome } from './calibration'
 const gate=computed(()=>props.state.voyageGate===true)
-const landscape=ref(typeof window==='undefined'||window.innerWidth>window.innerHeight||navigator.maxTouchPoints===0)
+const rotated=ref(typeof window!=='undefined' && window.matchMedia('(orientation: portrait)').matches)
 const metro=computed(()=>props.state.voyageMetronome as Metronome|null|undefined)
 const taps=ref<number[]>([]),turns=ref(0),beat=ref(-1),pulse=ref(false),left=ref(10)
 const rehearsal=computed(()=>metro.value ? rehearsalNotes(metro.value) : [])
@@ -95,6 +95,12 @@ const result=computed(()=>{void revision.value;return stats(round.value?.notes??
 
 function motion(e:DeviceMotionEvent){
  if(mode.value!=='motion')return
+ // Under portrait lock the OS sends no resize when the phone is turned.
+ const gravity=e.accelerationIncludingGravity
+ if(waitingLandscape && gravity && Math.abs(gravity.x??0)>3 && Math.abs(gravity.x??0)>2*Math.abs(gravity.y??0)){
+  waitingLandscape=false
+  reset()
+ }
  const now=stamp(e.timeStamp),angle=tilt.sample(e,now)
  if(angle===null)return
  roll.value=angle
@@ -123,7 +129,7 @@ async function activate(){
 }
 function calTap(e:PointerEvent){
  const m=metro.value
- if(!gate.value||!m||!landscape.value||verified.value)return
+ if(!gate.value||!m||verified.value)return
  e.preventDefault()
  if(hits.value)sound.unlock()
  const tap=serverClock.now()-(performance.now()-stamp(e.timeStamp))
@@ -158,7 +164,7 @@ function updateCalibration(){
  pulse.value=elapsed>=0&&beat.value<m.count&&elapsed%m.intervalMs<120
  if(!verified.value||turns.value>=TURN_TARGETS.length)return
  const next=nextTurn(turns.value,roll.value)
- if(!landscape.value||!steeringReady.value||next===turns.value){alignedSince=0;return}
+ if(!steeringReady.value||next===turns.value){alignedSince=0;return}
  if(!alignedSince)alignedSince=now
  if(now-alignedSince<100)return
  turns.value=next
@@ -166,11 +172,11 @@ function updateCalibration(){
  if(next===TURN_TARGETS.length)props.sender?.discrete('voyage-ready',{round:round.value?.round})
 }
 function orientation(){
- const wide=window.innerWidth>window.innerHeight||navigator.maxTouchPoints===0
- const changed=wide!==landscape.value
- landscape.value=wide
+ const portrait=window.matchMedia('(orientation: portrait)').matches
+ const changed=portrait!==rotated.value
+ rotated.value=portrait
  // A new screen orientation means a new neutral: re-level instead of turning the ring by 90°.
- if(changed&&mode.value==='motion'){reset();status.value=''}
+ if(changed&&mode.value==='motion'){waitingLandscape=portrait;reset();status.value=''}
 }
 function useTouch(){
  request++
@@ -198,10 +204,6 @@ function send(entries:Entry[]){
 function frame(){
  updateCalibration()
  const now=performance.now(),c=canvas.value
- if(waitingLandscape&&mode.value==='motion'&&window.innerWidth>window.innerHeight){
-  waitingLandscape=false
-  reset()
- }
  const sample=props.state.rhythmClock
  const t=sample?clock.frame(sample,serverClock.now(),now,delay.value,props.localSong?.()):0
  if(mode.value==='motion'&&now-lastSensorAt>(sensor.value?1500:3500)&&status.value!=='讀不到體感資料，請橫握後重新校正'){
@@ -243,9 +245,11 @@ function frame(){
 }
 function position(e:PointerEvent){
  const rect=canvas.value!.getBoundingClientRect()
- const {cx,cy,r}=geometry(rect.width,rect.height,true)
- const x=e.clientX-rect.left,y=e.clientY-rect.top
- return {aim:aimAt(x,y,cx,cy,r),point:{x:x/rect.width*100,y:y/rect.height*100}}
+ const dx=e.clientX-rect.left,dy=e.clientY-rect.top
+ const w=rotated.value?rect.height:rect.width,h=rotated.value?rect.width:rect.height
+ const x=rotated.value?dy:dx,y=rotated.value?rect.width-dx:dy
+ const {cx,cy,r}=geometry(w,h,true)
+ return {aim:aimAt(x,y,cx,cy,r),point:{x:x/w*100,y:y/h*100}}
 }
 function down(e:PointerEvent){
  if(gate.value){calTap(e);return}
@@ -293,7 +297,6 @@ onBeforeUnmount(()=>{
    <span class="combo" data-testid="voyage-combo">{{ result.combo }} COMBO</span>
    <span class="score" data-testid="voyage-score">{{ String(result.score).padStart(7,'0') }}</span>
   </header>
-  <div v-if="mode==='motion'" class="portrait-hint">雙手橫握，再按「回正」</div>
   <div ref="viewport" class="viewport">
    <canvas ref="canvas" data-testid="voyage-canvas" aria-label="星際節奏航行旋轉判定環"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent />
@@ -321,8 +324,7 @@ onBeforeUnmount(()=>{
   <div v-if="gate" class="gate"  data-testid="voyage-gate" :data-turns="turns">
    <div class="readout">
     <small>橫握校正　{{ left }} 秒後開始</small>
-    <b v-if="!landscape">請打橫手機，關閉方向鎖定</b>
-    <template v-else-if="metro">
+    <template v-if="metro">
      <div v-if="!verified" class="calib-pad" :class="{pulse}" data-testid="voyage-calibrate-pad" :data-beat="beat" @pointerdown="calTap">
       <b>{{ taps.length<CAL_TAPS ? '隕石到外圈時點擊　'+taps.length+' / 5' : '再擊中一顆驗收' }}</b>
       <small v-if="taps.length">{{ hint }}</small>
@@ -331,7 +333,7 @@ onBeforeUnmount(()=>{
      <b v-if="verified">{{ turns<TURN_TARGETS.length ? ['向左轉','向右轉','回正'][turns]+'，讓飛船進入綠色航道' : '準備完成' }}</b>
     </template>
    </div>
-   <div v-if="landscape&&metro" class="bottom">
+   <div v-if="metro" class="bottom">
     <div class="methods">
      <button v-if="canMotion&&!sensor" data-testid="voyage-calibrate-motion" :disabled="requesting" @click="activate">啟用體感</button>
      <button v-if="sensor" @click="reset">回正</button>
@@ -356,8 +358,6 @@ onBeforeUnmount(()=>{
 <style scoped>
 .voyage-phone{height:100%;min-height:0;min-width:0;position:relative;display:flex;flex-direction:column;background:#060d22;color:#e4f5ff;overflow:hidden;isolation:isolate;container-type:size}
 .hud{position:absolute;z-index:2;left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right));top:max(4%,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:700 clamp(10px,1.6cqw,14px)/1.1 ui-monospace,monospace;letter-spacing:.09em;text-shadow:0 1px 4px #000}
-.portrait-hint{display:none}
-@container (orientation:portrait){.portrait-hint{display:block;position:absolute;bottom:16%;width:100%;text-align:center;color:#acf7ff;font-size:13px;z-index:2;pointer-events:none}}
 .hud .title{color:#94ebff}.score{font-size:1.42em;font-variant-numeric:tabular-nums}.combo{position:absolute;opacity:0}
 .viewport{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate;background:#060d22}
 .viewport canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;position:relative;z-index:1}
@@ -376,7 +376,7 @@ button:disabled{opacity:.55}
 .legend{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;margin:0;font-weight:750}
 .live .legend{display:none}
 .legend span:nth-child(1){color:#8ce4ff}.legend span:nth-child(2){color:#ffca77}.legend span:nth-child(3){color:#a4f9ba}.legend span:nth-child(4){color:#ffe399}.legend span:nth-child(5){color:#e6afff}
-.training .hud,.training .portrait-hint{display:none}
+.training .hud{display:none}
 .gate,.waiting{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4cqh 2cqw;text-align:center;pointer-events:none}
 .waiting{justify-content:center;background:#060d22dc}
 .readout,.bottom{display:grid;justify-items:center;text-shadow:0 2px 5px #02081c}

@@ -17,7 +17,7 @@ const me = computed(() => room.me)
 const total = computed(() => room.match?.standings.find((s) => s.playerId === room.playerId)?.total ?? 0)
 const confirmLeave = ref(false)
 const voyage = computed(() => room.status === 'playing' && room.round?.gameId === '297-star-voyage'
-  && room.round.phase === 'playing' && room.round.roster?.includes(room.playerId))
+  && (room.round.phase === 'instructions' || (['countdown','playing','paused'].includes(room.round.phase) && room.round.roster?.includes(room.playerId))))
 const leave = () => {
   confirmLeave.value = false
   socket.leaveRoom()
@@ -26,7 +26,7 @@ useWakeLock()
 </script>
 
 <template>
-  <div class="pad-surface flex h-[100dvh] flex-col overflow-hidden">
+  <div :class="{ 'voyage-screen': voyage }" class="pad-surface flex h-[100dvh] flex-col overflow-hidden">
     <header v-if="me && !voyage" class="px-4 py-2" :style="{ background: colorHex(me.color) + '55' }">
       <div class="mx-auto flex w-full max-w-2xl items-center gap-2.5">
         <span class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white text-xl" :style="{ background: colorHex(me.color) }"><CharacterPortrait :character="me.character" /></span>

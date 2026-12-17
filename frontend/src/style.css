@@ -101,3 +101,23 @@
     touch-action: pan-y;
   }
 }
+
+/* The game, pause and room controls share one landscape coordinate system.
+   Portrait-lock browsers keep their viewport upright when the handset turns. */
+@media (orientation:portrait), (pointer:coarse), (max-height:540px) {
+  .voyage-screen {
+    position: fixed;
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+@media (orientation:portrait) {
+  .voyage-screen {
+    width: 100dvh;
+    height: 100dvw;
+    transform-origin: top left;
+    transform: translateX(100dvw) rotate(90deg);
+  }
+}
