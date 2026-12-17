@@ -14,6 +14,7 @@ class SnowGame implements MiniGame{
  private balls=new Map<number,THREE.Mesh>()
  private ballGeo=new THREE.SphereGeometry(.24,12,8)
  private ballMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85})
+ private humanThrows=0
  private started=false
  private destroyed=false
  private lastSync=-1
@@ -22,17 +23,21 @@ class SnowGame implements MiniGame{
  constructor(private ctx:GameContext){}
  initialize(){
   this.logic=new SnowLogic(this.ctx.players.map(p=>p.id),this.ctx.duration,this.ctx.random,this.ctx.options?.teamSize===5?5:10)
-  this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x759cc5,skyBottom:0xe9f5ff,fogColor:0xc9deef,fogNear:45,fogFar:100,fov:42})
-  this.engine.camera.position.set(0,28,24);this.engine.camera.lookAt(0,0,0)
-  const floor=new THREE.Mesh(new THREE.BoxGeometry(32,.45,20),new THREE.MeshStandardMaterial({color:0xe8f5ff,roughness:1}));floor.position.y=-.25;floor.receiveShadow=true;this.engine.scene.add(floor)
+  this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x88afcf,skyBottom:0xeaf6ff,fogColor:0xd9e9f5,fogNear:35,fogFar:95,fov:43})
+  this.engine.camera.position.set(0,25,22);this.engine.camera.lookAt(0,0,0)
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(130,110),new THREE.MeshStandardMaterial({color:0xe8f5ff,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.045;floor.receiveShadow=true;this.engine.scene.add(floor)
+  // Playable rectangle is a ground marking, not a floating platform.
+  const boundary=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+   new THREE.Vector3(-15,.025,-9),new THREE.Vector3(15,.025,-9),new THREE.Vector3(15,.025,9),new THREE.Vector3(-15,.025,9)
+  ]),new THREE.LineBasicMaterial({color:0x7394ac,transparent:true,opacity:.75}));this.engine.scene.add(boundary)
   // This beta is not marked Detailed-ready yet. Load existing licensed snow assets.
   const compact=three.hostArtStyle.resolvePreference(this.ctx.gameId)==='classic'
   this.assets=new three.AssetManager('detailed');this.engine.scene.add(this.assets.root)
   if(this.engine.renderer){
    void Promise.allSettled([
-    this.assets.loadPbrMaterial('material.snow.01',{repeat:[7,4],roughness:.92,metalness:0}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
-    this.assets.placeModel('nature.rock.boulder.01',Array.from({length:compact?8:14},(_,i)=>({x:-22+i*(compact?6:3.4),y:-.4,z:-12-(i%2)*2,height:2+i%3,tint:0xc8dbe8}))),
-    this.assets.placeModel('nature.tree.oak.01',Array.from({length:compact?5:10},(_,i)=>({x:-21+i*(compact?10:4.6),y:-.4,z:-17-(i%2)*2,height:6+i%3,tint:0xc9dbe9}))),
+    this.assets.loadPbrMaterial('material.snow.01',{repeat:[28,24],roughness:.92,metalness:0}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
+    this.assets.placeModel('nature.rock.boulder.01',Array.from({length:compact?8:14},(_,i)=>({x:(i%2===0?-1:1)*(18+(i%5)*3.1),y:-.035,z:-17+((i*13)%29),height:1.3+(i%4)*.65,rotationY:i*1.73,tint:0xe0edf5}))),
+    this.assets.placeModel('nature.tree.oak.01',Array.from({length:compact?8:14},(_,i)=>({x:-37+((i*17)%74),y:-.035,z:-16-((i*11)%29),height:5+(i%5)*1.2,rotationY:i*2.13,tint:0xd5e5ed}))),
     this.assets.applyHdri(this.engine.scene,'hdri.snow.01',{asBackground:true,backgroundBlurriness:.12}),
    ]).then(results=>{if(!this.destroyed)this.engine.canvas.dataset.snowAssets=results.every(r=>r.status==='fulfilled'&&r.value!==null)?'loaded':'partial'})
   }
@@ -40,7 +45,7 @@ class SnowGame implements MiniGame{
   for(const [i,f] of this.logic.fighters.entries()){
    const p=this.ctx.player(f.id)
    const bot:RosterPlayer={id:f.id,name:'CPU '+(i%this.logic.size+1),avatar:'🐧',emoji:'🐧',color:f.team,hex:COLORS[f.team],character:'penguin'}
-   const c=new three.PartyCharacter(p?{...p,hex:COLORS[f.team]}:bot,i);c.root.scale.setScalar(.75);this.engine.scene.add(c.root);this.chars.set(f.id,c)
+   const c=new three.PartyCharacter(p?{...p,hex:COLORS[f.team]}:bot,i);c.root.scale.setScalar(1);this.engine.scene.add(c.root);this.chars.set(f.id,c)
    const ring=new THREE.Mesh(new THREE.RingGeometry(.52,.7,32),new THREE.MeshBasicMaterial({color:COLORS[f.team],side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;this.engine.scene.add(ring);this.rings.set(f.id,ring)
   }
   this.hud=this.ctx.createCanvas();this.hud.canvas.style.pointerEvents='none';this.paint(0)
@@ -57,7 +62,7 @@ class SnowGame implements MiniGame{
   if(!this.started||this.logic.finished)return
   const d=i.inputData??{}
   if(i.inputType==='axis')this.logic.axis(i.playerId,Number(d.x),-Number(d.y))
-  if(i.inputType==='swipe'&&this.logic.throw(i.playerId,Number(d.x),Number(d.y),Number(d.power)))this.ctx.audio.whoosh()
+  if(i.inputType==='swipe'&&this.logic.throw(i.playerId,Number(d.x),Number(d.y),Number(d.power))){this.humanThrows++;this.ctx.audio.whoosh()}
  }
  update(dt:number,now:number){
   if(this.started&&!this.logic.finished){
@@ -86,7 +91,7 @@ class SnowGame implements MiniGame{
    c.root.position.set(f.x,0,f.y);c.root.visible=f.hp>0;c.setFacing(f.face);c.setAnimation(stun?'hit':this.logic.now-f.thrownAt<.3?'attack':Math.hypot(f.vx,f.vy)>.1?'run':'idle');c.update(dt)
    ring.position.set(f.x,.02,f.y);ring.visible=f.hp>0
    if(!f.hp)continue
-   const point=position(f.x,f.y,2.15)
+   const point=position(f.x,f.y,2.65)
    if(!webgl){const foot=position(f.x,f.y);draw.roundRect(g,foot.x-24,foot.y-30,48,60,22,COLORS[f.team]);draw.text(g,f.bot?'🐧':this.ctx.player(f.id)?.emoji??'❄️',foot.x,foot.y,37)}
    draw.roundRect(g,point.x-27,point.y-8,54,10,5,'#172a3e')
    for(let n=0;n<f.hp;n++)draw.roundRect(g,point.x-25+n*17,point.y-6,15,6,3,COLORS[f.team])
@@ -106,6 +111,7 @@ class SnowGame implements MiniGame{
   draw.timerBar(g,this.ctx.duration-this.logic.now,this.ctx.duration)
   if(this.logic.finished){draw.roundRect(g,560,450,800,150,25,'#14253e');draw.text(g,this.logic.winner()===null?'平手！':LABELS[this.logic.winner()!]+'獲勝！',960,525,64)}
   this.engine.canvas.dataset.snowCounts=JSON.stringify(c)
+  this.engine.canvas.dataset.snowHumanThrows=String(this.humanThrows)
  }
  pause(){for(const p of this.ctx.players)this.logic.clear(p.id)}
  resume(){}
