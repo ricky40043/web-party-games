@@ -194,6 +194,34 @@ describe('298 舞台搶鏡王', () => {
     expect(L.holder).toBe(c.id)
   })
 
+  it('撞開後很快又碰上並貼住時，冷卻一過就搶得回來；原本就貼著的人拿到燈也會被搶', () => {
+    const L = new StageStarLogic(ids(3), seededRandom(4), undefined, false)
+    park(L)
+    const [a, b] = L.players
+    const put = (gap: number) => {
+      a.body.x = CX
+      b.body.x = CX + PLAYER_R * 2 + gap
+      a.body.y = b.body.y = CY
+      a.body.vx = a.body.vy = b.body.vx = b.body.vy = 0
+    }
+    L.holder = null
+    L.spotX = CX
+    L.spotY = CY - L.radius * 0.9
+    put(-1)
+    L.step(0.05)
+    L.holder = a.id
+    put(-1)
+    expect(L.step(0.05)).toContainEqual({ type: 'steal', playerId: b.id, from: a.id })
+    put(20)
+    L.step(0.05)
+    const got: StarEvent[] = []
+    for (let i = 0; i < 12; i++) {
+      put(-1)
+      got.push(...L.step(0.05))
+    }
+    expect(got.filter((e) => e.type === 'steal')).toEqual([{ type: 'steal', playerId: a.id, from: b.id }])
+  })
+
   it('復活保護中的玩家不觸發搶燈', () => {
     const L = new StageStarLogic(ids(2), seededRandom(4), undefined, false)
     const [a, b] = L.players
@@ -346,7 +374,7 @@ describe('298 舞台搶鏡王', () => {
         const L = new StageStarLogic(ids(n), seededRandom(n), undefined, true, size)
         expect(L.radius).toBeCloseTo((330 + (n - 2) * 22) * 1.3 * size, 5)
         L.players.forEach((p, i) => {
-          expect(Math.hypot(p.body.x - L.spotX, p.body.y - L.spotY)).toBeGreaterThan(SPOT_R + p.body.r)
+          expect(Math.hypot(p.body.x - L.spotX, p.body.y - L.spotY)).toBeGreaterThan(L.spotR + p.body.r)
           expect(Math.hypot(p.body.x - CX, p.body.y - CY)).toBeLessThan(L.radius - PLAYER_R)
           for (const q of L.players.slice(i + 1)) expect(Math.hypot(p.body.x - q.body.x, p.body.y - q.body.y)).toBeGreaterThan(PLAYER_R * 2)
         })

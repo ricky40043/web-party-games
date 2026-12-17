@@ -8,7 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, ITEM_R, SPOT_R, StageStarLogic, roundTenth, type StarEvent } from './logic'
+import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, ITEM_R, StageStarLogic, roundTenth, type StarEvent } from './logic'
 import { ITEM_LOOK, StageStarScene, bombHeight } from './scene3d'
 import { ARIA_STEP_SEC, ariaNoteAt, voicedFreq } from './aria'
 
@@ -86,7 +86,7 @@ class StageStarGame implements MiniGame {
     this.started = true
     this.ctx.audio.go()
     this.ctx.audio.startBgm(116)
-    this.showBanner('第 1 幕 開演！', '搶到聚光燈，別被其他人碰到', '#ffe066', 2.2)
+    this.showBanner('第 1 幕 開演！', '搶到聚光燈，被碰到就會被搶走', '#ffe066', 2.2)
     this.syncPhones(true)
   }
 
@@ -213,7 +213,7 @@ class StageStarGame implements MiniGame {
       picks: this.picks,
       sung: this.sung,
       radius: r(L.radius),
-      spotRadius: SPOT_R,
+      spotRadius: r(L.spotR),
       itemRadius: ITEM_R,
       players: L.players.map((p) => ({
         x: r(p.body.x),
@@ -302,7 +302,7 @@ class StageStarGame implements MiniGame {
         a.go()
         this.showBanner(
           `第 ${ev.act} 幕 開演！`,
-          ev.act === ACT_COUNT ? `最後 ${BOSS_SEC} 秒：最低分的人變魔王！` : '聚光燈重新落在舞台上',
+          ev.act === ACT_COUNT ? `最後 ${BOSS_SEC} 秒：最低分的人變魔王！` : '聚光燈重新落在舞台上，碰到就能搶',
           ev.act === ACT_COUNT ? '#ff5d7a' : '#ffe066',
           2.2,
         )
@@ -505,7 +505,7 @@ export default defineGame({
   gameId: '298-stage-star',
   instructions: [
     '角色會一直原地轉圈，按住手機按鈕就停止轉圈、朝面向的方向直線前進',
-    '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人的角色腳下圈碰到你的腳下圈就會搶走它，不必撞下舞台',
+    '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；任何人碰到你就會把燈搶走，不用撞下舞台',
     '共三幕；最後 30 秒分數最低的人變魔王：體型 2 倍、撞人 2 倍力、被撞只退一半',
     '舞台會出現道具，碰到就發動：💣定時炸彈（撞人就傳出去，10 秒後炸飛拿著的人）、📢大聲公（把全場震飛出去）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
   ],

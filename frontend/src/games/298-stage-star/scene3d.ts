@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
-import { CX, CY, ITEM_LIFE, ITEM_R, SPOT_R, STAGE_SCALE, type ItemKind, type StageStarLogic, type StarPlayer } from './logic'
+import { CX, CY, ITEM_LIFE, ITEM_R, PLAYER_R, SPOT_R, STAGE_SCALE, type ItemKind, type StageStarLogic, type StarPlayer } from './logic'
 
 /** 1920×1080 邏輯座標 → 世界座標（1 px = 0.02 m） */
 export const S = 0.02
@@ -56,13 +56,12 @@ const ITEM_MODEL: Record<ItemKind, { id: string; tag: string; height: number }> 
   shrink: { id: 'stagestar.mushroom-blue', tag: '變小', height: 1.75 },
 }
 
-/** 道具貼圖：有 3D 模型時只放名稱；模型還沒載入或載入失敗時用彩色圓牌＋圖示頂著 */
-function itemTexture(kind: ItemKind, tagOnly: boolean) {
-  const look = ITEM_LOOK[kind]
+/** 道具名稱貼圖（道具本體一律是 3D 模型，不再用圓牌頂替） */
+function itemTexture(kind: ItemKind) {
   const c = document.createElement('canvas')
   c.width = c.height = 256
   const g = c.getContext('2d')
-  if (g && tagOnly) {
+  if (g) {
     g.font = 'bold 48px "PingFang TC","Noto Sans TC",sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
@@ -70,26 +69,8 @@ function itemTexture(kind: ItemKind, tagOnly: boolean) {
     g.strokeStyle = 'rgba(0,0,0,0.85)'
     const text = ITEM_MODEL[kind].tag
     g.strokeText(text, 128, 226)
-    g.fillStyle = look.color
+    g.fillStyle = ITEM_LOOK[kind].color
     g.fillText(text, 128, 226)
-  } else if (g) {
-    g.beginPath()
-    g.arc(128, 112, 96, 0, Math.PI * 2)
-    g.fillStyle = 'rgba(20, 8, 24, 0.88)'
-    g.fill()
-    g.lineWidth = 12
-    g.strokeStyle = look.color
-    g.stroke()
-    g.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.fillText(look.icon, 128, 116)
-    g.font = 'bold 44px "PingFang TC","Noto Sans TC",sans-serif'
-    g.lineWidth = 8
-    g.strokeStyle = 'rgba(0,0,0,0.85)'
-    g.strokeText(look.label, 128, 230)
-    g.fillStyle = '#ffffff'
-    g.fillText(look.label, 128, 230)
   }
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
@@ -167,7 +148,7 @@ export class StageStarScene {
   private spotPos = new THREE.Vector3()
   private disposed = false
   private items = new Map<number, ItemView>()
-  private itemTextures = new Map<string, THREE.CanvasTexture>()
+  private itemTextures = new Map<ItemKind, THREE.CanvasTexture>()
   private itemModels = new Map<ItemKind, THREE.Object3D>()
   private pulses: Pulse[] = []
   private shakeUntil = 0
@@ -308,8 +289,9 @@ export class StageStarScene {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     })
+    const spotR = logic.spotR * S
     const coneH = 16 * Math.max(1, logic.stageSize)
-    const cone = new THREE.CylinderGeometry(0.25, SPOT_R * S, coneH, 40, 1, true)
+    const cone = new THREE.CylinderGeometry(0.25, spotR, coneH, 40, 1, true)
     cone.translate(0, coneH / 2, 0)
     this.spotCone = new THREE.Mesh(cone, this.spotConeMat)
     scene.add(this.spotCone)
@@ -319,12 +301,12 @@ export class StageStarScene {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
-    this.spotDisc = new THREE.Mesh(new THREE.CircleGeometry(SPOT_R * S, 48), this.spotDiscMat)
+    this.spotDisc = new THREE.Mesh(new THREE.CircleGeometry(spotR * 1.2, 48), this.spotDiscMat)
     this.spotDisc.rotation.x = -Math.PI / 2
     this.spotDisc.position.y = 0.02
     scene.add(this.spotDisc)
     this.freeRing = new THREE.Mesh(
-      new THREE.RingGeometry(SPOT_R * S * 0.86, SPOT_R * S, 48),
+      new THREE.RingGeometry(spotR * 0.9, spotR, 48),
       new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.85, depthWrite: false }),
     )
     this.freeRing.rotation.x = -Math.PI / 2
@@ -345,7 +327,7 @@ export class StageStarScene {
       ring.rotation.x = -Math.PI / 2
       scene.add(ring)
       const aura = new THREE.Mesh(
-        new THREE.TorusGeometry(0.95, 0.09, 8, 40),
+        new THREE.TorusGeometry(PLAYER_R * S * 1.08, 0.09, 8, 48),
         new THREE.MeshBasicMaterial({ color: 0xff2d55, transparent: true, opacity: 0.85, depthWrite: false }),
       )
       aura.rotation.x = Math.PI / 2
@@ -376,9 +358,9 @@ export class StageStarScene {
     else this.engine.canvas.dataset.detailedScene = 'classic'
   }
 
-  /** 預先載入四種道具模型；載入失敗就維持圖示圓牌，不影響遊戲 */
-  private loadItemModels() {
-    for (const kind of Object.keys(ITEM_MODEL) as ItemKind[]) {
+  /** 預先載入四種道具模型；載入失敗會重試，載好後場上的道具會自動補上模型 */
+  private loadItemModels(kinds = Object.keys(ITEM_MODEL) as ItemKind[], tries = 5) {
+    for (const kind of kinds) {
       const { id, height } = ITEM_MODEL[kind]
       this.assets
         .placeModel(id, [{ x: 0, z: 0, height }])
@@ -400,7 +382,9 @@ export class StageStarScene {
           this.itemModels.set(kind, batch)
           this.engine.canvas.dataset.itemModels = String(this.itemModels.size)
         })
-        .catch(() => undefined)
+        .catch(() => {
+          if (!this.disposed && tries > 1) this.ctx.setTimeout(() => this.loadItemModels([kind], tries - 1), 1500)
+        })
     }
   }
 
@@ -574,10 +558,10 @@ export class StageStarScene {
     const sz = holder?.onStage ? wz(holder.body.y) : wz(logic.spotY)
     // 地面光圈直接跟隨邏輯座標，碰到圈邊就能搶燈。
     this.spotPos.set(sx, 0, sz)
-    const sScale = holder ? (logic.isBoss(holder.id) ? 1.7 : 1) : 1
+    const sScale = holder ? (logic.isBig(holder.id) ? 1.4 : 1) : 1
     this.spot.position.set(this.spotPos.x * 0.6, 16, this.spotPos.z * 0.6 + 4)
     this.spot.target.position.copy(this.spotPos)
-    this.spot.angle = 0.16 * sScale
+    this.spot.angle = 0.19 * (logic.spotR / SPOT_R) * sScale
     this.spotCone.position.copy(this.spotPos)
     this.spotCone.scale.set(sScale, 1, sScale)
     this.spotDisc.position.set(this.spotPos.x, 0.02, this.spotPos.z)
@@ -617,7 +601,7 @@ export class StageStarScene {
     }
   }
 
-  /** 舞台上的道具：依 logic.items 建立／移除徽章，浮動旋轉，快消失時閃爍 */
+  /** 舞台上的道具：依 logic.items 建立／移除，浮動旋轉，快消失時閃爍 */
   private syncItems(dt: number, now: number, logic: StageStarLogic) {
     const alive = new Set(logic.items.map((i) => i.id))
     for (const [id, v] of this.items) {
@@ -632,42 +616,42 @@ export class StageStarScene {
       let v = this.items.get(it.id)
       if (!v) {
         const look = ITEM_LOOK[it.kind]
-        const model = this.itemModels.get(it.kind)?.clone(true) ?? null
-        const texKey = `${it.kind}|${model ? 'tag' : 'badge'}`
-        let tex = this.itemTextures.get(texKey)
+        let tex = this.itemTextures.get(it.kind)
         if (!tex) {
-          tex = itemTexture(it.kind, !!model)
-          this.itemTextures.set(texKey, tex)
+          tex = itemTexture(it.kind)
+          this.itemTextures.set(it.kind, tex)
         }
         const root = new THREE.Group()
         const spriteMat = new THREE.SpriteMaterial({ map: tex, depthWrite: false })
         const sprite = new THREE.Sprite(spriteMat)
-        sprite.scale.setScalar(1.5)
         const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(look.color), transparent: true, opacity: 0.8, depthWrite: false })
         const ring = new THREE.Mesh(new THREE.RingGeometry(ITEM_R * S * 0.82, ITEM_R * S, 48), ringMat)
         ring.rotation.x = -Math.PI / 2
         ring.position.y = 0.03
         root.add(sprite, ring)
-        if (model) root.add(model)
         root.position.set(wx(it.x), 0, wz(it.y))
         this.engine.scene.add(root)
         this.particles.spawnSparks(wx(it.x), 0.6, wz(it.y), new THREE.Color(look.color).getHex(), 10)
-        v = { root, sprite, model, ring, ringMat, spriteMat, bornAt: now }
+        v = { root, sprite, model: null, ring, ringMat, spriteMat, bornAt: now }
         this.items.set(it.id, v)
+      }
+      // 模型比道具晚載好時，載好的那一刻補上去
+      if (!v.model) {
+        v.model = this.itemModels.get(it.kind)?.clone(true) ?? null
+        if (v.model) v.root.add(v.model)
       }
       const age = now - v.bornAt
       const pop = Math.min(1, age * 4)
-      v.sprite.position.y = 1.1 + Math.sin(now * 3 + it.id) * 0.18
-      v.sprite.scale.setScalar(1.5 * pop)
+      // 名稱放在道具靠鏡頭那側的地面上
+      v.sprite.position.set(0, 0.75, 1.35)
+      v.sprite.scale.setScalar(2.6 * pop)
       v.ring.scale.setScalar(1)
       v.ringMat.opacity = 0.74 + 0.12 * Math.sin(now * 5 + it.id)
       const left = ITEM_LIFE - (logic.now - it.bornAt)
       const blink = left < 2.5 && Math.floor(now * 8) % 2 === 0
       v.spriteMat.opacity = blink ? 0.35 : 1
       if (v.model) {
-        // 名稱放在道具靠鏡頭那側的地面上；模型往鏡頭傾一點、左右搖，俯視也看得出是什麼
-        v.sprite.position.set(0, 0.75, 1.15)
-        v.sprite.scale.setScalar(2.6 * pop)
+        // 模型往鏡頭傾一點、左右搖，俯視也看得出是什麼
         v.model.position.y = 0.3 + Math.sin(now * 3 + it.id) * 0.12
         v.model.rotation.set(-0.45, Math.sin(now * 1.6 + it.id) * 0.6, 0)
         v.model.scale.setScalar(Math.max(0.001, pop))
