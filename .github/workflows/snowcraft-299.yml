@@ -5,6 +5,7 @@ on:
     paths:
       - 'frontend/src/games/299-snowcraft/**'
       - 'frontend/src/controllers/ControllerPanel.vue'
+      - 'frontend/src/components/LocalPractice.vue'
       - 'frontend/src/sdk/types.ts'
       - 'frontend/e2e/snowcraft-299.spec.ts'
       - 'frontend/playwright.snowcraft-299.config.ts'
