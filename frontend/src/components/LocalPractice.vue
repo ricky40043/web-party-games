@@ -55,11 +55,13 @@ const localSong=()=>runtime?.ctx.music?.position()
 const senders=new Map<string,InputSender>()
 let generation=0,disposed=false
 const rhythmGame=computed(()=>!!game.value&&isRhythmGame(game.value.gameId))
-const direct=computed(()=>!!game.value&&!rhythmGame.value&&directTypes.has(game.value.controller.type))
+const customController=computed(()=>Boolean(game.value?.controller.snowSling||game.value?.controller.voyageRoll||game.value?.controller.laundryRing))
+const direct=computed(()=>!!game.value&&!rhythmGame.value&&!customController.value&&directTypes.has(game.value.controller.type))
 const axis=computed(()=>game.value?.controller.type==='joystick'||game.value?.controller.type==='tilt')
 const simple=computed(()=>direct.value&&!axis.value)
 const enabled=computed(()=>phase.value==='playing'&&!state.value.locked&&!!sender.value)
 const help=computed(()=>{
+ if(game.value?.controller.snowSling)return '左手搖桿或方向鍵 WASD 移動；右手反向拉雪球放開即可無冷卻連發'
  if(game.value?.controller.voyageRoll)return '把手機像方向盤一樣轉動；音符到外圈時點擊、滑動或轉動'
  if(game.value?.controller.laundryRing)return '音符抵達判定點時觸碰圓盤'
  if(game.value?.controller.swingDirection==='forward')return '螢幕朝自己，水果到線時把手機向前短推。電腦可按空白鍵模擬。'
@@ -313,7 +315,7 @@ onBeforeUnmount(()=>{
     <div v-if="game&&simple" class="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 p-2">
      <button data-testid="practice-main-button" class="btn-primary w-full max-w-xl min-h-12 flex-1 text-xl touch-none select-none" :disabled="!enabled" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="pointerUp" @lostpointercapture="pointerUp" @contextmenu.prevent>{{charging?'放開！':game.controller.type==='swing'?'按住蓄力':game.controller.label??'按！'}}</button>
     </div>
-    <Joystick v-else-if="game&&axis&&!rhythmGame" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
+    <Joystick v-else-if="game&&axis&&!rhythmGame&&!customController" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled" :input-type="game.controller.type==='tilt'?'tilt':'axis'" class="min-h-0 flex-1"/>
     <div v-else-if="game" class="min-h-0 flex-1 overflow-y-auto" :class="{ 'voyage-practice': game.controller.voyageRoll && (state.rhythmClock || state.voyageGate) && phase==='playing' }">
      <button v-if="game.controller.voyageRoll" class="voyage-pause" data-testid="voyage-practice-pause" aria-label="暫停試玩" @click="pause">Ⅱ</button>
      <ControllerPanel :local-song="localSong" :key="activeId+'-'+generation" :config="game.controller" :state="state" :sender="sender" :disabled="!enabled"/>
