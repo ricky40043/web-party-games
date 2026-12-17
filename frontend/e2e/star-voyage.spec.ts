@@ -39,9 +39,9 @@ async function passGate(page:import('@playwright/test').Page,calibrate=false){
    }
    steer()
   })
-  for(let i=0;i<5;i++){
+  for(let i=0;i<6;i++){
    await page.waitForFunction(i=>Number(document.querySelector<HTMLElement>('[data-testid="voyage-calibrate-pad"]')?.dataset.beat)>=i,i)
-   await pad.dispatchEvent('pointerdown')
+   await page.getByTestId('voyage-canvas').dispatchEvent('pointerdown',{clientX:180,clientY:180})
   }
   await expect(page.getByTestId('voyage-calibration-result')).toContainText(/已套用校正 [+-]?\d+ ms/)
   for(const [i,bank] of [-20,20,0].entries()){

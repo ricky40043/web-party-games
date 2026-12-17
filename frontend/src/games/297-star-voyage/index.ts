@@ -43,6 +43,10 @@ class StarVoyage implements MiniGame {
   const {ctx}=this
   // Practice stand-ins (P2…) have no phone of their own.
   for(const p of ctx.players)if(/^local-(?!1$)/.test(p.id))this.ready.add(p.id)
+  if(!ctx.practice){
+   for(const p of ctx.players)if(ctx.practiceCalibrated?.has(p.id))this.ready.add(p.id)
+   if(ctx.players.every(p=>this.ready.has(p.id)))return Promise.resolve()
+  }else ctx.practiceCalibrated?.clear()
   this.gateOpen=true
   const now=performance.now()
   const serverNow=serverClock.now()
@@ -50,7 +54,8 @@ class StarVoyage implements MiniGame {
   const m=calibrationSchedule(serverNow,this.chart.bpm)
   const audible=ctx.music?.metronome(Array.from({length:m.count},(_,i)=>m.startServerMs+i*m.intervalMs+now-serverNow))??false
   ctx.sendToPlayers({voyage:this.chart,voyageGate:true,locked:true,prompt:'',
-   voyageMetronome:{...m,audible}})
+   voyageMetronome:{...m,audible}},ctx.players.filter(p=>!this.ready.has(p.id)).map(p=>p.id))
+  if(this.ready.size)ctx.sendToPlayers({voyage:this.chart,voyageGate:false,locked:true,prompt:'已完成校正，等待其他玩家'},[...this.ready])
   return new Promise<void>(resolve=>{
    const tick=()=>{
     if(performance.now()>=this.gateEnds){this.gateOpen=false;ctx.music?.stopMetronome();resolve();return}
@@ -65,7 +70,7 @@ class StarVoyage implements MiniGame {
   g.clearRect(0,0,w,h)
   g.fillStyle='#060d22f0';g.fillRect(0,0,w,h)
   draw.text(g,'星際節奏航行',w/2,h*.2,48,'#c9f4ff')
-  draw.text(g,'雙手橫握，跟拍點 5 下，再向左、向右轉入綠色航道並回正',w/2,h*.32,30,'#ffffff')
+  draw.text(g,'雙手橫握，跟拍點 5 下、再打中一顆，向左、向右轉入綠色航道並回正',w/2,h*.32,30,'#ffffff')
   const left=Math.max(0,Math.ceil((this.gateEnds-performance.now())/1000))
   draw.text(g,`${left} 秒後自動開始`,w/2,h*.4,26,'#9fdcff')
   this.ctx.players.forEach((p,i)=>{
@@ -86,7 +91,13 @@ class StarVoyage implements MiniGame {
    }
    return
   }
-  if(input.inputType==='voyage-ready'){if(this.gateOpen&&this.ctx.players.some(p=>p.id===input.playerId))this.ready.add(input.playerId);return}
+  if(input.inputType==='voyage-ready'){
+   if(this.gateOpen&&input.inputData?.round===this.chart.round&&this.calibrating.has(input.playerId)){
+    this.ready.add(input.playerId)
+    if(this.ctx.practice)this.ctx.practiceCalibrated?.add(input.playerId)
+   }
+   return
+  }
   if(!this.started||this.done||input.inputData?.round!==this.chart.round)return
   const map=this.judged.get(input.playerId);if(!map)return
   if(input.inputType==='voyage-bank'){const bank=input.inputData.roll;if(typeof bank==='number'&&Number.isFinite(bank))this.banks.set(input.playerId,wrap(bank));return}
@@ -123,7 +134,7 @@ class StarVoyage implements MiniGame {
 export default defineGame({
  gameId:'297-star-voyage',thumbnail:'🚀',controller:{type:'rhythm',lanes:2,voyageRoll:true},scoring:{unit:'分'},
  instructions:[
-  '雙手橫握手機，開局 10 秒跟拍點 5 下，再左右轉動對準航道並回正。',
+  '雙手橫握手機，開局 10 秒跟拍點 5 下，再打中一顆驗收，左右轉動對準航道並回正。',
   '打隕石：隕石飛到圓環時，點螢幕任意處開砲擊落。',
   '長隕石：拖著長尾巴的隕石，按住不放，雷射一路打到尾巴通過。',
   '逃生航道：出現綠色直線航道時，轉動手機讓飛船開進航道，拍點時保持住。',

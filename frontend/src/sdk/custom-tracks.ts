@@ -128,3 +128,22 @@ export async function loadCustomMp3Track(
     return null
   }
 }
+
+// Only the host loads the song. Persist the draw across reloads in this tab.
+type Rotation = { round: string; index: number; remaining: number[] }
+let lastDraw: Rotation | undefined
+export function drawVoyageTrack(round: string) {
+  const key = 'wpg.297.shuffle.v1'
+  const valid = (n: number) => Number.isInteger(n) && n >= 0 && n < CUSTOM_MP3_TRACKS.length
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) || 'null')
+    if (valid(saved?.index) && Array.isArray(saved.remaining) && saved.remaining.every(valid)) lastDraw = saved
+  } catch { /* memory fallback */ }
+  if (lastDraw?.round === round) return lastDraw.index
+  const remaining = lastDraw?.remaining.length ? lastDraw.remaining : CUSTOM_MP3_TRACKS.map((_,i) => i)
+  const candidates = remaining.filter(i => i !== lastDraw?.index)
+  const index = candidates[Math.floor(Math.random() * candidates.length)]
+  lastDraw = {round, index, remaining: remaining.filter(i => i !== index)}
+  try { sessionStorage.setItem(key, JSON.stringify(lastDraw)) } catch { /* memory fallback */ }
+  return index
+}

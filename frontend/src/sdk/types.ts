@@ -161,6 +161,7 @@ export interface GameContext {
   readonly gameId: string
   readonly roundId: string
   readonly practice: boolean
+  readonly practiceCalibrated?: Set<string>
   /** Real seconds per logical gameplay second; defaults to 1. */
   readonly timeScale?: number
   readonly options?: Readonly<Record<string, number>>

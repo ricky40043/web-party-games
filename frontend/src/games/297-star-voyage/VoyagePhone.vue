@@ -9,16 +9,20 @@ import { requestMotionPermission,motionSupport } from '@/controllers/motion'
 import { phonePreferences } from '@/controllers/phone-preferences'
 import RhythmInputFeedback from '@/controllers/RhythmInputFeedback.vue'
 import { VoyageSteering } from './steering'
-import { VoyageJudge, aimAt, calibrationOffset, stats, type Voyage, type Entry, type Grade, type Note } from './logic'
+import { VoyageJudge, timing, aimAt, calibrationOffset, stats, type Voyage, type Entry, type Grade, type Note } from './logic'
 import { drawVoyageHostHud, geometry, targetPoint } from './visual'
 import { VoyageHost3D } from './host3d'
 const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean;localSong?:()=>number|undefined}>()
 const round=computed(()=>props.state.voyage as Voyage|undefined)
-import { CALIBRATION_TAPS as CAL_TAPS, TURN_TARGETS, calibrationPulse, nextTurn, type Metronome } from './calibration'
+import { CALIBRATION_TAPS as CAL_TAPS, TURN_TARGETS, rehearsalNotes, calibrationPulse, nextTurn, type Metronome } from './calibration'
 const gate=computed(()=>props.state.voyageGate===true)
 const landscape=ref(typeof window==='undefined'||window.innerWidth>window.innerHeight||navigator.maxTouchPoints===0)
 const metro=computed(()=>props.state.voyageMetronome as Metronome|null|undefined)
 const taps=ref<number[]>([]),turns=ref(0),beat=ref(-1),pulse=ref(false),left=ref(10)
+const rehearsal=computed(()=>metro.value ? rehearsalNotes(metro.value) : [])
+const trialHits=new Map<number,Grade>()
+const verified=ref(false), hint=ref('隕石碰到外圈時點螢幕')
+let trialEffect: {grade:Grade;note:Note;at:number}|undefined
 const fmt=(v:number)=>(v>0?'+':'')+v+' ms'
 let lastBeat=-1,alignedSince=0
 const viewport=ref<HTMLElement>()
@@ -66,6 +70,7 @@ function reset(){
 
 watch([()=>round.value?.round,()=>props.sender],()=>{
  pending=[];effect=undefined;lastSend=lastReplay=lastRollSend=0
+ trialHits.clear();trialEffect=undefined;verified.value=false;hint.value='隕石碰到外圈時點螢幕'
  taps.value=[];turns.value=0;lastBeat=-1;alignedSince=0
  feedback.value?.reset()
  clock=new VoyageTransport()
@@ -118,12 +123,27 @@ async function activate(){
 }
 function calTap(e:PointerEvent){
  const m=metro.value
- if(!gate.value||!m||!landscape.value||taps.value.length>=CAL_TAPS)return
+ if(!gate.value||!m||!landscape.value||verified.value)return
  e.preventDefault()
  if(hits.value)sound.unlock()
  const tap=serverClock.now()-(performance.now()-stamp(e.timeStamp))
- const hit=calibrationPulse(m,tap,lastBeat)
- if(!hit)return
+ const checking=taps.value.length===CAL_TAPS
+ const hit=calibrationPulse(m,tap-(checking?delay.value:0),lastBeat)
+ feedback.value?.input(position(e).point)
+ if(!hit){hint.value='等下一顆隕石到外圈';return}
+ const grade=timing(hit.delta)
+ const note=rehearsal.value[hit.index]
+ trialEffect={note,grade,at:tap-m.startServerMs}
+ feedback.value?.judgment(grade,notePoint(note))
+ hint.value=Math.abs(hit.delta)<35?'正中拍點':(hit.delta>0?'慢了 ':'快了 ')+Math.abs(hit.delta)+' ms'
+ trialHits.set(note.id,grade)
+ if(grade!=='miss'&&hits.value)sound.play(note)
+ if(checking){
+  lastBeat=hit.index
+  verified.value=Math.abs(hit.delta)<=125
+  if(!verified.value)hint.value+='，再試一次'
+  return
+ }
  if(!taps.value.length)props.sender?.discrete('voyage-calibrating',{round:round.value?.round})
  lastBeat=hit.index
  taps.value.push(hit.delta)
@@ -136,7 +156,7 @@ function updateCalibration(){
  left.value=Math.max(0,Math.ceil((m.endsServerMs-now)/1000))
  beat.value=Math.floor(elapsed/m.intervalMs)
  pulse.value=elapsed>=0&&beat.value<m.count&&elapsed%m.intervalMs<120
- if(taps.value.length<CAL_TAPS||turns.value>=TURN_TARGETS.length)return
+ if(!verified.value||turns.value>=TURN_TARGETS.length)return
  const next=nextTurn(turns.value,roll.value)
  if(!landscape.value||!steeringReady.value||next===turns.value){alignedSince=0;return}
  if(!alignedSince)alignedSince=now
@@ -201,6 +221,14 @@ function frame(){
   if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
   const f={notes:judge?.notes??[],judged:judge?.judged??new Map(),song:t,roll:sensor.value?tilt.display(now):roll.value,effect,holding:judge?.holds,
     background:flight?.canvas.dataset.assetStatus==='loaded',duration:(round.value?.duration??40)*1000}
+  if(gate.value && metro.value){
+   f.song=serverClock.now()-metro.value.startServerMs
+   f.judged=trialHits
+   f.effect=trialEffect
+   f.notes=verified.value ? (turns.value<TURN_TARGETS.length
+    ? [{id:0,kind:'catch',angle:TURN_TARGETS[turns.value],t:f.song+120}] : []) : rehearsal.value
+   if(verified.value){f.judged=new Map();f.effect=undefined}
+  }
   flight?.begin(w,h)
   flight?.render(0,0,w,h,w,h,f)
   flight?.end()
@@ -220,6 +248,7 @@ function position(e:PointerEvent){
  return {aim:aimAt(x,y,cx,cy,r),point:{x:x/rect.width*100,y:y/rect.height*100}}
 }
 function down(e:PointerEvent){
+ if(gate.value){calTap(e);return}
  if(!enabled.value||!judge)return
  e.preventDefault()
  if(hits.value)sound.unlock()
@@ -258,7 +287,7 @@ onBeforeUnmount(()=>{
 })
 </script>
 <template>
- <section class="voyage-phone" :class="{live:enabled&&steeringReady}" data-testid="voyage-phone" :data-steering="steeringReady ? mode : 'waiting'">
+ <section class="voyage-phone" :class="{live:enabled&&steeringReady,training:gate}" data-testid="voyage-phone" :data-steering="steeringReady ? mode : 'waiting'">
   <header class="hud">
    <span class="title">{{ round ? `${round.title} · ${round.bpm} BPM` : '星際節奏航行' }}</span>
    <span class="combo" data-testid="voyage-combo">{{ result.combo }} COMBO</span>
@@ -270,7 +299,7 @@ onBeforeUnmount(()=>{
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @contextmenu.prevent />
    <RhythmInputFeedback ref="feedback" />
   </div>
-  <footer class="dock">
+  <footer v-if="!gate" class="dock">
    <div v-if="mode==='touch'" class="steering">
     <label for="voyage-roll">模擬轉動</label>
     <input id="voyage-roll" data-testid="voyage-steering-slider" aria-label="觸控替代轉向" type="range" min="-120" max="120" :value="roll" @input="steerTouch" />
@@ -288,31 +317,29 @@ onBeforeUnmount(()=>{
     <button v-if="!sensor&&canMotion" class="calibrate" data-testid="voyage-motion" :disabled="requesting" @click="activate">改用體感</button>
    </div>
   </footer>
-  <div v-if="gate" class="gate" data-testid="voyage-gate" :data-turns="turns">
-   <b>橫握校正 · {{ left }} 秒後開始</b>
-   <template v-if="!landscape"><b>請把手機打橫</b><span>若畫面沒有轉過來，請關閉螢幕方向鎖定。</span></template>
-   <template v-else-if="metro">
-    <div v-if="taps.length<CAL_TAPS" class="calib-pad" :class="{pulse}" data-testid="voyage-calibrate-pad" :data-beat="beat" @pointerdown="calTap">
-     <b>{{ metro.audible ? '跟著主機的「嗒」聲' : '跟著亮光' }}點 5 下</b>
-     <span class="dots"><i v-for="i in CAL_TAPS" :key="i" :class="{on:i<=taps.length}" /></span>
-     <small>保持水平，接著左右轉動手機</small>
-    </div>
-    <template v-else>
-     <span data-testid="voyage-calibration-result">已套用校正 {{ fmt(delay) }}</span>
-     <template v-if="turns<TURN_TARGETS.length">
-      <b>{{ ['向左慢轉','向右慢轉','回正'][turns] }} · 讓綠線對齊兩側白點</b>
-      <div class="course"><i :style="{transform:'rotate('+(TURN_TARGETS[turns]-roll)+'deg)'}"/></div>
-     </template>
-     <b v-else>準備完成</b>
+  <div v-if="!gate&&state.prompt&&state.locked" class="waiting">{{state.prompt}}</div>
+  <div v-if="gate" class="gate"  data-testid="voyage-gate" :data-turns="turns">
+   <div class="readout">
+    <small>橫握校正　{{ left }} 秒後開始</small>
+    <b v-if="!landscape">請打橫手機，關閉方向鎖定</b>
+    <template v-else-if="metro">
+     <div v-if="!verified" class="calib-pad" :class="{pulse}" data-testid="voyage-calibrate-pad" :data-beat="beat" @pointerdown="calTap">
+      <b>{{ taps.length<CAL_TAPS ? '隕石到外圈時點擊　'+taps.length+' / 5' : '再擊中一顆驗收' }}</b>
+      <small v-if="taps.length">{{ hint }}</small>
+     </div>
+     <span v-if="taps.length===CAL_TAPS" data-testid="voyage-calibration-result">已套用校正 {{ fmt(delay) }}</span>
+     <b v-if="verified">{{ turns<TURN_TARGETS.length ? ['向左轉','向右轉','回正'][turns]+'，讓飛船進入綠色航道' : '準備完成' }}</b>
     </template>
+   </div>
+   <div v-if="landscape&&metro" class="bottom">
     <div class="methods">
      <button v-if="canMotion&&!sensor" data-testid="voyage-calibrate-motion" :disabled="requesting" @click="activate">啟用體感</button>
      <button v-if="sensor" @click="reset">回正</button>
      <button v-if="mode!=='touch'" @click="useTouch">改用滑桿</button>
      <input v-else aria-label="滑桿轉向校正" type="range" min="-120" max="120" :value="roll" @input="steerTouch">
     </div>
-    <small v-if="status">{{ status }}</small>
-   </template>
+    <small v-if="status&&!steeringReady">{{ status }}</small>
+   </div>
   </div>
   <div v-if="settings" class="tuning">
    <label for="voyage-delay">音畫校正　{{ delay>0?'+':'' }}{{ delay }} ms</label>
@@ -349,14 +376,14 @@ button:disabled{opacity:.55}
 .legend{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;margin:0;font-weight:750}
 .live .legend{display:none}
 .legend span:nth-child(1){color:#8ce4ff}.legend span:nth-child(2){color:#ffca77}.legend span:nth-child(3){color:#a4f9ba}.legend span:nth-child(4){color:#ffe399}.legend span:nth-child(5){color:#e6afff}
-.gate{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;padding:2cqh;text-align:center;background:#060d22f2}
-.gate b{font-size:clamp(14px,5cqh,24px);color:white}.gate span,.gate small{color:#a8dcff;font-size:clamp(11px,4cqh,16px)}
-.calib-pad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;width:min(80vw,420px);height:min(42cqh,160px);border:2px solid #538cb7;border-radius:18px;background:#0b2a4ccc;touch-action:none;user-select:none;cursor:pointer}
-.calib-pad.pulse{border-color:#9cfbff;background:#125077;box-shadow:0 0 20px #7fe8ff55}
-.dots{display:flex;gap:10px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #7fe8ff}.dots i.on{background:#7fe8ff}
-.course{display:flex;width:min(60cqh,210px);height:min(24cqh,84px);align-items:center;gap:6px}
-.course::before,.course::after{content:'';width:10px;height:10px;border-radius:50%;background:white}
-.course i{flex:1;height:4px;border-radius:4px;background:#65ffaf;box-shadow:0 0 10px #65ffaf}
+.training .hud,.training .portrait-hint{display:none}
+.gate,.waiting{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4cqh 2cqw;text-align:center;pointer-events:none}
+.waiting{justify-content:center;background:#060d22dc}
+.readout,.bottom{display:grid;justify-items:center;text-shadow:0 2px 5px #02081c}
+.readout{padding:1cqh 3cqw;border-radius:12px;background:#051431ce;border:1px solid #8adfff4a}
+.gate b,.gate small{display:block}.gate b{font-size:clamp(13px,4.6cqh,23px);color:white}.gate span,.gate small{color:#b5e6ff;font-size:clamp(11px,3.5cqh,16px)}
+.calib-pad.pulse b{color:#74fff2}
+.methods{pointer-events:auto}
 .methods{display:flex;gap:12px}.methods button{min-height:clamp(30px,13cqh,48px);padding:0 14px;font-size:clamp(12px,4cqh,17px)}.methods input{width:min(60vw,340px);accent-color:#83eaff}
 .tuning{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;gap:12px;padding:16px;width:min(94%,330px);border:1px solid #a8c6ff70;border-radius:16px;background:#08152df5;font-size:14px}
 .tuning input{accent-color:#83eaff}.tuning div{display:flex;align-items:center;justify-content:space-between}

@@ -8,7 +8,7 @@ import {
  CUSTOM_TRACK_RANDOM,
  LEGACY_TRACK_DEFAULT,
  loadCustomMp3Track,
- pickCustomTrackIndex,
+ drawVoyageTrack, pickCustomTrackIndex,
 } from './custom-tracks'
 export class RhythmMusic extends BeatTimeline{
  private source:AudioBufferSourceNode|null=null
@@ -63,7 +63,7 @@ export class RhythmMusic extends BeatTimeline{
    if (!game.startsWith('020-')) {
     let customIdx: number | null = null
     if (selected === undefined || selected === CUSTOM_TRACK_RANDOM) {
-     customIdx = pickCustomTrackIndex(round)
+     customIdx = game.startsWith('297-') ? drawVoyageTrack(round) : pickCustomTrackIndex(round)
     } else if (Number.isInteger(selected) && selected >= CUSTOM_TRACK_OFFSET && selected < CUSTOM_TRACK_OFFSET + CUSTOM_MP3_TRACKS.length) {
      customIdx = selected - CUSTOM_TRACK_OFFSET
     }

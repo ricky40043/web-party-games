@@ -25,3 +25,9 @@ export function nextTurn(step: number, roll: number) {
   if (step >= TURN_TARGETS.length) return step
   return catchDistance(TURN_TARGETS[step], roll) <= 8 ? step + 1 : step
 }
+
+export function rehearsalNotes(m: ReturnType<typeof calibrationSchedule>) {
+  return Array.from({ length: m.count }, (_, id) => ({
+    id, kind: 'tap' as const, t: id * m.intervalMs, angle: [0,180,10,170][id%4],
+  }))
+}

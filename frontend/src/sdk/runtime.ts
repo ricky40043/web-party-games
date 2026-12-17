@@ -33,6 +33,7 @@ export interface RuntimeOptions {
   game: ResolvedGame
   roundId: string
   practice: boolean
+  practiceCalibrated?: Set<string>
   timeScale?: number
   options?: Readonly<Record<string, number>>
   players: RosterPlayer[]
@@ -115,6 +116,7 @@ export class GameRuntime {
       gameId: opts.game.gameId,
       roundId: opts.roundId,
       practice: opts.practice,
+      practiceCalibrated: opts.practiceCalibrated,
       timeScale: this.timeScale,
       options: opts.options,
       players,

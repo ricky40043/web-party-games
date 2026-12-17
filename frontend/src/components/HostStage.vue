@@ -98,7 +98,8 @@ function setTimeScale(event: Event) {
 function setRoundArtStyle(style: ArtStyle) {
   hostArtStyle.setGameOverride(currentGameId.value, style)
 }
-watch(() => round.value?.index, () => { timeScale.value = 1; gameOptions.value = {}; showSettings.value = false })
+const practiceCalibrated = new Set<string>()
+watch(() => round.value?.index, () => { practiceCalibrated.clear(); timeScale.value = 1; gameOptions.value = {}; showSettings.value = false })
 watch(() => round.value?.phase, () => { showSettings.value = false })
 
 let runtime: GameRuntime | null = null
@@ -133,6 +134,7 @@ async function ensureRuntime() {
       game: def,
       roundId,
       practice: r.practice,
+      practiceCalibrated,
       timeScale: normalizeTimeScale(r.timeScale),
       options: r.options,
       players: room.roster(),

@@ -1,4 +1,4 @@
-import { playableBeat } from '../../sdk/beat-evidence'
+import { playableBeat, subdivisionMs } from '../../sdk/beat-evidence'
 
 export type Kind = 'tap' | 'slide' | 'miniSlide' | 'catch' | 'flick' | 'rotate'
 export type Grade = 'perfect+' | 'perfect' | 'good' | 'miss'
@@ -81,6 +81,12 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
           if (difficulty >= 3 && downbeat) add(index, 'tap', angle + 180)
           break
         case 'hold': {
+          // Alternate sustained lasers with playable attacks, retaining the release downbeat.
+          if (difficulty >= 2 && (step === 8 || phrase % 4 === 2 || phrase % 4 === 3)) {
+            add(index, 'tap', angle)
+            add(index + 2, 'tap', angle + 180)
+            break
+          }
           const end = grid[index + 2]
           if (end === undefined) { add(index, 'tap', angle); break }
           const kind = difficulty >= 3 && phrase % 2 ? 'miniSlide' : 'slide'
@@ -103,6 +109,16 @@ export function makeChart(beats: readonly number[], difficulty = 2): Note[] {
       if (notes.some(n => n.end !== undefined && n.t < grid[index] && grid[index] < n.end)) continue
       const bank = step < 6 ? startBank : step < 14 ? shape.catch : shape.next
       add(index, 'tap', bank + (step % 4 === 1 ? 180 : 0) + (step % 8 >= 4 ? 12 : -12))
+    }
+  }
+  // Insert a short run only between two real taps with an audible intervening attack.
+  if (difficulty >= 2) {
+    const taps = new Map(notes.filter(n=>n.kind==='tap').map(n=>[n.t,n]))
+    for (let i=0; i+1<grid.length; i++) {
+      const a=taps.get(grid[i]), b=taps.get(grid[i+1])
+      const mid=subdivisionMs(beats,first+i)
+      if (!a || !b || mid===undefined || mid-a.t<190 || b.t-mid<190) continue
+      notes.push({t:mid,kind:'tap',angle:wrap(a.angle+180)})
     }
   }
   return notes.sort((a, b) => a.t - b.t).map((note, id) => ({ ...note, id }))

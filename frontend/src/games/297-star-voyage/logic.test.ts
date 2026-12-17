@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { playableBeat } from '../../sdk/beat-evidence'
+import { playableBeat, subdivisionMs } from '../../sdk/beat-evidence'
 import { CUSTOM_MP3_TRACKS, buildCustomTrackBeats } from '../../sdk/custom-tracks'
 import { calibrationPulse, calibrationSchedule, TURN_TARGETS, nextTurn } from './calibration'
 import { CATCH_ZONE_DEGREES, geometry, targetPoint } from './visual'
@@ -45,7 +45,10 @@ describe('star voyage rotation and rhythm', () => {
         const times=chart.flatMap(n=>n.end?[n.t,n.end]:[n.t])
         expect(chart[0].t).toBe(strong[0])
         expect(strong.every(t=>times.includes(t))).toBe(true)
-        expect(times.every(t=>grid.includes(t)&&(grid.indexOf(t)%2===0||(level>1&&playableBeat(beats,grid.indexOf(t)))))).toBe(true)
+        const measured=new Set(grid.map((_,i)=>subdivisionMs(beats,i)).filter(t=>t!==undefined))
+        expect(times.every(t=>grid.includes(t)
+          ? grid.indexOf(t)%2===0||(level>1&&playableBeat(beats,grid.indexOf(t)))
+          : level>1&&measured.has(t))).toBe(true)
         for(const n of chart.filter(n=>n.end!==undefined))expect(times.some(t=>t>n.t&&t<n.end!)).toBe(false)
       }
     }
