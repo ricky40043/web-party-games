@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import {defineGame,draw,three,type GameContext,type MiniGame,type Canvas2D,type PlayerInput,type GameResult,type RosterPlayer} from '@/sdk'
-import {SnowLogic} from './logic'
+import {SnowLogic,COVERS} from './logic'
 const COLORS={red:'#f43f5e',blue:'#0284c7'} as const
 const LABELS={red:'紅隊',blue:'藍隊'} as const
 class SnowGame implements MiniGame{
@@ -34,7 +34,22 @@ class SnowGame implements MiniGame{
   const compact=three.hostArtStyle.resolvePreference(this.ctx.gameId)==='classic'
   this.assets=new three.AssetManager('detailed');this.engine.scene.add(this.assets.root)
   if(this.engine.renderer){
+   // Visible collision proxies remain until the existing licensed rock models load.
+   const proxies=COVERS.map(o=>{
+    const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshStandardMaterial({color:0xc9dce8,roughness:1}))
+    m.scale.set(o.r,o.h/2,o.r);m.position.set(o.x,o.h/2,o.y);m.castShadow=true;m.receiveShadow=true;this.engine.scene.add(m);return m
+   })
    void Promise.allSettled([
+    this.assets.placeModel('nature.rock.boulder.01',COVERS.map((o,i)=>({x:o.x,y:0,z:o.y,height:o.h,rotationY:i*1.1,tint:0xd7e6ef}))).then(batch=>{
+     if(this.destroyed)return
+     batch.children.forEach((obj,i)=>{
+      const o=COVERS[i];const size=new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3())
+      const radius=Math.max(size.x,size.z)/2
+      if(radius>1e-6){obj.scale.x*=o.r/radius;obj.scale.z*=o.r/radius}
+     })
+     for(const m of proxies){m.removeFromParent();m.geometry.dispose();m.material.dispose()}
+     this.engine.canvas.dataset.snowCoverModels=String(batch.children.length)
+    }),
     this.assets.loadPbrMaterial('material.snow.01',{repeat:[28,24],roughness:.92,metalness:0}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
     this.assets.placeModel('nature.rock.boulder.01',Array.from({length:compact?8:14},(_,i)=>({x:(i%2===0?-1:1)*(18+(i%5)*3.1),y:-.035,z:-17+((i*13)%29),height:1.3+(i%4)*.65,rotationY:i*1.73,tint:0xe0edf5}))),
     this.assets.placeModel('nature.tree.oak.01',Array.from({length:compact?8:14},(_,i)=>({x:-37+((i*17)%74),y:-.035,z:-16-((i*11)%29),height:5+(i%5)*1.2,rotationY:i*2.13,tint:0xd5e5ed}))),
@@ -67,6 +82,7 @@ class SnowGame implements MiniGame{
  update(dt:number,now:number){
   if(this.started&&!this.logic.finished){
    const hits=this.logic.advance(now)
+   for(const hit of this.logic.coverHits)this.particles?.spawnSparks(hit.x,hit.height,hit.y,0xf5fbff,10)
    for(const hit of hits){this.particles?.spawnSparks(hit.x,1,hit.y,0xe0f2fe,12);this.ctx.audio.hit();if(hit.out)this.ctx.audio.fail()}
    if(hits.length||now-this.lastSync>=.12||this.logic.finished){this.lastSync=now;this.sync()}
   }
@@ -85,6 +101,9 @@ class SnowGame implements MiniGame{
   const position=(x:number,y:number,h=0)=>{
    if(!webgl)return {x:960+x*54,y:570+y*43-h*25}
    const p=new THREE.Vector3(x,h,y).project(this.engine.camera);return {x:(p.x+1)*width/2,y:(1-p.y)*height/2}
+  }
+  if(!webgl)for(const o of COVERS){
+   const q=position(o.x,o.y);draw.roundRect(g,q.x-o.r*54,q.y-o.r*43,o.r*108,o.r*86,20,'#a4bdcf','#dcebf4',3)
   }
   for(const f of this.logic.fighters){
    const c=this.chars.get(f.id)!,ring=this.rings.get(f.id)!,stun=f.stunUntil>this.logic.now
@@ -112,6 +131,8 @@ class SnowGame implements MiniGame{
   if(this.logic.finished){draw.roundRect(g,560,450,800,150,25,'#14253e');draw.text(g,this.logic.winner()===null?'平手！':LABELS[this.logic.winner()!]+'獲勝！',960,525,64)}
   this.engine.canvas.dataset.snowCounts=JSON.stringify(c)
   this.engine.canvas.dataset.snowHumanThrows=String(this.humanThrows)
+  this.engine.canvas.dataset.snowCoverCount=String(COVERS.length)
+  this.engine.canvas.dataset.snowBlockedShots=String(this.logic.blockedShots)
  }
  pause(){for(const p of this.ctx.players)this.logic.clear(p.id)}
  resume(){}
@@ -120,4 +141,4 @@ class SnowGame implements MiniGame{
  getResult(){return this.finishAt!==null&&this.ctx.gameTime()-this.finishAt>=1.5?this.result:null}
  destroy(){this.destroyed=true;this.assets?.dispose();this.particles?.dispose();this.ballGeo.dispose();this.ballMat.dispose();this.engine?.dispose()}
 }
-export default defineGame({gameId:'299-snowcraft',thumbnail:'❄️',instructions:['真人隨機均衡分成紅藍隊，電腦補到每隊5或10人。','左手搖桿移動；右手反方向拉雪球再放開，拉越遠射越遠、冷卻越長。','命中暈眩1.2秒且期間免傷，累計3次淘汰。時間到以存活總數（含電腦）決勝，全滅提前結束，同數平手。'],controller:{type:'joystick',snowSling:true},scoring:{unit:'隊伍生存分'},create:ctx=>new SnowGame(ctx)})
+export default defineGame({gameId:'299-snowcraft',thumbnail:'❄️',instructions:['真人隨機均衡分成紅藍隊，電腦補到每隊5或10人。','左手搖桿移動；右手反方向拉雪球再放開，拉越遠射越遠、冷卻越長。','利用場上六塊岩石躲避雪球，岩石會阻擋移動與投擲，請繞行。','命中暈眩1.2秒且期間免傷，累計3次淘汰。時間到以存活總數（含電腦）決勝，全滅提前結束，同數平手。'],controller:{type:'joystick',snowSling:true},scoring:{unit:'隊伍生存分'},create:ctx=>new SnowGame(ctx)})
