@@ -4,7 +4,7 @@
  * 規則（擁有者 2026-12-15 定案）：
  * - 圓形舞台；每位玩家的角色一直原地自轉，手機只能「按住前進」：按住時停止自轉、朝當下面向的方向直線走。
  * - 聚光燈一開始落在舞台上的隨機位置；第一個走進去的人搶到後，聚光燈就一直跟在他身上，
- *   持有期間每秒累積 1 分（以 0.1 秒計）。其他人要把他撞下舞台，撞下去的人接手聚光燈。
+ *   持有期間每秒累積 1 分（以 0.1 秒計）。其他人只要碰撞持燈者就立即接手聚光燈，不必撞下舞台。
  * - 被撞出舞台要等復活時間，再從舞台邊緣回場。
  * - 三幕各 30 秒、中間休息；最後 30 秒（第三幕）分數最低者變魔王：體型 2 倍、
  *   撞人擊飛力 2 倍、被撞擊飛減半。直到另一位玩家的分數比現任魔王更低才換人。
@@ -163,6 +163,9 @@ export class StageStarLogic {
   private byId = new Map<string, StarPlayer>()
   /** 同一對玩家的碰撞冷卻（避免貼在一起時每格都觸發） */
   private pairHitAt = new Map<string, number>()
+  /** 新接觸才搶燈，避免持續貼住時每格互換；同一對短暫防抖。 */
+  private spotContacts = new Set<string>()
+  private spotStealAt = new Map<string, number>()
   /** 舞台上的道具 */
   items: StageItem[] = []
   private nextItemAt = ITEM_FIRST_SEC
@@ -301,6 +304,8 @@ export class StageStarLogic {
       p.body.r = PLAYER_R * this.scale(p.id)
     })
     this.holder = null
+    this.spotContacts.clear()
+    this.spotStealAt.clear()
     this.items = []
     this.nextItemAt = this.now + ITEM_FIRST_SEC
     this.placeSpotRandom(this.radius * 0.45)
@@ -599,6 +604,7 @@ export class StageStarLogic {
    */
   private resolveCollisions(events: StarEvent[]) {
     const live = this.players.filter((p) => p.onStage && p.guardLeft <= 0 && !this.isFlung(p))
+    const contacts = new Set<string>()
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) {
         const a = live[i]
@@ -607,6 +613,20 @@ export class StageStarLogic {
         const dy = b.body.y - a.body.y
         const dist = Math.hypot(dx, dy)
         const minDist = a.body.r + b.body.r
+        const key = a.index < b.index ? `${a.id}|${b.id}` : `${b.id}|${a.id}`
+        // 保留 2px 接觸遲滯，避免物理分離造成下一格又判成新接觸。
+        if (dist <= minDist + 2 && this.spotContacts.has(key)) contacts.add(key)
+        if (dist > minDist) continue
+        contacts.add(key)
+        if (!this.spotContacts.has(key) && this.now - (this.spotStealAt.get(key) ?? -99) >= BOMB_PASS_COOLDOWN) {
+          const from = this.holder === a.id ? a : this.holder === b.id ? b : null
+          if (from) {
+            const to = from === a ? b : a
+            this.holder = to.id
+            this.spotStealAt.set(key, this.now)
+            events.push({ type: 'steal', playerId: to.id, from: from.id })
+          }
+        }
         if (dist >= minDist) continue
         const nx = dist > 1e-6 ? dx / dist : 1
         const ny = dist > 1e-6 ? dy / dist : 0
@@ -621,7 +641,6 @@ export class StageStarLogic {
         const ua = Math.max(0, a.body.vx * nx + a.body.vy * ny)
         const ub = Math.max(0, -(b.body.vx * nx + b.body.vy * ny))
         if (ua + ub < 25) continue
-        const key = a.index < b.index ? `${a.id}|${b.id}` : `${b.id}|${a.id}`
         if (this.now - (this.pairHitAt.get(key) ?? -99) < BUMP_COOLDOWN) continue
         this.pairHitAt.set(key, this.now)
         // 去掉彼此靠近的分量，再加上擊退
@@ -660,6 +679,7 @@ export class StageStarLogic {
         })
       }
     }
+    this.spotContacts = contacts
   }
 
   /** 撞到別人就把炸彈傳過去，倒數接著算；兩人都有炸彈時各拿各的 */

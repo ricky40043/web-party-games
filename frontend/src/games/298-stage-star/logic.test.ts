@@ -136,6 +136,44 @@ describe('298 舞台搶鏡王', () => {
     expect(spots.size).toBeGreaterThan(3)
   })
 
+  it('任何新接觸立即搶燈，不必撞落，持續接觸不反覆交換，其他玩家可立即搶走', () => {
+    const L = new StageStarLogic(ids(3), seededRandom(4), undefined, false)
+    park(L)
+    const [a, b, c] = L.players
+    L.holder = a.id
+    a.body.x = CX
+    a.body.y = CY
+    b.body.x = CX + PLAYER_R * 2 - 1
+    b.body.y = CY
+    const first = L.step(0.05)
+    expect(first).toContainEqual({ type: 'steal', playerId: b.id, from: a.id })
+    expect(a.onStage && b.onStage).toBe(true)
+    expect(L.holder).toBe(b.id)
+    expect(a.score).toBe(0)
+    expect(b.score).toBeGreaterThan(0)
+    for (let i = 0; i < 20; i++) {
+      a.body.x = CX
+      b.body.x = CX + PLAYER_R * 2 - 1
+      expect(L.step(0.05).filter(e => e.type === 'steal')).toHaveLength(0)
+    }
+    c.body.x = b.body.x + PLAYER_R * 2 - 1
+    c.body.y = CY
+    expect(L.step(0.05)).toContainEqual({ type: 'steal', playerId: c.id, from: b.id })
+    expect(L.holder).toBe(c.id)
+  })
+
+  it('復活保護中的玩家不觸發搶燈', () => {
+    const L = new StageStarLogic(ids(2), seededRandom(4), undefined, false)
+    const [a, b] = L.players
+    L.holder = a.id
+    a.body.x = CX
+    a.body.y = b.body.y = CY
+    b.body.x = CX + PLAYER_R * 2 - 1
+    b.guardLeft = 0.8
+    expect(L.step(0.05).filter(e => e.type === 'steal')).toHaveLength(0)
+    expect(L.holder).toBe(a.id)
+  })
+
   it('把持燈者撞下舞台的人接手聚光燈，被撞的人要等復活才回場', () => {
     const L = new StageStarLogic(ids(2), seededRandom(4))
     const [a, b] = L.players

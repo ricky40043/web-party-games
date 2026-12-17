@@ -86,7 +86,7 @@ class StageStarGame implements MiniGame {
     this.started = true
     this.ctx.audio.go()
     this.ctx.audio.startBgm(116)
-    this.showBanner('第 1 幕 開演！', '搶到聚光燈，別被撞下舞台', '#ffe066', 2.2)
+    this.showBanner('第 1 幕 開演！', '搶到聚光燈，別被其他人碰到', '#ffe066', 2.2)
     this.syncPhones(true)
   }
 
@@ -250,7 +250,7 @@ class StageStarGame implements MiniGame {
         a.score()
         const p = this.logic.getPlayer(ev.playerId)
         if (p) this.floats.push({ lx: p.body.x, ly: p.body.y, text: '✨ 搶鏡成功！', color: '#ffe066', age: 0, life: 1.2 })
-        this.showBanner(`${this.name(ev.playerId)} 搶走聚光燈！`, `${this.name(ev.from)} 被撞下舞台`, '#ffe066', 1.6)
+        this.showBanner(`${this.name(ev.playerId)} 搶走聚光燈！`, `從 ${this.name(ev.from)} 手上搶走`, '#ffe066', 1.6)
         break
       }
       case 'drop':
@@ -371,7 +371,7 @@ class StageStarGame implements MiniGame {
       } else if (p.bombLeft > 0) {
         prompt = `💣 ${Math.ceil(p.bombLeft)} 秒後爆炸！快撞別人把炸彈傳出去`
       } else if (L.holder === p.id) {
-        prompt = L.isBoss(p.id) ? '👹🎤 魔王正在唱歌！別被撞下去' : '🎤 你正在聚光燈下唱歌！別被撞下去'
+        prompt = L.isBoss(p.id) ? '👹🎤 魔王正在唱歌！別被其他人碰到' : '🎤 你正在聚光燈下唱歌！別被其他人碰到'
       } else if (p.growLeft > 0) {
         prompt = '🍄 變大中！衝過去撞人'
       } else if (p.shrinkLeft > 0) {
@@ -381,7 +381,7 @@ class StageStarGame implements MiniGame {
       } else if (L.holder === null) {
         prompt = '轉到想去的方向就按住直走，搶聚光燈'
       } else {
-        prompt = `按住衝刺，把 ${this.name(L.holder)} 撞下舞台！`
+        prompt = `按住衝刺，碰到 ${this.name(L.holder)} 就能搶燈！`
       }
       const key = prompt
       if (!force && this.phoneState.get(p.id) === key) continue
@@ -502,7 +502,7 @@ export default defineGame({
   gameId: '298-stage-star',
   instructions: [
     '角色會一直原地轉圈，按住手機按鈕就停止轉圈、朝面向的方向直線前進',
-    '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人要把你撞下舞台搶走它',
+    '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人只要碰撞你就會搶走它，不必撞下舞台',
     '共三幕；最後 30 秒分數最低的人變魔王：體型 2 倍、撞人 2 倍力、被撞只退一半',
     '舞台會出現道具，碰到就發動：💣定時炸彈（撞人就傳出去，10 秒後炸飛拿著的人）、📢大聲公（把全場震飛出去）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
   ],
