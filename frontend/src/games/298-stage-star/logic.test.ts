@@ -15,6 +15,8 @@ import {
   CX,
   CY,
   PLAYER_R,
+  SPOT_R,
+  ITEM_R,
   RESPAWN_SEC,
   SPIN_SPEED,
   StageStarLogic,
@@ -126,6 +128,36 @@ describe('298 舞台搶鏡王', () => {
     expect(L.spotX).toBeCloseTo(p.body.x, 5)
     expect(p.score).toBeGreaterThan(0.9)
     expect(L.players[0].score).toBe(0)
+  })
+
+  it('放大角色、聚光燈、四種道具的圈，圈邊接觸即生效', () => {
+    expect(PLAYER_R).toBeGreaterThan(34)
+    expect(SPOT_R).toBeGreaterThan(62)
+    expect(ITEM_R).toBeGreaterThan(30)
+    const L = new StageStarLogic(ids(2), seededRandom(31), undefined, false)
+    park(L)
+    const [a, b] = L.players
+    L.spotX = CX
+    L.spotY = CY
+    a.body.x = CX + SPOT_R + PLAYER_R + 1
+    a.body.y = CY
+    expect(L.step(0.05).some(e => e.type === 'grab')).toBe(false)
+    a.body.x -= 2
+    expect(L.step(0.05)).toContainEqual({ type: 'grab', playerId: a.id })
+    b.body.x = a.body.x + PLAYER_R * 2 - 1
+    b.body.y = CY
+    expect(L.step(0.05)).toContainEqual({ type: 'steal', playerId: b.id, from: a.id })
+    for (const kind of ['bomb', 'megaphone', 'grow', 'shrink'] as const) {
+      const M = new StageStarLogic(ids(2), seededRandom(32))
+      park(M)
+      const p = M.players[0]
+      M.items = [{ id: 99, kind, x: CX, y: CY, bornAt: 0 }]
+      p.body.x = CX + ITEM_R + PLAYER_R + 1
+      p.body.y = CY
+      expect(M.step(0.05).some(e => e.type === 'item-pick')).toBe(false)
+      p.body.x -= 2
+      expect(M.step(0.05)).toContainEqual({ type: 'item-pick', playerId: p.id, kind, itemId: 99 })
+    }
   })
 
   it('不同局的聚光燈起始位置不同（隨機）', () => {
@@ -314,6 +346,7 @@ describe('298 舞台搶鏡王', () => {
         const L = new StageStarLogic(ids(n), seededRandom(n), undefined, true, size)
         expect(L.radius).toBeCloseTo((330 + (n - 2) * 22) * 1.3 * size, 5)
         L.players.forEach((p, i) => {
+          expect(Math.hypot(p.body.x - L.spotX, p.body.y - L.spotY)).toBeGreaterThan(SPOT_R + p.body.r)
           expect(Math.hypot(p.body.x - CX, p.body.y - CY)).toBeLessThan(L.radius - PLAYER_R)
           for (const q of L.players.slice(i + 1)) expect(Math.hypot(p.body.x - q.body.x, p.body.y - q.body.y)).toBeGreaterThan(PLAYER_R * 2)
         })

@@ -8,7 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, StageStarLogic, roundTenth, type StarEvent } from './logic'
+import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, ITEM_R, SPOT_R, StageStarLogic, roundTenth, type StarEvent } from './logic'
 import { ITEM_LOOK, StageStarScene, bombHeight } from './scene3d'
 import { ARIA_STEP_SEC, ariaNoteAt, voicedFreq } from './aria'
 
@@ -213,8 +213,11 @@ class StageStarGame implements MiniGame {
       picks: this.picks,
       sung: this.sung,
       radius: r(L.radius),
+      spotRadius: SPOT_R,
+      itemRadius: ITEM_R,
       players: L.players.map((p) => ({
         x: r(p.body.x),
+        r: r(p.body.r),
         y: r(p.body.y),
         f: Math.round(p.facing * 100) / 100,
         d: p.spinDir,
@@ -502,7 +505,7 @@ export default defineGame({
   gameId: '298-stage-star',
   instructions: [
     '角色會一直原地轉圈，按住手機按鈕就停止轉圈、朝面向的方向直線前進',
-    '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人只要碰撞你就會搶走它，不必撞下舞台',
+    '搶到舞台上的聚光燈後，燈會一直跟著你、每秒加分；其他人的角色腳下圈碰到你的腳下圈就會搶走它，不必撞下舞台',
     '共三幕；最後 30 秒分數最低的人變魔王：體型 2 倍、撞人 2 倍力、被撞只退一半',
     '舞台會出現道具，碰到就發動：💣定時炸彈（撞人就傳出去，10 秒後炸飛拿著的人）、📢大聲公（把全場震飛出去）、紅蘑菇（自己變大）、藍蘑菇（自己變小）',
   ],

@@ -20,7 +20,8 @@ export const TOTAL_SEC = ACT_COUNT * ACT_SEC + (ACT_COUNT - 1) * BREAK_SEC
 /** 最後 30 秒＝第三幕才有魔王 */
 export const BOSS_SEC = 30
 
-export const PLAYER_R = 34
+/** 腳下碰撞圈：比舊版 34px 放大約 35%，不必精準碰到模型本體。 */
+export const PLAYER_R = 46
 /** 自轉速度（弧度／秒）：約 2.4 秒轉一圈 */
 export const SPIN_SPEED = 2.6
 export const ACCEL = 1500
@@ -40,12 +41,14 @@ export const RESPAWN_SEC = 2
 export const SPAWN_GUARD_SEC = 0.8
 /** 被撞後這段時間內掉下舞台，都算撞人者的功勞 */
 export const CREDIT_SEC = 2.5
-export const SPOT_R = 62
+/** 無主聚光燈的地面搶奪半徑。 */
+export const SPOT_R = 90
 
 // ── 道具（碰到就自動發動：手機只有一顆按鈕） ──
 export type ItemKind = 'bomb' | 'megaphone' | 'grow' | 'shrink'
 export const ITEM_KINDS: readonly ItemKind[] = ['bomb', 'megaphone', 'grow', 'shrink']
-export const ITEM_R = 30
+/** 四種地面道具共用拾取半徑。 */
+export const ITEM_R = 44
 /** 每幕開演後第一個道具出現的秒數，之後每隔 ITEM_EVERY 秒補一個 */
 export const ITEM_FIRST_SEC = 4
 export const ITEM_EVERY = 6
@@ -281,7 +284,7 @@ export class StageStarLogic {
   /** 每一幕開場：所有人回到舞台上的出生圈、聚光燈落在隨機位置 */
   private setupAct() {
     const n = this.players.length
-    const ring = this.radius * 0.62
+    const ring = Math.min(this.radius - PLAYER_R - 8, Math.max(this.radius * 0.62, SPOT_R + PLAYER_R + 12))
     const start = this.random() * Math.PI * 2
     this.players.forEach((p, i) => {
       const a = start + (i / n) * Math.PI * 2
@@ -313,16 +316,16 @@ export class StageStarLogic {
 
   private placeSpotRandom(maxR: number) {
     // 避開玩家正腳下，讓大家都得走過去搶
-    let best = { x: CX, y: CY, d: -1 }
+    const clearance = (x: number, y: number) => Math.min(...this.players.filter(p => p.onStage).map(p => Math.hypot(p.body.x - x, p.body.y - y) - p.body.r))
+    let best = { x: CX, y: CY, d: clearance(CX, CY) }
     for (let k = 0; k < 12; k++) {
       const a = this.random() * Math.PI * 2
       const r = Math.sqrt(this.random()) * maxR
       const x = CX + Math.cos(a) * r
       const y = CY + Math.sin(a) * r
-      let d = Infinity
-      for (const p of this.players) if (p.onStage) d = Math.min(d, Math.hypot(p.body.x - x, p.body.y - y))
+      const d = clearance(x, y)
       if (d > best.d) best = { x, y, d }
-      if (d > SPOT_R + PLAYER_R * 2.5) break
+      if (d > SPOT_R + 24) break
     }
     this.spotX = best.x
     this.spotY = best.y
@@ -512,18 +515,20 @@ export class StageStarLogic {
     // 這一幕剩下的時間不夠炸彈倒數完，就不出炸彈
     const kinds = this.phaseLeft() > BOMB_FUSE + 2 ? ITEM_KINDS : ITEM_KINDS.filter((k) => k !== 'bomb')
     const kind = kinds[Math.floor(this.random() * kinds.length) % kinds.length]
-    let best = { x: CX, y: CY, d: -1 }
+    let best = { x: CX, y: CY, d: -Infinity }
     for (let k = 0; k < 14; k++) {
       const a = this.random() * Math.PI * 2
       const r = Math.sqrt(this.random()) * this.radius * 0.72
       const x = CX + Math.cos(a) * r
       const y = CY + Math.sin(a) * r
-      let d = Math.hypot(x - this.spotX, y - this.spotY)
+      let d = Math.min(this.radius - Math.hypot(x - CX, y - CY), Math.hypot(x - this.spotX, y - this.spotY) - SPOT_R)
       for (const p of this.players) if (p.onStage) d = Math.min(d, Math.hypot(p.body.x - x, p.body.y - y) - p.body.r)
-      for (const i of this.items) d = Math.min(d, Math.hypot(i.x - x, i.y - y))
+      for (const i of this.items) d = Math.min(d, Math.hypot(i.x - x, i.y - y) - ITEM_R)
       if (d > best.d) best = { x, y, d }
       if (d > 140) break
     }
+    // 不在玩家腳下或其他道具圈內生成；過於擁擠時等下一次補貨。
+    if (best.d <= ITEM_R) return
     const item: StageItem = { id: ++this.itemSeq, kind, x: best.x, y: best.y, bornAt: this.now }
     this.items.push(item)
     events.push({ type: 'item-spawn', item })
@@ -761,7 +766,7 @@ export class StageStarLogic {
       for (const p of this.players) {
         if (!p.onStage || this.isFlung(p)) continue
         const d = Math.hypot(p.body.x - this.spotX, p.body.y - this.spotY)
-        if (d <= SPOT_R + p.body.r * 0.5 && d < bestD) {
+        if (d <= SPOT_R + p.body.r && d < bestD) {
           best = p
           bestD = d
         }

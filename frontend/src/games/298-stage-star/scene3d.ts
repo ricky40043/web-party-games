@@ -309,7 +309,7 @@ export class StageStarScene {
       side: THREE.DoubleSide,
     })
     const coneH = 16 * Math.max(1, logic.stageSize)
-    const cone = new THREE.CylinderGeometry(0.25, SPOT_R * S * 1.25, coneH, 40, 1, true)
+    const cone = new THREE.CylinderGeometry(0.25, SPOT_R * S, coneH, 40, 1, true)
     cone.translate(0, coneH / 2, 0)
     this.spotCone = new THREE.Mesh(cone, this.spotConeMat)
     scene.add(this.spotCone)
@@ -319,12 +319,12 @@ export class StageStarScene {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
-    this.spotDisc = new THREE.Mesh(new THREE.CircleGeometry(SPOT_R * S * 1.35, 48), this.spotDiscMat)
+    this.spotDisc = new THREE.Mesh(new THREE.CircleGeometry(SPOT_R * S, 48), this.spotDiscMat)
     this.spotDisc.rotation.x = -Math.PI / 2
     this.spotDisc.position.y = 0.02
     scene.add(this.spotDisc)
     this.freeRing = new THREE.Mesh(
-      new THREE.RingGeometry(SPOT_R * S * 1.05, SPOT_R * S * 1.25, 48),
+      new THREE.RingGeometry(SPOT_R * S * 0.86, SPOT_R * S, 48),
       new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.85, depthWrite: false }),
     )
     this.freeRing.rotation.x = -Math.PI / 2
@@ -341,7 +341,7 @@ export class StageStarScene {
       this.chars.set(p.id, ch)
       const color = new THREE.Color(p.hex)
       const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false })
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 40), ringMat)
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), ringMat)
       ring.rotation.x = -Math.PI / 2
       scene.add(ring)
       const aura = new THREE.Mesh(
@@ -519,8 +519,9 @@ export class StageStarScene {
         else v.ch.setAnimation('idle', 1)
         v.ch.root.visible = !guard || Math.floor(now * 12) % 2 === 0
         v.ring.visible = true
-        v.ring.position.set(x, 0.025, z)
-        v.ring.scale.setScalar(v.scale)
+        v.ring.position.set(wx(p.body.x), 0.025, wz(p.body.y))
+        // 直接取邏輯半徑，避免變身動畫插值使顯示圈與判定不一致。
+        v.ring.scale.setScalar(p.body.r * S)
         v.ringMat.opacity = p.holding ? 1 : 0.75
         v.aura.visible = logic.isBig(p.id)
         if (v.aura.visible) {
@@ -571,8 +572,8 @@ export class StageStarScene {
     // 聚光燈：有人持有就跟著他；沒人持有就停在地上閃爍等人搶
     const sx = holder?.onStage ? wx(holder.body.x) : wx(logic.spotX)
     const sz = holder?.onStage ? wz(holder.body.y) : wz(logic.spotY)
-    if (this.spotPos.lengthSq() === 0) this.spotPos.set(sx, 0, sz)
-    this.spotPos.lerp(this.tmp.set(sx, 0, sz), Math.min(1, dt * 14))
+    // 地面光圈直接跟隨邏輯座標，碰到圈邊就能搶燈。
+    this.spotPos.set(sx, 0, sz)
     const sScale = holder ? (logic.isBoss(holder.id) ? 1.7 : 1) : 1
     this.spot.position.set(this.spotPos.x * 0.6, 16, this.spotPos.z * 0.6 + 4)
     this.spot.target.position.copy(this.spotPos)
@@ -585,7 +586,8 @@ export class StageStarScene {
     this.freeRing.visible = free && live
     this.freeRing.position.set(this.spotPos.x, 0.03, this.spotPos.z)
     this.freeRing.rotation.z = now * 2
-    this.freeRing.scale.setScalar(1 + 0.12 * Math.sin(now * 7))
+    this.freeRing.scale.setScalar(1)
+    ;(this.freeRing.material as THREE.MeshBasicMaterial).opacity = 0.77 + 0.12 * Math.sin(now * 7)
     this.spotConeMat.opacity = free ? 0.1 + 0.06 * Math.sin(now * 7) : 0.18
     this.spotDiscMat.opacity = free ? 0.75 : 1
     if (free) targets.push({ id: 'spot', x: this.spotPos.x, y: 0.5, z: this.spotPos.z, radius: 1.5 })
@@ -642,7 +644,7 @@ export class StageStarScene {
         const sprite = new THREE.Sprite(spriteMat)
         sprite.scale.setScalar(1.5)
         const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(look.color), transparent: true, opacity: 0.8, depthWrite: false })
-        const ring = new THREE.Mesh(new THREE.RingGeometry(ITEM_R * S * 0.9, ITEM_R * S * 1.25, 40), ringMat)
+        const ring = new THREE.Mesh(new THREE.RingGeometry(ITEM_R * S * 0.82, ITEM_R * S, 48), ringMat)
         ring.rotation.x = -Math.PI / 2
         ring.position.y = 0.03
         root.add(sprite, ring)
@@ -657,7 +659,8 @@ export class StageStarScene {
       const pop = Math.min(1, age * 4)
       v.sprite.position.y = 1.1 + Math.sin(now * 3 + it.id) * 0.18
       v.sprite.scale.setScalar(1.5 * pop)
-      v.ring.scale.setScalar(1 + 0.12 * Math.sin(now * 5 + it.id))
+      v.ring.scale.setScalar(1)
+      v.ringMat.opacity = 0.74 + 0.12 * Math.sin(now * 5 + it.id)
       const left = ITEM_LIFE - (logic.now - it.bornAt)
       const blink = left < 2.5 && Math.floor(now * 8) % 2 === 0
       v.spriteMat.opacity = blink ? 0.35 : 1
