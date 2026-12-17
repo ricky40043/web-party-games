@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "298-stage-star",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f",
-  "capturedAt": "2026-12-16T09:05:34.857Z",
+  "sourceRevision": "79e163fc5629cfb7a0b820ebfff4073c0504cbfb",
+  "capturedAt": "2026-12-17T06:41:31.822Z",
   "width": 960,
   "height": 540,
-  "bytes": 52653,
-  "sha256": "5520c60279d696d34e2eba51d5ee8b57da19ec1ef32fcf3dfcc78a2f393e2b5e"
+  "bytes": 56250,
+  "sha256": "c283ad95e926bca26f8154a17b0a639b4d7855b57010ff9f829c167b466fa45a"
 }

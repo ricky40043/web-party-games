@@ -5060,9 +5060,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.333333,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "d8a1096dacd89d6c4f26d420b43f3c214d765c8f"
+   "sourceRevision": "79e163fc5629cfb7a0b820ebfff4073c0504cbfb"
   }
  },
  "299-snowcraft": {
