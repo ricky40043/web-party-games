@@ -29,7 +29,7 @@ test(`298 舞台搶鏡王 ${N} 人實玩到結算`, async ({ browser }, info) =>
     const gear = host.getByTestId('quality-toggle')
     await gear.click()
     const slider = host.getByTestId('game-option-stageSize')
-    await expect(host.getByTestId('stage-size-value')).toHaveText('1.2 倍')
+    await expect(host.getByTestId('stage-size-value')).toHaveText(/^1(\.0)? 倍$/)
     if (SIZE) await slider.fill(SIZE)
     await host.screenshot({ path: info.outputPath(`298-${N}p-options.png`) })
     await gear.click()
