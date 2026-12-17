@@ -3,12 +3,12 @@ import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import type { ControllerConfig, ControllerState } from '@/sdk/types'
 import type { InputSender } from '@/sdk/input'
 import Joystick from '@/controllers/Joystick.vue'
-import { range, reload } from './logic'
+import { range } from './logic'
 const props=defineProps<{config:ControllerConfig;state:ControllerState;sender:InputSender|null;disabled?:boolean}>()
 const pad=ref<HTMLElement|null>(null), delta=ref({x:0,y:0}), active=ref(false)
 let pointer=-1, origin={x:0,y:0}
 const locked=computed(()=>!!props.disabled||!!props.state.locked)
-const ready=computed(()=>!locked.value&&Number(props.state.snowCooldown??0)<=0)
+const ready=computed(()=>!locked.value)
 const power=computed(()=>Math.min(1,Math.hypot(delta.value.x,delta.value.y)/80))
 const team=computed(()=>props.state.snowTeam==='blue'?'#38bdf8':'#fb7185')
 function update(e:PointerEvent){const x=e.clientX-origin.x,y=e.clientY-origin.y,n=Math.max(1,Math.hypot(x,y)/80);delta.value={x:x/n,y:y/n}}
@@ -42,7 +42,7 @@ onBeforeUnmount(cancel)
      </svg>
     </div>
     <div class="meter"><i :style="{width:power*100+'%'}"/></div>
-    <small>{{ !ready ? (locked?'暈眩／出局':'冷卻 '+Number(state.snowCooldown??0).toFixed(1)+' 秒') : active ? '距離 '+range(power).toFixed(1)+'・冷卻 '+reload(power).toFixed(1)+' 秒' : '反向拉雪球，放開發射' }}</small>
+    <small>{{ !ready ? '暈眩／出局' : active ? '距離 '+range(power).toFixed(1)+' m・放開發射' : '反向拉雪球，放開無冷卻連發' }}</small>
    </div>
   </div>
  </div>

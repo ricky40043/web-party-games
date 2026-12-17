@@ -19,6 +19,6 @@ test('299 actual 3D stage and slingshot controller',async({page},info)=>{
  await page.mouse.move(box.x+box.width/2-50,box.y+box.height/2,{steps:5})
  await page.screenshot({path:info.outputPath('299-controller-aim.png')})
  await page.mouse.up()
- await expect(sling).toHaveClass(/unready/,{timeout:3000})
+ await expect(sling).not.toHaveClass(/unready/,{timeout:3000})
  await stage.screenshot({path:info.outputPath('299-host-battle.png')})
 })

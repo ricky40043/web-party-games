@@ -5068,8 +5068,18 @@
  "299-snowcraft": {
   "thumbnail": "❄️",
   "is3D": true,
-  "cover": false,
-  "preview": false,
-  "formats": []
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "58b9ad25dbdf496fa985b8749e3945c4cce5a9a8"
+  }
  }
 }

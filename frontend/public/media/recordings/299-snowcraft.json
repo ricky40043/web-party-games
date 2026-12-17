@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "gameId": "299-snowcraft",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "58b9ad25dbdf496fa985b8749e3945c4cce5a9a8",
+  "capturedAt": "2026-12-17T06:37:26.884Z",
+  "quality": "medium",
+  "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 441,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.34906396484375,
+      "rawFrames": 536,
+      "uniqueFrames": 536,
+      "effectiveFps": 43.32312161659203,
+      "duplicateRatio": 0.002702702702702703,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 66.662109375,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.34906396484375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333333,
+    "bytes": 1085625,
+    "sha256": "8b40b4c43d31573ad092991d994b7ec0bbec5e478453c24396df42c1514cb673"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.333,
+    "bytes": 2070670,
+    "sha256": "c5c2582120dbf86e81464d827a771125bbf23991af2cda4a54a4f390cb5801cd"
+  },
+  "notes": [],
+  "failureReason": null
+}

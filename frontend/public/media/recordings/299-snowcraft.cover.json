@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "299-snowcraft",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "58b9ad25dbdf496fa985b8749e3945c4cce5a9a8",
+  "capturedAt": "2026-12-17T06:37:26.884Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 89412,
+  "sha256": "6617c71d36f739516af99e6565007a25803f2d163ba67246c4a3f53bf0b18ceb"
+}
