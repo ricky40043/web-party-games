@@ -4,7 +4,7 @@
  * 規則（擁有者 2026-12-15 定案）：
  * - 圓形舞台；每位玩家的角色一直原地自轉，手機只能「按住前進」：按住時停止自轉、朝當下面向的方向直線走。
  * - 聚光燈一開始落在舞台上的隨機位置；第一個走進去的人搶到後，聚光燈就一直跟在他身上，
- *   持有期間每秒累積 1 分（以 0.1 秒計）。其他人只要碰撞持燈者就立即接手聚光燈，不必撞下舞台。
+ *   持有期間每秒累積 1 分（以 0.1 秒計）。其他人要把他撞下舞台，撞下去的人才接手聚光燈；只碰到不會換人。
  * - 被撞出舞台要等復活時間，再從舞台邊緣回場。
  * - 三幕各 30 秒、中間休息；最後 30 秒（第三幕）分數最低者變魔王：體型 2 倍、
  *   撞人擊飛力 2 倍、被撞擊飛減半。直到另一位玩家的分數比現任魔王更低才換人。
@@ -43,8 +43,6 @@ export const SPAWN_GUARD_SEC = 0.8
 export const CREDIT_SEC = 2.5
 /** 無主聚光燈的地面搶奪半徑：62 → 110；很小的舞台會等比縮小（見 spotR） */
 export const SPOT_R = 110
-/** 同一對玩家兩次搶燈的最短間隔，避免撞開瞬間來回跳 */
-export const STEAL_COOLDOWN = 0.4
 
 // ── 道具（碰到就自動發動：手機只有一顆按鈕） ──
 export type ItemKind = 'bomb' | 'megaphone' | 'grow' | 'shrink'
@@ -85,8 +83,8 @@ export interface StageItem {
 
 /** 擁有者 2026-12-16 試玩後要求舞台放大 1.3 倍 */
 export const STAGE_SCALE = 1.3
-/** 房主可調的舞台大小倍率（0.5～2，1＝2026-12-16 上線時的大小），預設 1.2 */
-export const STAGE_SIZE = 1.2
+/** 房主可調的舞台大小倍率（0.5～2，1＝2026-12-16 上線時的大小），預設 1（2026-12-18 由 1.2 調回） */
+export const STAGE_SIZE = 1
 
 export function stageRadius(n: number, size = STAGE_SIZE) {
   return (330 + Math.max(0, Math.min(8, n) - 2) * 22) * STAGE_SCALE * size
@@ -170,9 +168,6 @@ export class StageStarLogic {
   private byId = new Map<string, StarPlayer>()
   /** 同一對玩家的碰撞冷卻（避免貼在一起時每格都觸發） */
   private pairHitAt = new Map<string, number>()
-  /** 剛交換過聚光燈、還沒分開的玩家對 */
-  private spotLocked = new Set<string>()
-  private spotStealAt = new Map<string, number>()
   /** 舞台上的道具 */
   items: StageItem[] = []
   private nextItemAt = ITEM_FIRST_SEC
@@ -312,8 +307,6 @@ export class StageStarLogic {
       p.body.r = PLAYER_R * this.scale(p.id)
     })
     this.holder = null
-    this.spotLocked.clear()
-    this.spotStealAt.clear()
     this.items = []
     this.nextItemAt = this.now + ITEM_FIRST_SEC
     this.placeSpotRandom(this.radius * 0.45)
@@ -621,8 +614,6 @@ export class StageStarLogic {
    */
   private resolveCollisions(events: StarEvent[]) {
     const live = this.players.filter((p) => p.onStage && p.guardLeft <= 0 && !this.isFlung(p))
-    const locked = new Set<string>()
-    let stolen = false
     for (let i = 0; i < live.length; i++) {
       for (let j = i + 1; j < live.length; j++) {
         const a = live[i]
@@ -632,18 +623,6 @@ export class StageStarLogic {
         const dist = Math.hypot(dx, dy)
         const minDist = a.body.r + b.body.r
         const key = a.index < b.index ? `${a.id}|${b.id}` : `${b.id}|${a.id}`
-        // 這一對剛交換過、還貼著（含 2px 遲滯）：分開後再碰才算下一次，避免貼住時每格互換
-        if (dist <= minDist + 2 && this.spotLocked.has(key)) locked.add(key)
-        if (dist > minDist) continue
-        const from = this.holder === a.id ? a : this.holder === b.id ? b : null
-        if (from && !stolen && !this.spotLocked.has(key) && this.now - (this.spotStealAt.get(key) ?? -99) >= STEAL_COOLDOWN) {
-          const to = from === a ? b : a
-          stolen = true
-          this.holder = to.id
-          this.spotStealAt.set(key, this.now)
-          locked.add(key)
-          events.push({ type: 'steal', playerId: to.id, from: from.id })
-        }
         if (dist >= minDist) continue
         const nx = dist > 1e-6 ? dx / dist : 1
         const ny = dist > 1e-6 ? dy / dist : 0
@@ -696,7 +675,6 @@ export class StageStarLogic {
         })
       }
     }
-    this.spotLocked = locked
   }
 
   /** 撞到別人就把炸彈傳過去，倒數接著算；兩人都有炸彈時各拿各的 */
