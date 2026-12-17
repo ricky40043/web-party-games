@@ -1,5 +1,5 @@
 export type Team = 'red' | 'blue'
-export const HALF_X=15, HALF_Y=9, STUN=1.2
+export const HALF_X=15, HALF_Y=9, STUN=1.2, SPAWN_GUARD=2
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v))
 export const range=(p:number)=>3+15*p
 export const reload=(p:number)=>.42+1.48*p
@@ -49,6 +49,8 @@ export class SnowLogic {
   }
  }
  fighter(id:string){return this.fighters.find(f=>f.id===id)}
+ get spawnGuardLeft(){return Math.max(0,SPAWN_GUARD-this.now)}
+ isInvulnerable(f:Fighter){return this.spawnGuardLeft>1e-7||this.now<f.stunUntil}
  counts(){return {red:this.fighters.filter(f=>f.team==='red'&&f.hp>0).length,blue:this.fighters.filter(f=>f.team==='blue'&&f.hp>0).length}}
  winner():Team|null{const c=this.counts();return c.red===c.blue?null:c.red>c.blue?'red':'blue'}
  clear(id:string){const f=this.fighter(id);if(f){f.vx=0;f.vy=0;f.lastAxis=-99}}
@@ -88,7 +90,7 @@ export class SnowLogic {
   }
   if(this.now>=f.thinkAt){
    f.thinkAt=this.now+.35+this.random()*.75
-   if(d<17&&this.now>=e.stunUntil&&this.now>=f.readyAt&&clearPath(f.x,f.y,e.x,e.y,BALL_R)){
+   if(d<17&&!this.isInvulnerable(e)&&this.now>=f.readyAt&&clearPath(f.x,f.y,e.x,e.y,BALL_R)){
     const a=Math.atan2(dy,dx)+(this.random()-.5)*.38,p=clamp((d-2.8)/15+.07,.12,1)
     this.throw(f.id,Math.cos(a),Math.sin(a),p)
    }
@@ -124,7 +126,7 @@ export class SnowLogic {
       if(Math.hypot(f.x-(ox+s.dx*travel*t),f.y-(oy+s.dy*travel*t))<.62&&t<first){victim=f;first=t}
      }
      if(victim){
-      if(this.now>=victim.stunUntil){
+      if(!this.isInvulnerable(victim)){
        victim.hp--;victim.stunUntil=this.now+STUN;this.clear(victim.id)
        const owner=this.fighter(s.owner);if(owner)owner.hits++
        hits.push({id:victim.id,x:victim.x,y:victim.y,out:victim.hp===0})

@@ -70,7 +70,7 @@ class SnowGame implements MiniGame{
  start(){this.started=true;this.sync();this.ctx.audio.go()}
  private sync(){
   for(const p of this.ctx.players){const f=this.logic.fighter(p.id)!;const stunned=this.logic.now<f.stunUntil,cool=Math.max(0,f.readyAt-this.logic.now),c=this.logic.counts()
-   this.ctx.sendToPlayers({snowTeam:f.team,snowCooldown:Math.ceil(cool*10)/10,locked:!f.hp||stunned||this.logic.finished,prompt:LABELS[f.team]+'｜'+(!f.hp?'已淘汰':stunned?'暈眩・無敵':this.logic.finished?'比賽結束':'移動／拉雪球'),score:'生命 '+f.hp+'/3　紅 '+c.red+' : '+c.blue+' 藍'},[p.id])
+   this.ctx.sendToPlayers({snowTeam:f.team,snowCooldown:Math.ceil(cool*10)/10,locked:!f.hp||stunned||this.logic.finished,prompt:LABELS[f.team]+'｜'+(!f.hp?'已淘汰':stunned?'暈眩・無敵':this.logic.finished?'比賽結束':this.logic.spawnGuardLeft>1e-7?'開局無敵 '+Math.ceil(this.logic.spawnGuardLeft)+' 秒｜可移動':'移動／拉雪球'),score:'生命 '+f.hp+'/3　紅 '+c.red+' : '+c.blue+' 藍'},[p.id])
   }
  }
  onPlayerInput(i:PlayerInput){
@@ -107,14 +107,17 @@ class SnowGame implements MiniGame{
   }
   for(const f of this.logic.fighters){
    const c=this.chars.get(f.id)!,ring=this.rings.get(f.id)!,stun=f.stunUntil>this.logic.now
-   c.root.position.set(f.x,0,f.y);c.root.visible=f.hp>0;c.setFacing(f.face);c.setAnimation(stun?'hit':this.logic.now-f.thrownAt<.3?'attack':Math.hypot(f.vx,f.vy)>.1?'run':'idle');c.update(dt)
+   const guarded=this.started&&this.logic.spawnGuardLeft>1e-7
+   const flash=!guarded||Math.floor(this.logic.now*8)%2===0
+   c.root.position.set(f.x,0,f.y);c.root.visible=f.hp>0&&flash;c.setFacing(f.face);c.setAnimation(stun?'hit':this.logic.now-f.thrownAt<.3?'attack':Math.hypot(f.vx,f.vy)>.1?'run':'idle');c.update(dt)
    ring.position.set(f.x,.02,f.y);ring.visible=f.hp>0
    if(!f.hp)continue
    const point=position(f.x,f.y,2.65)
-   if(!webgl){const foot=position(f.x,f.y);draw.roundRect(g,foot.x-24,foot.y-30,48,60,22,COLORS[f.team]);draw.text(g,f.bot?'🐧':this.ctx.player(f.id)?.emoji??'❄️',foot.x,foot.y,37)}
+   if(!webgl&&flash){const foot=position(f.x,f.y);draw.roundRect(g,foot.x-24,foot.y-30,48,60,22,COLORS[f.team]);draw.text(g,f.bot?'🐧':this.ctx.player(f.id)?.emoji??'❄️',foot.x,foot.y,37)}
    draw.roundRect(g,point.x-27,point.y-8,54,10,5,'#172a3e')
    for(let n=0;n<f.hp;n++)draw.roundRect(g,point.x-25+n*17,point.y-6,15,6,3,COLORS[f.team])
-   if(stun)draw.text(g,'✦ 暈眩',point.x,point.y-23,19,'#eab308')
+   if(guarded)draw.text(g,'無敵',point.x,point.y-23,19,'#fde047')
+   else if(stun)draw.text(g,'✦ 暈眩',point.x,point.y-23,19,'#eab308')
    else if(!f.bot)draw.text(g,this.ctx.player(f.id)?.name.slice(0,9)??'',point.x,point.y-22,20,'#172a3e')
   }
   const active=new Set(this.logic.shots.map(s=>s.id))
@@ -128,10 +131,12 @@ class SnowGame implements MiniGame{
   draw.roundRect(g,40,25,450,84,20,'#9f1239');draw.text(g,'紅隊　'+c.red+' / '+this.logic.size,265,66,38)
   draw.roundRect(g,1430,25,450,84,20,'#075985');draw.text(g,'藍隊　'+c.blue+' / '+this.logic.size,1655,66,38)
   draw.timerBar(g,this.ctx.duration-this.logic.now,this.ctx.duration)
+  if(this.started&&this.logic.spawnGuardLeft>1e-7){draw.roundRect(g,710,114,500,58,18,'#164e63');draw.text(g,'開局無敵 '+Math.ceil(this.logic.spawnGuardLeft)+' 秒',960,143,32,'#fef08a')}
   if(this.logic.finished){draw.roundRect(g,560,450,800,150,25,'#14253e');draw.text(g,this.logic.winner()===null?'平手！':LABELS[this.logic.winner()!]+'獲勝！',960,525,64)}
   this.engine.canvas.dataset.snowCounts=JSON.stringify(c)
   this.engine.canvas.dataset.snowHumanThrows=String(this.humanThrows)
   this.engine.canvas.dataset.snowCoverCount=String(COVERS.length)
+  this.engine.canvas.dataset.snowSpawnGuard=String(this.started?Math.ceil(this.logic.spawnGuardLeft*10)/10:0)
   this.engine.canvas.dataset.snowBlockedShots=String(this.logic.blockedShots)
  }
  pause(){for(const p of this.ctx.players)this.logic.clear(p.id)}
@@ -141,4 +146,4 @@ class SnowGame implements MiniGame{
  getResult(){return this.finishAt!==null&&this.ctx.gameTime()-this.finishAt>=1.5?this.result:null}
  destroy(){this.destroyed=true;this.assets?.dispose();this.particles?.dispose();this.ballGeo.dispose();this.ballMat.dispose();this.engine?.dispose()}
 }
-export default defineGame({gameId:'299-snowcraft',thumbnail:'❄️',instructions:['真人隨機均衡分成紅藍隊，電腦補到每隊5或10人。','左手搖桿移動；右手反方向拉雪球再放開，拉越遠射越遠、冷卻越長。','利用場上六塊岩石躲避雪球，岩石會阻擋移動與投擲，請繞行。','命中暈眩1.2秒且期間免傷，累計3次淘汰。時間到以存活總數（含電腦）決勝，全滅提前結束，同數平手。'],controller:{type:'joystick',snowSling:true},scoring:{unit:'隊伍生存分'},create:ctx=>new SnowGame(ctx)})
+export default defineGame({gameId:'299-snowcraft',thumbnail:'❄️',instructions:['真人隨機均衡分成紅藍隊，電腦補到每隊5或10人。','正式開局後前2秒全員閃爍無敵，可移動及操作雪球，不會受傷或暈眩。','左手搖桿移動；右手反方向拉雪球再放開，拉越遠射越遠、冷卻越長。','利用場上六塊岩石躲避雪球，岩石會阻擋移動與投擲，請繞行。','命中暈眩1.2秒且期間免傷，累計3次淘汰。時間到以存活總數（含電腦）決勝，全滅提前結束，同數平手。'],controller:{type:'joystick',snowSling:true},scoring:{unit:'隊伍生存分'},create:ctx=>new SnowGame(ctx)})
