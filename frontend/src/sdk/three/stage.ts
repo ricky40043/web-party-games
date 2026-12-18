@@ -11,6 +11,8 @@ export interface RankItem {
   stat: string
 }
 
+const _camPos = new THREE.Vector3()
+const _chPos = new THREE.Vector3()
 const DECOR_COLORS = [0xff4d6d, 0xffd23f, 0x38bdf8, 0x4ade80, 0xc084fc, 0xff8c1a]
 
 function toonMat(color: number, roughness = 0.6, metalness = 0.06) {
@@ -90,6 +92,8 @@ export class PodiumRig {
   private crownRing: THREE.Group | null = null
   /** 剛上頒獎台的第一格要直接切鏡頭：從場地慢慢移過來會穿過場景模型 */
   private needCut = true
+  /** 台上的角色與各自要看的方向（null＝看鏡頭；笑 0 分玩家的人看那個人） */
+  private placed: { ch: PartyCharacter; look: THREE.Vector3 | null }[] = []
 
   constructor(origin = new THREE.Vector3(0, 0, 80)) {
     this.origin = origin.clone()
@@ -230,12 +234,14 @@ export class PodiumRig {
   placeCharacters(ranks: RankItem[], chars: Map<string, PartyCharacter>, particles?: ParticleSystem) {
     this.group.visible = true
     this.needCut = true
+    this.placed = []
     this.fireworkAcc = 0
     ranks.forEach((entry, idx) => {
       const ch = chars.get(entry.id)
       if (!ch) return
-      // 面向 +Z（頒獎台相機在 +Z 方向）
+      // 面向 +Z（頒獎台相機在 +Z 方向）；之後每一格由 faceAudience() 鎖成正對鏡頭
       ch.setFacing(0)
+      this.placed.push({ ch, look: null })
       if (idx < 3) {
         ch.root.position.copy(this.spots[idx])
         ch.setLabelVisible(true)
@@ -279,7 +285,32 @@ export class PodiumRig {
       if (!best) continue
       ch.setFacing(Math.atan2(best.x - p.x, best.z - p.z))
       ch.setAnimation('laugh', 1)
+      const slot = this.placed.find((s) => s.ch === ch)
+      if (slot) slot.look = best
     }
+  }
+
+  /**
+   * 每一格把台上的人轉成正對鏡頭（觀眾）：有些遊戲頒獎時還會繼續設定角色面向或轉動 root，
+   * 原本只在上台那一刻轉一次，角色會被轉成側身或背對。
+   */
+  private faceAudience(camera: THREE.Camera) {
+    camera.getWorldPosition(_camPos)
+    for (const s of this.placed) {
+      const ch = s.ch as PartyCharacter & { facePodium?: (yaw: number | null) => void }
+      if (!ch.facePodium) continue
+      ch.root.rotation.x = 0
+      ch.root.rotation.z = 0
+      ch.root.getWorldPosition(_chPos)
+      const to = s.look ?? _camPos
+      ch.facePodium(Math.atan2(to.x - _chPos.x, to.z - _chPos.z))
+    }
+  }
+
+  /** 離開頒獎台（例如同一批角色要回到遊戲場上）時解除面向鎖定 */
+  releaseCharacters() {
+    for (const s of this.placed) (s.ch as PartyCharacter & { facePodium?: (yaw: number | null) => void }).facePodium?.(null)
+    this.placed = []
   }
 
   updateCamera(camera: THREE.PerspectiveCamera, dt: number, elapsed: number, particles?: ParticleSystem) {
@@ -298,6 +329,7 @@ export class PodiumRig {
       camera.position.lerp(targetPos, Math.min(1, dt * 6))
     }
     camera.lookAt(look)
+    this.faceAudience(camera)
 
     // 聚光燈左右掃射 + 冠軍光環旋轉漂浮
     this.beams.forEach((beam, i) => {
