@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { CHARACTERS, characterGroup, isSelectableCharacter, randomSelectableCharacter, type RandomGender } from '@/players'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import CharacterPicker from '@/components/CharacterPicker.vue'
 import { useSocketStore } from '@/stores/socket'
+import { useUIStore } from '@/stores/ui'
 import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
 import { checkRoom } from '@/utils/roomCheck'
@@ -14,6 +16,8 @@ const CharacterScene = defineAsyncComponent(() => import('@/components/Character
 
 const props = defineProps<{ roomId?: string }>()
 const socket = useSocketStore()
+const router = useRouter()
+const ui = useUIStore()
 const touchDevice = isTouchDevice()
 const code = ref(sanitizeRoomCode(props.roomId ?? ''))
 const name = ref('')
@@ -58,6 +62,8 @@ const roomVerified = ref(false)
 let roomCheckCtrl: AbortController | null = null
 let roomCheckSeq = 0
 const badLink = Boolean(props.roomId) && !isValidRoomCode(code.value)
+// 從連結、QR code 或舊的控制器網址「再加入」時帶進來的房號：房間存在就照常加入，不存在就直接回首頁。
+const linkCode = isValidRoomCode(code.value) ? code.value : ''
 const canJoin = computed(() => isValidRoomCode(code.value) && socket.isConnected && !joining.value)
 
 async function verifyRoomCode(roomCode: string) {
@@ -70,6 +76,11 @@ async function verifyRoomCode(roomCode: string) {
   const seq = ++roomCheckSeq
   const res = await checkRoom(roomCode, ctrl.signal)
   if (seq !== roomCheckSeq || ctrl.signal.aborted) return
+  if (res.status === 'not_found' && linkCode && roomCode === linkCode) {
+    ui.showWarning(`房間 ${roomCode} 已經不存在，已回到首頁`)
+    void router.replace('/')
+    return
+  }
   if (res.status === 'not_found' || res.status === 'full') {
     roomMissingText.value = res.message
     errorText.value = res.message

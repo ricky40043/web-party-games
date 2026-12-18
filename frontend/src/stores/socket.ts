@@ -334,17 +334,23 @@ export const useSocketStore = defineStore('socket', () => {
       return
     }
     if (!data.exists) {
+      // 房間不存在（例如伺服器重啟或部署清掉了房間）：不再停在對話框，直接回首頁。
       clearSession()
       room.reset()
-      if (/^\/(host|play)\//.test(router.currentRoute.value.path)) {
-        openBlockingDialog('房間已經不存在', '伺服器重新啟動（例如剛部署新版）會清掉所有房間，請重新開一間。')
+      if (/^\/(host|play|join)\//.test(router.currentRoute.value.path)) {
+        ui.showWarning('房間已經不存在，已回到首頁')
+        navigate('/')
       }
       return
     }
     if (session.role === 'player' && (!data.playerExists || data.kicked)) {
       clearSession()
       room.reset()
-      if (/^\/play\//.test(router.currentRoute.value.path)) openBlockingDialog('已離開房間', '你已經不在這個房間裡了，請重新加入。')
+      if (/^\/play\//.test(router.currentRoute.value.path)) {
+        if (data.kicked) openBlockingDialog('已離開房間', '你已經不在這個房間裡了，請重新加入。')
+        // 房間還在、只是自己的身分沒了：走正常加入流程。
+        else router.replace(`/join/${session.roomId}`).catch(() => {})
+      }
       return
     }
     send('REJOIN_ROOM', {

@@ -169,7 +169,10 @@ test('cancel, missing video, reduced motion and rejected join', async ({page})=>
   await page.setViewportSize({width:390,height:844})
   const sent:string[]=[]; const received:string[]=[]
   page.on('websocket',ws=>{ws.on('framesent',f=>sent.push(String(f.payload)));ws.on('framereceived',f=>received.push(String(f.payload)))})
-  await page.goto('/join/0000')
+  // 手動輸入不存在的房號：留在加入頁顯示錯誤（從連結帶入不存在的房號則會回首頁，見下一個測試）
+  await page.goto('/join')
+  await page.getByTestId('join-code').fill('0000')
+  await expect(page.getByTestId('join-room-missing')).toBeVisible()
   await page.getByTestId('join-name').fill('Portal QA')
   const initial=await page.getByTestId('join-hero').getAttribute('data-character')
   const id=await select(page, 'join-character', initial ?? '')
@@ -190,6 +193,26 @@ test('cancel, missing video, reduced motion and rejected join', async ({page})=>
   await select(page)
   await page.getByTestId('confirm-character').click()
   await expect(page.getByTestId('portal-in')).toHaveCount(0)
+})
+
+test('rejoin link: missing room goes home, existing room stays on join', async ({browser})=>{
+  const hc=await browser.newContext(), pc=await browser.newContext({viewport:{width:390,height:844}})
+  const host=await hc.newPage(), phone=await pc.newPage()
+  try {
+    await phone.goto('/join/0000')
+    await expect(phone).toHaveURL(/\/$/)
+    await expect(phone.getByTestId('home-panel')).toBeVisible()
+    await phone.goto('/play/0000')
+    await expect(phone).toHaveURL(/\/$/)
+    await host.goto('/');await host.getByTestId('create-room').click()
+    const room=(await host.getByTestId('room-id').innerText()).trim()
+    await phone.goto(`/join/${room}`)
+    await expect(phone.getByTestId('join-room-ok')).toBeVisible()
+    await expect(phone).toHaveURL(new RegExp(`/join/${room}$`))
+    await phone.goto(`/play/${room}`)
+    await expect(phone).toHaveURL(new RegExp(`/join/${room}$`))
+    await expect(phone.getByTestId('join-room-ok')).toBeVisible()
+  } finally { await pc.close(); await hc.close() }
 })
 
 test('real touch queues one JOIN during absorption',async ({browser})=>{
@@ -231,7 +254,8 @@ test('slow video keeps the picker visible until a decoded frame, no CSS flash', 
   const gate = new Promise<void>(resolve => { release = resolve })
   await page.route('**/portal/portal-in-bg.mp4', async route => { await gate; await route.continue() })
   try {
-    await page.goto('/join/0000')
+    await page.goto('/join')
+    await page.getByTestId('join-code').fill('0000')
     await page.getByTestId('join-character-search').fill('pikachu')
     await select(page)
     await page.getByTestId('confirm-character').click()
