@@ -472,7 +472,28 @@ export class PartyCharacter {
 
   setFacing(rad: number) {
     this.facing = rad
-    this.bodyPivot.rotation.y = rad
+    if (this.podiumYaw === null) this.bodyPivot.rotation.y = rad
+  }
+  /**
+   * 頒獎台期間鎖住面向（世界座標的 yaw，+Z＝0）：遊戲之後再呼叫 setFacing、或把 root 轉掉，
+   * 角色仍然正對觀眾。傳 null 解除。
+   */
+  facePodium(worldYaw: number | null) {
+    this.podiumYaw = worldYaw
+    if (worldYaw === null) this.bodyPivot.rotation.y = this.facing
+    else this.applyPodiumYaw()
+  }
+  private podiumYaw: number | null = null
+  private applyPodiumYaw() {
+    if (this.podiumYaw === null) return
+    const parent = this.bodyPivot.parent
+    let base = 0
+    if (parent) {
+      parent.getWorldQuaternion(_podiumQ)
+      _podiumF.set(0, 0, 1).applyQuaternion(_podiumQ)
+      base = Math.atan2(_podiumF.x, _podiumF.z)
+    }
+    this.bodyPivot.rotation.y = this.podiumYaw - base
   }
   private facing = 0
   private cheerTurn = 0
@@ -515,7 +536,8 @@ export class PartyCharacter {
       if (v < 25) this.groundSpeed += (v - this.groundSpeed) * Math.min(1, dt * 8)
     }
     this.lastWorld.copy(_wp)
-    this.faceAudienceWhileCheering(dt)
+    if (this.podiumYaw === null) this.faceAudienceWhileCheering(dt)
+    else this.applyPodiumYaw()
 
     const driven = !!this.model && !!this.motion?.update(this.action, this.animSpeed, dt, this.groundSpeed)
     if (this.motion && this.root.userData.partyCharacterAudit?.motion?.clip !== this.motion.state.clip) this.auditModel()
@@ -742,6 +764,8 @@ export class PartyCharacter {
 }
 
 const _wp = new THREE.Vector3()
+const _podiumQ = new THREE.Quaternion()
+const _podiumF = new THREE.Vector3()
 const CHEER_ACTIONS = new Set<string>(['victory', 'cheer', 'superhero'])
 
 function createNameplate(name: string, hex: string, laneNum: number): THREE.Sprite {
