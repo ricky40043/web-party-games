@@ -10,7 +10,7 @@ import {
 } from '@/sdk'
 import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, ITEM_R, StageStarLogic, roundTenth, type StarEvent } from './logic'
 import { ITEM_LOOK, StageStarScene, bombHeight } from './scene3d'
-import { ARIA_STEP_SEC, ariaNoteAt, voicedFreq } from './aria'
+import { ARIA_STEP_SEC, ariaNoteAt, transposeTo, voicedFreq } from './aria'
 
 const PODIUM_SEC = 5.5
 const END_HOLD_SEC = 1.2
@@ -85,7 +85,7 @@ class StageStarGame implements MiniGame {
   start() {
     this.started = true
     this.ctx.audio.go()
-    this.ctx.audio.startBgm(116)
+    this.ctx.audio.startBgm(116, { needKey: true })
     this.showBanner('第 1 幕 開演！', '搶到聚光燈，別被撞下舞台', '#ffe066', 2.2)
     this.syncPhones(true)
   }
@@ -154,11 +154,13 @@ class StageStarGame implements MiniGame {
   }
 
   /**
-   * 拿著聚光燈就一直唱：依 BGM 的八分音符格點唱原創詠嘆調，頭上飄音符。
-   * BGM 在 start() 從 0 開始、整局不停，now 也從 0 開始，所以用 now 換算音符格點。
+   * 拿著聚光燈就一直唱：依背景歌曲的八分音符格點唱原創詠嘆調、移到歌曲的調，頭上飄音符。
+   * 拿不到歌曲拍點時（合成曲還沒開始），用 now 換算原本 116 BPM 的格點。
    */
   private sing(now: number) {
-    const step = Math.floor(now / ARIA_STEP_SEC)
+    const beat = this.ctx.audio.bgmBeat?.() ?? null
+    const stepSec = beat ? 30 / beat.bpm : ARIA_STEP_SEC
+    const step = beat ? Math.floor(beat.beat * 2) : Math.floor(now / ARIA_STEP_SEC)
     if (step === this.ariaStep) return
     this.ariaStep = step
     const L = this.logic
@@ -172,7 +174,7 @@ class StageStarGame implements MiniGame {
     const small = L.isShrunk(h.id)
     const scale = this.ctx.timeScale ?? 1
     this.sung++
-    this.ctx.audio.sing?.(voicedFreq(note.freq, big, small), note.len * ARIA_STEP_SEC * scale * 0.95, big ? 0.1 : 0.08, note.vowel)
+    this.ctx.audio.sing?.(voicedFreq(transposeTo(note.freq, beat?.major ?? 0), big, small), note.len * stepSec * scale * 0.95, big ? 0.1 : 0.08, note.vowel)
     this.floats.push({
       lx: h.body.x,
       ly: h.body.y,

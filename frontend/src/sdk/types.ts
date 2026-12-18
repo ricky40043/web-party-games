@@ -148,7 +148,13 @@ export interface GameAudio {
   score(): void
   finish(): void
   victory(): void
-  startBgm(bpm?: number): void
+  /**
+   * 背景音樂：每局隨機一首站上的真實歌曲循環播放（載不到才用合成曲）。
+   * needKey：只挑調性清楚的歌（遊戲要跟著音樂唱歌時用）。
+   */
+  startBgm(bpm?: number, opts?: { needKey?: boolean }): void
+  /** 背景音樂目前播到第幾拍（從歌曲第一拍算、含小數）、速度與關係大調主音（0＝C）；沒在播時回傳 null */
+  bgmBeat?(): { bpm: number; beat: number; major: number } | null
   stopBgm(): void
   pauseBgm(): void
   resumeBgm(): void
