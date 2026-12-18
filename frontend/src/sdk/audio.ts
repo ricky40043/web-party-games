@@ -1,5 +1,6 @@
 import type { GameAudio } from './types'
 import type { RhythmTone } from './rhythm-clock'
+import { bgmLoop, pickBgmTrack, type BgmTrack } from './bgm-tracks'
 
 const STORAGE_VOL = 'wpg_volume'
 const STORAGE_MUTE = 'wpg_muted'
@@ -87,7 +88,26 @@ const BGM_BASS = [
   174.61, 0, 196.0, 0, 130.81, 146.83, 196.0, 0,
 ]
 
-/** Web Audio 合成音效與原創 BGM：無外部版權素材。close() 徹底釋放 AudioContext 與排程 */
+/** 背景音樂檔案位元組（全站共用快取；每個 AudioContext 各自解碼） */
+const bgmBytes = new Map<string, Promise<ArrayBuffer>>()
+function fetchBgm(file: string): Promise<ArrayBuffer> {
+  let p = bgmBytes.get(file)
+  if (!p) {
+    const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
+    p = fetch(`${base}media/music/${file}`).then((r) => {
+      if (!r.ok) throw new Error(`bgm ${file} ${r.status}`)
+      return r.arrayBuffer()
+    })
+    p.catch(() => bgmBytes.delete(file))
+    bgmBytes.set(file, p)
+  }
+  return p
+}
+/** 歌曲沒在這段時間內載好就改放合成曲，避免開場一片安靜 */
+const BGM_WAIT_MS = 2500
+const BGM_VOLUME = 0.42
+
+/** Web Audio 合成音效；背景音樂用站上的真實歌曲（載不到時用原創合成曲）。close() 徹底釋放 AudioContext 與排程 */
 export class SynthAudio implements GameAudio {
   private ac: AudioContext | null = null
   private master: GainNode | null = null
@@ -97,6 +117,17 @@ export class SynthAudio implements GameAudio {
   private bgmRunning = false
   private bgmPaused = false
   private unsub: () => void
+  /** 這一局的背景歌曲與播放狀態 */
+  private song: BgmTrack | null = null
+  private songBuffer: AudioBuffer | null = null
+  private songSource: AudioBufferSourceNode | null = null
+  private songGain: GainNode | null = null
+  /** 播放起點：AudioContext 時間與當時的歌曲秒數 */
+  private songT0 = 0
+  private songPos0 = 0
+  private songPausedAt: number | null = null
+  private synthFallback = false
+  private songWaitTimer: number | null = null
   private timers = new Set<number>()
   private rhythmTones: RhythmTone[] = []
   private rhythmIndex = 0
@@ -326,10 +357,114 @@ export class SynthAudio implements GameAudio {
     })
   }
 
-  startBgm(bpm = 148) {
+  startBgm(bpm = 148, opts: { needKey?: boolean } = {}) {
     this.bgmBpm = bpm
     this.bgmRunning = true
     this.bgmPaused = false
+    if (this.bgmTimer !== null || this.songSource || this.songWaitTimer !== null) return
+    this.synthFallback = false
+    this.song = pickBgmTrack(Math.random, opts.needKey)
+    const song = this.song
+    const pair = this.ctx()
+    if (!pair || typeof fetch !== 'function') {
+      this.startSynthBgm()
+      return
+    }
+    // 等歌曲載好；等太久就先放合成曲，歌曲晚到也不再切換
+    this.songWaitTimer = window.setTimeout(() => {
+      this.songWaitTimer = null
+      if (this.bgmRunning && !this.songSource) this.startSynthBgm()
+    }, BGM_WAIT_MS)
+    fetchBgm(song.file)
+      .then((bytes) => pair.ac.decodeAudioData(bytes.slice(0)))
+      .then((buf) => {
+        if (this.song !== song || this.ac !== pair.ac) return
+        this.songBuffer = buf
+        if (!this.bgmRunning || this.synthFallback) return
+        if (this.songWaitTimer !== null) {
+          window.clearTimeout(this.songWaitTimer)
+          this.songWaitTimer = null
+        }
+        this.playSong(this.bgmPaused ? null : song.offset)
+        if (this.bgmPaused) this.songPausedAt = song.offset
+      })
+      .catch(() => {
+        if (this.song !== song) return
+        if (this.songWaitTimer !== null) {
+          window.clearTimeout(this.songWaitTimer)
+          this.songWaitTimer = null
+        }
+        if (this.bgmRunning && !this.songSource) this.startSynthBgm()
+      })
+  }
+
+  /** 從歌曲第 pos 秒開始循環播放（null＝只準備不播） */
+  private playSong(pos: number | null) {
+    const pair = this.ctx()
+    if (!pair || !this.song || !this.songBuffer || pos === null) return
+    const { ac, master } = pair
+    if (ac.state === 'suspended') void ac.resume().catch(() => {})
+    const loop = bgmLoop(this.song)
+    const src = ac.createBufferSource()
+    src.buffer = this.songBuffer
+    src.loop = true
+    src.loopStart = loop.start
+    src.loopEnd = Math.min(loop.end, this.songBuffer.duration)
+    src.playbackRate.value = 1 / this.timeScale
+    const gain = ac.createGain()
+    gain.gain.setValueAtTime(0.0001, ac.currentTime)
+    gain.gain.exponentialRampToValueAtTime(BGM_VOLUME, ac.currentTime + 0.25)
+    src.connect(gain).connect(master)
+    src.start(ac.currentTime, pos)
+    this.songSource = src
+    this.songGain = gain
+    this.songT0 = ac.currentTime
+    this.songPos0 = pos
+  }
+
+  /** 歌曲目前播到的秒數（已換算循環） */
+  private songPosition(): number | null {
+    if (!this.song || !this.ac) return null
+    if (this.songPausedAt !== null) return this.songPausedAt
+    if (!this.songSource) return null
+    const loop = bgmLoop(this.song)
+    let p = this.songPos0 + (this.ac.currentTime - this.songT0) / this.timeScale
+    if (p > loop.end) p = loop.start + ((p - loop.start) % (loop.end - loop.start))
+    return p
+  }
+
+  bgmBeat() {
+    if (!this.bgmRunning) return null
+    const pos = this.songPosition()
+    if (pos !== null && this.song) return { bpm: this.song.bpm, beat: ((pos - this.song.offset) * this.song.bpm) / 60, major: this.song.major }
+    if (this.bgmTimer !== null) return { bpm: this.bgmBpm, beat: this.bgmStep / 2, major: 0 }
+    return null
+  }
+
+  private stopSong() {
+    const src = this.songSource
+    const gain = this.songGain
+    this.songSource = null
+    this.songGain = null
+    if (!src || !gain || !this.ac) return
+    const at = this.ac.currentTime
+    gain.gain.cancelScheduledValues(at)
+    gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), at)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.12)
+    try {
+      src.stop(at + 0.14)
+    } catch {
+      /* already stopped */
+    }
+    src.onended = () => {
+      src.disconnect()
+      gain.disconnect()
+    }
+  }
+
+  /** 原創合成曲（歌曲載不到時的備援） */
+  private startSynthBgm() {
+    this.synthFallback = true
     if (this.bgmTimer !== null) return
     const stepMs = Math.round((60 / this.bgmBpm / 2) * 1000 * this.timeScale)
     const playStep = () => {
@@ -349,15 +484,30 @@ export class SynthAudio implements GameAudio {
 
   pauseBgm() {
     this.bgmPaused = true
+    if (this.songSource) {
+      this.songPausedAt = this.songPosition()
+      this.stopSong()
+    }
   }
 
   resumeBgm() {
     this.bgmPaused = false
+    if (this.bgmRunning && this.songPausedAt !== null && !this.songSource) {
+      const pos = this.songPausedAt
+      this.songPausedAt = null
+      this.playSong(pos)
+    }
   }
 
   stopBgm() {
     this.bgmRunning = false
     this.bgmPaused = false
+    this.songPausedAt = null
+    this.stopSong()
+    if (this.songWaitTimer !== null) {
+      window.clearTimeout(this.songWaitTimer)
+      this.songWaitTimer = null
+    }
     if (this.bgmTimer !== null) {
       window.clearInterval(this.bgmTimer)
       this.bgmTimer = null
