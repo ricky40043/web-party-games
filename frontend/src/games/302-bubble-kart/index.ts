@@ -36,7 +36,6 @@ class BubbleKart3DGame implements MiniGame {
   private now = 0
   private lastPhoneSync = -1
   private camTargetId: string | null = null
-  private camSwitchAt = -10
   private banners: BannerItem[] = []
   private lastSnap!: KartRenderSnapshot
 
@@ -95,18 +94,23 @@ class BubbleKart3DGame implements MiniGame {
     this.hud = this.ctx.createCanvas()
 
     this.lastSnap = this.logic.getSnapshot()
-    this.world.syncSnapshot(this.lastSnap, 1 / 60, 0)
+    this.world.syncSnapshot(this.lastSnap, 1 / 60, 0, true)
     const leader = this.logic.getRankedPlayers()[0]
     if (leader) {
+      this.camTargetId = leader.id
       this.world.updateChaseCamera(this.engine.camera, leader.id, 1 / 60, 0, 0, 11.4, 5.4)
     }
     this.engine.render()
     this.renderHud()
   }
 
-  /** 在 3、2、1 倒數開始前先預載完所有真實 GLB、PBR 與 HDRI，開跑即穩定 60 FPS 零停格 */
+  /** 在 3、2、1 倒數開始前先預載完所有真實 GLB、PBR、HDRI 與 VRoid 本尊角色，開跑即全程 60 FPS 零停格 */
   async loadAssets() {
+    this.syncPhones(true)
     await this.world.ready
+    await new Promise<void>((resolve) => {
+      this.ctx.setTimeout(() => resolve(), 1500)
+    })
     this.engine.render()
   }
 
@@ -149,17 +153,14 @@ class BubbleKart3DGame implements MiniGame {
     }
 
     this.lastSnap = this.logic.getSnapshot()
-    this.world.syncSnapshot(this.lastSnap, safeDt, now)
+    this.world.syncSnapshot(this.lastSnap, safeDt, now, true)
 
-    // 大螢幕 3D 轉播鏡頭：剛性恆距跟拍（加入 2.5 秒切換冷卻避免兩車並排時鏡頭來回跳動）
+    // 大螢幕 3D 轉播鏡頭：固定平順跟拍同一位主角車手（直到完賽才切換），杜絕中途跳鏡頭抖動
     const ranked = this.logic.getRankedPlayers()
-    const leader = ranked[0]
-    if (leader) {
-      if (!this.camTargetId || (leader.id !== this.camTargetId && now - this.camSwitchAt >= 2.5)) {
-        this.camTargetId = leader.id
-        this.camSwitchAt = now
-      }
-      const focusKart = this.logic.getPlayer(this.camTargetId) ?? leader
+    const currentFocus = this.camTargetId ? this.logic.getPlayer(this.camTargetId) : undefined
+    const focusKart = currentFocus && !currentFocus.finished ? currentFocus : ranked.find((p) => !p.finished) ?? ranked[0]
+    if (focusKart) {
+      this.camTargetId = focusKart.id
       const boostLv: 0 | 1 | 2 = focusKart.boostTimer > 0 ? 2 : focusKart.miniBoostTimer > 0 ? 1 : 0
       this.world.updateChaseCamera(this.engine.camera, focusKart.id, safeDt, boostLv, now, 11.4, 5.4)
     }
@@ -353,25 +354,18 @@ class BubbleKart3DGame implements MiniGame {
     // 4. 左下全場賽道雷達小地圖（顯示整條大賽道與所有車手位置）
     this.renderMinimap(g)
 
-    // 5. 全螢幕放射狀速度線（高速／小噴／超級氮氣衝刺感拉滿！）
-    const leader = ranked[0]
-    if (leader) {
-      const boostLv: 0 | 1 | 2 = leader.boostTimer > 0 ? 2 : leader.miniBoostTimer > 0 ? 1 : 0
-      const speedRatio = Math.max(0, Math.min(1, (leader.speed - 62) / 42))
-      const lineIntensity = boostLv === 2 ? 1.0 : boostLv === 1 ? 0.62 : speedRatio * 0.4
-      if (lineIntensity > 0.08) {
-        this.renderSpeedLines(g, lineIntensity, boostLv === 2)
-      }
-
-      // 中下領先車手速度表、海拔高度與氮氣條（左右分區完全不重疊）
-      const prof = this.profileOf(leader.id)
+    // 5. 中下領先車手速度表、海拔高度與氮氣條（移除閃爍速度線，保持畫面 100% 穩定舒適）
+    const focusPlayer = (this.camTargetId ? this.logic.getPlayer(this.camTargetId) : undefined) ?? ranked[0]
+    if (focusPlayer) {
+      const boostLv: 0 | 1 | 2 = focusPlayer.boostTimer > 0 ? 2 : focusPlayer.miniBoostTimer > 0 ? 1 : 0
+      const prof = this.profileOf(focusPlayer.id)
       const cx = draw.W / 2
       draw.roundRect(g, cx - 260, draw.H - 114, 520, 90, 22, 'rgba(15, 23, 42, 0.82)', boostLv === 2 ? '#38bdf8' : prof.hex, boostLv === 2 ? 3.5 : 2.5)
       draw.text(g, `🎥 ${prof.name.slice(0, 7)}`, cx - 234, draw.H - 84, 20, '#ffffff', 'left', 800)
-      draw.text(g, `海拔 ${Math.round(leader.y)}m`, cx - 234, draw.H - 60, 15, '#93c5fd', 'left', 700)
+      draw.text(g, `海拔 ${Math.round(focusPlayer.y)}m`, cx - 234, draw.H - 60, 15, '#93c5fd', 'left', 700)
       draw.text(
         g,
-        `${Math.round(leader.speed * 3.4)} km/h`,
+        `${Math.round(focusPlayer.speed * 3.4)} km/h`,
         cx + 234,
         draw.H - 76,
         boostLv === 2 ? 36 : 32,
@@ -380,9 +374,9 @@ class BubbleKart3DGame implements MiniGame {
         900,
       )
       draw.roundRect(g, cx - 234, draw.H - 44, 468, 14, 7, '#0f172a')
-      const pct = Math.max(0, Math.min(1, leader.nitroGauge / 100))
+      const pct = Math.max(0, Math.min(1, focusPlayer.nitroGauge / 100))
       if (pct > 0.01) {
-        draw.roundRect(g, cx - 234, draw.H - 44, Math.max(12, 468 * pct), 14, 7, leader.nitroStock > 0 ? '#38bdf8' : '#f59e0b')
+        draw.roundRect(g, cx - 234, draw.H - 44, Math.max(12, 468 * pct), 14, 7, focusPlayer.nitroStock > 0 ? '#38bdf8' : '#f59e0b')
       }
     }
 
@@ -422,29 +416,6 @@ class BubbleKart3DGame implements MiniGame {
       draw.roundRect(g, sx - 56, sy - 14, 112, 26, 13, 'rgba(15, 23, 42, 0.86)', prof.hex, 2)
       draw.text(g, label, sx, sy - 1, 14, '#ffffff', 'center', 800)
     }
-  }
-
-  private renderSpeedLines(g: CanvasRenderingContext2D, intensity: number, isSuper: boolean) {
-    const cx = draw.W / 2
-    const cy = draw.H / 2
-    const count = isSuper ? 36 : 22
-    g.save()
-    g.lineCap = 'round'
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + Math.sin(this.now * 19 + i * 3.1) * 0.04
-      const phase = (this.now * (isSuper ? 14 : 9) + i * 0.37) % 1
-      const inner = 380 + (1 - phase) * 240
-      const outer = inner + 220 + intensity * 260
-      g.strokeStyle = isSuper
-        ? `rgba(125, 211, 252, ${intensity * 0.65 * phase})`
-        : `rgba(255, 255, 255, ${intensity * 0.45 * phase})`
-      g.lineWidth = isSuper ? 4.5 : 2.8
-      g.beginPath()
-      g.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner)
-      g.lineTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer)
-      g.stroke()
-    }
-    g.restore()
   }
 
   private renderMinimap(g: CanvasRenderingContext2D) {

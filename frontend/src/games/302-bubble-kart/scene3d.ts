@@ -273,7 +273,6 @@ export class KartWorld3D {
   private bombTemplate: THREE.Object3D | null = null
   private beeTemplate: THREE.Object3D | null = null
   private camHeading = 0
-  private camPitch = 0
   private camY = 0
   private camInit = false
   private disposed = false
@@ -292,7 +291,7 @@ export class KartWorld3D {
     track: Track3DDefinition,
     palette: KartPaletteEntry[],
     private loadRichScenery = true,
-    private focusSelfId?: string,
+    _focusSelfId?: string,
   ) {
     this.track = track
     this.assets = new three.AssetManager('detailed')
@@ -309,8 +308,8 @@ export class KartWorld3D {
     this.buildBoostPads()
 
     palette.forEach((entry, idx) => {
-      // 主畫面全員載入本尊 PartyCharacter；手機端只對自己的車載入本尊 VRoid 節省 GPU
-      const useChar = this.loadRichScenery || entry.id === this.focusSelfId
+      // 主畫面全員載入本尊 PartyCharacter（VRoid 3D 角色）；手機端用輕量駕駛員確保秒開且不觸發多開 VRM 上傳停格
+      const useChar = this.loadRichScenery
       const rig = createKartRig(entry, idx, useChar)
       this.karts.set(entry.id, rig)
       this.root.add(rig.root)
@@ -541,6 +540,9 @@ export class KartWorld3D {
 
   /** 透過共用 AssetManager 載入所有真實 GLB、PBR 貼圖與 360° HDRI 環境光 */
   private loadRealAssets(palette: KartPaletteEntry[]): Promise<void> {
+    // 手機端使用輕量高速 3D 追尾視角，不重複下載/上傳大型 GLB 與 PBR 貼圖，確保秒開與 0 GPU 停格
+    if (!this.loadRichScenery) return Promise.resolve()
+
     const tasks: Promise<unknown>[] = [
       // 1. 真實 360° HDRI 天空與環境反射光（太空霓虹保留深空星空背景，HDRI 提供車身金屬反射光）
       this.assets.applyHdri(this.scene, this.track.hdriId, {
@@ -591,12 +593,20 @@ export class KartWorld3D {
         }
       }),
 
-      // 5. 真實 3D 炸彈/水球 GLB 與真實 3D 水蒼蠅/蜜蜂 GLB
+      // 5. 真實 3D 炸彈/水球 GLB 與真實 3D 水蒼蠅/蜜蜂 GLB（載入後藏於地下暖機 Shader，丟道具時 0ms 停格）
       this.assets.loadGltf('prop.bomb.01').then((gltf) => {
-        if (!this.disposed) this.bombTemplate = gltf.scene
+        if (this.disposed) return
+        this.bombTemplate = gltf.scene
+        const warm = three.fitStaticProp(gltf.scene.clone(true), 0.01)
+        warm.position.set(0, -100, 0)
+        this.root.add(warm)
       }),
       this.assets.loadGltf('animal.bee.01').then((gltf) => {
-        if (!this.disposed) this.beeTemplate = gltf.scene
+        if (this.disposed) return
+        this.beeTemplate = gltf.scene
+        const warm = three.fitStaticProp(gltf.scene.clone(true), 0.01)
+        warm.position.set(0, -100, 0)
+        this.root.add(warm)
       }),
     ]
 
@@ -628,9 +638,9 @@ export class KartWorld3D {
     return Promise.allSettled(tasks).then(() => undefined)
   }
 
-  /** 將最新快照套用到 3D 場景（含真實坡度俯仰 pitch 與粒子特效） */
-  syncSnapshot(snap: KartRenderSnapshot, dt: number, now: number) {
-    const smooth = 1 - Math.exp(-16 * Math.min(0.05, Math.max(0.001, dt)))
+  /** 將最新快照套用到 3D 場景（主畫面使用 directSync=true 消除雙重平滑拉扯抖動；手機端維持插值） */
+  syncSnapshot(snap: KartRenderSnapshot, dt: number, now: number, directSync = false) {
+    const smooth = directSync ? 1 : 1 - Math.exp(-16 * Math.min(0.05, Math.max(0.001, dt)))
 
     for (const k of snap.karts) {
       let rig = this.karts.get(k.id)
@@ -796,9 +806,10 @@ export class KartWorld3D {
   }
 
   /**
-   * 剛性恆距第三人稱追尾鏡頭：
-   * 攝影機與車子的距離永遠鎖死在固定常數 distance、FOV 永遠固定 62°、0 震動，
-   * 僅平順濾波轉向角與高度，徹底根治加速/減速時的「忽近忽遠」與震動感！
+   * 零震動、零忽近忽遠、零忽高忽低的穩定追尾鏡頭：
+   * - 水平距離嚴格鎖死常數 distance，不隨加減速或氮氣伸縮
+   * - FOV 永遠固定 62°，不隨氮氣放大縮小
+   * - 高度只平順跟隨賽道地面高度 camY，不受坡度 pitch 上下抖動影響
    */
   updateChaseCamera(
     camera: THREE.PerspectiveCamera,
@@ -815,30 +826,27 @@ export class KartWorld3D {
     const safeDt = Math.min(0.05, Math.max(0.001, dt))
     if (!this.camInit) {
       this.camHeading = rig.curH
-      this.camPitch = rig.curPitch
       this.camY = rig.curY
       this.camInit = true
     } else {
-      const kH = 1 - Math.exp(-8 * safeDt)
+      const kH = 1 - Math.exp(-7 * safeDt)
       let dh = rig.curH - this.camHeading
       while (dh > Math.PI) dh -= Math.PI * 2
       while (dh < -Math.PI) dh += Math.PI * 2
       this.camHeading += dh * kH
-      this.camPitch += (rig.curPitch - this.camPitch) * (1 - Math.exp(-5 * safeDt))
-      this.camY += (rig.curY - this.camY) * (1 - Math.exp(-10 * safeDt))
+      this.camY += (rig.curY - this.camY) * (1 - Math.exp(-6 * safeDt))
     }
 
     const fwdX = Math.sin(this.camHeading)
     const fwdZ = Math.cos(this.camHeading)
-    // 嚴格恆定水平距離 distance：無論巡航、甩尾、小噴或超級氮氣，絕不忽近忽遠！
     camera.position.set(
       rig.curX - fwdX * distance,
-      this.camY + height - Math.sin(this.camPitch) * 2.2,
+      this.camY + height,
       rig.curZ - fwdZ * distance,
     )
     camera.lookAt(
       rig.curX + fwdX * 28,
-      this.camY + 2.2 + Math.sin(this.camPitch) * 10,
+      this.camY + 2.2,
       rig.curZ + fwdZ * 28,
     )
 

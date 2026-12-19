@@ -3,8 +3,8 @@
   "gameId": "302-bubble-kart",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "85c68ce5048f172a282e80e97bd411657b283d08",
-  "capturedAt": "2026-12-19T15:21:18.494Z",
+  "sourceRevision": "97f4942329b3d3d23c4aa4939fff4dd53dea6188",
+  "capturedAt": "2026-12-19T16:37:19.514Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -20,21 +20,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 189,
+  "inputCount": 231,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.249194091796875,
-      "rawFrames": 647,
-      "uniqueFrames": 647,
-      "effectiveFps": 52.73816343824756,
-      "duplicateRatio": 0.021798365122615803,
-      "longestFreezeMs": 66.66666666666667,
-      "longestSourceGapMs": 133.323974609375,
-      "outputFrames": 367,
-      "dynamicSeconds": 12.249194091796875,
+      "captureSeconds": 12.33269921875,
+      "rawFrames": 734,
+      "uniqueFrames": 734,
+      "effectiveFps": 59.43548828999126,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 66.6630859375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.33269921875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 66.66666666666667,
+      "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     }
@@ -44,18 +44,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.233333,
-    "bytes": 2272776,
-    "sha256": "973b35ecf9e0331318205e075ba6379c5228b6e6241f195ce53c31b95e4413d4"
+    "seconds": 12.3,
+    "bytes": 2280561,
+    "sha256": "ddb9cec5d6e99e8e6440672e8730caa4d7a8818acaa3270888a59f654a78270e"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.233,
-    "bytes": 5072429,
-    "sha256": "a10b3e0d545683cbab12b89bb043db793efaf9d7890febd568f4cc3086684c6e"
+    "seconds": 12.3,
+    "bytes": 5235878,
+    "sha256": "4a6394d629e0b282b612bfba8bf0c74117c39ba1e3ce82e61c8ada3feae4c794"
   },
   "notes": [],
   "failureReason": null

@@ -101,11 +101,16 @@ function initThreeIfNeeded() {
   }
 }
 
+let lastW = 0
+let lastH = 0
 function resizeRenderer() {
   const el = hostEl.value
   if (!el || !renderer || !camera) return
   const w = Math.max(1, el.clientWidth)
   const h = Math.max(1, el.clientHeight)
+  if (w === lastW && h === lastH) return
+  lastW = w
+  lastH = h
   renderer.setSize(w, h, false)
   camera.aspect = w / h
   camera.updateProjectionMatrix()
@@ -113,7 +118,9 @@ function resizeRenderer() {
 
 function loop(ts: number) {
   raf = requestAnimationFrame(loop)
-  const dt = lastFrame ? Math.min(0.05, (ts - lastFrame) / 1000) : 1 / 60
+  // 手機端 3D 追尾視角以 ~30 FPS 渲染（既省電流暢又不佔滿多開 GPU 資源）
+  if (lastFrame && ts - lastFrame < 30) return
+  const dt = lastFrame ? Math.min(0.05, (ts - lastFrame) / 1000) : 1 / 30
   lastFrame = ts
 
   initThreeIfNeeded()

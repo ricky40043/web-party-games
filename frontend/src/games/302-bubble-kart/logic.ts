@@ -843,12 +843,12 @@ export class BubbleKart3DLogic {
       finishCountdown: this.remainingFinishCountdown(),
       karts: this.players.map((p) => ({
         id: p.id,
-        x: +p.x.toFixed(2),
-        y: +p.y.toFixed(2),
-        z: +p.z.toFixed(2),
-        h: +p.heading.toFixed(3),
-        pitch: +p.pitch.toFixed(3),
-        slip: +p.driftSlip.toFixed(3),
+        x: +p.x.toFixed(4),
+        y: +p.y.toFixed(4),
+        z: +p.z.toFixed(4),
+        h: +p.heading.toFixed(4),
+        pitch: +p.pitch.toFixed(4),
+        slip: +p.driftSlip.toFixed(4),
         spd: Math.round(p.speed * 3.4), // 換算為 km/h 顯示
         drift: p.drifting,
         boost: p.boostTimer > 0 || p.miniBoostTimer > 0,

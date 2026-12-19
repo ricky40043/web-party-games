@@ -5128,9 +5128,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.233333,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "85c68ce5048f172a282e80e97bd411657b283d08"
+   "sourceRevision": "97f4942329b3d3d23c4aa4939fff4dd53dea6188"
   }
  }
 }
