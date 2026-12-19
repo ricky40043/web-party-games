@@ -120,7 +120,7 @@ export interface ControllerState {
   /** 302 泡泡卡丁車手機端 3D 追尾視角即時狀態 */
   kartView?: {
     selfId: string
-    palette: { id: string; hex: string }[]
+    palette: { id: string; hex: string; roster?: RosterPlayer }[]
     snap: unknown
   }
   [key: string]: unknown

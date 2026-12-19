@@ -39,7 +39,12 @@ const rightHeld = ref(false)
 const driftHeld = ref(false)
 
 const locked = computed(() => Boolean(props.disabled || props.state.locked))
-const kartView = computed(() => props.state.kartView as { selfId: string; palette: { id: string; hex: string }[]; snap: KartRenderSnapshot } | undefined)
+const kartView = computed(
+  () =>
+    props.state.kartView as
+      | { selfId: string; palette: { id: string; hex: string; roster?: import('@/sdk').RosterPlayer }[]; snap: KartRenderSnapshot }
+      | undefined,
+)
 const myKart = computed(() => {
   const kv = kartView.value
   if (!kv?.snap) return null
@@ -91,7 +96,7 @@ function initThreeIfNeeded() {
     const track = getTrack3D(kv.snap.trackId)
     scene.background = new THREE.Color(track.skyBottom)
     scene.fog = new THREE.Fog(track.fogColor, 110, 480)
-    world = new KartWorld3D(scene, track, kv.palette, false)
+    world = new KartWorld3D(scene, track, kv.palette, false, kv.selfId)
     builtTrackId = track.id
   }
 }

@@ -1,11 +1,12 @@
 import * as THREE from 'three'
-import { three } from '@/sdk'
+import { three, type RosterPlayer } from '@/sdk'
 import type { KartRenderSnapshot } from './logic'
 import type { Track3DDefinition, TrackSample } from './tracks'
 
 export interface KartPaletteEntry {
   id: string
   hex: string
+  roster?: RosterPlayer
 }
 
 interface KartRig {
@@ -14,6 +15,7 @@ interface KartRig {
   bodyPivot: THREE.Group
   fallbackBody: THREE.Group
   glbSlot: THREE.Group
+  driver: three.PartyCharacter | null
   flameL: THREE.Mesh
   flameR: THREE.Mesh
   shieldMesh: THREE.Mesh
@@ -126,7 +128,8 @@ function buildRailWallGeometry(samples: TrackSample[], sideOffset: number, yBott
   return geo
 }
 
-function createKartRig(hex: string): KartRig {
+function createKartRig(entry: KartPaletteEntry, slotIdx: number, usePartyCharacter: boolean): KartRig {
+  const hex = entry.hex
   const root = new THREE.Group()
   const pitchPivot = new THREE.Group()
   const bodyPivot = new THREE.Group()
@@ -144,7 +147,7 @@ function createKartRig(hex: string): KartRig {
   fallbackBody.add(chassis)
   bodyPivot.add(fallbackBody)
 
-  // 玩家顏色霓虹底盤燈與頭頂色環（讓 8 台真實 go_kart 一眼就能分清誰是誰！）
+  // 玩家顏色霓虹底盤燈（讓 8 台真實 go_kart 一眼就能分清誰是誰！）
   const glowRing = new THREE.Mesh(
     new THREE.RingGeometry(1.45, 1.85, 24),
     new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }),
@@ -153,19 +156,33 @@ function createKartRig(hex: string): KartRig {
   glowRing.position.y = 0.14
   bodyPivot.add(glowRing)
 
-  // 駕駛員安全帽（帶玩家專屬代表色，精準對齊 go_kart 駕駛座）
-  const helmet = new THREE.Mesh(
-    new THREE.SphereGeometry(0.42, 14, 12),
-    new THREE.MeshStandardMaterial({ color: hex, roughness: 0.25, metalness: 0.2 }),
-  )
-  helmet.position.set(0, 1.48, -0.1)
-  helmet.castShadow = true
-  const visor = new THREE.Mesh(
-    new THREE.BoxGeometry(0.56, 0.18, 0.26),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.85 }),
-  )
-  visor.position.set(0, 1.5, 0.22)
-  bodyPivot.add(helmet, visor)
+  let driver: three.PartyCharacter | null = null
+  if (usePartyCharacter) {
+    // 使用玩家大廳原本的 3D 本尊角色（PartyCharacter）坐進卡丁車駕駛座！
+    const botChars = ['bear', 'cat', 'fox', 'bunny'] as const
+    const roster: RosterPlayer = entry.roster ?? {
+      id: entry.id,
+      name: entry.id,
+      avatar: '',
+      color: 'blue',
+      hex,
+      character: botChars[slotIdx % botChars.length]!,
+      emoji: '🏎️',
+    }
+    driver = new three.PartyCharacter(roster, slotIdx)
+    driver.root.scale.setScalar(0.76)
+    driver.root.position.set(0, 0.42, -0.18)
+    driver.setFacing(0)
+    driver.setAnimation('idle', 1)
+    bodyPivot.add(driver.root)
+  } else {
+    const helmet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.4, 10, 8),
+      new THREE.MeshStandardMaterial({ color: hex, roughness: 0.3 }),
+    )
+    helmet.position.set(0, 1.4, -0.15)
+    bodyPivot.add(helmet)
+  }
 
   // 超長雙排氣管氮氣等離子尾焰（小噴橘金、超級氮氣超長藍白！）
   const flameGeo = new THREE.ConeGeometry(0.32, 3.2, 12)
@@ -224,6 +241,7 @@ function createKartRig(hex: string): KartRig {
     bodyPivot,
     fallbackBody,
     glbSlot,
+    driver,
     flameL,
     flameR,
     shieldMesh,
@@ -254,8 +272,9 @@ export class KartWorld3D {
   private roadMesh!: THREE.Mesh
   private bombTemplate: THREE.Object3D | null = null
   private beeTemplate: THREE.Object3D | null = null
-  private camPos = new THREE.Vector3()
-  private camLook = new THREE.Vector3()
+  private camHeading = 0
+  private camPitch = 0
+  private camY = 0
   private camInit = false
   private disposed = false
 
@@ -273,6 +292,7 @@ export class KartWorld3D {
     track: Track3DDefinition,
     palette: KartPaletteEntry[],
     private loadRichScenery = true,
+    private focusSelfId?: string,
   ) {
     this.track = track
     this.assets = new three.AssetManager('detailed')
@@ -288,11 +308,13 @@ export class KartWorld3D {
     this.buildStartGate()
     this.buildBoostPads()
 
-    for (const entry of palette) {
-      const rig = createKartRig(entry.hex)
+    palette.forEach((entry, idx) => {
+      // 主畫面全員載入本尊 PartyCharacter；手機端只對自己的車載入本尊 VRoid 節省 GPU
+      const useChar = this.loadRichScenery || entry.id === this.focusSelfId
+      const rig = createKartRig(entry, idx, useChar)
       this.karts.set(entry.id, rig)
       this.root.add(rig.root)
-    }
+    })
 
     this.ready = this.loadRealAssets(palette)
   }
@@ -613,7 +635,7 @@ export class KartWorld3D {
     for (const k of snap.karts) {
       let rig = this.karts.get(k.id)
       if (!rig) {
-        rig = createKartRig('#38bdf8')
+        rig = createKartRig({ id: k.id, hex: '#38bdf8' }, this.karts.size, this.loadRichScenery)
         this.karts.set(k.id, rig)
         this.root.add(rig.root)
       }
@@ -675,6 +697,10 @@ export class KartWorld3D {
 
       rig.shieldMesh.visible = k.shield
       rig.bubbleMesh.visible = k.bubble
+      if (rig.driver) {
+        rig.driver.setAnimation(k.bubble || k.spin ? 'hit' : k.boostLv > 0 ? 'cheer' : 'idle', 1)
+        rig.driver.update(dt)
+      }
     }
 
     // 道具箱自轉懸浮
@@ -769,12 +795,16 @@ export class KartWorld3D {
     this.particles.update(dt)
   }
 
-  /** 第三人稱追尾鏡頭（完全零震動、平順跟隨坡度 pitch，開氮氣溫和拉開 FOV 呈現速度感） */
+  /**
+   * 剛性恆距第三人稱追尾鏡頭：
+   * 攝影機與車子的距離永遠鎖死在固定常數 distance、FOV 永遠固定 62°、0 震動，
+   * 僅平順濾波轉向角與高度，徹底根治加速/減速時的「忽近忽遠」與震動感！
+   */
   updateChaseCamera(
     camera: THREE.PerspectiveCamera,
     targetId: string,
     dt: number,
-    boostLv: 0 | 1 | 2,
+    _boostLv: 0 | 1 | 2,
     _now: number,
     distance = 11.4,
     height = 5.4,
@@ -782,38 +812,45 @@ export class KartWorld3D {
     const rig = this.karts.get(targetId)
     if (!rig) return
 
-    const fwdX = Math.sin(rig.curH)
-    const fwdZ = Math.cos(rig.curH)
-    const extraDist = boostLv === 2 ? 1.8 : boostLv === 1 ? 0.9 : 0
-    const dist = distance + extraDist
-    const slopeCamY = -Math.sin(rig.curPitch) * 3.2
-    const desiredPos = new THREE.Vector3(rig.curX - fwdX * dist, rig.curY + height + slopeCamY, rig.curZ - fwdZ * dist)
-    const lookY = rig.curY + 2.3 + Math.sin(rig.curPitch) * 12
-    const desiredLook = new THREE.Vector3(rig.curX + fwdX * 28, lookY, rig.curZ + fwdZ * 28)
-
+    const safeDt = Math.min(0.05, Math.max(0.001, dt))
     if (!this.camInit) {
-      this.camPos.copy(desiredPos)
-      this.camLook.copy(desiredLook)
+      this.camHeading = rig.curH
+      this.camPitch = rig.curPitch
+      this.camY = rig.curY
       this.camInit = true
     } else {
-      const k = 1 - Math.exp(-8.5 * Math.min(0.05, Math.max(0.001, dt)))
-      this.camPos.lerp(desiredPos, k)
-      this.camLook.lerp(desiredLook, k)
+      const kH = 1 - Math.exp(-8 * safeDt)
+      let dh = rig.curH - this.camHeading
+      while (dh > Math.PI) dh -= Math.PI * 2
+      while (dh < -Math.PI) dh += Math.PI * 2
+      this.camHeading += dh * kH
+      this.camPitch += (rig.curPitch - this.camPitch) * (1 - Math.exp(-5 * safeDt))
+      this.camY += (rig.curY - this.camY) * (1 - Math.exp(-10 * safeDt))
     }
 
-    // 整個螢幕完全不晃動（0 Camera Shake）
-    camera.position.copy(this.camPos)
-    camera.lookAt(this.camLook)
+    const fwdX = Math.sin(this.camHeading)
+    const fwdZ = Math.cos(this.camHeading)
+    // 嚴格恆定水平距離 distance：無論巡航、甩尾、小噴或超級氮氣，絕不忽近忽遠！
+    camera.position.set(
+      rig.curX - fwdX * distance,
+      this.camY + height - Math.sin(this.camPitch) * 2.2,
+      rig.curZ - fwdZ * distance,
+    )
+    camera.lookAt(
+      rig.curX + fwdX * 28,
+      this.camY + 2.2 + Math.sin(this.camPitch) * 10,
+      rig.curZ + fwdZ * 28,
+    )
 
-    const targetFov = boostLv === 2 ? 74 : boostLv === 1 ? 68 : 60
-    if (Math.abs(camera.fov - targetFov) > 0.1) {
-      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6.5)
+    if (Math.abs(camera.fov - 62) > 0.1) {
+      camera.fov = 62
       camera.updateProjectionMatrix()
     }
   }
 
   dispose() {
     this.disposed = true
+    for (const rig of this.karts.values()) rig.driver?.root.removeFromParent()
     this.assets.dispose()
     this.particles.dispose()
     this.root.removeFromParent()

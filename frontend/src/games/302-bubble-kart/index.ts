@@ -35,6 +35,8 @@ class BubbleKart3DGame implements MiniGame {
   private started = false
   private now = 0
   private lastPhoneSync = -1
+  private camTargetId: string | null = null
+  private camSwitchAt = -10
   private banners: BannerItem[] = []
   private lastSnap!: KartRenderSnapshot
 
@@ -52,10 +54,23 @@ class BubbleKart3DGame implements MiniGame {
       { track, lapCount, itemsEnabled },
     )
 
-    this.palette = this.logic.players.map((p) => ({
-      id: p.id,
-      hex: this.profileOf(p.id).hex,
-    }))
+    this.palette = this.logic.players.map((p) => {
+      const human = this.ctx.player(p.id)
+      const prof = this.profileOf(p.id)
+      return {
+        id: p.id,
+        hex: prof.hex,
+        roster: human ?? {
+          id: p.id,
+          name: prof.name,
+          avatar: '',
+          color: 'blue',
+          hex: prof.hex,
+          character: 'bear',
+          emoji: prof.emoji,
+        },
+      }
+    })
 
     const tr = this.logic.track
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -136,12 +151,17 @@ class BubbleKart3DGame implements MiniGame {
     this.lastSnap = this.logic.getSnapshot()
     this.world.syncSnapshot(this.lastSnap, safeDt, now)
 
-    // 大螢幕 3D 轉播鏡頭：追尾領先車手（隨坡度俯仰＋開氮氣 FOV 84° 暴張與微震）
+    // 大螢幕 3D 轉播鏡頭：剛性恆距跟拍（加入 2.5 秒切換冷卻避免兩車並排時鏡頭來回跳動）
     const ranked = this.logic.getRankedPlayers()
     const leader = ranked[0]
     if (leader) {
-      const boostLv: 0 | 1 | 2 = leader.boostTimer > 0 ? 2 : leader.miniBoostTimer > 0 ? 1 : 0
-      this.world.updateChaseCamera(this.engine.camera, leader.id, safeDt, boostLv, now, 11.4, 5.4)
+      if (!this.camTargetId || (leader.id !== this.camTargetId && now - this.camSwitchAt >= 2.5)) {
+        this.camTargetId = leader.id
+        this.camSwitchAt = now
+      }
+      const focusKart = this.logic.getPlayer(this.camTargetId) ?? leader
+      const boostLv: 0 | 1 | 2 = focusKart.boostTimer > 0 ? 2 : focusKart.miniBoostTimer > 0 ? 1 : 0
+      this.world.updateChaseCamera(this.engine.camera, focusKart.id, safeDt, boostLv, now, 11.4, 5.4)
     }
 
     this.engine.render()

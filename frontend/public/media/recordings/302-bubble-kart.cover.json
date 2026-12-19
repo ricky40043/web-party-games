@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "302-bubble-kart",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dc6339000e7387ae9521c6bbe5577a6d7893a4d4",
-  "capturedAt": "2026-12-19T10:26:53.651Z",
+  "sourceRevision": "85c68ce5048f172a282e80e97bd411657b283d08",
+  "capturedAt": "2026-12-19T15:18:41.256Z",
   "width": 960,
   "height": 540,
-  "bytes": 83888,
-  "sha256": "80e28f8e05f0c5ca368b54bc2733e7cd5fabc9100955d406d6c31bef57855a9f"
+  "bytes": 61589,
+  "sha256": "2f4d83488898ba7535338aa874c32b646ab6fbab80cf362c36ec529bf797dc42"
 }

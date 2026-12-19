@@ -3,8 +3,8 @@
   "gameId": "302-bubble-kart",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "dc6339000e7387ae9521c6bbe5577a6d7893a4d4",
-  "capturedAt": "2026-12-19T10:26:53.651Z",
+  "sourceRevision": "85c68ce5048f172a282e80e97bd411657b283d08",
+  "capturedAt": "2026-12-19T15:21:18.494Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -20,19 +20,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 202,
+  "inputCount": 189,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.1657451171875,
-      "rawFrames": 653,
-      "uniqueFrames": 653,
-      "effectiveFps": 53.593100440586134,
-      "duplicateRatio": 0.024725274725274724,
+      "captureSeconds": 12.249194091796875,
+      "rawFrames": 647,
+      "uniqueFrames": 647,
+      "effectiveFps": 52.73816343824756,
+      "duplicateRatio": 0.021798365122615803,
       "longestFreezeMs": 66.66666666666667,
-      "longestSourceGapMs": 149.990966796875,
-      "outputFrames": 364,
-      "dynamicSeconds": 12.1657451171875,
+      "longestSourceGapMs": 133.323974609375,
+      "outputFrames": 367,
+      "dynamicSeconds": 12.249194091796875,
       "quietSeconds": 0,
       "dynamicFreezeMs": 66.66666666666667,
       "take": 1,
@@ -44,18 +44,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.133333,
-    "bytes": 1585487,
-    "sha256": "e8203f7bb4c20c19de574848cd329d34a791e976492e1e573312c3f5510f7ae2"
+    "seconds": 12.233333,
+    "bytes": 2272776,
+    "sha256": "973b35ecf9e0331318205e075ba6379c5228b6e6241f195ce53c31b95e4413d4"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.133,
-    "bytes": 3602271,
-    "sha256": "9ca7426198809cd0991cb3dfc1d7510b392655bce2d32855c5d7f5c24afc229d"
+    "seconds": 12.233,
+    "bytes": 5072429,
+    "sha256": "a10b3e0d545683cbab12b89bb043db793efaf9d7890febd568f4cc3086684c6e"
   },
   "notes": [],
   "failureReason": null
