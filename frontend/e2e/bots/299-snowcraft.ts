@@ -1,6 +1,6 @@
 import { roundOver, sleep, type Bot } from '../helpers'
 
-/** 雪球大亂鬥：輪流推動左手搖桿閃躲障礙物，並用右手彈弓無冷卻連發雪球 */
+/** 雪球大亂鬥：左搖桿走位，右邊按住蓄力、往後（左）拉瞄準綠衣，放開丟出 */
 const bot: Bot = async (page, index) => {
   let step = index
   while (!(await roundOver(page))) {
@@ -23,11 +23,12 @@ const bot: Bot = async (page, index) => {
     if (box && box.width > 20 && box.height > 20) {
       const cx = box.x + box.width / 2
       const cy = box.y + box.height / 2
-      const pullX = (index % 2 === 0 ? -1 : 1) * (34 + (step % 3) * 16)
+      const pullX = -(34 + (step % 3) * 16)
       const pullY = Math.sin(step * 1.1) * 28
       await page.mouse.move(cx, cy).catch(() => {})
       await page.mouse.down().catch(() => {})
       await page.mouse.move(cx + pullX, cy + pullY, { steps: 4 }).catch(() => {})
+      await sleep(350 + (step % 4) * 220)
       await page.mouse.up().catch(() => {})
     }
     await sleep(140 + (index % 3) * 35)
