@@ -5081,5 +5081,39 @@
    "outputFps": 30,
    "sourceRevision": "58b9ad25dbdf496fa985b8749e3945c4cce5a9a8"
   }
+ },
+ "300-online-snake": {
+  "thumbnail": "🐍",
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.066667,
+   "outputFps": 30,
+   "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce"
+  }
+ },
+ "301-bomberman": {
+  "thumbnail": "💣",
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.5,
+   "outputFps": 30,
+   "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce"
+  }
  }
 }

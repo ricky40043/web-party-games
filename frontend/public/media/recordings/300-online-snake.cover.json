@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "300-online-snake",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce",
+  "capturedAt": "2026-12-19T05:05:08.423Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 62525,
+  "sha256": "37383f09004c2388a01a1b46f61f807f3a29f9962370e760c01558b096d83589"
+}

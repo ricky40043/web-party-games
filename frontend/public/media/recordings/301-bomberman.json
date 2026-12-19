@@ -1,0 +1,92 @@
+{
+  "version": 2,
+  "gameId": "301-bomberman",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce",
+  "capturedAt": "2026-12-19T05:06:31.305Z",
+  "quality": "medium",
+  "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 345,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 4.199745361328125,
+      "rawFrames": 253,
+      "uniqueFrames": 253,
+      "effectiveFps": 60.00363791587299,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.667236328125,
+      "outputFrames": 125,
+      "dynamicSeconds": 4.199745361328125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 4.1664130859375,
+      "rawFrames": 251,
+      "uniqueFrames": 251,
+      "effectiveFps": 60.00365178474534,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.66796875,
+      "outputFrames": 124,
+      "dynamicSeconds": 4.1664130859375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 2,
+      "stage": 1
+    },
+    {
+      "captureSeconds": 4.233076904296875,
+      "rawFrames": 253,
+      "uniqueFrames": 253,
+      "effectiveFps": 59.53116508329958,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.3310546875,
+      "outputFrames": 126,
+      "dynamicSeconds": 4.233076904296875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 3,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.5,
+    "bytes": 528910,
+    "sha256": "e5f8e8b1db4c7f2281d9df0071f3f5548e5a9e273788b432b4880359d18eede1"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.5,
+    "bytes": 1096543,
+    "sha256": "191967c71782c0d2a745daa6295bc1c1d66ef8a77712e18bb691c4708943c5bd"
+  },
+  "notes": [],
+  "failureReason": null
+}

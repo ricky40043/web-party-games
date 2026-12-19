@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "301-bomberman",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce",
+  "capturedAt": "2026-12-19T05:06:31.305Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 85409,
+  "sha256": "b733af34fd51fad9c35f26acaf3228ea8a1dd76652405d6065f58af6e6191f50"
+}

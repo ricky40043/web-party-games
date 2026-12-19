@@ -10204,6 +10204,109 @@
       "playStyle": "coop",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 300,
+      "gameId": "300-online-snake",
+      "options": [
+        {
+          "key": "mode",
+          "label": "遊戲模式（0 經典生存／1 限時復活）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "wallDeath",
+          "label": "撞牆規則（0 撞牆反彈／1 撞牆即死）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 1
+        },
+        {
+          "key": "gridSize",
+          "label": "地圖格數",
+          "values": [
+            20,
+            24
+          ],
+          "default": 20
+        }
+      ],
+      "name": "多人貪食蛇",
+      "controllerType": "multi-button",
+      "duration": 60,
+      "mechanic": "全員同場操控貪食蛇，主畫面一次呈現全場所有蛇；支援 2 步轉向緩衝且禁止直接 180° 掉頭，吃紅球長大加 10 分，蛇死亡後身體化為金色屍體食物（10 秒後消失）。避開牆壁與任何蛇身（正面碰頭同歸於盡），最後存活者獲勝，亦支援限時復活與撞牆反彈模式。",
+      "scaling": "1–8 人共用 20×20 或 24×24 全場地圖，單人試玩自動補 3 條電腦蛇",
+      "tier": "P2",
+      "category": "玩家攻防、碰撞與追捕",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
+    },
+    {
+      "number": 301,
+      "gameId": "301-bomberman",
+      "options": [
+        {
+          "key": "mapSize",
+          "label": "地圖大小（0 依人數自動／1 小 13×11／2 中 17×13／3 大 21×15／4 超大 25×17）",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "default": 0
+        },
+        {
+          "key": "bombFuseMs",
+          "label": "炸彈引線時間（毫秒）",
+          "values": [
+            2200,
+            2600,
+            3000
+          ],
+          "default": 2600
+        },
+        {
+          "key": "softDensityPct",
+          "label": "軟磚密度（%）",
+          "values": [
+            50,
+            65,
+            80
+          ],
+          "default": 65
+        }
+      ],
+      "name": "炸彈超人",
+      "controllerType": "joystick",
+      "duration": 90,
+      "mechanic": "在奇數格經典棋盤（預設依人數自動縮放 15×11～21×15，亦可手動選 13×11～25×17）中以搖桿移動（含轉角滑動對齊）並放置炸彈炸毀軟磚與對手；十字火焰可連鎖引爆其他炸彈，炸磚掉落炸彈+1、火力+1、速度+1、踢炸彈與護盾道具；最後 25 秒啟動 Hurry Up 螺旋落石縮圈逼迫決戰。",
+      "scaling": "1–8 人同場大亂鬥（8 個安全出生角），單人練習自動補 3 位 AI 機器人",
+      "tier": "P2",
+      "category": "玩家攻防、碰撞與追捕",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress"
     }
   ]
 }
