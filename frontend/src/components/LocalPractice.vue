@@ -61,7 +61,7 @@ const axis=computed(()=>game.value?.controller.type==='joystick'||game.value?.co
 const simple=computed(()=>direct.value&&!axis.value)
 const enabled=computed(()=>phase.value==='playing'&&!state.value.locked&&!!sender.value)
 const help=computed(()=>{
- if(game.value?.controller.snowSling)return '左手搖桿或方向鍵 WASD 移動；右手反向拉雪球放開即可無冷卻連發'
+ if(game.value?.controller.snowSling)return '左手搖桿或方向鍵 WASD 移動；右邊按住蓄力（越久越遠）、往後拉瞄準，放開丟雪球'
  if(game.value?.controller.voyageRoll)return '雙手橫握，隕石到外圈時點擊或長按，轉動手機對準綠色航道'
  if(game.value?.controller.laundryRing)return '音符抵達判定點時觸碰圓盤'
  if(game.value?.controller.swingDirection==='forward')return '螢幕朝自己，水果到線時把手機向前短推。電腦可按空白鍵模擬。'
