@@ -61,6 +61,7 @@ let raf = 0
 let lastFrame = 0
 
 function initThreeIfNeeded() {
+  if ((window as unknown as Record<string, unknown>).__WPG_SKIP_PHONE_3D) return
   const el = hostEl.value
   const kv = kartView.value
   if (!el || !kv?.snap) return

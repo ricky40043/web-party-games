@@ -83,7 +83,7 @@ class BubbleKart3DGame implements MiniGame {
     this.world.syncSnapshot(this.lastSnap, 1 / 60, 0)
     const leader = this.logic.getRankedPlayers()[0]
     if (leader) {
-      this.world.updateChaseCamera(this.engine.camera, leader.id, 1 / 60, 0, 0, 9.8, 4.5)
+      this.world.updateChaseCamera(this.engine.camera, leader.id, 1 / 60, 0, 0, 11.4, 5.4)
     }
     this.engine.render()
     this.renderHud()
@@ -141,7 +141,7 @@ class BubbleKart3DGame implements MiniGame {
     const leader = ranked[0]
     if (leader) {
       const boostLv: 0 | 1 | 2 = leader.boostTimer > 0 ? 2 : leader.miniBoostTimer > 0 ? 1 : 0
-      this.world.updateChaseCamera(this.engine.camera, leader.id, safeDt, boostLv, now, 9.8, 4.5)
+      this.world.updateChaseCamera(this.engine.camera, leader.id, safeDt, boostLv, now, 11.4, 5.4)
     }
 
     this.engine.render()
@@ -273,6 +273,11 @@ class BubbleKart3DGame implements MiniGame {
       }),
     )
 
+    const ranked = this.logic.getRankedPlayers()
+
+    // 0. 在每台可見 3D 卡丁車頭頂繪製清楚的跑跑名次＋名字浮動膠囊
+    this.renderKartLabels(g, ranked)
+
     // 1. 左上賽道標題
     draw.roundRect(g, 28, 24, 460, 80, 18, 'rgba(15, 23, 42, 0.78)', '#38bdf8', 2.5)
     draw.text(g, `🏎️ 3D 泡泡卡丁車｜${this.logic.track.name}`, 258, 52, 24, '#ffffff', 'center', 900)
@@ -284,7 +289,6 @@ class BubbleKart3DGame implements MiniGame {
     draw.timerBar(g, realSeconds(leftSec, this.ctx.timeScale), realSeconds(this.logic.duration, this.ctx.timeScale))
 
     // 3. 右上即時戰況排名榜（精簡半透明）
-    const ranked = this.logic.getRankedPlayers()
     const panelW = 340
     const panelX = draw.W - panelW - 28
     const rowH = 52
@@ -377,6 +381,26 @@ class BubbleKart3DGame implements MiniGame {
     if (cd !== null && !this.logic.over) {
       draw.roundRect(g, draw.W / 2 - 190, 270, 380, 62, 18, 'rgba(185, 28, 28, 0.9)', '#fde047', 3)
       draw.text(g, `🏁 衝線倒數 ${Math.ceil(realSeconds(cd, this.ctx.timeScale))} 秒`, draw.W / 2, 301, 28, '#fef08a', 'center', 900)
+    }
+  }
+
+  private renderKartLabels(g: CanvasRenderingContext2D, ranked: ReturnType<BubbleKart3DLogic['getRankedPlayers']>) {
+    const rankMap = new Map<string, number>()
+    ranked.forEach((p, idx) => rankMap.set(p.id, idx + 1))
+    const cam = this.engine.camera
+    const v = new THREE.Vector3()
+    for (const kp of this.logic.players) {
+      v.set(kp.x, kp.y + 3.2, kp.z)
+      v.project(cam)
+      if (v.z < -1 || v.z > 1) continue
+      const sx = (v.x * 0.5 + 0.5) * draw.W
+      const sy = (-v.y * 0.5 + 0.5) * draw.H
+      if (sx < 60 || sx > draw.W - 60 || sy < 90 || sy > draw.H - 130) continue
+      const prof = this.profileOf(kp.id)
+      const rk = rankMap.get(kp.id) ?? 1
+      const label = `#${rk} ${prof.name.slice(0, 6)}`
+      draw.roundRect(g, sx - 56, sy - 14, 112, 26, 13, 'rgba(15, 23, 42, 0.86)', prof.hex, 2)
+      draw.text(g, label, sx, sy - 1, 14, '#ffffff', 'center', 800)
     }
   }
 

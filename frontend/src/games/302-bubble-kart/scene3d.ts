@@ -284,6 +284,7 @@ export class KartWorld3D {
     this.buildEnvironment()
     this.buildTrackMeshes()
     this.buildBridgePillars()
+    this.buildTurnSigns()
     this.buildStartGate()
     this.buildBoostPads()
 
@@ -380,6 +381,78 @@ export class KartWorld3D {
         col.position.set(px, h / 2 - 1.6, pz)
         this.root.add(col)
       }
+    }
+  }
+
+  /** 在所有彎道外側建立跑跑卡丁車經典「發光彎道導引箭頭看板」（緩彎藍白、急彎橙紅！） */
+  private buildTurnSigns() {
+    const samples = this.track.samples
+    const n = samples.length
+    const hw = this.track.roadHalfWidth
+
+    // 預製兩張發光彎道箭頭 Canvas 貼圖（藍白緩彎、橙黃急彎）
+    const makeArrowTex = (bg: string, arrow: string, border: string) => {
+      const c = document.createElement('canvas')
+      c.width = 256
+      c.height = 128
+      const g = c.getContext('2d')!
+      g.fillStyle = bg
+      g.fillRect(0, 0, 256, 128)
+      g.strokeStyle = border
+      g.lineWidth = 10
+      g.strokeRect(5, 5, 246, 118)
+      g.strokeStyle = arrow
+      g.lineWidth = 18
+      g.lineCap = 'round'
+      g.lineJoin = 'round'
+      for (const ox of [64, 128, 192]) {
+        g.beginPath()
+        g.moveTo(ox - 24, 30)
+        g.lineTo(ox + 16, 64)
+        g.lineTo(ox - 24, 98)
+        g.stroke()
+      }
+      const tex = new THREE.CanvasTexture(c)
+      tex.colorSpace = THREE.SRGBColorSpace
+      return tex
+    }
+
+    const mildMat = new THREE.MeshBasicMaterial({ map: makeArrowTex('#0c4a6e', '#38bdf8', '#bae6fd'), side: THREE.DoubleSide })
+    const sharpMat = new THREE.MeshBasicMaterial({ map: makeArrowTex('#7c2d12', '#fde047', '#fb923c'), side: THREE.DoubleSide })
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })
+
+    for (let i = 0; i < n; i += 3) {
+      const prev = samples[(i - 2 + n) % n]!
+      const cur = samples[i]!
+      const next = samples[(i + 2) % n]!
+      const h1 = Math.atan2(cur.tx, cur.tz)
+      const h2 = Math.atan2(next.tx, next.tz)
+      let turn = h2 - h1
+      while (turn > Math.PI) turn -= Math.PI * 2
+      while (turn < -Math.PI) turn += Math.PI * 2
+      const absTurn = Math.abs(turn)
+      if (absTurn < 0.085) continue
+
+      // turn > 0 表示往左轉（外側在右邊 +1）；turn < 0 表示往右轉（外側在左邊 -1）
+      const outerSide = turn > 0 ? 1 : -1
+      const isSharp = absTurn >= 0.16
+      const px = cur.x + cur.rx * outerSide * (hw + 2.4)
+      const pz = cur.z + cur.rz * outerSide * (hw + 2.4)
+
+      const group = new THREE.Group()
+      group.position.set(px, cur.y, pz)
+      // 讓看板面向來車方向
+      const incomingYaw = Math.atan2(prev.tx, prev.tz)
+      group.rotation.y = incomingYaw + Math.PI + outerSide * 0.35
+
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 4.2, 6), postMat)
+      post.position.y = 2.1
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.6), isSharp ? sharpMat : mildMat)
+      board.position.y = 4.2
+      // 往左轉時水平翻轉貼圖讓箭頭指向左邊
+      if (turn > 0) board.scale.x = -1
+      group.add(post, board)
+      this.root.add(group)
     }
   }
 
@@ -696,14 +769,14 @@ export class KartWorld3D {
     this.particles.update(dt)
   }
 
-  /** 第三人稱追尾鏡頭（隨坡度 pitch 仰望上坡／俯衝下坡，開氮氣 FOV 暴張至 84°＋鏡頭微震！） */
+  /** 第三人稱追尾鏡頭（完全零震動、平順跟隨坡度 pitch，開氮氣溫和拉開 FOV 呈現速度感） */
   updateChaseCamera(
     camera: THREE.PerspectiveCamera,
     targetId: string,
     dt: number,
     boostLv: 0 | 1 | 2,
-    now: number,
-    distance = 12.2,
+    _now: number,
+    distance = 11.4,
     height = 5.4,
   ) {
     const rig = this.karts.get(targetId)
@@ -711,34 +784,30 @@ export class KartWorld3D {
 
     const fwdX = Math.sin(rig.curH)
     const fwdZ = Math.cos(rig.curH)
-    const extraDist = boostLv === 2 ? 2.2 : boostLv === 1 ? 1.1 : 0
+    const extraDist = boostLv === 2 ? 1.8 : boostLv === 1 ? 0.9 : 0
     const dist = distance + extraDist
-    // 上坡時鏡頭略低仰望坡頂、下坡時鏡頭略高俯衝前方大坡！
-    const slopeCamY = -Math.sin(rig.curPitch) * 4.5
+    const slopeCamY = -Math.sin(rig.curPitch) * 3.2
     const desiredPos = new THREE.Vector3(rig.curX - fwdX * dist, rig.curY + height + slopeCamY, rig.curZ - fwdZ * dist)
-    const lookY = rig.curY + 2.2 + Math.sin(rig.curPitch) * 14
-    const desiredLook = new THREE.Vector3(rig.curX + fwdX * 26, lookY, rig.curZ + fwdZ * 26)
+    const lookY = rig.curY + 2.3 + Math.sin(rig.curPitch) * 12
+    const desiredLook = new THREE.Vector3(rig.curX + fwdX * 28, lookY, rig.curZ + fwdZ * 28)
 
     if (!this.camInit) {
       this.camPos.copy(desiredPos)
       this.camLook.copy(desiredLook)
       this.camInit = true
     } else {
-      const k = 1 - Math.exp(-10 * Math.min(0.05, Math.max(0.001, dt)))
+      const k = 1 - Math.exp(-8.5 * Math.min(0.05, Math.max(0.001, dt)))
       this.camPos.lerp(desiredPos, k)
       this.camLook.lerp(desiredLook, k)
     }
 
-    // 超級氮氣高速震動感（Camera Shake）
-    const shakeAmp = boostLv === 2 ? 0.24 : boostLv === 1 ? 0.09 : 0
-    const sx = shakeAmp ? Math.sin(now * 67) * shakeAmp : 0
-    const sy = shakeAmp ? Math.cos(now * 83) * shakeAmp : 0
-    camera.position.set(this.camPos.x + sx, this.camPos.y + sy, this.camPos.z)
+    // 整個螢幕完全不晃動（0 Camera Shake）
+    camera.position.copy(this.camPos)
     camera.lookAt(this.camLook)
 
-    const targetFov = boostLv === 2 ? 84 : boostLv === 1 ? 74 : 62
+    const targetFov = boostLv === 2 ? 74 : boostLv === 1 ? 68 : 60
     if (Math.abs(camera.fov - targetFov) > 0.1) {
-      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 9)
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6.5)
       camera.updateProjectionMatrix()
     }
   }
