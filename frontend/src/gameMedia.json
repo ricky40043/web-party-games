@@ -5115,5 +5115,22 @@
    "outputFps": 30,
    "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce"
   }
+ },
+ "302-bubble-kart": {
+  "thumbnail": "🏎️",
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.133333,
+   "outputFps": 30,
+   "sourceRevision": "dc6339000e7387ae9521c6bbe5577a6d7893a4d4"
+  }
  }
 }

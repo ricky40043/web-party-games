@@ -84,6 +84,8 @@ export interface ControllerConfig {
   voyageRoll?: boolean
   /** SnowCraft dual-touch movement and slingshot. */
   snowSling?: boolean
+  /** 3D Kart third-person chase camera controller. */
+  kartChase?: boolean
   /** rhythm 的軌道數 */
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
@@ -115,6 +117,12 @@ export interface ControllerState {
   /** touchpad grid 的格子數 */
   rows?: number
   cols?: number
+  /** 302 泡泡卡丁車手機端 3D 追尾視角即時狀態 */
+  kartView?: {
+    selfId: string
+    palette: { id: string; hex: string }[]
+    snap: unknown
+  }
   [key: string]: unknown
 }
 
