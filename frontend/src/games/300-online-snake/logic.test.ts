@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  BOOST_DEDUCT_INTERVAL_SEC,
+  BULLET_SPEED,
   DEFAULT_GRID_SIZE,
   FOOD_SCORE,
   OnlineSnakeLogic,
   buildInitialBody,
   consumeDirection,
   enqueueDirection,
+  formatDeathCause,
   getSpawnConfigs,
   type SnakePlayerInit,
 } from './logic'
@@ -362,6 +365,232 @@ describe('300-online-snake logic', () => {
         expect(seg.x).toBeLessThan(20)
         expect(seg.y).toBeGreaterThanOrEqual(0)
         expect(seg.y).toBeLessThan(20)
+      }
+    }
+  })
+
+  it('攻擊射擊：長度 > 3 扣 1 格發射、每 tick 飛 2 格、撞牆消失', () => {
+    const logicOff = new OnlineSnakeLogic(makePlayers(2), makeRng(20), { attackEnabled: false })
+    const p1Off = logicOff.getSnake('p1')!
+    p1Off.body.push({ x: 0, y: 2 })
+    expect(logicOff.shoot('p1')).toBeNull()
+
+    const logic = new OnlineSnakeLogic(makePlayers(2), makeRng(21), {
+      gridSize: 20,
+      attackEnabled: true,
+    })
+    const p1 = logic.getSnake('p1')!
+    // 起始長度 3 不可射擊
+    expect(p1.body).toHaveLength(3)
+    expect(logic.shoot('p1')).toBeNull()
+
+    // 設為長度 5，往右面向空地
+    p1.body = [
+      { x: 5, y: 10 },
+      { x: 4, y: 10 },
+      { x: 3, y: 10 },
+      { x: 2, y: 10 },
+      { x: 1, y: 10 },
+    ]
+    p1.direction = 'RIGHT'
+    p1.directionQueue = []
+
+    const shootEv = logic.shoot('p1')
+    expect(shootEv?.type).toBe('shoot')
+    // 扣 1 格尾巴 → 剩 4 格
+    expect(p1.body).toHaveLength(4)
+    // 子彈出生在蛇頭前方 1 格 (6, 10)
+    expect(logic.bullets).toHaveLength(1)
+    expect(logic.bullets[0]!.x).toBe(6)
+    expect(logic.bullets[0]!.y).toBe(10)
+
+    // 推進 1 tick：子彈應飛 BULLET_SPEED (2) 格至 (8, 10)
+    logic.stepTick()
+    expect(logic.bullets).toHaveLength(1)
+    expect(logic.bullets[0]!.x).toBe(6 + BULLET_SPEED)
+    expect(logic.bullets[0]!.y).toBe(10)
+
+    // 持續推進直到子彈撞右牆消失
+    for (let i = 0; i < 10; i++) logic.stepTick()
+    expect(logic.bullets).toHaveLength(0)
+  })
+
+  it('攻擊射擊：命中 4 格敵蛇扣 3 格尾巴並轉屍體食物，敵蛇剩 1 格存活', () => {
+    const logic = new OnlineSnakeLogic(makePlayers(2), makeRng(22), {
+      gridSize: 20,
+      attackEnabled: true,
+      mode: 'classic',
+    })
+    const p1 = logic.getSnake('p1')!
+    const p2 = logic.getSnake('p2')!
+
+    p1.body = [
+      { x: 5, y: 10 },
+      { x: 4, y: 10 },
+      { x: 3, y: 10 },
+      { x: 2, y: 10 },
+    ]
+    p1.direction = 'RIGHT'
+    p1.directionQueue = []
+
+    // p2 為 4 格蛇，垂直經過 (8, 10)（子彈第 1 tick 會從 6 飛到 7、8）
+    p2.body = [
+      { x: 8, y: 9 },
+      { x: 8, y: 10 },
+      { x: 8, y: 11 },
+      { x: 8, y: 12 },
+    ]
+    p2.direction = 'UP'
+    p2.directionQueue = []
+    logic.food = []
+
+    logic.shoot('p1')
+    const events = logic.stepTick()
+
+    expect(events.some((e) => e.type === 'bullet_hit' && e.playerId === 'p2' && !e.killed)).toBe(true)
+    expect(p2.alive).toBe(true)
+    expect(p2.body).toHaveLength(1)
+    expect(logic.bullets).toHaveLength(0)
+    // 被打掉的 3 格尾巴應轉為金色屍體食物
+    const corpses = logic.food.filter((f) => f.type === 'corpse' && f.ownerId === 'p2')
+    expect(corpses.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('攻擊射擊：命中 <= 3 格敵蛇一槍打死、變屍體食物並計入擊殺戰報', () => {
+    const logic = new OnlineSnakeLogic(makePlayers(2), makeRng(23), {
+      gridSize: 20,
+      attackEnabled: true,
+      mode: 'classic',
+    })
+    const p1 = logic.getSnake('p1')!
+    const p2 = logic.getSnake('p2')!
+
+    p1.body = [
+      { x: 5, y: 10 },
+      { x: 4, y: 10 },
+      { x: 3, y: 10 },
+      { x: 2, y: 10 },
+    ]
+    p1.direction = 'RIGHT'
+    p1.directionQueue = []
+
+    // p2 為 3 格蛇，正好在子彈路徑上
+    p2.body = [
+      { x: 8, y: 9 },
+      { x: 8, y: 10 },
+      { x: 8, y: 11 },
+    ]
+    p2.direction = 'UP'
+    p2.directionQueue = []
+    logic.food = []
+
+    logic.shoot('p1')
+    const events = logic.stepTick()
+
+    expect(events.some((e) => e.type === 'bullet_hit' && e.playerId === 'p2' && e.killed)).toBe(true)
+    expect(p2.alive).toBe(false)
+    expect(p2.deathCause?.type).toBe('bullet')
+    expect(p2.deathCause?.killerId).toBe('p1')
+    expect(formatDeathCause(p2.deathCause)).toContain('玩家1')
+    expect(p2.body).toEqual([])
+    expect(logic.food.filter((f) => f.type === 'corpse' && f.ownerId === 'p2').length).toBe(3)
+    expect(logic.finished).toBe(true)
+  })
+
+  it('加速衝刺：開啟後每 tick 走 2 格、每 2 秒扣 1 格尾巴，長度 <= 3 自動關閉', () => {
+    const logic = new OnlineSnakeLogic(makePlayers(2), makeRng(24), {
+      gridSize: 30,
+      boostEnabled: true,
+      tickSec: 0.1,
+      duration: 60,
+    })
+    const p1 = logic.getSnake('p1')!
+    // 長度 3 時不能開啟加速
+    expect(logic.toggleBoost('p1')).toEqual({ active: false, changed: false })
+
+    // 設為長度 4，往右面向空地
+    p1.body = [
+      { x: 5, y: 10 },
+      { x: 4, y: 10 },
+      { x: 3, y: 10 },
+      { x: 2, y: 10 },
+    ]
+    p1.direction = 'RIGHT'
+    p1.directionQueue = []
+    logic.food = []
+
+    logic.now = 0
+    expect(logic.toggleBoost('p1')).toEqual({ active: true, changed: true })
+    expect(p1.boostActive).toBe(true)
+
+    // 1 個 tick 走 2 格（x: 5 -> 7）
+    logic.now = 0.1
+    logic.stepTick()
+    expect(p1.body[0]).toEqual({ x: 7, y: 10 })
+    expect(p1.body).toHaveLength(4)
+    expect(p1.boostActive).toBe(true)
+
+    // 經過 2.0 秒：扣 1 格尾巴 → 長度降為 3 → 自動關閉加速，本 tick 只走正常 1 格（x: 7 -> 8）
+    logic.now = BOOST_DEDUCT_INTERVAL_SEC
+    logic.stepTick()
+    expect(p1.body).toHaveLength(3)
+    expect(p1.boostActive).toBe(false)
+    expect(p1.body[0]).toEqual({ x: 8, y: 10 })
+
+    // 之後維持正常速度（1 格/tick）
+    logic.now = BOOST_DEDUCT_INTERVAL_SEC + 0.1
+    logic.stepTick()
+    expect(p1.body[0]).toEqual({ x: 9, y: 10 })
+  })
+
+  it('計時模式支援「最後長度」與「最後分數」兩種勝制排序', () => {
+    // 1. 最後長度勝制：p1 較長但分數較低 → p1 排第一
+    const lenLogic = new OnlineSnakeLogic(makePlayers(2), makeRng(25), {
+      mode: 'timed',
+      timedWinCondition: 'length',
+      duration: 30,
+    })
+    const lp1 = lenLogic.getSnake('p1')!
+    const lp2 = lenLogic.getSnake('p2')!
+    lp1.body.push({ x: 0, y: 2 }, { x: 0, y: 3 }, { x: 0, y: 4 }) // 長度 6
+    lp1.score = 10
+    lp2.score = 150 // 長度 3，分數高
+
+    expect(lenLogic.getRankings()[0]!.playerId).toBe('p1')
+    expect(lenLogic.getHumanScores().p1!).toBeGreaterThan(lenLogic.getHumanScores().p2!)
+
+    // 2. 最後分數勝制：p2 分數較高但較短 → p2 排第一
+    const scoreLogic = new OnlineSnakeLogic(makePlayers(2), makeRng(26), {
+      mode: 'timed',
+      timedWinCondition: 'score',
+      duration: 30,
+    })
+    const sp1 = scoreLogic.getSnake('p1')!
+    const sp2 = scoreLogic.getSnake('p2')!
+    sp1.body.push({ x: 0, y: 2 }, { x: 0, y: 3 }, { x: 0, y: 4 }) // 長度 6
+    sp1.score = 10
+    sp2.score = 150 // 長度 3，分數高
+
+    expect(scoreLogic.getRankings()[0]!.playerId).toBe('p2')
+    expect(scoreLogic.getHumanScores().p2!).toBeGreaterThan(scoreLogic.getHumanScores().p1!)
+  })
+
+  it('支援不同地圖格數（20 / 24 / 30）與食物數量（3 / 5 / 8）', () => {
+    for (const gridSize of [20, 24, 30]) {
+      for (const foodCount of [3, 5, 8]) {
+        const logic = new OnlineSnakeLogic(makePlayers(4), makeRng(gridSize * 10 + foodCount), {
+          gridSize,
+          foodCount,
+        })
+        expect(logic.gridSize).toBe(gridSize)
+        expect(logic.foodCount).toBe(foodCount)
+        expect(logic.food).toHaveLength(foodCount)
+        for (const f of logic.food) {
+          expect(f.x).toBeGreaterThanOrEqual(0)
+          expect(f.x).toBeLessThan(gridSize)
+          expect(f.y).toBeGreaterThanOrEqual(0)
+          expect(f.y).toBeLessThan(gridSize)
+        }
       }
     }
   })

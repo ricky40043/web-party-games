@@ -3,8 +3,8 @@
   "gameId": "300-online-snake",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce",
-  "capturedAt": "2026-12-19T05:09:15.770Z",
+  "sourceRevision": "ceb3b8a30f2402adb868d659781968c610b643af",
+  "capturedAt": "2026-12-19T15:37:29.243Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -20,19 +20,19 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 83,
+  "inputCount": 93,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.082597900390626,
-      "rawFrames": 725,
-      "uniqueFrames": 725,
-      "effectiveFps": 59.920888369263146,
+      "captureSeconds": 12.31576806640625,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00437780374998,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 33.33203125,
-      "outputFrames": 362,
-      "dynamicSeconds": 12.082597900390626,
+      "longestSourceGapMs": 16.66796875,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.31576806640625,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -44,18 +44,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.066667,
-    "bytes": 240240,
-    "sha256": "c1022125ab2bc9245e765d423f84e6fbb87576b5bf2b60968e196463366d5279"
+    "seconds": 12.3,
+    "bytes": 256696,
+    "sha256": "96dedfd5e756a1426a0642c5595d40f789ed301cf8c593654e7ede61950115aa"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.066,
-    "bytes": 494000,
-    "sha256": "5d8c36e4d492288bcb4088bed29f79e41aa1211a0b9a18b7b8e1d4bd16e333e0"
+    "seconds": 12.3,
+    "bytes": 519676,
+    "sha256": "389336e0c643a5d0caa135b004a12f6ccbf8c6ea999a0e8cd433c54cf83b70b2"
   },
   "notes": [],
   "failureReason": null

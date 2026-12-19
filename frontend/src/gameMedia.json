@@ -5094,9 +5094,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 12.066667,
+   "seconds": 12.3,
    "outputFps": 30,
-   "sourceRevision": "92c3c98a1db355b60ecb8bd9372d98a77a6ba4ce"
+   "sourceRevision": "ceb3b8a30f2402adb868d659781968c610b643af"
   }
  },
  "301-bomberman": {
@@ -5111,9 +5111,9 @@
   "preview3D": true,
   "quality": {
    "version": 2,
-   "seconds": 15.233333,
+   "seconds": 12.566667,
    "outputFps": 30,
-   "sourceRevision": "85c68ce5048f172a282e80e97bd411657b283d08"
+   "sourceRevision": "ceb3b8a30f2402adb868d659781968c610b643af"
   }
  },
  "302-bubble-kart": {

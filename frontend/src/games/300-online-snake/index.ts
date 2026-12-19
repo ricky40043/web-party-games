@@ -11,6 +11,7 @@ import {
 } from '@/sdk'
 import { realSeconds } from '@/sdk/time-scale'
 import {
+  DEFAULT_FOOD_COUNT,
   DEFAULT_GRID_SIZE,
   DIR_DELTA,
   OnlineSnakeLogic,
@@ -88,13 +89,20 @@ class OnlineSnakeGame implements MiniGame {
   private particles: Particle[] = []
   private floatingTexts: FloatingText[] = []
   private killFeed: KillFeedItem[] = []
+  private boostTrailAcc = 0
 
   constructor(private ctx: GameContext) {}
 
   initialize(): void {
     const mode = this.ctx.options?.mode === 1 ? 'timed' : 'classic'
+    const winCondition = this.ctx.options?.winCondition === 1 ? 'score' : 'length'
+    const attackEnabled = this.ctx.options?.attack === 1
+    const boostEnabled = this.ctx.options?.boost === 1
     const wallDeath = this.ctx.options?.wallDeath === 0 ? false : true
-    const gridSize = this.ctx.options?.gridSize === 24 ? 24 : DEFAULT_GRID_SIZE
+    const rawGrid = this.ctx.options?.gridSize
+    const gridSize = rawGrid === 24 || rawGrid === 30 ? rawGrid : DEFAULT_GRID_SIZE
+    const rawFood = this.ctx.options?.foodCount
+    const foodCount = rawFood === 5 || rawFood === 8 ? rawFood : DEFAULT_FOOD_COUNT
 
     const players: SnakePlayerInit[] = this.ctx.players.map((p) => ({
       id: p.id,
@@ -123,8 +131,12 @@ class OnlineSnakeGame implements MiniGame {
 
     this.logic = new OnlineSnakeLogic(players, this.ctx.random, {
       gridSize,
+      foodCount,
       mode,
+      timedWinCondition: winCondition,
       wallDeath,
+      attackEnabled,
+      boostEnabled,
       duration: this.ctx.duration,
     })
 
@@ -162,6 +174,25 @@ class OnlineSnakeGame implements MiniGame {
     if (input.inputType !== 'press') return
     const id = String(input.inputData?.id ?? '')
     if (!id) return
+
+    if (id === 'shoot') {
+      const ev = this.logic.shoot(input.playerId)
+      if (ev) {
+        this.handleEvents([ev], this.logic.now)
+        this.syncControllerFor(input.playerId)
+      }
+      return
+    }
+
+    if (id === 'boost') {
+      const res = this.logic.toggleBoost(input.playerId)
+      if (res.changed) {
+        if (res.active) this.ctx.audio.whoosh()
+        this.syncControllerFor(input.playerId)
+      }
+      return
+    }
+
     const res = this.logic.setDirection(input.playerId, id)
     if (res.accepted) {
       this.syncControllerFor(input.playerId)
@@ -311,6 +342,24 @@ class OnlineSnakeGame implements MiniGame {
       } else if (ev.type === 'bounce') {
         this.ctx.audio.whoosh()
         this.spawnParticles(cx, cy, '#38bdf8', 8)
+      } else if (ev.type === 'shoot') {
+        this.ctx.audio.beep(880, 0.06, 'sawtooth', 0.14)
+        this.spawnParticles(cx, cy, '#fde047', 6)
+      } else if (ev.type === 'bullet_hit') {
+        this.ctx.audio.beep(220, 0.14, 'square', 0.22)
+        this.spawnParticles(cx, cy, '#fb923c', 12)
+        this.spawnParticles(cx, cy, '#fde047', 8)
+        this.spawnParticles(cx, cy, ev.color, 8)
+        if (!ev.killed) {
+          this.floatingTexts.push({
+            x: cx,
+            y: cy - 16,
+            text: '💥 -3 格！',
+            color: '#fde047',
+            life: 0.9,
+            maxLife: 0.9,
+          })
+        }
       }
     }
   }
@@ -333,6 +382,33 @@ class OnlineSnakeGame implements MiniGame {
   }
 
   private updateEffects(dt: number): void {
+    // 加速中的蛇持續產生尾流速度粒子
+    if (this.started && !this.logic.finished && this.logic.boostEnabled) {
+      this.boostTrailAcc += dt
+      if (this.boostTrailAcc >= 0.04) {
+        this.boostTrailAcc = 0
+        const tile = BOARD_SIZE / this.logic.gridSize
+        for (const snake of this.logic.getAliveSnakes()) {
+          if (!snake.boostActive || snake.body.length === 0) continue
+          const tail = snake.body[snake.body.length - 1]!
+          const d = DIR_DELTA[snake.direction]
+          const tx = BOARD_X + (tail.x + 0.5) * tile + (this.ctx.random() - 0.5) * tile * 0.45
+          const ty = BOARD_Y + (tail.y + 0.5) * tile + (this.ctx.random() - 0.5) * tile * 0.45
+          const speed = 75 + this.ctx.random() * 95
+          this.particles.push({
+            x: tx,
+            y: ty,
+            vx: -d.dx * speed + (this.ctx.random() - 0.5) * 45,
+            vy: -d.dy * speed + (this.ctx.random() - 0.5) * 45,
+            size: 3.5 + this.ctx.random() * 3.5,
+            color: this.ctx.random() < 0.55 ? '#fde047' : '#38bdf8',
+            life: 0.28 + this.ctx.random() * 0.18,
+            maxLife: 0.46,
+          })
+        }
+      }
+    }
+
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i]!
       p.x += p.vx * dt
@@ -375,18 +451,46 @@ class OnlineSnakeGame implements MiniGame {
       }
     } else if (this.logic.isInvincible(snake)) {
       prompt = `${roster.emoji} 你的蛇・🛡️ 無敵保護｜${DIR_LABEL[snake.nextDirection]}`
+    } else if (snake.boostActive) {
+      prompt = `${roster.emoji} 你的蛇・⚡ 加速衝刺｜${DIR_LABEL[snake.nextDirection]}`
     } else {
       prompt = `${roster.emoji} 你的蛇｜方向 ${DIR_LABEL[snake.nextDirection]}`
     }
 
-    this.ctx.sendToPlayers(
-      {
-        prompt,
-        score: `長度 ${len} 格｜${snake.score} 分`,
-        locked: !snake.alive || this.logic.finished,
-      },
-      [playerId],
-    )
+    const payload: {
+      prompt: string
+      score: string
+      locked: boolean
+      buttons?: ControllerButton[]
+    } = {
+      prompt,
+      score: `長度 ${len} 格｜${snake.score} 分`,
+      locked: !snake.alive || this.logic.finished,
+    }
+
+    if (this.logic.attackEnabled || this.logic.boostEnabled) {
+      const canAction = snake.alive && snake.body.length > 3
+      const buttons: ControllerButton[] = [...DIRECTION_BUTTONS]
+      if (this.logic.attackEnabled) {
+        buttons.push({
+          id: 'shoot',
+          label: '🔫 射擊',
+          color: canAction ? '#ef4444' : '#475569',
+          hint: canAction ? '耗 1 格發射' : '需長度 > 3',
+        })
+      }
+      if (this.logic.boostEnabled) {
+        buttons.push({
+          id: 'boost',
+          label: snake.boostActive ? '⚡ 加速中' : '⚡ 加速',
+          color: snake.boostActive ? '#eab308' : canAction ? '#06b6d4' : '#475569',
+          hint: snake.boostActive ? '點擊關閉' : canAction ? '2x 速・2秒-1格' : '需長度 > 3',
+        })
+      }
+      payload.buttons = buttons
+    }
+
+    this.ctx.sendToPlayers(payload, [playerId])
   }
 
   private paint(_dt: number): void {
@@ -408,6 +512,7 @@ class OnlineSnakeGame implements MiniGame {
     this.drawFood(g)
     this.drawRespawnPreviews(g)
     this.drawSnakes(g)
+    this.drawBullets(g)
     this.drawEffects(g)
     this.drawHud(g)
 
@@ -555,22 +660,35 @@ class OnlineSnakeGame implements MiniGame {
 
         if (isHead) {
           g.save()
-          g.shadowColor = snake.color
-          g.shadowBlur = 16
+          g.shadowColor = snake.boostActive ? '#facc15' : snake.color
+          g.shadowBlur = snake.boostActive ? 24 : 16
           g.fillStyle = snake.color
           g.beginPath()
           g.roundRect(px, py, w, w, radius)
           g.fill()
-          g.strokeStyle = 'rgba(255,255,255,0.75)'
-          g.lineWidth = 2.5
+          g.strokeStyle = snake.boostActive ? '#fde047' : 'rgba(255,255,255,0.75)'
+          g.lineWidth = snake.boostActive ? 3.5 : 2.5
           g.stroke()
           g.restore()
         } else {
           g.fillStyle = snake.color
           g.globalAlpha = alpha * (0.92 - ratio * 0.28)
-          g.beginPath()
-          g.roundRect(px, py, w, w, radius)
-          g.fill()
+          if (snake.boostActive) {
+            g.save()
+            g.shadowColor = '#facc15'
+            g.shadowBlur = 14
+            g.beginPath()
+            g.roundRect(px, py, w, w, radius)
+            g.fill()
+            g.strokeStyle = 'rgba(253, 224, 71, 0.85)'
+            g.lineWidth = 2.2
+            g.stroke()
+            g.restore()
+          } else {
+            g.beginPath()
+            g.roundRect(px, py, w, w, radius)
+            g.fill()
+          }
         }
       }
 
@@ -679,6 +797,51 @@ class OnlineSnakeGame implements MiniGame {
     g.restore()
   }
 
+  private drawBullets(g: CanvasRenderingContext2D): void {
+    if (this.logic.bullets.length === 0) return
+    const tile = BOARD_SIZE / this.logic.gridSize
+    const r = Math.max(5, tile * 0.24)
+
+    for (const b of this.logic.bullets) {
+      const cx = BOARD_X + (b.x + 0.5) * tile
+      const cy = BOARD_Y + (b.y + 0.5) * tile
+      const tailX = cx - b.dx * tile * 1.45
+      const tailY = cy - b.dy * tile * 1.45
+
+      g.save()
+      // 發光子彈軌跡尾跡
+      const grad = g.createLinearGradient(tailX, tailY, cx, cy)
+      grad.addColorStop(0, 'rgba(253, 224, 71, 0)')
+      grad.addColorStop(0.6, b.color)
+      grad.addColorStop(1, '#ffffff')
+      g.strokeStyle = grad
+      g.lineWidth = r * 1.35
+      g.lineCap = 'round'
+      g.shadowColor = b.color
+      g.shadowBlur = 16
+      g.beginPath()
+      g.moveTo(tailX, tailY)
+      g.lineTo(cx, cy)
+      g.stroke()
+
+      // 子彈發光本體
+      g.shadowColor = '#fde047'
+      g.shadowBlur = 18
+      g.fillStyle = b.color
+      g.beginPath()
+      g.arc(cx, cy, r, 0, Math.PI * 2)
+      g.fill()
+
+      // 亮白核心
+      g.shadowBlur = 0
+      g.fillStyle = '#ffffff'
+      g.beginPath()
+      g.arc(cx, cy, r * 0.52, 0, Math.PI * 2)
+      g.fill()
+      g.restore()
+    }
+  }
+
   private drawEffects(g: CanvasRenderingContext2D): void {
     for (const p of this.particles) {
       g.save()
@@ -705,18 +868,23 @@ class OnlineSnakeGame implements MiniGame {
     draw.roundRect(g, HUD_X, 60, HUD_W, 148, 22, 'rgba(20, 26, 48, 0.9)', '#2d375a', 2.5)
     draw.text(g, '🐍 多人貪食蛇', HUD_X + 28, 104, 38, '#ffffff', 'left', 900)
 
-    const modeLabel = this.logic.mode === 'classic' ? '經典生存' : '限時復活'
+    const modeLabel =
+      this.logic.mode === 'classic'
+        ? '經典生存'
+        : this.logic.timedWinCondition === 'score'
+          ? '限時・分數勝'
+          : '限時・長度勝'
     const wallLabel = this.logic.wallDeath ? '撞牆即死' : '撞牆反彈'
-    draw.roundRect(g, HUD_X + 345, 84, 150, 40, 14, 'rgba(99, 102, 241, 0.25)', '#818cf8', 2)
-    draw.text(g, modeLabel, HUD_X + 420, 105, 22, '#c7d2fe', 'center', 700)
+    draw.roundRect(g, HUD_X + 310, 74, 175, 36, 12, 'rgba(99, 102, 241, 0.25)', '#818cf8', 2)
+    draw.text(g, modeLabel, HUD_X + 397, 93, 20, '#c7d2fe', 'center', 700)
 
     draw.roundRect(
       g,
-      HUD_X + 510,
-      84,
-      150,
-      40,
-      14,
+      HUD_X + 495,
+      74,
+      125,
+      36,
+      12,
       this.logic.wallDeath ? 'rgba(244, 63, 94, 0.22)' : 'rgba(56, 189, 248, 0.22)',
       this.logic.wallDeath ? '#fb7185' : '#38bdf8',
       2,
@@ -724,13 +892,25 @@ class OnlineSnakeGame implements MiniGame {
     draw.text(
       g,
       wallLabel,
-      HUD_X + 585,
-      105,
-      22,
+      HUD_X + 557,
+      93,
+      20,
       this.logic.wallDeath ? '#fecdd3' : '#bae6fd',
       'center',
       700,
     )
+
+    // 射擊 / 加速徽章
+    if (this.logic.attackEnabled || this.logic.boostEnabled) {
+      const featureText = [
+        this.logic.attackEnabled ? '🔫射擊' : '',
+        this.logic.boostEnabled ? '⚡加速' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+      draw.roundRect(g, HUD_X + 628, 74, 108, 36, 12, 'rgba(234, 179, 8, 0.22)', '#facc15', 2)
+      draw.text(g, featureText, HUD_X + 682, 93, 16, '#fef08a', 'center', 700)
+    }
 
     // 剩餘時間條 + 存活數
     const remaining = this.logic.getRemainingSec()
@@ -828,6 +1008,9 @@ class OnlineSnakeGame implements MiniGame {
       } else if (snake && this.logic.isInvincible(snake)) {
         statusText = '🛡️ 無敵中'
         statusColor = '#93c5fd'
+      } else if (snake && snake.boostActive) {
+        statusText = '⚡ 加速衝刺中'
+        statusColor = '#fde047'
       }
       draw.text(g, statusText, HUD_X + 132, y + 53, 18, statusColor, 'left', 600)
 
@@ -841,12 +1024,15 @@ class OnlineSnakeGame implements MiniGame {
     const feedY = 910
     draw.roundRect(g, HUD_X, feedY, HUD_W, 110, 16, 'rgba(15, 20, 38, 0.85)', '#263052', 2)
     if (this.killFeed.length === 0) {
+      const tips: string[] = ['吃紅球長大 +10 分・死亡掉落金球 10 秒消失']
+      if (this.logic.attackEnabled) tips.push('🔫射擊扣1格打掉對手3格')
+      if (this.logic.boostEnabled) tips.push('⚡加速2倍速(2秒-1格)')
       draw.text(
         g,
-        '吃紅球長大 +10 分・死亡掉落金球 10 秒消失',
+        tips.join('｜'),
         HUD_X + HUD_W / 2,
         feedY + 55,
-        22,
+        tips.length > 1 ? 18 : 22,
         '#94a3b8',
         'center',
         600,

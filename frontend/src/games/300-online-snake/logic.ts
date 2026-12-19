@@ -15,7 +15,18 @@ export interface FoodItem {
   expiresAt?: number // 邏輯時間（秒）
 }
 
-export type DeathCauseType = 'wall' | 'self' | 'body' | 'head_collision' | 'disconnect'
+export type DeathCauseType = 'wall' | 'self' | 'body' | 'head_collision' | 'disconnect' | 'bullet'
+
+export interface BulletState {
+  id: string
+  playerId: string
+  x: number
+  y: number
+  dx: number
+  dy: number
+  color: string
+  checkSpawnTile?: boolean
+}
 
 export interface DeathCause {
   type: DeathCauseType
@@ -45,6 +56,8 @@ export interface SnakeState {
   deathCause: DeathCause | null
   invincibleUntil: number | null // 邏輯時間（秒）
   pendingRespawn: { x: number; y: number; dir: Direction } | null
+  boostActive: boolean
+  lastBoostDeductAt: number | null // 上次加速扣尾巴的邏輯時間（秒）
 }
 
 export interface DeathLogEntry {
@@ -56,7 +69,7 @@ export interface DeathLogEntry {
 }
 
 export interface SnakeEvent {
-  type: 'eat' | 'death' | 'respawn' | 'bounce'
+  type: 'eat' | 'death' | 'respawn' | 'bounce' | 'shoot' | 'bullet_hit'
   playerId: string
   x: number
   y: number
@@ -65,6 +78,9 @@ export interface SnakeEvent {
   foodType?: 'regular' | 'corpse'
   cause?: DeathCause
   bodySnapshot?: GridPoint[]
+  killerId?: string
+  killerName?: string
+  killed?: boolean
 }
 
 export interface EnqueueResult {
@@ -82,6 +98,8 @@ export interface SnakeGameConfig {
   duration?: number
   timedWinCondition?: TimedWinCondition
   wallDeath?: boolean
+  attackEnabled?: boolean
+  boostEnabled?: boolean
   respawnDelaySec?: number
   invincibleSec?: number
   corpseExpireSec?: number
@@ -97,6 +115,9 @@ export const DEFAULT_INVINCIBLE_SEC = 5
 export const RESPAWN_SAFE_RADIUS = 5
 export const MAX_QUEUED_DIRECTIONS = 2
 export const FOOD_SCORE = 10
+export const BULLET_SPEED = 2
+export const BULLET_DAMAGE_SEGMENTS = 3
+export const BOOST_DEDUCT_INTERVAL_SEC = 2.0
 
 export const DIR_DELTA: Record<Direction, { dx: number; dy: number }> = {
   UP: { dx: 0, dy: -1 },
@@ -208,6 +229,8 @@ export class OnlineSnakeLogic {
   readonly duration: number
   readonly timedWinCondition: TimedWinCondition
   readonly wallDeath: boolean
+  readonly attackEnabled: boolean
+  readonly boostEnabled: boolean
   readonly respawnDelaySec: number
   readonly invincibleSec: number
   readonly corpseExpireSec: number
@@ -216,6 +239,7 @@ export class OnlineSnakeLogic {
   readonly playerOrder: string[] = []
   readonly humanIds: string[] = []
   food: FoodItem[] = []
+  bullets: BulletState[] = []
   deathLog: DeathLogEntry[] = []
   respawnQueue: Map<string, number> = new Map() // playerId -> respawnAt (邏輯秒)
 
@@ -224,6 +248,7 @@ export class OnlineSnakeLogic {
   finished = false
 
   private tickAccumulator = 0
+  private bulletIdCounter = 0
   private rng: () => number
 
   constructor(
@@ -239,6 +264,8 @@ export class OnlineSnakeLogic {
     this.duration = config.duration ?? 60
     this.timedWinCondition = config.timedWinCondition ?? 'length'
     this.wallDeath = config.wallDeath ?? true
+    this.attackEnabled = config.attackEnabled ?? false
+    this.boostEnabled = config.boostEnabled ?? false
     this.respawnDelaySec = config.respawnDelaySec ?? DEFAULT_RESPAWN_DELAY_SEC
     this.invincibleSec = config.invincibleSec ?? DEFAULT_INVINCIBLE_SEC
     this.corpseExpireSec = config.corpseExpireSec ?? DEFAULT_CORPSE_EXPIRE_SEC
@@ -261,6 +288,8 @@ export class OnlineSnakeLogic {
         deathCause: null,
         invincibleUntil: null,
         pendingRespawn: null,
+        boostActive: false,
+        lastBoostDeductAt: null,
       }
       this.snakes.set(p.id, snake)
       this.playerOrder.push(p.id)
@@ -304,6 +333,68 @@ export class OnlineSnakeLogic {
     const snake = this.snakes.get(playerId)
     if (!snake) return { accepted: false, reason: 'not_alive' }
     return enqueueDirection(snake, direction)
+  }
+
+  /** 攻擊射擊：長度 > 3 時消耗尾巴 1 格，從蛇頭前方 1 格朝目前方向發射高速子彈 */
+  shoot(playerId: string): SnakeEvent | null {
+    if (this.finished || !this.attackEnabled) return null
+    const snake = this.snakes.get(playerId)
+    if (!snake || !snake.alive || snake.body.length <= 3) return null
+
+    // 消耗尾巴 1 格
+    snake.body.pop()
+    if (snake.body.length <= 3 && snake.boostActive) {
+      snake.boostActive = false
+      snake.lastBoostDeductAt = null
+    }
+
+    const head = snake.body[0]!
+    const d = DIR_DELTA[snake.direction]
+    const bx = head.x + d.dx
+    const by = head.y + d.dy
+
+    if (bx >= 0 && bx < this.gridSize && by >= 0 && by < this.gridSize) {
+      this.bullets.push({
+        id: `${playerId}_${++this.bulletIdCounter}`,
+        playerId,
+        x: bx,
+        y: by,
+        dx: d.dx,
+        dy: d.dy,
+        color: snake.color,
+        checkSpawnTile: true,
+      })
+    }
+
+    return {
+      type: 'shoot',
+      playerId,
+      x: Math.max(0, Math.min(this.gridSize - 1, bx)),
+      y: Math.max(0, Math.min(this.gridSize - 1, by)),
+      color: snake.color,
+      name: snake.name,
+    }
+  }
+
+  /** 切換加速衝刺開關（需開啟 boostEnabled 且長度 > 3 才能開啟） */
+  toggleBoost(playerId: string): { active: boolean; changed: boolean } {
+    if (this.finished || !this.boostEnabled) return { active: false, changed: false }
+    const snake = this.snakes.get(playerId)
+    if (!snake || !snake.alive) return { active: false, changed: false }
+
+    if (snake.boostActive) {
+      snake.boostActive = false
+      snake.lastBoostDeductAt = null
+      return { active: false, changed: true }
+    }
+
+    if (snake.body.length <= 3) {
+      return { active: false, changed: false }
+    }
+
+    snake.boostActive = true
+    snake.lastBoostDeductAt = this.now
+    return { active: true, changed: true }
   }
 
   /** 以邏輯秒推進遊戲；依 tickSec 觸發對應次數的 stepTick */
@@ -383,11 +474,215 @@ export class OnlineSnakeLogic {
       consumeDirection(snake)
     }
 
+    // Phase 1.5: 加速衝刺（額外移動 1 步 + 每 2.0 秒扣 1 格尾巴；長度 <= 3 自動關閉）
+    if (this.boostEnabled) {
+      for (const snake of aliveSnakes) {
+        if (!snake.boostActive || dead.has(snake.playerId)) continue
+
+        if (snake.body.length <= 3) {
+          snake.boostActive = false
+          snake.lastBoostDeductAt = null
+          continue
+        }
+
+        if (snake.lastBoostDeductAt === null) {
+          snake.lastBoostDeductAt = this.now
+        }
+        if (this.now - snake.lastBoostDeductAt >= BOOST_DEDUCT_INTERVAL_SEC) {
+          snake.lastBoostDeductAt = this.now
+          snake.body.pop()
+          if (snake.body.length <= 3) {
+            snake.boostActive = false
+            snake.lastBoostDeductAt = null
+            continue
+          }
+        }
+
+        // 額外往前延伸 1 格
+        const d = DIR_DELTA[snake.direction]
+        const head = snake.body[0]!
+        snake.body.unshift({ x: head.x + d.dx, y: head.y + d.dy })
+        const h = snake.body[0]!
+
+        // 撞牆檢查（額外步）
+        if (h.x < 0 || h.x >= this.gridSize || h.y < 0 || h.y >= this.gridSize) {
+          if (this.wallDeath) {
+            dead.add(snake.playerId)
+            if (!deadCauses.has(snake.playerId)) {
+              deadCauses.set(snake.playerId, { type: 'wall' })
+            }
+          } else {
+            snake.body.shift()
+            const neck = snake.body[0]!
+            const perps = getPerpendicularDirs(snake.direction)
+            if (this.rng() < 0.5) perps.reverse()
+            let bounced = false
+            for (const newDir of perps) {
+              const d2 = DIR_DELTA[newDir]
+              const nx = neck.x + d2.dx
+              const ny = neck.y + d2.dy
+              if (nx >= 0 && nx < this.gridSize && ny >= 0 && ny < this.gridSize) {
+                snake.body.unshift({ x: nx, y: ny })
+                resetDirectionQueue(snake, newDir)
+                bounced = true
+                events.push({
+                  type: 'bounce',
+                  playerId: snake.playerId,
+                  x: nx,
+                  y: ny,
+                  color: snake.color,
+                  name: snake.name,
+                })
+                break
+              }
+            }
+            if (!bounced) {
+              dead.add(snake.playerId)
+              if (!deadCauses.has(snake.playerId)) {
+                deadCauses.set(snake.playerId, { type: 'wall' })
+              }
+            }
+          }
+          continue
+        }
+
+        // 額外步食物檢查（立即吃掉並加分，未吃到則縮尾）
+        const bfi = this.food.findIndex((f) => f.x === h.x && f.y === h.y)
+        if (bfi >= 0) {
+          const foodItem = this.food[bfi]!
+          snake.score += FOOD_SCORE
+          this.food.splice(bfi, 1)
+          events.push({
+            type: 'eat',
+            playerId: snake.playerId,
+            x: h.x,
+            y: h.y,
+            color: snake.color,
+            name: snake.name,
+            foodType: foodItem.type,
+          })
+        } else {
+          snake.body.pop()
+        }
+      }
+    }
+
     // Phase 2: 蛇頭往前延伸 1 格
     for (const snake of aliveSnakes) {
+      if (dead.has(snake.playerId)) continue
       const d = DIR_DELTA[snake.direction]
       const head = snake.body[0]!
       snake.body.unshift({ x: head.x + d.dx, y: head.y + d.dy })
+    }
+
+    // Phase 2.5: 移動子彈（每 tick 飛 2 格）與命中判定
+    if (this.bullets.length > 0) {
+      const checkBulletAtCurrentTile = (bullet: BulletState): boolean => {
+        if (
+          bullet.x < 0 ||
+          bullet.x >= this.gridSize ||
+          bullet.y < 0 ||
+          bullet.y >= this.gridSize
+        ) {
+          return true // 撞牆消失
+        }
+
+        for (const hitSnake of aliveSnakes) {
+          if (hitSnake.playerId === bullet.playerId || dead.has(hitSnake.playerId)) continue
+          if (this.isInvincible(hitSnake)) continue
+          if (hitSnake.body.some((seg) => seg.x === bullet.x && seg.y === bullet.y)) {
+            const shooter = this.snakes.get(bullet.playerId)
+            // Phase 2 已將蛇頭延伸 1 格，因此 body.length 為原本長度 + 1。
+            // 4 格蛇延伸後為 5 格 → 扣 3 格剩 2 格，Phase 4 縮尾後剩 1 格存活。
+            // <= 3 格蛇延伸後 <= 4 格 → 直接一槍打死。
+            if (hitSnake.body.length <= BULLET_DAMAGE_SEGMENTS + 1) {
+              dead.add(hitSnake.playerId)
+              if (!deadCauses.has(hitSnake.playerId)) {
+                deadCauses.set(hitSnake.playerId, {
+                  type: 'bullet',
+                  killerId: bullet.playerId,
+                  killerName: shooter?.name ?? '?',
+                })
+              }
+              events.push({
+                type: 'bullet_hit',
+                playerId: hitSnake.playerId,
+                x: bullet.x,
+                y: bullet.y,
+                color: hitSnake.color,
+                name: hitSnake.name,
+                killerId: bullet.playerId,
+                killerName: shooter?.name,
+                killed: true,
+              })
+            } else {
+              const removedSegs = hitSnake.body.splice(
+                hitSnake.body.length - BULLET_DAMAGE_SEGMENTS,
+                BULLET_DAMAGE_SEGMENTS,
+              )
+              const foodPos = new Set(this.food.map((f) => `${f.x},${f.y}`))
+              const alivePos = new Set<string>()
+              for (const s of this.snakes.values()) {
+                if (s.playerId === hitSnake.playerId || !s.alive) continue
+                for (const seg of s.body) alivePos.add(`${seg.x},${seg.y}`)
+              }
+              const expiresAt = this.now + this.corpseExpireSec
+              for (const seg of removedSegs) {
+                if (seg.x < 0 || seg.x >= this.gridSize || seg.y < 0 || seg.y >= this.gridSize) {
+                  continue
+                }
+                const key = `${seg.x},${seg.y}`
+                if (!foodPos.has(key) && !alivePos.has(key)) {
+                  this.food.push({
+                    x: seg.x,
+                    y: seg.y,
+                    type: 'corpse',
+                    ownerId: hitSnake.playerId,
+                    expiresAt,
+                  })
+                  foodPos.add(key)
+                }
+              }
+              events.push({
+                type: 'bullet_hit',
+                playerId: hitSnake.playerId,
+                x: bullet.x,
+                y: bullet.y,
+                color: hitSnake.color,
+                name: hitSnake.name,
+                killerId: bullet.playerId,
+                killerName: shooter?.name,
+                killed: false,
+              })
+            }
+            return true
+          }
+        }
+        return false
+      }
+
+      const bulletsToKeep: BulletState[] = []
+      for (const bullet of this.bullets) {
+        let bulletDead = false
+        if (bullet.checkSpawnTile) {
+          bullet.checkSpawnTile = false
+          if (checkBulletAtCurrentTile(bullet)) {
+            bulletDead = true
+          }
+        }
+        if (!bulletDead) {
+          for (let step = 0; step < BULLET_SPEED; step++) {
+            bullet.x += bullet.dx
+            bullet.y += bullet.dy
+            if (checkBulletAtCurrentTile(bullet)) {
+              bulletDead = true
+              break
+            }
+          }
+        }
+        if (!bulletDead) bulletsToKeep.push(bullet)
+      }
+      this.bullets = bulletsToKeep
     }
 
     // Phase 2.7: 無敵時間到期檢查，若頭部仍重疊在其他存活蛇上則死亡
@@ -536,6 +831,10 @@ export class OnlineSnakeLogic {
       } else {
         snake.body.pop()
       }
+      if (snake.body.length <= 3 && snake.boostActive) {
+        snake.boostActive = false
+        snake.lastBoostDeductAt = null
+      }
     }
 
     // Phase 5: 處理死亡與屍體食物掉落
@@ -592,6 +891,8 @@ export class OnlineSnakeLogic {
     snake.deathCause = cause
     snake.invincibleUntil = null
     snake.directionQueue = []
+    snake.boostActive = false
+    snake.lastBoostDeductAt = null
 
     if (this.mode === 'classic') {
       this.deathLog.push({
@@ -654,6 +955,8 @@ export class OnlineSnakeLogic {
     snake.alive = true
     snake.deathCause = null
     snake.invincibleUntil = this.now + this.invincibleSec
+    snake.boostActive = false
+    snake.lastBoostDeductAt = null
     return {
       type: 'respawn',
       playerId: snake.playerId,
@@ -889,5 +1192,7 @@ export function formatDeathCause(cause: DeathCause | null | undefined): string {
       return cause.killerName ? `與 ${cause.killerName} 正面對撞` : '正面對撞'
     case 'disconnect':
       return '斷線出局'
+    case 'bullet':
+      return cause.killerName ? `被 ${cause.killerName} 擊殺` : '中彈陣亡'
   }
 }
