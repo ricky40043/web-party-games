@@ -103,8 +103,10 @@ class TeamPaddle implements MiniGame {
     const { g, width, height } = this.c
     g.clearRect(0, 0, width, height)
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.text(g, '團隊划槳', 40, 46, 38, '#0f3654', 'left')
-    draw.text(g, '同隊 0.35 秒內一起揮＝齊划', 1880, 46, 28, '#0f3654', 'right')
+    draw.roundRect(g, 22, 14, 192, 64, 18, 'rgba(15,23,42,0.86)')
+    draw.roundRect(g, 1450, 14, 448, 64, 18, 'rgba(15,23,42,0.86)')
+    draw.text(g, '團隊划槳', 40, 46, 38, '#fff', 'left')
+    draw.text(g, '同隊 0.35 秒內一起揮＝齊划', 1880, 46, 28, '#fff', 'right')
     this.teamList.forEach((t, i) => {
       const b = this.logic.boats.get(t.id)!
       const x = 42 + i * 940

@@ -36,7 +36,9 @@ export class PaddleScene {
     engine.camera.position.set(-4, 18, 28)
     engine.camera.lookAt(0, 0, 0)
     const scene = engine.scene
-    scene.add(box(55, 0.5, 26, 0x28a8d8, 0, -0.3, 0))
+    const river = box(55, 0.5, 26, 0x1698be, 0, -0.3, 0)
+    river.userData.skipDetailedPbr = true
+    scene.add(river)
     for (const z of [-13.4, 13.4]) {
       scene.add(box(56, 0.9, 4, 0x8bca66, 0, 0, z))
       for (let x = -23; x <= 23; x += 7) scene.add(three.createTree(x, z, 0.7))
