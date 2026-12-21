@@ -1,3 +1,4 @@
+import { createTree } from '@/sdk/three/stage'
 import * as THREE from 'three'
 import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
 import { ExpansionRound, ball, cylinder } from '@/sdk/expansion-round'
@@ -16,7 +17,7 @@ class Game extends ExpansionRound{
   cylinder(this.field,10,.45,0x527b47,0,-.28,0)
   cylinder(this.field,4.4,.2,0xe2bd83,0,.02,0)
   for(let k=0;k<12;k++){const a=k*Math.PI/6;const flower=ball(this.field,.18,k%2?0xf9a8d4:0xfde68a,8.1*Math.cos(a),.16,8.1*Math.sin(a));flower.scale.y=.5}
-  for(let i=0;i<12;i++){const a=i*Math.PI/6,x=9*Math.cos(a),z=9*Math.sin(a);cylinder(this.field,.26,2.5,0x825334,x,1,z);ball(this.field,1.25,0x2e754b,x,2.7,z)}
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,x=9*Math.cos(a),z=9*Math.sin(a);this.field.add(createTree(x,z,z>5?.56:.91))}
   this.field.add(this.bear)
   const body=ball(this.bear,1.35,0x9b7457,0,1.05,-.25);body.scale.set(1.4,.82,1.05)
   const belly=ball(this.bear,.77,0xe7cbad,0,.88,1.03);belly.scale.set(1,.7,.35)
