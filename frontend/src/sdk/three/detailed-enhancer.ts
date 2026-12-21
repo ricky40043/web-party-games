@@ -1,3 +1,4 @@
+import { attachOaks } from './oak'
 import * as THREE from 'three'
 import { AssetManager, type ModelPlacement } from './asset-system'
 import { DETAILED_THEMES, GAME_DETAILED_PROFILES, type DetailedThemeConfig } from './detailed-themes'
@@ -214,28 +215,17 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
     if (obj.userData?.isClassicTree && obj.visible) classicTrees.push(obj)
   })
   if (classicTrees.length > 0) {
-    const wp = new THREE.Vector3()
-    const treePlacements: ModelPlacement[] = classicTrees.slice(0, 16).map((t, idx) => {
-      t.getWorldPosition(wp)
-      const s = Number(t.userData?.classicTreeScale) || 1
-      return {
-        x: wp.x,
-        y: wp.y,
-        z: wp.z,
-        height: Math.max(4.2, Math.min(9.5, 4.8 * s)),
-        rotationY: idx * 1.15,
-      }
-    })
+    const treePlacements = classicTrees.map((_, i) => ({
+      x: 0, z: 0, height: 4.6, rotationY: i * 1.15,
+    }))
     tasks.push(
-      assets
-        .placeModel('nature.tree.oak.01', treePlacements)
-        .then(() => {
-          classicTrees.forEach((t) => {
-            t.visible = false
-          })
+      assets.placeModel('nature.tree.oak.01', treePlacements)
+        .then(batch => {
+          engine.canvas.dataset.oaks = String(batch.children.length)
+          attachOaks(classicTrees, batch)
         })
         .catch(() => {
-          /* 容錯：保留原本圓樹 */
+          engine.canvas.dataset.oaks = 'fallback'
         }),
     )
   }

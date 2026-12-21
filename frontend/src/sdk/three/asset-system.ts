@@ -1,3 +1,4 @@
+import { batchOak } from './oak'
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
@@ -164,6 +165,7 @@ export class AssetManager {
           disposeObject3DResources([gltf.scene])
           throw new Error('AssetManager disposed')
         }
+        if (id === 'nature.tree.oak.01') batchOak(gltf.scene)
         this.loadedRoots.add(gltf.scene)
         this.diagnostics.push({
           id,
