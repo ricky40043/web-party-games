@@ -36,6 +36,26 @@ function run(g: MountainRelayLogic, from: number, to: number, pushes: number[] =
 }
 
 describe('112 山道接力賽', () => {
+  it('代跑能推進與得分，重連後清除舊搖桿而不重設進度', () => {
+    const g = new MountainRelayLogic(['a', 'b', 'c', 'd'], 120, seededRandom(3))
+    const team = g.runs[0]
+    const [first, second] = team.team.members
+    g.setConnected(first, false)
+    expect(g.isRunner(first)).toBe(false)
+    expect(g.isRunner(second)).toBe(true)
+    g.setStick(second, 0, 1)
+    for (let frame = 1; frame <= 60; frame++) g.step(DT, frame * DT)
+    const d = team.d
+    expect(d).toBeGreaterThan(0)
+    g.setConnected(first, true)
+    expect(g.isRunner(first)).toBe(true)
+    expect(g.stick(second).y).toBe(0)
+    g.step(DT, 1 + DT)
+    expect(team.d).toBe(d)
+    g.step(DT, 120)
+    expect(g.scores()[second]).toBeGreaterThan(g.scores()[first])
+  })
+
   it('分成 2 隊（人數差 ≤1），每隊棒次等長、總長相同', () => {
     for (let n = 2; n <= 8; n++) {
       const ids = Array.from({ length: n }, (_, i) => `p${i}`)

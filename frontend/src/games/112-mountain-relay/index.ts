@@ -66,10 +66,10 @@ class MountainRelay implements MiniGame {
     members.forEach((id, i) => {
       let state: Record<string, unknown>
       if (run.finishedAt !== null) state = { prompt: `🏔️ ${run.team.name}登頂了！`, locked: true }
-      else if (i === run.leg) {
+      else if (id === this.logic.runner(run)) {
         const legEnd = Math.round((run.leg + 1) * run.legLen)
-        state = { prompt: `🏃 輪到你了！搖桿往上推前進、左右閃落石，跑到 ${legEnd} m 交棒`, locked: false, score: `第 ${i + 1} / ${members.length} 棒` }
-      } else if (i === run.leg + 1) state = { prompt: `⏭️ 下一棒是你！${this.name(members[run.leg])} 跑完就換你`, locked: true, score: `第 ${i + 1} 棒` }
+        state = { prompt: `🏃 ${i === run.leg ? "輪到你了" : "隊友斷線，請代跑"}！搖桿往上推前進、左右閃落石，跑到 ${legEnd} m 交棒`, locked: false, score: `第 ${run.leg + 1} / ${members.length} 棒` }
+      } else if (i === run.leg + 1) state = { prompt: `⏭️ 下一棒是你！${this.name(this.logic.runner(run))} 跑完就換你`, locked: true, score: `第 ${i + 1} 棒` }
       else if (i > run.leg) state = { prompt: `📣 幫隊友加油！你是第 ${i + 1} 棒`, locked: true, score: `第 ${i + 1} 棒` }
       else state = { prompt: '✅ 你這棒跑完了，幫隊友加油！', locked: true }
       this.ctx.sendToPlayers(state, [id])
@@ -117,7 +117,7 @@ class MountainRelay implements MiniGame {
         this.ctx.audio.hit()
       } else if (e.type === 'handoff') {
         this.handFx.set(e.team, this.now)
-        this.logic.release(e.from)
+        if (e.from !== e.to) this.logic.release(e.from)
         this.ctx.audio.beep(660, 0.12, 'triangle', 0.2)
         this.ctx.audio.beep(990, 0.12, 'triangle', 0.2)
         this.announce(run)
@@ -276,7 +276,7 @@ class MountainRelay implements MiniGame {
       const y = 960
       const x = x0 + 70 + i * Math.min(110, (w - 140) / n)
       draw.avatar(g, mp, x, y + 50, 26)
-      const mark = i < run.leg || run.finishedAt !== null ? '✅' : i === run.leg ? '🏃' : `${i + 1}`
+      const mark = run.finishedAt === null && i === run.team.members.indexOf(this.logic.runner(run)) ? '🏃' : i < run.leg || run.finishedAt !== null ? '✅' : `${i + 1}`
       draw.text(g, mark, x, y + 6, 24, '#1b2a4a')
     })
   }
@@ -309,8 +309,17 @@ class MountainRelay implements MiniGame {
   pause() {}
   resume() {}
 
-  onPlayerDisconnected(playerId: string) {
-    this.logic.release(playerId)
+  private connection(id: string, online: boolean) {
+    this.logic.setConnected(id, online)
+    const run = this.logic.runOf(id)
+    if (run && this.started && !this.logic.over) this.announce(run)
+  }
+
+  onPlayerDisconnected(id: string) {
+    this.connection(id, false)
+  }
+  onPlayerReconnected(id: string) {
+    this.connection(id, true)
   }
 
   getResult() {

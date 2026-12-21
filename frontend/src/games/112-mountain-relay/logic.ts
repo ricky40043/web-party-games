@@ -74,6 +74,7 @@ export interface TeamRun {
   finishedAt: number | null
   /** 每位隊員那一棒：跑的距離與用時 */
   legDist: number[]
+  contribution: Map<string, number>[]
   legTime: number[]
   rocks: Rock[]
   nextRock: number
@@ -114,6 +115,7 @@ export class MountainRelayLogic {
       stunUntil: -9,
       legStart: 0,
       finishedAt: null,
+      contribution: team.members.map(() => new Map<string, number>()),
       legDist: team.members.map(() => 0),
       legTime: team.members.map(() => 0),
       rocks: [],
@@ -121,8 +123,25 @@ export class MountainRelayLogic {
     }))
   }
 
+  private offline = new Set<string>()
+
   runner(run: TeamRun): string {
-    return run.team.members[Math.min(run.leg, run.team.members.length - 1)]
+    const { members } = run.team
+    for (let offset = 0; offset < members.length; offset++) {
+      const id = members[(run.leg + offset) % members.length]
+      if (!this.offline.has(id)) return id
+    }
+    return members[run.leg]
+  }
+
+  setConnected(id: string, online: boolean) {
+    const run = this.runOf(id)
+    if (!run) return
+    const previous = this.runner(run)
+    if (online) this.offline.delete(id)
+    else this.offline.add(id)
+    if (!online) this.release(id)
+    if (previous !== this.runner(run)) this.release(previous)
   }
 
   runOf(id: string) {
@@ -131,11 +150,11 @@ export class MountainRelayLogic {
 
   isRunner(id: string) {
     const r = this.runOf(id)
-    return !!r && r.finishedAt === null && this.runner(r) === id
+    return !!r && !this.offline.has(id) && r.finishedAt === null && this.runner(r) === id
   }
 
   setStick(id: string, x: number, y: number) {
-    if (!this.ids.includes(id)) return
+    if (!this.ids.includes(id) || this.offline.has(id)) return
     const nx = Number.isFinite(Number(x)) ? Math.max(-1, Math.min(1, Number(x))) : 0
     const ny = Number.isFinite(Number(y)) ? Math.max(-1, Math.min(1, Number(y))) : 0
     this.sticks.set(id, { x: nx, y: ny })
@@ -167,6 +186,7 @@ export class MountainRelayLogic {
     for (const run of this.runs) {
       if (run.finishedAt !== null) continue
       const id = this.runner(run)
+      const startD = run.d
       const s = this.stick(id)
       const stunned = now < run.stunUntil
       if (!stunned) {
@@ -196,6 +216,11 @@ export class MountainRelayLogic {
 
       // 交棒／抵達山頂
       const legEnd = (run.leg + 1) * run.legLen
+      const progress = Math.min(run.d, legEnd) - startD
+      if (progress > 0) {
+        const credit = run.contribution[run.leg]
+        credit.set(id, (credit.get(id) ?? 0) + progress)
+      }
       if (run.d >= legEnd - 1e-6) {
         run.legDist[run.leg] = run.legLen
         run.legTime[run.leg] = now - run.legStart
@@ -251,7 +276,14 @@ export class MountainRelayLogic {
     const out: Record<string, number> = {}
     for (const run of this.runs) {
       const total = this.teamScore(run)
-      const w = run.team.members.map((_, i) => this.legSpeed(run, i))
+      // 代跑時依實際推進距離分享該棒的速度分。
+      const w = run.team.members.map(() => 0)
+      run.contribution.forEach((credit, i) => {
+        const distance = [...credit.values()].reduce((a, b) => a + b, 0)
+        const speed = this.legSpeed(run, i)
+        if (!distance) w[i] += speed
+        else credit.forEach((d, id) => { w[run.team.members.indexOf(id)] += speed * d / distance })
+      })
       const sum = w.reduce((a, b) => a + b, 0)
       run.team.members.forEach((id, i) => {
         const share = sum > 0 ? w[i] / sum : 1 / run.team.members.length
@@ -270,7 +302,13 @@ export class MountainRelayLogic {
     for (const run of this.runs) {
       run.team.members.forEach((id, i) => {
         const sp = this.legSpeed(run, i)
+        const helped = run.contribution.filter((credit, j) => j !== i && credit.has(id))
         const leg = `第 ${i + 1} 棒`
+        if (helped.length || [...run.contribution[i].keys()].some(who => who !== id)) {
+          const d = run.contribution.reduce((sum, credit) => sum + (credit.get(id) ?? 0), 0)
+          out[id] = `${run.team.name}．${helped.length ? '含代跑' : '本人'}推進 ${Math.round(d)} m`
+          return
+        }
         if (run.legTime[i] <= 0 && run.legDist[i] <= 0) out[id] = `${run.team.name}．${leg}沒輪到`
         else if (run.legDist[i] >= run.legLen - 1e-6) out[id] = `${run.team.name}．${leg} ${run.legTime[i].toFixed(1)} 秒`
         else out[id] = `${run.team.name}．${leg}跑了 ${Math.round(run.legDist[i])} m（${sp.toFixed(1)} m/s）`
