@@ -115,3 +115,8 @@ export class BasketShotLogic {
     return out
   }
 }
+
+/** Below the rim-contact band a shorter shot must also peak lower. */
+export function shotReach(shot: Shot) {
+  return shot.kind === 'short' ? Math.min(1, shot.power / (shot.ideal - MAKE_HALF - RIM_EXTRA)) : 1
+}

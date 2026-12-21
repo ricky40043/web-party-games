@@ -8,7 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { BasketShotLogic, MAKE_HALF, RIM_EXTRA, SWISH_HALF, type Shot, type ShotKind } from './logic'
+import { shotReach, BasketShotLogic, MAKE_HALF, RIM_EXTRA, SWISH_HALF, type Shot, type ShotKind } from './logic'
 import {
   BALL_RADIUS,
   buildStreetCourt,
@@ -266,7 +266,7 @@ class BasketShot implements MiniGame {
           // 投籃起跳瞬間讓動物短暫離地
           if (since < 0.32) {
             const jumpU = since / 0.32
-            ch.root.position.y = Math.sin(Math.PI * jumpU) * 0.58
+            ch.root.position.y = Math.sin(Math.PI * jumpU) * 0.58 * shotReach(active.shot)
           } else {
             ch.root.position.y = 0
           }
@@ -373,14 +373,16 @@ class BasketShot implements MiniGame {
     const sx = laneX + 0.28
     const sy = 1.95
     const sz = SHOOTER_Z - 0.32
-    const targetZ = shot.points > 0 ? hoopZ : powerToZ(shot.power)
-    const arc = 2.6 + shot.power * 1.45
+    const reach = shotReach(shot)
+    const contactY = THREE.MathUtils.lerp(BALL_RADIUS, RIM_Y + 0.12, reach * reach)
+    const targetZ = shot.points > 0 || shot.kind === 'rim-out' ? hoopZ : Math.min(sz, powerToZ(shot.power))
+    const arc = (2.6 + shot.power * 1.45) * reach
 
     if (t <= FLIGHT) {
       const u = t / FLIGHT
       const x = THREE.MathUtils.lerp(sx, laneX + (shot.kind === 'rim-in' ? rimSide * 0.18 : 0), u)
       const z = THREE.MathUtils.lerp(sz, targetZ, u)
-      const y = THREE.MathUtils.lerp(sy, RIM_Y + 0.12, u) + Math.sin(Math.PI * u) * arc
+      const y = THREE.MathUtils.lerp(sy, contactY, u) + 4 * u * (1 - u) * arc
       return new THREE.Vector3(x, y, z)
     }
 
@@ -404,7 +406,7 @@ class BasketShot implements MiniGame {
 
     // 太近或太遠：直接落下並往前滾動一點
     const dz = (targetZ - sz) * 0.22
-    const y = Math.max(BALL_RADIUS, THREE.MathUtils.lerp(RIM_Y, BALL_RADIUS, v * v))
+    const y = Math.max(BALL_RADIUS, THREE.MathUtils.lerp(contactY, BALL_RADIUS, v * v))
     return new THREE.Vector3(laneX, y, targetZ + dz * v)
   }
 

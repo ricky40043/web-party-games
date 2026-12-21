@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk/random'
-import { BasketShotLogic, BASE_IDEAL, COOLDOWN_MS, IDEAL_MAX, IDEAL_MIN, idealSchedule, judge, SHIFT_EVERY } from './logic'
+import { shotReach, BasketShotLogic, BASE_IDEAL, COOLDOWN_MS, IDEAL_MAX, IDEAL_MIN, idealSchedule, judge, SHIFT_EVERY } from './logic'
 
 const always = (v: number) => () => v
 
@@ -65,4 +65,14 @@ describe('028 投籃高手', () => {
     expect(g.shoot('a', 0.625, 0, 30)).toBeNull()
     expect(g.scores()).toEqual({ a: 0, b: 0 })
   })
+})
+
+it('輕揮不會飛到框高，近框及空心球維持完整弧線', () => {
+  for (const ideal of [.45, .625, .8]) {
+    const reach = (power: number) => shotReach({ ...judge(power, ideal, () => 0), power, ideal, at: 0 })
+    expect(reach(.05)).toBeLessThan(.16)
+    expect(reach(.1)).toBeLessThan(reach(.25))
+    expect(reach(ideal - .1)).toBe(1)
+    expect(reach(ideal)).toBe(1)
+  }
 })
