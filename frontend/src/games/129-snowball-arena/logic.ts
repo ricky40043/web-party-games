@@ -67,8 +67,9 @@ export class SnowArenaLogic {
      if(p.id===s.owner||Math.hypot(p.x-s.x,p.y-s.y)>=p.r+s.r)continue
      let dx=p.x-s.x,dy=p.y-s.y
      if(Math.hypot(dx,dy)<.01){const owner=this.players[s.owner];dx=owner.dirX;dy=owner.dirY}
-     const d=Math.hypot(dx,dy),impulse=6+s.r*8
-     p.vx=dx/d*impulse;p.vy=dy/d*impulse;p.hitUntil=now+.65
+     // 小雪球先推離安全區，讓玩家有機會反推；滾大後才有遠距擊落的動量。
+     const d=Math.hypot(dx,dy),impulse=1.7+s.r*4
+     p.vx=dx/d*impulse;p.vy=dy/d*impulse;p.hitUntil=now+.18+s.r*.2
      this.reset(p);for(const other of snow)if(other.fighter===p)gone.add(other)
      remove(s);hits.push({id:p.id,x:p.x,y:p.y});break
     }

@@ -8,3 +8,28 @@ describe('雪球攻防淘汰賽',()=>{
  it('雪球碰撞造成擊退並清空目標的雪球',()=>{const l=new SnowArenaLogic(['a','b']);const b=l.players.b;Object.assign(b,{x:2,y:0,charge:2});l.shots=[{owner:'a',x:1,y:0,vx:5,vy:0,r:1,born:1}];b.dirX=1;b.dirY=0;expect(l.step(.02,1).hits[0]?.id).toBe('b');expect(b.vx).toBeGreaterThan(0);expect(b.charge).toBe(0);expect(l.shots).toHaveLength(0)})
  it('時間到存活者同分，斷線停止搖桿',()=>{const l=new SnowArenaLogic(['a','b','c']);l.setStick('a',1,0);l.clear('a');expect(l.sticks.get('a')).toEqual({x:0,y:0});expect(l.over(60)).toBe(true);expect(l.scores().a).toBe(l.scores().b)})
 })
+
+describe('雪球大小決定擊退距離',()=>{
+ it.each([30,60,120])('%i Hz：開局小雪球能推人但不一擊出界，大雪球與邊緣命中仍可擊落',hz=>{
+  for(const presses of [3,4,5,6]){
+   for(const mode of ['small','full','edge']){
+    const arena=new SnowArenaLogic(['a','b'],60,presses)
+    const b=arena.players.b
+    if(mode==='edge'){
+     b.x*=.92/.54
+     b.y*=.92/.54
+    }
+    const initial=Math.hypot(b.x,b.y)
+    for(let j=0;j<presses;j++)arena.action('a',j*.15)
+    if(mode==='full')arena.players.a.growth=1
+    expect(arena.action('a',1.2)).toBe('throw')
+    for(let i=1;i<=2*hz;i++)arena.step(1/hz,1.2+i/hz)
+    if(mode==='small'){
+     expect(b.outAt).toBeNull()
+     expect(Math.hypot(b.x,b.y)-initial).toBeGreaterThan(1)
+     expect(b.hitUntil).toBeLessThan(2.4)
+    }else expect(b.outAt).not.toBeNull()
+   }
+  }
+ })
+})
