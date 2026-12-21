@@ -41,6 +41,8 @@ const gate = useMotionGate(onSample)
 const charging = ref(false)
 const charge = ref(0)
 let startAt = 0
+let pressedAt = 0
+let owner: number | null = null
 let raf = 0
 function tick() {
   charge.value = Math.min(1, (performance.now() - startAt) / 900)
@@ -56,24 +58,33 @@ function holdDown(e: PointerEvent) {
     return
   }
   capture(e)
+  owner = e.pointerId
+  pressedAt = e.timeStamp
   charging.value = true
   startAt = performance.now()
   tick()
 }
-function holdUp() {
-  if (!charging.value) return
+function holdUp(e: PointerEvent) {
+  if (!charging.value || owner !== e.pointerId) return
+  owner = null
   charging.value = false
   cancelAnimationFrame(raf)
   if (blocked.value || !props.sender) { charge.value = 0; return }
-  const power = Math.max(0.05, Math.min(1, (performance.now() - startAt) / 900))
+  // Both timestamps originate from the same pointer, even when rendering delays dispatch.
+  const duration = e.timeStamp - pressedAt
+  const power = Math.max(0.05, Math.min(1, duration / 900))
   const dir = resolveSwingDirection(props.config.swingDirection, 'down')
-  props.sender.discrete('swing', { dir, power: Math.round(power * 100) / 100, fallback: true })
+  props.sender.discrete('swing', { dir, power: Math.round(power * 100) / 100, fallback: true }, e.timeStamp)
   lastPower.value = power
   swings.value++
   charge.value = 0
   vibrate(20)
 }
+function cancelPointer(e: PointerEvent) {
+  if (owner === e.pointerId) cancelCharge()
+}
 function cancelCharge() {
+  owner = null
   charging.value = false
   cancelAnimationFrame(raf)
   charge.value = 0
@@ -114,8 +125,8 @@ onBeforeUnmount(cancelCharge)
           :style="config.rhythmTap ? 'height: min(94px, 16dvh); width: min(84vw, 380px); border-width: 3px; border-radius: 1.5rem' : 'aspect-ratio: 1; width: min(74vw, 50vh); border-width: 8px; border-radius: 9999px'"
           @pointerdown="holdDown"
           @pointerup="holdUp"
-          @pointercancel="cancelCharge"
-          @lostpointercapture="cancelCharge"
+          @pointercancel="cancelPointer"
+          @lostpointercapture="cancelPointer"
         >
           <span class="absolute inset-x-0 bottom-0 bg-rose-500/70" :style="{ height: `${charge * 100}%` }" />
           <span class="relative">{{ thrust ? '模擬穿刺' : config.rhythmTap ? '♪ 指揮' : charging ? '放開出手' : '按住蓄力' }}</span>
