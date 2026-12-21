@@ -85,7 +85,7 @@ export class FlipMatchLogic {
   }
 
   tap(id: string, cell: number, now: number): TapResult {
-    if (this.isOver(now) || this.phase !== 'pick' || id !== this.current) return { kind: 'ignored' }
+    if (this.isOver(now) || this.phase !== 'pick' || id !== this.current || !this.connected.has(id)) return { kind: 'ignored' }
     if (!Number.isInteger(cell) || cell < 0 || cell >= this.cards.length) return { kind: 'ignored' }
     if (this.isFaceUp(cell)) return { kind: 'ignored' }
     if (now - this.turnStart >= this.turnSeconds) return { kind: 'ignored' }
@@ -126,8 +126,15 @@ export class FlipMatchLogic {
     return null
   }
 
-  reconnect(id: string) {
-    if (this.pairs.has(id)) this.connected.add(id)
+  reconnect(id: string, now = this.turnStart) {
+    if (!this.pairs.has(id)) return
+    // Everyone left. Give the first returning player a full turn, without
+    // interrupting the reveal period of a mismatched pair.
+    if (!this.connected.size && this.phase === 'pick' && !this.isOver(now)) {
+      this.turnIdx = this.order.indexOf(id)
+      this.turnStart = now
+    }
+    this.connected.add(id)
   }
 
   /** 蓋回翻開的牌、換下一位在線玩家（都不在線就維持原位，等人回來或時間到） */

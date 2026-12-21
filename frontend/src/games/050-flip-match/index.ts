@@ -523,7 +523,7 @@ class FlipMatch implements MiniGame {
   }
 
   onPlayerReconnected(playerId: string) {
-    this.logic.reconnect(playerId)
+    this.logic.reconnect(playerId, this.now)
     if (!this.started || this.podiumStartAt !== null) return
     const mine = this.logic.current === playerId && this.logic.phase === 'pick'
     this.ctx.sendToPlayers(
