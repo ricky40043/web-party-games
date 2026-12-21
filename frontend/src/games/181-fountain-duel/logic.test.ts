@@ -7,3 +7,21 @@ describe('181-fountain-duel',()=>{
  it('非法 ID 與非有限輸入不影響分數',()=>{const g=make(),before=g.scores();g.axis('missing',Infinity,NaN);g.press('missing',0);g.axis('a',NaN,Infinity);expect(g.scores()).toEqual(before);g.step(.05,.05);expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)})
  it('斷線會清除連續移動，重連前保持停止',()=>{const g=make();g.axis('a',1,-1);g.disconnect('a');expect(g.players.a.dx).toBe(0);expect(g.players.a.dz).toBe(0);g.disconnect('missing')})
 })
+
+describe('推力在不同畫面更新頻率下保持一致',()=>{
+ function push(start:number,hz:number){
+  const g=make()
+  Object.assign(g.players.a,{x:0,z:start-1,fx:0,fz:1})
+  Object.assign(g.players.b,{x:0,z:start})
+  expect(g.press('a',0)).toBe(true)
+  expect(g.press('a',.05)).toBe(false)
+  for(let i=1;i<=hz&&!g.over();i++)g.step(1/hz,i/hz)
+  return g.players.b
+ }
+ it.each([10,30,60,120])('%i Hz 單擊能逼退出生點玩家，但只有靠邊才會直接出局',hz=>{
+  const q=push(3,hz)
+  expect(q.z-3).toBeCloseTo(2.1*(1-Math.exp(-3)),6)
+  expect(q.out).toBe(false)
+  expect(push(5,hz).out).toBe(true)
+ })
+})
