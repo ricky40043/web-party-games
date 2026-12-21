@@ -28,7 +28,14 @@ class Game extends ExpansionRound{
  }}
  protected play(i:PlayerInput){if(i.inputType!=='swing')return;const id=i.playerId;if(this.logic.flip(id,power(i.inputData?.power),this.now)){this.ctx.audio.whoosh();this.chars.get(id)?.setAnimation('attack',1.5);const r=this.rigs.get(id);if(r){const pos=r.pan.getWorldPosition(new THREE.Vector3());if(this.logic.cooks[id].spillUntil>this.now){this.ctx.audio.fail();this.spark(id,pos.x,pos.y+.4,pos.z,0xf97316,8)}else this.particles.spawnDust(pos.x,pos.y+.3,pos.z,3)}}}
  protected simulate(dt:number,now:number){this.logic.step(dt,now);for(const p of this.ctx.players){const s=this.logic.cooks[p.id],count=s.heat.filter(h=>h>=this.logic.cookMs).length;if(now-(this.last.get(p.id)??-1)>.45){this.last.set(p.id,now);this.prompt(p.id,s.spillUntil>now?'掉鍋！重新開始':s.heat[s.face]>=this.logic.cookMs?'熟了！向上翻鍋':'正在煎…',count+'/6 面')}}}
- protected renderGame(dt:number,now:number){for(const [id,r] of this.rigs){const s=this.logic.cooks[id];const air=Math.max(0,s.airUntil-now),phase=1-Math.min(1,air/.36);r.pan.rotation.x=air>0?Math.sin(phase*Math.PI)*-.24:0;r.cube.quaternion.slerp(orientations[s.face],Math.min(1,dt*14+.02));r.cube.position.set(s.spillUntil>now?Math.max(0,1-(s.spillUntil-now))*2.6:0,1.68+(air>0?Math.sin(phase*Math.PI)*1.1:0),.4);r.cube.visible=s.spillUntil-now<.45||air>0;s.heat.forEach((h,j)=>r.cube.material[materialIndex[j]].color.copy(this.raw).lerp(this.done,h/this.logic.cookMs));const ready=s.heat[s.face]>=this.logic.cookMs&&air===0&&s.spillUntil<=now;if(ready&&!r.ready.visible&&this.started){const p=r.ready.getWorldPosition(new THREE.Vector3());this.spark(id,p.x,p.y,p.z,0x4ade80,7)}r.ready.visible=ready;r.ready.scale.setScalar(ready?1+.22*Math.sin(now*9):1);if(air===0)this.chars.get(id)?.setAnimation('idle')}}
+ protected renderGame(dt:number,now:number){for(const [id,r] of this.rigs){const s=this.logic.cooks[id];const air=Math.max(0,s.airUntil-now)
+  const pose=this.logic.pose(id,now)
+  r.pan.rotation.x=pose.tilt
+  r.cube.quaternion.slerp(orientations[s.face],Math.min(1,dt*14+.02))
+  r.cube.position.set(pose.x,1.68+pose.lift,.4)
+  r.cube.visible=pose.scale>0
+  r.cube.scale.setScalar(pose.scale)
+  s.heat.forEach((h,j)=>r.cube.material[materialIndex[j]].color.copy(this.raw).lerp(this.done,h/this.logic.cookMs));const ready=s.heat[s.face]>=this.logic.cookMs&&air===0&&s.spillUntil<=now;if(ready&&!r.ready.visible&&this.started){const p=r.ready.getWorldPosition(new THREE.Vector3());this.spark(id,p.x,p.y,p.z,0x4ade80,7)}r.ready.visible=ready;r.ready.scale.setScalar(ready?1+.22*Math.sin(now*9):1);if(air===0)this.chars.get(id)?.setAnimation('idle')}}
  protected scores(){return this.logic.scores()}
  protected details(){return Object.fromEntries(Object.entries(this.logic.cooks).map(([id,s])=>[id,s.heat.filter(h=>h>=this.logic.cookMs).length+'/6 面熟']))}
  protected isOver(){return !!this.logic.winner||super.isOver()}
