@@ -239,7 +239,7 @@ export class SnowLogic {
   throw(id: string, x: number, y: number, p: number) {
     const f = this.fighter(id)
     const len = Math.hypot(x, y)
-    if (!this.canAct(f) || !Number.isFinite(len) || len < 0.01 || !Number.isFinite(p) || p < MIN_CHARGE_SEC / CHARGE_SEC - 1e-9 || p > 1) {
+    if (!this.canAct(f) || this.now - f.thrownAt < MIN_CHARGE_SEC - 1e-9 || !Number.isFinite(len) || len < 0.01 || !Number.isFinite(p) || p < MIN_CHARGE_SEC / CHARGE_SEC - 1e-9 || p > 1) {
       if (f) f.chargeAt = null
       return false
     }

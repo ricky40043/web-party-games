@@ -171,3 +171,14 @@ describe('299 雪球大亂鬥（Snowcraft 闖關合作）', () => {
     expect(L.fighters.filter(f => f.team === 'green').length).toBe(enemiesFor(3))
   })
 })
+
+it('重複放開不會連發，滿足最短蓄力間隔後可再投',()=>{
+ const l=make(2)
+ expect(l.throw('p1',1,0,1)).toBe(true)
+ expect(l.throw('p1',1,0,1)).toBe(false)
+ expect(l.throw('p2',1,0,1)).toBe(true)
+ l.advance(.1)
+ expect(l.throw('p1',1,0,.2)).toBe(false)
+ l.advance(.3)
+ expect(l.throw('p1',1,0,.2)).toBe(true)
+})
