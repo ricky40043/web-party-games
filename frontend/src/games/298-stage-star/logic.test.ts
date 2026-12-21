@@ -508,3 +508,19 @@ describe('298 舞台搶鏡王', () => {
     })
   })
 })
+
+it('輕觸放開縮短慣性，但不能用放開取消撞擊',()=>{
+ const L=new StageStarLogic(ids(2),seededRandom(2),undefined,false)
+ park(L)
+ const p=L.players[0]
+ p.body.x=CX;p.body.y=CY;p.facing=0
+ L.setHolding(p.id,true)
+ L.step(.05)
+ L.setHolding(p.id,false)
+ run(L,1)
+ expect(p.body.x-CX).toBeLessThan(PLAYER_R)
+ L.setHolding(p.id,true)
+ p.lastHitAt=L.now;p.body.vx=-300
+ L.setHolding(p.id,false)
+ expect(p.body.vx).toBe(-300)
+})

@@ -265,6 +265,12 @@ export class StageStarLogic {
     p.holding = holding
     if (!holding) {
       p.spinSince = this.now
+      // 收回自主推力造成的滑行，保留受擊、道具及超速狀態的擊退。
+      if (p.onStage && this.phase === 'act' && !this.isFlung(p) &&
+        this.now - p.lastHitAt >= STAGGER_SEC && Math.hypot(p.body.vx, p.body.vy) <= MAX_SPEED + 1e-6) {
+        p.body.vx *= 0.25
+        p.body.vy *= 0.25
+      }
       return
     }
     if (!p.onStage || this.phase !== 'act' || this.isFlung(p)) return
