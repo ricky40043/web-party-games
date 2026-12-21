@@ -3,7 +3,7 @@
  * 兩隊各有一張 4×6 的翻開圖案牌，裡面 6 對完全相同的圖案混在只差一點點的干擾圖案中。
  * 隊員在手機上點兩格宣告一對：對了消掉、隊伍 +1；錯了該隊員鎖 2 秒。全部找完換新盤。
  */
-import { seededRandom } from '@/sdk/random'
+import { seededRandom, shuffle } from '@/sdk/random'
 import * as teamsUtil from '@/sdk/teams'
 import type { Team } from '@/sdk/teams'
 
@@ -37,45 +37,16 @@ export const cellLabel = (cell: number) => `${String.fromCharCode(65 + Math.floo
  * 干擾圖案彼此、以及和成對圖案都不重複，所以整張盤剛好 6 對。
  */
 export function makeBoard(rnd: () => number, pairCount = PAIRS): Tile[] {
-  const used = new Set<string>()
-  const bases: Pattern[] = []
-  while (bases.length < pairCount) {
-    const p = { sym: Math.floor(rnd() * SYMBOLS.length), color: Math.floor(rnd() * TILE_COLORS.length), dots: 1 + Math.floor(rnd() * MAX_DOTS) }
-    if (used.has(keyOf(p))) continue
-    used.add(keyOf(p))
-    bases.push(p)
-  }
-  const decoys: Pattern[] = []
-  const decoyCount = CELLS - pairCount * 2
-  for (const b of bases) {
-    let made = 0
-    let guard = 0
-    while (made < 2 && decoys.length < decoyCount && guard++ < 200) {
-      const d = { ...b }
-      const which = Math.floor(rnd() * 3)
-      if (which === 0) d.sym = Math.floor(rnd() * SYMBOLS.length)
-      else if (which === 1) d.color = Math.floor(rnd() * TILE_COLORS.length)
-      else d.dots = 1 + Math.floor(rnd() * MAX_DOTS)
-      if (used.has(keyOf(d))) continue
-      used.add(keyOf(d))
-      decoys.push(d)
-      made++
-    }
-  }
-  // 屬性空間 8×4×3=96 種，一定湊得到 12 個；保險起見仍補齊
-  while (decoys.length < decoyCount) {
-    const d = { sym: Math.floor(rnd() * SYMBOLS.length), color: Math.floor(rnd() * TILE_COLORS.length), dots: 1 + Math.floor(rnd() * MAX_DOTS) }
-    if (used.has(keyOf(d))) continue
-    used.add(keyOf(d))
-    decoys.push(d)
-  }
-  const all: Pattern[] = [...bases, ...bases.map((b) => ({ ...b })), ...decoys]
-  // Fisher–Yates
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1))
-    ;[all[i], all[j]] = [all[j], all[i]]
-  }
-  return all.map((p) => ({ ...p, gone: false }))
+  // 有限候選池避免反覆抽到相同圖案；4～8 對設定均只使用差一個屬性的干擾牌。
+  const pool = SYMBOLS.flatMap((_, sym) => TILE_COLORS.flatMap((_, color) =>
+    Array.from({ length: MAX_DOTS }, (_, i) => ({ sym, color, dots: i + 1 })),
+  ))
+  const deck = shuffle(pool, rnd)
+  const bases = deck.slice(0, pairCount)
+  const decoys = deck.slice(pairCount).filter((d) => bases.some((b) =>
+    Number(b.sym !== d.sym) + Number(b.color !== d.color) + Number(b.dots !== d.dots) === 1,
+  )).slice(0, CELLS - 2 * pairCount)
+  return shuffle([...bases, ...bases, ...decoys], rnd).map((p) => ({ ...p, gone: false }))
 }
 
 export interface TeamBoard {

@@ -149,3 +149,17 @@ it.each([4, 5, 6, 7, 8])('設定 %i 對後，牌盤維持 24 格', pairCount => 
   expect(tiles).toHaveLength(CELLS)
   expect([...counts.values()].filter(count => count === 2)).toHaveLength(pairCount)
 })
+
+it.each([4, 5, 6, 7, 8])('%i 對模式下的干擾牌均只差一個屬性，重複亂數也能開局', pairCount => {
+  for (const random of [() => 0, () => .99, ...Array.from({length: 40}, (_, i) => seededRandom(i))]) {
+    const tiles = makeBoard(random, pairCount)
+    expect(tiles).toHaveLength(CELLS)
+    const count = new Map<string, number>()
+    tiles.forEach(t => count.set(keyOf(t), (count.get(keyOf(t)) ?? 0) + 1))
+    const pairs = tiles.filter(t => count.get(keyOf(t)) === 2)
+    expect(pairs).toHaveLength(2 * pairCount)
+    for (const t of tiles.filter(t => count.get(keyOf(t)) === 1)) {
+      expect(pairs.some(p => Number(p.sym !== t.sym) + Number(p.color !== t.color) + Number(p.dots !== t.dots) === 1)).toBe(true)
+    }
+  }
+})
