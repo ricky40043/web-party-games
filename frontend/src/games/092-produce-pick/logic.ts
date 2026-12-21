@@ -71,6 +71,8 @@ export class ProducePickLogic {
   readonly used = new Map<string, number>()
   readonly rotted = new Map<string, number>()
   readonly factor: Record<string, number>
+  private readonly offline = new Set<string>()
+  private readonly original = new Map<string, number[]>()
   private lastPress = new Map<string, number>()
 
   constructor(
@@ -86,12 +88,34 @@ export class ProducePickLogic {
     this.gardens = tl.map((team) => ({ team, order: 0, shipped: 0, basket: [0, 0, 0], pending: [], rot: 0, lastShipAt: -Infinity }))
     this.gardens.forEach((g) => {
       g.team.members.forEach((m) => this.gardenOf.set(m, g))
-      assignRoles(g.team.members, random).forEach((v, k) => this.roles.set(k, v))
+      assignRoles(g.team.members, random).forEach((v, k) => {
+        this.original.set(k, v)
+        this.roles.set(k, v)
+      })
     })
     ids.forEach((id) => {
       this.used.set(id, 0)
       this.rotted.set(id, 0)
     })
+  }
+
+  /** 斷線只移交無人採收的種類，避免整隊卡單。重連時恢復原分工。 */
+  setConnected(id: string, connected: boolean): string[] {
+    const garden = this.gardenOf.get(id)
+    if (!garden) return []
+    if (connected) this.offline.delete(id)
+    else this.offline.add(id)
+    const active = garden.team.members.filter(m => !this.offline.has(m))
+    for (const m of garden.team.members) {
+      this.roles.set(m, this.offline.has(m) ? [] : [...this.original.get(m)!])
+    }
+    if (!active.length) return []
+    for (let k = 0; k < KINDS.length; k++) {
+      if (active.some(m => this.roles.get(m)!.includes(k))) continue
+      const owner = active.reduce((a,b) => this.roles.get(a)!.length <= this.roles.get(b)!.length ? a : b)
+      this.roles.get(owner)!.push(k)
+    }
+    return active
   }
 
   need(g: Garden): Counts {

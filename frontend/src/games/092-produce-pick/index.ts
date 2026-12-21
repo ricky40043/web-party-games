@@ -213,11 +213,11 @@ class ProducePick implements MiniGame {
 
   pause() {}
   resume() {}
-  onPlayerDisconnected() {
-    // 只有離散按鍵，沒有連續狀態要歸零
+  onPlayerDisconnected(playerId: string) {
+    if (!this.ended) this.logic.setConnected(playerId, false).forEach(id => this.sendPlayer(id))
   }
   onPlayerReconnected(playerId: string) {
-    if (!this.ended) this.sendPlayer(playerId)
+    if (!this.ended) this.logic.setConnected(playerId, true).forEach(id => this.sendPlayer(id))
   }
 
   getResult() {
