@@ -73,6 +73,7 @@ class JuiceWorks implements MiniGame {
     const o = this.logic.current(this.now)
     for (const p of this.ctx.players) {
       const st = this.logic.stationsOf(p.id)
+      if (!st.length) continue
       const names = st.map((s) => STATION_NAME[s]).join('＋')
       let prompt: string
       if (!o) prompt = `${names}｜下一單準備中…`
@@ -225,8 +226,13 @@ class JuiceWorks implements MiniGame {
 
   pause() {}
   resume() {}
-  onPlayerDisconnected() {
-    // 按鍵是單次輸入；斷線的人那站若還有同事就由同事接手
+  onPlayerDisconnected(id: string) {
+    this.logic.setConnected(id, false)
+    this.sent.delete(id)
+  }
+  onPlayerReconnected(id: string) {
+    this.logic.setConnected(id, true)
+    this.sent.delete(id)
   }
 
   getResult() {

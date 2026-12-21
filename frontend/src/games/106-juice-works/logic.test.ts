@@ -14,6 +14,24 @@ function serve(g: JuiceLogic, t: number) {
 }
 
 describe('106 果汁工廠', () => {
+  it('斷線時補齊工站，保留半成品與貢獻，換班與重連後仍能出貨', () => {
+    const g = mk(3)
+    const o = g.current(0)!
+    g.press('p0', o.need[0], 0)
+    g.setConnected('p1', false)
+    expect(g.stationsOf('p1')).toEqual([])
+    g.press('p2', o.need[1], 1)
+    g.press('p0', o.need[2], 2)
+    expect(g.completed).toBe(1)
+    expect(g.ops.get('p0')).toBe(2)
+    g.setConnected('p0', false)
+    g.tick(46)
+    expect(g.stationsOf('p2')).toEqual([0, 1, 2])
+    g.setConnected('p0', true)
+    g.setConnected('p1', true)
+    expect(g.stations).toEqual(assignStations(ids(3), 1))
+  })
+
   it('分站：2 人一人兼兩站；3～8 人每站都有人，人數差 ≤1；換班後每人換站', () => {
     const two = assignStations(['a', 'b'], 0)
     expect(two.get('a')).toEqual([0, 2])

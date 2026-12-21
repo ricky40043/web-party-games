@@ -68,6 +68,7 @@ export class JuiceLogic {
   completed = 0
   scrapped = 0
   shift = 0
+  private offline = new Set<string>()
   stations: Map<string, Station[]>
   ops = new Map<string, number>()
 
@@ -114,6 +115,17 @@ export class JuiceLogic {
   lastFinished(): Order | null {
     const done = this.orders.filter((x) => x.doneAt !== null || x.scrappedAt !== null)
     return done.at(-1) ?? null
+  }
+
+  private reassign() {
+    this.stations = assignStations(this.ids.filter((id) => !this.offline.has(id)), this.shift)
+  }
+
+  setConnected(id: string, online: boolean) {
+    if (!this.ops.has(id)) return
+    if (online) this.offline.delete(id)
+    else this.offline.add(id)
+    this.reassign()
   }
 
   stationsOf(id: string): Station[] {
@@ -172,7 +184,7 @@ export class JuiceLogic {
     }
     if (this.shift === 0 && now >= this.duration / 2) {
       this.shift = 1
-      this.stations = assignStations(this.ids, 1)
+      this.reassign()
       shifted = true
     }
     return { timeout, shifted }
