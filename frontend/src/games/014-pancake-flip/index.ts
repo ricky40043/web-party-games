@@ -8,7 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { busyFor, FLIP_MAX, FLIP_MIN, PancakeLogic, PERFECT_MAX, PERFECT_MIN, type FlipKind } from './logic'
+import { weakLift, busyFor, FLIP_MAX, FLIP_MIN, PancakeLogic, PERFECT_MAX, PERFECT_MIN, type FlipKind } from './logic'
 import { buildKitchenScene, type KitchenSceneRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -133,7 +133,7 @@ class PancakeFlip implements MiniGame {
     const st = this.kitchen.stations.get(input.playerId)
     const ch = this.kitchen.chars.get(input.playerId)
     if (st) {
-      st.swingKick = 1.0
+      st.swingKick = ev.kind === 'weak' ? ev.power / FLIP_MIN : 1
       st.landedAt = -1
       st.dropDir = this.ctx.random() < 0.5 ? -1 : 1
     }
@@ -271,12 +271,12 @@ class PancakeFlip implements MiniGame {
               if (s > 0.72) ch.setAnimation('lose', 1.0)
             }
           } else if (last.kind === 'weak') {
-            const hop = Math.min(1.05, height * 0.42) * 4 * s * (1 - s)
+            const hop = weakLift(last.power) * 4 * s * (1 - s)
             st.pancakeGroup.position.set(PAN_REST_X, PAN_REST_Y + hop, PAN_REST_Z)
             st.pancakeMesh.rotation.set(
-              baseRot + Math.sin(s * Math.PI) * 0.85,
+              baseRot + Math.sin(s * Math.PI) * 0.85 * last.power / FLIP_MIN,
               0,
-              Math.sin(s * Math.PI * 2) * 0.16,
+              Math.sin(s * Math.PI * 2) * 0.16 * last.power / FLIP_MIN,
             )
             st.pancakeGroup.scale.setScalar(1)
 

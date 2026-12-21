@@ -97,3 +97,8 @@ export class PancakeLogic {
     return out
   }
 }
+
+/** A weak flick lifts the pancake without overturning it. */
+export function weakLift(power: number) {
+  return 0.85 * Math.pow(Math.max(0, Math.min(1, power / FLIP_MIN)), 1.5)
+}

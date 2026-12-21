@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classify, DROP_BUSY, FLIP_BUSY, PancakeLogic, WEAK_BUSY } from './logic'
+import { weakLift, classify, DROP_BUSY, FLIP_BUSY, PancakeLogic, WEAK_BUSY } from './logic'
 
 describe('014 煎餅翻翻', () => {
   it('力道分級：太小 / 剛好 / 完美 / 太大（含邊界）', () => {
@@ -68,4 +68,11 @@ describe('014 煎餅翻翻', () => {
     expect(s.c).toBe(5)
     expect(s.d).toBe(0)
   })
+})
+
+it('手震不會讓煎餅高拋，弱揮高度隨力度增加', () => {
+  expect(weakLift(0)).toBe(0)
+  expect(weakLift(.05)).toBeLessThan(.06)
+  expect(weakLift(.1)).toBeLessThan(.15)
+  expect(weakLift(.25)).toBeGreaterThan(weakLift(.1))
 })
