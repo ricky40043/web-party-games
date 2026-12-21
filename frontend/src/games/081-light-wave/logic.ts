@@ -30,7 +30,8 @@ export const WAVE_COOLDOWN = 0.85
 export const WAVE_SPEED = 1060
 export const WAVE_R = 24
 export const WAVE_LIFETIME = 1.1
-export const WAVE_KNOCKBACK = 880
+// At spawn there are 205 units to the rim. Leave room for a counter-steer.
+export const WAVE_KNOCKBACK = 555
 export const HIT_FLASH_DURATION = 0.35
 
 export const KO_WINDOW = 4.0
