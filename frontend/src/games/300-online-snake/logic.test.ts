@@ -595,3 +595,14 @@ describe('300-online-snake logic', () => {
     }
   })
 })
+
+it('同一瞬間重複射擊只扣一格，下一次正常射擊可用',()=>{
+ const logic=new OnlineSnakeLogic(makePlayers(2),makeRng(2),{attackEnabled:true})
+ const body=logic.getAllSnakes()[0].body
+ body.push(...body.slice())
+ expect(logic.shoot('p1')).not.toBeNull()
+ expect(logic.shoot('p1')).toBeNull()
+ expect(body).toHaveLength(5)
+ logic.now=.2
+ expect(logic.shoot('p1')).not.toBeNull()
+})

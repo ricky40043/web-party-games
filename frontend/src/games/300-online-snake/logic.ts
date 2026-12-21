@@ -244,6 +244,7 @@ export class OnlineSnakeLogic {
   respawnQueue: Map<string, number> = new Map() // playerId -> respawnAt (邏輯秒)
 
   tickCount = 0
+  private readonly lastShot = new Map<string, number>()
   now = 0
   finished = false
 
@@ -341,6 +342,9 @@ export class OnlineSnakeLogic {
     const snake = this.snakes.get(playerId)
     if (!snake || !snake.alive || snake.body.length <= 3) return null
 
+    // 同時抵達的重複點擊不應瞬間耗盡蛇身。
+    if (this.now - (this.lastShot.get(playerId) ?? -Infinity) < 0.12) return null
+    this.lastShot.set(playerId, this.now)
     // 消耗尾巴 1 格
     snake.body.pop()
     if (snake.body.length <= 3 && snake.boostActive) {
