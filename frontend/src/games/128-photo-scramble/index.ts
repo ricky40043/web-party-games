@@ -1,3 +1,4 @@
+import { createTree } from '@/sdk/three/stage'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder,mesh,mat,clamp} from '@/sdk/expansion-round'
@@ -22,7 +23,7 @@ class Game extends ExpansionRound{
    this.cameras.push(cam)
    const light=mesh(this.field,new THREE.CircleGeometry(.68,32),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.75,side:THREE.DoubleSide}));light.rotation.x=-Math.PI/2;light.position.set(pos.x*.64,.135,pos.y*.64);this.lights.push(light)
   }
-  for(let k=0;k<12;k++){const a=k*Math.PI/6,x=Math.cos(a)*11,z=Math.sin(a)*11;cylinder(this.field,.19,1.9,0x936840,x,.9,z);ball(this.field,.85,0x38845b,x,2.1,z);cylinder(this.field,.22,.18,0xf9dfae,x,.16,z)}
+  for(let k=0;k<12;k++){const a=k*Math.PI/6,x=Math.cos(a)*11,z=Math.sin(a)*11;this.field.add(createTree(x,z,z>6?.52:.72));cylinder(this.field,.22,.18,0xf9dfae,x,.16,z)}
   for(let k=0;k<16;k++){const a=k*Math.PI/8;const tile=box(this.field,.48,.025,.12,0xf4c989,Math.cos(a)*(RADIUS-.45),.14,Math.sin(a)*(RADIUS-.45));tile.rotation.y=-a}
   for(const p of this.ctx.players)this.character(p.id)
   this.camPos.set(0,18,25);this.camLook.set(0,.7,0)
