@@ -6,3 +6,22 @@ describe('215-ricochet-soccer',()=>{
  it.each([2,3,5,8])('%i 人結算及有效分數',n=>{const ids=Array.from({length:n},(_,i)=>String(i));let seed=17;const g=new Logic(ids,()=>((seed=seed*16807%2147483647)/2147483647),60);for(let i=0;i<=60*20&&!g.over();i++){const t=i/20;for(const id of ids){g.axis(id,Math.sin(t+Number(id)),Math.cos(t));if(i%13===0)g.press(id,t)}g.step(.05,t)}expect(g.over()).toBe(true);expect(Object.keys(g.scores())).toEqual(ids);expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)})
  it('未知玩家、非法輸入與斷線',()=>{const g=make(),before=g.scores();g.axis('missing',Infinity,NaN);g.press('missing',0);expect(g.scores()).toEqual(before);g.axis('a',1,-1);g.disconnect('a');expect(g.players.a.dx).toBe(0);expect(g.players.a.dz).toBe(0);g.axis('b',NaN,Infinity);g.step(.05,.05);expect(Object.values(g.scores()).every(Number.isFinite)).toBe(true)})
 })
+
+it.each([3,5,7])('設定每側 %i 個球靶時，最後一靶被擊中立即結算',targetCount=>{
+ const g=new Logic(['a','b'],()=>.42,60,targetCount)
+ const targets=g.targets.filter(target=>target.side!==g.teamOf.a)
+ expect(targets).toHaveLength(targetCount)
+ for(const [index,target] of targets.entries()){
+  expect(g.over()).toBe(false)
+  // Isolate each shot from the next kickoff.
+  g.owner='a'
+  Object.assign(g.players.a,{x:target.x,z:-3,fx:0,fz:-1})
+  expect(g.press('a',index+1)).toBe(true)
+  for(let frame=1;frame<=30&&!target.gone;frame++){
+   g.step(1/60,index+1+frame/60)
+  }
+  expect(target.gone).toBe(true)
+ }
+ expect(g.scores().a).toBe(targetCount)
+ expect(g.over()).toBe(true)
+})
