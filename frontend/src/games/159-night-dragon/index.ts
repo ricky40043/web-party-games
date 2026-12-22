@@ -2,6 +2,9 @@ import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,ball,mesh,mat,cylinder} from '@/sdk/expansion-round'
 import {Logic, CONTACT_RADIUS, FIRE_RANGE, FIRE_COS, CHARGE_SPEED, CHARGE_SECONDS} from './logic'
+// Scale only the flying model. Contact, breath and charge use world units.
+const DRAGON_HEIGHT = 3.6
+
 class Game extends ExpansionRound{
  private logic!:Logic;private dragon=new THREE.Group();private flame=new THREE.Group();private classic = new THREE.Group()
  private body = new THREE.Group()
@@ -15,7 +18,8 @@ class Game extends ExpansionRound{
    this.body.add(this.classic)
    const half = Math.acos(FIRE_COS)
    const contact = mesh(this.dragon, new THREE.RingGeometry(CONTACT_RADIUS-.1, CONTACT_RADIUS, 64),
-     new THREE.MeshBasicMaterial({ color: 0xff5351 }), 0, .048, 0)
+     new THREE.MeshBasicMaterial({ color: 0xff5351, transparent: true, opacity: .9, depthTest: false, depthWrite: false }), 0, .048, 0)
+   contact.renderOrder = 5
    contact.rotation.x = -Math.PI/2
    this.sector = mesh(this.dragon, new THREE.CircleGeometry(FIRE_RANGE, 48, -half, 2*half), this.danger, 0, .03, 0)
    this.sector.rotation.x = -Math.PI/2
@@ -29,22 +33,24 @@ class Game extends ExpansionRound{
     this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [5,5], color: 0x849bbd, roughness: .8 }).then(m => {
       if (!this.destroyed) floor.material = m
     }),
-    this.assets.loadAnimatedModel('boss.dragon.shadow.01', 1.95).then(({group,mixer,clips}) => {
+    this.assets.loadAnimatedModel('boss.dragon.shadow.01', DRAGON_HEIGHT).then(({group,mixer,clips}) => {
      if (this.destroyed) return
+     // The flight clip shifts the chest forward relative to the bind pose.
+     group.position.set(-1, -.45, 0)
      group.rotation.y = Math.PI/2
      group.traverse(o => {
        if (!(o instanceof THREE.Mesh)) return
        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
          if (m instanceof THREE.MeshStandardMaterial) {
-           m.emissive.setHex(0x431953)
+           m.emissive.setHex(0x612c77)
            m.emissiveIntensity = .27
          }
        }
      })
      const fly = THREE.AnimationClip.findByName(clips,'Fly')
      if (!fly) throw new Error('Missing dragon flight animation')
-     const rim = new THREE.PointLight(0xffcf97, 48, 5)
-     rim.position.set(1.6, 2.9, 1.3)
+     const rim = new THREE.PointLight(0xffcf97, 96, 8)
+     rim.position.set(2.2, 4.6, 2)
      this.dragon.add(rim)
      this.mixer = mixer
      mixer.clipAction(fly).play()
