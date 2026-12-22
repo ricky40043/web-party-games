@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { defineGame, type GameContext, type PlayerInput } from '@/sdk'
+import { defineGame, type GameContext } from '@/sdk'
 import { box, ball, cylinder, mesh, mat } from '@/sdk/expansion-round'
 import { RhythmStage } from '@/sdk/rhythm-stage'
 import { Logic, type PullDir } from './logic'
@@ -74,25 +74,15 @@ class Game extends RhythmStage<Logic> {
     this.cameraForStations()
   }
 
-  protected play(input: PlayerInput) {
-    if (!this.rhythmInput(input)) {
-      if (input.inputType === 'axis') super.play(input)
-      return
-    }
-    const player = this.logic.players[input.playerId]
-    if (!player) return
-    const before = player.score
-    const hitAt = Math.max(0, this.ctx.inputTime(input) - this.ctx.now() + this.now * 1000)
-    // 直接使用父類同樣的邏輯時間戳
-    super.play(input)
-    const outcome = this.logic.outcome[input.playerId]
-    const delta = player.score - before
-    const combo = this.logic.combo[input.playerId] ?? 0
+  protected gradeInput(id: string, delta: number, accepted: boolean) {
+    // A rejected repeat leaves the previous cue's outcome intact in the scene.
+    const outcome = accepted ? this.logic.outcome[id] : 'miss'
+    const combo = this.logic.combo[id] ?? 0
     let text = ''
     let color = '#fda4af'
     let kind: 'perfect' | 'good' | 'miss' = 'miss'
     if (outcome === 'trap') {
-      text = '💣 抽到陷阱 -2'
+      text = delta < 0 ? `💣 抽到陷阱 ${delta}` : '💣 抽到陷阱'
       color = '#f87171'
     } else if (outcome === 'wrong-dir') {
       text = '❌ 方向抽反！'
@@ -108,15 +98,8 @@ class Game extends RhythmStage<Logic> {
     } else if (delta === 0) {
       text = '太早或太晚！'
     }
-    if (text) {
-      this.ctx.sendToPlayers(
-        {
-          score: `${player.score} 分${combo >= 2 ? ` · 🔥${combo}` : ''}`,
-          feedback: { kind, text, color, lane: 0, seq: Math.floor(hitAt) + Math.floor(Math.random() * 10000) },
-        },
-        [input.playerId],
-      )
-    }
+    const score = `${this.logic.players[id].score} 分${combo >= 2 ? ` · 🔥${combo}` : ''}`
+    return { kind, text, color, score }
   }
 
   protected renderGame(_dt: number, now: number) {
