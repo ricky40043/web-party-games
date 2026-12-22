@@ -173,7 +173,8 @@ export abstract class ExpansionRound implements MiniGame {
     this.ctx.audio.go();if(!this.ctx.music&&!isRhythmGame(this.ctx.gameId))this.ctx.audio.startBgm(138);this.ctx.sendToPlayers({prompt:this.hint,locked:false});this.begin()
   }
   onPlayerInput(input:PlayerInput) {
-    if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.chars.has(input.playerId)){
+    // Some players control a reticle or prop without a character (e.g. 247).
+    if(this.started&&!this.paused&&!this.result&&!this.isOver()&&this.ctx.players.some(p=>p.id===input.playerId)){
       this.lastInput.set(input.playerId,{at:this.now,type:input.inputType})
       // Discrete actions are judged at the moment the player pressed (phone clock, synced to the server),
       // not when the message arrived: play() sees `now` rewound by that player's network delay.
