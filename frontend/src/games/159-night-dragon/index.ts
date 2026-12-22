@@ -11,6 +11,7 @@ class Game extends ExpansionRound{
  private mixer?: THREE.AnimationMixer
  private sector!: THREE.Mesh
  private lane!: THREE.Mesh
+ private laneEnd!: THREE.Mesh
  private danger = new THREE.MeshBasicMaterial({ color: 0xff922b, transparent: true, opacity: .4, depthWrite: false })
 
  private setupDragon(floor: THREE.Mesh) {
@@ -26,6 +27,8 @@ class Game extends ExpansionRound{
    const length = CHARGE_SPEED * CHARGE_SECONDS
    this.lane = mesh(this.dragon, new THREE.PlaneGeometry(length, CONTACT_RADIUS*2), this.danger, length/2, .03, 0)
    this.lane.rotation.x = -Math.PI/2
+   this.laneEnd = mesh(this.dragon, new THREE.CircleGeometry(CONTACT_RADIUS, 24, -Math.PI/2, Math.PI), this.danger, length, .03, 0)
+   this.laneEnd.rotation.x = -Math.PI/2
    if (this.artStyle !== 'detailed' || !this.assets) return
    const data = this.engine.canvas.dataset
    data.detailedScene = 'loading'
@@ -73,6 +76,13 @@ class Game extends ExpansionRound{
    this.flame.scale.setScalar(.96+.04*Math.sin(now*28))
    this.sector.visible = this.flame.visible || (b.phase === 'warning' && b.attack === 'fire')
    this.lane.visible = b.phase === 'warning' && b.attack === 'charge'
+   this.laneEnd.visible = this.lane.visible
+   if (this.lane.visible) {
+     const distance = this.logic.chargeDistance()
+     this.lane.scale.x = distance / (CHARGE_SPEED * CHARGE_SECONDS)
+     this.lane.position.x = distance / 2
+     this.laneEnd.position.x = distance
+   }
    this.danger.color.setHex(this.flame.visible ? 0xff3322 : 0xff922b)
    this.danger.opacity = .39 + .09*Math.sin(now*16)
  }
@@ -81,7 +91,7 @@ class Game extends ExpansionRound{
    this.mixer?.stopAllAction()
    super.destroy()
  }
- constructor(ctx:GameContext){super(ctx,'暗夜火龍求生','留意火光與衝撞｜不要掉落')}
+ constructor(ctx:GameContext){super(ctx,'暗夜火龍求生','預警亮起就往側邊閃｜避開紅圈')}
  protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,(this.ctx.options?.warningMs ?? 700) / 1000);const r=this.logic.radius;const floor=mesh(this.field,new THREE.CylinderGeometry(r,r*.87,.6,64),mat(0x182336),0,-.31,0);const edge=mesh(this.field,new THREE.TorusGeometry(r,.065,6,64),mat(0x566a86),0,.025,0);edge.rotation.x=Math.PI/2;for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a)*r,z=Math.sin(a)*r;cylinder(this.field,.16,1.5,0x4b5563,x,.75,z);ball(this.field,.25,0xe6a85a,x,1.62,z)}
  this.field.add(this.dragon);const body=ball(this.classic,.78,0x273047,0,.72,0);body.scale.set(1.3,.8,.9);ball(this.classic,.57,0x3f5066,1.02,.98,0);for(const z of [-.25,.25]){ball(this.classic,.08,0xf59e0b,1.46,1.12,z);const wing=mesh(this.classic,new THREE.ConeGeometry(.7,1.55,3),mat(0x303a52),-.25,1.18,z*4);wing.rotation.z=Math.PI/2}this.dragon.add(this.flame);for(let i=0;i<10;i++){const f=ball(this.flame,.31+i*.045,i%2?0xf97316:0xfbbf24,1.05+i*.42,.46,Math.sin(i*2.3)*i*.10);f.scale.y=.65}
  this.setupDragon(floor)
@@ -94,4 +104,4 @@ class Game extends ExpansionRound{
  protected isOver(){return this.logic.over(this.now)}
  protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.alive().length+' 人｜暗夜求生',960,126,28,'#fef08a')}
 }
-export default defineGame({gameId:"159-night-dragon",thumbnail:"🐉",instructions:["小心暗場中的火龍，移動避開衝撞及噴火扇形。","避開紅圈！橘色扇形預告噴火，長條預告衝撞。掉出平台或被擊中即淘汰。","30秒最後存活者勝。"],controller:{"type":"joystick"},scoring:{unit:"生存分"},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"159-night-dragon",thumbnail:"🐉",instructions:["用搖桿移動。碰到紅圈、被火焰擊中或掉出平台就淘汰。","扇形是噴火，長條是衝撞。橘色預警一亮，方向就鎖定，快往側邊閃！","最後一人存活即勝。30 秒到時仍存活的玩家並列獲勝。"],controller:{"type":"joystick"},scoring:{unit:"生存分"},create:ctx=>new Game(ctx)})
