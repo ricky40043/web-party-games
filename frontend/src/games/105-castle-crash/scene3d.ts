@@ -47,6 +47,11 @@ export class CastleScene {
   private ramZoneMat: THREE.MeshBasicMaterial
   private gate: THREE.Mesh
   private gateCracks = [new THREE.Group(), new THREE.Group()]
+  private mageMixer?: THREE.AnimationMixer
+  private cast?: THREE.AnimationAction
+  private hit?: THREE.AnimationAction
+  private lastVolley = -1
+  private lastFlash = 0
   private boss = new THREE.Group()
   private chars = new Map<string, three.PartyCharacter>()
   private keys: THREE.Group[] = []
@@ -214,6 +219,21 @@ export class CastleScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
+        this.assets.loadAnimatedModel('boss.skeleton.mage.01', 3.6).then(({ group, mixer, clips }) => {
+          if (this.disposed) return
+          const action = (name: string) => {
+            const clip = THREE.AnimationClip.findByName(clips, name)
+            if (!clip) throw new Error('Missing mage animation ' + name)
+            return mixer.clipAction(clip)
+          }
+          action('Idle_Combat').play()
+          this.cast = action('Spellcast_Shoot').setLoop(THREE.LoopOnce, 1)
+          this.hit = action('Hit_A').setLoop(THREE.LoopOnce, 1)
+          this.mageMixer = mixer
+          this.boss.children.forEach(child => { child.visible = false })
+          this.boss.add(group)
+          this.engine.canvas.dataset.bossModel = 'mage'
+        }),
         this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [10, 6], roughness: 0.84, color: 0x80799a }).then((m) => {
           if (!this.disposed) stageFloors.forEach((fl) => (fl.material = m))
         }),
@@ -292,6 +312,17 @@ export class CastleScene {
     this.boss.position.set(wx(L.bossX), 0.13, wz(BOSS_Y))
     this.boss.rotation.y = Math.sin(now * 2) * 0.12
     this.boss.scale.setScalar((L.bossHitFlash > 0.1 ? 0.93 : 1) * 1.22)
+
+    if (L.stage === 3 && this.mageMixer) {
+      const volley = L.fireballs[L.fireballs.length - 1]?.id
+      if (volley !== undefined && volley > this.lastVolley) {
+        this.lastVolley = volley
+        this.cast?.reset().play()
+      }
+      if (L.bossHitFlash > this.lastFlash) this.hit?.reset().play()
+      this.lastFlash = L.bossHitFlash
+      this.mageMixer.update(dt)
+    }
 
     // Stage 1 3D 貼地紅圈預警
     const hazards = L.stage === 1 ? L.hazards : []
@@ -402,6 +433,7 @@ export class CastleScene {
 
   dispose() {
     this.disposed = true
+    this.mageMixer?.stopAllAction()
     this.assets.dispose()
     this.engine.dispose()
   }

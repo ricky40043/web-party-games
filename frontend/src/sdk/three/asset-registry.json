@@ -1,5 +1,23 @@
 [
   {
+    "id": "boss.skeleton.mage.01",
+    "category": "boss",
+    "author": "Kay Lousberg",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/tree/15b62b9bad122f72926c10fb14d622c73819fa54",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/boss/mage.glb",
+        "bytes": 416396,
+        "sha256": "6158e67c2dc2c0dfca477235239c01942b6055cc7cc71520e4dfa34dccda917d"
+      }
+    }
+  },
+  {
     "id": "material.lava.01",
     "category": "material",
     "author": "ambientCG",

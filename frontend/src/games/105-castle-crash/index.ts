@@ -1182,7 +1182,7 @@ class CastleCrashGame implements MiniGame {
       draw.roundRect(g, barX + 6, barY + 6, Math.max(24, (barW - 12) * ratio), barH - 12, 18, bossColor)
       draw.text(
         g,
-        `👑 階段 3/3 暗影鎧甲魔王 HP：${this.logic.bossHp} / ${this.logic.bossMaxHp}`,
+        `👑 階段 3/3 暗影魔王 HP：${this.logic.bossHp} / ${this.logic.bossMaxHp}`,
         960,
         barY + 25,
         25,

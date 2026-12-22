@@ -16,6 +16,7 @@
 | `hdri.dusk.01` | environment | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/aarfontein_dusk |
 | `hdri.snow.01` | environment | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/bergen |
 | `hdri.day.01` | environment | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/aarfontein_pan |
+| `boss.skeleton.mage.01` | boss | Kay Lousberg | **CC0-1.0** | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/tree/15b62b9bad122f72926c10fb14d622c73819fa54 |
 | `boss.golem.01` | boss | Phons | **CC-BY-4.0** | https://sketchfab.com/3d-models/drugdor-the-golem-animated-19c1855bdb2c4cdc89da2cfb64da48cf |
 | `vehicle.kart.01` | vehicle | Jungle Jim | **CC-BY-4.0** | https://sketchfab.com/3d-models/modular-go-kart-35ed6acb |
 | `nature.tree.oak.01` | nature | DJMaesen | **CC-BY-4.0** | https://sketchfab.com/3d-models/oak-trees-d841c3bc |
@@ -75,3 +76,7 @@ See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source
 - `mushroom-red.glb`、`mushroom-blue.glb` — Mint，[Cartoon mushroom](https://mint.gg/free-3d-models/cartoon-mushroom)。已修改：貼圖縮為 512 px WebP；藍菇把傘面貼圖由紅色改成藍色。
 - `megaphone.glb` — Ethan Simon-Law（Poly Haven），[Megaphone](https://mint.gg/free-3d-models/megaphone)。已修改：貼圖縮為 512 px WebP。
 - `time-bomb.glb` — CreativeTrio，[Bomb](https://poly.pizza/m/zal0xmobqX)。原檔未修改。
+
+### 105 · Skeleton Mage
+
+KayKit Skeletons 1.0, Skeleton_Mage.glb. Retained the mesh, rig, embedded texture and Idle_Combat, Hit_A, Spellcast_Shoot clips. Removed unused animation data. SHA256 of `game-assets/boss/mage.glb` is `6158e67c2dc2c0dfca477235239c01942b6055cc7cc71520e4dfa34dccda917d`.
