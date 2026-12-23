@@ -67,8 +67,8 @@ onMounted(() => {
     const lanes = Math.max(1, v.lanes)
     const lookahead = v.lookaheadMs ?? 1700
     const now = serverClock.now()
-    // 永遠以主機下發的 offsetMs 為準，確保手機音符視覺與主機判定 100% 鎖相
-    const userOffsetMs = props.clock?.offsetMs ?? 0
+    // 永遠以主機下發的 offsetMs 為準（並依 timeScale 縮放，與 runtime.ts 一致），確保手機音符視覺與主機判定 100% 鎖相
+    const userOffsetMs = (props.clock?.offsetMs ?? 0) / (props.clock?.timeScale || 1)
     const rawSongMs = props.clock ? rhythmPosition(props.clock, now) : now - v.originMs
     const songMs = Math.max(0, rawSongMs - userOffsetMs)
     lastSongMs = songMs

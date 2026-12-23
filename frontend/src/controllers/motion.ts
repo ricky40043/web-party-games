@@ -327,6 +327,18 @@ export class MotionSampler {
   }
 }
 
+/**
+ * 將感測器 event.timeStamp 正規化到 performance.now() 時間域。
+ * 部分行動裝置瀏覽器的 DeviceMotionEvent.timeStamp 會回傳 Unix epoch 或 0，
+ * 若未正規化會讓後續 rhythmEventServerTime 失靈而喪失體感峰值回溯補償。
+ */
+export function normalizeMotionTimestamp(eventTime?: number, now = performance.now()): number {
+  if (typeof eventTime === 'number' && Number.isFinite(eventTime) && Math.abs(now - eventTime) <= 1000) {
+    return eventTime
+  }
+  return now
+}
+
 /** 訂閱感測器，只有收到有效資料才視為已啟用。 */
 export function subscribeMotion(
   onSample: (s: MotionSample) => void,
@@ -335,7 +347,7 @@ export function subscribeMotion(
   const sampler = new MotionSampler()
   let got = false
   const motion = (e: DeviceMotionEvent) => {
-    const sample = sampler.read(e, e.timeStamp || performance.now())
+    const sample = sampler.read(e, normalizeMotionTimestamp(e.timeStamp))
     if (!sample) return
     if (!onOrientation) got = true
     onSample(sample)

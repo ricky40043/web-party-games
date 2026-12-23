@@ -180,7 +180,7 @@ class KitchenRhythm implements MiniGame {
     if (input.inputType !== 'beat' || !this.started || this.podiumStartAt !== null) return
     const song = this.songMs()
     const rawAt = this.ctx.inputTime(input) - this.startMs
-    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 350 ? rawAt : song
+    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 1500 ? Math.max(0, rawAt) : song
     const r = this.logic.hit(input.playerId, Number(input.inputData?.lane), at)
     if (r.kind === 'ignored') return
 
@@ -514,7 +514,8 @@ class KitchenRhythm implements MiniGame {
       draw.roundRect(g, SCR_W / 2 - 230, SCR_HW_TOP + SCR_HW_ROW * 1.5 - 58, 460, 116, 28, 'rgba(15,23,42,0.82)', '#facc15', 4)
       draw.text(g, '🍳 跟著節拍切・攪・翻！', SCR_W / 2, SCR_HW_TOP + SCR_HW_ROW * 1.5, 36, '#fde047')
     } else if (song < LEAD_MS) {
-      const count = Math.ceil((LEAD_MS - song) / BEAT_MS)
+      const activeBeatMs = this.ctx.music ? 60000 / this.ctx.music.bpm : BEAT_MS
+      const count = Math.ceil((LEAD_MS - song) / activeBeatMs)
       draw.roundRect(g, SCR_W / 2 - 120, SCR_HW_TOP + SCR_HW_ROW * 1.5 - 88, 240, 176, 40, 'rgba(15,23,42,0.82)', '#facc15', 5)
       draw.text(g, `${count}`, SCR_W / 2, SCR_HW_TOP + SCR_HW_ROW * 1.5 - 6, 118, '#fde047')
     } else if (song > this.logic.lastNoteMs + 300) {

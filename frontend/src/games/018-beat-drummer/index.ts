@@ -169,7 +169,7 @@ class BeatDrummer implements MiniGame {
     const lane = Number(input.inputData?.lane)
     const song = this.songMs()
     const rawAt = this.ctx.inputTime(input) - this.startMs
-    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 350 ? rawAt : song
+    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 1500 ? Math.max(0, rawAt) : song
     const r = this.logic.hit(input.playerId, lane, at)
 
     const ch = this.stage.chars.get(input.playerId)
@@ -439,8 +439,9 @@ class BeatDrummer implements MiniGame {
 
     // 預備倒數與演奏結束提示
     if (song < LEAD_MS && this.started) {
+      const activeBeatMs = this.ctx.music ? 60000 / this.ctx.music.bpm : BEAT_MS
       draw.roundRect(g, SCREEN_W / 2 - 90, SCREEN_H / 2 - 90, 180, 180, 90, 'rgba(15,23,42,0.82)', '#ffd23f', 6)
-      draw.text(g, `${Math.ceil((LEAD_MS - song) / BEAT_MS)}`, SCREEN_W / 2, SCREEN_H / 2 + 4, 112, '#ffd23f')
+      draw.text(g, `${Math.ceil((LEAD_MS - song) / activeBeatMs)}`, SCREEN_W / 2, SCREEN_H / 2 + 4, 112, '#ffd23f')
     }
     if (this.started && song > this.logic.lastNoteMs + 300) {
       draw.roundRect(g, SCREEN_W / 2 - 260, SCREEN_H / 2 - 64, 520, 128, 32, 'rgba(15,23,42,0.88)', '#ffd23f', 5)

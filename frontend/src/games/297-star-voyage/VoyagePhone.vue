@@ -224,7 +224,8 @@ function frame(){
   const f={notes:judge?.notes??[],judged:judge?.judged??new Map(),song:t,roll:sensor.value?tilt.display(now):roll.value,effect,holding:judge?.holds,
     background:flight?.canvas.dataset.assetStatus==='loaded',duration:(round.value?.duration??40)*1000}
   if(gate.value && metro.value){
-   f.song=serverClock.now()-metro.value.startServerMs
+   const checking=taps.value.length===CAL_TAPS
+   f.song=serverClock.now()-metro.value.startServerMs-(checking?delay.value:0)
    f.judged=trialHits
    f.effect=trialEffect
    f.notes=verified.value ? (turns.value<TURN_TARGETS.length
