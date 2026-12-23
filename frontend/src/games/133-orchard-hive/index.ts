@@ -65,7 +65,7 @@ class Game extends ExpansionRound{
   for(const [id,home] of this.homes){const c=this.chars.get(id)!,alive=this.logic.alive.includes(id),active=id===this.logic.current&&this.logic.phase!=='over',out=this.logic.eliminated[id],target=home.clone()
    if(active&&alive)target.set(-9.5,0,3.2)
    if(out!==undefined){target.set(home.x,0,8.4+Math.min(4,(now-out)*2));c.root.visible=now-out<2}
-   c.root.position.lerp(target,Math.min(1,dt*9))
+   this.faceMove(c,target.x-c.root.position.x,target.z-c.root.position.z,0);c.root.position.lerp(target,Math.min(1,dt*9))
    c.setAnimation(!alive?'lose':active&&this.logic.phase==='reveal'?'jump':'idle')
   }
   this.bees.forEach((b,i)=>{b.visible=!!pick?.out&&age<REVEAL_SHOW;if(b.visible){const c=this.chars.get(pick!.id)!,a=now*10+i*Math.PI/4;b.position.set(c.root.position.x+Math.cos(a)*(.7+i*.06),1.35+Math.sin(a*2)*.45,c.root.position.z+Math.sin(a)*.75);b.rotation.y=-a}})

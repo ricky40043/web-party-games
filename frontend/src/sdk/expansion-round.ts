@@ -68,10 +68,16 @@ export abstract class ExpansionRound implements MiniGame {
   protected reconnect(_id:string):void {}
   protected extraHud(_g:CanvasRenderingContext2D):void {}
   protected cameraTargets():three.CameraTarget[]|null {return null}
+  /** Faces the camera (+Z of its parent) unless the game turns it; vehicles model their nose along +Z too. */
   protected character(id:string,parent:THREE.Object3D=this.field,x=0,y=0,z=0) {
     const i=this.ctx.players.findIndex(p=>p.id===id)
     const c=new three.PartyCharacter(this.ctx.players[i],i)
-    c.root.position.set(x,y,z); parent.add(c.root); this.chars.set(id,c); return c
+    c.setFacing(0); c.root.position.set(x,y,z); parent.add(c.root); this.chars.set(id,c); return c
+  }
+  /** Turn a character the way it is travelling; standing still it keeps its heading, or takes `rest`. */
+  protected faceMove(c:three.PartyCharacter,dx:number,dz:number,rest?:number) {
+    if(Math.hypot(dx,dz)>.1)c.setFacing(Math.atan2(dx,dz))
+    else if(rest!==undefined)c.setFacing(rest)
   }
   protected stationGrid(spacing=5,depth=7) {
     const n=this.ctx.players.length,cols=Math.min(4,n),rows=Math.ceil(n/cols)

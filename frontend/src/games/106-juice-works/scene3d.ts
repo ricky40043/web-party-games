@@ -41,7 +41,7 @@ export class JuiceScene{
     const gm=glass.material as THREE.MeshStandardMaterial;gm.transparent=true;gm.opacity=0.26;gm.depthWrite=false
     this.bottle.add(this.liquid,glass,mesh(new THREE.CylinderGeometry(0.19,0.28,0.23,12),0xe5edf1,0,0.91),mesh(new THREE.CylinderGeometry(0.21,0.21,0.10,12),0x3978bc,0,1.07));s.add(this.bottle)
     this.fruit=ball(0.30,0xff9f1c);s.add(this.fruit)
-    for(let station=0;station<3;station++)ctx.players.forEach((p,i)=>{const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);s.add(ch.root);this.workers.push({ch,id:p.id,station})})
+    for(let station=0;station<3;station++)ctx.players.forEach((p,i)=>{const ch=new three.PartyCharacter(p,i);ch.setFacing(0);ch.setLabelVisible(false);s.add(ch.root);this.workers.push({ch,id:p.id,station})})
   }
   update(dt:number,now:number,L:JuiceLogic,press:Map<string,number>){
     const cur=L.current(now)

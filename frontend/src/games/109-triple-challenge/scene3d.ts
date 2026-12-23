@@ -49,7 +49,7 @@ export class TripleScene{
     panel.position.set(0,py(440),0.20)
     this.estimate.add(panel);s.add(this.estimate)
     const n=ctx.players.length,slot=Math.min(230,1840/Math.max(1,n))
-    ctx.players.forEach((p,i)=>{const x=960-slot*n/2+slot*(i+0.5),ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(Math.min(0.48,slot/250));ch.root.position.set(px(x),py(945),0.7);s.add(ch.root);this.chars.set(p.id,ch)})
+    ctx.players.forEach((p,i)=>{const x=960-slot*n/2+slot*(i+0.5),ch=new three.PartyCharacter(p,i);ch.setFacing(0);ch.setLabelVisible(false);ch.root.scale.setScalar(Math.min(0.48,slot/250));ch.root.position.set(px(x),py(945),0.7);s.add(ch.root);this.chars.set(p.id,ch)})
   }
   update(dt:number,now:number,L:TripleLogic){
     const active=L.phase==='stage',s=L.stage,t=now-stageStart(Math.max(0,L.index))

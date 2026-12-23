@@ -111,7 +111,8 @@ export const HOLD_UPRIGHT = new THREE.Quaternion().setFromEuler(new THREE.Euler(
 
 /**
  * 共用 Low Poly 3D 動物角色（原創幾何骨架 + 9 種完整動畫）。
- * 面向 +X 方向為正前方（旋轉 root.rotation.y 可改變朝向）。
+ * 剛建立時面向 +X；setFacing(0) 面向 +Z（鏡頭）、setFacing(Math.PI / 2) 面向 +X。
+ * 車頭朝 +Z 的載具要自己呼叫 setFacing(0)，否則會側坐。
  */
 export class PartyCharacter {
   readonly root = new THREE.Group()
@@ -596,7 +597,7 @@ export class PartyCharacter {
     }
     this.bodyPivot.rotation.y = this.podiumYaw - base
   }
-  private facing = 0
+  private facing = Math.PI / 2
   private cheerTurn = 0
 
   /** Winners cheer towards the screen even when the game still sets its gameplay heading (#139). */

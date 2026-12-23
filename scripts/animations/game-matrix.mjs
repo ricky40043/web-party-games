@@ -125,7 +125,7 @@ const PICKS = {
   stomp: [208],
   throw: [93, 99, 107, 164, 231, 299],
   swim: [139],
-  lumber: [103, 113, 239],
+  lumber: [27, 103, 113, 239],
   default: [199, 249, 95],
   kickball: [202],
   ride: [150],

@@ -68,7 +68,9 @@ class Game extends RhythmStage<Logic> {
       goldTop.visible = false
 
       const lamp = ball(group, 0.22, 0xe6b65c, 0, 2.1, -1.25)
-      this.character(p.id, group, 0, 0.1, 1.65).root.scale.setScalar(0.7)
+      const c = this.character(p.id, group, 0, 0.1, 1.65)
+      c.root.scale.setScalar(0.7)
+      c.setFacing(Math.PI)
       this.tables.set(p.id, { cloth, cups, goldTop, lamp })
     }
     this.cameraForStations()

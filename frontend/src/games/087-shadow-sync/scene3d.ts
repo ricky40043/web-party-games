@@ -53,7 +53,7 @@ export class ShadowScene {
       const cols=Math.min(4,team.members.length),cw=(w-40)/cols
       team.members.forEach((id,k)=>{
         const p=ctx.player(id);if(!p)return
-        const ch=new three.PartyCharacter(p,ctx.players.indexOf(p))
+        const ch=new three.PartyCharacter(p,ctx.players.indexOf(p));ch.setFacing(0)
         ch.root.scale.setScalar(0.75);ch.setLabelVisible(false)
         const homeX=px(x+20+cw*(k%cols)+cw/2),homeY=py(835+Math.floor(k/cols)*120)
         ch.root.position.set(homeX,homeY,1);scene.add(ch.root)
