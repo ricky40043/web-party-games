@@ -15,3 +15,7 @@
 ## Shadow Dragon（使用者指定替換）
 
 以 Drive 提供的 Shadow Dragon GLB 取代上述 Quaternius 試作（不再載入或散布該試作模型）。作者 vinish.dev，CC BY 4.0；https://vinish.dev/free-3d-models/dragons 。原始檔 3,825,128 bytes、SHA256 `d07a7f1cb81e7bc0a3093ebb7b6f380225565151bcce502c21ccbc87bcefb321`，89,149 tris、1 skin、9 embedded images、Idle/Walk/Fly/Roar/Attack。因連接器單次二進位傳輸限制，分七段保存，載入時還原原始 GLB，無重新編碼；CI 檢驗完整 SHA256。遊戲僅調整整體位置/等比例尺寸及動畫控制，保留原材質。原檔無 Hit/Death，使用視覺 recoil/collapse；不改碰撞、計分、手機操作、鏡頭、神殿。遊戲 HUD 與素材目錄保留作者署名。新一輪視覺驗收待 CI。
+
+## 精細版裝甲與動作更新（待人工確認）
+
+Shadow Dragon 七段原檔與署名保留，共用 AssetManager 重新組合並驗證 SHA256（安全環境）。Web Party Games 自製的 wyrm-regalia.glb 以原骨架的局部座標掛載。角冠、頸甲與尾刃隨動作移動，發光材質依遊戲和蓄力狀態調整。101、102、159 共用動作控制，101 額外使用下顎節點定位噴火特效。原檔資訊與裝備授權詳見 THIRD_PARTY_ASSETS.md。
