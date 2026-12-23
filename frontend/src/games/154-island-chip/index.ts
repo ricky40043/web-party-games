@@ -1,15 +1,17 @@
 import * as THREE from 'three'
-import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
+import {defineGame,draw,three,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
 import {ChipLogic,HOLE,ISLAND} from './logic'
 const S=.37
 type Rig={ball:THREE.Mesh;arrow:THREE.Group;meter:THREE.Mesh;club:THREE.Group}
+/** The club is modelled hanging down from the hands: flip it into the upright-prop frame. */
+const CLUB=three.HOLD_UPRIGHT.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI))
 class Game extends ExpansionRound{
  private logic!:ChipLogic;private rigs=new Map<string,Rig>()
  constructor(ctx:GameContext){super(ctx,'島嶼短桿高爾夫','左右瞄準｜上下調力量｜一球定勝負')}
  protected setup(){this.logic=new ChipLogic(this.ctx.players.map(p=>p.id), this.ctx.options?.aimSeconds);for(const {p,group} of this.stationGrid(5.2,8.8)){box(group,4.95,.05,8.4,0x37a1c4,0,.02,0);const teeZ=2.9,z=teeZ-HOLE*S;cylinder(group,1.18,.22,0xbab38b,0,.10,teeZ);cylinder(group,1.06,.06,0x5ca65a,0,.24,teeZ);cylinder(group,ISLAND*S,.33,0xb48b5b,0,.17,z);cylinder(group,ISLAND*S,.07,0x70b45d,0,.37,z);cylinder(group,.092,.015,0x202c38,0,.41,z);cylinder(group,.025,1.25,0xe2e8f0,0,1.01,z);box(group,.42,.25,.035,0xf87171,.19,1.49,z)
  const arrow=new THREE.Group();group.add(arrow);arrow.position.set(0,.31,teeZ);box(arrow,.065,.045,.85,p.hex,0,0,-.42);const tip=mesh(arrow,new THREE.ConeGeometry(.14,.3,3),mat(p.hex),0,0,-.98);tip.rotation.x=-Math.PI/2
- const b=ball(group,.12,0xffffff,0,.43,teeZ);const c=this.character(p.id,group,-.65,.28,teeZ+.38);c.root.scale.setScalar(.62);c.setFacing(Math.PI*.8);const club=new THREE.Group();c.root.add(club);club.position.set(.4,.56,.2);cylinder(club,.035,.8,0x64748b,0,-.3,0);box(club,.26,.10,.15,0x334155,.08,-.71,0)
+ const b=ball(group,.12,0xffffff,0,.43,teeZ);const c=this.character(p.id,group,-.65,.28,teeZ+.38);c.root.scale.setScalar(.62);c.setFacing(Math.PI*.8);const club=new THREE.Group();c.root.add(club);club.position.set(.4,.56,.2);c.hold(club,{turn:CLUB,grip:new THREE.Vector3(0,-.05,0),both:true});cylinder(club,.035,.8,0x64748b,0,-.3,0);box(club,.26,.10,.15,0x334155,.08,-.71,0)
  box(group,1.45,.07,.18,0x334155,0,.08,4);const meter=box(group,1.45,.08,.14,0xfbbf24,0,.13,4);this.rigs.set(p.id,{ball:b,arrow,meter,club})}this.cameraForStations()}
  protected play(i:PlayerInput){if(i.inputType==='axis')this.logic.set(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y));if(i.inputType==='press'&&this.logic.shoot(i.playerId,this.now)){this.ctx.audio.whoosh();this.prompt(i.playerId,'擊球中！',undefined,true)}}
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}

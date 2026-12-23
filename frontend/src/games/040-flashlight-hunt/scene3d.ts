@@ -546,7 +546,8 @@ export function updateBeamRig(rig: BeamRig, targetWorld: THREE.Vector3, t: numbe
   rig.spotGroup.position.copy(targetWorld)
   rig.ringMesh.rotation.z = t * 0.9
 
-  // 2. 手電筒本體對準目標
+  // 2. 手電筒本體對準目標；光從手上的手電筒射出
+  rig.origin.copy(rig.torchGroup.position)
   rig.torchGroup.lookAt(targetWorld)
 
   // 3. 光柱連接 origin -> targetWorld（圓錐頂端在 +Y 端對準手電筒口，底端在 -Y 對準夜空幕面）

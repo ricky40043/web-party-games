@@ -17,7 +17,6 @@ const PODIUM_SEC = 5.5
 /** 選手在畫面上依領先/落後前後錯開的最大公尺數 */
 const SPREAD_CLAMP = 8
 const JUMP_HEIGHT = 1.75
-const SLIDE_LEAN = 1.2
 
 interface Popup {
   playerId: string
@@ -333,9 +332,7 @@ class ObstacleRunGame implements MiniGame {
         y = Math.sin(prog * Math.PI) * JUMP_HEIGHT
         ch.setAnimation('jump', 1)
       } else if (sliding) {
-        lean = SLIDE_LEAN
-        y = 0.22
-        ch.setAnimation('idle', 1.5)
+        ch.setAnimation('slide', 1.5)
       } else if (stumbling) {
         ch.setAnimation('hit', 1)
       } else {

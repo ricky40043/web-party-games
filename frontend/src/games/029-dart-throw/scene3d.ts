@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { three, type RosterPlayer } from '@/sdk'
+import { isNinja, loadWeapon } from '@/sdk/three/weapons'
 import { DARTS, RINGS, type Dart } from './logic'
 
 /** 高對比同心環顏色（由內到外：紅心50 / 綠內環25 / 白20 / 黑15 / 白10 / 黑5） */
@@ -78,6 +79,21 @@ export function createDartMesh(playerHex: string): THREE.Group {
     if ((obj as THREE.Mesh).isMesh) {
       obj.castShadow = true
     }
+  })
+  return g
+}
+
+/** 忍者射的是苦無，其他人射飛鏢；兩者尖端都朝 -Z。 */
+function createThrowable(player: RosterPlayer): THREE.Group {
+  const g = createDartMesh(player.hex)
+  if (!isNinja(player.character)) return g
+  void loadWeapon('kunai').then((kunai) => {
+    if (!kunai) return
+    for (const c of g.children) c.visible = false
+    kunai.scale.setScalar(2.1)
+    kunai.position.z = 0.42
+    kunai.rotation.y = Math.PI
+    g.add(kunai)
   })
   return g
 }
@@ -493,7 +509,7 @@ export class DartHallScene {
       this.root.add(aimBeam)
 
       // ── 選手手上的預備飛鏢（瞄準時顯示） ──
-      const holdDart = createDartMesh(player.hex)
+      const holdDart = createThrowable(player)
       holdDart.scale.setScalar(0.85)
       holdDart.position.copy(handPos)
       holdDart.visible = false
@@ -506,6 +522,7 @@ export class DartHallScene {
       ch.setFacing(0) // 預設面向鏡頭
       ch.setLabelVisible(false) // 靶上已有大型專屬燈牌，避免重複遮擋
       ch.setAnimation('idle', 1)
+      ch.hold(holdDart, { aimed: true })
       this.root.add(ch.root)
       this.chars.set(player.id, ch)
 
@@ -560,6 +577,8 @@ export class DartHallScene {
     st.reticleGroup.visible = active
     st.aimBeam.visible = active
     st.holdDart.visible = active
+    // 光束與出手點跟著真正的手
+    this.chars.get(playerId)?.grips?.right.position(st.handPos)
 
     if (!active) {
       st.haloMat.emissiveIntensity = 0.42
@@ -600,7 +619,7 @@ export class DartHallScene {
     const st = this.stations.get(playerId)
     if (!st) return
 
-    const mesh = createDartMesh(st.player.hex)
+    const mesh = createThrowable(st.player)
     const scale = st.boardRadius * 0.56
     mesh.scale.setScalar(scale)
     mesh.position.copy(st.handPos)

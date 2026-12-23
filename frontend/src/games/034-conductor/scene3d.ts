@@ -457,6 +457,7 @@ function attachBatonToCharacter(ch: three.PartyCharacter): ConductorBatonRig {
   pivot.add(arcMesh)
 
   ch.root.add(pivot)
+  ch.hold(pivot, { turn: three.HOLD_UPRIGHT, grip: new THREE.Vector3(0, 0.1, 0) })
 
   return {
     pivot,

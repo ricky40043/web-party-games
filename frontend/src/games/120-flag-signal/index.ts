@@ -22,8 +22,9 @@ class Game extends ExpansionRound{
   this.flags={red:makeFlag(captain,0xef4444,-1.1,.6,0),white:makeFlag(captain,0xf8fafc,.65,.6,0)}
   this.ctx.players.forEach((p,i)=>{const x=(i-(this.ctx.players.length-1)/2)*2.8,g=new THREE.Group();g.position.set(x,0,4.4);this.field.add(g)
    cylinder(g,.94,.62,0xa16b41,0,.1,0);cylinder(g,.98,.13,0x64748b,0,.37,0);cylinder(g,.98,.13,0x64748b,0,-.12,0)
-   this.character(p.id,g,0,.42,0)
+   const c=this.character(p.id,g,0,.42,0)
    const flags={red:makeFlag(g,0xef4444,-.86,.58,0),white:makeFlag(g,0xf8fafc,.48,.58,0)}
+   c.hold(flags.red,{aimed:true,hand:'right'});c.hold(flags.white,{aimed:true,hand:'left'})
    const rope=mesh(this.field,new THREE.CylinderGeometry(.045,.045,1,8),mat(0xd3ba86));this.boats.set(p.id,{g,flags,rope,x})
   });this.camPos.set(0,15.5,28);this.camLook.set(0,1,0)}
  private sync(){for(const p of this.ctx.players)this.prompt(p.id,!this.logic.alive.has(p.id)?'已出局':this.logic.answers.has(p.id)?'已回答':this.logic.phase==='reveal'?'等待下一輪':'看大螢幕！',this.logic.points[p.id]+' 次',!this.logic.alive.has(p.id)||this.logic.answers.has(p.id)||this.logic.phase==='reveal')}
