@@ -397,12 +397,14 @@ export class DragonScene {
       return
     }
     this.shotAt.set(heroId, this.lastNow)
-    const from = w.tip(new THREE.Vector3())
-    if (target) this.aimAt.set(heroId, new THREE.Vector3(target.x, target.y, target.z)); else this.aimAt.delete(heroId)
-    const h = this.facing.get(heroId) ?? { x: 0, z: -1 }
-    this.weaponFx.burst(o => w.tip(o), target ? new THREE.Vector3(target.x, target.y, target.z) : new THREE.Vector3(from.x + h.x * 7, 1.2, from.z + h.z * 7), 6, 0.05)
+    const h = this.facing.get(heroId) ?? { x: 0, z: -1 }, at = ch.root.position
+    const to = target ? new THREE.Vector3(target.x, this.gunHeight(ch, target.x, target.y, target.z), target.z) : new THREE.Vector3(at.x + h.x * 8, 1.15, at.z + h.z * 8)
+    this.aimAt.set(heroId, to)
+    this.weaponFx.burst(o => w.tip(o), to, 6, 0.05)
   }
-  /** Where a rifle that just hit something is pointing, so the body turns to its target while firing. */
+  /** Aims lower at close range: nobody bends a rifle straight up at a dragon two steps away. */
+  private gunHeight(ch: three.PartyCharacter, x: number, y: number, z: number) { return Math.min(y, 1.15 + 0.32 * Math.hypot(x - ch.root.position.x, z - ch.root.position.z)) }
+  /** What each rifle is firing at, so the barrel and the shots line up. */
   private aimAt = new Map<string, THREE.Vector3>()
   private facing = new Map<string, { x: number; z: number }>()
 
@@ -416,7 +418,7 @@ export class DragonScene {
       const shots = Number(this.engine.canvas.dataset.weaponShots ?? 0) + 1
       this.engine.canvas.dataset.weaponShots = String(shots)
       this.engine.canvas.dataset.weaponLast = isNinja(ch.player.character) ? 'kunai' : 'rifle'
-      const to = new THREE.Vector3(toX, toY, toZ)
+      const to = new THREE.Vector3(toX, w.kind === 'rifle' ? this.gunHeight(ch, toX, toY, toZ) : toY, toZ)
       this.slashAt.delete(heroId!)
       if (w.kind !== 'rifle') { this.throws.push({ at: this.lastNow + THROW_RELEASE, ch, to }); if (ch.currentAction === 'throw') ch.restartAction() }
       else { this.weaponFx.burst(o => w.tip(o), to, 6, 0.05, glow ? 0.25 : 0.15); this.aimAt.set(heroId!, to) }
@@ -496,10 +498,15 @@ export class DragonScene {
       const shooting = !fall && now - (this.shotAt.get(id) ?? -9) < (rifle ? 0.6 : 0.5)
       const slashing = !fall && now - (this.slashAt.get(id) ?? -9) < (moving ? 0.5 : 0.75)
       const down = logic.isStunned(id, now)
-      const aim = shooting && this.aimAt.get(id)
-      if (aim) ch.setFacing(Math.atan2(aim.x - h.x, aim.z - h.z))
+      const aim = rifle && shooting ? this.aimAt.get(id) ?? null : null
+      if (aim) { // standing: face the target; running: only by what the trunk cannot turn, so the legs keep their direction
+        const run = Math.atan2(h.fx, h.fz), side = Math.atan2(aim.x - h.x, aim.z - h.z) - run
+        const off = Math.atan2(Math.sin(side), Math.cos(side)), trunk = moving ? 1.1 : 0
+        ch.setFacing(run + Math.sign(off) * Math.max(0, Math.abs(off) - trunk))
+      }
       if (!rifle) weapon.draw(slashing ? 'katana' : 'kunai')
       ch.setAnimation(fall ? 'victory' : down ? 'hit' : now - h.shieldAt < 0.6 ? 'block' : shooting ? (!rifle ? 'throw' : moving ? 'runshoot' : 'shoot') : slashing ? 'sword' : moving ? 'run' : 'idle')
+      weapon.aim(aim)
       ch.update(dt)
       // The kunai is gone from the hand between leaving it and the end of the throw.
       weapon.update(!fall && (rifle || !shooting || now - this.shotAt.get(id)! < THROW_RELEASE))

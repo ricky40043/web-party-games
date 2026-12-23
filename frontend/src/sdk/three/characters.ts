@@ -472,6 +472,8 @@ export class PartyCharacter {
   setLoadout(loadout: Loadout | null) { this.loadout = loadout; this.motion?.setLoadout(loadout) }
   /** Closes the fingers round a held prop (0 open – 1 fist); null leaves the hands alone. */
   setFists(fists: { right: number; left: number } | null) { if (this.motion) this.motion.fists = fists }
+  /** Points a two-handed gun at a world position by turning the upper body (null = as the motion has it). */
+  setAim(target: THREE.Vector3 | null) { if (this.motion) this.motion.aim = target }
   /** The hands of a humanoid model once it has loaded and is playing mocap, else null. */
   get grips() { return this.motion?.active ? this.motion.grips : null }
   /** World rotation of the body (its +Z is the direction the character faces). */

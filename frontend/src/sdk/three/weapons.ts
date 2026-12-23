@@ -140,6 +140,16 @@ export class HeldWeapon {
   get kind() { return this._kind }
   /** Swaps the drawn weapon (a ninja's kunai for the blade, say). */
   draw(kind: WeaponKind) { if (kind !== this._kind) { this._kind = kind; for (const [k, m] of this.models) m.visible = k === kind } }
+  /** Call before the character's update: aims the rifle at `target`, or level ahead while standing ready. */
+  aim(target: THREE.Vector3 | null) {
+    if (this._kind !== 'rifle') { this.ch.setAim(null); return }
+    if (!target && READY.has(this.ch.currentAction)) {
+      this.ch.root.getWorldPosition(_l); this.ch.bodyWorldQuaternion(_q)
+      const s = this.ch.root.getWorldScale(_off).y
+      target = new THREE.Vector3(0, 0, 9).applyQuaternion(_q).add(_l); target.y = _l.y + 1.45 * s
+    }
+    this.ch.setAim(target)
+  }
   /** Call after the character has been updated this frame. */
   update(visible: boolean) {
     this.root.visible = visible && this.models.has(this._kind)
@@ -164,10 +174,12 @@ export class HeldWeapon {
     this.root.updateWorldMatrix(true, false)
     return this.root.localToWorld(out.set(0, 0, s.length * (1 - s.grip)))
   }
-  dispose() { this.disposed = true; this.ch.setLoadout(null); this.ch.setFists(null); this.scene.remove(this.root) }
+  dispose() { this.disposed = true; this.ch.setLoadout(null); this.ch.setFists(null); this.ch.setAim(null); this.scene.remove(this.root) }
 }
 /** Characters are ~2.35 units tall before scaling while weapon lengths are for a 1.7 m body. */
-const WORN_SCALE: Record<WeaponKind, number> = { kunai: 1.7, rifle: 1.35, katana: 1.55 }
+const WORN_SCALE: Record<WeaponKind, number> = { kunai: 1.4, rifle: 1.35, katana: 1.55 }
+/** Standing actions that level the rifle ahead when there is no target. */
+const READY: ReadonlySet<string> = new Set(['idle', 'aim', 'attack', 'shoot', 'runshoot'])
 /** Actions whose loadout clip keeps both hands on the rifle. */
 const TWO_HANDED: ReadonlySet<string> = new Set(['idle', 'aim', 'run', 'attack', 'shoot', 'runshoot'])
 
@@ -237,7 +249,7 @@ export class WeaponFx {
   constructor(private readonly scene: THREE.Object3D) {}
 
   /** A spinning kunai flying from → to (world) over `dur` seconds with a slight arc. */
-  kunai(from: THREE.Vector3, to: THREE.Vector3, dur = 0.32, scale = 1.8) {
+  kunai(from: THREE.Vector3, to: THREE.Vector3, dur = 0.32, scale = 1.4) {
     const holder = new THREE.Group(); holder.position.copy(from); this.scene.add(holder)
     void loadWeapon('kunai').then(k => { if (k) { k.scale.setScalar(scale); holder.add(k) } })
     this.flights.push({ obj: holder, from: from.clone(), to: to.clone(), age: 0, dur, arc: 0.35, spin: true })

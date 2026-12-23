@@ -2625,9 +2625,37 @@
    "take": "Knife_Throw",
    "file": "knife-throw.glb",
    "trim": [
-    0.13,
+    0.1,
     1.0
    ]
+  },
+  {
+   "id": "knife-ready",
+   "name": "舉苦無預備",
+   "category": "combat",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Knife_Throw",
+   "file": "knife-throw.glb",
+   "trim": [
+    0,
+    0.22
+   ],
+   "part": true
+  },
+  {
+   "id": "knife-release",
+   "name": "苦無出手",
+   "category": "combat",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Knife_Throw",
+   "file": "knife-throw.glb",
+   "trim": [
+    0.22,
+    1.0
+   ],
+   "part": true
   },
   {
    "id": "slash-combo",

@@ -13,8 +13,9 @@ const FIRE: ActionSpec = { clips: ['rifle-fire'], mode: 'repeat', fade: 0.08 }
 
 export const LOADOUT_ACTIONS: Record<Loadout, Partial<Record<MotionAction, ActionSpec>>> = {
   ninja: {
-    idle: { clips: ['blade-idle'], mode: 'loop' }, aim: { clips: ['blade-idle'], mode: 'loop' },
+    idle: { clips: ['blade-idle'], mode: 'loop' }, aim: { clips: ['knife-ready'], mode: 'hold', fade: 0.12 },
     run: RUN, sprint: RUN, attack: SLASH, sword: SLASH,
+    release: { clips: ['knife-release'], mode: 'once', fade: 0.03, rate: 2.2 },
     throw: { clips: ['knife-throw'], mode: 'once', fade: 0.05, rate: 1.5 },
   },
   rifle: {
@@ -24,7 +25,9 @@ export const LOADOUT_ACTIONS: Record<Loadout, Partial<Record<MotionAction, Actio
   },
 }
 /** Seconds from the start of a throw until the kunai leaves the hand. */
-export const THROW_RELEASE = 0.12
+export const THROW_RELEASE = 0.15
+/** The same for `release`, which starts from the raised hand. */
+export const READY_RELEASE = 0.07
 
 /** Games whose ninja characters use the ninja run. Piloted on a few games before every running game gets it. */
 export const NINJA_RUN_GAMES: ReadonlySet<string> = new Set(['001-mash-sprint'])
