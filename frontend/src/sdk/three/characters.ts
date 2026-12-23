@@ -512,6 +512,37 @@ export class PartyCharacter {
   }
   /** Puts away whatever is held (end of the round): hands empty and the props hidden. */
   stow() { for (const { prop } of this.held.values()) prop.visible = false; this.hold(null) }
+  /** For things the game mounts on this character that must turn with it (a board, a tank); lives under `root`. */
+  get gear(): THREE.Group {
+    if (!this.gearGroup) { this.gearGroup = new THREE.Group(); this.gearGroup.rotation.y = this.bodyPivot.rotation.y; this.root.add(this.gearGroup) }
+    return this.gearGroup
+  }
+  private gearGroup: THREE.Group | null = null
+  /** Hides everything the game mounted on this character (board, tube, pack), leaving the body and the name tag. */
+  undress() { for (const o of this.root.children) if (o !== this.bodyPivot && o !== this.labelSprite) o.visible = false }
+  private readonly straps: { prop: THREE.Object3D; at: 'back' | 'face'; offset: THREE.Vector3 }[] = []
+  /**
+   * Ties a prop to the back or the face, so that it leans and lies down with the body. `offset` and the prop's own
+   * axes are x = left, y = up the spine, z = forward, in the character's own size. Without mocap the prop stays put.
+   */
+  strap(prop: THREE.Object3D, at: 'back' | 'face', offset = new THREE.Vector3()) { this.straps.push({ prop, at, offset }) }
+  private placeStraps() {
+    const b = this.motion?.active ? this.motion.bones : null
+    if (!this.straps.length || !b?.hips || !b.neck || !b.head || !b.leftUpperArm || !b.rightUpperArm) return
+    this.root.updateWorldMatrix(true, true)
+    const at = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3())
+    const neck = at(b.neck), head = at(b.head), side = at(b.leftUpperArm).sub(at(b.rightUpperArm)), size = this.root.getWorldScale(new THREE.Vector3()).y
+    for (const s of this.straps) {
+      if (!s.prop.parent) continue
+      const up = (s.at === 'back' ? neck.clone().sub(at(b.hips)) : head.clone().sub(neck)).normalize()
+      const fwd = side.clone().cross(up).normalize(), left = up.clone().cross(fwd)
+      const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(left, up, fwd))
+      const p = s.offset.clone().multiplyScalar(size).applyQuaternion(q).add(s.at === 'back' ? neck : head)
+      s.prop.parent.updateWorldMatrix(true, false)
+      s.prop.position.copy(s.prop.parent.worldToLocal(p))
+      s.prop.quaternion.copy(q).premultiply(s.prop.parent.getWorldQuaternion(new THREE.Quaternion()).invert())
+    }
+  }
   private placeHeld() {
     const g = this.grips
     if (!this.held.size || !g) return
@@ -593,6 +624,7 @@ export class PartyCharacter {
   }
 
   update(dt: number) {
+    if (this.gearGroup) this.gearGroup.rotation.y = this.bodyPivot.rotation.y
     this.tryApprovedModel()
     this.animTime += dt * this.animSpeed
     const t = this.animTime
@@ -617,7 +649,7 @@ export class PartyCharacter {
       this.bodyPivot.position.y = THREE.MathUtils.lerp(this.bodyPivot.position.y, 0, lerp)
       this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, 0, lerp)
       this.bodyPivot.rotation.z = THREE.MathUtils.lerp(this.bodyPivot.rotation.z, 0, lerp)
-      this.placeHeld()
+      this.placeStraps(); this.placeHeld()
       return
     }
     if (this.model) {

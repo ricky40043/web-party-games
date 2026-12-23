@@ -275,6 +275,23 @@
     "putdown-box"
    ]
   },
+  "bearer": {
+   "idle": {
+    "clips": [
+     "carry-box-walk"
+    ],
+    "rate": 0.02
+   },
+   "run": [
+    "carry-box-walk"
+   ],
+   "attack": [
+    "carry-box-walk"
+   ],
+   "swing": [
+    "carry-box-walk"
+   ]
+  },
   "push": {
    "run": [
     "push"
@@ -756,6 +773,20 @@
   "leap": {
    "attack": "@jump",
    "swing": "@jump"
+  },
+  "skatejump": {
+   "run": [
+    "skate-push"
+   ],
+   "attack": "@jump",
+   "swing": "@jump"
+  },
+  "stomp": {
+   "attack": "@jump",
+   "swing": "@jump",
+   "hit": [
+    "dizzy"
+   ]
   },
   "hang": {
    "idle": [
@@ -1560,7 +1591,7 @@
   },
   {
    "gameId": "142-rain-garden",
-   "profile": "farm",
+   "profile": "bearer",
    "status": "INTEGRATED"
   },
   {
@@ -1685,7 +1716,7 @@
   },
   {
    "gameId": "167-speed-hockey",
-   "profile": "default",
+   "profile": "push",
    "status": "INTEGRATED"
   },
   {
@@ -1735,7 +1766,7 @@
   },
   {
    "gameId": "177-magnet-haul",
-   "profile": "default",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
@@ -1745,7 +1776,7 @@
   },
   {
    "gameId": "179-nesting-shuffle",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1770,7 +1801,7 @@
   },
   {
    "gameId": "184-land-grab",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1810,7 +1841,7 @@
   },
   {
    "gameId": "192-drone-parcels",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1830,7 +1861,7 @@
   },
   {
    "gameId": "196-tilt-reveal",
-   "profile": "default",
+   "profile": "leap",
    "status": "INTEGRATED"
   },
   {
@@ -1855,7 +1886,7 @@
   },
   {
    "gameId": "201-searchlight-pool",
-   "profile": "default",
+   "profile": "duck",
    "status": "INTEGRATED"
   },
   {
@@ -1880,7 +1911,7 @@
   },
   {
    "gameId": "206-storm-skate",
-   "profile": "skate",
+   "profile": "skatejump",
    "status": "INTEGRATED"
   },
   {
@@ -1890,7 +1921,7 @@
   },
   {
    "gameId": "208-coconut-barrel",
-   "profile": "stun",
+   "profile": "stomp",
    "status": "INTEGRATED"
   },
   {
@@ -1910,7 +1941,7 @@
   },
   {
    "gameId": "212-sync-dungeon",
-   "profile": "default",
+   "profile": "leap",
    "status": "INTEGRATED"
   },
   {
@@ -1985,7 +2016,7 @@
   },
   {
    "gameId": "227-rainbow-pump",
-   "profile": "default",
+   "profile": "pump",
    "status": "INTEGRATED"
   },
   {
@@ -2030,7 +2061,7 @@
   },
   {
    "gameId": "236-kitchen-orders",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -2055,7 +2086,7 @@
   },
   {
    "gameId": "241-roller-jump",
-   "profile": "default",
+   "profile": "leap",
    "status": "INTEGRATED"
   },
   {
@@ -2145,7 +2176,7 @@
   },
   {
    "gameId": "259-cloud-leap",
-   "profile": "default",
+   "profile": "leap",
    "status": "INTEGRATED"
   },
   {
@@ -2195,7 +2226,7 @@
   },
   {
    "gameId": "269-three-touch-volley",
-   "profile": "default",
+   "profile": "hoop",
    "status": "INTEGRATED"
   },
   {
@@ -2210,7 +2241,7 @@
   },
   {
    "gameId": "272-lava-team-turnstile",
-   "profile": "default",
+   "profile": "leap",
    "status": "INTEGRATED"
   },
   {
@@ -2250,7 +2281,7 @@
   },
   {
    "gameId": "280-clock-hand-hop",
-   "profile": "default",
+   "profile": "leap",
    "status": "INTEGRATED"
   },
   {
@@ -2295,7 +2326,7 @@
   },
   {
    "gameId": "289-carousel-claw",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {

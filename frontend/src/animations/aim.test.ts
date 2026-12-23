@@ -10,7 +10,7 @@ function rifleman() {
   const grip = (o: THREE.Object3D) => ({ position: (v: THREE.Vector3) => o.getWorldPosition(v), close() {} })
   const m = Object.create(CharacterMotion.prototype)
   Object.assign(m, {
-    animator: { usable: true, mixer: { update() {} }, currentAction: null, entry: {} }, sceneRoot: root, trunk: [spine, chest], grips: { right: grip(right), left: grip(left) },
+    animator: { usable: true, has: () => true, mixer: { update() {} }, currentAction: null, entry: {} }, sceneRoot: root, trunk: [spine, chest], grips: { right: grip(right), left: grip(left) },
     aim: null, aimWeight: 0, aimed: [], queue: [], started: true, action: 'idle', spec: { clips: ['x'], mode: 'loop' }, clip: 'x', footBias: 0, time: 0, fists: null, closed: false,
     ensureProfile() {}, gaitFor: () => 'x',
   })

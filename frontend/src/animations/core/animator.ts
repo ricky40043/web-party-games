@@ -41,11 +41,14 @@ export function bakedClip(entry: ModelEntry, clipId: string): Promise<THREE.Anim
     p = !entry.rig || !meta ? Promise.resolve(null) : loadPack(meta.pack).then(pack => {
       const c = pack.get(clipId) as PackedClip | undefined
       return c ? bakeClip(c, entry.rig!, `mocap:${clipId}`) : null
-    }).catch(() => null)
+    }).catch(() => { entry.clips.delete(clipId); return null }) // a lost download may be asked for again
     entry.clips.set(clipId, p)
   }
   return p
 }
+
+/** Pause before a clip that failed to load is fetched again. */
+const RETRY_MS = 2000
 
 export interface PlayOptions { fade?: number; mode?: 'loop' | 'once' | 'hold'; timeScale?: number }
 
@@ -76,8 +79,8 @@ export class HumanoidAnimator {
       if (this.actions.has(id) || this.pending.has(id)) continue
       this.pending.add(id)
       void bakedClip(this.entry, id).then(clip => {
-        this.pending.delete(id)
-        if (clip) this.actions.set(id, this.mixer.clipAction(clip))
+        if (clip) { this.pending.delete(id); this.actions.set(id, this.mixer.clipAction(clip)) }
+        else setTimeout(() => this.pending.delete(id), RETRY_MS) // whoever still wants it asks again then
       })
     }
   }

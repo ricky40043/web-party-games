@@ -32,6 +32,8 @@ export class CharacterMotion {
   readonly body: BodyType
   /** Both hands, able to close round a prop; null when the skeleton is not humanoid. */
   readonly grips: { right: HandGrip; left: HandGrip } | null = null
+  /** Joints of this very character, by humanoid bone name. */
+  bones: Partial<Record<string, THREE.Object3D>> = {}
   /** How far the fingers are closed (0 open – 1 fist) while something is held. */
   fists: { right: number; left: number } | null = null
   private closed = false
@@ -52,6 +54,7 @@ export class CharacterMotion {
     const rig = this.animator.entry.rig
     if (rig) { // the cached rig points at the first character using this model; the grips need this one's bones
       const map = Object.fromEntries(Object.entries(rig.map).map(([b, n]) => [b, sceneRoot.getObjectByName(n!.name)]))
+      this.bones = map as Partial<Record<string, THREE.Object3D>>
       this.trunk = [map.spine, map.upperChest ?? map.chest].filter((n): n is THREE.Object3D => !!n)
       if (map.rightHand && map.leftHand && map.rightLowerArm && map.leftLowerArm) this.grips = { right: new HandGrip({ ...rig, map }, 'right'), left: new HandGrip({ ...rig, map }, 'left') }
     }
@@ -102,6 +105,11 @@ export class CharacterMotion {
     }
     if (!this.queue.length) {
       let want = this.gaitFor(spec, groundSpeed) ?? (spec.shuffle ? this.shuffleClip : pickClip(spec, this.seed + this.repeatIdx, this.body))
+      if (want && !this.animator.has(want)) { // still downloading: ask for it, meanwhile play another of the same pool
+        this.animator.preload([want])
+        const pool = spec.byBody?.[this.body] ?? spec.clips
+        want = (this.clip && pool.includes(this.clip) ? this.clip : pool.find(c => this.animator.has(c))) ?? want
+      }
       if (spec.mode === 'repeat' && this.clip && this.finishedAt >= 0) {
         // Re-trigger while the game holds the state; rotate through the pool for variety.
         this.repeatIdx++; want = pickClip(spec, this.seed + this.repeatIdx, this.body); this.finishedAt = -1
