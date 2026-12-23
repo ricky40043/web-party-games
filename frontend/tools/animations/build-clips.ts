@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { BVHLoader } from 'three/addons/loaders/BVHLoader.js'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -27,6 +28,8 @@ fs.mkdirSync(OUT_PACKS, { recursive: true }); fs.mkdirSync(CACHE, { recursive: t
 
 interface SourceDef { file: string; rmFile?: string; boneMap?: Partial<Record<HumanoidBone, string>>; take?: string; restFile?: string; author: string; license: string; licenseUrl: string; url: string; mocap: boolean }
 interface ClipRecipe {
+  /** Sources that ship one GLB per clip: the clip's own file, next to the source's `file`. */
+  file?: string
   id: string; name: string; category: string; pack: string; source: string; take?: string
   airborne?: boolean; loop?: boolean; cycle?: [number, number]; trim?: [number, number] | 'auto'; window?: [number, number]
   locomotion?: boolean; facing?: 'median'; rootMotion?: 'inplace' | 'keep'; events?: Record<string, number>; notes?: string
@@ -55,7 +58,7 @@ function stripGlbImages(buf: Buffer): ArrayBuffer {
 }
 const glbCache = new Map<string, Promise<{ scene: THREE.Object3D; animations: THREE.AnimationClip[] }>>()
 function loadGlb(file: string) {
-  if (!glbCache.has(file)) glbCache.set(file, new GLTFLoader().parseAsync(stripGlbImages(fs.readFileSync(file)), '') as any)
+  if (!glbCache.has(file)) glbCache.set(file, new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(stripGlbImages(fs.readFileSync(file)), '') as any)
   return glbCache.get(file)!
 }
 function loadBvh(file: string) {
@@ -64,11 +67,22 @@ function loadBvh(file: string) {
   return { root, clip: res.clip }
 }
 
-interface Sampled { fps: number; frames: number; rot: Float32Array; hips: Float32Array; foot?: Float32Array }
+interface Sampled { fps: number; frames: number; rot: Float32Array; hips: Float32Array; foot?: Float32Array; stride?: number }
 const NB = HUMANOID_BONES.length
 
+/** Ground speed (hip heights / s) implied by in-place locomotion: how fast the planted foot slides back. */
+function strideSpeed(feet: { y: number; z: number }[][], fps: number) {
+  const v: number[] = []
+  for (const tr of feet) {
+    const low = Math.min(...tr.map(p => p.y))
+    for (let f = 1; f < tr.length; f++) if (tr[f].y < low + 0.08 && tr[f - 1].y < low + 0.08) v.push((tr[f - 1].z - tr[f].z) * fps)
+  }
+  v.sort((a, b) => a - b)
+  return v.length ? Math.max(0, v[v.length >> 1]) : 0
+}
+
 async function sampleSource(r: ClipRecipe, s: SourceDef): Promise<Sampled> {
-  const file = path.join(SRC, r.locomotion && s.rmFile ? s.rmFile : s.file)
+  const file = path.join(SRC, r.file ? path.join(path.dirname(s.file), r.file) : r.locomotion && s.rmFile ? s.rmFile : s.file)
   let root: THREE.Object3D, clip: THREE.AnimationClip
   if (file.endsWith('.glb')) {
     const g = await loadGlb(file)
@@ -99,6 +113,7 @@ async function sampleSource(r: ClipRecipe, s: SourceDef): Promise<Sampled> {
   const [t0, t1] = r.window ?? [0, clip.duration]
   const frames = Math.max(1, Math.round((Math.min(t1, clip.duration) - t0) * fps) + 1)
   const rot = new Float32Array(frames * NB * 4), hips = new Float32Array(frames * 3), foot = new Float32Array(frames)
+  const feet: { y: number; z: number }[][] = [[], []]
   const pose = new Map<HumanoidBone, THREE.Quaternion>(), hp = new THREE.Vector3(), fp = new THREE.Vector3()
   const rootInv = () => new THREE.Matrix4().copy(root.matrixWorld).invert()
   for (let f = 0; f < frames; f++) {
@@ -108,9 +123,10 @@ async function sampleSource(r: ClipRecipe, s: SourceDef): Promise<Sampled> {
     hp.toArray(hips, f * 3)
     const ri = rootInv()
     const fy = (n: THREE.Object3D) => fp.setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(ri, n.matrixWorld)).y
+    ;[map.leftFoot!, map.rightFoot!].forEach((n, k) => { fp.setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(ri, n.matrixWorld)); feet[k].push({ y: fp.y / rig.hipHeight, z: fp.z / rig.hipHeight }) })
     foot[f] = (Math.min(fy(map.leftFoot!), fy(map.rightFoot!)) - rig.ankleY) / rig.hipHeight
   }
-  return { fps, frames, rot, hips, foot }
+  return { fps, frames, rot, hips, foot, stride: strideSpeed(feet, fps) }
 }
 
 // ---------- original gesture overlays ----------
@@ -344,7 +360,7 @@ const fileSha = (f: string) => { if (!srcSha.has(f)) srcSha.set(f, sha(fs.readFi
 for (const r of recipes.clips) {
   const s = recipes.sources[r.source]
   if (!s) { failures.push(`${r.id}: unknown source ${r.source}`); continue }
-  const srcFile = s.file.endsWith('.glb') ? path.join(SRC, s.file) : path.join(SRC, path.dirname(s.file), r.take!)
+  const srcFile = r.file ? path.join(SRC, path.dirname(s.file), r.file) : s.file.endsWith('.glb') ? path.join(SRC, s.file) : path.join(SRC, path.dirname(s.file), r.take!)
   if (!fs.existsSync(srcFile)) { failures.push(`${r.id}: missing ${srcFile}`); continue }
   const recipeHash = sha(JSON.stringify(r) + fileSha(srcFile) + fs.readFileSync(path.join(FRONT, 'src/animations/core/humanoid.ts'), 'utf8') + fs.readFileSync(new URL(import.meta.url).pathname, 'utf8'))
   const cacheFile = path.join(CACHE, `${r.id}.json`)
@@ -353,6 +369,7 @@ for (const r of recipes.clips) {
     if (ONLY.size && !ONLY.has(r.id) && entry) { /* keep cached */ } else {
       try {
         let c = await sampleSource(r, s)
+        const stride = c.stride ?? 0
         fixHemisphere(c)
         const spikes = despike(c)
         if (spikes) console.log(`  ${r.id}: repaired ${spikes} glitch frame(s)`)
@@ -381,7 +398,8 @@ for (const r of recipes.clips) {
             for (let k = 0; k < 3; k++) c.hips[f * 3 + k] = sh[g * 3 + k] / 4096
           }
         }
-        const speed = (r.rootMotion ?? 'inplace') === 'inplace' ? makeInPlace(c, !!r.loop) * (r.speedScale ?? 1) : 0
+        let speed = (r.rootMotion ?? 'inplace') === 'inplace' ? makeInPlace(c, !!r.loop) * (r.speedScale ?? 1) : 0
+        if (r.locomotion && r.file && speed < 0.2) speed = stride // authored in place: no travel to measure
         if (r.loop) closeLoop(c)
         fixHemisphere(c)
         const enc = encode(c)
