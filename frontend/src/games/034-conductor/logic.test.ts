@@ -70,6 +70,16 @@ describe('034 小小指揮家', () => {
     expect(g.swing('a', b[2], b[3])!.grade).toBe('miss')
   })
 
+  it('雙連快揮稍微提早時，不會被已打過的前一拍誤判為重複亂揮', () => {
+    // 模擬快揮拍點 1.00s 與 1.25s（間隔 250ms）
+    const g = new ConductorLogic(['a'], 40, [1.0, 1.25, 1.75])
+    expect(g.swing('a', 1.0, 1.0)).toMatchObject({ beat: 0, grade: 'perfect', combo: 1 })
+    // 下一拍在 1.25s，玩家在 1.11s（幾何較近 1.0s，但距 1.25s 僅 -140ms 在 OK_MS=250ms 內）
+    expect(g.swing('a', 1.11, 1.11)).toMatchObject({ beat: 1, grade: 'good', combo: 2, offsetMs: -140 })
+    // 下一拍已遠在 1.75s（距 1.30s 為 450ms > OK_MS），重打 1.25s 仍正確判為 miss 斷連擊
+    expect(g.swing('a', 1.30, 1.30)).toMatchObject({ grade: 'miss', combo: 0 })
+  })
+
   it(`連擊 ≥ ${COMBO_BONUS_AT} 每拍額外 +1`, () => {
     const g = new ConductorLogic(['a'], 40)
     const b = g.beats

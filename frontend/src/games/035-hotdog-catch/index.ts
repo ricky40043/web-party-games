@@ -185,8 +185,9 @@ class HotdogCatch implements MiniGame {
     if (!this.ctx.music) this.ctx.audio.setRhythmTrack?.(this.buildRhythmTrack())
     this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
     this.started = true
-    this.ctx.sendToPlayers({ prompt: `🌭 ${this.track.title}・到線按「接住」（⚡ 為快接）`, locked: false, score: '0 分', phoneVisual: {
-      kind: 'rhythm', title: `${this.track.title} · 熱狗拍譜`, originMs: this.startMs, lanes: 1,
+    const activeTitle = this.ctx.music?.track.file ? this.ctx.music.track.id : this.track.title
+    this.ctx.sendToPlayers({ prompt: `🌭 ${activeTitle}・到線按「接住」（⚡ 為快接）`, locked: false, score: '0 分', phoneVisual: {
+      kind: 'rhythm', title: `${activeTitle} · 熱狗拍譜`, originMs: this.startMs, lanes: 1,
       laneLabels: [{ label: '接住', color: this.track.color }], notes: this.phoneNotes,
     } })
   }

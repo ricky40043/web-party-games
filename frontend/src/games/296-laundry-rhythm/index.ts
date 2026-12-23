@@ -45,6 +45,7 @@ class LaundryRhythm implements MiniGame {
  private contactShadows = new Map<string, THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>()
  private projVec = new THREE.Vector3()
  private now = 0
+ private startMs = 0
  private started = false
  private done = false
  private calOpen = false
@@ -480,6 +481,7 @@ class LaundryRhythm implements MiniGame {
  start() {
   this.calOpen = false
   this.calState = undefined
+  this.startMs = this.ctx.now() - this.ctx.gameTime() * 1000
   this.started = true
   if (!this.ctx.music) {
    // 備援合成鼓組與輕快旋律（4/4 拍重低音大鼓 + 清脆音符提示音）
@@ -575,7 +577,12 @@ class LaundryRhythm implements MiniGame {
   if (input.inputType === 'beat') {
    const lane = Number(input.inputData?.lane)
    if (!Number.isInteger(lane) || lane < 0 || lane >= 8) return
-   const songMs = this.ctx.gameTime() * 1000
+   const fallbackSongMs = this.ctx.gameTime() * 1000
+   const rawAt = this.ctx.inputTime(input) - this.startMs
+   const playerOffsetMs = this.calProgress.get(input.playerId)?.offsetMs ?? 0
+   const songMs = Number.isFinite(rawAt) && Math.abs(rawAt - fallbackSongMs) <= 1500
+    ? Math.max(0, rawAt - playerOffsetMs / (this.ctx.timeScale || 1))
+    : fallbackSongMs
    const n = this.chart.notes
     .filter(note => !judged.has(note.id) && (note.lane === lane || note.kind === 'shake') && Math.abs(note.t - songMs) <= windowFor(note))
     .sort((a, b) => Math.abs(a.t - songMs) - Math.abs(b.t - songMs))[0]
