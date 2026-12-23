@@ -1,3 +1,4 @@
+import { Lich } from './lich'
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { STAGE1_BOUNDS, STAGE2_BOUNDS, STAGE3_BOUNDS, RAM_ZONE, GATE_X, BOSS_Y, BOSS_R, type CastleCrashLogic } from './logic'
@@ -47,11 +48,8 @@ export class CastleScene {
   private ramZoneMat: THREE.MeshBasicMaterial
   private gate: THREE.Mesh
   private gateCracks = [new THREE.Group(), new THREE.Group()]
-  private mageMixer?: THREE.AnimationMixer
-  private cast?: THREE.AnimationAction
-  private hit?: THREE.AnimationAction
-  private lastVolley = -1
-  private lastFlash = 0
+  private lich?: Lich
+  private hallProps = new THREE.Group()
   private boss = new THREE.Group()
   private chars = new Map<string, three.PartyCharacter>()
   private keys: THREE.Group[] = []
@@ -76,6 +74,7 @@ export class CastleScene {
     this.engine.canvas.dataset.artStyle = this.artStyle
     const s = this.engine.scene
     s.add(this.assets.root)
+    this.assets.root.add(this.hallProps)
 
     this.groupCamera = new three.GroupCameraController({
       preset: 'top-down-arena',
@@ -219,20 +218,13 @@ export class CastleScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
-        this.assets.loadAnimatedModel('boss.skeleton.mage.01', 3.6).then(({ group, mixer, clips }) => {
-          if (this.disposed) return
-          const action = (name: string) => {
-            const clip = THREE.AnimationClip.findByName(clips, name)
-            if (!clip) throw new Error('Missing mage animation ' + name)
-            return mixer.clipAction(clip)
-          }
-          action('Idle_Combat').play()
-          this.cast = action('Spellcast_Shoot').setLoop(THREE.LoopOnce, 1)
-          this.hit = action('Hit_A').setLoop(THREE.LoopOnce, 1)
-          this.mageMixer = mixer
+        Lich.load(this.assets).then(lich => {
+          if (this.disposed) { lich.dispose(); return }
+          this.lich = lich
           this.boss.children.forEach(child => { child.visible = false })
-          this.boss.add(group)
+          this.boss.add(lich.group)
           this.engine.canvas.dataset.bossModel = 'mage'
+          this.engine.canvas.dataset.bossRig = 'lich'
         }),
         this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [10, 6], roughness: 0.84, color: 0x80799a }).then((m) => {
           if (!this.disposed) stageFloors.forEach((fl) => (fl.material = m))
@@ -252,16 +244,16 @@ export class CastleScene {
           { x: 4.5, y: 0, z: -7.5, height: 4.8, rotationY: 0 },
           { x: -15.5, y: 0, z: 8.8, height: 4.5, rotationY: 0 },
           { x: 4.5, y: 0, z: 8.8, height: 4.5, rotationY: 0 },
-        ]),
+        ]).then(batch => { if (!this.disposed) this.hallProps.add(batch) }),
         this.assets.placeModel('scenery.dungeon.torch.01', [
           { x: -15.5, y: 1.8, z: -6.9, height: 2.6, rotationY: 0 },
           { x: -5.5, y: 1.8, z: -6.9, height: 2.6, rotationY: 0 },
           { x: 4.5, y: 1.8, z: -6.9, height: 2.6, rotationY: 0 },
-        ]),
+        ]).then(batch => { if (!this.disposed) this.hallProps.add(batch) }),
         this.assets.placeModel('scenery.dungeon.banner.01', [
           { x: -10.5, y: 1.5, z: -7.5, height: 3.0, rotationY: 0 },
           { x: -0.5, y: 1.5, z: -7.5, height: 3.0, rotationY: 0 },
-        ]),
+        ]).then(batch => { if (!this.disposed) this.hallProps.add(batch) }),
         this.assets.placeModel('nature.rock.volcanic_face.01', [
           { x: -24, y: -3.5, z: -22, height: 15, rotationY: 0.35 },
           { x: 24, y: -3.5, z: -22, height: 15, rotationY: -0.35 },
@@ -309,19 +301,19 @@ export class CastleScene {
     ;(this.gate.material as THREE.MeshStandardMaterial).color.set(gateRatio < 0.4 ? 0x4d3024 : 0x8e582e)
     this.gateCracks[0].visible = gateRatio < 0.75
     this.gateCracks[1].visible = gateRatio < 0.4
+    // In the throne room keep the foreground clear and move banners behind the patrol path.
+    this.hallProps.position.z = L.stage === 3 ? -9 : 0
+    for (const batch of this.hallProps.children) {
+      for (const prop of batch.children) prop.visible = L.stage !== 3 || prop.position.z < 0
+    }
     this.boss.position.set(wx(L.bossX), 0.13, wz(BOSS_Y))
-    this.boss.rotation.y = Math.sin(now * 2) * 0.12
-    this.boss.scale.setScalar((L.bossHitFlash > 0.1 ? 0.93 : 1) * 1.22)
-
-    if (L.stage === 3 && this.mageMixer) {
-      const volley = L.fireballs[L.fireballs.length - 1]?.id
-      if (volley !== undefined && volley > this.lastVolley) {
-        this.lastVolley = volley
-        this.cast?.reset().play()
-      }
-      if (L.bossHitFlash > this.lastFlash) this.hit?.reset().play()
-      this.lastFlash = L.bossHitFlash
-      this.mageMixer.update(dt)
+    if (this.lich) {
+      this.boss.scale.setScalar(1.22)
+      this.boss.rotation.y = 0.1 * Math.sin(now * 2)
+      if (L.stage === 3) this.engine.canvas.dataset.bossAnimation = this.lich.update(dt, now, L)
+    } else {
+      this.boss.rotation.y = Math.sin(now * 2) * 0.12
+      this.boss.scale.setScalar((L.bossHitFlash > 0.1 ? 0.93 : 1) * 1.22)
     }
 
     // Stage 1 3D 貼地紅圈預警
@@ -358,7 +350,7 @@ export class CastleScene {
     const targets: three.CameraTarget[] = []
     if (L.stage === 1) targets.push({ id: 'ram-gate', x: wx(GATE_X - 240), y: 1.0, z: wz(580), radius: 5.0 })
     else if (L.stage === 2) targets.push({ id: 'wall-center', x: 0, y: 0.5, z: wz(580), radius: 5.5 })
-    else targets.push({ id: 'boss', x: wx(L.bossX), y: 1.6, z: wz(BOSS_Y), radius: 4.5 })
+    else targets.push({ id: 'boss', x: wx(L.bossX), y: 1.6, z: wz(BOSS_Y), radius: 4.5, height: this.lich ? 4.1 : 1.8 })
 
     this.chars.forEach((ch, id) => {
       const p = L.players.get(id)!
@@ -433,7 +425,7 @@ export class CastleScene {
 
   dispose() {
     this.disposed = true
-    this.mageMixer?.stopAllAction()
+    this.lich?.dispose()
     this.assets.dispose()
     this.engine.dispose()
   }
