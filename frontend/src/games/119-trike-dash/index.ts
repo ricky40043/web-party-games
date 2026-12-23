@@ -27,7 +27,7 @@ class Game extends ExpansionRound{
     wheels.push(wheel)
    }
    const pedals=new THREE.Group();pedals.position.set(.18,.42,0);g.add(pedals);box(pedals,.65,.09,.65,0xb0bec5)
-   const c=this.character(p.id,g,-.18,.78,0);c.root.scale.setScalar(.76);c.setFacing(0)
+   const c=this.character(p.id,g,-.2,.1,0);c.root.scale.setScalar(.76);c.setFacing(0)
    this.bikes.set(p.id,{g,wheels,pedals,lane,angle:0})
   })
   this.camPos.set(0,Math.max(23,w*1.35),33);this.camLook.set(0,.5,0)
