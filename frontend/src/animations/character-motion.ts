@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { HumanoidAnimator } from './core/animator'
 import { bodyTypeOf, type BodyType } from './body-type'
-import { LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, shuffleClipOf, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
+import { CLIP_LEAD, LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, shuffleClipOf, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
 import { clipMeta } from './catalog'
 import { motionQuality } from './quality'
 import { HandGrip } from './core/grip'
@@ -32,6 +32,8 @@ export class CharacterMotion {
   readonly body: BodyType
   /** Both hands, able to close round a prop; null when the skeleton is not humanoid. */
   readonly grips: { right: HandGrip; left: HandGrip } | null = null
+  /** Joints of this very character, by humanoid bone name. */
+  bones: Partial<Record<string, THREE.Object3D>> = {}
   /** How far the fingers are closed (0 open – 1 fist) while something is held. */
   fists: { right: number; left: number } | null = null
   private closed = false
@@ -52,6 +54,7 @@ export class CharacterMotion {
     const rig = this.animator.entry.rig
     if (rig) { // the cached rig points at the first character using this model; the grips need this one's bones
       const map = Object.fromEntries(Object.entries(rig.map).map(([b, n]) => [b, sceneRoot.getObjectByName(n!.name)]))
+      this.bones = map as Partial<Record<string, THREE.Object3D>>
       this.trunk = [map.spine, map.upperChest ?? map.chest].filter((n): n is THREE.Object3D => !!n)
       if (map.rightHand && map.leftHand && map.rightLowerArm && map.leftLowerArm) this.grips = { right: new HandGrip({ ...rig, map }, 'right'), left: new HandGrip({ ...rig, map }, 'left') }
     }
@@ -64,14 +67,17 @@ export class CharacterMotion {
 
   /** What the character carries; swaps the game's idle / run / attack for ones that fit it. */
   setLoadout(loadout: Loadout | null) { if (loadout !== this.loadout) { this.loadout = loadout; this.base = null } }
+  /** Plays another motion profile than the game's: this character has a role of its own (the pilot, the one on the wall). */
+  setRole(profile: string | null) { this.role = profile }
+  private role: string | null = null
   private base: MotionProfile | null = null
 
   private ensureProfile() {
     const game = activeMotionGame()
-    const b = profileFor(game)
+    const b = profileFor(this.role ?? game)
     if (b !== this.base) {
       this.base = b
-      const own = characterActions(this.modelKey, game, this.loadout)
+      const own = characterActions(this.modelKey, game, this.loadout, !!b.actions.run)
       const p = this.profile = own ? { id: b.id, actions: { ...b.actions, ...own } } : b
       // Lazy: only this game's clips (plus core locomotion) are fetched.
       const ids = new Set<string>()
@@ -99,6 +105,11 @@ export class CharacterMotion {
     }
     if (!this.queue.length) {
       let want = this.gaitFor(spec, groundSpeed) ?? (spec.shuffle ? this.shuffleClip : pickClip(spec, this.seed + this.repeatIdx, this.body))
+      if (want && !this.animator.has(want)) { // still downloading: ask for it, meanwhile play another of the same pool
+        this.animator.preload([want])
+        const pool = spec.byBody?.[this.body] ?? spec.clips
+        want = (this.clip && pool.includes(this.clip) ? this.clip : pool.find(c => this.animator.has(c))) ?? want
+      }
       if (spec.mode === 'repeat' && this.clip && this.finishedAt >= 0) {
         // Re-trigger while the game holds the state; rotate through the pool for variety.
         this.repeatIdx++; want = pickClip(spec, this.seed + this.repeatIdx, this.body); this.finishedAt = -1
@@ -167,7 +178,8 @@ export class CharacterMotion {
     this.repeatIdx = 0
     if (this.spec.shuffle) this.shuffleClip = shuffleClipOf(this.spec, this.body, this.shuffleClip)
     this.gaitClip = null
-    if (prev?.exit && this.started && clipMeta(prev.exit) && action !== 'fall' && action !== 'hit') this.queue.push({ id: prev.exit, mode: 'once' })
+    const cut = this.cut; this.cut = false
+    if (!cut && prev?.exit && this.started && clipMeta(prev.exit) && action !== 'fall' && action !== 'hit') this.queue.push({ id: prev.exit, mode: 'once' })
     if (this.spec.enter && clipMeta(this.spec.enter)) this.queue.push({ id: this.spec.enter, mode: 'once' })
     this.finishedAt = -1
     this.clip = this.queue.length ? null : this.clip
@@ -183,6 +195,9 @@ export class CharacterMotion {
     const action = this.action
     this.enter(action)
   }
+  private cut = false
+  /** The next action starts straight away, without getting up or landing first (the character was moved elsewhere). */
+  cutNext() { this.cut = true }
   /** Length in seconds of the clip this character plays for `action` (the drawn one for shuffle actions). */
   clipSeconds(action: MotionAction): number | null {
     this.ensureProfile()
@@ -210,11 +225,13 @@ export class CharacterMotion {
     if (restart && this.animator.currentId === id) {
       const a = this.animator.currentAction!
       a.reset().play()
+      if (mode !== 'loop') a.time = CLIP_LEAD[id] ?? 0
       this.started = true
       return true
     }
     const ok = this.animator.play(id, { mode, fade: this.started ? fade : 0 })
     if (ok) {
+      if (mode !== 'loop' && CLIP_LEAD[id]) this.animator.currentAction!.time = CLIP_LEAD[id]
       if (!this.started) { this.started = true }
       this.finishedAt = -1
     }

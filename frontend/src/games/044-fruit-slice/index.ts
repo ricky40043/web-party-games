@@ -8,6 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import { HeldWeapon } from '@/sdk/three/weapons'
 import { BOMB_PENALTY, FruitLogic, itemPos, type Pt } from './logic'
 import {
   BOARD_H,
@@ -62,6 +63,7 @@ class FruitSlice implements MiniGame {
   private orchard!: OrchardRefs
   private particles!: three.ParticleSystem
   private podium!: three.PodiumRig
+  private katanas = new Map<string, HeldWeapon>()
   private chars = new Map<string, three.PartyCharacter>()
   private hud!: Canvas2D
 
@@ -134,6 +136,7 @@ class FruitSlice implements MiniGame {
       ch.setLabelVisible(false) // 切果板上已有專屬名牌，避免遮擋水果
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)
+      this.katanas.set(p.id, new HeldWeapon(this.engine.scene, ch, 'katana'))
     })
 
     // 6. 透明 2D HUD 疊加層
@@ -326,6 +329,8 @@ class FruitSlice implements MiniGame {
       this.logic.details(),
     )
     this.chars.forEach((ch) => ch.root.scale.setScalar(1))
+    this.katanas.forEach((b) => b.dispose())
+    this.katanas.clear()
     this.podium.placeCharacters(this.podiumRanks, this.chars, this.particles)
   }
 
@@ -397,6 +402,7 @@ class FruitSlice implements MiniGame {
           ch.setAnimation('idle', 1)
         }
         ch.update(dt)
+        this.katanas.get(p.id)?.update(true)
       }
     })
   }
@@ -560,6 +566,7 @@ class FruitSlice implements MiniGame {
   }
 
   destroy() {
+    this.katanas.forEach((b) => b.dispose())
     this.destroyed = true
     this.ctx.audio.stopBgm()
     this.visuals.forEach((v) => disposeObject3D(v.root))

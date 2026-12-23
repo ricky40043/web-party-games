@@ -412,6 +412,9 @@ export function buildWhackMoleScene(players: RosterPlayer[], random: () => numbe
     ch.setFacing(homeFacing)
     ch.setAnimation('idle', 1)
     root.add(ch.root)
+    const mallet = createHandMallet(p.hex)
+    ch.root.add(mallet)
+    ch.hold(mallet, { turn: three.HOLD_UPRIGHT, both: true })
     chars.set(p.id, ch)
     charHomeFacing.set(p.id, homeFacing)
     charAnimTimer.set(p.id, 0)
@@ -730,6 +733,25 @@ function buildHitStars(): THREE.Group {
 }
 
 /** 建立玩家專屬色 3D 卡通充氣大槌 */
+/** 選手雙手握著的大槌：握把底在原點、槌頭在上，顏色和洞口上方那支相同 */
+function createHandMallet(hex: string): THREE.Group {
+  const g = new THREE.Group()
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.1, 8), toonMat(0xd97706, 0.65))
+  handle.position.y = 0.4
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.56, 14), toonMat(new THREE.Color(hex).getHex(), 0.35, 0.1))
+  head.rotation.x = Math.PI / 2
+  head.position.y = 0.98
+  g.add(handle, head)
+  for (const z of [-0.27, 0.27]) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.275, 0.275, 0.07, 14), toonMat(0xfef08a, 0.35, 0.12))
+    cap.rotation.x = Math.PI / 2
+    cap.position.set(0, 0.98, z)
+    g.add(cap)
+  }
+  g.traverse((o) => { o.castShadow = true })
+  return g
+}
+
 function createMalletMesh(hex: string): { group: THREE.Group; pivot: THREE.Group; ring: THREE.Mesh } {
   const group = new THREE.Group()
   const pivot = new THREE.Group()

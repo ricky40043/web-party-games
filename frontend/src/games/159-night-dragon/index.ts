@@ -99,7 +99,7 @@ class Game extends ExpansionRound{
  protected play(i:PlayerInput){if(i.inputType==='axis')this.logic.axis(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
  protected simulate(dt:number,now:number){for(const id of this.logic.step(dt,now)){this.ctx.audio.fail();this.prompt(id,'淘汰',undefined,true)}}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
- protected renderGame(_dt:number,now:number){this.updateDragon(_dt,now);const b=this.logic.boss;for(const [id,c] of this.chars){const p=this.logic.players[id];c.root.position.set(p.x,p.outAt===null?0:-Math.max(0,now-p.outAt)*2,p.y);c.root.visible=p.outAt===null||now-p.outAt<.6;c.setAnimation(p.outAt!==null?'fall':Math.hypot(p.dx,p.dy)>.1?'run':'idle')}this.engine.canvas.dataset.previewNight=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),boss:b,radius:this.logic.radius,now})}
+ protected renderGame(_dt:number,now:number){this.updateDragon(_dt,now);const b=this.logic.boss;for(const [id,c] of this.chars){const p=this.logic.players[id];c.root.position.set(p.x,p.outAt===null?0:-Math.max(0,now-p.outAt)*2,p.y);c.root.visible=p.outAt===null||now-p.outAt<.6;this.faceMove(c,p.dx,p.dy);c.setAnimation(p.outAt!==null?'fall':Math.hypot(p.dx,p.dy)>.1?'run':'idle')}this.engine.canvas.dataset.previewNight=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),boss:b,radius:this.logic.radius,now})}
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
  protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.alive().length+' 人｜暗夜求生',960,126,28,'#fef08a')}

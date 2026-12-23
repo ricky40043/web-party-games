@@ -242,6 +242,8 @@ export class PodiumRig {
       // 面向 +Z（頒獎台相機在 +Z 方向）；之後每一格由 faceAudience() 鎖成正對鏡頭
       ch.setFacing(0)
       this.placed.push({ ch, look: null })
+      ch.cutMotion(); ch.setRole(null)
+      ch.stow()
       if (idx < 3) {
         ch.root.position.copy(this.spots[idx])
         ch.setLabelVisible(true)

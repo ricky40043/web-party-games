@@ -34,6 +34,10 @@ export interface DiverRig {
   holder: THREE.Group
   turn: THREE.Group
   tankMat: THREE.MeshStandardMaterial
+  /** 綁在潛水員背上與臉上的裝備 */
+  tank: THREE.Mesh
+  mask: THREE.Mesh
+  snorkel: THREE.Mesh
   shield: THREE.Mesh
   shieldMat: THREE.MeshBasicMaterial
   facing: number
@@ -381,10 +385,10 @@ export function buildDiveScene(players: RosterPlayer[], random: () => number): D
   const tentMat = new THREE.MeshBasicMaterial({ color: 0xf5d0fe, transparent: true, opacity: 0.85 })
   const jellyGlow = new THREE.SpriteMaterial({ map: glowTex, color: 0xe879f9, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })
 
-  const tankGeo = new THREE.CapsuleGeometry(0.16, 0.5, 3, 6)
-  const maskGeo = new THREE.BoxGeometry(0.16, 0.22, 0.5)
+  const tankGeo = new THREE.CapsuleGeometry(0.085, 0.24, 4, 10)
+  const maskGeo = new THREE.BoxGeometry(0.17, 0.08, 0.05)
   const maskMat = new THREE.MeshStandardMaterial({ color: 0x67e8f9, roughness: 0.1, metalness: 0.4, transparent: true, opacity: 0.8 })
-  const snorkelGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.6, 5)
+  const snorkelGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6)
   const snorkelMat = toonMat(0xfde047, 0.4)
   const shieldGeo = new THREE.IcosahedronGeometry(0.95, 1)
 
@@ -422,21 +426,16 @@ export function buildDiveScene(players: RosterPlayer[], random: () => number): D
       const tankMat = toonMat(new THREE.Color(hex).getHex(), 0.4, 0.3)
       tankMat.emissive = new THREE.Color(0x000000)
       const tank = new THREE.Mesh(tankGeo, tankMat)
-      tank.position.set(-0.36, 0.12, 0)
-      tank.rotation.z = 0.1
       turn.add(tank)
       const mask = new THREE.Mesh(maskGeo, maskMat)
-      mask.position.set(0.42, 0.42, 0)
       turn.add(mask)
       const snorkel = new THREE.Mesh(snorkelGeo, snorkelMat)
-      snorkel.position.set(0.2, 0.72, 0.2)
-      snorkel.rotation.z = -0.2
       turn.add(snorkel)
       const shieldMat = new THREE.MeshBasicMaterial({ color: 0xff595e, transparent: true, opacity: 0.25, depthWrite: false })
       const shield = new THREE.Mesh(shieldGeo, shieldMat)
       shield.visible = false
       holder.add(shield)
-      return { holder, turn, tankMat, shield, shieldMat, facing: 1 }
+      return { holder, turn, tankMat, tank, mask, snorkel, shield, shieldMat, facing: 1 }
     },
     makeTreasure(kind) {
       const group = new THREE.Group()

@@ -156,7 +156,7 @@ class WhackMole implements MiniGame {
       const dz = holeRig.position.z - ch.root.position.z
       ch.setFacing(Math.atan2(dx, dz))
       ch.setAnimation(res.kind === 'bomb' ? 'hit' : 'attack', res.kind === 'bomb' ? 1.4 : 1.6)
-      this.scene3d.charAnimTimer.set(id, res.kind === 'bomb' ? 0.45 : 0.32)
+      this.scene3d.charAnimTimer.set(id, res.kind === 'bomb' ? 0.45 : 0.55)
       // 該洞上方瞬間出現玩家專屬色 3D 卡通充氣大槌「咚！」敲下
       this.scene3d.spawnMallet(hole, hex, ch.root.position)
     }

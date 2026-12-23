@@ -115,6 +115,7 @@ class QuickFishing implements MiniGame {
       const rig = this.scene3d.anglers.get(p.id)
       if (rig) {
         ch.root.position.copy(rig.charHome)
+        ch.hold(rig.rodPivot, { aimed: true, both: true }) // 竿子的仰角由遊戲決定，握把跟著手
       }
       ch.setFacing(0) // 面向 +Z（面向湖面、浮標與鏡頭）
       ch.setAnimation('idle', 1)

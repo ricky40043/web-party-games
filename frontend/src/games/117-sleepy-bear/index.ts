@@ -27,7 +27,7 @@ class Game extends ExpansionRound{
   ball(this.head,.29,0xe7cbad,0,-.23,.66);ball(this.head,.12,0x302923,0,-.15,.9)
   for(const x of [-.28,.28]){const eye=ball(this.head,.105,0x271e1a,x,.08,.68);eye.scale.y=.12;this.eyes.push(eye)}
   for(const x of [-1.15,1.15]){const paw=ball(this.bear,.45,0x9b7457,x,.32,1.2);paw.scale.set(1,.6,1.3)}
-  this.ctx.players.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/this.ctx.players.length,x=6.5*Math.cos(a),z=6.5*Math.sin(a);const c=this.character(p.id,this.field,x,0,z);c.setFacing(Math.atan2(x,z));this.spots.set(p.id,new THREE.Vector3(x,0,z));cylinder(this.field,.7,.08,p.hex,x,.04,z)})
+  this.ctx.players.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/this.ctx.players.length,x=6.5*Math.cos(a),z=6.5*Math.sin(a);const c=this.character(p.id,this.field,x,0,z);c.setFacing(Math.atan2(-x,-z));this.spots.set(p.id,new THREE.Vector3(x,0,z));cylinder(this.field,.7,.08,p.hex,x,.04,z)})
   this.camPos.set(0,14.5,25);this.camLook.set(0,.8,0)
  }
  private sync(){for(const p of this.ctx.players)this.prompt(p.id,this.logic.wokenBy?'睡熊醒了！':p.id===this.logic.current?'輪到你，輕揮摸摸牠！':'等待其他玩家',this.logic.points[p.id]+' 分',!!this.logic.wokenBy||p.id!==this.logic.current)}
@@ -39,7 +39,7 @@ class Game extends ExpansionRound{
   this.head.rotation.z=awake?Math.sin(now*20)*.22:alert?Math.sin(now*9)*.08:Math.max(0,1-age/.3)*.1
   this.eyes.forEach((eye,j)=>eye.scale.y=awake?1:alert===2||alert===1&&j===0?.8:.12)
   if(awake)this.bear.rotation.y=Math.sin(now*8)*.14
-  this.chars.forEach((c,id)=>{const home=this.spots.get(id)!;const target=id===this.logic.current&&!awake?home.clone().multiplyScalar(.48):home;c.root.position.lerp(target,Math.min(1,dt*6));c.setFacing(Math.atan2(c.root.position.x,c.root.position.z));if(id!==this.logic.current||age>.35)c.setAnimation(awake&&id===this.logic.wokenBy?'lose':'idle')})
+  this.chars.forEach((c,id)=>{const home=this.spots.get(id)!;const target=id===this.logic.current&&!awake?home.clone().multiplyScalar(.48):home;c.root.position.lerp(target,Math.min(1,dt*6));c.setFacing(Math.atan2(-c.root.position.x,-c.root.position.z));if(id!==this.logic.current||age>.35)c.setAnimation(awake&&id===this.logic.wokenBy?'lose':'idle')})
  }
  protected scores(){return this.logic.points}
  protected isOver(){return (this.logic.wokenBy!==null&&this.now-this.wakeAt>=1.1)||super.isOver()}

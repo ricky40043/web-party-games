@@ -32,11 +32,14 @@ export const THROW_RELEASE = 0.15
 /** The same for `release`, which starts from the raised hand. */
 export const READY_RELEASE = 0.07
 
-/** Games whose ninja characters use the ninja run. Piloted on a few games before every running game gets it. */
-export const NINJA_RUN_GAMES: ReadonlySet<string> = new Set(['001-mash-sprint'])
+/** No ninja run on top of a ball or barrel (arms out for balance), nor with something held out in front that the swept-back arms would drag behind. */
+export const NO_NINJA_RUN: ReadonlySet<string> = new Set(['125-bumper-balls', '176-barrel-rally', '267-bounce-spin-isles', '185-metal-scout', '248-canopy-fruit', '252-scoop-tower', '270-goalie-ice-hockey'])
 
-/** The actions that replace the game's profile for this character, or null to keep the profile. */
-export function characterActions(characterId: string, gameId: string | null, loadout: Loadout | null) {
+/**
+ * The actions that replace the game's profile for this character, or null to keep the profile. Ninja characters use
+ * the ninja run in every game, unless its profile moves in another way (`ownRun`: driving, swimming, carrying …).
+ */
+export function characterActions(characterId: string, gameId: string | null, loadout: Loadout | null, ownRun = false) {
   if (loadout) return LOADOUT_ACTIONS[loadout]
-  return gameId && NINJA_RUN_GAMES.has(gameId) && isNinja(characterId) ? { run: RUN, sprint: RUN } : null
+  return gameId && !ownRun && !NO_NINJA_RUN.has(gameId) && isNinja(characterId) ? { run: RUN, sprint: RUN } : null
 }

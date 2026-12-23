@@ -241,6 +241,8 @@ export function buildFestivalStage(players: RosterPlayer[]): FestivalStageRefs {
     const kit = createDrumKit(p.hex, x, arcZ + 1.02)
     root.add(kit.group)
     drums.set(p.id, kit)
+    ch.hold(kit.leftStickPivot, { hand: 'left' })
+    ch.hold(kit.rightStickPivot)
   })
 
   // 全場 Perfect 閃耀加成

@@ -16,7 +16,7 @@ class Game extends ExpansionRound{
  for(const x of [-.65,.65])for(const z of [-.55,.55]){const w=cylinder(root,.32,.23,0x17212f,x,.32,z);w.rotation.z=Math.PI/2}
  const spike=mesh(root,new THREE.ConeGeometry(.26,.55,7),mat(0xe2e8f0),0,.62,FRONT-.13);spike.rotation.x=Math.PI/2
  cylinder(root,.045,1.25,0xffffff,0,.72,-REAR);const b=ball(root,.62,p.hex,0,.72,-REAR);b.scale.set(1,1.25,1)
- const c=this.character(p.id,root,0,.72,-.04);c.root.scale.setScalar(.56);this.rigs.set(p.id,{root,balloon:b})}
+ const c=this.character(p.id,root,0,.72,-.04);c.root.scale.setScalar(.56);c.setFacing(0);this.rigs.set(p.id,{root,balloon:b})}
  this.camPos.set(0,r*2.6+3,r*2.5+4);this.camLook.set(0,.5,0)}
  protected play(i:PlayerInput){if(i.inputType==='axis'&&this.finishAt===null)this.logic.set(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
  protected simulate(dt:number,now:number){if(this.finishAt!==null)return;const e=this.logic.step(dt,now);for(const id of e.popped){const p=this.logic.cars[id];this.spark(id,p.x,1,p.y,0xffdd66,18);this.ctx.audio.fail();this.prompt(id,'氣球爆破！已淘汰',undefined,true)}if(e.bumps.length)this.ctx.audio.hit();if(this.logic.over(now)){this.finishAt=now;this.ctx.sendToPlayers({prompt:'比賽結束',locked:true})}}

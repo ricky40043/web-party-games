@@ -8,7 +8,7 @@ class Game extends ExpansionRound{
  private count=new Map<string,number>()
  constructor(ctx:GameContext){super(ctx,'糖罐搖搖樂','先開罐｜搖晃讓糖果穿過窄瓶口')}
  protected setup(){this.logic=new JarLogic(this.ctx.players.map(p=>p.id),this.ctx.random, this.ctx.options?.candyCount ?? COUNT);this.cameraForStations();for(const {p,group} of this.stationGrid(5,6.4)){
-  this.character(p.id,group,-1.2,0,-1.2);box(group,3.5,.9,2.7,0xc59665,0,.45,.4)
+  this.character(p.id,group,-1.2,0,-1.2).setFacing(Math.PI/2);box(group,3.5,.9,2.7,0xc59665,0,.45,.4)
   box(group,3.55,.07,2.75,0xfce7f3,0,.92,.4)
   for(let j=0;j<6;j++)box(group,.34,.31,.12,j%2?0xffa7c9:0xfef3c7,(j-2.5)*.52,.52,1.79)
   const jar=new THREE.Group();jar.position.set(.45,2.5,.2);group.add(jar)

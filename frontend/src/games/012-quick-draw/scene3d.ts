@@ -14,13 +14,9 @@ export interface PlayerRig {
   x: number
   z: number
   hat: THREE.Group
-  gun: THREE.Group
-  muzzleFlash: THREE.Mesh
   spotRing: THREE.MeshStandardMaterial
   winBeam: THREE.Mesh
   winBeamMat: THREE.MeshBasicMaterial
-  gunRecoil: number
-  flashTimer: number
   beamAlpha: number
 }
 
@@ -333,7 +329,7 @@ export function buildWesternScene(playerCount: number, random: () => number): We
 }
 
 /**
- * 為每位動物選手裝配：3D 小牛仔帽、可愛 3D 玩具軟木塞槍、腳下彩色決鬥光圈與金色勝利光柱。
+ * 為每位動物選手裝配：3D 小牛仔帽、腳下彩色決鬥光圈與金色勝利光柱。
  */
 export function attachWesternGear(
   scene: THREE.Scene,
@@ -343,17 +339,14 @@ export function attachWesternGear(
 ): PlayerRig {
   const colorInt = new THREE.Color(hexColor).getHex()
 
-  // 1. 尋找 PartyCharacter 內部的 headPivot 與 rightArmPivot，讓帽子跟頭動、玩具槍跟右手動
+  // 1. 尋找 PartyCharacter 內部的 headPivot，讓帽子跟頭動
   let headPivot: THREE.Object3D | null = null
-  let rightArmPivot: THREE.Object3D | null = null
   const bodyPivot = ch.root.children[0]
   if (bodyPivot) {
     for (const child of bodyPivot.children) {
       if (child.type === 'Group') {
         if (Math.abs(child.position.x) < 0.05 && child.position.y > 1.35) {
           headPivot = child
-        } else if (child.position.x > 0.35 && child.position.y > 1.1) {
-          rightArmPivot = child
         }
       }
     }
@@ -370,19 +363,7 @@ export function attachWesternGear(
     ch.root.add(hat)
   }
 
-  // 3. 可愛 3D 玩具軟木塞槍（掛在右手前伸位置）
-  const { gun, muzzleFlash } = createToyCorkGun(colorInt)
-  if (rightArmPivot) {
-    gun.position.set(0.06, -0.44, 0.16)
-    gun.rotation.x = Math.PI / 2
-    rightArmPivot.add(gun)
-  } else {
-    gun.position.set(0.54, 1.1, 0.4)
-    ch.root.add(gun)
-  }
-  gun.visible = false
-
-  // 4. 腳下決鬥發光站位圈
+  // 3. 腳下決鬥發光站位圈
   const spotRingMat = new THREE.MeshStandardMaterial({
     color: colorInt,
     emissive: colorInt,
@@ -394,7 +375,7 @@ export function attachWesternGear(
   spotRing.position.set(pos.x, 0.05, pos.z)
   scene.add(spotRing)
 
-  // 5. 金色勝利光柱（該輪冠軍亮起）
+  // 4. 金色勝利光柱（該輪冠軍亮起）
   const winBeamMat = new THREE.MeshBasicMaterial({
     color: 0xffe066,
     transparent: true,
@@ -412,13 +393,9 @@ export function attachWesternGear(
     x: pos.x,
     z: pos.z,
     hat,
-    gun,
-    muzzleFlash,
     spotRing: spotRingMat,
     winBeam,
     winBeamMat,
-    gunRecoil: 0,
-    flashTimer: 0,
     beamAlpha: 0,
   }
 }
@@ -459,49 +436,6 @@ function createCowboyHat(bandColor: number): THREE.Group {
   g.add(buckle)
 
   return g
-}
-
-function createToyCorkGun(accentColor: number): { gun: THREE.Group; muzzleFlash: THREE.Mesh } {
-  const gun = new THREE.Group()
-  const woodMat = toonMat(0x9a5320, 0.7)
-  const metalMat = toonMat(0xe2e8f0, 0.3, 0.45)
-  const corkMat = toonMat(0xf59e0b, 0.75)
-  const stripeMat = toonMat(accentColor, 0.45)
-
-  // 木頭握把
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, 0.14), woodMat)
-  grip.position.set(0, -0.1, -0.05)
-  grip.rotation.x = 0.25
-  gun.add(grip)
-
-  // 玩具左輪轉輪
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.16, 7), stripeMat)
-  drum.rotation.x = Math.PI / 2
-  drum.position.set(0, 0.05, 0.06)
-  gun.add(drum)
-
-  // 亮銀色槍管
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.46, 7), metalMat)
-  barrel.rotation.x = Math.PI / 2
-  barrel.position.set(0, 0.09, 0.28)
-  gun.add(barrel)
-
-  // 可愛軟木塞槍口
-  const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.06, 0.13, 7), corkMat)
-  cork.rotation.x = Math.PI / 2
-  cork.position.set(0, 0.09, 0.54)
-  gun.add(cork)
-
-  // 槍口星光閃焰
-  const muzzleFlash = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.28, 0),
-    new THREE.MeshBasicMaterial({ color: 0xfff3a1, transparent: true, opacity: 0.95 }),
-  )
-  muzzleFlash.position.set(0, 0.09, 0.72)
-  muzzleFlash.visible = false
-  gun.add(muzzleFlash)
-
-  return { gun, muzzleFlash }
 }
 
 function createSignCanvas(title: string, bgColor: string, textColor: string): THREE.Mesh {

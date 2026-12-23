@@ -11,7 +11,7 @@ class Game extends BatchStage<Logic>{
  const ballMesh=ball(group,.17,p.hex,0,.55,2.1)
  ballMesh.visible=false
  return ballMesh
-});this.character(p.id,group,0,0,2.35).root.scale.setScalar(.65);this.rigs.push({jaws,mouths,projectiles})}this.cameraForStations()}
+});const c=this.character(p.id,group,0,0,2.35);c.root.scale.setScalar(.65);c.setFacing(Math.PI);this.rigs.push({jaws,mouths,projectiles})}this.cameraForStations()}
  private scoredFx=new Map<string,number>()
  protected renderGame(_dt:number,now:number){for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id],r=this.rigs[i];if(this.started&&p.score>(this.scoredFx.get(id)??0)){const v=r.projectiles[0].getWorldPosition(new THREE.Vector3());this.particles.spawnSparks(v.x,v.y,v.z,p.score-(this.scoredFx.get(id)??0)>=3?0xffd84c:0x8eddf4,10)}this.scoredFx.set(id,p.score);for(let k=0;k<2;k++){const v=this.logic.mouth(k===1,now);r.jaws[k].rotation.x=v?.55:0;r.mouths[k].scale.y=v?1:.12;(r.mouths[k].material as THREE.MeshStandardMaterial).color.setHex(v===3?0xffd84c:0x172033)}
  r.projectiles.forEach((projectile,j)=>{

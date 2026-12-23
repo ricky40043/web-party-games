@@ -52,7 +52,7 @@ export class MatchScene {
         const p=ctx.player(id);if(!p)return
         const x=px(bx-20+(i+0.5)*rowW)
         scene.add(box((rowW-8)/100,2,0.35,0x494369,x,py(930),-0.42))
-        const ch=new three.PartyCharacter(p,ctx.players.indexOf(p))
+        const ch=new three.PartyCharacter(p,ctx.players.indexOf(p));ch.setFacing(0)
         ch.root.scale.setScalar(0.39);ch.root.position.set(x,py(925),0.4)
         ch.setLabelVisible(false);scene.add(ch.root);members.push({ch,id})
       })

@@ -145,6 +145,14 @@ export class RobotScene {
       ch.setLabelVisible(false)
       ch.root.scale.setScalar(0.36)
       s.add(ch.root)
+      // 雙手握的大扳手：握把底在手上，開口鉗頭朝上
+      const wrench = new THREE.Group()
+      const steel = mat(0xcbd5e1, 0.35, 0.3)
+      addM(wrench, new THREE.BoxGeometry(0.11, 1.0, 0.09), mat(0xdc2626, 0.5, 0.1), 0, 0.4, 0)
+      addM(wrench, new THREE.BoxGeometry(0.34, 0.2, 0.12), steel, 0, 0.98, 0)
+      for (const x of [-0.13, 0.13]) addM(wrench, new THREE.BoxGeometry(0.1, 0.24, 0.12), steel, x, 1.18, 0)
+      ch.root.add(wrench)
+      ch.hold(wrench, { turn: three.HOLD_UPRIGHT, both: true })
       this.chars.set(p.id, ch)
     })
   }
@@ -180,7 +188,7 @@ export class RobotScene {
       const i = count.get(m.part) ?? 0
       count.set(m.part, i + 1)
       ch.root.position.set(px(x - 100 + i * 47), py(y - 25), 2.0)
-      ch.setAnimation(L.isStunned(id, now) ? 'hit' : now - m.lastAt < 0.2 ? 'swing' : 'idle')
+      ch.setAnimation(L.isStunned(id, now) ? 'hit' : now - m.lastAt < 0.45 ? 'swing' : 'idle')
       ch.update(dt)
     })
     this.engine.renderer?.render(this.engine.scene, this.cam)

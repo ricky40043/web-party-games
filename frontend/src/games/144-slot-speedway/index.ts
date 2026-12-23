@@ -12,7 +12,7 @@ class Game extends ExpansionRound{
  for(const [i,p] of this.ctx.players.entries()){const lane=i-(n-1)/2;for(let j=0;j<100;j++){const d=j*LAP/100,pos=pose(d,lane),f=j/100,curve=f>=.19&&f<.31||f>=.69&&f<.81;const track=box(this.field,.58,.07,.77,curve?0xc57837:0x334155,pos.x,.025,pos.z);track.rotation.y=pos.angle}
  const start=pose(0,lane);box(this.field,.62,.1,.32,p.hex,start.x,.07,start.z)
  const g=new THREE.Group();this.field.add(g);box(g,.52,.26,.97,p.hex,0,.26,0);box(g,.44,.23,.45,0xdbeafe,0,.46,-.02);for(const x of [-.3,.3])for(const z of [-.32,.32]){const w=cylinder(g,.18,.12,0x111827,x,.18,z);w.rotation.z=Math.PI/2}for(const x of [-.16,.16])ball(g,.07,0xffe8a6,x,.28,.49)
- const c=this.character(p.id,g,0,.45,-.18);c.root.scale.setScalar(.34);this.cars.set(p.id,{g,lane})}
+ const c=this.character(p.id,g,0,.45,-.18);c.root.scale.setScalar(.34);c.setFacing(0);this.cars.set(p.id,{g,lane})}
  for(let i=0;i<9;i++){const x=(i-4)*2.8;box(this.field,2,.45,1.8,0x516a81,x,.2,-10.4);box(this.field,1.8,.14,1.5,0xe0e7ef,x,.5,-10.4)}
  this.camPos.set(0,28,28);this.camLook.set(0,.25,0)}
  protected play(i:PlayerInput){if(i.inputType==='axis'&&this.finishAt===null)this.logic.set(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
