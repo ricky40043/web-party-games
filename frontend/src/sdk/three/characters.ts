@@ -5,6 +5,7 @@ import { ANIME_BY_ID } from '@/anime-characters'
 import { buildAnimeRig } from './anime-rig'
 import { hasPlayableModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
 import { CharacterMotion } from '@/animations/character-motion'
+import type { Loadout } from '@/animations/loadout'
 import { legacyOf, type MotionAction } from '@/animations/actions'
 import { detectBoneMap } from '@/animations/core/humanoid'
 
@@ -135,6 +136,7 @@ export class PartyCharacter {
       this.modelQuality = 'glb'
       let seed = 0; for (const ch of this.player.id + this.player.character) seed = (seed * 31 + ch.charCodeAt(0)) | 0
       this.motion = new CharacterMotion(model.mixer, this.player.character, model.mixer.getRoot() as THREE.Object3D, seed)
+      this.motion.setLoadout(this.loadout)
       // Keep the existing body pivot and heading; hide only the procedural meshes.
       for (const child of this.bodyPivot.children) child.visible = false
       this.bodyPivot.add(model.root)
@@ -465,6 +467,15 @@ export class PartyCharacter {
     this.rightArmPivot.updateWorldMatrix(true, false)
     return this.rightArmPivot.getWorldQuaternion(out)
   }
+  private loadout: Loadout | null = null
+  /** What the character carries: replaces idle / run / attack motions with ones that fit (null = the game's own). */
+  setLoadout(loadout: Loadout | null) { this.loadout = loadout; this.motion?.setLoadout(loadout) }
+  /** Closes the fingers round a held prop (0 open – 1 fist); null leaves the hands alone. */
+  setFists(fists: { right: number; left: number } | null) { if (this.motion) this.motion.fists = fists }
+  /** Points a two-handed gun at a world position by turning the upper body (null = as the motion has it). */
+  setAim(target: THREE.Vector3 | null) { if (this.motion) this.motion.aim = target }
+  /** The hands of a humanoid model once it has loaded and is playing mocap, else null. */
+  get grips() { return this.motion?.active ? this.motion.grips : null }
   /** World rotation of the body (its +Z is the direction the character faces). */
   bodyWorldQuaternion(out: THREE.Quaternion): THREE.Quaternion {
     return this.bodyPivot.getWorldQuaternion(out)

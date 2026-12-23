@@ -12,6 +12,8 @@ sources = {
  "accad-m1": dict(file="accad-male1/x.bvh", restFile="accad-male1/Male1_A1_Stand.bvh", **ACCAD),
  "100style": dict(file="100style/100STYLE/x.bvh", restFile="100style/100STYLE/Neutral/Neutral_ID.bvh", author="Ian Mason, Sebastian Starke, Taku Komura (100STYLE dataset)", license="CC-BY-4.0", licenseUrl="https://creativecommons.org/licenses/by/4.0/", url="https://zenodo.org/records/8127870", mocap=True,
    boneMap=dict(hips="Hips",spine="Chest",chest="Chest2",upperChest="Chest4",neck="Neck",head="Head",leftShoulder="LeftCollar",leftUpperArm="LeftShoulder",leftLowerArm="LeftElbow",leftHand="LeftWrist",rightShoulder="RightCollar",rightUpperArm="RightShoulder",rightLowerArm="RightElbow",rightHand="RightWrist",leftUpperLeg="LeftHip",leftLowerLeg="LeftKnee",leftFoot="LeftAnkle",leftToes="LeftToe",rightUpperLeg="RightHip",rightLowerLeg="RightKnee",rightFoot="RightAnkle",rightToes="RightToe")),
+ # One GLB per clip, all on the same Unreal-style skeleton. README: "The art assets (3d models, rigs, animations) are all licensed under CC0".
+ "mesh2motion": dict(file="mesh2motion/x.glb", author="Mesh2Motion (Scott Petrovic and contributors)", license="CC0-1.0", licenseUrl="https://creativecommons.org/publicdomain/zero/1.0/", url="https://github.com/Mesh2Motion/mesh2motion-app", mocap=False),
  "accad-f1": dict(file="accad-female1/x.bvh", restFile="accad-female1/Female1_A01_Stand.bvh", **ACCAD),
  # CMU Graphics Lab Motion Capture Database (BVH conversion by B. Hahne; frame 0 of every take is a T-pose).
  "cmu": dict(file="cmu/x.bvh", restFile="@self", author="CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217), BVH conversion by B. Hahne",
@@ -229,9 +231,31 @@ for args in [
  ("dance-morris","踢踏民俗舞","dance","social","Morris","ID"), ("dance-arms-round","大繞臂舞","dance","social","SwingArmsRound","ID"),
 ]: style(*args)
 style("cheer-jump","雙腳跳歡呼（女）","emote","social","TwoFootJump","FR",extra=dict(overlay="cheer-arms-up",notes="身體為 100STYLE TwoFootJump（FR 錄製，轉為原地）雙腳跳動捕；雙手 V 字揮舞為本專案原創關鍵影格"))
+# ---------- Ninja / blade / rifle set (2026-12-23) ----------
+M2M = "mesh2motion"
+def m2m(id,name,cat,pack,file,take,**kw): add(id,name,cat,pack,M2M,take,file=file+".glb",**kw)
+m2m("run-ninja","忍者跑（動漫）","locomotion","core","run-anime","Run_Anime",loop=True,locomotion=True)
+m2m("run-stealth","潛行快跑","locomotion","core","run-stealth","Run_Stealth",loop=True,locomotion=True)
+# Ninja run: arms and trunk of the Rocket capture (hands trailing behind) over the long, high-kneed stride of Run_Anime.
+add("run-ninja-back","忍者跑（雙手向後）","locomotion","core","100style","Rocket/Rocket_FR.bvh",loop=True,locomotion=True,cycle=[0.5,0.9],lowerFrom="run-ninja",lowerFit=0.35,notes="上半身為 100STYLE Rocket 動捕，骨盆與腿為 Mesh2Motion Run_Anime（CC0）")
+m2m("knife-throw","擲飛刀","combat","shooting","knife-throw","Knife_Throw",trim=[0.1,1.0])
+# The same throw in two parts, for games that load first and release on a second press.
+m2m("knife-ready","舉苦無預備","combat","shooting","knife-throw","Knife_Throw",trim=[0,0.22],part=True)
+m2m("knife-release","苦無出手","combat","shooting","knife-throw","Knife_Throw",trim=[0.22,1.0],part=True)
+m2m("slash-combo","單手刀連斬","combat","combat","one-hand-slash-combo","One_Hand_Slash_Combo")
+m2m("jump-slash","跳劈","combat","combat","jump-attack","Attack_Jump")
+m2m("slash-heavy","雙手橫斬","combat","combat","two-handed-horizontal-swing","Two_Handed_Horizontal_Swing",trim=[0.2,1.35])
+m2m("slash-overhead","雙手下劈","combat","combat","two-handed-overhead-slam","Two_Handed_Overhead_Slam",trim=[0.25,1.5])
+m2m("blade-idle","持刀待機","combat","combat","one-hand-weapon-idle","One Hand Weapon Idle",loop=True)
+m2m("rifle-idle","持步槍待機","shooting","shooting","rifle-idle","Rifle_Idle",loop=True)
+m2m("rifle-fire","步槍掃射","shooting","shooting","rifle-fire","Rifle_Fire")
+m2m("rifle-run","持步槍跑","shooting","shooting","rifle-run","Rifle_Run",loop=True,locomotion=True)
+m2m("rifle-run-fire","邊跑邊掃射","shooting","shooting","rifle-fire","Rifle_Fire",loop=True,locomotion=True,lowerFrom="rifle-run",lowerFit=0,notes="上半身為 Rifle_Fire，骨盆與腿為 Rifle_Run")
+m2m("rifle-walk","持步槍走","shooting","shooting","rifle-walk","Rifle_Walk",loop=True,locomotion=True)
+m2m("rifle-reload","步槍換彈","shooting","shooting","rifle-reload","Rifle_Reload")
 ids=[c["id"] for c in clips]; assert len(ids)==len(set(ids)), "duplicate id"
 def span(c): w=c.get("window") or (c.get("trim") if isinstance(c.get("trim"),list) else None); return w or [0,1e9]
-real=[c for c in clips if c["category"]!="candidate"]
+real=[c for c in clips if c["category"]!="candidate" and "lowerFit" not in c and "part" not in c]  # part / lowerFit clips reuse a take over other legs on purpose
 for i,a in enumerate(real):
   for b in real[i+1:]:
     if (a["source"],a["take"])==(b["source"],b["take"]):

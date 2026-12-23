@@ -4,6 +4,11 @@ import { bodyTypeOf, type BodyType } from './body-type'
 import { LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, shuffleClipOf, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
 import { clipMeta } from './catalog'
 import { motionQuality } from './quality'
+import { HandGrip } from './core/grip'
+import { characterActions, type Loadout } from './loadout'
+
+/** Largest turn (radians) of the trunk toward an aim point; beyond it the game should turn the character. */
+export const MAX_AIM_TWIST = 1.35
 
 /**
  * Drives one GLB character with retargeted mocap from semantic actions. Returns false from
@@ -25,11 +30,31 @@ export class CharacterMotion {
   private time = 0
   private footBias = 0
   readonly body: BodyType
+  /** Both hands, able to close round a prop; null when the skeleton is not humanoid. */
+  readonly grips: { right: HandGrip; left: HandGrip } | null = null
+  /** How far the fingers are closed (0 open – 1 fist) while something is held. */
+  fists: { right: number; left: number } | null = null
+  private closed = false
+  /**
+   * World point a two-handed gun is aimed at. The trunk turns until the line through both palms (the barrel) points
+   * there, so gun, arms and shots agree while the legs keep doing what the clip does. null = leave the clip alone.
+   */
+  aim: THREE.Vector3 | null = null
+  private aimWeight = 0
+  private readonly aimed: { node: THREE.Object3D; q: THREE.Quaternion }[] = []
+  private trunk: THREE.Object3D[] = []
+  private loadout: Loadout | null = null
   private readonly onFinished = (e: { action: THREE.AnimationAction }) => { if (e.action === this.animator.currentAction) this.finishedAt = this.time }
 
-  constructor(mixer: THREE.AnimationMixer, modelKey: string, readonly sceneRoot: THREE.Object3D, readonly seed: number) {
+  constructor(mixer: THREE.AnimationMixer, private readonly modelKey: string, readonly sceneRoot: THREE.Object3D, readonly seed: number) {
     this.animator = new HumanoidAnimator(mixer, modelKey, sceneRoot)
     this.body = bodyTypeOf(modelKey)
+    const rig = this.animator.entry.rig
+    if (rig) { // the cached rig points at the first character using this model; the grips need this one's bones
+      const map = Object.fromEntries(Object.entries(rig.map).map(([b, n]) => [b, sceneRoot.getObjectByName(n!.name)]))
+      this.trunk = [map.spine, map.upperChest ?? map.chest].filter((n): n is THREE.Object3D => !!n)
+      if (map.rightHand && map.leftHand && map.rightLowerArm && map.leftLowerArm) this.grips = { right: new HandGrip({ ...rig, map }, 'right'), left: new HandGrip({ ...rig, map }, 'left') }
+    }
     mixer.addEventListener('finished', this.onFinished as any)
   }
   get usable() { return this.animator.usable }
@@ -37,11 +62,17 @@ export class CharacterMotion {
   get active() { return this.started }
   get state() { return { action: this.action, clip: this.animator.currentId, profile: this.profile?.id ?? null } }
 
+  /** What the character carries; swaps the game's idle / run / attack for ones that fit it. */
+  setLoadout(loadout: Loadout | null) { if (loadout !== this.loadout) { this.loadout = loadout; this.base = null } }
+  private base: MotionProfile | null = null
+
   private ensureProfile() {
     const game = activeMotionGame()
-    const p = profileFor(game)
-    if (p !== this.profile) {
-      this.profile = p
+    const b = profileFor(game)
+    if (b !== this.base) {
+      this.base = b
+      const own = characterActions(this.modelKey, game, this.loadout)
+      const p = this.profile = own ? { id: b.id, actions: { ...b.actions, ...own } } : b
       // Lazy: only this game's clips (plus core locomotion) are fetched.
       const ids = new Set<string>()
       for (const a of ['idle', 'run', 'jump', 'hit', 'fall', 'victory', 'lose', 'wave', 'emote'] as MotionAction[]) for (const c of allClipsOf(resolveAction(a, p))) ids.add(c)
@@ -87,11 +118,45 @@ export class CharacterMotion {
     const rate = spec.rate ?? 1
     if (meta?.locomotion) this.animator.syncSpeed(groundSpeed, THREE.MathUtils.clamp(animSpeed, 0.6, 2.2) * rate)
     else this.animator.currentAction?.setEffectiveTimeScale(THREE.MathUtils.clamp(animSpeed, 0.6, 1.8) * rate)
+    // The mixer skips bones whose value did not change, so last frame's aim must be taken off first.
+    for (const a of this.aimed) a.node.quaternion.copy(a.q)
+    this.aimed.length = 0
     this.animator.mixer.update(Math.max(0, Math.min(0.1, dt)))
+    this.applyAim(dt)
     this.animator.skirt?.apply()
+    this.closeHands()
     if (motionQuality.get() === 'enhanced') this.groundFeet(dt)
     else if (this.footBias) { this.sceneRoot.position.y -= this.footBias; this.footBias = 0 }
     return true
+  }
+
+  private applyAim(dt: number) {
+    this.aimWeight += ((this.aim ? 1 : 0) - this.aimWeight) * Math.min(1, dt * 28)
+    if (!this.aim || !this.grips || !this.trunk.length || this.aimWeight < 0.02) return
+    for (const node of this.trunk) this.aimed.push({ node, q: node.quaternion.clone() })
+    const r = new THREE.Vector3(), l = new THREE.Vector3(), full = new THREE.Quaternion(), step = new THREE.Quaternion(), w = new THREE.Quaternion(), none = new THREE.Quaternion()
+    this.sceneRoot.updateWorldMatrix(true, true)
+    let left = MAX_AIM_TWIST // for all passes together
+    for (let pass = 0; pass < 3 && left > 0.01; pass++) { // turning the trunk also moves the hands, so close in on it
+      this.grips.right.position(r); this.grips.left.position(l)
+      full.setFromUnitVectors(l.sub(r).normalize(), r.negate().add(this.aim).normalize())
+      const angle = full.angleTo(none); if (angle < 0.01) break
+      if (pass && this.aimWeight < 0.95) break
+      const turn = Math.min(left, angle); left -= turn
+      step.identity().slerp(full, turn / angle * (pass ? 1 : this.aimWeight) / this.trunk.length)
+      for (const node of this.trunk) {
+        node.getWorldQuaternion(w).premultiply(step)
+        node.quaternion.copy(node.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(w))
+        node.updateWorldMatrix(false, true)
+      }
+    }
+  }
+
+  private closeHands() {
+    const f = this.fists ?? (this.clip === 'run-ninja-back' ? { right: 1, left: 1 } : null)
+    if (!this.grips || (!f && !this.closed)) return
+    this.closed = !!f
+    this.grips.right.close(f?.right ?? 0); this.grips.left.close(f?.left ?? 0)
   }
 
   private enter(action: MotionAction) {

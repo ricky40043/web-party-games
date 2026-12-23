@@ -14,7 +14,7 @@ export type LegacyAnim = 'idle' | 'run' | 'jump' | 'attack' | 'swing' | 'hit' | 
 export const EXTENDED_ACTIONS = {
   walk: 'run', sprint: 'run', crouch: 'idle', crawl: 'run', sneak: 'run', carry: 'run', balance: 'run', hop: 'jump', land: 'idle',
   punch: 'attack', kick: 'attack', sword: 'attack', slam: 'swing', block: 'idle', dodge: 'jump', roll: 'jump', throw: 'swing', shoot: 'attack', aim: 'idle',
-  cast: 'attack', chop: 'swing', push: 'swing', pickup: 'swing', drive: 'idle', swim: 'run', climb: 'jump', slide: 'run',
+  cast: 'attack', chop: 'swing', push: 'swing', pickup: 'swing', drive: 'idle', swim: 'run', climb: 'jump', slide: 'run', runshoot: 'run', release: 'swing',
   knockdown: 'fall', getup: 'idle', dance: 'victory', cheer: 'victory', bow: 'wave', taunt: 'wave', sad: 'lose', angry: 'lose',
   nod: 'wave', shake: 'lose', sit: 'idle', eat: 'swing', phone: 'idle', plant: 'swing', water: 'swing', harvest: 'swing',
   clap: 'wave', highfive: 'wave', laugh: 'victory', cry: 'lose', surprised: 'hit', scared: 'hit', dizzy: 'hit', shiver: 'idle',
@@ -78,7 +78,7 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   slam: A('sword-heavy', 'once', { fade: 0.08 }),
   block: A(['block-high', 'sword-block', 'shield-idle']), dodge: A(['dodge-left', 'dodge-right', 'duck'], 'once', { fade: 0.08 }),
   roll: A('roll', 'once', { fade: 0.08 }), throw: A('throw', 'repeat', { fade: 0.1 }),
-  shoot: A('pistol-shoot', 'repeat', { fade: 0.06 }), aim: A('pistol-aim'), cast: A('spell-cast', 'repeat', { enter: 'spell-enter' }),
+  runshoot: A('rifle-run-fire'), release: A('knife-release', 'once'), shoot: A('pistol-shoot', 'repeat', { fade: 0.06 }), aim: A('pistol-aim'), cast: A('spell-cast', 'repeat', { enter: 'spell-enter' }),
   chop: A('chop', 'repeat'), push: A('push'), pickup: A(['pickup', 'pickup-box'], 'once'),
   drive: A('drive'), swim: A('swim', 'loop', { gait: { walk: 'swim-idle', run: 'swim', walkMax: 0.3, runMax: 99 } }), climb: A('climb', 'repeat'),
   slide: A('slide', 'loop', { enter: 'slide-start', exit: 'slide-exit' }),

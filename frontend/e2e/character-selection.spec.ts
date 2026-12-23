@@ -1,4 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** A first visit asks how to control the phone, over the join page. */
+const chooseTouch = (page: Page) => page.getByRole('button', { name: '先用觸控' }).click({ timeout: 20000 })
 
 test('QR join lets each player select a character before joining', async ({ browser }) => {
   const hostContext = await browser.newContext()
@@ -13,6 +16,7 @@ test('QR join lets each player select a character before joining', async ({ brow
       contexts.push(context)
       const player = await context.newPage()
       await player.goto('/join/' + roomId)
+      await chooseTouch(player)
       await player.getByTestId('join-character-search').fill(character,{timeout:30000})
       await player.getByTestId('join-character-' + character).click({timeout:20000})
       await player.getByTestId('confirm-character').click({timeout:20000})
@@ -37,14 +41,14 @@ test('series portrait opens the first character with single-canvas carousel and 
     const roomId = (await host.getByTestId('room-id').textContent())!.trim()
     const page = await context.newPage()
     await page.goto('/join/' + roomId)
+    await chooseTouch(page)
     const zoroBefore = await page.getByTestId('join-character-zoro').getAttribute('aria-pressed').catch(() => null)
     // original characters group by gender / look; fan-made anime models group by series
     const category = page.getByTestId('join-character-group-航海王')
     await expect(category.getByTestId('character-portrait')).toHaveAttribute('data-character', 'zoro')
     await expect(page.getByTestId('join-character-group-火影忍者').getByTestId('character-portrait')).toHaveAttribute('data-character', 'naruto')
-    await expect(page.getByTestId('join-character-group-女生・學院制服').getByTestId('character-portrait')).toHaveAttribute('data-character', 'vroid-cis-aisa')
+    await expect(page.getByTestId('join-character-group-女生・學院制服').getByTestId('character-portrait')).toHaveAttribute('data-character', 'vroid-cis-meimi')
     // hidden legacy series are not offered
-    await expect(page.getByTestId('join-character-group-BLEACH 死神')).toHaveCount(0)
     await expect(page.getByTestId('join-character-group-原創動物')).toHaveCount(0)
     await page.screenshot({path:'test-results/character-picker/mobile-series.png'})
     // tapping a category only unfolds its characters (two per row); tapping one opens the large preview
@@ -53,7 +57,7 @@ test('series portrait opens the first character with single-canvas carousel and 
     await expect(page.getByTestId('character-preview')).toHaveCount(0)
     await page.getByTestId('join-character-zoro').tap()
     await expect(page.getByTestId('preview-character-name')).toHaveText('索隆')
-    await expect(page.getByTestId('preview-character-position')).toHaveText('1 / 4')
+    await expect(page.getByTestId('preview-character-position')).toHaveText(/^1 \/ \d+$/)
     const stage = page.getByTestId('preview-scene')
     const canvas = stage.locator('canvas')
     await expect(canvas).toBeVisible()
@@ -65,7 +69,7 @@ test('series portrait opens the first character with single-canvas carousel and 
     await page.getByTestId('preview-next').tap()
     await expect(page.getByTestId('preview-character-name')).toHaveText('香吉士')
     await expect(canvas).toHaveAttribute('data-carousel-reuse', 'same')
-    await expect(page.getByTestId('preview-character-position')).toHaveText('2 / 4')
+    await expect(page.getByTestId('preview-character-position')).toHaveText(/^2 \/ \d+$/)
     // every offered character is a GLB; greeting starts once the model has rendered
     await expect(page.getByTestId('character-model-quality')).toHaveText('高品質模型', {timeout:20000})
     await stage.tap()

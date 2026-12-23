@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { startWithPlaylist } from './helpers'
 const pose=(page:Page,i:number)=>page.getByTestId(/^lobby-pose-/).nth(i)
+/** A first visit asks how to control the phone, over the join page; answer it like a player would. */
+const chooseTouch=(page:Page)=>page.getByRole('button',{name:'先用觸控'}).click({timeout:20000})
 async function numberAttr(page:Page,i:number,name:string){return Number(await pose(page,i).getAttribute('data-'+name))}
 test('3D preview, two portal arrivals, mutual high five, reconnect and return to lobby',async({browser})=>{
   const hostContext=await browser.newContext({viewport:{width:1600,height:900}})
@@ -19,6 +21,7 @@ test('3D preview, two portal arrivals, mutual high five, reconnect and return to
       contexts.push(ctx)
       const page=await ctx.newPage();players.push(page)
       await page.goto('/join/'+roomId)
+      await chooseTouch(page)
       // the join page opens with a random 3D character already chosen and shown
       await expect(page.getByTestId('join-hero').locator('canvas')).toBeVisible()
       await page.getByTestId('join-character-search').fill(character,{timeout:30000})
@@ -160,6 +163,7 @@ test('no WebGL: preview and lobby stay operable',async({browser})=>{
       } as typeof original
     })
     const page=await context.newPage();await page.goto('/join/'+roomId)
+    await chooseTouch(page)
     await page.getByTestId('join-character-search').fill('naruto',{timeout:30000})
     await page.getByTestId('join-character-naruto').click({timeout:20000})
     await expect(page.getByTestId('preview-fallback')).toBeVisible()
