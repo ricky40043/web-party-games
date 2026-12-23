@@ -442,10 +442,10 @@ export function createLobbyPropMesh(kind: string): THREE.Group {
     loadGlbTemplate(LOBBY_PROP_META.shuriken.glb)
       .then((tpl) => {
         const fitted = fitStaticProp(tpl.clone(true), 0.95)
-        const box = new THREE.Box3().setFromObject(fitted)
-        fitted.position.sub(box.getCenter(new THREE.Vector3()))
         // Kunai native tip points toward (0, -0.152, +0.108); rotate -0.95 rad around X so the sharp tip points straight forward (+Z)
         fitted.rotation.x = -0.95
+        const box = new THREE.Box3().setFromObject(fitted)
+        fitted.position.sub(box.getCenter(new THREE.Vector3()))
         g.add(fitted)
       })
       .catch(() => {})

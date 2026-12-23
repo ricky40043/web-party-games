@@ -131,7 +131,7 @@ export class HeldWeapon {
     this._kind = kind ?? weaponFor(ch.player.character)
     this.root.visible = false
     scene.add(this.root)
-    ch.setLoadout(this._kind === 'rifle' ? 'rifle' : 'ninja')
+    ch.setLoadout(this._kind === 'rifle' ? 'rifle' : isNinja(ch.player.character) ? 'ninja' : 'thrower')
     for (const k of new Set([this._kind, ...kinds])) void loadWeapon(k).then(w => {
       if (!w || this.disposed) return
       w.visible = k === this._kind; this.models.set(k, w); this.root.add(w)
