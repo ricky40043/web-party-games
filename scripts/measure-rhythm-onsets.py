@@ -1,4 +1,10 @@
-"""Run from repo root with FFmpeg, Python and numpy to regenerate the MP3 onset map."""
+"""DEPRECATED: Use `node scripts/measure-rhythm-onsets.mjs` instead.
+
+This legacy numpy script mixed low-frequency kick delay with snare peaks and
+searched ±38ms per beat independently, which introduced 45–81ms artificial
+jitter into strict-grid tracks. Kept only for historical reference.
+"""
+raise SystemExit("Use `node scripts/measure-rhythm-onsets.mjs` instead.")
 import numpy as np,glob,subprocess,re,json
 tracks=re.findall(r"file: '(custom/.*?.mp3)', bpm: (\d+), offset: ([.0-9]+)",open('frontend/src/sdk/custom-tracks.ts').read())
 out={}
