@@ -2600,8 +2600,8 @@
    "locomotion": true
   },
   {
-   "id": "run-rocket",
-   "name": "前傾雙手向後跑（動捕）",
+   "id": "run-ninja-back",
+   "name": "忍者跑（雙手向後）",
    "category": "locomotion",
    "pack": "core",
    "source": "100style",
@@ -2611,21 +2611,10 @@
    "cycle": [
     0.5,
     0.9
-   ]
-  },
-  {
-   "id": "run-roadrunner",
-   "name": "雙臂後擺跑（動捕）",
-   "category": "locomotion",
-   "pack": "core",
-   "source": "100style",
-   "take": "Roadrunner/Roadrunner_FR.bvh",
-   "loop": true,
-   "locomotion": true,
-   "cycle": [
-    0.5,
-    0.9
-   ]
+   ],
+   "lowerFrom": "run-ninja",
+   "lowerFit": 0.35,
+   "notes": "上半身為 100STYLE Rocket 動捕，骨盆與腿為 Mesh2Motion Run_Anime（CC0）"
   },
   {
    "id": "knife-throw",
@@ -2644,33 +2633,6 @@
    "source": "mesh2motion",
    "take": "One_Hand_Slash_Combo",
    "file": "one-hand-slash-combo.glb"
-  },
-  {
-   "id": "slash-cross",
-   "name": "雙刀交叉斬",
-   "category": "combat",
-   "pack": "combat",
-   "source": "mesh2motion",
-   "take": "Dual_Wield_Cross_Slash",
-   "file": "dual-wield-cross-slash.glb"
-  },
-  {
-   "id": "slash-dual",
-   "name": "雙刀連斬",
-   "category": "combat",
-   "pack": "combat",
-   "source": "mesh2motion",
-   "take": "Dual_Wield_Combo",
-   "file": "dual-wield-combo.glb"
-  },
-  {
-   "id": "dagger-stab",
-   "name": "短刀突刺",
-   "category": "combat",
-   "pack": "combat",
-   "source": "mesh2motion",
-   "take": "Dagger Stab",
-   "file": "dagger-stab.glb"
   },
   {
    "id": "jump-slash",
@@ -2758,33 +2720,6 @@
    "source": "mesh2motion",
    "take": "Rifle_Reload",
    "file": "rifle-reload.glb"
-  },
-  {
-   "id": "cmu-sword-07",
-   "name": "揮劍（動捕）07",
-   "category": "combat",
-   "pack": "combat",
-   "source": "cmu",
-   "take": "02_07.bvh",
-   "trim": "auto"
-  },
-  {
-   "id": "cmu-sword-08",
-   "name": "揮劍（動捕）08",
-   "category": "combat",
-   "pack": "combat",
-   "source": "cmu",
-   "take": "02_08.bvh",
-   "trim": "auto"
-  },
-  {
-   "id": "cmu-sword-09",
-   "name": "揮劍（動捕）09",
-   "category": "combat",
-   "pack": "combat",
-   "source": "cmu",
-   "take": "02_09.bvh",
-   "trim": "auto"
   }
  ],
  "rejected": [

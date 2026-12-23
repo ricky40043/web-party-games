@@ -1025,6 +1025,25 @@
     }
   },
   {
+    "id": "weapon.katana.01",
+    "category": "prop",
+    "author": "Poly Haven",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://polyhaven.com/a/antique_katana_01",
+    "notes": "Poly Haven 1k glTF 打包為單一 GLB，未改模型；原 glTF SHA256 e54b4d289b86c8f61b13bd5ea64da0d8ef9a5f6a8225726ea0777832a49ef881",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/weapons/katana.glb",
+        "bytes": 646068,
+        "sha256": "441d6a24c30706ba431bc2ca7bb4ab9aa90dd8522c63ce97a6505ce343d600f0"
+      }
+    }
+  },
+  {
     "id": "rhythm.ship",
     "category": "model",
     "author": "Kenney",

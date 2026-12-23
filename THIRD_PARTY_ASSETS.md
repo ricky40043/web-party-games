@@ -48,6 +48,7 @@
 | Asset ID | 作者 | 授權 | 原始來源 | 用途 |
 |---|---|---|---|---|
 | `weapon.rifle.01` | suspensy（"AKMN"） | **CC-BY-4.0** | https://sketchfab.com/3d-models/akmn-8a32337fe2eb4d528f82021d44e13bc8 | 非忍者角色的遠距射擊（101、199） |
+| `weapon.katana.01` | Poly Haven（"Antique Katana 01"） | **CC0** | https://polyhaven.com/a/antique_katana_01 | 忍者近戰砍擊（尚未接進遊戲） |
 | `weapon.kunai.01` | Mathew_Lee_Griffiths1（"Kunai"） | **CC-BY-NC-4.0（例外）** | https://sketchfab.com/3d-models/kunai-a6e15f91386044d18d2e7466209b2194 | 火影忍者角色的遠距投擲（101、199） |
 
 - 兩者皆由擁有者提供，以 gltf-transform 4.5.0 減面、貼圖縮為 WebP 並以 meshopt 壓縮（原檔 SHA256 記錄於 `asset-registry.json`）。

@@ -236,13 +236,10 @@ M2M = "mesh2motion"
 def m2m(id,name,cat,pack,file,take,**kw): add(id,name,cat,pack,M2M,take,file=file+".glb",**kw)
 m2m("run-ninja","忍者跑（動漫）","locomotion","core","run-anime","Run_Anime",loop=True,locomotion=True)
 m2m("run-stealth","潛行快跑","locomotion","core","run-stealth","Run_Stealth",loop=True,locomotion=True)
-add("run-rocket","前傾雙手向後跑（動捕）","locomotion","core","100style","Rocket/Rocket_FR.bvh",loop=True,locomotion=True,cycle=[0.5,0.9])
-add("run-roadrunner","雙臂後擺跑（動捕）","locomotion","core","100style","Roadrunner/Roadrunner_FR.bvh",loop=True,locomotion=True,cycle=[0.5,0.9])
+# Ninja run: arms and trunk of the Rocket capture (hands trailing behind) over the long, high-kneed stride of Run_Anime.
+add("run-ninja-back","忍者跑（雙手向後）","locomotion","core","100style","Rocket/Rocket_FR.bvh",loop=True,locomotion=True,cycle=[0.5,0.9],lowerFrom="run-ninja",lowerFit=0.35,notes="上半身為 100STYLE Rocket 動捕，骨盆與腿為 Mesh2Motion Run_Anime（CC0）")
 m2m("knife-throw","擲飛刀","combat","shooting","knife-throw","Knife_Throw")
 m2m("slash-combo","單手刀連斬","combat","combat","one-hand-slash-combo","One_Hand_Slash_Combo")
-m2m("slash-cross","雙刀交叉斬","combat","combat","dual-wield-cross-slash","Dual_Wield_Cross_Slash")
-m2m("slash-dual","雙刀連斬","combat","combat","dual-wield-combo","Dual_Wield_Combo")
-m2m("dagger-stab","短刀突刺","combat","combat","dagger-stab","Dagger Stab")
 m2m("jump-slash","跳劈","combat","combat","jump-attack","Attack_Jump")
 m2m("slash-heavy","雙手橫斬","combat","combat","two-handed-horizontal-swing","Two_Handed_Horizontal_Swing")
 m2m("slash-overhead","雙手下劈","combat","combat","two-handed-overhead-slam","Two_Handed_Overhead_Slam")
@@ -252,7 +249,6 @@ m2m("rifle-fire","步槍掃射","shooting","shooting","rifle-fire","Rifle_Fire")
 m2m("rifle-run","持步槍跑","shooting","shooting","rifle-run","Rifle_Run",loop=True,locomotion=True)
 m2m("rifle-walk","持步槍走","shooting","shooting","rifle-walk","Rifle_Walk",loop=True,locomotion=True)
 m2m("rifle-reload","步槍換彈","shooting","shooting","rifle-reload","Rifle_Reload")
-for n in ("07","08","09"): add("cmu-sword-"+n,"揮劍（動捕）"+n,"combat","combat","cmu","02_"+n+".bvh",trim="auto")
 ids=[c["id"] for c in clips]; assert len(ids)==len(set(ids)), "duplicate id"
 def span(c): w=c.get("window") or (c.get("trim") if isinstance(c.get("trim"),list) else None); return w or [0,1e9]
 real=[c for c in clips if c["category"]!="candidate"]

@@ -9,16 +9,18 @@ import type { PartyCharacter } from './characters'
  * fires a rifle in bursts. Visual only — game logic, hit tests and scoring are untouched.
  * Models: public/game-assets/weapons/*.glb (see THIRD_PARTY_ASSETS.md / asset-registry.json for authors and licences).
  */
-export type WeaponKind = 'kunai' | 'rifle'
+export type WeaponKind = 'kunai' | 'rifle' | 'katana'
 
 /** Fan-made Naruto characters use kunai; see players.ts for the series grouping. */
 export const isNinja = (characterId: string) => characterGroup(characterId) === '火影忍者'
 export const weaponFor = (characterId: string): WeaponKind => (isNinja(characterId) ? 'kunai' : 'rifle')
 
-const SPEC: Record<WeaponKind, { file: string; length: number; grip: number }> = {
+const SPEC: Record<WeaponKind, { file: string; length: number; grip: number; edge?: boolean }> = {
   // length in metres for a ~1.7 m character; grip = where the hand holds it, as a fraction from the butt end
   kunai: { file: 'game-assets/weapons/kunai.glb', length: 0.45, grip: 0.18 },
   rifle: { file: 'game-assets/weapons/akmn.glb', length: 1.0, grip: 0.36 },
+  // edge: a curved blade whose handle is slimmer than its bow, so the tip is found by the guard and +Y becomes the cutting edge
+  katana: { file: 'game-assets/weapons/katana.glb', length: 1.0, grip: 0.17, edge: true },
 }
 
 const templates = new Map<WeaponKind, Promise<THREE.Object3D | null>>()
@@ -56,14 +58,31 @@ export function normalizeWeapon(model: THREE.Object3D, kind: WeaponKind): THREE.
     for (const p of pts) { const d = v.subVectors(p, c); const t = d.dot(axis); if (Math.abs(t - near) < len * 0.12) { sum += d.addScaledVector(axis, -t).length(); n++ } }
     return n ? sum / n : 0
   }
-  if (spread(tMax) > spread(tMin)) { axis.negate(); [tMin, tMax] = [-tMax, -tMin] }
+  const spec = SPEC[kind]
+  let flip = spread(tMax) > spread(tMin)
+  if (spec.edge) { // the guard (widest cross-section) sits nearer the butt
+    let far = 0, at = 0
+    for (const half of [-1, 1]) for (let k = 0.15; k <= 0.4; k += 0.01) {
+      const t = half < 0 ? tMin + len * k : tMax - len * k, slab = pts.filter(p => Math.abs(v.subVectors(p, c).dot(axis) - t) < len * 0.01)
+      const mid = new THREE.Vector3(); for (const p of slab) mid.add(p); mid.multiplyScalar(1 / Math.max(1, slab.length))
+      const r = slab.reduce((m, p) => { const d = v.subVectors(p, mid); return Math.max(m, d.addScaledVector(axis, -d.dot(axis)).length()) }, 0)
+      if (r > far) { far = r; at = half }
+    }
+    flip = at > 0
+  }
+  if (flip) { axis.negate(); [tMin, tMax] = [-tMax, -tMin] }
   const up = new THREE.Vector3(0, 1, 0).addScaledVector(axis, -axis.y)
   if (up.lengthSq() < 1e-6) up.set(1, 0, 0).addScaledVector(axis, -axis.x)
+  if (spec.edge) { // the bow of the blade: its middle bulges toward the cutting edge
+    const mid = new THREE.Vector3(), ends = new THREE.Vector3(); let nm = 0, ne = 0
+    for (const p of pts) { const k = (v.subVectors(p, c).dot(axis) - tMin) / len; if (k > 0.4 && k < 0.6) { mid.add(p); nm++ } else if (k < 0.08 || k > 0.92) { ends.add(p); ne++ } }
+    mid.multiplyScalar(1 / Math.max(1, nm)).addScaledVector(ends, -1 / Math.max(1, ne)); mid.addScaledVector(axis, -mid.dot(axis))
+    if (mid.lengthSq() > 1e-10) up.copy(mid)
+  }
   up.normalize()
   const x = new THREE.Vector3().crossVectors(up, axis)
   const basis = new THREE.Matrix4().makeBasis(x, up, axis) // model → (x, up, tip) frame
   const toLocal = new THREE.Quaternion().setFromRotationMatrix(basis).invert()
-  const spec = SPEC[kind]
   const scale = spec.length / len
   const grip = c.clone().addScaledVector(axis, tMin + len * spec.grip)
   const inner = new THREE.Group()

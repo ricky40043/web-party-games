@@ -38,6 +38,9 @@ interface ClipRecipe {
   overlay?: OverlayKind
   /** Take hips (position + rotation) and legs from another, earlier clip (e.g. rowing arms over a seated body). */
   lowerFrom?: string
+  /** Stretch this clip's upper body to one cycle of the `lowerFrom` loop, keep that clip's stride speed, and
+   *  blend the spine/head this far (0–1) toward it (arms stay this clip's). */
+  lowerFit?: number
 }
 const recipes: { sources: Record<string, SourceDef>; clips: ClipRecipe[] } = JSON.parse(fs.readFileSync(path.join(HERE, 'clips.json'), 'utf8'))
 
@@ -345,6 +348,21 @@ function faceForward(c: Sampled, locomotion: boolean, facing?: 'median') {
   }
 }
 
+/** Resamples a looping clip to `frames` and blends its spine and head toward the clip supplying the legs. */
+function fitUpper(c: Sampled, frames: number, lower: Int16Array, mix: number): Sampled {
+  const rot = new Float32Array(frames * NB * 4), hips = new Float32Array(frames * 3), a = new THREE.Quaternion(), b = new THREE.Quaternion()
+  const TRUNK: HumanoidBone[] = ['spine', 'chest', 'upperChest', 'neck', 'head']
+  for (let f = 0; f < frames; f++) {
+    const t = (f / (frames - 1)) * (c.frames - 1), f0 = Math.floor(t), f1 = Math.min(c.frames - 1, f0 + 1)
+    HUMANOID_BONES.forEach((bone, i) => {
+      a.fromArray(c.rot, (f0 * NB + i) * 4).slerp(b.fromArray(c.rot, (f1 * NB + i) * 4), t - f0)
+      if (TRUNK.includes(bone)) { const o = (f * NB + i) * 4; a.slerp(b.set(lower[o] / 32767, lower[o + 1] / 32767, lower[o + 2] / 32767, lower[o + 3] / 32767).normalize(), bone === 'head' || bone === 'neck' ? Math.min(1, mix * 2) : mix) }
+      a.toArray(rot, (f * NB + i) * 4)
+    })
+  }
+  return { fps: c.fps, frames, rot, hips }
+}
+
 function encode(c: Sampled) {
   const r = new Int16Array(c.rot.length); for (let i = 0; i < r.length; i++) r[i] = Math.round(Math.max(-1, Math.min(1, c.rot[i])) * 32767)
   const h = new Int16Array(c.hips.length); for (let i = 0; i < h.length; i++) h[i] = Math.round(Math.max(-7.9, Math.min(7.9, c.hips[i])) * 4096)
@@ -391,6 +409,7 @@ for (const r of recipes.clips) {
           const src = JSON.parse(fs.readFileSync(path.join(CACHE, `${r.lowerFrom}.json`), 'utf8'))
           const bRot = Buffer.from(src.rot, 'base64'), bHip = Buffer.from(src.hips, 'base64')
           const sr = new Int16Array(bRot.buffer, bRot.byteOffset, bRot.length / 2), sh = new Int16Array(bHip.buffer, bHip.byteOffset, bHip.length / 2)
+          if (r.lowerFit !== undefined) c = fitUpper(c, src.frames, sr, r.lowerFit)
           const LOWER: HumanoidBone[] = ['hips', 'leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'leftToes', 'rightUpperLeg', 'rightLowerLeg', 'rightFoot', 'rightToes']
           for (let f = 0; f < c.frames; f++) {
             const g = f % src.frames
@@ -400,6 +419,7 @@ for (const r of recipes.clips) {
         }
         let speed = (r.rootMotion ?? 'inplace') === 'inplace' ? makeInPlace(c, !!r.loop) * (r.speedScale ?? 1) : 0
         if (r.locomotion && r.file && speed < 0.2) speed = stride // authored in place: no travel to measure
+        if (r.lowerFit !== undefined) speed = JSON.parse(fs.readFileSync(path.join(CACHE, `${r.lowerFrom}.json`), 'utf8')).speed
         if (r.loop) closeLoop(c)
         fixHemisphere(c)
         const enc = encode(c)
