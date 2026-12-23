@@ -1,6 +1,6 @@
 export { PartyThreeEngine, type ThreeEngineOptions } from './engine'
 export { ParticleSystem, type ParticleKind } from './particles'
-export { PartyCharacter, CHARACTER_ANIMS, type CharacterAnim } from './characters'
+export { PartyCharacter, CHARACTER_ANIMS, HOLD_UPRIGHT, type CharacterAnim } from './characters'
 export { GameFeedback } from './feedback'
 export {
   hostQuality,

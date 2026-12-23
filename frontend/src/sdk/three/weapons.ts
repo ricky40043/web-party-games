@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { isNinja } from '@/animations/loadout'
+import { THROW_RELEASE, isNinja } from '@/animations/loadout'
 import type { PartyCharacter } from './characters'
 
 /**
@@ -300,4 +300,48 @@ export class WeaponFx {
     this.flights = []; this.flashes = []; this.trails.length = 0
     this.tracerGeo.dispose(); this.tracerMat.dispose(); this.flashMat.map?.dispose(); this.flashMat.dispose()
   }
+}
+
+/** How long the firing or throwing motion shows after a shot. */
+const SHOT_SHOWN = 0.5
+type Armed = { weapon: HeldWeapon; at: number; to: THREE.Vector3; thrown: boolean }
+/**
+ * Everything a game needs to let its characters shoot: ninja throw kunai, the rest fire a short burst.
+ * Per frame: `action()` picks the motion, `aim()` before the characters update, `update(dt)` after.
+ */
+export class Arsenal {
+  private readonly armed = new Map<PartyCharacter, Armed>()
+  private readonly fx: WeaponFx
+  private readonly scene: THREE.Object3D
+  private now = 0
+  constructor(scene: THREE.Object3D) { this.scene = scene; this.fx = new WeaponFx(scene) }
+  arm(ch: PartyCharacter, kind?: WeaponKind) { this.armed.set(ch, { weapon: new HeldWeapon(this.scene, ch, kind), at: -9, to: new THREE.Vector3(), thrown: true }) }
+  /** Shoots at a world position. */
+  fire(ch: PartyCharacter, to: THREE.Vector3, rounds = 4) {
+    const a = this.armed.get(ch); if (!a) return
+    a.at = this.now; a.to.copy(to)
+    if (a.weapon.kind === 'rifle') this.fx.burst(out => a.weapon.tip(out), a.to, rounds, 0.07)
+    else { a.thrown = false; if (ch.currentAction === 'throw') ch.restartAction() }
+  }
+  /** The motion of the shot being shown, or null once it is over. */
+  action(ch: PartyCharacter): 'shoot' | 'throw' | null {
+    const a = this.armed.get(ch)
+    return a && this.now - a.at < SHOT_SHOWN ? (a.weapon.kind === 'rifle' ? 'shoot' : 'throw') : null
+  }
+  aim() { for (const [ch, a] of this.armed) a.weapon.aim(this.action(ch) ? a.to : null) }
+  update(dt: number, shown: (ch: PartyCharacter) => boolean = () => true) {
+    this.now += dt
+    for (const [ch, a] of this.armed) {
+      if (!a.thrown && this.now - a.at >= THROW_RELEASE) {
+        a.thrown = true
+        this.fx.kunai(ch.grips?.right.position(new THREE.Vector3()) ?? ch.handWorld(new THREE.Vector3()), a.to)
+      }
+      // The hand is empty from the release until the next kunai is drawn.
+      a.weapon.update(shown(ch) && (!a.thrown || a.weapon.kind === 'rifle' || this.now - a.at > SHOT_SHOWN))
+    }
+    this.fx.update(dt)
+  }
+  /** Puts every weapon away (podium, end of round). */
+  disarm() { for (const a of this.armed.values()) a.weapon.dispose(); this.armed.clear() }
+  dispose() { this.disarm(); this.fx.dispose() }
 }

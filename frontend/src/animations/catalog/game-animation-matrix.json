@@ -149,21 +149,21 @@
     "chop"
    ]
   },
-  "lumber": {
-   "swing": [
-    "chop-wood"
-   ],
-   "attack": [
-    "chop-wood"
-   ]
-  },
   "throw": {
-   "attack": [
-    "throw"
-   ],
-   "swing": [
-    "throw"
-   ]
+   "attack": {
+    "clips": [
+     "knife-throw"
+    ],
+    "mode": "once",
+    "rate": 1.5
+   },
+   "swing": {
+    "clips": [
+     "knife-throw"
+    ],
+    "mode": "once",
+    "rate": 1.5
+   }
   },
   "shoot": {
    "idle": [
@@ -205,6 +205,9 @@
    ],
    "hit": [
     "drive"
+   ],
+   "fall": [
+    "drive"
    ]
   },
   "swim": {
@@ -213,6 +216,9 @@
     "swim-idle"
    ],
    "swing": [
+    "swim"
+   ],
+   "attack": [
     "swim"
    ]
   },
@@ -227,6 +233,9 @@
     "row-stroke"
    ],
    "attack": [
+    "row-stroke"
+   ],
+   "hit": [
     "row-stroke"
    ]
   },
@@ -280,10 +289,19 @@
   },
   "climb": {
    "run": [
-    "climb"
+    "pistol-aim-up"
    ],
    "jump": [
-    "climb"
+    "pistol-aim-up"
+   ],
+   "attack": [
+    "pistol-aim-up"
+   ],
+   "swing": [
+    "pistol-aim-up"
+   ],
+   "idle": [
+    "pistol-aim-up"
    ]
   },
   "balance": {
@@ -340,22 +358,34 @@
    ]
   },
   "kickball": {
-   "attack": [
-    "kick-ball"
-   ],
-   "swing": [
-    "kick-ball"
-   ]
+   "attack": {
+    "clips": [
+     "kick-ball"
+    ],
+    "rate": 1.6
+   },
+   "swing": {
+    "clips": [
+     "kick-ball"
+    ],
+    "rate": 1.6
+   }
   },
   "ballthrow": {
-   "attack": [
-    "pitch",
-    "throw"
-   ],
-   "swing": [
-    "pitch",
-    "throw"
-   ]
+   "attack": {
+    "clips": [
+     "knife-throw"
+    ],
+    "mode": "once",
+    "rate": 1.5
+   },
+   "swing": {
+    "clips": [
+     "knife-throw"
+    ],
+    "mode": "once",
+    "rate": 1.5
+   }
   },
   "hoop": {
    "attack": [
@@ -398,12 +428,18 @@
    ]
   },
   "craft": {
-   "swing": [
-    "interact"
-   ],
-   "attack": [
-    "kneel-fix"
-   ]
+   "swing": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   },
+   "attack": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   }
   },
   "quiz": {
    "idle": [
@@ -411,12 +447,18 @@
     "idle-hands-back",
     "idle-talk"
    ],
-   "attack": [
-    "interact"
-   ],
-   "swing": [
-    "nod-yes"
-   ]
+   "attack": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   },
+   "swing": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   }
   },
   "sumo": {
    "attack": [
@@ -517,6 +559,12 @@
    ],
    "run": [
     "ride"
+   ],
+   "attack": [
+    "ride"
+   ],
+   "swing": [
+    "ride"
    ]
   },
   "skate": {
@@ -543,6 +591,264 @@
   "stun": {
    "hit": [
     "dizzy"
+   ]
+  },
+  "press": {
+   "attack": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   },
+   "swing": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   }
+  },
+  "handle": {
+   "attack": [
+    "stir"
+   ],
+   "swing": [
+    "stir"
+   ]
+  },
+  "shake": {
+   "attack": [
+    "drum"
+   ],
+   "swing": [
+    "drum"
+   ]
+  },
+  "draw": {
+   "attack": [
+    "conduct"
+   ],
+   "swing": [
+    "conduct"
+   ]
+  },
+  "shove": {
+   "attack": {
+    "clips": [
+     "shield-bash"
+    ],
+    "rate": 1.2
+   },
+   "swing": {
+    "clips": [
+     "shield-bash"
+    ],
+    "rate": 1.2
+   }
+  },
+  "pull": {
+   "attack": [
+    "tug-pull"
+   ],
+   "swing": [
+    "tug-pull"
+   ]
+  },
+  "blade": {
+   "idle": [
+    "blade-idle"
+   ],
+   "attack": {
+    "clips": [
+     "slash-overhead",
+     "slash-heavy"
+    ],
+    "rate": 1.7
+   },
+   "swing": {
+    "clips": [
+     "slash-overhead",
+     "slash-heavy"
+    ],
+    "rate": 1.7
+   }
+  },
+  "torch": {
+   "idle": [
+    "pistol-aim"
+   ],
+   "attack": [
+    "pistol-aim"
+   ],
+   "swing": [
+    "pistol-aim"
+   ]
+  },
+  "skylight": {
+   "idle": [
+    "pistol-aim-up"
+   ],
+   "attack": [
+    "pistol-aim-up"
+   ],
+   "swing": [
+    "pistol-aim-up"
+   ]
+  },
+  "dart": {
+   "attack": {
+    "clips": [
+     "knife-ready"
+    ],
+    "mode": "hold"
+   },
+   "swing": {
+    "clips": [
+     "knife-release"
+    ],
+    "mode": "once",
+    "rate": 2
+   }
+  },
+  "lumber": {
+   "idle": [
+    "blade-idle"
+   ],
+   "swing": [
+    "chop-wood"
+   ],
+   "attack": [
+    "chop-wood"
+   ]
+  },
+  "bat": {
+   "idle": [
+    "blade-idle"
+   ],
+   "swing": {
+    "clips": [
+     "bat-swing"
+    ],
+    "rate": 1.6
+   },
+   "attack": {
+    "clips": [
+     "bat-swing"
+    ],
+    "rate": 1.6
+   }
+  },
+  "beam": {
+   "attack": [
+    "spell-cast"
+   ],
+   "swing": [
+    "spell-cast"
+   ]
+  },
+  "pump": {
+   "attack": [
+    "chop"
+   ],
+   "swing": [
+    "chop"
+   ]
+  },
+  "leap": {
+   "attack": "@jump",
+   "swing": "@jump"
+  },
+  "hang": {
+   "idle": [
+    "pistol-aim-up"
+   ],
+   "run": [
+    "pistol-aim-up"
+   ],
+   "jump": [
+    "pistol-aim-up"
+   ],
+   "attack": [
+    "pistol-aim-up"
+   ],
+   "swing": [
+    "pistol-aim-up"
+   ],
+   "throw": {
+    "clips": [
+     "knife-throw"
+    ],
+    "mode": "once",
+    "rate": 1.5
+   }
+  },
+  "crane": {
+   "run": [
+    "stir"
+   ],
+   "attack": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   },
+   "swing": {
+    "clips": [
+     "pickup"
+    ],
+    "rate": 1.3
+   }
+  },
+  "racket": {
+   "attack": {
+    "clips": [
+     "bat-swing"
+    ],
+    "rate": 1.6
+   },
+   "swing": {
+    "clips": [
+     "bat-swing"
+    ],
+    "rate": 1.6
+   }
+  },
+  "hockey": {
+   "attack": {
+    "clips": [
+     "golf-swing"
+    ],
+    "rate": 1.6
+   },
+   "swing": {
+    "clips": [
+     "golf-swing"
+    ],
+    "rate": 1.6
+   }
+  },
+  "skewer": {
+   "idle": [
+    "blade-idle"
+   ],
+   "attack": {
+    "clips": [
+     "sword-b"
+    ],
+    "rate": 1.2
+   },
+   "swing": {
+    "clips": [
+     "sword-b"
+    ],
+    "rate": 1.2
+   }
+  },
+  "duck": {
+   "swing": [
+    "duck"
+   ],
+   "attack": [
+    "duck"
    ]
   }
  },
@@ -574,12 +880,12 @@
   },
   {
    "gameId": "006-power-generator",
-   "profile": "default",
+   "profile": "handle",
    "status": "INTEGRATED"
   },
   {
    "gameId": "007-cliff-stop",
-   "profile": "default",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
@@ -599,7 +905,7 @@
   },
   {
    "gameId": "011-balloon-pump",
-   "profile": "default",
+   "profile": "pump",
    "status": "INTEGRATED"
   },
   {
@@ -624,7 +930,7 @@
   },
   {
    "gameId": "016-tower-stack",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -649,7 +955,7 @@
   },
   {
    "gameId": "021-soda-shake",
-   "profile": "default",
+   "profile": "shake",
    "status": "INTEGRATED"
   },
   {
@@ -659,12 +965,12 @@
   },
   {
    "gameId": "023-stopwatch",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "024-flash-count",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -689,17 +995,17 @@
   },
   {
    "gameId": "029-dart-throw",
-   "profile": "throw",
+   "profile": "dart",
    "status": "INTEGRATED"
   },
   {
    "gameId": "030-firework",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "031-radish-pull",
-   "profile": "farm",
+   "profile": "pull",
    "status": "INTEGRATED"
   },
   {
@@ -719,32 +1025,32 @@
   },
   {
    "gameId": "035-hotdog-catch",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "036-sandwich-stack",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "037-tilt-maze",
-   "profile": "default",
+   "profile": "handle",
    "status": "INTEGRATED"
   },
   {
    "gameId": "038-balance-tray",
-   "profile": "balance",
+   "profile": "handle",
    "status": "INTEGRATED"
   },
   {
    "gameId": "039-tilt-golf",
-   "profile": "golf",
+   "profile": "handle",
    "status": "INTEGRATED"
   },
   {
    "gameId": "040-flashlight-hunt",
-   "profile": "default",
+   "profile": "skylight",
    "status": "INTEGRATED"
   },
   {
@@ -754,22 +1060,22 @@
   },
   {
    "gameId": "042-line-draw",
-   "profile": "default",
+   "profile": "draw",
    "status": "INTEGRATED"
   },
   {
    "gameId": "043-scratch-card",
-   "profile": "default",
+   "profile": "draw",
    "status": "INTEGRATED"
   },
   {
    "gameId": "044-fruit-slice",
-   "profile": "default",
+   "profile": "blade",
    "status": "INTEGRATED"
   },
   {
    "gameId": "045-jigsaw-rush",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -789,7 +1095,7 @@
   },
   {
    "gameId": "049-shadow-match",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -799,7 +1105,7 @@
   },
   {
    "gameId": "051-which-more",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -809,7 +1115,7 @@
   },
   {
    "gameId": "053-rotate-fit",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -819,17 +1125,17 @@
   },
   {
    "gameId": "055-color-domination",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "056-slide-puzzle",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "057-constellation",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -874,7 +1180,7 @@
   },
   {
    "gameId": "066-sled-edge",
-   "profile": "slide",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
@@ -924,7 +1230,7 @@
   },
   {
    "gameId": "076-ice-skate-coins",
-   "profile": "slide",
+   "profile": "skate",
    "status": "INTEGRATED"
   },
   {
@@ -949,7 +1255,7 @@
   },
   {
    "gameId": "081-light-wave",
-   "profile": "default",
+   "profile": "beam",
    "status": "INTEGRATED"
   },
   {
@@ -969,7 +1275,7 @@
   },
   {
    "gameId": "085-two-axis-taxi",
-   "profile": "default",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
@@ -984,7 +1290,7 @@
   },
   {
    "gameId": "088-match-makers",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1009,7 +1315,7 @@
   },
   {
    "gameId": "093-sunset-standoff",
-   "profile": "default",
+   "profile": "throw",
    "status": "INTEGRATED"
   },
   {
@@ -1019,7 +1325,7 @@
   },
   {
    "gameId": "095-ufo-catch",
-   "profile": "drive",
+   "profile": "default",
    "status": "INTEGRATED"
   },
   {
@@ -1029,7 +1335,7 @@
   },
   {
    "gameId": "097-on-off",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1039,7 +1345,7 @@
   },
   {
    "gameId": "099-snow-brawl",
-   "profile": "ballthrow",
+   "profile": "throw",
    "status": "INTEGRATED"
   },
   {
@@ -1059,7 +1365,7 @@
   },
   {
    "gameId": "103-wrench-wreck",
-   "profile": "default",
+   "profile": "lumber",
    "status": "INTEGRATED"
   },
   {
@@ -1069,7 +1375,7 @@
   },
   {
    "gameId": "105-castle-crash",
-   "profile": "sword",
+   "profile": "shove",
    "status": "INTEGRATED"
   },
   {
@@ -1079,12 +1385,12 @@
   },
   {
    "gameId": "107-ball-volley",
-   "profile": "default",
+   "profile": "throw",
    "status": "INTEGRATED"
   },
   {
    "gameId": "108-bingo-cannon",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1099,7 +1405,7 @@
   },
   {
    "gameId": "111-pinball-arcade",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1109,7 +1415,7 @@
   },
   {
    "gameId": "113-tower-smash",
-   "profile": "hammer",
+   "profile": "lumber",
    "status": "INTEGRATED"
   },
   {
@@ -1124,17 +1430,17 @@
   },
   {
    "gameId": "116-candy-jar",
-   "profile": "default",
+   "profile": "shake",
    "status": "INTEGRATED"
   },
   {
    "gameId": "117-sleepy-bear",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "118-switch-survivor",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1149,17 +1455,17 @@
   },
   {
    "gameId": "121-bomb-ring",
-   "profile": "default",
+   "profile": "shove",
    "status": "INTEGRATED"
   },
   {
    "gameId": "122-flashlight-stop",
-   "profile": "default",
+   "profile": "torch",
    "status": "INTEGRATED"
   },
   {
    "gameId": "123-baseball-derby",
-   "profile": "batswing",
+   "profile": "bat",
    "status": "INTEGRATED"
   },
   {
@@ -1184,17 +1490,17 @@
   },
   {
    "gameId": "128-photo-scramble",
-   "profile": "default",
+   "profile": "shove",
    "status": "INTEGRATED"
   },
   {
    "gameId": "129-snowball-arena",
-   "profile": "ballthrow",
+   "profile": "shove",
    "status": "INTEGRATED"
   },
   {
    "gameId": "130-balloon-team-burst",
-   "profile": "default",
+   "profile": "pump",
    "status": "INTEGRATED"
   },
   {
@@ -1209,7 +1515,7 @@
   },
   {
    "gameId": "133-orchard-hive",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1229,7 +1535,7 @@
   },
   {
    "gameId": "137-spinner-blasters",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1239,7 +1545,7 @@
   },
   {
    "gameId": "139-fish-escape",
-   "profile": "default",
+   "profile": "swim",
    "status": "INTEGRATED"
   },
   {
@@ -1249,7 +1555,7 @@
   },
   {
    "gameId": "141-burrow-revenge",
-   "profile": "hammer",
+   "profile": "duck",
    "status": "INTEGRATED"
   },
   {
@@ -1259,27 +1565,27 @@
   },
   {
    "gameId": "143-critter-traps",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "144-slot-speedway",
-   "profile": "default",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
    "gameId": "145-berry-bakery",
-   "profile": "craft",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "146-windup-flight",
-   "profile": "fly",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
    "gameId": "147-shelf-memory",
-   "profile": "quiz",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1289,7 +1595,7 @@
   },
   {
    "gameId": "149-rapid-hovercraft",
-   "profile": "stun",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
@@ -1299,12 +1605,12 @@
   },
   {
    "gameId": "151-snow-spin",
-   "profile": "slide",
+   "profile": "duck",
    "status": "INTEGRATED"
   },
   {
    "gameId": "152-xray-boxes",
-   "profile": "stun",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1319,12 +1625,17 @@
   },
   {
    "gameId": "155-bomb-conveyor",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "156-treasure-cast",
    "profile": "throw",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "157-face-match",
+   "profile": "default",
    "status": "INTEGRATED"
   },
   {
@@ -1339,7 +1650,7 @@
   },
   {
    "gameId": "160-vine-swing",
-   "profile": "default",
+   "profile": "hang",
    "status": "INTEGRATED"
   },
   {
@@ -1349,7 +1660,7 @@
   },
   {
    "gameId": "162-ice-laps",
-   "profile": "default",
+   "profile": "skate",
    "status": "INTEGRATED"
   },
   {
@@ -1359,7 +1670,7 @@
   },
   {
    "gameId": "164-cherry-relay",
-   "profile": "default",
+   "profile": "throw",
    "status": "INTEGRATED"
   },
   {
@@ -1379,6 +1690,11 @@
   },
   {
    "gameId": "168-tunnel-racers",
+   "profile": "drive",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "169-cube-chase",
    "profile": "default",
    "status": "INTEGRATED"
   },
@@ -1393,13 +1709,18 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "172-wing-pilots",
+   "profile": "drive",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "173-belt-bounty",
    "profile": "default",
    "status": "INTEGRATED"
   },
   {
    "gameId": "174-paint-robots",
-   "profile": "stun",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1408,18 +1729,53 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "176-barrel-rally",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "177-magnet-haul",
-   "profile": "carry",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "178-pancake-pile",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "179-nesting-shuffle",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "180-grid-charge",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "181-fountain-duel",
+   "profile": "shoot",
    "status": "INTEGRATED"
   },
   {
    "gameId": "182-heart-compass",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "183-fish-feeder",
    "profile": "ballthrow",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "184-land-grab",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "185-metal-scout",
+   "profile": "dig",
    "status": "INTEGRATED"
   },
   {
@@ -1429,12 +1785,12 @@
   },
   {
    "gameId": "187-pulse-match",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "188-cloud-bid",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1443,13 +1799,33 @@
    "status": "INTEGRATED"
   },
   {
-   "gameId": "193-cannon-towers",
+   "gameId": "190-crab-hammers",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "191-vacuum-hoses",
    "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "192-drone-parcels",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "193-cannon-towers",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "194-glow-ring",
    "profile": "fight",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "195-bomb-racket",
+   "profile": "racket",
    "status": "INTEGRATED"
   },
   {
@@ -1459,12 +1835,22 @@
   },
   {
    "gameId": "197-tank-crossfire",
-   "profile": "shoot",
+   "profile": "drive",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "198-countdown-deck",
+   "profile": "shove",
    "status": "INTEGRATED"
   },
   {
    "gameId": "199-panel-archery",
-   "profile": "shoot",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "200-sand-vortex",
+   "profile": "default",
    "status": "INTEGRATED"
   },
   {
@@ -1474,7 +1860,7 @@
   },
   {
    "gameId": "202-goal-barrage",
-   "profile": "default",
+   "profile": "kickball",
    "status": "INTEGRATED"
   },
   {
@@ -1484,12 +1870,12 @@
   },
   {
    "gameId": "204-orbit-five",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "205-rising-star-blocks",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1509,12 +1895,17 @@
   },
   {
    "gameId": "209-snow-tube-chase",
-   "profile": "default",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
    "gameId": "210-touchdown-rush",
-   "profile": "stun",
+   "profile": "shove",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "211-spike-shelter",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1523,13 +1914,23 @@
    "status": "INTEGRATED"
   },
   {
-   "gameId": "214-clockwork-duos",
+   "gameId": "213-crayon-rescue",
    "profile": "default",
    "status": "INTEGRATED"
   },
   {
+   "gameId": "214-clockwork-duos",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "215-ricochet-soccer",
+   "profile": "kickball",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "216-lens-focus",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1538,23 +1939,43 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "218-trap-quiz",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "219-ice-sculpture",
-   "profile": "default",
+   "profile": "handle",
    "status": "INTEGRATED"
   },
   {
    "gameId": "220-product-castle",
-   "profile": "default",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "221-acorn-crates",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "222-cube-couplers",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "223-fruit-brackets",
-   "profile": "default",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "224-ball-sorting-line",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "225-fence-racket",
+   "profile": "racket",
    "status": "INTEGRATED"
   },
   {
@@ -1569,7 +1990,7 @@
   },
   {
    "gameId": "228-tunnel-gliders",
-   "profile": "default",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
@@ -1583,8 +2004,18 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "231-cream-pie-duel",
+   "profile": "throw",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "232-crest-rendezvous",
+   "profile": "stun",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "233-river-net-sync",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1593,13 +2024,33 @@
    "status": "INTEGRATED"
   },
   {
-   "gameId": "237-string-pattern",
+   "gameId": "235-candle-catacombs",
    "profile": "default",
    "status": "INTEGRATED"
   },
   {
+   "gameId": "236-kitchen-orders",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "237-string-pattern",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "238-caboose-clash",
-   "profile": "stun",
+   "profile": "drive",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "239-balloon-guard",
+   "profile": "lumber",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "240-quadrant-trap",
+   "profile": "default",
    "status": "INTEGRATED"
   },
   {
@@ -1608,8 +2059,23 @@
    "status": "INTEGRATED"
   },
   {
-   "gameId": "244-fan-balloon-route",
+   "gameId": "242-penguin-herd",
    "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "243-firework-relay",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "244-fan-balloon-route",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "245-crystal-cart",
+   "profile": "push",
    "status": "INTEGRATED"
   },
   {
@@ -1623,13 +2089,33 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "248-canopy-fruit",
+   "profile": "stun",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "249-crystal-switches",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "250-tablecloth-pull",
-   "profile": "rhythm",
+   "profile": "pull",
    "status": "INTEGRATED"
   },
   {
    "gameId": "251-marching-baton",
    "profile": "conduct",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "252-scoop-tower",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "253-open-goal",
+   "profile": "kickball",
    "status": "INTEGRATED"
   },
   {
@@ -1643,8 +2129,18 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "256-fossil-drill",
+   "profile": "handle",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "257-sky-column-coins",
-   "profile": "hammer",
+   "profile": "leap",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "258-parasol-drift",
+   "profile": "hang",
    "status": "INTEGRATED"
   },
   {
@@ -1663,23 +2159,28 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "262-oasis-traps",
+   "profile": "leap",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "263-pair-block-crush",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "264-duo-ice-sled",
-   "profile": "slide",
+   "profile": "drive",
    "status": "INTEGRATED"
   },
   {
    "gameId": "265-fruit-skewer-beat",
-   "profile": "rhythm",
+   "profile": "skewer",
    "status": "INTEGRATED"
   },
   {
    "gameId": "266-ice-spike-dodge",
-   "profile": "stun",
+   "profile": "leap",
    "status": "INTEGRATED"
   },
   {
@@ -1693,8 +2194,18 @@
    "status": "INTEGRATED"
   },
   {
-   "gameId": "271-volcanic-handcar",
+   "gameId": "269-three-touch-volley",
    "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "270-goalie-ice-hockey",
+   "profile": "hockey",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "271-volcanic-handcar",
+   "profile": "pump",
    "status": "INTEGRATED"
   },
   {
@@ -1704,7 +2215,7 @@
   },
   {
    "gameId": "273-stacked-critter-count",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
@@ -1714,17 +2225,27 @@
   },
   {
    "gameId": "275-two-axis-portrait",
-   "profile": "default",
+   "profile": "crane",
    "status": "INTEGRATED"
   },
   {
    "gameId": "276-photo-platform",
-   "profile": "stun",
+   "profile": "leap",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "277-train-census",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "278-charge-ball-teams",
-   "profile": "default",
+   "profile": "shove",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "279-spark-coin-storm",
+   "profile": "stun",
    "status": "INTEGRATED"
   },
   {
@@ -1733,48 +2254,103 @@
    "status": "INTEGRATED"
   },
   {
+   "gameId": "281-salvage-breath",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "282-shadow-union",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "283-three-role-cage",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "284-shutter-odd-one",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "285-pulse-ring-duel",
+   "profile": "leap",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "286-lava-block-path",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "287-key-gate-memory",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "288-spike-drop-ship",
+   "profile": "press",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "289-carousel-claw",
    "profile": "default",
    "status": "INTEGRATED"
   },
   {
+   "gameId": "290-axis-track-race",
+   "profile": "drive",
+   "status": "INTEGRATED"
+  },
+  {
    "gameId": "291-fireball-rows",
+   "profile": "leap",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "292-multiball-bricks",
    "profile": "default",
    "status": "INTEGRATED"
   },
   {
    "gameId": "293-equal-slice",
-   "profile": "default",
+   "profile": "crane",
    "status": "INTEGRATED"
   },
   {
    "gameId": "294-cog-secret-turn",
-   "profile": "default",
+   "profile": "press",
    "status": "INTEGRATED"
   },
   {
    "gameId": "295-waterway-scooters",
+   "profile": "drive",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "296-laundry-rhythm",
    "profile": "default",
    "status": "INTEGRATED"
   },
   {
    "gameId": "298-stage-star",
    "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "299-snowcraft",
+   "profile": "throw",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "301-bomberman",
+   "profile": "default",
+   "status": "INTEGRATED"
+  },
+  {
+   "gameId": "302-bubble-kart",
+   "profile": "drive",
    "status": "INTEGRATED"
   }
  ]

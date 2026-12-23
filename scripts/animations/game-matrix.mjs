@@ -14,6 +14,12 @@ const catalog = JSON.parse(fs.readFileSync(path.join(FRONT, 'src/animations/cata
 const CLIP = new Map(catalog.clips.map(c => [c.id, c]))
 const gamesJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/internal/catalog/games.json'), 'utf8')); const games = Array.isArray(gamesJson) ? gamesJson : gamesJson.games
 
+// Reaching down to a button on the desk in front; the clip hits it at ~0.3 s.
+const PRESS = { clips: ['pickup'], rate: 1.3 }
+const SHOVE = { clips: ['shield-bash'], rate: 1.2 }
+// A short overarm throw: the hand is at the release point within the 0.2–0.45 s games show an attack for.
+const THROW = { clips: ['knife-throw'], mode: 'once', rate: 1.5 }
+const SLASH = { clips: ['slash-overhead', 'slash-heavy'], rate: 1.7 }
 // ---------- profiles: action → clip(s). '@x' = reuse built-in action x; 'legacy' = keep original clip ----------
 const PROFILES = {
   default: {},
@@ -22,34 +28,34 @@ const PROFILES = {
   fight: { idle: ['fight-bounce'], attack: ['jab-right', 'cross-right', 'hook-left', 'uppercut-right', 'kick-front', 'kick-roundhouse'], swing: ['kick-roundhouse', 'kick-side', 'kick-push'], hit: ['hit-head', 'hit-chest'], fall: '@knockdown', victory: ['taunt', 'victory-mocap', 'cheer'] },
   sword: { idle: ['sword-idle'], attack: ['sword-a', 'sword-b', 'sword-c'], swing: ['sword-heavy', 'sword-spin'], block: ['sword-block', 'shield-idle'], hit: ['hit-chest', 'hit-head'], fall: '@knockdown' },
   hammer: { swing: ['hammer-nail', 'chop'], attack: ['hammer-nail', 'chop'] },
-  lumber: { swing: ['chop-wood'], attack: ['chop-wood'] },
-  throw: { attack: ['throw'], swing: ['throw'] },
+  throw: { attack: THROW, swing: THROW },
   shoot: { idle: ['pistol-idle'], attack: ['pistol-shoot'], swing: ['pistol-reload'] },
   archery: { idle: ['pistol-aim'], attack: ['archery'], swing: ['archery'] },
-  drive: { idle: ['drive'], run: ['drive'], jump: ['drive'], attack: ['drive'], swing: ['drive'], hit: ['drive'] },
-  swim: { run: '@swim', idle: ['swim-idle'], swing: ['swim'] },
-  row: { idle: ['row-stroke'], run: ['row-stroke'], swing: ['row-stroke'], attack: ['row-stroke'] },
+  drive: { idle: ['drive'], run: ['drive'], jump: ['drive'], attack: ['drive'], swing: ['drive'], hit: ['drive'], fall: ['drive'] },
+  swim: { run: '@swim', idle: ['swim-idle'], swing: ['swim'], attack: ['swim'] },
+  row: { idle: ['row-stroke'], run: ['row-stroke'], swing: ['row-stroke'], attack: ['row-stroke'], hit: ['row-stroke'] },
   fish: { swing: ['fish-cast'], attack: ['fish-cast'] },
   rhythm: { idle: '@dance', attack: ['punch-jab'], swing: ['cheer'] },
   jumprope: { idle: ['idle-akimbo'], fall: ['hit-head'] },
   carry: { run: ['carry-box-walk'], swing: ['pickup-box'], attack: ['putdown-box'] },
   push: { run: ['push'], swing: ['push'], attack: ['push', 'shield-bash'] },
-  climb: { run: ['climb'], jump: ['climb'] },
+  // The 'climb' clip vaults over a ledge; on a pole or fence both hands reach up instead.
+  climb: { run: ['pistol-aim-up'], jump: ['pistol-aim-up'], attack: ['pistol-aim-up'], swing: ['pistol-aim-up'], idle: ['pistol-aim-up'] },
   balance: { run: ['balance-walk'] },
   sneak: { run: ['tiptoe'], idle: ['crouch-idle'] },
   zombie: { run: ['zombie-walk'], idle: ['zombie-idle'], attack: ['zombie-scratch'] },
   spell: { idle: ['spell-idle'], attack: ['spell-cast'], swing: ['spell-cast'] },
   farm: { swing: ['harvest', 'plant', 'water'], attack: ['harvest'] },
   eat: { swing: ['eat'], attack: ['eat'] },
-  kickball: { attack: ['kick-ball'], swing: ['kick-ball'] },
-  ballthrow: { attack: ['pitch', 'throw'], swing: ['pitch', 'throw'] },
+  kickball: { attack: { clips: ['kick-ball'], rate: 1.6 }, swing: { clips: ['kick-ball'], rate: 1.6 } },
+  ballthrow: { attack: THROW, swing: THROW },
   hoop: { attack: ['shoot-hoop'], swing: ['shoot-hoop'] },
   disc: { attack: ['throw-disc'], swing: ['throw-disc'] },
   batswing: { swing: ['bat-swing'], attack: ['bat-swing'] },
   golf: { swing: ['golf-swing'], attack: ['golf-swing'] },
   dig: { swing: ['dig-shovel'], attack: ['dig-shovel'] },
-  craft: { swing: ['interact'], attack: ['kneel-fix'] },
-  quiz: { idle: ['idle-arms-crossed', 'idle-hands-back', 'idle-talk'], attack: ['interact'], swing: ['nod-yes'] },
+  craft: { swing: PRESS, attack: PRESS },
+  quiz: { idle: ['idle-arms-crossed', 'idle-hands-back', 'idle-talk'], attack: PRESS, swing: PRESS },
   sumo: { attack: ['push', 'shield-bash'], swing: ['push'], hit: ['knockback'] },
   slide: { run: ['slide'] },
   fly: { run: ['airplane-run'], idle: ['ninja-air'] },
@@ -60,13 +66,75 @@ const PROFILES = {
   clap: { attack: ['clap'], swing: ['clap'] },
   flag: { attack: ['flag-signal'], swing: ['flag-signal'] },
   cold: { idle: ['shiver'], hit: ['shiver'] },
-  ride: { idle: ['ride'], run: ['ride'] },
+  ride: { idle: ['ride'], run: ['ride'], attack: ['ride'], swing: ['ride'] },
   skate: { run: ['skate-push'] },
   kitchen: { swing: ['stir'], attack: ['stir'] },
   rake: { swing: ['rake'], attack: ['rake'] },
   // default-profile games whose rules stun players: being hit means a dizzy sway, not a flinch
   stun: { hit: ['dizzy'] },
+  // Assigned by PICKS after watching every game, not by name.
+  press: { attack: PRESS, swing: PRESS },
+  handle: { attack: ['stir'], swing: ['stir'] },
+  shake: { attack: ['drum'], swing: ['drum'] },
+  draw: { attack: ['conduct'], swing: ['conduct'] },
+  shove: { attack: SHOVE, swing: SHOVE },
+  pull: { attack: ['tug-pull'], swing: ['tug-pull'] },
+  blade: { idle: ['blade-idle'], attack: SLASH, swing: SLASH },
+  torch: { idle: ['pistol-aim'], attack: ['pistol-aim'], swing: ['pistol-aim'] },
+  skylight: { idle: ['pistol-aim-up'], attack: ['pistol-aim-up'], swing: ['pistol-aim-up'] },
+  dart: { attack: { clips: ['knife-ready'], mode: 'hold' }, swing: { clips: ['knife-release'], mode: 'once', rate: 2 } },
+  // Tools are held up in front between blows instead of standing with folded arms.
+  lumber: { idle: ['blade-idle'], swing: ['chop-wood'], attack: ['chop-wood'] },
+  bat: { idle: ['blade-idle'], swing: { clips: ['bat-swing'], rate: 1.6 }, attack: { clips: ['bat-swing'], rate: 1.6 } },
+  beam: { attack: ['spell-cast'], swing: ['spell-cast'] },
+  pump: { attack: ['chop'], swing: ['chop'] },
+  // Pressing means jumping: the first frames on the ground must already look like the jump.
+  leap: { attack: '@jump', swing: '@jump' },
+  // One hand up holding on to a rope, vine or parasol.
+  hang: { idle: ['pistol-aim-up'], run: ['pistol-aim-up'], jump: ['pistol-aim-up'], attack: ['pistol-aim-up'], swing: ['pistol-aim-up'], throw: THROW },
+  // Standing at a machine and working its levers; the thumb stick moves the machine, not the character.
+  crane: { run: ['stir'], attack: PRESS, swing: PRESS },
+  racket: { attack: { clips: ['bat-swing'], rate: 1.6 }, swing: { clips: ['bat-swing'], rate: 1.6 } },
+  hockey: { attack: { clips: ['golf-swing'], rate: 1.6 }, swing: { clips: ['golf-swing'], rate: 1.6 } },
+  skewer: { idle: ['blade-idle'], attack: { clips: ['sword-b'], rate: 1.2 }, swing: { clips: ['sword-b'], rate: 1.2 } },
+  duck: { swing: ['duck'], attack: ['duck'] },
 }
+// Games whose name says nothing (or something misleading) about what the characters do; checked by eye. Beats RULES.
+const PICKS = {
+  handle: [6, 37, 38, 39, 219, 256],
+  shake: [21, 116],
+  draw: [42, 43],
+  pull: [31, 250],
+  blade: [44],
+  torch: [122],
+  skylight: [40],
+  dart: [29],
+  bat: [123],
+  beam: [81],
+  pump: [11, 130, 271],
+  duck: [141, 151],
+  press: [190, 16, 23, 24, 30, 35, 36, 45, 49, 51, 53, 55, 56, 57, 88, 97, 108, 111, 117, 118, 133, 137, 143, 145, 147, 152, 155, 174, 178, 182, 187, 188, 193, 204, 205, 211, 214, 216, 218, 220, 221, 222, 223, 224, 233, 237, 244, 263, 273, 277, 281, 282, 283, 284, 286, 287, 288, 294],
+  shove: [105, 121, 128, 129, 198, 210, 278],
+  drive: [7, 66, 85, 144, 146, 149, 168, 172, 197, 209, 228, 238, 264, 290, 295],
+  skate: [76, 162],
+  throw: [93, 99, 107, 164, 231, 299],
+  swim: [139],
+  lumber: [103, 113, 239],
+  default: [199, 249, 95, 177],
+  kickball: [202],
+  ride: [150],
+  climb: [226],
+  hang: [160, 258],
+  leap: [257, 262, 266, 276, 285, 291],
+  crane: [275, 293],
+  racket: [195, 225],
+  hockey: [270],
+  skewer: [265],
+  push: [245],
+  shoot: [181],
+  dig: [185],
+}
+const PICKED = new Map(Object.entries(PICKS).flatMap(([p, ns]) => ns.map(n => [n, p])))
 // Ordered: first match wins. Tested against name, then category + mechanic.
 const RULES = [
   // [profile, name regex, optional mechanic regex (only strong, unambiguous words)]
@@ -88,7 +156,7 @@ const RULES = [
 const SRC = path.join(FRONT, 'src')
 const readAll = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? readAll(path.join(dir, e.name)) : /\.(ts|vue)$/.test(e.name) && !/\.test\.ts$/.test(e.name) ? [path.join(dir, e.name)] : [])
 const sdkFiles = [...readAll(path.join(SRC, 'sdk')), ...readAll(path.join(SRC, 'components'))]
-const spawners = new Set(sdkFiles.filter(f => /new PartyCharacter\(/.test(fs.readFileSync(f, 'utf8'))).map(f => path.basename(f).replace(/\.(ts|vue)$/, '')))
+const spawners = new Set(sdkFiles.filter(f => /new (?:three\.)?PartyCharacter\(/.test(fs.readFileSync(f, 'utf8'))).map(f => path.basename(f).replace(/\.(ts|vue)$/, '')))
 for (let changed = true; changed;) {
   changed = false
   for (const f of sdkFiles) {
@@ -109,16 +177,16 @@ for (const g of games) {
   const exists = dirs.includes(g.gameId)
   const files = exists ? readAll(dir) : []
   const code = files.map(f => fs.readFileSync(f, 'utf8')).join('\n')
-  const direct = /new PartyCharacter\(|setAnimation\(/.test(code)
+  const direct = /new (?:three\.)?PartyCharacter\(|setAnimation\(/.test(code)
   const via = [...spawners].filter(m => new RegExp(`from ['"][^'"]*/${m}['"]`).test(code))
   const humanoid = direct || via.length > 0
   const used = new Set()
   for (const m of code.matchAll(ANIM_RE)) for (const q of m[1].matchAll(/['"]([a-z-]+)['"]/g)) used.add(q[1])
   // If the game hands character control to an SDK round base, that base's own calls apply.
-  let profile = 'default', matched = ''
-  for (const [p, re] of RULES) { if (re.test(g.name)) { profile = p; matched = `名稱「${g.name.match(re)[0]}」`; break } }
-  if (profile === 'default') for (const [p, , mre] of RULES) { if (mre?.test(g.mechanic)) { profile = p; matched = `玩法「${g.mechanic.match(mre)[0]}」`; break } }
-  if (profile === 'default' && /暈眩|暈/.test(g.mechanic)) { profile = 'stun'; matched = '玩法「暈眩」' }
+  let profile = PICKED.get(g.number) ?? 'default', matched = PICKED.has(g.number) ? '實看指定' : ''
+  if (!matched) for (const [p, re] of RULES) { if (re.test(g.name)) { profile = p; matched = `名稱「${g.name.match(re)[0]}」`; break } }
+  if (!matched) for (const [p, , mre] of RULES) { if (mre?.test(g.mechanic)) { profile = p; matched = `玩法「${g.mechanic.match(mre)[0]}」`; break } }
+  if (!matched && /暈眩|暈/.test(g.mechanic)) { profile = 'stun'; matched = '玩法「暈眩」' }
   const status = !exists ? 'NOT_IMPLEMENTED' : humanoid ? 'INTEGRATED' : 'NOT_APPLICABLE'
   rows.push({ gameId: g.gameId, number: g.number, name: g.name, implementationStatus: g.implementationStatus, controllerType: g.controllerType, mechanic: g.mechanic, humanoid, via: direct ? 'PartyCharacter' : via.join('+'), usedActions: [...used].sort(), profile: humanoid ? profile : null, matched, status })
 }
@@ -127,7 +195,7 @@ for (const g of games) {
 const problems = []
 /** Clip ids of a profile value: a list, a single id/'@action'/'legacy', or { clips, mode }. */
 const clipsOf = v => Array.isArray(v) ? v : typeof v === 'object' ? [...v.clips, ...Object.values(v.byBody ?? {}).flat()] : [v]
-const showVal = (v, sep) => typeof v === 'object' && !Array.isArray(v) ? `${v.clips.join(sep)}${v.mode ? `（${v.mode}）` : ''}${v.byBody ? `（女：${(v.byBody.female ?? []).join(sep)}；男：${(v.byBody.male ?? []).join(sep)}）` : ''}` : Array.isArray(v) ? v.join(sep) : v
+const showVal = (v, sep) => typeof v === 'object' && !Array.isArray(v) ? `${v.clips.join(sep)}${v.mode ? `（${v.mode}）` : ''}${v.rate ? `（${v.rate}×）` : ''}${v.byBody ? `（女：${(v.byBody.female ?? []).join(sep)}；男：${(v.byBody.male ?? []).join(sep)}）` : ''}` : Array.isArray(v) ? v.join(sep) : v
 for (const [p, acts] of Object.entries(PROFILES)) for (const [a, v] of Object.entries(acts)) for (const c of clipsOf(v)) if (!c.startsWith('@') && c !== 'legacy' && !CLIP.has(c)) problems.push(`profile ${p}.${a}: unknown clip ${c}`)
 if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
 

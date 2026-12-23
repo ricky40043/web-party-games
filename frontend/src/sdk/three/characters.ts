@@ -88,6 +88,27 @@ function addCastShadow(obj: THREE.Object3D) {
   })
 }
 
+/** How a prop sits in the fist. The hand frame has +Z out of the thumb side and +Y away from the knuckles. */
+export interface HoldSpec {
+  /** The point of the prop, in its own space, that sits in the fist. */
+  grip?: THREE.Vector3
+  /** Turns the prop's own axes into the hand frame; see HOLD_UPRIGHT. */
+  turn?: THREE.Quaternion
+  /** The game points the prop itself; only its position follows the hand. */
+  aimed?: boolean
+  /** Radians the prop tips toward the knuckles. */
+  lean?: number
+  /** How far the hand closes (1 = fist). */
+  fist?: number
+  hand?: 'right' | 'left'
+  /** A two-handed tool: closes the other hand too. */
+  both?: boolean
+}
+const NO_TURN = new THREE.Quaternion()
+const _v = new THREE.Vector3()
+/** For props modelled standing up: shaft along +Y, working edge toward +Z. */
+export const HOLD_UPRIGHT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, Math.PI, 'ZXY'))
+
 /**
  * 共用 Low Poly 3D 動物角色（原創幾何骨架 + 9 種完整動畫）。
  * 面向 +X 方向為正前方（旋轉 root.rotation.y 可改變朝向）。
@@ -137,6 +158,7 @@ export class PartyCharacter {
       let seed = 0; for (const ch of this.player.id + this.player.character) seed = (seed * 31 + ch.charCodeAt(0)) | 0
       this.motion = new CharacterMotion(model.mixer, this.player.character, model.mixer.getRoot() as THREE.Object3D, seed)
       this.motion.setLoadout(this.loadout)
+      this.motion.setRole(this.role)
       // Keep the existing body pivot and heading; hide only the procedural meshes.
       for (const child of this.bodyPivot.children) child.visible = false
       this.bodyPivot.add(model.root)
@@ -469,9 +491,46 @@ export class PartyCharacter {
   }
   private loadout: Loadout | null = null
   /** What the character carries: replaces idle / run / attack motions with ones that fit (null = the game's own). */
+  /** Gives this character a motion profile of its own instead of the game's (e.g. 'drive' for the one player in a vehicle). */
+  setRole(profile: string | null) { this.role = profile; this.motion?.setRole(profile) }
+  private role: string | null = null
   setLoadout(loadout: Loadout | null) { this.loadout = loadout; this.motion?.setLoadout(loadout) }
   /** Closes the fingers round a held prop (0 open – 1 fist); null leaves the hands alone. */
   setFists(fists: { right: number; left: number } | null) { if (this.motion) this.motion.fists = fists }
+  /** Call after moving the character somewhere else (podium): its next motion starts at once instead of getting up first. */
+  cutMotion() { this.motion?.cutNext() }
+  private readonly held = new Map<'right' | 'left', { prop: THREE.Object3D; how: HoldSpec }>()
+  /**
+   * Puts a prop in the fist (right unless `how.hand` says left); it follows the hand through every motion until
+   * replaced (null = empty hands). The prop may live anywhere in the scene. Characters without a mocap skeleton
+   * keep the game's own placement.
+   */
+  hold(prop: THREE.Object3D | null, how: HoldSpec = {}) {
+    if (prop) { this.held.set(how.hand ?? 'right', { prop, how }); return }
+    if (this.held.size) this.setFists(null)
+    this.held.clear()
+  }
+  /** Puts away whatever is held (end of the round): hands empty and the props hidden. */
+  stow() { for (const { prop } of this.held.values()) prop.visible = false; this.hold(null) }
+  private placeHeld() {
+    const g = this.grips
+    if (!this.held.size || !g) return
+    const fists = { right: 0, left: 0 }
+    this.root.updateWorldMatrix(true, true)
+    for (const [hand, { prop, how }] of this.held) {
+      if (!prop.visible || !prop.parent) continue
+      fists[hand] = how.fist ?? 1
+      if (how.both) fists.right = fists.left = 1
+      prop.parent.updateWorldMatrix(true, false)
+      if (!how.aimed) {
+        prop.quaternion.copy(g[hand].orientation(new THREE.Quaternion(), how.lean)).multiply(how.turn ?? NO_TURN)
+          .premultiply(prop.parent.getWorldQuaternion(new THREE.Quaternion()).invert())
+      }
+      prop.parent.worldToLocal(g[hand].position(prop.position))
+      if (how.grip) prop.position.sub(_v.copy(how.grip).multiply(prop.scale).applyQuaternion(prop.quaternion))
+    }
+    this.setFists(fists.right || fists.left ? fists : null)
+  }
   /** Points a two-handed gun at a world position by turning the upper body (null = as the motion has it). */
   setAim(target: THREE.Vector3 | null) { if (this.motion) this.motion.aim = target }
   /** The hands of a humanoid model once it has loaded and is playing mocap, else null. */
@@ -558,6 +617,7 @@ export class PartyCharacter {
       this.bodyPivot.position.y = THREE.MathUtils.lerp(this.bodyPivot.position.y, 0, lerp)
       this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, 0, lerp)
       this.bodyPivot.rotation.z = THREE.MathUtils.lerp(this.bodyPivot.rotation.z, 0, lerp)
+      this.placeHeld()
       return
     }
     if (this.model) {

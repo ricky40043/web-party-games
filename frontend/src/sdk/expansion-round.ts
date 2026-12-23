@@ -198,7 +198,7 @@ export abstract class ExpansionRound implements MiniGame {
   private driveAutoMotion(dt:number,now:number){
     if(dt<=0.0001)return
     const id=this.ctx.gameId
-    const isPullGame=/tug|pull|pump|row|paddle|reel|rope|drill|saw|windup|climb|swing/i.test(id)
+    const isPullGame=/(^|-)(tug|pull|pump|row|paddle|reel|rope|drill|saw|windup|climb|swing)/i.test(id)
     for(const [pid,ch] of this.chars){
       const cur=ch.root.position
       const prev=this.prevPos.get(pid)
@@ -215,7 +215,7 @@ export abstract class ExpansionRound implements MiniGame {
       // currentAction, not currentAnim: semantic actions such as 'aim' or 'drive' fall back to legacy 'idle'
       if(ch.currentAction!=='idle'&&!this.autoDriven.has(pid))continue
       const inp=this.lastInput.get(pid)
-      const recent=inp!==undefined&&now-inp.at<0.32
+      const recent=inp!==undefined&&now-inp.at<0.45
       let next:'idle'|'run'|'jump'|'attack'|'swing'='idle'
       let spd=1
       if(lifted>0.42){

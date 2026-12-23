@@ -5,7 +5,7 @@ import type { PartyCharacter } from './characters'
 
 // Minimal stand-in for PartyCharacter: only what placeCharacters touches.
 function fakeChar() {
-  const c = { root: new THREE.Group(), facing: 0, anim: '', setFacing(r: number) { c.facing = r }, setAnimation(a: string) { c.anim = a }, setLabelVisible() {} }
+  const c = { root: new THREE.Group(), facing: 0, anim: '', setFacing(r: number) { c.facing = r }, setAnimation(a: string) { c.anim = a }, setLabelVisible() {}, stow() {}, cutMotion() {}, setRole() {} }
   return c
 }
 

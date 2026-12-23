@@ -5,7 +5,7 @@ import path from 'node:path'
 import { HUMANOID_BONES, bakeClip, buildHumanoidRig, detectBoneMap, missingRequired, sampleCanonicalPose, type HumanoidBone } from './core/humanoid'
 import { decodePack } from './core/clip-pack'
 import { CLIPS, clipMeta } from './catalog'
-import { DEFAULT_ACTIONS, EXTENDED_ACTIONS, allClipsOf, legacyOf, pickClip, profileFor, resolveAction, type MotionAction } from './actions'
+import { CLIP_LEAD, DEFAULT_ACTIONS, EXTENDED_ACTIONS, allClipsOf, legacyOf, pickClip, profileFor, resolveAction, type MotionAction } from './actions'
 import matrix from './catalog/game-animation-matrix.json'
 import { HumanoidAnimator } from './core/animator'
 
@@ -178,12 +178,17 @@ describe('semantic actions and game profiles', () => {
     const meta = clipMeta('wave-hello')!
     expect(meta.duration).toBeGreaterThan(1.5) // raise, several swings, lower
   })
+  it('skips only the still head of a clip, never the move itself', () => {
+    for (const [id, lead] of Object.entries(CLIP_LEAD)) { expect(clipMeta(id), id).toBeTruthy(); expect(lead).toBeLessThan(clipMeta(id)!.duration / 2) }
+  })
   it('every humanoid game has a profile and representative games get genre motion', () => {
     expect(matrix.games.length).toBeGreaterThan(200)
+    // Rounds built on the shared stages (no PartyCharacter in their own files) count too.
+    expect(profileFor('181-fountain-duel').id).toBe('shoot'); expect(profileFor('290-axis-track-race').id).toBe('drive')
     expect(resolveAction('attack', profileFor('101-dragon-raid')).clips[0]).toMatch(/^sword-/)
     expect(resolveAction('block', profileFor('101-dragon-raid')).clips).toContain('sword-block')
     expect(resolveAction('swing', profileFor('005-hammer-nails')).clips).toEqual(['hammer-nail', 'chop'])
-    expect(resolveAction('attack', profileFor('029-dart-throw')).clips).toEqual(['throw'])
+    expect(resolveAction('attack', profileFor('029-dart-throw')).clips).toEqual(['knife-ready'])
     expect(resolveAction('idle', profileFor('071-bumper-cars')).clips).toEqual(['drive'])
     expect(resolveAction('run', profileFor('001-mash-sprint')).gait).toBeTruthy()
     expect(resolveAction('swing', profileFor('015-rowing-race')).clips).toEqual(['row-stroke'])

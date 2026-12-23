@@ -75,4 +75,15 @@ describe('共用 3D 角色系統', () => {
       expect(() => ch.update(0.2)).not.toThrow()
     }
   })
+
+  it('頒獎台前收起手上的道具；沒有動捕骨架的角色沿用遊戲擺的位置', () => {
+    const ch = new PartyCharacter({ id: 'p', name: 'p', avatar: '', color: 'red', hex: '#f00', character: Object.keys(CHARACTERS)[0], emoji: '' }, 0)
+    const bat = new THREE.Group(), flag = new THREE.Group()
+    ch.root.add(bat, flag); bat.position.set(1, 2, 3)
+    ch.hold(bat); ch.hold(flag, { hand: 'left' })
+    ch.update(1 / 60)
+    expect(bat.position.toArray()).toEqual([1, 2, 3])
+    ch.stow()
+    expect(bat.visible).toBe(false); expect(flag.visible).toBe(false)
+  })
 })
