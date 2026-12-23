@@ -1,3 +1,4 @@
+import { Oni } from './oni'
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
@@ -32,6 +33,7 @@ export class SumoScene {
   private assets: three.AssetManager
   private groupCamera: three.GroupCameraController
   private boss = new THREE.Group()
+  private oni?: Oni
   private thunderRing = new THREE.Group()
   private leftArm = new THREE.Group()
   private rightArm = new THREE.Group()
@@ -217,6 +219,13 @@ export class SumoScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
+        this.assets.loadGltf('boss.oni.regalia.01').then(({ scene }) => {
+          if (this.disposed) return
+          this.oni = new Oni(scene)
+          this.boss.children.forEach(child => { child.visible = false })
+          this.boss.add(scene)
+          this.engine.canvas.dataset.bossRig = 'oni'
+        }),
         this.assets.loadPbrMaterial('material.planks.01', { repeat: [16, 12], roughness: 0.74, color: 0x9c6b42 }).then((m) => {
           if (!this.disposed) outerFloor.material = m
         }),
@@ -269,13 +278,20 @@ export class SumoScene {
     const bz = wz(b.y)
     this.boss.position.set(bx, 0.28, bz)
     this.boss.rotation.y = Math.atan2(b.dirX, b.dirY)
-    this.boss.rotation.z = b.state === 'out' ? Math.min(1.1, b.t * 2) : b.state === 'windup' ? Math.sin(now * 35) * 0.1 : 0
-    this.boss.scale.set(1.12, (b.state === 'recover' ? 0.86 : 1 + Math.sin(now * 3.5) * 0.025) * 1.12, 1.12)
+    if (this.oni) {
+      this.boss.rotation.z = 0
+      this.boss.scale.setScalar(1.12)
+      this.oni.update(b.state, b.t, b.dur, now)
+      this.engine.canvas.dataset.bossAnimation = b.state
+    } else {
+      this.boss.rotation.z = b.state === 'out' ? Math.min(1.1, b.t * 2) : b.state === 'windup' ? Math.sin(now * 35) * 0.1 : 0
+      this.boss.scale.set(1.12, (b.state === 'recover' ? 0.86 : 1 + Math.sin(now * 3.5) * 0.025) * 1.12, 1.12)
 
-    this.thunderRing.rotation.z = now * (b.state === 'windup' ? 3.5 : 0.9)
-    const armThrust = b.state === 'charge' ? 0.45 : b.state === 'windup' ? -0.3 : Math.sin(now * 3.2) * 0.12
-    this.leftArm.position.z = armThrust
-    this.rightArm.position.z = armThrust
+      this.thunderRing.rotation.z = now * (b.state === 'windup' ? 3.5 : 0.9)
+      const armThrust = b.state === 'charge' ? 0.45 : b.state === 'windup' ? -0.3 : Math.sin(now * 3.2) * 0.12
+      this.leftArm.position.z = armThrust
+      this.rightArm.position.z = armThrust
+    }
 
     this.windupArrow.visible = b.state === 'windup'
     if (b.state === 'windup') {
@@ -314,6 +330,7 @@ export class SumoScene {
 
   dispose() {
     this.disposed = true
+    this.oni?.root.removeFromParent()
     this.assets.dispose()
     this.engine.dispose()
   }
