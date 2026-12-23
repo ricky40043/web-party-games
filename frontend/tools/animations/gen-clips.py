@@ -238,20 +238,21 @@ m2m("run-ninja","忍者跑（動漫）","locomotion","core","run-anime","Run_Ani
 m2m("run-stealth","潛行快跑","locomotion","core","run-stealth","Run_Stealth",loop=True,locomotion=True)
 # Ninja run: arms and trunk of the Rocket capture (hands trailing behind) over the long, high-kneed stride of Run_Anime.
 add("run-ninja-back","忍者跑（雙手向後）","locomotion","core","100style","Rocket/Rocket_FR.bvh",loop=True,locomotion=True,cycle=[0.5,0.9],lowerFrom="run-ninja",lowerFit=0.35,notes="上半身為 100STYLE Rocket 動捕，骨盆與腿為 Mesh2Motion Run_Anime（CC0）")
-m2m("knife-throw","擲飛刀","combat","shooting","knife-throw","Knife_Throw")
+m2m("knife-throw","擲飛刀","combat","shooting","knife-throw","Knife_Throw",trim=[0.13,1.0])
 m2m("slash-combo","單手刀連斬","combat","combat","one-hand-slash-combo","One_Hand_Slash_Combo")
 m2m("jump-slash","跳劈","combat","combat","jump-attack","Attack_Jump")
-m2m("slash-heavy","雙手橫斬","combat","combat","two-handed-horizontal-swing","Two_Handed_Horizontal_Swing")
-m2m("slash-overhead","雙手下劈","combat","combat","two-handed-overhead-slam","Two_Handed_Overhead_Slam")
+m2m("slash-heavy","雙手橫斬","combat","combat","two-handed-horizontal-swing","Two_Handed_Horizontal_Swing",trim=[0.2,1.35])
+m2m("slash-overhead","雙手下劈","combat","combat","two-handed-overhead-slam","Two_Handed_Overhead_Slam",trim=[0.25,1.5])
 m2m("blade-idle","持刀待機","combat","combat","one-hand-weapon-idle","One Hand Weapon Idle",loop=True)
 m2m("rifle-idle","持步槍待機","shooting","shooting","rifle-idle","Rifle_Idle",loop=True)
 m2m("rifle-fire","步槍掃射","shooting","shooting","rifle-fire","Rifle_Fire")
 m2m("rifle-run","持步槍跑","shooting","shooting","rifle-run","Rifle_Run",loop=True,locomotion=True)
+m2m("rifle-run-fire","邊跑邊掃射","shooting","shooting","rifle-fire","Rifle_Fire",loop=True,locomotion=True,lowerFrom="rifle-run",lowerFit=0,notes="上半身為 Rifle_Fire，骨盆與腿為 Rifle_Run")
 m2m("rifle-walk","持步槍走","shooting","shooting","rifle-walk","Rifle_Walk",loop=True,locomotion=True)
 m2m("rifle-reload","步槍換彈","shooting","shooting","rifle-reload","Rifle_Reload")
 ids=[c["id"] for c in clips]; assert len(ids)==len(set(ids)), "duplicate id"
 def span(c): w=c.get("window") or (c.get("trim") if isinstance(c.get("trim"),list) else None); return w or [0,1e9]
-real=[c for c in clips if c["category"]!="candidate"]
+real=[c for c in clips if c["category"]!="candidate" and "lowerFit" not in c]  # lowerFit clips reuse a take over other legs on purpose
 for i,a in enumerate(real):
   for b in real[i+1:]:
     if (a["source"],a["take"])==(b["source"],b["take"]):

@@ -57,6 +57,8 @@ export abstract class ExpansionRound implements MiniGame {
   protected abstract play(input:PlayerInput):void
   protected abstract simulate(dt:number,now:number):void
   protected abstract renderGame(dt:number,now:number):void
+  /** Runs once the characters have taken this frame's pose: place anything they hold here. */
+  protected afterCharacters(_dt:number,_now:number){}
   protected abstract scores():Record<string,number>
   protected details():Record<string,string> {return Object.fromEntries(Object.entries(this.scores()).map(([id,s])=>[id,s.toFixed(0)+' 分']))}
   protected teams():Record<string,string>|undefined {return undefined}
@@ -148,7 +150,7 @@ export abstract class ExpansionRound implements MiniGame {
       if(!this.paused){
         this.engine.camera.position.copy(this.camPos).sub(this.camLook).multiplyScalar(1+.1*Math.max(0,1-(t-first)/2200)).add(this.camLook)
         this.engine.camera.lookAt(this.camLook)
-        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.updateVisuals(dt,(t-first)/1000);this.engine.render();this.paint()
+        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,0);this.updateVisuals(dt,(t-first)/1000);this.engine.render();this.paint()
       }
       this.ctx.requestFrame(frame)
     }
@@ -263,7 +265,7 @@ export abstract class ExpansionRound implements MiniGame {
       }
       if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
     }
-    this.chars.forEach(c=>c.update(dt));this.particles.update(dt);if(this.endedAt===null)this.updateVisuals(dt,now);this.engine.render();this.paint()
+    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null)this.updateVisuals(dt,now);this.engine.render();this.paint()
   }
   private ranks(){
     const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()

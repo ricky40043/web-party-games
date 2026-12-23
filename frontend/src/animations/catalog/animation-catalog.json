@@ -7163,10 +7163,10 @@
    "category": "combat",
    "pack": "shooting",
    "loop": false,
-   "duration": 1.167,
+   "duration": 0.867,
    "fps": 30,
-   "frames": 36,
-   "speed": 0,
+   "frames": 27,
+   "speed": 0.0449,
    "locomotion": false,
    "events": {},
    "source": {
@@ -7180,11 +7180,12 @@
     "mocap": false,
     "sha256": "09ca347c272895d4df4738c914e1963910e8d7abcf17afe533b78c700c554aec"
    },
-   "convertedSha256": "9af05f871adc2265a4e2bd76a0730d79fa6ed9a7e1f0cb98a7cdc5e1c666fe96",
+   "convertedSha256": "b3f438797f250b9b3dabf08e7d36ae5e249053539566c138907948e79cba24e0",
    "modifications": [
     "retargeted to canonical humanoid",
     "resampled 30 fps",
-    "root motion removed (in-place)"
+    "root motion removed (in-place)",
+    "trimmed 0.13–1 s"
    ],
    "notes": ""
   },
@@ -7256,10 +7257,10 @@
    "category": "combat",
    "pack": "combat",
    "loop": false,
-   "duration": 1.633,
+   "duration": 1.167,
    "fps": 30,
-   "frames": 50,
-   "speed": 0,
+   "frames": 36,
+   "speed": 0.0409,
    "locomotion": false,
    "events": {},
    "source": {
@@ -7273,11 +7274,12 @@
     "mocap": false,
     "sha256": "72ed27363f552880da3db3ca4bd1187e7916cdd59eb8fbef9c12280bcd4acf1e"
    },
-   "convertedSha256": "0806d431d28fe52ea98c01143be722efbb7ee93ce30c66cb2eef4b979f556636",
+   "convertedSha256": "2ad1c62adb8eaa2d272cad17b989a724d9bdcaf31ac862f45c49b48cd4070417",
    "modifications": [
     "retargeted to canonical humanoid",
     "resampled 30 fps",
-    "root motion removed (in-place)"
+    "root motion removed (in-place)",
+    "trimmed 0.2–1.35 s"
    ],
    "notes": ""
   },
@@ -7287,10 +7289,10 @@
    "category": "combat",
    "pack": "combat",
    "loop": false,
-   "duration": 1.8,
+   "duration": 1.233,
    "fps": 30,
-   "frames": 55,
-   "speed": 0,
+   "frames": 38,
+   "speed": 0.0671,
    "locomotion": false,
    "events": {},
    "source": {
@@ -7304,11 +7306,12 @@
     "mocap": false,
     "sha256": "28a3d385cb5f6effcd007cab59b61325223679813fba0d8533d5546b1d2ec1a8"
    },
-   "convertedSha256": "f9d84bd9e9e61f3f33f8247daa923e061b4edb1ed055305e5d328e8559a2cefd",
+   "convertedSha256": "a933c34c24d8da492bbbe733f77eb49e9cac54c6c823de4fccc0234884cb7733",
    "modifications": [
     "retargeted to canonical humanoid",
     "resampled 30 fps",
-    "root motion removed (in-place)"
+    "root motion removed (in-place)",
+    "trimmed 0.25–1.5 s"
    ],
    "notes": ""
   },
@@ -7438,6 +7441,38 @@
     "loop seam blended"
    ],
    "notes": ""
+  },
+  {
+   "id": "rifle-run-fire",
+   "name": "邊跑邊掃射",
+   "category": "shooting",
+   "pack": "shooting",
+   "loop": true,
+   "duration": 0.8,
+   "fps": 30,
+   "frames": 25,
+   "speed": 3.2227,
+   "locomotion": true,
+   "events": {},
+   "source": {
+    "id": "mesh2motion",
+    "file": "mesh2motion/rifle-fire.glb",
+    "take": "Rifle_Fire",
+    "url": "https://github.com/Mesh2Motion/mesh2motion-app",
+    "author": "Mesh2Motion (Scott Petrovic and contributors)",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "mocap": false,
+    "sha256": "eb94aed2543bf06f74482b697e69cb0badbf57d98fdb13ef82af859dfd7d2d30"
+   },
+   "convertedSha256": "c47c1ab93c8757ebc79e67d2114e6cdb6c8c5afe1b6efef44fd6ccfa24637cd7",
+   "modifications": [
+    "retargeted to canonical humanoid",
+    "resampled 30 fps",
+    "root motion removed (in-place)",
+    "loop seam blended"
+   ],
+   "notes": "上半身為 Rifle_Fire，骨盆與腿為 Rifle_Run"
   },
   {
    "id": "rifle-walk",

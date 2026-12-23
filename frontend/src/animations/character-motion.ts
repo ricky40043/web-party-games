@@ -4,6 +4,8 @@ import { bodyTypeOf, type BodyType } from './body-type'
 import { LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profileFor, resolveAction, shuffleClipOf, type ActionSpec, type MotionAction, type MotionProfile } from './actions'
 import { clipMeta } from './catalog'
 import { motionQuality } from './quality'
+import { HandGrip } from './core/grip'
+import { characterActions, type Loadout } from './loadout'
 
 /**
  * Drives one GLB character with retargeted mocap from semantic actions. Returns false from
@@ -25,11 +27,22 @@ export class CharacterMotion {
   private time = 0
   private footBias = 0
   readonly body: BodyType
+  /** Both hands, able to close round a prop; null when the skeleton is not humanoid. */
+  readonly grips: { right: HandGrip; left: HandGrip } | null = null
+  /** How far the fingers are closed (0 open – 1 fist) while something is held. */
+  fists: { right: number; left: number } | null = null
+  private closed = false
+  private loadout: Loadout | null = null
   private readonly onFinished = (e: { action: THREE.AnimationAction }) => { if (e.action === this.animator.currentAction) this.finishedAt = this.time }
 
-  constructor(mixer: THREE.AnimationMixer, modelKey: string, readonly sceneRoot: THREE.Object3D, readonly seed: number) {
+  constructor(mixer: THREE.AnimationMixer, private readonly modelKey: string, readonly sceneRoot: THREE.Object3D, readonly seed: number) {
     this.animator = new HumanoidAnimator(mixer, modelKey, sceneRoot)
     this.body = bodyTypeOf(modelKey)
+    const rig = this.animator.entry.rig
+    if (rig) { // the cached rig points at the first character using this model; the grips need this one's bones
+      const map = Object.fromEntries(Object.entries(rig.map).map(([b, n]) => [b, sceneRoot.getObjectByName(n!.name)]))
+      if (map.rightHand && map.leftHand && map.rightLowerArm && map.leftLowerArm) this.grips = { right: new HandGrip({ ...rig, map }, 'right'), left: new HandGrip({ ...rig, map }, 'left') }
+    }
     mixer.addEventListener('finished', this.onFinished as any)
   }
   get usable() { return this.animator.usable }
@@ -37,11 +50,17 @@ export class CharacterMotion {
   get active() { return this.started }
   get state() { return { action: this.action, clip: this.animator.currentId, profile: this.profile?.id ?? null } }
 
+  /** What the character carries; swaps the game's idle / run / attack for ones that fit it. */
+  setLoadout(loadout: Loadout | null) { if (loadout !== this.loadout) { this.loadout = loadout; this.base = null } }
+  private base: MotionProfile | null = null
+
   private ensureProfile() {
     const game = activeMotionGame()
-    const p = profileFor(game)
-    if (p !== this.profile) {
-      this.profile = p
+    const b = profileFor(game)
+    if (b !== this.base) {
+      this.base = b
+      const own = characterActions(this.modelKey, game, this.loadout)
+      const p = this.profile = own ? { id: b.id, actions: { ...b.actions, ...own } } : b
       // Lazy: only this game's clips (plus core locomotion) are fetched.
       const ids = new Set<string>()
       for (const a of ['idle', 'run', 'jump', 'hit', 'fall', 'victory', 'lose', 'wave', 'emote'] as MotionAction[]) for (const c of allClipsOf(resolveAction(a, p))) ids.add(c)
@@ -89,9 +108,17 @@ export class CharacterMotion {
     else this.animator.currentAction?.setEffectiveTimeScale(THREE.MathUtils.clamp(animSpeed, 0.6, 1.8) * rate)
     this.animator.mixer.update(Math.max(0, Math.min(0.1, dt)))
     this.animator.skirt?.apply()
+    this.closeHands()
     if (motionQuality.get() === 'enhanced') this.groundFeet(dt)
     else if (this.footBias) { this.sceneRoot.position.y -= this.footBias; this.footBias = 0 }
     return true
+  }
+
+  private closeHands() {
+    const f = this.fists ?? (this.clip === 'run-ninja-back' ? { right: 1, left: 1 } : null)
+    if (!this.grips || (!f && !this.closed)) return
+    this.closed = !!f
+    this.grips.right.close(f?.right ?? 0); this.grips.left.close(f?.left ?? 0)
   }
 
   private enter(action: MotionAction) {

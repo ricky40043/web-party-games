@@ -33,15 +33,15 @@ class DragonRaid implements MiniGame {
     const result=this.logic.attack(input.playerId,this.now)
     if(result.kind==='hit'){
       this.hitFlash=this.now
+      const ty=result.part==='wing'?2.8:result.part==='head'?3.1:1.8
       if(result.ranged){
-        const ty=result.part==='wing'?2.8:result.part==='head'?3.1:1.8
         this.scene?.spawnArrow(h.x,h.z,result.targetX*0.55,ty,result.targetZ*0.55,result.glow,input.playerId)
         this.ctx.audio.whoosh()
-      }
+      }else this.scene?.strike(input.playerId,{x:result.targetX*0.55,y:ty,z:result.targetZ*0.55})
       this.ctx.audio.hit()
       if(result.killed)this.ctx.audio.success()
     }
-    else if(result.kind==='miss')this.ctx.audio.beep(180,0.08,'triangle',0.1)
+    else if(result.kind==='miss'){this.scene?.strike(input.playerId);this.ctx.audio.beep(180,0.08,'triangle',0.1)}
   }
   update(dt:number,now:number){
     this.now=now

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { HeldWeapon, WeaponFx } from '@/sdk/three/weapons'
+import { THROW_RELEASE } from '@/animations/loadout'
+import { HeldWeapon, WeaponFx, isNinja } from '@/sdk/three/weapons'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
 import { StaticPropLibrary } from '@/sdk/three/static-props'
@@ -80,6 +81,8 @@ export class DragonScene {
   private weapons = new Map<string, HeldWeapon>()
   private shotAt = new Map<string, number>()
   private weaponFx!: WeaponFx
+  private slashAt = new Map<string, number>()
+  private throws: { at: number; ch: three.PartyCharacter; to: THREE.Vector3 }[] = []
   private lastNow = 0
   private markers = WEAK_POINTS.map((q) => ({ q, m: ring(RANGE, 0x88aeb4, q.x, q.z) }))
   private danger: THREE.Mesh[] = []
@@ -378,9 +381,30 @@ export class DragonScene {
       s.add(ch.root)
       this.heroes.set(p.id, ch)
       this.weaponFx ??= new WeaponFx(s)
-      this.weapons.set(p.id, new HeldWeapon(s, ch))
+      this.weapons.set(p.id, new HeldWeapon(s, ch, undefined, isNinja(p.character) ? ['katana'] : []))
+      if (isNinja(p.character)) this.weaponFx.trail(this.weapons.get(p.id)!)
     })
   }
+
+  /** Close-range or missed swing: a ninja slashes, everyone else sprays the rifle at the dragon. Visual only. */
+  strike(heroId: string, target?: { x: number; y: number; z: number }) {
+    const ch = this.heroes.get(heroId), w = this.weapons.get(heroId)
+    if (this.disposed || !ch || !w) return
+    if (w.kind !== 'rifle') {
+      this.shotAt.delete(heroId); this.slashAt.set(heroId, this.lastNow)
+      this.engine.canvas.dataset.weaponSlashes = String(Number(this.engine.canvas.dataset.weaponSlashes ?? 0) + 1)
+      if (ch.currentAction === 'sword') ch.restartAction()
+      return
+    }
+    this.shotAt.set(heroId, this.lastNow)
+    const from = w.tip(new THREE.Vector3())
+    if (target) this.aimAt.set(heroId, new THREE.Vector3(target.x, target.y, target.z)); else this.aimAt.delete(heroId)
+    const h = this.facing.get(heroId) ?? { x: 0, z: -1 }
+    this.weaponFx.burst(o => w.tip(o), target ? new THREE.Vector3(target.x, target.y, target.z) : new THREE.Vector3(from.x + h.x * 7, 1.2, from.z + h.z * 7), 6, 0.05)
+  }
+  /** Where a rifle that just hit something is pointing, so the body turns to its target while firing. */
+  private aimAt = new Map<string, THREE.Vector3>()
+  private facing = new Map<string, { x: number; z: number }>()
 
   /** 圈內遠距或攻擊翅膀時，從英雄位置射出金色發光箭矢飛向巨龍弱點 */
   spawnArrow(fromX: number, fromZ: number, toX: number, toY: number, toZ: number, glow: boolean, heroId?: string) {
@@ -391,12 +415,11 @@ export class DragonScene {
       this.shotAt.set(heroId!, this.lastNow)
       const shots = Number(this.engine.canvas.dataset.weaponShots ?? 0) + 1
       this.engine.canvas.dataset.weaponShots = String(shots)
-      this.engine.canvas.dataset.weaponLast = w.kind
-      const from = ch.handWorld(new THREE.Vector3())
-      from.y = Math.max(from.y, 0.9)
+      this.engine.canvas.dataset.weaponLast = isNinja(ch.player.character) ? 'kunai' : 'rifle'
       const to = new THREE.Vector3(toX, toY, toZ)
-      if (w.kind === 'kunai') this.weaponFx.kunai(from, to, 0.3)
-      else this.weaponFx.burst(from, to, 6, 0.05, glow ? 0.25 : 0.15)
+      this.slashAt.delete(heroId!)
+      if (w.kind !== 'rifle') { this.throws.push({ at: this.lastNow + THROW_RELEASE, ch, to }); if (ch.currentAction === 'throw') ch.restartAction() }
+      else { this.weaponFx.burst(o => w.tip(o), to, 6, 0.05, glow ? 0.25 : 0.15); this.aimAt.set(heroId!, to) }
       return
     }
     const group = new THREE.Group()
@@ -418,7 +441,6 @@ export class DragonScene {
 
   update(dt: number, now: number, logic: DragonLogic, over: boolean, hitFlash: number) {
     this.lastNow = now
-    this.weaponFx?.update(dt)
     const f = over ? null : logic.warningAt(now)
     const b = over ? null : logic.breathingAt(now)
     const lit = logic.glowAt(now)
@@ -468,13 +490,28 @@ export class DragonScene {
       ch.root.position.set(h.x, 0, h.z)
       ch.setFacing(Math.atan2(h.fx, h.fz))
       // Shield raised (defend button) shows a guard; the logic's shield window is unchanged.
-      const shooting = !fall && now - (this.shotAt.get(id) ?? -9) < 0.6
-      const weapon = this.weapons.get(id)
-      ch.setAnimation(fall ? 'victory' : logic.isStunned(id, now) ? 'hit' : now - h.shieldAt < 0.6 ? 'block' : shooting ? (weapon?.kind === 'kunai' ? 'throw' : 'shoot') : now - h.lastAt < 0.34 ? 'attack' : Math.hypot(h.dx, h.dz) > 0.12 ? 'run' : 'idle')
+      this.facing.set(id, { x: h.fx, z: h.fz })
+      const weapon = this.weapons.get(id)!
+      const rifle = weapon.kind === 'rifle', moving = Math.hypot(h.dx, h.dz) > 0.12
+      const shooting = !fall && now - (this.shotAt.get(id) ?? -9) < (rifle ? 0.6 : 0.5)
+      const slashing = !fall && now - (this.slashAt.get(id) ?? -9) < (moving ? 0.5 : 0.75)
+      const down = logic.isStunned(id, now)
+      const aim = shooting && this.aimAt.get(id)
+      if (aim) ch.setFacing(Math.atan2(aim.x - h.x, aim.z - h.z))
+      if (!rifle) weapon.draw(slashing ? 'katana' : 'kunai')
+      ch.setAnimation(fall ? 'victory' : down ? 'hit' : now - h.shieldAt < 0.6 ? 'block' : shooting ? (!rifle ? 'throw' : moving ? 'runshoot' : 'shoot') : slashing ? 'sword' : moving ? 'run' : 'idle')
       ch.update(dt)
-      weapon?.update(shooting)
+      // The kunai is gone from the hand between leaving it and the end of the throw.
+      weapon.update(!fall && (rifle || !shooting || now - this.shotAt.get(id)! < THROW_RELEASE))
       camTargets.push({ id, x: h.x, y: 0, z: h.z, height: 1.9, radius: 1.0, active: true })
     }
+    this.weaponFx?.update(dt) // after the weapons moved: muzzle flashes and blade trails sit on them
+    this.throws = this.throws.filter(q => {
+      if (now < q.at) return true
+      const g = q.ch.grips, from = new THREE.Vector3()
+      this.weaponFx.kunai(g ? g.right.position(from) : q.ch.handWorld(from), q.to, 0.3)
+      return false
+    })
     for (let i = this.arrows.length - 1; i >= 0; i--) {
       const a = this.arrows[i]
       a.age += dt

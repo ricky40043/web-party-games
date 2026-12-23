@@ -2623,7 +2623,11 @@
    "pack": "shooting",
    "source": "mesh2motion",
    "take": "Knife_Throw",
-   "file": "knife-throw.glb"
+   "file": "knife-throw.glb",
+   "trim": [
+    0.13,
+    1.0
+   ]
   },
   {
    "id": "slash-combo",
@@ -2650,7 +2654,11 @@
    "pack": "combat",
    "source": "mesh2motion",
    "take": "Two_Handed_Horizontal_Swing",
-   "file": "two-handed-horizontal-swing.glb"
+   "file": "two-handed-horizontal-swing.glb",
+   "trim": [
+    0.2,
+    1.35
+   ]
   },
   {
    "id": "slash-overhead",
@@ -2659,7 +2667,11 @@
    "pack": "combat",
    "source": "mesh2motion",
    "take": "Two_Handed_Overhead_Slam",
-   "file": "two-handed-overhead-slam.glb"
+   "file": "two-handed-overhead-slam.glb",
+   "trim": [
+    0.25,
+    1.5
+   ]
   },
   {
    "id": "blade-idle",
@@ -2700,6 +2712,20 @@
    "file": "rifle-run.glb",
    "loop": true,
    "locomotion": true
+  },
+  {
+   "id": "rifle-run-fire",
+   "name": "邊跑邊掃射",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Rifle_Fire",
+   "file": "rifle-fire.glb",
+   "loop": true,
+   "locomotion": true,
+   "lowerFrom": "rifle-run",
+   "lowerFit": 0,
+   "notes": "上半身為 Rifle_Fire，骨盆與腿為 Rifle_Run"
   },
   {
    "id": "rifle-walk",
