@@ -75,9 +75,11 @@ function disposeObject3DResources(roots: Iterable<THREE.Object3D>) {
   const geometries = new Set<THREE.BufferGeometry>()
   const materials = new Set<THREE.Material>()
   const textures = new Set<THREE.Texture>()
+  const skeletons = new Set<THREE.Skeleton>()
   for (const root of roots) {
     root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return
+      if (obj instanceof THREE.SkinnedMesh) skeletons.add(obj.skeleton)
       if (obj.geometry) geometries.add(obj.geometry)
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
       for (const m of mats) if (m) materials.add(m)
@@ -91,6 +93,7 @@ function disposeObject3DResources(roots: Iterable<THREE.Object3D>) {
   }
   textures.forEach((t) => t.dispose())
   geometries.forEach((g) => g.dispose())
+  skeletons.forEach(s => s.dispose())
 }
 
 /**
@@ -148,13 +151,18 @@ export class AssetManager {
               return res.arrayBuffer()
             }),
           ),
-        ).then((chunks) => {
+        ).then(async (chunks) => {
           const total = chunks.reduce((s, b) => s + b.byteLength, 0)
           const merged = new Uint8Array(total)
           let offset = 0
           for (const c of chunks) {
             merged.set(new Uint8Array(c), offset)
             offset += c.byteLength
+          }
+          if (variant.expectedSha256 && globalThis.crypto?.subtle) {
+            const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', merged.buffer))
+            const hex = Array.from(hash, b => b.toString(16).padStart(2, '0')).join('')
+            if (hex !== variant.expectedSha256) throw new Error('Asset SHA256 mismatch: ' + id)
           }
           return this.gltfLoader.parseAsync(merged.buffer, '')
         })

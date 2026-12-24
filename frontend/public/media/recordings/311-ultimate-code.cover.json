@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "311-ultimate-code",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:22:58.972Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 63787,
+  "sha256": "9292bfeb2e02a17fad7d68c828d28fae60e2dd458c2d5b7da7c4cc742aa6768b"
+}

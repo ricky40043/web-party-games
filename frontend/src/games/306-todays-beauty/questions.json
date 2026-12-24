@@ -1,0 +1,682 @@
+[
+  {
+    "id": 1001,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "拍一張「剛中樂透」的表情"
+  },
+  {
+    "id": 1002,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "拍出你這輩子最兇的臉"
+  },
+  {
+    "id": 1003,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "假裝你聞到了世界上最臭的味道"
+  },
+  {
+    "id": 1004,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "裝出「已經一個禮拜沒睡」的死魚眼"
+  },
+  {
+    "id": 1005,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "拍一張假哭到梨花帶淚的臉"
+  },
+  {
+    "id": 1013,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "打開冰箱發現點心被吃光的表情"
+  },
+  {
+    "id": 1007,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "露出「我全都知道了」的邪魅微笑"
+  },
+  {
+    "id": 1011,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "吃到超酸檸檬的表情"
+  },
+  {
+    "id": 1012,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "偶像本人突然站在你面前的表情"
+  },
+  {
+    "id": 1010,
+    "mode": "solo",
+    "category": "expression",
+    "difficulty": 1,
+    "text": "拍出你看到帳單那一秒的表情"
+  },
+  {
+    "id": 1103,
+    "mode": "solo",
+    "category": "imitate",
+    "difficulty": 1,
+    "text": "模仿一座希臘雕像，要有肌肉線條"
+  },
+  {
+    "id": 1110,
+    "mode": "solo",
+    "category": "imitate",
+    "difficulty": 1,
+    "text": "模仿一隻被叫到名字、歪頭的狗狗"
+  },
+  {
+    "id": 1111,
+    "mode": "solo",
+    "category": "imitate",
+    "difficulty": 1,
+    "text": "模仿拿著香蕉講電話的阿嬤"
+  },
+  {
+    "id": 1106,
+    "mode": "solo",
+    "category": "imitate",
+    "difficulty": 1,
+    "text": "模仿超浮誇 YouTuber 的震驚封面臉"
+  },
+  {
+    "id": 1108,
+    "mode": "solo",
+    "category": "imitate",
+    "difficulty": 2,
+    "text": "模仿手機只剩 1% 電的人"
+  },
+  {
+    "id": 1201,
+    "mode": "solo",
+    "category": "pose",
+    "difficulty": 1,
+    "text": "45 度角網美自拍，要有下巴線條"
+  },
+  {
+    "id": 1209,
+    "mode": "solo",
+    "category": "pose",
+    "difficulty": 1,
+    "text": "比出愛心，但臉要超級臭"
+  },
+  {
+    "id": 1203,
+    "mode": "solo",
+    "category": "pose",
+    "difficulty": 1,
+    "text": "單手托腮的憂鬱文青風自拍"
+  },
+  {
+    "id": 1204,
+    "mode": "solo",
+    "category": "pose",
+    "difficulty": 1,
+    "text": "拍一張擠出雙下巴的仰角自拍"
+  },
+  {
+    "id": 1205,
+    "mode": "solo",
+    "category": "pose",
+    "difficulty": 1,
+    "text": "用手指框住自己的臉當相框"
+  },
+  {
+    "id": 1210,
+    "mode": "solo",
+    "category": "pose",
+    "difficulty": 1,
+    "text": "假裝在拍偶像劇，來一個深情回眸"
+  },
+  {
+    "id": 1207,
+    "mode": "solo",
+    "category": "pose",
+    "difficulty": 2,
+    "text": "拍一張假裝被偷拍的明星街拍照"
+  },
+  {
+    "id": 1301,
+    "mode": "solo",
+    "category": "color",
+    "difficulty": 1,
+    "text": "把一個「紅色」的東西貼在臉上自拍"
+  },
+  {
+    "id": 1302,
+    "mode": "solo",
+    "category": "color",
+    "difficulty": 1,
+    "text": "找到一個「藍色」的東西頂在頭上"
+  },
+  {
+    "id": 1303,
+    "mode": "solo",
+    "category": "color",
+    "difficulty": 1,
+    "text": "找到一個「黃色」的東西遮住半張臉"
+  },
+  {
+    "id": 1304,
+    "mode": "solo",
+    "category": "color",
+    "difficulty": 1,
+    "text": "找到一個「綠色」的東西當項鍊掛著"
+  },
+  {
+    "id": 1305,
+    "mode": "solo",
+    "category": "color",
+    "difficulty": 2,
+    "text": "跟身邊顏色最鮮豔的東西深情對望"
+  },
+  {
+    "id": 1401,
+    "mode": "solo",
+    "category": "object",
+    "difficulty": 1,
+    "text": "找一個圓形的東西戴在頭上"
+  },
+  {
+    "id": 1402,
+    "mode": "solo",
+    "category": "object",
+    "difficulty": 1,
+    "text": "找一支筆當麥克風，擺出唱歌的樣子"
+  },
+  {
+    "id": 1403,
+    "mode": "solo",
+    "category": "object",
+    "difficulty": 1,
+    "text": "隨便拿個東西當紅酒杯搖晃耍帥"
+  },
+  {
+    "id": 1405,
+    "mode": "solo",
+    "category": "object",
+    "difficulty": 1,
+    "text": "隨便拿一樣東西當武器，擺出殺氣臉"
+  },
+  {
+    "id": 1409,
+    "mode": "solo",
+    "category": "object",
+    "difficulty": 1,
+    "text": "拿一個包包，假裝是剛買的名牌包在炫耀"
+  },
+  {
+    "id": 1601,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "考卷發下來，看到「38 分」那一秒的表情"
+  },
+  {
+    "id": 1602,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "成績單全部歐趴，忍不住偷笑的表情"
+  },
+  {
+    "id": 1603,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "上課遲到，從後門躡手躡腳溜進教室的樣子"
+  },
+  {
+    "id": 1604,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "上課打瞌睡被點名，瞬間驚醒的臉"
+  },
+  {
+    "id": 1605,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "考前一晚才第一次翻開課本的絕望表情"
+  },
+  {
+    "id": 1606,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "老師突然宣布「現在隨堂考」的表情"
+  },
+  {
+    "id": 1612,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "下課鐘一響，衝去福利社的樣子"
+  },
+  {
+    "id": 1613,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "上台報告講到一半突然忘詞的表情"
+  },
+  {
+    "id": 1609,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "分組報告，組員全部已讀不回的表情"
+  },
+  {
+    "id": 1610,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "偷吃早餐被老師發現，嘴巴還塞滿的樣子"
+  },
+  {
+    "id": 1611,
+    "mode": "solo",
+    "category": "student",
+    "difficulty": 1,
+    "text": "半夜玩手遊被媽媽發現的表情"
+  },
+  {
+    "id": 1711,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "客戶說「再改一下就好」的表情"
+  },
+  {
+    "id": 1702,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "明明是老闆的錯，最後卻怪到你頭上的表情"
+  },
+  {
+    "id": 1703,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "翹班出去買飲料，被主管當場抓到的表情"
+  },
+  {
+    "id": 1704,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "週一早上打卡前，靈魂出竅的臉"
+  },
+  {
+    "id": 1705,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "下班前五分鐘，老闆說「我們來開個會」"
+  },
+  {
+    "id": 1706,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "薪水入帳那一秒的表情"
+  },
+  {
+    "id": 1707,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "年終獎金只有預期一半的表情"
+  },
+  {
+    "id": 1708,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "假裝聽得懂老闆在講什麼的表情"
+  },
+  {
+    "id": 1709,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "同事說「幫我一下，只要五分鐘」的表情"
+  },
+  {
+    "id": 1710,
+    "mode": "solo",
+    "category": "work",
+    "difficulty": 1,
+    "text": "收到「明天放颱風假」通知的表情"
+  },
+  {
+    "id": 1801,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "打開手機訊息，發現新朋友放你鳥的表情"
+  },
+  {
+    "id": 1803,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "聚會遲到推門進來，全場回頭看你的表情"
+  },
+  {
+    "id": 1804,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "想吃最後一塊炸雞，卻看到新朋友也想吃時的反應"
+  },
+  {
+    "id": 1805,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "交換禮物拆到很雷的東西，還要假裝很喜歡"
+  },
+  {
+    "id": 1806,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "敬拜唱到最高音，快破音的表情"
+  },
+  {
+    "id": 1807,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "收到通知「今年聖誕戲劇由你當主角」的表情"
+  },
+  {
+    "id": 1808,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "聚會延長半小時，很想上廁所的表情"
+  },
+  {
+    "id": 1809,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "尷尬而不失禮貌的微笑"
+  },
+  {
+    "id": 1810,
+    "mode": "solo",
+    "category": "church",
+    "difficulty": 1,
+    "text": "聚會偷溜，在門口剛好被牧師看到的表情"
+  },
+  {
+    "id": 1901,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "賣鬆餅時，客人問「有番茄醬嗎？」的表情"
+  },
+  {
+    "id": 1902,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "問客人「要全糖嗎？」，客人回「加一點辣」的表情"
+  },
+  {
+    "id": 1903,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "客人吃了一口說「不好吃，可以退費嗎？」的表情"
+  },
+  {
+    "id": 1904,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "二手衣攤被問「這件可以打 3 折嗎？」的表情"
+  },
+  {
+    "id": 1905,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "顧攤一整天，終於有客人走過來的表情"
+  },
+  {
+    "id": 1911,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "客人問「我可以先賒帳，明天給嗎？」的表情"
+  },
+  {
+    "id": 1907,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "隔壁攤大排長龍，你的攤位沒半個人"
+  },
+  {
+    "id": 1908,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "客人問「這是你自己做的嗎？」其實是買來的表情"
+  },
+  {
+    "id": 1909,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "戴上聖誕帽，用最熱情的笑容大聲叫賣"
+  },
+  {
+    "id": 1910,
+    "mode": "solo",
+    "category": "christmas",
+    "difficulty": 1,
+    "text": "收攤數錢，發現少了 100 元的表情"
+  },
+  {
+    "id": 2001,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "全體比出同一個手勢，一個都不能歪",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全體比出同一個手勢\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e四個人、同一個手勢、同一個高度\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2002,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "拍一張大家都在假笑的僵硬全家福",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e僵硬的全家福\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(123.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(201.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(279.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(357.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e肩併肩、手貼身體、笑得越僵越好\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2003,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "全部人看向同一個奇怪的方向",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全部人看同一個方向\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0) rotate(8.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0) rotate(8.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0) rotate(8.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0) rotate(8.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e身體朝前，頭跟手一起轉向同一邊\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2004,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "模仿一張畢業紀念冊的合照",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e畢業紀念冊合照\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(84.0 174.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(188.0 174.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(292.0 174.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(396.0 174.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(114.0 220.0) scale(0.7)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(240.0 220.0) scale(0.7)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(366.0 220.0) scale(0.7)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e後排站、前排蹲，臉不要被擋住\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2005,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "每個人拿一樣「同顏色」的東西合照",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e每個人拿同顏色的東西\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(84.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e◼\u003c/text\u003e\u003c/g\u003e\u003cg transform=\"translate(188.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e◼\u003c/text\u003e\u003c/g\u003e\u003cg transform=\"translate(292.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e◼\u003c/text\u003e\u003c/g\u003e\u003cg transform=\"translate(396.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e◼\u003c/text\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e四樣同色物品都要清楚入鏡\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2006,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "全體用身體排出一個英文字母",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e用身體排出一個英文字母\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(110.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(200.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(290.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(375.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e每個人是字母的一筆，站遠一點才看得出形狀\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2007,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "拍一張大家都在跳起來的瞬間",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全體跳起來的瞬間\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(90.0 196.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -23.0,-16.0 -17.0,-6.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 23.0,-16.0 17.0,-6.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(190.0 186.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -23.0,-16.0 -17.0,-6.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 23.0,-16.0 17.0,-6.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(290.0 196.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -23.0,-16.0 -17.0,-6.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 23.0,-16.0 17.0,-6.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(390.0 186.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -23.0,-16.0 -17.0,-6.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 23.0,-16.0 17.0,-6.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e喊 3、2、1 一起跳，連拍比較好抓\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2009,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "全體一起比出一個超大的愛心",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全體比一個超大的愛心\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(90.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 24.0,-78.0 10.0,-100.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -24.0,-78.0 -10.0,-100.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003cpath d=\"M0 -116.0 c -7 -9 -19 -2 -12 7 l 12 13 l 12 -13 c 7 -9 -5 -16 -12 -7 z\" fill=\"#f92e83\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(190.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 24.0,-78.0 10.0,-100.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -24.0,-78.0 -10.0,-100.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003cpath d=\"M0 -116.0 c -7 -9 -19 -2 -12 7 l 12 13 l 12 -13 c 7 -9 -5 -16 -12 -7 z\" fill=\"#f92e83\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(290.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 24.0,-78.0 10.0,-100.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -24.0,-78.0 -10.0,-100.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003cpath d=\"M0 -116.0 c -7 -9 -19 -2 -12 7 l 12 13 l 12 -13 c 7 -9 -5 -16 -12 -7 z\" fill=\"#f92e83\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(390.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 24.0,-78.0 10.0,-100.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -24.0,-78.0 -10.0,-100.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003cpath d=\"M0 -116.0 c -7 -9 -19 -2 -12 7 l 12 13 l 12 -13 c 7 -9 -5 -16 -12 -7 z\" fill=\"#f92e83\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e雙手在頭上合成愛心，四個人排整齊\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2010,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "拍一張看起來像樂團封面的合照",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e樂團封面合照\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(100.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(205.0 184.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(300.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 22.0,-28.0 22.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 12.0,-24.0 10.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(395.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e高低錯開、表情不要笑，越裝越好\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2011,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "全體做出同一個表情，越誇張越好",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全體同一個誇張表情\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e表情要一致，越浮誇分數越高\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2012,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "假裝大家正在被同一件事嚇到",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e被同一件事嚇到\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cellipse cx=\"0\" cy=\"-75.0\" rx=\"3.4\" ry=\"4.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cellipse cx=\"0\" cy=\"-75.0\" rx=\"3.4\" ry=\"4.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cellipse cx=\"0\" cy=\"-75.0\" rx=\"3.4\" ry=\"4.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cellipse cx=\"0\" cy=\"-75.0\" rx=\"3.4\" ry=\"4.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e雙手捧臉、嘴巴張開，全部看同一個點\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2013,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "拍一張所有人都在吃東西的合照",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e所有人都在吃東西\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(84.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e🍩\u003c/text\u003e\u003c/g\u003e\u003cg transform=\"translate(188.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e🍩\u003c/text\u003e\u003c/g\u003e\u003cg transform=\"translate(292.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e🍩\u003c/text\u003e\u003c/g\u003e\u003cg transform=\"translate(396.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003crect x=\"18\" y=\"-74.0\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#38bdf8\" stroke=\"none\"/\u003e\u003ctext x=\"29\" y=\"-62.0\" font-size=\"10\" text-anchor=\"middle\" fill=\"#0f172a\" stroke=\"none\"\u003e🍩\u003c/text\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e每個人手上都要有食物，而且正在吃\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2015,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "拍一張像犯罪現場的搞笑擺拍",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e犯罪現場擺拍\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(170.0 210.0) scale(0.9) rotate(90.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(285.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cellipse cx=\"0\" cy=\"-75.0\" rx=\"3.4\" ry=\"4.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(360.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -18.0,-66.0 -36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cellipse cx=\"0\" cy=\"-75.0\" rx=\"3.4\" ry=\"4.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(425.0 214.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"2.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cellipse cx=\"0\" cy=\"-75.0\" rx=\"3.4\" ry=\"4.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e一個人躺平，其他人圍著做誇張反應\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2016,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "全體背對鏡頭，只用背影表達開心",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全體背對鏡頭\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003cpath d=\"M-7 -88.0 q 7 -6 14 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003cpath d=\"M-7 -88.0 q 7 -6 14 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003cpath d=\"M-7 -88.0 q 7 -6 14 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003cpath d=\"M-7 -88.0 q 7 -6 14 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e只用背影和手勢表達開心\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2017,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "每個人比一根手指，合起來變成一個數字",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e每人比一根手指湊成數字\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e手指要都在畫面裡，加起來剛好是那個數字\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2018,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "拍一張最擠的合照，塞越多人越好",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e最擠的合照\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(85.0 214.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(147.0 202.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(209.0 214.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(271.0 202.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(333.0 214.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(395.0 202.0) scale(0.9)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e越擠越好，人頭數就是分數\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2019,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "假裝大家正在合力抬起一個東西",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e合力抬起一個東西\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 19.0,-64.0 28.0,-80.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -19.0,-64.0 -28.0,-80.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 19.0,-64.0 28.0,-80.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -19.0,-64.0 -28.0,-80.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 19.0,-64.0 28.0,-80.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -19.0,-64.0 -28.0,-80.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 19.0,-64.0 28.0,-80.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -19.0,-64.0 -28.0,-80.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e所有人的手都要在同一個高度、同一個方向使力\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2020,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "全體模仿同一隻動物",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全體模仿同一隻動物\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(90.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(190.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(290.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(390.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -20.0,-18.0 -15.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 20.0,-18.0 15.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e四肢著地或蹲低，動作要一致\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2022,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "全體舉手，但每個人的手勢都不一樣",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e全體舉手，手勢都不一樣\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(105.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 20.0,-76.0 24.0,-96.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(200.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 16.0,-72.0 13.0,-94.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -14.0,-44.0 -17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003ccircle cx=\"13\" cy=\"-100.0\" r=\"4\" fill=\"#ffd166\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(295.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(388.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 24.0,-78.0 10.0,-100.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -24.0,-78.0 -10.0,-100.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003cpath d=\"M0 -116.0 c -7 -9 -19 -2 -12 7 l 12 13 l 12 -13 c 7 -9 -5 -16 -12 -7 z\" fill=\"#f92e83\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e每個人的手勢都要不同，一眼看得出差別\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2023,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "拍一張假裝在拍廣告的高級感合照",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e高級感廣告合照\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(130.0 214.0) scale(1.0) rotate(-4.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(235.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 17.0,-57.0 32.0,-64.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -17.0,-57.0 -32.0,-64.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 22.0,-28.0 22.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 12.0,-24.0 10.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(350.0 214.0) scale(1.0) rotate(4.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -19.0,-14.0 -24.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 19.0,-14.0 24.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cline x1=\"-5.0\" y1=\"-75.0\" x2=\"5.0\" y2=\"-75.0\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e站姿放鬆、不要看鏡頭、留白多一點\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2024,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 1,
+    "text": "全部人一起指向畫面外的同一點",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e一起指向畫面外同一點\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(96.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(192.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(288.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(384.0 214.0) scale(1.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 18.0,-66.0 36.0,-72.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -78.0 q 6 6 12 0\" fill=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e手臂伸直、指同一個方向，眼睛也要跟著看\u003c/text\u003e\u003c/svg\u003e"
+  },
+  {
+    "id": 2025,
+    "mode": "group",
+    "category": "group",
+    "difficulty": 2,
+    "text": "拍一張大家都在大笑、沒有人在看鏡頭的照片",
+    "exampleSvg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 270\" width=\"480\" height=\"270\" role=\"img\"\u003e\u003ctitle\u003e大笑但沒人看鏡頭\u003c/title\u003e\u003cg fill=\"none\" stroke=\"#e2e8f0\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" color=\"#e2e8f0\"\u003e\u003cg transform=\"translate(110.0 214.0) scale(1.0) rotate(10.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-46.0 3.0,-34.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-46.0 -3.0,-34.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(210.0 214.0) scale(1.0) rotate(-12.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 23.0,-68.0 15.0,-78.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -23.0,-68.0 -15.0,-78.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(310.0 214.0) scale(1.0) rotate(14.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 15.0,-44.0 18.0,-32.0\"/\u003e\u003cpolyline points=\"-0.0,-60.0 -15.0,-44.0 -18.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(400.0 214.0) scale(1.0) rotate(-8.0)\"\u003e\u003cline x1=\"0.0\" y1=\"-67.0\" x2=\"0.0\" y2=\"-30.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 -20.0,-76.0 -24.0,-96.0\"/\u003e\u003cpolyline points=\"0.0,-60.0 14.0,-44.0 17.0,-32.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 -11.0,-14.0 -13.0,0.0\"/\u003e\u003cpolyline points=\"0.0,-30.0 11.0,-14.0 13.0,0.0\"/\u003e\u003ccircle cx=\"0\" cy=\"-80.0\" r=\"13.0\" fill=\"none\"/\u003e\u003ccircle cx=\"-4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003ccircle cx=\"4.5\" cy=\"-83.0\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003cpath d=\"M-6 -77.0 q 6 8 12 0 z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ctext x=\"240\" y=\"256\" font-size=\"15\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui,sans-serif\"\u003e互相看著笑，就是不要看鏡頭\u003c/text\u003e\u003c/svg\u003e"
+  }
+]

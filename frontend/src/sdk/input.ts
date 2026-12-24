@@ -26,6 +26,19 @@ export class InputSender {
   ) {}
 
   private emit(type: string, data: Record<string, unknown>, continuous: boolean, eventTime?: number) {
+    // 026 手機暫停或重連會重建 sender，伺服器仍保留該回合最後的序號。
+    if (this.gameId === '026-jump-rope') {
+      try {
+        const key = 'wpg.jumpRope.sequence'
+        const [round, seq] = (sessionStorage.getItem(key) ?? '').split(':')
+        if (round === this.roundId && Number.isSafeInteger(Number(seq))) {
+          this.seq = Math.max(this.seq, Number(seq))
+        }
+        sessionStorage.setItem(key, `${this.roundId}:${this.seq + 1}`)
+      } catch {
+        // 瀏覽器禁用儲存空間時仍可送出按鍵。
+      }
+    }
     this.seq += 1
     this.sent += 1
     this.send('GAME_INPUT', {

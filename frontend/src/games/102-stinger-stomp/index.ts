@@ -10,6 +10,7 @@ import {
   StingerStompLogic,
   type Hero,
 } from './logic'
+import { QueenLabels } from './nameplates'
 import { BeeScene } from './scene3d'
 import { PlayerSender } from './send'
 
@@ -24,6 +25,7 @@ interface Fx {
   r: number
 }
 interface Popup {
+  id: string
   x: number
   y: number
   text: string
@@ -39,6 +41,7 @@ class StingerStompGame implements MiniGame {
   private now = 0
   private started = false
   private fx: Fx[] = []
+  private labels = new QueenLabels()
   private popups: Popup[] = []
   private shake = 0
   private flowers: { x: number; y: number; c: string; s: number }[] = []
@@ -67,10 +70,14 @@ class StingerStompGame implements MiniGame {
     this.c.canvas.style.pointerEvents='none'
   }
 
+  private get isDragon() {
+    return this.scene?.engine.canvas.dataset.artStyle === 'detailed'
+  }
+
   start() {
     this.started = true
     this.ctx.sendToPlayers({
-      prompt: '躲開紅圈與龍炎彈！赤龍降落喘氣時按「跳」踩牠背！',
+      prompt: this.isDragon ? '躲開紅圈與龍炎彈！赤龍降落喘氣時按「跳」踩牠背！' : '躲開毒針和紅圈，蜂后落地亮起金環時按「跳」踩牠！',
       score: '踩踏 0',
       locked: false,
     })
@@ -104,14 +111,14 @@ class StingerStompGame implements MiniGame {
         this.burst(ev.diveImpact.x, ev.diveImpact.y, 26, '#c8a46a', 420)
       }
       if (ev.restStart) {
-        this.ctx.sendToPlayers({ prompt: '🐝 魔王降落喘氣！快跳到牠背上！' })
+        this.ctx.sendToPlayers({ prompt: this.isDragon ? '🐉 赤龍降落喘氣！快跳到牠背上！' : '🐝 蜂后降落喘氣！快跳到牠背上！' })
       }
       for (const s of ev.stomps) {
         const p = this.ctx.player(s.id)
         this.ctx.audio.beep(880, 0.1, 'triangle', 0.2)
         this.burst(s.x, s.y, 14, '#ffd23f', 320)
         this.shake = Math.max(this.shake, 6)
-        this.popups.push({ x: s.x, y: s.y - 60, text: `🦶 ${p?.name ?? ''} -1`, color: '#ffd23f', at: now })
+        this.popups.push({ id: s.id, x: s.x, y: s.y - 60, text: `🦶 ${p?.name ?? ''} -1`, color: '#ffd23f', at: now })
         const h = this.logic.heroes.get(s.id)!
         this.sender.send(s.id, { prompt: '漂亮的踩踏！再跳一次！', score: this.statusOf(h) })
       }
@@ -127,7 +134,7 @@ class StingerStompGame implements MiniGame {
       if (ev.defeated) {
         this.ctx.audio.success()
         this.burst(this.logic.boss.x, this.logic.boss.y, 60, '#ffd23f', 600)
-        this.ctx.sendToPlayers({ prompt: '🏆 打倒赤紅巨龍了！全員 +200' })
+        this.ctx.sendToPlayers({ prompt: `🏆 打倒${this.isDragon ? '赤紅巨龍' : '嗡嗡女王'}了！全員 +${this.logic.victoryBonus}` })
       }
       if (this.logic.isOver(now)) this.ctx.end()
     }
@@ -158,6 +165,7 @@ class StingerStompGame implements MiniGame {
     const L = this.logic
     const b = L.boss
     const active3d=!!this.scene?.engine.renderer
+    const queenBounds = active3d ? this.scene?.queenBounds : undefined
     if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
     else draw.clear(g, '#8fd16a', '#5aa944')
     g.save()
@@ -254,7 +262,7 @@ class StingerStompGame implements MiniGame {
     }else{
       for(const p of this.ctx.players){
         const h=L.heroes.get(p.id)!
-        if(h.stun>0){
+        if(h.stun>0 && !queenBounds){
           const pt=this.scene!.projectLogic(h.x,h.y,2.8)
           draw.text(g,'💫',pt.x,pt.y,32)
         }
@@ -263,7 +271,8 @@ class StingerStompGame implements MiniGame {
         const pt=this.scene!.projectLogic(b.tx,b.ty,0.4)
         draw.text(g,'⚠',pt.x,pt.y,64,'#ff2b2b')
       }
-      if(b.state==='rest'){
+      // The dragon already has a gold target ring and the countdown in the HUD.
+      if (b.state === 'rest' && !this.scene!.engine.canvas.dataset.bossRig) {
         const pt=this.scene!.projectLogic(b.x,b.y,3.4)
         draw.text(g,'🦶 喘氣中！快踩！',pt.x,pt.y,34,'#fef08a')
       }
@@ -277,7 +286,7 @@ class StingerStompGame implements MiniGame {
       g.fill()
     }
     g.globalAlpha = 1
-    for (const p of this.popups) {
+    if (!queenBounds) for (const p of this.popups) {
       const t = this.now - p.at
       const pt = active3d ? this.scene!.projectLogic(p.x, p.y, 1.8 + t * 1.5) : { x: p.x, y: p.y - t * 60 }
       g.globalAlpha = Math.max(0, 1 - t / 1.2)
@@ -286,12 +295,25 @@ class StingerStompGame implements MiniGame {
     g.globalAlpha = 1
     g.restore()
 
+    // Draw after shake so the badges stay registered to the actual WebGL view.
+    if (queenBounds) {
+      const tags = this.ctx.players.map(p => ({
+        ...this.scene!.labelAnchor(p.id),
+        name: p.name,
+        hex: p.hex,
+        hit: this.popups.some(event => event.id === p.id && this.now - event.at < 0.48),
+        stunned: L.heroes.get(p.id)!.stun > 0,
+      }))
+      this.labels.draw(g, tags, queenBounds)
+    }
+
     // HUD
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.roundRect(g, 80, 84, 760, 50, 25, 'rgba(0,0,0,0.4)')
+    draw.roundRect(g, 80, 84, 760, 50, 25, this.isDragon ? 'rgba(0,0,0,0.4)' : '#331b36')
     const ratio = b.hp / b.maxHp
     draw.roundRect(g, 86, 90, Math.max(40, 748 * ratio), 38, 19, ratio < 0.5 ? '#ff5c5c' : '#ffb02e')
-    const isDragon = this.scene?.engine.canvas.dataset.artStyle === 'detailed'
+    const isDragon = this.isDragon
+    if (!isDragon) draw.roundRect(g, 272, 86, 376, 44, 22, '#361b36')
     draw.text(g, `${isDragon ? '🐉 赤紅巨龍' : '🐝 嗡嗡女王'} ${b.hp} / ${b.maxHp}`, 460, 110, 28, '#fff')
     const label =
       b.state === 'rest'
@@ -299,19 +321,20 @@ class StingerStompGame implements MiniGame {
         : b.state === 'warn'
           ? '⚠ 俯衝來了！離開紅圈或跳起來'
           : b.state === 'defeated'
-            ? '🏆 巨龍倒下了！'
+            ? (isDragon ? '🏆 巨龍倒下了！' : '🏆 蜂后倒下了！')
             : L.enraged
               ? isDragon
                 ? '😡 赤龍發怒：龍炎彈加倍！'
-                : '😡 魔王發怒：毒針加倍！'
+                : '😡 蜂后狂暴！小心密集毒針'
               : isDragon
                 ? '🐉 躲開龍炎彈，等赤龍俯衝'
                 : '🐝 躲開毒針，等魔王俯衝'
+    if (!isDragon) draw.roundRect(g, 1155, 78, 690, 64, 32, 'rgba(40,15,41,.87)')
     draw.text(g, label, 1500, 110, 34, '#fff')
     if (b.state === 'defeated') {
       draw.roundRect(g, 560, 440, 800, 200, 40, 'rgba(0,0,0,0.55)')
       draw.text(g, '🏆 合作成功！', 960, 510, 80, '#ffd23f')
-      draw.text(g, '全員 +200 分', 960, 590, 40, '#fff')
+      draw.text(g, `全員 +${L.victoryBonus} 分`, 960, 590, 40, '#fff')
     }
   }
 
@@ -456,9 +479,9 @@ export default defineGame({
   gameId: '102-stinger-stomp',
   thumbnail: '🐉',
   instructions: [
-    '全員合作在古堡廣場討伐赤紅巨龍！用搖桿移動，按「跳」跳起來（0.6 秒滯空、空中無敵）',
-    '地上出現紅圈代表 1 秒後赤龍俯衝砸地；龍炎彈會直線放射，被打中會暈 1.5 秒',
-    '赤龍俯衝後會降落喘氣 2 秒：跳起來踩在牠背上就能造成傷害！踩越多、被打越少，分數越高',
+    '全員合作討伐嗡嗡女王或赤紅巨龍！用搖桿移動，按「跳」跳起來（0.6 秒滯空、空中無敵）',
+    '地上出現紅圈代表 1 秒後魔王俯衝砸地，毒針與龍炎彈會直線放射，被打中會暈 1.5 秒',
+    '魔王俯衝後會降落喘氣 2 秒：跳起來踩在牠背上就能造成傷害！踩越多、被打越少，分數越高',
   ],
   controller: { type: 'joystick', actionButton: '跳' },
   scoring: { unit: '分' },

@@ -32,6 +32,8 @@ export interface PhoneRhythmVisual {
   laneLabels?: { label: string; color: string }[]
   lookaheadMs?: number
   hitWindowMs?: number
+  /** 非對稱判定時，hitWindowMs 為晚按容許，另指定提前量。 */
+  earlyWindowMs?: number
   notes: PhoneRhythmNote[]
 }
 export interface PhoneMoleEvent { id: number; hole: number; appearMs: number; hideMs: number; icon: string; color: string; danger?: boolean }
