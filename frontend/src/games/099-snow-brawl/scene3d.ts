@@ -193,7 +193,7 @@ export class SnowScene {
       const speed = Math.hypot(f.vx, f.vy)
       v.ch.root.position.set(x, 0.14, z)
       v.ch.setFacing(face)
-      v.ch.setAnimation(now - f.hitAt < 0.25 ? 'hit' : speed > 30 ? 'run' : 'idle')
+      v.ch.setAnimation(now - f.hitAt < 0.25 ? 'hit' : logic.balls.some((b) => b.owner === id && now - b.born < 0.45) ? 'attack' : speed > 30 ? 'run' : 'idle')
       v.ch.update(dt)
       v.king.position.set(x, 0.14, z)
       v.king.rotation.y = face

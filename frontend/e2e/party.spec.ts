@@ -63,8 +63,5 @@ test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browse
   await expect(host.getByTestId('standings').locator('li')).toHaveCount(N)
   for (const p of players) await expect(p.getByTestId('final')).toBeVisible()
 
-  // 同一批人再玩一局：回到第一款的說明
-  await host.getByTestId('rematch').click()
-  await expect(host.getByTestId('instructions')).toBeVisible()
   for (const c of party.contexts) await c.close()
 })

@@ -4,9 +4,11 @@ import { setActiveMotionGame } from '@/animations/actions'
 import { clipMeta } from '@/animations/catalog'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
+import { HeldWeapon, isNinja, type WeaponKind } from '@/sdk/three/weapons'
+import { THROW_RELEASE } from '@/animations/loadout'
 import { hasPlayableModel } from '@/sdk/three/character-model'
 import { CHARACTERS, characterEmoji, colorHex } from '@/players'
-import { useRoomStore, type LobbyPose, type PlayerView } from '@/stores/room'
+import { useRoomStore, type LobbyPose, type LobbyProjectile, type PlayerView } from '@/stores/room'
 import { serverClock } from '@/sdk/clock'
 import { getPortrait, rememberPortrait } from '@/sdk/lobby-portraits'
 import { buildLobbyVenue, createLobbyPropMesh, normalizeLobbyVenue, type BuiltLobbyVenue, type LobbyVenueId } from '@/sdk/three/lobby-venues'
@@ -19,7 +21,7 @@ const activeVenue=computed<LobbyVenueId>(()=>props.venue ?? normalizeLobbyVenue(
 let currentVenue:BuiltLobbyVenue|undefined
 type PropVisual={group:THREE.Group; mesh:THREE.Group; ring:THREE.Mesh; kind:string}
 const propVisuals=new Map<string,PropVisual>()
-type ProjVisual={mesh:THREE.Group; ring:THREE.Mesh; flash:THREE.Mesh; kind:string; localStart:number; dur:number}
+type ProjVisual={mesh:THREE.Group; ring:THREE.Mesh; flash:THREE.Mesh; kind:string; localStart:number; dur:number; from?:THREE.Vector3}
 const projVisuals=new Map<string,ProjVisual>()
 const mount=ref<HTMLElement|null>(null), fallback=ref(false), cached=ref(''), reduce=ref(false)
 const players=computed(()=>room.players), poses=computed(()=>room.lobby.poses)
@@ -37,7 +39,7 @@ const canAnimatePreview=computed(()=>!!props.preview&&previewCanvasVisible.value
 let previewPhase=0, angle=0, waveUntil=0, emoteStart=0, emoteFrom='', emoteSized=false, idleAfter=0, nextAngleReport=0
 let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:number;dragged:boolean}|undefined
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
-type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; heldMesh?:THREE.Group; heldKind?:string; lastActUntil?:number; localActStart?:number; localActKind?:string; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'}
+type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; heldMesh?:THREE.Group; heldKind?:string; weapon?:HeldWeapon; aimAt?:THREE.Vector3; lastActUntil?:number; localActStart?:number; localActKind?:string; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'}
 const actors=new Map<string,Actor>()
 // Per confirmed server entry, not per render or actor allocation. A late GLB
 // gets its full original arrival sequence once ready; replayed snapshots do not.
@@ -134,6 +136,22 @@ function applyVenue(venueId:LobbyVenueId){
 }
 watch(activeVenue,(v)=>{applyVenue(v)})
 
+/** Lobby props held with the same grip as the weapons in the games. */
+const HELD_WEAPON:Record<string,WeaponKind>={hammer:'rifle',shuriken:'kunai'}
+/** How long (ms) a shot or throw is shown: the server's action only lasts as long as its input cooldown. */
+const ACT_SHOW:Record<string,number>={shoot:420,throw_kunai:480,throw_grenade:520}
+/** Length of the tracer mesh, and the height shots are aimed at. */
+const TRACER=2.7, SHOT_HEIGHT=1.25
+const RELEASE_MS=THROW_RELEASE*1000
+const shotDir=new THREE.Vector3(), shotEnd=new THREE.Vector3(), FORWARD=new THREE.Vector3(0,0,1)
+/** Where a throw leaves from: the thrower's hand at the moment of release, read once. */
+function handStart(vis:ProjVisual,pr:LobbyProjectile):THREE.Vector3{
+  if(!vis.from){
+    const c=actors.get(pr.fromId)?.character
+    vis.from=c?(c.grips?.right.position(new THREE.Vector3())??c.handWorld(new THREE.Vector3())):new THREE.Vector3(pr.startX,1.4,pr.startZ)
+  }
+  return vis.from
+}
 function syncLobbyPropsAndProjectiles(now:number, tSec:number){
   if(!scene||props.preview)return
   const list=room.lobby.props??[]
@@ -221,48 +239,53 @@ function syncLobbyPropsAndProjectiles(now:number, tSec:number){
         vis.mesh.traverse(o=>{if(o instanceof THREE.Mesh)(o.material as THREE.MeshBasicMaterial).opacity=0.9*(1-p)})
       }
     }else if(pr.kind==='bullet'){
-      // Bright fiery muzzle flash at shooter's gun barrel + fast high-contrast tracer beam
-      const flashU=elapsed/240
+      // Muzzle flash on the barrel's end, then a tracer that grows out of the muzzle toward the target
+      const gun=actors.get(pr.fromId)?.weapon, muzzle=gun?.kind==='rifle'&&gun.root.visible?gun.tip(shotDir):undefined
+      if(muzzle&&!vis.from)vis.from=muzzle.clone()
+      const from=vis.from??shotDir.set(pr.startX+Math.sin(yaw)*0.85,1.4,pr.startZ+Math.cos(yaw)*0.85)
+      const flashU=elapsed/160
       vis.flash.visible=flashU>=0&&flashU<1
       if(vis.flash.visible){
-        vis.flash.position.set(pr.startX+Math.sin(yaw)*0.95,1.15,pr.startZ+Math.cos(yaw)*0.95)
-        vis.flash.scale.setScalar(1.35-flashU*0.7)
+        vis.flash.position.copy(muzzle??from)
+        vis.flash.scale.setScalar(0.62-flashU*0.35)
         ;(vis.flash.material as THREE.MeshBasicMaterial).opacity=0.95*(1-flashU)
       }
       if(u<1){
-        const t=Math.max(0,u)
-        vis.mesh.visible=true
+        const start=vis.from??from.clone()
+        shotEnd.set(pr.endX,SHOT_HEIGHT,pr.endZ).sub(start)
+        const reach=shotEnd.length(),head=Math.max(0,u)*(reach+TRACER),tail=Math.max(0,head-TRACER),tip=Math.min(reach,head)
+        shotEnd.normalize()
+        vis.mesh.visible=tip-tail>0.02
         vis.ring.visible=false
-        vis.mesh.position.set(
-          THREE.MathUtils.lerp(pr.startX+Math.sin(yaw)*0.85,pr.endX,t),
-          1.15,
-          THREE.MathUtils.lerp(pr.startZ+Math.cos(yaw)*0.85,pr.endZ,t),
-        )
-        vis.mesh.rotation.set(0,yaw,0)
+        vis.mesh.position.copy(start).addScaledVector(shotEnd,(tail+tip)/2)
+        vis.mesh.quaternion.setFromUnitVectors(FORWARD,shotEnd)
+        vis.mesh.scale.set(0.6,0.6,(tip-tail)/TRACER)
       }else{
         vis.mesh.visible=false
         const impact=afterLand/320
         vis.ring.visible=impact>=0&&impact<1
         if(vis.ring.visible){
-          vis.ring.position.set(pr.endX,1.0,pr.endZ)
+          vis.ring.position.set(pr.endX,SHOT_HEIGHT,pr.endZ)
           vis.ring.scale.setScalar(0.5+impact*1.8)
           ;(vis.ring.material as THREE.MeshBasicMaterial).opacity=0.95*(1-impact)
         }
       }
     }else if(pr.kind==='kunai'){
-      // Straight high-speed ninja kunai dart (no tumbling, clearly visible!)
+      // Leaves the hand at the end of the swing and flies straight, point first
       vis.flash.visible=false
-      if(u<1){
-        const t=Math.max(0,u)
+      if(elapsed<RELEASE_MS){vis.mesh.visible=vis.ring.visible=false}
+      else if(u<1){
+        const start=handStart(vis,pr),t=(elapsed-RELEASE_MS)/Math.max(1,vis.dur-RELEASE_MS)
+        shotEnd.set(pr.endX,SHOT_HEIGHT,pr.endZ).sub(start)
+        const flown=shotEnd.length()*t
+        shotEnd.normalize()
         vis.mesh.visible=true
         vis.ring.visible=false
-        vis.mesh.scale.setScalar(1.35)
-        vis.mesh.position.set(
-          THREE.MathUtils.lerp(pr.startX+Math.sin(yaw)*0.5,pr.endX,t),
-          1.15,
-          THREE.MathUtils.lerp(pr.startZ+Math.cos(yaw)*0.5,pr.endZ,t),
-        )
-        vis.mesh.rotation.set(0,yaw,0)
+        vis.mesh.position.copy(start).addScaledVector(shotEnd,flown)
+        vis.mesh.quaternion.setFromUnitVectors(FORWARD,shotEnd)
+        // The streak only reaches back to where the kunai left the hand.
+        const streak=vis.mesh.children[0],k=Math.min(1,flown/2)
+        streak.scale.set(0.6,Math.max(0.001,k),0.6);streak.position.z=-k
       }else{
         vis.mesh.visible=false
         const impact=afterLand/380
@@ -275,16 +298,16 @@ function syncLobbyPropsAndProjectiles(now:number, tSec:number){
       }
     }else{
       // Parabolic grenade throw + fireball explosion
-      if(u<1){
-        const t=Math.max(0,u)
+      if(elapsed<RELEASE_MS){vis.mesh.visible=vis.ring.visible=vis.flash.visible=false}
+      else if(u<1){
+        const start=handStart(vis,pr),t=(elapsed-RELEASE_MS)/Math.max(1,vis.dur-RELEASE_MS)
         vis.mesh.visible=true
         vis.ring.visible=false
         vis.flash.visible=false
-        vis.mesh.scale.setScalar(1.35)
         vis.mesh.position.set(
-          THREE.MathUtils.lerp(pr.startX+Math.sin(yaw)*0.4,pr.endX,t),
-          1.15+Math.sin(t*Math.PI)*2.9,
-          THREE.MathUtils.lerp(pr.startZ+Math.cos(yaw)*0.4,pr.endZ,t),
+          THREE.MathUtils.lerp(start.x,pr.endX,t),
+          THREE.MathUtils.lerp(start.y,0.3,t)+Math.sin(t*Math.PI)*2.2,
+          THREE.MathUtils.lerp(start.z,pr.endZ,t),
         )
         vis.mesh.rotation.set(t*10,yaw,0)
       }else{
@@ -370,12 +393,11 @@ function syncActor(p:RosterPlayer,i:number){
   if(!a||a.key!==key){if(a)removeActor(p.id,a);a=createActor(p,key,i);actors.set(p.id,a)}
   return a
 }
-function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);if(a.portal)dispose(a.portal);if(a.heldMesh)dispose(a.heldMesh);dispose(a.dust);dispose(a.ready);actors.delete(id)}
+function removeActor(id:string,a:Actor){a.character.disposeModel();dispose(a.character.root);if(a.portal)dispose(a.portal);if(a.heldMesh)dispose(a.heldMesh);a.weapon?.dispose();dispose(a.dust);dispose(a.ready);actors.delete(id)}
 const vortexViewDirection=new THREE.Vector3()
 const handPosVec=new THREE.Vector3()
 const handQuat=new THREE.Quaternion()
 const gripOffsetQuat=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2, 0, 0))
-const kunaiGripQuat=new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.95, 0, 0))
 const meleeHandleOffset=new THREE.Vector3()
 function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   const c=a.character
@@ -403,27 +425,39 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   c.root.scale.setScalar(scale)
   c.setFacing(q.facing)
   const isRunning=q.moveUntil>now||movingNow
+  for(const pr of room.lobby.projectiles??[])if(pr.kind==='bullet'&&pr.fromId===p.id)(a.aimAt??=new THREE.Vector3()).set(pr.endX,SHOT_HEIGHT,pr.endZ)
   // The server keeps a wave/high five for only ~0.4–0.65 s (input cooldown); a mocap greeting needs about two
   // seconds to raise the hand, wave and lower it, so the lobby holds it locally unless the player starts moving.
   const greeting=q.actionUntil>now&&(q.action==='wave'||q.action==='highfive')
   if(greeting&&a.greetSeen!==q.actionUntil){a.greetSeen=q.actionUntil;a.greetKind=q.action==='highfive'?'highfive':'wave';a.greetUntil=now+(a.greetKind==='highfive'?HIGHFIVE_HOLD_MS:greetHoldMs(c))}
   if(isRunning||q.hitUntil>now)a.greetUntil=0
   const greetHeld=greeting||(a.greetUntil??0)>now
-  const actionAnim=q.actionUntil>now?(
+  const newAct=!!q.actionUntil&&q.actionUntil!==a.lastActUntil
+  // Pressing dance again while already dancing switches to another dance from the pool; a new throw starts its swing over.
+  if(newAct&&q.actionUntil>now&&(q.action==='dance'&&c.currentAction==='dance'||q.action.startsWith('throw')&&c.currentAction==='throw'))c.restartAction()
+  if(newAct){
+    a.lastActUntil=q.actionUntil
+    if(q.actionUntil>now){a.localActStart=performance.now();a.localActKind=q.action} // not one that ended before this screen loaded
+  }
+  const actElapsed=a.localActStart?performance.now()-a.localActStart:9999
+  const ranged=actElapsed<(ACT_SHOW[a.localActKind??'']??0)?a.localActKind:''
+  const actionAnim=ranged?(ranged==='shoot'?'shoot':'throw'):q.actionUntil>now?(
     q.action==='slash'?'sword'
     :q.action==='slam'?'slam'
-    :q.action==='shoot'?'shoot'
-    :q.action==='throw_kunai'||q.action==='throw_grenade'?'throw'
     :q.action==='pickup'?'pickup'
     :q.action==='dance'?'dance'
     :'punch'
   ):''
-  // Pressing dance again while already dancing switches to another dance from the pool.
-  if(q.action==='dance'&&q.actionUntil>now&&q.actionUntil!==a.lastActUntil&&c.currentAction==='dance')c.restartAction()
   const idleAnim=q.heldProp==='hammer'?'aim':'idle'
   // Portal exit: airborne pose while falling; the jump action's exit clip (landing) adds weight on touchdown.
   c.setAnimation(entering?(height>.05&&progress>.14?'jump':'idle'):q.hitUntil>now?'hit':greetHeld?(a.greetKind==='highfive'?'highfive':'wave'):actionAnim?actionAnim:isRunning?'run':idleAnim,isRunning?1.2:1)
+  // The weapon stays in the hands until its last shot has been shown, even after the server has cleared heldProp.
+  const gear=ranged==='shoot'?'rifle':ranged==='throw_kunai'?'kunai':HELD_WEAPON[q.heldProp??'']
+  if(a.weapon?.kind!==gear){a.weapon?.dispose();a.weapon=gear?new HeldWeapon(scene!,c,gear):undefined}
+  if(!gear)c.setLoadout(q.heldProp==='bomb'||ranged==='throw_grenade'?(isNinja(p.character)?'ninja':'thrower'):null)
+  a.weapon?.aim(ranged==='shoot'&&a.aimAt?a.aimAt:null)
   c.update(dt)
+  a.weapon?.update(!entering&&(ranged!=='throw_kunai'||actElapsed<RELEASE_MS))
   if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
     a.portal.visible=entering&&progress<.68
@@ -446,15 +480,9 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   a.ready.visible=!entering;a.ready.position.set(q.x,.035,q.z)
   const ringHex=q.hitUntil>now?0xff2a2a:q.action==='dance'&&q.actionUntil>now?0xe879f9:p.connected?(p.ready?0x86efac:0xfbbf24):0x64748b
   ;(a.ready.material as THREE.MeshBasicMaterial).color.setHex(ringHex)
-  if(q.actionUntil && q.actionUntil!==a.lastActUntil){
-    a.lastActUntil=q.actionUntil
-    a.localActStart=performance.now()
-    a.localActKind=q.action
-  }
-  const actElapsed=a.localActStart?performance.now()-a.localActStart:9999
   const meleeActive=(a.localActKind==='slash'||a.localActKind==='slam')&&actElapsed<480
   // Keep melee weapon mesh alive during the final swing even after server clears heldProp
-  const held=q.heldProp||(meleeActive?(a.localActKind==='slash'?'snowball':'pie'):'')
+  const held=gear?'':q.heldProp||(ranged==='throw_grenade'&&actElapsed<RELEASE_MS?'bomb':'')||(meleeActive?(a.localActKind==='slash'?'snowball':'pie'):'')
   if(held!==(a.heldKind??'')){
     if(a.heldMesh){dispose(a.heldMesh);a.heldMesh=undefined}
     a.heldKind=held
@@ -469,12 +497,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
     c.root.updateWorldMatrix(true,true)
     c.handWorld(handPosVec)
     c.handWorldQuaternion(handQuat)
-    if(a.heldKind==='hammer'){
-      // AKMN Rifle: anchored to right hand, pointing forward along q.facing with recoil
-      const recoil=a.localActKind==='shoot'&&actElapsed<240?Math.sin((1-actElapsed/240)*Math.PI):0
-      a.heldMesh.position.copy(handPosVec).add(new THREE.Vector3(Math.sin(q.facing)*(0.22-recoil*0.20), 0.06+recoil*0.06, Math.cos(q.facing)*(0.22-recoil*0.20)))
-      a.heldMesh.rotation.set(-recoil*0.28,q.facing,0)
-    }else if(a.heldKind==='snowball'){
+    if(a.heldKind==='snowball'){
       // Saber: back-sheathed upside-down when idle/running; locked to rightHand bone quaternion during real mocap 'sword' slash!
       if(a.localActKind==='slash'&&actElapsed<480){
         a.heldMesh.quaternion.copy(handQuat).multiply(gripOffsetQuat)
@@ -499,9 +522,9 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
         a.heldMesh.rotation.set(0.15, q.facing, Math.PI + 0.68)
       }
     }else{
-      // Kunai & Stick Grenade: locked directly to rightHand bone position + rotation so they swing 100% with the hand!
+      // Stick Grenade: locked directly to rightHand bone position + rotation so they swing 100% with the hand!
       a.heldMesh.position.copy(handPosVec)
-      a.heldMesh.quaternion.copy(handQuat).multiply(a.heldKind==='shuriken'?kunaiGripQuat:gripOffsetQuat)
+      a.heldMesh.quaternion.copy(handQuat).multiply(gripOffsetQuat)
     }
   }
 }

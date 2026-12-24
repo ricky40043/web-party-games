@@ -211,8 +211,8 @@ class DanceCopy implements MiniGame {
     if (input.inputType !== 'beat' || !this.started || this.podiumStartAt !== null) return
     const song = this.songMs()
     const rawAt = this.ctx.inputTime(input) - this.startMs
-    // 若手機時鐘未同步或嚴重偏移超過 350ms，自動改用主機當下曲目時間，避免整場 0 分
-    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 350 ? rawAt : song
+    // 若手機時鐘嚴重異常偏移超過 1500ms，才退回主機當下曲目時間；保留 ±350ms 拍點校正與網路延遲補償
+    const at = Number.isFinite(rawAt) && Math.abs(rawAt - song) <= 1500 ? Math.max(0, rawAt) : song
     const lane = Number(input.inputData?.lane)
     const r = this.logic.hit(input.playerId, lane, at)
     const player = this.ctx.player(input.playerId)
@@ -571,7 +571,8 @@ class DanceCopy implements MiniGame {
 
     // 倒數 4, 3, 2, 1 與謝幕提示
     if (this.started && song < LEAD_MS) {
-      const num = Math.ceil((LEAD_MS - song) / BEAT_MS)
+      const activeBeatMs = this.ctx.music ? 60000 / this.ctx.music.bpm : BEAT_MS
+      const num = Math.ceil((LEAD_MS - song) / activeBeatMs)
       draw.roundRect(g, 190, 220, 180, 180, 90, 'rgba(15, 23, 42, 0.78)', '#ffd23f', 6)
       draw.text(g, `${num}`, 280, 314, 118, '#ffd23f')
     } else if (this.started && song > this.logic.lastNoteMs + 300) {

@@ -19,16 +19,16 @@ export const CUSTOM_TRACK_OFFSET = 20
 
 /** 10 首新匯入的 40 秒真實 MP3 節奏曲目（精準實測 BPM 與第一拍相位） */
 export const CUSTOM_MP3_TRACKS: readonly CustomMp3Spec[] = [
-  { id: 'N01', title: '01 Neon Party', file: 'custom/01-neon-party.mp3', bpm: 124, offset: 0.083, duration: 40 },
-  { id: 'N02', title: '02 City Drift', file: 'custom/02-city-drift.mp3', bpm: 130, offset: 0.058, duration: 40 },
-  { id: 'N03', title: '03 Bubble Rush', file: 'custom/03-bubble-rush.mp3', bpm: 123, offset: 0.085, duration: 40 },
-  { id: 'N04', title: '04 Turbo Sparks', file: 'custom/04-turbo-sparks.mp3', bpm: 150, offset: 0.09, duration: 40 },
-  { id: 'N05', title: '05 Afterglow Circuit', file: 'custom/05-afterglow-circuit.mp3', bpm: 112, offset: 0.365, duration: 40 },
-  { id: 'N06', title: '06 Sunset Arcade', file: 'custom/06-sunset-arcade.mp3', bpm: 100, offset: 0.105, duration: 40 },
-  { id: 'N07', title: '07 Peach Soda', file: 'custom/07-peach-soda.mp3', bpm: 93, offset: 0.125, duration: 40 },
-  { id: 'N08', title: '08 City Lights', file: 'custom/08-city-lights.mp3', bpm: 100, offset: 0.12, duration: 40 },
-  { id: 'N09', title: '09 Moonlit Steps', file: 'custom/09-moonlit-steps.mp3', bpm: 88, offset: 0.061, duration: 40 },
-  { id: 'N10', title: '10 Golden Hour', file: 'custom/10-golden-hour.mp3', bpm: 103, offset: 0.112, duration: 40 },
+  { id: 'N01', title: '01 Neon Party', file: 'custom/01-neon-party.mp3', bpm: 124, offset: 0.067, duration: 40 },
+  { id: 'N02', title: '02 City Drift', file: 'custom/02-city-drift.mp3', bpm: 130, offset: 0.06, duration: 40 },
+  { id: 'N03', title: '03 Bubble Rush', file: 'custom/03-bubble-rush.mp3', bpm: 123, offset: 0.073, duration: 40 },
+  { id: 'N04', title: '04 Turbo Sparks', file: 'custom/04-turbo-sparks.mp3', bpm: 150, offset: 0.077, duration: 40 },
+  { id: 'N05', title: '05 Afterglow Circuit', file: 'custom/05-afterglow-circuit.mp3', bpm: 112, offset: 0.359, duration: 40 },
+  { id: 'N06', title: '06 Sunset Arcade', file: 'custom/06-sunset-arcade.mp3', bpm: 100, offset: 0.097, duration: 40 },
+  { id: 'N07', title: '07 Peach Soda', file: 'custom/07-peach-soda.mp3', bpm: 93, offset: 0.118, duration: 40 },
+  { id: 'N08', title: '08 City Lights', file: 'custom/08-city-lights.mp3', bpm: 100, offset: 0.109, duration: 40 },
+  { id: 'N09', title: '09 Moonlit Steps', file: 'custom/09-moonlit-steps.mp3', bpm: 88, offset: 0.052, duration: 40 },
+  { id: 'N10', title: '10 Golden Hour', file: 'custom/10-golden-hour.mp3', bpm: 103, offset: 0.118, duration: 40 },
 ]
 
 const CONDUCTOR_CLASSIC_NAMES = [

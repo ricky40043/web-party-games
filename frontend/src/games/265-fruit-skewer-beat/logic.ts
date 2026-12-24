@@ -7,7 +7,7 @@ export class Logic extends PartyRound{
    if (grid?.length) {
      for (const {t,index} of playableTimes(grid,1200,(duration-.45)*1000,false)) {
        // 連推需留出收手時間，過快時只取強拍。
-       if (index%2 && (index%4 !== 3 || grid[index]-grid[index-1]<.46 || grid[index+1]-grid[index]<.46)) continue
+       if (index%2 && (index%4 !== 3 || grid[index]-grid[index-1]<.46 || (grid[index+1]!==undefined && grid[index+1]-grid[index]<.46))) continue
        this.beats.push(t/1000)
      }
    } else {

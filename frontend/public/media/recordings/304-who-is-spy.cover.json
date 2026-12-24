@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "304-who-is-spy",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:15:28.749Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 59103,
+  "sha256": "076246b0ba6422b0bfec65622d39adaa9860f62a82b466f8639160f3bf528816"
+}

@@ -42,7 +42,7 @@ export class OnOffScene {
       scene.add(root);this.tiles.push(root)
     })
     ctx.players.forEach((p,i)=>{
-      const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.visible=false
+      const ch=new three.PartyCharacter(p,i);ch.setFacing(0);ch.setLabelVisible(false);ch.root.visible=false
       scene.add(ch.root);this.chars.set(p.id,ch)
     })
   }

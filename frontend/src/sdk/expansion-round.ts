@@ -57,6 +57,8 @@ export abstract class ExpansionRound implements MiniGame {
   protected abstract play(input:PlayerInput):void
   protected abstract simulate(dt:number,now:number):void
   protected abstract renderGame(dt:number,now:number):void
+  /** Runs once the characters have taken this frame's pose: place anything they hold here. */
+  protected afterCharacters(_dt:number,_now:number){}
   protected abstract scores():Record<string,number>
   protected details():Record<string,string> {return Object.fromEntries(Object.entries(this.scores()).map(([id,s])=>[id,s.toFixed(0)+' 分']))}
   protected teams():Record<string,string>|undefined {return undefined}
@@ -66,10 +68,16 @@ export abstract class ExpansionRound implements MiniGame {
   protected reconnect(_id:string):void {}
   protected extraHud(_g:CanvasRenderingContext2D):void {}
   protected cameraTargets():three.CameraTarget[]|null {return null}
+  /** Faces the camera (+Z of its parent) unless the game turns it; vehicles model their nose along +Z too. */
   protected character(id:string,parent:THREE.Object3D=this.field,x=0,y=0,z=0) {
     const i=this.ctx.players.findIndex(p=>p.id===id)
     const c=new three.PartyCharacter(this.ctx.players[i],i)
-    c.root.position.set(x,y,z); parent.add(c.root); this.chars.set(id,c); return c
+    c.setFacing(0); c.root.position.set(x,y,z); parent.add(c.root); this.chars.set(id,c); return c
+  }
+  /** Turn a character the way it is travelling; standing still it keeps its heading, or takes `rest`. */
+  protected faceMove(c:three.PartyCharacter,dx:number,dz:number,rest?:number) {
+    if(Math.hypot(dx,dz)>.1)c.setFacing(Math.atan2(dx,dz))
+    else if(rest!==undefined)c.setFacing(rest)
   }
   protected stationGrid(spacing=5,depth=7) {
     const n=this.ctx.players.length,cols=Math.min(4,n),rows=Math.ceil(n/cols)
@@ -148,7 +156,7 @@ export abstract class ExpansionRound implements MiniGame {
       if(!this.paused){
         this.engine.camera.position.copy(this.camPos).sub(this.camLook).multiplyScalar(1+.1*Math.max(0,1-(t-first)/2200)).add(this.camLook)
         this.engine.camera.lookAt(this.camLook)
-        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.updateVisuals(dt,(t-first)/1000);this.engine.render();this.paint()
+        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,0);this.updateVisuals(dt,(t-first)/1000);this.engine.render();this.paint()
       }
       this.ctx.requestFrame(frame)
     }
@@ -196,7 +204,7 @@ export abstract class ExpansionRound implements MiniGame {
   private driveAutoMotion(dt:number,now:number){
     if(dt<=0.0001)return
     const id=this.ctx.gameId
-    const isPullGame=/tug|pull|pump|row|paddle|reel|rope|drill|saw|windup|climb|swing/i.test(id)
+    const isPullGame=/(^|-)(tug|pull|pump|row|paddle|reel|rope|drill|saw|windup|climb|swing)/i.test(id)
     for(const [pid,ch] of this.chars){
       const cur=ch.root.position
       const prev=this.prevPos.get(pid)
@@ -213,7 +221,7 @@ export abstract class ExpansionRound implements MiniGame {
       // currentAction, not currentAnim: semantic actions such as 'aim' or 'drive' fall back to legacy 'idle'
       if(ch.currentAction!=='idle'&&!this.autoDriven.has(pid))continue
       const inp=this.lastInput.get(pid)
-      const recent=inp!==undefined&&now-inp.at<0.32
+      const recent=inp!==undefined&&now-inp.at<0.45
       let next:'idle'|'run'|'jump'|'attack'|'swing'='idle'
       let spd=1
       if(lifted>0.42){
@@ -255,7 +263,7 @@ export abstract class ExpansionRound implements MiniGame {
     if(this.endedAt!==null){
       const age=now-this.endedAt
       if(age>=.65&&!this.podium.group.visible){
-        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0)})
+        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0);c.undress()})
         this.field.visible=false
         if(this.polishedVisuals){this.framing.reset(this.engine.camera);if(this.backdrop)this.backdrop.root.visible=false;if(this.sceneryDressing)this.sceneryDressing.visible=false}
         this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
@@ -263,7 +271,7 @@ export abstract class ExpansionRound implements MiniGame {
       }
       if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
     }
-    this.chars.forEach(c=>c.update(dt));this.particles.update(dt);if(this.endedAt===null)this.updateVisuals(dt,now);this.engine.render();this.paint()
+    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null)this.updateVisuals(dt,now);this.engine.render();this.paint()
   }
   private ranks(){
     const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()

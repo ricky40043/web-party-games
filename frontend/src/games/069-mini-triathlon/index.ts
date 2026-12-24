@@ -349,15 +349,11 @@ class MiniTriathlonGame implements MiniGame {
       if (stage === 'swim') {
         holderY = -0.6
         holderX = x - SWIM_BODY_SHIFT
-        pitch = -1.35
         if (a.chokeTimer > 0) ch.setAnimation('hit', 1)
-        else if (a.v > 1) ch.setAnimation('run', 0.55 + Math.min(1.2, a.v / 24))
-        else ch.setAnimation('idle', 1)
+        else ch.setAnimation('swim', 0.55 + Math.min(1.2, a.v / 24))
       } else if (stage === 'bike') {
         holderY = 0.62
-        pitch = -0.22
-        if (a.v > 1) ch.setAnimation('run', 0.6 + a.cadence * 1.6)
-        else ch.setAnimation('idle', 1)
+        ch.setAnimation('ride', 0.3 + a.cadence * 1.6)
       } else if (done) {
         ch.setAnimation('victory', 1.1)
       } else if (a.v > 0.5) {

@@ -80,6 +80,7 @@ class LumberChop implements MiniGame {
       ch.root.position.set(tower.x - PLAYER_OFFSET_X, 0.08, 0.15)
       ch.setFacing(Math.PI / 2) // 站在左側面向右側樹幹
       ch.setAnimation('idle', 1)
+      ch.hold(tower.axePivot, { turn: three.HOLD_UPRIGHT, grip: new THREE.Vector3(0, 0.12, 0), both: true })
       this.engine.scene.add(ch.root)
       this.chars.set(pl.id, ch)
     })

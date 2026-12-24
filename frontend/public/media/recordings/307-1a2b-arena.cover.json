@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "307-1a2b-arena",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:18:41.870Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 88057,
+  "sha256": "31e587151d138e4d2fdf0fafb61a814488f2a2d6ccd4e62f72ba31746a0a8f49"
+}

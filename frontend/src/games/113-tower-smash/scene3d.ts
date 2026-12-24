@@ -75,6 +75,7 @@ export function buildTowerArena(players: RosterPlayer[]) {
     head.position.y = 1.4
     hammer.add(handle, head)
     station.add(hammer)
+    char.hold(hammer, { turn: three.HOLD_UPRIGHT, grip: new THREE.Vector3(0, 0.25, 0), both: true })
     const blocks: THREE.Group[] = []
     for (let j = 0; j < SEGMENTS; j++) {
       const group = new THREE.Group()

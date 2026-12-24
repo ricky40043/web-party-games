@@ -55,7 +55,7 @@ const localSong=()=>runtime?.ctx.music?.position()
 const senders=new Map<string,InputSender>()
 let generation=0,disposed=false
 const rhythmGame=computed(()=>!!game.value&&isRhythmGame(game.value.gameId))
-const customController=computed(()=>Boolean(game.value?.controller.snowSling||game.value?.controller.voyageRoll||game.value?.controller.laundryRing))
+const customController=computed(()=>Boolean(game.value?.controller.snowSling||game.value?.controller.voyageRoll||game.value?.controller.laundryRing||game.value?.controller.kartChase||game.value?.controller.twoTypesPad||game.value?.controller.spyPad||game.value?.controller.drawGuessPad||game.value?.controller.beautyCam||game.value?.controller.arena1a2bPad||game.value?.controller.partyBingoPad||game.value?.controller.memoryFlashPad||game.value?.controller.triviaKingPad||game.value?.controller.ultimateCodePad||game.value?.controller.battle2048Pad||game.value?.controller.qaDuelPad||game.value?.controller.timeBombPad||game.value?.controller.rhythmChainPad||game.value?.controller.bopomofoPad||game.value?.controller.wordChainPad))
 const direct=computed(()=>!!game.value&&!rhythmGame.value&&!customController.value&&directTypes.has(game.value.controller.type))
 const axis=computed(()=>game.value?.controller.type==='joystick'||game.value?.controller.type==='tilt')
 const simple=computed(()=>direct.value&&!axis.value)
@@ -64,6 +64,21 @@ const help=computed(()=>{
  if(game.value?.controller.snowSling)return '左手搖桿或方向鍵 WASD 移動；右邊按住蓄力（越久越遠）、往後拉瞄準，放開丟雪球'
  if(game.value?.controller.voyageRoll)return '雙手橫握，隕石到外圈時點擊或長按，轉動手機對準綠色航道'
  if(game.value?.controller.laundryRing)return '音符抵達判定點時觸碰圓盤'
+ if(game.value?.controller.twoTypesPad)return '在下方手機面板選 A／B；主角可換題，也可點大螢幕「電腦作答」加速試玩'
+ if(game.value?.controller.spyPad)return '點擊底牌偷看詞彙，依序發言與投票淘汰可疑對象'
+ if(game.value?.controller.drawGuessPad)return '描述者看答案口述；畫家於下方畫布作畫並輸入猜題'
+ if(game.value?.controller.beautyCam)return '開相機自拍上傳（試玩可點「一鍵拍貼測試照」），再到主畫面評選 1–5 名'
+ if(game.value?.controller.arena1a2bPad)return '先設定秘密密碼，再猜對手的 xAyB 數字密碼'
+ if(game.value?.controller.partyBingoPad)return '開號後點擊盤面上的號碼格劃線，比拚最快賓果連線'
+ if(game.value?.controller.memoryFlashPad)return '記住大螢幕場景細節，再於手機四選一搶答'
+ if(game.value?.controller.triviaKingPad)return '限時四選一搶答台灣冷知識，連擊越長分數越高'
+ if(game.value?.controller.ultimateCodePad)return '輪流輸入安全區間內整數縮圈，千萬別踩中炸彈數字'
+ if(game.value?.controller.battle2048Pad)return '滑動或點方向鍵合併相同數字方塊衝高分'
+ if(game.value?.controller.qaDuelPad)return '同步搶答四選一對決，首位答對享閃電加分'
+ if(game.value?.controller.timeBombPad)return '依話題口頭回答後交棒（或切打字模式），別讓炸彈在手上爆掉'
+ if(game.value?.controller.rhythmChainPad)return '跟著 BPM 鼓點節拍輪流接龍，單機可直接點大螢幕主持按鈕'
+ if(game.value?.controller.bopomofoPad)return '看注音聲母搶答或輸入中文詞彙，單機可直接點大螢幕判分'
+ if(game.value?.controller.wordChainPad)return '依分類主題限時接出不重複詞彙，單機可直接點大螢幕主持按鈕'
  if(game.value?.controller.swingDirection==='forward')return '螢幕朝自己，水果到線時把手機向前短推。電腦可按空白鍵模擬。'
  if(rhythmGame.value&&game.value?.controller.type==='swing')return '依拍點揮動手機，電腦可按空白鍵模擬'
  if(rhythmGame.value&&game.value?.controller.type==='joystick')return '搖桿或方向鍵推對方向，再按動作鍵或空白鍵'

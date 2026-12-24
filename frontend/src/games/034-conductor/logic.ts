@@ -110,11 +110,31 @@ export class ConductorLogic {
   swing(id: string, inputT: number, now: number): Hit | null {
     const m = this.musicians.get(id)
     if (!m || this.isOver(now)) return null
-    const idx = this.nearestBeat(inputT)
+    let idx = this.nearestBeat(inputT)
     if (idx < 0) return null
-    const offsetMs = Math.round((inputT - this.beats[idx]) * 1000)
+    let offsetMs = Math.round((inputT - this.beats[idx]) * 1000)
     let grade = gradeOf(Math.abs(offsetMs))
-    if (grade !== 'miss' && (m.hit.has(idx) || idx < m.next)) grade = 'miss' // 同一拍只算一次
+    // 連續快揮稍微提早時，幾何最近拍可能是剛打過的前一拍；
+    // 先檢查相鄰尚未判定且仍在 OK_MS 內的拍點，避免把提早揮下一拍誤判成重複亂揮。
+    if (m.hit.has(idx) || idx < m.next) {
+      let altIdx = -1
+      let altAbs = Infinity
+      for (let j = Math.max(m.next, idx - 1); j <= Math.min(this.beats.length - 1, idx + 1); j++) {
+        if (j === idx || m.hit.has(j)) continue
+        const off = Math.abs(Math.round((inputT - this.beats[j]) * 1000))
+        if (off <= OK_MS && off < altAbs) {
+          altAbs = off
+          altIdx = j
+        }
+      }
+      if (altIdx >= 0) {
+        idx = altIdx
+        offsetMs = Math.round((inputT - this.beats[idx]) * 1000)
+        grade = gradeOf(Math.abs(offsetMs))
+      } else if (grade !== 'miss') {
+        grade = 'miss' // 同一拍只算一次
+      }
+    }
     let hit: Hit
     if (grade === 'miss') {
       m.combo = 0

@@ -72,7 +72,7 @@ export class DefuseScene {
       const cols=Math.min(4,t.team.members.length),cw=(w-60)/cols
       t.team.members.forEach((id,k)=>{
         const p=ctx.player(id);if(!p)return
-        const ch=new three.PartyCharacter(p,ctx.players.indexOf(p))
+        const ch=new three.PartyCharacter(p,ctx.players.indexOf(p));ch.setFacing(0)
         ch.root.scale.setScalar(0.72)
         ch.root.position.set(px(x+30+cw*(k%cols)+cw/2),py(925+Math.floor(k/cols)*110),0.7)
         ch.setLabelVisible(false);this.engine.scene.add(ch.root);chars.set(id,ch)

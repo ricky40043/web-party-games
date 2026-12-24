@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"errors"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -15,6 +17,7 @@ import (
 
 	"party-games/internal/catalog"
 	"party-games/internal/config"
+	"party-games/internal/photo"
 	"party-games/internal/room"
 	"party-games/internal/ws"
 
@@ -54,6 +57,8 @@ func main() {
 	cat := catalog.MustLoad()
 	rooms := room.NewService(cfg.MaxPlayersPerRoom, cfg.RoomIDLength)
 	hub := ws.NewHub(rooms, cat, cfg.FrontendURL)
+	photos := photo.New(photo.DefaultLimits())
+	hub.SetOnRoomClosed(func(id string) { photos.PurgeRoom(id) })
 	go hub.Run()
 
 	done := 0
@@ -64,7 +69,7 @@ func main() {
 	}
 	log.Printf("🎮 遊戲目錄 %d 款，已完成 %d 款", len(cat.All()), done)
 
-	server := &http.Server{Handler: setupRoutes(cfg, hub)}
+	server := &http.Server{Handler: setupRoutes(cfg, hub, photos)}
 	go func() {
 		log.Printf("🎉 Web Party Games 啟動於 %s（WebSocket /ws）", listener.Addr())
 		if err := server.Serve(listener); err != nil && err != http.ErrServerClosed {
@@ -83,14 +88,20 @@ func main() {
 	log.Println("✅ 已關閉")
 }
 
-func setupRoutes(cfg *config.Config, hub *ws.Hub) *gin.Engine {
+func setupRoutes(cfg *config.Config, hub *ws.Hub, photos *photo.Store) *gin.Engine {
 	router := gin.New()
 	router.Use(gin.Recovery())
 	router.Use(corsMiddleware(cfg))
 	router.Use(cacheMiddleware())
 
 	router.GET("/api/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok", "time": time.Now().UnixMilli(), "stats": hub.HealthStats()})
+		pCount, pRooms, pBytes := photos.Stats()
+		c.JSON(http.StatusOK, gin.H{
+			"status": "ok",
+			"time":   time.Now().UnixMilli(),
+			"stats":  hub.HealthStats(),
+			"photos": gin.H{"count": pCount, "rooms": pRooms, "bytes": pBytes},
+		})
 	})
 	router.GET("/api/rooms/:id", func(c *gin.Context) {
 		res := hub.LookupRoom(c.Param("id"))
@@ -99,6 +110,56 @@ func setupRoutes(cfg *config.Config, hub *ws.Hub) *gin.Engine {
 			return
 		}
 		c.JSON(http.StatusOK, res)
+	})
+	router.POST("/api/rooms/:id/photos", func(c *gin.Context) {
+		roomID := strings.ToUpper(strings.TrimSpace(c.Param("id")))
+		playerID := strings.TrimSpace(c.GetHeader("X-Player-Id"))
+		playerToken := strings.TrimSpace(c.GetHeader("X-Player-Token"))
+		if !hub.VerifyRoomPlayer(roomID, playerID, playerToken) {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "玩家身分驗證失敗"})
+			return
+		}
+		limits := photos.Limits()
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limits.MaxPhotoBytes+256*1024)
+		file, _, err := c.Request.FormFile("photo")
+		if err != nil {
+			var maxBytesErr *http.MaxBytesError
+			if errors.As(err, &maxBytesErr) {
+				c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": "照片太大"})
+				return
+			}
+			c.JSON(http.StatusBadRequest, gin.H{"error": "缺少照片欄位 photo"})
+			return
+		}
+		defer file.Close()
+		data, err := io.ReadAll(io.LimitReader(file, limits.MaxPhotoBytes+1))
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "讀取照片失敗"})
+			return
+		}
+		p, err := photos.Put(roomID, data)
+		if err != nil {
+			switch {
+			case errors.Is(err, photo.ErrTooLarge):
+				c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": err.Error()})
+			case errors.Is(err, photo.ErrRoomQuota):
+				c.JSON(http.StatusTooManyRequests, gin.H{"error": err.Error()})
+			default:
+				c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			}
+			return
+		}
+		c.JSON(http.StatusCreated, gin.H{"photoId": p.ID, "url": "/api/photos/" + p.ID})
+	})
+	router.GET("/api/photos/:photoId", func(c *gin.Context) {
+		p, err := photos.Get(c.Param("photoId"))
+		if err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "找不到這張照片"})
+			return
+		}
+		c.Header("Cache-Control", "private, max-age=3600")
+		c.Header("X-Content-Type-Options", "nosniff")
+		c.Data(http.StatusOK, p.ContentType, p.Data)
 	})
 	router.GET("/ws", func(c *gin.Context) { ws.ServeWS(hub, c.Writer, c.Request) })
 	router.Static("/assets", filepath.Join(staticRoot, "assets"))
@@ -158,8 +219,8 @@ func corsMiddleware(cfg *config.Config) gin.HandlerFunc {
 				}
 			}
 		}
-		c.Header("Access-Control-Allow-Methods", "GET, OPTIONS")
-		c.Header("Access-Control-Allow-Headers", "Origin, Content-Type, Accept")
+		c.Header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		c.Header("Access-Control-Allow-Headers", "Origin, Content-Type, Accept, X-Player-Id, X-Player-Token")
 		if c.Request.Method == http.MethodOptions {
 			c.AbortWithStatus(http.StatusNoContent)
 			return

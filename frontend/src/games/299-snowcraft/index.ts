@@ -107,7 +107,7 @@ class SnowGame implements MiniGame{
   }
   for(const f of this.logic.fighters){
    const c=this.chars.get(f.id)!,ring=this.rings.get(f.id)!,stun=f.stunUntil>this.logic.now
-   c.root.position.set(f.x,0,f.y);c.root.visible=f.hp>0;c.setFacing(f.face);c.setAnimation(stun?'hit':this.logic.now-f.thrownAt<.3?'attack':Math.hypot(f.vx,f.vy)>.1?'run':'idle');c.update(dt)
+   c.root.position.set(f.x,0,f.y);c.root.visible=f.hp>0;c.setFacing(f.face);c.setAnimation(stun?'hit':this.logic.now-f.thrownAt<.45?'attack':Math.hypot(f.vx,f.vy)>.1?'run':'idle');c.update(dt)
    ring.position.set(f.x,.02,f.y);ring.visible=f.hp>0
    if(!f.hp)continue
    const point=position(f.x,f.y,2.15)

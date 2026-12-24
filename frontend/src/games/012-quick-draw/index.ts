@@ -8,6 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import { Arsenal } from '@/sdk/three/weapons'
 import { fallbackHoldMs, makeWaits, QuickDrawLogic, ROUNDS, type Phase } from './logic'
 import { attachWesternGear, buildWesternScene, type PlayerRig, type WesternSceneRefs } from './scene3d'
 
@@ -21,6 +22,7 @@ class QuickDraw implements MiniGame {
   private podium!: three.PodiumRig
   private chars = new Map<string, three.PartyCharacter>()
   private rigs = new Map<string, PlayerRig>()
+  private arsenal!: Arsenal
   private hud!: Canvas2D
 
   private now = 0
@@ -74,7 +76,8 @@ class QuickDraw implements MiniGame {
     this.podium = new three.PodiumRig(new THREE.Vector3(0, 0, 80))
     this.engine.scene.add(this.podium.group)
 
-    // 5. 建立 1～8 隻動物選手並戴上 3D 小牛仔帽與軟木塞玩具槍
+    // 5. 建立 1～8 隻動物選手並戴上 3D 小牛仔帽；忍者拿苦無，其他人拿步槍
+    this.arsenal = new Arsenal(this.engine.scene)
     this.ctx.players.forEach((p, i) => {
       const ch = new three.PartyCharacter(p, i)
       const pos = this.western.playerPositions[i] ?? new THREE.Vector3(0, 0, 2)
@@ -84,6 +87,7 @@ class QuickDraw implements MiniGame {
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)
 
+      this.arsenal.arm(ch)
       const rig = attachWesternGear(this.engine.scene, ch, pos, p.hex)
       this.rigs.set(p.id, rig)
     })
@@ -108,7 +112,9 @@ class QuickDraw implements MiniGame {
       this.preTime += dt
       this.western.updateAmbient(dt, this.preTime, 0.2, null)
       this.updateIntroCamera(dt)
+      this.arsenal.aim()
       this.chars.forEach((ch) => ch.update(dt))
+      this.arsenal.update(dt)
       this.engine.render()
       this.renderHud()
       this.ctx.requestFrame(preTick)
@@ -138,7 +144,6 @@ class QuickDraw implements MiniGame {
       this.ctx.sendToPlayers({ prompt: '💥 偷跑！這輪出局', locked: true }, [input.playerId])
       if (ch && rig) {
         ch.setAnimation('hit', 1.2)
-        rig.gun.visible = false
         rig.spotRing.color.setHex(0xff3b30)
         rig.spotRing.emissive.setHex(0xff3b30)
         rig.spotRing.emissiveIntensity = 0.95
@@ -153,18 +158,12 @@ class QuickDraw implements MiniGame {
       const ms = this.logic.players.get(input.playerId)!.reactMs!
       this.ctx.sendToPlayers({ prompt: `🔫 砰！${ms} ms`, locked: true }, [input.playerId])
       if (ch && rig) {
-        ch.setAnimation('attack', 1.5)
-        rig.gun.visible = true
-        rig.gunRecoil = 1
-        rig.flashTimer = 0.18
-        rig.muzzleFlash.visible = true
+        // 朝自己正前方（鏡頭側）的街道出手
+        this.arsenal.fire(ch, new THREE.Vector3(rig.x, 0.9, rig.z + 9))
+        ch.setAnimation(this.arsenal.action(ch) ?? 'attack')
         rig.spotRing.color.setHex(0xffe066)
         rig.spotRing.emissive.setHex(0xffe066)
         rig.spotRing.emissiveIntensity = 0.9
-        // 噴出金白星光與煙霧
-        this.particles.spawnSparks(rig.x + 0.4, 1.35, rig.z + 0.85, 0xffe066, 12)
-        this.particles.spawnSparks(rig.x + 0.4, 1.35, rig.z + 0.85, 0xffffff, 8)
-        this.particles.spawnDust(rig.x + 0.4, 1.25, rig.z + 0.95, 5)
       }
     }
   }
@@ -230,8 +229,6 @@ class QuickDraw implements MiniGame {
         const rig = this.rigs.get(p.id)
         ch?.setAnimation('idle', 1)
         if (rig) {
-          rig.gun.visible = false
-          rig.muzzleFlash.visible = false
           rig.winBeam.visible = false
           rig.beamAlpha = 0
           const c = new THREE.Color(p.hex).getHex()
@@ -287,10 +284,9 @@ class QuickDraw implements MiniGame {
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 對決結束！頒獎典禮！', locked: true })
 
-    // 收起玩具槍與勝利光柱
+    // 收起武器與勝利光柱
+    this.arsenal.disarm()
     this.rigs.forEach((rig) => {
-      rig.gun.visible = false
-      rig.muzzleFlash.visible = false
       rig.winBeam.visible = false
     })
 
@@ -299,6 +295,7 @@ class QuickDraw implements MiniGame {
   }
 
   private updateCharactersAndRigs(dt: number, now: number, phase: Phase) {
+    this.arsenal.aim()
     this.ctx.players.forEach((p) => {
       const ch = this.chars.get(p.id)
       const rig = this.rigs.get(p.id)
@@ -313,23 +310,6 @@ class QuickDraw implements MiniGame {
         }
       }
 
-      // 槍口閃焰與後座力衰減
-      if (rig.flashTimer > 0) {
-        rig.flashTimer = Math.max(0, rig.flashTimer - dt)
-        rig.muzzleFlash.visible = rig.flashTimer > 0
-        rig.muzzleFlash.rotation.z += dt * 28
-        rig.muzzleFlash.scale.setScalar(0.6 + (rig.flashTimer / 0.18) * 0.9)
-      } else {
-        rig.muzzleFlash.visible = false
-      }
-
-      if (rig.gunRecoil > 0) {
-        rig.gunRecoil = Math.max(0, rig.gunRecoil - dt * 5.5)
-        rig.gun.rotation.x = Math.PI / 2 - rig.gunRecoil * 0.45
-      } else {
-        rig.gun.rotation.x = Math.PI / 2
-      }
-
       // 勝利光柱脈動
       if (rig.winBeam.visible) {
         rig.winBeamMat.opacity = rig.beamAlpha * (0.78 + 0.22 * Math.sin(now * 9))
@@ -338,12 +318,13 @@ class QuickDraw implements MiniGame {
 
       // 拔槍後稍久轉回專注姿態（若還沒進 result）
       const shot = this.shotAt.get(p.id)
-      if (phase === 'draw' && shot !== undefined && now - shot > 0.45 && ch.currentAnim === 'attack') {
+      if (phase === 'draw' && shot !== undefined && !this.arsenal.action(ch) && (ch.currentAction === 'shoot' || ch.currentAction === 'throw')) {
         ch.setAnimation('idle', 1.1)
       }
 
       ch.update(dt)
     })
+    this.arsenal.update(dt, (ch) => ch.currentAnim !== 'fall')
   }
 
   private baseCamDistance() {
@@ -576,6 +557,7 @@ class QuickDraw implements MiniGame {
     this.destroyed = true
     this.ctx.audio.stopBgm()
     this.particles?.dispose()
+    this.arsenal?.dispose()
     this.engine?.dispose()
   }
 }

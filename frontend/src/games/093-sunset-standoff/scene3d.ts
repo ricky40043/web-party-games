@@ -72,14 +72,14 @@ export class SunsetScene {
     this.chars.forEach(ch=>{ch.root.visible=false})
     if(keeper&&phase!=='done'){
       const ch=this.chars.get(keeper)
-      if(ch){ch.root.visible=true;ch.root.position.set(px(960),py(1000),0.65);ch.root.scale.setScalar(0.58);ch.setAnimation(reveal&&t<1?'swing':'idle');ch.update(dt)}
+      if(ch){ch.root.visible=true;ch.root.position.set(px(960),py(1000),0.65);ch.root.scale.setScalar(0.58);ch.setFacing(Math.PI);ch.setAnimation(reveal&&t<1?'swing':'idle');ch.update(dt)}
     }
     if(reveal&&last){
       for(let z=0;z<3;z++){
         const ids=Object.keys(last.choices).filter(id=>last.choices[id]===z),cols=Math.min(4,ids.length)
         ids.forEach((id,i)=>{
           const ch=this.chars.get(id);if(!ch)return
-          ch.root.visible=true;ch.root.scale.setScalar(ids.length>4?0.42:0.50)
+          ch.root.visible=true;ch.root.scale.setScalar(ids.length>4?0.42:0.50);ch.setFacing(0)
           ch.root.position.set(px(ZONE[z]+(i%cols-(cols-1)/2)*105),py(740+Math.floor(i/cols)*88),0.9)
           ch.setAnimation(t>=1?(last.wet.includes(id)?'hit':'victory'):'idle');ch.update(dt)
         })

@@ -103,6 +103,8 @@ class FlashlightHunt implements MiniGame {
       ch.setLabelVisible(false)
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
+      const torch = this.nightScene.beams.get(p.id)?.torchGroup
+      if (torch) ch.hold(torch, { aimed: true })
       this.chars.set(p.id, ch)
     })
 
@@ -388,12 +390,11 @@ class FlashlightHunt implements MiniGame {
       const b = this.logic.beams.get(p.id)
       if (!ch || !b) return
 
-      // 依光圈左右位置微微轉身（幅度克制，保持正面可愛表情可見）
+      // 面向自己照著的光圈，手電筒才會指向身體前方
       const spot = this.nightScene.charSpots[i]
       if (spot) {
         arenaToWorld(b.x, b.y, tmpVec)
-        const dx = tmpVec.x - spot.x
-        ch.setFacing(THREE.MathUtils.clamp(dx * 0.04, -0.45, 0.45))
+        ch.setFacing(Math.atan2(tmpVec.x - spot.x, tmpVec.z - spot.z))
       }
 
       const celebrating = (this.celebrateUntil.get(p.id) ?? 0) > now

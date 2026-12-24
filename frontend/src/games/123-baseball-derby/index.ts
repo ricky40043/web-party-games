@@ -24,6 +24,7 @@ class Game extends ExpansionRound{
    const bat=new THREE.Group();bat.position.set(-.45,1.05,1.75);group.add(bat)
    const handle=cylinder(bat,.07,.72,0x8b5e34,0,0,-.16);handle.rotation.x=Math.PI/2
    const barrel=cylinder(bat,.13,.83,0xe3b074,0,0,.52);barrel.rotation.x=Math.PI/2
+   c.hold(bat,{grip:new THREE.Vector3(0,0,-.38),both:true})
    const pitch=ball(group,.15,0xfff9ed),flight=ball(group,.15,0xfff9ed);pitch.visible=false;flight.visible=false
    for(const m of [pitch,flight]){const seam=mesh(m,new THREE.TorusGeometry(.14,.012,5,16),mat(0xe75a51));seam.rotation.y=.6}
    const zone=mesh(group,new THREE.TorusGeometry(.43,.035,6,20),mat(p.hex),0,.15,1.7);zone.rotation.x=Math.PI/2

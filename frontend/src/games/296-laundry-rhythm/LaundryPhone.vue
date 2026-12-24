@@ -277,7 +277,7 @@ function shake(eventTime?: number) {
 }
 
 const motion = useMotionGate((s: MotionSample) => {
- if (detector.push(s)) shake()
+ if (detector.push(s)) shake(s.t)
 })
 
 watch(

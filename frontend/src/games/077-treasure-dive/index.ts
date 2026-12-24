@@ -110,6 +110,9 @@ class TreasureDive implements MiniGame {
       ch.setLabelVisible(false)
       ch.setAnimation('idle', 1)
       rig.turn.add(ch.root)
+      ch.strap(rig.tank, 'back', new THREE.Vector3(0, -0.24, -0.23))
+      ch.strap(rig.mask, 'face', new THREE.Vector3(0, 0.1, 0.17))
+      ch.strap(rig.snorkel, 'face', new THREE.Vector3(0.16, 0.22, 0.06))
       this.engine.scene.add(rig.holder)
       this.chars.set(p.id, ch)
       this.divers.set(p.id, rig)
@@ -445,15 +448,16 @@ class TreasureDive implements MiniGame {
         ch.setAnimation('hit', 1.4)
       } else if (speed > 60 && !inSurface) {
         // 游泳：身體前傾接近水平，並依上下方向微調
-        lean = 1.05 + d.facingY * 0.6
+        // 動捕的游泳片段本身就是趴平的，只需加上下潛／上浮的角度
+        lean = ch.motionClip ? d.facingY * 1.1 : 1.05 + d.facingY * 0.6
         ch.setAnimation('run', 0.7 + Math.min(1, speed / 400) * 0.5)
       } else if (inSurface) {
         ch.setAnimation('idle', 1)
       } else {
-        lean = 0.5
+        lean = ch.motionClip ? 0 : 0.5
         ch.setAnimation('swing', 0.7)
       }
-      rig.turn.rotation.z += (-Math.max(0, Math.min(1.5, lean)) - rig.turn.rotation.z) * Math.min(1, dt * 8)
+      rig.turn.rotation.z += (-Math.max(-1.5, Math.min(1.5, lean)) - rig.turn.rotation.z) * Math.min(1, dt * 8)
       rig.shield.visible = d.surfacing
       // 氧氣瓶顏色隨氧氣量變化
       const oxy = d.oxygen / OXYGEN_MAX

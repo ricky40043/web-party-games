@@ -55,6 +55,9 @@ interface FloatingBanner {
   bornAt: number
 }
 
+/** 球心離掌心一個球半徑 */
+const PALM = new THREE.Vector3(0.3, 0, 0)
+
 class BasketShot implements MiniGame {
   private logic!: BasketShotLogic
   private engine!: three.PartyThreeEngine
@@ -179,6 +182,7 @@ class BasketShot implements MiniGame {
     this.streaks.set(input.playerId, nextStreak)
     const onFire = prevStreak >= 2 || (prevStreak >= 1 && shot.points > 0)
 
+    this.chars.get(input.playerId)?.hold(null)
     this.activeShots.set(input.playerId, {
       shot,
       impacted: false,
@@ -308,6 +312,7 @@ class BasketShot implements MiniGame {
       }
       const bob = Math.sin(now * 3.5 + lane.x) * 0.06
       lane.ball.position.set(lane.x + 0.36, 1.12 + bob, SHOOTER_Z - 0.35)
+      ch.hold(lane.ball, { grip: PALM, fist: 0.35 }) // 球托在掌心
     })
   }
 

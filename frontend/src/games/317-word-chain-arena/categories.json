@@ -1,0 +1,288 @@
+{
+  "general": [
+    {
+      "id": "g-country",
+      "group": "地理與旅遊",
+      "icon": "🌍",
+      "title": "國家名稱",
+      "hint": "說出世界各地的國家"
+    },
+    {
+      "id": "g-tw-place",
+      "group": "地理與旅遊",
+      "icon": "🗺️",
+      "title": "台灣地名",
+      "hint": "縣市、鄉鎮或知名景點都可以"
+    },
+    {
+      "id": "g-mrt",
+      "group": "地理與旅遊",
+      "icon": "🚇",
+      "title": "捷運站名",
+      "hint": "台北、新北、桃園、台中、高雄捷運皆可"
+    },
+    {
+      "id": "g-world-city",
+      "group": "地理與旅遊",
+      "icon": "🏙️",
+      "title": "世界城市",
+      "hint": "全球知名城市名稱"
+    },
+    {
+      "id": "g-travel-item",
+      "group": "地理與旅遊",
+      "icon": "🧳",
+      "title": "旅行會帶的東西",
+      "hint": "打包行李箱時一定會放的物品"
+    },
+    {
+      "id": "g-transport",
+      "group": "生活日常",
+      "icon": "🚄",
+      "title": "交通工具",
+      "hint": "陸海空各式載具都可以"
+    },
+    {
+      "id": "g-nature",
+      "group": "自然科學",
+      "icon": "⛈️",
+      "title": "自然現象",
+      "hint": "天氣、天文或地質奇觀"
+    },
+    {
+      "id": "g-course",
+      "group": "校園與職場",
+      "icon": "📚",
+      "title": "大學課程",
+      "hint": "必修、選修或通識課名稱"
+    },
+    {
+      "id": "g-major",
+      "group": "校園與職場",
+      "icon": "🎓",
+      "title": "大學科系",
+      "hint": "各學院的系所名稱"
+    },
+    {
+      "id": "g-job",
+      "group": "校園與職場",
+      "icon": "💼",
+      "title": "職業",
+      "hint": "三百六十行都可以"
+    },
+    {
+      "id": "g-movie",
+      "group": "影視娛樂",
+      "icon": "🎬",
+      "title": "電影名稱",
+      "hint": "中外經典或院線電影"
+    },
+    {
+      "id": "g-movie-num",
+      "group": "影視娛樂",
+      "icon": "🔢",
+      "title": "有數字的電影",
+      "hint": "片名中必須含有數字"
+    },
+    {
+      "id": "g-movie-color",
+      "group": "影視娛樂",
+      "icon": "🎨",
+      "title": "有顏色的電影",
+      "hint": "片名中必須含有顏色字詞"
+    },
+    {
+      "id": "g-hero",
+      "group": "影視娛樂",
+      "icon": "🦸",
+      "title": "男主角名字",
+      "hint": "電影或戲劇裡的男主角"
+    },
+    {
+      "id": "g-heroine",
+      "group": "影視娛樂",
+      "icon": "🌟",
+      "title": "女主角名字",
+      "hint": "電影或戲劇裡的女主角"
+    },
+    {
+      "id": "g-night-market",
+      "group": "美食天地",
+      "icon": "🍢",
+      "title": "台灣夜市小吃",
+      "hint": "逛夜市必買的經典美食"
+    },
+    {
+      "id": "g-breakfast",
+      "group": "美食天地",
+      "icon": "🥪",
+      "title": "早餐店餐點",
+      "hint": "台式或美式早餐店都算"
+    },
+    {
+      "id": "g-drink",
+      "group": "美食天地",
+      "icon": "🧋",
+      "title": "飲料名稱",
+      "hint": "手搖飲、超商飲品或咖啡茶類"
+    },
+    {
+      "id": "g-fruit",
+      "group": "美食天地",
+      "icon": "🍓",
+      "title": "水果名稱",
+      "hint": "當季或進口水果皆可"
+    },
+    {
+      "id": "g-hotpot",
+      "group": "美食天地",
+      "icon": "🍲",
+      "title": "火鍋必點配料",
+      "hint": "肉片、青菜、丸餃類都算"
+    },
+    {
+      "id": "g-fridge",
+      "group": "生活日常",
+      "icon": "🧊",
+      "title": "冰箱裡可能有的東西",
+      "hint": "食材、醬料、冰品或冷飲"
+    },
+    {
+      "id": "g-animal",
+      "group": "自然科學",
+      "icon": "🐾",
+      "title": "動物名稱",
+      "hint": "陸上、水中或空中的動物"
+    },
+    {
+      "id": "g-app",
+      "group": "科技生活",
+      "icon": "📱",
+      "title": "手機 App",
+      "hint": "社群、工具、影音或地圖應用程式"
+    },
+    {
+      "id": "g-cvs",
+      "group": "生活日常",
+      "icon": "🏪",
+      "title": "便利商店買得到的東西",
+      "hint": "食物、日用品或服務項目"
+    },
+    {
+      "id": "g-sport",
+      "group": "運動休閒",
+      "icon": "🏀",
+      "title": "運動項目",
+      "hint": "奧運項目或日常健身活動"
+    },
+    {
+      "id": "g-instrument",
+      "group": "藝文音樂",
+      "icon": "🎸",
+      "title": "樂器名稱",
+      "hint": "中西樂器、打擊或電子樂器"
+    },
+    {
+      "id": "g-furniture",
+      "group": "生活日常",
+      "icon": "🛋️",
+      "title": "房間裡的物品",
+      "hint": "家具、家電或日常擺飾"
+    },
+    {
+      "id": "g-stationery",
+      "group": "校園與職場",
+      "icon": "✏️",
+      "title": "文具用品",
+      "hint": "書桌或鉛筆盒裡常見的工具"
+    }
+  ],
+  "christmas": [
+    {
+      "id": "x-items",
+      "group": "聖誕快手",
+      "icon": "🎄",
+      "title": "聖誕節會出現的東西",
+      "hint": "挑戰快手！盡量喊出三字詞",
+      "lengthHint": "挑戰三字詞"
+    },
+    {
+      "id": "x-three-char",
+      "group": "聖誕快手",
+      "icon": "⚡",
+      "title": "聖誕節三字詞",
+      "hint": "原版聖誕快手！例如：聖誕樹、薑餅人",
+      "lengthHint": "三字詞加分氣勢"
+    },
+    {
+      "id": "x-tree-deco",
+      "group": "聖誕快手",
+      "icon": "✨",
+      "title": "聖誕樹上的裝飾品",
+      "hint": "掛飾、燈串或樹頂星星"
+    },
+    {
+      "id": "x-gift",
+      "group": "聖誕快手",
+      "icon": "🎁",
+      "title": "適合當聖誕禮物的東西",
+      "hint": "交換禮物想收到什麼？"
+    },
+    {
+      "id": "x-food",
+      "group": "聖誕快手",
+      "icon": "🍗",
+      "title": "聖誕節會吃的美食",
+      "hint": "大餐、甜點或溫暖熱飲"
+    },
+    {
+      "id": "x-song",
+      "group": "聖誕快手",
+      "icon": "🎶",
+      "title": "聖誕節會聽到的歌曲",
+      "hint": "中英文經典聖誕旋律都可以"
+    },
+    {
+      "id": "x-winter",
+      "group": "聖誕快手",
+      "icon": "⛄",
+      "title": "冬天保暖必備物品",
+      "hint": "衣物、配件或暖呼呼好物"
+    },
+    {
+      "id": "x-red-green",
+      "group": "聖誕快手",
+      "icon": "🎀",
+      "title": "紅色或綠色的聖誕小物",
+      "hint": "充滿節慶配色的東西"
+    },
+    {
+      "id": "x-party",
+      "group": "聖誕快手",
+      "icon": "🎉",
+      "title": "聖誕派對會玩的活動",
+      "hint": "遊戲、儀式或熱場橋段"
+    },
+    {
+      "id": "x-wish",
+      "group": "聖誕快手",
+      "icon": "💌",
+      "title": "聖誕卡片上的祝福語",
+      "hint": "一句暖心或搞笑的祝福"
+    },
+    {
+      "id": "x-north-pole",
+      "group": "聖誕快手",
+      "icon": "🦌",
+      "title": "北極與雪地會出現的事物",
+      "hint": "動物、風景或雪地裝備"
+    },
+    {
+      "id": "x-stocking",
+      "group": "聖誕快手",
+      "icon": "🧦",
+      "title": "可以放進聖誕襪的小物",
+      "hint": "塞得進襪子的驚喜小禮"
+    }
+  ]
+}

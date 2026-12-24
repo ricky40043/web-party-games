@@ -75,4 +75,33 @@ describe('共用 3D 角色系統', () => {
       expect(() => ch.update(0.2)).not.toThrow()
     }
   })
+
+  it('頒獎台前收起手上的道具；沒有動捕骨架的角色沿用遊戲擺的位置', () => {
+    const ch = new PartyCharacter({ id: 'p', name: 'p', avatar: '', color: 'red', hex: '#f00', character: Object.keys(CHARACTERS)[0], emoji: '' }, 0)
+    const bat = new THREE.Group(), flag = new THREE.Group()
+    ch.root.add(bat, flag); bat.position.set(1, 2, 3)
+    ch.hold(bat); ch.hold(flag, { hand: 'left' })
+    ch.update(1 / 60)
+    expect(bat.position.toArray()).toEqual([1, 2, 3])
+    ch.stow()
+    expect(bat.visible).toBe(false); expect(flag.visible).toBe(false)
+  })
+
+  it('掛在 gear 上的裝備跟著角色轉身', () => {
+    const ch = new PartyCharacter({ id: 'p', name: 'p', avatar: '', color: 'red', hex: '#f00', character: Object.keys(CHARACTERS)[0], emoji: '' }, 0)
+    ch.gear.add(new THREE.Group())
+    ch.setFacing(1.2)
+    ch.update(1 / 60)
+    expect(ch.gear.rotation.y).toBeCloseTo(1.2)
+  })
+
+  it('上頒獎台時收起遊戲掛在身上的物件，角色本體與名牌留著', () => {
+    const ch = new PartyCharacter({ id: 'p', name: 'p', avatar: '', color: 'red', hex: '#f00', character: Object.keys(CHARACTERS)[0], emoji: '' }, 0)
+    const own = [...ch.root.children], board = new THREE.Group()
+    ch.root.add(board)
+    ch.undress()
+    expect(board.visible).toBe(false)
+    expect(own.length).toBeGreaterThan(0)
+    expect(own.every(o => o.visible)).toBe(true)
+  })
 })

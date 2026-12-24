@@ -14,7 +14,7 @@ export type LegacyAnim = 'idle' | 'run' | 'jump' | 'attack' | 'swing' | 'hit' | 
 export const EXTENDED_ACTIONS = {
   walk: 'run', sprint: 'run', crouch: 'idle', crawl: 'run', sneak: 'run', carry: 'run', balance: 'run', hop: 'jump', land: 'idle',
   punch: 'attack', kick: 'attack', sword: 'attack', slam: 'swing', block: 'idle', dodge: 'jump', roll: 'jump', throw: 'swing', shoot: 'attack', aim: 'idle',
-  cast: 'attack', chop: 'swing', push: 'swing', pickup: 'swing', drive: 'idle', swim: 'run', climb: 'jump', slide: 'run',
+  cast: 'attack', chop: 'swing', push: 'swing', pickup: 'swing', drive: 'idle', swim: 'run', climb: 'jump', slide: 'run', runshoot: 'run', release: 'swing',
   knockdown: 'fall', getup: 'idle', dance: 'victory', cheer: 'victory', bow: 'wave', taunt: 'wave', sad: 'lose', angry: 'lose',
   nod: 'wave', shake: 'lose', sit: 'idle', eat: 'swing', phone: 'idle', plant: 'swing', water: 'swing', harvest: 'swing',
   clap: 'wave', highfive: 'wave', laugh: 'victory', cry: 'lose', surprised: 'hit', scared: 'hit', dizzy: 'hit', shiver: 'idle',
@@ -78,7 +78,7 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
   slam: A('sword-heavy', 'once', { fade: 0.08 }),
   block: A(['block-high', 'sword-block', 'shield-idle']), dodge: A(['dodge-left', 'dodge-right', 'duck'], 'once', { fade: 0.08 }),
   roll: A('roll', 'once', { fade: 0.08 }), throw: A('throw', 'repeat', { fade: 0.1 }),
-  shoot: A('pistol-shoot', 'repeat', { fade: 0.06 }), aim: A('pistol-aim'), cast: A('spell-cast', 'repeat', { enter: 'spell-enter' }),
+  runshoot: A('rifle-run-fire'), release: A('knife-release', 'once'), shoot: A('pistol-shoot', 'repeat', { fade: 0.06 }), aim: A('pistol-aim'), cast: A('spell-cast', 'repeat', { enter: 'spell-enter' }),
   chop: A('chop', 'repeat'), push: A('push'), pickup: A(['pickup', 'pickup-box'], 'once'),
   drive: A('drive'), swim: A('swim', 'loop', { gait: { walk: 'swim-idle', run: 'swim', walkMax: 0.3, runMax: 99 } }), climb: A('climb', 'repeat'),
   slide: A('slide', 'loop', { enter: 'slide-start', exit: 'slide-exit' }),
@@ -99,11 +99,20 @@ export const DEFAULT_ACTIONS: Record<MotionAction, ActionSpec> = {
 
 export interface MotionProfile { id: string; actions: Partial<Record<MotionAction, ActionSpec>> }
 interface MatrixGame { gameId: string; profile: string; overrides?: Partial<Record<string, string | string[]>>; status: string }
-interface MatrixJson { profiles: Record<string, Partial<Record<string, string | string[] | { clips: string[]; mode?: PlayMode }>>>; games: MatrixGame[] }
+interface MatrixJson { profiles: Record<string, Partial<Record<string, string | string[] | { clips: string[]; mode?: PlayMode; rate?: number }>>>; games: MatrixGame[] }
 const M = matrix as unknown as MatrixJson
 
+/**
+ * Seconds of standing still at the head of captured clips. Games show an attack for 0.2–0.5 s after a press, so
+ * one-shot plays skip it: otherwise the blow, kick or swing never gets seen.
+ */
+export const CLIP_LEAD: Readonly<Record<string, number>> = {
+  'kick-ball': 0.75, 'golf-swing': 0.5, 'bat-swing': 0.42, 'dig-shovel': 0.35, 'hammer-nail': 0.45, 'throw-disc': 0.3, 'fish-cast': 0.4, archery: 0.35,
+  'kick-front': 0.42, 'kick-side': 0.5, 'kick-push': 0.2, 'jab-right': 0.4, 'cross-right': 0.48, 'hook-right': 0.42, 'hook-left': 0.42, 'uppercut-right': 0.35,
+}
+
 export const LEGACY_CLIP = 'legacy'
-function specFrom(base: ActionSpec, v: string | string[] | { clips: string[]; mode?: PlayMode; byBody?: ActionSpec['byBody'] }): ActionSpec {
+function specFrom(base: ActionSpec, v: string | string[] | { clips: string[]; mode?: PlayMode; rate?: number; byBody?: ActionSpec['byBody'] }): ActionSpec {
   if (typeof v === 'string' && v.startsWith('@')) return DEFAULT_ACTIONS[v.slice(1) as MotionAction] ?? base
   if (v === LEGACY_CLIP) return { clips: [LEGACY_CLIP], mode: base.mode }
   if (typeof v === 'string' || Array.isArray(v)) {
@@ -111,7 +120,7 @@ function specFrom(base: ActionSpec, v: string | string[] | { clips: string[]; mo
     // Plain clip lists inherit the action's play mode but drop gait/enter/exit (they referenced other clips).
     return { clips, mode: base.mode, fade: base.fade }
   }
-  return { clips: v.clips, mode: v.mode ?? base.mode, fade: base.fade, ...(v.byBody ? { byBody: v.byBody } : {}) }
+  return { clips: v.clips, mode: v.mode ?? base.mode, fade: base.fade, ...(v.rate ? { rate: v.rate } : {}), ...(v.byBody ? { byBody: v.byBody } : {}) }
 }
 const profileCache = new Map<string, MotionProfile>()
 export function profileFor(gameId: string | null): MotionProfile {

@@ -69,6 +69,14 @@
     "rightToes": "RightToe"
    }
   },
+  "mesh2motion": {
+   "file": "mesh2motion/x.glb",
+   "author": "Mesh2Motion (Scott Petrovic and contributors)",
+   "license": "CC0-1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://github.com/Mesh2Motion/mesh2motion-app",
+   "mocap": false
+  },
   "accad-f1": {
    "file": "accad-female1/x.bvh",
    "restFile": "accad-female1/Female1_A01_Stand.bvh",
@@ -2568,6 +2576,204 @@
     1.1
    ],
    "locomotion": true
+  },
+  {
+   "id": "run-ninja",
+   "name": "忍者跑（動漫）",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "mesh2motion",
+   "take": "Run_Anime",
+   "file": "run-anime.glb",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "run-stealth",
+   "name": "潛行快跑",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "mesh2motion",
+   "take": "Run_Stealth",
+   "file": "run-stealth.glb",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "run-ninja-back",
+   "name": "忍者跑（雙手向後）",
+   "category": "locomotion",
+   "pack": "core",
+   "source": "100style",
+   "take": "Rocket/Rocket_FR.bvh",
+   "loop": true,
+   "locomotion": true,
+   "cycle": [
+    0.5,
+    0.9
+   ],
+   "lowerFrom": "run-ninja",
+   "lowerFit": 0.35,
+   "notes": "上半身為 100STYLE Rocket 動捕，骨盆與腿為 Mesh2Motion Run_Anime（CC0）"
+  },
+  {
+   "id": "knife-throw",
+   "name": "擲飛刀",
+   "category": "combat",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Knife_Throw",
+   "file": "knife-throw.glb",
+   "trim": [
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "id": "knife-ready",
+   "name": "舉苦無預備",
+   "category": "combat",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Knife_Throw",
+   "file": "knife-throw.glb",
+   "trim": [
+    0,
+    0.22
+   ],
+   "part": true
+  },
+  {
+   "id": "knife-release",
+   "name": "苦無出手",
+   "category": "combat",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Knife_Throw",
+   "file": "knife-throw.glb",
+   "trim": [
+    0.22,
+    1.0
+   ],
+   "part": true
+  },
+  {
+   "id": "slash-combo",
+   "name": "單手刀連斬",
+   "category": "combat",
+   "pack": "combat",
+   "source": "mesh2motion",
+   "take": "One_Hand_Slash_Combo",
+   "file": "one-hand-slash-combo.glb"
+  },
+  {
+   "id": "jump-slash",
+   "name": "跳劈",
+   "category": "combat",
+   "pack": "combat",
+   "source": "mesh2motion",
+   "take": "Attack_Jump",
+   "file": "jump-attack.glb"
+  },
+  {
+   "id": "slash-heavy",
+   "name": "雙手橫斬",
+   "category": "combat",
+   "pack": "combat",
+   "source": "mesh2motion",
+   "take": "Two_Handed_Horizontal_Swing",
+   "file": "two-handed-horizontal-swing.glb",
+   "trim": [
+    0.2,
+    1.35
+   ]
+  },
+  {
+   "id": "slash-overhead",
+   "name": "雙手下劈",
+   "category": "combat",
+   "pack": "combat",
+   "source": "mesh2motion",
+   "take": "Two_Handed_Overhead_Slam",
+   "file": "two-handed-overhead-slam.glb",
+   "trim": [
+    0.25,
+    1.5
+   ]
+  },
+  {
+   "id": "blade-idle",
+   "name": "持刀待機",
+   "category": "combat",
+   "pack": "combat",
+   "source": "mesh2motion",
+   "take": "One Hand Weapon Idle",
+   "file": "one-hand-weapon-idle.glb",
+   "loop": true
+  },
+  {
+   "id": "rifle-idle",
+   "name": "持步槍待機",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Rifle_Idle",
+   "file": "rifle-idle.glb",
+   "loop": true
+  },
+  {
+   "id": "rifle-fire",
+   "name": "步槍掃射",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Rifle_Fire",
+   "file": "rifle-fire.glb"
+  },
+  {
+   "id": "rifle-run",
+   "name": "持步槍跑",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Rifle_Run",
+   "file": "rifle-run.glb",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "rifle-run-fire",
+   "name": "邊跑邊掃射",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Rifle_Fire",
+   "file": "rifle-fire.glb",
+   "loop": true,
+   "locomotion": true,
+   "lowerFrom": "rifle-run",
+   "lowerFit": 0,
+   "notes": "上半身為 Rifle_Fire，骨盆與腿為 Rifle_Run"
+  },
+  {
+   "id": "rifle-walk",
+   "name": "持步槍走",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Rifle_Walk",
+   "file": "rifle-walk.glb",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "id": "rifle-reload",
+   "name": "步槍換彈",
+   "category": "shooting",
+   "pack": "shooting",
+   "source": "mesh2motion",
+   "take": "Rifle_Reload",
+   "file": "rifle-reload.glb"
   }
  ],
  "rejected": [

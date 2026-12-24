@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ForwardThrustDetector, ShakeDetector, SwingDetector, TiltFilter, dominantDir, normalizePower, resolveSwingDirection, MotionSampler } from './motion'
+import { ForwardThrustDetector, ShakeDetector, SwingDetector, TiltFilter, dominantDir, normalizeMotionTimestamp, normalizePower, resolveSwingDirection, MotionSampler } from './motion'
 
 const sample = (t: number, x = 0, y = 0, z = 0) => ({ t, x, y, z })
 
@@ -162,5 +162,17 @@ describe('forward rhythm thrust', () => {
   ])('does not score the wrong direction or a rotation', (x, y, z, rotation) => {
     const d = new ForwardThrustDetector()
     for (let i = 0; i < 5; i++) expect(d.push({ x, y, z, rotation, t: i * 16 })).toBeNull()
+  })
+})
+
+describe('normalizeMotionTimestamp', () => {
+  it('keeps monotonic timestamps near performance.now() and falls back for epoch/invalid values', () => {
+    expect(normalizeMotionTimestamp(12340, 12400)).toBe(12340)
+    expect(normalizeMotionTimestamp(12420, 12400)).toBe(12420)
+    // Unix epoch timestamp or 0 or NaN must fall back to performance.now()
+    expect(normalizeMotionTimestamp(1_766_000_000_000, 12400)).toBe(12400)
+    expect(normalizeMotionTimestamp(0, 12400)).toBe(12400)
+    expect(normalizeMotionTimestamp(NaN, 12400)).toBe(12400)
+    expect(normalizeMotionTimestamp(undefined, 12400)).toBe(12400)
   })
 })

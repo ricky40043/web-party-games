@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "314-time-bomb-topic",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:26:11.547Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 74837,
+  "sha256": "118106f290ac22adf790152b62ac75e6cb57e026614198389f0b2db21319d420"
+}
