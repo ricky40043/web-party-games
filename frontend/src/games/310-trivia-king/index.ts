@@ -1,5 +1,7 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
 import { REVEAL_SECONDS, TriviaKingEngine } from './logic'
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D']
@@ -10,9 +12,200 @@ const OPTION_COLORS = [
   { solid: '#a855f7', soft: 'rgba(168,85,247,0.22)', border: 'rgba(192,132,252,0.65)' },
 ]
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const TRIVIA_KING_CSS = `
+.tk-stage-bg {
+  background: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 0.52) 55%, rgba(9, 13, 30, 0.62) 100%);
 }
+.tk-header {
+  padding-right: 76px;
+}
+.tk-title-badge {
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: #0f172a;
+  font-size: 15px;
+  padding: 5px 13px;
+}
+.tk-timer {
+  font-size: 17px;
+  font-weight: 900;
+  min-width: 64px;
+  text-align: center;
+  padding: 4px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tk-action-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 11px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.tk-progress-track {
+  width: 100%;
+  max-width: 1020px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.58);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+.tk-question-card {
+  width: 100%;
+  max-width: 1020px;
+  border-radius: 20px;
+  padding: 18px 24px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.34);
+  text-align: center;
+}
+.tk-question-card.is-reveal {
+  padding: 12px 20px;
+}
+.tk-question-text {
+  font-size: clamp(18px, 2.5vw, 34px);
+  font-weight: 900;
+  line-height: 1.28;
+  color: #f8fafc;
+  word-break: break-word;
+}
+.tk-question-card.is-reveal .tk-question-text {
+  font-size: clamp(16px, 2vw, 24px);
+}
+.tk-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 1020px;
+}
+.tk-option-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  min-width: 0;
+}
+.tk-option-letter {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.tk-option-text {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: clamp(15px, 1.8vw, 22px);
+  font-weight: 900;
+  line-height: 1.25;
+  color: #f8fafc;
+  word-break: break-word;
+}
+.tk-option-stats {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  text-align: right;
+  line-height: 1.15;
+}
+.tk-reveal-panel {
+  width: 100%;
+  max-width: 1020px;
+  align-items: stretch;
+}
+.tk-explain-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 16px;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+.tk-player-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 14px;
+  min-width: 150px;
+  max-width: 225px;
+}
+.tk-player-name {
+  font-weight: 900;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tk-player-status {
+  font-size: 11px;
+  color: rgba(226, 232, 240, 0.86);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tk-player-score {
+  flex: none;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+@container party-stage (max-height: 580px) {
+  .tk-title-badge { font-size: 14px; padding: 4px 11px; }
+  .tk-timer { font-size: 15px; padding: 3px 9px; }
+  .tk-question-card { padding: 13px 18px; }
+  .tk-question-card.is-reveal { padding: 9px 16px; }
+  .tk-option-card { padding: 9px 13px; gap: 10px; }
+  .tk-option-letter { width: 32px; height: 32px; font-size: 16px; }
+  .tk-option-text { font-size: clamp(14px, 1.65vw, 19px); }
+  .tk-reveal-panel .pa-spotlight-sm.pa-spotlight-hero .pa-spotlight-portrait {
+    height: 86px;
+    max-width: 102px;
+  }
+}
+
+@container party-stage (max-width: 560px) {
+  .tk-header { padding-right: 64px; }
+  .tk-title-badge { font-size: 13px; padding: 4px 10px; }
+  .tk-question-card { padding: 12px 14px; border-radius: 16px; }
+  .tk-question-text { font-size: 17px; }
+  .tk-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .tk-option-card {
+    padding: 10px 12px;
+    border-radius: 14px;
+    gap: 10px;
+  }
+  .tk-option-letter { width: 30px; height: 30px; font-size: 15px; }
+  .tk-option-text { font-size: 15px; }
+  .tk-player-chip {
+    min-width: 132px;
+    padding: 4px 9px 4px 5px;
+  }
+}
+`
 
 function create(ctx: GameContext): MiniGame {
   const engine = new TriviaKingEngine(
@@ -26,6 +219,7 @@ function create(ctx: GameContext): MiniGame {
   )
 
   let backdrop: { canvas: HTMLCanvasElement; destroy: () => void } | null = null
+  let styleEl: HTMLStyleElement | null = null
   let root: HTMLElement | null = null
   let lastBroadcastSec = -1
   let lastRevealSec = -1
@@ -50,6 +244,8 @@ function create(ctx: GameContext): MiniGame {
       : Math.max(0, Math.min(100, (engine.remainingSec / Math.max(1, engine.opts.answerSeconds)) * 100))
 
     const sorted = [...ctx.players].sort((a, b) => (engine.stats.get(b.id)?.score ?? 0) - (engine.stats.get(a.id)?.score ?? 0))
+    const isSolo = sorted.length === 1
+    const topScore = sorted.length > 0 ? (engine.stats.get(sorted[0].id)?.score ?? 0) : 0
 
     const leaderNames = (rev?.comboLeaderIds ?? [])
       .map((id) => ctx.player(id)?.name ?? '')
@@ -65,47 +261,85 @@ function create(ctx: GameContext): MiniGame {
         const cardBg = isReveal
           ? isCorrect
             ? 'linear-gradient(135deg,rgba(16,185,129,0.56),rgba(5,150,105,0.42))'
-            : 'rgba(15,23,42,0.48)'
+            : 'rgba(15,23,42,0.5)'
           : pal.soft
         const cardBorder = isReveal
           ? isCorrect
             ? '2px solid #34d399'
             : '2px solid rgba(148,163,184,0.28)'
           : `2px solid ${pal.border}`
-        const cardShadow = isCorrect ? '0 0 28px rgba(52,211,153,0.38)' : '0 8px 24px rgba(2,6,23,0.28)'
+        const cardShadow = isCorrect ? '0 0 22px rgba(52,211,153,0.38)' : '0 6px 18px rgba(2,6,23,0.28)'
         const barFill = isCorrect ? 'rgba(52,211,153,0.42)' : pal.soft
 
         return `
-          <div style="position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:22px;background:${cardBg};border:${cardBorder};box-shadow:${cardShadow};backdrop-filter:blur(10px);opacity:${isReveal && !isCorrect ? '0.78' : '1'};">
+          <div class="tk-option-card" style="background:${cardBg};border:${cardBorder};box-shadow:${cardShadow};opacity:${isReveal && !isCorrect ? '0.8' : '1'};">
             ${isReveal ? `<div style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${barFill};pointer-events:none;transition:width .35s ease;"></div>` : ''}
-            <span style="position:relative;z-index:1;flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;background:${isCorrect ? '#10b981' : pal.solid};box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+            <span class="tk-option-letter" style="background:${isCorrect ? '#10b981' : pal.solid};">
               ${OPTION_LETTERS[idx]}
             </span>
-            <span style="position:relative;z-index:1;flex:1;min-width:0;font-size:clamp(20px,2.1vw,30px);font-weight:900;line-height:1.2;color:#f8fafc;">
-              ${escapeHtml(opt)}
+            <span class="tk-option-text">
+              ${escapePartyHtml(opt)}
             </span>
             ${isReveal ? `
-              <div style="position:relative;z-index:1;flex:none;text-align:right;">
-                <div style="font-size:24px;font-weight:900;color:${isCorrect ? '#a7f3d0' : '#e2e8f0'};">${pct}%</div>
-                <div style="font-size:13px;font-weight:700;color:rgba(226,232,240,0.8);">${count} 人${isCorrect ? ' ✓ 正解' : ''}</div>
+              <div class="tk-option-stats">
+                <div style="font-size:17px;font-weight:900;color:${isCorrect ? '#a7f3d0' : '#e2e8f0'};">${pct}%</div>
+                <div style="font-size:11px;font-weight:700;color:rgba(226,232,240,0.82);">${count} 人${isCorrect ? ' ✓' : ''}</div>
               </div>` : ''}
           </div>`
       })
       .join('')
 
+    const spotlightHtml = isReveal
+      ? (() => {
+          const comboLeaderId = rev.comboLeaderIds[0]
+          const spotPlayer = (isSolo ? sorted[0] : (comboLeaderId ? ctx.player(comboLeaderId) : undefined) ?? sorted[0]) ?? null
+          if (!spotPlayer) return ''
+          const st = engine.stats.get(spotPlayer.id)
+          const hasComboKing = leaderNames.length > 0 && leaderSet.has(spotPlayer.id)
+          const label = isSolo
+            ? hasComboKing
+              ? `連擊王・${rev.comboLeaderMax}連`
+              : st?.lastCorrect
+                ? '答對了！'
+                : '本題揭曉'
+            : hasComboKing
+              ? '連擊王登場'
+              : '目前榜首'
+          const subtitle = hasComboKing
+            ? `${leaderNames.join('、')}（${rev.comboLeaderMax} 連擊）`
+            : st
+              ? st.lastCorrect
+                ? `本題 +${st.lastEarned} 分`
+                : '下題繼續搶分！'
+              : ''
+          return renderSpotlightCardHtml(spotPlayer, {
+            label,
+            subtitle,
+            badge: `${st?.score ?? 0} 分`,
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: hasComboKing ? '#fbbf24' : '#34d399',
+            glow: true,
+          })
+        })()
+      : ''
+
     const playerChips = sorted
-      .map((p, rank) => {
+      .map((p) => {
         const st = engine.stats.get(p.id)!
         const answered = engine.answers.has(p.id)
-        const isLeader = isReveal && leaderSet.has(p.id)
+        const isComboLeader = isReveal && leaderSet.has(p.id)
+        const isTopScorer = topScore > 0 && st.score === topScore
+        const isLeader = isComboLeader || (isReveal && isTopScorer) || isSolo
         const bg = isReveal
           ? st.lastCorrect
             ? 'rgba(16,185,129,0.24)'
-            : 'rgba(15,23,42,0.52)'
+            : 'rgba(15,23,42,0.54)'
           : answered
             ? 'rgba(56,189,248,0.22)'
-            : 'rgba(15,23,42,0.46)'
-        const border = isLeader
+            : 'rgba(15,23,42,0.48)'
+        const border = isComboLeader
           ? '2px solid #fbbf24'
           : isReveal
             ? st.lastCorrect
@@ -123,19 +357,25 @@ function create(ctx: GameContext): MiniGame {
           : answered
             ? '✓ 已作答'
             : '思考中…'
+        const avatarHtml = renderAvatarHtml(p, {
+          size: 38,
+          view: 'head',
+          ringColor: isComboLeader ? '#fbbf24' : answered ? '#38bdf8' : p.hex,
+          glow: isLeader || answered,
+          badge: isComboLeader ? '👑' : undefined,
+        })
 
         return `
-          <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:${bg};border:${border};backdrop-filter:blur(8px);">
-            <span style="flex:none;width:24px;height:24px;border-radius:999px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fde68a;">${rank + 1}</span>
-            <span style="flex:none;width:12px;height:12px;border-radius:999px;background:${p.hex};"></span>
+          <div class="tk-player-chip" style="background:${bg};border:${border};">
+            ${avatarHtml}
             <div style="min-width:0;flex:1;">
-              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                <span style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</span>
-                ${isLeader ? `<span style="flex:none;background:#fbbf24;color:#0f172a;font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;">👑 連擊王</span>` : st.combo >= 2 ? `<span style="flex:none;background:rgba(251,146,60,0.28);color:#fed7aa;font-size:11px;font-weight:900;padding:1px 6px;border-radius:999px;">🔥${st.combo}</span>` : ''}
+              <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+                <span class="tk-player-name">${escapePartyHtml(p.name)}</span>
+                ${isComboLeader ? `<span style="flex:none;background:#fbbf24;color:#0f172a;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;">👑</span>` : st.combo >= 2 ? `<span style="flex:none;background:rgba(251,146,60,0.28);color:#fed7aa;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;">🔥${st.combo}</span>` : ''}
               </div>
-              <div style="font-size:12px;color:rgba(226,232,240,0.85);font-weight:700;">${statusText}</div>
+              <div class="tk-player-status">${statusText}</div>
             </div>
-            <div style="flex:none;font-size:20px;font-weight:900;color:#fde68a;">${st.score}</div>
+            <div class="tk-player-score">${st.score}</div>
           </div>`
       })
       .join('')
@@ -145,66 +385,62 @@ function create(ctx: GameContext): MiniGame {
       : `${Math.ceil(engine.remainingSec)}s`
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:24px 36px 24px 36px;background:radial-gradient(circle at 18% 12%,rgba(56,189,248,0.12) 0%,rgba(15,23,42,0.52) 55%,rgba(9,13,30,0.62) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;">
-        <!-- 頂部控制列（右側預留 76px 避開系統齒輪按鈕） -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-right:76px;flex:none;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#0f172a;font-weight:900;padding:7px 16px;border-radius:999px;font-size:18px;">🧠 冷知識大挑戰</span>
-            <span style="background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.18);padding:7px 15px;border-radius:999px;font-weight:800;font-size:16px;">第 ${engine.round} / ${engine.opts.questionCount} 題</span>
-            <span style="background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:7px 15px;border-radius:999px;font-weight:800;font-size:16px;">${escapeHtml(q.category)}</span>
-            <span style="background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.4);color:#fde68a;padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;">${comboEnabled ? '🔥 連擊加分 ON' : '連擊加分 OFF'}</span>
+      <div class="ps-root tk-stage-bg">
+        <header class="ps-header tk-header">
+          <div class="ps-header-group">
+            <span class="ps-badge tk-title-badge">🧠 冷知識</span>
+            <span class="ps-badge" style="background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.18);color:#fff;">第 ${engine.round}/${engine.opts.questionCount} 題</span>
+            <span class="ps-badge" style="background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;">${escapePartyHtml(q.category)}</span>
+            <span class="ps-badge" style="background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.4);color:#fde68a;">${comboEnabled ? '🔥 連擊加分' : '無連擊'}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex:none;">
-            <div style="font-size:${isReveal ? '18px' : '26px'};font-weight:900;min-width:92px;text-align:center;padding:6px 16px;border-radius:16px;background:${!isReveal && engine.remainingSec <= 5 ? 'rgba(225,29,72,0.88)' : 'rgba(15,23,42,0.6)'};border:1px solid rgba(255,255,255,0.22);">
+          <div class="ps-header-group">
+            <div class="tk-timer" style="background:${!isReveal && engine.remainingSec <= 5 ? 'rgba(225,29,72,0.88)' : 'rgba(15,23,42,0.6)'};">
               ${topCountdownText}
             </div>
-            ${ctx.practice && !isReveal ? '<button data-act="autofill" data-testid="tk-autofill" style="cursor:pointer;border:none;border-radius:14px;padding:10px 16px;font-size:15px;font-weight:900;background:#8b5cf6;color:#fff;">🤖 電腦作答</button>' : ''}
+            ${ctx.practice && !isReveal ? '<button class="ps-btn tk-action-btn" data-act="autofill" data-testid="tk-autofill" style="background:#8b5cf6;color:#fff;">🤖 電腦作答</button>' : ''}
             ${!isReveal
-              ? '<button data-act="reveal" data-testid="tk-reveal" style="cursor:pointer;border:none;border-radius:14px;padding:10px 18px;font-size:15px;font-weight:900;background:#f59e0b;color:#0f172a;">提早揭曉</button>'
-              : `<button data-act="next" data-testid="tk-next" style="cursor:pointer;border:none;border-radius:14px;padding:10px 20px;font-size:15px;font-weight:900;background:#10b981;color:#0f172a;">${engine.round >= engine.opts.questionCount ? '看最終成績' : '下一題 →'}</button>`}
+              ? '<button class="ps-btn tk-action-btn" data-act="reveal" data-testid="tk-reveal" style="background:#f59e0b;color:#0f172a;">提早揭曉</button>'
+              : `<button class="ps-btn tk-action-btn" data-act="next" data-testid="tk-next" style="background:#10b981;color:#0f172a;">${engine.round >= engine.opts.questionCount ? '看最終成績' : '下一題 →'}</button>`}
           </div>
-        </div>
+        </header>
 
-        <!-- 倒數進度條 -->
-        <div style="height:10px;border-radius:999px;background:rgba(15,23,42,0.58);overflow:hidden;border:1px solid rgba(255,255,255,0.12);flex:none;">
-          <div style="height:100%;width:${progressPct}%;border-radius:999px;background:${isReveal ? 'linear-gradient(90deg,#10b981,#34d399)' : engine.remainingSec <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#38bdf8,#a855f7)'};transition:width .25s linear;"></div>
-        </div>
-
-        <!-- 中央題目與選項 -->
-        <div style="display:flex;flex-direction:column;justify-content:center;gap:16px;flex:1;min-height:0;">
-          <div style="border-radius:26px;padding:24px 32px;background:rgba(15,23,42,0.54);border:1px solid rgba(255,255,255,0.22);box-shadow:0 12px 32px rgba(2,6,23,0.34);backdrop-filter:blur(12px);text-align:center;">
-            <div style="font-size:clamp(26px,3.1vw,46px);font-weight:900;line-height:1.28;color:#f8fafc;">
-              ${escapeHtml(q.question)}
+        <main class="ps-main">
+          <div class="ps-center">
+            <div class="tk-progress-track">
+              <div style="height:100%;width:${progressPct}%;border-radius:999px;background:${isReveal ? 'linear-gradient(90deg,#10b981,#34d399)' : engine.remainingSec <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#38bdf8,#a855f7)'};transition:width .25s linear;"></div>
             </div>
-            ${!isReveal ? `
-              <div style="margin-top:10px;font-size:18px;font-weight:800;color:#bae6fd;">
-                已作答 ${engine.answers.size} / ${ctx.players.length} 人 ・ 請在手機選擇 A / B / C / D
+
+            <div class="tk-question-card${isReveal ? ' is-reveal' : ''}">
+              <div class="tk-question-text">
+                ${escapePartyHtml(q.question)}
+              </div>
+              ${!isReveal ? `
+                <div style="margin-top:6px;font-size:13px;font-weight:800;color:#bae6fd;">
+                  已作答 ${engine.answers.size}/${ctx.players.length} 人 ・ 請在手機選擇 A / B / C / D
+                </div>` : ''}
+            </div>
+
+            <div class="tk-options">
+              ${optionCards}
+            </div>
+
+            ${isReveal ? `
+              <div class="ps-split-stage tk-reveal-panel">
+                <div class="ps-card tk-explain-card">
+                  <div style="font-size:13px;font-weight:900;color:#6ee7b7;">💡 正解：${OPTION_LETTERS[rev.correctIndex]}. ${escapePartyHtml(q.options[rev.correctIndex] ?? '')}</div>
+                  <div style="font-size:14px;font-weight:700;line-height:1.4;color:#f1f5f9;word-break:break-word;">${escapePartyHtml(rev.explanation || '答對獲得基礎 100 分與速度加成！')}</div>
+                  <div style="font-size:12px;font-weight:800;color:#fde68a;margin-top:2px;">本題答對 ${rev.correctIds.length}/${ctx.players.length} 人${leaderNames.length > 0 ? ` ・ 👑 ${escapePartyHtml(leaderNames.join('、'))}（${rev.comboLeaderMax}連）` : ''}</div>
+                </div>
+                ${spotlightHtml}
               </div>` : ''}
           </div>
+        </main>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;">
-            ${optionCards}
+        <footer class="ps-footer">
+          <div class="ps-roster-strip">
+            ${playerChips}
           </div>
-
-          ${isReveal ? `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:22px;padding:16px 24px;background:rgba(15,23,42,0.62);border:1px solid rgba(52,211,153,0.45);backdrop-filter:blur(10px);">
-              <div style="min-width:0;flex:1;">
-                <div style="font-size:15px;font-weight:900;color:#6ee7b7;">💡 正解：${OPTION_LETTERS[rev.correctIndex]}. ${escapeHtml(q.options[rev.correctIndex] ?? '')}</div>
-                <div style="margin-top:4px;font-size:18px;font-weight:700;line-height:1.4;color:#f1f5f9;">${escapeHtml(rev.explanation || '答對獲得基礎 100 分與速度加成！')}</div>
-              </div>
-              <div style="flex:none;text-align:right;padding:10px 16px;border-radius:16px;background:rgba(251,191,36,0.16);border:1px solid rgba(251,191,36,0.45);">
-                <div style="font-size:12px;font-weight:800;color:#fde68a;">本題答對 ${rev.correctIds.length} / ${ctx.players.length} 人</div>
-                <div style="margin-top:3px;font-size:16px;font-weight:900;color:#fbbf24;">
-                  ${leaderNames.length > 0 ? `👑 連擊王：${escapeHtml(leaderNames.join('、'))}（${rev.comboLeaderMax}連）` : '尚未產生 2 連擊王'}
-                </div>
-              </div>
-            </div>` : ''}
-        </div>
-
-        <!-- 底部即時排行榜 -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;flex:none;">
-          ${playerChips}
-        </div>
+        </footer>
       </div>
     `
   }
@@ -265,13 +501,18 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.06, 0.09, 0.22],
         bgB: [0.16, 0.08, 0.32],
         accent: [0.22, 0.78, 0.94],
       })
+      backdrop.canvas.style.zIndex = '0'
+      styleEl = document.createElement('style')
+      styleEl.textContent = TRIVIA_KING_CSS
+      ctx.stage.appendChild(styleEl)
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.style.cssText = 'position:absolute;inset:0;z-index:2;'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
@@ -363,6 +604,8 @@ function create(ctx: GameContext): MiniGame {
     destroy() {
       root?.remove()
       root = null
+      styleEl?.remove()
+      styleEl = null
       backdrop?.destroy()
       backdrop = null
     },

@@ -1,9 +1,321 @@
-import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
+import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
-import { PartyBingoEngine } from './logic'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { PartyBingoEngine, type BingoLeaderboardRow, type BingoPlayerState } from './logic'
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const PARTY_BINGO_CSS = `
+@keyframes pb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pb-pop { 0% { transform: scale(0.45); opacity: 0.4; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+
+.pb-stage-bg {
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.52) 0%, rgba(30, 27, 75, 0.44) 55%, rgba(15, 23, 42, 0.58) 100%);
+}
+.pb-header {
+  padding-right: 76px;
+}
+.pb-title-badge {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #0f172a;
+  font-size: 15px;
+  padding: 5px 13px;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+}
+.pb-banner {
+  width: 100%;
+  text-align: center;
+  font-size: clamp(14px, 1.8vw, 20px);
+  font-weight: 900;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(251, 191, 36, 0.22);
+  border: 2px solid #fbbf24;
+  color: #fef3c7;
+}
+.pb-grid {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(185px, 0.85fr) minmax(250px, 1.25fr) minmax(225px, 1fr);
+  grid-template-areas: "ball wall rank";
+  gap: 10px;
+  align-items: stretch;
+}
+.pb-ball-card {
+  grid-area: ball;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+.pb-ball-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.pb-ball-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.pb-ball-wrap {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.pb-ball-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 3px dashed rgba(251, 191, 36, 0.5);
+  animation: pb-spin 18s linear infinite;
+}
+.pb-ball-core {
+  width: 134px;
+  height: 134px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+.pb-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 34px;
+}
+.pb-recent-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 900;
+}
+.pb-wish-box {
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.pb-wish-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.pb-wall-card {
+  grid-area: wall;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  min-width: 0;
+}
+.pb-wall-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+.pb-wall {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.pb-wall-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  line-height: 1;
+}
+.pb-rank-card {
+  grid-area: rank;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+.pb-rank-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+}
+.pb-rank-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  min-width: 0;
+}
+.pb-action-btn {
+  cursor: pointer;
+  border-radius: 11px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+@container party-stage (max-height: 580px) {
+  .pb-title-badge { font-size: 14px; padding: 4px 11px; }
+  .pb-ball-card, .pb-wall-card, .pb-rank-card { padding: 9px 10px; gap: 6px; }
+  .pb-ball-wrap { width: 116px; height: 116px; }
+  .pb-ball-core { width: 106px; height: 106px; font-size: 46px !important; }
+  .pb-ball-core.pb-ball-prep { font-size: 32px !important; }
+  .pb-wall-5 { max-width: 274px !important; gap: 5px !important; }
+  .pb-wall-4 { max-width: 262px !important; gap: 7px !important; }
+  .pb-wall-5 .pb-wall-cell { font-size: 14px !important; }
+  .pb-wall-4 .pb-wall-cell { font-size: 17px !important; }
+  .pb-rank-list { max-height: 175px; }
+  .pb-rank-card .pa-spotlight-sm.pa-spotlight-hero .pa-spotlight-portrait {
+    height: 82px;
+    max-width: 96px;
+  }
+}
+
+@container party-stage (max-width: 760px) {
+  .pb-grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "ball wall"
+      "rank rank";
+  }
+  .pb-rank-list { max-height: 220px; }
+}
+
+@container party-stage (max-width: 560px) {
+  .pb-header { padding-right: 64px; }
+  .pb-title-badge { font-size: 13px; padding: 4px 10px; }
+  .pb-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "ball"
+      "wall"
+      "rank";
+    gap: 8px;
+  }
+  .pb-ball-card {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .pb-ball-main {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 10px;
+  }
+  .pb-ball-side {
+    align-items: flex-start;
+    flex: 1 1 auto;
+    gap: 5px;
+  }
+  .pb-ball-wrap {
+    width: 76px;
+    height: 76px;
+  }
+  .pb-ball-ring {
+    inset: -4px;
+    border-width: 2px;
+  }
+  .pb-ball-core {
+    width: 68px;
+    height: 68px;
+    font-size: 30px !important;
+  }
+  .pb-ball-core.pb-ball-prep {
+    font-size: 22px !important;
+  }
+  .pb-recent-row {
+    justify-content: flex-start;
+    min-height: 26px;
+  }
+  .pb-recent-chip {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+  .pb-wish-box {
+    border-top: none;
+    padding-top: 2px;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .pb-wish-list {
+    justify-content: flex-start;
+  }
+  .pb-wall-card {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .pb-wall-5 {
+    max-width: 248px !important;
+    gap: 5px !important;
+  }
+  .pb-wall-4 {
+    max-width: 236px !important;
+    gap: 6px !important;
+  }
+  .pb-wall-5 .pb-wall-cell { font-size: 13px !important; }
+  .pb-wall-4 .pb-wall-cell { font-size: 15px !important; }
+  .pb-rank-card {
+    padding: 8px 10px;
+  }
+  .pb-rank-list {
+    max-height: 210px;
+  }
+}
+`
+
+function hasNearLine(state: BingoPlayerState | undefined, boardSize: number): boolean {
+  if (!state) return false
+  const need = boardSize - 1
+  for (let i = 0; i < boardSize; i++) {
+    let rowMarked = 0
+    let colMarked = 0
+    for (let j = 0; j < boardSize; j++) {
+      if (state.marked.has(i * boardSize + j)) rowMarked++
+      if (state.marked.has(j * boardSize + i)) colMarked++
+    }
+    if (rowMarked === need || colMarked === need) return true
+  }
+  let diagA = 0
+  let diagB = 0
+  for (let i = 0; i < boardSize; i++) {
+    if (state.marked.has(i * boardSize + i)) diagA++
+    if (state.marked.has(i * boardSize + (boardSize - 1 - i))) diagB++
+  }
+  return diagA === need || diagB === need
 }
 
 function create(ctx: GameContext): MiniGame {
@@ -17,6 +329,7 @@ function create(ctx: GameContext): MiniGame {
     ctx.random,
   )
 
+  const playerById = new Map<string, RosterPlayer>(ctx.players.map((p) => [p.id, p]))
   let backdrop: { canvas: HTMLCanvasElement; destroy: () => void } | null = null
   let styleEl: HTMLStyleElement | null = null
   let root: HTMLElement | null = null
@@ -31,6 +344,33 @@ function create(ctx: GameContext): MiniGame {
         ctx.sendToPlayers({ partyBingoView: view }, [p.id])
       }
     }
+  }
+
+  function resolveAvatarPlayer(row: BingoLeaderboardRow) {
+    const roster = playerById.get(row.id)
+    if (roster) return roster
+    return { id: row.id, name: row.name, hex: row.hex, emoji: row.emoji }
+  }
+
+  function pickSpotlight(board: BingoLeaderboardRow[]) {
+    if (board.length === 0) return null
+    const winnerRow = board.find((r) => r.isWinner)
+    if (winnerRow) return { row: winnerRow, label: 'BINGO 冠軍', accent: '#fbbf24' }
+
+    const reachedRow = board.find((r) => r.lines >= engine.targetLines)
+    if (reachedRow) return { row: reachedRow, label: '達線賓果', accent: '#fbbf24' }
+
+    const nearRow = board.find(
+      (r) =>
+        (r.lines >= Math.max(1, engine.targetLines - 1)) ||
+        hasNearLine(engine.getPlayer(r.id), engine.boardSize),
+    )
+    if (nearRow) return { row: nearRow, label: '達線聽牌', accent: '#34d399' }
+
+    if (board.length === 1) {
+      return { row: board[0], label: '本局主角', accent: '#38bdf8' }
+    }
+    return { row: board[0], label: '目前領先', accent: '#38bdf8' }
   }
 
   function render() {
@@ -49,49 +389,70 @@ function create(ctx: GameContext): MiniGame {
       ? `下次開號 ${Math.max(0, Math.ceil(engine.nextCallIn))}s`
       : `補劃倒數 ${Math.max(0, Math.ceil(engine.graceRemaining))}s`
 
-    // 號碼牆（4×4 或 5×5 玻璃彩球）
     const wallBalls = Array.from({ length: engine.maxNumber }, (_, i) => {
       const num = i + 1
       const called = engine.calledSet.has(num)
       const isLatest = latest === num
       const wishCount = wishMap.get(num) ?? 0
       const bg = isLatest
-        ? 'background:radial-gradient(circle at 30% 28%,#fef08a 0%,#f59e0b 55%,#ea580c 100%);color:#0f172a;border:3px solid #fff;box-shadow:0 0 26px rgba(251,191,36,.85);transform:scale(1.07);'
+        ? 'background:radial-gradient(circle at 30% 28%,#fef08a 0%,#f59e0b 55%,#ea580c 100%);color:#0f172a;border:2px solid #fff;box-shadow:0 0 18px rgba(251,191,36,.85);transform:scale(1.06);'
         : called
-          ? 'background:radial-gradient(circle at 30% 30%,rgba(52,211,153,.95) 0%,rgba(13,148,136,.88) 72%,rgba(15,118,110,.95) 100%);color:#fff;border:2px solid rgba(167,243,208,.75);box-shadow:0 6px 16px rgba(16,185,129,.35);'
+          ? 'background:radial-gradient(circle at 30% 30%,rgba(52,211,153,.95) 0%,rgba(13,148,136,.88) 72%,rgba(15,118,110,.95) 100%);color:#fff;border:1.5px solid rgba(167,243,208,.75);box-shadow:0 4px 10px rgba(16,185,129,.3);'
           : wishCount > 0
-            ? 'background:rgba(192,132,252,.22);color:#f5d0fe;border:2px dashed rgba(232,121,249,.8);'
+            ? 'background:rgba(192,132,252,.22);color:#f5d0fe;border:1.5px dashed rgba(232,121,249,.8);'
             : 'background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.14);'
       const badge = !called && wishCount > 0
-        ? `<span style="position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#e879f9;color:#0f172a;font-size:11px;font-weight:900;display:grid;place-items:center;">${wishCount}</span>`
+        ? `<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e879f9;color:#0f172a;font-size:10px;font-weight:900;display:grid;place-items:center;">${wishCount}</span>`
         : ''
-      return `<div style="position:relative;aspect-ratio:1/1;border-radius:999px;display:grid;place-items:center;font-size:${engine.boardSize === 5 ? 'clamp(18px,2vw,28px)' : 'clamp(22px,2.4vw,34px)'};font-weight:900;${bg}">${num}${badge}</div>`
+      return `<div class="pb-wall-cell" style="font-size:${engine.boardSize === 5 ? 'clamp(13px,1.7vw,20px)' : 'clamp(15px,2vw,24px)'};${bg}">${num}${badge}</div>`
     }).join('')
 
-    // 全場即時連線數排行榜與進度條
+    const spotlight = pickSpotlight(board)
+    const spotlightHtml = spotlight
+      ? renderSpotlightCardHtml(resolveAvatarPlayer(spotlight.row), {
+          label: spotlight.label,
+          subtitle: `${spotlight.row.lines}/${engine.targetLines} 線・已劃 ${spotlight.row.markedCount} 格`,
+          badge: `${spotlight.row.score} 分`,
+          view: 'full',
+          layout: 'hero',
+          size: 'sm',
+          accentColor: spotlight.accent,
+          glow: true,
+        })
+      : ''
+
     const rankRows = board
       .map((row) => {
         const pct = Math.min(100, Math.round((row.lines / engine.targetLines) * 100))
         const cellPct = Math.min(100, Math.round((row.markedCount / engine.maxNumber) * 100))
+        const isLeader = row.isWinner || row.rank === 1
         const medal = row.isWinner ? '👑' : row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `#${row.rank}`
         const glow = row.isWinner
-          ? 'border:2px solid #fbbf24;box-shadow:0 0 24px rgba(251,191,36,.4);background:rgba(251,191,36,.16);'
-          : 'border:1px solid rgba(255,255,255,.16);background:rgba(15,23,42,.48);'
+          ? 'border:2px solid #fbbf24;box-shadow:0 0 18px rgba(251,191,36,.35);background:rgba(251,191,36,.16);'
+          : isLeader
+            ? 'border:1.5px solid rgba(52,211,153,.55);background:rgba(15,23,42,.56);'
+            : 'border:1px solid rgba(255,255,255,.16);background:rgba(15,23,42,.48);'
+        const avatarHtml = renderAvatarHtml(resolveAvatarPlayer(row), {
+          size: 34,
+          view: 'head',
+          ringColor: row.isWinner ? '#fbbf24' : row.hex,
+          glow: isLeader,
+        })
         return `
-          <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;opacity:${row.online ? '1' : '0.55'};${glow}">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="min-width:30px;text-align:center;font-size:18px;font-weight:900;">${medal}</span>
-              <span style="width:36px;height:36px;border-radius:999px;background:${escapeHtml(row.hex)};display:grid;place-items:center;font-size:18px;flex-shrink:0;box-shadow:0 0 12px rgba(0,0,0,.35);">${escapeHtml(row.emoji)}</span>
+          <div class="pb-rank-row" style="opacity:${row.online ? '1' : '0.55'};${glow}">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span style="min-width:22px;text-align:center;font-size:14px;font-weight:900;flex-shrink:0;">${medal}</span>
+              ${avatarHtml}
               <div style="min-width:0;flex:1;">
-                <div style="font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(row.name)}${row.online ? '' : '（離線）'}</div>
-                <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.7);">已劃 ${row.markedCount}/${engine.maxNumber} 格${row.wishNumber !== null ? `・喊 ${row.wishNumber} 號` : ''}</div>
+                <div style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}${row.online ? '' : '（離線）'}</div>
+                <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.7);">已劃 ${row.markedCount}/${engine.maxNumber}${row.wishNumber !== null ? `・喊 ${row.wishNumber}` : ''}</div>
               </div>
               <div style="text-align:right;flex-shrink:0;">
-                <div style="font-size:18px;font-weight:900;color:#6ee7b7;">${row.lines}/${engine.targetLines} 線</div>
-                <div style="font-size:13px;font-weight:800;color:#fde68a;">${row.score} 分</div>
+                <div style="font-size:14px;font-weight:900;color:#6ee7b7;">${row.lines}/${engine.targetLines} 線</div>
+                <div style="font-size:11px;font-weight:800;color:#fde68a;">${row.score} 分</div>
               </div>
             </div>
-            <div style="position:relative;height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;">
+            <div style="position:relative;height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;">
               <div style="position:absolute;inset:0 auto 0 0;width:${cellPct}%;background:rgba(56,189,248,.35);border-radius:999px;"></div>
               <div style="position:relative;height:100%;width:${pct}%;background:linear-gradient(90deg,#10b981,#fbbf24);border-radius:999px;"></div>
             </div>
@@ -102,84 +463,95 @@ function create(ctx: GameContext): MiniGame {
     const wishChips = wishes.length > 0
       ? wishes
           .map(
-            (w) => `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:rgba(232,121,249,.22);border:1px solid rgba(232,121,249,.55);font-size:15px;font-weight:900;color:#fae8ff;">📣 ${w.number} 號<small style="color:#fde68a;">×${w.count}</small></span>`,
+            (w) => `<span class="ps-badge" style="padding:2px 8px;font-size:11px;background:rgba(232,121,249,.22);border:1px solid rgba(232,121,249,.55);color:#fae8ff;">📣 ${w.number}<small style="color:#fde68a;">×${w.count}</small></span>`,
           )
           .join('')
-      : '<span style="font-size:14px;font-weight:700;color:rgba(255,255,255,.55);">點擊手機未開格可許願喊號</span>'
+      : '<span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.55);">點未開格可許願喊號</span>'
 
     const recentHtml = recent.length > 0
-      ? recent
-          .map(
-            (n) => `<div style="width:46px;height:46px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:19px;font-weight:900;">${n}</div>`,
-          )
-          .join('')
-      : '<span style="font-size:14px;opacity:.55;font-weight:700;">開球歷史將顯示於此</span>'
+      ? recent.map((n) => `<div class="pb-recent-chip">${n}</div>`).join('')
+      : '<span style="font-size:11px;opacity:.55;font-weight:700;">開球歷史將顯示於此</span>'
+
+    const ballCoreStyle = latest !== null
+      ? 'font-size:56px;color:#0f172a;background:radial-gradient(circle at 32% 28%,#ffffff 0%,#fef08a 18%,#f59e0b 58%,#c2410c 100%);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 28px rgba(251,191,36,.6);'
+      : 'font-size:38px;color:#e2e8f0;background:radial-gradient(circle at 32% 28%,rgba(148,163,184,.5) 0%,rgba(51,65,85,.7) 65%,rgba(15,23,42,.9) 100%);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 24px rgba(56,189,248,.25);'
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:18px;padding:24px 36px;background:linear-gradient(155deg,rgba(15,23,42,0.52) 0%,rgba(30,27,75,0.44) 55%,rgba(15,23,42,0.58) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;">
-        <!-- 頂部 HUD -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-right:76px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0f172a;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;box-shadow:0 6px 20px rgba(245,158,11,.35);">🎱 多人賓果大作戰</span>
-            <span style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;font-weight:800;font-size:16px;">${engine.boardSize}×${engine.boardSize} 賓果卡</span>
-            <span style="background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.45);color:#a7f3d0;padding:8px 14px;border-radius:999px;font-weight:800;font-size:16px;">目標 ${engine.targetLines} 條連線</span>
-            <span style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:8px 14px;border-radius:999px;font-weight:800;font-size:16px;">已開 ${engine.calledNumbers.length} / ${engine.maxNumber} 球</span>
+      <div class="ps-root pb-stage-bg">
+        <header class="ps-header pb-header">
+          <div class="ps-header-group">
+            <span class="ps-badge pb-title-badge">🎱 賓果連線</span>
+            <span class="ps-badge" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;">${engine.boardSize}×${engine.boardSize}</span>
+            <span class="ps-badge" style="background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.45);color:#a7f3d0;">目標 ${engine.targetLines} 線</span>
+            <span class="ps-badge" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;">${engine.calledNumbers.length}/${engine.maxNumber} 球</span>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            ${!isFinished ? `<div style="font-size:20px;font-weight:900;padding:8px 16px;border-radius:14px;background:rgba(15,23,42,.58);border:1px solid rgba(251,191,36,.4);color:#fde68a;">${countText}</div>` : ''}
-            ${!isFinished && engine.poolRemaining > 0 ? '<button data-act="call_next" data-testid="bingo-host-call" style="cursor:pointer;border:none;border-radius:14px;padding:10px 18px;font-size:16px;font-weight:900;background:#10b981;color:#0f172a;box-shadow:0 6px 18px rgba(16,185,129,.35);">🎲 立即開號</button>' : ''}
-            ${!isFinished ? '<button data-act="finish" style="cursor:pointer;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;background:rgba(255,255,255,.1);color:#fff;">立即結算</button>' : ''}
+          <div class="ps-header-group">
+            <div class="ps-badge" style="background:rgba(15,23,42,.62);border:1px solid rgba(251,191,36,.42);color:#fde68a;">${isFinished ? '已結算' : countText}</div>
           </div>
-        </div>
+        </header>
 
-        ${isFinished ? `
-          <div style="text-align:center;font-size:clamp(22px,2.4vw,34px);font-weight:900;padding:14px 24px;border-radius:20px;background:rgba(251,191,36,.22);border:2px solid #fbbf24;color:#fef3c7;">
-            🎉 BINGO 結算！冠軍：${escapeHtml(winner?.name ?? '—')}（${winner?.lines ?? 0} 條連線・${winner?.score ?? 0} 分）
-          </div>
-        ` : ''}
+        <main class="ps-main">
+          <div class="ps-center">
+            ${isFinished ? `
+              <div class="pb-banner">
+                🎉 BINGO 結算！冠軍：${escapePartyHtml(winner?.name ?? '—')}（${winner?.lines ?? 0} 條連線・${winner?.score ?? 0} 分）
+              </div>
+            ` : ''}
 
-        <!-- 主內容三欄玻璃擬態舞台 -->
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,0.95fr) minmax(380px,1.35fr) minmax(290px,1fr);gap:20px;align-items:stretch;">
-          <!-- 左：最新號碼球 -->
-          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;border-radius:28px;background:rgba(15,23,42,0.44);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(12px);">
-            <div style="font-size:18px;font-weight:900;letter-spacing:2px;color:#fde68a;">${latest !== null ? '最新開出號碼' : '開球倒數準備'}</div>
-            <div style="position:relative;width:210px;height:210px;display:grid;place-items:center;">
-              <div style="position:absolute;inset:-8px;border-radius:999px;border:3px dashed rgba(251,191,36,.5);animation:pb-spin 18s linear infinite;"></div>
-              <div style="width:196px;height:196px;border-radius:999px;display:grid;place-items:center;font-size:${latest !== null ? '92px' : '54px'};font-weight:900;color:${latest !== null ? '#0f172a' : '#e2e8f0'};background:${latest !== null ? 'radial-gradient(circle at 32% 28%,#ffffff 0%,#fef08a 18%,#f59e0b 58%,#c2410c 100%)' : 'radial-gradient(circle at 32% 28%,rgba(148,163,184,.5) 0%,rgba(51,65,85,.7) 65%,rgba(15,23,42,.9) 100%)'};box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 42px ${latest !== null ? 'rgba(251,191,36,.6)' : 'rgba(56,189,248,.25)'};${shouldPop ? 'animation:pb-pop .45s cubic-bezier(.18,.8,.3,1.35);' : ''}">
-                ${latest !== null ? latest : `${Math.max(0, Math.ceil(engine.nextCallIn))}`}
+            <div class="pb-grid">
+              <div class="ps-card pb-ball-card">
+                <div class="pb-ball-main">
+                  <div class="pb-ball-wrap">
+                    <div class="pb-ball-ring"></div>
+                    <div class="pb-ball-core${latest === null ? ' pb-ball-prep' : ''}" style="${ballCoreStyle}${shouldPop ? 'animation:pb-pop .45s cubic-bezier(.18,.8,.3,1.35);' : ''}">
+                      ${latest !== null ? latest : `${Math.max(0, Math.ceil(engine.nextCallIn))}`}
+                    </div>
+                  </div>
+                  <div class="pb-ball-side">
+                    <div style="font-size:13px;font-weight:900;letter-spacing:1px;color:#fde68a;">${latest !== null ? '最新開出號碼' : '開球倒數準備'}</div>
+                    <div class="pb-recent-row">${recentHtml}</div>
+                    <div class="pb-wish-box">
+                      <div style="font-size:11px;font-weight:800;color:#f0abfc;">全場許願熱號</div>
+                      <div class="pb-wish-list">${wishChips}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ps-card pb-wall-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span style="font-size:14px;font-weight:900;color:#bae6fd;">📋 已開號碼牆</span>
+                  <span style="font-size:12px;font-weight:700;color:rgba(255,255,255,.68);">剩餘 ${engine.poolRemaining} 顆</span>
+                </div>
+                <div class="pb-wall-wrap">
+                  <div class="pb-wall pb-wall-${engine.boardSize}" style="max-width:${engine.boardSize === 5 ? '360px' : '320px'};grid-template-columns:repeat(${engine.boardSize},minmax(0,1fr));">
+                    ${wallBalls}
+                  </div>
+                </div>
+              </div>
+
+              <div class="ps-card pb-rank-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span style="font-size:14px;font-weight:900;color:#a7f3d0;">🏆 即時排行</span>
+                  <span style="font-size:11px;font-weight:800;color:#fde68a;">+10/格・+100/線</span>
+                </div>
+                ${spotlightHtml}
+                <div class="pb-rank-list">
+                  ${rankRows}
+                </div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;">${recentHtml}</div>
-            <div style="width:100%;border-top:1px solid rgba(255,255,255,.12);padding-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px;">
-              <div style="font-size:13px;font-weight:800;color:#f0abfc;">全場許願想喊熱號</div>
-              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">${wishChips}</div>
-            </div>
           </div>
+        </main>
 
-          <!-- 中：已開號碼牆 -->
-          <div style="display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;border-radius:28px;background:rgba(15,23,42,0.44);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(12px);">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:18px;font-weight:900;color:#bae6fd;">📋 已開號碼牆</span>
-              <span style="font-size:14px;font-weight:700;color:rgba(255,255,255,.65);">剩餘 ${engine.poolRemaining} 顆</span>
+        <footer class="ps-footer">
+          ${!isFinished ? `
+            <div class="ps-actions">
+              ${engine.poolRemaining > 0 ? '<button class="ps-btn pb-action-btn" data-act="call_next" data-testid="bingo-host-call" style="border:none;background:#10b981;color:#0f172a;box-shadow:0 4px 14px rgba(16,185,129,.32);">🎲 立即開號</button>' : ''}
+              <button class="ps-btn pb-action-btn" data-act="finish" style="border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;">立即結算</button>
             </div>
-            <div style="flex:1;min-height:0;display:grid;place-items:center;">
-              <div style="width:100%;max-width:${engine.boardSize === 5 ? '500px' : '440px'};display:grid;grid-template-columns:repeat(${engine.boardSize},minmax(0,1fr));gap:${engine.boardSize === 5 ? '14px' : '18px'};">
-                ${wallBalls}
-              </div>
-            </div>
-          </div>
-
-          <!-- 右：即時連線排行榜 -->
-          <div style="display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:28px;background:rgba(15,23,42,0.44);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(12px);overflow:hidden;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:18px;font-weight:900;color:#a7f3d0;">🏆 即時連線排行</span>
-              <span style="font-size:13px;font-weight:800;color:#fde68a;">+10/格・+100/線</span>
-            </div>
-            <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
-              ${rankRows}
-            </div>
-          </div>
-        </div>
+          ` : '<div style="text-align:center;font-size:12px;font-weight:700;color:#fde68a;">🎉 本局賓果已結算完成</div>'}
+        </footer>
       </div>
     `
   }
@@ -211,19 +583,18 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.06, 0.09, 0.24],
         bgB: [0.22, 0.07, 0.34],
         accent: [0.98, 0.72, 0.22],
       })
+      backdrop.canvas.style.zIndex = '0'
       styleEl = document.createElement('style')
-      styleEl.textContent = `
-        @keyframes pb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes pb-pop { 0% { transform: scale(0.45); opacity: 0.4; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
-      `
+      styleEl.textContent = PARTY_BINGO_CSS
       ctx.stage.appendChild(styleEl)
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.style.cssText = 'position:absolute;inset:0;z-index:2;'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null

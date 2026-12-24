@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "305-draw-and-guess",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:16:34.520Z",
+  "sourceRevision": "a8bc82e67f8a4153fc56b9d8a4c16da89db3c431",
+  "capturedAt": "2026-12-24T08:40:50.309Z",
   "width": 960,
   "height": 540,
-  "bytes": 71351,
-  "sha256": "56cfc9acefff44454ac536cdbbd8eb4a39b78eb3a9b3810de22a2c50a34f8534"
+  "bytes": 70878,
+  "sha256": "a556cda30f607ab793b7ca2132648d794e57df7eb9187f80b0d268559cb21ef3"
 }

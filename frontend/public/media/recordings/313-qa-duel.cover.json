@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "313-qa-duel",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:25:06.978Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:07:20.512Z",
   "width": 960,
   "height": 540,
-  "bytes": 69379,
-  "sha256": "af71773b27784c60dd8e39468ebc7a929b024924fae383ec373e2d45905b32dd"
+  "bytes": 76277,
+  "sha256": "c45d1f6c68cfebe9c7869bd920b7af8b9cb6a0638726d6490d1fe3dd9b58d983"
 }

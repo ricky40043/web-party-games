@@ -3,8 +3,8 @@
   "gameId": "315-rhythm-word-chain",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:27:16.703Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:10:03.779Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -24,15 +24,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.332885009765626,
-      "rawFrames": 741,
-      "uniqueFrames": 741,
-      "effectiveFps": 60.00218111285731,
+      "captureSeconds": 12.3665439453125,
+      "rawFrames": 743,
+      "uniqueFrames": 743,
+      "effectiveFps": 60.00059541948685,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.332885009765626,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 370,
+      "dynamicSeconds": 12.3665439453125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -44,18 +44,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1131566,
-    "sha256": "542214bf8475660907832e9eea27ae94617494bd33021d117f124bbbaa55facd"
+    "seconds": 12.333333,
+    "bytes": 731005,
+    "sha256": "40a77a9198bbe65b5be6d8670ef1d1f2ea459b0f601d3895b2c1bfe0c1255c7d"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 1688938,
-    "sha256": "b5f07f9d5b4702c8bd3131c7f472e11082aba798e01e9f52dbd89d519e59af5f"
+    "seconds": 12.333,
+    "bytes": 1214193,
+    "sha256": "c1d47838cb91f3f368a740f9aa0dfebc9dcfd5358f719b75c8ad7943fe8deeaf"
   },
   "notes": [],
   "failureReason": null

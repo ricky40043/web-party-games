@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "310-trivia-king",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:21:54.933Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:02:51.551Z",
   "width": 960,
   "height": 540,
-  "bytes": 64748,
-  "sha256": "947c4042c6b24670b6a993d95c0cafb645dd754e4a3175ac6f110eca1a1cfbbd"
+  "bytes": 59198,
+  "sha256": "93d3fe649f33a15f131c0496b24b16492f52ed19aa5cacc219d7feb1fa0c133c"
 }
