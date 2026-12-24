@@ -52,9 +52,8 @@ function ensureStyles() {
       width: 100%;
       padding: 8px 14px;
       border-radius: 16px;
-      background: rgba(15,23,42,.58);
+      background: rgba(15,23,42,.80);
       border: 1px solid rgba(255,255,255,.16);
-      backdrop-filter: blur(10px);
     }
     .qa-team-bar {
       display: grid;

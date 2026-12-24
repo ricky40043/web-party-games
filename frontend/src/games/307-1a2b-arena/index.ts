@@ -84,7 +84,6 @@ const ARENA_1A2B_CSS = `
 .a1b-player-card {
   border-radius: 16px;
   padding: 11px 13px;
-  backdrop-filter: blur(10px);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
   min-width: 0;
 }

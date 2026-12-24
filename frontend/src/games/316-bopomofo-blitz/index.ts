@@ -126,7 +126,6 @@ function ensureStyles() {
       border-style: solid;
       font-weight: 900;
       line-height: 1;
-      backdrop-filter: blur(8px);
       text-shadow: 0 4px 14px rgba(0,0,0,0.45);
       padding-top: 8px;
     }

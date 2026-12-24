@@ -61,8 +61,7 @@ function ensureStyles() {
       gap: 8px;
       padding: 10px 12px;
       border-radius: 18px;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.80);
       min-width: 0;
       min-height: 0;
       overflow: hidden;

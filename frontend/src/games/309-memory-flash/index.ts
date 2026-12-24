@@ -61,7 +61,6 @@ const MEMORY_FLASH_CSS = `
   font-weight: 900;
   color: #fef08a;
   text-align: center;
-  backdrop-filter: blur(8px);
 }
 .mf-scene-frame {
   width: 100%;
@@ -106,9 +105,8 @@ const MEMORY_FLASH_CSS = `
   max-width: 960px;
   padding: 16px 22px;
   border-radius: 20px;
-  background: rgba(15, 23, 42, 0.68);
+  background: rgba(15, 23, 42, 0.84);
   border: 2px solid rgba(56, 189, 248, 0.48);
-  backdrop-filter: blur(12px);
   text-align: center;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
 }
@@ -132,7 +130,6 @@ const MEMORY_FLASH_CSS = `
   gap: 12px;
   padding: 12px 16px;
   border-radius: 16px;
-  backdrop-filter: blur(8px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
   min-width: 0;
 }
@@ -190,7 +187,6 @@ const MEMORY_FLASH_CSS = `
   gap: 8px;
   padding: 5px 11px 5px 6px;
   border-radius: 14px;
-  backdrop-filter: blur(8px);
   min-width: 138px;
   max-width: 210px;
 }

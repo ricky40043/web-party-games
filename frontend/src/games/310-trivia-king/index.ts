@@ -59,10 +59,9 @@ const TRIVIA_KING_CSS = `
   max-width: 1020px;
   border-radius: 20px;
   padding: 18px 24px;
-  background: rgba(15, 23, 42, 0.58);
+  background: rgba(15, 23, 42, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 10px 26px rgba(2, 6, 23, 0.34);
-  backdrop-filter: blur(12px);
   text-align: center;
 }
 .tk-question-card.is-reveal {
@@ -93,7 +92,6 @@ const TRIVIA_KING_CSS = `
   gap: 12px;
   padding: 12px 16px;
   border-radius: 16px;
-  backdrop-filter: blur(10px);
   min-width: 0;
 }
 .tk-option-letter {
@@ -148,7 +146,6 @@ const TRIVIA_KING_CSS = `
   gap: 8px;
   padding: 5px 11px 5px 6px;
   border-radius: 14px;
-  backdrop-filter: blur(8px);
   min-width: 150px;
   max-width: 225px;
 }

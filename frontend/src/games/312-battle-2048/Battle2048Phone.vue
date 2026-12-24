@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
           <div
             v-if="view.stuck && view.phase === 'playing'"
             class="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center"
-            style="background: rgba(15,23,42,0.78); backdrop-filter: blur(4px);"
+            style="background: rgba(15,23,42,0.88);"
           >
             <div class="text-2xl font-black text-rose-300">😅 卡死了！</div>
             <div class="text-xs font-bold text-white/85">總分 {{ view.score }} 會保留，請重置繼續衝分</div>

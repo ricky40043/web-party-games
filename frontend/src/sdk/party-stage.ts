@@ -43,9 +43,8 @@ const PARTY_STAGE_CSS = `
   justify-content: space-between;
   gap: 6px 10px;
   padding: 8px 14px;
-  background: rgba(12, 10, 30, 0.72);
+  background: rgba(12, 10, 30, 0.86);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
   z-index: 4;
 }
 
@@ -92,9 +91,8 @@ const PARTY_STAGE_CSS = `
   width: 100%;
   min-width: 0;
   padding: 8px 14px;
-  background: rgba(10, 8, 26, 0.74);
+  background: rgba(12, 10, 30, 0.86);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px);
   z-index: 3;
 }
 
@@ -135,13 +133,12 @@ const PARTY_STAGE_CSS = `
 }
 
 .ps-card {
-  background: rgba(18, 16, 44, 0.74);
+  background: rgba(18, 16, 44, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 16px;
   padding: 12px 14px;
   max-width: 100%;
   min-width: 0;
-  backdrop-filter: blur(8px);
 }
 
 .ps-two-col {
@@ -244,7 +241,6 @@ const PARTY_STAGE_CSS = `
   );
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 22px color-mix(in srgb, var(--pa-accent, #fbbf24) 26%, transparent);
   overflow: hidden;
-  backdrop-filter: blur(8px);
 }
 .pa-spotlight-row {
   flex-direction: row;
