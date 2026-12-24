@@ -3,8 +3,8 @@
   "gameId": "313-qa-duel",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:25:06.978Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:18:57.145Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -24,15 +24,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.29955322265625,
-      "rawFrames": 739,
-      "uniqueFrames": 739,
-      "effectiveFps": 60.0021794808429,
+      "captureSeconds": 12.3332099609375,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 59.919518303880835,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.29955322265625,
+      "longestSourceGapMs": 33.331787109375,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3332099609375,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -44,18 +44,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 499980,
-    "sha256": "83b29ab424beb739a51f6548450bd00267c071b611559bf20319f3ef90f9bd39"
+    "seconds": 12.3,
+    "bytes": 468376,
+    "sha256": "2d884c1c05fb4211bafbba8603125f99cb9f0d0f1ad914823d5584df75a28c85"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 571080,
-    "sha256": "beca7f583e04beea3e016ace96ac2e893d1cff9b7f4bbd31fd07f68268133d00"
+    "seconds": 12.3,
+    "bytes": 590266,
+    "sha256": "f3f26109d13eaf40304fb733266562b83ce7a38e7b8adbb40dcde4a540c871f6"
   },
   "notes": [],
   "failureReason": null

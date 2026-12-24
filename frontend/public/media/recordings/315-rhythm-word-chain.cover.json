@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "315-rhythm-word-chain",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:27:16.703Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:10:03.779Z",
   "width": 960,
   "height": 540,
-  "bytes": 93707,
-  "sha256": "e5701df55ff7a88b085bcff4442aa0bf7d9bbb073e13400c263b76be30180774"
+  "bytes": 91507,
+  "sha256": "f3a079490e6f5af2245cd1d37c9c4a7686fa82f793ef65aa1869383acb255753"
 }

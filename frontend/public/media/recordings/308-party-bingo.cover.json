@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "308-party-bingo",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:19:45.816Z",
+  "sourceRevision": "a8bc82e67f8a4153fc56b9d8a4c16da89db3c431",
+  "capturedAt": "2026-12-24T08:46:05.779Z",
   "width": 960,
   "height": 540,
-  "bytes": 73100,
-  "sha256": "05be38734f3f45444833f3ca0930213b139c1b9eb01b7368137922b0c2ea06cc"
+  "bytes": 71373,
+  "sha256": "79a0a296b11d6b066ce04cd4513eb2e5fec1fbd70aedd0e4342c17fbaa7c787e"
 }

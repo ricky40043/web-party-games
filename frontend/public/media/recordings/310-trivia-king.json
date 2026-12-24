@@ -3,8 +3,8 @@
   "gameId": "310-trivia-king",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:21:54.933Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:15:36.152Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -24,17 +24,17 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.3328017578125,
-      "rawFrames": 737,
-      "uniqueFrames": 737,
-      "effectiveFps": 59.67824785100139,
-      "duplicateRatio": 0.0027100271002710027,
-      "longestFreezeMs": 33.333333333333336,
-      "longestSourceGapMs": 83.330078125,
+      "captureSeconds": 12.3332099609375,
+      "rawFrames": 741,
+      "uniqueFrames": 741,
+      "effectiveFps": 60.000600196037645,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.6689453125,
       "outputFrames": 369,
-      "dynamicSeconds": 12.3328017578125,
+      "dynamicSeconds": 12.3332099609375,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 33.333333333333336,
+      "dynamicFreezeMs": 0,
       "take": 1,
       "stage": 1
     }
@@ -45,8 +45,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 495939,
-    "sha256": "c620d8772a0610ae5243c6add9deb78854fdea8bd696577c6c8de4d6986929e6"
+    "bytes": 446240,
+    "sha256": "b852bf76658cb6baafaf696fd7594849a84d03f4a202750e2ba36a6e3e02a77f"
   },
   "webm": {
     "codec": "vp9",
@@ -54,8 +54,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.3,
-    "bytes": 592075,
-    "sha256": "99963b87433e1c5a5727db51ae7a64da87ba297c31c77bf1bff0bf52a748105f"
+    "bytes": 530889,
+    "sha256": "405f5e0aa64075fd9e699823fa863ca113e1f3de8fbabdc6e06deff59ae1fbe2"
   },
   "notes": [],
   "failureReason": null

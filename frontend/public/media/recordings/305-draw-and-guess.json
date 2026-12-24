@@ -3,8 +3,8 @@
   "gameId": "305-draw-and-guess",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:16:34.520Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T08:56:15.419Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -20,21 +20,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 240,
+  "inputCount": 256,
   "activePlayers": 3,
   "clips": [
     {
-      "captureSeconds": 12.366134033203124,
-      "rawFrames": 743,
-      "uniqueFrames": 743,
-      "effectiveFps": 60.002584316790255,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
+      "captureSeconds": 12.3498310546875,
+      "rawFrames": 737,
+      "uniqueFrames": 737,
+      "effectiveFps": 59.59595696012731,
+      "duplicateRatio": 0.002702702702702703,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 99.9990234375,
       "outputFrames": 370,
-      "dynamicSeconds": 12.366134033203124,
+      "dynamicSeconds": 12.3498310546875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
       "stage": 1
     }
@@ -45,8 +45,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333333,
-    "bytes": 527415,
-    "sha256": "363622448384ebf9e63f1cc9fe63ca01e6389cde89e8f641fbecd305e06997e1"
+    "bytes": 340263,
+    "sha256": "5151240110151b62540ff24a0c8fd347f518b84659fc9758ff34ccd298e5287c"
   },
   "webm": {
     "codec": "vp9",
@@ -54,8 +54,8 @@
     "height": 540,
     "outputFps": 30,
     "seconds": 12.333,
-    "bytes": 637478,
-    "sha256": "5b91d42b804d8d3f4a4f731bba9b4290151b614a34a6365436394d5476ee260c"
+    "bytes": 510778,
+    "sha256": "4521df5d4c7ff9ae873cd7c0be15f1e115e27c3c0841fa024ae49624ca90cf4d"
   },
   "notes": [],
   "failureReason": null
