@@ -1,0 +1,4802 @@
+[
+  {
+    "id": 1,
+    "wordA": "計程車",
+    "wordB": "公車",
+    "category": "交通工具"
+  },
+  {
+    "id": 2,
+    "wordA": "馬鈴薯",
+    "wordB": "地瓜",
+    "category": "食物"
+  },
+  {
+    "id": 3,
+    "wordA": "珍珠奶茶",
+    "wordB": "木瓜牛奶",
+    "category": "飲料"
+  },
+  {
+    "id": 4,
+    "wordA": "滷肉飯",
+    "wordB": "雞肉飯",
+    "category": "食物"
+  },
+  {
+    "id": 5,
+    "wordA": "夜市",
+    "wordB": "市場",
+    "category": "地點"
+  },
+  {
+    "id": 6,
+    "wordA": "蚵仔煎",
+    "wordB": "蛋餅",
+    "category": "食物"
+  },
+  {
+    "id": 7,
+    "wordA": "悠遊卡",
+    "wordB": "信用卡",
+    "category": "卡片"
+  },
+  {
+    "id": 8,
+    "wordA": "高鐵",
+    "wordB": "台鐵",
+    "category": "交通工具"
+  },
+  {
+    "id": 9,
+    "wordA": "便利商店",
+    "wordB": "超市",
+    "category": "商店"
+  },
+  {
+    "id": 10,
+    "wordA": "臭豆腐",
+    "wordB": "豆腐",
+    "category": "食物"
+  },
+  {
+    "id": 11,
+    "wordA": "腳踏車",
+    "wordB": "機車",
+    "category": "交通工具"
+  },
+  {
+    "id": 12,
+    "wordA": "冷氣",
+    "wordB": "電風扇",
+    "category": "家電"
+  },
+  {
+    "id": 13,
+    "wordA": "芒果冰",
+    "wordB": "剉冰",
+    "category": "甜點"
+  },
+  {
+    "id": 14,
+    "wordA": "台北101",
+    "wordB": "高雄85大樓",
+    "category": "建築"
+  },
+  {
+    "id": 15,
+    "wordA": "鳳梨酥",
+    "wordB": "太陽餅",
+    "category": "點心"
+  },
+  {
+    "id": 16,
+    "wordA": "棒球",
+    "wordB": "籃球",
+    "category": "運動"
+  },
+  {
+    "id": 17,
+    "wordA": "廟宇",
+    "wordB": "教堂",
+    "category": "建築"
+  },
+  {
+    "id": 18,
+    "wordA": "地震",
+    "wordB": "颱風",
+    "category": "天災"
+  },
+  {
+    "id": 19,
+    "wordA": "綠豆湯",
+    "wordB": "紅豆湯",
+    "category": "甜點"
+  },
+  {
+    "id": 20,
+    "wordA": "火鍋",
+    "wordB": "燒烤",
+    "category": "食物"
+  },
+  {
+    "id": 21,
+    "wordA": "西瓜",
+    "wordB": "哈密瓜",
+    "category": "水果"
+  },
+  {
+    "id": 22,
+    "wordA": "荔枝",
+    "wordB": "龍眼",
+    "category": "水果"
+  },
+  {
+    "id": 23,
+    "wordA": "手搖飲",
+    "wordB": "罐裝飲料",
+    "category": "飲料"
+  },
+  {
+    "id": 24,
+    "wordA": "排骨飯",
+    "wordB": "控肉飯",
+    "category": "食物"
+  },
+  {
+    "id": 25,
+    "wordA": "電影院",
+    "wordB": "KTV",
+    "category": "娛樂場所"
+  },
+  {
+    "id": 26,
+    "wordA": "護照",
+    "wordB": "身分證",
+    "category": "證件"
+  },
+  {
+    "id": 27,
+    "wordA": "紅茶",
+    "wordB": "綠茶",
+    "category": "飲料"
+  },
+  {
+    "id": 28,
+    "wordA": "滷蛋",
+    "wordB": "茶葉蛋",
+    "category": "食物"
+  },
+  {
+    "id": 29,
+    "wordA": "電腦",
+    "wordB": "平板",
+    "category": "3C產品"
+  },
+  {
+    "id": 30,
+    "wordA": "手機",
+    "wordB": "相機",
+    "category": "3C產品"
+  },
+  {
+    "id": 31,
+    "wordA": "游泳池",
+    "wordB": "海灘",
+    "category": "地點"
+  },
+  {
+    "id": 32,
+    "wordA": "口罩",
+    "wordB": "眼鏡",
+    "category": "配件"
+  },
+  {
+    "id": 33,
+    "wordA": "拖鞋",
+    "wordB": "涼鞋",
+    "category": "鞋子"
+  },
+  {
+    "id": 34,
+    "wordA": "香蕉",
+    "wordB": "芭蕉",
+    "category": "水果"
+  },
+  {
+    "id": 35,
+    "wordA": "包子",
+    "wordB": "饅頭",
+    "category": "食物"
+  },
+  {
+    "id": 36,
+    "wordA": "捷運",
+    "wordB": "公車",
+    "category": "交通工具"
+  },
+  {
+    "id": 37,
+    "wordA": "圖書館",
+    "wordB": "書店",
+    "category": "地點"
+  },
+  {
+    "id": 38,
+    "wordA": "雨傘",
+    "wordB": "雨衣",
+    "category": "雨具"
+  },
+  {
+    "id": 39,
+    "wordA": "溫泉",
+    "wordB": "泡澡",
+    "category": "休閒"
+  },
+  {
+    "id": 40,
+    "wordA": "登山",
+    "wordB": "健行",
+    "category": "戶外活動"
+  },
+  {
+    "id": 41,
+    "wordA": "豆漿",
+    "wordB": "牛奶",
+    "category": "飲料"
+  },
+  {
+    "id": 42,
+    "wordA": "鍋貼",
+    "wordB": "水餃",
+    "category": "食物"
+  },
+  {
+    "id": 43,
+    "wordA": "布丁",
+    "wordB": "果凍",
+    "category": "甜點"
+  },
+  {
+    "id": 44,
+    "wordA": "電梯",
+    "wordB": "手扶梯",
+    "category": "設施"
+  },
+  {
+    "id": 45,
+    "wordA": "醫院",
+    "wordB": "診所",
+    "category": "醫療"
+  },
+  {
+    "id": 46,
+    "wordA": "歌手",
+    "wordB": "演員",
+    "category": "藝人"
+  },
+  {
+    "id": 47,
+    "wordA": "老師",
+    "wordB": "教授",
+    "category": "職業"
+  },
+  {
+    "id": 48,
+    "wordA": "警察",
+    "wordB": "保全",
+    "category": "職業"
+  },
+  {
+    "id": 49,
+    "wordA": "吐司",
+    "wordB": "法國麵包",
+    "category": "麵包"
+  },
+  {
+    "id": 50,
+    "wordA": "衛生紙",
+    "wordB": "面紙",
+    "category": "生活用品"
+  },
+  {
+    "id": 51,
+    "wordA": "咖啡",
+    "wordB": "紅茶",
+    "category": "飲料"
+  },
+  {
+    "id": 52,
+    "wordA": "鋼琴",
+    "wordB": "電子琴",
+    "category": "樂器"
+  },
+  {
+    "id": 53,
+    "wordA": "吉他",
+    "wordB": "烏克麗麗",
+    "category": "樂器"
+  },
+  {
+    "id": 54,
+    "wordA": "足球",
+    "wordB": "橄欖球",
+    "category": "運動"
+  },
+  {
+    "id": 55,
+    "wordA": "羽毛球",
+    "wordB": "桌球",
+    "category": "運動"
+  },
+  {
+    "id": 56,
+    "wordA": "網球",
+    "wordB": "壁球",
+    "category": "運動"
+  },
+  {
+    "id": 57,
+    "wordA": "游泳",
+    "wordB": "潛水",
+    "category": "運動"
+  },
+  {
+    "id": 58,
+    "wordA": "跑步",
+    "wordB": "競走",
+    "category": "運動"
+  },
+  {
+    "id": 59,
+    "wordA": "瑜珈",
+    "wordB": "皮拉提斯",
+    "category": "運動"
+  },
+  {
+    "id": 60,
+    "wordA": "健身房",
+    "wordB": "公園",
+    "category": "地點"
+  },
+  {
+    "id": 61,
+    "wordA": "超跑",
+    "wordB": "跑車",
+    "category": "交通工具"
+  },
+  {
+    "id": 62,
+    "wordA": "轎車",
+    "wordB": "休旅車",
+    "category": "交通工具"
+  },
+  {
+    "id": 63,
+    "wordA": "摩托車",
+    "wordB": "電動車",
+    "category": "交通工具"
+  },
+  {
+    "id": 64,
+    "wordA": "飛機",
+    "wordB": "直升機",
+    "category": "交通工具"
+  },
+  {
+    "id": 65,
+    "wordA": "遊輪",
+    "wordB": "渡輪",
+    "category": "交通工具"
+  },
+  {
+    "id": 66,
+    "wordA": "帳篷",
+    "wordB": "小木屋",
+    "category": "住所"
+  },
+  {
+    "id": 67,
+    "wordA": "公寓",
+    "wordB": "透天厝",
+    "category": "住所"
+  },
+  {
+    "id": 68,
+    "wordA": "大廈",
+    "wordB": "別墅",
+    "category": "住所"
+  },
+  {
+    "id": 69,
+    "wordA": "飯店",
+    "wordB": "民宿",
+    "category": "住所"
+  },
+  {
+    "id": 70,
+    "wordA": "宿舍",
+    "wordB": "套房",
+    "category": "住所"
+  },
+  {
+    "id": 71,
+    "wordA": "巧克力",
+    "wordB": "糖果",
+    "category": "零食"
+  },
+  {
+    "id": 72,
+    "wordA": "洋芋片",
+    "wordB": "爆米花",
+    "category": "零食"
+  },
+  {
+    "id": 73,
+    "wordA": "餅乾",
+    "wordB": "蛋糕",
+    "category": "零食"
+  },
+  {
+    "id": 74,
+    "wordA": "冰淇淋",
+    "wordB": "雪糕",
+    "category": "甜點"
+  },
+  {
+    "id": 75,
+    "wordA": "提拉米蘇",
+    "wordB": "起司蛋糕",
+    "category": "甜點"
+  },
+  {
+    "id": 76,
+    "wordA": "牛排",
+    "wordB": "豬排",
+    "category": "食物"
+  },
+  {
+    "id": 77,
+    "wordA": "披薩",
+    "wordB": "義大利麵",
+    "category": "食物"
+  },
+  {
+    "id": 78,
+    "wordA": "壽司",
+    "wordB": "生魚片",
+    "category": "食物"
+  },
+  {
+    "id": 79,
+    "wordA": "拉麵",
+    "wordB": "烏龍麵",
+    "category": "食物"
+  },
+  {
+    "id": 80,
+    "wordA": "漢堡",
+    "wordB": "熱狗",
+    "category": "食物"
+  },
+  {
+    "id": 81,
+    "wordA": "薯條",
+    "wordB": "洋蔥圈",
+    "category": "食物"
+  },
+  {
+    "id": 82,
+    "wordA": "章魚燒",
+    "wordB": "關東煮",
+    "category": "食物"
+  },
+  {
+    "id": 83,
+    "wordA": "小籠包",
+    "wordB": "湯包",
+    "category": "食物"
+  },
+  {
+    "id": 84,
+    "wordA": "刈包",
+    "wordB": "三明治",
+    "category": "食物"
+  },
+  {
+    "id": 85,
+    "wordA": "米粉",
+    "wordB": "冬粉",
+    "category": "食物"
+  },
+  {
+    "id": 86,
+    "wordA": "粽子",
+    "wordB": "飯糰",
+    "category": "食物"
+  },
+  {
+    "id": 87,
+    "wordA": "湯圓",
+    "wordB": "麻糬",
+    "category": "甜點"
+  },
+  {
+    "id": 88,
+    "wordA": "年糕",
+    "wordB": "蘿蔔糕",
+    "category": "食物"
+  },
+  {
+    "id": 89,
+    "wordA": "花生",
+    "wordB": "腰果",
+    "category": "堅果"
+  },
+  {
+    "id": 90,
+    "wordA": "核桃",
+    "wordB": "杏仁",
+    "category": "堅果"
+  },
+  {
+    "id": 91,
+    "wordA": "草莓",
+    "wordB": "覆盆莓",
+    "category": "水果"
+  },
+  {
+    "id": 92,
+    "wordA": "葡萄",
+    "wordB": "藍莓",
+    "category": "水果"
+  },
+  {
+    "id": 93,
+    "wordA": "水蜜桃",
+    "wordB": "油桃",
+    "category": "水果"
+  },
+  {
+    "id": 94,
+    "wordA": "奇異果",
+    "wordB": "火龍果",
+    "category": "水果"
+  },
+  {
+    "id": 95,
+    "wordA": "榴槤",
+    "wordB": "菠蘿蜜",
+    "category": "水果"
+  },
+  {
+    "id": 96,
+    "wordA": "柳橙",
+    "wordB": "橘子",
+    "category": "水果"
+  },
+  {
+    "id": 97,
+    "wordA": "檸檬",
+    "wordB": "萊姆",
+    "category": "水果"
+  },
+  {
+    "id": 98,
+    "wordA": "鳳梨",
+    "wordB": "百香果",
+    "category": "水果"
+  },
+  {
+    "id": 99,
+    "wordA": "木瓜",
+    "wordB": "芒果",
+    "category": "水果"
+  },
+  {
+    "id": 100,
+    "wordA": "柚子",
+    "wordB": "葡萄柚",
+    "category": "水果"
+  },
+  {
+    "id": 101,
+    "wordA": "獅子",
+    "wordB": "老虎",
+    "category": "動物"
+  },
+  {
+    "id": 102,
+    "wordA": "大象",
+    "wordB": "河馬",
+    "category": "動物"
+  },
+  {
+    "id": 103,
+    "wordA": "長頸鹿",
+    "wordB": "駱駝",
+    "category": "動物"
+  },
+  {
+    "id": 104,
+    "wordA": "企鵝",
+    "wordB": "海豹",
+    "category": "動物"
+  },
+  {
+    "id": 105,
+    "wordA": "海豚",
+    "wordB": "鯨魚",
+    "category": "動物"
+  },
+  {
+    "id": 106,
+    "wordA": "鯊魚",
+    "wordB": "旗魚",
+    "category": "動物"
+  },
+  {
+    "id": 107,
+    "wordA": "鱷魚",
+    "wordB": "巨蜥",
+    "category": "動物"
+  },
+  {
+    "id": 108,
+    "wordA": "無尾熊",
+    "wordB": "袋鼠",
+    "category": "動物"
+  },
+  {
+    "id": 109,
+    "wordA": "貓頭鷹",
+    "wordB": "老鷹",
+    "category": "動物"
+  },
+  {
+    "id": 110,
+    "wordA": "孔雀",
+    "wordB": "火鶴",
+    "category": "動物"
+  },
+  {
+    "id": 111,
+    "wordA": "松鼠",
+    "wordB": "土撥鼠",
+    "category": "動物"
+  },
+  {
+    "id": 112,
+    "wordA": "兔子",
+    "wordB": "天竺鼠",
+    "category": "動物"
+  },
+  {
+    "id": 113,
+    "wordA": "貓",
+    "wordB": "狗",
+    "category": "動物"
+  },
+  {
+    "id": 114,
+    "wordA": "倉鼠",
+    "wordB": "沙鼠",
+    "category": "動物"
+  },
+  {
+    "id": 115,
+    "wordA": "金魚",
+    "wordB": "錦鯉",
+    "category": "動物"
+  },
+  {
+    "id": 116,
+    "wordA": "醫生",
+    "wordB": "護士",
+    "category": "職業"
+  },
+  {
+    "id": 117,
+    "wordA": "律師",
+    "wordB": "法官",
+    "category": "職業"
+  },
+  {
+    "id": 118,
+    "wordA": "工程師",
+    "wordB": "程式設計師",
+    "category": "職業"
+  },
+  {
+    "id": 119,
+    "wordA": "廚師",
+    "wordB": "烘焙師",
+    "category": "職業"
+  },
+  {
+    "id": 120,
+    "wordA": "消防員",
+    "wordB": "救護員",
+    "category": "職業"
+  },
+  {
+    "id": 121,
+    "wordA": "飛行員",
+    "wordB": "空服員",
+    "category": "職業"
+  },
+  {
+    "id": 122,
+    "wordA": "建築師",
+    "wordB": "室內設計師",
+    "category": "職業"
+  },
+  {
+    "id": 123,
+    "wordA": "記者",
+    "wordB": "主播",
+    "category": "職業"
+  },
+  {
+    "id": 124,
+    "wordA": "攝影師",
+    "wordB": "導演",
+    "category": "職業"
+  },
+  {
+    "id": 125,
+    "wordA": "翻譯",
+    "wordB": "口譯員",
+    "category": "職業"
+  },
+  {
+    "id": 126,
+    "wordA": "會計師",
+    "wordB": "審計員",
+    "category": "職業"
+  },
+  {
+    "id": 127,
+    "wordA": "藥劑師",
+    "wordB": "醫檢師",
+    "category": "職業"
+  },
+  {
+    "id": 128,
+    "wordA": "社工",
+    "wordB": "心理師",
+    "category": "職業"
+  },
+  {
+    "id": 129,
+    "wordA": "老師",
+    "wordB": "補習班老師",
+    "category": "職業"
+  },
+  {
+    "id": 130,
+    "wordA": "運動員",
+    "wordB": "教練",
+    "category": "職業"
+  },
+  {
+    "id": 131,
+    "wordA": "冰箱",
+    "wordB": "冷凍庫",
+    "category": "家電"
+  },
+  {
+    "id": 132,
+    "wordA": "洗衣機",
+    "wordB": "烘衣機",
+    "category": "家電"
+  },
+  {
+    "id": 133,
+    "wordA": "微波爐",
+    "wordB": "烤箱",
+    "category": "家電"
+  },
+  {
+    "id": 134,
+    "wordA": "果汁機",
+    "wordB": "食物調理機",
+    "category": "家電"
+  },
+  {
+    "id": 135,
+    "wordA": "電鍋",
+    "wordB": "壓力鍋",
+    "category": "家電"
+  },
+  {
+    "id": 136,
+    "wordA": "吸塵器",
+    "wordB": "掃地機器人",
+    "category": "家電"
+  },
+  {
+    "id": 137,
+    "wordA": "電視",
+    "wordB": "投影機",
+    "category": "家電"
+  },
+  {
+    "id": 138,
+    "wordA": "音響",
+    "wordB": "藍牙喇叭",
+    "category": "家電"
+  },
+  {
+    "id": 139,
+    "wordA": "電熱水器",
+    "wordB": "太陽能熱水器",
+    "category": "家電"
+  },
+  {
+    "id": 140,
+    "wordA": "除濕機",
+    "wordB": "空氣清淨機",
+    "category": "家電"
+  },
+  {
+    "id": 141,
+    "wordA": "沙發",
+    "wordB": "躺椅",
+    "category": "家具"
+  },
+  {
+    "id": 142,
+    "wordA": "餐桌",
+    "wordB": "茶几",
+    "category": "家具"
+  },
+  {
+    "id": 143,
+    "wordA": "床",
+    "wordB": "榻榻米",
+    "category": "家具"
+  },
+  {
+    "id": 144,
+    "wordA": "書桌",
+    "wordB": "辦公桌",
+    "category": "家具"
+  },
+  {
+    "id": 145,
+    "wordA": "衣櫃",
+    "wordB": "五斗櫃",
+    "category": "家具"
+  },
+  {
+    "id": 146,
+    "wordA": "書架",
+    "wordB": "展示架",
+    "category": "家具"
+  },
+  {
+    "id": 147,
+    "wordA": "梳妝台",
+    "wordB": "化妝鏡",
+    "category": "家具"
+  },
+  {
+    "id": 148,
+    "wordA": "電視櫃",
+    "wordB": "收納櫃",
+    "category": "家具"
+  },
+  {
+    "id": 149,
+    "wordA": "吧台",
+    "wordB": "中島",
+    "category": "家具"
+  },
+  {
+    "id": 150,
+    "wordA": "浴缸",
+    "wordB": "淋浴間",
+    "category": "衛浴"
+  },
+  {
+    "id": 151,
+    "wordA": "T恤",
+    "wordB": "POLO衫",
+    "category": "衣物"
+  },
+  {
+    "id": 152,
+    "wordA": "牛仔褲",
+    "wordB": "卡其褲",
+    "category": "衣物"
+  },
+  {
+    "id": 153,
+    "wordA": "西裝",
+    "wordB": "燕尾服",
+    "category": "衣物"
+  },
+  {
+    "id": 154,
+    "wordA": "旗袍",
+    "wordB": "和服",
+    "category": "衣物"
+  },
+  {
+    "id": 155,
+    "wordA": "連身裙",
+    "wordB": "洋裝",
+    "category": "衣物"
+  },
+  {
+    "id": 156,
+    "wordA": "羽絨衣",
+    "wordB": "風衣",
+    "category": "衣物"
+  },
+  {
+    "id": 157,
+    "wordA": "毛衣",
+    "wordB": "刷毛衣",
+    "category": "衣物"
+  },
+  {
+    "id": 158,
+    "wordA": "帽T",
+    "wordB": "大學T",
+    "category": "衣物"
+  },
+  {
+    "id": 159,
+    "wordA": "運動褲",
+    "wordB": "緊身褲",
+    "category": "衣物"
+  },
+  {
+    "id": 160,
+    "wordA": "比基尼",
+    "wordB": "泳衣",
+    "category": "衣物"
+  },
+  {
+    "id": 161,
+    "wordA": "球鞋",
+    "wordB": "跑鞋",
+    "category": "鞋子"
+  },
+  {
+    "id": 162,
+    "wordA": "皮鞋",
+    "wordB": "牛津鞋",
+    "category": "鞋子"
+  },
+  {
+    "id": 163,
+    "wordA": "高跟鞋",
+    "wordB": "楔型鞋",
+    "category": "鞋子"
+  },
+  {
+    "id": 164,
+    "wordA": "登山靴",
+    "wordB": "雨靴",
+    "category": "鞋子"
+  },
+  {
+    "id": 165,
+    "wordA": "布鞋",
+    "wordB": "帆布鞋",
+    "category": "鞋子"
+  },
+  {
+    "id": 166,
+    "wordA": "戒指",
+    "wordB": "手環",
+    "category": "飾品"
+  },
+  {
+    "id": 167,
+    "wordA": "項鍊",
+    "wordB": "耳環",
+    "category": "飾品"
+  },
+  {
+    "id": 168,
+    "wordA": "手錶",
+    "wordB": "智慧手錶",
+    "category": "飾品"
+  },
+  {
+    "id": 169,
+    "wordA": "墨鏡",
+    "wordB": "老花眼鏡",
+    "category": "配件"
+  },
+  {
+    "id": 170,
+    "wordA": "皮帶",
+    "wordB": "吊帶",
+    "category": "配件"
+  },
+  {
+    "id": 171,
+    "wordA": "學校",
+    "wordB": "補習班",
+    "category": "地點"
+  },
+  {
+    "id": 172,
+    "wordA": "公園",
+    "wordB": "廣場",
+    "category": "地點"
+  },
+  {
+    "id": 173,
+    "wordA": "博物館",
+    "wordB": "美術館",
+    "category": "地點"
+  },
+  {
+    "id": 174,
+    "wordA": "動物園",
+    "wordB": "水族館",
+    "category": "地點"
+  },
+  {
+    "id": 175,
+    "wordA": "遊樂園",
+    "wordB": "主題樂園",
+    "category": "地點"
+  },
+  {
+    "id": 176,
+    "wordA": "百貨公司",
+    "wordB": "購物中心",
+    "category": "地點"
+  },
+  {
+    "id": 177,
+    "wordA": "菜市場",
+    "wordB": "農貿市集",
+    "category": "地點"
+  },
+  {
+    "id": 178,
+    "wordA": "加油站",
+    "wordB": "充電站",
+    "category": "地點"
+  },
+  {
+    "id": 179,
+    "wordA": "機場",
+    "wordB": "火車站",
+    "category": "地點"
+  },
+  {
+    "id": 180,
+    "wordA": "港口",
+    "wordB": "碼頭",
+    "category": "地點"
+  },
+  {
+    "id": 181,
+    "wordA": "山頂",
+    "wordB": "懸崖",
+    "category": "自然景觀"
+  },
+  {
+    "id": 182,
+    "wordA": "瀑布",
+    "wordB": "河流",
+    "category": "自然景觀"
+  },
+  {
+    "id": 183,
+    "wordA": "湖泊",
+    "wordB": "水庫",
+    "category": "自然景觀"
+  },
+  {
+    "id": 184,
+    "wordA": "沙漠",
+    "wordB": "草原",
+    "category": "自然景觀"
+  },
+  {
+    "id": 185,
+    "wordA": "森林",
+    "wordB": "叢林",
+    "category": "自然景觀"
+  },
+  {
+    "id": 186,
+    "wordA": "珊瑚礁",
+    "wordB": "海草床",
+    "category": "自然景觀"
+  },
+  {
+    "id": 187,
+    "wordA": "火山",
+    "wordB": "溫泉區",
+    "category": "自然景觀"
+  },
+  {
+    "id": 188,
+    "wordA": "極光",
+    "wordB": "彩虹",
+    "category": "自然現象"
+  },
+  {
+    "id": 189,
+    "wordA": "日出",
+    "wordB": "夕陽",
+    "category": "自然現象"
+  },
+  {
+    "id": 190,
+    "wordA": "月食",
+    "wordB": "日食",
+    "category": "自然現象"
+  },
+  {
+    "id": 191,
+    "wordA": "春節",
+    "wordB": "元宵節",
+    "category": "節日"
+  },
+  {
+    "id": 192,
+    "wordA": "清明節",
+    "wordB": "中元節",
+    "category": "節日"
+  },
+  {
+    "id": 193,
+    "wordA": "端午節",
+    "wordB": "中秋節",
+    "category": "節日"
+  },
+  {
+    "id": 194,
+    "wordA": "聖誕節",
+    "wordB": "平安夜",
+    "category": "節日"
+  },
+  {
+    "id": 195,
+    "wordA": "情人節",
+    "wordB": "白色情人節",
+    "category": "節日"
+  },
+  {
+    "id": 196,
+    "wordA": "萬聖節",
+    "wordB": "鬼月",
+    "category": "節日"
+  },
+  {
+    "id": 197,
+    "wordA": "生日",
+    "wordB": "周年紀念日",
+    "category": "節日"
+  },
+  {
+    "id": 198,
+    "wordA": "母親節",
+    "wordB": "父親節",
+    "category": "節日"
+  },
+  {
+    "id": 199,
+    "wordA": "跨年",
+    "wordB": "除夕",
+    "category": "節日"
+  },
+  {
+    "id": 200,
+    "wordA": "兒童節",
+    "wordB": "青年節",
+    "category": "節日"
+  },
+  {
+    "id": 201,
+    "wordA": "頭髮",
+    "wordB": "眉毛",
+    "category": "身體部位"
+  },
+  {
+    "id": 202,
+    "wordA": "眼睛",
+    "wordB": "耳朵",
+    "category": "身體部位"
+  },
+  {
+    "id": 203,
+    "wordA": "鼻子",
+    "wordB": "嘴巴",
+    "category": "身體部位"
+  },
+  {
+    "id": 204,
+    "wordA": "脖子",
+    "wordB": "肩膀",
+    "category": "身體部位"
+  },
+  {
+    "id": 205,
+    "wordA": "手臂",
+    "wordB": "手腕",
+    "category": "身體部位"
+  },
+  {
+    "id": 206,
+    "wordA": "手指",
+    "wordB": "腳趾",
+    "category": "身體部位"
+  },
+  {
+    "id": 207,
+    "wordA": "膝蓋",
+    "wordB": "手肘",
+    "category": "身體部位"
+  },
+  {
+    "id": 208,
+    "wordA": "腰",
+    "wordB": "臀部",
+    "category": "身體部位"
+  },
+  {
+    "id": 209,
+    "wordA": "胸口",
+    "wordB": "背部",
+    "category": "身體部位"
+  },
+  {
+    "id": 210,
+    "wordA": "腳踝",
+    "wordB": "腳跟",
+    "category": "身體部位"
+  },
+  {
+    "id": 211,
+    "wordA": "手術",
+    "wordB": "打針",
+    "category": "醫療"
+  },
+  {
+    "id": 212,
+    "wordA": "感冒",
+    "wordB": "流感",
+    "category": "醫療"
+  },
+  {
+    "id": 213,
+    "wordA": "X光",
+    "wordB": "超音波",
+    "category": "醫療"
+  },
+  {
+    "id": 214,
+    "wordA": "點滴",
+    "wordB": "輸血",
+    "category": "醫療"
+  },
+  {
+    "id": 215,
+    "wordA": "救護車",
+    "wordB": "消防車",
+    "category": "交通工具"
+  },
+  {
+    "id": 216,
+    "wordA": "輪椅",
+    "wordB": "柺杖",
+    "category": "醫療器材"
+  },
+  {
+    "id": 217,
+    "wordA": "聽診器",
+    "wordB": "血壓計",
+    "category": "醫療器材"
+  },
+  {
+    "id": 218,
+    "wordA": "溫度計",
+    "wordB": "血糖機",
+    "category": "醫療器材"
+  },
+  {
+    "id": 219,
+    "wordA": "口服藥",
+    "wordB": "藥膏",
+    "category": "藥品"
+  },
+  {
+    "id": 220,
+    "wordA": "維他命",
+    "wordB": "保健食品",
+    "category": "藥品"
+  },
+  {
+    "id": 221,
+    "wordA": "籃球場",
+    "wordB": "排球場",
+    "category": "運動場地"
+  },
+  {
+    "id": 222,
+    "wordA": "棒球場",
+    "wordB": "足球場",
+    "category": "運動場地"
+  },
+  {
+    "id": 223,
+    "wordA": "游泳館",
+    "wordB": "溜冰場",
+    "category": "運動場地"
+  },
+  {
+    "id": 224,
+    "wordA": "桌球桌",
+    "wordB": "撞球台",
+    "category": "運動場地"
+  },
+  {
+    "id": 225,
+    "wordA": "高爾夫球場",
+    "wordB": "保齡球館",
+    "category": "運動場地"
+  },
+  {
+    "id": 226,
+    "wordA": "書包",
+    "wordB": "後背包",
+    "category": "包包"
+  },
+  {
+    "id": 227,
+    "wordA": "皮包",
+    "wordB": "錢包",
+    "category": "包包"
+  },
+  {
+    "id": 228,
+    "wordA": "行李箱",
+    "wordB": "旅行袋",
+    "category": "包包"
+  },
+  {
+    "id": 229,
+    "wordA": "帆布袋",
+    "wordB": "購物袋",
+    "category": "包包"
+  },
+  {
+    "id": 230,
+    "wordA": "腰包",
+    "wordB": "斜背包",
+    "category": "包包"
+  },
+  {
+    "id": 231,
+    "wordA": "智慧型手機",
+    "wordB": "功能型手機",
+    "category": "3C產品"
+  },
+  {
+    "id": 232,
+    "wordA": "筆記型電腦",
+    "wordB": "桌上型電腦",
+    "category": "3C產品"
+  },
+  {
+    "id": 233,
+    "wordA": "耳機",
+    "wordB": "耳塞",
+    "category": "3C產品"
+  },
+  {
+    "id": 234,
+    "wordA": "滑鼠",
+    "wordB": "觸控板",
+    "category": "3C產品"
+  },
+  {
+    "id": 235,
+    "wordA": "鍵盤",
+    "wordB": "螢幕",
+    "category": "3C產品"
+  },
+  {
+    "id": 236,
+    "wordA": "印表機",
+    "wordB": "掃描機",
+    "category": "3C產品"
+  },
+  {
+    "id": 237,
+    "wordA": "隨身碟",
+    "wordB": "記憶卡",
+    "category": "3C產品"
+  },
+  {
+    "id": 238,
+    "wordA": "路由器",
+    "wordB": "數據機",
+    "category": "3C產品"
+  },
+  {
+    "id": 239,
+    "wordA": "充電器",
+    "wordB": "行動電源",
+    "category": "3C產品"
+  },
+  {
+    "id": 240,
+    "wordA": "遊戲機",
+    "wordB": "掌上型遊戲機",
+    "category": "3C產品"
+  },
+  {
+    "id": 241,
+    "wordA": "畫筆",
+    "wordB": "鉛筆",
+    "category": "文具"
+  },
+  {
+    "id": 242,
+    "wordA": "原子筆",
+    "wordB": "鋼珠筆",
+    "category": "文具"
+  },
+  {
+    "id": 243,
+    "wordA": "橡皮擦",
+    "wordB": "立可白",
+    "category": "文具"
+  },
+  {
+    "id": 244,
+    "wordA": "剪刀",
+    "wordB": "美工刀",
+    "category": "文具"
+  },
+  {
+    "id": 245,
+    "wordA": "釘書機",
+    "wordB": "打孔機",
+    "category": "文具"
+  },
+  {
+    "id": 246,
+    "wordA": "便利貼",
+    "wordB": "索引貼",
+    "category": "文具"
+  },
+  {
+    "id": 247,
+    "wordA": "資料夾",
+    "wordB": "檔案盒",
+    "category": "文具"
+  },
+  {
+    "id": 248,
+    "wordA": "計算機",
+    "wordB": "量角器",
+    "category": "文具"
+  },
+  {
+    "id": 249,
+    "wordA": "白板",
+    "wordB": "黑板",
+    "category": "文具"
+  },
+  {
+    "id": 250,
+    "wordA": "螢光筆",
+    "wordB": "麥克筆",
+    "category": "文具"
+  },
+  {
+    "id": 251,
+    "wordA": "電影",
+    "wordB": "影集",
+    "category": "娛樂"
+  },
+  {
+    "id": 252,
+    "wordA": "動漫",
+    "wordB": "漫畫",
+    "category": "娛樂"
+  },
+  {
+    "id": 253,
+    "wordA": "電玩",
+    "wordB": "桌遊",
+    "category": "娛樂"
+  },
+  {
+    "id": 254,
+    "wordA": "卡牌遊戲",
+    "wordB": "骰子遊戲",
+    "category": "娛樂"
+  },
+  {
+    "id": 255,
+    "wordA": "密室逃脫",
+    "wordB": "鬼屋",
+    "category": "娛樂"
+  },
+  {
+    "id": 256,
+    "wordA": "音樂節",
+    "wordB": "演唱會",
+    "category": "娛樂"
+  },
+  {
+    "id": 257,
+    "wordA": "話劇",
+    "wordB": "音樂劇",
+    "category": "娛樂"
+  },
+  {
+    "id": 258,
+    "wordA": "相聲",
+    "wordB": "脫口秀",
+    "category": "娛樂"
+  },
+  {
+    "id": 259,
+    "wordA": "魔術表演",
+    "wordB": "雜技表演",
+    "category": "娛樂"
+  },
+  {
+    "id": 260,
+    "wordA": "直播",
+    "wordB": "Podcast",
+    "category": "娛樂"
+  },
+  {
+    "id": 261,
+    "wordA": "雲",
+    "wordB": "霧",
+    "category": "天氣"
+  },
+  {
+    "id": 262,
+    "wordA": "雨",
+    "wordB": "雪",
+    "category": "天氣"
+  },
+  {
+    "id": 263,
+    "wordA": "閃電",
+    "wordB": "打雷",
+    "category": "天氣"
+  },
+  {
+    "id": 264,
+    "wordA": "冰雹",
+    "wordB": "霜",
+    "category": "天氣"
+  },
+  {
+    "id": 265,
+    "wordA": "梅雨",
+    "wordB": "西北雨",
+    "category": "天氣"
+  },
+  {
+    "id": 266,
+    "wordA": "颱風",
+    "wordB": "龍捲風",
+    "category": "天氣"
+  },
+  {
+    "id": 267,
+    "wordA": "晴天",
+    "wordB": "多雲",
+    "category": "天氣"
+  },
+  {
+    "id": 268,
+    "wordA": "酷暑",
+    "wordB": "寒冬",
+    "category": "天氣"
+  },
+  {
+    "id": 269,
+    "wordA": "霾害",
+    "wordB": "沙塵暴",
+    "category": "天氣"
+  },
+  {
+    "id": 270,
+    "wordA": "彩虹",
+    "wordB": "晚霞",
+    "category": "天氣"
+  },
+  {
+    "id": 271,
+    "wordA": "太陽",
+    "wordB": "月亮",
+    "category": "天體"
+  },
+  {
+    "id": 272,
+    "wordA": "星星",
+    "wordB": "流星",
+    "category": "天體"
+  },
+  {
+    "id": 273,
+    "wordA": "彗星",
+    "wordB": "小行星",
+    "category": "天體"
+  },
+  {
+    "id": 274,
+    "wordA": "黑洞",
+    "wordB": "白矮星",
+    "category": "天體"
+  },
+  {
+    "id": 275,
+    "wordA": "銀河",
+    "wordB": "星雲",
+    "category": "天體"
+  },
+  {
+    "id": 276,
+    "wordA": "土星",
+    "wordB": "木星",
+    "category": "天體"
+  },
+  {
+    "id": 277,
+    "wordA": "火星",
+    "wordB": "金星",
+    "category": "天體"
+  },
+  {
+    "id": 278,
+    "wordA": "太空站",
+    "wordB": "衛星",
+    "category": "天體"
+  },
+  {
+    "id": 279,
+    "wordA": "火箭",
+    "wordB": "太空梭",
+    "category": "交通工具"
+  },
+  {
+    "id": 280,
+    "wordA": "望遠鏡",
+    "wordB": "顯微鏡",
+    "category": "科學器材"
+  },
+  {
+    "id": 281,
+    "wordA": "書",
+    "wordB": "雜誌",
+    "category": "出版品"
+  },
+  {
+    "id": 282,
+    "wordA": "小說",
+    "wordB": "散文",
+    "category": "文學"
+  },
+  {
+    "id": 283,
+    "wordA": "詩",
+    "wordB": "歌詞",
+    "category": "文學"
+  },
+  {
+    "id": 284,
+    "wordA": "日記",
+    "wordB": "回憶錄",
+    "category": "文學"
+  },
+  {
+    "id": 285,
+    "wordA": "報紙",
+    "wordB": "新聞網站",
+    "category": "媒體"
+  },
+  {
+    "id": 286,
+    "wordA": "廣播",
+    "wordB": "電視新聞",
+    "category": "媒體"
+  },
+  {
+    "id": 287,
+    "wordA": "社群媒體",
+    "wordB": "部落格",
+    "category": "媒體"
+  },
+  {
+    "id": 288,
+    "wordA": "電子郵件",
+    "wordB": "即時通訊",
+    "category": "通訊"
+  },
+  {
+    "id": 289,
+    "wordA": "視訊通話",
+    "wordB": "電話",
+    "category": "通訊"
+  },
+  {
+    "id": 290,
+    "wordA": "簡訊",
+    "wordB": "語音訊息",
+    "category": "通訊"
+  },
+  {
+    "id": 291,
+    "wordA": "蝦皮",
+    "wordB": "Momo購物",
+    "category": "購物"
+  },
+  {
+    "id": 292,
+    "wordA": "網路購物",
+    "wordB": "實體店面",
+    "category": "購物"
+  },
+  {
+    "id": 293,
+    "wordA": "信用卡",
+    "wordB": "街口支付",
+    "category": "支付"
+  },
+  {
+    "id": 294,
+    "wordA": "現金",
+    "wordB": "電子票證",
+    "category": "支付"
+  },
+  {
+    "id": 295,
+    "wordA": "折扣",
+    "wordB": "紅利點數",
+    "category": "購物"
+  },
+  {
+    "id": 296,
+    "wordA": "外送平台",
+    "wordB": "外賣自取",
+    "category": "飲食服務"
+  },
+  {
+    "id": 297,
+    "wordA": "訂位",
+    "wordB": "排隊候位",
+    "category": "飲食服務"
+  },
+  {
+    "id": 298,
+    "wordA": "自助餐",
+    "wordB": "吃到飽",
+    "category": "飲食服務"
+  },
+  {
+    "id": 299,
+    "wordA": "套餐",
+    "wordB": "單點",
+    "category": "飲食服務"
+  },
+  {
+    "id": 300,
+    "wordA": "外帶",
+    "wordB": "內用",
+    "category": "飲食服務"
+  },
+  {
+    "id": 301,
+    "wordA": "理髮廳",
+    "wordB": "美髮沙龍",
+    "category": "美容"
+  },
+  {
+    "id": 302,
+    "wordA": "指甲彩繪",
+    "wordB": "睫毛嫁接",
+    "category": "美容"
+  },
+  {
+    "id": 303,
+    "wordA": "整形外科",
+    "wordB": "皮膚科",
+    "category": "醫療"
+  },
+  {
+    "id": 304,
+    "wordA": "按摩",
+    "wordB": "精油spa",
+    "category": "休閒"
+  },
+  {
+    "id": 305,
+    "wordA": "面膜",
+    "wordB": "乳霜",
+    "category": "保養"
+  },
+  {
+    "id": 306,
+    "wordA": "防曬乳",
+    "wordB": "隔離霜",
+    "category": "保養"
+  },
+  {
+    "id": 307,
+    "wordA": "口紅",
+    "wordB": "唇彩",
+    "category": "彩妝"
+  },
+  {
+    "id": 308,
+    "wordA": "粉底",
+    "wordB": "遮瑕膏",
+    "category": "彩妝"
+  },
+  {
+    "id": 309,
+    "wordA": "眼影",
+    "wordB": "眼線",
+    "category": "彩妝"
+  },
+  {
+    "id": 310,
+    "wordA": "香水",
+    "wordB": "古龍水",
+    "category": "保養"
+  },
+  {
+    "id": 311,
+    "wordA": "高中",
+    "wordB": "國中",
+    "category": "教育"
+  },
+  {
+    "id": 312,
+    "wordA": "大學",
+    "wordB": "研究所",
+    "category": "教育"
+  },
+  {
+    "id": 313,
+    "wordA": "幼稚園",
+    "wordB": "托兒所",
+    "category": "教育"
+  },
+  {
+    "id": 314,
+    "wordA": "學測",
+    "wordB": "指考",
+    "category": "考試"
+  },
+  {
+    "id": 315,
+    "wordA": "英文檢定",
+    "wordB": "日語能力測驗",
+    "category": "考試"
+  },
+  {
+    "id": 316,
+    "wordA": "畢業典禮",
+    "wordB": "開學典禮",
+    "category": "學校活動"
+  },
+  {
+    "id": 317,
+    "wordA": "運動會",
+    "wordB": "園遊會",
+    "category": "學校活動"
+  },
+  {
+    "id": 318,
+    "wordA": "期末考",
+    "wordB": "月考",
+    "category": "考試"
+  },
+  {
+    "id": 319,
+    "wordA": "實驗室",
+    "wordB": "電腦教室",
+    "category": "學校設施"
+  },
+  {
+    "id": 320,
+    "wordA": "校慶",
+    "wordB": "班遊",
+    "category": "學校活動"
+  },
+  {
+    "id": 321,
+    "wordA": "冷麵",
+    "wordB": "涼麵",
+    "category": "食物"
+  },
+  {
+    "id": 322,
+    "wordA": "燒肉",
+    "wordB": "烤肉",
+    "category": "食物"
+  },
+  {
+    "id": 323,
+    "wordA": "刺身",
+    "wordB": "生蠔",
+    "category": "食物"
+  },
+  {
+    "id": 324,
+    "wordA": "天婦羅",
+    "wordB": "炸雞",
+    "category": "食物"
+  },
+  {
+    "id": 325,
+    "wordA": "麻辣鍋",
+    "wordB": "薑母鴨",
+    "category": "食物"
+  },
+  {
+    "id": 326,
+    "wordA": "羊肉爐",
+    "wordB": "豬腳",
+    "category": "食物"
+  },
+  {
+    "id": 327,
+    "wordA": "獅子頭",
+    "wordB": "肉丸",
+    "category": "食物"
+  },
+  {
+    "id": 328,
+    "wordA": "皮蛋",
+    "wordB": "鹹蛋",
+    "category": "食物"
+  },
+  {
+    "id": 329,
+    "wordA": "豬血糕",
+    "wordB": "米血",
+    "category": "食物"
+  },
+  {
+    "id": 330,
+    "wordA": "魯味",
+    "wordB": "滷味",
+    "category": "食物"
+  },
+  {
+    "id": 331,
+    "wordA": "日出茶太",
+    "wordB": "50嵐",
+    "category": "手搖飲"
+  },
+  {
+    "id": 332,
+    "wordA": "柚子茶",
+    "wordB": "梅子茶",
+    "category": "飲料"
+  },
+  {
+    "id": 333,
+    "wordA": "熱可可",
+    "wordB": "拿鐵",
+    "category": "飲料"
+  },
+  {
+    "id": 334,
+    "wordA": "氣泡水",
+    "wordB": "礦泉水",
+    "category": "飲料"
+  },
+  {
+    "id": 335,
+    "wordA": "能量飲料",
+    "wordB": "運動飲料",
+    "category": "飲料"
+  },
+  {
+    "id": 336,
+    "wordA": "果汁",
+    "wordB": "蔬果汁",
+    "category": "飲料"
+  },
+  {
+    "id": 337,
+    "wordA": "葡萄酒",
+    "wordB": "香檳",
+    "category": "酒類"
+  },
+  {
+    "id": 338,
+    "wordA": "啤酒",
+    "wordB": "生啤",
+    "category": "酒類"
+  },
+  {
+    "id": 339,
+    "wordA": "威士忌",
+    "wordB": "白蘭地",
+    "category": "酒類"
+  },
+  {
+    "id": 340,
+    "wordA": "高粱酒",
+    "wordB": "米酒",
+    "category": "酒類"
+  },
+  {
+    "id": 341,
+    "wordA": "警告",
+    "wordB": "罰款",
+    "category": "法律"
+  },
+  {
+    "id": 342,
+    "wordA": "逮捕",
+    "wordB": "拘留",
+    "category": "法律"
+  },
+  {
+    "id": 343,
+    "wordA": "法院",
+    "wordB": "檢察署",
+    "category": "地點"
+  },
+  {
+    "id": 344,
+    "wordA": "辯護律師",
+    "wordB": "檢察官",
+    "category": "職業"
+  },
+  {
+    "id": 345,
+    "wordA": "陪審員",
+    "wordB": "證人",
+    "category": "法律"
+  },
+  {
+    "id": 346,
+    "wordA": "地圖",
+    "wordB": "導航",
+    "category": "工具"
+  },
+  {
+    "id": 347,
+    "wordA": "指南針",
+    "wordB": "GPS",
+    "category": "工具"
+  },
+  {
+    "id": 348,
+    "wordA": "手電筒",
+    "wordB": "頭燈",
+    "category": "工具"
+  },
+  {
+    "id": 349,
+    "wordA": "繩索",
+    "wordB": "鐵鍊",
+    "category": "工具"
+  },
+  {
+    "id": 350,
+    "wordA": "鋸子",
+    "wordB": "斧頭",
+    "category": "工具"
+  },
+  {
+    "id": 351,
+    "wordA": "鎚子",
+    "wordB": "螺絲起子",
+    "category": "工具"
+  },
+  {
+    "id": 352,
+    "wordA": "扳手",
+    "wordB": "老虎鉗",
+    "category": "工具"
+  },
+  {
+    "id": 353,
+    "wordA": "油漆刷",
+    "wordB": "滾筒刷",
+    "category": "工具"
+  },
+  {
+    "id": 354,
+    "wordA": "量尺",
+    "wordB": "捲尺",
+    "category": "工具"
+  },
+  {
+    "id": 355,
+    "wordA": "水平儀",
+    "wordB": "角尺",
+    "category": "工具"
+  },
+  {
+    "id": 356,
+    "wordA": "釣魚竿",
+    "wordB": "魚網",
+    "category": "漁具"
+  },
+  {
+    "id": 357,
+    "wordA": "船槳",
+    "wordB": "魚叉",
+    "category": "漁具"
+  },
+  {
+    "id": 358,
+    "wordA": "浮標",
+    "wordB": "漁線",
+    "category": "漁具"
+  },
+  {
+    "id": 359,
+    "wordA": "蛙鞋",
+    "wordB": "潛水鏡",
+    "category": "水上運動"
+  },
+  {
+    "id": 360,
+    "wordA": "衝浪板",
+    "wordB": "立槳板",
+    "category": "水上運動"
+  },
+  {
+    "id": 361,
+    "wordA": "信封",
+    "wordB": "包裹",
+    "category": "郵件"
+  },
+  {
+    "id": 362,
+    "wordA": "郵局",
+    "wordB": "快遞站",
+    "category": "地點"
+  },
+  {
+    "id": 363,
+    "wordA": "郵票",
+    "wordB": "貼紙",
+    "category": "文具"
+  },
+  {
+    "id": 364,
+    "wordA": "名片",
+    "wordB": "貼紙",
+    "category": "文具"
+  },
+  {
+    "id": 365,
+    "wordA": "電報",
+    "wordB": "傳真",
+    "category": "通訊"
+  },
+  {
+    "id": 366,
+    "wordA": "村莊",
+    "wordB": "小鎮",
+    "category": "地點"
+  },
+  {
+    "id": 367,
+    "wordA": "城市",
+    "wordB": "都會區",
+    "category": "地點"
+  },
+  {
+    "id": 368,
+    "wordA": "工業區",
+    "wordB": "科學園區",
+    "category": "地點"
+  },
+  {
+    "id": 369,
+    "wordA": "國家公園",
+    "wordB": "自然保護區",
+    "category": "地點"
+  },
+  {
+    "id": 370,
+    "wordA": "邊境",
+    "wordB": "海關",
+    "category": "地點"
+  },
+  {
+    "id": 371,
+    "wordA": "玉山",
+    "wordB": "合歡山",
+    "category": "台灣景點"
+  },
+  {
+    "id": 372,
+    "wordA": "阿里山",
+    "wordB": "太魯閣",
+    "category": "台灣景點"
+  },
+  {
+    "id": 373,
+    "wordA": "日月潭",
+    "wordB": "清境農場",
+    "category": "台灣景點"
+  },
+  {
+    "id": 374,
+    "wordA": "九份",
+    "wordB": "老街",
+    "category": "台灣景點"
+  },
+  {
+    "id": 375,
+    "wordA": "墾丁",
+    "wordB": "小琉球",
+    "category": "台灣景點"
+  },
+  {
+    "id": 376,
+    "wordA": "蘭嶼",
+    "wordB": "綠島",
+    "category": "台灣景點"
+  },
+  {
+    "id": 377,
+    "wordA": "澎湖",
+    "wordB": "馬祖",
+    "category": "台灣景點"
+  },
+  {
+    "id": 378,
+    "wordA": "淡水老街",
+    "wordB": "大稻埕",
+    "category": "台灣景點"
+  },
+  {
+    "id": 379,
+    "wordA": "師大夜市",
+    "wordB": "寧夏夜市",
+    "category": "台灣景點"
+  },
+  {
+    "id": 380,
+    "wordA": "北投溫泉",
+    "wordB": "烏來溫泉",
+    "category": "台灣景點"
+  },
+  {
+    "id": 381,
+    "wordA": "棉被",
+    "wordB": "毯子",
+    "category": "寢具"
+  },
+  {
+    "id": 382,
+    "wordA": "枕頭",
+    "wordB": "抱枕",
+    "category": "寢具"
+  },
+  {
+    "id": 383,
+    "wordA": "床單",
+    "wordB": "床墊",
+    "category": "寢具"
+  },
+  {
+    "id": 384,
+    "wordA": "蚊帳",
+    "wordB": "窗帘",
+    "category": "寢具"
+  },
+  {
+    "id": 385,
+    "wordA": "鬧鐘",
+    "wordB": "手機鬧鈴",
+    "category": "生活用品"
+  },
+  {
+    "id": 386,
+    "wordA": "肥皂",
+    "wordB": "沐浴乳",
+    "category": "盥洗用品"
+  },
+  {
+    "id": 387,
+    "wordA": "洗髮精",
+    "wordB": "潤髮乳",
+    "category": "盥洗用品"
+  },
+  {
+    "id": 388,
+    "wordA": "牙刷",
+    "wordB": "電動牙刷",
+    "category": "盥洗用品"
+  },
+  {
+    "id": 389,
+    "wordA": "牙膏",
+    "wordB": "漱口水",
+    "category": "盥洗用品"
+  },
+  {
+    "id": 390,
+    "wordA": "毛巾",
+    "wordB": "浴巾",
+    "category": "盥洗用品"
+  },
+  {
+    "id": 391,
+    "wordA": "草",
+    "wordB": "苔蘚",
+    "category": "植物"
+  },
+  {
+    "id": 392,
+    "wordA": "玫瑰",
+    "wordB": "鬱金香",
+    "category": "花卉"
+  },
+  {
+    "id": 393,
+    "wordA": "向日葵",
+    "wordB": "薰衣草",
+    "category": "花卉"
+  },
+  {
+    "id": 394,
+    "wordA": "梅花",
+    "wordB": "櫻花",
+    "category": "花卉"
+  },
+  {
+    "id": 395,
+    "wordA": "仙人掌",
+    "wordB": "多肉植物",
+    "category": "植物"
+  },
+  {
+    "id": 396,
+    "wordA": "竹子",
+    "wordB": "蘆葦",
+    "category": "植物"
+  },
+  {
+    "id": 397,
+    "wordA": "楓樹",
+    "wordB": "柳樹",
+    "category": "植物"
+  },
+  {
+    "id": 398,
+    "wordA": "松樹",
+    "wordB": "柏樹",
+    "category": "植物"
+  },
+  {
+    "id": 399,
+    "wordA": "雨林",
+    "wordB": "紅樹林",
+    "category": "植物"
+  },
+  {
+    "id": 400,
+    "wordA": "海藻",
+    "wordB": "蓮花",
+    "category": "植物"
+  },
+  {
+    "id": 401,
+    "wordA": "春天",
+    "wordB": "秋天",
+    "category": "季節"
+  },
+  {
+    "id": 402,
+    "wordA": "夏天",
+    "wordB": "冬天",
+    "category": "季節"
+  },
+  {
+    "id": 403,
+    "wordA": "梅雨季",
+    "wordB": "颱風季",
+    "category": "季節"
+  },
+  {
+    "id": 404,
+    "wordA": "元旦",
+    "wordB": "歲末",
+    "category": "時間"
+  },
+  {
+    "id": 405,
+    "wordA": "黎明",
+    "wordB": "黃昏",
+    "category": "時間"
+  },
+  {
+    "id": 406,
+    "wordA": "正午",
+    "wordB": "午夜",
+    "category": "時間"
+  },
+  {
+    "id": 407,
+    "wordA": "週末",
+    "wordB": "假日",
+    "category": "時間"
+  },
+  {
+    "id": 408,
+    "wordA": "假期",
+    "wordB": "連假",
+    "category": "時間"
+  },
+  {
+    "id": 409,
+    "wordA": "出差",
+    "wordB": "旅遊",
+    "category": "活動"
+  },
+  {
+    "id": 410,
+    "wordA": "搬家",
+    "wordB": "裝潢",
+    "category": "活動"
+  },
+  {
+    "id": 411,
+    "wordA": "棒棒糖",
+    "wordB": "軟糖",
+    "category": "零食"
+  },
+  {
+    "id": 412,
+    "wordA": "洋蔥",
+    "wordB": "大蒜",
+    "category": "蔬菜"
+  },
+  {
+    "id": 413,
+    "wordA": "胡蘿蔔",
+    "wordB": "白蘿蔔",
+    "category": "蔬菜"
+  },
+  {
+    "id": 414,
+    "wordA": "高麗菜",
+    "wordB": "大白菜",
+    "category": "蔬菜"
+  },
+  {
+    "id": 415,
+    "wordA": "菠菜",
+    "wordB": "空心菜",
+    "category": "蔬菜"
+  },
+  {
+    "id": 416,
+    "wordA": "花椰菜",
+    "wordB": "青花菜",
+    "category": "蔬菜"
+  },
+  {
+    "id": 417,
+    "wordA": "茄子",
+    "wordB": "苦瓜",
+    "category": "蔬菜"
+  },
+  {
+    "id": 418,
+    "wordA": "絲瓜",
+    "wordB": "冬瓜",
+    "category": "蔬菜"
+  },
+  {
+    "id": 419,
+    "wordA": "玉米",
+    "wordB": "甜椒",
+    "category": "蔬菜"
+  },
+  {
+    "id": 420,
+    "wordA": "蘑菇",
+    "wordB": "香菇",
+    "category": "蔬菜"
+  },
+  {
+    "id": 421,
+    "wordA": "豬肉",
+    "wordB": "牛肉",
+    "category": "肉類"
+  },
+  {
+    "id": 422,
+    "wordA": "雞肉",
+    "wordB": "鴨肉",
+    "category": "肉類"
+  },
+  {
+    "id": 423,
+    "wordA": "羊肉",
+    "wordB": "鵝肉",
+    "category": "肉類"
+  },
+  {
+    "id": 424,
+    "wordA": "鮭魚",
+    "wordB": "鮪魚",
+    "category": "海鮮"
+  },
+  {
+    "id": 425,
+    "wordA": "蝦子",
+    "wordB": "螃蟹",
+    "category": "海鮮"
+  },
+  {
+    "id": 426,
+    "wordA": "花枝",
+    "wordB": "章魚",
+    "category": "海鮮"
+  },
+  {
+    "id": 427,
+    "wordA": "文蛤",
+    "wordB": "牡蠣",
+    "category": "海鮮"
+  },
+  {
+    "id": 428,
+    "wordA": "龍蝦",
+    "wordB": "帝王蟹",
+    "category": "海鮮"
+  },
+  {
+    "id": 429,
+    "wordA": "吳郭魚",
+    "wordB": "虱目魚",
+    "category": "海鮮"
+  },
+  {
+    "id": 430,
+    "wordA": "秋刀魚",
+    "wordB": "鯖魚",
+    "category": "海鮮"
+  },
+  {
+    "id": 431,
+    "wordA": "股票",
+    "wordB": "基金",
+    "category": "投資"
+  },
+  {
+    "id": 432,
+    "wordA": "加密貨幣",
+    "wordB": "NFT",
+    "category": "投資"
+  },
+  {
+    "id": 433,
+    "wordA": "定期存款",
+    "wordB": "活期存款",
+    "category": "銀行"
+  },
+  {
+    "id": 434,
+    "wordA": "房貸",
+    "wordB": "車貸",
+    "category": "貸款"
+  },
+  {
+    "id": 435,
+    "wordA": "保險",
+    "wordB": "保單",
+    "category": "金融"
+  },
+  {
+    "id": 436,
+    "wordA": "收據",
+    "wordB": "發票",
+    "category": "金融"
+  },
+  {
+    "id": 437,
+    "wordA": "預算",
+    "wordB": "財務報告",
+    "category": "金融"
+  },
+  {
+    "id": 438,
+    "wordA": "薪水",
+    "wordB": "獎金",
+    "category": "金融"
+  },
+  {
+    "id": 439,
+    "wordA": "稅金",
+    "wordB": "罰鍰",
+    "category": "金融"
+  },
+  {
+    "id": 440,
+    "wordA": "存款",
+    "wordB": "負債",
+    "category": "金融"
+  },
+  {
+    "id": 441,
+    "wordA": "吉他手",
+    "wordB": "貝斯手",
+    "category": "音樂"
+  },
+  {
+    "id": 442,
+    "wordA": "鼓手",
+    "wordB": "鍵盤手",
+    "category": "音樂"
+  },
+  {
+    "id": 443,
+    "wordA": "主唱",
+    "wordB": "和聲",
+    "category": "音樂"
+  },
+  {
+    "id": 444,
+    "wordA": "古典樂",
+    "wordB": "爵士樂",
+    "category": "音樂"
+  },
+  {
+    "id": 445,
+    "wordA": "搖滾樂",
+    "wordB": "流行樂",
+    "category": "音樂"
+  },
+  {
+    "id": 446,
+    "wordA": "嘻哈",
+    "wordB": "R&B",
+    "category": "音樂"
+  },
+  {
+    "id": 447,
+    "wordA": "電子音樂",
+    "wordB": "舞曲",
+    "category": "音樂"
+  },
+  {
+    "id": 448,
+    "wordA": "民謠",
+    "wordB": "鄉村音樂",
+    "category": "音樂"
+  },
+  {
+    "id": 449,
+    "wordA": "交響樂團",
+    "wordB": "室內樂",
+    "category": "音樂"
+  },
+  {
+    "id": 450,
+    "wordA": "合唱團",
+    "wordB": "樂隊",
+    "category": "音樂"
+  },
+  {
+    "id": 451,
+    "wordA": "油畫",
+    "wordB": "水彩畫",
+    "category": "藝術"
+  },
+  {
+    "id": 452,
+    "wordA": "素描",
+    "wordB": "版畫",
+    "category": "藝術"
+  },
+  {
+    "id": 453,
+    "wordA": "雕塑",
+    "wordB": "陶藝",
+    "category": "藝術"
+  },
+  {
+    "id": 454,
+    "wordA": "攝影",
+    "wordB": "錄像藝術",
+    "category": "藝術"
+  },
+  {
+    "id": 455,
+    "wordA": "書法",
+    "wordB": "篆刻",
+    "category": "藝術"
+  },
+  {
+    "id": 456,
+    "wordA": "插畫",
+    "wordB": "漫畫創作",
+    "category": "藝術"
+  },
+  {
+    "id": 457,
+    "wordA": "街頭藝術",
+    "wordB": "裝置藝術",
+    "category": "藝術"
+  },
+  {
+    "id": 458,
+    "wordA": "芭蕾舞",
+    "wordB": "爵士舞",
+    "category": "舞蹈"
+  },
+  {
+    "id": 459,
+    "wordA": "街舞",
+    "wordB": "拉丁舞",
+    "category": "舞蹈"
+  },
+  {
+    "id": 460,
+    "wordA": "民族舞蹈",
+    "wordB": "現代舞",
+    "category": "舞蹈"
+  },
+  {
+    "id": 461,
+    "wordA": "圍裙",
+    "wordB": "廚師服",
+    "category": "衣物"
+  },
+  {
+    "id": 462,
+    "wordA": "手套",
+    "wordB": "護腕",
+    "category": "配件"
+  },
+  {
+    "id": 463,
+    "wordA": "圍巾",
+    "wordB": "毛帽",
+    "category": "配件"
+  },
+  {
+    "id": 464,
+    "wordA": "鴨舌帽",
+    "wordB": "棒球帽",
+    "category": "配件"
+  },
+  {
+    "id": 465,
+    "wordA": "貝雷帽",
+    "wordB": "西瓜帽",
+    "category": "配件"
+  },
+  {
+    "id": 466,
+    "wordA": "手術刀",
+    "wordB": "解剖刀",
+    "category": "醫療器材"
+  },
+  {
+    "id": 467,
+    "wordA": "繃帶",
+    "wordB": "OK繃",
+    "category": "醫療用品"
+  },
+  {
+    "id": 468,
+    "wordA": "針筒",
+    "wordB": "採血管",
+    "category": "醫療器材"
+  },
+  {
+    "id": 469,
+    "wordA": "心電圖",
+    "wordB": "腦波儀",
+    "category": "醫療器材"
+  },
+  {
+    "id": 470,
+    "wordA": "手術燈",
+    "wordB": "無影燈",
+    "category": "醫療器材"
+  },
+  {
+    "id": 471,
+    "wordA": "排球",
+    "wordB": "手球",
+    "category": "運動"
+  },
+  {
+    "id": 472,
+    "wordA": "壁球",
+    "wordB": "羽球",
+    "category": "運動"
+  },
+  {
+    "id": 473,
+    "wordA": "拳擊",
+    "wordB": "跆拳道",
+    "category": "運動"
+  },
+  {
+    "id": 474,
+    "wordA": "柔道",
+    "wordB": "摔角",
+    "category": "運動"
+  },
+  {
+    "id": 475,
+    "wordA": "擊劍",
+    "wordB": "射箭",
+    "category": "運動"
+  },
+  {
+    "id": 476,
+    "wordA": "自由式",
+    "wordB": "蛙式",
+    "category": "游泳"
+  },
+  {
+    "id": 477,
+    "wordA": "仰式",
+    "wordB": "蝶式",
+    "category": "游泳"
+  },
+  {
+    "id": 478,
+    "wordA": "鐵人三項",
+    "wordB": "馬拉松",
+    "category": "運動"
+  },
+  {
+    "id": 479,
+    "wordA": "自行車競賽",
+    "wordB": "越野跑",
+    "category": "運動"
+  },
+  {
+    "id": 480,
+    "wordA": "攀岩",
+    "wordB": "高空彈跳",
+    "category": "極限運動"
+  },
+  {
+    "id": 481,
+    "wordA": "跳傘",
+    "wordB": "滑翔翼",
+    "category": "極限運動"
+  },
+  {
+    "id": 482,
+    "wordA": "滑雪",
+    "wordB": "單板滑雪",
+    "category": "冬季運動"
+  },
+  {
+    "id": 483,
+    "wordA": "溜冰",
+    "wordB": "花式溜冰",
+    "category": "冬季運動"
+  },
+  {
+    "id": 484,
+    "wordA": "滑冰",
+    "wordB": "冰球",
+    "category": "冬季運動"
+  },
+  {
+    "id": 485,
+    "wordA": "雪橇",
+    "wordB": "雪靴",
+    "category": "冬季運動"
+  },
+  {
+    "id": 486,
+    "wordA": "搖滾音樂祭",
+    "wordB": "電音派對",
+    "category": "活動"
+  },
+  {
+    "id": 487,
+    "wordA": "藝術展覽",
+    "wordB": "設計展",
+    "category": "活動"
+  },
+  {
+    "id": 488,
+    "wordA": "馬拉松路跑",
+    "wordB": "路跑嘉年華",
+    "category": "活動"
+  },
+  {
+    "id": 489,
+    "wordA": "書展",
+    "wordB": "動漫博覽會",
+    "category": "活動"
+  },
+  {
+    "id": 490,
+    "wordA": "農夫市集",
+    "wordB": "跳蚤市場",
+    "category": "活動"
+  },
+  {
+    "id": 491,
+    "wordA": "氣球",
+    "wordB": "紙風車",
+    "category": "玩具"
+  },
+  {
+    "id": 492,
+    "wordA": "積木",
+    "wordB": "拼圖",
+    "category": "玩具"
+  },
+  {
+    "id": 493,
+    "wordA": "溜溜球",
+    "wordB": "陀螺",
+    "category": "玩具"
+  },
+  {
+    "id": 494,
+    "wordA": "彈珠",
+    "wordB": "跳棋",
+    "category": "玩具"
+  },
+  {
+    "id": 495,
+    "wordA": "洋娃娃",
+    "wordB": "布偶",
+    "category": "玩具"
+  },
+  {
+    "id": 496,
+    "wordA": "超級英雄",
+    "wordB": "反派角色",
+    "category": "角色"
+  },
+  {
+    "id": 497,
+    "wordA": "魔法師",
+    "wordB": "騎士",
+    "category": "角色"
+  },
+  {
+    "id": 498,
+    "wordA": "刺客",
+    "wordB": "武士",
+    "category": "角色"
+  },
+  {
+    "id": 499,
+    "wordA": "精靈",
+    "wordB": "侏儒",
+    "category": "角色"
+  },
+  {
+    "id": 500,
+    "wordA": "吸血鬼",
+    "wordB": "狼人",
+    "category": "角色"
+  },
+  {
+    "id": 501,
+    "wordA": "台灣",
+    "wordB": "日本",
+    "category": "國家"
+  },
+  {
+    "id": 502,
+    "wordA": "韓國",
+    "wordB": "中國",
+    "category": "國家"
+  },
+  {
+    "id": 503,
+    "wordA": "美國",
+    "wordB": "加拿大",
+    "category": "國家"
+  },
+  {
+    "id": 504,
+    "wordA": "英國",
+    "wordB": "法國",
+    "category": "國家"
+  },
+  {
+    "id": 505,
+    "wordA": "德國",
+    "wordB": "荷蘭",
+    "category": "國家"
+  },
+  {
+    "id": 506,
+    "wordA": "義大利",
+    "wordB": "西班牙",
+    "category": "國家"
+  },
+  {
+    "id": 507,
+    "wordA": "澳洲",
+    "wordB": "紐西蘭",
+    "category": "國家"
+  },
+  {
+    "id": 508,
+    "wordA": "泰國",
+    "wordB": "越南",
+    "category": "國家"
+  },
+  {
+    "id": 509,
+    "wordA": "印度",
+    "wordB": "斯里蘭卡",
+    "category": "國家"
+  },
+  {
+    "id": 510,
+    "wordA": "巴西",
+    "wordB": "阿根廷",
+    "category": "國家"
+  },
+  {
+    "id": 511,
+    "wordA": "蛋炒飯",
+    "wordB": "炒麵",
+    "category": "食物"
+  },
+  {
+    "id": 512,
+    "wordA": "清炒",
+    "wordB": "乾煎",
+    "category": "烹飪方式"
+  },
+  {
+    "id": 513,
+    "wordA": "水煮",
+    "wordB": "蒸",
+    "category": "烹飪方式"
+  },
+  {
+    "id": 514,
+    "wordA": "紅燒",
+    "wordB": "醬燒",
+    "category": "烹飪方式"
+  },
+  {
+    "id": 515,
+    "wordA": "滷",
+    "wordB": "燉",
+    "category": "烹飪方式"
+  },
+  {
+    "id": 516,
+    "wordA": "砂鍋",
+    "wordB": "陶鍋",
+    "category": "廚具"
+  },
+  {
+    "id": 517,
+    "wordA": "炒鍋",
+    "wordB": "湯鍋",
+    "category": "廚具"
+  },
+  {
+    "id": 518,
+    "wordA": "煎鍋",
+    "wordB": "平底鍋",
+    "category": "廚具"
+  },
+  {
+    "id": 519,
+    "wordA": "菜刀",
+    "wordB": "剁刀",
+    "category": "廚具"
+  },
+  {
+    "id": 520,
+    "wordA": "砧板",
+    "wordB": "果蔬清洗盆",
+    "category": "廚具"
+  },
+  {
+    "id": 521,
+    "wordA": "台大",
+    "wordB": "成大",
+    "category": "大學"
+  },
+  {
+    "id": 522,
+    "wordA": "政大",
+    "wordB": "輔大",
+    "category": "大學"
+  },
+  {
+    "id": 523,
+    "wordA": "清大",
+    "wordB": "交大",
+    "category": "大學"
+  },
+  {
+    "id": 524,
+    "wordA": "師大",
+    "wordB": "文化大學",
+    "category": "大學"
+  },
+  {
+    "id": 525,
+    "wordA": "中山",
+    "wordB": "中央大學",
+    "category": "大學"
+  },
+  {
+    "id": 526,
+    "wordA": "台灣大哥大",
+    "wordB": "遠傳電信",
+    "category": "電信"
+  },
+  {
+    "id": 527,
+    "wordA": "中華電信",
+    "wordB": "亞太電信",
+    "category": "電信"
+  },
+  {
+    "id": 528,
+    "wordA": "4G",
+    "wordB": "5G",
+    "category": "通訊"
+  },
+  {
+    "id": 529,
+    "wordA": "Wi-Fi",
+    "wordB": "行動熱點",
+    "category": "通訊"
+  },
+  {
+    "id": 530,
+    "wordA": "藍牙",
+    "wordB": "NFC",
+    "category": "通訊"
+  },
+  {
+    "id": 531,
+    "wordA": "Line",
+    "wordB": "WhatsApp",
+    "category": "通訊軟體"
+  },
+  {
+    "id": 532,
+    "wordA": "Instagram",
+    "wordB": "Facebook",
+    "category": "社群媒體"
+  },
+  {
+    "id": 533,
+    "wordA": "YouTube",
+    "wordB": "TikTok",
+    "category": "影音平台"
+  },
+  {
+    "id": 534,
+    "wordA": "Netflix",
+    "wordB": "Disney+",
+    "category": "串流平台"
+  },
+  {
+    "id": 535,
+    "wordA": "Spotify",
+    "wordB": "Apple Music",
+    "category": "音樂平台"
+  },
+  {
+    "id": 536,
+    "wordA": "Google",
+    "wordB": "Bing",
+    "category": "搜尋引擎"
+  },
+  {
+    "id": 537,
+    "wordA": "ChatGPT",
+    "wordB": "Google Gemini",
+    "category": "AI工具"
+  },
+  {
+    "id": 538,
+    "wordA": "WordPress",
+    "wordB": "Wix",
+    "category": "網站工具"
+  },
+  {
+    "id": 539,
+    "wordA": "Gmail",
+    "wordB": "Outlook",
+    "category": "電子郵件"
+  },
+  {
+    "id": 540,
+    "wordA": "iCloud",
+    "wordB": "Google Drive",
+    "category": "雲端儲存"
+  },
+  {
+    "id": 541,
+    "wordA": "iPhone",
+    "wordB": "Android手機",
+    "category": "3C產品"
+  },
+  {
+    "id": 542,
+    "wordA": "MacBook",
+    "wordB": "Windows筆電",
+    "category": "3C產品"
+  },
+  {
+    "id": 543,
+    "wordA": "iPad",
+    "wordB": "Android平板",
+    "category": "3C產品"
+  },
+  {
+    "id": 544,
+    "wordA": "AirPods",
+    "wordB": "索尼耳機",
+    "category": "3C產品"
+  },
+  {
+    "id": 545,
+    "wordA": "Apple Watch",
+    "wordB": "Samsung Watch",
+    "category": "3C產品"
+  },
+  {
+    "id": 546,
+    "wordA": "PS5",
+    "wordB": "Xbox",
+    "category": "遊戲機"
+  },
+  {
+    "id": 547,
+    "wordA": "Nintendo Switch",
+    "wordB": "Steam Deck",
+    "category": "遊戲機"
+  },
+  {
+    "id": 548,
+    "wordA": "VR頭盔",
+    "wordB": "AR眼鏡",
+    "category": "科技"
+  },
+  {
+    "id": 549,
+    "wordA": "無人機",
+    "wordB": "遙控飛機",
+    "category": "科技"
+  },
+  {
+    "id": 550,
+    "wordA": "3D列印",
+    "wordB": "雷射切割",
+    "category": "科技"
+  },
+  {
+    "id": 551,
+    "wordA": "日本料理",
+    "wordB": "韓國料理",
+    "category": "料理"
+  },
+  {
+    "id": 552,
+    "wordA": "泰式料理",
+    "wordB": "越南料理",
+    "category": "料理"
+  },
+  {
+    "id": 553,
+    "wordA": "印度料理",
+    "wordB": "中東料理",
+    "category": "料理"
+  },
+  {
+    "id": 554,
+    "wordA": "義式料理",
+    "wordB": "法式料理",
+    "category": "料理"
+  },
+  {
+    "id": 555,
+    "wordA": "美式料理",
+    "wordB": "墨西哥料理",
+    "category": "料理"
+  },
+  {
+    "id": 556,
+    "wordA": "廣東菜",
+    "wordB": "四川菜",
+    "category": "料理"
+  },
+  {
+    "id": 557,
+    "wordA": "客家菜",
+    "wordB": "閩南菜",
+    "category": "料理"
+  },
+  {
+    "id": 558,
+    "wordA": "原住民料理",
+    "wordB": "眷村菜",
+    "category": "料理"
+  },
+  {
+    "id": 559,
+    "wordA": "素食",
+    "wordB": "純素",
+    "category": "飲食習慣"
+  },
+  {
+    "id": 560,
+    "wordA": "生酮飲食",
+    "wordB": "地中海飲食",
+    "category": "飲食習慣"
+  },
+  {
+    "id": 561,
+    "wordA": "軍人",
+    "wordB": "特種部隊",
+    "category": "職業"
+  },
+  {
+    "id": 562,
+    "wordA": "船長",
+    "wordB": "領航員",
+    "category": "職業"
+  },
+  {
+    "id": 563,
+    "wordA": "宇宙人",
+    "wordB": "太空人",
+    "category": "職業"
+  },
+  {
+    "id": 564,
+    "wordA": "外科醫生",
+    "wordB": "內科醫生",
+    "category": "職業"
+  },
+  {
+    "id": 565,
+    "wordA": "牙醫",
+    "wordB": "眼科醫生",
+    "category": "職業"
+  },
+  {
+    "id": 566,
+    "wordA": "物理治療師",
+    "wordB": "職能治療師",
+    "category": "職業"
+  },
+  {
+    "id": 567,
+    "wordA": "社會學家",
+    "wordB": "心理學家",
+    "category": "職業"
+  },
+  {
+    "id": 568,
+    "wordA": "天文學家",
+    "wordB": "物理學家",
+    "category": "職業"
+  },
+  {
+    "id": 569,
+    "wordA": "歷史學家",
+    "wordB": "考古學家",
+    "category": "職業"
+  },
+  {
+    "id": 570,
+    "wordA": "外交官",
+    "wordB": "大使",
+    "category": "職業"
+  },
+  {
+    "id": 571,
+    "wordA": "幸運餅乾",
+    "wordB": "月餅",
+    "category": "點心"
+  },
+  {
+    "id": 572,
+    "wordA": "麻花捲",
+    "wordB": "牛舌餅",
+    "category": "點心"
+  },
+  {
+    "id": 573,
+    "wordA": "花生湯",
+    "wordB": "芋頭湯",
+    "category": "甜點"
+  },
+  {
+    "id": 574,
+    "wordA": "楊枝甘露",
+    "wordB": "仙草",
+    "category": "甜點"
+  },
+  {
+    "id": 575,
+    "wordA": "粉圓",
+    "wordB": "地瓜圓",
+    "category": "甜點"
+  },
+  {
+    "id": 576,
+    "wordA": "焦糖布丁",
+    "wordB": "奶酪",
+    "category": "甜點"
+  },
+  {
+    "id": 577,
+    "wordA": "泡芙",
+    "wordB": "閃電泡芙",
+    "category": "甜點"
+  },
+  {
+    "id": 578,
+    "wordA": "馬卡龍",
+    "wordB": "杏仁塔",
+    "category": "甜點"
+  },
+  {
+    "id": 579,
+    "wordA": "可麗餅",
+    "wordB": "鬆餅",
+    "category": "甜點"
+  },
+  {
+    "id": 580,
+    "wordA": "蜂蜜蛋糕",
+    "wordB": "瑪德蓮",
+    "category": "甜點"
+  },
+  {
+    "id": 581,
+    "wordA": "搭訕",
+    "wordB": "告白",
+    "category": "感情"
+  },
+  {
+    "id": 582,
+    "wordA": "約會",
+    "wordB": "交往",
+    "category": "感情"
+  },
+  {
+    "id": 583,
+    "wordA": "分手",
+    "wordB": "復合",
+    "category": "感情"
+  },
+  {
+    "id": 584,
+    "wordA": "婚禮",
+    "wordB": "訂婚典禮",
+    "category": "感情"
+  },
+  {
+    "id": 585,
+    "wordA": "蜜月",
+    "wordB": "海外旅婚",
+    "category": "感情"
+  },
+  {
+    "id": 586,
+    "wordA": "友情",
+    "wordB": "愛情",
+    "category": "感情"
+  },
+  {
+    "id": 587,
+    "wordA": "暗戀",
+    "wordB": "單戀",
+    "category": "感情"
+  },
+  {
+    "id": 588,
+    "wordA": "遠距離戀愛",
+    "wordB": "閃婚",
+    "category": "感情"
+  },
+  {
+    "id": 589,
+    "wordA": "劈腿",
+    "wordB": "出軌",
+    "category": "感情"
+  },
+  {
+    "id": 590,
+    "wordA": "離婚",
+    "wordB": "分居",
+    "category": "感情"
+  },
+  {
+    "id": 591,
+    "wordA": "吵架",
+    "wordB": "冷戰",
+    "category": "人際關係"
+  },
+  {
+    "id": 592,
+    "wordA": "誤會",
+    "wordB": "謊言",
+    "category": "人際關係"
+  },
+  {
+    "id": 593,
+    "wordA": "道歉",
+    "wordB": "和解",
+    "category": "人際關係"
+  },
+  {
+    "id": 594,
+    "wordA": "嫉妒",
+    "wordB": "競爭",
+    "category": "人際關係"
+  },
+  {
+    "id": 595,
+    "wordA": "背叛",
+    "wordB": "欺騙",
+    "category": "人際關係"
+  },
+  {
+    "id": 596,
+    "wordA": "合作",
+    "wordB": "互助",
+    "category": "人際關係"
+  },
+  {
+    "id": 597,
+    "wordA": "信任",
+    "wordB": "誠實",
+    "category": "人際關係"
+  },
+  {
+    "id": 598,
+    "wordA": "感謝",
+    "wordB": "讚美",
+    "category": "人際關係"
+  },
+  {
+    "id": 599,
+    "wordA": "批評",
+    "wordB": "建議",
+    "category": "人際關係"
+  },
+  {
+    "id": 600,
+    "wordA": "誤解",
+    "wordB": "偏見",
+    "category": "人際關係"
+  },
+  {
+    "id": 601,
+    "wordA": "勇氣",
+    "wordB": "膽量",
+    "category": "個性"
+  },
+  {
+    "id": 602,
+    "wordA": "耐心",
+    "wordB": "毅力",
+    "category": "個性"
+  },
+  {
+    "id": 603,
+    "wordA": "樂觀",
+    "wordB": "悲觀",
+    "category": "個性"
+  },
+  {
+    "id": 604,
+    "wordA": "外向",
+    "wordB": "內向",
+    "category": "個性"
+  },
+  {
+    "id": 605,
+    "wordA": "謙虛",
+    "wordB": "自信",
+    "category": "個性"
+  },
+  {
+    "id": 606,
+    "wordA": "固執",
+    "wordB": "頑固",
+    "category": "個性"
+  },
+  {
+    "id": 607,
+    "wordA": "衝動",
+    "wordB": "情緒化",
+    "category": "個性"
+  },
+  {
+    "id": 608,
+    "wordA": "細心",
+    "wordB": "謹慎",
+    "category": "個性"
+  },
+  {
+    "id": 609,
+    "wordA": "幽默",
+    "wordB": "搞笑",
+    "category": "個性"
+  },
+  {
+    "id": 610,
+    "wordA": "溫柔",
+    "wordB": "體貼",
+    "category": "個性"
+  },
+  {
+    "id": 611,
+    "wordA": "驚喜派對",
+    "wordB": "生日派對",
+    "category": "派對"
+  },
+  {
+    "id": 612,
+    "wordA": "萬聖節派對",
+    "wordB": "化妝舞會",
+    "category": "派對"
+  },
+  {
+    "id": 613,
+    "wordA": "尾牙",
+    "wordB": "春酒",
+    "category": "活動"
+  },
+  {
+    "id": 614,
+    "wordA": "家庭聚餐",
+    "wordB": "朋友聚會",
+    "category": "活動"
+  },
+  {
+    "id": 615,
+    "wordA": "野餐",
+    "wordB": "露營",
+    "category": "戶外活動"
+  },
+  {
+    "id": 616,
+    "wordA": "烤肉趴",
+    "wordB": "火鍋趴",
+    "category": "活動"
+  },
+  {
+    "id": 617,
+    "wordA": "簽唱會",
+    "wordB": "見面會",
+    "category": "活動"
+  },
+  {
+    "id": 618,
+    "wordA": "頒獎典禮",
+    "wordB": "開幕典禮",
+    "category": "活動"
+  },
+  {
+    "id": 619,
+    "wordA": "記者會",
+    "wordB": "說明會",
+    "category": "活動"
+  },
+  {
+    "id": 620,
+    "wordA": "婚宴",
+    "wordB": "喜宴",
+    "category": "活動"
+  },
+  {
+    "id": 621,
+    "wordA": "電視劇",
+    "wordB": "網路劇",
+    "category": "影視"
+  },
+  {
+    "id": 622,
+    "wordA": "紀錄片",
+    "wordB": "真人實境秀",
+    "category": "影視"
+  },
+  {
+    "id": 623,
+    "wordA": "動作片",
+    "wordB": "科幻片",
+    "category": "影視"
+  },
+  {
+    "id": 624,
+    "wordA": "愛情片",
+    "wordB": "喜劇片",
+    "category": "影視"
+  },
+  {
+    "id": 625,
+    "wordA": "恐怖片",
+    "wordB": "驚悚片",
+    "category": "影視"
+  },
+  {
+    "id": 626,
+    "wordA": "動畫電影",
+    "wordB": "真人電影",
+    "category": "影視"
+  },
+  {
+    "id": 627,
+    "wordA": "韓劇",
+    "wordB": "台劇",
+    "category": "影視"
+  },
+  {
+    "id": 628,
+    "wordA": "日本動漫",
+    "wordB": "美國卡通",
+    "category": "影視"
+  },
+  {
+    "id": 629,
+    "wordA": "短片",
+    "wordB": "長片",
+    "category": "影視"
+  },
+  {
+    "id": 630,
+    "wordA": "預告片",
+    "wordB": "花絮",
+    "category": "影視"
+  },
+  {
+    "id": 631,
+    "wordA": "山莊",
+    "wordB": "溫泉旅館",
+    "category": "住宿"
+  },
+  {
+    "id": 632,
+    "wordA": "青年旅館",
+    "wordB": "背包客棧",
+    "category": "住宿"
+  },
+  {
+    "id": 633,
+    "wordA": "度假村",
+    "wordB": "渡假飯店",
+    "category": "住宿"
+  },
+  {
+    "id": 634,
+    "wordA": "商務旅館",
+    "wordB": "精品旅館",
+    "category": "住宿"
+  },
+  {
+    "id": 635,
+    "wordA": "露營地",
+    "wordB": "豪華露營",
+    "category": "住宿"
+  },
+  {
+    "id": 636,
+    "wordA": "出國旅遊",
+    "wordB": "國內旅遊",
+    "category": "旅遊"
+  },
+  {
+    "id": 637,
+    "wordA": "背包旅行",
+    "wordB": "跟團旅行",
+    "category": "旅遊"
+  },
+  {
+    "id": 638,
+    "wordA": "自由行",
+    "wordB": "套裝行程",
+    "category": "旅遊"
+  },
+  {
+    "id": 639,
+    "wordA": "租車自駕",
+    "wordB": "乘坐當地交通",
+    "category": "旅遊"
+  },
+  {
+    "id": 640,
+    "wordA": "郵輪旅遊",
+    "wordB": "鐵路旅行",
+    "category": "旅遊"
+  },
+  {
+    "id": 641,
+    "wordA": "早餐",
+    "wordB": "早午餐",
+    "category": "餐食"
+  },
+  {
+    "id": 642,
+    "wordA": "午餐",
+    "wordB": "下午茶",
+    "category": "餐食"
+  },
+  {
+    "id": 643,
+    "wordA": "晚餐",
+    "wordB": "消夜",
+    "category": "餐食"
+  },
+  {
+    "id": 644,
+    "wordA": "便當",
+    "wordB": "外送便當",
+    "category": "餐食"
+  },
+  {
+    "id": 645,
+    "wordA": "自助早餐",
+    "wordB": "飯店早餐",
+    "category": "餐食"
+  },
+  {
+    "id": 646,
+    "wordA": "蚵仔麵線",
+    "wordB": "麻辣燙",
+    "category": "食物"
+  },
+  {
+    "id": 647,
+    "wordA": "筒仔米糕",
+    "wordB": "碗粿",
+    "category": "食物"
+  },
+  {
+    "id": 648,
+    "wordA": "虱目魚粥",
+    "wordB": "廣東粥",
+    "category": "食物"
+  },
+  {
+    "id": 649,
+    "wordA": "卤味",
+    "wordB": "鹽酥雞",
+    "category": "食物"
+  },
+  {
+    "id": 650,
+    "wordA": "三杯雞",
+    "wordB": "宮保雞丁",
+    "category": "食物"
+  },
+  {
+    "id": 651,
+    "wordA": "蒜泥白肉",
+    "wordB": "紅燒肉",
+    "category": "食物"
+  },
+  {
+    "id": 652,
+    "wordA": "東坡肉",
+    "wordB": "梅干扣肉",
+    "category": "食物"
+  },
+  {
+    "id": 653,
+    "wordA": "糖醋魚",
+    "wordB": "清蒸魚",
+    "category": "食物"
+  },
+  {
+    "id": 654,
+    "wordA": "麻婆豆腐",
+    "wordB": "皮蛋豆腐",
+    "category": "食物"
+  },
+  {
+    "id": 655,
+    "wordA": "佛跳牆",
+    "wordB": "十全大補湯",
+    "category": "食物"
+  },
+  {
+    "id": 656,
+    "wordA": "超音速",
+    "wordB": "音速",
+    "category": "科學"
+  },
+  {
+    "id": 657,
+    "wordA": "核能",
+    "wordB": "太陽能",
+    "category": "能源"
+  },
+  {
+    "id": 658,
+    "wordA": "風力發電",
+    "wordB": "水力發電",
+    "category": "能源"
+  },
+  {
+    "id": 659,
+    "wordA": "電池",
+    "wordB": "燃料電池",
+    "category": "能源"
+  },
+  {
+    "id": 660,
+    "wordA": "電動車",
+    "wordB": "油電混合車",
+    "category": "交通工具"
+  },
+  {
+    "id": 661,
+    "wordA": "人工智慧",
+    "wordB": "機器學習",
+    "category": "科技"
+  },
+  {
+    "id": 662,
+    "wordA": "大數據",
+    "wordB": "雲端運算",
+    "category": "科技"
+  },
+  {
+    "id": 663,
+    "wordA": "區塊鏈",
+    "wordB": "去中心化",
+    "category": "科技"
+  },
+  {
+    "id": 664,
+    "wordA": "量子電腦",
+    "wordB": "超級電腦",
+    "category": "科技"
+  },
+  {
+    "id": 665,
+    "wordA": "物聯網",
+    "wordB": "智慧家庭",
+    "category": "科技"
+  },
+  {
+    "id": 666,
+    "wordA": "駭客",
+    "wordB": "資安專家",
+    "category": "科技"
+  },
+  {
+    "id": 667,
+    "wordA": "網路釣魚",
+    "wordB": "勒索病毒",
+    "category": "資安"
+  },
+  {
+    "id": 668,
+    "wordA": "防火牆",
+    "wordB": "防毒軟體",
+    "category": "資安"
+  },
+  {
+    "id": 669,
+    "wordA": "密碼",
+    "wordB": "生物辨識",
+    "category": "資安"
+  },
+  {
+    "id": 670,
+    "wordA": "資料備份",
+    "wordB": "資料加密",
+    "category": "資安"
+  },
+  {
+    "id": 671,
+    "wordA": "小提琴",
+    "wordB": "大提琴",
+    "category": "樂器"
+  },
+  {
+    "id": 672,
+    "wordA": "長笛",
+    "wordB": "橫笛",
+    "category": "樂器"
+  },
+  {
+    "id": 673,
+    "wordA": "薩克斯風",
+    "wordB": "單簧管",
+    "category": "樂器"
+  },
+  {
+    "id": 674,
+    "wordA": "小號",
+    "wordB": "長號",
+    "category": "樂器"
+  },
+  {
+    "id": 675,
+    "wordA": "鋼鼓",
+    "wordB": "爵士鼓",
+    "category": "樂器"
+  },
+  {
+    "id": 676,
+    "wordA": "豎琴",
+    "wordB": "古箏",
+    "category": "樂器"
+  },
+  {
+    "id": 677,
+    "wordA": "二胡",
+    "wordB": "琵琶",
+    "category": "樂器"
+  },
+  {
+    "id": 678,
+    "wordA": "排簫",
+    "wordB": "洞簫",
+    "category": "樂器"
+  },
+  {
+    "id": 679,
+    "wordA": "手風琴",
+    "wordB": "口琴",
+    "category": "樂器"
+  },
+  {
+    "id": 680,
+    "wordA": "電吉他",
+    "wordB": "木吉他",
+    "category": "樂器"
+  },
+  {
+    "id": 681,
+    "wordA": "公寓大廈",
+    "wordB": "老公寓",
+    "category": "建築"
+  },
+  {
+    "id": 682,
+    "wordA": "玻璃帷幕大樓",
+    "wordB": "清水模建築",
+    "category": "建築"
+  },
+  {
+    "id": 683,
+    "wordA": "廟埕",
+    "wordB": "廣場",
+    "category": "地點"
+  },
+  {
+    "id": 684,
+    "wordA": "天橋",
+    "wordB": "地下道",
+    "category": "設施"
+  },
+  {
+    "id": 685,
+    "wordA": "停車場",
+    "wordB": "停車塔",
+    "category": "設施"
+  },
+  {
+    "id": 686,
+    "wordA": "隧道",
+    "wordB": "涵洞",
+    "category": "建設"
+  },
+  {
+    "id": 687,
+    "wordA": "橋梁",
+    "wordB": "高架橋",
+    "category": "建設"
+  },
+  {
+    "id": 688,
+    "wordA": "水壩",
+    "wordB": "防洪堤",
+    "category": "建設"
+  },
+  {
+    "id": 689,
+    "wordA": "路燈",
+    "wordB": "霓虹燈",
+    "category": "設施"
+  },
+  {
+    "id": 690,
+    "wordA": "紅綠燈",
+    "wordB": "交通標誌",
+    "category": "設施"
+  },
+  {
+    "id": 691,
+    "wordA": "紅包",
+    "wordB": "壓歲錢",
+    "category": "傳統"
+  },
+  {
+    "id": 692,
+    "wordA": "燈籠",
+    "wordB": "風箏",
+    "category": "傳統"
+  },
+  {
+    "id": 693,
+    "wordA": "舞龍",
+    "wordB": "舞獅",
+    "category": "傳統"
+  },
+  {
+    "id": 694,
+    "wordA": "廟會",
+    "wordB": "陣頭",
+    "category": "傳統"
+  },
+  {
+    "id": 695,
+    "wordA": "媽祖遶境",
+    "wordB": "城隍爺出巡",
+    "category": "傳統"
+  },
+  {
+    "id": 696,
+    "wordA": "拜拜",
+    "wordB": "祭祖",
+    "category": "傳統"
+  },
+  {
+    "id": 697,
+    "wordA": "焚香",
+    "wordB": "燒金紙",
+    "category": "傳統"
+  },
+  {
+    "id": 698,
+    "wordA": "算命",
+    "wordB": "卜卦",
+    "category": "傳統"
+  },
+  {
+    "id": 699,
+    "wordA": "刈香",
+    "wordB": "進香",
+    "category": "傳統"
+  },
+  {
+    "id": 700,
+    "wordA": "搶孤",
+    "wordB": "放水燈",
+    "category": "傳統"
+  },
+  {
+    "id": 701,
+    "wordA": "乒乓球",
+    "wordB": "羽毛球",
+    "category": "運動"
+  },
+  {
+    "id": 702,
+    "wordA": "保齡球",
+    "wordB": "飛鏢",
+    "category": "運動"
+  },
+  {
+    "id": 703,
+    "wordA": "飛盤",
+    "wordB": "躲避球",
+    "category": "運動"
+  },
+  {
+    "id": 704,
+    "wordA": "跳繩",
+    "wordB": "呼拉圈",
+    "category": "運動"
+  },
+  {
+    "id": 705,
+    "wordA": "鐵餅",
+    "wordB": "鉛球",
+    "category": "運動"
+  },
+  {
+    "id": 706,
+    "wordA": "跨欄",
+    "wordB": "跳高",
+    "category": "運動"
+  },
+  {
+    "id": 707,
+    "wordA": "跳遠",
+    "wordB": "三級跳",
+    "category": "運動"
+  },
+  {
+    "id": 708,
+    "wordA": "撐竿跳",
+    "wordB": "鏈球",
+    "category": "運動"
+  },
+  {
+    "id": 709,
+    "wordA": "體操",
+    "wordB": "韻律操",
+    "category": "運動"
+  },
+  {
+    "id": 710,
+    "wordA": "空手道",
+    "wordB": "劍道",
+    "category": "運動"
+  },
+  {
+    "id": 711,
+    "wordA": "口腔炎",
+    "wordB": "牙齦炎",
+    "category": "醫療"
+  },
+  {
+    "id": 712,
+    "wordA": "近視",
+    "wordB": "散光",
+    "category": "醫療"
+  },
+  {
+    "id": 713,
+    "wordA": "骨折",
+    "wordB": "脫臼",
+    "category": "醫療"
+  },
+  {
+    "id": 714,
+    "wordA": "扭傷",
+    "wordB": "拉傷",
+    "category": "醫療"
+  },
+  {
+    "id": 715,
+    "wordA": "食物中毒",
+    "wordB": "腸胃炎",
+    "category": "醫療"
+  },
+  {
+    "id": 716,
+    "wordA": "過敏",
+    "wordB": "氣喘",
+    "category": "醫療"
+  },
+  {
+    "id": 717,
+    "wordA": "失眠",
+    "wordB": "睡眠障礙",
+    "category": "醫療"
+  },
+  {
+    "id": 718,
+    "wordA": "憂鬱症",
+    "wordB": "焦慮症",
+    "category": "醫療"
+  },
+  {
+    "id": 719,
+    "wordA": "頭痛",
+    "wordB": "偏頭痛",
+    "category": "醫療"
+  },
+  {
+    "id": 720,
+    "wordA": "高血壓",
+    "wordB": "低血壓",
+    "category": "醫療"
+  },
+  {
+    "id": 721,
+    "wordA": "辦公室",
+    "wordB": "工作室",
+    "category": "地點"
+  },
+  {
+    "id": 722,
+    "wordA": "倉庫",
+    "wordB": "物流中心",
+    "category": "地點"
+  },
+  {
+    "id": 723,
+    "wordA": "工廠",
+    "wordB": "製造廠",
+    "category": "地點"
+  },
+  {
+    "id": 724,
+    "wordA": "研究室",
+    "wordB": "實驗室",
+    "category": "地點"
+  },
+  {
+    "id": 725,
+    "wordA": "會議室",
+    "wordB": "討論室",
+    "category": "地點"
+  },
+  {
+    "id": 726,
+    "wordA": "主管",
+    "wordB": "員工",
+    "category": "職場"
+  },
+  {
+    "id": 727,
+    "wordA": "上班族",
+    "wordB": "自由工作者",
+    "category": "職場"
+  },
+  {
+    "id": 728,
+    "wordA": "實習生",
+    "wordB": "正職員工",
+    "category": "職場"
+  },
+  {
+    "id": 729,
+    "wordA": "業務",
+    "wordB": "行銷",
+    "category": "職場"
+  },
+  {
+    "id": 730,
+    "wordA": "人資",
+    "wordB": "總務",
+    "category": "職場"
+  },
+  {
+    "id": 731,
+    "wordA": "縫紉機",
+    "wordB": "刺繡框",
+    "category": "手工藝"
+  },
+  {
+    "id": 732,
+    "wordA": "鉤針",
+    "wordB": "棒針",
+    "category": "手工藝"
+  },
+  {
+    "id": 733,
+    "wordA": "剪紙",
+    "wordB": "摺紙",
+    "category": "手工藝"
+  },
+  {
+    "id": 734,
+    "wordA": "皮革手作",
+    "wordB": "串珠",
+    "category": "手工藝"
+  },
+  {
+    "id": 735,
+    "wordA": "蠟燭",
+    "wordB": "香皂手作",
+    "category": "手工藝"
+  },
+  {
+    "id": 736,
+    "wordA": "蒸氣火車",
+    "wordB": "電力火車",
+    "category": "交通工具"
+  },
+  {
+    "id": 737,
+    "wordA": "觀光巴士",
+    "wordB": "接駁車",
+    "category": "交通工具"
+  },
+  {
+    "id": 738,
+    "wordA": "計程車",
+    "wordB": "叫車平台",
+    "category": "交通工具"
+  },
+  {
+    "id": 739,
+    "wordA": "行人穿越道",
+    "wordB": "人行天橋",
+    "category": "設施"
+  },
+  {
+    "id": 740,
+    "wordA": "單行道",
+    "wordB": "雙向道",
+    "category": "道路"
+  },
+  {
+    "id": 741,
+    "wordA": "哲學",
+    "wordB": "宗教",
+    "category": "學科"
+  },
+  {
+    "id": 742,
+    "wordA": "歷史",
+    "wordB": "地理",
+    "category": "學科"
+  },
+  {
+    "id": 743,
+    "wordA": "數學",
+    "wordB": "統計學",
+    "category": "學科"
+  },
+  {
+    "id": 744,
+    "wordA": "化學",
+    "wordB": "物理",
+    "category": "學科"
+  },
+  {
+    "id": 745,
+    "wordA": "生物學",
+    "wordB": "生態學",
+    "category": "學科"
+  },
+  {
+    "id": 746,
+    "wordA": "心理學",
+    "wordB": "社會學",
+    "category": "學科"
+  },
+  {
+    "id": 747,
+    "wordA": "語言學",
+    "wordB": "文學",
+    "category": "學科"
+  },
+  {
+    "id": 748,
+    "wordA": "政治學",
+    "wordB": "法學",
+    "category": "學科"
+  },
+  {
+    "id": 749,
+    "wordA": "經濟學",
+    "wordB": "管理學",
+    "category": "學科"
+  },
+  {
+    "id": 750,
+    "wordA": "教育學",
+    "wordB": "傳播學",
+    "category": "學科"
+  },
+  {
+    "id": 751,
+    "wordA": "跑馬燈",
+    "wordB": "電子看板",
+    "category": "設施"
+  },
+  {
+    "id": 752,
+    "wordA": "自動販賣機",
+    "wordB": "夾娃娃機",
+    "category": "設施"
+  },
+  {
+    "id": 753,
+    "wordA": "ATM",
+    "wordB": "銀行臨櫃",
+    "category": "金融服務"
+  },
+  {
+    "id": 754,
+    "wordA": "計費停車場",
+    "wordB": "免費停車場",
+    "category": "設施"
+  },
+  {
+    "id": 755,
+    "wordA": "公廁",
+    "wordB": "流動廁所",
+    "category": "設施"
+  },
+  {
+    "id": 756,
+    "wordA": "白板筆",
+    "wordB": "粉筆",
+    "category": "文具"
+  },
+  {
+    "id": 757,
+    "wordA": "投影片",
+    "wordB": "簡報稿",
+    "category": "辦公用品"
+  },
+  {
+    "id": 758,
+    "wordA": "名片盒",
+    "wordB": "文件架",
+    "category": "辦公用品"
+  },
+  {
+    "id": 759,
+    "wordA": "辦公椅",
+    "wordB": "站立式辦公桌",
+    "category": "辦公用品"
+  },
+  {
+    "id": 760,
+    "wordA": "碎紙機",
+    "wordB": "文件夾",
+    "category": "辦公用品"
+  },
+  {
+    "id": 761,
+    "wordA": "台北市",
+    "wordB": "新北市",
+    "category": "城市"
+  },
+  {
+    "id": 762,
+    "wordA": "台中市",
+    "wordB": "台南市",
+    "category": "城市"
+  },
+  {
+    "id": 763,
+    "wordA": "高雄市",
+    "wordB": "桃園市",
+    "category": "城市"
+  },
+  {
+    "id": 764,
+    "wordA": "新竹市",
+    "wordB": "基隆市",
+    "category": "城市"
+  },
+  {
+    "id": 765,
+    "wordA": "嘉義市",
+    "wordB": "屏東縣",
+    "category": "城市"
+  },
+  {
+    "id": 766,
+    "wordA": "宜蘭縣",
+    "wordB": "花蓮縣",
+    "category": "城市"
+  },
+  {
+    "id": 767,
+    "wordA": "台東縣",
+    "wordB": "苗栗縣",
+    "category": "城市"
+  },
+  {
+    "id": 768,
+    "wordA": "雲林縣",
+    "wordB": "彰化縣",
+    "category": "城市"
+  },
+  {
+    "id": 769,
+    "wordA": "南投縣",
+    "wordB": "嘉義縣",
+    "category": "城市"
+  },
+  {
+    "id": 770,
+    "wordA": "澎湖縣",
+    "wordB": "金門縣",
+    "category": "城市"
+  },
+  {
+    "id": 771,
+    "wordA": "老闆",
+    "wordB": "創業家",
+    "category": "職業"
+  },
+  {
+    "id": 772,
+    "wordA": "YouTuber",
+    "wordB": "網紅",
+    "category": "職業"
+  },
+  {
+    "id": 773,
+    "wordA": "電競選手",
+    "wordB": "遊戲實況主",
+    "category": "職業"
+  },
+  {
+    "id": 774,
+    "wordA": "配音員",
+    "wordB": "廣播員",
+    "category": "職業"
+  },
+  {
+    "id": 775,
+    "wordA": "特技演員",
+    "wordB": "替身演員",
+    "category": "職業"
+  },
+  {
+    "id": 776,
+    "wordA": "時裝設計師",
+    "wordB": "服裝造型師",
+    "category": "職業"
+  },
+  {
+    "id": 777,
+    "wordA": "環境工程師",
+    "wordB": "土木工程師",
+    "category": "職業"
+  },
+  {
+    "id": 778,
+    "wordA": "食品技師",
+    "wordB": "營養師",
+    "category": "職業"
+  },
+  {
+    "id": 779,
+    "wordA": "精算師",
+    "wordB": "理財規劃師",
+    "category": "職業"
+  },
+  {
+    "id": 780,
+    "wordA": "圖書館員",
+    "wordB": "檔案管理師",
+    "category": "職業"
+  },
+  {
+    "id": 781,
+    "wordA": "宵夜",
+    "wordB": "消夜",
+    "category": "餐食"
+  },
+  {
+    "id": 782,
+    "wordA": "點心時間",
+    "wordB": "下午茶時光",
+    "category": "餐食"
+  },
+  {
+    "id": 783,
+    "wordA": "自助吧",
+    "wordB": "沙拉吧",
+    "category": "餐飲"
+  },
+  {
+    "id": 784,
+    "wordA": "開胃菜",
+    "wordB": "主菜",
+    "category": "餐飲"
+  },
+  {
+    "id": 785,
+    "wordA": "湯品",
+    "wordB": "濃湯",
+    "category": "餐飲"
+  },
+  {
+    "id": 786,
+    "wordA": "甜點盤",
+    "wordB": "起司拼盤",
+    "category": "餐飲"
+  },
+  {
+    "id": 787,
+    "wordA": "雞尾酒",
+    "wordB": "調酒",
+    "category": "酒類"
+  },
+  {
+    "id": 788,
+    "wordA": "無酒精飲料",
+    "wordB": "軟性飲料",
+    "category": "飲料"
+  },
+  {
+    "id": 789,
+    "wordA": "奶昔",
+    "wordB": "霜淇淋飲",
+    "category": "飲料"
+  },
+  {
+    "id": 790,
+    "wordA": "冷泡茶",
+    "wordB": "熱泡茶",
+    "category": "飲料"
+  },
+  {
+    "id": 791,
+    "wordA": "扇子",
+    "wordB": "電風扇",
+    "category": "生活用品"
+  },
+  {
+    "id": 792,
+    "wordA": "蠟燭",
+    "wordB": "香薰燈",
+    "category": "生活用品"
+  },
+  {
+    "id": 793,
+    "wordA": "室內植物",
+    "wordB": "人造花",
+    "category": "裝飾"
+  },
+  {
+    "id": 794,
+    "wordA": "相框",
+    "wordB": "畫框",
+    "category": "裝飾"
+  },
+  {
+    "id": 795,
+    "wordA": "地毯",
+    "wordB": "踏墊",
+    "category": "家居"
+  },
+  {
+    "id": 796,
+    "wordA": "窗簾",
+    "wordB": "捲簾",
+    "category": "家居"
+  },
+  {
+    "id": 797,
+    "wordA": "門把",
+    "wordB": "門鎖",
+    "category": "家居"
+  },
+  {
+    "id": 798,
+    "wordA": "信箱",
+    "wordB": "門牌",
+    "category": "家居"
+  },
+  {
+    "id": 799,
+    "wordA": "垃圾桶",
+    "wordB": "回收桶",
+    "category": "生活用品"
+  },
+  {
+    "id": 800,
+    "wordA": "掃帚",
+    "wordB": "拖把",
+    "category": "清潔用品"
+  }
+]

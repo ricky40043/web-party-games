@@ -189,7 +189,7 @@ export const useSocketStore = defineStore('socket', () => {
       if(socket!==ws||!shouldReconnect)return
       const session = loadSession()
       const route = router.currentRoute.value
-      if(route.name==='practice')return
+      if(route.name==='practice'||route.name==='solo-party')return
       const routeRoomId = String(route.params.roomId ?? '').toUpperCase()
 
       // 打開房間頁卻沒有這間房的身分：帶去加入頁

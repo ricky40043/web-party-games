@@ -86,6 +86,36 @@ export interface ControllerConfig {
   snowSling?: boolean
   /** 3D Kart third-person chase camera controller. */
   kartChase?: boolean
+  /** 303 2種人連線版專屬控制器 */
+  twoTypesPad?: boolean
+  /** 304 誰是臥底專屬私密底牌控制器 */
+  spyPad?: boolean
+  /** 305 你畫我猜專屬畫布與描述者控制器 */
+  drawGuessPad?: boolean
+  /** 306 今日我最美專屬拍照上傳控制器 */
+  beautyCam?: boolean
+  /** 307 1A2B 猜數字競技場 */
+  arena1a2bPad?: boolean
+  /** 308 多人賓果大作戰 */
+  partyBingoPad?: boolean
+  /** 309 限時記憶大挑戰 */
+  memoryFlashPad?: boolean
+  /** 310 冷知識大挑戰 */
+  triviaKingPad?: boolean
+  /** 311 終極密碼 */
+  ultimateCodePad?: boolean
+  /** 312 多人 2048 競速 */
+  battle2048Pad?: boolean
+  /** 313 你問我答對決 */
+  qaDuelPad?: boolean
+  /** 314 定時炸彈（口頭／打字雙模式） */
+  timeBombPad?: boolean
+  /** 315 節奏接龍（口頭／打字雙模式） */
+  rhythmChainPad?: boolean
+  /** 316 注音挑戰（口頭／打字雙模式） */
+  bopomofoPad?: boolean
+  /** 317 詞語接龍（口頭／打字雙模式） */
+  wordChainPad?: boolean
   /** rhythm 的軌道數 */
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
@@ -123,6 +153,36 @@ export interface ControllerState {
     palette: { id: string; hex: string; roster?: RosterPlayer }[]
     snap: unknown
   }
+  /** 303 2種人連線版手機視圖 */
+  twoTypesView?: unknown
+  /** 304 誰是臥底私密手機視圖 */
+  spyView?: unknown
+  /** 305 你畫我猜手機視圖 */
+  drawGuessView?: unknown
+  /** 306 今日我最美手機視圖 */
+  beautyView?: unknown
+  /** 307 1A2B 猜數字競技場手機視圖 */
+  arena1a2bView?: unknown
+  /** 308 多人賓果大作戰手機視圖 */
+  partyBingoView?: unknown
+  /** 309 限時記憶大挑戰手機視圖 */
+  memoryFlashView?: unknown
+  /** 310 冷知識大挑戰手機視圖 */
+  triviaKingView?: unknown
+  /** 311 終極密碼手機視圖 */
+  ultimateCodeView?: unknown
+  /** 312 多人 2048 競速手機視圖 */
+  battle2048View?: unknown
+  /** 313 你問我答對決手機視圖 */
+  qaDuelView?: unknown
+  /** 314 定時炸彈手機視圖 */
+  timeBombView?: unknown
+  /** 315 節奏接龍手機視圖 */
+  rhythmChainView?: unknown
+  /** 316 注音挑戰手機視圖 */
+  bopomofoView?: unknown
+  /** 317 詞語接龍手機視圖 */
+  wordChainView?: unknown
   [key: string]: unknown
 }
 
