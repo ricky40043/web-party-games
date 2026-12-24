@@ -1,9 +1,229 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
 import { TwoTypesEngine, categoryLabel, type TwoTypesChoice } from './logic'
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const STYLE_ID = 'wpg-303-two-types-css'
+
+function ensureGameStyles(): void {
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = `
+.tt-stage {
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.44) 0%, rgba(15, 23, 42, 0.38) 100%);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
+}
+.tt-header {
+  padding-right: 76px;
+}
+.tt-title-badge {
+  background: #f59e0b;
+  color: #111827;
+  font-size: 15px;
+  padding: 5px 14px;
+}
+.tt-round-badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 14px;
+  padding: 5px 12px;
+}
+.tt-cat-badge {
+  background: rgba(56, 189, 248, 0.22);
+  color: #bae6fd;
+  font-size: 14px;
+  padding: 5px 12px;
+}
+.tt-timer {
+  font-size: 20px;
+  font-weight: 900;
+  min-width: 64px;
+  text-align: center;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tt-timer-urgent {
+  background: #e11d48;
+}
+.tt-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.tt-btn-autofill { background: #8b5cf6; color: #fff; }
+.tt-btn-reveal { background: #f59e0b; color: #0f172a; }
+.tt-btn-next { background: #10b981; color: #0f172a; }
+.tt-center {
+  max-width: 1120px;
+  gap: 10px;
+}
+.tt-spotlight {
+  width: min(100%, 460px);
+}
+.tt-question {
+  font-size: clamp(20px, 3vw, 38px);
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.24;
+  max-width: 980px;
+  word-break: break-word;
+}
+.tt-options {
+  max-width: 1060px;
+  gap: 16px;
+}
+.tt-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 22px;
+  padding: 20px 18px;
+  text-align: center;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  min-width: 0;
+}
+.tt-option-a {
+  background: rgba(244, 63, 94, 0.28);
+  border-color: rgba(253, 164, 175, 0.55);
+}
+.tt-option-a.tt-option-picked {
+  background: linear-gradient(135deg, #f43f5e, #be123c);
+  border-color: #fde047;
+}
+.tt-option-b {
+  background: rgba(6, 182, 212, 0.28);
+  border-color: rgba(103, 232, 249, 0.55);
+}
+.tt-option-b.tt-option-picked {
+  background: linear-gradient(135deg, #06b6d4, #0e7490);
+  border-color: #fde047;
+}
+.tt-pick-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fde047;
+  color: #0f172a;
+  font-weight: 900;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-shadow: none;
+}
+.tt-opt-key {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  opacity: 0.86;
+}
+.tt-opt-text {
+  font-size: clamp(19px, 2.5vw, 34px);
+  font-weight: 900;
+  line-height: 1.24;
+  word-break: break-word;
+}
+.tt-opt-stat {
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 900;
+}
+.tt-reveal-bar-wrap {
+  width: min(100%, 1060px);
+}
+.tt-reveal-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.15);
+}
+.tt-reveal-summary {
+  margin-top: 6px;
+  text-align: center;
+  font-size: clamp(14px, 1.8vw, 19px);
+  font-weight: 900;
+  color: #fde68a;
+}
+.tt-hint {
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 800;
+  color: #cbd5e1;
+  text-align: center;
+}
+.tt-roster-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  min-width: 148px;
+  max-width: 220px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+.tt-roster-correct {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.22);
+}
+.tt-roster-subject {
+  border-color: #fcd34d;
+  background: rgba(245, 158, 11, 0.22);
+}
+.tt-roster-answered {
+  border-color: #67e8f9;
+  background: rgba(6, 182, 212, 0.22);
+}
+.tt-roster-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.tt-roster-name {
+  font-weight: 900;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-roster-status {
+  font-size: 11px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.tt-roster-score {
+  font-weight: 900;
+  font-size: 16px;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+@container party-stage (max-height: 580px) {
+  .tt-center { gap: 7px; }
+  .tt-question { font-size: clamp(19px, 2.5vw, 28px); }
+  .tt-options { gap: 12px; }
+  .tt-option { padding: 12px 14px; gap: 4px; border-radius: 18px; }
+  .tt-opt-text { font-size: clamp(18px, 2.2vw, 26px); }
+  .tt-opt-stat { font-size: 17px; }
+  .tt-roster-card { padding: 4px 8px; min-width: 132px; }
+}
+@container party-stage (max-width: 560px) {
+  .tt-header { padding-right: 52px; }
+  .tt-title-badge, .tt-round-badge, .tt-cat-badge { font-size: 12px; padding: 3px 9px; }
+  .tt-timer { font-size: 16px; min-width: 50px; padding: 3px 9px; }
+  .tt-btn { font-size: 13px; padding: 6px 10px; }
+  .tt-option { padding: 14px 12px; }
+  .tt-roster-strip { justify-content: flex-start; }
+}
+`
+  document.head.appendChild(style)
 }
 
 function create(ctx: GameContext): MiniGame {
@@ -37,106 +257,132 @@ function create(ctx: GameContext): MiniGame {
     const isReveal = engine.phase !== 'answering'
     const sorted = [...ctx.players].sort((a, b) => (engine.stats.get(b.id)?.score ?? 0) - (engine.stats.get(a.id)?.score ?? 0))
 
+    const spotlightHtml = renderSpotlightCardHtml(
+      subject ?? { id: engine.subjectId, name: '主角', hex: '#fbbf24', emoji: '👑' },
+      {
+        label: '本題主角',
+        subtitle: `可換題 ${engine.rerollsLeft} 次`,
+        badge: isReveal && rev?.subjectChoice ? `選 ${rev.subjectChoice}` : '👑',
+        view: 'full',
+        layout: 'row',
+        size: 'md',
+        accentColor: '#fbbf24',
+        glow: true,
+        className: 'tt-spotlight',
+      },
+    )
+
     const playerChips = sorted
       .map((p) => {
         const st = engine.stats.get(p.id)!
         const pick = engine.answers.get(p.id)
         const isSubj = p.id === engine.subjectId
-        const badge = isReveal
+        const statusText = isReveal
           ? pick
             ? `選 ${pick}`
             : '未答'
           : pick
             ? '✓ 已作答'
             : '思考中'
-        const borderStyle = isReveal
-          ? st.lastCorrect === true
-            ? 'box-shadow:inset 0 0 0 2px #34d399;background:rgba(16,185,129,.22);'
-            : isSubj
-              ? 'box-shadow:inset 0 0 0 2px #fcd34d;background:rgba(245,158,11,.22);'
-              : 'background:rgba(255,255,255,.10);'
-          : pick
-            ? 'box-shadow:inset 0 0 0 2px #67e8f9;background:rgba(6,182,212,.22);'
-            : 'background:rgba(255,255,255,.10);'
+        const cardCls = [
+          'tt-roster-card',
+          isReveal
+            ? st.lastCorrect === true
+              ? 'tt-roster-correct'
+              : isSubj
+                ? 'tt-roster-subject'
+                : ''
+            : pick
+              ? 'tt-roster-answered'
+              : '',
+        ].filter(Boolean).join(' ')
+        const ringColor = isReveal && st.lastCorrect === true ? '#34d399' : isSubj ? '#fbbf24' : p.hex
+        const avatarHtml = renderAvatarHtml(p, {
+          size: 42,
+          view: 'head',
+          ringColor,
+          glow: isSubj || Boolean(pick) || (isReveal && st.lastCorrect === true),
+        })
         return `
-          <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;${borderStyle}">
-            <span style="width:14px;height:14px;border-radius:999px;background:${p.hex};flex:none;"></span>
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isSubj ? '👑 ' : ''}${escapeHtml(p.name)}</div>
-              <div style="font-size:12px;opacity:.8;">${badge}${isReveal && st.lastEarned > 0 ? ` ・ +${st.lastEarned}` : ''}</div>
+          <div class="${cardCls}">
+            ${avatarHtml}
+            <div class="tt-roster-meta">
+              <div class="tt-roster-name">${isSubj ? '👑 ' : ''}${escapePartyHtml(p.name)}</div>
+              <div class="tt-roster-status">${statusText}${isReveal && st.lastEarned > 0 ? ` ・ +${st.lastEarned}` : ''}</div>
             </div>
-            <div style="font-weight:900;font-size:18px;color:#fde68a;">${st.score}</div>
+            <div class="tt-roster-score">${st.score}</div>
           </div>`
       })
       .join('')
 
     const pctA = rev?.pctA ?? 50
     const pctB = rev?.pctB ?? 50
+    const pickedA = isReveal && rev?.subjectChoice === 'A'
+    const pickedB = isReveal && rev?.subjectChoice === 'B'
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:20px;padding:28px 40px 28px 40px;background:linear-gradient(135deg,rgba(30,27,75,0.42) 0%,rgba(15,23,42,0.34) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:76px;">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <span style="background:#f59e0b;color:#111827;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;">2種人連線版</span>
-            <span style="background:rgba(255,255,255,.15);padding:8px 16px;border-radius:999px;font-weight:800;font-size:18px;">第 ${engine.round} / ${engine.opts.questionCount} 題</span>
-            <span style="background:rgba(56,189,248,.22);color:#bae6fd;padding:8px 16px;border-radius:999px;font-weight:800;font-size:18px;">${escapeHtml(categoryLabel(q.category))}</span>
+      <header class="ps-header tt-header">
+        <div class="ps-header-group">
+          <span class="ps-badge tt-title-badge">2種人連線版</span>
+          <span class="ps-badge tt-round-badge">第 ${engine.round} / ${engine.opts.questionCount} 題</span>
+          <span class="ps-badge tt-cat-badge">${escapePartyHtml(categoryLabel(q.category))}</span>
+        </div>
+        <div class="ps-header-group">
+          <div class="tt-timer${engine.phase === 'answering' && engine.remainingSec <= 5 ? ' tt-timer-urgent' : ''}">
+            ${engine.phase === 'answering' ? `${Math.ceil(engine.remainingSec)}s` : '揭曉'}
           </div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="font-size:32px;font-weight:900;min-width:86px;text-align:center;padding:6px 16px;border-radius:18px;background:${engine.phase === 'answering' && engine.remainingSec <= 5 ? '#e11d48' : 'rgba(255,255,255,.14)'};">
-              ${engine.phase === 'answering' ? `${Math.ceil(engine.remainingSec)}s` : '揭曉'}
-            </div>
-            ${ctx.practice && engine.phase === 'answering' ? '<button data-act="autofill" style="cursor:pointer;border:none;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:900;background:#8b5cf6;color:#fff;">🤖 電腦作答</button>' : ''}
+          <div class="ps-actions" style="width:auto;">
+            ${ctx.practice && engine.phase === 'answering' ? '<button data-act="autofill" class="ps-btn tt-btn tt-btn-autofill">🤖 電腦作答</button>' : ''}
             ${engine.phase === 'answering'
-              ? '<button data-act="reveal" style="cursor:pointer;border:none;border-radius:14px;padding:12px 20px;font-size:16px;font-weight:900;background:#f59e0b;color:#0f172a;">提早揭曉</button>'
-              : `<button data-act="next" style="cursor:pointer;border:none;border-radius:14px;padding:12px 22px;font-size:16px;font-weight:900;background:#10b981;color:#0f172a;">${engine.round >= engine.opts.questionCount ? '看最終成績' : '下一題 →'}</button>`}
+              ? '<button data-act="reveal" class="ps-btn tt-btn tt-btn-reveal">提早揭曉</button>'
+              : `<button data-act="next" class="ps-btn tt-btn tt-btn-next">${engine.round >= engine.opts.questionCount ? '看最終成績' : '下一題 →'}</button>`}
           </div>
         </div>
+      </header>
 
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex:1;min-height:0;">
-          <div style="display:flex;align-items:center;gap:14px;background:rgba(251,191,36,.18);border:2px solid rgba(251,191,36,.6);padding:10px 26px;border-radius:999px;font-size:24px;font-weight:900;">
-            <span>👑 本題主角：</span>
-            <span style="width:18px;height:18px;border-radius:999px;background:${subject?.hex ?? '#fbbf24'};"></span>
-            <span style="color:#fde68a;">${escapeHtml(subject?.name ?? '')}</span>
-            <span style="font-size:16px;opacity:.85;">（可換題 ${engine.rerollsLeft} 次）</span>
-          </div>
+      <main class="ps-main">
+        <div class="ps-center tt-center">
+          ${spotlightHtml}
 
-          <div style="font-size:clamp(30px,3.6vw,54px);font-weight:900;text-align:center;line-height:1.2;">${escapeHtml(q.question)}</div>
+          <div class="tt-question">${escapePartyHtml(q.question)}</div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%;max-width:1400px;">
-            <div style="position:relative;border-radius:28px;padding:34px 28px;text-align:center;background:${isReveal && rev?.subjectChoice === 'A' ? 'linear-gradient(135deg,#f43f5e,#be123c)' : 'rgba(244,63,94,.26)'};border:4px solid ${isReveal && rev?.subjectChoice === 'A' ? '#fde047' : 'rgba(253,164,175,.55)'};">
-              ${isReveal && rev?.subjectChoice === 'A' ? '<div style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);background:#fde047;color:#0f172a;font-weight:900;padding:4px 18px;border-radius:999px;font-size:18px;">👑 主角選擇</div>' : ''}
-              <div style="font-size:20px;font-weight:800;letter-spacing:.15em;opacity:.85;">A</div>
-              <div style="margin-top:10px;font-size:clamp(26px,3vw,44px);font-weight:900;line-height:1.25;">${escapeHtml(q.optionA)}</div>
-              ${isReveal ? `<div style="margin-top:16px;font-size:32px;font-weight:900;color:#ffe4e6;">${rev?.countA ?? 0} 人（${pctA}%）</div>` : ''}
+          <div class="ps-two-col tt-options">
+            <div class="tt-option tt-option-a${pickedA ? ' tt-option-picked' : ''}">
+              ${pickedA ? '<span class="tt-pick-badge">👑 主角選擇</span>' : ''}
+              <div class="tt-opt-key">A</div>
+              <div class="tt-opt-text">${escapePartyHtml(q.optionA)}</div>
+              ${isReveal ? `<div class="tt-opt-stat" style="color:#ffe4e6;">${rev?.countA ?? 0} 人（${pctA}%）</div>` : ''}
             </div>
 
-            <div style="position:relative;border-radius:28px;padding:34px 28px;text-align:center;background:${isReveal && rev?.subjectChoice === 'B' ? 'linear-gradient(135deg,#06b6d4,#0e7490)' : 'rgba(6,182,212,.26)'};border:4px solid ${isReveal && rev?.subjectChoice === 'B' ? '#fde047' : 'rgba(103,232,249,.55)'};">
-              ${isReveal && rev?.subjectChoice === 'B' ? '<div style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);background:#fde047;color:#0f172a;font-weight:900;padding:4px 18px;border-radius:999px;font-size:18px;">👑 主角選擇</div>' : ''}
-              <div style="font-size:20px;font-weight:800;letter-spacing:.15em;opacity:.85;">B</div>
-              <div style="margin-top:10px;font-size:clamp(26px,3vw,44px);font-weight:900;line-height:1.25;">${escapeHtml(q.optionB)}</div>
-              ${isReveal ? `<div style="margin-top:16px;font-size:32px;font-weight:900;color:#cffafe;">${rev?.countB ?? 0} 人（${pctB}%）</div>` : ''}
+            <div class="tt-option tt-option-b${pickedB ? ' tt-option-picked' : ''}">
+              ${pickedB ? '<span class="tt-pick-badge">👑 主角選擇</span>' : ''}
+              <div class="tt-opt-key">B</div>
+              <div class="tt-opt-text">${escapePartyHtml(q.optionB)}</div>
+              ${isReveal ? `<div class="tt-opt-stat" style="color:#cffafe;">${rev?.countB ?? 0} 人（${pctB}%）</div>` : ''}
             </div>
           </div>
 
           ${isReveal ? `
-            <div style="width:100%;max-width:1400px;">
-              <div style="display:flex;height:20px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.15);">
+            <div class="tt-reveal-bar-wrap">
+              <div class="tt-reveal-bar">
                 <div style="width:${pctA}%;background:#f43f5e;transition:width .4s;"></div>
                 <div style="width:${pctB}%;background:#06b6d4;transition:width .4s;"></div>
               </div>
-              <div style="margin-top:10px;text-align:center;font-size:22px;font-weight:900;color:#fde68a;">
-                ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・主角獲得「${escapeHtml(rev.subjectBonusLabel)}」+${rev.subjectBonus} 分` : '主角未在時間內選擇，本題不計分'}
+              <div class="tt-reveal-summary">
+                ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・主角獲得「${escapePartyHtml(rev.subjectBonusLabel)}」+${rev.subjectBonus} 分` : '主角未在時間內選擇，本題不計分'}
               </div>
             </div>` : `
-            <div style="font-size:22px;font-weight:800;color:#cbd5e1;">
+            <div class="tt-hint">
               已作答 ${engine.answers.size} / ${ctx.players.length} 人 ・ 請在手機上秘密作答
             </div>`}
         </div>
+      </main>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+      <footer class="ps-footer">
+        <div class="ps-roster-strip tt-roster-strip">
           ${playerChips}
         </div>
-      </div>
+      </footer>
     `
   }
 
@@ -177,13 +423,15 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
+      ensureGameStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.14, 0.06, 0.28],
         bgB: [0.06, 0.14, 0.32],
         accent: [0.96, 0.62, 0.14],
       })
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.className = 'ps-root tt-stage'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null

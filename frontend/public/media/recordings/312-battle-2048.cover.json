@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "312-battle-2048",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:24:02.931Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:05:54.880Z",
   "width": 960,
   "height": 540,
-  "bytes": 93049,
-  "sha256": "0172ba046a12f6a5792a63981d0abe10a5a95f4e1ab77c188824dac5ccf02fc1"
+  "bytes": 73356,
+  "sha256": "033c1165fe1f215e25b3ab08f2e7821ddc30da519fa84505aa555c7fca85ff2f"
 }

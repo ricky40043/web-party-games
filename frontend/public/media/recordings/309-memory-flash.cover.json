@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "309-memory-flash",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:20:51.157Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:01:30.611Z",
   "width": 960,
   "height": 540,
-  "bytes": 57535,
-  "sha256": "da795b7e3b2da93035cf738b67536b1cac04917083eaabdbf6631d264b439e75"
+  "bytes": 55477,
+  "sha256": "0010cb6ef9ffcaa6ba18765a3606d4369b1f25546d2e92759da6da92a342e519"
 }

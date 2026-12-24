@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "303-two-types-online",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:14:23.222Z",
+  "sourceRevision": "a8bc82e67f8a4153fc56b9d8a4c16da89db3c431",
+  "capturedAt": "2026-12-24T08:38:09.541Z",
   "width": 960,
   "height": 540,
-  "bytes": 77220,
-  "sha256": "4925613feb5f51c13a75ea7e3c645e5f2c1e27eafa6864aff4489325d7d8a13d"
+  "bytes": 66753,
+  "sha256": "355f0302402a257213c9485dd69b0869b19b8603da72f5ec246bd98cb882a72a"
 }

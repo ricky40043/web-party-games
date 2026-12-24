@@ -3,8 +3,8 @@
   "gameId": "308-party-bingo",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:19:45.816Z",
+  "sourceRevision": "a8bc82e67f8a4153fc56b9d8a4c16da89db3c431",
+  "capturedAt": "2026-12-24T08:46:05.779Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -20,21 +20,21 @@
   "capturedStages": [
     1
   ],
-  "inputCount": 26,
+  "inputCount": 24,
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.31613720703125,
-      "rawFrames": 740,
-      "uniqueFrames": 740,
-      "effectiveFps": 60.00257934590943,
-      "duplicateRatio": 0,
-      "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 369,
-      "dynamicSeconds": 12.31613720703125,
+      "captureSeconds": 11.3329921875,
+      "rawFrames": 644,
+      "uniqueFrames": 644,
+      "effectiveFps": 56.73700196398375,
+      "duplicateRatio": 0.011799410029498525,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 99.995849609375,
+      "outputFrames": 339,
+      "dynamicSeconds": 11.3329921875,
       "quietSeconds": 0,
-      "dynamicFreezeMs": 0,
+      "dynamicFreezeMs": 33.333333333333336,
       "take": 1,
       "stage": 1
     }
@@ -44,18 +44,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 629704,
-    "sha256": "2c72bd8c6972e79a3b796be2a527ac589e00b2c40a4d9ce93525d3f24c58bbed"
+    "seconds": 11.3,
+    "bytes": 377733,
+    "sha256": "e3e5eda6538c7158d306c7d166c10b33db634e89be435bb9cfd27fc54a5605c7"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.3,
-    "bytes": 769769,
-    "sha256": "aa8ad29306a68b61649b43ec0dc684b42a7159d3d31cdce37aa20d8b05cc9d88"
+    "seconds": 11.3,
+    "bytes": 541907,
+    "sha256": "6e924b0ca11c8f6d58d743e7008b5fa89100dd71528603becdddd06adab334db"
   },
   "notes": [],
   "failureReason": null

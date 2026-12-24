@@ -3,8 +3,8 @@
   "gameId": "317-word-chain-arena",
   "complete": true,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:29:27.214Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:12:15.645Z",
   "quality": "medium",
   "playerCount": 4,
   "cast": [
@@ -24,15 +24,15 @@
   "activePlayers": 4,
   "clips": [
     {
-      "captureSeconds": 12.28288623046875,
-      "rawFrames": 738,
-      "uniqueFrames": 738,
-      "effectiveFps": 60.00218402836041,
+      "captureSeconds": 12.3165439453125,
+      "rawFrames": 740,
+      "uniqueFrames": 740,
+      "effectiveFps": 60.00059783664011,
       "duplicateRatio": 0,
       "longestFreezeMs": 0,
-      "longestSourceGapMs": 16.668212890625,
-      "outputFrames": 368,
-      "dynamicSeconds": 12.28288623046875,
+      "longestSourceGapMs": 16.669189453125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3165439453125,
       "quietSeconds": 0,
       "dynamicFreezeMs": 0,
       "take": 1,
@@ -44,18 +44,18 @@
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266667,
-    "bytes": 436174,
-    "sha256": "6cae137cab2455fddbecacdd5f0f7812d4a9bf2a70e53aae37a493d31ebc6d5a"
+    "seconds": 12.3,
+    "bytes": 285446,
+    "sha256": "54b1c36ce9610c770ba933573ff07e67f15bc948f68590b79a24f15728cc57b4"
   },
   "webm": {
     "codec": "vp9",
     "width": 960,
     "height": 540,
     "outputFps": 30,
-    "seconds": 12.266,
-    "bytes": 604327,
-    "sha256": "647a3d886a5db507010f932d6392a29f07d30d2500b7c6b6cd0187959fc3a052"
+    "seconds": 12.3,
+    "bytes": 507859,
+    "sha256": "85c07b67f886067ed00c24c2125c3407e81df412b87846d263fcc0425c55acfc"
   },
   "notes": [],
   "failureReason": null

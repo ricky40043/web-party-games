@@ -92,7 +92,7 @@ function cellClass(idx: number, num: number) {
 </script>
 
 <template>
-  <div class="flex h-full w-full flex-col gap-2.5 overflow-hidden bg-gradient-to-b from-[#131732] via-[#1c1638] to-[#0b1024] p-3 text-white select-none">
+  <div class="bingo-phone flex h-full w-full flex-col gap-2 overflow-hidden bg-gradient-to-b from-[#131732] via-[#1c1638] to-[#0b1024] p-2.5 text-white select-none">
     <div v-if="!view" class="grid flex-1 place-items-center text-center">
       <div>
         <div class="text-4xl">🎱</div>
@@ -143,9 +143,9 @@ function cellClass(idx: number, num: number) {
       </div>
 
       <!-- N×N 賓果卡盤面 -->
-      <div class="grid min-h-0 flex-1 place-items-center">
+      <div class="bingo-card-slot grid min-h-0 flex-1 place-items-center overflow-hidden">
         <div
-          class="grid w-full max-w-[360px] gap-1.5"
+          class="bingo-card-grid grid gap-1"
           :style="{ gridTemplateColumns: `repeat(${view.boardSize}, minmax(0, 1fr))` }"
         >
           <button
@@ -158,15 +158,15 @@ function cellClass(idx: number, num: number) {
             :data-marked="markedSet.has(idx) ? 'true' : 'false'"
             :data-callable="calledSet.has(num) && !markedSet.has(idx) && view.phase === 'calling' ? 'true' : 'false'"
             :disabled="disabled || view.phase !== 'calling'"
-            class="relative grid aspect-square place-items-center rounded-xl border-2 font-black transition active:scale-95"
+            class="relative grid aspect-square min-h-0 min-w-0 place-items-center overflow-hidden rounded-xl border-2 font-black transition active:scale-95"
             :class="cellClass(idx, num)"
             style="touch-action: manipulation;"
             @click="onTapCell(idx, num)"
           >
-            <span :class="view.boardSize === 5 ? 'text-xl' : 'text-2xl'">{{ num }}</span>
-            <span v-if="lineCellSet.has(idx)" class="absolute top-0.5 right-1 text-[10px]">★</span>
-            <span v-else-if="markedSet.has(idx)" class="absolute top-0.5 right-1 text-[10px]">✓</span>
-            <span v-else-if="view.wishNumber === num && !calledSet.has(num)" class="absolute top-0.5 right-1 text-[10px]">📣</span>
+            <span :class="view.boardSize === 5 ? 'bingo-cell-num' : 'bingo-cell-num-4'">{{ num }}</span>
+            <span v-if="lineCellSet.has(idx)" class="absolute top-0.5 right-0.5 text-[9px] leading-none">★</span>
+            <span v-else-if="markedSet.has(idx)" class="absolute top-0.5 right-0.5 text-[9px] leading-none">✓</span>
+            <span v-else-if="view.wishNumber === num && !calledSet.has(num)" class="absolute top-0.5 right-0.5 text-[9px] leading-none">📣</span>
           </button>
         </div>
       </div>
@@ -174,7 +174,7 @@ function cellClass(idx: number, num: number) {
       <!-- 訊息回饋列 -->
       <div
         data-testid="bingo-feedback"
-        class="shrink-0 truncate rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-center text-xs font-bold"
+        class="shrink-0 truncate rounded-xl border border-white/10 bg-black/30 px-3 py-1.5 text-center text-xs font-bold"
         :class="
           view.feedback?.kind === 'bingo'
             ? 'text-amber-200 border-amber-300/60 bg-amber-500/20'
@@ -198,7 +198,7 @@ function cellClass(idx: number, num: number) {
         type="button"
         data-testid="bingo-shuffle"
         :disabled="disabled"
-        class="shrink-0 rounded-2xl border border-cyan-300/50 bg-gradient-to-r from-cyan-500 to-indigo-500 py-3 text-base font-black text-white shadow-lg active:scale-[0.98]"
+        class="shrink-0 rounded-2xl border border-cyan-300/50 bg-gradient-to-r from-cyan-500 to-indigo-500 py-2 text-sm font-black text-white shadow-lg active:scale-[0.98]"
         style="touch-action: manipulation;"
         @click="onShuffle"
       >
@@ -213,6 +213,32 @@ function cellClass(idx: number, num: number) {
 </template>
 
 <style scoped>
+.bingo-phone {
+  container-type: size;
+}
+.bingo-card-slot {
+  container-type: size;
+}
+.bingo-card-grid {
+  width: min(100cqw, 100cqh, 360px);
+  height: min(100cqw, 100cqh, 360px);
+  aspect-ratio: 1 / 1;
+  container-type: size;
+}
+.bingo-cell-num {
+  font-size: clamp(10px, 10.5cqw, 22px);
+  line-height: 1;
+}
+.bingo-cell-num-4 {
+  font-size: clamp(11px, 12.5cqw, 24px);
+  line-height: 1;
+}
+@container (max-height: 460px) {
+  .bingo-phone {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+}
 @keyframes bingo-shake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-4px); }

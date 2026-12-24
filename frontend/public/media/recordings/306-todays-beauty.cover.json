@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "306-todays-beauty",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:17:38.394Z",
+  "sourceRevision": "a8bc82e67f8a4153fc56b9d8a4c16da89db3c431",
+  "capturedAt": "2026-12-24T08:42:18.944Z",
   "width": 960,
   "height": 540,
-  "bytes": 45040,
-  "sha256": "a91820c69ddfe2c74b691aef5fda1296080368310e161cccb3533a40ff4c92bf"
+  "bytes": 49859,
+  "sha256": "76d5cab8c37fb6eb090fc8ffac36984f8db42cf985647306420c48e51c9260ef"
 }
