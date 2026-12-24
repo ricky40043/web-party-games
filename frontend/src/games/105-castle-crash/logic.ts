@@ -249,6 +249,7 @@ export class CastleCrashLogic {
   fireballs: Fireball[] = []
   bombs: BombItem[] = []
   private fireballTimer = 1.1
+  get volleyIn() { return this.fireballTimer }
   private bombTimer = 1.4
 
   constructor(
