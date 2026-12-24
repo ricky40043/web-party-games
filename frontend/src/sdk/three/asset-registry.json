@@ -1,5 +1,65 @@
 [
   {
+    "id": "boss.sun.queen.01",
+    "category": "boss",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/honey-palace",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/honey-palace/sun-queen.glb",
+        "bytes": 683756,
+        "sha256": "06bbdc88b8714cb008b6e5bff3fb4480903352bbb1c4c6c2050743e7a7248cf7"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/honey-palace/sun-queen.glb",
+        "bytes": 683756,
+        "sha256": "06bbdc88b8714cb008b6e5bff3fb4480903352bbb1c4c6c2050743e7a7248cf7"
+      }
+    }
+  },
+  {
+    "id": "scenery.honey.palace.01",
+    "category": "scenery",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/honey-palace",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/honey-palace/honey-palace.glb",
+        "bytes": 3559504,
+        "sha256": "7931a8b4b039b2c9abf994a758899e488733cbca44eb45aa54772669114c911b"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/honey-palace/honey-palace.glb",
+        "bytes": 3559504,
+        "sha256": "7931a8b4b039b2c9abf994a758899e488733cbca44eb45aa54772669114c911b"
+      }
+    }
+  },
+  {
+    "id": "boss.wyrm.regalia.01",
+    "category": "boss",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/boss",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/boss/wyrm-regalia.glb",
+        "bytes": 206668,
+        "sha256": "fbd324c0381cfda2c7d680654081520a4509fc9477ff151e24d7e43f4371b3b4"
+      }
+    }
+  },
+  {
     "id": "boss.skeleton.mage.01",
     "category": "boss",
     "author": "Kay Lousberg",
@@ -347,6 +407,27 @@
         "url": "/game-assets/boss/golem.glb",
         "bytes": 1558332,
         "sha256": "69b083131392b36f160eae20f7623b4599549c800c7ff72a2e287eea5d0b655e"
+      }
+    }
+  },
+  {
+    "id": "vehicle.trike.01",
+    "category": "vehicle",
+    "author": "LinNacume",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/tricycle-d1a5d1c696a2452b89d932b606a7d03f",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/vehicles/kids_trike.glb",
+        "bytes": 296044,
+        "sha256": "507f854588c4c8a1985c5d43308d0b69c39a8debc0150f98f0b4b4ca0026bddb"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/vehicles/kids_trike.glb",
+        "bytes": 296044,
+        "sha256": "507f854588c4c8a1985c5d43308d0b69c39a8debc0150f98f0b4b4ca0026bddb"
       }
     }
   },
