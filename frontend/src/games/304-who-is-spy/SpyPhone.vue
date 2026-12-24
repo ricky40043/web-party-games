@@ -50,6 +50,7 @@ const roleBadge = computed(() => {
       <!-- 防偷窺底牌卡 -->
       <button
         type="button"
+        data-testid="spy-peek"
         class="flex min-h-[120px] flex-col items-center justify-center rounded-3xl border-2 px-4 py-5 text-center transition"
         :class="peek ? 'border-amber-300 bg-amber-400/15' : 'border-white/25 bg-white/10'"
         @click="peek = !peek"
@@ -73,6 +74,7 @@ const roleBadge = computed(() => {
         <p class="text-center text-sm font-bold text-white/80">先偷看你的詞彙，記好後按下就緒！</p>
         <button
           type="button"
+          data-testid="spy-ready"
           class="rounded-2xl bg-emerald-500 py-4 text-xl font-black text-slate-950 disabled:opacity-50"
           :disabled="disabled || view.ready"
           @click="markReady"
@@ -92,6 +94,7 @@ const roleBadge = computed(() => {
           </div>
           <button
             type="button"
+            data-testid="spy-done-speaking"
             class="rounded-2xl bg-amber-400 py-5 text-2xl font-black text-slate-950 active:scale-[0.98]"
             :disabled="disabled"
             @click="doneSpeaking"
@@ -118,6 +121,7 @@ const roleBadge = computed(() => {
               v-for="c in view.candidates"
               :key="c.id"
               type="button"
+              data-testid="spy-vote-btn"
               class="flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-4 text-base font-black transition active:scale-[0.98]"
               :class="view.votedForId === c.id ? 'border-rose-300 bg-rose-500/80' : 'border-white/20 bg-white/10'"
               :disabled="disabled || Boolean(view.votedForId)"

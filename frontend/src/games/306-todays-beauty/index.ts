@@ -1,4 +1,5 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
+import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { BeautyEngine, GROUP_COOP_BONUS, RANK_POINTS } from './logic'
 import { clearPracticePhotos } from './practice-photos'
 
@@ -21,6 +22,7 @@ function create(ctx: GameContext): MiniGame {
   )
 
   let root: HTMLElement | null = null
+  let backdrop: ReturnType<typeof mountPartyBackdrop> | null = null
   let lastSec = -1
   let finished = false
   let zoomUrl: string | null = null
@@ -134,7 +136,7 @@ function create(ctx: GameContext): MiniGame {
       : ''
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:24px 36px;background:radial-gradient(circle at 20% 10%,#831843 0%,#1e1b4b 50%,#0f172a 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;">
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:24px 36px;background:linear-gradient(135deg,rgba(48,12,36,0.40) 0%,rgba(15,23,42,0.34) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:76px;">
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <span style="background:#ec4899;color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;">📸 今日我最美</span>
@@ -192,6 +194,11 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      backdrop = mountPartyBackdrop(ctx, {
+        bgA: [0.26, 0.05, 0.18],
+        bgB: [0.12, 0.08, 0.26],
+        accent: [0.93, 0.30, 0.62],
+      })
       root = document.createElement('div')
       root.style.cssText = 'position:absolute;inset:0;z-index:10;'
       ctx.stage.appendChild(root)
@@ -275,6 +282,8 @@ function create(ctx: GameContext): MiniGame {
       if (ctx.practice) clearPracticePhotos()
       root?.remove()
       root = null
+      backdrop?.destroy()
+      backdrop = null
     },
   }
 }

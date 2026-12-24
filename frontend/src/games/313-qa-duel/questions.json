@@ -1,0 +1,8595 @@
+[
+  {
+    "id": 1,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是法國的首都？",
+    "options": [
+      "柏林",
+      "巴黎",
+      "羅馬",
+      "馬德里"
+    ],
+    "correct": "巴黎"
+  },
+  {
+    "id": 2,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是德國的首都？",
+    "options": [
+      "羅馬",
+      "馬德里",
+      "柏林",
+      "里斯本"
+    ],
+    "correct": "柏林"
+  },
+  {
+    "id": 3,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是義大利的首都？",
+    "options": [
+      "馬德里",
+      "里斯本",
+      "倫敦",
+      "羅馬"
+    ],
+    "correct": "羅馬"
+  },
+  {
+    "id": 4,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是西班牙的首都？",
+    "options": [
+      "馬德里",
+      "里斯本",
+      "倫敦",
+      "都柏林"
+    ],
+    "correct": "馬德里"
+  },
+  {
+    "id": 5,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是葡萄牙的首都？",
+    "options": [
+      "倫敦",
+      "里斯本",
+      "都柏林",
+      "阿姆斯特丹"
+    ],
+    "correct": "里斯本"
+  },
+  {
+    "id": 6,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是英國的首都？",
+    "options": [
+      "都柏林",
+      "阿姆斯特丹",
+      "倫敦",
+      "布魯塞爾"
+    ],
+    "correct": "倫敦"
+  },
+  {
+    "id": 7,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是愛爾蘭的首都？",
+    "options": [
+      "阿姆斯特丹",
+      "布魯塞爾",
+      "伯恩",
+      "都柏林"
+    ],
+    "correct": "都柏林"
+  },
+  {
+    "id": 8,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是荷蘭的首都？",
+    "options": [
+      "阿姆斯特丹",
+      "布魯塞爾",
+      "伯恩",
+      "維也納"
+    ],
+    "correct": "阿姆斯特丹"
+  },
+  {
+    "id": 9,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是比利時的首都？",
+    "options": [
+      "伯恩",
+      "布魯塞爾",
+      "維也納",
+      "斯德哥爾摩"
+    ],
+    "correct": "布魯塞爾"
+  },
+  {
+    "id": 10,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是瑞士的首都？",
+    "options": [
+      "維也納",
+      "斯德哥爾摩",
+      "伯恩",
+      "奧斯陸"
+    ],
+    "correct": "伯恩"
+  },
+  {
+    "id": 11,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是奧地利的首都？",
+    "options": [
+      "斯德哥爾摩",
+      "奧斯陸",
+      "赫爾辛基",
+      "維也納"
+    ],
+    "correct": "維也納"
+  },
+  {
+    "id": 12,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是瑞典的首都？",
+    "options": [
+      "斯德哥爾摩",
+      "奧斯陸",
+      "赫爾辛基",
+      "哥本哈根"
+    ],
+    "correct": "斯德哥爾摩"
+  },
+  {
+    "id": 13,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是挪威的首都？",
+    "options": [
+      "赫爾辛基",
+      "奧斯陸",
+      "哥本哈根",
+      "雷克雅未克"
+    ],
+    "correct": "奧斯陸"
+  },
+  {
+    "id": 14,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是芬蘭的首都？",
+    "options": [
+      "哥本哈根",
+      "雷克雅未克",
+      "赫爾辛基",
+      "華沙"
+    ],
+    "correct": "赫爾辛基"
+  },
+  {
+    "id": 15,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是丹麥的首都？",
+    "options": [
+      "雷克雅未克",
+      "華沙",
+      "布拉格",
+      "哥本哈根"
+    ],
+    "correct": "哥本哈根"
+  },
+  {
+    "id": 16,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是冰島的首都？",
+    "options": [
+      "雷克雅未克",
+      "華沙",
+      "布拉格",
+      "布拉提斯拉瓦"
+    ],
+    "correct": "雷克雅未克"
+  },
+  {
+    "id": 17,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是波蘭的首都？",
+    "options": [
+      "布拉格",
+      "華沙",
+      "布拉提斯拉瓦",
+      "布達佩斯"
+    ],
+    "correct": "華沙"
+  },
+  {
+    "id": 18,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是捷克的首都？",
+    "options": [
+      "布拉提斯拉瓦",
+      "布達佩斯",
+      "布拉格",
+      "雅典"
+    ],
+    "correct": "布拉格"
+  },
+  {
+    "id": 19,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是斯洛伐克的首都？",
+    "options": [
+      "布達佩斯",
+      "雅典",
+      "安卡拉",
+      "布拉提斯拉瓦"
+    ],
+    "correct": "布拉提斯拉瓦"
+  },
+  {
+    "id": 20,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是匈牙利的首都？",
+    "options": [
+      "布達佩斯",
+      "雅典",
+      "安卡拉",
+      "莫斯科"
+    ],
+    "correct": "布達佩斯"
+  },
+  {
+    "id": 21,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是希臘的首都？",
+    "options": [
+      "安卡拉",
+      "雅典",
+      "莫斯科",
+      "基輔"
+    ],
+    "correct": "雅典"
+  },
+  {
+    "id": 22,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是土耳其的首都？",
+    "options": [
+      "莫斯科",
+      "基輔",
+      "安卡拉",
+      "布加勒斯特"
+    ],
+    "correct": "安卡拉"
+  },
+  {
+    "id": 23,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是俄羅斯的首都？",
+    "options": [
+      "基輔",
+      "布加勒斯特",
+      "索菲亞",
+      "莫斯科"
+    ],
+    "correct": "莫斯科"
+  },
+  {
+    "id": 24,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是烏克蘭的首都？",
+    "options": [
+      "基輔",
+      "布加勒斯特",
+      "索菲亞",
+      "貝爾格勒"
+    ],
+    "correct": "基輔"
+  },
+  {
+    "id": 25,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是羅馬尼亞的首都？",
+    "options": [
+      "索菲亞",
+      "布加勒斯特",
+      "貝爾格勒",
+      "薩格勒布"
+    ],
+    "correct": "布加勒斯特"
+  },
+  {
+    "id": 26,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是保加利亞的首都？",
+    "options": [
+      "貝爾格勒",
+      "薩格勒布",
+      "索菲亞",
+      "盧布爾雅那"
+    ],
+    "correct": "索菲亞"
+  },
+  {
+    "id": 27,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是塞爾維亞的首都？",
+    "options": [
+      "薩格勒布",
+      "盧布爾雅那",
+      "薩拉熱窩",
+      "貝爾格勒"
+    ],
+    "correct": "貝爾格勒"
+  },
+  {
+    "id": 28,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是克羅埃西亞的首都？",
+    "options": [
+      "薩格勒布",
+      "盧布爾雅那",
+      "薩拉熱窩",
+      "史高比耶"
+    ],
+    "correct": "薩格勒布"
+  },
+  {
+    "id": 29,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是斯洛維尼亞的首都？",
+    "options": [
+      "薩拉熱窩",
+      "盧布爾雅那",
+      "史高比耶",
+      "地拉那"
+    ],
+    "correct": "盧布爾雅那"
+  },
+  {
+    "id": 30,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是波士尼亞與赫塞哥維納的首都？",
+    "options": [
+      "史高比耶",
+      "地拉那",
+      "薩拉熱窩",
+      "塔林"
+    ],
+    "correct": "薩拉熱窩"
+  },
+  {
+    "id": 31,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是北馬其頓的首都？",
+    "options": [
+      "地拉那",
+      "塔林",
+      "里加",
+      "史高比耶"
+    ],
+    "correct": "史高比耶"
+  },
+  {
+    "id": 32,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是阿爾巴尼亞的首都？",
+    "options": [
+      "地拉那",
+      "塔林",
+      "里加",
+      "維爾紐斯"
+    ],
+    "correct": "地拉那"
+  },
+  {
+    "id": 33,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是愛沙尼亞的首都？",
+    "options": [
+      "里加",
+      "塔林",
+      "維爾紐斯",
+      "明斯克"
+    ],
+    "correct": "塔林"
+  },
+  {
+    "id": 34,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是拉脫維亞的首都？",
+    "options": [
+      "維爾紐斯",
+      "明斯克",
+      "里加",
+      "基希納烏"
+    ],
+    "correct": "里加"
+  },
+  {
+    "id": 35,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是立陶宛的首都？",
+    "options": [
+      "明斯克",
+      "基希納烏",
+      "葉里溫",
+      "維爾紐斯"
+    ],
+    "correct": "維爾紐斯"
+  },
+  {
+    "id": 36,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是白俄羅斯的首都？",
+    "options": [
+      "明斯克",
+      "基希納烏",
+      "葉里溫",
+      "第比利斯"
+    ],
+    "correct": "明斯克"
+  },
+  {
+    "id": 37,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是摩爾多瓦的首都？",
+    "options": [
+      "葉里溫",
+      "基希納烏",
+      "第比利斯",
+      "巴庫"
+    ],
+    "correct": "基希納烏"
+  },
+  {
+    "id": 38,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是亞美尼亞的首都？",
+    "options": [
+      "第比利斯",
+      "巴庫",
+      "葉里溫",
+      "德黑蘭"
+    ],
+    "correct": "葉里溫"
+  },
+  {
+    "id": 39,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是喬治亞的首都？",
+    "options": [
+      "巴庫",
+      "德黑蘭",
+      "巴格達",
+      "第比利斯"
+    ],
+    "correct": "第比利斯"
+  },
+  {
+    "id": 40,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "哪一個城市是阿塞拜然的首都？",
+    "options": [
+      "巴庫",
+      "德黑蘭",
+      "巴格達",
+      "大馬士革"
+    ],
+    "correct": "巴庫"
+  },
+  {
+    "id": 41,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是伊朗的首都？",
+    "options": [
+      "巴格達",
+      "德黑蘭",
+      "大馬士革",
+      "貝魯特"
+    ],
+    "correct": "德黑蘭"
+  },
+  {
+    "id": 42,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是伊拉克的首都？",
+    "options": [
+      "大馬士革",
+      "貝魯特",
+      "巴格達",
+      "安曼"
+    ],
+    "correct": "巴格達"
+  },
+  {
+    "id": 43,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是敘利亞的首都？",
+    "options": [
+      "貝魯特",
+      "安曼",
+      "耶路撒冷",
+      "大馬士革"
+    ],
+    "correct": "大馬士革"
+  },
+  {
+    "id": 44,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是黎巴嫩的首都？",
+    "options": [
+      "貝魯特",
+      "安曼",
+      "耶路撒冷",
+      "利雅德"
+    ],
+    "correct": "貝魯特"
+  },
+  {
+    "id": 45,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是約旦的首都？",
+    "options": [
+      "耶路撒冷",
+      "安曼",
+      "利雅德",
+      "阿布達比"
+    ],
+    "correct": "安曼"
+  },
+  {
+    "id": 46,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是以色列的首都？",
+    "options": [
+      "利雅德",
+      "阿布達比",
+      "耶路撒冷",
+      "杜哈"
+    ],
+    "correct": "耶路撒冷"
+  },
+  {
+    "id": 47,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是沙烏地阿拉伯的首都？",
+    "options": [
+      "阿布達比",
+      "杜哈",
+      "科威特城",
+      "利雅德"
+    ],
+    "correct": "利雅德"
+  },
+  {
+    "id": 48,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是阿拉伯聯合大公國的首都？",
+    "options": [
+      "阿布達比",
+      "杜哈",
+      "科威特城",
+      "麥納瑪"
+    ],
+    "correct": "阿布達比"
+  },
+  {
+    "id": 49,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是卡達的首都？",
+    "options": [
+      "科威特城",
+      "杜哈",
+      "麥納瑪",
+      "馬斯喀特"
+    ],
+    "correct": "杜哈"
+  },
+  {
+    "id": 50,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是科威特的首都？",
+    "options": [
+      "麥納瑪",
+      "馬斯喀特",
+      "科威特城",
+      "薩那"
+    ],
+    "correct": "科威特城"
+  },
+  {
+    "id": 51,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是巴林的首都？",
+    "options": [
+      "馬斯喀特",
+      "薩那",
+      "新德里",
+      "麥納瑪"
+    ],
+    "correct": "麥納瑪"
+  },
+  {
+    "id": 52,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是阿曼的首都？",
+    "options": [
+      "馬斯喀特",
+      "薩那",
+      "新德里",
+      "伊斯蘭馬巴德"
+    ],
+    "correct": "馬斯喀特"
+  },
+  {
+    "id": 53,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是葉門的首都？",
+    "options": [
+      "新德里",
+      "薩那",
+      "伊斯蘭馬巴德",
+      "達卡"
+    ],
+    "correct": "薩那"
+  },
+  {
+    "id": 54,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是印度的首都？",
+    "options": [
+      "伊斯蘭馬巴德",
+      "達卡",
+      "新德里",
+      "可倫坡"
+    ],
+    "correct": "新德里"
+  },
+  {
+    "id": 55,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是巴基斯坦的首都？",
+    "options": [
+      "達卡",
+      "可倫坡",
+      "加德滿都",
+      "伊斯蘭馬巴德"
+    ],
+    "correct": "伊斯蘭馬巴德"
+  },
+  {
+    "id": 56,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是孟加拉的首都？",
+    "options": [
+      "達卡",
+      "可倫坡",
+      "加德滿都",
+      "廷布"
+    ],
+    "correct": "達卡"
+  },
+  {
+    "id": 57,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是斯里蘭卡的首都？",
+    "options": [
+      "加德滿都",
+      "可倫坡",
+      "廷布",
+      "北京"
+    ],
+    "correct": "可倫坡"
+  },
+  {
+    "id": 58,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是尼泊爾的首都？",
+    "options": [
+      "廷布",
+      "北京",
+      "加德滿都",
+      "東京"
+    ],
+    "correct": "加德滿都"
+  },
+  {
+    "id": 59,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是不丹的首都？",
+    "options": [
+      "北京",
+      "東京",
+      "首爾",
+      "廷布"
+    ],
+    "correct": "廷布"
+  },
+  {
+    "id": 60,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是中國的首都？",
+    "options": [
+      "北京",
+      "東京",
+      "首爾",
+      "烏蘭巴托"
+    ],
+    "correct": "北京"
+  },
+  {
+    "id": 61,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是日本的首都？",
+    "options": [
+      "首爾",
+      "東京",
+      "烏蘭巴托",
+      "河內"
+    ],
+    "correct": "東京"
+  },
+  {
+    "id": 62,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是韓國的首都？",
+    "options": [
+      "烏蘭巴托",
+      "河內",
+      "首爾",
+      "曼谷"
+    ],
+    "correct": "首爾"
+  },
+  {
+    "id": 63,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是蒙古的首都？",
+    "options": [
+      "河內",
+      "曼谷",
+      "金邊",
+      "烏蘭巴托"
+    ],
+    "correct": "烏蘭巴托"
+  },
+  {
+    "id": 64,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是越南的首都？",
+    "options": [
+      "河內",
+      "曼谷",
+      "金邊",
+      "永珍"
+    ],
+    "correct": "河內"
+  },
+  {
+    "id": 65,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是泰國的首都？",
+    "options": [
+      "金邊",
+      "曼谷",
+      "永珍",
+      "內比都"
+    ],
+    "correct": "曼谷"
+  },
+  {
+    "id": 66,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是柬埔寨的首都？",
+    "options": [
+      "永珍",
+      "內比都",
+      "金邊",
+      "吉隆坡"
+    ],
+    "correct": "金邊"
+  },
+  {
+    "id": 67,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是寮國的首都？",
+    "options": [
+      "內比都",
+      "吉隆坡",
+      "新加坡",
+      "永珍"
+    ],
+    "correct": "永珍"
+  },
+  {
+    "id": 68,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是緬甸的首都？",
+    "options": [
+      "內比都",
+      "吉隆坡",
+      "新加坡",
+      "雅加達"
+    ],
+    "correct": "內比都"
+  },
+  {
+    "id": 69,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是馬來西亞的首都？",
+    "options": [
+      "新加坡",
+      "吉隆坡",
+      "雅加達",
+      "馬尼拉"
+    ],
+    "correct": "吉隆坡"
+  },
+  {
+    "id": 70,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是新加坡的首都？",
+    "options": [
+      "雅加達",
+      "馬尼拉",
+      "新加坡",
+      "斯里巴加灣市"
+    ],
+    "correct": "新加坡"
+  },
+  {
+    "id": 71,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是印尼的首都？",
+    "options": [
+      "馬尼拉",
+      "斯里巴加灣市",
+      "帝力",
+      "雅加達"
+    ],
+    "correct": "雅加達"
+  },
+  {
+    "id": 72,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是菲律賓的首都？",
+    "options": [
+      "馬尼拉",
+      "斯里巴加灣市",
+      "帝力",
+      "坎培拉"
+    ],
+    "correct": "馬尼拉"
+  },
+  {
+    "id": 73,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是汶萊的首都？",
+    "options": [
+      "帝力",
+      "斯里巴加灣市",
+      "坎培拉",
+      "威靈頓"
+    ],
+    "correct": "斯里巴加灣市"
+  },
+  {
+    "id": 74,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是東帝汶的首都？",
+    "options": [
+      "坎培拉",
+      "威靈頓",
+      "帝力",
+      "莫士比港"
+    ],
+    "correct": "帝力"
+  },
+  {
+    "id": 75,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個城市是澳洲的首都？",
+    "options": [
+      "威靈頓",
+      "莫士比港",
+      "蘇瓦",
+      "坎培拉"
+    ],
+    "correct": "坎培拉"
+  },
+  {
+    "id": 76,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是紐西蘭的首都？",
+    "options": [
+      "威靈頓",
+      "莫士比港",
+      "蘇瓦",
+      "維拉港"
+    ],
+    "correct": "威靈頓"
+  },
+  {
+    "id": 77,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是巴布亞紐幾內亞的首都？",
+    "options": [
+      "蘇瓦",
+      "莫士比港",
+      "維拉港",
+      "阿皮亞"
+    ],
+    "correct": "莫士比港"
+  },
+  {
+    "id": 78,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是斐濟的首都？",
+    "options": [
+      "維拉港",
+      "阿皮亞",
+      "蘇瓦",
+      "努瓜婁法"
+    ],
+    "correct": "蘇瓦"
+  },
+  {
+    "id": 79,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是萬那杜的首都？",
+    "options": [
+      "阿皮亞",
+      "努瓜婁法",
+      "霍尼亞拉",
+      "維拉港"
+    ],
+    "correct": "維拉港"
+  },
+  {
+    "id": 80,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是薩摩亞的首都？",
+    "options": [
+      "阿皮亞",
+      "努瓜婁法",
+      "霍尼亞拉",
+      "渥太華"
+    ],
+    "correct": "阿皮亞"
+  },
+  {
+    "id": 81,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是東加的首都？",
+    "options": [
+      "霍尼亞拉",
+      "努瓜婁法",
+      "渥太華",
+      "華盛頓特區"
+    ],
+    "correct": "努瓜婁法"
+  },
+  {
+    "id": 82,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是所羅門群島的首都？",
+    "options": [
+      "渥太華",
+      "華盛頓特區",
+      "霍尼亞拉",
+      "墨西哥城"
+    ],
+    "correct": "霍尼亞拉"
+  },
+  {
+    "id": 83,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是加拿大的首都？",
+    "options": [
+      "華盛頓特區",
+      "墨西哥城",
+      "哈瓦那",
+      "渥太華"
+    ],
+    "correct": "渥太華"
+  },
+  {
+    "id": 84,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是美國的首都？",
+    "options": [
+      "華盛頓特區",
+      "墨西哥城",
+      "哈瓦那",
+      "金斯敦"
+    ],
+    "correct": "華盛頓特區"
+  },
+  {
+    "id": 85,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是墨西哥的首都？",
+    "options": [
+      "哈瓦那",
+      "墨西哥城",
+      "金斯敦",
+      "巴拿馬城"
+    ],
+    "correct": "墨西哥城"
+  },
+  {
+    "id": 86,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是古巴的首都？",
+    "options": [
+      "金斯敦",
+      "巴拿馬城",
+      "哈瓦那",
+      "聖荷西"
+    ],
+    "correct": "哈瓦那"
+  },
+  {
+    "id": 87,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是牙買加的首都？",
+    "options": [
+      "巴拿馬城",
+      "聖荷西",
+      "馬那瓜",
+      "金斯敦"
+    ],
+    "correct": "金斯敦"
+  },
+  {
+    "id": 88,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是巴拿馬的首都？",
+    "options": [
+      "巴拿馬城",
+      "聖荷西",
+      "馬那瓜",
+      "德古西加巴"
+    ],
+    "correct": "巴拿馬城"
+  },
+  {
+    "id": 89,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是哥斯大黎加的首都？",
+    "options": [
+      "馬那瓜",
+      "聖荷西",
+      "德古西加巴",
+      "聖薩爾瓦多"
+    ],
+    "correct": "聖荷西"
+  },
+  {
+    "id": 90,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是尼加拉瓜的首都？",
+    "options": [
+      "德古西加巴",
+      "聖薩爾瓦多",
+      "馬那瓜",
+      "瓜地馬拉市"
+    ],
+    "correct": "馬那瓜"
+  },
+  {
+    "id": 91,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是宏都拉斯的首都？",
+    "options": [
+      "聖薩爾瓦多",
+      "瓜地馬拉市",
+      "貝爾墨邦",
+      "德古西加巴"
+    ],
+    "correct": "德古西加巴"
+  },
+  {
+    "id": 92,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是薩爾瓦多的首都？",
+    "options": [
+      "聖薩爾瓦多",
+      "瓜地馬拉市",
+      "貝爾墨邦",
+      "拿索"
+    ],
+    "correct": "聖薩爾瓦多"
+  },
+  {
+    "id": 93,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是瓜地馬拉的首都？",
+    "options": [
+      "貝爾墨邦",
+      "瓜地馬拉市",
+      "拿索",
+      "聖多明哥"
+    ],
+    "correct": "瓜地馬拉市"
+  },
+  {
+    "id": 94,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是伯利茲的首都？",
+    "options": [
+      "拿索",
+      "聖多明哥",
+      "貝爾墨邦",
+      "太子港"
+    ],
+    "correct": "貝爾墨邦"
+  },
+  {
+    "id": 95,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是巴哈馬的首都？",
+    "options": [
+      "聖多明哥",
+      "太子港",
+      "西班牙港",
+      "拿索"
+    ],
+    "correct": "拿索"
+  },
+  {
+    "id": 96,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是多明尼加的首都？",
+    "options": [
+      "聖多明哥",
+      "太子港",
+      "西班牙港",
+      "布里奇頓"
+    ],
+    "correct": "聖多明哥"
+  },
+  {
+    "id": 97,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是海地的首都？",
+    "options": [
+      "西班牙港",
+      "太子港",
+      "布里奇頓",
+      "聖喬治"
+    ],
+    "correct": "太子港"
+  },
+  {
+    "id": 98,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是特立尼達和托巴哥的首都？",
+    "options": [
+      "布里奇頓",
+      "聖喬治",
+      "西班牙港",
+      "卡斯翠"
+    ],
+    "correct": "西班牙港"
+  },
+  {
+    "id": 99,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是巴貝多的首都？",
+    "options": [
+      "聖喬治",
+      "卡斯翠",
+      "金斯敦",
+      "布里奇頓"
+    ],
+    "correct": "布里奇頓"
+  },
+  {
+    "id": 100,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪一個城市是格瑞那達的首都？",
+    "options": [
+      "聖喬治",
+      "卡斯翠",
+      "金斯敦",
+      "聖約翰"
+    ],
+    "correct": "聖喬治"
+  },
+  {
+    "id": 101,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "雅典是下列哪一個國家的首都？",
+    "options": [
+      "土耳其",
+      "希臘",
+      "俄羅斯",
+      "烏克蘭"
+    ],
+    "correct": "希臘"
+  },
+  {
+    "id": 102,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "安卡拉是下列哪一個國家的首都？",
+    "options": [
+      "俄羅斯",
+      "烏克蘭",
+      "土耳其",
+      "羅馬尼亞"
+    ],
+    "correct": "土耳其"
+  },
+  {
+    "id": 103,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "莫斯科是下列哪一個國家的首都？",
+    "options": [
+      "烏克蘭",
+      "羅馬尼亞",
+      "保加利亞",
+      "俄羅斯"
+    ],
+    "correct": "俄羅斯"
+  },
+  {
+    "id": 104,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "基輔是下列哪一個國家的首都？",
+    "options": [
+      "烏克蘭",
+      "羅馬尼亞",
+      "保加利亞",
+      "塞爾維亞"
+    ],
+    "correct": "烏克蘭"
+  },
+  {
+    "id": 105,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "布加勒斯特是下列哪一個國家的首都？",
+    "options": [
+      "保加利亞",
+      "羅馬尼亞",
+      "塞爾維亞",
+      "克羅埃西亞"
+    ],
+    "correct": "羅馬尼亞"
+  },
+  {
+    "id": 106,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "索菲亞是下列哪一個國家的首都？",
+    "options": [
+      "塞爾維亞",
+      "克羅埃西亞",
+      "保加利亞",
+      "斯洛維尼亞"
+    ],
+    "correct": "保加利亞"
+  },
+  {
+    "id": 107,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "貝爾格勒是下列哪一個國家的首都？",
+    "options": [
+      "克羅埃西亞",
+      "斯洛維尼亞",
+      "波士尼亞與赫塞哥維納",
+      "塞爾維亞"
+    ],
+    "correct": "塞爾維亞"
+  },
+  {
+    "id": 108,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "薩格勒布是下列哪一個國家的首都？",
+    "options": [
+      "克羅埃西亞",
+      "斯洛維尼亞",
+      "波士尼亞與赫塞哥維納",
+      "北馬其頓"
+    ],
+    "correct": "克羅埃西亞"
+  },
+  {
+    "id": 109,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "盧布爾雅那是下列哪一個國家的首都？",
+    "options": [
+      "波士尼亞與赫塞哥維納",
+      "斯洛維尼亞",
+      "北馬其頓",
+      "阿爾巴尼亞"
+    ],
+    "correct": "斯洛維尼亞"
+  },
+  {
+    "id": 110,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "薩拉熱窩是下列哪一個國家的首都？",
+    "options": [
+      "北馬其頓",
+      "阿爾巴尼亞",
+      "波士尼亞與赫塞哥維納",
+      "愛沙尼亞"
+    ],
+    "correct": "波士尼亞與赫塞哥維納"
+  },
+  {
+    "id": 111,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "史高比耶是下列哪一個國家的首都？",
+    "options": [
+      "阿爾巴尼亞",
+      "愛沙尼亞",
+      "拉脫維亞",
+      "北馬其頓"
+    ],
+    "correct": "北馬其頓"
+  },
+  {
+    "id": 112,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "地拉那是下列哪一個國家的首都？",
+    "options": [
+      "阿爾巴尼亞",
+      "愛沙尼亞",
+      "拉脫維亞",
+      "立陶宛"
+    ],
+    "correct": "阿爾巴尼亞"
+  },
+  {
+    "id": 113,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "塔林是下列哪一個國家的首都？",
+    "options": [
+      "拉脫維亞",
+      "愛沙尼亞",
+      "立陶宛",
+      "白俄羅斯"
+    ],
+    "correct": "愛沙尼亞"
+  },
+  {
+    "id": 114,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "里加是下列哪一個國家的首都？",
+    "options": [
+      "立陶宛",
+      "白俄羅斯",
+      "拉脫維亞",
+      "摩爾多瓦"
+    ],
+    "correct": "拉脫維亞"
+  },
+  {
+    "id": 115,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "維爾紐斯是下列哪一個國家的首都？",
+    "options": [
+      "白俄羅斯",
+      "摩爾多瓦",
+      "亞美尼亞",
+      "立陶宛"
+    ],
+    "correct": "立陶宛"
+  },
+  {
+    "id": 116,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "明斯克是下列哪一個國家的首都？",
+    "options": [
+      "白俄羅斯",
+      "摩爾多瓦",
+      "亞美尼亞",
+      "喬治亞"
+    ],
+    "correct": "白俄羅斯"
+  },
+  {
+    "id": 117,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "基希納烏是下列哪一個國家的首都？",
+    "options": [
+      "亞美尼亞",
+      "摩爾多瓦",
+      "喬治亞",
+      "阿塞拜然"
+    ],
+    "correct": "摩爾多瓦"
+  },
+  {
+    "id": 118,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "葉里溫是下列哪一個國家的首都？",
+    "options": [
+      "喬治亞",
+      "阿塞拜然",
+      "亞美尼亞",
+      "伊朗"
+    ],
+    "correct": "亞美尼亞"
+  },
+  {
+    "id": 119,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "第比利斯是下列哪一個國家的首都？",
+    "options": [
+      "阿塞拜然",
+      "伊朗",
+      "伊拉克",
+      "喬治亞"
+    ],
+    "correct": "喬治亞"
+  },
+  {
+    "id": 120,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "巴庫是下列哪一個國家的首都？",
+    "options": [
+      "阿塞拜然",
+      "伊朗",
+      "伊拉克",
+      "敘利亞"
+    ],
+    "correct": "阿塞拜然"
+  },
+  {
+    "id": 121,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "德黑蘭是下列哪一個國家的首都？",
+    "options": [
+      "伊拉克",
+      "伊朗",
+      "敘利亞",
+      "黎巴嫩"
+    ],
+    "correct": "伊朗"
+  },
+  {
+    "id": 122,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "巴格達是下列哪一個國家的首都？",
+    "options": [
+      "敘利亞",
+      "黎巴嫩",
+      "伊拉克",
+      "約旦"
+    ],
+    "correct": "伊拉克"
+  },
+  {
+    "id": 123,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "大馬士革是下列哪一個國家的首都？",
+    "options": [
+      "黎巴嫩",
+      "約旦",
+      "以色列",
+      "敘利亞"
+    ],
+    "correct": "敘利亞"
+  },
+  {
+    "id": 124,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "貝魯特是下列哪一個國家的首都？",
+    "options": [
+      "黎巴嫩",
+      "約旦",
+      "以色列",
+      "沙烏地阿拉伯"
+    ],
+    "correct": "黎巴嫩"
+  },
+  {
+    "id": 125,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "安曼是下列哪一個國家的首都？",
+    "options": [
+      "以色列",
+      "約旦",
+      "沙烏地阿拉伯",
+      "阿拉伯聯合大公國"
+    ],
+    "correct": "約旦"
+  },
+  {
+    "id": 126,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "耶路撒冷是下列哪一個國家的首都？",
+    "options": [
+      "沙烏地阿拉伯",
+      "阿拉伯聯合大公國",
+      "以色列",
+      "卡達"
+    ],
+    "correct": "以色列"
+  },
+  {
+    "id": 127,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "利雅德是下列哪一個國家的首都？",
+    "options": [
+      "阿拉伯聯合大公國",
+      "卡達",
+      "科威特",
+      "沙烏地阿拉伯"
+    ],
+    "correct": "沙烏地阿拉伯"
+  },
+  {
+    "id": 128,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "阿布達比是下列哪一個國家的首都？",
+    "options": [
+      "阿拉伯聯合大公國",
+      "卡達",
+      "科威特",
+      "巴林"
+    ],
+    "correct": "阿拉伯聯合大公國"
+  },
+  {
+    "id": 129,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "杜哈是下列哪一個國家的首都？",
+    "options": [
+      "科威特",
+      "卡達",
+      "巴林",
+      "阿曼"
+    ],
+    "correct": "卡達"
+  },
+  {
+    "id": 130,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "科威特城是下列哪一個國家的首都？",
+    "options": [
+      "巴林",
+      "阿曼",
+      "科威特",
+      "葉門"
+    ],
+    "correct": "科威特"
+  },
+  {
+    "id": 131,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "麥納瑪是下列哪一個國家的首都？",
+    "options": [
+      "阿曼",
+      "葉門",
+      "印度",
+      "巴林"
+    ],
+    "correct": "巴林"
+  },
+  {
+    "id": 132,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "馬斯喀特是下列哪一個國家的首都？",
+    "options": [
+      "阿曼",
+      "葉門",
+      "印度",
+      "巴基斯坦"
+    ],
+    "correct": "阿曼"
+  },
+  {
+    "id": 133,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "薩那是下列哪一個國家的首都？",
+    "options": [
+      "印度",
+      "葉門",
+      "巴基斯坦",
+      "孟加拉"
+    ],
+    "correct": "葉門"
+  },
+  {
+    "id": 134,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "新德里是下列哪一個國家的首都？",
+    "options": [
+      "巴基斯坦",
+      "孟加拉",
+      "印度",
+      "斯里蘭卡"
+    ],
+    "correct": "印度"
+  },
+  {
+    "id": 135,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "伊斯蘭馬巴德是下列哪一個國家的首都？",
+    "options": [
+      "孟加拉",
+      "斯里蘭卡",
+      "尼泊爾",
+      "巴基斯坦"
+    ],
+    "correct": "巴基斯坦"
+  },
+  {
+    "id": 136,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "達卡是下列哪一個國家的首都？",
+    "options": [
+      "孟加拉",
+      "斯里蘭卡",
+      "尼泊爾",
+      "不丹"
+    ],
+    "correct": "孟加拉"
+  },
+  {
+    "id": 137,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "可倫坡是下列哪一個國家的首都？",
+    "options": [
+      "尼泊爾",
+      "斯里蘭卡",
+      "不丹",
+      "中國"
+    ],
+    "correct": "斯里蘭卡"
+  },
+  {
+    "id": 138,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "加德滿都是下列哪一個國家的首都？",
+    "options": [
+      "不丹",
+      "中國",
+      "尼泊爾",
+      "日本"
+    ],
+    "correct": "尼泊爾"
+  },
+  {
+    "id": 139,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "廷布是下列哪一個國家的首都？",
+    "options": [
+      "中國",
+      "日本",
+      "韓國",
+      "不丹"
+    ],
+    "correct": "不丹"
+  },
+  {
+    "id": 140,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "北京是下列哪一個國家的首都？",
+    "options": [
+      "中國",
+      "日本",
+      "韓國",
+      "蒙古"
+    ],
+    "correct": "中國"
+  },
+  {
+    "id": 141,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "東京是下列哪一個國家的首都？",
+    "options": [
+      "韓國",
+      "日本",
+      "蒙古",
+      "越南"
+    ],
+    "correct": "日本"
+  },
+  {
+    "id": 142,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "首爾是下列哪一個國家的首都？",
+    "options": [
+      "蒙古",
+      "越南",
+      "韓國",
+      "泰國"
+    ],
+    "correct": "韓國"
+  },
+  {
+    "id": 143,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "烏蘭巴托是下列哪一個國家的首都？",
+    "options": [
+      "越南",
+      "泰國",
+      "柬埔寨",
+      "蒙古"
+    ],
+    "correct": "蒙古"
+  },
+  {
+    "id": 144,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "河內是下列哪一個國家的首都？",
+    "options": [
+      "越南",
+      "泰國",
+      "柬埔寨",
+      "寮國"
+    ],
+    "correct": "越南"
+  },
+  {
+    "id": 145,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "曼谷是下列哪一個國家的首都？",
+    "options": [
+      "柬埔寨",
+      "泰國",
+      "寮國",
+      "緬甸"
+    ],
+    "correct": "泰國"
+  },
+  {
+    "id": 146,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "金邊是下列哪一個國家的首都？",
+    "options": [
+      "寮國",
+      "緬甸",
+      "柬埔寨",
+      "馬來西亞"
+    ],
+    "correct": "柬埔寨"
+  },
+  {
+    "id": 147,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "永珍是下列哪一個國家的首都？",
+    "options": [
+      "緬甸",
+      "馬來西亞",
+      "新加坡",
+      "寮國"
+    ],
+    "correct": "寮國"
+  },
+  {
+    "id": 148,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "內比都是下列哪一個國家的首都？",
+    "options": [
+      "緬甸",
+      "馬來西亞",
+      "新加坡",
+      "印尼"
+    ],
+    "correct": "緬甸"
+  },
+  {
+    "id": 149,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "吉隆坡是下列哪一個國家的首都？",
+    "options": [
+      "新加坡",
+      "馬來西亞",
+      "印尼",
+      "菲律賓"
+    ],
+    "correct": "馬來西亞"
+  },
+  {
+    "id": 150,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "新加坡是下列哪一個國家的首都？",
+    "options": [
+      "印尼",
+      "菲律賓",
+      "新加坡",
+      "汶萊"
+    ],
+    "correct": "新加坡"
+  },
+  {
+    "id": 151,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "雅加達是下列哪一個國家的首都？",
+    "options": [
+      "菲律賓",
+      "汶萊",
+      "東帝汶",
+      "印尼"
+    ],
+    "correct": "印尼"
+  },
+  {
+    "id": 152,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "馬尼拉是下列哪一個國家的首都？",
+    "options": [
+      "菲律賓",
+      "汶萊",
+      "東帝汶",
+      "澳洲"
+    ],
+    "correct": "菲律賓"
+  },
+  {
+    "id": 153,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "斯里巴加灣市是下列哪一個國家的首都？",
+    "options": [
+      "東帝汶",
+      "汶萊",
+      "澳洲",
+      "紐西蘭"
+    ],
+    "correct": "汶萊"
+  },
+  {
+    "id": 154,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "帝力是下列哪一個國家的首都？",
+    "options": [
+      "澳洲",
+      "紐西蘭",
+      "東帝汶",
+      "巴布亞紐幾內亞"
+    ],
+    "correct": "東帝汶"
+  },
+  {
+    "id": 155,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "坎培拉是下列哪一個國家的首都？",
+    "options": [
+      "紐西蘭",
+      "巴布亞紐幾內亞",
+      "斐濟",
+      "澳洲"
+    ],
+    "correct": "澳洲"
+  },
+  {
+    "id": 156,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "威靈頓是下列哪一個國家的首都？",
+    "options": [
+      "紐西蘭",
+      "巴布亞紐幾內亞",
+      "斐濟",
+      "萬那杜"
+    ],
+    "correct": "紐西蘭"
+  },
+  {
+    "id": 157,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "莫士比港是下列哪一個國家的首都？",
+    "options": [
+      "斐濟",
+      "巴布亞紐幾內亞",
+      "萬那杜",
+      "薩摩亞"
+    ],
+    "correct": "巴布亞紐幾內亞"
+  },
+  {
+    "id": 158,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "蘇瓦是下列哪一個國家的首都？",
+    "options": [
+      "萬那杜",
+      "薩摩亞",
+      "斐濟",
+      "東加"
+    ],
+    "correct": "斐濟"
+  },
+  {
+    "id": 159,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "維拉港是下列哪一個國家的首都？",
+    "options": [
+      "薩摩亞",
+      "東加",
+      "所羅門群島",
+      "萬那杜"
+    ],
+    "correct": "萬那杜"
+  },
+  {
+    "id": 160,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "阿皮亞是下列哪一個國家的首都？",
+    "options": [
+      "薩摩亞",
+      "東加",
+      "所羅門群島",
+      "加拿大"
+    ],
+    "correct": "薩摩亞"
+  },
+  {
+    "id": 161,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "北馬其頓位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "歐洲",
+      "南美洲",
+      "大洋洲"
+    ],
+    "correct": "歐洲"
+  },
+  {
+    "id": 162,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "阿爾巴尼亞位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "南美洲",
+      "歐洲",
+      "大洋洲"
+    ],
+    "correct": "歐洲"
+  },
+  {
+    "id": 163,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "愛沙尼亞位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "南美洲",
+      "大洋洲",
+      "歐洲"
+    ],
+    "correct": "歐洲"
+  },
+  {
+    "id": 164,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "拉脫維亞位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "大洋洲"
+    ],
+    "correct": "歐洲"
+  },
+  {
+    "id": 165,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "立陶宛位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "歐洲",
+      "南美洲",
+      "大洋洲"
+    ],
+    "correct": "歐洲"
+  },
+  {
+    "id": 166,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "白俄羅斯位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "南美洲",
+      "歐洲",
+      "大洋洲"
+    ],
+    "correct": "歐洲"
+  },
+  {
+    "id": 167,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "摩爾多瓦位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "南美洲",
+      "大洋洲",
+      "歐洲"
+    ],
+    "correct": "歐洲"
+  },
+  {
+    "id": 168,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "亞美尼亞位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 169,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "喬治亞位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 170,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "阿塞拜然位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 171,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "伊朗位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 172,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "伊拉克位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 173,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "敘利亞位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 174,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "黎巴嫩位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 175,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "約旦位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 176,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "以色列位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 177,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "沙烏地阿拉伯位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 178,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "阿拉伯聯合大公國位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 179,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "卡達位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 180,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "科威特位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 181,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "巴林位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 182,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "阿曼位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 183,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "葉門位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 184,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "印度位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 185,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "巴基斯坦位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 186,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "孟加拉位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 187,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "斯里蘭卡位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 188,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "尼泊爾位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 189,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "不丹位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 190,
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "中國位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 191,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "日本位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 192,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "韓國位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 193,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "蒙古位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 194,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "越南位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 195,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "泰國位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 196,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "柬埔寨位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 197,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "寮國位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 198,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "緬甸位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 199,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "馬來西亞位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 200,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "新加坡位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 201,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "印尼位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "亞洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 202,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "菲律賓位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "亞洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 203,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "汶萊位於哪一個洲？",
+    "options": [
+      "歐洲",
+      "北美洲",
+      "南美洲",
+      "亞洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 204,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "東帝汶位於哪一個洲？",
+    "options": [
+      "亞洲",
+      "歐洲",
+      "北美洲",
+      "南美洲"
+    ],
+    "correct": "亞洲"
+  },
+  {
+    "id": 205,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "澳洲位於哪一個洲？",
+    "options": [
+      "南極洲",
+      "大洋洲",
+      "非洲",
+      "亞洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 206,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "紐西蘭位於哪一個洲？",
+    "options": [
+      "南極洲",
+      "非洲",
+      "大洋洲",
+      "亞洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 207,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "巴布亞紐幾內亞位於哪一個洲？",
+    "options": [
+      "南極洲",
+      "非洲",
+      "亞洲",
+      "大洋洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 208,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "斐濟位於哪一個洲？",
+    "options": [
+      "大洋洲",
+      "南極洲",
+      "非洲",
+      "亞洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 209,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "萬那杜位於哪一個洲？",
+    "options": [
+      "南極洲",
+      "大洋洲",
+      "非洲",
+      "亞洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 210,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "薩摩亞位於哪一個洲？",
+    "options": [
+      "南極洲",
+      "非洲",
+      "大洋洲",
+      "亞洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 211,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "東加位於哪一個洲？",
+    "options": [
+      "南極洲",
+      "非洲",
+      "亞洲",
+      "大洋洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 212,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "所羅門群島位於哪一個洲？",
+    "options": [
+      "大洋洲",
+      "南極洲",
+      "非洲",
+      "亞洲"
+    ],
+    "correct": "大洋洲"
+  },
+  {
+    "id": 213,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "加拿大位於哪一個洲？",
+    "options": [
+      "南美洲",
+      "北美洲",
+      "大洋洲",
+      "南極洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 214,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "美國位於哪一個洲？",
+    "options": [
+      "南美洲",
+      "大洋洲",
+      "北美洲",
+      "南極洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 215,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "墨西哥位於哪一個洲？",
+    "options": [
+      "南美洲",
+      "大洋洲",
+      "南極洲",
+      "北美洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 216,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "古巴位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "南美洲",
+      "大洋洲",
+      "南極洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 217,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "牙買加位於哪一個洲？",
+    "options": [
+      "南美洲",
+      "北美洲",
+      "大洋洲",
+      "南極洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 218,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "巴拿馬位於哪一個洲？",
+    "options": [
+      "南美洲",
+      "大洋洲",
+      "北美洲",
+      "南極洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 219,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哥斯大黎加位於哪一個洲？",
+    "options": [
+      "南美洲",
+      "大洋洲",
+      "南極洲",
+      "北美洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 220,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "尼加拉瓜位於哪一個洲？",
+    "options": [
+      "北美洲",
+      "南美洲",
+      "大洋洲",
+      "南極洲"
+    ],
+    "correct": "北美洲"
+  },
+  {
+    "id": 221,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "自由女神像位於哪一個國家？",
+    "options": [
+      "法國",
+      "美國",
+      "英國",
+      "義大利"
+    ],
+    "correct": "美國"
+  },
+  {
+    "id": 222,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "艾菲爾鐵塔位於哪一個國家？",
+    "options": [
+      "英國",
+      "義大利",
+      "法國",
+      "祕魯"
+    ],
+    "correct": "法國"
+  },
+  {
+    "id": 223,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "大笨鐘位於哪一個國家？",
+    "options": [
+      "義大利",
+      "祕魯",
+      "埃及",
+      "英國"
+    ],
+    "correct": "英國"
+  },
+  {
+    "id": 224,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "羅馬競技場位於哪一個國家？",
+    "options": [
+      "義大利",
+      "祕魯",
+      "埃及",
+      "印度"
+    ],
+    "correct": "義大利"
+  },
+  {
+    "id": 225,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "馬丘比丘位於哪一個國家？",
+    "options": [
+      "埃及",
+      "祕魯",
+      "印度",
+      "中國"
+    ],
+    "correct": "祕魯"
+  },
+  {
+    "id": 226,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "吉薩金字塔位於哪一個國家？",
+    "options": [
+      "印度",
+      "中國",
+      "埃及",
+      "日本"
+    ],
+    "correct": "埃及"
+  },
+  {
+    "id": 227,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "泰姬瑪哈陵位於哪一個國家？",
+    "options": [
+      "中國",
+      "日本",
+      "澳洲",
+      "印度"
+    ],
+    "correct": "印度"
+  },
+  {
+    "id": 228,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "萬里長城位於哪一個國家？",
+    "options": [
+      "中國",
+      "日本",
+      "澳洲",
+      "阿拉伯聯合大公國"
+    ],
+    "correct": "中國"
+  },
+  {
+    "id": 229,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "故宮位於哪一個國家？",
+    "options": [
+      "日本",
+      "中國",
+      "澳洲",
+      "阿拉伯聯合大公國"
+    ],
+    "correct": "中國"
+  },
+  {
+    "id": 230,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "富士山位於哪一個國家？",
+    "options": [
+      "澳洲",
+      "阿拉伯聯合大公國",
+      "日本",
+      "巴西"
+    ],
+    "correct": "日本"
+  },
+  {
+    "id": 231,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "東京晴空塔位於哪一個國家？",
+    "options": [
+      "澳洲",
+      "阿拉伯聯合大公國",
+      "巴西",
+      "日本"
+    ],
+    "correct": "日本"
+  },
+  {
+    "id": 232,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "悉尼歌劇院位於哪一個國家？",
+    "options": [
+      "澳洲",
+      "阿拉伯聯合大公國",
+      "巴西",
+      "約旦"
+    ],
+    "correct": "澳洲"
+  },
+  {
+    "id": 233,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哈利法塔位於哪一個國家？",
+    "options": [
+      "巴西",
+      "阿拉伯聯合大公國",
+      "約旦",
+      "柬埔寨"
+    ],
+    "correct": "阿拉伯聯合大公國"
+  },
+  {
+    "id": 234,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "救世基督像位於哪一個國家？",
+    "options": [
+      "約旦",
+      "柬埔寨",
+      "巴西",
+      "西班牙"
+    ],
+    "correct": "巴西"
+  },
+  {
+    "id": 235,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "佩特拉古城位於哪一個國家？",
+    "options": [
+      "柬埔寨",
+      "西班牙",
+      "義大利",
+      "約旦"
+    ],
+    "correct": "約旦"
+  },
+  {
+    "id": 236,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "吳哥窟位於哪一個國家？",
+    "options": [
+      "柬埔寨",
+      "西班牙",
+      "義大利",
+      "希臘"
+    ],
+    "correct": "柬埔寨"
+  },
+  {
+    "id": 237,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "聖家堂位於哪一個國家？",
+    "options": [
+      "義大利",
+      "西班牙",
+      "希臘",
+      "德國"
+    ],
+    "correct": "西班牙"
+  },
+  {
+    "id": 238,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "比薩斜塔位於哪一個國家？",
+    "options": [
+      "希臘",
+      "德國",
+      "義大利",
+      "法國"
+    ],
+    "correct": "義大利"
+  },
+  {
+    "id": 239,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "雅典衛城位於哪一個國家？",
+    "options": [
+      "德國",
+      "法國",
+      "美國",
+      "希臘"
+    ],
+    "correct": "希臘"
+  },
+  {
+    "id": 240,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "新天鵝堡位於哪一個國家？",
+    "options": [
+      "德國",
+      "法國",
+      "美國",
+      "墨西哥"
+    ],
+    "correct": "德國"
+  },
+  {
+    "id": 241,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "凱旋門位於哪一個國家？",
+    "options": [
+      "美國",
+      "法國",
+      "墨西哥",
+      "中國"
+    ],
+    "correct": "法國"
+  },
+  {
+    "id": 242,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "金門大橋位於哪一個國家？",
+    "options": [
+      "墨西哥",
+      "中國",
+      "美國",
+      "英國"
+    ],
+    "correct": "美國"
+  },
+  {
+    "id": 243,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "帝國大廈位於哪一個國家？",
+    "options": [
+      "墨西哥",
+      "中國",
+      "英國",
+      "美國"
+    ],
+    "correct": "美國"
+  },
+  {
+    "id": 244,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "奇琴伊察位於哪一個國家？",
+    "options": [
+      "墨西哥",
+      "中國",
+      "英國",
+      "俄羅斯"
+    ],
+    "correct": "墨西哥"
+  },
+  {
+    "id": 245,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "布達拉宮位於哪一個國家？",
+    "options": [
+      "英國",
+      "中國",
+      "俄羅斯",
+      "法國"
+    ],
+    "correct": "中國"
+  },
+  {
+    "id": 246,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "倫敦塔橋位於哪一個國家？",
+    "options": [
+      "俄羅斯",
+      "法國",
+      "英國",
+      "土耳其"
+    ],
+    "correct": "英國"
+  },
+  {
+    "id": 247,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "克里姆林宮位於哪一個國家？",
+    "options": [
+      "法國",
+      "英國",
+      "土耳其",
+      "俄羅斯"
+    ],
+    "correct": "俄羅斯"
+  },
+  {
+    "id": 248,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "凡爾賽宮位於哪一個國家？",
+    "options": [
+      "法國",
+      "英國",
+      "土耳其",
+      "埃及"
+    ],
+    "correct": "法國"
+  },
+  {
+    "id": 249,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "巨石陣位於哪一個國家？",
+    "options": [
+      "土耳其",
+      "英國",
+      "埃及",
+      "澳洲"
+    ],
+    "correct": "英國"
+  },
+  {
+    "id": 250,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "聖索菲亞大教堂位於哪一個國家？",
+    "options": [
+      "埃及",
+      "澳洲",
+      "土耳其",
+      "尼泊爾"
+    ],
+    "correct": "土耳其"
+  },
+  {
+    "id": 251,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "阿布辛貝神殿位於哪一個國家？",
+    "options": [
+      "澳洲",
+      "尼泊爾",
+      "尚比亞",
+      "埃及"
+    ],
+    "correct": "埃及"
+  },
+  {
+    "id": 252,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "烏魯魯巨岩位於哪一個國家？",
+    "options": [
+      "澳洲",
+      "尼泊爾",
+      "尚比亞",
+      "坦尚尼亞"
+    ],
+    "correct": "澳洲"
+  },
+  {
+    "id": 253,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "珠穆朗瑪峰位於哪一個國家？",
+    "options": [
+      "尚比亞",
+      "尼泊爾",
+      "坦尚尼亞",
+      "加拿大"
+    ],
+    "correct": "尼泊爾"
+  },
+  {
+    "id": 254,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "維多利亞瀑布位於哪一個國家？",
+    "options": [
+      "坦尚尼亞",
+      "加拿大",
+      "尚比亞",
+      "美國"
+    ],
+    "correct": "尚比亞"
+  },
+  {
+    "id": 255,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "塞倫蓋蒂國家公園位於哪一個國家？",
+    "options": [
+      "加拿大",
+      "美國",
+      "西班牙",
+      "坦尚尼亞"
+    ],
+    "correct": "坦尚尼亞"
+  },
+  {
+    "id": 256,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "班夫國家公園位於哪一個國家？",
+    "options": [
+      "加拿大",
+      "美國",
+      "西班牙",
+      "捷克"
+    ],
+    "correct": "加拿大"
+  },
+  {
+    "id": 257,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "優勝美地國家公園位於哪一個國家？",
+    "options": [
+      "西班牙",
+      "美國",
+      "捷克",
+      "阿根廷"
+    ],
+    "correct": "美國"
+  },
+  {
+    "id": 258,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "阿爾漢布拉宮位於哪一個國家？",
+    "options": [
+      "捷克",
+      "阿根廷",
+      "西班牙",
+      "美國"
+    ],
+    "correct": "西班牙"
+  },
+  {
+    "id": 259,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "查理大橋位於哪一個國家？",
+    "options": [
+      "阿根廷",
+      "美國",
+      "法國",
+      "捷克"
+    ],
+    "correct": "捷克"
+  },
+  {
+    "id": 260,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "布宜諾斯艾利斯方尖碑位於哪一個國家？",
+    "options": [
+      "阿根廷",
+      "美國",
+      "法國",
+      "英國"
+    ],
+    "correct": "阿根廷"
+  },
+  {
+    "id": 261,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "人體最大的器官是哪一個？",
+    "options": [
+      "腦",
+      "皮膚",
+      "心臟",
+      "肺"
+    ],
+    "correct": "皮膚"
+  },
+  {
+    "id": 262,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "植物進行光合作用時吸收哪一種氣體？",
+    "options": [
+      "氮氣",
+      "二氧化硫",
+      "二氧化碳",
+      "甲烷"
+    ],
+    "correct": "二氧化碳"
+  },
+  {
+    "id": 263,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "水的化學式是什麼？",
+    "options": [
+      "CO2",
+      "NaCl",
+      "O2",
+      "H2O"
+    ],
+    "correct": "H2O"
+  },
+  {
+    "id": 264,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "地球繞著什麼天體運行？",
+    "options": [
+      "太陽",
+      "月亮",
+      "火星",
+      "金星"
+    ],
+    "correct": "太陽"
+  },
+  {
+    "id": 265,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "人體主要的呼吸器官是什麼？",
+    "options": [
+      "腎臟",
+      "肺",
+      "胃",
+      "肝臟"
+    ],
+    "correct": "肺"
+  },
+  {
+    "id": 266,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "哪一種動物是哺乳類？",
+    "options": [
+      "海龜",
+      "麻雀",
+      "海豚",
+      "青蛙"
+    ],
+    "correct": "海豚"
+  },
+  {
+    "id": 267,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "地球上含量最多的氣體是哪一種？",
+    "options": [
+      "氧氣",
+      "二氧化碳",
+      "氬氣",
+      "氮氣"
+    ],
+    "correct": "氮氣"
+  },
+  {
+    "id": 268,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "水從液體變成氣體的過程稱為？",
+    "options": [
+      "蒸發",
+      "凝結",
+      "升華",
+      "凝固"
+    ],
+    "correct": "蒸發"
+  },
+  {
+    "id": 269,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "下列哪一顆行星距離太陽最近？",
+    "options": [
+      "火星",
+      "水星",
+      "木星",
+      "海王星"
+    ],
+    "correct": "水星"
+  },
+  {
+    "id": 270,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "人體的骨骼主要由哪種礦物組成？",
+    "options": [
+      "鐵",
+      "銅",
+      "鈣",
+      "鋅"
+    ],
+    "correct": "鈣"
+  },
+  {
+    "id": 271,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "哪一種動物會變色以保護自己？",
+    "options": [
+      "大象",
+      "長頸鹿",
+      "獅子",
+      "變色龍"
+    ],
+    "correct": "變色龍"
+  },
+  {
+    "id": 272,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "哪一種能量來自風的力量？",
+    "options": [
+      "風能",
+      "太陽能",
+      "地熱能",
+      "潮汐能"
+    ],
+    "correct": "風能"
+  },
+  {
+    "id": 273,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "紅血球的主要功能是什麼？",
+    "options": [
+      "對抗感染",
+      "運送氧氣",
+      "製造激素",
+      "分解毒素"
+    ],
+    "correct": "運送氧氣"
+  },
+  {
+    "id": 274,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "下列哪一種是爬蟲類動物？",
+    "options": [
+      "企鵝",
+      "海獺",
+      "鱷魚",
+      "海豚"
+    ],
+    "correct": "鱷魚"
+  },
+  {
+    "id": 275,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "冰從固體變成液體稱為什麼？",
+    "options": [
+      "蒸發",
+      "升華",
+      "冷凝",
+      "融化"
+    ],
+    "correct": "融化"
+  },
+  {
+    "id": 276,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "植物的哪一部分負責吸收水分？",
+    "options": [
+      "根",
+      "葉",
+      "花",
+      "果實"
+    ],
+    "correct": "根"
+  },
+  {
+    "id": 277,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "地球上最大的洋是哪一個？",
+    "options": [
+      "大西洋",
+      "太平洋",
+      "印度洋",
+      "北冰洋"
+    ],
+    "correct": "太平洋"
+  },
+  {
+    "id": 278,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "我們用哪一種儀器測量氣溫？",
+    "options": [
+      "壓力計",
+      "電表",
+      "溫度計",
+      "秤"
+    ],
+    "correct": "溫度計"
+  },
+  {
+    "id": 279,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "哪一個星體是地球的天然衛星？",
+    "options": [
+      "金星",
+      "火星",
+      "木星",
+      "月球"
+    ],
+    "correct": "月球"
+  },
+  {
+    "id": 280,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "藍鯨屬於哪一類動物？",
+    "options": [
+      "哺乳類",
+      "魚類",
+      "爬蟲類",
+      "兩棲類"
+    ],
+    "correct": "哺乳類"
+  },
+  {
+    "id": 281,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "讓鐵生鏽的主要因素是什麼？",
+    "options": [
+      "陽光",
+      "水和氧氣",
+      "寒冷",
+      "震動"
+    ],
+    "correct": "水和氧氣"
+  },
+  {
+    "id": 282,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "哪一種能源是不可再生的？",
+    "options": [
+      "太陽能",
+      "風能",
+      "石油",
+      "潮汐能"
+    ],
+    "correct": "石油"
+  },
+  {
+    "id": 283,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "人體需要哪一種維生素來預防壞血病？",
+    "options": [
+      "維生素A",
+      "維生素D",
+      "維生素K",
+      "維生素C"
+    ],
+    "correct": "維生素C"
+  },
+  {
+    "id": 284,
+    "category": "science",
+    "difficulty": "easy",
+    "question": "哪一種血管把血液從心臟送出？",
+    "options": [
+      "動脈",
+      "靜脈",
+      "毛細血管",
+      "淋巴管"
+    ],
+    "correct": "動脈"
+  },
+  {
+    "id": 285,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "聲音的高低取決於什麼？",
+    "options": [
+      "振幅",
+      "頻率",
+      "波長",
+      "速度"
+    ],
+    "correct": "頻率"
+  },
+  {
+    "id": 286,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "人體哪個腺體分泌胰島素？",
+    "options": [
+      "肝臟",
+      "腎上腺",
+      "胰臟",
+      "甲狀腺"
+    ],
+    "correct": "胰臟"
+  },
+  {
+    "id": 287,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "在攝氏溫標下，水的冰點是多少度？",
+    "options": [
+      "100度",
+      "32度",
+      "4度",
+      "0度"
+    ],
+    "correct": "0度"
+  },
+  {
+    "id": 288,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "地球自轉一圈約需要多長時間？",
+    "options": [
+      "24小時",
+      "12小時",
+      "48小時",
+      "7小時"
+    ],
+    "correct": "24小時"
+  },
+  {
+    "id": 289,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種生物屬於軟體動物門？",
+    "options": [
+      "蝗蟲",
+      "章魚",
+      "水螅",
+      "蜈蚣"
+    ],
+    "correct": "章魚"
+  },
+  {
+    "id": 290,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "電流的單位是什麼？",
+    "options": [
+      "伏特",
+      "瓦特",
+      "安培",
+      "歐姆"
+    ],
+    "correct": "安培"
+  },
+  {
+    "id": 291,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "植物的氣孔主要位於哪個部位？",
+    "options": [
+      "根部",
+      "莖",
+      "花瓣",
+      "葉片"
+    ],
+    "correct": "葉片"
+  },
+  {
+    "id": 292,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "熱帶氣旋在大西洋被稱為什麼？",
+    "options": [
+      "颶風",
+      "颱風",
+      "氣旋",
+      "季風"
+    ],
+    "correct": "颶風"
+  },
+  {
+    "id": 293,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "人體的紅血球缺乏哪一種細胞器？",
+    "options": [
+      "線粒體",
+      "細胞核",
+      "內質網",
+      "高基氏體"
+    ],
+    "correct": "細胞核"
+  },
+  {
+    "id": 294,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "臭氧層主要存在於大氣的哪一層？",
+    "options": [
+      "對流層",
+      "中氣層",
+      "平流層",
+      "散逸層"
+    ],
+    "correct": "平流層"
+  },
+  {
+    "id": 295,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種生物是藻類？",
+    "options": [
+      "海膽",
+      "珊瑚",
+      "章魚",
+      "海帶"
+    ],
+    "correct": "海帶"
+  },
+  {
+    "id": 296,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "磁鐵的兩端稱為什麼？",
+    "options": [
+      "磁極",
+      "磁帶",
+      "磁圈",
+      "磁面"
+    ],
+    "correct": "磁極"
+  },
+  {
+    "id": 297,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "人類呼吸系統中的氣體交換發生在什麼部位？",
+    "options": [
+      "支氣管",
+      "肺泡",
+      "聲帶",
+      "氣管"
+    ],
+    "correct": "肺泡"
+  },
+  {
+    "id": 298,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "細胞分裂時複製DNA的過程稱為？",
+    "options": [
+      "轉錄",
+      "翻譯",
+      "複製",
+      "發酵"
+    ],
+    "correct": "複製"
+  },
+  {
+    "id": 299,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "火成岩是由什麼形成的？",
+    "options": [
+      "沉積壓縮",
+      "高壓變質",
+      "風化作用",
+      "岩漿冷卻"
+    ],
+    "correct": "岩漿冷卻"
+  },
+  {
+    "id": 300,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種力使行星保持在軌道上？",
+    "options": [
+      "重力",
+      "電磁力",
+      "摩擦力",
+      "張力"
+    ],
+    "correct": "重力"
+  },
+  {
+    "id": 301,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "牛頓第三運動定律的內容是什麼？",
+    "options": [
+      "慣性定律",
+      "作用力與反作用力",
+      "動量守恆",
+      "能量守恆"
+    ],
+    "correct": "作用力與反作用力"
+  },
+  {
+    "id": 302,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "人體含量最多的金屬元素是什麼？",
+    "options": [
+      "鐵",
+      "鉀",
+      "鈣",
+      "鈉"
+    ],
+    "correct": "鈣"
+  },
+  {
+    "id": 303,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種植物是重要的豆科作物？",
+    "options": [
+      "小麥",
+      "水稻",
+      "玉米",
+      "大豆"
+    ],
+    "correct": "大豆"
+  },
+  {
+    "id": 304,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種細胞負責免疫防禦？",
+    "options": [
+      "白血球",
+      "紅血球",
+      "血小板",
+      "脂肪細胞"
+    ],
+    "correct": "白血球"
+  },
+  {
+    "id": 305,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "太陽活動會影響地球的哪一種通訊？",
+    "options": [
+      "電話",
+      "無線電",
+      "光纖",
+      "有線電視"
+    ],
+    "correct": "無線電"
+  },
+  {
+    "id": 306,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種電磁波具有最短波長？",
+    "options": [
+      "紅外線",
+      "微波",
+      "伽瑪射線",
+      "無線電波"
+    ],
+    "correct": "伽瑪射線"
+  },
+  {
+    "id": 307,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "血壓計量測的是什麼血管的壓力？",
+    "options": [
+      "靜脈",
+      "毛細血管",
+      "淋巴管",
+      "動脈"
+    ],
+    "correct": "動脈"
+  },
+  {
+    "id": 308,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "地球的磁場主要源自哪一層的運動？",
+    "options": [
+      "外地核",
+      "地殼",
+      "內地核",
+      "地函"
+    ],
+    "correct": "外地核"
+  },
+  {
+    "id": 309,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "人類使用抗生素主要是用來對付什麼？",
+    "options": [
+      "病毒",
+      "細菌",
+      "寄生蟲",
+      "真菌"
+    ],
+    "correct": "細菌"
+  },
+  {
+    "id": 310,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種飲食營養素提供最大的能量？",
+    "options": [
+      "蛋白質",
+      "醣類",
+      "脂肪",
+      "纖維"
+    ],
+    "correct": "脂肪"
+  },
+  {
+    "id": 311,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "熱水比冷水體積大是因為什麼？",
+    "options": [
+      "冷縮",
+      "密度減小",
+      "壓力增加",
+      "熱膨脹"
+    ],
+    "correct": "熱膨脹"
+  },
+  {
+    "id": 312,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種光學儀器用於觀察極小物體？",
+    "options": [
+      "顯微鏡",
+      "望遠鏡",
+      "光譜儀",
+      "攝影機"
+    ],
+    "correct": "顯微鏡"
+  },
+  {
+    "id": 313,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "地震波中破壞力最大的是哪一種？",
+    "options": [
+      "P波",
+      "面波",
+      "S波",
+      "縱波"
+    ],
+    "correct": "面波"
+  },
+  {
+    "id": 314,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種能源利用溫差發電？",
+    "options": [
+      "潮汐能",
+      "燃煤",
+      "地熱能",
+      "核能"
+    ],
+    "correct": "地熱能"
+  },
+  {
+    "id": 315,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "愛因斯坦提出的質能方程式是哪一個？",
+    "options": [
+      "F=ma",
+      "V=IR",
+      "pV=nRT",
+      "E=mc^2"
+    ],
+    "correct": "E=mc^2"
+  },
+  {
+    "id": 316,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種細胞分裂會產生與母細胞染色體數減半的子細胞？",
+    "options": [
+      "減數分裂",
+      "有絲分裂",
+      "二分裂",
+      "出芽生殖"
+    ],
+    "correct": "減數分裂"
+  },
+  {
+    "id": 317,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種天文現象通常由緻密中子星合併造成？",
+    "options": [
+      "日偏食",
+      "伽瑪射線暴",
+      "行星凌日",
+      "流星雨"
+    ],
+    "correct": "伽瑪射線暴"
+  },
+  {
+    "id": 318,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一位科學家發現行星運動三定律？",
+    "options": [
+      "伽利略",
+      "哥白尼",
+      "克卜勒",
+      "第谷"
+    ],
+    "correct": "克卜勒"
+  },
+  {
+    "id": 319,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "控制呼吸節律的腦部結構是什麼？",
+    "options": [
+      "小腦",
+      "海馬體",
+      "額葉",
+      "延腦"
+    ],
+    "correct": "延腦"
+  },
+  {
+    "id": 320,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "胺基酸之間的鍵結稱為什麼？",
+    "options": [
+      "肽鍵",
+      "氫鍵",
+      "金屬鍵",
+      "共價鍵"
+    ],
+    "correct": "肽鍵"
+  },
+  {
+    "id": 321,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種放射線帶正電？",
+    "options": [
+      "β射線",
+      "α射線",
+      "γ射線",
+      "X射線"
+    ],
+    "correct": "α射線"
+  },
+  {
+    "id": 322,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "地球上大部分的淡水儲存在何處？",
+    "options": [
+      "地下含水層",
+      "湖泊",
+      "冰川與冰帽",
+      "大氣"
+    ],
+    "correct": "冰川與冰帽"
+  },
+  {
+    "id": 323,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種可見光顏色具有最高能量？",
+    "options": [
+      "紅光",
+      "黃光",
+      "綠光",
+      "紫光"
+    ],
+    "correct": "紫光"
+  },
+  {
+    "id": 324,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "細胞中的ATP主要在哪個細胞器中產生？",
+    "options": [
+      "線粒體",
+      "核糖體",
+      "溶體",
+      "中心粒"
+    ],
+    "correct": "線粒體"
+  },
+  {
+    "id": 325,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種化學物質是破壞臭氧層的主要來源？",
+    "options": [
+      "二氧化碳",
+      "氯氟碳化物",
+      "甲烷",
+      "一氧化碳"
+    ],
+    "correct": "氯氟碳化物"
+  },
+  {
+    "id": 326,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "在放射性衰變中，哪一種過程會放出電子？",
+    "options": [
+      "α衰變",
+      "γ衰變",
+      "β負衰變",
+      "中子釋放"
+    ],
+    "correct": "β負衰變"
+  },
+  {
+    "id": 327,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "醫學上常用哪一種電磁波進行X光攝影？",
+    "options": [
+      "紅外線",
+      "紫外線",
+      "微波",
+      "X射線"
+    ],
+    "correct": "X射線"
+  },
+  {
+    "id": 328,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "磁通密度的國際單位是什麼？",
+    "options": [
+      "特斯拉",
+      "韋伯",
+      "帕斯卡",
+      "庫倫"
+    ],
+    "correct": "特斯拉"
+  },
+  {
+    "id": 329,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "洋中脊屬於哪一種板塊邊界？",
+    "options": [
+      "聚合型",
+      "張裂型",
+      "碰撞型",
+      "轉形型"
+    ],
+    "correct": "張裂型"
+  },
+  {
+    "id": 330,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "人體代謝酒精主要依靠哪種酵素？",
+    "options": [
+      "脂肪酶",
+      "乳糖酶",
+      "酒精脫氫酶",
+      "蔗糖酶"
+    ],
+    "correct": "酒精脫氫酶"
+  },
+  {
+    "id": 331,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "誰發現了電磁感應定律？",
+    "options": [
+      "安培",
+      "歐姆",
+      "庫侖",
+      "法拉第"
+    ],
+    "correct": "法拉第"
+  },
+  {
+    "id": 332,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "氮氣固定成氨主要使用哪一種工業過程？",
+    "options": [
+      "哈柏法",
+      "沃爾法",
+      "接觸法",
+      "電解法"
+    ],
+    "correct": "哈柏法"
+  },
+  {
+    "id": 333,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種天體接近太陽時會形成明顯的尾巴？",
+    "options": [
+      "小行星",
+      "彗星",
+      "衛星",
+      "星團"
+    ],
+    "correct": "彗星"
+  },
+  {
+    "id": 334,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "地球內核主要由哪兩種元素組成？",
+    "options": [
+      "氧與矽",
+      "鋁與鎂",
+      "鐵與鎳",
+      "碳與氮"
+    ],
+    "correct": "鐵與鎳"
+  },
+  {
+    "id": 335,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "細胞呼吸的電子傳遞鏈發生在細胞的哪個部位？",
+    "options": [
+      "細胞核",
+      "高基氏體",
+      "液泡",
+      "線粒體內膜"
+    ],
+    "correct": "線粒體內膜"
+  },
+  {
+    "id": 336,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "莫氏震度是根據什麼評估地震強度？",
+    "options": [
+      "觀察到的破壞",
+      "震源深度",
+      "震波速度",
+      "餘震次數"
+    ],
+    "correct": "觀察到的破壞"
+  },
+  {
+    "id": 337,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種植物激素負責促進果實成熟？",
+    "options": [
+      "生長素",
+      "乙烯",
+      "細胞分裂素",
+      "脫落酸"
+    ],
+    "correct": "乙烯"
+  },
+  {
+    "id": 338,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "普朗克常數常用哪個符號表示？",
+    "options": [
+      "k",
+      "c",
+      "h",
+      "G"
+    ],
+    "correct": "h"
+  },
+  {
+    "id": 339,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "強作用力由哪一種粒子傳遞？",
+    "options": [
+      "光子",
+      "重子",
+      "中微子",
+      "膠子"
+    ],
+    "correct": "膠子"
+  },
+  {
+    "id": 340,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "用於偵測系外行星的凌日法主要觀測什麼變化？",
+    "options": [
+      "恆星亮度",
+      "恆星位置",
+      "電磁波頻率",
+      "恆星質量"
+    ],
+    "correct": "恆星亮度"
+  },
+  {
+    "id": 341,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "波義耳定律描述氣體壓力與哪一個量的關係？",
+    "options": [
+      "溫度",
+      "體積",
+      "質量",
+      "速度"
+    ],
+    "correct": "體積"
+  },
+  {
+    "id": 342,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "地球磁場極性反轉平均間隔約為多久？",
+    "options": [
+      "每十年",
+      "每千年",
+      "數十萬年",
+      "每百年"
+    ],
+    "correct": "數十萬年"
+  },
+  {
+    "id": 343,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種岩石是在高壓高溫下由其他岩石變質而成？",
+    "options": [
+      "火成岩",
+      "沉積岩",
+      "砂岩",
+      "變質岩"
+    ],
+    "correct": "變質岩"
+  },
+  {
+    "id": 344,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "用來量測地震釋放能量的尺度是什麼？",
+    "options": [
+      "芮氏規模",
+      "蒲福風級",
+      "分貝",
+      "赫茲"
+    ],
+    "correct": "芮氏規模"
+  },
+  {
+    "id": 345,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "鐵以後的重元素主要在什麼天文事件中形成？",
+    "options": [
+      "主序星燃燒",
+      "超新星爆炸",
+      "小行星碰撞",
+      "彗星碎裂"
+    ],
+    "correct": "超新星爆炸"
+  },
+  {
+    "id": 346,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "彩虹的形成主要涉及哪兩種光學現象？",
+    "options": [
+      "衍射與偏振",
+      "干涉與衍射",
+      "折射與反射",
+      "散射與吸收"
+    ],
+    "correct": "折射與反射"
+  },
+  {
+    "id": 347,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "自然選擇理論由哪位科學家提出？",
+    "options": [
+      "孟德爾",
+      "林奈",
+      "巴斯德",
+      "達爾文"
+    ],
+    "correct": "達爾文"
+  },
+  {
+    "id": 348,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "描述電子雲形狀的量子數是哪一個？",
+    "options": [
+      "角量子數",
+      "主量子數",
+      "磁量子數",
+      "自旋量子數"
+    ],
+    "correct": "角量子數"
+  },
+  {
+    "id": 349,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種儀器用來測量空氣的濕度？",
+    "options": [
+      "風速計",
+      "濕度計",
+      "壓力計",
+      "雨量計"
+    ],
+    "correct": "濕度計"
+  },
+  {
+    "id": 350,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "第一個登上月球的人是誰？",
+    "options": [
+      "尤里・加加林",
+      "巴茲・艾德林",
+      "尼爾・阿姆斯壯",
+      "約翰・格倫"
+    ],
+    "correct": "尼爾・阿姆斯壯"
+  },
+  {
+    "id": 351,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "中國的長城主要是為了抵禦哪一個民族？",
+    "options": [
+      "羅馬帝國",
+      "倭寇",
+      "波斯人",
+      "北方遊牧民族"
+    ],
+    "correct": "北方遊牧民族"
+  },
+  {
+    "id": 352,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "美國的獨立紀念日是幾月幾號？",
+    "options": [
+      "7月4日",
+      "1月1日",
+      "4月15日",
+      "12月25日"
+    ],
+    "correct": "7月4日"
+  },
+  {
+    "id": 353,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "古埃及金字塔是為了什麼用途而建？",
+    "options": [
+      "軍事堡壘",
+      "法老陵墓",
+      "市場",
+      "神殿"
+    ],
+    "correct": "法老陵墓"
+  },
+  {
+    "id": 354,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "誰統一了日本戰國時代？",
+    "options": [
+      "織田信長",
+      "豐臣秀吉",
+      "德川家康",
+      "足利義滿"
+    ],
+    "correct": "德川家康"
+  },
+  {
+    "id": 355,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "法國大革命開始於哪一年？",
+    "options": [
+      "1776年",
+      "1812年",
+      "1848年",
+      "1789年"
+    ],
+    "correct": "1789年"
+  },
+  {
+    "id": 356,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "哪一位是印度的非暴力獨立運動領袖？",
+    "options": [
+      "甘地",
+      "尼赫魯",
+      "曼德拉",
+      "林肯"
+    ],
+    "correct": "甘地"
+  },
+  {
+    "id": 357,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "二次世界大戰結束於哪一年？",
+    "options": [
+      "1939年",
+      "1945年",
+      "1953年",
+      "1961年"
+    ],
+    "correct": "1945年"
+  },
+  {
+    "id": 358,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "文藝復興時期發源於哪個國家？",
+    "options": [
+      "法國",
+      "德國",
+      "義大利",
+      "西班牙"
+    ],
+    "correct": "義大利"
+  },
+  {
+    "id": 359,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "巴黎的巴士底監獄被攻陷象徵哪個事件？",
+    "options": [
+      "美國獨立",
+      "工業革命",
+      "十字軍東征",
+      "法國大革命"
+    ],
+    "correct": "法國大革命"
+  },
+  {
+    "id": 360,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "哪一位航海家發現了新航路繞過好望角？",
+    "options": [
+      "達伽馬",
+      "哥倫布",
+      "麥哲倫",
+      "庫克船長"
+    ],
+    "correct": "達伽馬"
+  },
+  {
+    "id": 361,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "秦始皇的本名是什麼？",
+    "options": [
+      "劉邦",
+      "嬴政",
+      "項羽",
+      "劉徹"
+    ],
+    "correct": "嬴政"
+  },
+  {
+    "id": 362,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "成吉思汗建立的帝國主要位於哪個地區？",
+    "options": [
+      "歐洲",
+      "北非",
+      "蒙古高原",
+      "東南亞"
+    ],
+    "correct": "蒙古高原"
+  },
+  {
+    "id": 363,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "美國內戰的主要原因是什麼？",
+    "options": [
+      "領土爭端",
+      "宗教差異",
+      "語言問題",
+      "奴隸制度"
+    ],
+    "correct": "奴隸制度"
+  },
+  {
+    "id": 364,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "哪個文明建造了馬丘比丘？",
+    "options": [
+      "印加文明",
+      "阿茲特克文明",
+      "瑪雅文明",
+      "奧爾梅克文明"
+    ],
+    "correct": "印加文明"
+  },
+  {
+    "id": 365,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "莎士比亞生活在哪個時期？",
+    "options": [
+      "明治時代",
+      "伊麗莎白時代",
+      "中世紀早期",
+      "文藝復興初期"
+    ],
+    "correct": "伊麗莎白時代"
+  },
+  {
+    "id": 366,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "俄國十月革命的領導人是誰？",
+    "options": [
+      "史達林",
+      "托洛斯基",
+      "列寧",
+      "赫魯雪夫"
+    ],
+    "correct": "列寧"
+  },
+  {
+    "id": 367,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "哪個帝國建造了羅馬浴場和道路網絡？",
+    "options": [
+      "奧斯曼帝國",
+      "波斯帝國",
+      "拜占庭帝國",
+      "羅馬帝國"
+    ],
+    "correct": "羅馬帝國"
+  },
+  {
+    "id": 368,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "第一位女性諾貝爾獎得主是誰？",
+    "options": [
+      "瑪麗・居禮",
+      "羅莎・帕克斯",
+      "梅伊・傑米森",
+      "英迪拉・甘地"
+    ],
+    "correct": "瑪麗・居禮"
+  },
+  {
+    "id": 369,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "《獨立宣言》的主要起草者是誰？",
+    "options": [
+      "喬治・華盛頓",
+      "湯瑪斯・傑佛遜",
+      "詹姆斯・麥迪遜",
+      "班傑明・富蘭克林"
+    ],
+    "correct": "湯瑪斯・傑佛遜"
+  },
+  {
+    "id": 370,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "中國哪一個朝代修建了大運河？",
+    "options": [
+      "唐朝",
+      "宋朝",
+      "隋朝",
+      "元朝"
+    ],
+    "correct": "隋朝"
+  },
+  {
+    "id": 371,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "亞歷山大大帝來自今天的哪個國家？",
+    "options": [
+      "阿爾巴尼亞",
+      "希臘",
+      "土耳其",
+      "北馬其頓"
+    ],
+    "correct": "北馬其頓"
+  },
+  {
+    "id": 372,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "哪個國家建造了巴黎的凱旋門？",
+    "options": [
+      "法國",
+      "德國",
+      "義大利",
+      "比利時"
+    ],
+    "correct": "法國"
+  },
+  {
+    "id": 373,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "明朝著名航海家鄭和航行於哪一片海域？",
+    "options": [
+      "地中海",
+      "印度洋",
+      "波羅的海",
+      "黑海"
+    ],
+    "correct": "印度洋"
+  },
+  {
+    "id": 374,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "南非反種族隔離運動領袖是誰？",
+    "options": [
+      "德斯蒙德・圖圖",
+      "羅伯特・穆加比",
+      "納爾遜・曼德拉",
+      "雅各布・祖馬"
+    ],
+    "correct": "納爾遜・曼德拉"
+  },
+  {
+    "id": 375,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "《漢摩拉比法典》屬於哪個古代文明？",
+    "options": [
+      "埃及",
+      "希臘",
+      "中國",
+      "巴比倫"
+    ],
+    "correct": "巴比倫"
+  },
+  {
+    "id": 376,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "第一次世界大戰的導火線是哪個事件？",
+    "options": [
+      "薩拉熱窩事件",
+      "珍珠港事件",
+      "波士頓茶會",
+      "閃電戰"
+    ],
+    "correct": "薩拉熱窩事件"
+  },
+  {
+    "id": 377,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "中世紀歐洲的黑死病主要由哪種疾病造成？",
+    "options": [
+      "霍亂",
+      "鼠疫",
+      "天花",
+      "麻疹"
+    ],
+    "correct": "鼠疫"
+  },
+  {
+    "id": 378,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "在大航海時代，哪個國家首先殖民巴西？",
+    "options": [
+      "西班牙",
+      "荷蘭",
+      "葡萄牙",
+      "英國"
+    ],
+    "correct": "葡萄牙"
+  },
+  {
+    "id": 379,
+    "category": "history",
+    "difficulty": "easy",
+    "question": "北美洲最早的永久英國殖民地位於哪裡？",
+    "options": [
+      "波士頓",
+      "紐約",
+      "費城",
+      "詹姆斯鎮"
+    ],
+    "correct": "詹姆斯鎮"
+  },
+  {
+    "id": 380,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "馬丁路德於1517年發表什麼文件挑戰天主教會？",
+    "options": [
+      "九十五條論綱",
+      "社會契約論",
+      "共產黨宣言",
+      "大憲章"
+    ],
+    "correct": "九十五條論綱"
+  },
+  {
+    "id": 381,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "哪一個條約結束了第一次世界大戰？",
+    "options": [
+      "威斯特伐利亞條約",
+      "凡爾賽條約",
+      "托爾德西利亞斯條約",
+      "布列斯特條約"
+    ],
+    "correct": "凡爾賽條約"
+  },
+  {
+    "id": 382,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "鄂圖曼帝國於1453年攻陷哪座城市，標誌著中世紀結束？",
+    "options": [
+      "羅馬",
+      "威尼斯",
+      "君士坦丁堡",
+      "雅典"
+    ],
+    "correct": "君士坦丁堡"
+  },
+  {
+    "id": 383,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "明朝與清朝交替發生於哪一年？",
+    "options": [
+      "1368年",
+      "1911年",
+      "1840年",
+      "1644年"
+    ],
+    "correct": "1644年"
+  },
+  {
+    "id": 384,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "日本明治維新開始於哪一年？",
+    "options": [
+      "1868年",
+      "1853年",
+      "1894年",
+      "1905年"
+    ],
+    "correct": "1868年"
+  },
+  {
+    "id": 385,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "巴黎和會上美國總統威爾遜提出什麼構想？",
+    "options": [
+      "四大自由",
+      "十四點和平原則",
+      "大東亞共榮圈",
+      "馬歇爾計畫"
+    ],
+    "correct": "十四點和平原則"
+  },
+  {
+    "id": 386,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "哪場戰役被認為是拿破崙帝國的最後敗仗？",
+    "options": [
+      "阿金庫爾戰役",
+      "特拉法加海戰",
+      "滑鐵盧戰役",
+      "萊比錫戰役"
+    ],
+    "correct": "滑鐵盧戰役"
+  },
+  {
+    "id": 387,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "中國辛亥革命推翻了哪個朝代？",
+    "options": [
+      "明朝",
+      "元朝",
+      "唐朝",
+      "清朝"
+    ],
+    "correct": "清朝"
+  },
+  {
+    "id": 388,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "瑪雅文明主要位於今天的哪個地區？",
+    "options": [
+      "中美洲",
+      "南歐",
+      "北非",
+      "西亞"
+    ],
+    "correct": "中美洲"
+  },
+  {
+    "id": 389,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "蘇伊士運河連結哪兩個海洋？",
+    "options": [
+      "黑海與里海",
+      "地中海與紅海",
+      "北海與波羅的海",
+      "大西洋與太平洋"
+    ],
+    "correct": "地中海與紅海"
+  },
+  {
+    "id": 390,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "誰是《社會契約論》的作者？",
+    "options": [
+      "洛克",
+      "霍布斯",
+      "盧梭",
+      "孟德斯鳩"
+    ],
+    "correct": "盧梭"
+  },
+  {
+    "id": 391,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "波士頓茶會事件主要是抗議哪一國家？",
+    "options": [
+      "法國",
+      "西班牙",
+      "荷蘭",
+      "英國"
+    ],
+    "correct": "英國"
+  },
+  {
+    "id": 392,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "印尼獨立後的首任總統是誰？",
+    "options": [
+      "蘇卡諾",
+      "蘇哈托",
+      "維多多",
+      "哈比比"
+    ],
+    "correct": "蘇卡諾"
+  },
+  {
+    "id": 393,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "十字軍東征的主要目的是奪回哪座城市？",
+    "options": [
+      "羅馬",
+      "耶路撒冷",
+      "大馬士革",
+      "伊斯坦堡"
+    ],
+    "correct": "耶路撒冷"
+  },
+  {
+    "id": 394,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "鄭成功於1662年從荷蘭人手中收復哪個地區？",
+    "options": [
+      "澎湖",
+      "呂宋",
+      "台灣",
+      "琉球"
+    ],
+    "correct": "台灣"
+  },
+  {
+    "id": 395,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "歷史上的絲綢之路連結中國與哪個地區？",
+    "options": [
+      "撒哈拉",
+      "北歐",
+      "印度洋群島",
+      "地中海沿岸"
+    ],
+    "correct": "地中海沿岸"
+  },
+  {
+    "id": 396,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "黑船事件迫使日本開國的國家是哪一個？",
+    "options": [
+      "美國",
+      "俄國",
+      "葡萄牙",
+      "荷蘭"
+    ],
+    "correct": "美國"
+  },
+  {
+    "id": 397,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "清末的戊戌變法由哪兩人領導？",
+    "options": [
+      "孫中山與黃興",
+      "康有為與梁啟超",
+      "李鴻章與袁世凱",
+      "曾國藩與左宗棠"
+    ],
+    "correct": "康有為與梁啟超"
+  },
+  {
+    "id": 398,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "哪個戰爭導致朝鮮半島在三八線分裂？",
+    "options": [
+      "中日戰爭",
+      "越戰",
+      "韓戰",
+      "甲午戰爭"
+    ],
+    "correct": "韓戰"
+  },
+  {
+    "id": 399,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "亞伯拉罕・林肯頒布的解放黑人宣言於哪一年生效？",
+    "options": [
+      "1776年",
+      "1914年",
+      "1896年",
+      "1863年"
+    ],
+    "correct": "1863年"
+  },
+  {
+    "id": 400,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "克里米亞戰爭主要是哪兩個國家對戰？",
+    "options": [
+      "俄羅斯與奧斯曼帝國",
+      "法國與普魯士",
+      "英國與荷蘭",
+      "西班牙與葡萄牙"
+    ],
+    "correct": "俄羅斯與奧斯曼帝國"
+  },
+  {
+    "id": 401,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "古希臘的雅典政治體制被稱為？",
+    "options": [
+      "君主制",
+      "民主制",
+      "寡頭制",
+      "神權制"
+    ],
+    "correct": "民主制"
+  },
+  {
+    "id": 402,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "羅馬帝國分裂為東西羅馬帝國是在誰統治時？",
+    "options": [
+      "君士坦丁",
+      "奧古斯都",
+      "狄奧多西一世",
+      "尼祿"
+    ],
+    "correct": "狄奧多西一世"
+  },
+  {
+    "id": 403,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "瑪麗安東尼皇后最終在什麼裝置上被處決？",
+    "options": [
+      "火刑柱",
+      "絞刑架",
+      "子彈",
+      "斷頭台"
+    ],
+    "correct": "斷頭台"
+  },
+  {
+    "id": 404,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "哪位探險家完成了首次環球航行？",
+    "options": [
+      "麥哲倫的船隊",
+      "哥倫布",
+      "庫克",
+      "達伽馬"
+    ],
+    "correct": "麥哲倫的船隊"
+  },
+  {
+    "id": 405,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "柏林圍牆在哪一年倒下？",
+    "options": [
+      "1975年",
+      "1989年",
+      "1995年",
+      "1991年"
+    ],
+    "correct": "1989年"
+  },
+  {
+    "id": 406,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "羅馬共和國的兩位最高官職被稱為什麼？",
+    "options": [
+      "護民官",
+      "法務官",
+      "執政官",
+      "法王"
+    ],
+    "correct": "執政官"
+  },
+  {
+    "id": 407,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "《解放奴隸宣言》頒布後，美國憲法哪一修正案正式廢除奴隸制度？",
+    "options": [
+      "第十修正案",
+      "第一修正案",
+      "第十五修正案",
+      "第十三修正案"
+    ],
+    "correct": "第十三修正案"
+  },
+  {
+    "id": 408,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "哪個東南亞古王國以吳哥窟聞名？",
+    "options": [
+      "高棉帝國",
+      "室利佛逝",
+      "蘇門答臘王國",
+      "千乘帝國"
+    ],
+    "correct": "高棉帝國"
+  },
+  {
+    "id": 409,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "冷戰時期的不結盟運動首次會議在哪個城市召開？",
+    "options": [
+      "日內瓦",
+      "貝爾格勒",
+      "雅加達",
+      "內羅畢"
+    ],
+    "correct": "貝爾格勒"
+  },
+  {
+    "id": 410,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "古巴飛彈危機發生於哪一年？",
+    "options": [
+      "1959年",
+      "1968年",
+      "1962年",
+      "1973年"
+    ],
+    "correct": "1962年"
+  },
+  {
+    "id": 411,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "魏瑪共和國於哪一年成立？",
+    "options": [
+      "1901年",
+      "1933年",
+      "1945年",
+      "1919年"
+    ],
+    "correct": "1919年"
+  },
+  {
+    "id": 412,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "馬歇爾計畫的主要目的是什麼？",
+    "options": [
+      "重建歐洲經濟",
+      "擴大殖民地",
+      "扶植軍政府",
+      "建立北約"
+    ],
+    "correct": "重建歐洲經濟"
+  },
+  {
+    "id": 413,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "《西班牙憲法》於1978年確立哪種政體？",
+    "options": [
+      "共和制",
+      "憲政君主制",
+      "聯邦制",
+      "社會主義國家"
+    ],
+    "correct": "憲政君主制"
+  },
+  {
+    "id": 414,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "南美洲的解放者西蒙・玻利瓦爾出生於哪個城市？",
+    "options": [
+      "波哥大",
+      "利馬",
+      "卡拉卡斯",
+      "基多"
+    ],
+    "correct": "卡拉卡斯"
+  },
+  {
+    "id": 415,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "《南京條約》是在哪一年簽訂？",
+    "options": [
+      "1858年",
+      "1895年",
+      "1901年",
+      "1842年"
+    ],
+    "correct": "1842年"
+  },
+  {
+    "id": 416,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "拿破崙於哪座島嶼被永久流放？",
+    "options": [
+      "聖赫勒拿島",
+      "厄爾巴島",
+      "科西嘉島",
+      "馬達加斯加"
+    ],
+    "correct": "聖赫勒拿島"
+  },
+  {
+    "id": 417,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "哪一場戰役確立了英國在印度的主導地位？",
+    "options": [
+      "滑鐵盧戰役",
+      "普拉西戰役",
+      "西班牙無敵艦隊之戰",
+      "特拉法加海戰"
+    ],
+    "correct": "普拉西戰役"
+  },
+  {
+    "id": 418,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "「鐵幕」一詞最早由誰使用來形容冷戰局勢？",
+    "options": [
+      "史達林",
+      "杜魯門",
+      "邱吉爾",
+      "羅斯福"
+    ],
+    "correct": "邱吉爾"
+  },
+  {
+    "id": 419,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "古代波斯帝國的首都波斯波利斯位於今日哪個國家？",
+    "options": [
+      "伊拉克",
+      "土耳其",
+      "敘利亞",
+      "伊朗"
+    ],
+    "correct": "伊朗"
+  },
+  {
+    "id": 420,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "《威斯特伐利亞和約》締結於哪一年？",
+    "options": [
+      "1648年",
+      "1492年",
+      "1707年",
+      "1815年"
+    ],
+    "correct": "1648年"
+  },
+  {
+    "id": 421,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "拜占庭帝國使用的主要語言是什麼？",
+    "options": [
+      "拉丁語",
+      "希臘語",
+      "阿拉伯語",
+      "科普特語"
+    ],
+    "correct": "希臘語"
+  },
+  {
+    "id": 422,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "日本鎌倉幕府的第一任將軍是誰？",
+    "options": [
+      "平清盛",
+      "足利尊氏",
+      "源賴朝",
+      "織田信長"
+    ],
+    "correct": "源賴朝"
+  },
+  {
+    "id": 423,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "《大憲章》簽署於哪一年？",
+    "options": [
+      "1066年",
+      "1453年",
+      "1666年",
+      "1215年"
+    ],
+    "correct": "1215年"
+  },
+  {
+    "id": 424,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "蒙古帝國分裂後，金帳汗國統治哪個地區？",
+    "options": [
+      "東歐草原",
+      "中亞沙漠",
+      "中東",
+      "南亞"
+    ],
+    "correct": "東歐草原"
+  },
+  {
+    "id": 425,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "葛底斯堡戰役發生於哪一年？",
+    "options": [
+      "1861年",
+      "1863年",
+      "1864年",
+      "1865年"
+    ],
+    "correct": "1863年"
+  },
+  {
+    "id": 426,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "義大利王國於哪一年宣布成立？",
+    "options": [
+      "1848年",
+      "1870年",
+      "1861年",
+      "1901年"
+    ],
+    "correct": "1861年"
+  },
+  {
+    "id": 427,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "二戰期間的諾曼第登陸代號為何？",
+    "options": [
+      "火炬行動",
+      "市場花園",
+      "海獅行動",
+      "霸王行動"
+    ],
+    "correct": "霸王行動"
+  },
+  {
+    "id": 428,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "《明治憲法》於哪一年頒布？",
+    "options": [
+      "1889年",
+      "1868年",
+      "1905年",
+      "1912年"
+    ],
+    "correct": "1889年"
+  },
+  {
+    "id": 429,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "阿茲特克帝國的首都特諾奇提特蘭位於今日哪座城市？",
+    "options": [
+      "庫斯科",
+      "墨西哥城",
+      "基多",
+      "特古西加巴"
+    ],
+    "correct": "墨西哥城"
+  },
+  {
+    "id": 430,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "NASA 為了讓大眾看到 Artemis III 任務的影像，選用哪一家公司提供雷射通訊能力？",
+    "options": [
+      "波音",
+      "藍色起源",
+      "SpaceX",
+      "洛克希德・馬丁"
+    ],
+    "correct": "SpaceX"
+  },
+  {
+    "id": 431,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "NASA 預計於 2026 年 8 月發射、用來研究暗能量與宇宙結構的太空望遠鏡是？",
+    "options": [
+      "哈伯太空望遠鏡",
+      "詹姆斯・韋伯太空望遠鏡",
+      "錢德拉 X 射線望遠鏡",
+      "Nancy Grace Roman 太空望遠鏡"
+    ],
+    "correct": "Nancy Grace Roman 太空望遠鏡"
+  },
+  {
+    "id": 432,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "NASA 的 Psyche 任務目前正前往研究哪一類天體？",
+    "options": [
+      "金屬含量可能很高的小行星",
+      "木星的衛星",
+      "火星的極冠",
+      "彗星"
+    ],
+    "correct": "金屬含量可能很高的小行星"
+  },
+  {
+    "id": 433,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "2026 年 7 月台灣「王爺上太空」試航任務，結合了太空科技與哪一項在地文化元素？",
+    "options": [
+      "布袋戲",
+      "王爺信仰",
+      "茶文化",
+      "客家山歌"
+    ],
+    "correct": "王爺信仰"
+  },
+  {
+    "id": 434,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "WHO 於 2026 年發布指南指出，最多約多少比例的失智症風險有機會預防或延後？",
+    "options": [
+      "10%",
+      "25%",
+      "45%",
+      "70%"
+    ],
+    "correct": "45%"
+  },
+  {
+    "id": 435,
+    "category": "current-affairs",
+    "difficulty": "hard",
+    "question": "WHO 在 2026 年 7 月列入緊急使用清單的首個 Bundibugyo 伊波拉病毒診斷工具，主要用途是什麼？",
+    "options": [
+      "製造疫苗",
+      "治療發燒",
+      "追蹤蚊蟲數量",
+      "快速診斷感染"
+    ],
+    "correct": "快速診斷感染"
+  },
+  {
+    "id": 436,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "2026 年 7 月，哪一個國家獲 WHO 認證已消除沙眼這項公共衛生問題？",
+    "options": [
+      "薩爾瓦多",
+      "哥斯大黎加",
+      "摩洛哥",
+      "菲律賓"
+    ],
+    "correct": "薩爾瓦多"
+  },
+  {
+    "id": 437,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "NASA 選定的 Nancy Grace Roman 太空望遠鏡，預定從哪個美國太空中心發射？",
+    "options": [
+      "休士頓太空中心",
+      "甘迺迪太空中心",
+      "甘迺迪航太中心以外的范登堡基地",
+      "華勒普斯飛行設施"
+    ],
+    "correct": "甘迺迪太空中心"
+  },
+  {
+    "id": 438,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "2026 FIFA 世界盃的官方吉祥物在近期新聞中被提到要推廣哪個理念？",
+    "options": [
+      "深海探索",
+      "古典音樂",
+      "永續發展",
+      "冬季運動"
+    ],
+    "correct": "永續發展"
+  },
+  {
+    "id": 439,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "2026 FIFA 世界盃由哪三個國家共同主辦？",
+    "options": [
+      "巴西、阿根廷、智利",
+      "英國、愛爾蘭、法國",
+      "西班牙、葡萄牙、摩洛哥",
+      "加拿大、墨西哥、美國"
+    ],
+    "correct": "加拿大、墨西哥、美國"
+  },
+  {
+    "id": 440,
+    "category": "current-affairs",
+    "difficulty": "hard",
+    "question": "NASA 的 Artemis III 任務，預計讓太空人前往哪個天體附近進行任務？",
+    "options": [
+      "月球",
+      "火星",
+      "金星",
+      "木星"
+    ],
+    "correct": "月球"
+  },
+  {
+    "id": 441,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "2026 年 7 月台灣教育部公布的「王爺上太空」任務，發射時間約在台灣時間哪一天？",
+    "options": [
+      "6 月 7 日",
+      "7 月 7 日",
+      "7 月 17 日",
+      "8 月 7 日"
+    ],
+    "correct": "7 月 7 日"
+  },
+  {
+    "id": 442,
+    "category": "current-affairs",
+    "difficulty": "hard",
+    "question": "WHO 2026 年 7 月的新聞指出，若目前趨勢持續，2050 年全球新發生的癌症病例可能如何變化？",
+    "options": [
+      "減少一半",
+      "維持不變",
+      "接近增加一倍",
+      "增加約十倍"
+    ],
+    "correct": "接近增加一倍"
+  },
+  {
+    "id": 443,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "NASA 2026 年 7 月的任務消息提到，國際太空站新一批任務人員搭乘哪種俄羅斯載人太空船抵達？",
+    "options": [
+      "太空梭",
+      "獵鷹 9 號",
+      "龍飛船",
+      "聯盟號"
+    ],
+    "correct": "聯盟號"
+  },
+  {
+    "id": 444,
+    "category": "current-affairs",
+    "difficulty": "hard",
+    "question": "FIFA 2026 世界盃新聞中，哪位球星在堪薩斯城的賽事故事中受到特別提及？",
+    "options": [
+      "梅西",
+      "姆巴佩",
+      "哈蘭德",
+      "內馬爾"
+    ],
+    "correct": "梅西"
+  },
+  {
+    "id": 445,
+    "category": "current-affairs",
+    "difficulty": "medium",
+    "question": "2026 年 7 月 NASA 提到的 LINK 機器人服務太空船，主要展示哪種太空任務能力？",
+    "options": [
+      "在月球挖掘冰",
+      "在軌道上提升衛星軌道",
+      "載人登陸火星",
+      "清理海洋垃圾"
+    ],
+    "correct": "在軌道上提升衛星軌道"
+  },
+  {
+    "id": 446,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "世界上最大的島嶼是哪一個？",
+    "options": [
+      "新幾內亞",
+      "婆羅洲",
+      "格陵蘭",
+      "馬達加斯加"
+    ],
+    "correct": "格陵蘭"
+  },
+  {
+    "id": 447,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一條河流流經埃及並注入地中海？",
+    "options": [
+      "亞馬遜河",
+      "多瑙河",
+      "恆河",
+      "尼羅河"
+    ],
+    "correct": "尼羅河"
+  },
+  {
+    "id": 448,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "安地斯山脈主要位於哪個大陸？",
+    "options": [
+      "南美洲",
+      "北美洲",
+      "亞洲",
+      "非洲"
+    ],
+    "correct": "南美洲"
+  },
+  {
+    "id": 449,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一個國家以「千島之國」著稱？",
+    "options": [
+      "菲律賓",
+      "印尼",
+      "日本",
+      "希臘"
+    ],
+    "correct": "印尼"
+  },
+  {
+    "id": 450,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "博斯普魯斯海峽分隔哪兩個大洲？",
+    "options": [
+      "亞洲與非洲",
+      "歐洲與非洲",
+      "歐洲與亞洲",
+      "北美洲與南美洲"
+    ],
+    "correct": "歐洲與亞洲"
+  },
+  {
+    "id": 451,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "撒哈拉沙漠位於哪個大洲？",
+    "options": [
+      "亞洲",
+      "澳洲",
+      "南美洲",
+      "非洲"
+    ],
+    "correct": "非洲"
+  },
+  {
+    "id": 452,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "世界最深的湖泊是？",
+    "options": [
+      "貝加爾湖",
+      "里海",
+      "蘇必利爾湖",
+      "維多利亞湖"
+    ],
+    "correct": "貝加爾湖"
+  },
+  {
+    "id": 453,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪個國家同時橫跨歐洲與亞洲？",
+    "options": [
+      "葡萄牙",
+      "土耳其",
+      "埃及",
+      "印度"
+    ],
+    "correct": "土耳其"
+  },
+  {
+    "id": 454,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "巴拿馬運河連接哪兩個大洋？",
+    "options": [
+      "太平洋與印度洋",
+      "大西洋與北冰洋",
+      "大西洋與太平洋",
+      "印度洋與南冰洋"
+    ],
+    "correct": "大西洋與太平洋"
+  },
+  {
+    "id": 455,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "喜馬拉雅山脈的最高峰是哪一座？",
+    "options": [
+      "K2",
+      "干城章嘉峰",
+      "南迦帕爾巴特峰",
+      "珠穆朗瑪峰"
+    ],
+    "correct": "珠穆朗瑪峰"
+  },
+  {
+    "id": 456,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪個國家擁有世界上最長的海岸線？",
+    "options": [
+      "加拿大",
+      "俄羅斯",
+      "澳洲",
+      "美國"
+    ],
+    "correct": "加拿大"
+  },
+  {
+    "id": 457,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "維蘇威火山位於哪個國家？",
+    "options": [
+      "希臘",
+      "義大利",
+      "冰島",
+      "墨西哥"
+    ],
+    "correct": "義大利"
+  },
+  {
+    "id": 458,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "亞馬遜雨林主要位於哪個國家？",
+    "options": [
+      "哥倫比亞",
+      "秘魯",
+      "巴西",
+      "玻利維亞"
+    ],
+    "correct": "巴西"
+  },
+  {
+    "id": 459,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪一座城市被稱為「永恆之城」？",
+    "options": [
+      "雅典",
+      "巴黎",
+      "耶路撒冷",
+      "羅馬"
+    ],
+    "correct": "羅馬"
+  },
+  {
+    "id": 460,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "哪個海域因高鹽度而讓人容易漂浮？",
+    "options": [
+      "死海",
+      "黑海",
+      "珊瑚海",
+      "北海"
+    ],
+    "correct": "死海"
+  },
+  {
+    "id": 461,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "紐西蘭的南島以哪座著名山脈為主？",
+    "options": [
+      "洛磯山脈",
+      "南阿爾卑斯山",
+      "烏拉山脈",
+      "阿特拉斯山脈"
+    ],
+    "correct": "南阿爾卑斯山"
+  },
+  {
+    "id": 462,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "世界最大的珊瑚礁系統位於哪個國家附近？",
+    "options": [
+      "日本",
+      "菲律賓",
+      "澳洲",
+      "馬爾地夫"
+    ],
+    "correct": "澳洲"
+  },
+  {
+    "id": 463,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪個國家的國土形狀常被比喻成靴子？",
+    "options": [
+      "西班牙",
+      "希臘",
+      "克羅埃西亞",
+      "義大利"
+    ],
+    "correct": "義大利"
+  },
+  {
+    "id": 464,
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "多瑙河最後注入哪個海？",
+    "options": [
+      "黑海",
+      "地中海",
+      "波羅的海",
+      "北海"
+    ],
+    "correct": "黑海"
+  },
+  {
+    "id": 465,
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "哪個城市坐落在泰晤士河畔？",
+    "options": [
+      "都柏林",
+      "倫敦",
+      "里斯本",
+      "布魯塞爾"
+    ],
+    "correct": "倫敦"
+  },
+  {
+    "id": 466,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "古羅馬競技場主要用來舉辦什麼活動？",
+    "options": [
+      "國王加冕",
+      "貿易展覽",
+      "公共表演與角鬥",
+      "天文觀測"
+    ],
+    "correct": "公共表演與角鬥"
+  },
+  {
+    "id": 467,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "古埃及人使用哪種文字？",
+    "options": [
+      "楔形文字",
+      "甲骨文",
+      "腓尼基字母",
+      "象形文字"
+    ],
+    "correct": "象形文字"
+  },
+  {
+    "id": 468,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "文藝復興時期的核心思想之一是什麼？",
+    "options": [
+      "人文主義",
+      "神權至上",
+      "封建閉關",
+      "機械決定論"
+    ],
+    "correct": "人文主義"
+  },
+  {
+    "id": 469,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "古希臘奧運會最初是為了祭祀哪位神？",
+    "options": [
+      "阿波羅",
+      "宙斯",
+      "雅典娜",
+      "波賽頓"
+    ],
+    "correct": "宙斯"
+  },
+  {
+    "id": 470,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "《羅馬帝國衰亡史》的作者是誰？",
+    "options": [
+      "托克維爾",
+      "伏爾泰",
+      "愛德華・吉朋",
+      "但丁"
+    ],
+    "correct": "愛德華・吉朋"
+  },
+  {
+    "id": 471,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "工業革命最早大規模發生在哪個國家？",
+    "options": [
+      "法國",
+      "德國",
+      "美國",
+      "英國"
+    ],
+    "correct": "英國"
+  },
+  {
+    "id": 472,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "美國《權利法案》前十條修正案主要保障什麼？",
+    "options": [
+      "公民基本權利",
+      "總統任期",
+      "州界劃分",
+      "貨幣制度"
+    ],
+    "correct": "公民基本權利"
+  },
+  {
+    "id": 473,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "古代絲綢之路最重要的作用之一是什麼？",
+    "options": [
+      "建立海底電纜",
+      "促進跨地域貿易與交流",
+      "運送石油",
+      "劃分時區"
+    ],
+    "correct": "促進跨地域貿易與交流"
+  },
+  {
+    "id": 474,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "啟蒙時代的思想家孟德斯鳩提出哪項重要政治理念？",
+    "options": [
+      "君權神授",
+      "計畫經濟",
+      "權力分立",
+      "種姓制度"
+    ],
+    "correct": "權力分立"
+  },
+  {
+    "id": 475,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "第二次世界大戰期間，日本偷襲了哪個美國海軍基地？",
+    "options": [
+      "關島",
+      "檀香山港",
+      "聖地牙哥",
+      "珍珠港"
+    ],
+    "correct": "珍珠港"
+  },
+  {
+    "id": 476,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "古巴革命後成為古巴主要領導人的是誰？",
+    "options": [
+      "菲德爾・卡斯楚",
+      "切・格瓦拉",
+      "巴蒂斯塔",
+      "胡志明"
+    ],
+    "correct": "菲德爾・卡斯楚"
+  },
+  {
+    "id": 477,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "哪一場革命以攻陷巴士底監獄作為象徵事件？",
+    "options": [
+      "俄國革命",
+      "法國大革命",
+      "光榮革命",
+      "工業革命"
+    ],
+    "correct": "法國大革命"
+  },
+  {
+    "id": 478,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "冷戰期間的「太空競賽」主要是哪兩國之間？",
+    "options": [
+      "英國與法國",
+      "中國與日本",
+      "美國與蘇聯",
+      "印度與巴基斯坦"
+    ],
+    "correct": "美國與蘇聯"
+  },
+  {
+    "id": 479,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "古代中國的科舉制度主要用來選拔什麼人才？",
+    "options": [
+      "工匠",
+      "商人",
+      "軍樂隊",
+      "官員"
+    ],
+    "correct": "官員"
+  },
+  {
+    "id": 480,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "《物種起源》的作者是誰？",
+    "options": [
+      "查爾斯・達爾文",
+      "艾薩克・牛頓",
+      "路易・巴斯德",
+      "格雷戈爾・孟德爾"
+    ],
+    "correct": "查爾斯・達爾文"
+  },
+  {
+    "id": 481,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "哪個文明使用楔形文字並興起於兩河流域？",
+    "options": [
+      "印加人",
+      "蘇美人",
+      "維京人",
+      "毛利人"
+    ],
+    "correct": "蘇美人"
+  },
+  {
+    "id": 482,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "印度獨立運動中的「食鹽進軍」由誰領導？",
+    "options": [
+      "尼赫魯",
+      "泰戈爾",
+      "甘地",
+      "真納"
+    ],
+    "correct": "甘地"
+  },
+  {
+    "id": 483,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "古代腓尼基人最擅長哪一項活動？",
+    "options": [
+      "馴養恐龍",
+      "火藥製造",
+      "高山採礦",
+      "航海與貿易"
+    ],
+    "correct": "航海與貿易"
+  },
+  {
+    "id": 484,
+    "category": "history",
+    "difficulty": "hard",
+    "question": "柏林圍牆主要象徵哪種政治對立？",
+    "options": [
+      "東西方冷戰",
+      "南北戰爭",
+      "宗教改革",
+      "殖民競爭"
+    ],
+    "correct": "東西方冷戰"
+  },
+  {
+    "id": 485,
+    "category": "history",
+    "difficulty": "medium",
+    "question": "世界第一部成文憲法通常被認為是哪一部？",
+    "options": [
+      "法國憲法",
+      "美國憲法",
+      "大日本帝國憲法",
+      "聯合國憲章"
+    ],
+    "correct": "美國憲法"
+  },
+  {
+    "id": 486,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "光年是用來衡量什麼的單位？",
+    "options": [
+      "時間",
+      "亮度",
+      "距離",
+      "質量"
+    ],
+    "correct": "距離"
+  },
+  {
+    "id": 487,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "人體中負責過濾血液並形成尿液的器官是？",
+    "options": [
+      "肝臟",
+      "胰臟",
+      "脾臟",
+      "腎臟"
+    ],
+    "correct": "腎臟"
+  },
+  {
+    "id": 488,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "DNA 雙股螺旋結構的兩位主要發現者是？",
+    "options": [
+      "華生與克里克",
+      "牛頓與胡克",
+      "達爾文與孟德爾",
+      "居禮夫婦"
+    ],
+    "correct": "華生與克里克"
+  },
+  {
+    "id": 489,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "植物蒸散作用主要透過哪個構造？",
+    "options": [
+      "根毛",
+      "氣孔",
+      "花粉",
+      "木質部"
+    ],
+    "correct": "氣孔"
+  },
+  {
+    "id": 490,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "黑洞的事件視界代表什麼？",
+    "options": [
+      "黑洞的固體表面",
+      "星系的外圍",
+      "連光也無法逃離的邊界",
+      "宇宙的起點"
+    ],
+    "correct": "連光也無法逃離的邊界"
+  },
+  {
+    "id": 491,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪一種血型通常被稱為紅血球的萬用捐血者？",
+    "options": [
+      "AB 型陽性",
+      "A 型陽性",
+      "B 型陰性",
+      "O 型陰性"
+    ],
+    "correct": "O 型陰性"
+  },
+  {
+    "id": 492,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "在生態系中，分解者主要扮演什麼角色？",
+    "options": [
+      "分解有機物並回收養分",
+      "製造陽光",
+      "捕食所有動物",
+      "固定行星軌道"
+    ],
+    "correct": "分解有機物並回收養分"
+  },
+  {
+    "id": 493,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "酵母菌讓麵包膨脹主要產生哪種氣體？",
+    "options": [
+      "氧氣",
+      "二氧化碳",
+      "氮氣",
+      "氫氣"
+    ],
+    "correct": "二氧化碳"
+  },
+  {
+    "id": 494,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "量子力學中的「波粒二象性」描述什麼現象？",
+    "options": [
+      "光只能直線傳播",
+      "物體不能被觀測",
+      "微觀粒子同時呈現波與粒子特性",
+      "時間停止流動"
+    ],
+    "correct": "微觀粒子同時呈現波與粒子特性"
+  },
+  {
+    "id": 495,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "人體吸收大部分養分的部位是？",
+    "options": [
+      "胃",
+      "大腸",
+      "食道",
+      "小腸"
+    ],
+    "correct": "小腸"
+  },
+  {
+    "id": 496,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "哪一種粒子不帶電？",
+    "options": [
+      "中子",
+      "電子",
+      "質子",
+      "正電子"
+    ],
+    "correct": "中子"
+  },
+  {
+    "id": 497,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "地球大氣層中，最接近地面的那一層是？",
+    "options": [
+      "平流層",
+      "對流層",
+      "中氣層",
+      "熱氣層"
+    ],
+    "correct": "對流層"
+  },
+  {
+    "id": 498,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "超導體的重要特性之一是什麼？",
+    "options": [
+      "永遠不會發熱",
+      "只能傳導光",
+      "電阻在特定條件下降為零",
+      "會自行產生燃料"
+    ],
+    "correct": "電阻在特定條件下降為零"
+  },
+  {
+    "id": 499,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "彩色顯示器常用哪三種光的原色混合？",
+    "options": [
+      "紅、黃、藍",
+      "黑、白、灰",
+      "青、洋紅、黃",
+      "紅、綠、藍"
+    ],
+    "correct": "紅、綠、藍"
+  },
+  {
+    "id": 500,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "宇宙微波背景輻射通常被視為哪項理論的重要證據？",
+    "options": [
+      "大爆炸理論",
+      "板塊構造理論",
+      "細胞學說",
+      "相對論的引力波"
+    ],
+    "correct": "大爆炸理論"
+  },
+  {
+    "id": 501,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "哪種營養素是構成肌肉與酵素的重要材料？",
+    "options": [
+      "水",
+      "蛋白質",
+      "膳食纖維",
+      "膽固醇"
+    ],
+    "correct": "蛋白質"
+  },
+  {
+    "id": 502,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "火箭在太空中仍能前進，主要依靠哪個物理原理？",
+    "options": [
+      "浮力",
+      "靜電感應",
+      "作用力與反作用力",
+      "毛細作用"
+    ],
+    "correct": "作用力與反作用力"
+  },
+  {
+    "id": 503,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "珊瑚礁的主要建造者是哪一類生物？",
+    "options": [
+      "海綿",
+      "海草",
+      "水母",
+      "珊瑚蟲"
+    ],
+    "correct": "珊瑚蟲"
+  },
+  {
+    "id": 504,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "疫苗的主要作用是讓免疫系統先建立什麼？",
+    "options": [
+      "免疫記憶",
+      "骨骼",
+      "消化酵素",
+      "血糖"
+    ],
+    "correct": "免疫記憶"
+  },
+  {
+    "id": 505,
+    "category": "science",
+    "difficulty": "medium",
+    "question": "月球表面重力約為地球的多少？",
+    "options": [
+      "二分之一",
+      "六分之一",
+      "三分之一",
+      "十分之一"
+    ],
+    "correct": "六分之一"
+  },
+  {
+    "id": 506,
+    "category": "science",
+    "difficulty": "hard",
+    "question": "研究地震時，科學家常用哪種儀器記錄地面振動？",
+    "options": [
+      "氣壓計",
+      "光度計",
+      "地震儀",
+      "濕度計"
+    ],
+    "correct": "地震儀"
+  },
+  {
+    "id": 507,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "足球比賽中，越位規則主要限制哪一種進攻位置？",
+    "options": [
+      "守門員用手接球",
+      "球員在界外發球",
+      "裁判吹哨時間",
+      "進攻球員提前站在防守線後方"
+    ],
+    "correct": "進攻球員提前站在防守線後方"
+  },
+  {
+    "id": 508,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "籃球中的「大三元」通常指單場三項數據都達到多少？",
+    "options": [
+      "10 次以上",
+      "5 次以上",
+      "15 次以上",
+      "20 次以上"
+    ],
+    "correct": "10 次以上"
+  },
+  {
+    "id": 509,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "網球四大滿貫中，唯一在草地上舉行的是哪一項？",
+    "options": [
+      "法國網球公開賽",
+      "溫布頓",
+      "美國網球公開賽",
+      "澳洲網球公開賽"
+    ],
+    "correct": "溫布頓"
+  },
+  {
+    "id": 510,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "棒球中，雙殺通常代表一次防守行動造成幾個出局？",
+    "options": [
+      "一個",
+      "三個",
+      "兩個",
+      "四個"
+    ],
+    "correct": "兩個"
+  },
+  {
+    "id": 511,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "鐵人三項的標準項目依序為何？",
+    "options": [
+      "跑步、游泳、自由車",
+      "自由車、跑步、游泳",
+      "游泳、跑步、自由車",
+      "游泳、自由車、跑步"
+    ],
+    "correct": "游泳、自由車、跑步"
+  },
+  {
+    "id": 512,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "奧運會五環中，哪個顏色不在五環之中？",
+    "options": [
+      "紫色",
+      "藍色",
+      "黃色",
+      "綠色"
+    ],
+    "correct": "紫色"
+  },
+  {
+    "id": 513,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "在排球比賽中，一隊通常最多可觸球幾次再把球回擊過網？",
+    "options": [
+      "兩次",
+      "三次",
+      "四次",
+      "五次"
+    ],
+    "correct": "三次"
+  },
+  {
+    "id": 514,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "高爾夫球的標準桿數稱為什麼？",
+    "options": [
+      "Ace",
+      "Set",
+      "Par",
+      "Round"
+    ],
+    "correct": "Par"
+  },
+  {
+    "id": 515,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "國際象棋中，哪一個棋子可以沿斜線任意格移動？",
+    "options": [
+      "車",
+      "馬",
+      "兵",
+      "象"
+    ],
+    "correct": "象"
+  },
+  {
+    "id": 516,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "馬拉松名稱源自哪個國家的地名？",
+    "options": [
+      "希臘",
+      "義大利",
+      "英國",
+      "埃及"
+    ],
+    "correct": "希臘"
+  },
+  {
+    "id": 517,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "自由車環法賽的總冠軍通常穿什麼顏色的領騎衫？",
+    "options": [
+      "綠色",
+      "黃色",
+      "白色",
+      "紅色"
+    ],
+    "correct": "黃色"
+  },
+  {
+    "id": 518,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "棒球投手投出「完美比賽」時，對手全場最多有幾名打者上壘？",
+    "options": [
+      "一人",
+      "三人",
+      "零人",
+      "九人"
+    ],
+    "correct": "零人"
+  },
+  {
+    "id": 519,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "拳擊比賽中，裁判讀秒到十通常代表什麼結果？",
+    "options": [
+      "換場休息",
+      "加賽開始",
+      "犯規警告",
+      "擊倒出局"
+    ],
+    "correct": "擊倒出局"
+  },
+  {
+    "id": 520,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "羽球雙打場地相較單打場地，主要差異是？",
+    "options": [
+      "雙打場地較寬",
+      "雙打場地較短",
+      "雙打場地沒有底線",
+      "雙打場地沒有發球線"
+    ],
+    "correct": "雙打場地較寬"
+  },
+  {
+    "id": 521,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "F1 排位賽最重要的直接目標之一是爭取什麼？",
+    "options": [
+      "較多替補車手",
+      "較佳發車位置",
+      "最長維修時間",
+      "最多安全車圈數"
+    ],
+    "correct": "較佳發車位置"
+  },
+  {
+    "id": 522,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "跆拳道比賽主要使用哪種護具保護軀幹？",
+    "options": [
+      "護腕",
+      "護膝",
+      "護胸",
+      "護頸"
+    ],
+    "correct": "護胸"
+  },
+  {
+    "id": 523,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "棒球中的 ERA 主要用來衡量投手的哪項表現？",
+    "options": [
+      "平均全壘打",
+      "平均盜壘",
+      "平均安打距離",
+      "平均責失分"
+    ],
+    "correct": "平均責失分"
+  },
+  {
+    "id": 524,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "足球比賽中，角球從哪個位置開出？",
+    "options": [
+      "球門兩側的角落弧線",
+      "中圈",
+      "十二碼點",
+      "替補席旁"
+    ],
+    "correct": "球門兩側的角落弧線"
+  },
+  {
+    "id": 525,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "現代五項通常包含射擊、擊劍、游泳，以及哪兩項？",
+    "options": [
+      "籃球與划船",
+      "馬術與跑步",
+      "網球與滑雪",
+      "自由車與攀岩"
+    ],
+    "correct": "馬術與跑步"
+  },
+  {
+    "id": 526,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "棒球中，盜壘成功需要跑壘員在什麼時機離壘？",
+    "options": [
+      "裁判宣布換局前",
+      "球飛出界外後",
+      "投手投球後奔向下一壘",
+      "捕手離開本壘後"
+    ],
+    "correct": "投手投球後奔向下一壘"
+  },
+  {
+    "id": 527,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "《蒙娜麗莎》的作者是誰？",
+    "options": [
+      "米開朗基羅",
+      "拉斐爾",
+      "林布蘭",
+      "李奧納多・達文西"
+    ],
+    "correct": "李奧納多・達文西"
+  },
+  {
+    "id": 528,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "爵士樂最常被認為起源於哪個國家？",
+    "options": [
+      "美國",
+      "巴西",
+      "法國",
+      "古巴"
+    ],
+    "correct": "美國"
+  },
+  {
+    "id": 529,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "日本浮世繪藝術家葛飾北齋最著名的作品之一是？",
+    "options": [
+      "睡蓮",
+      "神奈川沖浪裏",
+      "最後的晚餐",
+      "吶喊"
+    ],
+    "correct": "神奈川沖浪裏"
+  },
+  {
+    "id": 530,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "莎士比亞的《羅密歐與茱麗葉》主要以哪座城市為背景？",
+    "options": [
+      "威尼斯",
+      "米蘭",
+      "維洛那",
+      "佛羅倫斯"
+    ],
+    "correct": "維洛那"
+  },
+  {
+    "id": 531,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "古典芭蕾《天鵝湖》的作曲家是誰？",
+    "options": [
+      "貝多芬",
+      "巴哈",
+      "舒伯特",
+      "柴可夫斯基"
+    ],
+    "correct": "柴可夫斯基"
+  },
+  {
+    "id": 532,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "義大利料理中的 Risotto 主要是哪一類食物？",
+    "options": [
+      "燉飯",
+      "麵包",
+      "湯品",
+      "甜點"
+    ],
+    "correct": "燉飯"
+  },
+  {
+    "id": 533,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "電影剪接中，將兩個畫面平行交替呈現常用來表達什麼？",
+    "options": [
+      "時間完全停止",
+      "同時發生的不同事件",
+      "角色消失",
+      "畫面失焦"
+    ],
+    "correct": "同時發生的不同事件"
+  },
+  {
+    "id": 534,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "《小王子》的作者是誰？",
+    "options": [
+      "馬克・吐溫",
+      "儒勒・凡爾納",
+      "聖修伯里",
+      "安徒生"
+    ],
+    "correct": "聖修伯里"
+  },
+  {
+    "id": 535,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "印象派畫家莫內的《睡蓮》系列主要描繪什麼？",
+    "options": [
+      "城市街道",
+      "沙漠風景",
+      "海上戰船",
+      "花園池塘景色"
+    ],
+    "correct": "花園池塘景色"
+  },
+  {
+    "id": 536,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "日本傳統戲劇「能」的表演特色之一是？",
+    "options": [
+      "使用面具",
+      "完全沒有音樂",
+      "只由兒童演出",
+      "必須在水中演出"
+    ],
+    "correct": "使用面具"
+  },
+  {
+    "id": 537,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "文學中的「反烏托邦」通常描寫哪種社會？",
+    "options": [
+      "沒有任何規則的原始社會",
+      "表面完美但高度壓迫的社會",
+      "人人富裕的理想國",
+      "只有機器人的社會"
+    ],
+    "correct": "表面完美但高度壓迫的社會"
+  },
+  {
+    "id": 538,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "哪一種樂器通常有 88 個琴鍵？",
+    "options": [
+      "小提琴",
+      "長笛",
+      "鋼琴",
+      "豎琴"
+    ],
+    "correct": "鋼琴"
+  },
+  {
+    "id": 539,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "攝影中的「景深」主要指什麼？",
+    "options": [
+      "鏡頭的重量",
+      "照片的檔案大小",
+      "快門按鈕的深度",
+      "畫面中清晰可接受的距離範圍"
+    ],
+    "correct": "畫面中清晰可接受的距離範圍"
+  },
+  {
+    "id": 540,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "希臘沙拉常見的主要乳酪是哪一種？",
+    "options": [
+      "菲達乳酪",
+      "藍紋乳酪",
+      "帕馬森乳酪",
+      "馬斯卡彭乳酪"
+    ],
+    "correct": "菲達乳酪"
+  },
+  {
+    "id": 541,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "博物館保存紙本文物時，通常要避免哪種環境？",
+    "options": [
+      "穩定低溫",
+      "高溫高濕與強光",
+      "避光保存",
+      "適度通風"
+    ],
+    "correct": "高溫高濕與強光"
+  },
+  {
+    "id": 542,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "電影中的「配樂」主要扮演什麼功能？",
+    "options": [
+      "取代所有對白",
+      "增加畫面亮度",
+      "營造情緒與氣氛",
+      "控制觀眾座位"
+    ],
+    "correct": "營造情緒與氣氛"
+  },
+  {
+    "id": 543,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "古典建築中的「拱頂」主要利用哪種結構分散重量？",
+    "options": [
+      "懸吊電纜",
+      "液壓支撐",
+      "磁力漂浮",
+      "拱形受力"
+    ],
+    "correct": "拱形受力"
+  },
+  {
+    "id": 544,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "法國料理中的 Ratatouille 主要是一道什麼菜？",
+    "options": [
+      "蔬菜燉菜",
+      "海鮮生魚片",
+      "奶油蛋糕",
+      "烤牛排"
+    ],
+    "correct": "蔬菜燉菜"
+  },
+  {
+    "id": 545,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "「蒙太奇」一詞在電影藝術中通常與哪項技術相關？",
+    "options": [
+      "現場收音",
+      "剪接組合",
+      "服裝設計",
+      "燈光染色"
+    ],
+    "correct": "剪接組合"
+  },
+  {
+    "id": 546,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "足球比賽每隊上場球員人數是多少？",
+    "options": [
+      "9人",
+      "10人",
+      "11人",
+      "12人"
+    ],
+    "correct": "11人"
+  },
+  {
+    "id": 547,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "NBA是一個屬於哪種運動的聯盟？",
+    "options": [
+      "棒球",
+      "足球",
+      "冰球",
+      "籃球"
+    ],
+    "correct": "籃球"
+  },
+  {
+    "id": 548,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "網球大滿貫比賽共有幾個？",
+    "options": [
+      "4個",
+      "3個",
+      "5個",
+      "6個"
+    ],
+    "correct": "4個"
+  },
+  {
+    "id": 549,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "奧運會每隔幾年舉辦一次？",
+    "options": [
+      "2年",
+      "4年",
+      "6年",
+      "8年"
+    ],
+    "correct": "4年"
+  },
+  {
+    "id": 550,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "棒球比賽一次上壘的最高分稱為什麼？",
+    "options": [
+      "三壘打",
+      "二壘打",
+      "全壘打",
+      "保送"
+    ],
+    "correct": "全壘打"
+  },
+  {
+    "id": 551,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "馬拉松的標準距離是多少公里？",
+    "options": [
+      "21.0975公里",
+      "10公里",
+      "50公里",
+      "42.195公里"
+    ],
+    "correct": "42.195公里"
+  },
+  {
+    "id": 552,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "羽毛球比賽每局多少分為勝？",
+    "options": [
+      "21分",
+      "11分",
+      "15分",
+      "25分"
+    ],
+    "correct": "21分"
+  },
+  {
+    "id": 553,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "FIFA世界盃足球賽多久舉行一次？",
+    "options": [
+      "2年",
+      "4年",
+      "3年",
+      "5年"
+    ],
+    "correct": "4年"
+  },
+  {
+    "id": 554,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "桌球發球時球至少要彈幾次？",
+    "options": [
+      "一次",
+      "三次",
+      "兩次",
+      "四次"
+    ],
+    "correct": "兩次"
+  },
+  {
+    "id": 555,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "一場籃球比賽分成幾節？",
+    "options": [
+      "2節",
+      "3節",
+      "5節",
+      "4節"
+    ],
+    "correct": "4節"
+  },
+  {
+    "id": 556,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "奧運五環的顏色代表什麼？",
+    "options": [
+      "五大洲",
+      "五種運動",
+      "五位創辦人",
+      "五種精神"
+    ],
+    "correct": "五大洲"
+  },
+  {
+    "id": 557,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "足球場上負責守門的是哪個位置？",
+    "options": [
+      "後衛",
+      "守門員",
+      "中場",
+      "前鋒"
+    ],
+    "correct": "守門員"
+  },
+  {
+    "id": 558,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "網球賽事排名積分制度稱為什麼？",
+    "options": [
+      "FIFA排名",
+      "ELO分",
+      "ATP/WTA積分",
+      "UEFA積分"
+    ],
+    "correct": "ATP/WTA積分"
+  },
+  {
+    "id": 559,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "在高爾夫球中，低於標準桿一桿稱為？",
+    "options": [
+      "老鷹",
+      "柏忌",
+      "信天翁",
+      "小鳥"
+    ],
+    "correct": "小鳥"
+  },
+  {
+    "id": 560,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "田徑中的100公尺短跑起跑台稱為什麼？",
+    "options": [
+      "起跑器",
+      "踏板",
+      "助跑器",
+      "引擎"
+    ],
+    "correct": "起跑器"
+  },
+  {
+    "id": 561,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "柔道起源於哪個國家？",
+    "options": [
+      "韓國",
+      "日本",
+      "中國",
+      "蒙古"
+    ],
+    "correct": "日本"
+  },
+  {
+    "id": 562,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "乒乓球又叫什麼？",
+    "options": [
+      "手球",
+      "藤球",
+      "桌球",
+      "壘球"
+    ],
+    "correct": "桌球"
+  },
+  {
+    "id": 563,
+    "category": "sports",
+    "difficulty": "easy",
+    "question": "冰球比賽場地稱為？",
+    "options": [
+      "球場",
+      "賽道",
+      "泳池",
+      "冰場"
+    ],
+    "correct": "冰場"
+  },
+  {
+    "id": 564,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "世界盃足球賽首屆於哪一年舉辦？",
+    "options": [
+      "1930年",
+      "1928年",
+      "1942年",
+      "1950年"
+    ],
+    "correct": "1930年"
+  },
+  {
+    "id": 565,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "NBA球隊洛杉磯湖人的主場館是？",
+    "options": [
+      "聯合中心",
+      "加密網體育館",
+      "花園球場",
+      "豐田中心"
+    ],
+    "correct": "加密網體育館"
+  },
+  {
+    "id": 566,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "在棒球中，投手投出三振需幾個好球？",
+    "options": [
+      "2個",
+      "4個",
+      "3個",
+      "5個"
+    ],
+    "correct": "3個"
+  },
+  {
+    "id": 567,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "哪一項運動起源於蘇格蘭，是用石頭滑向目標區？",
+    "options": [
+      "草地滾球",
+      "手球",
+      "擊球",
+      "冰壺"
+    ],
+    "correct": "冰壺"
+  },
+  {
+    "id": 568,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "男子網球大滿貫史上最長比賽持續多長時間？",
+    "options": [
+      "超過11小時",
+      "5小時",
+      "8小時",
+      "9小時"
+    ],
+    "correct": "超過11小時"
+  },
+  {
+    "id": 569,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "世界羽球聯盟的英文縮寫是什麼？",
+    "options": [
+      "FIVB",
+      "BWF",
+      "FIFA",
+      "IAAF"
+    ],
+    "correct": "BWF"
+  },
+  {
+    "id": 570,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "在足球中，被稱為「手球」的犯規是指球碰到？",
+    "options": [
+      "頭部",
+      "腳部",
+      "手臂",
+      "肩膀"
+    ],
+    "correct": "手臂"
+  },
+  {
+    "id": 571,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "棒球中內野由幾個壘包組成？",
+    "options": [
+      "3個",
+      "5個",
+      "6個",
+      "4個"
+    ],
+    "correct": "4個"
+  },
+  {
+    "id": 572,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "英國的頂級足球聯賽叫做什麼？",
+    "options": [
+      "英超聯賽",
+      "西甲聯賽",
+      "德甲聯賽",
+      "義甲聯賽"
+    ],
+    "correct": "英超聯賽"
+  },
+  {
+    "id": 573,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "籃球三分線距離NBA約是幾公尺？",
+    "options": [
+      "6.75公尺",
+      "7.24公尺",
+      "8.25公尺",
+      "5.8公尺"
+    ],
+    "correct": "7.24公尺"
+  },
+  {
+    "id": 574,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "在網球計分中，「40-40」被稱為什麼？",
+    "options": [
+      "賽末點",
+      "破發",
+      "平分",
+      "優勢"
+    ],
+    "correct": "平分"
+  },
+  {
+    "id": 575,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "世界田徑錦標賽由哪個機構主辦？",
+    "options": [
+      "國際足總",
+      "國際奧會",
+      "國際泳總",
+      "世界田徑總會"
+    ],
+    "correct": "世界田徑總會"
+  },
+  {
+    "id": 576,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "哪個國家贏得2019年橄欖球世界盃？",
+    "options": [
+      "南非",
+      "紐西蘭",
+      "英國",
+      "澳洲"
+    ],
+    "correct": "南非"
+  },
+  {
+    "id": 577,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "在F1賽車中，年度冠軍稱為？",
+    "options": [
+      "挑戰者",
+      "世界冠軍",
+      "桿位王",
+      "總司令"
+    ],
+    "correct": "世界冠軍"
+  },
+  {
+    "id": 578,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "美式足球達陣可得幾分？",
+    "options": [
+      "3分",
+      "4分",
+      "6分",
+      "1分"
+    ],
+    "correct": "6分"
+  },
+  {
+    "id": 579,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "世界游泳錦標賽50公尺自由式男子世界紀錄保持者是哪國人？",
+    "options": [
+      "美國",
+      "法國",
+      "中國",
+      "巴西"
+    ],
+    "correct": "巴西"
+  },
+  {
+    "id": 580,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "大聯盟MLB世界大賽採最佳幾戰？",
+    "options": [
+      "七戰四勝",
+      "五戰三勝",
+      "九戰五勝",
+      "三戰兩勝"
+    ],
+    "correct": "七戰四勝"
+  },
+  {
+    "id": 581,
+    "category": "sports",
+    "difficulty": "medium",
+    "question": "羽球的球速紀錄曾突破多少公里每小時？",
+    "options": [
+      "300公里",
+      "超過490公里",
+      "350公里",
+      "420公里"
+    ],
+    "correct": "超過490公里"
+  },
+  {
+    "id": 582,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "世界盃足球賽歷史上第一顆進球由誰踢進？",
+    "options": [
+      "貝利",
+      "馬拉度納",
+      "呂西安・洛朗",
+      "尤西比奧"
+    ],
+    "correct": "呂西安・洛朗"
+  },
+  {
+    "id": 583,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "網球職業生涯金滿貫指的是奪得四大滿貫與哪項賽事冠軍？",
+    "options": [
+      "ATP年終總決賽",
+      "戴維斯盃",
+      "世界團體盃",
+      "奧運金牌"
+    ],
+    "correct": "奧運金牌"
+  },
+  {
+    "id": 584,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "在棒球統計中，OPS是什麼的縮寫？",
+    "options": [
+      "上壘率加長打率",
+      "投球成功率",
+      "外野防守評分",
+      "得分效率"
+    ],
+    "correct": "上壘率加長打率"
+  },
+  {
+    "id": 585,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "第一位在夏季與冬季奧運都獲得金牌的運動員是誰？",
+    "options": [
+      "邁克爾・菲爾普斯",
+      "艾迪・伊根",
+      "史提芬・雷德格雷夫",
+      "艾瑞克・海登"
+    ],
+    "correct": "艾迪・伊根"
+  },
+  {
+    "id": 586,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "哪個國家在FIFA女子世界盃獲得最多冠軍？",
+    "options": [
+      "德國",
+      "挪威",
+      "美國",
+      "日本"
+    ],
+    "correct": "美國"
+  },
+  {
+    "id": 587,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "在板球比賽中，一輪包含幾個球？",
+    "options": [
+      "4球",
+      "8球",
+      "10球",
+      "6球"
+    ],
+    "correct": "6球"
+  },
+  {
+    "id": 588,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "世界上最古老的高爾夫球場位於哪裡？",
+    "options": [
+      "聖安德魯斯",
+      "奧古斯塔",
+      "松樹崗",
+      "皇家墨爾本"
+    ],
+    "correct": "聖安德魯斯"
+  },
+  {
+    "id": 589,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "NBA歷史上單場得分最高的是誰？",
+    "options": [
+      "科比・布萊恩",
+      "威爾特・張伯倫",
+      "麥可・喬丹",
+      "勒布朗・詹姆斯"
+    ],
+    "correct": "威爾特・張伯倫"
+  },
+  {
+    "id": 590,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "國際象棋競賽中，FIDE代表什麼？",
+    "options": [
+      "國際足球總會",
+      "射箭聯合會",
+      "國際棋聯",
+      "擊劍聯盟"
+    ],
+    "correct": "國際棋聯"
+  },
+  {
+    "id": 591,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "第一屆橄欖球世界盃的主辦國是哪裡？",
+    "options": [
+      "英格蘭",
+      "法國",
+      "南非",
+      "紐西蘭與澳洲"
+    ],
+    "correct": "紐西蘭與澳洲"
+  },
+  {
+    "id": 592,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "自行車賽環法賽的黃衫代表什麼？",
+    "options": [
+      "總排名領先",
+      "爬坡王",
+      "衝刺王",
+      "最佳年輕車手"
+    ],
+    "correct": "總排名領先"
+  },
+  {
+    "id": 593,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "在田徑十項全能中，最後一個項目是什麼？",
+    "options": [
+      "標槍",
+      "1500公尺跑",
+      "400公尺跑",
+      "110公尺欄"
+    ],
+    "correct": "1500公尺跑"
+  },
+  {
+    "id": 594,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "第一位在男子100公尺跑出9.80秒以下成績的選手是誰？",
+    "options": [
+      "尤塞恩・博爾特",
+      "阿薩法・鮑威爾",
+      "莫里斯・格林",
+      "提姆・蒙哥馬利"
+    ],
+    "correct": "莫里斯・格林"
+  },
+  {
+    "id": 595,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "棒球名人堂位於哪座城市？",
+    "options": [
+      "波士頓",
+      "聖路易",
+      "克里夫蘭",
+      "庫柏鎮"
+    ],
+    "correct": "庫柏鎮"
+  },
+  {
+    "id": 596,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "在F1賽車中，安全車首次使用於哪一年？",
+    "options": [
+      "1973年",
+      "1965年",
+      "1981年",
+      "1994年"
+    ],
+    "correct": "1973年"
+  },
+  {
+    "id": 597,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "世界游泳錦標賽由哪個城市在1973年首次舉辦？",
+    "options": [
+      "羅馬",
+      "貝爾格勒",
+      "東京",
+      "蒙特婁"
+    ],
+    "correct": "貝爾格勒"
+  },
+  {
+    "id": 598,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "男子高爾夫四大滿貫之一的英國公開賽最早於哪一年舉行？",
+    "options": [
+      "1890年",
+      "1905年",
+      "1860年",
+      "1920年"
+    ],
+    "correct": "1860年"
+  },
+  {
+    "id": 599,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "1997年與IBM超級電腦「深藍」對戰的世界棋王是誰？",
+    "options": [
+      "阿納托利・卡爾波夫",
+      "馬格努斯・卡爾森",
+      "維斯瓦納坦・阿南德",
+      "蓋瑞・卡斯帕羅夫"
+    ],
+    "correct": "蓋瑞・卡斯帕羅夫"
+  },
+  {
+    "id": 600,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "史上第一位在四大網球公開賽同年稱霸的男子選手是誰？",
+    "options": [
+      "唐・布吉",
+      "羅德・拉沃",
+      "羅傑・費德勒",
+      "諾瓦克・喬科維奇"
+    ],
+    "correct": "唐・布吉"
+  },
+  {
+    "id": 601,
+    "category": "sports",
+    "difficulty": "hard",
+    "question": "哪一個國家主辦了2011年世界大學運動會？",
+    "options": [
+      "韓國光州",
+      "中國深圳",
+      "土耳其伊茲密爾",
+      "俄羅斯喀山"
+    ],
+    "correct": "中國深圳"
+  },
+  {
+    "id": 602,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "法國馬卡龍主要使用哪種堅果？",
+    "options": [
+      "核桃",
+      "花生",
+      "杏仁",
+      "榛果"
+    ],
+    "correct": "杏仁"
+  },
+  {
+    "id": 603,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "印度的排燈節是慶祝什麼？",
+    "options": [
+      "豐收",
+      "新年",
+      "雨季來臨",
+      "光明戰勝黑暗"
+    ],
+    "correct": "光明戰勝黑暗"
+  },
+  {
+    "id": 604,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "日本的新年傳統食物是什麼？",
+    "options": [
+      "年越蕎麥麵",
+      "壽司",
+      "烤鰻魚",
+      "味噌湯"
+    ],
+    "correct": "年越蕎麥麵"
+  },
+  {
+    "id": 605,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "西班牙番茄節在哪個城鎮舉行？",
+    "options": [
+      "巴塞隆納",
+      "布尼奧爾",
+      "馬德里",
+      "瓦倫西亞"
+    ],
+    "correct": "布尼奧爾"
+  },
+  {
+    "id": 606,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "義大利的比薩餅起源於哪座城市？",
+    "options": [
+      "羅馬",
+      "米蘭",
+      "拿坡里",
+      "威尼斯"
+    ],
+    "correct": "拿坡里"
+  },
+  {
+    "id": 607,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "巴西嘉年華最著名的舞蹈是什麼？",
+    "options": [
+      "探戈",
+      "芭蕾",
+      "弗拉門戈",
+      "森巴"
+    ],
+    "correct": "森巴"
+  },
+  {
+    "id": 608,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "韓國的泡菜主要以什麼蔬菜醃製？",
+    "options": [
+      "大白菜",
+      "黃瓜",
+      "蘿蔔",
+      "茄子"
+    ],
+    "correct": "大白菜"
+  },
+  {
+    "id": 609,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "埃及的文字系統稱為什麼？",
+    "options": [
+      "楔形文字",
+      "象形文字",
+      "梵文",
+      "羅馬字母"
+    ],
+    "correct": "象形文字"
+  },
+  {
+    "id": 610,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "中國端午節傳統食物是？",
+    "options": [
+      "湯圓",
+      "月餅",
+      "粽子",
+      "年糕"
+    ],
+    "correct": "粽子"
+  },
+  {
+    "id": 611,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "墨西哥的亡靈節主要紀念誰？",
+    "options": [
+      "國家英雄",
+      "歷史人物",
+      "藝術家",
+      "逝去的親人"
+    ],
+    "correct": "逝去的親人"
+  },
+  {
+    "id": 612,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "法國里昂著名的燈光節是在什麼季節舉行？",
+    "options": [
+      "冬季",
+      "夏季",
+      "春季",
+      "秋季"
+    ],
+    "correct": "冬季"
+  },
+  {
+    "id": 613,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "土耳其的咖啡文化以什麼飲品著稱？",
+    "options": [
+      "奶茶",
+      "土耳其咖啡",
+      "抹茶",
+      "奶昔"
+    ],
+    "correct": "土耳其咖啡"
+  },
+  {
+    "id": 614,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "泰國的潑水節又稱為什麼？",
+    "options": [
+      "水燈節",
+      "水稻節",
+      "宋干節",
+      "火把節"
+    ],
+    "correct": "宋干節"
+  },
+  {
+    "id": 615,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "美國紐奧良著名的狂歡節稱為？",
+    "options": [
+      "復活節",
+      "感恩節",
+      "世界嘉年華",
+      "瑪爾迪格拉"
+    ],
+    "correct": "瑪爾迪格拉"
+  },
+  {
+    "id": 616,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "瑞士哪座城市以鐘錶業聞名？",
+    "options": [
+      "日內瓦",
+      "洛桑",
+      "巴塞爾",
+      "盧加諾"
+    ],
+    "correct": "日內瓦"
+  },
+  {
+    "id": 617,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "拉丁美洲常見的舞蹈探戈起源於哪個國家？",
+    "options": [
+      "智利",
+      "阿根廷",
+      "巴西",
+      "秘魯"
+    ],
+    "correct": "阿根廷"
+  },
+  {
+    "id": 618,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "希臘神話中主神宙斯居住在什麼地方？",
+    "options": [
+      "亞特蘭提斯",
+      "克里特島",
+      "奧林帕斯山",
+      "特洛伊"
+    ],
+    "correct": "奧林帕斯山"
+  },
+  {
+    "id": 619,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "義大利麵食通常使用哪種穀物製成？",
+    "options": [
+      "大米",
+      "玉米",
+      "燕麥",
+      "小麥"
+    ],
+    "correct": "小麥"
+  },
+  {
+    "id": 620,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "法國香水之都是哪座城市？",
+    "options": [
+      "格拉斯",
+      "尼斯",
+      "里昂",
+      "馬賽"
+    ],
+    "correct": "格拉斯"
+  },
+  {
+    "id": 621,
+    "category": "culture",
+    "difficulty": "easy",
+    "question": "韓國傳統服飾叫什麼？",
+    "options": [
+      "和服",
+      "韓服",
+      "旗袍",
+      "長衫"
+    ],
+    "correct": "韓服"
+  },
+  {
+    "id": 622,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "西洋歌劇《卡門》作曲家是誰？",
+    "options": [
+      "莫札特",
+      "威爾第",
+      "比才",
+      "羅西尼"
+    ],
+    "correct": "比才"
+  },
+  {
+    "id": 623,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "《哈利波特》系列作者是哪一位？",
+    "options": [
+      "J.R.R.托爾金",
+      "蘇珊・柯林斯",
+      "史蒂芬・金",
+      "J.K.羅琳"
+    ],
+    "correct": "J.K.羅琳"
+  },
+  {
+    "id": 624,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "泰國著名的水上市場位於哪個城市附近？",
+    "options": [
+      "曼谷",
+      "清邁",
+      "普吉",
+      "合艾"
+    ],
+    "correct": "曼谷"
+  },
+  {
+    "id": 625,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "西班牙弗拉門戈舞伴隨哪種樂器？",
+    "options": [
+      "鋼琴",
+      "吉他",
+      "小提琴",
+      "長笛"
+    ],
+    "correct": "吉他"
+  },
+  {
+    "id": 626,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "巴西料理中的黑豆燉菜稱為？",
+    "options": [
+      "帕尼尼",
+      "海鮮飯",
+      "費喬亞達",
+      "串燒"
+    ],
+    "correct": "費喬亞達"
+  },
+  {
+    "id": 627,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "《星夜》是誰的畫作？",
+    "options": [
+      "畢卡索",
+      "雷諾瓦",
+      "馬蒂斯",
+      "梵谷"
+    ],
+    "correct": "梵谷"
+  },
+  {
+    "id": 628,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "南非的公用語之一除祖魯語外還包括？",
+    "options": [
+      "南非荷蘭語",
+      "法語",
+      "阿拉伯語",
+      "葡萄牙語"
+    ],
+    "correct": "南非荷蘭語"
+  },
+  {
+    "id": 629,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "中東地區常見的樂器烏德屬於哪一類？",
+    "options": [
+      "打擊樂器",
+      "彈撥樂器",
+      "管樂器",
+      "鍵盤樂器"
+    ],
+    "correct": "彈撥樂器"
+  },
+  {
+    "id": 630,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "義大利發明的濃縮咖啡在當地被稱為？",
+    "options": [
+      "Latte",
+      "Americano",
+      "Espresso",
+      "Cappuccino"
+    ],
+    "correct": "Espresso"
+  },
+  {
+    "id": 631,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "巴基斯坦的國菜「香飯」傳統使用哪種米？",
+    "options": [
+      "糯米",
+      "長米",
+      "紅米",
+      "巴斯馬蒂米"
+    ],
+    "correct": "巴斯馬蒂米"
+  },
+  {
+    "id": 632,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "「納瓦霍」是北美哪個族群？",
+    "options": [
+      "原住民部族",
+      "移民社區",
+      "殖民者",
+      "奴隸後裔"
+    ],
+    "correct": "原住民部族"
+  },
+  {
+    "id": 633,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "韓國音樂產業K-pop中的「K」代表什麼？",
+    "options": [
+      "King",
+      "Korea",
+      "Kids",
+      "Kinetic"
+    ],
+    "correct": "Korea"
+  },
+  {
+    "id": 634,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "冰島的傳統史詩被稱為？",
+    "options": [
+      "神曲",
+      "源氏物語",
+      "薩迦",
+      "吉爾伽美什"
+    ],
+    "correct": "薩迦"
+  },
+  {
+    "id": 635,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "摩洛哥著名的藍色城鎮是哪裡？",
+    "options": [
+      "馬拉喀什",
+      "卡薩布蘭卡",
+      "拉巴特",
+      "舍夫沙萬"
+    ],
+    "correct": "舍夫沙萬"
+  },
+  {
+    "id": 636,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "俄羅斯傳統的三馬車舞蹈稱為什麼？",
+    "options": [
+      "特羅伊卡",
+      "胡塔",
+      "弗拉門戈",
+      "恰恰"
+    ],
+    "correct": "特羅伊卡"
+  },
+  {
+    "id": 637,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "希臘傳統料理「慕沙卡」主要食材是？",
+    "options": [
+      "馬鈴薯",
+      "茄子",
+      "玉米",
+      "麵包"
+    ],
+    "correct": "茄子"
+  },
+  {
+    "id": 638,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "中國的「四大名著」不包括哪一本？",
+    "options": [
+      "《紅樓夢》",
+      "《西遊記》",
+      "《聊齋志異》",
+      "《水滸傳》"
+    ],
+    "correct": "《聊齋志異》"
+  },
+  {
+    "id": 639,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "《海上鋼琴師》原作者亞歷山德羅・巴里科是哪國人？",
+    "options": [
+      "西班牙",
+      "葡萄牙",
+      "希臘",
+      "義大利"
+    ],
+    "correct": "義大利"
+  },
+  {
+    "id": 640,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "波蘭蕭邦音樂節主要紀念哪位作曲家？",
+    "options": [
+      "蕭邦",
+      "李斯特",
+      "布拉姆斯",
+      "舒曼"
+    ],
+    "correct": "蕭邦"
+  },
+  {
+    "id": 641,
+    "category": "culture",
+    "difficulty": "medium",
+    "question": "墨西哥玉米餅塔可常搭配哪種辣醬？",
+    "options": [
+      "味噌",
+      "莎莎醬",
+      "咖哩",
+      "芥末"
+    ],
+    "correct": "莎莎醬"
+  },
+  {
+    "id": 642,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "世界遺產吳哥窟屬於哪個宗教建築？",
+    "options": [
+      "伊斯蘭教",
+      "基督教",
+      "印度教與佛教",
+      "祆教"
+    ],
+    "correct": "印度教與佛教"
+  },
+  {
+    "id": 643,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "日本茶道「和敬清寂」的核心思想由哪位茶師整理？",
+    "options": [
+      "織田信長",
+      "西鄉隆盛",
+      "細川忠興",
+      "千利休"
+    ],
+    "correct": "千利休"
+  },
+  {
+    "id": 644,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "摩洛哥傳統幾何馬賽克稱為？",
+    "options": [
+      "澤里格",
+      "藍晒",
+      "曼陀羅",
+      "藤編"
+    ],
+    "correct": "澤里格"
+  },
+  {
+    "id": 645,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "波斯古典詩人魯米使用的主要語言是？",
+    "options": [
+      "阿拉伯語",
+      "波斯語",
+      "土耳其語",
+      "庫爾德語"
+    ],
+    "correct": "波斯語"
+  },
+  {
+    "id": 646,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "西藏宗教藝術中的唐卡主要使用哪種材料繪製？",
+    "options": [
+      "油彩",
+      "炭筆",
+      "礦物顏料",
+      "粉蠟筆"
+    ],
+    "correct": "礦物顏料"
+  },
+  {
+    "id": 647,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "中世紀歐洲吟遊詩人的愛情詩被稱為什麼？",
+    "options": [
+      "讚美詩",
+      "頌歌",
+      "挽歌",
+      "騎士抒情詩"
+    ],
+    "correct": "騎士抒情詩"
+  },
+  {
+    "id": 648,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "瑪雅長紀曆的一個Baktun相當於多少天？",
+    "options": [
+      "144000天",
+      "7200天",
+      "260天",
+      "1825天"
+    ],
+    "correct": "144000天"
+  },
+  {
+    "id": 649,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "聖索菲亞大教堂建於哪位拜占庭皇帝時期？",
+    "options": [
+      "君士坦丁十一世",
+      "查士丁尼一世",
+      "查理曼",
+      "巴西爾二世"
+    ],
+    "correct": "查士丁尼一世"
+  },
+  {
+    "id": 650,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "印度古典舞蹈婆羅多舞主要起源於哪個地區？",
+    "options": [
+      "喀拉拉邦",
+      "旁遮普邦",
+      "泰米爾納德邦",
+      "中央邦"
+    ],
+    "correct": "泰米爾納德邦"
+  },
+  {
+    "id": 651,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "《追憶似水年華》作者普魯斯特使用哪種敘述手法聞名？",
+    "options": [
+      "寫實主義",
+      "魔幻寫實",
+      "極簡主義",
+      "意識流"
+    ],
+    "correct": "意識流"
+  },
+  {
+    "id": 652,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "西班牙建築家高第設計的公園古埃爾位於哪座城市？",
+    "options": [
+      "巴塞隆納",
+      "馬德里",
+      "塞維亞",
+      "瓦倫西亞"
+    ],
+    "correct": "巴塞隆納"
+  },
+  {
+    "id": 653,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "非洲加納阿散蒂王國的金凳象徵著什麼？",
+    "options": [
+      "軍事力量",
+      "民族精神",
+      "財富來源",
+      "王室婚姻"
+    ],
+    "correct": "民族精神"
+  },
+  {
+    "id": 654,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "波斯詩人哈菲茲的作品主要屬於哪種詩體？",
+    "options": [
+      "史詩",
+      "俳句",
+      "加札勒抒情詩",
+      "十四行詩"
+    ],
+    "correct": "加札勒抒情詩"
+  },
+  {
+    "id": 655,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "法國米其林指南中，三星評價代表什麼？",
+    "options": [
+      "值得順路造訪",
+      "價格親民",
+      "獨特飲品",
+      "值得專程造訪"
+    ],
+    "correct": "值得專程造訪"
+  },
+  {
+    "id": 656,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "巴西音樂風格波薩諾瓦融合了桑巴與哪種音樂？",
+    "options": [
+      "爵士",
+      "搖滾",
+      "古典",
+      "雷鬼"
+    ],
+    "correct": "爵士"
+  },
+  {
+    "id": 657,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "伊斯蘭書法中的庫法體最早流行於哪個世紀？",
+    "options": [
+      "10世紀",
+      "7世紀",
+      "14世紀",
+      "16世紀"
+    ],
+    "correct": "7世紀"
+  },
+  {
+    "id": 658,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "歌劇《尼伯龍根的指環》共有幾部作品？",
+    "options": [
+      "3部",
+      "5部",
+      "4部",
+      "6部"
+    ],
+    "correct": "4部"
+  },
+  {
+    "id": 659,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "中國四大菜系不包括以下哪一個？",
+    "options": [
+      "川菜",
+      "魯菜",
+      "粵菜",
+      "滬菜"
+    ],
+    "correct": "滬菜"
+  },
+  {
+    "id": 660,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "英國作家維吉尼亞・吳爾芙屬於哪個文學流派？",
+    "options": [
+      "意識流",
+      "自然主義",
+      "超現實",
+      "浪漫主義"
+    ],
+    "correct": "意識流"
+  },
+  {
+    "id": 661,
+    "category": "culture",
+    "difficulty": "hard",
+    "question": "北歐神話中，彩虹橋通往哪個世界？",
+    "options": [
+      "米德加爾特",
+      "阿斯加德",
+      "尼福爾海姆",
+      "約頓海姆"
+    ],
+    "correct": "阿斯加德"
+  }
+]

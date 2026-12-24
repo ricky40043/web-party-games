@@ -192,6 +192,7 @@ onBeforeUnmount(() => {
 <template>
   <canvas
     ref="canvas"
+    data-testid="dg-canvas"
     class="aspect-square h-full max-h-full w-full max-w-full touch-none select-none rounded-2xl bg-white shadow-inner"
     :class="editable ? 'cursor-crosshair' : ''"
     @pointerdown="down"
