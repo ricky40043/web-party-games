@@ -18,6 +18,12 @@ async function play(page: Page, lead: number, delay: number) {
         setTimeout(() => send.call(this, packet), delay)
       } else send.call(this, packet)
     }
+    // 直連那一份也要一起延遲，否則模擬的網路延遲會被繞過
+    const direct = RTCDataChannel.prototype.send as (this: RTCDataChannel, packet: any) => void
+    RTCDataChannel.prototype.send = function (this: RTCDataChannel, packet: any) {
+      if (delay) setTimeout(() => this.readyState === 'open' && direct.call(this, packet), delay)
+      else direct.call(this, packet)
+    }
     const taps: number[] = []
     let last = -1
     while (taps.length < 4 && canvas.isConnected && Number(canvas.dataset.songMs) < 7500) {
