@@ -4,6 +4,12 @@ export interface ApprovedCharacterModel {
   front: '+Z' | '+X' | '-Z' | '-X'
   /** Portrait rendered from this model; replaces the atlas frame in pickers and chips. */
   portrait?: string
+  /** Correction on top of the automatic size, for models whose props or T-pose arms make the body come out small. */
+  scale?: number
+  /** Raises (metres) a model whose feet sink into the floor once animated. */
+  lift?: number
+  /** Moves (metres) the body back over its spot when a tail or prop pulls the automatic centring off. */
+  back?: number
 }
 export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {
   "naruto": {
