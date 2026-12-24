@@ -23,7 +23,7 @@ async function play(page: Page, lead: number, delay: number) {
     while (taps.length < 4 && canvas.isConnected && Number(canvas.dataset.songMs) < 7500) {
       const beat = Number(canvas.dataset.beatAt)
       const offset = Number(canvas.dataset.songMs) - beat
-      if (beat > last && beat > 0 && offset >= -lead) {
+      if (beat > last && beat > 0 && offset >= (delay && lead === 0 && taps.length >= 2 ? 160 : -lead)) {
         button.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }))
         button.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', bubbles: true }))
         last = beat
@@ -72,11 +72,15 @@ for (const [name, delay, idle] of [['normal', 0, false], ['delay', 300, false], 
           b.screenshot({ path: `${dir}/phone-${name}.png` })])
       }
       expect(taps[0]).toHaveLength(4)
-      expect(taps[0].every(ms => ms >= 0 && ms <= 80)).toBe(true)
+      expect(taps[0].every((ms, i) => delay && i >= 2 ? ms >= 160 && ms <= 200 : ms >= 0 && ms <= 80)).toBe(true)
       if (!idle) {
         expect(taps[1]).toHaveLength(4)
         expect(taps[1].every(ms => ms >= -300 && ms <= -240)).toBe(true)
       }
+      await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 30000 })
+      await expect(host.getByTestId('round-results').locator('li')).toHaveCount(2)
+      await host.getByTestId('next-round').click()
+      await expect(host.getByTestId('final')).toBeVisible()
     } finally {
       await Promise.allSettled(party.contexts.map(c => c.close()))
     }

@@ -139,15 +139,16 @@ class JumpRope implements MiniGame {
     const finished = this.podiumStartAt !== null
     this.ctx.sendToPlayers({
       prompt: j?.miss ? `${j.miss}，已淘汰！共跳過 ${j.cleared} 下`
-        : finished ? '比賽結束！' : '黃點到線前或到線時按「跳！」，每圈按一次',
+        : finished ? '比賽結束！' : '黃點發光時按「跳！」，每圈只能跳一次',
       locked: !!j?.miss || finished,
       score: `跳過 ${j?.cleared ?? 0} 下`,
       rhythmClock: clock,
       phoneVisual: {
         kind: 'rhythm',
-        title: '黃點到線時繩子掃腳',
+        title: '黃點到線時掃腳，晚 0.2 秒內仍有效',
         originMs: clock.serverMs - clock.songMs * clock.timeScale,
         lookaheadMs: 1450,
+        earlyWindowMs: Math.round(AIR * 1000),
         hitWindowMs: Math.round(WINDOW * 1000),
         lanes: 1,
         laneLabels: [{ label: '跳', color: '#facc15' }],
@@ -242,7 +243,13 @@ class JumpRope implements MiniGame {
       }
     }
 
+    const before = this.logic.scores()
     const outs = this.logic.update(now)
+    for (const [id, j] of this.logic.jumpers) {
+      if (j.cleared > before[id]) {
+        this.ctx.sendToPlayers({ score: `跳過 ${j.cleared} 下`, prompt: `✨ 跳過 ${j.cleared} 下！繼續挑戰！` }, [id])
+      }
+    }
     outs.forEach((id) => {
       this.trippedAt.set(id, now)
       const j = this.logic.jumpers.get(id)!
@@ -458,7 +465,7 @@ export default defineGame({
   gameId: '026-jump-rope',
   thumbnail: '🪢',
   instructions: [
-    '手機黃點接近判定線或大畫面顯示「跳！」時，按一下手機按鈕，每圈一次',
+    '黃點發光或大畫面顯示「跳！」時按一下，每圈只能跳一次，太早跳不能補跳',
     '跳過的人立刻得分並繼續挑戰下一圈，沒跳過的人個別絆倒淘汰',
     '繩子會越甩越快，撐到全員淘汰或時間結束，比誰跳過的次數最多！',
   ],

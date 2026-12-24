@@ -148,12 +148,15 @@ describe('026 畫面提示與判定同步', () => {
 
   it('每拍有效窗口完整顯示，準備提示不可當作起跳提示', () => {
     const g = new JumpRopeLogic(['a', 'b'], 60)
-    for (const b of g.beats) {
-      expect(g.jumpCue(b - AIR - 0.01)).toBe('ready')
+    for (const [i, b] of g.beats.entries()) {
+      // 最快時相鄰窗口重疊，前後拍任一有效就必須顯示跳。
+      const before = b - AIR - 0.01
+      expect(g.jumpCue(before)).toBe(before <= g.beats[i - 1] + WINDOW + 1e-9 ? 'jump' : 'ready')
       expect(g.jumpCue(b - WINDOW)).toBe('jump')
       expect(g.jumpCue(b)).toBe('jump')
       expect(g.jumpCue(b + WINDOW)).toBe('jump')
-      expect(g.jumpCue(b + WINDOW + 0.01)).not.toBe('jump')
+      const after = b + WINDOW + 0.01
+      expect(g.jumpCue(after) === 'jump').toBe(after + AIR > g.beats[i + 1])
     }
   })
 
@@ -224,4 +227,41 @@ it('漏拍等待結算時不可預先取得下一拍的分數，重複結算也�
   expect(g.update(60)).toEqual(['a'])
   expect(g.update(60)).toEqual([])
   expect(g.scores().a).toBe(1)
+})
+
+describe.each([15, 20, 30, 40])('026 加速設定 %i 拍', ramp => {
+  it.each([-0.29, 0, 0.1, 0.19, 0.2])('偏移 %s 秒並延遲 300ms，逐拍跳至結束', offset => {
+    const g = new JumpRopeLogic(['p'], 60, ramp)
+    for (const [i, beat] of g.beats.entries()) {
+      const t = beat + offset
+      expect(g.jumpCue(t)).toBe('jump')
+      expect(g.update(t + 0.3)).toEqual([])
+      expect(g.pressDetailed('p', t, t + 0.3).clearedBeat).toBe(i)
+    }
+    expect(g.update(60)).toEqual([])
+    expect(g.scores().p).toBe(g.beats.length)
+  })
+
+  it('固定頻率從慢到快，包含最快拍距 600ms，均無法全通', () => {
+    for (let period = 320; period <= 1400; period += 5) {
+      for (let start = 0; start < period; start += 10) {
+        const g = new JumpRopeLogic(['p'], 60, ramp)
+        for (let ms = start; ms < 60000; ms += period) {
+          if (g.update(ms / 1000).length) break
+          g.press('p', ms / 1000, ms / 1000)
+        }
+        if (g.scores().p === g.beats.length) throw Error(`每 ${period}ms 按一次，從 ${start}ms 全通`)
+      }
+    }
+  })
+})
+
+it('最快拍距下，上一跳仍跨過下一次掃腳，不能判沒跳或重複加分', () => {
+  const g = new JumpRopeLogic(['p'], 60, 15)
+  jumpBeats(g, ['p'], 16, 0.2)
+  const b = g.beats[16]
+  expect(g.isAirborne('p', b)).toBe(true)
+  expect(g.update(b + WINDOW + GRACE)).toEqual([])
+  expect(g.update(b + WINDOW + GRACE)).toEqual([])
+  expect(g.scores().p).toBe(17)
 })

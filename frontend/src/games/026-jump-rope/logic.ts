@@ -2,7 +2,7 @@
 export const AIR = 0.44
 export const RECOVERY = 0.12
 const MIN_PRESS_GAP = 0.32
-export const WINDOW = 0.08
+export const WINDOW = 0.20
 export const GRACE = 0.40
 
 function clears(t: number, beat: number) {
@@ -35,6 +35,7 @@ export function makeBeats(duration: number, rampBeats = RAMP_BEATS, grace = GRAC
 export interface Jumper {
   lastPress: number
   lastJump: number
+  attemptedBeat: number
   miss: '太早' | '太晚' | '沒跳' | null
   /** 已經即時或結算判定過關的拍子索引，避免重複計分 */
   clearedBeats: Set<number>
@@ -66,12 +67,23 @@ export class JumpRopeLogic {
       this.jumpers.set(id, {
         lastPress: -Infinity,
         lastJump: -Infinity,
+        attemptedBeat: -1,
         miss: null,
         clearedBeats: new Set<number>(),
         cleared: 0,
         outAt: null,
       }),
     )
+  }
+
+  // 最快時兩個視窗可重疊 40ms。先等這拍自己的按鍵，沒有才補認上一跳。
+  private creditOverlap(j: Jumper, t: number) {
+    const beat = this.beats[j.cleared]
+    if (j.attemptedBeat !== j.cleared - 1) return
+    if (beat !== undefined && t > beat + WINDOW + 1e-9 && j.lastJump <= beat && j.lastJump + AIR > beat) {
+      j.clearedBeats.add(j.cleared)
+      j.cleared++
+    }
   }
 
   /** t：按下的瞬間（遊戲時間）。回傳是否起跳與是否當下即時過關 */
@@ -86,9 +98,13 @@ export class JumpRopeLogic {
     if (!Number.isFinite(t) || gap < MIN_PRESS_GAP || t < j.lastJump + AIR + RECOVERY - 1e-9) {
       return { jumped: false, clearedBeat: null, cleared: j.cleared }
     }
-    j.lastJump = t
     // 只能過下一個未得分的拍子，避免等候封包時跳過漏拍，偷算下一分。
+    this.creditOverlap(j, t)
     const k = j.cleared
+    // 一圈只起跳一次。首圈轉動前可試跳，不消耗正式機會。
+    if (j.attemptedBeat === k) return { jumped: false, clearedBeat: null, cleared: j.cleared }
+    if (t >= FIRST_BEAT - START_INTERVAL) j.attemptedBeat = k
+    j.lastJump = t
     const beat = this.beats[k]
     let clearedBeat: number | null = null
     if (beat !== undefined && clears(t, beat) && now <= beat + WINDOW + this.grace) {
@@ -118,6 +134,8 @@ export class JumpRopeLogic {
       const b = this.beats[k]
       this.jumpers.forEach((j, id) => {
         if (j.outAt !== null) return
+        if (j.clearedBeats.has(k)) return
+        this.creditOverlap(j, now)
         if (j.clearedBeats.has(k)) return
         const previous = k === 0 ? -Infinity : this.beats[k - 1] + WINDOW
         j.miss = j.lastJump <= previous ? '沒跳' : j.lastJump < b ? '太早' : '太晚'
