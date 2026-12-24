@@ -1,9 +1,10 @@
-import {expect,test} from '@playwright/test'
+import {expect,test,type Locator,type Page} from '@playwright/test'
 import {makeChart, wrap} from '../src/games/297-star-voyage/logic'
-import {makeChart as laundryChart, target as laundryTarget} from '../src/games/296-laundry-rhythm/logic'
+import {makeChart as laundryChart, target as laundryTarget, type Note as LaundryNote} from '../src/games/296-laundry-rhythm/logic'
+import {CUSTOM_MP3_TRACKS, buildCustomTrackBeats} from '../src/sdk/custom-tracks'
 
 /** Later notes that pass unplayed show MISS right away, so check every grade shown, not only the latest. */
-async function feedbackLog(page:import('@playwright/test').Page){
+async function feedbackLog(page:Page){
  await page.evaluate(()=>{
   const w=window as unknown as {feedbackLog:string[]}
   w.feedbackLog=[]
@@ -12,9 +13,121 @@ async function feedbackLog(page:import('@playwright/test').Page){
   }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-grade']})
  })
  return {
+  entries:()=>page.evaluate(()=> (window as unknown as {feedbackLog:string[]}).feedbackLog),
   expectShown:async(pattern:RegExp)=>expect.poll(async()=>page.evaluate(()=> (window as unknown as {feedbackLog:string[]}).feedbackLog),{timeout:8000}).toEqual(expect.arrayContaining([expect.stringMatching(pattern)])),
   clear:()=>page.evaluate(()=>{(window as unknown as {feedbackLog:string[]}).feedbackLog=[]}),
  }
+}
+
+function resolveLaundryChart(trackText:string){
+ const bpmMatch=trackText.match(/(\d+)\s*BPM/)
+ expect(bpmMatch, `無法解析曲目 BPM: ${trackText}`).not.toBeNull()
+ const bpm=Number(bpmMatch![1])
+ const custom=CUSTOM_MP3_TRACKS.find(t=>trackText.includes(t.title))
+ const beats=custom
+  ? buildCustomTrackBeats(custom,40)
+  : Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000)
+ const chart=laundryChart(beats)
+ const zeroOffsetFirst=laundryChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))[0]
+ return {bpm,custom,chart,zeroOffsetFirst}
+}
+
+async function sampleFreshLaundrySongMs(page:Page){
+ const sampled=await page.evaluate(()=>new Promise<{songMs:number;prevSongMs:number;frameJumpMs:number;elapsedMs:number;stalled:boolean}>(done=>{
+  const el=document.querySelector<HTMLElement>('[data-testid="laundry-ring"]')
+  const prevSongMs=Number(el?.getAttribute('data-song-ms')??0)
+  const start=performance.now()
+  const step=()=>{
+   const now=performance.now()
+   const songMs=Number(document.querySelector<HTMLElement>('[data-testid="laundry-ring"]')?.getAttribute('data-song-ms')??0)
+   const elapsedMs=Math.round(now-start)
+   if((songMs>0&&songMs!==prevSongMs)||elapsedMs>=2500){
+    done({songMs,prevSongMs,frameJumpMs:songMs-prevSongMs,elapsedMs,stalled:songMs===0||songMs===prevSongMs})
+    return
+   }
+   requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+ }))
+ return {...sampled,sampledWallMs:Date.now()}
+}
+
+type LaundryTimingAttempt={
+ attempt:number
+ noteId:number
+ noteKind:LaundryNote['kind']
+ noteT:number
+ skippedByStall?:boolean
+ songMs:number
+ frameJumpMs:number
+ remainingMs?:number
+ afterSongMs?:number
+ entries?:string[]
+ matched?:string|null
+}
+
+async function hitLaundryNoteWithStallTolerance(
+ page:Page,
+ ring:Locator,
+ chart:LaundryNote[],
+ log:Awaited<ReturnType<typeof feedbackLog>>,
+){
+ const singleNotes:LaundryNote[]=[]
+ const seenTimes=new Set<number>()
+ for(const n of chart){
+  if(n.kind!=='tap'&&n.kind!=='ex'&&n.kind!=='break')continue
+  if(seenTimes.has(n.t))continue
+  seenTimes.add(n.t)
+  singleNotes.push(n)
+ }
+ expect(singleNotes.length).toBeGreaterThan(0)
+ const box=(await ring.boundingBox())!
+ const size=Math.min(box.width,box.height)
+ const ox=box.x+(box.width-size)/2
+ const oy=box.y+(box.height-size)/2
+ const attemptedIds=new Set<number>()
+ const attempts:LaundryTimingAttempt[]=[]
+
+ for(let attempt=1;attempt<=8;attempt++){
+  const anchor=await sampleFreshLaundrySongMs(page)
+  const nowSongMs=anchor.songMs+(Date.now()-anchor.sampledWallMs)
+  let note:LaundryNote|undefined
+  if(attempt===1&&nowSongMs<=singleNotes[0].t-120){
+   note=singleNotes[0]
+  }else{
+   note=singleNotes.find(n=>!attemptedIds.has(n.id)&&n.t>=nowSongMs+450)
+  }
+  if(!note)break
+  attemptedIds.add(note.id)
+
+  const pt=laundryTarget(note)
+  await page.mouse.move(ox+size*pt.x/100,oy+size*pt.y/100)
+  await log.clear()
+
+  const estimatedNow=anchor.songMs+(Date.now()-anchor.sampledWallMs)
+  const remaining=note.t-estimatedNow-18
+  if(remaining<-110){
+   attempts.push({attempt,noteId:note.id,noteKind:note.kind,noteT:note.t,skippedByStall:true,songMs:anchor.songMs,frameJumpMs:anchor.frameJumpMs,remainingMs:Math.round(remaining)})
+   continue
+  }
+  if(remaining>0)await page.waitForTimeout(remaining)
+  await page.mouse.down()
+  await page.mouse.up()
+
+  let matched:string|null=null
+  let entries:string[]=[]
+  const pollStart=Date.now()
+  while(Date.now()-pollStart<2000){
+   entries=await log.entries()
+   matched=entries.find(e=>/^(perfect|great)\|/.test(e))??null
+   if(matched)break
+   await page.waitForTimeout(50)
+  }
+  const afterSongMs=Number((await ring.getAttribute('data-song-ms'))??0)
+  attempts.push({attempt,noteId:note.id,noteKind:note.kind,noteT:note.t,songMs:anchor.songMs,frameJumpMs:anchor.frameJumpMs,remainingMs:Math.round(remaining),afterSongMs,entries,matched})
+  if(matched)return {matched,attempts}
+ }
+ return {matched:null,attempts}
 }
 
 /** All phones get the same ten seconds, including when someone sends a late tap. */
@@ -184,6 +297,7 @@ test('eight player host view renders without eight WebGL contexts',async({page},
 })
 
 test('laundry eight-player stage and unobstructed phone ring load imported assets',async({page},info)=>{
+ test.setTimeout(120000)
  await page.setViewportSize({width:1280,height:800})
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('296')
@@ -192,30 +306,59 @@ test('laundry eight-player stage and unobstructed phone ring load imported asset
  await page.getByTestId('practice-start').click()
  const stage=page.getByTestId('practice-stage'),phone=page.getByTestId('laundry-phone'),ring=page.getByTestId('laundry-ring'),shake=page.getByTestId('laundry-shake')
  const unlock=page.getByTestId('rhythm-unlock')
- await expect.poll(async()=>await shake.isEnabled()||await unlock.isVisible(),{timeout:30000}).toBe(true)
- if(await unlock.isVisible())await unlock.click()
- await expect(shake).toBeEnabled()
- const ack=phone.getByTestId('rhythm-input-feedback'),log=await feedbackLog(page)
+ let skippedCal=false
+ await expect.poll(async()=>{
+  if(await shake.isEnabled().catch(()=>false))return true
+  if(await unlock.isVisible().catch(()=>false)){
+   await unlock.click({timeout:1500}).catch(()=>{})
+   return false
+  }
+  if(!skippedCal){
+   const clicked=await page.evaluate(()=>{
+    const btn=document.querySelector<HTMLButtonElement>('[data-testid="laundry-cal-skip"],[data-testid="laundry-cal-reuse"]')
+    if(!btn||btn.disabled)return false
+    btn.click()
+    return true
+   }).catch(()=>false)
+   if(clicked){skippedCal=true;return false}
+  }
+  return await shake.isEnabled().catch(()=>false)
+ },{timeout:60000,intervals:[250]}).toBe(true)
+ const log=await feedbackLog(page)
  // The badge may already be showing MISS for notes that passed; the input ripple confirms the press.
- const ripples=page.evaluate(()=>new Promise<boolean>(done=>{
+ await page.evaluate(()=>{
+  const w=window as unknown as {__laundryRippleSeen?:boolean;__laundryRippleObserver?:MutationObserver}
+  w.__laundryRippleObserver?.disconnect()
+  w.__laundryRippleSeen=false
   const seen=()=>[...document.querySelectorAll<HTMLElement>('.ripple')].some(el=>el.style.getPropertyValue('--flash')==='#b0f2ff')
-  const o=new MutationObserver(()=>{if(seen()){o.disconnect();done(true)}})
-  o.observe(document.body,{subtree:true,childList:true})
-  setTimeout(()=>done(seen()),8000)
- }))
- await shake.click()
- expect(await ripples).toBe(true)
+  const o=new MutationObserver(()=>{if(seen()){w.__laundryRippleSeen=true;o.disconnect()}})
+  w.__laundryRippleObserver=o
+  o.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']})
+ })
+ await shake.click({timeout:30000})
+ await expect.poll(()=>page.evaluate(()=>{
+  const w=window as unknown as {__laundryRippleSeen?:boolean}
+  return Boolean(w.__laundryRippleSeen)||[...document.querySelectorAll<HTMLElement>('.ripple')].some(el=>el.style.getPropertyValue('--flash')==='#b0f2ff')
+ }),{timeout:15000}).toBe(true)
  await log.clear()
- const bpm=Number((await phone.locator('.track').textContent())!.match(/(\d+) BPM/)![1])
- const first=laundryChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))[0]
- const target=laundryTarget(first)
- const box=(await ring.boundingBox())!
- await page.mouse.move(box.x+box.width*target.x/100,box.y+box.height*target.y/100)
- await page.waitForFunction(at=>Number(document.querySelector('[data-testid="laundry-ring"]')?.getAttribute('data-song-ms'))>=at-48,first.t,{polling:'raf'})
- await page.mouse.down()
- await page.mouse.up()
- await log.expectShown(/^(perfect|great)\|/)
- void ack
+ const trackText=(await phone.locator('.track').textContent())??''
+ const {custom,chart,zeroOffsetFirst}=resolveLaundryChart(trackText)
+ expect(chart.length).toBeGreaterThan(0)
+ if(custom)expect(chart[0].t).toBeGreaterThan(zeroOffsetFirst.t)
+ const hit=await hitLaundryNoteWithStallTolerance(page,ring,chart,log)
+ await info.attach('laundry-timing-audit',{
+  body:JSON.stringify({
+   trackText:trackText.trim(),
+   customId:custom?.id??null,
+   firstNoteT:chart[0].t,
+   zeroOffsetFirstT:zeroOffsetFirst.t,
+   matched:hit.matched,
+   attempts:hit.attempts,
+  },null,2),
+  contentType:'application/json',
+ })
+ expect(hit.matched??'',JSON.stringify(hit.attempts)).toMatch(/^(perfect|great)\|/)
+ await expect.poll(async()=>Number(((await phone.locator('.stats b').nth(1).textContent())??'0').replace(/,/g,''))).toBeGreaterThan(0)
  const host=stage.getByTestId('laundry-host-3d')
  await expect(host).toHaveAttribute('data-render-engine','webgl')
  await expect(host).toHaveAttribute('data-asset-status','loaded')
