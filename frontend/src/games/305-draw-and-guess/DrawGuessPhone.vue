@@ -101,6 +101,7 @@ function award(playerId: string) {
         <div class="grid grid-cols-2 gap-2">
           <button
             type="button"
+            data-testid="dg-skip"
             class="rounded-xl bg-white/15 py-2.5 text-sm font-black disabled:opacity-40"
             :disabled="disabled || view.correctIds.length > 0"
             @click="skipPrompt"
@@ -109,6 +110,7 @@ function award(playerId: string) {
           </button>
           <button
             type="button"
+            data-testid="dg-reveal"
             class="rounded-xl bg-rose-500 py-2.5 text-sm font-black"
             :disabled="disabled"
             @click="endTurn"
@@ -123,6 +125,7 @@ function award(playerId: string) {
               v-for="d in view.drawers"
               :key="d.id"
               type="button"
+              data-testid="dg-award-btn"
               class="rounded-xl border px-2 py-2 text-sm font-black disabled:opacity-50"
               :class="d.correct ? 'border-emerald-300 bg-emerald-500/30' : 'border-white/20 bg-white/10'"
               :disabled="disabled || d.correct"
@@ -140,7 +143,7 @@ function award(playerId: string) {
           聽「{{ view.describerName }}」形容邊畫邊猜！
         </div>
 
-        <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+        <div data-testid="dg-canvas-wrap" class="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           <InkCanvas
             :strokes="localStrokes"
             :tick="localTick"
@@ -185,6 +188,7 @@ function award(playerId: string) {
           <input
             v-if="!view.alreadyCorrect"
             v-model="guessText"
+            data-testid="dg-guess-input"
             type="text"
             maxlength="30"
             placeholder="輸入你猜的答案…"
@@ -197,6 +201,7 @@ function award(playerId: string) {
           <button
             v-if="!view.alreadyCorrect"
             type="submit"
+            data-testid="dg-guess-submit"
             class="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-950 disabled:opacity-40"
             :disabled="disabled || !guessText.trim()"
           >

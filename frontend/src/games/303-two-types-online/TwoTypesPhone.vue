@@ -53,6 +53,7 @@ function reroll() {
       <div class="grid min-h-0 flex-1 grid-rows-2 gap-3">
         <button
           type="button"
+          data-testid="tt-choice-a"
           class="relative flex flex-col items-center justify-center rounded-3xl border-4 p-4 text-center font-black transition active:scale-[0.98]"
           :class="[
             view.phase !== 'answering' && view.subjectChoice === 'A'
@@ -73,6 +74,7 @@ function reroll() {
 
         <button
           type="button"
+          data-testid="tt-choice-b"
           class="relative flex flex-col items-center justify-center rounded-3xl border-4 p-4 text-center font-black transition active:scale-[0.98]"
           :class="[
             view.phase !== 'answering' && view.subjectChoice === 'B'
@@ -96,6 +98,7 @@ function reroll() {
         <button
           v-if="view.phase === 'answering' && view.isSubject"
           type="button"
+          data-testid="tt-reroll"
           class="w-full rounded-2xl border border-amber-300/60 bg-amber-400/20 py-3 text-base font-black text-amber-100 disabled:opacity-40"
           :disabled="disabled || view.rerollsLeft <= 0"
           @click="reroll"

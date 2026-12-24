@@ -133,8 +133,8 @@ async function sendSamplePhoto() {
         <div v-if="exampleSvg && view.phase === 'capturing'" class="mx-auto mt-3 max-w-[260px] rounded-2xl bg-slate-900/70 p-2" v-html="exampleSvg"></div>
       </div>
 
-      <input ref="selfieInput" type="file" accept="image/*" capture="user" class="hidden" @change="onFilePicked" />
-      <input ref="galleryInput" type="file" accept="image/*" class="hidden" @change="onFilePicked" />
+      <input ref="selfieInput" data-testid="beauty-selfie-input" type="file" accept="image/*" capture="user" class="hidden" @change="onFilePicked" />
+      <input ref="galleryInput" data-testid="beauty-gallery-input" type="file" accept="image/*" class="hidden" @change="onFilePicked" />
 
       <div v-if="view.phase === 'capturing'" class="flex flex-1 flex-col gap-3">
         <div v-if="view.submittedUrl" class="flex flex-col items-center gap-2 rounded-2xl bg-white/10 p-3">
@@ -144,6 +144,7 @@ async function sendSamplePhoto() {
 
         <button
           type="button"
+          data-testid="beauty-selfie-btn"
           class="rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 py-5 text-xl font-black shadow-lg active:scale-[0.98] disabled:opacity-50"
           :disabled="disabled || uploading"
           @click="selfieInput?.click()"

@@ -1,4 +1,5 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
+import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { TwoTypesEngine, categoryLabel, type TwoTypesChoice } from './logic'
 
 function escapeHtml(text: string): string {
@@ -17,6 +18,7 @@ function create(ctx: GameContext): MiniGame {
   )
 
   let root: HTMLElement | null = null
+  let backdrop: ReturnType<typeof mountPartyBackdrop> | null = null
   let lastBroadcastSec = -1
   let revealTimer = 0
   let finished = false
@@ -72,7 +74,7 @@ function create(ctx: GameContext): MiniGame {
     const pctB = rev?.pctB ?? 50
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:20px;padding:28px 40px 28px 40px;background:radial-gradient(circle at 20% 20%,#4c1d95 0%,#1e1b4b 48%,#0f172a 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;">
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:20px;padding:28px 40px 28px 40px;background:linear-gradient(135deg,rgba(30,27,75,0.42) 0%,rgba(15,23,42,0.34) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:76px;">
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <span style="background:#f59e0b;color:#111827;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;">2種人連線版</span>
@@ -175,6 +177,11 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      backdrop = mountPartyBackdrop(ctx, {
+        bgA: [0.14, 0.06, 0.28],
+        bgB: [0.06, 0.14, 0.32],
+        accent: [0.96, 0.62, 0.14],
+      })
       root = document.createElement('div')
       root.style.cssText = 'position:absolute;inset:0;z-index:10;'
       ctx.stage.appendChild(root)
@@ -267,6 +274,8 @@ function create(ctx: GameContext): MiniGame {
     destroy() {
       root?.remove()
       root = null
+      backdrop?.destroy()
+      backdrop = null
     },
   }
 }
