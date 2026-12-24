@@ -12,8 +12,17 @@ class Game extends ExpansionRound{
  /** Stand at the trailing end of the paddle and push it along its line of travel; swing round the outside when it reverses. */
  private push(id:string,c:three.PartyCharacter,p:{x:number;y:number;dy:number;half:number;team:string},dt:number){const reach=p.half+.42,s=this.side.get(id)??{at:0,yaw:p.team==='red'?Math.PI/2:-Math.PI/2};this.side.set(id,s)
   const dir=Math.abs(p.dy)>.1?-Math.sign(p.dy):0;if(dir){s.at+=clamp(-dir-s.at,-dt*8,dt*8);const d=(dir>0?0:Math.PI)-s.yaw;s.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*14)}
-  const at=(clamp(-p.y+s.at*reach,-4.8,4.8)+p.y)/reach;c.root.position.set(p.x+(p.team==='red'?-.65:.65)*Math.sqrt(Math.max(0,1-at*at)),0,-p.y+at*reach);c.setFacing(s.yaw)}
- protected renderGame(dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],m=this.paddles.get(id)!,c=this.chars.get(id)!;m.position.set(p.x,.32,-p.y);this.push(id,c,p,dt);c.setAnimation(Math.abs(p.dy)>.1?'run':'idle')}this.puck.position.set(this.logic.puck.x,.16,-this.logic.puck.y);this.puck.rotation.y=now*6;this.engine.canvas.dataset.previewHockey=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),puck:this.logic.puck})}
+  const at=(clamp(-p.y+s.at*reach,-4.8,4.8)+p.y)/reach;c.root.position.set(p.x+(p.team==='red'?-.52:.52)*Math.sqrt(Math.max(0,1-at*at)),0,-p.y+at*reach);c.setFacing(s.yaw)
+  if(!dir){c.pin(null);c.setAnimation('idle');return}
+  const spot=(x:number,y:number,z:number)=>this.field.localToWorld(new THREE.Vector3(x,y,z))
+  if(Math.abs(at)<.9){ // going round (or squeezed against the rail): walk beside it, the near hand on its top edge
+   const inner=p.team==='red'?1:-1,z=clamp(c.root.position.z,-p.y-p.half+.1,-p.y+p.half-.1)
+   c.pin({[inner*dir>0?'leftHand':'rightHand']:{at:spot(p.x-inner*.12,.68,z),fingers:new THREE.Vector3(inner,-.2,dir),palm:new THREE.Vector3(0,-1,0),fist:0}});c.setAnimation('walk');return
+  }
+  // both palms flat on the end face it is pushing
+  const palm=(side:number)=>({at:spot(p.x-dir*side*.13,.5,-p.y-dir*(p.half+.01)),fingers:new THREE.Vector3(0,1,dir*.25),palm:new THREE.Vector3(0,0,dir),fist:0})
+  c.pin({leftHand:palm(-1),rightHand:palm(1)});c.setAnimation('run')}
+ protected renderGame(dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],m=this.paddles.get(id)!,c=this.chars.get(id)!;m.position.set(p.x,.32,-p.y);this.push(id,c,p,dt)}this.puck.position.set(this.logic.puck.x,.16,-this.logic.puck.y);this.puck.rotation.y=now*6;this.engine.canvas.dataset.previewHockey=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),puck:this.logic.puck})}
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
  protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅隊 '+this.logic.goals.red+' : '+this.logic.goals.blue+' 藍隊｜先3球勝',960,126,30,'#fef08a')}
 }
