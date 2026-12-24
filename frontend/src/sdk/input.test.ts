@@ -75,3 +75,14 @@ describe('seededRandom', () => {
     expect(seededRandom('x')()).not.toBe(seededRandom('y')())
   })
 })
+
+it('026 暫停或重連重建發送器後，同回合序號仍遞增', () => {
+  const seq: number[] = []
+  const create = () => new InputSender('026-jump-rope', 'round-026', (_, data) => seq.push(Number(data.sequenceNumber)))
+  const first = create()
+  first.discrete('press')
+  first.discrete('press')
+  first.stop()
+  create().discrete('press')
+  expect(seq[2]).toBeGreaterThan(seq[1])
+})

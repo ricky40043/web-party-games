@@ -8,7 +8,8 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { AIR, JumpRopeLogic, START_INTERVAL, WINDOW } from './logic'
+import { serverClock } from '@/sdk/clock'
+import { AIR, GRACE, JumpRopeLogic, START_INTERVAL, WINDOW } from './logic'
 import { buildJumpRopeScene, type JumpRopeSceneRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -32,7 +33,8 @@ class JumpRope implements MiniGame {
 
   private lastBeatIdx = 0
   private halfCued = -1
-  private visualJumpAt = new Map<string, number>()
+  private paused = false
+  private syncedZeroMs = -Infinity
   private trippedAt = new Map<string, number>()
   private feedbackSeq = 0
   private podiumStartAt: number | null = null
@@ -45,7 +47,7 @@ class JumpRope implements MiniGame {
 
   initialize() {
     const ids = this.ctx.players.map((p) => p.id)
-    this.logic = new JumpRopeLogic(ids, this.ctx.duration, this.ctx.options?.rampBeats)
+    this.logic = new JumpRopeLogic(ids, this.ctx.duration, this.ctx.options?.rampBeats, GRACE / (this.ctx.timeScale ?? 1))
 
     // 1. 建立 Three.js Low Poly 3D 引擎（陽光校園藍天）
     this.engine = new three.PartyThreeEngine(this.ctx.stage, {
@@ -119,37 +121,53 @@ class JumpRope implements MiniGame {
     this.zeroMs = this.ctx.now() - this.ctx.gameTime() * 1000
     this.ctx.audio.go()
     this.ctx.audio.startBgm(138)
+    this.sendController()
+  }
+
+  private clockSample() {
+    return {
+      serverMs: serverClock.now(),
+      songMs: this.now * 1000,
+      timeScale: this.ctx.timeScale ?? 1,
+      paused: this.paused,
+    }
+  }
+
+  private sendController(id?: string) {
+    const j = id ? this.logic.jumpers.get(id) : undefined
+    const clock = this.clockSample()
+    const finished = this.podiumStartAt !== null
     this.ctx.sendToPlayers({
-      prompt: '繩子到線時按「跳！」・過關就能一直跳下去',
-      locked: false,
-      score: '跳過 0 下',
+      prompt: j?.miss ? `${j.miss}，已淘汰！共跳過 ${j.cleared} 下`
+        : finished ? '比賽結束！' : '黃點發光時按「跳！」，每圈只能跳一次',
+      locked: !!j?.miss || finished,
+      score: `跳過 ${j?.cleared ?? 0} 下`,
+      rhythmClock: clock,
       phoneVisual: {
         kind: 'rhythm',
-        title: '繩子掃腳時機（到線就跳！）',
-        originMs: this.zeroMs,
+        title: '黃點到線時掃腳，晚 0.2 秒內仍有效',
+        originMs: clock.serverMs - clock.songMs * clock.timeScale,
         lookaheadMs: 1450,
+        earlyWindowMs: Math.round(AIR * 1000),
         hitWindowMs: Math.round(WINDOW * 1000),
         lanes: 1,
         laneLabels: [{ label: '跳', color: '#facc15' }],
         notes: this.logic.beats.map((b) => ({ t: Math.round(b * 1000), lane: 0 })),
       },
-    })
+    }, id ? [id] : undefined)
   }
 
-  private gameTimeOf(input: PlayerInput) {
-    const raw = (this.ctx.inputTime(input) - this.zeroMs) / 1000
-    // 防止個別手機時鐘偏移過大造成誤判，合理範圍內保留按下瞬間時間
-    return Number.isFinite(raw) && Math.abs(raw - this.now) <= 0.35 ? raw : this.now
+  onPlayerReconnected(id: string) {
+    if (this.started) this.sendController(id)
   }
 
   onPlayerInput(input: PlayerInput) {
-    if (input.inputType !== 'press') return
-    if (this.podiumStartAt !== null) return
-    const res = this.logic.pressDetailed(input.playerId, this.gameTimeOf(input), this.now)
+    if (!this.started || this.paused || input.inputType !== 'press' || this.podiumStartAt !== null) return
+    // SDK 已驗證時間戳並套用倍率。動畫和判定共用按下時刻，收到封包時不重播起跳。
+    const t = (this.ctx.inputTime(input) - this.zeroMs) / 1000
+    const received = (this.ctx.now() - this.zeroMs) / 1000
+    const res = this.logic.pressDetailed(input.playerId, t, received)
     if (!res.jumped) return
-
-    // 視覺起跳以主機收到當下第 0 幀完整起跳，徹底消除網路 RTT 吃掉起跳動畫的延遲感！
-    this.visualJumpAt.set(input.playerId, this.now)
 
     const idx = this.playerIndex.get(input.playerId)
     if (idx !== undefined) {
@@ -181,6 +199,11 @@ class JumpRope implements MiniGame {
   update(dt: number, now: number) {
     this.now = now
     this.zeroMs = this.ctx.now() - now * 1000
+    // 首幀、恢復或主機時鐘校正後重新對齊，避免每幀傳送整份譜面。
+    if (this.podiumStartAt === null && Math.abs(this.zeroMs - this.syncedZeroMs) > 30) {
+      this.syncedZeroMs = this.zeroMs
+      this.ctx.sendToPlayers({ rhythmClock: this.clockSample() })
+    }
     const safeDt = Math.min(0.05, Math.max(0, dt))
 
     if (this.podiumStartAt !== null) {
@@ -220,8 +243,13 @@ class JumpRope implements MiniGame {
       }
     }
 
-    const resolvedBefore = this.logic.resolved
+    const before = this.logic.scores()
     const outs = this.logic.update(now)
+    for (const [id, j] of this.logic.jumpers) {
+      if (j.cleared > before[id]) {
+        this.ctx.sendToPlayers({ score: `跳過 ${j.cleared} 下`, prompt: `✨ 跳過 ${j.cleared} 下！繼續挑戰！` }, [id])
+      }
+    }
     outs.forEach((id) => {
       this.trippedAt.set(id, now)
       const j = this.logic.jumpers.get(id)!
@@ -234,24 +262,15 @@ class JumpRope implements MiniGame {
       }
       this.ctx.sendToPlayers(
         {
-          prompt: `😵 已淘汰！共跳過 ${j.cleared} 下（觀戰存活者繼續跳）`,
+          prompt: `${j.miss}，已淘汰！共跳過 ${j.cleared} 下`,
           locked: true,
           score: `淘汰・${j.cleared} 下`,
-          feedback: { text: '絆倒淘汰', color: '#fda4af', kind: 'miss', lane: 0, seq: ++this.feedbackSeq },
+          feedback: { text: `${j.miss}！`, color: '#fda4af', kind: 'miss', lane: 0, seq: ++this.feedbackSeq },
         },
         [id],
       )
     })
     if (outs.length) this.ctx.audio.fail()
-
-    // 若有人在結算當下透過晚到封包補過關，也同步補送最新分數
-    if (this.logic.resolved > resolvedBefore) {
-      const aliveIds = this.logic.alive()
-      aliveIds.forEach((id) => {
-        const cleared = this.logic.jumpers.get(id)!.cleared
-        this.ctx.sendToPlayers({ score: `跳過 ${cleared} 下` }, [id])
-      })
-    }
 
     // 判斷是否進入 3D 頒獎台
     if (this.started && this.logic.isOver(now)) {
@@ -286,10 +305,9 @@ class JumpRope implements MiniGame {
         ch.root.rotation.set(-t * 1.25, 0, side * t * 0.42)
         ch.setAnimation(age < 0.32 ? 'hit' : 'fall', 1.1)
       } else {
-        const jumpStart = this.visualJumpAt.get(p.id) ?? -Infinity
-        const air = now - jumpStart
+        const air = now - j.lastJump
         ch.root.rotation.set(0, 0, 0)
-        if (air >= 0 && air < AIR) {
+        if (this.logic.isAirborne(p.id, now)) {
           const lift = Math.sin((air / AIR) * Math.PI) * 2.05
           ch.root.position.set(baseX, lift, 0)
           ch.setAnimation('jump', 1.35)
@@ -385,12 +403,12 @@ class JumpRope implements MiniGame {
 
     // 2. 中央上方狀態膠囊（y >= 86 避免與主持人工具列重疊）
     const alive = this.logic.alive().length
-    const { interval } = this.logic.ropePhase(this.now)
+    const { interval, index } = this.logic.ropePhase(this.now)
     const speedMult = START_INTERVAL / Math.max(0.4, interval)
     draw.roundRect(g, 610, 92, 700, 66, 33, 'rgba(15, 23, 42, 0.78)', '#fde047', 3.5)
     draw.text(
       g,
-      `🪢 已甩 ${this.logic.resolved} 圈 ・ 存活 ${alive} 人 ・ 節奏 ${speedMult.toFixed(1)}x`,
+      `🪢 已甩 ${index} 圈 ・ 存活 ${alive} 人 ・ 節奏 ${speedMult.toFixed(1)}x`,
       960,
       126,
       30,
@@ -411,11 +429,16 @@ class JumpRope implements MiniGame {
   }
 
   pause() {
+    this.paused = true
+    if (this.started) this.ctx.sendToPlayers({ rhythmClock: this.clockSample() })
     this.ctx.audio.pauseBgm()
   }
 
   resume() {
+    this.paused = false
     if (this.started && this.podiumStartAt === null) {
+      this.zeroMs = this.ctx.now() - this.now * 1000
+      this.ctx.sendToPlayers({ rhythmClock: this.clockSample() })
       this.ctx.audio.resumeBgm()
     }
   }
@@ -442,7 +465,7 @@ export default defineGame({
   gameId: '026-jump-rope',
   thumbnail: '🪢',
   instructions: [
-    '大家一起跳同一條 3D 彩虹大繩，看手機或大畫面節拍到線時按「跳！」',
+    '黃點發光或大畫面顯示「跳！」時按一下，每圈只能跳一次，太早跳不能補跳',
     '跳過的人立刻得分並繼續挑戰下一圈，沒跳過的人個別絆倒淘汰',
     '繩子會越甩越快，撐到全員淘汰或時間結束，比誰跳過的次數最多！',
   ],

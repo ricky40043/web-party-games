@@ -30,13 +30,15 @@ watch(() => props.strike, strike => {
   flash(strike.lane, '#e0faff')
   // 按下時若該軌道判定視窗內有音符，立刻把它「敲掉」消失，體感對拍更明確
   let best: (typeof props.visual.notes)[number] | null = null
-  const hitWin = Math.max(240, props.visual.hitWindowMs ?? 240)
+  const hitWin = props.visual.earlyWindowMs === undefined ? Math.max(240, props.visual.hitWindowMs ?? 240) : props.visual.hitWindowMs ?? 240
   for (const note of props.visual.notes) {
     if (note.lane !== strike.lane) continue
     const key = noteKey(note.lane, note.t)
     if (clearedNotes.has(key)) continue
     const dist = Math.abs(note.t - lastSongMs)
-    if (dist <= hitWin && (!best || dist < Math.abs(best.t - lastSongMs))) best = note
+    const inWindow = props.visual.earlyWindowMs === undefined ? dist <= hitWin
+      : note.t - lastSongMs < props.visual.earlyWindowMs && lastSongMs - note.t <= hitWin
+    if (inWindow && (!best || dist < Math.abs(best.t - lastSongMs))) best = note
   }
   if (best) clearedNotes.add(noteKey(best.lane, best.t))
 })
@@ -141,16 +143,18 @@ onMounted(() => {
     ctx.stroke()
 
     // 繪製可視視窗內的音符（零延遲依 serverClock 精準落下；已敲掉的音符不再繼續滑過）
+    const early = v.earlyWindowMs
+    const late = early === undefined ? 180 : v.hitWindowMs ?? 240
     for (const note of v.notes) {
       if (clearedNotes.has(noteKey(note.lane, note.t))) continue
       const dt = note.t - songMs
-      if (dt < -180 || dt > lookahead) continue
-      const progress = 1 - dt / lookahead
+      if (dt < -late || dt > lookahead) continue
+      const progress = 1 - (early === undefined ? dt : Math.max(0, dt)) / lookahead
       const y = 12 + progress * (judgeY - 12)
       const cx = (note.lane + 0.5) * laneW
       const col = note.color ?? v.laneLabels?.[note.lane]?.color ?? DEFAULT_COLORS[note.lane % DEFAULT_COLORS.length]
       const lbl = note.label ?? v.laneLabels?.[note.lane]?.label ?? '♪'
-      const near = dt <= 0 && dt > -85
+      const near = early === undefined ? dt <= 0 && dt > -85 : dt < early
       const radius = near ? 19 : 15
 
       ctx.save()
