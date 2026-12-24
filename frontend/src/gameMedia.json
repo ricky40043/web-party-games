@@ -5132,5 +5132,37 @@
    "outputFps": 30,
    "sourceRevision": "97f4942329b3d3d23c4aa4939fff4dd53dea6188"
   }
+ },
+ "303-two-types-online": {
+  "thumbnail": "🎭",
+  "is3D": false,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "304-who-is-spy": {
+  "thumbnail": "🕵️",
+  "is3D": false,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "305-draw-and-guess": {
+  "thumbnail": "🎨",
+  "is3D": false,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
+ },
+ "306-todays-beauty": {
+  "thumbnail": "📸",
+  "is3D": false,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

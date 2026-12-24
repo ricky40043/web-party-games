@@ -1,0 +1,3602 @@
+[
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "魯肉飯一定要拌勻",
+    "optionB": "魯肉飯要分層吃"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "Pizza可以加鳳梨",
+    "optionB": "Pizza加鳳梨是邪教"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "臭豆腐要吃炸的",
+    "optionB": "臭豆腐要吃滷的"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "麵食主義者",
+    "optionB": "米食主義者"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "義大利麵用叉子",
+    "optionB": "義大利麵用筷子"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "珍奶一定要去冰",
+    "optionB": "珍奶正常冰才對"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "火鍋蛋餃要咬破",
+    "optionB": "火鍋蛋餃整顆吃"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃泡麵一定要加蛋",
+    "optionB": "泡麵原味最純正"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "湯圓要鹹的",
+    "optionB": "湯圓要甜的"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "粽子一定要甜粽",
+    "optionB": "粽子就是要鹹粽"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "牙膏從底部擠",
+    "optionB": "牙膏從中間擠"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "洗澡先洗頭",
+    "optionB": "洗澡先洗身體"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺一定要關燈",
+    "optionB": "睡覺要留小夜燈"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "起床立刻摺棉被",
+    "optionB": "棉被隨便鋪就好"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "衣服要摺得整齊",
+    "optionB": "衣服掛著就好"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "馬桶蓋一定要蓋",
+    "optionB": "馬桶蓋開著無所謂"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "鞋子進門要排好",
+    "optionB": "鞋子脫了就算了"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "冷氣要開到很冷",
+    "optionB": "冷氣適中就好"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "手機電量低於50%就充",
+    "optionB": "手機用到10%以下才充"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "桌面一定要整齊",
+    "optionB": "桌面亂一點沒關係"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡計劃一切",
+    "optionB": "喜歡隨機應變"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "早起的鳥兒",
+    "optionB": "夜貓子類型"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "內向安靜型",
+    "optionB": "外向活潑型"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "完美主義者",
+    "optionB": "差不多就好派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡獨處",
+    "optionB": "喜歡熱鬧"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "理性思考派",
+    "optionB": "感性直覺派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "謹慎保守型",
+    "optionB": "冒險創新型"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡競爭",
+    "optionB": "喜歡合作"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "重視過程",
+    "optionB": "重視結果"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "樂觀正向派",
+    "optionB": "現實謹慎派"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "iPhone派",
+    "optionB": "Android派"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "Mac用戶",
+    "optionB": "PC用戶"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "Chrome瀏覽器",
+    "optionB": "Safari瀏覽器"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "社群媒體重度用戶",
+    "optionB": "社群媒體輕度用戶"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡最新科技",
+    "optionB": "喜歡穩定舊版"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "線上購物派",
+    "optionB": "實體店面派"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "數位支付派",
+    "optionB": "現金支付派"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "雲端存檔派",
+    "optionB": "本機存檔派"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "自動更新派",
+    "optionB": "手動更新派"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "深色模式愛好者",
+    "optionB": "淺色模式愛好者"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "電影院派",
+    "optionB": "在家看片派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "書籍閱讀派",
+    "optionB": "影片觀看派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "戶外活動派",
+    "optionB": "室內活動派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "音樂派",
+    "optionB": "Podcast派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "遊戲玩家",
+    "optionB": "非遊戲玩家"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "旅遊冒險派",
+    "optionB": "居家休息派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "運動健身派",
+    "optionB": "靜態休閒派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "追劇狂熱派",
+    "optionB": "偶爾看片派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "聚會社交派",
+    "optionB": "宅在家派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "早睡早起派",
+    "optionB": "熬夜晚睡派"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "可樂加冰塊",
+    "optionB": "可樂不加冰"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "薯條沾糖醋醬",
+    "optionB": "薯條沾番茄醬"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "漢堡層層吃",
+    "optionB": "漢堡一口咬"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "咖啡加糖加奶",
+    "optionB": "只喝黑咖啡"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "雞排要切",
+    "optionB": "雞排不切"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "火鍋先下肉",
+    "optionB": "火鍋先下菜"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "咖哩飯拌開",
+    "optionB": "咖哩飯不拌"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "水餃沾醬油",
+    "optionB": "水餃沾白醋"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "牛排吃全熟",
+    "optionB": "牛排吃五分熟"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "皮蛋豆腐拌碎",
+    "optionB": "皮蛋豆腐完整吃"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "鹹酥雞加辣",
+    "optionB": "鹹酥雞不加辣"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吐司去邊",
+    "optionB": "吐司留邊"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "剉冰攪拌派",
+    "optionB": "剉冰挖著吃派"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喝湯要熱騰騰",
+    "optionB": "湯溫溫的就好"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "西瓜加鹽巴",
+    "optionB": "西瓜直接吃"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "茶包泡很久",
+    "optionB": "茶包快速拿走"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "煎餃沾辣醬",
+    "optionB": "煎餃沾蒜泥"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "布丁挖著吃",
+    "optionB": "布丁倒出來吃"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "豆漿加糖",
+    "optionB": "豆漿喝無糖"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "便當先吃排骨",
+    "optionB": "排骨留到最後吃"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "出門必帶傘",
+    "optionB": "淋雨也沒關係"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "鬧鐘響一次就起",
+    "optionB": "鬧鐘設定十個"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "看書用書籤",
+    "optionB": "直接摺角"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "筆寫到沒水才丟",
+    "optionB": "不見了才換"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "衛生紙順著抽",
+    "optionB": "衛生紙逆著抽"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "洗澡喜歡熱水",
+    "optionB": "洗澡喜歡溫水"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "耳機線整齊捲",
+    "optionB": "隨便塞口袋"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "回家先換衣服",
+    "optionB": "回家直接躺沙發"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "指甲留很短",
+    "optionB": "指甲會修形狀"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "東西壞了自己修",
+    "optionB": "東西壞了直接換"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺穿睡衣",
+    "optionB": "睡覺隨便穿"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用手寫筆記",
+    "optionB": "習慣數位筆記"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "走路很快",
+    "optionB": "走路慢條斯理"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "皮夾隨便塞錢",
+    "optionB": "錢鈔要照面額排"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "傘乾了才收",
+    "optionB": "溼答答就捆起來"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "鑰匙掛在門口",
+    "optionB": "鑰匙隨便放"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡喝氣泡水",
+    "optionB": "只喝純水"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺一定要枕頭",
+    "optionB": "沒枕頭也能睡"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "東西過期立刻丟",
+    "optionB": "聞一聞沒壞繼續吃"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "買東西看標價",
+    "optionB": "買東西看感覺"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "分頁開超多",
+    "optionB": "看完立刻關分頁"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "手機套要防摔",
+    "optionB": "手機裸機派"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "通知紅點必消",
+    "optionB": "累積幾千則無視"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "鍵盤機械軸",
+    "optionB": "薄膜鍵盤"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "螢幕亮度最亮",
+    "optionB": "螢幕亮度偏暗"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "用滑鼠",
+    "optionB": "用觸控板"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "密碼每一組都一樣",
+    "optionB": "每一組都不一樣"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "視訊會開鏡頭",
+    "optionB": "視訊堅持不開"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "打字用注音",
+    "optionB": "打字用拼音或倉頡"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "電子書愛好者",
+    "optionB": "實體書擁護者"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "照片拍一張就夠",
+    "optionB": "同場景連拍百張"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "電腦從不關機",
+    "optionB": "沒在使用就關機"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用 Google 搜尋",
+    "optionB": "喜歡問 ChatGPT"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "桌面圖示排滿滿",
+    "optionB": "桌面空空如也"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "通訊軟體用語音",
+    "optionB": "堅持傳文字"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "充電線隨便插",
+    "optionB": "充電線要收納整齊"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "網購看負評",
+    "optionB": "網購看銷量"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "用手錶看時間",
+    "optionB": "用手機看時間"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡藍牙耳機",
+    "optionB": "喜歡有線耳機"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "備份狂人",
+    "optionB": "檔案隨機遺失派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "出門前查地圖",
+    "optionB": "邊走邊看地標"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "購物清單派",
+    "optionB": "隨興選購派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "餐廳先看評價",
+    "optionB": "路過順眼就進去"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "訊息秒回派",
+    "optionB": "想好久才回派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡看恐怖片",
+    "optionB": "看到鬼片就轉台"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "相信星座命理",
+    "optionB": "堅定不信派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "禮物現場拆",
+    "optionB": "回家偷偷拆"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "錢包只放必要卡片",
+    "optionB": "錢包塞滿發票收據"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡聽新歌",
+    "optionB": "老歌循環播放"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "對發票必中獎",
+    "optionB": "兩年沒中過半張"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡自拍",
+    "optionB": "拍照手遮臉"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "旅行排細節日程",
+    "optionB": "到當地再想去哪"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "錢花在體驗上",
+    "optionB": "錢花在物質上"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "社交恐懼症",
+    "optionB": "社交花蝴蝶"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡大自然",
+    "optionB": "更愛都市繁華"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "遇到問題先查 Google",
+    "optionB": "遇到問題先問人"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "早退是為了休息",
+    "optionB": "加班是為了效率"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡貓派",
+    "optionB": "喜歡狗派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "說話直說",
+    "optionB": "說話拐彎抹角"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "很愛開玩笑",
+    "optionB": "性格嚴肅"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "準時完成任務",
+    "optionB": "最後一刻才動手"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡團隊合作",
+    "optionB": "單打獨鬥比較快"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "開會要寫記錄",
+    "optionB": "聽過就好懶得記"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "工作時要聽音樂",
+    "optionB": "工作時需要極度安靜"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "電腦桌面清空",
+    "optionB": "桌面全是檔案"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "回郵件像打仗",
+    "optionB": "回郵件像創作"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡視訊開會",
+    "optionB": "偏好文字報備"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "會設定每日代辦",
+    "optionB": "隨波逐流派"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "午休一定要睡",
+    "optionB": "午休不用睡覺"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡辦公室氣氛",
+    "optionB": "遠端工作愛好者"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "主動解決問題",
+    "optionB": "等長官指示"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "報告做得美美的",
+    "optionB": "內容實在不看包裝"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "提早十分鐘到",
+    "optionB": "最後三十秒滑進位子"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡挑戰新技術",
+    "optionB": "穩定壓倒一切"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "筆電這輩子沒關過",
+    "optionB": "每晚必關機"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "寫 Code 追求優雅",
+    "optionB": "寫 Code 會跑就好"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "注重專案結構",
+    "optionB": "一鍋燉流派"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "熱愛開會討論",
+    "optionB": "恨不得所有會議都取消"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "下班立刻斷開連結",
+    "optionB": "隨時監控 Slack"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "重視工作生活平衡",
+    "optionB": "工作就是我的生活"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "演唱會錄影派",
+    "optionB": "現場投入派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "看電影必吃爆米花",
+    "optionB": "看電影專心看到忘記吃"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "去 KTV 當歌霸",
+    "optionB": "去 KTV 專心吃"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "桌遊主辦人",
+    "optionB": "桌遊被揪客"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡滑雪散步",
+    "optionB": "喜歡極限運動"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "打電動會爆粗口",
+    "optionB": "佛系玩家心平氣和"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "動漫宅",
+    "optionB": "美劇迷"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "體育現場看",
+    "optionB": "在家看直播"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "熱愛排隊名店",
+    "optionB": "看到排隊就放棄"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡恐怖遊戲",
+    "optionB": "只敢玩益智遊戲"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "手遊課金派",
+    "optionB": "無課金肝帝"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "酒吧喝酒聊是非",
+    "optionB": "夜店跳舞到天亮"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "社群平台瘋狂發文",
+    "optionB": "萬年潛水員"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡多人連線",
+    "optionB": "堅持單機模式"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "電影看一次就懂",
+    "optionB": "三刷才看細節"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡文藝展覽",
+    "optionB": "喜歡熱鬧市集"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "旅遊狂拍照",
+    "optionB": "旅遊用心感受"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "假日睡到中午",
+    "optionB": "假日早起晨跑"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "相信童話故事",
+    "optionB": "現實主義崩壞派"
+  },
+  {
+    "category": "entertainment",
+    "question": "世界上只有兩種人",
+    "optionA": "跨年去現場擠",
+    "optionB": "跨年在家看電視轉播"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "襪子要成對",
+    "optionB": "襪子隨便穿"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "杯子要有蓋子",
+    "optionB": "直接開口杯"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "購物車塞滿不買",
+    "optionB": "看到喜歡秒下單"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡冬天",
+    "optionB": "喜歡夏天"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "剪頭髮會跟髮型師聊天",
+    "optionB": "剪頭髮全程安靜"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "洗澡會唱歌",
+    "optionB": "洗澡發呆思考人生"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "下雨天穿雨衣",
+    "optionB": "下雨天撐雨傘"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "早餐一定要吃",
+    "optionB": "早餐不吃派"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣喝茶",
+    "optionB": "喜歡喝咖啡"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡去海邊",
+    "optionB": "喜歡去山上"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "住飯店派",
+    "optionB": "住露營/民宿派"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "整理行李一週前",
+    "optionB": "出發前一小時才收"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡自由行",
+    "optionB": "喜歡跟團"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "出國必買紀念品",
+    "optionB": "空手而歸派"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "搭飛機選靠窗",
+    "optionB": "搭飛機選靠走道"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "會帶自己的盥洗用品",
+    "optionB": "用飯店提供的就好"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡自駕遊",
+    "optionB": "喜歡搭大眾運輸"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡去熱熱的地方",
+    "optionB": "喜歡去冷冷的國家"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "護照隨身帶",
+    "optionB": "護照鎖在保險箱"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "會把盥洗小樣帶回家",
+    "optionB": "絕對不拿飯店備品"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "洗照片做相簿",
+    "optionB": "照片永遠在硬碟裡"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡深度遊一地",
+    "optionB": "喜歡打卡多個景點"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "會為了美食去旅行",
+    "optionB": "會為了建築景觀去旅行"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡逛免稅店",
+    "optionB": "直接去登機門"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡紅眼航班",
+    "optionB": "堅持正常作息航班"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "會查當地文化禁忌",
+    "optionB": "隨機應變派"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡一個人旅行",
+    "optionB": "喜歡有人陪"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "旅行回來要休息三天",
+    "optionB": "隔天立刻能上班"
+  },
+  {
+    "category": "travel",
+    "question": "世界上只有兩種人",
+    "optionA": "會買當地特色衣服穿",
+    "optionB": "堅持穿平常的衣服"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "遲到五分鐘是常態",
+    "optionB": "提早五分鐘是尊重"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "講電話派",
+    "optionB": "傳簡訊派"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "聚會帶頭糾團",
+    "optionB": "負責出現在那裡"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "第一次見面就自來熟",
+    "optionB": "要熟很久才敢講話"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "朋友圈很廣但淺",
+    "optionB": "知心好友只有兩三個"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "會記得別人的生日",
+    "optionB": "需要 FB 提醒"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "在路上看到熟人主動打招呼",
+    "optionB": "裝作沒看到低頭滑手機"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "聚餐後會主動說拆帳",
+    "optionB": "等人開口再給錢"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡講笑話逗人開心",
+    "optionB": "負責笑的那一個"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "分手後還能當朋友",
+    "optionB": "分手後老死不相往來"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "會對服務生說謝謝",
+    "optionB": "點完餐就完事了"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡參加婚禮",
+    "optionB": "覺得婚禮很麻煩"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "訊息顯示已讀是基本禮貌",
+    "optionB": "已讀不回是自由"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡稱讚別人",
+    "optionB": "不習慣說肉麻話"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "相信一見鍾情",
+    "optionB": "相信日久生情"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "生氣時會沈默不語",
+    "optionB": "生氣時會大聲爭執"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡當聽眾",
+    "optionB": "喜歡當說話的人"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "會主動幫人開門",
+    "optionB": "自己過完就好"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "對讚美感到害羞",
+    "optionB": "大方接受讚美"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "在意別人的看法",
+    "optionB": "走自己的路"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "螢幕截圖派",
+    "optionB": "另存圖片派"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "Google 地圖用衛星視圖",
+    "optionB": "Google 地圖用標準視圖"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "網頁連結用新分頁開啟",
+    "optionB": "直接原視窗開啟"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "桌面上放一個資源回收桶",
+    "optionB": "回收桶藏起來或刪除"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "手機手電筒開著不自知",
+    "optionB": "用完立刻關掉"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "看影片會快轉",
+    "optionB": "一秒都不漏看"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "會在影片下留言",
+    "optionB": "純看片不參與討論"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡整理雲端硬碟目錄",
+    "optionB": "東西全丟在根目錄"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "聽 Spotify",
+    "optionB": "聽 Apple Music"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用 Dark Mode",
+    "optionB": "習慣用 Light Mode"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "對 App 權限斤斤計較",
+    "optionB": "一律按允許"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "每天都會清空垃圾信箱",
+    "optionB": "放任它累積到幾萬封"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "會給 App 評分",
+    "optionB": "萬年跳過對話框"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "追蹤上千個網紅",
+    "optionB": "只追蹤認識的朋友"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "會用數位標籤管理檔案",
+    "optionB": "用檔名來管理"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "視訊背景是虛擬特效",
+    "optionB": "大方露出真實房間"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "打字習慣用全形符號",
+    "optionB": "打字習慣用半形符號"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "電子表格愛好者",
+    "optionB": "筆記本畫表格派"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "有在經營個人部落格或頻道",
+    "optionB": "純當讀者或觀眾"
+  },
+  {
+    "category": "digital",
+    "question": "世界上只有兩種人",
+    "optionA": "會定時更新韌體",
+    "optionB": "萬年無視更新通知"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "擠牙膏從最前面擠",
+    "optionB": "擠牙膏會慢慢往上擼"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "穿襪子先穿左腳",
+    "optionB": "穿襪子先穿右腳"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "洗頭用兩遍洗髮精",
+    "optionB": "一遍搞定派"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "煮泡麵分兩鍋水去油",
+    "optionB": "一鍋到底最香派"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "吃飯時會配影片",
+    "optionB": "專心吃飯不分心"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣戴手錶",
+    "optionB": "習慣裸機手腕"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "垃圾隨手分類",
+    "optionB": "最後一刻再說派"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "回家第一件事是洗手",
+    "optionB": "回家第一件事是躺下"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣坐火車補眠",
+    "optionB": "坐車一定要看窗外"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "吃完飯立刻洗碗",
+    "optionB": "碗筷在水槽泡一夜"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡香皂洗澡",
+    "optionB": "喜歡沐浴乳洗澡"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺一定要抱抱枕",
+    "optionB": "雙手放在肚子上睡"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "進門先換室內鞋",
+    "optionB": "赤腳在家走"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "出門前檢查瓦斯電源三次",
+    "optionB": "門鎖上就走人"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "用毛巾擦臉",
+    "optionB": "用洗臉巾或手捧水"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用左手刷牙(非慣用手)",
+    "optionB": "慣用手派"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "喝水用固定杯子",
+    "optionB": "哪個杯子近用哪個"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "包包裡有備用電池/行動電源",
+    "optionB": "生死有命富貴在天"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "會收集超商點數",
+    "optionB": "點數是什麼能吃嗎"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡喝燙口咖啡",
+    "optionB": "喜歡放涼再喝"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "健身房重訓派",
+    "optionB": "戶外慢跑派"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "每天量體重",
+    "optionB": "這輩子不想知道體重"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "生病先看中醫",
+    "optionB": "生病先看西醫"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡吃生菜沙拉",
+    "optionB": "菜一定要吃熟的"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "爬樓梯消耗熱量",
+    "optionB": "死都要等電梯"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "每天喝足 2000cc 水",
+    "optionB": "靠含糖飲料維持生命"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "睡眠充足 8 小時",
+    "optionB": "精修熬夜 4 小時"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "會看營養標示",
+    "optionB": "好吃才是重點"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "注重防曬",
+    "optionB": "享受日光浴"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "拉筋派",
+    "optionB": "身體僵硬派"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡瑜珈或皮拉提斯",
+    "optionB": "喜歡籃球或足球"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "會定時健康檢查",
+    "optionB": "感覺不對才去醫院"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "家裡有健身器材當衣架",
+    "optionB": "器材真的有在用"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡吃水果當零食",
+    "optionB": "喜歡吃洋芋片當零食"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "戴著計步器走路",
+    "optionB": "不想知道走了多少"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "站著工作派",
+    "optionB": "坐著工作派"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "下班後去運動",
+    "optionB": "下班後去睡覺"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "相信保健食品有用",
+    "optionB": "天然食物派"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡冷水澡挑戰",
+    "optionB": "絕對熱水派"
+  },
+  {
+    "category": "health",
+    "question": "世界上只有兩種人",
+    "optionA": "口罩掛在下巴",
+    "optionB": "口罩戴得緊緊"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "鉛筆盒要整整齊齊",
+    "optionB": "筆全部散在包包裡"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "書套愛好者",
+    "optionB": "裸書派"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡看電子地圖",
+    "optionB": "喜歡看路牌指示"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "說話很快",
+    "optionB": "說話慢吞吞"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "對灰塵很敏感",
+    "optionB": "只要沒髒到不能坐就沒事"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "網購會貨比三家",
+    "optionB": "看到第一家便宜就下單"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "衣服標籤一定要剪掉",
+    "optionB": "穿到標籤爛掉也無所謂"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "會把發票存載具",
+    "optionB": "喜歡拿實體紙本"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用現金付款",
+    "optionB": "沒手機不能活(電子支付)"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "相信外星人",
+    "optionB": "務實主義地球人"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "出門會噴香水",
+    "optionB": "原味才是真我"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡吃糖醋排骨",
+    "optionB": "喜歡吃蔥爆牛肉"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "過年會發紅包",
+    "optionB": "期待領紅包的年紀"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "有在收集特定公仔",
+    "optionB": "斷捨離狂熱者"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡喝珍珠奶茶的手搖飲",
+    "optionB": "喜歡喝原萃茶"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "讀書喜歡做筆記",
+    "optionB": "讀書只用眼睛看"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡文科(文史哲)",
+    "optionB": "喜歡理科(數理化)"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "線上課程愛好者",
+    "optionB": "實體講座愛好者"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣早上讀書",
+    "optionB": "習慣深夜讀書"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡舉手發問",
+    "optionB": "默默坐在角落聽"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "考前突擊派",
+    "optionB": "平時積累派"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡教別人東西",
+    "optionB": "喜歡聽別人教"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "會重複看同一本書",
+    "optionB": "看過一遍就夠了"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "學習時需要絕對安靜",
+    "optionB": "學習時喜歡背景白噪音"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "相信天賦決定一切",
+    "optionB": "相信努力能補拙"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡看紀錄片",
+    "optionB": "實用工具書派"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "會參加讀書會",
+    "optionB": "獨自學習派"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "對新事物充滿好奇",
+    "optionB": "守著已知的領域"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用圖表理解資訊",
+    "optionB": "習慣用文字理解資訊"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "會去圖書館",
+    "optionB": "喜歡在咖啡廳讀書"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "每筆帳必記",
+    "optionB": "錢花哪去都不知道"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "積極投資派(股票/虛擬幣)",
+    "optionB": "保守儲蓄派(定存)"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "刷卡拿回饋",
+    "optionB": "付現最踏實"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "百貨公司週年慶必衝",
+    "optionB": "缺什麼才買什麼"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "買東西喜歡殺價",
+    "optionB": "標價多少給多少"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "會買保險買個安心",
+    "optionB": "覺得保險是騙錢"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "有備用緊急預算",
+    "optionB": "月光族萬歲"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡買名牌包/錶",
+    "optionB": "高CP值平價好物派"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "會設定每月預算上限",
+    "optionB": "刷到卡不過為止"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "相信理財師的建議",
+    "optionB": "只相信自己的直覺"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "會領取各種優惠券",
+    "optionB": "嫌麻煩懶得領"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "注重退休規劃",
+    "optionB": "今朝有酒今朝醉"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "買房產保值",
+    "optionB": "租房生活比較自由"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "會分期付款減輕壓力",
+    "optionB": "一律一次付清"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "對發票是假日娛樂",
+    "optionB": "發票不知散落何處"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "搭捷運選有位子坐",
+    "optionB": "選靠近下車站門口站著"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "開車不超速安全第一",
+    "optionB": "超速五公里內是標準"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "騎機車戴全罩安全帽",
+    "optionB": "西瓜皮帥氣就好"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "搭公車會看風景",
+    "optionB": "上車立刻昏睡"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "開車會碎碎念前方車輛",
+    "optionB": "佛系駕駛不慍不火"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "會提早出門預防塞車",
+    "optionB": "精準算好最後一刻"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡騎腳踏車通勤",
+    "optionB": "除了走路以外都要引擎"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "導航說轉就轉",
+    "optionB": "我比較相信自己的方向感"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "搭高鐵選對號座",
+    "optionB": "自由座省錢派"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "會讓位給需要的人",
+    "optionB": "低頭滑手機假裝沒看到"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡搭 Uber/計程車",
+    "optionB": "堅持搭大眾運輸"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "會記住常用的捷運車廂號碼",
+    "optionB": "哪裡有門哪裡進"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "停車一定要停在正中間",
+    "optionB": "有進格子就好"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡夜間開車",
+    "optionB": "夜晚視線不好不敢開"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "會把車子洗得亮晶晶",
+    "optionB": "下雨就是我的自動洗車"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "過生日要大肆慶祝",
+    "optionB": "生日只想平淡度過"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "聖誕節要交換禮物",
+    "optionB": "覺得交換禮物很浪費錢"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "過年必看春晚/特別節目",
+    "optionB": "過年都在補眠/打電動"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "萬聖節會裝扮",
+    "optionB": "萬聖節關我什麼事"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "情人節必花大錢吃大餐",
+    "optionB": "情人節回家煮泡麵"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡逛年貨大街",
+    "optionB": "害怕人擠人躲在家"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "中秋節必烤肉",
+    "optionB": "中秋節純賞月吃月餅"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "元旦要衝第一道曙光",
+    "optionB": "元旦要睡飽迎接新的一年"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "相信聖誕老人存在過(傳說)",
+    "optionB": "從小就很務實不信這套"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "會寄手寫賀卡",
+    "optionB": "傳個貼圖代表心意"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡夏天去游泳",
+    "optionB": "夏天只想冷氣防守"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "冬天必吃火鍋",
+    "optionB": "冬天也要吃冰淇淋"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡雨天的浪漫",
+    "optionB": "下雨天只想不出門"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "會為了追花季跑遍全台",
+    "optionB": "路邊的小花就很美"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "熱愛路跑活動",
+    "optionB": "馬拉松是外星人的運動"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "鑰匙掛在腰間",
+    "optionB": "鑰匙放在深不見底的包包"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "手機指紋解鎖",
+    "optionB": "手機人臉/動態解鎖"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "筆寫完蓋子必蓋好",
+    "optionB": "蓋子常常失蹤"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "吃飯必拿衛生紙墊著",
+    "optionB": "直接開吃灑出來再說"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡買各種顏色原子筆",
+    "optionB": "一隻黑筆打天下"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "對品牌有忠誠度",
+    "optionB": "誰特價買誰"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "家裡備有急救箱",
+    "optionB": "受傷等它自己好"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "會把衣服按顏色分類掛",
+    "optionB": "手摸到哪件穿哪件"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺一定要全黑",
+    "optionB": "沒留點光沒安全感"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "會摺紙盒放骨頭渣",
+    "optionB": "直接吐在衛生紙或桌上"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡香氛蠟燭",
+    "optionB": "對氣味過敏派"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "會收集電影票根",
+    "optionB": "出電影院就丟垃圾桶"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡手寫日記",
+    "optionB": "數位日記愛好者"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用環保餐具",
+    "optionB": "方便萬歲用免洗"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "相信命運是天注定",
+    "optionB": "我命由我不由天"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡吃鹹豆漿",
+    "optionB": "鹹豆漿是異教徒"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "雞蛋吃全熟",
+    "optionB": "雞蛋吃半熟流心"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡美式咖啡",
+    "optionB": "喜歡拿鐵/摩卡"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃拉麵必喝湯",
+    "optionB": "拉麵湯頭太鹹只吃麵"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "火鍋不沾醬",
+    "optionB": "沾醬才是火鍋的靈魂"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "每天早起都要喝熱水",
+    "optionB": "起床第一口冰水才清醒"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "洗澡會洗耳朵後面",
+    "optionB": "洗澡略過派"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "修剪鼻毛很勤勞",
+    "optionB": "鼻毛外露不自覺"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡二合一筆電",
+    "optionB": "堅持平板與電腦分開"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "電腦有專屬防塵蓋",
+    "optionB": "滿是指紋灰塵"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "很在意公平正義",
+    "optionB": "凡事利益優先"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡規律的生活",
+    "optionB": "討厭一層不變"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "會在履歷上吹牛",
+    "optionB": "老實交代實力"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡在安靜的環境工作",
+    "optionB": "需要聽喧鬧聲才有感"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "是群組裡的發起者",
+    "optionB": "是群組裡的已讀不回者"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "說話時會看對方眼睛",
+    "optionB": "說話時眼睛看地板"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "相信未來會更好",
+    "optionB": "擔憂世界末日"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡貓也喜歡狗",
+    "optionB": "對寵物無感"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "是個愛乾淨的人",
+    "optionB": "覺得亂也是一種美"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "重視名聲",
+    "optionB": "重視財富"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "這是一個有趣的問題",
+    "optionB": "快點結束這個問題吧"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "火鍋一定要加芋頭",
+    "optionB": "芋頭在火鍋裡是詛咒"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃雞塊沾砂糖",
+    "optionB": "雞塊沾砂糖是邪教"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "拉麵要吃硬麵",
+    "optionB": "拉麵要吃軟麵"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "巧克力喜歡苦的",
+    "optionB": "巧克力喜歡甜的"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "披薩邊邊會吃掉",
+    "optionB": "披薩邊邊丟掉"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喝可樂分不出零卡",
+    "optionB": "零卡可樂味道很怪"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃麵一定要有湯",
+    "optionB": "乾麵派"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "三明治去邊",
+    "optionB": "三明治連邊吃"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "熱狗加芥末",
+    "optionB": "熱狗只加番茄醬"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吐司烤到焦脆",
+    "optionB": "吐司微熱就好"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "洗臉用冷水",
+    "optionB": "洗臉用溫水"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺會磨牙",
+    "optionB": "睡覺安靜如貓"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "出門必檢查包包兩次",
+    "optionB": "拿了包就走"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "衣服穿一次就洗",
+    "optionB": "沒味道就能繼續穿"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用手帕",
+    "optionB": "習慣用面紙"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "看書會跳著看",
+    "optionB": "逐字讀完"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "洗澡會順便刷牙",
+    "optionB": "刷牙洗澡分開"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "剪指甲剪很深",
+    "optionB": "留一點白邊"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "東西用完歸位",
+    "optionB": "東西用完隨手放"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺四肢縮起來",
+    "optionB": "睡覺大字型"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "電腦桌布是預設",
+    "optionB": "電腦桌布是自定義圖片"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "會設定密碼定期更改",
+    "optionB": "一組密碼用十年"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "手機藍芽永遠開著",
+    "optionB": "要用才開"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡曲面螢幕",
+    "optionB": "喜歡平面螢幕"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "電腦有裝防毒軟體",
+    "optionB": "全靠裸奔與直覺"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "會清理瀏覽紀錄",
+    "optionB": "紀錄留著當回憶"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡小手機",
+    "optionB": "螢幕越大越好"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "常用快捷鍵",
+    "optionB": "全程滑鼠流"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "鍵盤有 RGB 燈",
+    "optionB": "低調單色燈或無燈"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "手機螢幕貼有裂痕繼續用",
+    "optionB": "有一絲裂痕立刻換"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "相信人性本善",
+    "optionB": "相信人性本惡"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "做決定很果斷",
+    "optionB": "猶豫不決糾結很久"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡給予建議",
+    "optionB": "喜歡安靜傾聽"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "重視名譽勝過金錢",
+    "optionB": "財富才是硬道理"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "會主動道歉",
+    "optionB": "死不認錯派"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡冒險",
+    "optionB": "追求安穩"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "說話幽默風趣",
+    "optionB": "說話實話實說"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "會為了理想奮不顧身",
+    "optionB": "務實面對現實"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "容易害羞紅臉",
+    "optionB": "面不改色大心臟"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "活在當下",
+    "optionB": "規劃未來"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "上班前先喝咖啡",
+    "optionB": "上班後被氣到喝咖啡"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡在早上開會",
+    "optionB": "早上只適合發呆"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "筆電貼滿貼紙",
+    "optionB": "乾乾淨淨派"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "會設定工作番茄鐘",
+    "optionB": "憑感覺工作"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡開放式辦公室",
+    "optionB": "喜歡隔間"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "會幫同事訂午餐",
+    "optionB": "午餐獨自解決"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "下班後不看工作群組",
+    "optionB": "隨時掛在線上"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "工作時穿得很正式",
+    "optionB": "穿得很休閒"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "會寫工作日誌",
+    "optionB": "想不起來昨天做了什麼"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "追求完美主義",
+    "optionB": "及格萬歲派"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡發朋友圈紀錄生活",
+    "optionB": "生活是用來過的不是發文的"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "會主動幫陌生人拍照",
+    "optionB": "看到有人拍照趕快避開"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡熱鬧的派對",
+    "optionB": "小聚會比較舒適"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "會記得紀念日並換慶祝",
+    "optionB": "那天就是普通的一天"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "對朋友掏心掏肺",
+    "optionB": "君子之交淡如水"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "會主動破冰",
+    "optionB": "等別人來跟我說話"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "相信患難見真情",
+    "optionB": "相信利聚而散"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡跟長輩聊天",
+    "optionB": "跟同齡人比較自在"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "會給陌生人微笑",
+    "optionB": "酷酷冷漠臉"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "說話大聲熱情",
+    "optionB": "溫柔細聲"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "搭車會跟司機聊天",
+    "optionB": "全程不發一言"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "開車會聽廣播",
+    "optionB": "開車聽自己的清單"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "摩托車會換酷炫排氣管",
+    "optionB": "安安靜靜最美"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡搭火車旅行",
+    "optionB": "火車太慢了我選高鐵"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "開車很守規矩",
+    "optionB": "路是我家開的"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "騎單車會戴安全帽",
+    "optionB": "隨風飄逸派"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "停車一次到位",
+    "optionB": "嚕五次才進位"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡步行的感覺",
+    "optionB": "能坐車絕不走路"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "會禮讓後方超車",
+    "optionB": "擋住你的路是我的樂趣"
+  },
+  {
+    "category": "transport",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡車內香氛",
+    "optionB": "自然風最好"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡學外語",
+    "optionB": "中文學好就很了不起了"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "相信活到老學到老",
+    "optionB": "畢業那天就是學習的終點"
+  },
+  {
+    "category": "learning",
+    "question": "世界上指導只有兩種人",
+    "optionA": "喜歡看教學影片",
+    "optionB": "喜歡看說明書/文字文件"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "會主動分享所學",
+    "optionB": "私藏秘笈派"
+  },
+  {
+    "category": "learning",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡參加線上黑客松",
+    "optionB": "那種活動太累了不去"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "領薪水立刻轉存定存",
+    "optionB": "領薪水先去吃大餐"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "會用信用卡積分換機票",
+    "optionB": "積分過期了都不知道"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "相信定期定額",
+    "optionB": "相信單筆梭哈"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "買東西會看成分表",
+    "optionB": "便宜就好不看成分"
+  },
+  {
+    "category": "finance",
+    "question": "世界上只有兩種人",
+    "optionA": "會給小費表達感謝(非強制地區)",
+    "optionB": "按照法條/帳單給錢"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "跨年一定要倒數",
+    "optionB": "九點就上床睡覺"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "聖誕裝飾十一月就擺",
+    "optionB": "聖誕節當天才掛"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡放鞭炮鬧中秋",
+    "optionB": "討厭煙霧瀰漫"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "除夕夜要領紅包",
+    "optionB": "除夕夜要發紅包"
+  },
+  {
+    "category": "holidays",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡熱鬧的慶典型態",
+    "optionB": "喜歡寧靜的文化巡禮"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "襪子不見了會去找",
+    "optionB": "不見了就買新的"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "會把發票整理好",
+    "optionB": "發票塞在口袋或包包深處"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡收集郵票/紙鈔",
+    "optionB": "覺得那些只是錢"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "會對機器說謝謝",
+    "optionB": "這只是機器不需要溝通"
+  },
+  {
+    "category": "trivial",
+    "question": "世界上只有兩種人",
+    "optionA": "相信星座",
+    "optionB": "相信科學"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "你是 A 派",
+    "optionB": "你是 B 派"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡看日出",
+    "optionB": "喜歡看夕陽"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡夏天",
+    "optionB": "喜歡冬天"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "相信奇蹟",
+    "optionB": "相信腳踏實地"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡冒險",
+    "optionB": "喜歡規律"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "注重過程",
+    "optionB": "注重結果"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "追求完美",
+    "optionB": "得過且過"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "熱愛生活",
+    "optionB": "感慨人生"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "很有耐心",
+    "optionB": "急性子"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡挑戰",
+    "optionB": "喜歡安逸"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "重視靈感",
+    "optionB": "重視邏輯"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "很有自律",
+    "optionB": "自由散慢"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "樂於助人",
+    "optionB": "獨善其身"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "心中有夢",
+    "optionB": "腳下有路"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡閱讀",
+    "optionB": "喜歡實踐"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "重視外表",
+    "optionB": "重視內涵"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "很有創意",
+    "optionB": "守規矩"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "樂觀向上",
+    "optionB": "悲觀思考"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "善於表達",
+    "optionB": "拙於言詞"
+  },
+  {
+    "category": "general",
+    "question": "世界上只有兩種人",
+    "optionA": "最後一題選我",
+    "optionB": "不，選我！"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "忍受不吃飯 3 天",
+    "optionB": "忍受不睡覺 1 天"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "這輩子只能用手抓東西吃",
+    "optionB": "這輩子只能用吸管吃所有食物"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "夏天高溫 38 度只能吃熱燙火鍋",
+    "optionB": "冬天寒流 5 度只能吃大剉冰"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "這輩子再也不能上網",
+    "optionB": "這輩子再也不能聽音樂"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "出門路上永遠不會塞車",
+    "optionB": "去任何熱門名店永遠不用排隊"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "月薪多 3 萬但每天加班到半夜",
+    "optionB": "每天準時下班但薪水剛好夠過活"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "這輩子只能看喜劇片",
+    "optionB": "這輩子只能看懸疑恐怖片"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "失去味覺但身材完美",
+    "optionB": "保有味覺但吃什麼都發胖"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "一輩子穿不成對的襪子",
+    "optionB": "一輩子穿有些許破洞的襪子"
+  },
+  {
+    "category": "extreme",
+    "question": "殘酷極限二選一，你會選哪個？",
+    "optionA": "永遠只能喝溫水",
+    "optionB": "永遠只能喝冰水"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "擁有私人頂級大廚",
+    "optionB": "擁有私人全能管家"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "穿越到 100 年前的過去生活一年",
+    "optionB": "穿越到 100 年後的未來生活一年"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "擁有永遠不會變胖的體質",
+    "optionB": "擁有永遠不需要睡覺的精力"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "獲得能力：隨時秒睡且睡超香",
+    "optionB": "獲得能力：吃任何美食都不會蛀牙胃痛"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "擁有能跟動物對話的能力",
+    "optionB": "擁有能精通世界上所有語言的能力"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "獲得隨時隱形的能力（不能說話）",
+    "optionB": "獲得隨時飛天的能力（速度跟走路一樣慢）"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "能瞬間移到去過的任何地方",
+    "optionB": "能隨時召喚出想吃的任何食物"
+  },
+  {
+    "category": "superpower",
+    "question": "世界上只有兩種人",
+    "optionA": "過目不忘但偶爾會忘記名字",
+    "optionB": "過目即忘但直覺無敵敏銳"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃鹹酥雞一定要加九層塔",
+    "optionB": "鹹酥雞只要胡椒鹽派"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃粉漿蛋餅一定要加醬油膏",
+    "optionB": "蛋餅只沾番茄醬或甜辣醬"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "牛肉麵一定要加酸菜加醋",
+    "optionB": "牛肉麵堅持喝原味濃郁湯頭"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃熱湯麵會大口吸麵發出聲音",
+    "optionB": "吃麵安靜吃絕對不能發出聲音"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喝手搖飲全加料（珍珠粉條椰果）",
+    "optionB": "完全不加料（純茶或純奶茶）"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃便當一定要把最喜歡的菜留到最後",
+    "optionB": "第一口就先吃最喜歡的菜"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喝咖啡堅持只喝黑咖啡或美式",
+    "optionB": "一定要加牛奶或糖的拿鐵派"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃水果堅持削皮切塊拿叉子吃",
+    "optionB": "水果洗乾淨直接整顆啃"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃火鍋醬料一定要加沙茶醬",
+    "optionB": "火鍋醬料只加清淡醬油蔥花"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "烤肉最喜歡吃烤肉片夾吐司",
+    "optionB": "烤肉只單吃肉不夾吐司"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃涼麵一定要加爆麻醬",
+    "optionB": "涼麵偏好清爽醋香風味"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃生魚片一定要蘸超多哇沙米",
+    "optionB": "生魚片只蘸一點點醬油"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃炸雞一定要撕皮分開吃",
+    "optionB": "炸雞連皮帶肉大口咬"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "熱湯端上來立刻趁熱大口喝",
+    "optionB": "熱湯一定要吹涼才敢入口"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "買手搖飲一定要點半糖以上",
+    "optionB": "手搖飲永遠只點微糖或無糖"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃洋芋片一定要用衛生紙或夾子拿",
+    "optionB": "洋芋片直接上手吃完再舔手指"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喝汽水最愛享受打嗝的爽快感",
+    "optionB": "喝汽水努力憋著不打嗝"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "白飯一定要淋滿湯汁肉汁",
+    "optionB": "白飯堅持要乾淨乾爽"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃麥當勞大薯要擠在紙盒上沾醬",
+    "optionB": "醬直接擠在托盤紙上沾"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃小籠包一定要先咬破吸湯汁",
+    "optionB": "小籠包一口整顆塞進嘴裡"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "壽司最愛吃生鮮鮭魚鮪魚",
+    "optionB": "壽司最愛吃炙燒或熟食類"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "喝牛奶只喝鮮乳全脂",
+    "optionB": "只喝低脂或植物奶燕麥奶"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃乾麵一定要加辣油或辣醬",
+    "optionB": "乾麵原味最讚拒絕任何辣"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "吃雞蛋糕一定要買有餡料的",
+    "optionB": "雞蛋糕只買古早味無餡料的"
+  },
+  {
+    "category": "food",
+    "question": "世界上只有兩種人",
+    "optionA": "夏天冰品最愛古早味剉冰",
+    "optionB": "夏天冰品最愛雪花冰或義式冰淇淋"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "鬧鐘設定 1 個就立刻起床",
+    "optionB": "鬧鐘設定 5 個以上才爬得起來"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "手機剩 1% 電量依然淡定",
+    "optionB": "手機低於 20% 就焦慮爆表"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "看影片追劇一定要開啟字幕",
+    "optionB": "看影片不需要字幕"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "聽音樂一定要看歌詞",
+    "optionB": "聽音樂純粹聽旋律"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "一個人去餐廳內用完全不尷尬",
+    "optionB": "一個人去餐廳絕對外帶回家吃"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "結帳為了湊整數算得很精（掏510找300）",
+    "optionB": "直接拿千元大鈔找一堆零錢"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "夏天洗澡堅持要洗熱水澡",
+    "optionB": "夏天洗澡一定要洗冷水澡才爽"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "睡覺環境必須絕對全黑才睡得著",
+    "optionB": "睡覺必須留小夜燈或有點光"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "出國前幾天就把詳細行程排滿滿",
+    "optionB": "到當地隨興看心情走"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "發訊息如果對方已讀不回會很介意",
+    "optionB": "已讀不回很正常自己也常這樣"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "下雨天出門一定要穿雨鞋/防水鞋",
+    "optionB": "下雨天直接穿拖鞋涼鞋踩水"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "包包裡永遠備有折疊傘與面紙",
+    "optionB": "兩手空空出門需要再買"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣用手機行事曆提醒所有行程",
+    "optionB": "靠大腦記憶或手寫紙本記事"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "大眾運輸一上車立刻戴耳機放音樂",
+    "optionB": "戴耳機不放聲音或純聽環境音"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "看書或看文章喜歡快速掃視大意",
+    "optionB": "堅持逐字逐句細細閱讀"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "拍照時永遠站最旁邊或最後面",
+    "optionB": "拍照時自然站 C 位中央"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "出門前鞋子一定要刷得乾乾淨淨",
+    "optionB": "鞋子只要沒破爛就繼續穿"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "洗完澡立刻用吹風機把頭髮吹全乾",
+    "optionB": "洗完澡包著頭巾等它半乾才吹"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "手機響起第一時間立刻接聽",
+    "optionB": "看到陌生電話先等它響完再查號碼"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "房間衣服收納一定要用衣服架掛好",
+    "optionB": "衣服全部摺好堆在櫃子或椅子上"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "買保養品彩妝品只買固定愛用品牌",
+    "optionB": "熱愛嘗試各種新品與開箱試用"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣把發票存入手機條碼載具",
+    "optionB": "喜歡拿實體紙本發票享受對獎感"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "看Youtube影片習慣用 1.5倍速播放",
+    "optionB": "看Youtube影片堅持原速播放"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "每次打掃衛生一定要用吸塵器加拖地",
+    "optionB": "看到哪裡髒才順手掃哪裡"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡自己下廚煮飯享受料理過程",
+    "optionB": "外食族或外送平台忠實用戶"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "戴手錶只戴傳統機械錶或指針錶",
+    "optionB": "戴手錶只戴智慧手錶手環"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "皮夾鑰匙手機永遠放在固定口袋或位置",
+    "optionB": "每次要出門都在全家找手機鑰匙"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "坐沙發時一定要盤腿或抱著枕頭",
+    "optionB": "坐沙發端端正正腳放地上"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "坐飛機高鐵喜歡選靠窗看風景",
+    "optionB": "坐飛機高鐵喜歡選靠走道方便進出"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "去超商買東西一定會跟店員說謝謝",
+    "optionB": "拿了東西結完帳點頭離開"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "當全世界最醜的天才",
+    "optionB": "當全世界最漂亮的智障"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "另一半醜陋但對你極度專一",
+    "optionB": "另一半帥美到爆但極度花心"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "手機網路永遠龜速",
+    "optionB": "手機電量永遠只有 1%"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "聊天只傳文字訊息",
+    "optionB": "聊天最愛傳長語音訊息"
+  },
+  {
+    "category": "tech",
+    "question": "世界上只有兩種人",
+    "optionA": "瀏覽器分頁開到幾百個都不關",
+    "optionB": "看完一個頁面立刻關閉"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "聽到諧音梗會秒笑並開始接下句",
+    "optionB": "聽到諧音梗只會翻白眼或無奈"
+  },
+  {
+    "category": "habit",
+    "question": "世界上只有兩種人",
+    "optionA": "買東西看到特價買一送一就忍不住買",
+    "optionB": "只買眼前剛好需要用到的東西"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "在路上看到熟人會主動揮手打招呼",
+    "optionB": "在路上看到熟人裝作沒看到滑手機避開"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "遇到不爽的事會當下說出來",
+    "optionB": "遇到不爽的事會先忍著回家崩潰"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "聚餐聊天時永遠是主導話題的人",
+    "optionB": "聚餐聊天時永遠是微笑聽眾"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "決定一件事情非常果斷不悔恨",
+    "optionB": "做決定猶豫不決選完又後悔"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "喜歡在社群媒體分享生活動態",
+    "optionB": "萬年不發文純粹當潛水觀眾"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "看感人電影會眼淚流不停",
+    "optionB": "看感人電影內心毫無波瀾"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "生日喜歡大張旗鼓跟一群人慶祝",
+    "optionB": "生日喜歡低調一個人或跟最親密的人過"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "東西弄丟了會瘋狂找尋直到找到",
+    "optionB": "東西弄丟了找三分鐘就放棄買新的"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "遇到挫折會馬上化悲憤為力量",
+    "optionB": "遇到挫折需要一個人靜靜躲起來"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "上班工作習慣聽流行音樂放鬆",
+    "optionB": "上班工作需要絕對安靜環境才能思考"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "開會時習慣積極提出問題與建議",
+    "optionB": "開會時希望會議越快結束越好"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "工作進度喜歡提早幾天完成",
+    "optionB": "工作進度不到最後一刻絕不動手"
+  },
+  {
+    "category": "work",
+    "question": "世界上只有兩種人",
+    "optionA": "電腦桌面整理得一塵不染",
+    "optionB": "電腦桌面擺滿各種暫存檔案與資料夾"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "跟朋友聚會一定要拍照留念",
+    "optionB": "跟朋友聚會開心就好從不拍照"
+  },
+  {
+    "category": "social",
+    "question": "世界上只有兩種人",
+    "optionA": "約會聚餐永遠提早 5 到 10 分鐘抵達",
+    "optionB": "約會聚餐永遠剛好或壓線抵達"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "相信幸運色與星座運勢",
+    "optionB": "堅信事在人為不信命理"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "遇到吵架會想當場理清溝通清楚",
+    "optionB": "遇到吵架會選擇冷靜冷處理"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "熱愛收藏公仔玩具周邊商品",
+    "optionB": "追求極簡斷捨離家裡不留雜物"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "習慣把願望與目標大聲說出來",
+    "optionB": "習慣默默努力做成了才說"
+  },
+  {
+    "category": "personality",
+    "question": "世界上只有兩種人",
+    "optionA": "享受挑戰未知的興奮感",
+    "optionB": "享受一切盡在掌握中的安全感"
+  }
+]

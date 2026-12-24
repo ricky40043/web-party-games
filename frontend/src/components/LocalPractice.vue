@@ -55,7 +55,7 @@ const localSong=()=>runtime?.ctx.music?.position()
 const senders=new Map<string,InputSender>()
 let generation=0,disposed=false
 const rhythmGame=computed(()=>!!game.value&&isRhythmGame(game.value.gameId))
-const customController=computed(()=>Boolean(game.value?.controller.snowSling||game.value?.controller.voyageRoll||game.value?.controller.laundryRing))
+const customController=computed(()=>Boolean(game.value?.controller.snowSling||game.value?.controller.voyageRoll||game.value?.controller.laundryRing||game.value?.controller.kartChase||game.value?.controller.twoTypesPad||game.value?.controller.spyPad||game.value?.controller.drawGuessPad||game.value?.controller.beautyCam))
 const direct=computed(()=>!!game.value&&!rhythmGame.value&&!customController.value&&directTypes.has(game.value.controller.type))
 const axis=computed(()=>game.value?.controller.type==='joystick'||game.value?.controller.type==='tilt')
 const simple=computed(()=>direct.value&&!axis.value)
@@ -64,6 +64,10 @@ const help=computed(()=>{
  if(game.value?.controller.snowSling)return '左手搖桿或方向鍵 WASD 移動；右邊按住蓄力（越久越遠）、往後拉瞄準，放開丟雪球'
  if(game.value?.controller.voyageRoll)return '雙手橫握，隕石到外圈時點擊或長按，轉動手機對準綠色航道'
  if(game.value?.controller.laundryRing)return '音符抵達判定點時觸碰圓盤'
+ if(game.value?.controller.twoTypesPad)return '在下方手機面板選 A／B；主角可換題，也可點大螢幕「電腦作答」加速試玩'
+ if(game.value?.controller.spyPad)return '點擊底牌偷看詞彙，依序發言與投票淘汰可疑對象'
+ if(game.value?.controller.drawGuessPad)return '描述者看答案口述；畫家於下方畫布作畫並輸入猜題'
+ if(game.value?.controller.beautyCam)return '開相機自拍上傳（試玩可點「一鍵拍貼測試照」），再到主畫面評選 1–5 名'
  if(game.value?.controller.swingDirection==='forward')return '螢幕朝自己，水果到線時把手機向前短推。電腦可按空白鍵模擬。'
  if(rhythmGame.value&&game.value?.controller.type==='swing')return '依拍點揮動手機，電腦可按空白鍵模擬'
  if(rhythmGame.value&&game.value?.controller.type==='joystick')return '搖桿或方向鍵推對方向，再按動作鍵或空白鍵'

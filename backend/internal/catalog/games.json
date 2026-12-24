@@ -10411,53 +10411,119 @@
       "gameId": "303-two-types-online",
       "name": "2種人連線版",
       "controllerType": "multi-button",
-      "duration": 180,
-      "mechanic": "收錄 603 題台灣日常爭議題庫，公平輪流指派一位玩家當主角選擇 A/B（主角可換題最多 3 次），其餘玩家猜主角選項，即時揭曉統計與對比結果。",
-      "scaling": "支援 2–20 人社交桌遊大房，公平輪替主角、全場同步作答與統計",
+      "duration": 420,
+      "mechanic": "收錄 600 題台灣日常爭議題庫，公平輪流指派一位玩家當主角選擇 A/B（主角可換題最多 3 次），其餘玩家猜主角選項，即時揭曉統計與對比結果。",
+      "scaling": "支援 2–8 人，公平輪替主角、全場同步作答與統計",
       "tier": "P3",
       "category": "解謎、策略與心理戰",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
       ],
       "playStyle": "ffa",
       "difficulty": "easy",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            3,
+            5,
+            8,
+            10
+          ],
+          "default": 5
+        },
+        {
+          "key": "answerSeconds",
+          "label": "每題作答秒數",
+          "values": [
+            15,
+            25,
+            30,
+            45
+          ],
+          "default": 30
+        },
+        {
+          "key": "maxRerolls",
+          "label": "主角可換題次數",
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "default": 3
+        }
+      ]
     },
     {
       "number": 304,
       "gameId": "304-who-is-spy",
       "name": "誰是臥底",
       "controllerType": "multi-button",
-      "duration": 420,
+      "duration": 600,
       "mechanic": "收錄 800 組台灣在地化詞庫，私密派發平民詞／臥底詞／白板底牌；隨機點名輪流發言完畢後手機投票淘汰，直至平民或臥底陣營獲勝。",
-      "scaling": "支援 2–20 人社交桌遊大房（3 人以上最佳，2 人試玩自動補 AI），動態配置臥底與白板人數",
+      "scaling": "支援 2–8 人（3 人以上最佳，2 人試玩自動補 AI），動態配置臥底與白板人數",
       "tier": "P3",
       "category": "解謎、策略與心理戰",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
       ],
       "playStyle": "asymmetric",
       "difficulty": "normal",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "spyCount",
+          "label": "臥底人數",
+          "values": [
+            1,
+            2
+          ],
+          "default": 1
+        },
+        {
+          "key": "blankCount",
+          "label": "白板人數",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "speakSeconds",
+          "label": "每人發言秒數",
+          "values": [
+            20,
+            30,
+            45,
+            60
+          ],
+          "default": 30
+        }
+      ]
     },
     {
       "number": 305,
       "gameId": "305-draw-and-guess",
       "name": "你畫我猜",
       "controllerType": "touchpad",
-      "duration": 420,
+      "duration": 600,
       "mechanic": "收錄 300 題含 SVG 簡筆畫示範題庫，支援個人賽與分組賽；每回合一人當描述者口述繪畫線索，眾人手機畫布即時同步作畫並打字猜題或由描述者／主畫面判定答對。",
-      "scaling": "支援 2–20 人社交桌遊大房，可選個人全體作畫或分組接力猜題",
+      "scaling": "支援 2–8 人，可選個人全體作畫或分組接力猜題",
       "tier": "P3",
       "category": "協作分工與任務",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "team",
@@ -10465,20 +10531,53 @@
       ],
       "playStyle": "ffa",
       "difficulty": "normal",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "teamMode",
+          "label": "模式（0=個人賽，1=分組賽）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "rounds",
+          "label": "總回合數",
+          "values": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "default": 4
+        },
+        {
+          "key": "turnSeconds",
+          "label": "每回合秒數",
+          "values": [
+            60,
+            90,
+            120,
+            150
+          ],
+          "default": 90
+        }
+      ]
     },
     {
       "number": 306,
       "gameId": "306-todays-beauty",
       "name": "今日我最美",
       "controllerType": "single-button",
-      "duration": 420,
-      "mechanic": "內建 75 題（單人 50 題＋團體 25 題含火柴人站位示範圖），手機開相機拍照上傳後照片彈出於主畫面中央，收桌後房主點選 1–5 名得獎並展示得獎照片牆。",
-      "scaling": "支援 2–20 人社交桌遊大房，單人各交一張或團體多人合體投稿合作加分",
+      "duration": 600,
+      "mechanic": "內建 94 題（單人 72 題＋團體 22 題含火柴人站位示範圖），手機開相機拍照上傳後照片彈出於主畫面中央，收桌後房主點選 1–5 名得獎並展示得獎照片牆。",
+      "scaling": "支援 2–8 人，單人各交一張或團體多人合體投稿合作加分",
       "tier": "P3",
       "category": "觀察、記憶與問答",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "team",
@@ -10486,7 +10585,41 @@
       ],
       "playStyle": "ffa",
       "difficulty": "easy",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "playMode",
+          "label": "題目模式（0=單人，1=團體，2=混合）",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "default": 2
+        },
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            2,
+            3,
+            5,
+            8
+          ],
+          "default": 3
+        },
+        {
+          "key": "captureSeconds",
+          "label": "每題拍照秒數",
+          "values": [
+            30,
+            45,
+            60,
+            90
+          ],
+          "default": 45
+        }
+      ]
     },
     {
       "number": 307,
@@ -10495,11 +10628,11 @@
       "controllerType": "multi-button",
       "duration": 300,
       "mechanic": "先 60 秒秘密設定 4 位不重複密碼，系統環狀配對互猜對手數字並於主畫面呈現即時 xAxB 戰況牆，最少次數與最短總耗時者獲勝。",
-      "scaling": "支援 2–20 人社交桌遊大房，環狀配對同時競速破解對手密碼",
+      "scaling": "支援 2–8 人，環狀配對同時競速破解對手密碼",
       "tier": "P1",
       "category": "解謎、策略與心理戰",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10515,11 +10648,11 @@
       "controllerType": "touchpad",
       "duration": 420,
       "mechanic": "支援 4×4／5×5 隨機或自填賓果卡、連線競速與分組輪流出題（含同答案申請審核與主畫面即時線數排行）。",
-      "scaling": "支援 2–20 人社交桌遊大房，支援個人連線或分組輪流出題",
+      "scaling": "支援 2–8 人，支援個人連線或分組輪流出題",
       "tier": "P3",
       "category": "解謎、策略與心理戰",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "team",
@@ -10536,11 +10669,11 @@
       "controllerType": "multi-button",
       "duration": 180,
       "mechanic": "收錄多主題場景圖與 500 道觀察題，主畫面展示場景 10 秒後隱藏，全場手機同步四選一搶答 3–5 題細節記憶題。",
-      "scaling": "支援 2–20 人社交桌遊大房，全場同步記憶並於手機獨立搶答計分",
+      "scaling": "支援 2–8 人，全場同步記憶並於手機獨立搶答計分",
       "tier": "P1",
       "category": "觀察、記憶與問答",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10556,11 +10689,11 @@
       "controllerType": "multi-button",
       "duration": 180,
       "mechanic": "導入 1,000 題台灣冷知識分類題庫，限時四選一搶答並依連擊與答題速度累計積分。",
-      "scaling": "支援 2–20 人社交桌遊大房，全員手機同步答題即時排行",
+      "scaling": "支援 2–8 人，全員手機同步答題即時排行",
       "tier": "P1",
       "category": "觀察、記憶與問答",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10576,11 +10709,11 @@
       "controllerType": "multi-button",
       "duration": 180,
       "mechanic": "系統隨機隱藏炸彈數字，玩家輪流在手機輸入範圍內數字並即時縮小安全區間，猜中炸彈者淘汰或扣分。",
-      "scaling": "支援 2–20 人社交桌遊大房，動態依人數拉大區間並輪流縮圈",
+      "scaling": "支援 2–8 人，動態依人數拉大區間並輪流縮圈",
       "tier": "P1",
       "category": "解謎、策略與心理戰",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10596,11 +10729,11 @@
       "controllerType": "touchpad",
       "duration": 120,
       "mechanic": "每人手機獨立滑動 4×4 盤面合併數字方塊，主畫面即時轉播全場進度、最高方塊與總分，限時最高分勝。",
-      "scaling": "支援 2–20 人社交桌遊大房，每人手機獨立盤面、大螢幕顯示即時榜單",
+      "scaling": "支援 2–8 人，每人手機獨立盤面、大螢幕顯示即時榜單",
       "tier": "P1",
       "category": "解謎、策略與心理戰",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10616,11 +10749,11 @@
       "controllerType": "multi-button",
       "duration": 180,
       "mechanic": "收錄多分類問答題庫，雙人或分組輪流挑戰問答對決，比拼正確率與搶答速度。",
-      "scaling": "支援 2–20 人社交桌遊大房，超過 2 人自動分組輪番對決或全場計分",
+      "scaling": "支援 2–8 人，超過 2 人自動分組輪番對決或全場計分",
       "tier": "P1",
       "category": "觀察、記憶與問答",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "team",
@@ -10637,11 +10770,11 @@
       "controllerType": "single-button",
       "duration": 240,
       "mechanic": "隨機保密倒數與話題傳遞（內建一般／聖誕禮物雙主題），設定可切換「現場口頭交棒」或「手機打字作答」，炸彈爆炸時持有者淘汰或扣分。",
-      "scaling": "支援 2–20 人社交桌遊大房，依序輪傳炸彈並支援設定切換口頭／打字模式",
+      "scaling": "支援 2–8 人，依序輪傳炸彈並支援設定切換口頭／打字模式",
       "tier": "P3",
       "category": "反應與時機",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10657,11 +10790,11 @@
       "controllerType": "single-button",
       "duration": 240,
       "mechanic": "可調 BPM 與回答拍數，玩家依鼓點節拍輪流針對題目接龍，設定可切換「現場口頭交棒」或「手機打字作答」，掉拍者淘汰。",
-      "scaling": "支援 2–20 人社交桌遊大房，跟隨鼓點依序輪答並支援口頭／打字切換",
+      "scaling": "支援 2–8 人，跟隨鼓點依序輪答並支援口頭／打字切換",
       "tier": "P3",
       "category": "節奏與音樂",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10677,11 +10810,11 @@
       "controllerType": "multi-button",
       "duration": 240,
       "mechanic": "隨機抽出 2–5 個注音聲母快速聯想詞彙（內建一般與 10 秒計時／聖誕模式），設定可切換「手機打字自動檢核」或「現場口頭由房主判分」。",
-      "scaling": "支援 2–20 人社交桌遊大房，支援打字搶答與口頭輪答雙模式",
+      "scaling": "支援 2–8 人，支援打字搶答與口頭輪答雙模式",
       "tier": "P3",
       "category": "觀察、記憶與問答",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
@@ -10697,11 +10830,11 @@
       "controllerType": "single-button",
       "duration": 240,
       "mechanic": "指定分類與倒數秒數限時輪流接詞（內建一般／聖誕快手雙主題），設定可切換「手機打字自動防重複」或「現場口頭交棒」，逾時者淘汰。",
-      "scaling": "支援 2–20 人社交桌遊大房，限時輪流作答並支援打字防重複／口頭交棒切換",
+      "scaling": "支援 2–8 人，限時輪流作答並支援打字防重複／口頭交棒切換",
       "tier": "P3",
       "category": "反應與時機",
       "minPlayers": 2,
-      "maxPlayers": 20,
+      "maxPlayers": 8,
       "supportedModes": [
         "ffa",
         "practice"
