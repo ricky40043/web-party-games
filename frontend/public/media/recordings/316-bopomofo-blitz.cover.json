@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "gameId": "316-bopomofo-blitz",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:28:22.357Z",
+  "width": 960,
+  "height": 540,
+  "bytes": 80651,
+  "sha256": "dce36c622fd5bfbb19125a2283f2d656495361b3e9dafec582816fa2f1bad43b"
+}

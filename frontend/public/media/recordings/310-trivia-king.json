@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "gameId": "310-trivia-king",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:21:54.933Z",
+  "quality": "medium",
+  "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 8,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.3328017578125,
+      "rawFrames": 737,
+      "uniqueFrames": 737,
+      "effectiveFps": 59.67824785100139,
+      "duplicateRatio": 0.0027100271002710027,
+      "longestFreezeMs": 33.333333333333336,
+      "longestSourceGapMs": 83.330078125,
+      "outputFrames": 369,
+      "dynamicSeconds": 12.3328017578125,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 33.333333333333336,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 495939,
+    "sha256": "c620d8772a0610ae5243c6add9deb78854fdea8bd696577c6c8de4d6986929e6"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.3,
+    "bytes": 592075,
+    "sha256": "99963b87433e1c5a5727db51ae7a64da87ba297c31c77bf1bff0bf52a748105f"
+  },
+  "notes": [],
+  "failureReason": null
+}

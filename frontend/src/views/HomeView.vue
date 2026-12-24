@@ -97,6 +97,7 @@ function onScanned(roomCode: string) {
           </section>
 
           <div class="home-footer">
+            <button data-testid="open-solo-party" class="home-action home-action-primary col-span-2" @click="router.push('/solo')">🎲 單機／聚會直玩（免掃碼）</button>
             <button data-testid="open-practice" class="home-action home-action-secondary" @click="router.push('/practice')">單人試玩</button>
             <button type="button" data-testid="home-intro-music-toggle" class="home-action home-action-secondary"
               :aria-pressed="musicPlaying" @click="toggleMusic">

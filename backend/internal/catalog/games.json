@@ -1665,7 +1665,13 @@
         {
           "key": "questionCount",
           "label": "題數",
-          "values": [1, 2, 3, 4, 5],
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
           "default": 5
         }
       ],
@@ -10399,6 +10405,811 @@
       "playStyle": "ffa",
       "difficulty": "normal",
       "implementationStatus": "in-progress"
+    },
+    {
+      "number": 303,
+      "gameId": "303-two-types-online",
+      "name": "2種人連線版",
+      "controllerType": "multi-button",
+      "duration": 420,
+      "mechanic": "收錄 600 題台灣日常爭議題庫，公平輪流指派一位玩家當主角選擇 A/B（主角可換題最多 3 次），其餘玩家猜主角選項，即時揭曉統計與對比結果。",
+      "scaling": "支援 2–8 人，公平輪替主角、全場同步作答與統計",
+      "tier": "P3",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            3,
+            5,
+            8,
+            10
+          ],
+          "default": 5
+        },
+        {
+          "key": "answerSeconds",
+          "label": "每題作答秒數",
+          "values": [
+            15,
+            25,
+            30,
+            45
+          ],
+          "default": 30
+        },
+        {
+          "key": "maxRerolls",
+          "label": "主角可換題次數",
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "default": 3
+        }
+      ]
+    },
+    {
+      "number": 304,
+      "gameId": "304-who-is-spy",
+      "name": "誰是臥底",
+      "controllerType": "multi-button",
+      "duration": 600,
+      "mechanic": "收錄 800 組台灣在地化詞庫，私密派發平民詞／臥底詞／白板底牌；隨機點名輪流發言完畢後手機投票淘汰，直至平民或臥底陣營獲勝。",
+      "scaling": "支援 2–8 人（3 人以上最佳，2 人試玩自動補 AI），動態配置臥底與白板人數",
+      "tier": "P3",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "asymmetric",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "spyCount",
+          "label": "臥底人數",
+          "values": [
+            1,
+            2
+          ],
+          "default": 1
+        },
+        {
+          "key": "blankCount",
+          "label": "白板人數",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "speakSeconds",
+          "label": "每人發言秒數",
+          "values": [
+            20,
+            30,
+            45,
+            60
+          ],
+          "default": 30
+        }
+      ]
+    },
+    {
+      "number": 305,
+      "gameId": "305-draw-and-guess",
+      "name": "你畫我猜",
+      "controllerType": "touchpad",
+      "duration": 600,
+      "mechanic": "收錄 300 題含 SVG 簡筆畫示範題庫，支援個人賽與分組賽；每回合一人當描述者口述繪畫線索，眾人手機畫布即時同步作畫並打字猜題或由描述者／主畫面判定答對。",
+      "scaling": "支援 2–8 人，可選個人全體作畫或分組接力猜題",
+      "tier": "P3",
+      "category": "協作分工與任務",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "team",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "teamMode",
+          "label": "模式（0=個人賽，1=分組賽）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "rounds",
+          "label": "總回合數",
+          "values": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "default": 4
+        },
+        {
+          "key": "turnSeconds",
+          "label": "每回合秒數",
+          "values": [
+            60,
+            90,
+            120,
+            150
+          ],
+          "default": 90
+        }
+      ]
+    },
+    {
+      "number": 306,
+      "gameId": "306-todays-beauty",
+      "name": "今日我最美",
+      "controllerType": "single-button",
+      "duration": 600,
+      "mechanic": "內建 94 題（單人 72 題＋團體 22 題含火柴人站位示範圖），手機開相機拍照上傳後照片彈出於主畫面中央，收桌後房主點選 1–5 名得獎並展示得獎照片牆。",
+      "scaling": "支援 2–8 人，單人各交一張或團體多人合體投稿合作加分",
+      "tier": "P3",
+      "category": "觀察、記憶與問答",
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "team",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "playMode",
+          "label": "題目模式（0=單人，1=團體，2=混合）",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "default": 2
+        },
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            2,
+            3,
+            5,
+            8
+          ],
+          "default": 3
+        },
+        {
+          "key": "captureSeconds",
+          "label": "每題拍照秒數",
+          "values": [
+            30,
+            45,
+            60,
+            90
+          ],
+          "default": 45
+        }
+      ]
+    },
+    {
+      "number": 307,
+      "gameId": "307-1a2b-arena",
+      "name": "1A2B 猜數字競技場",
+      "controllerType": "multi-button",
+      "duration": 300,
+      "mechanic": "秘密設定數字密碼後環狀配對互猜 xAyB（1 人單機由電腦出題），少次數與最快破解全 A 者奪冠。",
+      "scaling": "支援 1 人單機直玩與 2–8 人連線環狀配對互猜",
+      "tier": "P1",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "digits",
+          "label": "密碼位數",
+          "values": [
+            3,
+            4
+          ],
+          "default": 4
+        },
+        {
+          "key": "setupSeconds",
+          "label": "設定密碼秒數",
+          "values": [
+            20,
+            30,
+            45,
+            60
+          ],
+          "default": 45
+        },
+        {
+          "key": "allowDuplicate",
+          "label": "允許重複數字（0否/1是）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        }
+      ]
+    },
+    {
+      "number": 308,
+      "gameId": "308-party-bingo",
+      "name": "多人賓果大作戰",
+      "controllerType": "touchpad",
+      "duration": 360,
+      "mechanic": "持有隨機洗牌的 4×4／5×5 賓果卡，系統定時開號劃記並即時計算橫直斜連線數，搶先達目標線數勝出。",
+      "scaling": "支援 1 人單機直玩與 2–8 人連線同步開號競速",
+      "tier": "P3",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "team",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "boardSize",
+          "label": "賓果卡大小",
+          "values": [
+            4,
+            5
+          ],
+          "default": 5
+        },
+        {
+          "key": "targetLines",
+          "label": "目標連線數",
+          "values": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "default": 3
+        },
+        {
+          "key": "callSeconds",
+          "label": "自動開號秒數",
+          "values": [
+            5,
+            8,
+            12,
+            15
+          ],
+          "default": 8
+        }
+      ]
+    },
+    {
+      "number": 309,
+      "gameId": "309-memory-flash",
+      "name": "限時記憶大挑戰",
+      "controllerType": "multi-button",
+      "duration": 300,
+      "mechanic": "展示 10 個原創高細節向量 SVG 場景後隱藏，手機同步四選一搶答 50 道細節記憶題並高亮揭曉位置。",
+      "scaling": "支援 1 人單機直玩與 2–8 人連線同步搶答",
+      "tier": "P1",
+      "category": "觀察、記憶與問答",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "rounds",
+          "label": "場景數",
+          "values": [
+            2,
+            3,
+            5
+          ],
+          "default": 3
+        },
+        {
+          "key": "observeSeconds",
+          "label": "觀察秒數",
+          "values": [
+            6,
+            10,
+            15
+          ],
+          "default": 10
+        },
+        {
+          "key": "answerSeconds",
+          "label": "每題作答秒數",
+          "values": [
+            10,
+            15,
+            20
+          ],
+          "default": 15
+        }
+      ]
+    },
+    {
+      "number": 310,
+      "gameId": "310-trivia-king",
+      "name": "冷知識大挑戰",
+      "controllerType": "multi-button",
+      "duration": 360,
+      "mechanic": "收錄 1,000 題台灣冷知識分類題庫，限時四選一搶答並依速度加成與連擊獎勵角逐冷知識王。",
+      "scaling": "支援 1 人單機直玩與 2–8 人連線同步搶答",
+      "tier": "P1",
+      "category": "觀察、記憶與問答",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            5,
+            10,
+            15,
+            20
+          ],
+          "default": 10
+        },
+        {
+          "key": "answerSeconds",
+          "label": "每題秒數",
+          "values": [
+            10,
+            15,
+            20,
+            30
+          ],
+          "default": 15
+        },
+        {
+          "key": "comboBonus",
+          "label": "連擊加分",
+          "values": [
+            0,
+            1
+          ],
+          "default": 1
+        }
+      ]
+    },
+    {
+      "number": 311,
+      "gameId": "311-ultimate-code",
+      "name": "終極密碼",
+      "controllerType": "multi-button",
+      "duration": 300,
+      "mechanic": "每局秘密鎖定範圍內炸彈數字，輪流輸入安全區間內整數逐步縮圈，猜中即引爆記中彈、其餘全員加分。",
+      "scaling": "支援 1 人單機傳機輪流與 2–8 人連線縮圈",
+      "tier": "P1",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "maxRange",
+          "label": "上限數字",
+          "values": [
+            100,
+            200,
+            500,
+            1000
+          ],
+          "default": 100
+        },
+        {
+          "key": "rounds",
+          "label": "總局數",
+          "values": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "default": 3
+        },
+        {
+          "key": "turnSeconds",
+          "label": "每次出手秒數",
+          "values": [
+            10,
+            15,
+            20,
+            30
+          ],
+          "default": 15
+        }
+      ]
+    },
+    {
+      "number": 312,
+      "gameId": "312-battle-2048",
+      "name": "多人 2048 競速",
+      "controllerType": "touchpad",
+      "duration": 240,
+      "mechanic": "獨立滑動 4×4 盤面合併數字方塊，大螢幕即時轉播全場迷你盤面與排行，首達目標方塊額外 +500 分。",
+      "scaling": "支援 1 人單機衝分與 2–8 人連線即時轉播競速",
+      "tier": "P1",
+      "category": "解謎、策略與心理戰",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "durationSec",
+          "label": "競速秒數",
+          "values": [
+            60,
+            90,
+            120,
+            180
+          ],
+          "default": 120
+        },
+        {
+          "key": "targetTile",
+          "label": "目標方塊",
+          "values": [
+            512,
+            1024,
+            2048
+          ],
+          "default": 2048
+        }
+      ]
+    },
+    {
+      "number": 313,
+      "gameId": "313-qa-duel",
+      "name": "你問我答對決",
+      "controllerType": "multi-button",
+      "duration": 300,
+      "mechanic": "收錄 661 題問答題庫，支援個人對決與紅藍分隊搶答，首位答對享 +50 閃電獎。",
+      "scaling": "支援 1 人單機挑戰與 2–8 人連線個人／紅藍分隊對決",
+      "tier": "P1",
+      "category": "觀察、記憶與問答",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "team",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            5,
+            8,
+            10,
+            15
+          ],
+          "default": 10
+        },
+        {
+          "key": "answerSeconds",
+          "label": "每題搶答秒數",
+          "values": [
+            10,
+            15,
+            20
+          ],
+          "default": 15
+        },
+        {
+          "key": "teamMode",
+          "label": "對戰模式（0=個人, 1=紅藍分隊）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        }
+      ]
+    },
+    {
+      "number": 314,
+      "gameId": "314-time-bomb-topic",
+      "name": "定時炸彈",
+      "controllerType": "single-button",
+      "duration": 300,
+      "mechanic": "內建一般 68 題＋聖誕禮物 12 題話題庫，隨機保密引信傳棒炸彈，可切換現場口頭交棒或手機打字防重複。",
+      "scaling": "支援單機大螢幕主持與 2–8 人連線（可切換口頭／打字模式）",
+      "tier": "P3",
+      "category": "反應與時機",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "inputMode",
+          "label": "作答模式",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "theme",
+          "label": "話題主題",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "default": 2
+        },
+        {
+          "key": "rounds",
+          "label": "總回合數",
+          "values": [
+            2,
+            3,
+            5
+          ],
+          "default": 3
+        }
+      ]
+    },
+    {
+      "number": 315,
+      "gameId": "315-rhythm-word-chain",
+      "name": "節奏接龍",
+      "controllerType": "single-button",
+      "duration": 300,
+      "mechanic": "收錄 41 題經典與聖誕主題，跟著 BPM 合成鼓點在指定拍數內輪流接龍，可切換單機主持或手機打字。",
+      "scaling": "支援單機大螢幕主持與 2–8 人連線（可切換口頭／打字模式）",
+      "tier": "P3",
+      "category": "節奏與音樂",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "bpm",
+          "label": "節拍速度（BPM）",
+          "values": [
+            80,
+            100,
+            120,
+            140
+          ],
+          "default": 100
+        },
+        {
+          "key": "answerBeats",
+          "label": "作答拍數",
+          "values": [
+            4,
+            6,
+            8
+          ],
+          "default": 4
+        },
+        {
+          "key": "inputMode",
+          "label": "作答模式",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        }
+      ]
+    },
+    {
+      "number": 316,
+      "gameId": "316-bopomofo-blitz",
+      "name": "注音挑戰",
+      "controllerType": "multi-button",
+      "duration": 300,
+      "mechanic": "內建 809 組 2–5 字注音聲母組合，限時聯想造詞，支援單機大螢幕主持判分或手機打字搶答。",
+      "scaling": "支援單機大螢幕主持與 2–8 人連線（可切換口頭／打字模式）",
+      "tier": "P3",
+      "category": "觀察、記憶與問答",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "normal",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "inputMode",
+          "label": "作答模式（0口頭/1打字）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "letterCount",
+          "label": "聲母字數",
+          "values": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "default": 2
+        },
+        {
+          "key": "roundSeconds",
+          "label": "每題秒數",
+          "values": [
+            10,
+            15,
+            20,
+            30
+          ],
+          "default": 15
+        },
+        {
+          "key": "rounds",
+          "label": "總題數",
+          "values": [
+            5,
+            8,
+            10,
+            15
+          ],
+          "default": 8
+        }
+      ]
+    },
+    {
+      "number": 317,
+      "gameId": "317-word-chain-arena",
+      "name": "詞語接龍",
+      "controllerType": "single-button",
+      "duration": 300,
+      "mechanic": "收錄一般 28 題＋聖誕快手 12 題分類主題，限時接出不重複詞彙，支援單機大螢幕主持或手機打字。",
+      "scaling": "支援單機大螢幕主持與 2–8 人連線（可切換口頭／打字模式）",
+      "tier": "P3",
+      "category": "反應與時機",
+      "minPlayers": 1,
+      "maxPlayers": 8,
+      "supportedModes": [
+        "ffa",
+        "practice"
+      ],
+      "playStyle": "ffa",
+      "difficulty": "easy",
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "inputMode",
+          "label": "作答模式",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "theme",
+          "label": "題庫主題",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "default": 2
+        },
+        {
+          "key": "turnSeconds",
+          "label": "每人倒數秒數",
+          "values": [
+            8,
+            12,
+            15,
+            20
+          ],
+          "default": 12
+        },
+        {
+          "key": "rounds",
+          "label": "總輪數",
+          "values": [
+            2,
+            3,
+            5
+          ],
+          "default": 3
+        }
+      ]
     }
   ]
 }

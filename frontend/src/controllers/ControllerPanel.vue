@@ -20,6 +20,21 @@ import LaundryPhone from '@/games/296-laundry-rhythm/LaundryPhone.vue'
 import SnowPhone from '@/games/299-snowcraft/SnowPhone.vue'
 import VoyagePhone from '@/games/297-star-voyage/VoyagePhone.vue'
 import KartPhone from '@/games/302-bubble-kart/KartPhone.vue'
+import TwoTypesPhone from '@/games/303-two-types-online/TwoTypesPhone.vue'
+import SpyPhone from '@/games/304-who-is-spy/SpyPhone.vue'
+import DrawGuessPhone from '@/games/305-draw-and-guess/DrawGuessPhone.vue'
+import BeautyPhone from '@/games/306-todays-beauty/BeautyPhone.vue'
+import Arena1A2BPhone from '@/games/307-1a2b-arena/Arena1A2BPhone.vue'
+import PartyBingoPhone from '@/games/308-party-bingo/PartyBingoPhone.vue'
+import MemoryFlashPhone from '@/games/309-memory-flash/MemoryFlashPhone.vue'
+import TriviaKingPhone from '@/games/310-trivia-king/TriviaKingPhone.vue'
+import UltimateCodePhone from '@/games/311-ultimate-code/UltimateCodePhone.vue'
+import Battle2048Phone from '@/games/312-battle-2048/Battle2048Phone.vue'
+import QADuelPhone from '@/games/313-qa-duel/QADuelPhone.vue'
+import TimeBombPhone from '@/games/314-time-bomb-topic/TimeBombPhone.vue'
+import RhythmChainPhone from '@/games/315-rhythm-word-chain/RhythmChainPhone.vue'
+import BopomofoPhone from '@/games/316-bopomofo-blitz/BopomofoPhone.vue'
+import WordChainPhone from '@/games/317-word-chain-arena/WordChainPhone.vue'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean; localSong?: () => number | undefined }>()
 
@@ -66,6 +81,21 @@ onBeforeUnmount(() => {
 <template>
   <SnowPhone v-if="config.snowSling" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <KartPhone v-else-if="config.kartChase" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <TwoTypesPhone v-else-if="config.twoTypesPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <SpyPhone v-else-if="config.spyPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <DrawGuessPhone v-else-if="config.drawGuessPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <BeautyPhone v-else-if="config.beautyCam" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <Arena1A2BPhone v-else-if="config.arena1a2bPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <PartyBingoPhone v-else-if="config.partyBingoPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <MemoryFlashPhone v-else-if="config.memoryFlashPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <TriviaKingPhone v-else-if="config.triviaKingPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <UltimateCodePhone v-else-if="config.ultimateCodePad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <Battle2048Phone v-else-if="config.battle2048Pad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <QADuelPhone v-else-if="config.qaDuelPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <TimeBombPhone v-else-if="config.timeBombPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <RhythmChainPhone v-else-if="config.rhythmChainPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <BopomofoPhone v-else-if="config.bopomofoPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <WordChainPhone v-else-if="config.wordChainPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <VoyagePhone v-else-if="config.voyageRoll" :local-song="localSong" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <LaundryPhone v-else-if="config.laundryRing" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <RhythmCalibrationOverlay v-else-if="state.rhythmCalibrate" :key="state.rhythmCalibrate.round" :config="config" :calibration="state.rhythmCalibrate" :sender="sender" :disabled="disabled" />
