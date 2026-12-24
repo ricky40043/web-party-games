@@ -10571,8 +10571,8 @@
       "gameId": "306-todays-beauty",
       "name": "今日我最美",
       "controllerType": "single-button",
-      "duration": 420,
-      "mechanic": "內建 75 題（單人 50 題＋團體 25 題含火柴人站位示範圖），手機開相機拍照上傳後照片彈出於主畫面中央，收桌後房主點選 1–5 名得獎並展示得獎照片牆。",
+      "duration": 600,
+      "mechanic": "內建 94 題（單人 72 題＋團體 22 題含火柴人站位示範圖），手機開相機拍照上傳後照片彈出於主畫面中央，收桌後房主點選 1–5 名得獎並展示得獎照片牆。",
       "scaling": "支援 2–8 人，單人各交一張或團體多人合體投稿合作加分",
       "tier": "P3",
       "category": "觀察、記憶與問答",
@@ -10585,7 +10585,41 @@
       ],
       "playStyle": "ffa",
       "difficulty": "easy",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "playMode",
+          "label": "題目模式（0=單人，1=團體，2=混合）",
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "default": 2
+        },
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            2,
+            3,
+            5,
+            8
+          ],
+          "default": 3
+        },
+        {
+          "key": "captureSeconds",
+          "label": "每題拍照秒數",
+          "values": [
+            30,
+            45,
+            60,
+            90
+          ],
+          "default": 45
+        }
+      ]
     },
     {
       "number": 307,

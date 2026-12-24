@@ -5,6 +5,7 @@
 package ws
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"log"
 	"sync"
@@ -38,12 +39,52 @@ type Hub struct {
 	clients   map[string]*Client            // connID → client
 	roomConns map[string]map[string]*Client // roomID → connID → client
 
-	rooms       *room.Service
-	catalog     *catalog.Catalog
-	frontendURL string
-	Stats       Stats
-	Timing      match.Timing
-	now         func() time.Time
+	rooms        *room.Service
+	catalog      *catalog.Catalog
+	frontendURL  string
+	onRoomClosed func(roomID string)
+	Stats        Stats
+	Timing       match.Timing
+	now          func() time.Time
+}
+
+// SetOnRoomClosed 註冊房間關閉時的資源清理回呼（例如釋放記憶體照片庫）
+func (h *Hub) SetOnRoomClosed(fn func(roomID string)) {
+	h.mu.Lock()
+	h.onRoomClosed = fn
+	h.mu.Unlock()
+}
+
+// VerifyRoomPlayer 使用常數時間比對驗證 roomId + playerId + playerToken 是否合法
+func (h *Hub) VerifyRoomPlayer(roomID, playerID, token string) bool {
+	if roomID == "" || playerID == "" || token == "" {
+		return false
+	}
+	r, err := h.rooms.Get(roomID)
+	if err != nil {
+		return false
+	}
+	r.Lock()
+	p, ok := r.Players[playerID]
+	var expected string
+	if ok && p != nil {
+		expected = p.Token
+	}
+	r.Unlock()
+	if !ok || expected == "" {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(expected), []byte(token)) == 1
+}
+
+// CloseRoom 關閉指定房間並觸發資源釋放回呼
+func (h *Hub) CloseRoom(roomID, reason string) bool {
+	r, err := h.rooms.Get(roomID)
+	if err != nil {
+		return false
+	}
+	h.closeRoom(r, reason)
+	return true
 }
 
 // NewHub 建立 Hub
@@ -212,12 +253,16 @@ func (h *Hub) closeRoom(r *room.Room, reason string) {
 		targets = append(targets, c)
 	}
 	delete(h.roomConns, id)
+	cb := h.onRoomClosed
 	h.mu.Unlock()
 	for _, c := range targets {
 		c.enqueue(payload, false)
 		c.clearIdentity()
 	}
 	h.rooms.Delete(id)
+	if cb != nil {
+		cb(id)
+	}
 	log.Printf("🧹 關閉房間 %s：%s", id, reason)
 }
 
