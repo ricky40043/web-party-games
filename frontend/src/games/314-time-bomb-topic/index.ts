@@ -1,15 +1,18 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import {
+  escapePartyHtml,
+  renderAvatarHtml,
+  renderSpotlightCardHtml,
+  type PartyAvatarPlayer,
+} from '@/sdk/party-avatar'
 import {
   heatLabel,
   themeLabel,
   TimeBombEngine,
   type BombHeat,
 } from './logic'
-
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
-}
 
 function heatPalette(heat: BombHeat): { main: string; glow: string; fuse: string; badgeBg: string; badgeBorder: string; swayDur: string; sparkDur: string } {
   if (heat === 'hot') {
@@ -50,9 +53,9 @@ function renderBombSvg(heat: BombHeat, isBoom: boolean, theme: 0 | 1 | 2): strin
   const pal = heatPalette(heat)
   if (isBoom) {
     return `
-      <div style="position:relative;width:190px;height:190px;display:grid;place-items:center;animation:tb-boom-burst 0.6s cubic-bezier(0.16,1,0.3,1) both;">
-        <div style="position:absolute;inset:-28px;border-radius:999px;background:radial-gradient(circle,rgba(254,240,138,0.95) 0%,rgba(249,115,22,0.78) 42%,rgba(239,68,68,0) 74%);"></div>
-        <div style="position:relative;font-size:132px;line-height:1;filter:drop-shadow(0 0 36px rgba(249,115,22,0.95));">💥</div>
+      <div class="tb-bomb-box" style="animation:tb-boom-burst 0.6s cubic-bezier(0.16,1,0.3,1) both;">
+        <div style="position:absolute;inset:-14px;border-radius:999px;background:radial-gradient(circle,rgba(254,240,138,0.95) 0%,rgba(249,115,22,0.78) 42%,rgba(239,68,68,0) 74%);pointer-events:none;"></div>
+        <div class="tb-boom-emoji">💥</div>
       </div>`
   }
 
@@ -64,9 +67,9 @@ function renderBombSvg(heat: BombHeat, isBoom: boolean, theme: 0 | 1 | 2): strin
   const centerIcon = heat === 'hot' ? '🔥' : theme === 1 ? '🎁' : '⚠️'
 
   return `
-    <div style="position:relative;width:190px;height:190px;display:grid;place-items:center;${anim}">
-      <div style="position:absolute;inset:-18px;border-radius:999px;background:radial-gradient(circle,${pal.glow} 0%,rgba(0,0,0,0) 70%);"></div>
-      <svg viewBox="0 0 180 180" width="176" height="176" style="position:relative;overflow:visible;filter:drop-shadow(0 16px 30px rgba(0,0,0,0.48));">
+    <div class="tb-bomb-box" style="${anim}">
+      <div style="position:absolute;inset:-10px;border-radius:999px;background:radial-gradient(circle,${pal.glow} 0%,rgba(0,0,0,0) 70%);pointer-events:none;"></div>
+      <svg class="tb-bomb-svg" viewBox="0 0 180 180" style="position:relative;overflow:visible;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.48));">
         <defs>
           <radialGradient id="tb-shell" cx="35%" cy="32%" r="68%">
             <stop offset="0%" stop-color="#64748b"/>
@@ -79,22 +82,16 @@ function renderBombSvg(heat: BombHeat, isBoom: boolean, theme: 0 | 1 | 2): strin
             <stop offset="100%" stop-color="${pal.main}" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <!-- 引信導火線 -->
         <path d="M100 44 C112 16, 138 18, 146 34" fill="none" stroke="#e7e5e4" stroke-width="6.5" stroke-linecap="round"/>
         <path d="M100 44 C112 16, 138 18, 146 34" fill="none" stroke="${ribbonAccent}" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
-        <!-- 動態火花 -->
         <circle cx="147" cy="35" r="${heat === 'hot' ? '18' : heat === 'warm' ? '13' : '9'}" fill="${pal.main}" opacity="0.58" style="transform-origin:147px 35px;animation:tb-spark ${pal.sparkDur} ease-in-out infinite alternate;"/>
         <circle cx="147" cy="35" r="${heat === 'hot' ? '9' : '6'}" fill="#fef9c3"/>
         <circle cx="158" cy="24" r="${heat === 'hot' ? '4.5' : '3'}" fill="#fde047" style="animation:tb-spark-fly ${pal.sparkDur} ease-out infinite;"/>
         <circle cx="136" cy="18" r="${heat === 'hot' ? '4' : '2.5'}" fill="#fb923c" style="animation:tb-spark-fly ${pal.sparkDur} ease-out 0.1s infinite;"/>
-        <!-- 頸環 -->
         <rect x="74" y="37" width="32" height="18" rx="6" fill="#475569" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-        <!-- 炸彈本體 -->
         <circle cx="90" cy="104" r="58" fill="url(#tb-shell)" stroke="${pal.main}" stroke-width="${heat === 'hot' ? '6.5' : heat === 'warm' ? '4.5' : '3'}" stroke-opacity="${heat === 'hot' ? '0.98' : heat === 'warm' ? '0.78' : '0.45'}"/>
         <circle cx="90" cy="104" r="56" fill="url(#tb-core)"/>
-        <!-- 玻璃反光 -->
         <ellipse cx="68" cy="79" rx="16" ry="10" transform="rotate(-28 68 79)" fill="rgba(255,255,255,0.26)"/>
-        <!-- 中心階段圖示 -->
         <text x="90" y="116" text-anchor="middle" font-size="38" style="filter:drop-shadow(0 0 10px rgba(0,0,0,0.5));">${centerIcon}</text>
       </svg>
     </div>`
@@ -102,11 +99,192 @@ function renderBombSvg(heat: BombHeat, isBoom: boolean, theme: 0 | 1 | 2): strin
 
 const STYLE_ID = 'tb-stage-styles'
 
-function ensureStyles(container: HTMLElement) {
-  if (container.querySelector(`#${STYLE_ID}`)) return
+function ensureStyles() {
+  ensurePartyStageStyles()
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
   const style = document.createElement('style')
   style.id = STYLE_ID
   style.textContent = `
+    .tb-root {
+      background: radial-gradient(circle at 38% 42%, rgba(249,115,22,0.14) 0%, rgba(20,10,18,0.44) 56%, rgba(8,6,14,0.62) 100%);
+    }
+    .tb-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.56fr) minmax(240px, 0.9fr);
+      gap: 12px;
+      width: 100%;
+      align-items: stretch;
+    }
+    .tb-stage-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .tb-topic-card {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.24);
+    }
+    .tb-topic-title {
+      margin-top: 2px;
+      font-size: clamp(20px, 2.8vw, 34px);
+      font-weight: 900;
+      line-height: 1.22;
+      color: #fff;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.45);
+      word-break: break-word;
+    }
+    .tb-hero-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+    .tb-bomb-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tb-bomb-box {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .tb-bomb-svg {
+      width: 138px;
+      height: 138px;
+    }
+    .tb-boom-emoji {
+      position: relative;
+      font-size: 98px;
+      line-height: 1;
+      filter: drop-shadow(0 0 28px rgba(249,115,22,0.95));
+    }
+    .tb-wall {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.48);
+      border: 1px solid rgba(255,255,255,0.14);
+      max-height: 104px;
+      overflow: hidden;
+    }
+    .tb-wall-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .tb-side-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .tb-standing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 310px;
+    }
+    .tb-roster-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(15,23,42,0.62);
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .tb-btn-primary {
+      cursor: pointer;
+      border: 2px solid rgba(254,240,138,0.8);
+      border-radius: 12px;
+      padding: 8px 14px;
+      min-width: 108px;
+      min-height: 40px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg,#f97316,#e11d48);
+      box-shadow: 0 6px 18px rgba(244,63,94,0.38);
+    }
+    .tb-btn-secondary {
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.26);
+      border-radius: 12px;
+      padding: 8px 14px;
+      min-width: 100px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(15,23,42,0.68);
+      color: rgba(255,255,255,0.94);
+    }
+    .tb-btn-primary:hover, .tb-btn-secondary:hover { filter: brightness(1.08); }
+    .tb-btn-primary:active, .tb-btn-secondary:active { transform: scale(0.97); }
+    .tb-fx {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .tb-footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    @container party-stage (min-width: 720px) {
+      .tb-root .ps-header { padding-right: 76px; }
+    }
+    @container party-stage (max-height: 580px) {
+      .tb-bomb-box { width: 118px; height: 118px; }
+      .tb-bomb-svg { width: 112px; height: 112px; }
+      .tb-boom-emoji { font-size: 76px; }
+      .tb-topic-card { padding: 8px 14px; }
+      .tb-topic-title { font-size: clamp(18px, 2.5vw, 28px); }
+      .tb-wall { max-height: 76px; padding: 6px 10px; }
+      .tb-standing-list { max-height: 230px; }
+    }
+    @container party-stage (max-width: 560px) {
+      .tb-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .tb-hero-row {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 8px;
+      }
+      .tb-hero-row > .pa-spotlight {
+        width: 100%;
+      }
+      .tb-bomb-box { width: 120px; height: 120px; }
+      .tb-bomb-svg { width: 114px; height: 114px; }
+      .tb-boom-emoji { font-size: 80px; }
+      .tb-standing-list { max-height: 200px; }
+    }
     @keyframes tb-sway {
       0%, 100% { transform: rotate(-6deg) scale(1); }
       50% { transform: rotate(6deg) scale(1.06); }
@@ -128,17 +306,17 @@ function ensureStyles(container: HTMLElement) {
     }
     @keyframes tb-boom-burst {
       0% { transform: scale(0.35) rotate(-14deg); opacity: 0.4; }
-      48% { transform: scale(1.26) rotate(6deg); opacity: 1; }
+      48% { transform: scale(1.22) rotate(6deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
     @keyframes tb-screen-shake {
       0%, 100% { transform: translate(0, 0); }
-      12% { transform: translate(-14px, 9px); }
-      26% { transform: translate(13px, -8px); }
-      40% { transform: translate(-11px, -6px); }
-      55% { transform: translate(9px, 7px); }
-      70% { transform: translate(-6px, 4px); }
-      85% { transform: translate(4px, -3px); }
+      12% { transform: translate(-12px, 8px); }
+      26% { transform: translate(11px, -7px); }
+      40% { transform: translate(-9px, -5px); }
+      55% { transform: translate(8px, 6px); }
+      70% { transform: translate(-5px, 3px); }
+      85% { transform: translate(3px, -2px); }
     }
     @keyframes tb-flash {
       0% { opacity: 0.85; }
@@ -153,7 +331,7 @@ function ensureStyles(container: HTMLElement) {
       50% { opacity: 0.92; }
     }
   `
-  container.appendChild(style)
+  document.head.appendChild(style)
 }
 
 function create(ctx: GameContext): MiniGame {
@@ -169,11 +347,25 @@ function create(ctx: GameContext): MiniGame {
 
   let backdrop: ReturnType<typeof mountPartyBackdrop> | null = null
   let root: HTMLElement | null = null
-  let contentEl: HTMLElement | null = null
+  let fxEl: HTMLElement | null = null
+  let headerEl: HTMLElement | null = null
+  let centerEl: HTMLElement | null = null
+  let footerEl: HTMLElement | null = null
   let finished = false
   let tickAcc = 0
   let boomSeq = 0
   let lastBoomSeq = 0
+
+  function avatarPlayer(id: string | undefined, fallback: { name: string; emoji?: string; hex?: string }): PartyAvatarPlayer {
+    const matched = id ? ctx.players.find((p) => p.id === id) : undefined
+    if (matched) return matched
+    return {
+      id,
+      name: fallback.name,
+      emoji: fallback.emoji,
+      hex: fallback.hex,
+    }
+  }
 
   function syncPlayers() {
     for (const p of ctx.players) {
@@ -198,7 +390,7 @@ function create(ctx: GameContext): MiniGame {
   }
 
   function render() {
-    if (!contentEl) return
+    if (!root || !fxEl || !headerEl || !centerEl || !footerEl) return
     const snap = engine.publicSnapshot()
     const isBoom = snap.phase === 'boom' && snap.boom !== null
     const isFinished = snap.phase === 'finished'
@@ -207,185 +399,208 @@ function create(ctx: GameContext): MiniGame {
 
     const shouldShake = isBoom && lastBoomSeq !== boomSeq
     if (shouldShake) lastBoomSeq = boomSeq
-    const stageShake = shouldShake ? 'animation:tb-screen-shake 0.58s ease-out;' : ''
+    root.style.animation = shouldShake ? 'tb-screen-shake 0.58s ease-out' : 'none'
+
     const flashOverlay = shouldShake
-      ? '<div style="position:absolute;inset:0;pointer-events:none;z-index:30;background:radial-gradient(circle,rgba(254,240,138,0.88) 0%,rgba(239,68,68,0.68) 54%,rgba(127,29,29,0.28) 100%);animation:tb-flash 0.58s ease-out forwards;"></div>'
+      ? '<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(254,240,138,0.88) 0%,rgba(239,68,68,0.68) 54%,rgba(127,29,29,0.28) 100%);animation:tb-flash 0.58s ease-out forwards;"></div>'
       : ''
     const hotEdge = !isBoom && !isFinished && snap.heat !== 'calm'
-      ? `<div style="position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 ${snap.heat === 'hot' ? '95px rgba(239,68,68,0.62)' : '58px rgba(249,115,22,0.34)'};animation:tb-edge-pulse ${snap.heat === 'hot' ? '0.6s' : '1.4s'} ease-in-out infinite;"></div>`
+      ? `<div style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 ${snap.heat === 'hot' ? '90px rgba(239,68,68,0.6)' : '54px rgba(249,115,22,0.34)'};animation:tb-edge-pulse ${snap.heat === 'hot' ? '0.6s' : '1.4s'} ease-in-out infinite;"></div>`
       : ''
+    fxEl.innerHTML = `${hotEdge}${flashOverlay}`
+
+    // 頂部狀態列
+    headerEl.innerHTML = `
+      <div class="ps-header-group">
+        <span class="ps-badge" style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;font-size:14px;padding:4px 12px;box-shadow:0 4px 12px rgba(244,63,94,0.36);">💣 定時炸彈</span>
+        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);">第 ${snap.round} / ${snap.totalRounds} 回合</span>
+        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#fde68a;">${escapePartyHtml(themeLabel(snap.theme))}</span>
+        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#bae6fd;">${snap.inputMode === 0 ? '🗣️ 口頭交棒' : '⌨️ 打字作答'}</span>
+      </div>
+      <div class="ps-header-group">
+        <span class="ps-badge" style="background:${pal.badgeBg};border:1px solid ${pal.badgeBorder};color:#fff;">
+          ${isBoom ? '💥 引爆！' : isFinished ? '🏆 結算' : `${snap.heat === 'hot' ? '🔥' : snap.heat === 'warm' ? '🟠' : '🟡'} ${heatLabel(snap.heat)}`}
+        </span>
+      </div>`
 
     // 已喊過答案動態標籤牆 / 口頭交棒進度牆
     let wallHtml = ''
     if (snap.inputMode === 1) {
       const tags = snap.answers.slice(-24).reverse().map((ans) => `
-        <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,0.68);border:1.5px solid ${ans.hex}99;font-size:15px;font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.25);animation:tb-tag-pop 0.25s ease-out;">
-          <span style="width:10px;height:10px;border-radius:999px;background:${ans.hex};flex:none;"></span>
-          <span>${escapeHtml(ans.text)}</span>
-        </span>
-      `).join('')
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.7);border:1.5px solid ${escapePartyHtml(ans.hex)}99;font-size:13px;font-weight:800;color:#fff;animation:tb-tag-pop 0.25s ease-out;">
+          <span style="width:8px;height:8px;border-radius:999px;background:${escapePartyHtml(ans.hex)};flex:none;"></span>
+          <span>${escapePartyHtml(ans.text)}</span>
+        </span>`).join('')
       wallHtml = `
-        <div style="width:100%;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-radius:18px;background:rgba(15,23,42,0.46);border:1px solid rgba(255,255,255,0.14);min-height:84px;max-height:132px;overflow:hidden;">
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900;letter-spacing:0.08em;color:#fde68a;">
+        <div class="tb-wall">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:0.06em;color:#fde68a;">
             <span>🏷️ 本回合已喊過答案（嚴禁重複）</span>
             <span>共 ${snap.answers.length} 題</span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:7px;overflow-y:auto;">
-            ${tags || '<span style="font-size:14px;font-weight:700;color:rgba(255,255,255,0.5);">等待首位持彈者輸入答案…</span>'}
+          <div class="tb-wall-list">
+            ${tags || '<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);">等待首位持彈者輸入答案…</span>'}
           </div>
         </div>`
     } else {
       const recent = snap.recentPasses.slice(-6).reverse().map((rec) => `
-        <span style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:rgba(15,23,42,0.62);border:1px solid ${rec.fromHex}88;font-size:13px;font-weight:800;color:rgba(255,255,255,0.92);">
-          <span>${escapeHtml(rec.fromEmoji)} ${escapeHtml(rec.fromName)}</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(15,23,42,0.66);border:1px solid ${escapePartyHtml(rec.fromHex)}88;font-size:12px;font-weight:800;color:rgba(255,255,255,0.92);">
+          <span>${escapePartyHtml(rec.fromEmoji)} ${escapePartyHtml(rec.fromName)}</span>
           <span style="color:#fbbf24;">→</span>
-          <span>${escapeHtml(rec.toName)}</span>
+          <span>${escapePartyHtml(rec.toName)}</span>
           ${rec.hostAssisted ? '<span style="font-size:10px;color:#fcd34d;">(房主)</span>' : ''}
-        </span>
-      `).join('')
+        </span>`).join('')
       wallHtml = `
-        <div style="width:100%;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-radius:18px;background:rgba(15,23,42,0.46);border:1px solid rgba(255,255,255,0.14);min-height:80px;max-height:118px;overflow:hidden;">
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900;letter-spacing:0.08em;color:#fde68a;">
+        <div class="tb-wall">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:0.06em;color:#fde68a;">
             <span>🔥 現場口頭接棒紀錄</span>
             <span>本回合已交棒 ${snap.passCount} 次</span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:7px;overflow-y:auto;">
-            ${recent || '<span style="font-size:14px;font-weight:700;color:rgba(255,255,255,0.5);">喊出符合話題的答案後，立刻按下大按鈕傳給下一位！</span>'}
+          <div class="tb-wall-list">
+            ${recent || '<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);">喊出符合話題的答案後，立刻按下大按鈕傳給下一位！</span>'}
           </div>
         </div>`
     }
 
-    // 中央持彈者高亮名牌 / 爆炸揭曉卡
-    let holderCardHtml = ''
+    // 持彈者 / 爆炸受害者 / 冠軍聚光登場卡
+    let spotlightHtml = ''
     if (isBoom && snap.boom) {
-      holderCardHtml = `
-        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:740px;padding:16px 26px;border-radius:24px;background:rgba(127,29,29,0.74);border:2.5px solid #fb7185;box-shadow:0 0 40px rgba(244,63,94,0.55);text-align:center;">
-          <div style="font-size:15px;font-weight:900;letter-spacing:0.22em;color:#fde68a;">💥 BOOM！炸彈引爆！</div>
-          <div style="font-size:clamp(26px,3vw,42px);font-weight:900;color:#fff;">
-            ${escapeHtml(snap.boom.victimEmoji)} ${escapeHtml(snap.boom.victimName)} 中彈！
-          </div>
-          <div style="font-size:18px;font-weight:800;color:#fecdd3;">
-            本回合引信撐了 <span style="color:#fef08a;font-family:ui-monospace,monospace;">${snap.boom.fuseDurationSec}</span> 秒　｜　<span style="color:#86efac;">其餘全員存活 +100 分！</span>
-          </div>
-          <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.82);">
-            ${snap.round >= snap.totalRounds ? '即將進入最終頒獎台…' : `下一回合將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`}
-          </div>
-        </div>`
+      const victim = avatarPlayer(snap.boom.victimId, {
+        name: snap.boom.victimName,
+        emoji: snap.boom.victimEmoji,
+        hex: snap.boom.victimHex,
+      })
+      const nextHint = snap.round >= snap.totalRounds
+        ? '即將進入最終頒獎台…'
+        : `下一回合將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`
+      spotlightHtml = renderSpotlightCardHtml(victim, {
+        label: '💥 炸彈爆了！',
+        subtitle: `引信撐了 ${snap.boom.fuseDurationSec} 秒｜其餘全員存活 +100 分（${nextHint}）`,
+        badge: '中彈',
+        view: 'full',
+        layout: 'hero',
+        size: 'sm',
+        accentColor: '#fb7185',
+        glow: true,
+        grayscale: false,
+      })
     } else if (isFinished) {
-      const champ = snap.standings[0]
-      holderCardHtml = `
-        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:700px;padding:18px 28px;border-radius:24px;background:rgba(15,23,42,0.72);border:2px solid #facc15;box-shadow:0 0 36px rgba(250,204,21,0.35);text-align:center;">
-          <div style="font-size:15px;font-weight:900;letter-spacing:0.2em;color:#fde68a;">🏁 全部回合結束</div>
-          <div style="font-size:clamp(28px,3.2vw,44px);font-weight:900;color:#fff;">
-            👑 ${champ ? `${escapeHtml(champ.emoji)} ${escapeHtml(champ.name)}` : '比賽結束'}
-          </div>
-          ${champ ? `<div style="font-size:17px;font-weight:800;color:#86efac;">總分 ${champ.score} 分｜僅爆炸 ${champ.booms} 次</div>` : ''}
-        </div>`
+      const champRow = snap.standings[0]
+      const champ = avatarPlayer(champRow?.id, {
+        name: champRow?.name ?? '比賽結束',
+        emoji: champRow?.emoji ?? '🏆',
+        hex: champRow?.hex ?? '#facc15',
+      })
+      spotlightHtml = renderSpotlightCardHtml(champ, {
+        label: '🏁 最終冠軍',
+        subtitle: champRow ? `總分 ${champRow.score} 分｜僅爆炸 ${champRow.booms} 次` : '全部回合結束',
+        badge: champRow ? `${champRow.score} 分` : '結束',
+        view: 'full',
+        layout: 'hero',
+        size: 'sm',
+        accentColor: '#facc15',
+        glow: true,
+      })
     } else {
-      holderCardHtml = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:12px 20px;border-radius:22px;background:rgba(15,23,42,0.62);border:2.5px solid ${holder?.hex ?? pal.main};box-shadow:0 0 30px ${holder ? `${holder.hex}55` : pal.glow};box-sizing:border-box;">
-          <div style="display:flex;align-items:center;gap:14px;min-width:0;">
-            <div style="width:62px;height:62px;border-radius:999px;background:${holder?.hex ?? pal.main};display:grid;place-items:center;font-size:34px;flex:none;box-shadow:0 6px 18px rgba(0,0,0,0.4);">${escapeHtml(holder?.emoji ?? '💣')}</div>
-            <div style="min-width:0;">
-              <div style="font-size:12px;font-weight:900;letter-spacing:0.12em;color:${pal.fuse};">💣 目前持彈者</div>
-              <div style="font-size:clamp(22px,2.5vw,34px);font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                ${escapeHtml(holder?.name ?? '等待玩家')}
-              </div>
-              <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.78);">
-                ${snap.inputMode === 0 ? '口頭喊出答案後，按手機大按鈕交棒！' : '正在手機輸入不重複答案…'}
-              </div>
-            </div>
-          </div>
-          ${snap.inputMode === 0
-            ? '<button data-act="host-pass" style="cursor:pointer;flex:none;border:2px solid rgba(254,240,138,0.75);border-radius:16px;padding:12px 20px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#f97316,#e11d48);box-shadow:0 8px 22px rgba(244,63,94,0.42);white-space:nowrap;">💣 交給下一位</button>'
-            : `<div style="flex:none;padding:9px 15px;border-radius:14px;background:${pal.badgeBg};border:1px solid ${pal.badgeBorder};font-size:14px;font-weight:900;color:#fff;white-space:nowrap;">⌨️ 打字作答中</div>`}
-        </div>`
+      const holderPlayer = avatarPlayer(holder?.id, {
+        name: holder?.name ?? '等待玩家',
+        emoji: holder?.emoji ?? '💣',
+        hex: holder?.hex ?? pal.main,
+      })
+      spotlightHtml = renderSpotlightCardHtml(holderPlayer, {
+        label: '💣 目前持彈',
+        subtitle: snap.inputMode === 0 ? '口頭喊出答案後，按大按鈕交棒！' : '正在手機輸入不重複答案…',
+        badge: snap.inputMode === 0 ? '快傳' : '打字中',
+        view: 'full',
+        layout: 'hero',
+        size: 'sm',
+        accentColor: '#fbbf24',
+        glow: true,
+      })
     }
 
-    // 右側玩家順位與得分榜（支援 2～8 人）
-    const compact = snap.standings.length >= 6
+    // 右側玩家順位榜（附真實 3D 角色頭像）
     const standingsHtml = snap.standings.map((row) => {
       const rankBadge = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
+      const isVictim = isBoom && snap.boom?.victimId === row.id
+      const isOut = isVictim || !row.online
+      const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
       const cardStyle = row.isHolder
-        ? `border:2.5px solid ${pal.main};background:rgba(239,68,68,0.24);box-shadow:0 0 20px ${pal.glow};`
-        : row.rank === 1 && row.score > 0
-          ? 'border:1px solid rgba(250,204,21,0.52);background:rgba(250,204,21,0.12);'
-          : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.46);'
+        ? `border:2px solid ${pal.main};background:rgba(239,68,68,0.24);box-shadow:0 0 16px ${pal.glow};`
+        : isVictim
+          ? 'border:2px solid #fb7185;background:rgba(127,29,29,0.4);'
+          : row.rank === 1 && row.score > 0
+            ? 'border:1px solid rgba(250,204,21,0.52);background:rgba(250,204,21,0.12);'
+            : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.5);'
       return `
-        <div style="display:flex;align-items:center;gap:9px;padding:${compact ? '6px 10px' : '9px 12px'};border-radius:14px;${cardStyle}${row.online ? '' : 'opacity:0.5;'}">
-          <span style="width:22px;text-align:center;font-size:${compact ? '13px' : '15px'};font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
-          <span style="width:${compact ? '28px' : '34px'};height:${compact ? '28px' : '34px'};border-radius:999px;background:${row.hex};display:grid;place-items:center;font-size:${compact ? '15px' : '18px'};flex:none;">${escapeHtml(row.emoji)}</span>
-          <div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;">
-            <span style="font-size:${compact ? '14px' : '16px'};font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(row.name)}</span>
-            ${row.isHolder ? '<span style="font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;flex:none;">💣 持彈</span>' : ''}
-            ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.65;'}">
+          <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
+          ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
+          <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
+            <span style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}</span>
+            ${row.isHolder ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;flex:none;">💣</span>' : ''}
+            ${isVictim ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#fb7185;color:#fff;flex:none;">💥</span>' : ''}
+            ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
           </div>
-          <span style="font-size:12px;font-weight:800;color:${row.booms > 0 ? '#fda4af' : 'rgba(255,255,255,0.48)'};white-space:nowrap;">💥×${row.booms}</span>
-          <span style="font-family:ui-monospace,monospace;font-size:${compact ? '16px' : '18px'};font-weight:900;color:#fef08a;min-width:44px;text-align:right;">${row.score}</span>
+          <span style="font-size:11px;font-weight:800;color:${row.booms > 0 ? '#fda4af' : 'rgba(255,255,255,0.48)'};white-space:nowrap;">💥×${row.booms}</span>
+          <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
         </div>`
     }).join('')
 
-    contentEl.innerHTML = `
-      ${hotEdge}
-      ${flashOverlay}
-      <div style="position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;gap:14px;padding:18px 28px 22px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,'PingFang TC','Noto Sans TC',sans-serif;background:radial-gradient(circle at 38% 42%,rgba(249,115,22,0.14) 0%,rgba(20,10,18,0.46) 56%,rgba(8,6,14,0.64) 100%);overflow:hidden;${stageShake}">
-        <!-- 頂部狀態列（右側預留 76px 避開系統齒輪） -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:76px;flex:none;">
-          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
-            <span style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;font-weight:900;padding:7px 16px;border-radius:999px;font-size:18px;box-shadow:0 4px 16px rgba(244,63,94,0.4);">💣 定時炸彈</span>
-            <span style="background:rgba(15,23,42,0.58);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:7px 14px;border-radius:999px;font-weight:800;font-size:15px;">第 ${snap.round} / ${snap.totalRounds} 回合</span>
-            <span style="background:rgba(15,23,42,0.58);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:7px 14px;border-radius:999px;font-weight:800;font-size:15px;color:#fde68a;">${escapeHtml(themeLabel(snap.theme))}</span>
-            <span style="background:rgba(15,23,42,0.58);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:7px 14px;border-radius:999px;font-weight:800;font-size:15px;color:#bae6fd;">${snap.inputMode === 0 ? '🗣️ 口頭交棒' : '⌨️ 打字作答'}</span>
-            <span style="background:${pal.badgeBg};border:1px solid ${pal.badgeBorder};padding:7px 14px;border-radius:999px;font-weight:900;font-size:15px;color:#fff;">
-              ${isBoom ? '💥 引爆！' : isFinished ? '🏆 結算' : `${snap.heat === 'hot' ? '🔥' : snap.heat === 'warm' ? '🟠' : '🟡'} ${heatLabel(snap.heat)}`}
-            </span>
-          </div>
-          ${!isFinished ? '<button data-act="finish" style="cursor:pointer;flex:none;border:1px solid rgba(255,255,255,0.24);border-radius:12px;padding:7px 13px;font-size:13px;font-weight:800;background:rgba(15,23,42,0.55);color:rgba(255,255,255,0.92);backdrop-filter:blur(8px);">立即結算</button>' : ''}
-        </div>
-
-        <!-- 主舞台雙欄 -->
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(310px,0.88fr);gap:18px;align-items:stretch;">
-          <!-- 左側中央炸彈舞台 -->
-          <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:20px 26px;border-radius:28px;background:rgba(15,23,42,0.44);border:1.5px solid ${snap.heat === 'hot' ? 'rgba(248,113,113,0.55)' : 'rgba(255,255,255,0.16)'};backdrop-filter:blur(12px);min-height:0;overflow:hidden;">
-            <!-- 話題卡 -->
-            <div style="width:100%;padding:14px 24px;border-radius:22px;background:linear-gradient(135deg,rgba(249,115,22,0.22),rgba(225,29,72,0.22));border:2px solid ${pal.badgeBorder};text-align:center;box-shadow:0 10px 28px rgba(0,0,0,0.26);box-sizing:border-box;">
-              <div style="font-size:13px;font-weight:900;letter-spacing:0.12em;color:#fde68a;">
-                ${escapeHtml(snap.topic.icon)} ${escapeHtml(snap.topic.pack)}
-              </div>
-              <div style="margin-top:4px;font-size:clamp(24px,3.1vw,42px);font-weight:900;line-height:1.22;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,0.45);">
-                ${escapeHtml(snap.topic.text)}
-              </div>
+    centerEl.innerHTML = `
+      <div class="tb-grid">
+        <div class="ps-card tb-stage-card" style="border-color:${snap.heat === 'hot' ? 'rgba(248,113,113,0.55)' : 'rgba(255,255,255,0.16)'};">
+          <div class="tb-topic-card" style="background:linear-gradient(135deg,rgba(249,115,22,0.22),rgba(225,29,72,0.22));border:1.5px solid ${pal.badgeBorder};">
+            <div style="font-size:12px;font-weight:900;letter-spacing:0.1em;color:#fde68a;">
+              ${escapePartyHtml(snap.topic.icon)} ${escapePartyHtml(snap.topic.pack)}
             </div>
+            <div class="tb-topic-title">${escapePartyHtml(snap.topic.text)}</div>
+          </div>
 
-            <!-- 中央大顆發熱定時炸彈（保密引信、絕不顯示倒數數字） -->
-            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;">
+          <div class="tb-hero-row">
+            <div class="tb-bomb-col">
               ${renderBombSvg(snap.heat, isBoom, snap.theme)}
-              <div style="font-size:13px;font-weight:900;letter-spacing:0.22em;color:${isBoom ? '#fecdd3' : pal.fuse};text-transform:uppercase;">
-                ${isBoom ? 'BOOM!' : snap.heat === 'hot' ? 'DANGER・隨時可能引爆！' : snap.heat === 'warm' ? 'WARNING・溫度快速升高' : '引信保密燃燒中…'}
+              <div style="font-size:11px;font-weight:900;letter-spacing:0.12em;color:${isBoom ? '#fecdd3' : pal.fuse};text-align:center;">
+                ${isBoom ? 'BOOM!' : snap.heat === 'hot' ? '隨時引爆！' : snap.heat === 'warm' ? '溫度急升' : '引信保密燃燒中…'}
               </div>
             </div>
-
-            <!-- 持彈者高亮名牌 -->
-            ${holderCardHtml}
-
-            <!-- 已喊過答案標籤牆 / 接棒動態 -->
-            ${wallHtml}
+            ${spotlightHtml}
           </div>
 
-          <!-- 右側玩家排行榜 -->
-          <div style="display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:26px;background:rgba(15,23,42,0.48);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(12px);min-height:0;overflow:hidden;">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex:none;">
-              <span style="font-size:16px;font-weight:900;color:#fde68a;">🏆 存活與得分榜</span>
-              <span style="font-size:12px;font-weight:800;color:#86efac;">每回合存活 +100</span>
-            </div>
-            <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:${compact ? '6px' : '8px'};overflow-y:auto;">
-              ${standingsHtml}
-            </div>
-            <div style="flex:none;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:12px;font-weight:700;color:rgba(255,255,255,0.78);line-height:1.45;">
-              引信秒數完全保密（12～28 秒隨機），爆炸當下持彈者記 1 次爆炸，其餘全員存活 +100 分。
-            </div>
+          ${wallHtml}
+        </div>
+
+        <div class="ps-card tb-side-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:14px;font-weight:900;color:#fde68a;">🏆 存活與得分榜</span>
+            <span style="font-size:11px;font-weight:800;color:#86efac;">存活 +100</span>
+          </div>
+          <div class="tb-standing-list">${standingsHtml}</div>
+          <div style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:700;color:rgba(255,255,255,0.78);line-height:1.4;">
+            引信保密（12～28 秒隨機），爆炸當下持彈者記 1 次爆炸，其餘全員存活 +100 分。
           </div>
         </div>
+      </div>`
+
+    // 底部列：操作按鈕 + 角色頭像條
+    const rosterHtml = snap.standings.map((row) => {
+      const isVictim = isBoom && snap.boom?.victimId === row.id
+      const isOut = isVictim || !row.online
+      const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+      return `
+        <div class="tb-roster-chip" style="${row.isHolder ? `border-color:${pal.main};background:rgba(239,68,68,0.28);` : ''}">
+          ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
+          <span>${escapePartyHtml(row.name)}</span>
+          <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
+        </div>`
+    }).join('')
+
+    footerEl.innerHTML = `
+      <div class="tb-footer-inner">
+        <div class="ps-actions">
+          ${!isFinished && snap.inputMode === 0 ? '<button type="button" data-act="host-pass" class="ps-btn tb-btn-primary">💣 交給下一位</button>' : ''}
+          ${!isFinished ? '<button type="button" data-act="finish" class="ps-btn tb-btn-secondary">🏁 立即結算</button>' : ''}
+        </div>
+        <div class="ps-roster-strip">${rosterHtml}</div>
       </div>`
   }
 
@@ -421,12 +636,32 @@ function create(ctx: GameContext): MiniGame {
         bgB: [0.28, 0.07, 0.08],
         accent: [0.98, 0.42, 0.12],
       })
+      ensureStyles()
+
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
-      ensureStyles(root)
-      contentEl = document.createElement('div')
-      contentEl.style.cssText = 'position:absolute;inset:0;'
-      root.appendChild(contentEl)
+      root.className = 'ps-root tb-root'
+      root.style.cssText = 'position:absolute;inset:0;z-index:2;'
+
+      fxEl = document.createElement('div')
+      fxEl.className = 'tb-fx'
+
+      headerEl = document.createElement('header')
+      headerEl.className = 'ps-header'
+
+      const mainEl = document.createElement('main')
+      mainEl.className = 'ps-main'
+
+      centerEl = document.createElement('div')
+      centerEl.className = 'ps-center'
+      mainEl.appendChild(centerEl)
+
+      footerEl = document.createElement('footer')
+      footerEl.className = 'ps-footer'
+
+      root.appendChild(fxEl)
+      root.appendChild(headerEl)
+      root.appendChild(mainEl)
+      root.appendChild(footerEl)
       ctx.stage.appendChild(root)
 
       ctx.addListener(root, 'click', (e: MouseEvent) => {
@@ -517,10 +752,9 @@ function create(ctx: GameContext): MiniGame {
     pause() {},
     resume() {},
     onPlayerDisconnected(playerId: string) {
-      const changed = engine.setOnline(playerId, false)
+      engine.setOnline(playerId, false)
       syncPlayers()
-      if (changed) render()
-      else render()
+      render()
     },
     onPlayerReconnected(playerId: string) {
       engine.setOnline(playerId, true)
@@ -534,7 +768,10 @@ function create(ctx: GameContext): MiniGame {
     destroy() {
       root?.remove()
       root = null
-      contentEl = null
+      fxEl = null
+      headerEl = null
+      centerEl = null
+      footerEl = null
       backdrop?.destroy()
       backdrop = null
     },

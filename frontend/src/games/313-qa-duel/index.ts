@@ -1,5 +1,7 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
 import {
   QADuelEngine,
   REVEAL_SECONDS,
@@ -17,8 +19,254 @@ const OPT_COLORS = [
   { border: 'rgba(192,132,252,.58)', bg: 'rgba(168,85,247,.20)', badge: '#a855f7' },
 ] as const
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const STYLE_ID = 'qa-duel-stage-styles'
+
+function ensureStyles() {
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = `
+    .qa-stage-root {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(244,63,94,.20), transparent 42%),
+        radial-gradient(circle at 80% 10%, rgba(14,165,233,.22), transparent 42%),
+        rgba(10,15,30,.38);
+    }
+    .qa-stage-root .ps-header {
+      padding-right: 76px;
+    }
+    .qa-timer-pill {
+      font-size: 20px;
+      font-weight: 900;
+      min-width: 64px;
+      text-align: center;
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .qa-topbar {
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: rgba(15,23,42,.80);
+      border: 1px solid rgba(255,255,255,.16);
+    }
+    .qa-team-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(84px, 180px) minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+    .qa-team-side {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .qa-team-score {
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .qa-team-avatars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .qa-leader-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .qa-leader-items {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px 12px;
+    }
+    .qa-leader-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .qa-question-card {
+      position: relative;
+      width: 100%;
+      padding: 16px 18px 14px;
+      border-radius: 20px;
+      background: rgba(15,23,42,.58);
+      border: 1px solid rgba(255,255,255,.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0,0,0,.32);
+    }
+    .qa-question-text {
+      text-align: center;
+      font-size: clamp(19px, 2.8cqw, 34px);
+      font-weight: 900;
+      line-height: 1.28;
+      text-shadow: 0 3px 14px rgba(0,0,0,.42);
+      padding-top: 4px;
+    }
+    .qa-opt-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      min-height: 54px;
+      min-width: 0;
+    }
+    .qa-opt-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,.28);
+    }
+    .qa-opt-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: clamp(15px, 1.9cqw, 24px);
+      font-weight: 900;
+      line-height: 1.22;
+      color: #fff;
+      word-break: break-word;
+    }
+    .qa-spotlight-slot {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .qa-spotlight-slot > .pa-spotlight {
+      width: min(100%, 680px);
+    }
+    .qa-roster-strip {
+      justify-content: safe center;
+    }
+    .qa-player-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.15);
+      min-width: 108px;
+      max-width: 170px;
+    }
+    .qa-chip-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .qa-chip-name {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .qa-chip-status {
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(255,255,255,.82);
+      white-space: nowrap;
+    }
+    .qa-chip-score {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fde68a;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    @container party-stage (max-height: 580px) {
+      .qa-topbar { padding: 6px 12px; }
+      .qa-question-card { padding: 12px 14px 10px; gap: 8px; }
+      .qa-question-text { font-size: clamp(17px, 2.5cqw, 28px); }
+      .qa-opt-card { padding: 8px 12px; min-height: 46px; }
+      .qa-opt-text { font-size: clamp(14px, 1.75cqw, 21px); }
+    }
+
+    @container party-stage (max-width: 560px) {
+      .qa-stage-root .ps-header {
+        padding-right: 10px;
+      }
+      .qa-team-bar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px 10px;
+      }
+      .qa-team-middle {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+      .qa-team-avatars {
+        display: none;
+      }
+      .qa-team-score {
+        font-size: 20px;
+      }
+      .qa-leader-strip {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .qa-leader-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .qa-question-card {
+        padding: 12px 12px 10px;
+        gap: 8px;
+      }
+      .qa-question-text {
+        font-size: 17px;
+      }
+      .qa-opt-card {
+        min-height: 40px;
+        padding: 7px 10px;
+        gap: 8px;
+      }
+      .qa-opt-letter {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+      .qa-opt-text {
+        font-size: 14px;
+      }
+      .qa-timer-pill {
+        font-size: 16px;
+        min-width: 52px;
+        padding: 3px 9px;
+      }
+      .qa-roster-strip {
+        justify-content: flex-start;
+      }
+    }
+  `
+  document.head.appendChild(style)
 }
 
 function timerBarColor(ratio: number, isReveal: boolean): string {
@@ -65,81 +313,107 @@ function create(ctx: GameContext): MiniGame {
     }
     if (text) {
       const whole = Math.ceil(remain)
-      if (isFinished) {
-        text.textContent = '完成'
-      } else if (isReveal) {
-        text.textContent = `${whole}s`
-      } else {
-        text.textContent = `${whole}s`
-      }
+      text.textContent = isFinished ? '完成' : `${whole}s`
       text.style.background = !isReveal && !isFinished && whole <= 5
         ? 'rgba(225,29,72,.88)'
         : isReveal
           ? 'rgba(16,185,129,.42)'
-          : 'rgba(15,23,42,.56)'
+          : 'rgba(15,23,42,.58)'
     }
   }
 
-  function buildTopBar(): string {
+  function getSortedPlayers() {
+    return [...ctx.players].sort(
+      (a, b) => (engine.stats.get(b.id)?.score ?? 0) - (engine.stats.get(a.id)?.score ?? 0),
+    )
+  }
+
+  function buildTopBar(sorted: typeof ctx.players): string {
     const ts = engine.teamSummary()
+    const isReveal = engine.phase !== 'answering'
     if (engine.isTeamMode) {
       const total = ts.redScore + ts.blueScore
       const redPct = total === 0 ? 50 : Math.max(12, Math.min(88, Math.round((ts.redScore / total) * 100)))
       const bluePct = 100 - redPct
+      const redAvatars = ctx.players
+        .filter((p) => engine.teamOf(p.id) === 'red')
+        .slice(0, 4)
+        .map((p) => {
+          const st = engine.stats.get(p.id)!
+          const isBuzzer = (isReveal && st.lastIsFirst) || (!isReveal && engine.answers.has(p.id))
+          return renderAvatarHtml(p, { size: 28, view: 'head', glow: isBuzzer, ringColor: '#fb7185' })
+        }).join('')
+      const blueAvatars = ctx.players
+        .filter((p) => engine.teamOf(p.id) === 'blue')
+        .slice(0, 4)
+        .map((p) => {
+          const st = engine.stats.get(p.id)!
+          const isBuzzer = (isReveal && st.lastIsFirst) || (!isReveal && engine.answers.has(p.id))
+          return renderAvatarHtml(p, { size: 28, view: 'head', glow: isBuzzer, ringColor: '#38bdf8' })
+        }).join('')
+
       return `
-        <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:12px 18px;border-radius:20px;background:rgba(15,23,42,.56);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <span style="width:12px;height:12px;border-radius:999px;background:#fb7185;box-shadow:0 0 12px #f43f5e;flex:none;"></span>
-              <span style="font-size:20px;font-weight:900;color:#fecdd3;white-space:nowrap;">紅隊</span>
-              <span style="font-size:13px;font-weight:800;color:rgba(255,255,255,.72);white-space:nowrap;">${ts.redCount}人${engine.phase !== 'answering' ? `・本題 ${ts.redRoundCorrect} 對 (+${ts.redRoundPoints})` : ''}</span>
+        <div class="qa-topbar qa-team-bar">
+          <div class="qa-team-side">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span style="font-size:15px;font-weight:900;color:#fecdd3;white-space:nowrap;">紅隊</span>
+              <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,.72);white-space:nowrap;">${ts.redCount}人</span>
+              <div class="qa-team-avatars">${redAvatars}</div>
             </div>
-            <div style="font-size:30px;font-weight:900;color:#fda4af;font-variant-numeric:tabular-nums;">${ts.redScore}</div>
+            <div class="qa-team-score" style="color:#fda4af;">${ts.redScore}</div>
           </div>
 
-          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:220px;">
-            <div style="display:flex;width:100%;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);">
+          <div class="qa-team-middle" style="display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;">
+            <div style="display:flex;width:100%;height:11px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12);">
               <div style="width:${redPct}%;background:linear-gradient(90deg,#e11d48,#fb7185);transition:width .4s ease;"></div>
               <div style="width:${bluePct}%;background:linear-gradient(90deg,#38bdf8,#0284c7);transition:width .4s ease;"></div>
             </div>
-            <div style="font-size:11px;font-weight:900;letter-spacing:.12em;color:#fde68a;">⚡ TEAM DUEL ⚡</div>
+            <div style="font-size:10px;font-weight:900;letter-spacing:.1em;color:#fde68a;">⚡ TEAM DUEL ⚡</div>
           </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;">
-            <div style="font-size:30px;font-weight:900;color:#7dd3fc;font-variant-numeric:tabular-nums;">${ts.blueScore}</div>
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <span style="font-size:13px;font-weight:800;color:rgba(255,255,255,.72);white-space:nowrap;">${engine.phase !== 'answering' ? `(+${ts.blueRoundPoints}) 本題 ${ts.blueRoundCorrect} 對・` : ''}${ts.blueCount}人</span>
-              <span style="font-size:20px;font-weight:900;color:#bae6fd;white-space:nowrap;">藍隊</span>
-              <span style="width:12px;height:12px;border-radius:999px;background:#38bdf8;box-shadow:0 0 12px #0ea5e9;flex:none;"></span>
+          <div class="qa-team-side">
+            <div class="qa-team-score" style="color:#7dd3fc;">${ts.blueScore}</div>
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <div class="qa-team-avatars">${blueAvatars}</div>
+              <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,.72);white-space:nowrap;">${ts.blueCount}人</span>
+              <span style="font-size:15px;font-weight:900;color:#bae6fd;white-space:nowrap;">藍隊</span>
             </div>
           </div>
         </div>
       `
     }
 
-    const sorted = [...ctx.players].sort((a, b) => (engine.stats.get(b.id)?.score ?? 0) - (engine.stats.get(a.id)?.score ?? 0))
     const maxScore = Math.max(100, ...sorted.map((p) => engine.stats.get(p.id)?.score ?? 0))
     const leaders = sorted.slice(0, Math.min(4, sorted.length)).map((p, idx) => {
       const st = engine.stats.get(p.id)!
       const pct = Math.max(6, Math.round((st.score / maxScore) * 100))
-      const crown = idx === 0 && st.score > 0 ? '👑 ' : ''
+      const isLead = idx === 0 && st.score > 0
       return `
-        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;font-weight:900;">
-            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${crown}${escapeHtml(p.name)}</span>
-            <span style="color:#fde68a;font-variant-numeric:tabular-nums;">${st.score}</span>
-          </div>
-          <div style="height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12);">
-            <div style="width:${pct}%;height:100%;border-radius:999px;background:${p.hex};transition:width .4s ease;"></div>
+        <div class="qa-leader-item">
+          ${renderAvatarHtml(p, {
+            size: 32,
+            view: 'head',
+            glow: isLead,
+            ringColor: isLead ? '#fbbf24' : p.hex,
+            badge: isLead ? '👑' : undefined,
+          })}
+          <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;font-weight:900;">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(p.name)}</span>
+              <span style="color:#fde68a;font-variant-numeric:tabular-nums;">${st.score}</span>
+            </div>
+            <div style="height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12);">
+              <div style="width:${pct}%;height:100%;border-radius:999px;background:${p.hex};transition:width .4s ease;"></div>
+            </div>
           </div>
         </div>
       `
     }).join('')
 
     return `
-      <div style="display:flex;align-items:center;gap:18px;padding:12px 18px;border-radius:20px;background:rgba(15,23,42,.54);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);">
-        <span style="flex:none;font-size:13px;font-weight:900;letter-spacing:.08em;color:#fde68a;padding:4px 10px;border-radius:999px;background:rgba(251,191,36,.16);">🏆 領先榜</span>
-        <div style="flex:1;min-width:0;display:flex;align-items:center;gap:18px;">
+      <div class="qa-topbar qa-leader-strip">
+        <span class="ps-badge" style="color:#fde68a;background:rgba(251,191,36,.16);width:fit-content;">🏆 領先榜</span>
+        <div class="qa-leader-items">
           ${leaders}
         </div>
       </div>
@@ -148,6 +422,9 @@ function create(ctx: GameContext): MiniGame {
 
   function render() {
     if (!root) return
+    ensurePartyStageStyles()
+    ensureStyles()
+
     const q = engine.currentQuestion
     const isReveal = engine.phase !== 'answering'
     const rev = engine.lastReveal
@@ -155,39 +432,45 @@ function create(ctx: GameContext): MiniGame {
     const remain = isReveal ? engine.revealRemainingSec : engine.remainingSec
     const ratio = engine.phase === 'finished' || total <= 0 ? 0 : Math.max(0, Math.min(1, remain / total))
 
+    const sorted = getSortedPlayers()
+    const leader = sorted[0] ?? null
+    const leaderScore = leader ? (engine.stats.get(leader.id)?.score ?? 0) : 0
+    const leaderId = leaderScore > 0 ? leader?.id : null
+
     const optionsHtml = q.options.map((opt, idx) => {
       const style = OPT_COLORS[idx]
       const isCorrect = isReveal && idx === q.correctIndex
       const count = rev?.optionCounts[idx] ?? 0
-      const pickDots = isReveal
-        ? (rev?.optionPickers[idx] ?? []).map((pid) => {
+      const pickAvatars = isReveal
+        ? (rev?.optionPickers[idx] ?? []).slice(0, 8).map((pid) => {
             const p = ctx.player(pid)
+            if (!p) return ''
             const t = engine.teamOf(pid)
-            const dotColor = t ? (t === 'red' ? '#fb7185' : '#38bdf8') : (p?.hex ?? '#fff')
-            return `<span title="${escapeHtml(p?.name ?? '')}" style="width:14px;height:14px;border-radius:999px;background:${dotColor};border:2px solid rgba(255,255,255,.85);display:inline-block;"></span>`
+            const ringColor = t ? (t === 'red' ? '#fb7185' : '#38bdf8') : p.hex
+            return renderAvatarHtml(p, { size: 22, view: 'head', ringColor })
           }).join('')
         : ''
 
       const cardStyle = isCorrect
-        ? 'background:rgba(16,185,129,.42);border:3px solid #6ee7b7;box-shadow:0 0 32px rgba(16,185,129,.45);'
+        ? 'background:rgba(16,185,129,.42);border:2.5px solid #6ee7b7;box-shadow:0 0 24px rgba(16,185,129,.4);'
         : isReveal
-          ? 'background:rgba(15,23,42,.38);border:2px solid rgba(255,255,255,.12);opacity:.62;'
-          : `background:${style.bg};border:2px solid ${style.border};box-shadow:0 8px 24px rgba(0,0,0,.22);`
+          ? 'background:rgba(15,23,42,.38);border:1.5px solid rgba(255,255,255,.12);opacity:.66;'
+          : `background:${style.bg};border:2px solid ${style.border};box-shadow:0 6px 18px rgba(0,0,0,.22);`
 
       return `
-        <div style="position:relative;display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:22px;backdrop-filter:blur(10px);min-height:84px;box-sizing:border-box;${cardStyle}">
-          <div style="width:46px;height:46px;border-radius:14px;background:${isCorrect ? '#10b981' : style.badge};display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.28);">
+        <div class="qa-opt-card" style="${cardStyle}">
+          <div class="qa-opt-letter" style="background:${isCorrect ? '#10b981' : style.badge};">
             ${LETTERS[idx]}
           </div>
-          <div style="flex:1;min-width:0;font-size:clamp(20px,2vw,30px);font-weight:900;line-height:1.25;color:#fff;">
-            ${escapeHtml(opt)}
+          <div class="qa-opt-text">
+            ${escapePartyHtml(opt)}
           </div>
           ${isReveal ? `
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;">
-              ${isCorrect ? '<span style="font-size:13px;font-weight:900;background:#fde047;color:#0f172a;padding:3px 10px;border-radius:999px;">✓ 正解</span>' : ''}
-              <div style="display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:rgba(255,255,255,.88);">
-                ${pickDots}
-                <span style="margin-left:4px;">${count}人</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
+              ${isCorrect ? '<span class="ps-badge" style="font-size:11px;background:#fde047;color:#0f172a;padding:1px 7px;">✓ 正解</span>' : ''}
+              <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:110px;">
+                ${pickAvatars}
+                <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,.9);margin-left:2px;">${count}人</span>
               </div>
             </div>
           ` : ''}
@@ -195,33 +478,72 @@ function create(ctx: GameContext): MiniGame {
       `
     }).join('')
 
-    let revealBannerHtml = ''
+    // 流內揭曉／搶答首位／領先者聚光橫卡（絕不向上覆蓋頂欄）
+    let spotlightSectionHtml = ''
     if (isReveal && rev) {
-      if (rev.firstCorrectName) {
-        const teamBadge = rev.firstCorrectTeam
-          ? `<span style="background:${rev.firstCorrectTeam === 'red' ? '#f43f5e' : '#0284c7'};color:#fff;padding:3px 12px;border-radius:999px;font-size:15px;">${teamLabel(rev.firstCorrectTeam)}</span>`
-          : ''
-        revealBannerHtml = `
-          <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 22px;border-radius:999px;background:rgba(251,191,36,.24);border:2px solid rgba(253,224,71,.7);font-size:20px;font-weight:900;color:#fef08a;">
-            <span>⚡ 閃電首答王：</span>
-            ${teamBadge}
-            <span style="color:#fff;">${escapeHtml(rev.firstCorrectName)}</span>
-            <span style="font-size:16px;color:#fde68a;">(+50 閃電獎)</span>
-            <span style="font-size:14px;color:rgba(255,255,255,.78);">・ ${engine.phase === 'finished' ? '即將結算' : `${Math.ceil(engine.revealRemainingSec)}s 後下一題`}</span>
+      const countdownText = engine.phase === 'finished' ? '即將結算' : `${Math.ceil(engine.revealRemainingSec)}s 後下一題`
+      if (rev.firstCorrectId && rev.firstCorrectName) {
+        const firstPlayer = ctx.player(rev.firstCorrectId) ?? {
+          id: rev.firstCorrectId,
+          name: rev.firstCorrectName,
+          hex: rev.firstCorrectTeam === 'red' ? '#fb7185' : rev.firstCorrectTeam === 'blue' ? '#38bdf8' : '#fbbf24',
+        }
+        const earned = engine.stats.get(rev.firstCorrectId)?.lastEarned ?? 0
+        spotlightSectionHtml = `
+          <div class="qa-spotlight-slot">
+            ${renderSpotlightCardHtml(firstPlayer, {
+              label: '⚡ 閃電首答王',
+              subtitle: `${rev.firstCorrectTeam ? `${teamLabel(rev.firstCorrectTeam)} · ` : ''}+50 閃電獎｜${countdownText}`,
+              badge: `+${earned} 分`,
+              view: 'full',
+              layout: 'row',
+              size: 'sm',
+              accentColor: '#fbbf24',
+              glow: true,
+            })}
+          </div>
+        `
+      } else if (leader && leaderScore > 0) {
+        spotlightSectionHtml = `
+          <div class="qa-spotlight-slot">
+            ${renderSpotlightCardHtml(leader, {
+              label: '目前領先',
+              subtitle: `正解「${LETTERS[rev.correctIndex]}：${rev.correctText}」｜${countdownText}`,
+              badge: `${leaderScore} 分`,
+              view: 'full',
+              layout: 'row',
+              size: 'sm',
+              accentColor: '#fb7185',
+              glow: true,
+            })}
           </div>
         `
       } else {
-        revealBannerHtml = `
-          <div style="display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:rgba(244,63,94,.24);border:2px solid rgba(251,113,133,.55);font-size:19px;font-weight:900;color:#fecdd3;">
-            <span>本題無人搶到閃電獎・正解是「${LETTERS[rev.correctIndex]}：${escapeHtml(rev.correctText)}」</span>
-            <span style="font-size:14px;color:rgba(255,255,255,.78);">・ ${engine.phase === 'finished' ? '即將結算' : `${Math.ceil(engine.revealRemainingSec)}s 後下一題`}</span>
+        spotlightSectionHtml = `
+          <div class="ps-card" style="width:100%;max-width:680px;text-align:center;padding:8px 14px;background:rgba(244,63,94,.24);border:1.5px solid rgba(251,113,133,.55);font-size:14px;font-weight:900;color:#fecdd3;">
+            本題無人搶答成功・正解「${LETTERS[rev.correctIndex]}：${escapePartyHtml(rev.correctText)}」・ ${countdownText}
           </div>
         `
       }
+    } else if (leader && leaderScore > 0) {
+      spotlightSectionHtml = `
+        <div class="qa-spotlight-slot">
+          ${renderSpotlightCardHtml(leader, {
+            label: '領先答題王',
+            subtitle: `已鎖定 ${engine.answers.size}/${ctx.players.length} 人 · 首答額外 +50 閃電獎`,
+            badge: `${leaderScore} 分`,
+            view: 'full',
+            layout: 'row',
+            size: 'sm',
+            accentColor: '#fbbf24',
+            glow: true,
+          })}
+        </div>
+      `
     } else {
-      revealBannerHtml = `
-        <div style="font-size:18px;font-weight:800;color:rgba(226,232,240,.92);">
-          已鎖定 <span style="color:#67e8f9;font-weight:900;">${engine.answers.size}</span> / ${ctx.players.length} 人 ・ 首位答對者額外 <span style="color:#fde047;font-weight:900;">+50 閃電獎</span>
+      spotlightSectionHtml = `
+        <div style="font-size:14px;font-weight:800;color:rgba(226,232,240,.92);text-align:center;">
+          已鎖定 <span style="color:#67e8f9;font-weight:900;">${engine.answers.size}</span> / ${ctx.players.length} 人 ・ 首位答對額外 <span style="color:#fde047;font-weight:900;">+50 閃電獎</span>
         </div>
       `
     }
@@ -230,109 +552,117 @@ function create(ctx: GameContext): MiniGame {
       const st = engine.stats.get(p.id)!
       const team = engine.teamOf(p.id)
       const hasAnswered = engine.answers.has(p.id)
+      const isLeader = p.id === leaderId
+      const isBuzzer = (isReveal && st.lastIsFirst) || (!isReveal && hasAnswered)
       const teamStripe = team === 'red'
-        ? 'border-top:4px solid #f43f5e;'
+        ? 'border-top:3px solid #f43f5e;'
         : team === 'blue'
-          ? 'border-top:4px solid #0ea5e9;'
-          : `border-top:4px solid ${p.hex};`
+          ? 'border-top:3px solid #0ea5e9;'
+          : `border-top:3px solid ${p.hex};`
 
-      let lightColor = '#64748b'
       let statusText = '思考中'
-      let cardBg = 'rgba(15,23,42,.50)'
-      let glow = 'none'
+      let cardBg = 'rgba(15,23,42,.56)'
+      let ringColor = team === 'red' ? '#fb7185' : team === 'blue' ? '#38bdf8' : p.hex
 
       if (isReveal) {
         if (st.lastIsFirst) {
-          lightColor = '#facc15'
           statusText = `⚡ +${st.lastEarned}`
           cardBg = 'rgba(245,158,11,.28)'
-          glow = '0 0 18px rgba(250,204,21,.35)'
+          ringColor = '#facc15'
         } else if (st.lastCorrect === true) {
-          lightColor = '#34d399'
           statusText = `✓ +${st.lastEarned}`
           cardBg = 'rgba(16,185,129,.25)'
+          ringColor = '#34d399'
         } else if (st.lastChoice !== null) {
-          lightColor = '#fb7185'
-          statusText = `✗ 選 ${LETTERS[st.lastChoice]}`
+          statusText = `✗ ${LETTERS[st.lastChoice]}`
           cardBg = 'rgba(244,63,94,.20)'
+          ringColor = '#fb7185'
         } else {
-          lightColor = '#94a3b8'
           statusText = '— 未答'
+          ringColor = '#94a3b8'
         }
       } else if (hasAnswered) {
-        lightColor = '#22d3ee'
         statusText = '已鎖定'
         cardBg = 'rgba(6,182,212,.25)'
-        glow = '0 0 16px rgba(34,211,238,.28)'
+        ringColor = '#22d3ee'
+      } else if (isLeader) {
+        ringColor = '#fbbf24'
       }
 
       const teamTag = team
-        ? `<span style="font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;background:${team === 'red' ? 'rgba(244,63,94,.4)' : 'rgba(14,165,233,.4)'};color:${team === 'red' ? '#fecdd3' : '#bae6fd'};">${teamLabel(team)}</span>`
+        ? `<span style="font-size:10px;font-weight:900;padding:0 5px;border-radius:999px;background:${team === 'red' ? 'rgba(244,63,94,.42)' : 'rgba(14,165,233,.42)'};color:${team === 'red' ? '#fecdd3' : '#bae6fd'};flex-shrink:0;">${teamLabel(team)}</span>`
         : ''
 
       return `
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:${cardBg};border:1px solid rgba(255,255,255,.14);${teamStripe}box-shadow:${glow};backdrop-filter:blur(10px);min-width:0;">
-          <span style="width:14px;height:14px;border-radius:999px;background:${lightColor};box-shadow:0 0 10px ${lightColor};flex:none;"></span>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-              <span style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</span>
+        <div class="qa-player-chip" style="background:${cardBg};${teamStripe}">
+          ${renderAvatarHtml(p, {
+            size: 36,
+            view: 'head',
+            glow: isBuzzer || isLeader,
+            ringColor,
+            badge: isReveal && st.lastIsFirst ? '⚡' : isLeader ? '👑' : undefined,
+          })}
+          <div class="qa-chip-meta">
+            <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+              <span class="qa-chip-name">${escapePartyHtml(p.name)}</span>
               ${teamTag}
             </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:rgba(255,255,255,.8);">
-              <span>${statusText}</span>
-              ${st.streak >= 2 ? `<span style="color:#fdba74;">🔥${st.streak}</span>` : ''}
+            <div class="qa-chip-status">
+              ${statusText}${st.streak >= 2 ? ` <span style="color:#fdba74;">🔥${st.streak}</span>` : ''}
             </div>
           </div>
-          <div style="font-size:20px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums;flex:none;">${st.score}</div>
+          <div class="qa-chip-score">${st.score}</div>
         </div>
       `
     }).join('')
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:24px 36px 26px;background:radial-gradient(circle at 20% 10%,rgba(244,63,94,.20),transparent 42%),radial-gradient(circle at 80% 10%,rgba(14,165,233,.22),transparent 42%),rgba(10,15,30,.36);color:#fff;font-family:system-ui,-apple-system,'PingFang TC','Noto Sans TC',sans-serif;box-sizing:border-box;overflow:hidden;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:76px;flex:none;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;font-weight:900;padding:7px 16px;border-radius:999px;font-size:18px;box-shadow:0 6px 18px rgba(244,63,94,.3);">⚡ 你問我答對決</span>
-            <span style="background:rgba(15,23,42,.56);border:1px solid rgba(255,255,255,.16);padding:7px 14px;border-radius:999px;font-weight:800;font-size:16px;">第 ${engine.round} / ${engine.totalRounds} 題</span>
-            <span style="background:rgba(56,189,248,.22);color:#bae6fd;border:1px solid rgba(56,189,248,.35);padding:7px 14px;border-radius:999px;font-weight:800;font-size:16px;">${escapeHtml(categoryLabel(q.category))}・${escapeHtml(difficultyLabel(q.difficulty))}</span>
+      <header class="ps-header">
+        <div class="ps-header-group">
+          <span class="ps-badge" style="background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;box-shadow:0 4px 12px rgba(244,63,94,.3);">⚡ 你問我答對決</span>
+          <span class="ps-badge" style="background:rgba(15,23,42,.62);border:1px solid rgba(255,255,255,.16);color:#fff;">Q${engine.round}/${engine.totalRounds}</span>
+          <span class="ps-badge" style="background:rgba(56,189,248,.22);color:#bae6fd;border:1px solid rgba(56,189,248,.35);">${escapePartyHtml(categoryLabel(q.category))}・${escapePartyHtml(difficultyLabel(q.difficulty))}</span>
+        </div>
+        <div class="ps-header-group">
+          <div data-el="timer-text" class="qa-timer-pill" style="background:${!isReveal && remain <= 5 ? 'rgba(225,29,72,.88)' : isReveal ? 'rgba(16,185,129,.42)' : 'rgba(15,23,42,.58)'};">
+            ${engine.phase === 'finished' ? '完成' : `${Math.ceil(remain)}s`}
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex:none;">
-            <div data-el="timer-text" style="font-size:28px;font-weight:900;min-width:78px;text-align:center;padding:5px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);font-variant-numeric:tabular-nums;background:${!isReveal && remain <= 5 ? 'rgba(225,29,72,.88)' : isReveal ? 'rgba(16,185,129,.42)' : 'rgba(15,23,42,.56)'};">
-              ${engine.phase === 'finished' ? '完成' : `${Math.ceil(remain)}s`}
+          ${ctx.practice && engine.phase === 'answering' ? '<button type="button" class="ps-btn" data-act="autofill" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#8b5cf6;color:#fff;">🤖 電腦作答</button>' : ''}
+          ${engine.phase === 'answering'
+            ? '<button type="button" class="ps-btn" data-act="reveal" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#f59e0b;color:#0f172a;">立即揭曉</button>'
+            : engine.phase === 'reveal'
+              ? `<button type="button" class="ps-btn" data-act="next" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#10b981;color:#0f172a;">${engine.round >= engine.totalRounds ? '看最終成績' : '下一題 →'}</button>`
+              : ''}
+        </div>
+      </header>
+
+      <main class="ps-main">
+        <div class="ps-center">
+          ${buildTopBar(sorted)}
+
+          <section class="ps-card qa-question-card">
+            <div style="position:absolute;top:0;left:0;right:0;height:7px;background:rgba(255,255,255,.1);">
+              <div data-el="timer-bar" style="height:100%;width:${(ratio * 100).toFixed(2)}%;background:${timerBarColor(ratio, isReveal)};box-shadow:0 0 14px rgba(253,224,71,.55);"></div>
             </div>
-            ${ctx.practice && engine.phase === 'answering' ? '<button data-act="autofill" style="cursor:pointer;border:none;border-radius:14px;padding:10px 16px;font-size:15px;font-weight:900;background:#8b5cf6;color:#fff;">🤖 電腦作答</button>' : ''}
-            ${engine.phase === 'answering'
-              ? '<button data-act="reveal" style="cursor:pointer;border:none;border-radius:14px;padding:10px 16px;font-size:15px;font-weight:900;background:#f59e0b;color:#0f172a;">立即揭曉</button>'
-              : engine.phase === 'reveal'
-                ? `<button data-act="next" style="cursor:pointer;border:none;border-radius:14px;padding:10px 18px;font-size:15px;font-weight:900;background:#10b981;color:#0f172a;">${engine.round >= engine.totalRounds ? '看最終成績' : '下一題 →'}</button>`
-                : ''}
-          </div>
+
+            <div class="qa-question-text">
+              ${escapePartyHtml(q.question)}
+            </div>
+
+            <div class="ps-two-col">
+              ${optionsHtml}
+            </div>
+          </section>
+
+          ${spotlightSectionHtml}
         </div>
+      </main>
 
-        <div style="flex:none;">${buildTopBar()}</div>
-
-        <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:20px 28px 24px;border-radius:30px;background:rgba(15,23,42,.52);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative;overflow:hidden;">
-          <div style="position:absolute;top:0;left:0;right:0;height:10px;background:rgba(255,255,255,.1);">
-            <div data-el="timer-bar" style="height:100%;width:${(ratio * 100).toFixed(2)}%;background:${timerBarColor(ratio, isReveal)};box-shadow:0 0 18px rgba(253,224,71,.55);"></div>
-          </div>
-
-          <div style="text-align:center;font-size:clamp(26px,3vw,46px);font-weight:900;line-height:1.25;text-shadow:0 4px 18px rgba(0,0,0,.4);padding:8px 12px 0;">
-            ${escapeHtml(q.question)}
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;">
-            ${optionsHtml}
-          </div>
-
-          <div style="text-align:center;min-height:36px;display:flex;align-items:center;justify-content:center;">
-            ${revealBannerHtml}
-          </div>
-        </div>
-
-        <div style="flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+      <footer class="ps-footer">
+        <div class="ps-roster-strip qa-roster-strip">
           ${playerLights}
         </div>
-      </div>
+      </footer>
     `
   }
 
@@ -383,13 +713,15 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
+      ensureStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.06, 0.08, 0.22],
         bgB: [0.22, 0.06, 0.24],
         accent: [0.98, 0.65, 0.14],
       })
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.className = 'ps-root qa-stage-root'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null

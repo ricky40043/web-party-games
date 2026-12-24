@@ -1,9 +1,229 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
 import { CANVAS_SIZE, DrawGuessEngine, wrapPromptSvg, type InkStroke } from './logic'
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const STYLE_ID = 'wpg-305-draw-guess-css'
+
+function ensureGameStyles(): void {
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = `
+.dg-stage {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.42) 0%, rgba(12, 32, 74, 0.36) 100%);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.dg-header { padding-right: 76px; }
+.dg-title-badge { background: #38bdf8; color: #0f172a; font-size: 15px; padding: 5px 14px; text-shadow: none; }
+.dg-round-badge { background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 13px; padding: 5px 12px; }
+.dg-desc-badge { background: rgba(251, 191, 36, 0.2); color: #fde68a; font-size: 13px; padding: 3px 10px 3px 5px; }
+.dg-timer {
+  font-size: 19px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  min-width: 58px;
+  text-align: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.dg-timer-urgent { background: #e11d48; }
+.dg-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.dg-btn-purple { background: #8b5cf6; color: #fff; }
+.dg-btn-amber { background: #f59e0b; color: #0f172a; }
+.dg-btn-green { background: #10b981; color: #0f172a; }
+.dg-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.dg-center {
+  width: 100%;
+  max-width: 1360px;
+  gap: 10px;
+}
+.dg-reveal-banner {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 2px solid rgba(251, 191, 36, 0.6);
+}
+.dg-reveal-svg {
+  width: 82px;
+  height: 82px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 6px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.dg-reveal-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dg-split {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 268px);
+  align-items: start;
+}
+.dg-board-grid {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.dg-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 8px;
+  min-width: 0;
+}
+.dg-tile-solved {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+}
+.dg-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.dg-tile-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.dg-tile-name {
+  font-weight: 900;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dg-award-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 9px;
+  min-width: 48px;
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  background: #10b981;
+  color: #0f172a;
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dg-canvas-wrap {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 10px;
+  padding: 2px;
+}
+.dg-canvas {
+  width: 100%;
+  height: auto;
+  max-width: 300px;
+  max-height: 240px;
+  aspect-ratio: 1 / 1;
+  display: block;
+  border-radius: 8px;
+  background: #fff;
+}
+.dg-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dg-panel-title {
+  font-size: 13px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+.dg-feed {
+  max-height: 118px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dg-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dg-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  min-width: 0;
+}
+.dg-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(248, 250, 252, 0.85);
+}
+@container party-stage (max-height: 580px) {
+  .dg-canvas { max-height: 156px; }
+  .dg-reveal-svg { width: 66px; height: 66px; }
+  .dg-feed { max-height: 68px; }
+  .dg-side { gap: 6px; }
+  .dg-side .ps-card { padding: 6px 8px; }
+  .dg-side .pa-spotlight-hero { padding: 6px 8px; gap: 4px; }
+  .dg-side .pa-spotlight-hero .pa-spotlight-portrait { height: 84px; max-width: 96px; }
+  .dg-panel-title { margin-bottom: 4px; font-size: 12px; }
+  .dg-rank-list { gap: 3px; }
+  .dg-rank-row { padding: 3px 6px; }
+}
+@container party-stage (max-width: 560px) {
+  .dg-header { padding-right: 52px; }
+  .dg-title-badge, .dg-round-badge, .dg-desc-badge { font-size: 12px; padding: 3px 8px; }
+  .dg-timer { font-size: 15px; min-width: 48px; padding: 3px 8px; }
+  .dg-btn { font-size: 12px; padding: 6px 9px; }
+  .dg-split { grid-template-columns: minmax(0, 1fr); }
+  .dg-board-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+  .dg-canvas { max-height: 180px; }
+}
+`
+  document.head.appendChild(style)
 }
 
 function paintCanvas(canvas: HTMLCanvasElement, strokes: InkStroke[]) {
@@ -66,29 +286,46 @@ function create(ctx: GameContext): MiniGame {
   function render() {
     if (!root) return
     const describer = ctx.player(engine.describerId)
+    const describerInfo = describer ?? { id: engine.describerId, name: '描述者', hex: '#38bdf8', emoji: '📣' }
     const drawers = ctx.players.filter((p) => p.id !== engine.describerId)
     const isReveal = engine.phase !== 'drawing'
     const sorted = [...ctx.players].sort((a, b) => engine.scoreOf(b.id) - engine.scoreOf(a.id))
     const cols = drawers.length <= 2 ? drawers.length || 1 : drawers.length <= 4 ? 2 : 3
+
+    const describerSpotlight = renderSpotlightCardHtml(describerInfo, {
+      label: isReveal ? '本回出題' : '正在作畫',
+      subtitle: isReveal ? '看大家畫得像不像' : '口頭描述題目線索',
+      view: 'full',
+      layout: 'hero',
+      size: 'sm',
+      accentColor: '#38bdf8',
+      glow: true,
+    })
 
     const feedHtml = engine.guesses
       .slice(-10)
       .reverse()
       .map((g) =>
         g.correct
-          ? `<div style="background:rgba(16,185,129,.25);border:1px solid rgba(52,211,153,.5);padding:8px 12px;border-radius:12px;font-weight:900;color:#a7f3d0;">🎉 ${escapeHtml(g.name)} 答對了！+${g.points ?? 1}</div>`
-          : `<div style="background:rgba(255,255,255,.08);padding:7px 12px;border-radius:12px;font-size:15px;"><b>${escapeHtml(g.name)}：</b>${escapeHtml(g.text ?? '')}</div>`,
+          ? `<div style="background:rgba(16,185,129,.25);border:1px solid rgba(52,211,153,.5);padding:5px 9px;border-radius:10px;font-weight:900;font-size:12px;color:#a7f3d0;">🎉 ${escapePartyHtml(g.name)} 答對！+${g.points ?? 1}</div>`
+          : `<div style="background:rgba(255,255,255,.08);padding:5px 9px;border-radius:10px;font-size:12px;word-break:break-word;"><b>${escapePartyHtml(g.name)}：</b>${escapePartyHtml(g.text ?? '')}</div>`,
       )
-      .join('') || '<div style="opacity:.6;text-align:center;padding:16px;">等待大家猜題…</div>'
+      .join('') || '<div style="opacity:.6;text-align:center;padding:8px;font-size:12px;">等待大家猜題…</div>'
 
     const rankHtml = sorted
       .map((p, i) => {
         const g = engine.groupOf(p.id)
-        return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.08);">
-          <span style="width:22px;font-weight:900;color:#fde68a;">#${i + 1}</span>
-          <span style="width:12px;height:12px;border-radius:999px;background:${p.hex};flex:none;"></span>
-          <span style="flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}${g ? ` (${g})` : ''}</span>
-          <span style="font-weight:900;color:#fde68a;">${engine.scoreOf(p.id)}</span>
+        const avatarHtml = renderAvatarHtml(p, {
+          size: 28,
+          view: 'head',
+          ringColor: i === 0 ? '#fbbf24' : p.hex,
+          glow: i === 0,
+        })
+        return `<div class="dg-rank-row">
+          <span style="width:20px;font-weight:900;font-size:12px;color:#fde68a;flex-shrink:0;">#${i + 1}</span>
+          ${avatarHtml}
+          <span style="flex:1;min-width:0;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(p.name)}${g ? ` (${g})` : ''}</span>
+          <span style="font-weight:900;font-size:14px;color:#fde68a;flex-shrink:0;">${engine.scoreOf(p.id)}</span>
         </div>`
       })
       .join('')
@@ -97,69 +334,88 @@ function create(ctx: GameContext): MiniGame {
       .map((p) => {
         const solved = engine.correctIds.includes(p.id)
         const g = engine.groupOf(p.id)
-        return `<div style="display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.08);border:2px solid ${solved ? '#34d399' : 'rgba(255,255,255,.16)'};border-radius:18px;padding:10px;min-height:0;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <span style="width:12px;height:12px;border-radius:999px;background:${p.hex};flex:none;"></span>
-              <span style="font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${solved ? '✅ ' : ''}${escapeHtml(p.name)}${g ? `・${g}` : ''}</span>
+        const avatarHtml = renderAvatarHtml(p, {
+          size: 28,
+          view: 'head',
+          ringColor: solved ? '#34d399' : p.hex,
+          glow: solved,
+        })
+        return `<div class="dg-tile${solved ? ' dg-tile-solved' : ''}">
+          <div class="dg-tile-head">
+            <div class="dg-tile-player">
+              ${avatarHtml}
+              <span class="dg-tile-name">${solved ? '✅ ' : ''}${escapePartyHtml(p.name)}${g ? `・${g}` : ''}</span>
             </div>
             ${!isReveal && !solved
-              ? `<button data-award="${escapeHtml(p.id)}" style="cursor:pointer;border:none;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:900;background:#10b981;color:#0f172a;">判對</button>`
+              ? `<button data-award="${escapePartyHtml(p.id)}" class="dg-award-btn">判對</button>`
               : ''}
           </div>
-          <div style="flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;">
-            <canvas data-canvas-id="${escapeHtml(p.id)}" width="360" height="360" style="width:100%;height:100%;max-width:360px;max-height:360px;aspect-ratio:1/1;object-fit:contain;border-radius:12px;background:#fff;"></canvas>
+          <div class="dg-canvas-wrap">
+            <canvas data-canvas-id="${escapePartyHtml(p.id)}" width="360" height="360" class="dg-canvas"></canvas>
           </div>
         </div>`
       })
       .join('')
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:24px 36px;background:linear-gradient(135deg,rgba(15,23,42,0.40) 0%,rgba(12,32,74,0.32) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:76px;">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <span style="background:#38bdf8;color:#0f172a;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;">🎨 你畫我猜</span>
-            <span style="background:rgba(255,255,255,.14);padding:8px 16px;border-radius:999px;font-weight:800;font-size:17px;">第 ${engine.turnNumber}/${engine.opts.rounds} 回合・${engine.opts.teamMode ? '分組賽' : '個人賽'}</span>
-            <span style="background:rgba(251,191,36,.2);color:#fde68a;padding:8px 16px;border-radius:999px;font-weight:800;font-size:17px;">📣 描述者：${escapeHtml(describer?.name ?? '')}</span>
+      <header class="ps-header dg-header">
+        <div class="ps-header-group">
+          <span class="ps-badge dg-title-badge">🎨 你畫我猜</span>
+          <span class="ps-badge dg-round-badge">第 ${engine.turnNumber}/${engine.opts.rounds} 回合・${engine.opts.teamMode ? '分組賽' : '個人賽'}</span>
+          <span class="ps-badge dg-desc-badge">${renderAvatarHtml(describerInfo, { size: 22, view: 'head', ringColor: '#fbbf24' })} 描述者：${escapePartyHtml(describerInfo.name)}</span>
+        </div>
+        <div class="ps-header-group">
+          <div class="dg-timer${!isReveal && engine.remainingSec <= 10 ? ' dg-timer-urgent' : ''}">
+            ${isReveal ? '揭曉' : `${Math.ceil(engine.remainingSec)}s`}
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="font-size:28px;font-weight:900;padding:6px 16px;border-radius:14px;background:${!isReveal && engine.remainingSec <= 10 ? '#e11d48' : 'rgba(255,255,255,.14)'};min-width:74px;text-align:center;">
-              ${isReveal ? '揭曉' : `${Math.ceil(engine.remainingSec)}s`}
-            </div>
-            ${!isReveal && engine.correctIds.length === 0 ? '<button data-act="skip" style="cursor:pointer;border:none;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:900;background:#8b5cf6;color:#fff;">換一題</button>' : ''}
+          <div class="ps-actions" style="width:auto;">
+            ${!isReveal && engine.correctIds.length === 0 ? '<button data-act="skip" class="ps-btn dg-btn dg-btn-purple">換一題</button>' : ''}
             ${!isReveal
-              ? '<button data-act="reveal" style="cursor:pointer;border:none;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:900;background:#f59e0b;color:#0f172a;">提早揭曉</button>'
-              : `<button data-act="next" style="cursor:pointer;border:none;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:900;background:#10b981;color:#0f172a;">${engine.turnNumber >= engine.opts.rounds ? '看最終成績' : '下一回合 →'}</button>`}
-            ${!finished ? '<button data-act="finish" style="cursor:pointer;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;background:rgba(255,255,255,.1);color:#fff;">結束</button>' : ''}
+              ? '<button data-act="reveal" class="ps-btn dg-btn dg-btn-amber">提早揭曉</button>'
+              : `<button data-act="next" class="ps-btn dg-btn dg-btn-green">${engine.turnNumber >= engine.opts.rounds ? '看最終成績' : '下一回合 →'}</button>`}
+            ${!finished ? '<button data-act="finish" class="ps-btn dg-btn dg-btn-ghost">結束</button>' : ''}
           </div>
         </div>
+      </header>
 
-        ${isReveal ? `
-          <div style="display:flex;align-items:center;justify-content:center;gap:28px;padding:14px 24px;border-radius:20px;background:rgba(251,191,36,.16);border:2px solid rgba(251,191,36,.6);">
-            <div style="width:120px;height:120px;background:#fff;border-radius:16px;padding:8px;flex:none;">${wrapPromptSvg(engine.currentPrompt.svg)}</div>
-            <div>
-              <div style="font-size:16px;font-weight:800;color:#fde68a;">本回合正確答案</div>
-              <div style="font-size:48px;font-weight:900;line-height:1.1;">${escapeHtml(engine.currentPrompt.name)}</div>
-              <div style="font-size:16px;opacity:.85;">共 ${engine.correctIds.length} 人答對・${Math.ceil(engine.revealTimer)} 秒後自動切換</div>
-            </div>
-          </div>` : ''}
+      <main class="ps-main">
+        <div class="ps-center dg-center">
+          ${isReveal ? `
+            <div class="dg-reveal-banner">
+              <div class="dg-reveal-svg">${wrapPromptSvg(engine.currentPrompt.svg)}</div>
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#fde68a;">本回合正確答案</div>
+                <div style="font-size:clamp(26px,3.6vw,40px);font-weight:900;line-height:1.15;">${escapePartyHtml(engine.currentPrompt.name)}</div>
+                <div style="font-size:13px;opacity:.88;">共 ${engine.correctIds.length} 人答對・${Math.ceil(engine.revealTimer)} 秒後自動切換</div>
+              </div>
+            </div>` : ''}
 
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:1fr 340px;gap:18px;">
-          <div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:14px;min-height:0;">
-            ${tilesHtml}
-          </div>
-          <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
-            <div style="flex:1;min-height:0;background:rgba(255,255,255,.07);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;">
-              <div style="font-size:17px;font-weight:900;color:#bae6fd;">💬 即時猜題動態</div>
-              <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">${feedHtml}</div>
+          <div class="ps-split-stage dg-split">
+            <div class="dg-board-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));">
+              ${tilesHtml || '<div class="ps-card" style="text-align:center;opacity:.75;">等待其他玩家加入畫布…</div>'}
             </div>
-            <div style="background:rgba(255,255,255,.07);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;">
-              <div style="font-size:17px;font-weight:900;color:#fde68a;">🏆 即時排行榜</div>
-              ${rankHtml}
+            <div class="dg-side">
+              ${describerSpotlight}
+              <div class="ps-card">
+                <div class="dg-panel-title" style="color:#bae6fd;">💬 即時猜題動態</div>
+                <div class="dg-feed">${feedHtml}</div>
+              </div>
+              <div class="ps-card">
+                <div class="dg-panel-title" style="color:#fde68a;">🏆 即時排行榜</div>
+                <div class="dg-rank-list">${rankHtml}</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </main>
+
+      <footer class="ps-footer">
+        <div class="dg-footer-bar">
+          <span>已答對 ${engine.correctIds.length} / ${drawers.length} 人</span>
+          <span>・</span>
+          <span>${isReveal ? '答案已揭曉，準備進入下一回合' : '畫布即時同步中・輸入答案猜中即得分'}</span>
+        </div>
+      </footer>
     `
 
     boardCanvases = new Map()
@@ -206,13 +462,15 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
+      ensureGameStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.05, 0.10, 0.28],
         bgB: [0.07, 0.18, 0.34],
         accent: [0.22, 0.74, 0.97],
       })
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.className = 'ps-root dg-stage'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const awardBtn = (e.target as HTMLElement | null)?.closest('[data-award]') as HTMLElement | null

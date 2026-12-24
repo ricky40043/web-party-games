@@ -82,7 +82,7 @@ function onKeyDown(e: KeyboardEvent) {
 
 function cellTileStyle(val: number): Record<string, string> {
   const st = getTileStyle(val)
-  const fontSize = val >= 1024 ? '18px' : val >= 128 ? '22px' : '26px'
+  const fontSize = val >= 1024 ? 'clamp(7px, 8cqw, 16px)' : val >= 128 ? 'clamp(8px, 9.5cqw, 20px)' : 'clamp(9px, 11.5cqw, 24px)'
   return {
     background: st.bg,
     color: st.fg,
@@ -183,9 +183,9 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- 4×4 滑動盤面 -->
-      <div class="relative mx-auto flex min-h-0 w-full max-w-[340px] flex-1 items-center justify-center">
+      <div class="b2048-board-slot relative mx-auto flex min-h-0 w-full max-w-[340px] flex-1 items-center justify-center">
         <div
-          class="relative grid aspect-square w-full max-h-full grid-cols-4 grid-rows-4 gap-2 rounded-2xl p-2"
+          class="b2048-phone-grid relative grid grid-cols-4 grid-rows-4 gap-1.5 rounded-2xl p-1.5"
           style="background: rgba(15,23,42,0.62); border: 2px solid rgba(255,255,255,0.16); box-shadow: 0 12px 32px rgba(0,0,0,0.35); touch-action: none;"
           @touchstart.passive="onTouchStart"
           @touchend="onTouchEnd"
@@ -194,7 +194,7 @@ onBeforeUnmount(() => {
             <div
               v-for="(val, cIdx) in row"
               :key="`c-${rIdx}-${cIdx}-${val}-${isMergedCell(rIdx, cIdx) || isSpawnCell(rIdx, cIdx) ? view.lastMoveSeq : 0}`"
-              class="flex items-center justify-center rounded-xl font-black tabular-nums transition-transform duration-100"
+              class="flex aspect-square min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-xl font-black leading-none tabular-nums transition-transform duration-100"
               :class="[
                 isMergedCell(rIdx, cIdx) ? 'b2048-merge' : '',
                 isSpawnCell(rIdx, cIdx) ? 'b2048-spawn' : '',
@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
           <div
             v-if="view.stuck && view.phase === 'playing'"
             class="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center"
-            style="background: rgba(15,23,42,0.78); backdrop-filter: blur(4px);"
+            style="background: rgba(15,23,42,0.88);"
           >
             <div class="text-2xl font-black text-rose-300">😅 卡死了！</div>
             <div class="text-xs font-bold text-white/85">總分 {{ view.score }} 會保留，請重置繼續衝分</div>
@@ -219,13 +219,13 @@ onBeforeUnmount(() => {
 
       <!-- 十字方向鍵與重置 -->
       <div class="flex shrink-0 flex-col gap-2">
-        <div class="mx-auto grid w-full max-w-[270px] grid-cols-3 gap-1.5">
+        <div class="b2048-dpad mx-auto grid w-full max-w-[270px] grid-cols-3 gap-1.5">
           <div />
           <button
             type="button"
             data-testid="b2048-up"
             aria-label="向上滑動"
-            class="flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
+            class="b2048-dpad-btn flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
             :style="dpadStyle('up')"
             :disabled="!canAct"
             @pointerdown.prevent="sendMove('up')"
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
             type="button"
             data-testid="b2048-left"
             aria-label="向左滑動"
-            class="flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
+            class="b2048-dpad-btn flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
             :style="dpadStyle('left')"
             :disabled="!canAct"
             @pointerdown.prevent="sendMove('left')"
@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
             type="button"
             data-testid="b2048-down"
             aria-label="向下滑動"
-            class="flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
+            class="b2048-dpad-btn flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
             :style="dpadStyle('down')"
             :disabled="!canAct"
             @pointerdown.prevent="sendMove('down')"
@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
             type="button"
             data-testid="b2048-right"
             aria-label="向右滑動"
-            class="flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
+            class="b2048-dpad-btn flex h-11 items-center justify-center rounded-xl text-xl font-black transition active:scale-95"
             :style="dpadStyle('right')"
             :disabled="!canAct"
             @pointerdown.prevent="sendMove('right')"
@@ -293,6 +293,31 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.b2048-phone {
+  container-type: size;
+}
+.b2048-board-slot {
+  container-type: size;
+}
+.b2048-phone-grid {
+  width: min(100cqw, 100cqh, 340px);
+  height: min(100cqw, 100cqh, 340px);
+  aspect-ratio: 1 / 1;
+  container-type: size;
+}
+@container (max-height: 460px) {
+  .b2048-phone {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .b2048-dpad {
+    gap: 4px;
+  }
+  .b2048-dpad-btn {
+    height: 36px;
+    font-size: 16px;
+  }
+}
 .b2048-spawn {
   animation: b2048-pop 160ms ease-out both;
 }

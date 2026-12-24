@@ -2,10 +2,10 @@
   "version": 2,
   "gameId": "317-word-chain-arena",
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
-  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
-  "capturedAt": "2026-12-24T07:29:27.214Z",
+  "sourceRevision": "faac4c5f4e2aa99042541d51e69bb9379ed2401f",
+  "capturedAt": "2026-12-24T09:12:15.645Z",
   "width": 960,
   "height": 540,
-  "bytes": 81102,
-  "sha256": "8c9b919e564650fd9a33867a404e1b0b845040fe6aee0d1f49d179d6f42642b4"
+  "bytes": 86977,
+  "sha256": "df94cbce9db4b48bfdd6514aa3d3bb0278051639e349600de9f3bf064ad2ab70"
 }

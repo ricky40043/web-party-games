@@ -9,7 +9,8 @@ import type { ControllerState, GameResult, ResolvedGame, RosterPlayer } from '@/
 import { loadGame } from '@/games/registry'
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
 import GameCover from '@/components/GameCover.vue'
-import { SELECTABLE_CHARACTERS } from '@/players'
+import CharacterPortrait from '@/components/CharacterPortrait.vue'
+import { SELECTABLE_CHARACTERS, randomSelectableCharacter } from '@/players'
 
 const props = withDefaults(defineProps<{ initialGame?: string }>(), { initialGame: undefined })
 const router = useRouter()
@@ -39,6 +40,8 @@ const filtered = computed(() => {
 })
 
 const requestedPlayers = ref(1)
+const selectedCharacter = ref(SELECTABLE_CHARACTERS[0] ?? 'bunny')
+const characterChoices = computed(() => SELECTABLE_CHARACTERS.slice(0, 12))
 const selectedOptions = ref<Record<string, number>>({})
 watch(
   meta,
@@ -101,7 +104,7 @@ async function start(id?: string) {
     if (disposed || token !== gen) return
     game.value = def
     const count = Math.max(m.minPlayers, Math.min(m.maxPlayers, requestedPlayers.value))
-    roster.value = practiceRoster(m, count, '玩家1', SELECTABLE_CHARACTERS[0] ?? 'bunny')
+    roster.value = practiceRoster(m, count, '玩家1', selectedCharacter.value)
     activeId.value = roster.value[0].id
     states.value = {}
     await nextTick()
@@ -189,7 +192,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#120d2a] text-white" data-testid="solo-party-view">
+  <div
+    class="flex flex-col bg-[#120d2a] text-white"
+    :class="phase === 'select' ? 'min-h-screen' : 'h-dvh overflow-hidden'"
+    data-testid="solo-party-view"
+  >
     <!-- 選單畫面 -->
     <template v-if="phase === 'select'">
       <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#120d2a]/95 px-5 py-4 backdrop-blur">
@@ -286,6 +293,33 @@ onBeforeUnmount(() => {
                   @click="requestedPlayers = n"
                 >
                   {{ n === 1 ? '1 人／單機大螢幕' : n + ' 人輪流' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2 border-t border-white/10 pt-3">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-black text-white/70">主角角色</div>
+                <button
+                  type="button"
+                  data-testid="solo-char-random"
+                  class="rounded-lg bg-white/10 px-2 py-0.5 text-[11px] font-bold text-amber-200 hover:bg-white/20"
+                  @click="selectedCharacter = randomSelectableCharacter()"
+                >
+                  🎲 隨機
+                </button>
+              </div>
+              <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button
+                  v-for="cid in characterChoices"
+                  :key="cid"
+                  type="button"
+                  :data-testid="'solo-char-' + cid"
+                  class="h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 p-0.5 transition"
+                  :class="selectedCharacter === cid ? 'border-amber-300 bg-amber-400/20 shadow-md shadow-amber-400/30' : 'border-white/15 bg-white/5 hover:border-white/35'"
+                  @click="selectedCharacter = cid"
+                >
+                  <CharacterPortrait :character="cid" view="head" />
                 </button>
               </div>
             </div>
