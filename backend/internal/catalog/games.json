@@ -10411,8 +10411,8 @@
       "gameId": "303-two-types-online",
       "name": "2種人連線版",
       "controllerType": "multi-button",
-      "duration": 180,
-      "mechanic": "收錄 603 題台灣日常爭議題庫，公平輪流指派一位玩家當主角選擇 A/B（主角可換題最多 3 次），其餘玩家猜主角選項，即時揭曉統計與對比結果。",
+      "duration": 420,
+      "mechanic": "收錄 600 題台灣日常爭議題庫，公平輪流指派一位玩家當主角選擇 A/B（主角可換題最多 3 次），其餘玩家猜主角選項，即時揭曉統計與對比結果。",
       "scaling": "支援 2–8 人，公平輪替主角、全場同步作答與統計",
       "tier": "P3",
       "category": "解謎、策略與心理戰",
@@ -10424,7 +10424,42 @@
       ],
       "playStyle": "ffa",
       "difficulty": "easy",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "questionCount",
+          "label": "總題數",
+          "values": [
+            3,
+            5,
+            8,
+            10
+          ],
+          "default": 5
+        },
+        {
+          "key": "answerSeconds",
+          "label": "每題作答秒數",
+          "values": [
+            15,
+            25,
+            30,
+            45
+          ],
+          "default": 30
+        },
+        {
+          "key": "maxRerolls",
+          "label": "主角可換題次數",
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "default": 3
+        }
+      ]
     },
     {
       "number": 304,

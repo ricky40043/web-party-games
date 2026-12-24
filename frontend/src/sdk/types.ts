@@ -86,6 +86,14 @@ export interface ControllerConfig {
   snowSling?: boolean
   /** 3D Kart third-person chase camera controller. */
   kartChase?: boolean
+  /** 303 2種人連線版專屬控制器 */
+  twoTypesPad?: boolean
+  /** 304 誰是臥底專屬私密底牌控制器 */
+  spyPad?: boolean
+  /** 305 你畫我猜專屬畫布與描述者控制器 */
+  drawGuessPad?: boolean
+  /** 306 今日我最美專屬拍照上傳控制器 */
+  beautyCam?: boolean
   /** rhythm 的軌道數 */
   lanes?: number
   /** swing：要偵測的方向（預設 down） */
@@ -123,6 +131,14 @@ export interface ControllerState {
     palette: { id: string; hex: string; roster?: RosterPlayer }[]
     snap: unknown
   }
+  /** 303 2種人連線版手機視圖 */
+  twoTypesView?: unknown
+  /** 304 誰是臥底私密手機視圖 */
+  spyView?: unknown
+  /** 305 你畫我猜手機視圖 */
+  drawGuessView?: unknown
+  /** 306 今日我最美手機視圖 */
+  beautyView?: unknown
   [key: string]: unknown
 }
 

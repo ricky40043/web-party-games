@@ -20,6 +20,7 @@ import LaundryPhone from '@/games/296-laundry-rhythm/LaundryPhone.vue'
 import SnowPhone from '@/games/299-snowcraft/SnowPhone.vue'
 import VoyagePhone from '@/games/297-star-voyage/VoyagePhone.vue'
 import KartPhone from '@/games/302-bubble-kart/KartPhone.vue'
+import TwoTypesPhone from '@/games/303-two-types-online/TwoTypesPhone.vue'
 
 const props = defineProps<{ config: ControllerConfig; state: ControllerState; sender: InputSender | null; disabled?: boolean; localSong?: () => number | undefined }>()
 
@@ -66,6 +67,7 @@ onBeforeUnmount(() => {
 <template>
   <SnowPhone v-if="config.snowSling" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <KartPhone v-else-if="config.kartChase" :config="config" :state="state" :sender="sender" :disabled="disabled" />
+  <TwoTypesPhone v-else-if="config.twoTypesPad" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <VoyagePhone v-else-if="config.voyageRoll" :local-song="localSong" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <LaundryPhone v-else-if="config.laundryRing" :config="config" :state="state" :sender="sender" :disabled="disabled" />
   <RhythmCalibrationOverlay v-else-if="state.rhythmCalibrate" :key="state.rhythmCalibrate.round" :config="config" :calibration="state.rhythmCalibrate" :sender="sender" :disabled="disabled" />
