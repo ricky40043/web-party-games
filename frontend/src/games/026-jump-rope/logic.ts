@@ -1,14 +1,14 @@
-/**
- * 026 跳繩大賽：純規則，不碰畫面。時間一律是「遊戲時間（秒）」。
- * - 全員同一條大繩，繩子在 beats[k] 甩到腳下；間隔從 1.4 秒逐拍縮短到 0.6 秒
- * - 按「跳」= 起跳，滯空 AIR 秒，滯空中再按無效
- * - 某一拍安全 ⇔ 有一次起跳落在該拍 ±WINDOW 內；按下命中有效視窗當下即刻記分過關（不必苦等 GRACE 結束）
- * - 太早跳（落地後繩子才到）或沒跳 = 該玩家個別絆倒淘汰，不影響已過關者繼續往下跳
- * - 直到全員淘汰或時間到才結束，存活者可一路挑戰更高速度與最高連跳次數！
- */
-export const WINDOW = 0.24
+/** 掃腳時仍在空中即安全。晚按容差使用遊戲秒，封包寬限使用實際秒。 */
 export const AIR = 0.44
-export const GRACE = 0.16
+export const RECOVERY = 0.12
+const MIN_PRESS_GAP = 0.32
+export const WINDOW = 0.20
+export const GRACE = 0.40
+
+function clears(t: number, beat: number) {
+  return t + AIR > beat && t <= beat + WINDOW + 1e-9
+}
+
 export const FIRST_BEAT = 2.5
 export const START_INTERVAL = 1.4
 export const END_INTERVAL = 0.6
@@ -20,11 +20,11 @@ export function intervalAfter(k: number, rampBeats = RAMP_BEATS) {
 }
 
 /** 所有能在時限內結算完的拍子 */
-export function makeBeats(duration: number, rampBeats = RAMP_BEATS): number[] {
+export function makeBeats(duration: number, rampBeats = RAMP_BEATS, grace = GRACE): number[] {
   const out: number[] = []
   let t = FIRST_BEAT
   let k = 0
-  while (t + WINDOW + GRACE <= duration) {
+  while (t + WINDOW + grace <= duration) {
     out.push(t)
     t += intervalAfter(k, rampBeats)
     k++
@@ -33,8 +33,10 @@ export function makeBeats(duration: number, rampBeats = RAMP_BEATS): number[] {
 }
 
 export interface Jumper {
+  lastPress: number
   lastJump: number
-  jumps: number[]
+  attemptedBeat: number
+  miss: '太早' | '太晚' | '沒跳' | null
   /** 已經即時或結算判定過關的拍子索引，避免重複計分 */
   clearedBeats: Set<number>
   cleared: number
@@ -58,17 +60,30 @@ export class JumpRopeLogic {
     ids: string[],
     readonly duration: number,
     rampBeats = RAMP_BEATS,
+    readonly grace = GRACE,
   ) {
-    this.beats = makeBeats(duration, rampBeats)
+    this.beats = makeBeats(duration, rampBeats, grace)
     ids.forEach((id) =>
       this.jumpers.set(id, {
+        lastPress: -Infinity,
         lastJump: -Infinity,
-        jumps: [],
+        attemptedBeat: -1,
+        miss: null,
         clearedBeats: new Set<number>(),
         cleared: 0,
         outAt: null,
       }),
     )
+  }
+
+  // 最快時兩個視窗可重疊 40ms。先等這拍自己的按鍵，沒有才補認上一跳。
+  private creditOverlap(j: Jumper, t: number) {
+    const beat = this.beats[j.cleared]
+    if (j.attemptedBeat !== j.cleared - 1) return
+    if (beat !== undefined && t > beat + WINDOW + 1e-9 && j.lastJump <= beat && j.lastJump + AIR > beat) {
+      j.clearedBeats.add(j.cleared)
+      j.cleared++
+    }
   }
 
   /** t：按下的瞬間（遊戲時間）。回傳是否起跳與是否當下即時過關 */
@@ -77,24 +92,25 @@ export class JumpRopeLogic {
     if (!j || j.outAt !== null || this.isOver(now)) {
       return { jumped: false, clearedBeat: null, cleared: j?.cleared ?? 0 }
     }
-    if (t < j.lastJump + AIR) {
+    // 持續連按不能在每次落地時自動起跳，須停一下再按。
+    const gap = t - j.lastPress
+    if (Number.isFinite(t) && gap > 0) j.lastPress = t
+    if (!Number.isFinite(t) || gap < MIN_PRESS_GAP || t < j.lastJump + AIR + RECOVERY - 1e-9) {
       return { jumped: false, clearedBeat: null, cleared: j.cleared }
     }
+    // 只能過下一個未得分的拍子，避免等候封包時跳過漏拍，偷算下一分。
+    this.creditOverlap(j, t)
+    const k = j.cleared
+    // 一圈只起跳一次。首圈轉動前可試跳，不消耗正式機會。
+    if (j.attemptedBeat === k) return { jumped: false, clearedBeat: null, cleared: j.cleared }
+    if (t >= FIRST_BEAT - START_INTERVAL) j.attemptedBeat = k
     j.lastJump = t
-    j.jumps.push(t)
-    if (j.jumps.length > 8) j.jumps.shift()
-
-    // 即時過關判定：落在任一尚未結算拍點的 ±WINDOW 內，立刻加分過關，不等 GRACE！
+    const beat = this.beats[k]
     let clearedBeat: number | null = null
-    for (let k = this.resolved; k < this.beats.length; k++) {
-      const b = this.beats[k]
-      if (b - t > WINDOW + 1e-9) break
-      if (Math.abs(t - b) <= WINDOW + 1e-9 && !j.clearedBeats.has(k)) {
-        j.clearedBeats.add(k)
-        j.cleared++
-        clearedBeat = k
-        break
-      }
+    if (beat !== undefined && clears(t, beat) && now <= beat + WINDOW + this.grace) {
+      j.clearedBeats.add(k)
+      j.cleared++
+      clearedBeat = k
     }
     return { jumped: true, clearedBeat, cleared: j.cleared }
   }
@@ -112,20 +128,19 @@ export class JumpRopeLogic {
   /** 推進結算；只把該拍未跳過的玩家個別淘汰，已過關的人繼續往下跳 */
   update(now: number): string[] {
     const outs: string[] = []
-    while (this.resolved < this.beats.length && now >= this.beats[this.resolved] + WINDOW + GRACE) {
+    while (this.resolved < this.beats.length && now >= this.beats[this.resolved] + WINDOW + this.grace) {
       if (this.isOver(now) && now < this.duration) break
       const k = this.resolved
       const b = this.beats[k]
       this.jumpers.forEach((j, id) => {
         if (j.outAt !== null) return
         if (j.clearedBeats.has(k)) return
-        if (j.jumps.some((s) => Math.abs(s - b) <= WINDOW + 1e-9)) {
-          j.clearedBeats.add(k)
-          j.cleared++
-        } else {
-          j.outAt = b
-          outs.push(id)
-        }
+        this.creditOverlap(j, now)
+        if (j.clearedBeats.has(k)) return
+        const previous = k === 0 ? -Infinity : this.beats[k - 1] + WINDOW
+        j.miss = j.lastJump <= previous ? '沒跳' : j.lastJump < b ? '太早' : '太晚'
+        j.outAt = b
+        outs.push(id)
       })
       this.resolved++
     }
@@ -144,8 +159,8 @@ export class JumpRopeLogic {
 
   /** 提示直接使用判定拍點，不受繩速或相位影響。 */
   jumpCue(now: number): 'jump' | 'ready' | 'wait' {
-    if (this.beats.some((b) => Math.abs(now - b) <= WINDOW + 1e-9)) return 'jump'
-    if (this.beats.some((b) => b - now > WINDOW && b - now <= WINDOW + 0.25)) return 'ready'
+    if (this.beats.some((b) => clears(now, b))) return 'jump'
+    if (this.beats.some((b) => b - now <= AIR + 0.25 && b > now)) return 'ready'
     return 'wait'
   }
 
@@ -157,7 +172,9 @@ export class JumpRopeLogic {
     const next = k < this.beats.length ? this.beats[k] : prev + END_INTERVAL
     // 首拍前由頭頂等待，不在 0～1.1 秒製造不存在的掃腳拍。
     const minPhase = k === 0 ? 0.5 : 0
-    return { phase: Math.max(minPhase, Math.min(1, (now - prev) / (next - prev))), index: k, interval: next - prev }
+    // 最後一拍後停在頭頂，不再掃過沒有計分的下一圈。
+    const maxPhase = k === this.beats.length ? 0.5 : 1
+    return { phase: Math.max(minPhase, Math.min(maxPhase, (now - prev) / (next - prev))), index: k, interval: next - prev }
   }
 
   scores(): Record<string, number> {
