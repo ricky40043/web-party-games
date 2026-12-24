@@ -4,9 +4,9 @@
   "creator": "UltramanMebius",
   "source": "Drive VRM 6932322303204853225.vrm",
   "sourceSHA": "fc399226d18452b418751e91d768228c5d0073179fbd28a46e7cd2f6c5523686",
-  "sha256": "0385eaf6c0c78267dbae52761ba081ec2169c9b93d1a70052856b137b5762f59",
-  "bytes": 3231188,
-  "triangles": 12014,
+  "sha256": "258d044eebb8d8d110dec8d420c6f3e448267650516e5428f36eb64d8bc17452",
+  "bytes": 3387264,
+  "triangles": 15962,
   "clips": [
     "idle",
     "run",

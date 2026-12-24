@@ -3,8 +3,8 @@
   "name": "Drive VRM 171471",
   "kind": "drive-vrm",
   "sourceSHA": "3eceaec17d2ff4466226a5f122db274e8d536f9a321bbe123272d68f3cd298fa",
-  "sha256": "5e164243aba4183d594a963a3e96090085e83810600b41549787fae4f36cb476",
-  "bytes": 541216,
+  "sha256": "5db1ec9e4128bf2cbae4a341025fe57ad20ae60021771cad6303d22a576b3544",
+  "bytes": 538000,
   "triangles": 7041,
   "clips": [
     "idle",

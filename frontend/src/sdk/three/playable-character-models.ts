@@ -219,7 +219,8 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   "vrm-seed-san": {
     "file": "vrm-seed-san.glb",
     "front": "+Z",
-    "portrait": "vrm-seed-san.webp"
+    "portrait": "vrm-seed-san.webp",
+    "scale": 1.55
   },
   "vrm-twist-sample": {
     "file": "vrm-twist-sample.glb",
@@ -559,7 +560,8 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   "drive-vrm-179792471686646844": {
     "file": "drive-vrm-179792471686646844.glb",
     "front": "-Z",
-    "portrait": "drive-vrm-179792471686646844.webp"
+    "portrait": "drive-vrm-179792471686646844.webp",
+    "lift": 0.33
   },
   "drive-vrm-2145546052324132898": {
     "file": "drive-vrm-2145546052324132898.glb",
@@ -624,7 +626,8 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   "drive-vrm-6932322303204853225": {
     "file": "drive-vrm-6932322303204853225.glb",
     "front": "-Z",
-    "portrait": "drive-vrm-6932322303204853225.webp"
+    "portrait": "drive-vrm-6932322303204853225.webp",
+    "scale": 1.4
   },
   "drive-vrm-7402565212630494522": {
     "file": "drive-vrm-7402565212630494522.glb",
@@ -634,7 +637,8 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   "drive-vrm-7518183779043534036": {
     "file": "drive-vrm-7518183779043534036.glb",
     "front": "-Z",
-    "portrait": "drive-vrm-7518183779043534036.webp"
+    "portrait": "drive-vrm-7518183779043534036.webp",
+    "scale": 1.9
   },
   "drive-vrm-7587893613865004042": {
     "file": "drive-vrm-7587893613865004042.glb",
@@ -684,7 +688,9 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   "drive-vrm-1881038370999093848": {
     "file": "drive-vrm-1881038370999093848.glb",
     "front": "-Z",
-    "portrait": "drive-vrm-1881038370999093848.webp"
+    "portrait": "drive-vrm-1881038370999093848.webp",
+    "scale": 1.2,
+    "back": 1.02
   },
   "drive-vrm-1922670871650969122": {
     "file": "drive-vrm-1922670871650969122.glb",
@@ -763,7 +769,7 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   },
   "drive-vrm-5151073746469944000": {
     "file": "drive-vrm-5151073746469944000.glb",
-    "front": "-Z",
+    "front": "+Z",
     "portrait": "drive-vrm-5151073746469944000.webp"
   },
   "drive-vrm-2351442366949295466": {
@@ -851,7 +857,9 @@ export const PLAYABLE_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacte
   "drive-vrm-1881038370999093848": {
     "file": "drive-vrm-1881038370999093848.glb",
     "front": "-Z",
-    "portrait": "drive-vrm-1881038370999093848.webp"
+    "portrait": "drive-vrm-1881038370999093848.webp",
+    "scale": 1.2,
+    "back": 1.02
   },
   "drive-vrm-2351442366949295466": {
     "file": "drive-vrm-2351442366949295466.glb",

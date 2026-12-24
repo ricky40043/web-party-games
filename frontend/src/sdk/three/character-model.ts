@@ -9,7 +9,7 @@ export type ModelQuality = 'fallback' | 'loading' | 'glb'
 export const REQUIRED_CLIPS: readonly CharacterAnim[] = ["idle","run","jump","attack","swing","hit","fall","wave","victory","lose"]
 export function hasApprovedModel(id:string){return Object.prototype.hasOwnProperty.call(APPROVED_CHARACTER_MODELS,id)}
 export function hasPlayableModel(id:string){return Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS,id)}
-const MAX_BYTES=5*1024*1024
+export const MAX_BYTES=5*1024*1024
 const MAX_CACHE=24*1024*1024
 const buffers=new Map<string,ArrayBuffer>()
 const pending=new Map<string,Promise<ArrayBuffer>>()
@@ -57,7 +57,7 @@ export function disposeCharacterModel(root:THREE.Object3D){
   for(const g of geometries)g.dispose()
   root.removeFromParent()
 }
-export function normalizeCharacterModel(model:THREE.Object3D,front:'+Z'|'+X'|'-Z'|'-X'){
+export function normalizeCharacterModel(model:THREE.Object3D,front:'+Z'|'+X'|'-Z'|'-X',fix:{scale?:number;lift?:number;back?:number}={}){
   const pivot=new THREE.Group()
   const rotated=new THREE.Group()
   rotated.rotation.y=front==='+X'?-Math.PI/2:front==='-X'?Math.PI/2:front==='-Z'?Math.PI:0
@@ -65,9 +65,9 @@ export function normalizeCharacterModel(model:THREE.Object3D,front:'+Z'|'+X'|'-Z
   const bounds=new THREE.Box3().setFromObject(rotated)
   const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3())
   if(bounds.isEmpty()||!Number.isFinite(size.y)||size.y<.01)throw new Error('empty character')
-  const scale=Math.min(2.35/size.y,2.2/Math.max(size.x,size.z,.01))
+  const scale=Math.min(2.35/size.y,2.2/Math.max(size.x,size.z,.01))*(fix.scale??1)
   pivot.scale.setScalar(scale)
-  rotated.position.set(-center.x,-bounds.min.y,-center.z)
+  rotated.position.set(-center.x,-bounds.min.y+(fix.lift??0)/scale,-center.z-(fix.back??0)/scale)
   pivot.updateMatrixWorld(true)
   return pivot
 }
@@ -113,7 +113,7 @@ export async function loadCharacterModel(id:string):Promise<AnimatedCharacterMod
     let skinned=false
     gltf.scene.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skinned=true;if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}})
     if(!skinned)throw new Error('model has no skeleton')
-    const root=normalizeCharacterModel(gltf.scene,entry.front)
+    const root=normalizeCharacterModel(gltf.scene,entry.front,entry)
     return new AnimatedCharacterModel(root,gltf.scene,gltf.animations)
   }catch(error){disposeCharacterModel(gltf.scene);throw error}
 }
