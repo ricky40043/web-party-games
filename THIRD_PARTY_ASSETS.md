@@ -89,6 +89,13 @@ Web Party Games 原創 Blender 配件，搭配原有 Shadow Dragon 骨架與動�
 
 - [boss.wyrm.regalia.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/boss) · 角冠、頸甲與尾刃 · Web Party Games · CC0-1.0 · `/game-assets/boss/wyrm-regalia.glb` · SHA256 `fbd324c0381cfda2c7d680654081520a4509fc9477ff151e24d7e43f4371b3b4`
 
+### 101 / 104 / 105 / 159 · 原創魔王裝備與鬼面力士（Detailed）
+
+下列獨立 GLB 為 Web Party Games 在 Blender 原創的模型。龍與骷髏沿用上列原作的骨架與動作，另行掛載配件、調整材質與動作。原始模型與授權不變。
+
+- [boss.lich.regalia.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/boss) · 高冠、肩甲、披風與法晶 · Web Party Games · CC0-1.0 · `/game-assets/boss/lich-regalia.glb` · SHA256 `aabf7e111a868ba10c2937aa4a8f1b8a6abee021c73f20e61436f3f082789aeb`
+- [boss.oni.regalia.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/boss) · 鬼面力士 · Web Party Games · CC0-1.0 · `/game-assets/boss/oni-regalia.glb` · SHA256 `d5fe5875cb3c675bb8a54aa42706ecb325dc0a6266de793c30ac37168a69b4f1`
+
 ### 102 · 黃金蜂巢女王宮殿（Classic，待人工美術驗收）
 
 Web Party Games 原創 Blender 模型，使用程式製作曲面與金屬、蜂蠟、透明翼膜等 PBR 材質。精細版赤龍沿用既有模型。

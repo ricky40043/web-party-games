@@ -60,6 +60,42 @@
     }
   },
   {
+    "id": "boss.lich.regalia.01",
+    "category": "boss",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/boss",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/boss/lich-regalia.glb",
+        "bytes": 268020,
+        "sha256": "aabf7e111a868ba10c2937aa4a8f1b8a6abee021c73f20e61436f3f082789aeb"
+      }
+    }
+  },
+  {
+    "id": "boss.oni.regalia.01",
+    "category": "boss",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/boss",
+    "variants": {
+      "classic": {
+        "type": "procedural"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/boss/oni-regalia.glb",
+        "bytes": 548388,
+        "sha256": "d5fe5875cb3c675bb8a54aa42706ecb325dc0a6266de793c30ac37168a69b4f1"
+      }
+    }
+  },
+  {
     "id": "boss.skeleton.mage.01",
     "category": "boss",
     "author": "Kay Lousberg",
