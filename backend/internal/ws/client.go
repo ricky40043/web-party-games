@@ -270,6 +270,8 @@ func (c *Client) dispatch(msg *inMessage) {
 		c.handleLobbyInput(msg.Data)
 	case "GAME_INPUT":
 		c.handleGameInput(msg.Data)
+	case "RTC_SIGNAL":
+		c.handleRTCSignal(msg.Data)
 	case "HOST_TO_PLAYERS":
 		c.handleHostToPlayers(msg.Data)
 	default:
