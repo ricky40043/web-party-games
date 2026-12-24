@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "gameId": "317-word-chain-arena",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:29:27.214Z",
+  "quality": "medium",
+  "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 6,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.28288623046875,
+      "rawFrames": 738,
+      "uniqueFrames": 738,
+      "effectiveFps": 60.00218402836041,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 16.668212890625,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.28288623046875,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 436174,
+    "sha256": "6cae137cab2455fddbecacdd5f0f7812d4a9bf2a70e53aae37a493d31ebc6d5a"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 604327,
+    "sha256": "647a3d886a5db507010f932d6392a29f07d30d2500b7c6b6cd0187959fc3a052"
+  },
+  "notes": [],
+  "failureReason": null
+}

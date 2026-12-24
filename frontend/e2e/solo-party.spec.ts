@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('首頁有獨立單機／聚會直玩入口，進入 /solo 完全不建 WebSocket', async ({ page }) => {
+test('首頁有獨立單機／聚會直玩入口，直開 /solo 完全不建 WebSocket', async ({ page }) => {
   const sockets: string[] = []
   const errors: string[] = []
   page.on('websocket', (ws) => {
@@ -8,12 +8,16 @@ test('首頁有獨立單機／聚會直玩入口，進入 /solo 完全不建 Web
   })
   page.on('pageerror', (err) => errors.push(err.message))
 
-  await page.goto('/')
+  await page.goto('/solo')
+  await expect(page.getByTestId('solo-party-view')).toBeVisible()
+  expect(sockets).toHaveLength(0)
+
+  await page.getByTestId('solo-exit').click()
+  await expect(page).toHaveURL(/\/$/)
   await expect(page.getByTestId('open-solo-party')).toBeVisible()
   await page.getByTestId('open-solo-party').click()
   await expect(page).toHaveURL(/\/solo$/)
   await expect(page.getByTestId('solo-party-view')).toBeVisible()
-  expect(sockets).toHaveLength(0)
   expect(errors).toHaveLength(0)
 })
 

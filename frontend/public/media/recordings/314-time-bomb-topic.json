@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "gameId": "314-time-bomb-topic",
+  "complete": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6",
+  "capturedAt": "2026-12-24T07:26:11.547Z",
+  "quality": "medium",
+  "playerCount": 4,
+  "cast": [
+    "drive-red",
+    "vroid-victoria",
+    "drive-teal",
+    "vroid-vivi"
+  ],
+  "captureMethod": "cdp-screencast",
+  "requiredStages": [
+    1
+  ],
+  "capturedStages": [
+    1
+  ],
+  "inputCount": 6,
+  "activePlayers": 4,
+  "clips": [
+    {
+      "captureSeconds": 12.2995537109375,
+      "rawFrames": 737,
+      "uniqueFrames": 737,
+      "effectiveFps": 59.83956957279716,
+      "duplicateRatio": 0,
+      "longestFreezeMs": 0,
+      "longestSourceGapMs": 33.33203125,
+      "outputFrames": 368,
+      "dynamicSeconds": 12.2995537109375,
+      "quietSeconds": 0,
+      "dynamicFreezeMs": 0,
+      "take": 1,
+      "stage": 1
+    }
+  ],
+  "mp4": {
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266667,
+    "bytes": 525854,
+    "sha256": "75a1312e91678fd9fc1f75f4dcee264db1c318a9402b2b71fdab5bceaa335882"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 960,
+    "height": 540,
+    "outputFps": 30,
+    "seconds": 12.266,
+    "bytes": 675298,
+    "sha256": "51b94c64c53013ddd03dbe31164cf0860c9abc53be99694886d02942ead0143e"
+  },
+  "notes": [],
+  "failureReason": null
+}

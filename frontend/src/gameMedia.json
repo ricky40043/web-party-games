@@ -5135,122 +5135,257 @@
  },
  "303-two-types-online": {
   "thumbnail": "🎭",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "304-who-is-spy": {
   "thumbnail": "🕵️",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "305-draw-and-guess": {
   "thumbnail": "🎨",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "306-todays-beauty": {
   "thumbnail": "📸",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "307-1a2b-arena": {
   "thumbnail": "🔐",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "308-party-bingo": {
   "thumbnail": "🎱",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "309-memory-flash": {
   "thumbnail": "🧠",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "310-trivia-king": {
   "thumbnail": "🧠",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "311-ultimate-code": {
   "thumbnail": "💣",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "312-battle-2048": {
   "thumbnail": "🔢",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "313-qa-duel": {
   "thumbnail": "⚡",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "314-time-bomb-topic": {
   "thumbnail": "💣",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "315-rhythm-word-chain": {
   "thumbnail": "🥁",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.3,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "316-bopomofo-blitz": {
   "thumbnail": "ㄅ",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.333333,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  },
  "317-word-chain-arena": {
   "thumbnail": "🔗",
-  "is3D": false,
-  "cover": false,
-  "preview": false,
-  "formats": [],
-  "preview3D": false
+  "is3D": true,
+  "cover": true,
+  "preview": true,
+  "formats": [
+   "mp4",
+   "webm"
+  ],
+  "preview3D": true,
+  "quality": {
+   "version": 2,
+   "seconds": 12.266667,
+   "outputFps": 30,
+   "sourceRevision": "318fce8c15730bb88ad2a60e5b87d8431a4851c6"
+  }
  }
 }
