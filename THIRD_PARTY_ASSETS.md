@@ -82,3 +82,16 @@ See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source
 ### 105 · Skeleton Mage
 
 KayKit Skeletons 1.0, Skeleton_Mage.glb. Retained the mesh, rig, embedded texture and Idle_Combat, Hit_A, Spellcast_Shoot clips. Removed unused animation data. SHA256 of `game-assets/boss/mage.glb` is `6158e67c2dc2c0dfca477235239c01942b6055cc7cc71520e4dfa34dccda917d`.
+
+### 102 · 赤龍裝備（Detailed）
+
+Web Party Games 原創 Blender 配件，搭配原有 Shadow Dragon 骨架與動畫。
+
+- [boss.wyrm.regalia.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/boss) · 角冠、頸甲與尾刃 · Web Party Games · CC0-1.0 · `/game-assets/boss/wyrm-regalia.glb` · SHA256 `fbd324c0381cfda2c7d680654081520a4509fc9477ff151e24d7e43f4371b3b4`
+
+### 102 · 黃金蜂巢女王宮殿（Classic，待人工美術驗收）
+
+Web Party Games 原創 Blender 模型，使用程式製作曲面與金屬、蜂蠟、透明翼膜等 PBR 材質。精細版赤龍沿用既有模型。
+
+- [boss.sun.queen.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/honey-palace) · 嗡嗡女王，分件動畫 · Web Party Games · CC0-1.0 · `/game-assets/honey-palace/sun-queen.glb` · SHA256 `06bbdc88b8714cb008b6e5bff3fb4480903352bbb1c4c6c2050743e7a7248cf7`
+- [scenery.honey.palace.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/honey-palace) · 宮殿、蜜泉、花園、蜂蠟地板與金色紋章 · Web Party Games · CC0-1.0 · `/game-assets/honey-palace/honey-palace.glb` · SHA256 `7931a8b4b039b2c9abf994a758899e488733cbca44eb45aa54772669114c911b`
