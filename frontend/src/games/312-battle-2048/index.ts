@@ -1,9 +1,269 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
 import { Battle2048Engine, GRID_SIZE, MILESTONE_BONUS, getTileStyle, isValidDirection } from './logic'
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const STYLE_ID = 'b2048-stage-styles'
+
+function ensureStyles() {
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = `
+    .b2048-stage-root {
+      background: rgba(15, 23, 42, 0.42);
+    }
+    .b2048-stage-root .ps-header {
+      padding-right: 76px;
+    }
+    .b2048-milestone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(251,191,36,0.92), rgba(245,158,11,0.92));
+      color: #1e1b4b;
+      font-weight: 900;
+      font-size: 14px;
+      max-width: 100%;
+      box-shadow: 0 6px 18px rgba(245,158,11,0.38);
+      text-align: center;
+    }
+    .b2048-solo-wrap {
+      align-items: center;
+    }
+    .b2048-solo-hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    .b2048-multi-grid {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+      justify-items: stretch;
+      align-items: stretch;
+    }
+    .b2048-multi-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .b2048-multi-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .b2048-multi-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .b2048-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(10px);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .b2048-card.b2048-compact {
+      gap: 5px;
+      padding: 7px 9px;
+      border-radius: 14px;
+    }
+    .b2048-card.b2048-leader {
+      border: 2px solid rgba(251, 191, 36, 0.94);
+      box-shadow: 0 10px 28px rgba(251, 191, 36, 0.24), inset 0 0 20px rgba(251, 191, 36, 0.1);
+    }
+    .b2048-card.b2048-stuck {
+      border: 2px solid rgba(244, 63, 94, 0.72);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+    .b2048-card.b2048-normal {
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
+    }
+    .b2048-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .b2048-player-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .b2048-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .b2048-player-name {
+      font-weight: 900;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #f8fafc;
+      min-width: 0;
+    }
+    .b2048-compact .b2048-player-name {
+      font-size: 13px;
+    }
+    .b2048-board-wrap {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+    .b2048-board {
+      width: min(100%, var(--b2048-board-max, 240px));
+      aspect-ratio: 1 / 1;
+      height: auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-sizing: border-box;
+    }
+    .b2048-compact .b2048-board {
+      gap: 3px;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .b2048-cell {
+      aspect-ratio: 1 / 1;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      overflow: hidden;
+    }
+    .b2048-compact .b2048-cell {
+      border-radius: 6px;
+    }
+    .b2048-solo-card .b2048-board {
+      --b2048-board-max: min(330px, 58cqh);
+      gap: 7px;
+      padding: 8px;
+    }
+    .b2048-multi-cols-2 .b2048-board { --b2048-board-max: min(290px, 52cqh); }
+    .b2048-multi-cols-3 .b2048-board { --b2048-board-max: min(220px, 44cqh); }
+    .b2048-multi-cols-4 .b2048-board { --b2048-board-max: min(176px, 38cqh); }
+    .b2048-card.b2048-compact .b2048-board { --b2048-board-max: min(132px, 28cqh); }
+
+    .b2048-card-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .b2048-score-val {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .b2048-compact .b2048-score-val {
+      font-size: 17px;
+    }
+    .b2048-timer-pill {
+      min-width: 72px;
+      text-align: center;
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-size: 22px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .b2048-footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(226, 232, 240, 0.85);
+    }
+
+    @container party-stage (max-height: 580px) {
+      .b2048-solo-card .b2048-board { --b2048-board-max: min(290px, 56cqh); }
+      .b2048-card.b2048-compact .b2048-board { --b2048-board-max: min(126px, 26cqh); }
+      .b2048-timer-pill { font-size: 19px; padding: 3px 10px; min-width: 64px; }
+    }
+
+    @container party-stage (max-width: 560px) {
+      .b2048-stage-root .ps-header {
+        padding-right: 10px;
+      }
+      .b2048-solo-hero {
+        order: -1;
+      }
+      .b2048-solo-card {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .b2048-solo-card .b2048-board {
+        --b2048-board-max: min(260px, 48cqh);
+        gap: 5px;
+        padding: 6px;
+      }
+      .b2048-multi-cols-3,
+      .b2048-multi-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .b2048-multi-cols-2 .b2048-board,
+      .b2048-multi-cols-3 .b2048-board,
+      .b2048-multi-cols-4 .b2048-board,
+      .b2048-card.b2048-compact .b2048-board {
+        --b2048-board-max: 140px;
+      }
+      .b2048-footer-row {
+        justify-content: center;
+        text-align: center;
+        font-size: 11px;
+      }
+    }
+    @container party-stage (max-width: 560px) and (max-height: 500px) {
+      .b2048-solo-card .b2048-board {
+        --b2048-board-max: min(188px, 44cqh);
+        gap: 4px;
+        padding: 5px;
+      }
+      .b2048-score-val {
+        font-size: 19px;
+      }
+    }
+  `
+  document.head.appendChild(style)
 }
 
 function gridColumnsForCount(count: number): number {
@@ -43,7 +303,13 @@ function create(ctx: GameContext): MiniGame {
     }
   }
 
-  function renderBoardCells(grid: number[][], lastSpawn: [number, number] | null, lastMerged: Array<[number, number]>, compact: boolean): string {
+  function renderBoardCells(
+    grid: number[][],
+    lastSpawn: [number, number] | null,
+    lastMerged: Array<[number, number]>,
+    compact: boolean,
+    isSolo: boolean,
+  ): string {
     const mergedSet = new Set(lastMerged.map(([r, c]) => `${r},${c}`))
     let html = ''
     for (let r = 0; r < GRID_SIZE; r++) {
@@ -53,8 +319,10 @@ function create(ctx: GameContext): MiniGame {
         const isMerged = mergedSet.has(`${r},${c}`)
         const isSpawn = lastSpawn !== null && lastSpawn[0] === r && lastSpawn[1] === c
         const fontSize = compact
-          ? (val >= 1024 ? '14px' : val >= 128 ? '16px' : '19px')
-          : (val >= 1024 ? '18px' : val >= 128 ? '22px' : '28px')
+          ? (val >= 1024 ? '10px' : val >= 128 ? '12px' : '14px')
+          : isSolo
+            ? (val >= 1024 ? 'clamp(12px, 3.2cqw, 20px)' : val >= 128 ? 'clamp(14px, 3.8cqw, 24px)' : 'clamp(16px, 4.4cqw, 28px)')
+            : (val >= 1024 ? '12px' : val >= 128 ? '15px' : '19px')
         const ring = isMerged
           ? 'box-shadow:0 0 0 2px #fef08a,' + (st.glow ?? '0 0 12px rgba(254,240,138,0.65)') + ';'
           : isSpawn
@@ -63,15 +331,70 @@ function create(ctx: GameContext): MiniGame {
               ? `box-shadow:${st.glow};`
               : ''
         const border = st.border ? `border:1.5px solid ${st.border};` : 'border:1px solid rgba(255,255,255,0.06);'
-        html += `<div style="display:flex;align-items:center;justify-content:center;border-radius:${compact ? '8px' : '10px'};font-weight:900;font-variant-numeric:tabular-nums;background:${st.bg};color:${st.fg};font-size:${fontSize};line-height:1;${border}${ring}">${val > 0 ? val : ''}</div>`
+        html += `<div class="b2048-cell" style="background:${st.bg};color:${st.fg};font-size:${fontSize};${border}${ring}">${val > 0 ? val : ''}</div>`
       }
     }
     return html
   }
 
+  function renderPlayerCard(p: typeof ctx.players[number], rank: number, compact: boolean, isSolo: boolean): string {
+    const st = engine.boards.get(p.id)!
+    const isFirst = rank === 1
+    const maxTileStyle = getTileStyle(st.maxTile)
+    const stateCls = isFirst ? 'b2048-leader' : st.stuck ? 'b2048-stuck' : 'b2048-normal'
+    const cardCls = ['b2048-card', stateCls, compact ? 'b2048-compact' : '', isSolo ? 'b2048-solo-card' : ''].filter(Boolean).join(' ')
+    const badgeHtml = st.isFirstToTarget
+      ? `<span class="ps-badge" style="background:#fbbf24;color:#1e1b4b;font-size:10px;padding:1px 6px;">👑首達+${MILESTONE_BONUS}</span>`
+      : st.reachedTarget
+        ? '<span class="ps-badge" style="background:rgba(16,185,129,0.85);color:#fff;font-size:10px;padding:1px 6px;">🎯達標</span>'
+        : st.stuck
+          ? '<span class="ps-badge" style="background:rgba(244,63,94,0.88);color:#fff;font-size:10px;padding:1px 6px;">😅卡死</span>'
+          : !st.online
+            ? '<span class="ps-badge" style="background:rgba(100,116,139,0.75);color:#fff;font-size:10px;padding:1px 6px;">離線</span>'
+            : ''
+
+    return `
+      <section class="${cardCls}">
+        <div class="b2048-card-head">
+          <div class="b2048-player-info">
+            <span class="b2048-rank-pill" style="background:${isFirst ? '#fbbf24' : 'rgba(255,255,255,0.14)'};color:${isFirst ? '#1e1b4b' : '#f1f5f9'};">${isFirst ? '👑' : `#${rank}`}</span>
+            ${renderAvatarHtml(p, {
+              size: 30,
+              view: 'head',
+              glow: isFirst,
+              ringColor: isFirst ? '#fbbf24' : p.hex,
+            })}
+            <span class="b2048-player-name">${escapePartyHtml(p.name)}</span>
+          </div>
+          <div style="flex-shrink:0;display:flex;align-items:center;gap:4px;">${badgeHtml}</div>
+        </div>
+
+        <div class="b2048-board-wrap">
+          <div class="b2048-board">
+            ${renderBoardCells(st.grid, st.lastSpawn, st.lastMerged, compact, isSolo)}
+          </div>
+        </div>
+
+        <div class="b2048-card-foot">
+          <div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:.06em;color:rgba(226,232,240,0.68);">總分</div>
+            <div class="b2048-score-val" style="color:${isFirst ? '#fde047' : '#fbbf24'};">${st.score}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+            <span class="ps-badge" style="padding:1px 8px;font-size:${compact ? '10px' : '11px'};background:${maxTileStyle.bg};color:${maxTileStyle.fg};">最高 ${st.maxTile}</span>
+            <span style="font-size:10px;font-weight:700;color:rgba(203,213,225,0.75);white-space:nowrap;">步數 ${st.moves}${st.resets > 0 ? ` · 重置 ${st.resets}` : ''}</span>
+          </div>
+        </div>
+      </section>`
+  }
+
   function render() {
     if (!root) return
+    ensurePartyStageStyles()
+    ensureStyles()
+
     const count = ctx.players.length
+    const isSolo = count <= 1
     const cols = gridColumnsForCount(count)
     const compact = count > 4
     const ranked = engine.rankedPlayers()
@@ -82,95 +405,73 @@ function create(ctx: GameContext): MiniGame {
     const secLeft = Math.ceil(engine.remainingSec)
     const urgent = engine.phase === 'playing' && secLeft <= 10
 
-    const cards = ctx.players
-      .map((p) => {
-        const st = engine.boards.get(p.id)!
-        const rank = rankMap.get(p.id) ?? count
-        const isFirst = rank === 1
-        const maxTileStyle = getTileStyle(st.maxTile)
-        const cardBorder = isFirst
-          ? '2px solid rgba(251,191,36,0.92)'
-          : st.stuck
-            ? '2px solid rgba(244,63,94,0.72)'
-            : '1.5px solid rgba(255,255,255,0.18)'
-        const cardGlow = isFirst
-          ? '0 12px 32px rgba(251,191,36,0.22), inset 0 0 24px rgba(251,191,36,0.08)'
-          : '0 8px 24px rgba(0,0,0,0.28)'
-        const badgeHtml = st.isFirstToTarget
-          ? `<span style="background:#fbbf24;color:#1e1b4b;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;">👑首達+${MILESTONE_BONUS}</span>`
-          : st.reachedTarget
-            ? '<span style="background:rgba(16,185,129,0.85);color:#fff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;">🎯達標</span>'
-            : st.stuck
-              ? '<span style="background:rgba(244,63,94,0.88);color:#fff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;">😅卡死</span>'
-              : !st.online
-                ? '<span style="background:rgba(100,116,139,0.75);color:#fff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;">離線</span>'
-                : ''
-
-        return `
-          <div style="display:flex;flex-direction:column;gap:${compact ? '8px' : '12px'};padding:${compact ? '10px 12px' : '14px 16px'};border-radius:20px;background:rgba(15,23,42,0.56);backdrop-filter:blur(10px);border:${cardBorder};box-shadow:${cardGlow};min-width:0;min-height:0;overflow:hidden;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-                <span style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 7px;border-radius:999px;font-weight:900;font-size:14px;background:${isFirst ? '#fbbf24' : 'rgba(255,255,255,0.14)'};color:${isFirst ? '#1e1b4b' : '#f1f5f9'};flex:none;">
-                  ${isFirst ? '👑' : `#${rank}`}
-                </span>
-                <span style="width:12px;height:12px;border-radius:999px;background:${p.hex};flex:none;box-shadow:0 0 8px ${p.hex};"></span>
-                <span style="font-weight:900;font-size:${compact ? '15px' : '18px'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f8fafc;">${escapeHtml(p.emoji)} ${escapeHtml(p.name)}</span>
-              </div>
-              <div style="flex:none;display:flex;align-items:center;gap:6px;">${badgeHtml}</div>
-            </div>
-
-            <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;">
-              <div style="aspect-ratio:1/1;height:100%;max-width:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:${compact ? '5px' : '7px'};padding:${compact ? '6px' : '8px'};border-radius:14px;background:rgba(15,23,42,0.62);border:1px solid rgba(255,255,255,0.12);box-sizing:border-box;">
-                ${renderBoardCells(st.grid, st.lastSpawn, st.lastMerged, compact)}
-              </div>
-            </div>
-
-            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex:none;">
-              <div>
-                <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:rgba(226,232,240,0.68);">總分</div>
-                <div style="font-size:${compact ? '22px' : '30px'};font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:${isFirst ? '#fde047' : '#fbbf24'};">${st.score}</div>
-              </div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
-                <span style="padding:2px 10px;border-radius:999px;font-size:${compact ? '12px' : '14px'};font-weight:900;background:${maxTileStyle.bg};color:${maxTileStyle.fg};">最高 ${st.maxTile}</span>
-                <span style="font-size:11px;font-weight:700;color:rgba(203,213,225,0.72);">步數 ${st.moves}${st.resets > 0 ? ` · 重置 ${st.resets}` : ''}</span>
-              </div>
-            </div>
-          </div>`
-      })
-      .join('')
+    root.setAttribute('data-b2048-leader-score', String(leaderScore))
 
     const milestoneBanner = engine.lastMilestone
-      ? `<div style="display:inline-flex;align-items:center;gap:10px;padding:7px 20px;border-radius:999px;background:linear-gradient(90deg,rgba(251,191,36,0.9),rgba(245,158,11,0.9));color:#1e1b4b;font-weight:900;font-size:17px;box-shadow:0 8px 24px rgba(245,158,11,0.4);">
-          👑 ${escapeHtml(engine.lastMilestone.playerName)} 率先合成 ${engine.lastMilestone.targetTile}！獲得 +${engine.lastMilestone.bonus} 分獎勵！
+      ? `<div class="b2048-milestone">
+          👑 ${escapePartyHtml(engine.lastMilestone.playerName)} 率先合成 ${engine.lastMilestone.targetTile}！獲得 +${engine.lastMilestone.bonus} 分獎勵！
         </div>`
       : ''
 
-    root.innerHTML = `
-      <div data-testid="b2048-stage" data-b2048-leader-score="${leaderScore}" style="position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:22px 28px 22px 28px;background:rgba(15,23,42,0.40);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:76px;flex:none;">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <span style="background:linear-gradient(135deg,#fbbf24,#f97316);color:#1e1b4b;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;box-shadow:0 4px 16px rgba(249,115,22,0.4);">🔢 多人 2048 競速</span>
-            <span style="background:rgba(15,23,42,0.55);border:1px solid rgba(251,191,36,0.45);color:#fde68a;padding:7px 16px;border-radius:999px;font-weight:800;font-size:16px;">🎯 目標 ${engine.opts.targetTile} · 首達 +${MILESTONE_BONUS}</span>
-            ${leader ? `<span style="background:rgba(15,23,42,0.52);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;padding:7px 14px;border-radius:999px;font-weight:800;font-size:15px;">👑 領先：${escapeHtml(leader.name)}（${leaderScore}）</span>` : ''}
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div style="min-width:96px;text-align:center;padding:6px 18px;border-radius:18px;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;background:${urgent ? 'rgba(225,29,72,0.92)' : 'rgba(15,23,42,0.62)'};border:2px solid ${urgent ? '#fda4af' : 'rgba(56,189,248,0.45)'};box-shadow:${urgent ? '0 0 22px rgba(225,29,72,0.65)' : 'none'};">
-              ${engine.phase === 'ended' ? '結束' : `${secLeft}s`}
-            </div>
-          </div>
-        </div>
-
-        ${milestoneBanner ? `<div style="display:flex;justify-content:center;flex:none;">${milestoneBanner}</div>` : ''}
-
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:${compact ? '12px' : '16px'};">
+    let mainStageHtml = ''
+    if (isSolo && ctx.players[0]) {
+      const soloPlayer = ctx.players[0]
+      const soloState = engine.boards.get(soloPlayer.id)!
+      const spotlightHtml = renderSpotlightCardHtml(soloPlayer, {
+        label: soloState.stuck ? '盤面卡住囉' : soloState.reachedTarget ? '目標達成！' : '挑戰主角',
+        subtitle: `最高方塊 ${soloState.maxTile}｜步數 ${soloState.moves}`,
+        badge: `${soloState.score} 分`,
+        view: 'full',
+        layout: 'hero',
+        size: 'md',
+        accentColor: soloState.stuck ? '#fb7185' : soloState.reachedTarget ? '#34d399' : '#fbbf24',
+        glow: true,
+        grayscale: soloState.stuck,
+      })
+      mainStageHtml = `
+        <div class="ps-split-stage b2048-solo-wrap">
+          ${renderPlayerCard(soloPlayer, 1, false, true)}
+          <aside class="b2048-solo-hero">
+            ${spotlightHtml}
+          </aside>
+        </div>`
+    } else {
+      const cards = ctx.players
+        .map((p) => renderPlayerCard(p, rankMap.get(p.id) ?? count, compact, false))
+        .join('')
+      mainStageHtml = `
+        <div class="b2048-multi-grid b2048-multi-cols-${cols}">
           ${cards}
-        </div>
+        </div>`
+    }
 
-        <div style="display:flex;align-items:center;justify-content:space-between;flex:none;font-size:14px;font-weight:800;color:rgba(226,232,240,0.82);padding:0 4px;">
-          <span>📱 在手機滑動盤面或點擊方向鍵合併方塊</span>
+    root.innerHTML = `
+      <header class="ps-header">
+        <div class="ps-header-group">
+          <span class="ps-badge" style="background:linear-gradient(135deg,#fbbf24,#f97316);color:#1e1b4b;box-shadow:0 4px 14px rgba(249,115,22,0.38);">🔢 ${isSolo ? '2048 挑戰' : '多人 2048 競速'}</span>
+          <span class="ps-badge" style="background:rgba(15,23,42,0.58);border:1px solid rgba(251,191,36,0.45);color:#fde68a;">🎯 目標 ${engine.opts.targetTile}${isSolo ? '' : ` · 首達 +${MILESTONE_BONUS}`}</span>
+          ${!isSolo && leader ? `<span class="ps-badge" style="background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.18);color:#e2e8f0;">👑 ${escapePartyHtml(leader.name)}（${leaderScore}）</span>` : ''}
+        </div>
+        <div class="ps-header-group">
+          <div class="b2048-timer-pill" style="background:${urgent ? 'rgba(225,29,72,0.92)' : 'rgba(15,23,42,0.66)'};border:2px solid ${urgent ? '#fda4af' : 'rgba(56,189,248,0.48)'};box-shadow:${urgent ? '0 0 18px rgba(225,29,72,0.65)' : 'none'};">
+            ${engine.phase === 'ended' ? '結束' : `${secLeft}s`}
+          </div>
+        </div>
+      </header>
+
+      <main class="ps-main">
+        <div class="ps-center">
+          ${milestoneBanner}
+          ${mainStageHtml}
+        </div>
+      </main>
+
+      <footer class="ps-footer">
+        <div class="b2048-footer-row">
+          <span>📱 滑動盤面或點擊方向鍵合併方塊</span>
           <span>卡死時點「🔄 重置盤面」保留總分繼續衝分</span>
         </div>
-      </div>
+      </footer>
     `
   }
 
@@ -186,13 +487,17 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
+      ensureStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.07, 0.08, 0.22],
         bgB: [0.22, 0.09, 0.34],
         accent: [0.98, 0.62, 0.18],
       })
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.className = 'ps-root b2048-stage-root'
+      root.setAttribute('data-testid', 'b2048-stage')
+      root.setAttribute('data-b2048-leader-score', '0')
       ctx.stage.appendChild(root)
       render()
     },

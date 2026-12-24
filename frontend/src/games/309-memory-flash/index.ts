@@ -1,5 +1,7 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
 import { MemoryFlashEngine, type MemoryFlashPhase } from './logic'
 import type { HighlightRect } from './scenes'
 
@@ -11,9 +13,260 @@ const OPT_PALETTE = [
   { border: '#fbbf24', solid: '#f59e0b', soft: 'rgba(245,158,11,0.22)' },
 ] as const
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const MEMORY_FLASH_CSS = `
+.mf-stage-bg {
+  background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.48) 56%, rgba(15, 23, 42, 0.64) 100%);
 }
+.mf-header {
+  padding-right: 76px;
+}
+.mf-title-badge {
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  color: #fff;
+  font-size: 15px;
+  padding: 5px 13px;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.32);
+}
+.mf-timer {
+  font-size: 20px;
+  font-weight: 900;
+  min-width: 66px;
+  text-align: center;
+  padding: 3px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mf-action-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 11px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.mf-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.64);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  font-size: clamp(13px, 1.5vw, 17px);
+  font-weight: 900;
+  color: #fef08a;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+.mf-scene-frame {
+  width: 100%;
+  max-width: 780px;
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 8px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.mf-scene-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mf-progress-row {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mf-progress-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.mf-question-box {
+  width: 100%;
+  max-width: 960px;
+  padding: 16px 22px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.68);
+  border: 2px solid rgba(56, 189, 248, 0.48);
+  backdrop-filter: blur(12px);
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+}
+.mf-question-text {
+  font-size: clamp(19px, 2.5vw, 32px);
+  font-weight: 900;
+  line-height: 1.28;
+  color: #ffffff;
+  word-break: break-word;
+}
+.mf-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 960px;
+}
+.mf-option-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  min-width: 0;
+}
+.mf-option-letter {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.mf-option-text {
+  font-size: clamp(15px, 1.8vw, 23px);
+  font-weight: 900;
+  line-height: 1.25;
+  word-break: break-word;
+  min-width: 0;
+}
+.mf-reveal-grid {
+  width: 100%;
+  max-width: 1040px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.mf-reveal-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.mf-reveal-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.mf-reveal-opt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  min-width: 0;
+}
+.mf-solo-strip {
+  width: 100%;
+  max-width: 520px;
+}
+.mf-player-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  min-width: 138px;
+  max-width: 210px;
+}
+.mf-player-name {
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mf-player-status {
+  font-size: 11px;
+  opacity: 0.88;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mf-player-score {
+  font-size: 17px;
+  font-weight: 900;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+@container party-stage (max-height: 580px) {
+  .mf-title-badge { font-size: 14px; padding: 4px 11px; }
+  .mf-timer { font-size: 17px; padding: 2px 10px; }
+  .mf-hint-pill { padding: 4px 12px; font-size: 13px; }
+  .mf-scene-frame.mf-observe-scene {
+    max-width: 520px;
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .mf-scene-frame.mf-observe-scene.mf-has-solo {
+    max-width: 430px;
+  }
+  .mf-progress-row { max-width: 520px; }
+  .mf-question-box { padding: 12px 18px; }
+  .mf-question-text { font-size: clamp(18px, 2.2vw, 26px); }
+  .mf-option-card { padding: 9px 12px; }
+  .mf-reveal-grid { gap: 10px; grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr); }
+  .mf-reveal-side .pa-spotlight-sm.pa-spotlight-hero .pa-spotlight-portrait {
+    height: 80px;
+    max-width: 96px;
+  }
+}
+
+@container party-stage (max-width: 560px) {
+  .mf-header { padding-right: 64px; }
+  .mf-title-badge { font-size: 13px; padding: 4px 10px; }
+  .mf-scene-frame {
+    max-width: 100% !important;
+    padding: 5px;
+    border-radius: 14px;
+  }
+  .mf-progress-row { max-width: 100%; }
+  .mf-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .mf-option-card { padding: 10px 12px; }
+  .mf-option-letter { width: 32px; height: 32px; font-size: 16px; }
+  .mf-option-text { font-size: 15px; }
+  .mf-reveal-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .mf-reveal-opts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mf-player-chip {
+    min-width: 124px;
+    padding: 4px 9px 4px 5px;
+  }
+}
+`
 
 /** 在原場景 SVG 結尾插入發光金色高亮框（僅於 reveal 階段呼叫） */
 function decorateSvgWithHighlight(svg: string, rect: HighlightRect): string {
@@ -40,6 +293,13 @@ function phaseBadgeText(phase: MemoryFlashPhase): string {
   return '結算中'
 }
 
+function prepareSvgHtml(svg: string): string {
+  return svg.replace(
+    '<svg ',
+    '<svg preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;" ',
+  )
+}
+
 function create(ctx: GameContext): MiniGame {
   const engine = new MemoryFlashEngine(
     ctx.players,
@@ -52,6 +312,7 @@ function create(ctx: GameContext): MiniGame {
   )
 
   let backdrop: { canvas: HTMLCanvasElement; destroy: () => void } | null = null
+  let styleEl: HTMLStyleElement | null = null
   let root: HTMLElement | null = null
   let lastBroadcastSec = -1
   let finished = false
@@ -73,15 +334,22 @@ function create(ctx: GameContext): MiniGame {
     ctx.end()
   }
 
-  function renderPlayerRow(): string {
-    const sorted = [...ctx.players].sort(
+  function getSortedPlayers() {
+    return [...ctx.players].sort(
       (a, b) => (engine.stats.get(b.id)?.score ?? 0) - (engine.stats.get(a.id)?.score ?? 0),
     )
+  }
+
+  function renderPlayerRow(): string {
+    const sorted = getSortedPlayers()
+    const isSolo = sorted.length === 1
+    const topScore = sorted.length > 0 ? (engine.stats.get(sorted[0].id)?.score ?? 0) : 0
     return sorted
       .map((p) => {
         const st = engine.stats.get(p.id)!
         const answered = engine.answers.has(p.id)
         const isReveal = engine.phase === 'reveal' || engine.phase === 'finished'
+        const isLeader = isSolo || (topScore > 0 && st.score === topScore)
         const statusText =
           engine.phase === 'observing'
             ? '觀察中'
@@ -96,26 +364,35 @@ function create(ctx: GameContext): MiniGame {
                 : '思考中'
         const chipBg = isReveal
           ? st.lastCorrect
-            ? 'rgba(16,185,129,0.34)'
-            : 'rgba(225,29,72,0.22)'
+            ? 'rgba(16,185,129,0.32)'
+            : 'rgba(225,29,72,0.2)'
           : answered && engine.phase === 'answering'
-            ? 'rgba(56,189,248,0.30)'
-            : 'rgba(15,23,42,0.46)'
-        const border = isReveal
-          ? st.lastCorrect
-            ? '1.5px solid #34d399'
-            : '1.5px solid rgba(251,113,133,0.45)'
-          : answered && engine.phase === 'answering'
-            ? '1.5px solid #38bdf8'
-            : '1.5px solid rgba(255,255,255,0.16)'
+            ? 'rgba(56,189,248,0.28)'
+            : 'rgba(15,23,42,0.52)'
+        const border = isLeader && topScore > 0
+          ? '1.5px solid #fbbf24'
+          : isReveal
+            ? st.lastCorrect
+              ? '1.5px solid #34d399'
+              : '1.5px solid rgba(251,113,133,0.45)'
+            : answered && engine.phase === 'answering'
+              ? '1.5px solid #38bdf8'
+              : '1.5px solid rgba(255,255,255,0.16)'
+        const avatarHtml = renderAvatarHtml(p, {
+          size: 38,
+          view: 'head',
+          ringColor: isLeader ? '#fbbf24' : p.hex,
+          glow: isLeader,
+          badge: isLeader && topScore > 0 ? '👑' : undefined,
+        })
         return `
-          <div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:${chipBg};border:${border};backdrop-filter:blur(8px);min-width:155px;max-width:220px;">
-            <span style="width:12px;height:12px;border-radius:999px;background:${p.hex};flex:none;box-shadow:0 0 8px ${p.hex};"></span>
+          <div class="mf-player-chip" style="background:${chipBg};border:${border};">
+            ${avatarHtml}
             <div style="min-width:0;flex:1;">
-              <div style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
-              <div style="font-size:12px;opacity:0.86;font-weight:700;">${statusText}${st.streak >= 2 ? `・🔥${st.streak}` : ''}</div>
+              <div class="mf-player-name">${escapePartyHtml(p.name)}</div>
+              <div class="mf-player-status">${statusText}${st.streak >= 2 ? `・🔥${st.streak}` : ''}</div>
             </div>
-            <div style="font-size:20px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums;">${st.score}</div>
+            <div class="mf-player-score">${st.score}</div>
           </div>`
       })
       .join('')
@@ -125,97 +402,144 @@ function create(ctx: GameContext): MiniGame {
     const scene = engine.currentScene
     const q = engine.currentQuestion
     const secCeil = Math.ceil(engine.remainingSec)
+    const sorted = getSortedPlayers()
+    const isSolo = sorted.length === 1
+    const leader = sorted[0] ?? null
+    const leaderStat = leader ? engine.stats.get(leader.id) : null
 
     if (engine.phase === 'observing') {
       const pct = Math.max(0, Math.min(100, (engine.remainingSec / Math.max(1, engine.opts.observeSeconds)) * 100))
+      const soloCard = isSolo && leader && leaderStat
+        ? `<div class="mf-solo-strip">${renderSpotlightCardHtml(leader, {
+            label: '記憶主角',
+            subtitle: `專注記住「${scene.title}」的細節！`,
+            badge: `${leaderStat.score} 分`,
+            view: 'head',
+            layout: 'row',
+            size: 'sm',
+            accentColor: '#38bdf8',
+            glow: true,
+          })}</div>`
+        : ''
       return `
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex:1;min-height:0;width:100%;">
-          <div style="display:flex;align-items:center;gap:12px;padding:8px 22px;border-radius:999px;background:rgba(15,23,42,0.62);border:1.5px solid rgba(250,204,21,0.55);font-size:22px;font-weight:900;color:#fef08a;backdrop-filter:blur(10px);">
-            <span>👀</span>
-            <span>快記住「${escapeHtml(scene.title)}」的顏色、數量、位置與時間！</span>
+        ${soloCard}
+        <div class="mf-hint-pill">
+          <span>👀</span>
+          <span>快記住「${escapePartyHtml(scene.title)}」的顏色、數量、位置與時間！</span>
+        </div>
+        <div class="mf-scene-frame mf-observe-scene${isSolo ? ' mf-has-solo' : ''}">
+          <div class="mf-scene-inner">
+            ${prepareSvgHtml(scene.svg)}
           </div>
-          <div style="position:relative;width:min(960px,78vw);aspect-ratio:16/9;max-height:56vh;background:#ffffff;border-radius:26px;padding:12px;box-shadow:0 24px 64px rgba(0,0,0,0.48),inset 0 0 0 2px rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;">
-            <div style="width:100%;height:100%;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-              ${scene.svg.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}
-            </div>
+        </div>
+        <div class="mf-progress-row">
+          <div class="mf-progress-track">
+            <div style="height:100%;width:${pct.toFixed(1)}%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#facc15);transition:width 0.25s linear;"></div>
           </div>
-          <div style="width:min(960px,78vw);display:flex;align-items:center;gap:16px;">
-            <div style="flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,0.18);overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,0.35);">
-              <div style="height:100%;width:${pct.toFixed(1)}%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#facc15);transition:width 0.25s linear;"></div>
-            </div>
-            <div style="font-size:20px;font-weight:900;color:#fde68a;min-width:96px;text-align:right;font-variant-numeric:tabular-nums;">倒數 ${secCeil}s</div>
-          </div>
+          <div style="font-size:15px;font-weight:900;color:#fde68a;min-width:72px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0;">倒數 ${secCeil}s</div>
         </div>`
     }
 
     if (engine.phase === 'answering') {
       const pct = Math.max(0, Math.min(100, (engine.remainingSec / Math.max(1, engine.opts.answerSeconds)) * 100))
+      const soloCard = isSolo && leader && leaderStat
+        ? `<div class="mf-solo-strip">${renderSpotlightCardHtml(leader, {
+            label: '搶答中',
+            subtitle: leaderStat.streak >= 2 ? `連勝 🔥${leaderStat.streak} 題，趁勝追擊！` : '快在手機選出正確答案',
+            badge: `${leaderStat.score} 分`,
+            view: 'head',
+            layout: 'row',
+            size: 'sm',
+            accentColor: '#f59e0b',
+            glow: true,
+          })}</div>`
+        : ''
       const optionCards = q.options
         .map((opt, idx) => {
           const pal = OPT_PALETTE[idx] ?? OPT_PALETTE[0]
           return `
-            <div style="display:flex;align-items:center;gap:16px;padding:18px 24px;border-radius:22px;background:${pal.soft};border:3px solid ${pal.border};backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,0.28);">
-              <span style="width:46px;height:46px;border-radius:14px;background:${pal.solid};display:grid;place-items:center;font-size:24px;font-weight:900;flex:none;">${LABELS[idx]}</span>
-              <span style="font-size:clamp(22px,2.2vw,32px);font-weight:900;line-height:1.2;">${escapeHtml(opt)}</span>
+            <div class="mf-option-card" style="background:${pal.soft};border:2.5px solid ${pal.border};">
+              <span class="mf-option-letter" style="background:${pal.solid};">${LABELS[idx]}</span>
+              <span class="mf-option-text">${escapePartyHtml(opt)}</span>
             </div>`
         })
         .join('')
 
       return `
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;flex:1;min-height:0;width:100%;max-width:1240px;margin:0 auto;">
-          <div style="display:flex;align-items:center;gap:12px;background:rgba(15,23,42,0.58);border:1.5px solid rgba(148,163,184,0.35);padding:8px 22px;border-radius:999px;font-size:18px;font-weight:800;color:#bae6fd;">
-            <span>🙈 場景已隱藏</span>
-            <span>・</span>
-            <span>${escapeHtml(scene.title)} 第 ${engine.questionIndex + 1} / ${engine.currentRound.questions.length} 題</span>
-            <span>・</span>
-            <span>已作答 ${engine.answeredCount}/${engine.onlineCount}</span>
+        ${soloCard}
+        <div class="mf-hint-pill" style="border-color:rgba(148,163,184,0.45);color:#bae6fd;">
+          <span>🙈 場景已隱藏</span>
+          <span>・</span>
+          <span>${escapePartyHtml(scene.title)} 第 ${engine.questionIndex + 1}/${engine.currentRound.questions.length} 題</span>
+          <span>・</span>
+          <span>已作答 ${engine.answeredCount}/${engine.onlineCount}</span>
+        </div>
+        <div class="mf-question-box">
+          <div class="mf-question-text">${escapePartyHtml(q.prompt)}</div>
+        </div>
+        <div class="mf-options">
+          ${optionCards}
+        </div>
+        <div class="mf-progress-row" style="max-width:960px;">
+          <div class="mf-progress-track">
+            <div style="height:100%;width:${pct.toFixed(1)}%;border-radius:999px;background:${secCeil <= 4 ? 'linear-gradient(90deg,#f43f5e,#fb923c)' : 'linear-gradient(90deg,#34d399,#38bdf8)'};transition:width 0.25s linear;"></div>
           </div>
-          <div style="width:100%;padding:26px 34px;border-radius:28px;background:rgba(15,23,42,0.68);border:2px solid rgba(56,189,248,0.48);backdrop-filter:blur(14px);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.36);box-sizing:border-box;">
-            <div style="font-size:clamp(28px,3.2vw,44px);font-weight:900;line-height:1.25;color:#ffffff;">${escapeHtml(q.prompt)}</div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;">
-            ${optionCards}
-          </div>
-          <div style="width:100%;display:flex;align-items:center;gap:14px;">
-            <div style="flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden;">
-              <div style="height:100%;width:${pct.toFixed(1)}%;border-radius:999px;background:${secCeil <= 4 ? 'linear-gradient(90deg,#f43f5e,#fb923c)' : 'linear-gradient(90deg,#34d399,#38bdf8)'};transition:width 0.25s linear;"></div>
-            </div>
-            <div style="font-size:18px;font-weight:900;color:${secCeil <= 4 ? '#fda4af' : '#bae6fd'};min-width:130px;text-align:right;">越快答對越高分</div>
-          </div>
+          <div style="font-size:13px;font-weight:900;color:${secCeil <= 4 ? '#fda4af' : '#bae6fd'};white-space:nowrap;flex-shrink:0;">越快答對越高分</div>
         </div>`
     }
 
     // reveal / finished
-    const markedSvg = decorateSvgWithHighlight(scene.svg, q.highlight).replace(
-      '<svg ',
-      '<svg style="width:100%;height:100%;display:block;" ',
-    )
+    const markedSvg = prepareSvgHtml(decorateSvgWithHighlight(scene.svg, q.highlight))
     const optionSummary = q.options
       .map((opt, idx) => {
         const isCorrect = idx === q.correctIndex
         return `
-          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:${isCorrect ? 'rgba(16,185,129,0.85)' : 'rgba(15,23,42,0.52)'};border:${isCorrect ? '3px solid #fde047' : '1.5px solid rgba(255,255,255,0.15)'};opacity:${isCorrect ? '1' : '0.62'};">
-            <span style="width:34px;height:34px;border-radius:10px;background:${isCorrect ? '#fde047' : 'rgba(255,255,255,0.18)'};color:${isCorrect ? '#0f172a' : '#fff'};display:grid;place-items:center;font-size:18px;font-weight:900;flex:none;">${LABELS[idx]}</span>
-            <span style="font-size:20px;font-weight:900;flex:1;">${escapeHtml(opt)}</span>
-            ${isCorrect ? '<span style="font-size:16px;font-weight:900;color:#fef08a;">✓ 正解</span>' : ''}
+          <div class="mf-reveal-opt" style="background:${isCorrect ? 'rgba(16,185,129,0.82)' : 'rgba(15,23,42,0.52)'};border:${isCorrect ? '2px solid #fde047' : '1px solid rgba(255,255,255,0.16)'};opacity:${isCorrect ? '1' : '0.68'};">
+            <span style="width:24px;height:24px;border-radius:7px;background:${isCorrect ? '#fde047' : 'rgba(255,255,255,0.18)'};color:${isCorrect ? '#0f172a' : '#fff'};display:grid;place-items:center;font-size:12px;font-weight:900;flex-shrink:0;">${LABELS[idx]}</span>
+            <span style="font-size:13px;font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(opt)}</span>
+            ${isCorrect ? '<span style="font-size:12px;font-weight:900;color:#fef08a;flex-shrink:0;">✓</span>' : ''}
           </div>`
       })
       .join('')
 
+    const spotlightHtml = leader && leaderStat
+      ? renderSpotlightCardHtml(leader, {
+          label: isSolo
+            ? leaderStat.lastCorrect
+              ? '答對了！'
+              : '主角登場'
+            : leaderStat.score > 0
+              ? '目前領先'
+              : '本題揭曉',
+          subtitle: leaderStat.lastCorrect
+            ? `本題 +${leaderStat.lastEarned} 分${leaderStat.streak >= 2 ? `・🔥${leaderStat.streak} 連勝` : ''}`
+            : leaderStat.lastChoice === null
+              ? '本題未作答'
+              : '下次一定記更牢！',
+          badge: `${leaderStat.score} 分`,
+          view: 'full',
+          layout: 'hero',
+          size: 'sm',
+          accentColor: leaderStat.lastCorrect ? '#34d399' : '#fbbf24',
+          glow: true,
+        })
+      : ''
+
     return `
-      <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:center;flex:1;min-height:0;width:100%;max-width:1380px;margin:0 auto;">
-        <div style="aspect-ratio:16/9;max-height:54vh;background:#ffffff;border-radius:24px;padding:10px;box-shadow:0 22px 54px rgba(0,0,0,0.48);overflow:hidden;box-sizing:border-box;display:flex;align-items:center;justify-content:center;">
-          <div style="width:100%;height:100%;border-radius:14px;overflow:hidden;">
+      <div class="mf-reveal-grid">
+        <div class="mf-scene-frame">
+          <div class="mf-scene-inner">
             ${markedSvg}
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div style="background:rgba(15,23,42,0.68);border:1.5px solid rgba(250,204,21,0.5);border-radius:20px;padding:16px 20px;backdrop-filter:blur(10px);">
-            <div style="font-size:14px;font-weight:900;color:#fde047;">★ 正解揭曉 ・ ${escapeHtml(scene.title)}</div>
-            <div style="margin-top:6px;font-size:22px;font-weight:900;line-height:1.25;">${escapeHtml(q.prompt)}</div>
-            <div style="margin-top:8px;font-size:16px;font-weight:700;color:#bbf7d0;">${escapeHtml(q.explanation)}</div>
+        <div class="mf-reveal-side">
+          ${spotlightHtml}
+          <div class="ps-card" style="padding:10px 12px;border-color:rgba(250,204,21,0.5);">
+            <div style="font-size:12px;font-weight:900;color:#fde047;">★ 正解揭曉 ・ ${escapePartyHtml(scene.title)}</div>
+            <div style="margin-top:3px;font-size:15px;font-weight:900;line-height:1.25;word-break:break-word;">${escapePartyHtml(q.prompt)}</div>
+            <div style="margin-top:4px;font-size:12px;font-weight:700;color:#bbf7d0;line-height:1.35;">${escapePartyHtml(q.explanation)}</div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="mf-reveal-opts">
             ${optionSummary}
           </div>
         </div>
@@ -234,38 +558,41 @@ function create(ctx: GameContext): MiniGame {
 
     root.innerHTML = `
       <div
+        class="ps-root mf-stage-bg"
         data-mf-phase="${engine.phase}"
         data-mf-round="${engine.roundIndex + 1}"
         data-mf-question="${engine.questionIndex + 1}"
-        style="position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;gap:16px;padding:24px 36px 22px 36px;background:radial-gradient(circle at 20% 15%,rgba(56,189,248,0.16) 0%,rgba(15,23,42,0.48) 56%,rgba(15,23,42,0.64) 100%);color:#ffffff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;"
       >
-        <!-- 頂部列（右側預留 76px 避開系統齒輪按鈕） -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-right:76px;flex:none;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;font-size:19px;box-shadow:0 6px 18px rgba(56,189,248,0.35);">🧠 限時記憶大挑戰</span>
-            <span style="background:rgba(15,23,42,0.56);border:1.5px solid rgba(255,255,255,0.2);padding:7px 16px;border-radius:999px;font-weight:800;font-size:17px;">場景 ${engine.roundIndex + 1} / ${engine.plan.length}</span>
-            <span style="background:${badgeColor}33;border:1.5px solid ${badgeColor};color:#f8fafc;padding:7px 16px;border-radius:999px;font-weight:900;font-size:17px;">${phaseBadgeText(engine.phase)}</span>
+        <header class="ps-header mf-header">
+          <div class="ps-header-group">
+            <span class="ps-badge mf-title-badge">🧠 限時記憶</span>
+            <span class="ps-badge" style="background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.2);color:#fff;">場景 ${engine.roundIndex + 1}/${engine.plan.length}</span>
+            <span class="ps-badge" style="background:${badgeColor}33;border:1.5px solid ${badgeColor};color:#f8fafc;">${phaseBadgeText(engine.phase)}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div class="ps-header-group">
             ${ctx.practice && engine.phase === 'observing'
-              ? '<button data-act="skip-observe" style="cursor:pointer;border:none;border-radius:14px;padding:10px 16px;font-size:15px;font-weight:900;background:#38bdf8;color:#0f172a;">立刻作答</button>'
+              ? '<button class="ps-btn mf-action-btn" data-act="skip-observe" style="background:#38bdf8;color:#0f172a;">立刻作答</button>'
               : ''}
             ${ctx.practice && engine.phase === 'answering'
-              ? '<button data-act="reveal-now" style="cursor:pointer;border:none;border-radius:14px;padding:10px 16px;font-size:15px;font-weight:900;background:#f59e0b;color:#0f172a;">揭曉答案</button>'
+              ? '<button class="ps-btn mf-action-btn" data-act="reveal-now" style="background:#f59e0b;color:#0f172a;">揭曉答案</button>'
               : ''}
-            <div style="font-size:30px;font-weight:900;min-width:84px;text-align:center;padding:5px 16px;border-radius:18px;background:${secCeil <= 4 && engine.phase !== 'reveal' ? 'rgba(225,29,72,0.9)' : 'rgba(15,23,42,0.62)'};border:1.5px solid rgba(255,255,255,0.22);font-variant-numeric:tabular-nums;">
+            <div class="mf-timer" style="background:${secCeil <= 4 && engine.phase !== 'reveal' ? 'rgba(225,29,72,0.9)' : 'rgba(15,23,42,0.62)'};">
               ${engine.phase === 'reveal' ? '揭曉' : `${secCeil}s`}
             </div>
           </div>
-        </div>
+        </header>
 
-        <!-- 主內容 -->
-        ${renderMainContent()}
+        <main class="ps-main">
+          <div class="ps-center">
+            ${renderMainContent()}
+          </div>
+        </main>
 
-        <!-- 底部玩家積分列 -->
-        <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;flex:none;">
-          ${renderPlayerRow()}
-        </div>
+        <footer class="ps-footer">
+          <div class="ps-roster-strip">
+            ${renderPlayerRow()}
+          </div>
+        </footer>
       </div>`
   }
 
@@ -298,13 +625,18 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.06, 0.09, 0.24],
         bgB: [0.16, 0.08, 0.34],
         accent: [0.18, 0.72, 0.96],
       })
+      backdrop.canvas.style.zIndex = '0'
+      styleEl = document.createElement('style')
+      styleEl.textContent = MEMORY_FLASH_CSS
+      ctx.stage.appendChild(styleEl)
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.style.cssText = 'position:absolute;inset:0;z-index:2;'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
@@ -382,6 +714,8 @@ function create(ctx: GameContext): MiniGame {
     destroy() {
       root?.remove()
       root = null
+      styleEl?.remove()
+      styleEl = null
       backdrop?.destroy()
       backdrop = null
     },

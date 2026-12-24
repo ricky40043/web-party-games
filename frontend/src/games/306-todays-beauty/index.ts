@@ -1,10 +1,311 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml, type PartyAvatarPlayer } from '@/sdk/party-avatar'
 import { BeautyEngine, GROUP_COOP_BONUS, RANK_POINTS } from './logic'
 import { clearPracticePhotos } from './practice-photos'
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const STYLE_ID = 'wpg-306-beauty-css'
+
+function ensureGameStyles(): void {
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = `
+.bty-stage {
+  background: linear-gradient(135deg, rgba(48, 12, 36, 0.42) 0%, rgba(15, 23, 42, 0.38) 100%);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.bty-header { padding-right: 76px; }
+.bty-title-badge { background: #ec4899; color: #fff; font-size: 15px; padding: 5px 14px; }
+.bty-round-badge { background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 13px; padding: 5px 12px; }
+.bty-count-badge { background: rgba(56, 189, 248, 0.22); color: #bae6fd; font-size: 13px; padding: 5px 12px; }
+.bty-timer {
+  font-size: 19px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  min-width: 58px;
+  text-align: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.bty-timer-urgent { background: #e11d48; }
+.bty-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.bty-btn-purple { background: #8b5cf6; color: #fff; }
+.bty-btn-amber { background: #f59e0b; color: #0f172a; }
+.bty-btn-green { background: #10b981; color: #0f172a; }
+.bty-btn-gold { background: #fbbf24; color: #0f172a; }
+.bty-btn-coop {
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.bty-btn-coop-on {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.35);
+}
+.bty-center {
+  width: 100%;
+  max-width: 1240px;
+  gap: 10px;
+}
+.bty-question {
+  text-align: center;
+  font-size: clamp(20px, 2.7vw, 34px);
+  font-weight: 900;
+  line-height: 1.24;
+  max-width: 980px;
+  word-break: break-word;
+}
+.bty-popup-card {
+  background: #fff;
+  color: #0f172a;
+  text-shadow: none;
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bty-popup-img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #0f172a;
+  display: block;
+}
+.bty-popup-card .pa-spotlight {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(15, 23, 42, 0.92) 60%);
+  color: #fff;
+}
+.bty-svg-card {
+  background: rgba(15, 23, 42, 0.78);
+  border: 2px solid rgba(244, 114, 182, 0.45);
+  border-radius: 20px;
+  padding: 12px 16px;
+  text-align: center;
+  width: min(100%, 540px);
+}
+.bty-svg-box {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.bty-svg-box svg {
+  width: 100%;
+  height: auto;
+  max-height: 230px;
+  display: block;
+  margin: 0 auto;
+}
+.bty-prompt-card {
+  text-align: center;
+  padding: 20px 24px;
+  width: min(100%, 520px);
+}
+.bty-judge-hint {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fde68a;
+}
+.bty-judge-focus {
+  width: min(100%, 420px);
+}
+.bty-judge-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.bty-photo-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 9px;
+  min-width: 0;
+}
+.bty-photo-card-ranked {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+}
+.bty-photo-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 28px;
+}
+.bty-rank-pill {
+  background: #fbbf24;
+  color: #0f172a;
+  font-weight: 900;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.bty-zoom-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.bty-photo-img {
+  width: 100%;
+  height: 155px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #0f172a;
+  display: block;
+}
+.bty-photo-author {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bty-photo-name {
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bty-gallery-split {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
+  align-items: start;
+}
+.bty-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.bty-wall-card {
+  background: #fff;
+  color: #0f172a;
+  text-shadow: none;
+  border-radius: 16px;
+  padding: 9px 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.bty-wall-img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #0f172a;
+  display: block;
+}
+.bty-wall-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bty-side-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.bty-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 900;
+  min-width: 0;
+}
+.bty-thumb-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 4px 8px;
+  border-radius: 12px;
+  max-width: 190px;
+}
+.bty-thumb-img {
+  width: 48px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 7px;
+  background: #0f172a;
+  flex-shrink: 0;
+}
+.bty-roster-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+.bty-zoom-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.88);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  cursor: pointer;
+}
+@container party-stage (max-height: 580px) {
+  .bty-center { gap: 7px; }
+  .bty-question { font-size: clamp(19px, 2.3vw, 26px); }
+  .bty-popup-img { max-height: 195px; }
+  .bty-svg-box svg { max-height: 195px; }
+  .bty-photo-img { height: 130px; }
+  .bty-wall-img { height: 125px; }
+}
+@container party-stage (max-width: 560px) {
+  .bty-header { padding-right: 52px; }
+  .bty-title-badge, .bty-round-badge, .bty-count-badge { font-size: 12px; padding: 3px 8px; }
+  .bty-timer { font-size: 15px; min-width: 48px; padding: 3px 8px; }
+  .bty-btn { font-size: 12px; padding: 6px 9px; }
+  .bty-gallery-split { grid-template-columns: minmax(0, 1fr); }
+  .bty-judge-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .bty-roster-strip { justify-content: flex-start; }
+}
+`
+  document.head.appendChild(style)
 }
 
 const MEDALS = ['🥇 1st', '🥈 2nd', '🥉 3rd', '4️⃣ 4th', '5️⃣ 5th']
@@ -27,6 +328,12 @@ function create(ctx: GameContext): MiniGame {
   let finished = false
   let zoomUrl: string | null = null
 
+  function avatarPlayer(playerId: string, fallbackName: string, fallbackHex: string): PartyAvatarPlayer {
+    const rp = ctx.player(playerId)
+    if (rp) return rp
+    return { id: playerId, name: fallbackName, hex: fallbackHex, emoji: '📸' }
+  }
+
   function syncPlayers() {
     for (const p of ctx.players) {
       ctx.sendToPlayers({ beautyView: engine.playerView(p.id) }, [p.id])
@@ -43,115 +350,199 @@ function create(ctx: GameContext): MiniGame {
 
     let actions = ''
     if (engine.phase === 'capturing') {
-      actions = '<button data-act="skip" style="cursor:pointer;border:none;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:900;background:#8b5cf6;color:#fff;">換一題</button>'
-        + '<button data-act="judge" style="cursor:pointer;border:none;border-radius:14px;padding:12px 20px;font-size:16px;font-weight:900;background:#f59e0b;color:#0f172a;">截止開始評選</button>'
+      actions = '<button data-act="skip" class="ps-btn bty-btn bty-btn-purple">換一題</button>'
+        + '<button data-act="judge" class="ps-btn bty-btn bty-btn-amber">截止開始評選</button>'
     } else if (engine.phase === 'judging') {
       if (q.mode === 'group') {
-        actions += `<button data-act="coop" style="cursor:pointer;border:2px solid ${engine.groupBonus ? '#34d399' : 'rgba(255,255,255,.3)'};border-radius:14px;padding:10px 16px;font-size:15px;font-weight:900;background:${engine.groupBonus ? 'rgba(16,185,129,.35)' : 'rgba(255,255,255,.1)'};color:#fff;">${engine.groupBonus ? '✅ ' : ''}全場合作 +${GROUP_COOP_BONUS}</button>`
+        actions += `<button data-act="coop" class="ps-btn bty-btn bty-btn-coop${engine.groupBonus ? ' bty-btn-coop-on' : ''}">${engine.groupBonus ? '✅ ' : ''}全場合作 +${GROUP_COOP_BONUS}</button>`
       }
-      actions += `<button data-act="confirm" style="cursor:pointer;border:none;border-radius:14px;padding:12px 22px;font-size:16px;font-weight:900;background:#10b981;color:#0f172a;">${engine.questionIndex >= engine.opts.questionCount ? '確認並看照片牆' : '確認並下一題 →'}</button>`
+      actions += `<button data-act="confirm" class="ps-btn bty-btn bty-btn-green">${engine.questionIndex >= engine.opts.questionCount ? '確認並看照片牆' : '確認並下一題 →'}</button>`
     } else if (engine.phase === 'gallery') {
-      actions = '<button data-act="finish" style="cursor:pointer;border:none;border-radius:14px;padding:12px 22px;font-size:16px;font-weight:900;background:#fbbf24;color:#0f172a;">🏆 結算成績</button>'
+      actions = '<button data-act="finish" class="ps-btn bty-btn bty-btn-gold">🏆 結算成績</button>'
     }
 
     let bodyHtml = ''
+    let footerHtml = ''
     if (engine.phase === 'capturing') {
       const center = showPopup && featured
-        ? `<div style="background:#fff;color:#0f172a;border-radius:24px;padding:18px 18px 24px;box-shadow:0 24px 60px rgba(0,0,0,.55);max-width:520px;width:100%;text-align:center;">
-            <img src="${escapeHtml(featured.url)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:16px;background:#0f172a;" />
-            <div style="margin-top:12px;font-size:28px;font-weight:900;">✨ ${escapeHtml(featured.playerName)} 新投稿！</div>
+        ? `<div class="bty-popup-card">
+            <img src="${escapePartyHtml(featured.url)}" alt="${escapePartyHtml(featured.playerName)}" class="bty-popup-img" />
+            ${renderSpotlightCardHtml(avatarPlayer(featured.playerId, featured.playerName, featured.playerHex), {
+              label: '新投稿焦點',
+              subtitle: '剛剛上傳最新作品！',
+              badge: '✨ NEW',
+              view: 'head',
+              layout: 'row',
+              size: 'sm',
+              accentColor: '#ec4899',
+              glow: true,
+            })}
           </div>`
         : q.exampleSvg
-          ? `<div style="background:rgba(15,23,42,.75);border:2px solid rgba(244,114,182,.45);border-radius:24px;padding:16px 24px;text-align:center;max-width:640px;width:100%;">
-              <div style="font-size:16px;font-weight:800;color:#fbcfe8;margin-bottom:8px;">👥 團體示範站位圖</div>
-              <div style="width:100%;max-width:480px;margin:0 auto;">${q.exampleSvg}</div>
+          ? `<div class="bty-svg-card">
+              <div style="font-size:14px;font-weight:800;color:#fbcfe8;margin-bottom:6px;">👥 團體示範站位圖</div>
+              <div class="bty-svg-box">${q.exampleSvg}</div>
             </div>`
-          : `<div style="text-align:center;font-size:28px;font-weight:900;color:#fbcfe8;">📱 請拿起手機自拍上傳！<div style="font-size:18px;font-weight:700;opacity:.8;margin-top:10px;">照片會即時彈出於大螢幕中央</div></div>`
+          : `<div class="ps-card bty-prompt-card">
+              <div style="font-size:clamp(19px,2.4vw,26px);font-weight:900;color:#fbcfe8;">📱 請拿起手機自拍上傳！</div>
+              <div style="font-size:14px;font-weight:700;opacity:.82;margin-top:6px;">新照片會即時彈出於大螢幕中央</div>
+            </div>`
 
       const thumbs = subs
         .map(
-          (s) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.1);padding:8px;border-radius:14px;width:116px;">
-            <img src="${escapeHtml(s.url)}" style="width:96px;height:72px;object-fit:cover;border-radius:10px;background:#0f172a;" />
-            <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px;">${escapeHtml(s.playerName)}</div>
+          (s) => `<div class="bty-thumb-chip">
+            <img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-thumb-img" />
+            ${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 32, view: 'head', ringColor: '#ec4899', glow: true })}
+            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:86px;">${escapePartyHtml(s.playerName)}</div>
           </div>`,
         )
         .join('')
 
-      bodyHtml = `
-        <div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;">
-          ${center}
-        </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:12px;min-height:110px;flex-wrap:wrap;">
-          ${thumbs || '<div style="font-size:18px;opacity:.6;font-weight:700;">尚未收到照片投稿…</div>'}
-        </div>`
+      bodyHtml = center
+      footerHtml = `<div class="ps-roster-strip">${thumbs || '<div style="font-size:13px;opacity:.7;font-weight:700;">尚未收到照片投稿…</div>'}</div>`
     } else if (engine.phase === 'judging') {
+      const topId = engine.rankedIds[0]
+      const topSub = topId ? engine.submissions.get(topId) : null
+      const focusHtml = topSub
+        ? renderSpotlightCardHtml(avatarPlayer(topSub.playerId, topSub.playerName, topSub.playerHex), {
+            label: '評選焦點 1st',
+            subtitle: `暫居冠軍 +${RANK_POINTS[0]} 分`,
+            badge: '🥇',
+            view: 'head',
+            layout: 'row',
+            size: 'sm',
+            accentColor: '#fbbf24',
+            glow: true,
+            className: 'bty-judge-focus',
+          })
+        : ''
+
       const grid = subs
         .map((s) => {
           const rIdx = engine.rankedIds.indexOf(s.playerId)
-          const badge = rIdx >= 0 ? `<div style="position:absolute;top:10px;left:10px;background:#fbbf24;color:#0f172a;font-weight:900;padding:6px 14px;border-radius:999px;font-size:18px;box-shadow:0 6px 16px rgba(0,0,0,.35);">${MEDALS[rIdx]}（+${RANK_POINTS[rIdx]}）</div>` : ''
-          return `<div data-pick="${escapeHtml(s.playerId)}" style="cursor:pointer;position:relative;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.1);border:4px solid ${rIdx >= 0 ? '#fbbf24' : 'rgba(255,255,255,.18)'};border-radius:20px;padding:12px;min-height:0;">
-            ${badge}
-            <button data-zoom="${escapeHtml(s.url)}" style="position:absolute;top:10px;right:10px;cursor:pointer;border:none;border-radius:999px;width:36px;height:36px;background:rgba(15,23,42,.75);color:#fff;font-size:18px;">🔍</button>
-            <img src="${escapeHtml(s.url)}" style="width:100%;flex:1;min-height:160px;max-height:360px;object-fit:contain;border-radius:14px;background:#0f172a;" />
-            <div style="text-align:center;font-size:20px;font-weight:900;">${escapeHtml(s.playerName)}</div>
+          const badge = rIdx >= 0 ? `<span class="bty-rank-pill">${MEDALS[rIdx]}（+${RANK_POINTS[rIdx]}）</span>` : ''
+          return `<div data-pick="${escapePartyHtml(s.playerId)}" class="bty-photo-card${rIdx >= 0 ? ' bty-photo-card-ranked' : ''}">
+            <div class="bty-photo-toolbar">
+              ${badge}
+              <button data-zoom="${escapePartyHtml(s.url)}" class="bty-zoom-btn" aria-label="放大照片">🔍</button>
+            </div>
+            <img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-photo-img" />
+            <div class="bty-photo-author">
+              ${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 36, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : s.playerHex })}
+              <span class="bty-photo-name">${escapePartyHtml(s.playerName)}</span>
+            </div>
           </div>`
         })
         .join('')
+
       bodyHtml = `
-        <div style="text-align:center;font-size:20px;font-weight:800;color:#fde68a;">👆 房主點擊照片依序頒發 1–5 名（再點一次可取消）</div>
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;overflow-y:auto;">
-          ${grid || '<div style="grid-column:1/-1;display:grid;place-items:center;font-size:26px;opacity:.7;">本題沒有收到投稿照片</div>'}
+        <div class="bty-judge-hint">👆 房主點擊照片依序頒發 1–5 名（再點一次可取消）</div>
+        ${focusHtml}
+        <div class="bty-judge-grid">
+          ${grid || '<div class="ps-card" style="grid-column:1/-1;text-align:center;font-size:18px;opacity:.75;">本題沒有收到投稿照片</div>'}
         </div>`
+
+      const roster = ctx.players
+        .map((p) => {
+          const rIdx = engine.rankedIds.indexOf(p.id)
+          const status = rIdx >= 0 ? MEDALS[rIdx] : engine.submissions.has(p.id) ? '已投稿' : '未交'
+          return `<div class="bty-roster-chip">
+            ${renderAvatarHtml(p, { size: 34, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : p.hex })}
+            <span style="font-size:12px;font-weight:900;white-space:nowrap;">${escapePartyHtml(p.name)}</span>
+            <span style="font-size:11px;opacity:.82;white-space:nowrap;">${status}</span>
+          </div>`
+        })
+        .join('')
+      footerHtml = `<div class="ps-roster-strip">${roster}</div>`
     } else {
       const sorted = [...ctx.players].sort((a, b) => (engine.scores.get(b.id) ?? 0) - (engine.scores.get(a.id) ?? 0))
+      const leader = sorted[0]
+      const leaderSpotlight = leader
+        ? renderSpotlightCardHtml(leader, {
+            label: '本場領先',
+            subtitle: `奪冠 ${engine.wins.get(leader.id) ?? 0} 次`,
+            badge: `${engine.scores.get(leader.id) ?? 0} 分`,
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#fbbf24',
+            glow: true,
+          })
+        : ''
+
       const wall = engine.hallOfFame
         .map(
-          (c) => `<div style="background:#fff;color:#0f172a;border-radius:18px;padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px;">
-            <img src="${escapeHtml(c.url)}" style="width:100%;height:220px;object-fit:contain;border-radius:12px;background:#0f172a;" />
-            <div style="font-size:14px;font-weight:800;color:#db2777;">第 ${c.questionIndex} 題・${escapeHtml(c.questionText)}</div>
-            <div style="font-size:20px;font-weight:900;">🥇 ${escapeHtml(c.playerName)}</div>
+          (c) => `<div class="bty-wall-card">
+            <img src="${escapePartyHtml(c.url)}" alt="${escapePartyHtml(c.playerName)}" class="bty-wall-img" />
+            <div style="font-size:12px;font-weight:800;color:#db2777;">第 ${c.questionIndex} 題・${escapePartyHtml(c.questionText)}</div>
+            <div class="bty-wall-author">
+              ${renderAvatarHtml(avatarPlayer(c.playerId, c.playerName, c.playerHex), { size: 38, view: 'head', glow: true, ringColor: '#fbbf24' })}
+              <span style="font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🥇 ${escapePartyHtml(c.playerName)}</span>
+            </div>
           </div>`,
         )
         .join('')
+
       const ranks = sorted
-        .map((p, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:900;"><span>#${i + 1}</span><span style="flex:1;">${escapeHtml(p.name)}</span><span style="color:#fde68a;">${engine.scores.get(p.id) ?? 0} 分</span></div>`)
+        .map(
+          (p, i) => `<div class="bty-rank-row">
+            <span style="width:22px;color:#fde68a;font-size:13px;flex-shrink:0;">#${i + 1}</span>
+            ${renderAvatarHtml(p, { size: 36, view: 'head', glow: i === 0, ringColor: i === 0 ? '#fbbf24' : p.hex })}
+            <span style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(p.name)}</span>
+            <span style="color:#fde68a;font-size:14px;flex-shrink:0;">${engine.scores.get(p.id) ?? 0} 分</span>
+          </div>`,
+        )
         .join('')
+
       bodyHtml = `
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:1fr 320px;gap:20px;">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-content:start;overflow-y:auto;">
-            ${wall || '<div style="grid-column:1/-1;text-align:center;font-size:24px;opacity:.7;padding:40px;">尚無冠軍照片</div>'}
+        <div class="ps-split-stage bty-gallery-split">
+          <div class="bty-wall-grid">
+            ${wall || '<div class="ps-card" style="grid-column:1/-1;text-align:center;font-size:18px;opacity:.75;padding:28px;">尚無冠軍照片</div>'}
           </div>
-          <div style="background:rgba(255,255,255,.08);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;">
-            <div style="font-size:22px;font-weight:900;color:#fde68a;">🏆 總積分榜</div>
-            ${ranks}
-            <div style="margin-top:auto;text-align:center;font-size:15px;opacity:.75;">${Math.ceil(engine.galleryTimer)} 秒後自動結算</div>
+          <div class="bty-side-rank">
+            ${leaderSpotlight}
+            <div class="ps-card" style="display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:16px;font-weight:900;color:#fde68a;">🏆 總積分榜</div>
+              ${ranks}
+              <div style="margin-top:4px;text-align:center;font-size:12px;opacity:.78;">${Math.ceil(engine.galleryTimer)} 秒後自動結算</div>
+            </div>
           </div>
         </div>`
+
+      footerHtml = `<div style="text-align:center;font-size:13px;font-weight:800;color:rgba(248,250,252,0.85);">📸 本局共收錄 ${engine.hallOfFame.length} 張冠軍佳作・照片僅暫存於記憶體，關房自動釋放</div>`
     }
 
     const zoomOverlay = zoomUrl
-      ? `<div data-act="close_zoom" style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:32px;cursor:pointer;">
-          <img src="${escapeHtml(zoomUrl)}" style="max-width:92vw;max-height:88vh;border-radius:16px;object-fit:contain;" />
+      ? `<div data-act="close_zoom" class="bty-zoom-overlay">
+          <img src="${escapePartyHtml(zoomUrl)}" alt="放大檢視照片" style="max-width:92%;max-height:90%;border-radius:14px;object-fit:contain;" />
         </div>`
       : ''
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:24px 36px;background:linear-gradient(135deg,rgba(48,12,36,0.40) 0%,rgba(15,23,42,0.34) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:76px;">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <span style="background:#ec4899;color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;">📸 今日我最美</span>
-            <span style="background:rgba(255,255,255,.15);padding:8px 16px;border-radius:999px;font-weight:800;font-size:17px;">第 ${engine.questionIndex}/${engine.opts.questionCount} 題・${q.mode === 'group' ? '團體合體' : '單人挑戰'}</span>
-            <span style="background:rgba(56,189,248,.22);color:#bae6fd;padding:8px 16px;border-radius:999px;font-weight:800;font-size:17px;">已交 ${engine.submissions.size}/${ctx.players.length}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            ${engine.phase === 'capturing' ? `<div style="font-size:28px;font-weight:900;padding:6px 16px;border-radius:14px;background:${engine.remainingSec <= 10 ? '#e11d48' : 'rgba(255,255,255,.14)'};min-width:74px;text-align:center;">${Math.ceil(engine.remainingSec)}s</div>` : ''}
+      <header class="ps-header bty-header">
+        <div class="ps-header-group">
+          <span class="ps-badge bty-title-badge">📸 今日我最美</span>
+          <span class="ps-badge bty-round-badge">第 ${engine.questionIndex}/${engine.opts.questionCount} 題・${q.mode === 'group' ? '團體合體' : '單人挑戰'}</span>
+          <span class="ps-badge bty-count-badge">已交 ${engine.submissions.size}/${ctx.players.length}</span>
+        </div>
+        <div class="ps-header-group">
+          ${engine.phase === 'capturing' ? `<div class="bty-timer${engine.remainingSec <= 10 ? ' bty-timer-urgent' : ''}">${Math.ceil(engine.remainingSec)}s</div>` : ''}
+          <div class="ps-actions" style="width:auto;">
             ${actions}
           </div>
         </div>
+      </header>
 
-        <div style="text-align:center;font-size:clamp(26px,3vw,42px);font-weight:900;line-height:1.25;">${escapeHtml(q.text)}</div>
-        ${bodyHtml}
-      </div>
+      <main class="ps-main">
+        <div class="ps-center bty-center">
+          <div class="bty-question">${escapePartyHtml(q.text)}</div>
+          ${bodyHtml}
+        </div>
+      </main>
+
+      <footer class="ps-footer">
+        ${footerHtml}
+      </footer>
       ${zoomOverlay}
     `
   }
@@ -194,13 +585,15 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
+      ensureGameStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.26, 0.05, 0.18],
         bgB: [0.12, 0.08, 0.26],
         accent: [0.93, 0.30, 0.62],
       })
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.className = 'ps-root bty-stage'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = e.target as HTMLElement | null

@@ -1,10 +1,8 @@
-import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
+import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml, type PartyAvatarPlayer } from '@/sdk/party-avatar'
 import { UltimateCodeEngine, type GuessDirection } from './logic'
-
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
-}
 
 function directionLabel(dir: GuessDirection): { text: string; color: string; bg: string } {
   if (dir === 'higher') return { text: '太小 ↑', color: '#bae6fd', bg: 'rgba(14,165,233,0.24)' }
@@ -49,18 +47,18 @@ function bombSvg(tension: number, isBoom: boolean): string {
 
   if (isBoom) {
     return `
-      <div style="position:relative;width:136px;height:136px;display:grid;place-items:center;${shakeAnim}">
-        <div style="position:absolute;inset:-18px;border-radius:999px;background:radial-gradient(circle,rgba(254,240,138,0.92) 0%,rgba(249,115,22,0.72) 45%,rgba(239,68,68,0) 75%);"></div>
-        <div style="position:relative;font-size:96px;line-height:1;filter:drop-shadow(0 0 28px rgba(249,115,22,0.9));">💥</div>
+      <div class="uc-bomb-wrap" style="${shakeAnim}">
+        <div class="uc-bomb-halo" style="background:radial-gradient(circle,rgba(254,240,138,0.92) 0%,rgba(249,115,22,0.72) 45%,rgba(239,68,68,0) 75%);"></div>
+        <div class="uc-boom-emoji">💥</div>
       </div>`
   }
 
   const coreOpacity = (0.18 + tension * 0.58).toFixed(2)
   const sparkRadius = (9 + tension * 6).toFixed(1)
   return `
-    <div style="position:relative;width:136px;height:136px;display:grid;place-items:center;${shakeAnim}">
-      <div style="position:absolute;inset:-10px;border-radius:999px;background:radial-gradient(circle,${heat.glow} 0%,rgba(0,0,0,0) 72%);"></div>
-      <svg viewBox="0 0 140 140" width="128" height="128" style="position:relative;overflow:visible;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.45));">
+    <div class="uc-bomb-wrap" style="${shakeAnim}">
+      <div class="uc-bomb-halo" style="background:radial-gradient(circle,${heat.glow} 0%,rgba(0,0,0,0) 72%);"></div>
+      <svg class="uc-bomb-svg" viewBox="0 0 140 140" style="filter:drop-shadow(0 10px 20px rgba(0,0,0,0.45));">
         <defs>
           <radialGradient id="uc-metal" cx="34%" cy="32%" r="68%">
             <stop offset="0%" stop-color="#64748b"/>
@@ -73,20 +71,14 @@ function bombSvg(tension: number, isBoom: boolean): string {
             <stop offset="100%" stop-color="${heat.main}" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <!-- 導火線 -->
         <path d="M78 36 C86 14, 108 16, 114 28" fill="none" stroke="#d6d3d1" stroke-width="5.5" stroke-linecap="round"/>
         <path d="M78 36 C86 14, 108 16, 114 28" fill="none" stroke="${heat.main}" stroke-width="2.5" stroke-dasharray="4 5" stroke-linecap="round"/>
-        <!-- 火花 -->
         <circle cx="115" cy="28" r="${sparkRadius}" fill="${heat.main}" opacity="0.55" style="animation:uc-spark 0.35s ease-in-out infinite alternate;transform-origin:115px 28px;"/>
         <circle cx="115" cy="28" r="5" fill="#fef9c3"/>
-        <!-- 炸彈頸環 -->
         <rect x="57" y="29" width="26" height="14" rx="5" fill="#475569" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
-        <!-- 主球體 -->
         <circle cx="70" cy="80" r="46" fill="url(#uc-metal)" stroke="${heat.main}" stroke-width="${(2.5 + tension * 3.5).toFixed(1)}" stroke-opacity="${(0.38 + tension * 0.62).toFixed(2)}"/>
         <circle cx="70" cy="80" r="44" fill="url(#uc-core)"/>
-        <!-- 高光 -->
         <ellipse cx="52" cy="60" rx="13" ry="8" transform="rotate(-28 52 60)" fill="rgba(255,255,255,0.28)"/>
-        <!-- 中心溫度符號 -->
         <text x="70" y="90" text-anchor="middle" fill="#fff" font-size="28" font-weight="900" font-family="ui-monospace,SFMono-Regular,monospace" opacity="0.92">${Math.round(tension * 100)}%</text>
       </svg>
     </div>`
@@ -94,20 +86,21 @@ function bombSvg(tension: number, isBoom: boolean): string {
 
 const STYLE_ID = 'uc-stage-styles'
 
-function ensureStyles(container: HTMLElement) {
-  if (container.querySelector(`#${STYLE_ID}`)) return
+function ensureStyles() {
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
   const style = document.createElement('style')
   style.id = STYLE_ID
   style.textContent = `
     @keyframes uc-bomb-breathe {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      50% { transform: scale(1.05); }
     }
     @keyframes uc-bomb-jitter {
       0% { transform: scale(1.02) rotate(-3deg) translate(-1px, 1px); }
-      25% { transform: scale(1.08) rotate(3deg) translate(2px, -1px); }
+      25% { transform: scale(1.07) rotate(3deg) translate(2px, -1px); }
       50% { transform: scale(1.03) rotate(-2deg) translate(-2px, 0px); }
-      75% { transform: scale(1.09) rotate(2deg) translate(1px, 1px); }
+      75% { transform: scale(1.08) rotate(2deg) translate(1px, 1px); }
       100% { transform: scale(1.02) rotate(-3deg) translate(-1px, 1px); }
     }
     @keyframes uc-spark {
@@ -116,28 +109,220 @@ function ensureStyles(container: HTMLElement) {
     }
     @keyframes uc-boom-burst {
       0% { transform: scale(0.4) rotate(-12deg); opacity: 0.4; }
-      45% { transform: scale(1.28) rotate(6deg); opacity: 1; }
+      45% { transform: scale(1.24) rotate(6deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
     @keyframes uc-screen-shake {
       0%, 100% { transform: translate(0, 0); }
-      15% { transform: translate(-12px, 8px); }
-      30% { transform: translate(11px, -7px); }
-      45% { transform: translate(-9px, -6px); }
-      60% { transform: translate(8px, 6px); }
-      75% { transform: translate(-4px, 3px); }
-      90% { transform: translate(3px, -2px); }
+      15% { transform: translate(-10px, 7px); }
+      30% { transform: translate(9px, -6px); }
+      45% { transform: translate(-8px, -5px); }
+      60% { transform: translate(7px, 5px); }
+      75% { transform: translate(-3px, 2px); }
+      90% { transform: translate(2px, -1px); }
     }
     @keyframes uc-flash {
       0% { opacity: 0.78; }
       100% { opacity: 0; }
     }
     @keyframes uc-pop {
-      0% { transform: scale(1.24); filter: brightness(1.45); }
+      0% { transform: scale(1.22); filter: brightness(1.4); }
       100% { transform: scale(1); filter: brightness(1); }
     }
+    .uc-stage-root {
+      background: radial-gradient(circle at 42% 40%, rgba(251,146,60,0.14) 0%, rgba(15,23,42,0.52) 56%, rgba(8,10,20,0.68) 100%);
+    }
+    .uc-stage-root .ps-header {
+      padding-right: 76px;
+    }
+    .uc-stage-root.uc-shake {
+      animation: uc-screen-shake 0.56s ease-out;
+    }
+    .uc-flash-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(254,240,138,0.85) 0%, rgba(239,68,68,0.65) 55%, rgba(127,29,29,0.22) 100%);
+      animation: uc-flash 0.55s ease-out forwards;
+    }
+    .uc-arena-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      min-height: 0;
+    }
+    .uc-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .uc-bomb-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .uc-bomb-halo {
+      position: absolute;
+      inset: -10px;
+      border-radius: 999px;
+    }
+    .uc-bomb-svg {
+      position: relative;
+      width: 106px;
+      height: 106px;
+      overflow: visible;
+    }
+    .uc-boom-emoji {
+      position: relative;
+      font-size: 74px;
+      line-height: 1;
+      filter: drop-shadow(0 0 24px rgba(249,115,22,0.9));
+    }
+    .uc-range-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2.2cqw, 28px);
+      width: 100%;
+    }
+    .uc-range-num {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: clamp(44px, 7.6cqw, 88px);
+      line-height: 0.98;
+      font-weight: 900;
+    }
+    .uc-range-tilde {
+      font-size: clamp(30px, 4.6cqw, 56px);
+      font-weight: 900;
+    }
+    .uc-ruler-wrap {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .uc-status-bar {
+      width: 100%;
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: center;
+    }
+    .uc-history-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .uc-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .uc-history-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: 10px;
+      background: rgba(15,23,42,0.52);
+      font-size: 12px;
+      min-width: 0;
+    }
+    .uc-roster-strip {
+      justify-content: safe center;
+    }
+    .uc-roster-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 5px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      background: rgba(15,23,42,0.58);
+      min-width: 0;
+      max-width: 152px;
+    }
+    .uc-roster-card.uc-is-turn {
+      border-color: #fb923c;
+      background: rgba(251,146,60,0.22);
+      box-shadow: 0 0 14px rgba(251,146,60,0.3);
+    }
+    .uc-roster-card.uc-is-boom {
+      border-color: #fb7185;
+      background: rgba(127,29,29,0.58);
+    }
+    .uc-roster-card.uc-is-offline {
+      opacity: 0.58;
+    }
+    .uc-roster-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.18;
+    }
+    .uc-roster-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 82px;
+    }
+    .uc-roster-score {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    @container party-stage (max-height: 580px) {
+      .uc-arena-card { padding: 10px 14px; gap: 6px; }
+      .uc-bomb-wrap { width: 88px; height: 88px; }
+      .uc-bomb-svg { width: 84px; height: 84px; }
+      .uc-boom-emoji { font-size: 60px; }
+      .uc-range-num { font-size: clamp(38px, 7cqw, 72px); }
+      .uc-history-card { max-height: 162px; }
+    }
+    @container party-stage (max-width: 560px) {
+      .uc-stage-root .ps-header {
+        padding-right: 10px;
+      }
+      .uc-stage-root .ps-split-stage > .uc-side-col {
+        order: -1;
+      }
+      .uc-stage-root .ps-split-stage > .uc-side-col .uc-history-card {
+        display: none;
+      }
+      .uc-arena-card { padding: 8px 10px; gap: 6px; }
+      .uc-bomb-wrap { width: 68px; height: 68px; }
+      .uc-bomb-svg { width: 66px; height: 66px; }
+      .uc-boom-emoji { font-size: 48px; }
+      .uc-range-num { font-size: clamp(34px, 11cqw, 52px); }
+      .uc-range-tilde { font-size: 26px; }
+      .uc-status-bar { padding: 6px 8px; }
+      .uc-roster-strip { justify-content: flex-start; }
+    }
   `
-  container.appendChild(style)
+  document.head.appendChild(style)
 }
 
 function create(ctx: GameContext): MiniGame {
@@ -153,7 +338,7 @@ function create(ctx: GameContext): MiniGame {
 
   let backdrop: ReturnType<typeof mountPartyBackdrop> | null = null
   let root: HTMLElement | null = null
-  let contentEl: HTMLElement | null = null
+  let flashLayer: HTMLElement | null = null
   let lastSec = -1
   let lastPulseRendered = -1
   let lastBoomSeq = 0
@@ -161,6 +346,18 @@ function create(ctx: GameContext): MiniGame {
   let boomAnimHoldSec = 0
   let finished = false
   let pendingRender = false
+
+  function resolveAvatarPlayer(
+    id: string,
+    fallback: { name: string; hex: string; emoji: string },
+  ): RosterPlayer | PartyAvatarPlayer {
+    return ctx.player(id) ?? {
+      id,
+      name: fallback.name,
+      hex: fallback.hex,
+      emoji: fallback.emoji,
+    }
+  }
 
   function syncPlayers() {
     for (const p of ctx.players) {
@@ -190,14 +387,23 @@ function create(ctx: GameContext): MiniGame {
     })
   }
 
+  function triggerFlash() {
+    if (!flashLayer) return
+    flashLayer.innerHTML = '<div class="uc-flash-layer"></div>'
+  }
+
   function render() {
-    if (!contentEl) return
+    if (!root) return
+    ensurePartyStageStyles()
+    ensureStyles()
+
     const isBoom = engine.phase === 'boom' && engine.lastBoom !== null
     const isFinished = engine.phase === 'finished'
     const tension = engine.tension
     const heat = heatColor(tension)
     const cur = engine.currentPlayer()
     const standings = engine.getStandings()
+    const champ = standings[0] ?? null
     const secLeft = Math.max(0, Math.ceil(engine.turnRemainingSec))
     const timePct = Math.max(0, Math.min(100, (engine.turnRemainingSec / Math.max(1, engine.turnSeconds)) * 100))
 
@@ -214,199 +420,224 @@ function create(ctx: GameContext): MiniGame {
     const maxAnim = animateRange && engine.lastChangedSide === 'max' ? 'animation:uc-pop 0.42s cubic-bezier(0.22,1,0.36,1);' : ''
 
     const shouldShake = isBoom && lastBoomSeq !== boomSeq
-    if (shouldShake) lastBoomSeq = boomSeq
-    const stageShake = shouldShake ? 'animation:uc-screen-shake 0.56s ease-out;' : ''
-    const flashOverlay = shouldShake
-      ? '<div style="position:absolute;inset:0;pointer-events:none;z-index:30;background:radial-gradient(circle,rgba(254,240,138,0.85) 0%,rgba(239,68,68,0.65) 55%,rgba(127,29,29,0.25) 100%);animation:uc-flash 0.55s ease-out forwards;"></div>'
-      : ''
+    if (shouldShake) {
+      lastBoomSeq = boomSeq
+      root.classList.remove('uc-shake')
+      void root.offsetWidth
+      root.classList.add('uc-shake')
+      triggerFlash()
+    } else if (!isBoom) {
+      root.classList.remove('uc-shake')
+      if (flashLayer && flashLayer.innerHTML) flashLayer.innerHTML = ''
+    }
 
-    // 歷史縮圈紀錄（最多顯示最新 7 筆）
-    const recentHistory = engine.history.slice(-7).reverse()
+    // 聚光角色立繪卡（踩雷者 / 冠軍 / 輪到猜數字）
+    let spotlightHtml = ''
+    if (isBoom && engine.lastBoom) {
+      const boom = engine.lastBoom
+      const victim = resolveAvatarPlayer(boom.playerId, {
+        name: boom.playerName,
+        hex: boom.hex,
+        emoji: boom.emoji,
+      })
+      spotlightHtml = renderSpotlightCardHtml(victim, {
+        label: '踩中炸彈！',
+        subtitle: `密碼 ${boom.bomb} · +0 分`,
+        badge: '💥',
+        view: 'full',
+        layout: 'hero',
+        size: 'sm',
+        accentColor: '#fb7185',
+        grayscale: true,
+      })
+    } else if (isFinished && champ) {
+      const champPlayer = resolveAvatarPlayer(champ.id, champ)
+      spotlightHtml = renderSpotlightCardHtml(champPlayer, {
+        label: '本場冠軍',
+        subtitle: `總分 ${champ.score}｜中彈 ${champ.hits} 次`,
+        badge: '👑',
+        view: 'full',
+        layout: 'hero',
+        size: 'sm',
+        accentColor: '#facc15',
+      })
+    } else if (cur) {
+      const activePlayer = resolveAvatarPlayer(cur.id, cur)
+      spotlightHtml = renderSpotlightCardHtml(activePlayer, {
+        label: '輪到猜數字',
+        subtitle: engine.availableCount === 1
+          ? `只剩 ${engine.min + 1}！避無可避`
+          : `範圍 ${engine.min + 1} ～ ${engine.max - 1}`,
+        badge: `${secLeft}s`,
+        view: 'full',
+        layout: 'hero',
+        size: 'sm',
+        accentColor: secLeft <= 5 ? '#fb7185' : (cur.hex || '#fb923c'),
+      })
+    }
+
+    // 歷史縮圈紀錄（寬螢幕顯示最新 4 筆於右側欄）
+    const recentHistory = engine.history.slice(-4).reverse()
     const historyHtml = recentHistory.length === 0
-      ? '<div style="padding:18px 8px;text-align:center;color:rgba(255,255,255,0.48);font-size:15px;font-weight:700;">等待第一位玩家出手…</div>'
+      ? '<div style="padding:10px 6px;text-align:center;color:rgba(255,255,255,0.48);font-size:12px;font-weight:700;">等待第一位玩家出手…</div>'
       : recentHistory.map((item) => {
           const dir = directionLabel(item.direction)
+          const p = resolveAvatarPlayer(item.playerId, {
+            name: item.playerName,
+            hex: item.hex,
+            emoji: item.emoji,
+          })
           return `
-            <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(15,23,42,0.52);border:1px solid ${item.direction === 'boom' ? 'rgba(244,63,94,0.65)' : 'rgba(255,255,255,0.1)'};">
-              <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.45);min-width:22px;">#${item.step}</span>
-              <span style="width:24px;height:24px;border-radius:999px;background:${item.hex};display:grid;place-items:center;font-size:13px;flex-shrink:0;">${escapeHtml(item.emoji)}</span>
-              <span style="font-size:13px;font-weight:800;color:rgba(255,255,255,0.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">${escapeHtml(item.playerName)}${item.auto ? '<span style="margin-left:4px;font-size:10px;color:#cbd5e1;opacity:0.8;">(自動)</span>' : ''}</span>
-              <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:17px;font-weight:900;color:#fff;">${item.guess}</span>
-              <span style="font-size:11px;font-weight:900;padding:3px 7px;border-radius:999px;background:${dir.bg};color:${dir.color};white-space:nowrap;">${dir.text}</span>
-              <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;">${item.direction === 'boom' ? '引爆' : `${item.newMin}~${item.newMax}`}</span>
+            <div class="uc-history-row" style="border:1px solid ${item.direction === 'boom' ? 'rgba(244,63,94,0.65)' : 'rgba(255,255,255,0.1)'};">
+              ${renderAvatarHtml(p, { size: 22, view: 'head', ringColor: item.hex })}
+              <span style="font-weight:800;color:rgba(255,255,255,0.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">${escapePartyHtml(item.playerName)}</span>
+              <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">${item.guess}</span>
+              <span style="font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;background:${dir.bg};color:${dir.color};white-space:nowrap;flex-shrink:0;">${dir.text}</span>
             </div>`
         }).join('')
 
-    // 即時得分榜（2～8 人皆舒適不溢出）
-    const compactBoard = standings.length >= 6
-    const standingsHtml = standings.map((row) => {
-      const highlight = row.isCurrent
-        ? `border:2px solid ${heat.main};background:rgba(251,146,60,0.18);box-shadow:0 0 18px rgba(251,146,60,0.28);`
-        : row.rank === 1 && row.score > 0
-          ? 'border:1px solid rgba(250,204,21,0.48);background:rgba(250,204,21,0.1);'
-          : 'border:1px solid rgba(255,255,255,0.1);background:rgba(15,23,42,0.45);'
-      const rankBadge = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
+    // 底部全員得分榜列（皆顯示真實頭像）
+    const rosterHtml = standings.map((row) => {
+      const p = resolveAvatarPlayer(row.id, row)
+      const isExploded = isBoom && engine.lastBoom?.playerId === row.id
+      const cardCls = [
+        'uc-roster-card',
+        !isBoom && !isFinished && row.isCurrent ? 'uc-is-turn' : '',
+        isExploded ? 'uc-is-boom' : '',
+        row.online ? '' : 'uc-is-offline',
+      ].filter(Boolean).join(' ')
+      const badge = isExploded ? '💥' : (row.rank === 1 && row.score > 0 ? '👑' : undefined)
       return `
-        <div style="display:flex;align-items:center;gap:8px;padding:${compactBoard ? '5px 9px' : '7px 11px'};border-radius:12px;${highlight}${row.online ? '' : 'opacity:0.55;'}">
-          <span style="width:22px;text-align:center;font-size:${compactBoard ? '13px' : '15px'};font-weight:900;color:#fde68a;flex-shrink:0;">${rankBadge}</span>
-          <span style="width:${compactBoard ? '26px' : '30px'};height:${compactBoard ? '26px' : '30px'};border-radius:999px;background:${row.hex};display:grid;place-items:center;font-size:${compactBoard ? '14px' : '16px'};flex-shrink:0;">${escapeHtml(row.emoji)}</span>
-          <div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;">
-            <span style="font-size:${compactBoard ? '13px' : '15px'};font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(row.name)}</span>
-            ${row.isCurrent ? '<span style="font-size:10px;font-weight:900;background:#fb923c;color:#0f172a;padding:1px 6px;border-radius:999px;flex-shrink:0;">輪到</span>' : ''}
-            ${!row.online ? '<span style="font-size:10px;font-weight:800;background:rgba(148,163,184,0.3);color:#e2e8f0;padding:1px 6px;border-radius:999px;flex-shrink:0;">離線</span>' : ''}
+        <div class="${cardCls}">
+          ${renderAvatarHtml(p, {
+            size: 36,
+            view: 'head',
+            glow: !isBoom && !isFinished && row.isCurrent,
+            grayscale: isExploded,
+            ringColor: isExploded ? '#fb7185' : (row.isCurrent ? heat.main : row.hex),
+            badge,
+          })}
+          <div class="uc-roster-meta">
+            <span class="uc-roster-name">${escapePartyHtml(row.name)}</span>
+            <span class="uc-roster-score">${row.score}分 · 💥${row.hits}</span>
           </div>
-          <span style="font-size:11px;font-weight:800;color:${row.hits > 0 ? '#fda4af' : 'rgba(255,255,255,0.45)'};white-space:nowrap;">💥×${row.hits}</span>
-          <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:${compactBoard ? '15px' : '17px'};font-weight:900;color:#fef08a;min-width:44px;text-align:right;">${row.score}</span>
         </div>`
     }).join('')
 
-    // 主舞台中央內容（猜數字中 / 引爆揭曉 / 終局）
-    let centerBanner = ''
+    // 主舞台中央提示／引爆橫幅
+    let statusBanner = ''
     if (isBoom && engine.lastBoom) {
       const boom = engine.lastBoom
-      centerBanner = `
-        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 28px;border-radius:24px;background:rgba(127,29,29,0.72);border:2px solid #fb7185;box-shadow:0 0 42px rgba(244,63,94,0.55);text-align:center;width:100%;max-width:680px;box-sizing:border-box;">
-          <div style="font-size:16px;font-weight:900;letter-spacing:0.22em;color:#fde68a;">BOOM!! 炸彈引爆！</div>
-          <div style="display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;">
-            <span style="font-size:22px;font-weight:800;color:#fecdd3;">終極密碼是</span>
-            <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:clamp(54px,6.4vw,88px);line-height:1;font-weight:900;color:#fef08a;text-shadow:0 0 28px rgba(250,204,21,0.75);">${boom.bomb}</span>
+      statusBanner = `
+        <div class="uc-status-bar" style="background:rgba(127,29,29,0.72);border:1.5px solid #fb7185;box-shadow:0 0 28px rgba(244,63,94,0.45);">
+          <div style="font-size:12px;font-weight:900;letter-spacing:0.16em;color:#fde68a;">BOOM!! 終極密碼是 <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:20px;color:#fef08a;">${boom.bomb}</span></div>
+          <div style="font-size:13px;font-weight:900;color:#fff;">
+            ${escapePartyHtml(boom.playerName)} 踩雷 +0 分 ｜ <span style="color:#86efac;">其餘全員 +100 分</span>
           </div>
-          <div style="font-size:20px;font-weight:900;color:#fff;">
-            ${escapeHtml(boom.emoji)} ${escapeHtml(boom.playerName)} 踩中炸彈（+0 分）　｜　<span style="color:#86efac;">其餘全員 +100 分！</span>
-          </div>
-          <div style="font-size:13px;font-weight:800;color:rgba(255,255,255,0.78);">
+          <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.78);">
             ${engine.round >= engine.totalRounds ? '即將揭曉最終排名…' : `第 ${engine.round + 1} 局將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`}
           </div>
         </div>`
     } else if (isFinished) {
-      const champ = standings[0]
-      centerBanner = `
-        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 30px;border-radius:24px;background:rgba(15,23,42,0.72);border:2px solid #facc15;box-shadow:0 0 36px rgba(250,204,21,0.35);text-align:center;width:100%;max-width:680px;box-sizing:border-box;">
-          <div style="font-size:16px;font-weight:900;letter-spacing:0.2em;color:#fde68a;">🏁 全部局數結束</div>
-          <div style="font-size:clamp(28px,3.2vw,44px);font-weight:900;color:#fff;">
-            👑 ${champ ? `${escapeHtml(champ.emoji)} ${escapeHtml(champ.name)}` : '比賽結束'}
+      statusBanner = `
+        <div class="uc-status-bar" style="background:rgba(15,23,42,0.74);border:1.5px solid #facc15;">
+          <div style="font-size:13px;font-weight:900;color:#fde68a;">🏁 全部局數結束</div>
+          <div style="font-size:15px;font-weight:900;color:#fff;">
+            ${champ ? `👑 ${escapePartyHtml(champ.name)} 奪冠（${champ.score} 分 · 中彈 ${champ.hits} 次）` : '比賽結束'}
           </div>
-          ${champ ? `<div style="font-size:18px;font-weight:800;color:#86efac;">總分 ${champ.score} 分｜僅中彈 ${champ.hits} 次</div>` : ''}
         </div>`
     } else {
-      centerBanner = `
-        <div style="display:flex;align-items:center;gap:16px;padding:12px 22px;border-radius:22px;background:rgba(15,23,42,0.6);border:2px solid ${cur ? cur.hex : 'rgba(255,255,255,0.2)'};box-shadow:0 0 28px ${cur ? `${cur.hex}44` : 'transparent'};width:100%;max-width:680px;box-sizing:border-box;">
-          <div style="width:56px;height:56px;border-radius:999px;background:${cur?.hex ?? '#fb923c'};display:grid;place-items:center;font-size:30px;flex-shrink:0;box-shadow:0 6px 18px rgba(0,0,0,0.35);">${escapeHtml(cur?.emoji ?? '🎲')}</div>
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
-              <div style="font-size:clamp(20px,2.2vw,30px);font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                輪到 <span style="color:${cur?.hex ?? '#fde68a'};">${escapeHtml(cur?.name ?? '')}</span>
-              </div>
-              <div style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:clamp(20px,2.2vw,28px);font-weight:900;color:${secLeft <= 5 ? '#fda4af' : '#fde68a'};white-space:nowrap;">
-                ${secLeft}s
-              </div>
-            </div>
-            <div style="height:9px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
-              <div style="height:100%;width:${timePct.toFixed(1)}%;border-radius:999px;background:${secLeft <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#fbbf24,#f97316)'};transition:width 0.18s linear;"></div>
-            </div>
-            <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.75);">
-              ${engine.availableCount === 1
-                ? `<span style="color:#fda4af;font-weight:900;">⚠️ 只剩下最後一個數字 ${engine.min + 1}！避無可避！</span>`
-                : `請在手機輸入 <span style="color:#fde68a;font-weight:900;">${engine.min + 1} ～ ${engine.max - 1}</span> 之間的整數`}
-            </div>
+      statusBanner = `
+        <div class="uc-status-bar" style="background:rgba(15,23,42,0.58);border:1.5px solid ${cur ? `${cur.hex}aa` : 'rgba(255,255,255,0.18)'};">
+          <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+            <div style="height:100%;width:${timePct.toFixed(1)}%;border-radius:999px;background:${secLeft <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#fbbf24,#f97316)'};transition:width 0.18s linear;"></div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:rgba(255,255,255,0.85);">
+            ${engine.availableCount === 1
+              ? `<span style="color:#fda4af;font-weight:900;">⚠️ 只剩下最後一個數字 ${engine.min + 1}！避無可避！</span>`
+              : `請在手機輸入 <span style="color:#fde68a;font-weight:900;">${engine.min + 1} ～ ${engine.max - 1}</span> 之間的整數（剩 <span style="color:${secLeft <= 5 ? '#fda4af' : '#fde68a'};font-weight:900;">${secLeft}s</span>）`}
           </div>
         </div>`
     }
 
-    // 刻度文字
     const tick1 = engine.initialMin
     const tick2 = Math.round(engine.initialMin + span * 0.25)
     const tick3 = Math.round(engine.initialMin + span * 0.5)
     const tick4 = Math.round(engine.initialMin + span * 0.75)
     const tick5 = engine.initialMax
 
-    contentEl.innerHTML = `
-      ${flashOverlay}
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:20px 30px 22px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,'PingFang TC','Noto Sans TC',sans-serif;background:radial-gradient(circle at 42% 40%,rgba(251,146,60,0.12) 0%,rgba(15,23,42,0.52) 56%,rgba(8,10,20,0.68) 100%);overflow:hidden;${stageShake}">
-        <!-- 頂部狀態列（右側預留 76px 避開系統齒輪按鈕） -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:76px;flex-shrink:0;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;font-weight:900;padding:7px 16px;border-radius:999px;font-size:18px;box-shadow:0 4px 16px rgba(249,115,22,0.38);">💣 終極密碼</span>
-            <span style="background:rgba(15,23,42,0.58);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(8px);padding:7px 14px;border-radius:999px;font-weight:800;font-size:16px;">第 ${engine.round} / ${engine.totalRounds} 局</span>
-            <span style="background:rgba(15,23,42,0.58);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(8px);padding:7px 14px;border-radius:999px;font-weight:800;font-size:16px;color:#fde68a;">範圍 1 ~ ${engine.initialMax}</span>
-            <span style="background:rgba(251,146,60,0.2);border:1px solid ${heat.main}88;padding:7px 14px;border-radius:999px;font-weight:900;font-size:15px;color:#fed7aa;">剩 ${engine.availableCount} 個可猜數</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            ${!isFinished ? `<button data-act="finish" style="cursor:pointer;border:1px solid rgba(255,255,255,0.24);border-radius:12px;padding:7px 13px;font-size:13px;font-weight:800;background:rgba(15,23,42,0.55);color:rgba(255,255,255,0.9);backdrop-filter:blur(8px);">立即結算</button>` : ''}
+    root.innerHTML = `
+      <header class="ps-header">
+        <div class="ps-header-group">
+          <span class="ps-badge" style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;box-shadow:0 4px 14px rgba(249,115,22,0.38);">💣 終極密碼</span>
+          <span class="ps-badge" style="background:rgba(15,23,42,0.62);border:1px solid rgba(255,255,255,0.16);color:#fff;">第 ${engine.round}/${engine.totalRounds} 局</span>
+          <span class="ps-badge" style="background:rgba(251,146,60,0.22);border:1px solid ${heat.main}88;color:#fed7aa;">剩 ${engine.availableCount} 數</span>
+        </div>
+        <div class="ps-header-group">
+          ${!isFinished ? `<button type="button" class="ps-btn" data-act="finish" style="cursor:pointer;border:1px solid rgba(255,255,255,0.24);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;background:rgba(15,23,42,0.58);color:#fff;">立即結算</button>` : ''}
+        </div>
+      </header>
+
+      <main class="ps-main">
+        <div class="ps-center">
+          <div class="ps-split-stage">
+            <section class="ps-card uc-arena-card">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                ${bombSvg(tension, isBoom)}
+                <div style="font-size:11px;font-weight:900;letter-spacing:0.14em;color:${isBoom ? '#fecdd3' : heat.fuse};">
+                  ${isBoom ? 'DETONATED' : tension >= 0.75 ? '極度危險・隨時引爆' : tension >= 0.45 ? '溫度急升・步步逼近' : '安全距離尚寬・小心縮圈'}
+                </div>
+              </div>
+
+              <div class="uc-range-row">
+                <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
+                  <span style="font-size:11px;font-weight:800;color:#7dd3fc;">下限（不含）</span>
+                  <div class="uc-range-num" style="color:#e0f2fe;text-shadow:0 0 22px rgba(56,189,248,0.45);${minAnim}">${engine.min}</div>
+                </div>
+                <div class="uc-range-tilde" style="color:${heat.main};text-shadow:0 0 16px ${heat.glow};">~</div>
+                <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
+                  <span style="font-size:11px;font-weight:800;color:#fcd34d;">上限（不含）</span>
+                  <div class="uc-range-num" style="color:#fef3c7;text-shadow:0 0 22px rgba(251,191,36,0.45);${maxAnim}">${engine.max}</div>
+                </div>
+              </div>
+
+              <div class="uc-ruler-wrap">
+                <div style="position:relative;height:20px;border-radius:999px;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.16);overflow:visible;">
+                  <div style="position:absolute;top:2px;bottom:2px;left:${safeStartPct.toFixed(2)}%;width:${safeWidthPct.toFixed(2)}%;border-radius:999px;background:linear-gradient(90deg,#38bdf8 0%,${heat.main} 50%,#fbbf24 100%);box-shadow:0 0 16px ${heat.glow};transition:left 0.32s cubic-bezier(0.22,1,0.36,1),width 0.32s cubic-bezier(0.22,1,0.36,1);"></div>
+                  ${markerPct !== null ? `
+                    <div style="position:absolute;top:-5px;bottom:-5px;left:${markerPct.toFixed(2)}%;width:3px;margin-left:-1.5px;border-radius:3px;background:${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};box-shadow:0 0 8px ${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};">
+                      <div style="position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;background:${lastEntry?.direction === 'boom' ? '#e11d48' : 'rgba(15,23,42,0.92)'};color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,0.28);">${lastEntry?.guess}</div>
+                    </div>` : ''}
+                </div>
+                <div style="display:flex;justify-content:space-between;font-family:ui-monospace,SFMono-Regular,monospace;font-size:10px;font-weight:800;color:rgba(255,255,255,0.52);padding:0 2px;">
+                  <span>${tick1}</span><span>${tick2}</span><span>${tick3}</span><span>${tick4}</span><span>${tick5}</span>
+                </div>
+              </div>
+
+              ${statusBanner}
+            </section>
+
+            <aside class="uc-side-col">
+              ${spotlightHtml}
+              <div class="ps-card uc-history-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                  <span style="font-size:12px;font-weight:900;color:#7dd3fc;">📜 近期縮圈</span>
+                  <span style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.52);">共 ${engine.history.length} 步</span>
+                </div>
+                <div class="uc-history-list">
+                  ${historyHtml}
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
+      </main>
 
-        <!-- 主體兩欄 -->
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,0.88fr);gap:18px;align-items:stretch;">
-          <!-- 左側主舞台 -->
-          <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;padding:20px 26px;border-radius:26px;background:rgba(15,23,42,0.44);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);min-height:0;position:relative;overflow:hidden;">
-            <!-- 動態炸彈 -->
-            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-              ${bombSvg(tension, isBoom)}
-              <div style="font-size:12px;font-weight:900;letter-spacing:0.18em;color:${isBoom ? '#fecdd3' : heat.fuse};text-transform:uppercase;">
-                ${isBoom ? 'DETONATED' : tension >= 0.75 ? '極度危險・隨時引爆' : tension >= 0.45 ? '溫度急升・步步逼近' : '安全距離尚寬・小心縮圈'}
-              </div>
-            </div>
-
-            <!-- 超大區間顯示 -->
-            <div style="display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.4vw,34px);width:100%;">
-              <div style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:110px;">
-                <span style="font-size:12px;font-weight:800;color:#7dd3fc;letter-spacing:0.1em;">下限（不含）</span>
-                <div style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:clamp(54px,6.6vw,108px);line-height:0.98;font-weight:900;color:#e0f2fe;text-shadow:0 0 26px rgba(56,189,248,0.45);${minAnim}">${engine.min}</div>
-              </div>
-              <div style="font-size:clamp(38px,4.5vw,66px);font-weight:900;color:${heat.main};text-shadow:0 0 18px ${heat.glow};">~</div>
-              <div style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:110px;">
-                <span style="font-size:12px;font-weight:800;color:#fcd34d;letter-spacing:0.1em;">上限（不含）</span>
-                <div style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:clamp(54px,6.6vw,108px);line-height:0.98;font-weight:900;color:#fef3c7;text-shadow:0 0 26px rgba(251,191,36,0.45);${maxAnim}">${engine.max}</div>
-              </div>
-            </div>
-
-            <!-- 進度尺規條 -->
-            <div style="width:100%;max-width:720px;display:flex;flex-direction:column;gap:6px;">
-              <div style="position:relative;height:26px;border-radius:999px;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.16);overflow:visible;">
-                <!-- 安全區間高亮 -->
-                <div style="position:absolute;top:2px;bottom:2px;left:${safeStartPct.toFixed(2)}%;width:${safeWidthPct.toFixed(2)}%;border-radius:999px;background:linear-gradient(90deg,#38bdf8 0%,${heat.main} 50%,#fbbf24 100%);box-shadow:0 0 18px ${heat.glow};transition:left 0.32s cubic-bezier(0.22,1,0.36,1),width 0.32s cubic-bezier(0.22,1,0.36,1);"></div>
-                <!-- 上一手指標 -->
-                ${markerPct !== null ? `
-                  <div style="position:absolute;top:-7px;bottom:-7px;left:${markerPct.toFixed(2)}%;width:4px;margin-left:-2px;border-radius:4px;background:${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};box-shadow:0 0 10px ${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};transition:left 0.25s ease;">
-                    <div style="position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:3px;font-size:11px;font-weight:900;padding:1px 6px;border-radius:999px;background:${lastEntry?.direction === 'boom' ? '#e11d48' : 'rgba(15,23,42,0.9)'};color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,0.28);">${lastEntry?.guess}</div>
-                  </div>` : ''}
-              </div>
-              <div style="display:flex;justify-content:space-between;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:800;color:rgba(255,255,255,0.52);padding:0 2px;">
-                <span>${tick1}</span><span>${tick2}</span><span>${tick3}</span><span>${tick4}</span><span>${tick5}</span>
-              </div>
-            </div>
-
-            <!-- 當回合名牌／引爆揭曉 -->
-            ${centerBanner}
-          </div>
-
-          <!-- 右側資訊欄 -->
-          <div style="display:flex;flex-direction:column;gap:14px;min-height:0;">
-            <!-- 即時得分榜 -->
-            <div style="display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:22px;background:rgba(15,23,42,0.48);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);flex-shrink:0;max-height:52%;overflow:hidden;">
-              <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-                <span style="font-size:15px;font-weight:900;color:#fde68a;letter-spacing:0.06em;">🏆 即時得分榜</span>
-                <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.55);">未中彈 +100 分</span>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:${compactBoard ? '5px' : '6px'};overflow-y:auto;">
-                ${standingsHtml}
-              </div>
-            </div>
-
-            <!-- 歷史縮圈紀錄 -->
-            <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:22px;background:rgba(15,23,42,0.48);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);overflow:hidden;">
-              <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-                <span style="font-size:15px;font-weight:900;color:#7dd3fc;letter-spacing:0.06em;">📜 歷史縮圈紀錄</span>
-                <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.55);">本局共 ${engine.history.length} 步</span>
-              </div>
-              <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;">
-                ${historyHtml}
-              </div>
-            </div>
-          </div>
+      <footer class="ps-footer">
+        <div class="ps-roster-strip uc-roster-strip">
+          ${rosterHtml}
         </div>
-      </div>`
+      </footer>`
   }
 
   function finishNow() {
@@ -429,18 +660,20 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
+      ensureStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.09, 0.05, 0.16],
         bgB: [0.24, 0.06, 0.13],
         accent: [0.98, 0.52, 0.18],
       })
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
-      ensureStyles(root)
-      contentEl = document.createElement('div')
-      contentEl.style.cssText = 'position:absolute;inset:0;'
-      root.appendChild(contentEl)
+      root.className = 'ps-root uc-stage-root'
       ctx.stage.appendChild(root)
+
+      flashLayer = document.createElement('div')
+      flashLayer.style.cssText = 'position:absolute;inset:0;z-index:5;pointer-events:none;'
+      ctx.stage.appendChild(flashLayer)
 
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const btn = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
@@ -536,9 +769,10 @@ function create(ctx: GameContext): MiniGame {
     destroy() {
       backdrop?.destroy()
       backdrop = null
+      flashLayer?.remove()
+      flashLayer = null
       root?.remove()
       root = null
-      contentEl = null
     },
   }
 }

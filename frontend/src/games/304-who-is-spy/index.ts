@@ -1,9 +1,158 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
-import { SpyEngine, type SpyRole } from './logic'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml, type PartyAvatarPlayer } from '@/sdk/party-avatar'
+import { SpyEngine, type SpyRole, type SpySeat } from './logic'
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch))
+const STYLE_ID = 'wpg-304-spy-css'
+
+function ensureGameStyles(): void {
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = `
+.spy-stage {
+  background: linear-gradient(135deg, rgba(24, 10, 48, 0.44) 0%, rgba(2, 6, 23, 0.38) 100%);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.spy-header { padding-right: 76px; }
+.spy-title-badge { background: #f43f5e; color: #fff; font-size: 15px; padding: 5px 14px; }
+.spy-round-badge { background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 14px; padding: 5px 12px; }
+.spy-cat-badge { background: rgba(251, 191, 36, 0.2); color: #fde68a; font-size: 14px; padding: 5px 12px; }
+.spy-timer {
+  font-size: 19px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  min-width: 58px;
+  text-align: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.spy-btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.spy-btn-green { background: #10b981; color: #0f172a; }
+.spy-btn-amber { background: #f59e0b; color: #0f172a; }
+.spy-btn-rose { background: #f43f5e; color: #fff; }
+.spy-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.spy-center {
+  max-width: 1120px;
+  gap: 12px;
+}
+.spy-banner {
+  width: 100%;
+  text-align: center;
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 900;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.spy-spotlight {
+  width: min(100%, 560px);
+}
+.spy-villains-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.spy-villains-row .pa-spotlight {
+  flex: 1 1 220px;
+  max-width: 340px;
+}
+.spy-seat-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+.spy-seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  min-width: 0;
+}
+.spy-seat-speaking {
+  border: 2.5px solid #fbbf24;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.42);
+  background: rgba(251, 191, 36, 0.12);
+}
+.spy-seat-dead {
+  border: 2px solid rgba(244, 63, 94, 0.45);
+  background: rgba(15, 23, 42, 0.45);
+  opacity: 0.72;
+}
+.spy-seat-name {
+  font-size: 16px;
+  font-weight: 900;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spy-speech-note {
+  font-size: 12px;
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.14);
+  padding: 4px 10px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 100%;
+  word-break: break-word;
+}
+.spy-votes {
+  font-size: 13px;
+  font-weight: 900;
+  color: #fda4af;
+}
+.spy-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(248, 250, 252, 0.85);
+}
+@container party-stage (max-height: 580px) {
+  .spy-center { gap: 8px; }
+  .spy-seat-grid { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .spy-seat { padding: 9px 8px; gap: 5px; }
+}
+@container party-stage (max-width: 560px) {
+  .spy-header { padding-right: 52px; }
+  .spy-title-badge, .spy-round-badge, .spy-cat-badge { font-size: 12px; padding: 3px 9px; }
+  .spy-timer { font-size: 15px; min-width: 48px; padding: 3px 8px; }
+  .spy-btn { font-size: 12px; padding: 6px 9px; }
+  .spy-seat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .spy-seat-name { font-size: 14px; }
+}
+`
+  document.head.appendChild(style)
 }
 
 const ROLE_BADGE: Record<SpyRole, { label: string; bg: string }> = {
@@ -36,6 +185,19 @@ function create(ctx: GameContext): MiniGame {
   let lastSec = -1
   let finished = false
 
+  function avatarPlayerForSeat(seat: SpySeat): PartyAvatarPlayer {
+    if (!seat.isAI) {
+      const rp = ctx.player(seat.id)
+      if (rp) return rp
+    }
+    return {
+      id: seat.id,
+      name: seat.name,
+      hex: seat.hex,
+      emoji: seat.isAI ? '🤖' : '🕵️',
+    }
+  }
+
   function syncPlayers() {
     for (const p of ctx.players) {
       ctx.sendToPlayers({ spyView: engine.playerView(p.id) }, [p.id])
@@ -47,20 +209,21 @@ function create(ctx: GameContext): MiniGame {
     const speakerId = engine.currentSpeakerId()
     const isFinished = engine.phase === 'finished'
     const vr = engine.lastVoteResult
+    const aliveCount = engine.aliveSeats().length
 
     let actions = ''
     if (engine.phase === 'reveal_words') {
-      actions = '<button data-act="start_speak" style="cursor:pointer;border:none;border-radius:14px;padding:12px 20px;font-size:16px;font-weight:900;background:#10b981;color:#0f172a;">開始發言</button>'
+      actions = '<button data-act="start_speak" class="ps-btn spy-btn spy-btn-green">開始發言</button>'
     } else if (engine.phase === 'speaking') {
-      actions = '<button data-act="skip_speak" style="cursor:pointer;border:none;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:900;background:#f59e0b;color:#0f172a;">跳過此人</button>'
-        + '<button data-act="force_vote" style="cursor:pointer;border:none;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:900;background:#f43f5e;color:#fff;">直接投票</button>'
+      actions = '<button data-act="skip_speak" class="ps-btn spy-btn spy-btn-amber">跳過此人</button>'
+        + '<button data-act="force_vote" class="ps-btn spy-btn spy-btn-rose">直接投票</button>'
     } else if (engine.phase === 'voting') {
-      actions = '<button data-act="end_vote" style="cursor:pointer;border:none;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:900;background:#f43f5e;color:#fff;">結束投票</button>'
+      actions = '<button data-act="end_vote" class="ps-btn spy-btn spy-btn-rose">結束投票</button>'
     } else if (engine.phase === 'vote_result') {
-      actions = `<button data-act="next_round" style="cursor:pointer;border:none;border-radius:14px;padding:12px 20px;font-size:16px;font-weight:900;background:#10b981;color:#0f172a;">${engine.winner ? '揭曉結果' : '下一輪發言'}</button>`
+      actions = `<button data-act="next_round" class="ps-btn spy-btn spy-btn-green">${engine.winner ? '揭曉結果' : '下一輪發言'}</button>`
     }
     if (!isFinished) {
-      actions += '<button data-act="finish" style="cursor:pointer;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;background:rgba(255,255,255,.1);color:#fff;">立即結算</button>'
+      actions += '<button data-act="finish" class="ps-btn spy-btn spy-btn-ghost">立即結算</button>'
     }
 
     const cards = engine.seats
@@ -68,72 +231,133 @@ function create(ctx: GameContext): MiniGame {
         const isSpeaker = engine.phase === 'speaking' && s.id === speakerId
         const voted = engine.phase === 'voting' && engine.votes.has(s.id)
         const votesGot = (engine.phase === 'vote_result' || isFinished) ? (vr?.tally[s.id] ?? 0) : 0
-        const border = isSpeaker
-          ? 'border:3px solid #fbbf24;box-shadow:0 0 28px rgba(251,191,36,.45);'
-          : !s.alive
-            ? 'border:2px solid rgba(244,63,94,.45);opacity:.55;'
-            : 'border:2px solid rgba(255,255,255,.18);'
+        const seatCls = [
+          'spy-seat',
+          isSpeaker ? 'spy-seat-speaking' : !s.alive ? 'spy-seat-dead' : '',
+        ].filter(Boolean).join(' ')
         const badge = isFinished
-          ? `<span style="background:${ROLE_BADGE[s.role].bg};color:#0f172a;font-weight:900;padding:4px 12px;border-radius:999px;font-size:14px;">${ROLE_BADGE[s.role].label}${s.role === 'blank' ? '' : `・${escapeHtml(s.word)}`}</span>`
+          ? `<span class="ps-badge" style="background:${ROLE_BADGE[s.role].bg};color:#0f172a;text-shadow:none;">${ROLE_BADGE[s.role].label}${s.role === 'blank' ? '' : `・${escapePartyHtml(s.word)}`}</span>`
           : !s.alive
-            ? '<span style="background:rgba(244,63,94,.3);color:#fecdd3;font-weight:800;padding:4px 12px;border-radius:999px;font-size:14px;">💀 已出局</span>'
+            ? '<span class="ps-badge" style="background:rgba(244,63,94,.32);color:#fecdd3;">💀 已出局</span>'
             : isSpeaker
-              ? '<span style="background:#fbbf24;color:#0f172a;font-weight:900;padding:4px 12px;border-radius:999px;font-size:14px;">🎤 發言中</span>'
+              ? '<span class="ps-badge" style="background:#fbbf24;color:#0f172a;text-shadow:none;">🎤 發言中</span>'
               : voted
-                ? '<span style="background:rgba(56,189,248,.3);color:#bae6fd;font-weight:800;padding:4px 12px;border-radius:999px;font-size:14px;">🗳️ 已投票</span>'
+                ? '<span class="ps-badge" style="background:rgba(56,189,248,.3);color:#bae6fd;">🗳️ 已投票</span>'
                 : engine.phase === 'reveal_words' && s.ready
-                  ? '<span style="background:rgba(16,185,129,.3);color:#a7f3d0;font-weight:800;padding:4px 12px;border-radius:999px;font-size:14px;">✅ 已看牌</span>'
-                  : '<span style="opacity:.6;font-size:14px;font-weight:700;">等待中</span>'
+                  ? '<span class="ps-badge" style="background:rgba(16,185,129,.3);color:#a7f3d0;">✅ 已看牌</span>'
+                  : '<span class="ps-badge" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.72);">等待中</span>'
+        const avatarHtml = renderAvatarHtml(avatarPlayerForSeat(s), {
+          size: 60,
+          view: 'head',
+          grayscale: !s.alive,
+          glow: isSpeaker,
+          ringColor: isSpeaker ? '#fbbf24' : !s.alive ? '#f43f5e' : s.hex,
+          badge: s.isAI ? 'AI' : undefined,
+        })
         return `
-          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 18px;border-radius:24px;background:rgba(255,255,255,.08);${border}">
-            <div style="width:54px;height:54px;border-radius:999px;background:${s.hex};display:grid;place-items:center;font-size:26px;font-weight:900;color:#0f172a;">${s.isAI ? '🤖' : escapeHtml(s.name.slice(0, 1))}</div>
-            <div style="font-size:24px;font-weight:900;text-align:center;">${escapeHtml(s.name)}</div>
+          <div class="${seatCls}">
+            ${avatarHtml}
+            <div class="spy-seat-name">${escapePartyHtml(s.name)}</div>
             ${badge}
-            ${isSpeaker && s.speechNote ? `<div style="font-size:16px;color:#fde68a;background:rgba(251,191,36,.12);padding:8px 14px;border-radius:12px;text-align:center;">「${escapeHtml(s.speechNote)}」</div>` : ''}
-            ${votesGot > 0 ? `<div style="font-size:18px;font-weight:900;color:#fda4af;">獲 ${votesGot} 票</div>` : ''}
+            ${isSpeaker && s.speechNote ? `<div class="spy-speech-note">「${escapePartyHtml(s.speechNote)}」</div>` : ''}
+            ${votesGot > 0 ? `<div class="spy-votes">獲 ${votesGot} 票</div>` : ''}
           </div>`
       })
       .join('')
 
-    let banner = ''
+    let focusHtml = ''
     if (engine.phase === 'vote_result' && vr) {
       const target = vr.eliminatedId ? engine.seat(vr.eliminatedId) : null
-      banner = target
-        ? `🗳️ 本輪淘汰：${escapeHtml(target.name)}${vr.forcedBreakTie ? '（連續平票隨機淘汰）' : ''}`
-        : '⚖️ 投票平手！本輪無人淘汰'
+      focusHtml = target
+        ? renderSpotlightCardHtml(avatarPlayerForSeat(target), {
+            label: '本輪淘汰',
+            subtitle: vr.forcedBreakTie ? '連續平票隨機淘汰' : `獲得 ${vr.tally[target.id] ?? 0} 票出局`,
+            badge: '💀 出局',
+            view: 'full',
+            layout: 'row',
+            size: 'md',
+            accentColor: '#f43f5e',
+            grayscale: true,
+            glow: true,
+            className: 'spy-spotlight',
+          })
+        : '<div class="spy-banner">⚖️ 投票平手！本輪無人淘汰</div>'
     } else if (isFinished) {
-      banner = `${engine.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！'}　平民詞：${escapeHtml(engine.civilianWord)}　／　臥底詞：${escapeHtml(engine.spyWord)}`
+      const villains = engine.seats.filter((s) => s.role === 'spy' || s.role === 'blank')
+      const villainCards = villains
+        .map((v) =>
+          renderSpotlightCardHtml(avatarPlayerForSeat(v), {
+            label: `${ROLE_BADGE[v.role].label}揭曉`,
+            subtitle: v.role === 'blank' ? '白板（無底牌詞）' : `底牌：${v.word}`,
+            badge: v.alive ? '存活' : `第 ${v.eliminatedRound} 輪出局`,
+            view: 'full',
+            layout: 'row',
+            size: 'sm',
+            accentColor: ROLE_BADGE[v.role].bg,
+            grayscale: !v.alive,
+            glow: v.alive,
+          }),
+        )
+        .join('')
+      focusHtml = `
+        <div class="spy-banner">
+          ${engine.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！'}　平民詞：${escapePartyHtml(engine.civilianWord)}　／　臥底詞：${escapePartyHtml(engine.spyWord)}
+        </div>
+        ${villainCards ? `<div class="spy-villains-row">${villainCards}</div>` : ''}`
     } else if (engine.phase === 'reveal_words') {
-      banner = '📱 請各自在手機上偷看底牌，不要被旁邊看到！'
+      focusHtml = '<div class="spy-banner">📱 請各自在手機上偷看底牌，不要被旁邊看到！</div>'
     } else if (engine.phase === 'speaking') {
       const cur = engine.seat(speakerId)
-      banner = `🎤 輪到「${escapeHtml(cur?.name ?? '')}」發言，說完請按手機「發言完畢」`
+      focusHtml = cur
+        ? renderSpotlightCardHtml(avatarPlayerForSeat(cur), {
+            label: '輪到發言',
+            subtitle: cur.speechNote ? `「${cur.speechNote}」` : '說完請按手機「發言完畢」',
+            badge: '🎤 發言中',
+            view: 'full',
+            layout: 'row',
+            size: 'md',
+            accentColor: '#fbbf24',
+            glow: true,
+            className: 'spy-spotlight',
+          })
+        : '<div class="spy-banner">🎤 輪流發言中…</div>'
     } else if (engine.phase === 'voting') {
-      banner = `🗳️ 請在手機上匿名投票淘汰最可疑的人（${engine.votes.size}/${engine.aliveSeats().length}）`
+      focusHtml = `<div class="spy-banner">🗳️ 請在手機上匿名投票淘汰最可疑的人（${engine.votes.size} / ${aliveCount}）</div>`
     }
 
     root.innerHTML = `
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:22px;padding:28px 40px;background:linear-gradient(135deg,rgba(24,10,48,0.42) 0%,rgba(2,6,23,0.34) 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:76px;">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <span style="background:#f43f5e;color:#fff;font-weight:900;padding:8px 18px;border-radius:999px;font-size:20px;">🕵️ 誰是臥底</span>
-            <span style="background:rgba(255,255,255,.14);padding:8px 16px;border-radius:999px;font-weight:800;font-size:18px;">第 ${engine.round} 輪・${PHASE_LABEL[engine.phase] ?? ''}</span>
-            <span style="background:rgba(251,191,36,.2);color:#fde68a;padding:8px 16px;border-radius:999px;font-weight:800;font-size:18px;">提示分類：${escapeHtml(engine.wordPair.category)}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            ${!isFinished ? `<div style="font-size:28px;font-weight:900;padding:6px 16px;border-radius:16px;background:rgba(255,255,255,.14);min-width:74px;text-align:center;">${Math.ceil(engine.remainingSec)}s</div>` : ''}
+      <header class="ps-header spy-header">
+        <div class="ps-header-group">
+          <span class="ps-badge spy-title-badge">🕵️ 誰是臥底</span>
+          <span class="ps-badge spy-round-badge">第 ${engine.round} 輪・${PHASE_LABEL[engine.phase] ?? ''}</span>
+          <span class="ps-badge spy-cat-badge">提示分類：${escapePartyHtml(engine.wordPair.category)}</span>
+        </div>
+        <div class="ps-header-group">
+          ${!isFinished ? `<div class="spy-timer">${Math.ceil(engine.remainingSec)}s</div>` : ''}
+          <div class="ps-actions" style="width:auto;">
             ${actions}
           </div>
         </div>
+      </header>
 
-        <div style="text-align:center;font-size:clamp(22px,2.4vw,34px);font-weight:900;padding:16px 24px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);">
-          ${banner}
+      <main class="ps-main">
+        <div class="ps-center spy-center">
+          ${focusHtml}
+          <div class="spy-seat-grid">
+            ${cards}
+          </div>
         </div>
+      </main>
 
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-content:center;">
-          ${cards}
+      <footer class="ps-footer">
+        <div class="spy-footer-bar">
+          <span>存活 ${aliveCount} / ${engine.seats.length} 人</span>
+          <span>・</span>
+          <span>臥底 ${engine.seats.filter((s) => s.role === 'spy').length} 位${engine.seats.some((s) => s.role === 'blank') ? `・白板 ${engine.seats.filter((s) => s.role === 'blank').length} 位` : ''}</span>
+          <span>・</span>
+          <span>${isFinished ? '全部底牌已公開' : '切記別把詞彙講得太明顯'}</span>
         </div>
-      </div>
+      </footer>
     `
   }
 
@@ -183,13 +407,15 @@ function create(ctx: GameContext): MiniGame {
 
   return {
     initialize() {
+      ensurePartyStageStyles()
+      ensureGameStyles()
       backdrop = mountPartyBackdrop(ctx, {
         bgA: [0.12, 0.05, 0.24],
         bgB: [0.05, 0.08, 0.18],
         accent: [0.95, 0.25, 0.42],
       })
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
+      root.className = 'ps-root spy-stage'
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null

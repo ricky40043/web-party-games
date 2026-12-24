@@ -1,5 +1,12 @@
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
+import { ensurePartyStageStyles } from '@/sdk/party-stage'
+import {
+  escapePartyHtml,
+  renderAvatarHtml,
+  renderSpotlightCardHtml,
+  type PartyAvatarPlayer,
+} from '@/sdk/party-avatar'
 import {
   PASS_SCORE,
   themeLabel,
@@ -7,41 +14,195 @@ import {
   type WordChainPublicSnapshot,
 } from './logic'
 
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (ch) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch
-  ))
-}
-
 const STYLE_ID = 'wc-stage-styles'
 
-function ensureStyles(container: HTMLElement) {
-  if (container.querySelector(`#${STYLE_ID}`)) return
+function ensureStyles() {
+  ensurePartyStageStyles()
+  if (typeof document === 'undefined' || !document.head) return
+  if (document.getElementById(STYLE_ID)) return
   const style = document.createElement('style')
   style.id = STYLE_ID
   style.textContent = `
+    .wc-alert-edge {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      box-shadow: inset 0 0 84px rgba(244,63,94,0.68);
+      transition: opacity 0.25s;
+    }
+    .wc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.58fr) minmax(240px, 0.88fr);
+      gap: 12px;
+      width: 100%;
+      align-items: stretch;
+    }
+    .wc-stage-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .wc-topic-card {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.26);
+    }
+    .wc-topic-title {
+      margin-top: 2px;
+      font-size: clamp(22px, 3.2vw, 40px);
+      font-weight: 900;
+      line-height: 1.18;
+      color: #fff;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.48);
+      word-break: break-word;
+    }
+    .wc-turn-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(15,23,42,0.58);
+      border: 2px solid rgba(255,255,255,0.2);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .wc-turn-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+    }
+    .wc-timer-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 72px;
+      flex-shrink: 0;
+    }
+    .wc-timer-num {
+      font-family: ui-monospace, monospace;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 900;
+      line-height: 1;
+      text-align: right;
+      text-shadow: 0 0 20px rgba(255,255,255,0.22);
+    }
+    .wc-wall {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.48);
+      border: 1px solid rgba(255,255,255,0.14);
+      max-height: 100px;
+      overflow: hidden;
+    }
+    .wc-wall-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .wc-side-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .wc-standing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 290px;
+    }
+    .wc-footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    .wc-btn {
+      cursor: pointer;
+      min-width: 104px;
+      min-height: 40px;
+      flex: 1 1 auto;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .wc-btn:active { transform: translateY(1px) scale(0.98) !important; }
+    .wc-btn:hover { filter: brightness(1.08); }
+    .wc-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+    .wc-roster-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(15,23,42,0.62);
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    @container party-stage (min-width: 720px) {
+      .wc-root .ps-header { padding-right: 76px; }
+    }
+    @container party-stage (max-height: 580px) {
+      .wc-topic-card { padding: 7px 12px; }
+      .wc-topic-title { font-size: clamp(20px, 2.8vw, 32px); }
+      .wc-wall { max-height: 76px; padding: 6px 10px; }
+      .wc-standing-list { max-height: 220px; }
+    }
+    @container party-stage (max-width: 560px) {
+      .wc-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .wc-turn-top {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .wc-timer-col {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4px;
+      }
+      .wc-standing-list { max-height: 200px; }
+    }
     @keyframes wc-pop {
-      0% { transform: scale(0.72) translateY(8px); opacity: 0; }
-      70% { transform: scale(1.06) translateY(-2px); opacity: 1; }
+      0% { transform: scale(0.76) translateY(6px); opacity: 0; }
       100% { transform: scale(1) translateY(0); opacity: 1; }
     }
     @keyframes wc-urgent-pulse {
       0%, 100% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.035); filter: brightness(1.18); }
+      50% { transform: scale(1.04); filter: brightness(1.18); }
     }
     @keyframes wc-edge-alert {
       0%, 100% { opacity: 0.35; }
       50% { opacity: 0.88; }
     }
     @keyframes wc-topic-in {
-      0% { transform: translateY(-10px) scale(0.96); opacity: 0.4; }
+      0% { transform: translateY(-8px) scale(0.97); opacity: 0.45; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
-    .wc-btn:active { transform: translateY(2px) scale(0.98) !important; }
-    .wc-btn:hover { filter: brightness(1.09); }
-    .wc-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
   `
-  container.appendChild(style)
+  document.head.appendChild(style)
 }
 
 function create(ctx: GameContext): MiniGame {
@@ -66,6 +227,7 @@ function create(ctx: GameContext): MiniGame {
   let lastTickWholeSec = Math.ceil(engine.remainingSec)
   let lastPlayerSyncAt = 0
   let lastTopicId = ''
+  let lastSpotlightKey = ''
 
   // 穩定的 DOM 節點參考（避免倒數更新重建按鈕造成點擊遺失）
   let elRoundBadge: HTMLElement | null = null
@@ -77,10 +239,7 @@ function create(ctx: GameContext): MiniGame {
   let elTopicTitle: HTMLElement | null = null
   let elTopicHint: HTMLElement | null = null
   let elTurnBox: HTMLElement | null = null
-  let elTurnAvatar: HTMLElement | null = null
-  let elTurnLabel: HTMLElement | null = null
-  let elTurnName: HTMLElement | null = null
-  let elTurnSub: HTMLElement | null = null
+  let elTurnSpotlight: HTMLElement | null = null
   let elTimerNum: HTMLElement | null = null
   let elTimerBar: HTMLElement | null = null
   let elTimerHint: HTMLElement | null = null
@@ -89,10 +248,22 @@ function create(ctx: GameContext): MiniGame {
   let elBubbleWall: HTMLElement | null = null
   let elSidebarTitle: HTMLElement | null = null
   let elSidebarBody: HTMLElement | null = null
+  let elRosterStrip: HTMLElement | null = null
   let btnPass: HTMLButtonElement | null = null
   let btnSkip: HTMLButtonElement | null = null
   let btnMiss: HTMLButtonElement | null = null
   let btnFinish: HTMLButtonElement | null = null
+
+  function avatarPlayer(id: string | undefined, fallback: { name: string; emoji?: string; hex?: string }): PartyAvatarPlayer {
+    const matched = id ? ctx.players.find((p) => p.id === id) : undefined
+    if (matched) return matched
+    return {
+      id,
+      name: fallback.name,
+      emoji: fallback.emoji,
+      hex: fallback.hex,
+    }
+  }
 
   function syncPlayers() {
     for (const p of ctx.players) {
@@ -141,7 +312,7 @@ function create(ctx: GameContext): MiniGame {
       elTimerHint.textContent = '🏁 本局已結束・最終成績已結算'
       elTimerHint.style.color = '#fde68a'
     } else if (snap.timerExpired) {
-      elTimerHint.textContent = '⏰ 時間到！請主持人點「接詞成功」或「逾時記失誤」繼續'
+      elTimerHint.textContent = '⏰ 時間到！請點「接詞成功」或「逾時失誤」繼續'
       elTimerHint.style.color = '#fecdd3'
     } else if (isUrgent) {
       elTimerHint.textContent = '🔥 倒數衝刺！快喊出不重複的詞語！'
@@ -166,15 +337,15 @@ function create(ctx: GameContext): MiniGame {
     if (elStreakBadge) {
       elStreakBadge.textContent = `🔥 連勝 ${snap.streak}`
       elStreakBadge.style.borderColor = snap.streak >= 3 ? 'rgba(251,146,60,0.85)' : 'rgba(255,255,255,0.18)'
-      elStreakBadge.style.background = snap.streak >= 3 ? 'rgba(234,88,12,0.34)' : 'rgba(15,23,42,0.52)'
+      elStreakBadge.style.background = snap.streak >= 3 ? 'rgba(234,88,12,0.34)' : 'rgba(15,23,42,0.68)'
     }
 
     // 主題卡
     if (elTopicGroup && elTopicTitle && elTopicHint && elTopicCard) {
       const lengthTag = snap.category.lengthHint
-        ? `　<span style="display:inline-flex;padding:2px 10px;border-radius:999px;background:rgba(251,191,36,0.22);border:1px solid rgba(251,191,36,0.55);color:#fef08a;font-size:13px;font-weight:900;">⚡ ${escapeHtml(snap.category.lengthHint)}</span>`
+        ? ` <span style="display:inline-flex;padding:1px 8px;border-radius:999px;background:rgba(251,191,36,0.22);border:1px solid rgba(251,191,36,0.55);color:#fef08a;font-size:11px;font-weight:900;">⚡ ${escapePartyHtml(snap.category.lengthHint)}</span>`
         : ''
-      elTopicGroup.innerHTML = `${escapeHtml(snap.category.icon)} ${escapeHtml(snap.category.group)}・${escapeHtml(themeLabel(snap.theme))}${lengthTag}`
+      elTopicGroup.innerHTML = `${escapePartyHtml(snap.category.icon)} ${escapePartyHtml(snap.category.group)}・${escapePartyHtml(themeLabel(snap.theme))}${lengthTag}`
       elTopicTitle.textContent = snap.category.title
       elTopicHint.textContent = snap.category.hint
 
@@ -186,29 +357,58 @@ function create(ctx: GameContext): MiniGame {
       }
     }
 
-    // 輪到誰
-    if (elTurnBox && elTurnAvatar && elTurnLabel && elTurnName && elTurnSub) {
-      if (isFinished) {
-        const champ = snap.standings[0]
-        elTurnBox.style.borderColor = '#facc15'
-        elTurnBox.style.boxShadow = '0 0 32px rgba(250,204,21,0.32)'
-        elTurnAvatar.textContent = champ?.emoji ?? '🏆'
-        elTurnAvatar.style.background = champ?.hex ?? '#f59e0b'
-        elTurnLabel.textContent = 'FINAL CHAMPION'
-        elTurnName.textContent = champ ? `${champ.name}（${champ.score} 分）` : '結算完成'
-        elTurnSub.textContent = `共接出 ${snap.totalWordCount} 個詞語・最高連勝 ${snap.maxStreak} 棒`
-      } else {
-        elTurnBox.style.borderColor = snap.timerExpired ? '#fb7185' : snap.currentPlayerHex
-        elTurnBox.style.boxShadow = snap.timerExpired
-          ? '0 0 34px rgba(244,63,94,0.48)'
-          : `0 0 28px ${snap.currentPlayerHex}52`
-        elTurnAvatar.textContent = snap.currentPlayerEmoji
-        elTurnAvatar.style.background = snap.currentPlayerHex
-        elTurnLabel.textContent = snap.isSoloHost ? '🎤 單機主持模式・目前輪次' : '⚡ 目前輪到'
-        elTurnName.textContent = snap.isSoloHost ? `現場玩家（${snap.currentPlayerName}）` : snap.currentPlayerName
-        elTurnSub.textContent = snap.inputMode === 0
-          ? '大聲喊出一個不重複詞彙，再按「接詞成功・下一位」'
-          : '在手機輸入不重複詞彙送出，或由主持人協助判定'
+    // 輪到誰聚光卡（只在狀態切換時重建 DOM）
+    if (elTurnBox && elTurnSpotlight) {
+      const champ = snap.standings[0]
+      const spotlightKey = `${snap.phase}|${snap.currentPlayerId}|${snap.timerExpired}|${snap.totalWordCount}|${snap.maxStreak}|${champ?.id ?? ''}|${champ?.score ?? 0}`
+      elTurnBox.style.borderColor = isFinished
+        ? '#facc15'
+        : snap.timerExpired
+          ? '#fb7185'
+          : snap.currentPlayerHex
+      elTurnBox.style.boxShadow = isFinished
+        ? '0 0 24px rgba(250,204,21,0.3)'
+        : snap.timerExpired
+          ? '0 0 26px rgba(244,63,94,0.44)'
+          : `0 0 20px ${snap.currentPlayerHex}44`
+
+      if (spotlightKey !== lastSpotlightKey) {
+        lastSpotlightKey = spotlightKey
+        if (isFinished) {
+          const champPlayer = avatarPlayer(champ?.id, {
+            name: champ?.name ?? '結算完成',
+            emoji: champ?.emoji ?? '🏆',
+            hex: champ?.hex ?? '#f59e0b',
+          })
+          elTurnSpotlight.innerHTML = renderSpotlightCardHtml(champPlayer, {
+            label: '🏆 最終冠軍',
+            subtitle: `共接出 ${snap.totalWordCount} 詞・最高連勝 ${snap.maxStreak} 棒`,
+            badge: champ ? `${champ.score} 分` : '完成',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#facc15',
+            glow: true,
+          })
+        } else {
+          const turnPlayer = avatarPlayer(snap.currentPlayerId, {
+            name: snap.currentPlayerName,
+            emoji: snap.currentPlayerEmoji,
+            hex: snap.currentPlayerHex,
+          })
+          elTurnSpotlight.innerHTML = renderSpotlightCardHtml(turnPlayer, {
+            label: '🔗 輪到接詞',
+            subtitle: snap.inputMode === 0
+              ? '喊出不重複詞彙後，按「接詞成功」交棒'
+              : '手機輸入不重複詞彙送出',
+            badge: snap.isSoloHost ? '主持' : '輪到',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: snap.timerExpired ? '#fb7185' : (snap.currentPlayerHex || accentSecondaryHex),
+            glow: true,
+          })
+        }
       }
     }
 
@@ -238,10 +438,10 @@ function create(ctx: GameContext): MiniGame {
     if (elBubbleStreak) elBubbleStreak.textContent = `連勝 ${snap.streak} ｜ 最高 ${snap.maxStreak}`
     if (elBubbleWall) {
       if (snap.roundWords.length === 0) {
-        elBubbleWall.innerHTML = `<span style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.52);padding:8px 4px;">${
+        elBubbleWall.innerHTML = `<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);padding:2px;">${
           snap.inputMode === 1
             ? '等待首位玩家從手機輸入詞語…'
-            : '喊出符合分類的詞彙後按下「接詞成功・下一位」累積泡泡牆！'
+            : '喊出符合分類的詞彙後按下「接詞成功」累積泡泡牆！'
         }</span>`
       } else {
         const latestId = snap.roundWords[snap.roundWords.length - 1]?.id
@@ -249,76 +449,94 @@ function create(ctx: GameContext): MiniGame {
           const isLatest = w.id === latestId
           const anim = isLatest ? 'animation:wc-pop 0.3s cubic-bezier(0.16,1,0.3,1);' : ''
           return `
-            <span style="display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:${
-              isLatest ? `${w.hex}38` : 'rgba(15,23,42,0.62)'
-            };border:1.5px solid ${isLatest ? w.hex : `${w.hex}80`};font-size:${isLatest ? '16px' : '15px'};font-weight:800;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,0.22);${anim}">
-              <span style="font-size:14px;">${escapeHtml(w.emoji)}</span>
-              <span>${escapeHtml(w.text)}</span>
-              <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.65);">${escapeHtml(w.playerName)}</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:${
+              isLatest ? `${escapePartyHtml(w.hex)}38` : 'rgba(15,23,42,0.62)'
+            };border:1.5px solid ${isLatest ? escapePartyHtml(w.hex) : `${escapePartyHtml(w.hex)}80`};font-size:13px;font-weight:800;color:#fff;${anim}">
+              <span style="font-size:12px;">${escapePartyHtml(w.emoji)}</span>
+              <span>${escapePartyHtml(w.text)}</span>
+              <span style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.65);">${escapePartyHtml(w.playerName)}</span>
             </span>`
         }).join('')
         elBubbleWall.innerHTML = bubbles
       }
     }
 
-    // 右側排行榜 / 單機主持戰況
+    // 右側排行榜 / 單機主持戰況（附真實 3D 頭像）
     if (elSidebarTitle && elSidebarBody) {
       if (snap.isSoloHost) {
         const solo = snap.standings[0]
+        const soloPlayer = avatarPlayer(solo?.id, {
+          name: solo?.name ?? '現場主持隊',
+          emoji: solo?.emoji ?? '🎤',
+          hex: solo?.hex ?? '#f59e0b',
+        })
         elSidebarTitle.textContent = '🎤 現場主持戰況'
         elSidebarBody.innerHTML = `
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div style="padding:14px 12px;border-radius:16px;background:rgba(15,23,42,0.56);border:1px solid rgba(52,211,153,0.4);text-align:center;">
-              <div style="font-size:12px;font-weight:800;color:#6ee7b7;">總得分</div>
-              <div style="font-family:ui-monospace,monospace;font-size:34px;font-weight:900;color:#fef08a;line-height:1.15;">${solo?.score ?? 0}</div>
-            </div>
-            <div style="padding:14px 12px;border-radius:16px;background:rgba(15,23,42,0.56);border:1px solid rgba(75,200,255,0.4);text-align:center;">
-              <div style="font-size:12px;font-weight:800;color:#7dd3fc;">累計接詞</div>
-              <div style="font-family:ui-monospace,monospace;font-size:34px;font-weight:900;color:#fff;line-height:1.15;">${solo?.passes ?? 0}</div>
-            </div>
-            <div style="padding:14px 12px;border-radius:16px;background:rgba(15,23,42,0.56);border:1px solid rgba(251,146,60,0.45);text-align:center;">
-              <div style="font-size:12px;font-weight:800;color:#fdba74;">🔥 目前 / 最高連勝</div>
-              <div style="font-family:ui-monospace,monospace;font-size:26px;font-weight:900;color:#fff;line-height:1.3;">${snap.streak} / ${snap.maxStreak}</div>
-            </div>
-            <div style="padding:14px 12px;border-radius:16px;background:rgba(15,23,42,0.56);border:1px solid rgba(244,63,94,0.45);text-align:center;">
-              <div style="font-size:12px;font-weight:800;color:#fda4af;">失誤次數</div>
-              <div style="font-family:ui-monospace,monospace;font-size:34px;font-weight:900;color:#fda4af;line-height:1.15;">${solo?.misses ?? 0}</div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.12);">
+            ${renderAvatarHtml(soloPlayer, { size: 36, glow: true })}
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(soloPlayer.name)}</div>
+              <div style="font-size:11px;font-weight:700;color:#fde68a;">已進行 ${snap.topicsPlayed} 個主題</div>
             </div>
           </div>
-          <div style="padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:13px;font-weight:700;color:rgba(255,255,255,0.86);line-height:1.65;">
-            <div style="font-weight:900;color:#fde68a;margin-bottom:4px;">📺 單機投影聚會主持說明</div>
-            <div>• 已進行主題數：<strong>${snap.topicsPlayed}</strong> 題</div>
-            <div>• 倒數歸零不會自動結束，請放心帶現場朋友接龍！</div>
-            <div>• 鍵盤快鍵：<span style="color:#86efac;">Space</span> 接詞成功、<span style="color:#7dd3fc;">S</span> 換主題、<span style="color:#fda4af;">M</span> 記失誤</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div style="padding:8px;border-radius:12px;background:rgba(15,23,42,0.56);border:1px solid rgba(52,211,153,0.4);text-align:center;">
+              <div style="font-size:10px;font-weight:800;color:#6ee7b7;">總得分</div>
+              <div style="font-family:ui-monospace,monospace;font-size:24px;font-weight:900;color:#fef08a;line-height:1.15;">${solo?.score ?? 0}</div>
+            </div>
+            <div style="padding:8px;border-radius:12px;background:rgba(15,23,42,0.56);border:1px solid rgba(75,200,255,0.4);text-align:center;">
+              <div style="font-size:10px;font-weight:800;color:#7dd3fc;">累計接詞</div>
+              <div style="font-family:ui-monospace,monospace;font-size:24px;font-weight:900;color:#fff;line-height:1.15;">${solo?.passes ?? 0}</div>
+            </div>
+            <div style="padding:8px;border-radius:12px;background:rgba(15,23,42,0.56);border:1px solid rgba(251,146,60,0.45);text-align:center;">
+              <div style="font-size:10px;font-weight:800;color:#fdba74;">🔥 連勝/最高</div>
+              <div style="font-family:ui-monospace,monospace;font-size:20px;font-weight:900;color:#fff;line-height:1.25;">${snap.streak}/${snap.maxStreak}</div>
+            </div>
+            <div style="padding:8px;border-radius:12px;background:rgba(15,23,42,0.56);border:1px solid rgba(244,63,94,0.45);text-align:center;">
+              <div style="font-size:10px;font-weight:800;color:#fda4af;">失誤次數</div>
+              <div style="font-family:ui-monospace,monospace;font-size:24px;font-weight:900;color:#fda4af;line-height:1.15;">${solo?.misses ?? 0}</div>
+            </div>
           </div>
-          <div style="padding:12px 14px;border-radius:16px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.32);font-size:13px;font-weight:700;color:#d1fae5;line-height:1.55;">
-            💡 想多人各拿手機計分？只要從大廳讓 2～8 位朋友掃碼加入，即可自動切換為多人對戰模式！
-          </div>
-        `
+          <div style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:700;color:rgba(255,255,255,0.82);line-height:1.45;">
+            快鍵：Space 成功 ｜ S 換題 ｜ M 失誤（倒數歸零不自動結束）
+          </div>`
       } else {
-        const compact = snap.standings.length >= 6
         elSidebarTitle.textContent = '🏆 即時排行榜'
         elSidebarBody.innerHTML = snap.standings.map((row) => {
           const rankIcon = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
+          const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
           const cardStyle = row.isCurrent
-            ? `border:2px solid ${row.hex};background:rgba(255,255,255,0.14);box-shadow:0 0 18px ${row.hex}44;`
+            ? `border:2px solid ${escapePartyHtml(row.hex)};background:rgba(255,255,255,0.14);box-shadow:0 0 14px ${escapePartyHtml(row.hex)}44;`
             : row.rank === 1 && row.score > 0
               ? 'border:1px solid rgba(250,204,21,0.48);background:rgba(250,204,21,0.1);'
               : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.44);'
           return `
-            <div style="display:flex;align-items:center;gap:9px;padding:${compact ? '6px 10px' : '9px 12px'};border-radius:14px;${cardStyle}${row.online ? '' : 'opacity:0.48;'}">
-              <span style="width:22px;text-align:center;font-size:${compact ? '13px' : '15px'};font-weight:900;color:#fde68a;flex:none;">${rankIcon}</span>
-              <span style="width:${compact ? '28px' : '34px'};height:${compact ? '28px' : '34px'};border-radius:999px;background:${row.hex};display:grid;place-items:center;font-size:${compact ? '15px' : '18px'};flex:none;">${escapeHtml(row.emoji)}</span>
-              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;">
-                <span style="font-size:${compact ? '14px' : '16px'};font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(row.name)}</span>
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.55;'}">
+              <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankIcon}</span>
+              ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
+              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
+                <span style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}</span>
                 ${row.isCurrent ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#facc15;color:#111827;flex:none;">輪到</span>' : ''}
-                ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
+                ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
               </div>
               <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.72);white-space:nowrap;">✅${row.passes} ❌${row.misses}</span>
-              <span style="font-family:ui-monospace,monospace;font-size:${compact ? '16px' : '19px'};font-weight:900;color:#fef08a;min-width:44px;text-align:right;">${row.score}</span>
+              <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
             </div>`
         }).join('')
       }
+    }
+
+    // 底部頭像列
+    if (elRosterStrip) {
+      elRosterStrip.innerHTML = snap.standings.map((row) => {
+        const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+        return `
+          <div class="wc-roster-chip" style="${row.isCurrent ? `border-color:${escapePartyHtml(row.hex)};background:rgba(255,255,255,0.16);` : ''}">
+            ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
+            <span>${escapePartyHtml(row.name)}</span>
+            <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
+          </div>`
+      }).join('')
     }
 
     updateTimerDom(snap)
@@ -377,97 +595,83 @@ function create(ctx: GameContext): MiniGame {
       ? 'radial-gradient(circle at 22% 24%,rgba(22,163,74,0.18),rgba(8,22,16,0.48) 54%,rgba(14,8,14,0.62) 100%)'
       : 'radial-gradient(circle at 22% 24%,rgba(255,61,145,0.16),rgba(14,12,30,0.48) 54%,rgba(8,8,20,0.62) 100%)'
 
+    container.className = 'ps-root wc-root'
+    container.style.cssText = `position:absolute;inset:0;z-index:2;background:${bgTint};`
     container.innerHTML = `
-      <div id="wc-alert-edge" style="position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;box-shadow:inset 0 0 88px rgba(244,63,94,0.68);transition:opacity 0.25s;"></div>
-      <div style="position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;gap:12px;padding:18px 26px 20px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,'PingFang TC','Noto Sans TC',sans-serif;background:${bgTint};overflow:hidden;">
-        <!-- 頂部狀態列（右側預留 76px 避開系統齒輪按鈕） -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:76px;flex:none;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="background:${isXmasTheme ? 'linear-gradient(135deg,#dc2626,#15803d)' : 'linear-gradient(135deg,#ff3d91,#7c3aed)'};color:#fff;font-weight:900;padding:7px 16px;border-radius:999px;font-size:18px;box-shadow:0 4px 16px rgba(0,0,0,0.34);">🔗 詞語接龍</span>
-            <span style="background:rgba(15,23,42,0.52);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:6px 13px;border-radius:999px;font-weight:800;font-size:14px;">${modeLabel}</span>
-            <span id="wc-round-badge" style="background:rgba(15,23,42,0.52);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:6px 13px;border-radius:999px;font-weight:800;font-size:14px;"></span>
-            <span style="background:rgba(15,23,42,0.52);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:6px 13px;border-radius:999px;font-weight:800;font-size:14px;color:${accentHex};">${escapeHtml(themeLabel(engine.theme))}</span>
-            <span style="background:rgba(15,23,42,0.52);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:6px 13px;border-radius:999px;font-weight:800;font-size:14px;color:#bae6fd;">${inputBadge}</span>
-          </div>
-          <span id="wc-streak-badge" style="background:rgba(15,23,42,0.52);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px;font-weight:900;font-size:15px;color:#fde68a;"></span>
+      <div id="wc-alert-edge" class="wc-alert-edge"></div>
+      <header class="ps-header">
+        <div class="ps-header-group">
+          <span class="ps-badge" style="background:${isXmasTheme ? 'linear-gradient(135deg,#dc2626,#15803d)' : 'linear-gradient(135deg,#ff3d91,#7c3aed)'};color:#fff;font-size:14px;padding:4px 12px;box-shadow:0 4px 14px rgba(0,0,0,0.34);">🔗 詞語接龍</span>
+          <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);">${modeLabel}</span>
+          <span id="wc-round-badge" class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);"></span>
+          <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:${accentHex};">${escapePartyHtml(themeLabel(engine.theme))}</span>
+          <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#bae6fd;">${inputBadge}</span>
         </div>
+        <div class="ps-header-group">
+          <span id="wc-streak-badge" class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.18);color:#fde68a;"></span>
+        </div>
+      </header>
+      <main class="ps-main">
+        <div class="ps-center">
+          <div class="wc-grid">
+            <div class="ps-card wc-stage-card">
+              <div id="wc-topic-card" class="wc-topic-card" style="background:${
+                isXmasTheme
+                  ? 'linear-gradient(135deg,rgba(220,38,38,0.28),rgba(22,101,52,0.34))'
+                  : 'linear-gradient(135deg,rgba(255,61,145,0.24),rgba(79,70,229,0.28))'
+              };border:1.5px solid ${accentHex}88;">
+                <div id="wc-topic-group" style="font-size:12px;font-weight:900;letter-spacing:0.08em;color:#fde68a;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;"></div>
+                <div id="wc-topic-title" class="wc-topic-title"></div>
+                <div id="wc-topic-hint" style="margin-top:2px;font-size:12px;font-weight:700;color:rgba(255,255,255,0.82);"></div>
+              </div>
 
-        <!-- 主舞台雙欄 -->
-        <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,0.85fr);gap:16px;align-items:stretch;">
-          <!-- 左側核心舞台 -->
-          <div style="display:flex;flex-direction:column;gap:12px;padding:18px 22px;border-radius:28px;background:rgba(15,23,42,0.44);border:1.5px solid rgba(255,255,255,0.16);backdrop-filter:blur(12px);min-height:0;overflow:hidden;">
-            <!-- 超大分類主題卡 -->
-            <div id="wc-topic-card" style="flex:none;width:100%;padding:16px 24px;border-radius:22px;background:${
-              isXmasTheme
-                ? 'linear-gradient(135deg,rgba(220,38,38,0.28),rgba(22,101,52,0.34))'
-                : 'linear-gradient(135deg,rgba(255,61,145,0.24),rgba(79,70,229,0.28))'
-            };border:2px solid ${accentHex}88;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,0.28);box-sizing:border-box;">
-              <div id="wc-topic-group" style="font-size:14px;font-weight:900;letter-spacing:0.1em;color:#fde68a;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;"></div>
-              <div id="wc-topic-title" style="margin-top:4px;font-size:clamp(30px,3.8vw,52px);font-weight:900;line-height:1.18;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,0.48);"></div>
-              <div id="wc-topic-hint" style="margin-top:4px;font-size:14px;font-weight:700;color:rgba(255,255,255,0.82);"></div>
-            </div>
-
-            <!-- 輪次與限時倒數進度條 -->
-            <div id="wc-turn-box" style="flex:none;display:flex;flex-direction:column;gap:10px;padding:13px 18px;border-radius:20px;background:rgba(15,23,42,0.58);border:2px solid ${accentSecondaryHex};box-sizing:border-box;transition:border-color 0.2s,box-shadow 0.2s;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
-                <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                  <div id="wc-turn-avatar" style="width:54px;height:54px;border-radius:999px;display:grid;place-items:center;font-size:30px;flex:none;box-shadow:0 6px 16px rgba(0,0,0,0.36);"></div>
-                  <div style="min-width:0;">
-                    <div id="wc-turn-label" style="font-size:12px;font-weight:900;letter-spacing:0.1em;color:#fde68a;"></div>
-                    <div id="wc-turn-name" style="font-size:clamp(20px,2.4vw,30px);font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-                    <div id="wc-turn-sub" style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.76);"></div>
+              <div id="wc-turn-box" class="wc-turn-box">
+                <div class="wc-turn-top">
+                  <div id="wc-turn-spotlight" style="min-width:0;width:100%;"></div>
+                  <div class="wc-timer-col">
+                    <span id="wc-timer-num" class="wc-timer-num"></span>
+                    <span style="font-size:12px;font-weight:900;color:rgba(255,255,255,0.72);">秒</span>
                   </div>
                 </div>
-                <div style="display:flex;align-items:baseline;gap:4px;flex:none;text-align:right;">
-                  <span id="wc-timer-num" style="font-family:ui-monospace,monospace;font-size:clamp(40px,4.5vw,58px);font-weight:900;line-height:1;min-width:72px;text-align:right;text-shadow:0 0 22px rgba(255,255,255,0.22);"></span>
-                  <span style="font-size:15px;font-weight:900;color:rgba(255,255,255,0.68);">秒</span>
+                <div style="width:100%;height:12px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;border:1px solid rgba(255,255,255,0.12);">
+                  <div id="wc-timer-bar" style="height:100%;width:100%;border-radius:999px;transition:width 0.1s linear,background 0.2s;"></div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;font-size:11px;font-weight:800;">
+                  <span id="wc-timer-hint"></span>
+                  <span id="wc-event-banner" style="max-width:100%;word-break:break-word;"></span>
                 </div>
               </div>
-              <div style="width:100%;height:14px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;border:1px solid rgba(255,255,255,0.12);">
-                <div id="wc-timer-bar" style="height:100%;width:100%;border-radius:999px;transition:width 0.1s linear,background 0.2s;"></div>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:800;">
-                <span id="wc-timer-hint"></span>
-                <span id="wc-event-banner" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;text-align:right;"></span>
+
+              <div class="wc-wall">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;font-size:11px;font-weight:900;color:#fde68a;">
+                  <span id="wc-bubble-count"></span>
+                  <span id="wc-bubble-streak" style="color:${accentSecondaryHex};"></span>
+                </div>
+                <div id="wc-bubble-wall" class="wc-wall-list"></div>
               </div>
             </div>
 
-            <!-- 大螢幕超大主持按鈕列（單機／聚會投影必備，節點穩定不重建） -->
-            <div style="flex:none;display:grid;grid-template-columns:1.85fr 1fr 1.15fr 0.85fr;gap:10px;">
-              <button type="button" class="wc-btn" data-testid="wc-host-pass" data-act="pass" style="cursor:pointer;min-height:60px;border:2px solid rgba(167,243,208,0.8);border-radius:16px;padding:10px 16px;font-size:clamp(16px,1.65vw,21px);font-weight:900;color:#052e16;background:linear-gradient(135deg,#4ade80,#10b981);box-shadow:0 8px 22px rgba(16,185,129,0.38);white-space:nowrap;">
-                ✅ 接詞成功・下一位
-              </button>
-              <button type="button" class="wc-btn" data-testid="wc-host-skip" data-act="skip" style="cursor:pointer;min-height:60px;border:1.5px solid rgba(125,211,252,0.65);border-radius:16px;padding:10px 12px;font-size:clamp(14px,1.35vw,17px);font-weight:900;color:#e0f2fe;background:linear-gradient(135deg,rgba(14,165,233,0.46),rgba(79,70,229,0.46));box-shadow:0 6px 18px rgba(14,165,233,0.24);white-space:nowrap;">
-                🔄 換主題
-              </button>
-              <button type="button" class="wc-btn" data-testid="wc-host-miss" data-act="miss" style="cursor:pointer;min-height:60px;border:1.5px solid rgba(253,164,175,0.7);border-radius:16px;padding:10px 12px;font-size:clamp(14px,1.35vw,17px);font-weight:900;color:#fff;background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 6px 18px rgba(244,63,94,0.3);white-space:nowrap;">
-                ⏰ 逾時記失誤
-              </button>
-              <button type="button" class="wc-btn" data-testid="wc-host-finish" data-act="finish" style="cursor:pointer;min-height:60px;border:1.5px solid rgba(253,224,71,0.6);border-radius:16px;padding:10px 12px;font-size:clamp(14px,1.35vw,17px);font-weight:900;color:#fef9c3;background:rgba(15,23,42,0.68);box-shadow:0 6px 16px rgba(0,0,0,0.26);white-space:nowrap;">
-                🏁 結算
-              </button>
-            </div>
-
-            <!-- 已接詞泡泡牆 -->
-            <div style="flex:1;min-height:110px;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-radius:20px;background:rgba(15,23,42,0.46);border:1px solid rgba(255,255,255,0.14);overflow:hidden;">
-              <div style="flex:none;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:900;color:#fde68a;">
-                <span id="wc-bubble-count"></span>
-                <span id="wc-bubble-streak" style="color:${accentSecondaryHex};"></span>
+            <div class="ps-card wc-side-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span id="wc-sidebar-title" style="font-size:14px;font-weight:900;color:#fde68a;"></span>
+                <span style="font-size:11px;font-weight:800;color:#86efac;">成功 +${PASS_SCORE}</span>
               </div>
-              <div id="wc-bubble-wall" style="flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow-y:auto;padding-right:4px;"></div>
+              <div id="wc-sidebar-body" class="wc-standing-list"></div>
             </div>
-          </div>
-
-          <!-- 右側即時排行榜 / 單機主持戰況 -->
-          <div style="display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:26px;background:rgba(15,23,42,0.48);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(12px);min-height:0;overflow:hidden;">
-            <div style="flex:none;display:flex;align-items:center;justify-content:space-between;">
-              <span id="wc-sidebar-title" style="font-size:16px;font-weight:900;color:#fde68a;"></span>
-              <span style="font-size:12px;font-weight:800;color:#86efac;">成功 +${PASS_SCORE}</span>
-            </div>
-            <div id="wc-sidebar-body" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;"></div>
           </div>
         </div>
-      </div>
+      </main>
+      <footer class="ps-footer">
+        <div class="wc-footer-inner">
+          <div class="ps-actions">
+            <button type="button" class="ps-btn wc-btn" data-testid="wc-host-pass" data-act="pass" style="border:2px solid rgba(167,243,208,0.8);color:#052e16;background:linear-gradient(135deg,#4ade80,#10b981);box-shadow:0 6px 18px rgba(16,185,129,0.34);">✅ 接詞成功</button>
+            <button type="button" class="ps-btn wc-btn" data-testid="wc-host-skip" data-act="skip" style="border:1.5px solid rgba(125,211,252,0.65);color:#e0f2fe;background:linear-gradient(135deg,rgba(14,165,233,0.52),rgba(79,70,229,0.52));">🔄 換主題</button>
+            <button type="button" class="ps-btn wc-btn" data-testid="wc-host-miss" data-act="miss" style="border:1.5px solid rgba(253,164,175,0.7);color:#fff;background:linear-gradient(135deg,#f43f5e,#be123c);">⏰ 逾時失誤</button>
+            <button type="button" class="ps-btn wc-btn" data-testid="wc-host-finish" data-act="finish" style="border:1.5px solid rgba(253,224,71,0.6);color:#fef9c3;background:rgba(15,23,42,0.74);">🏁 結算</button>
+          </div>
+          <div id="wc-roster-strip" class="ps-roster-strip"></div>
+        </div>
+      </footer>
     `
 
     elAlertEdge = container.querySelector('#wc-alert-edge')
@@ -479,10 +683,7 @@ function create(ctx: GameContext): MiniGame {
     elTopicTitle = container.querySelector('#wc-topic-title')
     elTopicHint = container.querySelector('#wc-topic-hint')
     elTurnBox = container.querySelector('#wc-turn-box')
-    elTurnAvatar = container.querySelector('#wc-turn-avatar')
-    elTurnLabel = container.querySelector('#wc-turn-label')
-    elTurnName = container.querySelector('#wc-turn-name')
-    elTurnSub = container.querySelector('#wc-turn-sub')
+    elTurnSpotlight = container.querySelector('#wc-turn-spotlight')
     elTimerNum = container.querySelector('#wc-timer-num')
     elTimerBar = container.querySelector('#wc-timer-bar')
     elTimerHint = container.querySelector('#wc-timer-hint')
@@ -491,6 +692,7 @@ function create(ctx: GameContext): MiniGame {
     elBubbleWall = container.querySelector('#wc-bubble-wall')
     elSidebarTitle = container.querySelector('#wc-sidebar-title')
     elSidebarBody = container.querySelector('#wc-sidebar-body')
+    elRosterStrip = container.querySelector('#wc-roster-strip')
     btnPass = container.querySelector('[data-testid="wc-host-pass"]')
     btnSkip = container.querySelector('[data-testid="wc-host-skip"]')
     btnMiss = container.querySelector('[data-testid="wc-host-miss"]')
@@ -505,13 +707,10 @@ function create(ctx: GameContext): MiniGame {
           ? { bgA: [0.04, 0.14, 0.09], bgB: [0.22, 0.06, 0.09], accent: [0.98, 0.78, 0.25] }
           : { bgA: [0.08, 0.05, 0.18], bgB: [0.22, 0.07, 0.28], accent: [1.0, 0.28, 0.62] },
       )
+      ensureStyles()
+
       root = document.createElement('div')
-      root.style.cssText = 'position:absolute;inset:0;z-index:10;'
-      ensureStyles(root)
-      const content = document.createElement('div')
-      content.style.cssText = 'position:absolute;inset:0;'
-      buildStageDom(content)
-      root.appendChild(content)
+      buildStageDom(root)
       ctx.stage.appendChild(root)
 
       ctx.addListener(root, 'click', (e: MouseEvent) => {
@@ -643,10 +842,7 @@ function create(ctx: GameContext): MiniGame {
       elTopicTitle = null
       elTopicHint = null
       elTurnBox = null
-      elTurnAvatar = null
-      elTurnLabel = null
-      elTurnName = null
-      elTurnSub = null
+      elTurnSpotlight = null
       elTimerNum = null
       elTimerBar = null
       elTimerHint = null
@@ -655,6 +851,7 @@ function create(ctx: GameContext): MiniGame {
       elBubbleWall = null
       elSidebarTitle = null
       elSidebarBody = null
+      elRosterStrip = null
       btnPass = null
       btnSkip = null
       btnMiss = null
