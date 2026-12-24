@@ -1,3 +1,7 @@
+import type { Rect } from './nameplates'
+import { SunQueen } from './queen'
+import { Palace } from './palace'
+import { DragonRig } from '@/sdk/three/dragon-rig'
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
@@ -32,7 +36,14 @@ export class BeeScene {
   private groupCamera: three.GroupCameraController
   private bee = new THREE.Group()
   private classicBee = new THREE.Group()
-  private hornetMixer: THREE.AnimationMixer | null = null
+  private queen?: SunQueen
+  private readonly projected = new THREE.Box3()
+  private readonly partBounds = new THREE.Box3()
+  private readonly clip = new THREE.Matrix4()
+  private readonly localClip = new THREE.Matrix4()
+  queenBounds?: Rect
+  private palace?: Palace
+  private dragon?: DragonRig
   private wings: THREE.Group[] = []
   private heroes = new Map<string, three.PartyCharacter>()
   private needles: THREE.Mesh[] = []
@@ -63,10 +74,11 @@ export class BeeScene {
     this.groupCamera = new three.GroupCameraController({
       preset: 'boss-raid',
       direction: [0, 0.66, 0.75],
-      lookAtOffset: [0, 0.9, 0],
+      lookAtOffset: isDetailed ? [0, 0.9, 0] : [0, 0.5, 0.88],
       fov: 42,
       minDistance: 15,
-      maxDistance: 28,
+      maxDistance: isDetailed ? 28 : 36,
+      ...(isDetailed ? {} : { marginRatio: 0.06, hudSafetyFactor: 1.04, zoomOutTau: 0.15, panTau: 0.18 }),
       bounds: { minX: -12, maxX: 12, minZ: -8, maxZ: 8 },
     })
 
@@ -80,7 +92,9 @@ export class BeeScene {
     const fcz = wz((FIELD.top + FIELD.bottom) / 2)
     const innerFloor = addM(s, new THREE.BoxGeometry(fw, 0.24, fh), innerGrassMat, fcx, -0.08, fcz)
 
-    // 場地四周圍牆：精細版為古堡石砌矮牆與城垛，Q 版保留木柵欄與花海
+    // Keep the meadow available if either Classic GLB fails to load.
+    const meadow = new THREE.Group()
+    s.add(meadow)
     if (isDetailed) {
       const stoneWallMat = mat(0x47415c, 0.82, 0.08)
       const trimMat = mat(0x6b6382, 0.76, 0.1)
@@ -97,13 +111,13 @@ export class BeeScene {
     } else {
       const fenceWood = mat(0x9a6437, 0.78, 0.04)
       const railH = 0.65
-      addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz - fh / 2 - 0.25)
-      addM(s, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz + fh / 2 + 0.25)
-      addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx - fw / 2 - 0.25, railH, fcz)
-      addM(s, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx + fw / 2 + 0.25, railH, fcz)
+      addM(meadow, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz - fh / 2 - 0.25)
+      addM(meadow, new THREE.BoxGeometry(fw + 0.6, 0.24, 0.28), fenceWood, fcx, railH, fcz + fh / 2 + 0.25)
+      addM(meadow, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx - fw / 2 - 0.25, railH, fcz)
+      addM(meadow, new THREE.BoxGeometry(0.28, 0.24, fh + 0.6), fenceWood, fcx + fw / 2 + 0.25, railH, fcz)
       for (let x = -fw / 2; x <= fw / 2 + 0.01; x += fw / 8) {
         for (const sz of [-fh / 2 - 0.25, fh / 2 + 0.25]) {
-          addM(s, new THREE.BoxGeometry(0.32, 1.15, 0.32), fenceWood, fcx + x, 0.55, fcz + sz)
+          addM(meadow, new THREE.BoxGeometry(0.32, 1.15, 0.32), fenceWood, fcx + x, 0.55, fcz + sz)
         }
       }
       const centerMat = mat(0xffc53d, 0.5, 0.05)
@@ -112,13 +126,13 @@ export class BeeScene {
         const pMat = mat(f.c, 0.6, 0)
         for (let k = 0; k < 5; k++) {
           const a = (k * Math.PI * 2) / 5
-          addM(s, new THREE.SphereGeometry(r * 0.7, 8, 6), pMat, wx(f.x) + Math.cos(a) * r, 0.12, wz(f.y) + Math.sin(a) * r)
+          addM(meadow, new THREE.SphereGeometry(r * 0.7, 8, 6), pMat, wx(f.x) + Math.cos(a) * r, 0.12, wz(f.y) + Math.sin(a) * r)
         }
-        addM(s, new THREE.SphereGeometry(r * 0.58, 8, 6), centerMat, wx(f.x), 0.18, wz(f.y))
+        addM(meadow, new THREE.SphereGeometry(r * 0.58, 8, 6), centerMat, wx(f.x), 0.18, wz(f.y))
       })
     }
 
-    // ── Q 版幾何巨蜂（Classic 保留，精細版載入寫實大黃蜂 GLB 後自動隱藏） ──
+    // A lightweight bee stays available until the selected GLB is ready.
     const R = BOSS_R * S
     const obsidian = mat(0x181826, 0.28, 0.55)
     const goldPlate = mat(0xfacc15, 0.24, 0.62, 0xb45309, 0.22)
@@ -224,31 +238,12 @@ export class BeeScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
-        this.assets.loadAnimatedModel('boss.dragon.shadow.01', 5.2).then(({ group, mixer, clips }) => {
-          if (this.disposed) return
-          // 將暗影巨龍精細貼圖調色為霸氣赤紅炎龍，同時保留完整鱗片與翼膜紋理
-          group.traverse((obj) => {
-            if (!(obj instanceof THREE.Mesh)) return
-            const tint = (m: THREE.Material) => {
-              const cm = m.clone()
-              if (cm instanceof THREE.MeshStandardMaterial) {
-                cm.color.setHex(0xff3b2f)
-                cm.emissive.setHex(0x991b1b)
-                cm.emissiveIntensity = 0.52
-                cm.roughness = Math.min(cm.roughness, 0.48)
-                cm.metalness = Math.max(cm.metalness, 0.18)
-              }
-              return cm
-            }
-            obj.material = Array.isArray(obj.material) ? obj.material.map(tint) : tint(obj.material)
-          })
-          group.position.set(0, -1.1, 0)
-          group.rotation.y = Math.PI
-          this.bee.add(group)
+        DragonRig.load(this.assets, 'crimson').then(dragon => {
+          if (this.disposed) { dragon.dispose(); return }
+          this.dragon = dragon
+          this.bee.add(dragon.root)
           this.classicBee.visible = false
-          this.hornetMixer = mixer
-          const clip = clips.find((c) => /fly|flap|hover|wing/i.test(c.name)) ?? clips[0]
-          if (clip) mixer.clipAction(clip).play()
+          this.engine.canvas.dataset.bossRig = 'wyrm'
         }),
         this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [18, 14], roughness: 0.9, color: 0x453a54 }).then((m) => {
           if (!this.disposed) outerFloor.material = m
@@ -289,7 +284,32 @@ export class BeeScene {
         if (!this.disposed) this.engine.canvas.dataset.detailedScene = 'partial'
       })
     } else {
-      this.engine.canvas.dataset.detailedScene = 'classic'
+      const data=this.engine.canvas.dataset
+      data.detailedScene = 'classic'
+      data.palace = 'loading'
+      void Promise.all([
+        this.assets.loadGltf('boss.sun.queen.01'),
+        this.assets.loadGltf('scenery.honey.palace.01'),
+      ]).then(([model,court])=>{
+        if(this.disposed)return
+        const queen=new SunQueen(model.scene)
+        this.palace=new Palace(court.scene,s)
+        this.queen=queen
+        this.heroes.forEach(ch => ch.setLabelVisible(false))
+        this.assets.root.add(court.scene)
+        this.bee.add(queen.root)
+        meadow.visible=outerFloor.visible=innerFloor.visible=this.classicBee.visible=false
+        this.engine.sun.intensity=1.75
+        this.engine.sun.position.set(14,42,12)
+        const edge=new THREE.DirectionalLight(0xb6ddff,1.6)
+        edge.position.set(-4,5,-8)
+        s.add(edge)
+        const fill = new THREE.DirectionalLight(0xffddbc,1.05)
+        fill.position.set(-6,6,11)
+        s.add(fill)
+        data.bossRig='queen'
+        data.palace='loaded'
+      }).catch(()=>{if(!this.disposed)data.palace='fallback'})
     }
   }
 
@@ -297,6 +317,32 @@ export class BeeScene {
   projectLogic(lx: number, ly: number, yWorld = 0.5): { x: number; y: number } {
     const v = new THREE.Vector3(wx(lx), yWorld, wz(ly)).project(this.engine.camera)
     return { x: (v.x * 0.5 + 0.5) * 1920, y: (-v.y * 0.5 + 0.5) * 1080 }
+  }
+
+  // Project each moving part after render, when the rig and camera matrices match the displayed pose.
+  private updateQueenBounds(root: THREE.Group) {
+    const camera = this.engine.camera
+    this.clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    const box = this.projected.makeEmpty()
+    root.traverseVisible(node => {
+      if (!(node instanceof THREE.Mesh)) return
+      const geometry = node.geometry
+      if (!geometry.boundingBox) geometry.computeBoundingBox()
+      this.localClip.multiplyMatrices(this.clip, node.matrixWorld)
+      box.union(this.partBounds.copy(geometry.boundingBox!).applyMatrix4(this.localClip))
+    })
+    this.queenBounds = {
+      x: (1 + (box.min.x + box.max.x) / 2) * 960,
+      y: (1 - (box.min.y + box.max.y) / 2) * 540,
+      w: (box.max.x - box.min.x) * 960 + 12,
+      h: (box.max.y - box.min.y) * 540 + 12,
+    }
+  }
+
+  labelAnchor(id: string) {
+    const root = this.heroes.get(id)!.root
+    const v = new THREE.Vector3(0, 2.75, 0).applyMatrix4(root.matrixWorld).project(this.engine.camera)
+    return { x: (1 + v.x) * 960, y: (1 - v.y) * 540 }
   }
 
   update(dt: number, now: number, L: StingerStompLogic) {
@@ -308,15 +354,25 @@ export class BeeScene {
     this.bee.position.set(bx, 1.5 + alt * 3.2, bz)
     this.bee.rotation.y = -b.facing + Math.PI / 2
     this.bee.rotation.z = tired ? 0.22 : Math.sin(now * 6) * 0.05
-    if (this.hornetMixer) {
-      this.hornetMixer.update(dt * (tired ? 0.35 : 1.0))
+    if (this.queen) {
+      this.bee.rotation.set(0,0,0)
+      this.bee.position.y=1.63+alt*3.26
+      this.engine.canvas.dataset.bossAnimation=this.queen.update(dt,now,b,L.enraged)
+      this.palace?.update(now,b.state,bx,bz)
+    } else if (this.dragon) {
+      const pose = b.state === 'hover' ? 'fly' : b.state === 'warn' ? 'inhale' :
+        b.state === 'defeated' ? 'death' : b.state
+      this.dragon.update(dt, pose, b.t / Math.max(0.01, b.dur))
+      this.engine.canvas.dataset.dragonAnimation = pose
     }
-    this.wings.forEach((w) => {
+    if (this.classicBee.visible) this.wings.forEach((w) => {
       const d = (w.userData.side as number) ?? 1
       w.rotation.z = d * (0.18 + Math.sin(now * (tired ? 5 : 44)) * (tired ? 0.12 : 0.55))
     })
-    this.shadow.position.set(bx, 0.09, bz)
+    const floorY=this.queen ? .14 : .09
+    this.shadow.position.set(bx, floorY, bz)
     this.shadow.scale.setScalar(1 - alt * 0.15)
+    this.shadow.visible = !this.queen || b.state==='hover' || b.state==='takeoff'
 
     // 3D 俯衝警示紅圈與喘氣金環
     const showDive = b.state === 'warn' || b.state === 'dive'
@@ -326,18 +382,23 @@ export class BeeScene {
       const p = b.state === 'warn' ? Math.min(1, b.t / b.dur) : 1
       const tx = wx(b.tx)
       const tz = wz(b.ty)
-      this.diveFill.position.set(tx, 0.08, tz)
+      this.diveFill.position.set(tx, floorY-.01, tz)
       this.diveFill.scale.setScalar(Math.max(0.08, p))
-      this.diveRing.position.set(tx, 0.09, tz)
+      this.diveRing.position.set(tx, floorY, tz)
     }
     this.restRing.visible = b.state === 'rest'
     if (b.state === 'rest') {
       const pulse = 1 + 0.08 * Math.sin(now * 12)
-      this.restRing.position.set(bx, 0.1, bz)
+      this.restRing.position.set(bx, floorY+.01, bz)
       this.restRing.scale.setScalar(pulse)
     }
 
-    const targets: three.CameraTarget[] = [{ id: 'boss', x: bx, y: 1.5, z: bz, radius: 2.8 }]
+    // Frame the airborne crown and the ground warning together at the top of the dive.
+    const targets: three.CameraTarget[] = [this.dragon
+      ? { id: 'boss', x: bx, y: this.bee.position.y, z: bz, height: 4.35, radius: 3.8 }
+      : this.queen ? {id:'boss',x:bx,y:this.bee.position.y,z:bz,height:3.6,radius:3.8,weight:2}
+      : { id: 'boss', x: bx, y: 1.5, z: bz, radius: 2.8 }]
+    if (this.queen && showDive) targets.push({id:'landing',x:wx(b.tx),y:0,z:wz(b.ty),radius:DIVE_RADIUS * S,weight:.3})
     this.heroes.forEach((ch, id) => {
       const h = L.heroes.get(id)!
       const lift = h.air > 0 ? Math.sin((1 - h.air / JUMP_TIME) * Math.PI) * 90 : 0
@@ -355,8 +416,20 @@ export class BeeScene {
       const m = addM(
         this.engine.scene,
         new THREE.ConeGeometry(NEEDLE_R * S * 1.0, NEEDLE_R * S * 4.8, 8),
-        mat(0xff6b2b, 0.2, 0.2, 0xff3b00, 1.35),
+        this.queen ? mat(0x5d0c98,0.23,0.18,0xbf006c,.5) : mat(0xff6b2b, 0.2, 0.2, 0xff3b00, 1.35),
       )
+      if (this.queen) {
+        // Fuchsia barbs give poisonous shots a dark edge against the wax tiles.
+        const flare = addM(m,new THREE.TorusGeometry(.192,.048,6,12),mat(0xffbaff,.2,.1,0xff44cf,1.22),0,-.32,0)
+        flare.rotation.x = Math.PI/2
+        const trail = new THREE.Mesh(
+          new THREE.ConeGeometry(.154,.95,8),
+          new THREE.MeshBasicMaterial({color:0xf511ae,transparent:true,opacity:.65,depthWrite:false}),
+        )
+        trail.position.y=-.99
+        trail.rotation.x=Math.PI
+        m.add(trail)
+      }
       this.needles.push(m)
     }
     this.needles.forEach((m, i) => {
@@ -371,10 +444,13 @@ export class BeeScene {
     // 動態跟隨縮放並使用主引擎渲染
     this.groupCamera.update(this.engine.camera, targets, Math.max(dt, 0.016), { snap: dt === 0 })
     this.engine.render()
+    if (this.queen) this.updateQueenBounds(this.queen.root)
   }
 
   dispose() {
     this.disposed = true
+    this.queen?.root.removeFromParent()
+    this.dragon?.dispose()
     this.assets.dispose()
     this.engine.dispose()
   }
