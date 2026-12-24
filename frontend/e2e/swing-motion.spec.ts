@@ -19,14 +19,19 @@ for (const [gameId, dir] of [['005-hammer-nails', 'down'], ['012-quick-draw', 'u
         sessionStorage.setItem('wpg.phonePreferences', JSON.stringify({ motion: true, vibration: false, confirmed: true }))
         if (off) localStorage.setItem('wpg.direct', 'off')
       }, !direct)
-      // 直連時把伺服器路線放慢，確認主畫面先收到的是直連那一份
+      // 直連時只把伺服器那份輸入延後 1 秒：低於 1 秒收到的必定是直連那一份，CI 畫面再慢也分得出來
       if (direct) await page.routeWebSocket(/\/ws$/, ws => {
         const server = ws.connectToServer()
-        ws.onMessage(m => void setTimeout(() => server.send(m), 150))
-        server.onMessage(m => void setTimeout(() => ws.send(m), 150))
+        ws.onMessage(m => {
+          if (JSON.parse(m.toString()).type === 'GAME_INPUT') setTimeout(() => server.send(m), 1000)
+          else server.send(m)
+        })
+        server.onMessage(m => ws.send(m))
       })
       await page.reload()
       await expect(page.getByTestId('ready')).toBeVisible()
+      if (direct) await expect.poll(() => party.host.evaluate(() =>
+        (document.querySelector('#app') as any).__vue_app__.config.globalProperties.$pinia._s.get('socket').directCount()), { timeout: 30_000 }).toBe(2)
       const handled = () => party.host.evaluate(() => (window as any).__handled as number[])
       await startWithPlaylist(party, [gameId])
       await party.host.evaluate(() => {
@@ -77,20 +82,20 @@ for (const [gameId, dir] of [['005-hammer-nails', 'down'], ['012-quick-draw', 'u
       await feed(-sign * 22)
       await feed(0)
       await sleep(60)
-      // 手機回彈：落在 350ms 冷卻內，不能算成第二下。不等伺服器那份，直連測試裡它會晚 300ms 才到
+      // 手機回彈：落在 350ms 冷卻內，不能算成第二下。不等伺服器那份，直連測試裡它會晚 1 秒才到
       await feed(-sign * 25)
       await feed(0)
+      if (gameId === '012-quick-draw') await expect(prompt).toContainText('砰！')
+      else await expect(prompt).not.toHaveText(before ?? '')
       await expect.poll(() => seen.length).toBe(1)
       expect(seen[0].dir).toBe(dir)
       expect(seen[0].power).toBeGreaterThan(0)
       await expect(page.getByTestId('swing-feedback')).toContainText('1')
-      if (gameId === '012-quick-draw') await expect(prompt).toContainText('砰！')
-      else await expect(prompt).not.toHaveText(before ?? '')
       await sleep(400)
       expect(seen).toHaveLength(1)
       const got = await handled()
       expect(got).toHaveLength(1) // 直連與伺服器兩份只算一次
-      if (direct) expect(got[0]).toBeLessThan(100)
+      if (direct) expect(got[0]).toBeLessThan(1000)
       console.log(`${gameId} ${direct ? '直連' : '伺服器'} 延遲 ${Math.round(got[0])} ms`)
     } finally {
       await Promise.allSettled(party.contexts.map(c => c.close()))
