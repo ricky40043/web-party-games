@@ -5,6 +5,7 @@ import { CLIP_LEAD, LEGACY_CLIP, activeMotionGame, allClipsOf, pickClip, profile
 import { clipMeta } from './catalog'
 import { motionQuality } from './quality'
 import { HandGrip } from './core/grip'
+import { LimbPins } from './core/limb-pin'
 import { characterActions, type Loadout } from './loadout'
 
 /** Largest turn (radians) of the trunk toward an aim point; beyond it the game should turn the character. */
@@ -36,6 +37,8 @@ export class CharacterMotion {
   bones: Partial<Record<string, THREE.Object3D>> = {}
   /** How far the fingers are closed (0 open – 1 fist) while something is held. */
   fists: { right: number; left: number } | null = null
+  /** Keeps hands, feet and pelvis on things in the scene (handlebar, pedals, a box being pushed). */
+  limbs: LimbPins | null = null
   private closed = false
   /**
    * World point a two-handed gun is aimed at. The trunk turns until the line through both palms (the barrel) points
@@ -57,6 +60,7 @@ export class CharacterMotion {
       this.bones = map as Partial<Record<string, THREE.Object3D>>
       this.trunk = [map.spine, map.upperChest ?? map.chest].filter((n): n is THREE.Object3D => !!n)
       if (map.rightHand && map.leftHand && map.rightLowerArm && map.leftLowerArm) this.grips = { right: new HandGrip({ ...rig, map }, 'right'), left: new HandGrip({ ...rig, map }, 'left') }
+      this.limbs = new LimbPins(this.bones, rig, this.grips, sceneRoot)
     }
     mixer.addEventListener('finished', this.onFinished as any)
   }
@@ -132,10 +136,15 @@ export class CharacterMotion {
     // The mixer skips bones whose value did not change, so last frame's aim must be taken off first.
     for (const a of this.aimed) a.node.quaternion.copy(a.q)
     this.aimed.length = 0
+    this.limbs?.restore()
     this.animator.mixer.update(Math.max(0, Math.min(0.1, dt)))
     this.applyAim(dt)
+    const pinned = !!this.limbs?.active
+    if (pinned && this.footBias) { this.sceneRoot.position.y -= this.footBias; this.footBias = 0 }
+    this.limbs?.apply(dt)
     this.animator.skirt?.apply()
     this.closeHands()
+    if (pinned) return true // the pins decide where the body is; lifting it would pull the hands off
     if (motionQuality.get() === 'enhanced') this.groundFeet(dt)
     else if (this.footBias) { this.sceneRoot.position.y -= this.footBias; this.footBias = 0 }
     return true
@@ -164,7 +173,8 @@ export class CharacterMotion {
   }
 
   private closeHands() {
-    const f = this.fists ?? (this.clip === 'run-ninja-back' ? { right: 1, left: 1 } : null)
+    const l = this.limbs?.fist('left'), r = this.limbs?.fist('right')
+    const f = this.fists ?? (l !== undefined || r !== undefined ? { right: r ?? 0, left: l ?? 0 } : null) ?? (this.clip === 'run-ninja-back' ? { right: 1, left: 1 } : null)
     if (!this.grips || (!f && !this.closed)) return
     this.closed = !!f
     this.grips.right.close(f?.right ?? 0); this.grips.left.close(f?.left ?? 0)

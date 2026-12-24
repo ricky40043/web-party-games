@@ -351,6 +351,27 @@
     }
   },
   {
+    "id": "vehicle.trike.01",
+    "category": "vehicle",
+    "author": "LinNacume",
+    "license": "CC-BY-4.0",
+    "sourceUrl": "https://sketchfab.com/3d-models/tricycle-d1a5d1c696a2452b89d932b606a7d03f",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/game-assets/vehicles/kids_trike.glb",
+        "bytes": 296044,
+        "sha256": "507f854588c4c8a1985c5d43308d0b69c39a8debc0150f98f0b4b4ca0026bddb"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/game-assets/vehicles/kids_trike.glb",
+        "bytes": 296044,
+        "sha256": "507f854588c4c8a1985c5d43308d0b69c39a8debc0150f98f0b4b4ca0026bddb"
+      }
+    }
+  },
+  {
     "id": "vehicle.kart.01",
     "category": "vehicle",
     "author": "Jungle Jim",
