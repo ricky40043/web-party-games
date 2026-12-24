@@ -5148,5 +5148,13 @@
   "preview": false,
   "formats": [],
   "preview3D": false
+ },
+ "305-draw-and-guess": {
+  "thumbnail": "🎨",
+  "is3D": false,
+  "cover": false,
+  "preview": false,
+  "formats": [],
+  "preview3D": false
  }
 }

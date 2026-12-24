@@ -10517,7 +10517,7 @@
       "gameId": "305-draw-and-guess",
       "name": "你畫我猜",
       "controllerType": "touchpad",
-      "duration": 420,
+      "duration": 600,
       "mechanic": "收錄 300 題含 SVG 簡筆畫示範題庫，支援個人賽與分組賽；每回合一人當描述者口述繪畫線索，眾人手機畫布即時同步作畫並打字猜題或由描述者／主畫面判定答對。",
       "scaling": "支援 2–8 人，可選個人全體作畫或分組接力猜題",
       "tier": "P3",
@@ -10531,7 +10531,40 @@
       ],
       "playStyle": "ffa",
       "difficulty": "normal",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "teamMode",
+          "label": "模式（0=個人賽，1=分組賽）",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "rounds",
+          "label": "總回合數",
+          "values": [
+            2,
+            4,
+            6,
+            8
+          ],
+          "default": 4
+        },
+        {
+          "key": "turnSeconds",
+          "label": "每回合秒數",
+          "values": [
+            60,
+            90,
+            120,
+            150
+          ],
+          "default": 90
+        }
+      ]
     },
     {
       "number": 306,
