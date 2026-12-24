@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import router from '@/router'
 import { serverClock } from '@/sdk/clock'
+import { DirectHost, DirectPhone, InputGate } from '@/sdk/direct-link'
 import type { PlayerInput } from '@/sdk/types'
 import { emit } from '@/utils/bus'
 import { useRoomStore } from './room'
@@ -130,6 +131,33 @@ export const useSocketStore = defineStore('socket', () => {
     liveRoundProvider = fn
   }
 
+  /** 直連只是加速用，伺服器路線永遠照送（見 sdk/direct-link.ts） */
+  const directOff = (() => {
+    try {
+      return localStorage.getItem('wpg.direct') === 'off'
+    } catch {
+      return false
+    }
+  })()
+  const gate = new InputGate()
+  const phoneLink = new DirectPhone((signal) => send('RTC_SIGNAL', { signal }))
+  const hostLink = new DirectHost(
+    (playerId, signal) => send('RTC_SIGNAL', { playerId, signal }),
+    (playerId, raw) => {
+      const connected = isConnected.value && room.players.some((p) => p.id === playerId && p.connected)
+      const input = gate.fromDirect(playerId, raw, room.round, connected, serverClock.now())
+      if (input) inputHandler?.(input)
+    },
+  )
+  const startPhoneLink = () => {
+    if (!directOff) phoneLink.start()
+  }
+  const closeLinks = () => {
+    phoneLink.stop()
+    hostLink.closeAll()
+  }
+  const directCount = () => hostLink.openCount
+
   const navigate = (path: string) => {
     if (router.currentRoute.value.path === path) return
     router.push(path).catch(() => {})
@@ -153,6 +181,7 @@ export const useSocketStore = defineStore('socket', () => {
 
   const send = (type: string, data: Record<string, unknown> = {}) => {
     if (socket?.readyState === WebSocket.OPEN) {
+      if (type === 'GAME_INPUT') phoneLink.sendInput(data)
       socket.send(JSON.stringify({ type, data }))
       return true
     }
@@ -236,6 +265,7 @@ export const useSocketStore = defineStore('socket', () => {
 
   function disconnect() {
     shouldReconnect = false
+    closeLinks()
     if(pingTimer)clearInterval(pingTimer)
     pingTimer=null
     socket?.close()
@@ -245,7 +275,13 @@ export const useSocketStore = defineStore('socket', () => {
 
   function handleMessage(type: string, data: any) {
     if (type === 'PLAYER_INPUT') {
-      inputHandler?.(data as PlayerInput)
+      if (gate.fromServer(data as PlayerInput)) inputHandler?.(data as PlayerInput)
+      return
+    }
+    if (type === 'RTC_SIGNAL') {
+      if (directOff || !data.signal) return
+      if (room.isHost) void hostLink.onSignal(String(data.playerId), data.signal)
+      else void phoneLink.onSignal(data.signal)
       return
     }
     if (type === 'PONG') {
@@ -263,7 +299,10 @@ export const useSocketStore = defineStore('socket', () => {
       if (room.status === 'lobby' && data.lobby) room.applyLobby(data.roomId, data.lobby)
       return
     }
-    if (data.snapshot) room.applySnapshot(data.snapshot)
+    if (data.snapshot) {
+      room.applySnapshot(data.snapshot)
+      if (room.isHost) hostLink.retain(room.players.map((p) => p.id))
+    }
 
     switch (type) {
       case 'ROOM_CREATED':
@@ -277,6 +316,7 @@ export const useSocketStore = defineStore('socket', () => {
         room.playerId = data.playerId
         room.resumedPlayer = ''
         saveSession({ roomId: data.roomId, role: 'player', playerId: data.playerId, playerToken: data.playerToken })
+        startPhoneLink()
         navigate(`/play/${data.roomId}`)
         break
       case 'ROOM_STATUS':
@@ -289,6 +329,7 @@ export const useSocketStore = defineStore('socket', () => {
         room.playerId = data.playerId ?? ''
         room.resumedPlayer = room.playerId
         if (data.role === 'host') room.suppressLobbyReplay()
+        else startPhoneLink()
         navigate(data.role === 'host' ? `/host/${session.roomId}` : `/play/${session.roomId}`)
         break
       }
@@ -302,16 +343,20 @@ export const useSocketStore = defineStore('socket', () => {
         emit('playerConnection', data)
         break
       case 'HOST_CONNECTION':
+        if (!room.isHost && data.connected) startPhoneLink()
         if (!room.isHost) data.connected ? ui.showSuccess('主畫面已恢復連線') : ui.showWarning('主畫面斷線了，等它回來…')
         break
       case 'SESSION_REPLACED':
+        closeLinks()
         openBlockingDialog('已在其他地方接回', '你的身分已經在另一個分頁或裝置上繼續遊戲，這個分頁停止連線。')
         break
       case 'KICKED':
+        closeLinks()
         clearSession()
         openBlockingDialog('你已離開房間', '房主把你請出了這個房間。')
         break
       case 'ROOM_CLOSED':
+        closeLinks()
         clearSession()
         openBlockingDialog('房間已關閉', data.reason || '這個房間已經結束了。')
         break
@@ -374,6 +419,7 @@ export const useSocketStore = defineStore('socket', () => {
 
   // ── 對外動作 ─────────────────────────────────────────
   const createRoom = (hostName: string) => {
+    closeLinks()
     clearSession()
     room.reset()
     sendOrWarn('CREATE_ROOM', { hostName })
@@ -395,6 +441,7 @@ export const useSocketStore = defineStore('socket', () => {
 
   const leaveRoom = () => {
     send('LEAVE_ROOM')
+    closeLinks()
     clearSession()
     room.reset()
     navigate('/')
@@ -415,5 +462,6 @@ export const useSocketStore = defineStore('socket', () => {
     leaveRoom,
     setInputHandler,
     setLiveRoundProvider,
+    directCount,
   }
 })

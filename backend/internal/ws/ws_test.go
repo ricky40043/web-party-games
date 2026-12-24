@@ -810,3 +810,34 @@ func TestRoundOptionsValidatedAndBroadcast(t *testing.T) {
 		t.Fatalf("expected options in the player snapshot: %v", r)
 	}
 }
+
+func TestRTCSignalStaysInRoomWithServerIdentity(t *testing.T) {
+	e := newEnv(t)
+	h1, h2 := e.host(t), e.host(t)
+	a, b := e.player(t, h1.roomID), e.player(t, h1.roomID)
+	x := e.player(t, h2.roomID)
+
+	// 玩家冒充別人：房主看到的仍是連線本人，且只有自己的房主收得到
+	a.send("RTC_SIGNAL", map[string]any{"playerId": b.playerID, "roomId": h2.roomID, "signal": map[string]any{"sid": "s1"}})
+	if d := h1.expect("RTC_SIGNAL"); d["playerId"] != a.playerID {
+		t.Fatalf("信令身分應由伺服器決定: %v", d)
+	}
+	h2.none("RTC_SIGNAL", 100*time.Millisecond)
+	b.none("RTC_SIGNAL", 10*time.Millisecond)
+
+	// 房主只能回給自己房間的那位玩家
+	h1.send("RTC_SIGNAL", map[string]any{"playerId": x.playerID, "signal": map[string]any{"sid": "s1"}})
+	x.none("RTC_SIGNAL", 100*time.Millisecond)
+	h1.send("RTC_SIGNAL", map[string]any{"playerId": a.playerID, "signal": map[string]any{"sid": "s2"}})
+	if d := a.expect("RTC_SIGNAL"); d["signal"].(map[string]any)["sid"] != "s2" {
+		t.Fatalf("玩家應收到房主的回覆: %v", d)
+	}
+	b.none("RTC_SIGNAL", 100*time.Millisecond)
+
+	// 被踢的人不能再送；過大的信令丟掉
+	b.send("RTC_SIGNAL", map[string]any{"signal": strings.Repeat("x", maxRTCSignal+1)})
+	h1.send("KICK_PLAYER", map[string]any{"playerId": a.playerID})
+	a.expect("KICKED")
+	a.send("RTC_SIGNAL", map[string]any{"signal": map[string]any{"sid": "s3"}})
+	h1.none("RTC_SIGNAL", 100*time.Millisecond)
+}

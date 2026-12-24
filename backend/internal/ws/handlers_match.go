@@ -646,6 +646,42 @@ func (c *Client) handleGameInput(raw json.RawMessage) {
 	}
 }
 
+const maxRTCSignal = 12 * 1024
+
+// handleRTCSignal 轉送手機與主畫面建立直連用的信令，伺服器不解讀內容。
+// 玩家只能送給自己房間的房主，對方看到的 playerId 由這條連線的身分決定；房主只能回給自己房間的玩家。
+func (c *Client) handleRTCSignal(raw json.RawMessage) {
+	var req struct {
+		PlayerID string          `json:"playerId"`
+		Signal   json.RawMessage `json:"signal"`
+	}
+	if err := json.Unmarshal(raw, &req); err != nil || len(req.Signal) == 0 || len(req.Signal) > maxRTCSignal {
+		return
+	}
+	roomID, playerID, isHost := c.identity()
+	if roomID == "" {
+		return
+	}
+	r, err := c.hub.rooms.Get(roomID)
+	if err != nil {
+		return
+	}
+	target := ""
+	r.Lock()
+	if isHost {
+		playerID = req.PlayerID
+		if p, ok := r.Players[playerID]; ok && r.HostConnID == c.ID {
+			target = p.ConnID
+		}
+	} else if p, ok := r.Players[playerID]; ok && p.ConnID == c.ID {
+		target = r.HostConnID
+	}
+	r.Unlock()
+	if cl := c.hub.client(target); cl != nil {
+		cl.sendMessage("RTC_SIGNAL", map[string]any{"playerId": playerID, "signal": req.Signal})
+	}
+}
+
 // handleHostToPlayers 主畫面更新手機控制器（提示、按鈕、私人分數）
 func (c *Client) handleHostToPlayers(raw json.RawMessage) {
 	var req struct {

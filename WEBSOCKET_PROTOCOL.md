@@ -88,6 +88,18 @@
 
 送出頻率（用戶端 `InputSender`）：連續輸入固定 25 Hz、只送最新狀態（新的覆蓋舊的）；離散事件立即送、保序。
 
+### 直連加速（WebRTC）
+
+| 方向 | type | data | 說明 |
+|---|---|---|---|
+| Player→S→Host | `RTC_SIGNAL` | `{ signal }`，主畫面收到 `{ playerId, signal }` | `playerId` 由伺服器填，payload 裡帶的會被忽略 |
+| Host→S→Player | `RTC_SIGNAL` | `{ playerId, signal }` | 只能送給自己房間的玩家 |
+
+`signal` 為 `{ sid, kind: "offer"\|"answer", sdp }`，上限 12 KB。連上後手機的每則 `GAME_INPUT` **兩條路都送**：
+伺服器那份照舊驗證、轉送；直連那份由主畫面的 `InputGate`（`sdk/direct-link.ts`）做相同檢查與限速。
+兩份以 `(roundId, playerId, sequenceNumber)` 去重、先到先用，所以直連失敗時自動等同原本的行為。
+一個回合的第一則輸入送出時直連還沒開，該回合就全程只走伺服器。大廳移動、控制器狀態與結算不走直連。
+
 ### 主畫面 → 手機
 
 | 方向 | type | data | 說明 |
