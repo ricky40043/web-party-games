@@ -19,6 +19,7 @@
 | `boss.skeleton.mage.01` | boss | Kay Lousberg | **CC0-1.0** | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/tree/15b62b9bad122f72926c10fb14d622c73819fa54 |
 | `boss.golem.01` | boss | Phons | **CC-BY-4.0** | https://sketchfab.com/3d-models/drugdor-the-golem-animated-19c1855bdb2c4cdc89da2cfb64da48cf |
 | `vehicle.kart.01` | vehicle | Jungle Jim | **CC-BY-4.0** | https://sketchfab.com/3d-models/modular-go-kart-35ed6acb |
+| `vehicle.trike.01`（三輪車；減面、重上材質、拆出可動零件） | vehicle | LinNacume | **CC-BY-4.0** | https://sketchfab.com/3d-models/tricycle-d1a5d1c696a2452b89d932b606a7d03f |
 | `nature.tree.oak.01` | nature | DJMaesen | **CC-BY-4.0** | https://sketchfab.com/3d-models/oak-trees-d841c3bc |
 | `prop.bomb.01` | prop | AnshiNoWara NG+ | **CC-BY-4.0** | https://sketchfab.com/3d-models/round-bomb-87008015 |
 | `nature.rock.volcanic_face.01` | nature | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/rock_face_01 |

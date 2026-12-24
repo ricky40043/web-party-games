@@ -5,6 +5,7 @@ import { ANIME_BY_ID } from '@/anime-characters'
 import { buildAnimeRig } from './anime-rig'
 import { hasPlayableModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
 import { CharacterMotion } from '@/animations/character-motion'
+import type { Pins } from '@/animations/core/limb-pin'
 import type { Loadout } from '@/animations/loadout'
 import { legacyOf, type MotionAction } from '@/animations/actions'
 import { detectBoneMap } from '@/animations/core/humanoid'
@@ -563,6 +564,12 @@ export class PartyCharacter {
     }
     this.setFists(fists.right || fists.left ? fists : null)
   }
+  /**
+   * Keeps hands, feet or pelvis on world positions while the motion plays: both hands on a handlebar, feet on turning
+   * pedals, palms on a crate. Call it every frame (before the characters update); null lets go. Characters without a
+   * mocap skeleton ignore it.
+   */
+  pin(pins: Pins | null) { if (this.motion?.limbs) this.motion.limbs.pins = this.podiumYaw === null ? pins : null }
   /** Points a two-handed gun at a world position by turning the upper body (null = as the motion has it). */
   setAim(target: THREE.Vector3 | null) { if (this.motion) this.motion.aim = target }
   /** The hands of a humanoid model once it has loaded and is playing mocap, else null. */
@@ -582,6 +589,7 @@ export class PartyCharacter {
    */
   facePodium(worldYaw: number | null) {
     this.podiumYaw = worldYaw
+    if (worldYaw !== null) this.motion?.limbs?.drop()
     if (worldYaw === null) this.bodyPivot.rotation.y = this.facing
     else this.applyPodiumYaw()
   }
