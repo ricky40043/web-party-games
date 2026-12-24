@@ -1,3 +1,4 @@
+import { DragonBreath } from '@/sdk/three/dragon-breath'
 import * as THREE from 'three'
 import { THROW_RELEASE } from '@/animations/loadout'
 import { HeldWeapon, WeaponFx, isNinja } from '@/sdk/three/weapons'
@@ -6,7 +7,7 @@ import { createSurfaceTexture } from '@/sdk/three/procedural-textures'
 import { StaticPropLibrary } from '@/sdk/three/static-props'
 import { RiggedDragon, DRAGON_ASSET_ID } from './rigged-dragon'
 import { configureDragonCamera, isForegroundPillar } from './camera'
-import { WEAK_POINTS, FIRE_ZONES, RANGE, type DragonLogic } from './logic'
+import { WEAK_POINTS, FIRE_ZONES, FIRE_WARN, RANGE, type DragonLogic } from './logic'
 
 const OBSIDIAN = 0x1e2436
 const SCALE_DARK = 0x2a1f3d
@@ -71,6 +72,7 @@ export class DragonScene {
   private disposed = false
   private dragon = new THREE.Group()
   private boss?: RiggedDragon
+  private breath?: DragonBreath
   private head = new THREE.Group()
   private jaw = new THREE.Group()
   private wings: THREE.Group[] = []
@@ -345,12 +347,14 @@ export class DragonScene {
     s.add(this.dragon)
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.dragonModel = 'loading'
-      void RiggedDragon.load().then(boss => {
+      void RiggedDragon.load(this.assets, 'temple').then(boss => {
         if (this.disposed) { boss.dispose(); return }
         this.boss = boss
-        s.add(boss.root)
+        this.breath = new DragonBreath()
+        s.add(boss.root, this.breath)
         this.dragon.visible = false
         this.engine.canvas.dataset.dragonModel = 'glb'
+        this.engine.canvas.dataset.bossRig = 'wyrm'
         this.engine.canvas.dataset.dragonAsset = DRAGON_ASSET_ID
         this.engine.canvas.dataset.dragonClips = String(boss.clipCount)
       }).catch(() => { if (!this.disposed) this.engine.canvas.dataset.dragonModel = 'fallback' })
@@ -460,8 +464,14 @@ export class DragonScene {
     this.coreOrb.scale.setScalar(0.92 + Math.sin(now * 6) * 0.12)
 
     if (this.boss) {
-      const mode = fall > 0 || logic.defeatedAt !== null ? 'death' : b ? 'breath' : now - hitFlash < 0.35 ? 'hit' : f ? 'warning' : 'idle'
-      this.boss.update(dt, mode)
+      const mode = fall > 0 || logic.defeatedAt !== null ? 'death' : b ? 'breath' : f ? 'warning' : now - hitFlash < 0.35 ? 'hit' : 'idle'
+      const windup = f ? Math.min(1, (now - f.warnAt) / FIRE_WARN) : 1
+      const direction = (f ?? b)?.dir ?? 1
+      this.boss.update(dt, mode, windup, (direction - 1) * windup * 1.15)
+      if (this.breath) {
+        this.breath.visible = !!b
+        if (b) this.breath.emit(this.boss.mouth, now, FIRE_ZONES[b.dir].x, FIRE_ZONES[b.dir].z)
+      }
       this.engine.canvas.dataset.dragonAnimation = mode
     }
 

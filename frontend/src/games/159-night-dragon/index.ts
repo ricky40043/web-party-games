@@ -1,14 +1,15 @@
+import { DragonRig } from '@/sdk/three/dragon-rig'
+import { DragonBreath } from '@/sdk/three/dragon-breath'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,ball,mesh,mat,cylinder} from '@/sdk/expansion-round'
 import {Logic, CONTACT_RADIUS, FIRE_RANGE, FIRE_COS, CHARGE_SPEED, CHARGE_SECONDS} from './logic'
-// Scale only the flying model. Contact, breath and charge use world units.
-const DRAGON_HEIGHT = 3.6
-
 class Game extends ExpansionRound{
  private logic!:Logic;private dragon=new THREE.Group();private flame=new THREE.Group();private classic = new THREE.Group()
  private body = new THREE.Group()
- private mixer?: THREE.AnimationMixer
+ private rig?: DragonRig
+ private breath?: DragonBreath
+ private warningStart?: number
  private sector!: THREE.Mesh
  private lane!: THREE.Mesh
  private laneEnd!: THREE.Mesh
@@ -36,28 +37,16 @@ class Game extends ExpansionRound{
     this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [5,5], color: 0x849bbd, roughness: .8 }).then(m => {
       if (!this.destroyed) floor.material = m
     }),
-    this.assets.loadAnimatedModel('boss.dragon.shadow.01', DRAGON_HEIGHT).then(({group,mixer,clips}) => {
-     if (this.destroyed) return
-     // The flight clip shifts the chest forward relative to the bind pose.
-     group.position.set(-1, -.45, 0)
-     group.rotation.y = Math.PI/2
-     group.traverse(o => {
-       if (!(o instanceof THREE.Mesh)) return
-       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-         if (m instanceof THREE.MeshStandardMaterial) {
-           m.emissive.setHex(0x612c77)
-           m.emissiveIntensity = .27
-         }
-       }
-     })
-     const fly = THREE.AnimationClip.findByName(clips,'Fly')
-     if (!fly) throw new Error('Missing dragon flight animation')
+    DragonRig.load(this.assets,'night').then(rig => {
+     if (this.destroyed) { rig.dispose(); return }
      const rim = new THREE.PointLight(0xffcf97, 96, 8)
      rim.position.set(2.2, 4.6, 2)
      this.dragon.add(rim)
-     this.mixer = mixer
-     mixer.clipAction(fly).play()
-     this.body.add(group)
+     this.rig = rig
+     this.breath = new DragonBreath()
+     this.dragon.add(this.breath)
+     this.body.add(rig.root)
+     data.bossRig = 'wyrm'
      this.classic.visible = false
      data.bossModel = 'shadow-dragon'
     })
@@ -71,10 +60,24 @@ class Game extends ExpansionRound{
    this.dragon.position.set(b.x,0,b.y)
    this.dragon.rotation.y = -b.angle
    this.body.visible = !this.started || b.phase !== 'roam'
-   if (this.body.visible) this.mixer?.update(dt)
-   this.flame.visible = b.phase === 'fire'
+   const firing = b.phase === 'fire'
+   if (b.phase !== 'warning') this.warningStart = undefined
+   if (this.rig && this.breath) {
+     const pose = b.phase === 'roam' ? 'fly' : b.phase === 'warning'
+       ? (b.attack === 'fire' ? 'inhale' : 'brace') : b.phase
+     let progress = 1
+     if (b.phase === 'warning') {
+       this.warningStart ??= now
+       progress = (now-this.warningStart)/Math.max(.01,b.until-this.warningStart)
+     }
+     this.rig.update(dt,pose,progress)
+     this.breath.visible = firing
+     if (firing) this.breath.emit(this.rig.mouth, now, FIRE_RANGE, 0)
+     this.engine.canvas.dataset.dragonAnimation = pose
+   }
+   this.flame.visible = firing && !this.rig
    this.flame.scale.setScalar(.96+.04*Math.sin(now*28))
-   this.sector.visible = this.flame.visible || (b.phase === 'warning' && b.attack === 'fire')
+   this.sector.visible = firing || (b.phase === 'warning' && b.attack === 'fire')
    this.lane.visible = b.phase === 'warning' && b.attack === 'charge'
    this.laneEnd.visible = this.lane.visible
    if (this.lane.visible) {
@@ -83,12 +86,12 @@ class Game extends ExpansionRound{
      this.lane.position.x = distance / 2
      this.laneEnd.position.x = distance
    }
-   this.danger.color.setHex(this.flame.visible ? 0xff3322 : 0xff922b)
+   this.danger.color.setHex(firing ? 0xff3322 : 0xff922b)
    this.danger.opacity = .39 + .09*Math.sin(now*16)
  }
 
  destroy() {
-   this.mixer?.stopAllAction()
+   this.rig?.dispose()
    super.destroy()
  }
  constructor(ctx:GameContext){super(ctx,'暗夜火龍求生','預警亮起就往側邊閃｜避開紅圈')}
