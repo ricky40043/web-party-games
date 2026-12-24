@@ -10466,7 +10466,7 @@
       "gameId": "304-who-is-spy",
       "name": "誰是臥底",
       "controllerType": "multi-button",
-      "duration": 420,
+      "duration": 600,
       "mechanic": "收錄 800 組台灣在地化詞庫，私密派發平民詞／臥底詞／白板底牌；隨機點名輪流發言完畢後手機投票淘汰，直至平民或臥底陣營獲勝。",
       "scaling": "支援 2–8 人（3 人以上最佳，2 人試玩自動補 AI），動態配置臥底與白板人數",
       "tier": "P3",
@@ -10479,7 +10479,38 @@
       ],
       "playStyle": "asymmetric",
       "difficulty": "normal",
-      "implementationStatus": "planned"
+      "implementationStatus": "in-progress",
+      "options": [
+        {
+          "key": "spyCount",
+          "label": "臥底人數",
+          "values": [
+            1,
+            2
+          ],
+          "default": 1
+        },
+        {
+          "key": "blankCount",
+          "label": "白板人數",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        {
+          "key": "speakSeconds",
+          "label": "每人發言秒數",
+          "values": [
+            20,
+            30,
+            45,
+            60
+          ],
+          "default": 30
+        }
+      ]
     },
     {
       "number": 305,
