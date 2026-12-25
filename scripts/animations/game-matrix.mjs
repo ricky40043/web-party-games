@@ -15,7 +15,7 @@ const CLIP = new Map(catalog.clips.map(c => [c.id, c]))
 const gamesJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/internal/catalog/games.json'), 'utf8')); const games = Array.isArray(gamesJson) ? gamesJson : gamesJson.games
 
 // Reaching down to a button on the desk in front; the clip hits it at ~0.3 s.
-const PRESS = { clips: ['pickup'], rate: 1.3 }
+const PRESS = { clips: ['interact'], rate: 2 }
 const SHOVE = { clips: ['shield-bash'], rate: 1.2 }
 // A short overarm throw: the hand is at the release point within the 0.2–0.45 s games show an attack for.
 const THROW = { clips: ['knife-throw'], mode: 'once', rate: 1.5 }

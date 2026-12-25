@@ -83,7 +83,7 @@ return {kind:'grid',title:`每列每欄各有 ${digits(q.size).join('、')}`,row
     })
 
     // 2. 建立 3D 綜藝答題舞台（前排 1～8 隻動物 + 專屬發光搶答台 + 巨型 LED 大螢幕）
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x2e236c,
       wallColor: 0x1e1650,
       screenW: 13.8,

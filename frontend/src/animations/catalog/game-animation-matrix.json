@@ -447,15 +447,15 @@
   "craft": {
    "swing": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    },
    "attack": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    }
   },
   "quiz": {
@@ -466,15 +466,15 @@
    ],
    "attack": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    },
    "swing": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    }
   },
   "sumo": {
@@ -613,15 +613,15 @@
   "press": {
    "attack": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    },
    "swing": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    }
   },
   "handle": {
@@ -818,15 +818,15 @@
    ],
    "attack": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    },
    "swing": {
     "clips": [
-     "pickup"
+     "interact"
     ],
-    "rate": 1.3
+    "rate": 2
    }
   },
   "racket": {

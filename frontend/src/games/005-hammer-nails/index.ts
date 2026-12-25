@@ -8,6 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import { stickPin } from '@/animations/holds'
 import { BEND_COOLDOWN, HammerNailsLogic, NAIL_HEIGHT, type HitResult } from './logic'
 import {
   buildWorkshopScene,
@@ -396,6 +397,14 @@ class HammerNails implements MiniGame {
     } else {
       rig.hammerPivot.rotation.x = -0.35 + Math.sin(now * 2.8 + idx) * 0.05
     }
+    // 木匠跟著槌子側移：右手握柄，身體站在釘子左邊一點
+    const shoulder = rig.char.shoulderHeight, lift = shoulder && shoulder < 1.25 ? 1.5 - shoulder : 0
+    rig.char.root.position.x = rig.crate.position.x = rig.hammerPivot.position.x + 0.26
+    rig.char.root.position.y = lift
+    rig.crate.visible = lift > 0
+    rig.crate.scale.y = Math.max(0.01, lift)
+    rig.crate.position.y = lift / 2
+    rig.char.pin({ rightHand: stickPin(rig.hammerPivot, 0.14) })
   }
 
   private updateIntroCamera(dt: number) {
@@ -431,6 +440,7 @@ class HammerNails implements MiniGame {
 
     // 把角色從各自工作台移到場景根節點，確保 PodiumRig 世界座標精準站上獎台
     this.workshop.chars.forEach((ch) => {
+      ch.pin(null)
       this.workshop.root.add(ch.root)
     })
 

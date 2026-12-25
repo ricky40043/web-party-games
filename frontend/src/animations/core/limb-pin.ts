@@ -24,6 +24,8 @@ export function pinOn(holder: THREE.Object3D, at: THREE.Vector3Like, hand?: { fi
   return hand ? { ...pin, fingers: dir(hand.fingers), palm: dir(hand.palm), fist: hand.fist ?? 1 } : pin
 }
 
+/** Most a character bends forward (radians) to get its hands onto something. */
+const MAX_LEAN = 0.6
 const LIMBS: Limb[] = ['leftHand', 'rightHand', 'leftFoot', 'rightFoot']
 const wp = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3())
 const wq = (o: THREE.Object3D) => o.getWorldQuaternion(new THREE.Quaternion())
@@ -51,6 +53,7 @@ export function reachWith(upper: THREE.Object3D, lower: THREE.Object3D, end: THR
 /** Holds hands, feet and pelvis on given spots on top of the playing clip, easing in and out. Call after the mixer. */
 export class LimbPins {
   pins: Pins | null = null
+  private lean = 0
   private readonly weight = new Map<Limb | 'hips', { w: number; last: LimbPin }>()
   private readonly saved: { node: THREE.Object3D; q: THREE.Quaternion; p: THREE.Vector3 }[] = []
 
@@ -90,6 +93,7 @@ export class LimbPins {
     }
     const body = wq(this.sceneRoot).multiply(this.rig.facing), scale = this.sceneRoot.getWorldScale(new THREE.Vector3()).y
     const axis = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(body)
+    this.leanIn(axis)
     for (const limb of LIMBS) {
       const s = ease(limb, this.pins?.[limb])
       if (!s) continue
@@ -111,6 +115,25 @@ export class LimbPins {
       }
       setWorldQuaternion(end, turn)
     }
+  }
+  /** Short arms: bend at the waist until the hands get there, as anyone would. */
+  private leanIn(axis: (x: number, y: number, z: number) => THREE.Vector3) {
+    const spine = this.bones.spine, ahead = axis(0, 0, 1)
+    let short = 0
+    for (const side of ['left', 'right'] as const) {
+      const pin = this.pins?.[`${side}Hand`], [upper, lower, hand] = ['UpperArm', 'LowerArm', 'Hand'].map(n => this.bones[side + n])
+      if (!pin || !upper || !lower || !hand) continue
+      const from = wp(upper), to = pin.at.clone().sub(from), arm = from.distanceTo(wp(lower)) + wp(lower).distanceTo(wp(hand))
+      if (to.dot(ahead) > 0) short = Math.max(short, to.length() - arm * 1.08)
+    }
+    const trunk = spine && this.bones.leftUpperArm ? wp(this.bones.leftUpperArm).distanceTo(wp(spine)) : 0
+    const want = trunk ? Math.min(MAX_LEAN, Math.max(0, short) / trunk * 1.3) : 0
+    this.lean += (want - this.lean) * 0.2
+    if (!spine || this.lean < 0.01) return
+    this.save(spine)
+    setWorldQuaternion(spine, new THREE.Quaternion().setFromAxisAngle(axis(1, 0, 0), this.lean).multiply(wq(spine)))
+    const neck = this.bones.neck ?? this.bones.head
+    if (neck) { this.save(neck); setWorldQuaternion(neck, new THREE.Quaternion().setFromAxisAngle(axis(1, 0, 0), -this.lean * 0.7).multiply(wq(neck))) }
   }
   private save(node: THREE.Object3D) { this.saved.push({ node, q: node.quaternion.clone(), p: node.position.clone() }) }
 }

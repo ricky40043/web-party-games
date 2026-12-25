@@ -76,7 +76,7 @@ return {kind:'grid',title:questionText(q),rows:q.clues.length,cols:3,cells:q.clu
     })
 
     // 2. 建立 3D 綜藝答題舞台（1~8 隻動物 + 發光搶答台 + 中央巨型 3D LED 大螢幕）
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x1e293b,
       wallColor: 0x0f2942,
       screenW: 14.2,

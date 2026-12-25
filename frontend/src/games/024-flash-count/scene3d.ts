@@ -149,7 +149,7 @@ export function buildFlashCircusStage(players: RosterPlayer[]): FlashCircusStage
   const screenW = 14.0
   const screenH = 7.875 // 精準 16:9
 
-  const show = three.buildShowStage(players, {
+  const show = three.buildShowStage(players, { buzzers: true,
     floorColor: 0x3b1764,
     wallColor: 0x220a40,
     screenW,

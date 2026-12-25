@@ -26,6 +26,7 @@ export interface StationRig {
   beamGroup: THREE.Group
   nails: NailVisual[]
   hammerPivot: THREE.Group
+  crate: THREE.Mesh
   hammerHomeX: number
   /** 目前木樑已敲平幾根（0..NAILS_PER_BEAM-1） */
   beamIndex: number
@@ -206,6 +207,12 @@ function buildStation(player: RosterPlayer, index: number, x: number, y: number,
   char.setFacing(0) // +Z 正面
   char.setAnimation('idle', 1)
   root.add(char.root)
+  // 矮個子墊木箱才搆得到釘子，臉也不會被工作台擋住
+  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1, 0.6), toonMat(0x9a6b3e, 0.8))
+  crate.position.z = -0.95
+  crate.visible = false
+  crate.castShadow = true
+  root.add(crate)
 
   // ── 厚實木工工作台支架（位於角色前方 z = +0.28）──
   const benchZ = 0.28
@@ -294,6 +301,7 @@ function buildStation(player: RosterPlayer, index: number, x: number, y: number,
     beamGroup,
     nails,
     hammerPivot,
+    crate,
     hammerHomeX,
     beamIndex: 0,
     visualRemaining: NAIL_HEIGHT,

@@ -570,6 +570,11 @@ export class PartyCharacter {
    * mocap skeleton ignore it.
    */
   pin(pins: Pins | null) { if (this.motion?.limbs) this.motion.limbs.pins = this.podiumYaw === null ? pins : null }
+  /** How high the shoulders are above the ground at the moment (null until a humanoid model is there): fits desks and handles to the body. */
+  get shoulderHeight(): number | null {
+    const arm = this.motion?.bones.leftUpperArm
+    return arm ? arm.getWorldPosition(new THREE.Vector3()).y - this.root.getWorldPosition(new THREE.Vector3()).y : null
+  }
   /** Points a two-handed gun at a world position by turning the upper body (null = as the motion has it). */
   setAim(target: THREE.Vector3 | null) { if (this.motion) this.motion.aim = target }
   /** The hands of a humanoid model once it has loaded and is playing mocap, else null. */

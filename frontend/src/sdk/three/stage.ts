@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import * as draw from '../draw'
 import type { RosterPlayer } from '../types'
 import { PartyCharacter } from './characters'
+import { KEEP_OWN_ANIMATION } from '@/animations/core/animator'
+import { pinOn } from '@/animations/core/limb-pin'
 import type { ParticleSystem } from './particles'
 
 export interface RankItem {
@@ -385,7 +387,7 @@ export interface ShowStageRefs {
  */
 export function buildShowStage(
   players: RosterPlayer[],
-  opts: { floorColor?: number; wallColor?: number; screenW?: number; screenH?: number } = {},
+  opts: { floorColor?: number; wallColor?: number; screenW?: number; screenH?: number; /** Contestants keep a hand on their buzzer and press it when they answer. */ buzzers?: boolean } = {},
 ): ShowStageRefs {
   const root = new THREE.Group()
   const floorColor = opts.floorColor ?? 0x2e236c
@@ -457,6 +459,8 @@ export function buildShowStage(
   // 1～8 隻 3D 動物選手 + 專屬彩色搶答台（弧形排開面向鏡頭）
   const chars = new Map<string, PartyCharacter>()
   const deskLights = new Map<string, THREE.MeshStandardMaterial>()
+  const buzzers: Buzzer[] = []
+  const deskZ = opts.buzzers ? 0.7 : 0.95, lampZ = opts.buzzers ? 0.54 : 0.95
   const n = Math.max(1, players.length)
   const span = Math.min(13.5, Math.max(3.6, (n - 1) * 2.15))
 
@@ -474,7 +478,7 @@ export function buildShowStage(
 
     // 專屬立體搶答台（位於動物正前方）
     const desk = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.95, 0.72), toonMat(new THREE.Color(p.hex).getHex(), 0.45))
-    desk.position.set(x, 0.48, arcZ + 0.95)
+    desk.position.set(x, 0.48, arcZ + deskZ)
     desk.castShadow = true
     desk.receiveShadow = true
     root.add(desk)
@@ -486,8 +490,9 @@ export function buildShowStage(
       roughness: 0.25,
     })
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.14, 10), lightMat)
-    lamp.position.set(x, 1.0, arcZ + 0.95)
+    lamp.position.set(x, 1.0, arcZ + lampZ)
     root.add(lamp)
+    if (opts.buzzers) buzzers.push({ ch, lamp, desk, height: DESK_TOP, action: '', pressed: 0 })
     deskLights.set(p.id, lightMat)
   })
 
@@ -499,13 +504,34 @@ export function buildShowStage(
     screenCtx,
     screenTex,
     screenMesh,
-    updateAmbient(_dt, t) {
+    updateAmbient(dt, t) {
+      for (const b of buzzers) workBuzzer(b, dt)
       for (const b of bulbs) {
         const m = b.mesh.material as THREE.MeshStandardMaterial
         m.emissiveIntensity = 0.45 + 0.45 * Math.sin(t * 4.5 + b.phase)
       }
     },
   }
+}
+
+interface Buzzer { ch: PartyCharacter; lamp: THREE.Mesh; desk: THREE.Mesh; height: number; action: string; pressed: number }
+const PRESS_SEC = 0.32, DESK_TOP = 0.955
+/** Hand on the buzzer while waiting, pushed down for a moment on an answer, let go to celebrate or sulk. */
+function workBuzzer(b: Buzzer, dt: number) {
+  const action = b.ch.currentAction
+  if (action !== b.action && (action === 'swing' || action === 'attack')) b.pressed = PRESS_SEC
+  b.action = action
+  b.pressed = Math.max(0, b.pressed - dt)
+  // The desk comes up to the waist of whoever stands behind it, so a chibi's face is not hidden.
+  const shoulder = b.ch.shoulderHeight
+  // 沒有人形骨架的吉祥物身體很寬：桌子矮一點、離遠一點
+  if (KEEP_OWN_ANIMATION.has(b.ch.player.character)) { b.height = 0.5; b.desk.position.z = b.ch.root.position.z + 1.05; b.lamp.position.z = b.desk.position.z - 0.12 }
+  if (shoulder) b.height += (THREE.MathUtils.clamp(shoulder * 0.72, 0.42, 1.1) - b.height) * Math.min(1, dt * 6)
+  b.desk.scale.y = b.height / DESK_TOP
+  b.desk.position.y = b.height / 2
+  b.lamp.position.y = b.height + 0.045 - Math.sin((b.pressed / PRESS_SEC) * Math.PI) * 0.06
+  const holding = b.pressed > 0 || action === 'idle' || action === 'swing' || action === 'attack'
+  b.ch.pin(holding ? { leftHand: pinOn(b.lamp, { x: 0.04, y: 0.1, z: -0.06 }, { fingers: { x: -0.15, y: -0.12, z: 1 }, palm: { x: 0, y: -1, z: 0 }, fist: 0 }) } : null)
 }
 
 /** 共用底部即時排名膠囊條（2～8 人緊湊防重疊） */
@@ -537,8 +563,16 @@ export function drawHudRankBar(
     draw.roundRect(g, x + 10, y + 14, 40, 38, 10, medalColor)
     draw.text(g, `#${entry.rank}`, x + 30, y + 34, 20, '#0f172a')
 
-    draw.text(g, p.name.slice(0, compact ? 3 : 5), x + 58, y + 34, compact ? 18 : 22, '#ffffff', 'left')
-    draw.text(g, entry.stat, x + cardW - 12, y + 34, compact ? 18 : 21, '#fde047', 'right')
+    // 名字與右側成績各自畫會互相壓字（成績像「100 (+100)」就蓋到名字）；量過成績寬度後把名字截到放得下
+    const nameSize = compact ? 18 : 22
+    const statSize = compact ? 18 : 21
+    g.font = `800 ${statSize}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+    const nameRoom = cardW - 12 - g.measureText(entry.stat).width - 8 - 58
+    g.font = `800 ${nameSize}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+    let name = p.name.slice(0, compact ? 3 : 5)
+    while (name.length > 1 && g.measureText(name).width > nameRoom) name = name.slice(0, -1)
+    draw.text(g, name, x + 58, y + 34, nameSize, '#ffffff', 'left')
+    draw.text(g, entry.stat, x + cardW - 12, y + 34, statSize, '#fde047', 'right')
   })
 }
 
