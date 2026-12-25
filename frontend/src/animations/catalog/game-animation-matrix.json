@@ -404,6 +404,22 @@
     "rate": 1.5
    }
   },
+  "volley": {
+   "attack": {
+    "clips": [
+     "shoot-hoop"
+    ],
+    "mode": "once",
+    "rate": 2.4
+   },
+   "swing": {
+    "clips": [
+     "shoot-hoop"
+    ],
+    "mode": "once",
+    "rate": 2.4
+   }
+  },
   "hoop": {
    "attack": [
     "shoot-hoop"
@@ -429,6 +445,9 @@
    ]
   },
   "golf": {
+   "idle": [
+    "idle"
+   ],
    "swing": [
     "golf-swing"
    ],
@@ -437,6 +456,9 @@
    ]
   },
   "dig": {
+   "idle": [
+    "idle"
+   ],
    "swing": [
     "dig-shovel"
    ],
@@ -590,6 +612,9 @@
    ]
   },
   "kitchen": {
+   "idle": [
+    "idle"
+   ],
    "swing": [
     "stir"
    ],
@@ -712,6 +737,9 @@
    ]
   },
   "dart": {
+   "idle": [
+    "idle"
+   ],
    "attack": {
     "clips": [
      "knife-ready"
@@ -830,6 +858,9 @@
    }
   },
   "racket": {
+   "idle": [
+    "idle"
+   ],
    "attack": {
     "clips": [
      "bat-swing"
@@ -844,6 +875,9 @@
    }
   },
   "hockey": {
+   "idle": [
+    "idle"
+   ],
    "attack": {
     "clips": [
      "golf-swing"
@@ -1416,7 +1450,7 @@
   },
   {
    "gameId": "107-ball-volley",
-   "profile": "throw",
+   "profile": "volley",
    "status": "INTEGRATED"
   },
   {

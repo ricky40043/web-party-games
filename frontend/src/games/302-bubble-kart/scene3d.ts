@@ -171,7 +171,7 @@ function createKartRig(entry: KartPaletteEntry, slotIdx: number, usePartyCharact
     }
     driver = new three.PartyCharacter(roster, slotIdx)
     driver.root.scale.setScalar(0.76)
-    driver.root.position.set(0, 0.42, -0.18)
+    driver.root.position.set(0, 0.36, -0.5)
     driver.setFacing(0)
     driver.setAnimation('idle', 1)
     bodyPivot.add(driver.root)
