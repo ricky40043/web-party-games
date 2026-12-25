@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { buildVisualBackdrop, GameplayFraming, safeGameplayZoom, visualTheme } from './expansion-visual'
+import { buildVisualBackdrop, FieldFraming, fieldExtent, fitExtent, GameplayFraming, safeGameplayZoom, visualTheme } from './expansion-visual'
 
 function camera(){
   const c=new THREE.PerspectiveCamera(43,16/9,.2,400)
@@ -47,5 +47,39 @@ describe('expansion visual framing',()=>{
     expect(field.children).toHaveLength(1)
     decor.root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(o.material as THREE.Material).dispose()}})
     mesh.geometry.dispose();(mesh.material as THREE.Material).dispose()
+  })
+})
+
+describe('field framing',()=>{
+  const cam=()=>{const c=new THREE.PerspectiveCamera(43,16/9,.1,300);c.position.set(0,20,20);c.lookAt(0,0,0);c.updateMatrixWorld(true);return c}
+  const board=(w:number,z:number)=>{const g=new THREE.Group(),m=new THREE.Mesh(new THREE.BoxGeometry(w,.4,4),new THREE.MeshBasicMaterial());m.position.z=z;g.add(m);return g}
+  const screenY=(c:THREE.PerspectiveCamera,z:number)=>new THREE.Vector3(0,0,z).project(c).y
+  it('keeps an off-centre board inside the room between the title and the scores',()=>{
+    for(const [w,z] of [[6,-7],[6,7],[24,-5],[24,6]]){
+      const c=cam(),f=new FieldFraming();f.update(c,board(w,z),.1)
+      expect(c.zoom).toBeGreaterThanOrEqual(1)
+      expect(screenY(c,z+2)).toBeGreaterThan(-.76);expect(screenY(c,z-2)).toBeLessThan(.86)
+      expect(new THREE.Vector3(w/2,0,z+2).project(c).x).toBeLessThan(.97)
+    }
+  })
+  it('never crops a board that already fills the picture',()=>{
+    expect(fitExtent({x0:-1.3,x1:1.3,y0:-1.2,y1:1.2}).zoom).toBe(1)
+  })
+  it('ignores hidden and parked meshes but follows the players',()=>{
+    const c=cam(),g=board(6,0),base=fieldExtent(c,g)!
+    const hidden=new THREE.Mesh(new THREE.BoxGeometry(30,1,1));hidden.visible=false;g.add(hidden)
+    const parked=new THREE.Mesh(new THREE.BoxGeometry(1,1,1));parked.position.y=90;g.add(parked)
+    expect(fieldExtent(c,g)).toEqual(base)
+    const who=new THREE.Group();who.position.set(9,0,0);g.add(who)
+    expect(fieldExtent(c,g,[who])!.x1).toBeGreaterThan(base.x1)
+  })
+  it('opens within a second and closes in slowly',()=>{
+    const c=cam(),g=board(6,0),f=new FieldFraming();for(let i=0;i<10;i++)f.update(c,g,.05)
+    const near=c.zoom,ball=new THREE.Mesh(new THREE.BoxGeometry(1,1,1));ball.position.set(14,0,0);g.add(ball)
+    for(let i=0;i<20;i++)f.update(c,g,.05)
+    const far=c.zoom;expect(far).toBeLessThan(near)
+    g.remove(ball);for(let i=0;i<20;i++)f.update(c,g,.05)
+    expect(c.zoom-far).toBeLessThan((near-far)*.2)
+    f.reset(c);expect(c.zoom).toBe(1);expect(c.view).toBeNull()
   })
 })
