@@ -17,6 +17,12 @@ export interface EnhanceableEngine {
 
 const CROWD_IDS = ['crowd.knight.01', 'crowd.mage.01', 'crowd.barbarian.01', 'crowd.rogue.01'] as const
 
+/** 淺色的球狀物是雲或雪球：貼上地面材質會變成石頭或鏽鐵。 */
+export function isCloud(geo: THREE.BufferGeometry, color?: THREE.Color): boolean {
+  if (!color || !/^(Dodecahedron|Icosahedron|Sphere)Geometry$/.test(geo.type)) return false
+  return color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace).l > 0.82
+}
+
 /**
  * 判斷一個 Mesh 是否屬於大型靜態地面／牆面／平台（排除角色、文字招牌、透明特效、天空穹頂）。
  */
@@ -46,6 +52,8 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   if (!geo.boundingBox) geo.computeBoundingBox()
   const bb = geo.boundingBox
   if (!bb) return false
+
+  if (isCloud(geo, mat.color)) return false
 
   const size = new THREE.Vector3()
   bb.getSize(size)
@@ -123,7 +131,7 @@ function pickPbrForSurface(
 }
 
 /** 藍色的場地面在這些遊戲裡是水：用流動的水面，不要貼沙地或柏油。 */
-const WATER_GAMES = new Set(['096', '139', '140', '149', '154', '156', '165', '186', '190', '233', '274', '281', '283', '295'])
+const WATER_GAMES = new Set(['096', '139', '140', '149', '154', '156', '165', '186', '190', '233', '243', '274', '281', '283', '295'])
 export function isWaterSurface(gameId: string, color: THREE.Color): boolean {
   if (!WATER_GAMES.has(gameId.slice(0, 3))) return false
   const hsl = { h: 0, s: 0, l: 0 }

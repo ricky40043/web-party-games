@@ -115,6 +115,7 @@ class ProducePick implements MiniGame {
     if(active3d)g.clearRect(0,0,this.c.width,this.c.height)
     else draw.clear(g, '#9be7ff', '#bdf5a0')
     // 太陽與雲
+    if (!active3d) {
     g.beginPath()
     g.arc(1800, 140, 70, 0, Math.PI * 2)
     g.fillStyle = '#ffe066'
@@ -123,8 +124,9 @@ class ProducePick implements MiniGame {
       const x = ((i * 520 + this.now * 25) % 2300) - 200
       draw.text(g, '☁️', x, 110 + (i % 2) * 40, 80)
     }
+    }
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
-    draw.text(g, '🧺 果菜採收', 40, 48, 40, '#2a5a1a', 'left')
+    draw.text(g, '🧺 果菜採收', 40, 48, 40, active3d ? '#f7fee7' : '#2a5a1a', 'left')
     const gs = this.logic.gardens
     const w = 900
     gs.forEach((garden, i) => this.drawGarden(g, garden, 40 + i * 940, 100, w, 960, active3d))
@@ -192,7 +194,7 @@ class ProducePick implements MiniGame {
       })
 
     // 爛掉堆
-    draw.text(g, `🗑️ 爛掉 ${gd.rot}`, x + 50, y + 750, 32, '#7a2a2a', 'left')
+    draw.text(g, `🗑️ 爛掉 ${gd.rot}`, x + 50, y + 750, 32, active3d ? '#fecaca' : '#7a2a2a', 'left')
 
     // 隊員與分工
     const ms = gd.team.members
@@ -206,7 +208,7 @@ class ProducePick implements MiniGame {
       const rowH = ms.length > 4 ? 0.7 : 1
       if(!active3d)draw.avatar(g, pl, mx - 60, my, 30 * rowH)
       const roles = (this.logic.roles.get(id) ?? []).map((r) => KINDS[r].emoji).join('')
-      draw.text(g, pl.name, mx - 20, my - 14, 22, '#2a3a1a', 'left')
+      if(!active3d)draw.text(g, pl.name, mx - 20, my - 14, 22, '#2a3a1a', 'left')
       draw.text(g, roles, mx - 20, my + 16, 24, '#2a3a1a', 'left')
     })
   }
