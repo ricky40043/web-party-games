@@ -79,6 +79,21 @@ See `frontend/public/game-assets/laundry-296/provenance.json` for hashes, source
 - `megaphone.glb` — Ethan Simon-Law（Poly Haven），[Megaphone](https://mint.gg/free-3d-models/megaphone)。已修改：貼圖縮為 512 px WebP。
 - `time-bomb.glb` — CreativeTrio，[Bomb](https://poly.pizza/m/zal0xmobqX)。原檔未修改。
 
+## #298 舞台搶鏡王真人歌聲（`frontend/public/game-assets/stage-star-298/vocals/`）
+目前僅納入純 **CC0 1.0** 與 **CC BY 4.0**（無 NC／ND／SA）；所有剪輯檔皆截取 18 秒副歌／高潮段、兩段式響度正規化至 `-14 LUFS / -1.5 dBTP`、加上頭 80 ms／尾 150 ms 平滑淡入淡出，並重新編碼為 `44100 Hz` 雙聲道 `112 kbps` MP3（供循環播放）。CC BY-SA 候選（#01–#04 歌劇、#12 流行女聲）待擁有者確認後再決定是否納入。
+
+| 檔名 | 曲名 | 詞曲作者 | 演唱者 | 授權（詞曲與錄音） | 來源網址 | 原檔 SHA256 | 剪輯檔 SHA256 | 截取區間 |
+|---|---|---|---|---|---|---|---|---|
+| `pop-follow-the-road.mp3` | *Follow the Road* | Josh Woodward | Josh Woodward | **CC BY 4.0** | https://freemusicarchive.org/music/Josh_Woodward/The_Beautiful_Machine/JoshWoodward-TBM-10-FollowTheRoad/ | `1f71866d38b6b233f0721cc9a3a9c58620cd071b7166d34896f54d1b84681e82` | `38fa7da4bbcff5405e588c96862d4a74fb9a668feab9c290bdcbc81e3eb1e1cb` | `0:59.5 – 1:17.5` |
+| `pop-chemicals.mp3` | *Chemicals* | Anthem of Rain | Anthem of Rain | **CC BY 4.0** | https://freemusicarchive.org/music/anthem-of-rain/freedom/chemicals/ | `17ae88df3141f34555f26506590d17adebe59e838da3ae0ca7f0c1c37eb62c76` | `c8e5c9d814bd0df797a8601186c623b8acc0a982e5e8450b6042c1e3f165e757` | `0:51.0 – 1:09.0` |
+| `jazz-in-the-gods.mp3` | *In The Gods* | Finn Anderson | Finn Anderson | **CC BY 4.0** | https://freemusicarchive.org/music/Finn_Anderson/Uncharted_Lands_EP/Finn_Anderson_-_Uncharted_Lands_EP_-_03_In_The_Gods/ | `ec769ac10c6a5e1ab3251c5362753fb2af627dff8231c6e1c88553d8034bd60b` | `d4b3923083ff8c88285bdeb50aee1801a73e453a949d15a7155e79dfc2f08fe7` | `1:12.0 – 1:30.0` |
+| `rock-the-road.mp3` | *The Road* | Punk Rock Opera | Punk Rock Opera | **CC BY 4.0** | https://freemusicarchive.org/music/Punk_Rock_Opera/Punk_Rock_Opera_Vol_II/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_II_Album_-_08_The_Road/ | `3bda16bce0eb2762d17bc571d9ec12df0bae9084582d6472051beb80b475538a` | `29c528749736fbde7e275248443dd3f601d65583c8f3626c05c19c027eb632a3` | `0:41.0 – 0:59.0` |
+| `rock-pretty-little-lies.mp3` | *Pretty Little Lies* | HoliznaCC0 | HoliznaCC0 | **CC0 1.0** | https://freemusicarchive.org/music/holiznacc0/shooting-ghost-dirty-driving-death-part-2/pretty-little-lies/ | `d46bbce4a0de6fea9c94de8b56a5033a44539914c20d7bdf860b8b6c6d787ade` | `3cdf8822b2d59faf4bdb809ec14ff13c5d48d9a80838dc339a518a5a39dcc984` | `1:29.0 – 1:47.0` |
+| `soul-machine.mp3` | *I Wanna be a Machine* | Punk Rock Opera | Punk Rock Opera | **CC BY 4.0** | https://freemusicarchive.org/music/Punk_Rock_Opera/Punk_Rock_Opera_Vol_II/Punk_Rock_Opera_-_Punk_Rock_Opera_Vol_II_Album_-_13_I_Wanna_be_a_Machine/ | `b853b7078f42ee57b67b29ea06ee5bee82ac9223362e033c4458859db863bdf5` | `25829898ac0140f02c78532f6116b0272f6f4d8a38b31af08024e4cae3bfb6b9` | `0:35.0 – 0:53.0` |
+| `hiphop-lightning.mp3` | *Dancing With Lightning* | Kellee Maize | Kellee Maize | **CC BY 4.0** | https://freemusicarchive.org/music/Kellee_Maize/The_5th_Element/01_Dancing_With_Lightning/ | `fd5c69ec2a88c8319549ebc49c36203646d365e31f5df857e9f282c5cf4a7cf7` | `0a7140c54c3297c07c4fcd118dd509cde1ec04188cd2149d6ff173ee2a237dbe` | `0:30.5 – 0:48.5` |
+
+> 上述 CC BY 4.0 授權頁：https://creativecommons.org/licenses/by/4.0/ ｜ CC0 1.0 授權頁：https://creativecommons.org/publicdomain/zero/1.0/
+
 ### 105 · Skeleton Mage
 
 KayKit Skeletons 1.0, Skeleton_Mage.glb. Retained the mesh, rig, embedded texture and Idle_Combat, Hit_A, Spellcast_Shoot clips. Removed unused animation data. SHA256 of `game-assets/boss/mage.glb` is `6158e67c2dc2c0dfca477235239c01942b6055cc7cc71520e4dfa34dccda917d`.

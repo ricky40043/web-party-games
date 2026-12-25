@@ -223,6 +223,10 @@ export interface GameAudio {
   startBgm(bpm?: number, opts?: { needKey?: boolean }): void
   /** 背景音樂目前播到第幾拍（從歌曲第一拍算、含小數）、速度與關係大調主音（0＝C）；沒在播時回傳 null */
   bgmBeat?(): { bpm: number; beat: number; major: number } | null
+  /** 平滑閃避背景音樂音量倍率（0～1），避免角色真人歌聲與背景音樂打架 */
+  setBgmDuck?(factor: number, rampSec?: number): void
+  /** 取得共用 Web Audio 輸出節點（沿用全域音量／靜音與 close() 釋放） */
+  getOutputNode?(): { ac: AudioContext; destination: GainNode } | null
   stopBgm(): void
   pauseBgm(): void
   resumeBgm(): void
