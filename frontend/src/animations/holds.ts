@@ -61,3 +61,11 @@ export function tubePins(who: Holder & { root: THREE.Object3D; bodyWorldQuaterni
   const hand = (left: number): LimbPin => ({ at: at(left * radius * 0.95, top + 0.05, radius * 0.3), fingers: dir(left * 0.5, -0.3, 0.8), palm: dir(0, -1, -0.2), fist: 0.4 })
   who.pin({ hips: at(0, top + 0.08, -radius * 0.35), leftHand: hand(1), rightHand: hand(-1), leftFoot: { at: at(radius * 0.35, top + 0.02, radius * 1.15) }, rightFoot: { at: at(-radius * 0.35, top + 0.02, radius * 1.15) } })
 }
+
+/** One fist above the other on something hanging or standing in front of the character: a rope, a vine, a pole. Spots are along `line`'s own Y axis. */
+export function gripPins(who: { bodyWorldQuaternion(out: THREE.Quaternion): THREE.Quaternion }, line: THREE.Object3D, right: number, left: number): Pins {
+  line.updateWorldMatrix(true, false)
+  const turn = who.bodyWorldQuaternion(new THREE.Quaternion()), dir = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(turn)
+  const hand = (y: number, side: number): LimbPin => ({ at: line.localToWorld(new THREE.Vector3(0, y, 0)), fingers: dir(0, 0, 1), palm: dir(side, 0, 0), fist: 1 })
+  return { rightHand: hand(right, 1), leftHand: hand(left, -1) }
+}
