@@ -115,7 +115,7 @@ function pickPbrForSurface(
   // 深灰／黑（馬路、柏油、金屬地板）
   if (hsl.s < 0.22 && hsl.l < 0.42) {
     return {
-      pbrId: theme.id === 'space' ? 'material.metal.01' : 'material.asphalt.01',
+      pbrId: theme.id === 'space' ? 'material.tiles.01' : 'material.asphalt.01',
       tint: tint.clone().lerp(new THREE.Color(0xffffff), 0.25),
       roughness: theme.id === 'space' ? 0.45 : 0.84,
       metalness: theme.id === 'space' ? 0.35 : 0.06,
