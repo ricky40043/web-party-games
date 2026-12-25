@@ -74,7 +74,7 @@ export class BeeScene {
     this.groupCamera = new three.GroupCameraController({
       preset: 'boss-raid',
       direction: [0, 0.66, 0.75],
-      lookAtOffset: isDetailed ? [0, 0.9, 0] : [0, 0.5, 0.88],
+      lookAtOffset: isDetailed ? [0, 1.5, -0.6] : [0, 0.5, 0.88],
       fov: 42,
       minDistance: 15,
       maxDistance: isDetailed ? 28 : 36,
@@ -245,10 +245,10 @@ export class BeeScene {
           this.classicBee.visible = false
           this.engine.canvas.dataset.bossRig = 'wyrm'
         }),
-        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [18, 14], roughness: 0.9, color: 0x453a54 }).then((m) => {
+        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [18, 14], roughness: 0.9, color: new THREE.Color(0.75, 0.62, 0.66) }).then((m) => {
           if (!this.disposed) outerFloor.material = m
         }),
-        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [8, 5], roughness: 0.84, color: 0x766c8a }).then((m) => {
+        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [8, 5], roughness: 0.84, color: new THREE.Color(1.9, 1.66, 1.55) }).then((m) => {
           if (!this.disposed) innerFloor.material = m
         }),
         this.assets.placeModel('scenery.dungeon.pillar.01', [

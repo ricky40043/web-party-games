@@ -508,7 +508,7 @@ class HammerNails implements MiniGame {
           const label = fx.result === 'bent' ? '💥 彎掉了！' : fx.perfect ? '✨ 完美！' : '✅ 釘平！'
           const color = fx.result === 'bent' ? '#fca5a5' : fx.perfect ? '#fde047' : '#86efac'
           const strokeCol = fx.result === 'bent' ? '#dc2626' : fx.perfect ? '#d97706' : '#16a34a'
-          const fy = sy - 54 - age * 38
+          const fy = sy - 150 - age * 38
           g.save()
           g.globalAlpha = alpha
           draw.roundRect(g, sx - 86, fy - 22, 172, 42, 21, 'rgba(15, 23, 42, 0.86)', strokeCol, 3.5)

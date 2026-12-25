@@ -70,6 +70,13 @@ export class TaxiScene {
       const road = box(MAP_W * S, 0.2, MAP_H * S, 0x4c5568, 0, -0.1)
       root.add(road)
       roadMeshes.push(road)
+      // Park belt around the blocks, outside the playable streets.
+      const ew = (MAP_W * S) / 2, eh = (MAP_H * S) / 2
+      for (let k = 0; k < 9; k++) {
+        const tx = -ew - 1 + (k * (ew * 2 + 2)) / 8
+        root.add(three.createTree(tx, -eh - 1.7 - (k % 2) * 1.3, 0.55 + (k % 3) * 0.08))
+        root.add(three.createTree(tx + 0.7, eh + 2.2 + (k % 2) * 1.2, 0.5 + (k % 2) * 0.1))
+      }
 
       for (const y of ROAD_YS) {
         for (let x = 16; x < MAP_W; x += 40) {
@@ -209,7 +216,7 @@ export class TaxiScene {
     const sy = size.y / 1080
     r.setScissorTest(false)
     r.setViewport(0, 0, size.x, size.y)
-    r.setClearColor(0x7cc4f8, 1)
+    r.setClearColor(0x1e3a5f, 1)
     r.clear()
     r.setScissorTest(true)
     try {
@@ -258,7 +265,9 @@ export class TaxiScene {
         const w = Math.max(1, Math.round(p.w * sx))
         const h = Math.max(1, Math.round(p.h * sy))
         this.camera.aspect = w / h
-        this.camera.position.set(v.camX, 13.6, v.camZ + 9.6)
+        // Tall panels look down more steeply: the streets fill the height and roofs hide less.
+        const tall = this.camera.aspect < 1.4
+        this.camera.position.set(v.camX, tall ? 24 : 13.6, v.camZ + (tall ? 9.8 : 9.6))
         this.camera.lookAt(v.camX, 0.2, v.camZ + 0.1)
         this.camera.updateProjectionMatrix()
         r.setViewport(x, y, w, h)

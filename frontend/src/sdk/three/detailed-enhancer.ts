@@ -123,7 +123,7 @@ function pickPbrForSurface(
 }
 
 /** 藍色的場地面在這些遊戲裡是水：用流動的水面，不要貼沙地或柏油。 */
-const WATER_GAMES = new Set(['096', '139', '140', '149', '154', '165', '186', '190', '233', '274', '281', '283', '295'])
+const WATER_GAMES = new Set(['096', '139', '140', '149', '154', '156', '165', '186', '190', '233', '274', '281', '283', '295'])
 export function isWaterSurface(gameId: string, color: THREE.Color): boolean {
   if (!WATER_GAMES.has(gameId.slice(0, 3))) return false
   const hsl = { h: 0, s: 0, l: 0 }

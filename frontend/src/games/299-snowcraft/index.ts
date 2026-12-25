@@ -24,12 +24,17 @@ class SnowGame implements MiniGame{
   this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x759cc5,skyBottom:0xe9f5ff,fogColor:0xc9deef,fogNear:45,fogFar:100,fov:42})
   this.engine.camera.position.set(0,22,19);this.engine.camera.lookAt(0,0,.5)
   const floor=new THREE.Mesh(new THREE.BoxGeometry(32,.45,20),new THREE.MeshStandardMaterial({color:0xe8f5ff,roughness:1}));floor.position.y=-.25;floor.receiveShadow=true;this.engine.scene.add(floor)
+  // Snow field around the arena, so the boulders and trees stand on something; packed walls mark the edge.
+  const outer=new THREE.Mesh(new THREE.BoxGeometry(150,.4,110),new THREE.MeshStandardMaterial({color:0xb9d0e6,roughness:1}));outer.position.set(0,-.62,-18);outer.receiveShadow=true;this.engine.scene.add(outer)
+  const wall=new THREE.MeshStandardMaterial({color:0xd3e4f4,roughness:.95})
+  for(const s of [-1,1]){for(const [w,d,x,z] of [[32.8,.8,0,s*10.2],[.8,20.4,s*16.2,0]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,s>0&&d===.8?.35:.8,d),wall);m.position.set(x,.1,z);m.castShadow=m.receiveShadow=true;this.engine.scene.add(m)}
+   const half=new THREE.Mesh(new THREE.PlaneGeometry(15.6,19.4),new THREE.MeshBasicMaterial({color:s<0?0xf87171:0x4ade80,transparent:true,opacity:.1,depthWrite:false}));half.rotation.x=-Math.PI/2;half.position.set(s*8,.005,0);this.engine.scene.add(half)}
   // This beta is not marked Detailed-ready yet. Load existing licensed snow assets.
   const compact=three.hostArtStyle.resolvePreference(this.ctx.gameId)==='classic'
   this.assets=new three.AssetManager('detailed');this.engine.scene.add(this.assets.root)
   if(this.engine.renderer){
    void Promise.allSettled([
-    this.assets.loadPbrMaterial('material.snow.01',{repeat:[7,4],roughness:.92,metalness:0}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
+    this.assets.loadPbrMaterial('material.snow.01',{repeat:[3,2],roughness:.92,metalness:0,color:0xd5e6f7}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
     this.assets.placeModel('nature.rock.boulder.01',Array.from({length:compact?8:14},(_,i)=>({x:-22+i*(compact?6:3.4),y:-.4,z:-12-(i%2)*2,height:2+i%3,tint:0xc8dbe8}))),
     this.assets.placeModel('nature.tree.oak.01',Array.from({length:compact?5:10},(_,i)=>({x:-21+i*(compact?10:4.6),y:-.4,z:-17-(i%2)*2,height:6+i%3,tint:0xc9dbe9}))),
     this.assets.applyHdri(this.engine.scene,'hdri.snow.01',{asBackground:true,backgroundBlurriness:.12}),

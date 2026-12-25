@@ -34,8 +34,11 @@ export class TugScene {
       skyTop: 0x50bfff, skyBottom: 0xc6edff, fogColor: 0xc4e8e0, fogNear: 55, fogFar: 110, fov: 40,
     })
     engine.canvas.dataset.testid = 'tug-3d'
-    engine.camera.position.set(0, 10.5, 24)
-    engine.camera.lookAt(0, 1, 0)
+    // Wide enough for the whole line of pullers plus the full slide to either goal.
+    const reach = 11.5 + (Math.max(...teams.map((t) => t.members.length), 2) - 1) * 2.15
+    const near = Math.min(24, reach / 0.6)
+    engine.camera.position.set(0, near * 0.4, near)
+    engine.camera.lookAt(0, 0.4, 0)
     const scene = engine.scene
     scene.add(box(60, 0.6, 30, 0x79bb57, 0, -0.35))
     scene.add(box(44, 0.12, 6.8, 0xe9c48c, 0, -0.02))

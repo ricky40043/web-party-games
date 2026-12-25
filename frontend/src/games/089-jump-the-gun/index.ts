@@ -135,7 +135,7 @@ class JumpTheGun implements MiniGame {
       g.beginPath();g.arc(840+i*120,133,30,0,Math.PI*2);g.fillStyle=lit===i?col:'#475569';g.fill()
     })
     const msg=this.phase==='green'?'按！':this.phase==='fake'?'假動作！別按！':this.phase==='ready'?'準備…':this.phase==='intro'?'馬上開始':''
-    if(msg)draw.text(g,msg,960,220,42,this.phase==='green'?'#146a35':'#5c2b00')
+    if(msg){draw.roundRect(g,960-msg.length*24-28,190,msg.length*48+56,58,29,'rgba(15,23,42,0.9)');draw.text(g,msg,960,220,42,this.phase==='green'?'#6ee787':this.phase==='fake'?'#fda4af':'#fde68a')}
     if(this.phase==='green'&&this.logic.round){
       const left=Math.max(0,1-(nowMs-this.logic.round.greenAtMs)/WINDOW_MS)
       draw.roundRect(g,760,256,400,14,7,'rgba(0,0,0,0.2)')

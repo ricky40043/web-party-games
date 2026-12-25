@@ -226,10 +226,10 @@ export class CastleScene {
           this.engine.canvas.dataset.bossModel = 'mage'
           this.engine.canvas.dataset.bossRig = 'lich'
         }),
-        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [10, 6], roughness: 0.84, color: 0x80799a }).then((m) => {
+        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [10, 6], roughness: 0.84, color: new THREE.Color(1.7, 1.62, 1.85) }).then((m) => {
           if (!this.disposed) stageFloors.forEach((fl) => (fl.material = m))
         }),
-        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [16, 12], roughness: 0.9, color: 0x4b3f68 }).then((m) => {
+        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [16, 12], roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.85) }).then((m) => {
           if (!this.disposed) outerGround.material = m
         }),
         this.assets.loadPbrMaterial('material.planks.01', { repeat: [2, 4], roughness: 0.78, color: 0x9b6238 }).then((m) => {
@@ -242,8 +242,6 @@ export class CastleScene {
           { x: -15.5, y: 0, z: -7.5, height: 4.8, rotationY: 0 },
           { x: -5.5, y: 0, z: -7.5, height: 4.8, rotationY: 0 },
           { x: 4.5, y: 0, z: -7.5, height: 4.8, rotationY: 0 },
-          { x: -15.5, y: 0, z: 8.8, height: 4.5, rotationY: 0 },
-          { x: 4.5, y: 0, z: 8.8, height: 4.5, rotationY: 0 },
         ]).then(batch => { if (!this.disposed) this.hallProps.add(batch) }),
         this.assets.placeModel('scenery.dungeon.torch.01', [
           { x: -15.5, y: 1.8, z: -6.9, height: 2.6, rotationY: 0 },

@@ -425,10 +425,10 @@ class MiniTriathlonGame implements MiniGame {
       maxX = 0
     }
     const w = this.scene3d.trackWidth
-    const span = Math.max(16, maxX - minX + 8)
+    const span = Math.max(13, maxX - minX + 8)
     const mid = (minX + maxX) / 2
-    this.desiredPos.set(mid, 4 + w * 0.42 + span * 0.36, 9 + w * 0.78 + span * 0.62)
-    this.desiredLook.set(mid + 0.5, 1.2 + span * 0.04, -w * 0.08)
+    this.desiredPos.set(mid, 2.6 + w * 0.4 + span * 0.3, 5.5 + w * 0.74 + span * 0.5)
+    this.desiredLook.set(mid + 0.5, 0.6 + span * 0.03, 0)
   }
 
   private updateIntroCamera(dt: number) {
