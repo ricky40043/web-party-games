@@ -2,6 +2,8 @@ import { attachOaks } from './oak'
 import * as THREE from 'three'
 import { AssetManager, type ModelPlacement } from './asset-system'
 import { DETAILED_THEMES, GAME_DETAILED_PROFILES, type DetailedThemeConfig } from './detailed-themes'
+import { createSurfaceTexture } from './procedural-textures'
+import type { FlatBackdrop } from './flat-backdrop'
 import { hostArtStyle, DETAILED_READY_GAMES } from './art-style'
 
 export interface EnhanceableEngine {
@@ -10,6 +12,7 @@ export interface EnhanceableEngine {
   readonly canvas: HTMLCanvasElement
   hasSceneryLayer(): boolean
   hideSkyDome(): void
+  readonly flat?: FlatBackdrop
 }
 
 const CROWD_IDS = ['crowd.knight.01', 'crowd.mage.01', 'crowd.barbarian.01', 'crowd.rogue.01'] as const
@@ -119,6 +122,24 @@ function pickPbrForSurface(
   }
 }
 
+/** 藍色的場地面在這些遊戲裡是水：用流動的水面，不要貼沙地或柏油。 */
+const WATER_GAMES = new Set(['096', '139', '140', '149', '154', '165', '186', '190', '233', '274', '281', '283', '295'])
+export function isWaterSurface(gameId: string, color: THREE.Color): boolean {
+  if (!WATER_GAMES.has(gameId.slice(0, 3))) return false
+  const hsl = { h: 0, s: 0, l: 0 }
+  color.getHSL(hsl, THREE.SRGBColorSpace)
+  return hsl.h > 0.46 && hsl.h < 0.6 && hsl.s > 0.22
+}
+export function makeWaterMaterial(color: THREE.Color, repeat: [number, number]): THREE.MeshStandardMaterial {
+  const hsl = { h: 0, s: 0, l: 0 }
+  color.getHSL(hsl, THREE.SRGBColorSpace)
+  // 淺灰藍拉到同一片海的深淺，場地才像浮在水裡
+  const tint = new THREE.Color().setHSL(0.533, 0.66, Math.min(0.42, Math.max(0.34, hsl.l * 0.72)), THREE.SRGBColorSpace)
+  const map = createSurfaceTexture('water')
+  map?.repeat.set(...repeat)
+  return new THREE.MeshStandardMaterial({ color: tint, map, roughness: 0.42, metalness: 0.05 })
+}
+
 /**
  * 計算適當的 PBR 貼圖 UV repeat，支援一般 Plane/Box 與世界公尺 UV 的 ShapeGeometry。
  */
@@ -142,6 +163,28 @@ function computeSurfaceRepeat(mesh: THREE.Mesh): [number, number] {
   return [rx, ry]
 }
 
+/** 平面遊戲的背景：真實天空與一直延伸到地平線的地面，載入完成才切換過去。 */
+async function buildFlatGround(assets: AssetManager, flat: FlatBackdrop, theme: DetailedThemeConfig, game: THREE.Scene) {
+  try {
+    const [sky, ground] = await Promise.all([
+      assets.applyHdri(flat.scene, flat.options.sunset ? 'hdri.dusk.01' : theme.hdri, { asBackground: flat.options.photoSky === true, backgroundBlurriness: theme.backgroundBlurriness }),
+      assets.loadPbrMaterial(theme.groundPbr, { repeat: [44, 44], roughness: 0.95, metalness: 0, color: new THREE.Color(flat.options.ground ?? 0xffffff) }),
+    ])
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), ground)
+    floor.rotation.x = -Math.PI / 2
+    flat.scene.add(floor)
+    if (!sky) return
+    flat.scene.environmentIntensity = 0.5
+    // 平面遊戲的物件都正對鏡頭，頂光照不到正面，補一盞正面光顏色才鮮明
+    const front = new THREE.DirectionalLight(0xffffff, 1.15)
+    front.position.set(-3, 5, 30)
+    game.add(front)
+    flat.ready = true
+  } catch {
+    /* 容錯：保留原本漸層天空 */
+  }
+}
+
 /**
  * 共用 3D 精細場景升級器：
  * 在 `detailed` 模式下，對已納入 `DETAILED_READY_GAMES` 且尚未自訂 `detailedScene` 的遊戲，
@@ -160,17 +203,21 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   }
 
   const profile = GAME_DETAILED_PROFILES[gameId]
-  const theme = DETAILED_THEMES[profile?.theme ?? 'meadow']
+  const flat = engine.flat
+  const theme = DETAILED_THEMES[flat?.options.theme ?? profile?.theme ?? 'meadow']
   const assets = new AssetManager('detailed')
-  engine.scene.add(assets.root)
+  ;(flat?.scene ?? engine.scene).add(assets.root)
   engine.canvas.dataset.detailedScene = 'loading'
   engine.canvas.dataset.detailedTheme = theme.id
 
   const tasks: Promise<unknown>[] = []
 
   // 1. 套用真實 360° HDRI 環境光與（條件允許時）天空背景
-  const useHdriBg = (profile?.hdriBackground ?? theme.hdriBackground) && !engine.hasSceneryLayer()
-  tasks.push(
+  const useHdriBg = !flat && (profile?.hdriBackground ?? theme.hdriBackground) && !engine.hasSceneryLayer()
+  if (flat) {
+    tasks.push(buildFlatGround(assets, flat, theme, engine.scene))
+    engine.scene.traverse((obj) => { if (obj.userData.classicOnly) obj.visible = false })
+  } else tasks.push(
     assets
       .applyHdri(engine.scene, theme.hdri, {
         asBackground: useHdriBg,
@@ -195,6 +242,13 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
     const color = oldMat.color ? oldMat.color.clone() : new THREE.Color(0xffffff)
     const { pbrId, tint, roughness, metalness } = pickPbrForSurface(color, theme)
     const repeat = computeSurfaceRepeat(mesh)
+    if (isWaterSurface(gameId, color)) {
+      const water = makeWaterMaterial(color, repeat)
+      mesh.material = water
+      mesh.receiveShadow = true
+      mesh.onBeforeRender = () => water.map?.offset.set(performance.now() * 0.00002, performance.now() * 0.000035)
+      continue
+    }
     tasks.push(
       assets
         .loadPbrMaterial(pbrId, { repeat, roughness, metalness, color: tint })
@@ -231,9 +285,10 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   }
 
   // 3. 在相機正對面的遠景弧線擺放安全 3D 佈景與 3D 觀眾（絕不遮擋鏡頭與場地內操作）
-  const camPos = engine.camera.position.clone()
+  const viewer = flat?.camera ?? engine.camera
+  const camPos = viewer.position.clone()
   const camDir = new THREE.Vector3()
-  engine.camera.getWorldDirection(camDir)
+  viewer.getWorldDirection(camDir)
   // 計算相機水平朝向角（遠景在相機視線前方更遠處）
   const fwdX = Math.abs(camDir.x) + Math.abs(camDir.z) > 0.05 ? camDir.x : 0
   const fwdZ = Math.abs(camDir.x) + Math.abs(camDir.z) > 0.05 ? camDir.z : -1
@@ -248,9 +303,9 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
     }
   }
   const camDist = Math.max(12, Math.min(48, Math.hypot(camPos.x - center.x, camPos.z - center.z)))
-  const baseRadius = profile?.backdropRadius ?? Math.max(16, camDist * 0.95)
+  const baseRadius = flat?.options.radius ?? profile?.backdropRadius ?? Math.max(16, camDist * 0.95)
 
-  if (!profile?.skipProps) {
+  if (flat || !profile?.skipProps) {
     for (const spec of theme.props) {
       const placements: ModelPlacement[] = spec.angles.map((offset) => {
         const a = baseAngle + offset
@@ -277,7 +332,7 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
     }
   }
 
-  if (theme.crowd && !profile?.skipCrowd) {
+  if (theme.crowd && !flat && !profile?.skipCrowd) {
     const crowdSpec = theme.crowd
     const byRole: Record<string, ModelPlacement[]> = {}
     for (const id of CROWD_IDS) byRole[id] = []

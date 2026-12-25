@@ -23,6 +23,7 @@ export class JuiceScene{
   private workers:Worker[]=[]
   constructor(ctx:GameContext){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0xfff4c2,skyBottom:0xffc46b})
+    this.engine.useFlatBackdrop({theme:'indoor',eye:[0,7,22],look:[0,6,0],radius:15,ground:0xe8b98a})
     this.engine.canvas.dataset.testid='juice-works-3d'
     const s=this.engine.scene;s.add(box(20,4,1.2,0xe9b776,0,-3.8,-1.8))
     s.add(box(16.2,0.5,0.85,0x4a5058,0,py(665),0))
@@ -59,7 +60,7 @@ export class JuiceScene{
       const width=440/Math.max(1,list.length)
       list.forEach((w,k)=>{const ch=w.ch;ch.root.scale.setScalar(Math.min(0.63,width/145));ch.root.position.set(px(X[station]-220+(k+0.5)*width),py(850),0.8);ch.setAnimation(now-(press.get(w.id)??-9)<0.25?'swing':'idle');ch.update(dt)})
     }
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderFlat(this.cam)
   }
   dispose(){this.engine.dispose()}
 }

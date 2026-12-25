@@ -40,13 +40,14 @@ export class CraneScene{
   private crates:THREE.Group[]=[]
   constructor(private ctx:GameContext){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x6ec6ff,skyBottom:0xffe8b0})
+    this.engine.useFlatBackdrop({theme:'city',photoSky:true,eye:[0,7,26],look:[0,7.5,0],radius:20})
     this.engine.canvas.dataset.testid='crane-blame-3d'
     const s=this.engine.scene
     for(let i=0;i<12;i++){
       const h=(120+(i*97)%200)/100
       const x=px(i*170+45),y=py(PLAT_TOP)+h/2
-      s.add(box(1.3,h,0.65,0x91aec7,x,y,-2.8))
-      for(let j=0;j<Math.floor(h/0.45);j++)s.add(box(0.85,0.14,0.04,0xbfd6e4,x,py(PLAT_TOP)+0.3+j*0.45,-2.45))
+      const tower=box(1.3,h,0.65,0x91aec7,x,y,-2.8);tower.userData.classicOnly=true;s.add(tower)
+      for(let j=0;j<Math.floor(h/0.45);j++){const pane=box(0.85,0.14,0.04,0xbfd6e4,x,py(PLAT_TOP)+0.3+j*0.45,-2.45);pane.userData.classicOnly=true;s.add(pane)}
     }
     const w=(PLAT.right-PLAT.left)/100
     s.add(box(w,(PLAT_BOTTOM-PLAT_TOP)/100,0.55,0x9ba6b3,0,py((PLAT_TOP+PLAT_BOTTOM)/2),-0.6))
@@ -88,7 +89,7 @@ export class CraneScene{
       v.position.set(px(c.x),py(HANG_Y+(GROUND_Y-HANG_Y)*k*k),1.0)
       v.scale.setScalar(c.landed?Math.max(0,1-(now-c.landAt)/0.8):1)
     })
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderFlat(this.cam)
   }
   dispose(){this.engine.dispose()}
 }

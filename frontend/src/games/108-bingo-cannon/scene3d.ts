@@ -24,6 +24,7 @@ export class BingoScene{
   private lastNow=0
   constructor(ctx:GameContext){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0xffcf6b,skyBottom:0xff8a5c})
+    this.engine.useFlatBackdrop({theme:'meadow',radius:24})
     this.engine.canvas.dataset.testid='bingo-cannon-3d'
     const s=this.engine.scene
     ctx.players.forEach((p,i)=>{
@@ -50,7 +51,7 @@ export class BingoScene{
     while(this.shots.length<shots.length){const m=ball(0.18,0x252535);this.engine.scene.add(m);this.shots.push(m)}
     this.shots.forEach((m,i)=>{const s=shots[i];m.visible=!!s;if(!s)return;const k=Math.max(0,Math.min(1,(now-s.at)/0.25)),p=center(s.cell),x=s.team===0?300:1620;m.position.set(px(x+(p.x-x)*k),py(930+(p.y-930)*k-Math.sin(k*Math.PI)*160),0.9+Math.sin(k*Math.PI))})
     this.engine.captureCharacterAudit()
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderFlat(this.cam)
   }
   dispose(){this.operators.forEach(ch=>ch.disposeModel());this.engine.dispose()}
 }
