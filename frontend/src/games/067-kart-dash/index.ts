@@ -11,6 +11,7 @@ import {
 } from '@/sdk'
 import { KART_R, KartDashLogic, TOTAL_LAPS, type KartState } from './logic'
 import { buildKartScene, paintTag, S, toWorldX, toWorldZ, type KartSceneRefs } from './scene3d'
+import { holdWheel } from '@/animations/holds'
 
 const SEND_GAP_MS = 320
 const PODIUM_SEC = 5.5
@@ -444,6 +445,8 @@ class KartDashGame implements MiniGame {
       else if (bumped) ch.setAnimation('hit', 1)
       else if (k.boostTimer > 0) ch.setAnimation('jump', 1)
       else ch.setAnimation('idle', 1)
+      if (k.finishedAt !== null) ch.pin(null)
+      else holdWheel(ch, rig.lean, { x: 0.38, y: 0.98, z: 0 }, 0.18, { x: -0.16, y: 0.74, z: 0 })
       ch.update(dt)
     }
   }
@@ -454,6 +457,7 @@ class KartDashGame implements MiniGame {
     this.ctx.audio.victory()
     this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
     this.chars.forEach((ch) => {
+      ch.pin(null)
       this.engine.scene.add(ch.root)
       ch.root.rotation.set(0, 0, 0)
       ch.root.scale.setScalar(1)

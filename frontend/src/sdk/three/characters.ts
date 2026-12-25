@@ -575,6 +575,18 @@ export class PartyCharacter {
     const arm = this.motion?.bones.leftUpperArm
     return arm ? arm.getWorldPosition(new THREE.Vector3()).y - this.root.getWorldPosition(new THREE.Vector3()).y : null
   }
+  private crate: THREE.Mesh | null = null
+  /** Puts a crate under anyone too short for a bench or tray, so that the shoulders reach `shoulders` above `floor`. Call every frame. */
+  stepUp(shoulders: number, floor = 0) {
+    const have = this.shoulderHeight, lift = this.podiumYaw === null && have ? Math.max(0, shoulders - have) : 0
+    if (this.podiumYaw === null) this.root.position.y = floor + lift
+    if (lift > 0.08 && !this.crate) {
+      this.crate = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1, 0.65), new THREE.MeshStandardMaterial({ color: 0x9a6b3e, roughness: 0.8 }))
+      this.crate.castShadow = this.crate.receiveShadow = true
+      this.root.add(this.crate)
+    }
+    if (this.crate) { this.crate.visible = lift > 0.08; this.crate.scale.y = Math.max(0.01, lift); this.crate.position.y = -lift / 2 }
+  }
   /** Points a two-handed gun at a world position by turning the upper body (null = as the motion has it). */
   setAim(target: THREE.Vector3 | null) { if (this.motion) this.motion.aim = target }
   /** The hands of a humanoid model once it has loaded and is playing mocap, else null. */
@@ -594,7 +606,7 @@ export class PartyCharacter {
    */
   facePodium(worldYaw: number | null) {
     this.podiumYaw = worldYaw
-    if (worldYaw !== null) this.motion?.limbs?.drop()
+    if (worldYaw !== null) { this.motion?.limbs?.drop(); if (this.crate) this.crate.visible = false }
     if (worldYaw === null) this.bodyPivot.rotation.y = this.facing
     else this.applyPodiumYaw()
   }

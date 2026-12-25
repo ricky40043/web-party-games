@@ -1,7 +1,8 @@
-import type * as THREE from 'three'
+import * as THREE from 'three'
 import { pinOn, type LimbPin, type Pins } from './core/limb-pin'
 
 type Holder = { pin(pins: Pins | null): void }
+type Pusher = Holder & { root: THREE.Object3D; shoulderHeight: number | null }
 type XYZ = THREE.Vector3Like
 
 /**
@@ -24,4 +25,30 @@ export function barPins(bar: THREE.Object3D, half: number, y = 0): Pins {
 /** One fist round an upright handle along `stick`'s own Y axis, `y` up from its origin (a mallet, a flag). */
 export function stickPin(stick: THREE.Object3D, y: number, hand: 'left' | 'right' = 'right'): LimbPin {
   return pinOn(stick, { x: 0, y, z: 0 }, { fingers: { x: 0, y: 0, z: 1 }, palm: { x: hand === 'right' ? 1 : -1, y: 0, z: 0 } })
+}
+
+/** Both palms flat against something round in front of the character: a snowball, a barrel, a bottle. `radius` is measured at `height` (world). */
+export function palmsOn(who: Pusher, centre: THREE.Vector3, radius: number, height: number, spread = 0.45, fist = 0) {
+  const back = who.root.getWorldPosition(new THREE.Vector3()).sub(centre).setY(0).normalize(), up = new THREE.Vector3(0, 1, 0)
+  const hand = (side: number): LimbPin => {
+    const out = back.clone().applyAxisAngle(up, side * spread), palm = out.clone().negate()
+    return { at: out.clone().multiplyScalar(radius + 0.02).add(centre).setY(height), palm, fingers: up.clone().addScaledVector(palm, 0.5).normalize(), fist }
+  }
+  who.pin({ leftHand: hand(-1), rightHand: hand(1) })
+}
+
+/** One hand in front of the other on a rope that runs from `at` towards `to`. */
+export function ropePins(at: THREE.Vector3, to: THREE.Vector3): Pins {
+  const along = to.clone().sub(at).normalize(), left = new THREE.Vector3(0, 1, 0).cross(along).normalize(), down = left.clone().cross(along).negate()
+  if (down.y > 0) down.negate()
+  const hand = (reach: number, palm: THREE.Vector3): LimbPin => ({ at: at.clone().addScaledVector(along, reach), palm, fingers: down, fist: 1 })
+  return { leftHand: hand(0.2, left.clone().negate()), rightHand: hand(0, left) }
+}
+
+/** Both hands on the near edge of a tilting board; `edge` is the middle of that edge and `across` runs along it, in the board's space. */
+export function edgePins(board: THREE.Object3D, edge: XYZ, half: number, facing: 'x' | 'z' = 'z'): Pins {
+  const hand = (side: number) => facing === 'z'
+    ? pinOn(board, { x: edge.x + side * half, y: edge.y, z: edge.z }, { fingers: { x: 0, y: -0.15, z: 1 }, palm: { x: 0, y: -1, z: 0 }, fist: 0.35 })
+    : pinOn(board, { x: edge.x, y: edge.y, z: edge.z - side * half }, { fingers: { x: 1, y: -0.15, z: 0 }, palm: { x: 0, y: -1, z: 0 }, fist: 0.35 })
+  return { leftHand: hand(1), rightHand: hand(-1) }
 }

@@ -84,7 +84,7 @@ return {kind:'grid',title:'參考原圖，點兩塊交換',rows:ROWS,cols:COLS,a
     })
 
     // 3. 建立 3D 綜藝大螢幕舞台 + 1～8 隻動物選手與搶答台
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x2e236c,
       wallColor: 0x1e1650,
       screenW: 14.8,
