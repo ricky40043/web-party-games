@@ -770,6 +770,7 @@ export const TRIAL_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterMo
   "drive-vrm-5151073746469944000": {
     "file": "drive-vrm-5151073746469944000.glb",
     "front": "+Z",
+    "ink": 0xc4c0d4,
     "portrait": "drive-vrm-5151073746469944000.webp"
   },
   "drive-vrm-2351442366949295466": {
