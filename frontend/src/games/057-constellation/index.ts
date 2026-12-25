@@ -642,8 +642,8 @@ return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map
       draw.text(g, statText, lx + lw - 28, ry + rowH / 2 - 1, Math.min(19, rowH * 0.48), done ? '#fde047' : '#cbd5e1', 'right')
     })
 
-    // 3. 底部總分即時排名膠囊條（2～8 人緊湊防重疊）
-    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+    // 3. 底部總分即時排名膠囊條（2～8 人緊湊防重疊）：膠囊只放得下短分數，「連成幾個星座」留給頒獎台
+    three.drawHudRankBar(g, this.ctx.players, three.rankByScores(this.ctx.players, L.scores()), width, height)
   }
 
   pause() {

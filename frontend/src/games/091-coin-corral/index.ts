@@ -282,12 +282,13 @@ class CoinCorral implements MiniGame {
   private drawScoreboard(g: CanvasRenderingContext2D) {
     const adj = this.logic.adjustedTeamScores()
     this.logic.teams.forEach((t, i) => {
-      const x = i === 0 ? 40 : 1880 - 560
-      draw.roundRect(g, x, 18, 560, 80, 22, 'rgba(255,255,255,0.95)', t.color, 6)
+      // 右上角留給共用設定齒輪，右側計分板不可伸進去（否則分數被遮住）。
+      const x = i === 0 ? 40 : 1800 - 520
+      draw.roundRect(g, x, 18, 520, 80, 22, 'rgba(255,255,255,0.95)', t.color, 6)
       draw.text(g, `🐑 ${t.name}`, x + 24, 58, 34, t.color, 'left', 900)
       const names = t.members.map((id) => this.ctx.player(id)?.name.slice(0, 3) ?? '').join('・')
       draw.text(g, names, x + 210, 58, 20, '#555', 'left', 700)
-      draw.text(g, `${adj[i]}`, x + 536, 58, 46, '#3a2a10', 'right', 900)
+      draw.text(g, `${adj[i]}`, x + 496, 58, 46, '#3a2a10', 'right', 900)
     })
   }
 

@@ -153,7 +153,7 @@ class TwoAxisTaxi implements MiniGame {
     draw.text(
       g,
       solo ? `挑戰目標：${this.logic.fareGoal} 位乘客` : '載客最多的車隊獲勝',
-      1880,
+      1800,
       46,
       28,
       '#13315c',
