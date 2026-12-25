@@ -217,10 +217,11 @@ export interface GameAudio {
   finish(): void
   victory(): void
   /**
-   * 背景音樂：每局隨機一首站上的真實歌曲循環播放（載不到才用合成曲）。
+   * 背景音樂：每局依情緒或 BPM 挑選站上真實歌曲並對齊響度循環播放（載不到才用合成曲）。
    * needKey：只挑調性清楚的歌（遊戲要跟著音樂唱歌時用）。
+   * mood：強制指定情緒池；volume：額外音量倍率（如社交聊天遊戲傳 0.44）。
    */
-  startBgm(bpm?: number, opts?: { needKey?: boolean }): void
+  startBgm(bpm?: number, opts?: { needKey?: boolean; mood?: 'chill' | 'party' | 'groove' | 'intense'; volume?: number }): void
   /** 背景音樂目前播到第幾拍（從歌曲第一拍算、含小數）、速度與關係大調主音（0＝C）；沒在播時回傳 null */
   bgmBeat?(): { bpm: number; beat: number; major: number } | null
   stopBgm(): void

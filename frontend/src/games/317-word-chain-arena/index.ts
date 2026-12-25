@@ -285,7 +285,7 @@ function create(ctx: GameContext): MiniGame {
 
   function playMissSfx() {
     ctx.audio.fail()
-    ctx.audio.beep(145, 0.34, 'sawtooth', 0.14)
+    ctx.audio.beep(145, 0.3, 'triangle', 0.12)
   }
 
   function updateTimerDom(snap: WordChainPublicSnapshot) {
@@ -549,6 +549,7 @@ function create(ctx: GameContext): MiniGame {
     syncPlayers()
     renderState()
     ctx.audio.victory()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -737,6 +738,7 @@ function create(ctx: GameContext): MiniGame {
       renderState()
     },
     start() {
+      ctx.audio.startBgm?.(128, { mood: 'party', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       renderState()
@@ -761,7 +763,7 @@ function create(ctx: GameContext): MiniGame {
           syncPlayers()
           renderState()
         } else {
-          ctx.audio.beep(190, 0.08, 'sawtooth', 0.07)
+          ctx.audio.beep(190, 0.08, 'triangle', 0.08)
           ctx.sendToPlayers({ wordChainView: engine.playerView(input.playerId) }, [input.playerId])
         }
       }
@@ -800,7 +802,7 @@ function create(ctx: GameContext): MiniGame {
       if (wholeSec !== lastTickWholeSec && wholeSec > 0) {
         lastTickWholeSec = wholeSec
         if (wholeSec <= 3) {
-          ctx.audio.beep(880, 0.09, 'sawtooth', 0.1)
+          ctx.audio.beep(880, 0.08, 'triangle', 0.09)
         } else {
           ctx.audio.beep(480, 0.04, 'triangle', 0.04)
         }
@@ -811,8 +813,8 @@ function create(ctx: GameContext): MiniGame {
         syncPlayers()
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       const changed = engine.setOnline(playerId, false)
       syncPlayers()
@@ -831,6 +833,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       root?.remove()
       root = null
       elRoundBadge = null

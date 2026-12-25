@@ -392,6 +392,7 @@ function create(ctx: GameContext): MiniGame {
     engine.finish()
     syncPlayers()
     render()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -442,6 +443,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(112, { mood: 'chill', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render()
@@ -503,8 +505,8 @@ function create(ctx: GameContext): MiniGame {
         }
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       engine.setOnline(playerId, false)
       syncPlayers()
@@ -520,6 +522,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       root?.remove()
       root = null
       backdrop?.destroy()
