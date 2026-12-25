@@ -404,10 +404,13 @@ export class BeeScene {
       const lift = h.air > 0 ? Math.sin((1 - h.air / JUMP_TIME) * Math.PI) * 90 : 0
       const hx = wx(h.x)
       const hz = wz(h.y)
+      // Pushing against the wall keeps the speed but not the movement: stand, do not run on the spot.
+      const step = Math.hypot(hx - ch.root.position.x, hz - ch.root.position.z)
+      const stuck = dt > 0 && step < dt * 20 * S
       ch.root.position.set(hx, 0.08 + lift * S, hz)
       if (Math.hypot(h.vx, h.vy) > 5) ch.setFacing(Math.atan2(h.vx, h.vy))
       ch.root.visible = h.stun > 0 || h.invuln <= 0 || Math.floor(now * 12) % 2 !== 0
-      ch.setAnimation(h.stun > 0 ? 'hit' : h.air > 0 ? 'jump' : Math.hypot(h.vx, h.vy) > 20 ? 'run' : 'idle')
+      ch.setAnimation(h.stun > 0 ? 'hit' : h.air > 0 ? 'jump' : Math.hypot(h.vx, h.vy) > 20 && !stuck ? 'run' : 'idle')
       ch.update(dt)
       targets.push({ id, x: hx, y: 1.0, z: hz, radius: 1.6 })
     })

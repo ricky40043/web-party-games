@@ -17,10 +17,9 @@ export interface EnhanceableEngine {
 
 const CROWD_IDS = ['crowd.knight.01', 'crowd.mage.01', 'crowd.barbarian.01', 'crowd.rogue.01'] as const
 
-/** 淺色的球狀物是雲或雪球：貼上地面材質會變成石頭或鏽鐵。 */
-export function isCloud(geo: THREE.BufferGeometry, color?: THREE.Color): boolean {
-  if (!color || !/^(Dodecahedron|Icosahedron|Sphere)Geometry$/.test(geo.type)) return false
-  return color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace).l > 0.82
+/** 雲、雪球、岩塊等球狀物：地面與磚牆材質貼上去會變成鏽鐵球或黑磚，一律保留遊戲自己的樣子。 */
+export function isRoundProp(geo: THREE.BufferGeometry): boolean {
+  return /^(Dodecahedron|Icosahedron|Octahedron|Sphere)Geometry$/.test(geo.type)
 }
 
 /**
@@ -53,7 +52,7 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   const bb = geo.boundingBox
   if (!bb) return false
 
-  if (isCloud(geo, mat.color)) return false
+  if (isRoundProp(geo)) return false
 
   const size = new THREE.Vector3()
   bb.getSize(size)
@@ -73,10 +72,20 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   return area >= 18 && dims[0] >= 4.5
 }
 
+/** 岩漿面：032、062、070 只認鮮豔的橘紅；272、286、291 的岩漿原本畫成粉橘色。 */
+export function isLavaSurface(gameId: string, color: THREE.Color): boolean {
+  const id = gameId.slice(0, 3)
+  const pastel = id === '272' || id === '286' || id === '291'
+  if (!pastel && id !== '032' && id !== '062' && id !== '070') return false
+  const { h, s, l } = color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace)
+  return (h < 0.09 || h > 0.97) && s > (pastel ? 0.5 : 0.8) && l > 0.3 && l < 0.65
+}
+
 /**
  * 依 Mesh 原本顏色（HSL）與主題，選擇最合適的 PBR 貼圖與柔和乘色（保留原本紅藍陣營／危險區色調辨識度）。
  */
 function pickPbrForSurface(
+  gameId: string,
   color: THREE.Color,
   theme: DetailedThemeConfig,
 ): { pbrId: string; tint: THREE.Color; roughness: number; metalness: number } {
@@ -99,9 +108,12 @@ function pickPbrForSurface(
       metalness: 0.05,
     }
   }
-  // 橘紅岩漿感（在 dungeon 主題）
-  if (theme.id === 'dungeon' && hsl.s > 0.45 && (hsl.h < 0.11 || hsl.h > 0.94)) {
+  // 岩漿只給真的有岩漿的遊戲；其餘暖色是泥土、岩壁或木框
+  if (isLavaSurface(gameId, color)) {
     return { pbrId: 'material.lava.01', tint: new THREE.Color(0xffffff), roughness: 0.75, metalness: 0.05 }
+  }
+  if (theme.id === 'dungeon' && hsl.s > 0.45 && hsl.h >= 0.03 && hsl.h < 0.11) {
+    return { pbrId: 'material.sand.01', tint, roughness: 0.9, metalness: 0.02 }
   }
   // 暖棕／黃沙／木色 → 木板或沙土
   if (hsl.s > 0.16 && hsl.h >= 0.05 && hsl.h < 0.18) {
@@ -124,7 +136,8 @@ function pickPbrForSurface(
   // 其餘交給主題預設地面 PBR（保留原色調）
   return {
     pbrId: theme.groundPbr,
-    tint,
+    // 火山磚貼圖本身幾乎是黑的，不提亮的話深色角色會融進地板
+    tint: theme.groundPbr === 'material.volcanic_tiles.01' ? tint.clone().multiplyScalar(1.9) : tint,
     roughness: 0.84,
     metalness: theme.id === 'space' ? 0.22 : 0.05,
   }
@@ -248,7 +261,7 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   for (const mesh of surfaces.slice(0, 18)) {
     const oldMat = mesh.material as THREE.MeshStandardMaterial
     const color = oldMat.color ? oldMat.color.clone() : new THREE.Color(0xffffff)
-    const { pbrId, tint, roughness, metalness } = pickPbrForSurface(color, theme)
+    const { pbrId, tint, roughness, metalness } = pickPbrForSurface(gameId, color, theme)
     const repeat = computeSurfaceRepeat(mesh)
     if (isWaterSurface(gameId, color)) {
       const water = makeWaterMaterial(color, repeat)
