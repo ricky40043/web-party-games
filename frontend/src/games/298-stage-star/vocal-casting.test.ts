@@ -1,21 +1,48 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { SELECTABLE_CHARACTERS } from '@/players'
 import { VOCAL_TRACKS } from './vocal-catalog'
 import { assignMatchVocals, characterVocalCategory } from './vocal-casting'
 
-describe('298 角色歌聲分類與同場不重複', () => {
-  it('目錄僅包含 CC0 或 CC-BY（不含 BY-SA / NC / ND）', () => {
-    expect(VOCAL_TRACKS.length).toBeGreaterThanOrEqual(7)
+const PUBLIC_DIR = resolve(process.cwd(), 'public')
+
+describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
+  it('收錄完整第一批 12 首，授權與欄位完整且嚴禁 NC / ND', () => {
+    expect(VOCAL_TRACKS).toHaveLength(12)
+    const allowed = new Set([
+      'CC0-1.0',
+      'CC-BY-4.0',
+      'CC-BY-3.0',
+      'CC-BY-SA-4.0',
+      'CC-BY-SA-2.5',
+      'CC-BY-SA-2.0',
+    ])
     const ids = new Set<string>()
     for (const t of VOCAL_TRACKS) {
-      expect(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0']).toContain(t.license)
+      expect(allowed.has(t.license)).toBe(true)
+      expect(t.license).not.toMatch(/NC|ND/)
       expect(ids.has(t.id)).toBe(false)
       ids.add(t.id)
+      expect(t.title.trim().length).toBeGreaterThan(0)
+      expect(t.composer.trim().length).toBeGreaterThan(0)
+      expect(t.compositionLicense.trim().length).toBeGreaterThan(0)
+      expect(t.performer.trim().length).toBeGreaterThan(0)
+      expect(t.sourceUrl.startsWith('https://')).toBe(true)
+      expect(t.licenseUrl.startsWith('https://creativecommons.org/')).toBe(true)
+      expect(t.modifications).toContain('已剪輯')
+      expect(t.rawSha256).toMatch(/^[0-9a-f]{64}$/)
+      expect(t.clipSha256).toMatch(/^[0-9a-f]{64}$/)
       expect(t.file.endsWith('.mp3')).toBe(true)
+
+      const bytes = readFileSync(resolve(PUBLIC_DIR, t.file))
+      const actualSha = createHash('sha256').update(bytes).digest('hex')
+      expect(actualSha).toBe(t.clipSha256)
     }
   })
 
-  it('全部 173 個可選角色皆有穩定固定對應', () => {
+  it('全部 173 個可選角色皆有穩定固定對應與代表角色聲部', () => {
     expect(SELECTABLE_CHARACTERS.length).toBeGreaterThanOrEqual(173)
     const cats = new Set<string>()
     for (const id of SELECTABLE_CHARACTERS) {
@@ -25,34 +52,55 @@ describe('298 角色歌聲分類與同場不重複', () => {
       cats.add(c1)
     }
     expect(cats.size).toBeGreaterThanOrEqual(8)
+    expect(characterVocalCategory('vroid-victoria')).toBe('soprano')
+    expect(characterVocalCategory('sanji')).toBe('opera_baritone')
+    expect(characterVocalCategory('naruto')).toBe('rock')
+    expect(characterVocalCategory('vroid-vivi')).toBe('idol_pop')
   })
 
-  it('玩家數不超過曲數時，同場保證 100% 零重複', () => {
-    const picked = [
+  it('代表 4 人組同場涵蓋女高音、男中音、搖滾與偶像電音且不重複', () => {
+    const map = assignMatchVocals(
+      [
+        { id: 'p0', character: 'vroid-victoria' },
+        { id: 'p1', character: 'sanji' },
+        { id: 'p2', character: 'naruto' },
+        { id: 'p3', character: 'vroid-vivi' },
+      ],
+      VOCAL_TRACKS,
+    )
+    expect(map.get('p0')?.category).toBe('soprano')
+    expect(map.get('p1')?.category).toBe('opera_baritone')
+    expect(map.get('p2')?.category).toBe('rock')
+    expect(map.get('p3')?.category).toBe('idol_pop')
+    expect(new Set([...map.values()].map((t) => t.id)).size).toBe(4)
+  })
+
+  it('同場 8 人 100% 零重複', () => {
+    const eight = [
       'vroid-victoria',
-      'vroid-vivi',
+      'sanji',
       'naruto',
+      'vroid-vivi',
       'goku',
       'broadside-11',
       'broadside-14',
       'drive-red',
-    ].slice(0, VOCAL_TRACKS.length)
+    ]
     const map = assignMatchVocals(
-      picked.map((character, i) => ({ id: `p${i}`, character })),
+      eight.map((character, i) => ({ id: `p${i}`, character })),
       VOCAL_TRACKS,
     )
-    expect(map.size).toBe(picked.length)
-    const trackIds = [...map.values()].map((t) => t.id)
-    expect(new Set(trackIds).size).toBe(picked.length)
+    expect(map.size).toBe(8)
+    expect(new Set([...map.values()].map((t) => t.id)).size).toBe(8)
   })
 
-  it('同場 8 人超過 7 首時，仍會盡量均勻分配不崩潰', () => {
-    const eight = Array.from({ length: 8 }, (_, i) => ({
+  it('同場 12 人亦 100% 零重複', () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => ({
       id: `p${i}`,
-      character: SELECTABLE_CHARACTERS[i * 15],
+      character: SELECTABLE_CHARACTERS[i * 10],
     }))
-    const map = assignMatchVocals(eight, VOCAL_TRACKS)
-    expect(map.size).toBe(8)
-    expect(new Set([...map.values()].map((t) => t.id)).size).toBe(VOCAL_TRACKS.length)
+    const map = assignMatchVocals(twelve, VOCAL_TRACKS)
+    expect(map.size).toBe(12)
+    expect(new Set([...map.values()].map((t) => t.id)).size).toBe(12)
   })
 })
