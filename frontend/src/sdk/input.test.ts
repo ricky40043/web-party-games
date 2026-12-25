@@ -4,7 +4,10 @@ import { InputSender } from './input'
 import { seededRandom } from './random'
 
 describe('InputSender', () => {
-  beforeEach(() => void vi.useFakeTimers())
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+  })
   afterEach(() => void vi.useRealTimers())
 
   it('離散事件立即送、序號遞增、帶齊協定欄位', () => {
@@ -76,13 +79,34 @@ describe('seededRandom', () => {
   })
 })
 
-it('026 暫停或重連重建發送器後，同回合序號仍遞增', () => {
-  const seq: number[] = []
-  const create = () => new InputSender('026-jump-rope', 'round-026', (_, data) => seq.push(Number(data.sequenceNumber)))
-  const first = create()
-  first.discrete('press')
-  first.discrete('press')
-  first.stop()
-  create().discrete('press')
-  expect(seq[2]).toBeGreaterThan(seq[1])
+describe('手機重新整理或重連後，同回合的序號不能倒退', () => {
+  beforeEach(() => localStorage.clear())
+  const seqs = (gameId: string, roundId: string, n: number) => {
+    const out: number[] = []
+    const s = new InputSender(gameId, roundId, (_t, d) => out.push(Number(d.sequenceNumber)))
+    for (let i = 0; i < n; i++) s.discrete('press')
+    s.stop()
+    return out
+  }
+  it.each(['001-mash-sprint', '026-jump-rope', '119-trike-dash'])('%s', (gameId) => {
+    const before = seqs(gameId, 'round-x', 1234)
+    expect(before).toEqual([...before].sort((a, b) => a - b))
+    expect(new Set(before).size).toBe(1234)
+    expect(seqs(gameId, 'round-x', 1)[0]).toBeGreaterThan(before[before.length - 1])
+  })
+  it('新回合從 1 開始', () => {
+    seqs('g', 'round-1', 5)
+    expect(seqs('g', 'round-2', 2)).toEqual([1, 2])
+  })
+  it('瀏覽器禁用儲存空間時仍能送出，且同一分頁內不倒退', () => {
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied') })
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('denied') })
+    try {
+      const before = seqs('g', 'round-3', 3)
+      expect(seqs('g', 'round-3', 1)[0]).toBeGreaterThan(before[2])
+    } finally {
+      get.mockRestore()
+      set.mockRestore()
+    }
+  })
 })

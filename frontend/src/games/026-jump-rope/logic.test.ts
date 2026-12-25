@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AIR, RECOVERY, END_INTERVAL, FIRST_BEAT, GRACE, intervalAfter, JumpRopeLogic, makeBeats, START_INTERVAL, WINDOW } from './logic'
+import { AIR, RECOVERY, END_INTERVAL, FIRST_BEAT, GRACE, intervalAfter, JumpRopeLogic, LATE, makeBeats, START_INTERVAL, WINDOW } from './logic'
 
 /** 讓 ids 在第 0..n-1 拍都準時跳 */
 function jumpBeats(g: JumpRopeLogic, ids: string[], n: number, offset = 0) {
@@ -101,7 +101,8 @@ describe('026 跳繩大賽', () => {
     // 第 6 拍 a 沒跳 → 全員淘汰才結束
     const b5 = g.beats[5]
     expect(g.update(b5 + WINDOW + GRACE)).toEqual(['a'])
-    expect(g.isOver(b5 + 1)).toBe(true)
+    expect(g.isOver(b5 + 1)).toBe(false) // 還在等可能晚到的封包
+    expect(g.isOver(b5 + WINDOW + LATE + 0.01)).toBe(true)
     expect(g.details().c).toContain('淘汰')
     // 結束後不再結算、不能再跳
     expect(g.update(59)).toEqual([])
@@ -113,7 +114,7 @@ describe('026 跳繩大賽', () => {
     jumpBeats(g, ['a', 'b'], 3)
     const b = g.beats[3]
     expect(g.update(b + WINDOW + GRACE).sort()).toEqual(['a', 'b'])
-    expect(g.isOver(b + 1)).toBe(true)
+    expect(g.isOver(b + WINDOW + LATE + 0.01)).toBe(true)
     expect(g.scores()).toEqual({ a: 3, b: 3 })
   })
 
@@ -264,4 +265,65 @@ it('最快拍距下，上一跳仍跨過下一次掃腳，不能判沒跳或重�
   expect(g.update(b + WINDOW + GRACE)).toEqual([])
   expect(g.update(b + WINDOW + GRACE)).toEqual([])
   expect(g.scores().p).toBe(17)
+})
+
+describe('026 準時按但封包晚到（走伺服器、網路抖動）', () => {
+  it.each([0.5, 0.7, 0.9, 1.0])('準時按、延遲 %s 秒才到：撤回淘汰並補分，之後照常跳', delay => {
+    const g = new JumpRopeLogic(['a', 'b'], 60)
+    const [b0, b1] = g.beats
+    g.press('b', b0, b0)
+    g.update(b0 + delay)
+    const r = g.pressDetailed('a', b0, b0 + delay)
+    expect(r.clearedBeat).toBe(0)
+    expect(g.jumpers.get('a')!.outAt).toBeNull()
+    g.press('a', b1, b1)
+    g.press('b', b1, b1)
+    expect(g.update(b1 + WINDOW + GRACE)).toEqual([])
+    expect(g.scores()).toEqual({ a: 2, b: 2 })
+  })
+
+  it('最快節奏連續兩拍都晚到，依序補回', () => {
+    const g = new JumpRopeLogic(['a', 'b'], 60, 2)
+    jumpBeats(g, ['a', 'b'], 5)
+    const [x, y] = g.beats.slice(5)
+    expect(y - x).toBeCloseTo(END_INTERVAL)
+    g.press('b', x, x)
+    g.press('b', y, y)
+    expect(g.update(y + WINDOW + GRACE)).toEqual(['a'])
+    // 判定的寬限從各自的拍點算，x 的那一下此時仍在寬限內
+    const now = x + WINDOW + LATE
+    expect(g.pressDetailed('a', x, now)).toMatchObject({ clearedBeat: 5, revived: false })
+    expect(g.pressDetailed('a', y, now)).toMatchObject({ clearedBeat: 6, revived: true })
+    expect(g.jumpers.get('a')).toMatchObject({ outAt: null, miss: null, cleared: 7 })
+  })
+
+  it('太早、太晚或定案後才到的按鍵都不能撤回淘汰', () => {
+    for (const [t, at] of [[-AIR - 0.05, 0.7], [WINDOW + 0.02, 0.7], [0, WINDOW + LATE + 0.05]]) {
+      const g = new JumpRopeLogic(['a', 'b'], 60)
+      const b = g.beats[0]
+      g.press('b', b, b)
+      expect(g.update(b + WINDOW + GRACE)).toEqual(['a'])
+      expect(g.pressDetailed('a', b + t, b + at).clearedBeat).toBeNull()
+      expect(g.jumpers.get('a')!.outAt).toBe(b)
+    }
+  })
+
+  it.each([100, 200, 320, 450, 600, 700])('每 %i ms 亂按，加上忽快忽慢的延遲，仍不能全通', step => {
+    for (let start = 0; start < 600; start += 50) {
+      const g = new JumpRopeLogic(['a'], 60)
+      const queue: { t: number; at: number }[] = []
+      let last = 0
+      for (let ms = start, i = 0; ms < 60000; ms += step, i++) {
+        last = Math.max(last, ms / 1000 + [0.05, 0.9, 0.3, 0.6][i % 4])
+        queue.push({ t: ms / 1000, at: last })
+      }
+      for (const q of queue) {
+        g.update(q.at)
+        g.press('a', q.t, q.at)
+      }
+      g.update(60)
+      expect(g.scores().a).toBeLessThan(g.beats.length)
+      expect(g.alive()).toEqual([])
+    }
+  })
 })

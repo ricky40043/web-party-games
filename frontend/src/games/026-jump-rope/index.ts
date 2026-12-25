@@ -36,6 +36,8 @@ class JumpRope implements MiniGame {
   private paused = false
   private syncedZeroMs = -Infinity
   private trippedAt = new Map<string, number>()
+  /** 已淘汰、但還在等晚到封包的玩家；定案後手機才鎖住 */
+  private pendingOut = new Set<string>()
   private feedbackSeq = 0
   private podiumStartAt: number | null = null
   private podiumRanks: three.RankItem[] = []
@@ -170,6 +172,11 @@ class JumpRope implements MiniGame {
     if (!res.jumped) return
 
     const idx = this.playerIndex.get(input.playerId)
+    if (res.revived) {
+      this.trippedAt.delete(input.playerId)
+      this.pendingOut.delete(input.playerId)
+      if (idx !== undefined) this.stage3d.setRingIn(idx)
+    }
     if (idx !== undefined) {
       this.stage3d.triggerJumpRing(idx)
       const px = this.stage3d.playerX[idx] ?? 0
@@ -188,6 +195,7 @@ class JumpRope implements MiniGame {
       this.ctx.sendToPlayers(
         {
           prompt: `✨ 跳過 ${res.cleared} 下！繼續挑戰！`,
+          locked: false,
           score: `跳過 ${res.cleared} 下`,
           feedback: { text: `跳過 +1`, color: '#86efac', kind: 'perfect', lane: 0, seq: ++this.feedbackSeq },
         },
@@ -250,8 +258,14 @@ class JumpRope implements MiniGame {
         this.ctx.sendToPlayers({ score: `跳過 ${j.cleared} 下`, prompt: `✨ 跳過 ${j.cleared} 下！繼續挑戰！` }, [id])
       }
     }
+    for (const id of this.pendingOut) {
+      if (!this.logic.isFinal(id, now)) continue
+      this.pendingOut.delete(id)
+      this.ctx.sendToPlayers({ locked: true }, [id])
+    }
     outs.forEach((id) => {
       this.trippedAt.set(id, now)
+      this.pendingOut.add(id)
       const j = this.logic.jumpers.get(id)!
       const idx = this.playerIndex.get(id)
       if (idx !== undefined) {
@@ -263,7 +277,6 @@ class JumpRope implements MiniGame {
       this.ctx.sendToPlayers(
         {
           prompt: `${j.miss}，已淘汰！共跳過 ${j.cleared} 下`,
-          locked: true,
           score: `淘汰・${j.cleared} 下`,
           feedback: { text: `${j.miss}！`, color: '#fda4af', kind: 'miss', lane: 0, seq: ++this.feedbackSeq },
         },
