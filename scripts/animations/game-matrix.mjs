@@ -28,7 +28,7 @@ const PROFILES = {
   fight: { idle: ['fight-bounce'], attack: ['jab-right', 'cross-right', 'hook-left', 'uppercut-right', 'kick-front', 'kick-roundhouse'], swing: ['kick-roundhouse', 'kick-side', 'kick-push'], hit: ['hit-head', 'hit-chest'], fall: '@knockdown', victory: ['taunt', 'victory-mocap', 'cheer'] },
   sword: { idle: ['sword-idle'], attack: ['sword-a', 'sword-b', 'sword-c'], swing: ['sword-heavy', 'sword-spin'], block: ['sword-block', 'shield-idle'], hit: ['hit-chest', 'hit-head'], fall: '@knockdown' },
   hammer: { swing: ['hammer-nail', 'chop'], attack: ['hammer-nail', 'chop'] },
-  throw: { attack: THROW, swing: THROW },
+  throw: { idle: ['idle'], attack: THROW, swing: THROW },
   shoot: { idle: ['pistol-idle'], attack: ['pistol-shoot'], swing: ['pistol-reload'] },
   archery: { idle: ['pistol-aim'], attack: ['archery'], swing: ['archery'] },
   drive: { idle: ['drive'], run: ['drive'], jump: ['drive'], attack: ['drive'], swing: ['drive'], hit: ['drive'], fall: ['drive'] },

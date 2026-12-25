@@ -150,6 +150,9 @@
    ]
   },
   "throw": {
+   "idle": [
+    "idle"
+   ],
    "attack": {
     "clips": [
      "knife-throw"
