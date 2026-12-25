@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { ropePins } from '@/animations/holds'
 import { three, type GameContext } from '@/sdk'
 import type { Team } from '@/sdk/teams'
 
@@ -54,7 +55,7 @@ export class TugScene {
         const ch = new three.PartyCharacter(p, ctx.players.indexOf(p))
         ch.root.scale.setScalar(1.05)
         ch.setFacing(-dir * Math.PI / 2)
-        ch.root.position.set(dir * (2.2 + k * 2.15), 0.04, 0.55)
+        ch.root.position.set(dir * (2.2 + k * 2.15), 0.04, -dir * 0.42)
         scene.add(ch.root)
         this.pullers.set(id, { ch, x: dir * (2.2 + k * 2.15), dir })
       })
@@ -82,7 +83,7 @@ export class TugScene {
   update(dt: number, now: number, position: number, shakes: Map<string, number>) {
     const offset = -Math.max(-WIN_LINE, Math.min(WIN_LINE, position)) / WIN_LINE * 7.5
     this.rope.position.x = offset
-    this.rope.position.y = 1.05 + 0.025 * Math.sin(now * 20)
+    this.rope.position.y = 0.95 + 0.025 * Math.sin(now * 20)
     this.flag.rotation.x = Math.sin(now * 10) * 0.16
     this.pullers.forEach(({ ch, x, dir }, id) => {
       const elapsed = now - (shakes.get(id) ?? -99)
@@ -91,6 +92,8 @@ export class TugScene {
       // 拔河用力往後仰拉繩，帶出雙腳蹬地比力氣張力
       ch.root.rotation.z = dir * (active ? -0.30 : -0.14)
       ch.setAnimation(active ? 'swing' : 'idle', 1.85)
+      const at = new THREE.Vector3(ch.root.position.x - dir * 0.34, this.rope.position.y, 0)
+      ch.pin(ropePins(at, at.clone().setX(at.x - dir)))
       ch.update(dt)
     })
     this.engine.render()

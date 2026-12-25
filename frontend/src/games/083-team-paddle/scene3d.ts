@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { pinOn } from '@/animations/core/limb-pin'
 import { three, type GameContext } from '@/sdk'
 import type { Team } from '@/sdk/teams'
 
@@ -102,7 +103,7 @@ export class PaddleScene {
         characters.set(id, ch)
         const side = k % 2 === 0 ? 1 : -1
         const oar = new THREE.Group()
-        oar.position.set(x, 1.28, side * 0.36)
+        oar.position.set(x + 0.34, 1.28, side * 0.2)
         const shaft = mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.7, 6), 0xa36a39, 0, -0.35, side * 0.72)
         shaft.rotation.x = -side * 1.1
         oar.add(shaft, box(0.25, 0.16, 0.65, 0xe5bd73, 0, -0.72, side * 1.45))
@@ -134,10 +135,14 @@ export class PaddleScene {
         const elapsed = now - (swings.get(pid) ?? -99)
         const active = elapsed >= 0 && elapsed < 0.4
         ch.setAnimation(active ? 'swing' : 'idle', 1.2)
-        ch.update(dt)
         const oar = boat.oars.get(pid)!
         oar.rotation.y = active ? Math.sin(elapsed / 0.4 * Math.PI) * 0.9 : 0
         oar.rotation.z = active ? Math.sin(elapsed / 0.4 * Math.PI) * 0.18 : 0
+        // 外側手在槳桿下方、內側手在握把頂端
+        const right = oar.position.z > 0, hand = (z: number, y: number) => pinOn(oar, { x: 0, y, z }, { fingers: { x: 1, y: -0.3, z: 0 }, palm: { x: 0, y: -1, z: 0 } })
+        const top = hand(0, 0.02), low = hand(right ? 0.36 : -0.36, -0.16), seat = ch.root.position
+        ch.pin({ hips: pinOn(boat.root, { x: seat.x, y: 1.0, z: 0 }).at, rightHand: right ? low : top, leftHand: right ? top : low })
+        ch.update(dt)
       })
       boat.wake.forEach((foam, i) => { foam.scale.x = 0.65 + 0.4 * Math.sin(now * 8 + i) })
     })
