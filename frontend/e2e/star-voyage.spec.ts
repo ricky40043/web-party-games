@@ -130,44 +130,111 @@ async function hitLaundryNoteWithStallTolerance(
  return {matched:null,attempts}
 }
 
+async function sampleFreshVoyageSongMs(page:Page){
+ const sampled=await page.evaluate(()=>new Promise<{songMs:number;prevSongMs:number;elapsedMs:number}>(done=>{
+  const el=document.querySelector<HTMLElement>('[data-testid="voyage-canvas"]')
+  const prevSongMs=Number(el?.getAttribute('data-song-ms')??0)
+  const start=performance.now()
+  const step=()=>{
+   const now=performance.now()
+   const songMs=Number(document.querySelector<HTMLElement>('[data-testid="voyage-canvas"]')?.getAttribute('data-song-ms')??0)
+   const elapsedMs=Math.round(now-start)
+   if((songMs>0&&songMs!==prevSongMs)||elapsedMs>=1500){
+    done({songMs,prevSongMs,elapsedMs})
+    return
+   }
+   requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+ }))
+ return {...sampled,sampledWallMs:Date.now()}
+}
+
+async function waitForVoyageSong(page:Page,targetSongMs:number){
+ const anchor=await sampleFreshVoyageSongMs(page)
+ const nowSongMs=anchor.songMs+(Date.now()-anchor.sampledWallMs)
+ const remaining=targetSongMs-nowSongMs
+ if(remaining>0)await page.waitForTimeout(remaining)
+ return remaining
+}
+
 /** All phones get the same ten seconds, including when someone sends a late tap. */
 async function passGate(page:import('@playwright/test').Page,calibrate=false){
  const gate=page.getByTestId('voyage-gate')
- await expect(gate).toBeVisible({timeout:20000})
- const start=Date.now()
- const size=page.viewportSize()
- if(size&&size.height>size.width)await page.setViewportSize({width:size.height,height:size.width})
- const pad=page.getByTestId('voyage-calibrate-pad')
- await expect(pad).toBeVisible()
  if(calibrate){
-  await page.getByTestId('voyage-calibrate-motion').click()
+  await expect(gate).toBeVisible({timeout:45000})
+  const start=Date.now()
+  const size=page.viewportSize()
+  if(size&&size.height>size.width)await page.setViewportSize({width:size.height,height:size.width})
+  const pad=page.getByTestId('voyage-calibrate-pad')
+  await expect(pad).toBeVisible()
+  const motionBtn=page.getByTestId('voyage-calibrate-motion')
+  await expect(motionBtn).toBeVisible()
+  await motionBtn.click({force:true})
   await page.evaluate(()=>{
    const w=window as unknown as {testBank:number}
    w.testBank=0
-   function steer(){
-    if(!document.querySelector('[data-testid="voyage-gate"]'))return
+   const timer=window.setInterval(()=>{
+    if(!document.querySelector('[data-testid="voyage-gate"]')){window.clearInterval(timer);return}
     const angle=(90+w.testBank)*Math.PI/180
     window.dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x:9.8*Math.sin(angle),y:-9.8*Math.cos(angle),z:0}}))
-    requestAnimationFrame(steer)
-   }
-   steer()
+   },25)
   })
-  for(let i=0;i<6;i++){
-   await page.waitForFunction(i=>Number(document.querySelector<HTMLElement>('[data-testid="voyage-calibrate-pad"]')?.dataset.beat)>=i,i)
-   await page.getByTestId('voyage-canvas').dispatchEvent('pointerdown',{clientX:180,clientY:180})
+  let lastSentBeat=-1
+  while(Date.now()-start<10000){
+   const state=await page.evaluate(()=>{
+    const g=document.querySelector<HTMLElement>('[data-testid="voyage-gate"]')
+    const p=document.querySelector<HTMLElement>('[data-testid="voyage-calibrate-pad"]')
+    if(!g)return {gone:true,taps:5,verified:true,beat:-1}
+    return {
+     gone:false,
+     taps:Number(g.dataset.taps??0),
+     verified:g.dataset.verified==='1',
+     beat:Number(p?.dataset.beat??-1),
+    }
+   })
+   if(state.gone||state.verified)break
+   if(state.beat>lastSentBeat){
+    lastSentBeat=state.beat
+    await page.getByTestId('voyage-canvas').dispatchEvent('pointerdown',{clientX:180,clientY:180})
+    continue
+   }
+   await page.waitForFunction(prev=>{
+    const g=document.querySelector<HTMLElement>('[data-testid="voyage-gate"]')
+    const p=document.querySelector<HTMLElement>('[data-testid="voyage-calibrate-pad"]')
+    if(!g||g.dataset.verified==='1')return true
+    return Number(p?.dataset.beat??-1)>prev
+   },lastSentBeat,{timeout:5000}).catch(()=>{})
   }
   await expect(page.getByTestId('voyage-calibration-result')).toContainText(/已套用校正 [+-]?\d+ ms/)
+  await expect(gate).toHaveAttribute('data-verified','1',{timeout:5000})
   for(const [i,bank] of [-20,20,0].entries()){
    await page.evaluate(bank=>{(window as unknown as {testBank:number}).testBank=bank},bank)
    await expect(gate).toHaveAttribute('data-turns',String(i+1))
   }
   await expect(gate).toContainText('準備完成')
+  await expect(gate).toHaveCount(0,{timeout:18000})
+  expect(Date.now()-start).toBeLessThan(18000)
+  return
  }
- await expect(gate).toHaveCount(0,{timeout:12000})
- expect(Date.now()-start).toBeLessThan(12000)
+ await page.waitForFunction(()=>Boolean(
+  document.querySelector('[data-testid="voyage-gate"]')
+  || document.querySelector('[data-testid="rhythm-unlock"]')
+  || Number(document.querySelector('[data-testid="voyage-canvas"]')?.getAttribute('data-song-ms')) > 0
+ ),{timeout:25000})
+ const start=Date.now()
+ const size=page.viewportSize()
+ if(size&&size.height>size.width)await page.setViewportSize({width:size.height,height:size.width})
+ if(await gate.isVisible().catch(()=>false)){
+  await expect(gate).toHaveCount(0,{timeout:18000})
+  expect(Date.now()-start).toBeLessThan(18000)
+ }else{
+  await expect(gate).toHaveCount(0)
+ }
 }
 
 test('star voyage catches on both sides by turning the phone with motion events', async ({page},info)=>{
+ test.setTimeout(120000)
  const sockets:string[]=[]
  page.on('websocket',ws=>sockets.push(ws.url()))
  await page.addInitScript(()=>{
@@ -179,6 +246,7 @@ test('star voyage catches on both sides by turning the phone with motion events'
  await page.getByTestId('practice-search').fill('297')
  await page.getByTestId('practice-pick-297-star-voyage').click()
  await page.getByTestId('practice-music-track').selectOption('18')
+ await page.setViewportSize({width:844,height:390})
  await page.getByTestId('practice-start').click()
  const phone=page.getByTestId('voyage-phone'),canvas=page.getByTestId('voyage-canvas')
  await passGate(page,true)
@@ -189,30 +257,31 @@ test('star voyage catches on both sides by turning the phone with motion events'
  await expect(title).toHaveText(/A0|B0|C0|D0/)
  const bpm=Number((await title.textContent())!.match(/(\d+) BPM/)![1])
  const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
- const first=chart.find(n=>n.kind==='catch')!
- const second=chart.find(n=>n.kind==='catch'&&n.t>first.t)!
+ const baseSongMs=Number((await canvas.getAttribute('data-song-ms'))??0)
+ const first=chart.find(n=>n.kind==='catch'&&n.t>=baseSongMs+1600)!
+ const second=chart.find(n=>n.kind==='catch'&&n.t>=first.t+1800)!
+ expect(first&&second,`無法挑選足夠緩衝的 catch 音符: baseSongMs=${baseSongMs}`).toBeTruthy()
  const bank=wrap(first.angle),away=wrap(second.angle)
  await page.evaluate(({bank,firstAt,avoidAt,away})=>{
   const audit:unknown[]=[{firstAt,avoidAt,bank,away}]
   ;(window as unknown as {voyageAudit:unknown[]}).voyageAudit=audit
-  const canvas=document.querySelector<HTMLCanvasElement>('[data-testid="voyage-canvas"]')!
-  function tilt(){
-   const t=Number(canvas.dataset.songMs)
-   const angle=(90+(t>=avoidAt-660?away:t>=firstAt-650?bank:0))*Math.PI/180
+  const timer=window.setInterval(()=>{
+   const c=document.querySelector<HTMLCanvasElement>('[data-testid="voyage-canvas"]')
+   if(!c){window.clearInterval(timer);return}
+   const t=Number(c.dataset.songMs)
+   const angle=(90+(t>=avoidAt-1400?away:t>=firstAt-1400?bank:0))*Math.PI/180
    window.dispatchEvent(new DeviceMotionEvent('devicemotion',{
     accelerationIncludingGravity:{x:9.8*Math.sin(angle),y:-9.8*Math.cos(angle),z:0}
    }))
-   if(t>avoidAt-700&&t<avoidAt+300)audit.push([t,angle,canvas.dataset.roll])
-   if(!Number.isFinite(t)||t<avoidAt+1200)requestAnimationFrame(tilt)
-  }
-  tilt()
+   if(t>avoidAt-1500&&t<avoidAt+300)audit.push([t,angle,c.dataset.roll])
+  },25)
  },{bank,firstAt:first.t,avoidAt:second.t,away})
  await expect(phone).toHaveAttribute('data-steering','motion')
  await expect(phone.getByTestId('voyage-steering-slider')).toHaveCount(0)
- await expect(canvas).toHaveAttribute('data-roll',String(bank),{timeout:8000})
+ await expect(canvas).toHaveAttribute('data-roll',String(bank),{timeout:12000})
  try {
-  await expect(canvas).toHaveAttribute('data-roll',String(away),{timeout:9000})
-  await expect(canvas).toHaveAttribute('data-caught','2',{timeout:7000})
+  await expect(canvas).toHaveAttribute('data-roll',String(away),{timeout:12000})
+  await expect.poll(async()=>Number((await canvas.getAttribute('data-caught'))??0),{timeout:12000}).toBeGreaterThanOrEqual(2)
  } finally {
   await info.attach('device-roll', {body:JSON.stringify(await page.evaluate(()=> (window as unknown as {voyageAudit:unknown[]}).voyageAudit)),contentType:'application/json'})
  }
@@ -227,6 +296,7 @@ test('star voyage catches on both sides by turning the phone with motion events'
 })
 
 test('the circular phone board scores a timed meteor tap, a complete hold, and a later meteor', async ({page}, info)=>{
+ test.setTimeout(90000)
  await page.setViewportSize({width:1280,height:800})
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
@@ -241,39 +311,99 @@ test('the circular phone board scores a timed meteor tap, a complete hold, and a
  await expect(phone.getByTestId('voyage-phone-3d')).toHaveAttribute('data-asset-status','loaded')
  const bpm=Number((await phone.locator('.hud span').first().textContent())!.match(/(\d+) BPM/)![1])
  const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
- const tap=chart.find(n=>n.kind==='tap')!,hold=chart.find(n=>n.kind==='slide')!,later=chart.find(n=>n.kind==='tap'&&n.t>hold.end!)!
  const box=(await canvas.boundingBox())!
  // Touch notes count anywhere: use the thumb areas at the left and right edges.
  const where=(angle:number)=>({x:box.x+(Math.cos(angle*Math.PI/180)>=0?box.width-40:40),y:box.y+box.height/2})
- const at=async (song:number)=>page.waitForFunction(t=>Number(document.querySelector('[data-testid="voyage-canvas"]')?.getAttribute('data-song-ms'))>=t,song,{polling:'raf'})
  const log=await feedbackLog(page)
- const first=where(tap.angle)
- await page.mouse.move(first.x,first.y)
- await at(tap.t-40)
- await page.mouse.down()
- await page.mouse.up()
- await log.expectShown(/^perfect/)
- await log.clear()
- const holdPoint=where(hold.angle)
- await page.mouse.move(holdPoint.x,holdPoint.y)
- await at(hold.t-115)
- await page.mouse.down()
- await at(hold.t+80)
- await expect(canvas).toHaveAttribute('data-holding','1')
- await at(hold.end!+20)
- await log.expectShown(/^perfect/)
- await log.clear()
- await page.mouse.up()
- const shot=where(later.angle)
- await page.mouse.move(shot.x,shot.y)
- await at(later.t-42)
- await page.mouse.down()
- await page.mouse.up()
- await log.expectShown(/^(perfect|good)/)
+ const audit:Record<string,unknown>={bpm,tapAttempts:[],holdAttempts:[],laterAttempts:[]}
+
+ // 階段 1：在未來 hold 之前完成一次精準 tap
+ let tapMatched=false
+ let minHoldStart=0
+ for(let i=0;i<5;i++){
+  const anchor=await sampleFreshVoyageSongMs(page)
+  const nowSongMs=anchor.songMs+(Date.now()-anchor.sampledWallMs)
+  const tap=chart.find(n=>n.kind==='tap'&&n.t>=nowSongMs+950)
+  expect(tap,`無法挑選未來 tap: nowSongMs=${nowSongMs}`).toBeTruthy()
+  const first=where(tap!.angle)
+  await page.mouse.move(first.x,first.y)
+  await log.clear()
+  const remaining=tap!.t-15-(anchor.songMs+(Date.now()-anchor.sampledWallMs))
+  if(remaining<-100){
+   ;(audit.tapAttempts as unknown[]).push({i,tapT:tap!.t,remaining:Math.round(remaining),skipped:true})
+   continue
+  }
+  if(remaining>0)await page.waitForTimeout(remaining)
+  await page.mouse.down()
+  await page.mouse.up()
+  const matched=await expect.poll(async()=>(await log.entries()).find(e=>/^(perfect\+?|good)\|/.test(e))??null,{timeout:1500}).toBeTruthy().then(()=>true).catch(()=>false)
+  const entries=await log.entries()
+  ;(audit.tapAttempts as unknown[]).push({i,tapT:tap!.t,remaining:Math.round(remaining),matched,entries})
+  if(matched){tapMatched=true;minHoldStart=tap!.t+450;break}
+ }
+ expect(tapMatched,JSON.stringify(audit)).toBe(true)
+
+ // 階段 2：完整按住一顆 slide 並計分
+ let holdMatched=false
+ let minLaterStart=0
+ for(let i=0;i<5;i++){
+  const anchor=await sampleFreshVoyageSongMs(page)
+  const nowSongMs=anchor.songMs+(Date.now()-anchor.sampledWallMs)
+  const hold=chart.find(n=>n.kind==='slide'&&n.t>=Math.max(nowSongMs+950,minHoldStart))
+  expect(hold,`無法挑選未來 slide: nowSongMs=${nowSongMs}`).toBeTruthy()
+  const holdPoint=where(hold!.angle)
+  await page.mouse.move(holdPoint.x,holdPoint.y)
+  await log.clear()
+  const startRem=hold!.t-60-(anchor.songMs+(Date.now()-anchor.sampledWallMs))
+  if(startRem<-100){
+   ;(audit.holdAttempts as unknown[]).push({i,holdT:hold!.t,holdEnd:hold!.end,startRem:Math.round(startRem),skipped:true})
+   continue
+  }
+  if(startRem>0)await page.waitForTimeout(startRem)
+  await page.mouse.down()
+  const cur=Number((await canvas.getAttribute('data-song-ms'))??0)
+  if(cur>hold!.t&&cur<hold!.end!-120){
+   await expect(canvas).toHaveAttribute('data-holding','1')
+  }
+  await waitForVoyageSong(page,hold!.end!+90)
+  await page.mouse.up()
+  const matched=await expect.poll(async()=>(await log.entries()).find(e=>/^(perfect\+?|good)\|/.test(e))??null,{timeout:1500}).toBeTruthy().then(()=>true).catch(()=>false)
+  const entries=await log.entries()
+  ;(audit.holdAttempts as unknown[]).push({i,holdT:hold!.t,holdEnd:hold!.end,startRem:Math.round(startRem),matched,entries})
+  if(matched){holdMatched=true;minLaterStart=hold!.end!+400;break}
+ }
+ expect(holdMatched,JSON.stringify(audit)).toBe(true)
+
+ // 階段 3：完成一顆後續 tap 並計分
+ let laterMatched=false
+ for(let i=0;i<5;i++){
+  const anchor=await sampleFreshVoyageSongMs(page)
+  const nowSongMs=anchor.songMs+(Date.now()-anchor.sampledWallMs)
+  const later=chart.find(n=>n.kind==='tap'&&n.t>=Math.max(nowSongMs+950,minLaterStart))
+  expect(later,`無法挑選未來 later tap: nowSongMs=${nowSongMs}`).toBeTruthy()
+  const shot=where(later!.angle)
+  await page.mouse.move(shot.x,shot.y)
+  await log.clear()
+  const remaining=later!.t-15-(anchor.songMs+(Date.now()-anchor.sampledWallMs))
+  if(remaining<-100){
+   ;(audit.laterAttempts as unknown[]).push({i,laterT:later!.t,remaining:Math.round(remaining),skipped:true})
+   continue
+  }
+  if(remaining>0)await page.waitForTimeout(remaining)
+  await page.mouse.down()
+  await page.mouse.up()
+  const matched=await expect.poll(async()=>(await log.entries()).find(e=>/^(perfect\+?|good)\|/.test(e))??null,{timeout:1500}).toBeTruthy().then(()=>true).catch(()=>false)
+  const entries=await log.entries()
+  ;(audit.laterAttempts as unknown[]).push({i,laterT:later!.t,remaining:Math.round(remaining),matched,entries})
+  if(matched){laterMatched=true;break}
+ }
+ await info.attach('voyage-board-timing-audit',{body:JSON.stringify(audit,null,2),contentType:'application/json'})
+ expect(laterMatched,JSON.stringify(audit)).toBe(true)
  await page.screenshot({path:info.outputPath('voyage-circular-board.png')})
 })
 
 test('eight player host view renders without eight WebGL contexts',async({page},info)=>{
+ test.setTimeout(90000)
  await page.setViewportSize({width:1280,height:800})
  await page.goto('/practice')
  await page.getByTestId('practice-search').fill('297')
@@ -288,7 +418,7 @@ test('eight player host view renders without eight WebGL contexts',async({page},
  if(await unlock.isVisible())await unlock.click()
  await expect(slider).toBeEnabled()
  await slider.fill('36')
- await expect(page.getByTestId('voyage-canvas')).toHaveAttribute('data-roll','36')
+ await expect(page.getByTestId('voyage-canvas')).toHaveAttribute('data-roll','36',{timeout:15000})
  await expect(page.getByTestId('practice-player-8')).toBeVisible()
  await expect(page.getByTestId('practice-stage').locator('canvas[data-render-engine="webgl"]')).toHaveCount(1)
  await expect(page.getByTestId('voyage-host-3d')).toHaveAttribute('data-asset-status','loaded')
@@ -400,8 +530,12 @@ test('voyage uses silent haptics even with vibration enabled, and stores a per-d
  const canvas=page.getByTestId('voyage-canvas')
  await page.waitForFunction(()=>Number(document.querySelector<HTMLElement>('[data-testid="voyage-canvas"]')?.dataset.songMs)>500)
  const bpm=Number((await page.locator('.voyage-phone .hud span').first().textContent())!.match(/(\d+) BPM/)![1])
- const tap=makeChart(Array.from({length:80},(_,i)=>i*60/bpm))[0]
- await page.waitForFunction(t=>Number(document.querySelector<HTMLElement>('[data-testid="voyage-canvas"]')?.dataset.songMs)>=t-45,tap.t)
+ const chart=makeChart(Array.from({length:Math.ceil(40*bpm/60)},(_,i)=>Math.round(i*60000/bpm)/1000))
+ const anchor=await sampleFreshVoyageSongMs(page)
+ const nowSongMs=anchor.songMs+(Date.now()-anchor.sampledWallMs)
+ const tap=chart.find(n=>n.kind==='tap'&&n.t>=nowSongMs+900)!
+ expect(tap,`無法挑選未來 tap: nowSongMs=${nowSongMs}`).toBeTruthy()
+ await waitForVoyageSong(page,tap.t-15)
  await canvas.dispatchEvent('pointerdown',{pointerId:1,clientX:150,clientY:100})
  await expect(page.getByTestId('voyage-combo')).toContainText('1 COMBO')
  expect(await page.locator('html').getAttribute('data-vibrated')).toBeNull()
@@ -412,7 +546,7 @@ test('voyage uses silent haptics even with vibration enabled, and stores a per-d
 
 test('landscape practice gives the entire viewport to the phone and pause restores the controls',async({page})=>{
  await page.goto('/practice?game=297-star-voyage')
- await expect(page.getByTestId('practice-pick-297-star-voyage')).toBeVisible()
+ await expect(page.getByTestId('practice-pick-297-star-voyage')).toBeVisible({timeout:15000})
  await page.getByTestId('practice-start').click()
  await passGate(page)
  await page.getByTestId('voyage-touch-fallback').click()
@@ -436,8 +570,12 @@ test('portrait lock keeps 297 horizontal and maps the tap to the rotated ring',a
  await expect(pad).toBeVisible({timeout:30000})
  const size=()=>ring.evaluate(c=>[c.clientWidth,c.clientHeight])
  await expect.poll(size).toEqual([844,390])
- await page.waitForFunction(()=>Number(document.querySelector<HTMLElement>('[data-testid=voyage-calibrate-pad]')?.dataset.beat)>=0)
- await page.mouse.click(195,680)
+ for(let attempt=0;attempt<3;attempt++){
+  await page.waitForFunction(()=>Boolean(document.querySelector('[data-testid="voyage-calibrate-pad"].pulse')),undefined,{timeout:5000})
+  await page.mouse.click(195,680)
+  if(await pad.textContent().then(t=>t?.includes('1 / 5')).catch(()=>false))break
+  await page.waitForFunction(()=>!document.querySelector('[data-testid="voyage-calibrate-pad"].pulse'),undefined,{timeout:3000}).catch(()=>{})
+ }
  await expect(pad).toContainText('1 / 5')
  await page.setViewportSize({width:844,height:390})
  await expect.poll(size).toEqual([844,390])

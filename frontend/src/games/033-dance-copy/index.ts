@@ -219,7 +219,11 @@ class DanceCopy implements MiniGame {
     const st = this.logic.players.get(input.playerId)
 
     if (r.kind === 'judged') {
-      for (const l of r.lanes) this.laneFlash[l] = song
+      const cueScale = [523, 587, 659, 784]
+      for (const l of r.lanes) {
+        this.laneFlash[l] = song
+        this.ctx.audio.beep(cueScale[l] ?? 523, 0.05, 'triangle', r.judgment === 'perfect' ? 0.075 : 0.055)
+      }
       this.triggerDanceHit(input.playerId, r.lanes, r.judgment, song, st?.combo ?? 0)
       if (player) {
         this.recentFeedback = {
@@ -240,6 +244,8 @@ class DanceCopy implements MiniGame {
         seq: ++this.feedbackSeq,
       })
     } else if (r.kind === 'partial') {
+      const cueScale = [523, 587, 659, 784]
+      this.ctx.audio.beep(cueScale[r.lane] ?? 523, 0.04, 'sine', 0.04)
       this.laneFlash[r.lane] = song
       const ch = this.disco.stage.chars.get(input.playerId)
       if (ch) {
@@ -255,6 +261,7 @@ class DanceCopy implements MiniGame {
         seq: ++this.feedbackSeq,
       })
     } else if (r.kind === 'empty') {
+      this.ctx.audio.beep(160, 0.05, 'triangle', 0.04)
       this.triggerDanceError(input.playerId, song)
       if (player) {
         this.recentFeedback = {

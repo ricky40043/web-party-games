@@ -96,6 +96,33 @@ describe('star voyage rotation and rhythm', () => {
     expect(release.judged.get(0)).toBe('miss')
   })
 
+  it('keeps an early hold valid across frame stalls past the head window', () => {
+    const n = note('slide', { end: 1800, endAngle: 0 })
+    const judge = new VoyageJudge([n])
+    judge.press(1, point(), 885)
+    judge.tick(1205)
+    expect(judge.holds.has(0)).toBe(true)
+    expect(judge.judged.size).toBe(0)
+    judge.tick(1805)
+    expect(judge.judged.get(0)).toBe('perfect')
+  })
+
+  it('still misses an untouched hold after a frame stall past the head window', () => {
+    const n = note('slide', { end: 1800, endAngle: 0 })
+    const judge = new VoyageJudge([n])
+    judge.tick(1250)
+    expect(judge.holds.size).toBe(0)
+    expect(judge.judged.get(0)).toBe('miss')
+  })
+
+  it('completes a continuously held note even when one stalled frame jumps past the tail', () => {
+    const n = note('slide', { end: 1500, endAngle: 0 })
+    const judge = new VoyageJudge([n])
+    judge.press(1, point(), 910)
+    judge.tick(1560)
+    expect(judge.judged.get(0)).toBe('perfect')
+  })
+
   it('accepts a catch at either collector without touch, using the angle on the beat', () => {
     expect(catchDistance(180, 0)).toBe(0)
     const n = note('catch', { angle: 225 })
@@ -109,6 +136,25 @@ describe('star voyage rotation and rhythm', () => {
     wrong.tick(1000)
     wrong.tick(1230)
     expect(wrong.judged.get(0)).toBe('miss')
+  })
+
+  it('scores a catch aligned before and across the beat even when a stalled frame jumps past HIT_WINDOW', () => {
+    const n = note('catch', { angle: -30 })
+    const judge = new VoyageJudge([n])
+    judge.sample(-30, 820, true)
+    judge.sample(-30, 1260, true)
+    judge.tick(1260)
+    expect(judge.judged.get(0)).toBe('perfect+')
+  })
+
+  it('still misses a catch turned into alignment only after the beat passed during a stall', () => {
+    const n = note('catch', { angle: -45 })
+    const judge = new VoyageJudge([n])
+    judge.sample(0, 990)
+    judge.sample(0, 1210)
+    judge.sample(-45, 1260)
+    judge.tick(1260)
+    expect(judge.judged.get(0)).toBe('miss')
   })
 
   it('recognizes a timely quick turn, and rejects wrong-way, early and slow turns', () => {

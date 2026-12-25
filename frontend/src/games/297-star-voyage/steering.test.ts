@@ -64,3 +64,15 @@ it('keeps the original neutral after a missing second of samples mid-turn', () =
   for (let i=1;i<=10;i++) steering.sample(motion(118-2.8*i,175),1360+16*i)
   expect(Math.abs(steering.sample(motion(90,0),1536)!)).toBeLessThan(1)
 })
+
+it('keeps following gravity roll under sustained low sample rates without locking at zero', () => {
+  const steering = new VoyageSteering()
+  expect(steering.sample(motion(90), 0)).toBe(0)
+  // First 300 ms gap keeps the previous angle and updates lastRaw.
+  expect(steering.sample(motion(60), 300)).toBe(0)
+  // Sustained low rate converges to the true angle while staying in recovering mode.
+  expect(steering.sample(motion(60), 600)).toBeCloseTo(-30, 0)
+  expect(steering.recovering).toBe(true)
+  steering.sample(motion(105), 900)
+  expect(steering.sample(motion(105), 1200)).toBeCloseTo(15, 0)
+})

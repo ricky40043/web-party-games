@@ -63,6 +63,7 @@ export function chartForTrack(random: () => number, beats: readonly number[], du
       }
     }
   }
+  if (extra > 0) times.splice(times.length - extra, extra)
   return times.map(({ t }, id) => {
     const group = Math.floor(id / size)
     const step = id % size

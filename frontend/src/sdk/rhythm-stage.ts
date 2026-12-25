@@ -80,6 +80,9 @@ export abstract class RhythmStage<L extends Round> extends BatchStage<L> {
     const accepted = this.logic.press(input.playerId, hitAt / 1000)
     const points = player.score - before
     const { kind, text, color, score } = this.gradeInput(input.playerId, points, accepted)
+    if (kind === 'perfect') this.ctx.audio?.beep(988, 0.055, 'triangle', 0.08)
+    else if (kind === 'good') this.ctx.audio?.beep(659, 0.05, 'sine', 0.065)
+    else this.ctx.audio?.beep(160, 0.065, 'triangle', 0.05)
     const elapsed = this.ctx.gameTime()
     const nearest = this.chart.reduce<PhoneRhythmNote | undefined>((best, note) =>
       !best || Math.abs(note.t - hitAt) < Math.abs(best.t - hitAt) ? note : best, undefined)
