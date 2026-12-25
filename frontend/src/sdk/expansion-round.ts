@@ -176,7 +176,7 @@ export abstract class ExpansionRound implements MiniGame {
       return
     }
     if(!this.polishedVisuals)return
-    this.framing.update(this.engine.camera,this.field,dt,[...this.chars.values()].map(c=>c.root));this.backdrop?.update(t)
+    this.framing.update(this.engine.camera,this.field,dt,[...this.chars.values()].map(c=>c.root),this.camPos);this.backdrop?.update(t)
   }
   start() {
     this.started=true;this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)

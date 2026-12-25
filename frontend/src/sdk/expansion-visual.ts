@@ -92,7 +92,7 @@ export class ComposedGameplayFraming{
   private elapsed=1
   private target=1
   private initialized=false
-  update(camera:THREE.PerspectiveCamera,field:THREE.Object3D,dt:number,_players?:readonly THREE.Object3D[]){
+  update(camera:THREE.PerspectiveCamera,field:THREE.Object3D,dt:number,_players?:readonly THREE.Object3D[],_rest?:THREE.Vector3){
     // Sample at 10Hz to keep moving hazards in view, without per-frame traversal.
     this.elapsed+=Math.max(0,Math.min(.1,dt))
     if(this.elapsed>=.1){
@@ -111,9 +111,9 @@ export class ComposedGameplayFraming{
 /** What the board covers on screen before any magnification, in -1..1 units. */
 export interface FieldExtent {x0:number;x1:number;y0:number;y1:number}
 /** Room between the round title and the score strip. */
-const SAFE={x:.95,bottom:-.7,top:.8}
-/** Measure the board as the unzoomed camera sees it. Players count as their standing height (skinned
- * bounds are unusable), decor and anything parked outside the picture is ignored. */
+const SAFE={x:.95,bottom:-.72,top:.74}
+/** Measure the board as the unzoomed camera sees it. Players count as their standing height and name
+ * tag (skinned bounds are unusable), decor and anything parked outside the picture is ignored. */
 export function fieldExtent(camera:THREE.PerspectiveCamera,field:THREE.Object3D,players:readonly THREE.Object3D[]=[]):FieldExtent|null{
   camera.updateMatrixWorld(true);field.updateWorldMatrix(true,true)
   const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2),p=new THREE.Vector3(),skip=new Set(players)
@@ -139,13 +139,15 @@ export function fieldExtent(camera:THREE.PerspectiveCamera,field:THREE.Object3D,
     for(const child of node.children)visit(child)
   }
   visit(field)
-  const body=new THREE.Box3(new THREE.Vector3(-.5,0,-.5),new THREE.Vector3(.5,2.3,.5))
+  const body=new THREE.Box3(new THREE.Vector3(-.5,0,-.5),new THREE.Vector3(.5,2.8,.5))
   for(const who of players)if(who.visible)add(body,who.matrixWorld)
   return out
 }
 /** Magnify, then slide the picture up or down so the board fills the room it has. A board that is
  * limited by its width sits in the lower part, with scenery above it instead of bare floor below. */
-export function fitExtent(e:FieldExtent){
+export function fitExtent(seen:FieldExtent){
+  // A ring or a ball on its way out only counts up to the edge of the picture.
+  const edge=(v:number)=>Math.max(-1,Math.min(1,v)),e={x0:edge(seen.x0),x1:edge(seen.x1),y0:edge(seen.y0),y1:edge(seen.y1)}
   const h=Math.max(.01,e.y1-e.y0),room=SAFE.top-SAFE.bottom
   const zoom=Math.max(1,Math.min(2,SAFE.x/Math.max(.01,Math.abs(e.x0),Math.abs(e.x1)),room/h))
   const slack=room-h*zoom
@@ -159,7 +161,9 @@ export class FieldFraming{
   private seen:FieldExtent|null=null
   private zoom=0
   private shift=0
-  update(camera:THREE.PerspectiveCamera,field:THREE.Object3D,dt:number,players:readonly THREE.Object3D[]=[]){
+  update(camera:THREE.PerspectiveCamera,field:THREE.Object3D,dt:number,players:readonly THREE.Object3D[]=[],rest?:THREE.Vector3){
+    // A close-up shot is composed by the game itself.
+    if(rest&&rest.distanceTo(camera.position)>6){camera.zoom=1;camera.view=null;camera.updateProjectionMatrix();return}
     const step=Math.max(0,Math.min(.1,dt));this.elapsed+=step
     if(this.elapsed>=.1){
       const now=fieldExtent(camera,field,players),k=.004;this.elapsed=0

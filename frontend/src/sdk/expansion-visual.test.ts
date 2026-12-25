@@ -62,8 +62,14 @@ describe('field framing',()=>{
       expect(new THREE.Vector3(w/2,0,z+2).project(c).x).toBeLessThan(.97)
     }
   })
+  it('leaves a close-up shot alone and returns to the same framing',()=>{
+    const c=cam(),g=board(6,0),f=new FieldFraming(),rest=c.position.clone();f.update(c,g,.05,[],rest);const wide=c.zoom
+    c.position.set(0,4,9);f.update(c,g,.05,[],rest);expect(c.zoom).toBe(1);expect(c.view).toBeNull()
+    c.position.copy(rest);f.update(c,g,.05,[],rest);expect(c.zoom).toBeCloseTo(wide,2)
+  })
   it('never crops a board that already fills the picture',()=>{
     expect(fitExtent({x0:-1.3,x1:1.3,y0:-1.2,y1:1.2}).zoom).toBe(1)
+    expect(fitExtent({x0:-.6,x1:.6,y0:-.8,y1:2.5}).shift).toBeLessThan(.1)
   })
   it('ignores hidden and parked meshes but follows the players',()=>{
     const c=cam(),g=board(6,0),base=fieldExtent(c,g)!
