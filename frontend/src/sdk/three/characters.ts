@@ -4,6 +4,7 @@ import type { RosterPlayer } from '../types'
 import { ANIME_BY_ID } from '@/anime-characters'
 import { buildAnimeRig } from './anime-rig'
 import { hasPlayableModel, loadCharacterModel, type AnimatedCharacterModel, type ModelQuality } from './character-model'
+import { Helm } from './helm'
 import { CharacterMotion } from '@/animations/character-motion'
 import type { Pins } from '@/animations/core/limb-pin'
 import type { Loadout } from '@/animations/loadout'
@@ -575,6 +576,7 @@ export class PartyCharacter {
     const arm = this.motion?.bones.leftUpperArm
     return arm ? arm.getWorldPosition(new THREE.Vector3()).y - this.root.getWorldPosition(new THREE.Vector3()).y : null
   }
+  private helm: Helm | null = null
   private crate: THREE.Mesh | null = null
   /** Puts a crate under anyone too short for a bench or tray, so that the shoulders reach `shoulders` above `floor`. Call every frame. */
   stepUp(shoulders: number, floor = 0) {
@@ -667,6 +669,12 @@ export class PartyCharacter {
     if (this.podiumYaw === null) this.faceAudienceWhileCheering(dt)
     else this.applyPodiumYaw()
 
+    // Drivers whose vehicle has no controls to hold get a steering wheel of their own.
+    if (this.motion?.limbs) {
+      const seated = this.motionClip === 'drive' && this.podiumYaw === null
+      if (seated && !this.motion.limbs.pins && !this.helm) this.helm = new Helm(this.bodyPivot, this.player.color)
+      this.helm?.update(seated, this.motion.limbs, this.motion.bones, dt)
+    }
     const driven = !!this.model && !!this.motion?.update(this.action, this.animSpeed, dt, this.groundSpeed)
     if (this.motion && this.root.userData.partyCharacterAudit?.motion?.clip !== this.motion.state.clip) this.auditModel()
     if (driven && this.model) {

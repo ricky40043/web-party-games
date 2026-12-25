@@ -132,7 +132,7 @@ export class TaxiScene {
         const ch = new three.PartyCharacter(player, ctx.players.indexOf(player))
         ch.setLabelVisible(false)
         ch.root.scale.setScalar(0.65)
-        ch.root.position.set((i - (cab.team.members.length - 1) / 2) * 0.45, 0.96, 0)
+        ch.root.position.set(-0.1, 0.96, (i - (cab.team.members.length - 1) / 2) * 0.52)
         ch.setFacing(Math.PI / 2)
         car.add(ch.root)
         return [ch]
