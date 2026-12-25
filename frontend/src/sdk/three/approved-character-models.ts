@@ -10,6 +10,8 @@ export interface ApprovedCharacterModel {
   lift?: number
   /** Moves (metres) the body back over its spot when a tail or prop pulls the automatic centring off. */
   back?: number
+  /** Softer colour for modelled black outline shells that turn into black specks at game distance. */
+  ink?: number
 }
 export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {
   "naruto": {
