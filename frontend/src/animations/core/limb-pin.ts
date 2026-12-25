@@ -16,6 +16,14 @@ export interface LimbPin {
 /** `hips` puts the pelvis at a world position (a saddle); limbs left out keep following the clip. */
 export type Pins = Partial<Record<Limb, LimbPin>> & { hips?: THREE.Vector3 }
 
+/** A pin on something that moves: spot and directions are given in `holder`'s own space. */
+export function pinOn(holder: THREE.Object3D, at: THREE.Vector3Like, hand?: { fingers: THREE.Vector3Like; palm: THREE.Vector3Like; fist?: number }): LimbPin {
+  holder.updateWorldMatrix(true, false)
+  const turn = holder.getWorldQuaternion(new THREE.Quaternion()), dir = (d: THREE.Vector3Like) => new THREE.Vector3().copy(d).applyQuaternion(turn)
+  const pin: LimbPin = { at: holder.localToWorld(new THREE.Vector3().copy(at)) }
+  return hand ? { ...pin, fingers: dir(hand.fingers), palm: dir(hand.palm), fist: hand.fist ?? 1 } : pin
+}
+
 const LIMBS: Limb[] = ['leftHand', 'rightHand', 'leftFoot', 'rightFoot']
 const wp = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3())
 const wq = (o: THREE.Object3D) => o.getWorldQuaternion(new THREE.Quaternion())

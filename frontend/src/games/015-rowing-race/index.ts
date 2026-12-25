@@ -9,7 +9,7 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { FINISH, RowingLogic, TARGET_MAX, TARGET_MIN, type RhythmTag } from './logic'
-import { buildRowingScene, COURSE_LEN, type RowingSceneRefs } from './scene3d'
+import { buildRowingScene, COURSE_LEN, holdOars, type RowingSceneRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
 const FINISH_RUNOUT_X = COURSE_LEN + 2.6
@@ -124,7 +124,7 @@ class RowingRace implements MiniGame {
       this.scene3d.updateAmbient(dt, this.preTime, false)
       this.updateIntroBoats(this.preTime)
       this.updateIntroCamera(dt)
-      this.chars.forEach((ch) => ch.update(dt))
+      this.chars.forEach((ch, id) => { holdOars(ch, this.scene3d.boats.get(id)!); ch.update(dt) })
       this.engine.render()
       this.renderHud()
       this.ctx.requestFrame(preTick)
@@ -350,6 +350,8 @@ class RowingRace implements MiniGame {
       } else {
         ch.setAnimation('idle', 1)
       }
+      if (b.finishedAt === null) holdOars(ch, rig)
+      else ch.pin(null)
       ch.update(dt)
     })
   }
@@ -362,6 +364,7 @@ class RowingRace implements MiniGame {
 
     // 把角色從船艙移回主場景並恢復原始比例，交給共用 3D PodiumRig 排版
     this.chars.forEach((ch) => {
+      ch.pin(null)
       this.engine.scene.add(ch.root)
       ch.root.scale.setScalar(1)
       ch.root.rotation.set(0, 0, 0)
