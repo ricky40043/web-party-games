@@ -65,3 +65,4 @@ export {
 export { enhanceEngineScene } from './detailed-enhancer'
 
 export * from './side-race-camera'
+export * from './label-stack'

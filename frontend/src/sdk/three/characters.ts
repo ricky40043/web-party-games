@@ -111,6 +111,9 @@ const _v = new THREE.Vector3()
 /** For props modelled standing up: shaft along +Y, working edge toward +Z. */
 export const HOLD_UPRIGHT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, Math.PI, 'ZXY'))
 
+/** Height of the name plate over the character's feet. */
+const LABEL_Y = 2.75
+
 /**
  * 共用 Low Poly 3D 動物角色（原創幾何骨架 + 9 種完整動畫）。
  * 剛建立時面向 +X；setFacing(0) 面向 +Z（鏡頭）、setFacing(Math.PI / 2) 面向 +X。
@@ -216,7 +219,7 @@ export class PartyCharacter {
       this.bodyPivot.rotation.y = Math.PI / 2
       addCastShadow(this.bodyPivot)
       this.labelSprite = createNameplate(player.name, player.hex, index + 1)
-      this.labelSprite.position.set(0, 2.75, 0)
+      this.labelSprite.position.set(0, LABEL_Y, 0)
       this.root.add(this.labelSprite)
       return
     }
@@ -369,7 +372,7 @@ export class PartyCharacter {
 
     // 頭頂玩家名稱標籤
     this.labelSprite = createNameplate(player.name, player.hex, index + 1)
-    this.labelSprite.position.set(0, 2.75, 0)
+    this.labelSprite.position.set(0, LABEL_Y, 0)
     this.root.add(this.labelSprite)
   }
 
@@ -637,6 +640,19 @@ export class PartyCharacter {
     // shortest way round from the game's heading to the camera
     const d = Math.atan2(Math.sin(want - this.facing), Math.cos(want - this.facing))
     this.bodyPivot.rotation.y = this.facing + d * THREE.MathUtils.smoothstep(this.cheerTurn, 0, 1)
+  }
+
+  /** World position, width and height of the name plate at its normal place, or null when it is hidden. */
+  labelBox(): { at: THREE.Vector3; w: number; h: number } | null {
+    if (!this.labelSprite?.visible || !this.root.visible) return null
+    const scale = this.root.getWorldScale(new THREE.Vector3())
+    const at = this.root.localToWorld(new THREE.Vector3(0, LABEL_Y, 0))
+    return { at, w: this.labelSprite.scale.x * scale.x, h: this.labelSprite.scale.y * scale.y }
+  }
+
+  /** Lifts the name plate above its normal place, in world units. */
+  liftLabel(by: number) {
+    if (this.labelSprite) this.labelSprite.position.y = LABEL_Y + by / Math.max(0.01, this.root.getWorldScale(new THREE.Vector3()).y)
   }
 
   setLabelVisible(visible: boolean) {
