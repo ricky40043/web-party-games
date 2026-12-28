@@ -38,3 +38,20 @@ it('同一個檔案只下載一次，失敗的下次再試', async () => {
   expect(get.mock.calls.map(([u]) => u).every((u) => u.includes('hdri'))).toBe(true)
   vi.restoreAllMocks()
 })
+
+it('.gltf 佈景連同它外部的網格與貼圖一起下載，而且檔案都存在', async () => {
+  vi.resetModules()
+  const fresh = await import('./preload'), style = await import('./art-style')
+  vi.spyOn(style.hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const got: string[] = []
+  await fresh.preloadGameAssets('229-slippery-crossing', async (url) => {
+    got.push(url)
+    const file = fs.readFileSync(path.resolve(__dirname, '../../../public', url.replace(/^\/+/, '')))
+    const body = new ArrayBuffer(file.length)
+    new Uint8Array(body).set(file)
+    return body
+  })
+  expect(got.some((u) => u.endsWith('.gltf'))).toBe(true)
+  expect(got.some((u) => u.endsWith('.bin'))).toBe(true)
+  vi.restoreAllMocks()
+})

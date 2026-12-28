@@ -39,6 +39,14 @@ function urlsOf(id: string): string[] {
   return [v.url, ...maps.map((m) => m?.url)].filter((u): u is string => Boolean(u))
 }
 
+/** A .gltf is only an index; its mesh data and textures are separate files next to it. */
+function linkedFiles(url: string, body: unknown): string[] {
+  if (!url.endsWith('.gltf') || !(body instanceof ArrayBuffer)) return []
+  const { buffers = [], images = [] } = JSON.parse(new TextDecoder().decode(body)) as Record<'buffers' | 'images', { uri?: string }[] | undefined>
+  const dir = url.slice(0, url.lastIndexOf('/') + 1)
+  return [...buffers, ...images].flatMap(({ uri }) => (uri && !uri.startsWith('data:') ? [dir + uri] : []))
+}
+
 const requested = new Set<string>()
 
 /**
@@ -47,10 +55,15 @@ const requested = new Set<string>()
  */
 export async function preloadGameAssets(gameId: string, get: (url: string) => Promise<unknown> = (url) => fetch(url, { priority: 'low' } as RequestInit).then((r) => r.arrayBuffer())) {
   if (hostArtStyle.resolveEffective(gameId) !== 'detailed') return
-  const queue = preloadIds(gameId).flatMap(urlsOf).filter((url) => !requested.has(url))
-  queue.forEach((url) => requested.add(url))
+  const queue: string[] = []
+  const add = (urls: string[]) => urls.forEach((url) => {
+    if (requested.has(url)) return
+    requested.add(url)
+    queue.push(url)
+  })
+  add(preloadIds(gameId).flatMap(urlsOf))
   const worker = async () => {
-    for (let url = queue.shift(); url; url = queue.shift()) await get(url).catch(() => requested.delete(url!))
+    for (let url = queue.shift(); url; url = queue.shift()) await get(url).then((body) => add(linkedFiles(url!, body))).catch(() => requested.delete(url!))
   }
   await Promise.all([worker(), worker(), worker()])
 }
