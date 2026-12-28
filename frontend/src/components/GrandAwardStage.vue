@@ -4,6 +4,14 @@ import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { ParticleSystem } from '@/sdk/three/particles'
+import { hostQuality } from '@/sdk/three/quality'
+import {
+  computeAdaptiveFrameIntervalMs,
+  detectSoftwareRenderer,
+  isSoftwareRenderer,
+  resolveLobbyPixelRatio,
+  SOFTWARE_LOBBY_FRAME_INTERVAL_MS,
+} from '@/sdk/three/lobby-frame-pacing'
 import { colorHex, characterEmoji } from '@/players'
 import type { PlayerView } from '@/stores/room'
 
@@ -21,21 +29,46 @@ const webglFailed = ref(false)
 let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
 let rafId = 0
+let frameTimer: ReturnType<typeof setTimeout> | undefined
+let initTimer: ReturnType<typeof setTimeout> | undefined
+let disposed = false
 let resizeObs: ResizeObserver | null = null
 const chars: PartyCharacter[] = []
 
 let previousMotionGame: string | null = null
 onMounted(() => {
+  disposed = false
+  rafId = 0
+  frameTimer = undefined
+  initTimer = undefined
   previousMotionGame = activeMotionGame(); setActiveMotionGame('awards')
   const container = mountRef.value
   if (!container) return
 
-  let gl: THREE.WebGLRenderer
+  let soft = detectSoftwareRenderer()
+  const initialProfile = hostQuality.profile
+
+  const initStage = () => {
+    if (disposed) return
+    let gl: THREE.WebGLRenderer
   try {
-    gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
-    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-    gl.shadowMap.enabled = true
-    gl.shadowMap.type = THREE.PCFSoftShadowMap
+    gl = new THREE.WebGLRenderer({ antialias: !soft && initialProfile.antialias, alpha: true, powerPreference: 'high-performance' })
+    try {
+      const ctx = gl.getContext()
+      const dbg = ctx.getExtension('WEBGL_debug_renderer_info')
+      const gpuName = dbg ? String(ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? '') : String(ctx.getParameter(ctx.RENDERER) ?? '')
+      if (gpuName) {
+        hostQuality.reportRenderer(gpuName)
+        if (isSoftwareRenderer(gpuName)) soft = true
+      }
+    } catch {
+      /* ignore */
+    }
+    const profile = hostQuality.profile
+    const useShadows = !soft && profile.shadows
+    gl.setPixelRatio(soft ? resolveLobbyPixelRatio(window.devicePixelRatio || 1, true) : Math.min(window.devicePixelRatio || 1, profile.maxDpr))
+    gl.shadowMap.enabled = useShadows
+    gl.shadowMap.type = THREE.PCFShadowMap
     gl.toneMapping = THREE.ACESFilmicToneMapping
     gl.toneMappingExposure = 1.15
     gl.outputColorSpace = THREE.SRGBColorSpace
@@ -43,6 +76,11 @@ onMounted(() => {
     webglFailed.value = true
     return
   }
+
+  const profile = hostQuality.profile
+  const useShadows = !soft && profile.shadows
+  const pScale = soft ? 0.3 : profile.particleScale
+  const scaleCount = (n: number) => Math.max(6, Math.round(n * pScale))
 
   renderer = gl
   gl.domElement.style.cssText = 'width:100%;height:100%;display:block;'
@@ -57,8 +95,11 @@ onMounted(() => {
   const hemi = new THREE.HemisphereLight(0xfffbeb, 0x312e81, 1.1)
   const key = new THREE.DirectionalLight(0xfff4d6, 1.9)
   key.position.set(8, 16, 12)
-  key.castShadow = true
-  key.shadow.mapSize.set(1024, 1024)
+  key.castShadow = useShadows
+  if (useShadows) {
+    const shadowSize = Math.min(1024, profile.shadowMapSize)
+    key.shadow.mapSize.set(shadowSize, shadowSize)
+  }
   const rimL = new THREE.DirectionalLight(0x38bdf8, 0.9)
   rimL.position.set(-12, 8, -8)
   const rimR = new THREE.DirectionalLight(0xf472b6, 0.85)
@@ -73,7 +114,7 @@ onMounted(() => {
     new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.28, metalness: 0.35 }),
   )
   stageFloor.position.y = -0.3
-  stageFloor.receiveShadow = true
+  stageFloor.receiveShadow = useShadows
   s.add(stageFloor)
 
   const carpet = new THREE.Mesh(
@@ -81,7 +122,7 @@ onMounted(() => {
     new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.72, metalness: 0.08 }),
   )
   carpet.position.set(0, 0.03, 4.2)
-  carpet.receiveShadow = true
+  carpet.receiveShadow = useShadows
   s.add(carpet)
 
   const carpetTrimGeo = new THREE.BoxGeometry(0.14, 0.07, 6.5)
@@ -180,8 +221,8 @@ onMounted(() => {
     const mat = new THREE.MeshStandardMaterial({ color: p.color, emissive: p.emissive, emissiveIntensity: 0.22, roughness: 0.25, metalness: 0.55 })
     const box = new THREE.Mesh(new THREE.BoxGeometry(2.45, p.h, 2.3), mat)
     box.position.set(p.x, p.h / 2, p.z)
-    box.castShadow = true
-    box.receiveShadow = true
+    box.castShadow = useShadows
+    box.receiveShadow = useShadows
     s.add(box)
 
     const cap = new THREE.Mesh(
@@ -230,9 +271,9 @@ onMounted(() => {
   // 3D 煙火與彩紙粒子
   const particles = new ParticleSystem()
   s.add(particles.group)
-  particles.spawnConfetti(0, 5.8, 0.5, 130)
-  particles.spawnSparks(-4.5, 5.8, -1.5, 0xfacc15, 32)
-  particles.spawnSparks(4.5, 5.8, -1.5, 0x38bdf8, 32)
+  particles.spawnConfetti(0, 5.8, 0.5, scaleCount(130))
+  particles.spawnSparks(-4.5, 5.8, -1.5, 0xfacc15, scaleCount(32))
+  particles.spawnSparks(4.5, 5.8, -1.5, 0x38bdf8, scaleCount(32))
 
   const resize = () => {
     const w = container.clientWidth || 1200
@@ -251,9 +292,25 @@ onMounted(() => {
   let elapsed = 0
   let confettiAcc = 0
   let sparkAcc = 0
+  let minFrameIntervalMs = soft ? SOFTWARE_LOBBY_FRAME_INTERVAL_MS : 0
   const sparkColors = [0xfacc15, 0xff4d6d, 0x38bdf8, 0x4ade80, 0xc084fc]
 
+  const scheduleNextFrame = (delayMs?: number) => {
+    if (disposed || !renderer || !scene || !camera) return
+    if (soft) {
+      frameTimer = setTimeout(() => {
+        frameTimer = undefined
+        if (!disposed && renderer && scene && camera) rafId = requestAnimationFrame(tick)
+      }, delayMs ?? minFrameIntervalMs)
+      return
+    }
+    rafId = requestAnimationFrame(tick)
+  }
+
   const tick = (now: number) => {
+    rafId = 0
+    if (disposed) return
+    const frameStart = performance.now()
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
     last = now
     elapsed += dt
@@ -275,28 +332,52 @@ onMounted(() => {
     confettiAcc += dt
     if (confettiAcc >= 0.38) {
       confettiAcc = 0
-      particles.spawnConfetti((Math.random() - 0.5) * 6, 6.2, (Math.random() - 0.5) * 2, 24)
+      particles.spawnConfetti((Math.random() - 0.5) * 6, 6.2, (Math.random() - 0.5) * 2, scaleCount(24))
     }
     sparkAcc += dt
     if (sparkAcc >= 0.7) {
       sparkAcc = 0
       const side = Math.random() > 0.5 ? 1 : -1
       const c = sparkColors[Math.floor(Math.random() * sparkColors.length)]
-      particles.spawnSparks(side * (3.5 + Math.random() * 3.5), 4.8 + Math.random() * 2.8, -1.8, c, 28)
+      particles.spawnSparks(side * (3.5 + Math.random() * 3.5), 4.8 + Math.random() * 2.8, -1.8, c, scaleCount(28))
     }
 
     chars.forEach((ch) => ch.update(dt))
     particles.update(dt)
     gl.render(s, camera)
-    rafId = requestAnimationFrame(tick)
+    if (soft) {
+      minFrameIntervalMs = computeAdaptiveFrameIntervalMs(performance.now() - frameStart, true)
+    }
+    scheduleNextFrame()
   }
 
-  rafId = requestAnimationFrame(tick)
+  if (soft) scheduleNextFrame(80)
+  else rafId = requestAnimationFrame(tick)
+  }
+
+  if (soft) {
+    initTimer = setTimeout(() => {
+      initTimer = undefined
+      if (!disposed) initStage()
+    }, 350)
+  } else {
+    initStage()
+  }
 })
 
 onBeforeUnmount(() => {
+  disposed = true
   setActiveMotionGame(previousMotionGame)
+  if (initTimer !== undefined) {
+    clearTimeout(initTimer)
+    initTimer = undefined
+  }
+  if (frameTimer !== undefined) {
+    clearTimeout(frameTimer)
+    frameTimer = undefined
+  }
   cancelAnimationFrame(rafId)
+  rafId = 0
   resizeObs?.disconnect()
   resizeObs = null
   chars.forEach((ch) => ch.disposeModel())
