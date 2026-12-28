@@ -187,7 +187,7 @@ class ArchRival implements MiniGame {
       const x = pos.x + Math.sin(angle) * lift
       const y = pos.y - Math.cos(angle) * lift
       if(!active3d)draw.avatar(g,p,x,y,BODY+4)
-      draw.text(g,p.name,active3d?pos.x:x,active3d?pos.y-145:y-62,24,'#1b2a4a')
+      draw.text(g,p.name,active3d?pos.x:x,active3d?pos.y-222:y-62,24,'#1b2a4a')
     }
     // 掉落動畫
     for (const f of active3d ? [] : this.falls) {

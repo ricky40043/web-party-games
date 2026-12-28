@@ -232,7 +232,7 @@ class SunsetStandoff implements MiniGame {
       g.moveTo(x, FIELD_Y - 100)
       g.lineTo(x, FIELD_Y + 100)
       g.stroke()
-      draw.text(g, '準星到了就按！誰躲哪裡，揭曉才知道', 960, 880, 38, '#3a1500')
+      draw.text(g, '準星到了就按！誰躲哪裡，揭曉才知道', 960, 375, 38, '#3a1500')
     } else if (this.phase === 'intro' && kp) {
       draw.roundRect(g, 460, 330, 1000, 200, 40, 'rgba(60,20,0,0.85)')
       draw.text(g, `🎯 守門員：${kp.name}`, 960, 400, 64, '#ffd56b')

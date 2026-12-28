@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
+import { fitTaxiShot, placeTaxiCamera, type TaxiShot } from './camera'
 import { BLOCKS, MAP_H, MAP_W, ROAD_XS, ROAD_YS, type Cab, type TaxiLogic } from './logic'
 
 function mesh(geometry: THREE.BufferGeometry, color: THREE.ColorRepresentation, x = 0, y = 0, z = 0) {
@@ -25,8 +26,7 @@ interface CityView {
   cooldown: THREE.Mesh
   heading: number
   crew: three.PartyCharacter[]
-  camX: number
-  camZ: number
+  shot: TaxiShot | null
 }
 
 const S = 0.02
@@ -177,8 +177,7 @@ export class TaxiScene {
         cooldown,
         heading: 0,
         crew,
-        camX: 0,
-        camZ: 0,
+        shot: null,
       })
     })
 
@@ -253,23 +252,19 @@ export class TaxiScene {
         v.arrow.position.set(cx + (d ? dx / d : 0) * 1.15, 0.18, cz + (d ? dz / d : 0) * 1.15)
         v.arrow.rotation.y = -Math.atan2(dz, dx)
 
-        // 柔和跟隨車子位置的斜 3D 透視鏡頭（同時看得到周圍街區與目標）
-        const aimX = cx * 0.35
-        const aimZ = cz * 0.35
-        const k = dt === 0 ? 1 : Math.min(1, dt * 6)
-        v.camX += (aimX - v.camX) * k
-        v.camZ += (aimZ - v.camZ) * k
-
         const x = Math.round(p.x * sx)
         const y = Math.round((1080 - p.y - p.h) * sy)
         const w = Math.max(1, Math.round(p.w * sx))
         const h = Math.max(1, Math.round(p.h * sy))
         this.camera.aspect = w / h
-        // Tall panels look down more steeply: the streets fill the height and roofs hide less.
-        const tall = this.camera.aspect < 1.4
-        this.camera.position.set(v.camX, tall ? 24 : 13.6, v.camZ + (tall ? 9.8 : 9.6))
-        this.camera.lookAt(v.camX, 0.2, v.camZ + 0.1)
-        this.camera.updateProjectionMatrix()
+        // 車離目標越近鏡頭越近，角色才看得清楚；兩者都一直在畫面內
+        const want = fitTaxiShot(this.camera, { x: cx, z: cz }, { x: wx(target.x), z: wz(target.y) })
+        const ease = v.shot && dt > 0 ? Math.min(1, dt * 4) : 1
+        v.shot ??= want
+        v.shot.x += (want.x - v.shot.x) * ease
+        v.shot.z += (want.z - v.shot.z) * ease
+        v.shot.k += (want.k - v.shot.k) * ease
+        placeTaxiCamera(this.camera, v.shot)
         r.setViewport(x, y, w, h)
         r.setScissor(x, y, w, h)
         r.render(this.engine.scene, this.camera)

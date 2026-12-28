@@ -339,7 +339,11 @@ class TripleChallenge implements MiniGame {
         const a = s.answers.get(p.id)
         if (a) badge = s.phase === 'result' ? (a.ok ? '✅' : '❌') : '✋'
       }
-      if (badge) draw.text(g, badge, cx, y - 130, badge.length > 2 ? 24 : 40, '#2a1d5c')
+      if (badge) {
+        // 放在角色頭部右側，不蓋住臉
+        const beside = !!this.scene?.engine.renderer
+        draw.text(g, badge, beside ? cx + slotW * 0.31 : cx, beside ? y - 82 : y - 130, badge.length > 2 ? (beside ? 18 : 24) : 40, '#2a1d5c')
+      }
       const pop = this.pops.filter((q) => q.id === p.id).pop()
       if (pop) {
         const k = (this.now - pop.at) / 1.2

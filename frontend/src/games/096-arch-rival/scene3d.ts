@@ -64,7 +64,7 @@ export class ArchScene {
       scene.add(root);this.posts.push(root)
     }
     ctx.players.forEach((p,i)=>{
-      const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(0.52);ch.setLabelVisible(false);ch.root.visible=false
+      const ch=new three.PartyCharacter(p,i);ch.root.scale.setScalar(0.82);ch.setLabelVisible(false);ch.root.visible=false
       scene.add(ch.root);this.chars.set(p.id,ch)
       const splash=mesh(new THREE.TorusGeometry(0.22,0.055,6,16),0x92e8ff)
       splash.visible=false;scene.add(splash);this.splashes.push(splash)

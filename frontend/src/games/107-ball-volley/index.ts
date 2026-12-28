@@ -1,6 +1,6 @@
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import { BallVolleyLogic, GROUND, LEFT, NET, NET_TOP, RIGHT, WINDOW, WIN_POINTS, type Ball, type TickEvent } from './logic'
-import { VolleyScene } from './scene3d'
+import { VolleyScene, volleyScale } from './scene3d'
 import { PhoneSync } from './phone'
 
 const IDLE_PROMPT = '球落在你負責的區域時手機會喊「快揮！」，看準時機揮動擊回'
@@ -195,8 +195,9 @@ class BallVolley implements MiniGame {
         draw.text(g, `擊球 ${L.hits.get(z.id) ?? 0}`, z.cx, GROUND + 80, Math.min(26, (z.x1 - z.x0) / 6), '#2a1d5c')
         if (isRecv && ball && L.inWindow(this.now)) {
           const pulse = 1 + Math.sin(this.now * 20) * 0.08
-          draw.roundRect(g, z.cx - 90 * pulse, GROUND - r * 2 - 120, 180 * pulse, 64, 20, '#ff4d6d', '#fff', 4)
-          draw.text(g, '快揮！', z.cx, GROUND - r * 2 - 88, 38 * pulse, '#fff')
+          const top = active3d ? GROUND - volleyScale(z.x1 - z.x0) * 245 - 80 : GROUND - r * 2 - 120
+          draw.roundRect(g, z.cx - 90 * pulse, top, 180 * pulse, 64, 20, '#ff4d6d', '#fff', 4)
+          draw.text(g, '快揮！', z.cx, top + 32, 38 * pulse, '#fff')
         }
       })
     }
