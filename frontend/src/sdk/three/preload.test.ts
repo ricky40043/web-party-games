@@ -55,3 +55,24 @@ it('.gltf 佈景連同它外部的網格與貼圖一起下載，而且檔案都�
   expect(got.some((u) => u.endsWith('.bin'))).toBe(true)
   vi.restoreAllMocks()
 })
+
+it('伺服器回 503 時不算下載完成，下一回合會再試，成功後就不再重抓', async () => {
+  vi.resetModules()
+  const fresh = await import('./preload'), style = await import('./art-style')
+  vi.spyOn(style.hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  let broken = true
+  const fetchMock = vi.fn(async (url: string) => new Response('{}', { status: broken && url.endsWith('.jpg') ? 503 : 200 }))
+  vi.stubGlobal('fetch', fetchMock)
+  await fresh.preloadGameAssets(THEMED)
+  const failed = fetchMock.mock.calls.map(([u]) => u).filter((u) => u.endsWith('.jpg'))
+  expect(failed.length).toBeGreaterThan(0)
+  broken = false
+  fetchMock.mockClear()
+  await fresh.preloadGameAssets(THEMED)
+  expect(fetchMock.mock.calls.map(([u]) => u).sort()).toEqual([...failed].sort())
+  fetchMock.mockClear()
+  await fresh.preloadGameAssets(THEMED)
+  expect(fetchMock).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
