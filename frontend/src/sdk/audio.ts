@@ -116,6 +116,7 @@ export class SynthAudio implements GameAudio {
   private bgmBpm = 148
   private bgmRunning = false
   private bgmPaused = false
+  private bgmDuck = 1
   private unsub: () => void
   /** 這一局的背景歌曲與播放狀態 */
   private song: BgmTrack | null = null
@@ -413,7 +414,7 @@ export class SynthAudio implements GameAudio {
     src.playbackRate.value = 1 / this.timeScale
     const gain = ac.createGain()
     gain.gain.setValueAtTime(0.0001, ac.currentTime)
-    gain.gain.exponentialRampToValueAtTime(BGM_VOLUME, ac.currentTime + 0.25)
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, BGM_VOLUME * this.bgmDuck), ac.currentTime + 0.25)
     src.connect(gain).connect(master)
     src.start(ac.currentTime, pos)
     this.songSource = src
@@ -439,6 +440,22 @@ export class SynthAudio implements GameAudio {
     if (pos !== null && this.song) return { bpm: this.song.bpm, beat: ((pos - this.song.offset) * this.song.bpm) / 60, major: this.song.major }
     if (this.bgmTimer !== null) return { bpm: this.bgmBpm, beat: this.bgmStep / 2, major: 0 }
     return null
+  }
+
+  setBgmDuck(factor: number, rampSec = 0.15) {
+    const clamped = Math.min(1, Math.max(0, Number.isFinite(factor) ? factor : 1))
+    this.bgmDuck = clamped
+    if (!this.songGain || !this.ac) return
+    const at = this.ac.currentTime
+    const target = Math.max(0.0001, BGM_VOLUME * clamped)
+    this.songGain.gain.cancelScheduledValues(at)
+    this.songGain.gain.setTargetAtTime(target, at, Math.max(0.015, rampSec / 3))
+  }
+
+  getOutputNode(): { ac: AudioContext; destination: GainNode } | null {
+    const pair = this.ctx()
+    if (!pair) return null
+    return { ac: pair.ac, destination: pair.master }
   }
 
   private stopSong() {
@@ -472,10 +489,13 @@ export class SynthAudio implements GameAudio {
       const idx = this.bgmStep % BGM_MELODY.length
       const mel = BGM_MELODY[idx]
       const bass = BGM_BASS[idx]
-      if (mel > 0) this.beep(mel, 0.11, 'triangle', 0.045)
-      if (bass > 0) this.beep(bass, 0.14, 'sine', 0.055)
-      if (idx % 4 === 0) this.beep(95, 0.05, 'sine', 0.06)
-      else if (idx % 4 === 2) this.noiseBurst(0.035, 0.035, 2200)
+      const duck = this.bgmDuck
+      if (duck > 0.01) {
+        if (mel > 0) this.beep(mel, 0.11, 'triangle', 0.045 * duck)
+        if (bass > 0) this.beep(bass, 0.14, 'sine', 0.055 * duck)
+        if (idx % 4 === 0) this.beep(95, 0.05, 'sine', 0.06 * duck)
+        else if (idx % 4 === 2) this.noiseBurst(0.035, 0.035 * duck, 2200)
+      }
       this.bgmStep++
     }
     playStep()
@@ -502,6 +522,7 @@ export class SynthAudio implements GameAudio {
   stopBgm() {
     this.bgmRunning = false
     this.bgmPaused = false
+    this.bgmDuck = 1
     this.songPausedAt = null
     this.stopSong()
     if (this.songWaitTimer !== null) {

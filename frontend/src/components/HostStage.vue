@@ -449,7 +449,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
             <!-- 角色動作品質（獨立於美術風格與渲染畫質） -->
             <div class="mb-1.5 flex items-center justify-between px-1 text-xs text-white/60">
               <span>角色動作（獨立於風格）</span>
-              <a href="/credits" target="_blank" rel="noopener" class="text-[10px] underline text-white/50" data-testid="motion-credits">動作素材授權</a>
+              <a href="/credits" target="_blank" rel="noopener" class="text-[10px] underline text-white/50" data-testid="motion-credits">素材與音樂授權</a>
             </div>
             <div class="mb-2 grid grid-cols-3 gap-1">
               <button
