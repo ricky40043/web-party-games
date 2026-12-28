@@ -9,7 +9,13 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, ITEM_R, StageStarLogic, roundTenth, type StarEvent } from './logic'
-import { layoutRespawnCapsules } from './hud-layout'
+import {
+  drawStageStarRankBar,
+  layoutFloatingLabels,
+  layoutRespawnCapsules,
+  truncateTextToWidth,
+  type RectBox,
+} from './hud-layout'
 import { ITEM_LOOK, StageStarScene, bombHeight } from './scene3d'
 import { ARIA_STEP_SEC, ariaNoteAt, transposeTo, voicedFreq } from './aria'
 import { VOCAL_TRACKS, type VocalGesture, type VocalMood, type VocalTrack } from './vocal-catalog'
@@ -473,30 +479,23 @@ class StageStarGame implements MiniGame {
     const actLeft = L.phase === 'act' ? L.phaseLeft() : ACT_SEC
     draw.timerBar(g, actLeft, ACT_SEC)
 
-    draw.roundRect(g, 24, 20, 620, 150, 24, 'rgba(30, 8, 20, 0.8)', 'rgba(255, 214, 120, 0.45)', 3)
-    draw.text(g, '🎭 舞台搶鏡王', 48, 58, 36, '#ffe9b0', 'left', 900)
+    draw.roundRect(g, 24, 20, 516, 144, 24, 'rgba(30, 8, 20, 0.8)', 'rgba(255, 214, 120, 0.45)', 3)
+    draw.text(g, '🎭 舞台搶鏡王', 44, 56, 32, '#ffe9b0', 'left', 900)
     const actText = L.phase === 'break' ? `第 ${L.act} 幕結束・休息` : `第 ${L.act} / ${ACT_COUNT} 幕`
-    draw.text(g, actText, 380, 58, 28, '#ffd166', 'left', 800)
+    draw.text(g, actText, 330, 56, 26, '#ffd166', 'left', 800)
     const holder = L.holder ? this.name(L.holder) : null
     const holderTrack = L.holder ? this.assignments.get(L.holder) : null
     const spotLine = holder ? `🎤 聚光燈：${holder}${holderTrack ? `・${holderTrack.label}` : ''}` : '🎤 聚光燈在地上，快搶！'
-    const spotFont = holderTrack ? 24 : 28
+    const spotFont = holderTrack ? 22 : 25
     g.save()
     g.font = `800 ${spotFont}px system-ui, "Noto Sans TC", "PingFang TC", sans-serif`
-    let displaySpotLine = spotLine
-    const maxSpotW = 568
-    if (g.measureText(displaySpotLine).width > maxSpotW) {
-      while (displaySpotLine.length > 4 && g.measureText(`${displaySpotLine}…`).width > maxSpotW) {
-        displaySpotLine = displaySpotLine.slice(0, -1)
-      }
-      displaySpotLine = `${displaySpotLine}…`
-    }
+    const displaySpotLine = truncateTextToWidth(spotLine, 472, (s) => g.measureText(s).width)
     g.restore()
     draw.text(
       g,
       displaySpotLine,
-      48,
-      104,
+      44,
+      100,
       spotFont,
       holder ? (holderTrack?.spotColor ?? '#ffffff') : '#70e0ff',
       'left',
@@ -507,17 +506,25 @@ class StageStarGame implements MiniGame {
       : L.act < ACT_COUNT
         ? `最後 ${BOSS_SEC} 秒最低分者變魔王`
         : ''
-    draw.text(g, bossLine, 48, 146, 24, L.boss ? '#ff7a90' : 'rgba(255,255,255,0.7)', 'left', 700)
+    g.save()
+    g.font = '700 22px system-ui, "Noto Sans TC", "PingFang TC", sans-serif'
+    const displayBossLine = truncateTextToWidth(bossLine, 472, (s) => g.measureText(s).width)
+    g.restore()
+    draw.text(g, displayBossLine, 44, 140, 22, L.boss ? '#ff7a90' : 'rgba(255,255,255,0.7)', 'left', 700)
+
+    const hasBanner = Boolean(this.banner && this.now < this.bannerUntil)
+    const bannerH = this.bannerSub ? 102 : 62
+    const hudObstacles: RectBox[] = [{ x: 282, y: 92, w: 524, h: 152 }]
+    if (hasBanner) hudObstacles.push({ x: 960, y: 82 + bannerH / 2, w: 748, h: bannerH + 8 })
 
     // 角色頭上：持燈者、魔王、掉落倒數（集中避讓與防重疊排版）
     const respawnItems: { id: string; x: number; y: number; left: number; hex: string }[] = []
-    const labelObstacles: { x: number; y: number; w: number; h: number }[] = []
     for (const p of L.players) {
       if (p.onStage) {
         // 圖示放在角色身體右側，不和頭上名牌、上方計時條重疊
         const k = L.scale(p.id)
         const namePos = this.view.project(p.body.x, p.body.y, 2.55 * k)
-        if (namePos.ok) labelObstacles.push({ x: namePos.x, y: namePos.y, w: 185, h: 48 })
+        if (namePos.ok) hudObstacles.push({ x: namePos.x, y: namePos.y, w: 224, h: 56 })
         const s = this.view.project(p.body.x, p.body.y, 1.5 * k)
         if (!s.ok) continue
         const dx = 54 * k
@@ -538,10 +545,18 @@ class StageStarGame implements MiniGame {
         respawnItems.push({ id: p.id, x: s.x, y: s.y, left: p.respawnLeft, hex: this.ctx.player(p.id)?.hex ?? '#fff' })
       }
     }
+    const floatObstacles: RectBox[] = [...hudObstacles]
     if (respawnItems.length > 0) {
-      const placed = layoutRespawnCapsules(respawnItems, { width, height, obstacles: labelObstacles })
+      const placed = layoutRespawnCapsules(respawnItems, {
+        width,
+        height,
+        topSafe: 200,
+        bottomSafe: 142,
+        obstacles: hudObstacles,
+      })
       const byId = new Map(respawnItems.map((it) => [it.id, it]))
       for (const box of placed) {
+        floatObstacles.push({ x: box.x, y: box.y, w: box.w, h: box.h })
         const meta = byId.get(box.id)!
         if (Math.hypot(box.x - box.anchorX, box.y - box.anchorY) > 24) {
           g.save()
@@ -560,20 +575,57 @@ class StageStarGame implements MiniGame {
       }
     }
 
-    for (const f of this.floats) {
+    const textFloats: { id: string; f: FloatText; x: number; y: number; w: number; h: number }[] = []
+    g.save()
+    g.font = '900 28px system-ui, "Noto Sans TC", "PingFang TC", sans-serif'
+    this.floats.forEach((f, idx) => {
       const s = this.view.project(f.lx, f.ly, 2.6 + f.age * 1.2)
-      if (!s.ok) continue
-      g.save()
-      g.globalAlpha = Math.max(0, 1 - f.age / f.life)
-      const sway = f.dx === undefined ? 0 : f.dx * f.age + Math.sin(f.age * 9) * 10
-      draw.text(g, f.text, s.x + sway, s.y, f.dx === undefined ? 34 : 44, f.color, 'center', 900)
-      g.restore()
+      if (!s.ok) return
+      if (f.dx !== undefined) {
+        // 音符自由飄散，維持律動視覺
+        g.save()
+        g.globalAlpha = Math.max(0, 1 - f.age / f.life)
+        const sway = f.dx * f.age + Math.sin(f.age * 9) * 10
+        draw.text(g, f.text, s.x + sway, s.y, 44, f.color, 'center', 900)
+        g.restore()
+      } else {
+        const tw = g.measureText(f.text).width
+        textFloats.push({ id: `f-${idx}`, f, x: s.x, y: s.y, w: Math.max(120, Math.ceil(tw + 30)), h: 42 })
+      }
+    })
+    g.restore()
+
+    if (textFloats.length > 0) {
+      const placedFloats = layoutFloatingLabels(
+        textFloats.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
+        { width, height, gap: 10, topSafe: 200, bottomSafe: 142, obstacles: floatObstacles },
+      )
+      const byFloatId = new Map(textFloats.map((it) => [it.id, it.f]))
+      for (const pf of placedFloats) {
+        const f = byFloatId.get(pf.id)
+        if (!f) continue
+        g.save()
+        g.globalAlpha = Math.max(0, 1 - f.age / f.life)
+        draw.roundRect(g, pf.x - pf.w / 2, pf.y - pf.h / 2, pf.w, pf.h, 14, 'rgba(12, 10, 22, 0.72)', f.color, 2)
+        draw.text(g, f.text, pf.x, pf.y + 1, 28, f.color, 'center', 900)
+        g.restore()
+      }
     }
 
-    if (this.banner && this.now < this.bannerUntil) {
-      draw.roundRect(g, 560, 84, 800, this.bannerSub ? 104 : 64, 28, 'rgba(30, 8, 20, 0.86)', this.bannerColor, 3)
-      draw.text(g, this.banner, 960, 118, 36, this.bannerColor, 'center', 900)
-      if (this.bannerSub) draw.text(g, this.bannerSub, 960, 162, 24, 'rgba(255,255,255,0.85)', 'center', 700)
+    if (hasBanner) {
+      draw.roundRect(g, 590, 82, 740, bannerH, 26, 'rgba(30, 8, 20, 0.88)', this.bannerColor, 3)
+      g.save()
+      g.font = '900 34px system-ui, "Noto Sans TC", "PingFang TC", sans-serif'
+      const bannerTitle = truncateTextToWidth(this.banner, 700, (s) => g.measureText(s).width)
+      g.restore()
+      draw.text(g, bannerTitle, 960, this.bannerSub ? 116 : 113, 34, this.bannerColor, 'center', 900)
+      if (this.bannerSub) {
+        g.save()
+        g.font = '700 22px system-ui, "Noto Sans TC", "PingFang TC", sans-serif'
+        const bannerSubText = truncateTextToWidth(this.bannerSub, 700, (s) => g.measureText(s).width)
+        g.restore()
+        draw.text(g, bannerSubText, 960, 158, 22, 'rgba(255,255,255,0.88)', 'center', 700)
+      }
     }
 
     if (L.phase === 'break') {
@@ -583,12 +635,18 @@ class StageStarGame implements MiniGame {
       ranks.forEach((r, i) => {
         const y = 360 + i * 52
         const p = this.ctx.player(r.id)
-        draw.text(g, `${r.rank}. ${p?.name ?? ''}`, 720, y, 30, p?.hex ?? '#fff', 'left', 800)
+        g.save()
+        g.font = '700 26px system-ui, "Noto Sans TC", "PingFang TC", sans-serif'
+        const statW = g.measureText(r.stat).width
+        g.font = '800 30px system-ui, "Noto Sans TC", "PingFang TC", sans-serif'
+        const rowName = truncateTextToWidth(`${r.rank}. ${p?.name ?? ''}`, Math.max(120, 464 - statW), (s) => g.measureText(s).width)
+        g.restore()
+        draw.text(g, rowName, 720, y, 30, p?.hex ?? '#fff', 'left', 800)
         draw.text(g, r.stat, 1200, y, 26, '#ffffff', 'right', 700)
       })
     }
 
-    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+    drawStageStarRankBar(g, this.ctx.players, ranks, width, height)
   }
 
   getResult(): GameResult | null {

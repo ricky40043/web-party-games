@@ -519,6 +519,7 @@ export class StageStarScene {
           v.fall = null
           this.particles.spawnSparks(wx(p.body.x), 0.6, wz(p.body.y), new THREE.Color(this.ctx.player(p.id)?.hex ?? '#ffffff').getHex(), 14)
         }
+        v.ch.setLabelVisible(true)
         // 被大聲公震到：先劇烈抖動，再打轉飛出去
         const quake = p.quakeLeft > 0
         const x = wx(p.body.x) + (quake ? Math.sin(now * 95 + p.index) * 0.22 : 0)
@@ -565,6 +566,7 @@ export class StageStarScene {
         }
         targets.push({ id: p.id, x, y: 1, z, radius: 1.2 * v.scale })
       } else {
+        v.ch.setLabelVisible(false)
         v.ring.visible = v.aura.visible = false
         const k = v.fall
         if (k) {
