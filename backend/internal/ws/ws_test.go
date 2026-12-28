@@ -760,6 +760,112 @@ func TestJoinSelectedCharacter(t *testing.T) {
 	}
 }
 
+// joinTwice 首份回覆還沒讀到就在同一條連線重送，回傳兩份 JOIN_SUCCESS
+func joinTwice(t *testing.T, p *tc, first, retry map[string]any) (map[string]any, map[string]any) {
+	t.Helper()
+	p.send("JOIN_ROOM", first)
+	p.send("JOIN_ROOM", retry)
+	return p.expect("JOIN_SUCCESS"), p.expect("JOIN_SUCCESS")
+}
+
+func playersOf(d map[string]any) []any { return d["snapshot"].(map[string]any)["players"].([]any) }
+
+func TestJoinRetryKeepsIdentity(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	p := e.dial(t)
+	// 重試時 payload 換角色、小寫或帶空白房號、夾帶別的 playerId，都不影響身分
+	a, b := joinTwice(t, p, map[string]any{"roomId": h.roomID, "character": "fox"},
+		map[string]any{"roomId": " " + strings.ToLower(h.roomID) + " ", "character": "cat", "playerId": "forged"})
+	if a["playerId"] != b["playerId"] || a["playerToken"] != b["playerToken"] || b["playerToken"] == "" {
+		t.Fatalf("重試應拿回同一身分: %v / %v", a["playerId"], b["playerId"])
+	}
+	if ps := playersOf(b); len(ps) != 1 || ps[0].(map[string]any)["character"] != "fox" {
+		t.Fatalf("重試不應新增或改變玩家: %v", ps)
+	}
+	if n := len(h.collect("PLAYER_CONNECTION", 100*time.Millisecond)); n != 1 {
+		t.Fatalf("房主只應看到一次加入，實際 %d", n)
+	}
+
+	// 重試後連線仍有身分：廣播收得到、輸入送得到房主
+	p.playerID, p.token = b["playerId"].(string), b["playerToken"].(string)
+	other := e.player(t, h.roomID)
+	roundID, gameID := startRound(t, h, []*tc{p, other}, []string{"g-a"})
+	p.expect("ROUND_PLAYING")
+	input(p, gameID, roundID, 1, false, map[string]any{})
+	if d := h.expect("PLAYER_INPUT"); d["playerId"] != p.playerID {
+		t.Fatalf("房主應收到重試玩家的輸入: %v", d)
+	}
+
+	// 遊戲進行中再重試一次也一樣
+	p.send("JOIN_ROOM", map[string]any{"roomId": h.roomID})
+	if d := p.expect("JOIN_SUCCESS"); d["playerId"] != p.playerID || len(playersOf(d)) != 2 {
+		t.Fatalf("遊戲中重試應拿回同一身分: %v", d)
+	}
+
+	// token 仍可在新連線接回
+	p2 := e.dial(t)
+	p2.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "playerId": p.playerID, "playerToken": p.token})
+	p2.expect("REJOIN_SUCCESS")
+}
+
+func TestJoinRetryOnLastSeat(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	for i := 0; i < 7; i++ {
+		e.player(t, h.roomID)
+	}
+	req := map[string]any{"roomId": h.roomID}
+	a, b := joinTwice(t, e.dial(t), req, req)
+	if a["playerId"] != b["playerId"] || len(playersOf(b)) != 8 {
+		t.Fatalf("最後一席重試應拿回同一身分且維持 8 人: %d", len(playersOf(b)))
+	}
+}
+
+func TestJoinRetryWithSameName(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	req := map[string]any{"roomId": h.roomID, "playerName": "小明"}
+	a, b := joinTwice(t, e.dial(t), req, req)
+	if ps := playersOf(b); a["playerId"] != b["playerId"] || len(ps) != 1 || ps[0].(map[string]any)["name"] != "小明" {
+		t.Fatalf("同暱稱重試應拿回同一身分: %v", ps)
+	}
+	// 別的連線用同一個名字仍然要被擋
+	other := e.dial(t)
+	other.send("JOIN_ROOM", req)
+	if d := other.expect("ERROR"); d["code"] != "NAME_TAKEN" {
+		t.Fatalf("別人用同名應 NAME_TAKEN: %v", d)
+	}
+}
+
+func TestJoinOtherRoomStillLeavesCurrent(t *testing.T) {
+	e := newEnv(t)
+	h1, h2 := e.host(t), e.host(t)
+	p := e.dial(t)
+	a, _ := joinTwice(t, p, map[string]any{"roomId": h1.roomID}, map[string]any{"roomId": h1.roomID})
+	p.send("JOIN_ROOM", map[string]any{"roomId": h2.roomID})
+	b := p.expect("JOIN_SUCCESS")
+	if b["roomId"] != h2.roomID || b["playerId"] == a["playerId"] || b["playerToken"] == a["playerToken"] {
+		t.Fatalf("換房應拿到新房的新身分: %v", b)
+	}
+	p.expect("ROOM_UPDATED")
+	h1.send("UPDATE_SETTINGS", map[string]any{"rounds": 3})
+	h1.expect("ROOM_UPDATED")
+	p.none("ROOM_UPDATED", 100*time.Millisecond) // 不再收到舊房廣播
+	p.send("SET_READY", map[string]any{"ready": true})
+	if d := p.expect("ROOM_UPDATED"); d["snapshot"].(map[string]any)["roomId"] != h2.roomID {
+		t.Fatalf("操作應作用在新房: %v", d)
+	}
+
+	// 被踢出後重新加入不算重試，要走正常加入
+	h2.send("KICK_PLAYER", map[string]any{"playerId": b["playerId"]})
+	p.expect("KICKED")
+	p.send("JOIN_ROOM", map[string]any{"roomId": h2.roomID})
+	if d := p.expect("JOIN_SUCCESS"); d["playerId"] == b["playerId"] {
+		t.Fatal("被踢後不應拿回原身分")
+	}
+}
+
 func TestLobbyInputIsolationAndReconnect(t *testing.T) {
 	e := newEnv(t)
 	h := e.host(t)
