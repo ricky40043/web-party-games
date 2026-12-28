@@ -1,16 +1,23 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   DEFAULT_LOBBY_FRAME_INTERVAL_MS,
   MAX_LOBBY_FRAME_INTERVAL_MS,
   PREVIEW_MAX_STEP_SEC,
   SOFTWARE_LOBBY_FRAME_INTERVAL_MS,
+  SOFTWARE_PREVIEW_FRAME_INTERVAL_MS,
   advancePreviewPhase,
   computeAdaptiveFrameIntervalMs,
+  detectSoftwareRenderer,
   isSoftwareRenderer,
+  resetSoftwareRendererCacheForTest,
   resolveLobbyPixelRatio,
 } from './lobby-frame-pacing'
 
 describe('lobby-frame-pacing', () => {
+  afterEach(() => {
+    resetSoftwareRendererCacheForTest()
+  })
+
   it('advances preview turntable phase identically at 60 FPS and 2 FPS over 5 seconds', () => {
     const periodSec = 7
     let phase60 = 0
@@ -56,18 +63,26 @@ describe('lobby-frame-pacing', () => {
     expect(computeAdaptiveFrameIntervalMs(8, false)).toBe(DEFAULT_LOBBY_FRAME_INTERVAL_MS)
     expect(computeAdaptiveFrameIntervalMs(18, false)).toBe(DEFAULT_LOBBY_FRAME_INTERVAL_MS)
     expect(computeAdaptiveFrameIntervalMs(8, true)).toBe(SOFTWARE_LOBBY_FRAME_INTERVAL_MS)
+    expect(computeAdaptiveFrameIntervalMs(8, true, true)).toBe(SOFTWARE_PREVIEW_FRAME_INTERVAL_MS)
     expect(computeAdaptiveFrameIntervalMs(90, false)).toBe(225)
     expect(computeAdaptiveFrameIntervalMs(40, true)).toBe(SOFTWARE_LOBBY_FRAME_INTERVAL_MS)
+    expect(computeAdaptiveFrameIntervalMs(60, true, true)).toBe(150)
     expect(computeAdaptiveFrameIntervalMs(300, true)).toBe(MAX_LOBBY_FRAME_INTERVAL_MS)
     expect(computeAdaptiveFrameIntervalMs(-10, false)).toBe(DEFAULT_LOBBY_FRAME_INTERVAL_MS)
   })
 
   it('resolves lobby pixel ratio appropriately for hardware and software renderers', () => {
-    expect(resolveLobbyPixelRatio(2, true)).toBe(0.75)
-    expect(resolveLobbyPixelRatio(1, true)).toBe(0.75)
+    expect(resolveLobbyPixelRatio(2, true)).toBe(0.5)
+    expect(resolveLobbyPixelRatio(1, true)).toBe(0.5)
+    expect(resolveLobbyPixelRatio(2, true, true)).toBe(0.75)
+    expect(resolveLobbyPixelRatio(1, true, true)).toBe(0.75)
     expect(resolveLobbyPixelRatio(2, false)).toBe(1.25)
     expect(resolveLobbyPixelRatio(1.1, false)).toBe(1.1)
     expect(resolveLobbyPixelRatio(0.5, false)).toBe(1)
     expect(resolveLobbyPixelRatio(Number.NaN, false)).toBe(1)
+  })
+
+  it('safely returns false from detectSoftwareRenderer when WebGL is unavailable', () => {
+    expect(detectSoftwareRenderer()).toBe(false)
   })
 })

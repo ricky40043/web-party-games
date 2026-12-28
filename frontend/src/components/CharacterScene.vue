@@ -12,7 +12,7 @@ import { useRoomStore, type LobbyPose, type LobbyProjectile, type PlayerView } f
 import { serverClock } from '@/sdk/clock'
 import { getPortrait, rememberPortrait } from '@/sdk/lobby-portraits'
 import { buildLobbyVenue, createLobbyPropMesh, normalizeLobbyVenue, type BuiltLobbyVenue, type LobbyVenueId } from '@/sdk/three/lobby-venues'
-import { advancePreviewPhase, computeAdaptiveFrameIntervalMs, isSoftwareRenderer, resolveLobbyPixelRatio } from '@/sdk/three/lobby-frame-pacing'
+import { advancePreviewPhase, computeAdaptiveFrameIntervalMs, detectSoftwareRenderer, isSoftwareRenderer, resolveLobbyPixelRatio } from '@/sdk/three/lobby-frame-pacing'
 import type { RosterPlayer } from '@/sdk/types'
 import CharacterPortrait from './CharacterPortrait.vue'
 
@@ -30,7 +30,7 @@ const media=typeof window==='undefined'?null:window.matchMedia('(prefers-reduced
 let renderer:THREE.WebGLRenderer|undefined, scene:THREE.Scene|undefined, camera:THREE.PerspectiveCamera|undefined
 const renderedPreviewId = ref('')
 let previewPedestal: THREE.Mesh | undefined
-let observer:ResizeObserver|undefined, frame=0, previous=0, portraitCaptured=false
+let observer:ResizeObserver|undefined, frame=0, frameTimer:ReturnType<typeof setTimeout>|undefined, previous=0, portraitCaptured=false
 let softwareRenderer=false, minFrameIntervalMs=30
 const GREET_HOLD_MS=2200, HIGHFIVE_HOLD_MS=1500
 /** A wave plays to the end (the men's big wave lasts about 5 s); GREET_HOLD_MS covers characters without mocap. */
@@ -585,11 +585,29 @@ function resize(){
   else{const f=lobbyFrame(camera.aspect);camera.position.set(f.x,f.height,f.distance);camera.lookAt(f.x,.5,f.z)}
   camera.updateProjectionMatrix()
 }
-function lose(e:Event){e.preventDefault();fallback.value=true;cancelAnimationFrame(frame)}
-function loop(t:number){
+function stopLoop(){
+  if(frame){cancelAnimationFrame(frame);frame=0}
+  if(frameTimer!==undefined){clearTimeout(frameTimer);frameTimer=undefined}
+}
+function scheduleNextFrame(){
   if(fallback.value||!renderer||!scene||!camera)return
-  frame=requestAnimationFrame(loop)
-  if(previous&&t-previous<minFrameIntervalMs)return
+  if(softwareRenderer){
+    if(frameTimer===undefined&&!frame){
+      frameTimer=setTimeout(()=>{
+        frameTimer=undefined
+        if(!fallback.value&&renderer&&scene&&camera)frame=requestAnimationFrame(loop)
+      },minFrameIntervalMs)
+    }
+    return
+  }
+  if(!frame)frame=requestAnimationFrame(loop)
+}
+function lose(e:Event){e.preventDefault();fallback.value=true;stopLoop()}
+function loop(t:number){
+  frame=0
+  if(fallback.value||!renderer||!scene||!camera)return
+  if(!softwareRenderer&&previous&&t-previous<minFrameIntervalMs){scheduleNextFrame();return}
+  const frameStart=performance.now()
   const rawDt=previous?Math.max(0,(t-previous)/1000):.033
   const dt=Math.min(.06,rawDt);previous=t
   if(props.preview){
@@ -623,11 +641,11 @@ function loop(t:number){
     // Update audit only after the real WebGL draw below succeeds.
 
   }
-  const renderStart=performance.now()
-  try{renderer.render(scene,camera); renderedPreviewId.value=props.preview??''}catch{fallback.value=true;cancelAnimationFrame(frame);return}
-  minFrameIntervalMs=computeAdaptiveFrameIntervalMs(performance.now()-renderStart,softwareRenderer)
+  try{renderer.render(scene,camera); renderedPreviewId.value=props.preview??''}catch{fallback.value=true;stopLoop();return}
+  minFrameIntervalMs=computeAdaptiveFrameIntervalMs(performance.now()-frameStart,softwareRenderer,!!props.preview)
   if(!props.preview)players.value.forEach(p=>{const a=actors.get(p.id);if(a)auditActor(p,a)})
-  if(props.preview&&previewState.value==='ready'&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
+  if(props.preview&&!previewHasModel.value&&previewState.value==='ready'&&!portraitCaptured){portraitCaptured=true;try{cached.value=renderer.domElement.toDataURL('image/png');if(cached.value.startsWith('data:image/png'))rememberPortrait(props.preview,cached.value)}catch{/* emoji fallback */}}
+  scheduleNextFrame()
 }
 
 /** Snapshot the current actor on the existing renderer, before the picker unmounts it.
@@ -746,16 +764,17 @@ onMounted(()=>{
     scene=new THREE.Scene();scene.background=new THREE.Color(props.preview?0x201b3c:0x24395e)
     if(!props.preview)scene.fog=new THREE.Fog(0x24395e,29,70)
     camera=new THREE.PerspectiveCamera(props.preview?36:48,1,.1,110)
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:!!props.preview,powerPreference:'low-power'})
+    softwareRenderer=detectSoftwareRenderer()
+    renderer=new THREE.WebGLRenderer({antialias:!softwareRenderer,alpha:!!props.preview,powerPreference:'low-power'})
     let rendererName=''
     try{
       const gl=renderer.getContext()
       const dbg=gl.getExtension('WEBGL_debug_renderer_info')
       rendererName=String(gl.getParameter(dbg?dbg.UNMASKED_RENDERER_WEBGL:gl.RENDERER)??'')
     }catch{/* ignore renderer probe failure */}
-    softwareRenderer=isSoftwareRenderer(rendererName)
-    minFrameIntervalMs=computeAdaptiveFrameIntervalMs(0,softwareRenderer)
-    renderer.setPixelRatio(resolveLobbyPixelRatio(window.devicePixelRatio||1,softwareRenderer))
+    softwareRenderer=softwareRenderer||isSoftwareRenderer(rendererName)
+    minFrameIntervalMs=computeAdaptiveFrameIntervalMs(0,softwareRenderer,!!props.preview)
+    renderer.setPixelRatio(resolveLobbyPixelRatio(window.devicePixelRatio||1,softwareRenderer,!!props.preview))
     renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block'
     renderer.domElement.addEventListener('webglcontextlost',lose)
     mount.value!.appendChild(renderer.domElement)
@@ -770,7 +789,7 @@ onMounted(()=>{
 onBeforeUnmount(()=>{
   clearTimeout(highfiveCaptionTimer)
   clearTimeout(previewTimer)
-  media?.removeEventListener('change',motion);cancelAnimationFrame(frame);observer?.disconnect()
+  media?.removeEventListener('change',motion);stopLoop();observer?.disconnect()
   for(const [id,a] of actors)removeActor(id,a)
   for(const [,v] of propVisuals)dispose(v.group);propVisuals.clear()
   for(const [,v] of projVisuals){dispose(v.mesh);dispose(v.ring);dispose(v.flash)};projVisuals.clear()

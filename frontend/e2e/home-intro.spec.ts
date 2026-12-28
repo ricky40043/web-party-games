@@ -3,6 +3,10 @@ import { test, expect, devices, type Page } from '@playwright/test'
 const videoMode = process.env.VITE_HOME_STATIC_HERO !== 'true'
 
 async function assertLoops(media: ReturnType<Page['getByTestId']>) {
+  await expect.poll(() => media.evaluate(el => {
+    const player = el as HTMLMediaElement
+    return Number.isFinite(player.duration) && player.duration > 0
+  })).toBe(true)
   const duration = await media.evaluate(el => {
     const player = el as HTMLMediaElement
     return new Promise<number>(resolve => {
@@ -77,7 +81,10 @@ for (const kind of ['desktop', 'mobile'] as const) {
         expect(await video.evaluate(el => (el as HTMLMediaElement).paused)).toBe(true)
       }
       await toggle.click()
-      await expect.poll(() => audio.evaluate(el => { const a = el as HTMLAudioElement; return !a.paused && a.loop && a.currentTime > 0 })).toBe(true)
+      await expect.poll(() => audio.evaluate(el => {
+        const a = el as HTMLAudioElement
+        return !a.paused && a.loop && a.readyState >= 2 && Number.isFinite(a.duration) && a.currentTime > 0
+      })).toBe(true)
       await assertLoops(audio)
       await toggle.click()
       await expect.poll(() => audio.evaluate(el => (el as HTMLAudioElement).paused)).toBe(true)
