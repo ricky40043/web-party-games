@@ -46,7 +46,8 @@ const FAN_SERIES_OF: Record<string, string> = {
   naruto: '火影忍者', 'drive-masked': '火影忍者', 'drive-vrm-1240506149768638779': '火影忍者', 'drive-vrm-2861061835363829081': '火影忍者',
   'drive-vrm-8006885179281925448': '火影忍者', 'drive-vrm-5705387240128128727': '火影忍者', 'drive-vrm-7518183779043534036': '火影忍者',
   'drive-vrm-8940454959860112738': '火影忍者',
-  zoro: '航海王', sanji: '航海王', law: '航海王', 'drive-vrm-4748169743500498410': '航海王',
+  zoro: '航海王', sanji: '航海王', law: '航海王', 'drive-vrm-4748169743500498410': '航海王', luffy: '航海王',
+  tanjiro: '鬼滅之刃', anya: 'SPY×FAMILY', conan: '名偵探柯南', usagi: '美少女戰士', 'cc-sakura': '庫洛魔法使', rimuru: '轉生史萊姆',
   goku: '七龍珠', pikachu: '寶可夢', 'drive-vrm-179792471686646844': '寶可夢', genos: '一拳超人', 'hl-scientist': 'Half-Life',
   'drive-vrm-6932322303204853225': '死亡筆記本', 'drive-vrm-3815958207988631437': '我獨自升級',
 }
@@ -64,7 +65,7 @@ for (const c of DRIVE_VRM_CHARACTERS) {
 const FAN_ORDER = [
   '火影忍者', '航海王', '七龍珠', '我推的孩子', '鬼滅之刃', '獵人',
   '鏈鋸人', '咒術迴戰', '葬送的芙莉蓮', 'BLEACH 死神', '進擊的巨人', '電馭叛客：邊緣行者',
-  '音速小子', 'VOCALOID', '寶可夢', '一拳超人', '死亡筆記本', '我獨自升級', 'Half-Life', '原創角色',
+  '音速小子', 'VOCALOID', '寶可夢', '一拳超人', '死亡筆記本', '我獨自升級', 'SPY×FAMILY', '名偵探柯南', '美少女戰士', '庫洛魔法使', '轉生史萊姆', 'Half-Life', '原創角色',
 ]
 export const PICKER_CATEGORIES = ['女生・學院制服', '女生・百變造型', '男生角色', '街頭潮人', ...FAN_ORDER, '原創動物'] as const
 export function characterGroup(id: string): string {
@@ -80,10 +81,10 @@ export function characterGroup(id: string): string {
 export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'
 export const characterEmoji = (c: string) => CHARACTERS[c]?.emoji ?? '🙂'
 
-// Only characters with a real rigged 3D model are offered. The procedural fallback looks and the
-// single-image TripoSR meshes (owner: "flat, ugly") stay in the code so old rooms keep working,
-// but cannot be picked or randomly assigned. Remove an id from HIDDEN_CHARACTERS to bring it back.
-export const HIDDEN_CHARACTERS: ReadonlySet<string> = new Set(['luffy', 'anya', 'conan', 'usagi', 'tanjiro', 'cc-sakura', 'rimuru'])
+// Only characters with a real rigged 3D model are offered. Procedural fallback looks stay in the
+// code so old rooms keep working, but cannot be picked or randomly assigned. The 7 previously hidden
+// TripoSR characters (luffy, anya, conan, usagi, tanjiro, cc-sakura, rimuru) are now restored.
+export const HIDDEN_CHARACTERS: ReadonlySet<string> = new Set()
 export const isSelectableCharacter = (id: string) =>
   Object.prototype.hasOwnProperty.call(CHARACTERS, id) &&
   Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id) &&

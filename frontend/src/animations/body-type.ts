@@ -15,12 +15,13 @@ const FEMALE = new Set([
   'vroid-cis-yuduki', 'vroid-cis-yue', 'vroid-cis-yukako', 'vroid-cis-yukana', 'vroid-cis-yukina', 'vroid-cis-yumeka',
   'vroid-cis-meimi', 'vroid-cis-yuyu',
   'vroid-hair-female', 'vroid-sample-a', 'vroid-sample-b', 'vrm-seed-san', 'vrm-twist-sample', 'drive-hoodie',
+  'anya', 'usagi', 'cc-sakura',
 ])
 
 const MALE = new Set([
   'vroid-fumiriya', 'vroid-hair-male', 'vroid-sample-c', 'vroid-sunshine', 'vroid-savi',
   'drive-teal', 'drive-blond', 'drive-red', 'drive-masked',
-  'naruto', 'zoro', 'sanji', 'goku', 'law', 'genos', 'hl-scientist',
+  'naruto', 'zoro', 'sanji', 'goku', 'law', 'genos', 'hl-scientist', 'luffy', 'tanjiro', 'conan',
   'drive-vrm-1240506149768638779', 'drive-vrm-2145546052324132898', 'drive-vrm-2531419525577818593',
   'drive-vrm-2861061835363829081', 'drive-vrm-3815958207988631437', 'drive-vrm-381924456204499850',
   'drive-vrm-3930719021866106395', 'drive-vrm-4748169743500498410', 'drive-vrm-5011405940678667962',

@@ -109,9 +109,11 @@ function verifyMountedImages(stage: HTMLElement, gameId: string): string[] {
 }
 
 describe('角色立繪完整性與 303/308/314/315/317 零 404 驗證', () => {
-  it('全部 180 位 PLAYABLE_CHARACTER_MODELS（含 173 可選與 7 保留）皆有大頭貼與全身圖', () => {
+  it('全部 180 位可選角色（HIDDEN_CHARACTERS 已清空）皆有大頭貼與全身圖', () => {
     const allIds = Object.keys(PLAYABLE_CHARACTER_MODELS)
-    expect(allIds.length).toBeGreaterThanOrEqual(SELECTABLE_CHARACTERS.length + HIDDEN_CHARACTERS.size)
+    expect(HIDDEN_CHARACTERS.size).toBe(0)
+    expect(SELECTABLE_CHARACTERS.length).toBe(180)
+    expect(allIds.length).toBe(180)
     for (const id of allIds) {
       const headUrl = characterPortraitUrl(id, 'head')
       const fullUrl = characterPortraitUrl(id, 'full')
@@ -120,11 +122,11 @@ describe('角色立繪完整性與 303/308/314/315/317 零 404 驗證', () => {
     }
   })
 
-  it('303、308、314、315、317 掛載所有可選角色與 7 位保留角色（含柯南、安妮亞）時零缺圖', async () => {
-    const hiddenLeadIds = ['conan', 'anya', ...Array.from(HIDDEN_CHARACTERS).filter((id) => id !== 'conan' && id !== 'anya')]
+  it('303、308、314、315、317 掛載所有 180 位可選角色（含回歸 7 位柯南、安妮亞等）時零缺圖', async () => {
+    const restoredIds = ['conan', 'anya', 'luffy', 'usagi', 'tanjiro', 'cc-sakura', 'rimuru']
     const selectable = [...SELECTABLE_CHARACTERS]
     const batches: string[][] = [
-      [...hiddenLeadIds, selectable[0]].slice(0, 8),
+      [...restoredIds, selectable[0]].slice(0, 8),
     ]
     for (let i = 0; i < selectable.length; i += 8) {
       batches.push(selectable.slice(i, i + 8))

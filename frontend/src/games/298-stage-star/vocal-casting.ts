@@ -2,7 +2,7 @@ import { bodyTypeOf } from '@/animations/body-type'
 import { CATEGORY_FALLBACKS, VOCAL_TRACKS, type VocalCategory, type VocalTrack } from './vocal-catalog'
 
 /**
- * 173 個可選角色的固定歌聲類別對應（依外型、作品氣質與性別聲部整理）。
+ * 180 個可選角色的固定歌聲類別對應（依外型、作品氣質與性別聲部整理）。
  * - 每個角色永遠屬於固定主類別，換局不變。
  * - 若該類別尚未補入專屬曲目，或同場人數超過該類歌數，會依 CATEGORY_FALLBACKS 挑未重複曲目。
  */
@@ -33,7 +33,9 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-8688481635474892591': 'idol_pop', // 星野愛（Aelynn）
   'drive-vrm-7674795155506982054': 'idol_pop', // 星野露比
   'drive-vrm-5687271529366335108': 'idol_pop', // 美音（Uta）
+  usagi: 'idol_pop', // 月野兔
   'drive-vrm-5120883618463686378': 'jpop', // 初音未來
+  'cc-sakura': 'jpop', // 小櫻
   'drive-vrm-4400594943451194853': 'cute_quirky', // 竈門禰豆子
 
   // === 靈魂藍調・酷帥女聲（soul_rock）===
@@ -71,6 +73,8 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-9194654833395403063': 'tenor_pop', // 星野阿奎亞
   'drive-vrm-6656586954493392716': 'tenor_pop', // 酷拉皮卡
   'drive-vrm-3967275601872646647': 'tenor_pop', // 時透無一郎
+  conan: 'tenor_pop', // 柯南
+  rimuru: 'tenor_pop', // 利姆路
   'vroid-fumiriya': 'tenor_pop',
   'vroid-hair-male': 'tenor_pop',
   'vroid-sunshine': 'tenor_pop',
@@ -93,6 +97,8 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   naruto: 'rock',
   goku: 'rock',
   zoro: 'rock',
+  luffy: 'rock', // 魯夫
+  tanjiro: 'rock', // 炭治郎
   'drive-red': 'rock',
   'drive-vrm-4748169743500498410': 'rock', // 魯夫
   'drive-vrm-992298973531826124': 'rock', // 漩渦鳴人（仙人模式）
@@ -108,6 +114,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
 
   // === 可愛搞怪・吉祥物（cute_quirky）===
   pikachu: 'cute_quirky',
+  anya: 'cute_quirky', // 安妮亞
   'drive-vrm-179792471686646844': 'cute_quirky', // 皮卡丘（VRoid 版）
   'drive-vrm-4328776757768057579': 'cute_quirky', // 索尼克
 }
@@ -121,7 +128,7 @@ function stableHash(s: string): number {
   return h >>> 0
 }
 
-/** 固定把任何角色對應到一個歌聲類別（覆蓋全部 173 個可選角色與未來新角）。 */
+/** 固定把任何角色對應到一個歌聲類別（覆蓋全部 180 個可選角色與未來新角）。 */
 export function characterVocalCategory(characterId: string | null | undefined): VocalCategory {
   if (!characterId) return 'tenor_pop'
   const explicit = CHARACTER_VOCAL_CATEGORY[characterId]
