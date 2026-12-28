@@ -7,8 +7,8 @@
   "license": "https://vroid.pixiv.help/hc/en-us/articles/360014900233",
   "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Victoria_Rubin.vrm",
   "sourceSHA": "b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e",
-  "sha256": "0b9ec65994f9636cf5801eeb6fa5728efa41911b9fea55fae2b70b38ee18da29",
-  "bytes": 4540604,
+  "sha256": "833edfdefc22036f4d0719c7f3a470b03092f756047aaee73b5dedee1619b699",
+  "bytes": 3776368,
   "triangles": 15881,
   "clips": [
     "idle",

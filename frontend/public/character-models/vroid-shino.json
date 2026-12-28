@@ -7,8 +7,8 @@
   "license": "https://vroid.pixiv.help/hc/en-us/articles/360013482714",
   "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sendagaya_Shino.vrm",
   "sourceSHA": "1e177c1a7b14f783a9c48395831db8616260d3bddd4154cb2784b779adca49b5",
-  "sha256": "44948ee1610e1f0b94effa898d4bda3d5ff9cf5f402f3b1d62a5f22d2826f165",
-  "bytes": 4814952,
+  "sha256": "9ae9451ebf85543d2a44487e51f0fe32afcc76d4276400bcf9a1cacfd0f597ac",
+  "bytes": 4002532,
   "triangles": 17106,
   "clips": [
     "idle",

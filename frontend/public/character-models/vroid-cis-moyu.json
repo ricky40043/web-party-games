@@ -9,8 +9,8 @@
   "collection": "VRoid 原創動漫",
   "kind": "cis",
   "sourceSHA": "6e1df5ecb17c420edaefc28af06d908be0ecfc43c4d09bd0a60e6ea1942f4ff0",
-  "sha256": "d160d64da0c949390ae4ff6f71b90699c738c15c5fa7c8da393314ffb91d9190",
-  "bytes": 4565048,
+  "sha256": "00a8178db423b820a35746300efd10c625fe1373fa88072d66d6befc254b1066",
+  "bytes": 4512260,
   "triangles": 16383,
   "clips": [
     "idle",
