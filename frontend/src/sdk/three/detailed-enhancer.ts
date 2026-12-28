@@ -96,14 +96,17 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   return area >= 18 && dims[0] >= 4.5
 }
 
-/** 岩漿面：032、062、070 只認鮮豔的橘紅；272、286、291 的岩漿原本畫成粉橘色。 */
+/** 岩漿面：032、062、070 只認鮮豔的橘紅；212、272、286、291 的岩漿原本畫成粉橘色。 */
 export function isLavaSurface(gameId: string, color: THREE.Color): boolean {
   const id = gameId.slice(0, 3)
-  const pastel = id === '272' || id === '286' || id === '291'
+  const pastel = id === '212' || id === '272' || id === '286' || id === '291'
   if (!pastel && id !== '032' && id !== '062' && id !== '070') return false
   const { h, s, l } = color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace)
   return (h < 0.09 || h > 0.97) && s > (pastel ? 0.5 : 0.8) && l > 0.3 && l < 0.65
 }
+
+/** 甲板上有灰岩塊、白球、淺色尖刺或場邊界線要看清楚的遊戲，甲板壓暗。 */
+const DARK_DECK = new Set(['163', '177', '279', '288'])
 
 /**
  * 依 Mesh 原本顏色（HSL）與主題，選擇最合適的 PBR 貼圖與柔和乘色（保留原本紅藍陣營／危險區色調辨識度）。
@@ -120,6 +123,7 @@ function pickPbrForSurface(
   // 太空甲板的磁磚本來就亮，維持中灰，白色格線、白球和名牌才看得見
   const deck = theme.id === 'space' && hsl.l < 0.42
   const tint = color.clone().lerp(new THREE.Color(0xffffff), deck ? 0.16 : 0.45)
+  if (theme.id === 'space' && DARK_DECK.has(gameId.slice(0, 3))) tint.multiplyScalar(0.42)
 
   // 綠色系 → 真實草地
   if (hsl.s > 0.18 && hsl.h >= 0.2 && hsl.h <= 0.46) {

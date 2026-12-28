@@ -6,6 +6,7 @@ import {Logic} from './logic'
 class Game extends BatchStage<Logic>{
 protected logic!:Logic
 constructor(ctx:GameContext){super(ctx,"雙隊冰槽雪橇競速","前三秒連按推車。")}
+protected keepsFraming=true
 private rigs:{track:THREE.Mesh[];sled:THREE.Group;boosts:THREE.Mesh[];walls:THREE.Mesh[]}[]=[]
 protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,this.ctx.options?.finishDistance);for(let s=0;s<2;s++){const root=new THREE.Group();root.position.x=s===0?-4.8:4.8;this.field.add(root);box(root,8.7,.28,13,0xc2dce3,0,-.2,0);const track:THREE.Mesh[]=[],walls:THREE.Mesh[]=[],boosts:THREE.Mesh[]=[];for(let j=0;j<28;j++){track.push(box(root,3.65,.16,.51,0xa8cddc));for(const x of [-1.9,1.9])walls.push(box(root,.11,.25,.5,0xe4eef0,x,.1,0))}for(let i=0;i<3;i++)boosts.push(box(root,1.55,.055,.55,0xf1c866));const sled=new THREE.Group();root.add(sled);const hull=ball(sled,.8,s===0?0xe28c7c:0x82b9dd,0,.33,0);hull.scale.set(.68,.44,1.45);for(const x of [-.4,.4])box(sled,.09,.11,1.8,0x62778d,x,.09,0);for(const [i,id] of this.logic.members[s].entries()){const c=this.character(id,sled,(i%2-.5)*.42,.45,(Math.floor(i/2)-.5)*.7);c.root.scale.setScalar(.52);c.setFacing(Math.PI)};this.rigs.push({track,sled,boosts,walls})}this.camPos.set(0,19,24);this.camLook.set(0,.5,0)}
 private snowAt=[-Infinity,-Infinity]
