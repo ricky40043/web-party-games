@@ -1,3 +1,16 @@
+# 自動 CI 僅執行 expansion.scenery.ts（113–295 共 183 款，拆 4 段並行）。
+# 以下 5 支拍圖／雙版本驗收腳本不再自動執行，於 frontend/ 下手動執行：
+# - 000-dragon-art.scenery.ts：
+#     SCENERY_TEST_MATCH='000-dragon-art.scenery.ts' npx playwright test -c playwright.scenery.config.ts
+# - 001-dual-art-phase1.scenery.ts（單一 240s 測試連跑 12 輪 1920x1080 渲染，Linux SwiftShader 會於 4.0m 逾時，請分單款跑）：
+#     SCENERY_TEST_MATCH='001-dual-art-phase1.scenery.ts' ONLY_GAME=101-dragon-raid npx playwright test -c playwright.scenery.config.ts
+#     （或以 SAMPLE_GAMES=... 指定樣本遊戲）
+# - 102-queen.scenery.ts：
+#     SCENERY_TEST_MATCH='102-queen.scenery.ts' npx playwright test -c playwright.scenery.config.ts
+# - boss-art.scenery.ts：
+#     SCENERY_TEST_MATCH='boss-art.scenery.ts' npx playwright test -c playwright.scenery.config.ts
+# - capture-all-295.scenery.ts（macOS GPU 批次錄圖腳本）：
+#     SCENERY_TEST_MATCH='capture-all-295.scenery.ts' npx playwright test -c playwright.scenery.config.ts
 name: Expansion scenery framebuffer validation
 on:
   pull_request:
