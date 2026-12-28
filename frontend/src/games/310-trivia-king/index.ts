@@ -152,9 +152,13 @@ const TRIVIA_KING_CSS = `
 .tk-player-name {
   font-weight: 900;
   font-size: 13px;
-  white-space: nowrap;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 .tk-player-status {
   font-size: 11px;
@@ -475,6 +479,7 @@ function create(ctx: GameContext): MiniGame {
     engine.finish()
     syncPlayers()
     render()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -523,6 +528,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(128, { mood: 'party', volume: 0.44 })
       lastBroadcastSec = Math.ceil(engine.remainingSec)
       ctx.audio.go()
       syncPlayers()
@@ -579,8 +585,8 @@ function create(ctx: GameContext): MiniGame {
         }
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       const wasAnswering = engine.phase === 'answering'
       engine.setOnline(playerId, false)
@@ -602,6 +608,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       root?.remove()
       root = null
       styleEl?.remove()

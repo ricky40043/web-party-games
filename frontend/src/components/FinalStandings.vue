@@ -37,26 +37,25 @@ const pedestalGradient = (rank: number) => {
 }
 
 let audio: SynthAudio | null = null
-let fanfareTimer: ReturnType<typeof setTimeout> | undefined
+const fanfareTimers: ReturnType<typeof setTimeout>[] = []
 
 onMounted(() => {
   if (!props.host) return
   try {
     audio = new SynthAudio()
     audio.victory()
-    fanfareTimer = setTimeout(() => {
-      audio?.beep(523.25, 0.16, 'triangle', 0.25)
-      setTimeout(() => audio?.beep(659.25, 0.16, 'triangle', 0.25), 110)
-      setTimeout(() => audio?.beep(783.99, 0.2, 'triangle', 0.28), 220)
-      setTimeout(() => audio?.beep(1046.5, 0.45, 'triangle', 0.34), 340)
-    }, 650)
+    // 等 victory() 結尾旋律結束後再補一記柔和收尾和弦，避免重疊炸耳
+    fanfareTimers.push(setTimeout(() => audio?.beep(523.25, 0.42, 'triangle', 0.12), 950))
+    fanfareTimers.push(setTimeout(() => audio?.beep(659.25, 0.42, 'triangle', 0.12), 950))
+    fanfareTimers.push(setTimeout(() => audio?.beep(783.99, 0.46, 'triangle', 0.13), 950))
+    fanfareTimers.push(setTimeout(() => audio?.beep(1046.5, 0.56, 'sine', 0.14), 1030))
   } catch {
     // 無音效環境安全略過
   }
 })
 
 onBeforeUnmount(() => {
-  clearTimeout(fanfareTimer)
+  while (fanfareTimers.length) clearTimeout(fanfareTimers.pop()!)
   audio?.close()
   audio = null
 })

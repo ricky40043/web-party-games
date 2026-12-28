@@ -258,7 +258,7 @@ function ensureStyles() {
       border: 1.5px solid rgba(255,255,255,0.14);
       background: rgba(15,23,42,0.58);
       min-width: 0;
-      max-width: 152px;
+      max-width: 224px;
     }
     .uc-roster-card.uc-is-turn {
       border-color: #fb923c;
@@ -281,11 +281,15 @@ function ensureStyles() {
     .uc-roster-name {
       font-size: 12px;
       font-weight: 900;
+      line-height: 1.18;
       color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 82px;
+      white-space: normal;
+      word-break: break-word;
+      max-width: 148px;
     }
     .uc-roster-score {
       font-family: ui-monospace, SFMono-Regular, monospace;
@@ -380,10 +384,10 @@ function create(ctx: GameContext): MiniGame {
 
   function playBoomSound() {
     ctx.audio.fail()
-    ctx.audio.beep(108, 0.42, 'sawtooth', 0.18)
-    ctx.audio.beep(64, 0.58, 'square', 0.13)
+    ctx.audio.beep(108, 0.4, 'triangle', 0.16)
+    ctx.audio.beep(64, 0.52, 'sine', 0.16)
     ctx.after(0.08, () => {
-      ctx.audio.beep(220, 0.24, 'triangle', 0.14)
+      ctx.audio.beep(220, 0.24, 'triangle', 0.13)
     })
   }
 
@@ -647,6 +651,7 @@ function create(ctx: GameContext): MiniGame {
     syncPlayers()
     render()
     ctx.audio.victory()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -682,6 +687,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(112, { mood: 'chill', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render()
@@ -750,8 +756,8 @@ function create(ctx: GameContext): MiniGame {
         render()
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       engine.setOnline(playerId, false)
       syncPlayers()
@@ -767,6 +773,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       backdrop?.destroy()
       backdrop = null
       flashLayer?.remove()

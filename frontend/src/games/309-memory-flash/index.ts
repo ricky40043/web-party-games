@@ -193,9 +193,13 @@ const MEMORY_FLASH_CSS = `
 .mf-player-name {
   font-size: 13px;
   font-weight: 900;
-  white-space: nowrap;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 .mf-player-status {
   font-size: 11px;
@@ -326,6 +330,7 @@ function create(ctx: GameContext): MiniGame {
     engine.finishNow()
     syncPlayers()
     render()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -643,6 +648,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(112, { mood: 'chill', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render()
@@ -690,8 +696,8 @@ function create(ctx: GameContext): MiniGame {
         render()
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       const revealed = engine.setOnline(playerId, false)
       if (revealed) ctx.audio.score()
@@ -708,6 +714,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       root?.remove()
       root = null
       styleEl?.remove()

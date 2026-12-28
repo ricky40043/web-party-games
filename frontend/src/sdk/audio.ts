@@ -1,6 +1,6 @@
 import type { GameAudio } from './types'
 import type { RhythmTone } from './rhythm-clock'
-import { bgmLoop, pickBgmTrack, type BgmTrack } from './bgm-tracks'
+import { bgmLoop, pickBgmTrack, type BgmMood, type BgmTrack } from './bgm-tracks'
 
 const STORAGE_VOL = 'wpg_volume'
 const STORAGE_MUTE = 'wpg_muted'
@@ -74,19 +74,37 @@ class AudioSettings {
 
 export const audioSettings = new AudioSettings()
 
-/** 原創輕快派對運動會旋律（C 大調 16 步循環，100% Web Audio 程式合成） */
+/** 原創輕快派對運動會旋律（C 大調 64 步 4 小節 A/B 樂句，離線備援用 100% Web Audio 程式合成） */
 const BGM_MELODY = [
   523.25, 0, 659.25, 783.99, 880.0, 0, 783.99, 659.25,
   587.33, 659.25, 783.99, 0, 659.25, 587.33, 523.25, 0,
   523.25, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99, 659.25,
   698.46, 0, 659.25, 587.33, 523.25, 0, 392.0, 0,
+  440.0, 0, 523.25, 659.25, 783.99, 0, 659.25, 523.25,
+  587.33, 0, 698.46, 880.0, 783.99, 659.25, 587.33, 0,
+  659.25, 783.99, 880.0, 0, 987.77, 880.0, 783.99, 659.25,
+  523.25, 0, 587.33, 659.25, 523.25, 0, 0, 0,
 ]
 const BGM_BASS = [
   130.81, 0, 196.0, 0, 174.61, 0, 196.0, 0,
   146.83, 0, 196.0, 0, 130.81, 0, 196.0, 0,
   130.81, 0, 196.0, 0, 164.81, 0, 196.0, 0,
   174.61, 0, 196.0, 0, 130.81, 146.83, 196.0, 0,
+  110.0, 0, 164.81, 0, 174.61, 0, 164.81, 0,
+  146.83, 0, 174.61, 0, 196.0, 0, 146.83, 0,
+  164.81, 0, 196.0, 0, 174.61, 0, 196.0, 0,
+  130.81, 0, 196.0, 0, 130.81, 0, 0, 0,
 ]
+
+/** 跨局 BGM 防連播重複紀錄（保留最近 6 首） */
+const RECENT_BGM_LIMIT = 6
+const recentBgmIds: string[] = []
+function rememberBgm(id: string) {
+  const idx = recentBgmIds.indexOf(id)
+  if (idx >= 0) recentBgmIds.splice(idx, 1)
+  recentBgmIds.push(id)
+  while (recentBgmIds.length > RECENT_BGM_LIMIT) recentBgmIds.shift()
+}
 
 /** 背景音樂檔案位元組（全站共用快取；每個 AudioContext 各自解碼） */
 const bgmBytes = new Map<string, Promise<ArrayBuffer>>()
@@ -105,7 +123,9 @@ function fetchBgm(file: string): Promise<ArrayBuffer> {
 }
 /** 歌曲沒在這段時間內載好就改放合成曲，避免開場一片安靜 */
 const BGM_WAIT_MS = 2500
-const BGM_VOLUME = 0.42
+const BGM_VOLUME = 0.38
+const MAX_ACTIVE_VOICES = 24
+const SINGLE_TONE_VOL_CAP = 0.22
 
 /** Web Audio 合成音效；背景音樂用站上的真實歌曲（載不到時用原創合成曲）。close() 徹底釋放 AudioContext 與排程 */
 export class SynthAudio implements GameAudio {
@@ -116,12 +136,15 @@ export class SynthAudio implements GameAudio {
   private bgmBpm = 148
   private bgmRunning = false
   private bgmPaused = false
+  private bgmDuck = 1
   private unsub: () => void
   /** 這一局的背景歌曲與播放狀態 */
   private song: BgmTrack | null = null
   private songBuffer: AudioBuffer | null = null
   private songSource: AudioBufferSourceNode | null = null
   private songGain: GainNode | null = null
+  private songFilter: BiquadFilterNode | null = null
+  private songVolumeScale = 1
   /** 播放起點：AudioContext 時間與當時的歌曲秒數 */
   private songT0 = 0
   private songPos0 = 0
@@ -132,6 +155,8 @@ export class SynthAudio implements GameAudio {
   private rhythmTones: RhythmTone[] = []
   private rhythmIndex = 0
   private rhythmSources = new Set<OscillatorNode>()
+  private activeVoices = 0
+  private recentTones = new Map<number, number>()
 
   constructor(private readonly timeScale = 1) {
     this.unsub = audioSettings.subscribe(() => this.syncGain())
@@ -145,7 +170,18 @@ export class SynthAudio implements GameAudio {
       this.ac = new Ctor()
       this.master = this.ac!.createGain()
       this.master.gain.value = audioSettings.effectiveVolume
-      this.master.connect(this.ac!.destination)
+      if (typeof this.ac!.createDynamicsCompressor === 'function') {
+        const comp = this.ac!.createDynamicsCompressor()
+        // 透明保護型限幅：正常音量下讓 298 真人歌聲原音透亮通過，僅在多人同時併發逼近 0 dBFS 時平滑限幅防削波
+        comp.threshold.value = -6
+        comp.knee.value = 10
+        comp.ratio.value = 4
+        comp.attack.value = 0.004
+        comp.release.value = 0.12
+        this.master.connect(comp).connect(this.ac!.destination)
+      } else {
+        this.master.connect(this.ac!.destination)
+      }
     } catch {
       return null
     }
@@ -166,7 +202,7 @@ export class SynthAudio implements GameAudio {
     this.timers.add(id)
   }
 
-  beep(freq: number, duration = 0.12, type: OscillatorType = 'square', volume = 0.08) {
+  beep(freq: number, duration = 0.12, type: OscillatorType = 'triangle', volume = 0.08) {
     const pair = this.ctx()
     if (!pair) return
     const { ac, master } = pair
@@ -175,21 +211,98 @@ export class SynthAudio implements GameAudio {
   }
 
   private tone(ac: AudioContext, master: GainNode, at: number, freq: number, duration: number, type: OscillatorType, volume: number) {
+    if (this.activeVoices >= MAX_ACTIVE_VOICES) return null
+    const safeFreq = Math.max(40, Math.min(8000, freq))
+    const safeDur = Math.max(0.01, duration)
+    let effVol = Math.min(Math.max(0.0001, volume), SINGLE_TONE_VOL_CAP)
+    if (type === 'square') effVol *= 0.58
+    else if (type === 'sawtooth') effVol *= 0.62
+    if (safeFreq >= 900) effVol *= 0.85
+
+    // 8 人併發同頻段節流衰減：保留短促回饋感但避免多人同時觸發炸耳
+    const bucket = Math.round(safeFreq / 100)
+    const nowMs = at * 1000
+    const prevMs = this.recentTones.get(bucket)
+    if (prevMs !== undefined && Math.abs(nowMs - prevMs) < 28) effVol *= 0.55
+    this.recentTones.set(bucket, nowMs)
+    if (this.recentTones.size > 32) {
+      for (const [k, t] of this.recentTones) {
+        if (Math.abs(nowMs - t) > 200) this.recentTones.delete(k)
+      }
+    }
+
     const osc = ac.createOscillator()
     const gain = ac.createGain()
+    let filter: BiquadFilterNode | null = null
     osc.type = type
-    osc.frequency.value = freq
-    gain.gain.setValueAtTime(volume, at)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
-    osc.connect(gain).connect(master)
+    osc.frequency.value = safeFreq
+    if (safeDur >= 0.015) {
+      gain.gain.setValueAtTime(0.0001, at)
+      gain.gain.linearRampToValueAtTime(effVol, at + 0.004)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + safeDur)
+    } else {
+      gain.gain.setValueAtTime(effVol, at)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + safeDur)
+    }
+    if ((type === 'square' || type === 'sawtooth') && typeof ac.createBiquadFilter === 'function') {
+      filter = ac.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = Math.min(2200, Math.max(700, safeFreq * 2.8))
+      filter.Q.value = 0.7
+      osc.connect(filter).connect(gain).connect(master)
+    } else {
+      osc.connect(gain).connect(master)
+    }
+    this.activeVoices++
     osc.start(at)
-    osc.stop(at + duration + 0.02)
+    osc.stop(at + safeDur + 0.02)
     osc.onended = () => {
+      this.activeVoices = Math.max(0, this.activeVoices - 1)
       this.rhythmSources.delete(osc)
       osc.disconnect()
+      filter?.disconnect()
       gain.disconnect()
     }
     return osc
+  }
+
+  private sweptTone(fromFreq: number, toFreq: number, duration: number, type: OscillatorType, volume: number, cutoff?: number) {
+    const pair = this.ctx()
+    if (!pair || this.activeVoices >= MAX_ACTIVE_VOICES) return
+    const { ac, master } = pair
+    if (ac.state === 'suspended') void ac.resume().catch(() => {})
+    const at = ac.currentTime
+    const safeDur = Math.max(0.02, duration)
+    let effVol = Math.min(Math.max(0.0001, volume), SINGLE_TONE_VOL_CAP)
+    if (type === 'square') effVol *= 0.58
+    else if (type === 'sawtooth') effVol *= 0.62
+    const osc = ac.createOscillator()
+    const gain = ac.createGain()
+    let filter: BiquadFilterNode | null = null
+    osc.type = type
+    osc.frequency.setValueAtTime(Math.max(40, fromFreq), at)
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, toFreq), at + safeDur)
+    gain.gain.setValueAtTime(0.0001, at)
+    gain.gain.linearRampToValueAtTime(effVol, at + 0.004)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + safeDur)
+    if (cutoff && typeof ac.createBiquadFilter === 'function') {
+      filter = ac.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = cutoff
+      filter.Q.value = 0.7
+      osc.connect(filter).connect(gain).connect(master)
+    } else {
+      osc.connect(gain).connect(master)
+    }
+    this.activeVoices++
+    osc.start(at)
+    osc.stop(at + safeDur + 0.02)
+    osc.onended = () => {
+      this.activeVoices = Math.max(0, this.activeVoices - 1)
+      osc.disconnect()
+      filter?.disconnect()
+      gain.disconnect()
+    }
   }
 
   setRhythmTrack(tones: readonly RhythmTone[]) {
@@ -216,7 +329,7 @@ export class SynthAudio implements GameAudio {
       // A stalled tab should never replay a burst of notes that already passed.
       if (delta < -0.065) continue
       const source = this.tone(ac, master, anchor + Math.max(0, delta), cue.freq, cue.dur, cue.type, cue.vol)
-      this.rhythmSources.add(source)
+      if (source) this.rhythmSources.add(source)
     }
   }
 
@@ -283,87 +396,119 @@ export class SynthAudio implements GameAudio {
     voice.onended = () => nodes.forEach((n) => n.disconnect())
   }
 
-  private noiseBurst(duration: number, volume: number, highpass = 800) {
+  private noiseBurst(duration: number, volume: number, highpass = 800, sweepTo?: number) {
     const pair = this.ctx()
     if (!pair) return
     const { ac, master } = pair
     if (ac.state === 'suspended') void ac.resume().catch(() => {})
+    const at = ac.currentTime
     const len = Math.max(1, Math.floor(ac.sampleRate * duration))
     const buf = ac.createBuffer(1, len, ac.sampleRate)
     const data = buf.getChannelData(0)
     for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len)
     const src = ac.createBufferSource()
     src.buffer = buf
-    const filter = ac.createBiquadFilter()
-    filter.type = 'highpass'
-    filter.frequency.value = highpass
     const gain = ac.createGain()
-    gain.gain.setValueAtTime(volume, ac.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + duration)
-    src.connect(filter).connect(gain).connect(master)
-    src.start()
+    const effVol = Math.min(volume, SINGLE_TONE_VOL_CAP)
+    gain.gain.setValueAtTime(0.0001, at)
+    gain.gain.linearRampToValueAtTime(effVol, at + 0.004)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
+    let filter: BiquadFilterNode | null = null
+    if (typeof ac.createBiquadFilter === 'function') {
+      filter = ac.createBiquadFilter()
+      if (sweepTo) {
+        filter.type = 'bandpass'
+        filter.Q.value = 1.6
+        filter.frequency.setValueAtTime(highpass, at)
+        filter.frequency.exponentialRampToValueAtTime(sweepTo, at + duration)
+      } else {
+        filter.type = 'highpass'
+        filter.frequency.value = highpass
+      }
+      src.connect(filter).connect(gain).connect(master)
+    } else {
+      src.connect(gain).connect(master)
+    }
+    src.onended = () => {
+      src.disconnect()
+      filter?.disconnect()
+      gain.disconnect()
+    }
+    src.start(at)
   }
 
   hit() {
-    this.beep(180, 0.08, 'square', 0.1)
+    this.sweptTone(230, 95, 0.085, 'triangle', 0.14)
+    this.noiseBurst(0.035, 0.055, 1100)
   }
   success() {
-    this.beep(660, 0.1, 'triangle', 0.1)
-    this.later(() => this.beep(990, 0.16, 'triangle', 0.1), 90)
+    this.beep(587.33, 0.09, 'triangle', 0.11)
+    this.beep(587.33 * 2, 0.07, 'sine', 0.035)
+    this.later(() => {
+      this.beep(880, 0.16, 'triangle', 0.115)
+      this.beep(880 * 1.5, 0.12, 'sine', 0.035)
+    }, 85)
   }
   fail() {
-    this.beep(200, 0.25, 'sawtooth', 0.07)
+    this.sweptTone(280, 175, 0.18, 'sawtooth', 0.075, 920)
+    this.later(() => this.sweptTone(175, 130, 0.2, 'triangle', 0.065), 75)
   }
   tick() {
-    this.beep(880, 0.05, 'sine', 0.06)
+    this.beep(920, 0.04, 'sine', 0.055)
   }
   whoosh() {
-    this.beep(420, 0.12, 'triangle', 0.05)
+    this.noiseBurst(0.14, 0.085, 350, 1500)
   }
 
   countdown(step = 1) {
     const freq = step <= 1 ? 587.33 : 440
-    this.beep(freq, 0.18, 'triangle', 0.16)
-    this.beep(freq * 0.5, 0.16, 'sine', 0.08)
+    this.beep(freq, 0.18, 'triangle', 0.14)
+    this.beep(freq * 0.5, 0.16, 'sine', 0.07)
   }
 
   go() {
-    this.noiseBurst(0.14, 0.22, 600)
-    this.beep(523.25, 0.24, 'triangle', 0.16)
-    this.beep(783.99, 0.24, 'triangle', 0.14)
-    this.beep(1046.5, 0.34, 'triangle', 0.16)
+    this.noiseBurst(0.12, 0.14, 650, 1800)
+    this.beep(523.25, 0.24, 'triangle', 0.14)
+    this.beep(783.99, 0.24, 'triangle', 0.12)
+    this.beep(1046.5, 0.32, 'triangle', 0.13)
   }
 
   score() {
-    this.beep(783.99, 0.08, 'triangle', 0.12)
-    this.later(() => this.beep(1046.5, 0.14, 'triangle', 0.12), 70)
+    this.beep(783.99, 0.07, 'triangle', 0.11)
+    this.later(() => this.beep(1174.66, 0.12, 'triangle', 0.11), 65)
   }
 
   finish() {
-    this.beep(1174.66, 0.14, 'sine', 0.14)
-    this.later(() => this.beep(1174.66, 0.14, 'sine', 0.14), 160)
-    this.later(() => this.beep(1567.98, 0.36, 'sine', 0.16), 320)
+    this.beep(1174.66, 0.14, 'sine', 0.12)
+    this.later(() => this.beep(1174.66, 0.14, 'sine', 0.12), 160)
+    this.later(() => this.beep(1567.98, 0.34, 'sine', 0.14), 320)
   }
 
   victory() {
     const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]
     const delays = [0, 110, 220, 340, 500, 620]
-    const durs = [0.11, 0.11, 0.11, 0.16, 0.11, 0.48]
+    const durs = [0.11, 0.11, 0.11, 0.16, 0.11, 0.44]
     notes.forEach((n, i) => {
       this.later(() => {
-        this.beep(n, durs[i], 'triangle', 0.16)
-        this.beep(n * 0.5, durs[i], 'sine', 0.08)
+        this.beep(n, durs[i], 'triangle', 0.14)
+        this.beep(n * 0.5, durs[i], 'sine', 0.07)
       }, delays[i])
     })
   }
 
-  startBgm(bpm = 148, opts: { needKey?: boolean } = {}) {
+  startBgm(bpm = 148, opts: { needKey?: boolean; mood?: BgmMood; volume?: number } = {}) {
     this.bgmBpm = bpm
+    this.songVolumeScale = Math.max(0.1, Math.min(1.2, opts.volume ?? 1))
     this.bgmRunning = true
     this.bgmPaused = false
     if (this.bgmTimer !== null || this.songSource || this.songWaitTimer !== null) return
     this.synthFallback = false
-    this.song = pickBgmTrack(Math.random, opts.needKey)
+    this.song = pickBgmTrack(Math.random, Boolean(opts.needKey), {
+      bpm,
+      mood: opts.mood,
+      recentIds: recentBgmIds,
+    })
+    rememberBgm(this.song.id)
     const song = this.song
     const pair = this.ctx()
     if (!pair || typeof fetch !== 'function') {
@@ -412,14 +557,30 @@ export class SynthAudio implements GameAudio {
     src.loopEnd = Math.min(loop.end, this.songBuffer.duration)
     src.playbackRate.value = 1 / this.timeScale
     const gain = ac.createGain()
+    const targetGain = this.targetSongGain()
     gain.gain.setValueAtTime(0.0001, ac.currentTime)
-    gain.gain.exponentialRampToValueAtTime(BGM_VOLUME, ac.currentTime + 0.25)
-    src.connect(gain).connect(master)
+    gain.gain.exponentialRampToValueAtTime(targetGain, ac.currentTime + 0.25)
+    let filter: BiquadFilterNode | null = null
+    if (typeof ac.createBiquadFilter === 'function') {
+      filter = ac.createBiquadFilter()
+      filter.type = 'highshelf'
+      filter.frequency.value = 5500
+      filter.gain.value = this.song.bright ? -3.0 : -1.5
+      src.connect(filter).connect(gain).connect(master)
+    } else {
+      src.connect(gain).connect(master)
+    }
     src.start(ac.currentTime, pos)
     this.songSource = src
     this.songGain = gain
+    this.songFilter = filter
     this.songT0 = ac.currentTime
     this.songPos0 = pos
+  }
+
+  private targetSongGain() {
+    if (!this.song) return Math.max(0.0001, BGM_VOLUME * this.bgmDuck)
+    return Math.max(0.0001, Math.min(0.6, BGM_VOLUME * this.song.gain * this.songVolumeScale) * this.bgmDuck)
   }
 
   /** 歌曲目前播到的秒數（已換算循環） */
@@ -441,11 +602,29 @@ export class SynthAudio implements GameAudio {
     return null
   }
 
+  setBgmDuck(factor: number, rampSec = 0.15) {
+    const clamped = Math.min(1, Math.max(0, Number.isFinite(factor) ? factor : 1))
+    this.bgmDuck = clamped
+    if (!this.songGain || !this.ac) return
+    const at = this.ac.currentTime
+    const target = this.targetSongGain()
+    this.songGain.gain.cancelScheduledValues(at)
+    this.songGain.gain.setTargetAtTime(target, at, Math.max(0.015, rampSec / 3))
+  }
+
+  getOutputNode(): { ac: AudioContext; destination: GainNode } | null {
+    const pair = this.ctx()
+    if (!pair) return null
+    return { ac: pair.ac, destination: pair.master }
+  }
+
   private stopSong() {
     const src = this.songSource
     const gain = this.songGain
+    const filter = this.songFilter
     this.songSource = null
     this.songGain = null
+    this.songFilter = null
     if (!src || !gain || !this.ac) return
     const at = this.ac.currentTime
     gain.gain.cancelScheduledValues(at)
@@ -458,6 +637,7 @@ export class SynthAudio implements GameAudio {
     }
     src.onended = () => {
       src.disconnect()
+      filter?.disconnect()
       gain.disconnect()
     }
   }
@@ -472,10 +652,13 @@ export class SynthAudio implements GameAudio {
       const idx = this.bgmStep % BGM_MELODY.length
       const mel = BGM_MELODY[idx]
       const bass = BGM_BASS[idx]
-      if (mel > 0) this.beep(mel, 0.11, 'triangle', 0.045)
-      if (bass > 0) this.beep(bass, 0.14, 'sine', 0.055)
-      if (idx % 4 === 0) this.beep(95, 0.05, 'sine', 0.06)
-      else if (idx % 4 === 2) this.noiseBurst(0.035, 0.035, 2200)
+      const scale = this.songVolumeScale * this.bgmDuck
+      if (scale > 0.01) {
+        if (mel > 0) this.beep(mel, 0.11, 'triangle', 0.045 * scale)
+        if (bass > 0) this.beep(bass, 0.14, 'sine', 0.055 * scale)
+        if (idx % 4 === 0) this.beep(95, 0.05, 'sine', 0.06 * scale)
+        else if (idx % 4 === 2) this.noiseBurst(0.035, 0.032 * scale, 2400)
+      }
       this.bgmStep++
     }
     playStep()
@@ -502,6 +685,7 @@ export class SynthAudio implements GameAudio {
   stopBgm() {
     this.bgmRunning = false
     this.bgmPaused = false
+    this.bgmDuck = 1
     this.songPausedAt = null
     this.stopSong()
     if (this.songWaitTimer !== null) {

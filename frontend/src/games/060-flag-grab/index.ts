@@ -214,8 +214,8 @@ class FlagGrab implements MiniGame {
 
     if (ev.feverStarted) {
       this.feverBannerUntil = now + 3.4
-      this.ctx.audio.beep(660, 0.12, 'sawtooth', 0.18)
-      this.ctx.after(0.14, () => this.ctx.audio.beep(880, 0.18, 'sawtooth', 0.2))
+      this.ctx.audio.beep(660, 0.12, 'triangle', 0.14)
+      this.ctx.after(0.14, () => this.ctx.audio.beep(880, 0.18, 'triangle', 0.14))
       this.ctx.sendToPlayers({ prompt: this.prompt() })
     }
 

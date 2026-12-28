@@ -1,6 +1,33 @@
 import * as THREE from 'three'
 import { three, type GameContext } from '@/sdk'
 import { CX, CY, ITEM_LIFE, ITEM_R, PLAYER_R, SPOT_R, STAGE_SCALE, type ItemKind, type StageStarLogic, type StarPlayer } from './logic'
+import type { SingingVisual } from './index'
+
+interface MouthTarget {
+  influences: number[]
+  index: number
+}
+
+const MOUTH_KEYS = ['fcl_mth_a', 'mouthopen', 'mouth_open', 'jawopen', 'aa', 'a', 'oh', 'vrc.v_aa']
+
+function collectMouthTargets(root: THREE.Object3D): MouthTarget[] {
+  const out: MouthTarget[] = []
+  root.traverse((o) => {
+    const m = o as THREE.Mesh & { morphTargetDictionary?: Record<string, number>; morphTargetInfluences?: number[] }
+    if (!m.morphTargetDictionary || !m.morphTargetInfluences) return
+    const entries = Object.entries(m.morphTargetDictionary)
+    for (const key of MOUTH_KEYS) {
+      const hit = entries.find(([name]) => name.toLowerCase() === key)
+      if (hit) {
+        out.push({ influences: m.morphTargetInfluences, index: hit[1] })
+        return
+      }
+    }
+    const partial = entries.find(([name]) => /mth_a|mouth.*open|jaw.*open|v_aa/i.test(name))
+    if (partial) out.push({ influences: m.morphTargetInfluences, index: partial[1] })
+  })
+  return out
+}
 
 /** 1920×1080 邏輯座標 → 世界座標（1 px = 0.02 m） */
 export const S = 0.02
@@ -36,6 +63,8 @@ interface PlayerView {
   aura: THREE.Mesh
   /** 頭上的定時炸彈 */
   bomb: THREE.Object3D | null
+  /** 嘴型 blendshape（模型載入完成後只掃描一次） */
+  mouths: MouthTarget[] | null
   scale: number
   fall: FallAnim | null
   wasOnStage: boolean
@@ -143,6 +172,8 @@ export class StageStarScene {
   private spotConeMat: THREE.MeshBasicMaterial
   private spotDisc: THREE.Mesh
   private spotDiscMat: THREE.MeshBasicMaterial
+  private spotColorCur = new THREE.Color(0xfff1c8)
+  private spotColorTarget = new THREE.Color(0xfff1c8)
   private freeRing: THREE.Mesh
   private footlights: THREE.MeshStandardMaterial[] = []
   private spotPos = new THREE.Vector3()
@@ -275,16 +306,16 @@ export class StageStarScene {
     pelmet.position.set(0, PIT_Y + 12.6, -R - 3.3)
     scene.add(pelmet)
 
-    // 聚光燈：上方打下來的光束＋地面光圈
-    this.spot = new THREE.SpotLight(0xfff3d6, 260, 40, 0.2, 0.45, 1.4)
+    // 聚光燈：上方打下來的光束＋地面光圈（柔化亮度避免亮色角色與白衣過曝死白）
+    this.spot = new THREE.SpotLight(0xfff1cc, 90, 40, 0.21, 0.58, 1.4)
     this.spot.position.set(0, 16, 4)
     this.spot.castShadow = true
     scene.add(this.spot)
     scene.add(this.spot.target)
     this.spotConeMat = new THREE.MeshBasicMaterial({
-      color: 0xfff1c8,
+      color: 0xffe9b5,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.08,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
@@ -296,7 +327,7 @@ export class StageStarScene {
     this.spotCone = new THREE.Mesh(cone, this.spotConeMat)
     scene.add(this.spotCone)
     this.spotDiscMat = new THREE.MeshBasicMaterial({
-      map: radialTexture('rgba(255,247,214,0.95)', 'rgba(255,214,120,0)'),
+      map: radialTexture('rgba(255,240,196,0.56)', 'rgba(255,204,108,0)'),
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -342,6 +373,7 @@ export class StageStarScene {
         ringMat,
         aura,
         bomb: null,
+        mouths: null,
         scale: 1,
         fall: null,
         wasOnStage: true,
@@ -469,9 +501,13 @@ export class StageStarScene {
     this.particles.spawnDust(v.fall.x, 0, v.fall.z, 6)
   }
 
-  update(dt: number, now: number, logic: StageStarLogic, live: boolean) {
+  update(dt: number, now: number, logic: StageStarLogic, live: boolean, singing: SingingVisual | null = null) {
     const targets: three.CameraTarget[] = [{ id: 'stage', x: 0, y: 0.5, z: 0, radius: this.stageR * 0.78 }]
     const holder = logic.holder ? logic.getPlayer(logic.holder) : undefined
+    const activeSing = singing && holder?.onStage ? singing : null
+    if (activeSing) this.spotColorTarget.set(activeSing.spotColor)
+    else this.spotColorTarget.setHex(0xfff1c8)
+    this.spotColorCur.lerp(this.spotColorTarget, Math.min(1, Math.max(dt, 0.016) * 5))
 
     for (const p of logic.players) {
       const v = this.views.get(p.id)
@@ -483,6 +519,7 @@ export class StageStarScene {
           v.fall = null
           this.particles.spawnSparks(wx(p.body.x), 0.6, wz(p.body.y), new THREE.Color(this.ctx.player(p.id)?.hex ?? '#ffffff').getHex(), 14)
         }
+        v.ch.setLabelVisible(true)
         // 被大聲公震到：先劇烈抖動，再打轉飛出去
         const quake = p.quakeLeft > 0
         const x = wx(p.body.x) + (quake ? Math.sin(now * 95 + p.index) * 0.22 : 0)
@@ -491,16 +528,30 @@ export class StageStarScene {
         const f = flying ? now * 16 : Math.atan2(Math.cos(p.facing), Math.sin(p.facing))
         v.ch.root.visible = true
         v.ch.root.rotation.set(0, 0, 0)
-        v.ch.root.position.set(x, STAGE_TOP + (flying ? 0.7 : 0), z)
+        const isSingingMe = Boolean(activeSing && activeSing.playerId === p.id)
+        const level = isSingingMe && activeSing ? activeSing.level : 0
+        // 站立持燈唱歌時，加上極輕微的律動起伏（不影響判定座標）
+        const swayY = isSingingMe && !p.holding && !quake && !flying ? Math.abs(Math.sin(now * 6.5)) * (0.04 + level * 0.1) : 0
+        v.ch.root.position.set(x, STAGE_TOP + (flying ? 0.7 : swayY), z)
         v.ch.root.scale.setScalar(CHAR_SCALE * v.scale)
         v.label?.scale.copy(v.labelBase).divideScalar(v.scale)
         v.ch.setFacing(f)
         const guard = p.guardLeft > 0
-        // 拿著聚光燈就一直唱：站著時做唱歌（指揮式）手勢，走動時照常跑
+        // 拿著聚光燈就依歌曲情緒做手勢與速度；走動時照常跑
         if (quake || flying) v.ch.setAnimation('fall', 1.4)
         else if (p.holding && live) v.ch.setAnimation('run', 1.1)
+        else if (isSingingMe && activeSing) v.ch.setAnimation(activeSing.gesture, 0.85 + level * 0.55)
         else if (logic.holder === p.id) v.ch.setAnimation('conduct', 1)
         else v.ch.setAnimation('idle', 1)
+        // 驅動角色嘴型（有支援 morphTarget 時）
+        if (!v.mouths || v.mouths.length === 0) {
+          const scanned = collectMouthTargets(v.ch.root)
+          if (scanned.length > 0) v.mouths = scanned
+        }
+        if (v.mouths) {
+          const open = isSingingMe ? Math.min(1, 0.15 + level * 0.85) : 0
+          for (const mt of v.mouths) mt.influences[mt.index] = open
+        }
         v.ch.root.visible = !guard || Math.floor(now * 12) % 2 === 0
         v.ring.visible = true
         v.ring.position.set(wx(p.body.x), 0.025, wz(p.body.y))
@@ -515,6 +566,7 @@ export class StageStarScene {
         }
         targets.push({ id: p.id, x, y: 1, z, radius: 1.2 * v.scale })
       } else {
+        v.ch.setLabelVisible(false)
         v.ring.visible = v.aura.visible = false
         const k = v.fall
         if (k) {
@@ -567,15 +619,22 @@ export class StageStarScene {
     this.spotDisc.position.set(this.spotPos.x, 0.02, this.spotPos.z)
     this.spotDisc.scale.setScalar(sScale)
     const free = !holder
+    const pulse = activeSing ? activeSing.level : 0
     this.freeRing.visible = free && live
     this.freeRing.position.set(this.spotPos.x, 0.03, this.spotPos.z)
     this.freeRing.rotation.z = now * 2
     this.freeRing.scale.setScalar(1)
     ;(this.freeRing.material as THREE.MeshBasicMaterial).opacity = 0.77 + 0.12 * Math.sin(now * 7)
-    this.spotConeMat.opacity = free ? 0.1 + 0.06 * Math.sin(now * 7) : 0.18
-    this.spotDiscMat.opacity = free ? 0.75 : 1
+    this.spotConeMat.color.copy(this.spotColorCur)
+    this.spotDiscMat.color.copy(this.spotColorCur)
+    this.spot.color.copy(this.spotColorCur)
+    this.spotConeMat.opacity = free ? 0.055 + 0.03 * Math.sin(now * 7) : 0.08 + pulse * 0.045
+    this.spotDiscMat.opacity = free ? 0.48 : Math.min(0.66, 0.46 + pulse * 0.14)
     if (free) targets.push({ id: 'spot', x: this.spotPos.x, y: 0.5, z: this.spotPos.z, radius: 1.5 })
-    this.footlights.forEach((m, i) => (m.emissiveIntensity = 1 + 0.35 * Math.sin(now * 3 + i)))
+    this.footlights.forEach((m, i) => {
+      m.emissive.copy(activeSing ? this.spotColorCur : new THREE.Color(0xffc35a))
+      m.emissiveIntensity = (activeSing ? 0.95 + pulse * 0.85 : 1) + 0.35 * Math.sin(now * (activeSing ? 6 : 3) + i)
+    })
 
     this.syncItems(dt, now, logic)
     for (const pu of this.pulses) {

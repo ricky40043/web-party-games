@@ -11,10 +11,11 @@ export class VoyageSteering {
   private speed = 0
   private lastRaw?: number
   private recoverUntil = 0
+  private stallCount = 0
 
   reset() {
     this.zero = this.lastTime = this.lastRaw = undefined
-    this.roll = this.speed = this.recoverUntil = 0
+    this.roll = this.speed = this.recoverUntil = this.stallCount = 0
   }
 
   sample(event: Sensor, now: number): number | null {
@@ -36,11 +37,22 @@ export class VoyageSteering {
       // Never move the calibrated neutral when the browser stalls mid-turn.
       // Ignore the stale rate and reacquire the absolute roll over several frames.
       if (raw !== null) this.zero ??= wrap(raw - this.roll)
-      if (dt > .15) this.recoverUntil = now + 220
+      if (dt > .15) {
+        this.stallCount++
+        this.recoverUntil = now + 220
+        if (this.stallCount >= 2 && raw !== null && this.zero !== undefined) {
+          const error = wrap(raw - this.zero - this.roll)
+          const spike = this.lastRaw !== undefined && Math.abs(wrap(raw - this.lastRaw)) > 10
+          if (!spike && Math.abs(error) > .12) {
+            this.roll = wrap(this.roll + error * (1 - Math.exp(-Math.min(dt, 0.25) / .032)))
+          }
+        }
+      }
       this.speed = 0
       this.lastRaw = raw ?? undefined
       return this.roll
     }
+    this.stallCount = 0
     const predicted = wrap(this.roll + this.speed * dt)
     let correction = 0
     if (raw !== null) {
