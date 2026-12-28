@@ -105,8 +105,8 @@ export function isLavaSurface(gameId: string, color: THREE.Color): boolean {
   return (h < 0.09 || h > 0.97) && s > (pastel ? 0.5 : 0.8) && l > 0.3 && l < 0.65
 }
 
-/** 甲板上有灰岩塊、白球、淺色尖刺或場邊界線要看清楚的遊戲，甲板壓暗。 */
-const DARK_DECK = new Set(['163', '177', '279', '288'])
+/** 甲板上有灰岩塊、灰球、白球、淺色尖刺、淡色光環或場邊界線要看清楚的遊戲，甲板壓暗。 */
+const DARK_DECK = new Set(['163', '177', '194', '279', '285', '288'])
 
 /**
  * 依 Mesh 原本顏色（HSL）與主題，選擇最合適的 PBR 貼圖與柔和乘色（保留原本紅藍陣營／危險區色調辨識度）。
