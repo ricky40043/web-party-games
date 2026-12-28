@@ -162,7 +162,7 @@ function ensureGameStyles(): void {
 }
 .tt-roster-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   align-items: stretch;
   gap: 8px;
   width: 100%;
@@ -219,6 +219,12 @@ function ensureGameStyles(): void {
   font-size: 16px;
   color: #fde68a;
   flex-shrink: 0;
+}
+@container party-stage (max-width: 1120px) {
+  .tt-roster-strip {
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 7px;
+  }
 }
 @container party-stage (max-height: 580px) {
   .tt-center { gap: 7px; }
