@@ -84,3 +84,22 @@ export function saveRhythmOffset(offsetMs: number, mode: CalibrationInputMode = 
   } catch {}
   return clamped
 }
+
+/** 校正卡暱稱自動縮字與安全截斷，確保長名字左右留白不貼邊破框 */
+export function fitCalibrationCardName(
+  text: string,
+  maxWidth: number,
+  measureWidth: (s: string, size: number) => number,
+): { text: string; size: number } {
+  if (maxWidth <= 0) return { text, size: 18 }
+  for (const size of [22, 18] as const) {
+    if (measureWidth(text, size) <= maxWidth) return { text, size }
+  }
+  const chars = [...text]
+  while (chars.length > 1) {
+    chars.pop()
+    const candidate = `${chars.join('')}…`
+    if (measureWidth(candidate, 18) <= maxWidth) return { text: candidate, size: 18 }
+  }
+  return { text: '…', size: 18 }
+}

@@ -3,6 +3,7 @@ import {
   RHYTHM_OFFSET_STORAGE_KEY,
   clampRhythmOffset,
   computeCalibrationOffset,
+  fitCalibrationCardName,
   loadSavedRhythmOffset,
   nearestBeatDeltaMs,
   resolveCalibrationMode,
@@ -47,6 +48,22 @@ describe('rhythm calibration math & persistence', () => {
     expect(resolveCalibrationMode({ type: 'multi-button', swipeRepeatMs: 180 }).mode).toBe('swipe')
     expect(resolveCalibrationMode({ type: 'joystick', actionButton: '抽布' }).mode).toBe('action')
     expect(resolveCalibrationMode({ type: 'rhythm', lanes: 2 }).mode).toBe('tap')
+  })
+
+  it('fits long calibration card names within card inner width without clipping', () => {
+    const measure = (s: string, size: number) => [...s].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.6) * size, 0)
+    const shortRes = fitCalibrationCardName('🐱 小晴', 178, measure)
+    expect(shortRes).toEqual({ text: '🐱 小晴', size: 22 })
+
+    const longName = '✨ 星光閃耀的藍綠髮少年A'
+    const twoP = fitCalibrationCardName(longName, 312, measure)
+    expect(measure(twoP.text, twoP.size)).toBeLessThanOrEqual(312)
+    expect(twoP.text).toBe(longName)
+
+    const eightP = fitCalibrationCardName(longName, 178, measure)
+    expect(measure(eightP.text, eightP.size)).toBeLessThanOrEqual(178)
+    expect(eightP.size).toBe(18)
+    expect(eightP.text.endsWith('…')).toBe(true)
   })
 })
 

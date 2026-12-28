@@ -5,6 +5,7 @@ import {
   RHYTHM_CALIBRATION_TAPS,
   RHYTHM_CALIBRATION_MS,
   clampRhythmOffset,
+  fitCalibrationCardName,
   resolveCalibrationMode,
   type RhythmCalibrationState,
 } from './rhythm-calibration'
@@ -455,7 +456,7 @@ export class GameRuntime {
     draw.text(g, pulse > 0.4 ? '現在！' : '跟拍', cx, cy + 12, pulse > 0.4 ? 44 : 30, pulse > 0.4 ? '#fde047' : '#e0faff')
 
     const players = this.ctx.players
-    const cardW = Math.min(280, Math.floor((w - 160) / Math.max(1, players.length)) - 14)
+    const cardW = Math.min(340, Math.floor((w - 160) / Math.max(1, players.length)) - 14)
     const totalW = players.length * cardW + Math.max(0, players.length - 1) * 14
     const startX = (w - totalW) / 2
     const cardY = h - 220
@@ -465,7 +466,14 @@ export class GameRuntime {
       const ready = this.calReady.has(p.id)
       const prog = this.calProgress.get(p.id) ?? { taps: 0, offsetMs: null }
       draw.roundRect(g, x, cardY, cardW, 138, 18, ready ? '#063d2eee' : '#0b2236ee', ready ? '#34d399' : p.hex, 3)
-      draw.text(g, `${p.emoji} ${p.name}`, x + cardW / 2, cardY + 34, 24, '#f8fafc')
+      const label = fitCalibrationCardName(`${p.emoji} ${p.name}`, cardW - 28, (s, size) => {
+        g.save()
+        g.font = `800 ${size}px system-ui, "Noto Sans TC", "PingFang TC", sans-serif`
+        const width = g.measureText(s).width
+        g.restore()
+        return width
+      })
+      draw.text(g, label.text, x + cardW / 2, cardY + 34, label.size, '#f8fafc')
       const dots = Array.from({ length: RHYTHM_CALIBRATION_TAPS }, (_, k) => (k < prog.taps ? '●' : '○')).join(' ')
       draw.text(g, dots, x + cardW / 2, cardY + 74, 24, ready ? '#6ee7b7' : '#7dd3fc')
       const offsetStr = prog.offsetMs === null ? '' : `${prog.offsetMs >= 0 ? '+' : ''}${prog.offsetMs}ms`
