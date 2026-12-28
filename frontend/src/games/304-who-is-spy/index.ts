@@ -170,7 +170,7 @@ function ensureGameStyles(): void {
   .spy-spotlight .pa-spotlight-sub { font-size: clamp(15px, 1.1cqw, 18px); }
   .spy-spotlight .pa-spotlight-badge { font-size: 16px; padding: 5px 13px; }
   .spy-villains-row .pa-spotlight { flex: 1 1 280px; max-width: 440px; }
-  .spy-seat-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .spy-seat-grid { grid-template-columns: repeat(auto-fit, minmax(clamp(270px, 21cqw, 330px), 1fr)); gap: 16px; }
   .spy-seat { padding: 16px 14px; gap: 10px; }
   .spy-seat .pa-avatar { width: 68px !important; height: 68px !important; }
   .spy-seat-name { font-size: clamp(18px, 1.3cqw, 22px); }

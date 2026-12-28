@@ -371,18 +371,25 @@ function ensureStyles() {
       flex-shrink: 0;
     }
     .uc-roster-strip {
-      justify-content: safe center;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      overflow: visible;
+      padding: 2px 0;
     }
     .uc-roster-card {
       display: flex;
       align-items: center;
       gap: 6px;
       padding: 4px 8px 4px 5px;
-      border-radius: 999px;
+      border-radius: 14px;
       border: 1.5px solid rgba(255,255,255,0.14);
       background: rgba(15,23,42,0.58);
+      width: 100%;
       min-width: 0;
-      max-width: 224px;
+      max-width: none;
     }
     .uc-roster-card.uc-is-turn {
       border-color: #fb923c;
@@ -413,7 +420,7 @@ function ensureStyles() {
       overflow: hidden;
       white-space: normal;
       word-break: break-word;
-      max-width: 148px;
+      max-width: none;
     }
     .uc-roster-score {
       font-family: ui-monospace, SFMono-Regular, monospace;
@@ -447,7 +454,18 @@ function ensureStyles() {
       .uc-range-num { font-size: clamp(34px, 11cqw, 52px); }
       .uc-range-tilde { font-size: 26px; }
       .uc-status-bar { padding: 6px 8px; }
-      .uc-roster-strip { justify-content: flex-start; }
+      .uc-roster-strip {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+      .uc-roster-card {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 148px;
+        max-width: 210px;
+      }
     }
     @container party-stage (min-width: 1180px) and (min-height: 680px) {
       .uc-stage-root .ps-header { padding: 12px 92px 12px 20px; }
@@ -488,10 +506,11 @@ function ensureStyles() {
       .uc-history-row { font-size: 16px; padding: 7px 10px; }
       .uc-history-guess { font-size: 19px; }
       .uc-history-dir { font-size: 14px; }
-      .uc-roster-card { padding: 6px 14px 6px 8px; gap: 10px; max-width: 280px; }
-      .uc-roster-card .pa-avatar { width: 46px !important; height: 46px !important; }
-      .uc-roster-name { font-size: clamp(16px, 1.1cqw, 19px); max-width: 190px; }
-      .uc-roster-score { font-size: clamp(14px, 1cqw, 17px); }
+      .uc-roster-strip { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 10px; }
+      .uc-roster-card { padding: 6px 12px 6px 8px; gap: 9px; max-width: none; }
+      .uc-roster-card .pa-avatar { width: 44px !important; height: 44px !important; }
+      .uc-roster-name { font-size: clamp(15px, 1.05cqw, 18px); max-width: none; }
+      .uc-roster-score { font-size: clamp(13px, 0.95cqw, 16px); }
     }
   `
   document.head.appendChild(style)
