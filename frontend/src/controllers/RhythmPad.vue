@@ -27,10 +27,13 @@ function hit(e: PointerEvent, lane: number) {
 </script>
 
 <template>
-  <div class="pad-surface flex h-full w-full flex-col items-center justify-center gap-2 px-3 py-1">
+  <div class="pad-surface flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden px-3 py-1">
     <div
-      class="grid w-full max-w-[380px] gap-3"
-      :style="{ gridTemplateColumns: `repeat(${lanes}, minmax(0, 1fr))` }"
+      class="grid h-full max-h-[112px] w-full max-w-[380px] items-center gap-3"
+      :style="{
+        gridTemplateColumns: `repeat(${lanes}, minmax(0, 1fr))`,
+        maxWidth: lanes === 1 ? '220px' : undefined,
+      }"
     >
       <button
         v-for="i in lanes"
@@ -38,8 +41,9 @@ function hit(e: PointerEvent, lane: number) {
         :data-testid="`lane-${i - 1}`"
         :disabled="disabled || state.locked || !sender"
         :aria-label="labels[i - 1]?.label ?? `拍點 ${i}`"
-        class="pad-surface relative flex aspect-square max-h-[min(100px,20dvh)] w-full items-center justify-center overflow-hidden touch-manipulation rounded-3xl border-[3px] border-white/85 text-3xl font-black text-white shadow-[0_7px_0_rgba(0,0,0,0.45),0_12px_24px_rgba(0,0,0,0.35)] transition-transform duration-75 active:translate-y-1"
+        class="pad-surface relative flex h-full min-h-[58px] max-h-[104px] w-full items-center justify-center overflow-hidden touch-manipulation rounded-3xl border-[3px] border-white/85 text-2xl sm:text-3xl font-black text-white shadow-[0_7px_0_rgba(0,0,0,0.45),0_12px_24px_rgba(0,0,0,0.35)] transition-transform duration-75 active:translate-y-1"
         :style="{
+          maxHeight: '104px',
           background: `linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.22) 100%), ${labels[i - 1]?.color ?? COLORS[(i - 1) % COLORS.length]}`,
           transform: flash === i - 1 ? 'translateY(4px) scale(0.95)' : '',
           filter: flash === i - 1 ? 'brightness(1.4)' : '',

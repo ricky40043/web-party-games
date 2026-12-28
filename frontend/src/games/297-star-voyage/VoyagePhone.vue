@@ -159,9 +159,11 @@ function updateCalibration(){
  const m=metro.value
  if(!gate.value||!m)return
  const now=serverClock.now(),elapsed=now-m.startServerMs
+ const checking=taps.value.length===CAL_TAPS
+ const visualElapsed=elapsed-(checking?delay.value:0)
  left.value=Math.max(0,Math.ceil((m.endsServerMs-now)/1000))
- beat.value=Math.floor(elapsed/m.intervalMs)
- pulse.value=elapsed>=0&&beat.value<m.count&&elapsed%m.intervalMs<120
+ beat.value=Math.floor(visualElapsed/m.intervalMs)
+ pulse.value=visualElapsed>=0&&beat.value<m.count&&visualElapsed%m.intervalMs<120
  if(!verified.value||turns.value>=TURN_TARGETS.length)return
  const next=nextTurn(turns.value,roll.value)
  if(!steeringReady.value||next===turns.value){alignedSince=0;return}
@@ -188,6 +190,7 @@ function useTouch(){
 function steerTouch(e: Event) {
  if(mode.value!=='touch')return
  roll.value=Number((e.target as HTMLInputElement).value)
+ if(canvas.value)canvas.value.dataset.roll=String(Math.round(roll.value))
  if(enabled.value)judge?.sample(roll.value,song(e.timeStamp))
 }
 function notePoint(note: Note) {
@@ -322,7 +325,7 @@ onBeforeUnmount(()=>{
    </div>
   </footer>
   <div v-if="!gate&&state.prompt&&state.locked" class="waiting">{{state.prompt}}</div>
-  <div v-if="gate" class="gate"  data-testid="voyage-gate" :data-turns="turns">
+  <div v-if="gate" class="gate"  data-testid="voyage-gate" :data-turns="turns" :data-taps="taps.length" :data-verified="verified ? '1' : '0'">
    <div class="readout">
     <small>橫握校正　{{ left }} 秒後開始</small>
     <template v-if="metro">

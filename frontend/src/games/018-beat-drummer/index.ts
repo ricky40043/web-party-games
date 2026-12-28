@@ -178,6 +178,13 @@ class BeatDrummer implements MiniGame {
     if (r.kind === 'judged') {
       this.hitFx.set(input.playerId, { lane: r.lane, at: this.songMs() })
       this.stage.triggerDrumHit(input.playerId, r.lane, r.judgment)
+      if (r.lane === 0) {
+        this.ctx.audio.beep(r.judgment === 'perfect' ? 115 : 102, 0.09, 'sine', r.judgment === 'perfect' ? 0.14 : 0.1)
+        this.ctx.audio.beep(260, 0.025, 'triangle', 0.045)
+      } else {
+        this.ctx.audio.beep(r.judgment === 'perfect' ? 392 : 330, 0.055, 'triangle', r.judgment === 'perfect' ? 0.1 : 0.075)
+        this.ctx.audio.beep(1180, 0.025, 'sine', 0.04)
+      }
 
       if (ch && kit) {
         const px = kit.group.position.x
@@ -194,6 +201,7 @@ class BeatDrummer implements MiniGame {
         }
       }
     } else if (r.kind === 'empty') {
+      this.ctx.audio.beep(150, 0.05, 'triangle', 0.04)
       this.stage.triggerDrumHit(input.playerId, Number.isInteger(lane) ? lane : 0, 'break')
       if (ch) {
         ch.setAnimation('hit', 1.3)

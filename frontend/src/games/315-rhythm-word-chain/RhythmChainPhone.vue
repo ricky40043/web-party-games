@@ -105,7 +105,7 @@ const beatNumbers = computed(() => {
 
 <template>
   <div
-    class="flex h-full w-full flex-col gap-3 overflow-hidden bg-gradient-to-b p-3.5 text-white select-none transition-colors duration-200"
+    class="flex h-full w-full flex-col gap-2.5 overflow-y-auto bg-gradient-to-b p-3 text-white select-none transition-colors duration-200"
     :class="bgClass"
     style="touch-action: manipulation;"
   >
@@ -188,17 +188,17 @@ const beatNumbers = computed(() => {
         <!-- 輪到自己 -->
         <template v-if="view.isMyTurn">
           <!-- 口頭／按鈕模式 -->
-          <div v-if="view.inputMode === 0" class="flex min-h-0 flex-1 flex-col justify-center">
+          <div v-if="view.inputMode === 0" class="flex shrink-0 flex-col justify-center">
             <button
               type="button"
               data-testid="rc-pass-btn"
               :disabled="disabled || sendingLock"
-              class="flex h-full max-h-[250px] w-full flex-col items-center justify-center gap-2 rounded-3xl border-4 border-amber-200/85 bg-gradient-to-b from-amber-300 via-orange-500 to-rose-600 text-slate-950 shadow-[0_14px_38px_rgba(255,138,31,0.5)] active:scale-95 disabled:opacity-55"
+              class="flex min-h-[88px] max-h-[180px] w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-3xl border-4 border-amber-200/85 bg-gradient-to-b from-amber-300 via-orange-500 to-rose-600 px-4 py-2.5 text-slate-950 shadow-[0_10px_26px_rgba(255,138,31,0.45)] active:scale-95 disabled:opacity-55"
               @click="handlePass"
             >
-              <span class="text-6xl leading-none">🥁</span>
-              <span class="text-3xl font-black tracking-wide">過關下一棒</span>
-              <span class="text-xs font-black text-amber-950/85">喊出符合主題的詞後立刻按下</span>
+              <span class="text-3xl leading-none">🥁</span>
+              <span class="text-xl sm:text-2xl font-black leading-tight tracking-wide">過關下一棒</span>
+              <span class="text-xs font-black leading-tight text-amber-950/85">喊出符合主題的詞後立刻按下</span>
             </button>
           </div>
 
@@ -245,7 +245,7 @@ const beatNumbers = computed(() => {
         </div>
 
         <!-- 已接龍詞牆 / 戰績 -->
-        <div class="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/12 bg-black/28 p-3">
+        <div class="min-h-[64px] flex-1 shrink-0 overflow-y-auto rounded-2xl border border-white/12 bg-black/28 p-2.5">
           <div class="mb-2 flex items-center justify-between text-[11px] font-black text-amber-200/90">
             <span>{{ view.inputMode === 1 ? '本題已接過（勿重複）' : '即時戰績' }}</span>
             <span>接龍 {{ view.topicChainCount }} 次・失誤 {{ view.myMisses }} 次</span>
