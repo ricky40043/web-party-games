@@ -1,3 +1,4 @@
+import { prewarmTick } from './three/prewarm'
 import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import { RhythmMusic } from './rhythm-music'
 import { isRhythmGame } from './rhythm-clock'
@@ -218,7 +219,18 @@ export class GameRuntime {
     // 倒數期間也畫一次初始畫面
     this.game.update(0, 0)
     this.ready = true
+    this.prewarm()
     if (this.wantStart) this.start()
+  }
+
+  /** 倒數期間先把整個場景（含還沒出現的頒獎台與特效）的著色器和貼圖備好；開始後就停，不佔用操作時間 */
+  private prewarm() {
+    const tick = () => {
+      if (this.started) return
+      prewarmTick()
+      this.ctx.requestFrame(tick)
+    }
+    this.ctx.requestFrame(tick)
   }
 
   /** 倒數結束時呼叫；遊戲還在載入的話等載完再開始 */

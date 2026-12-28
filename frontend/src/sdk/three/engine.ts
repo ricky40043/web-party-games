@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { registerPrewarm } from './prewarm'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
@@ -48,6 +49,7 @@ export class PartyThreeEngine {
   private composer: EffectComposer | null = null
   private bloomPass: UnrealBloomPass | null = null
   private unsubQuality: (() => void) | null = null
+  private unregisterPrewarm: (() => void) | null = null
   private lastRenderMs = 0
   private detailedChecked = false
   private detailedAssets: AssetManager | null = null
@@ -140,6 +142,10 @@ export class PartyThreeEngine {
     if (this.renderer) {
       this.applyQuality(hostQuality.profile)
       this.unsubQuality = hostQuality.subscribe((snap) => this.applyQuality(snap.profile))
+      this.unregisterPrewarm = registerPrewarm({
+        renderer: this.renderer,
+        passes: () => [{ scene: this.scene, camera: this.camera, target: this.offscreenTarget() }, ...(this.scenery ? [this.scenery] : []), ...(this.flat ? [this.flat] : [])],
+      })
     }
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObs = new ResizeObserver(() => this.resize())
@@ -285,6 +291,11 @@ export class PartyThreeEngine {
     }
   }
 
+  /** Where render() draws the main scene: the bloom buffer, or null for straight to the canvas. */
+  private offscreenTarget() {
+    return hostQuality.profile.bloom && this.composer && !this.scenery?.root.visible && !this.flat ? this.composer.readBuffer : null
+  }
+
   hasSceneryLayer(): boolean {
     return Boolean(this.scenery?.root.visible)
   }
@@ -334,6 +345,8 @@ export class PartyThreeEngine {
     clearAudienceCamera(this.scene)
     this.detailedAssets?.dispose()
     this.detailedAssets = null
+    this.unregisterPrewarm?.()
+    this.unregisterPrewarm = null
     this.unsubQuality?.()
     this.unsubQuality = null
     this.resizeObs?.disconnect()

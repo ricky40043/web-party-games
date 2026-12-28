@@ -3,7 +3,7 @@ import * as THREE from 'three'
 export type ParticleKind = 'dust' | 'confetti' | 'spark'
 
 interface Particle {
-  mesh: THREE.Mesh
+  mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
   vx: number
   vy: number
   vz: number
@@ -30,19 +30,43 @@ export class ParticleSystem {
   private confettiGeo = new THREE.BoxGeometry(0.22, 0.04, 0.14)
   private sparkGeo = new THREE.OctahedronGeometry(0.16, 0)
 
-  constructor(private random: () => number = Math.random) {}
+  /** Finished particles, kept hidden in the group. Disposing the last material of a kind would also drop its
+   * shader, and the next burst would stop the game for as long as it takes to compile it again. */
+  private readonly idle: Record<ParticleKind, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[]> = { dust: [], confetti: [], spark: [] }
+
+  constructor(private random: () => number = Math.random) {
+    for (const kind of ['dust', 'confetti', 'spark'] as const) this.rest(kind, this.create(kind))
+  }
+
+  private create(kind: ParticleKind) {
+    const mesh = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>(
+      kind === 'dust' ? this.dustGeo : kind === 'confetti' ? this.confettiGeo : this.sparkGeo,
+      kind === 'dust' ? new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.95, transparent: true, opacity: 0.85 })
+        : kind === 'confetti' ? new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.1 })
+          : new THREE.MeshStandardMaterial({ emissiveIntensity: 0.6, roughness: 0.3 }),
+    )
+    this.group.add(mesh)
+    return mesh
+  }
+
+  private rest(kind: ParticleKind, mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>) {
+    mesh.visible = false
+    this.idle[kind].push(mesh)
+  }
+
+  private take(kind: ParticleKind) {
+    const mesh = this.idle[kind].pop() ?? this.create(kind)
+    mesh.visible = true
+    mesh.scale.setScalar(1)
+    mesh.rotation.set(0, 0, 0)
+    return mesh
+  }
 
   spawnDust(x: number, y: number, z: number, count = 3) {
     for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0xfef3c7,
-        roughness: 0.95,
-        transparent: true,
-        opacity: 0.85,
-      })
-      const mesh = new THREE.Mesh(this.dustGeo, mat)
+      const mesh = this.take('dust')
+      mesh.material.opacity = 0.85
       mesh.position.set(x + (this.random() - 0.5) * 0.4, y + 0.15, z + (this.random() - 0.5) * 0.4)
-      this.group.add(mesh)
       this.pool.push({
         mesh,
         vx: -1.5 - this.random() * 2.2,
@@ -64,14 +88,9 @@ export class ParticleSystem {
   spawnConfetti(x: number, y: number, z: number, count = 48) {
     for (let i = 0; i < count; i++) {
       const color = CONFETTI_COLORS[Math.floor(this.random() * CONFETTI_COLORS.length)]
-      const mat = new THREE.MeshStandardMaterial({
-        color,
-        roughness: 0.4,
-        metalness: 0.1,
-      })
-      const mesh = new THREE.Mesh(this.confettiGeo, mat)
+      const mesh = this.take('confetti')
+      mesh.material.color.set(color)
       mesh.position.set(x + (this.random() - 0.5) * 1.2, y + this.random() * 1.4, z + (this.random() - 0.5) * 2.2)
-      this.group.add(mesh)
       const angle = this.random() * Math.PI * 2
       const speed = 2.5 + this.random() * 6.5
       this.pool.push({
@@ -94,15 +113,10 @@ export class ParticleSystem {
 
   spawnSparks(x: number, y: number, z: number, colorHex: number, count = 8) {
     for (let i = 0; i < count; i++) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: colorHex,
-        emissive: colorHex,
-        emissiveIntensity: 0.6,
-        roughness: 0.3,
-      })
-      const mesh = new THREE.Mesh(this.sparkGeo, mat)
+      const mesh = this.take('spark')
+      mesh.material.color.set(colorHex)
+      mesh.material.emissive.set(colorHex)
       mesh.position.set(x, y, z)
-      this.group.add(mesh)
       const a = this.random() * Math.PI * 2
       const sp = 2.2 + this.random() * 4
       this.pool.push({
@@ -128,8 +142,7 @@ export class ParticleSystem {
       const p = this.pool[i]
       p.life += dt
       if (p.life >= p.maxLife) {
-        this.group.remove(p.mesh)
-        ;(p.mesh.material as THREE.Material).dispose()
+        this.rest(p.kind, p.mesh)
         this.pool.splice(i, 1)
         continue
       }
@@ -159,11 +172,12 @@ export class ParticleSystem {
   }
 
   dispose() {
-    for (const p of this.pool) {
-      this.group.remove(p.mesh)
-      ;(p.mesh.material as THREE.Material).dispose()
+    for (const mesh of [...this.pool.map((p) => p.mesh), ...Object.values(this.idle).flat()]) {
+      this.group.remove(mesh)
+      mesh.material.dispose()
     }
     this.pool = []
+    for (const list of Object.values(this.idle)) list.length = 0
     this.dustGeo.dispose()
     this.confettiGeo.dispose()
     this.sparkGeo.dispose()
