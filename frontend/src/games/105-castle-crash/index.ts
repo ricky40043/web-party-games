@@ -8,6 +8,7 @@ import {
   type PlayerInput,
   type RosterPlayer,
 } from '@/sdk'
+import { stackTags } from './tags'
 import {
   BOMB_KICK_RANGE,
   BOSS_R,
@@ -59,6 +60,8 @@ interface Popup {
   color: string
   size: number
   at: number
+  /** 撞門傷害：3D 畫面固定顯示在血條下方 */
+  gate?: boolean
 }
 
 const STAGE_PROMPTS: Record<Stage, string> = {
@@ -206,6 +209,7 @@ class CastleCrashGame implements MiniGame {
           color: comboCount >= 3 ? '#ff5ca8' : comboCount === 2 ? '#ffd23f' : '#ffffff',
           size: comboCount >= 2 ? 40 : 32,
           at: this.now,
+          gate: true,
         })
 
         if (res.stageCleared === 1) {
@@ -524,6 +528,7 @@ class CastleCrashGame implements MiniGame {
       const p = this.logic.players.get(rp.id)!
       this.drawPlayer(g, rp, p, t)
     }
+    if (this.scene?.engine.renderer) this.drawTags(g)
 
     // 衝擊波與粒子
     const active3d = !!this.scene?.engine.renderer
@@ -551,7 +556,16 @@ class CastleCrashGame implements MiniGame {
     g.globalAlpha = 1
 
     // 漂浮戰報文字
+    // 撞門傷害固定顯示在城門血條下方，不壓在擠在門口的玩家身上；只留最新一筆
+    const ram = active3d ? this.popups.filter((pp) => pp.gate).at(-1) : undefined
+    if (ram) {
+      g.globalAlpha = Math.max(0, 1 - ((t - ram.at) / 1.35) ** 3)
+      draw.roundRect(g, 760, 152, 400, 50, 25, 'rgba(12, 10, 34, 0.85)', ram.color, 2.5)
+      draw.text(g, ram.text.trim(), 960, 178, 30, ram.color)
+      g.globalAlpha = 1
+    }
     for (const pp of this.popups) {
+      if (active3d && pp.gate) continue
       const p2 = active3d ? this.scene!.projectLogic(pp.x, pp.y, 2.2) : { x: pp.x, y: pp.y }
       const k = (t - pp.at) / 1.35
       g.globalAlpha = Math.max(0, 1 - k)
@@ -641,9 +655,13 @@ class CastleCrashGame implements MiniGame {
       draw.text(g, '按「動作」合力撞門！', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + 34, 26, '#fff3b0')
       draw.text(g, '同時間一起按 ×1.5 / ×2.2 合擊', RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + RAM_ZONE.h - 28, 22, '#ffd23f')
     } else {
+      // 已經有人在攻城槌旁就不用再提示（畫面底部也有同一句），免得擋住他們
+      const busy = [...this.logic.players.values()].some(({ body: b }) => b.x > RAM_ZONE.x - 60 && b.x < GATE_X && b.y > RAM_ZONE.y - 60 && b.y < RAM_ZONE.y + RAM_ZONE.h + 60)
       const rpt = this.scene!.projectLogic(RAM_ZONE.x + RAM_ZONE.w / 2, RAM_ZONE.y + RAM_ZONE.h / 2, 2.2)
+      if (!busy) {
       draw.roundRect(g, rpt.x - 140, rpt.y - 20, 280, 40, 14, 'rgba(20,14,48,0.78)', '#ffd23f', 2.5)
       draw.text(g, '按「動作」合力撞門！', rpt.x, rpt.y, 22, '#fff3b0')
+      }
     }
 
     if(!active3d){
@@ -723,7 +741,7 @@ class CastleCrashGame implements MiniGame {
         draw.text(g, h.kind === 'oil' ? '🔥' : '🪨', h.x, h.y, 34, '#fff')
       }
     } else {
-      const gpt = this.scene!.projectLogic(GATE_X + 90, 577, 3.4)
+      const gpt = this.scene!.projectLogic(GATE_X + 230, 577, 3.4)
       draw.roundRect(g, gpt.x - 68, gpt.y - 20, 136, 40, 14, 'rgba(20,14,48,0.8)', '#ffd23f', 2.5)
       draw.text(g, '🏰 城門', gpt.x, gpt.y, 24, '#ffd23f')
       for (const h of this.logic.hazards) {
@@ -1065,6 +1083,20 @@ class CastleCrashGame implements MiniGame {
     draw.text(g, '💣', 0, 2, 34, '#fff')
     }
     g.restore()
+  }
+
+  private drawTags(g: CanvasRenderingContext2D) {
+    const list = this.ctx.players.map((rp, i) => {
+      const { x, y } = this.logic.players.get(rp.id)!.body
+      const text = `${i + 1} ${[...rp.name].slice(0, 6).join('')}`
+      return { id: rp.id, ...this.scene!.projectLogic(x, y, 3.35), w: [...text].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : 0.6), 0) * 19 + 22, text, hex: rp.hex }
+    })
+    const at = stackTags(list)
+    for (const tag of list) {
+      const { x, y } = at.get(tag.id)!
+      draw.roundRect(g, x - tag.w / 2, y - 15, tag.w, 30, 15, 'rgba(14, 12, 42, 0.84)', tag.hex, 2.5)
+      draw.text(g, tag.text, x, y + 1, 19, '#fff')
+    }
   }
 
   private drawPlayer(g: CanvasRenderingContext2D, rp: RosterPlayer, p: CastlePlayer, t: number) {

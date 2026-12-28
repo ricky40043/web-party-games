@@ -206,10 +206,10 @@ export class CastleScene {
     this.boss.scale.setScalar(1.22)
     c.add(this.boss)
 
-    // 人物放大並開啟 3D 頭頂名牌
+    // 人物放大
     ctx.players.forEach((p, i) => {
       const ch = new three.PartyCharacter(p, i)
-      ch.setLabelVisible(true)
+      ch.setLabelVisible(false) // 名牌由 HUD 層畫，擠在一起時才能錯開
       ch.root.scale.setScalar(1.36)
       s.add(ch.root)
       this.chars.set(p.id, ch)
