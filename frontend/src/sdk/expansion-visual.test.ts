@@ -77,6 +77,12 @@ describe('field framing',()=>{
       expect(now.zoom).toBeGreaterThanOrEqual(was.zoom-.01)
     }
   })
+  it('moves in when something parked far away was holding the original framing back',()=>{
+    const c=cam(),g=board(10,0),f=new FieldFraming();for(let i=0;i<10;i++)f.update(c,g,.05)
+    const parked=new THREE.Mesh(new THREE.BoxGeometry(1,1,1));parked.position.x=90;g.add(parked)
+    for(let i=0;i<60;i++)f.update(c,g,.05)
+    expect(c.zoom).toBeGreaterThan(1.5)
+  })
   it('never crops a board that already fills the picture',()=>{
     expect(fitExtent({x0:-1.3,x1:1.3,y0:-1.2,y1:1.2}).zoom).toBe(1)
     expect(fitExtent({x0:-.6,x1:.6,y0:-.8,y1:2.5}).shift).toBeLessThan(.1)

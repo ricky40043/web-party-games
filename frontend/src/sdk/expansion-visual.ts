@@ -163,16 +163,20 @@ export class FieldFraming{
   private seen:FieldExtent|null=null
   private zoom=0
   private shift=0
-  /** Set when refitting would gain nothing: the game then keeps the framing it always had. */
+  /** The framing the game always had; kept until refitting has been clearly bigger for a while. */
   private original:ComposedGameplayFraming|null=null
-  private decided=false
+  private worth=0
   private floor=1
   update(camera:THREE.PerspectiveCamera,field:THREE.Object3D,dt:number,players:readonly THREE.Object3D[]=[],rest?:THREE.Vector3){
-    if(!this.decided){
-      const now=fieldExtent(camera,field,players)
-      if(now){this.decided=true;if(fitExtent(now).zoom<composedGameplayZoom(camera,field)*WORTH_REFRAMING)this.original=new ComposedGameplayFraming()}
+    if(!this.zoom&&!this.original&&!this.gains(camera,field,players))this.original=new ComposedGameplayFraming()
+    if(this.original){
+      this.original.update(camera,field,dt)
+      const step=Math.max(0,Math.min(.1,dt));this.elapsed+=step
+      if(this.elapsed<.1||(rest&&rest.distanceTo(camera.position)>6))return
+      this.worth=this.gains(camera,field,players)?this.worth+this.elapsed:0;this.elapsed=0
+      if(this.worth<1)return
+      this.original=null;this.zoom=camera.zoom;this.elapsed=1
     }
-    if(this.original){this.original.update(camera,field,dt);return}
     // A close-up shot is composed by the game itself.
     if(rest&&rest.distanceTo(camera.position)>6){camera.zoom=1;camera.view=null;camera.updateProjectionMatrix();return}
     const step=Math.max(0,Math.min(.1,dt));this.elapsed+=step
@@ -192,8 +196,12 @@ export class FieldFraming{
     camera.view={enabled:true,fullWidth:2,fullHeight:2,offsetX:0,offsetY:this.shift,width:2,height:2}
     camera.updateProjectionMatrix()
   }
+  private gains(camera:THREE.PerspectiveCamera,field:THREE.Object3D,players:readonly THREE.Object3D[]){
+    const now=fieldExtent(camera,field,players)
+    return Boolean(now)&&fitExtent(now!).zoom>=composedGameplayZoom(camera,field)*WORTH_REFRAMING
+  }
   reset(camera:THREE.PerspectiveCamera){
-    camera.zoom=1;camera.view=null;camera.updateProjectionMatrix();this.elapsed=1;this.seen=null;this.zoom=0;this.shift=0;this.original=null;this.decided=false;this.floor=1
+    camera.zoom=1;camera.view=null;camera.updateProjectionMatrix();this.elapsed=1;this.seen=null;this.zoom=0;this.shift=0;this.original=null;this.worth=0;this.floor=1
   }
 }
 
