@@ -42,13 +42,19 @@ const rgbeLoader = new RGBELoader()
 
 const glbCache = new Map<string, Promise<THREE.Group>>()
 const hdriCache = new Map<string, Promise<THREE.Texture>>()
-const sharedTextureCache = new Map<string, THREE.Texture>()
+interface SharedTexture {
+  tex: THREE.Texture
+  loaded: boolean
+  waiting: { onLoad?: () => void; onError?: () => void }[]
+}
+const sharedTextureCache = new Map<string, SharedTexture>()
 
 function loadGlbTemplate(relPath: string): Promise<THREE.Group> {
   let p = glbCache.get(relPath)
   if (!p) {
     p = gltfLoader.loadAsync(assetBase() + relPath).then((gltf) => gltf.scene)
     glbCache.set(relPath, p)
+    p.catch(() => glbCache.delete(relPath)) // 失敗不留在快取，下次進場再試
   }
   return p
 }
@@ -61,30 +67,47 @@ function loadHdri(file: string): Promise<THREE.Texture> {
       return tex
     })
     hdriCache.set(file, p)
+    p.catch(() => hdriCache.delete(file))
   }
   return p
 }
 
+/** 同一張貼圖全場共用。載完才通知，失敗就從快取移除，下次進場會重新下載。 */
 function loadSharedTexture(
   url: string,
   repeatX: number,
   repeatY: number,
   isColor: boolean,
   onLoad?: () => void,
+  onError?: () => void,
 ): THREE.Texture {
   const key = `${url}@${repeatX}x${repeatY}`
   const cached = sharedTextureCache.get(key)
   if (cached) {
-    onLoad?.()
-    return cached
+    if (cached.loaded) onLoad?.()
+    else cached.waiting.push({ onLoad, onError })
+    return cached.tex
   }
-  const tex = texLoader.load(url, () => onLoad?.())
+  const waiting: SharedTexture['waiting'] = [{ onLoad, onError }]
+  const tex = texLoader.load(
+    url,
+    () => {
+      entry.loaded = true
+      for (const w of waiting.splice(0)) w.onLoad?.()
+    },
+    undefined,
+    () => {
+      sharedTextureCache.delete(key)
+      for (const w of waiting.splice(0)) w.onError?.()
+    },
+  )
+  const entry: SharedTexture = { tex, loaded: false, waiting }
   tex.wrapS = THREE.RepeatWrapping
   tex.wrapT = THREE.RepeatWrapping
   tex.repeat.set(repeatX, repeatY)
   if (isColor) tex.colorSpace = THREE.SRGBColorSpace
   tex.userData.shared = true
-  sharedTextureCache.set(key, tex)
+  sharedTextureCache.set(key, entry)
   return tex
 }
 
@@ -109,6 +132,13 @@ function makePbrMaterial(
     ...overrides,
   })
 
+  // 沒有圖片的貼圖會畫成黑色，載入失敗時退回材質原色
+  const dropMap = (slot: 'map' | 'normalMap' | 'roughnessMap') => {
+    if (!isAlive()) return
+    mat[slot] = null
+    mat.needsUpdate = true
+  }
+
   const attachDetailMaps = () => {
     if (detailAttached || !isAlive()) return
     detailAttached = true
@@ -116,8 +146,8 @@ function makePbrMaterial(
       clearTimeout(fallbackTimer)
       fallbackTimer = undefined
     }
-    mat.normalMap = loadSharedTexture(normalUrl, repeatX, repeatY, false)
-    mat.roughnessMap = loadSharedTexture(roughnessUrl, repeatX, repeatY, false)
+    mat.normalMap = loadSharedTexture(normalUrl, repeatX, repeatY, false, undefined, () => dropMap('normalMap'))
+    mat.roughnessMap = loadSharedTexture(roughnessUrl, repeatX, repeatY, false, undefined, () => dropMap('roughnessMap'))
     mat.needsUpdate = true
   }
 
@@ -125,12 +155,12 @@ function makePbrMaterial(
   // defer secondary PBR maps (normal/roughness) until albedo finishes or 150ms fallback
   // unless already present in the shared texture cache.
   const detailsCached =
-    sharedTextureCache.has(`${normalUrl}${detailKeySuffix}`)
-    && sharedTextureCache.has(`${roughnessUrl}${detailKeySuffix}`)
+    sharedTextureCache.get(`${normalUrl}${detailKeySuffix}`)?.loaded
+    && sharedTextureCache.get(`${roughnessUrl}${detailKeySuffix}`)?.loaded
 
   mat.map = loadSharedTexture(`${base}map.jpg`, repeatX, repeatY, true, () => {
     if (!detailsCached) attachDetailMaps()
-  })
+  }, () => dropMap('map'))
 
   if (detailsCached) {
     attachDetailMaps()
