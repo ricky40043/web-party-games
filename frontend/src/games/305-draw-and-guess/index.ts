@@ -120,9 +120,13 @@ function ensureGameStyles(): void {
 .dg-tile-name {
   font-weight: 900;
   font-size: 13px;
-  white-space: nowrap;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 .dg-award-btn {
   cursor: pointer;
@@ -324,7 +328,7 @@ function create(ctx: GameContext): MiniGame {
         return `<div class="dg-rank-row">
           <span style="width:20px;font-weight:900;font-size:12px;color:#fde68a;flex-shrink:0;">#${i + 1}</span>
           ${avatarHtml}
-          <span style="flex:1;min-width:0;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(p.name)}${g ? ` (${g})` : ''}</span>
+          <span style="flex:1;min-width:0;font-weight:800;font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(p.name)}${g ? ` (${g})` : ''}</span>
           <span style="font-weight:900;font-size:14px;color:#fde68a;flex-shrink:0;">${engine.scoreOf(p.id)}</span>
         </div>`
       })

@@ -306,16 +306,16 @@ export class StageStarScene {
     pelmet.position.set(0, PIT_Y + 12.6, -R - 3.3)
     scene.add(pelmet)
 
-    // 聚光燈：上方打下來的光束＋地面光圈
-    this.spot = new THREE.SpotLight(0xfff3d6, 260, 40, 0.2, 0.45, 1.4)
+    // 聚光燈：上方打下來的光束＋地面光圈（柔化亮度避免亮色角色與白衣過曝死白）
+    this.spot = new THREE.SpotLight(0xfff1cc, 90, 40, 0.21, 0.58, 1.4)
     this.spot.position.set(0, 16, 4)
     this.spot.castShadow = true
     scene.add(this.spot)
     scene.add(this.spot.target)
     this.spotConeMat = new THREE.MeshBasicMaterial({
-      color: 0xfff1c8,
+      color: 0xffe9b5,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.08,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
@@ -327,7 +327,7 @@ export class StageStarScene {
     this.spotCone = new THREE.Mesh(cone, this.spotConeMat)
     scene.add(this.spotCone)
     this.spotDiscMat = new THREE.MeshBasicMaterial({
-      map: radialTexture('rgba(255,247,214,0.95)', 'rgba(255,214,120,0)'),
+      map: radialTexture('rgba(255,240,196,0.56)', 'rgba(255,204,108,0)'),
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -626,8 +626,8 @@ export class StageStarScene {
     this.spotConeMat.color.copy(this.spotColorCur)
     this.spotDiscMat.color.copy(this.spotColorCur)
     this.spot.color.copy(this.spotColorCur)
-    this.spotConeMat.opacity = free ? 0.1 + 0.06 * Math.sin(now * 7) : 0.16 + pulse * 0.12
-    this.spotDiscMat.opacity = free ? 0.75 : Math.min(1, 0.9 + pulse * 0.15)
+    this.spotConeMat.opacity = free ? 0.055 + 0.03 * Math.sin(now * 7) : 0.08 + pulse * 0.045
+    this.spotDiscMat.opacity = free ? 0.48 : Math.min(0.66, 0.46 + pulse * 0.14)
     if (free) targets.push({ id: 'spot', x: this.spotPos.x, y: 0.5, z: this.spotPos.z, radius: 1.5 })
     this.footlights.forEach((m, i) => {
       m.emissive.copy(activeSing ? this.spotColorCur : new THREE.Color(0xffc35a))

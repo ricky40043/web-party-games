@@ -536,7 +536,7 @@ function create(ctx: GameContext): MiniGame {
           <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
           ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
           <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
-            <span style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}</span>
+            <span style="font-size:14px;font-weight:900;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(row.name)}</span>
             ${row.isHolder ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;flex:none;">💣</span>' : ''}
             ${isVictim ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#fb7185;color:#fff;flex:none;">💥</span>' : ''}
             ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}

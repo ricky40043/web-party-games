@@ -26,12 +26,12 @@ function reroll() {
 </script>
 
 <template>
-  <div class="flex h-full w-full flex-col gap-3 bg-gradient-to-b from-[#1e1238] via-[#191432] to-[#0f172a] p-4 text-white">
+  <div class="flex h-full w-full flex-col gap-2 overflow-y-auto bg-gradient-to-b from-[#1e1238] via-[#191432] to-[#0f172a] p-2.5 text-white sm:gap-3 sm:p-4">
     <div v-if="!view" class="grid flex-1 place-items-center text-center text-lg font-bold text-white/70">
       正在準備題目…
     </div>
     <template v-else>
-      <div class="flex items-center justify-between gap-2 text-xs font-black tracking-wide">
+      <div class="flex shrink-0 items-center justify-between gap-2 text-xs font-black tracking-wide">
         <span class="rounded-full bg-white/15 px-3 py-1">第 {{ view.round }}/{{ view.totalRounds }} 題・{{ view.category }}</span>
         <span class="rounded-full bg-amber-400/20 px-3 py-1 text-amber-200">{{ view.score }} 分</span>
         <span v-if="view.phase === 'answering'" class="rounded-full px-3 py-1" :class="view.remainingSec <= 5 ? 'bg-rose-500/80 text-white' : 'bg-cyan-500/20 text-cyan-200'">
@@ -40,21 +40,21 @@ function reroll() {
       </div>
 
       <div
-        class="rounded-2xl border px-4 py-3 text-center"
+        class="shrink-0 rounded-2xl border px-3 py-2 text-center sm:px-4 sm:py-3"
         :class="view.isSubject ? 'border-amber-300/70 bg-amber-400/15' : 'border-cyan-300/40 bg-cyan-400/10'"
       >
-        <div class="text-sm font-black" :class="view.isSubject ? 'text-amber-200' : 'text-cyan-200'">
+        <div class="text-xs font-black sm:text-sm" :class="view.isSubject ? 'text-amber-200' : 'text-cyan-200'">
           <template v-if="view.isSubject">👑 本題你是主角！選你的真實想法</template>
           <template v-else>🎯 猜猜「{{ view.subjectName }}」會選哪一個？</template>
         </div>
-        <div class="mt-1 text-xl font-black leading-snug">{{ view.question }}</div>
+        <div class="mt-0.5 text-[clamp(1rem,3.6vw,1.3rem)] font-black leading-snug">{{ view.question }}</div>
       </div>
 
-      <div class="grid min-h-0 flex-1 grid-rows-2 gap-3">
+      <div class="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
         <button
           type="button"
           data-testid="tt-choice-a"
-          class="relative flex flex-col items-center justify-center rounded-3xl border-4 p-4 text-center font-black transition active:scale-[0.98]"
+          class="relative flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-3xl border-4 px-3 py-2.5 text-center font-black transition active:scale-[0.98] sm:min-h-[84px] sm:px-4 sm:py-3.5"
           :class="[
             view.phase !== 'answering' && view.subjectChoice === 'A'
               ? 'border-amber-300 bg-rose-500/90 shadow-lg shadow-amber-400/30'
@@ -66,16 +66,16 @@ function reroll() {
           :disabled="!canAct"
           @click="choose('A')"
         >
-          <span class="text-xs tracking-widest text-white/80">選項 A</span>
-          <span class="mt-1 text-2xl leading-tight">{{ view.optionA }}</span>
-          <span v-if="view.myChoice === 'A'" class="mt-2 rounded-full bg-black/30 px-3 py-0.5 text-xs">已選 A</span>
-          <span v-if="view.phase !== 'answering' && view.subjectChoice === 'A'" class="absolute right-3 top-3 rounded-full bg-amber-300 px-2.5 py-0.5 text-xs text-slate-900">👑 主角</span>
+          <span class="rounded-full bg-black/25 px-3 py-0.5 text-[11px] font-bold leading-tight tracking-widest text-white/90">選項 A</span>
+          <span class="text-[clamp(1rem,3.2vw,1.45rem)] leading-snug">{{ view.optionA }}</span>
+          <span v-if="view.myChoice === 'A'" class="rounded-full bg-black/30 px-3 py-0.5 text-xs">已選 A</span>
+          <span v-if="view.phase !== 'answering' && view.subjectChoice === 'A'" class="absolute right-3 top-2.5 rounded-full bg-amber-300 px-2.5 py-0.5 text-xs text-slate-900">👑 主角</span>
         </button>
 
         <button
           type="button"
           data-testid="tt-choice-b"
-          class="relative flex flex-col items-center justify-center rounded-3xl border-4 p-4 text-center font-black transition active:scale-[0.98]"
+          class="relative flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-3xl border-4 px-3 py-2.5 text-center font-black transition active:scale-[0.98] sm:min-h-[84px] sm:px-4 sm:py-3.5"
           :class="[
             view.phase !== 'answering' && view.subjectChoice === 'B'
               ? 'border-amber-300 bg-cyan-500/90 shadow-lg shadow-amber-400/30'
@@ -87,10 +87,10 @@ function reroll() {
           :disabled="!canAct"
           @click="choose('B')"
         >
-          <span class="text-xs tracking-widest text-white/80">選項 B</span>
-          <span class="mt-1 text-2xl leading-tight">{{ view.optionB }}</span>
-          <span v-if="view.myChoice === 'B'" class="mt-2 rounded-full bg-black/30 px-3 py-0.5 text-xs">已選 B</span>
-          <span v-if="view.phase !== 'answering' && view.subjectChoice === 'B'" class="absolute right-3 top-3 rounded-full bg-amber-300 px-2.5 py-0.5 text-xs text-slate-900">👑 主角</span>
+          <span class="rounded-full bg-black/25 px-3 py-0.5 text-[11px] font-bold leading-tight tracking-widest text-white/90">選項 B</span>
+          <span class="text-[clamp(1rem,3.2vw,1.45rem)] leading-snug">{{ view.optionB }}</span>
+          <span v-if="view.myChoice === 'B'" class="rounded-full bg-black/30 px-3 py-0.5 text-xs">已選 B</span>
+          <span v-if="view.phase !== 'answering' && view.subjectChoice === 'B'" class="absolute right-3 top-2.5 rounded-full bg-amber-300 px-2.5 py-0.5 text-xs text-slate-900">👑 主角</span>
         </button>
       </div>
 

@@ -105,13 +105,17 @@ function ensureGameStyles(): void {
   opacity: 0.72;
 }
 .spy-seat-name {
-  font-size: 16px;
+  font-size: clamp(13px, 1vw, 15px);
   font-weight: 900;
+  line-height: 1.22;
   text-align: center;
   max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
 }
 .spy-speech-note {
   font-size: 12px;

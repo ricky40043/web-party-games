@@ -9,6 +9,7 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { ACT_COUNT, ACT_SEC, BOMB_FUSE, BOSS_SEC, ITEM_R, StageStarLogic, roundTenth, type StarEvent } from './logic'
+import { layoutRespawnCapsules } from './hud-layout'
 import { ITEM_LOOK, StageStarScene, bombHeight } from './scene3d'
 import { ARIA_STEP_SEC, ariaNoteAt, transposeTo, voicedFreq } from './aria'
 import { VOCAL_TRACKS, type VocalGesture, type VocalMood, type VocalTrack } from './vocal-catalog'
@@ -472,18 +473,31 @@ class StageStarGame implements MiniGame {
     const actLeft = L.phase === 'act' ? L.phaseLeft() : ACT_SEC
     draw.timerBar(g, actLeft, ACT_SEC)
 
-    draw.roundRect(g, 24, 20, 520, 150, 24, 'rgba(30, 8, 20, 0.78)', 'rgba(255, 214, 120, 0.45)', 3)
+    draw.roundRect(g, 24, 20, 620, 150, 24, 'rgba(30, 8, 20, 0.8)', 'rgba(255, 214, 120, 0.45)', 3)
     draw.text(g, '🎭 舞台搶鏡王', 48, 58, 36, '#ffe9b0', 'left', 900)
     const actText = L.phase === 'break' ? `第 ${L.act} 幕結束・休息` : `第 ${L.act} / ${ACT_COUNT} 幕`
-    draw.text(g, actText, 360, 58, 28, '#ffd166', 'left', 800)
+    draw.text(g, actText, 380, 58, 28, '#ffd166', 'left', 800)
     const holder = L.holder ? this.name(L.holder) : null
     const holderTrack = L.holder ? this.assignments.get(L.holder) : null
+    const spotLine = holder ? `🎤 聚光燈：${holder}${holderTrack ? `・${holderTrack.label}` : ''}` : '🎤 聚光燈在地上，快搶！'
+    const spotFont = holderTrack ? 24 : 28
+    g.save()
+    g.font = `800 ${spotFont}px system-ui, "Noto Sans TC", "PingFang TC", sans-serif`
+    let displaySpotLine = spotLine
+    const maxSpotW = 568
+    if (g.measureText(displaySpotLine).width > maxSpotW) {
+      while (displaySpotLine.length > 4 && g.measureText(`${displaySpotLine}…`).width > maxSpotW) {
+        displaySpotLine = displaySpotLine.slice(0, -1)
+      }
+      displaySpotLine = `${displaySpotLine}…`
+    }
+    g.restore()
     draw.text(
       g,
-      holder ? `🎤 聚光燈：${holder}${holderTrack ? `・${holderTrack.label}` : ''}` : '🎤 聚光燈在地上，快搶！',
+      displaySpotLine,
       48,
       104,
-      holderTrack ? 26 : 28,
+      spotFont,
       holder ? (holderTrack?.spotColor ?? '#ffffff') : '#70e0ff',
       'left',
       800,
@@ -495,11 +509,15 @@ class StageStarGame implements MiniGame {
         : ''
     draw.text(g, bossLine, 48, 146, 24, L.boss ? '#ff7a90' : 'rgba(255,255,255,0.7)', 'left', 700)
 
-    // 角色頭上：持燈者、魔王、掉落倒數
+    // 角色頭上：持燈者、魔王、掉落倒數（集中避讓與防重疊排版）
+    const respawnItems: { id: string; x: number; y: number; left: number; hex: string }[] = []
+    const labelObstacles: { x: number; y: number; w: number; h: number }[] = []
     for (const p of L.players) {
       if (p.onStage) {
         // 圖示放在角色身體右側，不和頭上名牌、上方計時條重疊
         const k = L.scale(p.id)
+        const namePos = this.view.project(p.body.x, p.body.y, 2.55 * k)
+        if (namePos.ok) labelObstacles.push({ x: namePos.x, y: namePos.y, w: 185, h: 48 })
         const s = this.view.project(p.body.x, p.body.y, 1.5 * k)
         if (!s.ok) continue
         const dx = 54 * k
@@ -517,8 +535,28 @@ class StageStarGame implements MiniGame {
       } else if (L.phase === 'act') {
         const s = this.view.project(p.fallX, p.fallY, 1.2)
         if (!s.ok) continue
-        draw.roundRect(g, s.x - 90, s.y - 26, 180, 46, 23, 'rgba(0,0,0,0.65)', this.ctx.player(p.id)?.hex ?? '#fff', 3)
-        draw.text(g, `復活 ${Math.max(0, p.respawnLeft).toFixed(1)}`, s.x, s.y - 2, 26, '#ffffff', 'center', 800)
+        respawnItems.push({ id: p.id, x: s.x, y: s.y, left: p.respawnLeft, hex: this.ctx.player(p.id)?.hex ?? '#fff' })
+      }
+    }
+    if (respawnItems.length > 0) {
+      const placed = layoutRespawnCapsules(respawnItems, { width, height, obstacles: labelObstacles })
+      const byId = new Map(respawnItems.map((it) => [it.id, it]))
+      for (const box of placed) {
+        const meta = byId.get(box.id)!
+        if (Math.hypot(box.x - box.anchorX, box.y - box.anchorY) > 24) {
+          g.save()
+          g.strokeStyle = meta.hex
+          g.globalAlpha = 0.55
+          g.lineWidth = 2
+          g.setLineDash([5, 5])
+          g.beginPath()
+          g.moveTo(box.anchorX, box.anchorY)
+          g.lineTo(box.x, box.y)
+          g.stroke()
+          g.restore()
+        }
+        draw.roundRect(g, box.x - box.w / 2, box.y - box.h / 2, box.w, box.h, 23, 'rgba(10,12,24,0.82)', meta.hex, 3)
+        draw.text(g, `復活 ${Math.max(0, meta.left).toFixed(1)}`, box.x, box.y + 1, 25, '#ffffff', 'center', 800)
       }
     }
 

@@ -111,10 +111,14 @@ function ensureStyles() {
     }
     .b2048-player-name {
       font-weight: 900;
-      font-size: 15px;
-      white-space: nowrap;
+      font-size: 14px;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
       color: #f8fafc;
       min-width: 0;
     }

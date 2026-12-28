@@ -444,7 +444,7 @@ function create(ctx: GameContext): MiniGame {
               <span style="min-width:22px;text-align:center;font-size:14px;font-weight:900;flex-shrink:0;">${medal}</span>
               ${avatarHtml}
               <div style="min-width:0;flex:1;">
-                <div style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}${row.online ? '' : '（離線）'}</div>
+                <div style="font-size:14px;font-weight:900;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(row.name)}${row.online ? '' : '（離線）'}</div>
                 <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.7);">已劃 ${row.markedCount}/${engine.maxNumber}${row.wishNumber !== null ? `・喊 ${row.wishNumber}` : ''}</div>
               </div>
               <div style="text-align:right;flex-shrink:0;">

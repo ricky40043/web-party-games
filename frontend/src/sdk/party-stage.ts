@@ -315,11 +315,14 @@ const PARTY_STAGE_CSS = `
 .pa-spotlight-name {
   font-size: 15px;
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1.24;
   color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
   max-width: 100%;
 }
 .pa-spotlight-sm .pa-spotlight-name { font-size: 13px; }

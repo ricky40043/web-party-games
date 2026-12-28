@@ -258,7 +258,7 @@ function ensureStyles() {
       border: 1.5px solid rgba(255,255,255,0.14);
       background: rgba(15,23,42,0.58);
       min-width: 0;
-      max-width: 152px;
+      max-width: 224px;
     }
     .uc-roster-card.uc-is-turn {
       border-color: #fb923c;
@@ -281,11 +281,15 @@ function ensureStyles() {
     .uc-roster-name {
       font-size: 12px;
       font-weight: 900;
+      line-height: 1.18;
       color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 82px;
+      white-space: normal;
+      word-break: break-word;
+      max-width: 148px;
     }
     .uc-roster-score {
       font-family: ui-monospace, SFMono-Regular, monospace;
