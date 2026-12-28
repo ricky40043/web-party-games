@@ -115,13 +115,14 @@ class JuiceWorks implements MiniGame {
       if (this.now - at < 1) {
         const ok = last.doneAt !== null
         const msg = ok ? `🎉 第 ${last.no} 單出貨！` : last.scrapReason === 'timeout' ? `⌛ 第 ${last.no} 單逾時作廢` : `💥 第 ${last.no} 單做錯作廢`
-        draw.roundRect(g, 610, 420, 700, 110, 55, ok ? 'rgba(30,150,80,0.9)' : 'rgba(200,40,40,0.9)')
-        draw.text(g, msg, 960, 475, 50, '#fff')
+        // 放在工人名牌下方的地板，不蓋住工作台
+        draw.roundRect(g, 610, 966, 700, 92, 46, ok ? 'rgba(30,150,80,0.9)' : 'rgba(200,40,40,0.9)')
+        draw.text(g, msg, 960, 1012, 46, '#fff')
       }
     }
     if (this.now - this.shiftBannerAt < 2 && !this.over) {
-      draw.roundRect(g, 560, 420, 800, 110, 55, 'rgba(60,40,140,0.9)')
-      draw.text(g, '🔄 換班！看手機上的新按鈕', 960, 475, 48, '#fff')
+      draw.roundRect(g, 560, 966, 800, 92, 46, 'rgba(60,40,140,0.9)')
+      draw.text(g, '🔄 換班！看手機上的新按鈕', 960, 1012, 46, '#fff')
     }
     if (this.over) {
       draw.roundRect(g, 560, 400, 800, 180, 40, 'rgba(0,0,0,0.65)')

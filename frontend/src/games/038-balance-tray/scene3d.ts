@@ -655,9 +655,9 @@ export function buildCafeScene(players: RosterPlayer[], random: () => number): C
       // 1. 托盤 3D 傾側（誇張係數 1.35 讓 3D 視覺更立體直覺）
       const visualTiltScale = 1.35
       if (tray.outAt !== null) {
-        // 出局後托盤無力垂下，燈環轉灰
+        // 出局後托盤無力垂下（遠側下沉，不會翻起來擋住後面的人），燈環轉灰
         st.trayPivot.rotation.z = THREE.MathUtils.lerp(st.trayPivot.rotation.z, 0.35, Math.min(1, dt * 4))
-        st.trayPivot.rotation.x = THREE.MathUtils.lerp(st.trayPivot.rotation.x, 0.25, Math.min(1, dt * 4))
+        st.trayPivot.rotation.x = THREE.MathUtils.lerp(st.trayPivot.rotation.x, -0.2, Math.min(1, dt * 4))
         st.tiltArrow.visible = false
         if (!st.outApplied) {
           st.outApplied = true

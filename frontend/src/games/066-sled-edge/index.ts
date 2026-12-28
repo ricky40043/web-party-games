@@ -310,6 +310,7 @@ class SledEdgeGame implements MiniGame {
       } else if (ev.type === 'roundStart') {
         this.ctx.audio.beep(660, 0.14, 'triangle', 0.22)
         this.fallStart.clear()
+        this.raceCameraReady = false // 雪橇瞬間回到起點，鏡頭也直接切回去
         this.broadcastRoundStart()
       }
     }

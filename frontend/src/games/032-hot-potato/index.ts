@@ -356,7 +356,7 @@ class HotPotato implements MiniGame {
       bomb.root.rotation.y += dt * (1.8 + urgency * 4.5)
     }
 
-    this.arena.updateBombVisual(this.now, urgency)
+    this.arena.updateBombVisual(this.now, urgency, k >= 1)
 
     // 持續從引信尖端噴出火星粒子
     this.sparkAcc += dt

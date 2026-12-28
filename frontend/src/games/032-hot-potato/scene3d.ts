@@ -72,7 +72,7 @@ export interface VolcanoArenaRefs {
   explosion: ExplosionRig
   updateAmbient(dt: number, t: number): void
   setHolderHighlight(holderId: string | null, alive: Set<string>, t: number, urgency: number): void
-  updateBombVisual(t: number, urgency: number): void
+  updateBombVisual(t: number, urgency: number, held?: boolean): void
   updateExplosion(age: number | null, origin: THREE.Vector3): void
 }
 
@@ -82,6 +82,7 @@ export interface VolcanoArenaRefs {
  */
 export function buildVolcanoArena(players: RosterPlayer[], random: () => number = Math.random): VolcanoArenaRefs {
   const root = new THREE.Group()
+  let heldScale = 1
   const n = Math.max(1, players.length)
   const seatRadius = n <= 2 ? 4.2 : n <= 4 ? 5.2 : n <= 6 ? 6.2 : 7.0
   const arenaRadius = seatRadius + 2.5
@@ -301,11 +302,12 @@ export function buildVolcanoArena(players: RosterPlayer[], random: () => number 
       color: 0xff2a2a,
       transparent: true,
       opacity: 0.0,
-      side: THREE.DoubleSide,
+      side: THREE.BackSide, // 只畫人後面那半圈，光不會洗白人物
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
     const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.35, 9.5, 14, 1, true), beamMat)
+    beamMesh.renderOrder = -1 // 先於名牌畫，名牌不會泛白
     beamMesh.position.set(px, 4.8, pz)
     beamMesh.visible = false
     root.add(beamMesh)
@@ -452,11 +454,13 @@ export function buildVolcanoArena(players: RosterPlayer[], random: () => number 
       })
     },
 
-    updateBombVisual(t, urgency) {
+    updateBombVisual(t, urgency, held = false) {
       // urgency: 0 (剛開始) -> 1 (快爆炸)
       const pulseFreq = 7 + urgency * 26
       const pulse = 0.5 + 0.5 * Math.sin(t * pulseFreq)
-      const baseScale = 1.0 + urgency * 0.32 + pulse * (0.04 + urgency * 0.16)
+      // 捧在手上時縮小，才看得到拿的人
+      heldScale += ((held ? 0.72 : 1) - heldScale) * 0.25
+      const baseScale = heldScale * (1.0 + urgency * 0.32 + pulse * (0.04 + urgency * 0.16))
       const squash = 1 + Math.sin(t * pulseFreq * 1.2) * urgency * 0.08
       bomb.root.scale.set(baseScale * squash, baseScale / squash, baseScale * squash)
 

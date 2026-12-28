@@ -196,9 +196,10 @@ class ArrowRoute implements MiniGame {
       const group = groups.get(w.cell)!
       const k = group.indexOf(p.id)
       const n = group.length
-      const spread = n > 1 ? CELL * (n > 4 ? 0.25 : 0.19) : 0
-      const ox = n > 1 ? Math.cos((k / n) * Math.PI * 2 - Math.PI / 2) * spread : 0
-      const oz = n > 1 ? Math.sin((k / n) * Math.PI * 2 - Math.PI / 2) * spread : 0
+      const spread = n > 1 ? CELL * 0.27 : 0
+      const angle = (k / n) * Math.PI * 2 - Math.PI / 2 + 0.35 // 略轉一點，沒有兩個人前後對齊
+      const ox = n > 1 ? Math.cos(angle) * spread : 0
+      const oz = n > 1 ? Math.sin(angle) * spread : 0
       const base = this.scene3d.cellToWorld(m, w.cell % m.cols, Math.floor(w.cell / m.cols))
       out.set(p.id, { x: base.x + ox, z: base.z + oz })
     })

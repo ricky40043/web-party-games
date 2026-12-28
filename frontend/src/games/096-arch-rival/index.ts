@@ -229,10 +229,11 @@ class ArchRival implements MiniGame {
 
     // 段落提示
     if (this.started && !this.logic.over && this.logic.inPrep(this.now)) {
-      draw.roundRect(g, 560, 300, 800, 150, 30, 'rgba(27,19,64,0.8)')
-      draw.text(g, this.flash.text, 960, 345, 40, '#ffc12e')
+      // 放在橋下方的空地，不蓋住橋上的人
+      draw.roundRect(g, 560, 780, 800, 150, 30, 'rgba(27,19,64,0.8)')
+      draw.text(g, this.flash.text, 960, 825, 40, '#ffc12e')
       const left = Math.ceil(-this.logic.activeTime(this.now))
-      draw.text(g, `準備…${left}`, 960, 405, 36, '#fff')
+      draw.text(g, `準備…${left}`, 960, 885, 36, '#fff')
     }
     if (this.logic.over) {
       draw.roundRect(g, 610, 320, 700, 120, 30, 'rgba(27,19,64,0.85)')

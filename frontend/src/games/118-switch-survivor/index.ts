@@ -42,7 +42,7 @@ class Game extends ExpansionRound{
   ;(this.core.material as THREE.MeshStandardMaterial).color.setHex(reveal?(bad&&age>.6?0xff6b35:bad?0xcc3344:0x22c55e):0x3e536b)
   this.reactor.scale.setScalar(1+(reveal&&bad?Math.sin(age*24)*.04+Math.max(0,age-.6)*.35:0))
   this.lamps.forEach((l,j)=>(l.material as THREE.MeshStandardMaterial).color.setHex(reveal&&bad&&j>=Math.floor(age*3)?0xff3b30:reveal&&!bad?0x4ade80:0x293548))
-  this.chars.forEach((c,id)=>{const home=this.homes.get(id)!,alive=this.logic.alive.includes(id),active=id===this.logic.current;let target=home;if(active&&!this.logic.over)target=new THREE.Vector3(reveal?(this.logic.selected-(count-1)/2)*1.85:0,0,2.05);else if(!alive)target=new THREE.Vector3(home.x,0,7.9);c.setLabelVisible(!active||this.logic.over);c.root.position.lerp(target,Math.min(1,dt*8));const cap=active&&reveal?this.switches[this.logic.selected]:undefined,pressing=!!cap&&age<.55&&c.root.position.distanceTo(target)<.5
+  this.chars.forEach((c,id)=>{const home=this.homes.get(id)!,alive=this.logic.alive.includes(id),active=id===this.logic.current;let target=home;if(active&&!this.logic.over)target=new THREE.Vector3(reveal?(this.logic.selected-(count-1)/2)*1.85:0,0,2.05);else if(!alive)target=new THREE.Vector3(home.x,0,7.9);c.root.position.lerp(target,Math.min(1,dt*8));c.setLabelVisible((!active||this.logic.over)&&c.root.position.distanceTo(target)<1);const cap=active&&reveal?this.switches[this.logic.selected]:undefined,pressing=!!cap&&age<.55&&c.root.position.distanceTo(target)<.5
    c.pin(pressing?{rightHand:pinOn(cap!,{x:0,y:cap!.children[1].position.y+.21,z:.12},{fingers:{x:0,y:-.3,z:-1},palm:{x:0,y:-1,z:0},fist:.15})}:null)
    c.setAnimation(!alive?'lose':active&&reveal&&!pressing&&age>=.55?(bad?'hit':'jump'):'idle')})
  }

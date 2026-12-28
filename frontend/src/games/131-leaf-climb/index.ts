@@ -36,8 +36,8 @@ class Game extends ExpansionRound{
    l.scroll=THREE.MathUtils.lerp(l.scroll,target,Math.min(1,dt*12))
    const base=Math.max(0,Math.floor(l.scroll)-1)
    l.trunk.position.y=5.1
-   l.leaves.forEach((leaf,k)=>{const level=base+k,side=this.logic.leaves[level];leaf.visible=side!==undefined;leaf.position.set((side??1)*.76,(level-l.scroll)*SPACE+.17,0);leaf.rotation.z=(side??1)*.14;(leaf.material as THREE.MeshStandardMaterial).color.setHex(level===p.level+1?0xfbbf24:level%2?0x4ade80:0x22c55e)})
-   const c=this.chars.get(id)!;c.root.position.set(pose.x*.76,(pose.level-l.scroll)*SPACE+.27+pose.air,pose.out*.85)
+   l.leaves.forEach((leaf,k)=>{const level=base+k,side=this.logic.leaves[level];leaf.visible=side!==undefined;leaf.position.set((side??1)*.76,(level-l.scroll)*SPACE+.17,-.8*THREE.MathUtils.clamp(level-pose.level,0,1));leaf.rotation.z=(side??1)*.14;(leaf.material as THREE.MeshStandardMaterial).color.setHex(level===p.level+1?0xfbbf24:level%2?0x4ade80:0x22c55e)})
+   const c=this.chars.get(id)!;c.root.position.set(pose.x*.76,(pose.level-l.scroll)*SPACE+.27+pose.air,pose.out*.85+.2)
    c.setFacing(p.move?Math.atan2(p.move.toSide-p.move.fromSide,1.4):0)
    c.setAnimation(p.move?(p.move.miss?'hit':'jump'):'idle')
   }

@@ -30,7 +30,7 @@ class KartDashGame implements MiniGame {
   private particles!: three.ParticleSystem
   private artStyle: three.ArtStyle = 'classic'
   private assets!: three.AssetManager
-  private groupCamera!: three.GroupCameraController
+  private groupCamera!: three.SideRaceCamera
   private playCameraSnapped = false
   private chars = new Map<string, three.PartyCharacter>()
   private hud!: Canvas2D
@@ -93,15 +93,11 @@ class KartDashGame implements MiniGame {
     this.assets = new three.AssetManager(this.artStyle)
     this.engine.scene.add(this.assets.root)
     this.engine.canvas.dataset.artStyle = this.artStyle
-    this.groupCamera = new three.GroupCameraController({
-      preset: 'racing-chase',
+    this.groupCamera = new three.SideRaceCamera({ // 繞圈賽：只借它避開 HUD 的取景，不預留前方
       direction: [0, 0.56, 0.83],
-      lookAtOffset: [0, 0.9, -1.5],
+      lead: 0,
       fov: 42,
       minDistance: 17,
-      marginRatio: 0.1,
-      maxDistance: 74,
-      bounds: { minX: -24, maxX: 24, minZ: -16, maxZ: 16 },
     })
 
     if (this.artStyle === 'detailed') {

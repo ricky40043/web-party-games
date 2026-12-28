@@ -40,7 +40,7 @@ class RedLight implements MiniGame {
 
   // 角色動態與演出狀態
   private visualX = new Map<string, number>()
-  private raceCamera = new three.SideRaceCamera({ finishX: TRACK_LEN, safe: { top: 0.58 } })
+  private raceCamera = new three.SideRaceCamera({ direction: [-0.62, 0.85, 0.72], finishX: TRACK_LEN, safe: { top: 0.58 } })
   private raceCameraReady = false
   private bump = new Map<string, number>()
   private dustCooldown = new Map<string, number>()

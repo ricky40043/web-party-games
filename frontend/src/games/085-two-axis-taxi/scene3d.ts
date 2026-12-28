@@ -138,8 +138,10 @@ export class TaxiScene {
         if (!player) return []
         const ch = new three.PartyCharacter(player, ctx.players.indexOf(player))
         ch.setLabelVisible(false)
-        ch.root.scale.setScalar(0.65)
-        ch.root.position.set(-0.1, 0.96, (i - (cab.team.members.length - 1) / 2) * 0.52)
+        // 從天窗探出上半身，不會懸在車外
+        const seats = cab.team.members.length
+        ch.root.scale.setScalar(0.6)
+        ch.root.position.set(-0.1, 0.5, (i - (seats - 1) / 2) * Math.min(0.42, 0.84 / seats))
         ch.setFacing(Math.PI / 2)
         car.add(ch.root)
         return [ch]
