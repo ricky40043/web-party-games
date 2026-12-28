@@ -61,9 +61,6 @@ class SledEdgeGame implements MiniGame {
   private camPos = new THREE.Vector3()
   private camLook = new THREE.Vector3()
   private mainCamPos = new THREE.Vector3()
-  /** The cliff edge is always in view: judging the distance to it is the game. */
-  private raceCamera = new three.SideRaceCamera({ direction: [-0.05, 0.5, 0.86], lead: 0 })
-  private raceCameraReady = false
   private mainCamLook = new THREE.Vector3()
   private introCamPos = new THREE.Vector3()
   private introCamLook = new THREE.Vector3()
@@ -310,7 +307,6 @@ class SledEdgeGame implements MiniGame {
       } else if (ev.type === 'roundStart') {
         this.ctx.audio.beep(660, 0.14, 'triangle', 0.22)
         this.fallStart.clear()
-        this.raceCameraReady = false // 雪橇瞬間回到起點，鏡頭也直接切回去
         this.broadcastRoundStart()
       }
     }
@@ -463,17 +459,15 @@ class SledEdgeGame implements MiniGame {
   }
 
   private updatePlayCamera(dt: number) {
-    const targets: three.CameraTarget[] = [{ id: 'edge', x: EDGE_X, y: 0, z: 0, height: 3, radius: 2 }]
-    this.scene3d.sleds.forEach((rig, id) => {
-      const at = rig.group.position
-      targets.push({ id, x: Math.min(at.x, EDGE_X), y: Math.max(0, at.y), z: at.z, height: 3, radius: 1.6 })
-    })
-    this.raceCamera.update(this.engine.camera, targets, dt, { snap: !this.raceCameraReady })
-    this.raceCameraReady = true
+    const k = Math.min(1, dt * 5)
+    this.camPos.lerp(this.mainCamPos, k)
+    this.camLook.lerp(this.mainCamLook, k)
+    this.engine.camera.position.copy(this.camPos)
     if (this.shake > 0.01) {
       this.engine.camera.position.x += Math.sin(this.now * 79) * this.shake
       this.engine.camera.position.y += Math.cos(this.now * 97) * this.shake
     }
+    this.engine.camera.lookAt(this.camLook)
   }
 
   private currentRanks(): three.RankItem[] {
