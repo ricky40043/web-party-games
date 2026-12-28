@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import {
   AnimatedCharacterModel,
   REQUIRED_CLIPS,
+  UNLIT_OVERRIDE_BRIGHTNESS,
   UNLIT_OVERRIDE_CHARACTERS,
   applyUnlitCharacterOverride,
   hasApprovedModel,
@@ -74,9 +75,12 @@ describe('applyUnlitCharacterOverride', () => {
       expect(applyUnlitCharacterOverride(id, root)).toBe(true)
 
       const converted = meshA.material as unknown as THREE.MeshBasicMaterial
+      const expectedColor = new THREE.Color(0xf4e2d1).multiplyScalar(UNLIT_OVERRIDE_BRIGHTNESS[id])
       expect(converted).toBeInstanceOf(THREE.MeshBasicMaterial)
       expect(converted.name).toBe(`${id}_mat`)
-      expect(converted.color.getHex()).toBe(0xf4e2d1)
+      expect(converted.color.r).toBeCloseTo(expectedColor.r, 5)
+      expect(converted.color.g).toBeCloseTo(expectedColor.g, 5)
+      expect(converted.color.b).toBeCloseTo(expectedColor.b, 5)
       expect(converted.map).toBe(tex)
       expect(converted.alphaMap).toBe(alphaMap)
       expect(converted.transparent).toBe(true)
@@ -117,5 +121,23 @@ describe('applyUnlitCharacterOverride', () => {
       expect(mesh.material).toBe(mat)
       expect(disposeSpy).not.toHaveBeenCalled()
     }
+  })
+
+  it('逐角色套用線性亮度倍率並維持 toneMapped，炭治郎不被調暗', () => {
+    for (const id of TARGET_IDS) {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff })
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat)
+      const root = new THREE.Group()
+      root.add(mesh)
+
+      expect(applyUnlitCharacterOverride(id, root)).toBe(true)
+      const converted = mesh.material as unknown as THREE.MeshBasicMaterial
+      const factor = UNLIT_OVERRIDE_BRIGHTNESS[id]
+      expect(converted.color.r).toBeCloseTo(factor, 5)
+      expect(converted.color.g).toBeCloseTo(factor, 5)
+      expect(converted.color.b).toBeCloseTo(factor, 5)
+      expect(converted.toneMapped).toBe(true)
+    }
+    expect(UNLIT_OVERRIDE_BRIGHTNESS.tanjiro).toBe(1)
   })
 })
