@@ -48,6 +48,8 @@ export abstract class ExpansionRound implements MiniGame {
   private lastInput=new Map<string,{at:number;type:string}>()
   private autoDriven=new Set<string>()
   private framing!:ComposedGameplayFraming|FieldFraming
+  /** Set by a game whose backdrop would end up behind the timer if the camera moved in. */
+  protected keepsFraming=false
   private backdrop?: ReturnType<typeof buildVisualBackdrop> & { dispose?: () => void }
   private worldFeedback?:WorldFeedback
   private sceneryDressing?:THREE.Group
@@ -108,7 +110,7 @@ export abstract class ExpansionRound implements MiniGame {
     const theme=visualTheme(this.ctx.gameId,this.title)
     const world=worldForGame(this.ctx.gameId)
     // Rhythm games keep the framing their lanes were laid out for.
-    this.framing=isRhythmGame(this.ctx.gameId)?new ComposedGameplayFraming():new FieldFraming()
+    this.framing=isRhythmGame(this.ctx.gameId)||this.keepsFraming?new ComposedGameplayFraming():new FieldFraming()
     this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x38bdf8,skyBottom:0xfff2cf,fogColor:0xe0f2fe,...(world?worldSky(world):this.polishedVisuals?visualSky(theme):{}),fogNear:60,fogFar:180,fov:43})
     if(this.engine.renderer){
       this.engine.renderer.setPixelRatio(this.polishedVisuals?Math.min(window.devicePixelRatio||1,this.ctx.players.length>4?1.25:1.5):1)

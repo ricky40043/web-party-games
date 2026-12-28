@@ -72,7 +72,7 @@ class SodaShake implements MiniGame {
       const st = this.scene3d.stations.get(p.id)!
       ch.root.position.copy(st.charPos)
       // 面向 +Z 鏡頭並微轉向身旁的汽水瓶
-      ch.setFacing(1.2)
+      ch.setFacing(1.42)
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)

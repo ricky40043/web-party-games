@@ -408,7 +408,7 @@ function createSodaStation(
   root.add(tableTop)
 
   // 動物站立世界座標（站在桌旁左側，稍微朝前）
-  const charPos = new THREE.Vector3(x - 0.62, y, z + 0.1)
+  const charPos = new THREE.Vector3(x - 0.84, y, z + 0.26)
 
   // ── 安全高區金色光環（繞著汽水瓶底部桌面） ──
   const bottleLocalX = 0.16
