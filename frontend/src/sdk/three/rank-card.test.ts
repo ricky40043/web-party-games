@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layoutRankCard } from './stage'
+import { layoutPodiumRow, layoutRankCard } from './stage'
 
 // 中文字約等於字級寬，英數約 0.58
 const measure = (t: string, size: number) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1 : 0.58), 0) * size
@@ -22,5 +22,24 @@ describe('名次卡排版', () => {
   })
   it('放得下時維持原本的一行與字級', () => {
     expect(layoutRankCard(measure, '小晴', '0 分', 280, false)).toEqual({ name: '小晴', nameSize: 22, statSize: 21, twoLines: false })
+  })
+})
+
+describe('頒獎台完整排名卡排版', () => {
+  it('長名字與 026 長成績之間至少保留 16px 間距不黏字', () => {
+    const innerW = 488 - 28
+    const available = innerW - 66 - 8
+    const longStats = ['跳 0 下・2.5 秒淘汰', '跳 5 下・8.3 秒淘汰', '存活 58.3 秒', '120 分']
+    for (const stat of longStats) {
+      for (const name of ['小晴', '星光閃耀的藍綠髮少年A', '超級無敵海景大法師02']) {
+        const row = layoutPodiumRow(measure, name, stat, innerW)
+        const nameW = measure(row.name, row.nameSize)
+        const statW = measure(stat, row.statSize)
+        expect(nameW + 16 + statW).toBeLessThanOrEqual(available + 0.01)
+        expect(row.statSize).toBeGreaterThanOrEqual(16)
+      }
+    }
+    const shortRow = layoutPodiumRow(measure, '小晴', '120 分', innerW)
+    expect(shortRow).toEqual({ name: '小晴', nameSize: 22, statSize: 20 })
   })
 })

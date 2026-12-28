@@ -593,6 +593,41 @@ export function drawHudRankBar(
   })
 }
 
+export function layoutPodiumRow(
+  measure: (text: string, size: number) => number,
+  name: string,
+  stat: string,
+  innerW = 460,
+): { name: string; nameSize: number; statSize: number } {
+  const chars = [...name]
+  const gap = 16
+  const medalLeft = 66
+  const rightPad = 8
+  const usable = Math.max(80, innerW - medalLeft - rightPad)
+
+  // 先嘗試維持 20px 成績與 22px 名字；放不下時依序縮成績字級（20→16）再縮名字字級（22→18）並安全截斷
+  for (let statSize = 20; statSize >= 16; statSize--) {
+    const statW = measure(stat, statSize)
+    const nameMaxW = usable - gap - statW
+    if (nameMaxW <= 0) continue
+    const fullChars = Math.min(8, chars.length)
+    for (let nameSize = 22; nameSize >= 18; nameSize--) {
+      const fullText = chars.slice(0, fullChars).join('')
+      if (measure(fullText, nameSize) <= nameMaxW) {
+        return { name: fullText, nameSize, statSize }
+      }
+    }
+    const nameSize = 18
+    if (measure(chars.slice(0, Math.min(4, chars.length)).join(''), nameSize) <= nameMaxW || statSize === 16) {
+      let cut = Math.min(8, chars.length)
+      while (cut > 1 && measure(`${chars.slice(0, cut).join('')}…`, nameSize) > nameMaxW) cut--
+      const candidate = cut === chars.length ? chars.join('') : `${chars.slice(0, cut).join('')}…`
+      return { name: candidate, nameSize, statSize }
+    }
+  }
+  return { name: chars.slice(0, 4).join(''), nameSize: 18, statSize: 16 }
+}
+
 /** 共用頒獎典禮 HUD（頂部標題 + 右下完整排名卡，不遮中央 3D 頒獎台） */
 export function drawPodiumHud(
   g: CanvasRenderingContext2D,
@@ -606,13 +641,17 @@ export function drawPodiumHud(
   draw.roundRect(g, 580, 24, 760, 78, 39, 'rgba(15, 23, 42, 0.84)', '#facc15', 5)
   draw.text(g, `🏆 ${title} 🏆`, 960, 64, 42, '#facc15')
 
-  const panelW = 430
+  const panelW = 488
   const rowH = 52
   const panelH = 54 + ranks.length * rowH + 14
   const px = width - panelW - 36
   const py = height - panelH - 32
   draw.roundRect(g, px, py, panelW, panelH, 24, 'rgba(15, 23, 42, 0.84)', 'rgba(255,255,255,0.28)', 3)
   draw.text(g, '完整排名', px + panelW / 2, py + 29, 25, '#fde047')
+  const measure = (text: string, size: number) => {
+    g.font = `800 ${size}px ${HUD_FONT}`
+    return g.measureText(text).width
+  }
   ranks.forEach((entry, i) => {
     const p = byId.get(entry.id)
     if (!p) return
@@ -620,8 +659,9 @@ export function drawPodiumHud(
     draw.roundRect(g, px + 14, ry, panelW - 28, rowH - 8, 14, 'rgba(255,255,255,0.08)', p.hex, 2)
     const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`
     draw.text(g, medal, px + 44, ry + 22, 23, '#ffffff')
-    draw.text(g, p.name.slice(0, 6), px + 80, ry + 22, 23, '#ffffff', 'left')
-    draw.text(g, entry.stat, px + panelW - 24, ry + 22, 20, '#fde047', 'right')
+    const row = layoutPodiumRow(measure, p.name, entry.stat, panelW - 28)
+    draw.text(g, row.name, px + 80, ry + 22, row.nameSize, '#ffffff', 'left')
+    draw.text(g, entry.stat, px + panelW - 22, ry + 22, row.statSize, '#fde047', 'right')
   })
 }
 
