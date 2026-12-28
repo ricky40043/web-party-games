@@ -110,6 +110,24 @@ func (c *Client) leaveCurrent() {
 	}
 }
 
+// joinedAlready 這條連線已經是這間房的玩家時，回傳與首次加入相同的身分；否則回傳 nil。
+// 手機等不到第一份回覆會在同一條連線重送 JOIN_ROOM，不能因此多占一席或丟掉原本的身分。
+// 身分只看連線本身的綁定，不看 payload。
+func (c *Client) joinedAlready(r *room.Room) map[string]any {
+	roomID, playerID, isHost := c.identity()
+	if isHost || playerID == "" || roomID != r.ID {
+		return nil
+	}
+	r.Lock()
+	defer r.Unlock()
+	p, ok := r.Players[playerID]
+	if !ok || p.ConnID != c.ID {
+		return nil
+	}
+	r.Touch()
+	return c.hub.withSnapshot(r, map[string]any{"roomId": r.ID, "playerId": p.ID, "playerToken": p.Token})
+}
+
 func (c *Client) handleJoinRoom(raw json.RawMessage) {
 	var req struct {
 		RoomID     string `json:"roomId"`
@@ -123,6 +141,10 @@ func (c *Client) handleJoinRoom(raw json.RawMessage) {
 	r, err := c.hub.rooms.Get(req.RoomID)
 	if err != nil {
 		c.fail(err)
+		return
+	}
+	if data := c.joinedAlready(r); data != nil {
+		c.sendMessage("JOIN_SUCCESS", data)
 		return
 	}
 	c.leaveCurrent()

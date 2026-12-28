@@ -52,11 +52,18 @@ function linkedFiles(url: string, body: unknown): string[] {
 
 const requested = new Set<string>()
 
+/** fetch resolves on 404 and 503 too; an error page must not count as a downloaded asset. */
+async function download(url: string): Promise<ArrayBuffer> {
+  const res = await fetch(url, { priority: 'low' } as RequestInit)
+  if (!res.ok) throw new Error(`${res.status} ${url}`)
+  return res.arrayBuffer()
+}
+
 /**
  * Downloads a game's ground, sky and scenery into the browser cache while the instructions are on screen. They used to
  * start downloading at the countdown, so the first round of a game was played on flat colours for several seconds.
  */
-export async function preloadGameAssets(gameId: string, get: (url: string) => Promise<unknown> = (url) => fetch(url, { priority: 'low' } as RequestInit).then((r) => r.arrayBuffer())) {
+export async function preloadGameAssets(gameId: string, get: (url: string) => Promise<unknown> = download) {
   if (hostArtStyle.resolveEffective(gameId) !== 'detailed') return
   const queue: string[] = []
   const add = (urls: string[]) => urls.forEach((url) => {
