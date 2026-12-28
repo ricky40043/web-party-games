@@ -93,7 +93,7 @@ const HEX = ['#ea666f', '#5ca5e7', '#e6c34f', '#6cc69a', '#a855f7', '#fb923c', '
 
 let rt: any
 /** 開一局、等資產就緒、暖機，再量 seconds 秒。遊戲留著，讓外面量記憶體；之後呼叫 finish()。 */
-W.measure = async (id: string, want: number, seconds: number, cast: string[], warm = 3000) => {
+W.measure = async (id: string, want: number, seconds: number, cast: string[], warm = 3000, countdown = false) => {
   const stage = document.getElementById('stage')!
   const errors: string[] = []
   addEventListener('error', (e) => errors.push(e.message))
@@ -111,10 +111,25 @@ W.measure = async (id: string, want: number, seconds: number, cast: string[], wa
     sendToPlayers: (s: any, to: any) => { for (const p of to ?? players.map((x: any) => x.id)) phone[p] = { ...phone[p], ...s } },
   } as any)
   await rt.init()
+  const initMs = Math.round(performance.now() - t0)
+  const causes: any[] = []
+  const note = (now: number, ms: number, phase: string) => { const c = takeCause(); if (ms > 50) causes.push({ at: Math.round(now - origin) / 1000, ms: Math.round(ms), work: Math.round(work), phase, ...c }) }
+  // 倒數期間（init 之後到開始）的停頓另外記成 prepWorstMs
+  let origin = performance.now(), prev = origin, prepWorstMs = 0
+  const prepFrame = async () => {
+    await frame()
+    const now = performance.now()
+    prepWorstMs = Math.max(prepWorstMs, now - prev)
+    note(now, now - prev, 'prep'); work = 0
+    prev = now
+  }
+  takeCause()
   // 就緒：角色模型與場景資產都不在載入中，且 1 秒沒有新檔案。扣掉這段等待。
   let settled = false
-  while (performance.now() - t0 < 60000) {
-    await frame()
+  // countdown 模式照正式流程：開局 3 秒倒數一到就開始，不等素材到齊，也沒有暖機。
+  if (countdown) while (performance.now() - t0 < 3000) await prepFrame()
+  else while (performance.now() - t0 < 60000) {
+    await prepFrame()
     const busy = [...chars].some((c) => c.modelQuality === 'loading') || [...stage.querySelectorAll('canvas')].some((c) => c.dataset.detailedScene === 'loading')
     if (busy) lastResource = performance.now()
     else if (performance.now() - Math.max(lastResource, t0) > 1000) { settled = true; break }
@@ -151,8 +166,7 @@ W.measure = async (id: string, want: number, seconds: number, cast: string[], wa
 
   // 暖機（預設 3 秒）：編譯著色器、首次上傳貼圖的停頓另外記成 startupWorstMs
   let last = performance.now(), startupWorstMs = 0
-  const causes: any[] = [], origin = last
-  const note = (now: number, ms: number, phase: string) => { const c = takeCause(); if (ms > 50) causes.push({ at: Math.round(now - origin) / 1000, ms: Math.round(ms), work: Math.round(work), phase, ...c }) }
+  origin = last
   takeCause()
   for (const end = last + warm; last < end; ) {
     await frame()
@@ -179,7 +193,7 @@ W.measure = async (id: string, want: number, seconds: number, cast: string[], wa
   }
   const avg = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)) * 10) / 10
   return {
-    id, players: n, settled, loadMs, startupWorstMs: Math.round(startupWorstMs), intervals,
+    id, players: n, settled, initMs, loadMs, prepWorstMs: Math.round(prepWorstMs), startupWorstMs: Math.round(startupWorstMs), intervals,
     causes, cpuMs: avg(works), drawCalls: Math.round(avg(calls)), drawCallsMax: Math.max(0, ...calls), triangles: Math.round(avg(tris)),
     textures: gl.textures, buffers: gl.buffers, characters: chars.size,
     /** 沒跑到量測結束就分出勝負的話，後段量到的是結算畫面 */

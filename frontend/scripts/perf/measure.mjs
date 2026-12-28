@@ -27,6 +27,8 @@ const { values: o } = parseArgs({
     cast: { type: 'string', default: 'broadside-54,vroid-sunshine,broadside-100,broadside-1103,anya,conan,cc-sakura,drive-red' },
     out: { type: 'string', default: '' },
     scan: { type: 'boolean', default: false },
+    /** countdown：照正式流程，3 秒倒數一到就開始，不等素材到齊 */
+    start: { type: 'string', default: 'settled' },
     'max-load': { type: 'string', default: '8' },
     'build-only': { type: 'boolean', default: false },
   },
@@ -103,7 +105,7 @@ async function measure(id, players, seconds) {
     }
     const heapBeforeMb = await heap()
     const run = await Promise.race([
-      page.evaluate(([a, b, c, d, e]) => window.measure(a, b, c, d, e), [full, players, seconds, o.cast.split(','), o.scan ? 800 : 3000]),
+      page.evaluate(([a, b, c, d, e, f]) => window.measure(a, b, c, d, e, f), [full, players, seconds, o.cast.split(','), o.start === 'countdown' ? 0 : o.scan ? 800 : 3000, o.start === 'countdown']),
       new Promise((_, no) => setTimeout(() => no(new Error('逾時')), 90000 + seconds * 1000)),
     ])
     if (/swiftshader|llvmpipe|software/i.test(run.renderer)) throw new Error(`沒有用到顯示卡（${run.renderer}），數字不能用`)
