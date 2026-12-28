@@ -132,7 +132,7 @@ export function buildColdFrontScene(players: RosterPlayer[]): ColdFrontSceneRefs
   field.position.y = -0.15
   field.receiveShadow = true
   root.add(field)
-  // 雪坡起伏
+  // 雪坡起伏：頂端（.025）必須低於暖圈光暈（.03 起），否則會蓋住半個暖圈
   const driftGeo = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2)
   const driftMat = toonMat(0xffffff, 0.9)
   for (const [x, z, sx, sz] of [
@@ -142,7 +142,7 @@ export function buildColdFrontScene(players: RosterPlayer[]): ColdFrontSceneRefs
     [-6, 5, 3.6, 1.2],
   ]) {
     const d = new THREE.Mesh(driftGeo, driftMat)
-    d.scale.set(sx, 0.16, sz)
+    d.scale.set(sx, 0.045, sz)
     d.position.set(x, -0.02, z)
     d.receiveShadow = true
     d.userData.groundRound = true
