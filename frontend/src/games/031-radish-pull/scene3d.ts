@@ -676,7 +676,7 @@ export function buildFarmScene(players: RosterPlayer[], count = RADISHES): FarmS
 
     const charBasePos = new THREE.Vector3(x - 1.05, y + SOIL_TOP_Y - 0.02, z + 0.14)
     const radishWorldPos = new THREE.Vector3(x + radishLocalX, y + SOIL_TOP_Y + 0.3, z + radishLocalZ)
-    const popupWorldPos = new THREE.Vector3(x + 0.2, y + SOIL_TOP_Y + 2.65, z)
+    const popupWorldPos = new THREE.Vector3(x + 0.2, y + SOIL_TOP_Y + 3.6, z) // 高過名牌
 
     plots.set(p.id, {
       playerId: p.id,
