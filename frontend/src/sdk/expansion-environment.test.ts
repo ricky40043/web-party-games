@@ -22,13 +22,6 @@ describe('complete expansion environments and closer framing',()=>{
    dispose(scene.root)
   }
  })
- it('keeps the space set just as full with detailed models',()=>{
-  for(const id of ids.filter(v=>habitatForGame(v)==='space')){
-   const scene=buildEnvironment(expansionWorlds[id],id,bounds,eye,look,true)
-   expect(scene.instances,String(id)).toBeGreaterThan(60)
-   dispose(scene.root)
-  }
- })
  it('copies the exact gameplay perspective and leaves gameplay independent',()=>{
   const field=new THREE.Group()
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(16,1,12));field.add(mesh)

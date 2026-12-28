@@ -193,12 +193,6 @@ export function buildEnvironment(design:WorldDesign,id:number,bounds:THREE.Box3,
    }else rock(mix(a,b,rnd()),x,base-5+rnd()*4,z,4,2.8,4)
   }
   for(let i=0;i<40;i++)add('ball',0xffefd3,(rnd()-.5)*120,base-15+rnd()*45,far+25+rnd()*35,.12,.12,.12)
-  // Far companions fill the two rear corners. Added last so every earlier prop keeps its seeded position.
-  if(habitat==='space'&&detailed)for(let i=0;i<6;i++){
-   const s=i%2?1:-1,x=s*(span+9+(i>>1)*6+rnd()*3),z=far+5+rnd()*10
-   if(i<2)spaceSpots.push({...toWorld(x,base+2+rnd()*3,z,rnd()*Math.PI*2),height:4.5+rnd()*1.5})
-   else boulderSpots.push({...toWorld(x,base+1+rnd()*8,z,rnd()*Math.PI*2),height:2.4+rnd()*2,tint:0x8fa3bf,emissive:0x1e293b,emissiveIntensity:0.3})
-  }
  }else{
   const snowFrost=habitat==='snow'?{tint:0xe8f5ff,emissive:0x7aa6cc,emissiveIntensity:0.48}:{}
   for(let i=0;i<11;i++){
