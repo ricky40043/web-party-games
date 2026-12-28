@@ -22,6 +22,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected teams(){return this.logic.teamOf}
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.rafts[this.logic.teamOf[p.id]].score+' 金幣']))}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅隊 '+this.logic.rafts.red.score+' ｜ 藍隊 '+this.logic.rafts.blue.score+' ｜ 金幣1 / 錢袋5',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.rafts.red.score+' ｜ 藍隊 '+this.logic.rafts.blue.score+' ｜ 金幣1 / 錢袋5')}
 }
 export default defineGame({gameId:"165-raft-treasure",thumbnail:"🛶",instructions:["搖桿決定方向，連按划槳鍵推動共用木筏，隊員方向相反會抵消。","追逐水面落下的金幣1分、錢袋5分；槌子使木筏暈眩。","每隊共享得分及動力補正，30秒收集最多者勝。"],controller:{"type":"joystick","actionButton":"划槳"},scoring:{unit:"團隊分"},create:ctx=>new Game(ctx)})

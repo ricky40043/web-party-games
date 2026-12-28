@@ -27,6 +27,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected teams(){return this.logic.teamOf}
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.kitchens[this.logic.teamOf[p.id]].score+' 分']))}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅隊 '+LABELS[this.logic.kitchens.red.stage]+' ｜ 藍隊 '+LABELS[this.logic.kitchens.blue.stage]+' ｜ 綠燈時按鍵',960,126,27,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+LABELS[this.logic.kitchens.red.stage]+' ｜ 藍隊 '+LABELS[this.logic.kitchens.blue.stage]+' ｜ 綠燈時按鍵',27)}
 }
 export default defineGame({gameId:"164-cherry-relay",thumbnail:"🍒",instructions:["按大螢幕顯示的綠色時機窗抓取櫻桃。","抓取者再按拋出，接力隊友抓住後放進籃子，四步完成得分；大小不同使時機窗改變。","每完成一組輪換角色，單人隊自行完成四步；30秒最高隊分勝。"],controller:{"type":"single-button","label":"抓／傳／接／放"},scoring:{unit:"團隊分"},create:ctx=>new Game(ctx)})

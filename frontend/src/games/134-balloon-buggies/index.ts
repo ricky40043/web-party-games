@@ -26,6 +26,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'上下前進後退｜左右轉向',undefined,this.logic.cars[id].outAt!==null||this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.alive.length+' 人',960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.alive.length+' 人',30)}
 }
 export default defineGame({gameId:'134-balloon-buggies',thumbnail:'🎈',instructions:['上下控制前進與後退，左右讓車身旋轉。','用車頭尖端刺破對手後方的氣球；撞牆或撞車會短暫暈眩。','氣球爆破即淘汰，30秒內最後存活者獲勝；存活多人平手。'],controller:{type:'joystick'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

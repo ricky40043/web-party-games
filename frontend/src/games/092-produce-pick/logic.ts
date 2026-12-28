@@ -175,7 +175,10 @@ export class ProducePickLogic {
     this.ids.forEach((id) => {
       const g = this.gardenOf.get(id)
       if (!g) return
-      out[id] = `${g.team.name} 出貨 ${g.shipped} 張｜採 ${this.used.get(id) ?? 0}、爛 ${this.rotted.get(id) ?? 0}`
+      const rot = this.rotted.get(id) ?? 0
+      const lost = g.team.members.reduce((n, m) => n + (this.rotted.get(m) ?? 0), 0) * this.rotPenalty
+      const total = Math.round(this.teamScore(g) * 10) / 10
+      out[id] = `${g.team.name} ${total} 分（出貨 ${g.shipped} 張，爛掉扣 ${lost}）｜你採 ${this.used.get(id) ?? 0}、爛 ${rot}`
     })
     return out
   }

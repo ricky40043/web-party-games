@@ -12,7 +12,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private stunFx=0
  protected renderGame(_dt:number,now:number){const c=this.logic.cart;this.wagon.position.set(c.x,.02,c.z);if(this.started&&this.logic.stunUntil>now&&this.logic.stunUntil!==this.stunFx){this.stunFx=this.logic.stunUntil;this.particles.spawnSparks(c.x,.8,c.z,0xffb86c,12)}this.wagon.rotation.z=now<this.logic.stunUntil?.05*Math.sin(now*22):0;this.claws.forEach((m,i)=>{const q=this.logic.claws[i],active=this.logic.active(q,now);m.position.x=active?q.x:Math.sign(q.x)*3.65;m.rotation.y=q.x>0?-Math.PI/2:Math.PI/2});for(const [i,id] of this.logic.ids.entries()){const a=i*Math.PI*2/this.logic.ids.length;this.actor(id,c.x+Math.sin(a)*1.05,.05,c.z+Math.cos(a)*1.12,now);const ch=this.chars.get(id)!;ch.setFacing(a+Math.PI);palmsOn(ch,this.wagon.getWorldPosition(new THREE.Vector3()),.73,.74,.24)}this.snapshot(now,{cart:c,claws:this.logic.claws,stunUntil:this.logic.stunUntil})}
 protected status(_id:string){return this.now<this.logic.stunUntil?'礦車暫停！':'同方向推礦車｜避開伸縮鉗'}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'合力運送水晶｜'+Math.round(Math.max(0,Math.min(100,(5-this.logic.cart.z)/10.65*100)))+'%',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'合力運送水晶｜'+Math.round(Math.max(0,Math.min(100,(5-this.logic.cart.z)/10.65*100)))+'%')}
 
 }
 export default defineGame({gameId:"245-crystal-cart",thumbnail:"💎",instructions:["所有人以搖桿合力搬礦車。","方向相反會互相抵消，避開伸縮機械鉗。","搬到終點即成功。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

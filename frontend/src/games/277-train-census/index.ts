@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],r=this.rigs.get(id)!;this.actor(id,p.x,.05,p.z,now);r.people.forEach((g,i)=>{const q=this.logic.position(this.logic.people[i],now);g.position.set(q.x,.06,q.z);g.visible=Math.abs(q.z-p.z)<3.2});r.seats.forEach(m=>m.visible=Math.abs(m.position.z-p.z)<3.8);r.root.position.z=-p.z*.35}this.snapshot(now,{count:this.logic.count,visible:Object.fromEntries(this.logic.ids.map(id=>[id,this.logic.people.map((q,i)=>({...this.logic.position(q,now),kind:q.kind,i})).filter(q=>Math.abs(q.z-this.logic.players[id].z)<3.2)]))})}
 protected status(id:string){return '你的計數 '+this.logic.count[id]+'｜按鍵加一、下推並按鍵減一'}
 protected visual(id:string){return {kind:'text' as const,title:'乘客計數（不含行李）',text:String(this.logic.count[id]),color:'#f3ca80'}}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.now>=25?'正解 '+this.logic.total+' 位':'移動探索車廂｜辨認乘客與行李｜可增減計數',960,126,27,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.now>=25?'正解 '+this.logic.total+' 位':'移動探索車廂｜辨認乘客與行李｜可增減計數',27)}
 
 }
 export default defineGame({gameId:"277-train-census",thumbnail:"🚆",instructions:["搖桿探索車廂，計算移動乘客，不計行李。","按鍵加一；下推搖桿並按鍵減一。","時間到與正解最接近者勝。"],controller:{"type":"joystick","actionButton":"加／減計數"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

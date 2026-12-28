@@ -14,6 +14,6 @@ class Game extends ExpansionRound{
  for(const [id,r] of this.rigs){const p=this.logic.players[id],z=-1-p.row*3,f=p.phase==='idle'?0:p.phase==='cast'?Math.max(0,Math.min(1,1-(p.at-now)/.65)):1-p.reel/this.logic.reelPresses,tip=2.4+(z-2.4)*f;r.hook.position.set(p.x,.35,tip);r.rope.position.set(p.x,.48,(2.4+tip)/2);r.rope.scale.z=Math.max(.001,Math.abs(2.4-tip));r.marker.position.set(p.x,.04,z);r.marker.visible=p.phase==='idle';this.chars.get(id)!.setAnimation(p.phase==='idle'?'idle':'attack')}
  this.engine.canvas.dataset.previewCast=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),items:this.logic.items,now})}
  protected scores(){return this.logic.scores()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'金幣1｜錢袋5｜寶箱10｜收回才得分',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'金幣1｜錢袋5｜寶箱10｜收回才得分')}
 }
 export default defineGame({gameId:"156-treasure-cast",thumbnail:"🎣",instructions:["上下搖桿選擇近、中、遠三列，按鍵拋繩。","拋繩落到漂浮物旁才能抓住；接著連按收回，金幣1、錢袋5、寶箱10。","60秒截止，未收回的不計分。"],controller:{"type":"joystick","actionButton":"拋繩／收線"},scoring:{unit:"金幣"},create:ctx=>new Game(ctx)})

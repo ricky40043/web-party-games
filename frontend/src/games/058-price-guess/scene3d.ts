@@ -423,9 +423,9 @@ export function renderPriceLedScreen(g: CanvasRenderingContext2D | null, st: Pri
   const iconCy = cardY + cardH / 2
   g.save()
   const glow = g.createRadialGradient(iconCx, iconCy, 18, iconCx, iconCy, 112)
-  glow.addColorStop(0, '#fef08a')
-  glow.addColorStop(0.65, '#fed7aa')
-  glow.addColorStop(1, 'rgba(254, 215, 170, 0)')
+  glow.addColorStop(0, '#4f6fb5')
+  glow.addColorStop(0.92, '#2b3f78') // 深色圓座：白碗、雞蛋、衛生紙放在淺色卡片上才看得見
+  glow.addColorStop(1, 'rgba(43, 63, 120, 0)')
   g.fillStyle = glow
   g.beginPath()
   g.arc(iconCx, iconCy, 112, 0, Math.PI * 2)

@@ -132,6 +132,6 @@ describe('054 迷宮指路', () => {
     walk(g, 'a', 3, 0, 1)
     expect(g.tick(10)).toBe('over')
     expect(g.scores()).toEqual({ a: 100, b: 80 })
-    expect(g.details().b).toBe('到達 0/3（80）')
+    expect(g.details().b).toBe('到達 0/3，沒到的依距離排名給分（80）')
   })
 })

@@ -9,6 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import { edgePins } from '@/animations/holds'
 import { FINISH, STAGE_INFO, SWIM_END, BIKE_END, TriathlonLogic, type FeedbackTag, type TriathlonStage } from './logic'
 import { buildTriScene, M, paintText, WATER_Y, type TriSceneRefs } from './scene3d'
 
@@ -61,6 +62,8 @@ class MiniTriathlonGame implements MiniGame {
   private camPos = new THREE.Vector3()
   private camLook = new THREE.Vector3()
   private introCamPos = new THREE.Vector3()
+  private raceCamera = new three.SideRaceCamera({ finishX: FINISH * M, safe: { top: 0.6 } })
+  private raceCameraReady = false
   private introCamLook = new THREE.Vector3()
   private tmpV = new THREE.Vector3()
   private desiredPos = new THREE.Vector3()
@@ -364,15 +367,18 @@ class MiniTriathlonGame implements MiniGame {
       rig.holder.position.set(holderX, holderY, rig.z)
       rig.pose.rotation.z = THREE.MathUtils.lerp(rig.pose.rotation.z, pitch, Math.min(1, dt * 12 + (dt === 0 ? 1 : 0)))
       if (label) {
-        label.position.set(stage === 'swim' ? SWIM_BODY_SHIFT : 0, 2.75 - holderY + (stage === 'swim' ? -0.55 : 0), 0)
+        label.position.set(stage === 'swim' ? SWIM_BODY_SHIFT : 0, 2.75 - holderY + (stage === 'swim' ? -0.55 : stage === 'bike' ? 0.95 : 0), 0)
         label.material.opacity = a.disconnected ? 0.45 : 1
       }
 
       rig.bike.visible = stage === 'bike'
       if (rig.bike.visible) {
         rig.bike.position.set(x, 0.04, rig.z)
+        rig.bike.updateWorldMatrix(true, false)
         for (const wh of rig.bikeWheels) wh.rotation.z = -x / 0.42
       }
+
+      ch.pin(stage === 'bike' ? edgePins(rig.bike, { x: 0.45, y: 1.16, z: 0 }, 0.24, 'x') : null) // 雙手握車把
 
       rig.splash.visible = stage === 'swim' && a.chokeTimer > 0
       if (rig.splash.visible) rig.splash.position.set(SWIM_BODY_SHIFT + 0.9, 1.4 + (0.75 - a.chokeTimer) * 0.8, 0)
@@ -441,12 +447,13 @@ class MiniTriathlonGame implements MiniGame {
   }
 
   private updateRaceCamera(dt: number) {
-    this.computeRaceCamera()
-    const k = Math.min(1, dt * 3.5)
-    this.camPos.lerp(this.desiredPos, k)
-    this.camLook.lerp(this.desiredLook, k)
-    this.engine.camera.position.copy(this.camPos)
-    this.engine.camera.lookAt(this.camLook)
+    const targets = this.logic.order.map((id) => {
+      const a = this.logic.getAthlete(id)!
+      return { id, x: a.x * M, y: 0, z: this.scene3d.athletes.get(id)?.z ?? 0, height: 3.6, radius: 1.5 }
+    })
+    this.raceCamera.update(this.engine.camera, targets, dt, { snap: !this.raceCameraReady })
+    this.raceCameraReady = true
+    this.camLook.set(this.raceCamera.getDiagnostics().lookAtTarget[0], 0, 0)
     this.engine.sun.position.set(this.camLook.x + 18, 36, 22)
     this.engine.sun.target.position.set(this.camLook.x, 0, 0)
   }
@@ -508,7 +515,9 @@ class MiniTriathlonGame implements MiniGame {
       if (!s.visible) continue
       g.save()
       g.globalAlpha = Math.max(0, 1 - k)
-      draw.text(g, f.text, draw.clamp(s.x + 20, 120, 1800), s.y - k * 44, 26, f.color, 'left', 900)
+      const fx = draw.clamp(s.x + 20, 120, 1700), fy = s.y - k * 44, fw = [...f.text].length * 25 + 20
+      draw.roundRect(g, fx - 12, fy - 20, fw, 40, 20, 'rgba(15, 23, 42, 0.78)')
+      draw.text(g, f.text, fx, fy, 26, f.color, 'left', 900)
       g.restore()
     }
 

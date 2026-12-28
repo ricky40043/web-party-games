@@ -46,6 +46,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.finished!==null&&this.now-this.finished>=1.1||this.now>=this.ctx.duration+1.1}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'躲開企鵝！',undefined,this.logic.players[id].outAt!==null||this.finished!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.alive.length+' 人',960,126,32,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.alive.length+' 人',32)}
 }
 export default defineGame({gameId:'126-penguin-parade',thumbnail:'🐧',instructions:['用手機搖桿移動，在企鵝群之間找空隙。','企鵝從右往左走，越接近水面越快；大企鵝更難閃避。','掉下冰台即淘汰，最後存活者或30秒仍存活者獲勝。'],controller:{type:'joystick'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

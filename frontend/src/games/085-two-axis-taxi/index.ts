@@ -209,8 +209,12 @@ class TwoAxisTaxi implements MiniGame {
     const m = this.mapRect(i)
     if (active3d) {
       draw.roundRect(g, m.x, m.y, m.w, m.h, 14, undefined, team.color, 4)
-      draw.text(g, cab.carrying ? '送乘客到終點' : '接乘客', m.x + m.w/2, m.y + 19, 22, '#ffffff')
-      if (cab.boostReadyAt > this.now) draw.text(g, `加速冷卻 ${Math.ceil(cab.boostReadyAt-this.now)} 秒`, m.x+m.w-12,m.y+m.h-20,20,'#ffffff','right')
+      draw.roundRect(g, m.x + m.w/2 - 112, m.y + 8, 224, 44, 22, 'rgba(15, 23, 42, 0.82)')
+      draw.text(g, cab.carrying ? '送乘客到終點' : '接乘客', m.x + m.w/2, m.y + 31, 28, '#ffffff')
+      if (cab.boostReadyAt > this.now) {
+        draw.roundRect(g, m.x + m.w - 206, m.y + m.h - 48, 196, 40, 20, 'rgba(15, 23, 42, 0.82)')
+        draw.text(g, `加速冷卻 ${Math.ceil(cab.boostReadyAt-this.now)} 秒`, m.x + m.w - 108, m.y + m.h - 27, 24, '#ffffff')
+      }
       return
     }
     g.save()

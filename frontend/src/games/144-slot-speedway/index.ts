@@ -36,6 +36,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'彎道減速',undefined,this.logic.players[id].outAt!==null||this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){const lap=Math.max(0,...Object.values(this.logic.players).map(p=>p.distance/LAP));draw.text(g,'領先 '+Math.min(this.logic.laps,lap).toFixed(2)+' / '+this.logic.laps+' 圈｜彎道安全速度 '+SAFE,960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){const lap=Math.max(0,...Object.values(this.logic.players).map(p=>p.distance/LAP));draw.statusLine(g,'領先 '+Math.min(this.logic.laps,lap).toFixed(2)+' / '+this.logic.laps+' 圈｜彎道安全速度 '+SAFE,29)}
 }
 export default defineGame({gameId:'144-slot-speedway',thumbnail:'🏎️',instructions:['搖桿推得越遠油門越大，放開就減速，不需控制轉向。','橙色區域是彎道，進彎前降低油門避免打滑；落後整圈會淘汰。','率先完成四圈獲勝，60秒無人完賽則平手。'],controller:{type:'joystick'},scoring:{unit:'競速分'},create:ctx=>new Game(ctx)})

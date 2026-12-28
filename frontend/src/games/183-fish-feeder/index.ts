@@ -23,6 +23,6 @@ class Game extends BatchStage<Logic>{
  })
  this.chars.get(id)!.setAnimation(p.shot?'attack':'idle')}this.snapshot(now,{low:this.logic.mouth(false,now+.65),high:this.logic.mouth(true,now+.65)})}
  protected status(id:string){return '目前瞄準 '+(this.logic.players[id].cursor?'高魚嘴':'低魚嘴')}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'開嘴 1 分　金色 3 分　閉嘴 0 分',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'開嘴 1 分　金色 3 分　閉嘴 0 分')}
 }
 export default defineGame({gameId:"183-fish-feeder",thumbnail:"🐟",instructions:["搖桿向下選低魚嘴、向上選高魚嘴；按投球，預判魚嘴開合飛行時間","魚嘴開啟命中1分、金色發光開口3分、關閉0分，30秒最多分獲勝","各自雙魚嘴場地，共用開口節奏與投球飛行時間"],controller:{type:'joystick',actionButton:"投球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

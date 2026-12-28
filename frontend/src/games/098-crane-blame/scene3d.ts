@@ -75,8 +75,8 @@ export class CraneScene{
     this.hook.add(box(0.035,0.84,0.035,0x343840,0,-0.46,0.36))
     this.hanging.position.set(0,py(HANG_Y)-py(RAIL_Y),0.5);this.hook.add(this.hanging);s.add(this.hook)
     ctx.players.forEach((p,i)=>{
-      const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(0.38);this.engine.scene.add(ch.root)
-      const hat=sphere(0.22,0xffd23f);hat.scale.y=0.42;this.engine.scene.add(hat);this.workers.set(p.id,{ch,hat})
+      const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(0.62);this.engine.scene.add(ch.root)
+      const hat=sphere(0.36,0xffd23f);hat.scale.y=0.42;this.engine.scene.add(hat);this.workers.set(p.id,{ch,hat})
     })
   }
   update(dt:number,now:number,logic:CraneBlameLogic){
@@ -88,10 +88,10 @@ export class CraneScene{
     this.workers.forEach(({ch,hat},id)=>{
       const r=logic.runners.get(id);ch.root.visible=hat.visible=!!r;if(!r)return
       const y=PLAT_TOP+45+r.lane*(PLAT_BOTTOM-PLAT_TOP-90)
-      ch.root.position.set(px(r.x),py(y+34),0.65)
+      ch.root.position.set(px(r.x),py(y+34),0.65+r.lane*0.1)
       if(Math.abs(r.vx)>5)ch.setFacing(r.vx>0?Math.PI/2:-Math.PI/2)
       ch.setAnimation(now<r.stunUntil?'hit':Math.abs(r.vx)>25?'run':'idle');ch.update(dt)
-      hat.position.set(px(r.x),py(y+34)+0.70,0.9)
+      hat.position.set(px(r.x),py(y+34)+1.14,0.9+r.lane*0.1)
     })
     while(this.crates.length<logic.crates.length){const v=crate();if(this.deepened)deepen(v);this.engine.scene.add(v);this.crates.push(v)}
     this.crates.forEach((v,i)=>{

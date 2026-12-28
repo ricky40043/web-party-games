@@ -46,6 +46,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.finishAt!==null?'逃出！':s.outAt!==null?'被追上':s.pos.toFixed(1)+' m']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15}
  protected reconnect(id:string){const p=this.logic.players[id];this.prompt(id,'連打游泳，閃避水雷',p.pos.toFixed(0)+' m',p.outAt!==null||this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'巨魚追擊｜距離終點 '+this.logic.finish+' m',960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'巨魚追擊｜距離終點 '+this.logic.finish+' m',29)}
 }
 export default defineGame({gameId:'139-fish-escape',thumbnail:'🐟',instructions:['快速連按游泳鍵增加速度，巨魚從後方持續追趕。','靠近水雷時按潛水，潛水期間無法划水；碰撞會暈眩減速。','先達終點獲勝；45秒內無人到達終點則平手。'],controller:{type:'multi-button',buttons:[{id:'swim',label:'游泳！',color:'#0284c7'},{id:'dive',label:'潛水',color:'#0f766e'}]},scoring:{unit:'逃生分'},create:ctx=>new Game(ctx)})

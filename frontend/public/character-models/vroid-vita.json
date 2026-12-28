@@ -7,8 +7,8 @@
   "license": "https://vroid.pixiv.help/hc/en-us/articles/360014900113",
   "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Vita.vrm",
   "sourceSHA": "f2bf78f28a24e2f75f5ca0b6c3b646654c394e4b03592dfaa0d0633ef0972b4d",
-  "sha256": "3a21cf30c615a4b8a3a985738440d4cf6cb9b0ec517542b19b6f458bc3ce36d0",
-  "bytes": 4378028,
+  "sha256": "38a34596ba128d64ae16721c98ef1fb865d5d35b38565d2c08d9a54bfffa0644",
+  "bytes": 3509996,
   "triangles": 14292,
   "clips": [
     "idle",

@@ -60,6 +60,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(Object.entries(this.scores()).map(([id,s])=>[id,s+' / '+this.logic.pitches.length+' 球']))}
  protected isOver(){return this.logic.over(this.now)||super.isOver()}
  protected reconnect(id:string){this.prompt(id,'球到打擊區才揮棒',this.logic.scores()[id]+' / 指定球數')}
- protected extraHud(g:CanvasRenderingContext2D){const sent=this.logic.pitches.filter(p=>p.release<=this.now).length;draw.text(g,'投球 '+sent+' / '+this.logic.pitches.length,960,126,30,'#fef08a');for(const r of this.rigs.values()){if(this.now-r.lastFeedback<.35){const v=r.station.position.clone().add(new THREE.Vector3(0,3.3,1.5)).project(this.engine.camera);draw.text(g,r.hit?'擊中！':'揮空',(v.x+1)*960,(1-v.y)*540,28,r.hit?'#fef08a':'#fca5a5')}}}
+ protected extraHud(g:CanvasRenderingContext2D){const sent=this.logic.pitches.filter(p=>p.release<=this.now).length;draw.statusLine(g,'投球 '+sent+' / '+this.logic.pitches.length,30);for(const r of this.rigs.values()){if(this.now-r.lastFeedback<.35){const v=r.station.position.clone().add(new THREE.Vector3(0,3.3,1.5)).project(this.engine.camera);draw.text(g,r.hit?'擊中！':'揮空',(v.x+1)*960,(1-v.y)*540,28,r.hit?'#fef08a':'#fca5a5')}}}
 }
 export default defineGame({gameId:'123-baseball-derby',thumbnail:'⚾',instructions:['觀察發球機的預備動作，快球、慢球及變化球會以不同速度飛來。','球進入打擊區時按下揮棒鍵，太早或太晚都會揮空。','30球，命中最多者獲勝。'],controller:{type:'single-button',label:'揮棒！'},scoring:{unit:'球'},create:ctx=>new Game(ctx)})

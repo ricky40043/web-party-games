@@ -10,8 +10,8 @@
   "collection": "VRM 原創角色",
   "kind": "vrm-public",
   "sourceSHA": "624d0d554bc205bbdc33e22a68a2c3c20edebb3e573011ead8878a65e5329b23",
-  "sha256": "ffdbb07f469e8e9586fb5d897527505d43cc333c8f6082613c083e310892efd6",
-  "bytes": 4764888,
+  "sha256": "ec0a6f9ab147cd9d54cf92bcc0869ed2c196ea61360e2274507bcd643fdeb59b",
+  "bytes": 3774408,
   "triangles": 19307,
   "clips": [
     "idle",

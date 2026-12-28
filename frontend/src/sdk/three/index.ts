@@ -63,3 +63,6 @@ export {
   type GameDetailedProfile,
 } from './detailed-themes'
 export { enhanceEngineScene } from './detailed-enhancer'
+
+export * from './side-race-camera'
+export * from './label-stack'

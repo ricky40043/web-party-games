@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const r=this.rigs.get(id)!,p=this.logic.players[id],c=this.logic.clarity(id),done=p.answered===this.logic.round;r.lens.position.z=-.5+this.logic.focus[id]*2;r.models.forEach((m,i)=>{m.visible=i===this.logic.round;m.rotation.y=now*.45});r.ghosts.forEach((m,i)=>{m.visible=!done&&c<.94;m.position.x=(i===0?-1:1)*(1-c)*.9});r.bar.scale.x=Math.max(.02,c*2.5);this.chars.get(id)!.setAnimation(done?'attack':'idle')}this.snapshot(now,{round:this.logic.round,focus:this.logic.focus,clarity:Object.fromEntries(this.logic.ids.map(id=>[id,this.logic.clarity(id)]))})}
 protected status(id:string){return this.logic.players[id].answered===this.logic.round?'對焦成功':'清晰度 '+Math.round(this.logic.clarity(id)*100)+'%'}
 protected visual(id:string){return {kind:'text' as const,title:'上下調焦',text:this.status(id),color:this.logic.clarity(id)>.93?'#71d2aa':'#f5cc77'}}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+(this.logic.round+1)+'/3 輪｜清晰後放開搖桿',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/3 輪｜清晰後放開搖桿')}
 
 }
 export default defineGame({gameId:"216-lens-focus",thumbnail:"🔍",instructions:["上下搖桿調整鏡頭距離。","畫面清晰時放開搖桿，維持0.4秒。","三輪依對焦速度計分。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

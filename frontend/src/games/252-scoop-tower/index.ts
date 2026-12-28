@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private scoopFx=new Map<string,number>()
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.05,p.z,now);this.scoops.get(id)!.forEach((m,i)=>m.visible=i<p.score);if(this.started&&p.score>(this.scoopFx.get(id)??0)){const m=this.scoops.get(id)![Math.min(p.score-1,this.scoops.get(id)!.length-1)];if(m){const v=m.getWorldPosition(new THREE.Vector3());this.particles.spawnSparks(v.x,v.y,v.z,0xffdfb4,6)}}this.scoopFx.set(id,p.score);this.cones.get(id)!.rotation.z=-p.vx*.05;this.cones.get(id)!.rotation.x=p.vz*.05}this.drops.forEach((m,i)=>{const q=this.logic.drops[i],s=this.shadows[i];m.visible=s.visible=!!q;if(q){m.position.set(q.x,.8+Math.max(0,q.at-now)*5,q.z);(m.material as THREE.MeshStandardMaterial).color.setHex(this.palette[q.color]);s.position.set(q.x,.06,q.z)}});this.snapshot(now,{drops:this.logic.drops})}
 protected status(id:string){return '已接 '+this.logic.players[id].score+' 球｜堆越高越慢'}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'看地面落點｜冰球越多，移動慣性越大',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'看地面落點｜冰球越多，移動慣性越大')}
 
 }
 export default defineGame({gameId:"252-scoop-tower",thumbnail:"🍦",instructions:["移動到冰球陰影位置接球。","堆得越高，移動越慢且轉向更有慣性。","時間到球數最多勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

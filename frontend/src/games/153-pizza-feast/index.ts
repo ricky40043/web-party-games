@@ -15,6 +15,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected teams(){return this.logic.teamOf}
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.teamScore(this.logic.teamOf[p.id])+' 格']))}
- protected extraHud(g:CanvasRenderingContext2D){const t=this.logic.teams;draw.text(g,t.map(v=>v.name+' '+this.logic.teamScore(v.id)+' / 25').join(' ｜ '),960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){const t=this.logic.teams;draw.statusLine(g,t.map(v=>v.name+' '+this.logic.teamScore(v.id)+' / 25').join(' ｜ '),30)}
 }
 export default defineGame({gameId:'153-pizza-feast',thumbnail:'🍕',instructions:['紅藍隊各有一份同樣大的披薩，搖桿選格，連打吃掉。','餅皮需三口、配料需兩口、普通一口，吃完一格才計分。','每隊共用0.12秒咬食間隔，30秒吃掉最多格的隊伍勝。'],controller:{type:'joystick',actionButton:'吃！'},scoring:{unit:'團隊分'},create:ctx=>new Game(ctx)})

@@ -57,7 +57,7 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'搶鏡頭！',this.logic.players[id].score+' 分',this.logic.phase!=='move')}
  protected extraHud(g:CanvasRenderingContext2D){
-  draw.text(g,'第 '+this.logic.round+' / 7 張',960,126,32,'#fef08a')
+  draw.statusLine(g,'第 '+this.logic.round+' / 7 張',32)
   if(this.logic.phase==='photo'){const age=this.now-this.logic.startedAt-SHOT;g.save();g.strokeStyle='#fff8e8';g.lineWidth=18;g.strokeRect(140,200,1640,665);g.fillStyle='rgba(255,255,255,'+Math.max(0,1-age*8)+')';g.fillRect(140,200,1640,665);g.restore();for(const [id,c] of this.chars){const v=c.root.position.clone().add(new THREE.Vector3(0,2.3,0)).project(this.engine.camera);draw.text(g,'+'+this.logic.players[id].photo,clamp((v.x+1)*960,180,1740),clamp((1-v.y)*540,230,810),34,'#fef08a')}}
   else draw.text(g,Math.max(0,this.logic.startedAt+SHOT-this.now).toFixed(1)+' 秒後拍照',960,167,28)
  }

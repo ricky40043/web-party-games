@@ -26,9 +26,9 @@ export class LeafLogic{
  }
  pose(id:string,now:number){
   const p=this.climbers[id],m=p.move
-  if(!m)return {level:p.level,x:p.side,air:0}
+  if(!m)return {level:p.level,x:p.side,air:0,out:0}
   const u=Math.max(0,Math.min(1,(now-m.at)/m.duration))
-  return {level:m.from+(m.to-m.from)*u,x:m.fromSide+(m.toSide-m.fromSide)*u,air:Math.sin(Math.PI*u)*(m.miss?1.1:.7)}
+  return {level:m.from+(m.to-m.from)*u,x:m.fromSide+(m.toSide-m.fromSide)*u,air:Math.sin(Math.PI*u)*(m.miss?1.1:.7),/** 0～1：跳躍時離開藤蔓的程度，從莖和葉子前面繞過去 */out:Math.sqrt(Math.max(0,Math.sin(Math.PI*u)))}
  }
  scores(){return Object.fromEntries(this.ids.map(id=>[id,this.climbers[id].level*HEIGHT]))}
 }

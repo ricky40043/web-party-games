@@ -109,6 +109,8 @@ function createBranchMesh(dir: -1 | 1): THREE.Group {
     leaf.receiveShadow = true
     g.add(leaf)
   }
+  // 往後斜，樹葉在角色身後，不擋住人和斧頭；左右位置不變
+  g.rotation.y = dir * 0.42
 
   return g
 }

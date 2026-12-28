@@ -187,7 +187,7 @@ class ArchRival implements MiniGame {
       const x = pos.x + Math.sin(angle) * lift
       const y = pos.y - Math.cos(angle) * lift
       if(!active3d)draw.avatar(g,p,x,y,BODY+4)
-      draw.text(g,p.name,active3d?pos.x:x,active3d?pos.y-145:y-62,24,'#1b2a4a')
+      draw.text(g,p.name,active3d?pos.x:x,active3d?pos.y-222:y-62,24,'#1b2a4a')
     }
     // 掉落動畫
     for (const f of active3d ? [] : this.falls) {
@@ -229,10 +229,11 @@ class ArchRival implements MiniGame {
 
     // 段落提示
     if (this.started && !this.logic.over && this.logic.inPrep(this.now)) {
-      draw.roundRect(g, 560, 300, 800, 150, 30, 'rgba(27,19,64,0.8)')
-      draw.text(g, this.flash.text, 960, 345, 40, '#ffc12e')
+      // 放在橋下方的空地，不蓋住橋上的人
+      draw.roundRect(g, 560, 780, 800, 150, 30, 'rgba(27,19,64,0.8)')
+      draw.text(g, this.flash.text, 960, 825, 40, '#ffc12e')
       const left = Math.ceil(-this.logic.activeTime(this.now))
-      draw.text(g, `準備…${left}`, 960, 405, 36, '#fff')
+      draw.text(g, `準備…${left}`, 960, 885, 36, '#fff')
     }
     if (this.logic.over) {
       draw.roundRect(g, 610, 320, 700, 120, 30, 'rgba(27,19,64,0.85)')

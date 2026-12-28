@@ -13,7 +13,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){this.logic.fish.forEach((q,i)=>{const g=this.ripples[i];g.visible=!q.caught;g.scale.setScalar(1+.12*Math.sin(now*5+i))});for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id];this.actor(id,p.x,.16+.04*Math.sin(now*3+i),p.z,now);const f=this.caught[i];if(this.started&&p.finish&&!f.visible){this.particles.spawnSparks(p.x,.25,p.z,0xa5edff,14);this.particles.spawnConfetti(p.x,1.5,p.z,8)}f.visible=!!p.finish;f.position.set(p.x,1.65+p.score/420,p.z);f.scale.setScalar(.45+p.score/140);f.rotation.y=now*1.4;if(p.finish)this.chars.get(id)!.setAnimation('idle')}this.snapshot(now,{fish:this.logic.fish})}
  protected status(id:string){const p=this.logic.players[id];return p.finish?'已捕獲 '+p.score+' cm｜等待結算':'探測 '+this.logic.signal(id)+'%｜只能釣一次'}
  protected visual(id:string){const p=this.logic.players[id],n=this.logic.signal(id);return {kind:'text' as const,title:'水面探測',text:p.finish?'魚長 '+p.score+' cm':n+'% '+(n>75?'強烈漣漪！':n?'繼續比較':'尋找漣漪'),color:n>75?'#fbbf24':'#38bdf8'}}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'比較訊號，再決定唯一一次拉竿',960,126,27,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'比較訊號，再決定唯一一次拉竿',27)}
  
 }
 export default defineGame({gameId:"186-ripple-fishing",thumbnail:"🎣",instructions:["在海面移動，靠近漣漪查看探測訊號。","訊號越強魚越長，按拉竿捕獲後不能再釣。","已捕獲的魚不可搶取；時間內釣到最長魚的人勝。"],controller:{"type":"joystick","actionButton":"拉竿"},scoring:{unit:"cm"},create:ctx=>new Game(ctx)})

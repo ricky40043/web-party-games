@@ -12,7 +12,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private summitFx=new Set<string>()
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],c=this.chars.get(id)!;c.root.position.set(.36,.2+p.score*.37,.3);if(this.started&&p.score>=20&&!this.summitFx.has(id)){this.summitFx.add(id);const v=c.root.getWorldPosition(new THREE.Vector3());this.particles.spawnConfetti(v.x,v.y+1,v.z,20)}c.root.visible=true;c.root.rotation.z=this.logic.readyGrip[id]?-.14:0;c.setAnimation(now-p.last<.22?'attack':'idle');const v=this.poles.get(id)!.getWorldPosition(new THREE.Vector3()),y=c.root.getWorldPosition(new THREE.Vector3()).y;palmsOn(c,v,.19,y+.98,.95,.5);this.poles.get(id)!.rotation.z=now-p.last<.2?.015*Math.sin(now*30):0}this.snapshot(now,{ready:this.logic.readyGrip})}
 protected status(id:string){return (this.logic.readyGrip[id]?'下拉＋抓握':'向上回位')+'｜'+this.logic.players[id].score+'/'+this.logic.goal+''}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'向上回位 → 下拉並按抓握｜20步登頂',960,126,27,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'向上回位 → 下拉並按抓握｜20步登頂',27)}
 
 }
 export default defineGame({gameId:"226-pole-grip",thumbnail:"🧗",instructions:["先向上推搖桿回位。","向下推搖桿並按抓握，向上爬一步。","反覆回位與抓握，先到20步勝。"],controller:{"type":"joystick","actionButton":"抓握下拉"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

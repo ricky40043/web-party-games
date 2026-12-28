@@ -21,6 +21,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(Object.entries(this.logic.scores()).map(([id,s])=>[id,s.toFixed(2)+' 秒']))}
  protected disconnect(id:string){this.logic.hide(id)}
  protected reconnect(id:string){this.prompt(id,'按鍵切換探頭／縮回')}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅圈 = 敵人即將落槌',960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅圈 = 敵人即將落槌',30)}
 }
 export default defineGame({gameId:'141-burrow-revenge',thumbnail:'🕳️',instructions:['搖桿移動到相鄰空洞，移動時自動縮回。','按動作鍵探頭，再按一次縮回，探頭才累計時間。','紅圈表示敵人鎖定，趕快躲藏或換洞。30秒探頭最久者勝。'],controller:{type:'joystick',actionButton:'探頭／躲藏'},scoring:{unit:'秒'},create:ctx=>new Game(ctx)})

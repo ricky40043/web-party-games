@@ -80,7 +80,7 @@ export class ProduceScene {
       gd.team.members.forEach((id,k)=>{
         const p=ctx.player(id);if(!p)return
         const ch=new three.PartyCharacter(p,ctx.players.indexOf(p));ch.setFacing(0)
-        ch.root.scale.setScalar(0.40);ch.root.position.set(px(x+30+cw*(k%cols)+cw/2-60),py(960+Math.floor(k/cols)*80),0.75)
+        ch.root.scale.setScalar(0.62);ch.root.position.set(px(x+30+cw*(k%cols)+cw/2-60),py(985+Math.floor(k/cols)*80),0.75)
         ch.setLabelVisible(false);scene.add(ch.root);members.push(ch)
       })
       this.plots.set(gd.team.id,{plants,members,basket,truck})

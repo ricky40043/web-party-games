@@ -18,13 +18,13 @@ const START=-15,END=16
 export class RaceScene {
   readonly engine:three.PartyThreeEngine
   private runners:Runner[]=[]
-  private bulbs:THREE.Mesh[]=[]
   private lastX=new Map<string,number>()
+  private raceCamera=new three.SideRaceCamera({finishX:END,safe:{bottom:-.55,top:.5}})
+  private raceCameraReady=false
   constructor(ctx:GameContext,teams:Team[]){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x78c8ff,skyBottom:0xffe4bd,fov:43})
     this.engine.canvas.dataset.testid='jump-gun-3d'
     const scene=this.engine.scene
-    this.engine.camera.position.set(-.3,16.5,27);this.engine.camera.lookAt(-.3,0,1.2)
     scene.add(box(52,0.5,27,0x78be63,0,-0.3))
     teams.forEach((t,i)=>{
       const z=i===0?-4.5:4.5
@@ -42,25 +42,12 @@ export class RaceScene {
       })
     })
     for(let x=-23;x<=23;x+=5)scene.add(three.createTree(x,-11,0.65))
-    const lampX=-9
-    scene.add(box(0.25,3,0.25,0xe2e8f0,lampX,1.5,-9.7))
-    scene.add(box(5.3,1.9,0.65,0x172033,lampX,3.4,-9.7))
-    for(let i=0;i<3;i++){
-      const bulb=mesh(new THREE.SphereGeometry(0.55,16,10),0x3b4654,lampX+(i-1)*1.65,3.4,-9.22)
-      scene.add(bulb);this.bulbs.push(bulb)
-    }
     for(const z of [-9,9]){
       scene.add(box(0.25,4,0.25,0xffffff,END,2,z))
       scene.add(box(0.2,0.75,1.5,0xffd166,END,3.6,z))
     }
   }
   update(dt:number,phase:Phase,shown:Map<string,number>,marks:Map<string,{kind:PressKind;at:number}>,outcomes:RoundOutcome[],winner:string|null){
-    const lit=phase==='green'?2:phase==='fake'?1:phase==='ready'?0:-1
-    const colors=[0xff3030,0xffd52d,0x33f578]
-    this.bulbs.forEach((b,i)=>{
-      const mat=b.material as THREE.MeshStandardMaterial
-      mat.color.set(lit===i?colors[i]:0x364050);mat.emissive.set(lit===i?colors[i]:0x000000);mat.emissiveIntensity=lit===i?1.5:0
-    })
     this.runners.forEach(({ch,team,dx,z})=>{
       const x=START+(END-START)*(shown.get(team)??0)/FINISH+dx
       const prev=this.lastX.get(ch.player.id)??x
@@ -71,6 +58,8 @@ export class RaceScene {
       ch.setAnimation(phase==='over'?(winner===null?'idle':team===winner?'victory':'lose'):phase==='result'&&Math.abs(x-prev)>0.006?'run':mark?.kind==='false-start'?'lose':phase==='result'&&outcome?.result==='dash'?'victory':'idle')
       ch.update(dt);this.lastX.set(ch.player.id,x)
     })
+    this.raceCamera.update(this.engine.camera,this.runners.map(r=>({id:r.ch.player.id,x:r.ch.root.position.x,y:0,z:r.z,height:2.7,radius:.9})),dt,{snap:!this.raceCameraReady})
+    this.raceCameraReady=true
     this.engine.render()
   }
   dispose(){this.engine.dispose()}

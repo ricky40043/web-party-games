@@ -8,6 +8,8 @@ function box(w:number,h:number,d:number,c:THREE.ColorRepresentation,x=0,y=0,z=0)
 function ball(r:number,c:THREE.ColorRepresentation,x=0,y=0,z=0){return mesh(new THREE.SphereGeometry(r,16,10),c,x,y,z)}
 
 const px=(x:number)=>(x-960)/100,py=(y:number)=>(540-y)/100
+/** 角色大小跟著守備區寬度走，但不高過球網。 */
+export function volleyScale(width:number){return Math.min(1.25,width/170)}
 function camera(){const c=new THREE.OrthographicCamera(-9.6,9.6,5.4,-5.4,0.1,100);c.position.set(0,0,30);c.lookAt(0,0,0);return c}
 import { GROUND,NET,NET_TOP,LEFT,RIGHT,type BallVolleyLogic } from './logic'
 export class VolleyScene{
@@ -40,7 +42,7 @@ export class VolleyScene{
     L.teams.forEach((team,side)=>L.zones(side).forEach(z=>{
       const ch=this.chars.get(z.id);if(!ch)return
       const since=now-(swings.get(z.id)??-9),hop=since>=0&&since<0.3?Math.sin(since/0.3*Math.PI)*0.5:0
-      ch.root.visible=true;ch.root.scale.setScalar(Math.min(0.83,(z.x1-z.x0)/190));ch.root.position.set(px(z.cx),py(GROUND)+hop,0.8);ch.setFacing(side===0?Math.PI/2:-Math.PI/2);ch.setAnimation(hop>0?'swing':'idle');ch.update(dt)
+      ch.root.visible=true;ch.root.scale.setScalar(volleyScale(z.x1-z.x0));ch.root.position.set(px(z.cx),py(GROUND)+hop,0.8);ch.setFacing(side===0?Math.PI/2:-Math.PI/2);ch.setAnimation(hop>0?'swing':'idle');ch.update(dt)
       const m=this.zones[k++];m.visible=true;m.position.x=px(z.cx);m.scale.x=(z.x1-z.x0)/100;const mat=m.material as THREE.MeshStandardMaterial;mat.color.set(team.color);mat.transparent=true;mat.opacity=L.ball?.receiver===z.id?0.58:0.25
     }))
     const p=L.ballPos(now);this.volleyball.visible=!!p;if(p){this.volleyball.position.set(px(p.x),py(p.y),1.1);this.volleyball.rotation.set(now*3,now*5,now*4)}

@@ -20,6 +20,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'跳起搶音符！',this.logic.players[id].score+' 分')}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'方向箭頭 = 搖桿向上的實際方向',960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'方向箭頭 = 搖桿向上的實際方向',29)}
 }
 export default defineGame({gameId:'135-dizzy-notes',thumbnail:'🎵',instructions:['唱盤旋轉使搖桿方向持續偏移，觀察腳下方向箭頭。','移動到音符下方，按跳躍取得音符；空中再次按可重踏附近對手。','30秒取得最多音符者勝。'],controller:{type:'joystick',actionButton:'跳／重踏'},scoring:{unit:'音符'},create:ctx=>new Game(ctx)})

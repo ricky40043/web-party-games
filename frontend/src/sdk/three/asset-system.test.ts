@@ -1,8 +1,9 @@
 import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
-import { describe, expect, it } from 'vitest'
-import { ASSET_CATALOG, ASSET_REGISTRY, resolveAssetVariant } from './asset-system'
+import * as THREE from 'three'
+import { describe, expect, it, vi } from 'vitest'
+import { ASSET_CATALOG, ASSET_REGISTRY, AssetManager, resolveAssetVariant } from './asset-system'
 
 const PUBLIC_ROOT = path.resolve(__dirname, '../../../public')
 const ALLOWED_LICENSES = new Set(['CC0-1.0', 'CC-BY-4.0'])
@@ -51,5 +52,27 @@ describe('AssetRegistry integrity & license compliance', () => {
         }
       }
     }
+  })
+})
+
+describe('AssetManager 材質貼圖', () => {
+  it('同一張貼圖只載入一次，各材質保有自己的重複次數', async () => {
+    const load = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () => {
+      const t = new THREE.Texture({ width: 4, height: 4 } as never)
+      t.needsUpdate = true
+      return t
+    })
+    const assets = new AssetManager('detailed')
+    const [a, b] = await Promise.all([
+      assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [2, 3] }),
+      assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [5, 1] }),
+    ])
+    expect(load.mock.calls.length).toBe(new Set(load.mock.calls.map(([url]) => url)).size)
+    expect(a.map!.source).toBe(b.map!.source)
+    expect(a.map!.source.version).toBe(1)
+    expect([a.map!.repeat.x, b.map!.repeat.x]).toEqual([2, 5])
+    expect(a.map!.colorSpace).toBe(THREE.SRGBColorSpace)
+    assets.dispose()
+    load.mockRestore()
   })
 })

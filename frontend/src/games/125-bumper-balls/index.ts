@@ -51,6 +51,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15||this.now>=this.ctx.duration+1.15}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,this.logic.riders[id].outAt===null?'繼續推擠！':'已淘汰',undefined,this.logic.riders[id].outAt!==null||this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.survivors.length+' 人',960,126,32,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.survivors.length+' 人',32)}
 }
 export default defineGame({gameId:'125-bumper-balls',thumbnail:'🔴',instructions:['用手機搖桿滾動大球，利用速度與慣性推擠對手。','不要衝過圓台邊緣；掉下去立即淘汰，沒有重生或額外衝刺鍵。','最後留在平台上的人獲勝，60秒仍有多人則平手。'],controller:{type:'joystick'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

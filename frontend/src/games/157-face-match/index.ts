@@ -17,6 +17,6 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,_now:number){for(const [id,r] of this.rigs){const p=this.logic.players[id];r.parts.forEach((m,i)=>m.position.set(BASE[i][0]+p.parts[i].x,BASE[i][1]+p.parts[i].y,.46));const m=r.parts[p.selected];r.cursor.position.set(m.position.x,m.position.y,.83)}this.engine.canvas.dataset.previewFace=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),target:this.logic.target})}
  protected scores(){return this.logic.scores()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'上方範例｜下方你的表情',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'上方範例｜下方你的表情')}
 }
 export default defineGame({gameId:"157-face-match",thumbnail:"🤪",instructions:["比對每個場地上方的範例表情。","按動作鍵依序選擇左眼、右眼、鼻子、左嘴角、右嘴角；搖桿拉動選定部位。","30秒以位置誤差計算相似度，最高100分。"],controller:{"type":"joystick","actionButton":"換部位"},scoring:{unit:"相似度"},create:ctx=>new Game(ctx)})

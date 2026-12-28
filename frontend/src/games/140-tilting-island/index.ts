@@ -24,6 +24,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'躲砲彈！',undefined,this.logic.players[id].outAt!==null||this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.alive.length+' 人',960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.alive.length+' 人',30)}
 }
 export default defineGame({gameId:'140-tilting-island',thumbnail:'💣',instructions:['紅圈預告砲彈落點，移動避開直接命中。','砲彈撞島會震暈地面角色並造成傾斜，適時跳起避震。','落水或直接受擊淘汰，30秒最後存活者勝。'],controller:{type:'joystick',actionButton:'跳躍'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

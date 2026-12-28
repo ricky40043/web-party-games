@@ -452,7 +452,7 @@ class LumberChop implements MiniGame {
           }
         } else if (this.logic.isStunned(pl.id, this.now)) {
           const left = Math.max(0, p.stunUntil - this.now)
-          const pt = this.projectToHud(ch.root.position.x, 3.05, 0.2, width, height)
+          const pt = this.projectToHud(ch.root.position.x, 3.6, 0.2, width, height)
           if (pt.inFront && pt.y >= 92 && pt.y <= height - 115) {
             draw.roundRect(g, pt.x - 64, pt.y - 20, 128, 40, 20, 'rgba(127, 29, 29, 0.88)', '#fca5a5', 3)
             draw.text(g, `💫 ${left.toFixed(1)}s`, pt.x, pt.y + 1, 22, '#fef08a')
