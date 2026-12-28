@@ -1,7 +1,7 @@
 // 大螢幕效能量測：載入時間、每秒畫面數與最慢 1%、draw call、記憶體。
 //
 //   node scripts/perf/measure.mjs --build-only            只打包，不開瀏覽器
-//   node scripts/perf/measure.mjs --scan --out scan.json  每款 4 秒，依負擔排序，用來挑最重的幾款
+//   node scripts/perf/measure.mjs --scan --out scan.json  每款 2 秒，依負擔排序，用來挑最重的幾款
 //   node scripts/perf/measure.mjs --ids 101,104 --players 4,8 --seconds 20 --runs 2 --out base.json
 //   加 --root <另一份 frontend> 可用同一套腳本量舊版，做前後對照。
 //
@@ -27,6 +27,7 @@ const { values: o } = parseArgs({
     cast: { type: 'string', default: 'broadside-54,vroid-sunshine,broadside-100,broadside-1103,anya,conan,cc-sakura,drive-red' },
     out: { type: 'string', default: '' },
     scan: { type: 'boolean', default: false },
+    'max-load': { type: 'string', default: '8' },
     'build-only': { type: 'boolean', default: false },
   },
 })
@@ -68,12 +69,24 @@ if (o['build-only']) {
 }
 
 const { chromium } = require('@playwright/test')
-const rss = (pids) => {
+// 含顯示卡配置的貼圖與緩衝（macOS 的 footprint）；RSS 不含這些，會低估很多
+const footprint = (pids) => pids.reduce((sum, pid) => {
   try {
-    return execFileSync('ps', ['-o', 'rss=', '-p', pids.join(',')], { encoding: 'utf8' }).trim().split('\n').reduce((a, b) => a + Number(b), 0) / 1024
-  } catch { return 0 }
+    const m = execFileSync('footprint', ['-p', String(pid)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).match(/Footprint:\s*([\d.]+)\s*(KB|MB|GB)/)
+    return m ? sum + Number(m[1]) * { KB: 1 / 1024, MB: 1, GB: 1024 }[m[2]] : NaN
+  } catch { return NaN }
+}, 0)
+// 同時在搶 CPU 的其他程式（不含自己開的瀏覽器），用來判斷這筆數字能不能信
+const others = (mine) => execFileSync('ps', ['-Ao', 'pid=,%cpu=,comm='], { encoding: 'utf8' }).trim().split('\n')
+  .map((l) => l.trim().match(/^(\d+)\s+([\d.]+)\s+(.*)$/)).filter((m) => m && Number(m[2]) > 25 && !mine.includes(Number(m[1])))
+  .map((m) => `${m[3].split('/').pop()} ${Math.round(m[2])}%`)
+// 別的工作在搶 CPU 時先等；等 3 分鐘還是太高就照量，load1 會留在紀錄裡
+async function calm() {
+  for (let i = 0; i < 36 && loadavg()[0] > Number(o['max-load']); i++) await new Promise((r) => setTimeout(r, 5000))
+  return +loadavg()[0].toFixed(1)
 }
 async function measure(id, players, seconds) {
+  const loadBefore = await calm()
   const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--autoplay-policy=no-user-gesture-required'] })
   try {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
@@ -82,7 +95,7 @@ async function measure(id, players, seconds) {
     await page.goto(`${url}?quality=${o.quality}`)
     await page.waitForFunction(() => window.ready, null, { timeout: 60000 })
     const full = id && (await page.evaluate((k) => window.games.find((g) => g.startsWith(k)), id))
-    if (!full) return page.evaluate(() => window.games)
+    if (!full) return await page.evaluate(() => window.games)
     const cdp = await page.context().newCDPSession(page)
     const heap = async () => {
       await cdp.send('HeapProfiler.collectGarbage')
@@ -90,17 +103,18 @@ async function measure(id, players, seconds) {
     }
     const heapBeforeMb = await heap()
     const run = await Promise.race([
-      page.evaluate(([a, b, c, d]) => window.measure(a, b, c, d), [full, players, seconds, o.cast.split(',')]),
+      page.evaluate(([a, b, c, d, e]) => window.measure(a, b, c, d, e), [full, players, seconds, o.cast.split(','), o.scan ? 800 : 3000]),
       new Promise((_, no) => setTimeout(() => no(new Error('逾時')), 90000 + seconds * 1000)),
     ])
     if (/swiftshader|llvmpipe|software/i.test(run.renderer)) throw new Error(`沒有用到顯示卡（${run.renderer}），數字不能用`)
     const heapMb = await heap()
     const { processInfo } = await (await browser.newBrowserCDPSession()).send('SystemInfo.getProcessInfo')
-    const of = (type) => Math.round(rss(processInfo.filter((p) => p.type === type).map((p) => p.id)))
+    const of = (type) => Math.round(footprint(processInfo.filter((p) => p.type === type).map((p) => p.id)))
     const memory = { heapBeforeMb, heapMb, rendererMb: of('renderer'), gpuMb: of('GPU') }
     const left = await page.evaluate(() => window.finish())
     const { intervals, ...rest } = run
-    return { ...rest, ...stats(intervals), ...memory, heapAfterMb: await heap(), texturesAfter: left.textures, buffersAfter: left.buffers, missing: [...new Set(missing)], load1: +loadavg()[0].toFixed(1) }
+    return { ...rest, ...stats(intervals), ...memory, heapAfterMb: await heap(), texturesAfter: left.textures, buffersAfter: left.buffers, missing: [...new Set(missing)], loadBefore, load1: +loadavg()[0].toFixed(1), others: others([process.pid, ...processInfo.map((p) => p.id)]),
+      stalls: stalls(intervals) }
   } finally {
     await browser.close()
   }
@@ -111,6 +125,11 @@ const source = await (await import('node:fs/promises')).readFile(join(here, '../
 const { code } = await transformWithEsbuild(source, 'perf-stats.ts')
 const { frameStats: stats } = await import('data:text/javascript,' + encodeURIComponent(code))
 
+// 超過 50 ms 的停頓發生在量測開始後第幾秒
+function stalls(intervals) {
+  let t = 0
+  return intervals.flatMap((ms) => ((t += ms), ms > 50 ? [`${(t / 1000).toFixed(1)}s:${Math.round(ms)}ms`] : [])).slice(0, 12)
+}
 const rows = []
 const save = () => o.out && writeFileSync(o.out, JSON.stringify(rows, null, 1))
 const line = (r) => console.log(r.error ? `${r.id} ${r.players}人 失敗：${r.error}`
@@ -122,7 +141,7 @@ for (let k = 0; k < Number(o.runs); k++)
   for (const id of ids)
     for (const n of counts) {
       let r
-      try { r = await measure(id, n, o.scan ? 4 : Number(o.seconds)) } catch (e) { r = { id, players: n, error: String(e).slice(0, 200) } }
+      try { r = await measure(id, n, o.scan ? 2 : Number(o.seconds)) } catch (e) { r = { id, players: n, error: String(e).slice(0, 200) } }
       rows.push({ run: k + 1, ...r }); line(r); save()
     }
 if (o.scan) {

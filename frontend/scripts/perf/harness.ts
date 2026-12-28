@@ -68,7 +68,7 @@ const HEX = ['#ea666f', '#5ca5e7', '#e6c34f', '#6cc69a', '#a855f7', '#fb923c', '
 
 let rt: any
 /** 開一局、等資產就緒、暖機，再量 seconds 秒。遊戲留著，讓外面量記憶體；之後呼叫 finish()。 */
-W.measure = async (id: string, want: number, seconds: number, cast: string[]) => {
+W.measure = async (id: string, want: number, seconds: number, cast: string[], warm = 3000) => {
   const stage = document.getElementById('stage')!
   const errors: string[] = []
   addEventListener('error', (e) => errors.push(e.message))
@@ -124,9 +124,9 @@ W.measure = async (id: string, want: number, seconds: number, cast: string[]) =>
   }, 50)
   const tk = (i: number, k: number) => tick + i * k
 
-  // 暖機 3 秒：編譯著色器、首次上傳貼圖的停頓另外記成 startupWorstMs
+  // 暖機（預設 3 秒）：編譯著色器、首次上傳貼圖的停頓另外記成 startupWorstMs
   let last = performance.now(), startupWorstMs = 0
-  for (const end = last + 3000; last < end; ) {
+  for (const end = last + warm; last < end; ) {
     await frame()
     const now = performance.now()
     startupWorstMs = Math.max(startupWorstMs, now - last)
