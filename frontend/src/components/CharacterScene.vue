@@ -122,7 +122,11 @@ function dispose(root:THREE.Object3D){
     if(o instanceof THREE.Mesh||o instanceof THREE.LineSegments){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)}
     if(o instanceof THREE.Sprite)materials.add(o.material)
   })
-  for(const m of materials){const map=(m as THREE.MeshStandardMaterial).map;if(map)textures.add(map);m.dispose()}
+  for(const m of materials){
+    const std=m as THREE.MeshStandardMaterial
+    for(const tex of [std.map,std.normalMap,std.roughnessMap]){if(tex&&!tex.userData?.shared)textures.add(tex)}
+    m.dispose()
+  }
   for(const t of textures)t.dispose()
   for(const g of geometries)g.dispose()
   root.removeFromParent()

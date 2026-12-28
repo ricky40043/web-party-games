@@ -42,6 +42,7 @@ const rgbeLoader = new RGBELoader()
 
 const glbCache = new Map<string, Promise<THREE.Group>>()
 const hdriCache = new Map<string, Promise<THREE.Texture>>()
+const sharedTextureCache = new Map<string, THREE.Texture>()
 
 function loadGlbTemplate(relPath: string): Promise<THREE.Group> {
   let p = glbCache.get(relPath)
@@ -64,29 +65,81 @@ function loadHdri(file: string): Promise<THREE.Texture> {
   return p
 }
 
+function loadSharedTexture(
+  url: string,
+  repeatX: number,
+  repeatY: number,
+  isColor: boolean,
+  onLoad?: () => void,
+): THREE.Texture {
+  const key = `${url}@${repeatX}x${repeatY}`
+  const cached = sharedTextureCache.get(key)
+  if (cached) {
+    onLoad?.()
+    return cached
+  }
+  const tex = texLoader.load(url, () => onLoad?.())
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(repeatX, repeatY)
+  if (isColor) tex.colorSpace = THREE.SRGBColorSpace
+  tex.userData.shared = true
+  sharedTextureCache.set(key, tex)
+  return tex
+}
+
 function makePbrMaterial(
   folder: string,
   repeatX = 4,
   repeatY = 4,
   overrides: Partial<THREE.MeshStandardMaterialParameters> = {},
+  isAlive: () => boolean = () => true,
+  timers?: ReturnType<typeof setTimeout>[],
 ): THREE.MeshStandardMaterial {
   const base = `${assetBase()}game-assets/materials/${folder}/`
-  const loadTex = (name: string, isColor: boolean) => {
-    const tex = texLoader.load(base + name)
-    tex.wrapS = THREE.RepeatWrapping
-    tex.wrapT = THREE.RepeatWrapping
-    tex.repeat.set(repeatX, repeatY)
-    if (isColor) tex.colorSpace = THREE.SRGBColorSpace
-    return tex
-  }
-  return new THREE.MeshStandardMaterial({
-    map: loadTex('map.jpg', true),
-    normalMap: loadTex('normalMap.jpg', false),
-    roughnessMap: loadTex('roughnessMap.jpg', false),
+  const normalUrl = `${base}normalMap.jpg`
+  const roughnessUrl = `${base}roughnessMap.jpg`
+  const detailKeySuffix = `@${repeatX}x${repeatY}`
+  let detailAttached = false
+  let fallbackTimer: ReturnType<typeof setTimeout> | undefined
+
+  const mat = new THREE.MeshStandardMaterial({
     roughness: 0.85,
     metalness: 0.08,
     ...overrides,
   })
+
+  const attachDetailMaps = () => {
+    if (detailAttached || !isAlive()) return
+    detailAttached = true
+    if (fallbackTimer !== undefined) {
+      clearTimeout(fallbackTimer)
+      fallbackTimer = undefined
+    }
+    mat.normalMap = loadSharedTexture(normalUrl, repeatX, repeatY, false)
+    mat.roughnessMap = loadSharedTexture(roughnessUrl, repeatX, repeatY, false)
+    mat.needsUpdate = true
+  }
+
+  // Load albedo map immediately so the venue renders with full textures right away;
+  // defer secondary PBR maps (normal/roughness) until albedo finishes or 150ms fallback
+  // unless already present in the shared texture cache.
+  const detailsCached =
+    sharedTextureCache.has(`${normalUrl}${detailKeySuffix}`)
+    && sharedTextureCache.has(`${roughnessUrl}${detailKeySuffix}`)
+
+  mat.map = loadSharedTexture(`${base}map.jpg`, repeatX, repeatY, true, () => {
+    if (!detailsCached) attachDetailMaps()
+  })
+
+  if (detailsCached) {
+    attachDetailMaps()
+  } else {
+    fallbackTimer = setTimeout(attachDetailMaps, 150)
+    timers?.push(fallbackTimer)
+  }
+
+  return mat
 }
 
 function placeGlb(
@@ -143,6 +196,13 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
   let alive = true
   const group = new THREE.Group()
   const animators: Array<(t: number) => void> = []
+  const detailTimers: ReturnType<typeof setTimeout>[] = []
+  const pbr = (
+    folder: string,
+    repeatX = 4,
+    repeatY = 4,
+    overrides: Partial<THREE.MeshStandardMaterialParameters> = {},
+  ) => makePbrMaterial(folder, repeatX, repeatY, overrides, () => alive, detailTimers)
 
   // Apply real HDRI environment map for realistic PBR reflections
   loadHdri(info.hdri)
@@ -153,10 +213,10 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
 
   if (venueId === 'sky_castle') {
     // Real Marble + Stone Tiles PBR floating island
-    const marbleMat = makePbrMaterial('marble_012', 5, 5, { roughness: 0.42, metalness: 0.12 })
-    const tilesMat = makePbrMaterial('tiles_141', 6, 6, { roughness: 0.62, metalness: 0.15 })
-    const ruinsMat = makePbrMaterial('rabdentse_ruins_wall', 4, 2, { roughness: 0.8 })
-    const goldTrim = makePbrMaterial('metal_064', 8, 1, { color: 0xf6c453, roughness: 0.3, metalness: 0.78 })
+    const marbleMat = pbr('marble_012', 5, 5, { roughness: 0.42, metalness: 0.12 })
+    const tilesMat = pbr('tiles_141', 6, 6, { roughness: 0.62, metalness: 0.15 })
+    const ruinsMat = pbr('rabdentse_ruins_wall', 4, 2, { roughness: 0.8 })
+    const goldTrim = pbr('metal_064', 8, 1, { color: 0xf6c453, roughness: 0.3, metalness: 0.78 })
 
     addMesh(group, new THREE.CylinderGeometry(12.0, 8.6, 2.2, 48), ruinsMat, 0, -1.14, 0)
     addMesh(group, new THREE.CylinderGeometry(11.8, 12.0, 0.16, 48), tilesMat, 0, -0.09, 0)
@@ -224,8 +284,8 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
     })
   } else if (venueId === 'cyber_rooftop') {
     // Real Asphalt + Metal PBR rooftop
-    const asphaltMat = makePbrMaterial('asphalt_033', 5, 5, { roughness: 0.72, metalness: 0.15 })
-    const metalMat = makePbrMaterial('metal_064', 6, 6, { color: 0x3b426b, roughness: 0.35, metalness: 0.75 })
+    const asphaltMat = pbr('asphalt_033', 5, 5, { roughness: 0.72, metalness: 0.15 })
+    const metalMat = pbr('metal_064', 6, 6, { color: 0x3b426b, roughness: 0.35, metalness: 0.75 })
     const neonCyan = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 1.2, roughness: 0.2 })
     const neonPink = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xf472b6, emissiveIntensity: 1.2, roughness: 0.2 })
 
@@ -269,9 +329,9 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
     placeGlb(group, 'game-assets/scenery/space/basemodule_B.gltf', [{ x: 0, z: -10.5, height: 4.2, rotY: 0 }], () => alive)
   } else if (venueId === 'sakura_shrine') {
     // Real Grass + Wooden Planks + Ruins Stone PBR courtyard
-    const grassMat = makePbrMaterial('grass_005', 8, 8, { roughness: 0.92 })
-    const planksMat = makePbrMaterial('planks_040', 5, 5, { roughness: 0.78 })
-    const stoneMat = makePbrMaterial('rabdentse_ruins_wall', 5, 2, { roughness: 0.85 })
+    const grassMat = pbr('grass_005', 8, 8, { roughness: 0.92 })
+    const planksMat = pbr('planks_040', 5, 5, { roughness: 0.78 })
+    const stoneMat = pbr('rabdentse_ruins_wall', 5, 2, { roughness: 0.85 })
 
     addMesh(group, new THREE.CylinderGeometry(24, 24, 0.2, 48), grassMat, 0, -0.52, 0)
     addMesh(group, new THREE.CylinderGeometry(12.0, 12.6, 0.8, 48), stoneMat, 0, -0.4, 0)
@@ -308,8 +368,8 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
     )
   } else {
     // beach_resort: Real Sand Ground + Wood Boardwalk PBR + Ocean + Dolphins, Crabs, Trees, Barrels
-    const sandMat = makePbrMaterial('ground_054', 7, 7, { color: 0xffe4a8, roughness: 0.92 })
-    const woodMat = makePbrMaterial('wood_099', 6, 6, { roughness: 0.78 })
+    const sandMat = pbr('ground_054', 7, 7, { color: 0xffe4a8, roughness: 0.92 })
+    const woodMat = pbr('wood_099', 6, 6, { roughness: 0.78 })
     const oceanMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.16, metalness: 0.25 })
 
     const ocean = addMesh(group, new THREE.CylinderGeometry(38, 38, 0.25, 48), oceanMat, 0, -0.62, 0)
@@ -372,6 +432,8 @@ export function buildLobbyVenue(scene: THREE.Scene, venueId: LobbyVenueId): Buil
     },
     dispose: () => {
       alive = false
+      for (const timer of detailTimers) clearTimeout(timer)
+      detailTimers.length = 0
     },
   }
 }
