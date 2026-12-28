@@ -286,6 +286,8 @@ export class TowerCityScene {
         bldg.add(win)
       }
 
+      // 遠景大樓維持粉彩牆面；貼上柏油或草皮會變成黑樓和綠樓
+      bldg.traverse((o) => { o.userData.skipDetailedPbr = true })
       this.root.add(bldg)
     }
   }

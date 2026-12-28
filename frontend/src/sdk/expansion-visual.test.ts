@@ -65,7 +65,7 @@ describe('field framing',()=>{
     }
   })
   it('leaves a close-up shot alone and returns to the same framing',()=>{
-    const c=cam(),g=board(6,0),f=new FieldFraming(),rest=c.position.clone();f.update(c,g,.05,[],rest);const wide=c.zoom
+    const c=cam(),g=board(6,-9),f=new FieldFraming(),rest=c.position.clone();f.update(c,g,.05,[],rest);const wide=c.zoom;expect(c.view).not.toBeNull()
     c.position.set(0,4,9);f.update(c,g,.05,[],rest);expect(c.zoom).toBe(1);expect(c.view).toBeNull()
     c.position.copy(rest);f.update(c,g,.05,[],rest);expect(c.zoom).toBeCloseTo(wide,2)
   })
@@ -76,6 +76,14 @@ describe('field framing',()=>{
       for(let i=0;i<30;i++){a.update(was,g,.05);b.update(now,g,.05,[who])}
       expect(now.zoom).toBeGreaterThanOrEqual(was.zoom-.01)
     }
+  })
+  it('is as close as the original framing again soon after something flew past',()=>{
+    const was=cam(),now=cam(),g=board(14,-9),a=new ComposedGameplayFraming(),b=new FieldFraming()
+    const step=(n:number)=>{for(let i=0;i<n;i++){a.update(was,g,.05);b.update(now,g,.05)}}
+    step(40);expect(now.view).not.toBeNull()
+    const ball=new THREE.Mesh(new THREE.BoxGeometry(1,1,1));ball.position.set(15,0,0);g.add(ball);step(10)
+    g.remove(ball);step(50)
+    expect(now.zoom).toBeGreaterThanOrEqual(was.zoom-.02)
   })
   it('moves in when something parked far away was holding the original framing back',()=>{
     const c=cam(),g=board(10,0),f=new FieldFraming();for(let i=0;i<10;i++)f.update(c,g,.05)
@@ -96,8 +104,8 @@ describe('field framing',()=>{
     expect(fieldExtent(c,g,[who])!.x1).toBeGreaterThan(base.x1)
   })
   it('opens within a second and closes in slowly',()=>{
-    const c=cam(),g=board(6,0),f=new FieldFraming();for(let i=0;i<10;i++)f.update(c,g,.05)
-    const near=c.zoom,ball=new THREE.Mesh(new THREE.BoxGeometry(1,1,1));ball.position.set(14,0,0);g.add(ball)
+    const c=cam(),g=board(6,9),f=new FieldFraming();for(let i=0;i<10;i++)f.update(c,g,.05)
+    const near=c.zoom;expect(c.view).not.toBeNull();const ball=new THREE.Mesh(new THREE.BoxGeometry(1,1,1));ball.position.set(14,0,0);g.add(ball)
     for(let i=0;i<20;i++)f.update(c,g,.05)
     const far=c.zoom;expect(far).toBeLessThan(near)
     g.remove(ball);for(let i=0;i<20;i++)f.update(c,g,.05)

@@ -111,7 +111,7 @@ export class ComposedGameplayFraming{
 /** What the board covers on screen before any magnification, in -1..1 units. */
 export interface FieldExtent {x0:number;x1:number;y0:number;y1:number}
 /** Room between the round title and the score strip. */
-const SAFE={x:.95,bottom:-.72,top:.74}
+const SAFE={x:.95,bottom:-.72,top:.68}
 /** Measure the board as the unzoomed camera sees it. Players count as their standing height and name
  * tag (skinned bounds are unusable), decor and anything parked outside the picture is ignored. */
 export function fieldExtent(camera:THREE.PerspectiveCamera,field:THREE.Object3D,players:readonly THREE.Object3D[]=[]):FieldExtent|null{
@@ -155,7 +155,7 @@ export function fitExtent(seen:FieldExtent){
   return {zoom,shift:Math.max(-1,Math.min(1,shift))}
 }
 /** A board that would not get visibly bigger is left alone; moving it a little only looks different. */
-export const WORTH_REFRAMING=1.08
+export const WORTH_REFRAMING=1.15
 /** Opens quickly for anything that leaves the picture and closes in very slowly, so a jump or a flying
  * ball never makes the camera breathe. */
 export class FieldFraming{
@@ -184,12 +184,13 @@ export class FieldFraming{
       const now=fieldExtent(camera,field,players),k=.004;this.elapsed=0
       // Measure the original framing without our own up/down slide.
       camera.view=null;camera.updateProjectionMatrix()
-      const was=composedGameplayZoom(camera,field);this.floor=was<this.floor||!this.seen?was:this.floor+(was-this.floor)*k
+      const was=composedGameplayZoom(camera,field);this.floor=was<this.floor||!this.seen?was:Math.min(was,this.floor+.06)
       if(now){const s=this.seen;this.seen=s?{
         x0:Math.min(now.x0,s.x0+(now.x0-s.x0)*k),x1:Math.max(now.x1,s.x1+(now.x1-s.x1)*k),
         y0:Math.min(now.y0,s.y0+(now.y0-s.y0)*k),y1:Math.max(now.y1,s.y1+(now.y1-s.y1)*k)}:now}
     }
-    // Never end up further away than the original framing would be.
+    // Never end up further away than the original framing would be, and catch up with it as fast as it
+    // does: something flying past must not leave the board small for the next twenty seconds.
     const fit=this.seen?fitExtent(this.seen):{zoom:1,shift:0},goal=fit.zoom<this.floor?{zoom:this.floor,shift:0}:fit,ease=this.zoom?1-Math.exp(-5*step):1
     this.zoom+=(goal.zoom-this.zoom)*ease;this.shift+=(goal.shift-this.shift)*ease
     camera.zoom=this.zoom
