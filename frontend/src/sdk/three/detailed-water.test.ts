@@ -13,6 +13,7 @@ describe('水上遊戲的水面', () => {
   it('只有真的有岩漿的遊戲才出現岩漿，泥土牆、跑道與紅隊半場不是', () => {
     expect(isLavaSurface('062-hot-floor', new THREE.Color(0xb82500))).toBe(true)
     expect(isLavaSurface('286-lava-block-path', new THREE.Color(0xd47e57))).toBe(true)
+    expect(isLavaSurface('212-sync-dungeon', new THREE.Color(0xd86b45))).toBe(true)
     expect(isLavaSurface('070-burning-bridge', new THREE.Color(0x7c4a1e))).toBe(false)
     expect(isLavaSurface('003-mining-race', new THREE.Color(0x9a5b2c))).toBe(false)
     expect(isLavaSurface('155-bomb-rails', new THREE.Color(0xff4d6d))).toBe(false)

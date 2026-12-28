@@ -742,6 +742,7 @@ class CastleCrashGame implements MiniGame {
       }
     } else {
       const gpt = this.scene!.projectLogic(GATE_X + 230, 577, 3.4)
+      gpt.x = Math.min(gpt.x, draw.W - 92)
       draw.roundRect(g, gpt.x - 68, gpt.y - 20, 136, 40, 14, 'rgba(20,14,48,0.8)', '#ffd23f', 2.5)
       draw.text(g, '🏰 城門', gpt.x, gpt.y, 24, '#ffd23f')
       for (const h of this.logic.hazards) {
