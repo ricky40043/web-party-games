@@ -129,11 +129,14 @@ export class DragonScene {
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
       void Promise.all([
-        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [4, 4], roughness: 0.85, metalness: 0.08 }).then((m) => {
+        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [4, 4], roughness: 0.85, metalness: 0.08, color: new THREE.Color(1.75, 1.5, 1.3) }).then((m) => {
           if (!this.disposed) arenaMesh.material = m
         }),
-        this.assets.loadPbrMaterial('material.lava.01', { repeat: [6, 6], emissiveIntensity: 1.45, roughness: 0.55 }).then((m) => {
+        this.assets.loadPbrMaterial('material.lava.01', { repeat: [5, 5], emissiveIntensity: 0.55, roughness: 0.6, color: 0xa8503a }).then((m) => {
           if (!this.disposed) lavaMesh.material = m
+        }),
+        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [9, 2], roughness: 0.9, color: 0xb09a94 }).then((m) => {
+          if (!this.disposed) baseRimMesh.material = m
         }),
         this.assets.placeModel('nature.rock.volcanic_face.01', [
           { x: -24, y: -1.5, z: -20, height: 15, rotationY: 0.65 },
@@ -351,7 +354,11 @@ export class DragonScene {
         if (this.disposed) { boss.dispose(); return }
         this.boss = boss
         this.breath = new DragonBreath()
-        s.add(boss.root, this.breath)
+        // The weak-point rings sit 3.6–5.3 units out; this size puts the head, wings and tail inside them.
+        boss.root.scale.multiplyScalar(1.45)
+        const rim = new THREE.PointLight(0xffd9a8, 130, 13)
+        rim.position.set(3, 7, 4.5)
+        s.add(boss.root, this.breath, rim)
         this.dragon.visible = false
         this.engine.canvas.dataset.dragonModel = 'glb'
         this.engine.canvas.dataset.bossRig = 'wyrm'

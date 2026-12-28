@@ -14,11 +14,18 @@ export function radiusForSize(size: number): number {
   return 0.24 + (clamped / POP_AT) * 1.08
 }
 
+/** 角色與打氣筒面向：側對鏡頭，看得到下壓動作 */
+const PUMP_YAW = 1.1
+/** 把手在壓桿上的高度 */
+export const HANDLE_Y = 0.42
+
 export interface PumpStation {
   playerId: string
   root: THREE.Group
   char: three.PartyCharacter
   charHomePos: THREE.Vector3
+  /** 整支打氣筒；高度依角色肩膀調整 */
+  pump: THREE.Group
   plunger: THREE.Group
   balloonCenter: THREE.Vector3 // 局部座標系內的氣球中心
   balloonWorldCenter: THREE.Vector3 // 世界座標系內的氣球中心（供粒子系統使用）
@@ -266,44 +273,48 @@ function createPumpStation(player: RosterPlayer, index: number, origin: THREE.Ve
 
   // ── 3D 動物角色 ──
   const char = new three.PartyCharacter(player, index)
-  const charHomePos = new THREE.Vector3(-0.98, 0.22, 0.32)
+  const charHomePos = new THREE.Vector3(-0.62, 0.22, 0.44) // 站在打氣筒後面、雙手搆得到把手
   char.root.position.copy(charHomePos)
-  char.setFacing(0.38) // 面向鏡頭偏右方打氣筒
+  char.setFacing(PUMP_YAW)
   char.setAnimation('idle', 1)
   root.add(char.root)
 
   // ── 3D 手動打氣筒 ──
   const pumpX = -0.22
   const pumpZ = 0.62
+  const pump = new THREE.Group()
+  pump.position.set(pumpX, 0.22, pumpZ)
+  pump.rotation.y = PUMP_YAW
+  root.add(pump)
   const pumpBase = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.08, 0.34), toonMat(0x334155, 0.4, 0.3))
-  pumpBase.position.set(pumpX, 0.26, pumpZ)
+  pumpBase.position.set(0, 0.04, 0)
   pumpBase.castShadow = true
-  root.add(pumpBase)
+  pump.add(pumpBase)
 
   const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.94, 10), toonMat(hexNum, 0.38, 0.12))
-  cylinder.position.set(pumpX, 0.76, pumpZ)
+  cylinder.position.set(0, 0.54, 0)
   cylinder.castShadow = true
-  root.add(cylinder)
+  pump.add(cylinder)
 
   const cylinderStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.152, 0.16, 10), toonMat(0xffffff, 0.35))
-  cylinderStripe.position.set(pumpX, 0.88, pumpZ)
-  root.add(cylinderStripe)
+  cylinderStripe.position.set(0, 0.66, 0)
+  pump.add(cylinderStripe)
 
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.16, 0.1, 10), toonMat(0x94a3b8, 0.3, 0.4))
-  cap.position.set(pumpX, 1.25, pumpZ)
-  root.add(cap)
+  cap.position.set(0, 1.03, 0)
+  pump.add(cap)
 
   // 可下壓 T 型壓桿
   const plunger = new THREE.Group()
-  plunger.position.set(pumpX, 1.25, pumpZ)
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 8), toonMat(0xe2e8f0, 0.25, 0.6))
-  rod.position.y = 0.36
+  plunger.position.set(0, 1.03, 0)
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.42, 8), toonMat(0xe2e8f0, 0.25, 0.6))
+  rod.position.y = 0.21
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.56, 8), toonMat(0xfacc15, 0.38))
   handle.rotation.z = Math.PI / 2
-  handle.position.y = 0.72
+  handle.position.y = HANDLE_Y
   handle.castShadow = true
   plunger.add(rod, handle)
-  root.add(plunger)
+  pump.add(plunger)
 
   // ── 彎曲充氣軟管（連接打氣筒與氣球噴嘴座）──
   const nozzleX = 0.62
@@ -552,6 +563,7 @@ function createPumpStation(player: RosterPlayer, index: number, origin: THREE.Ve
     root,
     char,
     charHomePos,
+    pump,
     plunger,
     balloonCenter,
     balloonWorldCenter,

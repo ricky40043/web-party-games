@@ -195,9 +195,13 @@ function ensureGameStyles(): void {
 .bty-photo-name {
   font-size: 15px;
   font-weight: 900;
-  white-space: nowrap;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 .bty-gallery-split {
   grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
@@ -393,7 +397,7 @@ function create(ctx: GameContext): MiniGame {
           (s) => `<div class="bty-thumb-chip">
             <img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-thumb-img" />
             ${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 32, view: 'head', ringColor: '#ec4899', glow: true })}
-            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:86px;">${escapePartyHtml(s.playerName)}</div>
+            <div style="font-size:12px;font-weight:800;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:136px;">${escapePartyHtml(s.playerName)}</div>
           </div>`,
         )
         .join('')
@@ -553,6 +557,7 @@ function create(ctx: GameContext): MiniGame {
     engine.finish()
     syncPlayers()
     render()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -617,6 +622,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(112, { mood: 'chill', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render()
@@ -655,8 +661,8 @@ function create(ctx: GameContext): MiniGame {
         render()
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       engine.setOnline(playerId, false)
       syncPlayers()
@@ -672,6 +678,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       if (ctx.practice) clearPracticePhotos()
       root?.remove()
       root = null

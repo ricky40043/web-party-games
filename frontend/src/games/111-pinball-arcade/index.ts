@@ -1,3 +1,4 @@
+import { tableCells } from './layout'
 import { defineGame, draw, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
 import {
   BALL_R,
@@ -124,7 +125,7 @@ class PinballArcade implements MiniGame {
     else draw.clear(g, '#1d1b4f', '#0c0a2a')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '🎯 彈珠台', 40, 47, 40, '#fff', 'left', 900)
-    const cells = draw.grid(this.ctx.players.length, 90, 1070, 20, 1900)
+    const cells = tableCells(this.ctx.players.length)
     this.ctx.players.forEach((p, i) => this.drawTable(g, p.id, cells[i]))
   }
 
@@ -142,7 +143,7 @@ class PinballArcade implements MiniGame {
     const hy = cell.y + head / 2 + 2
     const nameX = cell.cx - Math.max(w / 2, 150)
     if(!this.scene?.engine.renderer) draw.avatar(g, p, nameX + 20, hy, 20)
-    draw.text(g, p.name, nameX + 48, hy, 24, '#fff', 'left')
+    draw.text(g, p.name, nameX + (this.ctx.players.length <= 4 ? 72 : 48), hy, 24, '#fff', 'left')
     draw.text(g, `${t.score}`, cell.cx + Math.max(w / 2, 150) - 70, hy, 30, '#ffc12e', 'right', 900)
     draw.text(g, '●'.repeat(Math.max(0, t.lives)) + '○'.repeat(this.logic.lives - Math.max(0, t.lives)), cell.cx + Math.max(w / 2, 150), hy, 20, '#fff', 'right')
 

@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { hostQuality, type QualityProfile } from './quality'
 import { enhanceEngineScene } from './detailed-enhancer'
+import { FlatBackdrop, type FlatBackdropOptions } from './flat-backdrop'
 import type { AssetManager } from './asset-system'
 import { clearAudienceCamera, setAudienceCamera } from './audience'
 
@@ -38,7 +39,11 @@ export class PartyThreeEngine {
   private disposed = false
   private readonly auditCharacters = (globalThis as typeof globalThis & { __partyCharacterAudit?: boolean }).__partyCharacterAudit === true
   private readonly skyDome: THREE.Mesh
+  private readonly skyTop: number
+  private readonly skyBottom: number
   private scenery?: {scene:THREE.Scene;camera:THREE.Camera;root:THREE.Object3D;resize:(aspect:number)=>void;syncCamera?:(camera:THREE.PerspectiveCamera)=>void}
+  /** 正交鏡頭遊戲的獨立背景（見 useFlatBackdrop） */
+  flat?: FlatBackdrop
   private envRT: THREE.WebGLRenderTarget | null = null
   private composer: EffectComposer | null = null
   private bloomPass: UnrealBloomPass | null = null
@@ -98,6 +103,8 @@ export class PartyThreeEngine {
     this.canvas.dataset.renderEngine = renderer ? 'webgl' : 'fallback'
 
     // 漸層天空穹頂
+    this.skyTop = skyTop
+    this.skyBottom = skyBottom
     this.skyDome=createSkyDome(skyTop, skyBottom)
     this.skyDome.userData.isSkyDome = true
     this.scene.add(this.skyDome)
@@ -221,6 +228,41 @@ export class PartyThreeEngine {
     layer.resize(this.camera.aspect)
   }
 
+  /** 正交鏡頭遊戲在建構時呼叫，之後用 renderFlat 取代直接呼叫 renderer.render。 */
+  useFlatBackdrop(options: FlatBackdropOptions = {}) {
+    this.flat = new FlatBackdrop(options)
+    // 天空用遊戲自己設計的配色；實景環境圖只負責打光（options.photoSky 才拿來當天空）
+    if (!options.photoSky) this.flat.scene.add(createSkyDome(this.skyTop, this.skyBottom))
+  }
+
+  renderFlat(camera: THREE.Camera) {
+    if (this.disposed || !this.renderer) return
+    this.ensureDetailedEnhanced()
+    const renderer = this.renderer, flat = this.flat
+    if (!flat?.ready) {
+      renderer.render(this.scene, camera)
+      return
+    }
+    if (flat.camera.aspect !== this.camera.aspect) {
+      flat.camera.aspect = this.camera.aspect
+      flat.camera.updateProjectionMatrix()
+    }
+    const oldClear = renderer.autoClear, oldBackground = this.scene.background, oldSky = this.skyDome.visible
+    try {
+      renderer.autoClear = true
+      renderer.render(flat.scene, flat.camera)
+      renderer.autoClear = false
+      renderer.clearDepth()
+      this.scene.background = null
+      this.skyDome.visible = false
+      renderer.render(this.scene, camera)
+    } finally {
+      renderer.autoClear = oldClear
+      this.scene.background = oldBackground
+      this.skyDome.visible = oldSky
+    }
+  }
+
   ensureDetailedEnhanced() {
     if (this.disposed || !this.renderer || this.detailedChecked) return
     this.detailedChecked = true
@@ -314,6 +356,8 @@ export class PartyThreeEngine {
     this.scene.traverse(disposeObject)
     this.scenery?.scene.traverse(disposeObject)
     this.scenery=undefined
+    this.flat?.scene.traverse(disposeObject)
+    this.flat=undefined
     this.renderer?.dispose()
     // dispose() 不會釋放 WebGL context；瀏覽器同時最多約 16 個，一場派對連玩十幾款就會用完，
     // 之後的遊戲變慢或卡住。主動丟掉 context 才會真的釋放。

@@ -310,8 +310,8 @@ function buildStation(player: RosterPlayer, index: number, x: number, y: number,
       return out
     },
     getHudAnchorWorldPos(out: THREE.Vector3) {
-      const n = nails[Math.min(rig.beamIndex, nails.length - 1)]
-      out.set(n.xOffset, beamH + 0.86 + NAIL_VISUAL_HEIGHT + 0.35, benchZ)
+      // On the bench front: above the nails it covered the player's face and hammer.
+      out.set(0, beamH - 0.3, benchZ + 0.5)
       root.localToWorld(out)
       return out
     },

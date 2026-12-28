@@ -15,7 +15,7 @@ const CLIP = new Map(catalog.clips.map(c => [c.id, c]))
 const gamesJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/internal/catalog/games.json'), 'utf8')); const games = Array.isArray(gamesJson) ? gamesJson : gamesJson.games
 
 // Reaching down to a button on the desk in front; the clip hits it at ~0.3 s.
-const PRESS = { clips: ['pickup'], rate: 1.3 }
+const PRESS = { clips: ['interact'], rate: 2 }
 const SHOVE = { clips: ['shield-bash'], rate: 1.2 }
 // A short overarm throw: the hand is at the release point within the 0.2–0.45 s games show an attack for.
 const THROW = { clips: ['knife-throw'], mode: 'once', rate: 1.5 }
@@ -28,7 +28,7 @@ const PROFILES = {
   fight: { idle: ['fight-bounce'], attack: ['jab-right', 'cross-right', 'hook-left', 'uppercut-right', 'kick-front', 'kick-roundhouse'], swing: ['kick-roundhouse', 'kick-side', 'kick-push'], hit: ['hit-head', 'hit-chest'], fall: '@knockdown', victory: ['taunt', 'victory-mocap', 'cheer'] },
   sword: { idle: ['sword-idle'], attack: ['sword-a', 'sword-b', 'sword-c'], swing: ['sword-heavy', 'sword-spin'], block: ['sword-block', 'shield-idle'], hit: ['hit-chest', 'hit-head'], fall: '@knockdown' },
   hammer: { swing: ['hammer-nail', 'chop'], attack: ['hammer-nail', 'chop'] },
-  throw: { attack: THROW, swing: THROW },
+  throw: { idle: ['idle'], attack: THROW, swing: THROW },
   shoot: { idle: ['pistol-idle'], attack: ['pistol-shoot'], swing: ['pistol-reload'] },
   archery: { idle: ['pistol-aim'], attack: ['archery'], swing: ['archery'] },
   drive: { idle: ['drive'], run: ['drive'], jump: ['drive'], attack: ['drive'], swing: ['drive'], hit: ['drive'], fall: ['drive'] },
@@ -51,11 +51,12 @@ const PROFILES = {
   eat: { swing: ['eat'], attack: ['eat'] },
   kickball: { attack: { clips: ['kick-ball'], rate: 1.6 }, swing: { clips: ['kick-ball'], rate: 1.6 } },
   ballthrow: { attack: THROW, swing: THROW },
+  volley: { attack: { clips: ['shoot-hoop'], mode: 'once', rate: 2.4 }, swing: { clips: ['shoot-hoop'], mode: 'once', rate: 2.4 } },
   hoop: { attack: ['shoot-hoop'], swing: ['shoot-hoop'] },
   disc: { attack: ['throw-disc'], swing: ['throw-disc'] },
   batswing: { swing: ['bat-swing'], attack: ['bat-swing'] },
-  golf: { swing: ['golf-swing'], attack: ['golf-swing'] },
-  dig: { swing: ['dig-shovel'], attack: ['dig-shovel'] },
+  golf: { idle: ['idle'], swing: ['golf-swing'], attack: ['golf-swing'] },
+  dig: { idle: ['idle'], swing: ['dig-shovel'], attack: ['dig-shovel'] },
   craft: { swing: PRESS, attack: PRESS },
   quiz: { idle: ['idle-arms-crossed', 'idle-hands-back', 'idle-talk'], attack: PRESS, swing: PRESS },
   sumo: { attack: ['push', 'shield-bash'], swing: ['push'], hit: ['knockback'] },
@@ -70,7 +71,7 @@ const PROFILES = {
   cold: { idle: ['shiver'], hit: ['shiver'] },
   ride: { idle: ['ride'], run: ['ride'], attack: ['ride'], swing: ['ride'] },
   skate: { run: ['skate-push'] },
-  kitchen: { swing: ['stir'], attack: ['stir'] },
+  kitchen: { idle: ['idle'], swing: ['stir'], attack: ['stir'] },
   rake: { swing: ['rake'], attack: ['rake'] },
   // default-profile games whose rules stun players: being hit means a dizzy sway, not a flinch
   stun: { hit: ['dizzy'] },
@@ -84,7 +85,7 @@ const PROFILES = {
   blade: { idle: ['blade-idle'], attack: SLASH, swing: SLASH },
   torch: { idle: ['pistol-aim'], attack: ['pistol-aim'], swing: ['pistol-aim'] },
   skylight: { idle: ['pistol-aim-up'], attack: ['pistol-aim-up'], swing: ['pistol-aim-up'] },
-  dart: { attack: { clips: ['knife-ready'], mode: 'hold' }, swing: { clips: ['knife-release'], mode: 'once', rate: 2 } },
+  dart: { idle: ['idle'], attack: { clips: ['knife-ready'], mode: 'hold' }, swing: { clips: ['knife-release'], mode: 'once', rate: 2 } },
   // Tools are held up in front between blows instead of standing with folded arms.
   lumber: { idle: ['blade-idle'], swing: ['chop-wood'], attack: ['chop-wood'] },
   bat: { idle: ['blade-idle'], swing: { clips: ['bat-swing'], rate: 1.6 }, attack: { clips: ['bat-swing'], rate: 1.6 } },
@@ -98,8 +99,8 @@ const PROFILES = {
   hang: { idle: ['pistol-aim-up'], run: ['pistol-aim-up'], jump: ['pistol-aim-up'], attack: ['pistol-aim-up'], swing: ['pistol-aim-up'], throw: THROW },
   // Standing at a machine and working its levers; the thumb stick moves the machine, not the character.
   crane: { run: ['stir'], attack: PRESS, swing: PRESS },
-  racket: { attack: { clips: ['bat-swing'], rate: 1.6 }, swing: { clips: ['bat-swing'], rate: 1.6 } },
-  hockey: { attack: { clips: ['golf-swing'], rate: 1.6 }, swing: { clips: ['golf-swing'], rate: 1.6 } },
+  racket: { idle: ['idle'], attack: { clips: ['bat-swing'], rate: 1.6 }, swing: { clips: ['bat-swing'], rate: 1.6 } },
+  hockey: { idle: ['idle'], attack: { clips: ['golf-swing'], rate: 1.6 }, swing: { clips: ['golf-swing'], rate: 1.6 } },
   skewer: { idle: ['blade-idle'], attack: { clips: ['sword-b'], rate: 1.2 }, swing: { clips: ['sword-b'], rate: 1.2 } },
   duck: { swing: ['duck'], attack: ['duck'] },
 }
@@ -123,7 +124,7 @@ const PICKS = {
   skate: [76, 162],
   skatejump: [206],
   stomp: [208],
-  throw: [93, 99, 107, 164, 231, 299],
+  throw: [93, 99, 164, 231, 299],
   swim: [139],
   lumber: [27, 103, 113, 239],
   default: [199, 249, 95],
@@ -138,6 +139,7 @@ const PICKS = {
   skewer: [265],
   push: [245, 167],
   bearer: [142],
+  volley: [107],
   hoop: [269],
   shoot: [181],
   dig: [185],

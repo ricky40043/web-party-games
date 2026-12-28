@@ -2,6 +2,8 @@ import { attachOaks } from './oak'
 import * as THREE from 'three'
 import { AssetManager, type ModelPlacement } from './asset-system'
 import { DETAILED_THEMES, GAME_DETAILED_PROFILES, type DetailedThemeConfig } from './detailed-themes'
+import { createSurfaceTexture } from './procedural-textures'
+import type { FlatBackdrop } from './flat-backdrop'
 import { hostArtStyle, DETAILED_READY_GAMES } from './art-style'
 
 export interface EnhanceableEngine {
@@ -10,9 +12,38 @@ export interface EnhanceableEngine {
   readonly canvas: HTMLCanvasElement
   hasSceneryLayer(): boolean
   hideSkyDome(): void
+  readonly flat?: FlatBackdrop
 }
 
 const CROWD_IDS = ['crowd.knight.01', 'crowd.mage.01', 'crowd.barbarian.01', 'crowd.rogue.01'] as const
+
+/** 雲、雪球、岩塊等球狀物：地面與磚牆材質貼上去會變成鏽鐵球或黑磚，一律保留遊戲自己的樣子。 */
+export function isRoundProp(geo: THREE.BufferGeometry): boolean {
+  return /^(Dodecahedron|Icosahedron|Octahedron|Sphere)Geometry$/.test(geo.type)
+}
+
+/** 半埋在地面的綠色大圓球是遠處的山丘，要有草地質感；樹冠、雲、岩塊不是。 */
+export function isGrassHill(mesh: THREE.Mesh): boolean {
+  if (!isRoundProp(mesh.geometry)) return false
+  const color = (mesh.material as THREE.MeshStandardMaterial).color
+  if (!color) return false
+  const { h, s } = color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace)
+  if (h < 0.2 || h > 0.47 || s < 0.15) return false
+  mesh.updateWorldMatrix(true, false)
+  const box = new THREE.Box3().setFromObject(mesh)
+  const height = box.max.y - box.min.y
+  return box.max.x - box.min.x >= 9 && box.min.y < 0 && (box.max.y + box.min.y) / 2 < height * 0.2
+}
+
+/**
+ * 每場最多替換約 `limit` 塊大面積表面。同顏色同形狀的面要換就整組換：
+ * 名額在一組球台或一圈地板中間用完，會變成一半有紋路、一半沒有。
+ */
+export function pickSurfaces(all: THREE.Mesh[], limit = 18): THREE.Mesh[] {
+  const key = (m: THREE.Mesh) => `${m.geometry.type}:${(m.material as THREE.MeshStandardMaterial).color?.getHexString()}`
+  const chosen = new Set(all.slice(0, limit).map(key))
+  return all.filter((m, i) => i < limit || chosen.has(key(m))).slice(0, limit * 3)
+}
 
 /**
  * 判斷一個 Mesh 是否屬於大型靜態地面／牆面／平台（排除角色、文字招牌、透明特效、天空穹頂）。
@@ -44,6 +75,9 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   const bb = geo.boundingBox
   if (!bb) return false
 
+  // groundRound：貼在地上的雪坡，要和地面同材質，否則會變成一塊死白
+  if (isRoundProp(geo)) return obj.userData.groundRound === true || isGrassHill(obj)
+
   const size = new THREE.Vector3()
   bb.getSize(size)
   // 考慮世界縮放
@@ -62,18 +96,34 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   return area >= 18 && dims[0] >= 4.5
 }
 
+/** 岩漿面：032、062、070 只認鮮豔的橘紅；212、272、286、291 的岩漿原本畫成粉橘色。 */
+export function isLavaSurface(gameId: string, color: THREE.Color): boolean {
+  const id = gameId.slice(0, 3)
+  const pastel = id === '212' || id === '272' || id === '286' || id === '291'
+  if (!pastel && id !== '032' && id !== '062' && id !== '070') return false
+  const { h, s, l } = color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace)
+  return (h < 0.09 || h > 0.97) && s > (pastel ? 0.5 : 0.8) && l > 0.3 && l < 0.65
+}
+
+/** 甲板上有灰岩塊、灰球、白球、淺色尖刺、淡色光環或場邊界線要看清楚的遊戲，甲板壓暗。 */
+const DARK_DECK = new Set(['163', '177', '194', '279', '285', '288'])
+
 /**
  * 依 Mesh 原本顏色（HSL）與主題，選擇最合適的 PBR 貼圖與柔和乘色（保留原本紅藍陣營／危險區色調辨識度）。
  */
 function pickPbrForSurface(
+  gameId: string,
   color: THREE.Color,
   theme: DetailedThemeConfig,
 ): { pbrId: string; tint: THREE.Color; roughness: number; metalness: number } {
   const hsl = { h: 0, s: 0, l: 0 }
   color.getHSL(hsl)
 
-  // 保留原色但稍微提亮避免 PBR 貼圖疊乘後過暗
-  const tint = color.clone().lerp(new THREE.Color(0xffffff), 0.45)
+  // 保留原色但稍微提亮避免 PBR 貼圖疊乘後過暗。
+  // 太空甲板的磁磚本來就亮，維持中灰，白色格線、白球和名牌才看得見
+  const deck = theme.id === 'space' && hsl.l < 0.42
+  const tint = color.clone().lerp(new THREE.Color(0xffffff), deck ? 0.16 : 0.45)
+  if (theme.id === 'space' && DARK_DECK.has(gameId.slice(0, 3))) tint.multiplyScalar(0.42)
 
   // 綠色系 → 真實草地
   if (hsl.s > 0.18 && hsl.h >= 0.2 && hsl.h <= 0.46) {
@@ -88,9 +138,12 @@ function pickPbrForSurface(
       metalness: 0.05,
     }
   }
-  // 橘紅岩漿感（在 dungeon 主題）
-  if (theme.id === 'dungeon' && hsl.s > 0.45 && (hsl.h < 0.11 || hsl.h > 0.94)) {
+  // 岩漿只給真的有岩漿的遊戲；其餘暖色是泥土、岩壁或木框
+  if (isLavaSurface(gameId, color)) {
     return { pbrId: 'material.lava.01', tint: new THREE.Color(0xffffff), roughness: 0.75, metalness: 0.05 }
+  }
+  if (theme.id === 'dungeon' && hsl.s > 0.45 && hsl.h >= 0.03 && hsl.h < 0.11) {
+    return { pbrId: 'material.sand.01', tint, roughness: 0.9, metalness: 0.02 }
   }
   // 暖棕／黃沙／木色 → 木板或沙土
   if (hsl.s > 0.16 && hsl.h >= 0.05 && hsl.h < 0.18) {
@@ -104,8 +157,8 @@ function pickPbrForSurface(
   // 深灰／黑（馬路、柏油、金屬地板）
   if (hsl.s < 0.22 && hsl.l < 0.42) {
     return {
-      pbrId: theme.id === 'space' ? 'material.metal.01' : 'material.asphalt.01',
-      tint: tint.clone().lerp(new THREE.Color(0xffffff), 0.25),
+      pbrId: theme.id === 'space' ? 'material.tiles.01' : 'material.asphalt.01',
+      tint: deck ? tint : tint.clone().lerp(new THREE.Color(0xffffff), 0.25),
       roughness: theme.id === 'space' ? 0.45 : 0.84,
       metalness: theme.id === 'space' ? 0.35 : 0.06,
     }
@@ -113,10 +166,29 @@ function pickPbrForSurface(
   // 其餘交給主題預設地面 PBR（保留原色調）
   return {
     pbrId: theme.groundPbr,
-    tint,
+    // 火山磚貼圖本身幾乎是黑的，不提亮的話深色角色會融進地板
+    tint: theme.groundPbr === 'material.volcanic_tiles.01' ? tint.clone().multiplyScalar(1.9) : tint,
     roughness: 0.84,
     metalness: theme.id === 'space' ? 0.22 : 0.05,
   }
+}
+
+/** 藍色的場地面在這些遊戲裡是水：用流動的水面，不要貼沙地或柏油。 */
+const WATER_GAMES = new Set(['096', '139', '140', '149', '154', '156', '165', '186', '190', '233', '243', '274', '281', '283', '295'])
+export function isWaterSurface(gameId: string, color: THREE.Color): boolean {
+  if (!WATER_GAMES.has(gameId.slice(0, 3))) return false
+  const hsl = { h: 0, s: 0, l: 0 }
+  color.getHSL(hsl, THREE.SRGBColorSpace)
+  return hsl.h > 0.46 && hsl.h < 0.6 && hsl.s > 0.22
+}
+export function makeWaterMaterial(color: THREE.Color, repeat: [number, number]): THREE.MeshStandardMaterial {
+  const hsl = { h: 0, s: 0, l: 0 }
+  color.getHSL(hsl, THREE.SRGBColorSpace)
+  // 淺灰藍拉到同一片海的深淺，場地才像浮在水裡
+  const tint = new THREE.Color().setHSL(0.533, 0.66, Math.min(0.42, Math.max(0.34, hsl.l * 0.72)), THREE.SRGBColorSpace)
+  const map = createSurfaceTexture('water')
+  map?.repeat.set(...repeat)
+  return new THREE.MeshStandardMaterial({ color: tint, map, roughness: 0.42, metalness: 0.05 })
 }
 
 /**
@@ -142,6 +214,28 @@ function computeSurfaceRepeat(mesh: THREE.Mesh): [number, number] {
   return [rx, ry]
 }
 
+/** 平面遊戲的背景：真實天空與一直延伸到地平線的地面，載入完成才切換過去。 */
+async function buildFlatGround(assets: AssetManager, flat: FlatBackdrop, theme: DetailedThemeConfig, game: THREE.Scene) {
+  try {
+    const [sky, ground] = await Promise.all([
+      assets.applyHdri(flat.scene, flat.options.sunset ? 'hdri.dusk.01' : theme.hdri, { asBackground: flat.options.photoSky === true, backgroundBlurriness: theme.backgroundBlurriness }),
+      assets.loadPbrMaterial(theme.groundPbr, { repeat: [44, 44], roughness: 0.95, metalness: 0, color: new THREE.Color(flat.options.ground ?? 0xffffff) }),
+    ])
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), ground)
+    floor.rotation.x = -Math.PI / 2
+    flat.scene.add(floor)
+    if (!sky) return
+    flat.scene.environmentIntensity = 0.5
+    // 平面遊戲的物件都正對鏡頭，頂光照不到正面，補一盞正面光顏色才鮮明
+    const front = new THREE.DirectionalLight(0xffffff, 1.15)
+    front.position.set(-3, 5, 30)
+    game.add(front)
+    flat.ready = true
+  } catch {
+    /* 容錯：保留原本漸層天空 */
+  }
+}
+
 /**
  * 共用 3D 精細場景升級器：
  * 在 `detailed` 模式下，對已納入 `DETAILED_READY_GAMES` 且尚未自訂 `detailedScene` 的遊戲，
@@ -160,17 +254,21 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   }
 
   const profile = GAME_DETAILED_PROFILES[gameId]
-  const theme = DETAILED_THEMES[profile?.theme ?? 'meadow']
+  const flat = engine.flat
+  const theme = DETAILED_THEMES[flat?.options.theme ?? profile?.theme ?? 'meadow']
   const assets = new AssetManager('detailed')
-  engine.scene.add(assets.root)
+  ;(flat?.scene ?? engine.scene).add(assets.root)
   engine.canvas.dataset.detailedScene = 'loading'
   engine.canvas.dataset.detailedTheme = theme.id
 
   const tasks: Promise<unknown>[] = []
 
   // 1. 套用真實 360° HDRI 環境光與（條件允許時）天空背景
-  const useHdriBg = (profile?.hdriBackground ?? theme.hdriBackground) && !engine.hasSceneryLayer()
-  tasks.push(
+  const useHdriBg = !flat && (profile?.hdriBackground ?? theme.hdriBackground) && !engine.hasSceneryLayer()
+  if (flat) {
+    tasks.push(buildFlatGround(assets, flat, theme, engine.scene))
+    engine.scene.traverse((obj) => { if (obj.userData.classicOnly) obj.visible = false })
+  } else tasks.push(
     assets
       .applyHdri(engine.scene, theme.hdri, {
         asBackground: useHdriBg,
@@ -189,12 +287,19 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   engine.scene.traverse((obj) => {
     if (isEnhanceableStaticSurface(obj)) surfaces.push(obj)
   })
-  // 限制單場最多替換 18 塊主要大面積表面，兼顧畫質與載入速度
-  for (const mesh of surfaces.slice(0, 18)) {
+  // 限制單場替換的主要大面積表面數量，兼顧畫質與載入速度
+  for (const mesh of pickSurfaces(surfaces)) {
     const oldMat = mesh.material as THREE.MeshStandardMaterial
     const color = oldMat.color ? oldMat.color.clone() : new THREE.Color(0xffffff)
-    const { pbrId, tint, roughness, metalness } = pickPbrForSurface(color, theme)
+    const { pbrId, tint, roughness, metalness } = pickPbrForSurface(gameId, color, theme)
     const repeat = computeSurfaceRepeat(mesh)
+    if (isWaterSurface(gameId, color)) {
+      const water = makeWaterMaterial(color, repeat)
+      mesh.material = water
+      mesh.receiveShadow = true
+      mesh.onBeforeRender = () => water.map?.offset.set(performance.now() * 0.00002, performance.now() * 0.000035)
+      continue
+    }
     tasks.push(
       assets
         .loadPbrMaterial(pbrId, { repeat, roughness, metalness, color: tint })
@@ -231,9 +336,10 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   }
 
   // 3. 在相機正對面的遠景弧線擺放安全 3D 佈景與 3D 觀眾（絕不遮擋鏡頭與場地內操作）
-  const camPos = engine.camera.position.clone()
+  const viewer = flat?.camera ?? engine.camera
+  const camPos = viewer.position.clone()
   const camDir = new THREE.Vector3()
-  engine.camera.getWorldDirection(camDir)
+  viewer.getWorldDirection(camDir)
   // 計算相機水平朝向角（遠景在相機視線前方更遠處）
   const fwdX = Math.abs(camDir.x) + Math.abs(camDir.z) > 0.05 ? camDir.x : 0
   const fwdZ = Math.abs(camDir.x) + Math.abs(camDir.z) > 0.05 ? camDir.z : -1
@@ -248,9 +354,9 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
     }
   }
   const camDist = Math.max(12, Math.min(48, Math.hypot(camPos.x - center.x, camPos.z - center.z)))
-  const baseRadius = profile?.backdropRadius ?? Math.max(16, camDist * 0.95)
+  const baseRadius = flat?.options.radius ?? profile?.backdropRadius ?? Math.max(16, camDist * 0.95)
 
-  if (!profile?.skipProps) {
+  if (flat || !profile?.skipProps) {
     for (const spec of theme.props) {
       const placements: ModelPlacement[] = spec.angles.map((offset) => {
         const a = baseAngle + offset
@@ -277,7 +383,7 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
     }
   }
 
-  if (theme.crowd && !profile?.skipCrowd) {
+  if (theme.crowd && !flat && !profile?.skipCrowd) {
     const crowdSpec = theme.crowd
     const byRole: Record<string, ModelPlacement[]> = {}
     for (const id of CROWD_IDS) byRole[id] = []

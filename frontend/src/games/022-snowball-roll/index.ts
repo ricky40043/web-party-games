@@ -16,6 +16,7 @@ import {
   WORLD_SCALE,
   type SnowSlopeRefs,
 } from './scene3d'
+import { palmsOn } from '@/animations/holds'
 
 const PODIUM_SEC = 5.5
 const PODIUM_ORIGIN = new THREE.Vector3(140, 0, 60)
@@ -289,7 +290,7 @@ class SnowballRoll implements MiniGame {
         rig.crownGroup.visible = leaderId === pl.id
 
         // 3D 動物站在雪球正後方推球奔跑
-        const charZ = ballZ + rig.visualR + 0.92
+        const charZ = ballZ + rig.visualR + 0.62
         ch.root.position.set(lx, 0, charZ)
         ch.setFacing(Math.PI)
 
@@ -305,6 +306,9 @@ class SnowballRoll implements MiniGame {
         } else {
           ch.setAnimation('idle', 1)
         }
+        const r = rig.visualR * scalePop, hands = Math.min((ch.shoulderHeight ?? 1.4) * 0.8, r * 1.5)
+        if (ch.currentAction === 'hit') ch.pin(null)
+        else palmsOn(ch, rig.root.position, Math.sqrt(Math.max(0.01, r * r - (hands - r) ** 2)), hands, Math.min(0.6, 0.24 / r))
         ch.update(safeDt)
 
         // 更新該雪道上的 3D 石頭障礙物

@@ -350,6 +350,13 @@ class RedLight implements MiniGame {
     return three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
   }
 
+  /** 底部膠囊很窄，完整說明（含被罰次數）會壓到名字；這裡只顯示步數或抵達秒數 */
+  private hudRanks(): three.RankItem[] {
+    const short: Record<string, string> = {}
+    this.logic.walkers.forEach((w, id) => (short[id] = w.finishedAt !== null ? `🏁 ${w.finishedAt.toFixed(1)}s` : `${w.steps} 步`))
+    return three.rankByScores(this.ctx.players, this.logic.scores(), short)
+  }
+
   private updateIntroCamera(dt: number) {
     // 賽前預覽運鏡：從巨型紅綠燈機器人平順拉遠至全場俯瞰起跑視角
     const p = Math.min(1, this.preTime / 2.6)
@@ -479,7 +486,7 @@ class RedLight implements MiniGame {
     }
 
     // 5. 底部即時排名膠囊條（2～8 人緊湊防重疊）
-    three.drawHudRankBar(g, this.ctx.players, this.currentRanks(), width, height)
+    three.drawHudRankBar(g, this.ctx.players, this.hudRanks(), width, height)
   }
 
   pause() {

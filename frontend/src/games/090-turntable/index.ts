@@ -295,7 +295,8 @@ class Turntable implements MiniGame {
     const adj = this.logic.adjustedTeamScores()
     this.logic.teams.forEach((t, i) => {
       const left = BASE_ANGLES[i] !== 0
-      const x = left ? 30 : 1890 - 520
+      // 右上角留給共用設定齒輪，右側計分板不可伸進去（否則分數被遮住）。
+      const x = left ? 30 : 1800 - 520
       draw.roundRect(g, x, 20, 520, 76, 22, 'rgba(255,255,255,0.94)', t.color, 6)
       draw.text(g, t.name, x + 24, 58, 34, t.color, 'left', 900)
       draw.text(g, `${adj[i]} 分`, x + 496, 58, 44, '#3a2a10', 'right', 900)
@@ -305,7 +306,7 @@ class Turntable implements MiniGame {
         const r = this.logic.runners.get(id)
         if (!p || !r) return
         const yy = 130 + k * 46
-        const xx = left ? 40 : 1880
+        const xx = left ? 40 : 1790
         draw.avatar(g, p, left ? xx + 18 : xx - 18, yy, 18)
         draw.text(g, `${p.name.slice(0, 5)} ${r.delivered}`, left ? xx + 44 : xx - 44, yy, 22, '#3a2a10', left ? 'left' : 'right', 800)
       })

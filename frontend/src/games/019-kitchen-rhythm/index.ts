@@ -192,6 +192,9 @@ class KitchenRhythm implements MiniGame {
       const isPerfect = r.judgment === 'perfect'
       this.laneFlash[r.lane] = Math.max(this.laneFlash[r.lane], isPerfect ? 1 : 0.7)
       this.kitchen.triggerHit(input.playerId, r.lane, isPerfect)
+      if (r.lane === 0) this.ctx.audio.beep(isPerfect ? 1047 : 880, 0.035, 'triangle', 0.065)
+      else if (r.lane === 1) this.ctx.audio.beep(isPerfect ? 659 : 587, 0.06, 'sine', 0.07)
+      else this.ctx.audio.beep(isPerfect ? 240 : 200, 0.08, 'triangle', 0.085)
 
       // 依軌道切換對應大廚料理動作：切(attack) / 攪(swing) / 翻(jump)
       if (ch) {
@@ -209,6 +212,7 @@ class KitchenRhythm implements MiniGame {
         }
       }
     } else if (r.kind === 'empty') {
+      this.ctx.audio.beep(150, 0.05, 'triangle', 0.04)
       this.kitchen.triggerMiss(input.playerId)
       if (ch) {
         ch.setAnimation('hit', 1.15)

@@ -92,7 +92,7 @@ return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,co
     })
 
     // 3. 建立 3D 綜藝大螢幕舞台 + 前排 1～8 隻動物選手與發光操作台
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x2b2166,
       wallColor: 0x1b1447,
       screenW: 14.8,

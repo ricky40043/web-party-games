@@ -39,7 +39,9 @@ export class DefuseScene {
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x253650,skyBottom:0x101a2d})
     this.engine.canvas.dataset.testid='defuse-3d'
     const n=logic.teams.length
-    this.engine.scene.add(box(20,11,0.4,0x202c40,0,0,-2))
+    const wall=box(20,11,0.4,0x202c40,0,0,-2)
+    wall.userData.skipDetailedPbr=true
+    this.engine.scene.add(wall)
     for(let i=0;i<14;i++)this.engine.scene.add(box(0.07,11,0.06,0x3d4e63,-9.5+i*1.5,0,-1.7))
     logic.teams.forEach((t,i)=>{
       const w=n===1?1200:900, x=n===1?360:40+i*940
@@ -47,7 +49,9 @@ export class DefuseScene {
       const root=new THREE.Group()
       root.position.set(px(cx),py(445),0)
       const shell=box((w-100)/100,4.7,0.65,0x3d4657,0,0,-0.35)
-      root.add(shell,box((w-140)/100,4.3,0.22,0x242e3c,0,0,0.06))
+      const face=box((w-140)/100,4.3,0.22,0x242e3c,0,0,0.06)
+      shell.userData.skipDetailedPbr=face.userData.skipDetailedPbr=true // 上面有白字，面板要保持深色
+      root.add(shell,face)
       root.add(box(3.8,0.9,0.17,0x0b1614,0,1.64,0.28))
       for(const x of [-(w-160)/200,(w-160)/200]) for(const y of [-2.05,2.05]){
         root.add(mesh(new THREE.CylinderGeometry(0.08,0.08,0.08,6),0xa8b1bc,x,y,0.32))

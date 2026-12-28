@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
 import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
-import { buildVisualBackdrop, enableVisualShadows, ComposedGameplayFraming, visualSky, visualTheme } from './expansion-visual'
+import { buildVisualBackdrop, enableVisualShadows, ComposedGameplayFraming, FieldFraming, visualSky, visualTheme } from './expansion-visual'
 import { isRhythmGame } from './rhythm-clock'
 import { draw, three, type Canvas2D, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 
@@ -47,7 +47,9 @@ export abstract class ExpansionRound implements MiniGame {
   private baseY=new Map<string,number>()
   private lastInput=new Map<string,{at:number;type:string}>()
   private autoDriven=new Set<string>()
-  private framing = new ComposedGameplayFraming()
+  private framing!:ComposedGameplayFraming|FieldFraming
+  /** Set by a game whose backdrop would end up behind the timer if the camera moved in. */
+  protected keepsFraming=false
   private backdrop?: ReturnType<typeof buildVisualBackdrop> & { dispose?: () => void }
   private worldFeedback?:WorldFeedback
   private sceneryDressing?:THREE.Group
@@ -107,6 +109,8 @@ export abstract class ExpansionRound implements MiniGame {
   initialize() {
     const theme=visualTheme(this.ctx.gameId,this.title)
     const world=worldForGame(this.ctx.gameId)
+    // Rhythm games keep the framing their lanes were laid out for.
+    this.framing=isRhythmGame(this.ctx.gameId)||this.keepsFraming?new ComposedGameplayFraming():new FieldFraming()
     this.engine=new three.PartyThreeEngine(this.ctx.stage,{skyTop:0x38bdf8,skyBottom:0xfff2cf,fogColor:0xe0f2fe,...(world?worldSky(world):this.polishedVisuals?visualSky(theme):{}),fogNear:60,fogFar:180,fov:43})
     if(this.engine.renderer){
       this.engine.renderer.setPixelRatio(this.polishedVisuals?Math.min(window.devicePixelRatio||1,this.ctx.players.length>4?1.25:1.5):1)
@@ -174,7 +178,7 @@ export abstract class ExpansionRound implements MiniGame {
       return
     }
     if(!this.polishedVisuals)return
-    this.framing.update(this.engine.camera,this.field,dt);this.backdrop?.update(t)
+    this.framing.update(this.engine.camera,this.field,dt,[...this.chars.values()].map(c=>c.root),this.camPos);this.backdrop?.update(t)
   }
   start() {
     this.started=true;this.engine.camera.position.copy(this.camPos);this.engine.camera.lookAt(this.camLook)

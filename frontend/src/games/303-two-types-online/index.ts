@@ -160,14 +160,25 @@ function ensureGameStyles(): void {
   color: #cbd5e1;
   text-align: center;
 }
+.tt-roster-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  overflow: visible;
+  padding: 2px 0;
+}
 .tt-roster-card {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
+  gap: 7px;
+  padding: 5px 9px;
   border-radius: 14px;
-  min-width: 148px;
-  max-width: 220px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  flex-shrink: 1;
   background: rgba(255, 255, 255, 0.1);
   border: 1.5px solid rgba(255, 255, 255, 0.14);
 }
@@ -190,9 +201,13 @@ function ensureGameStyles(): void {
 .tt-roster-name {
   font-weight: 900;
   font-size: 13px;
-  white-space: nowrap;
+  line-height: 1.22;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 .tt-roster-status {
   font-size: 11px;
@@ -205,6 +220,12 @@ function ensureGameStyles(): void {
   color: #fde68a;
   flex-shrink: 0;
 }
+@container party-stage (max-width: 1120px) {
+  .tt-roster-strip {
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 7px;
+  }
+}
 @container party-stage (max-height: 580px) {
   .tt-center { gap: 7px; }
   .tt-question { font-size: clamp(19px, 2.5vw, 28px); }
@@ -212,7 +233,32 @@ function ensureGameStyles(): void {
   .tt-option { padding: 12px 14px; gap: 4px; border-radius: 18px; }
   .tt-opt-text { font-size: clamp(18px, 2.2vw, 26px); }
   .tt-opt-stat { font-size: 17px; }
-  .tt-roster-card { padding: 4px 8px; min-width: 132px; }
+  .tt-roster-strip { gap: 6px; }
+  .tt-roster-card { padding: 4px 8px; }
+}
+@container party-stage (max-height: 420px) {
+  .tt-header { padding: 4px 52px 4px 8px; gap: 4px; }
+  .tt-title-badge, .tt-round-badge, .tt-cat-badge { font-size: 11px; padding: 2px 8px; }
+  .tt-btn { font-size: 11px; padding: 4px 8px; }
+  .tt-center { gap: 4px; }
+  .tt-spotlight { width: min(100%, 340px); }
+  .tt-spotlight .pa-spotlight-row { padding: 3px 8px; gap: 6px; }
+  .tt-spotlight .pa-spotlight-portrait .pa-avatar { width: 32px !important; height: 32px !important; }
+  .tt-spotlight .pa-spotlight-name { font-size: 12px; }
+  .tt-spotlight .pa-spotlight-sub { font-size: 10px; }
+  .tt-question { font-size: clamp(15px, 2.3vw, 20px); line-height: 1.15; }
+  .tt-options { gap: 8px; }
+  .tt-option { padding: 7px 10px; gap: 2px; border-radius: 14px; border-width: 2px; }
+  .tt-opt-key { font-size: 11px; }
+  .tt-opt-text { font-size: clamp(13px, 1.9vw, 17px); line-height: 1.18; }
+  .tt-opt-stat { font-size: 13px; }
+  .tt-hint { font-size: 11px; }
+  .tt-roster-strip { gap: 5px; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+  .tt-roster-card { padding: 3px 6px; gap: 5px; border-radius: 10px; }
+  .tt-roster-card .pa-avatar { width: 30px !important; height: 30px !important; }
+  .tt-roster-name { font-size: 11px; }
+  .tt-roster-status { font-size: 10px; }
+  .tt-roster-score { font-size: 13px; }
 }
 @container party-stage (max-width: 560px) {
   .tt-header { padding-right: 52px; }
@@ -220,7 +266,18 @@ function ensureGameStyles(): void {
   .tt-timer { font-size: 16px; min-width: 50px; padding: 3px 9px; }
   .tt-btn { font-size: 13px; padding: 6px 10px; }
   .tt-option { padding: 14px 12px; }
-  .tt-roster-strip { justify-content: flex-start; }
+  .tt-roster-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .tt-roster-card {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 148px;
+    max-width: 210px;
+  }
 }
 `
   document.head.appendChild(style)
@@ -392,6 +449,7 @@ function create(ctx: GameContext): MiniGame {
     engine.finish()
     syncPlayers()
     render()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -442,6 +500,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(112, { mood: 'chill', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render()
@@ -503,8 +562,8 @@ function create(ctx: GameContext): MiniGame {
         }
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       engine.setOnline(playerId, false)
       syncPlayers()
@@ -520,6 +579,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       root?.remove()
       root = null
       backdrop?.destroy()

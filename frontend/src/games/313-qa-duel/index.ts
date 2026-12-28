@@ -182,9 +182,13 @@ function ensureStyles() {
     .qa-chip-name {
       font-size: 12px;
       font-weight: 900;
-      white-space: nowrap;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
       color: #fff;
     }
     .qa-chip-status {
@@ -672,6 +676,7 @@ function create(ctx: GameContext): MiniGame {
     engine.finish()
     syncPlayers()
     render()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -731,6 +736,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(128, { mood: 'party', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render()
@@ -791,8 +797,8 @@ function create(ctx: GameContext): MiniGame {
         if (engine.phase === 'reveal') render()
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       const wasAnswering = engine.phase === 'answering'
       engine.setOnline(playerId, false)
@@ -813,6 +819,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       root?.remove()
       root = null
       backdrop?.destroy()

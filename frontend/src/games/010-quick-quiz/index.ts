@@ -221,7 +221,7 @@ class QuickQuiz implements MiniGame {
     })
 
     // 2. 建立 16:9 巨型 LED 大螢幕 + 前排 1～8 人彩色搶答台與 3D 動物角色
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x2a1b66,
       wallColor: 0x191042,
       screenW: 13.8,

@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import * as draw from '../draw'
 import type { RosterPlayer } from '../types'
 import { PartyCharacter } from './characters'
+import { KEEP_OWN_ANIMATION } from '@/animations/core/animator'
+import { pinOn } from '@/animations/core/limb-pin'
 import type { ParticleSystem } from './particles'
 
 export interface RankItem {
@@ -385,7 +387,7 @@ export interface ShowStageRefs {
  */
 export function buildShowStage(
   players: RosterPlayer[],
-  opts: { floorColor?: number; wallColor?: number; screenW?: number; screenH?: number } = {},
+  opts: { floorColor?: number; wallColor?: number; screenW?: number; screenH?: number; /** Contestants keep a hand on their buzzer and press it when they answer. */ buzzers?: boolean } = {},
 ): ShowStageRefs {
   const root = new THREE.Group()
   const floorColor = opts.floorColor ?? 0x2e236c
@@ -457,6 +459,8 @@ export function buildShowStage(
   // 1～8 隻 3D 動物選手 + 專屬彩色搶答台（弧形排開面向鏡頭）
   const chars = new Map<string, PartyCharacter>()
   const deskLights = new Map<string, THREE.MeshStandardMaterial>()
+  const buzzers: Buzzer[] = []
+  const deskZ = opts.buzzers ? 0.7 : 0.95, lampZ = opts.buzzers ? 0.54 : 0.95
   const n = Math.max(1, players.length)
   const span = Math.min(13.5, Math.max(3.6, (n - 1) * 2.15))
 
@@ -474,7 +478,7 @@ export function buildShowStage(
 
     // 專屬立體搶答台（位於動物正前方）
     const desk = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.95, 0.72), toonMat(new THREE.Color(p.hex).getHex(), 0.45))
-    desk.position.set(x, 0.48, arcZ + 0.95)
+    desk.position.set(x, 0.48, arcZ + deskZ)
     desk.castShadow = true
     desk.receiveShadow = true
     root.add(desk)
@@ -486,8 +490,9 @@ export function buildShowStage(
       roughness: 0.25,
     })
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.14, 10), lightMat)
-    lamp.position.set(x, 1.0, arcZ + 0.95)
+    lamp.position.set(x, 1.0, arcZ + lampZ)
     root.add(lamp)
+    if (opts.buzzers) buzzers.push({ ch, lamp, desk, height: DESK_TOP, action: '', pressed: 0 })
     deskLights.set(p.id, lightMat)
   })
 
@@ -499,13 +504,57 @@ export function buildShowStage(
     screenCtx,
     screenTex,
     screenMesh,
-    updateAmbient(_dt, t) {
+    updateAmbient(dt, t) {
+      for (const b of buzzers) workBuzzer(b, dt)
       for (const b of bulbs) {
         const m = b.mesh.material as THREE.MeshStandardMaterial
         m.emissiveIntensity = 0.45 + 0.45 * Math.sin(t * 4.5 + b.phase)
       }
     },
   }
+}
+
+interface Buzzer { ch: PartyCharacter; lamp: THREE.Mesh; desk: THREE.Mesh; height: number; action: string; pressed: number }
+const PRESS_SEC = 0.32, DESK_TOP = 0.955
+/** Hand on the buzzer while waiting, pushed down for a moment on an answer, let go to celebrate or sulk. */
+function workBuzzer(b: Buzzer, dt: number) {
+  const action = b.ch.currentAction
+  if (action !== b.action && (action === 'swing' || action === 'attack')) b.pressed = PRESS_SEC
+  b.action = action
+  b.pressed = Math.max(0, b.pressed - dt)
+  // The desk comes up to the waist of whoever stands behind it, so a chibi's face is not hidden.
+  const shoulder = b.ch.shoulderHeight
+  // 沒有人形骨架的吉祥物身體很寬：桌子矮一點、離遠一點
+  if (KEEP_OWN_ANIMATION.has(b.ch.player.character)) { b.height = 0.5; b.desk.position.z = b.ch.root.position.z + 1.05; b.lamp.position.z = b.desk.position.z - 0.12 }
+  if (shoulder) b.height += (THREE.MathUtils.clamp(shoulder * 0.72, 0.42, 1.1) - b.height) * Math.min(1, dt * 6)
+  b.desk.scale.y = b.height / DESK_TOP
+  b.desk.position.y = b.height / 2
+  b.lamp.position.y = b.height + 0.045 - Math.sin((b.pressed / PRESS_SEC) * Math.PI) * 0.06
+  const holding = b.pressed > 0 || action === 'idle' || action === 'swing' || action === 'attack'
+  b.ch.pin(holding ? { leftHand: pinOn(b.lamp, { x: 0.04, y: 0.1, z: -0.06 }, { fingers: { x: -0.15, y: -0.12, z: 1 }, palm: { x: 0, y: -1, z: 0 }, fist: 0 }) } : null)
+}
+
+const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
+/**
+ * 一張名次卡的排版：名字至少完整顯示 4 個字。放不下時先把成績縮小一點，
+ * 還是放不下就改成兩行（名字在上、成績在下），不截斷名字也不互相壓字。
+ */
+export function layoutRankCard(measure: (text: string, size: number) => number, fullName: string, stat: string, cardW: number, compact: boolean) {
+  const nameSize = compact ? 18 : 22, statMax = compact ? 18 : 21, statMin = 17
+  const chars = [...fullName], left = 58, right = 12, gap = 8
+  const fits = (count: number, size: number) => left + measure(chars.slice(0, count).join(''), nameSize) + gap + measure(stat, size) + right <= cardW
+  const least = Math.min(4, chars.length)
+  for (let size = statMax; size >= statMin; size--) {
+    if (!fits(least, size)) continue
+    let count = least
+    while (count < Math.min(compact ? 4 : 5, chars.length) && fits(count + 1, size)) count++
+    return { name: chars.slice(0, count).join(''), nameSize, statSize: size, twoLines: false }
+  }
+  const room = cardW - left - right
+  let count = Math.min(6, chars.length), statSize = 18
+  while (count > least && measure(chars.slice(0, count).join(''), 20) > room) count--
+  while (statSize > 12 && measure(stat, statSize) > room) statSize--
+  return { name: chars.slice(0, count).join(''), nameSize: 20, statSize, twoLines: true }
 }
 
 /** 共用底部即時排名膠囊條（2～8 人緊湊防重疊） */
@@ -537,9 +586,46 @@ export function drawHudRankBar(
     draw.roundRect(g, x + 10, y + 14, 40, 38, 10, medalColor)
     draw.text(g, `#${entry.rank}`, x + 30, y + 34, 20, '#0f172a')
 
-    draw.text(g, p.name.slice(0, compact ? 3 : 5), x + 58, y + 34, compact ? 18 : 22, '#ffffff', 'left')
-    draw.text(g, entry.stat, x + cardW - 12, y + 34, compact ? 18 : 21, '#fde047', 'right')
+    const card = layoutRankCard((text, size) => { g.font = `800 ${size}px ${HUD_FONT}`; return g.measureText(text).width }, p.name, entry.stat, cardW, compact)
+    draw.text(g, card.name, x + 58, y + (card.twoLines ? 21 : 34), card.nameSize, '#ffffff', 'left')
+    if (card.twoLines) draw.text(g, entry.stat, x + 58, y + 47, card.statSize, '#fde047', 'left')
+    else draw.text(g, entry.stat, x + cardW - 12, y + 34, card.statSize, '#fde047', 'right')
   })
+}
+
+export function layoutPodiumRow(
+  measure: (text: string, size: number) => number,
+  name: string,
+  stat: string,
+  innerW = 460,
+): { name: string; nameSize: number; statSize: number } {
+  const chars = [...name]
+  const gap = 16
+  const medalLeft = 66
+  const rightPad = 8
+  const usable = Math.max(80, innerW - medalLeft - rightPad)
+
+  // 先嘗試維持 20px 成績與 22px 名字；放不下時依序縮成績字級（20→16）再縮名字字級（22→18）並安全截斷
+  for (let statSize = 20; statSize >= 16; statSize--) {
+    const statW = measure(stat, statSize)
+    const nameMaxW = usable - gap - statW
+    if (nameMaxW <= 0) continue
+    const fullChars = Math.min(8, chars.length)
+    for (let nameSize = 22; nameSize >= 18; nameSize--) {
+      const fullText = chars.slice(0, fullChars).join('')
+      if (measure(fullText, nameSize) <= nameMaxW) {
+        return { name: fullText, nameSize, statSize }
+      }
+    }
+    const nameSize = 18
+    if (measure(chars.slice(0, Math.min(4, chars.length)).join(''), nameSize) <= nameMaxW || statSize === 16) {
+      let cut = Math.min(8, chars.length)
+      while (cut > 1 && measure(`${chars.slice(0, cut).join('')}…`, nameSize) > nameMaxW) cut--
+      const candidate = cut === chars.length ? chars.join('') : `${chars.slice(0, cut).join('')}…`
+      return { name: candidate, nameSize, statSize }
+    }
+  }
+  return { name: chars.slice(0, 4).join(''), nameSize: 18, statSize: 16 }
 }
 
 /** 共用頒獎典禮 HUD（頂部標題 + 右下完整排名卡，不遮中央 3D 頒獎台） */
@@ -555,13 +641,17 @@ export function drawPodiumHud(
   draw.roundRect(g, 580, 24, 760, 78, 39, 'rgba(15, 23, 42, 0.84)', '#facc15', 5)
   draw.text(g, `🏆 ${title} 🏆`, 960, 64, 42, '#facc15')
 
-  const panelW = 430
+  const panelW = 488
   const rowH = 52
   const panelH = 54 + ranks.length * rowH + 14
   const px = width - panelW - 36
   const py = height - panelH - 32
   draw.roundRect(g, px, py, panelW, panelH, 24, 'rgba(15, 23, 42, 0.84)', 'rgba(255,255,255,0.28)', 3)
   draw.text(g, '完整排名', px + panelW / 2, py + 29, 25, '#fde047')
+  const measure = (text: string, size: number) => {
+    g.font = `800 ${size}px ${HUD_FONT}`
+    return g.measureText(text).width
+  }
   ranks.forEach((entry, i) => {
     const p = byId.get(entry.id)
     if (!p) return
@@ -569,8 +659,9 @@ export function drawPodiumHud(
     draw.roundRect(g, px + 14, ry, panelW - 28, rowH - 8, 14, 'rgba(255,255,255,0.08)', p.hex, 2)
     const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`
     draw.text(g, medal, px + 44, ry + 22, 23, '#ffffff')
-    draw.text(g, p.name.slice(0, 6), px + 80, ry + 22, 23, '#ffffff', 'left')
-    draw.text(g, entry.stat, px + panelW - 24, ry + 22, 20, '#fde047', 'right')
+    const row = layoutPodiumRow(measure, p.name, entry.stat, panelW - 28)
+    draw.text(g, row.name, px + 80, ry + 22, row.nameSize, '#ffffff', 'left')
+    draw.text(g, entry.stat, px + panelW - 22, ry + 22, row.statSize, '#fde047', 'right')
   })
 }
 

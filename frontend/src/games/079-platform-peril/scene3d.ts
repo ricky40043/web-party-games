@@ -178,6 +178,7 @@ export function buildPlatformPerilScene(
     top.position.y = -0.14
     top.receiveShadow = true
     top.castShadow = true
+    top.userData.skipDetailedPbr = true // every platform keeps its own colour; planks hid the start star
     group.add(top)
     const body = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.7, d - 0.2), sideMat)
     body.position.y = -0.63

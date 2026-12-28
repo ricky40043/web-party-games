@@ -148,9 +148,11 @@ interface ActiveHold { pointer: number | undefined; grade: Grade; lastContact: n
 export class VoyageJudge {
   readonly judged = new Map<number, Grade>()
   readonly pointers = new Map<number, Aim>()
+  private pointerDownAt = new Map<number, number>()
   readonly holds = new Map<number, ActiveHold>()
   private flicked = new Set<number>()
   private history: { t: number; roll: number }[] = []
+  private rollTimeline: { t: number; roll: number }[] = []
   private lastRotate = -Infinity
   roll = 0
 
@@ -175,6 +177,7 @@ export class VoyageJudge {
 
   press(id: number, point: Aim, t: number) {
     this.pointers.set(id, point)
+    this.pointerDownAt.set(id, t)
     this.flicked.delete(id)
     const note = this.nearest(t, point, 'tap')
     if (note) {
@@ -205,19 +208,26 @@ export class VoyageJudge {
       }
     }
     this.pointers.delete(id)
+    this.pointerDownAt.delete(id)
     this.flicked.delete(id)
   }
 
   clear() {
     this.pointers.clear()
+    this.pointerDownAt.clear()
     this.flicked.clear()
     this.history = []
+    this.rollTimeline = []
     for (const hold of this.holds.values()) hold.pointer = undefined
   }
 
   sample(roll: number, t: number, recovering = false) {
     this.roll = wrap(roll)
     if (!Number.isFinite(t)) return
+    const lastSample = this.rollTimeline[this.rollTimeline.length - 1]
+    if (lastSample && t < lastSample.t) this.rollTimeline = []
+    this.rollTimeline.push({ t, roll: this.roll })
+    while (this.rollTimeline.length > 2 && t - this.rollTimeline[1].t > 1500) this.rollTimeline.shift()
     if (recovering) {
       this.history = []
       return
@@ -249,9 +259,9 @@ export class VoyageJudge {
   }
 
   private rollAt(t: number) {
-    const afterIndex = this.history.findIndex(sample => sample.t > t)
-    const after = this.history[afterIndex]
-    const before = this.history[(afterIndex < 0 ? this.history.length : afterIndex) - 1]
+    const afterIndex = this.rollTimeline.findIndex(sample => sample.t > t)
+    const after = this.rollTimeline[afterIndex]
+    const before = this.rollTimeline[(afterIndex < 0 ? this.rollTimeline.length : afterIndex) - 1]
     if (!before) return this.roll
     if (!after) return before.roll
     return wrap(before.roll + wrap(after.roll - before.roll) * (t - before.t) / (after.t - before.t))
@@ -267,15 +277,23 @@ export class VoyageJudge {
       else if (t - active.lastContact > 65) this.finish(note, 'miss')
       return
     }
-    if (t > note.t + HIT_WINDOW) {
-      this.finish(note, 'miss')
+    const contact = [...this.pointers].find(([, point]) => within(note, point, this.roll, t))
+    if (!contact) {
+      if (t > note.t + HIT_WINDOW) this.finish(note, 'miss')
       return
     }
-    const contact = [...this.pointers].find(([, point]) => within(note, point, this.roll, t))
-    if (!contact) return
-    const grade = this.combined(note, timing(t - note.t))
-    if (grade === 'miss') return
-    if (note.end === undefined) this.finish(note, grade)
+    const downAt = this.pointerDownAt.get(contact[0]) ?? t
+    if (downAt > note.t + HIT_WINDOW) {
+      if (t > note.t + HIT_WINDOW) this.finish(note, 'miss')
+      return
+    }
+    const startAt = downAt >= note.t - HIT_WINDOW && downAt <= note.t + HIT_WINDOW ? downAt : note.t
+    const grade = this.combined(note, timing(startAt - note.t))
+    if (grade === 'miss') {
+      if (t > note.t + HIT_WINDOW) this.finish(note, 'miss')
+      return
+    }
+    if (note.end === undefined || t >= note.end) this.finish(note, grade)
     else this.holds.set(note.id, { pointer: contact[0], grade, lastContact: t })
   }
 
@@ -285,7 +303,12 @@ export class VoyageJudge {
       if (isHold(note) && (steeringReady || !note.combined)) {
         this.tickHold(note, t)
       } else if (t > note.t + HIT_WINDOW) {
-        this.finish(note, 'miss')
+        if (note.kind === 'catch' && steeringReady) {
+          const onBeat = alignment(catchDistance(note.angle, this.rollAt(note.t)))
+          this.finish(note, onBeat)
+        } else {
+          this.finish(note, 'miss')
+        }
       } else if (steeringReady) {
         if (note.kind === 'catch') {
           const onBeat = alignment(catchDistance(note.angle, this.rollAt(note.t)))

@@ -286,6 +286,8 @@ export class TowerCityScene {
         bldg.add(win)
       }
 
+      // 遠景大樓維持粉彩牆面；貼上柏油或草皮會變成黑樓和綠樓
+      bldg.traverse((o) => { o.userData.skipDetailedPbr = true })
       this.root.add(bldg)
     }
   }
@@ -351,6 +353,7 @@ export class TowerCityScene {
       rimMat,
     )
     rim.position.set(slotX, BASE_TOP_Y - 0.08, 0)
+    rim.userData.skipDetailedPbr = true // the player's colour, not another floor
     group.add(rim)
 
     // 滑動軌道兩端小護欄（標示 FIELD 左右邊界）

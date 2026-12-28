@@ -71,6 +71,26 @@ export function normalizeCharacterModel(model:THREE.Object3D,front:'+Z'|'+X'|'-Z
   pivot.updateMatrixWorld(true)
   return pivot
 }
+/**
+ * Imported toon textures carry thin black ink lines, and most files ask for no mipmaps. Seen from
+ * the host camera those lines were hit by only a few pixels and showed up as black specks, so every
+ * character texture is minified through mipmaps. `ink` recolours modelled black outline shells that
+ * are thinner than a pixel, which mipmaps cannot help.
+ */
+export function removeCharacterSpecks(model:THREE.Object3D,ink?:number){
+  model.traverse(o=>{
+    if(!(o instanceof THREE.Mesh))return
+    for(const m of Array.isArray(o.material)?o.material:[o.material]){
+      for(const t of Object.values(m))if(t instanceof THREE.Texture){
+        t.minFilter=THREE.LinearMipmapLinearFilter
+        t.generateMipmaps=true
+        t.anisotropy=8
+        t.needsUpdate=true
+      }
+      if(ink!==undefined&&m instanceof THREE.MeshBasicMaterial&&!m.map&&m.color.getHex()===0)m.color.setHex(ink)
+    }
+  })
+}
 export class AnimatedCharacterModel {
   readonly mixer:THREE.AnimationMixer
   private actions=new Map<CharacterAnim,THREE.AnimationAction>()
@@ -113,6 +133,7 @@ export async function loadCharacterModel(id:string):Promise<AnimatedCharacterMod
     let skinned=false
     gltf.scene.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skinned=true;if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}})
     if(!skinned)throw new Error('model has no skeleton')
+    removeCharacterSpecks(gltf.scene,entry.ink)
     const root=normalizeCharacterModel(gltf.scene,entry.front,entry)
     return new AnimatedCharacterModel(root,gltf.scene,gltf.animations)
   }catch(error){disposeCharacterModel(gltf.scene);throw error}

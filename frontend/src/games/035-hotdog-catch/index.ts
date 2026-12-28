@@ -241,6 +241,7 @@ class HotdogCatch implements MiniGame {
     const ch = this.chars.get(ev.playerId)
 
     if (ev.type === 'stray') {
+      this.ctx.audio.beep(165, 0.06, 'triangle', 0.05)
       this.popups.push({ playerId: ev.playerId, text: '太早／太晚 -50', color: '#ff9f9f', at: t })
       if (station) {
         station.flashColor.setHex(0xff4d4d)
@@ -269,6 +270,19 @@ class HotdogCatch implements MiniGame {
           ch.setAnimation('hit', 1.2)
           this.charActionUntil.set(ev.playerId, this.now + 0.35)
         }
+        this.ctx.sendToPlayers(
+          {
+            score: `${p.score} 分 · ${p.combo} 連擊`,
+            feedback: {
+              text: 'MISS',
+              color: JUDGE_COLOR.miss,
+              kind: 'miss',
+              lane: 0,
+              seq: ++this.feedbackSeq,
+            },
+          },
+          [ev.playerId],
+        )
       } else {
         // 接住成功！
         if (station) {

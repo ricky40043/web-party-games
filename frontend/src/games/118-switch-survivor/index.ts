@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
 import { ExpansionRound, ball, box, cylinder, mesh, mat } from '@/sdk/expansion-round'
+import { pinOn } from '@/animations/core/limb-pin'
 import { SwitchLogic } from './logic'
 const COLORS=['#ef4444','#8b5cf6','#eab308','#22c55e','#f8fafc','#38bdf8','#f97316','#ec4899','#64748b']
 const buttons=COLORS.map((color,i)=>({id:String(i),label:'開關 '+(i+1),color}))
@@ -27,7 +28,7 @@ class Game extends ExpansionRound{
   cylinder(this.reactor,.4,.8,0x94a3b8,0,4.8,0)
   for(const x of [-.65,0,.65])this.lamps.push(ball(this.reactor,.22,0x293548,x,2.6,1.85))
   box(this.field,19,1.05,2.8,0x64748b,0,.52,.4)
-  for(let k=0;k<COLORS.length;k++){const g=new THREE.Group();g.position.set((k-4)*1.85,1.1,.4);this.field.add(g);cylinder(g,.58,.2,0x111827,0,.1,0);cylinder(g,.4,.36,COLORS[k],0,.42,0);this.switches.push(g)}
+  for(let k=0;k<COLORS.length;k++){const g=new THREE.Group();g.position.set((k-4)*1.85,1.1,.9);this.field.add(g);cylinder(g,.58,.2,0x111827,0,.1,0);cylinder(g,.4,.36,COLORS[k],0,.42,0);this.switches.push(g)}
   this.ctx.players.forEach((p,i)=>{const x=(i-(this.ctx.players.length-1)/2)*2.45,z=5.5;const c=this.character(p.id,this.field,x,0,z);this.homes.set(p.id,new THREE.Vector3(x,0,z));c.setFacing(Math.PI)})
   this.camPos.set(0,15,27);this.camLook.set(0,1,0)
  }
@@ -41,7 +42,9 @@ class Game extends ExpansionRound{
   ;(this.core.material as THREE.MeshStandardMaterial).color.setHex(reveal?(bad&&age>.6?0xff6b35:bad?0xcc3344:0x22c55e):0x3e536b)
   this.reactor.scale.setScalar(1+(reveal&&bad?Math.sin(age*24)*.04+Math.max(0,age-.6)*.35:0))
   this.lamps.forEach((l,j)=>(l.material as THREE.MeshStandardMaterial).color.setHex(reveal&&bad&&j>=Math.floor(age*3)?0xff3b30:reveal&&!bad?0x4ade80:0x293548))
-  this.chars.forEach((c,id)=>{const home=this.homes.get(id)!,alive=this.logic.alive.includes(id),active=id===this.logic.current;let target=home;if(active&&!this.logic.over)target=new THREE.Vector3(reveal?(this.logic.selected-(count-1)/2)*1.85:0,0,2.35);else if(!alive)target=new THREE.Vector3(home.x,0,7.9);c.root.position.lerp(target,Math.min(1,dt*8));c.setAnimation(!alive?'lose':active&&reveal?(bad?'hit':'jump'):'idle')})
+  this.chars.forEach((c,id)=>{const home=this.homes.get(id)!,alive=this.logic.alive.includes(id),active=id===this.logic.current;let target=home;if(active&&!this.logic.over)target=new THREE.Vector3(reveal?(this.logic.selected-(count-1)/2)*1.85:0,0,2.05);else if(!alive)target=new THREE.Vector3(home.x,0,7.9);c.root.position.lerp(target,Math.min(1,dt*8));const cap=active&&reveal?this.switches[this.logic.selected]:undefined,pressing=!!cap&&age<.55&&c.root.position.distanceTo(target)<.5
+   c.pin(pressing?{rightHand:pinOn(cap!,{x:0,y:cap!.children[1].position.y+.21,z:.12},{fingers:{x:0,y:-.3,z:-1},palm:{x:0,y:-1,z:0},fist:.15})}:null)
+   c.setAnimation(!alive?'lose':active&&reveal&&!pressing&&age>=.55?(bad?'hit':'jump'):'idle')})
  }
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over||super.isOver()}

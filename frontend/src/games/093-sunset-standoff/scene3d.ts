@@ -29,15 +29,16 @@ export class SunsetScene {
   private splash:THREE.Mesh[]=[]
   constructor(ctx:GameContext){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0xff7954,skyBottom:0xffd56b})
+    this.engine.useFlatBackdrop({theme:'beach',sunset:true,radius:26,ground:0xe8a866,eye:[0,8,26],look:[0,6.5,0]})
     this.engine.canvas.dataset.testid='sunset-standoff-3d'
     const scene=this.engine.scene
-    scene.add(box(20,6,0.55,0xe1a063,0,-2.8,-1.6))
+    const wall=box(20,6,0.55,0xe1a063,0,-2.8,-1.6);wall.userData.classicOnly=true;scene.add(wall)
     const sun=mesh(new THREE.SphereGeometry(2.1,24,12),0xffdd7a,0,0.6,-2.0)
-    ;(sun.material as THREE.MeshStandardMaterial).emissive.set(0xffbb55);(sun.material as THREE.MeshStandardMaterial).emissiveIntensity=0.75;scene.add(sun)
+    ;(sun.material as THREE.MeshStandardMaterial).emissive.set(0xffbb55);(sun.material as THREE.MeshStandardMaterial).emissiveIntensity=0.75;sun.userData.classicOnly=true;scene.add(sun)
     for(let i=0;i<3;i++){
       const x=px(ZONE[i])
       const platform=box(5,4,0.35,0xc9884c,x,py(620),-0.75)
-      scene.add(platform);this.zones.push(platform)
+      platform.userData.skipDetailedPbr=true;scene.add(platform);this.zones.push(platform)
       if(i===0){
         scene.add(mesh(new THREE.CapsuleGeometry(0.30,1.55,5,9),0x4ca063,x,py(555),0))
         for(const d of [-1,1]){
@@ -91,7 +92,7 @@ export class SunsetScene {
       d.visible=reveal&&t>=1&&now-revealAt<1.25
       if(d.visible&&last){const f=Math.max(0,(now-revealAt-0.5)/0.75),a=i*2.399;d.position.set(px(ZONE[last.throwSide])+Math.cos(a)*2.15*f,py(640)+Math.sin(a)*1.5*f,1.6);d.scale.setScalar(Math.max(0.1,1-f))}
     })
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderFlat(this.cam)
   }
   dispose(){this.engine.dispose()}
 }

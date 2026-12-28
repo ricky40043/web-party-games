@@ -10,6 +10,7 @@ import {
 } from '@/sdk'
 import { BalanceTrayLogic, CUP_EVERY, makeDrops, makeGusts, MAX_ANGLE } from './logic'
 import { buildCafeScene, type CafeSceneRefs } from './scene3d'
+import { edgePins } from '@/animations/holds'
 
 const PODIUM_SEC = 5.5
 
@@ -69,7 +70,7 @@ class BalanceTray implements MiniGame {
     this.ctx.players.forEach((p, i) => {
       const ch = new three.PartyCharacter(p, i)
       const st = this.cafe.stations.get(p.id)!
-      ch.root.position.set(st.origin.x, st.baseHeight, st.origin.z - 0.35)
+      ch.root.position.set(st.origin.x, st.baseHeight, st.origin.z - 0.55)
       ch.setFacing(0) // 面向 +Z（托盤與鏡頭方向）
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
@@ -254,6 +255,8 @@ class BalanceTray implements MiniGame {
           ch.setAnimation('idle', 1)
         }
       }
+      ch.stepUp(1.5, st.baseHeight)
+      ch.pin(tray.outAt === null ? edgePins(st.trayPivot, { x: 0, y: 0.1, z: -1.55 }, 0.45) : null)
       ch.update(dt)
     })
   }

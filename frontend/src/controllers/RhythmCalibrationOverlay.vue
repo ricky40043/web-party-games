@@ -136,7 +136,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div data-testid="rhythm-calibration-overlay" class="flex h-full w-full flex-col items-center overflow-y-auto [justify-content:safe_center] bg-slate-950 px-3 text-center font-bold text-white">
+  <div data-testid="rhythm-calibration-overlay" class="flex h-full w-full flex-col items-center gap-1 overflow-y-auto [justify-content:safe_center] bg-slate-950 px-3 py-1 text-center font-bold text-white">
     <template v-if="done">
       <p class="text-2xl text-emerald-300">✓ 校正完成</p>
       <p>已補償 {{ offset }} ms，等待開局</p>
@@ -149,7 +149,7 @@ onUnmounted(() => {
       <p class="shrink-0 text-xl font-black text-yellow-200">{{ prompt }}</p>
       <div ref="meter" class="meter relative my-2 h-1 w-4/5 max-w-xs shrink-0 rounded bg-cyan-300/30" aria-hidden="true"><i /></div>
       <p data-testid="rhythm-calibration-hint" class="shrink-0 text-sm text-cyan-100" aria-live="polite">{{ hint }}</p>
-      <div class="w-full max-w-lg shrink-0" :class="mode === 'swing' || mode === 'thrust' ? 'h-72' : mode === 'action' ? 'h-[min(28dvh,216px)]' : 'h-32'">
+      <div class="mt-2 min-h-0 w-full max-w-lg shrink-0 overflow-hidden" :class="mode === 'swing' || mode === 'thrust' ? 'h-48 sm:h-64' : mode === 'action' ? 'h-44 sm:h-52' : 'h-28'">
         <component :is="controls[mode]" :config="config" :state="controlState" :sender="local" :disabled="disabled || !sender" />
       </div>
     </template>

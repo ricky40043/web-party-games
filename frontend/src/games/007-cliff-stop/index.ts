@@ -11,11 +11,15 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { CLIFF, CliffStopLogic } from './logic'
+import { holdWheel } from '@/animations/holds'
 import { buildCliffScene, CLIFF_3D, START_PAD, WORLD_PER_M, type CliffSceneRefs } from './scene3d'
 
 const SEND_GAP_MS = 320 // 同一人手機更新的最小間隔
 const PODIUM_SEC = 5.5 // 賽後 3D 頒獎台展示秒數
 const FALL_GRAVITY = 28 // 3D 墜落深淵重力加速度
+
+/** Steering wheel and pelvis in the driver's seat. */
+const WHEEL_HUB = { x: 0.42, y: 0.6, z: 0 }, SEAT = { x: 0.02, y: 0.4, z: 0 }
 
 class CliffStop implements MiniGame {
   private logic!: CliffStopLogic
@@ -102,7 +106,7 @@ class CliffStop implements MiniGame {
       this.preTime += dt
       this.updateAmbient(dt, this.preTime)
       this.updateIntroCamera(dt)
-      this.cliffScene.chars.forEach((ch) => ch.update(dt))
+      this.cliffScene.chars.forEach((ch, id) => { holdWheel(ch, this.cliffScene.karts.get(id)!.driverMount, WHEEL_HUB, 0.17, SEAT); ch.update(dt) })
       this.engine.render()
       this.renderHud(this.ctx.now())
       this.ctx.requestFrame(preTick)
@@ -288,6 +292,7 @@ class CliffStop implements MiniGame {
         kart.setStatusBadge('💥 出局！', '#f87171', true)
 
         ch.setAnimation('fall', 1.2)
+        ch.pin(null)
         ch.update(dt)
         return
       }
@@ -361,6 +366,8 @@ class CliffStop implements MiniGame {
         ch.setAnimation('idle', 1)
       }
 
+      if (ch.currentAction === 'victory') ch.pin(null)
+      else holdWheel(ch, kart.driverMount, WHEEL_HUB, 0.17, SEAT)
       ch.update(dt)
     })
   }
@@ -381,6 +388,7 @@ class CliffStop implements MiniGame {
       const kart = this.cliffScene.karts.get(p.id)
       const ch = this.cliffScene.chars.get(p.id)
       if (!kart || !ch) return
+      ch.pin(null)
       kart.driverMount.remove(ch.root)
       ch.root.scale.setScalar(1)
       ch.root.rotation.set(0, 0, 0)

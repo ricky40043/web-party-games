@@ -343,10 +343,10 @@ class OnlineSnakeGame implements MiniGame {
         this.ctx.audio.whoosh()
         this.spawnParticles(cx, cy, '#38bdf8', 8)
       } else if (ev.type === 'shoot') {
-        this.ctx.audio.beep(880, 0.06, 'sawtooth', 0.14)
+        this.ctx.audio.beep(880, 0.06, 'triangle', 0.11)
         this.spawnParticles(cx, cy, '#fde047', 6)
       } else if (ev.type === 'bullet_hit') {
-        this.ctx.audio.beep(220, 0.14, 'square', 0.22)
+        this.ctx.audio.beep(220, 0.14, 'triangle', 0.14)
         this.spawnParticles(cx, cy, '#fb923c', 12)
         this.spawnParticles(cx, cy, '#fde047', 8)
         this.spawnParticles(cx, cy, ev.color, 8)

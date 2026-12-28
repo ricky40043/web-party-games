@@ -62,18 +62,28 @@ export interface TwoTypesPlayerView {
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  food: '飲食爭議',
-  habit: '生活習慣',
-  personality: '個性偏好',
-  tech: '科技使用',
+  digital: '數位生活',
   entertainment: '娛樂休閒',
-  love: '戀愛交友',
-  social: '人際社交',
-  work: '職場學校',
-  travel: '旅遊外出',
-  money: '消費理財',
+  extreme: '極限假設',
+  finance: '理財消費',
+  food: '飲食爭議',
+  general: '日常綜合',
+  habit: '生活習慣',
+  health: '健康作息',
+  holidays: '節慶假期',
+  learning: '學習成長',
   life: '日常選擇',
+  love: '戀愛交友',
+  money: '消費理財',
   other: '生活二選一',
+  personality: '個性偏好',
+  social: '人際社交',
+  superpower: '超能力腦洞',
+  tech: '科技使用',
+  transport: '交通通勤',
+  travel: '旅遊外出',
+  trivial: '冷門小習慣',
+  work: '職場學校',
 }
 
 export function categoryLabel(category: string): string {

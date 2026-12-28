@@ -21,7 +21,8 @@ import {
   slopePoint,
   Snowfall,
   type SledSceneRefs,
-} from './scene3d'
+  SLED_GRIP } from './scene3d'
+import { holdWheel } from '@/animations/holds'
 
 const SEND_GAP_MS = 320
 const PODIUM_SEC = 5.5
@@ -419,6 +420,8 @@ class SledEdgeGame implements MiniGame {
         rig.badge.position.set(anchor.x, anchor.y + 3.9, anchor.z)
       }
 
+      if (['victory', 'fall', 'lose'].includes(ch.currentAction)) ch.pin(null)
+      else holdWheel(ch, rig.body, SLED_GRIP, 0.24, { x: -0.18, y: 0.86, z: 0 })
       ch.update(dt)
     }
   }
@@ -431,6 +434,7 @@ class SledEdgeGame implements MiniGame {
     const ranks = this.currentRanks()
     // 角色離開雪橇站上頒獎台
     this.chars.forEach((ch) => {
+      ch.pin(null)
       this.engine.scene.add(ch.root)
       ch.root.rotation.set(0, 0, 0)
     })

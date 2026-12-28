@@ -10,7 +10,8 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { BumperCarsLogic, CX, CY, DASH_COOLDOWN, HIT_SCORE, RESPAWN_DELAY, type BumperCar } from './logic'
-import { buildBumperScene, S, STAGE_Y, toWorldX, toWorldZ, type BumperSceneRefs, type CarRig } from './scene3d'
+import { CAR_W, buildBumperScene, S, STAGE_Y, toWorldX, toWorldZ, type BumperSceneRefs, type CarRig } from './scene3d'
+import { holdWheel } from '@/animations/holds'
 
 const SEND_GAP_MS = 320
 const PODIUM_SEC = 5.5
@@ -429,6 +430,8 @@ class BumperCarsGame implements MiniGame {
       else if (dashing) ch.setAnimation('attack', 1.4)
       else if (speed > 60) ch.setAnimation('swing', 0.6 + speed / 600)
       else ch.setAnimation('idle', 1)
+      if (ch.currentAction === 'victory') ch.pin(null)
+      else holdWheel(ch, rig.seat, { x: 0, y: 0.87, z: CAR_W * 0.32 }, 0.2, { x: 0, y: 0.66, z: -0.08 }, 'z')
       ch.update(dt)
     }
 
@@ -489,6 +492,7 @@ class BumperCarsGame implements MiniGame {
 
     // 角色下車走上頒獎台
     this.chars.forEach((ch) => {
+      ch.pin(null)
       this.engine.scene.add(ch.root)
       ch.root.scale.setScalar(1)
       ch.root.rotation.set(0, 0, 0)

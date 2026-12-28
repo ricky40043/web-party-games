@@ -90,7 +90,7 @@ return {kind:'grid',title:'上方參考圖｜點選下方不同的一格',rows:R
     })
 
     // 2. 建立 3D 綜藝對決舞台（1～8 隻動物 + 彩色發光操作台 + 16:9 巨型 LED 大螢幕）
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x2a1f5d,
       wallColor: 0x1b1442,
       screenW: 14.4,

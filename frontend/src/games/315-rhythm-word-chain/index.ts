@@ -36,6 +36,8 @@ function ensureStyles() {
       grid-template-columns: minmax(0, 1.62fr) minmax(240px, 0.86fr);
       gap: 12px;
       width: 100%;
+      height: 100%;
+      min-height: 0;
       align-items: stretch;
     }
     .rc-stage-card {
@@ -44,6 +46,8 @@ function ensureStyles() {
       align-items: center;
       gap: 10px;
       min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
     }
     .rc-topic-card {
       width: 100%;
@@ -141,6 +145,7 @@ function ensureStyles() {
       gap: 8px;
       min-width: 0;
       min-height: 0;
+      overflow-y: auto;
     }
     .rc-standing-list {
       display: flex;
@@ -194,6 +199,15 @@ function ensureStyles() {
       .rc-beat-num { font-size: 40px; }
       .rc-wall { max-height: 70px; padding: 6px 10px; }
       .rc-standing-list { max-height: 190px; }
+    }
+    @container party-stage (max-height: 480px) {
+      .rc-stage-card { gap: 6px; padding: 8px 10px; }
+      .rc-topic-card { padding: 5px 10px; }
+      .rc-topic-title { font-size: clamp(18px, 2.4vw, 26px); }
+      .rc-beat-orb-wrap { width: 84px; height: 84px; }
+      .rc-beat-orb { width: 74px; height: 74px; }
+      .rc-beat-num { font-size: 30px; }
+      .rc-wall { max-height: 50px; padding: 4px 10px; }
     }
     @container party-stage (max-width: 560px) {
       .rc-grid {
@@ -289,6 +303,7 @@ function create(ctx: GameContext): MiniGame {
   let centerEl: HTMLElement | null = null
   let footerEl: HTMLElement | null = null
   let finished = false
+  let lastNow: number | null = null
   let lastFlashKind: 'none' | 'downbeat' | 'pass' | 'miss' = 'none'
   let lastRenderedEventId = 0
 
@@ -734,6 +749,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      lastNow = null
       ctx.audio.go()
       lastFlashKind = 'downbeat'
       playBeatAudio(true, false)
@@ -765,13 +781,15 @@ function create(ctx: GameContext): MiniGame {
         }
       }
     },
-    update(dt: number) {
+    update(dt: number, now: number) {
       if (finished) return
       if (ctx.gameTime() >= ctx.duration - 2) {
         finishNow()
         return
       }
-      const outcome = engine.tick(dt)
+      const realDt = lastNow === null ? dt : Math.max(0, Math.min(1, now - lastNow))
+      lastNow = now
+      const outcome = engine.tick(realDt)
       if (!outcome.advancedBeat) return
 
       if (outcome.timedOut) {

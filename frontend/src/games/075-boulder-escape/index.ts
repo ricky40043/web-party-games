@@ -303,7 +303,7 @@ class BoulderEscapeGame implements MiniGame {
           ch.setFacing(f)
         }
         const speedMul = ps.boostTimer > 0 ? 2.2 : ps.inMud ? 0.6 : 1
-        ch.setAnimation(sp > 40 ? 'run' : 'idle', sp > 40 ? (0.8 + Math.min(1.3, sp / 360)) * speedMul : 1)
+        ch.setAnimation(sp > 15 ? 'run' : 'idle', sp > 15 ? (0.8 + Math.min(1.3, sp / 360)) * speedMul : 1)
         if (ps.boostTimer > 0 && this.ctx.random() < 0.4) {
           this.particles.spawnSparks(ch.root.position.x, 0.5, ch.root.position.z + 0.5, 0xffe066, 1)
         }

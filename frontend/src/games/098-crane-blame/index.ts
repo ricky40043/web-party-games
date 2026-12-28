@@ -200,14 +200,14 @@ class CraneBlame implements MiniGame {
       const p = this.ctx.player(r.id)
       if(p){
         if(!active3d)this.drawRunner(g,p,r.x,this.runnerY(r.lane),this.now<r.stunUntil,r.hits)
-        else draw.text(g,`${p.name.slice(0,6)}${r.hits?' ×'+r.hits:''}`,r.x,this.runnerY(r.lane)+43,20,'#25364a')
+        else this.tag(g,`${p.name.slice(0,6)}${r.hits?' ×'+r.hits:''}`,r.x,this.runnerY(r.lane)+45,20,p.hex)
       }
     }
     if(!active3d){for(const c of this.logic.crates)this.drawCrate(g,c);this.drawCrane(g)}
     else if(this.logic.segment){
       const x=this.logic.hookX
-      draw.text(g,this.name(this.logic.hunterId()),x,RAIL_Y-82,24,'#5a3d00')
-      draw.text(g,this.logic.canDrop(this.now)?'放箱就緒':`裝填 ${Math.max(0,this.logic.readyAt-this.now).toFixed(1)}s`,x,HANG_Y+80,24,'#5a3d00')
+      this.tag(g,this.name(this.logic.hunterId()),x,RAIL_Y-82,24,'#ffd23f')
+      this.tag(g,this.logic.canDrop(this.now)?'放箱就緒':`裝填 ${Math.max(0,this.logic.readyAt-this.now).toFixed(1)}s`,x,HANG_Y+84,24,'#ffd23f')
     }
     g.fillStyle = '#c68642'
     for (const ch of this.chips) g.fillRect(ch.x - 6, ch.y - 4, 12, 8)
@@ -275,6 +275,12 @@ class CraneBlame implements MiniGame {
     g.fillRect(PLAT.left, PLAT_BOTTOM + 36, PLAT.right - PLAT.left, 60)
   }
 
+  /** 白字深底的小牌子：不管背景是天空、街景還是地面都看得清楚 */
+  private tag(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, edge: string) {
+    const w = [...text].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : 0.6), 0) * size + 24
+    draw.roundRect(g, x - w / 2, y - size * 0.75, w, size * 1.5, size * 0.75, 'rgba(15,23,42,0.85)', edge, 2.5)
+    draw.text(g, text, x, y + 1, size, '#fff')
+  }
   private drawShadows(g: CanvasRenderingContext2D) {
     for (const c of this.logic.crates) {
       if (c.landed) continue
@@ -284,9 +290,9 @@ class CraneBlame implements MiniGame {
       g.beginPath()
       g.roundRect(c.x - w / 2, PLAT_TOP + 6, w, PLAT_BOTTOM - PLAT_TOP - 12, 18)
       g.fill()
-      g.strokeStyle = '#ff4d4d'
-      g.lineWidth = 4
-      g.setLineDash([12, 8])
+      g.strokeStyle = '#ff1f3d'
+      g.lineWidth = 8
+      g.setLineDash([22, 10])
       g.strokeRect(c.x - CRATE_W / 2, PLAT_TOP + 4, CRATE_W, PLAT_BOTTOM - PLAT_TOP - 8)
       g.setLineDash([])
       draw.text(g, '⚠️', c.x, PLAT_TOP - 30, 40)
@@ -398,7 +404,7 @@ class CraneBlame implements MiniGame {
     if (s) {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
       draw.text(g, `第 ${s.index + 1}/${total} 段・剩 ${Math.ceil(left)} 秒`, 40, 46, 32, '#123', 'left')
-      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1880, 46, 30, '#123', 'right')
+      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1800, 46, 30, '#123', 'right')
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {

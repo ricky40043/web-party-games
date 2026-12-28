@@ -29,9 +29,15 @@ export class OnOffScene {
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x6650b8,skyBottom:0x25164d})
     this.engine.canvas.dataset.testid='on-off-3d'
     const scene=this.engine.scene
-    scene.add(box(20,11,0.3,0x271953,0,0,-3))
-    scene.add(box(17.2,5.6,0.35,0x110a2d,0,py(750),-1.4))
-    for(let i=0;i<12;i++)scene.add(box(0.065,10,0.08,0x594590,-9.4+i*1.7,0,-2.6))
+    const wall=box(20,11,0.3,0x4a3796,0,0,-3),pit=box(17.2,5.6,0.35,0x1a1140,0,py(750),-1.4)
+    wall.userData.skipDetailedPbr=pit.userData.skipDetailedPbr=true
+    scene.add(wall,pit)
+    for(let i=0;i<12;i++)scene.add(box(0.065,10,0.08,0x7a64c4,-9.4+i*1.7,0,-2.6))
+    // Studio beams behind the contestants, and a glowing lip around the pit.
+    const beam=new THREE.MeshBasicMaterial({color:0xc4b5fd,transparent:true,opacity:0.16,depthWrite:false})
+    for(const x of [-6.4,-2.1,2.1,6.4]){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.25,1.7,6.2,4,1,true),beam);m.position.set(x,2.9,-2.2);scene.add(m)}
+    const glow=new THREE.MeshBasicMaterial({color:0x22d3ee,toneMapped:false})
+    for(const [w,h,x,y] of [[17.3,0.07,0,py(750)+2.82],[0.07,5.6,-8.63,py(750)],[0.07,5.6,8.63,py(750)]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.05),glow);m.position.set(x,y,-1.1);scene.add(m)}
     scene.add(box(17,0.28,1.3,0x6b58a5,0,py(350),0.0))
     TILES.forEach((t,i)=>{
       const root=new THREE.Group();root.position.set(px(X[i]),py(595),0)

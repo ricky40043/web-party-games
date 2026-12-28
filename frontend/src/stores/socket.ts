@@ -189,7 +189,9 @@ export const useSocketStore = defineStore('socket', () => {
   }
 
   const sendOrWarn = (type: string, data: Record<string, unknown> = {}) => {
-    if (!send(type, data)) ui.showError('連線還沒建立，請稍等一下再試')
+    const ok = send(type, data)
+    if (!ok) ui.showError('連線還沒建立，請稍等一下再試')
+    return ok
   }
 
   const ping = () => send('PING', { t: Date.now() })

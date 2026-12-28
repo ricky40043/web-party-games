@@ -74,9 +74,9 @@ class TeamTug implements MiniGame {
     g.clearRect(0, 0, width, height)
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.roundRect(g, 22, 14, 192, 64, 18, 'rgba(15,23,42,0.86)')
-    draw.roundRect(g, 1450, 14, 448, 64, 18, 'rgba(15,23,42,0.86)')
+    draw.roundRect(g, 1370, 14, 448, 64, 18, 'rgba(15,23,42,0.86)')
     draw.text(g, '團隊拔河', 40, 46, 38, '#fff', 'left')
-    draw.text(g, '搖越用力，繩子越往你們那邊跑', 1880, 46, 28, '#fff', 'right')
+    draw.text(g, '搖越用力，繩子越往你們那邊跑', 1800, 46, 28, '#fff', 'right')
     this.teamList.forEach((t, i) => {
       const x = 48 + i * 940
       const y = 858
@@ -107,7 +107,7 @@ class TeamTug implements MiniGame {
     draw.clear(g, '#a6e3ff', '#7cc96b')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     draw.text(g, '🪢 團隊拔河', 40, 46, 38, '#174a1a', 'left')
-    draw.text(g, '搖越用力，繩子越往你們那邊跑', 1880, 46, 28, '#174a1a', 'right')
+    draw.text(g, '搖越用力，繩子越往你們那邊跑', 1800, 46, 28, '#174a1a', 'right')
 
     const cx = 960
     const groundY = 720

@@ -168,6 +168,11 @@ class Conductor implements MiniGame {
     const hit = this.logic.swing(input.playerId, inputAt, this.now)
     if (!hit) return
 
+    if (hit.grade === 'perfect') this.ctx.audio.beep(1047, 0.055, 'triangle', 0.075)
+    else if (hit.grade === 'good') this.ctx.audio.beep(784, 0.05, 'triangle', 0.06)
+    else if (hit.grade === 'ok') this.ctx.audio.beep(587, 0.045, 'sine', 0.05)
+    else this.ctx.audio.beep(155, 0.07, 'triangle', 0.05)
+
     // 更新樂團和諧度
     const delta = hit.grade === 'perfect' ? 0.1 : hit.grade === 'good' ? 0.06 : hit.grade === 'ok' ? 0.025 : -0.12
     this.harmony = Math.max(0, Math.min(1, this.harmony + delta))

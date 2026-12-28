@@ -29,6 +29,14 @@ function crate(){
   for(const a of [-0.49,0.49]){const b=box(2.15,0.12,0.08,0x966437,0,0,0.45);b.rotation.z=a;root.add(b)}
   return root
 }
+/** 實景街道的光很亮，會把箱子、吊車和地面洗成一片米白；加深才會比背景醒目。 */
+function deepen(o:THREE.Object3D){
+  o.traverse(n=>{
+    if(!(n instanceof THREE.Mesh)||!(n.material instanceof THREE.MeshStandardMaterial))return
+    const hsl={h:0,s:0,l:0};n.material.color.getHSL(hsl,THREE.SRGBColorSpace)
+    n.material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.15),hsl.l*0.66,THREE.SRGBColorSpace)
+  })
+}
 interface Worker{ch:three.PartyCharacter;hat:THREE.Mesh}
 export class CraneScene{
   readonly engine:three.PartyThreeEngine
@@ -38,15 +46,18 @@ export class CraneScene{
   private cabin:THREE.Mesh
   private hanging=crate()
   private crates:THREE.Group[]=[]
+  private props=new THREE.Group()
+  private deepened=false
   constructor(private ctx:GameContext){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x6ec6ff,skyBottom:0xffe8b0})
+    this.engine.useFlatBackdrop({theme:'city',photoSky:true,eye:[0,7,26],look:[0,7.5,0],radius:20})
     this.engine.canvas.dataset.testid='crane-blame-3d'
-    const s=this.engine.scene
+    const s=this.props;this.engine.scene.add(s)
     for(let i=0;i<12;i++){
       const h=(120+(i*97)%200)/100
       const x=px(i*170+45),y=py(PLAT_TOP)+h/2
-      s.add(box(1.3,h,0.65,0x91aec7,x,y,-2.8))
-      for(let j=0;j<Math.floor(h/0.45);j++)s.add(box(0.85,0.14,0.04,0xbfd6e4,x,py(PLAT_TOP)+0.3+j*0.45,-2.45))
+      const tower=box(1.3,h,0.65,0x91aec7,x,y,-2.8);tower.userData.classicOnly=true;s.add(tower)
+      for(let j=0;j<Math.floor(h/0.45);j++){const pane=box(0.85,0.14,0.04,0xbfd6e4,x,py(PLAT_TOP)+0.3+j*0.45,-2.45);pane.userData.classicOnly=true;s.add(pane)}
     }
     const w=(PLAT.right-PLAT.left)/100
     s.add(box(w,(PLAT_BOTTOM-PLAT_TOP)/100,0.55,0x9ba6b3,0,py((PLAT_TOP+PLAT_BOTTOM)/2),-0.6))
@@ -64,11 +75,12 @@ export class CraneScene{
     this.hook.add(box(0.035,0.84,0.035,0x343840,0,-0.46,0.36))
     this.hanging.position.set(0,py(HANG_Y)-py(RAIL_Y),0.5);this.hook.add(this.hanging);s.add(this.hook)
     ctx.players.forEach((p,i)=>{
-      const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(0.38);s.add(ch.root)
-      const hat=sphere(0.22,0xffd23f);hat.scale.y=0.42;s.add(hat);this.workers.set(p.id,{ch,hat})
+      const ch=new three.PartyCharacter(p,i);ch.setLabelVisible(false);ch.root.scale.setScalar(0.38);this.engine.scene.add(ch.root)
+      const hat=sphere(0.22,0xffd23f);hat.scale.y=0.42;this.engine.scene.add(hat);this.workers.set(p.id,{ch,hat})
     })
   }
   update(dt:number,now:number,logic:CraneBlameLogic){
+    if(!this.deepened&&this.engine.flat?.ready){this.deepened=true;deepen(this.props);this.crates.forEach(deepen)}
     this.hook.visible=!!logic.segment;this.hook.position.x=px(logic.hookX)
     const p=this.ctx.player(logic.hunterId()??'')
     ;(this.cabin.material as THREE.MeshStandardMaterial).color.set(p?.hex??'#83bad1')
@@ -81,14 +93,14 @@ export class CraneScene{
       ch.setAnimation(now<r.stunUntil?'hit':Math.abs(r.vx)>25?'run':'idle');ch.update(dt)
       hat.position.set(px(r.x),py(y+34)+0.70,0.9)
     })
-    while(this.crates.length<logic.crates.length){const v=crate();this.engine.scene.add(v);this.crates.push(v)}
+    while(this.crates.length<logic.crates.length){const v=crate();if(this.deepened)deepen(v);this.engine.scene.add(v);this.crates.push(v)}
     this.crates.forEach((v,i)=>{
       const c=logic.crates[i];v.visible=!!c;if(!c)return
       const k=Math.max(0,Math.min(1,(now-c.dropAt)/FALL_TIME))
       v.position.set(px(c.x),py(HANG_Y+(GROUND_Y-HANG_Y)*k*k),1.0)
       v.scale.setScalar(c.landed?Math.max(0,1-(now-c.landAt)/0.8):1)
     })
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderFlat(this.cam)
   }
   dispose(){this.engine.dispose()}
 }

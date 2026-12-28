@@ -9,10 +9,11 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { BalloonLogic, makeIncrements, POP_AT, TARGET_HIGH, TARGET_LOW } from './logic'
-import { buildBalloonPlaza, radiusForSize, type BalloonPlazaRefs } from './scene3d'
+import { barPins } from '@/animations/holds'
+import { HANDLE_Y, buildBalloonPlaza, radiusForSize, type BalloonPlazaRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
-const PLUNGER_REST_Y = 1.25
+const PLUNGER_REST_Y = 1.03
 
 class BalloonPump implements MiniGame {
   private logic!: BalloonLogic
@@ -232,9 +233,12 @@ class BalloonPump implements MiniGame {
       // 1. 打氣筒壓桿下壓與彈性回彈動畫
       let plungerOffset = 0
       if (sincePuff >= 0 && sincePuff < 0.18) {
-        plungerOffset = -Math.sin((sincePuff / 0.18) * Math.PI) * 0.54
+        plungerOffset = -Math.sin((sincePuff / 0.18) * Math.PI) * 0.32
       }
       st.plunger.position.y = PLUNGER_REST_Y + plungerOffset
+      const shoulder = st.char.shoulderHeight
+      if (shoulder) st.pump.scale.y = THREE.MathUtils.lerp(st.pump.scale.y, THREE.MathUtils.clamp((shoulder * 0.8) / (PLUNGER_REST_Y + HANDLE_Y), 0.4, 1.1), lerpK)
+      st.char.pin(b.popped || ['victory', 'jump'].includes(st.char.currentAction) ? null : barPins(st.plunger, 0.2, HANDLE_Y))
 
       // 2. 氣球平滑膨脹、危險抖動泛紅、目標星環與爆破處理
       const curSize = this.visualSize.get(p.id) ?? 0
@@ -355,6 +359,7 @@ class BalloonPump implements MiniGame {
 
     // 將角色掛回 scene 根節點，確保 PodiumRig 的世界座標定位完全正確
     this.chars.forEach((ch) => {
+      ch.pin(null)
       this.engine.scene.add(ch.root)
     })
     this.podium.placeCharacters(this.podiumRanks, this.chars, this.particles)

@@ -437,7 +437,7 @@ class ArrowRoute implements MiniGame {
       if (this.podiumStartAt !== null) {
         shortDetails[p.id] = `${total}分`
       } else if (last) {
-        shortDetails[p.id] = `${total} (+${last[p.id] ?? 0})`
+        shortDetails[p.id] = `${total}(+${last[p.id] ?? 0})` // 不留空白：膠囊很窄，多一格就會壓到名字
       } else if (w?.finishedMs !== null && w?.finishOrder != null) {
         shortDetails[p.id] = `🏁#${w.finishOrder}`
       } else if (w) {

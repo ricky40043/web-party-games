@@ -233,7 +233,8 @@ class QuickFishing implements MiniGame {
     } else if (this.started) {
       const ev = this.logic.tick(now, this.ctx.now())
       if (ev === 'bite') {
-        this.ctx.audio.beep(1320, 0.12, 'square', 0.35)
+        this.ctx.audio.beep(880, 0.08, 'triangle', 0.14)
+        this.ctx.audio.beep(1174.66, 0.1, 'sine', 0.09)
         this.ctx.audio.whoosh()
         const waiting = [...this.logic.entries].filter(([, e]) => e.status === 'none').map(([id]) => id)
         if (waiting.length) {

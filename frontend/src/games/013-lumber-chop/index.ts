@@ -263,7 +263,10 @@ class LumberChop implements MiniGame {
   }
 
   private currentRanks(): three.RankItem[] {
-    return three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details(), false)
+    // 主畫面排名膠囊很窄：只放「節數＋😵」，完整的體力耗盡秒數留給結算畫面（logic.details()）
+    const short: Record<string, string> = {}
+    this.logic.players.forEach((p, id) => (short[id] = `${p.chopped} 節${p.outAt !== null ? ' 😵' : ''}`))
+    return three.rankByScores(this.ctx.players, this.logic.scores(), short, false)
   }
 
   private syncAllTowers(dt: number, now: number, snap: boolean) {

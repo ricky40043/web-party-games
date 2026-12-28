@@ -16,7 +16,7 @@ import {
   TiltGolfLogic,
   TIMEOUT_PENALTY,
 } from './logic'
-import {
+import { BOARD_W,
   BALL_R3,
   BOARD_D,
   BOARD_SCALE,
@@ -26,6 +26,7 @@ import {
   type BoardRefs,
   type GolfClubRefs,
 } from './scene3d'
+import { edgePins } from '@/animations/holds'
 
 const PODIUM_SEC = 5.5
 const MAX_TILT_RAD = 0.16
@@ -257,6 +258,9 @@ class TiltGolf implements MiniGame {
         } else {
           ch.setAnimation('idle', 1)
         }
+        ch.stepUp(1.6)
+        const edge = board.tiltPivot.worldToLocal(board.charAnchor.clone())
+        ch.pin(['victory', 'lose'].includes(ch.currentAction) ? null : edgePins(board.tiltPivot, { x: -BOARD_W / 2 - 0.28, y: 0.52, z: edge.z }, 0.32, 'x'))
         ch.update(safeDt)
       })
 

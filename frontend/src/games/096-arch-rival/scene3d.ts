@@ -27,12 +27,13 @@ export class ArchScene {
   private splashes:THREE.Mesh[]=[]
   constructor(ctx:GameContext){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x7fd3ff,skyBottom:0xd9f3ff})
+    this.engine.useFlatBackdrop({theme:'meadow',radius:26})
     this.engine.canvas.dataset.testid='arch-rival-3d'
     this.camera.position.set(0,0,30);this.camera.lookAt(0,0,0)
     const scene=this.engine.scene
     for(let i=0;i<8;i++){
       const hill=mesh(new THREE.ConeGeometry(2.7,4.1+(i%3)*0.55,5),i%2?0x92bd82:0x78a78d,-10+i*2.8,py(900),-2.8)
-      hill.scale.z=0.5;scene.add(hill)
+      hill.scale.z=0.5;hill.userData.classicOnly=true;scene.add(hill)
     }
     scene.add(box(20,0.75,3,0x3aa0e8,0,py(1047),0))
     for(let i=0;i<16;i++){
@@ -99,7 +100,7 @@ export class ArchScene {
         const splash=this.splashes[i];if(splash){splash.visible=true;splash.position.set(px(x),py(GROUND)+0.06,1.7);splash.scale.setScalar(1+Math.min(2,t))}
       }
     })
-    this.engine.renderer?.render(this.engine.scene,this.camera)
+    this.engine.renderFlat(this.camera)
   }
   dispose(){this.engine.dispose()}
 }

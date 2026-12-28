@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RosterPlayer } from '@/sdk/types'
-import { TWO_TYPES_QUESTIONS, TwoTypesEngine } from './logic'
+import { CATEGORY_LABELS, TWO_TYPES_QUESTIONS, TwoTypesEngine, categoryLabel } from './logic'
 
 function makePlayers(count: number): RosterPlayer[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -27,6 +27,15 @@ describe('303-two-types-online logic', () => {
       expect(q.question.trim().length).toBeGreaterThan(0)
       expect(q.optionA.trim().length).toBeGreaterThan(0)
       expect(q.optionB.trim().length).toBeGreaterThan(0)
+    }
+  })
+
+  it('所有題庫分類皆有對應中文名稱且不顯示純英文鍵值', () => {
+    for (const q of TWO_TYPES_QUESTIONS) {
+      expect(CATEGORY_LABELS[q.category]).toBeTruthy()
+      const label = categoryLabel(q.category)
+      expect(label).not.toBe(q.category)
+      expect(/[\u4e00-\u9fff]/.test(label)).toBe(true)
     }
   })
 

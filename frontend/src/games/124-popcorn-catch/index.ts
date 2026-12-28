@@ -6,7 +6,7 @@ type DropRig={root:THREE.Group;corn:THREE.Group;rock:THREE.Mesh;shadow:THREE.Mes
 class Game extends ExpansionRound{
  private logic!:PopcornLogic
  private drops:DropRig[]=[]
- private cups=new Map<string,{cup:THREE.Group;contents:THREE.Mesh[]}>()
+ private cups=new Map<string,{top:number;cup:THREE.Group;contents:THREE.Mesh[]}>()
  constructor(ctx:GameContext){super(ctx,'爆米花搶接大戰','接爆米花｜避開紅色落石影子')}
  protected setup(){
   this.logic=new PopcornLogic(this.ctx.players.map(p=>p.id),this.ctx.random, undefined, (this.ctx.options?.stunMs ?? 1000) / 1000)
@@ -19,7 +19,7 @@ class Game extends ExpansionRound{
    cylinder(cup,.4,.09,0xfff4d6,0,-.12,0)
    const rim=mesh(cup,new THREE.TorusGeometry(.55,.055,6,20),mat(0xfff8e6),0,.43,0);rim.rotation.x=Math.PI/2
    const contents=Array.from({length:10},(_,j)=>ball(cup,.17,0xffeb9c,Math.cos(j*2.4)*.29,.22+Math.floor(j/5)*.16,Math.sin(j*2.4)*.29))
-   this.cups.set(p.id,{cup,contents})
+   this.cups.set(p.id,{top:2.12,cup,contents})
   }
   for(let i=0;i<20;i++){
    const root=new THREE.Group();this.field.add(root);root.visible=false
@@ -43,7 +43,7 @@ class Game extends ExpansionRound{
    const u=clamp(1-(d.land-now)/WARNING,0,1);r.root.position.set(d.x,2.25+7*(1-u*u),d.y);r.root.rotation.set(u*5,u*7,u*2)
    r.rock.visible=d.rock;r.corn.visible=!d.rock;r.shadow.position.set(d.x,.095,d.y);r.shadow.scale.setScalar((d.rock?1.1:.8)*(.45+.55*u));(r.shadow.material as THREE.MeshBasicMaterial).color.setHex(d.rock?0xc1292e:0x7d633f)
   })
-  for(const [id,c] of this.chars){const p=this.logic.players[id],cup=this.cups.get(id)!;c.root.position.set(p.x,.08,p.y);const speed=Math.hypot(p.vx,p.vy);if(speed>.15)c.setFacing(Math.atan2(p.vx,p.vy));c.setAnimation(now<p.stunUntil?'hit':speed>.2?'run':'idle');cup.cup.rotation.z=now<p.stunUntil?Math.sin(now*20)*.3:0;cup.contents.forEach((m,j)=>m.visible=j<Math.min(10,p.score))}
+  for(const [id,c] of this.chars){const p=this.logic.players[id],cup=this.cups.get(id)!;c.root.position.set(p.x,.08,p.y);const speed=Math.hypot(p.vx,p.vy);if(speed>.15)c.setFacing(Math.atan2(p.vx,p.vy));c.setAnimation(now<p.stunUntil?'hit':speed>.2?'run':'idle');cup.top+=(Math.max(2.12,(c.shoulderHeight??1.35)*1.28+.36)-cup.top)*.05;cup.cup.position.y=cup.top;cup.cup.rotation.z=now<p.stunUntil?Math.sin(now*20)*.3:0;cup.contents.forEach((m,j)=>m.visible=j<Math.min(10,p.score))}
   this.engine.canvas.dataset.previewPopcorn=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),drops:this.logic.active.map(d=>({x:d.x,y:d.y,rock:d.rock,land:d.land})),now})
  }
  protected scores(){return this.logic.scores()}

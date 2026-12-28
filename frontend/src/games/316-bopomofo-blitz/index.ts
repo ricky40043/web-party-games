@@ -872,6 +872,7 @@ function create(ctx: GameContext): MiniGame {
     syncPlayers()
     render(true)
     ctx.audio.victory()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -881,7 +882,7 @@ function create(ctx: GameContext): MiniGame {
     const res = engine.hostCorrect(targetPlayerId)
     if (!res.ok) {
       if (res.message) flashNotice(res.message, 2.2)
-      ctx.audio.beep(220, 0.09, 'sawtooth', 0.08)
+      ctx.audio.beep(220, 0.09, 'triangle', 0.09)
       render(true)
       return
     }
@@ -984,6 +985,7 @@ function create(ctx: GameContext): MiniGame {
       render(true)
     },
     start() {
+      ctx.audio.startBgm?.(128, { mood: 'party', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render(true)
@@ -1010,7 +1012,7 @@ function create(ctx: GameContext): MiniGame {
           syncPlayers()
           render(true)
         } else {
-          ctx.audio.beep(200, 0.08, 'sawtooth', 0.07)
+          ctx.audio.beep(200, 0.08, 'triangle', 0.08)
           syncPlayers()
           render(true)
         }
@@ -1051,8 +1053,8 @@ function create(ctx: GameContext): MiniGame {
         updateCountdownDom()
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       engine.setOnline(playerId, false)
       syncPlayers()
@@ -1068,6 +1070,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       root?.remove()
       root = null
       noticeEl = null

@@ -512,7 +512,7 @@ const s=this.logic.shape;return {kind:'draw',title:s.name,points:s.points.map(p=
           ? '✨ 計分揭曉！'
           : '結束'
     const timeColor = this.started && L.phase === 'draw' && left < 3 ? '#fb7185' : '#38bdf8'
-    draw.text(g, timeLabel, W - 46, 44, 30, timeColor, 'right', 900)
+    draw.text(g, timeLabel, W - 90, 44, 30, timeColor, 'right', 900)
 
     // 左側：目標圖形霓虹展示板
     const leftX = 22

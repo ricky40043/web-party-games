@@ -127,7 +127,7 @@ class MathSprint implements MiniGame {
     })
 
     // 2. 建立 3D 數學綜藝答題舞台（中央 LED 大螢幕 + 1~8 隻動物 + 專屬發光搶答台）
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x2b1e66,
       wallColor: 0x1a1345,
       screenW: 13.8,

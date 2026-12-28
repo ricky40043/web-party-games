@@ -34,7 +34,7 @@ class Game extends ExpansionRound{
    const data = this.engine.canvas.dataset
    data.detailedScene = 'loading'
    void Promise.all([
-    this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [5,5], color: 0x849bbd, roughness: .8 }).then(m => {
+    this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [5,5], color: new THREE.Color(1.35,1.7,2.3), roughness: .8 }).then(m => {
       if (!this.destroyed) floor.material = m
     }),
     DragonRig.load(this.assets,'night').then(rig => {

@@ -76,7 +76,7 @@ class ObservationTest implements MiniGame {
     })
 
     // 2. 建立 3D 綜藝搶答舞台（1～8 隻動物 + 彩色搶答台 + 16:9 巨型 LED 大螢幕）
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x1e293b,
       wallColor: 0x172554,
       screenW: 14.2,

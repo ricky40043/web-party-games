@@ -104,7 +104,7 @@ export const DETAILED_THEMES: Record<DetailedThemeId, DetailedThemeConfig> = {
     hdri: 'hdri.dusk.01',
     hdriBackground: false,
     backgroundBlurriness: 0.08,
-    groundPbr: 'material.metal.01',
+    groundPbr: 'material.tiles.01',
     wallPbr: 'material.volcanic_tiles.01',
     props: [
       { id: 'scenery.space.module_a.01', height: 7.5, radiusScale: 1.55, angles: [-0.72, 0.72], faceCenter: true },
