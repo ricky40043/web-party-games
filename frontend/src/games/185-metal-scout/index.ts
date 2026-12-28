@@ -11,6 +11,6 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){this.holes.forEach((m,i)=>{const gone=this.logic.sites[i].gone;if(this.started&&gone&&!m.visible){const v=m.getWorldPosition(new THREE.Vector3());this.particles.spawnDust(v.x,v.y+.1,v.z,7)}m.visible=gone});for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id],s=this.logic.signal(id);this.actor(id,p.x,0,p.z,now);const m=this.lamps[i];(m.material as THREE.MeshStandardMaterial).color.setRGB(.25+s*.75,.3+s*.65,.35-s*.18);m.scale.setScalar(1+s*.45)}this.snapshot(now,{sites:this.logic.sites})}
  protected status(id:string){const n=Math.round(this.logic.signal(id)*100);return '探測訊號 '+n+'% '+(n>=82?'｜可以挖掘！':'｜繼續尋找')}
  protected visual(id:string){const n=Math.round(this.logic.signal(id)*100);return {kind:'text' as const,title:'金屬探測器',text:'訊號 '+n+'% '+(n>=82?'●●●':'●'),color:n>=82?'#fbbf24':'#38bdf8'}}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'靠近埋藏物時探測器變亮　｜　當心陷阱！',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'靠近埋藏物時探測器變亮　｜　當心陷阱！')}
 }
 export default defineGame({gameId:"185-metal-scout",thumbnail:"🏖️",instructions:["移動找金屬探測訊號，訊號越強越靠近埋藏物；接近後按挖掘","金幣依價值加分、陷阱扣3分（最低0）；挖過位置不能重挖","2～8人共享沙灘，依人數增加埋藏點；手機顯示訊號"],controller:{type:'joystick',actionButton:"挖掘"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

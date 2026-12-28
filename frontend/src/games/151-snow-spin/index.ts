@@ -15,6 +15,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected details(){return Object.fromEntries(Object.entries(this.scores()).map(([id,s])=>[id,s+'°']))}
  protected isOver(){return this.now>=this.logic.jumps*6||super.isOver()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(this.logic.jumps,Math.floor(this.now/6)+1)+' 跳｜'+(this.logic.air(this.now)?'旋轉！':'準備／落地'),960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+Math.min(this.logic.jumps,Math.floor(this.now/6)+1)+' 跳｜'+(this.logic.air(this.now)?'旋轉！':'準備／落地'),29)}
 }
 export default defineGame({gameId:'151-snow-spin',thumbnail:'🏂',instructions:['滑下雪道後有4秒空中時間。','依 A、B、Y、X 順序循環按下，每正確鍵轉90度。','所有跳躍取最佳角度，最高者勝。'],controller:{type:'multi-button',columns:2,buttons:[{id:'a',label:'A',color:'#22c55e'},{id:'b',label:'B',color:'#ef4444'},{id:'y',label:'Y',color:'#eab308'},{id:'x',label:'X',color:'#3b82f6'}]},scoring:{unit:'°'},create:ctx=>new Game(ctx)})

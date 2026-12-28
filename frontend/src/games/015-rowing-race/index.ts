@@ -55,6 +55,8 @@ class RowingRace implements MiniGame {
   private podiumStartAt: number | null = null
   private camPos = new THREE.Vector3()
   private camLook = new THREE.Vector3()
+  private raceCamera = new three.SideRaceCamera({ finishX: COURSE_LEN, lead: 5 })
+  private raceCameraReady = false
 
   constructor(private ctx: GameContext) {}
 
@@ -390,36 +392,13 @@ class RowingRace implements MiniGame {
   }
 
   private updateRaceCamera(dt: number) {
-    let minX = Infinity
-    let maxX = -Infinity
-    this.visuals.forEach((v) => {
-      if (v.x < minX) minX = v.x
-      if (v.x > maxX) maxX = v.x
+    const targets = this.ctx.players.map((p) => {
+      const at = this.scene3d.boats.get(p.id)!.seatAnchor.getWorldPosition(new THREE.Vector3())
+      return { id: p.id, x: at.x, y: 0, z: at.z, height: 2.6, radius: 1.9 }
     })
-    if (!Number.isFinite(minX)) {
-      minX = 0
-      maxX = 0
-    }
-
-    // 領先者接近終點時，平滑把終點拱門帶進畫面
-    const focusMax = maxX > COURSE_LEN * 0.72 ? Math.max(maxX, COURSE_LEN) : maxX
-    const midX = (minX + focusMax) * 0.5
-    const spread = focusMax - minX
-    const w = this.scene3d.waterWidth
-
-    const zoom = Math.max(w * 0.64, spread * 0.46)
-    const desiredPos = new THREE.Vector3(
-      midX - 6.0 - zoom * 0.32,
-      6.2 + w * 0.22 + zoom * 0.36,
-      10.0 + w * 0.46 + zoom * 0.66,
-    )
-    const desiredLook = new THREE.Vector3(Math.min(COURSE_LEN + 2, midX + 3.4), 1.0, 0)
-
-    const k = Math.min(1, dt * 5.2)
-    this.camPos.lerp(desiredPos, k)
-    this.camLook.lerp(desiredLook, k)
-    this.engine.camera.position.copy(this.camPos)
-    this.engine.camera.lookAt(this.camLook)
+    this.raceCamera.update(this.engine.camera, targets, dt, { snap: !this.raceCameraReady })
+    this.raceCameraReady = true
+    const midX = this.raceCamera.getDiagnostics().lookAtTarget[0]
 
     // 太陽陰影跟隨賽艇重心
     this.engine.sun.position.set(midX + 18, 38, 22)
@@ -471,11 +450,13 @@ class RowingRace implements MiniGame {
         const alpha = age > 1.7 ? Math.max(0, (2.2 - age) / 0.5) : 1
         g.save()
         g.globalAlpha = alpha
-        draw.roundRect(g, 610, 96, 700, 74, 37, 'rgba(15, 23, 42, 0.84)', '#facc15', 5)
-        draw.text(g, `🏁 ${this.firstBannerName} 搶先衝線！`, 960, 134, 40, '#facc15')
+        draw.roundRect(g, 610, 150, 700, 74, 37, 'rgba(15, 23, 42, 0.84)', '#facc15', 5)
+        draw.text(g, `🏁 ${this.firstBannerName} 搶先衝線！`, 960, 188, 40, '#facc15')
         g.restore()
       }
     }
+
+    draw.raceStrip(g, this.ctx.players.map((p) => ({ hex: p.hex, progress: this.visuals.get(p.id)!.x / COURSE_LEN })))
 
     // 4. 底部即時排名條
     three.drawHudRankBar(g, this.ctx.players, ranks, width, height)

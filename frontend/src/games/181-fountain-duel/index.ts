@@ -14,6 +14,6 @@ class Game extends BatchStage<Logic>{
  destroy(){this.guns.forEach(g=>g.dispose());super.destroy()}
  protected renderGame(_dt:number,now:number){this.jets.forEach((g,i)=>{const s=this.logic.streams[i];g.visible=!!s;if(s){g.position.set(s.x,0,s.z);g.rotation.y=Math.atan2(s.fx,s.fz)}});for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id];this.actor(id,p.x,p.out?-.5:0,p.z,now);this.guns.get(id)!.aim(null);if(this.started&&p.out&&!this.splashed.has(id)){this.splashed.add(id);this.particles.spawnSparks(p.x,.15,p.z,0x8beaff,16)}(this.tanks[i].material as THREE.MeshStandardMaterial).color.setHex(p.ammo?0x2aa7db:0xf19a64)}this.snapshot(now)}
  protected status(id:string){const p=this.logic.players[id];return p.out?'落水淘汰':p.ammo?'水量 '+p.ammo+'/'+this.logic.ammoCapacity+'｜瞄準對手':'水箱空了，按鍵補水'}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'水槍有固定彈量　｜　站在圓台上，別掉進水裡！',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'水槍有固定彈量　｜　站在圓台上，別掉進水裡！')}
 }
 export default defineGame({gameId:"181-fountain-duel",thumbnail:"💦",instructions:["移動時決定朝向，按動作鍵朝前噴水，將對手推下圓形平台","水槍有固定彈量，耗盡按動作鍵補滿；30秒存活者並列勝","2～8人共享擂台；有方向、射程、彈藥及水柱推力"],controller:{type:'joystick',actionButton:"噴水／補水"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

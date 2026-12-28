@@ -12,6 +12,6 @@ class Game extends ExpansionRound{
  protected renderGame(dt:number,now:number){for(const [id,gates] of this.gates){const p=this.logic.players[id];gates.forEach((row,j)=>row.forEach((g,l)=>g.rotation.y=this.logic.angle(j,l,now)));const c=this.chars.get(id)!;c.root.position.lerp(new THREE.Vector3((p.lane-.5)*1.55,.33,Z(p.row)),Math.min(1,dt*16));c.setFacing(Math.PI);c.setAnimation(p.finishAt!==null?'victory':now-p.last<.18?'run':'idle')}this.engine.canvas.dataset.previewBridges=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'藍色全轉｜紅色往返｜出口對齊才能走',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'藍色全轉｜紅色往返｜出口對齊才能走')}
 }
 export default defineGame({gameId:"161-rotating-bridges",thumbnail:"🔄",instructions:["推搖桿選擇左右列或向前。","藍色旋轉台全轉，紅色台只來回轉；橋的方向對齊才可通過。","完成八關先到終點者勝，45秒截止。"],controller:{"type":"joystick"},scoring:{unit:"競速分"},create:ctx=>new Game(ctx)})

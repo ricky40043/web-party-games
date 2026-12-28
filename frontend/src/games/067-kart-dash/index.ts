@@ -98,7 +98,8 @@ class KartDashGame implements MiniGame {
       direction: [0, 0.56, 0.83],
       lookAtOffset: [0, 0.9, -1.5],
       fov: 42,
-      minDistance: 27,
+      minDistance: 17,
+      marginRatio: 0.1,
       maxDistance: 74,
       bounds: { minX: -24, maxX: 24, minZ: -16, maxZ: 16 },
     })
@@ -488,7 +489,7 @@ class KartDashGame implements MiniGame {
         y: 0.4,
         z: toWorldZ(k.y),
         height: 2.2,
-        radius: 2.4,
+        radius: 1.8,
         active: k.finishedAt === null,
       }
     })

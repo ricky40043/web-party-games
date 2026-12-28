@@ -14,6 +14,6 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],c=this.chars.get(id)!;c.root.position.set(p.x,this.h(p.y)+.22,-p.y);this.faceMove(c,p.dx,-p.dy);c.setAnimation(now<p.stun?'hit':Math.hypot(p.dx,p.dy)>.1?'run':'idle');if(id===this.logic.solo){this.cannon.position.set(p.x,6.3,-20.5)}}this.rocks.forEach((m,i)=>{const q=this.logic.rocks[i];m.visible=!!q;if(q){m.position.set(q.x,this.h(q.y)+.65,-q.y);m.rotation.x+=dt*12}});this.engine.canvas.dataset.previewHill=JSON.stringify({players:this.logic.ids.map(id=>({...this.logic.players[id],id})),solo:this.logic.solo,rocks:this.logic.rocks,now})}
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'攀登隊最高 '+Math.max(...this.logic.ids.filter(id=>id!==this.logic.solo).map(id=>this.logic.players[id].y)).toFixed(1)+' / 20 m',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'攀登隊最高 '+Math.max(...this.logic.ids.filter(id=>id!==this.logic.solo).map(id=>this.logic.players[id].y)).toFixed(1)+' / 20 m')}
 }
 export default defineGame({gameId:"171-hill-boulders",thumbnail:"🪨",instructions:["山頂玩家左右移動發射器，按鍵放滾石；可以利用牆壁反彈。","攀登隊用搖桿向上跑，碰到滾石會暈眩並滑退。","30秒內任一人到山頂則攀登隊勝，否則山頂守衛勝。"],controller:{"type":"joystick","actionButton":"放滾石"},scoring:{unit:"勝負"},create:ctx=>new Game(ctx)})

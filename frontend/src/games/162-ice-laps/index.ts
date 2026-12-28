@@ -13,6 +13,6 @@ class Game extends ExpansionRound{
  protected renderGame(_dt:number,now:number){for(const [id,c] of this.chars){const p=this.logic.players[id],a=p.angle;c.root.position.set(Math.cos(a)*p.radius*S,.17,-Math.sin(a)*p.radius*S);c.setFacing(Math.atan2(-Math.sin(a),-Math.cos(a)));c.root.rotation.z=p.radial*.12;c.setAnimation(p.finishAt!==null?'victory':now-p.hitAt<.25?'hit':p.speed>.3?'run':'idle')}this.engine.canvas.dataset.previewIceLaps=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.logic.laps+' 圈｜內側較短，但撞壁會減速',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.logic.laps+' 圈｜內側較短，但撞壁會減速')}
 }
 export default defineGame({gameId:"162-ice-laps",thumbnail:"⛸️",instructions:["搖桿向上加速，左右調整滑行半徑；放開後仍有冰面慣性。","靠內側路線較短，但別撞上內外圍障礙，撞壁會減速。","逆時針滑滿指定圈數先到終點勝，60秒無人完賽平手。"],controller:{"type":"joystick"},scoring:{unit:"競速分"},create:ctx=>new Game(ctx)})

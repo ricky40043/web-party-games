@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private photoFx=0
  protected renderGame(_dt:number,now:number){if(this.started&&this.logic.round>this.photoFx){this.particles.spawnSparks(0,1.7,0,0xfff1d9,18);this.photoFx=this.logic.round}const t=now%10;this.flash.scale.setScalar(t<.3&&now>.5?2.6:1);for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id],h=this.logic.height(id,now);this.actor(id,p.x,.05+h+(Math.hypot(p.x,p.z)<=2.35?.24:0),p.z,now);if(h>.1)this.chars.get(id)!.setAnimation('jump');const r=this.rings[i];r.visible=now-this.logic.slam[id]<.24;r.position.set(p.x,.3,p.z)}this.snapshot(now,{round:this.logic.round,stun:this.logic.stun,jump:this.logic.jump})}
 protected status(id:string){return this.now<this.logic.stun[id]?'被重踏暈眩':'搶中央攝影台｜拍照倒數 '+Math.ceil(10-this.now%10)}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+'/'+this.logic.rounds+' 輪｜拍照瞬間站得越中央越高分',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+'/'+this.logic.rounds+' 輪｜拍照瞬間站得越中央越高分')}
 
 }
 export default defineGame({gameId:"276-photo-platform",thumbnail:"📸",instructions:["搶中央攝影台。","按鍵跳躍，空中再按重踏使附近對手暈眩。","每10秒拍照，站台越中央得分越高。"],controller:{"type":"joystick","actionButton":"跳／重踏"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private coinFx=new Map<string,number>()
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],h=this.logic.height(id,now);if(this.started&&p.score>(this.coinFx.get(id)??0))this.particles.spawnSparks(p.x,h+.7,p.z,0xffdc78,8);this.coinFx.set(id,p.score);this.actor(id,p.x,p.out?-Math.min(5,(now-p.hit)*5):.04+h,p.z,now);if(h>.1&&!p.out)this.chars.get(id)!.setAnimation('jump')}this.objects.forEach((g,i)=>{const q=this.logic.drops[i],s=this.shadows[i];g.visible=s.visible=!!q;if(q){g.position.set(q.x,.15+Math.max(0,q.at-now)*7,q.z);g.rotation.y=now*3;g.userData.coin.visible=q.value===1;g.userData.bag.visible=q.value===5;g.userData.hammer.visible=q.value===0;s.position.set(q.x,.04,q.z);(s.material as THREE.MeshStandardMaterial).color.setHex(q.value?0xf4c769:0xe18279)}});this.snapshot(now,{drops:this.logic.drops,jump:this.logic.jump})}
 protected status(id:string){return this.logic.players[id].out?'跌落｜金幣歸零':'收集金幣｜跳躍躲落槌｜不要跌落'}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'金幣1分／金袋5分｜落槌會推向邊緣',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'金幣1分／金袋5分｜落槌會推向邊緣')}
 
 }
 export default defineGame({gameId:"257-sky-column-coins",thumbnail:"🪙",instructions:["收集落下的金幣及金袋。","跳躍避開落槌；被槌擊會向外滑。","跌落石柱金幣全部歸零。"],controller:{"type":"joystick","actionButton":"跳躍"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

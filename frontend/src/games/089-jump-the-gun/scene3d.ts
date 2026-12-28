@@ -20,11 +20,12 @@ export class RaceScene {
   private runners:Runner[]=[]
   private bulbs:THREE.Mesh[]=[]
   private lastX=new Map<string,number>()
+  private raceCamera=new three.SideRaceCamera({finishX:END,safe:{bottom:-.55,top:.5}})
+  private raceCameraReady=false
   constructor(ctx:GameContext,teams:Team[]){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x78c8ff,skyBottom:0xffe4bd,fov:43})
     this.engine.canvas.dataset.testid='jump-gun-3d'
     const scene=this.engine.scene
-    this.engine.camera.position.set(-.3,16.5,27);this.engine.camera.lookAt(-.3,0,1.2)
     scene.add(box(52,0.5,27,0x78be63,0,-0.3))
     teams.forEach((t,i)=>{
       const z=i===0?-4.5:4.5
@@ -71,6 +72,8 @@ export class RaceScene {
       ch.setAnimation(phase==='over'?(winner===null?'idle':team===winner?'victory':'lose'):phase==='result'&&Math.abs(x-prev)>0.006?'run':mark?.kind==='false-start'?'lose':phase==='result'&&outcome?.result==='dash'?'victory':'idle')
       ch.update(dt);this.lastX.set(ch.player.id,x)
     })
+    this.raceCamera.update(this.engine.camera,this.runners.map(r=>({id:r.ch.player.id,x:r.ch.root.position.x,y:0,z:r.z,height:2.7,radius:.9})),dt,{snap:!this.raceCameraReady})
+    this.raceCameraReady=true
     this.engine.render()
   }
   dispose(){this.engine.dispose()}

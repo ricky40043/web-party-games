@@ -23,6 +23,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'追著雨雲澆水！',this.logic.players[id].water.toFixed(1))}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'雨區內累積水量｜橙色圈預告障礙',960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'雨區內累積水量｜橙色圈預告障礙',29)}
 }
 export default defineGame({gameId:'142-rain-garden',thumbnail:'🌧️',instructions:['移動到雨雲下方，持續澆水讓植物長大。','小心其他玩家碰撞，以及中途從地洞冒出的障礙。','30秒累積水量最多者獲勝。'],controller:{type:'joystick'},scoring:{unit:'水量'},create:ctx=>new Game(ctx)})

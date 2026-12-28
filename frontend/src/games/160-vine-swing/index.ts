@@ -13,6 +13,6 @@ class Game extends ExpansionRound{
  protected renderGame(_dt:number,now:number){for(const [id,ropes] of this.ropes){const p=this.logic.players[id],c=this.chars.get(id)!;ropes.forEach((g,j)=>g.rotation.x=this.logic.phase(j,now)*.24);const f=Math.max(0,Math.min(1,(now-p.jumpAt)/.3)),index=p.from+(p.index-p.from)*f;const s=this.logic.phase(p.index,now);c.root.position.set(0,.52+(now<p.stunUntil?-.35*Math.sin((p.stunUntil-now)/.8*Math.PI):Math.sin(f*Math.PI)*.7),3.8-index*S-s*.42);c.setFacing(Math.PI);c.setAnimation(p.finishAt!==null?'victory':now<p.stunUntil?'hit':f<1?'jump':'idle');const rope=ropes[p.index];if(rope&&f>=1&&p.finishAt===null&&now>=p.stunUntil){c.root.position.z+=.1;c.pin(gripPins(c,rope,-1.4,-1.53))}else c.pin(null)}this.engine.canvas.dataset.previewVine=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'前擺放手｜時機精準可跳兩段',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'前擺放手｜時機精準可跳兩段')}
 }
 export default defineGame({gameId:"160-vine-swing",thumbnail:"🌿",instructions:["藤蔓擺到前方時放手跳躍，時機準確可跨過一條。","跳錯會跌落並回到原藤蔓，短暫暈眩。","先抵達第十段獲勝，45秒無人完成平手。"],controller:{"type":"single-button","label":"放手跳躍！"},scoring:{unit:"競速分"},create:ctx=>new Game(ctx)})

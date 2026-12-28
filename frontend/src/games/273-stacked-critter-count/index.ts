@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){this.stacks.forEach((g,i)=>{const q=this.logic.stacks[i],x=-8.6+(now-q.at)*q.speed;g.visible=now>=q.at&&x<=8.6;g.position.set(x,.08+Math.abs(Math.sin(now*12+i))*.06,-3+q.lane*2);g.rotation.y=.14*Math.sin(now*7+i)});this.floors.forEach(m=>m.visible=true);for(const [i,id] of this.logic.ids.entries()){this.signs[i].rotation.y=0;this.chars.get(id)!.setAnimation(now-this.logic.players[id].last<.15?'attack':'idle')}this.snapshot(now,{stacks:this.logic.stacks.map((q,i)=>({i,at:q.at,lane:q.lane,kinds:q.kinds,speed:q.speed})).filter(q=>q.at<=now&&-8.6+(now-q.at)*q.speed<=8.6),count:this.logic.count})}
 protected status(id:string){return '你的計數 '+this.logic.count[id]+'｜只數棕色生物，不可扣回'}
 protected visual(id:string){return {kind:'text' as const,title:'只計棕色生物',text:String(this.logic.count[id]),color:'#f2cc81'}}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.now>=30?'正解 '+this.logic.total+' 隻':this.now>=27?'最後3秒補計｜不能減少':'棕色才計數｜藍色干擾者不算｜堆疊逐隻數',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.now>=30?'正解 '+this.logic.total+' 隻':this.now>=27?'最後3秒補計｜不能減少':'棕色才計數｜藍色干擾者不算｜堆疊逐隻數')}
 
 }
 export default defineGame({gameId:"273-stacked-critter-count",thumbnail:"🔢",instructions:["只計畫面經過的棕色生物，藍色不算。","堆疊生物逐隻按計數＋1，不可扣回。","最後3秒補計，最接近正確值者勝。"],controller:{"type":"joystick","actionButton":"計數＋1"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -61,6 +61,8 @@ class MiniTriathlonGame implements MiniGame {
   private camPos = new THREE.Vector3()
   private camLook = new THREE.Vector3()
   private introCamPos = new THREE.Vector3()
+  private raceCamera = new three.SideRaceCamera({ finishX: FINISH * M, safe: { top: 0.6 } })
+  private raceCameraReady = false
   private introCamLook = new THREE.Vector3()
   private tmpV = new THREE.Vector3()
   private desiredPos = new THREE.Vector3()
@@ -441,12 +443,13 @@ class MiniTriathlonGame implements MiniGame {
   }
 
   private updateRaceCamera(dt: number) {
-    this.computeRaceCamera()
-    const k = Math.min(1, dt * 3.5)
-    this.camPos.lerp(this.desiredPos, k)
-    this.camLook.lerp(this.desiredLook, k)
-    this.engine.camera.position.copy(this.camPos)
-    this.engine.camera.lookAt(this.camLook)
+    const targets = this.logic.order.map((id) => {
+      const a = this.logic.getAthlete(id)!
+      return { id, x: a.x * M, y: 0, z: this.scene3d.athletes.get(id)?.z ?? 0, height: 3.6, radius: 1.5 }
+    })
+    this.raceCamera.update(this.engine.camera, targets, dt, { snap: !this.raceCameraReady })
+    this.raceCameraReady = true
+    this.camLook.set(this.raceCamera.getDiagnostics().lookAtTarget[0], 0, 0)
     this.engine.sun.position.set(this.camLook.x + 18, 36, 22)
     this.engine.sun.target.position.set(this.camLook.x, 0, 0)
   }

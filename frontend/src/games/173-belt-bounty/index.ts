@@ -11,6 +11,6 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(let level=0;level<2;level++)this.bands[level].forEach((m,i)=>m.position.z=(level?1.8:-4)-4+(i*.5+now*2.6)%8);for(const id of this.logic.ids){const p=this.logic.players[id],c=this.chars.get(id)!;c.root.visible=!p.outUntil;c.root.position.set(p.x,p.level?0:3.3,(p.level?1.8:-4)-p.y);this.faceMove(c,p.dx,-p.dy);c.setAnimation(Math.hypot(p.dx,p.dy)>.1?'run':'idle')}this.objects.forEach((m,i)=>{const o=this.logic.items[i];m.g.visible=!!o;if(o){m.g.position.set(o.x,(o.level?0:3.3)+.04,(o.level?1.8:-4)-o.y);m.coin.visible=o.kind===1;m.bag.visible=o.kind===5;m.cake.visible=o.kind===0;m.coin.rotation.y=now*5}});this.engine.canvas.dataset.previewBelt=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),items:this.logic.items})}
  protected scores(){return this.logic.scores()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'普通金幣 1 ｜ 錢袋 5 ｜ 掉落停2秒',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'普通金幣 1 ｜ 錢袋 5 ｜ 掉落停2秒')}
 }
 export default defineGame({gameId:"173-belt-bounty",thumbnail:"🪙",instructions:["搖桿控制玩家在輸送帶上移動，普通幣1分、錢袋5分。","甜點障礙會推擠，掉下帶子暫時失去操作，兩秒後返回。","30秒依各自金幣量排名。"],controller:{"type":"joystick"},scoring:{unit:"金幣"},create:ctx=>new Game(ctx)})

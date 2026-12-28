@@ -20,6 +20,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.turrets[p.id].hp+' / 3 生命']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15}
  protected reconnect(id:string){const p=this.logic.turrets[id];this.prompt(id,'對準時發射',p.hp+' / 3',!p.hp||this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'剩餘 '+this.logic.alive.length+' 人｜發射間隔 '+this.logic.reloadMs+' 秒',960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.alive.length+' 人｜發射間隔 '+this.logic.reloadMs+' 秒',30)}
 }
 export default defineGame({gameId:'137-spinner-blasters',thumbnail:'💥',instructions:['砲台自動旋轉，對準其他玩家時按下發射。','發射後短暫停止旋轉，須等待1.5秒再發射。砲管可擋彈、兩彈相撞會消失。','受擊三次淘汰；最後存活者勝，60秒仍有多人則平手。'],controller:{type:'single-button',label:'發射！'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

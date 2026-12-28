@@ -44,6 +44,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected details(){return Object.fromEntries(Object.entries(this.logic.scores()).map(([id,s])=>[id,s+' m']))}
  protected reconnect(id:string){this.sync(id)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'黃色葉片是下一個落腳點',960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'黃色葉片是下一個落腳點',30)}
 }
 export default defineGame({gameId:'131-leaf-climb',thumbnail:'🌿',instructions:['每人一棵藤蔓，黃色葉片是下一層。','看葉片在左或右，按手機對應按鍵跳過去；跳錯會掉到下方葉片。','30秒內爬到最高者勝，跳躍尚未落地不計入高度。'],controller:{type:'multi-button',buttons:[{id:'left',label:'← 左跳',color:'#16803d'},{id:'right',label:'右跳 →',color:'#b45309'}]},scoring:{unit:'m'},create:ctx=>new Game(ctx)})

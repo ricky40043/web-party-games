@@ -11,7 +11,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],b=this.logic.boards[id],r=this.rigs.get(id)!;const age=now-b.jump,jump=age>=0&&age<.65;r.pivot.rotation.x=p.z*.085*(jump?.18:1);r.pivot.rotation.z=-p.x*.085*(jump?.18:1);r.tiles.forEach((m,i)=>{m.visible=!b.revealed[i]});r.ball.position.set(b.x,.44,b.z);r.ball.rotation.x+=b.vz*.045;r.ball.rotation.z-=b.vx*.045;this.actor(id,p.x,.31+(jump?Math.sin(age/.65*Math.PI)*.85:0),p.z,now);if(jump)this.chars.get(id)!.setAnimation('jump')}this.snapshot(now,{boards:this.logic.boards})}
  protected status(id:string){const b=this.logic.boards[id];return b.finish>=0?'翻圖完成！':'已翻開 '+b.revealed.filter(Boolean).length+'/16 格'}
  protected visual(id:string){const b=this.logic.boards[id];return {kind:'grid' as const,title:'翻圖板｜● 是滾球',rows:4,cols:4,cells:b.revealed.map((v,i)=>({text:i===Math.floor(b.z+2)*4+Math.floor(b.x+2)?'●':v?'✓':'',color:v?'#52bba9':'#8a7966',selected:v}))}}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'球滑過格子即翻開｜靠近板邊加大傾斜',960,126,26,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'球滑過格子即翻開｜靠近板邊加大傾斜',26)}
  
 }
 export default defineGame({gameId:"196-tilt-reveal",thumbnail:"🖼️",instructions:["搖桿控制角色走動，靠近哪邊就讓那邊的板面傾斜。","利用滾球慣性翻遍 16 格；跳躍時短暫減少重心影響。","先翻完圖者勝，未翻完依格數比較。"],controller:{"type":"joystick","actionButton":"跳躍"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -30,6 +30,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.states[p.id].points+' 分']))}
  protected isOver(){return this.logic.done||super.isOver()}
  protected reconnect(){this.sync()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+' / '+this.logic.rounds+' 輪',960,126,32,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+' / '+this.logic.rounds+' 輪',32)}
 }
 export default defineGame({gameId:'122-flashlight-stop',thumbnail:'🔦',instructions:['每人的機械怪獸會從遠處以不同速度接近。','越靠近才按照光得分越高，但太晚被撞到就零分；每輪只能按一次。','共三輪，累計分數最高者勝。'],controller:{type:'single-button',label:'照光！'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

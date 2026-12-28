@@ -26,6 +26,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.logic.phase==='over'||super.isOver()}
  protected disconnect(id:string){this.logic.connected.delete(id)}
  protected reconnect(id:string){this.logic.connected.add(id);this.sync()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+this.logic.round+' 輪 · '+(this.logic.phase==='between'?'爆破！':Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒'),960,126,32,'#fef08a');const s=this.logic.teamScores();draw.text(g,'紅隊 '+Math.round((s.red??0)*100)+'% ｜ 藍隊 '+Math.round((s.blue??0)*100)+'%',960,170,26)}
+ protected extraHud(g:CanvasRenderingContext2D){const s=this.logic.teamScores();draw.statusLine(g,'第 '+this.logic.round+' 輪 · '+(this.logic.phase==='between'?'爆破！':Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒'),32,'紅隊 '+Math.round((s.red??0)*100)+'% ｜ 藍隊 '+Math.round((s.blue??0)*100)+'%')}
 }
 export default defineGame({gameId:'121-bomb-ring',thumbnail:'💣',instructions:['紅藍兩隊交錯圍圈，拿到炸彈時按傳遞鍵。','下一位必須空手才能傳；時間到，仍拿炸彈的人出局。','炸彈逐輪減少。最後存活隊勝；時間到比各隊存活比例。'],controller:{type:'single-button',label:'傳出去！'},scoring:{unit:'團隊存活分'},create:ctx=>new Game(ctx)})

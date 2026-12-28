@@ -28,14 +28,14 @@ export class PaddleScene {
   private boats = new Map<string, BoatView>()
   private waves: THREE.Mesh[] = []
   private drum: THREE.Group
+  private raceCamera = new three.SideRaceCamera({ finishX: 19, lead: 5, safe: { bottom: -0.58, top: 0.78 } })
+  private raceCameraReady = false
 
   constructor(ctx: GameContext, teams: Team[]) {
     const engine = this.engine = new three.PartyThreeEngine(ctx.stage, {
       skyTop: 0x48baff, skyBottom: 0xc2f0ff, fogColor: 0xb8eaff, fogNear: 65, fogFar: 125, fov: 42,
     })
     engine.canvas.dataset.testid = 'paddle-3d'
-    engine.camera.position.set(-4, 18, 28)
-    engine.camera.lookAt(0, 0, 0)
     const scene = engine.scene
     const river = box(55, 0.5, 26, 0x1698be, 0, -0.3, 0)
     river.userData.skipDetailedPbr = true
@@ -146,6 +146,12 @@ export class PaddleScene {
       })
       boat.wake.forEach((foam, i) => { foam.scale.x = 0.65 + 0.4 * Math.sin(now * 8 + i) })
     })
+    const targets: three.CameraTarget[] = []
+    this.boats.forEach((boat) => boat.characters.forEach((ch, id) => {
+      targets.push({ id, x: boat.root.position.x + ch.root.position.x, y: 0.6, z: boat.root.position.z, height: 2.6, radius: 1.8 })
+    }))
+    this.raceCamera.update(this.engine.camera, targets, dt, { snap: !this.raceCameraReady })
+    this.raceCameraReady = true
     this.engine.render()
   }
 

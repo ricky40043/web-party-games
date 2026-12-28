@@ -12,7 +12,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private homeFx=new Set<number>()
  protected renderGame(_dt:number,now:number){this.birds.forEach((m,i)=>{const q=this.logic.birds[i],x=q.home?(i%4-1.5)*.47:q.x,z=q.home?5.85+Math.floor(i/4)*.35:q.z;const dx=x-m.position.x,dz=z-m.position.z;if(Math.hypot(dx,dz)>.01)m.rotation.y=Math.atan2(dx,dz);m.position.set(x,.05+(!q.home?.035*Math.sin(now*15+i):0),z);if(this.started&&q.home&&!this.homeFx.has(i)){this.homeFx.add(i);this.particles.spawnSparks(x,.5,z,0xdff7ff,8)}});for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.06,p.z,now)}this.snapshot(now,{birds:this.logic.birds})}
 protected status(_id:string){return '已歸巢 '+this.logic.birds.filter(q=>q.home).length+'/'+this.logic.birds.length+'｜從後方驅趕'}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'合作歸巢 '+this.logic.birds.filter(q=>q.home).length+'/'+this.logic.birds.length+'｜南方中央出口',960,126,27,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'合作歸巢 '+this.logic.birds.filter(q=>q.home).length+'/'+this.logic.birds.length+'｜南方中央出口',27)}
 
 }
 export default defineGame({gameId:"242-penguin-herd",thumbnail:"🐧",instructions:["靠近幼鳥時牠會往反方向跑。","合力從後方驅趕到南方中央出口。","60秒內讓所有幼鳥歸巢。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

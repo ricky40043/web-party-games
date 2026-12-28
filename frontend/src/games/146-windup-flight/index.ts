@@ -17,6 +17,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(Object.entries(this.scores()).map(([id,v])=>[id,v.toFixed(2)+' m']))}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,this.now<this.logic.windupSeconds?'雙鍵配對上發條':'飛行中',undefined,this.now>=this.logic.windupSeconds)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.now<this.logic.windupSeconds?'蓄力 '+Math.max(0,this.logic.windupSeconds-this.now).toFixed(1)+' 秒':'機械飛行器滑翔中',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.now<this.logic.windupSeconds?'蓄力 '+Math.max(0,this.logic.windupSeconds-this.now).toFixed(1)+' 秒':'機械飛行器滑翔中')}
 }
 export default defineGame({gameId:'146-windup-flight',thumbnail:'🛩️',instructions:['快速按下兩鍵，每組須在0.18秒內配對；重複單鍵無效。','10秒後放飛機械玩具，蓄力越多飛越遠。','落地距離最遠者勝，最高70m。'],controller:{type:'multi-button',buttons:[{id:'a',label:'左發條',color:'#2563eb'},{id:'b',label:'右發條',color:'#db2777'}]},scoring:{unit:'m'},create:ctx=>new Game(ctx)})

@@ -21,6 +21,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over||super.isOver()}
  protected reconnect(id:string){const t=this.logic.traps[id];this.prompt(id,t.droppedAt===null?'看準時機落籠':'已落籠',String(t.score),t.droppedAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+' / '+this.logic.rounds+' 輪｜'+(this.now%ROUND<WINDOW?'金色 3 分':'結算'),960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+' / '+this.logic.rounds+' 輪｜'+(this.now%ROUND<WINDOW?'金色 3 分':'結算'),29)}
 }
 export default defineGame({gameId:'143-critter-traps',thumbnail:'🪤',instructions:['每人一個固定捕捉區，觀察小動物移動。','按一次放下籠子，普通1分、金色3分，逾時自動落籠。','完成所有輪次後，總分最高者獲勝。'],controller:{type:'single-button',label:'落籠！'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

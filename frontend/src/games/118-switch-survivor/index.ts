@@ -49,6 +49,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over||super.isOver()}
  protected reconnect(){this.sync()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.logic.revealAt!==null?(this.logic.victim?'危險！準備爆破！':'安全！'):(this.ctx.player(this.logic.current)?.name??'玩家')+' 選擇開關 '+Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',960,126,34,'#fef08a');draw.text(g,'剩餘 '+this.logic.alive.length+' 人',960,175,26)}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.logic.revealAt!==null?(this.logic.victim?'危險！準備爆破！':'安全！'):(this.ctx.player(this.logic.current)?.name??'玩家')+' 選擇開關 '+Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',34,'剩餘 '+this.logic.alive.length+' 人')}
 }
 export default defineGame({gameId:'118-switch-survivor',thumbnail:'💥',instructions:['輪到你時選一個尚未使用的開關。','安全就換下一人；危險開關使你被淘汰，重新配置開關。','四秒沒選會自動選，最後存活者勝；60秒到時所有存活者平手。'],controller:{type:'multi-button',buttons,columns:3},scoring:{unit:'名次分'},create:ctx=>new Game(ctx)})

@@ -13,6 +13,6 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(const [id,g] of this.cubes){const p=this.logic.players[id],small=id===this.logic.solo,size=small?1:2,t=Math.max(0,Math.min(1,(now-p.last)/(small?.16:.5))),x=p.px+(p.x-p.px)*t,y=p.py+(p.y-p.py)*t;g.position.set(x-6+size/2,Math.sin(t*Math.PI)*size*.13,6-y-size/2);g.rotation.z=(p.x-p.px?Math.sign(p.x-p.px):0)*Math.sin(t*Math.PI)*.35;g.rotation.x=(p.y-p.py?Math.sign(p.y-p.py):0)*Math.sin(t*Math.PI)*.35;g.visible=!(small&&this.logic.caught);if(t<1)this.faceMove(this.chars.get(id)!,p.x-p.px,p.py-p.y)}this.engine.canvas.dataset.previewCube=JSON.stringify({players:this.logic.ids.map(id=>({...this.logic.players[id],id})),solo:this.logic.solo})}
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'小方塊 '+(this.ctx.player(this.logic.solo)?.name??'')+' ｜ 30秒逃生',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'小方塊 '+(this.ctx.player(this.logic.solo)?.name??'')+' ｜ 30秒逃生')}
 }
 export default defineGame({gameId:"169-cube-chase",thumbnail:"🧊",instructions:["單人操縱小方塊，每次移動一格，30秒不被壓到即勝。","其他人操縱2×2巨方塊，每次翻兩格，互相合作封路。","大方塊翻入小方塊所在格即勝，大方塊彼此不能重疊。"],controller:{"type":"joystick"},scoring:{unit:"勝負"},create:ctx=>new Game(ctx)})

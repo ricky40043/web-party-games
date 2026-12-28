@@ -20,6 +20,6 @@ class Game extends ExpansionRound{
  protected renderGame(_dt:number,now:number){const i=this.logic.current(now),f=now/this.logic.boxIntervalMs-i,k=this.logic.peek(now);for(const [id,r] of this.rigs){const p=this.logic.players[id];for(const kind of Object.keys(r.scan) as BoxKind[])r.scan[kind].visible=kind===k;r.belt.forEach((g,j)=>{g.position.set(0,.64,2.35-(j-f)*1.65);g.visible=i+j<this.logic.boxes.length&&!(j===0&&p.opened===i)});(r.lamp.material as THREE.MeshStandardMaterial).color.setHex(i<=p.blockedThrough?0xef4444:p.opened===i?0x64748b:0x86efac);this.chars.get(id)!.setAnimation(i<=p.blockedThrough?'hit':p.opened===i?'attack':'idle')}
  this.engine.canvas.dataset.previewXray=JSON.stringify({current:i,peek:k,players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
- protected extraHud(g:CanvasRenderingContext2D){const i=this.logic.current(this.now);draw.text(g,'第 '+Math.min(20,i+1)+' / 20 箱｜透視前三箱後的內容',960,126,28,'#fef08a');if(i<3)draw.text(g,'起始提示：'+this.logic.boxes.slice(i,3).map(v=>NAMES[v]).join(' ／ '),960,163,25)}
+ protected extraHud(g:CanvasRenderingContext2D){const i=this.logic.current(this.now);draw.statusLine(g,'第 '+Math.min(20,i+1)+' / 20 箱｜透視前三箱後的內容',28,i<3?'起始提示：'+this.logic.boxes.slice(i,3).map(v=>NAMES[v]).join(' ／ '):'')}
 }
 export default defineGame({gameId:'152-xray-boxes',thumbnail:'📦',instructions:['X 光顯示三箱後的物品，記住順序。','箱子到達時按一次開箱：金幣1分、錢袋5分、空箱0分。','拳套暈一箱、炸彈暈兩箱，30秒最高分勝。'],controller:{type:'single-button',label:'開箱！'},scoring:{unit:'金幣'},create:ctx=>new Game(ctx)})
