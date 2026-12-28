@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { palmsOn } from '@/animations/holds'
 import {
   defineGame,
   draw,
@@ -405,7 +406,7 @@ class HotPotato implements MiniGame {
         const holding = this.logic.phase === 'playing' && this.logic.holder === p.id
 
         if (throwing) {
-          ch.setAnimation('swing', 1.7)
+          ch.setAnimation('release', 1.8)
         } else if (cheering) {
           ch.setAnimation('jump', 1.25)
         } else if (holding) {
@@ -413,6 +414,10 @@ class HotPotato implements MiniGame {
         } else {
           ch.setAnimation('idle', 1)
         }
+        // 炸彈飛到手上後雙手捧住它；丟出去就放開
+        if (holding && !throwing && this.now - this.passAnim.at >= PASS_DURATION)
+          palmsOn(ch, this.bombWorldPos, 0.68 * Math.min(1.25, this.arena.bomb.root.scale.x), this.bombWorldPos.y)
+        else ch.pin(null)
       }
 
       ch.update(dt)
