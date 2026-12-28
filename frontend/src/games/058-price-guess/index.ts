@@ -83,6 +83,8 @@ class PriceGuess implements MiniGame {
       screenH: 7.8,
     })
     this.engine.scene.add(this.stage.root)
+    // 大螢幕的猜價卡就在每個人正上方，寫著同一個名字；名牌會蓋住卡片上的誤差與得分
+    this.stage.chars.forEach((ch) => ch.setLabelVisible(false))
 
     // 3. 兩側專屬「電視購物 / 猜價秀」Low Poly 3D 裝飾（禮物盒、金幣柱、旋轉轉盤、氣球柱）
     this.decor = buildShoppingShowDecor()
@@ -276,6 +278,7 @@ class PriceGuess implements MiniGame {
     this.ctx.audio.victory()
 
     const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.stage.chars.forEach((ch) => ch.setLabelVisible(true))
     this.podium.placeCharacters(ranks, this.stage.chars, this.particles)
   }
 

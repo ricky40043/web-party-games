@@ -348,7 +348,9 @@ class TripleChallenge implements MiniGame {
       if (pop) {
         const k = (this.now - pop.at) / 1.2
         g.globalAlpha = 1 - k
-        draw.text(g, pop.text, cx, y - 170 - k * 40, 28, pop.color)
+        const py = y - (this.scene?.engine.renderer ? 205 : 170) - k * 24, pw = pop.text.length * 26 + 30
+        draw.roundRect(g, cx - pw / 2, py - 22, pw, 44, 22, 'rgba(15, 23, 42, 0.82)')
+        draw.text(g, pop.text, cx, py + 1, 28, pop.color === '#ff4d4d' ? '#ff9b9b' : pop.color === '#2ec27e' ? '#6ee787' : pop.color)
         g.globalAlpha = 1
       }
     })
