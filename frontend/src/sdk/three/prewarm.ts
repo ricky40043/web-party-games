@@ -79,6 +79,9 @@ export function registerPrewarm(stage: Prewarmable) {
   return () => { live.delete(warmer) }
 }
 
+/** Whether anything on screen can be prepared; 2D games have nothing to do. */
+export const hasPrewarm = () => live.size > 0
+
 /** Called once per frame by the runtime, only between "loaded" and "start". */
 export function prewarmTick() {
   live.forEach((warmer) => warmer.tick())

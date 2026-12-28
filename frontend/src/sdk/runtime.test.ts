@@ -1,3 +1,4 @@
+import { registerPrewarm } from './three/prewarm'
 import { describe, expect, it, vi } from 'vitest'
 import { GameRuntime } from './runtime'
 import { RhythmMusic } from './rhythm-music'
@@ -300,6 +301,28 @@ describe('silent intro input protection',()=>{
  })
 })
 
+
+describe('prewarm', () => {
+  it('runs every frame of the countdown and stops the moment it ends', async () => {
+    const passes = vi.fn(() => [])
+    const release = registerPrewarm({ renderer: {} as never, passes })
+    const { def } = fakeGame(() => ({}))
+    const { rt, frames } = makeRuntime(def)
+    try {
+      await rt.init()
+      expect(frames.size).toBe(1)
+      const [[id, tick]] = [...frames]
+      frames.delete(id); tick(16)
+      expect(passes).toHaveBeenCalledTimes(1)
+      expect(frames.size).toBe(1)
+      const waiting = [...frames.keys()][0]
+      rt.start()
+      expect(frames.has(waiting)).toBe(false)
+    } finally {
+      release(); rt.destroy()
+    }
+  })
+})
 
 describe('low frame rate clock', () => {
   it('counts the full elapsed interval without a huge visual step', async () => {
