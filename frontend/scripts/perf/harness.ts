@@ -39,6 +39,31 @@ wrap('deleteTexture', (t) => t && gl.textures--)
 wrap('createBuffer', () => gl.buffers++)
 wrap('deleteBuffer', (b) => b && gl.buffers--)
 
+// 停頓的來源：同一張畫面裡編譯了幾支著色器、上傳了幾張貼圖與多少頂點資料、各花主執行緒多久
+const cause = { programs: 0, compileMs: 0, textures: 0, texMs: 0, bufferKB: 0 }
+const timed = (names: string[], add: (ms: number, args: any[]) => void) => {
+  for (const name of names) {
+    const f = G[name]
+    if (!f) continue
+    G[name] = function (...a: any[]) {
+      const s = performance.now()
+      const out = f.apply(this, a)
+      add(performance.now() - s, a)
+      return out
+    }
+  }
+}
+timed(['linkProgram'], (ms) => { cause.programs++; cause.compileMs += ms })
+// 查詢結果會等編譯完成，真正的等待時間在這裡
+timed(['getProgramParameter', 'getProgramInfoLog', 'getShaderInfoLog', 'getUniformLocation', 'getActiveUniform', 'getActiveAttrib'], (ms) => { cause.compileMs += ms })
+timed(['texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D', 'compressedTexSubImage2D', 'generateMipmap'], (ms, a) => { if (a.length > 1) cause.textures++; cause.texMs += ms })
+timed(['bufferData'], (_ms, a) => { cause.bufferKB += (a[1]?.byteLength ?? 0) / 1024 })
+const takeCause = () => {
+  const c = { programs: cause.programs, compileMs: Math.round(cause.compileMs), textures: cause.textures, texMs: Math.round(cause.texMs), bufferKB: Math.round(cause.bufferKB) }
+  cause.programs = cause.compileMs = cause.textures = cause.texMs = cause.bufferKB = 0
+  return c
+}
+
 const chars = new Set<any>()
 const update = PartyCharacter.prototype.update
 PartyCharacter.prototype.update = function (this: any, dt: number) {
@@ -126,10 +151,14 @@ W.measure = async (id: string, want: number, seconds: number, cast: string[], wa
 
   // 暖機（預設 3 秒）：編譯著色器、首次上傳貼圖的停頓另外記成 startupWorstMs
   let last = performance.now(), startupWorstMs = 0
+  const causes: any[] = [], origin = last
+  const note = (now: number, ms: number, phase: string) => { const c = takeCause(); if (ms > 50) causes.push({ at: Math.round(now - origin) / 1000, ms: Math.round(ms), work: Math.round(work), phase, ...c }) }
+  takeCause()
   for (const end = last + warm; last < end; ) {
     await frame()
     const now = performance.now()
     startupWorstMs = Math.max(startupWorstMs, now - last)
+    note(now, now - last, 'warm'); work = 0
     last = now
   }
   const intervals: number[] = [], works: number[] = [], calls: number[] = [], tris: number[] = []
@@ -137,6 +166,7 @@ W.measure = async (id: string, want: number, seconds: number, cast: string[], wa
   for (const end = last + seconds * 1000; last < end; ) {
     await frame()
     const now = performance.now()
+    note(now, now - last, rt.ended ? 'ended' : 'play')
     intervals.push(now - last); works.push(work); calls.push(gl.calls); tris.push(gl.triangles)
     gl.calls = gl.triangles = work = 0
     last = now
@@ -150,7 +180,7 @@ W.measure = async (id: string, want: number, seconds: number, cast: string[], wa
   const avg = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)) * 10) / 10
   return {
     id, players: n, settled, loadMs, startupWorstMs: Math.round(startupWorstMs), intervals,
-    cpuMs: avg(works), drawCalls: Math.round(avg(calls)), drawCallsMax: Math.max(0, ...calls), triangles: Math.round(avg(tris)),
+    causes, cpuMs: avg(works), drawCalls: Math.round(avg(calls)), drawCallsMax: Math.max(0, ...calls), triangles: Math.round(avg(tris)),
     textures: gl.textures, buffers: gl.buffers, characters: chars.size,
     /** 沒跑到量測結束就分出勝負的話，後段量到的是結算畫面 */
     ended: !!rt.ended, renderer: gl.renderer, tier: hostQuality.profile.tier, errors: [...new Set(errors)].slice(0, 5),
