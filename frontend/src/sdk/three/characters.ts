@@ -138,6 +138,7 @@ export class PartyCharacter {
   private animTime = 0
   private animSpeed = 1
   private labelSprite: THREE.Sprite | null = null
+  private labelZoom = 1
   private model: AnimatedCharacterModel | null = null
   private attemptedModel = false
   private modelGeneration = 0
@@ -647,7 +648,14 @@ export class PartyCharacter {
     if (!this.labelSprite?.visible || !this.root.visible) return null
     const scale = this.root.getWorldScale(new THREE.Vector3())
     const at = this.root.localToWorld(new THREE.Vector3(0, LABEL_Y, 0))
-    return { at, w: this.labelSprite.scale.x * scale.x, h: this.labelSprite.scale.y * scale.y }
+    return { at, w: (this.labelSprite.scale.x / this.labelZoom) * scale.x, h: (this.labelSprite.scale.y / this.labelZoom) * scale.y }
+  }
+
+  /** Draws the name plate `zoom` times its normal size; `labelBox` keeps reporting the normal one. */
+  zoomLabel(zoom: number) {
+    if (!this.labelSprite) return
+    this.labelSprite.scale.multiplyScalar(zoom / this.labelZoom)
+    this.labelZoom = zoom
   }
 
   /** Lifts the name plate above its normal place, in world units. */
@@ -923,16 +931,21 @@ const CHEER_ACTIONS = new Set<string>(['victory', 'cheer', 'superhero'])
 
 function createNameplate(name: string, hex: string, laneNum: number): THREE.Sprite {
   const canvas = document.createElement('canvas')
-  canvas.width = 256
+  const text = name.slice(0, 6), font = '800 26px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
+  let g = canvas.getContext('2d')
+  // Only as wide as the name, so the plate covers no more of the players behind it than it has to.
+  if (g) g.font = font
+  const width = Math.round(Math.min(256, Math.max(112, 66 + (g?.measureText?.(text)?.width ?? 156) + 28)))
+  canvas.width = width
   canvas.height = 72
-  const g = canvas.getContext('2d')
+  g = canvas.getContext('2d')
   if (g) {
-    g.clearRect(0, 0, 256, 72)
+    g.clearRect(0, 0, width, 72)
     g.fillStyle = 'rgba(15, 23, 42, 0.78)'
     g.strokeStyle = hex
     g.lineWidth = 6
     g.beginPath()
-    g.roundRect(8, 8, 240, 56, 28)
+    g.roundRect(8, 8, width - 16, 56, 28)
     g.fill()
     g.stroke()
 
@@ -949,14 +962,14 @@ function createNameplate(name: string, hex: string, laneNum: number): THREE.Spri
 
     // 名字
     g.fillStyle = '#ffffff'
-    g.font = '800 26px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
+    g.font = font
     g.textAlign = 'left'
-    g.fillText(name.slice(0, 6), 66, 37)
+    g.fillText(text, 66, 37)
   }
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })
   const sprite = new THREE.Sprite(mat)
-  sprite.scale.set(2.4, 0.68, 1)
+  sprite.scale.set((2.4 * width) / 256, 0.68, 1)
   return sprite
 }

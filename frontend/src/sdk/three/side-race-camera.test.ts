@@ -39,6 +39,16 @@ describe('SideRaceCamera', () => {
     }
   })
 
+  it('並排時相鄰選手左右錯開，名牌不會正好壓在後一道的人身上', () => {
+    const race = new SideRaceCamera({ finishX: 64 }), camera = perspective(), targets = runners([20, 20, 20, 20], 2.8)
+    race.update(camera, targets, 0.016, { snap: true })
+    for (let i = 1; i < 4; i++) {
+      const a = screen(camera, 20, 1, targets[i - 1].z), b = screen(camera, 20, 1, targets[i].z)
+      const plate = screen(camera, 20 + 1.5, 1, targets[i].z).x - b.x
+      expect(Math.abs(a.x - b.x)).toBeGreaterThan(plate * 0.7)
+    }
+  })
+
   it('領先者前方留有跑道，靠近終點時終點線入鏡', () => {
     const race = new SideRaceCamera({ finishX: 64, lead: 5 }), camera = perspective()
     race.update(camera, runners([20, 21], 2.8), 0.016, { snap: true })

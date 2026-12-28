@@ -18,6 +18,8 @@ export interface SideRaceOptions extends Partial<GroupCameraConfig> {
 /**
  * Camera for races along +X. It stands as close as it can while every racer stays inside the area the HUD
  * leaves free, instead of framing the whole course; `drawRaceStrip` shows how far the finish is.
+ * It looks from behind and to the side: straight from the side, racers who are level stand in one column and each
+ * one's name plate covers the racer in the next lane.
  */
 export class SideRaceCamera extends GroupCameraController {
   private readonly safe: SafeArea
@@ -27,7 +29,7 @@ export class SideRaceCamera extends GroupCameraController {
 
   constructor(private readonly race: SideRaceOptions = {}) {
     const { safe, lead: _lead, finishX: _finishX, finishWithin: _within, ...config } = race
-    super({ preset: 'racing-chase', direction: [-0.16, 0.5, 0.85], fov: 43, minDistance: 10, maxDistance: 90, panTau: 0.16, ...config, lookAtOffset: [0, 0, 0] })
+    super({ preset: 'racing-chase', direction: [-0.62, 0.62, 0.72], fov: 43, minDistance: 10, maxDistance: 90, panTau: 0.16, ...config, lookAtOffset: [0, 0, 0] })
     this.safe = { ...SAFE, ...safe }
     this.back = new THREE.Vector3(...this.config.direction).normalize()
     this.right = new THREE.Vector3(0, 1, 0).cross(this.back).normalize()
