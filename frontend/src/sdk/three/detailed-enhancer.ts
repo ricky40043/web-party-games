@@ -22,6 +22,29 @@ export function isRoundProp(geo: THREE.BufferGeometry): boolean {
   return /^(Dodecahedron|Icosahedron|Octahedron|Sphere)Geometry$/.test(geo.type)
 }
 
+/** 半埋在地面的綠色大圓球是遠處的山丘，要有草地質感；樹冠、雲、岩塊不是。 */
+export function isGrassHill(mesh: THREE.Mesh): boolean {
+  if (!isRoundProp(mesh.geometry)) return false
+  const color = (mesh.material as THREE.MeshStandardMaterial).color
+  if (!color) return false
+  const { h, s } = color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace)
+  if (h < 0.2 || h > 0.47 || s < 0.15) return false
+  mesh.updateWorldMatrix(true, false)
+  const box = new THREE.Box3().setFromObject(mesh)
+  const height = box.max.y - box.min.y
+  return box.max.x - box.min.x >= 9 && box.min.y < 0 && (box.max.y + box.min.y) / 2 < height * 0.2
+}
+
+/**
+ * 每場最多替換約 `limit` 塊大面積表面。同顏色同形狀的面要換就整組換：
+ * 名額在一組球台或一圈地板中間用完，會變成一半有紋路、一半沒有。
+ */
+export function pickSurfaces(all: THREE.Mesh[], limit = 18): THREE.Mesh[] {
+  const key = (m: THREE.Mesh) => `${m.geometry.type}:${(m.material as THREE.MeshStandardMaterial).color?.getHexString()}`
+  const chosen = new Set(all.slice(0, limit).map(key))
+  return all.filter((m, i) => i < limit || chosen.has(key(m))).slice(0, limit * 3)
+}
+
 /**
  * 判斷一個 Mesh 是否屬於大型靜態地面／牆面／平台（排除角色、文字招牌、透明特效、天空穹頂）。
  */
@@ -52,7 +75,7 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   const bb = geo.boundingBox
   if (!bb) return false
 
-  if (isRoundProp(geo)) return false
+  if (isRoundProp(geo)) return isGrassHill(obj)
 
   const size = new THREE.Vector3()
   bb.getSize(size)
@@ -92,8 +115,10 @@ function pickPbrForSurface(
   const hsl = { h: 0, s: 0, l: 0 }
   color.getHSL(hsl)
 
-  // 保留原色但稍微提亮避免 PBR 貼圖疊乘後過暗
-  const tint = color.clone().lerp(new THREE.Color(0xffffff), 0.45)
+  // 保留原色但稍微提亮避免 PBR 貼圖疊乘後過暗。
+  // 太空甲板的磁磚本來就亮，維持中灰，白色格線、白球和名牌才看得見
+  const deck = theme.id === 'space' && hsl.l < 0.42
+  const tint = color.clone().lerp(new THREE.Color(0xffffff), deck ? 0.16 : 0.45)
 
   // 綠色系 → 真實草地
   if (hsl.s > 0.18 && hsl.h >= 0.2 && hsl.h <= 0.46) {
@@ -128,7 +153,7 @@ function pickPbrForSurface(
   if (hsl.s < 0.22 && hsl.l < 0.42) {
     return {
       pbrId: theme.id === 'space' ? 'material.tiles.01' : 'material.asphalt.01',
-      tint: tint.clone().lerp(new THREE.Color(0xffffff), 0.25),
+      tint: deck ? tint : tint.clone().lerp(new THREE.Color(0xffffff), 0.25),
       roughness: theme.id === 'space' ? 0.45 : 0.84,
       metalness: theme.id === 'space' ? 0.35 : 0.06,
     }
@@ -257,8 +282,8 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   engine.scene.traverse((obj) => {
     if (isEnhanceableStaticSurface(obj)) surfaces.push(obj)
   })
-  // 限制單場最多替換 18 塊主要大面積表面，兼顧畫質與載入速度
-  for (const mesh of surfaces.slice(0, 18)) {
+  // 限制單場替換的主要大面積表面數量，兼顧畫質與載入速度
+  for (const mesh of pickSurfaces(surfaces)) {
     const oldMat = mesh.material as THREE.MeshStandardMaterial
     const color = oldMat.color ? oldMat.color.clone() : new THREE.Color(0xffffff)
     const { pbrId, tint, roughness, metalness } = pickPbrForSurface(gameId, color, theme)

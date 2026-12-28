@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { buildVisualBackdrop, FieldFraming, fieldExtent, fitExtent, GameplayFraming, safeGameplayZoom, visualTheme } from './expansion-visual'
+import { buildVisualBackdrop, ComposedGameplayFraming, FieldFraming, fieldExtent, fitExtent, GameplayFraming, safeGameplayZoom, visualTheme } from './expansion-visual'
 
 function camera(){
   const c=new THREE.PerspectiveCamera(43,16/9,.2,400)
@@ -58,6 +58,8 @@ describe('field framing',()=>{
     for(const [w,z] of [[6,-7],[6,7],[24,-5],[24,6]]){
       const c=cam(),f=new FieldFraming();f.update(c,board(w,z),.1)
       expect(c.zoom).toBeGreaterThanOrEqual(1)
+      // No view offset means the original framing was kept: only its own ±.82 margin applies.
+      if(!c.view){expect(Math.abs(screenY(c,z+2))).toBeLessThan(.86);expect(Math.abs(screenY(c,z-2))).toBeLessThan(.86);continue}
       expect(screenY(c,z+2)).toBeGreaterThan(-.76);expect(screenY(c,z-2)).toBeLessThan(.86)
       expect(new THREE.Vector3(w/2,0,z+2).project(c).x).toBeLessThan(.97)
     }
@@ -66,6 +68,14 @@ describe('field framing',()=>{
     const c=cam(),g=board(6,0),f=new FieldFraming(),rest=c.position.clone();f.update(c,g,.05,[],rest);const wide=c.zoom
     c.position.set(0,4,9);f.update(c,g,.05,[],rest);expect(c.zoom).toBe(1);expect(c.view).toBeNull()
     c.position.copy(rest);f.update(c,g,.05,[],rest);expect(c.zoom).toBeCloseTo(wide,2)
+  })
+  it('never shows the board smaller than the original framing did',()=>{
+    for(const [w,z] of [[6,-7],[10,0],[18,3],[24,6],[34,0]]){
+      const g=board(w,z),was=cam(),now=cam(),a=new ComposedGameplayFraming(),b=new FieldFraming()
+      const who=new THREE.Group();who.position.set(w/2,0,z);g.add(who)
+      for(let i=0;i<30;i++){a.update(was,g,.05);b.update(now,g,.05,[who])}
+      expect(now.zoom).toBeGreaterThanOrEqual(was.zoom-.01)
+    }
   })
   it('never crops a board that already fills the picture',()=>{
     expect(fitExtent({x0:-1.3,x1:1.3,y0:-1.2,y1:1.2}).zoom).toBe(1)

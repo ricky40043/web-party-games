@@ -119,6 +119,7 @@ export function buildTreetopScene(random: () => number): TreetopSceneRefs {
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.6, 17, 8), barkMat)
   trunk.position.set(0, 8.5, -3.2)
   trunk.castShadow = true
+  trunk.userData.skipDetailedPbr = true // 樹皮不要變成木板
   root.add(trunk)
   for (let k = 0; k < 5; k++) {
     const rootM = new THREE.Mesh(new THREE.ConeGeometry(0.8, 3, 5), barkDark)
@@ -136,6 +137,7 @@ export function buildTreetopScene(random: () => number): TreetopSceneRefs {
     [1, 11, 9, -1.0],
   ] as [number, number, number, number][]) {
     const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, len, 6), barkMat)
+    limb.userData.skipDetailedPbr = true
     limb.position.set(sx * len * 0.42, y + 1.5, -2.6)
     limb.rotation.z = rz
     root.add(limb)

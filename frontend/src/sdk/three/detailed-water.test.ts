@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { isLavaSurface, isRoundProp, isWaterSurface, makeWaterMaterial } from './detailed-enhancer'
+import { isGrassHill, pickSurfaces, isLavaSurface, isRoundProp, isWaterSurface, makeWaterMaterial } from './detailed-enhancer'
 
 describe('水上遊戲的水面', () => {
   it('藍色場地是水，草地、木板與其他遊戲的藍地板不是', () => {
@@ -29,5 +29,24 @@ describe('水上遊戲的水面', () => {
       makeWaterMaterial(new THREE.Color(c), [2, 2]).color.getHSL(hsl, THREE.SRGBColorSpace)
       expect(hsl.l).toBeGreaterThan(0.3); expect(hsl.l).toBeLessThan(0.45)
     }
+  })
+
+  it('gives sunken green hills grass but leaves tree crowns, clouds and rocks alone', () => {
+    const ball = (color: number, r: number, y: number) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshStandardMaterial({ color }))
+      m.position.y = y
+      return m
+    }
+    expect(isGrassHill(ball(0x4caf50, 14, -9))).toBe(true)
+    expect(isGrassHill(ball(0x4caf50, 6, 12))).toBe(false)
+    expect(isGrassHill(ball(0xf8fafc, 14, -9))).toBe(false)
+    expect(isGrassHill(ball(0x9a4b2c, 14, -9))).toBe(false)
+  })
+  it('never stops halfway through a set of matching surfaces', () => {
+    const tile = (color: number) => new THREE.Mesh(new THREE.BoxGeometry(6, 1, 6), new THREE.MeshStandardMaterial({ color }))
+    const all = [...Array.from({ length: 16 }, () => tile(0x111111)), ...Array.from({ length: 6 }, () => tile(0x2255ff)), tile(0xffffff)]
+    const picked = pickSurfaces(all)
+    expect(picked.filter((m) => (m.material as THREE.MeshStandardMaterial).color.getHex() === 0x2255ff)).toHaveLength(6)
+    expect(picked).toHaveLength(22)
   })
 })

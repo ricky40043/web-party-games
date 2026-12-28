@@ -28,17 +28,17 @@ export class TugScene {
   private rope = new THREE.Group()
   private flag: THREE.Mesh
   private ropeBody: THREE.Mesh
+  private line: number
+  private near: number
 
   constructor(ctx: GameContext, teams: Team[]) {
     const engine = this.engine = new three.PartyThreeEngine(ctx.stage, {
       skyTop: 0x50bfff, skyBottom: 0xc6edff, fogColor: 0xc4e8e0, fogNear: 55, fogFar: 110, fov: 40,
     })
     engine.canvas.dataset.testid = 'tug-3d'
-    // Wide enough for the whole line of pullers plus the full slide to either goal.
-    const reach = 11.5 + (Math.max(...teams.map((t) => t.members.length), 2) - 1) * 2.15
-    const near = Math.min(24, reach / 0.6)
-    engine.camera.position.set(0, near * 0.4, near)
-    engine.camera.lookAt(0, 0.4, 0)
+    this.line = 2.2 + (Math.max(...teams.map((t) => t.members.length), 2) - 1) * 2.15
+    this.near = this.nearFor(0)
+    this.aim()
     const scene = engine.scene
     scene.add(box(60, 0.6, 30, 0x79bb57, 0, -0.35))
     scene.add(box(44, 0.12, 6.8, 0xe9c48c, 0, -0.02))
@@ -85,6 +85,8 @@ export class TugScene {
 
   update(dt: number, now: number, position: number, shakes: Map<string, number>) {
     const offset = -Math.max(-WIN_LINE, Math.min(WIN_LINE, position)) / WIN_LINE * 7.5
+    this.near += (this.nearFor(offset) - this.near) * Math.min(1, dt * 2.5)
+    this.aim()
     this.rope.position.x = offset
     this.rope.position.y = 0.95 + 0.025 * Math.sin(now * 20)
     this.flag.rotation.x = Math.sin(now * 10) * 0.16
@@ -100,6 +102,18 @@ export class TugScene {
       ch.update(dt)
     })
     this.engine.render()
+  }
+
+  /** Close on both flags while the teams are level, backing off only as far as the pull drags someone. */
+  private nearFor(slide: number) {
+    const reach = Math.max(8.7, this.line + Math.abs(slide) + 1.3)
+    return Math.min(26, reach / (0.62 * Math.min(1, this.engine.camera.aspect / (16 / 9))))
+  }
+
+  private aim() {
+    const cam = this.engine.camera
+    cam.position.set(0, this.near * 0.36, this.near)
+    cam.lookAt(0, 0.2, 0)
   }
 
   dispose() { this.engine.dispose() }

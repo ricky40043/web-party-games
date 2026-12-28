@@ -154,6 +154,8 @@ export function fitExtent(seen:FieldExtent){
   const shift=slack>=0?SAFE.bottom+slack*.15-e.y0*zoom:(SAFE.bottom+SAFE.top)/2-(e.y0+e.y1)/2*zoom
   return {zoom,shift:Math.max(-1,Math.min(1,shift))}
 }
+/** A board that would not get visibly bigger is left alone; moving it a little only looks different. */
+export const WORTH_REFRAMING=1.08
 /** Opens quickly for anything that leaves the picture and closes in very slowly, so a jump or a flying
  * ball never makes the camera breathe. */
 export class FieldFraming{
@@ -161,24 +163,37 @@ export class FieldFraming{
   private seen:FieldExtent|null=null
   private zoom=0
   private shift=0
+  /** Set when refitting would gain nothing: the game then keeps the framing it always had. */
+  private original:ComposedGameplayFraming|null=null
+  private decided=false
+  private floor=1
   update(camera:THREE.PerspectiveCamera,field:THREE.Object3D,dt:number,players:readonly THREE.Object3D[]=[],rest?:THREE.Vector3){
+    if(!this.decided){
+      const now=fieldExtent(camera,field,players)
+      if(now){this.decided=true;if(fitExtent(now).zoom<composedGameplayZoom(camera,field)*WORTH_REFRAMING)this.original=new ComposedGameplayFraming()}
+    }
+    if(this.original){this.original.update(camera,field,dt);return}
     // A close-up shot is composed by the game itself.
     if(rest&&rest.distanceTo(camera.position)>6){camera.zoom=1;camera.view=null;camera.updateProjectionMatrix();return}
     const step=Math.max(0,Math.min(.1,dt));this.elapsed+=step
     if(this.elapsed>=.1){
       const now=fieldExtent(camera,field,players),k=.004;this.elapsed=0
+      // Measure the original framing without our own up/down slide.
+      camera.view=null;camera.updateProjectionMatrix()
+      const was=composedGameplayZoom(camera,field);this.floor=was<this.floor||!this.seen?was:this.floor+(was-this.floor)*k
       if(now){const s=this.seen;this.seen=s?{
         x0:Math.min(now.x0,s.x0+(now.x0-s.x0)*k),x1:Math.max(now.x1,s.x1+(now.x1-s.x1)*k),
         y0:Math.min(now.y0,s.y0+(now.y0-s.y0)*k),y1:Math.max(now.y1,s.y1+(now.y1-s.y1)*k)}:now}
     }
-    const goal=this.seen?fitExtent(this.seen):{zoom:1,shift:0},ease=this.zoom?1-Math.exp(-5*step):1
+    // Never end up further away than the original framing would be.
+    const fit=this.seen?fitExtent(this.seen):{zoom:1,shift:0},goal=fit.zoom<this.floor?{zoom:this.floor,shift:0}:fit,ease=this.zoom?1-Math.exp(-5*step):1
     this.zoom+=(goal.zoom-this.zoom)*ease;this.shift+=(goal.shift-this.shift)*ease
     camera.zoom=this.zoom
     camera.view={enabled:true,fullWidth:2,fullHeight:2,offsetX:0,offsetY:this.shift,width:2,height:2}
     camera.updateProjectionMatrix()
   }
   reset(camera:THREE.PerspectiveCamera){
-    camera.zoom=1;camera.view=null;camera.updateProjectionMatrix();this.elapsed=1;this.seen=null;this.zoom=0;this.shift=0
+    camera.zoom=1;camera.view=null;camera.updateProjectionMatrix();this.elapsed=1;this.seen=null;this.zoom=0;this.shift=0;this.original=null;this.decided=false;this.floor=1
   }
 }
 
