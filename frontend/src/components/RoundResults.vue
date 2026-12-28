@@ -55,8 +55,9 @@ const rowStyle = (rank: number) => {
         <span class="relative text-center font-black" :class="compact ? 'w-8 text-xl' : r.rank === 1 ? 'w-14 text-4xl drop-shadow-[0_0_12px_rgba(251,191,36,0.85)]' : 'w-14 text-3xl'">
           {{ medal(r.rank) }}
         </span>
-        <PlayerChip :player="r.player!" class="relative min-w-0 flex-1" :size="compact ? 'sm' : 'md'" />
-        <span class="relative shrink-0 font-bold text-white/90" :class="compact ? 'text-base' : 'text-xl'">{{ fmt(r) }}</span>
+        <PlayerChip :player="r.player!" class="relative flex-1" :class="compact ? 'min-w-[6rem]' : 'min-w-[9rem]'" :size="compact ? 'sm' : 'md'" />
+        <!-- 遊戲的成績說明可能很長（例如「25 分（切 45 顆、炸 8 次，最高 3 連）」）；讓它換行而不是把名字和頭像擠掉 -->
+        <span class="relative min-w-0 max-w-[55%] text-right font-bold leading-snug text-white/90" :class="compact ? 'text-base' : 'text-xl'">{{ fmt(r) }}</span>
         <span
           v-if="!result.practice"
           class="relative w-28 text-right font-black"

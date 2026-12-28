@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { defineGame, type GameContext, type PlayerInput } from '@/sdk'
+import { defineGame, three, type GameContext, type PlayerInput } from '@/sdk'
 import { ExpansionRound, ball, box, cylinder, mesh, mat, power } from '@/sdk/expansion-round'
 import { GrillLogic } from './logic'
 const normals=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,-1,0),new THREE.Vector3(0,0,-1)]
@@ -13,7 +13,8 @@ class Game extends ExpansionRound{
  private done=new THREE.Color(0x713819)
  constructor(ctx:GameContext){super(ctx,'六面煎煎樂','煎熟一面再翻｜太大力會掉鍋')}
  protected setup(){this.logic=new GrillLogic(this.ctx.players.map(p=>p.id), (this.ctx.options?.cookMs ?? 1650) / 1000);this.cameraForStations();for(const {p,group} of this.stationGrid(5.2,6.5)){
-  this.character(p.id,group,-1.3,0,-1.5).setFacing(Math.PI/2)
+  const cook=this.character(p.id,group,-1.15,0,-1.5);cook.setFacing(.5)
+  const spatula=new THREE.Group();cook.root.add(spatula);box(spatula,.05,.62,.05,0x7c4a2b,0,.18,0);box(spatula,.3,.36,.03,0xc7ced8,0,.64,0);cook.hold(spatula,{turn:three.HOLD_UPRIGHT})
   box(group,3.6,1,2.8,0xc9a37b,0,.5,.4)
   box(group,3.7,.09,2.9,0xf5e6c8,0,1.02,.4)
   for(let j=0;j<3;j++){box(group,.6,.32,.12,0x8b6246,(j-1)*.92,.53,1.82);ball(group,.065,0xf8d68a,(j-1)*.92,.53,1.91)}

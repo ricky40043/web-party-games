@@ -1,16 +1,45 @@
 import { serverClock } from './clock'
 import { rhythmEventServerTime } from './rhythm-clock'
 
+const SEQUENCE_KEY = 'wpg.inputSequence'
+/** 一次向儲存空間預訂這麼多號，連續輸入（每秒 25 筆）就不必每筆都寫 */
+const SEQUENCE_BLOCK = 100
+/** 瀏覽器禁用儲存空間時的備援：至少同一個分頁內重建發送器不會倒退 */
+let memorySequence = ''
+
+function storedSequence(roundId: string) {
+  let raw: string | null = memorySequence
+  try {
+    raw = localStorage.getItem(SEQUENCE_KEY) ?? raw
+  } catch {
+    // 用記憶體裡的那份
+  }
+  const at = raw.lastIndexOf(':')
+  const seq = Number(raw.slice(at + 1))
+  return raw.slice(0, at) === roundId && Number.isSafeInteger(seq) && seq > 0 ? seq : 0
+}
+
+function reserveSequence(roundId: string, upTo: number) {
+  memorySequence = `${roundId}:${upTo}`
+  try {
+    localStorage.setItem(SEQUENCE_KEY, memorySequence)
+  } catch {
+    // 記憶體那份仍有效
+  }
+}
+
 export type SendFn = (type: string, data: Record<string, unknown>) => void
 
 /**
  * 手機端送出遊戲輸入：
  * - 離散事件（按鍵、揮動）立即送、序號保序
+ * - 同一回合的序號只增不減：伺服器會拒收比上次小的序號，手機重新整理或重連後必須接著往上數
  * - 連續狀態（搖桿、傾斜、拖曳）25 Hz 送最新的一筆，新的覆蓋舊的；
  *   狀態沒變就不送，但非零狀態每 250ms 補送一次當心跳（主畫面 500ms 沒更新就視為放開）
  */
 export class InputSender {
   private seq = 0
+  private reserved = 0
   private latest: { type: string; data: Record<string, unknown> } | null = null
   private lastSentJson = ''
   private lastSentAt = 0
@@ -26,18 +55,10 @@ export class InputSender {
   ) {}
 
   private emit(type: string, data: Record<string, unknown>, continuous: boolean, eventTime?: number) {
-    // 026 手機暫停或重連會重建 sender，伺服器仍保留該回合最後的序號。
-    if (this.gameId === '026-jump-rope') {
-      try {
-        const key = 'wpg.jumpRope.sequence'
-        const [round, seq] = (sessionStorage.getItem(key) ?? '').split(':')
-        if (round === this.roundId && Number.isSafeInteger(Number(seq))) {
-          this.seq = Math.max(this.seq, Number(seq))
-        }
-        sessionStorage.setItem(key, `${this.roundId}:${this.seq + 1}`)
-      } catch {
-        // 瀏覽器禁用儲存空間時仍可送出按鍵。
-      }
+    if (this.seq >= this.reserved) {
+      this.seq = Math.max(this.seq, storedSequence(this.roundId))
+      this.reserved = this.seq + SEQUENCE_BLOCK
+      reserveSequence(this.roundId, this.reserved)
     }
     this.seq += 1
     this.sent += 1

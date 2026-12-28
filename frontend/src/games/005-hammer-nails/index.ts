@@ -8,6 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import { stickPin } from '@/animations/holds'
 import { BEND_COOLDOWN, HammerNailsLogic, NAIL_HEIGHT, type HitResult } from './logic'
 import {
   buildWorkshopScene,
@@ -396,6 +397,10 @@ class HammerNails implements MiniGame {
     } else {
       rig.hammerPivot.rotation.x = -0.35 + Math.sin(now * 2.8 + idx) * 0.05
     }
+    // 木匠跟著槌子側移：右手握柄，身體站在釘子左邊一點
+    rig.char.root.position.x = rig.hammerPivot.position.x + 0.26
+    rig.char.stepUp(1.45)
+    rig.char.pin({ rightHand: stickPin(rig.hammerPivot, 0.14) })
   }
 
   private updateIntroCamera(dt: number) {
@@ -431,6 +436,7 @@ class HammerNails implements MiniGame {
 
     // 把角色從各自工作台移到場景根節點，確保 PodiumRig 世界座標精準站上獎台
     this.workshop.chars.forEach((ch) => {
+      ch.pin(null)
       this.workshop.root.add(ch.root)
     })
 
@@ -502,7 +508,7 @@ class HammerNails implements MiniGame {
           const label = fx.result === 'bent' ? '💥 彎掉了！' : fx.perfect ? '✨ 完美！' : '✅ 釘平！'
           const color = fx.result === 'bent' ? '#fca5a5' : fx.perfect ? '#fde047' : '#86efac'
           const strokeCol = fx.result === 'bent' ? '#dc2626' : fx.perfect ? '#d97706' : '#16a34a'
-          const fy = sy - 54 - age * 38
+          const fy = sy - 150 - age * 38
           g.save()
           g.globalAlpha = alpha
           draw.roundRect(g, sx - 86, fy - 22, 172, 42, 21, 'rgba(15, 23, 42, 0.86)', strokeCol, 3.5)

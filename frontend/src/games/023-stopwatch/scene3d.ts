@@ -235,7 +235,7 @@ export class StopwatchScene3D {
 
   constructor(players: RosterPlayer[]) {
     this.playersById = new Map(players.map((p) => [p.id, p]))
-    this.stage = three.buildShowStage(players, {
+    this.stage = three.buildShowStage(players, { buzzers: true,
       floorColor: 0x1e1b4b,
       wallColor: 0x131135,
       screenW: 13.8,
@@ -595,7 +595,7 @@ export class StopwatchScene3D {
         draw.text(
           g,
           `${actualSec.toFixed(2)}s`,
-          x + cellW - (cols === 2 ? 175 : 260),
+          x + cellW - (cols === 2 ? 175 : 345), // 右側說明「早 2.40 秒 (-2400ms)」約 300px 寬，留足空間避免疊字
           midY,
           cols === 2 ? 28 : 34,
           '#e0f2fe',

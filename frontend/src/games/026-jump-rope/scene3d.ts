@@ -64,6 +64,7 @@ export interface JumpRopeSceneRefs {
   updateAmbient(dt: number, t: number): void
   triggerJumpRing(index: number): void
   setRingOut(index: number): void
+  setRingIn(index: number): void
   updateJumpRings(dt: number): void
 }
 
@@ -407,6 +408,15 @@ export function buildJumpRopeScene(playerCount: number, playerHexes: string[], r
     r.mesh.scale.setScalar(0.85)
   }
 
+  /** 晚到的封包證明準時跳過：地圈恢復成原本的顏色 */
+  const setRingIn = (index: number) => {
+    const r = jumpRings[index]
+    if (!r) return
+    r.mat.color.set(playerHexes[index] ?? '#facc15')
+    r.mat.opacity = 0.55
+    r.mesh.scale.setScalar(1)
+  }
+
   const updateJumpRings = (dt: number) => {
     for (const r of jumpRings) {
       if (r.pulse > 0) {
@@ -443,6 +453,7 @@ export function buildJumpRopeScene(playerCount: number, playerHexes: string[], r
     updateAmbient,
     triggerJumpRing,
     setRingOut,
+    setRingIn,
     updateJumpRings,
   }
 }

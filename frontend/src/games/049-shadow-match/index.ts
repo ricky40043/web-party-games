@@ -210,7 +210,7 @@ return {kind:'figures',title:'找出和黑色剪影相符的圖案',figures:[{la
     })
 
     // 2. 共用 3D 綜藝答題大螢幕舞台（1～8 隻動物 + 彩色搶答台 + 1280×720 LED 大螢幕）
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x241954,
       wallColor: 0x160f3a,
       screenW: 13.8,

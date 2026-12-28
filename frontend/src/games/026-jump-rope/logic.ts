@@ -4,6 +4,8 @@ export const RECOVERY = 0.12
 const MIN_PRESS_GAP = 0.32
 export const WINDOW = 0.20
 export const GRACE = 0.40
+/** 淘汰後仍接受「準時按、但封包晚到」的寬限（實際秒，從有效視窗結束起算）。判定只看按下的時刻，不放寬跳躍時機。 */
+export const LATE = 1.0
 
 function clears(t: number, beat: number) {
   return t + AIR > beat && t <= beat + WINDOW + 1e-9
@@ -48,6 +50,8 @@ export interface PressResult {
   /** 若按下當下即落在某拍有效視窗內，立即回傳剛過關的拍索引，讓畫面與手機 0ms 即時回饋 */
   clearedBeat: number | null
   cleared: number
+  /** 這一下準時按、但封包在淘汰後才到，已撤回淘汰 */
+  revived?: boolean
 }
 
 export class JumpRopeLogic {
@@ -61,6 +65,7 @@ export class JumpRopeLogic {
     readonly duration: number,
     rampBeats = RAMP_BEATS,
     readonly grace = GRACE,
+    readonly late = (LATE / GRACE) * grace,
   ) {
     this.beats = makeBeats(duration, rampBeats, grace)
     ids.forEach((id) =>
@@ -89,7 +94,7 @@ export class JumpRopeLogic {
   /** t：按下的瞬間（遊戲時間）。回傳是否起跳與是否當下即時過關 */
   pressDetailed(id: string, t: number, now: number): PressResult {
     const j = this.jumpers.get(id)
-    if (!j || j.outAt !== null || this.isOver(now)) {
+    if (!j || this.isOver(now) || (j.outAt !== null && this.isFinal(id, now))) {
       return { jumped: false, clearedBeat: null, cleared: j?.cleared ?? 0 }
     }
     // 持續連按不能在每次落地時自動起跳，須停一下再按。
@@ -107,17 +112,30 @@ export class JumpRopeLogic {
     j.lastJump = t
     const beat = this.beats[k]
     let clearedBeat: number | null = null
-    if (beat !== undefined && clears(t, beat) && now <= beat + WINDOW + this.grace) {
+    if (beat !== undefined && clears(t, beat) && now <= beat + WINDOW + (j.outAt === null ? this.grace : this.late)) {
       j.clearedBeats.add(k)
       j.cleared++
       clearedBeat = k
     }
-    return { jumped: true, clearedBeat, cleared: j.cleared }
+    const revived = clearedBeat !== null && j.outAt !== null
+    if (revived) {
+      // 等封包期間又結算過的下一拍也還沒過：先維持淘汰，等那一下的封包
+      const waiting = j.cleared < this.resolved
+      j.outAt = waiting ? this.beats[j.cleared] : null
+      if (!waiting) j.miss = null
+    }
+    return { jumped: true, clearedBeat, cleared: j.cleared, revived: revived && j.outAt === null }
   }
 
   /** 相容舊介面：回傳是否起跳 */
   press(id: string, t: number, now: number): boolean {
     return this.pressDetailed(id, t, now).jumped
+  }
+
+  /** 淘汰已定案：連晚到的封包也不可能再撤回 */
+  isFinal(id: string, now: number) {
+    const outAt = this.jumpers.get(id)?.outAt
+    return outAt !== undefined && outAt !== null && now > outAt + WINDOW + this.late
   }
 
   isAirborne(id: string, now: number) {
@@ -151,10 +169,10 @@ export class JumpRopeLogic {
     return [...this.jumpers.entries()].filter(([, j]) => j.outAt === null).map(([id]) => id)
   }
 
-  /** 只有全員都淘汰或時間到才結束；存活者不會因為別人淘汰而被強制中斷 */
+  /** 只有全員都淘汰定案或時間到才結束；存活者不會因為別人淘汰而被強制中斷 */
   isOver(now: number) {
     if (now >= this.duration) return true
-    return this.alive().length === 0
+    return [...this.jumpers.keys()].every((id) => this.isFinal(id, now))
   }
 
   /** 提示直接使用判定拍點，不受繩速或相位影響。 */

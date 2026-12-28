@@ -49,7 +49,7 @@ function createStroopScene(container: HTMLElement, players: RosterPlayer[]) {
   })
 
   // 2. 建立 3D 綜藝答題舞台（1～8 隻動物 + 搶答台 + 1280x720 LED 巨型大螢幕）
-  const stage = three.buildShowStage(players, {
+  const stage = three.buildShowStage(players, { buzzers: true,
     floorColor: 0x22185c,
     wallColor: 0x120b38,
     screenW: 14.0,

@@ -207,13 +207,15 @@ export function buildWaveScene(players: { id: string; hex: string }[], random: (
     const s = 3 + random() * 5
     const m = new THREE.Mesh(cloudGeo, i % 3 === 0 ? cloudMat2 : cloudMat)
     m.scale.set(s * 1.4, s * 0.55, s)
+    m.userData.skipDetailedPbr = true // a cloud, not a boulder
     const y = -15 - random() * 4
     m.position.set(Math.cos(a) * d * 1.3, y, Math.sin(a) * d - 8)
     root.add(m)
     seaClouds.push({ m, phase: random() * Math.PI * 2, y })
   }
-  const cloudFloor = new THREE.Mesh(new THREE.CircleGeometry(260, 32), toonMat(0xf1f5ff, 0.95))
+  const cloudFloor = new THREE.Mesh(new THREE.CircleGeometry(260, 32), toonMat(0xb9cdf0, 0.95))
   cloudFloor.rotation.x = -Math.PI / 2
+  cloudFloor.userData.skipDetailedPbr = true
   cloudFloor.position.y = -17
   root.add(cloudFloor)
 

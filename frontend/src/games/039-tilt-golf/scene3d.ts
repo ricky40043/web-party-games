@@ -449,8 +449,8 @@ export function buildGolfClub(
     tiltPivot.add(ballGroup)
 
     // 場邊動物角色站位（站在每座球場左後方，不擋任何果嶺與球洞）
-    const charAnchor = new THREE.Vector3(cx - BOARD_W / 2 - 1.05, 0, cz - BOARD_D / 2 + 0.9)
-    const charFacing = Math.PI * 0.35 // 斜面向自己的球場與鏡頭
+    const charAnchor = new THREE.Vector3(cx - BOARD_W / 2 - 0.88, 0, cz - BOARD_D / 2 + 0.9)
+    const charFacing = Math.PI / 2 // 斜面向自己的球場與鏡頭
 
     boards.set(pl.id, {
       playerId: pl.id,

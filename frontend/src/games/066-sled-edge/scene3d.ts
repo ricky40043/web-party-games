@@ -76,6 +76,9 @@ export function paintLabel(
   tex.needsUpdate = true
 }
 
+/** 雪橇前方的握把（車身座標，車頭朝 +X） */
+export const SLED_GRIP = { x: 0.52, y: 1.06, z: 0 }
+
 export interface SledRig {
   group: THREE.Group
   /** 讓角色與雪橇一起翻滾的內層 */
@@ -339,6 +342,15 @@ export function buildSledScene(players: RosterPlayer[], random: () => number): S
     nose.rotation.z = -Math.PI / 2
     nose.position.set(0.74, 0.42, 0)
     body.add(nose)
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.8, 8), runnerMat)
+    grip.rotation.x = Math.PI / 2
+    grip.position.set(SLED_GRIP.x, SLED_GRIP.y, 0)
+    body.add(grip)
+    for (const side of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.36, 6), runnerMat)
+      post.position.set(SLED_GRIP.x, SLED_GRIP.y - 0.17, side * 0.34)
+      body.add(post)
+    }
     for (const side of [-1, 1]) {
       const runner = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.08), runnerMat)
       runner.position.set(0.05, 0.06, side * 0.38)

@@ -640,8 +640,8 @@ return {kind:'scratch',title:'找出 '+this.logic.theme.target,cells:visibleScra
     draw.roundRect(g, width - 320, 20, 284, 52, 26, 'rgba(15, 23, 42, 0.78)', '#f472b6', 3)
     draw.text(g, `目標：${t.target} ${t.name}`, width - 178, 47, 25, '#ffffff')
 
-    // 底部即時排名膠囊條（2～8 人緊湊防重疊）
-    three.drawHudRankBar(g, this.ctx.players, ranks, width, height)
+    // 底部即時排名膠囊條（2～8 人緊湊防重疊）：膠囊只放得下短分數，「找到幾張」留給頒獎台的完整排名
+    three.drawHudRankBar(g, this.ctx.players, three.rankByScores(this.ctx.players, this.logic.scores()), width, height)
   }
 
   pause() {

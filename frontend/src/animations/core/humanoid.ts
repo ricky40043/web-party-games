@@ -35,6 +35,13 @@ export const REQUIRED_BONES: readonly HumanoidBone[] = [
   'leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'rightUpperLeg', 'rightLowerLeg', 'rightFoot',
 ]
 
+/** Clips and grips find bones by name, so a mesh sharing its bone's name (Seed-san's "head_1") would be animated instead. */
+export function giveBonesTheirNames(root: THREE.Object3D) {
+  const bones = new Set<string>()
+  root.traverse(o => { if ((o as THREE.Bone).isBone) bones.add(o.name) })
+  root.traverse(o => { if (!(o as THREE.Bone).isBone && (o as THREE.Mesh).isMesh && bones.has(o.name)) o.name += '_mesh' })
+}
+
 /** Name patterns per humanoid bone. Matched against lower-cased names with separators removed. */
 const PATTERNS: Record<HumanoidBone, RegExp[]> = {
   hips: [/^(jbipc)?hips?$/, /^pelvis$/, /^(mixamorig)?hips$/, /^jointhipmaster$/, /^gpelvis$/, /^hip$/],
@@ -123,6 +130,8 @@ function tposeDirection(bone: HumanoidBone): THREE.Vector3 | null {
   if (bone.endsWith('UpperLeg') || bone.endsWith('LowerLeg')) return new THREE.Vector3(0, -1, 0)
   return null
 }
+/** A back bent further than this at rest is the character's own posture, not a modelling accident: keep it. */
+const HUNCH = 0.5
 const FOOT_DIR = new THREE.Vector3(0, -0.55, 1).normalize()
 function childOf(bone: HumanoidBone, map: BoneMap): THREE.Object3D | undefined {
   const order: Partial<Record<HumanoidBone, HumanoidBone[]>> = {
@@ -163,7 +172,7 @@ export interface HumanoidRig {
  * the bind/rest pose) and returns everything needed to drive it. Does not leave the
  * skeleton modified.
  */
-export function buildHumanoidRig(root: THREE.Object3D, map: BoneMap): HumanoidRig {
+export function buildHumanoidRig(root: THREE.Object3D, map: BoneMap, headLift = 0): HumanoidRig {
   const missing = missingRequired(map)
   root.updateMatrixWorld(true)
   const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert()
@@ -189,6 +198,8 @@ export function buildHumanoidRig(root: THREE.Object3D, map: BoneMap): HumanoidRi
   }
   const toCanon = (d: THREE.Vector3) => d.applyQuaternion(facingInv)
 
+  // Where the face points at rest. The neck gets straightened below; the head must not tip back with it.
+  const headRest = map.head ? worldRot(map.head, rootInv) : q()
   // Hips: make up = hips→spine-ish and left = +X (in canonical frame).
   {
     const up = toCanon(worldPos(map.chest ?? map.spine!, rootInv).sub(worldPos(hips, rootInv)).normalize())
@@ -200,6 +211,7 @@ export function buildHumanoidRig(root: THREE.Object3D, map: BoneMap): HumanoidRi
     const cur = q().setFromRotationMatrix(m)          // canonical frame of current hips
     rotateWorld(hips, fromCanonQ(cur.invert(), facing))
   }
+  let hunched = false
   for (const bone of present) {
     if (bone === 'hips') continue
     const node = map[bone]!
@@ -207,6 +219,8 @@ export function buildHumanoidRig(root: THREE.Object3D, map: BoneMap): HumanoidRi
     const child = childOf(bone, map)
     if (dir && child) {
       const cur = toCanon(worldPos(child, rootInv).sub(worldPos(node, rootInv)).normalize())
+      if (bone === 'chest' && cur.angleTo(dir) > HUNCH) hunched = true
+      if (hunched && (bone === 'chest' || bone === 'neck')) continue
       if (cur.lengthSq() > 1e-8) rotateWorld(node, fromCanonQ(q().setFromUnitVectors(cur, dir), facing))
     } else if ((bone === 'leftFoot' || bone === 'rightFoot') && child) {
       const cur = toCanon(worldPos(child, rootInv).sub(worldPos(node, rootInv)).normalize())
@@ -214,6 +228,8 @@ export function buildHumanoidRig(root: THREE.Object3D, map: BoneMap): HumanoidRi
     }
     // head, hands, toes, feet without toes: keep their rest pose relative to the parent.
   }
+  if (map.head) rotateWorld(map.head, headRest.multiply(worldRot(map.head, rootInv).invert()))
+  if (map.head && headLift) rotateWorld(map.head, fromCanonQ(q().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -headLift), facing))
   // Upper chest also carries the shoulder line: square it so left shoulder→right is ±X.
   const shoulderBone = map.upperChest ?? map.chest
   if (shoulderBone && map.leftUpperArm && map.rightUpperArm) {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue'
-import { useRoomStore, type Settings } from '@/stores/room'
+import { useRoomStore } from '@/stores/room'
+import { useSettingsDraft } from '@/stores/settings-draft'
 import { useSocketStore } from '@/stores/socket'
 import { LOBBY_VENUES, normalizeLobbyVenue, type LobbyVenueId } from '@/sdk/three/lobby-venues'
 import GamePicker from './GamePicker.vue'
@@ -18,7 +19,7 @@ const connected = computed(() => room.players.filter((p) => p.connected))
 // Host practice is only for an empty room: once anyone has joined (even if their phone dropped), that player plays.
 const roomEmpty = computed(() => room.players.length === 0)
 const allReady = computed(() => connected.value.length >= 1 && connected.value.every((p) => p.ready))
-const settings = computed(() => room.settings!)
+const { settings, update } = useSettingsDraft(() => room.settings!, patch => socket.sendOrWarn('UPDATE_SETTINGS', patch))
 
 const copied = ref(false)
 let copiedTimer: ReturnType<typeof setTimeout> | null = null
@@ -57,7 +58,6 @@ onBeforeUnmount(() => {
   if (copiedTimer) clearTimeout(copiedTimer)
 })
 
-const update = (patch: Partial<Settings>) => socket.sendOrWarn('UPDATE_SETTINGS', patch as Record<string, unknown>)
 const localVenue = ref<LobbyVenueId | null>(null)
 const currentVenue = computed<LobbyVenueId>(() => localVenue.value ?? normalizeLobbyVenue(settings.value?.lobbyVenue))
 function selectVenue(id: LobbyVenueId) {

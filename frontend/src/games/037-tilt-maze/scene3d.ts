@@ -12,6 +12,8 @@ export interface MazeBoardRig {
   playerId: string
   root: THREE.Group
   boardPivot: THREE.Group
+  /** 木框靠角色那一側的中點（在 boardPivot 座標） */
+  grab: THREE.Vector3
   marbleGroup: THREE.Group
   marbleMesh: THREE.Mesh
   marbleShadow: THREE.Mesh
@@ -331,7 +333,7 @@ function buildSingleMazeBoard(
   root.add(joint)
 
   // 玩家站立專屬圓墊（位於迷宮後方 -Z 側）
-  const charLocalZ = -mh / 2 - 1.15
+  const charLocalZ = -mh / 2 - 0.82
   const matSpot = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.96, 0.1, 14), accentMat)
   matSpot.position.set(0, 0.05, charLocalZ)
   matSpot.receiveShadow = true
@@ -527,6 +529,7 @@ function buildSingleMazeBoard(
     flagPivot,
     goalRing,
     goalMat,
+    grab: new THREE.Vector3(0, frameH - boardThickness + 0.1, -mh / 2 - frameW * 0.8),
     charHome: new THREE.Vector3(cx, 0.1, cz + charLocalZ),
     centerWorld: new THREE.Vector3(cx, BOARD_Y, cz),
     tiltX: 0,

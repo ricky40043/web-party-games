@@ -29,8 +29,12 @@ export class TripleScene{
   constructor(ctx:GameContext){
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0xffe29a,skyBottom:0xff9a8b})
     this.engine.canvas.dataset.testid='triple-challenge-3d'
-    const s=this.engine.scene;this.backdrop=box(20,11,0.3,0xf5ce9e,0,0,-2);s.add(this.backdrop)
-    for(let i=0;i<12;i++)s.add(box(0.08,11,0.1,0xffffff,-9.4+i*1.7,0,-1.7))
+    const s=this.engine.scene;this.backdrop=box(20,11,0.3,0xf5ce9e,0,0,-2);this.backdrop.userData.skipDetailedPbr=true;s.add(this.backdrop) // its colour marks the stage, and the text sits on it
+    // Soft confetti shapes around the edge; the middle stays clear for the question.
+    const decor=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.3,toneMapped:false})
+    for(const [x,y,r] of [[-8.6,3.2,1.5],[8.7,2.4,1.9],[-8.9,-1.2,1.1],[8.4,-1.6,.9],[-6.9,.9,.45],[6.9,.4,.5],[-7.4,-3.9,.6],[7.6,-4.2,.7]]){
+      const m=new THREE.Mesh(r>1?new THREE.RingGeometry(r*.72,r,48):new THREE.CircleGeometry(r,40),decor);m.position.set(x,y,-1.7);s.add(m)
+    }
     const rim=mesh(new THREE.CylinderGeometry(2.18,2.18,0.32,64),0xffffff,0,py(480),0);rim.rotation.x=Math.PI/2;this.reaction.add(rim)
     // 題目顏色不受燈光、陰影、霧及色調映射影響，保持原本作答難度。
     this.light=new THREE.Mesh(new THREE.CylinderGeometry(2.10,2.10,0.06,64),new THREE.MeshBasicMaterial({color:'#8d8d9a',toneMapped:false,fog:false}));this.light.rotation.x=Math.PI/2;this.light.position.set(0,py(480),0.20);this.reaction.add(this.light);s.add(this.reaction)

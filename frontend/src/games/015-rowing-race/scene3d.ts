@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { three, type RosterPlayer } from '@/sdk'
+import { pinOn, type Pins } from '@/animations/core/limb-pin'
 
 export const COURSE_LEN = 64
 export const LANE_WIDTH = 2.8
@@ -252,7 +253,7 @@ function createBoat(player: RosterPlayer, laneZ: number, idx: number): BoatRig {
   // 左右 3D 木槳（含槳架支點）
   const buildOar = (side: -1 | 1) => {
     const pivot = new THREE.Group()
-    pivot.position.set(0.12, 0.48, side * 0.56)
+    pivot.position.set(OAR_X, 0.56, side * 0.56)
 
     // 槳架鎖扣
     const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 6), goldMat)
@@ -336,6 +337,14 @@ function createBoat(player: RosterPlayer, laneZ: number, idx: number): BoatRig {
     laneZ,
     phase: idx * 1.17,
   }
+}
+
+/** Oars sit a forearm in front of the rower, so both hands reach the handles. */
+const OAR_X = 0.3
+/** Both hands on the inner ends of the oars, wherever the stroke has them. */
+export function holdOars(rower: { pin(pins: Pins | null): void }, rig: Pick<BoatRig, 'seatAnchor' | 'leftOarPivot' | 'rightOarPivot'>) {
+  const hand = (pivot: THREE.Group, side: number) => pinOn(pivot, { x: 0, y: 0.03, z: -side * 0.16 }, { fingers: { x: 1, y: -0.2, z: 0 }, palm: { x: 0, y: -1, z: 0 } })
+  rower.pin({ hips: pinOn(rig.seatAnchor, { x: 0, y: 0.48, z: 0 }).at, leftHand: hand(rig.leftOarPivot, -1), rightHand: hand(rig.rightOarPivot, 1) })
 }
 
 export function buildRowingScene(players: RosterPlayer[], random: () => number): RowingSceneRefs {

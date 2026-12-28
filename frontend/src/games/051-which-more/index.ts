@@ -86,7 +86,7 @@ return {kind:'scatter',title:'哪邊比較多？',sides:[q.left,q.right].map(s=>
     })
 
     // 2. 建立 3D 綜藝攝影棚舞台（16:9 巨型 LED 大螢幕 + 1～8 隻動物與搶答台）
-    this.stage = three.buildShowStage(this.ctx.players, {
+    this.stage = three.buildShowStage(this.ctx.players, { buzzers: true,
       floorColor: 0x2e236c,
       wallColor: 0x1a1348,
       screenW: 14.4,

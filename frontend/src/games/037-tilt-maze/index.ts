@@ -10,6 +10,7 @@ import {
 } from '@/sdk'
 import { BALL_R, FALL_TIME, makeMaze, TiltMazeLogic } from './logic'
 import { buildTiltMazeScene, CELL, MAX_TILT_RAD, type TiltMazeSceneRefs } from './scene3d'
+import { edgePins } from '@/animations/holds'
 
 const PODIUM_SEC = 5.5
 
@@ -269,13 +270,15 @@ class TiltMaze implements MiniGame {
       } else {
         const tiltMag = Math.hypot(m.tx, m.ty)
         if (tiltMag > 0.15) {
-          ch.setFacing(m.tx * 0.35)
+          ch.setFacing(0)
           ch.setAnimation('swing', 0.9 + tiltMag * 0.65)
         } else {
           ch.setFacing(0)
           ch.setAnimation('idle', 1)
         }
       }
+      ch.stepUp(1.55, rig.charHome.y)
+      ch.pin(m.finishedAt === null ? edgePins(rig.boardPivot, rig.grab, 0.34) : null)
       ch.update(dt)
     })
   }

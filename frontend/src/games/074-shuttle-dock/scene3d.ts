@@ -272,8 +272,9 @@ export function buildShuttleScene(players: RosterPlayer[], random: () => number)
     deck.position.y = -0.16
     deck.receiveShadow = true
     group.add(deck)
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0b1230, roughness: 0.8, metalness: 0.1, emissive: 0x000000 })
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x24386b, roughness: 0.8, metalness: 0.1, emissive: 0x000000 })
     const floor = new THREE.Mesh(floorGeo, floorMat)
+    floor.userData.skipDetailedPbr = true // clean hangar deck; the theme's rusty plate hid the ship and the wind
     floor.rotation.x = -Math.PI / 2
     floor.position.y = 0.0
     floor.receiveShadow = true

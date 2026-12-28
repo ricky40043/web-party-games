@@ -8,6 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import { pinOn } from '@/animations/core/limb-pin'
 import {
   DOCK_HOLD_TIME,
   MAX_SPEED,
@@ -73,6 +74,7 @@ class ShuttleDockGame implements MiniGame {
       ch.root.scale.setScalar(0.24)
       ch.root.position.set(0.02, -0.08, 0)
       ch.setLabelVisible(false)
+      ch.root.rotation.y = Math.PI / 2
       ch.setAnimation('idle', 1)
       this.scene3d.arenas.get(p.id)?.shipModel.add(ch.root)
       this.chars.set(p.id, ch)
@@ -139,7 +141,7 @@ class ShuttleDockGame implements MiniGame {
       const elapsed = now - this.podiumStartAt
       this.scene3d.updateAmbient(fxDt, now)
       this.scene3d.podium.updateCamera(this.engine.camera, fxDt, elapsed, this.particles)
-      this.chars.forEach((ch) => ch.update(fxDt))
+      this.chars.forEach((ch) => this.updatePilot(ch, fxDt))
       this.particles.update(fxDt)
       if (elapsed >= PODIUM_SEC && !this.endCalled) {
         this.endCalled = true
@@ -227,6 +229,20 @@ class ShuttleDockGame implements MiniGame {
     arena.shockMat.color.setHex(color)
   }
 
+  /** 坐在艙裡：腿往機頭伸、收在船身內，不從船底伸出來；登上頒獎台後就恢復站姿 */
+  private updatePilot(ch: three.PartyCharacter, dt: number) {
+    const ship = ch.root.parent
+    if (this.podiumStartAt === null && ship) {
+      const r = SHIP_R * S
+      ch.pin({
+        hips: pinOn(ship, { x: 0, y: r * 0.12, z: 0 }).at,
+        leftFoot: pinOn(ship, { x: r * 0.45, y: r * 0.05, z: -r * 0.08 }),
+        rightFoot: pinOn(ship, { x: r * 0.45, y: r * 0.05, z: r * 0.08 }),
+      })
+    }
+    ch.update(dt)
+  }
+
   private enterPodium(now: number) {
     if (this.podiumStartAt !== null) return
     this.podiumStartAt = now
@@ -235,6 +251,7 @@ class ShuttleDockGame implements MiniGame {
     this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
     // 駕駛員離開座艙登上頒獎台
     this.chars.forEach((ch) => {
+      ch.pin(null)
       this.engine.scene.add(ch.root)
       ch.root.scale.setScalar(1)
       ch.root.rotation.set(0, 0, 0)
@@ -398,7 +415,7 @@ class ShuttleDockGame implements MiniGame {
       if (cleared) ch.setAnimation('victory', 1)
       else if (hitAge < 0.6) ch.setAnimation('hit', 1.2)
       else ch.setAnimation('idle', 1)
-      ch.update(dt)
+      this.updatePilot(ch, dt)
     })
   }
 

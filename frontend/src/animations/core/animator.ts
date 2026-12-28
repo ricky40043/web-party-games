@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { bakeClip, buildHumanoidRig, detectBoneMap, missingRequired, type HumanoidBone, type HumanoidRig } from './humanoid'
+import { bakeClip, buildHumanoidRig, detectBoneMap, giveBonesTheirNames, missingRequired, type HumanoidBone, type HumanoidRig } from './humanoid'
+import { BONE_OVERRIDES } from './bone-overrides'
 import { loadPack, type PackedClip } from './clip-pack'
 import { clipMeta } from '../catalog'
 import { SkirtFollow } from './skirt'
@@ -14,17 +15,20 @@ const MAX_MODELS = 48
  */
 export const KEEP_OWN_ANIMATION: ReadonlySet<string> = new Set(['pikachu'])
 
+/** Radians a chibi's face is raised: its head is as big as its body, so an adult's glance at the floor hides the face. */
+const HEAD_LIFT: Readonly<Record<string, number>> = { goku: 0.38 }
+
 export function rigFor(modelKey: string, sceneRoot: THREE.Object3D, explicit?: Partial<Record<HumanoidBone, string>>): ModelEntry {
   let e = models.get(modelKey)
   if (e) { models.delete(modelKey); models.set(modelKey, e); return e }
-  const map = detectBoneMap(sceneRoot, explicit)
+  const map = detectBoneMap(sceneRoot, explicit ?? BONE_OVERRIDES[modelKey])
   const miss = missingRequired(map)
   let rig: HumanoidRig | null = null, reason = ''
   if (KEEP_OWN_ANIMATION.has(modelKey)) reason = 'Q 版吉祥物比例，套用人類動捕會變形，保留原本動畫'
   else if (miss.length) reason = `缺少人形骨架：${miss.join(', ')}`
   else {
     try {
-      rig = buildHumanoidRig(sceneRoot, map)
+      rig = buildHumanoidRig(sceneRoot, map, HEAD_LIFT[modelKey])
       if (!Number.isFinite(rig.hipHeight) || rig.hipHeight <= 0) { rig = null; reason = '無法量測髖部高度' }
     } catch (err) { reason = `T-pose 推導失敗：${(err as Error).message}` }
   }
@@ -65,6 +69,7 @@ export class HumanoidAnimator {
   /** Keeps thigh-parented skirt bones hanging from the pelvis (no cloth physics in game). */
   readonly skirt: SkirtFollow | null
   constructor(readonly mixer: THREE.AnimationMixer, readonly modelKey: string, readonly sceneRoot: THREE.Object3D, explicit?: Partial<Record<HumanoidBone, string>>) {
+    giveBonesTheirNames(sceneRoot)
     this.entry = rigFor(modelKey, sceneRoot, explicit)
     this.skirt = this.entry.rig ? new SkirtFollow(sceneRoot, this.entry.rig.map) : null
   }

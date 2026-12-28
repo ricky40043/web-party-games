@@ -10,6 +10,7 @@ import {
 } from '@/sdk'
 import { BURST, SAFE_HIGH, SAFE_LOW, SodaShakeLogic, zoneOf, type Zone } from './logic'
 import { buildBeachSodaScene, ZONE_CSS, ZONE_HEX, type BeachSodaSceneRefs } from './scene3d'
+import { palmsOn } from '@/animations/holds'
 
 const PODIUM_SEC = 5.5
 
@@ -71,7 +72,7 @@ class SodaShake implements MiniGame {
       const st = this.scene3d.stations.get(p.id)!
       ch.root.position.copy(st.charPos)
       // 面向 +Z 鏡頭並微轉向身旁的汽水瓶
-      ch.setFacing(0.28)
+      ch.setFacing(1.42)
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)
@@ -329,6 +330,8 @@ class SodaShake implements MiniGame {
       } else {
         ch.setAnimation('idle', 1)
       }
+      if (b.burst || zone === 'safe') ch.pin(null)
+      else { const at = st.bottlePivot.getWorldPosition(new THREE.Vector3()); ch.stepUp(at.y + 0.75, st.charPos.y); palmsOn(ch, at, 0.46, at.y + 0.62, 0.75) }
       ch.update(dt)
     })
   }

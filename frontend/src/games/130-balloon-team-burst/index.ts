@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import {defineGame,draw,teams,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
+import {barPins} from '@/animations/holds'
 import {BalloonTeamLogic} from './logic'
 
 type PumpRig={piston:THREE.Group;gauge:THREE.Mesh;gaugeX:number}
@@ -37,7 +38,7 @@ class Game extends ExpansionRound{
    this.balloons.set(t.id,{root:balloon,x,color})
    t.members.forEach((id,i)=>{
     const sx=(i-(t.members.length-1)/2)*2.6
-    const c=this.character(id,stage,sx,.1,1.8);c.root.scale.setScalar(.85);c.setFacing(0)
+    const c=this.character(id,stage,sx,.1,2.52);c.root.scale.setScalar(.85);c.setFacing(0)
     cylinder(stage,.48,.16,color,sx,.19,3.15)
     cylinder(stage,.27,.8,0xe2e8f0,sx,.64,3.15)
     const piston=new THREE.Group();stage.add(piston);piston.position.set(sx,.95,3.15)
@@ -77,7 +78,7 @@ class Game extends ExpansionRound{
    r.piston.position.y=THREE.MathUtils.lerp(r.piston.position.y,.95+fill*.85,Math.min(1,dt*14))
    r.gauge.scale.x=Math.max(.001,fill);r.gauge.position.x=r.gaugeX-(1-fill)*.74
    ;(r.gauge.material as THREE.MeshStandardMaterial).color.setHex(fill>.94?0xfbbf24:0x4ade80)
-   const c=this.chars.get(id)!;c.setAnimation(p.heldAt!==null?'attack':now-p.lastRelease<.25?'swing':'idle')
+   const c=this.chars.get(id)!;c.setAnimation(p.heldAt!==null?'attack':now-p.lastRelease<.25?'swing':'idle');c.stepUp(1.2,.1);c.pin(barPins(r.piston,.24,.18))
   }
   for(const [t,b] of this.balloons){
    const fill=this.logic.pressure[t]/this.logic.target,target=.64+fill*.78

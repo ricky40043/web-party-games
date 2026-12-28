@@ -94,6 +94,7 @@ export class RobotScene {
     // 倒三角 V 型英雄胸甲 + 紅色腰甲 + 雙層發光青色核心反應爐
     const chest = addM(this.robot, new THREE.CylinderGeometry(3.0, 1.95, 2.8, 8), cobaltArmor, 0, py(485), 0)
     chest.scale.set(1.05, 1, 0.62)
+    chest.userData.skipDetailedPbr = true // painted armour, not the theme's rusty plate
     addM(this.robot, new THREE.BoxGeometry(4.4, 0.52, 1.85), whiteArmor, 0, py(372), 0.12)
     addM(this.robot, new THREE.BoxGeometry(3.1, 0.85, 1.45), crimsonArmor, 0, py(665), 0.05)
     addM(this.robot, new THREE.BoxGeometry(0.82, 0.62, 1.6), goldFin, 0, py(675), 0.18)

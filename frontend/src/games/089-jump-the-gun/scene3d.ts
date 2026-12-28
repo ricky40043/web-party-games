@@ -24,7 +24,7 @@ export class RaceScene {
     this.engine=new three.PartyThreeEngine(ctx.stage,{skyTop:0x78c8ff,skyBottom:0xffe4bd,fov:43})
     this.engine.canvas.dataset.testid='jump-gun-3d'
     const scene=this.engine.scene
-    this.engine.camera.position.set(0,15,24);this.engine.camera.lookAt(0,0.8,0)
+    this.engine.camera.position.set(-.3,16.5,27);this.engine.camera.lookAt(-.3,0,1.2)
     scene.add(box(52,0.5,27,0x78be63,0,-0.3))
     teams.forEach((t,i)=>{
       const z=i===0?-4.5:4.5
@@ -42,10 +42,11 @@ export class RaceScene {
       })
     })
     for(let x=-23;x<=23;x+=5)scene.add(three.createTree(x,-11,0.65))
-    scene.add(box(0.25,5,0.25,0xe2e8f0,0,2.5,-9.7))
-    scene.add(box(5.3,1.9,0.65,0x172033,0,5.3,-9.7))
+    const lampX=-9
+    scene.add(box(0.25,3,0.25,0xe2e8f0,lampX,1.5,-9.7))
+    scene.add(box(5.3,1.9,0.65,0x172033,lampX,3.4,-9.7))
     for(let i=0;i<3;i++){
-      const bulb=mesh(new THREE.SphereGeometry(0.55,16,10),0x3b4654,(i-1)*1.65,5.3,-9.22)
+      const bulb=mesh(new THREE.SphereGeometry(0.55,16,10),0x3b4654,lampX+(i-1)*1.65,3.4,-9.22)
       scene.add(bulb);this.bulbs.push(bulb)
     }
     for(const z of [-9,9]){

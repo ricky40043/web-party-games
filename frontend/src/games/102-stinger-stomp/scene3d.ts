@@ -74,7 +74,7 @@ export class BeeScene {
     this.groupCamera = new three.GroupCameraController({
       preset: 'boss-raid',
       direction: [0, 0.66, 0.75],
-      lookAtOffset: isDetailed ? [0, 0.9, 0] : [0, 0.5, 0.88],
+      lookAtOffset: isDetailed ? [0, 1.5, -0.6] : [0, 0.5, 0.88],
       fov: 42,
       minDistance: 15,
       maxDistance: isDetailed ? 28 : 36,
@@ -245,10 +245,10 @@ export class BeeScene {
           this.classicBee.visible = false
           this.engine.canvas.dataset.bossRig = 'wyrm'
         }),
-        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [18, 14], roughness: 0.9, color: 0x453a54 }).then((m) => {
+        this.assets.loadPbrMaterial('material.ruins_wall.01', { repeat: [18, 14], roughness: 0.9, color: new THREE.Color(0.75, 0.62, 0.66) }).then((m) => {
           if (!this.disposed) outerFloor.material = m
         }),
-        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [8, 5], roughness: 0.84, color: 0x766c8a }).then((m) => {
+        this.assets.loadPbrMaterial('material.volcanic_tiles.01', { repeat: [8, 5], roughness: 0.84, color: new THREE.Color(1.9, 1.66, 1.55) }).then((m) => {
           if (!this.disposed) innerFloor.material = m
         }),
         this.assets.placeModel('scenery.dungeon.pillar.01', [
@@ -404,10 +404,13 @@ export class BeeScene {
       const lift = h.air > 0 ? Math.sin((1 - h.air / JUMP_TIME) * Math.PI) * 90 : 0
       const hx = wx(h.x)
       const hz = wz(h.y)
+      // Pushing against the wall keeps the speed but not the movement: stand, do not run on the spot.
+      const step = Math.hypot(hx - ch.root.position.x, hz - ch.root.position.z)
+      const stuck = dt > 0 && step < dt * 20 * S
       ch.root.position.set(hx, 0.08 + lift * S, hz)
       if (Math.hypot(h.vx, h.vy) > 5) ch.setFacing(Math.atan2(h.vx, h.vy))
       ch.root.visible = h.stun > 0 || h.invuln <= 0 || Math.floor(now * 12) % 2 !== 0
-      ch.setAnimation(h.stun > 0 ? 'hit' : h.air > 0 ? 'jump' : Math.hypot(h.vx, h.vy) > 20 ? 'run' : 'idle')
+      ch.setAnimation(h.stun > 0 ? 'hit' : h.air > 0 ? 'jump' : Math.hypot(h.vx, h.vy) > 20 && !stuck ? 'run' : 'idle')
       ch.update(dt)
       targets.push({ id, x: hx, y: 1.0, z: hz, radius: 1.6 })
     })

@@ -10,6 +10,7 @@ import {
 } from '@/sdk'
 import { GREEN_HI, GREEN_LO, RADISHES, RadishPullLogic, type PullOutcome } from './logic'
 import { buildFarmScene, updatePlotMeter, updatePlotRope, type FarmSceneRefs } from './scene3d'
+import { ropePins } from '@/animations/holds'
 
 const PODIUM_SEC = 5.5
 
@@ -358,7 +359,7 @@ class RadishPull implements MiniGame {
       const ropeHidden = done || time < (this.ropeHiddenUntil.get(p.id) ?? -1)
       const localCharX = ch.root.position.x - plot.group.position.x
       const handLocalX = localCharX + 0.36
-      const handLocalY = 0.44 + 0.92 - targetLeanZ * 0.2
+      const handLocalY = plot.charBasePos.y - plot.group.position.y + (ch.shoulderHeight ?? 1.4) * 0.68 - targetLeanZ * 0.2
       const handLocalZ = 0.14
       updatePlotRope(
         plot,
@@ -371,6 +372,9 @@ class RadishPull implements MiniGame {
         holding ? tension : 0,
         !ropeHidden,
       )
+
+      const onRope = !ropeHidden && ['idle', 'swing'].includes(ch.currentAction)
+      ch.pin(onRope ? ropePins(plot.group.localToWorld(new THREE.Vector3(handLocalX, handLocalY, handLocalZ)), plot.group.localToWorld(plot.radishRoot.position.clone())) : null)
 
       // 5. 更新 3D 垂直張力計量柱
       updatePlotMeter(plot, tension, holding, time)

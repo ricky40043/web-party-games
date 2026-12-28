@@ -373,7 +373,7 @@ class BombermanGame implements MiniGame {
         .loadPbrMaterial('material.bricks.01', { repeat: [10, 1], roughness: 0.88, metalness: 0.05, color: 0xd1c7b8 })
         .then((m) => replaceMat(this.plinthMesh, m)),
       this.assets
-        .loadPbrMaterial('material.metal.01', { repeat: [1, 1], roughness: 0.36, metalness: 0.72, color: 0xdbe4ee })
+        .loadPbrMaterial('material.tiles.01', { repeat: [1, 1], roughness: 0.42, metalness: 0.35, color: 0xaebccd })
         .then((m) => {
           replaceMat(this.outerWallCapMesh, m)
           replaceMat(this.pillarCapMesh, m)

@@ -135,6 +135,11 @@ class TwoAxisTaxi implements MiniGame {
   private mapRect(i: number) {
     const p = this.panels[i]
     const head = 58
+    if (this.scene?.engine.renderer) { // the 3D camera suits any shape, so use the height the flat map would leave empty
+      const w = p.w - 12
+      const h = Math.min(p.h - head - 14, w / 1.12)
+      return { x: p.cx - w / 2, y: p.y + head + 6, s: w / MAP_W, w, h }
+    }
     const s = Math.min((p.w - 24) / MAP_W, (p.h - head - 16) / MAP_H)
     const w = MAP_W * s
     const h = MAP_H * s
@@ -148,15 +153,16 @@ class TwoAxisTaxi implements MiniGame {
       this.scene!.update(this.logic, this.now, this.logic.cabs.map((_, i) => this.mapRect(i)))
       g.clearRect(0, 0, this.c.width, this.c.height)
     } else draw.clear(g, '#8fd3ff', '#5bb8f0')
-    draw.text(g, '🚕 雙軸計程車', 40, 46, 38, '#13315c', 'left', 900)
+    const ink = active3d ? '#f8fafc' : '#13315c'
+    draw.text(g, '🚕 雙軸計程車', 40, 46, 38, ink, 'left', 900)
     const solo = this.logic.cabs.length === 1
     draw.text(
       g,
       solo ? `挑戰目標：${this.logic.fareGoal} 位乘客` : '載客最多的車隊獲勝',
-      1880,
+      1800,
       46,
       28,
-      '#13315c',
+      ink,
       'right',
       800,
     )

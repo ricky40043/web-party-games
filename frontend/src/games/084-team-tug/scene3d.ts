@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { ropePins } from '@/animations/holds'
 import { three, type GameContext } from '@/sdk'
 import type { Team } from '@/sdk/teams'
 
@@ -27,14 +28,17 @@ export class TugScene {
   private rope = new THREE.Group()
   private flag: THREE.Mesh
   private ropeBody: THREE.Mesh
+  private line: number
+  private near: number
 
   constructor(ctx: GameContext, teams: Team[]) {
     const engine = this.engine = new three.PartyThreeEngine(ctx.stage, {
       skyTop: 0x50bfff, skyBottom: 0xc6edff, fogColor: 0xc4e8e0, fogNear: 55, fogFar: 110, fov: 40,
     })
     engine.canvas.dataset.testid = 'tug-3d'
-    engine.camera.position.set(0, 10.5, 24)
-    engine.camera.lookAt(0, 1, 0)
+    this.line = 2.2 + (Math.max(...teams.map((t) => t.members.length), 2) - 1) * 2.15
+    this.near = this.nearFor(0)
+    this.aim()
     const scene = engine.scene
     scene.add(box(60, 0.6, 30, 0x79bb57, 0, -0.35))
     scene.add(box(44, 0.12, 6.8, 0xe9c48c, 0, -0.02))
@@ -54,7 +58,7 @@ export class TugScene {
         const ch = new three.PartyCharacter(p, ctx.players.indexOf(p))
         ch.root.scale.setScalar(1.05)
         ch.setFacing(-dir * Math.PI / 2)
-        ch.root.position.set(dir * (2.2 + k * 2.15), 0.04, 0.55)
+        ch.root.position.set(dir * (2.2 + k * 2.15), 0.04, -dir * 0.42)
         scene.add(ch.root)
         this.pullers.set(id, { ch, x: dir * (2.2 + k * 2.15), dir })
       })
@@ -81,8 +85,10 @@ export class TugScene {
 
   update(dt: number, now: number, position: number, shakes: Map<string, number>) {
     const offset = -Math.max(-WIN_LINE, Math.min(WIN_LINE, position)) / WIN_LINE * 7.5
+    this.near += (this.nearFor(offset) - this.near) * Math.min(1, dt * 2.5)
+    this.aim()
     this.rope.position.x = offset
-    this.rope.position.y = 1.05 + 0.025 * Math.sin(now * 20)
+    this.rope.position.y = 0.95 + 0.025 * Math.sin(now * 20)
     this.flag.rotation.x = Math.sin(now * 10) * 0.16
     this.pullers.forEach(({ ch, x, dir }, id) => {
       const elapsed = now - (shakes.get(id) ?? -99)
@@ -91,9 +97,23 @@ export class TugScene {
       // 拔河用力往後仰拉繩，帶出雙腳蹬地比力氣張力
       ch.root.rotation.z = dir * (active ? -0.30 : -0.14)
       ch.setAnimation(active ? 'swing' : 'idle', 1.85)
+      const at = new THREE.Vector3(ch.root.position.x - dir * 0.34, this.rope.position.y, 0)
+      ch.pin(ropePins(at, at.clone().setX(at.x - dir)))
       ch.update(dt)
     })
     this.engine.render()
+  }
+
+  /** Close on both flags while the teams are level, backing off only as far as the pull drags someone. */
+  private nearFor(slide: number) {
+    const reach = Math.max(8.7, this.line + Math.abs(slide) + 1.3)
+    return Math.min(26, reach / (0.62 * Math.min(1, this.engine.camera.aspect / (16 / 9))))
+  }
+
+  private aim() {
+    const cam = this.engine.camera
+    cam.position.set(0, this.near * 0.36, this.near)
+    cam.lookAt(0, 0.2, 0)
   }
 
   dispose() { this.engine.dispose() }
