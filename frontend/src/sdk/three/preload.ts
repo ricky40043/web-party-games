@@ -23,13 +23,16 @@ export const OWN_SCENE_ASSETS: Readonly<Record<string, readonly string[]>> = {
   '298-stage-star': ['material.planks.01', 'material.marble.01', 'hdri.studio.01'],
 }
 
+/** Whatever the theme, the detailed look gives green surfaces grass and brown ones planks (see pickPbrForSurface). */
+const SHARED_SURFACES = ['material.grass.01', 'material.planks.01']
+
 /** Asset ids a game's detailed scene needs, most visible first. */
 export function preloadIds(gameId: string): string[] {
   if (!DETAILED_READY_GAMES.has(gameId)) return []
   const own = OWN_SCENE_ASSETS[gameId]
   if (own) return [...own]
   const profile = GAME_DETAILED_PROFILES[gameId], theme = DETAILED_THEMES[profile?.theme ?? 'meadow']
-  return [...new Set([theme.groundPbr, theme.hdri, ...(profile?.skipProps ? [] : theme.props.map((p) => p.id))])]
+  return [...new Set([theme.groundPbr, theme.hdri, ...SHARED_SURFACES, ...(profile?.skipProps ? [] : theme.props.map((p) => p.id))])]
 }
 
 function urlsOf(id: string): string[] {
