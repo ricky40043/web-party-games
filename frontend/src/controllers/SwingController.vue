@@ -103,14 +103,15 @@ onBeforeUnmount(cancelCharge)
     :message="gate.message.value"
     :can-use-motion="gate.canUseMotion.value"
     :safety-notice="config.safetyNotice !== false"
+    :compact="Boolean(config.rhythmTap)"
     :verb="thrust ? '往前穿刺' : '揮動'"
     @enable="gate.enable()"
     @fallback="gate.useFallback($event)"
   >
-    <div class="flex h-full flex-col items-center justify-center text-center" :class="config.rhythmTap ? 'gap-1' : 'gap-6'">
-      <div :class="[config.rhythmTap ? 'text-4xl' : 'text-8xl', blocked ? 'opacity-40' : 'animate-swing']">{{ thrust ? '🍓' : config.rhythmTap ? '🎼' : '🔨' }}</div>
-      <p class="font-black" :class="config.rhythmTap ? 'text-base' : 'text-2xl'">{{ blocked ? '等一下…' : state.rhythmCalibrate ? (thrust ? '螢幕朝自己，跟著節拍向前短推' : '跟著節拍輕揮手腕') : thrust ? '螢幕朝自己，水果到線時把手機向前短推' : config.rhythmTap ? '音符到線時揮動' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
-      <p data-testid="swing-feedback" class="text-lg font-bold text-party-300" aria-live="polite">已偵測 {{ swings }} 次{{ thrust ? '穿刺' : '揮動' }}</p>
+    <div class="flex h-full flex-col items-center justify-center text-center" :class="config.rhythmTap ? 'gap-0.5 py-0.5' : 'gap-6'">
+      <div :class="[config.rhythmTap ? 'text-2xl leading-none' : 'text-8xl', blocked ? 'opacity-40' : 'animate-swing']">{{ thrust ? '🍓' : config.rhythmTap ? '🎼' : '🔨' }}</div>
+      <p class="font-black" :class="config.rhythmTap ? 'text-sm leading-tight' : 'text-2xl'">{{ blocked ? '等一下…' : state.rhythmCalibrate ? (thrust ? '螢幕朝自己，跟著節拍向前短推' : '跟著節拍輕揮手腕') : thrust ? '螢幕朝自己，水果到線時把手機向前短推' : config.rhythmTap ? '音符到線時揮動' : config.swingDirection === 'up' ? '往上揮一下！' : config.swingDirection === 'down' ? '往下揮一下！' : '揮動一下！' }}</p>
+      <p data-testid="swing-feedback" class="font-bold text-party-300" :class="config.rhythmTap ? 'text-sm leading-tight' : 'text-lg'" aria-live="polite">已偵測 {{ swings }} 次{{ thrust ? '穿刺' : '揮動' }}</p>
       <p v-if="!config.rhythmTap" class="text-sm text-white/70">感測加速度 {{ liveMagnitude }} m/s² · 輕鬆揮動手腕即可</p>
       <div v-if="!config.rhythmTap" class="h-4 w-64 overflow-hidden rounded-full bg-white/15">
         <div class="h-full bg-party-400 transition-all" :style="{ width: `${lastPower * 100}%` }" />
@@ -122,7 +123,7 @@ onBeforeUnmount(cancelCharge)
           data-testid="btn-swing"
           class="pad-surface relative overflow-hidden border-white/80 bg-sky2-400 text-3xl font-black text-[#00263a]"
           :class="blocked ? 'opacity-40' : ''"
-          :style="config.rhythmTap ? 'height: min(94px, 16dvh); width: min(84vw, 380px); border-width: 3px; border-radius: 1.5rem' : 'aspect-ratio: 1; width: min(74vw, 50vh); border-width: 8px; border-radius: 9999px'"
+          :style="config.rhythmTap ? 'height: min(68px, 12dvh); width: min(84vw, 340px); border-width: 3px; border-radius: 1.25rem; font-size: 1.25rem' : 'aspect-ratio: 1; width: min(74vw, 50vh); border-width: 8px; border-radius: 9999px'"
           @pointerdown="holdDown"
           @pointerup="holdUp"
           @pointercancel="cancelPointer"
