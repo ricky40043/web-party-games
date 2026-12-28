@@ -75,7 +75,8 @@ function isEnhanceableStaticSurface(obj: THREE.Object3D): obj is THREE.Mesh {
   const bb = geo.boundingBox
   if (!bb) return false
 
-  if (isRoundProp(geo)) return isGrassHill(obj)
+  // groundRound：貼在地上的雪坡，要和地面同材質，否則會變成一塊死白
+  if (isRoundProp(geo)) return obj.userData.groundRound === true || isGrassHill(obj)
 
   const size = new THREE.Vector3()
   bb.getSize(size)

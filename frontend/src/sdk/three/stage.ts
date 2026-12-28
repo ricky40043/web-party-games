@@ -534,6 +534,29 @@ function workBuzzer(b: Buzzer, dt: number) {
   b.ch.pin(holding ? { leftHand: pinOn(b.lamp, { x: 0.04, y: 0.1, z: -0.06 }, { fingers: { x: -0.15, y: -0.12, z: 1 }, palm: { x: 0, y: -1, z: 0 }, fist: 0 }) } : null)
 }
 
+const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
+/**
+ * 一張名次卡的排版：名字至少完整顯示 4 個字。放不下時先把成績縮小一點，
+ * 還是放不下就改成兩行（名字在上、成績在下），不截斷名字也不互相壓字。
+ */
+export function layoutRankCard(measure: (text: string, size: number) => number, fullName: string, stat: string, cardW: number, compact: boolean) {
+  const nameSize = compact ? 18 : 22, statMax = compact ? 18 : 21, statMin = 17
+  const chars = [...fullName], left = 58, right = 12, gap = 8
+  const fits = (count: number, size: number) => left + measure(chars.slice(0, count).join(''), nameSize) + gap + measure(stat, size) + right <= cardW
+  const least = Math.min(4, chars.length)
+  for (let size = statMax; size >= statMin; size--) {
+    if (!fits(least, size)) continue
+    let count = least
+    while (count < Math.min(compact ? 4 : 5, chars.length) && fits(count + 1, size)) count++
+    return { name: chars.slice(0, count).join(''), nameSize, statSize: size, twoLines: false }
+  }
+  const room = cardW - left - right
+  let count = Math.min(6, chars.length), statSize = 18
+  while (count > least && measure(chars.slice(0, count).join(''), 20) > room) count--
+  while (statSize > 12 && measure(stat, statSize) > room) statSize--
+  return { name: chars.slice(0, count).join(''), nameSize: 20, statSize, twoLines: true }
+}
+
 /** 共用底部即時排名膠囊條（2～8 人緊湊防重疊） */
 export function drawHudRankBar(
   g: CanvasRenderingContext2D,
@@ -563,16 +586,10 @@ export function drawHudRankBar(
     draw.roundRect(g, x + 10, y + 14, 40, 38, 10, medalColor)
     draw.text(g, `#${entry.rank}`, x + 30, y + 34, 20, '#0f172a')
 
-    // 名字與右側成績各自畫會互相壓字（成績像「100 (+100)」就蓋到名字）；量過成績寬度後把名字截到放得下
-    const nameSize = compact ? 18 : 22
-    const statSize = compact ? 18 : 21
-    g.font = `800 ${statSize}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
-    const nameRoom = cardW - 12 - g.measureText(entry.stat).width - 8 - 58
-    g.font = `800 ${nameSize}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
-    let name = p.name.slice(0, compact ? 3 : 5)
-    while (name.length > 1 && g.measureText(name).width > nameRoom) name = name.slice(0, -1)
-    draw.text(g, name, x + 58, y + 34, nameSize, '#ffffff', 'left')
-    draw.text(g, entry.stat, x + cardW - 12, y + 34, statSize, '#fde047', 'right')
+    const card = layoutRankCard((text, size) => { g.font = `800 ${size}px ${HUD_FONT}`; return g.measureText(text).width }, p.name, entry.stat, cardW, compact)
+    draw.text(g, card.name, x + 58, y + (card.twoLines ? 21 : 34), card.nameSize, '#ffffff', 'left')
+    if (card.twoLines) draw.text(g, entry.stat, x + 58, y + 47, card.statSize, '#fde047', 'left')
+    else draw.text(g, entry.stat, x + cardW - 12, y + 34, card.statSize, '#fde047', 'right')
   })
 }
 

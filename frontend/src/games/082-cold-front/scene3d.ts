@@ -145,6 +145,7 @@ export function buildColdFrontScene(players: RosterPlayer[]): ColdFrontSceneRefs
     d.scale.set(sx, 0.16, sz)
     d.position.set(x, -0.02, z)
     d.receiveShadow = true
+    d.userData.groundRound = true
     root.add(d)
   }
 
