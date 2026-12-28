@@ -282,11 +282,11 @@ class SpinDodgeGame implements MiniGame {
     } else if (ev.type === 'arm2-warn') {
       this.bannerText = '⚠️ 反向第二旋轉臂即將啟動！'
       this.bannerUntil = SECOND_ARM_TIME
-      this.ctx.audio.beep(440, 0.18, 'sawtooth', 0.18)
+      this.ctx.audio.beep(440, 0.18, 'triangle', 0.13)
     } else if (ev.type === 'arm2-active') {
       this.bannerText = '🌀 雙旋轉臂全速啟動！'
       this.bannerUntil = this.logic.now + 2.2
-      this.ctx.audio.beep(780, 0.22, 'sawtooth', 0.22)
+      this.ctx.audio.beep(780, 0.22, 'triangle', 0.14)
     } else if (ev.type === 'dodged' && ev.playerId) {
       const x = toWorldX(ev.x ?? 0)
       const z = toWorldZ(ev.y ?? 0)

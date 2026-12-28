@@ -214,9 +214,9 @@ class QuickDraw implements MiniGame {
     const round = this.logic.round + 1
     if (phase === 'draw') {
       // 西部銅鐘響起 + 拔槍訊號音效
-      this.ctx.audio.beep(1174.66, 0.28, 'triangle', 0.24)
-      this.ctx.audio.beep(1567.98, 0.22, 'sine', 0.16)
-      this.ctx.audio.beep(1200, 0.2, 'square', 0.16)
+      this.ctx.audio.beep(1174.66, 0.24, 'triangle', 0.14)
+      this.ctx.audio.beep(1567.98, 0.2, 'sine', 0.1)
+      this.ctx.audio.beep(880, 0.18, 'triangle', 0.12)
       this.shakeTimer = 0.22
       this.ctx.sendToPlayers({ prompt: '🔫 拔槍！快揮！', locked: false })
     } else if (phase === 'wait') {

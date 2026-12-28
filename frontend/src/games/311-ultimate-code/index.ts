@@ -380,10 +380,10 @@ function create(ctx: GameContext): MiniGame {
 
   function playBoomSound() {
     ctx.audio.fail()
-    ctx.audio.beep(108, 0.42, 'sawtooth', 0.18)
-    ctx.audio.beep(64, 0.58, 'square', 0.13)
+    ctx.audio.beep(108, 0.4, 'triangle', 0.16)
+    ctx.audio.beep(64, 0.52, 'sine', 0.16)
     ctx.after(0.08, () => {
-      ctx.audio.beep(220, 0.24, 'triangle', 0.14)
+      ctx.audio.beep(220, 0.24, 'triangle', 0.13)
     })
   }
 
@@ -647,6 +647,7 @@ function create(ctx: GameContext): MiniGame {
     syncPlayers()
     render()
     ctx.audio.victory()
+    ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
   }
@@ -682,6 +683,7 @@ function create(ctx: GameContext): MiniGame {
       render()
     },
     start() {
+      ctx.audio.startBgm?.(112, { mood: 'chill', volume: 0.44 })
       ctx.audio.go()
       syncPlayers()
       render()
@@ -750,8 +752,8 @@ function create(ctx: GameContext): MiniGame {
         render()
       }
     },
-    pause() {},
-    resume() {},
+    pause() { ctx.audio.pauseBgm?.() },
+    resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       engine.setOnline(playerId, false)
       syncPlayers()
@@ -767,6 +769,7 @@ function create(ctx: GameContext): MiniGame {
       return engine.getResult()
     },
     destroy() {
+      ctx.audio.stopBgm?.()
       backdrop?.destroy()
       backdrop = null
       flashLayer?.remove()
