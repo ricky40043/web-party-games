@@ -14,7 +14,23 @@ permissions:
 jobs:
   scenery:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: '113-158'
+            from: '113'
+            to: '158'
+          - shard: '159-204'
+            from: '159'
+            to: '204'
+          - shard: '205-250'
+            from: '205'
+            to: '250'
+          - shard: '251-295'
+            from: '251'
+            to: '295'
     defaults:
       run:
         working-directory: frontend
@@ -27,10 +43,13 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test -c playwright.scenery.config.ts
+      - env:
+          SCENERY_FROM: ${{ matrix.from }}
+          SCENERY_TO: ${{ matrix.to }}
+        run: npx playwright test -c playwright.scenery.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: expansion-scenery-screenshots
+          name: expansion-scenery-screenshots-${{ matrix.shard }}
           path: frontend/test-results/scenery/
           if-no-files-found: warn
