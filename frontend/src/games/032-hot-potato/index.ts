@@ -340,8 +340,9 @@ class HotPotato implements MiniGame {
       this.bombWorldPos.lerpVectors(fromPos, toPos, k)
       this.bombWorldPos.y += Math.sin(k * Math.PI) * arcH
       bomb.root.position.copy(this.bombWorldPos)
-      bomb.root.rotation.x += dt * 11
-      bomb.root.rotation.z += dt * 9
+      // 空中翻滿兩圈，落到手上時剛好直立，引信不會掃過拿的人
+      bomb.root.rotation.x = k * Math.PI * 4
+      bomb.root.rotation.z = Math.sin(k * Math.PI) * 0.5
     } else {
       // 持彈者手中上下輕晃 + 隨緊張度劇烈抖動
       const bob = Math.sin(this.now * (5 + urgency * 10)) * 0.14
@@ -350,8 +351,8 @@ class HotPotato implements MiniGame {
       const jz = jitterAmp ? Math.cos(this.now * 51) * jitterAmp : 0
       this.bombWorldPos.set(toPos.x + jx, toPos.y + bob, toPos.z + jz)
       bomb.root.position.copy(this.bombWorldPos)
-      bomb.root.rotation.x = THREE.MathUtils.lerp(bomb.root.rotation.x, 0, Math.min(1, dt * 10))
-      bomb.root.rotation.z = THREE.MathUtils.lerp(bomb.root.rotation.z, 0, Math.min(1, dt * 10))
+      bomb.root.rotation.x = 0
+      bomb.root.rotation.z = 0
       bomb.root.rotation.y += dt * (1.8 + urgency * 4.5)
     }
 
