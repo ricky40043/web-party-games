@@ -10,6 +10,7 @@ import {
   detectSoftwareRenderer,
   isSoftwareRenderer,
   resetSoftwareRendererCacheForTest,
+  resolveAwardStageSettings,
   resolveLobbyPixelRatio,
 } from './lobby-frame-pacing'
 
@@ -84,5 +85,48 @@ describe('lobby-frame-pacing', () => {
 
   it('safely returns false from detectSoftwareRenderer when WebGL is unavailable', () => {
     expect(detectSoftwareRenderer()).toBe(false)
+  })
+
+  it('keeps original GrandAwardStage quality on hardware GPUs in auto and medium/high/ultra modes', () => {
+    const lowProfile = { maxDpr: 1, particleScale: 0.45 }
+    for (const mode of ['auto', 'medium', 'high', 'ultra'] as const) {
+      expect(resolveAwardStageSettings(false, mode, 2, lowProfile)).toEqual({
+        antialias: true,
+        pixelRatio: 2,
+        shadows: true,
+        shadowMapSize: 1024,
+        particleScale: 1,
+        deferInitMs: 0,
+        adaptivePacing: false,
+      })
+    }
+    expect(resolveAwardStageSettings(false, 'auto', 3, lowProfile).pixelRatio).toBe(2)
+    expect(resolveAwardStageSettings(false, 'auto', 1.25, lowProfile).pixelRatio).toBe(1.25)
+  })
+
+  it('downgrades GrandAwardStage only when user manually chooses low quality on hardware GPU', () => {
+    const lowProfile = { maxDpr: 1, particleScale: 0.45 }
+    expect(resolveAwardStageSettings(false, 'low', 2, lowProfile)).toEqual({
+      antialias: false,
+      pixelRatio: 1,
+      shadows: false,
+      shadowMapSize: 0,
+      particleScale: 0.45,
+      deferInitMs: 0,
+      adaptivePacing: false,
+    })
+  })
+
+  it('throttles and defers GrandAwardStage on software renderers regardless of quality mode', () => {
+    const lowProfile = { maxDpr: 1, particleScale: 0.45 }
+    expect(resolveAwardStageSettings(true, 'auto', 2, lowProfile)).toEqual({
+      antialias: false,
+      pixelRatio: 0.5,
+      shadows: false,
+      shadowMapSize: 0,
+      particleScale: 0.3,
+      deferInitMs: 350,
+      adaptivePacing: true,
+    })
   })
 })

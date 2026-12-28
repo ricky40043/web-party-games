@@ -4,12 +4,12 @@ import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { ParticleSystem } from '@/sdk/three/particles'
-import { hostQuality } from '@/sdk/three/quality'
+import { hostQuality, QUALITY_PROFILES } from '@/sdk/three/quality'
 import {
   computeAdaptiveFrameIntervalMs,
   detectSoftwareRenderer,
   isSoftwareRenderer,
-  resolveLobbyPixelRatio,
+  resolveAwardStageSettings,
   SOFTWARE_LOBBY_FRAME_INTERVAL_MS,
 } from '@/sdk/three/lobby-frame-pacing'
 import { colorHex, characterEmoji } from '@/players'
@@ -46,28 +46,31 @@ onMounted(() => {
   if (!container) return
 
   let soft = detectSoftwareRenderer()
-  const initialProfile = hostQuality.profile
+  const qualityMode = hostQuality.getSnapshot().mode
+  const dpr = window.devicePixelRatio || 1
+  let settings = resolveAwardStageSettings(soft, qualityMode, dpr, QUALITY_PROFILES.low)
 
   const initStage = () => {
     if (disposed) return
     let gl: THREE.WebGLRenderer
   try {
-    gl = new THREE.WebGLRenderer({ antialias: !soft && initialProfile.antialias, alpha: true, powerPreference: 'high-performance' })
+    gl = new THREE.WebGLRenderer({ antialias: settings.antialias, alpha: true, powerPreference: 'high-performance' })
     try {
       const ctx = gl.getContext()
       const dbg = ctx.getExtension('WEBGL_debug_renderer_info')
       const gpuName = dbg ? String(ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? '') : String(ctx.getParameter(ctx.RENDERER) ?? '')
       if (gpuName) {
         hostQuality.reportRenderer(gpuName)
-        if (isSoftwareRenderer(gpuName)) soft = true
+        if (isSoftwareRenderer(gpuName)) {
+          soft = true
+          settings = resolveAwardStageSettings(true, qualityMode, dpr, QUALITY_PROFILES.low)
+        }
       }
     } catch {
       /* ignore */
     }
-    const profile = hostQuality.profile
-    const useShadows = !soft && profile.shadows
-    gl.setPixelRatio(soft ? resolveLobbyPixelRatio(window.devicePixelRatio || 1, true) : Math.min(window.devicePixelRatio || 1, profile.maxDpr))
-    gl.shadowMap.enabled = useShadows
+    gl.setPixelRatio(settings.pixelRatio)
+    gl.shadowMap.enabled = settings.shadows
     gl.shadowMap.type = THREE.PCFShadowMap
     gl.toneMapping = THREE.ACESFilmicToneMapping
     gl.toneMappingExposure = 1.15
@@ -77,10 +80,8 @@ onMounted(() => {
     return
   }
 
-  const profile = hostQuality.profile
-  const useShadows = !soft && profile.shadows
-  const pScale = soft ? 0.3 : profile.particleScale
-  const scaleCount = (n: number) => Math.max(6, Math.round(n * pScale))
+  const useShadows = settings.shadows
+  const scaleCount = (n: number) => (settings.particleScale === 1 ? n : Math.max(6, Math.round(n * settings.particleScale)))
 
   renderer = gl
   gl.domElement.style.cssText = 'width:100%;height:100%;display:block;'
@@ -97,8 +98,7 @@ onMounted(() => {
   key.position.set(8, 16, 12)
   key.castShadow = useShadows
   if (useShadows) {
-    const shadowSize = Math.min(1024, profile.shadowMapSize)
-    key.shadow.mapSize.set(shadowSize, shadowSize)
+    key.shadow.mapSize.set(settings.shadowMapSize, settings.shadowMapSize)
   }
   const rimL = new THREE.DirectionalLight(0x38bdf8, 0.9)
   rimL.position.set(-12, 8, -8)
@@ -292,12 +292,12 @@ onMounted(() => {
   let elapsed = 0
   let confettiAcc = 0
   let sparkAcc = 0
-  let minFrameIntervalMs = soft ? SOFTWARE_LOBBY_FRAME_INTERVAL_MS : 0
+  let minFrameIntervalMs = settings.adaptivePacing ? SOFTWARE_LOBBY_FRAME_INTERVAL_MS : 0
   const sparkColors = [0xfacc15, 0xff4d6d, 0x38bdf8, 0x4ade80, 0xc084fc]
 
   const scheduleNextFrame = (delayMs?: number) => {
     if (disposed || !renderer || !scene || !camera) return
-    if (soft) {
+    if (settings.adaptivePacing) {
       frameTimer = setTimeout(() => {
         frameTimer = undefined
         if (!disposed && renderer && scene && camera) rafId = requestAnimationFrame(tick)
@@ -345,21 +345,21 @@ onMounted(() => {
     chars.forEach((ch) => ch.update(dt))
     particles.update(dt)
     gl.render(s, camera)
-    if (soft) {
+    if (settings.adaptivePacing) {
       minFrameIntervalMs = computeAdaptiveFrameIntervalMs(performance.now() - frameStart, true)
     }
     scheduleNextFrame()
   }
 
-  if (soft) scheduleNextFrame(80)
+  if (settings.adaptivePacing) scheduleNextFrame(80)
   else rafId = requestAnimationFrame(tick)
   }
 
-  if (soft) {
+  if (settings.deferInitMs > 0) {
     initTimer = setTimeout(() => {
       initTimer = undefined
       if (!disposed) initStage()
-    }, 350)
+    }, settings.deferInitMs)
   } else {
     initStage()
   }
