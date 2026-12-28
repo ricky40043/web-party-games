@@ -91,6 +91,54 @@ export function removeCharacterSpecks(model:THREE.Object3D,ink?:number){
     }
   })
 }
+/**
+ * 這 7 位單圖重建模型的 GLB 缺少 KHR_materials_unlit，在遊戲內強光與冷色底光下會被
+ * 凹凸法線照出灰暗髒污感。載入時轉成與其餘 165 位角色一致的 MeshBasicMaterial，
+ * 不改動其他角色、不改動場景燈光，也不修改原始 GLB 或立繪。
+ */
+export const UNLIT_OVERRIDE_CHARACTERS: ReadonlySet<string> = new Set([
+  'luffy',
+  'anya',
+  'conan',
+  'usagi',
+  'tanjiro',
+  'cc-sakura',
+  'rimuru',
+])
+
+export function applyUnlitCharacterOverride(id: string, model: THREE.Object3D): boolean {
+  if (!UNLIT_OVERRIDE_CHARACTERS.has(id)) return false
+  const converted = new Map<THREE.Material, THREE.MeshBasicMaterial>()
+  const toUnlit = (m: THREE.Material): THREE.Material => {
+    if (m instanceof THREE.MeshBasicMaterial) return m
+    const existing = converted.get(m)
+    if (existing) return existing
+    const src = m as THREE.MeshStandardMaterial
+    const next = new THREE.MeshBasicMaterial({
+      name: m.name,
+      color: src.color ? src.color.clone() : new THREE.Color(0xffffff),
+      map: src.map ?? null,
+      alphaMap: src.alphaMap ?? null,
+      transparent: m.transparent,
+      opacity: m.opacity,
+      alphaTest: m.alphaTest,
+      side: m.side,
+      depthWrite: m.depthWrite,
+      depthTest: m.depthTest,
+      vertexColors: m.vertexColors,
+      fog: src.fog ?? true,
+      toneMapped: m.toneMapped,
+    })
+    converted.set(m, next)
+    return next
+  }
+  model.traverse(o => {
+    if (!(o instanceof THREE.Mesh)) return
+    o.material = Array.isArray(o.material) ? o.material.map(toUnlit) : toUnlit(o.material)
+  })
+  for (const oldMat of converted.keys()) oldMat.dispose()
+  return converted.size > 0
+}
 export class AnimatedCharacterModel {
   readonly mixer:THREE.AnimationMixer
   private actions=new Map<CharacterAnim,THREE.AnimationAction>()
@@ -133,6 +181,7 @@ export async function loadCharacterModel(id:string):Promise<AnimatedCharacterMod
     let skinned=false
     gltf.scene.traverse(o=>{if(o instanceof THREE.SkinnedMesh)skinned=true;if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}})
     if(!skinned)throw new Error('model has no skeleton')
+    applyUnlitCharacterOverride(id,gltf.scene)
     removeCharacterSpecks(gltf.scene,entry.ink)
     const root=normalizeCharacterModel(gltf.scene,entry.front,entry)
     return new AnimatedCharacterModel(root,gltf.scene,gltf.animations)

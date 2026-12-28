@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import { hasApprovedModel, normalizeCharacterModel, AnimatedCharacterModel, REQUIRED_CLIPS } from './character-model'
+import {
+  AnimatedCharacterModel,
+  REQUIRED_CLIPS,
+  UNLIT_OVERRIDE_CHARACTERS,
+  applyUnlitCharacterOverride,
+  hasApprovedModel,
+  normalizeCharacterModel,
+  removeCharacterSpecks,
+} from './character-model'
 
 describe('production character asset pipeline',()=>{
   it('does not claim an unapproved model exists',()=>{expect(hasApprovedModel('__not_a_character__')).toBe(false);expect(hasApprovedModel('constructor')).toBe(false)})
@@ -22,5 +30,92 @@ describe('production character asset pipeline',()=>{
     for(const name of REQUIRED_CLIPS)expect(()=>actor.update(name,1,.016)).not.toThrow()
     actor.dispose()
     expect(()=>new AnimatedCharacterModel(root,model,clips.slice(0,1))).toThrow('missing animation')
+  })
+})
+
+describe('applyUnlitCharacterOverride', () => {
+  const TARGET_IDS = ['luffy', 'anya', 'conan', 'usagi', 'tanjiro', 'cc-sakura', 'rimuru']
+
+  it('精確限定只套用在這 7 位角色', () => {
+    expect([...UNLIT_OVERRIDE_CHARACTERS].sort()).toEqual([...TARGET_IDS].sort())
+  })
+
+  it('將 7 位角色的 PBR 材質轉成保留貼圖與屬性的 MeshBasicMaterial，並相容 removeCharacterSpecks', () => {
+    for (const id of TARGET_IDS) {
+      const tex = new THREE.Texture()
+      tex.minFilter = THREE.NearestFilter
+      tex.generateMipmaps = false
+      const alphaMap = new THREE.Texture()
+      const sharedStd = new THREE.MeshStandardMaterial({
+        name: `${id}_mat`,
+        color: 0xf4e2d1,
+        map: tex,
+        alphaMap,
+        transparent: true,
+        opacity: 0.9,
+        alphaTest: 0.25,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        depthTest: true,
+        vertexColors: true,
+        fog: false,
+        toneMapped: false,
+      })
+      const existingBasic = new THREE.MeshBasicMaterial({ name: 'already_basic', color: 0x336699 })
+      const disposeStd = vi.spyOn(sharedStd, 'dispose')
+      const disposeTex = vi.spyOn(tex, 'dispose')
+      const disposeBasic = vi.spyOn(existingBasic, 'dispose')
+
+      const meshA = new THREE.Mesh(new THREE.BufferGeometry(), sharedStd)
+      const meshB = new THREE.Mesh(new THREE.BufferGeometry(), [sharedStd, existingBasic])
+      const root = new THREE.Group()
+      root.add(meshA, meshB)
+
+      expect(applyUnlitCharacterOverride(id, root)).toBe(true)
+
+      const converted = meshA.material as unknown as THREE.MeshBasicMaterial
+      expect(converted).toBeInstanceOf(THREE.MeshBasicMaterial)
+      expect(converted.name).toBe(`${id}_mat`)
+      expect(converted.color.getHex()).toBe(0xf4e2d1)
+      expect(converted.map).toBe(tex)
+      expect(converted.alphaMap).toBe(alphaMap)
+      expect(converted.transparent).toBe(true)
+      expect(converted.opacity).toBeCloseTo(0.9)
+      expect(converted.alphaTest).toBeCloseTo(0.25)
+      expect(converted.side).toBe(THREE.DoubleSide)
+      expect(converted.depthWrite).toBe(false)
+      expect(converted.depthTest).toBe(true)
+      expect(converted.vertexColors).toBe(true)
+      expect(converted.fog).toBe(false)
+      expect(converted.toneMapped).toBe(false)
+
+      // 多 mesh 共用同一舊材質時，轉換後仍共用同一實例
+      const meshBMats = meshB.material as THREE.Material[]
+      expect(meshBMats[0]).toBe(converted)
+      expect(meshBMats[1]).toBe(existingBasic)
+      expect(disposeStd).toHaveBeenCalledTimes(1)
+      expect(disposeTex).not.toHaveBeenCalled()
+      expect(disposeBasic).not.toHaveBeenCalled()
+
+      // 轉換後再執行 removeCharacterSpecks 仍正確開啟 mipmap
+      removeCharacterSpecks(root)
+      expect(tex.minFilter).toBe(THREE.LinearMipmapLinearFilter)
+      expect(tex.generateMipmaps).toBe(true)
+      expect(tex.anisotropy).toBeGreaterThan(1)
+    }
+  })
+
+  it('不影響其他受光或一般角色', () => {
+    for (const id of ['sanji', 'pikachu', 'drive-vrm-4748169743500498410', 'naruto', 'vroid-vivi']) {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff })
+      const disposeSpy = vi.spyOn(mat, 'dispose')
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat)
+      const root = new THREE.Group()
+      root.add(mesh)
+
+      expect(applyUnlitCharacterOverride(id, root)).toBe(false)
+      expect(mesh.material).toBe(mat)
+      expect(disposeSpy).not.toHaveBeenCalled()
+    }
   })
 })
