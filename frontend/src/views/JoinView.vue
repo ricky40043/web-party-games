@@ -100,6 +100,7 @@ const off = on('error', (e: { code: string; message?: string }) => {
   }
 })
 onBeforeUnmount(() => {
+  clearTimeout(joinTimer)
   off()
   roomCheckCtrl?.abort()
 })
@@ -108,6 +109,16 @@ watch(code, (val) => {
   queuedJoin.value = false
   void verifyRoomCode(val)
 }, { immediate: true })
+// 連線還在但伺服器一直沒回應時，別讓玩家永遠卡在「加入中」。
+const JOIN_TIMEOUT_MS = 8000
+let joinTimer: ReturnType<typeof setTimeout> | undefined
+watch(joining, waiting => {
+  clearTimeout(joinTimer)
+  if (waiting) joinTimer = setTimeout(() => {
+    joining.value = false
+    errorText.value = '等太久沒有回應，請再按一次加入'
+  }, JOIN_TIMEOUT_MS)
+})
 watch(() => socket.isConnected, connected => { if (!connected) { joining.value = false; queuedJoin.value = false } })
 
 function join() {
