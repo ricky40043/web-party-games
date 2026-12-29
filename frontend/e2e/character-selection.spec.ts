@@ -67,7 +67,7 @@ test('series portrait opens the first character with single-canvas carousel and 
     await expect.poll(angle, {timeout:10000}).toBeLessThan(-8)
     expect(Math.abs(await angle())).toBeLessThanOrEqual(45)
     await page.getByTestId('preview-next').tap()
-    await expect(page.getByTestId('preview-character-name')).toHaveText('魯夫')
+    await expect(page.getByTestId('preview-character-name')).toHaveText('香吉士')
     await expect(canvas).toHaveAttribute('data-carousel-reuse', 'same')
     await expect(page.getByTestId('preview-character-position')).toHaveText(/^2 \/ \d+$/)
     // every offered character is a GLB; greeting starts once the model has rendered

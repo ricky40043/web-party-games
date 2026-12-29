@@ -5,32 +5,49 @@ import { PLAYABLE_CHARACTER_MODELS } from '@/sdk/three/playable-character-models
 
 describe('selectable roster', () => {
   it('offers only characters with a real 3D model and never the hidden ones', () => {
-    const restored = ['luffy', 'anya', 'conan', 'usagi', 'tanjiro', 'cc-sakura', 'rimuru']
-    expect(HIDDEN_CHARACTERS.size).toBe(0)
-    expect(SELECTABLE_CHARACTERS.length).toBe(180)
-    expect(SELECTABLE_CHARACTERS.length).toBe(Object.keys(PLAYABLE_CHARACTER_MODELS).length)
+    const hidden = ['luffy', 'tanjiro', 'usagi', 'cc-sakura']
+    const restored = ['anya', 'conan', 'rimuru']
+    expect(HIDDEN_CHARACTERS.size).toBe(4)
+    expect([...HIDDEN_CHARACTERS].sort()).toEqual([...hidden].sort())
+    expect(SELECTABLE_CHARACTERS.length).toBe(176)
+    expect(SELECTABLE_CHARACTERS.length).toBe(Object.keys(PLAYABLE_CHARACTER_MODELS).length - HIDDEN_CHARACTERS.size)
     for (const id of SELECTABLE_CHARACTERS) {
       expect(Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id)).toBe(true)
       expect(HIDDEN_CHARACTERS.has(id)).toBe(false)
     }
-    for (const id of ['bunny', 'dino', 'sasuke']) expect(isSelectableCharacter(id)).toBe(false)
+    for (const id of ['bunny', 'dino', 'sasuke', ...hidden]) {
+      expect(isSelectableCharacter(id)).toBe(false)
+      expect(SELECTABLE_CHARACTERS).not.toContain(id)
+    }
     for (const id of [...restored, 'naruto', 'goku', 'pikachu', 'law', 'vroid-savi']) expect(isSelectableCharacter(id)).toBe(true)
     for (const id of restored) expect(SELECTABLE_GROUPS).toContain(characterGroup(id))
-    expect(SELECTABLE_GROUPS).toEqual(expect.arrayContaining(['SPY×FAMILY', '名偵探柯南', '美少女戰士', '庫洛魔法使', '轉生史萊姆', '航海王', '鬼滅之刃']))
+    expect(SELECTABLE_GROUPS).toEqual(expect.arrayContaining(['SPY×FAMILY', '名偵探柯南', '轉生史萊姆', '航海王', '鬼滅之刃']))
+    expect(SELECTABLE_GROUPS).not.toContain('美少女戰士')
+    expect(SELECTABLE_GROUPS).not.toContain('庫洛魔法使')
     expect(isSelectableCharacter('constructor')).toBe(false)
   })
   it('keeps hidden characters defined so existing rooms still render them', () => {
-    for (const id of HIDDEN_CHARACTERS) expect(CHARACTERS[id]).toBeDefined()
+    expect([...HIDDEN_CHARACTERS].sort()).toEqual(['cc-sakura', 'luffy', 'tanjiro', 'usagi'])
+    for (const id of HIDDEN_CHARACTERS) {
+      expect(CHARACTERS[id]).toBeDefined()
+      expect(Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id)).toBe(true)
+    }
   })
   it('groups and random assignment only use selectable characters', () => {
     for (const g of SELECTABLE_GROUPS) expect(SELECTABLE_CHARACTERS.some(id => characterGroup(id) === g)).toBe(true)
     expect(SELECTABLE_GROUPS).not.toContain('原創動物')
     expect(new Set(SELECTABLE_GROUPS).size).toBe(SELECTABLE_GROUPS.length)
-    for (const r of [0, 0.25, 0.5, 0.999]) expect(isSelectableCharacter(randomSelectableCharacter(() => r))).toBe(true)
-    // random woman / random man only ever return that body type
-    for (const r of [0, 0.3, 0.6, 0.999]) {
-      expect(bodyTypeOf(randomSelectableCharacter(() => r, 'female'))).toBe('female')
-      expect(bodyTypeOf(randomSelectableCharacter(() => r, 'male'))).toBe('male')
+    for (let i = 0; i < 200; i++) {
+      const r = i / 200
+      const anyPick = randomSelectableCharacter(() => r, 'any')
+      const femalePick = randomSelectableCharacter(() => r, 'female')
+      const malePick = randomSelectableCharacter(() => r, 'male')
+      for (const pick of [anyPick, femalePick, malePick]) {
+        expect(isSelectableCharacter(pick)).toBe(true)
+        expect(HIDDEN_CHARACTERS.has(pick)).toBe(false)
+      }
+      expect(bodyTypeOf(femalePick)).toBe('female')
+      expect(bodyTypeOf(malePick)).toBe('male')
     }
   })
 })

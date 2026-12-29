@@ -82,9 +82,9 @@ export const colorHex = (c: string) => COLORS[c]?.hex ?? '#ffffff'
 export const characterEmoji = (c: string) => CHARACTERS[c]?.emoji ?? '🙂'
 
 // Only characters with a real rigged 3D model are offered. Procedural fallback looks stay in the
-// code so old rooms keep working, but cannot be picked or randomly assigned. The 7 previously hidden
-// TripoSR characters (luffy, anya, conan, usagi, tanjiro, cc-sakura, rimuru) are now restored.
-export const HIDDEN_CHARACTERS: ReadonlySet<string> = new Set()
+// code so old rooms keep working, but cannot be picked or randomly assigned. This release opens
+// anya, conan, and rimuru while keeping luffy, tanjiro, usagi, and cc-sakura hidden for now.
+export const HIDDEN_CHARACTERS: ReadonlySet<string> = new Set(['luffy', 'tanjiro', 'usagi', 'cc-sakura'])
 export const isSelectableCharacter = (id: string) =>
   Object.prototype.hasOwnProperty.call(CHARACTERS, id) &&
   Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id) &&
