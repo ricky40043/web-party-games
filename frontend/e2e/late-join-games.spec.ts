@@ -34,12 +34,20 @@ for (const [id, bot] of cases) {
       await host.getByTestId('begin-round').click()
       await expect(host.getByTestId('countdown')).toBeVisible()
       await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 20000 })
-      const playing = Promise.all(players.map((p, i) => bot(p, i, host)))
+      // 301 首批炸彈就可能結算。先驗證觀戰並關閉選單，避免階段切換
+      // 自動收起選單後，第二次齒輪點擊反而在結算畫面重新開啟。
+      const play = () => Promise.all(players.map((p, i) => bot(p, i, host)))
+      let playing = bot === board ? undefined : play()
       const name = await late.enter()
       await expect(late.page.getByTestId('spectating')).toContainText('下一款會自動上場')
       await host.getByTestId('quality-toggle').click()
       await expect(host.getByTestId('host-invite')).toContainText('3 / 8')
       await host.getByTestId('quality-toggle').click()
+      if (!playing) {
+        await expect(host.getByTestId('quality-menu')).toBeHidden()
+        await expect(late.page.getByTestId('spectating')).toBeVisible()
+        playing = play()
+      }
       const rows = host.getByTestId('round-results').locator('li')
       await expect(rows).toHaveCount(2, { timeout: 120000 })
       await expect(late.page.getByTestId('late-result-note')).toBeVisible()
