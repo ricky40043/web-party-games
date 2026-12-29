@@ -1,8 +1,8 @@
 import { mkdirSync } from 'node:fs'
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import mash from './bots/001-mash-sprint'
 import mining from './bots/003-mining-race'
-import { createParty, startWithPlaylist } from './helpers'
+import { createParty, openJoin, startWithPlaylist } from './helpers'
 
 // SHOTS=/tmp/late-join 時順便存電視與手機截圖
 const shots = process.env.SHOTS
@@ -10,22 +10,6 @@ const shot = async (page: Page, name: string) => {
   if (!shots) return
   mkdirSync(shots, { recursive: true })
   await page.screenshot({ path: `${shots}/${name}.png` })
-}
-
-/** 打開 QR Code 的網址並選好角色；enter() 才真的加入（遊戲有時間限制，先把慢的載入做完） */
-async function openJoin(browser: Browser, joinUrl: string, character: string) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['accelerometer', 'gyroscope'] })
-  const page = await ctx.newPage()
-  await page.addInitScript(() => sessionStorage.setItem('wpg.phonePreferences', JSON.stringify({ motion: false, vibration: false, confirmed: true })))
-  await page.goto(joinUrl)
-  await page.getByTestId('join-character-search').fill(character)
-  await page.getByTestId('join-character-' + character).click({ timeout: 30_000 })
-  const enter = async () => {
-    await page.getByTestId('confirm-character').click({ timeout: 30_000 })
-    await page.waitForURL(/\/play\//, { timeout: 30_000 })
-    return (await page.getByTestId('my-name').textContent())!.trim()
-  }
-  return { ctx, page, enter }
 }
 
 /** 手機會比主畫面早一步收到新階段，所以要先等倒數出現，再等它結束；只等「不見了」會在倒數開始前就通過 */

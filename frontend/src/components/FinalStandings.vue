@@ -6,7 +6,7 @@ import { SynthAudio } from '@/sdk/audio'
 import CelebrationCanvas from './CelebrationCanvas.vue'
 import CharacterPortrait from './CharacterPortrait.vue'
 import GrandAwardStage from './GrandAwardStage.vue'
-import JoinBadge from './JoinBadge.vue'
+import HostSettings from './HostSettings.vue'
 import StandingsTable from './StandingsTable.vue'
 
 const props = defineProps<{ host?: boolean }>()
@@ -74,7 +74,7 @@ void emit
     data-testid="final"
   >
     <CelebrationCanvas mode="grand" />
-    <JoinBadge v-if="host" />
+    <HostSettings v-if="host" />
 
     <!-- 標題與總冠軍榮耀宣告 -->
     <header class="relative z-20 flex flex-col items-center gap-1.5 text-center">

@@ -147,3 +147,19 @@ export async function botJoystick(page: Page) {
     release: () => send('pointerup', 0, 0),
   }
 }
+
+/** 打開 QR Code 的網址並選好角色；enter() 才真的加入（遊戲有時間限制，先把慢的載入做完） */
+export async function openJoin(browser: Browser, joinUrl: string, character: string) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['accelerometer', 'gyroscope'] })
+  const page = await ctx.newPage()
+  await page.addInitScript(() => sessionStorage.setItem('wpg.phonePreferences', JSON.stringify({ motion: false, vibration: false, confirmed: true })))
+  await page.goto(joinUrl)
+  await page.getByTestId('join-character-search').fill(character)
+  await page.getByTestId('join-character-' + character).click({ timeout: 30_000 })
+  const enter = async () => {
+    await page.getByTestId('confirm-character').click({ timeout: 30_000 })
+    await page.waitForURL(/\/play\//, { timeout: 30_000 })
+    return (await page.getByTestId('my-name').textContent())!.trim()
+  }
+  return { ctx, page, enter }
+}

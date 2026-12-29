@@ -14,6 +14,7 @@ vi.mock('./CharacterPortrait.vue', () => ({ __esModule: true, default: { render:
 vi.mock('./CelebrationCanvas.vue', () => ({ __esModule: true, default: { render: () => null } }))
 vi.mock('./GrandAwardStage.vue', () => ({ __esModule: true, default: { render: () => null } }))
 import FinalStandings from './FinalStandings.vue'
+import HostSettings from './HostSettings.vue'
 import JoinBadge from './JoinBadge.vue'
 import PlayerGame from './PlayerGame.vue'
 
@@ -122,4 +123,26 @@ it('keeps the idle opponent colour when a second player joins a solo round', () 
   s.players[1].color = 'blue'
   room.applySnapshot(s)
   expect(room.playerById('idle-opponent')!.color).toBe('blue')
+})
+
+it('主機設定與側標共用邀請網址，滿員立即收起並停用', async () => {
+  room.applySnapshot(snap(['a', 'b'], round()))
+  const { q, all } = await mount(HostSettings)
+  q('quality-toggle')!.click()
+  await nextTick()
+  expect(q('host-invite')!.textContent).toContain('1234')
+  expect(q('host-invite')!.textContent).toContain('2 / 8')
+  q('host-invite-open')!.click()
+  await nextTick()
+  expect(all('qr')).toHaveLength(1)
+  expect(q('qr')!.textContent).toBe(room.snapshot!.joinUrl)
+  expect(q('quality-menu')).toBeNull()
+  room.applySnapshot(snap([...'abcdefgh'], round()))
+  await nextTick()
+  expect(q('qr')).toBeNull()
+  q('quality-toggle')!.click()
+  await nextTick()
+  expect(q('host-invite')!.textContent).toContain('8 / 8')
+  expect(q('host-invite-open')!.textContent).toBe('已滿')
+  expect(q('host-invite-open')!.hasAttribute('disabled')).toBe(true)
 })
