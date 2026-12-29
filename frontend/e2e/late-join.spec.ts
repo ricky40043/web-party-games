@@ -28,24 +28,38 @@ async function openJoin(browser: Browser, joinUrl: string, character: string) {
   return { ctx, page, enter }
 }
 
+/** 手機會比主畫面早一步收到新階段，所以要先等倒數出現，再等它結束；只等「不見了」會在倒數開始前就通過 */
+async function countdownOver(host: Page) {
+  await expect(host.getByTestId('countdown')).toBeVisible()
+  await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 20_000 })
+}
+
+/** 主畫面場景裡看得見、而且 3D 模型已載入（不是空位或備援造型）的角色 */
+const shownModels = (host: Page) => host.evaluate(() =>
+  [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-party-character-audit]')]
+    .flatMap((c) => JSON.parse(c.dataset.partyCharacterAudit!) as { character: string; quality: string }[])
+    .filter((a) => a.quality === 'glb').map((a) => a.character))
+
 test('遊戲中加入：當局觀戰、下一款自動上場並能操作、結算三人', async ({ browser }) => {
-  const party = await createParty(browser, 2, { width: 1920, height: 1080 })
+  const party = await createParty(browser, 2, shots ? { width: 1920, height: 1080 } : { width: 1280, height: 720 }, async (h) => {
+    await h.addInitScript(() => { (globalThis as typeof globalThis & { __partyCharacterAudit?: boolean }).__partyCharacterAudit = true })
+  }, ['conan', 'rimuru'])
   const { host, players, roomId, contexts } = party
   const late = await openJoin(browser, `/join/${roomId}`, 'zoro')
   contexts.push(late.ctx)
   await startWithPlaylist(party, ['003-mining-race', '001-mash-sprint'])
 
-  // 電視：遊戲中只有小房號，點開才有 QR Code
+  // 電視：遊戲中只有小房號，點開才有 QR Code（沒有 GPU 時畫面很慢，直接送點擊事件，不等動畫穩定）
   await host.getByTestId('begin-round').click()
   await expect(players[0].getByTestId('btn-L')).toBeVisible()
-  await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 20_000 })
+  await countdownOver(host)
   await expect(host.getByTestId('join-badge-code')).toHaveText(roomId)
   await expect(host.getByTestId('join-badge-panel')).toBeHidden()
   await shot(host, '1-tv-badge')
-  await host.getByTestId('join-badge-toggle').click()
+  await host.getByTestId('join-badge-toggle').dispatchEvent('click')
   await expect(host.getByTestId('join-badge-panel').locator('img')).toBeVisible()
   await shot(host, '2-tv-qr')
-  await host.getByTestId('join-badge-close').click()
+  await host.getByTestId('join-badge-close').dispatchEvent('click')
 
   // 第三人遊戲中加入 → 觀戰
   const firstGame = Promise.all(players.map((p, i) => mining(p, i, host)))
@@ -69,12 +83,25 @@ test('遊戲中加入：當局觀戰、下一款自動上場並能操作、結�
 
   // 下一款：不重新整理就有控制器，而且只有他在按 → 他要拿第一
   await expect(late.page.getByTestId('player-game-title')).toBeVisible()
-  const last = await openJoin(browser, `/join/${roomId}`, 'conan')
+  const last = await openJoin(browser, `/join/${roomId}`, 'anya')
   contexts.push(last.ctx)
+  if (shots) await host.waitForTimeout(3000) // 說明步驟逐條出現
+  await shot(host, '12-tv-instructions')
   await host.getByTestId('begin-round').click()
+  await expect(host.getByTestId('countdown')).toBeVisible()
+  await shot(host, '13-tv-countdown')
   await expect(late.page.getByTestId('btn-main')).toBeVisible()
   await expect(host.getByTestId('countdown')).toBeHidden({ timeout: 20_000 })
+  // 三人的 3D 角色都真的在場上，包含中途加入的索隆
+  await expect.poll(async () => (await shownModels(host)).sort()).toEqual(['conan', 'rimuru', 'zoro'])
   await shot(host, '6-tv-next-game')
+  if (shots) {
+    await host.getByTestId('quality-toggle').dispatchEvent('click')
+    await host.getByTestId('pause').dispatchEvent('click')
+    await expect(host.getByTestId('paused')).toBeVisible()
+    await shot(host, '14-tv-paused')
+    await host.getByTestId('resume').dispatchEvent('click')
+  }
   await shot(late.page, '7-phone-playing')
 
   // 最後一款才來的第四人：說清楚沒有下一款
