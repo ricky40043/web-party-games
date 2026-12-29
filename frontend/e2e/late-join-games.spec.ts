@@ -42,7 +42,8 @@ for (const [id, bot] of cases) {
       await expect(late.page.getByTestId('spectating')).toContainText('下一款會自動上場')
       await host.getByTestId('quality-toggle').click()
       await expect(host.getByTestId('host-invite')).toContainText('3 / 8')
-      await host.getByTestId('quality-toggle').click()
+      const toggle = host.getByTestId('quality-toggle')
+      await (bot === board ? toggle.and(host.locator('[aria-expanded="true"]')) : toggle).click()
       if (!playing) {
         await expect(host.getByTestId('quality-menu')).toBeHidden()
         await expect(late.page.getByTestId('spectating')).toBeVisible()
