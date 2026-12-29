@@ -7,8 +7,8 @@
   "license": "https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow",
   "licenseType": "VRoid Hub creator terms (not CC0)",
   "sourceSHA": "8841e42ef987fc7a76e630f907417f00cdfc258ae23ff1f83248b94ac60ece5a",
-  "sha256": "9f8600d8b1e0bce5f9cc6de25cdd7d0ed58193ce5d916bb1c1eaa39547cac16c",
-  "bytes": 4397564,
+  "sha256": "eb2b815f6da46f6cdb6794f0442aa96c5e3baed6e2de68c65cfe55c6efd577f0",
+  "bytes": 3279868,
   "triangles": 16451,
   "clips": [
     "idle",
@@ -25,7 +25,7 @@
   "front": "-Z",
   "vrmVersion": 0,
   "notes": "Author permits in-game use, modification and redistribution; do not use for politics/religion. Converted, optimized and animated by Web Party Games.",
-  "portraitSHA256": "ed56ea6bf5e783fa45295174cf05074033c824890678f006294433731cee514e",
-  "portraitBytes": 12292,
+  "portraitSHA256": "8043df2ea3e23111d350c867f303e2d5598d835577da1917542950e34a95c585",
+  "portraitBytes": 7084,
   "portraitSource": "Rendered from matching optimized geometry using standard PNG textures before texture compression"
 }

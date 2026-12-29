@@ -1,3 +1,4 @@
+import { hasPrewarm, prewarmTick } from './three/prewarm'
 import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import { RhythmMusic } from './rhythm-music'
 import { isRhythmGame } from './rhythm-clock'
@@ -219,11 +220,30 @@ export class GameRuntime {
     this.game.update(0, 0)
     this.ready = true
     if (this.wantStart) this.start()
+    else if (hasPrewarm()) this.prewarm()
+  }
+
+  private prewarmFrame?: number
+
+  /** 倒數期間先把整個場景（含還沒出現的頒獎台與特效）的著色器和貼圖備好；倒數一結束就停，不佔用跟拍校準或遊戲的操作時間 */
+  private prewarm() {
+    this.prewarmFrame = this.ctx.requestFrame(() => {
+      prewarmTick()
+      this.prewarm()
+    })
+  }
+
+  private stopPrewarm() {
+    if (this.prewarmFrame === undefined) return
+    this.caf(this.prewarmFrame)
+    this.frames.delete(this.prewarmFrame)
+    this.prewarmFrame = undefined
   }
 
   /** 倒數結束時呼叫；遊戲還在載入的話等載完再開始 */
   start() {
     if (this.started || this.destroyed) return
+    this.stopPrewarm()
     if (this.paused) { this.wantStart = true; return }
     if (!this.ready) {
       this.wantStart = true

@@ -19,6 +19,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].distance.toFixed(1)+' m']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'橙色加速｜藍色減速｜注意體力',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'橙色加速｜藍色減速｜注意體力')}
 }
 export default defineGame({gameId:'150-rocking-race',thumbnail:'🐎',instructions:['左右按鍵交替驅動木馬，同鍵連打無效。','體力耗盡會減速，停按休息恢復；橙色板加速，藍色板減速。','率先抵達120m勝，45秒無人完賽則平手。'],controller:{type:'multi-button',buttons:[{id:'left',label:'左'},{id:'right',label:'右'}]},scoring:{unit:'競速分'},create:ctx=>new Game(ctx)})

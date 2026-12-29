@@ -279,6 +279,36 @@ function ensureGameStyles(): void {
     max-width: 210px;
   }
 }
+@container party-stage (min-width: 1180px) and (min-height: 680px) {
+  .tt-stage .ps-header { padding: 12px 92px 12px 20px; }
+  .tt-title-badge { font-size: clamp(18px, 1.35cqw, 22px); padding: 7px 18px; }
+  .tt-round-badge, .tt-cat-badge { font-size: clamp(16px, 1.2cqw, 20px); padding: 6px 15px; }
+  .tt-timer { font-size: clamp(24px, 1.8cqw, 30px); min-width: 82px; padding: 6px 16px; }
+  .tt-btn { font-size: clamp(16px, 1.2cqw, 20px); padding: 9px 18px; }
+  .tt-center { max-width: min(94%, 1520px); gap: 16px; }
+  .tt-spotlight { width: min(100%, 620px); }
+  .tt-spotlight .pa-spotlight-portrait .pa-avatar { width: 64px !important; height: 64px !important; }
+  .tt-spotlight .pa-spotlight-label { font-size: 14px; }
+  .tt-spotlight .pa-spotlight-name { font-size: clamp(20px, 1.5cqw, 26px); }
+  .tt-spotlight .pa-spotlight-sub { font-size: clamp(15px, 1.1cqw, 18px); }
+  .tt-spotlight .pa-spotlight-badge { font-size: 16px; padding: 5px 13px; }
+  .tt-question { font-size: clamp(32px, 3cqw, 48px); max-width: 1380px; }
+  .tt-options { max-width: 1460px; gap: 24px; }
+  .tt-option { padding: 28px 26px; gap: 10px; }
+  .tt-pick-badge { font-size: 17px; padding: 4px 15px; }
+  .tt-opt-key { font-size: 20px; }
+  .tt-opt-text { font-size: clamp(26px, 2.4cqw, 42px); }
+  .tt-opt-stat { font-size: clamp(22px, 1.8cqw, 30px); }
+  .tt-reveal-bar-wrap { width: min(100%, 1460px); }
+  .tt-reveal-bar { height: 18px; }
+  .tt-reveal-summary { font-size: clamp(20px, 1.5cqw, 26px); }
+  .tt-hint { font-size: clamp(18px, 1.35cqw, 24px); }
+  .tt-roster-strip { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .tt-roster-card { padding: 8px 12px; gap: 10px; }
+  .tt-roster-name { font-size: clamp(16px, 1.1cqw, 19px); }
+  .tt-roster-status { font-size: clamp(13px, 0.9cqw, 16px); }
+  .tt-roster-score { font-size: clamp(20px, 1.4cqw, 24px); }
+}
 `
   document.head.appendChild(style)
 }

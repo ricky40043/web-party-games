@@ -155,6 +155,30 @@ function ensureGameStyles(): void {
   .spy-seat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .spy-seat-name { font-size: 14px; }
 }
+@container party-stage (min-width: 1180px) and (min-height: 680px) {
+  .spy-stage .ps-header { padding: 12px 92px 12px 20px; }
+  .spy-title-badge { font-size: clamp(18px, 1.35cqw, 22px); padding: 7px 18px; }
+  .spy-round-badge, .spy-cat-badge { font-size: clamp(16px, 1.2cqw, 20px); padding: 6px 15px; }
+  .spy-timer { font-size: clamp(24px, 1.7cqw, 30px); min-width: 78px; padding: 6px 16px; }
+  .spy-btn { font-size: clamp(16px, 1.2cqw, 20px); padding: 9px 18px; }
+  .spy-center { max-width: min(94%, 1540px); gap: 16px; }
+  .spy-banner { font-size: clamp(24px, 2cqw, 34px); padding: 14px 24px; }
+  .spy-spotlight { width: min(100%, 680px); }
+  .spy-spotlight .pa-spotlight-portrait .pa-avatar { width: 64px !important; height: 64px !important; }
+  .spy-spotlight .pa-spotlight-label { font-size: 14px; }
+  .spy-spotlight .pa-spotlight-name { font-size: clamp(20px, 1.5cqw, 26px); }
+  .spy-spotlight .pa-spotlight-sub { font-size: clamp(15px, 1.1cqw, 18px); }
+  .spy-spotlight .pa-spotlight-badge { font-size: 16px; padding: 5px 13px; }
+  .spy-villains-row .pa-spotlight { flex: 1 1 280px; max-width: 440px; }
+  .spy-seat-grid { grid-template-columns: repeat(auto-fit, minmax(clamp(270px, 21cqw, 330px), 1fr)); gap: 16px; }
+  .spy-seat { padding: 16px 14px; gap: 10px; }
+  .spy-seat .pa-avatar { width: 68px !important; height: 68px !important; }
+  .spy-seat-name { font-size: clamp(18px, 1.3cqw, 22px); }
+  .spy-seat .ps-badge { font-size: clamp(14px, 1cqw, 17px); padding: 4px 12px; }
+  .spy-speech-note { font-size: clamp(15px, 1.05cqw, 18px); padding: 6px 12px; }
+  .spy-votes { font-size: clamp(16px, 1.15cqw, 19px); }
+  .spy-footer-bar { font-size: clamp(16px, 1.2cqw, 20px); }
+}
 `
   document.head.appendChild(style)
 }

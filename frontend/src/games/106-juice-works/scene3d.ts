@@ -58,7 +58,7 @@ export class JuiceScene{
       const list=this.workers.filter(w=>w.station===station&&L.stationsOf(w.id).includes(station as 0|1|2))
       this.workers.filter(w=>w.station===station).forEach(w=>{w.ch.root.visible=list.includes(w)})
       const width=440/Math.max(1,list.length)
-      list.forEach((w,k)=>{const ch=w.ch;ch.root.scale.setScalar(Math.min(0.63,width/145));ch.root.position.set(px(X[station]-220+(k+0.5)*width),py(850),0.8);ch.setAnimation(now-(press.get(w.id)??-9)<0.25?'swing':'idle');ch.update(dt)})
+      list.forEach((w,k)=>{const ch=w.ch;ch.root.scale.setScalar(Math.min(0.9,width/125));ch.root.position.set(px(X[station]-220+(k+0.5)*width),py(850),0.8);ch.setAnimation(now-(press.get(w.id)??-9)<0.25?'swing':'idle');ch.update(dt)})
     }
     this.engine.renderFlat(this.cam)
   }

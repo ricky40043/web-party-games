@@ -255,7 +255,7 @@ class BalanceTray implements MiniGame {
           ch.setAnimation('idle', 1)
         }
       }
-      ch.stepUp(1.5, st.baseHeight)
+      ch.stepUp(1.95, st.baseHeight) // 站高一點，上半身才不會被托盤擋住
       ch.pin(tray.outAt === null ? edgePins(st.trayPivot, { x: 0, y: 0.1, z: -1.55 }, 0.45) : null)
       ch.update(dt)
     })

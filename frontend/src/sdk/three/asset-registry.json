@@ -357,18 +357,18 @@
         "maps": {
           "roughnessMap": {
             "url": "/game-assets/materials/rabdentse_ruins_wall/roughnessMap.jpg",
-            "bytes": 2978836,
-            "sha256": "99c4abf935a874fb16c436e17b5148fa762d9a58041954e11603c88da3c5bb6f"
+            "bytes": 103907,
+            "sha256": "72461ee1d4b5b0040cb871472f2d35b895d2ee8ab927c183aaeb8dac67cd53b3"
           },
           "map": {
             "url": "/game-assets/materials/rabdentse_ruins_wall/map.jpg",
-            "bytes": 3333733,
-            "sha256": "47d03e4fef1ac5c57a35cadfdf1c4ce00a09c000c9dfca6d9ae90c7cadcb17d0"
+            "bytes": 230342,
+            "sha256": "566f29fd989c79c148eda5e714bf9735553ef1c0180a3c437e7497f102c0f463"
           },
           "normalMap": {
             "url": "/game-assets/materials/rabdentse_ruins_wall/normalMap.jpg",
-            "bytes": 5195187,
-            "sha256": "b13aead3e6c3d4e7e4ddc53d353139310dd60496a92e646b311553adfda6f5c8"
+            "bytes": 1194110,
+            "sha256": "7b4d9a1d7e02d6a7f5af8903b97b632b3fd88e070784c05d680d6b315965e8ed"
           }
         }
       }
@@ -706,18 +706,18 @@
         "maps": {
           "map": {
             "url": "/game-assets/materials/metal_064/map.jpg",
-            "bytes": 1388796,
-            "sha256": "037dd5c4cd6edd3ed3499dd92306e1643b2ebff435cb64d6af4cd901f1b6be88"
+            "bytes": 73038,
+            "sha256": "3f3a6548ba23d45a6ea6c969019171527f39c3ba26e1468d60b8f0228286bd8e"
           },
           "normalMap": {
             "url": "/game-assets/materials/metal_064/normalMap.jpg",
-            "bytes": 643386,
-            "sha256": "29c0604a39fa72d023f2878fa15c057ac1411df0b315485afc0cc0f247c1b6c3"
+            "bytes": 13795,
+            "sha256": "c8c56cf0269e53468a4e445c241015139d188a0c1803caaee4689f368ae821bb"
           },
           "roughnessMap": {
             "url": "/game-assets/materials/metal_064/roughnessMap.jpg",
-            "bytes": 844428,
-            "sha256": "ee5b95a55af3b9c2f01351e00a14899fc56a06cb3610ac0fb041a8cc4af0f594"
+            "bytes": 315585,
+            "sha256": "3927e0384a7abd1e841f4e491aa0df4fbe21bb0b270916857999d2fd7d4973c2"
           }
         }
       }
@@ -738,18 +738,18 @@
         "maps": {
           "map": {
             "url": "/game-assets/materials/marble_012/map.jpg",
-            "bytes": 1220876,
-            "sha256": "a34b55c889c6b3819d2c351b6409bfd0baf0a0a55b073441850627dfebcdcd1e"
+            "bytes": 206572,
+            "sha256": "9cc8f3743467608b212c430ded30270a68a8db5873958cafdc30aafa6a7cb2b8"
           },
           "normalMap": {
             "url": "/game-assets/materials/marble_012/normalMap.jpg",
-            "bytes": 342955,
-            "sha256": "2e9a56525ffbb7e80854b19985a5c921f91192698ea337f4834192479ba0063b"
+            "bytes": 12518,
+            "sha256": "984d0d53ee8d8ffeb9af3fd10615369e99882853f53c24c0a0a2cd4b0294c5d1"
           },
           "roughnessMap": {
             "url": "/game-assets/materials/marble_012/roughnessMap.jpg",
-            "bytes": 535814,
-            "sha256": "f7afd636d6cca0b470549959c514976186df58ac1013016b6c3919910a6d3a04"
+            "bytes": 75793,
+            "sha256": "6e4cf80081e590a30a3b752e6afeb7cc38ca123b8eb7488f29182994dab849f6"
           }
         }
       }
@@ -770,18 +770,18 @@
         "maps": {
           "map": {
             "url": "/game-assets/materials/tiles_141/map.jpg",
-            "bytes": 1135438,
-            "sha256": "5ad047e2b23efe633ed4654d7dc5856988e7d643ca66a7b1e7aaa97093dc3294"
+            "bytes": 126749,
+            "sha256": "d2d7536a3b028354f088f4c597616b604dad49f18dc79a82f6b45f004558f400"
           },
           "normalMap": {
             "url": "/game-assets/materials/tiles_141/normalMap.jpg",
-            "bytes": 703536,
-            "sha256": "2e4899df376672ee6b7f9e6fd3002ee6505eb415dfe93ff3fb6edf1b0a23a3dd"
+            "bytes": 42491,
+            "sha256": "d4b2ff26f9d88df3bb5c731ffa247c10dceab30179882dc2eb1b920ca20a3ee0"
           },
           "roughnessMap": {
             "url": "/game-assets/materials/tiles_141/roughnessMap.jpg",
-            "bytes": 578826,
-            "sha256": "174765746f9bc49f03d5989efdde4da1d490479e162a423bd0cb723d0682c624"
+            "bytes": 91822,
+            "sha256": "6f50549c410b6ea0bdfc10f495f46f76962fdbd43e95c9d03ea8f27baf573149"
           }
         }
       }

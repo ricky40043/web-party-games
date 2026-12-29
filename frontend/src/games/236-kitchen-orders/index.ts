@@ -12,7 +12,7 @@ private deliveryFx=new Map<string,number>()
  protected renderGame(_dt:number,now:number){const q=this.logic.cart(now);this.trolley.position.set(q.x,0,q.z);for(let s=0;s<2;s++)(this.signs[s].material as THREE.MeshStandardMaterial).color.setHex(this.palette[this.logic.orders[s]]);for(const id of this.logic.ids){const p=this.logic.players[id],k=this.logic.carry[id],m=this.cargo.get(id)!;this.actor(id,p.x,.06,p.z,now);if(this.started&&p.score>(this.deliveryFx.get(id)??0))this.particles.spawnConfetti(p.x,1.2,p.z,12);this.deliveryFx.set(id,p.score);m.visible=k>=0;if(k>=0)(m.material as THREE.MeshStandardMaterial).color.setHex(this.palette[k])}this.snapshot(now,{orders:this.logic.orders,carry:this.logic.carry,teamOf:this.logic.teamOf,stations:this.logic.stations,cart:q})}
 protected status(id:string){const s=this.logic.teamOf[id],k=this.logic.carry[id];return '訂單：'+this.names[this.logic.orders[s]]+'｜'+(k<0?'前往取料':'持有 '+this.names[k])}
 protected visual(id:string){return {kind:'text' as const,title:'目前訂單',text:this.status(id)}}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅隊：'+this.names[this.logic.orders[0]]+'｜藍隊：'+this.names[this.logic.orders[1]],960,126,27,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊：'+this.names[this.logic.orders[0]]+'｜藍隊：'+this.names[this.logic.orders[1]],27)}
 protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"236-kitchen-orders",thumbnail:"🍅",instructions:["看手機訂單，移到對應食材站按取放。","搬回己方櫃台交付；拿錯可回原站放回。","避開服務車，時間到得分較多隊勝。"],controller:{"type":"joystick","actionButton":"取放"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

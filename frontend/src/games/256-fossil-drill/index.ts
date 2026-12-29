@@ -12,7 +12,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private completeFx=new Set<string>()
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],r=this.rigs.get(id)!,n=this.logic.progress[id];this.actor(id,p.x,.18,p.z,now);r.drill.position.set(p.x,.03,p.z+.36);r.bit.rotation.y=now*11;const c=this.chars.get(id)!;c.setFacing(0);c.pin(p.out?null:barPins(r.drill,.24,.92));r.points.forEach((m,i)=>{(m.material as THREE.MeshStandardMaterial).color.setHex(i<=n?0x67c9a1:i===n+1?0xf0c56f:0x6b7381);m.scale.setScalar(i===n+1?1.35:1)});r.fossil.position.y=n>=40?.2+.07*Math.sin(now*6):0;if(this.started&&n>=40&&!this.completeFx.has(id)){this.completeFx.add(id);const v=r.fossil.getWorldPosition(new THREE.Vector3());this.particles.spawnConfetti(v.x,v.y+.5,v.z,20)}if(Math.hypot(p.dx,p.dz)>.15&&!p.out)this.spark(id,p.x,.23,p.z,0xd6c6ab,2)}this.snapshot(now,{path:this.logic.path,progress:this.logic.progress})}
 protected status(id:string){return this.logic.players[id].out?'偏離輪廓，停止鑽切':'輪廓 '+this.logic.progress[id]+'/'+this.logic.sampleCount+'｜精確度 '+this.logic.players[id].score+'%'}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'沿金色提示點鑽切｜偏離太遠即停止',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'沿金色提示點鑽切｜偏離太遠即停止')}
 
 }
 export default defineGame({gameId:"256-fossil-drill",thumbnail:"🦴",instructions:["搖桿移動鑽頭，依序沿輪廓前進。","越接近金色提示點得分越高。","偏離輪廓過遠停止鑽切。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

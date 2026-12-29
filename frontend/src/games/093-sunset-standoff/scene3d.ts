@@ -12,6 +12,10 @@ function box(w:number,h:number,d:number,color:THREE.ColorRepresentation,x=0,y=0,
 
 const px=(x:number)=>(x-960)/100
 const py=(y:number)=>(540-y)/100
+/** 一個掩體區（寬 500）裡 n 個人怎麼站：人少就放大，超過 4 人排前後兩排。 */
+export function coverLayout(n:number){
+  return n<=3?{scale:0.82,cols:3,gap:150}:n===4?{scale:0.7,cols:4,gap:118}:{scale:0.6,cols:4,gap:112}
+}
 function camera(){
   const c=new THREE.OrthographicCamera(-9.6,9.6,5.4,-5.4,0.1,80)
   c.position.set(0,0,30);c.lookAt(0,0,0);return c
@@ -73,15 +77,15 @@ export class SunsetScene {
     this.chars.forEach(ch=>{ch.root.visible=false})
     if(keeper&&phase!=='done'){
       const ch=this.chars.get(keeper)
-      if(ch){ch.root.visible=true;ch.root.position.set(px(960),py(1000),0.65);ch.root.scale.setScalar(0.58);ch.setFacing(Math.PI);ch.setAnimation(reveal&&t<1?'swing':'idle');ch.update(dt)}
+      if(ch){ch.root.visible=true;ch.root.position.set(px(960),py(1045),0.65);ch.root.scale.setScalar(0.88);ch.setFacing(Math.PI);ch.setAnimation(reveal&&t<1?'swing':'idle');ch.update(dt)}
     }
     if(reveal&&last){
       for(let z=0;z<3;z++){
-        const ids=Object.keys(last.choices).filter(id=>last.choices[id]===z),cols=Math.min(4,ids.length)
+        const ids=Object.keys(last.choices).filter(id=>last.choices[id]===z),{scale,cols,gap}=coverLayout(ids.length)
         ids.forEach((id,i)=>{
           const ch=this.chars.get(id);if(!ch)return
-          ch.root.visible=true;ch.root.scale.setScalar(ids.length>4?0.42:0.50);ch.setFacing(0)
-          ch.root.position.set(px(ZONE[z]+(i%cols-(cols-1)/2)*105),py(740+Math.floor(i/cols)*88),0.9)
+          ch.root.visible=true;ch.root.scale.setScalar(scale);ch.setFacing(0)
+          ch.root.position.set(px(ZONE[z]+(i%cols-(Math.min(cols,ids.length-(i<cols?0:cols))-1)/2)*gap),py(ids.length>cols&&i<cols?672:748),i<cols?0.9:1.2)
           ch.setAnimation(t>=1?(last.wet.includes(id)?'hit':'victory'):'idle');ch.update(dt)
         })
       }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { detectSoftwareRenderer } from '@/sdk/three/lobby-frame-pacing'
 
 const props = withDefaults(defineProps<{ mode?: 'round' | 'grand' }>(), { mode: 'round' })
 const canvasRef = ref<HTMLCanvasElement | null>(null)
@@ -44,20 +45,27 @@ interface Rocket {
 const COLORS = ['#ffd23f', '#ff4d6d', '#38bdf8', '#4ade80', '#c084fc', '#fb923c', '#f472b6', '#ffffff']
 
 let rafId = 0
+let frameTimer: ReturnType<typeof setTimeout> | undefined
+let disposed = false
 let resizeObs: ResizeObserver | null = null
 
 onMounted(() => {
+  disposed = false
+  rafId = 0
+  frameTimer = undefined
   const canvas = canvasRef.value
   if (!canvas) return
   const ctx = canvas.getContext('2d')
   if (!ctx) return
+  const soft = detectSoftwareRenderer()
+  const scale = (n: number) => (soft ? Math.max(4, Math.round(n * 0.3)) : n)
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   let width = 1280
   let height = 720
   const resize = () => {
     const rect = canvas.getBoundingClientRect()
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const dpr = soft ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     width = Math.max(300, rect.width || window.innerWidth)
     height = Math.max(200, rect.height || window.innerHeight)
     canvas.width = Math.round(width * dpr)
@@ -130,7 +138,7 @@ onMounted(() => {
   }
 
   const explode = (x: number, y: number, baseColor: string) => {
-    const count = props.mode === 'grand' ? 54 : 28
+    const count = scale(props.mode === 'grand' ? 54 : 28)
     const altColor = COLORS[Math.floor(Math.random() * COLORS.length)]
     for (let i = 0; i < count; i++) {
       const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16
@@ -150,10 +158,10 @@ onMounted(() => {
   }
 
   // 初始大爆發
-  spawnCannon(true, props.mode === 'grand' ? 55 : 34)
-  spawnCannon(false, props.mode === 'grand' ? 55 : 34)
+  spawnCannon(true, scale(props.mode === 'grand' ? 55 : 34))
+  spawnCannon(false, scale(props.mode === 'grand' ? 55 : 34))
   if (props.mode === 'grand') {
-    spawnRain(65)
+    spawnRain(scale(65))
     explode(width * 0.25, height * 0.24, '#ffd23f')
     explode(width * 0.75, height * 0.22, '#ff4d6d')
     explode(width * 0.5, height * 0.18, '#38bdf8')
@@ -169,6 +177,8 @@ onMounted(() => {
   let cannonAcc = 0
 
   const tick = (now: number) => {
+    rafId = 0
+    if (disposed) return
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
     last = now
     elapsed += dt
@@ -202,7 +212,7 @@ onMounted(() => {
       rainAcc += dt
       if (rainAcc >= (props.mode === 'grand' ? 0.14 : 0.32)) {
         rainAcc = 0
-        spawnRain(props.mode === 'grand' ? 5 : 2)
+        spawnRain(scale(props.mode === 'grand' ? 5 : 2))
       }
       if (props.mode === 'grand') {
         rocketAcc += dt
@@ -213,8 +223,8 @@ onMounted(() => {
         cannonAcc += dt
         if (cannonAcc >= 3.8) {
           cannonAcc = 0
-          spawnCannon(true, 26)
-          spawnCannon(false, 26)
+          spawnCannon(true, scale(26))
+          spawnCannon(false, scale(26))
         }
       }
     }
@@ -227,8 +237,10 @@ onMounted(() => {
       r.vy += 460 * dt
       ctx.save()
       ctx.fillStyle = '#ffffff'
-      ctx.shadowColor = r.color
-      ctx.shadowBlur = 12
+      if (!soft) {
+        ctx.shadowColor = r.color
+        ctx.shadowBlur = 12
+      }
       ctx.beginPath()
       ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2)
       ctx.fill()
@@ -298,14 +310,27 @@ onMounted(() => {
       ctx.restore()
     }
 
-    rafId = requestAnimationFrame(tick)
+    if (soft) {
+      frameTimer = setTimeout(() => {
+        frameTimer = undefined
+        if (!disposed) rafId = requestAnimationFrame(tick)
+      }, 100)
+    } else {
+      rafId = requestAnimationFrame(tick)
+    }
   }
 
   rafId = requestAnimationFrame(tick)
 })
 
 onBeforeUnmount(() => {
+  disposed = true
+  if (frameTimer !== undefined) {
+    clearTimeout(frameTimer)
+    frameTimer = undefined
+  }
   cancelAnimationFrame(rafId)
+  rafId = 0
   resizeObs?.disconnect()
   resizeObs = null
 })

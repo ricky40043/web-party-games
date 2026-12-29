@@ -24,6 +24,6 @@ class Game extends ExpansionRound{
   c.pin({leftHand:palm(-1),rightHand:palm(1)});c.setAnimation('run')}
  protected renderGame(dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],m=this.paddles.get(id)!,c=this.chars.get(id)!;m.position.set(p.x,.32,-p.y);this.push(id,c,p,dt)}this.puck.position.set(this.logic.puck.x,.16,-this.logic.puck.y);this.puck.rotation.y=now*6;this.engine.canvas.dataset.previewHockey=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),puck:this.logic.puck})}
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅隊 '+this.logic.goals.red+' : '+this.logic.goals.blue+' 藍隊｜先3球勝',960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.goals.red+' : '+this.logic.goals.blue+' 藍隊｜先3球勝',30)}
 }
 export default defineGame({gameId:"167-speed-hockey",thumbnail:"🏒",instructions:["上下推搖桿移動擋板，不可左右移動。","球每次碰擋板都會加速，利用擋板偏心反彈改變角度。","先達目標球數或60秒結束領先隊獲勝。"],controller:{"type":"joystick"},scoring:{unit:"團隊進球"},create:ctx=>new Game(ctx)})

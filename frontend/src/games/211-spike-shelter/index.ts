@@ -11,7 +11,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){const a=this.logic.attack;for(let d=0;d<4;d++)for(let i=0;i<4;i++){const g=this.rods[d][i],m=this.warnings[d][i],active=!!a&&a.dir===d&&now>=a.start&&now<=a.end;g.visible=active&&now>=a!.at;m.visible=active;const f=active?Math.max(0,Math.min(1,(now-a!.at)/.25)):0;g.scale.z=Math.max(.05,this.logic.length(d,this.logic.lanes[i])*f/1.4);m.scale.y=1}for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,id===this.logic.solo?.3:.08,p.z,now)}this.snapshot(now,{solo:this.logic.solo,shields:this.logic.shields,attack:this.logic.attack,lanes:this.logic.lanes})}
  protected status(id:string){return id===this.logic.solo?'選方向｜按觸發機關':this.logic.players[id].out?'已淘汰':'避開黃色光帶｜掩體後方安全'}
  protected visual(id:string){if(id!==this.logic.solo)return null;const p=this.logic.players[id],dir=Math.hypot(p.dx,p.dz)<.25?4:Math.abs(p.dx)>Math.abs(p.dz)?p.dx>0?1:3:p.dz>0?2:0;return {kind:'grid' as const,title:'機關方向',rows:3,cols:3,cells:[-1,0,-1,3,4,1,-1,2,-1].map(i=>({text:i<0?'':['↑','→','↓','←','●'][i],selected:i===dir,muted:i<0}))}}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'四向機關｜剩餘逃生者 '+this.logic.crew.filter(id=>!this.logic.players[id].out).length,960,126,27,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'四向機關｜剩餘逃生者 '+this.logic.crew.filter(id=>!this.logic.players[id].out).length,27)}
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"211-spike-shelter",thumbnail:"⚙️",instructions:["機關手以搖桿選擇四個方向，按鍵發射該方向的四根伸縮柱。","逃生隊利用預警光帶閃避；方形掩體能截斷柱的行進路徑。","20秒內所有逃生者淘汰則機關手勝，否則逃生隊勝。"],controller:{"type":"joystick","actionButton":"觸發機關"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

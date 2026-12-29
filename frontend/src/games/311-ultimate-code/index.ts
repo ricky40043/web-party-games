@@ -246,19 +246,150 @@ function ensureStyles() {
       font-size: 12px;
       min-width: 0;
     }
+    .uc-finish-btn {
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(15,23,42,0.58);
+      color: #fff;
+    }
+    .uc-tension-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+    }
+    .uc-bound-label {
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .uc-ruler-track {
+      position: relative;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(255,255,255,0.16);
+      overflow: visible;
+    }
+    .uc-ruler-marker-tag {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-bottom: 2px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      color: #fff;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .uc-ruler-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.52);
+      padding: 0 2px;
+    }
+    .uc-turn-progress {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    .uc-turn-hint {
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.85);
+    }
+    .uc-boom-head {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #fde68a;
+    }
+    .uc-boom-code {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 20px;
+      color: #fef08a;
+    }
+    .uc-boom-body {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .uc-boom-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.78);
+    }
+    .uc-finish-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde68a;
+    }
+    .uc-finish-body {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .uc-history-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+    .uc-history-count {
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.52);
+    }
+    .uc-history-empty {
+      padding: 10px 6px;
+      text-align: center;
+      color: rgba(255,255,255,0.48);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .uc-history-guess {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .uc-history-dir {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .uc-roster-strip {
-      justify-content: safe center;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      overflow: visible;
+      padding: 2px 0;
     }
     .uc-roster-card {
       display: flex;
       align-items: center;
       gap: 6px;
       padding: 4px 8px 4px 5px;
-      border-radius: 999px;
+      border-radius: 14px;
       border: 1.5px solid rgba(255,255,255,0.14);
       background: rgba(15,23,42,0.58);
+      width: 100%;
       min-width: 0;
-      max-width: 224px;
+      max-width: none;
     }
     .uc-roster-card.uc-is-turn {
       border-color: #fb923c;
@@ -289,7 +420,7 @@ function ensureStyles() {
       overflow: hidden;
       white-space: normal;
       word-break: break-word;
-      max-width: 148px;
+      max-width: none;
     }
     .uc-roster-score {
       font-family: ui-monospace, SFMono-Regular, monospace;
@@ -323,7 +454,63 @@ function ensureStyles() {
       .uc-range-num { font-size: clamp(34px, 11cqw, 52px); }
       .uc-range-tilde { font-size: 26px; }
       .uc-status-bar { padding: 6px 8px; }
-      .uc-roster-strip { justify-content: flex-start; }
+      .uc-roster-strip {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+      .uc-roster-card {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 148px;
+        max-width: 210px;
+      }
+    }
+    @container party-stage (min-width: 1180px) and (min-height: 680px) {
+      .uc-stage-root .ps-header { padding: 12px 92px 12px 20px; }
+      .uc-stage-root .ps-header .ps-badge { font-size: clamp(16px, 1.2cqw, 20px); padding: 6px 15px; }
+      .uc-finish-btn { font-size: clamp(15px, 1.1cqw, 18px); padding: 8px 16px; }
+      .uc-stage-root .ps-center { max-width: min(95%, 1600px); }
+      .uc-stage-root .ps-split-stage { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 20px; }
+      .uc-arena-card { padding: 24px 28px; gap: 16px; }
+      .uc-bomb-wrap { width: 144px; height: 144px; }
+      .uc-bomb-svg { width: 138px; height: 138px; }
+      .uc-boom-emoji { font-size: 94px; }
+      .uc-tension-label, .uc-bound-label { font-size: clamp(16px, 1.2cqw, 20px); }
+      .uc-range-num { font-size: clamp(72px, 7.2cqw, 118px); }
+      .uc-range-tilde { font-size: clamp(44px, 4.4cqw, 70px); }
+      .uc-ruler-wrap { max-width: 960px; gap: 8px; }
+      .uc-ruler-track { height: 26px; }
+      .uc-ruler-marker-tag { font-size: 15px; padding: 2px 9px; }
+      .uc-ruler-ticks { font-size: 15px; }
+      .uc-status-bar { padding: 14px 18px; gap: 8px; }
+      .uc-turn-progress { height: 10px; }
+      .uc-turn-hint { font-size: clamp(18px, 1.4cqw, 23px); }
+      .uc-boom-head { font-size: clamp(17px, 1.3cqw, 21px); }
+      .uc-boom-code { font-size: clamp(28px, 2.2cqw, 36px); }
+      .uc-boom-body { font-size: clamp(18px, 1.45cqw, 24px); }
+      .uc-boom-sub { font-size: clamp(15px, 1.15cqw, 19px); }
+      .uc-finish-title { font-size: clamp(18px, 1.4cqw, 22px); }
+      .uc-finish-body { font-size: clamp(22px, 1.7cqw, 28px); }
+      .uc-side-col { gap: 14px; }
+      .uc-side-col .pa-spotlight-sm.pa-spotlight-hero .pa-spotlight-portrait { height: 148px; max-width: 164px; }
+      .uc-side-col .pa-spotlight-label { font-size: 14px; }
+      .uc-side-col .pa-spotlight-sm .pa-spotlight-name { font-size: clamp(20px, 1.45cqw, 25px); }
+      .uc-side-col .pa-spotlight-sub { font-size: clamp(15px, 1.1cqw, 18px); }
+      .uc-side-col .pa-spotlight-badge { font-size: 16px; }
+      .uc-history-card { max-height: 290px; padding: 14px 16px; }
+      .uc-history-title { font-size: 17px; }
+      .uc-history-count { font-size: 14px; }
+      .uc-history-empty { font-size: 15px; }
+      .uc-history-row { font-size: 16px; padding: 7px 10px; }
+      .uc-history-guess { font-size: 19px; }
+      .uc-history-dir { font-size: 14px; }
+      .uc-roster-strip { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 10px; }
+      .uc-roster-card { padding: 6px 12px 6px 8px; gap: 9px; max-width: none; }
+      .uc-roster-card .pa-avatar { width: 44px !important; height: 44px !important; }
+      .uc-roster-name { font-size: clamp(15px, 1.05cqw, 18px); max-width: none; }
+      .uc-roster-score { font-size: clamp(13px, 0.95cqw, 16px); }
     }
   `
   document.head.appendChild(style)
@@ -483,7 +670,7 @@ function create(ctx: GameContext): MiniGame {
     // 歷史縮圈紀錄（寬螢幕顯示最新 4 筆於右側欄）
     const recentHistory = engine.history.slice(-4).reverse()
     const historyHtml = recentHistory.length === 0
-      ? '<div style="padding:10px 6px;text-align:center;color:rgba(255,255,255,0.48);font-size:12px;font-weight:700;">等待第一位玩家出手…</div>'
+      ? '<div class="uc-history-empty">等待第一位玩家出手…</div>'
       : recentHistory.map((item) => {
           const dir = directionLabel(item.direction)
           const p = resolveAvatarPlayer(item.playerId, {
@@ -495,8 +682,8 @@ function create(ctx: GameContext): MiniGame {
             <div class="uc-history-row" style="border:1px solid ${item.direction === 'boom' ? 'rgba(244,63,94,0.65)' : 'rgba(255,255,255,0.1)'};">
               ${renderAvatarHtml(p, { size: 22, view: 'head', ringColor: item.hex })}
               <span style="font-weight:800;color:rgba(255,255,255,0.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">${escapePartyHtml(item.playerName)}</span>
-              <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;">${item.guess}</span>
-              <span style="font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;background:${dir.bg};color:${dir.color};white-space:nowrap;flex-shrink:0;">${dir.text}</span>
+              <span class="uc-history-guess">${item.guess}</span>
+              <span class="uc-history-dir" style="background:${dir.bg};color:${dir.color};">${dir.text}</span>
             </div>`
         }).join('')
 
@@ -534,29 +721,29 @@ function create(ctx: GameContext): MiniGame {
       const boom = engine.lastBoom
       statusBanner = `
         <div class="uc-status-bar" style="background:rgba(127,29,29,0.72);border:1.5px solid #fb7185;box-shadow:0 0 28px rgba(244,63,94,0.45);">
-          <div style="font-size:12px;font-weight:900;letter-spacing:0.16em;color:#fde68a;">BOOM!! 終極密碼是 <span style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:20px;color:#fef08a;">${boom.bomb}</span></div>
-          <div style="font-size:13px;font-weight:900;color:#fff;">
+          <div class="uc-boom-head">BOOM!! 終極密碼是 <span class="uc-boom-code">${boom.bomb}</span></div>
+          <div class="uc-boom-body">
             ${escapePartyHtml(boom.playerName)} 踩雷 +0 分 ｜ <span style="color:#86efac;">其餘全員 +100 分</span>
           </div>
-          <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.78);">
+          <div class="uc-boom-sub">
             ${engine.round >= engine.totalRounds ? '即將揭曉最終排名…' : `第 ${engine.round + 1} 局將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`}
           </div>
         </div>`
     } else if (isFinished) {
       statusBanner = `
         <div class="uc-status-bar" style="background:rgba(15,23,42,0.74);border:1.5px solid #facc15;">
-          <div style="font-size:13px;font-weight:900;color:#fde68a;">🏁 全部局數結束</div>
-          <div style="font-size:15px;font-weight:900;color:#fff;">
+          <div class="uc-finish-title">🏁 全部局數結束</div>
+          <div class="uc-finish-body">
             ${champ ? `👑 ${escapePartyHtml(champ.name)} 奪冠（${champ.score} 分 · 中彈 ${champ.hits} 次）` : '比賽結束'}
           </div>
         </div>`
     } else {
       statusBanner = `
         <div class="uc-status-bar" style="background:rgba(15,23,42,0.58);border:1.5px solid ${cur ? `${cur.hex}aa` : 'rgba(255,255,255,0.18)'};">
-          <div style="height:7px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+          <div class="uc-turn-progress">
             <div style="height:100%;width:${timePct.toFixed(1)}%;border-radius:999px;background:${secLeft <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#fbbf24,#f97316)'};transition:width 0.18s linear;"></div>
           </div>
-          <div style="font-size:12px;font-weight:800;color:rgba(255,255,255,0.85);">
+          <div class="uc-turn-hint">
             ${engine.availableCount === 1
               ? `<span style="color:#fda4af;font-weight:900;">⚠️ 只剩下最後一個數字 ${engine.min + 1}！避無可避！</span>`
               : `請在手機輸入 <span style="color:#fde68a;font-weight:900;">${engine.min + 1} ～ ${engine.max - 1}</span> 之間的整數（剩 <span style="color:${secLeft <= 5 ? '#fda4af' : '#fde68a'};font-weight:900;">${secLeft}s</span>）`}
@@ -578,7 +765,7 @@ function create(ctx: GameContext): MiniGame {
           <span class="ps-badge" style="background:rgba(251,146,60,0.22);border:1px solid ${heat.main}88;color:#fed7aa;">剩 ${engine.availableCount} 數</span>
         </div>
         <div class="ps-header-group">
-          ${!isFinished ? `<button type="button" class="ps-btn" data-act="finish" style="cursor:pointer;border:1px solid rgba(255,255,255,0.24);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;background:rgba(15,23,42,0.58);color:#fff;">立即結算</button>` : ''}
+          ${!isFinished ? `<button type="button" class="ps-btn uc-finish-btn" data-act="finish">立即結算</button>` : ''}
         </div>
       </header>
 
@@ -588,32 +775,32 @@ function create(ctx: GameContext): MiniGame {
             <section class="ps-card uc-arena-card">
               <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
                 ${bombSvg(tension, isBoom)}
-                <div style="font-size:11px;font-weight:900;letter-spacing:0.14em;color:${isBoom ? '#fecdd3' : heat.fuse};">
+                <div class="uc-tension-label" style="color:${isBoom ? '#fecdd3' : heat.fuse};">
                   ${isBoom ? 'DETONATED' : tension >= 0.75 ? '極度危險・隨時引爆' : tension >= 0.45 ? '溫度急升・步步逼近' : '安全距離尚寬・小心縮圈'}
                 </div>
               </div>
 
               <div class="uc-range-row">
                 <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
-                  <span style="font-size:11px;font-weight:800;color:#7dd3fc;">下限（不含）</span>
+                  <span class="uc-bound-label" style="color:#7dd3fc;">下限（不含）</span>
                   <div class="uc-range-num" style="color:#e0f2fe;text-shadow:0 0 22px rgba(56,189,248,0.45);${minAnim}">${engine.min}</div>
                 </div>
                 <div class="uc-range-tilde" style="color:${heat.main};text-shadow:0 0 16px ${heat.glow};">~</div>
                 <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
-                  <span style="font-size:11px;font-weight:800;color:#fcd34d;">上限（不含）</span>
+                  <span class="uc-bound-label" style="color:#fcd34d;">上限（不含）</span>
                   <div class="uc-range-num" style="color:#fef3c7;text-shadow:0 0 22px rgba(251,191,36,0.45);${maxAnim}">${engine.max}</div>
                 </div>
               </div>
 
               <div class="uc-ruler-wrap">
-                <div style="position:relative;height:20px;border-radius:999px;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.16);overflow:visible;">
+                <div class="uc-ruler-track">
                   <div style="position:absolute;top:2px;bottom:2px;left:${safeStartPct.toFixed(2)}%;width:${safeWidthPct.toFixed(2)}%;border-radius:999px;background:linear-gradient(90deg,#38bdf8 0%,${heat.main} 50%,#fbbf24 100%);box-shadow:0 0 16px ${heat.glow};transition:left 0.32s cubic-bezier(0.22,1,0.36,1),width 0.32s cubic-bezier(0.22,1,0.36,1);"></div>
                   ${markerPct !== null ? `
                     <div style="position:absolute;top:-5px;bottom:-5px;left:${markerPct.toFixed(2)}%;width:3px;margin-left:-1.5px;border-radius:3px;background:${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};box-shadow:0 0 8px ${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};">
-                      <div style="position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;background:${lastEntry?.direction === 'boom' ? '#e11d48' : 'rgba(15,23,42,0.92)'};color:#fff;white-space:nowrap;border:1px solid rgba(255,255,255,0.28);">${lastEntry?.guess}</div>
+                      <div class="uc-ruler-marker-tag" style="background:${lastEntry?.direction === 'boom' ? '#e11d48' : 'rgba(15,23,42,0.92)'};">${lastEntry?.guess}</div>
                     </div>` : ''}
                 </div>
-                <div style="display:flex;justify-content:space-between;font-family:ui-monospace,SFMono-Regular,monospace;font-size:10px;font-weight:800;color:rgba(255,255,255,0.52);padding:0 2px;">
+                <div class="uc-ruler-ticks">
                   <span>${tick1}</span><span>${tick2}</span><span>${tick3}</span><span>${tick4}</span><span>${tick5}</span>
                 </div>
               </div>
@@ -625,8 +812,8 @@ function create(ctx: GameContext): MiniGame {
               ${spotlightHtml}
               <div class="ps-card uc-history-card">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-                  <span style="font-size:12px;font-weight:900;color:#7dd3fc;">📜 近期縮圈</span>
-                  <span style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.52);">共 ${engine.history.length} 步</span>
+                  <span class="uc-history-title">📜 近期縮圈</span>
+                  <span class="uc-history-count">共 ${engine.history.length} 步</span>
                 </div>
                 <div class="uc-history-list">
                   ${historyHtml}

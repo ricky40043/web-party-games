@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private pointFx=[0,0]
  protected renderGame(_dt:number,now:number){for(let s=0;s<2;s++){if(this.started&&this.logic.points[s]>this.pointFx[s]){const v=this.volley.getWorldPosition(new THREE.Vector3());this.particles.spawnConfetti(v.x,v.y+.5,v.z,20)}this.pointFx[s]=this.logic.points[s]}const b=this.logic.ball,t=Math.max(0,Math.min(1,(now-b.start)/(b.end-b.start)));this.volley.position.set(b.x,.45+Math.sin(t*Math.PI)*4.4,b.z);this.volley.rotation.set(now*3,now*2,0);this.landing.position.set(b.toX,.1,b.toZ);for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.08+(now-p.last<.25?Math.sin(Math.max(0,now-p.last)/.25*Math.PI)*.55:0),p.z,now);this.marker.get(id)!.position.set(p.x,.09,p.z)}this.snapshot(now,{ball:b,points:this.logic.points,touches:this.logic.touches,teamOf:this.logic.teamOf,serveAt:this.logic.serveAt})}
 protected status(id:string){return '本隊 '+this.logic.touches[this.logic.teamOf[id]]+'/3觸｜靠近落點接球，上推扣球'}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅 '+this.logic.points[0]+' ： '+this.logic.points[1]+' 藍｜三觸內回擊｜先到 '+this.logic.winPoints+' 分',960,126,29,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.points[0]+' ： '+this.logic.points[1]+' 藍｜三觸內回擊｜先到 '+this.logic.winPoints+' 分',29)}
 protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"269-three-touch-volley",thumbnail:"🏐",instructions:["移動到球的落點附近按接球。","可托給隊友，上推或第三觸強制回擊。","球落地失分，先達指定分數的人獲勝。"],controller:{"type":"joystick","actionButton":"接球／扣球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -49,6 +49,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'接爆米花、避落石',this.logic.players[id].score+' 顆')}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'黃色落物得分，紅影落石扣半',960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'黃色落物得分，紅影落石扣半',29)}
 }
 export default defineGame({gameId:'124-popcorn-catch',thumbnail:'🍿',instructions:['用手機搖桿移動，跑到爆米花落點下面接住。','地面影子預告落點；紅色影子是落石，砸中會扣掉一半爆米花並暈眩一秒。','30秒內接到最多爆米花的人獲勝。'],controller:{type:'joystick'},scoring:{unit:'顆'},create:ctx=>new Game(ctx)})

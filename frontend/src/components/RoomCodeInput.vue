@@ -32,7 +32,7 @@ defineExpose({ focus: () => el.value?.focus() })
         class="relative grid aspect-[4/5] place-items-center rounded-2xl border-2 text-5xl font-black shadow-inner transition-all duration-150"
         :class="
           focused && active === i - 1
-            ? 'scale-105 border-party-400 bg-white/20 ring-4 ring-party-400/30'
+            ? 'border-party-400 bg-white/20 ring-4 ring-party-400/30'
             : digits[i - 1]
               ? 'border-white/50 bg-white/15'
               : 'border-white/20 bg-black/25'

@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir:'./e2e',
-  testMatch:'*.scenery.ts',
+  testMatch:process.env.SCENERY_TEST_MATCH||'expansion.scenery.ts',
   timeout:25*60*1000,
   workers:1,
   reporter:'list',

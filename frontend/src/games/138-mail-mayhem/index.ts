@@ -24,6 +24,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,this.logic.players[id].held?'交給郵差！':'拾取信件！',this.logic.players[id].score+' 分')}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'白信1分｜粉信3分｜交付才計分',960,126,29,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'白信1分｜粉信3分｜交付才計分',29)}
 }
 export default defineGame({gameId:'138-mail-mayhem',thumbnail:'✉️',instructions:['移動至落地信件即可拾取，每次最多拿一封。','追上移動中的藍衣郵差，自動交信計分。粉色信3分，普通信1分。','30秒內得分最高者勝。'],controller:{type:'joystick'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -9,7 +9,7 @@ import { useUIStore } from '@/stores/ui'
 import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
 import { checkRoom } from '@/utils/roomCheck'
-import { isTouchDevice, phoneSetupRequested } from '@/controllers/phone-preferences'
+import { isTouchDevice, phonePreferences, phoneSetupRequested } from '@/controllers/phone-preferences'
 
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
 const CharacterScene = defineAsyncComponent(() => import('@/components/CharacterScene.vue'))
@@ -40,6 +40,9 @@ const needName = ref(false)
 const joining = ref(false)
 const absorbing = ref(false)
 const queuedJoin = ref(false)
+const setupModalOpen = computed(
+  () => touchDevice && !socket.blockingDialog && (!phonePreferences.value?.confirmed || phoneSetupRequested.value),
+)
 function selectionChanged(id: string) {
   character.value = id || randomSelectableCharacter()
   if (queuedJoin.value) {
@@ -100,6 +103,7 @@ const off = on('error', (e: { code: string; message?: string }) => {
   }
 })
 onBeforeUnmount(() => {
+  clearTimeout(joinTimer)
   off()
   roomCheckCtrl?.abort()
 })
@@ -108,6 +112,16 @@ watch(code, (val) => {
   queuedJoin.value = false
   void verifyRoomCode(val)
 }, { immediate: true })
+// 連線還在但伺服器一直沒回應時，別讓玩家永遠卡在「加入中」。
+const JOIN_TIMEOUT_MS = 8000
+let joinTimer: ReturnType<typeof setTimeout> | undefined
+watch(joining, waiting => {
+  clearTimeout(joinTimer)
+  if (waiting) joinTimer = setTimeout(() => {
+    joining.value = false
+    errorText.value = '等太久沒有回應，請再按一次加入'
+  }, JOIN_TIMEOUT_MS)
+})
 watch(() => socket.isConnected, connected => { if (!connected) { joining.value = false; queuedJoin.value = false } })
 
 function join() {
@@ -141,7 +155,7 @@ function onScanned(roomCode: string) {
         <!-- Hero: the currently chosen character, shown in 3D straight away -->
         <section class="card !p-2" data-testid="join-hero" :data-character="character">
           <div class="relative">
-            <CharacterScene v-if="!pickerOpen" :key="character" :preview="character" class="h-[min(42vh,20rem)] w-full rounded-[10px]" />
+            <CharacterScene v-if="!pickerOpen && !setupModalOpen" :key="character" :preview="character" class="h-[min(42vh,20rem)] w-full rounded-[10px]" />
             <div v-else class="h-[min(42vh,20rem)] w-full rounded-[10px] bg-[#201b3c]" />
             <div class="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
               <span class="join-series">{{ characterGroup(character) }}</span>

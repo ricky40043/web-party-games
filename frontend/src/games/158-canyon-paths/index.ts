@@ -12,6 +12,6 @@ class Game extends ExpansionRound{
  protected renderGame(_dt:number,now:number){for(const [id,c] of this.chars){const p=this.logic.players[id];c.root.position.set(p.x*S,.31-(now<p.stunUntil?Math.sin((p.stunUntil-now)/.9*Math.PI)*.45:0),3.6-p.y*S);c.setFacing(Math.atan2(p.dx,-p.dy));c.setAnimation(p.finishAt!==null?'victory':now<p.stunUntil?'fall':Math.hypot(p.dx,p.dy)>.1?'run':'idle')}this.engine.canvas.dataset.previewCanyon=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'兩次岔路｜跌落送回檢查點',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'兩次岔路｜跌落送回檢查點')}
 }
 export default defineGame({gameId:"158-canyon-paths",thumbnail:"🌉",instructions:["沿窄橋前進，每處岔路都有一條短路與一條較曲折的路。","跌下橋會送回最近的檢查點，並短暫停頓。","先到終點勝，60秒無人完賽平手。"],controller:{"type":"joystick"},scoring:{unit:"競速分"},create:ctx=>new Game(ctx)})

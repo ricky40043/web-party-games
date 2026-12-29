@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSocketStore } from '@/stores/socket'
 import { playableGames } from '@/games/registry'
@@ -7,6 +7,7 @@ import RoomCodeInput from '@/components/RoomCodeInput.vue'
 import HomeIntro from '@/components/HomeIntro.vue'
 import { isValidRoomCode } from '@/utils/roomCode'
 import { checkRoom } from '@/utils/roomCheck'
+import { computeJoinCardScrollTop, evaluateKeyboardViewport } from '@/utils/mobileKeyboardAlign'
 
 // 相機掃描只在按下按鈕時才載入（連 QR 解碼庫一起延後載入）
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
@@ -46,7 +47,111 @@ watch(code, (val) => {
   checking.value = false
   if (isValidRoomCode(val)) void verifyCode(val)
 })
-onBeforeUnmount(() => { checkCtrl?.abort() })
+onBeforeUnmount(() => {
+  checkCtrl?.abort()
+  editing = false
+  clearFollow()
+  window.clearTimeout(restoreTimer)
+  window.removeEventListener('resize', onKeyboardViewport)
+  window.visualViewport?.removeEventListener('resize', onKeyboardViewport)
+  window.visualViewport?.removeEventListener('scroll', onKeyboardViewport)
+})
+
+// iOS can shrink only the visual viewport while the homepage's own scroll
+// container keeps its original height. Align the whole join card, not just
+// the transparent native input, and leave enough scroll range below it.
+const joinSection = ref<HTMLElement | null>(null)
+const keyboardPad = ref(0)
+let scrollRoot: HTMLElement | null = null
+let savedScroll = 0
+let baselineHeight = 0
+let keyboardSeen = false
+let editing = false
+let frame = 0
+let restoreTimer = 0
+let followTimers: number[] = []
+const viewportHeight = () => window.visualViewport?.height ?? window.innerHeight
+const compact = () => window.matchMedia('(max-width: 600px)').matches
+
+function clearFollow() {
+  cancelAnimationFrame(frame)
+  followTimers.forEach(t => window.clearTimeout(t))
+  followTimers = []
+}
+function alignJoin() {
+  if (!editing || !scrollRoot || !joinSection.value || !compact()) return
+  const rootRect = scrollRoot.getBoundingClientRect()
+  const cardRect = joinSection.value.getBoundingClientRect()
+  const top = computeJoinCardScrollTop({
+    rootScrollTop: scrollRoot.scrollTop,
+    rootTop: rootRect.top,
+    cardTop: cardRect.top,
+    visualViewportOffsetTop: window.visualViewport?.offsetTop ?? 0,
+  })
+  if (top !== null) scrollRoot.scrollTo({ top, behavior: 'instant' })
+}
+function followJoin() {
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(alignJoin)
+}
+function finishEditing() {
+  if (!editing) return
+  editing = false
+  clearFollow()
+  window.clearTimeout(restoreTimer)
+  const root = scrollRoot
+  keyboardPad.value = 0
+  void nextTick(() => {
+    if (!editing && root) root.scrollTo({ top: savedScroll, behavior: 'instant' })
+  })
+}
+function onKeyboardViewport() {
+  if (!editing) return
+  if (!compact()) {
+    finishEditing()
+    return
+  }
+  const result = evaluateKeyboardViewport({
+    baselineHeight,
+    currentHeight: viewportHeight(),
+    keyboardSeen,
+  })
+  keyboardSeen = result.keyboardSeen
+  if (result.shouldFinish) {
+    finishEditing()
+    return
+  }
+  followJoin()
+}
+function onCodeFocus() {
+  if (!compact() || !joinSection.value) return
+  window.clearTimeout(restoreTimer)
+  if (!editing) {
+    scrollRoot = joinSection.value.closest<HTMLElement>('.home-intro-layout')
+    if (!scrollRoot) return
+    savedScroll = scrollRoot.scrollTop
+    baselineHeight = viewportHeight()
+    keyboardSeen = false
+    editing = true
+    keyboardPad.value = scrollRoot.clientHeight
+  }
+  clearFollow()
+  void nextTick(followJoin)
+  // Native keyboard animation can run after focus, even without a resize event.
+  followTimers = [80, 200, 400, 650].map(ms => window.setTimeout(followJoin, ms))
+}
+function onCodeBlur() {
+  if (!editing) return
+  clearFollow()
+  // Do not move the button before its click event completes.
+  window.clearTimeout(restoreTimer)
+  restoreTimer = window.setTimeout(finishEditing, 350)
+}
+onMounted(() => {
+  window.addEventListener('resize', onKeyboardViewport)
+  window.visualViewport?.addEventListener('resize', onKeyboardViewport)
+  window.visualViewport?.addEventListener('scroll', onKeyboardViewport)
+})
 
 const create = () => socket.createRoom(hostName.value.trim())
 async function go(roomCode: string) {
@@ -65,7 +170,7 @@ function onScanned(roomCode: string) {
 <template>
   <HomeIntro>
     <template #default="{ musicPlaying, musicError, toggleMusic }">
-      <main class="home-panel" data-testid="home-panel">
+      <main class="home-panel" data-testid="home-panel" :style="keyboardPad ? { paddingBottom: `${keyboardPad}px` } : undefined">
         <div class="home-content">
           <header class="home-heading">
             <p class="home-kicker">WEB PARTY GAMES</p>
@@ -74,10 +179,10 @@ function onScanned(roomCode: string) {
             <p class="home-meta"><span class="home-copy-original">2～8 人・{{ playableGames.length }} 款小遊戲</span><span class="home-copy-gold">{{ playableGames.length }} 款遊戲・2–8 人同樂</span></p>
           </header>
 
-          <section class="home-section" aria-labelledby="home-join-title">
+          <section ref="joinSection" class="home-section" data-testid="home-join-section" aria-labelledby="home-join-title">
             <h2 id="home-join-title"><span class="home-num">01</span><svg class="home-gold-icon" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><circle cx="10" cy="8" r="4.5"/><circle cx="21" cy="9" r="3.5"/><path d="M2 25v-4a8 8 0 0 1 16 0v4zM20 25v-4a10 10 0 0 0-2-6 6.5 6.5 0 0 1 9 6v4z"/></svg>加入派對</h2>
             <p class="home-helper">輸入大螢幕上的 4 碼房號。</p>
-            <div class="home-code">
+            <div class="home-code" @focusin="onCodeFocus" @focusout="onCodeBlur" @click="onCodeFocus">
               <RoomCodeInput v-model="code" testid="room-code" @submit="join" />
             </div>
             <p v-if="roomError" class="home-join-error" role="alert" data-testid="home-join-error">{{ roomError }}</p>

@@ -25,6 +25,7 @@ test('phone pick → preview GLB → tap wave → confirm → host vortex arriva
       const page: Page = await ctx.newPage()
       page.on('pageerror', e => errors.push(id + ': ' + e.message))
       await page.goto('/join/' + roomId)
+      await page.getByRole('button', { name: '先用觸控' }).click({ timeout: 8_000 }).catch(() => {})
       await page.getByTestId('join-character-search').fill(id)
       const card = page.getByTestId('join-character-' + id)
       await expect(card.locator('[data-source="model"]')).toBeVisible()

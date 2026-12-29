@@ -13,6 +13,7 @@ import {
   type ArtStyle,
   type ArtStyleSnapshot,
 } from '@/sdk/three/art-style'
+import { preloadGameAssets } from '@/sdk/three/preload'
 import { motionQuality, MOTION_QUALITY_LABEL, type MotionQuality } from '@/animations/quality'
 import { serverClock } from '@/sdk/clock'
 import { inputLatency } from '@/sdk/latency'
@@ -187,6 +188,8 @@ watch(
 watch(
   () => round.value?.gameId,
   async (id) => {
+    // 說明畫面還在時就先下載地面、天空和佈景，第一局才不會從一片平塗開始
+    if (id) void preloadGameAssets(id)
     game.value = id ? await loadGame(id).catch(() => null) : null
   },
   { immediate: true },

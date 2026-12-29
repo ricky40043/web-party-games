@@ -50,6 +50,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.logic.phase==='over'||super.isOver()}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'跑進洞口',this.logic.players[id].pages+' 頁',this.logic.players[id].outAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+this.logic.page+' 頁 · 剩 '+this.logic.alive.length+' 人',960,126,32,'#fef08a');draw.text(g,this.logic.phase==='landed'?'翻頁！':Math.max(0,this.logic.landAt-this.now).toFixed(1)+' 秒後落下',960,168,26)}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+this.logic.page+' 頁 · 剩 '+this.logic.alive.length+' 人',32,this.logic.phase==='landed'?'翻頁！':Math.max(0,this.logic.landAt-this.now).toFixed(1)+' 秒後落下')}
 }
 export default defineGame({gameId:'127-book-escape',thumbnail:'📖',instructions:['用手機搖桿移動，找出巨書頁上的洞口。','地面綠圈是洞口位置，書頁落下時整個角色必須在洞內；可以共享洞口。','翻頁越來越快，被壓扁就淘汰，最後存活者獲勝。'],controller:{type:'joystick'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

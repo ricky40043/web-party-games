@@ -22,6 +22,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.shotAt===null?'未擊球':s.miss?'落水':s.distance===0?'進洞！':s.distance.toFixed(2)+' m']}))}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'調整方向及力量',undefined,this.logic.players[id].shotAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.now<this.logic.aimSeconds?this.logic.aimSeconds+' 秒內擊球｜力量條越長飛越遠':'距離洞口最近者勝',960,126,27,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.now<this.logic.aimSeconds?this.logic.aimSeconds+' 秒內擊球｜力量條越長飛越遠':'距離洞口最近者勝',27)}
 }
 export default defineGame({gameId:'154-island-chip',thumbnail:'⛳',instructions:['搖桿左右微調瞄準角度，上下調整擊球力量。','每人僅一球，12秒未擊球將自動擊球；球飛過水面，落島上距洞最近勝。','進洞最高分，落水0分。'],controller:{type:'joystick',actionButton:'擊球'},scoring:{unit:'精準分'},create:ctx=>new Game(ctx)})

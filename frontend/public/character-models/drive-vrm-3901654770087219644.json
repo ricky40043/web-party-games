@@ -3,8 +3,8 @@
   "name": "Drive VRM 390165",
   "kind": "drive-vrm",
   "sourceSHA": "95d4167cc9adf0c408c18aecfddf8620170e1c5752ef0afdb41ec5b90c38dab5",
-  "sha256": "bee84e1065e6f636888bb04bf879ee0c2bd58553283090a2d0ea69a003c8ecb8",
-  "bytes": 2564276,
+  "sha256": "bccce43ddc2f63c650c049a3caeac0612b6abf62a3da974ff415baee6da392f8",
+  "bytes": 1288452,
   "triangles": 11913,
   "clips": [
     "idle",

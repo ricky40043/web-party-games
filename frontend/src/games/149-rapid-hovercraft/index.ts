@@ -18,6 +18,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].finishAt!==null?'完賽':this.logic.players[p.id].distance.toFixed(1)+' m']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'終點 '+this.logic.finish+' m｜六段速度',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'終點 '+this.logic.finish+' m｜六段速度')}
 }
 export default defineGame({gameId:'149-rapid-hovercraft',thumbnail:'🛥️',instructions:['左右搖桿切換位置，按加速鍵提高一級速度，最高六級。','避開海膽，撞擊會暈眩一秒並降回最低速。','首位完成指定距離獲勝，45秒截止。'],controller:{type:'joystick',actionButton:'加速'},scoring:{unit:'競速分'},create:ctx=>new Game(ctx)})

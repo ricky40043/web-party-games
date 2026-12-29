@@ -45,6 +45,47 @@ export function text(
   g.fillText(s, x, y)
 }
 
+/** Where the hint pill of an expansion game ends. */
+const HINT_RIGHT = 612
+
+/**
+ * The line of game state under the timer, on a dark plate so it reads over sky, snow or lava alike.
+ * A long line moves right of the hint pill, then shrinks. `sub` is a second line on the same plate.
+ */
+export function statusLine(g: CanvasRenderingContext2D, s: string, size = 28, sub = '') {
+  if (!s) return
+  const width = (px: number) => {
+    g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+    const main = g.measureText(s)?.width ?? s.length * px
+    g.font = `800 ${Math.min(px, 26)}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+    return Math.max(main, sub ? (g.measureText(sub)?.width ?? sub.length * 26) : 0) + 44
+  }
+  const room = W - 36 - HINT_RIGHT
+  let px = size
+  while (px > 18 && width(px) > room) px -= 1
+  const w = Math.min(room, width(px))
+  const x = Math.max(W / 2, HINT_RIGHT + w / 2)
+  roundRect(g, x - w / 2, 100, w, sub ? 88 : 48, 24, 'rgba(15,23,42,.8)')
+  text(g, s, x, 125, px, '#fef08a')
+  if (sub) text(g, sub, x, 165, Math.min(px, 26))
+}
+
+/** Course overview for a race whose camera follows the pack: one dot per racer, flag at the finish. */
+export function raceStrip(g: CanvasRenderingContext2D, racers: readonly { hex: string; progress: number }[], y = 112, x = 660, w = 600) {
+  roundRect(g, x - 22, y - 20, w + 74, 40, 20, 'rgba(15,23,42,.8)')
+  roundRect(g, x, y - 4, w, 8, 4, 'rgba(255,255,255,.35)')
+  text(g, '🏁', x + w + 26, y + 1, 24)
+  racers.forEach((r, i) => {
+    g.beginPath()
+    g.arc(x + w * clamp(r.progress, 0, 1), y + ((i % 3) - 1) * 5, 9, 0, Math.PI * 2)
+    g.fillStyle = r.hex
+    g.fill()
+    g.lineWidth = 2.5
+    g.strokeStyle = '#fff'
+    g.stroke()
+  })
+}
+
 export function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill?: string, stroke?: string, lw = 4) {
   g.beginPath()
   g.roundRect(x, y, w, h, r)

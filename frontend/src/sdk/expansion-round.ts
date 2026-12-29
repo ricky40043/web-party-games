@@ -47,6 +47,7 @@ export abstract class ExpansionRound implements MiniGame {
   private baseY=new Map<string,number>()
   private lastInput=new Map<string,{at:number;type:string}>()
   private autoDriven=new Set<string>()
+  private namePlates=new three.LabelStack()
   private framing!:ComposedGameplayFraming|FieldFraming
   /** Set by a game whose backdrop would end up behind the timer if the camera moved in. */
   protected keepsFraming=false
@@ -267,7 +268,7 @@ export abstract class ExpansionRound implements MiniGame {
     if(this.endedAt!==null){
       const age=now-this.endedAt
       if(age>=.65&&!this.podium.group.visible){
-        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0);c.undress()})
+        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0);c.undress();c.zoomLabel(1);c.liftLabel(0)})
         this.field.visible=false
         if(this.polishedVisuals){this.framing.reset(this.engine.camera);if(this.backdrop)this.backdrop.root.visible=false;if(this.sceneryDressing)this.sceneryDressing.visible=false}
         this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
@@ -275,7 +276,7 @@ export abstract class ExpansionRound implements MiniGame {
       }
       if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
     }
-    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null)this.updateVisuals(dt,now);this.engine.render();this.paint()
+    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null){this.updateVisuals(dt,now);this.namePlates.update(this.engine.camera,this.chars,dt)}this.engine.render();this.paint()
   }
   private ranks(){
     const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()

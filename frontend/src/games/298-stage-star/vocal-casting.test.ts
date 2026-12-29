@@ -42,8 +42,8 @@ describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
     }
   })
 
-  it('全部 173 個可選角色皆有穩定固定對應與代表角色聲部', () => {
-    expect(SELECTABLE_CHARACTERS.length).toBeGreaterThanOrEqual(173)
+  it('全部 176 個可選角色皆有穩定固定對應與代表角色聲部', () => {
+    expect(SELECTABLE_CHARACTERS.length).toBe(176)
     const cats = new Set<string>()
     for (const id of SELECTABLE_CHARACTERS) {
       const c1 = characterVocalCategory(id)
@@ -56,6 +56,13 @@ describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
     expect(characterVocalCategory('sanji')).toBe('opera_baritone')
     expect(characterVocalCategory('naruto')).toBe('rock')
     expect(characterVocalCategory('vroid-vivi')).toBe('idol_pop')
+    expect(characterVocalCategory('luffy')).toBe('rock')
+    expect(characterVocalCategory('tanjiro')).toBe('rock')
+    expect(characterVocalCategory('anya')).toBe('cute_quirky')
+    expect(characterVocalCategory('conan')).toBe('tenor_pop')
+    expect(characterVocalCategory('usagi')).toBe('idol_pop')
+    expect(characterVocalCategory('cc-sakura')).toBe('jpop')
+    expect(characterVocalCategory('rimuru')).toBe('tenor_pop')
   })
 
   it('代表 4 人組同場涵蓋女高音、男中音、搖滾與偶像電音且不重複', () => {
@@ -102,5 +109,15 @@ describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
     const map = assignMatchVocals(twelve, VOCAL_TRACKS)
     expect(map.size).toBe(12)
     expect(new Set([...map.values()].map((t) => t.id)).size).toBe(12)
+  })
+
+  it('3 位新開放與 4 位保留角色加 1 位既有角色同場 8 人 100% 零重複', () => {
+    const eight = ['luffy', 'anya', 'conan', 'usagi', 'tanjiro', 'cc-sakura', 'rimuru', 'vroid-victoria']
+    const map = assignMatchVocals(
+      eight.map((character, i) => ({ id: `p${i}`, character })),
+      VOCAL_TRACKS,
+    )
+    expect(map.size).toBe(8)
+    expect(new Set([...map.values()].map((t) => t.id)).size).toBe(8)
   })
 })

@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 private coinFx=new Map<string,number>()
  protected renderGame(_dt:number,now:number){for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id],r=this.umbrellas.get(id)!;this.actor(id,p.x,4.8-p.z,(i-(this.logic.ids.length-1)/2)*.12,now);if(this.started&&p.score>(this.coinFx.get(id)??0)){const v=r.root.getWorldPosition(new THREE.Vector3());this.particles.spawnSparks(v.x,v.y+.6,v.z,0xffdc8c,8)}this.coinFx.set(id,p.score);r.open.visible=this.logic.opened[id];r.closed.visible=!r.open.visible;r.root.rotation.z=-p.dx*.16}this.items.forEach((g,i)=>{const q=this.logic.items[i];g.visible=!!q;if(q){g.position.set(q.x,5.6-q.z,.45);g.rotation.y=now*2;g.userData.coin.visible=q.value===1;g.userData.bag.visible=q.value===5;g.userData.hammer.visible=q.value===0}});this.clouds.forEach((g,i)=>g.position.y=((i*2.1+now*1.1)%13)-1);this.snapshot(now,{items:this.logic.items,opened:this.logic.opened,stun:this.logic.stun})}
 protected status(id:string){return this.now<this.logic.stun[id]?'槌擊！暫停收集':this.logic.opened[id]?'開傘上升、可收集':'合傘下降、按鍵開傘'}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'開傘上升並接金幣｜合傘下降｜躲落槌',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'開傘上升並接金幣｜合傘下降｜躲落槌')}
 
 }
 export default defineGame({gameId:"258-parasol-drift",thumbnail:"☂️",instructions:["左右移動，按鍵開合雨傘。","開傘上升並收集金幣，合傘下降。","槌擊會強制合傘並暫停收集。"],controller:{"type":"joystick","actionButton":"開／合傘"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

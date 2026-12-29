@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){this.gates.forEach((m,i)=>m.position.y=this.logic.open[i]?3.9:1.25);this.pads.forEach((m,i)=>(m.material as THREE.MeshStandardMaterial).color.setHex(this.logic.open[i]?0x7bd3a3:0xd6b969));this.gems.forEach((m,i)=>{const q=this.logic.crystals[i];if(this.started&&m.visible&&q.gone){const v=m.getWorldPosition(new THREE.Vector3());this.particles.spawnSparks(v.x,v.y,v.z,0x8fe7ed,12)}m.visible=!q.gone;const p=q.owner?this.logic.players[q.owner]:q;m.position.set(p.x,q.owner?.95:.4+.1*Math.sin(now*4+i),p.z);m.rotation.y=now*1.4});for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.06,p.z,now);this.chars.get(id)!.setRole(this.logic.carry[id]>=0?'carry':null)}this.snapshot(now,{crystals:this.logic.crystals,pads:this.logic.pads,open:this.logic.open,carry:this.logic.carry})}
 protected status(id:string){return this.logic.carry[id]>=0?'帶水晶回中央':'踩踏板開門｜搬水晶'}
 protected visual(id:string){return {kind:'text' as const,title:'合作搬運',text:this.status(id)+'｜左門 '+(this.logic.open[0]?'開':'關')+'｜右門 '+(this.logic.open[1]?'開':'關')}}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'已送回 '+this.logic.crystals.filter(q=>q.gone).length+'/'+this.logic.crystals.length+'｜踏板需隊友持續站立',960,126,28,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'已送回 '+this.logic.crystals.filter(q=>q.gone).length+'/'+this.logic.crystals.length+'｜踏板需隊友持續站立')}
 
 }
 export default defineGame({gameId:"249-crystal-switches",thumbnail:"💠",instructions:["隊友站在踏板上開啟側門。","其他人搬水晶回中央；拾取後可從側區退出。","合作送回九枚。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

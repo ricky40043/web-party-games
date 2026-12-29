@@ -460,8 +460,8 @@ class RadishPull implements MiniGame {
         if (this.projVec.z > 1) return
 
         const sx = (this.projVec.x * 0.5 + 0.5) * width
-        const sy = (-this.projVec.y * 0.5 + 0.5) * height
-        if (sx < 80 || sx > width - 80 || sy < 90 || sy > height - 110) return
+        const sy = Math.max(172, (-this.projVec.y * 0.5 + 0.5) * height) // 上方留給提示與計時條
+        if (sx < 80 || sx > width - 80 || sy > height - 110) return
 
         g.save()
         g.globalAlpha = alpha

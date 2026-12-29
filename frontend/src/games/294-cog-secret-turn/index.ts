@@ -11,7 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){const t=now%10;const revealing=this.logic.round>0&&t<.8;this.cog.rotation.y=revealing?this.logic.turn*Math.PI/2*Math.min(1,t/.5):0;this.rewards.forEach((g,i)=>{const q=(revealing?this.logic.previousPrizes:this.logic.prizes)[i];g.children.forEach((m,k)=>{if(k>0)m.visible=k===6?q<0:q>0&&k<=q})});for(const id of this.logic.ids)this.chars.get(id)!.setAnimation(now-this.logic.players[id].last<.2?'attack':'idle');this.snapshot(now,{round:this.logic.round,prizes:this.logic.prizes,points:this.logic.points,teamOf:this.logic.teamOf})}
 protected status(id:string){return '秘密選擇：'+this.logic.choices[id]+' 次90°｜按鍵切換'}
 protected visual(id:string){return {kind:'text' as const,title:'秘密轉盤決策',text:this.status(id),color:'#efc77b'}}
-protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+'/'+this.logic.rounds+' 輪｜秘密選擇旋轉｜紅 '+this.logic.points[0]+'：'+this.logic.points[1]+' 藍',960,126,27,'#fef08a')}
+protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+'/'+this.logic.rounds+' 輪｜秘密選擇旋轉｜紅 '+this.logic.points[0]+'：'+this.logic.points[1]+' 藍',27)}
 protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"294-cog-secret-turn",thumbnail:"⚙️",instructions:["每輪秘密按鍵切換是否旋轉。","每次選擇讓齒輪旋轉90度，單人隊可選0/1/2次。","結算兩個方向的獎勵，炸彈扣1分。"],controller:{"type":"joystick","actionButton":"切換"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

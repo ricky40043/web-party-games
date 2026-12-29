@@ -108,6 +108,7 @@ export class AssetManager {
   private readonly rgbeLoader = new RGBELoader()
 
   private readonly gltfCache = new Map<string, Promise<GLTF>>()
+  private readonly mapCache = new Map<string, Promise<THREE.Texture>>()
   private readonly loadedRoots = new Set<THREE.Object3D>()
   private readonly ownedMaterials = new Set<THREE.Material>()
   private readonly ownedTextures = new Set<THREE.Texture>()
@@ -288,7 +289,17 @@ export class AssetManager {
     const repeat = options.repeat ?? [1, 1]
 
     const loadTex = async (url: string, isColor: boolean): Promise<THREE.Texture> => {
-      const tex = await this.texLoader.loadAsync(url)
+      let shared = this.mapCache.get(url)
+      if (!shared) {
+        shared = this.texLoader.loadAsync(url)
+        this.mapCache.set(url, shared)
+        shared.catch(() => this.mapCache.delete(url))
+      }
+      // Clones share one image, so the GPU keeps a single copy however many surfaces use it. Cloning marks the image
+      // as changed, which would upload it again; put its version back.
+      const source = (await shared).source, version = source.version
+      const tex = (await shared).clone()
+      source.version = version
       if (this.disposed) {
         tex.dispose()
         throw new Error('AssetManager disposed')
@@ -420,6 +431,7 @@ export class AssetManager {
     this.ownedMaterials.clear()
     this.ownedTextures.forEach((t) => t.dispose())
     this.ownedTextures.clear()
+    this.mapCache.clear()
     this.gltfCache.clear()
   }
 }

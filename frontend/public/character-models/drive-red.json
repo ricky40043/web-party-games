@@ -10,8 +10,8 @@
   "credit": "unnecessary",
   "creditText": "",
   "sourceSHA": "a794a2640c14eb57bd7d958e560d785c519981b23b35bdff5b8037baa6f1d2d8",
-  "sha256": "ed8e717676b845a7ae95522fee62874bbffcc1afa084a43243187e4638d15ed7",
-  "bytes": 4272604,
+  "sha256": "7369538b113e673738b6c7046a2820ff034282b27e63c2b94d56d3735e009ec0",
+  "bytes": 4254392,
   "triangles": 17998,
   "clips": [
     "idle",
@@ -28,7 +28,7 @@
   "front": "+Z",
   "vrmVersion": 0,
   "notes": "上傳者名稱為「aa」，無法核對是否為原作者；角色為第三方 IP，非原作授權；依擁有者 2026-12-07 指示上線，收到權利人要求即移除。 Converted, decimated and animated locally (Blender 4.5, world-axis authored clips).",
-  "portraitSHA256": "e3c150b05cd39499ff2af48308e4526d408d2b111e65116ee4d7143e89dda953",
-  "portraitBytes": 8792,
+  "portraitSHA256": "19e9e04ee92f8c1f0380c3eb027ef620b36a3979c8b37cfcd6832cf94b334d40",
+  "portraitBytes": 14028,
   "portraitSource": "Rendered from this GLB"
 }

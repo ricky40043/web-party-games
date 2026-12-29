@@ -45,6 +45,25 @@
 - `nature.rock.boulder.01` — Poly Haven (`boulder_01`, CC0-1.0, https://polyhaven.com/a/boulder_01)
 - `animal.{polar_bear,crab,bee,dolphin,fish}.01` — CC0 Community via `oosawak/cc0-monsters` (CC0-1.0, https://github.com/oosawak/cc0-monsters)
 
+### 大廳與共用 PBR 貼圖壓縮紀錄（`sky_castle` 預設大廳瘦身）
+
+僅縮小解析度或重新壓縮，保留完整 PBR 貼圖與原始 CC0-1.0 授權；`normalMap` 維持無色度次採樣（`yuvj444p`），`roughnessMap` 改為單通道灰階。
+
+| Asset ID | 檔案路徑 | 作者 | 授權 | 原始來源 | 修改說明 | 大小變化（Bytes） | 最新 SHA256 |
+|---|---|---|---|---|---|---|---|
+| `material.ruins_wall.01` | `/game-assets/materials/rabdentse_ruins_wall/roughnessMap.jpg` | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/rabdentse_ruins_wall | 2048px 縮至 1024px 灰階（Lanczos, q=3） | 2978836 → 103907 (-96.5%) | `72461ee1d4b5b0040cb871472f2d35b895d2ee8ab927c183aaeb8dac67cd53b3` |
+| `material.ruins_wall.01` | `/game-assets/materials/rabdentse_ruins_wall/map.jpg` | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/rabdentse_ruins_wall | 2048px 縮至 1024px（Lanczos, q=3, yuvj420p） | 3333733 → 230342 (-93.1%) | `566f29fd989c79c148eda5e714bf9735553ef1c0180a3c437e7497f102c0f463` |
+| `material.ruins_wall.01` | `/game-assets/materials/rabdentse_ruins_wall/normalMap.jpg` | Poly Haven | **CC0-1.0** | https://polyhaven.com/a/rabdentse_ruins_wall | 2048px 縮至 1024px（Lanczos, q=2, yuvj444p） | 5195187 → 1194110 (-77.0%) | `7b4d9a1d7e02d6a7f5af8903b97b632b3fd88e070784c05d680d6b315965e8ed` |
+| `material.metal.01` | `/game-assets/materials/metal_064/map.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Metal064 | 維持 1024px 重編（q=4, yuvj420p） | 1388796 → 73038 (-94.7%) | `3f3a6548ba23d45a6ea6c969019171527f39c3ba26e1468d60b8f0228286bd8e` |
+| `material.metal.01` | `/game-assets/materials/metal_064/normalMap.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Metal064 | 維持 1024px 重編（q=3, yuvj444p） | 643386 → 13795 (-97.9%) | `c8c56cf0269e53468a4e445c241015139d188a0c1803caaee4689f368ae821bb` |
+| `material.metal.01` | `/game-assets/materials/metal_064/roughnessMap.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Metal064 | 維持 1024px 灰階重編（q=4） | 844428 → 315585 (-62.6%) | `3927e0384a7abd1e841f4e491aa0df4fbe21bb0b270916857999d2fd7d4973c2` |
+| `material.marble.01` | `/game-assets/materials/marble_012/map.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Marble012 | 維持 1024px 重編（q=4, yuvj420p） | 1220876 → 206572 (-83.1%) | `9cc8f3743467608b212c430ded30270a68a8db5873958cafdc30aafa6a7cb2b8` |
+| `material.marble.01` | `/game-assets/materials/marble_012/normalMap.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Marble012 | 維持 1024px 重編（q=3, yuvj444p） | 342955 → 12518 (-96.3%) | `984d0d53ee8d8ffeb9af3fd10615369e99882853f53c24c0a0a2cd4b0294c5d1` |
+| `material.marble.01` | `/game-assets/materials/marble_012/roughnessMap.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Marble012 | 維持 1024px 灰階重編（q=4） | 535814 → 75793 (-85.9%) | `6e4cf80081e590a30a3b752e6afeb7cc38ca123b8eb7488f29182994dab849f6` |
+| `material.tiles.01` | `/game-assets/materials/tiles_141/map.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Tiles141 | 維持 1024px 重編（q=4, yuvj420p） | 1135438 → 126749 (-88.8%) | `d2d7536a3b028354f088f4c597616b604dad49f18dc79a82f6b45f004558f400` |
+| `material.tiles.01` | `/game-assets/materials/tiles_141/normalMap.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Tiles141 | 維持 1024px 重編（q=3, yuvj444p） | 703536 → 42491 (-94.0%) | `d4b2ff26f9d88df3bb5c731ffa247c10dceab30179882dc2eb1b920ca20a3ee0` |
+| `material.tiles.01` | `/game-assets/materials/tiles_141/roughnessMap.jpg` | ambientCG | **CC0-1.0** | https://ambientcg.com/view?id=Tiles141 | 維持 1024px 灰階重編（q=4） | 578826 → 91822 (-84.1%) | `6f50549c410b6ea0bdfc10f495f46f76962fdbd43e95c9d03ea8f27baf573149` |
+
 ## 武器道具（`frontend/public/game-assets/weapons/`）
 | Asset ID | 作者 | 授權 | 原始來源 | 用途 |
 |---|---|---|---|---|

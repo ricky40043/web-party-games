@@ -212,10 +212,11 @@ class CageCatch implements MiniGame {
 
   private drawBench(g: CanvasRenderingContext2D) {
     const x = 1620
-    draw.roundRect(g, x, ARENA.top, 270, ARENA.bottom - ARENA.top, 26, 'rgba(255,255,255,0.35)', '#6d597a', 4)
-    draw.text(g, '🪤 籠子區', x + 135, ARENA.top + 36, 30, '#4a2f5a')
+    const dark = !!this.scene?.engine.renderer, ink = dark ? '#f5e9ff' : '#4a2f5a'
+    draw.roundRect(g, x, ARENA.top, 270, ARENA.bottom - ARENA.top, 26, dark ? 'rgba(15,23,42,.8)' : 'rgba(255,255,255,0.35)', '#6d597a', 4)
+    draw.text(g, '🪤 籠子區', x + 135, ARENA.top + 36, 30, ink)
     const s = this.logic.segment
-    if (this.logic.bench.length === 0) draw.text(g, '還沒有人落網', x + 135, ARENA.top + 90, 22, 'rgba(74,47,90,0.6)', 'center', 600)
+    if (this.logic.bench.length === 0) draw.text(g, '還沒有人落網', x + 135, ARENA.top + 90, 22, dark ? '#cbb8dc' : 'rgba(74,47,90,0.6)', 'center', 600)
     this.logic.bench.forEach((id, i) => {
       const p = this.ctx.player(id)
       if (!p) return
@@ -223,7 +224,7 @@ class CageCatch implements MiniGame {
       draw.roundRect(g, x + 14, y - 40, 242, 80, 20, 'rgba(109,89,122,0.25)')
       draw.avatar(g, p, x + 58, y, 30)
       // 籠子欄杆
-      g.strokeStyle = '#4a2f5a'
+      g.strokeStyle = ink
       g.lineWidth = 3
       for (let k = -2; k <= 2; k++) {
         g.beginPath()
@@ -231,9 +232,9 @@ class CageCatch implements MiniGame {
         g.lineTo(x + 58 + k * 12, y + 34)
         g.stroke()
       }
-      draw.text(g, p.name.slice(0, 5), x + 100, y - 12, 24, '#4a2f5a', 'left', 800)
+      draw.text(g, p.name.slice(0, 5), x + 100, y - 12, 24, ink, 'left', 800)
       const r = this.logic.runners.get(id)
-      if (r?.caughtAt != null && s) draw.text(g, `撐了 ${(r.caughtAt - s.playStart).toFixed(1)} 秒`, x + 100, y + 18, 20, '#9d0208', 'left', 700)
+      if (r?.caughtAt != null && s) draw.text(g, `撐了 ${(r.caughtAt - s.playStart).toFixed(1)} 秒`, x + 100, y + 18, 20, dark ? '#ffb4a8' : '#9d0208', 'left', 700)
     })
   }
 
@@ -338,11 +339,18 @@ class CageCatch implements MiniGame {
     const total = this.logic.segments.length
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     if (s) {
+      // 3D 場景的背景是深色石牆，深紫字看不見：底板加深、文字改亮色
+      const dark = !!this.scene?.engine.renderer
+      const ink = dark ? '#f5e9ff' : '#4a2f5a', alert = dark ? '#ffb4a8' : '#9d0208'
+      if (dark) {
+        draw.roundRect(g, 22, 14, 300, 98, 22, 'rgba(15,23,42,.8)')
+        draw.roundRect(g, 1340, 14, 480, 98, 22, 'rgba(15,23,42,.8)')
+      }
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
-      draw.text(g, `第 ${s.index + 1}/${total} 段`, 40, 46, 34, '#4a2f5a', 'left')
-      draw.text(g, `本段剩 ${Math.ceil(left)} 秒`, 40, 88, 24, '#4a2f5a', 'left', 700)
-      draw.text(g, `🪤 捕手：${this.name(s.hunterId)}`, 1800, 46, 32, '#4a2f5a', 'right')
-      draw.text(g, `還在逃：${this.logic.aliveRunners().length} 人`, 1800, 88, 24, '#9d0208', 'right', 700)
+      draw.text(g, `第 ${s.index + 1}/${total} 段`, 40, 46, 34, ink, 'left')
+      draw.text(g, `本段剩 ${Math.ceil(left)} 秒`, 40, 88, 24, ink, 'left', 700)
+      draw.text(g, `🪤 捕手：${this.name(s.hunterId)}`, 1800, 46, 32, ink, 'right')
+      draw.text(g, `還在逃：${this.logic.aliveRunners().length} 人`, 1800, 88, 24, alert, 'right', 700)
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {

@@ -21,6 +21,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,'受擊 '+this.logic.hits[this.logic.teamOf[p.id]]+' 次']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
  protected reconnect(id:string){this.prompt(id,'移動到亮燈軌道',undefined,this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.logic.teams.map(t=>t.name+' 受擊 '+this.logic.hits[t.id]+' / 10').join(' ｜ '),960,126,30,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.logic.teams.map(t=>t.name+' 受擊 '+this.logic.hits[t.id]+' / 10').join(' ｜ '),30)}
 }
 export default defineGame({gameId:'155-bomb-conveyor',thumbnail:'💣',instructions:['紅藍隊各在一側，搖桿上下移動至六條軌道的按鈕。','炸彈接近本側按鈕亮起時按鍵，即反轉炸彈；爆炸會暈眩附近隊員。','一隊受10次爆炸立即結束，30秒截止受擊較少者勝。'],controller:{type:'joystick',actionButton:'反轉'},scoring:{unit:'團隊分'},create:ctx=>new Game(ctx)})

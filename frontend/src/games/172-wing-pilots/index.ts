@@ -13,6 +13,6 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(const [t,r] of this.rigs){const p=this.logic.planes[t],g=this.logic.gates[p.gate];r.plane.position.set(p.x,3+p.y,2.5);const flap=Math.sin(now*(5+p.boost*2))*.42;r.left.rotation.z=flap;r.right.rotation.z=-flap;r.gate.visible=!!g;if(g){r.gate.position.set(g.x,3+g.y,2.5-Math.min(9,Math.max(0,g.z-p.z)*.9));r.ring.visible=g.ring;r.obstacle.visible=!g.ring}r.clouds.forEach((m,i)=>m.position.z=(i*1.8+p.z*.6)%14-7)}this.engine.canvas.dataset.previewPilots=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),planes:this.logic.planes,gates:this.logic.gates})}
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,'紅 '+this.logic.planes.red.z.toFixed(0)+'m ｜ 藍 '+this.logic.planes.blue.z.toFixed(0)+'m ｜ 終點 '+this.logic.finishDistance+'m',960,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.planes.red.z.toFixed(0)+'m ｜ 藍 '+this.logic.planes.blue.z.toFixed(0)+'m ｜ 終點 '+this.logic.finishDistance+'m')}
 }
 export default defineGame({gameId:"172-wing-pilots",thumbnail:"✈️",instructions:["每隊前方駕駛操舵，後方隊員上下交替推動搖桿揮翼；單人隊另用揮翼按鍵。","飛入彩色加速圈可增速，紅色障礙會撞退飛行器。","率先抵達終點的隊伍獲勝，60秒未完賽時依進度排名。"],controller:{"type":"joystick","actionButton":"揮翼"},scoring:{unit:"團隊進度"},create:ctx=>new Game(ctx)})

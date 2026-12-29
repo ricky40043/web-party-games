@@ -40,6 +40,8 @@ class RedLight implements MiniGame {
 
   // 角色動態與演出狀態
   private visualX = new Map<string, number>()
+  private raceCamera = new three.SideRaceCamera({ direction: [-0.62, 0.85, 0.72], finishX: TRACK_LEN, safe: { top: 0.58 } })
+  private raceCameraReady = false
   private bump = new Map<string, number>()
   private dustCooldown = new Map<string, number>()
   private penaltyAt = new Map<string, number>()
@@ -374,33 +376,10 @@ class RedLight implements MiniGame {
   }
 
   private updateRaceCamera(dt: number, now: number) {
-    let minX = Infinity
-    let maxX = -Infinity
-    this.visualX.forEach((x) => {
-      if (x < minX) minX = x
-      if (x > maxX) maxX = x
-    })
-    if (!Number.isFinite(minX)) {
-      minX = 0
-      maxX = 0
-    }
-
-    const w = this.park.trackWidth
-    // 兼顧最落後選手與終點後方的巨型紅綠燈機器人，確保紅綠燈與全員始終在畫面內
-    const focusX = THREE.MathUtils.clamp((minX + Math.max(maxX, 24)) * 0.5, 14, 24)
-    const spanX = Math.max(24, ROBOT_X - minX)
-    const zoom = Math.max(w * 0.65, (spanX - 24) * 0.42)
-
-    const desiredPos = new THREE.Vector3(
-      focusX - 18.5 - zoom * 0.45,
-      10.8 + w * 0.28 + zoom * 0.22,
-      16.5 + w * 0.55 + zoom * 0.52,
-    )
-    const desiredLook = new THREE.Vector3(focusX + 7.2, 2.8, 0)
-
-    const k = Math.min(1, dt * 5)
-    this.camPos.lerp(desiredPos, k)
-    this.camLook.lerp(desiredLook, k)
+    const targets = this.ctx.players.map((p, i) => ({ id: p.id, x: this.visualX.get(p.id) ?? 0, y: 0, z: this.park.laneZ[i], height: 3, radius: 0.9 }))
+    this.raceCamera.update(this.engine.camera, targets, dt, { snap: !this.raceCameraReady })
+    this.raceCameraReady = true
+    const focusX = this.raceCamera.getDiagnostics().lookAtTarget[0]
 
     // 抓包時輕微鏡頭震動
     let shakeX = 0
@@ -411,8 +390,8 @@ class RedLight implements MiniGame {
       shakeY = Math.cos(now * 54) * 0.25 * rem
     }
 
-    this.engine.camera.position.set(this.camPos.x + shakeX, this.camPos.y + shakeY, this.camPos.z)
-    this.engine.camera.lookAt(this.camLook)
+    this.engine.camera.position.x += shakeX
+    this.engine.camera.position.y += shakeY
 
     // 太陽光陰影追焦賽道重心
     this.engine.sun.position.set(focusX + 16, 38, 22)
@@ -443,8 +422,8 @@ class RedLight implements MiniGame {
     const remaining = Math.max(0, this.ctx.duration - this.now)
     draw.timerBar(g, remaining, this.ctx.duration)
 
-    // 3. 左上紅綠燈即時號誌膠囊（y = 88 避開主持人頂部工具列）
-    const cardX = 36
+    // 3. 紅綠燈號誌放在畫面上方中間：鏡頭跟著選手時，終點的機器人不一定在畫面裡
+    const cardX = 500
     const cardY = 88
     const cardW = 350
     const cardH = 112
@@ -472,6 +451,8 @@ class RedLight implements MiniGame {
     draw.text(g, LIGHT_TEXT[this.light], cardX + 162, cardY + 42, 34, activeColor, 'left')
     draw.text(g, `目標 ${this.logic.finish} 步 ・ 紅燈別按！`, cardX + 26, cardY + 86, 22, '#e2e8f0', 'left')
 
+    draw.raceStrip(g, this.ctx.players.map((p) => ({ hex: p.hex, progress: (this.visualX.get(p.id) ?? 0) / TRACK_LEN })), 144, 900, 480)
+
     // 4. 第一名衝線橫幅
     if (this.firstBannerAt !== null) {
       const age = this.now - this.firstBannerAt
@@ -479,8 +460,8 @@ class RedLight implements MiniGame {
         const alpha = age > 1.7 ? Math.max(0, (2.2 - age) / 0.5) : 1
         g.save()
         g.globalAlpha = alpha
-        draw.roundRect(g, 610, 92, 700, 74, 37, 'rgba(15,23,42,0.84)', '#ffd23f', 5)
-        draw.text(g, `🏁 ${this.firstBannerName} 搶先衝線！`, 960, 130, 40, '#ffd23f')
+        draw.roundRect(g, 610, 212, 700, 74, 37, 'rgba(15,23,42,0.84)', '#ffd23f', 5)
+        draw.text(g, `🏁 ${this.firstBannerName} 搶先衝線！`, 960, 250, 40, '#ffd23f')
         g.restore()
       }
     }

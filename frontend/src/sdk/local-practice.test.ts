@@ -15,8 +15,9 @@ describe('local practice',()=>{
   const roster=practiceRoster(meta,8,'玩家','naruto')
   expect(roster[0]).toMatchObject({id:'local-1',name:'玩家',character:'naruto'})
   expect(roster.slice(1)).toEqual(practiceRoster(meta,8).slice(1))
-  // invalid and hidden (procedural / TripoSR) characters fall back to the first selectable one
-  for(const bad of ['invalid','constructor','dino','luffy'])expect(practiceRoster(meta,2,'玩家',bad)[0].character).toBe(SELECTABLE_CHARACTERS[0])
+  // invalid, procedural-only, and currently hidden characters fall back to the first selectable one; open 3 are kept
+  for(const bad of ['invalid','constructor','dino','sasuke','luffy','tanjiro','usagi','cc-sakura'])expect(practiceRoster(meta,2,'玩家',bad)[0].character).toBe(SELECTABLE_CHARACTERS[0])
+  for(const ok of ['anya','conan','rimuru'])expect(practiceRoster(meta,2,'玩家',ok)[0].character).toBe(ok)
   for(const p of practiceRoster(meta,8))expect(isSelectableCharacter(p.character)).toBe(true)
  })
  it('uses the game protocol and stops stale input after changing players',()=>{

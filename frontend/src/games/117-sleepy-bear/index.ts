@@ -44,6 +44,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.points}
  protected isOver(){return (this.logic.wokenBy!==null&&this.now-this.wakeAt>=1.1)||super.isOver()}
  protected reconnect(){this.sync()}
- protected extraHud(g:CanvasRenderingContext2D){const id=this.logic.current;draw.text(g,this.logic.wokenBy?(this.ctx.player(this.logic.wokenBy)?.name??'玩家')+' 吵醒睡熊！':(this.ctx.player(id)?.name??'玩家')+' 的回合 '+Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',960,126,32,'#fef08a');draw.text(g,['熟睡中','一隻眼睜開…','睡熊開始躁動！'][this.logic.warning],960,174,28,'#fde68a')}
+ protected extraHud(g:CanvasRenderingContext2D){const id=this.logic.current;draw.statusLine(g,this.logic.wokenBy?(this.ctx.player(this.logic.wokenBy)?.name??'玩家')+' 吵醒睡熊！':(this.ctx.player(id)?.name??'玩家')+' 的回合 '+Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',32,['熟睡中','一隻眼睜開…','睡熊開始躁動！'][this.logic.warning])}
 }
 export default defineGame({gameId:'117-sleepy-bear',thumbnail:'🐻',instructions:['輪到你時輕揮手機摸睡熊，每次得一分；也可用按鍵備援。','第一摸後有五秒可繼續，三秒不摸會自動換人。','睡熊睜眼、躁動代表危險；吵醒者分數歸零，其他玩家最高分獲勝。最多60秒。'],controller:{type:'swing',swingDirection:'any',safetyNotice:true},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

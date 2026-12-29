@@ -93,11 +93,11 @@ export function buildSnowSlope(
   baseSnow.receiveShadow = true
   groundGroup.add(baseSnow)
 
-  // 雪道主滑行區（純白微亮壓雪層 + 交替淡藍雪道）
+  // 雪道主滑行區（深淺交替的冰藍雪道，讓白雪球與淺色角色看得清楚）
   for (let i = 0; i < n; i++) {
     const laneStrip = new THREE.Mesh(
       new THREE.PlaneGeometry(laneSpacing - 0.14, 340),
-      toonMat(i % 2 === 0 ? 0xffffff : 0xeaf4ff, 0.82),
+      toonMat(i % 2 === 0 ? 0xc6dcf4 : 0xaecbeb, 0.82),
     )
     laneStrip.rotation.x = -Math.PI / 2
     laneStrip.position.set(laneX[i], 0.005, 0)
