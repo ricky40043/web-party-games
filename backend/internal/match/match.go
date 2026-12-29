@@ -104,6 +104,7 @@ type Match struct {
 	Timing     Timing         `json:"-"`
 
 	settled map[string]*Result // roundId → 結算，冪等的依據（含試玩）
+	waiting map[string]bool    // 開賽後才加入、還沒上過正式回合的人
 }
 
 // New 開一場新比賽，停在第一款的說明階段
@@ -115,10 +116,12 @@ func New(playlist []string, players []string, timing Timing) *Match {
 		Totals:   make(map[string]int),
 		History:  make([]Result, 0),
 		settled:  make(map[string]*Result),
+		waiting:  make(map[string]bool),
 	}
 	for _, p := range players {
 		m.AddPlayer(p)
 	}
+	clear(m.waiting) // 開賽時就在的人不算中途加入
 	m.Round = m.instructions(0, 0)
 	return m
 }
@@ -139,12 +142,14 @@ func (m *Match) AddPlayer(id string) {
 		return
 	}
 	m.Totals[id] = 0
+	m.waiting[id] = true
 	m.Order = append(m.Order, id)
 }
 
 // RemovePlayer 被踢或主動離開
 func (m *Match) RemovePlayer(id string) {
 	delete(m.Totals, id)
+	delete(m.waiting, id)
 	for i, p := range m.Order {
 		if p == id {
 			m.Order = append(m.Order[:i], m.Order[i+1:]...)
@@ -178,6 +183,9 @@ func (m *Match) BeginScaled(practice bool, roster []string, duration int, scale 
 	r.inRoster = make(map[string]bool, len(roster))
 	for _, id := range roster {
 		r.inRoster[id] = true
+		if !practice {
+			delete(m.waiting, id)
+		}
 	}
 	r.lastSeq = make(map[string]int64, len(roster))
 	r.TimeScale = scale
@@ -354,9 +362,19 @@ func (m *Match) Next() (finished bool, err error) {
 	return false, nil
 }
 
-// Standings 累計排行榜
+// Standings 累計排行榜。比賽結束後不列入從沒上過正式回合的中途加入者，
+// 免得最後一款才來的人以 0 分站上頒獎台。
 func (m *Match) Standings() []scoring.Standing {
-	return scoring.Standings(m.Order, m.Totals)
+	order := m.Order
+	if m.Finished || m.Round == nil {
+		order = make([]string, 0, len(m.Order))
+		for _, id := range m.Order {
+			if !m.waiting[id] {
+				order = append(order, id)
+			}
+		}
+	}
+	return scoring.Standings(order, m.Totals)
 }
 
 // Restart 放棄目前回合、回到同一款的說明（不計分）。

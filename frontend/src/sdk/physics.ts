@@ -142,3 +142,27 @@ export class StickState {
     this.map.delete(id)
   }
 }
+
+/**
+ * 用 SDK 的遊戲時間補齊掉幀，保留各遊戲原本的單步上限與事件順序。
+ * 暫停不推進遊戲時間。若已結束或步進沒有進展，立即停止補算。
+ */
+export function stepToTime<E>(
+  logic: { now: number; ended: boolean; step(dt: number): E[] },
+  now: number,
+  maxStep: number,
+  previousFrame: number,
+): E[] {
+  // 背景分頁可能數分鐘沒有 rAF。每幀最多推進兩秒，足以涵蓋低幀率；
+  // 恢復後以最多六倍速度追上遊戲時鐘，避免每個 16ms 的畫面都重播兩秒。
+  // 不重設 SDK 時鐘，也不延長伺服器的截止時間。
+  const budget = Math.min(2, Math.max(0, now - previousFrame) * 6)
+  const target = Math.min(now, logic.now + budget)
+  const events: E[] = []
+  while (!logic.ended && target - logic.now > 1e-9) {
+    const before = logic.now
+    events.push(...logic.step(Math.min(target - before, maxStep)))
+    if (logic.now <= before) break
+  }
+  return events
+}

@@ -7,6 +7,7 @@ import { serverClock } from '@/sdk/clock'
 import { InputSender } from '@/sdk/input'
 import type { ResolvedGame } from '@/sdk/types'
 import { useRoomStore } from '@/stores/room'
+import { entryTiming, waitingText } from '@/utils/lateJoin'
 import { useSocketStore } from '@/stores/socket'
 import StandingsTable from './StandingsTable.vue'
 
@@ -16,8 +17,11 @@ const round = computed(() => room.round)
 const game = shallowRef<ResolvedGame | null>(null)
 const sender = shallowRef<InputSender | null>(null)
 const inRoster = computed(() => Boolean(round.value?.roster?.includes(room.playerId)))
+/** 不在這回合名單裡的人：說清楚什麼時候能上場 */
+const waiting = computed(() => (round.value && !inRoster.value ? waitingText[entryTiming(room.status, round.value)] : null))
 const canPrepareRhythm = computed(() => round.value?.phase === 'instructions'
   && Boolean(game.value?.controller.voyageRoll || game.value?.controller.laundryRing || game.value?.controller.swingDirection === 'forward'))
+const isLast = computed(() => (round.value ? round.value.index + 1 >= round.value.total : false))
 const countdown = ref(0)
 
 watch(
@@ -76,8 +80,12 @@ onBeforeUnmount(() => {
       :disabled="!playing || ((game.controller.swipeRepeatMs !== undefined || game.controller.type === 'swing') && !socket.isConnected)"
     />
 
-    <div v-if="round && !inRoster && round.phase !== 'instructions'" class="absolute inset-0 grid place-items-center p-8 text-center text-xl">
-      👀 這一款你先觀戰，下一款就能加入
+    <div v-if="waiting && round && ['countdown', 'playing', 'paused'].includes(round.phase)" class="absolute inset-0 grid place-items-center p-8 text-center" data-testid="spectating">
+      <div>
+        <p class="text-2xl font-black">{{ waiting.title }}</p>
+        <p class="mt-2 text-lg text-white/80">{{ waiting.detail }}</p>
+        <p v-if="round.phase === 'paused'" class="mt-4 text-white/60">⏸ 遊戲暫停中</p>
+      </div>
     </div>
 
     <div v-if="round?.phase === 'instructions'" class="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#1b1340] via-[#1b1340]/90 to-transparent p-4 pb-10 text-center">
@@ -88,11 +96,11 @@ onBeforeUnmount(() => {
       </ol>
     </div>
 
-    <div v-if="round?.phase === 'countdown'" class="absolute inset-0 grid place-items-center bg-black/40">
+    <div v-if="round?.phase === 'countdown' && inRoster" class="absolute inset-0 grid place-items-center bg-black/40">
       <div :key="countdown" class="animate-pop-in text-[40vmin] font-black text-party-300">{{ countdown > 0 ? countdown : 'GO' }}</div>
     </div>
 
-    <div v-if="round?.phase === 'paused'" class="absolute inset-0 grid place-items-center bg-black/70 text-3xl font-black">⏸ 暫停中</div>
+    <div v-if="round?.phase === 'paused' && inRoster" class="absolute inset-0 grid place-items-center bg-black/70 text-3xl font-black">⏸ 暫停中</div>
 
     <div v-if="round?.phase === 'settled'" class="absolute inset-0 flex flex-col gap-4 overflow-y-auto bg-[#1b1340] p-4" data-testid="player-result">
       <div v-if="myEntry" class="card text-center">
@@ -100,11 +108,15 @@ onBeforeUnmount(() => {
         <div class="text-6xl font-black text-party-300">第 {{ myEntry.rank }} 名</div>
         <div class="mt-1 text-2xl font-black">+{{ myEntry.points }} 分</div>
       </div>
+      <div v-else-if="waiting" class="card text-center" data-testid="late-result-note">
+        <p class="text-xl font-black">{{ isLast ? '這場已經是最後一款' : '你已加入，下一款就上場！' }}</p>
+        <p v-if="isLast" class="mt-1 text-white/80">頒獎後等主持人回大廳，就能一起玩下一場</p>
+      </div>
       <StandingsTable compact :highlight="room.playerId" />
     </div>
 
     <div v-if="round?.phase === 'aborted'" class="absolute inset-0 grid place-items-center bg-[#1b1340] p-8 text-center text-2xl font-black">
-      這一款作廢、不計分<br />等主持人換下一款…
+      <p>這一款作廢、不計分<br />{{ !isLast ? '等主持人換下一款…' : waiting ? '這場沒有下一款了，回大廳後就能一起玩' : '等主持人公布總排名…' }}</p>
     </div>
   </div>
 </template>

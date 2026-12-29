@@ -1,3 +1,4 @@
+import { stepToTime } from '@/sdk/physics'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -212,11 +213,12 @@ class SpinDodgeGame implements MiniGame {
   }
 
   update(dt: number, now: number) {
+    const previousFrame = this.now
     this.now = now
     const fxDt = Math.min(0.05, Math.max(0, dt))
 
     if (this.started && !this.paused && !this.logic.ended) {
-      const events = this.logic.step(dt)
+      const events = stepToTime(this.logic, now, 0.05, previousFrame)
       for (const ev of events) this.handleEvent(ev)
 
       // 節流更新存活玩家的手機分數顯示（每 0.5 秒）

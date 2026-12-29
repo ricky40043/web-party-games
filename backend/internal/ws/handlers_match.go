@@ -2,6 +2,7 @@ package ws
 
 import (
 	"encoding/json"
+	"fmt"
 	"math/rand"
 	"time"
 
@@ -53,7 +54,10 @@ func (h *Hub) snapshot(r *room.Room) map[string]any {
 			"ready": p.Ready, "connected": p.Connected, "total": totals[p.ID],
 		})
 	}
+	r.SnapshotRev++
 	return map[string]any{
+		"rev":           r.SnapshotRev,
+		"maxPlayers":    h.rooms.MaxPlayers(),
 		"lobby":         r.LobbyState(),
 		"roomId":        r.ID,
 		"hostName":      r.HostName,
@@ -284,7 +288,17 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 	if r.Match.SoloMobile && len(roster) == 1 {
 		roster = append(roster, idleOpponentID)
 	}
-	need := 2
+	if r.Match.Round == nil {
+		r.Unlock()
+		c.sendError("BAD_PHASE", "比賽已經結束")
+		return
+	}
+	duration := 60
+	g, ok := c.hub.catalog.Get(r.Match.Round.GameID)
+	if ok {
+		duration = g.Duration
+	}
+	need := max(2, g.MinPlayers)
 	if req.Practice {
 		need = 1
 	}
@@ -293,10 +307,11 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 		c.sendError("NOT_ENOUGH_PLAYERS", "連線中的玩家不夠")
 		return
 	}
-	duration := 60
-	g, ok := c.hub.catalog.Get(r.Match.Round.GameID)
-	if ok {
-		duration = g.Duration
+	// 清單是依開賽時的人數挑的；中途加人後可能超過這款的上限，房主可以跳過這款
+	if ok && len(roster) > g.MaxPlayers {
+		r.Unlock()
+		c.sendError("TOO_MANY_PLAYERS", fmt.Sprintf("這款最多 %d 人，現在有 %d 人，請按「跳過這款」", g.MaxPlayers, len(roster)))
+		return
 	}
 	scale := 1.0
 	if req.TimeScale != nil {

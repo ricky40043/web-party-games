@@ -24,6 +24,7 @@ import { useSocketStore } from '@/stores/socket'
 import { useUIStore } from '@/stores/ui'
 import { on } from '@/utils/bus'
 import ConfirmDialog from './ConfirmDialog.vue'
+import HostSettings from './HostSettings.vue'
 import InstructionsPanel from './InstructionsPanel.vue'
 import LatencyPanel from './LatencyPanel.vue'
 import RoundResults from './RoundResults.vue'
@@ -266,33 +267,9 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
   <div class="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-black">
     <!-- 16:9 舞台，完整滿版等比縮放 -->
     <div class="relative overflow-hidden bg-[#1b1340]" style="width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9" data-testid="stage">
-      <div ref="stageEl" class="absolute inset-0" data-testid="game-layer" />
+      <div ref="stageEl" class="absolute inset-0 isolate" data-testid="game-layer" />
 
-      <!-- 右上角單一齒輪設定按鈕：所有設定與控制皆收納於此，絕不遮擋遊戲 HUD -->
-      <div class="pointer-events-none absolute right-2.5 top-2.5 z-40" data-testid="host-topbar" @keydown.esc.stop="showSettings = false">
-        <div class="pointer-events-auto relative">
-          <button
-            data-testid="quality-toggle"
-            class="relative z-50 grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-slate-950/75 text-xl text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-slate-900"
-            type="button"
-            title="設定與派對控制"
-            aria-label="設定與派對控制"
-            aria-controls="host-settings-panel"
-            :aria-expanded="showSettings"
-            @click="showSettings = !showSettings"
-          >
-            ⚙️
-          </button>
-
-          <!-- 點擊外部自動關閉背景遮罩 -->
-          <div v-if="showSettings" class="fixed inset-0 z-40" @click="showSettings = false" />
-
-          <div
-            v-if="showSettings"
-            id="host-settings-panel"
-            data-testid="quality-menu"
-            class="absolute right-0 top-12 z-50 max-h-[82vh] w-72 overflow-y-auto rounded-2xl border border-white/15 bg-slate-900/95 p-3 shadow-2xl backdrop-blur-md"
-          >
+      <HostSettings v-model="showSettings">
             <!-- 目前遊戲資訊 -->
             <div v-if="round" class="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2 text-xs font-bold text-white/80">
               <span class="truncate">{{ round.index + 1 }}/{{ round.total }}・{{ gameName(round.gameId) }}</span>
@@ -524,9 +501,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
                 ⛶ 切換全螢幕
               </button>
             </div>
-          </div>
-        </div>
-      </div>
+      </HostSettings>
 
       <LatencyPanel v-if="showLatency" class="absolute bottom-3 left-3 z-30" />
 
