@@ -142,3 +142,21 @@ export class StickState {
     this.map.delete(id)
   }
 }
+
+/**
+ * 用 SDK 的遊戲時間補齊掉幀，保留各遊戲原本的單步上限與事件順序。
+ * 暫停不推進遊戲時間。若已結束或步進沒有進展，立即停止補算。
+ */
+export function stepToTime<E>(
+  logic: { now: number; ended: boolean; step(dt: number): E[] },
+  now: number,
+  maxStep: number,
+): E[] {
+  const events: E[] = []
+  while (!logic.ended && now - logic.now > 1e-9) {
+    const before = logic.now
+    events.push(...logic.step(Math.min(now - before, maxStep)))
+    if (logic.now <= before) break
+  }
+  return events
+}

@@ -3,7 +3,7 @@ import jsQR from 'jsqr'
 import { expect, test, type Page } from '@playwright/test'
 import { createParty, openJoin, startWithPlaylist, type Bot } from './helpers'
 import pump from './bots/011-balloon-pump'
-import race from './bots/015-rowing-race'
+import race from './bots/068-obstacle-run'
 import rhythm from './bots/018-beat-drummer'
 import turns from './bots/050-flip-match'
 import team from './bots/083-team-paddle'
@@ -18,7 +18,7 @@ async function shorterRound(host: Page) {
 }
 
 const cases: [string, Bot][] = [
-  ['015-rowing-race', race], ['083-team-paddle', team], ['050-flip-match', turns],
+  ['068-obstacle-run', race], ['083-team-paddle', team], ['050-flip-match', turns],
   ['018-beat-drummer', rhythm], ['101-dragon-raid', boss], ['301-bomberman', board],
 ]
 
@@ -64,7 +64,7 @@ async function invite(host: Page, phase: string, roomId: string) {
   async function shot(suffix: string) {
     if (!process.env.SHOTS) return
     mkdirSync(process.env.SHOTS, { recursive: true })
-    await host.screenshot({ path: process.env.SHOTS + '/' + phase + suffix + '.jpg', quality: 85 })
+    await host.screenshot({ path: process.env.SHOTS + '/' + host.viewportSize()!.width + '-' + phase + suffix + '.jpg', quality: 85 })
   }
   await host.getByTestId('quality-toggle').click()
   await expect(host.getByTestId('host-invite')).toContainText(roomId)
@@ -92,56 +92,60 @@ async function invite(host: Page, phase: string, roomId: string) {
   await expect(panel).toBeHidden()
 }
 
-test('各階段開啟邀請不改變遊戲狀態', async ({ browser }) => {
-  const party = await createParty(browser, 2, { width: 1920, height: 1080 })
-  const { host, roomId, contexts } = party
-  try {
-    // 保留遊戲模組的請求，確定尚未載完時就能使用設定。
-    let release!: () => void
-    const gate = new Promise<void>(resolve => { release = resolve })
-    let requested = false
-    await host.route('**/assets/011-balloon-pump-*.js', async route => {
-      requested = true
-      await gate
-      await route.continue()
-    })
-    const steps = host.getByTestId('instructions').locator('li')
+for (const [width, height] of [[1920, 1080], [1280, 720], [640, 360]]) {
+  test(width + ' 各階段開啟邀請不改變遊戲狀態', async ({ browser }) => {
+    const party = await createParty(browser, 2, { width: 1920, height: 1080 })
+    const { host, roomId, contexts } = party
     try {
-      await startWithPlaylist(party, ['011-balloon-pump'])
-      await expect.poll(() => requested).toBe(true)
-      await expect(steps).toHaveCount(0)
-      await invite(host, '01-loading', roomId)
+      const checkInvite = async (phase: string) => {
+        await host.setViewportSize({ width, height })
+        await invite(host, phase, roomId)
+        await host.setViewportSize({ width: 1280, height: 720 })
+      }
+      // 保留遊戲模組的請求，確定尚未載完時就能使用設定。
+      let release!: () => void
+      const gate = new Promise<void>(resolve => { release = resolve })
+      let requested = false
+      await host.route('**/assets/011-balloon-pump-*.js', async route => {
+        requested = true
+        await gate
+        await route.continue()
+      })
+      const steps = host.getByTestId('instructions').locator('li')
+      try {
+        await startWithPlaylist(party, ['011-balloon-pump'])
+        await expect.poll(() => requested).toBe(true)
+        await expect(steps).toHaveCount(0)
+        await checkInvite('01-loading')
+      } finally {
+        release()
+      }
+      await expect(steps.first()).toBeVisible()
+      await checkInvite('02-instructions')
+      await shorterRound(host)
+      await host.getByTestId('begin-practice').click()
+      const countdown = host.getByTestId('countdown')
+      await expect(countdown).toBeVisible()
+      await checkInvite('03-countdown')
+      await expect(countdown).toBeHidden()
+      await checkInvite('04-practice')
+      await expect(host.getByTestId('practice-result-inline')).toBeVisible({ timeout: 60000 })
+      await host.getByTestId('begin-round').click()
+      await expect(countdown).toBeVisible()
+      await expect(countdown).toBeHidden()
+      await checkInvite('05-playing')
+      await host.getByTestId('quality-toggle').click()
+      await host.getByTestId('pause').click()
+      await expect(host.getByTestId('paused')).toBeVisible()
+      await checkInvite('06-paused')
+      await host.getByTestId('resume').click()
+      await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 60000 })
+      await checkInvite('07-results')
+      await host.getByTestId('next-round').click()
+      await expect(host.getByTestId('final')).toBeVisible()
+      await checkInvite('08-final')
     } finally {
-      release()
+      await Promise.all(contexts.map(c => c.close()))
     }
-    await expect(steps.first()).toBeVisible()
-    await invite(host, '02-instructions', roomId)
-    await host.setViewportSize({ width: 640, height: 360 })
-    await invite(host, '02-small', roomId)
-    await host.setViewportSize({ width: 1280, height: 720 })
-    await shorterRound(host)
-    await host.getByTestId('begin-practice').click()
-    const countdown = host.getByTestId('countdown')
-    await expect(countdown).toBeVisible()
-    await invite(host, '03-countdown', roomId)
-    await expect(countdown).toBeHidden()
-    await invite(host, '04-practice', roomId)
-    await expect(host.getByTestId('practice-result-inline')).toBeVisible({ timeout: 60000 })
-    await host.getByTestId('begin-round').click()
-    await expect(countdown).toBeVisible()
-    await expect(countdown).toBeHidden()
-    await invite(host, '05-playing', roomId)
-    await host.getByTestId('quality-toggle').click()
-    await host.getByTestId('pause').click()
-    await expect(host.getByTestId('paused')).toBeVisible()
-    await invite(host, '06-paused', roomId)
-    await host.getByTestId('resume').click()
-    await expect(host.getByTestId('round-results')).toBeVisible({ timeout: 60000 })
-    await invite(host, '07-results', roomId)
-    await host.getByTestId('next-round').click()
-    await expect(host.getByTestId('final')).toBeVisible()
-    await invite(host, '08-final', roomId)
-  } finally {
-    await Promise.all(contexts.map(c => c.close()))
-  }
-})
+  })
+}

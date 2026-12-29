@@ -1,3 +1,4 @@
+import { stepToTime } from '@/sdk/physics'
 import {
   defineGame,
   draw,
@@ -63,7 +64,6 @@ class StageStarGame implements MiniGame {
   /** 每位玩家上次送到手機的提示，狀態變了才重送 */
   private phoneState = new Map<string, string>()
   private lastScoreSend = -1
-  private lastLogicNow: number | null = null
   /** 詠嘆調已經唱到第幾個八分音符 */
   private ariaStep = -1
   private picks = 0
@@ -143,12 +143,8 @@ class StageStarGame implements MiniGame {
     this.now = now
     const fxDt = Math.min(0.05, Math.max(0, dt))
 
-    // SDK 的 dt 每格最多 0.1 秒（畫面用），now 才會跟著真實時鐘；邏輯用 now 的差值推進，
-    // 慢機器上整局長度才不會被拉長而超過伺服器時限
-    const logicDt = this.lastLogicNow === null ? dt : Math.max(0, now - this.lastLogicNow)
-    this.lastLogicNow = now
     if (this.started && !this.paused && !this.logic.ended) {
-      for (const ev of this.logic.step(logicDt)) this.handleEvent(ev)
+      for (const ev of stepToTime(this.logic, now, 1)) this.handleEvent(ev)
       this.syncPhones(false)
       this.tickBombs()
       this.sing(now)

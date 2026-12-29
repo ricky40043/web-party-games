@@ -114,8 +114,7 @@ it.each(games)('$gameId 中途加入不改當局，下一局重建名單', async
         expect([...spawns.keys()].sort()).toEqual(ids)
         for (const obj of spawns.values()) expect(obj.getWorldPosition(new Vector3()).toArray().every(Number.isFinite)).toBe(true)
       }
-      // 固定步進或限制每幀時間的場景需要更細的模擬。
-      const dt = [64, 68, 69, 298].includes(meta.number) ? .05 : 2
+      const dt = 2
       for (let t = 0; t < meta.duration + 90 && !results.length; t += dt) {
         vi.advanceTimersByTime(dt * 1000)
         runtime.step(dt)
@@ -137,3 +136,36 @@ it.each(games)('$gameId 中途加入不改當局，下一局重建名單', async
     }
   }
 }, 30000)
+
+// 經過正式主迴圈，保留 GameRuntime 對畫面 dt 的限制。即使低幀率也要趕在伺服器逾時前結算。
+for (const meta of games.filter(g => [64, 68, 69, 298].includes(g.number))) {
+  it.each([50, 100, 250, 500, 2000])(meta.gameId + ' 每幀 %i ms 仍依實際經過時間結算', async ms => {
+    const game = await loadGame(meta.gameId)
+    const results: GameResult[] = []
+    let frame!: FrameRequestCallback
+    const runtime = new GameRuntime({
+      game, roundId: meta.gameId + '-2', stage: document.createElement('div'), practice: false,
+      players: people.slice(0, 2).map(p => ({ ...p, hex: '#ff0000', emoji: '🐰' })),
+      raf: cb => { frame = cb; return 1 }, caf: () => {},
+      sendToPlayers: () => {}, onResult: r => results.push(r),
+    })
+    try {
+      await runtime.init()
+      runtime.start()
+      frame(0)
+      let elapsed = 0
+      while (!results.length && elapsed < (meta.duration + 30) * 1000) {
+        elapsed += ms
+        vi.advanceTimersByTime(ms)
+        frame(elapsed)
+      }
+      expect(results).toHaveLength(1)
+      // 固定種子且無輸入時 064 約 4 秒就淘汰，另計頒獎和幀邊界。
+      const expectedEnd = meta.number === 64 ? 11 : meta.duration + 7
+      expect(elapsed / 1000).toBeLessThanOrEqual(expectedEnd + 3 * ms / 1000)
+      expect(Object.keys(results[0].scores).sort()).toEqual(['p0', 'p1'])
+    } finally {
+      runtime.destroy()
+    }
+  }, 30000)
+}
