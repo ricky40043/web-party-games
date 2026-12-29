@@ -24,6 +24,7 @@ import { useSocketStore } from '@/stores/socket'
 import { useUIStore } from '@/stores/ui'
 import { on } from '@/utils/bus'
 import ConfirmDialog from './ConfirmDialog.vue'
+import JoinBadge from './JoinBadge.vue'
 import InstructionsPanel from './InstructionsPanel.vue'
 import LatencyPanel from './LatencyPanel.vue'
 import RoundResults from './RoundResults.vue'
@@ -527,6 +528,8 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
           </div>
         </div>
       </div>
+
+      <JoinBadge />
 
       <LatencyPanel v-if="showLatency" class="absolute bottom-3 left-3 z-30" />
 

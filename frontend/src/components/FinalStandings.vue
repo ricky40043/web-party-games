@@ -6,6 +6,7 @@ import { SynthAudio } from '@/sdk/audio'
 import CelebrationCanvas from './CelebrationCanvas.vue'
 import CharacterPortrait from './CharacterPortrait.vue'
 import GrandAwardStage from './GrandAwardStage.vue'
+import JoinBadge from './JoinBadge.vue'
 import StandingsTable from './StandingsTable.vue'
 
 const props = defineProps<{ host?: boolean }>()
@@ -17,6 +18,9 @@ const allEntries = computed(() =>
     .map((s) => ({ ...s, player: room.playerById(s.playerId)! }))
     .filter((s) => Boolean(s.player)),
 )
+
+/** 比賽結束前才加入、還沒上過場的人：不在總排名裡 */
+const notPlayed = computed(() => !props.host && Boolean(room.me) && !allEntries.value.some((s) => s.playerId === room.playerId))
 
 const champion = computed(() => allEntries.value[0] ?? null)
 
@@ -65,10 +69,12 @@ void emit
 
 <template>
   <main
-    class="relative flex h-[100dvh] flex-col items-center justify-between gap-4 overflow-hidden bg-[radial-gradient(ellipse_at_top,_rgba(251,191,36,0.22),_rgba(30,27,75,0.96)_48%,_#09071a_100%)] p-5"
+    :class="host ? 'h-[100dvh]' : 'h-full'"
+    class="relative flex flex-col items-center justify-between gap-4 overflow-hidden bg-[radial-gradient(ellipse_at_top,_rgba(251,191,36,0.22),_rgba(30,27,75,0.96)_48%,_#09071a_100%)] p-5"
     data-testid="final"
   >
     <CelebrationCanvas mode="grand" />
+    <JoinBadge v-if="host" />
 
     <!-- 標題與總冠軍榮耀宣告 -->
     <header class="relative z-20 flex flex-col items-center gap-1.5 text-center">
@@ -165,6 +171,7 @@ void emit
         </button>
         <button class="btn-ghost px-6 py-3.5" @click="$emit('close')">關閉房間</button>
       </template>
+      <p v-else-if="notPlayed" data-testid="final-waiting" class="rounded-2xl bg-white/15 px-4 py-2 text-center font-bold">你已加入，這場還沒上場。<br />等主持人返回大廳，就能一起玩下一場！</p>
       <p v-else class="text-white/75">等主持人返回遊戲大廳…</p>
     </footer>
   </main>

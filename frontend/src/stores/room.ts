@@ -95,6 +95,9 @@ export interface Settings {
 }
 
 export interface Snapshot {
+  /** 伺服器每組一份快照就 +1；較舊的晚到時丟掉 */
+  rev?: number
+  maxPlayers?: number
   roomId: string
   hostName: string
   hostConnected: boolean
@@ -141,6 +144,8 @@ export const useRoomStore = defineStore('room', () => {
 
   function applySnapshot(s: Snapshot | undefined) {
     if (!s) return
+    // 廣播在伺服器解鎖後送出，順序可能對調：別讓晚到的舊快照把遊戲倒退回上一個階段
+    if (roomId.value === s.roomId && s.rev !== undefined && s.rev < (snapshot.value?.rev ?? 0)) return
     // Go 的空 slice 會序列化成 null，在入口統一補成陣列
     s.players = s.players ?? []
     if (s.settings) s.settings.playlist = s.settings.playlist ?? []
@@ -154,6 +159,10 @@ export const useRoomStore = defineStore('room', () => {
     snapshot.value = s
     roomId.value = s.roomId
     if (s.lobby) applyLobby(s.roomId, s.lobby)
+    // 結算畫面靠 lastResult；主畫面在結算時重整就從歷史補回來，否則會卡在沒有「下一款」的空畫面
+    if (s.match?.round?.phase === 'settled' && lastResult.value?.roundId !== s.match.round.roundId) {
+      lastResult.value = s.match.history.find((r) => r.roundId === s.match!.round!.roundId) ?? null
+    }
     // 回合換了，手機控制器的狀態要清掉，免得上一款的按鈕殘留
     const rid = s.match?.round?.roundId ?? ''
     if (rid !== controllerRoundId.value) {
@@ -191,7 +200,7 @@ export const useRoomStore = defineStore('room', () => {
   function playerById(id: string): PlayerView | undefined {
     // 此 ID 只由伺服器補入回合名單，不是房間中的真人或可連線帳號。
     if (id === 'idle-opponent') {
-      const color = players.value.some((p) => p.connected && p.color === 'blue') ? 'red' : 'blue'
+      const color = players.value.some((p) => p.color === 'blue' && round.value?.roster?.includes(p.id)) ? 'red' : 'blue'
       return { id, name: '靜止對手', avatar: '🐻', color, character: 'bear', ready: true, connected: false, total: 0 }
     }
     return players.value.find((p) => p.id === id)
