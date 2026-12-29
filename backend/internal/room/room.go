@@ -280,6 +280,9 @@ type Room struct {
 	LobbyProjectiles []LobbyProjectile
 	LobbyPropSeq     uint64
 
+	// SnapshotRev 每組一份快照就 +1；廣播在解鎖後送出，順序可能對調，前端據此丟掉較舊的
+	SnapshotRev uint64
+
 	CreatedAt    time.Time
 	LastActivity time.Time
 

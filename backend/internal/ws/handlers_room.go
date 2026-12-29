@@ -113,7 +113,7 @@ func (c *Client) leaveCurrent() {
 // joinedAlready 這條連線已經是這間房的玩家時，回傳與首次加入相同的身分；否則回傳 nil。
 // 手機等不到第一份回覆會在同一條連線重送 JOIN_ROOM，不能因此多占一席或丟掉原本的身分。
 // 身分只看連線本身的綁定，不看 payload。
-func (c *Client) joinedAlready(r *room.Room) map[string]any {
+func (c *Client) joinedAlready(r *room.Room) []byte {
 	roomID, playerID, isHost := c.identity()
 	if isHost || playerID == "" || roomID != r.ID {
 		return nil
@@ -125,7 +125,7 @@ func (c *Client) joinedAlready(r *room.Room) map[string]any {
 		return nil
 	}
 	r.Touch()
-	return c.hub.withSnapshot(r, map[string]any{"roomId": r.ID, "playerId": p.ID, "playerToken": p.Token})
+	return encode("JOIN_SUCCESS", c.hub.withSnapshot(r, map[string]any{"roomId": r.ID, "playerId": p.ID, "playerToken": p.Token}))
 }
 
 func (c *Client) handleJoinRoom(raw json.RawMessage) {
@@ -143,8 +143,8 @@ func (c *Client) handleJoinRoom(raw json.RawMessage) {
 		c.fail(err)
 		return
 	}
-	if data := c.joinedAlready(r); data != nil {
-		c.sendMessage("JOIN_SUCCESS", data)
+	if payload := c.joinedAlready(r); payload != nil {
+		c.enqueue(payload, false)
 		return
 	}
 	c.leaveCurrent()
@@ -157,15 +157,25 @@ func (c *Client) handleJoinRoom(raw json.RawMessage) {
 		return
 	}
 	r.BeginLobbyEntry(p, c.hub.now())
-	data := c.hub.withSnapshot(r, map[string]any{"roomId": r.ID, "playerId": p.ID, "playerToken": p.Token})
+	reply := map[string]any{"roomId": r.ID, "playerId": p.ID, "playerToken": p.Token}
 	ob.toRoom(r.ID, "ROOM_UPDATED", c.hub.withSnapshot(r, nil))
 	ob.toConn(r.HostConnID, "PLAYER_CONNECTION", map[string]any{"playerId": p.ID, "connected": true}, false)
 	r.Unlock()
 
 	c.setIdentity(r.ID, p.ID, false)
 	c.hub.attach(c, r.ID)
-	c.sendMessage("JOIN_SUCCESS", data)
+	c.sendJoined(r, "JOIN_SUCCESS", reply)
 	c.hub.flush(ob)
+}
+
+// sendJoined 回覆加入／接回成功。快照在連線掛進房間「之後」才組：
+// 遊戲進行中加入時，掛進來之前剛好換階段的廣播不會漏掉。
+// 快照裡有回合的指標，必須在鎖內序列化完，否則會和計時器換階段互相競爭。
+func (c *Client) sendJoined(r *room.Room, typ string, reply map[string]any) {
+	r.Lock()
+	payload := encode(typ, c.hub.withSnapshot(r, reply))
+	r.Unlock()
+	c.enqueue(payload, false)
 }
 
 func (c *Client) handleCheckRoom(raw json.RawMessage) {
@@ -220,7 +230,7 @@ func (c *Client) handleRejoinRoom(raw json.RawMessage) {
 		r.HostConnID = c.ID
 		r.HostConnected = true
 		c.hub.recoverHostRound(r, req.LiveRoundID, ob)
-		data := c.hub.withSnapshot(r, map[string]any{"role": "host", "hostToken": r.HostToken, "joinUrl": c.hub.BuildJoinURL(r.ID)})
+		reply := map[string]any{"role": "host", "hostToken": r.HostToken, "joinUrl": c.hub.BuildJoinURL(r.ID)}
 		ob.toRoom(r.ID, "HOST_CONNECTION", map[string]any{"connected": true})
 		r.Touch()
 		r.Unlock()
@@ -229,7 +239,7 @@ func (c *Client) handleRejoinRoom(raw json.RawMessage) {
 		c.leaveCurrent()
 		c.setIdentity(r.ID, "", true)
 		c.hub.attach(c, r.ID)
-		c.sendMessage("REJOIN_SUCCESS", data)
+		c.sendJoined(r, "REJOIN_SUCCESS", reply)
 		c.hub.flush(ob)
 		return
 	}
@@ -244,7 +254,7 @@ func (c *Client) handleRejoinRoom(raw json.RawMessage) {
 	p.ConnID = c.ID
 	p.Connected = true
 	r.Touch()
-	data := c.hub.withSnapshot(r, map[string]any{"role": "player", "playerId": p.ID})
+	reply := map[string]any{"role": "player", "playerId": p.ID}
 	ob.toRoom(r.ID, "ROOM_UPDATED", c.hub.withSnapshot(r, nil))
 	ob.toConn(r.HostConnID, "PLAYER_CONNECTION", map[string]any{"playerId": p.ID, "connected": true}, false)
 	r.Unlock()
@@ -253,7 +263,7 @@ func (c *Client) handleRejoinRoom(raw json.RawMessage) {
 	c.leaveCurrent()
 	c.setIdentity(r.ID, p.ID, false)
 	c.hub.attach(c, r.ID)
-	c.sendMessage("REJOIN_SUCCESS", data)
+	c.sendJoined(r, "REJOIN_SUCCESS", reply)
 	c.hub.flush(ob)
 }
 

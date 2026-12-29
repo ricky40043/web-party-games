@@ -11,7 +11,7 @@
 |---|---|---|---|
 | C→S | `CREATE_ROOM` | `{ hostName? }` | 開房，這條連線成為房主 |
 | S→C | `ROOM_CREATED` | `{ roomId, hostToken, joinUrl, snapshot }` | |
-| C→S | `JOIN_ROOM` | `{ roomId, playerName? }` | 沒帶名字自動配暱稱（除非房間要求取名） |
+| C→S | `JOIN_ROOM` | `{ roomId, playerName?, character? }` | 沒帶名字自動配暱稱（除非房間要求取名）。房間任何階段都能加入，見〈中途加入〉；滿員回 `ROOM_FULL` |
 | S→C | `JOIN_SUCCESS` | `{ roomId, playerId, playerToken, snapshot }` | `playerToken` 是重連憑證，**不會**出現在任何廣播裡 |
 | C→S | `CHECK_ROOM` | `{ roomId, playerId }` | 重連前問房間與身分還在不在 |
 | S→C | `ROOM_STATUS` | `{ exists, roomId, playerExists }` | |
@@ -61,6 +61,23 @@
 
 手機單人模式在回合開始時若只有一名連線玩家，伺服器補入 `idle-opponent` 作為無操作對手。此 ID 不屬於房間玩家、無連線及輸入憑證，也不列入累計排行榜；若有第二名真人加入，下個回合使用真人名單。0 名玩家時使用前端既有本機試玩，不發送 `START_MATCH`。
 
+### 中途加入
+
+比賽開始後隨時可以 `JOIN_ROOM`，直到坐滿 `snapshot.maxPlayers`（含暫時斷線的人）。
+名單（`round.roster`）在 `ROUND_BEGIN` 那一刻鎖定為「當時連線中的玩家」，之後到回合結束都不變：
+
+| 加入時的階段 | 何時上場 |
+|---|---|
+| `instructions` | 這一款 |
+| 試玩的 `countdown`／`playing`／`paused` | 試玩結束、同一款正式開始時 |
+| 正式的 `countdown`／`playing`／`paused`、`settled`、`aborted` | 下一款；已是最後一款則等回大廳開下一場 |
+| `status: finished`（總頒獎） | 回大廳開下一場 |
+
+- 不在名單的人：伺服器拒收 `GAME_INPUT`，主畫面的 `InputGate` 也拒收直連輸入；結算只看名單，主畫面多報的分數會被忽略。
+- 新玩家總分從 0 開始並出現在 `standings`；比賽結束時若從未上過正式回合，就不列入最終 `standings`。
+- 清單依開賽人數挑選。加人後若超過某款的 `maxPlayers`，`ROUND_BEGIN` 回 `TOO_MANY_PLAYERS`，房主可用 `ROUND_ABORT` 跳過。
+- 主畫面重整會讓這一款回到 `instructions`，等待中的人因此直接上場。
+
 ## 4. 遊戲輸入（玩家 → 伺服器 → 只給房主）
 
 ```jsonc
@@ -82,7 +99,7 @@
 伺服器拒絕（並計數，不回錯誤以免放大流量）：
 - 不在房間、不是玩家、被踢、或已被新 Session 取代的連線
 - `roundId` 不是目前回合（過期事件）、`gameId` 不符、phase 不是 `playing`
-- 玩家不在本回合名單（中途加入者下一款才能玩）
+- 玩家不在本回合名單（見〈中途加入〉）
 - `sequenceNumber` 不大於已收過的最大值（重送、亂序的舊連續輸入）
 - 超過限速
 
@@ -117,19 +134,21 @@
 | `ERROR` | 單一連線 | `{ code, message }` |
 
 錯誤碼：`BAD_MESSAGE`、`BAD_PAYLOAD`、`ROOM_NOT_FOUND`、`ROOM_FULL`、`NAME_REQUIRED`、`NAME_TAKEN`、`NOT_HOST`、`NOT_IN_ROOM`、
-`BAD_TOKEN`、`KICKED`、`BAD_PHASE`、`STALE_ROUND`、`NOT_ENOUGH_PLAYERS`、`NOT_ALL_READY`、`EMPTY_PLAYLIST`、`COLOR_TAKEN`、`RATE_LIMITED`、`UNKNOWN_TYPE`。
+`BAD_TOKEN`、`KICKED`、`BAD_PHASE`、`STALE_ROUND`、`NOT_ENOUGH_PLAYERS`、`TOO_MANY_PLAYERS`、`NOT_ALL_READY`、`EMPTY_PLAYLIST`、`COLOR_TAKEN`、`RATE_LIMITED`、`UNKNOWN_TYPE`。
 
 ## 6. Snapshot
 
 `REJOIN_SUCCESS`、`ROOM_UPDATED` 等帶的 `snapshot`：
 
 ```jsonc
-{ "roomId", "hostName", "hostConnected", "status": "lobby|playing|finished",
+{ "rev", "maxPlayers", "roomId", "hostName", "hostConnected", "status": "lobby|playing|finished",
   "settings": { "selectionMode", "playlist", "rounds", "practice", "intro", "requireNickname" },
   "players": [{ "id", "name", "avatar", "color", "character", "ready", "connected", "total" }],
   "match": null | { "matchId", "playlist", "index", "round", "standings", "history" },
   "joinUrl", "serverTime" }
 ```
+
+`rev` 每組一份快照就加 1。廣播在解鎖後送出，順序可能對調；用戶端收到同房間 `rev` 較小的快照要丟掉，免得退回上一個階段。
 
 ### 回合時間倍率
 
