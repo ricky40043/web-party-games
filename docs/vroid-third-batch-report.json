@@ -13,8 +13,8 @@
       "collection": "VRoid 原創動漫",
       "kind": "cis",
       "sourceSHA": "f6653246c684166b3b4325373b9ec15535682a98910bbe717aa0769b4de1f6cb",
-      "sha256": "57e7bdc98a9bf0f03a20fb8551c4a9ad127b9509047d5a3e58726fad1fb3b0c6",
-      "bytes": 4819112,
+      "sha256": "f4a9adfd271b2d0d83b3e00110a730efab5cdea5a53023c73d37a1c374104506",
+      "bytes": 4741028,
       "triangles": 16485,
       "clips": [
         "idle",
@@ -49,8 +49,8 @@
       "collection": "VRoid 原創動漫",
       "kind": "cis",
       "sourceSHA": "0d88fe7ef96693e89bf45f2cfbe766a5f1d805ff01a7a672ce1c6022aab315a8",
-      "sha256": "260cb8bc21b3e60f291d6faa88fe246e4f2d45a2c39a304273ec10b51aa9c648",
-      "bytes": 4733732,
+      "sha256": "34828842ee1d53ca6c1fd3bd98fbaf84ee608470b9888d53ccc16de960c98212",
+      "bytes": 4660088,
       "triangles": 15563,
       "clips": [
         "idle",
@@ -85,8 +85,8 @@
       "collection": "VRoid 新角色",
       "kind": "cc0",
       "sourceSHA": "d8fb05f33e377df028cb6b9d58c441ce68326c41fa23f6c735d40c65ae3dc710",
-      "sha256": "7ae85de702580b22e14ed53f11cef58f5ea7c298dcd48288669947f6e19c8585",
-      "bytes": 4746360,
+      "sha256": "89f06350018b4599c068f6c67e1d950448ee6578f7c6ed63768404381a18e25d",
+      "bytes": 4041544,
       "triangles": 16529,
       "clips": [
         "idle",

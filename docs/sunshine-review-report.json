@@ -34,8 +34,8 @@
         "modification": "allowModificationRedistribution"
       },
       "sourceSHA": "4a34ca87bda2e368e2159597e4351c9906d9c6c67dd3c5154d844184a1cba0c2",
-      "sha256": "9d6ae9fc037b99f2eb8943ade307d18e9a5e9f0cda256298fab0934334fef486",
-      "bytes": 4764960,
+      "sha256": "00da7614e2465acbd163b415be46402706635a0aeedd5e31cbfb52d59c4518bc",
+      "bytes": 3232520,
       "triangles": 14709,
       "clips": [
         "idle",
