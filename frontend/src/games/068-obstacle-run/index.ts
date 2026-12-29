@@ -244,10 +244,11 @@ class ObstacleRunGame implements MiniGame {
 
   update(dt: number, now: number) {
     const safeDt = Math.min(0.05, Math.max(0, dt))
+    const previousFrame = this.time
     this.time = now
 
     if (this.started && !this.paused && !this.logic.ended && this.podiumStartAt === null) {
-      const events = stepToTime(this.logic, now, 0.1)
+      const events = stepToTime(this.logic, now, 0.1, previousFrame)
       for (const ev of events) {
         const rig = this.scene3d.lanes.get(ev.playerId)
         const x = this.laneX.get(ev.playerId) ?? 0

@@ -140,11 +140,12 @@ class StageStarGame implements MiniGame {
   }
 
   update(dt: number, now: number) {
+    const previousFrame = this.now
     this.now = now
     const fxDt = Math.min(0.05, Math.max(0, dt))
 
     if (this.started && !this.paused && !this.logic.ended) {
-      for (const ev of stepToTime(this.logic, now, 1)) this.handleEvent(ev)
+      for (const ev of stepToTime(this.logic, now, 1, previousFrame)) this.handleEvent(ev)
       this.syncPhones(false)
       this.tickBombs()
       this.sing(now)

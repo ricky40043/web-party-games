@@ -169,3 +169,44 @@ for (const meta of games.filter(g => [64, 68, 69, 298].includes(g.number))) {
     }
   }, 30000)
 }
+
+for (const meta of games.filter(g => [64, 68, 69, 298].includes(g.number))) {
+  it.each(['背景', '暫停'])(meta.gameId + ' %s兩分鐘後不在一幀內補完遊戲', async reason => {
+    const game = await loadGame(meta.gameId)
+    let frame!: FrameRequestCallback
+    let current!: MiniGame
+    const results: GameResult[] = []
+    const runtime = new GameRuntime({
+      game: { ...game, create(ctx) {
+        const instance = game.create(ctx)
+        current = instance
+        return instance
+      } },
+      roundId: meta.gameId + '-2', stage: document.createElement('div'), practice: false,
+      players: people.slice(0, 2).map(p => ({ ...p, hex: '#ff0000', emoji: '🐰' })),
+      raf: cb => { frame = cb; return 1 }, caf: () => {},
+      sendToPlayers: () => {}, onResult: r => results.push(r),
+    })
+    try {
+      await runtime.init()
+      runtime.start()
+      frame(0)
+      frame(100)
+      const { logic } = current as unknown as { logic: { now: number; ended: boolean } }
+      if (reason === '暫停') runtime.pause()
+      vi.advanceTimersByTime(120000)
+      if (reason === '暫停') runtime.resume()
+      frame(120100)
+      expect(runtime.ctx.gameTime()).toBeCloseTo(reason === '暫停' ? .1 : 120.1)
+      expect(logic.now).toBeCloseTo(reason === '暫停' ? .1 : 2.1)
+      expect(logic.ended).toBe(false)
+      const previous = logic.now
+      frame(120116)
+      expect(logic.now).toBeGreaterThan(previous)
+      expect(logic.now - previous).toBeLessThanOrEqual(.1)
+      expect(results).toHaveLength(0)
+    } finally {
+      runtime.destroy()
+    }
+  })
+}
