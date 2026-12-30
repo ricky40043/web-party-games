@@ -5,6 +5,8 @@ import { SynthAudio } from '@/sdk/audio'
 import { GameRuntime } from '@/sdk/runtime'
 import * as tracks from '@/sdk/custom-tracks'
 import { seededRandom } from '@/sdk/random'
+import type { MiniGame } from '@/sdk/types'
+import { OnlineSnakeLogic } from './300-online-snake/logic'
 import { loadGame } from './registry'
 
 const players = Array.from({ length: 4 }, (_, i) => ({
@@ -102,24 +104,11 @@ async function effective(meta: CatalogEntry, supplied?: Record<string, number>) 
   }
 }
 
-// 待決：只允許這三個欄位出現已確認的差異。任一側改變或差異消失都要重新檢視。
-const pending = [
-  { gameId: '300-online-snake', key: 'mode', field: 'mode', omitted: 'classic', selected: 'timed' },
-  { gameId: '300-online-snake', key: 'attack', field: 'attackEnabled', omitted: false, selected: true },
-  { gameId: '300-online-snake', key: 'boost', field: 'boostEnabled', omitted: false, selected: true },
-]
-
 it.each(catalog)('$gameId 未傳選項與明確傳入目錄預設值時的有效規則相同', async meta => {
   const defaults = Object.fromEntries((meta.options ?? []).map(o => [o.key, o.default]))
   const actual = await effective(meta)
   const configured = await effective(meta, defaults)
-  const expected = { ...configured.logic }
-  for (const diff of pending.filter(d => d.gameId === meta.gameId)) {
-    expect(defaults[diff.key]).toBe(1)
-    expect(configured.logic[diff.field]).toBe(diff.selected)
-    expected[diff.field] = diff.omitted
-  }
-  expect(actual).toEqual({ ...configured, logic: expected })
+  expect(actual).toEqual(configured)
   for (const option of meta.options ?? []) {
     // 對照組每次只改一個值，證明比對涵蓋這個選項。隨機選曲要避開本局已抽中的曲目。
     const value = option.values.find(n => {
@@ -132,3 +121,68 @@ it.each(catalog)('$gameId 未傳選項與明確傳入目錄預設值時的有效
     expect(alternate, option.key + ' 改為 ' + value + ' 未反映於規則資料').not.toEqual(configured)
   }
 }, 20000)
+
+it.each(['mode', 'attack', 'boost'])('300 只將 %s 選為 1，其他開關仍關閉', async key => {
+  const game = await loadGame('300-online-snake')
+  const defaults = Object.fromEntries(game.meta.options!.map(o => [o.key, o.default]))
+  expect(defaults).toMatchObject({ mode: 0, attack: 0, boost: 0 })
+  let stage!: MiniGame
+  let buttons: string[] = []
+  const roundId = 'snake-' + key
+  const runtime = new GameRuntime({
+    game: { ...game, create(ctx) {
+      stage = game.create(ctx)
+      return stage
+    } },
+    options: { [key]: 1 }, players, roundId, practice: false, stage: document.createElement('div'),
+    raf: () => 0, caf() {}, onResult() {},
+    sendToPlayers(state, targets) {
+      if (targets?.includes('p0') && state.buttons) buttons = state.buttons.map(b => b.id)
+    },
+  })
+  try {
+    for (const method of ['go', 'startBgm', 'beep'] as const) {
+      vi.spyOn(runtime.ctx.audio, method).mockImplementation(() => {})
+    }
+    await runtime.init()
+    stage.start()
+    const logic = (stage as MiniGame & {logic: OnlineSnakeLogic}).logic
+    expect(logic.mode).toBe(key === 'mode' ? 'timed' : 'classic')
+    expect(logic.attackEnabled).toBe(key === 'attack')
+    expect(logic.boostEnabled).toBe(key === 'boost')
+    expect(buttons.includes('shoot')).toBe(key === 'attack')
+    expect(buttons.includes('boost')).toBe(key === 'boost')
+
+    const snake = logic.getSnake('p0')!
+    // 射擊和加速都需要長度大於 3。復活測試則從右邊界直接撞牆。
+    const x = key === 'mode' ? logic.gridSize - 1 : 5
+    snake.body = [0, 1, 2, 3].map(i => ({ x: x - i, y: 10 }))
+    snake.direction = 'RIGHT'
+    snake.directionQueue = []
+    logic.food = []
+    if (key === 'mode') {
+      logic.stepTick()
+      expect(snake.alive).toBe(false)
+      expect(logic.getRespawnRemainingSec('p0')).toBeGreaterThan(0)
+      logic.now += logic.respawnDelaySec + .1
+      expect(logic.stepTick()).toContainEqual(expect.objectContaining({type: 'respawn', playerId: 'p0'}))
+      expect(snake.alive).toBe(true)
+      expect(logic.isInvincible(snake)).toBe(true)
+      return
+    }
+    stage.onPlayerInput({
+      playerId: 'p0', gameId: game.gameId, roundId, sequenceNumber: 1, timestamp: 0,
+      serverTs: 0, inputType: 'press', continuous: false, inputData: { id: key === 'attack' ? 'shoot' : 'boost' },
+    })
+    if (key === 'attack') {
+      expect(snake.body).toHaveLength(3)
+      expect(logic.bullets).toContainEqual(expect.objectContaining({playerId: 'p0', x: 6, y: 10}))
+    } else {
+      expect(snake.boostActive).toBe(true)
+      logic.stepTick()
+      expect(snake.body[0]).toEqual({ x: 7, y: 10 })
+    }
+  } finally {
+    runtime.destroy()
+  }
+})
