@@ -1,0 +1,74 @@
+import * as THREE from 'three'
+import { describe, expect, it } from 'vitest'
+import { collectSupportSurfaces, findSupportSurfaceY, shouldPlaceEnhancerBackdrop } from './detailed-enhancer'
+
+describe('detailed-enhancer 支撐面與懸空佈景防護', () => {
+  it('113–295 有獨立 sceneryLayer 且非 flat 時，禁止在前景疊放 props 與 crowd', () => {
+    expect(shouldPlaceEnhancerBackdrop({ hasSceneryLayer: () => true, flat: undefined })).toBe(false)
+    expect(shouldPlaceEnhancerBackdrop({ hasSceneryLayer: () => false, flat: undefined })).toBe(true)
+    expect(shouldPlaceEnhancerBackdrop({ hasSceneryLayer: () => true, flat: {} as never })).toBe(true)
+  })
+
+  it('BoxGeometry 地面與看台回傳真實頂面高度，落在地面外回傳 null', () => {
+    const scene = new THREE.Scene()
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20), new THREE.MeshStandardMaterial({ color: 0x4caf50 }))
+    ground.position.set(0, -0.5, 0)
+    scene.add(ground)
+
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(8, 2, 4), new THREE.MeshStandardMaterial({ color: 0x888888 }))
+    stand.position.set(0, 1, -6)
+    scene.add(stand)
+
+    const surfaces = collectSupportSurfaces(scene, '001-mash-sprint')
+    expect(findSupportSurfaceY(surfaces, 0, 0)).toBeCloseTo(0, 3)
+    expect(findSupportSurfaceY(surfaces, 0, -6)).toBeCloseTo(2, 3)
+    expect(findSupportSurfaceY(surfaces, 25, 25)).toBeNull()
+  })
+
+  it('水面、岩漿、高空棚頂與圓柱外四角不當成支撐面', () => {
+    const waterScene = new THREE.Scene()
+    const water = new THREE.Mesh(new THREE.BoxGeometry(40, 0.5, 40), new THREE.MeshStandardMaterial({ color: 0x167da9 }))
+    water.position.set(0, -0.25, 0)
+    waterScene.add(water)
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(12, 0.5, 12), new THREE.MeshStandardMaterial({ color: 0x999999 }))
+    roof.position.set(0, 8, 0)
+    waterScene.add(roof)
+
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 1, 24), new THREE.MeshStandardMaterial({ color: 0xcccccc }))
+    disc.position.set(0, -0.5, 0)
+    waterScene.add(disc)
+
+    const waterSurfaces = collectSupportSurfaces(waterScene, '139-fish-escape')
+    expect(findSupportSurfaceY(waterSurfaces, 15, 15)).toBeNull() // 僅剩圓柱地面，排除水面
+    expect(findSupportSurfaceY(waterSurfaces, 8.5, 8.5)).toBeNull() // 圓柱外四角不可放置
+    expect(findSupportSurfaceY(waterSurfaces, 0, 0)).toBeCloseTo(0, 3) // 圓盤內有效且未誤抓 y=8 棚頂
+
+    const lavaScene = new THREE.Scene()
+    const lava = new THREE.Mesh(new THREE.BoxGeometry(30, 0.5, 30), new THREE.MeshStandardMaterial({ color: 0xb82500 }))
+    lava.position.set(0, -0.25, 0)
+    lavaScene.add(lava)
+
+    const lavaSurfaces = collectSupportSurfaces(lavaScene, '062-hot-floor')
+    expect(findSupportSurfaceY(lavaSurfaces, 12, 12)).toBeNull()
+  })
+
+  it('InstancedMesh 地面也納入支撐面計算', () => {
+    const scene = new THREE.Scene()
+    const geo = new THREE.BoxGeometry(10, 1, 10)
+    const mat = new THREE.MeshStandardMaterial({ color: 0x55aa55 })
+    const inst = new THREE.InstancedMesh(geo, mat, 2)
+    const m = new THREE.Matrix4()
+    m.makeTranslation(-12, -0.5, 0)
+    inst.setMatrixAt(0, m)
+    m.makeTranslation(12, 1.0, 0)
+    inst.setMatrixAt(1, m)
+    inst.instanceMatrix.needsUpdate = true
+    scene.add(inst)
+
+    const surfaces = collectSupportSurfaces(scene, '001-mash-sprint')
+    expect(findSupportSurfaceY(surfaces, -12, 0)).toBeCloseTo(0, 3)
+    expect(findSupportSurfaceY(surfaces, 12, 0)).toBeCloseTo(1.5, 3)
+    expect(findSupportSurfaceY(surfaces, 0, 0)).toBeNull()
+  })
+})
