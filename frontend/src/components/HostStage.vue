@@ -183,6 +183,7 @@ function submitResult(roundId: string, result: GameResult) {
 watch(() => [round.value?.roundId, round.value?.phase], ensureRuntime)
 /** 接回房主身分後才補送；連線剛打開時伺服器還不認得這條連線，會直接拒收 */
 function onHostRejoined() {
+  if (runtime && runtime.roundId === round.value?.roundId) runtime.resyncPhones()
   if (pendingResult && round.value?.roundId === pendingResult.roundId) {
     socket.send('ROUND_RESULT', { roundId: pendingResult.roundId, ...pendingResult.result })
   }

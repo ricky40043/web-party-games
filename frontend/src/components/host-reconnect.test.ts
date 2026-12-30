@@ -27,6 +27,7 @@ vi.mock('@/sdk/runtime', () => ({
     start() { this.isStarted = true }
     pause() { this.calls.push('pause') }
     resume() { this.calls.push('resume') }
+    resyncPhones() { this.opts.sendToPlayers({ prompt: '目前提示' }, ['a']) }
     input() {}
     playerConnection() {}
     destroy() {}
@@ -125,4 +126,14 @@ it('斷線時送出的結算，要等接回房主身分後才重送，否則伺�
   again.receive('REJOIN_SUCCESS', { role: 'host', snapshot: snapshot('settled') })
   await settle()
   expect(again.sent.some((m) => m.type === 'ROUND_RESULT')).toBe(false)
+})
+
+it('主畫面接回後補送每支手機目前的提示', async () => {
+  const ws = await reopen(await mountPlaying())
+  ws.receive('ROOM_STATUS', { exists: true, roomId: '1234' })
+  ws.receive('REJOIN_SUCCESS', { role: 'host', snapshot: snapshot('playing') })
+  await settle()
+  expect(ws.sent.filter((m) => m.type === 'HOST_TO_PLAYERS')).toEqual([
+    { type: 'HOST_TO_PLAYERS', data: { roundId: 'r1', targets: ['a'], state: { prompt: '目前提示' } } },
+  ])
 })
