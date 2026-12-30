@@ -253,6 +253,7 @@ func (c *Client) handleRejoinRoom(raw json.RawMessage) {
 	old := p.ConnID
 	p.ConnID = c.ID
 	p.Connected = true
+	r.ReplaceHiddenCharacter(p)
 	r.Touch()
 	reply := map[string]any{"role": "player", "playerId": p.ID}
 	ob.toRoom(r.ID, "ROOM_UPDATED", c.hub.withSnapshot(r, nil))

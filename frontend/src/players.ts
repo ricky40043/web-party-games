@@ -83,8 +83,9 @@ export const characterEmoji = (c: string) => CHARACTERS[c]?.emoji ?? '🙂'
 
 // Only characters with a real rigged 3D model are offered. Procedural fallback looks stay in the
 // code so old rooms keep working, but cannot be picked or randomly assigned. This release opens
-// anya, conan, and rimuru while keeping luffy, tanjiro, usagi, and cc-sakura hidden for now.
-export const HIDDEN_CHARACTERS: ReadonlySet<string> = new Set(['luffy', 'tanjiro', 'usagi', 'cc-sakura'])
+// conan and rimuru while keeping luffy, tanjiro, usagi, cc-sakura and anya hidden for now.
+// Keep in sync with HiddenCharacters in backend/internal/room/room.go.
+export const HIDDEN_CHARACTERS: ReadonlySet<string> = new Set(['luffy', 'tanjiro', 'usagi', 'cc-sakura', 'anya'])
 export const isSelectableCharacter = (id: string) =>
   Object.prototype.hasOwnProperty.call(CHARACTERS, id) &&
   Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id) &&
