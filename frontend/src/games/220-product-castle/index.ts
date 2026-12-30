@@ -65,6 +65,7 @@ class Game extends BatchStage<Logic> {
         const canvas = document.createElement('canvas')
         canvas.width = canvas.height = 128
         const tex = new THREE.CanvasTexture(canvas)
+        tex.colorSpace = THREE.SRGBColorSpace
         const plane = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 1.06), new THREE.MeshBasicMaterial({ map: tex }))
         plane.position.set(0, 0, 0.26)
         reelGroup.add(plane)
