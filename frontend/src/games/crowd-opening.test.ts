@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { Box3, BoxGeometry, Mesh, Group, PerspectiveCamera, Sprite, Vector3 } from 'three'
+import { Box3, BoxGeometry, BufferGeometry, CylinderGeometry, Material, Mesh, Group, PerspectiveCamera, Sprite, Vector3 } from 'three'
 import { GameRuntime } from '@/sdk/runtime'
 import { RhythmMusic } from '@/sdk/rhythm-music'
 import type { PartyCharacter } from '@/sdk/three/characters'
@@ -121,4 +121,29 @@ it('192 兩側貨車不得佔據可走區，交貨時七人同點仍保留八張
   view.renderGame(0,.05)
   view.namePlates.update(view.engine.camera,view.chars,.1)
   check(view,'交貨')
+}))
+
+it('208 玩家在椰樹後時樹幹與樹冠透視，離開後恢復', () => inspect(208, view => {
+  const trunks = view.field.children.filter((o): o is Mesh => o instanceof Mesh && o.geometry instanceof CylinderGeometry)
+  expect(trunks).toHaveLength(6)
+  const tree = trunks.find(t => t.position.x>3)!
+  const crown = view.field.children.find(o=>o instanceof Group && o.position.x===tree.position.x && o.position.y>2)!
+  const parts = [tree, ...crown.children] as Mesh<BufferGeometry,Material>[]
+  for(const p of Object.values(view.logic.players)) Object.assign(p,{x:-4,z:4})
+  const p = view.logic.players[view.logic.crew[0]]
+  for(const dz of [-.4,-2.5]) {
+    Object.assign(p,{x:tree.position.x,z:tree.position.z+dz})
+    view.renderGame(.05,1)
+    for(const m of parts) {
+      expect(m.material.transparent).toBe(true)
+      expect(m.material.opacity).toBeLessThan(.5)
+      expect(m.material.depthWrite).toBe(false)
+    }
+  }
+  Object.assign(p,{x:0,z:4})
+  view.renderGame(.05,2)
+  for(const m of parts) {
+    expect(m.material.opacity).toBe(1)
+    expect(m.material.depthWrite).toBe(true)
+  }
 }))
