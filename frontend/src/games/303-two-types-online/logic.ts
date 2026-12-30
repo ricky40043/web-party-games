@@ -35,7 +35,8 @@ export interface TwoTypesRevealSummary {
   pctA: number
   pctB: number
   correctIds: string[]
-  subjectBonusLabel: string
+  /** 有作答的猜題者人數；主角拿他們的平均分 */
+  guesserCount: number
   subjectBonus: number
 }
 
@@ -312,15 +313,12 @@ export class TwoTypesEngine {
         }
       }
       const subjectStat = this.stats.get(this.subjectId)
-      let subjectBonus = 15
-      let subjectBonusLabel = '完成作答'
-      if (guessers.length > 0 && correctIds.length === 0) {
-        subjectBonus = 30
-        subjectBonusLabel = '最難猜'
-      } else if (guessers.length > 0 && correctIds.length * 2 >= guessers.length) {
-        subjectBonus = 30
-        subjectBonusLabel = '默契王'
-      }
+      // 主角得有作答的猜題者平均分（猜錯算 0 分，沒作答不列入），四捨五入到整數；沒人作答得 0 分。
+      // 主角與猜題者的期望分數相同，所以當主角次數不同也不吃虧。
+      const answered = guessers.filter((p) => this.answers.has(p.id))
+      const subjectBonus = answered.length
+        ? Math.round(answered.reduce((sum, p) => sum + this.stats.get(p.id)!.lastEarned, 0) / answered.length)
+        : 0
       if (subjectStat) {
         subjectStat.score += subjectBonus
         subjectStat.lastEarned = subjectBonus
@@ -334,7 +332,7 @@ export class TwoTypesEngine {
         pctA,
         pctB,
         correctIds,
-        subjectBonusLabel,
+        guesserCount: answered.length,
         subjectBonus,
       }
     } else {
@@ -351,7 +349,7 @@ export class TwoTypesEngine {
         pctA,
         pctB,
         correctIds: [],
-        subjectBonusLabel: '主角未作答',
+        guesserCount: 0,
         subjectBonus: 0,
       }
     }
