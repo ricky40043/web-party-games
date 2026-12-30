@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { consumeInterval, createAwardTimeline, type AwardTimeline } from '@/sdk/three/award-timeline'
 import { detectSoftwareRenderer } from '@/sdk/three/lobby-frame-pacing'
 
-const props = withDefaults(defineProps<{ mode?: 'round' | 'grand' }>(), { mode: 'round' })
+const props = withDefaults(defineProps<{ mode?: 'round' | 'grand'; timeline?: AwardTimeline }>(), { mode: 'round' })
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 interface Confetti {
@@ -46,6 +47,7 @@ const COLORS = ['#ffd23f', '#ff4d6d', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'
 
 let rafId = 0
 let frameTimer: ReturnType<typeof setTimeout> | undefined
+let detachVisibility: (() => void) | null = null
 let disposed = false
 let resizeObs: ResizeObserver | null = null
 
@@ -53,6 +55,8 @@ onMounted(() => {
   disposed = false
   rafId = 0
   frameTimer = undefined
+  const activeTimeline = props.timeline ?? createAwardTimeline()
+  detachVisibility = props.timeline ? null : activeTimeline.attachVisibility()
   const canvas = canvasRef.value
   if (!canvas) return
   const ctx = canvas.getContext('2d')
@@ -170,18 +174,16 @@ onMounted(() => {
     explode(width * 0.78, height * 0.25, '#38bdf8')
   }
 
-  let last = performance.now()
-  let elapsed = 0
+  const stepper = activeTimeline.createStepper()
   let rocketAcc = 0
   let rainAcc = 0
   let cannonAcc = 0
 
-  const tick = (now: number) => {
+  const tick = () => {
     rafId = 0
     if (disposed) return
-    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
-    last = now
-    elapsed += dt
+    const step = stepper.step()
+    const elapsed = step.elapsedSec
 
     ctx.clearRect(0, 0, width, height)
 
@@ -209,32 +211,65 @@ onMounted(() => {
     ctx.restore()
 
     if (!reduced) {
-      rainAcc += dt
-      if (rainAcc >= (props.mode === 'grand' ? 0.14 : 0.32)) {
-        rainAcc = 0
-        spawnRain(scale(props.mode === 'grand' ? 5 : 2))
-      }
+      const rainEmit = consumeInterval(rainAcc, step.deltaSec, props.mode === 'grand' ? 0.14 : 0.32, 3)
+      rainAcc = rainEmit.nextAcc
+      for (let i = 0; i < rainEmit.count; i++) spawnRain(scale(props.mode === 'grand' ? 5 : 2))
       if (props.mode === 'grand') {
-        rocketAcc += dt
-        if (rocketAcc >= 0.65) {
-          rocketAcc = 0
-          launchRocket()
-        }
-        cannonAcc += dt
-        if (cannonAcc >= 3.8) {
-          cannonAcc = 0
+        const rocketEmit = consumeInterval(rocketAcc, step.deltaSec, 0.65, 2)
+        rocketAcc = rocketEmit.nextAcc
+        for (let i = 0; i < rocketEmit.count; i++) launchRocket()
+        const cannonEmit = consumeInterval(cannonAcc, step.deltaSec, 3.8, 1)
+        cannonAcc = cannonEmit.nextAcc
+        for (let i = 0; i < cannonEmit.count; i++) {
           spawnCannon(true, scale(26))
           spawnCannon(false, scale(26))
         }
       }
     }
 
-    // 更新煙火火箭
-    for (let i = rockets.length - 1; i >= 0; i--) {
-      const r = rockets[i]
-      r.x += r.vx * dt
-      r.y += r.vy * dt
-      r.vy += 460 * dt
+    // 物理推進採用有限次小步，繪製維持每幀一次
+    for (const subDt of step.subSteps) {
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i]
+        r.x += r.vx * subDt
+        r.y += r.vy * subDt
+        r.vy += 460 * subDt
+        if (r.y <= r.targetY || r.vy >= -40) {
+          explode(r.x, r.y, r.color)
+          rockets.splice(i, 1)
+        }
+      }
+
+      const sparkDrag = Math.pow(0.97, subDt * 60)
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]
+        s.trail.push({ x: s.x, y: s.y })
+        if (s.trail.length > 6) s.trail.shift()
+        s.vx *= sparkDrag
+        s.vy = s.vy * sparkDrag + 165 * subDt
+        s.x += s.vx * subDt
+        s.y += s.vy * subDt
+        s.alpha -= s.decay * subDt
+        if (s.alpha <= 0) sparks.splice(i, 1)
+      }
+
+      const confettiDrag = Math.pow(0.985, subDt * 60)
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i]
+        c.life += subDt
+        c.vx *= confettiDrag
+        c.vy += 320 * subDt
+        c.vy = Math.min(c.vy, 280)
+        c.x += c.vx * subDt + Math.sin(c.tilt) * 28 * subDt
+        c.y += c.vy * subDt
+        c.rot += c.vRot * subDt
+        c.tilt += c.vTilt * subDt
+        if (c.life >= c.maxLife || c.y > height + 30) confetti.splice(i, 1)
+      }
+    }
+
+    // 繪製煙火火箭
+    for (const r of rockets) {
       ctx.save()
       ctx.fillStyle = '#ffffff'
       if (!soft) {
@@ -245,28 +280,12 @@ onMounted(() => {
       ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
-      if (r.y <= r.targetY || r.vy >= -40) {
-        explode(r.x, r.y, r.color)
-        rockets.splice(i, 1)
-      }
     }
 
-    // 更新煙火火花
+    // 繪製煙火火花
     ctx.save()
     ctx.globalCompositeOperation = 'lighter'
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i]
-      s.trail.push({ x: s.x, y: s.y })
-      if (s.trail.length > 6) s.trail.shift()
-      s.vx *= 0.97
-      s.vy = s.vy * 0.97 + 165 * dt
-      s.x += s.vx * dt
-      s.y += s.vy * dt
-      s.alpha -= s.decay * dt
-      if (s.alpha <= 0) {
-        sparks.splice(i, 1)
-        continue
-      }
+    for (const s of sparks) {
       if (s.trail.length > 1) {
         ctx.strokeStyle = s.color
         ctx.globalAlpha = s.alpha * 0.55
@@ -284,21 +303,8 @@ onMounted(() => {
     }
     ctx.restore()
 
-    // 更新彩帶紙花
-    for (let i = confetti.length - 1; i >= 0; i--) {
-      const c = confetti[i]
-      c.life += dt
-      c.vx *= 0.985
-      c.vy += 320 * dt
-      c.vy = Math.min(c.vy, 280)
-      c.x += c.vx * dt + Math.sin(c.tilt) * 28 * dt
-      c.y += c.vy * dt
-      c.rot += c.vRot * dt
-      c.tilt += c.vTilt * dt
-      if (c.life >= c.maxLife || c.y > height + 30) {
-        confetti.splice(i, 1)
-        continue
-      }
+    // 繪製彩帶紙花
+    for (const c of confetti) {
       const alpha = c.life > c.maxLife - 0.6 ? Math.max(0, (c.maxLife - c.life) / 0.6) : 1
       ctx.save()
       ctx.globalAlpha = alpha
@@ -325,6 +331,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   disposed = true
+  detachVisibility?.()
+  detachVisibility = null
   if (frameTimer !== undefined) {
     clearTimeout(frameTimer)
     frameTimer = undefined
