@@ -52,7 +52,7 @@
   height: calc(2.8 * var(--unit));
   border-width: 2px;
 }
-:is(.round-settlement, [data-testid="practice-result-inline"]) li .truncate {
+:is(.round-settlement, [data-testid="practice-result-inline"]) li [data-testid="chip-name"] {
   font-size: calc(1.24 * var(--unit));
   line-height: 1.18;
   white-space: normal;

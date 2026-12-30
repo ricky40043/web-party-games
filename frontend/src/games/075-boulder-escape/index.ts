@@ -448,7 +448,7 @@ class BoulderEscapeGame implements MiniGame {
             g.stroke()
             g.restore()
             draw.text(g, '⚠️', s.x, s.y, 26, '#ffffff')
-            draw.text(g, rp.name, s.x, s.y - 46, 22, '#ffffff', 'center', 900, 180)
+            draw.text(g, rp.name, s.x, s.y - 46, 22, '#ffffff', 'center', 900, 140)
           }
         }
         // 加速／減速狀態字樣
