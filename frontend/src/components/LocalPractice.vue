@@ -10,6 +10,7 @@ import { CUSTOM_TRACK_RANDOM,musicTrackLabel,sortMusicTrackValues } from '@/sdk/
 import { directTypes,practiceAxis,practiceChoice,practicePress,practiceRelease,practiceRoster,practiceSender } from '@/sdk/local-practice'
 import type { ControllerState,GameResult,ResolvedGame,RosterPlayer } from '@/sdk/types'
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
+import { preloadPhoneControllers } from '@/controllers/async-phone-controllers'
 import Joystick from '@/controllers/Joystick.vue'
 import GameCover from './GameCover.vue'
 import { CHARACTERS, SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, isSelectableCharacter } from '@/players'
@@ -120,8 +121,10 @@ async function start(){
  phase.value='loading';error.value='';result.value=null;inputCount.value=0
  const id=chosen.value
  try{
-  const def=await loadGame(id)
+  // 先備妥手機畫面，否則它的下載時間會吃掉 297 校正等限時階段
+  const [def,phone]=await Promise.all([loadGame(id),preloadPhoneControllers([id])])
   if(disposed||token!==generation)return
+  if(phone.some(r=>r.status==='rejected'))throw new Error('操作介面載入失敗，請檢查網路後按「重來」')
   game.value=def;roster.value=practiceRoster(def.meta,requested.value,props.hostName||'你',character.value)
   activeId.value=roster.value[0].id;states.value={}
   await nextTick()
