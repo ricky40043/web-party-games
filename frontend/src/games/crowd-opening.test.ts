@@ -1,0 +1,93 @@
+import { beforeAll, afterAll, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { PerspectiveCamera, Sprite, Vector3 } from 'three'
+import { GameRuntime } from '@/sdk/runtime'
+import { RhythmMusic } from '@/sdk/rhythm-music'
+import type { PartyCharacter } from '@/sdk/three/characters'
+import { loadGame, playableGames } from './registry'
+
+vi.mock('@/sdk/three/character-model', async original => ({
+  ...await original<typeof import('@/sdk/three/character-model')>(), loadCharacterModel: () => new Promise(() => {}),
+}))
+
+beforeAll(() => {
+  setActivePinia(createPinia())
+  vi.spyOn(RhythmMusic, 'load').mockResolvedValue(undefined)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function(this: HTMLCanvasElement, kind: string) {
+    if (kind !== '2d') return null
+    const gradient = () => ({ addColorStop() {} })
+    return new Proxy({
+      canvas: this, measureText: () => ({ width: Number.NaN }),
+      createLinearGradient: gradient, createRadialGradient: gradient, createConicGradient: gradient,
+      getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+    }, { get: (target, key) => Reflect.get(target, key) ?? (() => {}) }) as unknown as CanvasRenderingContext2D
+  })
+})
+afterAll(() => { vi.restoreAllMocks() })
+
+const players = Array.from({length:8}, (_,i) => ({
+  id:'p'+i, name:'無敵的大和（狼形態）', color:'red', hex:'#ff0000', emoji:'🐰', character:'bunny', avatar:'',
+}))
+interface View {
+  engine: {camera: PerspectiveCamera}
+  chars: Map<string, PartyCharacter>
+}
+
+// 以實際 sprite 的螢幕投影測量，去掉名牌圓框外側 5 像素透明區。
+function check(view: View, phase: string) {
+  const camera = view.engine.camera
+  camera.updateMatrixWorld()
+  const plates = [...view.chars.values()].map(c => {
+    const s = c.root.children.find(o => o instanceof Sprite) as Sprite
+    expect(c.labelBox()).not.toBeNull()
+    const p = s.getWorldPosition(new Vector3()).applyMatrix4(camera.matrixWorldInverse)
+    const size = s.getWorldScale(new Vector3())
+    const width = s.material.map!.image.width / 2
+    const w = size.x * (1 - 10 / width) * camera.projectionMatrix.elements[0] / -p.z
+    const h = size.y * 62/72 * camera.projectionMatrix.elements[5] / -p.z
+    const {x,y} = p.applyMatrix4(camera.projectionMatrix)
+    return {x,y,w,h}
+  })
+  expect(plates).toHaveLength(8)
+  for (const [i,a] of plates.entries()) {
+    expect(Math.abs(a.x)+a.w/2, phase+' 左右').toBeLessThan(1)
+    expect(Math.abs(a.y)+a.h/2, phase+' 上下').toBeLessThan(1)
+    for (const [j,b] of plates.entries()) {
+      if (i>=j) continue
+      const dx = (a.w+b.w)/2 - Math.abs(a.x-b.x)
+      const dy = (a.h+b.h)/2 - Math.abs(a.y-b.y)
+      expect(Math.min(dx*960,dy*540), phase+' 名牌 '+(i+1)+'、'+(j+1)).toBeLessThanOrEqual(0)
+    }
+  }
+}
+
+it.each([79,82])('%i 八人長名在倒數與開局不重疊', async n => {
+  const game = await loadGame(playableGames.find(g=>g.number===n)!.gameId)
+  let view!: View
+  const frames = new Map<number, FrameRequestCallback>()
+  let seq = 0
+  const rt = new GameRuntime({
+    game:{ ...game, create(ctx) {
+      const instance = game.create(ctx)
+      instance.loadAssets = undefined
+      view = instance as unknown as View
+      return instance
+    } },
+    players, roundId:'crowd', stage:document.createElement('div'), practice:false,
+    raf: cb => { frames.set(++seq, cb); return seq }, caf: id => { frames.delete(id) },
+    sendToPlayers:()=>{}, onResult:()=>{},
+  })
+  try {
+    await rt.init()
+    for(let i=0;i<=50;i++){
+      const callbacks = [...frames.values()]
+      frames.clear()
+      for(const cb of callbacks) cb(100+i*50)
+      if(i===0||i===50) check(view,'倒數 '+i)
+    }
+    rt.start()
+    expect(rt.isStarted).toBe(true)
+    rt.step(.05)
+    check(view,'開局')
+  } finally { rt.destroy() }
+})

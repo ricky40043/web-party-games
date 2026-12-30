@@ -29,6 +29,7 @@ class PlatformPerilGame implements MiniGame {
   private engine!: three.PartyThreeEngine
   private scene3d!: PlatformPerilSceneRefs
   private particles!: three.ParticleSystem
+  private readonly plates = new three.LabelStack()
   private chars = new Map<string, three.PartyCharacter>()
   private hud!: Canvas2D
 
@@ -102,7 +103,7 @@ class PlatformPerilGame implements MiniGame {
     this.engine.camera.lookAt(this.camLook)
     this.scene3d.syncPlatforms(this.logic.platforms, 0)
     this.syncCharacters(0, 0)
-    this.engine.render()
+    this.renderScene(0)
     this.renderHud()
 
     this.preLastMs = performance.now()
@@ -114,7 +115,7 @@ class PlatformPerilGame implements MiniGame {
       this.updateIntroCamera(dt)
       this.chars.forEach((ch) => ch.update(dt))
       this.scene3d.update(dt, this.preTime)
-      this.engine.render()
+      this.renderScene(dt)
       this.renderHud()
       this.ctx.requestFrame(preTick)
     }
@@ -235,7 +236,7 @@ class PlatformPerilGame implements MiniGame {
         platforms: this.logic.platforms.map(({ id, x, y, w, h, state, stateTimer }) => ({ id, x, y, w, h, state, stateTimer })),
       })
     }
-    this.engine.render()
+    this.renderScene(safeDt)
     this.renderHud()
   }
 
@@ -306,6 +307,14 @@ class PlatformPerilGame implements MiniGame {
     }
   }
 
+  private renderScene(dt: number) {
+    if (this.podiumStartAt === null) {
+      this.engine.camera.updateMatrixWorld()
+      this.plates.update(this.engine.camera, this.chars, dt)
+    }
+    this.engine.render()
+  }
+
   private enterPodium(now: number) {
     if (this.podiumStartAt !== null) return
     this.podiumStartAt = now
@@ -321,6 +330,11 @@ class PlatformPerilGame implements MiniGame {
       ch.root.visible = true
       ch.root.rotation.set(0, 0, 0)
       ch.setLabelVisible(true)
+    })
+    this.chars.forEach(ch => {
+      ch.zoomLabel(1)
+      ch.liftLabel(0)
+      ch.shiftLabel(0)
     })
     this.scene3d.podium.placeCharacters(this.currentRanks(), this.chars, this.particles)
     const o = this.scene3d.podium.group.position
