@@ -254,6 +254,7 @@ onMounted(() => {
   const placements = layoutAwardPlacements(entrySpecs, podiumSpots)
   const envelopePoints = buildEnvelopePoints(placements, entrySpecs)
 
+  const deferredChars: PartyCharacter[] = []
   props.entries.forEach((entry, idx) => {
     const ch = new PartyCharacter(
       {
@@ -274,12 +275,17 @@ onMounted(() => {
     if (placement.onPodium) {
       // Overall champion strikes the superhero pose (owner's pick #46); 2nd and 3rd celebrate.
       ch.setAnimation(idx === 0 ? 'superhero' : 'victory', idx === 0 ? 1 : 1.05)
-    } else if (entry.rank === 1) {
-      ch.setAnimation('superhero', 1)
-    } else if (entry.rank <= 3) {
-      ch.setAnimation('victory', 1.05)
     } else {
-      ch.setAnimation('wave', 1.1)
+      // 第 4 名以後錯開至後續畫格逐位啟動 GLB 載入，避免 8 人同幀解壓與上傳造成停頓
+      ;(ch as PartyCharacter & { deferModelLoad?: () => void }).deferModelLoad?.()
+      deferredChars.push(ch)
+      if (entry.rank === 1) {
+        ch.setAnimation('superhero', 1)
+      } else if (entry.rank <= 3) {
+        ch.setAnimation('victory', 1.05)
+      } else {
+        ch.setAnimation('wave', 1.1)
+      }
     }
     ch.setLabelVisible(true)
     s.add(ch.root)
@@ -354,6 +360,10 @@ onMounted(() => {
     const frameStart = performance.now()
     const step = stepper.step()
     const elapsed = step.elapsedSec
+    if (deferredChars.length > 0) {
+      const nextChar = deferredChars.shift() as (PartyCharacter & { beginModelLoad?: () => void }) | undefined
+      nextChar?.beginModelLoad?.()
+    }
 
     // 電影感緩慢環繞運鏡（依人數與長寬比自動包絡全員於安全區內）
     const orbit = Math.sin(elapsed * 0.45) * framing.orbitMax

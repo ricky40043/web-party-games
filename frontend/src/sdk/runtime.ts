@@ -190,6 +190,11 @@ export class GameRuntime {
       audio: this.audio,
       end: () => {
         self.ended = true
+        if (self.started && !self.destroyed && !self.resultSent && self.game) {
+          queueMicrotask(() => {
+            if (!self.destroyed && !self.resultSent && self.started) self.checkResult()
+          })
+        }
       },
     }
   }

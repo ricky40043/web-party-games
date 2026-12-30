@@ -494,7 +494,7 @@ export class UltimateCodeEngine {
   }
 
   /** 嚴格防作弊：guessing 階段絕不包含炸彈數字或 bomb 鍵 */
-  playerView(playerId: string): UltimateCodePlayerView {
+  playerView(playerId: string, precomputedStandings?: StandingEntry[]): UltimateCodePlayerView {
     const cur = this.currentPlayer()
     const last = this.history.length > 0 ? this.history[this.history.length - 1] : null
     const revealBoom = this.phase === 'boom' && this.lastBoom !== null
@@ -536,7 +536,7 @@ export class UltimateCodeEngine {
             survived: this.lastBoom.playerId !== playerId,
           }
         : null,
-      standings: this.getStandings(),
+      standings: precomputedStandings ?? this.getStandings(),
       lastError: this.getLastError(playerId),
     }
   }

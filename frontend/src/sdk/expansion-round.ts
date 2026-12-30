@@ -299,5 +299,5 @@ export abstract class ExpansionRound implements MiniGame {
   onPlayerDisconnected(id:string){this.disconnect(id)}
   onPlayerReconnected(id:string){if(this.result)this.prompt(id,'回合結束',undefined,true);else this.reconnect(id)}
   getResult(){return this.result&&this.endedAt!==null&&this.now-this.endedAt>=6.2?this.result:null}
-  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.backdrop?.dispose?.();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
+  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.podium?.releaseCharacters();this.chars.forEach(c=>c.disposeModel());this.chars.clear();this.backdrop?.dispose?.();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
 }
