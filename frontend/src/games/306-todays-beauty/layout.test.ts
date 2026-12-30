@@ -73,10 +73,15 @@ describe('306-todays-beauty layout', () => {
     game.start()
     for (let i = 0; i < 8; i++) {
       game.onPlayerInput({
+        gameId: '306-todays-beauty',
+        roundId: 'r',
         playerId: `p${i}`,
         inputType: 'photo_submit',
         inputData: { questionId: qid, photoId: `ph${i}`, url: `/api/photos/ph${i}` },
         timestamp: 1000 + i,
+        sequenceNumber: i + 1,
+        serverTs: 1000 + i,
+        continuous: false,
       })
     }
     const judgeBtn = stage.querySelector('[data-act="judge"]') as HTMLButtonElement
