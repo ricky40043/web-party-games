@@ -2,7 +2,7 @@ import { defineGame, type GameContext, type GameResult, type MiniGame, type Play
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
 import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml, type PartyAvatarPlayer } from '@/sdk/party-avatar'
-import { SpyEngine, type SpyRole, type SpySeat } from './logic'
+import { NO_VOTE_LIMIT, NO_VOTE_REASON, SpyEngine, type SpyRole, type SpySeat } from './logic'
 
 const STYLE_ID = 'wpg-304-spy-css'
 
@@ -248,7 +248,7 @@ function create(ctx: GameContext): MiniGame {
     } else if (engine.phase === 'voting') {
       actions = '<button data-act="end_vote" class="ps-btn spy-btn spy-btn-rose">結束投票</button>'
     } else if (engine.phase === 'vote_result') {
-      actions = `<button data-act="next_round" class="ps-btn spy-btn spy-btn-green">${engine.winner ? '揭曉結果' : '下一輪發言'}</button>`
+      actions = `<button data-act="next_round" class="ps-btn spy-btn spy-btn-green">${engine.winner || engine.draw ? '揭曉結果' : '下一輪發言'}</button>`
     }
     if (!isFinished) {
       actions += '<button data-act="finish" class="ps-btn spy-btn spy-btn-ghost">立即結算</button>'
@@ -309,7 +309,8 @@ function create(ctx: GameContext): MiniGame {
             glow: true,
             className: 'spy-spotlight',
           })
-        : '<div class="spy-banner">⚖️ 投票平手！本輪無人淘汰</div>'
+        : `<div class="spy-banner">${engine.draw ? `🤝 ${NO_VOTE_REASON}` : vr.noVotes ? '🗳️ 沒有人投票！下一輪再沒有人投票，本局就以平手結束' : '⚖️ 投票平手！本輪無人淘汰'}</div>`
+      if (target && vr.noVotes && !engine.winner) focusHtml += `<div class="spy-banner">${engine.draw ? `🤝 ${NO_VOTE_REASON}` : '🗳️ 這一輪只有電腦投票；下一輪再沒有玩家投票，本局就以平手結束'}</div>`
     } else if (isFinished) {
       const villains = engine.seats.filter((s) => s.role === 'spy' || s.role === 'blank')
       const villainCards = villains
@@ -329,7 +330,7 @@ function create(ctx: GameContext): MiniGame {
         .join('')
       focusHtml = `
         <div class="spy-banner">
-          ${engine.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！'}　平民詞：${escapePartyHtml(engine.civilianWord)}　／　臥底詞：${escapePartyHtml(engine.spyWord)}
+          ${engine.draw ? `🤝 ${NO_VOTE_REASON}` : engine.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！'}　平民詞：${escapePartyHtml(engine.civilianWord)}　／　臥底詞：${escapePartyHtml(engine.spyWord)}
         </div>
         ${villainCards ? `<div class="spy-villains-row">${villainCards}</div>` : ''}`
     } else if (engine.phase === 'reveal_words') {
@@ -527,6 +528,7 @@ export default defineGame({
     '系統從 800 組台灣詞庫私密發牌：平民同詞、臥底相似詞、白板無詞（2 人自動補 AI）',
     '所有人先偷看手機底牌，再依序發言描述詞彙（切記別講太明顯）',
     '全場匿名投票淘汰最可疑對象：臥底與白板全滅則平民勝，反之人數追平則臥底勝',
+    `連續 ${NO_VOTE_LIMIT} 輪完全沒有人投票，本局直接以平手結束，雙方都不計分`,
   ],
   thumbnail: '🕵️',
   controller: { type: 'multi-button', spyPad: true },
