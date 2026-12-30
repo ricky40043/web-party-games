@@ -181,14 +181,13 @@ function submitResult(roundId: string, result: GameResult) {
 }
 
 watch(() => [round.value?.roundId, round.value?.phase], ensureRuntime)
-watch(
-  () => socket.isConnected,
-  (ok) => {
-    if (ok && pendingResult && round.value?.roundId === pendingResult.roundId) {
-      socket.send('ROUND_RESULT', { roundId: pendingResult.roundId, ...pendingResult.result })
-    }
-  },
-)
+/** 接回房主身分後才補送；連線剛打開時伺服器還不認得這條連線，會直接拒收 */
+function onHostRejoined() {
+  if (runtime && runtime.roundId === round.value?.roundId) runtime.resyncPhones()
+  if (pendingResult && round.value?.roundId === pendingResult.roundId) {
+    socket.send('ROUND_RESULT', { roundId: pendingResult.roundId, ...pendingResult.result })
+  }
+}
 
 // 每款的定義（說明文字、控制器）在說明階段就先載入
 watch(
@@ -319,6 +318,7 @@ const offs: (() => void)[] = []
 onMounted(() => {
   socket.setInputHandler((input) => runtime?.input(input))
   socket.setLiveRoundProvider(() => (runtime && runtime.isStarted ? runtime.roundId : ''))
+  offs.push(on('hostRejoined', onHostRejoined))
   offs.push(on('playerConnection', (d: { playerId: string; connected: boolean }) => runtime?.playerConnection(d.playerId, d.connected)))
   offs.push(
     on('room', ({ type, data }: { type: string; data: any }) => {

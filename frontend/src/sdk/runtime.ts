@@ -73,7 +73,8 @@ export class GameRuntime {
   private rhythmOffset = 0
   private lastRhythmSync = -Infinity
   private earlyRhythmSynced = false
-  private rhythmPlayerState = new Map<string, ControllerState>()
+  /** 每支手機目前應有的完整狀態；手機或主畫面重連後照這份補送 */
+  private playerState = new Map<string, ControllerState>()
   private playerOffsets = new Map<string, number>()
   private calActive = false
   private calEndsPerf = 0
@@ -140,16 +141,14 @@ export class GameRuntime {
       gameTime: () => self.rhythm && self.started ? self.rhythmSeconds() : self.elapsed,
       createCanvas: () => self.createCanvas(),
       sendToPlayers: (state, targets) => {
-        if (self.rhythm) {
-          if (state.phoneVisual?.kind === 'rhythm' && self.chartMusic && !self.musicGuideAdded && !/^0(?:20|34)-/.test(self.ctx.gameId)) {
-            self.chartMusic.addGuide(state.phoneVisual.notes)
-            self.musicGuideAdded = true
-          }
-          // Keep round UI state for a reconnect, but never replay a player's old hit effect.
-          const { feedback: _feedback, ...snapshot } = state
-          for (const id of targets ?? players.map(p => p.id)) {
-            self.rhythmPlayerState.set(id, { ...self.rhythmPlayerState.get(id), ...snapshot })
-          }
+        if (self.rhythm && state.phoneVisual?.kind === 'rhythm' && self.chartMusic && !self.musicGuideAdded && !/^0(?:20|34)-/.test(self.ctx.gameId)) {
+          self.chartMusic.addGuide(state.phoneVisual.notes)
+          self.musicGuideAdded = true
+        }
+        // Keep round UI state for a reconnect, but never replay a player's old hit effect.
+        const { feedback: _feedback, ...snapshot } = state
+        for (const id of targets?.length ? targets : players.map(p => p.id)) {
+          self.playerState.set(id, { ...self.playerState.get(id), ...snapshot })
         }
         opts.sendToPlayers(state, targets)
       },
@@ -627,17 +626,28 @@ export class GameRuntime {
     if (!connected && this.connected.has(playerId)) {
       this.connected.delete(playerId)
       this.game.onPlayerDisconnected(playerId)
-    } else if (connected && !this.connected.has(playerId) && this.opts.players.some((p) => p.id === playerId)) {
-      this.connected.add(playerId)
-      this.game.onPlayerReconnected?.(playerId)
-      if (this.calState) {
-        this.opts.sendToPlayers({ rhythmCalibrate: this.calState, locked: false, prompt: '' }, [playerId])
-        return
+    } else if (connected && this.opts.players.some((p) => p.id === playerId)) {
+      if (!this.connected.has(playerId)) {
+        this.connected.add(playerId)
+        this.game.onPlayerReconnected?.(playerId)
       }
-      const state = this.rhythmPlayerState.get(playerId)
-      if (state) this.opts.sendToPlayers(state, [playerId])
-      this.syncRhythmClock([playerId])
+      // 換新連線時舊連線可能還沒斷，伺服器只會通知接回；中間送到舊連線的狀態一樣要補
+      this.resyncPhones([playerId])
     }
+  }
+
+  /** 補送手機目前的完整狀態；不帶名單 = 全部（主畫面斷線期間送出的更新都沒到） */
+  resyncPhones(targets = this.ctx.players.map((p) => p.id)) {
+    if (this.destroyed) return
+    if (this.calState) {
+      this.opts.sendToPlayers({ rhythmCalibrate: this.calState, locked: false, prompt: '' }, targets)
+      return
+    }
+    for (const id of targets) {
+      const state = this.playerState.get(id)
+      if (state) this.opts.sendToPlayers(state, [id])
+    }
+    this.syncRhythmClock(targets)
   }
 
   pause() {
