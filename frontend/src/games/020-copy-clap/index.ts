@@ -776,6 +776,9 @@ class CopyClap implements MiniGame {
           y + cellH * 0.84,
           Math.min(20, cellH * 0.14),
           allCorrect ? '#fde047' : '#cbd5e1',
+          'center',
+          800,
+          cellW - 16,
         )
       }
     })
