@@ -200,3 +200,129 @@ it('167 172 174 175 顯示兩隊實際比較值，不顯示個人分攤值', asy
   coins.teams.blue.score = 9
   expect(await labels('175-sky-catapult', coins)).toEqual(both('紅隊 7 幣', '藍隊 9 幣'))
 })
+
+// 個人賽：分數不同，結算文字就必須看得出差別；同分者文字相同。
+const logics = import.meta.glob<Record<string, new (ids: string[], random: () => number, duration: number) => SoloLogic>>('./*/logic.ts')
+async function logicOf(id: string) {
+  const module = await logics[`./${id}/logic.ts`]()
+  return module[Object.keys(module).find(name => name.endsWith('Logic'))!]
+}
+interface SoloLogic {
+  ids: string[]
+  duration: number
+  now: number
+  players: Record<string, Record<string, number | boolean | null>>
+  scores(): Record<string, number>
+}
+async function solo(id: string, states: Record<string, number | boolean | null>[], extra: Record<string, unknown> = {}) {
+  const Logic = await logicOf(id)
+  const g = new Logic(states.map((_, i) => 'p' + i), () => 0.3, 30)
+  states.forEach((state, i) => Object.assign(g.players['p' + i], state))
+  Object.assign(g, extra)
+  const scores = g.scores()
+  const result = await labels(id, g)
+  for (const a of g.ids) for (const b of g.ids) {
+    expect(result[a] === result[b], id + ' ' + result[a] + ' / ' + result[b]).toBe(scores[a] === scores[b])
+  }
+  return g.ids.map(player => result[player])
+}
+
+const SURVIVAL = ['存活 2.60 秒', '存活 2.90 秒', '存活到最後', '存活到最後']
+for (const id of ['140-tilting-island', '159-night-dragon']) {
+  it(id + ' 存活時間不四捨五入成同一個整數', async () => {
+    expect(await solo(id, [{ outAt: 2.6 }, { outAt: 2.9 }, { outAt: null }, { outAt: null }])).toEqual(SURVIVAL)
+  })
+}
+for (const [id, alive] of [
+  ['180-grid-charge', 30], ['181-fountain-duel', 30], ['198-countdown-deck', 30], ['228-tunnel-gliders', 31],
+  ['246-forked-corridor', 31], ['266-ice-spike-dodge', 31], ['267-bounce-spin-isles', 31],
+  ['280-clock-hand-hop', 31], ['291-fireball-rows', 31],
+] as const) {
+  it(id + ' 存活時間不四捨五入成同一個整數', async () => {
+    const out = (t: number) => ({ out: true, score: t, hit: t })
+    const live = { out: false, score: alive }
+    expect(await solo(id, [out(2.6), out(2.9), live, live])).toEqual(SURVIVAL)
+  })
+}
+it('285 出局看存活時間，存活看剩餘生命', async () => {
+  const out = (t: number) => ({ out: true, hp: 0, hit: t, score: t / 30 })
+  expect(await solo('285-pulse-ring-duel', [out(2.6), out(2.9), { hp: 2, score: 3 }, { hp: 1, score: 2 }]))
+    .toEqual(['存活 2.60 秒', '存活 2.90 秒', '剩 2 命', '剩 1 命'])
+})
+
+for (const [id, field, values, text] of [
+  ['148-door-manor', 'floor', [3, 2], ['通過 3/4 層', '通過 2/4 層']],
+  ['160-vine-swing', 'index', [7, 6], ['第 7/10 段', '第 6/10 段']],
+  ['161-rotating-bridges', 'row', [5, 4], ['通過 5/8 關', '通過 4/8 關']],
+  ['162-ice-laps', 'angle', [12.6, 12.5], ['2.01/5 圈', '1.99/5 圈']],
+  ['163-asteroid-float', 'y', [18.1, 18.2], ['前進 18.1 m', '前進 18.2 m']],
+] as const) {
+  it(id + ' 完成者顯示時間、其他人顯示進度，無人完成則平手', async () => {
+    const states = [{ finishAt: 21.34 }, ...values.map(v => ({ finishAt: null, [field]: v }))]
+    expect(await solo(id, states)).toEqual(['完成 21.34 秒', ...text])
+    expect(await solo(id, states.slice(1))).toEqual(['無人完成，平手', '無人完成，平手'])
+  })
+}
+
+it('176 179 229 259 小數差距看得見', async () => {
+  expect(await solo('176-barrel-rally', [{ finish: 20.5, score: 81.5 }, { z: 51.75, score: 51.75 }, { z: 51.51, score: 51.51 }]))
+    .toEqual(['完成 20.50 秒', '前進 51.75 m', '前進 51.51 m'])
+  expect(await solo('179-nesting-shuffle', [{ answered: 1, score: 109.4 }, { answered: 1, score: 109.2 }]))
+    .toEqual(['答對・剩 9.40 秒', '答對・剩 9.20 秒'])
+  expect(await labels('179-nesting-shuffle', Object.assign(Object.create({ scores: () => ({}) }), {
+    ids: ['a', 'b'], players: { a: { answered: 2, score: 0 }, b: { answered: -1, score: 0 } },
+  }))).toEqual({ a: '答錯', b: '沒有作答' })
+  expect(await solo('229-slippery-crossing', [{ finish: 12, score: 118 }, { score: 5.76 }, { score: 5.53 }]))
+    .toEqual(['完成 12.00 秒', '離終點 4.24 m', '離終點 4.47 m'])
+  expect(await solo('259-cloud-leap', [{ score: 0.725 }, { score: 1.26 }])).toEqual(['高度 0.72 m', '高度 1.26 m'])
+})
+
+it('233 234 242～245 合作遊戲顯示全隊成果，不顯示平均後的 0 分', async () => {
+  for (const [id, extra, text] of [
+    ['233-river-net-sync', { total: 7 }, '全隊 7 分'],
+    ['234-shuffle-suits', { good: 2 }, /^全隊成功 2\/\d+$/],
+    ['242-penguin-herd', {}, '全隊歸巢 0/12 隻'],
+    ['243-firework-relay', { segment: 2 }, /^全隊完成 2\/\d+ 段$/],
+    ['244-fan-balloon-route', { total: 6 }, '全隊 6 分'],
+    ['245-crystal-cart', { cart: { x: 0, z: 5 } }, '全隊運送 0%'],
+  ] as const) {
+    for (const line of await solo(id, [{}, {}, {}], extra)) {
+      if (typeof text === 'string') expect(line).toBe(text)
+      else expect(line).toMatch(text)
+    }
+  }
+})
+
+it('115 133 134 137 出局或未完成時寫出決勝的時間與熟度', async () => {
+  const run = async (id: string, field: string, states: unknown[]) => {
+    const ids = states.map((_, i) => 'p' + i)
+    const Logic = await logicOf(id) as unknown as new (ids: string[]) => SoloLogic
+    const g = new Logic(ids)
+    const target = (g as unknown as Record<string, Record<string, object>>)[field]
+    states.forEach((state, i) => Object.assign(target['p' + i], state))
+    return Object.values(await labels(id, Object.assign(g, { ids })))
+  }
+  const heat = (n: number) => ({ heat: [n, 0, 0, 0, 0, 0] })
+  const grill = await run('115-six-face-grill', 'cooks', [heat(0.2), heat(0.6)])
+  expect(grill[0]).toMatch(/^0\/6 面熟・總熟度 [\d.]+%$/)
+  expect(grill[0]).not.toBe(grill[1])
+  const { OrchardLogic: Hive } = await import('./133-orchard-hive/logic')
+  const hive = Object.assign(new Hive(['a', 'b', 'c'], () => 0.3, 30), { alive: ['c'], eliminated: { a: 25.2, b: 20.6 } })
+  expect(await labels('133-orchard-hive', hive)).toEqual({ a: '存活 25.2 秒', b: '存活 20.6 秒', c: '存活到最後' })
+  expect(await run('134-balloon-buggies', 'cars', [{ outAt: 16.9 }, { outAt: 26.6 }, {}]))
+    .toEqual(['存活 16.90 秒', '存活 26.60 秒', '存活到最後'])
+  expect(await run('137-spinner-blasters', 'turrets', [{ hp: 0, outAt: 24.1 }, { hp: 0, outAt: 26.6 }, { hp: 2 }]))
+    .toEqual(['存活 24.10 秒', '存活 26.60 秒', '存活（2 / 3 生命）'])
+})
+
+it('130 時間到兩隊壓力不同仍是平手，文字要寫明', async () => {
+  const { BalloonTeamLogic } = await import('./130-balloon-team-burst/logic')
+  const groups = [{ id: 'red', name: '紅隊', members: ['a'] }, { id: 'blue', name: '藍隊', members: ['b'] }]
+  const g = Object.assign(new BalloonTeamLogic(groups as ConstructorParameters<typeof BalloonTeamLogic>[0]), { ids: ['a', 'b'] })
+  g.press('b', 0)
+  g.release('b', 1)
+  g.step(30)
+  const result = await labels('130-balloon-team-burst', g)
+  expect(result.a).toContain('紅隊平手')
+  expect(result.b).toContain('藍隊平手')
+})

@@ -210,6 +210,6 @@ export class SpotLogic {
   }
 
   details(): Record<string, string> {
-    return Object.fromEntries(this.ids.map((id) => [id, `找到 ${this.foundCount(id)} 處`]))
+    return Object.fromEntries(this.ids.map((id) => [id, `找到 ${this.foundCount(id)} 處・${this.total(id)} 分`]))
   }
 }

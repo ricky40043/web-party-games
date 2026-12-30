@@ -108,7 +108,7 @@ describe('099 雪球大亂鬥', () => {
     run(g, 0, 60.05)
     expect(g.isOver(60.05)).toBe(true)
     expect(g.scores()).toEqual({ a: 120, b: 120, c: 120 })
-    expect(g.details().a).toContain('打中雪人王 0 次')
+    expect(g.details().a).toContain('打中雪人王 0 次・120 分')
   })
 
   it('斷線放開搖桿；名單外輸入被忽略', () => {

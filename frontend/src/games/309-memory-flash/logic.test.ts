@@ -226,7 +226,8 @@ describe('309-memory-flash engine', () => {
     expect(result.scores['p1']).toBe(150)
     expect(result.scores['p2']).toBe(125)
     expect(result.scores['p3']).toBe(0)
-    expect(result.details?.['p1']).toContain('1/3')
+    expect(result.details?.['p1']).toBe('答對 1/3 題・150 分')
+    expect(result.details?.['p2']).toBe('答對 1/3 題・125 分')
   })
 
   it('玩家斷線後剩餘在線玩家作答完畢立即揭曉，不會卡死', () => {

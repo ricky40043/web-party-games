@@ -1,3 +1,4 @@
+import { survivalLabel } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,mesh,mat,cylinder} from '@/sdk/expansion-round'
@@ -22,7 +23,7 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){if(this.finishAt!==null)return;const e=this.logic.step(dt,now);for(const id of e.popped){const p=this.logic.cars[id];this.spark(id,p.x,1,p.y,0xffdd66,18);this.ctx.audio.fail();this.prompt(id,'氣球爆破！已淘汰',undefined,true)}if(e.bumps.length)this.ctx.audio.hit();if(this.logic.over(now)){this.finishAt=now;this.ctx.sendToPlayers({prompt:'比賽結束',locked:true})}}
  protected renderGame(_dt:number,now:number){for(const [id,r] of this.rigs){const p=this.logic.cars[id];r.root.position.set(p.x,0,p.y);r.root.rotation.y=p.angle;r.balloon.visible=p.outAt===null;r.root.visible=p.outAt===null||now-p.outAt<1.1;const c=this.chars.get(id)!;c.setAnimation(p.outAt!==null?'lose':now<p.stun?'hit':'idle')}this.engine.canvas.dataset.previewBuggies=JSON.stringify(this.ctx.players.map(p=>this.logic.cars[p.id]))}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.cars[p.id].outAt===null?'存活':'氣球爆破']))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,survivalLabel(this.logic.cars[p.id].outAt)]))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'上下前進後退｜左右轉向',undefined,this.logic.cars[id].outAt!==null||this.finishAt!==null)}

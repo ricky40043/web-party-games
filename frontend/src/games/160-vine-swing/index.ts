@@ -1,3 +1,4 @@
+import { raceLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder} from '@/sdk/expansion-round'
@@ -11,6 +12,9 @@ class Game extends ExpansionRound{
  protected play(i:PlayerInput){if(i.inputType==='press'){if(this.logic.press(i.playerId,this.now))this.ctx.audio.whoosh();else this.ctx.audio.fail();this.prompt(i.playerId,'藤蔓 '+this.logic.players[i.playerId].index+' / 10')}}
  protected simulate(_dt:number,_now:number){}
  protected renderGame(_dt:number,now:number){for(const [id,ropes] of this.ropes){const p=this.logic.players[id],c=this.chars.get(id)!;ropes.forEach((g,j)=>g.rotation.x=this.logic.phase(j,now)*.24);const f=Math.max(0,Math.min(1,(now-p.jumpAt)/.3)),index=p.from+(p.index-p.from)*f;const s=this.logic.phase(p.index,now);c.root.position.set(0,.52+(now<p.stunUntil?-.35*Math.sin((p.stunUntil-now)/this.logic.recoveryMs*Math.PI):Math.sin(f*Math.PI)*.7),3.8-index*S-s*.42);c.setFacing(Math.PI);c.setAnimation(p.finishAt!==null?'victory':now<p.stunUntil?'hit':f<1?'jump':'idle');const rope=ropes[p.index];if(rope&&f>=1&&p.finishAt===null&&now>=p.stunUntil){c.root.position.z+=.1;c.pin(gripPins(c,rope,-1.4,-1.53))}else c.pin(null)}this.engine.canvas.dataset.previewVine=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
+ protected details() {
+  return raceLabels(this.logic.players, p => `第 ${p.index}/10 段`)
+ }
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'前擺放手｜時機精準可跳兩段')}

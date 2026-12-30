@@ -246,7 +246,7 @@ export class SandwichLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.players.forEach((p, id) => (out[id] = `${p.completed} 份三明治 · 最大連擊 ${p.maxCombo}`))
+    this.players.forEach((p, id) => (out[id] = `${p.completed} 份三明治 · 最大連擊 ${p.maxCombo} · ${p.score} 分`))
     return out
   }
 }

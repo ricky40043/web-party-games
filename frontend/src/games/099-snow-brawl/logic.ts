@@ -313,7 +313,7 @@ export class SnowBrawlLogic {
     const out: Record<string, string> = {}
     this.tally.forEach((t, id) => {
       const king = t.kingTurns > 0 ? `雪人王命中 ${t.kingHits}．` : ''
-      out[id] = `${king}打中雪人王 ${t.hitsOnKing} 次`
+      out[id] = `${king}打中雪人王 ${t.hitsOnKing} 次・${Math.round(t.points * 10) / 10} 分`
     })
     return out
   }

@@ -71,7 +71,7 @@ describe('009 找不同：計分', () => {
       expect(g.advance(t)).toBe(r === ROUNDS - 1 ? 'over' : 'next')
     }
     expect(g.scores()).toEqual({ a: 500, b: 240, c: 0 })
-    expect(g.details()).toEqual({ a: '找到 5 處', b: '找到 3 處', c: '找到 0 處' })
+    expect(g.details()).toEqual({ a: '找到 5 處・500 分', b: '找到 3 處・240 分', c: '找到 0 處・0 分' })
   })
 })
 

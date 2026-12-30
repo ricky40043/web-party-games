@@ -170,7 +170,7 @@ describe('095 飛碟抓人：規則', () => {
         const expected = (Math.min(4, n) - (hunters.has(id) ? 1 : 0)) * 100
         expect(sc[id]).toBeCloseTo(expected, 0)
       }
-      expect(g.details()[g.ids[0]]).toContain('存活')
+      for (const id of g.ids) expect(g.details()[id]).toMatch(new RegExp(`存活 .*・${sc[id]} 分$`))
     }
   })
 

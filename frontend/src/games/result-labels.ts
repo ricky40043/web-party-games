@@ -29,3 +29,18 @@ export function redBlueLabels(
   const text = { red: '紅隊' + value('red'), blue: '藍隊' + value('blue') }
   return Object.fromEntries(Object.entries(teamOf).map(([id, team]) => [id, text[team as 'red' | 'blue']]))
 }
+
+/** 存活賽：小數秒是決勝依據，不能四捨五入成整數分。 */
+export const survivalLabel = (outAt: number | null) =>
+  outAt === null ? '存活到最後' : `存活 ${outAt.toFixed(2)} 秒`
+
+/** 競速：先看是否抵達，無人抵達時依規則全員平手。 */
+export function raceLabels<P extends { finishAt: number | null }>(
+  players: Record<string, P>,
+  progress: (player: P) => string,
+): Record<string, string> {
+  const won = Object.values(players).some(p => p.finishAt !== null)
+  return Object.fromEntries(Object.entries(players).map(([id, p]) => [
+    id, p.finishAt !== null ? `完成 ${p.finishAt.toFixed(2)} 秒` : won ? progress(p) : '無人完成，平手',
+  ]))
+}

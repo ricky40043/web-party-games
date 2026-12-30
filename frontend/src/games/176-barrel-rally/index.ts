@@ -22,6 +22,9 @@ class Game extends BatchStage<Logic>{
  for(let i=0;i<12;i++)box(g,1,.08,.6,i%2?0x172033:0xf8fafc,i-5.5,.1,-length);
  for(const p of this.ctx.players){const b=new THREE.Group();g.add(b);const drum=cylinder(b,.48,1.0,0xb47745);drum.rotation.z=Math.PI/2;for(const x of [-.38,.38]){const ring=cylinder(b,.5,.12,0x475569,x,0,0);ring.rotation.z=Math.PI/2}this.barrels.push(b);this.character(p.id,g).root.scale.setScalar(.64)}this.camPos.set(0,29,24);this.camLook.set(0,0,-12)}
  protected renderGame(_dt:number,now:number){for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id],b=this.barrels[i];b.position.set(p.x,.52,-p.z*scaleZ);b.rotation.x=p.z*.9;this.actor(id,p.x,1.02,-p.z*scaleZ,now);if(this.started&&p.finish&&!this.finishFx.has(id)){this.finishFx.add(id);this.particles.spawnConfetti(p.x,2.1,-p.z*scaleZ,24)}}this.snapshot(now)}
+ protected details() {
+  return Object.fromEntries(Object.entries(this.logic.players).map(([id, p]) => [id, p.finish ? `完成 ${p.finish.toFixed(2)} 秒` : `前進 ${p.z.toFixed(2)} m`]))
+ }
  protected status(id:string){const p=this.logic.players[id];return p.finish?'已抵達終點':Math.round(p.z/this.logic.finishDistance*100)+'% ｜向上前進，左右閃避'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'泥地／草叢減速　　藍色箭頭加速　　黑白格終點',27)}
 }

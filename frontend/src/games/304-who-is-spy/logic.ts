@@ -494,7 +494,7 @@ export class SpyEngine {
       const isVillain = s.role === 'spy' || s.role === 'blank'
       const won = (this.winner === 'civilian' && !isVillain) || (this.winner === 'spy' && isVillain)
       scores[p.id] = pts
-      details[p.id] = `${roleText[s.role]}・${this.draw ? '平手' : won ? '勝' : '敗'}（${s.role === 'blank' ? '無詞' : s.word}）`
+      details[p.id] = `${roleText[s.role]}・${this.draw ? '平手' : won ? '勝' : '敗'}（${s.role === 'blank' ? '無詞' : s.word}）${s.alive ? '存活' : `第 ${s.eliminatedRound ?? this.round} 輪出局`}`
     }
     return { scores, details }
   }
