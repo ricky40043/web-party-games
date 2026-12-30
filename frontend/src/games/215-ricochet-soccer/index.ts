@@ -11,6 +11,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){const b=this.logic.ball;this.puck.position.set(b.x,.02,b.z);this.puck.rotation.y+=Math.hypot(b.vx,b.vz)*.06;for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.07,p.z,now);const r=this.rings.get(id)!;r.position.set(p.x,.07,p.z);r.scale.setScalar(this.logic.owner===id?1.2:1)}this.targets.forEach((m,i)=>{const q=this.logic.targets[i];if(q.gone&&m.visible){this.spark('target'+i,q.x,.7,q.z,0xfad36f,12);this.particles.spawnDust(q.x,.2,q.z,4);m.visible=false}});this.snapshot(now,{teamOf:this.logic.teamOf,targets:this.logic.targets,ball:this.logic.ball,owner:this.logic.owner,teamScore:this.logic.teamScore,serve:this.logic.serve})}
  protected status(id:string){return this.logic.owner===id?'持球｜瞄準踢球':this.logic.owner&&this.logic.teamOf[this.logic.owner]!==this.logic.teamOf[id]?'靠近持球對手可搶球':'追球／接球'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.teamScore[0]+'/'+this.logic.targetCount+'　｜　藍隊 '+this.logic.teamScore[1]+'/'+this.logic.targetCount)}
+ protected details(){return this.logic.details()}
  protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"215-ricochet-soccer",thumbnail:"⚽",instructions:["兩隊靠近球自動控球，搖桿面向敵方目標，按鍵踢球；靠近對手持球者可按鍵搶球。","球撞到邊牆會反彈，擊中敵方靶牌得分，下一球由對方發球。","先清除所有敵方靶牌或時間到擊中最多的隊伍勝。"],controller:{"type":"joystick","actionButton":"踢球／搶球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

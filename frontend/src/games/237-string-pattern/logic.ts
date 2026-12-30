@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import {TeamsRound,gridMove} from '@/sdk/round-216-base'
 type Team={score:number;path:number[];ends:number[]}
 export class Logic extends TeamsRound{
@@ -7,5 +8,10 @@ export class Logic extends TeamsRound{
  press(id:string,now:number){if(!this.can(id,now,.22)||this.settled)return false;const s=this.teamOf[id],t=this.teams[s],p=this.players[id];if(this.active(s)!==id)return false;p.last=now;if(p.cursor!==this.patterns[this.round][t.path.length]){t.path=[];return false}t.ends[t.path.length%2]=p.cursor;t.path.push(p.cursor);if(t.path.length===this.patterns[this.round].length){t.score++;this.settled=true;for(const j of this.members[s])this.players[j].score=t.score}return true}
  step(dt:number,now:number){super.step(dt,now);const n=Math.min(4,Math.floor(now/15));if(n!==this.round){this.round=n;this.settled=false;for(const t of this.teams){t.path=[];t.ends=[0,8]}}for(const id of this.ids){const p=this.players[id];if(Math.max(Math.abs(p.dx),Math.abs(p.dz))>.25&&now>=this.moveAt[id]){p.cursor=gridMove(p.cursor,p.dx,p.dz,3,3);this.moveAt[id]=now+.17}}}
  over(){return super.over()||this.teams.some(t=>t.score>=this.goal)}
+  details() {
+    return teamResultText(this, s => {
+      return `完成 ${this.teams[s].score} 個造型`
+    })
+  }
  scores(){return this.teamScores(this.teams.map(t=>t.score))}
 }

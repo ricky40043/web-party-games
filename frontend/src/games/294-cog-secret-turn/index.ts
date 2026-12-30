@@ -12,6 +12,7 @@ protected renderGame(_dt:number,now:number){const t=now%10;const revealing=this.
 protected status(id:string){return '秘密選擇：'+this.logic.choices[id]+' 次90°｜按鍵切換'}
 protected visual(id:string){return {kind:'text' as const,title:'秘密轉盤決策',text:this.status(id),color:'#efc77b'}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+Math.min(this.logic.rounds,this.logic.round+1)+'/'+this.logic.rounds+' 輪｜秘密選擇旋轉｜紅 '+this.logic.points[0]+'：'+this.logic.points[1]+' 藍',27)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"294-cog-secret-turn",thumbnail:"⚙️",instructions:["每輪秘密按鍵切換是否旋轉。","每次選擇讓齒輪旋轉90度，單人隊可選0/1/2次。","轉完後，停在自己隊伍那一側的兩格獎勵歸該隊，炸彈扣1分。"],controller:{"type":"joystick","actionButton":"切換"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import {TeamsRound,clamp} from '@/sdk/round-216-base'
 type Cell={x:number;z:number}
 export class Logic extends TeamsRound{
@@ -7,5 +8,10 @@ export class Logic extends TeamsRound{
  error(s:number){const a=this.ends[s],cells=this.shapes[Math.min(this.round,this.rounds-1)];const left=cells.filter(q=>q.x< a[0]+(a[1]-a[0])*(q.z+2.5)/5).length;return Math.abs(left/cells.length-.5)}
  step(dt:number,now:number){super.step(dt,now);if(this.round>=this.rounds)return;for(let s=0;s<2;s++){const m=this.members[s];for(let k=0;k<2;k++){const a=m.filter(id=>this.role(id)===k||this.role(id)===2);this.ends[s][k]=clamp(this.ends[s][k]+a.reduce((n,id)=>n+(this.role(id)===2&&k===1?this.players[id].dz:this.players[id].dx),0)/Math.max(1,a.length)*dt*1.5,-3,3)}}while(this.round<this.rounds&&now>=(this.round+1)*10){const a=this.error(0),b=this.error(1);this.results.push([a,b]);if(a<=b+.0001)this.points[0]++;if(b<=a+.0001)this.points[1]++;for(const id of this.ids)this.players[id].score=this.points[this.teamOf[id]];this.round++;this.ends=[[0,0],[0,0]]}}
  over(){return super.over()||this.round>=this.rounds}
+  details() {
+    return teamResultText(this, s => {
+      return `${this.points[s]} 分`
+    })
+  }
  scores(){return this.teamScores(this.points)}
 }

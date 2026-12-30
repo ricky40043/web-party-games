@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import { nearest } from '@/sdk/nearest'
 import {TeamsRound,dist} from '@/sdk/round-216-base'
 type Item={x:number;z:number;at:number;value:number}
@@ -13,5 +14,11 @@ export class Logic extends TeamsRound{
    if(d<.7) return d
  },this.random)
  if(id){if(q.value)this.players[id].score++;else{this.stun[id]=now+.9;this.players[id].hit=now}q.at=-99}}this.items=this.items.filter(q=>q.at>-98&&now-q.at<5)}
+  details() {
+    return teamResultText(this, s => {
+      const mean = this.members[s].reduce((sum, id) => sum + this.players[id].score, 0) / this.members[s].length
+      return `平均 ${Number(mean.toFixed(2))} 分`
+    })
+  }
  scores(){return Object.fromEntries(this.ids.map(id=>[id,this.players[id].score/this.members[this.teamOf[id]].length]))}
 }

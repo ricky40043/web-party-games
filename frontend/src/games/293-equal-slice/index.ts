@@ -11,6 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){const k=Math.min(this.logic.rounds-1,this.logic.round),changed=this.shown!==k;for(let s=0;s<2;s++){const r=this.rigs[s],a=this.logic.ends[s],q=this.logic.shapes[k];if(changed){const m=new THREE.Matrix4();r.cells.count=q.length;q.forEach((v,i)=>{m.makeTranslation(v.x,.29,v.z);r.cells.setMatrixAt(i,m)});r.cells.instanceMatrix.needsUpdate=true;r.cells.computeBoundingSphere()}r.knife.position.set((a[0]+a[1])/2,.65,0);r.knife.rotation.y=Math.atan2(a[1]-a[0],5);r.knife.scale.z=Math.hypot(a[1]-a[0],5)/5;r.handles.forEach((m,i)=>m.position.x=a[i]);for(const id of this.logic.members[s])this.chars.get(id)!.setAnimation(Math.abs(this.logic.players[id].dx)>.2?'run':'idle')}this.shown=k;this.snapshot(now,{ends:this.logic.ends,shape:this.logic.shapes[k],round:this.logic.round,points:this.logic.points,teamOf:this.logic.teamOf,roles:Object.fromEntries(this.logic.ids.map(id=>[id,this.logic.role(id)]))})}
 protected status(id:string){return this.logic.round>=this.logic.rounds?'完成':(['上端左右','下端左右','左右控制上端／上下控制下端'][this.logic.role(id)])+'｜第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'每10秒自動切割｜比較面積是否接近50:50｜紅 '+this.logic.points[0]+'：'+this.logic.points[1]+' 藍',26)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"293-equal-slice",thumbnail:"🥩",instructions:["雙人分別控制刀的兩端左右移動。","單人隊用左右及上下控制兩端。","每10秒切割，面積越接近一半越好。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
