@@ -182,7 +182,7 @@ export function buildWorkshopScene(
   const rows = isTwoRows ? 2 : 1
 
   const spacingX = cols <= 2 ? 4.4 : cols === 3 ? 4.1 : 3.85
-  const spacingZ = 4.9
+  const spacingZ = isTwoRows ? 5.9 : 4.9
   const spanX = Math.max(4.6, (cols - 1) * spacingX + 4.2)
   const spanZ = rows === 2 ? spacingZ + 4.8 : 5.4
 
@@ -226,7 +226,7 @@ export function buildWorkshopScene(
   }
 
   // ── 2. 每一排的木工工作長桌（後排抬高形成階梯，完全不遮擋）──
-  const rowElevations = rows === 2 ? [1.25, 0] : [0]
+  const rowElevations = rows === 2 ? [1.75, 0] : [0]
   const rowZPositions = rows === 2 ? [-spacingZ * 0.52, spacingZ * 0.52] : [0.3]
 
   for (let r = 0; r < rows; r++) {
@@ -312,6 +312,9 @@ export function buildWorkshopScene(
     ch.root.position.set(x, elev, rz - 1.55)
     ch.setFacing(0)
     ch.setAnimation('idle', 1)
+    ch.zoomLabel(0.84)
+    // 將 3D 名牌抬高到自己拼圖板上緣上方空隙中，避開 A1/A2 格號且不遮後排 B1/B2
+    ch.liftLabel(isTwoRows ? (r === 0 ? 1.48 : 1.38) : 1.35)
     root.add(ch.root)
     chars.set(p.id, ch)
 
@@ -569,10 +572,10 @@ export function buildWorkshopScene(
     lookZ = 0.05
   } else {
     // 5～8 人雙排階梯
-    const dist = cols <= 3 ? 11.6 : 13.6
-    camY = dist * 0.72 + 2.2
-    camZ = dist * 0.94 + 2.4
-    lookY = 2.05
+    const dist = cols <= 3 ? 12.6 : 14.8
+    camY = dist * 0.72 + 2.7
+    camZ = dist * 0.96 + 2.6
+    lookY = 2.45
     lookZ = -0.15
   }
 
