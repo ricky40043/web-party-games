@@ -266,6 +266,19 @@ const MEMORY_FLASH_CSS = `
     padding: 4px 9px 4px 5px;
   }
 }
+
+@container party-stage (min-width: 1180px) and (min-height: 680px) {
+  .mf-header { padding-top: 12px; padding-bottom: 12px; padding-left: 20px; }
+  .mf-title-badge { font-size: clamp(18px, 1.35cqw, 22px); padding: 7px 17px; }
+  .mf-timer { font-size: clamp(24px, 1.75cqw, 30px); min-width: 80px; padding: 5px 15px; }
+  .mf-action-btn { font-size: clamp(15px, 1.15cqw, 18px); padding: 8px 16px; }
+  .mf-hint-pill { font-size: clamp(17px, 1.35cqw, 22px); padding: 8px 18px; }
+  .mf-scene-frame { max-width: min(88%, 980px); }
+  .mf-question-text { font-size: clamp(28px, 2.7cqw, 42px); }
+  .mf-option-text { font-size: clamp(20px, 1.85cqw, 28px); }
+  .mf-player-name { font-size: 15px; }
+  .mf-player-score { font-size: 20px; }
+}
 `
 
 /** 在原場景 SVG 結尾插入發光金色高亮框（僅於 reveal 階段呼叫） */
@@ -316,6 +329,98 @@ function create(ctx: GameContext): MiniGame {
   let root: HTMLElement | null = null
   let lastBroadcastSec = -1
   let finished = false
+  let stageRootEl: HTMLElement | null = null
+  let roundBadgeEl: HTMLElement | null = null
+  let phaseBadgeEl: HTMLElement | null = null
+  let btnSkipObserve: HTMLButtonElement | null = null
+  let btnRevealNow: HTMLButtonElement | null = null
+  let timerEl: HTMLElement | null = null
+  let observeWrapEl: HTMLElement | null = null
+  let observeSoloEl: HTMLElement | null = null
+  let observeHintEl: HTMLElement | null = null
+  let observeSceneFrameEl: HTMLElement | null = null
+  let observeSceneInnerEl: HTMLElement | null = null
+  let observeBarEl: HTMLElement | null = null
+  let observeSecEl: HTMLElement | null = null
+  let answeringWrapEl: HTMLElement | null = null
+  let answeringContentEl: HTMLElement | null = null
+  let answeringBarEl: HTMLElement | null = null
+  let answeringCountEl: HTMLElement | null = null
+  let answeringSpeedEl: HTMLElement | null = null
+  let revealWrapEl: HTMLElement | null = null
+  let rosterStripEl: HTMLElement | null = null
+  let lastObsSceneRound = -1
+  let lastAnsweringKey = ''
+  let lastRevealKey = ''
+  let lastRosterKey = ''
+
+  function buildSkeleton() {
+    if (!root) return
+    root.innerHTML = `
+      <div class="ps-root mf-stage-bg" data-mf-root>
+        <header class="ps-header mf-header">
+          <div class="ps-header-group">
+            <span class="ps-badge mf-title-badge">🧠 限時記憶</span>
+            <span class="ps-badge" data-mf-round style="background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.2);color:#fff;"></span>
+            <span class="ps-badge" data-mf-phase-badge style="color:#f8fafc;"></span>
+          </div>
+          <div class="ps-header-group">
+            <button type="button" class="ps-btn mf-action-btn" data-act="skip-observe" style="display:none;background:#38bdf8;color:#0f172a;">立刻作答</button>
+            <button type="button" class="ps-btn mf-action-btn" data-act="reveal-now" style="display:none;background:#f59e0b;color:#0f172a;">揭曉答案</button>
+            <div class="mf-timer" data-mf-timer></div>
+          </div>
+        </header>
+        <main class="ps-main">
+          <div class="ps-center">
+            <div data-mf-observe style="display:none;flex-direction:column;align-items:center;gap:10px;width:100%;">
+              <div data-mf-obs-solo style="display:contents;"></div>
+              <div class="mf-hint-pill" data-mf-obs-hint></div>
+              <div class="mf-scene-frame mf-observe-scene" data-mf-obs-frame>
+                <div class="mf-scene-inner" data-mf-obs-svg></div>
+              </div>
+              <div class="mf-progress-row">
+                <div class="mf-progress-track">
+                  <div data-mf-obs-bar style="height:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#facc15);transition:width 0.25s linear;"></div>
+                </div>
+                <div data-mf-obs-sec style="font-size:15px;font-weight:900;color:#fde68a;min-width:72px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0;"></div>
+              </div>
+            </div>
+            <div data-mf-answering style="display:none;flex-direction:column;align-items:center;gap:10px;width:100%;">
+              <div data-mf-ans-body style="display:contents;"></div>
+              <div class="mf-progress-row" style="max-width:960px;">
+                <div class="mf-progress-track">
+                  <div data-mf-ans-bar style="height:100%;border-radius:999px;transition:width 0.25s linear;"></div>
+                </div>
+                <div data-mf-ans-speed style="font-size:13px;font-weight:900;white-space:nowrap;flex-shrink:0;">越快答對越高分</div>
+              </div>
+            </div>
+            <div data-mf-reveal style="display:none;width:100%;"></div>
+          </div>
+        </main>
+        <footer class="ps-footer">
+          <div class="ps-roster-strip" data-mf-roster></div>
+        </footer>
+      </div>`
+    stageRootEl = root.querySelector('[data-mf-root]')
+    roundBadgeEl = root.querySelector('[data-mf-round]')
+    phaseBadgeEl = root.querySelector('[data-mf-phase-badge]')
+    btnSkipObserve = root.querySelector('[data-act="skip-observe"]')
+    btnRevealNow = root.querySelector('[data-act="reveal-now"]')
+    timerEl = root.querySelector('[data-mf-timer]')
+    observeWrapEl = root.querySelector('[data-mf-observe]')
+    observeSoloEl = root.querySelector('[data-mf-obs-solo]')
+    observeHintEl = root.querySelector('[data-mf-obs-hint]')
+    observeSceneFrameEl = root.querySelector('[data-mf-obs-frame]')
+    observeSceneInnerEl = root.querySelector('[data-mf-obs-svg]')
+    observeBarEl = root.querySelector('[data-mf-obs-bar]')
+    observeSecEl = root.querySelector('[data-mf-obs-sec]')
+    answeringWrapEl = root.querySelector('[data-mf-answering]')
+    answeringContentEl = root.querySelector('[data-mf-ans-body]')
+    answeringBarEl = root.querySelector('[data-mf-ans-bar]')
+    answeringSpeedEl = root.querySelector('[data-mf-ans-speed]')
+    revealWrapEl = root.querySelector('[data-mf-reveal]')
+    rosterStripEl = root.querySelector('[data-mf-roster]')
+  }
 
   function syncPlayers() {
     for (const p of ctx.players) {
@@ -549,52 +654,90 @@ function create(ctx: GameContext): MiniGame {
 
   function render() {
     if (!root) return
+    const scene = engine.currentScene
+    const q = engine.currentQuestion
     const secCeil = Math.ceil(engine.remainingSec)
-    const badgeColor =
-      engine.phase === 'observing'
-        ? '#38bdf8'
-        : engine.phase === 'answering'
-          ? '#f59e0b'
-          : '#10b981'
+    const sorted = getSortedPlayers()
+    const isSolo = sorted.length === 1
+    const leader = sorted[0] ?? null
+    const leaderStat = leader ? engine.stats.get(leader.id) : null
+    const badgeColor = engine.phase === 'observing' ? '#38bdf8' : engine.phase === 'answering' ? '#f59e0b' : '#10b981'
 
-    root.innerHTML = `
-      <div
-        class="ps-root mf-stage-bg"
-        data-mf-phase="${engine.phase}"
-        data-mf-round="${engine.roundIndex + 1}"
-        data-mf-question="${engine.questionIndex + 1}"
-      >
-        <header class="ps-header mf-header">
-          <div class="ps-header-group">
-            <span class="ps-badge mf-title-badge">🧠 限時記憶</span>
-            <span class="ps-badge" style="background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.2);color:#fff;">場景 ${engine.roundIndex + 1}/${engine.plan.length}</span>
-            <span class="ps-badge" style="background:${badgeColor}33;border:1.5px solid ${badgeColor};color:#f8fafc;">${phaseBadgeText(engine.phase)}</span>
-          </div>
-          <div class="ps-header-group">
-            ${ctx.practice && engine.phase === 'observing'
-              ? '<button class="ps-btn mf-action-btn" data-act="skip-observe" style="background:#38bdf8;color:#0f172a;">立刻作答</button>'
-              : ''}
-            ${ctx.practice && engine.phase === 'answering'
-              ? '<button class="ps-btn mf-action-btn" data-act="reveal-now" style="background:#f59e0b;color:#0f172a;">揭曉答案</button>'
-              : ''}
-            <div class="mf-timer" style="background:${secCeil <= 4 && engine.phase !== 'reveal' ? 'rgba(225,29,72,0.9)' : 'rgba(15,23,42,0.62)'};">
-              ${engine.phase === 'reveal' ? '揭曉' : `${secCeil}s`}
-            </div>
-          </div>
-        </header>
+    if (stageRootEl) {
+      stageRootEl.dataset.mfPhase = engine.phase
+      stageRootEl.dataset.mfRound = String(engine.roundIndex + 1)
+      stageRootEl.dataset.mfQuestion = String(engine.questionIndex + 1)
+    }
+    if (roundBadgeEl) roundBadgeEl.textContent = `場景 ${engine.roundIndex + 1}/${engine.plan.length}`
+    if (phaseBadgeEl) {
+      phaseBadgeEl.style.background = `${badgeColor}33`
+      phaseBadgeEl.style.border = `1.5px solid ${badgeColor}`
+      phaseBadgeEl.textContent = phaseBadgeText(engine.phase)
+    }
+    if (btnSkipObserve) btnSkipObserve.style.display = ctx.practice && engine.phase === 'observing' ? '' : 'none'
+    if (btnRevealNow) btnRevealNow.style.display = ctx.practice && engine.phase === 'answering' ? '' : 'none'
+    if (timerEl) {
+      timerEl.style.background = secCeil <= 4 && engine.phase !== 'reveal' ? 'rgba(225,29,72,0.9)' : 'rgba(15,23,42,0.62)'
+      timerEl.textContent = engine.phase === 'reveal' ? '揭曉' : `${secCeil}s`
+    }
 
-        <main class="ps-main">
-          <div class="ps-center">
-            ${renderMainContent()}
-          </div>
-        </main>
+    if (observeWrapEl) observeWrapEl.style.display = engine.phase === 'observing' ? 'flex' : 'none'
+    if (answeringWrapEl) answeringWrapEl.style.display = engine.phase === 'answering' ? 'flex' : 'none'
+    if (revealWrapEl) revealWrapEl.style.display = engine.phase === 'reveal' || engine.phase === 'finished' ? 'block' : 'none'
 
-        <footer class="ps-footer">
-          <div class="ps-roster-strip">
-            ${renderPlayerRow()}
-          </div>
-        </footer>
-      </div>`
+    if (engine.phase === 'observing') {
+      const pct = Math.max(0, Math.min(100, (engine.remainingSec / Math.max(1, engine.opts.observeSeconds)) * 100))
+      if (observeSceneFrameEl) observeSceneFrameEl.className = `mf-scene-frame mf-observe-scene${isSolo ? ' mf-has-solo' : ''}`
+      if (observeSceneInnerEl && lastObsSceneRound !== engine.roundIndex) {
+        lastObsSceneRound = engine.roundIndex
+        observeSceneInnerEl.innerHTML = prepareSvgHtml(scene.svg)
+        if (observeHintEl) {
+          observeHintEl.innerHTML = `<span>👀</span><span>快記住「${escapePartyHtml(scene.title)}」的顏色、數量、位置與時間！</span>`
+        }
+        if (observeSoloEl) {
+          observeSoloEl.innerHTML = isSolo && leader && leaderStat
+            ? `<div class="mf-solo-strip">${renderSpotlightCardHtml(leader, { label: '記憶主角', subtitle: `專注記住「${scene.title}」的細節！`, badge: `${leaderStat.score} 分`, view: 'head', layout: 'row', size: 'sm', accentColor: '#38bdf8', glow: true })}</div>`
+            : ''
+        }
+      }
+      if (observeBarEl) observeBarEl.style.width = `${pct.toFixed(1)}%`
+      if (observeSecEl) observeSecEl.textContent = `倒數 ${secCeil}s`
+    } else if (engine.phase === 'answering') {
+      const pct = Math.max(0, Math.min(100, (engine.remainingSec / Math.max(1, engine.opts.answerSeconds)) * 100))
+      const aKey = `${engine.roundIndex}|${engine.questionIndex}|${leaderStat?.score ?? 0}|${leaderStat?.streak ?? 0}`
+      if (answeringContentEl && aKey !== lastAnsweringKey) {
+        lastAnsweringKey = aKey
+        const soloCard = isSolo && leader && leaderStat
+          ? `<div class="mf-solo-strip">${renderSpotlightCardHtml(leader, { label: '搶答中', subtitle: leaderStat.streak >= 2 ? `連勝 🔥${leaderStat.streak} 題，趁勝追擊！` : '快在手機選出正確答案', badge: `${leaderStat.score} 分`, view: 'head', layout: 'row', size: 'sm', accentColor: '#f59e0b', glow: true })}</div>`
+          : ''
+        const optionCards = q.options.map((opt, idx) => {
+          const pal = OPT_PALETTE[idx] ?? OPT_PALETTE[0]
+          return `<div class="mf-option-card" style="background:${pal.soft};border:2.5px solid ${pal.border};"><span class="mf-option-letter" style="background:${pal.solid};">${LABELS[idx]}</span><span class="mf-option-text">${escapePartyHtml(opt)}</span></div>`
+        }).join('')
+        answeringContentEl.innerHTML = `${soloCard}<div class="mf-hint-pill" style="border-color:rgba(148,163,184,0.45);color:#bae6fd;"><span>🙈 場景已隱藏</span><span>・</span><span>${escapePartyHtml(scene.title)} 第 ${engine.questionIndex + 1}/${engine.currentRound.questions.length} 題</span><span>・</span><span data-mf-ans-count></span></div><div class="mf-question-box"><div class="mf-question-text">${escapePartyHtml(q.prompt)}</div></div><div class="mf-options">${optionCards}</div>`
+        answeringCountEl = answeringContentEl.querySelector('[data-mf-ans-count]')
+      }
+      if (answeringCountEl) answeringCountEl.textContent = `已作答 ${engine.answeredCount}/${engine.onlineCount}`
+      if (answeringBarEl) {
+        answeringBarEl.style.width = `${pct.toFixed(1)}%`
+        answeringBarEl.style.background = secCeil <= 4 ? 'linear-gradient(90deg,#f43f5e,#fb923c)' : 'linear-gradient(90deg,#34d399,#38bdf8)'
+      }
+      if (answeringSpeedEl) answeringSpeedEl.style.color = secCeil <= 4 ? '#fda4af' : '#bae6fd'
+    } else if (revealWrapEl) {
+      const rKey = `${engine.phase}|${engine.roundIndex}|${engine.questionIndex}|${leader?.id ?? ''}|${leaderStat?.score ?? 0}`
+      if (rKey !== lastRevealKey) {
+        lastRevealKey = rKey
+        revealWrapEl.innerHTML = renderMainContent()
+      }
+    }
+
+    if (rosterStripEl) {
+      const rosterKey = `${engine.phase}|${sorted.map((p) => { const st = engine.stats.get(p.id)!; return `${p.id}:${st.score}:${engine.answers.has(p.id)}:${st.lastCorrect}:${st.lastEarned}:${st.streak}` }).join('|')}`
+      if (rosterKey !== lastRosterKey) {
+        lastRosterKey = rosterKey
+        rosterStripEl.innerHTML = renderPlayerRow()
+      }
+    }
   }
 
   function handleAction(act: string) {
@@ -638,6 +781,7 @@ function create(ctx: GameContext): MiniGame {
       ctx.stage.appendChild(styleEl)
       root = document.createElement('div')
       root.style.cssText = 'position:absolute;inset:0;z-index:2;'
+      buildSkeleton()
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
@@ -717,6 +861,26 @@ function create(ctx: GameContext): MiniGame {
       ctx.audio.stopBgm?.()
       root?.remove()
       root = null
+      stageRootEl = null
+      roundBadgeEl = null
+      phaseBadgeEl = null
+      btnSkipObserve = null
+      btnRevealNow = null
+      timerEl = null
+      observeWrapEl = null
+      observeSoloEl = null
+      observeHintEl = null
+      observeSceneFrameEl = null
+      observeSceneInnerEl = null
+      observeBarEl = null
+      observeSecEl = null
+      answeringWrapEl = null
+      answeringContentEl = null
+      answeringBarEl = null
+      answeringCountEl = null
+      answeringSpeedEl = null
+      revealWrapEl = null
+      rosterStripEl = null
       styleEl?.remove()
       styleEl = null
       backdrop?.destroy()
