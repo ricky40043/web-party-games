@@ -349,7 +349,7 @@ class CageCatch implements MiniGame {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
       draw.text(g, `第 ${s.index + 1}/${total} 段`, 40, 46, 34, ink, 'left')
       draw.text(g, `本段剩 ${Math.ceil(left)} 秒`, 40, 88, 24, ink, 'left', 700)
-      draw.text(g, `🪤 捕手：${this.name(s.hunterId)}`, 1800, 46, 32, ink, 'right')
+      draw.text(g, `🪤 捕手：${this.name(s.hunterId)}`, 1800, 46, 32, ink, 'right', 800, 440)
       draw.text(g, `還在逃：${this.logic.aliveRunners().length} 人`, 1800, 88, 24, alert, 'right', 700)
     }
     const phase = this.logic.phase(this.now)
@@ -358,8 +358,8 @@ class CageCatch implements MiniGame {
       draw.roundRect(g, 430, 400, 800, 230, 36, 'rgba(74,47,90,0.9)', '#ffd166', 6)
       draw.text(g, `第 ${s.index + 1} 段`, 830, 450, 36, '#ffd166')
       if (hunter) draw.avatar(g, hunter, 600, 540, 50)
-      draw.text(g, `${this.name(s.hunterId)} 操作吊籠！`, 880, 520, 48, '#fff')
-      draw.text(g, `其他人快躲！ ${Math.ceil(s.playStart - this.now)}`, 880, 585, 32, '#ffd166', 'center', 700)
+      draw.text(g, `${this.name(s.hunterId)} 操作吊籠！`, 930, 520, 48, '#fff', 'center', 800, 540)
+      draw.text(g, `其他人快躲！ ${Math.ceil(s.playStart - this.now)}`, 930, 585, 32, '#ffd166', 'center', 700)
     } else if (phase === 'closed') {
       draw.roundRect(g, 480, 470, 700, 130, 32, 'rgba(74,47,90,0.88)', '#ffd166', 5)
       draw.text(g, '本段結束！換下一位捕手…', 830, 535, 40, '#fff')

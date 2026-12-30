@@ -127,7 +127,7 @@ class ShadowSync implements MiniGame {
         t.members.forEach((id,k)=>{
           const p=this.ctx.player(id);if(!p)return
           const mx=x+20+cw*(k%cols)+cw/2,my=835+Math.floor(k/cols)*120
-          draw.text(g,p.name,mx,my+30,24,'#fff')
+          draw.text(g,p.name,mx,my+30,24,'#fff', 'center', 800, cw-12)
           if(this.logic.phase==='question'&&this.logic.picks.has(id))draw.text(g,'✔ 已作答',mx,my+65,24,'#7dffb0')
         })
       }
@@ -227,7 +227,7 @@ class ShadowSync implements MiniGame {
         const my = top + 140 + Math.floor(k / cols) * 130
         if (my > top + h - 40) return
         draw.avatar(g, pl, mx, my, 38)
-        draw.text(g, pl.name, mx, my + 60, 24, '#3b2a7a')
+        draw.text(g, pl.name, mx, my + 60, 24, '#3b2a7a', 'center', 800, cw - 12)
         if (this.logic.phase === 'question' && this.logic.picks.has(m)) draw.text(g, '✔', mx + 42, my - 32, 34, '#2ec27e')
         const maj = this.logic.majorityCount.get(m) ?? 0
         if (this.logic.phase !== 'question') draw.text(g, `★${maj}`, mx + 48, my - 32, 22, '#f4a100')

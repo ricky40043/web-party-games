@@ -263,7 +263,7 @@ class DefuseTeam implements MiniGame {
       const mx = x + 30 + cw * (k % cols) + cw / 2
       const my = y + 720 + Math.floor(k / cols) * 120
       if (!active3d) draw.avatar(g, pl, mx, my, 40)
-      draw.text(g, pl.name, mx, active3d ? my + 116 : my + 62, 26, t.active.has(id) ? '#fff' : 'rgba(255,255,255,0.4)')
+      draw.text(g, pl.name, mx, active3d ? my + 116 : my + 62, 26, t.active.has(id) ? '#fff' : 'rgba(255,255,255,0.4)', 'center', 800, cw - 12)
       const n = (t.clues.get(id) ?? []).length
       if (p && n) draw.text(g, `📜×${n}`, mx + 52, my - 30, 22, '#ffd23f')
     })

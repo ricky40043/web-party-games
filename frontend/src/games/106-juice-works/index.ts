@@ -221,7 +221,7 @@ class JuiceWorks implements MiniGame {
         // 踩在地板上的名牌要離開腳邊，木紋上也要看得清楚
         const size = Math.min(28, w * 0.18), pw = Math.min(170, w * 0.92)
         draw.roundRect(g, x - pw / 2, 880, pw, 78, 18, 'rgba(15, 23, 42, 0.82)', p.hex, 3)
-        draw.text(g, p.name, x, 902, size, '#ffffff')
+        draw.text(g, p.name, x, 902, size, '#ffffff', 'center', 800, pw - 14)
         draw.text(g, `✔ ${this.logic.ops.get(id)}`, x, 936, size, '#6ee787')
         if (this.logic.stationsOf(id).length > 1) draw.text(g, '兼', x + r, 800 - r, 24, '#d35400')
       })

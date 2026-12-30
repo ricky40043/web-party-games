@@ -328,7 +328,7 @@ class CookieCutter implements MiniGame {
     } else if (kp) {
       draw.text(g, `第 ${this.seg + 1}/${this.keepers.length} 段`, 260, 150, 34, '#6b3410')
       draw.avatar(g, kp, 260, 235, 52)
-      draw.text(g, `🔪 切刀手 ${kp.name}`, 260, 320, 34, '#3a1500')
+      draw.text(g, `🔪 切刀手 ${kp.name}`, 260, 320, 34, '#3a1500', 'center', 800, 430)
       draw.text(g, `第 ${Math.min(this.cut + 1, CUTS)}/${CUTS} 刀`, 260, 375, 34, '#3a1500')
       const remain = Math.max(0, this.phaseEnd - this.now)
       const msg =

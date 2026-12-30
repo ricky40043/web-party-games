@@ -166,7 +166,7 @@ class TeamTug implements MiniGame {
         const shook = this.now - (this.shookAt.get(id) ?? -9) < 0.15
         const lean = dir * (shook ? 14 : 6)
         draw.avatar(g, p, x + lean, groundY - 60, 40)
-        draw.text(g, p.name, x, groundY - 125, 24, '#173b17')
+        draw.text(g, p.name, x, groundY - 125, 24, '#173b17', 'center', 800, 76)
         draw.text(g, `${(this.logic.power.get(id) ?? 0).toFixed(0)}`, x, groundY + 40, 22, '#fff')
       })
       // 隊伍資訊卡

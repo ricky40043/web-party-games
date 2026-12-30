@@ -262,7 +262,7 @@ class SumoBossGame implements MiniGame {
     for (const p of this.ctx.players) {
       const w = L.wrestlers.get(p.id)!
       if (!w.out) continue
-      draw.text(g, `${p.name} 回場倒數 ${w.respawn.toFixed(1)}s`, 1700, 110 + row * 40, 26, '#fff', 'center')
+      draw.text(g, `${p.name} 回場倒數 ${w.respawn.toFixed(1)}s`, 1700, 110 + row * 40, 26, '#fff', 'center', 800, 400)
       row++
     }
     const tip =

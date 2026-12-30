@@ -223,7 +223,7 @@ class JumpTheGun implements MiniGame {
           const icon = m.kind === 'false-start' ? '❌' : m.kind === 'on-time' ? '✅' : '🐢'
           draw.text(g, icon, px + r * 0.8, py - r * 0.8, r * 0.8)
         }
-        draw.text(g, p.name, px, py + r + 14, Math.max(16, r * 0.5), '#fff')
+        draw.text(g, p.name, px, py + r + 14, Math.max(16, r * 0.5), '#fff', 'center', 800, r * 2.5)
       })
       const o = this.outcomes.find((x) => x.teamId === t.id)
       if (o && this.phase === 'result') {

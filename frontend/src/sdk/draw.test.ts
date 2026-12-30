@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { hintPill, statusLine, timerBar } from './draw'
+import { hintPill, statusLine, text, timerBar } from './draw'
 
 function surface() {
   let px = 0
@@ -129,5 +129,24 @@ describe('timerBar', () => {
       expect(Number.isFinite(r.x + r.y + r.w + r.h)).toBe(true)
     }
     expect(texts[0].s).toBe('0')
+  })
+})
+
+describe('text 的寬度上限', () => {
+  const drawn = (s: string, size: number, max?: number) => {
+    const { g, fillText } = surface()
+    text(g, s, 0, 0, size, '#fff', 'left', 800, max)
+    const out = fillText.mock.calls[0][0] as string
+    return { out, width: (g.measureText(out) as { width: number }).width }
+  }
+  it('放得下或沒給上限就照原樣', () => {
+    expect(drawn('小晴', 30, 100)).toEqual({ out: '小晴', width: 60 })
+    expect(drawn('傳說中的漩渦鳴人（仙人模式）', 30).width).toBe(420)
+  })
+  it('長名字先縮字、全名保留；真的放不下才加「…」，一定不超出', () => {
+    expect(drawn('傳說中的漩渦鳴人（仙人模式）', 30, 300).out).toBe('傳說中的漩渦鳴人（仙人模式）')
+    const tight = drawn('傳說中的漩渦鳴人（仙人模式）', 30, 120)
+    expect(tight.out.endsWith('…')).toBe(true)
+    for (const max of [300, 200, 120]) expect(drawn('傳說中的漩渦鳴人（仙人模式）', 30, max).width).toBeLessThanOrEqual(max)
   })
 })

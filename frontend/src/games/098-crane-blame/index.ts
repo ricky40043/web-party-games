@@ -404,7 +404,7 @@ class CraneBlame implements MiniGame {
     if (s) {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
       draw.text(g, `第 ${s.index + 1}/${total} 段・剩 ${Math.ceil(left)} 秒`, 40, 46, 32, '#123', 'left')
-      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1800, 46, 30, '#123', 'right')
+      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1800, 46, 30, '#123', 'right', 800, 520)
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {
@@ -412,8 +412,8 @@ class CraneBlame implements MiniGame {
       draw.roundRect(g, 560, 445, 800, 230, 36, 'rgba(20,40,60,0.9)', '#ffd23f', 6)
       draw.text(g, `第 ${s.index + 1} 段`, 960, 495, 36, '#ffd23f')
       if (hunter) draw.avatar(g, hunter, 730, 585, 50)
-      draw.text(g, `${this.name(s.hunterId)} 操作起重機！`, 1010, 565, 46, '#fff')
-      draw.text(g, `工人們注意頭上！ ${Math.ceil(s.playStart - this.now)}`, 1010, 630, 32, '#ffd23f', 'center', 700)
+      draw.text(g, `${this.name(s.hunterId)} 操作起重機！`, 1060, 565, 46, '#fff', 'center', 800, 540)
+      draw.text(g, `工人們注意頭上！ ${Math.ceil(s.playStart - this.now)}`, 1060, 630, 32, '#ffd23f', 'center', 700)
     } else if (!this.started) {
       draw.text(g, '🏗️ 起重機危機', 960, 560, 72, '#123')
     }

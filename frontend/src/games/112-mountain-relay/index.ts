@@ -218,7 +218,7 @@ class MountainRelay implements MiniGame {
       } else {
         const gpt = this.scene!.projectLogic(laneIdx, cx, y, 2.5)
         draw.roundRect(g, gpt.x - 115, gpt.y - 20, 230, 40, 14, 'rgba(255,255,255,0.88)')
-        draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, gpt.x, gpt.y, 24, '#1b2a4a')
+        draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, gpt.x, gpt.y, 24, '#1b2a4a', 'center', 800, 214)
       }
     }
     // 落石
@@ -260,7 +260,7 @@ class MountainRelay implements MiniGame {
     draw.text(g, run.team.name, x0 + 50, VIEW_TOP + 20, 34, run.team.color, 'left')
     const n = run.team.members.length
     const status = run.finishedAt !== null ? `🏔️ 登頂 ${run.finishedAt.toFixed(1)} 秒` : `第 ${run.leg + 1}/${n} 棒 ${this.name(id)}．${TERRAIN_NAME[terrainAt(run.d)]}`
-    draw.text(g, status, x0 + 180, VIEW_TOP + 20, 28, '#1b2a4a', 'left')
+    draw.text(g, status, x0 + 180, VIEW_TOP + 20, 28, '#1b2a4a', 'left', 800, barW - 180)
     draw.roundRect(g, x0 + 50, VIEW_TOP + 50, barW - 60, 18, 9, 'rgba(0,0,0,0.15)')
     draw.roundRect(g, x0 + 50, VIEW_TOP + 50, Math.max(18, (barW - 60) * this.logic.progress(run)), 18, 9, run.team.color)
     for (let k = 1; k < n; k++) {
@@ -269,7 +269,7 @@ class MountainRelay implements MiniGame {
     }
     // 交棒提示
     const hand = this.now - (this.handFx.get(run.team.id) ?? -9)
-    if (hand < 1.2) draw.text(g, `🔁 交棒！${this.name(id)} 出發`, cx, 420, 54, '#ffffff')
+    if (hand < 1.2) draw.text(g, `🔁 交棒！${this.name(id)} 出發`, cx, 420, 54, '#ffffff', 'center', 800, w - 40)
     // 隊員棒次
     run.team.members.forEach((mid, i) => {
       const mp = this.ctx.player(mid)

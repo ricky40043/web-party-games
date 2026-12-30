@@ -233,14 +233,14 @@ class OnOff implements MiniGame {
     if (kp && this.phase !== 'done') {
       if(!active3d)draw.avatar(g, kp, 140, 960, 50)
       const ready = this.phase === 'choose' && this.picks.has(this.keeper) ? ' ✅' : ''
-      draw.text(g, `開關手 ${kp.name} 🔌${ready}`, 210, 960, 38, '#fff', 'left')
+      draw.text(g, `開關手 ${kp.name} 🔌${ready}`, 210, 960, 38, '#fff', 'left', 800, 1000)
       draw.text(g, `第 ${this.seg + 1}/${this.keepers.length} 段・第 ${Math.min(this.round + 1, ROUNDS_PER_SEGMENT)}/${ROUNDS_PER_SEGMENT} 輪`, 1860, 960, 34, '#fff', 'right')
     }
     if (this.phase === 'choose') {
       draw.text(g, `用手機選地板！${Math.max(0, this.phaseEnd - this.now).toFixed(1)}`, 960, 1030, 38, '#ffdd55')
     } else if (this.phase === 'intro' && kp) {
       draw.roundRect(g, 460, 440, 1000, 200, 40, 'rgba(20,10,50,0.9)')
-      draw.text(g, `🔌 開關手：${kp.name}`, 960, 510, 62, '#ffdd55')
+      draw.text(g, `🔌 開關手：${kp.name}`, 960, 510, 62, '#ffdd55', 'center', 800, 940)
       draw.text(g, '其他人選地板站好，被關掉就掉下去！', 960, 585, 38, '#fff')
     } else if (this.phase === 'done') {
       draw.roundRect(g, 510, 440, 900, 200, 40, 'rgba(20,10,50,0.9)')

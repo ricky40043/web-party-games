@@ -177,8 +177,9 @@ class ArchRival implements MiniGame {
     g.restore()
 
     }
-    // 逃跑方
-    for (const w of this.logic.walkers) {
+    // 逃跑方：站得近的人名字往上錯開，不互蓋
+    const taken: { x: number; y: number }[] = []
+    for (const w of [...this.logic.walkers].sort((a, b) => a.s - b.s)) {
       if (!w.alive) continue
       const p = this.ctx.player(w.id)
       if (!p) continue
@@ -187,7 +188,11 @@ class ArchRival implements MiniGame {
       const x = pos.x + Math.sin(angle) * lift
       const y = pos.y - Math.cos(angle) * lift
       if(!active3d)draw.avatar(g,p,x,y,BODY+4)
-      draw.text(g,p.name,active3d?pos.x:x,active3d?pos.y-222:y-62,24,'#1b2a4a')
+      const tx = active3d ? pos.x : x
+      let ty = active3d ? pos.y - 222 : y - 62
+      while (taken.some((o) => Math.abs(o.x - tx) < 168 && Math.abs(o.y - ty) < 28)) ty -= 30
+      taken.push({ x: tx, y: ty })
+      draw.text(g, p.name, tx, ty, 24, '#1b2a4a', 'center', 800, 160)
     }
     // 掉落動畫
     for (const f of active3d ? [] : this.falls) {
@@ -206,7 +211,7 @@ class ArchRival implements MiniGame {
     draw.roundRect(g, 30, 90, 520, 150, 24, 'rgba(255,255,255,0.85)', '#ffc12e', 6)
     if (lead) {
       draw.avatar(g, lead, 100, 165, 44)
-      draw.text(g, `👑 橋主 ${lead.name}`, 160, 135, 34, '#3b2a00', 'left')
+      draw.text(g, `👑 橋主 ${lead.name}`, 160, 135, 34, '#3b2a00', 'left', 800, 375)
       const deg = Math.round((angle * 180) / Math.PI)
       const maxDeg = Math.round((this.logic.maxAngle(this.now) * 180) / Math.PI)
       draw.text(g, `傾角 ${deg}°（上限 ${maxDeg}°）`, 160, 190, 28, '#5a4a20', 'left')
@@ -224,7 +229,7 @@ class ArchRival implements MiniGame {
       draw.avatar(g, p, right - 350, y, 20)
       const w = this.logic.walkers.find((x) => x.id === p.id)
       const tag = p.id === this.logic.lead ? '👑' : w && !w.alive ? '💦' : ''
-      draw.text(g, `${tag}${p.name}`, right - 318, y, 26, '#1b2a4a', 'left')
+      draw.text(g, `${tag}${p.name}`, right - 318, y, 26, '#1b2a4a', 'left', 800, 215)
       draw.text(g, `${Math.round(s[p.id] ?? 0)}`, right - 30, y, 28, '#d9480f', 'right')
     })
 

@@ -196,7 +196,7 @@ return {kind:'grid',title:b.team.name+'｜找出完全相同的兩格',rows:ROWS
         const locked = L.isLocked(m, this.now)
         draw.roundRect(g, x + 4, y, rowW - 8, 200, 22, active3d ? undefined : locked ? 'rgba(60,60,80,0.55)' : 'rgba(255,255,255,0.85)', p.hex, 5)
         if(!active3d)draw.avatar(g, p, x + rowW / 2, y + 54, 36)
-        draw.text(g, p.name, x + rowW / 2, y + 116, Math.min(30, rowW / 6), active3d || locked ? '#fff' : '#2a1d5c')
+        draw.text(g, p.name, x + rowW / 2, y + 116, Math.min(30, rowW / 6), active3d || locked ? '#fff' : '#2a1d5c', 'center', 800, rowW - 24)
         const tip = locked ? `🔒 ${Math.ceil((L.lockedUntil.get(m) ?? 0) - this.now)}` : `${L.pairs.get(m) ?? 0} 對`
         draw.text(g, tip, x + rowW / 2, y + 160, 34, locked ? '#ffd166' : active3d ? '#fff' : '#2a1d5c')
       })

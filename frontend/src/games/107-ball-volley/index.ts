@@ -191,7 +191,7 @@ class BallVolley implements MiniGame {
         g.lineTo(z.cx + (side === 0 ? 1 : -1) * r * 0.9, GROUND - r * (since < 0.3 ? 2.6 : 1.2) - hop)
         g.stroke()
         }
-        draw.text(g, p.name, z.cx, GROUND + 40, Math.min(30, (z.x1 - z.x0) / 5), '#2a1d5c')
+        draw.text(g, p.name, z.cx, GROUND + 40, Math.min(30, (z.x1 - z.x0) / 5), '#2a1d5c', 'center', 800, z.x1 - z.x0 - 10)
         draw.text(g, `擊球 ${L.hits.get(z.id) ?? 0}`, z.cx, GROUND + 80, Math.min(26, (z.x1 - z.x0) / 6), '#2a1d5c')
         if (isRecv && ball && L.inWindow(this.now)) {
           const pulse = 1 + Math.sin(this.now * 20) * 0.08

@@ -43,6 +43,7 @@ export function clear(g: CanvasRenderingContext2D, top = '#3b2a7a', bottom = '#1
   g.fillRect(0, 0, W, H)
 }
 
+/** maxWidth：放得下的寬度。玩家名字可能很長，超出就先縮字（最小到六成），還放不下才從尾端截斷加「…」 */
 export function text(
   g: CanvasRenderingContext2D,
   s: string,
@@ -52,8 +53,19 @@ export function text(
   color = '#fff',
   align: CanvasTextAlign = 'center',
   weight = 800,
+  maxWidth = Infinity,
 ) {
-  g.font = `${weight} ${size}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+  const setFont = (px: number) => { g.font = `${weight} ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif` }
+  setFont(size)
+  if (maxWidth < Infinity) {
+    const fits = (t: string) => (g.measureText(t)?.width ?? 0) <= maxWidth
+    for (let px = size - 1; !fits(s) && px >= Math.max(12, size * 0.6); px--) setFont(px)
+    if (!fits(s)) {
+      const chars = [...s]
+      while (chars.length > 1 && !fits(`${chars.join('')}…`)) chars.pop()
+      s = `${chars.join('')}…`
+    }
+  }
   g.textAlign = align
   g.textBaseline = 'middle'
   g.fillStyle = color

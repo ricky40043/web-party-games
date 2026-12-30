@@ -581,6 +581,12 @@ export function buildShowStage(
     deskLights.set(p.id, lightMat)
   })
 
+  // 站位固定，名牌寬度不超過相鄰兩人的間距，8 人排滿也不互蓋
+  if (n > 1) for (const ch of chars.values()) {
+    const w = ch.labelBox()?.w
+    if (w) ch.zoomLabel(Math.min(1, Math.max(0.6, (span / (n - 1)) * 0.97 / w)))
+  }
+
   return {
     root,
     chars,

@@ -316,7 +316,7 @@ class WrenchWreck implements MiniGame {
       draw.roundRect(g, x, y, 440, rowH - 14, 24, 'rgba(255,255,255,0.75)', p.hex, 5)
       const cy = y + (rowH - 14) / 2
       draw.avatar(g, p, x + 50, cy, Math.min(36, rowH * 0.25))
-      draw.text(g, p.name, x + 100, cy - rowH * 0.15, Math.min(30, rowH * 0.18), '#2a1a00', 'left')
+      draw.text(g, p.name, x + 100, cy - rowH * 0.15, Math.min(30, rowH * 0.18), '#2a1a00', 'left', 800, 325)
       const target = m.part >= 0 ? `${NUM[m.part]} ${PART_NAMES[m.part]}` : '—'
       draw.text(g, `🔧 ${target}　${m.damage} HP`, x + 100, cy + rowH * 0.15, Math.min(26, rowH * 0.15), '#5a3a10', 'left', 700)
       if (this.logic.isStunned(p.id, this.now) && !this.over) draw.text(g, '💫', x + 400, cy, 40)
