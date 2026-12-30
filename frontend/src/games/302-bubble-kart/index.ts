@@ -459,11 +459,7 @@ class BubbleKart3DGame implements MiniGame {
       const rk = rankMap.get(kp.id) ?? 1
       items.push({ id: kp.id, rank: rk, name: prof.name, hex: prof.hex, sx, sy })
     }
-    const measure = (t: string, px: number) => {
-      g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
-      const w = g.measureText?.(t)?.width
-      return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : draw.measureApprox(t, px)
-    }
+    const measure = draw.canvasMeasure(g, 800)
     for (const label of layoutKartLabels(items, measure)) {
       draw.roundRect(g, label.sx - label.width / 2, label.sy - 14, label.width, label.height, 13, 'rgba(15, 23, 42, 0.86)', label.hex, 2)
       draw.text(g, label.text, label.sx, label.sy - 1, label.size, '#ffffff', 'center', 800)

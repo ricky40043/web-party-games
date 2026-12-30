@@ -526,8 +526,7 @@ class ObstacleRunGame implements MiniGame {
       draw.roundRect(g, x + 10, y + 10, 40, 34, 10, medal)
       draw.text(g, `#${entry.rank}`, x + 30, y + 28, 20, '#0f172a')
       const statSize = compact ? 18 : 21
-      g.font = `800 ${statSize}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
-      const statW = g.measureText?.(entry.stat)?.width || draw.measureApprox(entry.stat, statSize)
+      const statW = draw.canvasMeasure(g, 800)(entry.stat, statSize)
       draw.fitText(g, p.name, x + 58, y + 28, Math.max(48, cardW - 58 - statW - 18), compact ? 18 : 22, 13, '#ffffff', 'left', 800)
       draw.text(g, entry.stat, x + cardW - 12, y + 28, statSize, '#fde047', 'right')
       let sub: string

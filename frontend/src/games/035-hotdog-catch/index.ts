@@ -641,11 +641,7 @@ class HotdogCatch implements MiniGame {
       })
 
       const maxPopupW = Math.floor(lanePx * 0.86)
-      const measure = (txt: string, px: number) => {
-        g.font = `900 ${px}px "PingFang TC", "Noto Sans TC", system-ui, sans-serif`
-        const w = g.measureText?.(txt)?.width
-        return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : draw.measureApprox(txt, px)
-      }
+      const measure = draw.canvasMeasure(g, 900)
       for (const pp of this.popups) {
         const station = this.scene3d.stations.get(pp.playerId)
         if (!station) continue

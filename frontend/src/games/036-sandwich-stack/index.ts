@@ -598,11 +598,7 @@ class SandwichStack implements MiniGame {
           )
         : 240
     const maxPillW = Math.min(200, Math.floor(lanePx * 0.88))
-    const measure = (txt: string, px: number) => {
-      g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
-      const w = g.measureText?.(txt)?.width
-      return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : draw.measureApprox(txt, px)
-    }
+    const measure = draw.canvasMeasure(g, 800)
     for (const pp of this.popups) {
       if (t < pp.at) continue
       const st = this.bakery.stations.get(pp.playerId)
