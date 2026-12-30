@@ -2,7 +2,7 @@ import { defineGame, type GameContext, type GameResult, type MiniGame, type Play
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
 import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sdk/party-avatar'
-import { TwoTypesEngine, categoryLabel, type TwoTypesChoice } from './logic'
+import { BASE_POINTS, TwoTypesEngine, categoryLabel, type TwoTypesChoice } from './logic'
 
 const STYLE_ID = 'wpg-303-two-types-css'
 
@@ -456,7 +456,7 @@ function create(ctx: GameContext): MiniGame {
                 <div style="width:${pctB}%;background:#06b6d4;transition:width .4s;"></div>
               </div>
               <div class="tt-reveal-summary">
-                ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・${rev.duel ? '兩人局：主角這題不得分' : rev.guesserCount ? `主角得 ${rev.guesserCount} 位猜題者的平均 +${rev.subjectBonus} 分` : '沒有人猜題，主角 0 分'}` : '主角未在時間內選擇，本題不計分'}
+                ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・${rev.duel ? '兩人局：主角這題不得分' : rev.guesserCount ? `主角得 ${rev.guesserCount} 位猜題者的平均 +${rev.subjectBonus} 分` : '沒有人猜題，主角 0 分'}` : rev?.duel && rev.guesserCount ? `主角沒有選答案，猜題者直接得 ${BASE_POINTS} 分` : '主角未在時間內選擇，本題不計分'}
               </div>
             </div>` : `
             <div class="tt-hint">
@@ -625,6 +625,7 @@ export default defineGame({
     '所有人在手機上選擇 A 或 B：主角選真實想法，其他人猜主角會選哪一個',
     '猜中主角選項加分（越快越高）；主角得到有作答猜題者的平均分，四捨五入，沒人作答就 0 分',
     '只有兩人時：主角該題不得分，只有猜題者得分；兩人輪流當主角，題數是奇數會多加一題，讓猜題次數相同',
+    `兩人局的速度加分只看猜題者自己多快作答；主角時間內沒選，有作答的猜題者直接得 ${BASE_POINTS} 分`,
   ],
   thumbnail: '🎭',
   controller: { type: 'multi-button', twoTypesPad: true },

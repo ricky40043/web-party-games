@@ -244,4 +244,65 @@ describe('303-two-types-online logic', () => {
       expect(Math.abs(p1 - p2) / rounds).toBeLessThan(0.05)
     }
   })
+
+  const duel = (n = 2) => {
+    const engine = new TwoTypesEngine(makePlayers(n), { questionCount: 4, answerSeconds: 30 }, seededRandom('stall'))
+    const [guesser] = engine.players.filter((p) => p.id !== engine.subjectId).map((p) => p.id)
+    return { engine, subject: engine.subjectId, guesser }
+  }
+
+  it('兩人局主角沒選或斷線：有作答的猜題者拿基本分，沒作答就不給', () => {
+    const late = duel()
+    late.engine.choose(late.guesser, 'A')
+    expect(late.engine.tick(30)).toBe(true)
+    expect(late.engine.getResult().scores).toEqual({ [late.guesser]: 100, [late.subject]: 0 })
+    expect(late.engine.playerView(late.guesser)).toMatchObject({ subjectChoice: null, earnedPoints: 100 })
+    late.engine.reveal() // 重複揭曉不會重複給分
+    expect(late.engine.stats.get(late.guesser)!.score).toBe(100)
+
+    const none = duel()
+    none.engine.tick(30)
+    expect(Object.values(none.engine.getResult().scores)).toEqual([0, 0])
+
+    const left = duel()
+    left.engine.choose(left.guesser, 'B')
+    left.engine.setOnline(left.subject, false)
+    expect(left.engine.phase).toBe('reveal')
+    expect(left.engine.getResult().scores).toEqual({ [left.guesser]: 100, [left.subject]: 0 })
+  })
+
+  it('兩人局主角拖延不影響對手的速度加成；換題後重新計時', () => {
+    const scoreWhen = (subjectWaits: number) => {
+      const { engine, subject, guesser } = duel()
+      engine.tick(6)
+      engine.choose(guesser, 'A')
+      engine.tick(subjectWaits)
+      engine.choose(subject, 'A')
+      return engine.stats.get(guesser)!.score
+    }
+    expect(scoreWhen(0)).toBe(140) // 剩 24 / 30 秒 → +40
+    expect(scoreWhen(23.9)).toBe(140)
+
+    const { engine, subject, guesser } = duel()
+    engine.choose(guesser, 'A')
+    engine.tick(10)
+    engine.reroll(subject)
+    engine.tick(15)
+    engine.choose(guesser, 'A')
+    engine.choose(subject, 'A')
+    expect(engine.stats.get(guesser)!.score).toBe(125)
+  })
+
+  it('3 人以上維持原規則：主角沒選不給分，速度加成看揭曉時間', () => {
+    const none = duel(3)
+    none.engine.players.filter((p) => p.id !== none.subject).forEach((p) => none.engine.choose(p.id, 'A'))
+    none.engine.tick(30)
+    expect(Object.values(none.engine.getResult().scores)).toEqual([0, 0, 0])
+
+    const slow = duel(3)
+    slow.engine.players.filter((p) => p.id !== slow.subject).forEach((p) => slow.engine.choose(p.id, 'A'))
+    slow.engine.tick(15)
+    slow.engine.choose(slow.subject, 'A')
+    expect(slow.engine.stats.get(slow.guesser)!.score).toBe(125)
+  })
 })
