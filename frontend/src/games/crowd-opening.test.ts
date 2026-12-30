@@ -46,7 +46,9 @@ function check(view: View, phase: string) {
     expect(c.labelBox()).not.toBeNull()
     const p = s.getWorldPosition(new Vector3()).applyMatrix4(camera.matrixWorldInverse)
     const size = s.getWorldScale(new Vector3())
-    const width = s.material.map!.image.width / 2
+    const image = s.material.map?.image
+    if (!(image instanceof HTMLCanvasElement)) throw new Error("找不到名牌畫布")
+    const width = image.width / 2
     const w = size.x * (1 - 10 / width) * camera.projectionMatrix.elements[0] / -p.z
     const h = size.y * 62/72 * camera.projectionMatrix.elements[5] / -p.z
     const {x,y} = p.applyMatrix4(camera.projectionMatrix)
