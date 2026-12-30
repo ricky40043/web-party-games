@@ -122,8 +122,8 @@ class ObstacleRunGame implements MiniGame {
           { x: 26, y: 0, z: -(trackW / 2 + 7.5), height: 9.5, rotationY: 2.6 },
         ]),
         this.assets.placeModel('nature.rock.volcanic_face.01', [
-          { x: 18, y: -1, z: -(trackW / 2 + 22), height: 15, rotationY: 0.1 },
-          { x: 42, y: -1, z: -(trackW / 2 + 20), height: 14, rotationY: -0.3 },
+          { x: 18, y: -1.8, z: -(trackW / 2 + 22), height: 15.8, rotationY: 0.1 },
+          { x: 42, y: -1.8, z: -(trackW / 2 + 20), height: 14.8, rotationY: -0.3 },
         ]),
         this.assets.applyHdri(this.engine.scene, 'hdri.day.01', { asBackground: false }),
       ]).then(() => {

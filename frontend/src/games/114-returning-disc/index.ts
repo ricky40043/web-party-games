@@ -90,9 +90,10 @@ class Game extends ExpansionRound{
    void Promise.all([
     this.assets.loadPbrMaterial('material.planks.01',{repeat:[6,1],roughness:0.8}).then(m=>{if(!this.destroyed)stage.material=m}),
     this.assets.loadPbrMaterial('material.bricks.01',{repeat:[8,8],color:0xf3d49f,roughness:0.92}).then(m=>{if(!this.destroyed)ground.material=m}),
+    // 沙地只到 ±17，外側要一路落到遠景地面（約 -3.1）；頂端高度與寬度不變
     this.assets.placeModel('nature.rock.volcanic_face.01',[
-     {x:-18,y:-0.5,z:-15,height:9,rotationY:0.55},
-     {x:18,y:-0.5,z:-15,height:9,rotationY:-0.55},
+     {x:-18,y:-3.3,z:-15,height:11.8,scaleX:.76,scaleZ:.76,rotationY:0.55},
+     {x:18,y:-3.3,z:-15,height:11.8,scaleX:.76,scaleZ:.76,rotationY:-0.55},
     ]),
     this.assets.placeModel('nature.tree.oak.01',[
      {x:-15,y:0,z:-4,height:6.5,rotationY:0.4},

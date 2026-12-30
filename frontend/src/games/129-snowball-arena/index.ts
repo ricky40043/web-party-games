@@ -32,9 +32,9 @@ class Game extends ExpansionRound{
    void Promise.all([
     this.assets.loadPbrMaterial('material.snow.01',{repeat:[4,4],roughness:0.86,metalness:0.04}).then(m=>{if(!this.destroyed)snowFloor.material=m}),
     this.assets.placeModel('nature.rock.volcanic_face.01',[
-     {x:-(r+8),y:-2,z:-(r+5),height:11,rotationY:0.7},
-     {x:r+8,y:-2,z:-(r+5),height:11,rotationY:-0.7},
-     {x:0,y:-2,z:-(r+10),height:13,rotationY:0.1},
+     {x:-(r+8),y:-4.3,z:-(r+5),height:13.3,scaleX:.83,scaleZ:.83,rotationY:0.7},
+     {x:r+8,y:-4.3,z:-(r+5),height:13.3,scaleX:.83,scaleZ:.83,rotationY:-0.7},
+     {x:0,y:-4.3,z:-(r+10),height:15.3,scaleX:.85,scaleZ:.85,rotationY:0.1},
     ]),
     this.assets.placeModel('boss.golem.01',[
      {x:-(r+5.2),y:-1.2,z:-(r+5.8),height:4.2,rotationY:0.45},
