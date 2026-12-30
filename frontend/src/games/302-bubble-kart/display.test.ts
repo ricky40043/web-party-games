@@ -139,6 +139,17 @@ describe('302-bubble-kart display', () => {
     )
     expect(Math.abs(stacked[0].sy - stacked[1].sy)).toBeGreaterThanOrEqual(26)
 
+    // 8 台車擠在畫面頂端：名牌仍兩兩不重疊，看得出誰是誰
+    const crowded = layoutKartLabels(
+      players.map((p, i) => ({ id: p.id, rank: i + 1, name: p.name, hex: '#38bdf8', sx: 940 + i * 5, sy: 100 + i * 3 })),
+      draw.measureApprox,
+    )
+    expect(crowded).toHaveLength(8)
+    crowded.forEach((a, i) => {
+      expect(a.sy).toBeGreaterThanOrEqual(96)
+      for (const b of crowded.slice(i + 1)) expect(Math.abs(a.sy - b.sy), `${a.text} vs ${b.text}`).toBeGreaterThanOrEqual(26)
+    })
+
     game.destroy()
   })
 })

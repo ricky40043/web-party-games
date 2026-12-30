@@ -56,14 +56,14 @@ export function layoutKartLabels(
   for (const item of ordered) {
     const fitted = draw.fitLabel(measure, `#${item.rank} ${item.name}`, 176, 15, 11)
     const width = Math.max(96, Math.min(194, Math.ceil(measure(fitted.text, fitted.size)) + 22))
+    const free = (y: number) =>
+      !placed.some((other) => Math.abs(other.sx - item.sx) < (other.width + width) * 0.5 + 4 && Math.abs(other.sy - y) < 26)
+    // 近車優先貼緊車頂，遠車若重疊先往上錯開；上方到頂了就改往下找空位，不會疊在一起
     let sy = item.sy
-    // 近車優先貼緊車頂，遠車若水平與垂直重疊則往上錯開 28px
-    for (let step = 0; step < 8; step++) {
-      const overlaps = placed.some(
-        (other) => Math.abs(other.sx - item.sx) < (other.width + width) * 0.5 + 4 && Math.abs(other.sy - sy) < 26,
-      )
-      if (!overlaps) break
-      sy = Math.max(96, sy - 28)
+    while (!free(sy) && sy - 28 >= 96) sy -= 28
+    if (!free(sy)) {
+      sy = Math.max(96, item.sy)
+      while (!free(sy)) sy += 28
     }
     placed.push({ id: item.id, text: fitted.text, size: fitted.size, hex: item.hex, sx: item.sx, sy, width, height })
   }
