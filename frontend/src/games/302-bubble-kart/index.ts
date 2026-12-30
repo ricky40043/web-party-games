@@ -26,6 +26,50 @@ interface BannerItem {
   maxLife: number
 }
 
+export interface KartLabelInput {
+  id: string
+  rank: number
+  name: string
+  hex: string
+  sx: number
+  sy: number
+}
+
+export interface PlacedKartLabel {
+  id: string
+  text: string
+  size: number
+  hex: string
+  sx: number
+  sy: number
+  width: number
+  height: number
+}
+
+export function layoutKartLabels(
+  items: readonly KartLabelInput[],
+  measure: (text: string, size: number) => number,
+): PlacedKartLabel[] {
+  const height = 26
+  const ordered = [...items].sort((a, b) => b.sy - a.sy)
+  const placed: PlacedKartLabel[] = []
+  for (const item of ordered) {
+    const fitted = draw.fitLabel(measure, `#${item.rank} ${item.name}`, 176, 15, 11)
+    const width = Math.max(96, Math.min(194, Math.ceil(measure(fitted.text, fitted.size)) + 22))
+    let sy = item.sy
+    // 近車優先貼緊車頂，遠車若水平與垂直重疊則往上錯開 28px
+    for (let step = 0; step < 8; step++) {
+      const overlaps = placed.some(
+        (other) => Math.abs(other.sx - item.sx) < (other.width + width) * 0.5 + 4 && Math.abs(other.sy - sy) < 26,
+      )
+      if (!overlaps) break
+      sy = Math.max(96, sy - 28)
+    }
+    placed.push({ id: item.id, text: fitted.text, size: fitted.size, hex: item.hex, sx: item.sx, sy, width, height })
+  }
+  return placed
+}
+
 class BubbleKart3DGame implements MiniGame {
   private logic!: BubbleKart3DLogic
   private engine!: three.PartyThreeEngine
@@ -336,7 +380,7 @@ class BubbleKart3DGame implements MiniGame {
       g.beginPath()
       g.arc(panelX + 68, y + 26, 10, 0, Math.PI * 2)
       g.fill()
-      draw.text(g, prof.name.slice(0, 7), panelX + 86, y + 19, 17, '#ffffff', 'left', 800)
+      draw.fitText(g, prof.name, panelX + 86, y + 19, panelW - 166, 17, 12, '#ffffff', 'left', 800)
       draw.text(
         g,
         kp.finished ? '🏁 已完賽' : `第 ${Math.min(this.logic.lapCount, kp.lap + 1)}/${this.logic.lapCount} 圈`,
@@ -361,7 +405,7 @@ class BubbleKart3DGame implements MiniGame {
       const prof = this.profileOf(focusPlayer.id)
       const cx = draw.W / 2
       draw.roundRect(g, cx - 260, draw.H - 114, 520, 90, 22, 'rgba(15, 23, 42, 0.82)', boostLv === 2 ? '#38bdf8' : prof.hex, boostLv === 2 ? 3.5 : 2.5)
-      draw.text(g, `🎥 ${prof.name.slice(0, 7)}`, cx - 234, draw.H - 84, 20, '#ffffff', 'left', 800)
+      draw.fitText(g, `🎥 ${prof.name}`, cx - 234, draw.H - 84, 268, 20, 14, '#ffffff', 'left', 800)
       draw.text(g, `海拔 ${Math.round(focusPlayer.y)}m`, cx - 234, draw.H - 60, 15, '#93c5fd', 'left', 700)
       draw.text(
         g,
@@ -403,6 +447,7 @@ class BubbleKart3DGame implements MiniGame {
     ranked.forEach((p, idx) => rankMap.set(p.id, idx + 1))
     const cam = this.engine.camera
     const v = new THREE.Vector3()
+    const items: KartLabelInput[] = []
     for (const kp of this.logic.players) {
       v.set(kp.x, kp.y + 3.2, kp.z)
       v.project(cam)
@@ -412,9 +457,16 @@ class BubbleKart3DGame implements MiniGame {
       if (sx < 60 || sx > draw.W - 60 || sy < 90 || sy > draw.H - 130) continue
       const prof = this.profileOf(kp.id)
       const rk = rankMap.get(kp.id) ?? 1
-      const label = `#${rk} ${prof.name.slice(0, 6)}`
-      draw.roundRect(g, sx - 56, sy - 14, 112, 26, 13, 'rgba(15, 23, 42, 0.86)', prof.hex, 2)
-      draw.text(g, label, sx, sy - 1, 14, '#ffffff', 'center', 800)
+      items.push({ id: kp.id, rank: rk, name: prof.name, hex: prof.hex, sx, sy })
+    }
+    const measure = (t: string, px: number) => {
+      g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+      const w = g.measureText?.(t)?.width
+      return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : draw.measureApprox(t, px)
+    }
+    for (const label of layoutKartLabels(items, measure)) {
+      draw.roundRect(g, label.sx - label.width / 2, label.sy - 14, label.width, label.height, 13, 'rgba(15, 23, 42, 0.86)', label.hex, 2)
+      draw.text(g, label.text, label.sx, label.sy - 1, label.size, '#ffffff', 'center', 800)
     }
   }
 

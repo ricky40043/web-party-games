@@ -170,6 +170,7 @@ function createKartRig(entry: KartPaletteEntry, slotIdx: number, usePartyCharact
       emoji: '🏎️',
     }
     driver = new three.PartyCharacter(roster, slotIdx)
+    driver.setLabelVisible(false)
     driver.root.scale.setScalar(0.76)
     driver.root.position.set(0, 0.36, -0.5)
     driver.setFacing(0)
