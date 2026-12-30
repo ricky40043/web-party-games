@@ -82,6 +82,21 @@
   height: calc(1.7 * var(--u));
   font-size: var(--u);
 }
+/* 固定大小的標籤與按鈕在小視窗會擠掉第 3 行說明，跟著舞台縮小。 */
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) {
+  --unit: min(1vw, 1.77777dvh, 18px);
+}
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) [data-testid="beta-round-badge"] {
+  padding-block: 0px;
+  font-size: 1em;
+  line-height: 1.2;
+}
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) [data-testid="instructions-actions"] button {
+  padding-block: calc(.7 * var(--unit));
+}
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) [data-testid="instructions-actions"] button.text-xl {
+  font-size: max(16px, calc(1.55 * var(--unit)));
+}
 @media (min-width: 1200px) and (min-height: 675px) {
   .round-settlement [data-testid="round-results"]:not(:has(li:nth-child(5))) li {
     padding-block: 12px;

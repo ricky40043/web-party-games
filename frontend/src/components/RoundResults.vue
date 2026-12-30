@@ -40,7 +40,7 @@ const rowStyle = (rank: number) => {
       </h2>
     </div>
 
-    <ol class="relative z-20" :class="compact ? 'space-y-1.5' : ''">
+    <ol class="relative z-20">
       <li
         v-for="(r, i) in rows"
         :key="r.playerId"
