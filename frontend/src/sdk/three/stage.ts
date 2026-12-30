@@ -49,6 +49,21 @@ export function rankByScores(
   return list
 }
 
+/**
+ * 把 `rankByScores` 的玩家名次換成隊伍名次，和伺服器 `rankTeams` 一致：名次只數隊伍、不數隊員，
+ * 第一隊有幾個人，第二隊都是第 2 名；同分的隊伍名次相同，下一隊跳號。沒分到隊的人自成一隊。
+ */
+export function rankTeams(ranks: RankItem[], teams: Record<string, string>): RankItem[] {
+  const seen = new Set<string>()
+  let last: number | undefined, place = 0
+  return ranks.map((item) => {
+    if (item.rank !== last) place = seen.size + 1
+    last = item.rank
+    seen.add(teams[item.id] ?? item.id)
+    return { ...item, rank: place }
+  })
+}
+
 /** 建立可共用的 Low Poly 氣球柱 */
 export function createBalloonPost(x: number, z: number, colorOffset = 0): THREE.Group {
   const g = new THREE.Group()
@@ -95,6 +110,7 @@ export function createTree(x: number, z: number, scale = 1): THREE.Group {
 export class PodiumRig {
   readonly group = new THREE.Group()
   private spots: THREE.Vector3[] = []
+  private badges: Badge[] = []
   private origin: THREE.Vector3
   private confettiAcc = 0
   private fireworkAcc = 0
@@ -211,6 +227,7 @@ export class PodiumRig {
       const badge = createBadge(c.label)
       badge.position.set(c.x, c.h * 0.52, c.z + 1.18)
       this.group.add(badge)
+      this.badges.push(badge)
 
       this.spots.push(new THREE.Vector3(origin.x + c.x, origin.y + c.h, origin.z + c.z))
     }
@@ -279,13 +296,16 @@ export class PodiumRig {
       ch.cutMotion(); ch.setRole(null)
       ch.stow()
       ch.setLabelNumber(entry.rank)
+      // 台階號碼寫站上來的人的名次：並列或同隊時不會出現「第 1 名站在 2 號台」
+      if (onPodium) drawBadge(this.badges[idx], String(entry.rank))
       ch.root.position.copy(placement.position)
       if (onPodium) {
         ch.setLabelVisible(true)
         ch.setAnimation('victory', 1.05 + (2 - idx) * 0.1)
       } else {
         ch.setLabelVisible(false)
-        ch.setAnimation(entry.rank <= 3 ? 'victory' : 'lose', 1)
+        // 前面不到三個人才算前三；隊伍名次的第 2 名前面可能已有四個人
+        ch.setAnimation(ranks.findIndex((r) => r.rank === entry.rank) < 3 ? 'victory' : 'lose', 1)
       }
       activePlacements.push(placement)
       activeSpecs.push({ ...entrySpecs[idx], labelVisible: onPodium })
@@ -723,12 +743,15 @@ export function drawPodiumHud(
   })
 }
 
-function createBadge(label: string) {
-  const c = document.createElement('canvas')
-  c.width = 128
-  c.height = 128
-  const g = c.getContext('2d')
+type Badge = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+
+function drawBadge(badge: Badge, label: string) {
+  if (badge.userData.label === label) return
+  badge.userData.label = label
+  const tex = badge.material.map as THREE.CanvasTexture
+  const g = (tex.image as HTMLCanvasElement).getContext('2d')
   if (g) {
+    g.clearRect(0, 0, 128, 128)
     g.fillStyle = 'rgba(15,23,42,0.75)'
     g.beginPath()
     g.arc(64, 64, 52, 0, Math.PI * 2)
@@ -739,7 +762,16 @@ function createBadge(label: string) {
     g.textBaseline = 'middle'
     g.fillText(label, 64, 68)
   }
+  tex.needsUpdate = true
+}
+
+function createBadge(label: string): Badge {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 128
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
-  return new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, transparent: true }))
+  const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: tex, transparent: true }))
+  drawBadge(badge, label)
+  return badge
 }
