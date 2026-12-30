@@ -314,7 +314,7 @@ export function buildWorkshopScene(
     ch.setAnimation('idle', 1)
     ch.zoomLabel(0.84)
     // 將 3D 名牌抬高到自己拼圖板上緣上方空隙中，避開 A1/A2 格號且不遮後排 B1/B2
-    ch.liftLabel(isTwoRows ? (r === 0 ? 1.48 : 1.38) : 1.35)
+    ch.liftLabel(isTwoRows ? (r === 0 ? 1.48 : 1.2) : 1.35)
     root.add(ch.root)
     chars.set(p.id, ch)
 

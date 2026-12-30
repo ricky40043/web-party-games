@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import { draw } from '@/sdk'
+import { draw, three, type GameContext } from '@/sdk'
 import { seededRandom } from '@/sdk/random'
+import rotateFitGame from './index'
 import { buildWorkshopScene } from './scene3d'
 
 const LONG_NAMES = [
@@ -84,8 +85,8 @@ function overlaps(a: ScreenBox, b: ScreenBox) {
 }
 
 describe('053-rotate-fit display', () => {
-  it('8 人最寬名字在 fov=42、16:9 下：名牌不遮自己 A1/A2/B1/B2 與拼圖框、前排名牌不遮後排拼圖框、全部在畫面內且名牌互不重疊', () => {
-    const players = LONG_NAMES.map((name, i) => ({
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])('%i 人最寬名字在 fov=42、16:9 下：名牌不遮自己 A1/A2/B1/B2 與拼圖框、前排名牌不遮後排拼圖框、全部在畫面內且名牌互不重疊', (count) => {
+    const players = LONG_NAMES.slice(0, count).map((name, i) => ({
       id: `p${i}`,
       name,
       avatar: '',
@@ -138,9 +139,10 @@ describe('053-rotate-fit display', () => {
       })
     }
 
-    // (b) 前排 5–8 號名牌與後排 1–4 號拼圖板外框 0 重疊
-    for (let front = 4; front < 8; front++) {
-      for (let back = 0; back < 4; back++) {
+    // (b) 前排名牌與後排拼圖板外框 0 重疊
+    const front0 = Math.ceil(count / 2)
+    for (let front = front0; front < count; front++) {
+      for (let back = 0; back < front0; back++) {
         expect(
           overlaps(labelBoxes[front].box, boardBoxes[back].box),
           `前排 p${front} 名牌遮住後排 p${back} 拼圖框`,
@@ -157,5 +159,34 @@ describe('053-rotate-fit display', () => {
         ).toBe(false)
       }
     }
+  })
+
+  it('頒獎時名牌回到自己頭上的正常大小與高度', () => {
+    const stage = document.createElement('div')
+    const players = LONG_NAMES.map((name, i) => ({ id: `p${i}`, name, avatar: '', emoji: '🧩', color: 'blue', hex: '#38bdf8', character: 'bear' }))
+    const game = rotateFitGame.create({
+      gameId: '053-rotate-fit', roundId: 'r', stage, duration: 60, players, options: {},
+      audio: new Proxy({}, { get: (_t, k) => (k === 'then' ? undefined : () => undefined) }),
+      random: seededRandom('053-podium'),
+      player: (id: string) => players.find((p) => p.id === id),
+      now: () => 1000, gameTime: () => 1, inputTime: () => 1000,
+      createCanvas: () => { const canvas = document.createElement('canvas'); return { canvas, g: canvas.getContext('2d'), width: 1920, height: 1080 } },
+      setTimeout: () => 0, setInterval: () => 0, addListener() {}, requestFrame: () => 0, sendToPlayers() {}, end() {},
+    } as unknown as GameContext) as any
+    game.initialize()
+    game.start()
+    const plate = (id: string) => {
+      const ch = game.workshop.chars.get(id)
+      return { zoom: ch.labelZoom, y: ch.labelSprite.position.y }
+    }
+    const normalY = (new three.PartyCharacter(players[0]!, 0) as any).labelSprite.position.y
+    expect(plate('p0').zoom).toBeLessThan(1)
+    expect(plate('p0').y).toBeGreaterThan(normalY + 1)
+    game.enterPodium(10)
+    for (const p of players) {
+      expect(plate(p.id).zoom).toBeCloseTo(1)
+      expect(plate(p.id).y).toBeCloseTo(normalY)
+    }
+    game.destroy()
   })
 })
