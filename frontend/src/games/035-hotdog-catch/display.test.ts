@@ -68,7 +68,7 @@ describe('035-hotdog-catch display', () => {
     Object.defineProperty(stage, 'clientHeight', { value: 1080 })
     const players = Array.from({ length: 8 }, (_, i) => ({
       id: `p${i}`,
-      name: `熱狗選手${i}`,
+      name: `長名字選手${i}號`,
       avatar: '',
       emoji: '🌭',
       color: 'red',
