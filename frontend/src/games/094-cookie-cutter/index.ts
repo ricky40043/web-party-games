@@ -354,8 +354,8 @@ class CookieCutter implements MiniGame {
       const y = 120 + rowH * i + rowH / 2
       draw.avatar(g, p, right - 410, y, Math.min(30, rowH * 0.36))
       const tag = p.id === this.keeper && this.phase !== 'done' ? '🔪' : this.logic.alive.has(p.id) ? '' : '💔'
-      const name = p.name.length > 6 ? p.name.slice(0, 6) + '…' : p.name
-      draw.text(g, `${name}${tag}`, right - 365, y, Math.min(30, rowH * 0.34), '#3a1500', 'left')
+      draw.text(g, p.name, right - 365, y, Math.min(30, rowH * 0.34), '#3a1500', 'left', 800, 225)
+      if (tag) draw.text(g, tag, right - 115, y, Math.min(28, rowH * 0.32))
       draw.text(g, `${this.logic.score(p.id).toFixed(1)}`, right - 20, y, Math.min(32, rowH * 0.36), '#a14a00', 'right')
     })
     if (this.phase === 'move') draw.text(g, '點手機觸控板決定站哪裡', CX, 1050, 34, '#6b3410')

@@ -763,14 +763,13 @@ class OnlineSnakeGame implements MiniGame {
   private drawSnakeNameTag(g: CanvasRenderingContext2D, snake: SnakeState, tile: number): void {
     const head = snake.body[0]
     if (!head) return
-    const label = snake.name.slice(0, 8)
+    const label = draw.fitLabel(draw.canvasMeasure(g, 700), snake.name, 190, 17, 12)
     const cx = BOARD_X + (head.x + 0.5) * tile
     const above = head.y > 1
     const ty = above ? BOARD_Y + head.y * tile - 18 : BOARD_Y + (head.y + 1) * tile + 18
 
     g.save()
-    g.font = '700 18px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
-    const textW = g.measureText(label).width
+    const textW = draw.canvasMeasure(g, 700)(label.text, label.size)
     const boxW = textW + 26
     const boxH = 26
     const clampedX = Math.max(
@@ -793,7 +792,7 @@ class OnlineSnakeGame implements MiniGame {
     g.beginPath()
     g.arc(clampedX - boxW / 2 + 12, ty, 5, 0, Math.PI * 2)
     g.fill()
-    draw.text(g, label, clampedX + 6, ty + 1, 17, '#ffffff', 'center', 700)
+    draw.text(g, label.text, clampedX + 6, ty + 1, label.size, '#ffffff', 'center', 700)
     g.restore()
   }
 
@@ -992,7 +991,7 @@ class OnlineSnakeGame implements MiniGame {
       draw.text(g, roster?.emoji ?? '🤖', HUD_X + 94, y + rowH / 2 + 1, 22, '#ffffff', 'center', 700)
 
       // 玩家名稱與狀態
-      draw.text(g, entry.name.slice(0, 10), HUD_X + 132, y + 26, 25, '#ffffff', 'left', 800)
+      draw.text(g, entry.name, HUD_X + 132, y + 26, 25, '#ffffff', 'left', 800, 340)
 
       let statusText = '存活中'
       let statusColor = '#4ade80'
