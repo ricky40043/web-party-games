@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { CHARACTERS, COLORS } from '@/players'
 import { ANIME_CHARACTERS } from '@/anime-characters'
-import { CHARACTER_ANIMS, PartyCharacter } from './characters'
+import {
+  CHARACTER_ANIMS,
+  NAMEPLATE_BASE_FONT_PX,
+  NAMEPLATE_MAX_WIDTH,
+  NAMEPLATE_MIN_FONT_PX,
+  NAMEPLATE_MIN_WIDTH,
+  PartyCharacter,
+  layoutNameplate,
+} from './characters'
 
 describe('共用 3D 角色系統', () => {
   it('支援全部原創動物與動漫造型及 8 種配色', () => {
@@ -104,5 +112,74 @@ describe('共用 3D 角色系統', () => {
     expect(board.visible).toBe(false)
     expect(own.length).toBeGreaterThan(0)
     expect(own.every(o => o.visible)).toBe(true)
+  })
+})
+
+describe('3D 頭上名牌排版（layoutNameplate）', () => {
+  it('空字串維持最小寬度與預設字級', () => {
+    const empty = layoutNameplate('   ')
+    expect(empty.text).toBe('')
+    expect(empty.fontPx).toBe(NAMEPLATE_BASE_FONT_PX)
+    expect(empty.width).toBe(NAMEPLATE_MIN_WIDTH)
+    expect(empty.truncated).toBe(false)
+  })
+
+  it('使用者回報的 7 字系統自動名字完整顯示且維持接近原大字級', () => {
+    for (const name of ['香噴噴的小恐龍', '偷偷摸摸的水獺', '會發電的貓頭鷹']) {
+      const l = layoutNameplate(name)
+      expect(l.text).toBe(name)
+      expect(l.truncated).toBe(false)
+      expect(l.fontPx).toBeGreaterThanOrEqual(24)
+      expect(l.width).toBeLessThanOrEqual(NAMEPLATE_MAX_WIDTH)
+    }
+  })
+
+  it('8～10 字與長英文系統自動名字會縮小字級完整顯示，不截斷', () => {
+    for (const name of [
+      '偷偷摸摸的小恐龍',
+      '拍照很兇的貓頭鷹',
+      '拍照很兇的跳跳兔',
+      '偷偷摸摸的千駄ヶ谷澁',
+      '偷偷摸摸的Victoria Rubin',
+    ]) {
+      const l = layoutNameplate(name)
+      expect(l.text).toBe(name)
+      expect(l.truncated).toBe(false)
+      expect(l.fontPx).toBeGreaterThanOrEqual(NAMEPLATE_MIN_FONT_PX)
+      expect(l.fontPx).toBeLessThan(NAMEPLATE_BASE_FONT_PX)
+      expect(l.width).toBeLessThanOrEqual(NAMEPLATE_MAX_WIDTH)
+    }
+  })
+
+  it('玩家自訂超長名字在最低字級下從尾端截斷並加上「…」，不破壞 emoji', () => {
+    for (const name of [
+      '這是一個超級無敵霹靂長的自訂名字',
+      '超級無敵霹靂無敵無敵無敵長的名字測試啊啊',
+      '這是一個超級無敵霹靂長的自訂名字🎉🎉🎉',
+    ]) {
+      const l = layoutNameplate(name)
+      expect(l.truncated).toBe(true)
+      expect(l.fontPx).toBe(NAMEPLATE_MIN_FONT_PX)
+      expect(l.text.endsWith('…')).toBe(true)
+      expect(l.width).toBeLessThanOrEqual(NAMEPLATE_MAX_WIDTH)
+      // 不可產生孤立的 surrogate code unit
+      expect(() => encodeURIComponent(l.text)).not.toThrow()
+    }
+  })
+
+  it('PartyCharacter 名牌寬度不超過原上限 2.40 且 setLabelNumber 保留 zoomLabel 縮放', () => {
+    const ch = new PartyCharacter(
+      { id: 'p1', name: '偷偷摸摸的小恐龍', avatar: '🦖', color: 'green', hex: '#22c55e', character: 'dino', emoji: '🦖' },
+      0,
+    )
+    const box = ch.labelBox()
+    expect(box).not.toBeNull()
+    expect(box!.w).toBeLessThanOrEqual(2.4001)
+    ch.zoomLabel(1.5)
+    const before = ch.labelBox()!
+    ch.setLabelNumber(2)
+    const after = ch.labelBox()!
+    expect(after.w).toBeCloseTo(before.w, 4)
+    expect(after.h).toBeCloseTo(before.h, 4)
   })
 })
