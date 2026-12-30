@@ -655,7 +655,7 @@ function create(ctx: GameContext): MiniGame {
             </div>
 
             <div class="ps-card wc-side-card">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="display:flex;align-items:center;justify-content:flex-start;gap:10px;">
                 <span id="wc-sidebar-title" style="font-size:14px;font-weight:900;color:#fde68a;"></span>
                 <span style="font-size:11px;font-weight:800;color:#86efac;">成功 +${PASS_SCORE}</span>
               </div>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import view from './index.ts?raw'
 import type { RosterPlayer } from '@/sdk/types'
 import { seededRandom } from '@/sdk/random'
 import {
@@ -251,4 +252,11 @@ describe('317-word-chain-arena WordChainEngine', () => {
     engine.setOnline('p2', false)
     expect(engine.phase).toBe('finished')
   })
+})
+
+it('排行標題列的計分說明靠左接著標題，不會被大螢幕右側的「加入房號」側標蓋住', () => {
+  const row = view.slice(0, view.indexOf('id="wc-sidebar-title"')).split('<div').at(-1)!
+  expect(view.slice(view.indexOf('id="wc-sidebar-title"'))).toContain('成功 +')
+  expect(row).toContain('justify-content:flex-start')
+  expect(row).not.toContain('space-between')
 })
