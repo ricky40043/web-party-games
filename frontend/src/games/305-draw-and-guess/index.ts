@@ -7,11 +7,6 @@ import { CANVAS_SIZE, DrawGuessEngine, wrapPromptSvg, type InkStroke } from './l
 
 const STYLE_ID = 'wpg-305-draw-guess-css'
 
-export const DG_SIDEBAR_BUDGET = {
-  hd1080: { availableH: 958, spotH: 168, feedH: 165, rankH: 332, gapTotal: 16 },
-  hd720: { availableH: 610, spotH: 66, feedH: 110, rankH: 258, gapTotal: 12 },
-} as const
-
 function ensureGameStyles(): void {
   if (typeof document === 'undefined' || !document.head) return
   if (document.getElementById(STYLE_ID)) return
@@ -165,6 +160,7 @@ function ensureGameStyles(): void {
   max-width: 300px;
   max-height: 240px;
   aspect-ratio: 1 / 1;
+  object-fit: contain;
   display: block;
   border-radius: 8px;
   background: #fff;
@@ -282,6 +278,21 @@ function ensureGameStyles(): void {
   .dg-rank-list { gap: 4px; }
   .dg-rank-row { padding: 3px 8px; }
   .dg-footer-bar { font-size: clamp(15px, 1.15cqw, 19px); }
+}
+/* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+@container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+  .dg-center { gap: 10px; }
+  .dg-canvas { max-height: 180px; }
+  .dg-panel-title { font-size: 13px; margin-bottom: 3px; }
+  .dg-side .pa-spotlight-hero .pa-spotlight-portrait { height: 52px; max-width: 52px; }
+  .dg-side .pa-spotlight-name { -webkit-line-clamp: 1; }
+  .dg-rank-list { gap: 2px; }
+  .dg-rank-row { padding: 2px 6px; }
+  .dg-reveal-banner { padding: 5px 16px; }
+  .dg-reveal-svg { width: 58px; height: 58px; padding: 4px; }
+  .dg-reveal-name { font-size: 24px !important; line-height: 1.1 !important; }
+  .dg-reveal-line { font-size: 12px !important; line-height: 1.25; }
+  .dg-revealing .dg-feed > [data-dg-guess-id]:nth-child(n+3) { display: none; }
 }
 `
   document.head.appendChild(style)
@@ -433,7 +444,7 @@ function create(ctx: GameContext): MiniGame {
     const isReveal = engine.phase !== 'drawing'
     const sorted = [...ctx.players].sort((a, b) => engine.scoreOf(b.id) - engine.scoreOf(a.id))
     const ranks = tiedRanks(sorted.map((p) => engine.scoreOf(p.id)))
-    const cols = drawers.length <= 2 ? drawers.length || 1 : drawers.length <= 4 ? 2 : 3
+    const cols = drawers.length <= 2 ? drawers.length || 1 : drawers.length <= 4 ? 2 : drawers.length <= 6 ? 3 : 4 // 最多兩列，畫布才不會超出畫面
 
     if (roundBadgeEl) roundBadgeEl.textContent = `第 ${engine.turnNumber}/${engine.opts.rounds} 回合・${engine.opts.teamMode ? '分組賽' : '個人賽'}`
     const descBadgeKey = `${describerInfo.id}|${describerInfo.name}`
@@ -453,15 +464,16 @@ function create(ctx: GameContext): MiniGame {
     }
     if (btnFinish) btnFinish.style.display = finished ? 'none' : ''
 
+    root.querySelector('.dg-split')?.classList.toggle('dg-revealing', isReveal)
     if (revealBannerEl) {
       revealBannerEl.style.display = isReveal ? 'flex' : 'none'
       if (isReveal) {
         revealBannerEl.innerHTML = `
           <div class="dg-reveal-svg">${wrapPromptSvg(engine.currentPrompt.svg)}</div>
           <div>
-            <div style="font-size:13px;font-weight:800;color:#fde68a;">本回合正確答案</div>
-            <div style="font-size:clamp(26px,3.6vw,40px);font-weight:900;line-height:1.15;">${escapePartyHtml(engine.currentPrompt.name)}</div>
-            <div style="font-size:13px;opacity:.88;">共 ${engine.correctIds.length} 人答對・${Math.ceil(engine.revealTimer)} 秒後自動切換</div>
+            <div class="dg-reveal-line" style="font-size:13px;font-weight:800;color:#fde68a;">本回合正確答案</div>
+            <div class="dg-reveal-name" style="font-size:clamp(26px,3.6vw,40px);font-weight:900;line-height:1.15;">${escapePartyHtml(engine.currentPrompt.name)}</div>
+            <div class="dg-reveal-line" style="font-size:13px;opacity:.88;">共 ${engine.correctIds.length} 人答對・${Math.ceil(engine.revealTimer)} 秒後自動切換</div>
           </div>`
       }
     }
