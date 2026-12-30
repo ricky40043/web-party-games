@@ -288,8 +288,7 @@ class SunsetStandoff implements MiniGame {
       const isK = p.id === this.keeper && this.phase !== 'done'
       draw.roundRect(g, x + 6, 90, w - 12, 70, 20, isK ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)')
       draw.avatar(g, p, x + 40, 125, 24)
-      const name = p.name.length > 5 ? p.name.slice(0, 5) + '…' : p.name
-      draw.text(g, `${isK ? '🎯' : ''}${name}`, x + 72, 110, 22, '#3a1500', 'left')
+      draw.text(g, `${isK ? '🎯' : ''}${p.name}`, x + 72, 110, 22, '#3a1500', 'left', 800, w - 86)
       draw.text(g, `${this.logic.score(p.id).toFixed(1)} 分`, x + 72, 140, 24, '#7a2a00', 'left')
     })
   }

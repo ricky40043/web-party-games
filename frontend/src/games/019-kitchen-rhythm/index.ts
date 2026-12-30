@@ -493,7 +493,7 @@ class KitchenRhythm implements MiniGame {
       draw.roundRect(g, x, stripY, cardW, stripH, 16, 'rgba(15, 23, 42, 0.78)', pl.hex, 3.5)
 
       const compact = cardW < 180
-      draw.text(g, pl.name.slice(0, compact ? 4 : 6), x + cardW / 2, stripY + 24, compact ? 20 : 24, '#ffffff')
+      draw.text(g, pl.name, x + cardW / 2, stripY + 24, compact ? 20 : 24, '#ffffff', 'center', 800, cardW - 14)
       draw.text(g, `${st.score} 分`, x + cardW / 2, stripY + 52, compact ? 20 : 23, '#fde047')
 
       // 最近判定回饋（Perfect / Great / Good / Miss / 連擊中斷）或連擊火光

@@ -290,7 +290,7 @@ class SumoBossGame implements MiniGame {
     draw.avatar(g, p, w.x, w.y, PLAYER_R)
     g.globalAlpha = 1
     if (w.daze > 0) draw.text(g, '💫', w.x, w.y - PLAYER_R - 16, 28)
-    draw.text(g, p.name.slice(0, 5), w.x, w.y + PLAYER_R + 18, 22, '#3a1d00')
+    draw.text(g, p.name, w.x, w.y + PLAYER_R + 18, 22, '#3a1d00', 'center', 800, 170)
   }
 
   /** 原創造型：圓滾滾的巨大力士「山嵐大關」 */

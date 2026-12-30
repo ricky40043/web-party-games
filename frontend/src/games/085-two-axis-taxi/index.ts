@@ -200,7 +200,7 @@ class TwoAxisTaxi implements MiniGame {
       const axes = this.logic.axesOf(id)
       const tag = axes.length === 2 ? '↔↕' : axes[0] === 'x' ? '↔' : axes[0] === 'y' ? '↕' : '📯'
       draw.avatar(g, pl, x + 16, p.y + 38, 16)
-      draw.text(g, `${tag}${pl.name.slice(0, 4)}`, x + 38, p.y + 38, 20, '#333', 'left', 800)
+      draw.text(g, `${tag}${pl.name}`, x + 38, p.y + 38, 20, '#333', 'left', 800, 110)
       x += 150
     }
     const goal = this.logic.cabs.length === 1 ? ` / ${this.logic.fareGoal}` : ''

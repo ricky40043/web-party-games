@@ -431,7 +431,7 @@ function drawPlayerStatusStrip(
 
     draw.roundRect(g, x, y, cardW, h, 16, fill, stroke, isCorrect ? 4.5 : 3)
     draw.avatar(g, p, x + 24, y + 26, 15)
-    draw.text(g, p.name.slice(0, compact ? 4 : 6), x + 46, y + 26, compact ? 17 : 20, '#ffffff', 'left', 800)
+    draw.text(g, p.name, x + 46, y + 26, compact ? 17 : 20, '#ffffff', 'left', 800, cardW - 54)
 
     let statusText = '思考中…'
     let statusColor = '#cbd5e1'

@@ -491,7 +491,7 @@ class ShuttleDockGame implements MiniGame {
     const hx = (tl.x + tr.x) / 2 - hw / 2
     const hy = tl.y - 44
     draw.roundRect(g, hx, hy, hw, 38, 14, 'rgba(13,21,52,0.86)', cleared ? '#3ddc84' : p.hex, 3)
-    draw.text(g, p.name.slice(0, 6), hx + 12, hy + 19, 20, '#ffffff', 'left', 800)
+    draw.text(g, p.name, hx + 12, hy + 19, 20, '#ffffff', 'left', 800, hw / 2 - 46)
     draw.text(g, `${this.logic.scoreOf(p.id)} 分`, hx + hw - 12, hy + 19, 20, '#ffc12e', 'right', 800)
     const dotX = hx + hw / 2 - 4
     for (let s = 0; s < this.logic.stageCount; s++) {

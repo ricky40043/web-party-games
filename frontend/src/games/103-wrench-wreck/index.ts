@@ -145,7 +145,7 @@ class WrenchWreck implements MiniGame {
       g.lineTo(x - 30, 1000)
       g.fill()
     }
-    draw.text(g, '🔧 扳手機器人', 40, 47, 40, '#5a2a00', 'left')
+    draw.text(g, '🔧 扳手機器人', 40, 47, 40, '#ffffff', 'left')
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     const alive = this.logic.aliveParts().length
     draw.roundRect(g, 1300, 24, 500, 44, 22, 'rgba(0,0,0,0.35)') // 右上角留給設定齒輪

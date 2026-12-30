@@ -514,7 +514,7 @@ export class StopwatchScene3D {
       draw.roundRect(g, x, cardY, cardW, cardH, 20, bgCol, strokeCol, pressed ? 5 : 3)
 
       draw.avatar(g, p, x + cardW / 2, cardY + 42, 26)
-      draw.text(g, p.name.slice(0, cardW < 180 ? 4 : 6), x + cardW / 2, cardY + 88, cardW < 180 ? 22 : 26, '#ffffff')
+      draw.text(g, p.name, x + cardW / 2, cardY + 88, cardW < 180 ? 22 : 26, '#ffffff', 'center', 800, cardW - 14)
 
       const badgeText = !isRun ? '準備中' : pressed ? '✅ 已鎖定' : '🤫 默數中'
       const badgeColor = !isRun ? '#94a3b8' : pressed ? '#7dd3fc' : '#fde047'
@@ -578,7 +578,7 @@ export class StopwatchScene3D {
       const rankBadge = idx === 0 && !isMiss ? '👑' : `#${idx + 1}`
       draw.text(g, rankBadge, x + 38, midY, 30, idx === 0 ? '#facc15' : '#cbd5e1')
       draw.avatar(g, item.p, x + 92, midY, Math.min(28, cellH * 0.3))
-      draw.text(g, item.p.name.slice(0, cols === 2 ? 5 : 8), x + 132, midY, cols === 2 ? 26 : 30, '#ffffff', 'left')
+      draw.text(g, item.p.name, x + 132, midY, cols === 2 ? 26 : 30, '#ffffff', 'left', 800, cellW - 142 - (cols === 2 ? 270 : 460))
 
       if (!shown) {
         draw.text(g, '揭曉中…', x + cellW - 24, midY, 26, '#94a3b8', 'right')

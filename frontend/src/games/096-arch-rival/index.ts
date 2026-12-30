@@ -218,19 +218,22 @@ class ArchRival implements MiniGame {
     }
     draw.text(g, `第 ${Math.min(this.logic.segIndex + 1, this.logic.turns)} / ${this.logic.turns} 段`, 290, 270, 30, '#1b2a4a')
 
-    // 計分板
+    // 計分板：排在橋下方的空地，不蓋住站在橋右端的人
     const s = this.logic.scores()
     const rows = [...this.ctx.players].sort((a, b) => (s[b.id] ?? 0) - (s[a.id] ?? 0))
-    const right = draw.safeRight(90, 150 + rows.length * 52)
-    draw.roundRect(g, right - 390, 90, 390, 60 + rows.length * 52, 20, 'rgba(255,255,255,0.8)')
-    draw.text(g, '累計分數', right - 195, 120, 28, '#1b2a4a')
+    const cols = Math.min(4, rows.length)
+    const cell = 440
+    const left = 960 - (cols * cell) / 2
+    const top = 1068 - Math.ceil(rows.length / 4) * 54
+    draw.roundRect(g, left - 10, top - 8, cols * cell + 20, 1076 - top, 20, 'rgba(255,255,255,0.85)')
     rows.forEach((p, i) => {
-      const y = 170 + i * 52
-      draw.avatar(g, p, right - 350, y, 20)
+      const x = left + (i % 4) * cell
+      const y = top + Math.floor(i / 4) * 54 + 26
+      draw.avatar(g, p, x + 32, y, 20)
       const w = this.logic.walkers.find((x) => x.id === p.id)
       const tag = p.id === this.logic.lead ? '👑' : w && !w.alive ? '💦' : ''
-      draw.text(g, `${tag}${p.name}`, right - 318, y, 26, '#1b2a4a', 'left', 800, 215)
-      draw.text(g, `${Math.round(s[p.id] ?? 0)}`, right - 30, y, 28, '#d9480f', 'right')
+      draw.text(g, `${tag}${p.name}`, x + 62, y, 26, '#1b2a4a', 'left', 800, 270)
+      draw.text(g, `${Math.round(s[p.id] ?? 0)} 分`, x + cell - 20, y, 26, '#d9480f', 'right')
     })
 
     // 段落提示

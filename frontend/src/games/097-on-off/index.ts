@@ -258,8 +258,7 @@ class OnOff implements MiniGame {
       const out = !isK && this.phase !== 'done' && this.seg >= 0 && !this.logic.alive.has(p.id)
       draw.roundRect(g, x + 6, 90, w - 12, 70, 20, isK ? 'rgba(255,221,85,0.9)' : out ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.55)')
       draw.avatar(g, p, x + 40, 125, 24)
-      const name = p.name.length > 5 ? p.name.slice(0, 5) + '…' : p.name
-      draw.text(g, `${isK ? '🔌' : out ? '😵' : ''}${name}`, x + 72, 110, 22, '#1b1340', 'left')
+      draw.text(g, `${isK ? '🔌' : out ? '😵' : ''}${p.name}`, x + 72, 110, 22, '#1b1340', 'left', 800, w - 86)
       draw.text(g, `${this.logic.score(p.id).toFixed(1)} 分`, x + 72, 140, 24, '#3b2a7a', 'left')
     })
   }

@@ -646,12 +646,12 @@ class QuickQuiz implements MiniGame {
         const summary = winners
           .slice(0, 3)
           .map(([id, a], idx) => {
-            const name = this.ctx.player(id)?.name.slice(0, 5) ?? ''
+            const name = this.ctx.player(id)?.name ?? ''
             return `${medals[idx]}${name} +${a.points}`
           })
           .join('　')
         draw.roundRect(g, 110, 218, 1060, 42, 21, '#dcfce7', '#22c55e', 2.5)
-        draw.text(g, `⚡ 最快答對：${summary}`, 640, 240, 24, '#14532d', 'center', 900)
+        draw.text(g, `⚡ 最快答對：${summary}`, 640, 240, 24, '#14532d', 'center', 900, 1030)
       } else {
         draw.roundRect(g, 280, 218, 720, 42, 21, '#ffe4e6', '#fb7185', 2.5)
         draw.text(g, '😅 這題沒人答對，下題加油！', 640, 240, 24, '#9f1239', 'center', 900)

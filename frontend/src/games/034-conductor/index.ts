@@ -552,7 +552,7 @@ class Conductor implements MiniGame {
       draw.roundRect(g, x, cardY, cardW, cardH, 20, 'rgba(15, 23, 42, 0.78)', highlight, 4)
 
       const compact = cardW < 190
-      draw.text(g, `${INSTRUMENTS[i % INSTRUMENTS.length]} ${p.name.slice(0, compact ? 3 : 5)}`, x + cardW / 2, cardY + 28, compact ? 20 : 24, '#ffffff')
+      draw.text(g, `${INSTRUMENTS[i % INSTRUMENTS.length]} ${p.name}`, x + cardW / 2, cardY + 28, compact ? 20 : 24, '#ffffff', 'center', 800, cardW - 14)
       draw.text(g, `${m.score} 分`, x + cardW / 2, cardY + 66, compact ? 26 : 30, '#ffd43b')
       const hot = m.combo >= this.logic.comboAt
       const subText =

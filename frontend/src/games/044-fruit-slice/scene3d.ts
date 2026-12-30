@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { three, type RosterPlayer } from '@/sdk'
+import { draw, three, type RosterPlayer } from '@/sdk'
 
 export const BOARD_W = 4.4
 export const BOARD_H = 4.4
@@ -198,9 +198,7 @@ function createWoodBoardTexture(playerHex: string, name: string, num: number): T
     g.textBaseline = 'middle'
     g.fillText(`${num}`, 40, 39)
     g.fillStyle = '#fff8dc'
-    g.font = '800 22px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
-    g.textAlign = 'left'
-    g.fillText(name.slice(0, 5), 62, 39)
+    draw.text(g, name, 62, 39, 22, '#fff8dc', 'left', 800, 124)
   }
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace

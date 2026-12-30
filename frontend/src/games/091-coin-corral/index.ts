@@ -276,7 +276,7 @@ class CoinCorral implements MiniGame {
     draw.avatar(g, p, x, y, r * 0.55)
     const w = Math.max(70, Math.min(130, p.name.length * 18 + 24))
     draw.roundRect(g, x - w / 2, y + r + 4, w, 26, 13, t.color)
-    draw.text(g, p.name.slice(0, 6), x, y + r + 17, 17, '#fff', 'center', 800)
+    draw.text(g, p.name, x, y + r + 17, 17, '#fff', 'center', 800, w - 12)
   }
 
   private drawScoreboard(g: CanvasRenderingContext2D) {
@@ -286,8 +286,12 @@ class CoinCorral implements MiniGame {
       const x = i === 0 ? 40 : 1800 - 520
       draw.roundRect(g, x, 18, 520, 80, 22, 'rgba(255,255,255,0.95)', t.color, 6)
       draw.text(g, `🐑 ${t.name}`, x + 24, 58, 34, t.color, 'left', 900)
-      const names = t.members.map((id) => this.ctx.player(id)?.name.slice(0, 3) ?? '').join('・')
-      draw.text(g, names, x + 210, 58, 20, '#555', 'left', 700)
+      // 每行最多兩人，四人隊分兩行，名字才放得下
+      const names = t.members.map((id) => this.ctx.player(id)?.name ?? '')
+      const lines = [names.slice(0, 2), names.slice(2)].filter((l) => l.length)
+      lines.forEach((l, k) =>
+        draw.text(g, l.join('・'), x + 200, 58 + (k - (lines.length - 1) / 2) * 26, 20, '#555', 'left', 700, 215),
+      )
       draw.text(g, `${adj[i]}`, x + 496, 58, 46, '#3a2a10', 'right', 900)
     })
   }

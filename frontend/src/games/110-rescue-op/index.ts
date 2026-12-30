@@ -639,7 +639,7 @@ class RescueOpGame implements MiniGame {
 
       // 名字膠囊
       draw.roundRect(g, p.x - 42, p.y + p.r + 4, 84, 24, 10, 'rgba(0,0,0,0.55)')
-      draw.text(g, rp.name.slice(0, 6), p.x, p.y + p.r + 17, 15, '#ffffff', 'center', 700)
+      draw.text(g, rp.name, p.x, p.y + p.r + 17, 15, '#ffffff', 'center', 700, 78)
     }
   }
 
