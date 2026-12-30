@@ -8,6 +8,7 @@ import { Logic as Game257 } from './257-sky-column-coins/logic'
 import { Logic as Game262 } from './262-oasis-traps/logic'
 import { Logic as Game270 } from './270-goalie-ice-hockey/logic'
 import { Logic as Mushroom } from './166-mushroom-mayhem/logic'
+import { Logic as Belt } from './173-belt-bounty/logic'
 import { Logic as Paint } from './174-paint-robots/logic'
 import { Logic as Magnet } from './177-magnet-haul/logic'
 import { Logic as Parcels } from './192-drone-parcels/logic'
@@ -80,6 +81,14 @@ const contests: [string, () => string | undefined, string][] = [
     g.step(0,.1)
     return g.giant ?? undefined
   }, 'b'],
+  ['173 輸送帶金幣', () => {
+    const g = new Belt(['a','b','c'],rng,30)
+    g.next = 99
+    Object.assign(g.players.b,{x:.5,y:0}); Object.assign(g.players.c,{x:.1,y:0})
+    g.items = [{x:0,y:0,level:1,kind:1}]
+    g.step(0,.1)
+    return g.ids.find(id=>g.players[id].score===1)
+  }, 'c'],
   ['177 空中磁鐵球', () => {
     const g = new Magnet(['a','b'],rng,30)
     Object.assign(g.players.a,{x:.5,z:0}); Object.assign(g.players.b,{x:.1,z:0})

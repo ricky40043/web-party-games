@@ -11,6 +11,7 @@ import hockey from './167-speed-hockey'
 import robots from './174-paint-robots'
 import pilots from './172-wing-pilots'
 import orbit from './204-orbit-five'
+import fossil from './256-fossil-drill'
 import { draw } from '@/sdk'
 import { expect, it, vi } from 'vitest'
 import { Box3, Mesh, Group, type Object3D } from 'three'
@@ -287,4 +288,15 @@ it.each([500,700,800,900,1100])('158、160 恢復 %i ms 期間，角色只往下
     expect(y[2]).toBeLessThan(y[3])
     expect(Math.max(...y)).toBeLessThanOrEqual(rest+1e-3)
   }
+})
+
+it.each([24,32,40,48])('256 走完 %i 個取樣點才升起化石', sampleCount => {
+  const s = scene<{logic:{progress:Record<string,number>};rigs:Map<string,{fossil:Object3D}>;actor():void}>(fossil,{sampleCount})
+  s.actor = () => {}
+  s.logic.progress.a = sampleCount-1
+  s.renderGame(0,1)
+  expect(s.rigs.get('a')!.fossil.position.y).toBe(0)
+  s.logic.progress.a = sampleCount
+  s.renderGame(0,1)
+  expect(s.rigs.get('a')!.fossil.position.y).toBeGreaterThan(0)
 })

@@ -3,7 +3,7 @@ import {TeamsRound,clamp} from '@/sdk/round-216-base'
 type Fruit={x:number;at:number;kind:number;level:number}
 export class Logic extends TeamsRound{
  fruits:Fruit[]=[];stun:Record<string,number>={};next=.8
- constructor(ids:string[],random:()=>number,duration:number,readonly fruitIntervalMs=0.55){super(ids,random,duration);for(const id of ids){this.players[id].x=0;this.stun[id]=0}}
+ constructor(ids:string[],random:()=>number,duration:number,readonly fruitIntervalMs=0.55){super(ids,random,duration);for(const id of ids){const m=this.members[this.teamOf[id]];this.players[id].x=(m.indexOf(id)-(m.length-1)/2)*1.2;this.stun[id]=0}}
  level(id:string,now=this.now){return (this.members[this.teamOf[id]].indexOf(id)+Math.floor(now/10))%2}
  step(dt:number,now:number){super.step(dt,now);for(const id of this.ids){const p=this.players[id];if(now>=this.stun[id])p.x=clamp(p.x+p.dx*dt*5,-5.3,5.3)}if(now>=this.next){this.fruits.push({x:(this.random()-.5)*10,at:now+.85,kind:this.random()<.18?0:1,level:0});this.next=now+this.fruitIntervalMs}for(const q of this.fruits){if(q.at>now||q.level>1)continue;const id=nearest(this.ids,id=>{
    if(!(this.level(id)===q.level&&now>=this.stun[id])) return

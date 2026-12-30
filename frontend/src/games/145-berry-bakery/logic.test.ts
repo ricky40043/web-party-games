@@ -12,3 +12,10 @@ describe('蛋糕工廠',()=>{
  it('單人隊輪流做兩種食材',()=>{const l=new BakeryLogic(groups(2)),t=ready(.1);expect(l.role('r0')).toBe('base');l.press('r0',t);l.press('r0',t+.25);expect(l.role('r0')).toBe('berry');const b=ready(t+.5);l.press('r0',b);expect(l.press('r0',b+.25)).toBe('cake')})
  it('同角色輪替、斷線交接',()=>{const l=new BakeryLogic(groups(8)),t=ready(.1);expect(l.role('r2')).toBeNull();l.press('r0',t);l.press('r0',t+.25);expect(l.role('r2')).toBe('base');l.disconnect('r2');expect(l.role('r2')).toBeNull();expect(l.active(l.kitchens.red,'base')).toBeTruthy()})
 })
+
+it.each([.3,.55,.75,1])('抓空暈眩 %f 秒，單人隊到時就能再動', stun => {
+  const game = new BakeryLogic(groups(2),30,stun)
+  expect(game.press('r0',0)).toBe('miss')
+  expect(game.press('r0',stun-.01)).toBeNull()
+  expect(game.press('r0',stun+.01)).not.toBeNull()
+})
