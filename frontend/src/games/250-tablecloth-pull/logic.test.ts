@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { Logic } from './logic'
+import { buildCustomTrackBeats, CUSTOM_MP3_TRACKS } from '@/sdk/custom-tracks'
+import { playableBeat } from '@/sdk/beat-evidence'
+import type { GameContext } from '@/sdk'
+import game from './index'
 
 const make = () => {
   let seed = 42
@@ -74,9 +78,6 @@ describe('250-tablecloth-pull', () => {
   })
 })
 
-import { buildCustomTrackBeats, CUSTOM_MP3_TRACKS } from '@/sdk/custom-tracks'
-import { playableBeat } from '@/sdk/beat-evidence'
-
 it.each([...CUSTOM_MP3_TRACKS, null])('保留主拍，連拍須有敲擊 %s', spec => {
   const grid = spec ? buildCustomTrackBeats(spec, 36) : Array.from({length:72}, (_,i) => i/2)
   const g = new Logic(['a'], () => .42, 36, undefined, undefined, grid)
@@ -98,4 +99,46 @@ it('往上或搖桿置中都不能代替向下抽布', () => {
     expect(game.outcome[id]).toBe('wrong-dir')
     expect(game.players[id].score).toBe(0)
   }
+})
+
+it.each([180, 230, 280, 330])('疏拍可使用完整 %i ms 判定範圍', timingMs => {
+  const stage = game.create({gameId: game.gameId, players: [], duration: 36, random: () => .42,
+    options: { timingMs }} as unknown as GameContext) as unknown as {setup():void; logic:Logic}
+  stage.setup()
+  expect(stage.logic.timingMs).toBeCloseTo(timingMs / 1000)
+})
+it('密拍以中點分界，畫面與判定一致，不會拿同一個輸入算兩拍', () => {
+  const g = new Logic(['a'], () => .42, 36, undefined, .33)
+  g.cues.splice(0, g.cues.length, {at: 1, kind: 'normal', dir: 'left'}, {at: 1.4, kind: 'normal', dir: 'right'})
+  g.axis('a', -1, 0)
+  g.step(.01, 1.19)
+  expect(g.currentCue()?.dir).toBe('left')
+  expect(g.press('a', 1.19)).toBe(true)
+  expect([...g.used.a]).toEqual([0])
+  g.step(.02, 1.21)
+  expect(g.currentCue()?.dir).toBe('right')
+  expect(g.nearest(1.21)).toBe(1)
+})
+
+it.each([180, 230, 280, 330])('疏拍前後剛好 %i ms 有效，超出 1 ms 無效', ms => {
+  for (const side of [-1, 1]) {
+    const g = new Logic(['a','b'], () => .42, 36, undefined, ms / 1000)
+    g.cues.splice(0, g.cues.length, {at: 2, kind: 'normal', dir: 'left'}, {at: 3, kind: 'normal', dir: 'right'})
+    g.axis('a', -1, 0)
+    g.axis('b', -1, 0)
+    expect(g.press('a', 2 + side * ms / 1000)).toBe(true)
+    expect(g.scores().a).toBe(2)
+    expect(g.press('b', 2 + side * (ms + 1) / 1000)).toBe(false)
+    expect(g.scores().b).toBe(0)
+  }
+})
+
+it('密拍中點只算第一拍，不能用重複輸入補算第二拍', () => {
+  const g = new Logic(['a'], () => .42, 36, undefined, .33)
+  g.cues.splice(0, g.cues.length, {at: 2, kind: 'normal', dir: 'left'}, {at: 2.5, kind: 'normal', dir: 'right'})
+  g.axis('a', -1, 0)
+  expect(g.press('a', 2)).toBe(true)
+  expect(g.press('a', 2.25)).toBe(false)
+  expect([...g.used.a]).toEqual([0])
+  expect(g.nearest(2.251)).toBe(1)
 })

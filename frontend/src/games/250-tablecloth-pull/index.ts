@@ -33,7 +33,7 @@ class Game extends RhythmStage<Logic> {
   private resultFx = new Map<string, number>()
 
   protected setup() {
-    const timingSec = Math.min(0.24, (this.ctx.options?.timingMs ?? 210) / 1000)
+    const timingSec = (this.ctx.options?.timingMs ?? 210) / 1000
     this.logic = new Logic(
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
@@ -181,7 +181,7 @@ export default defineGame({
   thumbnail: '🍷',
   instructions: [
     '看拍點與方向箭頭，搖桿推對方向＋準時按抽布拿高分！',
-    '越後面節奏越快，還會出現金色香檳塔（雙倍分）！',
+    '金色分數更高，要抽得更準！兩拍很近時，只算最近一拍。',
     '看到 💣 紅色陷阱布千萬別抽，抽錯會翻桌扣分！',
   ],
   controller: { type: 'joystick', actionButton: '抽布' },

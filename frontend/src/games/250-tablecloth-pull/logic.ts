@@ -106,7 +106,7 @@ export class Logic extends PartyRound {
 
     const err = Math.abs(now - cue.at)
     const maxWin = cue.kind === 'gold' ? Math.max(0.14, this.timingMs * 0.88) : this.timingMs
-    if (err > maxWin) {
+    if (err > maxWin + 1e-9) {
       // 亂按空抽：斷連擊、杯具搖晃
       this.combo[id] = 0
       this.result[id] = 0
@@ -153,13 +153,9 @@ export class Logic extends PartyRound {
   step(dt: number, now: number) {
     super.step(dt, now)
     if (!this.cues.length) return
-    // 找到目前正在進行或即將到來的拍點索引
-    let active = 0
-    for (let i = 0; i < this.cues.length; i++) {
-      if (now >= this.cues[i].at - 0.35) active = i
-      else break
-    }
-    this.round = active
+    // 保留提前 350 ms 預告。密拍與 press 共用最近拍分界，避免提前換方向。
+    const closest = this.nearest(now)
+    this.round = closest > 0 && now < this.cues[closest].at - .35 ? closest - 1 : closest
     for (const id of this.ids) {
       const p = this.players[id]
       if (p.answered !== this.round) {
