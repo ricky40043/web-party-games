@@ -297,6 +297,11 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
     this.ctx.sendToPlayers({ prompt: '🏆 比賽結束！頒獎典禮！', locked: true })
 
     this.podiumRanks = this.buildRanks()
+    // 遊戲中名牌縮小並抬高到拼圖板上方，頒獎時回到自己頭上
+    this.workshop.chars.forEach((ch) => {
+      ch.zoomLabel(1)
+      ch.liftLabel(0)
+    })
     this.podium.placeCharacters(this.podiumRanks, this.workshop.chars, this.particles)
   }
 

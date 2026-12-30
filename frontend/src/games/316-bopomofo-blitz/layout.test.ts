@@ -63,6 +63,18 @@ describe('316-bopomofo-blitz sidebar layout', () => {
       expect(list + 160, `${w}x${h}`).toBeLessThanOrEqual(h - 142) // 頂欄、底欄、上下留白
     }
 
+    // 底部名單：8 人單排放得下（左右留白 36、7 個 6px 間隔），只截名字、分數完整
+    for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+      const at = cssAt(css, w, h)
+      const [lo, mid, hi] = (at('.bp-roster-chip', 'max-width') ?? '').match(/[\d.]+/g)?.map(Number) ?? [NaN, NaN, NaN]
+      expect(Math.max(lo, Math.min(hi, (mid * w) / 100)) * 8 + 42, `${w}x${h} 名單寬度`).toBeLessThanOrEqual(w - 36)
+      expect(at('.bp-roster-chip', 'min-width')).toBe('0')
+      expect(at('.bp-roster-name', 'text-overflow')).toBe('ellipsis')
+      expect(at('.bp-roster-score', 'flex-shrink')).toBe('0')
+    }
+    expect(stage.querySelectorAll('.bp-roster-chip .bp-roster-name')).toHaveLength(8)
+    expect(stage.querySelectorAll('.bp-roster-chip .bp-roster-score')).toHaveLength(8)
+
     game.destroy()
   })
 })

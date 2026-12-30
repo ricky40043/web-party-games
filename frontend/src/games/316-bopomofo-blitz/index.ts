@@ -268,6 +268,19 @@ function ensureStyles() {
       font-weight: 800;
       color: #f8fafc;
       white-space: nowrap;
+      min-width: 0;
+      max-width: clamp(138px, 11.5cqw, 210px);
+    }
+    .bp-roster-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bp-roster-score {
+      flex-shrink: 0;
+      color: #fde68a;
+      font-family: ui-monospace, monospace;
     }
     .bp-notice {
       position: absolute;
@@ -531,6 +544,8 @@ function ensureStyles() {
       .bp-side-card { padding: 8px 10px; gap: 6px; }
       .bp-standing-dense { gap: 3px; }
       .bp-side-tip { font-size: 13px; padding: 5px 9px; }
+      .bp-roster-chip { padding: 2px 7px 2px 4px; gap: 4px; }
+      .bp-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
     }
     @keyframes bp-tile-in {
       0% { transform: translateY(10px) scale(0.84); opacity: 0; }
@@ -1344,8 +1359,8 @@ function create(ctx: GameContext): MiniGame {
           return `
             <div class="bp-roster-chip" style="${row.isBuzzer ? 'border-color:#facc15;background:rgba(250,204,21,0.22);' : ''}">
               ${renderAvatarHtml(pObj, { size: 36, glow: row.isBuzzer, grayscale: !row.online })}
-              <span>${escapePartyHtml(row.name)}</span>
-              <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
+              <span class="bp-roster-name">${escapePartyHtml(row.name)}</span>
+              <span class="bp-roster-score">${row.score}</span>
             </div>`
         }).join('')
       }

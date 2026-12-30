@@ -218,8 +218,19 @@ const TRIVIA_KING_CSS = `
   .tk-progress-track, .tk-question-card, .tk-options, .tk-reveal-panel { max-width: min(94%, 1380px); }
   .tk-question-text { font-size: clamp(28px, 2.7cqw, 44px); }
   .tk-option-text { font-size: clamp(20px, 1.85cqw, 28px); }
+  .tk-player-chip { min-width: 0; max-width: clamp(144px, 11.5cqw, 220px); flex: 0 1 auto; }
   .tk-player-name { font-size: 15px; }
   .tk-player-score { font-size: 20px; }
+}
+/* 1180～1599 寬時一格只有 136～184px：名字獨佔第一行，狀態與分數放第二行，數字不會被擠掉 */
+@container party-stage (min-width: 1180px) and (max-width: 1599px) and (min-height: 680px) {
+  .tk-player-chip { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 5px; row-gap: 1px; padding: 4px 6px 4px 4px; }
+  .tk-player-chip .pa-avatar { width: 28px !important; height: 28px !important; grid-row: 1 / 3; }
+  .tk-player-body { display: contents !important; }
+  .tk-player-head { grid-column: 2 / 4; }
+  .tk-player-name { font-size: 13px; }
+  .tk-player-status { grid-column: 2; align-self: center; }
+  .tk-player-score { grid-column: 3; grid-row: 2; font-size: 16px; }
 }
 `
 
@@ -411,7 +422,7 @@ function create(ctx: GameContext): MiniGame {
           const border = isComboLeader ? '2px solid #fbbf24' : isReveal ? (st.lastCorrect ? '2px solid rgba(52,211,153,0.75)' : '1px solid rgba(255,255,255,0.16)') : answered ? '2px solid rgba(103,232,249,0.68)' : '1px solid rgba(255,255,255,0.14)'
           const statusText = isReveal ? (st.lastCorrect ? `✓ +${st.lastEarned}` : st.lastChoice === null ? '未作答' : '答錯') : answered ? '✓ 已作答' : '思考中…'
           const avatarHtml = renderAvatarHtml(p, { size: 38, view: 'head', ringColor: isComboLeader ? '#fbbf24' : answered ? '#38bdf8' : p.hex, glow: isLeader || answered, badge: isComboLeader ? '👑' : undefined })
-          return `<div class="tk-player-chip" style="background:${bg};border:${border};">${avatarHtml}<div style="min-width:0;flex:1;"><div style="display:flex;align-items:center;gap:4px;min-width:0;"><span class="tk-player-name">${escapePartyHtml(p.name)}</span>${isComboLeader ? '<span style="flex:none;background:#fbbf24;color:#0f172a;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;">👑</span>' : st.combo >= 2 ? `<span style="flex:none;background:rgba(251,146,60,0.28);color:#fed7aa;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;">🔥${st.combo}</span>` : ''}</div><div class="tk-player-status">${statusText}</div></div><div class="tk-player-score">${st.score}</div></div>`
+          return `<div class="tk-player-chip" style="background:${bg};border:${border};">${avatarHtml}<div class="tk-player-body" style="min-width:0;flex:1;"><div class="tk-player-head" style="display:flex;align-items:center;gap:4px;min-width:0;"><span class="tk-player-name" style="min-width:0;">${escapePartyHtml(p.name)}</span>${isComboLeader ? '<span style="flex:none;background:#fbbf24;color:#0f172a;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;">👑</span>' : st.combo >= 2 ? `<span style="flex:none;background:rgba(251,146,60,0.28);color:#fed7aa;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;">🔥${st.combo}</span>` : ''}</div><div class="tk-player-status">${statusText}</div></div><div class="tk-player-score">${st.score}</div></div>`
         }).join('')
       }
     }

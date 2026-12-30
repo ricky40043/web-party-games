@@ -507,11 +507,48 @@ function ensureStyles() {
       .uc-history-row { font-size: 16px; padding: 7px 10px; }
       .uc-history-guess { font-size: 19px; }
       .uc-history-dir { font-size: 14px; }
-      .uc-roster-strip { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 10px; }
+      .uc-roster-strip { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
       .uc-roster-card { padding: 6px 12px 6px 8px; gap: 9px; max-width: none; }
       .uc-roster-card .pa-avatar { width: 44px !important; height: 44px !important; }
       .uc-roster-name { font-size: clamp(15px, 1.05cqw, 18px); max-width: none; }
       .uc-roster-score { font-size: clamp(13px, 0.95cqw, 16px); }
+    }
+    /* 1280×720 也符合上方大螢幕規則，緊湊規則必須放在它之後才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+      .uc-stage-root .ps-header { padding: 6px 80px 6px 14px; }
+      .uc-stage-root .ps-main { padding-top: 6px; padding-bottom: 6px; padding-left: 14px; }
+      .uc-stage-root .ps-footer { padding: 5px 12px; }
+      .uc-stage-root .ps-split-stage { gap: 14px; }
+      .uc-arena-card { padding: 12px 18px; gap: 8px; }
+      .uc-bomb-wrap { width: 92px; height: 92px; }
+      .uc-bomb-svg { width: 88px; height: 88px; }
+      .uc-boom-emoji { font-size: 62px; }
+      .uc-tension-label, .uc-bound-label { font-size: 13px; }
+      .uc-range-num { font-size: clamp(54px, 5.4cqw, 72px); }
+      .uc-range-tilde { font-size: 38px; }
+      .uc-ruler-wrap { gap: 4px; }
+      .uc-ruler-track { height: 20px; }
+      .uc-ruler-marker-tag { font-size: 12px; padding: 1px 7px; }
+      .uc-ruler-ticks { font-size: 12px; }
+      .uc-status-bar { padding: 8px 14px; gap: 4px; }
+      .uc-turn-hint { font-size: 16px; }
+      .uc-boom-head { font-size: 15px; }
+      .uc-boom-code { font-size: 22px; }
+      .uc-boom-body { font-size: 16px; }
+      .uc-boom-sub { font-size: 13px; }
+      .uc-side-col { gap: 8px; }
+      .uc-side-col .pa-spotlight-sm.pa-spotlight-hero .pa-spotlight-portrait { height: 108px; max-width: 128px; }
+      .uc-side-col .pa-spotlight-sm .pa-spotlight-name { font-size: 18px; }
+      .uc-side-col .pa-spotlight-sub { font-size: 14px; }
+      .uc-history-card { max-height: 240px; padding: 10px 12px; gap: 6px; }
+      .uc-history-title { font-size: 15px; }
+      .uc-history-row { font-size: 14px; padding: 5px 8px; }
+      .uc-history-guess { font-size: 16px; }
+      .uc-roster-strip { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 6px; }
+      .uc-roster-card { padding: 4px 7px 4px 5px; gap: 6px; }
+      .uc-roster-card .pa-avatar { width: 30px !important; height: 30px !important; }
+      .uc-roster-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .uc-roster-score { font-size: 12px; }
     }
   `
   document.head.appendChild(style)

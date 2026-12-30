@@ -66,6 +66,8 @@ class BombermanGame implements MiniGame {
 
   // 角色與動態物件容器
   private chars = new Map<string, three.PartyCharacter>()
+  /** 一格只有 1.4，相鄰的人名牌要自動錯開 */
+  private labels = new three.LabelStack(0.82)
   private rings = new Map<string, THREE.Mesh>()
   private shields = new Map<string, THREE.Mesh>()
   private softMeshes = new Map<string, THREE.Group>()
@@ -1118,8 +1120,8 @@ class BombermanGame implements MiniGame {
 
       const isInvuln = this.now < bp.invulnUntil
       const blinkHide = isInvuln && Math.floor(this.now * 18) % 2 === 0
-      const visible = bp.alive && !blinkHide
-      ch.root.visible = visible
+      ch.root.visible = bp.alive
+      ch.setBodyHidden(blinkHide)
       ring.visible = bp.alive
       shield.visible = bp.alive && bp.shield
 
@@ -1137,6 +1139,8 @@ class BombermanGame implements MiniGame {
       ch.setAnimation(moving ? 'run' : 'idle', 1.2)
       ch.update(dt)
     }
+    this.engine.camera.updateMatrixWorld()
+    this.labels.update(this.engine.camera, this.chars, dt || 1)
   }
 
   private project2D(wx: number, wy: number, wz: number): { x: number; y: number } | null {
@@ -1178,18 +1182,7 @@ class BombermanGame implements MiniGame {
       draw.text(g, meta.icon, pt.x, pt.y + 1, 22)
     }
 
-    // 3D 角色頭頂名字標籤（對應 1.28 放大角色高度）
-    for (const bp of this.logic.players) {
-      if (!bp.alive) continue
-      const w = this.posToWorld(bp.x, bp.y)
-      const pt = this.project2D(w.x, 2.85, w.z)
-      if (!pt) continue
-      const prof = this.profileOf(bp.id)
-      draw.roundRect(g, pt.x - 48, pt.y - 13, 96, 25, 12, 'rgba(15, 23, 42, 0.86)', prof.hex, 2.5)
-      draw.text(g, prof.name.slice(0, 6), pt.x, pt.y, 14, '#ffffff', 'center', 800)
-    }
-
-    // 浮動文字
+    // 浮動文字（頭頂名牌已由 PartyCharacter 3D sprite 負責，不重複疊畫 2D 名牌）
     for (const f of this.floats) {
       const pt = this.project2D(f.wx, f.wy, f.wz)
       if (!pt) continue
@@ -1232,7 +1225,14 @@ class BombermanGame implements MiniGame {
             ? '⏱️ 時間到！依生存與擊殺計分'
             : '💥 全員同歸於盡！'
       draw.roundRect(g, draw.W / 2 - 340, draw.H / 2 - 70, 680, 140, 28, 'rgba(15,23,42,0.94)', '#fde047', 4)
-      draw.text(g, headline, draw.W / 2, draw.H / 2, 42, '#fde047', 'center', 900)
+      if (survivors.length === 1) {
+        const line = (name: string) => `🏆 ${name} 獲勝！`
+        const measure = draw.canvasMeasure(g, 900)
+        const fitted = draw.fitLabel((name, size) => measure(line(name), size), this.profileOf(survivors[0]!.id).name, 640, 42, 20)
+        draw.text(g, line(fitted.text), draw.W / 2, draw.H / 2, fitted.size, '#fde047', 'center', 900)
+      } else {
+        draw.text(g, headline, draw.W / 2, draw.H / 2, 42, '#fde047', 'center', 900)
+      }
     }
   }
 
@@ -1261,7 +1261,7 @@ class BombermanGame implements MiniGame {
       g.stroke()
       draw.text(g, prof.emoji, x + 42, y + 46, 26)
 
-      draw.text(g, prof.name.slice(0, 8), x + 80, y + 36, 22, '#ffffff', 'left', 800)
+      draw.text(g, prof.name, x + 80, y + 36, 22, '#ffffff', 'left', 800, cardW - 94)
       draw.text(g, bp.alive ? '● 存活中' : '✖ 已淘汰', x + 80, y + 64, 16, bp.alive ? '#4ade80' : '#f87171', 'left', 700)
 
       draw.roundRect(g, x + 16, y + 92, cardW - 32, 46, 12, 'rgba(30,41,59,0.9)')

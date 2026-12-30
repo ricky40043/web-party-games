@@ -205,8 +205,9 @@ class MountainRelay implements MiniGame {
     g.fillRect(cx - LAT_LIMIT * LAT_PX - 40, VIEW_TOP - 20, 10, 1080)
     g.fillRect(cx + LAT_LIMIT * LAT_PX + 30, VIEW_TOP - 20, 10, 1080)
     }
-    // 交棒線與山頂
+    // 交棒線與山頂（僅顯示尚未通過者，且避開頂部資訊條與底部棒次列）
     for (let k = 1; k <= run.team.members.length; k++) {
+      if (k <= run.leg) continue
       const d = k * run.legLen
       const y = yOf(d)
       if (y < VIEW_TOP - 40 || y > 1100) continue
@@ -214,11 +215,26 @@ class MountainRelay implements MiniGame {
       if (!active3d) {
         g.fillStyle = top ? '#ff4d6d' : '#ffffff'
         for (let x = x0 + 40; x < x0 + w - 40; x += 40) g.fillRect(x, y - 6, 20, 12)
-        draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, cx, y - 30, 30, '#1b2a4a')
+        if (y - 30 >= VIEW_TOP + 106 && y - 30 <= 930) {
+          if (top) draw.text(g, '🚩 山頂', cx, y - 30, 30, '#1b2a4a', 'center', 800, w - 40)
+          else {
+            const line = (name: string) => `🔁 交棒 → ${name}`
+            const measure = draw.canvasMeasure(g, 800)
+            const fitted = draw.fitLabel((name, size) => measure(line(name), size), this.name(run.team.members[k] ?? ''), w - 40, 30, 16)
+            draw.text(g, line(fitted.text), cx, y - 30, fitted.size, '#1b2a4a', 'center', 800)
+          }
+        }
       } else {
         const gpt = this.scene!.projectLogic(laneIdx, cx, y, 2.5)
+        if (gpt.y < VIEW_TOP + 106 || gpt.y > 920) continue
         draw.roundRect(g, gpt.x - 115, gpt.y - 20, 230, 40, 14, 'rgba(255,255,255,0.88)')
-        draw.text(g, top ? '🚩 山頂' : `🔁 交棒 → ${this.name(run.team.members[k] ?? '')}`, gpt.x, gpt.y, 24, '#1b2a4a', 'center', 800, 214)
+        if (top) draw.text(g, '🚩 山頂', gpt.x, gpt.y, 24, '#1b2a4a', 'center', 800, 214)
+        else {
+          const line = (name: string) => `🔁 交棒 → ${name}`
+          const measure = draw.canvasMeasure(g, 800)
+          const fitted = draw.fitLabel((name, size) => measure(line(name), size), this.name(run.team.members[k] ?? ''), 214, 24, 14)
+          draw.text(g, line(fitted.text), gpt.x, gpt.y, fitted.size, '#1b2a4a', 'center', 800)
+        }
       }
     }
     // 落石
@@ -259,8 +275,14 @@ class MountainRelay implements MiniGame {
     draw.roundRect(g, x0 + 20, VIEW_TOP - 10, barW, 96, 22, 'rgba(255,255,255,0.88)', run.team.color, 6)
     draw.text(g, run.team.name, x0 + 50, VIEW_TOP + 20, 34, run.team.color, 'left')
     const n = run.team.members.length
-    const status = run.finishedAt !== null ? `🏔️ 登頂 ${run.finishedAt.toFixed(1)} 秒` : `第 ${run.leg + 1}/${n} 棒 ${this.name(id)}．${TERRAIN_NAME[terrainAt(run.d)]}`
-    draw.text(g, status, x0 + 180, VIEW_TOP + 20, 28, '#1b2a4a', 'left', 800, barW - 180)
+    if (run.finishedAt !== null) {
+      draw.text(g, `🏔️ 登頂 ${run.finishedAt.toFixed(1)} 秒`, x0 + 180, VIEW_TOP + 20, 28, '#1b2a4a', 'left', 800, barW - 180)
+    } else {
+      const line = (name: string) => `第 ${run.leg + 1}/${n} 棒 ${name}．${TERRAIN_NAME[terrainAt(run.d)]}`
+      const measure = draw.canvasMeasure(g, 800)
+      const fitted = draw.fitLabel((name, size) => measure(line(name), size), this.name(id), barW - 180, 28, 14)
+      draw.text(g, line(fitted.text), x0 + 180, VIEW_TOP + 20, fitted.size, '#1b2a4a', 'left', 800)
+    }
     draw.roundRect(g, x0 + 50, VIEW_TOP + 50, barW - 60, 18, 9, 'rgba(0,0,0,0.15)')
     draw.roundRect(g, x0 + 50, VIEW_TOP + 50, Math.max(18, (barW - 60) * this.logic.progress(run)), 18, 9, run.team.color)
     for (let k = 1; k < n; k++) {

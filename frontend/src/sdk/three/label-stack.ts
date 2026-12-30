@@ -42,6 +42,9 @@ export class LabelStack {
   private readonly shift = new Map<string, number>()
   private readonly zoomMap = new Map<string, number>()
 
+  /** size 是名牌的基本倍率；格子小的地圖可以縮小一點，太遠時仍會放大到看得清楚 */
+  constructor(private readonly size = 1) {}
+
   update(camera: THREE.Camera, chars: ReadonlyMap<string, PartyCharacter>, dt: number) {
     const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize()
     const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize()
@@ -54,7 +57,7 @@ export class LabelStack {
       if (at.z > 1) continue
       const baseW = Math.abs(box.at.clone().addScaledVector(right, box.w).project(camera).x - at.x)
       const baseH = Math.abs(box.at.clone().addScaledVector(up, box.h).project(camera).y - at.y)
-      const baseZoom = Math.min(MAX_ZOOM, Math.max(1, (READABLE * 2) / Math.max(baseH, 1e-4)))
+      const baseZoom = Math.min(MAX_ZOOM, Math.max(this.size, (READABLE * 2) / Math.max(baseH, 1e-4)))
       const perUnitY = box.at.clone().setY(box.at.y + 1).project(camera).y - at.y
       const perUnitX = Math.abs(box.at.clone().addScaledVector(right, 1).project(camera).x - at.x)
       const headAt = box.at.clone().setY(box.at.y - 1.0).project(camera)
