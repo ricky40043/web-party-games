@@ -130,14 +130,20 @@ describe('112-mountain-relay display', () => {
     expect(draw.measureApprox(statusText!.s, statusText!.size)).toBeLessThanOrEqual(680 + 1)
 
     // 情境 B：3D 投影落在底部 935 或頂部 150 時必須被隱藏，安全區內才繪製且不超 214px
+    const signHeights: number[] = []
     game.scene = {
       engine: { renderer: {} },
-      projectLogic: (_lane: number, _cx: number, y: number) => ({ x: 450, y: y > 800 ? 935 : 420 }),
+      projectLogic: (_lane: number, _cx: number, y: number, h?: number) => {
+        if (h) signHeights.push(h)
+        return { x: 450, y: y > 800 ? 935 : 420 }
+      },
     }
     run.leg = 1
     run.d = run.legLen * 2 - 18
     texts.length = 0
     game.drawLane(run, 0, 0, 900)
+    // 跑者名牌中心在 2.75 × 1.42 高，牌子要再高 0.8 以上才不會壓住名字
+    expect(Math.min(...signHeights)).toBeGreaterThan(2.75 * 1.42 + 0.8)
     for (const lbl of texts.filter((t) => t.s.startsWith('🔁 交棒 →'))) {
       expect(lbl.y + 20, `3D 交棒標籤底緣壓到底部棒次列: y=${lbl.y}`).toBeLessThan(954)
       expect(lbl.y - 20, `3D 交棒標籤壓到頂部狀態條: y=${lbl.y}`).toBeGreaterThanOrEqual(190)

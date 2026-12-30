@@ -18,6 +18,8 @@ const PX_PER_M = 9
 const LAT_PX = 300
 const RUNNER_Y = 840
 const VIEW_TOP = 120
+/** 交棒／山頂牌子的 3D 高度：跑者名牌中心約 3.9，再高 0.9 才不會互蓋 */
+const GATE_SIGN_H = 4.8
 const GROUND: Record<Terrain, [string, string]> = {
   slope: ['#7cc96b', '#5aa64c'],
   curve: ['#9ed36a', '#78b24c'],
@@ -225,7 +227,8 @@ class MountainRelay implements MiniGame {
           }
         }
       } else {
-        const gpt = this.scene!.projectLogic(laneIdx, cx, y, 2.5)
+        // 比跑者頭上的名牌再高一點，跑到線前時不會壓住名字
+        const gpt = this.scene!.projectLogic(laneIdx, cx, y, GATE_SIGN_H)
         if (gpt.y < VIEW_TOP + 106 || gpt.y > 920) continue
         draw.roundRect(g, gpt.x - 115, gpt.y - 20, 230, 40, 14, 'rgba(255,255,255,0.88)')
         if (top) draw.text(g, '🚩 山頂', gpt.x, gpt.y, 24, '#1b2a4a', 'center', 800, 214)
