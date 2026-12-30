@@ -278,6 +278,11 @@ return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map
       return
     }
 
+    // 驗收機器人用：每人下一顆要點的星星（只在主畫面，不會送到手機）
+    this.engine.canvas.dataset.previewStars = JSON.stringify(this.logic.ids.map((id) => {
+      const { stars, order } = this.logic.puzzle
+      return this.logic.phase === 'playing' && !this.logic.hasFinished(id) ? stars[order[this.logic.progress.get(id)!]] ?? null : null
+    }))
     if (this.started) {
       const ev = this.logic.advance(now)
       if (ev === 'reveal') {
