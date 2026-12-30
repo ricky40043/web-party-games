@@ -12,6 +12,8 @@ describe('party-avatar & party-stage', () => {
     expect(characterPortraitUrl('drive-red', 'full')).toBe('/character-models/drive-red-full.webp')
     expect(characterPortraitUrl('vroid-vivi', 'head')).toBe('/character-models/vroid-vivi.webp')
     expect(characterPortraitUrl('vroid-vivi', 'full')).toBe('/character-models/vroid-vivi-full.webp')
+    expect(characterPortraitUrl('bunny', 'head')).toBe('/character-models/bunny.webp')
+    expect(characterPortraitUrl('bunny', 'full')).toBe('/character-models/bunny-full.webp')
     expect(characterPortraitUrl('non-existent-char', 'head')).toBe('')
     expect(characterPortraitUrl(undefined, 'full')).toBe('')
   })
@@ -26,10 +28,14 @@ describe('party-avatar & party-stage', () => {
     expect(html).toContain('VIP')
     expect(document.getElementById('wpg-party-stage-css')).not.toBeNull()
 
-    const fallback = renderAvatarHtml({ name: '路人', character: 'bunny', color: 'blue' })
+    const bunnyHtml = renderAvatarHtml({ name: '跳跳兔', character: 'bunny', color: 'blue' })
+    expect(bunnyHtml).toContain('data-role-avatar="1"')
+    expect(bunnyHtml).toContain('/character-models/bunny.webp')
+
+    const fallback = renderAvatarHtml({ name: '路人', character: 'sasuke', color: 'blue' })
     expect(fallback).toContain('data-role-avatar="1"')
     expect(fallback).toContain('data-avatar-fallback="emoji"')
-    expect(fallback).toContain('🐰')
+    expect(fallback).toContain('🥷')
   })
 
   it('renderSpotlightCardHtml 支援 row 與 hero 兩種佈局並帶入標籤與副標', () => {

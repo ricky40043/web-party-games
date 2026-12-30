@@ -144,13 +144,22 @@ Web Party Games 原創 Blender 模型，使用程式製作曲面與金屬、蜂�
 
 ## 原創動物 3D 角色模型（`frontend/public/character-models/`）
 
-下列 3 隻原創動物角色模型與 1024×1024 手繪風貼圖皆由 Web Party Games 於本機 Blender 5.3.1 原創製作（無任何第三方角色 IP 或圖片素材），模型、貼圖與直接由 GLB 算圖之頭像／全身立繪以 **CC0-1.0** 公開；內嵌 10 段必要動作（`idle`、`run`、`jump`、`attack`、`swing`、`hit`、`fall`、`wave`、`victory`、`lose`）係由專案既有 4 組可商用動作包重定向而來，並維持各自原授權條款。
+下列 12 隻原創動物角色模型與 1024×1024 手繪風貼圖皆由 Web Party Games 於本機 Blender 5.3.1 原創製作（無任何第三方角色 IP 或圖片素材），模型、貼圖與直接由 GLB 算圖之頭像／全身立繪以 **CC0-1.0** 公開；內嵌 10 段必要動作（`idle`、`run`、`jump`、`attack`、`swing`、`hit`、`fall`、`wave`、`victory`、`lose`）係由專案既有 4 組可商用動作包重定向而來，並維持各自原授權條款。
 
 | 角色 ID | 名稱 | 檔案 | 作者 | 授權 | 位元數 | 三角面數 | SHA256 |
 |---|---|---|---|---|---:|---:|---|
 | `bear` | 波波熊（大熊） | `bear.glb` | Web Party Games | CC0-1.0（動作另列） | 1,722,400 | 12,184 | `6736aa0853075abe9430b518fce8408f0128ca53c1a8a36ed648150f6bcaf3bd` |
 | `penguin` | 噗嚕（企鵝） | `penguin.glb` | Web Party Games | CC0-1.0（動作另列） | 1,819,876 | 18,372 | `ae410cc766e3ccad6cd520409a9f4f63832216a7ee6b4105edbf3ded29689c01` |
 | `owl` | 米穀（貓頭鷹） | `owl.glb` | Web Party Games | CC0-1.0（動作另列） | 1,704,740 | 12,296 | `d619826fd5fffcf86e80c541769785fd4c83752ba42320a2b27585eab956ccd6` |
+| `bunny` | 麻糬（跳跳兔） | `bunny.glb` | Web Party Games | CC0-1.0（動作另列） | 1,870,320 | 17,560 | `e0049cd6dcfa6609849f3265008504e2af5bc9a418952820d8f11b1fd561dd16` |
+| `cat` | 布丁（喵喵） | `cat.glb` | Web Party Games | CC0-1.0（動作另列） | 1,868,704 | 16,008 | `81590656d5a9f1fd73e69749269f0e4661aabf9d34471cdde0a664ce2461c740` |
+| `frog` | 露露（呱呱） | `frog.glb` | Web Party Games | CC0-1.0（動作另列） | 1,784,004 | 14,516 | `9dd074ed56f5119391357d4497b2f9e318b1f99530ade930c921961e820f07c5` |
+| `fox` | 楓葉（小狐） | `fox.glb` | Web Party Games | CC0-1.0（動作另列） | 1,869,200 | 17,880 | `8c84136e7ab8f73284410157af2864fe8e3cc7016527854edf57c40dc256e774` |
+| `panda` | 圓仔（圓仔） | `panda.glb` | Web Party Games | CC0-1.0（動作另列） | 1,769,108 | 16,692 | `25fd39eec0d903a097348580cd1cf206f888e00baa910e24d8695f986d087eaf` |
+| `chick` | 蛋塔（小雞） | `chick.glb` | Web Party Games | CC0-1.0（動作另列） | 1,836,320 | 16,376 | `71e99d88f42e7d17f4d4534fb443c29dcc6b5894a261e7cf3c15637534cec570` |
+| `otter` | 貝果（水獺） | `otter.glb` | Web Party Games | CC0-1.0（動作另列） | 1,828,380 | 18,220 | `88bb9e5a1d84ae8063fc1c75db08fac35d399a994c34c05b79aac77f14fc4cf6` |
+| `dino` | 咕嚕（小恐龍） | `dino.glb` | Web Party Games | CC0-1.0（動作另列） | 1,752,660 | 14,780 | `2f355496745f3dfa7bfb93c751d56cab5d47968b7243784631903f1ff458a769` |
+| `pig` | 桃酥（小豬） | `pig.glb` | Web Party Games | CC0-1.0（動作另列） | 1,705,044 | 14,708 | `e30c55795a8c736c4b7e1023eb8e16f7462704fa7c668ac28b0a099be1930aeb` |
 
 對應 320×320 透明背景立繪（由上方 GLB 直接以 Blender 5.3.1 算圖並轉 WebP，均為 Web Party Games 原創 CC0-1.0）：
 
@@ -162,6 +171,24 @@ Web Party Games 原創 Blender 模型，使用程式製作曲面與金屬、蜂�
 | `penguin` | `penguin-full.webp` | 14,036 | `640bd39c7f26429848ba05a4f1cbf4c26fd563b27e16e627d2debef04d91eca7` |
 | `owl` | `owl.webp` | 15,852 | `1cdc5c92a92f93ded3a7c852fe648ebf7fb625621ee4207eb7f02a1742386e7e` |
 | `owl` | `owl-full.webp` | 13,822 | `f0de1beda4fd1ecae7c98615c05bc0d831b0f6d884a9ae501f8b323ad4a88f0b` |
+| `bunny` | `bunny.webp` | 13,770 | `4ad95fb61909cf3908ad911a51e95e02a031c8b50c387a0e2c201270108247e0` |
+| `bunny` | `bunny-full.webp` | 12,734 | `864c1fad74e7af820aeb0cb096e403acd7045158dc6a029c7ea415bfdb0aa08d` |
+| `cat` | `cat.webp` | 14,764 | `f83446cd6aee563056c29caad9db17963fc11eef3f37841801daebb68a88a21e` |
+| `cat` | `cat-full.webp` | 13,464 | `b5347572cf3441cce468537ab8d3066cdcfd977c1004bede0c81a2be589e7291` |
+| `frog` | `frog.webp` | 15,674 | `776b6212d1ad8ca590c72300b8f702ee57e56e56ab3bf515a751e538f72fc7f9` |
+| `frog` | `frog-full.webp` | 13,554 | `a5e23ef6bb9f1d1f015723ebec1e9fac24f467fcc5c3117780822235c88e2ba9` |
+| `fox` | `fox.webp` | 16,366 | `3127d7a5bb7f0cb247327ebd31fe0c0148ee981759fd612b700967864a87554f` |
+| `fox` | `fox-full.webp` | 14,068 | `b600c87f6546ff7cbdbdad8af8bcd2f340e67839faf87b286eafdfc5fd0f2494` |
+| `panda` | `panda.webp` | 14,670 | `252b229de31a72ceb388ca9c2d7cf1f22a018985deeb260be5696c600b851cb3` |
+| `panda` | `panda-full.webp` | 13,254 | `d42802cc18338a588b6043ef4a1574acb51b5086670323e03c745951461ef79a` |
+| `chick` | `chick.webp` | 14,092 | `fe372f43ca3879f6410b6b1818ed1bfd25dcac58936ba305aa8d4370a760908b` |
+| `chick` | `chick-full.webp` | 13,378 | `cf9cd22b4241a378e9a9a2860c0374f8320e017723ed228110c31e5243573b09` |
+| `otter` | `otter.webp` | 17,308 | `e6a400b050847413f95ba90c8b73acc67b1874a98ced26e3922ce4c7a83fb1f7` |
+| `otter` | `otter-full.webp` | 14,544 | `b7669edca88a59c5d9091e8dd56279f5ca820649f2faba8ea58013e48d7feeff` |
+| `dino` | `dino.webp` | 12,774 | `866d2a8072db6a22ae9fc1b016e071d89f7df430ad1ababccac074bbe8e7d38b` |
+| `dino` | `dino-full.webp` | 12,208 | `a04adca9c28be229e3b0bc3791b711136c69ea4ba6eb1308f1d4f7729caf4d82` |
+| `pig` | `pig.webp` | 14,514 | `cccf9caf7439557e7ab1edd25e9ef7826d7c7e35305e3d80f03682f71d14ba19` |
+| `pig` | `pig-full.webp` | 13,148 | `79f4d0b8c3d816f187ab2ad48dd6192217a51e2a69befa808ba86e2c0c7756fe` |
 
 內嵌 10 段動作來源（維持原授權條款）：
 

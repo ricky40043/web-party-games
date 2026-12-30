@@ -6,6 +6,7 @@ import { bodyTypeOf } from '@/animations/body-type'
 import { detectBoneMap, giveBonesTheirNames, missingRequired } from '@/animations/core/humanoid'
 import { REACH, restrainOwnClips } from '@/animations/core/restraint'
 import { SELECTABLE_CHARACTERS, SELECTABLE_GROUPS, characterGroup, isSelectableCharacter } from '@/players'
+import { ASSET_REGISTRY } from './asset-system'
 import { APPROVED_CHARACTER_MODELS } from './approved-character-models'
 import { AnimatedCharacterModel, MAX_BYTES, REQUIRED_CLIPS, UNLIT_OVERRIDE_CHARACTERS, hasPlayableModel, loadCharacterModel } from './character-model'
 import { PartyCharacter } from './characters'
@@ -17,8 +18,8 @@ vi.mock('./character-model', async importOriginal => ({
 }))
 
 const DIR = 'public/character-models/'
-const RELEASED_ANIMALS = ['bear', 'penguin', 'owl'] as const
-const PENDING_ANIMALS = ['bunny', 'cat', 'frog', 'fox', 'panda', 'chick', 'otter', 'dino', 'pig'] as const
+const RELEASED_ANIMALS = ['bunny', 'bear', 'cat', 'frog', 'fox', 'penguin', 'panda', 'chick', 'otter', 'dino', 'owl', 'pig'] as const
+const LEGACY_FALLBACK_IDS = ['sasuke'] as const
 
 function parseGlb(file: string) {
   const buf = readFileSync(DIR + file)
@@ -65,8 +66,8 @@ function mockAnimatedModel() {
   return new AnimatedCharacterModel(root, model, clips)
 }
 
-describe('original animal GLB characters (bear, penguin, owl)', () => {
-  it('registers bear, penguin, and owl as approved selectable models in 原創動物', () => {
+describe('original animal GLB characters (all 12)', () => {
+  it('registers all 12 original animals as approved selectable models in 原創動物 and asset-registry.json', () => {
     expect(SELECTABLE_GROUPS).toContain('原創動物')
     for (const id of RELEASED_ANIMALS) {
       expect(Object.prototype.hasOwnProperty.call(APPROVED_CHARACTER_MODELS, id)).toBe(true)
@@ -76,6 +77,13 @@ describe('original animal GLB characters (bear, penguin, owl)', () => {
         front: '+Z',
         portrait: `${id}.webp`,
       })
+      const meta = JSON.parse(readFileSync(`${DIR}${id}.json`, 'utf8'))
+      const reg = ASSET_REGISTRY.get(`character.animal.${id}.01`)
+      expect(reg, `asset-registry.json missing character.animal.${id}.01`).toBeDefined()
+      expect(reg?.category).toBe('character')
+      expect(reg?.license).toBe('CC0-1.0')
+      expect(reg?.variants.classic).toEqual({ type: 'glb', url: `/character-models/${id}.glb`, bytes: meta.bytes, sha256: meta.sha256 })
+      expect(reg?.variants.detailed).toEqual({ type: 'glb', url: `/character-models/${id}.glb`, bytes: meta.bytes, sha256: meta.sha256 })
       expect(isSelectableCharacter(id)).toBe(true)
       expect(SELECTABLE_CHARACTERS).toContain(id)
       expect(characterGroup(id)).toBe('原創動物')
@@ -124,7 +132,7 @@ describe('original animal GLB characters (bear, penguin, owl)', () => {
     }
   })
 
-  it('loads GLB models cleanly and keeps failed registered models hidden while leaving the other 9 animals on procedural fallback', async () => {
+  it('loads GLB models cleanly and keeps failed registered models hidden while leaving unregistered roles on procedural fallback', async () => {
     for (const id of RELEASED_ANIMALS) {
       const model = mockAnimatedModel()
       vi.mocked(loadCharacterModel).mockResolvedValueOnce(model)
@@ -147,7 +155,7 @@ describe('original animal GLB characters (bear, penguin, owl)', () => {
       expect(failedBody.visible).toBe(false)
     }
 
-    for (const id of PENDING_ANIMALS) {
+    for (const id of LEGACY_FALLBACK_IDS) {
       expect(hasPlayableModel(id)).toBe(false)
       expect(isSelectableCharacter(id)).toBe(false)
       const ch = new PartyCharacter({ id: `legacy-${id}`, name: id, avatar: '', color: 'green', hex: '#2ec27e', character: id, emoji: '' })

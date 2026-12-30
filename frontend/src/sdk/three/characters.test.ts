@@ -96,7 +96,8 @@ describe('共用 3D 角色系統', () => {
   })
 
   it('上頒獎台時收起遊戲掛在身上的物件，角色本體與名牌留著', () => {
-    const ch = new PartyCharacter({ id: 'p', name: 'p', avatar: '', color: 'red', hex: '#f00', character: Object.keys(CHARACTERS)[0], emoji: '' }, 0)
+    // Use an unregistered procedural character because registered GLB characters (including bunny) stay hidden until their GLB finishes loading.
+    const ch = new PartyCharacter({ id: 'p', name: 'p', avatar: '', color: 'red', hex: '#f00', character: 'sasuke', emoji: '' }, 0)
     const own = [...ch.root.children], board = new THREE.Group()
     ch.root.add(board)
     ch.undress()
