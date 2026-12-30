@@ -14,4 +14,4 @@ protected visual(id:string){const p=this.logic.players[id];return {kind:'grid' a
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(this.logic.phase()<5?'藏身者秘密選擇':this.logic.settled?'揭曉！':'尋找者選道具'))}
 protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"260-curtain-hide",thumbnail:"🎭",instructions:["藏方前5秒用手機秘密選擇藏身處並確認。","找方接著選一件道具揭開；被找到或未選者淘汰。","三輪後仍有人存活，藏方勝。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"260-curtain-hide",thumbnail:"🎭",instructions:({rounds})=>["藏方前5秒用手機秘密選擇藏身處並確認。","找方接著選一件道具揭開；被找到或未選者淘汰。",(rounds?rounds+" 輪後":"全部輪次後")+"仍有人存活，藏方勝。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

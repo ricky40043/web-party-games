@@ -16,4 +16,4 @@ protected visual(id:string){const s=this.logic.teamOf[id],t=this.logic.teams[s],
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/5 輪｜紅 '+this.logic.teams[0].score+' 藍 '+this.logic.teams[1].score)}
 protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"237-string-pattern",thumbnail:"🧵",instructions:["看範例的釘板路徑。","兩隊輪替鎖定端點，依序完成轉折；錯誤需重來。","先完成三輪勝。"],controller:{"type":"joystick","actionButton":"鎖定端點"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"237-string-pattern",thumbnail:"🧵",instructions:({goal})=>["看範例的釘板路徑。","兩隊輪替鎖定端點，依序完成轉折；錯誤需重來。","先完成"+(goal?" "+goal+" 個造型":"指定造型數")+"的隊伍勝。"],controller:{"type":"joystick","actionButton":"鎖定端點"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

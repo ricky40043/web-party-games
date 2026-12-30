@@ -6,7 +6,7 @@ import { BatchStage } from '@/sdk/batch-176-stage'
 import { Logic } from './logic'
 class Game extends BatchStage<Logic>{
  protected logic!:Logic
- constructor(ctx:GameContext){super(ctx,"地塊大小搶先選","每輪10秒，觀察不同大小的地塊，移動到")}
+ constructor(ctx:GameContext){super(ctx,"地塊大小搶先選","移動到想要的地塊｜按鍵佔領")}
  private tiles:THREE.Mesh[]=[];private flags:THREE.Group[]=[];private palette=[0xc1cfe4,0xe1c6a6,0xaad3bf,0xd5b5d9,0xbddc94,0xf3b8b5,0x99cce6,0xe9d58e]
  protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,this.ctx.options?.rounds);this.arena(14,10,0x855c43);box(this.field,12.35,.1,8.35,0x293e36,0,.04,0);for(let i=0;i<this.logic.ids.length;i++){this.tiles.push(box(this.field,1,.16,1,this.palette[i],0,.13,0));const g=new THREE.Group();this.field.add(g);box(g,.065,1.05,.065,0x536779,0,.65,0);box(g,.52,.34,.06,0xffffff,.25,1.05,0);this.flags.push(g)}for(const x of [-7,7])for(const z of [-4,4]){this.field.add(createTree(x,z,.5))}this.characters(.6);this.camPos.set(0,21,17);this.camLook.set(0,.2,0)}
  private claimFx=new Map<number,string>()

@@ -15,4 +15,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.teams[0].score+'/'+this.logic.goal+'　｜　藍隊 '+this.logic.teams[1].score+'/'+this.logic.goal+'')}
  protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"213-crayon-rescue",thumbnail:"🖍️",instructions:["移動角色會在桌面畫出保留2.8秒的筆跡。","在移動印章周圍畫圈，同隊至少兩人共同填滿一圈的16個角度區；單人隊獨立完成。","先救出五枚印章，或時間到救出數最多的隊伍勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"213-crayon-rescue",thumbnail:"🖍️",instructions:({goal})=>["移動角色會在桌面畫出保留2.8秒的筆跡。","在移動印章周圍畫圈，同隊至少兩人共同填滿一圈的16個角度區；單人隊獨立完成。","先救出"+(goal?" "+goal+" 枚":"指定數量的")+"印章，或時間到救出數最多的隊伍勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

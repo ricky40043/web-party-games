@@ -6,7 +6,7 @@ import { HeldWeapon } from '@/sdk/three/weapons'
 import { Logic } from './logic'
 class Game extends BatchStage<Logic>{
  protected logic!:Logic
- constructor(ctx:GameContext){super(ctx,"噴泉水槍擂台","移動時決定朝向，按動作鍵朝前噴水，將對手推下")}
+ constructor(ctx:GameContext){super(ctx,"噴泉水槍擂台","移動決定朝向｜噴水推下對手")}
  private guns=new Map<string,HeldWeapon>()
  private jets:THREE.Group[]=[];private tanks:THREE.Mesh[]=[];private splashed=new Set<string>()
  protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,this.ctx.options?.ammoCapacity);cylinder(this.field,8.1,.48,0x5ccbea,0,-.57,0);cylinder(this.field,6,.48,0xc4edf0,0,-.25,0);cylinder(this.field,5.8,.07,0x91d8df,0,.015,0);for(let i=0;i<24;i++){const a=i*Math.PI/12;box(this.field,.18,.08,.25,0xffffff,Math.cos(a)*5.95,.04,Math.sin(a)*5.95)}this.characters(.8);for(const id of this.logic.ids){const c=this.chars.get(id)!;this.guns.set(id,new HeldWeapon(this.engine.scene,c,'rifle'));const tank=box(c.root,.36,.46,.2,0x2aa7db,0,.68,-.3);c.strap(tank,'back',new THREE.Vector3(0,-.2,-.26));this.tanks.push(tank)}for(let i=0;i<this.logic.ids.length;i++){const g=new THREE.Group();this.field.add(g);const m=box(g,.26,.22,3.9,0x58d9ff,0,1.02,2.6);(m.material as THREE.MeshStandardMaterial).transparent=true;(m.material as THREE.MeshStandardMaterial).opacity=.7;for(let j=0;j<5;j++)ball(g,.11,0xc8f7ff,Math.sin(j)*.2,1.05,1.1+j*.72);g.visible=false;this.jets.push(g)}this.camPos.set(0,18,20);this.camLook.set(0,.4,0)}

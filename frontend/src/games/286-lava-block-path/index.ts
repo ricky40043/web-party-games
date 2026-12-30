@@ -14,4 +14,4 @@ protected visual(id:string){return {kind:'grid' as const,title:this.status(id),r
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'每10秒結算｜同選衝突｜入口不符沉沒｜先跨 '+this.logic.goal+' 格',26)}
 
 }
-export default defineGame({gameId:"286-lava-block-path",thumbnail:"🧩",instructions:["左右選擇橋塊並確認。","同選或入口不符不能前進。","先跨越12格熔岩勝。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"286-lava-block-path",thumbnail:"🧩",instructions:({goal})=>["左右選擇橋塊並確認。","同選或入口不符不能前進。","先跨越"+(goal?" "+goal+" 格":"指定格數的")+"熔岩者勝。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

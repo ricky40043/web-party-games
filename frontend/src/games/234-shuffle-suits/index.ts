@@ -15,4 +15,4 @@ protected visual(id:string){const t=this.logic.phase(),a=t<3?this.logic.initial:
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'成功 '+this.logic.good+'/'+this.logic.requiredResults+'｜失誤 '+this.logic.bad+'/'+this.logic.requiredResults+'｜'+(this.logic.phase()<3?'記住牌面':this.logic.phase()<5?'換位中':'翻牌'))}
 
 }
-export default defineGame({gameId:"234-shuffle-suits",thumbnail:"🃏",instructions:["記住六張牌的位置及手機指定花色。","觀察兩次換位後，用搖桿選位置並翻牌。","全員正確算成功，四次成功或四次失誤結束。"],controller:{"type":"joystick","actionButton":"翻牌"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"234-shuffle-suits",thumbnail:"🃏",instructions:({requiredResults})=>["記住六張牌的位置及手機指定花色。","觀察兩次換位後，用搖桿選位置並翻牌。","全員正確算成功，"+(requiredResults?"成功或失誤滿 "+requiredResults+" 次":"成功或失誤達指定次數")+"就結束。"],controller:{"type":"joystick","actionButton":"翻牌"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

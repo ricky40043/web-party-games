@@ -25,4 +25,4 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.now<this.logic.memorySeconds?'記憶階段 '+Math.max(0,this.logic.memorySeconds-this.now).toFixed(1)+' 秒':'復原玩具｜抓放鍵切換手持／格子')}
 }
-export default defineGame({gameId:'147-shelf-memory',thumbnail:'🧸',instructions:['先記住10件不同顏色與形狀的玩具位置。','6秒後五件掉到下層，用方向鍵移動游標，抓放鍵拿起或放下。','可關簾防抄或再開啟修正，36秒結束，正確位置最多勝。'],controller:{type:'multi-button',columns:3,buttons:[{id:'left',label:'左'},{id:'up',label:'上'},{id:'right',label:'右'},{id:'pick',label:'抓放'},{id:'down',label:'下'},{id:'curtain',label:'遮簾'}]},scoring:{unit:'正確格'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'147-shelf-memory',thumbnail:'🧸',instructions:({memorySeconds})=>['先記住10件不同顏色與形狀的玩具位置。',(memorySeconds?memorySeconds+' 秒後五件':'記憶時間到，五件')+'掉到下層，用方向鍵移動游標，抓放鍵拿起或放下。','可關簾防抄或再開啟修正，36秒結束，正確位置最多勝。'],controller:{type:'multi-button',columns:3,buttons:[{id:'left',label:'左'},{id:'up',label:'上'},{id:'right',label:'右'},{id:'pick',label:'抓放'},{id:'down',label:'下'},{id:'curtain',label:'遮簾'}]},scoring:{unit:'正確格'},create:ctx=>new Game(ctx)})

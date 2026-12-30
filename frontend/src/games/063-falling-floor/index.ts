@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { COLS, CRACK_DURATION, FallingFloorLogic, PLAYER_MAX_SPEED, ROWS, SURVIVOR_BONUS } from './logic'
+import { COLS, CRACK_DURATION, FallingFloorLogic, PLAYER_MAX_SPEED, ROWS } from './logic'
 import { buildFallingFloorScene, toWorldX, toWorldZ, type FallingFloorSceneRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -350,10 +350,10 @@ class FallingFloorGame implements MiniGame {
 export default defineGame({
   gameId: '063-falling-floor',
   thumbnail: '🕳️',
-  instructions: [
+  instructions: ({ survivorBonus }) => [
     `大家共用 ${COLS}×${ROWS} 塊懸空地磚，用搖桿移動並卡位搶地盤！`,
     `踩上完整地磚就會開始晃動變紅，${CRACK_DURATION} 秒後旋轉掉進雲海，停在原地必掉無疑`,
-    `踩空或跑出邊界即墜落淘汰！存活越久分數越高，最後站著或撐到結束額外 +${SURVIVOR_BONUS}（預設） 分`,
+    `踩空或跑出邊界即墜落淘汰！存活越久分數越高，最後站著或撐到結束${survivorBonus === undefined ? '另有加分' : survivorBonus ? `額外 +${survivorBonus} 分` : '沒有額外加分'}`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

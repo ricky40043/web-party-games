@@ -18,6 +18,6 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
  protected reconnect(id:string){this.prompt(id,'選門並進入',undefined,this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'最先逃出四層鬼屋者勝',29)}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'最先逃出鬼屋者勝',29)}
 }
-export default defineGame({gameId:'148-door-manor',thumbnail:'🚪',instructions:['左右搖桿選擇門，按鍵進入。','六扇門只有一扇通下一樓；錯門會傳送回同樓另一位置。','四層全部通過即可逃出，45秒無人逃出則平手。'],controller:{type:'joystick',actionButton:'進門'},scoring:{unit:'逃生分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'148-door-manor',thumbnail:'🚪',instructions:({floors})=>['左右搖桿選擇門，按鍵進入。','六扇門只有一扇通下一樓；錯門會傳送回同樓另一位置。','通過'+(floors?' '+floors+' 層':'全部樓層')+'即可逃出，45秒無人逃出則平手。'],controller:{type:'joystick',actionButton:'進門'},scoring:{unit:'逃生分'},create:ctx=>new Game(ctx)})

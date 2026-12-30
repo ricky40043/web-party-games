@@ -5,7 +5,7 @@ import { BatchStage } from '@/sdk/batch-176-stage'
 import { Logic } from './logic'
 class Game extends BatchStage<Logic>{
  protected logic!:Logic
- constructor(ctx:GameContext){super(ctx,"機械魚投球秀","搖桿向下選低魚嘴、向上選高魚嘴；按投球，預判魚嘴開合")}
+ constructor(ctx:GameContext){super(ctx,"機械魚投球秀","上下選魚嘴｜預判開合再投球")}
  private rigs:{jaws:THREE.Group[];mouths:THREE.Mesh[];projectiles:THREE.Mesh[]}[]=[]
  protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,(this.ctx.options?.throwMs ?? 350) / 1000);for(const {p,group} of this.stationGrid(5.4,7)){const jaws:THREE.Group[]=[],mouths:THREE.Mesh[]=[];for(let k=0;k<2;k++){const x=k?1.1:-1.1,y=k?2.55:1.15;const fish=new THREE.Group();group.add(fish);fish.position.set(x,y,-1.7);const body=ball(fish,.8,k?0x68aee6:0x6dc7bd);body.scale.set(1,1,.72);for(const sx of [-.36,.36]){ball(fish,.16,0xffffff,sx,.45,.53);ball(fish,.08,0x29384c,sx,.45,.66)}const mouth=box(fish,.94,.48,.12,0x172033,0,-.13,.67);mouths.push(mouth);const jaw=new THREE.Group();fish.add(jaw);jaw.position.set(0,-.3,.65);box(jaw,.97,.17,.36,0xf3b37b);jaws.push(jaw);box(group,.4,y,.4,0x41637e,x,y/2,-1.7)}const projectiles=Array.from({length:Math.ceil(.65/this.logic.throwMs)},()=>{
  const ballMesh=ball(group,.17,p.hex,0,.55,2.1)

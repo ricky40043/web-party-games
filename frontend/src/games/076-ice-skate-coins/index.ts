@@ -13,7 +13,6 @@ import {
   DIAMOND_LIFETIME,
   DIAMOND_VALUE,
   IceSkateCoinsLogic,
-  SNOWBALL_PENALTY,
   SNOWBALL_RADIUS,
   type Pickup,
 } from './logic'
@@ -670,10 +669,10 @@ class IceSkateCoins implements MiniGame {
 export default defineGame({
   gameId: '076-ice-skate-coins',
   thumbnail: '⛸️',
-  instructions: [
+  instructions: ({ snowballPenalty }) => [
     '用搖桿在超滑的溜冰場上滑行，享受冰面慣性與甩尾轉彎！',
     '收集金幣 🪙 (+10 分) 與限時閃耀冰鑽 💎 (+25 分)，小心對手輕微互撞搶位',
-    `閃開場上彈跳的雪球 ❄️！撞到會打滑暈眩並扣 ${SNOWBALL_PENALTY}（預設） 分，45 秒內最高分獲勝`,
+    `閃開場上彈跳的雪球 ❄️！撞到會打滑暈眩${snowballPenalty === undefined ? '並可能扣分' : snowballPenalty ? `並扣 ${snowballPenalty} 分` : '，但不扣分'}，45 秒內最高分獲勝`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },
