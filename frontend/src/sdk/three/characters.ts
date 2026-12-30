@@ -1,3 +1,4 @@
+import { sceneCleanup } from './scene-cleanup'
 import * as THREE from 'three'
 import { audienceYaw } from './audience'
 import type { RosterPlayer } from '../types'
@@ -137,10 +138,14 @@ export class PartyCharacter {
   private groundSpeed = 0
   private animTime = 0
   private animSpeed = 1
+  private labelRequested = true
   private labelSprite: THREE.Sprite | null = null
   private labelZoom = 1
   private model: AnimatedCharacterModel | null = null
   private attemptedModel = false
+  private retries = 0
+  private retryIn: number | null = null
+  private marker?: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>
   private modelLoadDeferred = false
   private modelGeneration = 0
   modelQuality: ModelQuality = 'fallback'
@@ -161,16 +166,46 @@ export class PartyCharacter {
     this.root.userData.partyCharacterAudit = { character: this.player.character, quality: this.modelQuality, animation: this.anim, action: this.action, motion: this.motion?.state ?? null, motionFallback: this.motion && !this.motion.usable ? this.motion.reason : null }
   }
 
+  private clearMarker() {
+    if (!this.marker) return
+    sceneCleanup.delete(this.marker)
+    if (this.labelSprite) this.labelSprite.visible = this.labelRequested
+    this.marker.removeFromParent()
+    this.marker.geometry.dispose()
+    this.marker.material.dispose()
+    this.marker = undefined
+  }
+
+  private modelFailed() {
+    this.bodyPivot.visible = false
+    if (!this.marker) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(.4,.57,32), new THREE.MeshBasicMaterial({
+        color: this.player.hex, side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: false,
+      }))
+      ring.name = 'model-fallback-ring'
+      ring.rotation.x = -Math.PI / 2
+      ring.position.y = .05
+      ring.renderOrder = 100
+      this.root.add(ring)
+      this.marker = ring
+      if (this.labelSprite) this.labelSprite.visible = true
+      sceneCleanup.set(ring, () => this.disposeModel())
+    }
+    if (this.retries < 2) this.retryIn = .5 * ++this.retries
+    else this.modelQuality = 'fallback'
+    this.auditModel()
+  }
+
   private tryApprovedModel() {
     if (this.modelLoadDeferred || this.attemptedModel || !this.root.parent || !hasPlayableModel(this.player.character)) return
     this.attemptedModel = true
     this.modelQuality = 'loading'
     this.auditModel()
     const generation = this.modelGeneration
-    const attached = () => { let node: THREE.Object3D | null = this.root; while (node) { if (node instanceof THREE.Scene) return true; node = node.parent } return false }
+    const attached = () => { let node: THREE.Object3D | null = this.root; while (node) { if (node instanceof THREE.Scene) return !node.userData.partyEngineDisposed; node = node.parent } return false }
     void loadCharacterModel(this.player.character).then(model => {
       if (generation !== this.modelGeneration || !attached()) { model?.dispose(); return }
-      if (!model) { this.modelQuality = 'fallback'; this.auditModel(); return }
+      if (!model) { this.modelFailed(); return }
       this.model = model
       this.handBone = undefined
       this.modelQuality = 'glb'
@@ -186,19 +221,27 @@ export class PartyCharacter {
       this.bodyPivot.rotation.z = 0
       // Reveal only after the selected model is attached and its animation initialized.
       model.update(this.anim, this.animSpeed, 0.016)
+      this.clearMarker()
       this.bodyPivot.visible = true
       this.auditModel()
     }).catch(() => {
-      if (generation !== this.modelGeneration) return
-      this.modelQuality = 'fallback'
-      this.bodyPivot.visible = false
-      this.auditModel()
+      if (generation !== this.modelGeneration || !attached()) return
+      this.motion?.dispose()
+      this.motion = null
+      this.model?.root.removeFromParent()
+      this.model?.dispose()
+      this.model = null
+      this.modelQuality = 'loading'
+      this.modelFailed()
     })
   }
 
   /** Called by scene owners when removing a character, including pending loads. */
   disposeModel() {
     this.modelGeneration++
+    this.retryIn = null
+    this.attemptedModel = true
+    this.clearMarker()
     if (hasPlayableModel(this.player.character)) this.bodyPivot.visible = false
     this.motion?.dispose()
     this.motion = null
@@ -540,7 +583,7 @@ export class PartyCharacter {
   /** 只藏身體、留著名牌：無敵閃爍時仍認得出是誰。不動 visible，那個由模型載入流程管理。 */
   setBodyHidden(hidden: boolean) { this.bodyPivot.scale.setScalar(hidden ? 1e-4 : 1) }
   /** Hides everything the game mounted on this character (board, tube, pack), leaving the body and the name tag. */
-  undress() { for (const o of this.root.children) if (o !== this.bodyPivot && o !== this.labelSprite) o.visible = false }
+  undress() { for (const o of this.root.children) if (o !== this.bodyPivot && o !== this.labelSprite && o !== this.marker) o.visible = false }
   private readonly straps: { prop: THREE.Object3D; at: 'back' | 'face'; offset: THREE.Vector3 }[] = []
   /**
    * Ties a prop to the back or the face, so that it leans and lies down with the body. `offset` and the prop's own
@@ -698,7 +741,8 @@ export class PartyCharacter {
   }
 
   setLabelVisible(visible: boolean) {
-    if (this.labelSprite) this.labelSprite.visible = visible
+    this.labelRequested = visible
+    if (this.labelSprite) this.labelSprite.visible = visible || !!this.marker
   }
 
   get currentAnim() {
@@ -711,6 +755,11 @@ export class PartyCharacter {
 
   update(dt: number) {
     if (this.gearGroup) this.gearGroup.rotation.y = this.bodyPivot.rotation.y
+    // 只隨場景更新倒數，暫停或銷毀後沒有獨立計時器。
+    if (this.retryIn !== null && (this.retryIn -= Math.max(0, dt)) <= 0) {
+      this.retryIn = null
+      this.attemptedModel = false
+    }
     this.tryApprovedModel()
     this.animTime += dt * this.animSpeed
     const t = this.animTime

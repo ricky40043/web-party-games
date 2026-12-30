@@ -281,4 +281,21 @@ describe('settle-performance: 結算停頓與資源回收', () => {
     expect(loadSpy).toHaveBeenCalledWith(player.character)
     ch.disposeModel()
   })
+
+  it.each([false,true])('只銷毀引擎也不會重試或補畫標示，銷毀前已失敗 %s', async failed => {
+    const engine = new PartyThreeEngine(document.createElement('div'))
+    const load = vi.spyOn(characterModel,'loadCharacterModel').mockRejectedValue(new Error('offline'))
+    const ch = new PartyCharacter(makeRoster(1)[0],0)
+    engine.scene.add(ch.root)
+    ch.update(.016)
+    if (failed) {
+      await new Promise<void>(resolve => setTimeout(resolve, 0))
+      expect(ch.root.getObjectByName('model-fallback-ring')).toBeDefined()
+    }
+    engine.dispose()
+    await new Promise<void>(resolve => setTimeout(resolve, 0))
+    ch.update(2)
+    expect(load).toHaveBeenCalledOnce()
+    expect(ch.root.getObjectByName('model-fallback-ring')).toBeUndefined()
+  })
 })
