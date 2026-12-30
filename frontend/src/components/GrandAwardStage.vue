@@ -4,6 +4,7 @@ import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import * as THREE from 'three'
 import { PartyCharacter } from '@/sdk/three/characters'
 import { ParticleSystem } from '@/sdk/three/particles'
+import { consumeInterval, createAwardTimeline, type AwardTimeline } from '@/sdk/three/award-timeline'
 import { hostQuality, QUALITY_PROFILES } from '@/sdk/three/quality'
 import {
   computeAdaptiveFrameIntervalMs,
@@ -22,7 +23,7 @@ export interface AwardEntry {
   player: PlayerView
 }
 
-const props = defineProps<{ entries: AwardEntry[] }>()
+const props = defineProps<{ entries: AwardEntry[]; timeline?: AwardTimeline }>()
 const mountRef = ref<HTMLElement | null>(null)
 const webglFailed = ref(false)
 
@@ -31,6 +32,7 @@ let scene: THREE.Scene | null = null
 let rafId = 0
 let frameTimer: ReturnType<typeof setTimeout> | undefined
 let initTimer: ReturnType<typeof setTimeout> | undefined
+let detachVisibility: (() => void) | null = null
 let disposed = false
 let resizeObs: ResizeObserver | null = null
 const chars: PartyCharacter[] = []
@@ -41,6 +43,8 @@ onMounted(() => {
   rafId = 0
   frameTimer = undefined
   initTimer = undefined
+  const activeTimeline = props.timeline ?? createAwardTimeline()
+  detachVisibility = props.timeline ? null : activeTimeline.attachVisibility()
   previousMotionGame = activeMotionGame(); setActiveMotionGame('awards')
   const container = mountRef.value
   if (!container) return
@@ -165,6 +169,7 @@ onMounted(() => {
 
   // 舞台後方旋轉巨型金色獎盃
   const trophyGroup = new THREE.Group()
+  trophyGroup.name = 'grand-award-trophy'
   trophyGroup.position.set(0, 4.9, -2.4)
   const cupMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.45, roughness: 0.16, metalness: 0.85 })
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.42, 1.35, 20), cupMat)
@@ -288,8 +293,7 @@ onMounted(() => {
     resizeObs.observe(container)
   }
 
-  let last = performance.now()
-  let elapsed = 0
+  const stepper = activeTimeline.createStepper()
   let confettiAcc = 0
   let sparkAcc = 0
   let minFrameIntervalMs = settings.adaptivePacing ? SOFTWARE_LOBBY_FRAME_INTERVAL_MS : 0
@@ -307,13 +311,12 @@ onMounted(() => {
     rafId = requestAnimationFrame(tick)
   }
 
-  const tick = (now: number) => {
+  const tick = () => {
     rafId = 0
     if (disposed) return
     const frameStart = performance.now()
-    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
-    last = now
-    elapsed += dt
+    const step = stepper.step()
+    const elapsed = step.elapsedSec
 
     // 電影感緩慢環繞運鏡
     const orbit = Math.sin(elapsed * 0.45) * 0.32
@@ -329,21 +332,23 @@ onMounted(() => {
       b.rotation.z = base + Math.sin(elapsed * (1.4 + i * 0.22) + i * 1.3) * 0.26
     })
 
-    confettiAcc += dt
-    if (confettiAcc >= 0.38) {
-      confettiAcc = 0
+    const confettiEmit = consumeInterval(confettiAcc, step.deltaSec, 0.38, 2)
+    confettiAcc = confettiEmit.nextAcc
+    for (let i = 0; i < confettiEmit.count; i++) {
       particles.spawnConfetti((Math.random() - 0.5) * 6, 6.2, (Math.random() - 0.5) * 2, scaleCount(24))
     }
-    sparkAcc += dt
-    if (sparkAcc >= 0.7) {
-      sparkAcc = 0
+    const sparkEmit = consumeInterval(sparkAcc, step.deltaSec, 0.7, 2)
+    sparkAcc = sparkEmit.nextAcc
+    for (let i = 0; i < sparkEmit.count; i++) {
       const side = Math.random() > 0.5 ? 1 : -1
       const c = sparkColors[Math.floor(Math.random() * sparkColors.length)]
       particles.spawnSparks(side * (3.5 + Math.random() * 3.5), 4.8 + Math.random() * 2.8, -1.8, c, scaleCount(28))
     }
 
-    chars.forEach((ch) => ch.update(dt))
-    particles.update(dt)
+    for (const subDt of step.subSteps) {
+      chars.forEach((ch) => ch.update(subDt))
+      particles.update(subDt)
+    }
     gl.render(s, camera)
     if (settings.adaptivePacing) {
       minFrameIntervalMs = computeAdaptiveFrameIntervalMs(performance.now() - frameStart, true)
@@ -367,6 +372,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   disposed = true
+  detachVisibility?.()
+  detachVisibility = null
   setActiveMotionGame(previousMotionGame)
   if (initTimer !== undefined) {
     clearTimeout(initTimer)

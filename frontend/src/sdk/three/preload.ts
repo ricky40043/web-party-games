@@ -1,6 +1,7 @@
 import { DETAILED_READY_GAMES, hostArtStyle } from './art-style'
-import { resolveAssetVariant } from './asset-system'
+import { resolveAssetVariant, selectPbrMapSlots } from './asset-system'
 import { DETAILED_THEMES, GAME_DETAILED_PROFILES } from './detailed-themes'
+import { hostQuality, type QualityTier } from './quality'
 
 /** Games that build their own detailed scene; everything else uses its theme's sky, ground and scenery. */
 export const OWN_SCENE_ASSETS: Readonly<Record<string, readonly string[]>> = {
@@ -35,11 +36,17 @@ export function preloadIds(gameId: string): string[] {
   return [...new Set([theme.groundPbr, theme.hdri, ...SHARED_SURFACES, ...(profile?.skipProps ? [] : theme.props.map((p) => p.id))])]
 }
 
-function urlsOf(id: string): string[] {
+function urlsOf(id: string, tier: QualityTier): string[] {
   const v = resolveAssetVariant(id, 'detailed')
   if (!v) return []
-  const maps = v.maps ? [v.maps.map, v.maps.normalMap, v.maps.roughnessMap, v.maps.emissiveMap] : []
+  const selected = selectPbrMapSlots(v.maps, tier)
+  const maps = [selected.map, selected.normalMap, selected.roughnessMap, selected.emissiveMap]
   return [v.url, ...maps.map((m) => m?.url)].filter((u): u is string => Boolean(u))
+}
+
+/** 依畫質層級列出某款精細版遊戲需要預載的檔案網址（去重、保留優先順序）。 */
+export function preloadUrls(gameId: string, tier: QualityTier = hostQuality.profile.tier): string[] {
+  return [...new Set(preloadIds(gameId).flatMap((id) => urlsOf(id, tier)))]
 }
 
 /** A .gltf is only an index; its mesh data and textures are separate files next to it. */
@@ -50,11 +57,30 @@ function linkedFiles(url: string, body: unknown): string[] {
   return [...buffers, ...images].flatMap(({ uri }) => (uri && !uri.startsWith('data:') ? [dir + uri] : []))
 }
 
-const requested = new Set<string>()
+export type PreloadFetcher = (url: string, signal?: AbortSignal) => Promise<unknown>
+
+export interface PreloadOptions {
+  get?: PreloadFetcher
+  signal?: AbortSignal
+  /** 停止派發佇列中尚未開始的下載（含新展開的 .gltf 附帶檔），但不中止已在傳輸中的請求。 */
+  stopDispatchSignal?: AbortSignal
+  tier?: QualityTier
+}
+
+const completed = new Set<string>()
+const inFlight = new Map<string, symbol>()
+const linkedByUrl = new Map<string, string[]>()
+
+/** 供測試重置模組級預載快取狀態。 */
+export function resetPreloadCacheForTest(): void {
+  completed.clear()
+  inFlight.clear()
+  linkedByUrl.clear()
+}
 
 /** fetch resolves on 404 and 503 too; an error page must not count as a downloaded asset. */
-async function download(url: string): Promise<ArrayBuffer> {
-  const res = await fetch(url, { priority: 'low' } as RequestInit)
+async function download(url: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  const res = await fetch(url, { priority: 'low', signal } as RequestInit)
   if (!res.ok) throw new Error(`${res.status} ${url}`)
   return res.arrayBuffer()
 }
@@ -63,17 +89,77 @@ async function download(url: string): Promise<ArrayBuffer> {
  * Downloads a game's ground, sky and scenery into the browser cache while the instructions are on screen. They used to
  * start downloading at the countdown, so the first round of a game was played on flat colours for several seconds.
  */
-export async function preloadGameAssets(gameId: string, get: (url: string) => Promise<unknown> = download) {
+export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFetcher | PreloadOptions = download) {
+  const opts: PreloadOptions = typeof getOrOptions === 'function' ? { get: getOrOptions } : getOrOptions
+  const get = opts.get ?? download
+  const signal = opts.signal
+  const stopDispatchSignal = opts.stopDispatchSignal
+  const tier = opts.tier ?? hostQuality.profile.tier
+  if (signal?.aborted || stopDispatchSignal?.aborted) return
   if (hostArtStyle.resolveEffective(gameId) !== 'detailed') return
+
+  const token = Symbol('preload-job')
   const queue: string[] = []
-  const add = (urls: string[]) => urls.forEach((url) => {
-    if (requested.has(url)) return
-    requested.add(url)
-    queue.push(url)
-  })
-  add(preloadIds(gameId).flatMap(urlsOf))
-  const worker = async () => {
-    for (let url = queue.shift(); url; url = queue.shift()) await get(url).then((body) => add(linkedFiles(url!, body))).catch(() => requested.delete(url!))
+  const queued = new Set<string>()
+  const expanded = new Set<string>()
+  const add = (urls: string[]) => {
+    if (signal?.aborted || stopDispatchSignal?.aborted) return
+    const pending = [...urls]
+    while (pending.length > 0) {
+      const url = pending.shift()!
+      if (completed.has(url)) {
+        if (!expanded.has(url)) {
+          expanded.add(url)
+          const linked = linkedByUrl.get(url)
+          if (linked?.length) pending.push(...linked)
+        }
+        continue
+      }
+      if (inFlight.has(url) || queued.has(url)) continue
+      queued.add(url)
+      queue.push(url)
+    }
   }
-  await Promise.all([worker(), worker(), worker()])
+  const onStopDispatch = () => {
+    queue.length = 0
+    queued.clear()
+  }
+  const onAbort = () => {
+    queue.length = 0
+    queued.clear()
+    for (const [url, owner] of inFlight) {
+      if (owner === token) inFlight.delete(url)
+    }
+  }
+  signal?.addEventListener('abort', onAbort, { once: true })
+  stopDispatchSignal?.addEventListener('abort', onStopDispatch, { once: true })
+
+  add(preloadUrls(gameId, tier))
+  const worker = async () => {
+    while (!signal?.aborted && !stopDispatchSignal?.aborted && queue.length > 0) {
+      const url = queue.shift()!
+      queued.delete(url)
+      if (completed.has(url) || inFlight.has(url)) continue
+      inFlight.set(url, token)
+      try {
+        const body = await get(url, signal)
+        const linked = linkedFiles(url, body)
+        if (!signal?.aborted) {
+          if (linked.length > 0) linkedByUrl.set(url, linked)
+          completed.add(url)
+          if (!stopDispatchSignal?.aborted) add(linked)
+        }
+      } catch {
+        // 失敗或中止皆不標記為完成，避免共用快取留下壞項目或永久略過
+      } finally {
+        if (inFlight.get(url) === token) inFlight.delete(url)
+      }
+    }
+  }
+  try {
+    await Promise.all([worker(), worker(), worker()])
+  } finally {
+    signal?.removeEventListener('abort', onAbort)
+    stopDispatchSignal?.removeEventListener('abort', onStopDispatch)
+  }
 }
