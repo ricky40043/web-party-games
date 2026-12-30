@@ -352,8 +352,10 @@ export class SpyEngine {
         forcedBreakTie = true
         this.consecutiveTies = 0
       }
+    } else {
+      // 完全無票會中斷連續平票，不能把前後兩次平票合算。
+      this.consecutiveTies = 0
     }
-    // 沒有任何票不算平票，不能讓它湊成「連續平票」而隨機淘汰人
 
     const noVotes = this.aliveSeats().some((s) => !s.isAI) && ![...this.votes.keys()].some((id) => !this.seat(id)?.isAI)
     this.consecutiveNoVotes = noVotes ? this.consecutiveNoVotes + 1 : 0

@@ -169,6 +169,26 @@ describe('304-who-is-spy logic', () => {
     expect(engine.lastVoteResult).toMatchObject({ isTie: true, forcedBreakTie: false, eliminatedId: null })
   })
 
+  it('兩次平票中間隔著無票輪，不算連續平票', () => {
+    const engine = new SpyEngine(makePlayers(4), { spyCount: 1, blankCount: 0 }, fixedRng(0))
+    const [a, b, c, d] = engine.seats
+    const tie = () => {
+      engine.startVoting()
+      engine.castVote(a.id, b.id)
+      engine.castVote(b.id, a.id)
+      engine.castVote(c.id, b.id)
+      engine.castVote(d.id, a.id)
+      expect(engine.lastVoteResult).toMatchObject({ isTie: true, forcedBreakTie: false, eliminatedId: null })
+    }
+    tie()
+    engine.nextRoundOrFinish()
+    skipRound(engine)
+    expect(engine.lastVoteResult?.noVotes).toBe(true)
+    engine.nextRoundOrFinish()
+    tie()
+    expect(engine.aliveSeats()).toHaveLength(4)
+  })
+
   it('有電腦補位時，電腦的票不算有人投票；電腦投出勝負則照勝負算', () => {
     let draws = 0
     for (let seed = 0; seed < 60; seed++) {
