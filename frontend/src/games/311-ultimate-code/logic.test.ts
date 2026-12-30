@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RosterPlayer } from '@/sdk/types'
+import { seededRandom } from '@/sdk/random'
 import { UltimateCodeEngine } from './logic'
 
 function makePlayers(count: number): RosterPlayer[] {
@@ -25,19 +26,19 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
   it('初始化區間與選項，且炸彈嚴格落在 (1, maxRange) 之間', () => {
     const players = makePlayers(4)
     // r = 0 -> 炸彈應為 2；r = 0.999 -> 炸彈應為 99
-    const lowEngine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 3, turnSeconds: 15 }, fixedRng([0]))
+    const lowEngine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 3, turnSeconds: 15, first: 0 }, fixedRng([0]))
     expect(lowEngine.min).toBe(1)
     expect(lowEngine.max).toBe(100)
     expect(lowEngine.submitGuess('p1', 2).outcome).toBe('boom')
 
-    const highEngine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 3, turnSeconds: 15 }, fixedRng([0.99999]))
+    const highEngine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 3, turnSeconds: 15, first: 0 }, fixedRng([0.99999]))
     expect(highEngine.submitGuess('p1', 99).outcome).toBe('boom')
   })
 
   it('嚴格驗證邊界與回合：不允許等於 min/max、範圍外、小數、非當回合玩家', () => {
     const players = makePlayers(3)
     // maxRange=100, r=0.5 -> 2 + floor(0.5 * 98) = 51
-    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 2, turnSeconds: 15 }, fixedRng([0.5]))
+    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 2, turnSeconds: 15, first: 0 }, fixedRng([0.5]))
 
     // 非當回合玩家拒絕
     expect(engine.submitGuess('p2', 30).ok).toBe(false)
@@ -77,7 +78,7 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
   it('嚴格防作弊：guessing 階段絕不洩漏炸彈數字給任何玩家視圖或公開快照', () => {
     const players = makePlayers(4)
     // r = 0.42 -> 2 + floor(0.42 * 98) = 2 + 41 = 43
-    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 3, turnSeconds: 15 }, fixedRng([0.42]))
+    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 3, turnSeconds: 15, first: 0 }, fixedRng([0.42]))
 
     // 進行幾步安全縮圈（避開 43）
     expect(engine.submitGuess('p1', 20).outcome).toBe('higher')
@@ -107,7 +108,7 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
   it('中彈計分正確：中彈者 +0 並 hits++，其餘全員 +100 分', () => {
     const players = makePlayers(4)
     // 第一局炸彈 = 51，第二局炸彈 = 26
-    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 2, turnSeconds: 15 }, fixedRng([0.5, 0.25]))
+    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 2, turnSeconds: 15, first: 0 }, fixedRng([0.5, 0.25]))
 
     expect(engine.submitGuess('p1', 51).outcome).toBe('boom')
     expect(engine.phase).toBe('boom')
@@ -156,7 +157,7 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
   it('逾時會自動代投安全數，且僅剩唯一炸彈時直接引爆避免死結', () => {
     const players = makePlayers(2)
     // 炸彈 = 2 + floor(0.5 * 8) = 6 (maxRange = 10 -> 1..10, 可猜 2..9)
-    const engine = new UltimateCodeEngine(players, { maxRange: 10, rounds: 1, turnSeconds: 10 }, fixedRng([0.5, 0.2]))
+    const engine = new UltimateCodeEngine(players, { maxRange: 10, rounds: 1, turnSeconds: 10, first: 0 }, fixedRng([0.5, 0.2]))
 
     // 逾時自動代投安全數（不得踩中 6）
     const evt = engine.tick(10.1)
@@ -166,7 +167,7 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
     expect(engine.history[0].guess).not.toBe(6)
 
     // 手動逼到只剩 5 < n < 7（唯一合法數 6）
-    const engine2 = new UltimateCodeEngine(players, { maxRange: 10, rounds: 1, turnSeconds: 10 }, fixedRng([0.5]))
+    const engine2 = new UltimateCodeEngine(players, { maxRange: 10, rounds: 1, turnSeconds: 10, first: 0 }, fixedRng([0.5]))
     expect(engine2.submitGuess('p1', 5).outcome).toBe('higher')
     expect(engine2.submitGuess('p2', 7).outcome).toBe('lower')
     expect(engine2.availableCount).toBe(1)
@@ -180,7 +181,7 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
 
   it('斷線玩家於尚有在線玩家時自動跳過，不卡住回合', () => {
     const players = makePlayers(3)
-    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 1, turnSeconds: 15 }, fixedRng([0.5]))
+    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 1, turnSeconds: 15, first: 0 }, fixedRng([0.5]))
     engine.setOnline('p1', false)
     const evt = engine.tick(1)
     expect(evt.event).toBe('skip-offline')
@@ -189,7 +190,7 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
 
   it('支援 2～8 人滿編與不同選項，forceFinish 可安全取得 GameResult', () => {
     const eightPlayers = makePlayers(8)
-    const engine = new UltimateCodeEngine(eightPlayers, { maxRange: 1000, rounds: 5, turnSeconds: 20 }, fixedRng([0.3]))
+    const engine = new UltimateCodeEngine(eightPlayers, { maxRange: 1000, rounds: 5, turnSeconds: 20, first: 0 }, fixedRng([0.3]))
     expect(engine.turnOrder).toHaveLength(8)
     expect(engine.initialMax).toBe(1000)
     expect(engine.totalRounds).toBe(5)
@@ -204,7 +205,7 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
   it('緊張度隨區間縮小嚴格上升，歷史縮圈紀錄完整記錄新區間', () => {
     const players = makePlayers(2)
     // maxRange=100, r=0.5 -> 炸彈 51
-    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 1, turnSeconds: 15 }, fixedRng([0.5]))
+    const engine = new UltimateCodeEngine(players, { maxRange: 100, rounds: 1, turnSeconds: 15, first: 0 }, fixedRng([0.5]))
     const t0 = engine.tension
     engine.submitGuess('p1', 25)
     const t1 = engine.tension
@@ -226,4 +227,14 @@ describe('311-ultimate-code UltimateCodeEngine', () => {
       auto: false,
     })
   })
+})
+
+it.each([2, 3, 8])('%i 人：第一位先手由本局亂數決定，機會均等', (n) => {
+  const count = new Map<string, number>()
+  for (let seed = 0; seed < 400; seed++) {
+    const id = new UltimateCodeEngine(makePlayers(n), { maxRange: 100 }, seededRandom('first' + seed)).currentPlayerId()
+    count.set(id, (count.get(id) ?? 0) + 1)
+  }
+  expect(count.size).toBe(n)
+  expect(Math.max(...count.values())).toBeLessThan((400 / n) * 1.5)
 })

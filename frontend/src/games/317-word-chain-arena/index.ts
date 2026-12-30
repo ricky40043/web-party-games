@@ -562,6 +562,7 @@ function create(ctx: GameContext): MiniGame {
       if (res.ok) {
         lastTickWholeSec = Math.ceil(engine.remainingSec)
         playPassSfx()
+        if (engine.phase === 'finished') return finishNow()
         syncPlayers()
         renderState()
       }
@@ -751,6 +752,7 @@ function create(ctx: GameContext): MiniGame {
         if (res.ok) {
           lastTickWholeSec = Math.ceil(engine.remainingSec)
           playPassSfx()
+          if (engine.phase === 'finished') return finishNow()
           syncPlayers()
           renderState()
         }
@@ -761,6 +763,7 @@ function create(ctx: GameContext): MiniGame {
         if (res.ok) {
           lastTickWholeSec = Math.ceil(engine.remainingSec)
           playPassSfx()
+          if (engine.phase === 'finished') return finishNow()
           syncPlayers()
           renderState()
         } else {
@@ -818,6 +821,7 @@ function create(ctx: GameContext): MiniGame {
     resume() { ctx.audio.resumeBgm?.() },
     onPlayerDisconnected(playerId: string) {
       const changed = engine.setOnline(playerId, false)
+      if (engine.phase === 'finished') return finishNow()
       syncPlayers()
       if (changed) {
         lastTickWholeSec = Math.ceil(engine.remainingSec)
@@ -871,6 +875,7 @@ export default defineGame({
   instructions: [
     '每輪抽出一個主題分類（一般／聖誕快手／混合），依序輪到每位玩家在限時內說出或輸入不重複詞彙',
     '支援 1 人單機大螢幕主持與 2～8 人連線雙模式：接詞成功 +20 分並重置倒數，大螢幕提供超大主持按鈕',
+    '第一棒由抽籤決定；最後一輪失誤後，還少一次機會的人會各補一棒，讓每人次數相同',
     '口頭模式喊完詞彙按下大按鈕交棒；打字模式自動檢查非空與防重複，並累積大螢幕詞語泡泡牆',
   ],
   thumbnail: '🔗',

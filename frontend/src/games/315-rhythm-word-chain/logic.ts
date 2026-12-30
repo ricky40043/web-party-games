@@ -16,6 +16,8 @@ export interface RhythmChainOptions {
   answerBeats?: number
   /** 0=現場口頭／單機大螢幕主持按過關，1=手機打字送出 */
   inputMode?: number
+  /** 先手的名單位置；正式遊戲不填，由本局亂數抽 */
+  first?: number
 }
 
 export interface ChainWordEntry {
@@ -269,8 +271,10 @@ export class RhythmWordChainEngine {
       })
     }
 
-    this.activePlayerId = this.players[0]?.id ?? ''
     this.topic = this.drawNextTopic()
+    // 先手由本局亂數決定，不固定名單首位
+    const n = this.players.length
+    this.activePlayerId = n ? this.players[options.first ?? Math.floor(this.rng() * n) % n].id : ''
   }
 
   private drawNextTopic(): RhythmTopicItem {
