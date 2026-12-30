@@ -14,4 +14,4 @@ protected visual(id:string){return {kind:'grid' as const,title:this.status(id),r
 protected extraHud(g:CanvasRenderingContext2D){this.options.forEach((o,i)=>{const v=o.getWorldPosition(new THREE.Vector3());v.y+=.7;v.project(this.engine.camera);draw.text(g,String(i+1),(v.x+1)*960,(1-v.y)*540,34,'#fff')});draw.statusLine(g,'每10秒結算｜同選衝突｜入口不符沉沒｜先跨 '+this.logic.goal+' 格',26)}
 
 }
-export default defineGame({gameId:"286-lava-block-path",thumbnail:"🧩",instructions:({goal})=>["搖桿左右換橋塊，兩排時上下換排，按確認鎖定；5～6 人有 6 塊，7～8 人有 8 塊。","同選或入口不符不能前進。","先跨越"+(goal?" "+goal+" 格":"指定格數的")+"熔岩者勝。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"286-lava-block-path",thumbnail:"🧩",instructions:({goal})=>["搖桿左右換橋塊，兩排時上下換排，按確認鎖定；人越多橋塊越多。","同選或入口不符不能前進。","先跨越"+(goal?" "+goal+" 格":"指定格數的")+"熔岩者勝。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
