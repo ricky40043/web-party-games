@@ -288,7 +288,7 @@ export class ArrowRouteLogic {
       const points = this.history.map((h) => h[id]).join('+') || 0
       const reached = this.reached.get(id) ?? 0
       // 沒走到出口也有分：依離出口多近排名次給分
-      out[id] = reached === this.mazes.length ? `到達 ${reached}/${this.mazes.length}（${points}）` : `到達 ${reached}/${this.mazes.length}，沒到的依距離排名給分（${points}）`
+      out[id] = reached === this.mazes.length ? `到達 ${reached}/${this.mazes.length}（${points}）` : `到達 ${reached}/${this.mazes.length}・依距離 ${points}`
     }
     return out
   }
