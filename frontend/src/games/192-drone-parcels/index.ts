@@ -13,5 +13,11 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){return (id===this.logic.solo?'無人機：可偷取｜紅區交貨':'地面搬運：自動拾取｜藍區交貨')+'｜'+this.logic.held(id).length+'/2'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊交貨 '+this.logic.total(0)+'　｜　藍隊交貨 '+this.logic.total(1))}
  protected teams(){return this.logic.teamOf}
+ protected details() {
+  return Object.fromEntries(this.logic.ids.map(id => {
+   const side = this.logic.side(id)
+   return [id, (side === 0 ? '紅隊 ' : '藍隊 ') + this.logic.total(side) + ' 件']
+  }))
+ }
 }
 export default defineGame({gameId:"192-drone-parcels",thumbnail:"📦",instructions:["地面隊靠近包裹自動拾取，每人最多兩件，到藍色裝貨區交貨。","無人機靠近包裹或搬運者按取貨，到紅色裝貨區按交貨。","時間到，交貨件數最多的隊伍勝；未交貨不計分。"],controller:{"type":"joystick","actionButton":"取／交貨"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})

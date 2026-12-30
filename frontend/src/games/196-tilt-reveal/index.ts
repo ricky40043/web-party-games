@@ -12,6 +12,11 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){const b=this.logic.boards[id];return b.finish>=0?'翻圖完成！':'已翻開 '+b.revealed.filter(Boolean).length+'/16 格'}
  protected visual(id:string){const b=this.logic.boards[id];return {kind:'grid' as const,title:'翻圖板｜● 是滾球',rows:4,cols:4,cells:b.revealed.map((v,i)=>({text:i===Math.floor(b.z+2)*4+Math.floor(b.x+2)?'●':v?'✓':'',color:v?'#52bba9':'#8a7966',selected:v}))}}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'球滑過格子即翻開｜靠近板邊加大傾斜',26)}
- 
+ protected details() {
+  return Object.fromEntries(this.logic.ids.map(id => {
+   const finish = this.logic.boards[id].finish
+   return [id, finish >= 0 ? '完成 ' + finish.toFixed(3) + ' 秒' : this.logic.players[id].score + '/16 格']
+  }))
+ }
 }
 export default defineGame({gameId:"196-tilt-reveal",thumbnail:"🖼️",instructions:["搖桿控制角色走動，靠近哪邊就讓那邊的板面傾斜。","利用滾球慣性翻遍 16 格；跳躍時短暫減少重心影響。","先翻完圖者勝，未翻完依格數比較。"],controller:{"type":"joystick","actionButton":"跳躍"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
