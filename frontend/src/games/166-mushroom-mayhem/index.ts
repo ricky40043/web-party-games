@@ -11,6 +11,7 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){this.blocks.forEach((m,i)=>{m.visible=!this.logic.blocks[i].broken;m.rotation.y=Math.sin(now*2+i)*.08});this.prize.visible=!!this.logic.power;if(this.logic.power){this.prize.position.set(this.logic.power.x,.15,-this.logic.power.y);this.prize.rotation.y=now*3}for(const id of this.logic.ids){const p=this.logic.players[id],c=this.chars.get(id)!;c.root.visible=!p.out;c.root.position.set(p.x,0,-p.y);c.root.scale.setScalar(this.logic.giant===id?2.25:1);const moving=Math.hypot(p.dx,p.dy)>.15;c.setAnimation(now-p.last<.22?'attack':moving?'run':'idle');if(moving)c.setFacing(Math.atan2(p.dx,-p.dy))}this.engine.canvas.dataset.previewMush=JSON.stringify({players:this.logic.ids.map(id=>({...this.logic.players[id],id})),blocks:this.logic.blocks,power:this.logic.power,giant:this.logic.giant,now})}
  protected isOver(){return this.logic.over()||super.isOver()}
+ protected details(){return Object.fromEntries(this.logic.ids.map(id=>[id,this.logic.players[id].out?'已淘汰':'存活到最後']))}
  protected scores(){return this.logic.scores()}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.logic.giant?'巨大化 '+Math.max(0,this.logic.until-this.now).toFixed(1)+' 秒':'尋找強化道具')}
 }
