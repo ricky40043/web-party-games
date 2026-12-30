@@ -559,6 +559,68 @@ func TestHostReloadRestartsRound(t *testing.T) {
 	}
 }
 
+// 主畫面斷線時算出的結果：接回身分前送會被拒收，接回後重送才算，重複送只計一次。
+func TestHostResendsResultAfterReconnect(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
+	rid, _ := startRound(t, h, []*tc{a, b}, []string{"g-a"})
+	result := map[string]any{"roundId": rid, "scores": map[string]float64{a.playerID: 2, b.playerID: 1}}
+	_ = h.conn.Close()
+	a.expect("ROUND_PAUSED")
+
+	h2 := e.dial(t)
+	h2.send("ROUND_RESULT", result)
+	if d := h2.expect("ERROR"); d["code"] != "NOT_IN_ROOM" {
+		t.Fatalf("接回前不應接受結算: %v", d)
+	}
+	h2.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "hostToken": h.hostToken, "liveRoundId": rid})
+	h2.expect("REJOIN_SUCCESS")
+	h2.send("ROUND_RESULT", result)
+	if d := h2.expect("ROUND_SETTLED"); d["duplicate"] == true {
+		t.Fatal("第一次結算不應是重複")
+	}
+	a.expect("ROUND_SETTLED")
+
+	// 確認訊息沒收到又斷線、重整再送，都只會拿回第一次的結果
+	_ = h2.conn.Close()
+	h3 := e.dial(t)
+	h3.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "hostToken": h.hostToken})
+	h3.expect("REJOIN_SUCCESS")
+	h3.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": map[string]float64{b.playerID: 9}})
+	d := h3.expect("ROUND_SETTLED")
+	if d["duplicate"] != true {
+		t.Fatal("重送應標示為重複")
+	}
+	for _, raw := range d["snapshot"].(map[string]any)["players"].([]any) {
+		p := raw.(map[string]any)
+		if want := map[string]float64{a.playerID: 100, b.playerID: 80}[p["id"].(string)]; p["total"] != want {
+			t.Fatalf("累計應為 %v，實際 %v", want, p["total"])
+		}
+	}
+	a.none("ROUND_SETTLED", 100*time.Millisecond)
+}
+
+// 手機換了連線、舊連線還沒斷：主畫面只會收到接回通知，新連線收得到之後的狀態。
+func TestPlayerTakeoverNotifiesHost(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	a, b := e.player(t, h.roomID), e.player(t, h.roomID)
+	rid, _ := startRound(t, h, []*tc{a, b}, []string{"g-a"})
+	h.collect("PLAYER_CONNECTION", 50*time.Millisecond)
+	a2 := e.dial(t)
+	a2.send("REJOIN_ROOM", map[string]any{"roomId": h.roomID, "playerId": a.playerID, "playerToken": a.token})
+	a2.expect("REJOIN_SUCCESS")
+	got := h.collect("PLAYER_CONNECTION", 200*time.Millisecond)
+	if len(got) != 1 || got[0]["playerId"] != a.playerID || got[0]["connected"] != true {
+		t.Fatalf("主畫面應只收到一次接回: %v", got)
+	}
+	h.send("HOST_TO_PLAYERS", map[string]any{"roundId": rid, "targets": []string{a.playerID}, "state": map[string]any{"role": "spy"}})
+	if s := a2.expect("CONTROLLER_STATE")["state"].(map[string]any); s["role"] != "spy" {
+		t.Fatal(s)
+	}
+}
+
 func TestDeadlineAbortsRound(t *testing.T) {
 	e := newEnv(t, func(tm *match.Timing) { tm.Grace = 100 * time.Millisecond })
 	h := e.host(t)
