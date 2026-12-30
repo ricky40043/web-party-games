@@ -60,8 +60,11 @@ export interface BingoPlayerView {
   wishNumber: number | null
   feedback: BingoCellFeedback | null
   leaderboard: BingoLeaderboardRow[]
-  winnerId: string | null
+  /** 冠軍；搶先連線只有一位，逾時結算同分時並列 */
+  winnerIds: string[]
   winnerName: string | null
+  /** 有人達成目標連線（不是逾時結算） */
+  bingo: boolean
   isWinner: boolean
 }
 
@@ -185,7 +188,8 @@ export class PartyBingoEngine {
 
   nextCallIn: number
   graceRemaining = FINAL_GRACE_SECONDS
-  winnerId: string | null = null
+  winnerIds: string[] = []
+  bingo = false
   private feedbackSeq = 0
   private winSeq = 0
   lastCalledAtSeq = 0
@@ -313,11 +317,12 @@ export class PartyBingoEngine {
     }
 
     let won = false
-    if (p.lines >= this.targetLines && !this.winnerId) {
+    if (p.lines >= this.targetLines && !this.bingo) {
       this.winSeq += 1
       p.reachedAtSeq = this.winSeq
       p.score += BINGO_BONUS
-      this.winnerId = p.id
+      this.bingo = true
+      this.winnerIds = [p.id]
       this.phase = 'finished'
       this.assignRanks()
       this.setFeedback(p, 'bingo', `🎉 BINGO！搶先達成 ${p.lines} 條連線！+${BINGO_BONUS} 冠軍獎勵`, num)
@@ -393,11 +398,13 @@ export class PartyBingoEngine {
       score: p.score,
       rank: p.rank,
       online: p.online,
-      isWinner: this.winnerId === p.id,
+      isWinner: this.winnerIds.includes(p.id),
       wishNumber: p.wishNumber,
     }))
     rows.sort((a, b) => {
       if (a.isWinner !== b.isWinner) return a.isWinner ? -1 : 1
+      // 結算後以分數為準，名次才會和正式結果一致
+      if (this.phase === 'finished' && b.score !== a.score) return b.score - a.score
       if (b.lines !== a.lines) return b.lines - a.lines
       if (b.score !== a.score) return b.score - a.score
       if (b.markedCount !== a.markedCount) return b.markedCount - a.markedCount
@@ -419,20 +426,22 @@ export class PartyBingoEngine {
     })
   }
 
+  winnerNames(): string | null {
+    return this.winnerIds.map((id) => this.playerMap.get(id)?.name ?? '').join('、') || null
+  }
+
   forceFinish() {
     if (this.phase === 'finished') return
     this.phase = 'finished'
-    if (!this.winnerId) {
-      const top = this.leaderboard()[0]
-      if (top) this.winnerId = top.id
-    }
+    // 沒有人連線成功：分數最高的人並列冠軍，和正式名次一致；全場 0 分就沒有冠軍
+    const top = Math.max(0, ...this.allPlayers().map((p) => p.score))
+    if (top > 0) this.winnerIds = this.allPlayers().filter((p) => p.score === top).map((p) => p.id)
     this.assignRanks()
   }
 
   playerView(playerId: string): BingoPlayerView | null {
     const p = this.playerMap.get(playerId)
     if (!p) return null
-    const winner = this.winnerId ? this.playerMap.get(this.winnerId) : null
     const lb = this.leaderboard()
     const rank = lb.find((row) => row.id === p.id)?.rank ?? 0
     return {
@@ -456,9 +465,10 @@ export class PartyBingoEngine {
       wishNumber: p.wishNumber,
       feedback: p.feedback ? { ...p.feedback } : null,
       leaderboard: lb,
-      winnerId: this.winnerId,
-      winnerName: winner?.name ?? null,
-      isWinner: this.winnerId === p.id,
+      winnerIds: [...this.winnerIds],
+      winnerName: this.winnerNames(),
+      bingo: this.bingo,
+      isWinner: this.winnerIds.includes(p.id),
     }
   }
 
@@ -468,7 +478,7 @@ export class PartyBingoEngine {
     const details: Record<string, string> = {}
     for (const p of this.allPlayers()) {
       scores[p.id] = p.score
-      const trophy = this.winnerId === p.id ? ' 🏆' : ''
+      const trophy = this.winnerIds.includes(p.id) ? ' 🏆' : ''
       details[p.id] = `${p.lines} 條連線・劃中 ${p.marked.size} 格${trophy}`
     }
     return { scores, details }

@@ -14,4 +14,4 @@ protected visual(id:string){return {kind:'grid' as const,title:this.status(id),r
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(this.logic.revealed?'異類為 '+(this.logic.odd[this.logic.round]+1):'觀察升降閘門後的異類，答對越快越高分'),27)}
 
 }
-export default defineGame({gameId:"284-shutter-odd-one",thumbnail:"🔎",instructions:["觀察遮板間歇露出的水果。","搖桿選異類、按確認，答對越快越高分。","五輪累積得分，後兩輪注意尺寸。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"284-shutter-odd-one",thumbnail:"🔎",instructions:({rounds})=>["觀察遮板間歇露出的水果。","搖桿選異類、按確認，答對越快越高分。",(rounds?"共 "+rounds+" 輪，":"")+"累積得分最高者勝。"+((rounds??0)>3?"第 4 輪起改比尺寸。":"")],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

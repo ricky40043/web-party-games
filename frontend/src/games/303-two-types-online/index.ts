@@ -411,7 +411,7 @@ function create(ctx: GameContext): MiniGame {
       <header class="ps-header tt-header">
         <div class="ps-header-group">
           <span class="ps-badge tt-title-badge">2種人連線版</span>
-          <span class="ps-badge tt-round-badge">第 ${engine.round} / ${engine.opts.questionCount} 題</span>
+          <span class="ps-badge tt-round-badge">第 ${engine.round} / ${engine.totalRounds} 題</span>
           <span class="ps-badge tt-cat-badge">${escapePartyHtml(categoryLabel(q.category))}</span>
         </div>
         <div class="ps-header-group">
@@ -422,7 +422,7 @@ function create(ctx: GameContext): MiniGame {
             ${ctx.practice && engine.phase === 'answering' ? '<button data-act="autofill" class="ps-btn tt-btn tt-btn-autofill">🤖 電腦作答</button>' : ''}
             ${engine.phase === 'answering'
               ? '<button data-act="reveal" class="ps-btn tt-btn tt-btn-reveal">提早揭曉</button>'
-              : `<button data-act="next" class="ps-btn tt-btn tt-btn-next">${engine.round >= engine.opts.questionCount ? '看最終成績' : '下一題 →'}</button>`}
+              : `<button data-act="next" class="ps-btn tt-btn tt-btn-next">${engine.round >= engine.totalRounds ? '看最終成績' : '下一題 →'}</button>`}
           </div>
         </div>
       </header>
@@ -456,7 +456,7 @@ function create(ctx: GameContext): MiniGame {
                 <div style="width:${pctB}%;background:#06b6d4;transition:width .4s;"></div>
               </div>
               <div class="tt-reveal-summary">
-                ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・主角獲得「${escapePartyHtml(rev.subjectBonusLabel)}」+${rev.subjectBonus} 分` : '主角未在時間內選擇，本題不計分'}
+                ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・${rev.duel ? '兩人局：主角這題不得分' : rev.guesserCount ? `主角得 ${rev.guesserCount} 位猜題者的平均 +${rev.subjectBonus} 分` : '沒有人猜題，主角 0 分'}` : '主角未在時間內選擇，本題不計分'}
               </div>
             </div>` : `
             <div class="tt-hint">
@@ -623,7 +623,8 @@ export default defineGame({
   instructions: [
     '每題公平輪流指定一位玩家當「👑 主角」，只有主角可以換題（最多依設定次數）',
     '所有人在手機上選擇 A 或 B：主角選真實想法，其他人猜主角會選哪一個',
-    '猜中主角選項加分（越快越高）；主角獲多數猜中或全場猜錯皆有額外獎勵',
+    '猜中主角選項加分（越快越高）；主角得到有作答猜題者的平均分，四捨五入，沒人作答就 0 分',
+    '只有兩人時：主角該題不得分，只有猜題者得分；兩人輪流當主角，題數是奇數會多加一題，讓猜題次數相同',
   ],
   thumbnail: '🎭',
   controller: { type: 'multi-button', twoTypesPad: true },

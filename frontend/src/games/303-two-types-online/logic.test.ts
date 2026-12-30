@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { seededRandom } from '@/sdk/random'
 import type { RosterPlayer } from '@/sdk/types'
 import { CATEGORY_LABELS, TWO_TYPES_QUESTIONS, TwoTypesEngine, categoryLabel } from './logic'
 
@@ -76,7 +77,7 @@ describe('303-two-types-online logic', () => {
     expect(engine.reroll(subjectId)).toBe(false)
   })
 
-  it('全員作答自動揭曉並正確計算默契王與最難猜加分', () => {
+  it('全員作答自動揭曉並主角得猜題者平均分', () => {
     const engine = new TwoTypesEngine(makePlayers(3), { questionCount: 2, answerSeconds: 30 }, fixedRng([0]))
     const subjectId = engine.subjectId
     const [g1, g2] = engine.players.filter((p) => p.id !== subjectId)
@@ -86,15 +87,15 @@ describe('303-two-types-online logic', () => {
     expect(engine.phase).toBe('reveal')
     expect(engine.stats.get(g1.id)!.score).toBe(150) // 100 + 滿時間 50
     expect(engine.stats.get(g2.id)!.score).toBe(0)
-    expect(engine.stats.get(subjectId)!.score).toBe(30) // 1/2 猜對 => 默契王 +30
-    expect(engine.lastReveal?.subjectBonusLabel).toBe('默契王')
+    expect(engine.stats.get(subjectId)!.score).toBe(75) // (150 + 0) / 2
+    expect(engine.lastReveal).toMatchObject({ guesserCount: 2, subjectBonus: 75 })
 
     engine.nextRound()
     const s2 = engine.subjectId
     const others2 = engine.players.filter((p) => p.id !== s2)
     engine.choose(s2, 'B')
     others2.forEach((p) => engine.choose(p.id, 'A'))
-    expect(engine.lastReveal?.subjectBonusLabel).toBe('最難猜')
+    expect(engine.lastReveal?.subjectBonus).toBe(0) // 全部猜錯，平均 0
     expect(engine.nextRound()).toBe(true)
     const res = engine.getResult()
     expect(Object.keys(res.scores)).toHaveLength(3)
@@ -109,5 +110,138 @@ describe('303-two-types-online logic', () => {
     expect(engine.phase).toBe('reveal')
     expect(engine.lastReveal?.subjectChoice).toBeNull()
     expect(engine.stats.get(others[0].id)!.score).toBe(0)
+  })
+
+  it('主角平均分四捨五入；沒作答的人不列入；沒有人作答得 0 分', () => {
+    const play = (n: number, picks: (string | null)[], left: number) => {
+      const engine = new TwoTypesEngine(makePlayers(n), { questionCount: 1, answerSeconds: 30 }, fixedRng([0]))
+      engine.choose(engine.subjectId, 'A')
+      engine.players.filter((p) => p.id !== engine.subjectId).forEach((p, i) => picks[i] && engine.choose(p.id, picks[i] as 'A' | 'B'))
+      if (engine.phase === 'answering') {
+        engine.tick(30 - left)
+        engine.reveal()
+      }
+      return engine.stats.get(engine.subjectId)!.score
+    }
+    expect(play(4, ['A', 'B', 'B'], 30)).toBe(50) // 150 / 3
+    expect(play(4, ['A', 'A', null], 0)).toBe(100) // 兩人都 100，沒作答的人不拉低平均
+    expect(play(4, ['A', 'A', 'B'], 30)).toBe(100)
+    expect(play(4, ['A', 'B', null], 0.6)).toBe(51) // 101 / 2 = 50.5，四捨五入
+    expect(play(4, [null, null, null], 0)).toBe(0)
+  })
+
+  it('題數不是人數倍數時，多當一次主角的人總分不會明顯偏高或偏低', () => {
+    for (const n of [3, 4, 5, 6, 7, 8]) for (const questionCount of [3, 5, 8, 10]) {
+      if (questionCount % n === 0) continue
+      const rnd = seededRandom(`303-${n}-${questionCount}`)
+      const sum = [0, 0]
+      const count = [0, 0]
+      for (let game = 0; game < 1500; game++) {
+        const engine = new TwoTypesEngine(makePlayers(n), { questionCount }, rnd)
+        do {
+          engine.remainingSec = 30 * rnd()
+          for (const p of engine.players) engine.choose(p.id, rnd() < 0.5 ? 'A' : 'B')
+        } while (!engine.nextRound())
+        const least = Math.min(...[...engine.stats.values()].map((s) => s.subjectCount))
+        for (const s of engine.stats.values()) {
+          const k = s.subjectCount > least ? 1 : 0
+          sum[k] += s.score
+          count[k]++
+        }
+      }
+      const [few, many] = [sum[0] / count[0], sum[1] / count[1]]
+      expect(Math.abs(many / few - 1), `${n} 人 ${questionCount} 題`).toBeLessThan(0.06)
+    }
+  })
+
+  it('兩人局：主角不得分、輪流當主角，奇數題補 1 題讓猜題次數相同', () => {
+    for (const questionCount of [1, 3, 5, 8, 10]) for (let seed = 0; seed < 20; seed++) {
+      const engine = new TwoTypesEngine(makePlayers(2), { questionCount, answerSeconds: 30 }, seededRandom(`duel-${seed}`))
+      const total = questionCount + (questionCount % 2)
+      let last = ''
+      do {
+        expect(engine.playerView('p1')).toMatchObject({ totalRounds: total, duel: true })
+        expect(engine.subjectId).not.toBe(last)
+        last = engine.subjectId
+        for (const p of engine.players) engine.choose(p.id, 'A')
+        expect(engine.stats.get(last)!.lastEarned).toBe(0)
+        expect(engine.lastReveal).toMatchObject({ duel: true, subjectBonus: 0 })
+      } while (!engine.nextRound())
+      expect(engine.round).toBe(total)
+      expect([...engine.stats.values()].map((s) => s.subjectCount)).toEqual([total / 2, total / 2])
+      expect(Object.values(engine.getResult().scores)).toEqual([75 * total, 75 * total])
+    }
+  })
+
+  it('人數中途變動：以題目開始時的在場人數決定規則', () => {
+    const engine = new TwoTypesEngine(makePlayers(3), { questionCount: 5, answerSeconds: 30 }, seededRandom('change'))
+    const answerAll = () => engine.players.filter((p) => engine.online.has(p.id)).forEach((p) => engine.choose(p.id, 'A'))
+    // 開始時 3 人，中途剩 2 人 → 這題仍用平均分
+    expect(engine.duel).toBe(false)
+    const gone = engine.players.find((p) => p.id !== engine.subjectId)!.id
+    engine.setOnline(gone, false)
+    answerAll()
+    expect(engine.stats.get(engine.subjectId)!.lastEarned).toBe(150)
+    // 下一題開始時 2 人 → 兩人局；中途重連也不改
+    engine.nextRound()
+    expect(engine.duel).toBe(true)
+    engine.setOnline(gone, true)
+    answerAll()
+    expect(engine.lastReveal).toMatchObject({ duel: true, subjectBonus: 0, guesserCount: 2 })
+    // 再下一題 3 人都在 → 回到平均分
+    engine.nextRound()
+    expect(engine.duel).toBe(false)
+    answerAll()
+    expect(engine.stats.get(engine.subjectId)!.lastEarned).toBe(150)
+  })
+
+  it('中途變成兩人：從那題起猜題次數也相同，最多只多 1 題', () => {
+    for (const questionCount of [3, 5, 8, 10]) for (let leaveAt = 1; leaveAt < questionCount; leaveAt++) for (let seed = 0; seed < 10; seed++) {
+      const engine = new TwoTypesEngine(makePlayers(4), { questionCount }, seededRandom(`leave-${seed}`))
+      const duelSubjects: string[] = []
+      do {
+        if (engine.duel) duelSubjects.push(engine.subjectId)
+        if (engine.round === leaveAt) ['p2', 'p4'].forEach((id) => engine.setOnline(id, false))
+        engine.reveal()
+      } while (!engine.nextRound())
+      expect(engine.round).toBeLessThanOrEqual(questionCount + 1)
+      expect(duelSubjects.filter((id) => id === 'p1')).toHaveLength(duelSubjects.length / 2)
+    }
+  })
+
+  it('反覆斷線重連也不會一直加題', () => {
+    const rnd = seededRandom('flap')
+    for (let game = 0; game < 200; game++) {
+      const engine = new TwoTypesEngine(makePlayers(3), { questionCount: 10 }, rnd)
+      do {
+        for (const p of engine.players) engine.setOnline(p.id, rnd() < 0.6)
+        engine.reveal()
+      } while (!engine.nextRound())
+      expect(engine.round).toBeLessThanOrEqual(11)
+    }
+  })
+
+  it('兩人局不會總是同分，兩人勝率相同', () => {
+    const n = 2
+    for (const questionCount of [3, 5, 8, 10]) {
+      const rnd = seededRandom(`tie-${n}-${questionCount}`)
+      const rounds = 3000
+      let top = 0, p1 = 0, p2 = 0
+      for (let game = 0; game < rounds; game++) {
+        const engine = new TwoTypesEngine(makePlayers(n), { questionCount }, rnd)
+        do {
+          engine.remainingSec = 30 * rnd()
+          for (const p of engine.players) engine.choose(p.id, rnd() < 0.5 ? 'A' : 'B')
+        } while (!engine.nextRound())
+        const s = Object.values(engine.getResult().scores)
+        const best = Math.max(...s)
+        const winners = s.filter((v) => v === best).length
+        if (winners > 1) top++
+        if (winners === 1 && s[0] === best) p1++
+        if (winners === 1 && s[1] === best) p2++
+      }
+      expect(top / rounds).toBeLessThan(0.1)
+      expect(Math.abs(p1 - p2) / rounds).toBeLessThan(0.05)
+    }
   })
 })

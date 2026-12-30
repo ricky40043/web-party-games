@@ -17,4 +17,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){const phase=this.logic.phase();draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(phase<3?'A / B / C 示範':phase<5?'匿名脈衝':phase<9?'現在作答':'等待下一輪'),27);draw.text(g,'A　　　B　　　C',960,230,42,'#ffffff')}
  
 }
-export default defineGame({gameId:"187-pulse-match",thumbnail:"🔊",instructions:["每輪先看三台機器的兩段脈衝，注意長度與間隔。","中央裝置發出其中一種脈衝，訊號播放後選 A／B／C。","三輪，答對依速度得 5、3、2、1 分；答錯或未答零分。"],controller:{"type":"multi-button","buttons":[{"id":"0","label":"A","color":"#ef875e"},{"id":"1","label":"B","color":"#48b8cf"},{"id":"2","label":"C","color":"#b685ef"}],"columns":3},scoring:{unit:"分"},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"187-pulse-match",thumbnail:"🔊",instructions:({rounds})=>["每輪先看三台機器的兩段脈衝，注意長度與間隔。","中央裝置發出其中一種脈衝，訊號播放後選 A／B／C。",(rounds?"共 "+rounds+" 輪，":"")+"答對依速度得 5、3、2、1 分；答錯或未答零分。"],controller:{"type":"multi-button","buttons":[{"id":"0","label":"A","color":"#ef875e"},{"id":"1","label":"B","color":"#48b8cf"},{"id":"2","label":"C","color":"#b685ef"}],"columns":3},scoring:{unit:"分"},create:ctx=>new Game(ctx)})

@@ -18,7 +18,8 @@ import { Logic as Storm } from './206-storm-skate/logic'
 // 共用場地才比較座標。雲隊在獨立雲層，212 在兩塊踏板，268 每人一條跑道。
 type Constructor = new (ids: string[], rng: () => number, duration: number, value: number) => Round
 const modules = import.meta.glob<{ Logic: Constructor }>('./*/logic.ts')
-const games = [191,192,193,199,202,229,246,247,249,253,254,255,261,269,270,274,278,279,281,295,
+const games = [177,182,183,184,185,186,188,232,235,236,242,248,252,256,258,277,
+  191,192,193,199,202,229,246,247,249,253,254,255,261,269,270,274,278,279,281,295,
   194,197,218,244,257,262,290,
   210,214,215,219,220,221,222,223,224,225,226,227,230,231,233,238,239,243,245,264,
   180,181,189,190,198,200,201,206,208,209,211,212,228,240,266,267,268,288]
@@ -52,7 +53,7 @@ it.each(games)('%i 各人數與所有選項，開局無重疊或立即受傷，�
         }
       }
       // 網牆與發球者在不同平面；座位、棋盤、共同載具和接棒候場不使用玩家的世界座標。
-      const stations = [193,202,229,246,247,254,274,194,218,244,290,212,214,219,220,222,223,224,226,227,233,243,245,264,268]
+      const stations = [182,183,188,256,277,193,202,229,246,247,254,274,194,218,244,290,212,214,219,220,222,223,224,226,227,233,243,245,264,268]
       const shared = game instanceof Storm || game instanceof Fence ? game.crew : stations.includes(number) ? [] : ids
       for (const [i,id] of shared.entries()) {
         const p = game.players[id]
@@ -61,8 +62,8 @@ it.each(games)('%i 各人數與所有選項，開局無重疊或立即受傷，�
           expect(Math.hypot(p.x,p.z),tag).toBeGreaterThan(.8)
         }
         for (const other of shared.slice(i+1)) {
-          // 261 每隊各有自己的場地。
-          if (number===261 && game instanceof TeamsRound && game.teamOf[id]!==game.teamOf[other]) continue
+          // 232、261 每隊各有自己的場地；248 兩隊站在樹冠前後兩排。
+          if ([232,248,261].includes(number) && game instanceof TeamsRound && game.teamOf[id]!==game.teamOf[other]) continue
           const q = game.players[other]
           if (game instanceof River) {
             // 船身為半徑 .65、X/Z 縮放 .85/1.35 的橢球。
@@ -93,7 +94,7 @@ it.each(games)('%i 各人數與所有選項，開局無重疊或立即受傷，�
           expect(game.decoys.some(d=>Math.abs(d.z-p.z)<.7 && Math.abs(d.x-p.x)<.8),tag+' '+id).toBe(false)
         }
         expect(game.over(),tag).toBe(false)
-        expect(ids.every((id,i)=>!game.players[id].out && game.players[id].hp===hp[i]),tag).toBe(true)
+        expect(ids.every((id,i)=>!game.players[id].out && game.players[id].hp===hp[i] && game.players[id].hit<0),tag).toBe(true)
       }
       for (let i=6; i<=meta.duration*20 && !game.over(); i++) game.step(.05,i/20)
       expect(game.over(),tag).toBe(true)

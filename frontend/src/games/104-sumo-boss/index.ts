@@ -388,10 +388,10 @@ class SumoBossGame implements MiniGame {
 export default defineGame({
   gameId: '104-sumo-boss',
   thumbnail: '💪',
-  instructions: [
+  instructions: ({ outPenalty }) => [
     '全員合作，用搖桿操作角色互撞，把巨大的山嵐大關推出圓形土俵！',
     '魔王會先用紅色箭頭預告方向 0.8 秒再衝撞，被撞出圈外 2 秒後從邊緣回場',
-    '大家從同一邊一起推才推得動；魔王越到後面越累。個人分數＝推力貢獻 − 出圈次數',
+    `大家從同一邊一起推才推得動；魔王越到後面越累。個人分數看推力貢獻，${outPenalty === undefined ? '出圈可能扣分' : outPenalty ? `每次出圈扣 ${outPenalty} 分` : '出圈不扣分'}`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

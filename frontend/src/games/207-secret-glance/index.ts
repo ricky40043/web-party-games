@@ -16,4 +16,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪　｜　'+(this.logic.revealed?'揭曉！':'秘密選方向'))}
  protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"207-secret-glance",thumbnail:"👀",instructions:["單人選方向；其他人選與單人不同的方向。","上、右、下、左及正面共五種。放開搖桿是正面；選擇過程不公開。","五輪中與單人同向的隊員淘汰，至少一人存活則隊伍勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"207-secret-glance",thumbnail:"👀",instructions:({rounds})=>["單人選方向；其他人選與單人不同的方向。","上、右、下、左及正面共五種。放開搖桿是正面；選擇過程不公開。",(rounds?"共 "+rounds+" 輪，":"每輪")+"與單人同向的隊員淘汰，至少一人存活則隊伍勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

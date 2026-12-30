@@ -123,7 +123,7 @@ export class GameRuntime {
       options: opts.options,
       players,
       stage: opts.stage,
-      duration: opts.game.meta.duration,
+      duration: opts.game.meta.timeLimit ?? opts.game.meta.duration,
       random,
       player: (id) => players.find((p) => p.id === id),
       inputTime: (input) => {

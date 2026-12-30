@@ -186,7 +186,7 @@ function cellClass(idx: number, num: number) {
         "
       >
         <template v-if="view.phase === 'finished'">
-          {{ isWinner ? '🎉 BINGO！恭喜你搶先獲勝！' : `🏆 本局冠軍：${view.winnerName ?? '—'}（你的成績 ${view.score} 分）` }}
+          {{ isWinner ? (view.bingo ? '🎉 BINGO！恭喜你搶先獲勝！' : view.winnerIds.length > 1 ? `🏆 時間到，並列冠軍！（${view.score} 分）` : `🏆 時間到，你是冠軍！（${view.score} 分）`) : `🏆 本局冠軍：${view.winnerName ?? '無'}（你的成績 ${view.score} 分）` }}
         </template>
         <template v-else-if="view.feedback">{{ view.feedback.message }}</template>
         <template v-else>點亮起的黃框格劃記 +10；點未開號可許願喊號！</template>

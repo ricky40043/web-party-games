@@ -110,7 +110,8 @@ function reroll() {
         </div>
         <div v-else-if="view.phase === 'reveal'" class="rounded-2xl px-4 py-3 text-center font-black" :class="view.correct === true ? 'bg-emerald-500/80' : view.correct === false ? 'bg-rose-500/70' : 'bg-amber-500/70'">
           <template v-if="view.subjectChoice === null">主角未及時作答，本題不計分</template>
-          <template v-else-if="view.isSubject">主角獎勵 +{{ view.earnedPoints }} 分</template>
+          <template v-else-if="view.isSubject && view.duel">兩人局：主角這題不得分</template>
+          <template v-else-if="view.isSubject">主角得猜題者平均 +{{ view.earnedPoints }} 分</template>
           <template v-else-if="view.correct">🎉 猜對了！+{{ view.earnedPoints }} 分</template>
           <template v-else>😅 猜錯了！主角選的是 {{ view.subjectChoice }}</template>
         </div>

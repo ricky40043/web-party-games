@@ -17,7 +17,6 @@ import {
   findContainingGap,
   gapRect,
   solidSegments,
-  SURVIVOR_BONUS,
   type SqueezeAxis,
   type StepEvent,
   type WavePhase,
@@ -629,10 +628,10 @@ class BlockSqueezeGame implements MiniGame {
 export default defineGame({
   gameId: '065-block-squeeze',
   thumbnail: '🧱',
-  instructions: [
+  instructions: ({ survivorBonus }) => [
     '用手機搖桿在磚塊機關場地中自由移動，2～8 人可互相推擠卡位',
     '每波左右或上下的彩色磚牆會往中央合攏，預警時快躲進綠色安全缺口！',
-    `存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者或撐到結束者額外 +${SURVIVOR_BONUS}（預設） 分！`,
+    `存活秒數即為分數（精確到 0.1 秒），最後唯一倖存者或撐到結束者${survivorBonus === undefined ? '另有加分' : survivorBonus ? `額外 +${survivorBonus} 分` : '沒有額外加分'}！`,
   ],
   controller: { type: 'joystick' },
   scoring: { unit: '分' },

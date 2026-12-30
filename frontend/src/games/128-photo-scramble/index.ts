@@ -8,7 +8,7 @@ class Game extends ExpansionRound{
  private cameras:THREE.Group[]=[]
  private lights:THREE.Mesh[]=[]
  private lastPhase=''
- constructor(ctx:GameContext){super(ctx,'搶鏡頭大作戰','跑到相機正前方｜推開對手｜七次拍照')}
+ constructor(ctx:GameContext){super(ctx,'搶鏡頭大作戰','跑到相機正前方｜推開對手｜搶照片中央')}
  protected setup(){
   this.logic=new PhotoLogic(this.ctx.players.map(p=>p.id),this.ctx.random, this.ctx.options?.roundCount ?? ROUNDS)
   cylinder(this.field,10,.35,0xcaa77a,0,-.2,0);cylinder(this.field,RADIUS,.18,0xa64655,0,.02,0)
@@ -57,9 +57,9 @@ class Game extends ExpansionRound{
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'搶鏡頭！',this.logic.players[id].score+' 分',this.logic.phase!=='move')}
  protected extraHud(g:CanvasRenderingContext2D){
-  draw.statusLine(g,'第 '+this.logic.round+' / 7 張',32)
+  draw.statusLine(g,'第 '+this.logic.round+' / '+this.logic.roundCount+' 張',32)
   if(this.logic.phase==='photo'){const age=this.now-this.logic.startedAt-SHOT;g.save();g.strokeStyle='#fff8e8';g.lineWidth=18;g.strokeRect(140,200,1640,665);g.fillStyle='rgba(255,255,255,'+Math.max(0,1-age*8)+')';g.fillRect(140,200,1640,665);g.restore();for(const [id,c] of this.chars){const v=c.root.position.clone().add(new THREE.Vector3(0,2.3,0)).project(this.engine.camera);draw.text(g,'+'+this.logic.players[id].photo,clamp((v.x+1)*960,180,1740),clamp((1-v.y)*540,230,810),34,'#fef08a')}}
   else draw.text(g,Math.max(0,this.logic.startedAt+SHOT-this.now).toFixed(1)+' 秒後拍照',960,167,28)
  }
 }
-export default defineGame({gameId:'128-photo-scramble',thumbnail:'📸',instructions:['黃色提示標記會亮出本輪攝影機的位置，移動到相機正前方。','按推擠鍵可推開前方近距離的對手，注意冷卻時間。','七次拍照，每次依照片中的中央位置及遮擋程度得0～3分，總分最高者勝。'],controller:{type:'joystick',actionButton:'推擠！'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'128-photo-scramble',thumbnail:'📸',instructions:({roundCount})=>['黃色提示標記會亮出本輪攝影機的位置，移動到相機正前方。','按推擠鍵可推開前方近距離的對手，注意冷卻時間。',(roundCount?'共拍 '+roundCount+' 次，':'')+'每次依照片中的中央位置及遮擋程度得0～3分，總分最高者勝。'],controller:{type:'joystick',actionButton:'推擠！'},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

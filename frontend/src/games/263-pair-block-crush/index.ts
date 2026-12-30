@@ -15,4 +15,4 @@ protected visual(id:string){const b=this.logic.boards[id],q=this.logic.cells(thi
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'左右移動｜上推立即落下｜下推加速｜按鍵旋轉')}
 
 }
-export default defineGame({gameId:"263-pair-block-crush",thumbnail:"🧱",instructions:["左右移動雙色落塊，按鍵旋轉。","上推立即落下、下推加速；兩塊以上同色相鄰消除。","磚塊與相鄰消除一起破裂，每12秒清底層壓縮。"],controller:{"type":"joystick","actionButton":"旋轉"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"263-pair-block-crush",thumbnail:"🧱",instructions:({goal})=>["左右移動雙色落塊，按鍵旋轉。","上推立即落下、下推加速；兩塊以上同色相鄰消除。","磚塊與相鄰消除一起破裂，每12秒清底層壓縮；"+(goal?"先得 "+goal+" 分":"先達目標分數")+"或撐到最後即結束，分數最高者勝。"],controller:{"type":"joystick","actionButton":"旋轉"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

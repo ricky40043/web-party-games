@@ -9,7 +9,7 @@ class Game extends ExpansionRound{
  protected play(i:PlayerInput){if(i.inputType==='axis')this.logic.axis(i.playerId,Number(i.inputData?.x),Number(i.inputData?.y))}
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
- protected renderGame(_dt:number,now:number){for(const [id,c] of this.chars){const p=this.logic.players[id];c.root.position.set(p.x*S,.31-(now<p.stunUntil?Math.sin((p.stunUntil-now)/.9*Math.PI)*.45:0),3.6-p.y*S);c.setFacing(Math.atan2(p.dx,-p.dy));c.setAnimation(p.finishAt!==null?'victory':now<p.stunUntil?'fall':Math.hypot(p.dx,p.dy)>.1?'run':'idle')}this.engine.canvas.dataset.previewCanyon=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
+ protected renderGame(_dt:number,now:number){for(const [id,c] of this.chars){const p=this.logic.players[id];c.root.position.set(p.x*S,.31-(now<p.stunUntil?Math.sin((p.stunUntil-now)/this.logic.recoveryMs*Math.PI)*.45:0),3.6-p.y*S);c.setFacing(Math.atan2(p.dx,-p.dy));c.setAnimation(p.finishAt!==null?'victory':now<p.stunUntil?'fall':Math.hypot(p.dx,p.dy)>.1?'run':'idle')}this.engine.canvas.dataset.previewCanyon=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.logic.over(this.now)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'兩次岔路｜跌落送回檢查點')}

@@ -296,7 +296,7 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 	duration := 60
 	g, ok := c.hub.catalog.Get(r.Match.Round.GameID)
 	if ok {
-		duration = g.Duration
+		duration = g.RoundSeconds()
 	}
 	need := max(2, g.MinPlayers)
 	if req.Practice {

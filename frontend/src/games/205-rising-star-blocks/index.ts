@@ -15,4 +15,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'同色 ≥ 5 消除｜星塊額外10分｜留意升層紅線',27)}
  
 }
-export default defineGame({gameId:"205-rising-star-blocks",thumbnail:"⭐",instructions:["搖桿移動游標，按抓取取得連通的普通同色方塊群，再按放至目標欄頂。","星塊不能搬動，同色五塊以上相連即消除；星塊額外10分。","方塊每4秒由底部升起；堆太高持續3秒淘汰，60秒內最高分獲勝。"],controller:{"type":"joystick","actionButton":"抓取／放置"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"205-rising-star-blocks",thumbnail:"⭐",instructions:({riseSeconds})=>["搖桿移動游標，按抓取取得連通的普通同色方塊群，再按放至目標欄頂。","星塊不能搬動，同色五塊以上相連即消除；星塊額外10分。","方塊"+(riseSeconds?"每 "+riseSeconds+" 秒":"定時")+"由底部升起；堆太高持續3秒淘汰，60秒內最高分獲勝。"],controller:{"type":"joystick","actionButton":"抓取／放置"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

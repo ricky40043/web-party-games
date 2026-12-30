@@ -7,6 +7,43 @@ import { TowerSmashLogic } from './113-tower-smash/logic'
 
 const entry = (number: number) => catalog.find(game => game.number === number)!
 const cases: [number, string, (value: number) => string][] = [
+  [50, 'turnSeconds', n => '限時 ' + n + ' 秒'],
+  [59, 'dashCooldownMs', n => '冷卻 ' + n/1000 + ' 秒'],
+  [61, 'survivorBonus', n => n ? '額外 +' + n + ' 分' : '沒有額外加分'],
+  [63, 'survivorBonus', n => n ? '額外 +' + n + ' 分' : '沒有額外加分'],
+  [65, 'survivorBonus', n => n ? '額外 +' + n + ' 分' : '沒有額外加分'],
+  [70, 'survivorBonus', n => n ? '額外 +' + n + ' 分' : '沒有額外加分'],
+  [72, 'droppedCoins', n => n ? '最多 ' + n + ' 枚金幣' : '不會掉金幣'],
+  [76, 'snowballPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
+  [77, 'oxygenPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
+  [87, 'questions', n => '共 ' + n + ' 題'],
+  [104, 'outPenalty', n => n ? '每次出圈扣 ' + n + ' 分' : '出圈不扣分'],
+  [122, 'rounds', n => '共 ' + n + ' 輪'],
+  [123, 'balls', n => '共 ' + n + ' 球'],
+  [128, 'roundCount', n => '共拍 ' + n + ' 次'],
+  [144, 'laps', n => '完成 ' + n + ' 圈'],
+  [146, 'windupSeconds', n => n + ' 秒後放飛'],
+  [147, 'memorySeconds', n => n + ' 秒後五件'],
+  [148, 'floors', n => '通過 ' + n + ' 層'],
+  [153, 'biteMs', n => '共用 ' + n/1000 + ' 秒'],
+  [154, 'aimSeconds', n => n + ' 秒未擊球'],
+  [167, 'winGoals', n => '先進 ' + n + ' 球'],
+  [174, 'targetsCount', n => n + ' 個機器人'],
+  [175, 'launches', n => '每隊共 ' + n + ' 次機會'],
+  [187, 'rounds', n => '共 ' + n + ' 輪'],
+  [204, 'matchSize', n => '同色 ' + n + ' 顆以上'],
+  [205, 'riseSeconds', n => '每 ' + n + ' 秒由底部升起'],
+  [207, 'rounds', n => '共 ' + n + ' 輪'],
+  [213, 'goal', n => '先救出 ' + n + ' 枚'],
+  [216, 'lockMs', n => '維持 ' + n/1000 + ' 秒'],
+  [217, 'rounds', n => '共 ' + n + ' 輪'],
+  [234, 'requiredResults', n => '成功或失誤滿 ' + n + ' 次'],
+  [237, 'goal', n => '先完成 ' + n + ' 個造型'],
+  [260, 'rounds', n => n + ' 輪後'],
+  [263, 'goal', n => '先得 ' + n + ' 分'],
+  [275, 'rounds', n => '共 ' + n + ' 件五官'],
+  [284, 'rounds', n => '共 ' + n + ' 輪'],
+  [286, 'goal', n => '先跨越 ' + n + ' 格'],
   [129, 'buildPresses', n => '連按 ' + n + ' 次'],
   [137, 'reloadMs', n => '等待 ' + n/1000 + ' 秒'],
   [166, 'powerSeconds', n => '巨大化 ' + n + ' 秒'],
@@ -80,6 +117,16 @@ describe('本局說明', () => {
 
   // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
   const fixedNumbers: Record<number, string[]> = {
+    50: ['3', '1', '1', '3'], 63: ['9', '6', '0.75'], 65: ['2', '8', '0.1'],
+    70: ['2', '8', '14', '4', '1.4', '1.3'], 72: ['10', '30', '2.8', '0.8'], 76: ['10', '25', '45'],
+    87: ['7'],
+    77: ['15', '35', '60', '18', '50'], 104: ['0.8', '2'], 128: ['0', '3'],
+    144: ['60'], 146: ['0.18', '70'], 147: ['10', '36'],
+    148: ['45'], 153: ['30'], 154: ['0'],
+    167: ['60'], 174: ['30'], 187: ['5', '3', '2', '1'],
+    204: ['2', '45'], 205: ['10', '3', '60'], 213: ['2.8', '16'],
+    217: ['5'], 260: ['5'], 263: ['12'],
+    275: ['10'],
     222: ['90','0.35'], 231: ['30'],
     129: ['60'], 137: ['60'], 166: ['60'],
     247: ['0.4'], 1: ['3'], 2: ['0','5','3','1'], 6: ['3','25','3'], 25: ['3','4','1'],
@@ -180,4 +227,27 @@ it('155 說明只有同一軌道的隊員會暈眩', async () => {
   const text = instructionsFor(await loadGame(entry(155).gameId)).join('')
   expect(text).toContain('同一軌道')
   expect(text).not.toContain('附近隊員')
+})
+
+it.each([1,2,3,4,5])('284 只有玩得到後兩輪（共 %i 輪）才提示比較尺寸', async rounds => {
+  const text = instructionsFor(await loadGame(entry(284).gameId), {rounds}).join('')
+  expect(text.includes('尺寸')).toBe(rounds>3)
+})
+
+it('237 說明是同隊隊員輪流，兩隊其實同時進行', async () => {
+  const text = instructionsFor(await loadGame(entry(237).gameId)).join('')
+  expect(text).toContain('隊員輪流')
+  expect(text).not.toContain('兩隊輪替')
+})
+
+it('開場提示不能是說明句被截斷的前半段', () => {
+  const sources = import.meta.glob('./*/index.ts', {query:'?raw',import:'default',eager:true}) as Record<string,string>
+  const cut = Object.entries(sources).flatMap(([file,source]) => {
+    const found = source.match(/super\(\s*ctx,\s*(["']).*?\1,\s*(["'])(.*?)\2/)
+    if (!found) return []
+    const rest = source.replace(found[0],'')
+    const at = rest.indexOf(found[3])
+    return at>=0 && /[\p{L}\p{N}]/u.test(rest[at+found[3].length]??'') ? [file] : []
+  })
+  expect(cut).toEqual([])
 })

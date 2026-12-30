@@ -18,3 +18,21 @@ it.each([24, 48])('設定 %i 個取樣點後，依指定進度完成', count => 
   expect(game.scores()).toEqual({ a: 100, b: 100 })
   expect(game.over()).toBe(true)
 })
+
+it.each([24,32,40,48])('%i 點輪廓：貼著走接近滿分，偏離越多分數越低', count => {
+  const trace = (offset: number) => {
+    const game = new Logic(['a','b'], () => .42, 30, count), p = game.players.a
+    for (let frame=1; frame<1800 && game.progress.a<count; frame++) {
+      const q = game.path[game.progress.a+1], k = 1+offset/Math.hypot(q.x,q.z)
+      const dx = q.x*k-p.x, dz = q.z*k-p.z, d = Math.hypot(dx,dz)||1
+      game.axis('a',dx/d,dz/d)
+      game.step(1/60,frame/60)
+    }
+    expect(game.progress.a).toBe(count)
+    return p.score
+  }
+  const [perfect,near,far] = [trace(0),trace(.15),trace(.3)]
+  expect(perfect).toBeGreaterThanOrEqual(90)
+  expect(near).toBeLessThan(perfect-4)
+  expect(far).toBeLessThan(near-4)
+})

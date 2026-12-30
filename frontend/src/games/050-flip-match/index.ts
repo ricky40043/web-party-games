@@ -10,7 +10,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { COLS, FlipMatchLogic, MISS_SHOW, PAIRS, ROWS, TURN_TIME, type TickEvent } from './logic'
+import { COLS, FlipMatchLogic, MISS_SHOW, PAIRS, ROWS, type TickEvent } from './logic'
 import { buildMagicHall, type MagicHallRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -556,10 +556,10 @@ class FlipMatch implements MiniGame {
 export default defineGame({
   gameId: '050-flip-match',
   thumbnail: '🃏',
-  instructions: [
+  instructions: ({ turnSeconds }) => [
     '大家輪流在 3D 魔法牌桌翻牌，輪到你時手機才能點',
     `在手機點兩格翻開兩張牌，相同就得 1 分並可再翻；不同 ${MISS_SHOW} 秒後蓋回換人`,
-    `每回合限時 ${TURN_TIME}（預設） 秒，配對最多登上 3D 頒獎台的人獲勝！`,
+    `每回合${turnSeconds ? `限時 ${turnSeconds} 秒` : '有時間限制'}，配對最多登上 3D 頒獎台的人獲勝！`,
   ],
   controller: { type: 'touchpad', mode: 'grid', rows: ROWS, cols: COLS },
   scoring: { unit: '對' },

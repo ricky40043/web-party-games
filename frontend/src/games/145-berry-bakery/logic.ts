@@ -15,7 +15,7 @@ export class BakeryLogic{
  press(id:string,now:number){const w=this.workers[id],k=this.kitchens[this.teamOf[id]],role=this.role(id);if(!w||!k||!role||now>=this.duration||!Number.isFinite(now)||now<w.stunUntil||now-w.last<.24||now-k.last[role]<.24||now<k.nextAt)return null;w.last=now;k.last[role]=now;k.nextAt=now+.24
  if(w.held){w.held=null;this.advance(k,role);if(role==='base'){if(k.base){k.base=false;k.waste++;return 'waste'}k.base=true;return 'base'}if(!k.base){k.waste++;return 'waste'}k.base=false;k.score++;return 'cake'}
  if(this.active(k,role)!==id&&k.members.filter(v=>this.workers[v].connected).length>1)return null
- if(!ingredientReady(now)){w.stunUntil=now+this.mistakeMs;k.nextAt=now+.55;this.advance(k,role);return 'miss'}
+ if(!ingredientReady(now)){w.stunUntil=now+this.mistakeMs;k.nextAt=now+Math.min(.55,this.mistakeMs);this.advance(k,role);return 'miss'}
  w.held=role;return 'grab'}
  disconnect(id:string){const w=this.workers[id];if(!w)return;const role=w.held;w.held=null;w.connected=false;if(role)this.advance(this.kitchens[this.teamOf[id]],role)}
  reconnect(id:string){if(this.workers[id])this.workers[id].connected=true}
