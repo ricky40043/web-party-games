@@ -249,7 +249,7 @@ export const GAME_DETAILED_PROFILES: Record<string, GameDetailedProfile> = {
   '073-trampoline': { theme: 'arena', backdropRadius: 22 },
   '074-shuttle-dock': { theme: 'space', hdriBackground: false, backdropRadius: 22 },
   '075-boulder-escape': { theme: 'dungeon', backdropRadius: 30, skipCrowd: true },
-  '076-ice-skate-coins': { theme: 'snow', backdropRadius: 22 },
+  '076-ice-skate-coins': { theme: 'snow', backdropRadius: 22, skipCrowd: true },
   '077-treasure-dive': { theme: 'beach', hdriBackground: false, backdropRadius: 24, skipCrowd: true },
   '078-treetop-treasure': { theme: 'meadow', backdropRadius: 22 },
   '079-platform-peril': { theme: 'arena', backdropRadius: 22 },
