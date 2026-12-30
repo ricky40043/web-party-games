@@ -4,6 +4,11 @@ import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sd
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
 import { PartyBingoEngine, type BingoLeaderboardRow, type BingoPlayerState } from './logic'
 
+export const PB_SIDEBAR_BUDGET = {
+  hd1080: { availableH: 778, rowH: 50, gap: 5, rows: 8 },
+  hd720: { availableH: 470, rowH: 41, gap: 3, rows: 8 },
+} as const
+
 const PARTY_BINGO_CSS = `
 @keyframes pb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes pb-pop { 0% { transform: scale(0.45); opacity: 0.4; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
@@ -34,6 +39,7 @@ const PARTY_BINGO_CSS = `
 }
 .pb-grid {
   width: 100%;
+  height: 100%;
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(185px, 0.85fr) minmax(250px, 1.25fr) minmax(225px, 1fr);
@@ -159,16 +165,26 @@ const PARTY_BINGO_CSS = `
   flex-direction: column;
   gap: 8px;
   padding: 12px;
+  height: 100%;
+  max-height: 100%;
   min-width: 0;
   overflow: hidden;
 }
 .pb-rank-list {
   flex: 1 1 auto;
   min-height: 0;
+  max-height: none;
   display: flex;
   flex-direction: column;
   gap: 7px;
   overflow-y: auto;
+}
+.pb-rank-dense {
+  gap: 5px;
+}
+.pb-rank-dense .pb-rank-row {
+  padding: 5px 9px;
+  gap: 3px;
 }
 .pb-rank-row {
   display: flex;
@@ -184,6 +200,13 @@ const PARTY_BINGO_CSS = `
   padding: 7px 14px;
   font-size: 13px;
   font-weight: 900;
+}
+
+@container party-stage (max-height: 760px) and (min-width: 561px) {
+  .pb-rank-card { padding: 8px 10px; gap: 5px; }
+  .pb-rank-dense { gap: 3px; }
+  .pb-rank-dense .pb-rank-row { padding: 3px 8px; gap: 2px; border-radius: 10px; }
+  .pb-rank-dense .pa-avatar { width: 22px !important; height: 22px !important; }
 }
 
 @container party-stage (max-height: 580px) {
@@ -303,7 +326,8 @@ const PARTY_BINGO_CSS = `
   .pb-grid { grid-template-columns: minmax(240px, 0.88fr) minmax(320px, 1.24fr) minmax(280px, 1fr); gap: 16px; }
   .pb-ball-wrap { width: clamp(150px, 24cqh, 196px); height: clamp(150px, 24cqh, 196px); }
   .pb-ball-core { width: clamp(136px, 22cqh, 180px); height: clamp(136px, 22cqh, 180px); }
-  .pb-rank-list { max-height: clamp(230px, 44cqh, 440px); gap: 8px; }
+  .pb-rank-list { max-height: none; gap: 8px; }
+  .pb-rank-dense { gap: 5px; }
   .pb-action-btn { font-size: clamp(15px, 1.15cqw, 19px); padding: 9px 18px; }
 }
 `
@@ -578,7 +602,7 @@ function create(ctx: GameContext): MiniGame {
             subtitle: `${spotlight.row.lines}/${engine.targetLines} 線・已劃 ${spotlight.row.markedCount} 格`,
             badge: `${spotlight.row.score} 分`,
             view: 'full',
-            layout: 'hero',
+            layout: ctx.players.length >= 6 ? 'row' : 'hero',
             size: 'sm',
             accentColor: spotlight.accent,
             glow: true,
@@ -589,6 +613,8 @@ function create(ctx: GameContext): MiniGame {
     // 排行榜複用節點並保留 scrollTop
     if (rankListEl) {
       const list = rankListEl
+      const dense = ctx.players.length >= 7
+      list.classList.toggle('pb-rank-dense', dense)
       const savedScroll = list.scrollTop
       const activeIds = new Set<string>()
       board.forEach((row, idx) => {
@@ -605,7 +631,7 @@ function create(ctx: GameContext): MiniGame {
             : isLeader
               ? 'border:1.5px solid rgba(52,211,153,.55);background:rgba(15,23,42,.56);'
               : 'border:1px solid rgba(255,255,255,.16);background:rgba(15,23,42,.48);'
-          const avatarHtml = renderAvatarHtml(resolveAvatarPlayer(row), { size: 34, view: 'head', ringColor: row.isWinner ? '#fbbf24' : row.hex, glow: isLeader })
+          const avatarHtml = renderAvatarHtml(resolveAvatarPlayer(row), { size: dense ? 26 : 34, view: 'head', ringColor: row.isWinner ? '#fbbf24' : row.hex, glow: isLeader })
           const tmp = document.createElement('div')
           tmp.innerHTML = `<div class="pb-rank-row" style="opacity:${row.online ? '1' : '0.55'};${glow}"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><span style="min-width:22px;text-align:center;font-size:14px;font-weight:900;flex-shrink:0;">${medal}</span>${avatarHtml}<div style="min-width:0;flex:1;"><div style="font-size:14px;font-weight:900;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(row.name)}${row.online ? '' : '（離線）'}</div><div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.7);">已劃 ${row.markedCount}/${engine.maxNumber}${row.wishNumber !== null ? `・喊 ${row.wishNumber}` : ''}</div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:14px;font-weight:900;color:#6ee7b7;">${row.lines}/${engine.targetLines} 線</div><div style="font-size:11px;font-weight:800;color:#fde68a;">${row.score} 分</div></div></div><div style="position:relative;height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;"><div style="position:absolute;inset:0 auto 0 0;width:${cellPct}%;background:rgba(56,189,248,.35);border-radius:999px;"></div><div style="position:relative;height:100%;width:${pct}%;background:linear-gradient(90deg,#10b981,#fbbf24);border-radius:999px;"></div></div></div>`.trim()
           const fresh = tmp.firstElementChild as HTMLElement

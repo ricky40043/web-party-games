@@ -526,8 +526,8 @@ export function renderPriceLedScreen(g: CanvasRenderingContext2D | null, st: Pri
 
   // 5. 底部玩家猜價與狀態卡片區（1～8 人動態排列，絕不重疊）
   const n = Math.max(1, st.players.length)
-  const gap = 12
-  const padX = 44
+  const gap = n >= 7 ? 8 : 12
+  const padX = 24
   const cardW2 = Math.min(220, (W - padX * 2 - gap * (n - 1)) / n)
   const totalW = cardW2 * n + gap * (n - 1)
   const startX = (W - totalW) / 2
@@ -547,9 +547,24 @@ export function renderPriceLedScreen(g: CanvasRenderingContext2D | null, st: Pri
     const stroke = isBest ? '#facc15' : locked ? '#38bdf8' : p.hex
     draw.roundRect(g, x, topY, cardW2, cardH2, 18, fill, stroke, isBest ? 5 : 3)
 
-    // 玩家頭像與名稱
-    draw.avatar(g, p, x + 26, topY + 28, 17)
-    draw.text(g, p.name.slice(0, compact ? 4 : 6), x + 50, topY + 28, compact ? 18 : 21, '#ffffff', 'left', 800)
+    // 玩家頭像與名稱（先縮字再換兩行，最後才補省略號）
+    const avR = compact ? 13 : 17
+    draw.avatar(g, p, x + avR + 7, topY + 26, avR)
+    const nameX = x + avR * 2 + 12
+    const nameW = Math.max(40, cardW2 - (nameX - x) - 8)
+    const measure = (txt: string, px: number) => {
+      g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+      const w = g.measureText?.(txt)?.width
+      return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : draw.measureApprox(txt, px)
+    }
+    const fitted = draw.fitTwoLineLabel(measure, p.name, nameW, compact ? 17 : 21, 11)
+    if (fitted.lines.length === 1) {
+      draw.text(g, fitted.lines[0], nameX, topY + 26, fitted.size, '#ffffff', 'left', 800)
+    } else {
+      fitted.lines.forEach((line, li) => {
+        draw.text(g, line, nameX, topY + 18 + li * (fitted.size + 2), fitted.size, '#ffffff', 'left', 800)
+      })
+    }
 
     if (!isReveal) {
       const statusText = locked ? '🔒 已鎖定' : cur !== null ? '👆 拖曳中' : '🤔 思考中'

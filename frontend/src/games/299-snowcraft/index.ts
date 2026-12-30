@@ -2,6 +2,29 @@ import * as THREE from 'three'
 import {defineGame,draw,three,type GameContext,type MiniGame,type Canvas2D,type PlayerInput,type GameResult,type RosterPlayer} from '@/sdk'
 import {SnowLogic,range,RED_HP,GREEN_HP,type SnowEvent} from './logic'
 const COLORS={red:'#f43f5e',green:'#16a34a'} as const
+export const OUTER_SNOW_TOP_Y = -0.42
+
+export function snowSceneryPlacements(compact: boolean) {
+  const rocks = Array.from({ length: compact ? 8 : 14 }, (_, i) => {
+    const height = 2 + (i % 3)
+    return {
+      x: -22 + i * (compact ? 6 : 3.4),
+      y: OUTER_SNOW_TOP_Y - height * 0.22,
+      z: -12 - (i % 2) * 2,
+      height,
+      tint: 0xc8dbe8,
+    }
+  })
+  const trees = Array.from({ length: compact ? 5 : 10 }, (_, i) => ({
+    x: -21 + i * (compact ? 10 : 4.6),
+    y: OUTER_SNOW_TOP_Y - 0.16,
+    z: -17 - (i % 2) * 2,
+    height: 6 + (i % 3),
+    tint: 0xc9dbe9,
+  }))
+  return { rocks, trees }
+}
+
 class SnowGame implements MiniGame{
  private logic!:SnowLogic
  private engine!:three.PartyThreeEngine
@@ -33,10 +56,11 @@ class SnowGame implements MiniGame{
   const compact=three.hostArtStyle.resolvePreference(this.ctx.gameId)==='classic'
   this.assets=new three.AssetManager('detailed');this.engine.scene.add(this.assets.root)
   if(this.engine.renderer){
+   const scenery=snowSceneryPlacements(compact)
    void Promise.allSettled([
     this.assets.loadPbrMaterial('material.snow.01',{repeat:[3,2],roughness:.92,metalness:0,color:0xd5e6f7}).then(m=>{if(!this.destroyed){floor.material.dispose();floor.material=m as THREE.MeshStandardMaterial}}),
-    this.assets.placeModel('nature.rock.boulder.01',Array.from({length:compact?8:14},(_,i)=>({x:-22+i*(compact?6:3.4),y:-.4,z:-12-(i%2)*2,height:2+i%3,tint:0xc8dbe8}))),
-    this.assets.placeModel('nature.tree.oak.01',Array.from({length:compact?5:10},(_,i)=>({x:-21+i*(compact?10:4.6),y:-.4,z:-17-(i%2)*2,height:6+i%3,tint:0xc9dbe9}))),
+    this.assets.placeModel('nature.rock.boulder.01',scenery.rocks),
+    this.assets.placeModel('nature.tree.oak.01',scenery.trees),
     this.assets.applyHdri(this.engine.scene,'hdri.snow.01',{asBackground:true,backgroundBlurriness:.12}),
    ]).then(results=>{if(!this.destroyed)this.engine.canvas.dataset.snowAssets=results.every(r=>r.status==='fulfilled'&&r.value!==null)?'loaded':'partial'})
   }

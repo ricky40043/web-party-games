@@ -19,6 +19,20 @@ const PODIUM_SEC = 5.5
 const SPREAD_CLAMP = 8
 const JUMP_HEIGHT = 1.75
 
+export function createObstacleCameraConfig(trackW: number): Partial<three.GroupCameraConfig> {
+  return {
+    preset: 'parkour-runner',
+    direction: [0.04, 0.48, 0.88],
+    lookAtOffset: [4.2, 0.5, trackW * 0.05],
+    fov: 44,
+    minDistance: 18 + trackW * 0.72,
+    maxDistance: 38 + trackW * 1.15,
+    marginRatio: 0.16,
+    hudSafetyFactor: 1.22,
+    bounds: { minX: -2, maxX: 16, minZ: -trackW * 0.35, maxZ: trackW * 0.45 },
+  }
+}
+
 interface Popup {
   playerId: string
   text: string
@@ -87,15 +101,7 @@ class ObstacleRunGame implements MiniGame {
     this.engine.scene.add(this.assets.root)
     this.engine.canvas.dataset.artStyle = this.artStyle
     const trackW = this.scene3d.trackWidth
-    this.groupCamera = new three.GroupCameraController({
-      preset: 'parkour-runner',
-      direction: [0.05, 0.42, 0.91],
-      lookAtOffset: [4.5, 1.4, -trackW * 0.04],
-      fov: 44,
-      minDistance: 16 + trackW * 0.55,
-      maxDistance: 34 + trackW * 0.9,
-      bounds: { minX: -2, maxX: 16, minZ: -trackW * 0.35, maxZ: trackW * 0.35 },
-    })
+    this.groupCamera = new three.GroupCameraController(createObstacleCameraConfig(trackW))
 
     if (this.artStyle === 'detailed') {
       this.engine.canvas.dataset.detailedScene = 'loading'
@@ -410,8 +416,8 @@ class ObstacleRunGame implements MiniGame {
         x,
         y: rig ? rig.holder.position.y : 0,
         z: rig ? rig.z : 0,
-        height: 2.2,
-        radius: 1.5,
+        height: 2.4,
+        radius: 1.6,
         active: !p.disconnected,
       }
     })
@@ -461,7 +467,7 @@ class ObstacleRunGame implements MiniGame {
       const rp = this.ctx.player(leader.id)
       if (rp) {
         draw.roundRect(g, 24, 132, 600, 50, 25, 'rgba(15, 23, 42, 0.78)', '#ffc12e', 3)
-        draw.text(g, `👑 領先：${rp.name.slice(0, 6)}　${L.getScore(leader)} 分 · ${Math.round(leader.distance)}m`, 324, 158, 24, '#ffe066', 'center', 800)
+        draw.fitText(g, `👑 領先：${rp.name}　${L.getScore(leader)} 分 · ${Math.round(leader.distance)}m`, 324, 158, 564, 24, 15, '#ffe066', 'center', 800)
       }
     }
 
@@ -474,7 +480,14 @@ class ObstacleRunGame implements MiniGame {
       if (!s.visible) continue
       g.save()
       g.globalAlpha = Math.max(0, 1 - k)
-      draw.text(g, f.text, s.x, s.y - k * 50, 30, f.color, 'left', 900)
+      g.font = '900 30px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
+      g.textAlign = 'left'
+      g.textBaseline = 'middle'
+      g.lineWidth = 5
+      g.strokeStyle = 'rgba(15, 23, 42, 0.92)'
+      g.strokeText(f.text, s.x, s.y - k * 50)
+      g.fillStyle = f.color
+      g.fillText(f.text, s.x, s.y - k * 50)
       g.restore()
     }
 
@@ -508,8 +521,11 @@ class ObstacleRunGame implements MiniGame {
       const medal = entry.rank === 1 ? '#facc15' : entry.rank === 2 ? '#e2e8f0' : entry.rank === 3 ? '#f59e0b' : '#94a3b8'
       draw.roundRect(g, x + 10, y + 10, 40, 34, 10, medal)
       draw.text(g, `#${entry.rank}`, x + 30, y + 28, 20, '#0f172a')
-      draw.text(g, p.name.slice(0, compact ? 3 : 5), x + 58, y + 28, compact ? 18 : 22, '#ffffff', 'left')
-      draw.text(g, entry.stat, x + cardW - 12, y + 28, compact ? 18 : 21, '#fde047', 'right')
+      const statSize = compact ? 18 : 21
+      g.font = `800 ${statSize}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+      const statW = g.measureText?.(entry.stat)?.width || draw.measureApprox(entry.stat, statSize)
+      draw.fitText(g, p.name, x + 58, y + 28, Math.max(48, cardW - 58 - statW - 18), compact ? 18 : 22, 13, '#ffffff', 'left', 800)
+      draw.text(g, entry.stat, x + cardW - 12, y + 28, statSize, '#fde047', 'right')
       let sub: string
       let col: string
       if (r.disconnected) {

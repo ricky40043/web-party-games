@@ -7,6 +7,11 @@ import { CANVAS_SIZE, DrawGuessEngine, wrapPromptSvg, type InkStroke } from './l
 
 const STYLE_ID = 'wpg-305-draw-guess-css'
 
+export const DG_SIDEBAR_BUDGET = {
+  hd1080: { availableH: 958, spotH: 168, feedH: 165, rankH: 332, gapTotal: 16 },
+  hd720: { availableH: 610, spotH: 66, feedH: 110, rankH: 258, gapTotal: 12 },
+} as const
+
 function ensureGameStyles(): void {
   if (typeof document === 'undefined' || !document.head) return
   if (document.getElementById(STYLE_ID)) return
@@ -176,11 +181,19 @@ function ensureGameStyles(): void {
   margin-bottom: 6px;
 }
 .dg-feed {
-  max-height: 118px;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+.dg-feed > [data-dg-guess-id] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dg-feed > [data-dg-guess-id]:nth-child(n+6) {
+  display: none;
 }
 .dg-rank-list {
   display: flex;
@@ -206,17 +219,44 @@ function ensureGameStyles(): void {
   font-weight: 800;
   color: rgba(248, 250, 252, 0.85);
 }
+@container party-stage (max-height: 760px) and (min-width: 561px) {
+  .dg-side { gap: 6px; }
+  .dg-side .ps-card { padding: 6px 9px; }
+  .dg-side .pa-spotlight-hero {
+    flex-direction: row;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .dg-side .pa-spotlight-hero .pa-spotlight-portrait {
+    width: 52px;
+    max-width: 52px;
+    height: 52px;
+  }
+  .dg-side .pa-spotlight-hero .pa-spotlight-meta {
+    align-items: flex-start;
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .dg-panel-title { font-size: 12px; margin-bottom: 4px; }
+  .dg-feed { gap: 3px; }
+  .dg-feed > [data-dg-guess-id]:nth-child(n+4) { display: none; }
+  .dg-rank-list { gap: 2px; }
+  .dg-rank-row { padding: 2px 6px; }
+  .dg-rank-row .pa-avatar { width: 22px !important; height: 22px !important; }
+}
 @container party-stage (max-height: 580px) {
   .dg-canvas { max-height: 156px; }
   .dg-reveal-svg { width: 66px; height: 66px; }
-  .dg-feed { max-height: 68px; }
+  .dg-feed > [data-dg-guess-id]:nth-child(n+3) { display: none; }
   .dg-side { gap: 6px; }
   .dg-side .ps-card { padding: 6px 8px; }
   .dg-side .pa-spotlight-hero { padding: 6px 8px; gap: 4px; }
-  .dg-side .pa-spotlight-hero .pa-spotlight-portrait { height: 84px; max-width: 96px; }
+  .dg-side .pa-spotlight-hero .pa-spotlight-portrait { height: 52px; max-width: 52px; }
   .dg-panel-title { margin-bottom: 4px; font-size: 12px; }
-  .dg-rank-list { gap: 3px; }
-  .dg-rank-row { padding: 3px 6px; }
+  .dg-rank-list { gap: 2px; }
+  .dg-rank-row { padding: 2px 6px; }
 }
 @container party-stage (max-width: 560px) {
   .dg-header { padding-right: 52px; }
@@ -238,7 +278,9 @@ function ensureGameStyles(): void {
   .dg-tile-name { font-size: clamp(15px, 1.1cqw, 18px); }
   .dg-award-btn { font-size: 14px; padding: 5px 12px; }
   .dg-panel-title { font-size: 16px; }
-  .dg-feed { max-height: clamp(130px, 22cqh, 210px); }
+  .dg-side .pa-spotlight-hero .pa-spotlight-portrait { height: 108px; max-width: 120px; }
+  .dg-rank-list { gap: 4px; }
+  .dg-rank-row { padding: 3px 8px; }
   .dg-footer-bar { font-size: clamp(15px, 1.15cqw, 19px); }
 }
 `
