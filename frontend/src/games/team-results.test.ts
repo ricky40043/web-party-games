@@ -229,12 +229,12 @@ check('262-oasis-traps', G262, (g, s, ahead, tied) => {
 
 check('264-duo-ice-sled', G264, (g, s, ahead) => {
   g.sleds[s].distance = ahead ? g.finishDistance : g.finishDistance - 0.001
-  return ahead ? `完賽 ${g.finishDistance} 公尺` : `前進 ${g.finishDistance - 1}.99 公尺`
+  return ahead ? `完賽 ${g.finishDistance} 米` : `${g.finishDistance - 1}.99 米`
 })
 
 check('264-duo-ice-sled', G264, (g, s, ahead) => {
   Object.assign(g.sleds[s], { distance: ahead ? 12.5 : 21, out: !ahead })
-  return ahead ? '前進 12.5 公尺' : '出界淘汰'
+  return ahead ? '12.5 米' : '出界淘汰'
 }, ' 淘汰')
 
 check('269-three-touch-volley', G269, (g, s, ahead) => {
@@ -249,12 +249,12 @@ check('270-goalie-ice-hockey', G270, (g, s, ahead) => {
 
 check('271-volcanic-handcar', G271, (g, s, ahead) => {
   g.cars[s].distance = ahead ? g.finishDistance : g.finishDistance - 0.001
-  return ahead ? `完賽 ${g.finishDistance} 公尺` : `前進 ${g.finishDistance - 1}.99 公尺`
+  return ahead ? `完賽 ${g.finishDistance} 米` : `${g.finishDistance - 1}.99 米`
 })
 
 check('271-volcanic-handcar', G271, (g, s, ahead) => {
   Object.assign(g.cars[s], { distance: ahead ? 12.5 : 21, out: !ahead })
-  return ahead ? '前進 12.5 公尺' : '脫軌淘汰'
+  return ahead ? '12.5 米' : '脫軌淘汰'
 }, ' 淘汰')
 
 check('272-lava-team-turnstile', G272, (g, s, ahead, tied) => {
@@ -357,3 +357,11 @@ for (const gameId of [
     for (const p of stage.ranks()) expect(p.rank === 1).toBe(trio.includes(p.id))
   })
 }
+
+it('264、271 的距離文字夠短，大螢幕下方名單放得下單位', () => {
+  for (const make of [G264, G271]) {
+    const g = new make(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], () => 0.5, 60) as any
+    for (const car of g.sleds ?? g.cars) car.distance = 100.789
+    for (const text of Object.values(g.details())) expect(text).toMatch(/^[紅藍]隊 100\.78 米$/)
+  }
+})

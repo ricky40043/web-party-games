@@ -29,8 +29,8 @@ export class Logic extends TeamsRound{
       const car = this.cars[s]
       if (car.out) return '脫軌淘汰'
       return car.distance >= this.finishDistance
-        ? `完賽 ${this.finishDistance} 公尺`
-        : `前進 ${Math.floor(car.distance * 100) / 100} 公尺`
+        ? `完賽 ${this.finishDistance} 米`
+        : `${Math.floor(car.distance * 100) / 100} 米`
     })
   }
  scores(){return this.teamScores(this.cars.map(q=>q.out?0:q.distance))}
