@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { Box3, Mesh, Group, type Object3D } from 'three'
 import type { GameContext, ResolvedGame } from '@/sdk'
+import suction from './247-suction-darts'
 import tank from './197-tank-crossfire'
 import axes from './290-axis-track-race'
 import storm from './206-storm-skate'
@@ -18,8 +19,8 @@ import pie from './231-cream-pie-duel'
 import train from './238-caboose-clash'
 
 // 使用實際場景與模型配置，不啟動 WebGL 或下載角色。
-function scene<T>(game: ResolvedGame, options: Record<string,number>) {
-  const players = ['a','b'].map(id => ({id,hex:'#ffffff'}))
+function scene<T>(game: ResolvedGame, options: Record<string,number>, n=2) {
+  const players = Array.from({length:n},(_,i)=>({id:String.fromCharCode(97+i),hex:'#ffffff'}))
   const ctx = {gameId:game.gameId,players,options,random:()=>.5,duration:30,player:()=>players[0]}
   const stage = game.create(ctx as unknown as GameContext) as unknown as T & {
     chars: Map<string,{root:Group}>
@@ -162,4 +163,20 @@ it.each([400,850])('290 兩隊場景的移動危險物與判定同步，暈眩 %
       expect(rig.hazards.map(({position:{x,z}})=>({x,z}))).toEqual(s.logic.hazards(time))
     }
   }
+})
+
+it('247 八人局每人六鏢，所有落空的吸盤都看得見', () => {
+  const s = scene<{logic:import('./247-suction-darts/logic').Logic; stuck:Object3D[]}>(suction,{ammoCapacity:6},8)
+  const g = s.logic
+  g.players[g.solo].x = -4
+  for (let i=0;i<6;i++) {
+    for (const [j,id] of g.crew.entries()) {
+      Object.assign(g.players[id],{x:j-2,z:i-2})
+      expect(g.press(id,i)).toBe(true)
+    }
+    g.step(.05,i+.6)
+  }
+  expect(g.stuck).toHaveLength(42)
+  s.renderGame(0,6)
+  expect(s.stuck.filter(m=>m.visible)).toHaveLength(42)
 })
