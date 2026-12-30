@@ -1,3 +1,4 @@
+import { Logic as Archery } from './199-panel-archery/logic'
 import { Logic as Peels } from './229-slippery-crossing/logic'
 import { Logic as Crystals } from './249-crystal-switches/logic'
 import { Logic as River } from './255-towed-river/logic'
@@ -87,6 +88,10 @@ it.each(games)('%i 各人數與所有選項，開局無重疊或立即受傷，�
       const hp = ids.map(id=>game.players[id].hp)
       for (let frame=0;frame<=15;frame++) {
         game.step(frame ? 1/60 : 0,frame/60)
+        if (game instanceof Archery) for (const id of game.crew) {
+          const p = game.players[id]
+          expect(game.decoys.some(d=>Math.abs(d.z-p.z)<.7 && Math.abs(d.x-p.x)<.8),tag+' '+id).toBe(false)
+        }
         expect(game.over(),tag).toBe(false)
         expect(ids.every((id,i)=>!game.players[id].out && game.players[id].hp===hp[i]),tag).toBe(true)
       }
