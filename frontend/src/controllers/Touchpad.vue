@@ -27,14 +27,17 @@ let lastAngle: number | null = null
 const total = ref(0)
 const handle = ref(0)
 
+// 手指還按著時回合結束，面板已經移除但 move／up／cancel 仍可能進來：量不到面板就整個忽略
 function angleOf(e: PointerEvent) {
-  const r = pad.value!.getBoundingClientRect()
+  if (!pad.value) return null
+  const r = pad.value.getBoundingClientRect()
   return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2))
 }
 
 function crankMove(e: PointerEvent) {
   if (blocked.value || !(e.buttons || e.pointerType === 'touch')) return
   const a = angleOf(e)
+  if (a === null) return
   handle.value = a
   if (lastAngle !== null) {
     let d = a - lastAngle
@@ -55,6 +58,7 @@ function crankDown(e: PointerEvent) {
 
 function crankUp() {
   lastAngle = null
+  if (!pad.value) return
   props.sender?.flush(true)
 }
 
@@ -69,7 +73,8 @@ function tapCell(e: PointerEvent, row: number, col: number) {
 // ── free ──
 /** 星空要照原比例畫（置中、不拉伸），觸控座標也換算到畫出來的那一塊 */
 function fieldRect() {
-  const r = pad.value!.getBoundingClientRect()
+  if (!pad.value) return null
+  const r = pad.value.getBoundingClientRect()
   const v = visual.value
   if (v?.kind !== 'stars' || !v.aspect) return r
   const a = v.aspect
@@ -78,13 +83,14 @@ function fieldRect() {
 }
 function rel(e: PointerEvent) {
   const r = fieldRect()
-  return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }
+  return r && { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }
 }
 function freeDown(e: PointerEvent) {
   e.preventDefault()
   if (blocked.value) return
-  capture(e)
   const p = rel(e)
+  if (!p) return
+  capture(e)
   drawing = true
   if (visual.value?.kind === 'draw') stroke.value = [p]
   props.sender?.discrete('tap', p)
@@ -93,12 +99,15 @@ function freeDown(e: PointerEvent) {
 function freeMove(e: PointerEvent) {
   if (blocked.value || !(e.buttons || e.pointerType === 'touch')) return
   const p = rel(e)
+  if (!p) return
   if (drawing && visual.value?.kind === 'draw' && stroke.value.length < 512) stroke.value.push(p)
   props.sender?.continuous('drag', { ...p, down: 1 })
 }
 function freeUp(e: PointerEvent) {
   drawing = false
-  props.sender?.continuous('drag', { ...rel(e), down: 0 })
+  const p = rel(e)
+  if (!p) return
+  props.sender?.continuous('drag', { ...p, down: 0 })
   props.sender?.flush(true)
 }
 const label = (r: number, c: number) => `${String.fromCharCode(65 + r)}${c + 1}`
