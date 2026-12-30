@@ -34,7 +34,7 @@ function ensureStyles() {
         rgba(10,15,30,.38);
     }
     .qa-stage-root .ps-header {
-      padding-right: 76px;
+      padding-right: var(--ps-safe-top);
     }
     .qa-timer-pill {
       font-size: 20px;

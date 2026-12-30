@@ -17,7 +17,7 @@ const TRIVIA_KING_CSS = `
   background: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.12) 0%, rgba(15, 23, 42, 0.52) 55%, rgba(9, 13, 30, 0.62) 100%);
 }
 .tk-header {
-  padding-right: 76px;
+  padding-right: var(--ps-safe-top);
 }
 .tk-title-badge {
   background: linear-gradient(135deg, #38bdf8, #818cf8);

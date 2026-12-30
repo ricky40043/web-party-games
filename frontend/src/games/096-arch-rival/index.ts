@@ -216,15 +216,16 @@ class ArchRival implements MiniGame {
     // 計分板
     const s = this.logic.scores()
     const rows = [...this.ctx.players].sort((a, b) => (s[b.id] ?? 0) - (s[a.id] ?? 0))
-    draw.roundRect(g, 1500, 90, 390, 60 + rows.length * 52, 20, 'rgba(255,255,255,0.8)')
-    draw.text(g, '累計分數', 1695, 120, 28, '#1b2a4a')
+    const right = draw.safeRight(90, 150 + rows.length * 52)
+    draw.roundRect(g, right - 390, 90, 390, 60 + rows.length * 52, 20, 'rgba(255,255,255,0.8)')
+    draw.text(g, '累計分數', right - 195, 120, 28, '#1b2a4a')
     rows.forEach((p, i) => {
       const y = 170 + i * 52
-      draw.avatar(g, p, 1540, y, 20)
+      draw.avatar(g, p, right - 350, y, 20)
       const w = this.logic.walkers.find((x) => x.id === p.id)
       const tag = p.id === this.logic.lead ? '👑' : w && !w.alive ? '💦' : ''
-      draw.text(g, `${tag}${p.name}`, 1572, y, 26, '#1b2a4a', 'left')
-      draw.text(g, `${Math.round(s[p.id] ?? 0)}`, 1860, y, 28, '#d9480f', 'right')
+      draw.text(g, `${tag}${p.name}`, right - 318, y, 26, '#1b2a4a', 'left')
+      draw.text(g, `${Math.round(s[p.id] ?? 0)}`, right - 30, y, 28, '#d9480f', 'right')
     })
 
     // 段落提示

@@ -16,7 +16,7 @@ function ensureStyles() {
       background: rgba(15, 23, 42, 0.42);
     }
     .b2048-stage-root .ps-header {
-      padding-right: 76px;
+      padding-right: var(--ps-safe-top);
     }
     .b2048-milestone {
       display: inline-flex;

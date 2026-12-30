@@ -190,7 +190,7 @@ function ensureStyles() {
       white-space: nowrap;
     }
     @container party-stage (min-width: 720px) {
-      .rc-root .ps-header { padding-right: 76px; }
+      .rc-root .ps-header { padding-right: var(--ps-safe-top); }
     }
     @container party-stage (max-height: 580px) {
       .rc-topic-card { padding: 7px 12px; }

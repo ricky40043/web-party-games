@@ -161,7 +161,7 @@ function ensureStyles() {
       white-space: nowrap;
     }
     @container party-stage (min-width: 720px) {
-      .wc-root .ps-header { padding-right: 76px; }
+      .wc-root .ps-header { padding-right: var(--ps-safe-top); }
     }
     @container party-stage (max-height: 580px) {
       .wc-topic-card { padding: 7px 12px; }

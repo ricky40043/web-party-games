@@ -8,6 +8,21 @@ import { realSeconds } from './time-scale'
 export const W = 1920
 export const H = 1080
 
+/**
+ * 主畫面右側會被平台介面蓋住的範圍（1920×1080 邏輯座標），取 1280×720 與 1920×1080 兩種大小的聯集：
+ * `gear` 是右上角設定齒輪（固定 40px，不隨舞台縮放，畫面越小佔得越多），`joinTag` 是加入房號側標。
+ */
+export const OVERLAYS = {
+  gear: { left: 1845, top: 10, right: 1910, bottom: 75 },
+  joinTag: { left: 1886, top: 183, right: 1920, bottom: 353 },
+}
+
+/** 佔用高度 top～bottom 的面板，右緣最多能畫到哪裡才不會被齒輪或房號側標蓋住。右側面板一律從這裡往左排。 */
+export function safeRight(top: number, bottom: number) {
+  const gap = 8
+  return Object.values(OVERLAYS).reduce((x, o) => (bottom + gap > o.top && top - gap < o.bottom ? Math.min(x, o.left - gap) : x), W - 24)
+}
+
 export const palette = {
   bg: '#2a1d5c',
   bgLight: '#3b2a7a',

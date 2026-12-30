@@ -18,7 +18,7 @@ const MEMORY_FLASH_CSS = `
   background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.48) 56%, rgba(15, 23, 42, 0.64) 100%);
 }
 .mf-header {
-  padding-right: 76px;
+  padding-right: var(--ps-safe-top);
 }
 .mf-title-badge {
   background: linear-gradient(135deg, #38bdf8, #6366f1);

@@ -71,8 +71,8 @@ interface KillFeedItem {
 const BOARD_X = 90
 const BOARD_Y = 60
 const BOARD_SIZE = 960
-const HUD_X = 1100
 const HUD_W = 750
+const HUD_X = draw.safeRight(60, 208) - HUD_W
 const END_DELAY_SEC = 1.5
 
 class OnlineSnakeGame implements MiniGame {

@@ -18,7 +18,7 @@ const ARENA_1A2B_CSS = `
   background: linear-gradient(155deg, rgba(9, 14, 32, 0.52), rgba(20, 12, 42, 0.44));
 }
 .a1b-header {
-  padding-right: 76px;
+  padding-right: var(--ps-safe-top);
 }
 .a1b-title-badge {
   background: linear-gradient(135deg, #22d3ee, #3b82f6);

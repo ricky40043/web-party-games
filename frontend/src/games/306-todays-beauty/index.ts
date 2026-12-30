@@ -18,7 +18,7 @@ function ensureGameStyles(): void {
   background: linear-gradient(135deg, rgba(48, 12, 36, 0.42) 0%, rgba(15, 23, 42, 0.38) 100%);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
-.bty-header { padding-right: 76px; }
+.bty-header { padding-right: var(--ps-safe-top); }
 .bty-title-badge { background: #ec4899; color: #fff; font-size: 15px; padding: 5px 14px; }
 .bty-round-badge { background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 13px; padding: 5px 12px; }
 .bty-count-badge { background: rgba(56, 189, 248, 0.22); color: #bae6fd; font-size: 13px; padding: 5px 12px; }

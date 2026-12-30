@@ -257,7 +257,7 @@ function ensureStyles() {
       width: 100%;
     }
     @container party-stage (min-width: 720px) {
-      .tb-root .ps-header { padding-right: 76px; }
+      .tb-root .ps-header { padding-right: var(--ps-safe-top); }
     }
     @container party-stage (max-height: 580px) {
       .tb-bomb-box { width: 118px; height: 118px; }

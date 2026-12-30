@@ -283,7 +283,7 @@ function ensureStyles() {
       width: 100%;
     }
     @container party-stage (min-width: 720px) {
-      .bp-root .ps-header { padding-right: 76px; }
+      .bp-root .ps-header { padding-right: var(--ps-safe-top); }
     }
     @container party-stage (max-height: 580px) {
       .bp-tiles-2 .bp-tile {

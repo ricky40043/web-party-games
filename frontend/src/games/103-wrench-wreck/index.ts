@@ -310,7 +310,7 @@ class WrenchWreck implements MiniGame {
     this.ctx.players.forEach((p, i) => {
       const left = i < perSide
       const row = left ? i : i - perSide
-      const x = left ? 30 : 1450
+      const x = left ? 30 : draw.safeRight(120, 940) - 440
       const y = 120 + row * rowH
       const m = this.logic.mechs.get(p.id)!
       draw.roundRect(g, x, y, 440, rowH - 14, 24, 'rgba(255,255,255,0.75)', p.hex, 5)

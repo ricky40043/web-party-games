@@ -440,9 +440,10 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
       draw.text(g, roundLabel, 717, 55, 28, '#fde047')
 
       // 3. 右上角目標原圖對照縮圖卡（清楚對照正確朝向）
-      draw.roundRect(g, width - 196, 18, 160, 178, 20, 'rgba(15, 23, 42, 0.84)', '#facc15', 4)
-      draw.text(g, '目標原圖', width - 116, 40, 20, '#fde047')
-      g.drawImage(pic.canvas, width - 180, 56, 128, 128)
+      const right = draw.safeRight(18, 196)
+      draw.roundRect(g, right - 160, 18, 160, 178, 20, 'rgba(15, 23, 42, 0.84)', '#facc15', 4)
+      draw.text(g, '目標原圖', right - 80, 40, 20, '#fde047')
+      g.drawImage(pic.canvas, right - 144, 56, 128, 128)
     }
 
     // 4. 底部即時排名膠囊條（2～8 人不重疊）

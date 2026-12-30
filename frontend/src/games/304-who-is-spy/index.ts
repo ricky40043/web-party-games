@@ -16,7 +16,7 @@ function ensureGameStyles(): void {
   background: linear-gradient(135deg, rgba(24, 10, 48, 0.44) 0%, rgba(2, 6, 23, 0.38) 100%);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
-.spy-header { padding-right: 76px; }
+.spy-header { padding-right: var(--ps-safe-top); }
 .spy-title-badge { background: #f43f5e; color: #fff; font-size: 15px; padding: 5px 14px; }
 .spy-round-badge { background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 14px; padding: 5px 12px; }
 .spy-cat-badge { background: rgba(251, 191, 36, 0.2); color: #fde68a; font-size: 14px; padding: 5px 12px; }

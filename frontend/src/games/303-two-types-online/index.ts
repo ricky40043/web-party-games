@@ -17,7 +17,7 @@ function ensureGameStyles(): void {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
 }
 .tt-header {
-  padding-right: 76px;
+  padding-right: var(--ps-safe-top);
 }
 .tt-title-badge {
   background: #f59e0b;

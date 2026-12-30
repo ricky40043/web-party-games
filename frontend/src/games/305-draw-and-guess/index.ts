@@ -17,7 +17,7 @@ function ensureGameStyles(): void {
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.42) 0%, rgba(12, 32, 74, 0.36) 100%);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
-.dg-header { padding-right: 76px; }
+.dg-header { padding-right: var(--ps-safe-top); }
 .dg-title-badge { background: #38bdf8; color: #0f172a; font-size: 15px; padding: 5px 14px; text-shadow: none; }
 .dg-round-badge { background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 13px; padding: 5px 12px; }
 .dg-desc-badge { background: rgba(251, 191, 36, 0.2); color: #fde68a; font-size: 13px; padding: 3px 10px 3px 5px; }

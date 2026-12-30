@@ -12,7 +12,7 @@ const PARTY_BINGO_CSS = `
   background: linear-gradient(155deg, rgba(15, 23, 42, 0.52) 0%, rgba(30, 27, 75, 0.44) 55%, rgba(15, 23, 42, 0.58) 100%);
 }
 .pb-header {
-  padding-right: 76px;
+  padding-right: var(--ps-safe-top);
 }
 .pb-title-badge {
   background: linear-gradient(135deg, #f59e0b, #ea580c);
