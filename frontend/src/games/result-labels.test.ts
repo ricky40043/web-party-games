@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest'
 import type { GameContext } from '@/sdk'
 import { loadGame } from './registry'
+import { Logic as G166 } from './166-mushroom-mayhem/logic'
 import { Logic as G167 } from './167-speed-hockey/logic'
+import { Logic as G168 } from './168-tunnel-racers/logic'
 import { Logic as G169 } from './169-cube-chase/logic'
 import { Logic as G170 } from './170-wave-boat/logic'
 import { Logic as G171 } from './171-hill-boulders/logic'
@@ -351,4 +353,16 @@ it('296 297 潔淨度或準度相同時，結算仍寫出分數', () => {
   const sources = import.meta.glob<string>('./29[67]-*/index.ts', { query: '?raw', import: 'default', eager: true })
   expect(Object.keys(sources)).toHaveLength(2)
   for (const source of Object.values(sources)) expect(source).toMatch(/details\[id\] ?= ?'.*s\.score ?\+ ?' 分'/)
+})
+
+it('166 168 結算寫出存活／完賽，不只顯示 1 分或 0 分', async () => {
+  const ids = ['a', 'b', 'c']
+  const mush = new G166(ids, () => 0.3, 60)
+  mush.players.b.out = true
+  expect(await labels('166-mushroom-mayhem', mush)).toEqual({ a: '存活到最後', b: '已淘汰', c: '存活到最後' })
+
+  const tunnel = new G168(ids, () => 0.3, 60)
+  expect(await labels('168-tunnel-racers', tunnel)).toEqual({ a: '無人完成，平手', b: '無人完成，平手', c: '無人完成，平手' })
+  tunnel.players.a.finishAt = 15.53
+  expect(await labels('168-tunnel-racers', tunnel)).toEqual({ a: '完成 15.53 秒', b: '未完賽', c: '未完賽' })
 })
