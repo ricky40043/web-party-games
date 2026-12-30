@@ -42,6 +42,7 @@ class KartDashGame implements MiniGame {
   private preTime = 0
   private preLastMs = 0
   private shake = 0
+  private kartsAt = -1
   private popups: Popup[] = []
   private lastSent = new Map<string, number>()
   private pending = new Map<string, ControllerState>()
@@ -498,6 +499,14 @@ class KartDashGame implements MiniGame {
     this.playCameraSnapped = true
     this.engine.canvas.dataset.cameraDistance = String(diag.distance)
     this.engine.canvas.dataset.cameraState = diag.state
+    if (this.now - this.kartsAt >= 0.2 || this.now < this.kartsAt) {
+      // 給自動測試讀車子位置（每秒 5 次），不影響畫面
+      this.kartsAt = this.now
+      this.engine.canvas.dataset.karts = JSON.stringify(this.ctx.players.map((p) => {
+        const k = this.logic.karts.get(p.id)
+        return k ? [Math.round(k.x), Math.round(k.y)] : null
+      }))
+    }
     if (this.shake > 0.01) {
       this.engine.camera.position.x += Math.sin(this.now * 79) * this.shake
       this.engine.camera.position.y += Math.cos(this.now * 97) * this.shake

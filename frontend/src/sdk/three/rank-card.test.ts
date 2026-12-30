@@ -111,3 +111,12 @@ describe('頒獎台完整排名卡排版', () => {
     expect(shortRow).toEqual({ name: '小晴', nameSize: 22, statSize: 20 })
   })
 })
+
+describe('底部名次條', () => {
+  it('101 用共用名次條，不自己把「名字 · 傷害」硬塞進格子', async () => {
+    const fs = await import('node:fs'), path = await import('node:path')
+    const source = fs.readFileSync(path.resolve(__dirname, '../../games/101-dragon-raid/index.ts'), 'utf8')
+    expect(source).toContain('three.drawHudRankBar(')
+    expect(source).not.toMatch(/p\.name\s*\+/)
+  })
+})
