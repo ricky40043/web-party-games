@@ -223,13 +223,20 @@ class ArrowRoute implements MiniGame {
   }
 
   onPlayerInput(input: PlayerInput) {
-    if (!this.started || this.podiumStartAt !== null || input.inputType !== 'press') return
+    if (!this.started || this.podiumStartAt !== null) return
+    if (input.inputType === 'stop') {
+      this.logic.stop(input.playerId, this.ctx.inputTime(input))
+      // 停下後一定回報目前剩幾步（移動途中的回報有節流，可能漏掉最後一步）
+      if (this.logic.phase === 'play' && this.logic.walkers.get(input.playerId)?.finishedMs === null) this.sendSteps(input.playerId)
+      return
+    }
+    if (input.inputType !== 'press') return
     const dirStr = String(input.inputData?.id)
     if (!DIRS.has(dirStr)) return
     const dir = dirStr as Dir
     const id = input.playerId
     const prevCell = this.logic.walkers.get(id)?.cell ?? 0
-    const r = this.logic.press(id, dir, this.ctx.inputTime(input), this.now)
+    const r = this.logic.press(id, dir, this.ctx.inputTime(input), this.now, this.ctx.now())
     if (r === 'ignored') return
 
     this.targetFacing.set(id, DIR_FACING[dir])
@@ -273,10 +280,14 @@ class ArrowRoute implements MiniGame {
     this.ctx.audio.beep(520 + Math.random() * 80, 0.04, 'sine', 0.08)
     const last = this.lastSent.get(id) ?? -1
     if (this.now - last >= 0.3) {
-      this.lastSent.set(id, this.now)
-      const w = this.logic.walkers.get(id)!
-      this.ctx.sendToPlayers({ score: `還差 ${this.logic.maze.dist[w.cell]} 步` }, [id])
+      this.sendSteps(id)
     }
+  }
+
+  private sendSteps(id: string) {
+    this.lastSent.set(id, this.now)
+    const w = this.logic.walkers.get(id)!
+    this.ctx.sendToPlayers({ score: `還差 ${this.logic.maze.dist[w.cell]} 步` }, [id])
   }
 
   private handle(ev: TickEvent) {

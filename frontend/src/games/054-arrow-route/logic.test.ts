@@ -134,4 +134,39 @@ describe('054 迷宮指路', () => {
     expect(g.scores()).toEqual({ a: 100, b: 80 })
     expect(g.details().b).toBe('到達 0/3，沒到的依距離排名給分（80）')
   })
+
+  describe('停止', () => {
+    it('停止後主畫面才處理到的移動退回，停止前已走的保留', () => {
+      const g = new ArrowRouteLogic(['a'], seededRandom('s'))
+      const w = g.walkers.get('a')!
+      g.press('a', bestDir(g.maze, w.cell), 1000, 1, 1120) // 停止前就走了
+      const seen = w.cell
+      g.press('a', bestDir(g.maze, w.cell), 1330, 1.3, 1450)
+      g.press('a', bestDir(g.maze, w.cell), 1660, 1.7, 1780)
+      expect(w.cell).not.toBe(seen)
+      expect(g.stop('a', 1400)).toBe(true) // 玩家停在 1400，那時畫面只走了第一步
+      expect(w.cell).toBe(seen)
+      expect(g.stop('a', 0)).toBe(false) // 不會一路往回退
+      expect(w.cell).toBe(seen)
+    })
+
+    it('沒有遲到的移動、撞牆、已到出口、換了迷宮都不受影響；冷卻照舊', () => {
+      const g = new ArrowRouteLogic(['a', 'b'], seededRandom('s'))
+      const w = g.walkers.get('a')!
+      g.press('a', wallDir(g.maze, w.cell), 1000, 1, 1200)
+      expect(g.stop('a', 1100)).toBe(false)
+      expect(w.cell).toBe(g.maze.start)
+      g.press('a', bestDir(g.maze, w.cell), 1400, 1.4, 1600)
+      expect(g.stop('a', 1500)).toBe(true)
+      expect(g.press('a', bestDir(g.maze, w.cell), 1400 + STEP_COOLDOWN_MS - 1, 1.7)).toBe('ignored')
+      walk(g, 'a', 999, 5000, 5)
+      expect(g.stop('a', 0)).toBe(false) // 到了就是到了
+      expect(w.cell).toBe(g.maze.exit)
+      g.press('b', bestDir(g.maze, g.maze.start), 5000, 5, 5200)
+      g.tick(MAZE_TIME)
+      g.tick(MAZE_TIME + BREAK_TIME)
+      expect(g.stop('b', 5100)).toBe(false)
+      expect(g.walkers.get('b')!.cell).toBe(g.maze.start)
+    })
+  })
 })

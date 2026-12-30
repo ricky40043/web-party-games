@@ -27,6 +27,11 @@ function stop() {
   pointer = null
   swiped = false
 }
+/** 玩家自己停下：告訴主畫面停下的時間，還在路上的舊移動就不會多走一步 */
+function halt() {
+  if (runner.direction && enabled.value) props.sender?.discrete('stop')
+  stop()
+}
 function allowed(id: SwipeDir) {
   return enabled.value && !document.hidden && (!props.state.enabled || props.state.enabled.includes(id))
 }
@@ -65,26 +70,27 @@ function up(e: PointerEvent) {
   if (e.pointerId !== pointer) return
   move(e)
   // 滑動放手保留方向，輕點（沒有越過滑動閾值）則停止。
-  if (!swiped) stop()
+  if (!swiped) halt()
   pointer = null
 }
 function cancel(e: PointerEvent) {
-  if (e.pointerId === pointer) stop()
+  if (e.pointerId === pointer) halt()
 }
-function visibility() { if (document.hidden) stop() }
-watch([() => props.disabled, () => props.state.locked, () => props.sender], stop, { flush: 'sync' })
+function visibility() { if (document.hidden) halt() }
+// 開局第一則狀態會把 locked 從未設定變成 false，不是真的鎖定，不能取消玩家剛滑的方向
+watch([() => Boolean(props.disabled), () => Boolean(props.state.locked), () => props.sender], stop, { flush: 'sync' })
 onMounted(() => {
   timer = setInterval(tick, 25)
   document.addEventListener('visibilitychange', visibility)
-  window.addEventListener('blur', stop)
-  window.addEventListener('pagehide', stop)
+  window.addEventListener('blur', halt)
+  window.addEventListener('pagehide', halt)
 })
 onBeforeUnmount(() => {
   clearInterval(timer)
   stop()
   document.removeEventListener('visibilitychange', visibility)
-  window.removeEventListener('blur', stop)
-  window.removeEventListener('pagehide', stop)
+  window.removeEventListener('blur', halt)
+  window.removeEventListener('pagehide', halt)
 })
 </script>
 
@@ -125,8 +131,8 @@ onBeforeUnmount(() => {
       data-testid="maze-swipe-stop"
       :disabled="!enabled"
       class="pad-surface shrink-0 rounded-2xl border-2 border-white/30 bg-slate-700 py-4 text-xl font-black text-white disabled:opacity-40"
-      @pointerdown.prevent="stop"
-      @click="stop"
+      @pointerdown.prevent="halt"
+      @click="halt"
     >停止</button>
     <p class="shrink-0 text-center text-xs text-white/60">也可輕點滑動區停止，不需要一直按方向鍵</p>
   </div>
