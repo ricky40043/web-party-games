@@ -269,6 +269,9 @@ describe('316 打字答案由主持人確認', () => {
     e.submitWord('p1', OTHER[0])
     e.submitWord('p2', reference(e))
     expect(e.tick(15.1)).toBe('typed')
+    expect(e.publicSnapshot().wordWall.filter(w => w.status === 'expired')).toHaveLength(1)
+    expect(e.publicSnapshot().currentReveal).toMatchObject({ winnerId: 'p2', expiredCount: 1 })
+    expect(e.playerView('p1').reveal?.expiredCount).toBe(1)
     expect(e.getResult().scores).toEqual({ p1: 0, p2: 100, p3: 0 })
   })
 
