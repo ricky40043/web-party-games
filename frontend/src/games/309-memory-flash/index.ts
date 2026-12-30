@@ -280,6 +280,16 @@ const MEMORY_FLASH_CSS = `
   .mf-player-name { font-size: 15px; }
   .mf-player-score { font-size: 20px; }
 }
+/* 1180～1599 寬時一格只有 136～184px：名字獨佔第一行，狀態與分數放第二行，數字不會被擠掉 */
+@container party-stage (min-width: 1180px) and (max-width: 1599px) and (min-height: 680px) {
+  .mf-player-chip { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 5px; row-gap: 1px; padding: 4px 6px 4px 4px; }
+  .mf-player-chip .pa-avatar { width: 28px !important; height: 28px !important; grid-row: 1 / 3; }
+  .mf-player-body { display: contents !important; }
+  .mf-player-head { grid-column: 2 / 4; }
+  .mf-player-name { font-size: 13px; }
+  .mf-player-status { grid-column: 2; align-self: center; }
+  .mf-player-score { grid-column: 3; grid-row: 2; font-size: 16px; }
+}
 `
 
 /** 在原場景 SVG 結尾插入發光金色高亮框（僅於 reveal 階段呼叫） */
@@ -495,9 +505,9 @@ function create(ctx: GameContext): MiniGame {
         return `
           <div class="mf-player-chip" style="background:${chipBg};border:${border};">
             ${avatarHtml}
-            <div style="min-width:0;flex:1;">
-              <div class="mf-player-name">${escapePartyHtml(p.name)}</div>
-              <div class="mf-player-status">${statusText}${st.streak >= 2 ? `・🔥${st.streak}` : ''}</div>
+            <div class="mf-player-body" style="min-width:0;flex:1;">
+              <div class="mf-player-head" style="display:flex;align-items:center;gap:4px;min-width:0;"><span class="mf-player-name" style="min-width:0;">${escapePartyHtml(p.name)}</span>${st.streak >= 2 ? `<span style="flex:none;font-size:11px;font-weight:900;">🔥${st.streak}</span>` : ''}</div>
+              <div class="mf-player-status">${statusText}</div>
             </div>
             <div class="mf-player-score">${st.score}</div>
           </div>`
