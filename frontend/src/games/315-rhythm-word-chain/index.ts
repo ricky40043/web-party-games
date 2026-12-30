@@ -225,6 +225,21 @@ function ensureStyles() {
       .rc-beat-num { font-size: 38px; }
       .rc-standing-list { max-height: 180px; }
     }
+    @container party-stage (min-width: 1180px) and (min-height: 680px) {
+      .rc-root .ps-header { padding-top: 12px; padding-bottom: 12px; padding-left: 20px; }
+      .rc-root .ps-header .ps-badge { font-size: clamp(16px, 1.2cqw, 20px); padding: 6px 14px; }
+      .rc-root .ps-center { max-width: min(95%, 1600px); }
+      .rc-grid { grid-template-columns: minmax(0, 1.56fr) minmax(300px, 0.92fr); gap: 18px; }
+      .rc-topic-card { padding: clamp(10px, 1.8cqh, 18px) 22px; }
+      .rc-topic-title { font-size: clamp(32px, 3.2cqw, 52px); }
+      .rc-beat-orb-wrap { width: clamp(132px, 21cqh, 170px); height: clamp(132px, 21cqh, 170px); }
+      .rc-beat-orb { width: clamp(118px, 19cqh, 152px); height: clamp(118px, 19cqh, 152px); }
+      .rc-beat-num { font-size: clamp(48px, 7.6cqh, 66px); }
+      .rc-wall { max-height: clamp(92px, 16cqh, 146px); padding: 10px 14px; }
+      .rc-standing-list { max-height: clamp(220px, 42cqh, 430px); gap: 8px; }
+      .rc-action-btn { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
+      .rc-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); }
+    }
     @keyframes rc-ring-spin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -303,10 +318,175 @@ function create(ctx: GameContext): MiniGame {
   let headerEl: HTMLElement | null = null
   let centerEl: HTMLElement | null = null
   let footerEl: HTMLElement | null = null
+  let headerModeEl: HTMLElement | null = null
+  let headerBpmEl: HTMLElement | null = null
+  let headerBeatsEl: HTMLElement | null = null
+  let headerInputEl: HTMLElement | null = null
+  let headerComboEl: HTMLElement | null = null
+  let topicMetaEl: HTMLElement | null = null
+  let topicTitleEl: HTMLElement | null = null
+  let topicQuoteEl: HTMLElement | null = null
+  let beatOrbEl: HTMLElement | null = null
+  let beatTagEl: HTMLElement | null = null
+  let beatNumEl: HTMLElement | null = null
+  let beatRemainEl: HTMLElement | null = null
+  let lampsEl: HTMLElement | null = null
+  let spotlightHostEl: HTMLElement | null = null
+  let eventHostEl: HTMLElement | null = null
+  let wallTitleEl: HTMLElement | null = null
+  let wallModeEl: HTMLElement | null = null
+  let wallListEl: HTMLElement | null = null
+  let wallEmptyEl: HTMLElement | null = null
+  let statComboEl: HTMLElement | null = null
+  let statBestEl: HTMLElement | null = null
+  let statMissEl: HTMLElement | null = null
+  let rightTitleEl: HTMLElement | null = null
+  let standingListEl: HTMLElement | null = null
+  let soloBoxEl: HTMLElement | null = null
+  let btnPass: HTMLButtonElement | null = null
+  let btnSkip: HTMLButtonElement | null = null
+  let btnMiss: HTMLButtonElement | null = null
+  let btnFinish: HTMLButtonElement | null = null
+  let rosterStripEl: HTMLElement | null = null
+
   let finished = false
   let lastNow: number | null = null
   let lastFlashKind: 'none' | 'downbeat' | 'pass' | 'miss' = 'none'
-  let lastRenderedEventId = 0
+  let lastRenderedEventId = -1
+  let lastRenderedSpotKey = ''
+  let lastWallTopicIndex = -1
+  let lastRosterKey = ''
+  let renderedLampCount = -1
+  const wordNodes = new Map<number, HTMLElement>()
+  const standingNodes = new Map<string, HTMLElement>()
+  const standingKeys = new Map<string, string>()
+
+  function buildSkeleton() {
+    if (!headerEl || !centerEl || !footerEl) return
+    headerEl.innerHTML = `
+      <div class="ps-header-group">
+        <span class="ps-badge" style="background:linear-gradient(135deg,#ffe06b,#ff8a1f 55%,#ff315f);color:#260908;font-size:14px;padding:4px 12px;box-shadow:0 4px 14px rgba(255,138,31,0.42);">🥁 節奏接龍</span>
+        <span class="ps-badge" data-rc-mode style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#fde68a;"></span>
+        <span class="ps-badge" data-rc-bpm style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#fff;"></span>
+        <span class="ps-badge" data-rc-beats style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#bae6fd;"></span>
+        <span class="ps-badge" data-rc-input style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#fbcfe8;"></span>
+      </div>
+      <div class="ps-header-group">
+        <span class="ps-badge" data-rc-combo style="background:rgba(255,138,31,0.28);border:1.5px solid rgba(255,224,107,0.68);color:#fef08a;"></span>
+      </div>`
+
+    centerEl.innerHTML = `
+      <div class="rc-grid">
+        <div class="ps-card rc-stage-card">
+          <div class="rc-topic-card">
+            <div data-rc-topic-meta style="font-size:11px;font-weight:900;letter-spacing:0.12em;color:#fde68a;"></div>
+            <div class="rc-topic-title" data-rc-topic-title></div>
+            <div data-rc-topic-quote style="margin-top:2px;font-size:12px;font-weight:800;color:#ffe6c3;"></div>
+          </div>
+
+          <div class="rc-middle-row">
+            <div class="rc-beat-col">
+              <div class="rc-beat-orb-wrap">
+                <div class="rc-ring-outer" style="position:absolute;inset:-6px;border-radius:999px;border:2px dashed rgba(255,138,31,0.58);animation:rc-ring-spin 10s linear infinite;pointer-events:none;"></div>
+                <div style="position:absolute;inset:-12px;border-radius:999px;border:1.5px dashed rgba(255,49,95,0.34);animation:rc-ring-spin-rev 14s linear infinite;pointer-events:none;"></div>
+                <div class="rc-beat-orb" data-rc-beat-orb>
+                  <div data-rc-beat-tag style="font-size:10px;font-weight:900;letter-spacing:0.08em;opacity:0.86;"></div>
+                  <div class="rc-beat-num" data-rc-beat-num></div>
+                  <div data-rc-beat-remain style="font-size:11px;font-weight:900;"></div>
+                </div>
+              </div>
+              <div class="rc-lamps" data-rc-lamps></div>
+            </div>
+
+            <div class="rc-turn-col">
+              <div data-rc-spot-host style="width:100%;"></div>
+              <div data-rc-event-host style="width:100%;display:flex;justify-content:center;"></div>
+            </div>
+          </div>
+
+          <div class="rc-wall">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;color:#fde68a;">
+              <span data-rc-wall-title></span>
+              <span data-rc-wall-mode></span>
+            </div>
+            <div class="rc-wall-list" data-rc-wall-list>
+              <span data-rc-wall-empty style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);">還沒開始接龍，跟著重拍喊出第一個答案吧！</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ps-card rc-side-card">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <div style="padding:6px 4px;border-radius:10px;background:rgba(255,138,31,0.18);border:1px solid rgba(255,224,107,0.36);text-align:center;">
+              <div style="font-size:10px;font-weight:800;color:#fde68a;">連擊</div>
+              <div data-rc-stat-combo style="font-family:ui-monospace,monospace;font-size:18px;font-weight:900;color:#fff;"></div>
+            </div>
+            <div style="padding:6px 4px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(110,231,183,0.36);text-align:center;">
+              <div style="font-size:10px;font-weight:800;color:#a7f3d0;">最佳</div>
+              <div data-rc-stat-best style="font-family:ui-monospace,monospace;font-size:18px;font-weight:900;color:#fff;"></div>
+            </div>
+            <div style="padding:6px 4px;border-radius:10px;background:rgba(225,29,72,0.18);border:1px solid rgba(253,164,175,0.36);text-align:center;">
+              <div style="font-size:10px;font-weight:800;color:#fecdd3;">失誤</div>
+              <div data-rc-stat-miss style="font-family:ui-monospace,monospace;font-size:18px;font-weight:900;color:#fff;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span data-rc-right-title style="font-size:14px;font-weight:900;color:#fde68a;"></span>
+            <span style="font-size:11px;font-weight:800;color:#86efac;">每過關 +${PASS_SCORE}</span>
+          </div>
+
+          <div data-rc-solo-box style="display:none;"></div>
+          <div class="rc-standing-list" data-rc-standing-list></div>
+
+          <div style="padding:6px 9px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:700;color:rgba(255,255,255,0.74);">
+            快鍵：Space 過關 ｜ S 換題 ｜ X 失誤
+          </div>
+        </div>
+      </div>`
+
+    footerEl.innerHTML = `
+      <div class="rc-footer-inner">
+        <div class="ps-actions">
+          <button type="button" data-act="pass" data-testid="rc-host-pass" class="ps-btn rc-action-btn" style="border:2px solid rgba(255,245,168,0.88);background:linear-gradient(135deg,#ffe06b 0%,#ff8a1f 55%,#f97316 100%);color:#260908;box-shadow:0 6px 18px rgba(255,138,31,0.38);">🥁 過關下一棒</button>
+          <button type="button" data-act="skip" data-testid="rc-host-skip" class="ps-btn rc-action-btn" style="border:1.5px solid rgba(186,230,253,0.68);background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;">🔄 換一題</button>
+          <button type="button" data-act="miss" data-testid="rc-host-miss" class="ps-btn rc-action-btn" style="border:1.5px solid rgba(253,164,175,0.72);background:linear-gradient(135deg,#e11d48,#9f1239);color:#fff;">💥 掉拍失誤</button>
+          <button type="button" data-act="finish" data-testid="rc-host-finish" class="ps-btn rc-action-btn" style="border:1.5px solid rgba(255,255,255,0.35);background:rgba(15,23,42,0.76);color:#fef08a;">🏁 結算</button>
+        </div>
+        <div class="ps-roster-strip" data-rc-roster-strip style="display:none;"></div>
+      </div>`
+
+    headerModeEl = headerEl.querySelector('[data-rc-mode]')
+    headerBpmEl = headerEl.querySelector('[data-rc-bpm]')
+    headerBeatsEl = headerEl.querySelector('[data-rc-beats]')
+    headerInputEl = headerEl.querySelector('[data-rc-input]')
+    headerComboEl = headerEl.querySelector('[data-rc-combo]')
+    topicMetaEl = centerEl.querySelector('[data-rc-topic-meta]')
+    topicTitleEl = centerEl.querySelector('[data-rc-topic-title]')
+    topicQuoteEl = centerEl.querySelector('[data-rc-topic-quote]')
+    beatOrbEl = centerEl.querySelector('[data-rc-beat-orb]')
+    beatTagEl = centerEl.querySelector('[data-rc-beat-tag]')
+    beatNumEl = centerEl.querySelector('[data-rc-beat-num]')
+    beatRemainEl = centerEl.querySelector('[data-rc-beat-remain]')
+    lampsEl = centerEl.querySelector('[data-rc-lamps]')
+    spotlightHostEl = centerEl.querySelector('[data-rc-spot-host]')
+    eventHostEl = centerEl.querySelector('[data-rc-event-host]')
+    wallTitleEl = centerEl.querySelector('[data-rc-wall-title]')
+    wallModeEl = centerEl.querySelector('[data-rc-wall-mode]')
+    wallListEl = centerEl.querySelector('[data-rc-wall-list]')
+    wallEmptyEl = centerEl.querySelector('[data-rc-wall-empty]')
+    statComboEl = centerEl.querySelector('[data-rc-stat-combo]')
+    statBestEl = centerEl.querySelector('[data-rc-stat-best]')
+    statMissEl = centerEl.querySelector('[data-rc-stat-miss]')
+    rightTitleEl = centerEl.querySelector('[data-rc-right-title]')
+    standingListEl = centerEl.querySelector('[data-rc-standing-list]')
+    soloBoxEl = centerEl.querySelector('[data-rc-solo-box]')
+    btnPass = footerEl.querySelector('[data-testid="rc-host-pass"]')
+    btnSkip = footerEl.querySelector('[data-testid="rc-host-skip"]')
+    btnMiss = footerEl.querySelector('[data-testid="rc-host-miss"]')
+    btnFinish = footerEl.querySelector('[data-testid="rc-host-finish"]')
+    rosterStripEl = footerEl.querySelector('[data-rc-roster-strip]')
+  }
 
   function avatarPlayer(id: string | undefined, fallback: { name: string; emoji?: string; hex?: string }): PartyAvatarPlayer {
     const matched = id ? ctx.players.find((p) => p.id === id) : undefined
@@ -381,31 +561,6 @@ function create(ctx: GameContext): MiniGame {
           ? 'radial-gradient(circle, #ffe0e6 0%, #ff315f 58%, #9f1239 100%)'
           : 'radial-gradient(circle, #ffd599 0%, #ff7a18 56%, #b91c4d 100%)'
 
-    const beatLampsHtml = Array.from({ length: snap.answerBeats }, (_, idx) => {
-      const n = idx + 1
-      const isNow = !isFinished && n === snap.currentBeat
-      const isPassed = !isFinished && n < snap.currentBeat
-      const lampSize = snap.answerBeats >= 8 ? 24 : 30
-      const bg = isNow
-        ? (n === 1 ? 'linear-gradient(135deg,#fff5a8,#ff8a1f)' : n === snap.answerBeats ? 'linear-gradient(135deg,#fda4af,#e11d48)' : 'linear-gradient(135deg,#fed7aa,#f97316)')
-        : isPassed
-          ? 'rgba(255,138,31,0.34)'
-          : 'rgba(15,23,42,0.58)'
-      const border = isNow
-        ? '2px solid #fff'
-        : isPassed
-          ? '1.5px solid rgba(255,224,107,0.55)'
-          : '1.5px solid rgba(255,255,255,0.22)'
-      const shadow = isNow
-        ? (n === snap.answerBeats ? '0 0 16px rgba(244,63,94,0.85)' : '0 0 16px rgba(255,138,31,0.85)')
-        : 'none'
-      const textColor = isNow ? '#2b0908' : isPassed ? '#fef08a' : 'rgba(255,255,255,0.5)'
-      return `
-        <div style="width:${lampSize}px;height:${lampSize}px;border-radius:999px;display:grid;place-items:center;font-size:${snap.answerBeats >= 8 ? '12px' : '14px'};font-weight:900;background:${bg};border:${border};box-shadow:${shadow};color:${textColor};transform:${isNow ? 'scale(1.12)' : 'scale(1)'};">
-          ${n}
-        </div>`
-    }).join('')
-
     let flashColor = ''
     if (lastFlashKind === 'pass') flashColor = 'rgba(16,185,129,0.52)'
     else if (lastFlashKind === 'miss') flashColor = 'rgba(244,63,94,0.62)'
@@ -415,114 +570,193 @@ function create(ctx: GameContext): MiniGame {
       : ''
     lastFlashKind = 'none'
 
-    // 頂部狀態列
-    headerEl.innerHTML = `
-      <div class="ps-header-group">
-        <span class="ps-badge" style="background:linear-gradient(135deg,#ffe06b,#ff8a1f 55%,#ff315f);color:#260908;font-size:14px;padding:4px 12px;box-shadow:0 4px 14px rgba(255,138,31,0.42);">🥁 節奏接龍</span>
-        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#fde68a;">${snap.isSolo ? '🎮 單機主持' : `👥 ${snap.standings.length} 人連線`}</span>
-        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#fff;">🎵 ${snap.bpm} BPM</span>
-        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#bae6fd;">⏱ ${snap.answerBeats} 拍內</span>
-        <span class="ps-badge" style="background:rgba(15,23,42,0.68);border:1px solid rgba(255,255,255,0.2);color:#fbcfe8;">${snap.inputMode === 0 ? '🗣️ 口頭' : '⌨️ 打字'}</span>
-      </div>
-      <div class="ps-header-group">
-        <span class="ps-badge" style="background:rgba(255,138,31,0.28);border:1.5px solid rgba(255,224,107,0.68);color:#fef08a;">🔥 連擊 ×${snap.combo}</span>
-      </div>`
+    if (headerModeEl) headerModeEl.textContent = snap.isSolo ? '🎮 單機主持' : `👥 ${snap.standings.length} 人連線`
+    if (headerBpmEl) headerBpmEl.textContent = `🎵 ${snap.bpm} BPM`
+    if (headerBeatsEl) headerBeatsEl.textContent = `⏱ ${snap.answerBeats} 拍內`
+    if (headerInputEl) headerInputEl.textContent = snap.inputMode === 0 ? '🗣️ 口頭' : '⌨️ 打字'
+    if (headerComboEl) headerComboEl.textContent = `🔥 連擊 ×${snap.combo}`
 
-    const isFreshEvent = Boolean(snap.lastEvent && snap.lastEvent.id !== lastRenderedEventId)
-    if (snap.lastEvent) lastRenderedEventId = snap.lastEvent.id
-    const eventHtml = snap.lastEvent
-      ? (() => {
+    if (topicMetaEl) topicMetaEl.textContent = `第 ${snap.topicIndex} 題・${snap.topic.pack}`
+    if (topicTitleEl) topicTitleEl.textContent = `${snap.topic.icon} ${snap.topic.text}`
+    if (topicQuoteEl) topicQuoteEl.textContent = `「一想到 ${snap.topic.text}，我就想到⋯⋯」`
+
+    if (beatOrbEl) {
+      beatOrbEl.style.background = beatCoreBg
+      beatOrbEl.style.animation = `${beatAnimName} 0.36s cubic-bezier(0.16,1,0.3,1)`
+    }
+    if (beatTagEl) beatTagEl.textContent = isFinished ? 'DONE' : isDownbeat ? 'DOWN' : isLastBeat ? 'LAST' : 'BEAT'
+    if (beatNumEl) beatNumEl.textContent = isFinished ? '🏁' : `${snap.currentBeat}`
+    if (beatRemainEl) beatRemainEl.textContent = isFinished ? '結束' : `剩 ${snap.remainingBeats} 拍`
+
+    if (lampsEl) {
+      if (renderedLampCount !== snap.answerBeats) {
+        renderedLampCount = snap.answerBeats
+        const lampSize = snap.answerBeats >= 8 ? 24 : 30
+        lampsEl.innerHTML = Array.from({ length: snap.answerBeats }, (_, idx) => {
+          const n = idx + 1
+          return `<div data-rc-lamp="${n}" style="width:${lampSize}px;height:${lampSize}px;border-radius:999px;display:grid;place-items:center;font-size:${snap.answerBeats >= 8 ? '12px' : '14px'};font-weight:900;">${n}</div>`
+        }).join('')
+      }
+      lampsEl.querySelectorAll<HTMLElement>('[data-rc-lamp]').forEach((lamp) => {
+        const n = Number(lamp.dataset.rcLamp)
+        const isNow = !isFinished && n === snap.currentBeat
+        const isPassed = !isFinished && n < snap.currentBeat
+        lamp.style.background = isNow
+          ? (n === 1 ? 'linear-gradient(135deg,#fff5a8,#ff8a1f)' : n === snap.answerBeats ? 'linear-gradient(135deg,#fda4af,#e11d48)' : 'linear-gradient(135deg,#fed7aa,#f97316)')
+          : isPassed
+            ? 'rgba(255,138,31,0.34)'
+            : 'rgba(15,23,42,0.58)'
+        lamp.style.border = isNow
+          ? '2px solid #fff'
+          : isPassed
+            ? '1.5px solid rgba(255,224,107,0.55)'
+            : '1.5px solid rgba(255,255,255,0.22)'
+        lamp.style.boxShadow = isNow
+          ? (n === snap.answerBeats ? '0 0 16px rgba(244,63,94,0.85)' : '0 0 16px rgba(255,138,31,0.85)')
+          : 'none'
+        lamp.style.color = isNow ? '#2b0908' : isPassed ? '#fef08a' : 'rgba(255,255,255,0.5)'
+        lamp.style.transform = isNow ? 'scale(1.12)' : 'scale(1)'
+      })
+    }
+
+    if (eventHostEl) {
+      const evId = snap.lastEvent?.id ?? 0
+      if (evId !== lastRenderedEventId) {
+        lastRenderedEventId = evId
+        if (snap.lastEvent) {
           const ep = eventPalette(snap.lastEvent)
-          return `
-            <div style="display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 12px;border-radius:999px;background:${ep.bg};border:1.5px solid ${ep.border};color:${ep.color};font-size:12px;font-weight:900;${isFreshEvent ? 'animation:rc-banner-in 0.24s ease-out;' : ''}">
+          eventHostEl.innerHTML = `
+            <div style="display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 12px;border-radius:999px;background:${ep.bg};border:1.5px solid ${ep.border};color:${ep.color};font-size:12px;font-weight:900;animation:rc-banner-in 0.24s ease-out;">
               <span style="flex:none;">${ep.icon}</span>
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(snap.lastEvent.text)}</span>
             </div>`
-        })()
-      : '<div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.62);text-align:center;">跟著節拍燈號唸出詞彙，在倒數拍數內過關下一棒！</div>'
-
-    // 當前接龍者／冠軍聚光登場卡（單人模式也顯示主角本尊立繪）
-    const activeTurnSpotlight = (() => {
-      if (isFinished) {
-        const champRow = snap.standings[0]
-        const champ = avatarPlayer(champRow?.id, {
-          name: champRow?.name ?? '本局結束',
-          emoji: champRow?.emoji ?? '🏆',
-          hex: champRow?.hex ?? '#facc15',
-        })
-        return renderSpotlightCardHtml(champ, {
-          label: championLabel(snap.standings, '🏆 本局結算冠軍'),
-          subtitle: champRow ? `${champRow.score} 分｜最佳連擊 ×${champRow.bestCombo}` : `共接龍 ${snap.chainCount} 次`,
-          badge: champRow ? `${champRow.score} 分` : '完成',
-          view: 'full',
-          layout: 'hero',
-          size: 'sm',
-          accentColor: '#facc15',
-          glow: true,
-        })
+        } else {
+          eventHostEl.innerHTML = '<div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.62);text-align:center;">跟著節拍燈號唸出詞彙，在倒數拍數內過關下一棒！</div>'
+        }
       }
-      const turnPlayer = avatarPlayer(snap.activePlayerId, {
-        name: snap.activePlayerName,
-        emoji: snap.activePlayerEmoji,
-        hex: snap.activePlayerHex,
-      })
-      return renderSpotlightCardHtml(turnPlayer, {
-        label: '🎤 輪到接龍',
-        subtitle: snap.isSolo ? '單機挑戰・跟著拍點接龍' : `剩 ${snap.remainingBeats} 拍・連擊 ×${snap.combo}`,
-        badge: `第 ${snap.currentBeat}/${snap.answerBeats} 拍`,
-        view: 'full',
-        layout: 'hero',
-        size: 'sm',
-        accentColor: snap.activePlayerHex || '#ff8a1f',
-        glow: true,
-      })
-    })()
+    }
 
-    // 已接龍詞牆
-    const wallEntries = snap.topicWords.slice(-20).reverse()
-    const wallHtml = wallEntries.map((entry) => `
-      <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.68);border:1.5px solid ${escapePartyHtml(entry.hex)}aa;font-size:12px;font-weight:800;color:#fff;animation:rc-pill-in 0.22s ease-out;">
-        <span style="width:8px;height:8px;border-radius:999px;background:${escapePartyHtml(entry.hex)};flex:none;"></span>
-        <span>${snap.inputMode === 1 ? escapePartyHtml(entry.text) : `${escapePartyHtml(entry.emoji)} ${escapePartyHtml(entry.text)}`}</span>
-        ${entry.hostAssisted ? '<span style="font-size:10px;color:#fde68a;">主持</span>' : ''}
-      </span>`).join('')
+    if (spotlightHostEl) {
+      const champRow = snap.standings[0]
+      const spotKey = `${snap.phase}|${snap.activePlayerId}|${snap.remainingBeats}|${snap.currentBeat}|${snap.combo}|${champRow?.id ?? ''}|${champRow?.score ?? 0}`
+      if (spotKey !== lastRenderedSpotKey) {
+        lastRenderedSpotKey = spotKey
+        if (isFinished) {
+          const champ = avatarPlayer(champRow?.id, {
+            name: champRow?.name ?? '本局結束',
+            emoji: champRow?.emoji ?? '🏆',
+            hex: champRow?.hex ?? '#facc15',
+          })
+          spotlightHostEl.innerHTML = renderSpotlightCardHtml(champ, {
+            label: championLabel(snap.standings, '🏆 本局結算冠軍'),
+            subtitle: champRow ? `${champRow.score} 分｜最佳連擊 ×${champRow.bestCombo}` : `共接龍 ${snap.chainCount} 次`,
+            badge: champRow ? `${champRow.score} 分` : '完成',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#facc15',
+            glow: true,
+          })
+        } else {
+          const turnPlayer = avatarPlayer(snap.activePlayerId, {
+            name: snap.activePlayerName,
+            emoji: snap.activePlayerEmoji,
+            hex: snap.activePlayerHex,
+          })
+          spotlightHostEl.innerHTML = renderSpotlightCardHtml(turnPlayer, {
+            label: '🎤 輪到接龍',
+            subtitle: snap.isSolo ? '單機挑戰・跟著拍點接龍' : `剩 ${snap.remainingBeats} 拍・連擊 ×${snap.combo}`,
+            badge: `第 ${snap.currentBeat}/${snap.answerBeats} 拍`,
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: snap.activePlayerHex || '#ff8a1f',
+            glow: true,
+          })
+        }
+      }
+    }
 
-    // 右側排行榜或單機成績卡（皆附真實 3D 頭像）
-    const soloStats = snap.standings[0]
-    let rightPanelBody = ''
-    if (snap.isSolo) {
-      const soloPlayer = avatarPlayer(soloStats?.id, {
-        name: soloStats?.name ?? '現場挑戰',
-        emoji: soloStats?.emoji ?? '🥁',
-        hex: soloStats?.hex ?? '#ff8a1f',
-      })
-      rightPanelBody = `
-        <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:rgba(255,138,31,0.12);border:1px solid rgba(255,224,107,0.36);">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            ${renderAvatarHtml(soloPlayer, { size: 36, glow: true })}
-            <div style="min-width:0;">
-              <div style="font-size:11px;font-weight:900;color:#fde68a;">單機大螢幕主持模式</div>
-              <div style="font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(soloPlayer.name)}</div>
+    // 詞牆增量 prepend，保留既有詞條與 scrollTop
+    if (wallTitleEl && wallModeEl && wallListEl && wallEmptyEl) {
+      const savedWallScroll = wallListEl.scrollTop
+      wallTitleEl.textContent = `🏷️ 已接龍詞牆（本題 ${snap.topicChainCount}・累計 ${snap.chainCount}）`
+      wallModeEl.textContent = snap.inputMode === 1 ? '本題嚴禁重複' : '現場口頭／按鈕過關'
+      if (lastWallTopicIndex !== snap.topicIndex) {
+        lastWallTopicIndex = snap.topicIndex
+        for (const el of wordNodes.values()) el.remove()
+        wordNodes.clear()
+      }
+      const visible = snap.topicWords.slice(-20)
+      const keepIds = new Set(visible.map((e) => e.id))
+      for (const [id, el] of wordNodes) {
+        if (!keepIds.has(id)) {
+          el.remove()
+          wordNodes.delete(id)
+        }
+      }
+      for (const entry of visible) {
+        if (wordNodes.has(entry.id)) continue
+        const pill = document.createElement('span')
+        pill.dataset.rcWordId = String(entry.id)
+        pill.style.cssText = `display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.68);border:1.5px solid ${escapePartyHtml(entry.hex)}aa;font-size:12px;font-weight:800;color:#fff;animation:rc-pill-in 0.22s ease-out;`
+        pill.innerHTML = `<span style="width:8px;height:8px;border-radius:999px;background:${escapePartyHtml(entry.hex)};flex:none;"></span><span>${snap.inputMode === 1 ? escapePartyHtml(entry.text) : `${escapePartyHtml(entry.emoji)} ${escapePartyHtml(entry.text)}`}</span>${entry.hostAssisted ? '<span style="font-size:10px;color:#fde68a;">主持</span>' : ''}`
+        wordNodes.set(entry.id, pill)
+        wallListEl.prepend(pill)
+      }
+      wallEmptyEl.style.display = visible.length === 0 ? '' : 'none'
+      wallListEl.scrollTop = savedWallScroll
+    }
+
+    if (statComboEl) statComboEl.textContent = `×${snap.combo}`
+    if (statBestEl) statBestEl.textContent = `×${snap.bestCombo}`
+    if (statMissEl) statMissEl.textContent = `${snap.totalMisses}`
+    if (rightTitleEl) rightTitleEl.textContent = snap.isSolo ? '🎤 挑戰紀錄' : '🏆 即時排行榜'
+
+    if (soloBoxEl && standingListEl) {
+      if (snap.isSolo) {
+        standingListEl.style.display = 'none'
+        soloBoxEl.style.display = ''
+        const soloStats = snap.standings[0]
+        const soloPlayer = avatarPlayer(soloStats?.id, {
+          name: soloStats?.name ?? '現場挑戰',
+          emoji: soloStats?.emoji ?? '🥁',
+          hex: soloStats?.hex ?? '#ff8a1f',
+        })
+        soloBoxEl.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:rgba(255,138,31,0.12);border:1px solid rgba(255,224,107,0.36);">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${renderAvatarHtml(soloPlayer, { size: 36, glow: true })}
+              <div style="min-width:0;">
+                <div style="font-size:11px;font-weight:900;color:#fde68a;">單機大螢幕主持模式</div>
+                <div style="font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(soloPlayer.name)}</div>
+              </div>
             </div>
-          </div>
-          <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.82);line-height:1.45;">
-            單人模式不會因拍數歸零強制失敗！每次點擊 <strong style="color:#fde68a;">過關下一棒</strong> 累加 <strong style="color:#86efac;">+${PASS_SCORE} 分</strong>。
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <div style="padding:7px;border-radius:10px;background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.12);text-align:center;">
-              <div style="font-size:10px;font-weight:800;color:#fde68a;">總得分</div>
-              <div style="font-family:ui-monospace,monospace;font-size:22px;font-weight:900;color:#fff;">${soloStats?.score ?? snap.chainCount * PASS_SCORE}</div>
+            <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.82);line-height:1.45;">
+              單人模式不會因拍數歸零強制失敗！每次點擊 <strong style="color:#fde68a;">過關下一棒</strong> 累加 <strong style="color:#86efac;">+${PASS_SCORE} 分</strong>。
             </div>
-            <div style="padding:7px;border-radius:10px;background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.12);text-align:center;">
-              <div style="font-size:10px;font-weight:800;color:#6ee7b7;">總接龍</div>
-              <div style="font-family:ui-monospace,monospace;font-size:22px;font-weight:900;color:#fff;">${snap.chainCount}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div style="padding:7px;border-radius:10px;background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.12);text-align:center;">
+                <div style="font-size:10px;font-weight:800;color:#fde68a;">總得分</div>
+                <div style="font-family:ui-monospace,monospace;font-size:22px;font-weight:900;color:#fff;">${soloStats?.score ?? snap.chainCount * PASS_SCORE}</div>
+              </div>
+              <div style="padding:7px;border-radius:10px;background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.12);text-align:center;">
+                <div style="font-size:10px;font-weight:800;color:#6ee7b7;">總接龍</div>
+                <div style="font-family:ui-monospace,monospace;font-size:22px;font-weight:900;color:#fff;">${snap.chainCount}</div>
+              </div>
             </div>
-          </div>
-        </div>`
-    } else {
-      rightPanelBody = `
-        <div class="rc-standing-list">
-          ${snap.standings.map((row) => {
+          </div>`
+      } else {
+        soloBoxEl.style.display = 'none'
+        standingListEl.style.display = 'flex'
+        const list = standingListEl
+        const savedSideScroll = list.scrollTop
+        const activeIds = new Set<string>()
+        snap.standings.forEach((row, idx) => {
+          activeIds.add(row.id)
+          const rKey = `${row.rank}|${row.score}|${row.misses}|${row.isActive}|${row.online}`
+          let el = standingNodes.get(row.id)
+          if (!el || standingKeys.get(row.id) !== rKey) {
             const rankBadge = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
             const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
             const cardStyle = row.isActive
@@ -530,7 +764,8 @@ function create(ctx: GameContext): MiniGame {
               : row.rank === 1 && row.score > 0
                 ? 'border:1px solid rgba(250,204,21,0.55);background:rgba(250,204,21,0.14);'
                 : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.48);'
-            return `
+            const tmp = document.createElement('div')
+            tmp.innerHTML = `
               <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.55;'}">
                 <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
                 ${renderAvatarHtml(pObj, { size: 36, glow: row.isActive, grayscale: !row.online })}
@@ -541,107 +776,52 @@ function create(ctx: GameContext): MiniGame {
                 </div>
                 <span style="font-size:11px;font-weight:800;color:${row.misses > 0 ? '#fda4af' : 'rgba(255,255,255,0.45)'};white-space:nowrap;">×${row.misses}</span>
                 <span style="font-family:ui-monospace,monospace;font-size:15px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
-              </div>`
-          }).join('')}
-        </div>`
+              </div>`.trim()
+            const fresh = tmp.firstElementChild as HTMLElement
+            if (!el) {
+              el = fresh
+              standingNodes.set(row.id, el)
+              list.appendChild(el)
+            } else {
+              el.setAttribute('style', fresh.getAttribute('style') ?? '')
+              el.innerHTML = fresh.innerHTML
+            }
+            standingKeys.set(row.id, rKey)
+          }
+          el.style.order = String(idx)
+        })
+        for (const [id, el] of standingNodes) {
+          if (!activeIds.has(id)) {
+            el.remove()
+            standingNodes.delete(id)
+            standingKeys.delete(id)
+          }
+        }
+        standingListEl.scrollTop = savedSideScroll
+      }
     }
 
-    centerEl.innerHTML = `
-      <div class="rc-grid">
-        <div class="ps-card rc-stage-card">
-          <div class="rc-topic-card">
-            <div style="font-size:11px;font-weight:900;letter-spacing:0.12em;color:#fde68a;">
-              第 ${snap.topicIndex} 題・${escapePartyHtml(snap.topic.pack)}
-            </div>
-            <div class="rc-topic-title">
-              ${escapePartyHtml(snap.topic.icon)} ${escapePartyHtml(snap.topic.text)}
-            </div>
-            <div style="margin-top:2px;font-size:12px;font-weight:800;color:#ffe6c3;">
-              「一想到 ${escapePartyHtml(snap.topic.text)}，我就想到⋯⋯」
-            </div>
-          </div>
+    if (btnPass) btnPass.disabled = isFinished
+    if (btnSkip) btnSkip.disabled = isFinished
+    if (btnMiss) btnMiss.disabled = isFinished
+    if (btnFinish) btnFinish.disabled = isFinished
 
-          <div class="rc-middle-row">
-            <div class="rc-beat-col">
-              <div class="rc-beat-orb-wrap">
-                <div style="position:absolute;inset:-6px;border-radius:999px;border:2px dashed rgba(255,138,31,0.58);animation:rc-ring-spin 10s linear infinite;pointer-events:none;"></div>
-                <div style="position:absolute;inset:-12px;border-radius:999px;border:1.5px dashed rgba(255,49,95,0.34);animation:rc-ring-spin-rev 14s linear infinite;pointer-events:none;"></div>
-                <div class="rc-beat-orb" style="background:${beatCoreBg};animation:${beatAnimName} 0.36s cubic-bezier(0.16,1,0.3,1);">
-                  <div style="font-size:10px;font-weight:900;letter-spacing:0.08em;opacity:0.86;">${isFinished ? 'DONE' : isDownbeat ? 'DOWN' : isLastBeat ? 'LAST' : 'BEAT'}</div>
-                  <div class="rc-beat-num">${isFinished ? '🏁' : snap.currentBeat}</div>
-                  <div style="font-size:11px;font-weight:900;">${isFinished ? '結束' : `剩 ${snap.remainingBeats} 拍`}</div>
-                </div>
-              </div>
-              <div class="rc-lamps">${beatLampsHtml}</div>
-            </div>
-
-            <div class="rc-turn-col">
-              ${activeTurnSpotlight}
-              ${eventHtml}
-            </div>
-          </div>
-
-          <div class="rc-wall">
-            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;color:#fde68a;">
-              <span>🏷️ 已接龍詞牆（本題 ${snap.topicChainCount}・累計 ${snap.chainCount}）</span>
-              <span>${snap.inputMode === 1 ? '本題嚴禁重複' : '現場口頭／按鈕過關'}</span>
-            </div>
-            <div class="rc-wall-list">
-              ${wallHtml || '<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);">還沒開始接龍，跟著重拍喊出第一個答案吧！</span>'}
-            </div>
-          </div>
-        </div>
-
-        <div class="ps-card rc-side-card">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-            <div style="padding:6px 4px;border-radius:10px;background:rgba(255,138,31,0.18);border:1px solid rgba(255,224,107,0.36);text-align:center;">
-              <div style="font-size:10px;font-weight:800;color:#fde68a;">連擊</div>
-              <div style="font-family:ui-monospace,monospace;font-size:18px;font-weight:900;color:#fff;">×${snap.combo}</div>
-            </div>
-            <div style="padding:6px 4px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(110,231,183,0.36);text-align:center;">
-              <div style="font-size:10px;font-weight:800;color:#a7f3d0;">最佳</div>
-              <div style="font-family:ui-monospace,monospace;font-size:18px;font-weight:900;color:#fff;">×${snap.bestCombo}</div>
-            </div>
-            <div style="padding:6px 4px;border-radius:10px;background:rgba(225,29,72,0.18);border:1px solid rgba(253,164,175,0.36);text-align:center;">
-              <div style="font-size:10px;font-weight:800;color:#fecdd3;">失誤</div>
-              <div style="font-family:ui-monospace,monospace;font-size:18px;font-weight:900;color:#fff;">${snap.totalMisses}</div>
-            </div>
-          </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-size:14px;font-weight:900;color:#fde68a;">${snap.isSolo ? '🎤 挑戰紀錄' : '🏆 即時排行榜'}</span>
-            <span style="font-size:11px;font-weight:800;color:#86efac;">每過關 +${PASS_SCORE}</span>
-          </div>
-
-          ${rightPanelBody}
-
-          <div style="padding:6px 9px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:700;color:rgba(255,255,255,0.74);">
-            快鍵：Space 過關 ｜ S 換題 ｜ X 失誤
-          </div>
-        </div>
-      </div>`
-
-    // 底部列：4 顆主持操作按鈕 + 角色頭像條
-    const rosterHtml = snap.standings.map((row) => {
-      const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
-      return `
-        <div class="rc-roster-chip" style="${row.isActive ? 'border-color:#ffe06b;background:rgba(255,138,31,0.28);' : ''}">
-          ${renderAvatarHtml(pObj, { size: 36, glow: row.isActive, grayscale: !row.online })}
-          <span>${escapePartyHtml(row.name)}</span>
-          <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
-        </div>`
-    }).join('')
-
-    footerEl.innerHTML = `
-      <div class="rc-footer-inner">
-        <div class="ps-actions">
-          <button type="button" data-act="pass" data-testid="rc-host-pass" class="ps-btn rc-action-btn" ${isFinished ? 'disabled' : ''} style="border:2px solid rgba(255,245,168,0.88);background:linear-gradient(135deg,#ffe06b 0%,#ff8a1f 55%,#f97316 100%);color:#260908;box-shadow:0 6px 18px rgba(255,138,31,0.38);">🥁 過關下一棒</button>
-          <button type="button" data-act="skip" data-testid="rc-host-skip" class="ps-btn rc-action-btn" ${isFinished ? 'disabled' : ''} style="border:1.5px solid rgba(186,230,253,0.68);background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;">🔄 換一題</button>
-          <button type="button" data-act="miss" data-testid="rc-host-miss" class="ps-btn rc-action-btn" ${isFinished ? 'disabled' : ''} style="border:1.5px solid rgba(253,164,175,0.72);background:linear-gradient(135deg,#e11d48,#9f1239);color:#fff;">💥 掉拍失誤</button>
-          <button type="button" data-act="finish" data-testid="rc-host-finish" class="ps-btn rc-action-btn" ${isFinished ? 'disabled' : ''} style="border:1.5px solid rgba(255,255,255,0.35);background:rgba(15,23,42,0.76);color:#fef08a;">🏁 結算</button>
-        </div>
-        ${rosterHtml ? `<div class="ps-roster-strip">${rosterHtml}</div>` : ''}
-      </div>`
+    if (rosterStripEl) {
+      const rosterKey = snap.standings.map((r) => `${r.id}:${r.score}:${r.isActive}:${r.online}`).join('|')
+      rosterStripEl.style.display = snap.standings.length > 0 ? '' : 'none'
+      if (rosterKey !== lastRosterKey) {
+        lastRosterKey = rosterKey
+        rosterStripEl.innerHTML = snap.standings.map((row) => {
+          const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+          return `
+            <div class="rc-roster-chip" style="${row.isActive ? 'border-color:#ffe06b;background:rgba(255,138,31,0.28);' : ''}">
+              ${renderAvatarHtml(pObj, { size: 36, glow: row.isActive, grayscale: !row.online })}
+              <span>${escapePartyHtml(row.name)}</span>
+              <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
+            </div>`
+        }).join('')
+      }
+    }
   }
 
   function finishNow() {
@@ -724,6 +904,7 @@ function create(ctx: GameContext): MiniGame {
       root.appendChild(headerEl)
       root.appendChild(mainEl)
       root.appendChild(footerEl)
+      buildSkeleton()
       ctx.stage.appendChild(root)
 
       ctx.addListener(root, 'click', (e: MouseEvent) => {
@@ -826,6 +1007,39 @@ function create(ctx: GameContext): MiniGame {
       headerEl = null
       centerEl = null
       footerEl = null
+      headerModeEl = null
+      headerBpmEl = null
+      headerBeatsEl = null
+      headerInputEl = null
+      headerComboEl = null
+      topicMetaEl = null
+      topicTitleEl = null
+      topicQuoteEl = null
+      beatOrbEl = null
+      beatTagEl = null
+      beatNumEl = null
+      beatRemainEl = null
+      lampsEl = null
+      spotlightHostEl = null
+      eventHostEl = null
+      wallTitleEl = null
+      wallModeEl = null
+      wallListEl = null
+      wallEmptyEl = null
+      statComboEl = null
+      statBestEl = null
+      statMissEl = null
+      rightTitleEl = null
+      standingListEl = null
+      soloBoxEl = null
+      btnPass = null
+      btnSkip = null
+      btnMiss = null
+      btnFinish = null
+      rosterStripEl = null
+      wordNodes.clear()
+      standingNodes.clear()
+      standingKeys.clear()
       backdrop?.destroy()
       backdrop = null
     },

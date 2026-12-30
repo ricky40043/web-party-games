@@ -531,6 +531,40 @@ function create(ctx: GameContext): MiniGame {
   let backdrop: ReturnType<typeof mountPartyBackdrop> | null = null
   let root: HTMLElement | null = null
   let flashLayer: HTMLElement | null = null
+  let skeletonBuilt = false
+  let elRoundBadge: HTMLElement | null = null
+  let elAvailBadge: HTMLElement | null = null
+  let elFinishBtn: HTMLButtonElement | null = null
+  let elBombWrap: HTMLElement | null = null
+  let elTensionLabel: HTMLElement | null = null
+  let elMinNum: HTMLElement | null = null
+  let elTilde: HTMLElement | null = null
+  let elMaxNum: HTMLElement | null = null
+  let elRulerBar: HTMLElement | null = null
+  let elMarkerWrap: HTMLElement | null = null
+  let elTickSpans: HTMLElement[] = []
+  let elStatusWrap: HTMLElement | null = null
+  let elSpotlightWrap: HTMLElement | null = null
+  let elHistoryCount: HTMLElement | null = null
+  let elHistoryList: HTMLElement | null = null
+  let elRosterStrip: HTMLElement | null = null
+
+  let lastBombKey = ''
+  let lastMarkerKey = ''
+  let lastStatusMode = ''
+  let lastStatusKey = ''
+  let lastSpotlightKey = ''
+  let lastHistoryRound = -1
+  let lastHistoryCount = 0
+  let lastHistoryTailKey = ''
+  const rosterRefs = new Map<string, {
+    card: HTMLElement
+    avatarSlot: HTMLElement
+    nameEl: HTMLElement
+    scoreEl: HTMLElement
+    avatarKey: string
+  }>()
+
   let lastSec = -1
   let lastPulseRendered = -1
   let lastBoomSeq = 0
@@ -585,10 +619,114 @@ function create(ctx: GameContext): MiniGame {
     flashLayer.innerHTML = '<div class="uc-flash-layer"></div>'
   }
 
+  function buildSkeleton() {
+    if (!root || skeletonBuilt) return
+    skeletonBuilt = true
+    root.innerHTML = `
+      <header class="ps-header">
+        <div class="ps-header-group">
+          <span class="ps-badge" style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;box-shadow:0 4px 14px rgba(249,115,22,0.38);">💣 終極密碼</span>
+          <span class="ps-badge" data-uc-round="1" style="background:rgba(15,23,42,0.62);border:1px solid rgba(255,255,255,0.16);color:#fff;"></span>
+          <span class="ps-badge" data-uc-avail="1" style="background:rgba(251,146,60,0.22);color:#fed7aa;"></span>
+        </div>
+        <div class="ps-header-group">
+          <button type="button" class="ps-btn uc-finish-btn" data-act="finish">立即結算</button>
+        </div>
+      </header>
+
+      <main class="ps-main">
+        <div class="ps-center">
+          <div class="ps-split-stage">
+            <section class="ps-card uc-arena-card">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                <div data-uc-bomb-wrap="1" style="display:contents;"></div>
+                <div class="uc-tension-label" data-uc-tension-label="1"></div>
+              </div>
+
+              <div class="uc-range-row">
+                <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
+                  <span class="uc-bound-label" style="color:#7dd3fc;">下限（不含）</span>
+                  <div class="uc-range-num" data-uc-min="1" style="color:#e0f2fe;text-shadow:0 0 22px rgba(56,189,248,0.45);"></div>
+                </div>
+                <div class="uc-range-tilde" data-uc-tilde="1">~</div>
+                <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
+                  <span class="uc-bound-label" style="color:#fcd34d;">上限（不含）</span>
+                  <div class="uc-range-num" data-uc-max="1" style="color:#fef3c7;text-shadow:0 0 22px rgba(251,191,36,0.45);"></div>
+                </div>
+              </div>
+
+              <div class="uc-ruler-wrap">
+                <div class="uc-ruler-track">
+                  <div data-uc-ruler-bar="1" style="position:absolute;top:2px;bottom:2px;border-radius:999px;transition:left 0.32s cubic-bezier(0.22,1,0.36,1),width 0.32s cubic-bezier(0.22,1,0.36,1);"></div>
+                  <div data-uc-marker-wrap="1" style="display:contents;"></div>
+                </div>
+                <div class="uc-ruler-ticks" data-uc-ticks="1">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <div data-uc-status-wrap="1" style="width:100%;"></div>
+            </section>
+
+            <aside class="uc-side-col">
+              <div data-uc-spotlight="1" style="display:contents;"></div>
+              <div class="ps-card uc-history-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+                  <span class="uc-history-title">📜 近期縮圈</span>
+                  <span class="uc-history-count" data-uc-history-count="1"></span>
+                </div>
+                <div class="uc-history-list"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      <footer class="ps-footer">
+        <div class="ps-roster-strip uc-roster-strip"></div>
+      </footer>`
+
+    elRoundBadge = root.querySelector('[data-uc-round]')
+    elAvailBadge = root.querySelector('[data-uc-avail]')
+    elFinishBtn = root.querySelector<HTMLButtonElement>('[data-act="finish"]')
+    elBombWrap = root.querySelector('[data-uc-bomb-wrap]')
+    elTensionLabel = root.querySelector('[data-uc-tension-label]')
+    elMinNum = root.querySelector('[data-uc-min]')
+    elTilde = root.querySelector('[data-uc-tilde]')
+    elMaxNum = root.querySelector('[data-uc-max]')
+    elRulerBar = root.querySelector('[data-uc-ruler-bar]')
+    elMarkerWrap = root.querySelector('[data-uc-marker-wrap]')
+    elTickSpans = Array.from(root.querySelectorAll<HTMLElement>('[data-uc-ticks] > span'))
+    elStatusWrap = root.querySelector('[data-uc-status-wrap]')
+    elSpotlightWrap = root.querySelector('[data-uc-spotlight]')
+    elHistoryCount = root.querySelector('[data-uc-history-count]')
+    elHistoryList = root.querySelector('.uc-history-list')
+    elRosterStrip = root.querySelector('.uc-roster-strip')
+  }
+
+  function createHistoryRowEl(item: (typeof engine.history)[number]): HTMLElement {
+    const dir = directionLabel(item.direction)
+    const p = resolveAvatarPlayer(item.playerId, {
+      name: item.playerName,
+      hex: item.hex,
+      emoji: item.emoji,
+    })
+    const row = document.createElement('div')
+    row.className = 'uc-history-row'
+    row.style.border = `1px solid ${item.direction === 'boom' ? 'rgba(244,63,94,0.65)' : 'rgba(255,255,255,0.1)'}`
+    row.innerHTML = `
+      ${renderAvatarHtml(p, { size: 22, view: 'head', ringColor: item.hex })}
+      <span style="font-weight:800;color:rgba(255,255,255,0.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">${escapePartyHtml(item.playerName)}</span>
+      <span class="uc-history-guess">${item.guess}</span>
+      <span class="uc-history-dir" style="background:${dir.bg};color:${dir.color};">${dir.text}</span>`
+    return row
+  }
+
   function render() {
     if (!root) return
     ensurePartyStageStyles()
     ensureStyles()
+    if (!skeletonBuilt) buildSkeleton()
 
     const isBoom = engine.phase === 'boom' && engine.lastBoom !== null
     const isFinished = engine.phase === 'finished'
@@ -609,8 +747,6 @@ function create(ctx: GameContext): MiniGame {
 
     const animateRange = lastPulseRendered !== engine.lastGuessPulse
     lastPulseRendered = engine.lastGuessPulse
-    const minAnim = animateRange && engine.lastChangedSide === 'min' ? 'animation:uc-pop 0.42s cubic-bezier(0.22,1,0.36,1);' : ''
-    const maxAnim = animateRange && engine.lastChangedSide === 'max' ? 'animation:uc-pop 0.42s cubic-bezier(0.22,1,0.36,1);' : ''
 
     const shouldShake = isBoom && lastBoomSeq !== boomSeq
     if (shouldShake) {
@@ -624,213 +760,323 @@ function create(ctx: GameContext): MiniGame {
       if (flashLayer && flashLayer.innerHTML) flashLayer.innerHTML = ''
     }
 
-    // 聚光角色立繪卡（踩雷者 / 冠軍 / 輪到猜數字）
-    let spotlightHtml = ''
-    if (isBoom && engine.lastBoom) {
-      const boom = engine.lastBoom
-      const victim = resolveAvatarPlayer(boom.playerId, {
-        name: boom.playerName,
-        hex: boom.hex,
-        emoji: boom.emoji,
-      })
-      spotlightHtml = renderSpotlightCardHtml(victim, {
-        label: '踩中炸彈！',
-        subtitle: `密碼 ${boom.bomb} · +0 分`,
-        badge: '💥',
-        view: 'full',
-        layout: 'hero',
-        size: 'sm',
-        accentColor: '#fb7185',
-        grayscale: true,
-      })
-    } else if (isFinished && champ) {
-      const champPlayer = resolveAvatarPlayer(champ.id, champ)
-      spotlightHtml = renderSpotlightCardHtml(champPlayer, {
-        label: championLabel(standings, '本場冠軍'),
-        subtitle: `總分 ${champ.score}｜中彈 ${champ.hits} 次`,
-        badge: '👑',
-        view: 'full',
-        layout: 'hero',
-        size: 'sm',
-        accentColor: '#facc15',
-      })
-    } else if (cur) {
-      const activePlayer = resolveAvatarPlayer(cur.id, cur)
-      spotlightHtml = renderSpotlightCardHtml(activePlayer, {
-        label: '輪到猜數字',
-        subtitle: engine.availableCount === 1
-          ? `只剩 ${engine.min + 1}！避無可避`
-          : `範圍 ${engine.min + 1} ～ ${engine.max - 1}`,
-        badge: `${secLeft}s`,
-        view: 'full',
-        layout: 'hero',
-        size: 'sm',
-        accentColor: secLeft <= 5 ? '#fb7185' : (cur.hex || '#fb923c'),
-      })
+    // 頂欄文字局部更新（不重建 [data-act="finish"]）
+    if (elRoundBadge) elRoundBadge.textContent = `第 ${engine.round}/${engine.totalRounds} 局`
+    if (elAvailBadge) {
+      elAvailBadge.textContent = `剩 ${engine.availableCount} 數`
+      elAvailBadge.style.border = `1px solid ${heat.main}88`
+    }
+    if (elFinishBtn) {
+      elFinishBtn.style.display = isFinished ? 'none' : ''
     }
 
-    // 歷史縮圈紀錄（寬螢幕顯示最新 4 筆於右側欄）
-    const recentHistory = engine.history.slice(-4).reverse()
-    const historyHtml = recentHistory.length === 0
-      ? '<div class="uc-history-empty">等待第一位玩家出手…</div>'
-      : recentHistory.map((item) => {
-          const dir = directionLabel(item.direction)
-          const p = resolveAvatarPlayer(item.playerId, {
-            name: item.playerName,
-            hex: item.hex,
-            emoji: item.emoji,
-          })
-          return `
-            <div class="uc-history-row" style="border:1px solid ${item.direction === 'boom' ? 'rgba(244,63,94,0.65)' : 'rgba(255,255,255,0.1)'};">
-              ${renderAvatarHtml(p, { size: 22, view: 'head', ringColor: item.hex })}
-              <span style="font-weight:800;color:rgba(255,255,255,0.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">${escapePartyHtml(item.playerName)}</span>
-              <span class="uc-history-guess">${item.guess}</span>
-              <span class="uc-history-dir" style="background:${dir.bg};color:${dir.color};">${dir.text}</span>
-            </div>`
-        }).join('')
+    // 炸彈圖形僅在百分比/狀態變化時重建
+    const bombKey = `${isBoom ? 1 : 0}|${Math.round(tension * 100)}`
+    if (elBombWrap && bombKey !== lastBombKey) {
+      lastBombKey = bombKey
+      elBombWrap.innerHTML = bombSvg(tension, isBoom)
+    }
+    if (elTensionLabel) {
+      elTensionLabel.style.color = isBoom ? '#fecdd3' : heat.fuse
+      elTensionLabel.textContent = isBoom
+        ? 'DETONATED'
+        : tension >= 0.75
+          ? '極度危險・隨時引爆'
+          : tension >= 0.45
+            ? '溫度急升・步步逼近'
+            : '安全距離尚寬・小心縮圈'
+    }
 
-    // 底部全員得分榜列（皆顯示真實頭像）
-    const rosterHtml = standings.map((row) => {
-      const p = resolveAvatarPlayer(row.id, row)
-      const isExploded = isBoom && engine.lastBoom?.playerId === row.id
-      const cardCls = [
-        'uc-roster-card',
-        !isBoom && !isFinished && row.isCurrent ? 'uc-is-turn' : '',
-        isExploded ? 'uc-is-boom' : '',
-        row.online ? '' : 'uc-is-offline',
-      ].filter(Boolean).join(' ')
-      const badge = isExploded ? '💥' : (row.rank === 1 && row.score > 0 ? '👑' : undefined)
-      return `
-        <div class="${cardCls}">
-          ${renderAvatarHtml(p, {
+    // 上下限數字局部更新
+    if (elMinNum) {
+      elMinNum.textContent = String(engine.min)
+      if (animateRange && engine.lastChangedSide === 'min') {
+        elMinNum.style.animation = 'none'
+        void elMinNum.offsetWidth
+        elMinNum.style.animation = 'uc-pop 0.42s cubic-bezier(0.22,1,0.36,1)'
+      }
+    }
+    if (elTilde) {
+      elTilde.style.color = heat.main
+      elTilde.style.textShadow = `0 0 16px ${heat.glow}`
+    }
+    if (elMaxNum) {
+      elMaxNum.textContent = String(engine.max)
+      if (animateRange && engine.lastChangedSide === 'max') {
+        elMaxNum.style.animation = 'none'
+        void elMaxNum.offsetWidth
+        elMaxNum.style.animation = 'uc-pop 0.42s cubic-bezier(0.22,1,0.36,1)'
+      }
+    }
+
+    // 尺規與刻度局部更新
+    if (elRulerBar) {
+      elRulerBar.style.left = `${safeStartPct.toFixed(2)}%`
+      elRulerBar.style.width = `${safeWidthPct.toFixed(2)}%`
+      elRulerBar.style.background = `linear-gradient(90deg,#38bdf8 0%,${heat.main} 50%,#fbbf24 100%)`
+      elRulerBar.style.boxShadow = `0 0 16px ${heat.glow}`
+    }
+    const markerKey = lastEntry ? `${lastEntry.guess}|${lastEntry.direction}|${engine.history.length}` : 'none'
+    if (elMarkerWrap && markerKey !== lastMarkerKey) {
+      lastMarkerKey = markerKey
+      elMarkerWrap.innerHTML = markerPct !== null && lastEntry
+        ? `<div style="position:absolute;top:-5px;bottom:-5px;left:${markerPct.toFixed(2)}%;width:3px;margin-left:-1.5px;border-radius:3px;background:${lastEntry.direction === 'boom' ? '#f43f5e' : '#ffffff'};box-shadow:0 0 8px ${lastEntry.direction === 'boom' ? '#f43f5e' : '#ffffff'};">
+            <div class="uc-ruler-marker-tag" style="background:${lastEntry.direction === 'boom' ? '#e11d48' : 'rgba(15,23,42,0.92)'};">${lastEntry.guess}</div>
+          </div>`
+        : ''
+    }
+    const ticks = [
+      engine.initialMin,
+      Math.round(engine.initialMin + span * 0.25),
+      Math.round(engine.initialMin + span * 0.5),
+      Math.round(engine.initialMin + span * 0.75),
+      engine.initialMax,
+    ]
+    elTickSpans.forEach((spanEl, idx) => {
+      const txt = String(ticks[idx])
+      if (spanEl.textContent !== txt) spanEl.textContent = txt
+    })
+
+    // 主舞台中央提示／引爆橫幅（局部更新）
+    if (elStatusWrap) {
+      if (isBoom && engine.lastBoom) {
+        const boom = engine.lastBoom
+        const modeKey = `boom|${boom.playerId}|${boom.bomb}|${engine.round}`
+        if (lastStatusKey !== modeKey) {
+          lastStatusMode = 'boom'
+          lastStatusKey = modeKey
+          elStatusWrap.innerHTML = `
+            <div class="uc-status-bar" style="background:rgba(127,29,29,0.72);border:1.5px solid #fb7185;box-shadow:0 0 28px rgba(244,63,94,0.45);">
+              <div class="uc-boom-head">BOOM!! 終極密碼是 <span class="uc-boom-code">${boom.bomb}</span></div>
+              <div class="uc-boom-body">
+                ${escapePartyHtml(boom.playerName)} 踩雷 +0 分 ｜ <span style="color:#86efac;">其餘全員 +100 分</span>
+              </div>
+              <div class="uc-boom-sub" data-uc-boom-sub="1"></div>
+            </div>`
+        }
+        const sub = elStatusWrap.querySelector<HTMLElement>('[data-uc-boom-sub]')
+        if (sub) {
+          sub.textContent = engine.round >= engine.totalRounds
+            ? '即將揭曉最終排名…'
+            : `第 ${engine.round + 1} 局將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`
+        }
+      } else if (isFinished) {
+        const modeKey = `finished|${champ?.id ?? ''}|${champ?.score ?? 0}|${champ?.hits ?? 0}`
+        if (lastStatusKey !== modeKey) {
+          lastStatusMode = 'finished'
+          lastStatusKey = modeKey
+          elStatusWrap.innerHTML = `
+            <div class="uc-status-bar" style="background:rgba(15,23,42,0.74);border:1.5px solid #facc15;">
+              <div class="uc-finish-title">🏁 全部局數結束</div>
+              <div class="uc-finish-body">
+                ${champ ? `${standings.filter((r) => r.rank === 1).length > 1 ? championLabel(standings, '') : `👑 ${escapePartyHtml(champ.name)} 奪冠`}（${champ.score} 分 · 中彈 ${champ.hits} 次）` : '比賽結束'}
+              </div>
+            </div>`
+        }
+      } else {
+        const borderCol = cur ? `${cur.hex}aa` : 'rgba(255,255,255,0.18)'
+        if (lastStatusMode !== 'guessing') {
+          lastStatusMode = 'guessing'
+          lastStatusKey = ''
+          elStatusWrap.innerHTML = `
+            <div class="uc-status-bar" data-uc-status-box="1" style="background:rgba(15,23,42,0.58);border:1.5px solid ${borderCol};">
+              <div class="uc-turn-progress">
+                <div data-uc-progress="1" style="height:100%;border-radius:999px;transition:width 0.18s linear;"></div>
+              </div>
+              <div class="uc-turn-hint" data-uc-turn-hint="1"></div>
+            </div>`
+        }
+        const statusBox = elStatusWrap.querySelector<HTMLElement>('[data-uc-status-box]')
+        if (statusBox) statusBox.style.borderColor = borderCol
+        const bar = elStatusWrap.querySelector<HTMLElement>('[data-uc-progress]')
+        if (bar) {
+          bar.style.width = `${timePct.toFixed(1)}%`
+          bar.style.background = secLeft <= 5
+            ? 'linear-gradient(90deg,#f43f5e,#fb7185)'
+            : 'linear-gradient(90deg,#fbbf24,#f97316)'
+        }
+        const hintKey = `${engine.availableCount === 1 ? 1 : 0}|${engine.min}|${engine.max}`
+        const hintEl = elStatusWrap.querySelector<HTMLElement>('[data-uc-turn-hint]')
+        if (hintEl && lastStatusKey !== hintKey) {
+          lastStatusKey = hintKey
+          hintEl.innerHTML = engine.availableCount === 1
+            ? `<span style="color:#fda4af;font-weight:900;">⚠️ 只剩下最後一個數字 ${engine.min + 1}！避無可避！</span>`
+            : `請在手機輸入 <span style="color:#fde68a;font-weight:900;">${engine.min + 1} ～ ${engine.max - 1}</span> 之間的整數（剩 <span data-uc-sec="1" style="color:${secLeft <= 5 ? '#fda4af' : '#fde68a'};font-weight:900;">${secLeft}s</span>）`
+        }
+        const secEl = elStatusWrap.querySelector<HTMLElement>('[data-uc-sec]')
+        if (secEl) {
+          secEl.textContent = `${secLeft}s`
+          secEl.style.color = secLeft <= 5 ? '#fda4af' : '#fde68a'
+        }
+      }
+    }
+
+    // 聚光角色立繪卡（僅在目標/文字變更時重寫，倒數秒數就地改 badge）
+    if (elSpotlightWrap) {
+      let spKey = 'none'
+      if (isBoom && engine.lastBoom) {
+        const boom = engine.lastBoom
+        spKey = `boom|${boom.playerId}|${boom.bomb}`
+        if (spKey !== lastSpotlightKey) {
+          lastSpotlightKey = spKey
+          const victim = resolveAvatarPlayer(boom.playerId, {
+            name: boom.playerName,
+            hex: boom.hex,
+            emoji: boom.emoji,
+          })
+          elSpotlightWrap.innerHTML = renderSpotlightCardHtml(victim, {
+            label: '踩中炸彈！',
+            subtitle: `密碼 ${boom.bomb} · +0 分`,
+            badge: '💥',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#fb7185',
+            grayscale: true,
+          })
+        }
+      } else if (isFinished && champ) {
+        spKey = `fin|${champ.id}|${champ.score}|${champ.hits}`
+        if (spKey !== lastSpotlightKey) {
+          lastSpotlightKey = spKey
+          const champPlayer = resolveAvatarPlayer(champ.id, champ)
+          elSpotlightWrap.innerHTML = renderSpotlightCardHtml(champPlayer, {
+            label: championLabel(standings, '本場冠軍'),
+            subtitle: `總分 ${champ.score}｜中彈 ${champ.hits} 次`,
+            badge: '👑',
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: '#facc15',
+          })
+        }
+      } else if (cur) {
+        const subText = engine.availableCount === 1
+          ? `只剩 ${engine.min + 1}！避無可避`
+          : `範圍 ${engine.min + 1} ～ ${engine.max - 1}`
+        spKey = `turn|${cur.id}|${subText}`
+        if (spKey !== lastSpotlightKey) {
+          lastSpotlightKey = spKey
+          const activePlayer = resolveAvatarPlayer(cur.id, cur)
+          elSpotlightWrap.innerHTML = renderSpotlightCardHtml(activePlayer, {
+            label: '輪到猜數字',
+            subtitle: subText,
+            badge: `${secLeft}s`,
+            view: 'full',
+            layout: 'hero',
+            size: 'sm',
+            accentColor: secLeft <= 5 ? '#fb7185' : (cur.hex || '#fb923c'),
+          })
+        } else {
+          const badgeEl = elSpotlightWrap.querySelector<HTMLElement>('.pa-spotlight-badge')
+          if (badgeEl) badgeEl.textContent = `${secLeft}s`
+          const spotlightCard = elSpotlightWrap.querySelector<HTMLElement>('.pa-spotlight')
+          if (spotlightCard) spotlightCard.style.setProperty('--pa-accent', secLeft <= 5 ? '#fb7185' : (cur.hex || '#fb923c'))
+        }
+      } else if (lastSpotlightKey !== 'none') {
+        lastSpotlightKey = 'none'
+        elSpotlightWrap.innerHTML = ''
+      }
+    }
+
+    // 歷史縮圈紀錄（保留 .uc-history-list 節點與 scrollTop，新紀錄增量 prepend）
+    if (elHistoryCount) elHistoryCount.textContent = `共 ${engine.history.length} 步`
+    if (elHistoryList) {
+      const len = engine.history.length
+      if (len === 0) {
+        if (lastHistoryRound !== engine.round || lastHistoryCount !== 0 || !elHistoryList.querySelector('.uc-history-empty')) {
+          elHistoryList.innerHTML = '<div class="uc-history-empty">等待第一位玩家出手…</div>'
+        }
+        lastHistoryRound = engine.round
+        lastHistoryCount = 0
+        lastHistoryTailKey = ''
+      } else {
+        const prevEntry = lastHistoryCount > 0 && lastHistoryCount <= len ? engine.history[lastHistoryCount - 1] : null
+        const prevKey = prevEntry ? `${prevEntry.playerId}|${prevEntry.guess}|${prevEntry.direction}` : ''
+        const canAppend = lastHistoryRound === engine.round && lastHistoryCount > 0 && len >= lastHistoryCount && prevKey === lastHistoryTailKey
+        if (!canAppend) {
+          elHistoryList.innerHTML = ''
+          const recent = engine.history.slice(-4).reverse()
+          for (const item of recent) {
+            elHistoryList.appendChild(createHistoryRowEl(item))
+          }
+        } else if (len > lastHistoryCount) {
+          elHistoryList.querySelector('.uc-history-empty')?.remove()
+          for (let i = lastHistoryCount; i < len; i++) {
+            elHistoryList.prepend(createHistoryRowEl(engine.history[i]))
+          }
+          while (elHistoryList.children.length > 4) {
+            elHistoryList.lastElementChild?.remove()
+          }
+        }
+        const tail = engine.history[len - 1]
+        lastHistoryRound = engine.round
+        lastHistoryCount = len
+        lastHistoryTailKey = `${tail.playerId}|${tail.guess}|${tail.direction}`
+      }
+    }
+
+    // 底部全員得分榜列（複用卡片與頭像節點）
+    if (elRosterStrip) {
+      const seen = new Set<string>()
+      for (const row of standings) {
+        seen.add(row.id)
+        const isExploded = isBoom && engine.lastBoom?.playerId === row.id
+        const glow = !isBoom && !isFinished && row.isCurrent
+        const ringColor = isExploded ? '#fb7185' : (row.isCurrent ? heat.main : row.hex)
+        const badge = isExploded ? '💥' : (row.rank === 1 && row.score > 0 ? '👑' : undefined)
+        const avatarKey = `${glow ? 1 : 0}|${isExploded ? 1 : 0}|${ringColor}|${badge ?? ''}`
+        const cardCls = [
+          'uc-roster-card',
+          glow ? 'uc-is-turn' : '',
+          isExploded ? 'uc-is-boom' : '',
+          row.online ? '' : 'uc-is-offline',
+        ].filter(Boolean).join(' ')
+
+        let ref = rosterRefs.get(row.id)
+        if (!ref) {
+          const card = document.createElement('div')
+          card.className = cardCls
+          const avatarSlot = document.createElement('span')
+          avatarSlot.style.display = 'contents'
+          const meta = document.createElement('div')
+          meta.className = 'uc-roster-meta'
+          const nameEl = document.createElement('span')
+          nameEl.className = 'uc-roster-name'
+          const scoreEl = document.createElement('span')
+          scoreEl.className = 'uc-roster-score'
+          meta.appendChild(nameEl)
+          meta.appendChild(scoreEl)
+          card.appendChild(avatarSlot)
+          card.appendChild(meta)
+          ref = { card, avatarSlot, nameEl, scoreEl, avatarKey: '' }
+          rosterRefs.set(row.id, ref)
+        }
+        if (ref.card.className !== cardCls) ref.card.className = cardCls
+        if (ref.avatarKey !== avatarKey) {
+          ref.avatarKey = avatarKey
+          const p = resolveAvatarPlayer(row.id, row)
+          ref.avatarSlot.innerHTML = renderAvatarHtml(p, {
             size: 36,
             view: 'head',
-            glow: !isBoom && !isFinished && row.isCurrent,
+            glow,
             grayscale: isExploded,
-            ringColor: isExploded ? '#fb7185' : (row.isCurrent ? heat.main : row.hex),
+            ringColor,
             badge,
-          })}
-          <div class="uc-roster-meta">
-            <span class="uc-roster-name">${escapePartyHtml(row.name)}</span>
-            <span class="uc-roster-score">${row.score}分 · 💥${row.hits}</span>
-          </div>
-        </div>`
-    }).join('')
-
-    // 主舞台中央提示／引爆橫幅
-    let statusBanner = ''
-    if (isBoom && engine.lastBoom) {
-      const boom = engine.lastBoom
-      statusBanner = `
-        <div class="uc-status-bar" style="background:rgba(127,29,29,0.72);border:1.5px solid #fb7185;box-shadow:0 0 28px rgba(244,63,94,0.45);">
-          <div class="uc-boom-head">BOOM!! 終極密碼是 <span class="uc-boom-code">${boom.bomb}</span></div>
-          <div class="uc-boom-body">
-            ${escapePartyHtml(boom.playerName)} 踩雷 +0 分 ｜ <span style="color:#86efac;">其餘全員 +100 分</span>
-          </div>
-          <div class="uc-boom-sub" data-uc-boom-sub="1">
-            ${engine.round >= engine.totalRounds ? '即將揭曉最終排名…' : `第 ${engine.round + 1} 局將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`}
-          </div>
-        </div>`
-    } else if (isFinished) {
-      statusBanner = `
-        <div class="uc-status-bar" style="background:rgba(15,23,42,0.74);border:1.5px solid #facc15;">
-          <div class="uc-finish-title">🏁 全部局數結束</div>
-          <div class="uc-finish-body">
-            ${champ ? `${standings.filter((r) => r.rank === 1).length > 1 ? championLabel(standings, '') : `👑 ${escapePartyHtml(champ.name)} 奪冠`}（${champ.score} 分 · 中彈 ${champ.hits} 次）` : '比賽結束'}
-          </div>
-        </div>`
-    } else {
-      statusBanner = `
-        <div class="uc-status-bar" style="background:rgba(15,23,42,0.58);border:1.5px solid ${cur ? `${cur.hex}aa` : 'rgba(255,255,255,0.18)'};">
-          <div class="uc-turn-progress">
-            <div data-uc-progress="1" style="height:100%;width:${timePct.toFixed(1)}%;border-radius:999px;background:${secLeft <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#fbbf24,#f97316)'};transition:width 0.18s linear;"></div>
-          </div>
-          <div class="uc-turn-hint" data-uc-turn-hint="1">
-            ${engine.availableCount === 1
-              ? `<span style="color:#fda4af;font-weight:900;">⚠️ 只剩下最後一個數字 ${engine.min + 1}！避無可避！</span>`
-              : `請在手機輸入 <span style="color:#fde68a;font-weight:900;">${engine.min + 1} ～ ${engine.max - 1}</span> 之間的整數（剩 <span data-uc-sec="1" style="color:${secLeft <= 5 ? '#fda4af' : '#fde68a'};font-weight:900;">${secLeft}s</span>）`}
-          </div>
-        </div>`
+          })
+        }
+        if (ref.nameEl.textContent !== row.name) ref.nameEl.textContent = row.name
+        const scoreText = `${row.score}分 · 💥${row.hits}`
+        if (ref.scoreEl.textContent !== scoreText) ref.scoreEl.textContent = scoreText
+        elRosterStrip.appendChild(ref.card)
+      }
+      for (const [id, ref] of rosterRefs) {
+        if (!seen.has(id)) {
+          ref.card.remove()
+          rosterRefs.delete(id)
+        }
+      }
     }
-
-    const tick1 = engine.initialMin
-    const tick2 = Math.round(engine.initialMin + span * 0.25)
-    const tick3 = Math.round(engine.initialMin + span * 0.5)
-    const tick4 = Math.round(engine.initialMin + span * 0.75)
-    const tick5 = engine.initialMax
-
-    root.innerHTML = `
-      <header class="ps-header">
-        <div class="ps-header-group">
-          <span class="ps-badge" style="background:linear-gradient(135deg,#f97316,#e11d48);color:#fff;box-shadow:0 4px 14px rgba(249,115,22,0.38);">💣 終極密碼</span>
-          <span class="ps-badge" style="background:rgba(15,23,42,0.62);border:1px solid rgba(255,255,255,0.16);color:#fff;">第 ${engine.round}/${engine.totalRounds} 局</span>
-          <span class="ps-badge" style="background:rgba(251,146,60,0.22);border:1px solid ${heat.main}88;color:#fed7aa;">剩 ${engine.availableCount} 數</span>
-        </div>
-        <div class="ps-header-group">
-          ${!isFinished ? `<button type="button" class="ps-btn uc-finish-btn" data-act="finish">立即結算</button>` : ''}
-        </div>
-      </header>
-
-      <main class="ps-main">
-        <div class="ps-center">
-          <div class="ps-split-stage">
-            <section class="ps-card uc-arena-card">
-              <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-                ${bombSvg(tension, isBoom)}
-                <div class="uc-tension-label" style="color:${isBoom ? '#fecdd3' : heat.fuse};">
-                  ${isBoom ? 'DETONATED' : tension >= 0.75 ? '極度危險・隨時引爆' : tension >= 0.45 ? '溫度急升・步步逼近' : '安全距離尚寬・小心縮圈'}
-                </div>
-              </div>
-
-              <div class="uc-range-row">
-                <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
-                  <span class="uc-bound-label" style="color:#7dd3fc;">下限（不含）</span>
-                  <div class="uc-range-num" style="color:#e0f2fe;text-shadow:0 0 22px rgba(56,189,248,0.45);${minAnim}">${engine.min}</div>
-                </div>
-                <div class="uc-range-tilde" style="color:${heat.main};text-shadow:0 0 16px ${heat.glow};">~</div>
-                <div style="display:flex;flex-direction:column;align-items:center;min-width:0;">
-                  <span class="uc-bound-label" style="color:#fcd34d;">上限（不含）</span>
-                  <div class="uc-range-num" style="color:#fef3c7;text-shadow:0 0 22px rgba(251,191,36,0.45);${maxAnim}">${engine.max}</div>
-                </div>
-              </div>
-
-              <div class="uc-ruler-wrap">
-                <div class="uc-ruler-track">
-                  <div style="position:absolute;top:2px;bottom:2px;left:${safeStartPct.toFixed(2)}%;width:${safeWidthPct.toFixed(2)}%;border-radius:999px;background:linear-gradient(90deg,#38bdf8 0%,${heat.main} 50%,#fbbf24 100%);box-shadow:0 0 16px ${heat.glow};transition:left 0.32s cubic-bezier(0.22,1,0.36,1),width 0.32s cubic-bezier(0.22,1,0.36,1);"></div>
-                  ${markerPct !== null ? `
-                    <div style="position:absolute;top:-5px;bottom:-5px;left:${markerPct.toFixed(2)}%;width:3px;margin-left:-1.5px;border-radius:3px;background:${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};box-shadow:0 0 8px ${lastEntry?.direction === 'boom' ? '#f43f5e' : '#ffffff'};">
-                      <div class="uc-ruler-marker-tag" style="background:${lastEntry?.direction === 'boom' ? '#e11d48' : 'rgba(15,23,42,0.92)'};">${lastEntry?.guess}</div>
-                    </div>` : ''}
-                </div>
-                <div class="uc-ruler-ticks">
-                  <span>${tick1}</span><span>${tick2}</span><span>${tick3}</span><span>${tick4}</span><span>${tick5}</span>
-                </div>
-              </div>
-
-              ${statusBanner}
-            </section>
-
-            <aside class="uc-side-col">
-              <div data-uc-spotlight="1" style="display:contents;">${spotlightHtml}</div>
-              <div class="ps-card uc-history-card">
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-                  <span class="uc-history-title">📜 近期縮圈</span>
-                  <span class="uc-history-count">共 ${engine.history.length} 步</span>
-                </div>
-                <div class="uc-history-list">
-                  ${historyHtml}
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </main>
-
-      <footer class="ps-footer">
-        <div class="ps-roster-strip uc-roster-strip">
-          ${rosterHtml}
-        </div>
-      </footer>`
   }
 
   function patchCountdown(): boolean {
@@ -1012,6 +1258,32 @@ function create(ctx: GameContext): MiniGame {
       flashLayer = null
       root?.remove()
       root = null
+      skeletonBuilt = false
+      elRoundBadge = null
+      elAvailBadge = null
+      elFinishBtn = null
+      elBombWrap = null
+      elTensionLabel = null
+      elMinNum = null
+      elTilde = null
+      elMaxNum = null
+      elRulerBar = null
+      elMarkerWrap = null
+      elTickSpans = []
+      elStatusWrap = null
+      elSpotlightWrap = null
+      elHistoryCount = null
+      elHistoryList = null
+      elRosterStrip = null
+      rosterRefs.clear()
+      lastBombKey = ''
+      lastMarkerKey = ''
+      lastStatusMode = ''
+      lastStatusKey = ''
+      lastSpotlightKey = ''
+      lastHistoryRound = -1
+      lastHistoryCount = 0
+      lastHistoryTailKey = ''
     },
   }
 }

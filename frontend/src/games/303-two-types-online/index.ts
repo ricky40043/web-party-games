@@ -329,6 +329,71 @@ function create(ctx: GameContext): MiniGame {
   let lastBroadcastSec = -1
   let revealTimer = 0
   let finished = false
+  let roundBadgeEl: HTMLElement | null = null
+  let catBadgeEl: HTMLElement | null = null
+  let timerEl: HTMLElement | null = null
+  let btnAutofill: HTMLButtonElement | null = null
+  let btnReveal: HTMLButtonElement | null = null
+  let btnNext: HTMLButtonElement | null = null
+  let spotlightHostEl: HTMLElement | null = null
+  let questionEl: HTMLElement | null = null
+  let optAEl: HTMLElement | null = null
+  let optBEl: HTMLElement | null = null
+  let revealBarWrapEl: HTMLElement | null = null
+  let hintEl: HTMLElement | null = null
+  let rosterStripEl: HTMLElement | null = null
+  let lastSpotKey = ''
+  let lastOptsKey = ''
+  let lastBarKey = ''
+  let lastRosterKey = ''
+
+  function buildSkeleton() {
+    if (!root) return
+    root.innerHTML = `
+      <header class="ps-header tt-header">
+        <div class="ps-header-group">
+          <span class="ps-badge tt-title-badge">2種人連線版</span>
+          <span class="ps-badge tt-round-badge" data-tt-round></span>
+          <span class="ps-badge tt-cat-badge" data-tt-cat></span>
+        </div>
+        <div class="ps-header-group">
+          <div class="tt-timer" data-tt-timer></div>
+          <div class="ps-actions" style="width:auto;">
+            <button type="button" data-act="autofill" class="ps-btn tt-btn tt-btn-autofill" style="display:none;">🤖 電腦作答</button>
+            <button type="button" data-act="reveal" class="ps-btn tt-btn tt-btn-reveal" style="display:none;">提早揭曉</button>
+            <button type="button" data-act="next" class="ps-btn tt-btn tt-btn-next" style="display:none;"></button>
+          </div>
+        </div>
+      </header>
+      <main class="ps-main">
+        <div class="ps-center tt-center">
+          <div data-tt-spot style="display:contents;"></div>
+          <div class="tt-question" data-tt-question></div>
+          <div class="ps-two-col tt-options">
+            <div class="tt-option tt-option-a" data-tt-opt-a></div>
+            <div class="tt-option tt-option-b" data-tt-opt-b></div>
+          </div>
+          <div class="tt-reveal-bar-wrap" data-tt-reveal-bar style="display:none;"></div>
+          <div class="tt-hint" data-tt-hint style="display:none;"></div>
+        </div>
+      </main>
+      <footer class="ps-footer">
+        <div class="ps-roster-strip tt-roster-strip" data-tt-roster></div>
+      </footer>`
+    roundBadgeEl = root.querySelector('[data-tt-round]')
+    catBadgeEl = root.querySelector('[data-tt-cat]')
+    timerEl = root.querySelector('[data-tt-timer]')
+    btnAutofill = root.querySelector('[data-act="autofill"]')
+    btnReveal = root.querySelector('[data-act="reveal"]')
+    btnNext = root.querySelector('[data-act="next"]')
+    spotlightHostEl = root.querySelector('[data-tt-spot]')
+    questionEl = root.querySelector('[data-tt-question]')
+    optAEl = root.querySelector('[data-tt-opt-a]')
+    optBEl = root.querySelector('[data-tt-opt-b]')
+    revealBarWrapEl = root.querySelector('[data-tt-reveal-bar]')
+    hintEl = root.querySelector('[data-tt-hint]')
+    rosterStripEl = root.querySelector('[data-tt-roster]')
+  }
 
   function syncPlayers() {
     for (const p of ctx.players) {
@@ -342,135 +407,110 @@ function create(ctx: GameContext): MiniGame {
     const subject = ctx.player(engine.subjectId)
     const rev = engine.lastReveal
     const isReveal = engine.phase !== 'answering'
-    const sorted = [...ctx.players].sort((a, b) => (engine.stats.get(b.id)?.score ?? 0) - (engine.stats.get(a.id)?.score ?? 0))
 
-    const spotlightHtml = renderSpotlightCardHtml(
-      subject ?? { id: engine.subjectId, name: '主角', hex: '#fbbf24', emoji: '👑' },
-      {
-        label: '本題主角',
-        subtitle: `可換題 ${engine.rerollsLeft} 次`,
-        badge: isReveal && rev?.subjectChoice ? `選 ${rev.subjectChoice}` : '👑',
-        view: 'full',
-        layout: 'row',
-        size: 'md',
-        accentColor: '#fbbf24',
-        glow: true,
-        className: 'tt-spotlight',
-      },
-    )
+    if (roundBadgeEl) roundBadgeEl.textContent = `第 ${engine.round} / ${engine.totalRounds} 題`
+    if (catBadgeEl) catBadgeEl.textContent = categoryLabel(q.category)
+    if (timerEl) {
+      timerEl.className = `tt-timer${engine.phase === 'answering' && engine.remainingSec <= 5 ? ' tt-timer-urgent' : ''}`
+      timerEl.textContent = engine.phase === 'answering' ? `${Math.ceil(engine.remainingSec)}s` : '揭曉'
+    }
+    if (btnAutofill) btnAutofill.style.display = ctx.practice && engine.phase === 'answering' ? '' : 'none'
+    if (btnReveal) btnReveal.style.display = engine.phase === 'answering' ? '' : 'none'
+    if (btnNext) {
+      btnNext.style.display = engine.phase === 'answering' ? 'none' : ''
+      btnNext.textContent = engine.round >= engine.totalRounds ? '看最終成績' : '下一題 →'
+    }
 
-    const playerChips = sorted
-      .map((p) => {
-        const st = engine.stats.get(p.id)!
-        const pick = engine.answers.get(p.id)
-        const isSubj = p.id === engine.subjectId
-        const statusText = isReveal
-          ? pick
-            ? `選 ${pick}`
-            : '未答'
-          : pick
-            ? '✓ 已作答'
-            : '思考中'
-        const cardCls = [
-          'tt-roster-card',
-          isReveal
-            ? st.lastCorrect === true
-              ? 'tt-roster-correct'
-              : isSubj
-                ? 'tt-roster-subject'
-                : ''
-            : pick
-              ? 'tt-roster-answered'
-              : '',
-        ].filter(Boolean).join(' ')
-        const ringColor = isReveal && st.lastCorrect === true ? '#34d399' : isSubj ? '#fbbf24' : p.hex
-        const avatarHtml = renderAvatarHtml(p, {
-          size: 42,
-          view: 'head',
-          ringColor,
-          glow: isSubj || Boolean(pick) || (isReveal && st.lastCorrect === true),
-        })
-        return `
-          <div class="${cardCls}">
-            ${avatarHtml}
-            <div class="tt-roster-meta">
-              <div class="tt-roster-name">${isSubj ? '👑 ' : ''}${escapePartyHtml(p.name)}</div>
-              <div class="tt-roster-status">${statusText}${isReveal && st.lastEarned > 0 ? ` ・ +${st.lastEarned}` : ''}</div>
-            </div>
-            <div class="tt-roster-score">${st.score}</div>
-          </div>`
-      })
-      .join('')
+    const spotKey = `${engine.round}|${engine.subjectId}|${engine.rerollsLeft}|${isReveal ? rev?.subjectChoice ?? '' : ''}`
+    if (spotlightHostEl && spotKey !== lastSpotKey) {
+      lastSpotKey = spotKey
+      spotlightHostEl.innerHTML = renderSpotlightCardHtml(
+        subject ?? { id: engine.subjectId, name: '主角', hex: '#fbbf24', emoji: '👑' },
+        {
+          label: '本題主角',
+          subtitle: `可換題 ${engine.rerollsLeft} 次`,
+          badge: isReveal && rev?.subjectChoice ? `選 ${rev.subjectChoice}` : '👑',
+          view: 'full',
+          layout: 'row',
+          size: 'md',
+          accentColor: '#fbbf24',
+          glow: true,
+          className: 'tt-spotlight',
+        },
+      )
+    }
+
+    if (questionEl) questionEl.textContent = q.question
 
     const pctA = rev?.pctA ?? 50
     const pctB = rev?.pctB ?? 50
     const pickedA = isReveal && rev?.subjectChoice === 'A'
     const pickedB = isReveal && rev?.subjectChoice === 'B'
+    const optsKey = `${engine.round}|${q.optionA}|${q.optionB}|${isReveal}|${pickedA}|${pickedB}|${rev?.countA ?? 0}|${rev?.countB ?? 0}|${pctA}|${pctB}`
+    if (optAEl && optBEl && optsKey !== lastOptsKey) {
+      lastOptsKey = optsKey
+      optAEl.className = `tt-option tt-option-a${pickedA ? ' tt-option-picked' : ''}`
+      optAEl.innerHTML = `${pickedA ? '<span class="tt-pick-badge">👑 主角選擇</span>' : ''}<div class="tt-opt-key">A</div><div class="tt-opt-text">${escapePartyHtml(q.optionA)}</div>${isReveal ? `<div class="tt-opt-stat" style="color:#ffe4e6;">${rev?.countA ?? 0} 人（${pctA}%）</div>` : ''}`
+      optBEl.className = `tt-option tt-option-b${pickedB ? ' tt-option-picked' : ''}`
+      optBEl.innerHTML = `${pickedB ? '<span class="tt-pick-badge">👑 主角選擇</span>' : ''}<div class="tt-opt-key">B</div><div class="tt-opt-text">${escapePartyHtml(q.optionB)}</div>${isReveal ? `<div class="tt-opt-stat" style="color:#cffafe;">${rev?.countB ?? 0} 人（${pctB}%）</div>` : ''}`
+    }
 
-    root.innerHTML = `
-      <header class="ps-header tt-header">
-        <div class="ps-header-group">
-          <span class="ps-badge tt-title-badge">2種人連線版</span>
-          <span class="ps-badge tt-round-badge">第 ${engine.round} / ${engine.totalRounds} 題</span>
-          <span class="ps-badge tt-cat-badge">${escapePartyHtml(categoryLabel(q.category))}</span>
-        </div>
-        <div class="ps-header-group">
-          <div class="tt-timer${engine.phase === 'answering' && engine.remainingSec <= 5 ? ' tt-timer-urgent' : ''}">
-            ${engine.phase === 'answering' ? `${Math.ceil(engine.remainingSec)}s` : '揭曉'}
-          </div>
-          <div class="ps-actions" style="width:auto;">
-            ${ctx.practice && engine.phase === 'answering' ? '<button data-act="autofill" class="ps-btn tt-btn tt-btn-autofill">🤖 電腦作答</button>' : ''}
-            ${engine.phase === 'answering'
-              ? '<button data-act="reveal" class="ps-btn tt-btn tt-btn-reveal">提早揭曉</button>'
-              : `<button data-act="next" class="ps-btn tt-btn tt-btn-next">${engine.round >= engine.totalRounds ? '看最終成績' : '下一題 →'}</button>`}
-          </div>
-        </div>
-      </header>
-
-      <main class="ps-main">
-        <div class="ps-center tt-center">
-          ${spotlightHtml}
-
-          <div class="tt-question">${escapePartyHtml(q.question)}</div>
-
-          <div class="ps-two-col tt-options">
-            <div class="tt-option tt-option-a${pickedA ? ' tt-option-picked' : ''}">
-              ${pickedA ? '<span class="tt-pick-badge">👑 主角選擇</span>' : ''}
-              <div class="tt-opt-key">A</div>
-              <div class="tt-opt-text">${escapePartyHtml(q.optionA)}</div>
-              ${isReveal ? `<div class="tt-opt-stat" style="color:#ffe4e6;">${rev?.countA ?? 0} 人（${pctA}%）</div>` : ''}
+    if (revealBarWrapEl && hintEl) {
+      if (isReveal) {
+        revealBarWrapEl.style.display = ''
+        hintEl.style.display = 'none'
+        const barKey = `${engine.round}|${pctA}|${pctB}|${rev?.subjectChoice ?? ''}|${rev?.correctIds.length ?? 0}|${rev?.subjectBonus ?? 0}|${rev?.guesserCount ?? 0}`
+        if (barKey !== lastBarKey) {
+          lastBarKey = barKey
+          revealBarWrapEl.innerHTML = `
+            <div class="tt-reveal-bar">
+              <div style="width:${pctA}%;background:#f43f5e;transition:width .4s;"></div>
+              <div style="width:${pctB}%;background:#06b6d4;transition:width .4s;"></div>
             </div>
+            <div class="tt-reveal-summary">
+              ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・${rev.duel ? '兩人局：主角這題不得分' : rev.guesserCount ? `主角得 ${rev.guesserCount} 位猜題者的平均 +${rev.subjectBonus} 分` : '沒有人猜題，主角 0 分'}` : rev?.duel && rev.guesserCount ? `主角沒有選答案，猜題者直接得 ${BASE_POINTS} 分` : '主角未在時間內選擇，本題不計分'}
+            </div>`
+        }
+      } else {
+        revealBarWrapEl.style.display = 'none'
+        hintEl.style.display = ''
+        hintEl.textContent = `已作答 ${engine.answers.size} / ${ctx.players.length} 人 ・ 請在手機上秘密作答`
+      }
+    }
 
-            <div class="tt-option tt-option-b${pickedB ? ' tt-option-picked' : ''}">
-              ${pickedB ? '<span class="tt-pick-badge">👑 主角選擇</span>' : ''}
-              <div class="tt-opt-key">B</div>
-              <div class="tt-opt-text">${escapePartyHtml(q.optionB)}</div>
-              ${isReveal ? `<div class="tt-opt-stat" style="color:#cffafe;">${rev?.countB ?? 0} 人（${pctB}%）</div>` : ''}
-            </div>
-          </div>
-
-          ${isReveal ? `
-            <div class="tt-reveal-bar-wrap">
-              <div class="tt-reveal-bar">
-                <div style="width:${pctA}%;background:#f43f5e;transition:width .4s;"></div>
-                <div style="width:${pctB}%;background:#06b6d4;transition:width .4s;"></div>
-              </div>
-              <div class="tt-reveal-summary">
-                ${rev?.subjectChoice ? `本題 ${rev.correctIds.length} 人猜中・${rev.duel ? '兩人局：主角這題不得分' : rev.guesserCount ? `主角得 ${rev.guesserCount} 位猜題者的平均 +${rev.subjectBonus} 分` : '沒有人猜題，主角 0 分'}` : rev?.duel && rev.guesserCount ? `主角沒有選答案，猜題者直接得 ${BASE_POINTS} 分` : '主角未在時間內選擇，本題不計分'}
-              </div>
-            </div>` : `
-            <div class="tt-hint">
-              已作答 ${engine.answers.size} / ${ctx.players.length} 人 ・ 請在手機上秘密作答
-            </div>`}
-        </div>
-      </main>
-
-      <footer class="ps-footer">
-        <div class="ps-roster-strip tt-roster-strip">
-          ${playerChips}
-        </div>
-      </footer>
-    `
+    if (rosterStripEl) {
+      const sorted = [...ctx.players].sort((a, b) => (engine.stats.get(b.id)?.score ?? 0) - (engine.stats.get(a.id)?.score ?? 0))
+      const rosterKey = sorted.map((p) => {
+        const st = engine.stats.get(p.id)!
+        return `${p.id}:${st.score}:${engine.answers.get(p.id) ?? ''}:${st.lastCorrect}:${st.lastEarned}`
+      }).join('|') + `|${isReveal}|${engine.subjectId}`
+      if (rosterKey !== lastRosterKey) {
+        lastRosterKey = rosterKey
+        rosterStripEl.innerHTML = sorted
+          .map((p) => {
+            const st = engine.stats.get(p.id)!
+            const pick = engine.answers.get(p.id)
+            const isSubj = p.id === engine.subjectId
+            const statusText = isReveal ? (pick ? `選 ${pick}` : '未答') : (pick ? '✓ 已作答' : '思考中')
+            const cardCls = [
+              'tt-roster-card',
+              isReveal ? (st.lastCorrect === true ? 'tt-roster-correct' : isSubj ? 'tt-roster-subject' : '') : (pick ? 'tt-roster-answered' : ''),
+            ].filter(Boolean).join(' ')
+            const ringColor = isReveal && st.lastCorrect === true ? '#34d399' : isSubj ? '#fbbf24' : p.hex
+            const avatarHtml = renderAvatarHtml(p, { size: 42, view: 'head', ringColor, glow: isSubj || Boolean(pick) || (isReveal && st.lastCorrect === true) })
+            return `
+              <div class="${cardCls}">
+                ${avatarHtml}
+                <div class="tt-roster-meta">
+                  <div class="tt-roster-name">${isSubj ? '👑 ' : ''}${escapePartyHtml(p.name)}</div>
+                  <div class="tt-roster-status">${statusText}${isReveal && st.lastEarned > 0 ? ` ・ +${st.lastEarned}` : ''}</div>
+                </div>
+                <div class="tt-roster-score">${st.score}</div>
+              </div>`
+          })
+          .join('')
+      }
+    }
   }
 
   function finishNow() {
@@ -520,6 +560,7 @@ function create(ctx: GameContext): MiniGame {
       })
       root = document.createElement('div')
       root.className = 'ps-root tt-stage'
+      buildSkeleton()
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
@@ -612,6 +653,19 @@ function create(ctx: GameContext): MiniGame {
       ctx.audio.stopBgm?.()
       root?.remove()
       root = null
+      roundBadgeEl = null
+      catBadgeEl = null
+      timerEl = null
+      btnAutofill = null
+      btnReveal = null
+      btnNext = null
+      spotlightHostEl = null
+      questionEl = null
+      optAEl = null
+      optBEl = null
+      revealBarWrapEl = null
+      hintEl = null
+      rosterStripEl = null
       backdrop?.destroy()
       backdrop = null
     },

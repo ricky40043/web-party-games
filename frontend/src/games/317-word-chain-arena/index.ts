@@ -186,6 +186,20 @@ function ensureStyles() {
       }
       .wc-standing-list { max-height: 200px; }
     }
+    @container party-stage (min-width: 1180px) and (min-height: 680px) {
+      .wc-root .ps-header { padding-top: 12px; padding-bottom: 12px; padding-left: 20px; }
+      .wc-root .ps-header .ps-badge { font-size: clamp(16px, 1.2cqw, 20px); padding: 6px 14px; }
+      .wc-root .ps-center { max-width: min(95%, 1600px); }
+      .wc-grid { grid-template-columns: minmax(0, 1.56fr) minmax(300px, 0.92fr); gap: 18px; }
+      .wc-topic-card { padding: clamp(12px, 1.9cqh, 20px) 22px; }
+      .wc-topic-title { font-size: clamp(32px, 3.2cqw, 52px); }
+      .wc-turn-box { padding: clamp(12px, 1.9cqh, 18px) 18px; gap: 10px; }
+      .wc-timer-num { font-size: clamp(42px, 4cqw, 62px); }
+      .wc-wall { max-height: clamp(92px, 17cqh, 150px); padding: 10px 14px; }
+      .wc-standing-list { max-height: clamp(230px, 46cqh, 460px); gap: 8px; }
+      .wc-btn { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
+      .wc-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); }
+    }
     @keyframes wc-pop {
       0% { transform: scale(0.76) translateY(6px); opacity: 0; }
       100% { transform: scale(1) translateY(0); opacity: 1; }
@@ -229,6 +243,13 @@ function create(ctx: GameContext): MiniGame {
   let lastPlayerSyncAt = 0
   let lastTopicId = ''
   let lastSpotlightKey = ''
+  let lastBubbleTopicId = ''
+  let lastLatestWordId = -1
+  let lastSidebarMode = ''
+  let lastRosterKey = ''
+  const bubbleNodes = new Map<number, HTMLElement>()
+  const sidebarRowNodes = new Map<string, HTMLElement>()
+  const sidebarRowKeys = new Map<string, string>()
 
   // 穩定的 DOM 節點參考（避免倒數更新重建按鈕造成點擊遺失）
   let elRoundBadge: HTMLElement | null = null
@@ -434,37 +455,65 @@ function create(ctx: GameContext): MiniGame {
     if (btnMiss) btnMiss.disabled = isFinished
     if (btnFinish) btnFinish.disabled = isFinished
 
-    // 已接詞泡泡牆
+    // 已接詞泡泡牆（增量 prepend，既有泡泡不重建也不重播 wc-pop，保留 scrollTop）
     if (elBubbleCount) elBubbleCount.textContent = `本輪已接 ${snap.roundWords.length} 詞（累計 ${snap.totalWordCount}）`
     if (elBubbleStreak) elBubbleStreak.textContent = `連勝 ${snap.streak} ｜ 最高 ${snap.maxStreak}`
     if (elBubbleWall) {
+      const savedWallScroll = elBubbleWall.scrollTop
+      if (snap.roundWords.length === 0 || lastBubbleTopicId !== snap.category.id) {
+        lastBubbleTopicId = snap.category.id
+        lastLatestWordId = -1
+        bubbleNodes.clear()
+        elBubbleWall.innerHTML = ''
+      }
       if (snap.roundWords.length === 0) {
-        elBubbleWall.innerHTML = `<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);padding:2px;">${
+        elBubbleWall.innerHTML = `<span data-wc-empty style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);padding:2px;">${
           snap.inputMode === 1
             ? '等待首位玩家從手機輸入詞語…'
             : '喊出符合分類的詞彙後按下「接詞成功」累積泡泡牆！'
         }</span>`
       } else {
-        const latestId = snap.roundWords[snap.roundWords.length - 1]?.id
-        const bubbles = snap.roundWords.slice(-30).reverse().map((w) => {
+        elBubbleWall.querySelector('[data-wc-empty]')?.remove()
+        const visible = snap.roundWords.slice(-30)
+        const keepIds = new Set(visible.map((w) => w.id))
+        const latestId = visible[visible.length - 1]?.id ?? -1
+        for (const [id, node] of bubbleNodes) {
+          if (!keepIds.has(id)) {
+            node.remove()
+            bubbleNodes.delete(id)
+          }
+        }
+        if (lastLatestWordId !== latestId && bubbleNodes.has(lastLatestWordId)) {
+          const prevLatest = bubbleNodes.get(lastLatestWordId)!
+          prevLatest.style.background = 'rgba(15,23,42,0.62)'
+          if (prevLatest.dataset.hex) prevLatest.style.border = `1.5px solid ${prevLatest.dataset.hex}80`
+        }
+        for (const w of visible) {
+          if (bubbleNodes.has(w.id)) continue
           const isLatest = w.id === latestId
-          const anim = isLatest ? 'animation:wc-pop 0.3s cubic-bezier(0.16,1,0.3,1);' : ''
-          return `
-            <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:${
-              isLatest ? `${escapePartyHtml(w.hex)}38` : 'rgba(15,23,42,0.62)'
-            };border:1.5px solid ${isLatest ? escapePartyHtml(w.hex) : `${escapePartyHtml(w.hex)}80`};font-size:13px;font-weight:800;color:#fff;${anim}">
-              <span style="font-size:12px;">${escapePartyHtml(w.emoji)}</span>
-              <span>${escapePartyHtml(w.text)}</span>
-              <span style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.65);">${escapePartyHtml(w.playerName)}</span>
-            </span>`
-        }).join('')
-        elBubbleWall.innerHTML = bubbles
+          const span = document.createElement('span')
+          span.dataset.wcWordId = String(w.id)
+          span.dataset.hex = w.hex
+          span.style.cssText = `display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:${
+            isLatest ? `${escapePartyHtml(w.hex)}38` : 'rgba(15,23,42,0.62)'
+          };border:1.5px solid ${isLatest ? escapePartyHtml(w.hex) : `${escapePartyHtml(w.hex)}80`};font-size:13px;font-weight:800;color:#fff;${isLatest ? 'animation:wc-pop 0.3s cubic-bezier(0.16,1,0.3,1);' : ''}`
+          span.innerHTML = `<span style="font-size:12px;">${escapePartyHtml(w.emoji)}</span><span>${escapePartyHtml(w.text)}</span><span style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.65);">${escapePartyHtml(w.playerName)}</span>`
+          bubbleNodes.set(w.id, span)
+          elBubbleWall.prepend(span)
+        }
+        lastLatestWordId = latestId
       }
+      elBubbleWall.scrollTop = savedWallScroll
     }
 
-    // 右側排行榜 / 單機主持戰況（附真實 3D 頭像）
+    // 右側排行榜 / 單機主持戰況（複用節點並保留 scrollTop）
     if (elSidebarTitle && elSidebarBody) {
+      const sidebarBody = elSidebarBody
+      const savedSideScroll = sidebarBody.scrollTop
       if (snap.isSoloHost) {
+        lastSidebarMode = 'solo'
+        sidebarRowNodes.clear()
+        sidebarRowKeys.clear()
         const solo = snap.standings[0]
         const soloPlayer = avatarPlayer(solo?.id, {
           name: solo?.name ?? '現場主持隊',
@@ -503,41 +552,77 @@ function create(ctx: GameContext): MiniGame {
           </div>`
       } else {
         elSidebarTitle.textContent = '🏆 即時排行榜'
-        elSidebarBody.innerHTML = snap.standings.map((row) => {
-          const rankIcon = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
-          const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
-          const cardStyle = row.isCurrent
-            ? `border:2px solid ${escapePartyHtml(row.hex)};background:rgba(255,255,255,0.14);box-shadow:0 0 14px ${escapePartyHtml(row.hex)}44;`
-            : row.rank === 1 && row.score > 0
-              ? 'border:1px solid rgba(250,204,21,0.48);background:rgba(250,204,21,0.1);'
-              : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.44);'
-          return `
-            <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.55;'}">
-              <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankIcon}</span>
-              ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
-              <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
-                <span style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}</span>
-                ${row.isCurrent ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#facc15;color:#111827;flex:none;">輪到</span>' : ''}
-                ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
-              </div>
-              <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.72);white-space:nowrap;">✅${row.passes} ❌${row.misses}</span>
-              <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
-            </div>`
-        }).join('')
+        if (lastSidebarMode !== 'multi') {
+          lastSidebarMode = 'multi'
+          elSidebarBody.innerHTML = ''
+          sidebarRowNodes.clear()
+          sidebarRowKeys.clear()
+        }
+        const activeIds = new Set<string>()
+        snap.standings.forEach((row, idx) => {
+          activeIds.add(row.id)
+          const rKey = `${row.rank}|${row.score}|${row.passes}|${row.misses}|${row.isCurrent}|${row.online}`
+          let node = sidebarRowNodes.get(row.id)
+          if (!node || sidebarRowKeys.get(row.id) !== rKey) {
+            const rankIcon = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `${row.rank}`
+            const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+            const cardStyle = row.isCurrent
+              ? `border:2px solid ${escapePartyHtml(row.hex)};background:rgba(255,255,255,0.14);box-shadow:0 0 14px ${escapePartyHtml(row.hex)}44;`
+              : row.rank === 1 && row.score > 0
+                ? 'border:1px solid rgba(250,204,21,0.48);background:rgba(250,204,21,0.1);'
+                : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.44);'
+            const tmp = document.createElement('div')
+            tmp.innerHTML = `
+              <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.55;'}">
+                <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankIcon}</span>
+                ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
+                <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
+                  <span style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}</span>
+                  ${row.isCurrent ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#facc15;color:#111827;flex:none;">輪到</span>' : ''}
+                  ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
+                </div>
+                <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.72);white-space:nowrap;">✅${row.passes} ❌${row.misses}</span>
+                <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
+              </div>`.trim()
+            const fresh = tmp.firstElementChild as HTMLElement
+            if (!node) {
+              node = fresh
+              sidebarRowNodes.set(row.id, node)
+              sidebarBody.appendChild(node)
+            } else {
+              node.setAttribute('style', fresh.getAttribute('style') ?? '')
+              node.innerHTML = fresh.innerHTML
+            }
+            sidebarRowKeys.set(row.id, rKey)
+          }
+          node.style.order = String(idx)
+        })
+        for (const [id, node] of sidebarRowNodes) {
+          if (!activeIds.has(id)) {
+            node.remove()
+            sidebarRowNodes.delete(id)
+            sidebarRowKeys.delete(id)
+          }
+        }
       }
+      elSidebarBody.scrollTop = savedSideScroll
     }
 
     // 底部頭像列
     if (elRosterStrip) {
-      elRosterStrip.innerHTML = snap.standings.map((row) => {
-        const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
-        return `
-          <div class="wc-roster-chip" style="${row.isCurrent ? `border-color:${escapePartyHtml(row.hex)};background:rgba(255,255,255,0.16);` : ''}">
-            ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
-            <span>${escapePartyHtml(row.name)}</span>
-            <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
-          </div>`
-      }).join('')
+      const rosterKey = snap.standings.map((r) => `${r.id}:${r.score}:${r.isCurrent}:${r.online}`).join('|')
+      if (rosterKey !== lastRosterKey) {
+        lastRosterKey = rosterKey
+        elRosterStrip.innerHTML = snap.standings.map((row) => {
+          const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+          return `
+            <div class="wc-roster-chip" style="${row.isCurrent ? `border-color:${escapePartyHtml(row.hex)};background:rgba(255,255,255,0.16);` : ''}">
+              ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
+              <span>${escapePartyHtml(row.name)}</span>
+              <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
+            </div>`
+        }).join('')
+      }
     }
 
     updateTimerDom(snap)
@@ -864,6 +949,9 @@ function create(ctx: GameContext): MiniGame {
       btnSkip = null
       btnMiss = null
       btnFinish = null
+      bubbleNodes.clear()
+      sidebarRowNodes.clear()
+      sidebarRowKeys.clear()
       backdrop?.destroy()
       backdrop = null
     },
