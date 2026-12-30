@@ -267,6 +267,8 @@ export abstract class ExpansionRound implements MiniGame {
       }
     }
   }
+  protected snapNamePlates() { return false }
+
   update(dt:number,now:number) {
     this.now=now
     if(this.started&&!this.result){
@@ -291,7 +293,7 @@ export abstract class ExpansionRound implements MiniGame {
       }
       if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
     }
-    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null){this.updateVisuals(dt,now);this.namePlates.update(this.engine.camera,this.chars,dt)}this.engine.render();this.paint()
+    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null){this.updateVisuals(dt,now);this.namePlates.update(this.engine.camera,this.chars,dt,this.snapNamePlates())}this.engine.render();this.paint()
   }
   private ranks(){
     const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()
