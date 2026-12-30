@@ -52,7 +52,7 @@ describe('308-party-bingo sidebar layout', () => {
       .find((s) => s.textContent?.includes('.pb-rank-list'))?.textContent ?? ''
     expect(css).toContain('.pb-rank-list')
     expect(css).not.toContain('clamp(230px, 44cqh, 440px)')
-    expect(css).toContain('max-height: 760px')
+    expect(css).toContain('max-height: 900px')
 
     // 依實際生效的樣式估高：標題與領先者卡 90、結算橫幅，加上 8 列（名字、副標 15、進度條 7、3px 邊框）
     for (const [w, h] of [[1920, 1080], [1280, 720]]) {

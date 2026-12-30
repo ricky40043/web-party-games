@@ -58,15 +58,15 @@ describe('305-draw-and-guess sidebar layout', () => {
     expect(css).not.toContain('clamp(130px, 22cqh, 210px)')
     expect(css).toContain('nth-child(n+6)')
     expect(css).toContain('nth-child(n+4)')
-    expect(css).toContain('max-height: 760px')
+    expect(css).toContain('max-height: 1000px')
 
     expect(stage.querySelectorAll('.dg-rank-row')).toHaveLength(8)
 
     // 依實際生效的樣式估高；揭曉時上方多一條答案橫幅，仍要放得下
     const px = (v?: string) => Number.parseFloat(v ?? '0')
     const cols = Number(/repeat\((\d)/.exec((stage.querySelector('[data-dg-board-grid]') as HTMLElement).style.gridTemplateColumns)![1])
-    for (const [w, h] of [[1920, 1080], [1280, 720]]) {
-      const at = cssAt(css, w, h), small = h < 800
+    for (const [w, h] of [[1920, 1080], [1680, 945], [1536, 864], [1366, 768], [1280, 720]]) {
+      const at = cssAt(css, w, h), small = h <= 1000
       const room = h - 118 // 頂欄、底欄、上下留白
       const banner = 2 * px(at('.dg-reveal-banner', 'padding')) + 4 + px(at('.dg-reveal-svg', 'height')) + px(at('.dg-center', 'gap'))
       const tiles = Math.ceil(7 / cols) * (px(at('.dg-canvas', 'max-height')) + 66) + 10

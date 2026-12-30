@@ -353,8 +353,8 @@ function ensureStyles() {
       .tb-btn-primary, .tb-btn-secondary { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
       .tb-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); max-width: clamp(138px, 11.5cqw, 210px); }
     }
-    /* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
-    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+    /* 1280×720、1366×768 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 860px) {
       .tb-side-card { padding: 8px 10px; gap: 5px; }
       .tb-standing-dense { gap: 3px; }
       .tb-standing-dense .tb-standing-card { padding: 4px 8px; gap: 6px; border-radius: 10px; }
@@ -363,6 +363,16 @@ function ensureStyles() {
       .tb-side-tip { padding: 4px 8px; font-size: 11px; line-height: 1.25; }
       .tb-roster-chip { padding: 2px 7px 2px 4px; gap: 4px; }
       .tb-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
+    }
+    /* 1024×576：8 人清單不限高，改用緊湊列距 */
+    @container party-stage (min-width: 900px) and (min-height: 480px) and (max-height: 580px) {
+      .tb-side-card { padding: 8px 10px; gap: 5px; }
+      .tb-standing-list { max-height: none; }
+      .tb-standing-dense { gap: 2px; }
+      .tb-standing-dense .tb-standing-card { padding: 2px 8px; gap: 6px; border-radius: 9px; }
+      .tb-standing-dense .pa-avatar { width: 22px !important; height: 22px !important; }
+      .tb-standing-dense .tb-standing-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tb-side-tip { padding: 4px 8px; line-height: 1.25; }
     }
     @keyframes tb-sway {
       0%, 100% { transform: rotate(-6deg) scale(1); }

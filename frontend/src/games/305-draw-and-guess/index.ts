@@ -215,7 +215,7 @@ function ensureGameStyles(): void {
   font-weight: 800;
   color: rgba(248, 250, 252, 0.85);
 }
-@container party-stage (max-height: 760px) and (min-width: 561px) {
+@container party-stage (max-height: 1000px) and (min-width: 561px) {
   .dg-side { gap: 6px; }
   .dg-side .ps-card { padding: 6px 9px; }
   .dg-side .pa-spotlight-hero {
@@ -279,8 +279,8 @@ function ensureGameStyles(): void {
   .dg-rank-row { padding: 3px 8px; }
   .dg-footer-bar { font-size: clamp(15px, 1.15cqw, 19px); }
 }
-/* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
-@container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+/* 1280×720、1366×768 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+@container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 1000px) {
   .dg-center { gap: 10px; }
   .dg-canvas { max-height: 180px; }
   .dg-panel-title { font-size: 13px; margin-bottom: 3px; }

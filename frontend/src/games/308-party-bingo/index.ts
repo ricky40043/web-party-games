@@ -197,7 +197,7 @@ const PARTY_BINGO_CSS = `
   font-weight: 900;
 }
 
-@container party-stage (max-height: 760px) and (min-width: 561px) {
+@container party-stage (max-height: 900px) and (min-width: 561px) {
   .pb-rank-card { padding: 8px 10px; gap: 5px; }
   .pb-rank-dense { gap: 3px; }
   .pb-rank-dense .pb-rank-row { padding: 3px 8px; gap: 2px; border-radius: 10px; }
@@ -325,12 +325,20 @@ const PARTY_BINGO_CSS = `
   .pb-rank-dense { gap: 5px; }
   .pb-action-btn { font-size: clamp(15px, 1.15cqw, 19px); padding: 9px 18px; }
 }
-/* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
-@container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+/* 1280×720、1366×768 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+@container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 900px) {
   .pb-banner { padding: 5px 14px; }
   .pb-rank-dense { gap: 3px; }
   .pb-rank-dense .pb-rank-name { font-size: 13px !important; display: block !important; white-space: nowrap; text-overflow: ellipsis; }
   .pb-rank-card .pa-spotlight-name { -webkit-line-clamp: 1; }
+}
+/* 1024×576：8 人清單不限高；最上方的領先者卡和第一列重複，讓出空間 */
+@container party-stage (min-width: 900px) and (min-height: 480px) and (max-height: 580px) {
+  .pb-rank-list { max-height: none; }
+  .pb-rank-card:has(.pb-rank-dense) .pa-spotlight { display: none; }
+  .pb-rank-dense { gap: 2px; }
+  .pb-rank-dense .pb-rank-row { padding: 2px 8px; gap: 2px; line-height: 1.2; }
+  .pb-rank-dense .pb-rank-name { font-size: 13px !important; display: block !important; white-space: nowrap; text-overflow: ellipsis; }
 }
 `
 

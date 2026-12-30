@@ -312,7 +312,7 @@ function ensureStyles() {
     @container party-stage (min-width: 720px) {
       .bp-root .ps-header { padding-right: var(--ps-safe-top); }
     }
-    @container party-stage (max-height: 760px) and (min-width: 561px) {
+    @container party-stage (max-height: 860px) and (min-width: 561px) {
       .bp-side-card { padding: 8px 10px; gap: 5px; }
       .bp-standing-dense { gap: 3px; }
       .bp-standing-dense .bp-player-card-dense { padding: 3px 8px !important; gap: 6px !important; border-radius: 10px !important; }
@@ -539,13 +539,19 @@ function ensureStyles() {
       .bp-action-btn { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
       .bp-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); }
     }
-    /* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
-    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+    /* 1280×720、1366×768 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 860px) {
       .bp-side-card { padding: 8px 10px; gap: 6px; }
       .bp-standing-dense { gap: 3px; }
       .bp-side-tip { font-size: 13px; padding: 5px 9px; }
       .bp-roster-chip { padding: 2px 7px 2px 4px; gap: 4px; }
       .bp-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
+    }
+    /* 1024×576：8 人清單不限高，改用緊湊列距 */
+    @container party-stage (min-width: 900px) and (min-height: 480px) and (max-height: 580px) {
+      .bp-standing-list { max-height: none; }
+      .bp-standing-dense { gap: 2px; }
+      .bp-standing-dense .bp-player-card-dense { padding: 2px 8px !important; }
     }
     @keyframes bp-tile-in {
       0% { transform: translateY(10px) scale(0.84); opacity: 0; }

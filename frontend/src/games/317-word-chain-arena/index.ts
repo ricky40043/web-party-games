@@ -240,15 +240,25 @@ function ensureStyles() {
       .wc-btn { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
       .wc-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); max-width: clamp(138px, 11.5cqw, 210px); }
     }
-    /* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
-    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+    /* 1280×720、1366×768 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 860px) {
       .wc-side-card { padding: 8px 10px; gap: 5px; }
       .wc-standing-dense { gap: 3px; }
       .wc-standing-dense .wc-standing-card { padding: 4px 8px; gap: 6px; border-radius: 10px; }
       .wc-standing-dense .pa-avatar { width: 26px !important; height: 26px !important; }
       .wc-standing-dense .wc-standing-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .wc-roster-chip { padding: 2px 7px 2px 4px; gap: 4px; }
+      .wc-root .wc-turn-box .pa-spotlight-hero .pa-spotlight-portrait { height: 60px; max-width: 84px; }
       .wc-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
+    }
+    /* 1024×576：8 人清單不限高，改用緊湊列距 */
+    @container party-stage (min-width: 900px) and (min-height: 480px) and (max-height: 580px) {
+      .wc-side-card { padding: 8px 10px; gap: 5px; }
+      .wc-standing-list { max-height: none; }
+      .wc-standing-dense { gap: 2px; }
+      .wc-standing-dense .wc-standing-card { padding: 2px 8px; gap: 6px; border-radius: 9px; }
+      .wc-standing-dense .pa-avatar { width: 22px !important; height: 22px !important; }
+      .wc-standing-dense .wc-standing-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     }
     @keyframes wc-pop {
       0% { transform: scale(0.76) translateY(6px); opacity: 0; }

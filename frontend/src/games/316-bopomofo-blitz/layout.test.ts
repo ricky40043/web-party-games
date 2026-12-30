@@ -51,7 +51,7 @@ describe('316-bopomofo-blitz sidebar layout', () => {
     const css = [...document.head.querySelectorAll('style')].find((s) => s.textContent?.includes('.bp-standing-list'))?.textContent ?? ''
     expect(css).toContain('.bp-standing-list')
     expect(css).not.toContain('max-height: 290px')
-    expect(css).toContain('max-height: 760px')
+    expect(css).toContain('max-height: 860px')
 
     // 依實際生效的樣式估高：標題 + 8 張卡片（名字 20、副標、內距、2px 邊框）+ 提示兩行
     for (const [w, h, sub] of [[1920, 1080, 15], [1280, 720, 12]]) {
