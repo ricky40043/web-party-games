@@ -21,7 +21,6 @@ type Kind = 'text' | 'panel' | 'image' | 'sprite'
 /** 刻意保留的例外，要寫原因。 */
 const ALLOWED: Record<string, { why: string; match: RegExp }> = {
   '092-produce-pick': { why: '背景的雲，不是資訊', match: /^text ☁️/ },
-  '299-snowcraft': { why: '另有新版預覽在進行，這版先不動', match: /^(panel|text 綠衣剩)/ },
 }
 
 let sink: ((kind: Kind, box: Box, label: string) => void) | null = null
