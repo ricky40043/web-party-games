@@ -78,10 +78,6 @@ for (const [part, games] of matches.entries()) test(`${N} 人第 ${part + 1} 場
       await list.evaluate(el => { el.scrollTop = el.scrollHeight })
       await expect(list.locator('li').last()).toBeInViewport()
       await expect(next).toBeInViewport({ ratio: 1 })
-      const list = host.getByTestId('round-results').locator('ol')
-      await list.evaluate(el => { el.scrollTop = el.scrollHeight })
-      await expect(list.locator('li').last()).toBeInViewport()
-      await expect(next).toBeInViewport({ ratio: 1 })
       await host.setViewportSize(original)
     }
     await next.click()
