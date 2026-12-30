@@ -1,3 +1,4 @@
+import { tiedRanks } from '@/sdk/ranks'
 import type { GameResult, RosterPlayer } from '@/sdk/types'
 
 export const GRID_SIZE = 4
@@ -447,6 +448,11 @@ export class Battle2048Engine {
     })
   }
 
+  /** 比賽中依序排位（大家都 0 分時不會人人戴皇冠）；結算時同分同名次，和正式名次一致。 */
+  placesOf(ranked: readonly RosterPlayer[]): number[] {
+    return this.phase === 'ended' ? tiedRanks(ranked.map((p) => this.boards.get(p.id)?.score ?? 0)) : ranked.map((_, i) => i + 1)
+  }
+
   playerView(playerId: string): Battle2048PlayerView {
     const st = this.boards.get(playerId)
     const ranked = this.rankedPlayers()
@@ -476,7 +482,7 @@ export class Battle2048Engine {
       moves: st?.moves ?? 0,
       resets: st?.resets ?? 0,
       stuck: st?.stuck ?? false,
-      rank: rankIdx >= 0 ? rankIdx + 1 : this.players.length,
+      rank: rankIdx >= 0 ? this.placesOf(ranked)[rankIdx] : this.players.length,
       totalPlayers: this.players.length,
       leaderScore,
       lastSpawn: st?.lastSpawn ? [...st.lastSpawn] as [number, number] : null,

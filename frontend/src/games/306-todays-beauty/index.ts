@@ -1,3 +1,4 @@
+import { tiedRanks } from '@/sdk/ranks'
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
@@ -460,6 +461,7 @@ function create(ctx: GameContext): MiniGame {
       footerHtml = `<div class="ps-roster-strip">${roster}</div>`
     } else {
       const sorted = [...ctx.players].sort((a, b) => (engine.scores.get(b.id) ?? 0) - (engine.scores.get(a.id) ?? 0))
+      const places = tiedRanks(sorted.map((p) => engine.scores.get(p.id) ?? 0))
       const leader = sorted[0]
       const leaderSpotlight = leader
         ? renderSpotlightCardHtml(leader, {
@@ -490,7 +492,7 @@ function create(ctx: GameContext): MiniGame {
       const ranks = sorted
         .map(
           (p, i) => `<div class="bty-rank-row">
-            <span style="width:22px;color:#fde68a;font-size:13px;flex-shrink:0;">#${i + 1}</span>
+            <span style="width:22px;color:#fde68a;font-size:13px;flex-shrink:0;">#${places[i]}</span>
             ${renderAvatarHtml(p, { size: 36, view: 'head', glow: i === 0, ringColor: i === 0 ? '#fbbf24' : p.hex })}
             <span style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(p.name)}</span>
             <span style="color:#fde68a;font-size:14px;flex-shrink:0;">${engine.scores.get(p.id) ?? 0} 分</span>

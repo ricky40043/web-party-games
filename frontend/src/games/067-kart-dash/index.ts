@@ -1,3 +1,4 @@
+import { tiedRanks } from '@/sdk/ranks'
 import * as THREE from 'three'
 import {
   defineGame,
@@ -509,9 +510,10 @@ class KartDashGame implements MiniGame {
 
   private currentRanks(): three.RankItem[] {
     const scores = this.logic.scores()
-    return this.rankedKarts().map((k, i) => ({
+    const karts = this.rankedKarts(), rank = tiedRanks(karts.map((k) => scores[k.id] ?? 0))
+    return karts.map((k, i) => ({
       id: k.id,
-      rank: i + 1,
+      rank: rank[i],
       score: scores[k.id] ?? 0,
       stat:
         k.finishedAt !== null

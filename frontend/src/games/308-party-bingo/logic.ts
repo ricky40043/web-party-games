@@ -1,3 +1,4 @@
+import { tiedRanks } from '@/sdk/ranks'
 import type { GameResult, RosterPlayer } from '@/sdk/types'
 
 export type BingoPhase = 'calling' | 'finished'
@@ -402,17 +403,19 @@ export class PartyBingoEngine {
       if (b.markedCount !== a.markedCount) return b.markedCount - a.markedCount
       return a.name.localeCompare(b.name)
     })
+    // 結算時同分同名次，和正式名次一致
+    const ties = this.phase === 'finished' ? tiedRanks(rows.map((r) => r.score)) : null
     rows.forEach((row, idx) => {
-      row.rank = idx + 1
+      row.rank = ties ? ties[idx] : idx + 1
     })
     return rows
   }
 
   private assignRanks() {
     const sorted = this.leaderboard()
-    sorted.forEach((row, idx) => {
+    sorted.forEach((row) => {
       const p = this.playerMap.get(row.id)
-      if (p) p.rank = idx + 1
+      if (p) p.rank = row.rank
     })
   }
 

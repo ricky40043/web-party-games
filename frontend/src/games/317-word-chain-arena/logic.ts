@@ -1,3 +1,4 @@
+import { tiedRanks } from '@/sdk/ranks'
 import type { GameResult, RosterPlayer } from '@/sdk/types'
 import categoriesJson from './categories.json'
 
@@ -564,8 +565,9 @@ export class WordChainEngine {
       if (a.misses !== b.misses) return a.misses - b.misses
       return b.maxStreak - a.maxStreak
     })
+    const ranks = tiedRanks(sorted.map((s) => s.score))
     return sorted.map((s, idx) => ({
-      rank: idx + 1,
+      rank: ranks[idx],
       id: s.player.id,
       name: s.player.name,
       emoji: s.player.emoji,

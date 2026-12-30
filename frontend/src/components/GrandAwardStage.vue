@@ -254,6 +254,7 @@ onMounted(() => {
       },
       idx,
     )
+    ch.setLabelNumber(entry.rank)
     ch.setFacing(0)
     const spot = spotMap.get(idx + 1)
     if (spot && idx < 3) {

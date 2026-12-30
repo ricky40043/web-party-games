@@ -246,6 +246,7 @@ export class PodiumRig {
       this.placed.push({ ch, look: null })
       ch.cutMotion(); ch.setRole(null)
       ch.stow()
+      ch.setLabelNumber(entry.rank)
       if (idx < 3) {
         ch.root.position.copy(this.spots[idx])
         ch.setLabelVisible(true)

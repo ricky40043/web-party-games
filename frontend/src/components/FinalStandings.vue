@@ -4,6 +4,7 @@ import { useRoomStore } from '@/stores/room'
 import { colorHex } from '@/players'
 import { SynthAudio } from '@/sdk/audio'
 import { createAwardTimeline } from '@/sdk/three/award-timeline'
+import { championTitle } from '@/sdk/ranks'
 import CelebrationCanvas from './CelebrationCanvas.vue'
 import CharacterPortrait from './CharacterPortrait.vue'
 import GrandAwardStage from './GrandAwardStage.vue'
@@ -24,6 +25,8 @@ const allEntries = computed(() =>
 const notPlayed = computed(() => !props.host && Boolean(room.me) && !allEntries.value.some((s) => s.playerId === room.playerId))
 
 const champion = computed(() => allEntries.value[0] ?? null)
+/** 同分並列第一的人全部算總冠軍；手機較窄，名字放不下就改寫人數 */
+const championText = computed(() => championTitle(allEntries.value.filter((s) => s.rank === 1).map((s) => s.player.name), props.host ? 30 : 12))
 
 /** 經典頒獎台順序：亞軍（左）、冠軍（中最高）、季軍（右） */
 const podiumDisplay = computed(() => {
@@ -92,11 +95,12 @@ void emit
       </h1>
       <div
         v-if="champion"
-        class="mt-1 inline-flex items-center gap-3 rounded-full border-2 border-amber-300/80 bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 px-5 py-1.5 shadow-[0_0_24px_rgba(251,191,36,0.45)] backdrop-blur-md"
+        data-testid="champion"
+        class="mt-1 inline-flex max-w-full items-center gap-3 rounded-full border-2 border-amber-300/80 bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 px-5 py-1.5 shadow-[0_0_24px_rgba(251,191,36,0.45)] backdrop-blur-md"
       >
         <span class="text-2xl">👑</span>
-        <span class="text-lg font-black text-amber-100 md:text-xl">總冠軍：{{ champion.player.name }}</span>
-        <span class="rounded-full bg-amber-300 px-3 py-0.5 text-sm font-black text-amber-950">{{ champion.total }} 分</span>
+        <span class="min-w-0 truncate text-lg font-black text-amber-100 md:text-xl">{{ championText }}</span>
+        <span class="shrink-0 rounded-full bg-amber-300 px-3 py-0.5 text-sm font-black text-amber-950">{{ champion.total }} 分</span>
       </div>
     </header>
 
