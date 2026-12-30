@@ -355,7 +355,7 @@ function create(ctx: GameContext): MiniGame {
   function pickSpotlight(board: BingoLeaderboardRow[]) {
     if (board.length === 0) return null
     const winnerRow = board.find((r) => r.isWinner)
-    if (winnerRow) return { row: winnerRow, label: 'BINGO 冠軍', accent: '#fbbf24' }
+    if (winnerRow) return { row: winnerRow, label: engine.bingo ? 'BINGO 冠軍' : engine.winnerIds.length > 1 ? '並列冠軍' : '本局冠軍', accent: '#fbbf24' }
 
     const reachedRow = board.find((r) => r.lines >= engine.targetLines)
     if (reachedRow) return { row: reachedRow, label: '達線賓果', accent: '#fbbf24' }
@@ -377,7 +377,7 @@ function create(ctx: GameContext): MiniGame {
     if (!root) return
     const latest = engine.latestNumber
     const isFinished = engine.phase === 'finished'
-    const winner = engine.winnerId ? engine.getPlayer(engine.winnerId) : null
+    const winner = engine.winnerIds.length ? engine.getPlayer(engine.winnerIds[0]) : null
     const recent = engine.calledNumbers.slice(-5, -1).reverse()
     const wishes = engine.wishLeaderboard().slice(0, 6)
     const wishMap = new Map(engine.wishLeaderboard().map((w) => [w.number, w.count]))
@@ -494,7 +494,7 @@ function create(ctx: GameContext): MiniGame {
           <div class="ps-center">
             ${isFinished ? `
               <div class="pb-banner">
-                🎉 BINGO 結算！冠軍：${escapePartyHtml(winner?.name ?? '—')}（${winner?.lines ?? 0} 條連線・${winner?.score ?? 0} 分）
+                ${winner ? `🎉 BINGO 結算！${engine.winnerIds.length > 1 ? '並列冠軍' : '冠軍'}：${escapePartyHtml(engine.winnerNames() ?? '')}（${engine.winnerIds.length > 1 ? '' : `${winner.lines} 條連線・`}${winner.score} 分）` : '時間到！全場都沒有得分'}
               </div>
             ` : ''}
 
