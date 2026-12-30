@@ -923,7 +923,7 @@ export class BubbleKart3DLogic {
       // 分數相同會並列得獎，說明文字也要寫同一個名次
       const rank = ranked.findIndex((r) => r.id === id || scores[r.id] === scores[id]) + 1
       if (p.finished && p.finishTime !== null) {
-        out[id] = `第 ${rank} 名｜完賽 ${p.finishTime.toFixed(1)}s`
+        out[id] = `第 ${rank} 名｜完賽 ${p.finishTime.toFixed(2)}s`
       } else {
         out[id] = `第 ${rank} 名｜第 ${Math.min(this.lapCount, p.lap + 1)}/${this.lapCount} 圈`
       }

@@ -228,7 +228,7 @@ class RescueOpGame implements MiniGame {
     this.ctx.sendToPlayers(
       {
         prompt,
-        score: `${p.score} 分　🐾${p.animalsRescued} 📦${p.suppliesRescued}`,
+        score: `${p.score} 分　動物 ${p.animalsRescued}・補給箱 ${p.suppliesRescued}`,
       },
       [id],
     )

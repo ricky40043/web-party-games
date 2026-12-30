@@ -927,6 +927,7 @@ export class BombermanLogic {
   details(): Record<string, string> {
     const aliveAll = this.players.filter((p) => p.alive)
     const soleWinnerId = aliveAll.length === 1 ? aliveAll[0].id : null
+    const points = this.scores() // 名次看總分，只寫存活秒數會看不出誰贏在哪
     const out: Record<string, string> = {}
 
     for (const id of this.humanIds) {
@@ -938,7 +939,7 @@ export class BombermanLogic {
           : p.alive
             ? '存活'
             : `💀 ${(p.eliminatedAt ?? 0).toFixed(1)}s`
-      out[id] = `${status}｜${p.kills} 擊殺｜${p.bricksBroken} 磚`
+      out[id] = `${status}｜${p.kills} 擊殺｜${p.bricksBroken} 磚｜${points[id]} 分`
     }
     return out
   }

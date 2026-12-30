@@ -263,7 +263,7 @@ class SumoBossGame implements MiniGame {
       const w = L.wrestlers.get(p.id)!
       if (!w.out) continue
       const nameLine = draw.fitNameLine(draw.canvasMeasure(g, 800), p.name, (n) => `${n} 回場倒數 ${w.respawn.toFixed(1)}s`, 400, 26)
-      draw.text(g, nameLine.text, 1700, 110 + row * 40, nameLine.size, '#fff', 'center')
+      draw.text(g, nameLine.text, 1660, 110 + row * 40, nameLine.size, '#fff', 'center')
       row++
     }
     const tip =
