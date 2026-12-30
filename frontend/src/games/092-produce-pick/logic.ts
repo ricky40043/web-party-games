@@ -178,7 +178,7 @@ export class ProducePickLogic {
       const rot = this.rotted.get(id) ?? 0
       const lost = g.team.members.reduce((n, m) => n + (this.rotted.get(m) ?? 0), 0) * this.rotPenalty
       const total = Math.round(this.teamScore(g) * 10) / 10
-      out[id] = `${g.team.name} ${total} 分（出貨 ${g.shipped}、扣 ${lost}）・採 ${this.used.get(id) ?? 0} 爛 ${rot}`
+      out[id] = `${g.team.name} ${total} 分（爛掉扣 ${lost}）・採 ${this.used.get(id) ?? 0} 爛 ${rot}`
     })
     return out
   }

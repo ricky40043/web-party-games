@@ -106,7 +106,7 @@ export class TugScene {
 
   /** Close on both flags while the teams are level, backing off only as far as the pull drags someone. */
   private nearFor(slide: number) {
-    const reach = Math.max(8.7, this.line + Math.abs(slide) + 2.2) // 最後面那位的名牌也要在畫面內
+    const reach = Math.max(8.7, this.line + Math.abs(slide) * 1.3 + 2.2) // 最後面那位的名牌也要在畫面內
     return Math.min(26, reach / (0.62 * Math.min(1, this.engine.camera.aspect / (16 / 9))))
   }
 

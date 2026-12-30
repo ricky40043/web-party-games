@@ -138,7 +138,7 @@ function createBackTexture(label: string): THREE.CanvasTexture {
 }
 
 /** 繪製卡片正面紋理（明亮底色 + 鮮明彩色 Emoji + 玩家歸屬標記） */
-function drawFrontCanvas(
+export function drawFrontCanvas(
   canvas: HTMLCanvasElement,
   label: string,
   symbol: string,
@@ -165,7 +165,8 @@ function drawFrontCanvas(
   g.arc(128, 134, 82, 0, Math.PI * 2)
   g.fill()
 
-  // 大尺寸鮮明 Emoji 圖案
+  // 大尺寸鮮明 Emoji 圖案；彩色圖案也會吃到 fillStyle 的透明度，要先換回不透明
+  g.fillStyle = '#1e293b'
   g.font = '132px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
