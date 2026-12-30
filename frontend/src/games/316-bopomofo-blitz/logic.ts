@@ -545,7 +545,7 @@ export class BopomofoEngine {
       st.lastError = ''
       st.lastNotice = entry.matchedHint ? '命中參考詞！+100 分' : '主持人判定通過！+100 分'
     }
-    this.expirePending()
+    const expiredCount = this.expirePending()
 
     const summary: RoundSummary = {
       round: this.round,
@@ -558,7 +558,7 @@ export class BopomofoEngine {
       winningWord: entry.text,
       reason: 'typed',
       points: POINTS_CORRECT,
-      expiredCount: 0,
+      expiredCount,
     }
     this.lastSummary = summary
     this.currentReveal = summary
