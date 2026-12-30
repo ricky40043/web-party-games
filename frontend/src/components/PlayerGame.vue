@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { catalogById } from '@/catalog'
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
+import { preloadPhoneControllers } from '@/controllers/async-phone-controllers'
 import { loadGame } from '@/games/registry'
 import { serverClock } from '@/sdk/clock'
 import { InputSender } from '@/sdk/input'
@@ -29,6 +30,7 @@ watch(
   async (id, _, onCleanup) => {
     game.value = null
     if (!id) return
+    void preloadPhoneControllers([id])
     let current = true
     onCleanup(() => { current = false })
     const loaded = await loadGame(id).catch(() => null)

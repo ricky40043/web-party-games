@@ -119,6 +119,10 @@ interface GameResult {
 
 房主可於每款遊戲說明選擇 0.5～2 倍，預設 1。`ctx.duration` 與 `ctx.gameTime()`、`update(dt, now)`、`ctx.after` 仍使用原本邏輯秒；Runtime 將實際時間換成邏輯時間，因此整局、內部題目與原有規則一起調整，不需逐款更改常數。`ctx.now()` 與 `ctx.inputTime()` 亦轉換到相同時間基準；伺服器驗證及延遲統計維持真實時間。`ctx.setTimeout` / `setInterval` 乘倍率但維持原先暫停語義。`draw.timerBar` 顯示實際剩餘秒數。自訂倒數或秒數文字應使用 `realSeconds(value, ctx.timeScale)`。遊戲節奏、移動動畫及 BGM 也會隨倍率變慢或變快；提早完成條件不變。各遊戲內獨立繪製的秒數文字仍需視覺驗收，不可宣稱全部已實測。
 
+**滑動持續移動（`swipeRepeatMs`）**：玩家自己停下時，手機另送一則 `inputType: 'stop'`。網路有延遲時，停止前送出的移動可能停止後才到；遊戲要用 `ctx.inputTime(stop)` 比對每一步的處理時間，把停止後才處理到的那幾步退回（見 054 的 `logic.stop`）。
+
+**遊戲專用手機元件**：一律登記在 `controllers/async-phone-controllers.ts`（gameId → 動態 import），不要在 `ControllerPanel.vue` 直接 import，否則所有手機進房都要多載它和它的相依（例如 Three.js）。
+
 ### 共用單次揮動控制器
 
 所有 `type: 'swing'` 遊戲共用 SwingController。預設起動門檻為 8 m/s²，快速轉腕可用陀螺儀輔助；採樣窗最多約 90ms（在下一筆有效樣本結算），回落或反轉可提前結束，冷卻 350ms 且必須回到安靜區才重新啟動。`swingDirection` 是操作提示與事件語意，不再以峰值方向拒絕揮動；`measuredDir` 保留感測方向供除錯。力道維持 0..1。手機顯示感測加速度、已偵測次數與力道，暫停／鎖定／斷線／取消觸控不送出動作。連續 ShakeDetector 的門檻及規則不變。需要在實機檢查靈敏度及誤觸，合成資料不能代表所有手機。

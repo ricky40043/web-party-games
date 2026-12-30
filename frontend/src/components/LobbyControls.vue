@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoomStore } from '@/stores/room'
 import { useSocketStore } from '@/stores/socket'
 import { serverClock } from '@/sdk/clock'
-import { LOBBY_PROP_META } from '@/sdk/three/lobby-venues'
+import { LOBBY_PROP_META } from '@/sdk/three/lobby-venue-meta'
 import { vibrate } from '@/controllers/motion'
 
 const room = useRoomStore(), socket = useSocketStore()
