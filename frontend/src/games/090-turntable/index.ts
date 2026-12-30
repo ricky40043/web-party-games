@@ -308,7 +308,8 @@ class Turntable implements MiniGame {
         const yy = 130 + k * 46
         const xx = left ? 40 : 1790
         draw.avatar(g, p, left ? xx + 18 : xx - 18, yy, 18)
-        draw.text(g, `${p.name} ${r.delivered}`, left ? xx + 44 : xx - 44, yy, 22, '#3a2a10', left ? 'left' : 'right', 800, 320)
+        const line = draw.fitNameLine(draw.canvasMeasure(g, 800), p.name, (n) => `${n} ${r.delivered}`, 320, 22)
+        draw.text(g, line.text, left ? xx + 44 : xx - 44, yy, line.size, '#3a2a10', left ? 'left' : 'right')
       })
     })
     draw.text(g, `⭐ ${this.logic.starPoints} 分　💎 ${GEM_VALUE} 分`, CX, 96, 24, '#7a3e00', 'center', 800)

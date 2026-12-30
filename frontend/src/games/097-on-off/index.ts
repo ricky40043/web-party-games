@@ -233,7 +233,8 @@ class OnOff implements MiniGame {
     if (kp && this.phase !== 'done') {
       if(!active3d)draw.avatar(g, kp, 140, 960, 50)
       const ready = this.phase === 'choose' && this.picks.has(this.keeper) ? ' ✅' : ''
-      draw.text(g, `開關手 ${kp.name} 🔌${ready}`, 210, 960, 38, '#fff', 'left', 800, 1000)
+      const nameLine = draw.fitNameLine(draw.canvasMeasure(g, 800), kp.name, (n) => `開關手 ${n} 🔌${ready}`, 1000, 38)
+      draw.text(g, nameLine.text, 210, 960, nameLine.size, '#fff', 'left')
       draw.text(g, `第 ${this.seg + 1}/${this.keepers.length} 段・第 ${Math.min(this.round + 1, ROUNDS_PER_SEGMENT)}/${ROUNDS_PER_SEGMENT} 輪`, 1860, 960, 34, '#fff', 'right')
     }
     if (this.phase === 'choose') {
