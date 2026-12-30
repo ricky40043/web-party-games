@@ -848,7 +848,7 @@ function create(ctx: GameContext): MiniGame {
 
         ${snap.isSolo ? '' : `
           <div class="ps-card bp-side-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:flex-start;gap:10px;">
               <span style="font-size:14px;font-weight:900;color:#fde68a;">🏆 玩家計分板</span>
               <span style="font-size:11px;font-weight:800;color:#6ee7b7;">答對 +${POINTS_CORRECT}</span>
             </div>
