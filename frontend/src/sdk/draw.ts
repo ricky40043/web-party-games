@@ -48,6 +48,28 @@ export function text(
 /** Where the hint pill of an expansion game ends. */
 const HINT_RIGHT = 612
 
+/** The hint pill in the top left corner. A hint too long for one line shrinks a little, then takes a second line. */
+export function hintPill(g: CanvasRenderingContext2D, s: string) {
+  const room = 520
+  const width = (t: string, px: number) => {
+    g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+    return g.measureText(t)?.width ?? t.length * px
+  }
+  let px = 22
+  while (px > 20 && width(s, px) > room) px -= 1
+  let lines = [s]
+  if (width(s, px) > room) {
+    // Break after the punctuation nearest the middle that leaves both lines short enough, else in the middle.
+    const chars = [...s], half = chars.length / 2
+    const cuts = chars.flatMap((c, i) => /[\s｜，。！？；、]/.test(c) && i < chars.length - 1 ? [i + 1] : [])
+    const split = (at: number) => [chars.slice(0, at).join('').trim(), chars.slice(at).join('').trim()]
+    lines = cuts.sort((a, b) => Math.abs(a - half) - Math.abs(b - half)).map(split).find(l => l.every(t => width(t, px) <= room)) ?? split(Math.ceil(half))
+    while (px > 14 && lines.some(t => width(t, px) > room)) px -= 1
+  }
+  roundRect(g, 36, 100, HINT_RIGHT - 52, lines.length > 1 ? 74 : 48, 24, 'rgba(15,23,42,.8)', '#fbbf24', 3)
+  lines.forEach((t, i) => text(g, t, 316, (lines.length > 1 ? 123 : 125) + i * 28, px))
+}
+
 /**
  * The line of game state under the timer, on a dark plate so it reads over sky, snow or lava alike.
  * A long line moves right of the hint pill, then shrinks. `sub` is a second line on the same plate.

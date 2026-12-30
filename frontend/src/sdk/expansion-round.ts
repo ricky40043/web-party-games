@@ -291,8 +291,7 @@ export abstract class ExpansionRound implements MiniGame {
     g.clearRect(0,0,width,height)
     if(this.podium.group.visible){three.drawPodiumHud(g,this.title,this.ctx.players,this.ranks(),width,height);return}
     draw.timerBar(g,Math.max(0,this.ctx.duration-this.now),this.ctx.duration)
-    draw.roundRect(g,36,100,560,48,24,'rgba(15,23,42,.8)','#fbbf24',3)
-    draw.text(g,this.hint,316,125,22)
+    draw.hintPill(g,this.hint)
     this.extraHud(g);three.drawHudRankBar(g,this.ctx.players,this.ranks(),width,height)
   }
   pause(){this.paused=true;this.ctx.audio.pauseBgm()}

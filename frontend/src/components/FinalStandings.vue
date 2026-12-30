@@ -90,7 +90,7 @@ void emit
       <div class="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-400/20 px-5 py-1 text-sm font-black tracking-[0.22em] text-amber-200 shadow-[0_0_20px_rgba(251,191,36,0.35)]">
         🎆 GRAND FINALE AWARD CEREMONY 🎆
       </div>
-      <h1 class="bg-gradient-to-b from-white via-amber-200 to-amber-400 bg-clip-text text-4xl font-black tracking-wide text-transparent drop-shadow-[0_6px_24px_rgba(251,191,36,0.55)] md:text-5xl">
+      <h1 class="bg-gradient-to-b from-white via-amber-200 to-amber-400 bg-clip-text whitespace-nowrap text-[clamp(1rem,6vw,2.25rem)] font-black tracking-wide text-transparent drop-shadow-[0_6px_24px_rgba(251,191,36,0.55)] md:text-5xl">
         🏆 終極派對總頒獎典禮 🏆
       </h1>
       <div
