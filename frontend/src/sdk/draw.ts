@@ -152,13 +152,23 @@ export function avatar(g: CanvasRenderingContext2D, p: RosterPlayer, x: number, 
   g.fillText(p.emoji, x, y + r * 0.06)
 }
 
-/** 頂部倒數條 */
+/** 頂部倒數條（任何剩餘長度與背景都維持高對比中央數字膠囊） */
 export function timerBar(g: CanvasRenderingContext2D, remaining: number, total: number) {
-  const ratio = Math.max(0, Math.min(1, remaining / total))
-  const realRemaining = realSeconds(remaining, Number(g.canvas?.dataset?.gameTimeScale))
-  roundRect(g, 660, 24, 600, 44, 22, 'rgba(0,0,0,0.35)')
-  roundRect(g, 664, 28, Math.max(36, 592 * ratio), 36, 18, realRemaining < 5 ? palette.red : palette.gold)
-  text(g, `${Math.ceil(Math.max(0, realRemaining))}`, 960, 47, 32, '#2a1a00')
+  const safeTotal = Number.isFinite(total) && total > 0 ? total : 0
+  const safeRemaining = Number.isFinite(remaining) ? remaining : 0
+  const ratio = safeTotal > 0 ? Math.max(0, Math.min(1, safeRemaining / safeTotal)) : 0
+  const realRemaining = realSeconds(safeRemaining, Number(g.canvas?.dataset?.gameTimeScale))
+  const urgent = realRemaining < 5
+  roundRect(g, 660, 24, 600, 44, 22, 'rgba(15, 23, 42, 0.84)', 'rgba(255, 255, 255, 0.25)', 2.5)
+  if (ratio > 0) {
+    roundRect(g, 664, 28, Math.max(36, 592 * ratio), 36, 18, urgent ? palette.red : palette.gold)
+  }
+  const label = `${Math.ceil(Math.max(0, realRemaining))}`
+  g.font = '800 30px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
+  const labelW = g.measureText?.(label)?.width ?? label.length * 20
+  const pillW = Math.max(80, Math.ceil(labelW) + 32)
+  roundRect(g, 960 - pillW / 2, 27, pillW, 38, 19, 'rgba(15, 23, 42, 0.94)', urgent ? '#fda4af' : '#fef08a', 2.5)
+  text(g, label, 960, 47, 30, '#ffffff')
 }
 
 /** 依人數把畫面切成 n 條水平車道，回傳每條的 y 中心與高度 */

@@ -730,10 +730,10 @@ func (c *Client) handleHostToPlayers(raw json.RawMessage) {
 		}
 	}
 	r.Unlock()
-	payload := encode("CONTROLLER_STATE", map[string]any{"roundId": req.RoundID, "state": req.State})
+	payload := controllerState(req.RoundID, req.State)
 	for _, id := range conns {
 		if cl := c.hub.client(id); cl != nil {
-			cl.enqueue(payload, false)
+			cl.enqueueState(req.RoundID, req.State, payload)
 		}
 	}
 }

@@ -21,6 +21,8 @@ const (
 	sendBuffer     = 256
 	// 可丟棄訊息（連續輸入）在佇列超過這個長度時就丟，保留空間給離散事件
 	droppableHighWater = sendBuffer / 2
+	// 手機狀態積到這麼多就開始合併成一則最新狀態
+	stateHighWater = 32
 )
 
 var upgrader = websocket.Upgrader{
@@ -55,11 +57,15 @@ type Client struct {
 	// （beauty-game 用 recover 吞掉 panic，-race 仍會抓到）
 	qmu    sync.Mutex
 	closed bool
+	// 塞車時合併中的手機狀態（同一回合逐欄位取最新）；受 qmu 保護
+	pendingRound string
+	pendingState map[string]json.RawMessage
 
 	// 以下只在 readPump goroutine 使用
 	limDiscrete   *ratelimit.Bucket
 	limContinuous *ratelimit.Bucket
 	limOther      *ratelimit.Bucket
+	limHostState  *ratelimit.Bucket // HOST_TO_PLAYERS 獨立計算，不佔用結算等訊息的額度
 	lastLimitWarn time.Time
 }
 
@@ -72,6 +78,7 @@ func newClient(conn *websocket.Conn, hub *Hub) *Client {
 		limDiscrete:   ratelimit.New(30, 40),
 		limContinuous: ratelimit.New(40, 60),
 		limOther:      ratelimit.New(40, 80),
+		limHostState:  ratelimit.New(200, 400), // 8 人各自更新提示，每秒 10～20 次
 	}
 }
 
@@ -118,6 +125,71 @@ func (c *Client) enqueue(payload []byte, droppable bool) {
 		c.hub.Stats.ContinuousDropped.Add(1)
 		return
 	}
+	if !droppable {
+		c.flushStateLocked() // 換階段、結算等訊息不能超前還沒送出的狀態
+	}
+	c.pushLocked(payload, droppable)
+}
+
+// enqueueState 送手機狀態（CONTROLLER_STATE）。手機端逐欄位合併，所以塞車時只留每個欄位的最新值，
+// 不會因為提示太多把佇列塞滿而斷線，鎖定也不會遺失。
+func (c *Client) enqueueState(roundID string, state json.RawMessage, payload []byte) {
+	c.qmu.Lock()
+	defer c.qmu.Unlock()
+	if c.closed {
+		return
+	}
+	if c.pendingState == nil && len(c.send) < stateHighWater {
+		c.pushLocked(payload, false)
+		return
+	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(state, &fields) != nil {
+		c.flushStateLocked()
+		c.pushLocked(payload, false)
+		return
+	}
+	if c.pendingState != nil && c.pendingRound != roundID {
+		c.flushStateLocked()
+	}
+	if c.pendingState == nil {
+		c.pendingRound, c.pendingState = roundID, make(map[string]json.RawMessage, len(fields))
+	}
+	for k, v := range fields {
+		c.pendingState[k] = v
+	}
+}
+
+func (c *Client) flushStateLocked() {
+	if payload := c.takeStateLocked(); payload != nil {
+		c.pushLocked(payload, false)
+	}
+}
+
+func (c *Client) takeStateLocked() []byte {
+	if c.pendingState == nil {
+		return nil
+	}
+	payload := controllerState(c.pendingRound, c.pendingState)
+	c.pendingState = nil
+	return payload
+}
+
+// takeDrainedState 佇列送完後，取出塞車期間合併的狀態
+func (c *Client) takeDrainedState() []byte {
+	c.qmu.Lock()
+	defer c.qmu.Unlock()
+	if c.closed || len(c.send) > 0 {
+		return nil
+	}
+	return c.takeStateLocked()
+}
+
+func controllerState(roundID string, state any) []byte {
+	return encode("CONTROLLER_STATE", map[string]any{"roundId": roundID, "state": state})
+}
+
+func (c *Client) pushLocked(payload []byte, droppable bool) {
 	select {
 	case c.send <- payload:
 	default:
@@ -179,6 +251,12 @@ func (c *Client) writePump() {
 			if err := c.conn.WriteMessage(websocket.TextMessage, payload); err != nil {
 				return
 			}
+			if state := c.takeDrainedState(); state != nil {
+				_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
+				if err := c.conn.WriteMessage(websocket.TextMessage, state); err != nil {
+					return
+				}
+			}
 		case <-ticker.C:
 			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if err := c.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
@@ -201,6 +279,8 @@ func (c *Client) limited(msg *inMessage) bool {
 		} else {
 			b = c.limDiscrete
 		}
+	} else if msg.Type == "HOST_TO_PLAYERS" {
+		b = c.limHostState
 	}
 	if b.Allow() {
 		return false

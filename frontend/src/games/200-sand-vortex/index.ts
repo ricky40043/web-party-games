@@ -11,6 +11,12 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){this.sand.rotation.y=-this.logic.angle;this.logic.coins.forEach((q,i)=>{const m=this.coins[i];if(this.started&&m.visible&&q.gone)this.particles.spawnSparks(m.position.x,m.position.y+.25,m.position.z,0xffdc80,6);m.visible=!q.gone;m.position.set(q.x,Math.hypot(q.x,q.z)*.12-.57,q.z);m.rotation.y=now*3+i});for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,id===this.logic.solo?.44:p.out?-.5-(now-p.hit)*1.6:Math.hypot(p.x,p.z)*.12-.57,p.z,now)}this.snapshot(now,{solo:this.logic.solo,coins:this.logic.coins,spin:this.logic.spin})}
  protected status(id:string){const p=this.logic.players[id];return id===this.logic.solo?'旋轉流沙｜'+p.score+' 幣':p.out?'已落入流沙｜保留 '+p.score+' 幣':'搶幣｜遠離中心｜'+p.score+' 幣'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'漩渦 '+this.logic.players[this.logic.solo].score+' 幣　｜　淘金隊平均 '+(this.logic.total(1)/this.logic.crew.length).toFixed(1)+' 幣',26)}
+ protected details() {
+  const average = this.logic.total(1) / Math.max(1, this.logic.crew.length)
+  return Object.fromEntries(this.logic.ids.map(id => [id, id === this.logic.solo
+   ? '漩渦 ' + this.logic.total(0) + ' 幣'
+   : '淘金隊平均 ' + average.toFixed(2) + ' 幣']))
+ }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"200-sand-vortex",thumbnail:"🏜️",instructions:["單人左右推搖桿，改變流沙旋轉方向與吸力。","其他人移動搶取金幣或錢袋；靠近中心會被吸下，已取得的金幣保留。","金幣1分、錢袋3分；多人隊以平均幣量和單人比較。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
