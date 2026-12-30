@@ -53,6 +53,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.sync(id)}
- protected extraHud(g:CanvasRenderingContext2D){draw.roundRect(g,640,100,320,62,20,'#'+COLORS[this.logic.target].toString(16).padStart(6,'0'),'#ffffff',3);draw.text(g,(this.logic.target+1)+' 號 '+NAMES[this.logic.target],800,131,31);draw.text(g,'剩餘 '+this.logic.survivors.length+' 人｜'+Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',1330,126,28,'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.roundRect(g,640,100,320,62,20,'#'+COLORS[this.logic.target].toString(16).padStart(6,'0'),'#ffffff',3);draw.text(g,(this.logic.target+1)+' 號 '+NAMES[this.logic.target],800,131,31);draw.roundRect(g,1180,100,300,52,24,'rgba(15,23,42,.8)');draw.text(g,'剩餘 '+this.logic.survivors.length+' 人｜'+Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',1330,126,28,'#fef08a')}
 }
 export default defineGame({gameId:'132-pattern-islands',thumbnail:'🏝️',instructions:['觀察大螢幕的顏色及數字，移動到指定的安全島。','其他島會下沉；用跳躍跨越邊緣，空中再按可重踏使附近對手短暫暈眩。','落水淘汰，最後存活者勝；60秒仍多人存活則平手。'],controller:{type:'joystick',actionButton:'跳／重踏'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

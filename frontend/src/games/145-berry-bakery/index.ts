@@ -28,6 +28,6 @@ class Game extends ExpansionRound{
  protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.kitchens[this.logic.teamOf[p.id]].score+' 個蛋糕']))}
  protected disconnect(id:string){this.logic.disconnect(id);this.sync()}
  protected reconnect(id:string){this.logic.reconnect(id);this.sync()}
- protected extraHud(g:CanvasRenderingContext2D){const k=Object.values(this.logic.kitchens);draw.text(g,'紅 '+k[0].score+' ｜ 藍 '+k[1].score+' ｜ '+(ingredientReady(this.now)?'可抓取！':'等待食材'),960,126,32,ingredientReady(this.now)?'#86efac':'#fef08a')}
+ protected extraHud(g:CanvasRenderingContext2D){const k=Object.values(this.logic.kitchens);draw.statusLine(g,'紅 '+k[0].score+' ｜ 藍 '+k[1].score+' ｜ '+(ingredientReady(this.now)?'可抓取！':'等待食材'),32,'',ingredientReady(this.now)?'#86efac':'#fef08a')}
 }
 export default defineGame({gameId:'145-berry-bakery',thumbnail:'🍰',instructions:['紅藍兩隊合作，依手機顯示的食材角色，等大螢幕提示可抓取時按鍵抓取。','再次按鍵放置：蛋糕底先放，草莓後放，才能完成蛋糕。抓空會停頓，放錯會報廢。','每隊一次只能抓放一種食材，同角色多人輪流、單人隊交替兩種食材，30秒完成最多蛋糕的隊伍獲勝。'],controller:{type:'single-button',label:'抓取／放置'},scoring:{unit:'團隊分'},create:ctx=>new Game(ctx)})

@@ -89,7 +89,7 @@ export function hintPill(g: CanvasRenderingContext2D, s: string) {
  * The line of game state under the timer, on a dark plate so it reads over sky, snow or lava alike.
  * A long line moves right of the hint pill, then shrinks. `sub` is a second line on the same plate.
  */
-export function statusLine(g: CanvasRenderingContext2D, s: string, size = 28, sub = '') {
+export function statusLine(g: CanvasRenderingContext2D, s: string, size = 28, sub = '', color = '#fef08a') {
   if (!s) return
   const width = (px: number) => {
     g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
@@ -103,7 +103,7 @@ export function statusLine(g: CanvasRenderingContext2D, s: string, size = 28, su
   const w = Math.min(room, width(px))
   const x = Math.max(W / 2, HINT_RIGHT + w / 2)
   roundRect(g, x - w / 2, 100, w, sub ? 88 : 48, 24, 'rgba(15,23,42,.8)')
-  text(g, s, x, 125, px, '#fef08a')
+  text(g, s, x, 125, px, color)
   if (sub) text(g, sub, x, 165, Math.min(px, 26))
 }
 

@@ -23,6 +23,6 @@ class Game extends ExpansionRound{
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.2}
  protected disconnect(id:string){this.logic.clear(id,this.now)}
  protected reconnect(id:string){const p=this.logic.players[id];this.prompt(id,p.opened?'向下折返':'向上前往開關',undefined,p.outAt!==null||p.escapedAt!==null||this.finishAt!==null)}
- protected extraHud(g:CanvasRenderingContext2D){draw.text(g,this.logic.phase==='sleep'?'警衛睡著了':this.logic.phase==='warning'?'警衛快醒了！放手！':'警衛醒來！',960,126,34,this.logic.phase==='sleep'?'#86efac':'#fbbf24')}
+ protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.logic.phase==='sleep'?'警衛睡著了':this.logic.phase==='warning'?'警衛快醒了！放手！':'警衛醒來！',34,'',this.logic.phase==='sleep'?'#86efac':'#fbbf24')}
 }
 export default defineGame({gameId:'136-sleepy-guard',thumbnail:'🛢️',instructions:['向上推搖桿前往開關，觸碰開關後向下折返出口。','警衛快醒時立刻放開搖桿，減速並躲進桶內需要短暫時間。','警衛醒來時仍在外面即淘汰；先逃出者排名較高，60秒結束。'],controller:{type:'joystick'},scoring:{unit:'逃生分'},create:ctx=>new Game(ctx)})

@@ -19,6 +19,14 @@ describe('statusLine', () => {
     expect(x + w / 2).toBe(960)
     expect(fillText.mock.calls[0][1]).toBe(960)
   })
+  it('可以指定字色，底板仍是深色', () => {
+    const { g, roundRect, fillText } = surface()
+    const styles: unknown[] = []
+    roundRect.mockImplementation(() => styles.push('板'))
+    fillText.mockImplementation(() => styles.push((g as { fillStyle: unknown }).fillStyle))
+    statusLine(g, '可抓取！', 32, '', '#86efac')
+    expect(styles).toEqual(['板', '#86efac'])
+  })
   it('長句不壓到左上提示，也不超出右邊', () => {
     for (const s of ['開傘上升並推金幣｜收傘下降｜顧落地', '很長的狀態說明'.repeat(9)]) {
       const { g, roundRect } = surface()

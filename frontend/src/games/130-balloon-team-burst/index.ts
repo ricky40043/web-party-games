@@ -96,6 +96,7 @@ class Game extends ExpansionRound{
  protected extraHud(g:CanvasRenderingContext2D){
   this.logic.groups.forEach((t,k)=>{
    const x=k===0?770:1410,fill=this.logic.pressure[t.id]/this.logic.target,color=k===0?'#fb7185':'#60a5fa'
+   draw.roundRect(g,x-130,98,260,82,20,'rgba(15,23,42,.8)')
    draw.text(g,t.name+' '+Math.floor(fill*100)+'%',x,124,29,color)
    draw.roundRect(g,x-110,153,220,18,9,'#1e293b','#e2e8f0',2)
    if(fill>0)draw.roundRect(g,x-108,155,216*fill,14,7,color)
