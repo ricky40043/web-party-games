@@ -10,12 +10,11 @@ const bot: Bot = async (page, i) => {
   let down = false
   let nextJump = Date.now() + 500 + Math.random() * 1000
   while (!(await roundOver(page))) {
+    // 每次重新量位置：說明或提示文字變長會把搖桿往下推，沿用舊座標會推錯方向
+    box = await pad.boundingBox(opts).catch(() => null)
     if (!box) {
-      box = await pad.boundingBox(opts).catch(() => null)
-      if (!box) {
-        await sleep(200)
-        continue
-      }
+      await sleep(200)
+      continue
     }
     const cx = box.x + box.width / 2
     const cy = box.y + box.height / 2
