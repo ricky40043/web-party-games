@@ -18,8 +18,11 @@ const playable = new Set(catalog.games.filter(g => g.implementationStatus === 'd
 const games = process.env.GAMES?.split(',').map(id => id.trim()) ?? allBots.filter(id => playable.has(id))
 if (!games.length || games.some(id => !playable.has(id) || !existsSync(join(botDir, `${id}.ts`)))) throw new Error('E2E 必須指定已開放且有 Bot 的遊戲；開發中遊戲請用隔離測試建置')
 const N = Number(process.env.PLAYERS ?? 8)
+/** 伺服器一份清單最多收 50 款（handlers_room.go）；超過要分場，不然後面的永遠不會玩到 */
+const MAX_PLAYLIST = 50
+const matches = Array.from({ length: Math.ceil(games.length / MAX_PLAYLIST) }, (_, i) => games.slice(i * MAX_PLAYLIST, (i + 1) * MAX_PLAYLIST))
 
-test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browser }) => {
+for (const [part, games] of matches.entries()) test(`${N} 人第 ${part + 1} 場玩完 ${games.length} 款：${games.join(', ')}`, async ({ browser }) => {
   test.setTimeout(120_000 + games.length * 120_000)
   const party = await createParty(browser, N)
   const { host, players } = party
