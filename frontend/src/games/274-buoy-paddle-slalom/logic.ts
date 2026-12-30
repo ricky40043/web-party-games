@@ -9,5 +9,7 @@ export class Logic extends TeamsRound{
  fish(now=this.now){return {x:Math.sin(now*1.6)*2.3,z:FISH_DISTANCE}}
  step(dt:number,now:number){super.step(dt,now);for(let s=0;s<2;s++){const q=this.boats[s];q.speed=Math.max(0,q.speed-dt*.9);q.angle*=Math.exp(-dt*.45);q.x=clamp(q.x+Math.sin(q.angle)*q.speed*dt,-3.5,3.5);q.z+=Math.cos(q.angle)*q.speed*dt;if(now-q.hit>.9&&[...this.buoys,this.fish(now)].some(v=>dist(q,v)<1.1)){q.speed*=.3;q.hit=now}for(const id of this.members[s])this.players[id].score=Math.min(this.finishDistance,q.z)}}
  over(){return super.over()||this.boats.some(q=>q.z>=this.finishDistance)}
+ /** 結算說明顯示全隊的實際距離；分數為了讓人數不同的隊公平，會除以人數，直接顯示會像是輸的隊比較高 */
+ details(){return Object.fromEntries(this.ids.map(id=>{const s=this.teamOf[id],z=this.boats[s].z,team=s===0?'紅隊':'藍隊';return [id,z>=this.finishDistance?`${team} ${this.finishDistance} 米・${this.now.toFixed(1)} 秒抵達`:`${team} ${(Math.floor(z*10)/10).toFixed(1)} 米`]}))}
  scores(){return this.teamScores(this.boats.map(q=>Math.min(this.finishDistance,q.z)))}
 }
