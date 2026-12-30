@@ -45,6 +45,26 @@ describe('302-bubble-kart 3D logic', () => {
     expect(picked.size).toBeGreaterThanOrEqual(4)
   })
 
+  it('起跑位置每局抽籤：每個人都可能排在前排，同種子結果相同', () => {
+    for (const n of [2, 3, 5, 8]) {
+      const ids = Array.from({ length: n }, (_, i) => `p${i + 1}`)
+      const start = (seed: number) => new BubbleKart3DLogic(ids, 120, seededRandom(`grid-${seed}`), { track: 1 }).players
+      const counts = ids.map(() => 0)
+      const rounds = 400
+      for (let s = 0; s < rounds; s++) {
+        const players = start(s)
+        expect(players.map((p) => p.id)).toEqual(ids) // 名單順序不變，只換位置
+        expect(players.map((p) => p.slot).sort((a, b) => a - b)).toEqual(ids.map((_, i) => i))
+        // 位置真的跟著格子走：最前面那一格的進度最高
+        const pole = players.reduce((a, b) => (b.progress > a.progress ? b : a))
+        expect(pole.slot).toBe(0)
+        counts[ids.indexOf(pole.id)]!++
+      }
+      for (const c of counts) expect(Math.abs(c / rounds - 1 / n)).toBeLessThan(0.1)
+      expect(start(7)).toEqual(start(7))
+    }
+  })
+
   it('adds 3 AI bots in single-player mode and only scores human players', () => {
     const logic = new BubbleKart3DLogic(['solo'], 120, seededRandom('solo-3d'))
     expect(logic.players).toHaveLength(4)
