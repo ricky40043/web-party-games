@@ -1,3 +1,4 @@
+import { catalogById } from '@/catalog'
 import * as THREE from 'three'
 import { worldForGame } from './expansion-world-designs'
 import { buildWorldDressing, buildComposedWorldLayer, improveWorldCamera, WorldFeedback, worldSky } from './expansion-world'
@@ -8,6 +9,17 @@ import { draw, three, type Canvas2D, type GameContext, type GameResult, type Min
 /** Input kinds that are single moments (judged at press time); joystick axes stay on arrival time. */
 const TIMED_INPUTS=new Set(['press','tap','swipe','shake','swing','release'])
 const MAX_REWIND=0.5
+
+function crossProduct(shares: number[], otherSize: number) {
+  let sum = 0
+  for (const raw of shares) {
+    const value = Math.round(raw * shares.length)
+    if (value / shares.length !== raw || !Number.isSafeInteger(value) || !Number.isSafeInteger(sum + value)) return undefined
+    sum += value
+  }
+  const product = sum * otherSize
+  return Number.isSafeInteger(product) ? product : undefined
+}
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 export const power = (v: unknown) => Number.isFinite(Number(v)) ? clamp(Number(v), 0, 1) : 0
@@ -284,6 +296,20 @@ export abstract class ExpansionRound implements MiniGame {
     if(!teams)return three.rankByScores(this.ctx.players,scores,details)
     const totals:Record<string,number>={}
     for(const p of this.ctx.players){const t=teams[p.id]??p.id;totals[t]=(totals[t]??0)+(scores[p.id]??0)}
+    // 只用交叉乘積排兩隊名次，HUD 仍顯示原分數。
+    if (catalogById[this.ctx.gameId]?.integerTeamAverage && Object.keys(totals).length === 2) {
+      const [a, b] = Object.keys(totals)
+      const shares = (team: string) => this.ctx.players
+        .filter(p => (teams[p.id] ?? p.id) === team).map(p => scores[p.id] ?? 0)
+      const left = shares(a), right = shares(b)
+      const x = crossProduct(left, right.length), y = crossProduct(right, left.length)
+      if (x !== undefined && y !== undefined) {
+        const keys = Object.fromEntries(this.ctx.players.map(({ id }) => [id, (teams[id] ?? id) === a ? x : y]))
+        const ranks = three.rankByScores(this.ctx.players, keys, details)
+        for (const item of ranks) item.score = totals[teams[item.id] ?? item.id]
+        return ranks
+      }
+    }
     return three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details)
   }
   private paint(){

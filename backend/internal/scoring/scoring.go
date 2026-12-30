@@ -1,7 +1,10 @@
 // Package scoring 把各遊戲自己的原始分數（Raw Score）換算成平台的名次與 Party Score。
 package scoring
 
-import "sort"
+import (
+	"math"
+	"sort"
+)
 
 // PartyPoints 第 1～8 名的平台積分。第 9 名以後（理論上不會發生）給 0。
 var PartyPoints = []int{100, 80, 65, 50, 40, 30, 20, 10}
@@ -28,10 +31,11 @@ type Entry struct {
 
 // Input 回合結算的輸入
 type Input struct {
-	Roster        []string           // 本回合名單（順序只影響輸出順序）
-	Scores        map[string]float64 // 主畫面回報的原始分數；名單外的會被忽略
-	LowerIsBetter bool
-	Teams         map[string]string // playerId → teamId；nil 代表個人賽
+	IntegerTeamAverage bool               // 每人回報整數成績除以本隊人數
+	Roster             []string           // 本回合名單（順序只影響輸出順序）
+	Scores             map[string]float64 // 主畫面回報的原始分數；名單外的會被忽略
+	LowerIsBetter      bool
+	Teams              map[string]string // playerId → teamId；nil 代表個人賽
 }
 
 // MaxContribution 團隊遊戲裡個人貢獻最多能多拿幾分
@@ -85,11 +89,31 @@ func same(va float64, oka bool, vb float64, okb bool) bool {
 	return oka == okb && (!oka || va == vb)
 }
 
+// 把各自除過隊伍人數的成績還原成整數，再乘對方人數比較平均值。
+func crossProduct(shares []float64, otherSize int) (float64, bool) {
+	n := float64(len(shares))
+	var sum int64
+	for _, raw := range shares {
+		value := math.Round(raw * n)
+		if value/n != raw || math.Abs(value) >= 1<<53 {
+			return 0, false
+		}
+		sum += int64(value)
+		if sum <= -(1<<53) || sum >= 1<<53 {
+			return 0, false
+		}
+	}
+	product := sum * int64(otherSize)
+	return float64(product), product > -(1<<53) && product < 1<<53
+}
+
 func rankTeams(in Input) []Entry {
 	type team struct {
-		id    string
-		total float64
-		any   bool
+		id        string
+		total     float64
+		rankValue float64
+		shares    []float64
+		any       bool
 	}
 	teamIdx := map[string]int{}
 	teams := []team{}
@@ -102,19 +126,34 @@ func rankTeams(in Input) []Entry {
 			teamIdx[tid] = len(teams)
 			teams = append(teams, team{id: tid})
 		}
+		t := &teams[teamIdx[tid]]
+		if in.IntegerTeamAverage {
+			t.shares = append(t.shares, in.Scores[id])
+		}
 		if raw, ok := in.Scores[id]; ok {
-			t := &teams[teamIdx[tid]]
 			t.total += raw
 			t.any = true
 		}
 	}
 
+	// 兩隊都可還原才改用交叉乘積。個人貢獻沿用原始 total。
+	for i := range teams {
+		teams[i].rankValue = teams[i].total
+	}
+	if in.IntegerTeamAverage && len(teams) == 2 {
+		a, b := teams[0].shares, teams[1].shares
+		left, okA := crossProduct(a, len(b))
+		right, okB := crossProduct(b, len(a))
+		if okA && okB {
+			teams[0].rankValue, teams[1].rankValue = left, right
+		}
+	}
 	sort.SliceStable(teams, func(i, j int) bool {
-		return better(teams[i].total, teams[i].any, teams[j].total, teams[j].any, in.LowerIsBetter)
+		return better(teams[i].rankValue, teams[i].any, teams[j].rankValue, teams[j].any, in.LowerIsBetter)
 	})
 	teamRank := make(map[string]int, len(teams))
 	for i, t := range teams {
-		if i > 0 && same(t.total, t.any, teams[i-1].total, teams[i-1].any) {
+		if i > 0 && same(t.rankValue, t.any, teams[i-1].rankValue, teams[i-1].any) {
 			teamRank[t.id] = teamRank[teams[i-1].id]
 		} else {
 			teamRank[t.id] = i + 1

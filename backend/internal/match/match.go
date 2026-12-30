@@ -74,6 +74,8 @@ type Round struct {
 	AbortReason string         `json:"abortReason,omitempty"`
 	PracticeRun int            `json:"practiceRun"` // 這款已經試玩過幾次
 
+	IntegerTeamAverage bool `json:"-"`
+
 	resumeTo Phase
 	lastSeq  map[string]int64
 	inRoster map[string]bool
@@ -293,7 +295,7 @@ func (m *Match) Settle(roundID string, scores map[string]float64, lowerIsBetter 
 		Index:         r.Index,
 		Practice:      r.Practice,
 		LowerIsBetter: lowerIsBetter,
-		Entries:       scoring.Rank(scoring.Input{Roster: r.Roster, Scores: scores, LowerIsBetter: lowerIsBetter, Teams: teams}),
+		Entries:       scoring.Rank(scoring.Input{Roster: r.Roster, Scores: scores, LowerIsBetter: lowerIsBetter, Teams: teams, IntegerTeamAverage: r.IntegerTeamAverage}),
 		Details:       details,
 	}
 	m.settled[roundID] = res

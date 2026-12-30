@@ -956,3 +956,30 @@ func TestRTCSignalStaysInRoomWithServerIdentity(t *testing.T) {
 	a.send("RTC_SIGNAL", map[string]any{"signal": map[string]any{"sid": "s3"}})
 	h1.none("RTC_SIGNAL", 100*time.Millisecond)
 }
+
+func TestTeamAverageFromCatalog(t *testing.T) {
+	e := newEnv(t)
+	e.hub.catalog = catalog.MustLoad()
+	h := e.host(t)
+	players := make([]*tc, 5)
+	scores := map[string]float64{}
+	teams := map[string]string{}
+	for i, raw := range []float64{1.0 / 3, 1, 4.0 / 3, 1, 1.0 / 3} {
+		p := e.player(t, h.roomID)
+		players[i] = p
+		scores[p.playerID] = raw
+		teams[p.playerID] = []string{"red", "blue"}[i%2]
+	}
+	rid, _ := startRound(t, h, players, []string{"231-cream-pie-duel"})
+	h.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": scores, "teams": teams})
+	result := h.expect("ROUND_SETTLED")["result"].(map[string]any)
+	entries := result["entries"].([]any)
+	if len(entries) != 5 {
+		t.Fatalf("結算應含五人: %v", entries)
+	}
+	for _, entry := range entries {
+		if entry.(map[string]any)["teamRank"] != float64(1) {
+			t.Fatalf("兩隊平均命中 2 次應並列: %v", entries)
+		}
+	}
+}

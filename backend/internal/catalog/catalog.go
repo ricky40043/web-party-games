@@ -27,6 +27,7 @@ type GameOption struct {
 
 // Game 目錄裡的一款遊戲（後端只需要的欄位）
 type Game struct {
+	IntegerTeamAverage   bool         `json:"integerTeamAverage,omitempty"`
 	Options              []GameOption `json:"options,omitempty"`
 	GameID               string       `json:"gameId"`
 	Number               int          `json:"number"`

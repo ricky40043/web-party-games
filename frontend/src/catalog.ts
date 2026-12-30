@@ -16,6 +16,7 @@ export type ImplementationStatus = 'planned' | 'in-progress' | 'done'
 
 export interface CatalogEntry {
   gameId: string
+  integerTeamAverage?: boolean
   number: number
   tier: 'P0' | 'P1' | 'P2' | 'P3'
   name: string
