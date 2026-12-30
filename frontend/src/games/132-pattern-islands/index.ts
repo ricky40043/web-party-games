@@ -49,7 +49,7 @@ class Game extends ExpansionRound{
   this.engine.canvas.dataset.previewIslands=JSON.stringify({target:TILES[this.logic.target],players:this.ctx.players.map(p=>this.logic.players[p.id]),phase:this.logic.phase})
  }
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const out=this.logic.players[p.id].outAt;return [p.id,out===null?'存活':out.toFixed(1)+' 秒']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const out=this.logic.players[p.id].outAt;return [p.id,out===null?'存活':out.toFixed(2)+' 秒']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.sync(id)}

@@ -203,6 +203,6 @@ export class ConstellationLogic {
   }
 
   details(): Record<string, string> {
-    return Object.fromEntries(this.ids.map((id) => [id, `連成 ${this.solved.get(id)} 個星座`]))
+    return Object.fromEntries(this.ids.map((id) => [id, `連成 ${this.solved.get(id)} 個星座・${this.totals.get(id)} 分`]))
   }
 }

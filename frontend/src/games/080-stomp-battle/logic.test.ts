@@ -243,5 +243,6 @@ describe('080-stomp-battle logic', () => {
     expect(result).not.toBeNull()
     expect(result?.scores).toEqual({ p1: 25, p2: 25, p3: 0 })
     expect(Object.keys(result?.details ?? {})).toEqual(['p1', 'p2', 'p3'])
+    for (const id of ['p1', 'p2', 'p3']) expect(result!.details![id]).toContain(`${result!.scores[id]} 分`)
   })
 })

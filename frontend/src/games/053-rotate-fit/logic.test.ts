@@ -89,7 +89,7 @@ describe('053 旋轉對位', () => {
     }
     expect(g.isOver(t)).toBe(true)
     expect(g.scores()).toEqual({ a: 500, b: 240 })
-    expect(g.details().a).toBe(`完成 ${QUESTIONS} / ${QUESTIONS} 題`)
+    expect(g.details().a).toBe(`完成 ${QUESTIONS} / ${QUESTIONS} 題・500 分`)
     const h = make(['a'], 4, 45)
     expect(h.isOver(44.9)).toBe(false)
     expect(h.advance(45, 0)).toBe('over')

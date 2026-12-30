@@ -142,9 +142,9 @@ export class RoboArmLogic {
   details(): Record<string, string> {
     const out: Record<string, string> = {}
     this.arms.forEach((a, id) => {
-      if (a.outcome === 'won') out[id] = `${(a.endedAt ?? 0).toFixed(1)} 秒壓倒機器`
-      else if (a.outcome === 'lost') out[id] = `撐了 ${(a.endedAt ?? 0).toFixed(1)} 秒`
-      else out[id] = `撐到最後（角度 ${Math.round(a.angle)}）`
+      if (a.outcome === 'won') out[id] = `${(a.endedAt ?? 0).toFixed(2)} 秒壓倒機器`
+      else if (a.outcome === 'lost') out[id] = `撐了 ${(a.endedAt ?? 0).toFixed(2)} 秒`
+      else out[id] = `撐到最後（角度 ${a.angle.toFixed(2)}）`
     })
     return out
   }

@@ -251,6 +251,7 @@ it('285 出局看存活時間，存活看剩餘生命', async () => {
 })
 
 for (const [id, field, values, text] of [
+  ['158-canyon-paths', 'checkpoint', [12, 0], ['通過中繼點', '未過中繼點']],
   ['148-door-manor', 'floor', [3, 2], ['通過 3/4 層', '通過 2/4 層']],
   ['160-vine-swing', 'index', [7, 6], ['第 7/10 段', '第 6/10 段']],
   ['161-rotating-bridges', 'row', [5, 4], ['通過 5/8 關', '通過 4/8 關']],
@@ -325,4 +326,29 @@ it('130 時間到兩隊壓力不同仍是平手，文字要寫明', async () => 
   const result = await labels('130-balloon-team-burst', g)
   expect(result.a).toContain('紅隊平手')
   expect(result.b).toContain('藍隊平手')
+})
+
+it('119 132 139 144 149 150 名次用到百分位，文字也要看得到', async () => {
+  for (const [id, field, states, text] of [
+    ['119-trike-dash', 'riders', [{ x: 5.21 }, { x: 5.68 }, {}], ['5.21 m', '5.68 m']],
+    ['132-pattern-islands', 'players', [{ outAt: 6.01 }, { outAt: 6.04 }, {}], ['6.01 秒', '6.04 秒']],
+    ['139-fish-escape', 'players', [{ pos: 6.01 }, { pos: 6.04 }, { finishAt: 9 }], ['6.01 m', '6.04 m']],
+    ['144-slot-speedway', 'players', [{ distance: 85.1 }, { distance: 85.4 }, { finishAt: 9 }], ['1.00 圈（85.10 m）', '1.00 圈（85.40 m）']],
+    ['149-rapid-hovercraft', 'players', [{ distance: 6.01 }, { distance: 6.04 }, { finishAt: 9 }], ['6.01 m', '6.04 m']],
+    ['150-rocking-race', 'players', [{ distance: 6.01 }, { distance: 6.04 }, { finishAt: 9 }], ['6.01 m', '6.04 m']],
+  ] as const) {
+    const ids = ['p0', 'p1', 'p2']
+    const Logic = await logicOf(id) as unknown as new (ids: string[], random: () => number) => SoloLogic
+    const g = new Logic(ids, () => 0.3)
+    const target = (g as unknown as Record<string, Record<string, object>>)[field]
+    states.forEach((state, i) => Object.assign(target['p' + i], state))
+    const result = await labels(id, Object.assign(g, { ids }))
+    expect([result.p0, result.p1], id).toEqual(text)
+  }
+})
+
+it('296 297 潔淨度或準度相同時，結算仍寫出分數', () => {
+  const sources = import.meta.glob<string>('./29[67]-*/index.ts', { query: '?raw', import: 'default', eager: true })
+  expect(Object.keys(sources)).toHaveLength(2)
+  for (const source of Object.values(sources)) expect(source).toMatch(/details\[id\] ?= ?'.*s\.score ?\+ ?' 分'/)
 })

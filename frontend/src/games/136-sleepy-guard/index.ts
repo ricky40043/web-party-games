@@ -19,7 +19,7 @@ class Game extends ExpansionRound{
  for(const [id,r] of this.rigs){const p=this.logic.players[id],c=this.chars.get(id)!,hidden=this.logic.hidden(p,now),target=p.escapedAt!==null?2:-p.pos;r.root.position.z=THREE.MathUtils.lerp(r.root.position.z,target,Math.min(1,dt*13));r.root.visible=p.outAt===null||now-p.outAt<1.1;r.root.position.y=p.outAt===null?0:Math.max(0,(now-p.outAt)*2.8);r.barrel.position.y=hidden?0:-.46;c.root.visible=!hidden||p.outAt!==null||p.escapedAt!==null;c.stepUp(p.outAt===null&&p.escapedAt===null?.97:0);c.setFacing(p.opened?0:Math.PI);c.setAnimation(p.outAt!==null?'lose':p.escapedAt!==null?'victory':Math.abs(p.velocity)>.2?'run':'idle');r.door.position.y=p.opened?3.25:1.05;(r.button.material as THREE.MeshStandardMaterial).color.setHex(p.opened?0x22c55e:0xef4444)}
  this.engine.canvas.dataset.previewSneak=JSON.stringify({phase:this.logic.phase,players:this.ctx.players.map(p=>this.logic.players[p.id])})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.escapedAt!==null?s.escapedAt.toFixed(1)+' 秒逃出':s.outAt!==null?'被發現':'未逃出']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.escapedAt!==null?s.escapedAt.toFixed(2)+' 秒逃出':s.outAt!==null?'被發現':'未逃出']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.2}
  protected disconnect(id:string){this.logic.clear(id,this.now)}
  protected reconnect(id:string){const p=this.logic.players[id];this.prompt(id,p.opened?'向下折返':'向上前往開關',undefined,p.outAt!==null||p.escapedAt!==null||this.finishAt!==null)}

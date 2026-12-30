@@ -43,7 +43,7 @@ class Game extends ExpansionRound{
  for(const [id,r] of this.rigs){const p=this.logic.players[id],c=this.chars.get(id)!;r.position.z=-p.pos*SCALE;r.position.y=p.outAt!==null?Math.max(-1.5,-(now-p.outAt)*3):now<p.diveUntil?-.85:.04+Math.sin(now*8)*.07;r.visible=p.outAt===null||now-p.outAt<.9;c.setAnimation(p.outAt!==null?'lose':p.finishAt!==null?'victory':now<p.stunUntil?'hit':p.speed>.4?'run':'idle')}
  this.engine.canvas.dataset.previewFish=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),obstacles:OBSTACLES,now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.finishAt!==null?'逃出！':s.outAt!==null?'被追上':s.pos.toFixed(1)+' m']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const s=this.logic.players[p.id];return [p.id,s.finishAt!==null?'逃出！':s.outAt!==null?'被追上':s.pos.toFixed(2)+' m']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15}
  protected reconnect(id:string){const p=this.logic.players[id];this.prompt(id,'連打游泳，閃避水雷',p.pos.toFixed(0)+' m',p.outAt!==null||this.finishAt!==null)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'巨魚追擊｜距離終點 '+this.logic.finish+' m',29)}

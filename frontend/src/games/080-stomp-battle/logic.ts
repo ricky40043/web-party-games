@@ -445,7 +445,7 @@ export class StompBattleLogic {
     for (const f of this.fighters) {
       scores[f.id] = f.score
       const comboPart = f.maxCombo >= 2 ? ` · 最高 ${f.maxCombo} 連踩` : ''
-      details[f.id] = `踩頭 ${f.stomps} 次${comboPart}`
+      details[f.id] = `踩頭 ${f.stomps} 次${comboPart} · ${f.score} 分`
     }
     return { scores, details }
   }

@@ -32,7 +32,7 @@ class Game extends ExpansionRound{
  protected renderGame(_dt:number,now:number){for(const [id,r] of this.cars){const p=this.logic.players[id],q=pose(p.distance,r.lane),skid=now<p.skidUntil;r.g.position.set(q.x,.05,q.z);r.g.rotation.y=q.angle+(skid?Math.sin(now*24)*.95:0);r.g.visible=p.outAt===null||now-p.outAt<.75;this.chars.get(id)!.setAnimation(p.outAt!==null?'lose':skid?'hit':'idle')}
  this.engine.canvas.dataset.previewSpeedway=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const r=this.logic.players[p.id];return [p.id,r.finishAt!==null?'完成 '+this.logic.laps+' 圈':r.outAt!==null?'套圈淘汰':(r.distance/LAP).toFixed(2)+' 圈']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const r=this.logic.players[p.id];return [p.id,r.finishAt!==null?'完成 '+this.logic.laps+' 圈':r.outAt!==null?'套圈淘汰':(r.distance/LAP).toFixed(2)+' 圈（'+r.distance.toFixed(2)+' m）']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1}
  protected disconnect(id:string){this.logic.clear(id)}
  protected reconnect(id:string){this.prompt(id,'彎道減速',undefined,this.logic.players[id].outAt!==null||this.finishAt!==null)}

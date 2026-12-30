@@ -501,7 +501,7 @@ export class ShuttleDockLogic {
       if (!ship) continue
       if (ship.clearedAt !== null) {
         const remaining = Math.max(0, this.duration - ship.clearedAt)
-        out[id] = `全通 ${ship.clearedAt.toFixed(1)}s (+${Math.round(remaining * REMAINING_SEC_BONUS)})`
+        out[id] = `全通 ${ship.clearedAt.toFixed(2)}s (+${Math.round(remaining * REMAINING_SEC_BONUS)})`
       } else {
         const pct = Math.round(this.stageProgress(id) * 100)
         out[id] = `${ship.stageIndex}/${this.stageCount} 關・進度 ${pct}%`

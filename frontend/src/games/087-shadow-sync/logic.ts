@@ -182,7 +182,7 @@ export class ShadowSyncLogic {
     const out: Record<string, string> = {}
     this.teams.forEach((t) => {
       const pct = Math.round(this.syncRate(t.id) * 100)
-      t.members.forEach((m) => (out[m] = `${t.name} 同步 ${pct}%｜多數 ${this.majorityCount.get(m) ?? 0}/${this.history.length} 次`))
+      t.members.forEach((m) => (out[m] = `${t.name} 同步 ${pct}%・${this.teamPoints(t.id)} 分｜多數 ${this.majorityCount.get(m) ?? 0}/${this.history.length} 次`))
     })
     return out
   }
