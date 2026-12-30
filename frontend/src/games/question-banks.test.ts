@@ -99,7 +99,27 @@ it('310 翻譯沒有更動任何答案索引', () => {
   expect(h).toBe(767775420)
 })
 
-it('310 首都題避開有爭議或已過時的說法', () => {
+it('310、313 首都題避開有爭議或已過時的說法', () => {
   for (const id of [191, 475]) expect(triviaOf(id).question).not.toContain('首都')
   expect(triviaOf(255).question).toContain('和平城') // 赤道幾內亞 2026/1 遷都
+  for (const id of [57, 137]) expect(duelOf(id).question).not.toContain('首都') // 可倫坡
+})
+
+it('313 與 310 用同一套台灣慣用譯名', () => {
+  const foreign = /悉尼|阿塞拜|伯利茲|特立尼達|薩拉熱窩|薩格勒布|第比利斯|珠穆朗瑪|北冰洋|里海|瑪雅|奧斯曼|伊麗莎白|絲綢|線粒體|毛細血管|細胞器|升華|衍射|莫氏震度|國際象棋|弗拉門戈|比薩餅|大米|博爾特|科比|勒布朗/
+  for (const q of [...trivia, ...duel]) for (const t of texts(q)) expect(t, String(q.id)).not.toMatch(foreign)
+  const capitalNames = new Set(Object.values(capitals))
+  const countryNames = new Set(Object.values(countries))
+  for (const q of duel) {
+    const m = q.question.match(/^哪一個城市是(.+)的首都？$/)
+    if (!m) continue
+    expect(countryNames.has(m[1]), m[1]).toBe(true)
+    expect(capitalNames.has(q.correct), q.correct).toBe(true)
+  }
+})
+
+it('313 會過時或無法確認的時事題已換掉', () => {
+  expect(duelOf(445).question).not.toContain('LINK') // 任務未完成軌道提升
+  expect(duelOf(444).question).not.toContain('堪薩斯城')
+  expect(duel.map(texts).flat().join()).not.toMatch(/近期新聞/)
 })
