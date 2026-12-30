@@ -1,4 +1,6 @@
-import { expect, it } from 'vitest'
+import river from './255-towed-river'
+import { draw } from '@/sdk'
+import { expect, it, vi } from 'vitest'
 import { Box3, Mesh, Group, type Object3D } from 'three'
 import type { GameContext, ResolvedGame } from '@/sdk'
 import suction from './247-suction-darts'
@@ -179,4 +181,18 @@ it('247 八人局每人六鏢，所有落空的吸盤都看得見', () => {
   expect(g.stuck).toHaveLength(42)
   s.renderGame(0,6)
   expect(s.stuck.filter(m=>m.visible)).toHaveLength(42)
+})
+
+it('255 拖曳隊四人合計 12 分，畫面應與正規化結算的 6 分相同', () => {
+  const s = scene<{logic:import('./255-towed-river/logic').Logic; extraHud(g:CanvasRenderingContext2D):void}>(river,{},5)
+  const g = s.logic
+  for (const id of g.crew) g.players[id].score = 3
+  expect(g.crew.reduce((sum,id)=>sum+g.scores()[id],0)).toBe(6)
+  const line = vi.spyOn(draw,'statusLine').mockImplementation(()=>{})
+  try {
+    s.extraHud({} as CanvasRenderingContext2D)
+    expect(line.mock.calls[0][1]).toContain('拖曳隊 6')
+  } finally {
+    line.mockRestore()
+  }
 })
