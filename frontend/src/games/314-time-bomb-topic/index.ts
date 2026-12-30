@@ -196,13 +196,52 @@ function ensureStyles() {
       gap: 8px;
       min-width: 0;
       min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
     }
     .tb-standing-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
       display: flex;
       flex-direction: column;
       gap: 6px;
       overflow-y: auto;
-      max-height: 310px;
+    }
+    .tb-standing-dense {
+      gap: 5px;
+    }
+    .tb-standing-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 12px;
+    }
+    .tb-standing-name {
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .tb-standing-meta {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .tb-side-tip {
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.78);
+      line-height: 1.4;
     }
     .tb-roster-chip {
       display: inline-flex;
@@ -216,6 +255,19 @@ function ensureStyles() {
       font-weight: 800;
       color: #f8fafc;
       white-space: nowrap;
+      min-width: 0;
+      max-width: clamp(138px, 11.5cqw, 210px);
+    }
+    .tb-roster-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tb-roster-score {
+      flex-shrink: 0;
+      color: #fde68a;
+      font-family: ui-monospace, monospace;
     }
     .tb-btn-primary {
       cursor: pointer;
@@ -296,9 +348,21 @@ function ensureStyles() {
       .tb-bomb-box { width: clamp(146px, 24cqh, 196px); height: clamp(146px, 24cqh, 196px); }
       .tb-bomb-svg { width: clamp(138px, 22.5cqh, 184px); height: clamp(138px, 22.5cqh, 184px); }
       .tb-wall { max-height: clamp(92px, 17cqh, 148px); padding: 10px 14px; }
-      .tb-standing-list { max-height: clamp(230px, 46cqh, 460px); gap: 8px; }
+      .tb-standing-list { max-height: none; gap: 8px; }
+      .tb-standing-dense { gap: 5px; }
       .tb-btn-primary, .tb-btn-secondary { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
-      .tb-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); }
+      .tb-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); max-width: clamp(138px, 11.5cqw, 210px); }
+    }
+    /* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+      .tb-side-card { padding: 8px 10px; gap: 5px; }
+      .tb-standing-dense { gap: 3px; }
+      .tb-standing-dense .tb-standing-card { padding: 4px 8px; gap: 6px; border-radius: 10px; }
+      .tb-standing-dense .pa-avatar { width: 26px !important; height: 26px !important; }
+      .tb-standing-dense .tb-standing-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tb-side-tip { padding: 4px 8px; font-size: 11px; line-height: 1.25; }
+      .tb-roster-chip { padding: 2px 7px 2px 4px; gap: 4px; }
+      .tb-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
     }
     @keyframes tb-sway {
       0%, 100% { transform: rotate(-6deg) scale(1); }
@@ -445,7 +509,7 @@ function create(ctx: GameContext): MiniGame {
             <span style="font-size:11px;font-weight:800;color:#86efac;">存活 +100</span>
           </div>
           <div class="tb-standing-list" data-tb-standing-list></div>
-          <div style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:11px;font-weight:700;color:rgba(255,255,255,0.78);line-height:1.4;">
+          <div class="tb-side-tip">
             引信保密（12～28 秒隨機），爆炸當下持彈者記 1 次爆炸，其餘全員存活 +100 分。
           </div>
         </div>
@@ -682,6 +746,7 @@ function create(ctx: GameContext): MiniGame {
 
     // 右側玩家順位榜（複用節點保留 scrollTop）
     if (standingListEl) {
+      standingListEl.classList.toggle('tb-standing-dense', snap.standings.length >= 7)
       const list = standingListEl
       const savedSideScroll = list.scrollTop
       const activeIds = new Set<string>()
@@ -703,17 +768,17 @@ function create(ctx: GameContext): MiniGame {
                 : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.5);'
           const tmp = document.createElement('div')
           tmp.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.65;'}">
+            <div class="tb-standing-card" style="${cardStyle}${row.online ? '' : 'opacity:0.65;'}">
               <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
               ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
               <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
-                <span style="font-size:14px;font-weight:900;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(row.name)}</span>
+                <span class="tb-standing-name">${escapePartyHtml(row.name)}</span>
                 ${row.isHolder ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;flex:none;">💣</span>' : ''}
                 ${isVictim ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#fb7185;color:#fff;flex:none;">💥</span>' : ''}
                 ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
               </div>
-              <span style="font-size:11px;font-weight:800;color:${row.booms > 0 ? '#fda4af' : 'rgba(255,255,255,0.48)'};white-space:nowrap;">💥×${row.booms}</span>
-              <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
+              <span class="tb-standing-meta" style="font-size:11px;font-weight:800;color:${row.booms > 0 ? '#fda4af' : 'rgba(255,255,255,0.48)'};">💥×${row.booms}</span>
+              <span class="tb-standing-meta" style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
             </div>`.trim()
           const fresh = tmp.firstElementChild as HTMLElement
           if (!el) {
@@ -752,8 +817,8 @@ function create(ctx: GameContext): MiniGame {
           return `
             <div class="tb-roster-chip" style="${row.isHolder ? `border-color:${pal.main};background:rgba(239,68,68,0.28);` : ''}">
               ${renderAvatarHtml(pObj, { size: 36, glow: row.isHolder, grayscale: isOut })}
-              <span>${escapePartyHtml(row.name)}</span>
-              <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
+              <span class="tb-roster-name">${escapePartyHtml(row.name)}</span>
+              <span class="tb-roster-score">${row.score}</span>
             </div>`
         }).join('')
       }

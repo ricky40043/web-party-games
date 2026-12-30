@@ -118,13 +118,39 @@ function ensureStyles() {
       gap: 8px;
       min-width: 0;
       min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
     }
     .wc-standing-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
       display: flex;
       flex-direction: column;
       gap: 6px;
       overflow-y: auto;
-      max-height: 290px;
+    }
+    .wc-standing-dense {
+      gap: 5px;
+    }
+    .wc-standing-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 12px;
+    }
+    .wc-standing-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wc-standing-meta {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .wc-footer-inner {
       display: flex;
@@ -159,6 +185,19 @@ function ensureStyles() {
       font-weight: 800;
       color: #f8fafc;
       white-space: nowrap;
+      min-width: 0;
+      max-width: clamp(138px, 11.5cqw, 210px);
+    }
+    .wc-roster-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wc-roster-score {
+      flex-shrink: 0;
+      color: #fde68a;
+      font-family: ui-monospace, monospace;
     }
     @container party-stage (min-width: 720px) {
       .wc-root .ps-header { padding-right: var(--ps-safe-top); }
@@ -196,9 +235,20 @@ function ensureStyles() {
       .wc-turn-box { padding: clamp(12px, 1.9cqh, 18px) 18px; gap: 10px; }
       .wc-timer-num { font-size: clamp(42px, 4cqw, 62px); }
       .wc-wall { max-height: clamp(92px, 17cqh, 150px); padding: 10px 14px; }
-      .wc-standing-list { max-height: clamp(230px, 46cqh, 460px); gap: 8px; }
+      .wc-standing-list { max-height: none; gap: 8px; }
+      .wc-standing-dense { gap: 5px; }
       .wc-btn { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
-      .wc-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); }
+      .wc-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); max-width: clamp(138px, 11.5cqw, 210px); }
+    }
+    /* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+      .wc-side-card { padding: 8px 10px; gap: 5px; }
+      .wc-standing-dense { gap: 3px; }
+      .wc-standing-dense .wc-standing-card { padding: 4px 8px; gap: 6px; border-radius: 10px; }
+      .wc-standing-dense .pa-avatar { width: 26px !important; height: 26px !important; }
+      .wc-standing-dense .wc-standing-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .wc-roster-chip { padding: 2px 7px 2px 4px; gap: 4px; }
+      .wc-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
     }
     @keyframes wc-pop {
       0% { transform: scale(0.76) translateY(6px); opacity: 0; }
@@ -559,6 +609,7 @@ function create(ctx: GameContext): MiniGame {
           sidebarRowKeys.clear()
         }
         const activeIds = new Set<string>()
+        elSidebarBody.classList.toggle('wc-standing-dense', snap.standings.length >= 7)
         snap.standings.forEach((row, idx) => {
           activeIds.add(row.id)
           const rKey = `${row.rank}|${row.score}|${row.passes}|${row.misses}|${row.isCurrent}|${row.online}`
@@ -573,16 +624,16 @@ function create(ctx: GameContext): MiniGame {
                 : 'border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.44);'
             const tmp = document.createElement('div')
             tmp.innerHTML = `
-              <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;${cardStyle}${row.online ? '' : 'opacity:0.55;'}">
+              <div class="wc-standing-card" style="${cardStyle}${row.online ? '' : 'opacity:0.55;'}">
                 <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankIcon}</span>
                 ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
                 <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
-                  <span style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}</span>
+                  <span class="wc-standing-name">${escapePartyHtml(row.name)}</span>
                   ${row.isCurrent ? '<span style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;background:#facc15;color:#111827;flex:none;">輪到</span>' : ''}
                   ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
                 </div>
-                <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.72);white-space:nowrap;">✅${row.passes} ❌${row.misses}</span>
-                <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
+                <span class="wc-standing-meta" style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.72);">✅${row.passes} ❌${row.misses}</span>
+                <span class="wc-standing-meta" style="font-family:ui-monospace,monospace;font-size:16px;font-weight:900;color:#fef08a;min-width:36px;text-align:right;">${row.score}</span>
               </div>`.trim()
             const fresh = tmp.firstElementChild as HTMLElement
             if (!node) {
@@ -618,8 +669,8 @@ function create(ctx: GameContext): MiniGame {
           return `
             <div class="wc-roster-chip" style="${row.isCurrent ? `border-color:${escapePartyHtml(row.hex)};background:rgba(255,255,255,0.16);` : ''}">
               ${renderAvatarHtml(pObj, { size: 36, glow: row.isCurrent, grayscale: !row.online })}
-              <span>${escapePartyHtml(row.name)}</span>
-              <span style="color:#fde68a;font-family:ui-monospace,monospace;">${row.score}</span>
+              <span class="wc-roster-name">${escapePartyHtml(row.name)}</span>
+              <span class="wc-roster-score">${row.score}</span>
             </div>`
         }).join('')
       }
