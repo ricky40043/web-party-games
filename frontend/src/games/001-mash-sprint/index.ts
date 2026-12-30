@@ -10,6 +10,7 @@ import {
 } from '@/sdk'
 import { HUD_FONT, layoutPodiumRow } from '@/sdk/three/stage'
 import { FINISH, MashSprintLogic } from './logic'
+import { layoutSprintPodium, sprintPodiumPose } from './podium'
 import { buildStadium, TRACK_LEN, type StadiumRefs } from './stadium'
 
 const PODIUM_SEC = 5.5
@@ -36,6 +37,8 @@ class MashSprint implements MiniGame {
   private firstBannerAt: number | null = null
   private firstBannerName = ''
   private podiumStartAt: number | null = null
+  private podium: ReturnType<typeof layoutSprintPodium> | null = null
+  private podiumFraming: { aspect: number; framing: ReturnType<ReturnType<typeof layoutSprintPodium>['frame']> } | null = null
   private confettiTimer = 0
   private camPos = new THREE.Vector3()
   private camLook = new THREE.Vector3()
@@ -253,24 +256,22 @@ class MashSprint implements MiniGame {
     const ranks = this.logic.rankings()
     const base = this.stadium.podiumGroup.position
 
-    // 把前三名放上頒獎台，其餘站立在台旁播放失敗動畫
+    // 前三名放上頒獎台，其餘站在兩翼播放失敗動畫；全部面向 -X（頒獎台鏡頭方向）
+    const podium = layoutSprintPodium(
+      ranks.map((e) => ({ rank: e.rank, character: this.ctx.player(e.id)?.character })),
+      this.stadium.podiumSpots,
+      base,
+    )
+    this.podium = podium
     ranks.forEach((entry, idx) => {
       const ch = this.chars.get(entry.id)
       if (!ch) return
-      // 全部面向 -X（頒獎台鏡頭方向）
-      ch.setFacing(-Math.PI / 2)
-      if (idx < 3) {
-        const spot = this.stadium.podiumSpots[idx]
-        ch.root.position.copy(spot)
-        ch.setLabelVisible(true)
-        ch.setAnimation('victory', 1.05 + (2 - idx) * 0.1)
-      } else {
-        const side = idx % 2 === 0 ? 1 : -1
-        const slot = Math.floor((idx - 3) / 2)
-        ch.root.position.set(base.x + 0.6 + slot * 1.2, 0, base.z + side * (4.6 + slot * 1.6))
-        ch.setLabelVisible(false)
-        ch.setAnimation('lose', 1)
-      }
+      const place = podium.places[idx]
+      ch.setFacing(place.facing)
+      ch.root.position.copy(place.position)
+      ch.setLabelVisible(place.onPodium)
+      if (place.onPodium) ch.setAnimation('victory', 1.05 + (2 - idx) * 0.1)
+      else ch.setAnimation('lose', 1)
     })
 
     // 開場大彩紙
@@ -344,15 +345,11 @@ class MashSprint implements MiniGame {
   }
 
   private updatePodiumCamera(dt: number, elapsed: number) {
-    const base = this.stadium.podiumGroup.position
-    const orbit = Math.sin(elapsed * 0.7) * 0.28
-    const dist = 10.5
-    const desiredPos = new THREE.Vector3(
-      base.x - Math.cos(orbit) * dist,
-      4.4,
-      base.z + Math.sin(orbit) * dist,
-    )
-    const desiredLook = new THREE.Vector3(base.x, 2.35, base.z)
+    if (!this.podium) return
+    const { aspect, fov } = this.engine.camera
+    if (this.podiumFraming?.aspect !== aspect) this.podiumFraming = { aspect, framing: this.podium.frame(aspect, fov) }
+    const { position: desiredPos, look: desiredLook } =
+      sprintPodiumPose(this.podiumFraming.framing, this.stadium.podiumGroup.position, elapsed)
     const k = Math.min(1, dt * 5)
     this.camPos.lerp(desiredPos, k)
     this.camLook.lerp(desiredLook, k)
@@ -403,7 +400,7 @@ class MashSprint implements MiniGame {
       }
     }
 
-    // 4. 底部即時排名與進度條（精簡浮空膠囊，絕不遮擋 3D 動物）
+    // 4. 底部即時排名與進度條（名字放不下時縮字或分兩行；精簡浮空膠囊，絕不遮擋 3D 動物）
     const ranks = this.logic.rankings()
     if (this.podiumStartAt === null) {
       const n = ranks.length
@@ -427,12 +424,15 @@ class MashSprint implements MiniGame {
 
         // 玩家名與進度/秒數（8 人緊湊排版不重疊）
         const compact = cardW < 230
-        const maxChars = compact ? 3 : 5
         const nameSize = compact ? 19 : 23
         const statSize = compact ? 18 : 21
-        draw.text(g, p.name.slice(0, maxChars), x + 58, y + 29, nameSize, '#ffffff', 'left')
         const rightText = entry.finishedAt !== null ? `🏁${entry.finishedAt.toFixed(1)}s` : `${Math.round(entry.progress * 100)}%`
         draw.text(g, rightText, x + cardW - 10, y + 29, statSize, '#fde047', 'right')
+        const nameW = cardW - 58 - 10 - draw.canvasMeasure(g, 800)(rightText, statSize) - 8
+        const name = draw.fitTwoLineLabel(draw.canvasMeasure(g, 800), p.name, nameW, nameSize, 13)
+        name.lines.forEach((line, i) => {
+          draw.text(g, line, x + 58, y + 29 + (i - (name.lines.length - 1) / 2) * (name.size + 2), name.size, '#ffffff', 'left')
+        })
 
         // 迷你進度條
         const barX = x + 12
