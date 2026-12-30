@@ -13,4 +13,4 @@ protected status(id:string){return this.logic.players[id].out?'已淘汰':'遠�
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(this.logic.settled?'陷落！':this.now-this.logic.round*12>=6?'倒數 '+Math.ceil(11-(this.now-this.logic.round*12)):'留意紅區'))}
 protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"240-quadrant-trap",thumbnail:"🟥",instructions:["搖桿移動於環形平台。","紅區旋轉，倒數結束時站在紅區者淘汰。","第三輪兩個紅區；存活比例較高隊勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"240-quadrant-trap",thumbnail:"🟥",instructions: ({ rounds }) => ["搖桿移動於環形平台。","紅區旋轉，倒數結束時站在紅區者淘汰。",(rounds ? `共 ${rounds} 輪，` : "")+"最後一輪有兩個紅區，存活比例高的隊伍贏。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

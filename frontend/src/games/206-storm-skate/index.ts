@@ -15,4 +15,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'滑板 '+Math.floor(this.logic.distance)+'/'+this.logic.finishDistance+'m　｜　追逐距離 '+this.logic.gap.toFixed(1)+'m',27)}
  protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"206-storm-skate",thumbnail:"🛹",instructions:["滑板手向上加速，左右移動，按跳躍避開樹樁與石塊。","雲隊移向雲中央並按降雨，雨量會使追逐機械獸加速。","滑板手到達100公尺勝；被追上或超時則雲隊勝。"],controller:{"type":"joystick","actionButton":"跳躍／降雨"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"206-storm-skate",thumbnail:"🛹",instructions: ({ finishDistance }) => ["滑板手向上加速，左右移動，按跳躍避開樹樁與石塊。","雲隊移向雲中央並按降雨，雨量會使追逐機械獸加速。",(finishDistance ? `滑板手滑到 ${finishDistance} 公尺` : "滑板手滑到終點")+"就贏，被追上或超時則雲隊贏。"],controller:{"type":"joystick","actionButton":"跳躍／降雨"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

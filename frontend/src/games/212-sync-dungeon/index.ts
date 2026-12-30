@@ -15,4 +15,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.teams[0].progress+'/30　｜　藍隊 '+this.logic.teams[1].progress+'/30')}
  protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"212-sync-dungeon",thumbnail:"🔥",instructions:["依提示選左腳或右腳，同隊每人須在0.55秒內按踏步。","錯腳、不同步或踏進危險機關會跌倒，短暫停下。","避開熔岩火球與壓機，先達30步的隊伍勝。"],controller:{"type":"joystick","actionButton":"踏步"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"212-sync-dungeon",thumbnail:"🔥",instructions: ({ syncMs }) => ["照提示選左腳或右腳，全隊"+(syncMs ? `在 ${syncMs/1000} 秒內` : "一起")+"按踏步。","錯腳、不同步或踏進危險機關會跌倒，短暫停下。","避開熔岩火球與壓機，先達30步的隊伍勝。"],controller:{"type":"joystick","actionButton":"踏步"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -13,4 +13,4 @@ protected status(id:string){return this.now<this.logic.stun[id]?'失誤！扣'+t
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'自動前進｜撿金幣｜碰障礙或跌落扣'+this.logic.coinPenalty+'枚')}
 
 }
-export default defineGame({gameId:"268-coin-obstacle-road",thumbnail:"🪙",instructions:["自動前進，左右移動收集金幣。","保持在窄橋範圍內，避開壓板及滾輪。","碰障礙或跌落扣3枚。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"268-coin-obstacle-road",thumbnail:"🪙",instructions: ({ penalty }) => ["自動前進，左右移動收集金幣。","保持在窄橋範圍內，避開壓板及滾輪。","碰障礙或跌落會停一下"+(penalty === undefined ? "。" : penalty ? `，扣 ${penalty} 枚金幣。` : "，不扣金幣。")],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

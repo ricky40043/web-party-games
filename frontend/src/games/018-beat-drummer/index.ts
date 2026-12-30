@@ -521,10 +521,10 @@ class BeatDrummer implements MiniGame {
 export default defineGame({
   gameId: '018-beat-drummer',
   thumbnail: '🥁',
-  instructions: [
+  instructions: ({ comboAt }) => [
     '手機左鍵＝大鼓「咚」（紅），右鍵＝小鼓「噠」（藍）',
     '鼓點移到左邊的判定圈時敲下去，越準分數越高',
-    'Perfect 300、Great 200、Good 100；連擊 10 下以上每拍再加 10%',
+    comboAt ? `Perfect 300、Great 200、Good 100；連擊第 ${comboAt + 1} 拍起多 10%` : 'Perfect 300、Great 200、Good 100；連擊有加分',
     '亂敲不扣分，但會中斷連擊',
   ],
   controller: { type: 'rhythm', lanes: 2, buttons: [{ id: '0', label: '咚' }, { id: '1', label: '噠' }] },

@@ -7,6 +7,12 @@ import { TowerSmashLogic } from './113-tower-smash/logic'
 
 const entry = (number: number) => catalog.find(game => game.number === number)!
 const cases: [number, string, (value: number) => string][] = [
+  [18, 'comboAt', n => '第 ' + (n + 1) + ' 拍起多 10%'],
+  [206, 'finishDistance', n => '滑到 ' + n + ' 公尺'],
+  [208, 'warningMs', n => '果實在 ' + n / 1000 + ' 秒後落下'],
+  [212, 'syncMs', n => '在 ' + n / 1000 + ' 秒內'],
+  [240, 'rounds', n => '共 ' + n + ' 輪'],
+  [268, 'penalty', n => n ? '扣 ' + n + ' 枚' : '不扣金幣'],
   [12, 'rounds', n => '共 ' + n + ' 輪'],
   [14, 'dropRecoveryMs', n => '等 ' + n / 1000 + ' 秒'],
   [19, 'comboAt', n => '第 ' + (n + 1) + ' 拍起多 10%'],
@@ -48,6 +54,7 @@ describe('本局說明', () => {
 
   // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
   const fixedNumbers: Record<number, string[]> = {
+    18: ['300','200','100'], 208: ['30'], 212: ['30'],
     12: ['0', '3', '2', '1'], 14: ['1', '0.5'], 19: ['300', '200', '100'],
     20: ['3', '2', '1', '1'], 28: ['3', '2', '5'], 33: ['300', '200', '100'],
     36: ['4', '500'], 40: ['0.6', '1'], 64: ['0.85', '25', '10'],

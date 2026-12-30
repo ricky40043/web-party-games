@@ -14,4 +14,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'黃色圓圈預告落果｜木桶撐到時間結束',27)}
  protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"208-coconut-barrel",thumbnail:"🥥",instructions:["木桶手移動有慣性，留意樹下黃色落果預警。","其他人跑到椰樹旁按重踏，果實0.7秒後落下。重踏附近隊友會短暫暈眩。","一次落果命中木桶即攻方勝，30秒內未中則木桶手勝。"],controller:{"type":"joystick","actionButton":"重踏"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"208-coconut-barrel",thumbnail:"🥥",instructions: ({ warningMs }) => ["木桶手移動有慣性，留意樹下黃色落果預警。","跑到椰樹旁重踏，"+(warningMs ? `果實在 ${warningMs/1000} 秒後落下` : "果實會落下")+"。附近隊友會暈眩。","一次落果命中木桶即攻方勝，30秒內未中則木桶手勝。"],controller:{"type":"joystick","actionButton":"重踏"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
