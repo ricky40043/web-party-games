@@ -940,11 +940,11 @@ const _podiumF = new THREE.Vector3()
 const CHEER_ACTIONS = new Set<string>(['victory', 'cheer', 'superhero'])
 
 export const NAMEPLATE_BASE_FONT_PX = 26
-export const NAMEPLATE_MIN_FONT_PX = 13
+export const NAMEPLATE_MIN_FONT_PX = 18
 export const NAMEPLATE_MIN_WIDTH = 112
-export const NAMEPLATE_MAX_WIDTH = 256
-export const NAMEPLATE_TEXT_X = 62
-export const NAMEPLATE_RIGHT_PAD = 16
+export const NAMEPLATE_MAX_WIDTH = 262
+export const NAMEPLATE_TEXT_X = 60
+export const NAMEPLATE_RIGHT_PAD = 14
 export const NAMEPLATE_MAX_TEXT_WIDTH = NAMEPLATE_MAX_WIDTH - NAMEPLATE_TEXT_X - NAMEPLATE_RIGHT_PAD
 const NAMEPLATE_FONT_FAMILY = '"PingFang TC", "Noto Sans TC", system-ui, sans-serif'
 const NAMEPLATE_CANVAS_SCALE = 2
@@ -968,8 +968,8 @@ export function estimateNameplateTextWidth(text: string, fontPx: number): number
 /**
  * 計算 3D 頭上名牌的文字、字級與膠囊寬度：
  * - 先以預設字級（26px）嘗試完整顯示；
- * - 放不下時逐步縮小字級（最低 14px）讓系統自動長名字也能完整呈現，且不顯著放寬膠囊；
- * - 降到 14px 仍超出（玩家自訂超長名）才依 code point 從尾端截斷並加上「…」。
+ * - 放不下時逐步縮小字級（最低 18px，確保電視距離清晰可讀）讓系統自動長名字也能完整呈現，且不顯著放寬膠囊；
+ * - 降到 18px 仍超出（玩家自訂超長名）才依 code point 從尾端截斷並加上「…」。
  */
 export function layoutNameplate(
   name: string,
@@ -1064,13 +1064,13 @@ function createNameplate(name: string, hex: string, num: number): THREE.Sprite {
     // 編號圓點
     g.fillStyle = hex
     g.beginPath()
-    g.arc(36, 36, 17, 0, Math.PI * 2)
+    g.arc(35, 36, 17, 0, Math.PI * 2)
     g.fill()
     g.fillStyle = '#0f172a'
     g.font = '900 22px system-ui, sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText(`${num}`, 36, 37)
+    g.fillText(`${num}`, 35, 37)
 
     // 名字
     g.fillStyle = '#ffffff'
