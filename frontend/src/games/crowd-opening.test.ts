@@ -61,7 +61,7 @@ function check(view: View, phase: string) {
   }
 }
 
-it.each([79,82])('%i 八人長名在倒數與開局不重疊', async n => {
+it.each([79,82,206,235,243,261])('%i 八人長名在倒數與開局不重疊', async n => {
   const game = await loadGame(playableGames.find(g=>g.number===n)!.gameId)
   let view!: View
   const frames = new Map<number, FrameRequestCallback>()
