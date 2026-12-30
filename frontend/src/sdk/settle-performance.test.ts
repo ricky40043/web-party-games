@@ -143,6 +143,60 @@ describe('settle-performance: 結算停頓與資源回收', () => {
     runtime.destroy()
   })
 
+  it('同一格內 end() 與逐格檢查只送一次結果；暫停中 end() 等恢復後才送', async () => {
+    const make = async (onUpdate: (end: () => void) => void) => {
+      const results: GameResult[] = []
+      let end = () => {}
+      let ended = false
+      const runtime = new GameRuntime({
+        game: {
+          gameId: '311-ultimate-code',
+          meta: { duration: 60 },
+          create: (ctx: GameContext) => {
+            end = () => { ended = true; ctx.end() }
+            return {
+              initialize() {}, start() {}, pause() {}, resume() {}, onPlayerInput() {},
+              onPlayerDisconnected() {}, onPlayerReconnected() {}, destroy() {},
+              update: () => onUpdate(end),
+              getResult: () => (ended ? { scores: { p1: 1 } } : null),
+            }
+          },
+        } as unknown as typeof ultimateCode,
+        roundId: 'r-end-once',
+        practice: false,
+        players: makeRoster(1),
+        stage: document.createElement('div'),
+        sendToPlayers: () => {},
+        onResult: (r) => { results.push(r) },
+        raf: () => 1,
+        caf: () => {},
+      })
+      await runtime.init()
+      runtime.start()
+      return { runtime, results, end: () => end() }
+    }
+
+    let live = false
+    const once = await make((end) => { if (live) end() })
+    live = true
+    once.runtime.step(0.016)
+    expect(once.results).toHaveLength(1)
+    await Promise.resolve()
+    once.runtime.step(0.016)
+    expect(once.results).toHaveLength(1)
+    once.runtime.destroy()
+
+    const held = await make(() => {})
+    held.runtime.pause()
+    held.end()
+    await Promise.resolve()
+    expect(held.results).toHaveLength(0)
+    held.runtime.resume()
+    held.runtime.step(0.016)
+    expect(held.results).toHaveLength(1)
+    held.runtime.destroy()
+  })
+
   it('party-backdrop.destroy() 會呼叫 WEBGL_lose_context.loseContext() 釋放 context', () => {
     const { gl, loseContext } = makeFakeWebGL2()
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((kind: string) => {
