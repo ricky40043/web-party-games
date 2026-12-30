@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { hintPill, statusLine } from './draw'
+import { hintPill, statusLine, timerBar } from './draw'
 
 function surface() {
   let px = 0
@@ -57,4 +57,69 @@ describe('hintPill', () => {
     expect(lines(hint)).toEqual(['對準拍點與方向猛抽桌布！', '連擊越高香檳塔越高，看到 💣 紅布別抽！'])
   })
   it('沒有標點的長句也放得下', () => expect(lines('很長的操作提示'.repeat(6)).join('')).toBe('很長的操作提示'.repeat(6)))
+})
+
+describe('timerBar', () => {
+  function recordTimerBar(remaining: number, total: number) {
+    const rects: { x: number; y: number; w: number; h: number; r: number; fill: string; stroke: string }[] = []
+    const texts: { s: string; x: number; y: number; color: string }[] = []
+    let fillStyle = ''
+    let strokeStyle = ''
+    let px = 30
+    let lastRect: number[] = []
+    const g = {
+      canvas: { dataset: {} },
+      set font(v: string) { const m = /(\d+)px/.exec(v); if (m) px = Number(m[1]) },
+      set fillStyle(v: string) { fillStyle = v },
+      get fillStyle() { return fillStyle },
+      set strokeStyle(v: string) { strokeStyle = v },
+      get strokeStyle() { return strokeStyle },
+      measureText: (s: string) => ({ width: [...s].length * px * 0.6 }),
+      beginPath: () => { lastRect = [] },
+      roundRect: (...a: number[]) => { lastRect = a },
+      fill: () => {
+        if (lastRect.length >= 5) {
+          rects.push({ x: lastRect[0], y: lastRect[1], w: lastRect[2], h: lastRect[3], r: lastRect[4], fill: fillStyle, stroke: strokeStyle })
+        }
+      },
+      stroke: () => {
+        if (rects.length) rects[rects.length - 1].stroke = strokeStyle
+      },
+      fillText: (s: string, x: number, y: number) => { texts.push({ s, x, y, color: fillStyle }) },
+    }
+    timerBar(g as unknown as CanvasRenderingContext2D, remaining, total)
+    return { rects, texts }
+  }
+
+  function alphaOf(color: string): number {
+    const m = /rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/.exec(color)
+    return m ? Number(m[1]) : 1
+  }
+
+  it('任何剩餘長度（含過半與紅警）皆有高不透明底槽、獨立置中數字膠囊與淺色數字', () => {
+    for (const [remaining, total] of [[45, 45], [22.5, 45], [4.5, 45], [3, 45], [0.5, 45]]) {
+      const { rects, texts } = recordTimerBar(remaining, total)
+      // 背景底槽 alpha >= 0.8
+      expect(alphaOf(rects[0].fill), `rem=${remaining}`).toBeGreaterThanOrEqual(0.8)
+      // 獨立置中數字膠囊（寬小於進度條底槽且置中 x=960，覆蓋數字區域）
+      const pill = rects[rects.length - 1]
+      expect(pill.x + pill.w / 2).toBeCloseTo(960, 1)
+      expect(pill.w).toBeGreaterThanOrEqual(80)
+      expect(pill.w).toBeLessThan(200)
+      expect(alphaOf(pill.fill)).toBeGreaterThanOrEqual(0.9)
+      // 數字使用高對比淺色（#fff / #ffffff / #fef08a）而非深棕黑
+      expect(texts).toHaveLength(1)
+      expect(['#fff', '#ffffff', '#fef08a']).toContain(texts[0].color.toLowerCase())
+      expect(texts[0].x).toBe(960)
+      expect(Number.isNaN(Number(texts[0].s))).toBe(false)
+    }
+  })
+
+  it('total 為 0 時安全繪製不產生 NaN', () => {
+    const { rects, texts } = recordTimerBar(0, 0)
+    for (const r of rects) {
+      expect(Number.isFinite(r.x + r.y + r.w + r.h)).toBe(true)
+    }
+    expect(texts[0].s).toBe('0')
+  })
 })

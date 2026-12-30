@@ -621,25 +621,46 @@ function workBuzzer(b: Buzzer, dt: number) {
 
 const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
 /**
- * 一張名次卡的排版：名字至少完整顯示 4 個字。放不下時先把成績縮小一點，
- * 還是放不下就改成兩行（名字在上、成績在下），不截斷名字也不互相壓字。
+ * 一張名次卡的排版：優先單行完整顯示名字；放不下時縮字或改為兩行（名字在上、成績在下）；
+ * 降到最低字級（14px）仍超出才從尾端安全截斷並加「…」，不硬切、不破壞 emoji。
  */
 export function layoutRankCard(measure: (text: string, size: number) => number, fullName: string, stat: string, cardW: number, compact: boolean) {
-  const nameSize = compact ? 18 : 22, statMax = compact ? 18 : 21, statMin = 17
-  const chars = [...fullName], left = 58, right = 12, gap = 8
-  const fits = (count: number, size: number) => left + measure(chars.slice(0, count).join(''), nameSize) + gap + measure(stat, size) + right <= cardW
-  const least = Math.min(4, chars.length)
-  for (let size = statMax; size >= statMin; size--) {
-    if (!fits(least, size)) continue
-    let count = least
-    while (count < Math.min(compact ? 4 : 5, chars.length) && fits(count + 1, size)) count++
-    return { name: chars.slice(0, count).join(''), nameSize, statSize: size, twoLines: false }
+  const clean = fullName.trim()
+  const chars = [...clean]
+  const left = 58, right = 12, gap = 8
+  const room = Math.max(40, cardW - left - right)
+  const nameBase = compact ? 18 : 22, nameMinSingle = 15
+  const statMax = compact ? 18 : 21, statMin = 17
+
+  // 第一步：優先單行完整顯示全名（維持原本短名字級）
+  for (let nameSize = nameBase; nameSize >= nameMinSingle; nameSize--) {
+    const nameW = measure(clean, nameSize)
+    for (let statSize = statMax; statSize >= statMin; statSize--) {
+      if (nameW + gap + measure(stat, statSize) <= room) {
+        return { name: clean, nameSize, statSize, twoLines: false }
+      }
+    }
   }
-  const room = cardW - left - right
-  let count = Math.min(6, chars.length), statSize = 18
-  while (count > least && measure(chars.slice(0, count).join(''), 20) > room) count--
+
+  // 第二步：兩行模式，整條寬度給名字並先縮字求完整顯示
+  let statSize = 18
   while (statSize > 12 && measure(stat, statSize) > room) statSize--
-  return { name: chars.slice(0, count).join(''), nameSize: 20, statSize, twoLines: true }
+  for (let nameSize = 20; nameSize >= 14; nameSize--) {
+    if (measure(clean, nameSize) <= room) {
+      return { name: clean, nameSize, statSize, twoLines: true }
+    }
+  }
+
+  // 第三步：超長自訂名字降到 14px 仍放不下，從尾端安全截斷並加上「…」
+  const minNameSize = 14
+  const ellipsis = '…'
+  for (let len = chars.length - 1; len >= 1; len--) {
+    const candidate = `${chars.slice(0, len).join('')}${ellipsis}`
+    if (measure(candidate, minNameSize) <= room) {
+      return { name: candidate, nameSize: minNameSize, statSize, twoLines: true }
+    }
+  }
+  return { name: ellipsis, nameSize: minNameSize, statSize, twoLines: true }
 }
 
 /** 共用底部即時排名膠囊條（2～8 人緊湊防重疊） */

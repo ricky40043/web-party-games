@@ -675,6 +675,16 @@ export class PartyCharacter {
     if (this.labelSprite) this.labelSprite.position.y = LABEL_Y + by / Math.max(0.01, this.root.getWorldScale(new THREE.Vector3()).y)
   }
 
+  /** Shifts the name plate horizontally in world units (x, z) so dense crowds fan out cleanly. */
+  shiftLabel(dx: number, dz = 0) {
+    if (!this.labelSprite) return
+    const scale = this.root.getWorldScale(new THREE.Vector3())
+    const invQuat = new THREE.Quaternion().copy(this.root.getWorldQuaternion(new THREE.Quaternion())).invert()
+    const local = new THREE.Vector3(dx, 0, dz).applyQuaternion(invQuat)
+    this.labelSprite.position.x = local.x / Math.max(0.01, scale.x)
+    this.labelSprite.position.z = local.z / Math.max(0.01, scale.z)
+  }
+
   /** Number on the name plate: the seat number while playing, the rank (ties share one) on a podium. */
   setLabelNumber(n: number) {
     if (!this.labelSprite) return
