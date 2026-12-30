@@ -65,6 +65,12 @@ describe('本局說明', () => {
     expect(game.meta.options?.some(o => o.key === key)).toBe(true)
   })
 
+  it('019 連玩只改曲目時，連擊門檻回到目錄預設', async () => {
+    const game = await loadGame(entry(19).gameId)
+    expect(instructionsFor(game, { comboAt: 5 }).join('')).toContain('第 6 拍起多 10%')
+    expect(instructionsFor(game, { musicTrack: 20 }).join('')).toContain('第 11 拍起多 10%')
+  })
+
   it('未載入時不顯示，原有固定說明不受影響', async () => {
     expect(instructionsFor(null)).toEqual([])
     const game = await loadGame(entry(1).gameId)

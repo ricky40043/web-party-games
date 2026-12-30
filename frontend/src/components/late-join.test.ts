@@ -3,10 +3,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, type Component } from 'vue'
 import { useRoomStore, type PlayerView, type RoundView, type Snapshot } from '@/stores/room'
 
-vi.mock('@/stores/socket', () => ({ useSocketStore: () => ({ isConnected: true, send: vi.fn() }) }))
+vi.mock('@/stores/socket', () => ({ useSocketStore: () => ({ isConnected: true, send: vi.fn(), setInputHandler: vi.fn(), setLiveRoundProvider: vi.fn() }) }))
+vi.mock('@/sdk/three/preload', () => ({ preloadGameAssets: async () => {} }))
+vi.mock('./GamePreview.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/games/registry', () => ({
   gameName: (id: string) => id,
-  loadGame: async (gameId: string) => ({ gameId, controller: { type: 'single-button' }, instructions: [] }),
+  loadGame: async (gameId: string) => gameId === trike.gameId ? trike : ({ gameId, controller: { type: 'single-button' }, instructions: [] }),
 }))
 vi.mock('@/controllers/ControllerPanel.vue', () => ({ __esModule: true, default: { render: () => h('i', { 'data-testid': 'pad' }) } }))
 vi.mock('./QRCodeDisplay.vue', () => ({ __esModule: true, default: { props: ['value'], render(this: { value: string }) { return h('i', { 'data-testid': 'qr' }, this.value) } } }))
@@ -16,6 +18,8 @@ vi.mock('./GrandAwardStage.vue', () => ({ __esModule: true, default: { render: (
 import FinalStandings from './FinalStandings.vue'
 import HostSettings from './HostSettings.vue'
 import JoinBadge from './JoinBadge.vue'
+import trike from '@/games/119-trike-dash'
+import HostStage from './HostStage.vue'
 import PlayerGame from './PlayerGame.vue'
 
 const player = (id: string): PlayerView => ({ id, name: `玩家${id}`, avatar: '', color: 'red', character: 'cat', ready: true, connected: true, total: 0 })
@@ -145,4 +149,68 @@ it('主機設定與側標共用邀請網址，滿員立即收起並停用', asyn
   expect(q('host-invite')!.textContent).toContain('8 / 8')
   expect(q('host-invite-open')!.textContent).toBe('已滿')
   expect(q('host-invite-open')!.hasAttribute('disabled')).toBe(true)
+})
+
+it('電視改設定立刻更新說明，同款下一局重設為目錄預設', async () => {
+  const r = round({ gameId: trike.gameId, phase: 'instructions', roundId: '' })
+  room.applySnapshot(snap(['a', 'b'], r))
+  const { q } = await mount(HostStage)
+  const text = () => q('instructions-panel')!.textContent
+  expect(text()).toContain('260 公尺')
+  q('quality-toggle')!.click()
+  await nextTick()
+  const select = q('game-option-finish') as HTMLSelectElement
+  select.value = '130'
+  select.dispatchEvent(new Event('change'))
+  await nextTick()
+  expect(text()).toContain('130 公尺')
+  const sameMatch = snap(['a', 'b'], r)
+  room.applySnapshot(sameMatch)
+  await nextTick()
+  expect(text()).toContain('130 公尺')
+  room.applySnapshot(snap(['a', 'b'], { ...r, index: 1 }))
+  await nextTick()
+  expect(text()).toContain('260 公尺')
+  q('quality-toggle')!.click()
+  await nextTick()
+  const again = q('game-option-finish') as HTMLSelectElement
+  again.value = '195'
+  again.dispatchEvent(new Event('change'))
+  await nextTick()
+  expect(text()).toContain('195 公尺')
+  const newMatch = snap(['a', 'b'], { ...r, index: 1 })
+  newMatch.match!.matchId = 'new'
+  room.applySnapshot(newMatch)
+  await nextTick()
+  expect(text()).toContain('260 公尺')
+})
+
+it('手機中途觀戰與重連取本局設定，連玩同一款不沿用舊距離', async () => {
+  room.playerId = 'c'
+  const ids = ['a', 'b', 'c']
+  const r = round({ gameId: trike.gameId, options: { finish: 130 } })
+  room.applySnapshot(snap(ids, r))
+  let view = await mount(PlayerGame)
+  expect(view.q('spectating')!.textContent).toContain('130 公尺')
+  expect(view.q('pad')).toBeNull()
+  cleanup()
+
+  const next = { ...r, index: 1, roster: ids, roundId: 'r2' }
+  room.applySnapshot(snap(ids, { ...next, phase: 'paused', options: { finish: 195 } }))
+  view = await mount(PlayerGame)
+  const text = () => view.q('player-instructions')!.textContent
+  expect(text()).toContain('195 公尺')
+  room.applySnapshot(snap(ids, { ...next, phase: 'instructions', roundId: '', options: { finish: 195 } }))
+  await nextTick()
+  expect(text()).toContain('先到終點的人贏')
+  expect(text()).not.toContain('公尺')
+  room.applySnapshot(snap(ids, { ...next, phase: 'countdown', roundId: 'r3', options: undefined }))
+  await nextTick()
+  expect(text()).toContain('260 公尺')
+  expect(text()).not.toContain('130 公尺')
+  expect(text()).not.toContain('195 公尺')
+  room.applySnapshot(snap(ids, { ...next, phase: 'playing', roundId: 'r3', options: undefined }))
+  await nextTick()
+  expect(view.q('player-instructions')).toBeNull()
+  expect(view.q('pad')).not.toBeNull()
 })

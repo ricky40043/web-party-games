@@ -101,7 +101,12 @@ function setRoundArtStyle(style: ArtStyle) {
   hostArtStyle.setGameOverride(currentGameId.value, style)
 }
 const practiceCalibrated = new Set<string>()
-watch(() => round.value?.index, () => { practiceCalibrated.clear(); timeScale.value = 1; gameOptions.value = {}; showSettings.value = false })
+watch([() => room.match?.matchId, () => round.value?.index], () => {
+  practiceCalibrated.clear()
+  timeScale.value = 1
+  gameOptions.value = {}
+  showSettings.value = false
+})
 watch(() => round.value?.phase, () => { showSettings.value = false })
 
 let runtime: GameRuntime | null = null
@@ -612,6 +617,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :game="game"
         :intro="room.settings?.intro ?? true"
         :practice-default="room.settings?.practice ?? true"
+        :game-options="gameOptions"
         :answer-seconds="answerSeconds"
         :players="room.roster()"
         @begin="begin"
