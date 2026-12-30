@@ -13,6 +13,11 @@ protected renderGame(_dt:number,now:number){this.logic.crates.forEach((q,i)=>{co
 protected status(id:string){const q=this.logic.held(id);return q?'重量訊號 '+q.value+'/9｜放棄或交箱':'已交 '+this.logic.count[this.logic.teamOf[id]]+'/'+this.logic.crateLimit+' 箱｜找新箱'}
 protected visual(id:string){return {kind:'text' as const,title:'私人秤重訊號',text:this.status(id),color:'#e3ba7f'}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.count[0]+'/'+this.logic.crateLimit+' 箱　｜　藍隊 '+this.logic.count[1]+'/'+this.logic.crateLimit+' 箱',27)}
-protected teams(){return this.logic.teamMap()}
+ protected details() {
+  const g = this.logic
+  const totals = g.members.map((ids, side) => (side === 0 ? '紅隊 ' : '藍隊 ') + ids.reduce((sum, id) => sum + g.players[id].score, 0) + ' 顆橡果')
+  return Object.fromEntries(g.ids.map(id => [id, totals[g.teamOf[id]]]))
+ }
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"221-acorn-crates",thumbnail:"🌰",instructions:["移到木箱旁按提起，手機顯示重量訊號。","可以放棄，或搬回己方收集區放下。","每隊有交箱上限，總橡果最多勝。"],controller:{"type":"joystick","actionButton":"提起／放下"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

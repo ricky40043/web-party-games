@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
@@ -12,6 +13,7 @@ private landedFx=new Set<number>()
  protected renderGame(_dt:number,now:number){this.ship.rotation.y=this.logic.angle;for(const id of this.logic.crew){const p=this.logic.players[id];this.actor(id,p.x,.05,p.z,now)}this.actor(this.logic.solo,0,4.5,0,now);this.plates.forEach((g,i)=>{const q=this.logic.plates[i];g.visible=!!q;if(q){g.rotation.y=q.angle;g.scale.z=q.length/6;g.position.y=q.done?0:Math.max(0,q.at-now)*5;if(this.started&&q.done&&!this.landedFx.has(i)){this.landedFx.add(i);const v=g.getWorldPosition(new THREE.Vector3());this.particles.spawnDust(v.x,.1,v.z,10);this.particles.spawnSparks(v.x,.2,v.z,0xffbb7e,7)}g.children.forEach((m,j)=>{if(j>0)m.visible=q.done||j%2===0})}});this.snapshot(now,{solo:this.logic.solo,angle:this.logic.angle,plates:this.logic.plates})}
 protected status(id:string){return id===this.logic.solo?'轉動飛船｜按投放尖板':this.logic.players[id].out?'已淘汰':'避開即將落下的尖板'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'空降尖板會留下障礙｜逃生方存活至時間結束')}
-protected teams(){return this.logic.teamOf}
+ protected details() { return duelLabels(this.logic, '攻方', '逃生方') }
+ protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"288-spike-drop-ship",thumbnail:"🛸",instructions:["攻方左右轉動飛船，按鍵落尖板。","逃生方躲避尖板落點及障礙。","全員被擊中攻方勝，否則逃生方勝。"],controller:{"type":"joystick","actionButton":"投放"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

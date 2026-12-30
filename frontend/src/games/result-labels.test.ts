@@ -1,10 +1,24 @@
 import { expect, it } from 'vitest'
 import type { GameContext } from '@/sdk'
 import { loadGame } from './registry'
+import { Logic as G190 } from './190-crab-hammers/logic'
 import { Logic as Delivery } from './192-drone-parcels/logic'
+import { Logic as G193 } from './193-cannon-towers/logic'
+import { Logic as G194 } from './194-glow-ring/logic'
 import { Logic as Racket } from './195-bomb-racket/logic'
 import { Logic as Reveal } from './196-tilt-reveal/logic'
 import { Logic as Tanks } from './197-tank-crossfire/logic'
+import { Logic as G221 } from './221-acorn-crates/logic'
+import { Logic as G230 } from './230-clockwork-bull/logic'
+import { Logic as G239 } from './239-balloon-guard/logic'
+import { Logic as G247 } from './247-suction-darts/logic'
+import { Logic as G254 } from './254-cliff-tug/logic'
+import { Logic as G255 } from './255-towed-river/logic'
+import { Logic as G260 } from './260-curtain-hide/logic'
+import { Logic as G283 } from './283-three-role-cage/logic'
+import { Logic as G288 } from './288-spike-drop-ship/logic'
+import { Logic as G289 } from './289-carousel-claw/logic'
+import { Logic as G295 } from './295-waterway-scooters/logic'
 
 async function labels(gameId: string, logic: { ids: string[]; scores(): Record<string, number> }) {
   const game = await loadGame(gameId)
@@ -67,3 +81,49 @@ it('191 多管隊合計 38 團，與單人大吸嘴比較勝、平、負', async
     for (const id of g.crew) expect(result[id]).toBe('多管隊 38 團')
   }
 })
+
+for (const [id, Game, single, team] of [
+  ['190-crab-hammers', G190, '守方', '攻方'],
+  ['230-clockwork-bull', G230, '機獸手', '逃生隊'],
+  ['247-suction-darts', G247, '膠囊手', '攻方'],
+  ['254-cliff-tug', G254, '單人隊', '多人隊'],
+  ['260-curtain-hide', G260, '找方', '藏方'],
+  ['283-three-role-cage', G283, '泳者', '攻方'],
+  ['288-spike-drop-ship', G288, '攻方', '逃生方'],
+  ['289-carousel-claw', G289, '攻方', '逃生方'],
+] as const) {
+  it(id + ' 依勝方顯示全隊勝負，不把分攤值四捨五入為零', async () => {
+    const g = new Game(['a', 'b', 'c', 'd'], () => 0.3, 30)
+    for (const side of [1, 0]) {
+      g.winner = side
+      const result = await labels(id, g)
+      expect(result[g.solo]).toBe(single + (side === 0 ? '勝' : '敗'))
+      for (const player of g.crew) expect(result[player]).toBe(team + (side === 1 ? '勝' : '敗'))
+    }
+    if (g instanceof G254) {
+      g.winner = null
+      expect(Object.values(await labels(id, g))).toEqual(g.ids.map(() => '平手'))
+    }
+  })
+}
+
+for (const [id, Game, a, b] of [
+  ['193-cannon-towers', G193, '巨砲 6 塊', '小砲隊 8 塊'],
+  ['194-glow-ring', G194, '內圈 6 分', '外圈 8 分'],
+  ['255-towed-river', G255, '領航船 6 分', '拖曳隊折算 4 分'],
+  ['295-waterway-scooters', G295, '重艇 6 幣', '小艇平均 2 幣'],
+  ['221-acorn-crates', G221, '紅隊 9 顆橡果', '藍隊 5 顆橡果'],
+  ['239-balloon-guard', G239, '紅隊剩 2/3 球', '藍隊剩 2/2 球'],
+] as const) {
+  it(id + ' 顯示各隊實際比較值，含人數不均', async () => {
+    const ids = ['a', 'b', 'c', 'd', 'e']
+    const g = Game === G239 ? new G239(ids, () => 0, 30, 3) : new Game(ids, () => 0, 30)
+    ids.forEach((id, i) => { g.players[id].score = [6, 4, 2, 1, 1][i] })
+    if (g instanceof G239) g.balloon.a = false
+    const result = await labels(id, g)
+    for (const player of ids) {
+      const side = 'side' in g ? g.side(player) : g.teamOf[player]
+      expect(result[player]).toBe(side === 0 ? a : b)
+    }
+  })
+}

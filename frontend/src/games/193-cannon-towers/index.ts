@@ -15,6 +15,11 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){return (id===this.logic.solo?'巨砲｜鄰格爆破':'小砲｜精準單格')+'｜剩 '+this.logic.blocks[this.logic.side(id)].filter(Boolean).length+' 格'}
  protected visual(id:string){const p=this.logic.players[id];return {kind:'grid' as const,title:'塔面瞄準',rows:4,cols:6,cells:[3,2,1,0].flatMap(y=>Array.from({length:6},(_,x)=>{const i=y*6+x;return {text:this.logic.blocks[this.logic.side(id)][i]?'■':'',selected:p.cursor===i,muted:!this.logic.blocks[this.logic.side(id)][i],color:'#8cbcc1'}}))}}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'巨砲拆除 '+this.logic.total(0)+'/24　｜　小砲隊 '+this.logic.total(1)+'/24')}
+ protected details() {
+  const g = this.logic
+  const totals = ['巨砲 ' + g.total(0) + ' 塊', '小砲隊 ' + g.total(1) + ' 塊']
+  return Object.fromEntries(g.ids.map(id => [id, totals[g.side(id)]]))
+ }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"193-cannon-towers",thumbnail:"🧱",instructions: ({ cannonCooldownMs }) => ["兩方各有一座積木塔，用搖桿移動瞄準點，按發射拆除積木。","巨砲打中心和相鄰格，小砲打單格。"+(cannonCooldownMs ? `巨砲冷卻 ${cannonCooldownMs/1000} 秒。` : ""),"先拆光自己塔的隊伍勝，時間到比較已拆積木數。"],controller:{"type":"joystick","actionButton":"發射"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})

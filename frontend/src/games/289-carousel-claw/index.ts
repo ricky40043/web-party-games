@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,cylinder} from '@/sdk/expansion-round'
@@ -11,6 +12,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){this.wheel.rotation.y=this.logic.angle;for(const id of this.logic.crew){const p=this.logic.players[id],q=this.logic.pos(id),g=this.capsules.get(id)!;if(this.started&&g.visible&&p.out){const v=g.getWorldPosition(new THREE.Vector3());this.particles.spawnConfetti(v.x,v.y+.5,v.z,14)}g.visible=!p.out;g.position.set(q.x,this.logic.height(id,now),q.z)}this.decoys.forEach((m,i)=>{const q=this.logic.decoys[i];m.visible=!q.gone;m.position.set(Math.sin(q.a+this.logic.angle)*q.r,.56,Math.cos(q.a+this.logic.angle)*q.r)});this.claw.position.set(0,this.logic.done?2.5:Math.min(1,Math.max(0,this.logic.dropAt-now)/this.logic.dropMs)*2.5,this.logic.done?this.logic.radius:this.logic.grabRadius);this.snapshot(now,{solo:this.logic.solo,angle:this.logic.angle,radius:this.logic.radius,dropAt:this.logic.dropAt,done:this.logic.done,slots:this.logic.slots,jump:this.logic.jump})}
 protected status(id:string){return id===this.logic.solo?'上下調整抓取半徑｜按鍵落爪':this.logic.players[id].out?'被捕獲':'旋轉經過吊爪時跳開'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'旋轉膠囊｜辨認玩家與干擾物｜抓取有延遲')}
-protected teams(){return this.logic.teamOf}
+ protected details() { return duelLabels(this.logic, '攻方', '逃生方') }
+ protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"289-carousel-claw",thumbnail:"🕹️",instructions:["攻方上下調整抓取半徑並落爪。","逃生方看準吊爪跳開；抓錯干擾物浪費時間。","抓到全員攻方勝。"],controller:{"type":"joystick","actionButton":"抓取／跳開"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
