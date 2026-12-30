@@ -36,8 +36,12 @@ type Game struct {
 	MinPlayers           int          `json:"minPlayers"`
 	MaxPlayers           int          `json:"maxPlayers"`
 	Duration             int          `json:"duration"`
+	TimeLimit            int          `json:"timeLimit,omitempty"`
 	ImplementationStatus Status       `json:"implementationStatus"`
 }
+
+// RoundSeconds 整局最長秒數：可調題數或秒數的遊戲用 timeLimit，其餘等於預估秒數
+func (g Game) RoundSeconds() int { return max(g.Duration, g.TimeLimit) }
 
 // Catalog 依 gameId 索引的目錄
 type Catalog struct {
@@ -61,7 +65,7 @@ func Parse(data []byte) (*Catalog, error) {
 		if _, dup := c.byID[g.GameID]; dup {
 			return nil, fmt.Errorf("gameId 重複: %s", g.GameID)
 		}
-		if g.MinPlayers < 1 || g.MaxPlayers < g.MinPlayers || g.Duration <= 0 {
+		if g.MinPlayers < 1 || g.MaxPlayers < g.MinPlayers || g.Duration <= 0 || (g.TimeLimit != 0 && g.TimeLimit < g.Duration) {
 			return nil, fmt.Errorf("%s 的人數或秒數不合理", g.GameID)
 		}
 		c.byID[g.GameID] = g

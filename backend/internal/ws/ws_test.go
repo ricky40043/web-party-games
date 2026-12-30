@@ -23,7 +23,7 @@ const testCatalog = `{"games":[
  {"gameId":"g-b","number":2,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"done"},
  {"gameId":"g-short","number":3,"minPlayers":2,"maxPlayers":8,"duration":1,"implementationStatus":"done"},
  {"gameId":"g-todo","number":4,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"planned"},
- {"gameId":"g-beta","number":5,"minPlayers":2,"maxPlayers":8,"duration":30,"implementationStatus":"in-progress"}]}`
+ {"gameId":"g-beta","number":5,"minPlayers":2,"maxPlayers":8,"duration":30,"timeLimit":90,"implementationStatus":"in-progress"}]}`
 
 type env struct {
 	srv *httptest.Server
@@ -735,6 +735,15 @@ func TestBetaGameCanStartOnProduction(t *testing.T) {
 	_, gameID := startRound(t, h, []*tc{a, b}, []string{"g-todo", "g-beta"})
 	if gameID != "g-beta" {
 		t.Fatalf("自選測試版應可直接開始，實際 %s", gameID)
+	}
+	r, err := e.hub.rooms.Get(h.roomID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Lock()
+	defer r.Unlock()
+	if d := r.Match.Round.Duration; d != 90 {
+		t.Fatalf("截止時間應依整局上限 90 秒，實際 %v", d)
 	}
 }
 

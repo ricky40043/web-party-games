@@ -23,7 +23,10 @@ export interface CatalogEntry {
   controllerType: ControllerType
   minPlayers: number
   maxPlayers: number
+  /** 預估一局的秒數，用於選單顯示 */
   duration: number
+  /** 整局強制結算的秒數；可調題數或秒數的遊戲要容得下最大設定，未填時等於 duration */
+  timeLimit?: number
   options?: { key: string; label: string; values: number[]; default: number }[]
   supportedModes: string[]
   playStyle: string
