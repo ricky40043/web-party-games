@@ -16,7 +16,7 @@ describe('076-ice-skate-coins detailed scenery', () => {
       placed.push(id)
       return new THREE.Group()
     })
-    vi.spyOn(AssetManager.prototype, 'applyHdri').mockResolvedValue(true)
+    vi.spyOn(AssetManager.prototype, 'applyHdri').mockResolvedValue(new THREE.Texture())
     vi.spyOn(AssetManager.prototype, 'loadPbrMaterial').mockResolvedValue(new THREE.MeshStandardMaterial())
 
     const scene = new THREE.Scene()
