@@ -55,3 +55,15 @@ it('200 顯示淘金隊共同平均值而非個人分攤值', async () => {
   expect(result.a).toBe('漩渦 3 幣')
   for (const id of g.crew) expect(result[id]).toBe('淘金隊平均 3.33 幣')
 })
+
+it('191 多管隊合計 38 團，與單人大吸嘴比較勝、平、負', async () => {
+  const { Logic } = await import('./191-vacuum-hoses/logic')
+  const g = new Logic(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], () => 0.4, 30)
+  g.crew.forEach((id, i) => { g.players[id].score = [3, 4, 5, 5, 6, 7, 8][i] })
+  for (const n of [32, 38, 40]) {
+    g.players[g.solo].score = n
+    const result = await labels('191-vacuum-hoses', g)
+    expect(result[g.solo]).toBe('大吸嘴 ' + n + ' 團')
+    for (const id of g.crew) expect(result[id]).toBe('多管隊 38 團')
+  }
+})
