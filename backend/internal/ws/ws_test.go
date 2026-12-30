@@ -983,3 +983,35 @@ func TestTeamAverageFromCatalog(t *testing.T) {
 		}
 	}
 }
+
+// 主畫面替 8 位玩家逐一更新提示時，不能被一般訊息的限速丟掉，也不能連帶丟掉結算。
+func TestHostStateBurstKeepsEveryUpdateAndResult(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	players := make([]*tc, 8)
+	scores := map[string]float64{}
+	for i := range players {
+		players[i] = e.player(t, h.roomID)
+		scores[players[i].playerID] = float64(i)
+	}
+	rid, _ := startRound(t, h, players, []string{"g-a"})
+	const updates = 25 // 200 則，超過一般訊息的 80 則上限
+	for n := 1; n <= updates; n++ {
+		for _, p := range players {
+			h.send("HOST_TO_PLAYERS", map[string]any{"roundId": rid, "targets": []string{p.playerID}, "state": map[string]any{"n": n}})
+		}
+	}
+	h.send("ROUND_RESULT", map[string]any{"roundId": rid, "scores": scores})
+	for _, p := range players {
+		for n := 1; n <= updates; n++ {
+			got := p.expect("CONTROLLER_STATE")["state"].(map[string]any)["n"]
+			if got != float64(n) {
+				t.Fatalf("第 %d 則更新變成 %v", n, got)
+			}
+		}
+	}
+	h.expect("ROUND_SETTLED")
+	if n := e.hub.Stats.RateLimited.Load(); n != 0 {
+		t.Fatalf("主畫面更新被限速丟掉 %d 則", n)
+	}
+}

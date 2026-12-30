@@ -60,6 +60,7 @@ type Client struct {
 	limDiscrete   *ratelimit.Bucket
 	limContinuous *ratelimit.Bucket
 	limOther      *ratelimit.Bucket
+	limHostState  *ratelimit.Bucket // HOST_TO_PLAYERS 獨立計算，不佔用結算等訊息的額度
 	lastLimitWarn time.Time
 }
 
@@ -72,6 +73,7 @@ func newClient(conn *websocket.Conn, hub *Hub) *Client {
 		limDiscrete:   ratelimit.New(30, 40),
 		limContinuous: ratelimit.New(40, 60),
 		limOther:      ratelimit.New(40, 80),
+		limHostState:  ratelimit.New(200, 400), // 8 人各自更新提示，每秒 10～20 次
 	}
 }
 
@@ -201,6 +203,8 @@ func (c *Client) limited(msg *inMessage) bool {
 		} else {
 			b = c.limDiscrete
 		}
+	} else if msg.Type == "HOST_TO_PLAYERS" {
+		b = c.limHostState
 	}
 	if b.Allow() {
 		return false
