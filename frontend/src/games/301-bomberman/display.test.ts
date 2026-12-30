@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import { draw, type GameContext } from '@/sdk'
 import { seededRandom } from '@/sdk/random'
-import bomberGame from './index'
+import bomberGame, { SIDE_CARD_W, SIDE_CARD_X } from './index'
 
 const LONG_NAMES = [
   '傳說中的漩渦鳴人（仙人模式）',
@@ -122,7 +122,7 @@ describe('301-bomberman display', () => {
       expect(game.chars.get('p0').labelBox(), `閃爍時名牌消失 now=${now}`).not.toBeNull()
     }
     const cam = game.engine.camera
-    const plates = players.map((p) => {
+    const plateBoxes = () => players.map((p) => {
       const sprite = game.chars.get(p.id).labelSprite
       const at = sprite.getWorldPosition(new THREE.Vector3())
       const size = sprite.getWorldScale(new THREE.Vector3())
@@ -136,10 +136,23 @@ describe('301-bomberman display', () => {
         h: Math.abs(at.clone().addScaledVector(up, size.y).project(cam).y - c.y) * 540,
       }
     })
+    const plates = plateBoxes()
     plates.forEach((a, i) => plates.slice(i + 1).forEach((b, k) => {
       const ox = (a.w + b.w) / 2 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 - Math.abs(a.y - b.y)
       expect(ox > 2 && oy > 2, `p${i} 與 p${i + k + 1} 名牌互蓋 ${ox.toFixed(1)}×${oy.toFixed(1)}`).toBe(false)
     }))
+
+    // 站在最前排兩個角落時，長名字的名牌也不會被左右側卡蓋住
+    const { cols, rows } = game.logic
+    game.logic.players.forEach((bp: any, i: number) => {
+      bp.x = i === 0 ? 1 : i === 1 ? cols - 2 : 5 + (i % 4)
+      bp.y = i < 2 ? rows - 2 : 5
+    })
+    for (let i = 0; i < 40; i++) game.sync3D(0.05)
+    const [cornerL, cornerR] = plateBoxes()
+    const cards = { left: SIDE_CARD_X + SIDE_CARD_W, right: draw.safeRight(122, 1024) - SIDE_CARD_W }
+    expect(960 + cornerL.x - cornerL.w / 2, '左下角名牌').toBeGreaterThanOrEqual(cards.left)
+    expect(960 + cornerR.x + cornerR.w / 2, '右下角名牌').toBeLessThanOrEqual(cards.right)
 
     // 模擬 project2D 回傳中心位置，確認 renderHud 不會再畫出 2D 頭頂名牌
     game.project2D = () => ({ x: 960, y: 540 })
@@ -151,7 +164,7 @@ describe('301-bomberman display', () => {
     expect(centerNameHits).toEqual([])
 
     // 側卡名字不得無「…」硬切且寬度 <= 196px
-    const cardTexts = texts.filter((t) => (t.x === 104 || t.x > 1500) && t.s !== '● 存活中' && t.s !== '✖ 已淘汰')
+    const cardTexts = texts.filter((t) => (t.x === SIDE_CARD_X + 80 || t.x > 1500) && t.s !== '● 存活中' && t.s !== '✖ 已淘汰')
     const nameTexts = cardTexts.filter((t) => !t.s.includes('殺') && !t.s.includes('無特殊') && !t.s.includes('💣') && !t.s.includes('踢') && !t.s.includes('護盾') && t.s.length >= 2)
     expect(nameTexts.length).toBeGreaterThanOrEqual(8)
     for (const t of nameTexts) {

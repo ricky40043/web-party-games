@@ -22,6 +22,9 @@ import {
 } from './logic'
 
 const CELL_UNIT = 1.4
+/** 左右玩家側卡：棋盤最前排角落的名牌要留在兩側卡片之間 */
+export const SIDE_CARD_X = 24
+export const SIDE_CARD_W = 250
 
 interface FloatingText {
   wx: number
@@ -188,7 +191,7 @@ class BombermanGame implements MiniGame {
     // 具張力與立體感的 3D 俯斜視角：棋盤置中於左右玩家卡片間，上方露出石柱、橡樹林與晴空
     const spanX = this.logic.cols * CELL_UNIT
     const spanZ = this.logic.rows * CELL_UNIT
-    const camScale = Math.max(spanX / 21, spanZ / 16.5)
+    const camScale = Math.max(spanX / 21, spanZ / 16.5) * 1.08
     this.engine.camera.position.set(0, 21.8 * camScale, 17.6 * camScale)
     this.engine.camera.lookAt(0, 0.2, -0.35)
 
@@ -1208,8 +1211,8 @@ class BombermanGame implements MiniGame {
     // 左右各 4 張玩家狀態卡片
     const leftPlayers = this.logic.players.slice(0, 4)
     const rightPlayers = this.logic.players.slice(4, 8)
-    this.renderPlayerCards(g, leftPlayers, 24)
-    this.renderPlayerCards(g, rightPlayers, draw.safeRight(122, 1024) - 290)
+    this.renderPlayerCards(g, leftPlayers, SIDE_CARD_X)
+    this.renderPlayerCards(g, rightPlayers, draw.safeRight(122, 1024) - SIDE_CARD_W)
 
     if (this.now - this.hurryBannerAt >= 0 && this.now - this.hurryBannerAt < 2.6) {
       draw.roundRect(g, draw.W / 2 - 280, 128, 560, 76, 22, 'rgba(185,28,28,0.92)', '#fef08a', 4)
@@ -1237,7 +1240,7 @@ class BombermanGame implements MiniGame {
   }
 
   private renderPlayerCards(g: CanvasRenderingContext2D, list: BomberPlayer[], x: number) {
-    const cardW = 290
+    const cardW = SIDE_CARD_W
     const cardH = 212
     const gap = 18
     const startY = 122
