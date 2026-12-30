@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import * as THREE from 'three'
 import { draw, type GameContext } from '@/sdk'
 import { seededRandom } from '@/sdk/random'
 import bomberGame from './index'
@@ -105,6 +106,40 @@ describe('301-bomberman display', () => {
       const ch = game.chars.get(p.id)
       expect(ch?.labelBox()).not.toBeNull()
     }
+
+    // 相鄰格子的名牌不互蓋；無敵閃爍時只藏身體，名牌一直都在
+    game.logic.players.forEach((bp: any, i: number) => {
+      bp.alive = true
+      bp.x = 5 + (i % 4)
+      bp.y = 5 + Math.floor(i / 4)
+      bp.invulnUntil = i === 0 ? 1e9 : 0
+    })
+    game.engine.camera.aspect = 16 / 9
+    game.engine.camera.updateProjectionMatrix()
+    for (const now of [2, 2.06, 2.12]) {
+      game.now = now
+      for (let i = 0; i < 40; i++) game.sync3D(0.05)
+      expect(game.chars.get('p0').labelBox(), `閃爍時名牌消失 now=${now}`).not.toBeNull()
+    }
+    const cam = game.engine.camera
+    const plates = players.map((p) => {
+      const sprite = game.chars.get(p.id).labelSprite
+      const at = sprite.getWorldPosition(new THREE.Vector3())
+      const size = sprite.getWorldScale(new THREE.Vector3())
+      const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0)
+      const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1)
+      const c = at.clone().project(cam)
+      return {
+        x: c.x * 960,
+        y: c.y * 540,
+        w: Math.abs(at.clone().addScaledVector(right, size.x).project(cam).x - c.x) * 960,
+        h: Math.abs(at.clone().addScaledVector(up, size.y).project(cam).y - c.y) * 540,
+      }
+    })
+    plates.forEach((a, i) => plates.slice(i + 1).forEach((b, k) => {
+      const ox = (a.w + b.w) / 2 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 - Math.abs(a.y - b.y)
+      expect(ox > 2 && oy > 2, `p${i} 與 p${i + k + 1} 名牌互蓋 ${ox.toFixed(1)}×${oy.toFixed(1)}`).toBe(false)
+    }))
 
     // 模擬 project2D 回傳中心位置，確認 renderHud 不會再畫出 2D 頭頂名牌
     game.project2D = () => ({ x: 960, y: 540 })

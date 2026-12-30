@@ -66,6 +66,8 @@ class BombermanGame implements MiniGame {
 
   // 角色與動態物件容器
   private chars = new Map<string, three.PartyCharacter>()
+  /** 一格只有 1.4，相鄰的人名牌要自動錯開 */
+  private labels = new three.LabelStack(0.82)
   private rings = new Map<string, THREE.Mesh>()
   private shields = new Map<string, THREE.Mesh>()
   private softMeshes = new Map<string, THREE.Group>()
@@ -598,7 +600,6 @@ class BombermanGame implements MiniGame {
 
       const ch = new three.PartyCharacter(roster, i)
       ch.root.scale.setScalar(1.28)
-      ch.zoomLabel(0.82)
       this.engine.scene.add(ch.root)
       this.chars.set(bp.id, ch)
 
@@ -1119,8 +1120,8 @@ class BombermanGame implements MiniGame {
 
       const isInvuln = this.now < bp.invulnUntil
       const blinkHide = isInvuln && Math.floor(this.now * 18) % 2 === 0
-      const visible = bp.alive && !blinkHide
-      ch.root.visible = visible
+      ch.root.visible = bp.alive
+      ch.setBodyHidden(blinkHide)
       ring.visible = bp.alive
       shield.visible = bp.alive && bp.shield
 
@@ -1138,6 +1139,8 @@ class BombermanGame implements MiniGame {
       ch.setAnimation(moving ? 'run' : 'idle', 1.2)
       ch.update(dt)
     }
+    this.engine.camera.updateMatrixWorld()
+    this.labels.update(this.engine.camera, this.chars, dt || 1)
   }
 
   private project2D(wx: number, wy: number, wz: number): { x: number; y: number } | null {

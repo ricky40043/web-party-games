@@ -537,6 +537,8 @@ export class PartyCharacter {
     return this.gearGroup
   }
   private gearGroup: THREE.Group | null = null
+  /** 只藏身體、留著名牌：無敵閃爍時仍認得出是誰。不動 visible，那個由模型載入流程管理。 */
+  setBodyHidden(hidden: boolean) { this.bodyPivot.scale.setScalar(hidden ? 1e-4 : 1) }
   /** Hides everything the game mounted on this character (board, tube, pack), leaving the body and the name tag. */
   undress() { for (const o of this.root.children) if (o !== this.bodyPivot && o !== this.labelSprite) o.visible = false }
   private readonly straps: { prop: THREE.Object3D; at: 'back' | 'face'; offset: THREE.Vector3 }[] = []
