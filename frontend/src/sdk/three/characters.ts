@@ -666,8 +666,10 @@ export class PartyCharacter {
   /** Number on the name plate: the seat number while playing, the rank (ties share one) on a podium. */
   setLabelNumber(n: number) {
     if (!this.labelSprite) return
+    const next = createNameplate(this.player.name, this.player.hex, n)
     const old = this.labelSprite.material
-    this.labelSprite.material = createNameplate(this.player.name, this.player.hex, n).material
+    this.labelSprite.material = next.material
+    this.labelSprite.scale.set(next.scale.x * this.labelZoom, next.scale.y * this.labelZoom, 1)
     old.map?.dispose(); old.dispose()
   }
 
@@ -937,17 +939,119 @@ const _podiumQ = new THREE.Quaternion()
 const _podiumF = new THREE.Vector3()
 const CHEER_ACTIONS = new Set<string>(['victory', 'cheer', 'superhero'])
 
+export const NAMEPLATE_BASE_FONT_PX = 26
+export const NAMEPLATE_MIN_FONT_PX = 18
+export const NAMEPLATE_MIN_WIDTH = 112
+export const NAMEPLATE_MAX_WIDTH = 262
+export const NAMEPLATE_TEXT_X = 60
+export const NAMEPLATE_RIGHT_PAD = 14
+export const NAMEPLATE_MAX_TEXT_WIDTH = NAMEPLATE_MAX_WIDTH - NAMEPLATE_TEXT_X - NAMEPLATE_RIGHT_PAD
+const NAMEPLATE_FONT_FAMILY = '"PingFang TC", "Noto Sans TC", system-ui, sans-serif'
+const NAMEPLATE_CANVAS_SCALE = 2
+
+export interface NameplateLayout {
+  text: string
+  fontPx: number
+  textWidth: number
+  width: number
+  truncated: boolean
+}
+
+export function estimateNameplateTextWidth(text: string, fontPx: number): number {
+  let width = 0
+  for (const ch of text) {
+    width += ch.charCodeAt(0) > 127 ? fontPx : fontPx * 0.58
+  }
+  return width
+}
+
+/**
+ * 計算 3D 頭上名牌的文字、字級與膠囊寬度：
+ * - 先以預設字級（26px）嘗試完整顯示；
+ * - 放不下時逐步縮小字級（最低 18px，確保電視距離清晰可讀）讓系統自動長名字也能完整呈現，且不顯著放寬膠囊；
+ * - 降到 18px 仍超出（玩家自訂超長名）才依 code point 從尾端截斷並加上「…」。
+ */
+export function layoutNameplate(
+  name: string,
+  measure: (text: string, fontPx: number) => number = estimateNameplateTextWidth,
+): NameplateLayout {
+  const clean = name.trim()
+  const chars = Array.from(clean)
+  if (!chars.length) {
+    return { text: '', fontPx: NAMEPLATE_BASE_FONT_PX, textWidth: 0, width: NAMEPLATE_MIN_WIDTH, truncated: false }
+  }
+
+  const baseW = measure(clean, NAMEPLATE_BASE_FONT_PX)
+  if (baseW <= NAMEPLATE_MAX_TEXT_WIDTH) {
+    return {
+      text: clean,
+      fontPx: NAMEPLATE_BASE_FONT_PX,
+      textWidth: baseW,
+      width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + baseW + NAMEPLATE_RIGHT_PAD))),
+      truncated: false,
+    }
+  }
+
+  let fontPx = Math.min(
+    NAMEPLATE_BASE_FONT_PX - 1,
+    Math.max(NAMEPLATE_MIN_FONT_PX, Math.floor(NAMEPLATE_BASE_FONT_PX * (NAMEPLATE_MAX_TEXT_WIDTH / Math.max(1, baseW)))),
+  )
+  while (fontPx >= NAMEPLATE_MIN_FONT_PX) {
+    const w = measure(clean, fontPx)
+    if (w <= NAMEPLATE_MAX_TEXT_WIDTH) {
+      return {
+        text: clean,
+        fontPx,
+        textWidth: w,
+        width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + w + NAMEPLATE_RIGHT_PAD))),
+        truncated: false,
+      }
+    }
+    fontPx--
+  }
+
+  const ellipsis = '…'
+  for (let len = chars.length - 1; len >= 1; len--) {
+    const candidate = `${chars.slice(0, len).join('')}${ellipsis}`
+    const w = measure(candidate, NAMEPLATE_MIN_FONT_PX)
+    if (w <= NAMEPLATE_MAX_TEXT_WIDTH) {
+      return {
+        text: candidate,
+        fontPx: NAMEPLATE_MIN_FONT_PX,
+        textWidth: w,
+        width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + w + NAMEPLATE_RIGHT_PAD))),
+        truncated: true,
+      }
+    }
+  }
+
+  const ew = measure(ellipsis, NAMEPLATE_MIN_FONT_PX)
+  return {
+    text: ellipsis,
+    fontPx: NAMEPLATE_MIN_FONT_PX,
+    textWidth: ew,
+    width: Math.round(Math.min(NAMEPLATE_MAX_WIDTH, Math.max(NAMEPLATE_MIN_WIDTH, NAMEPLATE_TEXT_X + ew + NAMEPLATE_RIGHT_PAD))),
+    truncated: true,
+  }
+}
+
 function createNameplate(name: string, hex: string, num: number): THREE.Sprite {
   const canvas = document.createElement('canvas')
-  const text = name.slice(0, 6), font = '800 26px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
-  let g = canvas.getContext('2d')
-  // Only as wide as the name, so the plate covers no more of the players behind it than it has to.
-  if (g) g.font = font
-  const width = Math.round(Math.min(256, Math.max(112, 66 + (g?.measureText?.(text)?.width ?? 156) + 28)))
-  canvas.width = width
-  canvas.height = 72
-  g = canvas.getContext('2d')
+  const measureCtx = canvas.getContext('2d')
+  const measure = (text: string, fontPx: number) => {
+    if (!measureCtx) return estimateNameplateTextWidth(text, fontPx)
+    measureCtx.font = `800 ${fontPx}px ${NAMEPLATE_FONT_FAMILY}`
+    const measured = measureCtx.measureText?.(text)?.width
+    return typeof measured === 'number' && Number.isFinite(measured) ? measured : estimateNameplateTextWidth(text, fontPx)
+  }
+  const layout = layoutNameplate(name, measure)
+  const width = layout.width
+  // 2x 超取樣讓縮小的系統長名字在 1080p 電視上維持銳利
+  canvas.width = width * NAMEPLATE_CANVAS_SCALE
+  canvas.height = 72 * NAMEPLATE_CANVAS_SCALE
+  const g = canvas.getContext('2d')
   if (g) {
+    g.scale(NAMEPLATE_CANVAS_SCALE, NAMEPLATE_CANVAS_SCALE)
     g.clearRect(0, 0, width, 72)
     g.fillStyle = 'rgba(15, 23, 42, 0.78)'
     g.strokeStyle = hex
@@ -960,19 +1064,19 @@ function createNameplate(name: string, hex: string, num: number): THREE.Sprite {
     // 編號圓點
     g.fillStyle = hex
     g.beginPath()
-    g.arc(38, 36, 18, 0, Math.PI * 2)
+    g.arc(35, 36, 17, 0, Math.PI * 2)
     g.fill()
     g.fillStyle = '#0f172a'
     g.font = '900 22px system-ui, sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText(`${num}`, 38, 37)
+    g.fillText(`${num}`, 35, 37)
 
     // 名字
     g.fillStyle = '#ffffff'
-    g.font = font
+    g.font = `800 ${layout.fontPx}px ${NAMEPLATE_FONT_FAMILY}`
     g.textAlign = 'left'
-    g.fillText(text, 66, 37)
+    g.fillText(layout.text, NAMEPLATE_TEXT_X, 37)
   }
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace

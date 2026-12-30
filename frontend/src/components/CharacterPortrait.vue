@@ -5,9 +5,13 @@ import { characterEmoji } from '@/players'
 import { portraitColumns, portraitIndex, portraitRows } from '@/sdk/character-portrait-index'
 import { PLAYABLE_CHARACTER_MODELS } from '@/sdk/three/playable-character-models'
 
-const props = defineProps<{ character: string; view?: 'head' | 'full' }>()
+import { portraitBgClass, portraitImgClass } from './character-portrait-framing'
+
+const props = defineProps<{ character: string; view?: 'head' | 'full'; avatar?: boolean }>()
 const fullFallback = ref(false)
 watch(() => [props.character, props.view], () => { fullFallback.value = false })
+const imgClass = computed(() => portraitImgClass(props.character, { view: props.view, avatar: props.avatar }))
+const bgClass = computed(() => portraitBgClass(Boolean(props.avatar)))
 // A reviewed 3D model ships its own render; use it so the picker matches the in-game model.
 const modelPortrait = computed(() => {
   const entry = Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, props.character) ? PLAYABLE_CHARACTER_MODELS[props.character] : undefined
@@ -30,13 +34,14 @@ const frame = computed(() => {
 
 <template>
   <img v-if="modelPortrait" :src="modelPortrait" alt="" loading="lazy" decoding="async" draggable="false"
-    class="aspect-square w-full rounded-lg border border-white/15 bg-indigo-950 shadow-sm"
-    :class="view === 'full' ? 'object-contain' : 'object-cover'"
+    class="aspect-square w-full"
+    :class="imgClass"
     @error="fullFallback = true"
     aria-hidden="true" data-testid="character-portrait" data-source="model" :data-character="character" />
-  <span v-else-if="frame" class="aspect-square w-full rounded-lg border border-white/15 bg-indigo-950 bg-no-repeat shadow-sm"
+  <span v-else-if="frame" class="aspect-square w-full bg-no-repeat"
+    :class="bgClass"
     aria-hidden="true" data-testid="character-portrait" :data-character="character" :style="frame" />
-  <span v-else class="grid aspect-square w-full place-items-center rounded-lg bg-indigo-950 text-3xl" aria-hidden="true">
+  <span v-else class="grid aspect-square w-full place-items-center text-3xl" :class="bgClass" aria-hidden="true">
     {{ characterEmoji(character) }}
   </span>
 </template>

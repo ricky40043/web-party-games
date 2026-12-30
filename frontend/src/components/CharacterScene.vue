@@ -13,6 +13,7 @@ import { serverClock } from '@/sdk/clock'
 import { getPortrait, rememberPortrait } from '@/sdk/lobby-portraits'
 import { buildLobbyVenue, createLobbyPropMesh, normalizeLobbyVenue, type BuiltLobbyVenue, type LobbyVenueId } from '@/sdk/three/lobby-venues'
 import { advancePreviewPhase, computeAdaptiveFrameIntervalMs, detectSoftwareRenderer, isSoftwareRenderer, resolveLobbyPixelRatio } from '@/sdk/three/lobby-frame-pacing'
+import { tuneLobbyAnimalMaterials } from '@/sdk/three/lobby-pbr-tune'
 import type { RosterPlayer } from '@/sdk/types'
 import CharacterPortrait from './CharacterPortrait.vue'
 
@@ -41,7 +42,7 @@ const canAnimatePreview=computed(()=>!!props.preview&&previewCanvasVisible.value
 let previewPhase=0, angle=0, waveUntil=0, emoteStart=0, emoteFrom='', emoteSized=false, idleAfter=0, nextAngleReport=0
 let gesture:{id:number;target:HTMLElement;startX:number;startY:number;fromAngle:number;dragged:boolean}|undefined
 type Vortex = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
-type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; heldMesh?:THREE.Group; heldKind?:string; weapon?:HeldWeapon; aimAt?:THREE.Vector3; lastActUntil?:number; localActStart?:number; localActKind?:string; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'}
+type Actor={character:PartyCharacter; key:string; portal?:Vortex; dust:THREE.Group; ready:THREE.Mesh; heldMesh?:THREE.Group; heldKind?:string; weapon?:HeldWeapon; aimAt?:THREE.Vector3; lastActUntil?:number; localActStart?:number; localActKind?:string; first:boolean; greetSeen?:number; greetUntil?:number; greetKind?:'wave'|'highfive'; tunedForLobby?:boolean}
 const actors=new Map<string,Actor>()
 // Per confirmed server entry, not per render or actor allocation. A late GLB
 // gets its full original arrival sequence once ready; replayed snapshots do not.
@@ -463,6 +464,7 @@ function renderActor(p:PlayerView,q:LobbyPose,a:Actor,dt:number,now:number){
   if(!gear)c.setLoadout(q.heldProp==='bomb'||ranged==='throw_grenade'?(isNinja(p.character)?'ninja':'thrower'):null)
   a.weapon?.aim(ranged==='shoot'&&a.aimAt?a.aimAt:null)
   c.update(dt)
+  if(!props.preview&&!a.tunedForLobby&&c.modelQuality==='glb'){a.tunedForLobby=true;tuneLobbyAnimalMaterials(c.root,p.character)}
   a.weapon?.update(!entering&&(ranged!=='throw_kunai'||actElapsed<RELEASE_MS))
   if(hasPlayableModel(p.character)&&c.modelQuality!=='glb')c.root.visible=false
   if(a.portal){
