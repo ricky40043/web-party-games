@@ -276,6 +276,7 @@ const MEMORY_FLASH_CSS = `
   .mf-scene-frame { max-width: min(88%, 980px); }
   .mf-question-text { font-size: clamp(28px, 2.7cqw, 42px); }
   .mf-option-text { font-size: clamp(20px, 1.85cqw, 28px); }
+  .mf-player-chip { min-width: 0; max-width: clamp(144px, 11.5cqw, 220px); flex: 0 1 auto; }
   .mf-player-name { font-size: 15px; }
   .mf-player-score { font-size: 20px; }
 }

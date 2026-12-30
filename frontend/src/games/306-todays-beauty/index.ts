@@ -132,6 +132,9 @@ function ensureGameStyles(): void {
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
 }
+.bty-judge-grid-dense {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .bty-photo-card {
   cursor: pointer;
   display: flex;
@@ -263,7 +266,8 @@ function ensureGameStyles(): void {
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 4px 8px;
   border-radius: 12px;
-  max-width: 190px;
+  min-width: 0;
+  max-width: clamp(140px, 11.5cqw, 190px);
 }
 .bty-thumb-img {
   width: 48px;
@@ -281,6 +285,18 @@ function ensureGameStyles(): void {
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 4px 10px;
   border-radius: 12px;
+  min-width: 0;
+  max-width: clamp(140px, 11.5cqw, 215px);
+}
+.bty-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bty-chip-status {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .bty-zoom-overlay {
   position: absolute;
@@ -306,7 +322,7 @@ function ensureGameStyles(): void {
   .bty-timer { font-size: 15px; min-width: 48px; padding: 3px 8px; }
   .bty-btn { font-size: 12px; padding: 6px 9px; }
   .bty-gallery-split { grid-template-columns: minmax(0, 1fr); }
-  .bty-judge-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .bty-judge-grid, .bty-judge-grid-dense { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .bty-roster-strip { justify-content: flex-start; }
 }
 @container party-stage (min-width: 1180px) and (min-height: 680px) {
@@ -320,6 +336,26 @@ function ensureGameStyles(): void {
   .bty-judge-hint { font-size: clamp(18px, 1.35cqw, 22px); }
   .bty-photo-name { font-size: clamp(17px, 1.2cqw, 20px); }
   .bty-rank-row { font-size: clamp(15px, 1.1cqw, 18px); }
+  .bty-roster-chip { max-width: clamp(140px, 11.5cqw, 215px); }
+}
+/* 1280×720 也符合上方大螢幕規則，緊湊規則必須放在它之後才會生效 */
+@container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+  .bty-stage .ps-header { padding: 6px var(--ps-safe-top) 6px 14px; }
+  .bty-center { gap: 6px; }
+  .bty-question { font-size: clamp(20px, 2cqw, 28px); }
+  .bty-judge-hint { font-size: 14px; }
+  .bty-judge-grid { gap: 8px; }
+  .bty-photo-card { padding: 6px; gap: 4px; }
+  .bty-photo-toolbar { min-height: 22px; }
+  .bty-zoom-btn { width: 24px; height: 24px; font-size: 12px; }
+  .bty-photo-img { height: 108px; }
+  .bty-has-focus .bty-photo-img { height: 92px; }
+  .bty-photo-author .pa-avatar { width: 26px !important; height: 26px !important; }
+  .bty-photo-name { font-size: 14px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bty-rank-row { padding: 3px 7px; font-size: 13px; }
+  .bty-side-rank .pa-avatar { width: 24px !important; height: 24px !important; }
+  .bty-roster-chip { padding: 3px 7px; gap: 5px; }
+  .bty-roster-chip .pa-avatar { width: 26px !important; height: 26px !important; }
 }
 `
   document.head.appendChild(style)
@@ -568,7 +604,7 @@ function create(ctx: GameContext): MiniGame {
           if (!entry) {
             const el = document.createElement('div')
             el.className = 'bty-thumb-chip'
-            el.innerHTML = `<img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-thumb-img" />${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 32, view: 'head', ringColor: '#ec4899', glow: true })}<div style="font-size:12px;font-weight:800;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:136px;">${escapePartyHtml(s.playerName)}</div>`
+            el.innerHTML = `<img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-thumb-img" />${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 32, view: 'head', ringColor: '#ec4899', glow: true })}<div class="bty-chip-name" style="font-size:12px;font-weight:800;line-height:1.18;flex:1 1 auto;">${escapePartyHtml(s.playerName)}</div>`
             const img = el.querySelector('img.bty-thumb-img') as HTMLImageElement
             entry = { el, img, url: s.url }
             thumbNodes.set(s.playerId, entry)
@@ -584,6 +620,7 @@ function create(ctx: GameContext): MiniGame {
     } else if (engine.phase === 'judging') {
       const topId = engine.rankedIds[0]
       const topSub = topId ? engine.submissions.get(topId) : null
+      judgingWrapEl?.classList.toggle('bty-has-focus', Boolean(topSub))
       const fKey = topSub ? `${topSub.playerId}|${topSub.photoId}` : 'none'
       if (judgeFocusEl && fKey !== lastJudgeFocusKey) {
         lastJudgeFocusKey = fKey
@@ -603,6 +640,7 @@ function create(ctx: GameContext): MiniGame {
       }
       if (judgeGridEl && judgeEmptyEl) {
         const grid = judgeGridEl
+        grid.classList.toggle('bty-judge-grid-dense', subs.length >= 6)
         if (lastJudgeQid !== q.id) {
           lastJudgeQid = q.id
           for (const item of judgeCardNodes.values()) item.el.remove()
@@ -661,7 +699,7 @@ function create(ctx: GameContext): MiniGame {
             .map((p) => {
               const rIdx = engine.rankedIds.indexOf(p.id)
               const status = rIdx >= 0 ? MEDALS[rIdx] : engine.submissions.has(p.id) ? '已投稿' : '未交'
-              return `<div class="bty-roster-chip">${renderAvatarHtml(p, { size: 34, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : p.hex })}<span style="font-size:12px;font-weight:900;white-space:nowrap;">${escapePartyHtml(p.name)}</span><span style="font-size:11px;opacity:.82;white-space:nowrap;">${status}</span></div>`
+              return `<div class="bty-roster-chip">${renderAvatarHtml(p, { size: 34, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : p.hex })}<span class="bty-chip-name" style="font-size:12px;font-weight:900;">${escapePartyHtml(p.name)}</span><span class="bty-chip-status" style="font-size:11px;opacity:.82;">${status}</span></div>`
             })
             .join('')
         }

@@ -218,6 +218,7 @@ const TRIVIA_KING_CSS = `
   .tk-progress-track, .tk-question-card, .tk-options, .tk-reveal-panel { max-width: min(94%, 1380px); }
   .tk-question-text { font-size: clamp(28px, 2.7cqw, 44px); }
   .tk-option-text { font-size: clamp(20px, 1.85cqw, 28px); }
+  .tk-player-chip { min-width: 0; max-width: clamp(144px, 11.5cqw, 220px); flex: 0 1 auto; }
   .tk-player-name { font-size: 15px; }
   .tk-player-score { font-size: 20px; }
 }
