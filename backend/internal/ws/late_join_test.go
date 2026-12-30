@@ -82,7 +82,7 @@ func TestLateJoinWatchesThenPlaysNextGame(t *testing.T) {
 	// 當局輸入被拒
 	rejected := e.hub.Stats.InputsRejected.Load()
 	input(c, gid, rid, 1, false, map[string]any{})
-	h.none("PLAYER_INPUT", 120*time.Millisecond)
+	h.none("PLAYER_INPUT", c)
 	if e.hub.Stats.InputsRejected.Load() != rejected+1 {
 		t.Fatal("中途加入者的當局輸入應被拒絕並計數")
 	}
@@ -281,7 +281,7 @@ func TestWaitingPlayerReconnects(t *testing.T) {
 		t.Fatalf("等待中重連仍是同一人、仍在觀戰: %v", d["playerId"])
 	}
 	input(c2, gid, rid, 1, false, map[string]any{})
-	h.none("PLAYER_INPUT", 100*time.Millisecond)
+	h.none("PLAYER_INPUT", c2)
 	h.send("ROUND_ABORT", map[string]any{"roundId": rid, "next": true})
 	h.expect("ROUND_NEXT")
 	beginRound(t, h)
@@ -326,7 +326,7 @@ func TestConcurrentLateJoinForLastSeat(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			c.send("JOIN_ROOM", map[string]any{"roomId": h.roomID, "playerName": fmt.Sprintf("搶位%d", i)})
-			deadline := time.After(3 * time.Second)
+			deadline := time.After(waitLimit)
 			for {
 				select {
 				case m := <-c.in:

@@ -52,6 +52,23 @@ func (l *slowListener) Accept() (net.Conn, error) {
 	return c, nil
 }
 
+// newSlowEnv 可以讓指定連線變慢的測試伺服器
+func newSlowEnv(t *testing.T) (*env, *slowListener) {
+	t.Helper()
+	cat, err := catalog.Parse([]byte(testCatalog))
+	if err != nil {
+		t.Fatal(err)
+	}
+	hub := NewHub(room.NewService(8, 6), cat, "http://test")
+	hub.Timing.Countdown = 60 * time.Millisecond
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ServeWS(hub, w, r) }))
+	ln := &slowListener{Listener: srv.Listener}
+	srv.Listener = ln
+	srv.Start()
+	t.Cleanup(srv.Close)
+	return &env{srv: srv, hub: hub}, ln
+}
+
 // 主畫面每秒送 160 則（8 人各 20 則或全體廣播），一支慢手機不能被斷線，最後的鎖定與結算也要到。
 func TestSlowPhoneKeepsFinalStateAndResult(t *testing.T) {
 	cases := []struct {
@@ -68,18 +85,8 @@ func TestSlowPhoneKeepsFinalStateAndResult(t *testing.T) {
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			cat, err := catalog.Parse([]byte(testCatalog))
-			if err != nil {
-				t.Fatal(err)
-			}
-			hub := NewHub(room.NewService(8, 6), cat, "http://test")
-			hub.Timing.Countdown = 60 * time.Millisecond
-			srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ServeWS(hub, w, r) }))
-			ln := &slowListener{Listener: srv.Listener}
-			srv.Listener = ln
-			srv.Start()
-			t.Cleanup(srv.Close)
-			e := &env{srv: srv, hub: hub}
+			e, ln := newSlowEnv(t)
+			hub := e.hub
 
 			h := e.host(t)
 			link := &slowLink{}
