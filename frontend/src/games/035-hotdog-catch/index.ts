@@ -152,6 +152,9 @@ class HotdogCatch implements MiniGame {
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)
+      // 長名字的名牌比 7、8 人的站距還寬，縮到不互蓋
+      const labelW = ch.labelBox()?.w
+      if (labelW) ch.zoomLabel(Math.min(1, (this.scene3d.spacing * 0.97) / labelW))
     })
 
     // 5. 透明 2D HUD 疊加層
@@ -424,6 +427,7 @@ class HotdogCatch implements MiniGame {
     this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
 
     const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.chars.forEach((ch) => ch.zoomLabel(1))
     this.scene3d.podium.placeCharacters(ranks, this.chars, this.particles)
   }
 

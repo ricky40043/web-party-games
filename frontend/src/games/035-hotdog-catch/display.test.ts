@@ -8,7 +8,7 @@ import hotdogGame from './index'
 beforeAll(() => {
   const ctx2d = new Proxy(
     {
-      measureText: (t: string) => ({ width: t.length * 12 }),
+      measureText: (t: string) => ({ width: t.length * 26 }), // 與名牌 26px 中文字寬相當
       createLinearGradient: () => ({ addColorStop() {} }),
       createRadialGradient: () => ({ addColorStop() {} }),
     },
@@ -105,6 +105,8 @@ describe('035-hotdog-catch display', () => {
     game.engine.camera.updateMatrixWorld(true)
 
     expect(game.scene3d.spacing).toBeGreaterThanOrEqual(2.3)
+    // 3D 名牌實際畫出的寬度不超過站距，8 人不互蓋
+    for (const ch of game.chars.values()) expect(ch.labelSprite.scale.x * ch.root.scale.x).toBeLessThanOrEqual(game.scene3d.spacing)
     for (const p of players) {
       const st = game.scene3d.stations.get(p.id)!
       const ch = game.chars.get(p.id)!
