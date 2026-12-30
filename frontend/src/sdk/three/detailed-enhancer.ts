@@ -26,6 +26,8 @@ export interface SupportSurface {
   radius?: number
   cx?: number
   cz?: number
+  /** 山丘、錐體等頂面不平的物件：高度要向下打射線量，不能用外框最高點 */
+  mesh?: THREE.Object3D
 }
 
 /** 113–295 已有獨立背景層（expansion-world），前景層疊放遠景 props/crowd 會造成懸空穿幫，僅單場景或 flat 模式允許擺放。 */
@@ -46,7 +48,7 @@ function isSkippedForSupport(obj: THREE.Object3D): boolean {
   return false
 }
 
-function pushBoxSupport(out: SupportSurface[], box: THREE.Box3, geo: THREE.BufferGeometry) {
+function pushBoxSupport(out: SupportSurface[], box: THREE.Box3, geo: THREE.BufferGeometry, mesh: THREE.Object3D) {
   if (box.isEmpty()) return
   const sx = box.max.x - box.min.x
   const sz = box.max.z - box.min.z
@@ -65,6 +67,7 @@ function pushBoxSupport(out: SupportSurface[], box: THREE.Box3, geo: THREE.Buffe
     surface.cx = (box.min.x + box.max.x) / 2
     surface.cz = (box.min.z + box.max.z) / 2
   }
+  if (isRoundProp(geo) || geo.type === 'ConeGeometry') surface.mesh = mesh
   out.push(surface)
 }
 
@@ -94,11 +97,11 @@ export function collectSupportSurfaces(scene: THREE.Scene, gameId: string): Supp
         obj.getMatrixAt(i, instMat)
         worldMat.multiplyMatrices(obj.matrixWorld, instMat)
         tmpBox.copy(geo.boundingBox).applyMatrix4(worldMat)
-        pushBoxSupport(out, tmpBox, geo)
+        pushBoxSupport(out, tmpBox, geo, obj)
       }
     } else {
       tmpBox.setFromObject(obj)
-      pushBoxSupport(out, tmpBox, geo)
+      pushBoxSupport(out, tmpBox, geo, obj)
     }
   })
 
@@ -108,13 +111,23 @@ export function collectSupportSurfaces(scene: THREE.Scene, gameId: string): Supp
 /** 查詢座標 (x, z) 下方最高合法支撐面頂面高度；無支撐面回傳 null（避免物件懸空）。 */
 export function findSupportSurfaceY(surfaces: readonly SupportSurface[], x: number, z: number, margin = 0.45): number | null {
   let best: number | null = null
+  let ray: THREE.Raycaster | undefined
   for (const s of surfaces) {
+    if (best !== null && s.topY <= best) continue
     if (s.radius !== undefined && s.cx !== undefined && s.cz !== undefined) {
       if (Math.hypot(x - s.cx, z - s.cz) > s.radius - margin) continue
     } else {
       if (x < s.minX + margin || x > s.maxX - margin || z < s.minZ + margin || z > s.maxZ - margin) continue
     }
-    if (best === null || s.topY > best) best = s.topY
+    let y = s.topY
+    if (s.mesh) {
+      ray ??= new THREE.Raycaster()
+      ray.set(new THREE.Vector3(x, s.topY + 1, z), new THREE.Vector3(0, -1, 0))
+      const hit = ray.intersectObject(s.mesh, false)[0]
+      if (!hit) continue
+      y = hit.point.y
+    }
+    if (best === null || y > best) best = y
   }
   return best
 }

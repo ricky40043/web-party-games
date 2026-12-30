@@ -71,4 +71,21 @@ describe('detailed-enhancer 支撐面與懸空佈景防護', () => {
     expect(findSupportSurfaceY(surfaces, 12, 0)).toBeCloseTo(1.5, 3)
     expect(findSupportSurfaceY(surfaces, 0, 0)).toBeNull()
   })
+
+  it('山丘以實際坡面為準：不用外框最高點把樹或觀眾抬到半空', () => {
+    const scene = new THREE.Scene()
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x6fcf6a }))
+    ground.rotation.x = -Math.PI / 2
+    scene.add(ground)
+    const hill = new THREE.Mesh(new THREE.DodecahedronGeometry(8, 1), new THREE.MeshStandardMaterial({ color: 0x4ade80 }))
+    hill.position.set(0, -2, 0)
+    scene.add(hill)
+
+    const surfaces = collectSupportSurfaces(scene, '064-spin-dodge')
+    expect(findSupportSurfaceY(surfaces, 0, 0)!).toBeGreaterThan(5) // 丘頂
+    const slope = findSupportSurfaceY(surfaces, 6, 0)!
+    expect(slope).toBeGreaterThan(1.5)
+    expect(slope).toBeLessThan(3.4) // 圓球在此約 3.3
+    expect(findSupportSurfaceY(surfaces, 7.3, 7.3)).toBeCloseTo(0, 3) // 外框角落其實是平地
+  })
 })
