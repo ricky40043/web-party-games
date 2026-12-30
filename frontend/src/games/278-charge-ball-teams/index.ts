@@ -11,6 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],m=this.mounts.get(id)!;m.root.position.set(p.x,p.out?-Math.min(5,(now-p.hit)*4):.05,p.z);m.root.visible=!p.out||now-p.hit<1;m.sphere.rotation.set(now*p.vz*.5,0,-now*p.vx*.5);const charging=now-this.logic.charge[id]<DASH_SECONDS;if(this.started&&charging&&!m.trail.visible)this.particles.spawnDust(p.x,.1,p.z,5);m.trail.visible=charging;this.faceMove(this.chars.get(id)!,p.vx,p.vz);this.chars.get(id)!.setAnimation(m.trail.visible?'attack':'idle')}this.snapshot(now,{charge:this.logic.charge,teamOf:this.logic.teamOf})}
 protected status(id:string){return this.logic.players[id].out?'已淘汰':'移動有慣性｜按衝撞可強推，但可能滑出'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.members[0].filter(id=>!this.logic.players[id].out).length+' 人｜藍 '+this.logic.members[1].filter(id=>!this.logic.players[id].out).length+' 人｜衝撞有風險',27)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"278-charge-ball-teams",thumbnail:"🔵",instructions:["移動球形載具，碰撞推落對手。","按鍵衝刺，注意慣性及墜落。","最後存活隊伍勝。"],controller:{"type":"joystick","actionButton":"衝撞"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

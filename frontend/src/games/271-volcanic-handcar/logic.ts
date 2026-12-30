@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import {TeamsRound} from '@/sdk/round-216-base'
 type Car={distance:number;speed:number;lean:number;out:boolean}
 export class Logic extends TeamsRound{
@@ -23,5 +24,14 @@ export class Logic extends TeamsRound{
    })
  }
  over(){return super.over()||this.cars.some(q=>q.distance>=this.finishDistance)||this.cars.every(q=>q.out)}
+  details() {
+    return teamResultText(this, s => {
+      const car = this.cars[s]
+      if (car.out) return '脫軌淘汰'
+      return car.distance >= this.finishDistance
+        ? `完賽 ${this.finishDistance} 公尺`
+        : `前進 ${Math.floor(car.distance * 100) / 100} 公尺`
+    })
+  }
  scores(){return this.teamScores(this.cars.map(q=>q.out?0:q.distance))}
 }

@@ -22,8 +22,19 @@ import { Logic as G253 } from './253-open-goal/logic'
 import { Logic as G261 } from './261-boulder-road/logic'
 import { Logic as G262 } from './262-oasis-traps/logic'
 import { Logic as G264 } from './264-duo-ice-sled/logic'
+import { Logic as G269 } from './269-three-touch-volley/logic'
+import { Logic as G270 } from './270-goalie-ice-hockey/logic'
+import { Logic as G271 } from './271-volcanic-handcar/logic'
+import { Logic as G272 } from './272-lava-team-turnstile/logic'
+import { Logic as G275 } from './275-two-axis-portrait/logic'
+import { Logic as G278 } from './278-charge-ball-teams/logic'
+import { Logic as G282 } from './282-shadow-union/logic'
+import { Logic as G290 } from './290-axis-track-race/logic'
+import { Logic as G293 } from './293-equal-slice/logic'
+import { Logic as G294 } from './294-cog-secret-turn/logic'
 
 interface ResultStage {
+  ranks(): { id: string; stat: string; rank: number }[]
   scores(): Record<string, number>
   details(): Record<string, string>
   teams(): Record<string, string>
@@ -44,7 +55,8 @@ function check<G extends TeamsRound>(
       for (const [red, blue] of [[1, 0], [0, 1], [0, 0], [1, 1]]) {
         const g = new Logic(ids, () => 0.42, 60)
         const labels = [red, blue].map((flag, s) => arrange(g, s, flag === 1, red === blue))
-        const stage = Object.assign(game.create({ gameId } as GameContext), { logic: g }) as unknown as ResultStage
+        const ctx = { gameId, players: ids.map(id => ({ id })) } as GameContext
+        const stage = Object.assign(game.create(ctx), { logic: g }) as unknown as ResultStage
         const before = stage.scores()
         const teams = stage.teams()
         const totals = [0, 0]
@@ -55,6 +67,12 @@ function check<G extends TeamsRound>(
           expect(details[id]).toBe((s === 0 ? '紅隊 ' : '藍隊 ') + labels[s])
         }
         expect(Math.sign(totals[0] - totals[1])).toBe(red - blue)
+        const ranks = stage.ranks()
+        expect(ranks).toHaveLength(n)
+        for (const { id, rank, stat } of ranks) {
+          expect(stat).toBe(details[id])
+          expect(rank === 1).toBe(red === blue || [red, blue][Number(teams[id])] === 1)
+        }
         expect(stage.scores()).toEqual(before)
       }
     }
@@ -217,3 +235,102 @@ check('264-duo-ice-sled', G264, (g, s, ahead) => {
   Object.assign(g.sleds[s], { distance: ahead ? 12.5 : 21, out: !ahead })
   return ahead ? '前進 12.5 公尺' : '出界淘汰'
 }, ' 淘汰')
+
+check('269-three-touch-volley', G269, (g, s, ahead) => {
+  g.points[s] = ahead ? 2 : 1
+  return ahead ? "2 分" : "1 分"
+})
+
+check('270-goalie-ice-hockey', G270, (g, s, ahead) => {
+  g.points[s] = ahead ? 2 : 1
+  return ahead ? "進 2 球" : "進 1 球"
+})
+
+check('271-volcanic-handcar', G271, (g, s, ahead) => {
+  g.cars[s].distance = ahead ? g.finishDistance : g.finishDistance - 0.001
+  return ahead ? `完賽 ${g.finishDistance} 公尺` : `前進 ${g.finishDistance - 1}.99 公尺`
+})
+
+check('271-volcanic-handcar', G271, (g, s, ahead) => {
+  Object.assign(g.cars[s], { distance: ahead ? 12.5 : 21, out: !ahead })
+  return ahead ? '前進 12.5 公尺' : '脫軌淘汰'
+}, ' 淘汰')
+
+check('272-lava-team-turnstile', G272, (g, s, ahead, tied) => {
+  const team = g.members[s]
+  for (const id of team) g.players[id].out = true
+  if (ahead && tied) for (const id of team) g.players[id].out = false
+  else if (ahead) g.players[team[0]].out = false
+  return `存活 ${ahead && tied ? team.length : ahead ? 1 : 0}/${team.length} 人`
+})
+
+check('272-lava-team-turnstile', G272, (g, s, ahead) => {
+  const team = g.members[s]
+  if (!ahead) for (const id of team) g.players[id].out = true
+  return `存活 ${ahead ? team.length : 0}/${team.length} 人`
+}, ' 全隊存活')
+
+check('275-two-axis-portrait', G275, (g, s, ahead) => {
+  g.points[s] = ahead ? 217 : 186
+  return ahead ? "精度 217 分" : "精度 186 分"
+})
+
+check('278-charge-ball-teams', G278, (g, s, ahead, tied) => {
+  const team = g.members[s]
+  for (const id of team) g.players[id].out = true
+  if (ahead && tied) for (const id of team) g.players[id].out = false
+  else if (ahead) g.players[team[0]].out = false
+  return `存活 ${ahead && tied ? team.length : ahead ? 1 : 0}/${team.length} 人`
+})
+
+check('278-charge-ball-teams', G278, (g, s, ahead) => {
+  const team = g.members[s]
+  if (!ahead) for (const id of team) g.players[id].out = true
+  return `存活 ${ahead ? team.length : 0}/${team.length} 人`
+}, ' 全隊存活')
+
+check('282-shadow-union', G282, (g, s, ahead) => {
+  g.points[s] = ahead ? 2 : 1
+  return ahead ? "2 分" : "1 分"
+})
+
+check('290-axis-track-race', G290, (g, s, ahead) => {
+  g.cars[s].next = ahead ? 7 : 6
+  return ahead ? '檢查點 6/8' : '檢查點 5/8'
+})
+
+check('290-axis-track-race', G290, (g, s, ahead) => {
+  Object.assign(g.cars[s], { next: ahead ? 9 : 8, finish: ahead ? 32 : 0 })
+  return ahead ? '完賽 8/8' : '檢查點 7/8'
+}, ' 完賽')
+
+check('293-equal-slice', G293, (g, s, ahead) => {
+  g.points[s] = ahead ? 2 : 1
+  return ahead ? "2 分" : "1 分"
+})
+
+check('294-cog-secret-turn', G294, (g, s, ahead) => {
+  g.points[s] = ahead ? 12 : 7
+  return ahead ? "12 分" : "7 分"
+})
+
+for (const [gameId, Logic] of [
+  ['240-quadrant-trap', G240],
+  ['241-roller-jump', G241],
+  ['272-lava-team-turnstile', G272],
+  ['278-charge-ball-teams', G278],
+] as const) {
+  it(gameId + ' 同剩一人時，1/2 領先 1/3', async () => {
+    const game = await loadGame(gameId)
+    const ids = ['a', 'b', 'c', 'd', 'e']
+    const logic = new Logic(ids, () => 0.42, 60)
+    for (const id of ['c', 'd', 'e']) logic.players[id].out = true
+    const ctx = { gameId, players: ids.map(id => ({ id })) } as GameContext
+    const stage = Object.assign(game.create(ctx), { logic }) as unknown as ResultStage
+    for (const { id, rank, stat } of stage.ranks()) {
+      const blue = logic.teamOf[id] === 1
+      expect(rank === 1).toBe(blue)
+      expect(stat).toBe(blue ? '藍隊 存活 1/2 人' : '紅隊 存活 1/3 人')
+    }
+  })
+}

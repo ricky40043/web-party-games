@@ -15,6 +15,7 @@ protected renderGame(_dt:number,now:number){this.mask(this.targets,this.logic.ta
 protected status(id:string){return this.logic.settled?'本輪完成':this.labels[this.logic.role(id)]+'｜左右選輪廓，按疊合'}
 protected visual(id:string){const p=this.logic.players[id],r=this.logic.role(id),v=this.logic.shapes[r][p.cursor],t=this.logic.target(),cells=(bits:number)=>Array.from({length:16},(_,i)=>({text:'',color:bits&(1<<i)?'#c9d7c5':'#485c74'}));return {kind:'grid' as const,title:this.status(id)+' '+(p.cursor+1)+'/8',rows:4,cols:4,cells:cells(v),comparison:cells(t)}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.points[0]+'｜藍 '+this.logic.points[1]+'｜第 '+(this.logic.round+1)+'/5 輪｜兩輪廓聯集符合目標',26)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"282-shadow-union",thumbnail:"🌓",instructions:["左右選擇八種輪廓之一，按疊合。","兩個輪盤圖案聯集要等於目標；錯誤可重新選。","先達指定分數或五輪最高分勝。"],controller:{"type":"joystick","actionButton":"疊合"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

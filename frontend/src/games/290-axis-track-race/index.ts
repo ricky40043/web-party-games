@@ -12,6 +12,7 @@ private checkpointFx=[1,1]
  protected renderGame(dt:number,now:number){for(let s=0;s<2;s++){const q=this.logic.cars[s],r=this.rigs[s];{const dx=q.x-r.car.position.x,dz=q.z-r.car.position.z;if(Math.hypot(dx,dz)>.004){const d=Math.atan2(dx,dz)-r.car.rotation.y;r.car.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*12)}}r.car.position.set(q.x,.09,q.z);if(this.started&&q.next>this.checkpointFx[s]){const v=r.car.getWorldPosition(new THREE.Vector3());this.particles.spawnSparks(v.x,v.y+.4,v.z,0xffd77b,10);if(q.next>8)this.particles.spawnConfetti(v.x,v.y+1,v.z,24)}this.checkpointFx[s]=q.next;r.car.rotation.z=now<q.stun?.12*Math.sin(now*35):0;r.hazards.forEach((m,i)=>{const h=this.logic.hazards(now)[i];m.position.set(h.x,.46,h.z)});r.flags.forEach((m,i)=>(m.material as THREE.MeshStandardMaterial).color.setHex(i<q.next?0x83caa4:0xe9c77e))}this.snapshot(now,{cars:this.logic.cars,path:this.logic.path,hazards:this.logic.hazards(now),teamOf:this.logic.teamOf,roles:Object.fromEntries(this.logic.ids.map(id=>[id,this.logic.role(id)]))})}
 protected status(id:string){const q=this.logic.cars[this.logic.teamOf[id]];return ['左右','上下','雙軸'][this.logic.role(id)]+'控制｜檢查點 '+(q.next-1)+'/8'+(this.now<q.stun?'｜碰撞暈眩':'')}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'雙軸分工｜紅 '+(this.logic.cars[0].next-1)+'/8｜藍 '+(this.logic.cars[1].next-1)+'/8')}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"290-axis-track-race",thumbnail:"🚕",instructions:["隊友各控一軸，單人隊控制雙軸。","沿道路依序通過八個檢查點。","避開移動障礙，先到終點勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
