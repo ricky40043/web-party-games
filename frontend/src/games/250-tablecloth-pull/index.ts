@@ -157,7 +157,7 @@ class Game extends RhythmStage<Logic> {
 
       this.chars.get(id)!.setAnimation(age < 0.26 ? 'swing' : 'idle', 1.7)
     }
-    this.snapshot(now, { target: cue?.at ?? 0, round: this.logic.round, result: this.logic.result })
+    this.snapshot(now, { target: cue?.at ?? 0, round: this.logic.round, dir: cue?.dir, kind: cue?.kind, result: this.logic.result })
   }
 
   protected status(id: string) {
