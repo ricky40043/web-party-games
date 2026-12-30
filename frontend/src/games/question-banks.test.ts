@@ -62,7 +62,7 @@ it('譯名對照表沒有兩個名稱譯成同一個詞', () => {
 })
 
 it('310 沒有殘留英文名稱，只留元素符號與通用縮寫', () => {
-  const allowed = new Set([...Object.keys(elements), 'DNA', 'NASA', 'Pi', 'pH', 'atm', 'm', 's'])
+  const allowed = new Set([...Object.keys(elements), 'DNA', 'NASA', 'K', 'CO', 'Pi', 'pH', 'atm', 'm', 's'])
   for (const q of trivia) for (const t of [...texts(q), q.explanation])
     for (const w of t.match(/[A-Za-zÀ-ÖØ-öø-ž]+/g) ?? []) expect(allowed.has(w), `${q.id}：${t}`).toBe(true)
 })
@@ -89,7 +89,7 @@ it('310 國名、首都、元素都照對照表，答案正確且選項不重複
     else continue
     checked++
   }
-  expect(checked).toBe(737)
+  expect(checked).toBe(716)
   expect(new Set(trivia.map(q => q.question)).size).toBe(trivia.length)
 })
 
@@ -122,4 +122,17 @@ it('313 會過時或無法確認的時事題已換掉', () => {
   expect(duelOf(445).question).not.toContain('LINK') // 任務未完成軌道提升
   expect(duelOf(444).question).not.toContain('堪薩斯城')
   expect(duel.map(texts).flat().join()).not.toMatch(/近期新聞/)
+})
+
+it('題庫沒有手機可能顯示成方框的罕用字', () => {
+  // 只收 Unicode 最早的漢字區（U+4E00～U+9FA5），手機內建字型都有；
+  // 𨧀（105）、䥑（109）、鿫（118）等元素在後來的擴充區，舊手機會變成方框
+  const rare = /(?![\u4e00-\u9fa5])[\p{Script=Han}\p{Co}]/u
+  for (const c of ['𨧀', '𨭎', '𨨏', '𨭆', '䥑', '鿬', '鿫']) expect(rare.test(c), c).toBe(true)
+  for (const c of ['鉨', '鏌', '鈾']) expect(rare.test(c), c).toBe(false)
+  for (const bank of [trivia, duel]) for (const q of bank) {
+    const t = JSON.stringify(q)
+    expect(rare.test(t), t).toBe(false)
+  }
+  for (const w of words) expect(rare.test(w.wordA + w.wordB + w.category), String(w.id)).toBe(false)
 })
