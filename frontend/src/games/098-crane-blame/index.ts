@@ -403,6 +403,9 @@ class CraneBlame implements MiniGame {
     draw.timerBar(g, this.ctx.duration - this.now, this.ctx.duration)
     if (s) {
       const left = s.closedAt !== null ? 0 : Math.max(0, s.end - this.now)
+      // 背景有明有暗，深色字要有底色才看得清
+      draw.roundRect(g, 20, 20, 330, 52, 26, 'rgba(255,255,255,0.8)')
+      draw.roundRect(g, 1260, 20, 560, 52, 26, 'rgba(255,255,255,0.8)')
       draw.text(g, `第 ${s.index + 1}/${total} 段・剩 ${Math.ceil(left)} 秒`, 40, 46, 32, '#123', 'left')
       draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1800, 46, 30, '#123', 'right', 800, 520)
     }
