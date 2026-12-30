@@ -171,8 +171,8 @@ function ensureStyles() {
       padding: 4px 8px 4px 5px;
       border-radius: 14px;
       border: 1px solid rgba(255,255,255,.15);
-      min-width: 108px;
-      max-width: 170px;
+      min-width: 0;
+      max-width: clamp(136px, 11.2cqw, 214px);
     }
     .qa-chip-meta {
       flex: 1 1 auto;
@@ -268,6 +268,11 @@ function ensureStyles() {
       .qa-roster-strip {
         justify-content: flex-start;
       }
+      .qa-player-chip {
+        min-width: 118px;
+        max-width: 176px;
+        flex: 0 0 auto;
+      }
     }
     @container party-stage (min-width: 1180px) and (min-height: 680px) {
       .qa-stage-root .ps-header { padding-top: 12px; padding-bottom: 12px; padding-left: 20px; }
@@ -283,10 +288,26 @@ function ensureStyles() {
       .qa-opt-letter { width: 42px; height: 42px; font-size: 21px; }
       .qa-opt-text { font-size: clamp(20px, 1.9cqw, 28px); }
       .qa-spotlight-slot > .pa-spotlight { width: min(100%, 820px); }
-      .qa-player-chip { padding: 6px 11px 6px 8px; min-width: 140px; max-width: 220px; }
+      .qa-player-chip { padding: 6px 10px 6px 7px; min-width: 0; max-width: clamp(136px, 11.2cqw, 214px); flex: 0 1 auto; }
       .qa-chip-name { font-size: clamp(14px, 1.0cqw, 17px); }
       .qa-chip-status { font-size: clamp(12px, 0.9cqw, 14px); }
       .qa-chip-score { font-size: clamp(17px, 1.25cqw, 21px); }
+    }
+    /* 1280×720 也符合上方大螢幕規則，緊湊規則必須放在它之後才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+      .qa-stage-root .ps-header { padding: 6px var(--ps-safe-top) 6px 14px; }
+      .qa-stage-root .ps-footer { padding: 5px 12px; }
+      .qa-topbar { padding: 6px 12px; }
+      .qa-question-card { padding: 14px 18px 12px; gap: 10px; }
+      .qa-question-text { font-size: clamp(24px, 2.3cqw, 32px); }
+      .qa-opt-card { padding: 10px 14px; min-height: 48px; gap: 10px; }
+      .qa-opt-letter { width: 34px; height: 34px; font-size: 17px; }
+      .qa-opt-text { font-size: clamp(18px, 1.65cqw, 22px); }
+      .qa-player-chip { padding: 4px 7px 4px 5px; gap: 5px; min-width: 0; max-width: 144px; flex: 0 1 auto; }
+      .qa-player-chip .pa-avatar { width: 28px !important; height: 28px !important; }
+      .qa-chip-name { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .qa-chip-status { font-size: 11px; }
+      .qa-chip-score { font-size: 15px; flex-shrink: 0; }
     }
   `
   document.head.appendChild(style)
