@@ -141,8 +141,20 @@ export class PartyCharacter {
   private labelZoom = 1
   private model: AnimatedCharacterModel | null = null
   private attemptedModel = false
+  private modelLoadDeferred = false
   private modelGeneration = 0
   modelQuality: ModelQuality = 'fallback'
+
+  /** 延後觸發非同步 GLB 模型載入（如 8 人總頒獎分幀掛載，避免同幀並發解壓）。 */
+  deferModelLoad() {
+    if (!this.attemptedModel) this.modelLoadDeferred = true
+  }
+
+  /** 解除延後限制並於已掛入場景時立即啟動模型載入。 */
+  beginModelLoad() {
+    this.modelLoadDeferred = false
+    this.tryApprovedModel()
+  }
 
   // Scene-local audit marker. Read only by opt-in QA on the actual rendered game canvas.
   private auditModel() {
@@ -150,7 +162,7 @@ export class PartyCharacter {
   }
 
   private tryApprovedModel() {
-    if (this.attemptedModel || !this.root.parent || !hasPlayableModel(this.player.character)) return
+    if (this.modelLoadDeferred || this.attemptedModel || !this.root.parent || !hasPlayableModel(this.player.character)) return
     this.attemptedModel = true
     this.modelQuality = 'loading'
     this.auditModel()
