@@ -14,6 +14,21 @@ export interface ApprovedCharacterModel {
   ink?: number
 }
 export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {
+  "bear": {
+    "file": "bear.glb",
+    "front": "+Z",
+    "portrait": "bear.webp"
+  },
+  "penguin": {
+    "file": "penguin.glb",
+    "front": "+Z",
+    "portrait": "penguin.webp"
+  },
+  "owl": {
+    "file": "owl.glb",
+    "front": "+Z",
+    "portrait": "owl.webp"
+  },
   "naruto": {
     "file": "naruto.glb",
     "front": "+Z",

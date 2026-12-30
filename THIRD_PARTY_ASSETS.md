@@ -141,3 +141,32 @@ Web Party Games 原創 Blender 模型，使用程式製作曲面與金屬、蜂�
 
 - [boss.sun.queen.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/honey-palace) · 嗡嗡女王，分件動畫 · Web Party Games · CC0-1.0 · `/game-assets/honey-palace/sun-queen.glb` · SHA256 `06bbdc88b8714cb008b6e5bff3fb4480903352bbb1c4c6c2050743e7a7248cf7`
 - [scenery.honey.palace.01](https://github.com/ricky40043/web-party-games/tree/main/frontend/public/game-assets/honey-palace) · 宮殿、蜜泉、花園、蜂蠟地板與金色紋章 · Web Party Games · CC0-1.0 · `/game-assets/honey-palace/honey-palace.glb` · SHA256 `7931a8b4b039b2c9abf994a758899e488733cbca44eb45aa54772669114c911b`
+
+## 原創動物 3D 角色模型（`frontend/public/character-models/`）
+
+下列 3 隻原創動物角色模型與 1024×1024 手繪風貼圖皆由 Web Party Games 於本機 Blender 5.3.1 原創製作（無任何第三方角色 IP 或圖片素材），模型、貼圖與直接由 GLB 算圖之頭像／全身立繪以 **CC0-1.0** 公開；內嵌 10 段必要動作（`idle`、`run`、`jump`、`attack`、`swing`、`hit`、`fall`、`wave`、`victory`、`lose`）係由專案既有 4 組可商用動作包重定向而來，並維持各自原授權條款。
+
+| 角色 ID | 名稱 | 檔案 | 作者 | 授權 | 位元數 | 三角面數 | SHA256 |
+|---|---|---|---|---|---:|---:|---|
+| `bear` | 波波熊（大熊） | `bear.glb` | Web Party Games | CC0-1.0（動作另列） | 1,722,400 | 12,184 | `6736aa0853075abe9430b518fce8408f0128ca53c1a8a36ed648150f6bcaf3bd` |
+| `penguin` | 噗嚕（企鵝） | `penguin.glb` | Web Party Games | CC0-1.0（動作另列） | 1,819,876 | 18,372 | `ae410cc766e3ccad6cd520409a9f4f63832216a7ee6b4105edbf3ded29689c01` |
+| `owl` | 米穀（貓頭鷹） | `owl.glb` | Web Party Games | CC0-1.0（動作另列） | 1,704,740 | 12,296 | `d619826fd5fffcf86e80c541769785fd4c83752ba42320a2b27585eab956ccd6` |
+
+對應 320×320 透明背景立繪（由上方 GLB 直接以 Blender 5.3.1 算圖並轉 WebP，均為 Web Party Games 原創 CC0-1.0）：
+
+| 角色 ID | 檔案 | 位元數 | SHA256 |
+|---|---|---:|---|
+| `bear` | `bear.webp` | 16,218 | `394de3d230951c7f0f0414356198e753fcfa51725c212b456dd2c8d38a0d3e24` |
+| `bear` | `bear-full.webp` | 14,514 | `853263008c61d68c92c1b3df1cdd664f9e9df80be8ae5aa3a472f7d61e851931` |
+| `penguin` | `penguin.webp` | 16,476 | `ad5c5d01a668bb1eb05bb208b622a27b0db6cdac862576b2d95746842e6f7efc` |
+| `penguin` | `penguin-full.webp` | 14,036 | `640bd39c7f26429848ba05a4f1cbf4c26fd563b27e16e627d2debef04d91eca7` |
+| `owl` | `owl.webp` | 15,852 | `1cdc5c92a92f93ded3a7c852fe648ebf7fb625621ee4207eb7f02a1742386e7e` |
+| `owl` | `owl-full.webp` | 13,822 | `f0de1beda4fd1ecae7c98615c05bc0d831b0f6d884a9ae501f8b323ad4a88f0b` |
+
+內嵌 10 段動作來源（維持原授權條款）：
+
+- **Quaternius UAL1 / UAL2**（`jump` / `jump-air`、`attack` / `punch-cross`、`swing` / `chop`、`hit` / `hit-chest`、`fall` / `knockback`）— Quaternius，**CC0-1.0**（https://creativecommons.org/publicdomain/zero/1.0/），來源：https://quaternius.itch.io/universal-animation-library-2
+- **100STYLE**（`idle` / `idle-akimbo`、`lose` / `sad-idle`）— Ian Mason, Sebastian Starke, Taku Komura，**CC-BY-4.0**（https://creativecommons.org/licenses/by/4.0/），來源：https://zenodo.org/records/8127870
+- **ACCAD Motion Capture Lab**（`run` / `run-mocap`）— ACCAD Motion Capture Lab, The Ohio State University，**CC-BY-3.0**（https://creativecommons.org/licenses/by/3.0/），來源：https://accad.ohio-state.edu/research/motion-lab/mocap-system-and-data
+- **CMU Graphics Lab Motion Capture Database**（`wave` / `wave-big`、`victory` / `cheer-open`）— CMU Graphics Lab (NSF EIA-0196217), BVH conversion by B. Hahne，**CMU-free**（https://mocap.cs.cmu.edu/faqs.php），來源：https://mocap.cs.cmu.edu/
+

@@ -42,8 +42,8 @@ describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
     }
   })
 
-  it('全部 176 個可選角色皆有穩定固定對應與代表角色聲部', () => {
-    expect(SELECTABLE_CHARACTERS.length).toBe(176)
+  it('全部 179 個可選角色皆有穩定固定對應與代表角色聲部', () => {
+    expect(SELECTABLE_CHARACTERS.length).toBe(179)
     const cats = new Set<string>()
     for (const id of SELECTABLE_CHARACTERS) {
       const c1 = characterVocalCategory(id)
@@ -52,6 +52,9 @@ describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
       cats.add(c1)
     }
     expect(cats.size).toBeGreaterThanOrEqual(8)
+    expect(characterVocalCategory('bear')).toBe('stage_jazz')
+    expect(characterVocalCategory('penguin')).toBe('cute_quirky')
+    expect(characterVocalCategory('owl')).toBe('opera_baritone')
     expect(characterVocalCategory('vroid-victoria')).toBe('soprano')
     expect(characterVocalCategory('sanji')).toBe('opera_baritone')
     expect(characterVocalCategory('naruto')).toBe('rock')
@@ -111,8 +114,8 @@ describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
     expect(new Set([...map.values()].map((t) => t.id)).size).toBe(12)
   })
 
-  it('3 位新開放與 4 位保留角色加 1 位既有角色同場 8 人 100% 零重複', () => {
-    const eight = ['luffy', 'anya', 'conan', 'usagi', 'tanjiro', 'cc-sakura', 'rimuru', 'vroid-victoria']
+  it('3 位原創動物、3 位新開放與保留角色同場 8 人 100% 零重複', () => {
+    const eight = ['bear', 'penguin', 'owl', 'luffy', 'anya', 'conan', 'usagi', 'tanjiro']
     const map = assignMatchVocals(
       eight.map((character, i) => ({ id: `p${i}`, character })),
       VOCAL_TRACKS,

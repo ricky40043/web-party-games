@@ -48,8 +48,9 @@ test('series portrait opens the first character with single-canvas carousel and 
     await expect(category.getByTestId('character-portrait')).toHaveAttribute('data-character', 'zoro')
     await expect(page.getByTestId('join-character-group-火影忍者').getByTestId('character-portrait')).toHaveAttribute('data-character', 'naruto')
     await expect(page.getByTestId('join-character-group-女生・學院制服').getByTestId('character-portrait')).toHaveAttribute('data-character', 'vroid-cis-meimi')
-    // hidden legacy series are not offered
-    await expect(page.getByTestId('join-character-group-原創動物')).toHaveCount(0)
+    // original animals now include the 3 approved GLB models; hidden series remain excluded
+    await expect(page.getByTestId('join-character-group-原創動物').getByTestId('character-portrait')).toHaveAttribute('data-character', 'bear')
+    await expect(page.getByTestId('join-character-group-美少女戰士')).toHaveCount(0)
     await page.screenshot({path:'test-results/character-picker/mobile-series.png'})
     // tapping a category only unfolds its characters (two per row); tapping one opens the large preview
     await category.tap()

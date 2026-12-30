@@ -9,19 +9,19 @@ describe('selectable roster', () => {
     const restored = ['anya', 'conan', 'rimuru']
     expect(HIDDEN_CHARACTERS.size).toBe(4)
     expect([...HIDDEN_CHARACTERS].sort()).toEqual([...hidden].sort())
-    expect(SELECTABLE_CHARACTERS.length).toBe(176)
+    expect(SELECTABLE_CHARACTERS.length).toBe(179)
     expect(SELECTABLE_CHARACTERS.length).toBe(Object.keys(PLAYABLE_CHARACTER_MODELS).length - HIDDEN_CHARACTERS.size)
     for (const id of SELECTABLE_CHARACTERS) {
       expect(Object.prototype.hasOwnProperty.call(PLAYABLE_CHARACTER_MODELS, id)).toBe(true)
       expect(HIDDEN_CHARACTERS.has(id)).toBe(false)
     }
-    for (const id of ['bunny', 'dino', 'sasuke', ...hidden]) {
+    for (const id of ['bunny', 'cat', 'frog', 'fox', 'panda', 'chick', 'otter', 'dino', 'pig', 'sasuke', ...hidden]) {
       expect(isSelectableCharacter(id)).toBe(false)
       expect(SELECTABLE_CHARACTERS).not.toContain(id)
     }
-    for (const id of [...restored, 'naruto', 'goku', 'pikachu', 'law', 'vroid-savi']) expect(isSelectableCharacter(id)).toBe(true)
+    for (const id of [...restored, 'bear', 'penguin', 'owl', 'naruto', 'goku', 'pikachu', 'law', 'vroid-savi']) expect(isSelectableCharacter(id)).toBe(true)
     for (const id of restored) expect(SELECTABLE_GROUPS).toContain(characterGroup(id))
-    expect(SELECTABLE_GROUPS).toEqual(expect.arrayContaining(['SPY×FAMILY', '名偵探柯南', '轉生史萊姆', '航海王', '鬼滅之刃']))
+    expect(SELECTABLE_GROUPS).toEqual(expect.arrayContaining(['原創動物', 'SPY×FAMILY', '名偵探柯南', '轉生史萊姆', '航海王', '鬼滅之刃']))
     expect(SELECTABLE_GROUPS).not.toContain('美少女戰士')
     expect(SELECTABLE_GROUPS).not.toContain('庫洛魔法使')
     expect(isSelectableCharacter('constructor')).toBe(false)
@@ -35,7 +35,7 @@ describe('selectable roster', () => {
   })
   it('groups and random assignment only use selectable characters', () => {
     for (const g of SELECTABLE_GROUPS) expect(SELECTABLE_CHARACTERS.some(id => characterGroup(id) === g)).toBe(true)
-    expect(SELECTABLE_GROUPS).not.toContain('原創動物')
+    expect(SELECTABLE_GROUPS).toContain('原創動物')
     expect(new Set(SELECTABLE_GROUPS).size).toBe(SELECTABLE_GROUPS.length)
     for (let i = 0; i < 200; i++) {
       const r = i / 200

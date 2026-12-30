@@ -2,7 +2,7 @@ import { bodyTypeOf } from '@/animations/body-type'
 import { CATEGORY_FALLBACKS, VOCAL_TRACKS, type VocalCategory, type VocalTrack } from './vocal-catalog'
 
 /**
- * 180 個可選角色的固定歌聲類別對應（依外型、作品氣質與性別聲部整理）。
+ * 183 個已接入 3D 角色模型（含目前暫時隱藏 4 位；可選 179 位）的固定歌聲類別對應（依外型、作品氣質與性別聲部整理）。
  * - 每個角色永遠屬於固定主類別，換局不變。
  * - 若該類別尚未補入專屬曲目，或同場人數超過該類歌數，會依 CATEGORY_FALLBACKS 挑未重複曲目。
  */
@@ -45,6 +45,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-8400049718397641289': 'soul_rock', // 女賽亞人（超賽 2）
 
   // === 歌劇男中音・戲劇紳士（opera_baritone）===
+  owl: 'opera_baritone', // 米穀（貓頭鷹）
   sanji: 'opera_baritone',
   law: 'opera_baritone',
   'hl-scientist': 'opera_baritone',
@@ -62,6 +63,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-7518183779043534036': 'bass_boss', // 蠍
 
   // === 百老匯爵士・魅力男聲（stage_jazz）===
+  bear: 'stage_jazz', // 波波熊（大熊）
   'drive-vrm-1240506149768638779': 'stage_jazz', // 四代火影
   'drive-vrm-8940454959860112738': 'stage_jazz', // 二代火影 扉間
   'drive-vrm-3815958207988631437': 'stage_jazz', // 程肖宇
@@ -113,6 +115,7 @@ export const CHARACTER_VOCAL_CATEGORY: Readonly<Record<string, VocalCategory>> =
   'drive-vrm-3384082866828365030': 'rock', // Boredtest
 
   // === 可愛搞怪・吉祥物（cute_quirky）===
+  penguin: 'cute_quirky', // 噗嚕（企鵝）
   pikachu: 'cute_quirky',
   anya: 'cute_quirky', // 安妮亞
   'drive-vrm-179792471686646844': 'cute_quirky', // 皮卡丘（VRoid 版）
