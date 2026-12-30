@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 import {spawnRing,StickState,steer,integrate,collideAll,keepInRect,type Body} from '../../sdk/physics'
 export type Letter={id:number;x:number;y:number;value:1|3;landAt:number}
 export type Courier=Body&{id:string;score:number;held:1|3|0}
@@ -16,7 +17,11 @@ export class MailLogic{
  for(const p of ps){const s=this.sticks.get(p.id);steer(p,s.x,s.y,h,35,6.6,5);integrate(p,h);keepInRect(p,-this.halfW,-this.halfH,this.halfW,this.halfH,.1)}
  collideAll(ps,.12)
  for(const p of ps){if(p.held&&Math.hypot(p.x-this.carrier.x,p.y-this.carrier.y)<1.05){const v=p.held;p.score+=v;p.held=0;delivered.push({id:p.id,value:v})}}
- for(const letter of [...this.letters]){if(now<letter.landAt)continue;const p=ps.filter(p=>!p.held&&Math.hypot(p.x-letter.x,p.y-letter.y)<.83).sort((a,b)=>Math.hypot(a.x-letter.x,a.y-letter.y)-Math.hypot(b.x-letter.x,b.y-letter.y))[0];if(p){p.held=letter.value;this.letters=this.letters.filter(l=>l.id!==letter.id);picked.push(p.id)}}
+ for(const letter of [...this.letters]){if(now<letter.landAt)continue;const p=nearest(ps,p=>{
+   if (p.held) return
+   const d=Math.hypot(p.x-letter.x,p.y-letter.y)
+   if(d<.83) return d
+ },this.random);if(p){p.held=letter.value;this.letters=this.letters.filter(l=>l.id!==letter.id);picked.push(p.id)}}
  return {delivered,picked}}
  scores(){return Object.fromEntries(this.ids.map(id=>[id,this.players[id].score]))}
 }
