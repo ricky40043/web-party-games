@@ -25,6 +25,20 @@ const stub = async (id: string, n: number, fields: Record<string, unknown>) => {
   return Object.assign((await loadGame(id)).create(ctx as never), { ctx, ...fields }) as any
 }
 
+it('091 隊伍名單再長，也不碰到補正後帶小數的隊分', async () => {
+  const { g, texts } = recorder()
+  const game = await stub('091-coin-corral', 7, {
+    logic: { teams: [{ name: '紅隊', color: '#f00', members: ['p0', 'p1', 'p2'] }, { name: '藍隊', color: '#00f', members: ['p3', 'p4', 'p5', 'p6'] }], adjustedTeamScores: () => [133.3, 128.5] },
+  })
+  game.drawScoreboard(g)
+  for (const score of ['133.3', '128.5']) {
+    const s = texts.find((x) => x.t === score)!
+    const names = texts.filter((x) => /拍照/.test(x.t) && x.left < s.right && x.right > s.left - 460)
+    expect(names).toHaveLength(2)
+    for (const n of names) expect(n.right, n.t).toBeLessThan(s.left)
+  }
+})
+
 it('075 被滾石擋住的人並排時，標記上的長名字不互蓋', async () => {
   const { g, texts } = recorder()
   // 兩人判定範圍貼在一起時，畫面上約相距 145px

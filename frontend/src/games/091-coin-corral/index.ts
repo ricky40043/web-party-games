@@ -286,12 +286,17 @@ class CoinCorral implements MiniGame {
       const x = i === 0 ? 40 : 1800 - 520
       draw.roundRect(g, x, 18, 520, 80, 22, 'rgba(255,255,255,0.95)', t.color, 6)
       draw.text(g, `🐑 ${t.name}`, x + 24, 58, 34, t.color, 'left', 900)
-      // 每行最多兩人，四人隊分兩行，名字才放得下
+      // 每行最多兩人；隊分可能帶小數，名單只用分數左邊剩下的寬度，每人平分，兩個名字都看得到
+      const measure = draw.canvasMeasure(g, 700)
+      const room = 284 - draw.canvasMeasure(g, 900)(`${adj[i]}`, 46)
       const names = t.members.map((id) => this.ctx.player(id)?.name ?? '')
       const lines = [names.slice(0, 2), names.slice(2)].filter((l) => l.length)
-      lines.forEach((l, k) =>
-        draw.text(g, l.join('・'), x + 200, 58 + (k - (lines.length - 1) / 2) * 26, 20, '#555', 'left', 700, 215),
-      )
+      lines.forEach((l, k) => {
+        const each = (room - 16 * (l.length - 1)) / l.length
+        const size = Math.min(...l.map((n) => draw.fitLabel(measure, n, each, 20, 14).size))
+        const line = l.map((n) => draw.fitLabel(measure, n, each, size, size).text).join('・')
+        draw.text(g, line, x + 200, 58 + (k - (lines.length - 1) / 2) * 26, size, '#555', 'left', 700)
+      })
       draw.text(g, `${adj[i]}`, x + 496, 58, 46, '#3a2a10', 'right', 900)
     })
   }
