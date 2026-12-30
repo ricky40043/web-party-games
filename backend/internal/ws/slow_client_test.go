@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -218,5 +219,81 @@ func TestCongestedQueueMergesOnlyControllerState(t *testing.T) {
 	}
 	if states["r1"]["role"] != "seeker" || states["r2"]["role"] != nil || states["r2"]["n"] != float64(n) {
 		t.Fatalf("最後狀態錯誤: %v", states)
+	}
+}
+
+// 主畫面一直換新的欄位名稱時，合併區不能無限長大；超過上限就照一般訊息排隊，塞滿才斷線。
+func TestPendingStateIsBounded(t *testing.T) {
+	c := newClient(nil, &Hub{})
+	val := json.RawMessage(`"` + strings.Repeat("x", 1000) + `"`)
+	put := func(key string) {
+		raw, _ := json.Marshal(map[string]any{key: val})
+		c.enqueueState("r1", raw, controllerState("r1", json.RawMessage(raw)))
+	}
+	for i := 0; i < stateHighWater; i++ {
+		put("fill")
+	}
+	for i := 0; i < 1000; i++ {
+		put(fmt.Sprintf("k%d", i))
+	}
+	if c.pendingBytes > maxPendingState {
+		t.Fatalf("合併區 %d 位元組，上限 %d", c.pendingBytes, maxPendingState)
+	}
+	if n := len(c.send); n <= stateHighWater || n > sendBuffer/2 {
+		t.Fatalf("佇列 %d 則，應該分批排入", n)
+	}
+	queued := len(c.send)
+	for i := 0; i < 1000; i++ { // 同一欄位一直更新不會長大
+		put("same")
+	}
+	if n := len(c.send); n > queued+1 {
+		t.Fatalf("同一欄位更新多排了 %d 則", n-queued)
+	}
+	seen := map[string]bool{}
+	read := func(p []byte) {
+		var m struct {
+			Data struct{ State map[string]any }
+		}
+		if err := json.Unmarshal(p, &m); err != nil {
+			t.Fatal(err)
+		}
+		for k := range m.Data.State {
+			seen[k] = true
+		}
+	}
+	for len(c.send) > 0 {
+		read(<-c.send)
+	}
+	if p := c.takeDrainedState(); p != nil {
+		read(p)
+	}
+	if len(seen) != 1002 {
+		t.Fatalf("只收到 %d 個欄位，應為 1002", len(seen))
+	}
+}
+
+// 同一個玩家在 targets 裡重複上千次，也只送一則。
+func TestHostToPlayersIgnoresDuplicateTargets(t *testing.T) {
+	e := newEnv(t)
+	h := e.host(t)
+	players := []*tc{e.player(t, h.roomID), e.player(t, h.roomID)}
+	rid, _ := startRound(t, h, players, []string{"g-a"})
+	players[0].expect("ROUND_PLAYING")
+	targets := make([]string, 200)
+	for i := range targets {
+		targets[i] = players[0].playerID
+	}
+	h.send("HOST_TO_PLAYERS", map[string]any{"roundId": rid, "targets": targets, "state": map[string]any{"n": 1}})
+	h.send("HOST_TO_PLAYERS", map[string]any{"roundId": rid, "targets": targets[:1], "state": map[string]any{"n": 2}})
+	got := 0
+	for {
+		m := players[0].expect("CONTROLLER_STATE")
+		if m["state"].(map[string]any)["n"] == float64(2) {
+			break
+		}
+		got++
+	}
+	if got != 1 {
+		t.Fatalf("重複的 targets 送出 %d 則，應為 1", got)
 	}
 }

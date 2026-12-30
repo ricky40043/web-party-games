@@ -171,7 +171,15 @@ export class LabelStack {
 
       if (canShift) {
         const step = Math.min(p.w * 0.58, 0.24)
-        const offsets = [0, -step, step, -step * 1.65, step * 1.65]
+        // 名牌沒有連線指回主人：往旁邊移最多到與鄰居中間，過半就會被認成別人的名字
+        let left = Infinity, rightGap = Infinity
+        for (const o of plates) {
+          if (o.id === p.id) continue
+          const d = o.headX - p.headX
+          if (d <= 0) left = Math.min(left, -d)
+          if (d >= 0) rightGap = Math.min(rightGap, d)
+        }
+        const offsets = [0, -step, step, -step * 1.65, step * 1.65].map((dx) => Math.max(-left * 0.45, Math.min(rightGap * 0.45, dx)))
         let bestScore = Infinity
         for (const dx of offsets) {
           const candX = p.x + dx

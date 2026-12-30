@@ -109,3 +109,16 @@ it('6～8 人聚集時會左右錯開避讓，散開後平滑復原', () => {
     expect(s.c.zoom).toBeCloseTo(1, 1)
   }
 })
+
+it('8 人排排站時名牌不會移到別人頭上', () => {
+  for (const gap of [0.6, 0.9, 1.3, 1.8]) {
+    const seats = Array.from({ length: 8 }, (_, i) => seat((i - 3.5) * gap, (i % 2) * 0.3))
+    new LabelStack().update(camera, new Map(seats.map((s, i) => [`p${i}`, s.c as unknown as PartyCharacter])), 0.016)
+    const heads = seats.map((s) => s.at.clone().setY(1.75).project(camera).x)
+    seats.forEach((s, i) => {
+      const x = s.proj(camera).x
+      const nearest = heads.reduce((best, h, j) => (Math.abs(h - x) < Math.abs(heads[best] - x) ? j : best), 0)
+      expect(nearest, `間距 ${gap}：p${i} 的名牌`).toBe(i)
+    })
+  }
+})

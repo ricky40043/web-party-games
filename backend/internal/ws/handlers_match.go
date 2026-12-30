@@ -723,8 +723,10 @@ func (c *Client) handleHostToPlayers(raw json.RawMessage) {
 			conns = append(conns, p.ConnID)
 		}
 	} else {
+		seen := make(map[string]bool, len(r.Players))
 		for _, id := range req.Targets {
-			if p, ok := r.Players[id]; ok {
+			if p, ok := r.Players[id]; ok && !seen[id] {
+				seen[id] = true
 				conns = append(conns, p.ConnID)
 			}
 		}

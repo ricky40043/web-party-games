@@ -23,6 +23,9 @@ const (
 	droppableHighWater = sendBuffer / 2
 	// 手機狀態積到這麼多就開始合併成一則最新狀態
 	stateHighWater = 32
+	// 合併中的狀態超過這個大小就先排進佇列，避免一直換欄位名稱把記憶體撐大
+	maxPendingState  = 32 * 1024
+	pendingFieldCost = 64 // 每個欄位在 map 裡的固定開銷（估計值）
 )
 
 var upgrader = websocket.Upgrader{
@@ -60,6 +63,7 @@ type Client struct {
 	// 塞車時合併中的手機狀態（同一回合逐欄位取最新）；受 qmu 保護
 	pendingRound string
 	pendingState map[string]json.RawMessage
+	pendingBytes int
 
 	// 以下只在 readPump goroutine 使用
 	limDiscrete   *ratelimit.Bucket
@@ -156,7 +160,16 @@ func (c *Client) enqueueState(roundID string, state json.RawMessage, payload []b
 		c.pendingRound, c.pendingState = roundID, make(map[string]json.RawMessage, len(fields))
 	}
 	for k, v := range fields {
+		if old, ok := c.pendingState[k]; ok {
+			c.pendingBytes -= len(old)
+		} else {
+			c.pendingBytes += len(k) + pendingFieldCost
+		}
+		c.pendingBytes += len(v)
 		c.pendingState[k] = v
+	}
+	if c.pendingBytes > maxPendingState {
+		c.flushStateLocked()
 	}
 }
 
@@ -171,7 +184,7 @@ func (c *Client) takeStateLocked() []byte {
 		return nil
 	}
 	payload := controllerState(c.pendingRound, c.pendingState)
-	c.pendingState = nil
+	c.pendingState, c.pendingBytes = nil, 0
 	return payload
 }
 

@@ -389,7 +389,6 @@ function create(ctx: GameContext): MiniGame {
   let finished = false
   let tickAcc = 0
   let boomSeq = 0
-  let lastBoomSeq = 0
   let lastFxKey = ''
   let lastBombKey = ''
   let lastSpotKey = ''
@@ -523,14 +522,13 @@ function create(ctx: GameContext): MiniGame {
     const pal = heatPalette(snap.heat)
     const holder = engine.getHolder()
 
-    const shouldShake = isBoom && lastBoomSeq !== boomSeq
-    if (shouldShake) lastBoomSeq = boomSeq
-    root.style.animation = shouldShake ? 'tb-screen-shake 0.58s ease-out' : 'none'
+    // 整個引爆階段都掛著同一個動畫（只播一次）；引爆後有人斷線或倒數更新重畫時，震動與閃光才不會被中途清掉
+    root.style.animation = isBoom ? 'tb-screen-shake 0.58s ease-out' : 'none'
 
-    const fxKey = `${isBoom}|${isFinished}|${snap.heat}|${shouldShake ? boomSeq : 0}`
+    const fxKey = `${isFinished}|${isBoom ? `boom${boomSeq}` : snap.heat}`
     if (fxKey !== lastFxKey) {
       lastFxKey = fxKey
-      const flashOverlay = shouldShake
+      const flashOverlay = isBoom
         ? '<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(254,240,138,0.88) 0%,rgba(239,68,68,0.68) 54%,rgba(127,29,29,0.28) 100%);animation:tb-flash 0.58s ease-out forwards;"></div>'
         : ''
       const hotEdge = !isBoom && !isFinished && snap.heat !== 'calm'
