@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { PerspectiveCamera, Sprite, Vector3 } from 'three'
+import { Group, PerspectiveCamera, Sprite, Vector3 } from 'three'
 import { GameRuntime } from '@/sdk/runtime'
 import { RhythmMusic } from '@/sdk/rhythm-music'
 import type { PartyCharacter } from '@/sdk/three/characters'
@@ -29,6 +29,9 @@ const players = Array.from({length:8}, (_,i) => ({
   id:'p'+i, name:'無敵的大和（狼形態）', color:'red', hex:'#ff0000', emoji:'🐰', character:'bunny', avatar:'',
 }))
 interface View {
+  field: Group
+  logic: { crew: string[]; players: Record<string,{x:number;z:number}> }
+  renderGame(dt: number, now: number): void
   engine: {camera: PerspectiveCamera}
   chars: Map<string, PartyCharacter>
 }
@@ -61,7 +64,7 @@ function check(view: View, phase: string) {
   }
 }
 
-it.each([79,82,206,235,243,261])('%i 八人長名在倒數與開局不重疊', async n => {
+async function inspect(n: number, verify: (view: View) => void) {
   const game = await loadGame(playableGames.find(g=>g.number===n)!.gameId)
   let view!: View
   const frames = new Map<number, FrameRequestCallback>()
@@ -89,5 +92,21 @@ it.each([79,82,206,235,243,261])('%i 八人長名在倒數與開局不重疊', a
     expect(rt.isStarted).toBe(true)
     rt.step(.05)
     check(view,'開局')
+    verify(view)
   } finally { rt.destroy() }
-})
+}
+
+it.each([79,82,235,243,261])('%i 八人長名在倒數與開局不重疊', n => inspect(n, () => {}))
+
+it('206 雲隊開局七人留足模型寬度且對稱，玩家座標不變', () => inspect(206, view => {
+  const { crew, players } = view.logic
+  expect(crew).toHaveLength(7)
+  const roots = crew.map(id => view.chars.get(id)!.root)
+  for (const [i,r] of roots.entries()) {
+    const x = players[crew[i]].x
+    expect(x).toBeCloseTo((i-3)*.8)
+    expect(r.position.x).toBeCloseTo(-roots[6-i].position.x)
+    // normalizeCharacterModel 的水平寬度上限為 2.2。
+    if(i) expect(r.position.x-roots[i-1].position.x).toBeGreaterThanOrEqual(2.2*r.scale.x)
+  }
+}))
