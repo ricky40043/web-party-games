@@ -7,6 +7,7 @@ export const JUDGE_Y = 1.48
 export const BUN_BASE_Y = 1.06
 export const BUN_Z = 0.85
 export const CHAR_Z = -0.35
+export const CHAR_OFFSET_X = -0.42
 
 export interface BunStation {
   playerId: string
@@ -470,7 +471,7 @@ export function buildHotdogScene(players: RosterPlayer[], random: () => number):
   }
 
   const n = Math.max(1, players.length)
-  const spacing = n <= 4 ? 3.1 : n === 5 ? 2.7 : n === 6 ? 2.4 : n === 7 ? 2.15 : 1.95
+  const spacing = n <= 4 ? 3.1 : n === 5 ? 2.8 : n === 6 ? 2.6 : n === 7 ? 2.45 : 2.35
   const span = (n - 1) * spacing
 
   const postX = Math.max(7.6, span / 2 + 2.8)

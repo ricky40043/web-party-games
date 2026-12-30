@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { hintPill, statusLine, text, timerBar } from './draw'
+import { fitLabel, fitTwoLineLabel, hintPill, measureApprox, statusLine, text, timerBar } from './draw'
 
 function surface() {
   let px = 0
@@ -148,5 +148,43 @@ describe('text 的寬度上限', () => {
     const tight = drawn('傳說中的漩渦鳴人（仙人模式）', 30, 120)
     expect(tight.out.endsWith('…')).toBe(true)
     for (const max of [300, 200, 120]) expect(drawn('傳說中的漩渦鳴人（仙人模式）', 30, max).width).toBeLessThanOrEqual(max)
+  })
+})
+
+describe('fitLabel & fitTwoLineLabel', () => {
+  it('短名維持 maxSize 不截斷，中等長名先縮字完整顯示', () => {
+    expect(fitLabel(measureApprox, '小明', 140, 20, 12)).toEqual({ text: '小明', size: 20, truncated: false })
+    const mid = fitLabel(measureApprox, '唱歌的Spark', 110, 20, 12)
+    expect(mid.truncated).toBe(false)
+    expect(mid.text).toBe('唱歌的Spark')
+    expect(mid.size).toBeLessThan(20)
+    expect(measureApprox(mid.text, mid.size)).toBeLessThanOrEqual(110)
+
+    const paren = fitLabel(measureApprox, '無敵的大和（狼形態）', 140, 22, 12)
+    expect(paren.truncated).toBe(false)
+    expect(paren.text).toBe('無敵的大和（狼形態）')
+  })
+
+  it('超長名降到 minSize 才加省略號，不硬切也不切壞 emoji', () => {
+    const emojiName = '🎮🎉超級無敵霹靂長名稱測試玩家'
+    const res = fitLabel(measureApprox, emojiName, 110, 20, 12)
+    expect(res.truncated).toBe(true)
+    expect(res.size).toBe(12)
+    expect(res.text.endsWith('…')).toBe(true)
+    expect(measureApprox(res.text, res.size)).toBeLessThanOrEqual(110)
+    expect(() => decodeURIComponent(encodeURIComponent(res.text))).not.toThrow()
+  })
+
+  it('fitTwoLineLabel 先縮字再換兩行顯示全名，兩行仍超寬才在第二行補省略號', () => {
+    const mid = fitTwoLineLabel(measureApprox, '軟綿綿的Crimson', 100, 17, 11)
+    expect(mid.truncated).toBe(false)
+    expect(mid.lines.join('')).toBe('軟綿綿的Crimson')
+    for (const line of mid.lines) expect(measureApprox(line, mid.size)).toBeLessThanOrEqual(100)
+
+    const long = fitTwoLineLabel(measureApprox, '拍照很兇的星野愛（Vega）極長後綴測試', 96, 17, 11)
+    expect(long.truncated).toBe(true)
+    expect(long.lines).toHaveLength(2)
+    expect(long.lines[1].endsWith('…')).toBe(true)
+    for (const line of long.lines) expect(measureApprox(line, long.size)).toBeLessThanOrEqual(96)
   })
 })

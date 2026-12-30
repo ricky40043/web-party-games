@@ -49,6 +49,8 @@ interface Popup {
   text: string
   color: string
   at: number
+  /** 完成／散掉：另占一格，不會被普通判定字蓋掉 */
+  important?: boolean
 }
 
 interface StackSnapshot {
@@ -194,7 +196,7 @@ class SandwichStack implements MiniGame {
     const ch = this.bakery.chars.get(ev.playerId)
 
     if (ev.type === 'stray') {
-      this.popups.push({
+      this.pushPopup({
         playerId: ev.playerId,
         text: ev.lane === 1 ? '蓋錯時機！' : this.logic.wrongPenalty ? `太早／太晚 -${this.logic.wrongPenalty}` : '斷連擊',
         color: '#ff9f9f',
@@ -205,7 +207,7 @@ class SandwichStack implements MiniGame {
         this.animResetAt.set(ev.playerId, this.now + 0.42)
       }
     } else {
-      this.popups.push({
+      this.pushPopup({
         playerId: ev.playerId,
         text: JUDGE_TEXT[ev.judge],
         color: JUDGE_COLOR[ev.judge],
@@ -251,7 +253,7 @@ class SandwichStack implements MiniGame {
       }
 
       if (ev.completed) {
-        this.popups.push({ playerId: ev.playerId, text: '🥪 +500', color: '#ffd23f', at: t + 150 })
+        this.pushPopup({ playerId: ev.playerId, text: '🥪 +500', color: '#ffd23f', at: t + 150, important: true })
         this.ctx.audio.success()
         if (st) {
           const sw = p.sandwiches[ev.note.group]
@@ -278,7 +280,7 @@ class SandwichStack implements MiniGame {
         ch.setAnimation('hit', 1.25)
         this.animResetAt.set(ev.playerId, this.now + 0.55)
       }
-      this.popups.push({ playerId: ev.playerId, text: '💥 散掉了！', color: '#ff4d4d', at: t + 150 })
+      this.pushPopup({ playerId: ev.playerId, text: '💥 散掉了！', color: '#ff4d4d', at: t + 150, important: true })
       this.ctx.audio.fail()
     }
 
@@ -311,6 +313,11 @@ class SandwichStack implements MiniGame {
       },
       [ev.playerId],
     )
+  }
+
+  private pushPopup(next: Popup) {
+    this.popups = this.popups.filter((p) => p.playerId !== next.playerId || !!p.important !== !!next.important)
+    this.popups.push(next)
   }
 
   private lastBroken(id: string) {
@@ -577,19 +584,38 @@ class SandwichStack implements MiniGame {
     // 3. 每位角色的名字膠囊改畫在各自餐檯底部正下方（絕不遮擋疊起來的三明治與食材）
     this.drawBottomNameTags(g, height)
 
-    // 4. 每個玩家餐盤上方的浮動判定文字（完美！/ 很棒！/ 🥪 +500 / 💥 散掉了！）
+    // 4. 每個玩家餐盤上方的浮動判定文字（高對比深底框、限寬、奇偶錯高防互撞）
     const t = this.songMs()
+    const n = this.ctx.players.length
+    const lanePx =
+      n >= 2
+        ? Math.max(
+            120,
+            Math.abs(
+              this.projectToHud(this.bakery.stations.get(this.ctx.players[1].id)!.x, 0.25, 1.48).x -
+                this.projectToHud(this.bakery.stations.get(this.ctx.players[0].id)!.x, 0.25, 1.48).x,
+            ),
+          )
+        : 240
+    const maxPillW = Math.min(200, Math.floor(lanePx * 0.88))
+    const measure = draw.canvasMeasure(g, 800)
     for (const pp of this.popups) {
       if (t < pp.at) continue
       const st = this.bakery.stations.get(pp.playerId)
       if (!st) continue
+      const idx = this.ctx.players.findIndex((p) => p.id === pp.playerId)
       const k = (t - pp.at) / 850
       if (k >= 1) continue
-      const pos = this.projectToHud(st.x, st.targetRing.position.y + 0.95, 0.6)
+      const pos = this.projectToHud(st.x, st.targetRing.position.y + 0.95 + (idx % 2) * 0.48, 0.6)
+      const fitted = draw.fitLabel(measure, pp.text, maxPillW - 18, n >= 6 ? 22 : 30, 14)
+      const pillW = Math.min(maxPillW, Math.max(84, Math.ceil(measure(fitted.text, fitted.size)) + 20))
+      const pillH = fitted.size + 14
+      // 重要訊息往上疊一格；多留 14px 是因為它晚 150ms 起飄
+      const py = pos.y - k * 54 - (pp.important ? pillH + 14 : 0)
       g.save()
       g.globalAlpha = Math.max(0, 1 - k * k)
-      const py = pos.y - k * 54
-      draw.text(g, pp.text, pos.x, py, 34, pp.color)
+      draw.roundRect(g, pos.x - pillW / 2, py - pillH / 2, pillW, pillH, pillH / 2, 'rgba(15, 23, 42, 0.88)', pp.color, 2.5)
+      draw.text(g, fitted.text, pos.x, py + 1, fitted.size, pp.color)
       g.restore()
     }
 
@@ -720,10 +746,21 @@ class SandwichStack implements MiniGame {
   private drawBottomNameTags(g: CanvasRenderingContext2D, height: number) {
     const n = this.ctx.players.length
     const compact = n >= 6
-    const pillW = compact ? 156 : 196
+    const lanePx =
+      n >= 2
+        ? Math.max(
+            140,
+            Math.abs(
+              this.projectToHud(this.bakery.stations.get(this.ctx.players[1].id)!.x, 0.25, 1.48).x -
+                this.projectToHud(this.bakery.stations.get(this.ctx.players[0].id)!.x, 0.25, 1.48).x,
+            ),
+          )
+        : 220
+    const pillW = Math.min(204, Math.max(156, Math.floor(lanePx - 10)))
     const pillH = compact ? 42 : 48
     // 確保名字膠囊在底部排名條（y = height - 106）之上，且緊貼各自餐檯下方
     const maxY = height - 134
+    const measure = draw.canvasMeasure(g, 800)
 
     this.ctx.players.forEach((p, idx) => {
       const st = this.bakery.stations.get(p.id)
@@ -744,9 +781,10 @@ class SandwichStack implements MiniGame {
         p.hex,
         3.5,
       )
-      const shortName = p.name.slice(0, compact ? 4 : 6)
-      const countText = ps ? ` 🥪${ps.completed}` : ''
-      draw.text(g, `${idx + 1}. ${shortName}${countText}`, px, py + 1, compact ? 19 : 22, '#ffffff')
+      // 只縮／截名字，完成數一定完整
+      const line = (name: string) => `${idx + 1}. ${name}${ps ? ` 🥪${ps.completed}` : ''}`
+      const fitted = draw.fitLabel((name, size) => measure(line(name), size), p.name, pillW - 18, compact ? 18 : 22, 12)
+      draw.text(g, line(fitted.text), px, py + 1, fitted.size, '#ffffff')
     })
   }
 

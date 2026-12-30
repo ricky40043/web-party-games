@@ -16,6 +16,7 @@ import {
   BUN_BASE_Y,
   BUN_Z,
   buildHotdogScene,
+  CHAR_OFFSET_X,
   CHAR_Z,
   createSyncHalo,
   createToppingMesh,
@@ -146,11 +147,14 @@ class HotdogCatch implements MiniGame {
     this.ctx.players.forEach((p, i) => {
       const station = this.scene3d.stations.get(p.id)!
       const ch = new three.PartyCharacter(p, i)
-      ch.root.position.set(station.x, 0, CHAR_Z)
-      ch.setFacing(0) // 面向 +Z 鏡頭與熱狗麵包
+      ch.root.position.set(station.x + CHAR_OFFSET_X, 0, CHAR_Z)
+      ch.setFacing(0.22) // 略站熱狗盤左後方並微面向熱狗盤露臉
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)
+      // 長名字的名牌比 7、8 人的站距還寬，縮到不互蓋
+      const labelW = ch.labelBox()?.w
+      if (labelW) ch.zoomLabel(Math.min(1, (this.scene3d.spacing * 0.97) / labelW))
     })
 
     // 5. 透明 2D HUD 疊加層
@@ -199,11 +203,11 @@ class HotdogCatch implements MiniGame {
 
   private getPlayCameraPose(): { pos: THREE.Vector3; look: THREE.Vector3 } {
     const span = this.scene3d.span
-    const camZ = Math.max(12.2, 9.4 + span * 0.68)
-    const camY = Math.max(5.0, 4.4 + span * 0.14)
+    const camZ = Math.max(12.2, 9.8 + span * 0.84)
+    const camY = Math.max(5.0, 4.4 + span * 0.17)
     return {
       pos: new THREE.Vector3(0, camY, camZ),
-      look: new THREE.Vector3(0, 3.25, -0.5),
+      look: new THREE.Vector3(0, 3.15, -0.45),
     }
   }
 
@@ -242,7 +246,7 @@ class HotdogCatch implements MiniGame {
 
     if (ev.type === 'stray') {
       this.ctx.audio.beep(165, 0.06, 'triangle', 0.05)
-      this.popups.push({ playerId: ev.playerId, text: this.logic.wrongPenalty ? `太早／太晚 -${this.logic.wrongPenalty}` : '斷連擊', color: '#ff9f9f', at: t })
+      this.pushPopup({ playerId: ev.playerId, text: this.logic.wrongPenalty ? `太早／太晚 -${this.logic.wrongPenalty}` : '斷連擊', color: '#ff9f9f', at: t })
       if (station) {
         station.flashColor.setHex(0xff4d4d)
         station.flashTimer = 0.28
@@ -255,7 +259,7 @@ class HotdogCatch implements MiniGame {
         this.particles.spawnDust(station.x, 0.2, BUN_Z, 2)
       }
     } else {
-      this.popups.push({ playerId: ev.playerId, text: JUDGE_TEXT[ev.judge], color: JUDGE_COLOR[ev.judge], at: t })
+      this.pushPopup({ playerId: ev.playerId, text: JUDGE_TEXT[ev.judge], color: JUDGE_COLOR[ev.judge], at: t })
       // 移除該音符正在落下的 3D 物件
       this.removeFallingMesh(ev.playerId, ev.note.id)
 
@@ -313,6 +317,11 @@ class HotdogCatch implements MiniGame {
       this.lastSent.set(ev.playerId, t)
       this.ctx.sendToPlayers({ score: `${p.score} 分 · ${p.combo} 連擊` }, [ev.playerId])
     }
+  }
+
+  private pushPopup(next: Popup) {
+    this.popups = this.popups.filter((p) => p.playerId !== next.playerId)
+    this.popups.push(next)
   }
 
   private topping(kind: Topping, half = false) {
@@ -418,6 +427,7 @@ class HotdogCatch implements MiniGame {
     this.ctx.sendToPlayers({ prompt: '🏆 時間到！頒獎典禮！', locked: true })
 
     const ranks = three.rankByScores(this.ctx.players, this.logic.scores(), this.logic.details())
+    this.chars.forEach((ch) => ch.zoomLabel(1))
     this.scene3d.podium.placeCharacters(ranks, this.chars, this.particles)
   }
 
@@ -605,35 +615,50 @@ class HotdogCatch implements MiniGame {
 
     const t = this.songMs()
 
-    // 3. 連擊徽章與判定浮字（3D 投影至各選手上方）
+    // 3. 連擊徽章（置於麵包盤正下方低位）與判定浮字（每人 1 筆、限寬、奇偶錯高防互蓋）
     if (this.started) {
       drawRhythmRail(g, this.phoneNotes, t, '配料落線 · 接住', 156)
+      const n = this.ctx.players.length
+      const lanePx =
+        n >= 2
+          ? Math.max(
+              96,
+              Math.abs(
+                this.projectToHud(this.scene3d.stations.get(this.ctx.players[1].id)!.x, 4.1, BUN_Z, width, height).x -
+                  this.projectToHud(this.scene3d.stations.get(this.ctx.players[0].id)!.x, 4.1, BUN_Z, width, height).x,
+              ),
+            )
+          : 260
       this.ctx.players.forEach((p) => {
         const st = this.logic.players.get(p.id)!
         const station = this.scene3d.stations.get(p.id)
         if (!station) return
         if (st.combo >= 5) {
-          const pos = this.projectToHud(station.x, 3.65, BUN_Z, width, height)
-          draw.roundRect(g, pos.x - 62, pos.y - 22, 124, 38, 19, 'rgba(236, 72, 153, 0.88)', '#ffffff', 2.5)
-          draw.text(g, `${st.combo} 連擊`, pos.x, pos.y - 2, 21, '#ffffff')
+          const pos = this.projectToHud(station.x, 0.45, BUN_Z + 0.35, width, height)
+          draw.roundRect(g, pos.x - 52, pos.y - 18, 104, 34, 17, 'rgba(236, 72, 153, 0.9)', '#ffffff', 2.5)
+          draw.text(g, `${st.combo} 連擊`, pos.x, pos.y - 1, 19, '#ffffff')
         }
       })
 
+      const maxPopupW = Math.floor(lanePx * 0.86)
+      const measure = draw.canvasMeasure(g, 900)
       for (const pp of this.popups) {
         const station = this.scene3d.stations.get(pp.playerId)
         if (!station) continue
+        const idx = this.ctx.players.findIndex((p) => p.id === pp.playerId)
         const k = Math.min(1, Math.max(0, (t - pp.at) / 700))
-        const pos = this.projectToHud(station.x, 4.1 + k * 0.9, BUN_Z, width, height)
+        const pos = this.projectToHud(station.x, 4.2 + (idx % 2) * 0.55 + k * 0.7, BUN_Z, width, height)
+        const fitted = draw.fitLabel(measure, pp.text, maxPopupW, n >= 6 ? 24 : 32, 16)
         g.save()
         g.globalAlpha = 1 - k
         g.lineWidth = 6
-        g.strokeStyle = 'rgba(15, 23, 42, 0.85)'
-        g.font = '900 34px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
+        g.strokeStyle = 'rgba(15, 23, 42, 0.88)'
+        g.font = `900 ${fitted.size}px "PingFang TC", "Noto Sans TC", system-ui, sans-serif`
         g.textAlign = 'center'
         g.textBaseline = 'middle'
-        g.strokeText(pp.text, pos.x, pos.y)
+        g.strokeText(fitted.text, pos.x, pos.y)
         g.fillStyle = pp.color
-        g.fillText(pp.text, pos.x, pos.y)
+        g.fillText(fitted.text, pos.x, pos.y)
         g.restore()
       }
     } else {
