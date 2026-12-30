@@ -309,6 +309,17 @@ function ensureGameStyles(): void {
   .tt-roster-status { font-size: clamp(13px, 0.9cqw, 16px); }
   .tt-roster-score { font-size: clamp(20px, 1.4cqw, 24px); }
 }
+/* 1180～1599 寬時 8 人原本要排兩列，會蓋住揭曉的得分說明：改成一列，名字在上、狀態與分數在下 */
+@container party-stage (min-width: 1180px) and (max-width: 1599px) and (min-height: 680px) {
+  .tt-roster-strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+  .tt-roster-card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 6px; row-gap: 1px; padding: 5px 7px; }
+  .tt-roster-card .pa-avatar { width: 30px !important; height: 30px !important; }
+  .tt-roster-meta { display: contents; }
+  .tt-roster-card .pa-avatar { grid-column: 1; grid-row: 1; }
+  .tt-roster-name { grid-column: 2 / 4; grid-row: 1; font-size: 13px; }
+  .tt-roster-status { grid-column: 1 / 3; grid-row: 2; align-self: center; font-size: 12px; }
+  .tt-roster-score { grid-column: 3; grid-row: 2; font-size: 16px; line-height: 1.2; }
+}
 `
   document.head.appendChild(style)
 }
