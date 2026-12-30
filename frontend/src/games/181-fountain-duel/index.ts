@@ -1,3 +1,4 @@
+import { survivalLabel } from '../result-labels'
 import * as THREE from 'three'
 import { defineGame,draw,type GameContext } from '@/sdk'
 import { box,ball,cylinder } from '@/sdk/expansion-round'
@@ -13,6 +14,9 @@ class Game extends BatchStage<Logic>{
  protected afterCharacters(){for(const [id,g] of this.guns)g.update(!this.logic.players[id].out&&!this.podium.group.visible)}
  destroy(){this.guns.forEach(g=>g.dispose());super.destroy()}
  protected renderGame(_dt:number,now:number){this.jets.forEach((g,i)=>{const s=this.logic.streams[i];g.visible=!!s;if(s){g.position.set(s.x,0,s.z);g.rotation.y=Math.atan2(s.fx,s.fz)}});for(const [i,id] of this.logic.ids.entries()){const p=this.logic.players[id];this.actor(id,p.x,p.out?-.5:0,p.z,now);this.guns.get(id)!.aim(null);if(this.started&&p.out&&!this.splashed.has(id)){this.splashed.add(id);this.particles.spawnSparks(p.x,.15,p.z,0x8beaff,16)}(this.tanks[i].material as THREE.MeshStandardMaterial).color.setHex(p.ammo?0x2aa7db:0xf19a64)}this.snapshot(now)}
+ protected details() {
+  return Object.fromEntries(Object.entries(this.logic.players).map(([id, p]) => [id, survivalLabel(p.out ? p.score : null)]))
+ }
  protected status(id:string){const p=this.logic.players[id];return p.out?'落水淘汰':p.ammo?'水量 '+p.ammo+'/'+this.logic.ammoCapacity+'｜瞄準對手':'水箱空了，按鍵補水'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'水槍有固定彈量　｜　站在圓台上，別掉進水裡！')}
 }

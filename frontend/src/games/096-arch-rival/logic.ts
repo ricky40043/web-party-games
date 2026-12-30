@@ -255,7 +255,7 @@ export class ArchRivalLogic {
     const out: Record<string, string> = {}
     this.tally.forEach((t, id) => {
       const lead = t.leadTurns > 0 ? `當橋主甩下 ${t.knocked} 人．` : ''
-      out[id] = `${lead}撐了 ${t.survived.toFixed(1)} 秒`
+      out[id] = `${lead}撐了 ${t.survived.toFixed(1)} 秒・${Math.round((t.leadPts + t.escPts) * 10) / 10} 分`
     })
     return out
   }

@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,cylinder,mesh,mat} from '@/sdk/expansion-round'
@@ -11,6 +12,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){const p=this.logic.players[this.logic.solo];this.capsule.position.set(p.x,.03,p.z);this.faceMove(this.chars.get(this.logic.solo)!,p.dx,p.dz);this.chars.get(this.logic.solo)!.setAnimation(now-p.hit<HIT_GUARD?'hit':'idle');for(const id of this.logic.crew){const q=this.logic.players[id],m=this.markers.get(id)!;m.position.set(q.x,.08,q.z);m.visible=q.ammo>0}this.flying.forEach((m,i)=>{const q=this.logic.darts[i];m.visible=!!q;if(q)m.position.set(q.x,.1+Math.max(0,q.at-now)*6,q.z)});this.stuck.forEach((m,i)=>{const q=this.logic.stuck[i];m.visible=!!q;if(q)m.position.set(q.x,.12,q.z)});this.snapshot(now,{solo:this.logic.solo,darts:this.logic.darts,stuck:this.logic.stuck})}
 protected status(id:string){return id===this.logic.solo?'膠囊剩 '+this.logic.players[id].hp+' 命｜避開吸盤':'瞄準膠囊｜剩 '+this.logic.players[id].ammo+' 鏢'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'膠囊剩 '+this.logic.players[this.logic.solo].hp+' 命｜落空飛鏢成為障礙')}
-protected teams(){return this.logic.teamOf}
+ protected details() { return duelLabels(this.logic, '膠囊手', '攻方') }
+ protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"247-suction-darts",thumbnail:"🎯",instructions: ({ ammoCapacity }) => ["膠囊手移動閃避。命中後有 0.4 秒保護。",(ammoCapacity ? `攻方每人 ${ammoCapacity} 鏢，` : "攻方")+"用搖桿瞄準，按鍵投鏢。","落空留下吸盤障礙，命中三次攻方勝。"],controller:{"type":"joystick","actionButton":"投鏢"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

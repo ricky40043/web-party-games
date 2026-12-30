@@ -1,3 +1,4 @@
+import { redBlueLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,three,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,mesh,mat,cylinder,clamp} from '@/sdk/expansion-round'
@@ -23,6 +24,9 @@ class Game extends ExpansionRound{
   const palm=(side:number)=>({at:spot(p.x-dir*side*.13,.5,-p.y-dir*(p.half+.01)),fingers:new THREE.Vector3(0,1,dir*.25),palm:new THREE.Vector3(0,0,dir),fist:0})
   c.pin({leftHand:palm(-1),rightHand:palm(1)});c.setAnimation('run')}
  protected renderGame(dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],m=this.paddles.get(id)!,c=this.chars.get(id)!;m.position.set(p.x,.32,-p.y);this.push(id,c,p,dt)}this.puck.position.set(this.logic.puck.x,.16,-this.logic.puck.y);this.puck.rotation.y=now*6;this.engine.canvas.dataset.previewHockey=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),puck:this.logic.puck})}
+ protected details() {
+  return redBlueLabels(this.logic.teamOf, team => ' ' + this.logic.goals[team] + ' 球')
+ }
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.goals.red+' : '+this.logic.goals.blue+' 藍隊｜先'+this.logic.winGoals+'球勝',30)}
 }

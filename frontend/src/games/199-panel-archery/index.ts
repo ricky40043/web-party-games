@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import {pinOn} from '@/animations/core/limb-pin'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
@@ -36,6 +37,7 @@ class Game extends BatchStage<Logic>{
  destroy(){this.held?.dispose();this.fx?.dispose();super.destroy()}
  protected status(id:string){return id===this.logic.solo?this.logic.loaded?'已搭箭｜按下射出':'按一下搭箭':this.logic.players[id].out?'已淘汰':'靶牌隊｜左右躲避'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘靶牌 '+this.logic.crew.filter(id=>!this.logic.players[id].out).length+'/'+this.logic.crew.length)}
+ protected details() { return duelLabels(this.logic, '弓手', '靶牌隊') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"199-panel-archery",thumbnail:"🏹",instructions:["單人弓手左右移動，按一次搭箭，再按一次射出。","團隊靶牌左右閃避，其他靶牌及假牌會阻擋移動或箭矢。","全部真人靶牌被擊中時弓手勝；時間到還有靶牌存活則團隊勝。"],controller:{"type":"joystick","actionButton":"搭箭／射擊"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

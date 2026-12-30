@@ -98,6 +98,7 @@ describe('035 熱狗接接樂：判定', () => {
     expect(p.counts).toEqual({ perfect: 1, great: 1, good: 1, miss: 0 })
     expect(p.stack.map((s) => s.half)).toEqual([false, false, true])
     expect(g.details().a).toContain('2.5 層')
+    expect(g.details().a).toContain(`${g.scores().a} 分`)
   })
 
   it('連擊加成：連擊越多同一判定越高分，亂按會斷連擊並扣分（不低於 0）', () => {

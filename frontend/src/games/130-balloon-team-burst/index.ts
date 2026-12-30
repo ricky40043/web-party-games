@@ -89,7 +89,7 @@ class Game extends ExpansionRound{
  }
  protected scores(){return this.logic.scores()}
  protected teams(){return this.logic.teamOf}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const t=this.logic.teamOf[p.id],group=this.logic.groups.find(g=>g.id===t)!;return [p.id,group.name+' · '+(100*this.logic.pressure[t]/this.logic.target).toFixed(0)+'% · '+this.logic.pumps[p.id].pumps+' 次']}))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>{const t=this.logic.teamOf[p.id],group=this.logic.groups.find(g=>g.id===t)!;return [p.id,group.name+(this.logic.ended&&this.logic.winner===null?'平手 · ':' · ')+(100*this.logic.pressure[t]/this.logic.target).toFixed(0)+'% · '+this.logic.pumps[p.id].pumps+' 次']}))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.1}
  protected disconnect(id:string){this.logic.disconnect(id)}
  protected reconnect(id:string){this.sync(id)}

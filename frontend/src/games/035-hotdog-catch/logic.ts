@@ -221,7 +221,7 @@ export class HotdogLogic {
     const out: Record<string, string> = {}
     this.players.forEach((p, id) => {
       const layers = p.stack.reduce((s, it) => s + (it.half ? 0.5 : 1), 0)
-      out[id] = `${layers} 層 · 最大連擊 ${p.maxCombo}`
+      out[id] = `${layers} 層 · 最大連擊 ${p.maxCombo} · ${p.score} 分`
     })
     return out
   }

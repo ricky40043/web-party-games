@@ -115,7 +115,7 @@ describe('008 觀察力測驗：計分與流程', () => {
     expect(g.answer('b', wrong, 10_200)).toBe(0)
     expect(g.answer('c', q.answer, 19_000)).toBe(30)
     expect(g.scores()).toEqual({ a: 85, b: 0, c: 30 })
-    expect(g.details()).toEqual({ a: '答對 1 題', b: '答對 0 題', c: '答對 1 題' })
+    expect(g.details()).toEqual({ a: '答對 1 題・85 分', b: '答對 0 題・0 分', c: '答對 1 題・30 分' })
   })
 
   it('每人每題只能答一次；觀看期、公布期、名單外、不存在的選項都不算', () => {
@@ -176,7 +176,7 @@ describe('008 觀察力測驗：計分與流程', () => {
     expect(g.tick(now, ms)).toBe('done')
     expect(g.isOver()).toBe(true)
     expect(g.scores()).toEqual({ a: 450, b: 450, c: 0 })
-    expect(g.details().a).toBe('答對 5 題')
+    expect(g.details().a).toBe('答對 5 題・450 分')
     expect(g.tick(now + 1, ms)).toBeNull()
     expect(now).toBeLessThanOrEqual(TOTAL_SEC)
   })

@@ -33,6 +33,11 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],g=this.boats.get(id)!;g.position.set(p.x,.05,this.logic.lane(id));g.rotation.z=-p.dx*.12;this.chars.get(id)!.setAnimation(now<this.logic.stun[id]?'hit':'idle')}const a=this.boats.get(this.logic.solo)!.position.clone().add(new THREE.Vector3(0,.16,.3));for(const id of this.logic.crew){const b=this.boats.get(id)!.position.clone().add(new THREE.Vector3(0,.16,-.3)),v=b.clone().sub(a),r=this.ropes.get(id)!;r.position.copy(a.clone().add(b).multiplyScalar(.5));r.scale.y=v.length();r.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize())}this.items.forEach((m,i)=>{const q=this.logic.items[i];m.visible=!!q;if(q){m.position.set(q.x,.05,q.z);m.userData.coin.visible=q.value>0;m.userData.coin.scale.setScalar(q.value===3?1.4:1);m.userData.log.visible=q.value===0}});this.waves.forEach((m,i)=>{m.position.z=(i*5.81+now*(2.8+.4*Math.sin(i)))%14.8-7.4;m.scale.x=.9+.3*Math.sin(i+now*3)});this.snapshot(now,{items:this.logic.items,solo:this.logic.solo,stun:this.logic.stun})}
 protected status(id:string){return (id===this.logic.solo?'領航船':'拖曳船')+'｜'+(this.now<this.logic.stun[id]?'撞木頭暈眩':'左右移動收金幣')}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'領航船 '+this.logic.total(0)+'｜拖曳隊 '+Number(this.logic.crewScore().toFixed(2))+'（隊伍分數正規化）',26)}
-protected teams(){return this.logic.teamOf}
+ protected details() {
+  const g = this.logic
+  const totals = ['領航船 ' + g.total(0) + ' 分', '拖曳隊折算 ' + Number(g.crewScore().toFixed(2)) + ' 分']
+  return Object.fromEntries(g.ids.map(id => [id, totals[g.side(id)]]))
+ }
+ protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"255-towed-river",thumbnail:"🛶",instructions:["左右移動船身，收取順流金幣。","領船先接觸物品，拖曳船接剩餘金幣。","避開木頭，金袋值3分，隊伍分數正規化。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

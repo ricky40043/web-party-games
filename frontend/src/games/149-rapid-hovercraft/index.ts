@@ -16,7 +16,7 @@ class Game extends ExpansionRound{
  this.logic.obstacles.forEach((o,i)=>{const g=r.obstacles[i],d=o.distance-p.distance;g.visible=o.distance<=this.logic.finish&&d>=-2&&d<26;g.position.set((o.lane-1)*1.5,.04,2.8-d*.27)});r.gears.forEach((g,i)=>(g.material as THREE.MeshStandardMaterial).color.setHex(i<p.gear?0x86efac:0x334155))}
  this.engine.canvas.dataset.previewRiver=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),obstacles:this.logic.obstacles,now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].finishAt!==null?'完賽':this.logic.players[p.id].distance.toFixed(1)+' m']))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.players[p.id].finishAt!==null?'完賽':this.logic.players[p.id].distance.toFixed(2)+' m']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'終點 '+this.logic.finish+' m｜六段速度')}
 }

@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,cylinder} from '@/sdk/expansion-round'
@@ -11,6 +12,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],tackling=id!==this.logic.solo&&now<this.logic.tackle[id],stun=id!==this.logic.solo&&now<this.logic.recover[id]&&!tackling;this.actor(id,p.x,tackling?.21:.04,p.z,now);const c=this.chars.get(id)!;c.root.rotation.x=tackling?1.05:stun?.55:0;if(tackling)c.setAnimation('attack');else if(stun)c.setAnimation('hit');if(id===this.logic.solo&&now<this.logic.boostUntil){this.spark(id,p.x,.2,p.z,0xf9cf69,3);c.setAnimation('run')}}this.football.rotation.z=.12*Math.sin(now*9);this.snapshot(now,{solo:this.logic.solo,boosts:this.logic.boosts,boostUntil:this.logic.boostUntil,tackle:this.logic.tackle,recover:this.logic.recover})}
  protected status(id:string){return id===this.logic.solo?'持球｜剩餘 '+this.logic.boosts+' 次衝刺':this.now<this.logic.recover[id]?'撲擒冷卻中':'瞄準持球手｜按撲擒'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'黃色區域為達陣線｜持球手剩 '+this.logic.boosts+' 次衝刺')}
+ protected details() { return duelLabels(this.logic, '持球手', '防守隊') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"210-touchdown-rush",thumbnail:"🏈",instructions:["持球手跑向另一端黃色達陣區，有限次衝刺可加速。","防守者移動並朝向持球手，按撲擒向前飛撲；撲空後短暫不能移動。","成功達陣持球手勝；被擒或超時防守隊勝。"],controller:{"type":"joystick","actionButton":"衝刺／撲擒"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

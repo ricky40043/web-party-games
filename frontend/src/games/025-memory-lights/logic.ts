@@ -121,7 +121,7 @@ export class MemoryLightsLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.bestLength.forEach((len, id) => (out[id] = len ? `記住 ${len} 個燈` : '第一輪就出局'))
+    this.bestLength.forEach((len, id) => (out[id] = len ? `記住 ${len} 個燈・${Number(this.best.get(id)!.toFixed(3))} 分` : '第一輪就出局'))
     return out
   }
 }

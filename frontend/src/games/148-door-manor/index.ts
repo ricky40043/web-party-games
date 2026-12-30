@@ -1,3 +1,4 @@
+import { raceLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
@@ -15,6 +16,9 @@ class Game extends ExpansionRound{
  protected simulate(_dt:number,now:number){if(this.finishAt===null&&this.logic.over(now)){this.finishAt=now;this.ctx.sendToPlayers({locked:true,prompt:'比賽結束'})}}
  protected renderGame(dt:number,now:number){for(const [id,c] of this.chars){const p=this.logic.players[id],i=this.ctx.players.findIndex(v=>v.id===id),x=X(p.door)+(i%3-1)*.48,z=.9+(i%2)*.6;this.faceMove(c,x-c.root.position.x,z-c.root.position.z,0);c.root.position.lerp(new THREE.Vector3(x,Y(p.floor),z),Math.min(1,dt*13));c.root.scale.setScalar(.66);c.setAnimation(p.finishAt!==null?'victory':now<p.flashUntil?'jump':'idle');if(now<p.flashUntil&&p.floor<this.logic.floors){const d=this.doors[p.floor][p.door];d.rotation.y=Math.sin(now*12)*.12}else if(p.floor<this.logic.floors)this.doors[p.floor][p.door].rotation.y=0}
  this.engine.canvas.dataset.previewManor=JSON.stringify({players:this.ctx.players.map(p=>this.logic.players[p.id]),now})}
+ protected details() {
+  return raceLabels(this.logic.players, p => `通過 ${p.floor}/${this.logic.floors} 層`)
+ }
  protected scores(){return this.logic.scores()}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=.8}
  protected reconnect(id:string){this.prompt(id,'選門並進入',undefined,this.finishAt!==null)}

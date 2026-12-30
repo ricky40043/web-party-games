@@ -14,5 +14,6 @@ players:Record<string,P>;waves:Wave[]=[];pending=0;strong=false;cool=0
  }
  step(dt:number,now:number){this.now=now;if(this.over())return;if(this.pending&&now>=this.pending){this.waves.push({r:.8,force:this.strong?2.6:1.05,hit:[]});this.pending=0;this.cool=now+.55}for(const id of this.ids){if(id===this.solo)continue;const p=this.players[id];if(p.out)continue;const n=Math.max(1,Math.hypot(p.dx,p.dy));p.x+=p.dx*3.3*dt/n;p.y+=p.dy*3.3*dt/n;const rad=Math.hypot(p.x,p.y);if(rad<2){const a=Math.atan2(p.y,p.x);p.x=Math.cos(a)*2;p.y=Math.sin(a)*2}}for(const w of this.waves){const old=w.r;w.r+=dt*6;for(const id of this.ids){if(id===this.solo||w.hit.includes(id))continue;const p=this.players[id],rad=Math.hypot(p.x,p.y);if(!p.out&&rad>=old-.2&&rad<=w.r+.2){w.hit.push(id);if(now>=p.jumpUntil){const a=Math.atan2(p.y,p.x);p.x+=Math.cos(a)*w.force;p.y+=Math.sin(a)*w.force}}}}this.waves=this.waves.filter(w=>w.r<=7.2);for(const id of this.ids)if(id!==this.solo&&Math.hypot(this.players[id].x,this.players[id].y)>6.7)this.players[id].out=true}
  over(){return this.now>=this.duration||this.ids.every(id=>id===this.solo||this.players[id].out)}
- scores(){const soloWin=this.ids.every(id=>id===this.solo||this.players[id].out);return Object.fromEntries(this.ids.map(id=>[id,id===this.solo?(soloWin?12:0):(soloWin?0:12/(this.ids.length-1))]))}
+ soloWon(){return this.ids.every(id=>id===this.solo||this.players[id].out)}
+ scores(){const soloWin=this.soloWon();return Object.fromEntries(this.ids.map(id=>[id,id===this.solo?(soloWin?12:0):(soloWin?0:12/(this.ids.length-1))]))}
 }

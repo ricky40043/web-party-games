@@ -74,6 +74,7 @@ describe('096 拱門平衡', () => {
     expect(g.isOver(61)).toBe(true)
     expect(g.scores()).toEqual({ a: 100, b: 100 })
     expect(g.details().a).toContain('甩下 0 人')
+    expect(g.details().a).toContain(`${g.scores().a} 分`)
   })
 
   it('斷線釋放輸入、非法輸入當 0、名單外的人被忽略', () => {

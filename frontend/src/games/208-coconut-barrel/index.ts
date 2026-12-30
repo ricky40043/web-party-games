@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
@@ -12,6 +13,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.05,p.z,now);if(id!==this.logic.solo&&now<this.logic.stunned[id])this.chars.get(id)!.setAnimation('hit')}const p=this.logic.players[this.logic.solo];this.barrel.rotation.z+=p.vx*.045;this.barrel.rotation.x+=p.vz*.045;this.tops.forEach((m,i)=>{m.rotation.z=Math.max(0,this.logic.trees[i].ready-now)*Math.sin(now*20)*.11});this.fruit.forEach((m,i)=>{const q=this.logic.drops[i],s=this.shadows[i];if(this.started&&m.visible&&!q)this.particles.spawnDust(m.position.x,.1,m.position.z,6);m.visible=s.visible=!!q;if(q){const f=this.logic.fallProgress(q,now);m.position.set(q.x,2.85-f*f*2.6,q.z);s.position.set(q.x,.055,q.z);s.scale.setScalar(.8+f*.3)}});this.snapshot(now,{solo:this.logic.solo,trees:this.logic.trees,drops:this.logic.drops,stunned:this.logic.stunned})}
  protected status(id:string){return id===this.logic.solo?'木桶｜留意黃色落點':this.now<this.logic.stunned[id]?'暈眩中':'靠近椰樹按重踏'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'黃色圓圈預告落果｜木桶撐到時間結束',27)}
+ protected details() { return duelLabels(this.logic, '木桶手', '攻方') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"208-coconut-barrel",thumbnail:"🥥",instructions: ({ warningMs }) => ["木桶手移動有慣性，留意樹下黃色落果預警。","跑到椰樹旁重踏，"+(warningMs ? `果實在 ${warningMs/1000} 秒後落下` : "果實會落下")+"。附近隊友會暈眩。","一次落果命中木桶即攻方勝，30秒內未中則木桶手勝。"],controller:{"type":"joystick","actionButton":"重踏"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

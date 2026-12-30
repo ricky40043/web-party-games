@@ -72,6 +72,14 @@ describe('304-who-is-spy logic', () => {
     const res = engine.getResult()
     expect(res.scores[civilians[0].id]).toBe(100)
     expect(res.scores[spy.id]).toBe(20)
+    expect(res.details![spy.id]).toContain('第 1 輪出局')
+    expect(res.details![civilians[0].id]).toContain('存活')
+    // 同陣營同勝負但存活與出局不同分，文字要分得出來
+    civilians[1].alive = false
+    civilians[1].eliminatedRound = 1
+    const split = engine.getResult()
+    expect(split.scores[civilians[1].id]).toBe(70)
+    expect(split.details![civilians[1].id]).not.toBe(split.details![civilians[0].id])
   })
 
   it('平票首輪無人淘汰，連兩輪平票則強制破冰淘汰', () => {

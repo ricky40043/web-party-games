@@ -137,7 +137,7 @@ describe('098 起重機危機', () => {
         expect(g.ledger.records.get(id)!.length).toBe(Math.min(4, n))
         expect(sc[id]).toBeCloseTo((Math.min(4, n) - (hunters.has(id) ? 1 : 0)) * 100, 0)
       }
-      expect(g.details()[g.ids[0]]).toContain('被砸 0 次')
+      for (const id of g.ids) expect(g.details()[id]).toMatch(new RegExp(`被砸 0 次・${sc[id]} 分$`))
     }
   })
 

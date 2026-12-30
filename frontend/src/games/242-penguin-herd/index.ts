@@ -11,6 +11,10 @@ private bird(root:THREE.Group,r:number){const m=ball(root,r,0x40536a,0,r,0);m.sc
 protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.duration,this.ctx.options?.birdCount);this.arena(14,14,0xdcecf2);for(const x of [-5.8,5.8])box(this.field,.36,.62,12,0x9ab9cc,x,.3,0);box(this.field,11.6,.62,.36,0x9ab9cc,0,.3,-5.8);for(const x of [-3.55,3.55])box(this.field,4.65,.62,.36,0x9ab9cc,x,.3,5.3);box(this.field,2.45,.05,1.5,0xb4d9cf,0,.05,5.9);const parent=new THREE.Group();this.field.add(parent);parent.position.set(0,.05,6.65);this.bird(parent,.54);for(let i=0;i<this.logic.birds.length;i++){const g=new THREE.Group();this.field.add(g);this.bird(g,.26);this.birds.push(g)}this.characters(.72);this.camPos.set(0,21,23);this.camLook.set(0,.3,0)}
 private homeFx=new Set<number>()
  protected renderGame(_dt:number,now:number){this.birds.forEach((m,i)=>{const q=this.logic.birds[i],x=q.home?(i%4-1.5)*.47:q.x,z=q.home?5.85+Math.floor(i/4)*.35:q.z;const dx=x-m.position.x,dz=z-m.position.z;if(Math.hypot(dx,dz)>.01)m.rotation.y=Math.atan2(dx,dz);m.position.set(x,.05+(!q.home?.035*Math.sin(now*15+i):0),z);if(this.started&&q.home&&!this.homeFx.has(i)){this.homeFx.add(i);this.particles.spawnSparks(x,.5,z,0xdff7ff,8)}});for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.06,p.z,now)}this.snapshot(now,{birds:this.logic.birds})}
+ protected details() {
+  const text = `全隊歸巢 ${this.logic.birds.filter(q => q.home).length}/${this.logic.birds.length} 隻`
+  return Object.fromEntries(this.logic.ids.map(id => [id, text]))
+ }
 protected status(_id:string){return '已歸巢 '+this.logic.birds.filter(q=>q.home).length+'/'+this.logic.birds.length+'｜從後方驅趕'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'合作歸巢 '+this.logic.birds.filter(q=>q.home).length+'/'+this.logic.birds.length+'｜南方中央出口',27)}
 

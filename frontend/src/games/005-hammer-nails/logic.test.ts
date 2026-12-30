@@ -40,7 +40,7 @@ describe('005 敲釘子', () => {
     const r = g.swing('a', 1, 300, 0.3) // 敲 60，超出 20
     expect(r).toMatchObject({ kind: 'flush', perfect: false, overshoot: 20 })
     expect(g.baseScore('a')).toBe(1)
-    expect(g.details().a).toBe('釘平 1 根（完美 0）')
+    expect(g.details().a).toBe('釘平 1 根（完美 0）・敲 2 下')
   })
 
   it('超出剛好 25 仍算釘平；超過 25 敲彎、不算並冷卻', () => {

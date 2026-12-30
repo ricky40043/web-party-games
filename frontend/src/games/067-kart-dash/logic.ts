@@ -589,9 +589,9 @@ export class KartDashLogic {
     for (const id of this.order) {
       const k = this.karts.get(id)!
       if (k.finishedAt !== null) {
-        out[id] = `🏁 ${this.lapCount} 圈（${k.finishedAt.toFixed(1)}s）`
+        out[id] = `🏁 ${this.lapCount} 圈（${k.finishedAt.toFixed(2)}s）`
       } else {
-        out[id] = `第 ${k.laps}/${this.lapCount} 圈（${Math.round(k.lapProgress * 100)}%）`
+        out[id] = `第 ${k.laps}/${this.lapCount} 圈（${(k.lapProgress * 100).toFixed(1)}%）`
       }
     }
     return out

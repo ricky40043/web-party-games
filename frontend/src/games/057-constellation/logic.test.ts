@@ -120,7 +120,7 @@ describe('057 星座連線', () => {
       t += 20
     }
     expect(g.isOver(t)).toBe(true)
-    expect(g.details().a).toBe('連成 1 個星座')
+    expect(g.details().a).toBe(`連成 1 個星座・${g.scores().a} 分`)
   })
 
   it('離線的人不擋提前公布；時間到直接結束；沒人完成全部 0 分同分', () => {

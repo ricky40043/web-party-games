@@ -351,7 +351,7 @@ export class DefuseLogic {
     this.ids.forEach((id) => {
       const t = this.teamOf.get(id)
       if (!t) return
-      const time = t.finishedAt !== null ? `｜${t.finishedAt.toFixed(1)} 秒` : ''
+      const time = t.finishedAt !== null ? `｜${t.finishedAt.toFixed(2)} 秒` : ''
       out[id] = `${t.team.name} 拆 ${t.defused} 顆${time}｜剪對 ${this.correctCuts.get(id) ?? 0}`
     })
     return out

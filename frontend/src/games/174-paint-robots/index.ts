@@ -1,3 +1,4 @@
+import { redBlueLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,cylinder} from '@/sdk/expansion-round'
@@ -10,6 +11,9 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){const before=this.logic.targets.map(t=>t.team);this.logic.step(dt,now);this.logic.targets.forEach((t,i)=>{if(t.team!==before[i]&&t.team){const color=t.team==='red'?0xf16f85:0x62b4fa;this.particles.spawnSparks(t.x,.6,-t.y,color,9)}})}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){this.targets.forEach((m,i)=>{const q=this.logic.targets[i];m.g.position.set(q.x,Math.sin(now*8+i)*.045,-q.y);m.g.rotation.y=Math.atan2(q.vx,-q.vy);(m.body.material as THREE.MeshStandardMaterial).color.setHex(q.team==='red'?0xf16f85:q.team==='blue'?0x62b4fa:0xe0dacb)});this.shots.forEach((m,i)=>{const s=this.logic.shots[i];m.visible=!!s;if(s){m.position.set(s.x,.58,-s.y);(m.material as THREE.MeshStandardMaterial).color.setHex(s.team==='red'?0xf16f85:0x62b4fa)}});for(const [id,g] of this.guns){const p=this.logic.players[id];g.position.set(p.x,0,-p.y);this.chars.get(id)!.setAnimation(now<p.stun?'hit':now-p.last<.16?'attack':'idle')}this.engine.canvas.dataset.previewPaint=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),targets:this.logic.targets})}
+ protected details() {
+  return redBlueLabels(this.logic.teamOf, team => ' ' + this.logic.count(team) + ' 個')
+ }
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅色 '+this.logic.count('red')+' ｜ 藍色 '+this.logic.count('blue')+' ｜ 未染 '+(this.logic.targetsCount-this.logic.count('red')-this.logic.count('blue')))}
 }

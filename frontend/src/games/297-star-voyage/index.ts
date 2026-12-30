@@ -128,7 +128,7 @@ class StarVoyage implements MiniGame {
   if(this.flight.canvas.dataset.assetStatus==='failed')draw.text(g,'部分美術載入失敗',w-24,91,22,'#f5ce91','right')
  }
  pause(){} resume(){} onPlayerDisconnected(){}
- getResult(){if(!this.done||this.now<43)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,map] of this.judged){const s=stats(this.chart.notes,map);scores[id]=s.score;details[id]='準度 '+s.accuracy+'%・接住 '+s.caught+'・最高連擊 '+s.maxCombo}return {scores,details}}
+ getResult(){if(!this.done||this.now<43)return null;const scores:Record<string,number>={},details:Record<string,string>={};for(const [id,map] of this.judged){const s=stats(this.chart.notes,map);scores[id]=s.score;details[id]='準度 '+s.accuracy+'%・接住 '+s.caught+'・最高連擊 '+s.maxCombo+'・'+s.score+' 分'}return {scores,details}}
  destroy(){this.ctx.music?.stopMetronome();this.ctx.audio.setRhythmTrack?.([]);this.flight?.dispose()}
 }
 export default defineGame({

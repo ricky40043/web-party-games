@@ -2,6 +2,7 @@
 /**
  * 主畫面右側有兩個平台介面會蓋住遊戲：右上角設定齒輪與「加入房號」側標。
  * 這支測試把每一款從開局跑到頒獎，記下 Canvas 上所有固定的文字、面板與圖片，落進那兩塊範圍就失敗。
+ * 同一趟 8 人局也量名牌：名牌離別人的頭比離自己近，觀眾就會認錯人。調鏡頭、站位或 label-stack 時會擋下來。
  * 新遊戲被擋下時：右側面板用 `draw.safeRight(top, bottom)` 算右緣；DOM 遊戲沿用 `--ps-safe-top`／`--ps-safe-side`。
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -120,6 +121,33 @@ function scanSprites() {
   }
 }
 
+/** 名牌錯認統計：shown 是量到的名牌數，wrong 是離別人的頭比離自己近的。 */
+const plates = { shown: 0, wrong: 0 }
+const total = { shown: 0, wrong: 0 }
+
+function scanPlates() {
+  for (const e of engines) {
+    e.scene.updateMatrixWorld(true)
+    const found: { head: number; plate: number }[] = []
+    e.scene.traverseVisible((o) => {
+      if (!o.userData.partyCharacterAudit) return
+      const plate = o.children.find((c) => c instanceof THREE.Sprite && c.visible)
+      if (!plate) return
+      const x = (v: THREE.Vector3) => ((v.project(e.camera).x + 1) * W) / 2
+      found.push({ head: x(o.localToWorld(new THREE.Vector3(0, 1.75, 0))), plate: x(plate.getWorldPosition(new THREE.Vector3())) })
+    })
+    // 名牌只在 6 人以上靠近時才會左右錯開
+    if (found.length < 6) continue
+    for (const a of found) {
+      const own = Math.abs(a.plate - a.head)
+      const other = Math.min(...found.filter((b) => b !== a).map((b) => Math.abs(a.plate - b.head)))
+      plates.shown++
+      // 20px 內看起來仍在自己頭上；多 8px 才算明顯偏向別人
+      if (own > 20 && own > other + 8) plates.wrong++
+    }
+  }
+}
+
 async function play(id: string, n: number) {
   const seen = new Map<string, { steps: Set<number>; box: number[] }>()
   let t = 0, step = 0
@@ -137,6 +165,7 @@ async function play(id: string, n: number) {
     }
   }
   engines.clear()
+  plates.shown = plates.wrong = 0
   const game = await loadGame(id)
   const stage = document.createElement('div')
   document.body.append(stage)
@@ -174,6 +203,7 @@ async function play(id: string, n: number) {
     due.forEach((e) => e.fn())
     for (let k = 1; k <= 2; k++) g.update(0.1, t - dt + (dt * k) / 2)
     if (step % 4 === 0) scanSprites()
+    if (step % 3 === 0) scanPlates()
     done = !!g.getResult?.()
   }
   g.destroy()
@@ -193,7 +223,15 @@ describe('右側安全區', () => {
   it.each(catalog.map((g) => g.gameId))('%s 的固定文字與面板不會被齒輪或房號側標蓋住', async (id) => {
     const hits = [...(await play(id, 2)), ...(await play(id, 8))]
     expect(hits.filter((h) => !ALLOWED[id]?.match.test(h.replace(/^\d 人：/, '')))).toEqual([])
+    // 最後一趟是 8 人局。角色交錯的瞬間難免有幾塊來不及移回，超過一成就是持續認錯人
+    total.shown += plates.shown
+    total.wrong += plates.wrong
+    expect(plates.wrong, `${plates.shown} 塊名牌有 ${plates.wrong} 塊離別人比離自己近`).toBeLessThanOrEqual(plates.shown * 0.1)
   }, 30000)
+
+  it('全部遊戲合計，離別人比離自己近的名牌不到千分之三', () => {
+    expect(total.wrong, `${total.shown} 塊中有 ${total.wrong} 塊`).toBeLessThanOrEqual(total.shown * 0.003)
+  })
 })
 
 describe('DOM 舞台的右側留白', () => {

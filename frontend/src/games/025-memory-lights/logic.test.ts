@@ -80,7 +80,7 @@ describe('025 記憶燈號', () => {
     expect(s.a).toBe(4.5)
     expect(s.b).toBe(3.7)
     expect(s.a).toBeGreaterThan(s.b)
-    expect(g.details()).toEqual({ a: '記住 4 個燈', b: '記住 3 個燈' })
+    expect(g.details()).toEqual({ a: '記住 4 個燈・4.5 分', b: '記住 3 個燈・3.7 分' })
   })
 
   it('同長度比速度；同長度同秒數同分', () => {

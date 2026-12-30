@@ -150,7 +150,7 @@ export class RotateLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
-    this.ids.forEach((id) => (out[id] = `完成 ${this.solvedCount(id)} / ${this.questionCount} 題`))
+    this.ids.forEach((id) => (out[id] = `完成 ${this.solvedCount(id)} / ${this.questionCount} 題・${this.total(id)} 分`))
     return out
   }
 }

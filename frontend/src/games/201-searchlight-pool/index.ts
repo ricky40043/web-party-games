@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,cylinder} from '@/sdk/expansion-round'
@@ -11,6 +12,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){const p=this.logic.players[this.logic.solo],diving=now<this.logic.diveUntil;this.actor(this.logic.solo,p.x,.18,p.z,now);const c=this.chars.get(this.logic.solo)!;c.root.visible=!diving;c.setAnimation(diving?'idle':'run');this.bubbles.forEach((b,i)=>{b.visible=diving&&this.logic.diveUntil-now>1.6;b.position.set(p.x+Math.sin(i*2)*.4,.25+(now*2+i*.17)%1,p.z+Math.cos(i*2)*.4)});for(const [id,rig] of this.lamps){const q=this.logic.players[id],end=new THREE.Vector3(q.x,.2,q.z),delta=rig.origin.clone().sub(end);rig.disc.position.copy(end);rig.cone.position.copy(end.clone().add(rig.origin).multiplyScalar(.5));rig.cone.scale.y=delta.length();rig.cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());this.chars.get(id)!.setAnimation('idle')}this.snapshot(now,{solo:this.logic.solo,diving,diveUntil:this.logic.diveUntil,required:this.logic.required})}
  protected status(id:string){return id===this.logic.solo?this.now<this.logic.diveUntil?'潛水中':this.now<this.logic.breathUntil?'換氣中':'可移動｜按潛水':'探照燈｜需要 '+this.logic.required+' 盞同時照到'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'需要 '+this.logic.required+' 盞燈重疊泳者｜注意氣泡與出水',27)}
+ protected details() { return duelLabels(this.logic, '泳者', '燈手隊') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"201-searchlight-pool",thumbnail:"🔦",instructions:["泳者搖桿移動，按潛水可短暫隱藏，浮起呼吸時短暫不能移動。","燈手移動自己的探照圈，需要指定數量的光圈同時覆蓋泳者才捕獲。","30秒內未捕獲則泳者勝；潛水有3.5秒冷卻。"],controller:{"type":"joystick","actionButton":"潛水"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -370,7 +370,7 @@ export class ObstacleRunLogic {
     const details: Record<string, string> = {}
     for (const p of this.players) {
       scores[p.id] = this.getScore(p)
-      details[p.id] = `${Math.round(p.distance)}m · 閃避 ${p.dodgedCount} 次（完美 ${p.perfectCount}）`
+      details[p.id] = `${Math.floor(p.distance)}m · 閃避 ${p.dodgedCount} 次（完美 ${p.perfectCount}）`
     }
     return { scores, details }
   }

@@ -789,7 +789,7 @@ class LaundryRhythm implements MiniGame {
   for (const [id, judged] of this.scores) {
    const s = stats(this.chart.notes, judged)
    scores[id] = s.score
-   details[id] = '潔淨 ' + s.clean + '%・最高連擊 ' + s.maxCombo
+   details[id] = '潔淨 ' + s.clean + '%・最高連擊 ' + s.maxCombo + '・' + s.score + ' 分'
   }
   return { scores, details }
  }

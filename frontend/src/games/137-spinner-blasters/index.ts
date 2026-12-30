@@ -17,7 +17,7 @@ class Game extends ExpansionRound{
  this.bolts.forEach((m,i)=>{const b=this.logic.bolts[i];m.visible=!!b;if(b){m.position.set(b.x,.85,b.y);m.rotation.y=Math.atan2(b.dx,b.dy)}})
  this.engine.canvas.dataset.previewBlasters=JSON.stringify({players:this.ctx.players.map(p=>this.logic.turrets[p.id]),now})}
  protected scores(){return this.logic.scores()}
- protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.turrets[p.id].hp+' / 3 生命']))}
+ protected details(){return Object.fromEntries(this.ctx.players.map(p=>[p.id,this.logic.turrets[p.id].hp>0?'存活（'+this.logic.turrets[p.id].hp+' / 3 生命）':'存活 '+this.logic.turrets[p.id].outAt!.toFixed(2)+' 秒']))}
  protected isOver(){return this.finishAt!==null&&this.now-this.finishAt>=1.15}
  protected reconnect(id:string){const p=this.logic.turrets[id];this.prompt(id,'對準時發射',p.hp+' / 3',!p.hp||this.finishAt!==null)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.alive.length+' 人｜發射間隔 '+this.logic.reloadMs+' 秒',30)}

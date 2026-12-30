@@ -73,6 +73,7 @@ describe('036 三明治疊疊：判定與計分', () => {
     const expected = gainFor('perfect', 0) + gainFor('perfect', 1) + gainFor('perfect', 2) + gainFor('perfect', 3) + gainFor('great', 4) + SANDWICH_BONUS
     expect(p.score).toBe(expected)
     expect(g.details().a).toContain('1 份三明治')
+    expect(g.details().a).toContain(`${expected} 分`)
   })
 
   it('按錯軌道不會判到另一軌的音符；同一音符只判一次', () => {
