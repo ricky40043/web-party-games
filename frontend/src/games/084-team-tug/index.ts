@@ -88,7 +88,7 @@ class TeamTug implements MiniGame {
       if (rate > 0) draw.roundRect(g, x + 25, y + 70, Math.max(24, 834 * Math.min(1, rate / 20)), 24, 12, t.color)
       t.members.forEach((id, k) => {
         const p = this.ctx.player(id)
-        if (p) draw.text(g, `${p.name.slice(0, 6)} ${(this.logic.power.get(id) ?? 0).toFixed(0)}`, x + (k + 0.5) * 884 / t.members.length, y + 135, 24, '#fff')
+        if (p) draw.text(g, `${p.name} ${(this.logic.power.get(id) ?? 0).toFixed(0)}`, x + (k + 0.5) * 884 / t.members.length, y + 135, 24, '#fff', 'center', 800, 884 / t.members.length - 14)
       })
     })
     const lead = this.logic.position

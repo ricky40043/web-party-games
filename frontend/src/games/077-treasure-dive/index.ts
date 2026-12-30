@@ -629,7 +629,7 @@ class TreasureDive implements MiniGame {
       const foot = this.toScreen(d.body.x, d.body.y + r + 20)
       const labelW = Math.min(116, Math.max(62, p.name.length * 16 + 20))
       draw.roundRect(g, foot.x - labelW / 2, foot.y - 12, labelW, 24, 12, 'rgba(4,28,56,0.82)', p.hex, 2)
-      draw.text(g, p.name.slice(0, 6), foot.x, foot.y, 16, '#ffffff', 'center', 700)
+      draw.text(g, p.name, foot.x, foot.y, 16, '#ffffff', 'center', 700, labelW - 12)
     }
 
     // 飄浮加減分

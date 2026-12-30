@@ -421,7 +421,7 @@ class BeatDrummer implements MiniGame {
       const fs = Math.min(26, Math.max(15, L.h * 0.28))
       const ar = Math.min(26, Math.max(14, L.h * 0.3))
       draw.avatar(g, pl, 24 + ar, L.y, ar)
-      draw.text(g, pl.name.slice(0, 5), 62 + ar, L.y - fs * 0.56, fs, '#ffffff', 'left')
+      draw.text(g, pl.name, 62 + ar, L.y - fs * 0.56, fs, '#ffffff', 'left', 800, JUDGE_X - 108 - ar)
       draw.text(g, `${st.score}`, 62 + ar, L.y + fs * 0.58, fs, '#ffd23f', 'left')
       if (st.combo >= 2) {
         draw.text(

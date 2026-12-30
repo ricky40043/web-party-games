@@ -200,7 +200,7 @@ class CraneBlame implements MiniGame {
       const p = this.ctx.player(r.id)
       if(p){
         if(!active3d)this.drawRunner(g,p,r.x,this.runnerY(r.lane),this.now<r.stunUntil,r.hits)
-        else this.tag(g,`${p.name.slice(0,6)}${r.hits?' ×'+r.hits:''}`,r.x,this.runnerY(r.lane)+45,20,p.hex)
+        else this.tag(g,`${p.name}${r.hits?' ×'+r.hits:''}`,r.x,this.runnerY(r.lane)+45,20,p.hex)
       }
     }
     if(!active3d){for(const c of this.logic.crates)this.drawCrate(g,c);this.drawCrane(g)}

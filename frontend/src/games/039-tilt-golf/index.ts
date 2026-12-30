@@ -462,7 +462,7 @@ class TiltGolf implements MiniGame {
         const px = Math.max(12, Math.min(width - pillW - 12, topPt.x - pillW / 2))
         const py = Math.max(76, Math.min(height - 140, topPt.y - pillH))
         draw.roundRect(g, px, py, pillW, pillH, pillH / 2, 'rgba(15, 23, 42, 0.78)', pl.hex, 3)
-        draw.text(g, pl.name.slice(0, compact ? 4 : 6), px + 14, py + pillH / 2 + 1, fs, '#ffffff', 'left')
+        draw.text(g, pl.name, px + 14, py + pillH / 2 + 1, fs, '#ffffff', 'left', 800, pillW - 36 - fs * 7)
         const rightLabel = done
           ? `🏁 ${strokes} 桿`
           : p.restUntil !== null

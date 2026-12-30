@@ -539,13 +539,14 @@ return {kind:'grid',title:`每列每欄各有 ${digits(q.size).join('、')}`,row
         draw.roundRect(g, px + 68, 540, pw - 136, 68, 20, ansColor)
         draw.text(
           g,
-          `⚡ 最快：${winner?.name.slice(0, 6) ?? ''} +${fastest[1].points}`,
+          `⚡ 最快：${winner?.name ?? ''} +${fastest[1].points}`,
           cx,
           575,
           32,
           '#ffffff',
           'center',
           900,
+          pw - 170,
         )
       } else {
         draw.text(g, '😅 這題沒人答對，下題加油！', cx, 578, 30, '#fda4af', 'center', 800)

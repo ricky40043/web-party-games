@@ -570,9 +570,9 @@ class DanceCopy implements MiniGame {
       draw.text(g, label, 0, -8, 44, col)
       const sub =
         this.recentFeedback.combo >= 2
-          ? `${this.recentFeedback.name.slice(0, 6)}・${this.recentFeedback.combo} 連擊！`
-          : this.recentFeedback.name.slice(0, 8)
-      draw.text(g, sub, 0, 26, 22, '#ffffff')
+          ? `${this.recentFeedback.name}・${this.recentFeedback.combo} 連擊！`
+          : this.recentFeedback.name
+      draw.text(g, sub, 0, 26, 22, '#ffffff', 'center', 800, 410)
       g.restore()
     }
 

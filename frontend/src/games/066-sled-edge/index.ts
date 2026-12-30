@@ -573,7 +573,7 @@ class SledEdgeGame implements MiniGame {
       const medal = entry.rank === 1 ? '#facc15' : entry.rank === 2 ? '#e2e8f0' : entry.rank === 3 ? '#f59e0b' : '#94a3b8'
       draw.roundRect(g, x + 10, y + 10, 40, 34, 10, medal)
       draw.text(g, `#${entry.rank}`, x + 30, y + 28, 20, '#0f172a')
-      draw.text(g, p.name.slice(0, compact ? 3 : 5), x + 58, y + 28, compact ? 18 : 22, '#ffffff', 'left')
+      draw.text(g, p.name, x + 58, y + 28, compact ? 18 : 22, '#ffffff', 'left', 800, cardW - 78 - draw.canvasMeasure(g, 800)(entry.stat, compact ? 18 : 21))
       draw.text(g, entry.stat, x + cardW - 12, y + 28, compact ? 18 : 21, '#fde047', 'right')
       // 各輪紀錄：綠=停穩、紅=墜崖、藍=本輪、灰=未開始
       for (let r = 0; r < this.logic.rounds; r++) {

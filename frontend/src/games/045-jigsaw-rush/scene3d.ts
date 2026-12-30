@@ -256,8 +256,7 @@ export function renderJigsawScreen({ g, pic, picSize, players, logic, flash, now
     draw.text(g, `${i + 1}`, cardX + 16 + ar, headMidY + 1, Math.round(ar * 1.05), '#0f172a')
 
     const fontSize = Math.min(22, Math.max(15, Math.floor(cardW * 0.078)))
-    const maxName = cardW < 250 ? 4 : 6
-    draw.text(g, p.name.slice(0, maxName), cardX + 24 + ar * 2, headMidY, fontSize, '#ffffff', 'left')
+    draw.text(g, p.name, cardX + 24 + ar * 2, headMidY, fontSize, '#ffffff', 'left', 800, cardW - 46 - ar * 2 - fontSize * 2.8)
 
     const statText = rank !== null ? `🏆#${rank}` : `${correct}/${N}`
     draw.text(g, statText, cardX + cardW - 14, headMidY, fontSize, rank !== null ? '#fde047' : '#7dd3fc', 'right')

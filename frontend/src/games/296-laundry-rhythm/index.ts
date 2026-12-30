@@ -464,7 +464,7 @@ class LaundryRhythm implements MiniGame {
    const prog = this.calProgress.get(p.id) ?? { taps: 0, offsetMs: null }
    const ready = this.calReady.has(p.id)
    draw.roundRect(g, x + 4, h - 148, boxW - 8, 128, 16, '#0b1928f0', ready ? '#4ade80' : p.hex, ready ? 3 : 2)
-   draw.text(g, p.name.slice(0, 8), x + boxW / 2, h - 120, 22, '#ffffff')
+   draw.text(g, p.name, x + boxW / 2, h - 120, 22, '#ffffff', 'center', 800, boxW - 20)
    const dots = Array.from({ length: CALIBRATION_TAPS }, (_, k) => (k < prog.taps ? '●' : '○')).join(' ')
    draw.text(g, dots, x + boxW / 2, h - 84, 22, ready ? '#86efac' : '#fde047')
    const statusText = ready
@@ -742,7 +742,7 @@ class LaundryRhythm implements MiniGame {
    const barW = Math.max(1, boxW - 30)
    draw.roundRect(g, barX, h - 27, barW, 7, 3, '#263845')
    if (s.clean > 0) draw.roundRect(g, barX, h - 27, barW * Math.min(1, s.clean / 100), 7, 3, p.hex)
-   draw.text(g, p.name.slice(0, 8), x + boxW / 2, h - 135, 22, '#fff')
+   draw.text(g, p.name, x + boxW / 2, h - 135, 22, '#fff', 'center', 800, boxW - 20)
    draw.text(g, this.done ? '潔淨 ' + s.clean + '%' : s.score.toLocaleString(), x + boxW / 2, h - 100, 30, '#fff3ac')
    draw.text(g, 'COMBO ' + (this.done ? s.maxCombo : s.combo), x + boxW / 2, h - 66, 20, '#a4f4ff')
    draw.text(

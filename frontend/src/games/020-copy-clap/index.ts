@@ -689,7 +689,7 @@ class CopyClap implements MiniGame {
 
       // 玩家名稱與進度
       const nameSize = Math.min(28, cellH * 0.2)
-      draw.text(g, `${p.emoji} ${p.name.slice(0, 6)}`, x + 20, y + cellH * 0.26, nameSize, '#ffffff', 'left')
+      draw.text(g, `${p.emoji} ${p.name}`, x + 20, y + cellH * 0.26, nameSize, '#ffffff', 'left', 800, cellW - 50 - nameSize * 4)
       const statusText = done ? '✓ 完成！' : `${taps.length} / ${targetNotes}`
       draw.text(g, statusText, x + cellW - 20, y + cellH * 0.26, nameSize * 0.92, done ? '#4ade80' : '#fde047', 'right')
 
@@ -758,7 +758,7 @@ class CopyClap implements MiniGame {
       )
 
       const topSize = Math.min(26, cellH * 0.19)
-      draw.text(g, `${p.emoji} ${p.name.slice(0, 6)}`, x + 18, y + cellH * 0.22, topSize, '#ffffff', 'left')
+      draw.text(g, `${p.emoji} ${p.name}`, x + 18, y + cellH * 0.22, topSize, '#ffffff', 'left', 800, cellW - 46 - topSize * 4)
       if (j) {
         draw.text(g, `+${j.points} 分`, x + cellW - 18, y + cellH * 0.22, topSize * 1.05, '#4ade80', 'right')
         this.drawJudgementRow(g, j, x + 16, y + cellH * 0.56, cellW - 32, cellH)
