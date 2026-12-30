@@ -142,3 +142,13 @@ it('密拍中點只算第一拍，不能用重複輸入補算第二拍', () => {
   expect([...g.used.a]).toEqual([0])
   expect(g.nearest(2.251)).toBe(1)
 })
+
+it('未指定選項時，抽布判定與目錄的 280 毫秒相同', () => {
+  const stage = game.create({
+    gameId: game.gameId, players: [], duration: 36, random: () => .42,
+  } as unknown as GameContext) as unknown as {setup(): void; logic: Logic}
+  stage.setup()
+  expect(game.meta.options?.find(o => o.key === 'timingMs')?.default).toBe(280)
+  expect(stage.logic.timingMs).toBe(.28)
+  expect(make().timingMs).toBe(.28)
+})

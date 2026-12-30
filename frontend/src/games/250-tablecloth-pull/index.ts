@@ -33,13 +33,13 @@ class Game extends RhythmStage<Logic> {
   private resultFx = new Map<string, number>()
 
   protected setup() {
-    const timingSec = (this.ctx.options?.timingMs ?? 210) / 1000
+    const timingMs = this.ctx.options?.timingMs
     this.logic = new Logic(
       this.ctx.players.map((p) => p.id),
       this.ctx.random,
       this.ctx.duration,
       this.ctx.music ? (t) => this.ctx.music!.nearest(t) : undefined,
-      timingSec,
+      timingMs === undefined ? undefined : timingMs / 1000,
       this.ctx.music?.beats,
     )
     for (const { p, group } of this.stationGrid(4.6, 5.6)) {

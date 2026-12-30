@@ -46,6 +46,25 @@ describe('本局說明', () => {
     expect((await loadGame(meta.gameId)).instructions).toEqual(original)
   })
 
+  // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
+  const fixedNumbers: Record<number, string[]> = {
+    12: ['0', '3', '2', '1'], 14: ['1', '0.5'], 19: ['300', '200', '100'],
+    20: ['3', '2', '1', '1'], 28: ['3', '2', '5'], 33: ['300', '200', '100'],
+    36: ['4', '500'], 40: ['0.6', '1'], 64: ['0.85', '25', '10'],
+    78: ['15', '35', '60'], 80: ['1', '1.6'], 113: ['8'], 114: ['1'],
+    117: ['3', '1'], 280: ['10'],
+  }
+
+  it.each(cases)('%i 手機靜態說明不預填可變數字（%s）', async (number, key) => {
+    const game = await loadGame(entry(number).gameId)
+    const allowed = fixedNumbers[number] ?? []
+    expect(game.instructions.join(' ').match(/\d+(?:\.\d+)?/g) ?? []).toEqual(allowed)
+    expect(instructionsFor(game, undefined)).toEqual(game.instructions)
+    expect(instructionsFor(game, null)).toEqual(game.instructions)
+    expect(game.instructionsForOptions?.({})).toEqual(game.instructions)
+    expect(game.meta.options?.some(o => o.key === key)).toBe(true)
+  })
+
   it('未載入時不顯示，原有固定說明不受影響', async () => {
     expect(instructionsFor(null)).toEqual([])
     const game = await loadGame(entry(1).gameId)

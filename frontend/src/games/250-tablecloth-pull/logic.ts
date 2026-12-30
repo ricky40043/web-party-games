@@ -34,7 +34,7 @@ export class Logic extends PartyRound {
     random: () => number,
     duration: number,
     private readonly atBeat?: (t: number) => number,
-    readonly timingMs = 0.21,
+    readonly timingMs = 0.28,
     beats?: readonly number[],
   ) {
     super(ids, random, duration)
