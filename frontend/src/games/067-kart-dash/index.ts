@@ -166,9 +166,9 @@ class KartDashGame implements MiniGame {
         }),
         // 4. 遠景寫實山壁環繞
         this.assets.placeModel('nature.rock.volcanic_face.01', [
-          { x: -52, y: -1, z: -42, height: 18, rotationY: 0.45 },
-          { x: 0, y: -1, z: -50, height: 22, rotationY: 0.05 },
-          { x: 52, y: -1, z: -42, height: 18, rotationY: -0.45 },
+          { x: -52, y: -2.4, z: -42, height: 19.4, rotationY: 0.45 },
+          { x: 0, y: -2.4, z: -50, height: 23.4, rotationY: 0.05 },
+          { x: 52, y: -2.4, z: -42, height: 19.4, rotationY: -0.45 },
         ]),
         // 5. 玩家寫實 Go-Kart 模型
         this.assets.loadGltf('vehicle.kart.01').then((gltf) => {

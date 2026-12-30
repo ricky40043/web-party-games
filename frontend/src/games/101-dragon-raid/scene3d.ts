@@ -139,11 +139,11 @@ export class DragonScene {
           if (!this.disposed) baseRimMesh.material = m
         }),
         this.assets.placeModel('nature.rock.volcanic_face.01', [
-          { x: -24, y: -1.5, z: -20, height: 15, rotationY: 0.65 },
-          { x: 0, y: -1.5, z: -27, height: 18, rotationY: 0.05 },
-          { x: 24, y: -1.5, z: -20, height: 15, rotationY: -0.65 },
-          { x: -27, y: -1.5, z: -2, height: 13, rotationY: 1.45 },
-          { x: 27, y: -1.5, z: -2, height: 13, rotationY: -1.45 },
+          { x: -24, y: -2.2, z: -20, height: 15.7, rotationY: 0.65 },
+          { x: 0, y: -2.2, z: -27, height: 18.7, rotationY: 0.05 },
+          { x: 24, y: -2.2, z: -20, height: 15.7, rotationY: -0.65 },
+          { x: -27, y: -2.2, z: -2, height: 13.7, rotationY: 1.45 },
+          { x: 27, y: -2.2, z: -2, height: 13.7, rotationY: -1.45 },
         ]),
         this.assets.applyHdri(s, 'hdri.dusk.01', { asBackground: false }),
       ]).then(() => {
