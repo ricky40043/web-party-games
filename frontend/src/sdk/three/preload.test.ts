@@ -318,3 +318,121 @@ it('全部完成後（含 .gltf 附帶檔）再次預載不發任何請求', asy
   expect(get).not.toHaveBeenCalled()
   vi.restoreAllMocks()
 })
+
+it('停止派發時傳輸中請求可完成且佇列不再派發，尚未完成前若觸發硬中止仍可取消', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const abortCtrl = new AbortController()
+  const stopCtrl = new AbortController()
+  const started: { url: string; signal?: AbortSignal; resolve: () => void; reject: (err: unknown) => void }[] = []
+
+  const get = vi.fn((url: string, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
+    started.push({ url, signal, resolve, reject })
+  }))
+
+  const job = preloadGameAssets('090-turntable', {
+    get,
+    signal: abortCtrl.signal,
+    stopDispatchSignal: stopCtrl.signal,
+    tier: 'medium',
+  })
+  expect(started).toHaveLength(3)
+
+  stopCtrl.abort()
+  expect(started.every((item) => item.signal?.aborted === false)).toBe(true)
+
+  // 前 2 個傳輸中請求順利完成，不可再派發佇列中第 4 個之後的檔案
+  started[0].resolve()
+  started[1].resolve()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(get).toHaveBeenCalledTimes(3)
+
+  // 第 3 個尚未完成前觸發硬中止仍可取消
+  abortCtrl.abort()
+  expect(started[2].signal?.aborted).toBe(true)
+  started[2].reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+  await job
+
+  const expectedAll = preloadUrls('090-turntable', 'medium')
+  const doneUrls = [started[0].url, started[1].url]
+  const expectedRemaining = expectedAll.filter((u) => !doneUrls.includes(u))
+  const get2 = vi.fn(async (_url: string) => undefined)
+  await preloadGameAssets('090-turntable', { get: get2, tier: 'medium' })
+  const secondUrls = get2.mock.calls.map(([u]) => u)
+  for (const u of doneUrls) expect(secondUrls).not.toContain(u)
+  expect(secondUrls.sort()).toEqual([...expectedRemaining].sort())
+  vi.restoreAllMocks()
+})
+
+it('停止派發後傳輸中的 .gltf 完成會保留 linkedByUrl 但不派發附帶檔，下次預載會補抓附帶檔', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const gameId = '229-slippery-crossing'
+  const gltfUrls = preloadUrls(gameId, 'low').filter((u) => u.endsWith('.gltf'))
+  const linkedUrls = readGltfLinkedUrls(gameId, 'low')
+  expect(gltfUrls.length).toBeGreaterThan(0)
+  expect(linkedUrls.length).toBeGreaterThan(0)
+
+  const abortCtrl = new AbortController()
+  const stopCtrl = new AbortController()
+  const pending: { url: string; resolve: (body: unknown) => void }[] = []
+  let activeGltfUrl = ''
+
+  const get1 = vi.fn((url: string) => new Promise<unknown>((resolve) => {
+    if (url.endsWith('.gltf')) {
+      activeGltfUrl = url
+      pending.push({ url, resolve })
+      return
+    }
+    if (!activeGltfUrl) {
+      resolve(undefined)
+      return
+    }
+    pending.push({ url, resolve })
+  }))
+
+  const job = preloadGameAssets(gameId, {
+    get: get1,
+    signal: abortCtrl.signal,
+    stopDispatchSignal: stopCtrl.signal,
+    tier: 'low',
+  })
+
+  // 等待第一個 .gltf 真正進入傳輸中後再觸發停止派發
+  for (let i = 0; i < 20 && !activeGltfUrl; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+  expect(activeGltfUrl).toBeTruthy()
+  stopCtrl.abort()
+
+  const firstCallCount = get1.mock.calls.length
+  const completedGltfs: string[] = []
+  for (const item of pending) {
+    if (item.url.endsWith('.gltf')) {
+      completedGltfs.push(item.url)
+      item.resolve(readPublicArrayBuffer(item.url))
+    } else {
+      item.resolve(undefined)
+    }
+  }
+  await job
+
+  expect(get1).toHaveBeenCalledTimes(firstCallCount)
+  const firstUrls = get1.mock.calls.map(([u]) => u)
+  for (const u of linkedUrls) expect(firstUrls).not.toContain(u)
+
+  const expectedFromCompletedGltf = completedGltfs.flatMap((url) => {
+    const body = readPublicArrayBuffer(url)
+    const { buffers = [], images = [] } = JSON.parse(new TextDecoder().decode(body)) as Record<'buffers' | 'images', { uri?: string }[] | undefined>
+    const dir = url.slice(0, url.lastIndexOf('/') + 1)
+    return [...buffers, ...images].flatMap(({ uri }) => (uri && !uri.startsWith('data:') ? [dir + uri] : []))
+  })
+  expect(expectedFromCompletedGltf.length).toBeGreaterThan(0)
+
+  const get2 = vi.fn(async (url: string) => (url.endsWith('.gltf') ? readPublicArrayBuffer(url) : undefined))
+  await preloadGameAssets(gameId, { get: get2, tier: 'low' })
+  const secondUrls = get2.mock.calls.map(([u]) => u)
+  for (const u of completedGltfs) expect(secondUrls).not.toContain(u)
+  for (const u of expectedFromCompletedGltf) expect(secondUrls).toContain(u)
+  vi.restoreAllMocks()
+})

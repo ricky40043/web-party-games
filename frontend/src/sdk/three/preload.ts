@@ -62,6 +62,8 @@ export type PreloadFetcher = (url: string, signal?: AbortSignal) => Promise<unkn
 export interface PreloadOptions {
   get?: PreloadFetcher
   signal?: AbortSignal
+  /** 停止派發佇列中尚未開始的下載（含新展開的 .gltf 附帶檔），但不中止已在傳輸中的請求。 */
+  stopDispatchSignal?: AbortSignal
   tier?: QualityTier
 }
 
@@ -91,8 +93,9 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
   const opts: PreloadOptions = typeof getOrOptions === 'function' ? { get: getOrOptions } : getOrOptions
   const get = opts.get ?? download
   const signal = opts.signal
+  const stopDispatchSignal = opts.stopDispatchSignal
   const tier = opts.tier ?? hostQuality.profile.tier
-  if (signal?.aborted) return
+  if (signal?.aborted || stopDispatchSignal?.aborted) return
   if (hostArtStyle.resolveEffective(gameId) !== 'detailed') return
 
   const token = Symbol('preload-job')
@@ -100,7 +103,7 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
   const queued = new Set<string>()
   const expanded = new Set<string>()
   const add = (urls: string[]) => {
-    if (signal?.aborted) return
+    if (signal?.aborted || stopDispatchSignal?.aborted) return
     const pending = [...urls]
     while (pending.length > 0) {
       const url = pending.shift()!
@@ -117,6 +120,10 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
       queue.push(url)
     }
   }
+  const onStopDispatch = () => {
+    queue.length = 0
+    queued.clear()
+  }
   const onAbort = () => {
     queue.length = 0
     queued.clear()
@@ -125,10 +132,11 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
     }
   }
   signal?.addEventListener('abort', onAbort, { once: true })
+  stopDispatchSignal?.addEventListener('abort', onStopDispatch, { once: true })
 
   add(preloadUrls(gameId, tier))
   const worker = async () => {
-    while (!signal?.aborted && queue.length > 0) {
+    while (!signal?.aborted && !stopDispatchSignal?.aborted && queue.length > 0) {
       const url = queue.shift()!
       queued.delete(url)
       if (completed.has(url) || inFlight.has(url)) continue
@@ -139,7 +147,7 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
         if (!signal?.aborted) {
           if (linked.length > 0) linkedByUrl.set(url, linked)
           completed.add(url)
-          add(linked)
+          if (!stopDispatchSignal?.aborted) add(linked)
         }
       } catch {
         // 失敗或中止皆不標記為完成，避免共用快取留下壞項目或永久略過
@@ -152,5 +160,6 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
     await Promise.all([worker(), worker(), worker()])
   } finally {
     signal?.removeEventListener('abort', onAbort)
+    stopDispatchSignal?.removeEventListener('abort', onStopDispatch)
   }
 }

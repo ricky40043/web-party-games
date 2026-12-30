@@ -194,33 +194,104 @@ watch(
   { immediate: true },
 )
 
-// 說明畫面還在時就依目前畫質先下載地面、天空和佈景；換款、切換畫質／風格、離場或卸載時立即取消舊佇列
-let preloadAbort: AbortController | null = null
-const cancelPreload = () => {
-  preloadAbort?.abort()
-  preloadAbort = null
+// 說明畫面還在時就依目前畫質先下載地面、天空和佈景；
+// 同回合進倒數／進行中時僅停止派發新項目並讓傳輸中請求完成，換款／切畫質／風格／離場／卸載則硬中止。
+interface ActivePreload {
+  matchId: string
+  roundIndex: number
+  roundId: string
+  gameId: string
+  tier: QualityTier
+  abort: AbortController
+  stopDispatch: AbortController
 }
-const preloadKey = computed(() => {
+
+let activePreload: ActivePreload | null = null
+const abortPreload = () => {
+  activePreload?.abort.abort()
+  activePreload = null
+}
+const stopPreloadDispatch = () => {
+  activePreload?.stopDispatch.abort()
+}
+
+const preloadWatchKey = computed(() => {
   const r = round.value
   void artStyleSnap.value
-  // 僅在說明階段啟動預載；遊戲中自動畫質升檔不會補抓，避免與正式場景和互動搶頻寬
-  if (!r || r.phase !== 'instructions' || !r.gameId || hostArtStyle.resolveEffective(r.gameId) !== 'detailed') return ''
-  return `${r.gameId}|${qualitySnap.value.activeTier}`
+  const matchId = room.match?.matchId ?? ''
+  const roundIndex = r?.index ?? -1
+  const roundId = r?.roundId ?? ''
+  const gameId = r?.gameId ?? ''
+  const phase = r?.phase ?? ''
+  const style = gameId ? hostArtStyle.resolveEffective(gameId) : 'classic'
+  const tier = qualitySnap.value.activeTier
+  return `${matchId}|${roundIndex}|${roundId}|${gameId}|${phase}|${style}|${tier}`
 })
+
 watch(
-  preloadKey,
-  (key, _prev, onCleanup) => {
-    cancelPreload()
-    if (!key) return
-    const sep = key.lastIndexOf('|')
-    const id = key.slice(0, sep)
-    const tier = key.slice(sep + 1) as QualityTier
-    const controller = new AbortController()
-    preloadAbort = controller
-    void preloadGameAssets(id, { signal: controller.signal, tier })
-    onCleanup(() => {
-      if (preloadAbort === controller) cancelPreload()
-    })
+  preloadWatchKey,
+  () => {
+    const r = round.value
+    void artStyleSnap.value
+    const matchId = room.match?.matchId ?? ''
+    const roundIndex = r?.index ?? -1
+    const roundId = r?.roundId ?? ''
+    const gameId = r?.gameId ?? ''
+    const phase = r?.phase ?? null
+    const style = gameId ? hostArtStyle.resolveEffective(gameId) : 'classic'
+    const tier = qualitySnap.value.activeTier
+
+    if (!r || !gameId) {
+      abortPreload()
+      return
+    }
+
+    if (phase === 'instructions') {
+      if (style !== 'detailed') {
+        abortPreload()
+        return
+      }
+      const sameActiveInstructions =
+        activePreload !== null &&
+        !activePreload.abort.signal.aborted &&
+        !activePreload.stopDispatch.signal.aborted &&
+        activePreload.matchId === matchId &&
+        activePreload.roundIndex === roundIndex &&
+        activePreload.gameId === gameId &&
+        activePreload.tier === tier &&
+        (!activePreload.roundId || !roundId || activePreload.roundId === roundId)
+      if (sameActiveInstructions) return
+
+      abortPreload()
+      const abort = new AbortController()
+      const stopDispatch = new AbortController()
+      activePreload = { matchId, roundIndex, roundId, gameId, tier, abort, stopDispatch }
+      void preloadGameAssets(gameId, {
+        signal: abort.signal,
+        stopDispatchSignal: stopDispatch.signal,
+        tier,
+      })
+      return
+    }
+
+    if (phase === 'countdown' || phase === 'playing' || phase === 'paused') {
+      const sameRoundInFlight =
+        activePreload !== null &&
+        activePreload.matchId === matchId &&
+        activePreload.roundIndex === roundIndex &&
+        activePreload.gameId === gameId &&
+        (!activePreload.roundId || !roundId || activePreload.roundId === roundId)
+      if (sameRoundInFlight) {
+        if (!activePreload!.roundId && roundId) activePreload!.roundId = roundId
+        stopPreloadDispatch()
+        return
+      }
+      abortPreload()
+      return
+    }
+
+    // settled / aborted 或其他離場狀態一律硬中止
+    abortPreload()
   },
   { immediate: true },
 )
@@ -258,7 +329,7 @@ onMounted(() => {
   ensureRuntime()
 })
 onBeforeUnmount(() => {
-  cancelPreload()
+  abortPreload()
   destroyRuntime()
   socket.setInputHandler(null)
   socket.setLiveRoundProvider(null)
