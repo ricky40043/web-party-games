@@ -625,11 +625,12 @@ return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map
       const rankIdx = fin.indexOf(p.id)
 
       draw.roundRect(g, lx + 18, ry + 2, lw - 36, rowH - 6, 12, 'rgba(255, 255, 255, 0.07)', p.hex, 2)
-      draw.text(g, p.name.slice(0, 5), lx + 32, ry + rowH / 2 - 1, Math.min(20, rowH * 0.52), '#ffffff', 'left')
+      // 進度小條與右側結果保持淨空，名字依剩餘寬度縮字省略
+      const barX = lx + 178
+      const barW = Math.min(120, Math.max(88, lw - 332))
+      const nameMaxW = Math.max(48, barX - (lx + 32) - 10)
+      draw.text(g, p.name, lx + 32, ry + rowH / 2 - 1, Math.min(20, rowH * 0.52), '#ffffff', 'left', 800, nameMaxW)
 
-      // 進度小條
-      const barX = lx + 152
-      const barW = 148
       const barH = Math.max(10, Math.min(14, rowH * 0.34))
       const barY = ry + (rowH - barH) / 2 - 1
       draw.roundRect(g, barX, barY, barW, barH, barH / 2, 'rgba(255,255,255,0.14)')

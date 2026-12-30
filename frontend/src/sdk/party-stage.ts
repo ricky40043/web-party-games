@@ -164,17 +164,19 @@ const PARTY_STAGE_CSS = `
 
 .ps-roster-strip {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: safe center;
+  gap: 6px;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  overflow: visible;
   padding: 2px 4px;
 }
 .ps-roster-strip > * {
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
 }
 
 /* 角色頭像與登場聚光卡（由 party-avatar.ts 產生） */
@@ -395,6 +397,14 @@ const PARTY_STAGE_CSS = `
   }
   .ps-footer {
     padding: 6px 10px;
+  }
+  .ps-roster-strip {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .ps-roster-strip > * {
+    flex-shrink: 0;
   }
   .ps-two-col {
     grid-template-columns: minmax(0, 1fr);

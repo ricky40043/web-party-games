@@ -76,7 +76,7 @@ class StarVoyage implements MiniGame {
   this.ctx.players.forEach((p,i)=>{
    const ok=this.ready.has(p.id)
    const busy=!ok&&this.calibrating.has(p.id)
-   draw.text(g,(ok?'✓ ':busy?'♪ ':'… ')+p.name+(busy?'（校正中）':''),w/2,h*.5+i*44,30,ok?'#8dffb8':'#ffcf8a')
+   draw.text(g,(ok?'✓ ':busy?'♪ ':'… ')+p.name+(busy?'（校正中）':''),w/2,h*.5+i*44,30,ok?'#8dffb8':'#ffcf8a','center',800,w*0.85)
   })
  }
  start(){

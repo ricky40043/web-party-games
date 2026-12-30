@@ -1,3 +1,4 @@
+import { fitLabel, measureApprox } from '@/sdk/draw'
 import { catchTurn, holdAngle, isHold, NOTE_LEAD_MS, stats, wrap, type Grade, type Note } from './logic'
 
 const RAD = Math.PI / 180
@@ -413,13 +414,45 @@ export function drawVoyageHostHud(g: CanvasRenderingContext2D, w: number, h: num
   }
 
   // Top bar: progress, and on the host tiles the name and score.
-  g.fillStyle = '#ffffff22'; g.fillRect(w * .3, h * .075, w * .4, 3)
-  g.fillStyle = '#8fd8ff'; g.fillRect(w * .3, h * .075, w * .4 * clamp(f.song / (f.duration ?? 40000)), 3)
-  if (!phone) {
-    g.font = font(textSize, false); g.textAlign = 'left'; g.fillStyle = '#e6eeff'
-    g.fillText(f.name ?? '', w * .04, h * .08)
-    g.textAlign = 'right'; g.fillStyle = '#ffe3a0'; g.font = font(textSize * 1.15)
-    g.fillText(state.score.toLocaleString(), w * .96, h * .08)
+  if (phone) {
+    g.fillStyle = '#ffffff22'; g.fillRect(w * .3, h * .075, w * .4, 3)
+    g.fillStyle = '#8fd8ff'; g.fillRect(w * .3, h * .075, w * .4 * clamp(f.song / (f.duration ?? 40000)), 3)
+  } else {
+    const scoreSize = textSize * 1.15
+    const scoreText = state.score.toLocaleString()
+    const bandH = Math.max(22, Math.round(textSize * 1.45))
+    const bandTop = Math.max(2, Math.min(8, h * 0.012))
+    const textY = bandTop + bandH / 2
+    g.fillStyle = 'rgba(6, 13, 39, 0.78)'
+    g.fillRect(0, bandTop, w, bandH)
+
+    g.font = font(scoreSize)
+    const rawScoreW = g.measureText?.(scoreText)?.width
+    const scoreW = typeof rawScoreW === 'number' && Number.isFinite(rawScoreW) && rawScoreW > 0
+      ? rawScoreW
+      : measureApprox(scoreText, scoreSize)
+    const leftX = w * .04
+    const rightX = w * .96
+    const gap = 14
+    const nameMaxW = Math.max(24, rightX - scoreW - gap - leftX)
+    const measureName = (t: string, px: number) => {
+      g.font = font(px, false)
+      const measured = g.measureText?.(t)?.width
+      return typeof measured === 'number' && Number.isFinite(measured) && measured > 0
+        ? measured
+        : measureApprox(t, px)
+    }
+    const fitted = fitLabel(measureName, f.name ?? '', nameMaxW, textSize, Math.max(10, Math.min(12, Math.round(textSize))))
+    g.font = font(fitted.size, false); g.textAlign = 'left'; g.fillStyle = '#e6eeff'
+    g.fillText(fitted.text, leftX, textY)
+    g.textAlign = 'right'; g.fillStyle = '#ffe3a0'; g.font = font(scoreSize)
+    g.fillText(scoreText, rightX, textY)
+
+    // 進度條移至格子底部安全邊緣，避免橫切頂部玩家名、分數與星環
+    const barY = h - 6
+    g.fillStyle = '#ffffff22'; g.fillRect(w * .16, barY, w * .68, 3)
+    g.fillStyle = '#8fd8ff'; g.fillRect(w * .16, barY, w * .68 * clamp(f.song / (f.duration ?? 40000)), 3)
+
     if (effect && f.song - effect.at < 420 && f.song >= effect.at) {
       g.textAlign = 'center'; g.font = font(textSize * .9)
       g.fillStyle = effect.grade === 'miss' ? '#ff9e9e' : '#fff3c4'

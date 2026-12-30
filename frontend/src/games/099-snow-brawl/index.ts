@@ -179,10 +179,23 @@ class SnowBrawl implements MiniGame {
         draw.avatar(g, p, f.x, f.y, f.r)
       }
       }
+      // 血量（3D 模式以世界座標即時投影至角色頭頂）
+      const bw = f.king ? 180 : 86
+      const hpPt = active3d
+        ? this.scene!.projectLogic(f.x, f.y, f.king ? 4.35 : 3.25)
+        : { x: f.x, y: f.y - f.r - (f.king ? 66 : 18) }
       if (active3d) {
         if (f.king) {
-          const pt = this.scene!.projectLogic(f.x, f.y, 3.8)
-          draw.text(g, `👑 ${p.name.slice(0, 6)}`, pt.x, pt.y, 28, '#1e3a8a')
+          // 雪人王 3D 名牌已在 scene3d 隱藏，2D 膠囊固定置於血條正上方保留 >= 5px 淨空
+          const line = (name: string) => `👑 ${name}`
+          const measure = draw.canvasMeasure(g, 800)
+          const fitted = draw.fitLabel((name, size) => measure(line(name), size), p.name, 236, 24, 14)
+          const label = line(fitted.text)
+          const pillW = Math.min(256, Math.max(120, Math.ceil(measure(label, fitted.size)) + 24))
+          const pillH = 34
+          const nameY = hpPt.y - 30
+          draw.roundRect(g, hpPt.x - pillW / 2, nameY - pillH / 2, pillW, pillH, 17, 'rgba(15, 23, 42, 0.88)', '#facc15', 3)
+          draw.text(g, label, hpPt.x, nameY, fitted.size, '#ffffff', 'center', 800)
         }
         g.globalAlpha = 1
       } else {
@@ -194,13 +207,8 @@ class SnowBrawl implements MiniGame {
         g.lineTo(f.x + f.faceX * (f.r + 26), f.y + f.faceY * (f.r + 26))
         g.stroke()
         g.globalAlpha = 1
-        draw.text(g, p.name, f.x, f.y + f.r + 26, f.king ? 30 : 22, '#1b2a4a')
+        draw.text(g, p.name, f.x, f.y + f.r + 26, f.king ? 30 : 22, '#1b2a4a', 'center', 800, f.king ? 240 : 160)
       }
-      // 血量（3D 模式以世界座標即時投影至角色頭頂）
-      const bw = f.king ? 180 : 86
-      const hpPt = active3d
-        ? this.scene!.projectLogic(f.x, f.y, f.king ? 4.35 : 3.25)
-        : { x: f.x, y: f.y - f.r - (f.king ? 66 : 18) }
       draw.roundRect(g, hpPt.x - bw / 2, hpPt.y - 8, bw, 14, 7, 'rgba(0,0,0,0.35)')
       draw.roundRect(g, hpPt.x - bw / 2, hpPt.y - 8, Math.max(8, (bw * f.hp) / f.maxHp), 14, 7, f.king ? '#ff4d6d' : '#3ddc84')
     }
@@ -244,14 +252,11 @@ class SnowBrawl implements MiniGame {
     const king = this.logic.fighter(kingId)
     draw.roundRect(g, 30, 20, 560, 90, 24, 'rgba(27,42,74,0.85)')
     if (king) {
-      const s = `⛄ 雪人王 ${this.name(kingId)}　❤️ ${king.hp}/${king.maxHp}`
-      let size = 32
-      // 名字長時縮字，留在 560px 底板內
-      for (; size > 18; size--) {
-        g.font = `800 ${size}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
-        if ((g.measureText(s)?.width ?? 0) <= 520) break
-      }
-      draw.text(g, s, 310, 65, size, '#fff')
+      // 只縮／截名字，血量數字一定完整留在 560px 底板內
+      const line = (name: string) => `⛄ 雪人王 ${name}　❤️ ${king.hp}/${king.maxHp}`
+      const measure = draw.canvasMeasure(g, 800)
+      const fitted = draw.fitLabel((name, size) => measure(line(name), size), this.name(kingId), 520, 32, 16)
+      draw.text(g, line(fitted.text), 310, 65, fitted.size, '#fff')
     }
     // 右上角留給共用設定齒輪，排行面板不可伸進去。
     draw.roundRect(g, 1280, 20, 520, 90, 24, 'rgba(27,42,74,0.85)')
