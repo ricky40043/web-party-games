@@ -58,4 +58,21 @@ describe('single-picture characters keep their shape', () => {
     expect(Math.abs(lowest - floor)).toBeLessThan(head.y * 0.06)
     expect(moved).toBeGreaterThan(head.y * 0.02)
   })
+
+  it("does not pull Conan's shoes into strips when he walks or runs, and he still steps", async () => {
+    const { root, clips, map, rest, rig, meter } = await load('conan')
+    const own = restrainOwnClips('conan', root, clips, () => map).filter(c => /walk|run/i.test(c.name))
+    const gaits = [...own, ...['walk-mocap', 'run-mocap'].map(c => restrainClip(bakeClip(mocap(c), rig), root, map, rest, REACH.conan))]
+    const at = (o: THREE.Object3D) => { root.updateMatrixWorld(true); return o.getWorldPosition(new THREE.Vector3()) }
+    const tall = at(map.head!).y
+    for (const clip of gaits) {
+      const mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play()
+      const gap: number[] = []
+      for (let i = 0; i < 24; i++) { mixer.setTime(clip.duration * i / 24); gap.push(at(map.leftFoot!).z - at(map.rightFoot!).z) }
+      mixer.stopAllAction()
+      // The shoes tore at .093 before the legs were held closer; a stride much under a fifth of his height reads as gliding.
+      expect(meter.clip(clip, 12).torn, clip.name).toBeLessThan(0.06)
+      expect(Math.max(...gap) - Math.min(...gap), clip.name).toBeGreaterThan(tall * 0.15)
+    }
+  })
 })

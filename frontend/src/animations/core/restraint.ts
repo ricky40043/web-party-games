@@ -12,7 +12,7 @@ export interface Reach { arms: number; legs: number; trunk: number }
 
 /** Chosen by measurement, see character-stretch.test.ts. */
 export const REACH: Readonly<Record<string, Reach>> = {
-  conan: { arms: 0.12, legs: 0.35, trunk: 0.6 },
+  conan: { arms: 0.12, legs: 0.2, trunk: 0.6 },
   rimuru: { arms: 0.2, legs: 0.4, trunk: 0.7 },
   anya: { arms: 0.35, legs: 0.5, trunk: 1 },
   tanjiro: { arms: 0.15, legs: 0.4, trunk: 0.6 },
