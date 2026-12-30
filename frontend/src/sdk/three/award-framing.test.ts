@@ -14,7 +14,7 @@ import {
   type SafeNdcRect,
 } from './award-framing'
 import { PodiumRig, type RankItem } from './stage'
-import type { PartyCharacter } from './characters'
+import { PartyCharacter } from './characters'
 
 const GRAND_SPOTS: PodiumSpotSpec[] = [
   { x: 0, y: 2.35, z: 0.2 },
@@ -345,6 +345,24 @@ describe('award-framing: 2–8 人頒獎站位與動態包絡鏡頭', () => {
         camBreathY: 0.3,
       })
       expectAllInsideSafeRect(`animals-group-${g}`, points, 40, 832 / 760, GRAND_AWARD_SAFE_NDC, framing, undefined, 0.3)
+    }
+  })
+
+  it('只有第 8 名有場上角色時（247），三座頒獎台仍完整留在安全框內', () => {
+    const rig = new PodiumRig(new THREE.Vector3(0, 0, 80))
+    const player = { id: 'p7', name: 'P7', avatar: '', color: 'red', hex: '#ff0000', character: 'fox', emoji: '🦊' }
+    const solo = new PartyCharacter(player, 7)
+    const ranks = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, rank: i < 7 ? 1 : 8, score: i < 7 ? 1 : 0, stat: '' }))
+    rig.placeCharacters(ranks, new Map([['p7', solo]]))
+    const camera = new THREE.PerspectiveCamera(43, 16 / 9, 0.2, 200)
+    const steps = RIG_SPOTS.map(s => new THREE.Vector3(s.x, s.y, 80 + s.z))
+    for (let t = 0; t <= 9; t += 0.25) {
+      rig.updateCamera(camera, 1, t)
+      const feet = solo.root.position.clone()
+      for (const p of projectPointsToNdc(camera, [...steps, feet])) {
+        expect(p.x).toBeGreaterThanOrEqual(PODIUM_RIG_SAFE_NDC.left - 0.02)
+        expect(p.x).toBeLessThanOrEqual(PODIUM_RIG_SAFE_NDC.right + 0.02)
+      }
     }
   })
 

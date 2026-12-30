@@ -270,8 +270,15 @@ export class PodiumRig {
 
     ranks.forEach((entry, idx) => {
       const ch = chars.get(entry.id)
-      if (!ch) return
       const placement = placements[idx]
+      if (!ch) {
+        // 有些遊戲（如 247）只有一位玩家有場上角色；頒獎台仍要留在畫面裡
+        if (placement.onPodium) {
+          activePlacements.push(placement)
+          activeSpecs.push({ ...entrySpecs[idx], labelVisible: true })
+        }
+        return
+      }
       const onPodium = placement.onPodium
       // 面向 +Z（頒獎台相機在 +Z 方向）；之後每一格由 faceAudience() 鎖成正對鏡頭
       ch.setFacing(placement.facingYaw)
