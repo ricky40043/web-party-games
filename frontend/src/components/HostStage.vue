@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { gameName, loadGame } from '@/games/registry'
 import { formatSeconds, normalizeTimeScale, realSeconds } from '@/sdk/time-scale'
-import { catalogById } from '@/catalog'
+import { catalogById, optionDefault } from '@/catalog'
 import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { audioSettings } from '@/sdk/audio'
 import { musicTrackLabel, sortMusicTrackValues } from '@/sdk/custom-tracks'
@@ -93,6 +93,8 @@ const timeScale = ref(1)
 const gameOptions = ref<Record<string, number>>({})
 const roundMeta = computed(() => catalogById[currentGameId.value])
 const scaledDuration = computed(() => formatSeconds(realSeconds(roundMeta.value?.duration ?? 0, timeScale.value)))
+/** 開局名單只收連線中的人，依人數的預設值也照這個數 */
+const connectedCount = computed(() => room.players.filter((p) => p.connected).length)
 const answerSeconds = computed(() => gameOptions.value.answerSeconds ?? DEFAULT_ANSWER_SECONDS)
 function setTimeScale(event: Event) {
   timeScale.value = normalizeTimeScale(Number((event.target as HTMLInputElement).value))
@@ -410,13 +412,13 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
               </p>
               <label v-for="option in roundMeta?.options" :key="option.key" class="flex items-center justify-between gap-2">
                 <template v-if="option.key === 'stageSize'">
-                  <span class="whitespace-nowrap">舞台大小：<span data-testid="stage-size-value" class="font-bold text-party-300">{{ ((gameOptions[option.key] ?? option.default) / 100).toFixed(1) }} 倍</span></span>
+                  <span class="whitespace-nowrap">舞台大小：<span data-testid="stage-size-value" class="font-bold text-party-300">{{ ((gameOptions[option.key] ?? optionDefault(option, connectedCount)) / 100).toFixed(1) }} 倍</span></span>
                   <input
                     type="range"
                     :min="option.values[0]"
                     :max="option.values[option.values.length - 1]"
                     :step="option.values[1] - option.values[0]"
-                    :value="gameOptions[option.key] ?? option.default"
+                    :value="gameOptions[option.key] ?? optionDefault(option, connectedCount)"
                     :data-testid="`game-option-${option.key}`"
                     class="w-full accent-amber-400"
                     @input="gameOptions[option.key] = Number(($event.target as HTMLInputElement).value)"
@@ -425,7 +427,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
                 <template v-else>{{ option.label }}</template>
                 <select
                   v-if="option.key !== 'stageSize'"
-                  :value="gameOptions[option.key] ?? option.default"
+                  :value="gameOptions[option.key] ?? optionDefault(option, connectedCount)"
                   @change="gameOptions[option.key] = Number(($event.target as HTMLSelectElement).value)"
                   :data-testid="`game-option-${option.key}`"
                   class="rounded bg-slate-800 px-2 py-1"
@@ -620,6 +622,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :game-options="gameOptions"
         :answer-seconds="answerSeconds"
         :players="room.roster()"
+        :player-count="connectedCount"
         @begin="begin"
         @skip="skip"
       >

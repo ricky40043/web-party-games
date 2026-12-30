@@ -24,7 +24,7 @@ const instructions = computed(() => {
   if (!r || !def || def.gameId !== r.gameId) return []
   if (r.phase === 'instructions') return instructionsFor(def)
   // 倒數、暫停與觀戰只補充本局設定相關的句子，操作時不覆蓋控制器。
-  return instructionsFor(def, r.options ?? {}).filter((line, i) => line !== def.instructions[i])
+  return instructionsFor(def, r.options ?? {}, r.roster?.length).filter((line, i) => line !== def.instructions[i])
 })
 const sender = shallowRef<InputSender | null>(null)
 const inRoster = computed(() => Boolean(round.value?.roster?.includes(room.playerId)))
