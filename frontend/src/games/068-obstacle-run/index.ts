@@ -467,7 +467,11 @@ class ObstacleRunGame implements MiniGame {
       const rp = this.ctx.player(leader.id)
       if (rp) {
         draw.roundRect(g, 24, 132, 600, 50, 25, 'rgba(15, 23, 42, 0.78)', '#ffc12e', 3)
-        draw.fitText(g, `👑 領先：${rp.name}　${L.getScore(leader)} 分 · ${Math.round(leader.distance)}m`, 324, 158, 564, 24, 15, '#ffe066', 'center', 800)
+        // 只縮／截名字，分數與距離一定完整
+        const line = (name: string) => `👑 領先：${name}　${L.getScore(leader)} 分 · ${Math.round(leader.distance)}m`
+        const measure = draw.canvasMeasure(g, 800)
+        const fitted = draw.fitLabel((name, size) => measure(line(name), size), rp.name, 564, 24, 15)
+        draw.text(g, line(fitted.text), 324, 158, fitted.size, '#ffe066')
       }
     }
 

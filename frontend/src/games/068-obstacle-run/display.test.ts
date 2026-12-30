@@ -138,6 +138,12 @@ describe('068-obstacle-run display', () => {
       }
     }
 
+    // 名字再長也只截名字，分數與距離要完整
+    players[0].name = '傳說中的無敵的大和（狼形態）超級無敵長名字選手特別限定紀念版本之究極進化型態'
+    texts.length = 0
+    game.renderHud()
+    expect(texts.find((t) => t.includes('領先：'))).toMatch(/^👑 領先：傳說中.*…　350 分 · 201m$/)
+
     game.destroy()
   })
 })
