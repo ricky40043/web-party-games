@@ -109,7 +109,9 @@ function reroll() {
           ✅ 已鎖定選擇，等待其他人作答（{{ view.answeredCount }}/{{ view.totalPlayers }}）
         </div>
         <div v-else-if="view.phase === 'reveal'" class="rounded-2xl px-4 py-3 text-center font-black" :class="view.correct === true ? 'bg-emerald-500/80' : view.correct === false ? 'bg-rose-500/70' : 'bg-amber-500/70'">
-          <template v-if="view.subjectChoice === null">主角未及時作答，本題不計分</template>
+          <template v-if="view.subjectChoice === null && view.earnedPoints > 0">主角沒有選答案，你直接得 {{ view.earnedPoints }} 分</template>
+          <template v-else-if="view.subjectChoice === null && view.duel && view.isSubject">你沒有在時間內選答案；對手有作答就直接得分</template>
+          <template v-else-if="view.subjectChoice === null">主角未及時作答，本題不計分</template>
           <template v-else-if="view.isSubject && view.duel">兩人局：主角這題不得分</template>
           <template v-else-if="view.isSubject">主角得猜題者平均 +{{ view.earnedPoints }} 分</template>
           <template v-else-if="view.correct">🎉 猜對了！+{{ view.earnedPoints }} 分</template>

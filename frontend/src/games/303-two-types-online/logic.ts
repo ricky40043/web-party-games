@@ -13,6 +13,9 @@ export type TwoTypesPhase = 'answering' | 'reveal' | 'finished'
 
 export const TWO_TYPES_QUESTIONS: TwoTypesQuestion[] = questionsData as TwoTypesQuestion[]
 
+/** 猜中的基本分，另加最多 50 分速度加成 */
+export const BASE_POINTS = 100
+
 export interface TwoTypesOptions {
   questionCount: number
   answerSeconds: number
@@ -143,6 +146,8 @@ export class TwoTypesEngine {
   rerollsLeft = 0
   remainingSec = 0
   answers = new Map<string, TwoTypesChoice>()
+  /** 每人作答當下的剩餘秒數；兩人局的速度加成用 */
+  private answeredAt = new Map<string, number>()
   online = new Set<string>()
   stats = new Map<string, TwoTypesPlayerStat>()
   lastReveal: TwoTypesRevealSummary | null = null
@@ -233,6 +238,7 @@ export class TwoTypesEngine {
     this.rerollsLeft = this.opts.maxRerolls
     this.remainingSec = this.opts.answerSeconds
     this.answers.clear()
+    this.answeredAt.clear()
     this.lastReveal = null
     for (const s of this.stats.values()) {
       s.lastEarned = 0
@@ -254,6 +260,7 @@ export class TwoTypesEngine {
     if (choice !== 'A' && choice !== 'B') return false
     if (this.answers.has(playerId)) return false
     this.answers.set(playerId, choice)
+    this.answeredAt.set(playerId, this.remainingSec)
     if (this.allActiveAnswered()) {
       this.reveal()
     }
@@ -267,6 +274,7 @@ export class TwoTypesEngine {
     this.rerollsLeft -= 1
     this.currentQuestion = this.drawQuestion()
     this.answers.clear()
+    this.answeredAt.clear()
     this.remainingSec = this.opts.answerSeconds
     return true
   }
@@ -280,6 +288,7 @@ export class TwoTypesEngine {
       if (!this.answers.has(p.id)) {
         const pick: TwoTypesChoice = this.rng() < 0.5 ? 'A' : 'B'
         this.answers.set(p.id, pick)
+        this.answeredAt.set(p.id, this.remainingSec)
         filled++
       }
     }
@@ -322,14 +331,17 @@ export class TwoTypesEngine {
 
     const guessers = this.players.filter((p) => p.id !== this.subjectId)
     const correctIds: string[] = []
-    const speedBonus = Math.round((this.remainingSec / Math.max(1, this.opts.answerSeconds)) * 50)
+    // 兩人局以猜題者自己的作答時間算速度加成，主角故意拖延也不會讓對手少得分；
+    // 3 人以上以揭曉時的剩餘時間計
+    const speedBonus = (id: string) =>
+      Math.round(((this.duel ? this.answeredAt.get(id) ?? 0 : this.remainingSec) / Math.max(1, this.opts.answerSeconds)) * 50)
 
     if (subjectChoice) {
       for (const p of guessers) {
         const stat = this.stats.get(p.id)!
         const pick = this.answers.get(p.id)
         if (pick === subjectChoice) {
-          const pts = 100 + speedBonus
+          const pts = BASE_POINTS + speedBonus(p.id)
           stat.score += pts
           stat.correctCount += 1
           stat.lastEarned = pts
@@ -371,6 +383,15 @@ export class TwoTypesEngine {
         stat.lastEarned = 0
         stat.lastCorrect = null
       }
+      // 兩人局主角沒選（含斷線）：有作答的猜題者直接拿基本分，否則主角不作答就能讓對手 0 分
+      const answered = guessers.filter((p) => this.answers.has(p.id))
+      if (this.duel) {
+        for (const p of answered) {
+          const stat = this.stats.get(p.id)!
+          stat.score += BASE_POINTS
+          stat.lastEarned = BASE_POINTS
+        }
+      }
       this.lastReveal = {
         subjectId: this.subjectId,
         subjectChoice: null,
@@ -379,7 +400,7 @@ export class TwoTypesEngine {
         pctA,
         pctB,
         correctIds: [],
-        guesserCount: 0,
+        guesserCount: answered.length,
         duel: this.duel,
         subjectBonus: 0,
       }
