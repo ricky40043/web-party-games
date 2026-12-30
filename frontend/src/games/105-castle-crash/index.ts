@@ -1175,7 +1175,7 @@ class CastleCrashGame implements MiniGame {
     const players = this.ctx.players
     const n = players.length
     const half = Math.ceil(n / 2)
-    // 右上角留給共用設定齒輪：右側名牌最遠只到 x=1820，且不可壓到中間計時條（660～1260）。
+    // 右上角留給共用設定齒輪：右側名牌最遠只到 x=1822，且不可壓到中間計時條（660～1260）。
     const w = Math.min(270, 560 / half)
     const cardW = w - 8
     const measure = draw.canvasMeasure(g, 800)
@@ -1184,7 +1184,7 @@ class CastleCrashGame implements MiniGame {
       const p = this.logic.players.get(rp.id)!
       const left = i < half
       const j = left ? i : i - half
-      const x = left ? 24 + j * w : 1820 - (n - half - j) * w
+      const x = left ? 24 + j * w : 1830 - (n - half - j) * w
       draw.roundRect(g, x, 18, cardW, 56, 28, 'rgba(14, 12, 42, 0.84)', rp.hex, 3.5)
       if (w < 190) {
         draw.avatar(g, rp, x + 22, 46, 17)

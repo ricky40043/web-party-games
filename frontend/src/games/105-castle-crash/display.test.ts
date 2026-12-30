@@ -110,10 +110,10 @@ describe('105-castle-crash display', () => {
     cards.length = 0
     game.renderHud(g, 5)
 
-    // 8 張頂部卡片不可壓進中央 timerBar [660, 1260] 或右上齒輪 [1845, 1910]
+    // 8 張頂部卡片不可壓進中央 timerBar [660, 1260]（外框再多 1～2px） 或右上齒輪 [1845, 1910]
     expect(cards).toHaveLength(8)
     for (const c of cards) {
-      const hitTimer = c.x < 1260 && c.x + c.w > 660
+      const hitTimer = c.x < 1265 && c.x + c.w > 660
       const hitGear = c.x + c.w > 1845
       expect(hitTimer, `card overlap timer: ${c.x}..${c.x + c.w}`).toBe(false)
       expect(hitGear, `card overlap gear: ${c.x}..${c.x + c.w}`).toBe(false)
