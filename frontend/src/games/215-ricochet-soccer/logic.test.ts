@@ -25,3 +25,27 @@ it.each([3,5,7])('設定每側 %i 個球靶時，最後一靶被擊中立即結�
  expect(g.scores().a).toBe(targetCount)
  expect(g.over()).toBe(true)
 })
+
+it('同距離用本局亂數選持球者，換名單順序不影響同一抽籤結果', () => {
+ for (const ids of [['a','b'],['b','a']]) {
+   const winners = [0,.99].map(draw=>{
+     const g = new Logic(ids,()=>draw,60)
+     for (const id of ids) Object.assign(g.players[id],{x:id==='a'?.3:-.3,z:0})
+     g.step(.01,1)
+     return g.owner
+   })
+   expect(new Set(winners)).toEqual(new Set(ids))
+   expect(winners).toEqual(['a','b'])
+ }
+})
+it('最近者及限定發球隊優先，不消耗抽籤亂數', () => {
+ const g = new Logic(['a','b'],()=>{ throw Error('無需抽籤') },60)
+ Object.assign(g.players.a,{x:.3,z:0})
+ Object.assign(g.players.b,{x:.2,z:0})
+ g.step(.01,1)
+ expect(g.owner).toBe('b')
+ g.owner=null
+ g.serve=0
+ g.step(.01,2)
+ expect(g.owner).toBe('a')
+})
