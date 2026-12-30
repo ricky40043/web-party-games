@@ -121,7 +121,7 @@ void emit
               class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white shadow"
               :style="{ background: colorHex(s.player.color) }"
             >
-              <CharacterPortrait :character="s.player.character" />
+              <CharacterPortrait :character="s.player.character" avatar />
             </div>
             <div class="leading-tight">
               <div class="text-xs font-black text-amber-200">{{ rankBadge(s.rank) }} {{ rankTitle(s.rank) }}</div>
@@ -157,7 +157,7 @@ void emit
             :class="s.rank === 1 ? 'h-24 w-24 border-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.65)]' : 'h-20 w-20 border-white'"
             :style="{ background: colorHex(s.player.color) }"
           >
-            <CharacterPortrait :character="s.player.character" />
+            <CharacterPortrait :character="s.player.character" avatar />
           </div>
           <div class="max-w-[7rem] truncate text-base font-black">{{ s.player.name }}</div>
           <div

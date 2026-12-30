@@ -13,7 +13,7 @@ defineProps<{ player: PlayerView; showReady?: boolean; size?: 'sm' | 'md' | 'lg'
       :class="size === 'lg' ? 'h-20 w-20 text-5xl' : size === 'sm' ? 'h-9 w-9 text-xl' : 'h-14 w-14 text-3xl'"
       :style="{ background: colorHex(player.color) }"
     >
-      <CharacterPortrait :character="player.character" />
+      <CharacterPortrait :character="player.character" avatar />
     </div>
     <div class="min-w-0">
       <div class="truncate font-black" :class="size === 'lg' ? 'text-2xl' : 'text-base'">{{ player.name }}</div>
