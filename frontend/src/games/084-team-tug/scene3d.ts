@@ -13,6 +13,7 @@ function mesh(geometry: THREE.BufferGeometry, color: THREE.ColorRepresentation, 
 function box(w: number, h: number, d: number, color: THREE.ColorRepresentation, x = 0, y = 0, z = 0) {
   return mesh(new THREE.BoxGeometry(w, h, d), color, x, y, z)
 }
+import { FLAG_X, tugView } from './camera'
 import { WIN_LINE } from './logic'
 
 interface Puller {
@@ -30,6 +31,7 @@ export class TugScene {
   private ropeBody: THREE.Mesh
   private line: number
   private near: number
+  private pan = 0
 
   constructor(ctx: GameContext, teams: Team[]) {
     const engine = this.engine = new three.PartyThreeEngine(ctx.stage, {
@@ -37,7 +39,7 @@ export class TugScene {
     })
     engine.canvas.dataset.testid = 'tug-3d'
     this.line = 2.2 + (Math.max(...teams.map((t) => t.members.length), 2) - 1) * 2.15
-    this.near = this.nearFor(0)
+    this.near = tugView(this.line, 0, this.engine.camera.aspect).near
     this.aim()
     const scene = engine.scene
     scene.add(box(60, 0.6, 30, 0x79bb57, 0, -0.35))
@@ -48,7 +50,7 @@ export class TugScene {
     scene.add(box(0.15, 0.08, 6.8, 0xffffff, 0, 0.09))
     teams.forEach((t, i) => {
       const dir = i === 0 ? -1 : 1
-      const x = dir * 7.5
+      const x = dir * FLAG_X
       scene.add(box(0.22, 0.08, 6.8, t.color, x, 0.1))
       scene.add(box(0.16, 3.6, 0.16, 0xf8fafc, x, 1.8, -3.5))
       scene.add(box(1.5, 0.85, 0.12, t.color, x + dir * 0.65, 3, -3.5))
@@ -84,8 +86,10 @@ export class TugScene {
   }
 
   update(dt: number, now: number, position: number, shakes: Map<string, number>) {
-    const offset = -Math.max(-WIN_LINE, Math.min(WIN_LINE, position)) / WIN_LINE * 7.5
-    this.near += (this.nearFor(offset) - this.near) * Math.min(1, dt * 2.5)
+    const offset = -Math.max(-WIN_LINE, Math.min(WIN_LINE, position)) / WIN_LINE * FLAG_X
+    const view = tugView(this.line, offset, this.engine.camera.aspect), ease = Math.min(1, dt * 2.5)
+    this.near += (view.near - this.near) * ease
+    this.pan += (view.pan - this.pan) * ease
     this.aim()
     this.rope.position.x = offset
     this.rope.position.y = 0.95 + 0.025 * Math.sin(now * 20)
@@ -104,16 +108,10 @@ export class TugScene {
     this.engine.render()
   }
 
-  /** Close on both flags while the teams are level, backing off only as far as the pull drags someone. */
-  private nearFor(slide: number) {
-    const reach = Math.max(8.7, this.line + Math.abs(slide) * 1.3 + 2.2) // 最後面那位的名牌也要在畫面內
-    return Math.min(26, reach / (0.62 * Math.min(1, this.engine.camera.aspect / (16 / 9))))
-  }
-
   private aim() {
     const cam = this.engine.camera
-    cam.position.set(0, this.near * 0.36, this.near)
-    cam.lookAt(0, 0.2, 0)
+    cam.position.set(this.pan, this.near * 0.36, this.near)
+    cam.lookAt(this.pan, 0.2, 0)
   }
 
   dispose() { this.engine.dispose() }
