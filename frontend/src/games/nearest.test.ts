@@ -47,3 +47,15 @@ it('八人抽籤各籤號等寬，排除較遠與無資格者，不修改原清�
   expect(nearest(all,p=>p.id==='a'?undefined:p.id==='b'?2:1,()=>0)?.id).toBe('c')
   expect(all.map(p=>p.id).join('')).toBe('hgfedcba')
 })
+it('262 刺球先排除跳過、暈眩和陷阱中的玩家，金幣仍能跳接', () => {
+  const g = new Game262(['a','b','c','d'],seededRandom(7),30)
+  for (const p of Object.values(g.players)) Object.assign(p,{x:0,z:0})
+  g.players.d.x=.4
+  g.jump.a=0
+  g.stun.b=1
+  g.returnAt.c=1
+  g.items=[0,1].map(value=>({x:0,z:0,at:.3,value}))
+  g.step(0,.3)
+  expect(g.stun.d).toBeCloseTo(1.2)
+  expect(g.players.a.score).toBe(1)
+})

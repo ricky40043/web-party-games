@@ -8,9 +8,10 @@ export class Logic extends TeamsRound{
  height(id:string,now=this.now){const t=(now-this.jump[id])/.65;return t>=0&&t<1?Math.sin(t*Math.PI):0}
  step(dt:number,now:number){super.step(dt,now);for(const id of this.ids){const p=this.players[id];if(now<this.returnAt[id])continue;if(this.returnAt[id]>0){p.x=p.z=0;this.returnAt[id]=0}if(now>=this.stun[id])this.move(p,dt,4.6,5.6);if(this.traps.some(q=>dist(p,q)<1.1)){this.returnAt[id]=now+1.35;p.hit=now}}if(now>=this.next){const a=this.random()*Math.PI*2,r=2.5+this.random()*3.8;this.items.push({x:Math.sin(a)*r,z:Math.cos(a)*r,at:now+.7,value:this.random()<.22?0:1});this.next=now+this.spawnMs}for(const q of this.items){if(now<q.at)continue;const id=nearest(this.ids,id=>{
    if(now<this.returnAt[id] || now<this.stun[id]) return
+   if(!q.value && this.height(id,now)>=.45) return
    const d=dist(this.players[id],q)
    if(d<.7) return d
  },this.random)
- if(id){if(q.value)this.players[id].score++;else if(this.height(id,now)<.45){this.stun[id]=now+.9;this.players[id].hit=now}else continue;q.at=-99}}this.items=this.items.filter(q=>q.at>-98&&now-q.at<5)}
+ if(id){if(q.value)this.players[id].score++;else{this.stun[id]=now+.9;this.players[id].hit=now}q.at=-99}}this.items=this.items.filter(q=>q.at>-98&&now-q.at<5)}
  scores(){return Object.fromEntries(this.ids.map(id=>[id,this.players[id].score/this.members[this.teamOf[id]].length]))}
 }
