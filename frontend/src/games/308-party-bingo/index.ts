@@ -531,7 +531,7 @@ function create(ctx: GameContext): MiniGame {
               </div>
 
               <div class="ps-card pb-rank-card">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <div style="display:flex;align-items:center;justify-content:flex-start;gap:10px;">
                   <span style="font-size:14px;font-weight:900;color:#a7f3d0;">🏆 即時排行</span>
                   <span style="font-size:11px;font-weight:800;color:#fde68a;">+10/格・+100/線</span>
                 </div>
