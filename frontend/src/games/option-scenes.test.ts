@@ -1,7 +1,12 @@
 import { expect, it } from 'vitest'
 import { Box3, Mesh, Group, type Object3D } from 'three'
 import type { GameContext, ResolvedGame } from '@/sdk'
+import storm from './206-storm-skate'
+import coconut from './208-coconut-barrel'
+import sync from './212-sync-dungeon'
+import ship from './288-spike-drop-ship'
 import rush from './210-touchdown-rush'
+import dungeon from './214-clockwork-duos'
 import crates from './221-acorn-crates'
 import wings from './228-tunnel-gliders'
 import fence from './225-fence-racket'
@@ -92,4 +97,48 @@ it('228 所有飛翼與障礙同時到達碰撞平面', () => {
   const s = scene<{logic:{hazards:{at:number}[]}; hazards:Group[]}>(wings,{})
   s.renderGame(0,s.logic.hazards[0].at)
   for (const c of s.chars.values()) expect(c.root.position.z).toBeCloseTo(s.hazards[0].position.z)
+})
+
+it.each([6,9,12,15])('214 目標 %i 次時氣球依完成比例變大、升高', pumpGoal => {
+  const s = scene<{logic:{teams:{stage:number;count:number}[]}; balloons:Object3D[]}>(dungeon,{pumpGoal})
+  const team = s.logic.teams[0]
+  team.stage = 3
+  for (const count of [0,Math.floor(pumpGoal/2),pumpGoal-1,pumpGoal]) {
+    team.count = count
+    s.renderGame(0,1)
+    expect(s.balloons[0].scale.x).toBeCloseTo(.3+.78*count/pumpGoal)
+    expect(s.balloons[0].position.y).toBeCloseTo(1.25+1.08*count/pumpGoal)
+  }
+})
+
+it('206 手機顯示本局滑板剩餘距離', () => {
+  const s = scene<{logic:{solo:string; distance:number}; status:(id:string)=>string}>(storm,{finishDistance:60})
+  s.logic.distance = 25.1
+  expect(s.status(s.logic.solo)).toContain('35m')
+})
+
+it('208 半秒預警在 250 ms 畫出自由落體四分之一高度差', () => {
+  const s = scene<{logic:{drops:object[]}; fruit:Object3D[]}>(coconut,{warningMs:500})
+  s.logic.drops.push({x:0,z:0,start:0,at:.5})
+  s.renderGame(0,.25)
+  expect(s.fruit[0].position.y).toBeCloseTo(2.85-2.6/4)
+})
+
+it('212 兩邊火球都在危險期間升起', () => {
+  const s = scene<{hazards:Object3D[][]}>(sync,{})
+  s.renderGame(0,1.2)
+  for (const row of s.hazards) expect(row[0].position.y).toBeLessThan(0)
+  s.renderGame(0,1.8)
+  for (const row of s.hazards) expect(row[0].position.y).toBeGreaterThan(0)
+})
+
+it('288 最短冷卻的整局尖板皆有模型', () => {
+  const s = scene<{logic:{solo:string; press:(id:string,t:number)=>boolean}; plates:Group[]}>(ship,{dropCooldownMs:900})
+  let count = 0
+  for (let t=0;t<30;t+=.91) {
+    expect(s.logic.press(s.logic.solo,t)).toBe(true)
+    count++
+  }
+  s.renderGame(0,30)
+  expect(s.plates.filter(m=>m.visible)).toHaveLength(count)
 })
