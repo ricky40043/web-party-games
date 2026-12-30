@@ -56,8 +56,15 @@ watch(
   },
 )
 
+/** 補次數時可能連續輪到同一人，連點兩下只算一次 */
+const REPEAT_GUARD_MS = 400
+let lastPassAt = -Infinity
+
 function handlePass() {
   if (props.disabled || !props.sender || !view.value || !view.value.isMyTurn || view.value.inputMode !== 0 || sendingLock.value) return
+  const now = Date.now()
+  if (!view.value.isSoloHost && now - lastPassAt < REPEAT_GUARD_MS) return
+  lastPassAt = now
   sendingLock.value = true
   props.sender.discrete('pass')
 }
@@ -97,7 +104,7 @@ const errorMessage = computed(() => localError.value || view.value?.lastError ||
     <template v-else>
       <!-- 頂部狀態列 -->
       <div class="flex shrink-0 items-center justify-between gap-2 text-xs font-black">
-        <span class="rounded-full bg-white/12 px-2.5 py-1">第 {{ view.round }}/{{ view.totalRounds }} 輪</span>
+        <span class="rounded-full bg-white/12 px-2.5 py-1">{{ view.closing ? '補齊最後一圈' : `第 ${view.round}/${view.totalRounds} 輪` }}</span>
         <span class="rounded-full bg-orange-500/25 px-2.5 py-1 text-amber-200 border border-orange-300/40">🔥 連勝 {{ view.streak }}</span>
         <span class="rounded-full bg-amber-400/20 px-2.5 py-1 text-amber-200">{{ view.myScore }} 分</span>
       </div>
@@ -142,7 +149,7 @@ const errorMessage = computed(() => localError.value || view.value?.lastError ||
         <div class="text-5xl">🏆</div>
         <div class="text-2xl font-black text-amber-200">本局接龍完成！</div>
         <div class="font-mono text-4xl font-black text-white">{{ view.myScore }} 分</div>
-        <div class="text-sm font-bold text-emerald-200">接詞 {{ view.myPasses }} 次・失誤 {{ view.myMisses }} 次</div>
+        <div class="text-sm font-bold text-emerald-200">出棒 {{ view.myPasses + view.myMisses }} 次・接詞 {{ view.myPasses }} 次・失誤 {{ view.myMisses }} 次</div>
       </div>
 
       <!-- 進行中主控區 -->

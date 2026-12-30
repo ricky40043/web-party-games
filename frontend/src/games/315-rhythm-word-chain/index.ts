@@ -612,6 +612,8 @@ function create(ctx: GameContext): MiniGame {
 
   function render() {
     if (!fxEl || !headerEl || !centerEl || !footerEl) return
+    // 最後一次出手或離線可能剛好補齊次數
+    if (engine.phase === 'finished' && !finished) return finishNow()
     const snap = engine.publicSnapshot()
     const isFinished = snap.phase === 'finished'
     const isDownbeat = snap.currentBeat === 1
@@ -715,7 +717,7 @@ function create(ctx: GameContext): MiniGame {
 
     if (spotlightHostEl) {
       const champRow = snap.standings[0]
-      const spotKey = `${snap.phase}|${snap.activePlayerId}|${snap.remainingBeats}|${snap.currentBeat}|${snap.combo}|${champRow?.id ?? ''}|${champRow?.score ?? 0}`
+      const spotKey = `${snap.phase}|${snap.closing}|${snap.activePlayerId}|${snap.remainingBeats}|${snap.currentBeat}|${snap.combo}|${champRow?.id ?? ''}|${champRow?.score ?? 0}`
       if (spotKey !== lastRenderedSpotKey) {
         lastRenderedSpotKey = spotKey
         if (isFinished) {
@@ -741,7 +743,7 @@ function create(ctx: GameContext): MiniGame {
             hex: snap.activePlayerHex,
           })
           spotlightHostEl.innerHTML = renderSpotlightCardHtml(turnPlayer, {
-            label: '🎤 輪到接龍',
+            label: snap.closing ? '🎤 補齊最後一圈' : '🎤 輪到接龍',
             subtitle: snap.isSolo ? '單機挑戰・跟著拍點接龍' : `剩 ${snap.remainingBeats} 拍・連擊 ×${snap.combo}`,
             badge: `第 ${snap.currentBeat}/${snap.answerBeats} 拍`,
             view: 'full',
@@ -882,7 +884,10 @@ function create(ctx: GameContext): MiniGame {
     if (btnPass) btnPass.disabled = isFinished
     if (btnSkip) btnSkip.disabled = isFinished
     if (btnMiss) btnMiss.disabled = isFinished
-    if (btnFinish) btnFinish.disabled = isFinished
+    if (btnFinish) {
+      btnFinish.disabled = isFinished
+      btnFinish.textContent = snap.closing && !isFinished ? '🏁 立即結束' : '🏁 結算'
+    }
 
     if (rosterStripEl) {
       const rosterKey = snap.standings.map((r) => `${r.id}:${r.score}:${r.isActive}:${r.online}`).join('|')
@@ -945,7 +950,9 @@ function create(ctx: GameContext): MiniGame {
       return
     }
     if (act === 'finish') {
-      finishNow()
+      if (engine.requestFinish()) return finishNow()
+      syncPlayers()
+      render()
     }
   }
 
@@ -1051,6 +1058,7 @@ function create(ctx: GameContext): MiniGame {
       }
       const realDt = lastNow === null ? dt : Math.max(0, Math.min(1, now - lastNow))
       lastNow = now
+      engine.timeLeft = ctx.duration - 2 - ctx.gameTime()
       const outcome = engine.tick(realDt)
       if (!outcome.advancedBeat) return
 
@@ -1132,6 +1140,7 @@ export default defineGame({
     '支援 1 人單機大螢幕主持與 2～8 人連線雙模式！跟著 BPM 鼓點與節拍燈號輪流接龍。',
     '口頭模式：喊出符合主題的答案後按過關下一棒（大螢幕也能主持點擊）；打字模式：輸入本題不重複的詞送出！',
     '每過關一次 +100 分並累加連擊！多人模式超過作答拍數記失誤換下一位；單機模式可不中斷一直挑戰最高連擊。',
+    '結束時每人出手次數相同：時間快到或主持人按結算後，還少的人會先補齊再結算。',
   ],
   thumbnail: '🥁',
   controller: { type: 'single-button', rhythmChainPad: true },

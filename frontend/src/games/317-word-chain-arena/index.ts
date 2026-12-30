@@ -414,7 +414,7 @@ function create(ctx: GameContext): MiniGame {
     const isFinished = snap.phase === 'finished'
 
     if (elRoundBadge) {
-      elRoundBadge.textContent = `第 ${snap.round} / ${snap.totalRounds} 輪`
+      elRoundBadge.textContent = snap.closing && snap.phase === 'playing' ? '補齊最後一圈' : `第 ${snap.round} / ${snap.totalRounds} 輪`
     }
     if (elStreakBadge) {
       elStreakBadge.textContent = `🔥 連勝 ${snap.streak}`
@@ -442,7 +442,7 @@ function create(ctx: GameContext): MiniGame {
     // 輪到誰聚光卡（只在狀態切換時重建 DOM）
     if (elTurnBox && elTurnSpotlight) {
       const champ = snap.standings[0]
-      const spotlightKey = `${snap.phase}|${snap.currentPlayerId}|${snap.timerExpired}|${snap.totalWordCount}|${snap.maxStreak}|${champ?.id ?? ''}|${champ?.score ?? 0}`
+      const spotlightKey = `${snap.phase}|${snap.closing}|${snap.currentPlayerId}|${snap.timerExpired}|${snap.totalWordCount}|${snap.maxStreak}|${champ?.id ?? ''}|${champ?.score ?? 0}`
       elTurnBox.style.borderColor = isFinished
         ? '#facc15'
         : snap.timerExpired
@@ -479,7 +479,7 @@ function create(ctx: GameContext): MiniGame {
             hex: snap.currentPlayerHex,
           })
           elTurnSpotlight.innerHTML = renderSpotlightCardHtml(turnPlayer, {
-            label: '🔗 輪到接詞',
+            label: snap.closing ? '🔗 補齊最後一圈' : '🔗 輪到接詞',
             subtitle: snap.inputMode === 0
               ? '喊出不重複詞彙後，按「接詞成功」交棒'
               : '手機輸入不重複詞彙送出',
@@ -513,7 +513,10 @@ function create(ctx: GameContext): MiniGame {
     if (btnPass) btnPass.disabled = isFinished
     if (btnSkip) btnSkip.disabled = isFinished
     if (btnMiss) btnMiss.disabled = isFinished
-    if (btnFinish) btnFinish.disabled = isFinished
+    if (btnFinish) {
+      btnFinish.disabled = isFinished
+      btnFinish.textContent = snap.closing && !isFinished ? '🏁 立即結束' : '🏁 結算'
+    }
 
     // 已接詞泡泡牆（增量 prepend，既有泡泡不重建也不重播 wc-pop，保留 scrollTop）
     if (elBubbleCount) elBubbleCount.textContent = `本輪已接 ${snap.roundWords.length} 詞（累計 ${snap.totalWordCount}）`
@@ -733,7 +736,10 @@ function create(ctx: GameContext): MiniGame {
         }
       }
     } else if (action === 'finish') {
-      finishNow()
+      if (engine.requestFinish()) return finishNow()
+      lastTickWholeSec = Math.ceil(engine.remainingSec)
+      syncPlayers()
+      renderState()
     }
   }
 
@@ -927,6 +933,7 @@ function create(ctx: GameContext): MiniGame {
         return
       }
 
+      engine.timeLeft = ctx.duration - 2 - ctx.gameTime()
       const ev = engine.tick(dt)
       if (ev === 'finished') {
         playMissSfx()
@@ -1026,7 +1033,7 @@ export default defineGame({
   instructions: [
     '每輪抽出一個主題分類（一般／聖誕快手／混合），依序輪到每位玩家在限時內說出或輸入不重複詞彙',
     '支援 1 人單機大螢幕主持與 2～8 人連線雙模式：接詞成功 +20 分並重置倒數，大螢幕提供超大主持按鈕',
-    '第一棒由抽籤決定；最後一輪失誤後，還少一次機會的人會各補一棒，讓每人次數相同',
+    '第一棒由抽籤決定，結束時每人出棒次數相同：最後一輪失誤、時間快到或主持人按結算後，還少的人會先補齊再結算',
     '口頭模式喊完詞彙按下大按鈕交棒；打字模式自動檢查非空與防重複，並累積大螢幕詞語泡泡牆',
   ],
   thumbnail: '🔗',
