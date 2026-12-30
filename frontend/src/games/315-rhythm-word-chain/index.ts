@@ -327,6 +327,7 @@ function create(ctx: GameContext): MiniGame {
   let topicTitleEl: HTMLElement | null = null
   let topicQuoteEl: HTMLElement | null = null
   let beatOrbEl: HTMLElement | null = null
+  let lastBeatKey = ''
   let beatTagEl: HTMLElement | null = null
   let beatNumEl: HTMLElement | null = null
   let beatRemainEl: HTMLElement | null = null
@@ -582,7 +583,14 @@ function create(ctx: GameContext): MiniGame {
 
     if (beatOrbEl) {
       beatOrbEl.style.background = beatCoreBg
-      beatOrbEl.style.animation = `${beatAnimName} 0.36s cubic-bezier(0.16,1,0.3,1)`
+      const beatKey = `${snap.phase}|${snap.topicIndex}|${snap.turnSeq}|${snap.beatSeq}`
+      if (beatKey !== lastBeatKey) {
+        lastBeatKey = beatKey
+        // 連續的普通拍用同名動畫，要先關掉並重排才會每拍都跳
+        beatOrbEl.style.animation = 'none'
+        void beatOrbEl.offsetWidth
+        if (!isFinished) beatOrbEl.style.animation = `${beatAnimName} 0.36s cubic-bezier(0.16,1,0.3,1)`
+      }
     }
     if (beatTagEl) beatTagEl.textContent = isFinished ? 'DONE' : isDownbeat ? 'DOWN' : isLastBeat ? 'LAST' : 'BEAT'
     if (beatNumEl) beatNumEl.textContent = isFinished ? '🏁' : `${snap.currentBeat}`
@@ -909,6 +917,8 @@ function create(ctx: GameContext): MiniGame {
 
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const btn = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
+        // 按鈕常駐後滑鼠點過會留著焦點，空白鍵會變成再按同一顆；鍵盤操作（detail=0）保留焦點
+        if (e.detail > 0) btn?.blur()
         if (btn?.dataset.act) handleHostAction(btn.dataset.act)
       })
 

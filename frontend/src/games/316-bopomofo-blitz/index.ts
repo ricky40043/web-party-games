@@ -1210,7 +1210,10 @@ function create(ctx: GameContext): MiniGame {
         delete btnJudgeReject.dataset.entry
         delete btnJudgeReject.dataset.playerId
         lastJudgeCardKey = ''
+        // 內容跟著 key 一起清：下一題只有一人待審時 key 同樣是空字串，不清就會留著上一題的名單
         lastJudgeWaitingKey = ''
+        judgeWaitingEl.innerHTML = ''
+        judgeWaitingEl.style.display = 'none'
       }
     }
 
@@ -1431,6 +1434,8 @@ function create(ctx: GameContext): MiniGame {
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = e.target as HTMLElement | null
         const actEl = target?.closest('[data-act]') as HTMLElement | null
+        // 按鈕常駐後滑鼠點過會留著焦點，空白鍵會變成再按同一顆；鍵盤操作（detail=0）保留焦點
+        if (e.detail > 0) actEl?.blur()
         if (actEl?.dataset.act) {
           const act = actEl.dataset.act
           if (act === 'correct') handleCorrect()

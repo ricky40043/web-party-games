@@ -521,6 +521,9 @@ function create(ctx: GameContext): MiniGame {
       ballCoreEl.className = `pb-ball-core${latest === null ? ' pb-ball-prep' : ''}`
       ballCoreEl.textContent = latest !== null ? `${latest}` : `${Math.max(0, Math.ceil(engine.nextCallIn))}`
       if (shouldPop) {
+        // 同名動畫要先關掉並重排才會重播，否則只有第一球會彈
+        ballCoreEl.style.animation = 'none'
+        void ballCoreEl.offsetWidth
         ballCoreEl.style.cssText = 'font-size:56px;color:#0f172a;background:radial-gradient(circle at 32% 28%,#ffffff 0%,#fef08a 18%,#f59e0b 58%,#c2410c 100%);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 28px rgba(251,191,36,.6);animation:pb-pop .45s cubic-bezier(.18,.8,.3,1.35);'
       } else if (latest === null) {
         ballCoreEl.style.cssText = 'font-size:38px;color:#e2e8f0;background:radial-gradient(circle at 32% 28%,rgba(148,163,184,.5) 0%,rgba(51,65,85,.7) 65%,rgba(15,23,42,.9) 100%);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 24px rgba(56,189,248,.25);'

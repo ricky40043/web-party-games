@@ -803,6 +803,8 @@ function create(ctx: GameContext): MiniGame {
 
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const btn = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
+        // 按鈕常駐後滑鼠點過會留著焦點，空白鍵會變成再按同一顆；鍵盤操作（detail=0）保留焦點
+        if (e.detail > 0) btn?.blur()
         if (btn?.dataset.act) handleHostAction(btn.dataset.act)
       })
 

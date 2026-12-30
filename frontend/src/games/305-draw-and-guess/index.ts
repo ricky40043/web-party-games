@@ -306,6 +306,7 @@ function create(ctx: GameContext): MiniGame {
   let lastDescBadgeKey = ''
   let lastSpotKey = ''
   let lastBoardKey = ''
+  let lastInkKey = ''
   let lastFeedTurn = -1
   let lastRankKey = ''
   const boardTiles = new Map<string, { tile: HTMLElement; nameEl: HTMLElement; awardBtn: HTMLButtonElement | null; solved: boolean; isReveal: boolean }>()
@@ -441,6 +442,7 @@ function create(ctx: GameContext): MiniGame {
     if (boardGridEl) {
       boardGridEl.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`
       const boardKey = `${engine.turnNumber}|${engine.describerId}|${drawers.map((d) => d.id).join(',')}`
+      const inkKey = `${engine.turnNumber}|${engine.skips}`
       if (boardKey !== lastBoardKey) {
         lastBoardKey = boardKey
         boardCanvases = new Map()
@@ -477,6 +479,8 @@ function create(ctx: GameContext): MiniGame {
           const entry = boardTiles.get(p.id)
           if (!entry) continue
           const solved = engine.correctIds.includes(p.id)
+          // 換一題會清掉所有筆跡；畫布節點沿用，但要把上一題的畫擦掉
+          if (inkKey !== lastInkKey) redrawSingleCanvas(p.id)
           if (entry.solved !== solved || entry.isReveal !== isReveal) {
             entry.solved = solved
             entry.isReveal = isReveal
@@ -487,6 +491,7 @@ function create(ctx: GameContext): MiniGame {
           }
         }
       }
+      lastInkKey = inkKey
     }
 
     // 猜題動態增量 prepend 保留 scrollTop
