@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
+import { NAMEPLATE_MAX_WIDTH } from './characters'
 import { showStageCameraZ } from './stage'
+
+// 名字最長時的名牌半寬（createNameplate 的 sprite 比例）
+const plateHalf = (2.4 * NAMEPLATE_MAX_WIDTH) / 256 / 2
 
 describe('showStageCameraZ', () => {
   it.each([2, 4, 5, 6, 7, 8])('%i 人時最外側名牌完整留在畫面內', (n) => {
@@ -12,7 +16,7 @@ describe('showStageCameraZ', () => {
       cam.lookAt(0, 4.4, -3.2)
       cam.updateMatrixWorld()
       for (const side of [-1, 1]) {
-        const edge = new THREE.Vector3(side * (x + 1.02), 2.9, 2.3).project(cam)
+        const edge = new THREE.Vector3(side * (x + plateHalf), 2.9, 2.3).project(cam)
         expect(Math.abs(edge.x)).toBeLessThan(0.99)
       }
     }

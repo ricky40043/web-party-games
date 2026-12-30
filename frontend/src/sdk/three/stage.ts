@@ -472,7 +472,7 @@ export interface ShowStageRefs {
  */
 /** 大螢幕貼近的答題舞台（fov 44）：人越多鏡頭越後面，最外側兩人的名牌要完整留在 16:9 畫面內 */
 export function showStageCameraZ(playerCount: number) {
-  return playerCount <= 4 ? 10.8 : playerCount <= 6 ? 11.7 : playerCount === 7 ? 13.4 : 13.9
+  return playerCount <= 4 ? 10.8 : playerCount === 5 ? 11.7 : playerCount === 6 ? 12.1 : playerCount === 7 ? 13.7 : 14.2
 }
 
 export function buildShowStage(
