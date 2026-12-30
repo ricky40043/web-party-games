@@ -57,15 +57,15 @@ describe('087 同步率判定', () => {
     expect(r.sync).toBe(0)
     expect(r.majority).toEqual([])
   })
-  it('3:1 → 2/3；2:2 並列兩邊都算多數', () => {
-    expect(judge(m, new Map([['x', 0], ['y', 0], ['z', 0], ['w', 1]])).sync).toBeCloseTo(2 / 3)
+  it('3:1 → 6 對裡 3 對相同；2:2 → 2 對相同，並列兩邊都算多數', () => {
+    expect(judge(m, new Map([['x', 0], ['y', 0], ['z', 0], ['w', 1]])).sync).toBeCloseTo(3 / 6)
     const tie = judge(m, new Map([['x', 0], ['y', 0], ['z', 1], ['w', 1]]))
-    expect(tie.sync).toBeCloseTo(1 / 3)
+    expect(tie.sync).toBeCloseTo(2 / 6)
     expect(tie.majority).toHaveLength(4)
   })
   it('沒作答的人拉低同步率且不算多數', () => {
     const r = judge(m, new Map([['x', 0], ['y', 0]]))
-    expect(r.sync).toBeCloseTo(1 / 3)
+    expect(r.sync).toBeCloseTo(1 / 6)
     expect(r.majority).toEqual(['x', 'y'])
     expect(judge(m, new Map()).sync).toBe(0)
   })
@@ -109,8 +109,8 @@ describe('087 流程與計分', () => {
     const s = g.scores()
     const red = s.a1 + s.a2 + s.a3
     const blue = s.b1 + s.b2
-    // 紅隊：一半題 100%、一半題 50%
-    expect(red).toBeCloseTo(3 * POINTS_PER_Q + 3 * POINTS_PER_Q * 0.5, 2)
+    // 紅隊：一半題 100%、一半題 3 對裡 1 對相同
+    expect(red).toBe(3 * POINTS_PER_Q + POINTS_PER_Q)
     expect(blue).toBe(0)
     expect(s.a1).toBeGreaterThan(s.a3)
     expect(g.majorityCount.get('a1')).toBe(6)
@@ -124,7 +124,7 @@ describe('087 流程與計分', () => {
     g.choose('a2', 0)
     expect(g.tick(60)).toBe('end')
     expect(g.isOver()).toBe(true)
-    expect(g.teamPoints.get('red')).toBeCloseTo(POINTS_PER_Q * 0.5)
+    expect(g.teamPoints('red')).toBe(Math.round(POINTS_PER_Q / 3))
     expect(g.tick(61)).toBe(null)
   })
 
@@ -133,12 +133,78 @@ describe('087 流程與計分', () => {
     g.setActive('b2', false)
     ;['a1', 'a2', 'a3', 'b1'].forEach((id) => g.choose(id, 2))
     expect(g.tick(1)).toBe('reveal')
-    expect(g.lastReveal.get('blue')!.sync).toBe(1)
+    // 藍隊只剩一人，沒有隊友可以比對
+    expect(g.lastReveal.get('blue')).toMatchObject({ size: 1, pairs: 0, sync: 0, majority: [] })
+    expect(g.lastReveal.get('red')!.sync).toBe(1)
+  })
+
+  it('只剩一人的題目不列入平均：不會白拿滿分，也不會把先前的默契沖掉', () => {
+    const g = make()
+    let t = 0
+    for (let q = 0; q < ROUND_SIZE; q++) {
+      if (q === 2) g.setActive('b2', false)
+      const picks: Record<string, number> = { a1: 0, a2: 0, a3: q % 2, b1: 1, b2: q === 0 ? 1 : 2 }
+      ALL.filter((id) => g.active.has(id)).forEach((id) => g.choose(id, picks[id]))
+      expect(g.tick(t + 1)).toBe('reveal')
+      t += 1 + REVEAL_SEC
+      g.tick(t)
+    }
+    // 藍隊兩人都在時 1 題相同、1 題不同；紅隊 3 題全同、3 題 1/3 相同
+    expect(g.syncRate('blue')).toBeCloseTo(0.5)
+    expect(g.teamPoints('blue')).toBe(ROUND_SIZE * POINTS_PER_Q * 0.5)
+    expect(g.syncRate('red')).toBeCloseTo(2 / 3)
+    const s = g.scores()
+    expect(s.b1 + s.b2).toBe(g.teamPoints('blue'))
+    expect(s.a1 + s.a2 + s.a3).toBe(g.teamPoints('red'))
+  })
+
+  it('三人平分除不盡時，全隊加總仍等於隊伍總分，同分不會被拆開', () => {
+    const g = new ShadowSyncLogic(ALL, TWO, QUESTIONS.slice(0, 1), 60)
+    g.tick(0)
+    ALL.forEach((id) => g.choose(id, 0))
+    g.tick(1)
+    const s = g.scores()
+    expect(s.a1 + s.a2 + s.a3).toBe(POINTS_PER_Q)
+    expect(s.b1 + s.b2).toBe(POINTS_PER_Q)
   })
 
   it('沒有人達成多數時個人平分（都是 0）', () => {
     const g = make(60)
     expect(g.tick(60)).toBe('end')
     expect(Object.values(g.scores()).every((v) => v === 0)).toBe(true)
+  })
+})
+
+describe('087 人數公平', () => {
+  // 每個人獨立作答；weights 是大家對四個選項的偏好
+  const simulate = (n: number, weights: number[], rounds = 4000) => {
+    const rnd = seededRandom(`087-${n}-${weights}`)
+    const draw = () => {
+      let r = rnd() * weights.reduce((a, b) => a + b)
+      return Math.max(0, weights.findIndex((w) => (r -= w) < 0))
+    }
+    let small = 0, big = 0, rate = 0
+    for (let k = 0; k < rounds; k++) {
+      const teams = buildTeams(ids(n), rnd).sort((a, b) => a.members.length - b.members.length)
+      const g = new ShadowSyncLogic(ids(n), teams, QUESTIONS.slice(0, ROUND_SIZE), 60)
+      for (let q = 0, t = 0; q < ROUND_SIZE; q++, t += REVEAL_SEC) {
+        g.tick(t)
+        ids(n).forEach((id) => g.choose(id, draw()))
+        g.tick(t)
+      }
+      const [a, b] = teams.map((t) => g.teamPoints(t.id))
+      rate += teams.reduce((s, t) => s + g.syncRate(t.id), 0) / teams.length
+      if (teams.length === 2) { if (a < b) big++; else if (a > b) small++ }
+    }
+    return { small: small / rounds, big: big / rounds, rate: rate / rounds }
+  }
+
+  it.each([2, 3, 4, 5, 6, 7, 8])('%i 人：平均同步率不受人數影響，兩隊勝率接近', (n) => {
+    for (const weights of [[1, 1, 1, 1], [4, 3, 2, 1]]) {
+      const r = simulate(n, weights)
+      const total = weights.reduce((a, b) => a + b)
+      expect(r.rate).toBeCloseTo(weights.reduce((s, w) => s + (w / total) ** 2, 0), 1)
+      expect(Math.abs(r.small - r.big)).toBeLessThan(0.08)
+    }
   })
 })

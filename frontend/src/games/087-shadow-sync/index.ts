@@ -1,9 +1,12 @@
 import { defineGame, draw, teams, type Canvas2D, type ControllerButton, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { ANSWER_SEC, buildTeams, pickQuestions, POINTS_PER_Q, ROUND_SIZE, ShadowSyncLogic } from './logic'
+import { ANSWER_SEC, buildTeams, pickQuestions, ROUND_SIZE, ShadowSyncLogic, type TeamReveal } from './logic'
 import { ShadowScene } from './scene3d'
 import { QUESTIONS } from './questions'
 
 const COLORS = ['#ff4d6d', '#3a86ff', '#2ec27e', '#f4a100']
+
+/** 公布時的一句話；只剩一人時沒有隊友可以比對 */
+const revealText = (r: TeamReveal) => (r.pairs ? `${r.maxCount} / ${r.size} 人一致・隊友相同 ${Math.round(r.sync * 100)}%` : '只剩一人，這題不列入平均')
 
 class ShadowSync implements MiniGame {
   private logic!: ShadowSyncLogic
@@ -54,9 +57,9 @@ class ShadowSync implements MiniGame {
       const inMaj = r.majority.includes(p.id)
       this.ctx.sendToPlayers(
         {
-          prompt: `${t.name}：${r.maxCount} / ${r.size} 人一致（同步 ${Math.round(r.sync * 100)}%）`,
+          prompt: `${t.name}：${revealText(r)}`,
           locked: true,
-          score: inMaj ? '✔ 你跟隊友想的一樣！' : this.logic.picks.has(p.id) ? '✖ 這題你是少數派' : '這題沒有作答',
+          score: !r.pairs ? '隊友斷線，這題不列入平均' : inMaj ? '✔ 你跟隊友想的一樣！' : this.logic.picks.has(p.id) ? '✖ 這題你是少數派' : '這題沒有作答',
         },
         [p.id],
       )
@@ -111,12 +114,12 @@ class ShadowSync implements MiniGame {
       const w=ts.length===1?1200:900,x=ts.length===1?360:40+i*940
       const top=reveal?815:575
       draw.roundRect(g,x,top,w,72,22,'rgba(15,23,42,0.84)',t.color,4)
-      const pct=Math.round((this.logic.teamPoints.get(t.id)??0)/(Math.max(1,this.logic.history.length)*POINTS_PER_Q)*100)
+      const pct=Math.round(this.logic.syncRate(t.id)*100)
       draw.text(g,t.name,x+26,top+36,32,t.color,'left')
       draw.text(g,`累積同步率 ${pct}%`,x+w-24,top+36,30,'#fff','right')
       if(reveal){
         const r=this.logic.lastReveal.get(t.id)
-        draw.text(g,r?`${r.maxCount}/${r.size} 人一致・${Math.round(r.sync*100)}%`:'',x+w/2,top+111,34,'#fff')
+        draw.text(g,r?revealText(r):'',x+w/2,top+111,34,'#fff')
       }else{
         const cols=Math.min(4,t.members.length),cw=(w-40)/cols
         t.members.forEach((id,k)=>{
@@ -203,13 +206,12 @@ class ShadowSync implements MiniGame {
       const x = ts.length === 1 ? 360 : 40 + i * 940
       const h = 1060 - top
       draw.roundRect(g, x, top, w, h, 30, 'rgba(255,255,255,0.85)', t.color, 6)
-      const asked = Math.max(1, this.logic.history.length)
-      const pct = Math.round(((this.logic.teamPoints.get(t.id) ?? 0) / (asked * POINTS_PER_Q)) * 100)
+      const pct = Math.round(this.logic.syncRate(t.id) * 100)
       draw.text(g, t.name, x + 30, top + 45, 40, t.color, 'left')
-      draw.text(g, `累積同步率 ${this.logic.history.length ? pct : 0}%`, x + w - 30, top + 45, 34, '#3b2a7a', 'right')
+      draw.text(g, `累積同步率 ${pct}%`, x + w - 30, top + 45, 34, '#3b2a7a', 'right')
       const r = this.logic.lastReveal.get(t.id)
       if (this.logic.phase === 'reveal' && r) {
-        const msg = r.sync >= 0.99 ? '💯 完美同步！' : r.sync > 0 ? `${r.maxCount} 人一致` : '各想各的 😅'
+        const msg = !r.pairs ? revealText(r) : r.sync >= 0.99 ? '💯 完美同步！' : r.sync > 0 ? revealText(r) : '各想各的 😅'
         draw.text(g, msg, x + w / 2, top + 45, 36, '#ff5ca8')
       }
       // 隊員
@@ -257,7 +259,7 @@ export default defineGame({
   instructions: ({ questions }) => [
     `${questions ? `共 ${questions} 題` : ''}沒有標準答案的偏好題，每題 ${ANSWER_SEC} 秒`,
     '在手機上選你覺得「隊友也會選」的答案，不能偷看、不能說話',
-    '同隊選得越一致分數越高；個人貢獻看你選到隊內多數的次數',
+    '隊伍得分看「任兩位隊友選同一答案」的比例，人數不同也公平；個人貢獻看你選到隊內多數的次數',
   ],
   controller: { type: 'multi-button', columns: 1 },
   scoring: { unit: '分' },
