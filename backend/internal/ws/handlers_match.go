@@ -349,6 +349,7 @@ func (c *Client) handleRoundBegin(raw json.RawMessage) {
 		return
 	}
 	r.Match.Round.Options = options
+	r.Match.Round.IntegerTeamAverage = g.IntegerTeamAverage
 	r.Touch()
 	c.hub.reschedule(r)
 	ob := &outbox{}

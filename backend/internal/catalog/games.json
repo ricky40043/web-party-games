@@ -6764,6 +6764,7 @@
     {
       "number": 200,
       "gameId": "200-sand-vortex",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "coinStart",
@@ -7388,6 +7389,7 @@
     {
       "number": 219,
       "gameId": "219-ice-sculpture",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "stockPerPlayer",
@@ -7786,6 +7788,7 @@
     {
       "number": 231,
       "gameId": "231-cream-pie-duel",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "ammoCapacity",
@@ -7949,6 +7952,7 @@
     {
       "number": 236,
       "gameId": "236-kitchen-orders",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "cartStunMs",
@@ -8015,6 +8019,7 @@
     {
       "number": 238,
       "gameId": "238-caboose-clash",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "startingHealth",
@@ -8080,6 +8085,7 @@
     {
       "number": 240,
       "gameId": "240-quadrant-trap",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "rounds",
@@ -8112,6 +8118,7 @@
     {
       "number": 241,
       "gameId": "241-roller-jump",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "rollerCount",
@@ -8341,6 +8348,7 @@
     {
       "number": 248,
       "gameId": "248-canopy-fruit",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "fruitIntervalMs",
@@ -8839,6 +8847,7 @@
     {
       "number": 262,
       "gameId": "262-oasis-traps",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "spawnMs",
@@ -9945,6 +9954,7 @@
     {
       "number": 295,
       "gameId": "295-waterway-scooters",
+      "integerTeamAverage": true,
       "options": [
         {
           "key": "coinCount",

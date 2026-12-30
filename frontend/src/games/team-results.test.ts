@@ -34,7 +34,7 @@ import { Logic as G293 } from './293-equal-slice/logic'
 import { Logic as G294 } from './294-cog-secret-turn/logic'
 
 interface ResultStage {
-  ranks(): { id: string; stat: string; rank: number }[]
+  ranks(): { id: string; stat: string; rank: number; score: number }[]
   scores(): Record<string, number>
   details(): Record<string, string>
   teams(): Record<string, string>
@@ -69,7 +69,8 @@ function check<G extends TeamsRound>(
         expect(Math.sign(totals[0] - totals[1])).toBe(red - blue)
         const ranks = stage.ranks()
         expect(ranks).toHaveLength(n)
-        for (const { id, rank, stat } of ranks) {
+        for (const { id, rank, stat, score } of ranks) {
+          expect(score).toBe(totals[Number(teams[id])])
           expect(stat).toBe(details[id])
           expect(rank === 1).toBe(red === blue || [red, blue][Number(teams[id])] === 1)
         }
@@ -332,5 +333,27 @@ for (const [gameId, Logic] of [
       expect(rank === 1).toBe(blue)
       expect(stat).toBe(blue ? '藍隊 存活 1/2 人' : '紅隊 存活 1/3 人')
     }
+  })
+}
+
+for (const gameId of [
+  '200-sand-vortex', '219-ice-sculpture', '231-cream-pie-duel', '236-kitchen-orders',
+  '238-caboose-clash', '248-canopy-fruit', '262-oasis-traps', '295-waterway-scooters',
+]) {
+  it(gameId + ' 平均分相同時不受除法誤差影響，多一分仍勝出', async () => {
+    const game = await loadGame(gameId)
+    const solo = gameId.startsWith('200') || gameId.startsWith('295')
+    const ids = solo ? ['a','b','c','d'] : ['a','b','c','d','e']
+    const ctx = { gameId, players: ids.map(id => ({ id })) } as GameContext
+    const { Logic } = await import(`./${gameId}/logic.ts`)
+    const logic = new Logic(ids, () => 0, 60)
+    const stage = Object.assign(game.create(ctx), { logic }) as unknown as ResultStage
+    const trio: string[] = solo ? logic.crew : logic.members[0]
+    const key = gameId.startsWith('238') ? 'hp' : 'score'
+    for (const id of ids) logic.players[id][key] = 2
+    trio.forEach((id, i) => { logic.players[id][key] = [1, 4, 1][i] })
+    expect(stage.ranks().map(p => p.rank)).toEqual(ids.map(() => 1))
+    logic.players[trio[0]][key]++
+    for (const p of stage.ranks()) expect(p.rank === 1).toBe(trio.includes(p.id))
   })
 }
