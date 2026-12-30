@@ -6,10 +6,12 @@ import { measureApprox } from '@/sdk/draw'
 import { seededRandom } from '@/sdk/random'
 import memoryFlash from './309-memory-flash'
 import triviaKing from './310-trivia-king'
+import qaDuel from './313-qa-duel'
 
 const CASES = [
   { game: memoryFlash, id: '309-memory-flash', chip: 'mf-player-chip', head: 'mf-player-head', name: 'mf-player-name', body: 'mf-player-body', status: 'mf-player-status', score: 'mf-player-score', widest: '+150 答對' },
   { game: triviaKing, id: '310-trivia-king', chip: 'tk-player-chip', head: 'tk-player-head', name: 'tk-player-name', body: 'tk-player-body', status: 'tk-player-status', score: 'tk-player-score', widest: '✓ 已作答' },
+  { game: qaDuel, id: '313-qa-duel', chip: 'qa-player-chip', head: 'qa-chip-head', name: 'qa-chip-name', body: 'qa-chip-meta', status: 'qa-chip-status', score: 'qa-chip-score', widest: '⚡ +150' },
 ]
 
 describe('底部名單：8 人在 1280×720 時狀態字不壓到分數', () => {

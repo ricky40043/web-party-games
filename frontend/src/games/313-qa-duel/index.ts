@@ -309,6 +309,16 @@ function ensureStyles() {
       .qa-chip-status { font-size: 11px; }
       .qa-chip-score { font-size: 15px; flex-shrink: 0; }
     }
+    /* 1180～1599 寬時一格只有 136～180px：名字獨佔第一行，狀態與分數放第二行，數字不會被擠掉 */
+    @container party-stage (min-width: 1180px) and (max-width: 1599px) and (min-height: 680px) {
+      .qa-player-chip { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 5px; row-gap: 1px; padding: 4px 6px 4px 4px; }
+      .qa-player-chip .pa-avatar { width: 28px !important; height: 28px !important; grid-row: 1 / 3; }
+      .qa-chip-meta { display: contents; }
+      .qa-chip-head { grid-column: 2 / 4; }
+      .qa-chip-name { font-size: 13px; }
+      .qa-chip-status { font-size: 11px; grid-column: 2; align-self: center; }
+      .qa-chip-score { font-size: 15px; grid-column: 3; grid-row: 2; }
+    }
   `
   document.head.appendChild(style)
 }
@@ -353,6 +363,7 @@ function create(ctx: GameContext): MiniGame {
     avatarSlot: HTMLElement
     nameEl: HTMLElement
     teamTag: HTMLElement | null
+    streakEl: HTMLElement
     statusEl: HTMLElement
     scoreEl: HTMLElement
     avatarKey: string
@@ -785,6 +796,7 @@ function create(ctx: GameContext): MiniGame {
           const meta = document.createElement('div')
           meta.className = 'qa-chip-meta'
           const nameRow = document.createElement('div')
+          nameRow.className = 'qa-chip-head'
           nameRow.style.cssText = 'display:flex;align-items:center;gap:4px;min-width:0;'
           const nameEl = document.createElement('span')
           nameEl.className = 'qa-chip-name'
@@ -796,6 +808,9 @@ function create(ctx: GameContext): MiniGame {
             teamTag.textContent = teamLabel(team)
             nameRow.appendChild(teamTag)
           }
+          const streakEl = document.createElement('span')
+          streakEl.style.cssText = 'font-size:11px;font-weight:900;color:#fdba74;flex-shrink:0;'
+          nameRow.appendChild(streakEl)
           const statusEl = document.createElement('div')
           statusEl.className = 'qa-chip-status'
           meta.appendChild(nameRow)
@@ -806,7 +821,7 @@ function create(ctx: GameContext): MiniGame {
           chip.appendChild(meta)
           chip.appendChild(scoreEl)
           elRosterStrip.appendChild(chip)
-          ref = { chip, avatarSlot, nameEl, teamTag, statusEl, scoreEl, avatarKey: '' }
+          ref = { chip, avatarSlot, nameEl, teamTag, streakEl, statusEl, scoreEl, avatarKey: '' }
           chipRefs.set(p.id, ref)
         }
 
@@ -826,8 +841,9 @@ function create(ctx: GameContext): MiniGame {
           })
         }
         if (ref.nameEl.textContent !== p.name) ref.nameEl.textContent = p.name
-        const statusHtml = `${statusText}${st.streak >= 2 ? ` <span style="color:#fdba74;">🔥${st.streak}</span>` : ''}`
-        if (ref.statusEl.innerHTML !== statusHtml) ref.statusEl.innerHTML = statusHtml
+        const streakText = st.streak >= 2 ? `🔥${st.streak}` : ''
+        if (ref.streakEl.textContent !== streakText) ref.streakEl.textContent = streakText
+        if (ref.statusEl.textContent !== statusText) ref.statusEl.textContent = statusText
         const scoreTxt = String(st.score)
         if (ref.scoreEl.textContent !== scoreTxt) ref.scoreEl.textContent = scoreTxt
       }
