@@ -45,3 +45,13 @@ it('197 存活顯示剩餘生命，出局顯示存活時間', async () => {
   Object.assign(g.players.b, { out: true, score: 0.125, hit: 7.5 })
   expect(await labels('197-tank-crossfire', g)).toEqual({ a: '剩 2 命', b: '存活 7.500 秒' })
 })
+
+it('200 顯示淘金隊共同平均值而非個人分攤值', async () => {
+  const { Logic } = await import('./200-sand-vortex/logic')
+  const g = new Logic(['a', 'b', 'c', 'd'], () => 0, 30)
+  g.players.a.score = 3
+  g.players.b.score = 10
+  const result = await labels('200-sand-vortex', g)
+  expect(result.a).toBe('漩渦 3 幣')
+  for (const id of g.crew) expect(result[id]).toBe('淘金隊平均 3.33 幣')
+})
