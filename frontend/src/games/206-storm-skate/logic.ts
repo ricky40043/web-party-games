@@ -1,5 +1,6 @@
 import {SoloRound,clamp} from '@/sdk/round-206-base'
 export class Logic extends SoloRound{
+ get remainingDistance() { return Math.ceil(Math.max(0, this.finishDistance - this.distance)) }
  distance=0;gap=17;rain=0;jumpUntil=0;stunUntil=0;obstacles:{at:number;x:number;hit:boolean}[]=[]
  constructor(ids:string[],random:()=>number,duration:number,readonly finishDistance=100){super(ids,random,duration);const p=this.players[this.solo];p.x=p.z=0;for(let i=0;i<12;i++)this.obstacles.push({at:8+i*7.5,x:(Math.floor(random()*3)-1)*2.2,hit:false});for(const [i,id] of this.crew.entries()){this.players[id].x=(i-(this.crew.length-1)/2)*.8;this.players[id].z=0}}
  press(id:string,now:number){if(!this.can(id,now,id===this.solo?.75:.65))return false;const p=this.players[id];if(id===this.solo){if(now<this.jumpUntil)return false;this.jumpUntil=now+.7}else{if(Math.hypot(p.x,p.z)>2.6)return false;this.rain=clamp(this.rain+1.3/Math.sqrt(this.crew.length),0,9)}p.last=now;return true}
