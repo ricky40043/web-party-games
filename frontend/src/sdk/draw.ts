@@ -108,6 +108,19 @@ export function fitLabel(
   return { text: ellipsis, size, truncated: chars.length > 0 }
 }
 
+/** 名字和分數寫在同一行時用：放不下只縮／截名字，`line` 加上的分數、進度一定完整。 */
+export function fitNameLine(
+  measure: (text: string, size: number) => number,
+  name: string,
+  line: (name: string) => string,
+  maxWidth: number,
+  maxSize: number,
+  minSize = Math.ceil(Math.max(12, maxSize * 0.6)),
+): { text: string; size: number } {
+  const fit = fitLabel((t, size) => measure(line(t), size), name, maxWidth, maxSize, minSize)
+  return { text: line(fit.text), size: fit.size }
+}
+
 function splitTwoLines(
   measure: (text: string, size: number) => number,
   chars: string[],

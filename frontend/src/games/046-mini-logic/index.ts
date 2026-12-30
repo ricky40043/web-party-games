@@ -537,17 +537,9 @@ return {kind:'grid',title:`每列每欄各有 ${digits(q.size).join('、')}`,row
       } else if (fastest) {
         const winner = this.ctx.player(fastest[0])
         draw.roundRect(g, px + 68, 540, pw - 136, 68, 20, ansColor)
-        draw.text(
-          g,
-          `⚡ 最快：${winner?.name ?? ''} +${fastest[1].points}`,
-          cx,
-          575,
-          32,
-          '#ffffff',
-          'center',
-          900,
-          pw - 170,
-        )
+        const points = fastest[1].points
+        const line = draw.fitNameLine(draw.canvasMeasure(g, 900), winner?.name ?? '', (n) => `⚡ 最快：${n} +${points}`, pw - 170, 32)
+        draw.text(g, line.text, cx, 575, line.size, '#ffffff', 'center', 900)
       } else {
         draw.text(g, '😅 這題沒人答對，下題加油！', cx, 578, 30, '#fda4af', 'center', 800)
       }

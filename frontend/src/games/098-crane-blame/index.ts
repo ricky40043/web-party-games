@@ -200,13 +200,16 @@ class CraneBlame implements MiniGame {
       const p = this.ctx.player(r.id)
       if(p){
         if(!active3d)this.drawRunner(g,p,r.x,this.runnerY(r.lane),this.now<r.stunUntil,r.hits)
-        else this.tag(g,`${p.name}${r.hits?' ×'+r.hits:''}`,r.x,this.runnerY(r.lane)+45,20,p.hex)
+        else{
+          const line=draw.fitNameLine(draw.canvasMeasure(g,800),p.name,(n)=>`${n}${r.hits?' ×'+r.hits:''}`,190,20,14)
+          this.tag(g,line.text,r.x,this.runnerY(r.lane)+45,line.size,p.hex)
+        }
       }
     }
     if(!active3d){for(const c of this.logic.crates)this.drawCrate(g,c);this.drawCrane(g)}
     else if(this.logic.segment){
       const x=this.logic.hookX
-      this.tag(g,this.name(this.logic.hunterId()),x,RAIL_Y-82,24,'#ffd23f')
+      this.tag(g,draw.fitLabel(draw.canvasMeasure(g,800),this.name(this.logic.hunterId()),260,24,17).text,x,RAIL_Y-82,24,'#ffd23f')
       this.tag(g,this.logic.canDrop(this.now)?'放箱就緒':`裝填 ${Math.max(0,this.logic.readyAt-this.now).toFixed(1)}s`,x,HANG_Y+84,24,'#ffd23f')
     }
     g.fillStyle = '#c68642'
@@ -407,7 +410,8 @@ class CraneBlame implements MiniGame {
       draw.roundRect(g, 20, 20, 330, 52, 26, 'rgba(255,255,255,0.8)')
       draw.roundRect(g, 1260, 20, 560, 52, 26, 'rgba(255,255,255,0.8)')
       draw.text(g, `第 ${s.index + 1}/${total} 段・剩 ${Math.ceil(left)} 秒`, 40, 46, 32, '#123', 'left')
-      draw.text(g, `🏗️ ${this.name(s.hunterId)}：砸中 ${this.logic.hunterHits()} 次`, 1800, 46, 30, '#123', 'right', 800, 520)
+      const nameLine = draw.fitNameLine(draw.canvasMeasure(g, 800), this.name(s.hunterId), (n) => `🏗️ ${n}：砸中 ${this.logic.hunterHits()} 次`, 520, 30)
+      draw.text(g, nameLine.text, 1800, 46, nameLine.size, '#123', 'right')
     }
     const phase = this.logic.phase(this.now)
     if (phase === 'intro' && s) {

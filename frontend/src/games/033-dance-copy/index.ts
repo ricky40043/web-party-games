@@ -568,11 +568,9 @@ class DanceCopy implements MiniGame {
       g.scale(scale, scale)
       draw.roundRect(g, -220, -44, 440, 88, 28, 'rgba(10, 5, 30, 0.84)', col, 4)
       draw.text(g, label, 0, -8, 44, col)
-      const sub =
-        this.recentFeedback.combo >= 2
-          ? `${this.recentFeedback.name}・${this.recentFeedback.combo} 連擊！`
-          : this.recentFeedback.name
-      draw.text(g, sub, 0, 26, 22, '#ffffff', 'center', 800, 410)
+      const { name, combo } = this.recentFeedback
+      const sub = draw.fitNameLine(draw.canvasMeasure(g, 800), name, (n) => (combo >= 2 ? `${n}・${combo} 連擊！` : n), 410, 22)
+      draw.text(g, sub.text, 0, 26, sub.size, '#ffffff')
       g.restore()
     }
 
