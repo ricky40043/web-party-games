@@ -552,8 +552,9 @@ function create(ctx: GameContext): MiniGame {
   }
 
   function syncPlayers() {
+    const standings = engine.getStandings()
     for (const p of ctx.players) {
-      ctx.sendToPlayers({ ultimateCodeView: engine.playerView(p.id) }, [p.id])
+      ctx.sendToPlayers({ ultimateCodeView: engine.playerView(p.id, standings) }, [p.id])
     }
   }
 
@@ -726,7 +727,7 @@ function create(ctx: GameContext): MiniGame {
           <div class="uc-boom-body">
             ${escapePartyHtml(boom.playerName)} 踩雷 +0 分 ｜ <span style="color:#86efac;">其餘全員 +100 分</span>
           </div>
-          <div class="uc-boom-sub">
+          <div class="uc-boom-sub" data-uc-boom-sub="1">
             ${engine.round >= engine.totalRounds ? '即將揭曉最終排名…' : `第 ${engine.round + 1} 局將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`}
           </div>
         </div>`
@@ -742,12 +743,12 @@ function create(ctx: GameContext): MiniGame {
       statusBanner = `
         <div class="uc-status-bar" style="background:rgba(15,23,42,0.58);border:1.5px solid ${cur ? `${cur.hex}aa` : 'rgba(255,255,255,0.18)'};">
           <div class="uc-turn-progress">
-            <div style="height:100%;width:${timePct.toFixed(1)}%;border-radius:999px;background:${secLeft <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#fbbf24,#f97316)'};transition:width 0.18s linear;"></div>
+            <div data-uc-progress="1" style="height:100%;width:${timePct.toFixed(1)}%;border-radius:999px;background:${secLeft <= 5 ? 'linear-gradient(90deg,#f43f5e,#fb7185)' : 'linear-gradient(90deg,#fbbf24,#f97316)'};transition:width 0.18s linear;"></div>
           </div>
-          <div class="uc-turn-hint">
+          <div class="uc-turn-hint" data-uc-turn-hint="1">
             ${engine.availableCount === 1
               ? `<span style="color:#fda4af;font-weight:900;">⚠️ 只剩下最後一個數字 ${engine.min + 1}！避無可避！</span>`
-              : `請在手機輸入 <span style="color:#fde68a;font-weight:900;">${engine.min + 1} ～ ${engine.max - 1}</span> 之間的整數（剩 <span style="color:${secLeft <= 5 ? '#fda4af' : '#fde68a'};font-weight:900;">${secLeft}s</span>）`}
+              : `請在手機輸入 <span style="color:#fde68a;font-weight:900;">${engine.min + 1} ～ ${engine.max - 1}</span> 之間的整數（剩 <span data-uc-sec="1" style="color:${secLeft <= 5 ? '#fda4af' : '#fde68a'};font-weight:900;">${secLeft}s</span>）`}
           </div>
         </div>`
     }
@@ -810,7 +811,7 @@ function create(ctx: GameContext): MiniGame {
             </section>
 
             <aside class="uc-side-col">
-              ${spotlightHtml}
+              <div data-uc-spotlight="1" style="display:contents;">${spotlightHtml}</div>
               <div class="ps-card uc-history-card">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
                   <span class="uc-history-title">📜 近期縮圈</span>
@@ -832,13 +833,56 @@ function create(ctx: GameContext): MiniGame {
       </footer>`
   }
 
+  function patchCountdown(): boolean {
+    if (!root) return false
+    if (engine.phase === 'boom' && engine.lastBoom) {
+      const boomSub = root.querySelector<HTMLElement>('[data-uc-boom-sub]')
+      if (!boomSub) return false
+      boomSub.textContent = engine.round >= engine.totalRounds
+        ? '即將揭曉最終排名…'
+        : `第 ${engine.round + 1} 局將於 ${Math.ceil(engine.boomRemainingSec)} 秒後開始`
+      return true
+    }
+    if (engine.phase !== 'guessing') return false
+    const bar = root.querySelector<HTMLElement>('[data-uc-progress]')
+    const spotlightWrap = root.querySelector<HTMLElement>('[data-uc-spotlight]')
+    if (!bar || !spotlightWrap) return false
+
+    const secLeft = Math.max(0, Math.ceil(engine.turnRemainingSec))
+    const timePct = Math.max(0, Math.min(100, (engine.turnRemainingSec / Math.max(1, engine.turnSeconds)) * 100))
+    bar.style.width = `${timePct.toFixed(1)}%`
+    bar.style.background = secLeft <= 5
+      ? 'linear-gradient(90deg,#f43f5e,#fb7185)'
+      : 'linear-gradient(90deg,#fbbf24,#f97316)'
+
+    const secEl = root.querySelector<HTMLElement>('[data-uc-sec]')
+    if (secEl) {
+      secEl.textContent = `${secLeft}s`
+      secEl.style.color = secLeft <= 5 ? '#fda4af' : '#fde68a'
+    }
+
+    const badgeEl = spotlightWrap.querySelector<HTMLElement>('.pa-spotlight-badge')
+    if (badgeEl) badgeEl.textContent = `${secLeft}s`
+    const spotlightCard = spotlightWrap.querySelector<HTMLElement>('.pa-spotlight')
+    const cur = engine.currentPlayer()
+    if (spotlightCard) {
+      spotlightCard.style.setProperty('--pa-accent', secLeft <= 5 ? '#fb7185' : (cur?.hex || '#fb923c'))
+    }
+    return true
+  }
+
   function finishNow() {
     if (finished) return
     finished = true
     engine.forceFinish()
     syncPlayers()
-    render()
-    ctx.audio.victory()
+    const finishBtn = root?.querySelector<HTMLButtonElement>('[data-act="finish"]')
+    if (finishBtn) {
+      finishBtn.disabled = true
+      finishBtn.textContent = '結算中…'
+    }
+    backdrop?.destroy()
+    backdrop = null
     ctx.audio.stopBgm?.()
     ctx.audio.finish()
     ctx.end()
@@ -941,7 +985,7 @@ function create(ctx: GameContext): MiniGame {
       if (pendingRender) {
         pendingRender = false
         syncPlayers()
-        render()
+        if (!patchCountdown()) render()
       }
     },
     pause() { ctx.audio.pauseBgm?.() },

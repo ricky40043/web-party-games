@@ -13,6 +13,7 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){const s=this.logic.teams[this.logic.teamOf[id]];return this.now<s.stun?'跌倒／等待':s.pending.includes(id)?'等待隊友':(s.foot===0?'左腳':'右腳')+'｜按踏步｜'+s.progress+'/30'}
  protected visual(id:string){const s=this.logic.teams[this.logic.teamOf[id]];return {kind:'grid' as const,title:'同步踏步 '+s.pending.length+'/'+this.logic.members[this.logic.teamOf[id]].length,rows:1,cols:2,cells:['左','右'].map((text,i)=>({text,selected:s.foot===i,color:i===s.foot?'#f3ba59':'#5e738b'}))}}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.teams[0].progress+'/30　｜　藍隊 '+this.logic.teams[1].progress+'/30')}
+ protected details(){return this.logic.details()}
  protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"212-sync-dungeon",thumbnail:"🔥",instructions: ({ syncMs }) => ["照提示選左腳或右腳，全隊"+(syncMs ? `在 ${syncMs/1000} 秒內` : "一起")+"按踏步。","錯腳、不同步或踏進危險機關會跌倒，短暫停下。","避開熔岩火球與壓機，先達30步的隊伍勝。"],controller:{"type":"joystick","actionButton":"踏步"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

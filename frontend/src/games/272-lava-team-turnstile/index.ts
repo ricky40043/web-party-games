@@ -13,6 +13,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){this.arm.rotation.y=this.logic.angle;this.lava.position.y=-1.2+.07*Math.sin(now*3);this.platforms.forEach(g=>g.rotation.y=0);for(const id of this.logic.ids){const p=this.logic.players[id],h=this.logic.height(id,now);this.actor(id,p.x,p.out?-Math.min(2.4,(now-p.hit)*3):.05+h,p.z,now);if(h>.1&&!p.out)this.chars.get(id)!.setAnimation('jump')}this.snapshot(now,{angle:this.logic.angle,jump:this.logic.jump,teamOf:this.logic.teamOf})}
 protected status(id:string){return this.logic.players[id].out?'已淘汰':'看準旋臂跳躍｜不可離開己方石台'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.members[0].filter(id=>!this.logic.players[id].out).length+' 人｜藍隊 '+this.logic.members[1].filter(id=>!this.logic.players[id].out).length+' 人｜旋臂持續加速',27)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"272-lava-team-turnstile",thumbnail:"🌋",instructions:["只可在己方半圓石台移動。","旋臂越轉越快，按跳躍越過。","撞臂或跌落淘汰，最後有存活者隊勝。"],controller:{"type":"joystick","actionButton":"跳躍"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

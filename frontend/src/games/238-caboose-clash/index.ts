@@ -11,6 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id],r=this.trains.get(id)!;r.root.position.set(p.x,.03,p.z);r.root.rotation.y=Math.atan2(p.fx,p.fz);r.root.visible=!p.out;r.cars.forEach((m,i)=>{const show=i<p.hp;if(this.started&&m.visible&&!show){const v=m.getWorldPosition(new THREE.Vector3());this.particles.spawnDust(v.x,v.y,v.z,5);this.particles.spawnSparks(v.x,v.y,v.z,0xffb477,8)}m.visible=show});r.glove.position.z=.58+(now-p.last<.22?Math.sin((now-p.last)/.22*Math.PI)*.65:0);this.chars.get(id)!.setAnimation(now-p.hit<.2?'hit':now-p.last<.2?'attack':'idle')}this.snapshot(now,{teamOf:this.logic.teamOf,stun:this.logic.stun})}
 protected status(id:string){return this.logic.players[id].out?'已淘汰':'剩 '+this.logic.players[id].hp+' 節｜攻擊敵方尾節'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'尾節受擊扣一節｜車頭受擊暈眩｜注意友軍',26)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"238-caboose-clash",thumbnail:"🚂",instructions: ({ startingHealth }) => ["移動並面向對手，按伸拳。","車頭受擊只暈眩，尾節受擊扣一節；友軍也會受擊。",(startingHealth ? `每人 ${startingHealth} 節，` : "")+"車節掉光就淘汰。"],controller:{"type":"joystick","actionButton":"伸拳"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

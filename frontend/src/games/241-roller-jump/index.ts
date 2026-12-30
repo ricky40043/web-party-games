@@ -11,6 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){this.wheels.forEach((m,i)=>{const q=this.logic.rollers[i],x=this.logic.pos(q,now);m.visible=now>=q.at&&Math.abs(x)<8;m.position.x=x;m.rotation.z=now*q.speed*Math.sign(q.from)});for(const id of this.logic.ids){const p=this.logic.players[id],h=this.logic.height(id,now);this.actor(id,p.x,p.out?-Math.min(2,(now-p.hit)*3):h+.04,0,now);if(h>.1&&!p.out)this.chars.get(id)!.setAnimation('jump')}this.snapshot(now,{rollers:this.logic.rollers,jump:this.logic.jump,teamOf:this.logic.teamOf})}
 protected status(id:string){return this.logic.players[id].out?'已淘汰':'看準左右來輪｜按跳躍'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'雙向滾輪｜剩餘 '+this.logic.ids.filter(id=>!this.logic.players[id].out).length+' 人')}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"241-roller-jump",thumbnail:"🛞",instructions:["看準左右兩端滾來的齒輪。","按跳躍避開，碰撞即淘汰。","最後存活隊伍勝。"],controller:{"type":"joystick","actionButton":"跳躍"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

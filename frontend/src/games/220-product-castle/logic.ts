@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import {TeamsRound,clamp} from '@/sdk/round-216-base'
 export class Logic extends TeamsRound{
  round=0;health=[50,50];locks:Record<string,number[]>={};settled=false;lastDamage=[0,0]
@@ -9,5 +10,10 @@ export class Logic extends TeamsRound{
  step(dt:number,now:number){super.step(dt,now);while(this.round<this.rounds-1&&now>=(this.round+1)*8){this.settle();if(this.health.includes(0))return;this.round++;this.settled=false;for(const id of this.ids)this.locks[id]=[]}if(now>=this.round*8+6)this.settle()}
 
  over(){return super.over()||this.now>=this.rounds*8||this.health.includes(0)}
+  details() {
+    return teamResultText(this, s => {
+      return `城堡剩 ${this.health[s]} 點`
+    })
+  }
  scores(){return this.teamScores(this.health)}
 }

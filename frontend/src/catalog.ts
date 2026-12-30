@@ -16,6 +16,7 @@ export type ImplementationStatus = 'planned' | 'in-progress' | 'done'
 
 export interface CatalogEntry {
   gameId: string
+  integerTeamAverage?: boolean
   number: number
   tier: 'P0' | 'P1' | 'P2' | 'P3'
   name: string
@@ -73,4 +74,6 @@ export const controllerLabel: Record<ControllerType, string> = {
 export const difficultyLabel = { easy: '簡單', normal: '普通', hard: '困難' } as const
 
 /** 測試版已實作，仍待正式驗收；planned 不可遊玩。 */
+/** 一場自選最多幾款；伺服器只收前 50 款（backend/internal/ws/handlers_room.go） */
+export const MAX_PLAYLIST = 50
 export const isBetaGame = (id: string) => catalogById[id]?.implementationStatus === 'in-progress'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { catalogById, controllerLabel } from '@/catalog'
+import { MAX_PLAYLIST, catalogById, controllerLabel } from '@/catalog'
 import type { Settings } from '@/stores/room'
 import GameCover from './GameCover.vue'
 import GameGallery from './GameGallery.vue'
@@ -70,7 +70,7 @@ const totalSeconds = computed(() => playlist.value.reduce((s, id) => s + (catalo
     <template v-else>
       <div v-if="playlist.length" class="flex min-h-0 flex-1 flex-col gap-1.5">
         <div class="flex items-center justify-between px-1 text-xs text-white/70">
-          <span>已選 {{ playlist.length }} 款・約 {{ Math.ceil(totalSeconds / 60) }} 分鐘遊戲時間</span>
+          <span>已選 {{ playlist.length }}／{{ MAX_PLAYLIST }} 款・約 {{ Math.ceil(totalSeconds / 60) }} 分鐘遊戲時間</span>
           <button
             data-testid="reset-playlist"
             class="rounded-full bg-rose-500/20 px-2.5 py-0.5 font-bold text-rose-200 transition hover:bg-rose-500/35"

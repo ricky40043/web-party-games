@@ -14,6 +14,66 @@ export interface ApprovedCharacterModel {
   ink?: number
 }
 export const APPROVED_CHARACTER_MODELS: Readonly<Record<string, ApprovedCharacterModel>> = {
+  "bunny": {
+    "file": "bunny.glb",
+    "front": "+Z",
+    "portrait": "bunny.webp"
+  },
+  "bear": {
+    "file": "bear.glb",
+    "front": "+Z",
+    "portrait": "bear.webp"
+  },
+  "cat": {
+    "file": "cat.glb",
+    "front": "+Z",
+    "portrait": "cat.webp"
+  },
+  "frog": {
+    "file": "frog.glb",
+    "front": "+Z",
+    "portrait": "frog.webp"
+  },
+  "fox": {
+    "file": "fox.glb",
+    "front": "+Z",
+    "portrait": "fox.webp"
+  },
+  "penguin": {
+    "file": "penguin.glb",
+    "front": "+Z",
+    "portrait": "penguin.webp"
+  },
+  "panda": {
+    "file": "panda.glb",
+    "front": "+Z",
+    "portrait": "panda.webp"
+  },
+  "chick": {
+    "file": "chick.glb",
+    "front": "+Z",
+    "portrait": "chick.webp"
+  },
+  "otter": {
+    "file": "otter.glb",
+    "front": "+Z",
+    "portrait": "otter.webp"
+  },
+  "dino": {
+    "file": "dino.glb",
+    "front": "+Z",
+    "portrait": "dino.webp"
+  },
+  "owl": {
+    "file": "owl.glb",
+    "front": "+Z",
+    "portrait": "owl.webp"
+  },
+  "pig": {
+    "file": "pig.glb",
+    "front": "+Z",
+    "portrait": "pig.webp"
+  },
   "naruto": {
     "file": "naruto.glb",
     "front": "+Z",

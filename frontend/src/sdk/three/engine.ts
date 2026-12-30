@@ -357,20 +357,34 @@ export class PartyThreeEngine {
     this.composer?.dispose()
     this.composer = null
     this.bloomPass = null
-    const disposeObject=(obj:THREE.Object3D) => {
-      if(obj instanceof THREE.InstancedMesh)obj.dispose()
-      if ((obj as THREE.Mesh).geometry) {
-        ;(obj as THREE.Mesh).geometry.dispose()
-      }
+    const geometries = new Set<THREE.BufferGeometry>()
+    const materials = new Set<THREE.Material>()
+    const textures = new Set<THREE.Texture>()
+    const collectObject = (obj: THREE.Object3D) => {
+      if (obj instanceof THREE.InstancedMesh) obj.dispose()
+      const geo = (obj as THREE.Mesh).geometry
+      if (geo) geometries.add(geo)
       const mat = (obj as THREE.Mesh).material
-      if (Array.isArray(mat)) mat.forEach((m) => disposeMaterial(m))
-      else if (mat) disposeMaterial(mat)
+      if (Array.isArray(mat)) {
+        for (const m of mat) if (m) materials.add(m)
+      } else if (mat) {
+        materials.add(mat)
+      }
     }
-    this.scene.traverse(disposeObject)
-    this.scenery?.scene.traverse(disposeObject)
-    this.scenery=undefined
-    this.flat?.scene.traverse(disposeObject)
-    this.flat=undefined
+    this.scene.traverse(collectObject)
+    this.scenery?.scene.traverse(collectObject)
+    this.scenery = undefined
+    this.flat?.scene.traverse(collectObject)
+    this.flat = undefined
+    for (const m of materials) {
+      collectMaterialTextures(m, textures)
+      m.dispose()
+    }
+    for (const t of textures) {
+      if (t.userData?.shared === true) continue
+      t.dispose()
+    }
+    for (const g of geometries) g.dispose()
     this.renderer?.dispose()
     // dispose() 不會釋放 WebGL context；瀏覽器同時最多約 16 個，一場派對連玩十幾款就會用完，
     // 之後的遊戲變慢或卡住。主動丟掉 context 才會真的釋放。
@@ -379,12 +393,12 @@ export class PartyThreeEngine {
   }
 }
 
-function disposeMaterial(m: THREE.Material) {
-  const anyMat = m as any
+function collectMaterialTextures(m: THREE.Material, out: Set<THREE.Texture>) {
+  const anyMat = m as unknown as Record<string, unknown>
   for (const key of ['map', 'alphaMap', 'emissiveMap', 'normalMap', 'roughnessMap']) {
-    if (anyMat[key] && typeof anyMat[key].dispose === 'function') anyMat[key].dispose()
+    const tex = anyMat[key] as THREE.Texture | undefined
+    if (tex && typeof tex.dispose === 'function') out.add(tex)
   }
-  m.dispose()
 }
 
 function createSkyDome(topHex: number, bottomHex: number): THREE.Mesh {

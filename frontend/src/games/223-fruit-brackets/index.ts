@@ -13,6 +13,7 @@ protected renderGame(_dt:number,now:number){const a=this.logic.board[this.logic.
 protected status(id:string){const r=this.logic.role(id);return this.logic.settled?'本輪已得分':r===0?'選左上角':r===1?'選右下角':'幫隊友找圖案'}
 protected visual(id:string){const p=this.logic.patterns[this.logic.round],b=this.logic.board[this.logic.round];return {kind:'grid' as const,title:this.status(id)+'｜範例 '+p.slice(0,2).map(v=>this.names[v]).join('')+' / '+p.slice(2).map(v=>this.names[v]).join(''),rows:5,cols:6,cells:b.map((v,i)=>({text:this.names[v],selected:this.logic.players[id].cursor===i,color:'#e6d6b2'}))}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/5 輪｜紅隊 '+this.logic.points[0]+'　藍隊 '+this.logic.points[1],27)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"223-fruit-brackets",thumbnail:"🍓",instructions:["在6×5盤找與2×2範例相同的水果。","隊友分別選左上及右下角並鎖定；單人隊依序選兩角。","五輪先達指定分數勝。"],controller:{"type":"joystick","actionButton":"鎖定角落"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

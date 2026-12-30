@@ -11,6 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,.04,p.z,now);this.trays.get(id)!.children.forEach((m,i)=>m.visible=i<p.ammo);if(now-p.hit<.15)this.spark(id,p.x,.85,p.z,0xffedd3,12)}this.pies.forEach((m,i)=>{const q=this.logic.shots[i];m.visible=!!q;if(q){m.position.set(q.x,.85+Math.sin(Math.min(1,q.age)*Math.PI)*.48,q.z);m.rotation.set(.2,now*6,.4)}});this.snapshot(now,{teamOf:this.logic.teamOf,shots:this.logic.shots})}
 protected status(id:string){return '剩 '+this.logic.players[id].ammo+' 個派｜返回桌旁補給'}
 protected extraHud(g:CanvasRenderingContext2D){const v=this.logic.members.map(m=>m.reduce((n,id)=>n+this.logic.players[id].score,0)/m.length);draw.statusLine(g,'紅隊 '+v[0].toFixed(1)+'｜藍隊 '+v[1].toFixed(1))}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"231-cream-pie-duel",thumbnail:"🥧",instructions: ({ ammoCapacity }) => ["靠近自己隊伍後方餐桌補派"+(ammoCapacity ? `，最多帶 ${ammoCapacity} 個。` : "。"),"移動決定方向，按鍵投擲奶油派。","命中對手得分，30秒比較隊伍平均分。"],controller:{"type":"joystick","actionButton":"丟派"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

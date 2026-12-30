@@ -87,3 +87,30 @@ func TestStandings(t *testing.T) {
 		t.Fatalf("累計排行錯誤: %+v", s)
 	}
 }
+
+func TestTeamIntegerAverage(t *testing.T) {
+	in := Input{IntegerTeamAverage: true,
+		Roster: []string{"a", "b", "c", "d", "e"},
+		Scores: map[string]float64{"a": 1.0 / 3, "b": 4.0 / 3, "c": 1.0 / 3, "d": 1, "e": 1},
+		Teams:  map[string]string{"a": "r", "b": "r", "c": "r", "d": "b", "e": "b"},
+	}
+	for _, e := range Rank(in) {
+		if e.Rank != 1 || e.Raw != in.Scores[e.PlayerID] {
+			t.Fatalf("平均同為 2 應並列，保留原始分數: %+v", e)
+		}
+	}
+	in.Scores["a"] = 2.0 / 3
+	if byID(Rank(in))["d"].Rank != 2 {
+		t.Fatal("平均較低不應並列")
+	}
+}
+
+func TestTeamDistinctFloats(t *testing.T) {
+	in := Input{Roster: []string{"a", "b"}, Teams: map[string]string{"a": "r", "b": "b"}, Scores: map[string]float64{"a": 1, "b": 1.0000000000000002}}
+	for _, enabled := range []bool{false, true} {
+		in.IntegerTeamAverage = enabled
+		if byID(Rank(in))["a"].Rank != 2 {
+			t.Fatal("相鄰浮點數仍應分出高下")
+		}
+	}
+}

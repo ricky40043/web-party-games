@@ -11,6 +11,7 @@ protected setup(){this.logic=new Logic(this.ctx.players.map(p=>p.id),this.ctx.ra
 protected renderGame(_dt:number,now:number){const red=this.logic.danger(now),t=now-this.logic.round*12;for(let q=0;q<4;q++){this.panels[q].position.y=this.logic.settled&&red.includes(q)?-Math.min(2,(t-11)*3):0;this.floors[q].forEach(m=>(m.material as THREE.MeshStandardMaterial).color.setHex(red.includes(q)?0xe46d66:0x8cabb9))}this.lamps.forEach((m,i)=>m.visible=t<6||i<Math.ceil(11-t));for(const id of this.logic.ids){const p=this.logic.players[id];this.actor(id,p.x,p.out?-Math.min(2,(now-p.hit)*3):.06,p.z,now)}this.snapshot(now,{round:this.logic.round,danger:red,settled:this.logic.settled})}
 protected status(id:string){return this.logic.players[id].out?'已淘汰':'遠離旋轉紅區｜'+Math.max(0,Math.ceil(11-(this.now-this.logic.round*12)))+'秒'}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(this.logic.settled?'陷落！':this.now-this.logic.round*12>=6?'倒數 '+Math.ceil(11-(this.now-this.logic.round*12)):'留意紅區'))}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"240-quadrant-trap",thumbnail:"🟥",instructions: ({ rounds }) => ["搖桿移動於環形平台。","紅區旋轉，倒數結束時站在紅區者淘汰。",(rounds ? `共 ${rounds} 輪，` : "")+"最後一輪有兩個紅區，存活比例高的隊伍贏。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

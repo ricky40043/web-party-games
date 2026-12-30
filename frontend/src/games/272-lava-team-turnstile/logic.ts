@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import {TeamsRound} from '@/sdk/round-216-base'
 /** 旋臂起始角度：剛離開兩隊最外側的人，之後要轉大半圈才會再掃到 */
 const START_ANGLE = .5
@@ -10,5 +11,12 @@ export class Logic extends TeamsRound{
  press(id:string,now:number){if(!this.can(id,now,.82))return false;this.jump[id]=now;this.players[id].last=now;return true}
  step(dt:number,now:number){super.step(dt,now);this.angle=START_ANGLE+(now*.72+now*now*.025)*this.rotationPercent/100;for(const id of this.ids){const p=this.players[id],s=this.teamOf[id];if(p.out)continue;this.move(p,dt,3.4,6);const r=Math.hypot(p.x,p.z),cross=Math.abs(p.x*Math.cos(this.angle)-p.z*Math.sin(this.angle));if(r<2||r>5.4||p.z*(s===0?1:-1)<.5||cross<.32&&this.height(id,now)<.72){p.out=true;p.hit=now;p.score=0}else p.score=1}}
  over(){return super.over()||this.members.some(m=>m.every(id=>this.players[id].out))}
+  details() {
+    return teamResultText(this, s => {
+      const team = this.members[s]
+      const alive = team.filter(id => !this.players[id].out).length
+      return `存活 ${alive}/${team.length} 人`
+    })
+  }
  scores(){return this.teamScores(this.members.map(m=>m.filter(id=>!this.players[id].out).length/m.length))}
 }

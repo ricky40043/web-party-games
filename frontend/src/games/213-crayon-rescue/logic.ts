@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import {TeamsRound,dist} from '@/sdk/round-206-base'
 type Mark={at:number;id:string}|null
 type Team={target:{x:number;z:number};marks:Mark[];score:number;phase:number;lastRescue:number}
@@ -8,5 +9,10 @@ export class Logic extends TeamsRound{
  const owners=new Set(s.marks.flatMap(q=>q?[q.id]:[]));if(s.marks.every(q=>q!==null)&&owners.size>=Math.min(2,this.members[side].length)){s.score++;s.phase+=1.8;s.lastRescue=now;s.marks=Array(16).fill(null);for(const id of this.members[side])this.trail[id]=[]}
  for(const id of this.members[side])this.players[id].score=s.score}}
  over(){return super.over()||this.teams.some(s=>s.score>=this.goal)}
+  details() {
+    return teamResultText(this, s => {
+      return `救出 ${this.teams[s].score} 枚印章`
+    })
+  }
  scores(){return this.teamScores(this.teams.map(s=>s.score))}
 }

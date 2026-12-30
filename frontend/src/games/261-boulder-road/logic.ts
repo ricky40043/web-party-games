@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import { nearest } from '@/sdk/nearest'
 import {TeamsRound,dist} from '@/sdk/round-216-base'
 type Rock={x:number;z:number;hp:number;max:number}
@@ -12,5 +13,13 @@ export class Logic extends TeamsRound{
   },this.random);if(hit){this.stun[hit]=now+.7;this.players[hit].hit=now}return true}
  step(dt:number,now:number){super.step(dt,now);for(let s=0;s<2;s++){for(const id of this.members[s])if(now>=this.stun[id])this.move(this.players[id],dt,4.7,4.3);if(this.sections[s]<this.segments&&this.rocks[s].every(q=>q.hp<=0)&&this.members[s].every(id=>now>=this.stun[id])){if(this.advance[s]===0)this.advance[s]=now+.6;if(now>=this.advance[s]){this.sections[s]++;this.advance[s]=0;this.rocks[s]=this.make(this.sections[s]);for(const id of this.members[s])this.players[id].z=2.7}}}}
  over(){return super.over()||this.sections.includes(this.segments)}
+  details() {
+    return teamResultText(this, s => {
+      const hits = this.rocks[s].reduce((sum, rock) => sum + rock.max - rock.hp, 0)
+      return this.sections[s] >= this.segments
+        ? `完成 ${this.segments} 段`
+        : `${this.sections[s]} 段・本段敲中 ${hits} 次`
+    })
+  }
  scores(){return this.teamScores(this.sections.map((n,s)=>n*100+this.rocks[s].reduce((a,q)=>a+q.max-q.hp,0)))}
 }
