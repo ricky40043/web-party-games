@@ -34,7 +34,18 @@ function play(engine: Phased, hold: Record<string, [number, () => unknown]> = {}
 }
 
 const longest: Record<number, (o: Options, n: number, random: () => number) => number> = {
-  303: (o, n, r) => { const e = new TwoTypesEngine(players(n), o, r); return play(e, { reveal: [8, () => e.nextRound()] }) },
+  303: (o, n, r) => {
+    // 最久的一局：每題都等到最後一刻才換題，而且最後剩兩人、補 1 題
+    const e = new TwoTypesEngine(players(n), o, r)
+    return play({
+      get phase() { return e.phase },
+      tick(dt: number) {
+        if (e.round === 1) for (let i = 2; i < n; i++) e.setOnline('p' + i, false)
+        if (e.remainingSec <= DT && e.reroll(e.subjectId)) return
+        e.tick(dt)
+      },
+    }, { reveal: [8, () => e.nextRound()] })
+  },
   304: (o, n, r) => {
     const e = new SpyEngine(players(n), o, r)
     // 最久的一局：每輪都投出平民，最後才分出勝負
