@@ -188,19 +188,33 @@ function ensureStyles() {
       text-align: center;
       word-break: break-word;
     }
+    .bp-grid {
+      align-items: stretch;
+    }
     .bp-side-card {
       display: flex;
       flex-direction: column;
       gap: 8px;
       min-width: 0;
       min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
     }
     .bp-standing-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
       display: flex;
       flex-direction: column;
       gap: 6px;
       overflow-y: auto;
-      max-height: 290px;
+    }
+    .bp-standing-dense {
+      gap: 4px;
+    }
+    .bp-standing-dense .bp-player-card-dense {
+      padding: 5px 9px !important;
+      gap: 7px !important;
     }
     .bp-player-card {
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
@@ -284,6 +298,14 @@ function ensureStyles() {
     }
     @container party-stage (min-width: 720px) {
       .bp-root .ps-header { padding-right: var(--ps-safe-top); }
+    }
+    @container party-stage (max-height: 760px) and (min-width: 561px) {
+      .bp-side-card { padding: 8px 10px; gap: 5px; }
+      .bp-standing-dense { gap: 3px; }
+      .bp-standing-dense .bp-player-card-dense { padding: 3px 8px !important; gap: 6px !important; border-radius: 10px !important; }
+      .bp-standing-dense .pa-avatar { width: 22px !important; height: 22px !important; }
+      .bp-standing-dense [data-bp-card-sub] { font-size: 10px !important; line-height: 1.15 !important; }
+      .bp-side-tip { padding: 4px 8px; font-size: 11px; }
     }
     @container party-stage (max-height: 580px) {
       .bp-tiles-2 .bp-tile {
@@ -530,6 +552,11 @@ function ensureStyles() {
   `
   document.head.appendChild(style)
 }
+
+export const BP_SIDEBAR_BUDGET = {
+  hd1080: { availableH: 750, cardH: 46, gap: 4, rows: 8 },
+  hd720: { availableH: 450, cardH: 38, gap: 3, rows: 8 },
+} as const
 
 function buildTileEl(sym: string, idx: number, animateKey: number): HTMLElement {
   const pal = TILE_PALETTES[idx % TILE_PALETTES.length]
@@ -781,10 +808,11 @@ function create(ctx: GameContext): MiniGame {
         ? `<span style="padding:1px 6px;border-radius:999px;background:#0ea5e9;color:#fff;font-size:10px;font-weight:900;flex:none;">#${row.buzzOrder}</span>`
         : ''
     const pObj = avatarPlayer(row.id, { name: row.name, emoji: row.emoji, hex: row.hex })
+    const dense = ctx.players.length >= 7
 
     return `
       <div
-        class="${selectable ? 'bp-player-card' : ''}"
+        class="${[selectable ? 'bp-player-card' : '', dense ? 'bp-player-card-dense' : ''].filter(Boolean).join(' ')}"
         data-award-id="${selectable ? escapePartyHtml(row.id) : ''}"
         data-player-card="${escapePartyHtml(row.id)}"
         title="${selectable ? `點選直接判給 ${escapePartyHtml(row.name)} +${POINTS_CORRECT} 分` : ''}"
@@ -802,14 +830,14 @@ function create(ctx: GameContext): MiniGame {
         "
       >
         <span style="width:20px;text-align:center;font-size:13px;font-weight:900;color:#fde68a;flex:none;">${rankBadge}</span>
-        ${renderAvatarHtml(pObj, { size: 36, glow: isTopBuzz, grayscale: !row.online })}
+        ${renderAvatarHtml(pObj, { size: dense ? 28 : 36, glow: isTopBuzz, grayscale: !row.online })}
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
           <div style="display:flex;align-items:center;gap:5px;min-width:0;">
             <span style="font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapePartyHtml(row.name)}</span>
             ${buzzTag}
             ${!row.online ? '<span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,0.3);color:#e2e8f0;flex:none;">離線</span>' : ''}
           </div>
-          <div style="font-size:11px;font-weight:700;color:rgba(226,232,240,0.74);">
+          <div data-bp-card-sub style="font-size:11px;font-weight:700;color:rgba(226,232,240,0.74);">
             答對 ${row.correctCount} 題${selectable ? '・點卡片 +100' : ''}
           </div>
         </div>
@@ -1005,6 +1033,7 @@ function create(ctx: GameContext): MiniGame {
 
   function updateStandingList(snap: BopomofoPublicSnapshot, selectable: boolean) {
     if (!standingListEl) return
+    standingListEl.classList.toggle('bp-standing-dense', ctx.players.length >= 7)
     const savedScroll = standingListEl.scrollTop
     const activeIds = new Set<string>()
     snap.standings.forEach((row, idx) => {
