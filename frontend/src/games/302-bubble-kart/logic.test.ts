@@ -167,6 +167,13 @@ describe('302-bubble-kart 3D logic', () => {
     expect(p1.spinTimer).toBeGreaterThan(SPIN_DURATION - 0.1)
   })
 
+  it('進度相同並列時，結算文字也寫同一個名次', () => {
+    const logic = new BubbleKart3DLogic(['a', 'b', 'c', 'd'], 120, seededRandom('tie'), { track: 1, lapCount: 2 })
+    for (const [id, at] of [['a', 40], ['b', 30], ['c', 30], ['d', 20]] as const) Object.assign(logic.getPlayer(id)!, { lap: 1, sampleIndex: at })
+    expect(logic.scores().b).toBe(logic.scores().c)
+    expect(Object.values(logic.details()).map((t) => t.split('｜')[0])).toEqual(['第 1 名', '第 2 名', '第 2 名', '第 4 名'])
+  })
+
   it('completes laps, triggers finish countdown, and produces snapshot for phone 3D view', () => {
     const logic = new BubbleKart3DLogic(['p1', 'p2'], 120, seededRandom('finish-3d'), { track: 1, lapCount: 1 })
     const p1 = logic.getPlayer('p1')!

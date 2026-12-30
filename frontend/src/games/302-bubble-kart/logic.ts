@@ -915,11 +915,13 @@ export class BubbleKart3DLogic {
 
   details(): Record<string, string> {
     const out: Record<string, string> = {}
+    const scores = this.scores()
     const ranked = this.getRankedPlayers()
     for (const id of this.humanIds) {
       const p = this.getPlayer(id)
       if (!p) continue
-      const rank = ranked.findIndex((r) => r.id === id) + 1
+      // 分數相同會並列得獎，說明文字也要寫同一個名次
+      const rank = ranked.findIndex((r) => r.id === id || scores[r.id] === scores[id]) + 1
       if (p.finished && p.finishTime !== null) {
         out[id] = `第 ${rank} 名｜完賽 ${p.finishTime.toFixed(1)}s`
       } else {
