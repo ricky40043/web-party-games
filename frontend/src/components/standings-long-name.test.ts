@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createApp, type App } from 'vue'
@@ -39,4 +41,13 @@ it('大廳名牌維持單行，不會被長名字撐高', () => {
   const [name] = mount(PlayerChip, { player: player('a', LONG), showReady: true })
   expect(name.classList.contains('truncate')).toBe(true)
   expect(name.classList.contains('text-base')).toBe(true)
+})
+
+it('電視結算畫面的累計排行，名字跟著舞台放大', () => {
+  const [name] = mount(StandingsTable, { compact: true })
+  document.body.classList.add('round-settlement')
+  const css = readFileSync(join(__dirname, 'round-settlement.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '')
+  const sized = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel, body]) => /font-size: calc\([\d.]+ \* var\(--unit\)\)/.test(body) && name.matches(sel.trim()))
+  document.body.classList.remove('round-settlement')
+  expect(sized).toHaveLength(1)
 })
