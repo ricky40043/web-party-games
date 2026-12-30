@@ -307,11 +307,13 @@ class Turntable implements MiniGame {
         if (!p || !r) return
         const yy = 130 + k * 46
         const xx = left ? 40 : 1790
-        draw.avatar(g, p, left ? xx + 18 : xx - 18, yy, 18)
         const line = draw.fitNameLine(draw.canvasMeasure(g, 800), p.name, (n) => `${n} ${r.delivered}`, 320, 22)
+        draw.roundRect(g, left ? xx - 6 : xx - 386, yy - 21, 392, 42, 21, 'rgba(255,255,255,0.86)')
+        draw.avatar(g, p, left ? xx + 18 : xx - 18, yy, 18)
         draw.text(g, line.text, left ? xx + 44 : xx - 44, yy, line.size, '#3a2a10', left ? 'left' : 'right')
       })
     })
+    draw.roundRect(g, CX - 150, 76, 300, 40, 20, 'rgba(255,255,255,0.86)')
     draw.text(g, `⭐ ${this.logic.starPoints} 分　💎 ${GEM_VALUE} 分`, CX, 96, 24, '#7a3e00', 'center', 800)
   }
 

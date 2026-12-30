@@ -20,6 +20,9 @@ function toonMat(color: number, roughness = 0.55, metalness = 0.08) {
   })
 }
 
+/** 牌正面貼在牌底、朝外：整張牌繞 Z 軸翻 180° 後，圖案朝上而且不鏡像。寫成 -π/2 會朝牌身內側，翻開只看得到牌邊的顏色 */
+export const CARD_FRONT_ROTATION = new THREE.Euler(Math.PI / 2, 0, Math.PI)
+
 export interface Card3D {
   cell: number
   group: THREE.Group
@@ -375,8 +378,7 @@ export function buildMagicHall(
     const frontMat = new THREE.MeshBasicMaterial({ map: frontTex })
     const frontMesh = new THREE.Mesh(faceGeo, frontMat)
     frontMesh.position.y = -CARD_T / 2 - 0.005
-    // Rz(π) * Rx(-π/2)：當父節點 rotation.z = π 時抵銷為 Rx(-π/2)，保證 100% 正向不鏡像
-    frontMesh.rotation.set(-Math.PI / 2, 0, Math.PI)
+    frontMesh.rotation.copy(CARD_FRONT_ROTATION)
     group.add(frontMesh)
 
     // 卡片下方配對閃光外環（平時隱藏）

@@ -526,7 +526,7 @@ class KartDashGame implements MiniGame {
       score: scores[k.id] ?? 0,
       stat:
         k.finishedAt !== null
-          ? `🏁${k.finishedAt.toFixed(1)}s`
+          ? `🏁${this.logic.shownFinish(k.finishedAt).toFixed(2)}s`
           : `L${Math.min(k.laps + 1, this.logic.lapCount)}/${this.logic.lapCount} ${Math.round(k.lapProgress * 100)}%`,
     }))
   }
@@ -548,7 +548,7 @@ class KartDashGame implements MiniGame {
         const rx = 115 + idx * 205
         draw.roundRect(g, rx - 95, 82, 190, 120, 18, 'rgba(0,0,0,0.3)', rp.hex, 4)
         draw.text(g, `${medals[idx]} ${rp.name}`, rx, 118, 30, '#ffffff', 'center', 800, 178)
-        const sub = k.finishedAt !== null ? `${k.finishedAt.toFixed(1)}s` : `L${Math.min(k.laps + 1, this.logic.lapCount)} ${Math.round(k.lapProgress * 100)}%`
+        const sub = k.finishedAt !== null ? `${this.logic.shownFinish(k.finishedAt).toFixed(2)}s` : `L${Math.min(k.laps + 1, this.logic.lapCount)} ${Math.round(k.lapProgress * 100)}%`
         draw.text(g, sub, rx, 168, 30, k.finishedAt !== null ? '#ffd23f' : '#d8f5e0')
       })
     tex.needsUpdate = true

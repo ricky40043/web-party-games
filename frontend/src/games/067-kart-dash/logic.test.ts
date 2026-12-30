@@ -259,4 +259,10 @@ describe('067-kart-dash logic', () => {
     expect(scores.p3).toBe(Math.round(1 * 1000 + 0.2 * 950))
     expect(scores.p1).toBeLessThan(3000) // 未完賽必低於完賽最低分
   })
+
+  it('同分並列的人顯示相同完賽時間', () => {
+    const g = new KartDashLogic(['a', 'b'], 60)
+    expect(g.shownFinish(23.33)).toBe(g.shownFinish(23.37))
+    expect(g.shownFinish(23.33)).toBeLessThan(g.shownFinish(23.42))
+  })
 })
