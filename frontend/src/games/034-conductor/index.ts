@@ -532,7 +532,7 @@ class Conductor implements MiniGame {
       g.restore()
     }
 
-    draw.text(g, `🎼 音符撞到金色「揮！」線時揮動手機！　連擊 ${COMBO_BONUS_AT} 以上每拍多 +1`, W / 2, cy + 148, 27, 'rgba(255,248,220,0.92)')
+    draw.text(g, `🎼 音符撞到金色「揮！」線時揮動手機！　連擊 ${this.logic.comboAt} 以上每拍多 +1`, W / 2, cy + 148, 27, 'rgba(255,248,220,0.92)')
 
     // 底部每位樂手即時判定與連擊帶
     const n = this.ctx.players.length
@@ -554,7 +554,7 @@ class Conductor implements MiniGame {
       const compact = cardW < 190
       draw.text(g, `${INSTRUMENTS[i % INSTRUMENTS.length]} ${p.name.slice(0, compact ? 3 : 5)}`, x + cardW / 2, cardY + 28, compact ? 20 : 24, '#ffffff')
       draw.text(g, `${m.score} 分`, x + cardW / 2, cardY + 66, compact ? 26 : 30, '#ffd43b')
-      const hot = m.combo >= COMBO_BONUS_AT
+      const hot = m.combo >= this.logic.comboAt
       const subText =
         m.last && sinceHit < 0.7
           ? GRADE_TEXT[m.last.grade]
@@ -634,10 +634,10 @@ class Conductor implements MiniGame {
 export default defineGame({
   gameId: '034-conductor',
   thumbnail: '🎼',
-  instructions: [
-    '聽節拍器、看大螢幕的光圈，在拍點揮動手機（或點一下按鈕）',
-    '越準分數越高：完美 3 分、好 2 分、普通 1 分，同一拍只算一次',
-    `節奏會越來越快；亂揮或漏拍會中斷連擊，連擊 ${COMBO_BONUS_AT} 以上每拍多 1 分`,
+  instructions: ({ comboAt }) => [
+    '看光圈、聽拍子，跟著揮手機或點按鈕。',
+    '越準得分越高。每拍只算一次，亂揮或漏拍會斷連擊。',
+    comboAt ? `連續揮對，第 ${comboAt} 拍起多 1 分。` : '連續揮對有加分！',
   ],
   controller: { type: 'swing', swingDirection: 'any', safetyNotice: true, rhythmTap: true },
   scoring: { unit: '分' },

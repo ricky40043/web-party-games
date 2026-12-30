@@ -196,7 +196,7 @@ class SandwichStack implements MiniGame {
     if (ev.type === 'stray') {
       this.popups.push({
         playerId: ev.playerId,
-        text: ev.lane === 1 ? '蓋錯時機！' : '太早／太晚 -50',
+        text: ev.lane === 1 ? '蓋錯時機！' : this.logic.wrongPenalty ? `太早／太晚 -${this.logic.wrongPenalty}` : '斷連擊',
         color: '#ff9f9f',
         at: t,
       })
@@ -775,11 +775,11 @@ class SandwichStack implements MiniGame {
 export default defineGame({
   gameId: '036-sandwich-stack',
   thumbnail: '🥪',
-  instructions: [
-    '食材會跟著節拍在餐盤上方滑向發光對齊框',
-    '紅色（左鍵）：食材抵達對齊框時按下放料',
-    '藍色（右鍵）：每 4 個料後的吐司到了才按，蓋錯時機整份散掉',
-    '判定分＋每完成一份三明治 +500，總分最高登上 3D 頒獎台獲勝！',
+  instructions: ({ wrongPenalty }) => [
+    '食材到發光框時，按左邊紅鍵放料。',
+    '每 4 個料後，吐司到了再按右邊藍鍵。蓋錯整份會散掉。',
+    wrongPenalty == null ? '空按會斷連擊。' : wrongPenalty === 0 ? '空按會斷連擊，不扣分。' : `空按會斷連擊，扣 ${wrongPenalty} 分。`,
+    '每完成一份再加 500 分，總分最高的人贏！',
   ],
   controller: {
     type: 'rhythm',

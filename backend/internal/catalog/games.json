@@ -3919,7 +3919,7 @@
       ],
       "playStyle": "ffa",
       "difficulty": "easy",
-      "mechanic": "連打揮槌，每五擊移除一節，率先清空積木塔者勝",
+      "mechanic": "連按揮槌，先打光積木塔的人贏",
       "scaling": "每人一座塔，5～8 人雙排工作台",
       "implementationStatus": "in-progress"
     },
@@ -3952,7 +3952,7 @@
       ],
       "playStyle": "team",
       "difficulty": "normal",
-      "mechanic": "揮動投出迴旋鏢，擊中移動塔身得 1 分、頂端得 3 分，全隊合作",
+      "mechanic": "全隊合作投迴旋鏢，打中塔頂分數更高",
       "scaling": "共同靶場，依人數增加靶塔",
       "implementationStatus": "in-progress"
     },
@@ -9630,7 +9630,7 @@
       "name": "重踏光環三命戰",
       "controllerType": "joystick",
       "duration": 60,
-      "mechanic": "固定環形台座，按鍵跳再按重踏產生擴散環，速度隨跳高；跳躲環，三次受擊淘汰，時間到剩餘生命最高勝。",
+      "mechanic": "固定環形台座，按鍵跳再按重踏產生擴散環，速度隨跳高；跳過光環，沒命就淘汰，時間到剩餘生命最高勝。",
       "scaling": "2～8人共享場地或平行同題",
       "tier": "P1",
       "category": "玩家攻防、碰撞與追捕",

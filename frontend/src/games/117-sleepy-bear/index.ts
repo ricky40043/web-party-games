@@ -2,7 +2,7 @@ import { createTree } from '@/sdk/three/stage'
 import * as THREE from 'three'
 import { defineGame, draw, type GameContext, type PlayerInput } from '@/sdk'
 import { ExpansionRound, ball, cylinder } from '@/sdk/expansion-round'
-import { SleepLogic } from './logic'
+import { FIRST_WAIT, SleepLogic } from './logic'
 class Game extends ExpansionRound{
  private logic!:SleepLogic
  private bear=new THREE.Group()
@@ -46,4 +46,8 @@ class Game extends ExpansionRound{
  protected reconnect(){this.sync()}
  protected extraHud(g:CanvasRenderingContext2D){const id=this.logic.current;draw.statusLine(g,this.logic.wokenBy?(this.ctx.player(this.logic.wokenBy)?.name??'玩家')+' 吵醒睡熊！':(this.ctx.player(id)?.name??'玩家')+' 的回合 '+Math.max(0,this.logic.deadline-this.now).toFixed(1)+' 秒',32,['熟睡中','一隻眼睜開…','睡熊開始躁動！'][this.logic.warning])}
 }
-export default defineGame({gameId:'117-sleepy-bear',thumbnail:'🐻',instructions:['輪到你時輕揮手機摸睡熊，每次得一分；也可用按鍵備援。','第一摸後有五秒可繼續，三秒不摸會自動換人。','睡熊睜眼、躁動代表危險；吵醒者分數歸零，其他玩家最高分獲勝。最多60秒。'],controller:{type:'swing',swingDirection:'any',safetyNotice:true},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'117-sleepy-bear',thumbnail:'🐻',instructions: ({ turnSeconds }) => [
+    `輪到你就輕揮手機或按一下。${FIRST_WAIT} 秒內沒摸就換人。`,
+    turnSeconds ? `摸完第一下，還有 ${turnSeconds} 秒可以摸。每下得 1 分。` : '摸完第一下就開始倒數。每下得 1 分。',
+    '熊睜眼就小心！吵醒牠的人歸零，其他人比分數。',
+  ],controller:{type:'swing',swingDirection:'any',safetyNotice:true},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

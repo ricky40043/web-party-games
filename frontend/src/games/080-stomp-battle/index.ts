@@ -131,7 +131,7 @@ class StompBattleGame implements MiniGame {
     this.ctx.audio.go()
     this.ctx.audio.startBgm(150)
     this.ctx.sendToPlayers({
-      prompt: '左右移動、按「跳！」踩對手頭頂得分！連踩不同人 +40！',
+      prompt: `左右移動、按「跳！」踩對手頭頂得分！連踩不同人 +${this.logic.stompPoints + STOMP_COMBO_BONUS}！`,
       locked: false,
       score: '0 分',
     })
@@ -535,10 +535,10 @@ class StompBattleGame implements MiniGame {
 export default defineGame({
   gameId: '080-stomp-battle',
   thumbnail: '👟',
-  instructions: [
-    '用搖桿左右移動，按「跳！」（或搖桿往上推）在多層跳台間躍起',
-    '下落時踩中對手頭頂獲得 +25 分並高高彈起，落地前連續踩中不同人觸發連踩 +40 分！',
-    '被踩到會變扁暈眩 1 秒並有 1.6 秒無敵保護，60 秒內累積最高分獲勝！',
+  instructions: ({ stompPoints }) => [
+    '左右移動，按「跳！」或往上推。落下時踩對手的頭。',
+    stompPoints ? `踩頭得 ${stompPoints} 分，落地前連踩不同人得 ${stompPoints + STOMP_COMBO_BONUS} 分！` : '踩頭會彈起來，落地前連踩不同人分數更高！',
+    '被踩會暈 1 秒，無敵 1.6 秒。總分最高的人贏！',
   ],
   controller: { type: 'joystick', actionButton: '跳！' },
   scoring: { unit: '分' },

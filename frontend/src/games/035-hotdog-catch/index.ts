@@ -242,7 +242,7 @@ class HotdogCatch implements MiniGame {
 
     if (ev.type === 'stray') {
       this.ctx.audio.beep(165, 0.06, 'triangle', 0.05)
-      this.popups.push({ playerId: ev.playerId, text: '太早／太晚 -50', color: '#ff9f9f', at: t })
+      this.popups.push({ playerId: ev.playerId, text: this.logic.wrongPenalty ? `太早／太晚 -${this.logic.wrongPenalty}` : '斷連擊', color: '#ff9f9f', at: t })
       if (station) {
         station.flashColor.setHex(0xff4d4d)
         station.flashTimer = 0.28
@@ -670,11 +670,11 @@ class HotdogCatch implements MiniGame {
 export default defineGame({
   gameId: '035-hotdog-catch',
   thumbnail: '🌭',
-  instructions: [
-    '配料會跟著節拍從上方空降落下',
-    '落到自己熱狗麵包的發光判定圈時按下手機按鈕接住',
-    '完美／很棒疊上熱狗、還行掉一半、失誤掉地上；亂按會扣分',
-    '連擊越多加成越高，總分最高的人登上 3D 頒獎台！',
+  instructions: ({ wrongPenalty }) => [
+    '看配料從上方落下。',
+    '落到熱狗麵包的發光圈時，按「接住」。',
+    wrongPenalty == null ? '空按會斷連擊。' : wrongPenalty === 0 ? '空按會斷連擊，不扣分。' : `空按會斷連擊，扣 ${wrongPenalty} 分。`,
+    '連續接住加分更多，總分最高的人贏！',
   ],
   controller: { type: 'rhythm', lanes: 1, buttons: [{ id: '0', label: '接住 🌭', color: '#f08a43' }] },
   scoring: { unit: '分' },

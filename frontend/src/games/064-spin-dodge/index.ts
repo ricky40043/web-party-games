@@ -593,10 +593,10 @@ class SpinDodgeGame implements MiniGame {
 
 export default defineGame({
   gameId: '064-spin-dodge',
-  instructions: [
-    '用搖桿在圓形擂台跑位，避開中央旋轉的機械橫臂',
-    '橫臂掃到腳下時按「跳！」躍起越過（冷卻 0.85 秒）',
-    '25 秒後會啟動第二根反向旋轉臂，撐到最後或最高存活秒數獲勝！',
+  instructions: ({ armSpeed }) => [
+    armSpeed ? `搖桿移動避開橫臂。橫臂起步${armSpeed < 85 ? '慢' : armSpeed > 85 ? '快' : '適中'}，會越轉越快。` : '搖桿移動避開橫臂，橫臂會越轉越快。',
+    '按「跳！」跳過橫臂，等 0.85 秒才能再跳。25 秒後多一根反向橫臂。',
+    `撐越久分數越高，撐到最後多 ${SURVIVOR_BONUS} 分！`,
   ],
   thumbnail: '🌀',
   controller: { type: 'joystick', actionButton: '跳！' },

@@ -2,7 +2,7 @@ import { defineGame, draw, three, type Canvas2D, type GameContext, type MiniGame
 import { enableVisualShadows, ComposedGameplayFraming } from '@/sdk/expansion-visual'
 import { buildComposedWorldLayer, worldSky } from '@/sdk/expansion-world'
 import { worldForGame } from '@/sdk/expansion-world-designs'
-import { TowerSmashLogic } from './logic'
+import { SEGMENTS, TowerSmashLogic } from './logic'
 import { buildTowerArena, updateTower } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -69,7 +69,7 @@ class TowerSmash implements MiniGame {
     this.engine.camera.lookAt(this.arena.look)
     this.ctx.audio.go()
     this.ctx.audio.startBgm(144)
-    this.ctx.sendToPlayers({ prompt: '連打粉碎積木塔！', locked: false, score: '0 / 40 擊' })
+    this.ctx.sendToPlayers({ prompt: '連打粉碎積木塔！', locked: false, score: `0 / ${this.logic.totalHits} 擊` })
   }
 
   onPlayerInput(input: PlayerInput) {
@@ -173,7 +173,11 @@ class TowerSmash implements MiniGame {
 export default defineGame({
   gameId: '113-tower-smash',
   thumbnail: '🔨',
-  instructions: ['快速連打手機的大按鈕，揮槌擊打自己的積木塔。', '累計敲擊打飛一節，共八節；最先全部擊破的人獲勝。', '25 秒內無人清空時，依有效擊數排名，同分平手。'],
+  instructions: ({ hitsPerSegment }) => [
+    '快速連按手機大按鈕，敲自己的積木塔。',
+    hitsPerSegment ? `敲 ${hitsPerSegment} 下打掉一節，共 ${SEGMENTS} 節。` : `積木塔有 ${SEGMENTS} 節，連續敲就能一節節打掉。`,
+    '先打光的人贏！時間到比誰敲得多，一樣多就平手。',
+  ],
   controller: { type: 'single-button', label: '敲！' },
   scoring: { unit: '擊' },
   create: ctx => new TowerSmash(ctx),

@@ -787,11 +787,11 @@ class DanceCopy implements MiniGame {
 export default defineGame({
   gameId: '033-dance-copy',
   thumbnail: '💃',
-  instructions: [
-    '手機四顆鍵由左到右：紅↑、藍↓、綠←、黃→',
-    '跟著舞者，箭頭升到上方框框時按下對應的鍵',
-    '兩個箭頭連在一起是雙押，兩顆都要按到才算',
-    'Perfect 300、Great 200、Good 100；連擊 10 下以上每拍再加 10%，亂按會中斷連擊',
+  instructions: ({ comboAt }) => [
+    '手機從左到右是紅↑、藍↓、綠←、黃→。',
+    '箭頭升到框框就按。兩個連在一起要一起按。',
+    '越準分數越高，依序得 300、200 或 100 分。',
+    comboAt ? `連續按對，第 ${comboAt + 1} 拍起多 10%。亂按會斷連擊。` : '連續按對有加分，亂按會斷連擊。',
   ],
   controller: {
     type: 'rhythm',

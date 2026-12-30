@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { catalogById, difficultyLabel } from '@/catalog'
 import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
+import { instructionsFor } from '@/sdk/instructions'
 import type { ResolvedGame, RosterPlayer } from '@/sdk/types'
 import { defineAsyncComponent } from 'vue'
 import type { RoundView } from '@/stores/room'
@@ -9,8 +10,9 @@ import ControllerIcon from './ControllerIcon.vue'
 import GamePreview from './GamePreview.vue'
 const StroopInstructionPreview = defineAsyncComponent(() => import('./StroopInstructionPreview.vue'))
 
-const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; answerSeconds?: number; players?: RosterPlayer[] }>()
+const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; gameOptions?: Record<string, number>; answerSeconds?: number; players?: RosterPlayer[] }>()
 const emit = defineEmits<{ begin: [practice: boolean]; skip: [] }>()
+const instructions = computed(() => instructionsFor(props.game, props.gameOptions ?? props.round.options))
 const meta = computed(() => catalogById[props.round.gameId])
 const isStroop = computed(() => props.round.gameId === '047-stroop-color')
 const selectedSeconds = computed(() => props.answerSeconds ?? DEFAULT_ANSWER_SECONDS)
@@ -24,7 +26,7 @@ watch(
     clearInterval(t)
     shown.value = props.intro ? 0 : 99
     if (!props.intro) return
-    const steps = props.game?.instructions.length ?? 0
+    const steps = instructions.value.length
     let i = 0
     t = setInterval(() => {
       shown.value = ++i
@@ -47,7 +49,7 @@ watch(
           </h1>
           <p class="mt-2 text-white/80" :class="isStroop ? 'text-base' : 'text-xl'">{{ meta?.mechanic }}</p>
           <ol class="mt-3 space-y-2 font-bold" :class="isStroop ? 'text-base' : 'text-xl'">
-            <li v-for="(s, i) in game?.instructions ?? []" :key="i" class="flex gap-3 transition-all duration-500" :class="i < shown ? 'opacity-100' : 'translate-y-2 opacity-0'">
+            <li v-for="(s, i) in instructions" :key="i" class="flex gap-3 transition-all duration-500" :class="i < shown ? 'opacity-100' : 'translate-y-2 opacity-0'">
               <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-party-400 text-base text-black">{{ i + 1 }}</span>
               <span>{{ s }}</span>
             </li>

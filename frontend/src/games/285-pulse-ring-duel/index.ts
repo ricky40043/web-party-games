@@ -13,4 +13,8 @@ protected status(id:string){return this.logic.players[id].out?'已淘汰':'剩 '
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'固定台座｜跳躲光環｜高處重踏波速快｜生命用完即淘汰')}
 
 }
-export default defineGame({gameId:"285-pulse-ring-duel",thumbnail:"💫",instructions:["按鍵跳躍，空中再按重踏釋出光環。","跳越對手光環，生命用完即淘汰。","重踏高度越高，光環越快。"],controller:{"type":"joystick","actionButton":"跳／重踏"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"285-pulse-ring-duel",thumbnail:"💫",instructions: ({ startingHealth }) => [
+    '按一下跳起來，空中再按就重踏發出光環。跳越高，光環越快。',
+    startingHealth ? `每人 ${startingHealth} 條命。跳過光環，沒命就淘汰。` : '跳過對手的光環，沒命就淘汰。',
+    '最後留下的人贏。時間到，剩下的命最多的人贏！',
+  ],controller:{"type":"joystick","actionButton":"跳／重踏"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
