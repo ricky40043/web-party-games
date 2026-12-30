@@ -13,4 +13,4 @@ protected status(id:string){return id===this.logic.solo?'膠囊剩 '+this.logic.
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'膠囊剩 '+this.logic.players[this.logic.solo].hp+' 命｜落空飛鏢成為障礙')}
 protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"247-suction-darts",thumbnail:"🎯",instructions:["膠囊手移動閃避。命中後有 0.4 秒保護。","攻方每人五鏢，搖桿瞄準並投鏢。","落空留下吸盤障礙，命中三次攻方勝。"],controller:{"type":"joystick","actionButton":"投鏢"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"247-suction-darts",thumbnail:"🎯",instructions: ({ ammoCapacity }) => ["膠囊手移動閃避。命中後有 0.4 秒保護。",(ammoCapacity ? `攻方每人 ${ammoCapacity} 鏢，` : "攻方")+"用搖桿瞄準，按鍵投鏢。","落空留下吸盤障礙，命中三次攻方勝。"],controller:{"type":"joystick","actionButton":"投鏢"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

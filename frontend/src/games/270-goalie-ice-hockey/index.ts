@@ -14,4 +14,4 @@ protected status(id:string){return this.logic.owner===id?'持球｜朝球門強�
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.points[0]+' ： '+this.logic.points[1]+' 藍｜守門員會移動攔截')}
 protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"270-goalie-ice-hockey",thumbnail:"🏒",instructions:["搖桿溜冰，靠近冰球自動控球。","按鍵射門或搶球，橫推傳球、上推強射。","避開AI守門員，進球最多勝。"],controller:{"type":"joystick","actionButton":"射門／搶球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"270-goalie-ice-hockey",thumbnail:"🏒",instructions:["搖桿溜冰，靠近冰球自動控球。","按鍵射門或搶球，橫推傳球、朝對方球門推就能強射。","避開AI守門員，進球最多勝。"],controller:{"type":"joystick","actionButton":"射門／搶球"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

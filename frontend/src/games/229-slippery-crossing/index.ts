@@ -13,4 +13,4 @@ protected status(id:string){return this.now<this.logic.stun[id]?'滑倒！': '�
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'避開果皮｜走到中央拱門')}
 
 }
-export default defineGame({gameId:"229-slippery-crossing",thumbnail:"🍌",instructions:["向中央拱門移動。","果皮使角色暈眩一秒。","先到中央勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"229-slippery-crossing",thumbnail:"🍌",instructions: ({ stunMs }) => ["向中央拱門移動。",stunMs ? `踩到果皮會暈眩 ${stunMs/1000} 秒。` : "踩到果皮會暈眩。","先到中央勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

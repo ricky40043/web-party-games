@@ -7,6 +7,11 @@ import { TowerSmashLogic } from './113-tower-smash/logic'
 
 const entry = (number: number) => catalog.find(game => game.number === number)!
 const cases: [number, string, (value: number) => string][] = [
+  [193, 'cannonCooldownMs', n => '巨砲冷卻 ' + n/1000 + ' 秒'],
+  [274, 'finishDistance', n => '先到 ' + n + ' 米'],
+  [229, 'stunMs', n => '暈眩 ' + n/1000 + ' 秒'],
+  [247, 'ammoCapacity', n => '每人 ' + n + ' 鏢'],
+  [249, 'perZone', n => '送回 ' + n*3 + ' 枚'],
   [1, 'finishSteps', n => '先跑完 ' + n + ' 步'],
   [2, 'rounds', n => '共 ' + n + ' 輪'],
   [2, 'windowMs', n => '在 ' + n/1000 + ' 秒內'],
@@ -73,7 +78,7 @@ describe('本局說明', () => {
   // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
   const fixedNumbers: Record<number, string[]> = {
     222: ['90','0.35'], 231: ['30'],
-    1: ['3'], 2: ['0','5','3','1'], 6: ['3','25','3'], 25: ['3','4','1'],
+    247: ['0.4'], 1: ['3'], 2: ['0','5','3','1'], 6: ['3','25','3'], 25: ['3','4','1'],
     29: ['3','3','50','25','20','15','10','5','0'], 30: ['100','0.5','0'],
     44: ['3','3','1'], 53: ['3','1','2','1','2','90','10','100','80','65'], 244: ['3'],
     18: ['300','200','100'], 208: ['30'], 212: ['30'],
@@ -132,4 +137,32 @@ describe('本局說明', () => {
     if (number === 80) expect(message.prompt).toContain('+30')
     if (number === 113) expect(message.score).toBe('0 / 24 擊')
   })
+})
+
+it.each([65,80,101])('274 只在會遇到機械魚的 %i 米賽道提示', async finishDistance => {
+  const game = await loadGame(entry(274).gameId)
+  expect(instructionsFor(game,{finishDistance}).join('').includes('機械魚')).toBe(finishDistance>88)
+})
+
+it.each([0,1])('269、270 隊伍 %i 依對場方向回擊和強射', async side => {
+  const ids = ['a','b','c','d']
+  const direction = side===0 ? -1 : 1
+  const volley = new (await import('./269-three-touch-volley/logic')).Logic(ids,()=>.4,60)
+  const player = volley.members[side][0]
+  const {x,z} = volley.players[player]
+  Object.assign(volley.ball,{x,z,toZ:z,end:2})
+  volley.axis(player,0,direction)
+  expect(volley.press(player,1.8)).toBe(true)
+  expect(Math.sign(volley.ball.toZ)).toBe(direction)
+  const hockey = new (await import('./270-goalie-ice-hockey/logic')).Logic(ids,()=>.4,60)
+  const shooter = hockey.members[side][0]
+  hockey.owner = shooter
+  hockey.axis(shooter,0,direction)
+  expect(hockey.press(shooter,1)).toBe(true)
+  expect(hockey.puck.vz).toBe(direction*hockey.shotPower)
+  for (const n of [269,270]) {
+    const prompt = instructionsFor(await loadGame(entry(n).gameId)).join('')
+    expect(prompt).toContain('朝對方')
+    expect(prompt).not.toContain('上推')
+  }
 })
