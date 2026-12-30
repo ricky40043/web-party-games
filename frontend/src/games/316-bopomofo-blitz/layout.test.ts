@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import type { GameContext } from '@/sdk'
 import { seededRandom } from '@/sdk/random'
-import bopomofoGame, { BP_SIDEBAR_BUDGET } from './index'
+import { cssAt } from '@/sdk/css-cascade.test-util'
+import bopomofoGame from './index'
 
 describe('316-bopomofo-blitz sidebar layout', () => {
   it('8 人局啟用 bp-standing-dense 並移除 290px 限高，1080p 與 720p 完整顯示 8 張玩家卡', () => {
@@ -52,8 +53,14 @@ describe('316-bopomofo-blitz sidebar layout', () => {
     expect(css).not.toContain('max-height: 290px')
     expect(css).toContain('max-height: 760px')
 
-    for (const b of [BP_SIDEBAR_BUDGET.hd1080, BP_SIDEBAR_BUDGET.hd720]) {
-      expect(b.rows * b.cardH + (b.rows - 1) * b.gap).toBeLessThanOrEqual(b.availableH)
+    // 依實際生效的樣式估高：標題 + 8 張卡片（名字 20、副標、內距、2px 邊框）+ 提示兩行
+    for (const [w, h, sub] of [[1920, 1080, 15], [1280, 720, 12]]) {
+      const at = cssAt(css, w, h), px = (v?: string) => Number.parseFloat(v ?? '0')
+      const rows = ['.bp-standing-list', '.bp-standing-dense']
+      expect(at('.bp-standing-list', 'max-height')).toBe('none')
+      const card = 21 + sub + 4 + 2 * px(at('.bp-standing-dense .bp-player-card-dense', 'padding'))
+      const list = 8 * card + 7 * px(at(rows, 'gap'))
+      expect(list + 160, `${w}x${h}`).toBeLessThanOrEqual(h - 142) // 頂欄、底欄、上下留白
     }
 
     game.destroy()

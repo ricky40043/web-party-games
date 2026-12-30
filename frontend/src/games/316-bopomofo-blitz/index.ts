@@ -519,11 +519,18 @@ function ensureStyles() {
       .bp-side-card { padding: clamp(12px, 2cqh, 20px); gap: clamp(8px, 1.4cqh, 12px); }
       .bp-side-title { font-size: clamp(18px, 1.35cqw, 22px); }
       .bp-side-points { font-size: clamp(14px, 1.05cqw, 17px); }
-      .bp-standing-list { max-height: clamp(230px, 44cqh, 460px); gap: 8px; }
+      .bp-standing-list { max-height: none; gap: 8px; }
+      .bp-standing-dense { gap: 4px; }
       .bp-player-card { padding: 8px 12px; }
       .bp-side-tip { font-size: clamp(14px, 1.05cqw, 17px); padding: 9px 12px; }
       .bp-action-btn { min-height: clamp(44px, 6.2cqh, 54px); font-size: clamp(16px, 1.25cqw, 20px); }
       .bp-roster-chip { font-size: clamp(14px, 1.05cqw, 17px); }
+    }
+    /* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+    @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+      .bp-side-card { padding: 8px 10px; gap: 6px; }
+      .bp-standing-dense { gap: 3px; }
+      .bp-side-tip { font-size: 13px; padding: 5px 9px; }
     }
     @keyframes bp-tile-in {
       0% { transform: translateY(10px) scale(0.84); opacity: 0; }
@@ -552,11 +559,6 @@ function ensureStyles() {
   `
   document.head.appendChild(style)
 }
-
-export const BP_SIDEBAR_BUDGET = {
-  hd1080: { availableH: 750, cardH: 46, gap: 4, rows: 8 },
-  hd720: { availableH: 450, cardH: 38, gap: 3, rows: 8 },
-} as const
 
 function buildTileEl(sym: string, idx: number, animateKey: number): HTMLElement {
   const pal = TILE_PALETTES[idx % TILE_PALETTES.length]
