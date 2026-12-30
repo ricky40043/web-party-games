@@ -111,7 +111,7 @@ describe('311-ultimate-code footer & boom layout', () => {
       // 估算爆雷揭曉頁垂直總高度（header + main padding + arenaCard + 單排 footer）
       const headerPadV = px(at('.uc-stage-root .ps-header', 'padding'))
       const headerH = headerPadV * 2 + 40
-      const mainPadV = px(at('.uc-stage-root .ps-main', 'padding')) || 10
+      const mainPadV = px(at('.uc-stage-root .ps-main', 'padding-top')) || 10
       const footerPadV = px(at('.uc-stage-root .ps-footer', 'padding')) || 8
       const cardPadV = px(at('.uc-roster-card', 'padding'))
       const avatarH = px(at('.uc-roster-card .pa-avatar', 'width'))

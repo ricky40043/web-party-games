@@ -516,7 +516,7 @@ function ensureStyles() {
     /* 1280×720 也符合上方大螢幕規則，緊湊規則必須放在它之後才會生效 */
     @container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
       .uc-stage-root .ps-header { padding: 6px 80px 6px 14px; }
-      .uc-stage-root .ps-main { padding: 6px 14px; }
+      .uc-stage-root .ps-main { padding-top: 6px; padding-bottom: 6px; padding-left: 14px; }
       .uc-stage-root .ps-footer { padding: 5px 12px; }
       .uc-stage-root .ps-split-stage { gap: 14px; }
       .uc-arena-card { padding: 12px 18px; gap: 8px; }
