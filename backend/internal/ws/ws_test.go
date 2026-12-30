@@ -1121,6 +1121,9 @@ func TestHostStateBurstKeepsEveryUpdateAndResult(t *testing.T) {
 		scores[players[i].playerID] = float64(i)
 	}
 	rid, _ := startRound(t, h, players, []string{"g-a"})
+	for _, p := range players {
+		p.fence() // 開場的廣播先收完，佇列從空的開始；否則電腦忙時會進入塞車合併，那是另一個測試的範圍
+	}
 	const updates = 25 // 200 則，超過一般訊息的 80 則上限
 	for n := 1; n <= updates; n++ {
 		for _, p := range players {
