@@ -620,19 +620,10 @@ export class RhythmWordChainEngine {
         isActive: this.phase === 'playing' && p.id === this.activePlayerId,
       }
     })
-    rows.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score
-      if (b.bestCombo !== a.bestCombo) return b.bestCombo - a.bestCombo
-      if (a.misses !== b.misses) return a.misses - b.misses
-      return a.id.localeCompare(b.id)
-    })
+    // 正式結算只看分數，連擊與失誤保留給資訊欄。
+    rows.sort((a, b) => b.score - a.score)
     for (let i = 0; i < rows.length; i++) {
-      if (
-        i > 0
-        && rows[i].score === rows[i - 1].score
-        && rows[i].bestCombo === rows[i - 1].bestCombo
-        && rows[i].misses === rows[i - 1].misses
-      ) {
+      if (i > 0 && rows[i].score === rows[i - 1].score) {
         rows[i].rank = rows[i - 1].rank
       } else {
         rows[i].rank = i + 1

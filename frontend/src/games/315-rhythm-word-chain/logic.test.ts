@@ -190,3 +190,14 @@ describe('315-rhythm-word-chain RhythmWordChainEngine', () => {
     expect(engine.getResult().scores).toEqual({})
   })
 })
+
+it('局中只按分數排名，同分即使失誤、最佳連擊不同也並列，下一位跳號', () => {
+  const g = new RhythmWordChainEngine(makePlayers(3), {}, () => .5)
+  Object.assign(g.getPlayerStats('p1'), {score:200,bestCombo:1,misses:2})
+  Object.assign(g.getPlayerStats('p2'), {score:200,bestCombo:2,misses:0})
+  Object.assign(g.getPlayerStats('p3'), {score:100,bestCombo:1,misses:0})
+  const scores = g.getResult().scores
+  expect(g.getStandings().map(p=>p.rank)).toEqual([1,1,3])
+  for (const row of g.getStandings()) expect(row.score).toBe(scores[row.id])
+  expect(g.getStandings().find(p=>p.id==='p1')).toMatchObject({bestCombo:1,misses:2})
+})
