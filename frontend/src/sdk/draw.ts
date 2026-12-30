@@ -60,6 +60,99 @@ export function text(
   g.fillText(s, x, y)
 }
 
+/** 依字元寬度粗估文字寬度（中文與全形約 1.0 倍字級，英數約 0.58 倍字級）。 */
+export function measureApprox(raw: string, size: number): number {
+  return [...raw].reduce((w, ch) => w + ((ch.codePointAt(0) ?? 0) > 255 ? 1 : 0.58), 0) * size
+}
+
+/** 單行排版：先縮字求完整顯示，降到 minSize 仍放不下才以字元為單位補「…」。 */
+export function fitLabel(
+  measure: (text: string, size: number) => number,
+  raw: string,
+  maxWidth: number,
+  maxSize: number,
+  minSize = Math.max(12, Math.round(maxSize * 0.7)),
+): { text: string; size: number; truncated: boolean } {
+  const clean = String(raw ?? '')
+  const room = Math.max(1, maxWidth)
+  const lo = Math.max(1, Math.min(minSize, maxSize))
+  for (let size = Math.round(maxSize); size >= Math.round(lo); size--) {
+    if (measure(clean, size) <= room) return { text: clean, size, truncated: false }
+  }
+  const size = Math.round(lo)
+  const chars = [...clean]
+  const ellipsis = '…'
+  for (let len = chars.length - 1; len >= 1; len--) {
+    const candidate = `${chars.slice(0, len).join('')}${ellipsis}`
+    if (measure(candidate, size) <= room) return { text: candidate, size, truncated: true }
+  }
+  return { text: ellipsis, size, truncated: chars.length > 0 }
+}
+
+function splitTwoLines(
+  measure: (text: string, size: number) => number,
+  chars: string[],
+  maxWidth: number,
+  size: number,
+): [string, string] {
+  let cut = 1
+  for (let i = 1; i < chars.length; i++) {
+    if (measure(chars.slice(0, i).join(''), size) <= maxWidth) cut = i
+    else break
+  }
+  return [chars.slice(0, cut).join(''), chars.slice(cut).join('')]
+}
+
+/** 兩行排版：優先單行縮字，放不下再縮字換兩行，最後才在第二行補「…」。 */
+export function fitTwoLineLabel(
+  measure: (text: string, size: number) => number,
+  raw: string,
+  maxWidth: number,
+  maxSize: number,
+  minSize = Math.max(11, Math.round(maxSize * 0.68)),
+): { lines: string[]; size: number; truncated: boolean } {
+  const clean = String(raw ?? '')
+  const room = Math.max(1, maxWidth)
+  const hi = Math.round(maxSize)
+  const lo = Math.max(1, Math.min(Math.round(minSize), hi))
+  for (let size = hi; size >= lo; size--) {
+    if (measure(clean, size) <= room) return { lines: [clean], size, truncated: false }
+  }
+  const chars = [...clean]
+  for (let size = hi; size >= lo; size--) {
+    const [first, second] = splitTwoLines(measure, chars, room, size)
+    if (measure(first, size) <= room && measure(second, size) <= room) {
+      return { lines: second ? [first, second] : [first], size, truncated: false }
+    }
+  }
+  const [first, second] = splitTwoLines(measure, chars, room, lo)
+  const tail = fitLabel(measure, second, room, lo, lo)
+  return { lines: [first, tail.text], size: lo, truncated: true }
+}
+
+/** 以 Canvas 實測寬度（無效時退回 measureApprox）執行單行縮字／安全省略並繪製。 */
+export function fitText(
+  g: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  maxSize: number,
+  minSize = Math.max(12, Math.round(maxSize * 0.7)),
+  color = '#fff',
+  align: CanvasTextAlign = 'center',
+  weight = 800,
+) {
+  const measure = (t: string, px: number) => {
+    g.font = `${weight} ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+    const w = g.measureText?.(t)?.width
+    return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : measureApprox(t, px)
+  }
+  const res = fitLabel(measure, s, maxWidth, maxSize, minSize)
+  text(g, res.text, x, y, res.size, color, align, weight)
+  return res
+}
+
 /** Where the hint pill of an expansion game ends. */
 const HINT_RIGHT = 612
 
