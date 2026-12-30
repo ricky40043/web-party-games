@@ -25,6 +25,7 @@ describe('036-sandwich-stack display', () => {
   it('8 人浮字每人最多 1 筆、高對比膠囊兩兩無重疊，桌前名牌不硬截字', () => {
     const boxes: { s: string; x: number; y: number; w: number; h: number }[] = []
     const texts: string[] = []
+    const allBoxes: { s: string; x: number; y: number; w: number; h: number }[] = []
     let px = 20
     let lastRect: number[] = []
     const g = {
@@ -56,6 +57,7 @@ describe('036-sandwich-stack display', () => {
       fillText(t: string) {
         const s = String(t)
         texts.push(s)
+        if (lastRect.length >= 4) allBoxes.push({ s, x: lastRect[0], y: lastRect[1], w: lastRect[2], h: lastRect[3] })
         if ((s.includes('太早／太晚') || s.includes('蓋錯時機')) && lastRect.length >= 4) {
           boxes.push({ s, x: lastRect[0], y: lastRect[1], w: lastRect[2], h: lastRect[3] })
         }
@@ -145,6 +147,27 @@ describe('036-sandwich-stack display', () => {
         }
       }
     }
+
+    // 完成／散掉是重要訊息：和同一刻的判定字並存，下一個普通判定也不能把它洗掉
+    game.popups = []
+    const judgeWords = ['太早／太晚 -5', '蓋錯時機！']
+    players.forEach((p, i) => {
+      game.pushPopup({ playerId: p.id, text: judgeWords[0], color: '#ff9f9f', at: 700 })
+      game.pushPopup({ playerId: p.id, text: i % 2 ? '💥 散掉了！' : '🥪 +500', color: '#ffd23f', at: 850, important: true })
+    })
+    const checkBoth = () => {
+      allBoxes.length = 0
+      game.renderHud()
+      const pops = allBoxes.filter((b) => /散掉了|\+500|太早|蓋錯/.test(b.s))
+      expect(pops).toHaveLength(16)
+      for (let i = 0; i < pops.length; i++) {
+        expect(pops[i].y, pops[i].s).toBeGreaterThan(196) // 不壓到上方節拍軌道
+        for (let j = i + 1; j < pops.length; j++) expect(overlap(pops[i], pops[j]), `${pops[i].s} vs ${pops[j].s}`).toBe(false)
+      }
+    }
+    checkBoth()
+    players.forEach((p) => game.pushPopup({ playerId: p.id, text: judgeWords[1], color: '#ff9f9f', at: 1000 }))
+    checkBoth()
 
     game.destroy()
   })

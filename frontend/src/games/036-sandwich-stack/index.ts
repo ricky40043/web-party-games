@@ -49,6 +49,8 @@ interface Popup {
   text: string
   color: string
   at: number
+  /** 完成／散掉：另占一格，不會被普通判定字蓋掉 */
+  important?: boolean
 }
 
 interface StackSnapshot {
@@ -251,7 +253,7 @@ class SandwichStack implements MiniGame {
       }
 
       if (ev.completed) {
-        this.pushPopup({ playerId: ev.playerId, text: '🥪 +500', color: '#ffd23f', at: t + 150 })
+        this.pushPopup({ playerId: ev.playerId, text: '🥪 +500', color: '#ffd23f', at: t + 150, important: true })
         this.ctx.audio.success()
         if (st) {
           const sw = p.sandwiches[ev.note.group]
@@ -278,7 +280,7 @@ class SandwichStack implements MiniGame {
         ch.setAnimation('hit', 1.25)
         this.animResetAt.set(ev.playerId, this.now + 0.55)
       }
-      this.pushPopup({ playerId: ev.playerId, text: '💥 散掉了！', color: '#ff4d4d', at: t + 150 })
+      this.pushPopup({ playerId: ev.playerId, text: '💥 散掉了！', color: '#ff4d4d', at: t + 150, important: true })
       this.ctx.audio.fail()
     }
 
@@ -314,7 +316,7 @@ class SandwichStack implements MiniGame {
   }
 
   private pushPopup(next: Popup) {
-    this.popups = this.popups.filter((p) => p.playerId !== next.playerId)
+    this.popups = this.popups.filter((p) => p.playerId !== next.playerId || !!p.important !== !!next.important)
     this.popups.push(next)
   }
 
@@ -612,7 +614,8 @@ class SandwichStack implements MiniGame {
       const fitted = draw.fitLabel(measure, pp.text, maxPillW - 18, n >= 6 ? 22 : 30, 14)
       const pillW = Math.min(maxPillW, Math.max(84, Math.ceil(measure(fitted.text, fitted.size)) + 20))
       const pillH = fitted.size + 14
-      const py = pos.y - k * 54
+      // 重要訊息往上疊一格；多留 14px 是因為它晚 150ms 起飄
+      const py = pos.y - k * 54 - (pp.important ? pillH + 14 : 0)
       g.save()
       g.globalAlpha = Math.max(0, 1 - k * k)
       draw.roundRect(g, pos.x - pillW / 2, py - pillH / 2, pillW, pillH, pillH / 2, 'rgba(15, 23, 42, 0.88)', pp.color, 2.5)
