@@ -58,7 +58,33 @@ for (const [part, games] of matches.entries()) test(`${N} 人第 ${part + 1} 場
     const lat = await hostLatency(host)
     console.log(`[${gameId}] 輸入延遲 n=${lat?.n} p50=${lat?.p50?.toFixed(1)}ms p95=${lat?.p95?.toFixed(1)}ms p99=${lat?.p99?.toFixed(1)}ms`)
     for (const p of players) await expect(p.getByTestId('player-result')).toBeVisible()
-    await host.getByTestId('next-round').click()
+    // click 會自動捲動，即使按鈕在舞台裁切區外也可能通過。
+    const next = host.getByTestId('next-round')
+    await expect(next).toBeInViewport({ ratio: 1 })
+    if (gi === 0) {
+      const original = host.viewportSize()!
+      for (const [width, height] of [[1280, 720], [1366, 768], [1920, 1080], [1024, 768]]) {
+        await host.setViewportSize({ width, height })
+        await expect(next).toBeInViewport({ ratio: 1 })
+        for (const id of ['round-results', 'standings']) {
+          const entries = host.getByTestId(id).locator('li')
+          await expect(entries).toHaveCount(N)
+          for (const entry of await entries.all()) await expect(entry).toBeInViewport({ ratio: 1 })
+        }
+      }
+      await host.setViewportSize({ width: 1280, height: 720 })
+      await expect(next).toBeInViewport({ ratio: 1 })
+      const list = host.getByTestId('round-results').locator('ol')
+      await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+      await expect(list.locator('li').last()).toBeInViewport()
+      await expect(next).toBeInViewport({ ratio: 1 })
+      const list = host.getByTestId('round-results').locator('ol')
+      await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+      await expect(list.locator('li').last()).toBeInViewport()
+      await expect(next).toBeInViewport({ ratio: 1 })
+      await host.setViewportSize(original)
+    }
+    await next.click()
     if (gi === games.length - 1) await expect(host.getByTestId('final')).toBeVisible()
   }
 

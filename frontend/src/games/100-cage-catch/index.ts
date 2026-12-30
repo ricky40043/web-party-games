@@ -211,7 +211,7 @@ class CageCatch implements MiniGame {
   }
 
   private drawBench(g: CanvasRenderingContext2D) {
-    const x = 1620
+    const x = draw.safeRight(ARENA.top, ARENA.bottom) - 270
     const dark = !!this.scene?.engine.renderer, ink = dark ? '#f5e9ff' : '#4a2f5a'
     draw.roundRect(g, x, ARENA.top, 270, ARENA.bottom - ARENA.top, 26, dark ? 'rgba(15,23,42,.8)' : 'rgba(255,255,255,0.35)', '#6d597a', 4)
     draw.text(g, '🪤 籠子區', x + 135, ARENA.top + 36, 30, ink)

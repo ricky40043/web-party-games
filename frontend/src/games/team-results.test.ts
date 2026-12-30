@@ -72,7 +72,7 @@ function check<G extends TeamsRound>(
         for (const { id, rank, stat, score } of ranks) {
           expect(score).toBe(totals[Number(teams[id])])
           expect(stat).toBe(details[id])
-          expect(rank === 1).toBe(red === blue || [red, blue][Number(teams[id])] === 1)
+          expect(rank).toBe(red === blue || [red, blue][Number(teams[id])] === 1 ? 1 : 2)
         }
         expect(stage.scores()).toEqual(before)
       }

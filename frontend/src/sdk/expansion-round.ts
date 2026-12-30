@@ -307,10 +307,10 @@ export abstract class ExpansionRound implements MiniGame {
         const keys = Object.fromEntries(this.ctx.players.map(({ id }) => [id, (teams[id] ?? id) === a ? x : y]))
         const ranks = three.rankByScores(this.ctx.players, keys, details)
         for (const item of ranks) item.score = totals[teams[item.id] ?? item.id]
-        return ranks
+        return three.rankTeams(ranks, teams)
       }
     }
-    return three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details)
+    return three.rankTeams(three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details),teams)
   }
   private paint(){
     const {g,width,height}=this.hud;if(!g)return

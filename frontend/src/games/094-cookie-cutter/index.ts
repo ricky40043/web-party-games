@@ -348,14 +348,15 @@ class CookieCutter implements MiniGame {
     // 右側：分數
     const n = this.ids.length
     const rowH = Math.min(100, 860 / n)
-    draw.roundRect(g, 1430, 110, 460, rowH * n + 20, 30, 'rgba(255,255,255,0.75)')
+    const right = draw.safeRight(110, 130 + rowH * n)
+    draw.roundRect(g, right - 460, 110, 460, rowH * n + 20, 30, 'rgba(255,255,255,0.75)')
     this.ctx.players.forEach((p, i) => {
       const y = 120 + rowH * i + rowH / 2
-      draw.avatar(g, p, 1480, y, Math.min(30, rowH * 0.36))
+      draw.avatar(g, p, right - 410, y, Math.min(30, rowH * 0.36))
       const tag = p.id === this.keeper && this.phase !== 'done' ? '🔪' : this.logic.alive.has(p.id) ? '' : '💔'
       const name = p.name.length > 6 ? p.name.slice(0, 6) + '…' : p.name
-      draw.text(g, `${name}${tag}`, 1525, y, Math.min(30, rowH * 0.34), '#3a1500', 'left')
-      draw.text(g, `${this.logic.score(p.id).toFixed(1)}`, 1870, y, Math.min(32, rowH * 0.36), '#a14a00', 'right')
+      draw.text(g, `${name}${tag}`, right - 365, y, Math.min(30, rowH * 0.34), '#3a1500', 'left')
+      draw.text(g, `${this.logic.score(p.id).toFixed(1)}`, right - 20, y, Math.min(32, rowH * 0.36), '#a14a00', 'right')
     })
     if (this.phase === 'move') draw.text(g, '點手機觸控板決定站哪裡', CX, 1050, 34, '#6b3410')
     if (this.phase === 'cut') draw.text(g, '切刀手在手機上畫直線！', CX, 1050, 34, '#e0002a')

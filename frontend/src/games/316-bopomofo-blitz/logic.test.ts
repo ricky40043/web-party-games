@@ -316,6 +316,26 @@ describe('316 打字答案由主持人確認', () => {
   })
 })
 
+it('計分板標題的「答對 +100」靠左接著標題，不會被大螢幕右側的「加入房號」側標蓋住', () => {
+  const made: { innerHTML: string }[] = []
+  const element = () => { const e = { dataset: {}, style: {}, classList: { add() {} }, appendChild() {}, remove() {}, querySelector: () => null, innerHTML: '' }; made.push(e); return e }
+  vi.stubGlobal('document', { createElement: element })
+  vi.stubGlobal('window', {})
+  try {
+    const ctx = {
+      players: makePlayers(4), options: { inputMode: 1, rounds: 5 }, random: makeSeededRng(5), duration: 300,
+      stage: { appendChild() {} }, audio: new Proxy({}, { get: () => () => {} }), sendToPlayers() {}, after() {}, end() {},
+      gameTime: () => 1, addListener() {},
+    }
+    game.create(ctx as unknown as GameContext).initialize()
+    const html = made.map(e => e.innerHTML).find(h => h.includes('玩家計分板'))!
+    expect(html).toBeTruthy()
+    const row = html.slice(0, html.indexOf('玩家計分板')).split('<div').at(-1)!
+    expect(row).toContain('justify-content:flex-start')
+    expect(row).not.toContain('space-between')
+  } finally { vi.unstubAllGlobals() }
+})
+
 describe('316-bopomofo-blitz timer, 8-player scaling & disconnect', () => {
   it('倒數逾時進入揭曉階段，再經過揭曉時間自動換下一題；最後一題結束', () => {
     const players = makePlayers(2)

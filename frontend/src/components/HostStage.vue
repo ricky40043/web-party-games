@@ -642,11 +642,11 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         </div>
       </div>
 
-      <div v-if="round?.phase === 'settled' && room.lastResult" class="absolute inset-0 grid grid-cols-[1.4fr_1fr] gap-[3%] bg-[#1b1340]/95 p-[3%]">
-        <RoundResults :result="room.lastResult" :unit="game?.scoring.unit" />
-        <div class="flex flex-col gap-4">
+      <div v-if="round?.phase === 'settled' && room.lastResult" class="round-settlement absolute inset-0 grid gap-[3%] bg-[#1b1340]/95 p-[3%]">
+        <RoundResults class="min-h-0" :result="room.lastResult" :unit="game?.scoring.unit" />
+        <div class="flex min-h-0 flex-col gap-4">
           <h2 class="text-3xl font-black">🏆 累計排行</h2>
-          <StandingsTable compact class="min-h-0 flex-1 overflow-y-auto" />
+          <StandingsTable compact class="min-h-0 flex-1" />
           <button data-testid="next-round" class="btn-primary py-4 text-2xl" @click="next">{{ isLast ? '看總排名 🏆' : '下一款 ▶' }}</button>
         </div>
       </div>
@@ -691,3 +691,5 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
     />
   </div>
 </template>
+
+<style src="./round-settlement.css"></style>

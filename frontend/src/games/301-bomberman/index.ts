@@ -1208,14 +1208,15 @@ class BombermanGame implements MiniGame {
     draw.text(g, `💣 3D 炸彈超人｜存活 ${aliveCount}/${this.logic.players.length}`, 194, 48, 22, '#ffffff', 'center', 900)
     draw.text(g, `城堡競技場・${this.logic.mapLabel}`, 194, 76, 15, '#93c5fd', 'center', 700)
 
-    draw.roundRect(g, draw.W - 344, 24, 320, 72, 18, 'rgba(15,23,42,0.82)', '#94a3b8', 2)
-    draw.text(g, '💣彈 🔥火 ⚡速 🥾踢 🛡️盾', draw.W - 184, 60, 21, '#f8fafc', 'center', 800)
+    const right = draw.safeRight(24, 96)
+    draw.roundRect(g, right - 320, 24, 320, 72, 18, 'rgba(15,23,42,0.82)', '#94a3b8', 2)
+    draw.text(g, '💣彈 🔥火 ⚡速 🥾踢 🛡️盾', right - 160, 60, 21, '#f8fafc', 'center', 800)
 
     // 左右各 4 張玩家狀態卡片
     const leftPlayers = this.logic.players.slice(0, 4)
     const rightPlayers = this.logic.players.slice(4, 8)
     this.renderPlayerCards(g, leftPlayers, 24)
-    this.renderPlayerCards(g, rightPlayers, draw.W - 314)
+    this.renderPlayerCards(g, rightPlayers, draw.safeRight(122, 1024) - 290)
 
     if (this.now - this.hurryBannerAt >= 0 && this.now - this.hurryBannerAt < 2.6) {
       draw.roundRect(g, draw.W / 2 - 280, 128, 560, 76, 22, 'rgba(185,28,28,0.92)', '#fef08a', 4)

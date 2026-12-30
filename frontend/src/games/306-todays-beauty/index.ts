@@ -18,7 +18,7 @@ function ensureGameStyles(): void {
   background: linear-gradient(135deg, rgba(48, 12, 36, 0.42) 0%, rgba(15, 23, 42, 0.38) 100%);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
-.bty-header { padding-right: 76px; }
+.bty-header { padding-right: var(--ps-safe-top); }
 .bty-title-badge { background: #ec4899; color: #fff; font-size: 15px; padding: 5px 14px; }
 .bty-round-badge { background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 13px; padding: 5px 12px; }
 .bty-count-badge { background: rgba(56, 189, 248, 0.22); color: #bae6fd; font-size: 13px; padding: 5px 12px; }
@@ -309,6 +309,18 @@ function ensureGameStyles(): void {
   .bty-judge-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .bty-roster-strip { justify-content: flex-start; }
 }
+@container party-stage (min-width: 1180px) and (min-height: 680px) {
+  .bty-stage .ps-header { padding-top: 12px; padding-bottom: 12px; padding-left: 20px; }
+  .bty-title-badge { font-size: clamp(18px, 1.35cqw, 22px); padding: 7px 18px; }
+  .bty-round-badge, .bty-count-badge { font-size: clamp(15px, 1.15cqw, 19px); }
+  .bty-timer { font-size: clamp(24px, 1.7cqw, 30px); min-width: 78px; padding: 6px 15px; }
+  .bty-btn { font-size: clamp(15px, 1.15cqw, 19px); padding: 8px 16px; }
+  .bty-center { max-width: min(95%, 1580px); gap: 14px; }
+  .bty-question { font-size: clamp(28px, 2.7cqw, 44px); max-width: 1280px; }
+  .bty-judge-hint { font-size: clamp(18px, 1.35cqw, 22px); }
+  .bty-photo-name { font-size: clamp(17px, 1.2cqw, 20px); }
+  .bty-rank-row { font-size: clamp(15px, 1.1cqw, 18px); }
+}
 `
   document.head.appendChild(style)
 }
@@ -332,6 +344,131 @@ function create(ctx: GameContext): MiniGame {
   let lastSec = -1
   let finished = false
   let zoomUrl: string | null = null
+  let roundBadgeEl: HTMLElement | null = null
+  let countBadgeEl: HTMLElement | null = null
+  let timerEl: HTMLElement | null = null
+  let btnSkip: HTMLButtonElement | null = null
+  let btnJudge: HTMLButtonElement | null = null
+  let btnCoop: HTMLButtonElement | null = null
+  let btnConfirm: HTMLButtonElement | null = null
+  let btnFinish: HTMLButtonElement | null = null
+  let questionEl: HTMLElement | null = null
+  let capturingWrapEl: HTMLElement | null = null
+  let popupCardEl: HTMLElement | null = null
+  let popupImgEl: HTMLImageElement | null = null
+  let popupSpotEl: HTMLElement | null = null
+  let svgCardEl: HTMLElement | null = null
+  let svgBoxEl: HTMLElement | null = null
+  let promptCardEl: HTMLElement | null = null
+  let judgingWrapEl: HTMLElement | null = null
+  let judgeFocusEl: HTMLElement | null = null
+  let judgeGridEl: HTMLElement | null = null
+  let judgeEmptyEl: HTMLElement | null = null
+  let galleryWrapEl: HTMLElement | null = null
+  let galleryTimerEl: HTMLElement | null = null
+  let footerCapturingEl: HTMLElement | null = null
+  let footerCapturingEmptyEl: HTMLElement | null = null
+  let footerJudgingEl: HTMLElement | null = null
+  let footerGalleryEl: HTMLElement | null = null
+  let zoomOverlayEl: HTMLElement | null = null
+  let zoomImgEl: HTMLImageElement | null = null
+  let lastPopupKey = ''
+  let lastSvgQid = -1
+  let lastJudgeQid = -1
+  let lastJudgeFocusKey = ''
+  let lastGalleryKey = ''
+  let lastFooterJudgingKey = ''
+  const thumbNodes = new Map<string, { el: HTMLElement; img: HTMLImageElement; url: string }>()
+  const judgeCardNodes = new Map<string, { el: HTMLElement; img: HTMLImageElement; badge: HTMLElement; url: string; rIdx: number }>()
+
+  function buildSkeleton() {
+    if (!root) return
+    root.innerHTML = `
+      <header class="ps-header bty-header">
+        <div class="ps-header-group">
+          <span class="ps-badge bty-title-badge">📸 今日我最美</span>
+          <span class="ps-badge bty-round-badge" data-bty-round></span>
+          <span class="ps-badge bty-count-badge" data-bty-count></span>
+        </div>
+        <div class="ps-header-group">
+          <div class="bty-timer" data-bty-timer></div>
+          <div class="ps-actions" style="width:auto;">
+            <button type="button" data-act="skip" class="ps-btn bty-btn bty-btn-purple" style="display:none;">換一題</button>
+            <button type="button" data-act="judge" class="ps-btn bty-btn bty-btn-amber" style="display:none;">截止開始評選</button>
+            <button type="button" data-act="coop" class="ps-btn bty-btn bty-btn-coop" style="display:none;"></button>
+            <button type="button" data-act="confirm" class="ps-btn bty-btn bty-btn-green" style="display:none;"></button>
+            <button type="button" data-act="finish" class="ps-btn bty-btn bty-btn-gold" style="display:none;">🏆 結算成績</button>
+          </div>
+        </div>
+      </header>
+      <main class="ps-main">
+        <div class="ps-center bty-center">
+          <div class="bty-question" data-bty-question></div>
+
+          <div data-bty-capturing style="display:none;width:100%;flex-direction:column;align-items:center;gap:10px;">
+            <div class="bty-popup-card" data-bty-popup style="display:none;">
+              <img class="bty-popup-img" data-bty-popup-img alt="" />
+              <div data-bty-popup-spot></div>
+            </div>
+            <div class="bty-svg-card" data-bty-svg-card style="display:none;">
+              <div style="font-size:14px;font-weight:800;color:#fbcfe8;margin-bottom:6px;">👥 團體示範站位圖</div>
+              <div class="bty-svg-box" data-bty-svg-box></div>
+            </div>
+            <div class="ps-card bty-prompt-card" data-bty-prompt-card style="display:none;">
+              <div style="font-size:clamp(19px,2.4vw,26px);font-weight:900;color:#fbcfe8;">📱 請拿起手機自拍上傳！</div>
+              <div style="font-size:14px;font-weight:700;opacity:.82;margin-top:6px;">新照片會即時彈出於大螢幕中央</div>
+            </div>
+          </div>
+
+          <div data-bty-judging style="display:none;width:100%;flex-direction:column;align-items:center;gap:10px;">
+            <div class="bty-judge-hint">👆 房主點擊照片依序頒發 1–5 名（再點一次可取消）</div>
+            <div data-bty-judge-focus style="display:contents;"></div>
+            <div class="bty-judge-grid" data-bty-judge-grid>
+              <div class="ps-card" data-bty-judge-empty style="grid-column:1/-1;text-align:center;font-size:18px;opacity:.75;display:none;">本題沒有收到投稿照片</div>
+            </div>
+          </div>
+
+          <div data-bty-gallery style="display:none;width:100%;"></div>
+        </div>
+      </main>
+      <footer class="ps-footer">
+        <div class="ps-roster-strip" data-bty-foot-cap style="display:none;">
+          <div data-bty-foot-cap-empty style="font-size:13px;opacity:.7;font-weight:700;">尚未收到照片投稿…</div>
+        </div>
+        <div class="ps-roster-strip" data-bty-foot-judge style="display:none;"></div>
+        <div data-bty-foot-gallery style="display:none;text-align:center;font-size:13px;font-weight:800;color:rgba(248,250,252,0.85);"></div>
+      </footer>
+      <div data-act="close_zoom" class="bty-zoom-overlay" data-bty-zoom style="display:none;">
+        <img alt="放大檢視照片" data-bty-zoom-img style="max-width:92%;max-height:90%;border-radius:14px;object-fit:contain;" />
+      </div>`
+    roundBadgeEl = root.querySelector('[data-bty-round]')
+    countBadgeEl = root.querySelector('[data-bty-count]')
+    timerEl = root.querySelector('[data-bty-timer]')
+    btnSkip = root.querySelector('[data-act="skip"]')
+    btnJudge = root.querySelector('[data-act="judge"]')
+    btnCoop = root.querySelector('[data-act="coop"]')
+    btnConfirm = root.querySelector('[data-act="confirm"]')
+    btnFinish = root.querySelector('[data-act="finish"]')
+    questionEl = root.querySelector('[data-bty-question]')
+    capturingWrapEl = root.querySelector('[data-bty-capturing]')
+    popupCardEl = root.querySelector('[data-bty-popup]')
+    popupImgEl = root.querySelector('[data-bty-popup-img]')
+    popupSpotEl = root.querySelector('[data-bty-popup-spot]')
+    svgCardEl = root.querySelector('[data-bty-svg-card]')
+    svgBoxEl = root.querySelector('[data-bty-svg-box]')
+    promptCardEl = root.querySelector('[data-bty-prompt-card]')
+    judgingWrapEl = root.querySelector('[data-bty-judging]')
+    judgeFocusEl = root.querySelector('[data-bty-judge-focus]')
+    judgeGridEl = root.querySelector('[data-bty-judge-grid]')
+    judgeEmptyEl = root.querySelector('[data-bty-judge-empty]')
+    galleryWrapEl = root.querySelector('[data-bty-gallery]')
+    footerCapturingEl = root.querySelector('[data-bty-foot-cap]')
+    footerCapturingEmptyEl = root.querySelector('[data-bty-foot-cap-empty]')
+    footerJudgingEl = root.querySelector('[data-bty-foot-judge]')
+    footerGalleryEl = root.querySelector('[data-bty-foot-gallery]')
+    zoomOverlayEl = root.querySelector('[data-bty-zoom]')
+    zoomImgEl = root.querySelector('[data-bty-zoom-img]')
+  }
 
   function avatarPlayer(playerId: string, fallbackName: string, fallbackHex: string): PartyAvatarPlayer {
     const rp = ctx.player(playerId)
@@ -353,26 +490,46 @@ function create(ctx: GameContext): MiniGame {
     const featured = engine.featuredPlayerId ? engine.submissions.get(engine.featuredPlayerId) : null
     const showPopup = engine.phase === 'capturing' && featured && nowMs < featured.featuredUntil
 
-    let actions = ''
-    if (engine.phase === 'capturing') {
-      actions = '<button data-act="skip" class="ps-btn bty-btn bty-btn-purple">換一題</button>'
-        + '<button data-act="judge" class="ps-btn bty-btn bty-btn-amber">截止開始評選</button>'
-    } else if (engine.phase === 'judging') {
-      if (q.mode === 'group') {
-        actions += `<button data-act="coop" class="ps-btn bty-btn bty-btn-coop${engine.groupBonus ? ' bty-btn-coop-on' : ''}">${engine.groupBonus ? '✅ ' : ''}全場合作 +${GROUP_COOP_BONUS}</button>`
-      }
-      actions += `<button data-act="confirm" class="ps-btn bty-btn bty-btn-green">${engine.questionIndex >= engine.opts.questionCount ? '確認並看照片牆' : '確認並下一題 →'}</button>`
-    } else if (engine.phase === 'gallery') {
-      actions = '<button data-act="finish" class="ps-btn bty-btn bty-btn-gold">🏆 結算成績</button>'
+    if (roundBadgeEl) roundBadgeEl.textContent = `第 ${engine.questionIndex}/${engine.opts.questionCount} 題・${q.mode === 'group' ? '團體合體' : '單人挑戰'}`
+    if (countBadgeEl) countBadgeEl.textContent = `已交 ${engine.submissions.size}/${ctx.players.length}`
+    if (timerEl) {
+      timerEl.style.display = engine.phase === 'capturing' ? '' : 'none'
+      timerEl.className = `bty-timer${engine.remainingSec <= 10 ? ' bty-timer-urgent' : ''}`
+      timerEl.textContent = `${Math.ceil(engine.remainingSec)}s`
     }
+    if (btnSkip) btnSkip.style.display = engine.phase === 'capturing' ? '' : 'none'
+    if (btnJudge) btnJudge.style.display = engine.phase === 'capturing' ? '' : 'none'
+    if (btnCoop) {
+      btnCoop.style.display = engine.phase === 'judging' && q.mode === 'group' ? '' : 'none'
+      btnCoop.className = `ps-btn bty-btn bty-btn-coop${engine.groupBonus ? ' bty-btn-coop-on' : ''}`
+      btnCoop.textContent = `${engine.groupBonus ? '✅ ' : ''}全場合作 +${GROUP_COOP_BONUS}`
+    }
+    if (btnConfirm) {
+      btnConfirm.style.display = engine.phase === 'judging' ? '' : 'none'
+      btnConfirm.textContent = engine.questionIndex >= engine.opts.questionCount ? '確認並看照片牆' : '確認並下一題 →'
+    }
+    if (btnFinish) btnFinish.style.display = engine.phase === 'gallery' ? '' : 'none'
+    if (questionEl) questionEl.textContent = q.text
 
-    let bodyHtml = ''
-    let footerHtml = ''
+    if (capturingWrapEl) capturingWrapEl.style.display = engine.phase === 'capturing' ? 'flex' : 'none'
+    if (judgingWrapEl) judgingWrapEl.style.display = engine.phase === 'judging' ? 'flex' : 'none'
+    if (galleryWrapEl) galleryWrapEl.style.display = engine.phase === 'gallery' || engine.phase === 'finished' ? 'block' : 'none'
+    if (footerCapturingEl) footerCapturingEl.style.display = engine.phase === 'capturing' ? '' : 'none'
+    if (footerJudgingEl) footerJudgingEl.style.display = engine.phase === 'judging' ? '' : 'none'
+    if (footerGalleryEl) footerGalleryEl.style.display = engine.phase === 'gallery' || engine.phase === 'finished' ? '' : 'none'
+
     if (engine.phase === 'capturing') {
-      const center = showPopup && featured
-        ? `<div class="bty-popup-card">
-            <img src="${escapePartyHtml(featured.url)}" alt="${escapePartyHtml(featured.playerName)}" class="bty-popup-img" />
-            ${renderSpotlightCardHtml(avatarPlayer(featured.playerId, featured.playerName, featured.playerHex), {
+      if (popupCardEl && popupImgEl && popupSpotEl && svgCardEl && svgBoxEl && promptCardEl) {
+        if (showPopup && featured) {
+          popupCardEl.style.display = 'flex'
+          svgCardEl.style.display = 'none'
+          promptCardEl.style.display = 'none'
+          const pKey = `${featured.playerId}|${featured.photoId}|${featured.url}`
+          if (pKey !== lastPopupKey) {
+            lastPopupKey = pKey
+            if (popupImgEl.getAttribute('src') !== featured.url) popupImgEl.src = featured.url
+            popupImgEl.alt = featured.playerName
+            popupSpotEl.innerHTML = renderSpotlightCardHtml(avatarPlayer(featured.playerId, featured.playerName, featured.playerHex), {
               label: '新投稿焦點',
               subtitle: '剛剛上傳最新作品！',
               badge: '✨ NEW',
@@ -381,176 +538,183 @@ function create(ctx: GameContext): MiniGame {
               size: 'sm',
               accentColor: '#ec4899',
               glow: true,
-            })}
-          </div>`
-        : q.exampleSvg
-          ? `<div class="bty-svg-card">
-              <div style="font-size:14px;font-weight:800;color:#fbcfe8;margin-bottom:6px;">👥 團體示範站位圖</div>
-              <div class="bty-svg-box">${q.exampleSvg}</div>
-            </div>`
-          : `<div class="ps-card bty-prompt-card">
-              <div style="font-size:clamp(19px,2.4vw,26px);font-weight:900;color:#fbcfe8;">📱 請拿起手機自拍上傳！</div>
-              <div style="font-size:14px;font-weight:700;opacity:.82;margin-top:6px;">新照片會即時彈出於大螢幕中央</div>
-            </div>`
-
-      const thumbs = subs
-        .map(
-          (s) => `<div class="bty-thumb-chip">
-            <img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-thumb-img" />
-            ${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 32, view: 'head', ringColor: '#ec4899', glow: true })}
-            <div style="font-size:12px;font-weight:800;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:136px;">${escapePartyHtml(s.playerName)}</div>
-          </div>`,
-        )
-        .join('')
-
-      bodyHtml = center
-      footerHtml = `<div class="ps-roster-strip">${thumbs || '<div style="font-size:13px;opacity:.7;font-weight:700;">尚未收到照片投稿…</div>'}</div>`
+            })
+          }
+        } else if (q.exampleSvg) {
+          popupCardEl.style.display = 'none'
+          svgCardEl.style.display = 'block'
+          promptCardEl.style.display = 'none'
+          if (lastSvgQid !== q.id) {
+            lastSvgQid = q.id
+            svgBoxEl.innerHTML = q.exampleSvg
+          }
+        } else {
+          popupCardEl.style.display = 'none'
+          svgCardEl.style.display = 'none'
+          promptCardEl.style.display = 'block'
+        }
+      }
+      if (footerCapturingEl && footerCapturingEmptyEl) {
+        const capFooter = footerCapturingEl
+        const keep = new Set(subs.map((s) => s.playerId))
+        for (const [id, entry] of thumbNodes) {
+          if (!keep.has(id)) {
+            entry.el.remove()
+            thumbNodes.delete(id)
+          }
+        }
+        subs.forEach((s, idx) => {
+          let entry = thumbNodes.get(s.playerId)
+          if (!entry) {
+            const el = document.createElement('div')
+            el.className = 'bty-thumb-chip'
+            el.innerHTML = `<img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-thumb-img" />${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 32, view: 'head', ringColor: '#ec4899', glow: true })}<div style="font-size:12px;font-weight:800;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:136px;">${escapePartyHtml(s.playerName)}</div>`
+            const img = el.querySelector('img.bty-thumb-img') as HTMLImageElement
+            entry = { el, img, url: s.url }
+            thumbNodes.set(s.playerId, entry)
+            capFooter.appendChild(el)
+          } else if (entry.url !== s.url) {
+            entry.url = s.url
+            entry.img.src = s.url
+          }
+          entry.el.style.order = String(idx)
+        })
+        footerCapturingEmptyEl.style.display = subs.length === 0 ? '' : 'none'
+      }
     } else if (engine.phase === 'judging') {
       const topId = engine.rankedIds[0]
       const topSub = topId ? engine.submissions.get(topId) : null
-      const focusHtml = topSub
-        ? renderSpotlightCardHtml(avatarPlayer(topSub.playerId, topSub.playerName, topSub.playerHex), {
-            label: '評選焦點 1st',
-            subtitle: `暫居冠軍 +${RANK_POINTS[0]} 分`,
-            badge: '🥇',
-            view: 'head',
-            layout: 'row',
-            size: 'sm',
-            accentColor: '#fbbf24',
-            glow: true,
-            className: 'bty-judge-focus',
-          })
-        : ''
-
-      const grid = subs
-        .map((s) => {
+      const fKey = topSub ? `${topSub.playerId}|${topSub.photoId}` : 'none'
+      if (judgeFocusEl && fKey !== lastJudgeFocusKey) {
+        lastJudgeFocusKey = fKey
+        judgeFocusEl.innerHTML = topSub
+          ? renderSpotlightCardHtml(avatarPlayer(topSub.playerId, topSub.playerName, topSub.playerHex), {
+              label: '評選焦點 1st',
+              subtitle: `暫居冠軍 +${RANK_POINTS[0]} 分`,
+              badge: '🥇',
+              view: 'head',
+              layout: 'row',
+              size: 'sm',
+              accentColor: '#fbbf24',
+              glow: true,
+              className: 'bty-judge-focus',
+            })
+          : ''
+      }
+      if (judgeGridEl && judgeEmptyEl) {
+        const grid = judgeGridEl
+        if (lastJudgeQid !== q.id) {
+          lastJudgeQid = q.id
+          for (const item of judgeCardNodes.values()) item.el.remove()
+          judgeCardNodes.clear()
+        }
+        const keep = new Set(subs.map((s) => s.playerId))
+        for (const [id, item] of judgeCardNodes) {
+          if (!keep.has(id)) {
+            item.el.remove()
+            judgeCardNodes.delete(id)
+          }
+        }
+        subs.forEach((s, idx) => {
           const rIdx = engine.rankedIds.indexOf(s.playerId)
-          const badge = rIdx >= 0 ? `<span class="bty-rank-pill">${MEDALS[rIdx]}（+${RANK_POINTS[rIdx]}）</span>` : ''
-          return `<div data-pick="${escapePartyHtml(s.playerId)}" class="bty-photo-card${rIdx >= 0 ? ' bty-photo-card-ranked' : ''}">
-            <div class="bty-photo-toolbar">
-              ${badge}
-              <button data-zoom="${escapePartyHtml(s.url)}" class="bty-zoom-btn" aria-label="放大照片">🔍</button>
-            </div>
-            <img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-photo-img" />
-            <div class="bty-photo-author">
-              ${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 36, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : s.playerHex })}
-              <span class="bty-photo-name">${escapePartyHtml(s.playerName)}</span>
-            </div>
-          </div>`
+          let item = judgeCardNodes.get(s.playerId)
+          if (!item) {
+            const el = document.createElement('div')
+            el.dataset.pick = s.playerId
+            el.className = `bty-photo-card${rIdx >= 0 ? ' bty-photo-card-ranked' : ''}`
+            el.innerHTML = `
+              <div class="bty-photo-toolbar">
+                <span class="bty-rank-pill" style="${rIdx >= 0 ? '' : 'display:none;'}">${rIdx >= 0 ? `${MEDALS[rIdx]}（+${RANK_POINTS[rIdx]}）` : ''}</span>
+                <button type="button" data-zoom="${escapePartyHtml(s.url)}" class="bty-zoom-btn" aria-label="放大照片">🔍</button>
+              </div>
+              <img src="${escapePartyHtml(s.url)}" alt="${escapePartyHtml(s.playerName)}" class="bty-photo-img" />
+              <div class="bty-photo-author">
+                ${renderAvatarHtml(avatarPlayer(s.playerId, s.playerName, s.playerHex), { size: 36, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : s.playerHex })}
+                <span class="bty-photo-name">${escapePartyHtml(s.playerName)}</span>
+              </div>`
+            const img = el.querySelector('img.bty-photo-img') as HTMLImageElement
+            const badge = el.querySelector('.bty-rank-pill') as HTMLElement
+            item = { el, img, badge, url: s.url, rIdx }
+            judgeCardNodes.set(s.playerId, item)
+            grid.appendChild(el)
+          } else {
+            if (item.url !== s.url) {
+              item.url = s.url
+              item.img.src = s.url
+            }
+            if (item.rIdx !== rIdx) {
+              item.rIdx = rIdx
+              item.el.className = `bty-photo-card${rIdx >= 0 ? ' bty-photo-card-ranked' : ''}`
+              item.badge.style.display = rIdx >= 0 ? '' : 'none'
+              item.badge.textContent = rIdx >= 0 ? `${MEDALS[rIdx]}（+${RANK_POINTS[rIdx]}）` : ''
+            }
+          }
+          item.el.style.order = String(idx)
         })
-        .join('')
-
-      bodyHtml = `
-        <div class="bty-judge-hint">👆 房主點擊照片依序頒發 1–5 名（再點一次可取消）</div>
-        ${focusHtml}
-        <div class="bty-judge-grid">
-          ${grid || '<div class="ps-card" style="grid-column:1/-1;text-align:center;font-size:18px;opacity:.75;">本題沒有收到投稿照片</div>'}
-        </div>`
-
-      const roster = ctx.players
-        .map((p) => {
-          const rIdx = engine.rankedIds.indexOf(p.id)
-          const status = rIdx >= 0 ? MEDALS[rIdx] : engine.submissions.has(p.id) ? '已投稿' : '未交'
-          return `<div class="bty-roster-chip">
-            ${renderAvatarHtml(p, { size: 34, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : p.hex })}
-            <span style="font-size:12px;font-weight:900;white-space:nowrap;">${escapePartyHtml(p.name)}</span>
-            <span style="font-size:11px;opacity:.82;white-space:nowrap;">${status}</span>
-          </div>`
-        })
-        .join('')
-      footerHtml = `<div class="ps-roster-strip">${roster}</div>`
+        judgeEmptyEl.style.display = subs.length === 0 ? '' : 'none'
+      }
+      if (footerJudgingEl) {
+        const fjKey = ctx.players.map((p) => `${p.id}:${engine.rankedIds.indexOf(p.id)}:${engine.submissions.has(p.id)}`).join('|')
+        if (fjKey !== lastFooterJudgingKey) {
+          lastFooterJudgingKey = fjKey
+          footerJudgingEl.innerHTML = ctx.players
+            .map((p) => {
+              const rIdx = engine.rankedIds.indexOf(p.id)
+              const status = rIdx >= 0 ? MEDALS[rIdx] : engine.submissions.has(p.id) ? '已投稿' : '未交'
+              return `<div class="bty-roster-chip">${renderAvatarHtml(p, { size: 34, view: 'head', glow: rIdx >= 0, ringColor: rIdx >= 0 ? '#fbbf24' : p.hex })}<span style="font-size:12px;font-weight:900;white-space:nowrap;">${escapePartyHtml(p.name)}</span><span style="font-size:11px;opacity:.82;white-space:nowrap;">${status}</span></div>`
+            })
+            .join('')
+        }
+      }
     } else {
       const sorted = [...ctx.players].sort((a, b) => (engine.scores.get(b.id) ?? 0) - (engine.scores.get(a.id) ?? 0))
-      const places = tiedRanks(sorted.map((p) => engine.scores.get(p.id) ?? 0))
-      const leader = sorted[0]
-      const leaderSpotlight = leader
-        ? renderSpotlightCardHtml(leader, {
-            label: '本場領先',
-            subtitle: `奪冠 ${engine.wins.get(leader.id) ?? 0} 次`,
-            badge: `${engine.scores.get(leader.id) ?? 0} 分`,
-            view: 'full',
-            layout: 'hero',
-            size: 'sm',
-            accentColor: '#fbbf24',
-            glow: true,
-          })
-        : ''
-
-      const wall = engine.hallOfFame
-        .map(
-          (c) => `<div class="bty-wall-card">
-            <img src="${escapePartyHtml(c.url)}" alt="${escapePartyHtml(c.playerName)}" class="bty-wall-img" />
-            <div style="font-size:12px;font-weight:800;color:#db2777;">第 ${c.questionIndex} 題・${escapePartyHtml(c.questionText)}</div>
-            <div class="bty-wall-author">
-              ${renderAvatarHtml(avatarPlayer(c.playerId, c.playerName, c.playerHex), { size: 38, view: 'head', glow: true, ringColor: '#fbbf24' })}
-              <span style="font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🥇 ${escapePartyHtml(c.playerName)}</span>
-            </div>
-          </div>`,
-        )
-        .join('')
-
-      const ranks = sorted
-        .map(
-          (p, i) => `<div class="bty-rank-row">
-            <span style="width:22px;color:#fde68a;font-size:13px;flex-shrink:0;">#${places[i]}</span>
-            ${renderAvatarHtml(p, { size: 36, view: 'head', glow: i === 0, ringColor: i === 0 ? '#fbbf24' : p.hex })}
-            <span style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(p.name)}</span>
-            <span style="color:#fde68a;font-size:14px;flex-shrink:0;">${engine.scores.get(p.id) ?? 0} 分</span>
-          </div>`,
-        )
-        .join('')
-
-      bodyHtml = `
-        <div class="ps-split-stage bty-gallery-split">
-          <div class="bty-wall-grid">
-            ${wall || '<div class="ps-card" style="grid-column:1/-1;text-align:center;font-size:18px;opacity:.75;padding:28px;">尚無冠軍照片</div>'}
-          </div>
-          <div class="bty-side-rank">
-            ${leaderSpotlight}
-            <div class="ps-card" style="display:flex;flex-direction:column;gap:6px;">
-              <div style="font-size:16px;font-weight:900;color:#fde68a;">🏆 總積分榜</div>
-              ${ranks}
-              <div style="margin-top:4px;text-align:center;font-size:12px;opacity:.78;">${Math.ceil(engine.galleryTimer)} 秒後自動結算</div>
-            </div>
-          </div>
-        </div>`
-
-      footerHtml = `<div style="text-align:center;font-size:13px;font-weight:800;color:rgba(248,250,252,0.85);">📸 本局共收錄 ${engine.hallOfFame.length} 張冠軍佳作・照片僅暫存於記憶體，關房自動釋放</div>`
+      const gKey = `${engine.hallOfFame.map((h) => h.photoId).join(',')}|${sorted.map((p) => `${p.id}:${engine.scores.get(p.id) ?? 0}`).join('|')}`
+      if (galleryWrapEl && gKey !== lastGalleryKey) {
+        lastGalleryKey = gKey
+        const places = tiedRanks(sorted.map((p) => engine.scores.get(p.id) ?? 0))
+        const leader = sorted[0]
+        const leaderSpotlight = leader
+          ? renderSpotlightCardHtml(leader, {
+              label: '本場領先',
+              subtitle: `奪冠 ${engine.wins.get(leader.id) ?? 0} 次`,
+              badge: `${engine.scores.get(leader.id) ?? 0} 分`,
+              view: 'full',
+              layout: 'hero',
+              size: 'sm',
+              accentColor: '#fbbf24',
+              glow: true,
+            })
+          : ''
+        const wall = engine.hallOfFame
+          .map(
+            (c) => `<div class="bty-wall-card"><img src="${escapePartyHtml(c.url)}" alt="${escapePartyHtml(c.playerName)}" class="bty-wall-img" /><div style="font-size:12px;font-weight:800;color:#db2777;">第 ${c.questionIndex} 題・${escapePartyHtml(c.questionText)}</div><div class="bty-wall-author">${renderAvatarHtml(avatarPlayer(c.playerId, c.playerName, c.playerHex), { size: 38, view: 'head', glow: true, ringColor: '#fbbf24' })}<span style="font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🥇 ${escapePartyHtml(c.playerName)}</span></div></div>`,
+          )
+          .join('')
+        const ranks = sorted
+          .map(
+            (p, i) => `<div class="bty-rank-row"><span style="width:22px;color:#fde68a;font-size:13px;flex-shrink:0;">#${places[i]}</span>${renderAvatarHtml(p, { size: 36, view: 'head', glow: i === 0, ringColor: i === 0 ? '#fbbf24' : p.hex })}<span style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapePartyHtml(p.name)}</span><span style="color:#fde68a;font-size:14px;flex-shrink:0;">${engine.scores.get(p.id) ?? 0} 分</span></div>`,
+          )
+          .join('')
+        galleryWrapEl.innerHTML = `
+          <div class="ps-split-stage bty-gallery-split">
+            <div class="bty-wall-grid">${wall || '<div class="ps-card" style="grid-column:1/-1;text-align:center;font-size:18px;opacity:.75;padding:28px;">尚無冠軍照片</div>'}</div>
+            <div class="bty-side-rank">${leaderSpotlight}<div class="ps-card" style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:16px;font-weight:900;color:#fde68a;">🏆 總積分榜</div>${ranks}<div data-bty-gallery-timer style="margin-top:4px;text-align:center;font-size:12px;opacity:.78;"></div></div></div>
+          </div>`
+        galleryTimerEl = galleryWrapEl.querySelector('[data-bty-gallery-timer]')
+      }
+      if (galleryTimerEl) galleryTimerEl.textContent = `${Math.ceil(engine.galleryTimer)} 秒後自動結算`
+      if (footerGalleryEl) footerGalleryEl.textContent = `📸 本局共收錄 ${engine.hallOfFame.length} 張冠軍佳作・照片僅暫存於記憶體，關房自動釋放`
     }
 
-    const zoomOverlay = zoomUrl
-      ? `<div data-act="close_zoom" class="bty-zoom-overlay">
-          <img src="${escapePartyHtml(zoomUrl)}" alt="放大檢視照片" style="max-width:92%;max-height:90%;border-radius:14px;object-fit:contain;" />
-        </div>`
-      : ''
-
-    root.innerHTML = `
-      <header class="ps-header bty-header">
-        <div class="ps-header-group">
-          <span class="ps-badge bty-title-badge">📸 今日我最美</span>
-          <span class="ps-badge bty-round-badge">第 ${engine.questionIndex}/${engine.opts.questionCount} 題・${q.mode === 'group' ? '團體合體' : '單人挑戰'}</span>
-          <span class="ps-badge bty-count-badge">已交 ${engine.submissions.size}/${ctx.players.length}</span>
-        </div>
-        <div class="ps-header-group">
-          ${engine.phase === 'capturing' ? `<div class="bty-timer${engine.remainingSec <= 10 ? ' bty-timer-urgent' : ''}">${Math.ceil(engine.remainingSec)}s</div>` : ''}
-          <div class="ps-actions" style="width:auto;">
-            ${actions}
-          </div>
-        </div>
-      </header>
-
-      <main class="ps-main">
-        <div class="ps-center bty-center">
-          <div class="bty-question">${escapePartyHtml(q.text)}</div>
-          ${bodyHtml}
-        </div>
-      </main>
-
-      <footer class="ps-footer">
-        ${footerHtml}
-      </footer>
-      ${zoomOverlay}
-    `
+    // 獨立常駐 zoomOverlay（離線重連與倒數不會關閉或重建）
+    if (zoomOverlayEl && zoomImgEl) {
+      if (zoomUrl) {
+        zoomOverlayEl.style.display = 'grid'
+        if (zoomImgEl.getAttribute('src') !== zoomUrl) zoomImgEl.src = zoomUrl
+      } else {
+        zoomOverlayEl.style.display = 'none'
+      }
+    }
   }
 
   function finishNow() {
@@ -601,6 +765,7 @@ function create(ctx: GameContext): MiniGame {
       })
       root = document.createElement('div')
       root.className = 'ps-root bty-stage'
+      buildSkeleton()
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = e.target as HTMLElement | null
@@ -682,8 +847,38 @@ function create(ctx: GameContext): MiniGame {
     destroy() {
       ctx.audio.stopBgm?.()
       if (ctx.practice) clearPracticePhotos()
+      thumbNodes.clear()
+      judgeCardNodes.clear()
       root?.remove()
       root = null
+      roundBadgeEl = null
+      countBadgeEl = null
+      timerEl = null
+      btnSkip = null
+      btnJudge = null
+      btnCoop = null
+      btnConfirm = null
+      btnFinish = null
+      questionEl = null
+      capturingWrapEl = null
+      popupCardEl = null
+      popupImgEl = null
+      popupSpotEl = null
+      svgCardEl = null
+      svgBoxEl = null
+      promptCardEl = null
+      judgingWrapEl = null
+      judgeFocusEl = null
+      judgeGridEl = null
+      judgeEmptyEl = null
+      galleryWrapEl = null
+      galleryTimerEl = null
+      footerCapturingEl = null
+      footerCapturingEmptyEl = null
+      footerJudgingEl = null
+      footerGalleryEl = null
+      zoomOverlayEl = null
+      zoomImgEl = null
       backdrop?.destroy()
       backdrop = null
     },

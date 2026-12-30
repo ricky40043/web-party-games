@@ -256,7 +256,7 @@ class UfoCatch implements MiniGame {
   }
 
   private drawBench(g: CanvasRenderingContext2D) {
-    const x = 1620
+    const x = draw.safeRight(ARENA.top, ARENA.bottom) - 270
     draw.roundRect(g, x, ARENA.top, 270, ARENA.bottom - ARENA.top, 26, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.4)', 3)
     draw.text(g, '🛸 飛碟船艙', x + 135, ARENA.top + 36, 30, '#fff')
     const bench = this.logic.bench

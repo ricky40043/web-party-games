@@ -254,17 +254,18 @@ class MountainRelay implements MiniGame {
     }
     g.restore()
 
-    // 上方資訊
-    draw.roundRect(g, x0 + 20, VIEW_TOP - 10, w - 40, 96, 22, 'rgba(255,255,255,0.88)', run.team.color, 6)
+    // 上方資訊（最右邊的跑道讓開加入房號側標）
+    const barW = Math.min(x0 + w - 20, draw.safeRight(VIEW_TOP - 10, VIEW_TOP + 86)) - x0 - 20
+    draw.roundRect(g, x0 + 20, VIEW_TOP - 10, barW, 96, 22, 'rgba(255,255,255,0.88)', run.team.color, 6)
     draw.text(g, run.team.name, x0 + 50, VIEW_TOP + 20, 34, run.team.color, 'left')
     const n = run.team.members.length
     const status = run.finishedAt !== null ? `🏔️ 登頂 ${run.finishedAt.toFixed(1)} 秒` : `第 ${run.leg + 1}/${n} 棒 ${this.name(id)}．${TERRAIN_NAME[terrainAt(run.d)]}`
     draw.text(g, status, x0 + 180, VIEW_TOP + 20, 28, '#1b2a4a', 'left')
-    draw.roundRect(g, x0 + 50, VIEW_TOP + 50, w - 100, 18, 9, 'rgba(0,0,0,0.15)')
-    draw.roundRect(g, x0 + 50, VIEW_TOP + 50, Math.max(18, (w - 100) * this.logic.progress(run)), 18, 9, run.team.color)
+    draw.roundRect(g, x0 + 50, VIEW_TOP + 50, barW - 60, 18, 9, 'rgba(0,0,0,0.15)')
+    draw.roundRect(g, x0 + 50, VIEW_TOP + 50, Math.max(18, (barW - 60) * this.logic.progress(run)), 18, 9, run.team.color)
     for (let k = 1; k < n; k++) {
       g.fillStyle = '#fff'
-      g.fillRect(x0 + 50 + ((w - 100) * k) / n - 2, VIEW_TOP + 46, 4, 26)
+      g.fillRect(x0 + 50 + ((barW - 60) * k) / n - 2, VIEW_TOP + 46, 4, 26)
     }
     // 交棒提示
     const hand = this.now - (this.handFx.get(run.team.id) ?? -9)

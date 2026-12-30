@@ -481,17 +481,18 @@ class ArrowRoute implements MiniGame {
 
     // 關卡與狀態膠囊放右上角：迷宮起點在左上，放那邊會蓋住還沒出發的人
     const arrivedCount = this.ctx.players.filter((p) => L.walkers.get(p.id)?.finishedMs !== null).length
-    draw.roundRect(g, 1494, 16, 390, 54, 27, 'rgba(15, 23, 42, 0.82)', '#4ade80', 3.5)
+    const right = draw.safeRight(16, 70)
+    draw.roundRect(g, right - 390, 16, 390, 54, 27, 'rgba(15, 23, 42, 0.82)', '#4ade80', 3.5)
     draw.text(
       g,
       `🧭 迷宮 ${L.mazeIdx + 1}/${L.mazes.length}（${L.maze.cols}×${L.maze.rows}）`,
-      1518,
+      right - 366,
       44,
       24,
       '#ffffff',
       'left',
     )
-    draw.text(g, `🏁 ${arrivedCount}/${this.ctx.players.length}`, 1860, 44, 23, '#fde047', 'right')
+    draw.text(g, `🏁 ${arrivedCount}/${this.ctx.players.length}`, right - 24, 44, 23, '#fde047', 'right')
 
     // 首位到達該關終點快報橫幅
     if (this.firstBannerAt !== null && L.phase === 'play') {

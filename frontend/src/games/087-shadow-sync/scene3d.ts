@@ -20,7 +20,7 @@ function frontCamera(){
   camera.position.set(0,0,28);camera.lookAt(0,0,0)
   return camera
 }
-import type { ShadowSyncLogic } from './logic'
+import { revealSpot, type ShadowSyncLogic } from './logic'
 
 const COLORS=[0xff4d6d,0x3a86ff,0x2ec27e,0xf4a100]
 const optionX=(i:number)=>px((1920-(430*4+26*3))/2+i*(430+26)+215)
@@ -74,7 +74,7 @@ export class ShadowScene {
       const picked=reveal?logic.picks.get(id):undefined
       if(picked!==undefined){
         const key=team+':'+picked,k=groups.get(key)??0;groups.set(key,k+1)
-        x=optionX(picked)+(k-1.5)*0.85;y=py(575+team*105);scale=0.45
+        x=optionX(picked)+revealSpot(k)/100;y=py(575+team*105);scale=0.45
       }
       // 下一題立即回原位，避免由移動方向洩漏新一題選項。
       if(!reveal){ch.root.position.set(x,y,1);ch.root.scale.setScalar(scale)}

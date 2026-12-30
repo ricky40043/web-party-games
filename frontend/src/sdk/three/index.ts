@@ -21,6 +21,7 @@ export {
   drawHudRankBar,
   drawPodiumHud,
   rankByScores,
+  rankTeams,
   type RankItem,
   type ShowStageRefs,
 } from './stage'

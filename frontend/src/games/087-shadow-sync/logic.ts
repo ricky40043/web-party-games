@@ -187,3 +187,7 @@ export class ShadowSyncLogic {
     return out
   }
 }
+
+/** 公布時每個選項下方（寬 430）：左邊是人數標籤，右邊依序站同隊的人；單位為 1920×1080 畫面像素，相對選項中心 */
+export const REVEAL_LABEL = { left: -215, width: 116 }
+export const revealSpot = (k: number) => -68 + k * 85

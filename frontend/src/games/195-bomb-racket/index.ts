@@ -13,5 +13,11 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){return (id===this.logic.solo?'大拍｜最多4顆':'小拍｜一次1顆')+'｜靠近黃色落點'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'大拍隊 '+this.logic.total(0)+'　｜　小拍隊 '+this.logic.total(1))}
  protected teams(){return this.logic.teamOf}
+ protected details() {
+  return Object.fromEntries(this.logic.ids.map(id => {
+   const side = this.logic.side(id)
+   return [id, (side === 0 ? '大拍隊 ' : '小拍隊 ') + this.logic.total(side) + ' 分']
+  }))
+ }
 }
 export default defineGame({gameId:"195-bomb-racket",thumbnail:"🏸",instructions:["炸彈從空中落到兩方場地，靠近落點並在最後1.6秒內揮拍。","單人巨拍最多一次回擊4顆，多人小拍每次只能回擊1顆。","炸彈在己方落地給對手分數；30秒後分數較多的一方勝。"],controller:{"type":"joystick","actionButton":"揮拍"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})
