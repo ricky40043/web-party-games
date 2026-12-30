@@ -1,0 +1,94 @@
+/* 舞台固定 16:9，寬度取視窗寬與高度換算值中較小者。 */
+.round-settlement, [data-testid="practice-result-inline"] {
+  --unit: min(1vw, 1.77777dvh, 18px);
+}
+.round-settlement {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.round-settlement > * { min-height: 0; gap: min(1vw, 1.77dvh, 16px); }
+.round-settlement h2 { font-size: calc(2 * var(--unit)); line-height: 1.2; }
+.round-settlement [data-testid="next-round"] {
+  font-size: calc(1.6 * var(--unit));
+  padding-block: var(--unit);
+  line-height: 1.25;
+}
+.round-settlement [data-testid="round-results"] > div > div {
+  padding-block: 0;
+  line-height: 1.5;
+  font-size: calc(.95 * var(--unit));
+}
+[data-testid="practice-result-inline"] {
+  flex: none;
+  padding: calc(.5 * var(--unit));
+  margin-top: calc(.5 * var(--unit));
+}
+[data-testid="practice-result-inline"] ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(.35 * var(--unit));
+}
+:is(.round-settlement, [data-testid="practice-result-inline"]) li {
+  padding: calc(.3 * var(--unit)) calc(.65 * var(--unit));
+  gap: calc(.55 * var(--unit));
+  margin-top: 0;
+}
+.round-settlement li + li { margin-top: calc(.42 * var(--unit)); }
+:is(.round-settlement, [data-testid="practice-result-inline"]) li > span {
+  font-size: calc(1.6 * var(--unit));
+  line-height: 1.15;
+  width: auto;
+  flex: none;
+}
+:is(.round-settlement, [data-testid="practice-result-inline"]) li > span:first-of-type {
+  width: calc(2.5 * var(--unit));
+}
+:is(.round-settlement, [data-testid="practice-result-inline"]) li > .flex {
+  min-width: 0;
+  gap: calc(.5 * var(--unit));
+}
+:is(.round-settlement, [data-testid="practice-result-inline"]) li .rounded-full {
+  width: calc(2.8 * var(--unit));
+  height: calc(2.8 * var(--unit));
+  border-width: 2px;
+}
+:is(.round-settlement, [data-testid="practice-result-inline"]) li .truncate {
+  font-size: min(16px, calc(1.24 * var(--unit)));
+  line-height: 1.18;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.round-settlement, [data-testid="practice-result-inline"]) li > span.min-w-0 {
+  max-width: 49%;
+  font-size: calc(1.24 * var(--unit));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* 試玩後仍留出空間給操作說明。 */
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) > .grid > div:first-child {
+  --u: min(1vw, 1.77777dvh, 16px);
+}
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) > .grid > div:first-child :is(h1, p, ol, li, div) {
+  font-size: calc(1.25 * var(--u));
+  line-height: 1.2;
+  margin-top: calc(.3 * var(--u));
+}
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) h1 span {
+  font-size: calc(1.8 * var(--u));
+}
+[data-testid="instructions-panel"]:has(> [data-testid="practice-result-inline"]) li > span.grid {
+  width: calc(1.7 * var(--u));
+  height: calc(1.7 * var(--u));
+  font-size: var(--u);
+}
+@media (min-width: 1200px) and (min-height: 675px) {
+  .round-settlement [data-testid="round-results"]:not(:has(li:nth-child(5))) li {
+    padding-block: 12px;
+    margin-top: 10px;
+  }
+  .round-settlement [data-testid="round-results"]:not(:has(li:nth-child(5))) li .rounded-full {
+    width: 56px;
+    height: 56px;
+  }
+}

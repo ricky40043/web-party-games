@@ -40,7 +40,7 @@ const rowStyle = (rank: number) => {
       </h2>
     </div>
 
-    <ol class="relative z-20" :class="compact ? 'space-y-1.5' : 'round-standings overflow-y-auto'">
+    <ol class="relative z-20" :class="compact ? 'space-y-1.5' : ''">
       <li
         v-for="(r, i) in rows"
         :key="r.playerId"
@@ -69,20 +69,3 @@ const rowStyle = (rank: number) => {
     </ol>
   </div>
 </template>
-
-<style scoped>
-.round-standings > li + li {
-  margin-top: 0.75rem;
-}
-
-/* 八人局保留右側操作區，長說明可在本局榜內捲動。 */
-@media (max-height: 900px), (max-width: 1600px) {
-  .round-standings > li {
-    padding: 2px 12px;
-    gap: 8px;
-  }
-  .round-standings > li + li {
-    margin-top: 3px;
-  }
-}
-</style>
