@@ -1087,16 +1087,19 @@ class CastleCrashGame implements MiniGame {
   }
 
   private drawTags(g: CanvasRenderingContext2D) {
+    const measure = draw.canvasMeasure(g, 800)
     const list = this.ctx.players.map((rp, i) => {
       const { x, y } = this.logic.players.get(rp.id)!.body
-      const text = `${i + 1} ${[...rp.name].slice(0, 6).join('')}`
-      return { id: rp.id, ...this.scene!.projectLogic(x, y, 3.35), w: [...text].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : 0.6), 0) * 19 + 22, text, hex: rp.hex }
+      const line = (name: string) => `${i + 1} ${name}`
+      const fitted = draw.fitLabel((name, size) => measure(line(name), size), rp.name, 176, 19, 14)
+      const text = line(fitted.text)
+      return { id: rp.id, ...this.scene!.projectLogic(x, y, 3.35), w: Math.ceil(measure(text, fitted.size)) + 22, text, size: fitted.size, hex: rp.hex }
     })
     const at = stackTags(list)
     for (const tag of list) {
       const { x, y } = at.get(tag.id)!
       draw.roundRect(g, x - tag.w / 2, y - 15, tag.w, 30, 15, 'rgba(14, 12, 42, 0.84)', tag.hex, 2.5)
-      draw.text(g, tag.text, x, y + 1, 19, '#fff')
+      draw.text(g, tag.text, x, y + 1, tag.size, '#fff')
     }
   }
 
@@ -1142,7 +1145,7 @@ class CastleCrashGame implements MiniGame {
     if(!this.scene?.engine.renderer)draw.avatar(g, rp, x, y, PLAYER_R)
 
     // 名字小標籤
-    draw.text(g, rp.name.slice(0, 5), x, y + PLAYER_R + 18, 20, '#ffffff')
+    draw.text(g, rp.name, x, y + PLAYER_R + 18, 20, '#ffffff', 'center', 800, 140)
 
     // 階段 2 衝刺冷卻小弧線
     if (this.logic.stage === 2 && p.actionCd > 0) {
@@ -1172,18 +1175,30 @@ class CastleCrashGame implements MiniGame {
     const players = this.ctx.players
     const n = players.length
     const half = Math.ceil(n / 2)
-    // 右上角留給共用設定齒輪：右側名牌最遠只到 x=1800，且不可壓到中間計時條（660～1260）。
-    const w = Math.min(270, 540 / half)
+    // 右上角留給共用設定齒輪：右側名牌最遠只到 x=1820，且不可壓到中間計時條（660～1260）。
+    const w = Math.min(270, 560 / half)
+    const cardW = w - 8
+    const measure = draw.canvasMeasure(g, 800)
 
     players.forEach((rp, i) => {
       const p = this.logic.players.get(rp.id)!
       const left = i < half
       const j = left ? i : i - half
-      const x = left ? 36 + j * w : 1810 - (n - half - j) * w
-      draw.roundRect(g, x, 18, w - 10, 56, 28, 'rgba(14, 12, 42, 0.84)', rp.hex, 3.5)
-      draw.avatar(g, rp, x + 28, 46, 20)
-      draw.text(g, rp.name.slice(0, w > 210 ? 5 : 2), x + 54, 46, 21, '#ffffff', 'left')
-      draw.text(g, `${p.score}`, x + w - 22, 46, 24, '#ffd23f', 'right')
+      const x = left ? 24 + j * w : 1820 - (n - half - j) * w
+      draw.roundRect(g, x, 18, cardW, 56, 28, 'rgba(14, 12, 42, 0.84)', rp.hex, 3.5)
+      if (w < 190) {
+        draw.avatar(g, rp, x + 22, 46, 17)
+        const nameMaxW = Math.max(48, cardW - 48)
+        draw.fitText(g, rp.name, x + 44, 33, nameMaxW, 16, 12, '#ffffff', 'left', 800)
+        draw.text(g, `${p.score} 分`, x + 44, 56, 17, '#ffd23f', 'left', 800)
+      } else {
+        draw.avatar(g, rp, x + 28, 46, 20)
+        const scoreText = `${p.score}`
+        const scoreW = measure(scoreText, 24)
+        const nameMaxW = Math.max(48, cardW - 54 - scoreW - 22)
+        draw.text(g, rp.name, x + 54, 46, 21, '#ffffff', 'left', 800, nameMaxW)
+        draw.text(g, scoreText, x + cardW - 14, 46, 24, '#ffd23f', 'right')
+      }
     })
 
     draw.timerBar(g, this.ctx.duration - t, this.ctx.duration)
