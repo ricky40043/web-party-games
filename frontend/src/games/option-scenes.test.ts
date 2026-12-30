@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
 import { Box3, Mesh, Group, type Object3D } from 'three'
 import type { GameContext, ResolvedGame } from '@/sdk'
+import tank from './197-tank-crossfire'
+import axes from './290-axis-track-race'
 import storm from './206-storm-skate'
 import coconut from './208-coconut-barrel'
 import sync from './212-sync-dungeon'
@@ -141,4 +143,23 @@ it('288 最短冷卻的整局尖板皆有模型', () => {
   }
   s.renderGame(0,30)
   expect(s.plates.filter(m=>m.visible)).toHaveLength(count)
+})
+
+it.each([1,2,3,4])('197 手機生命與坦克開局位置對齊 %i 命', startingHealth => {
+  const s = scene<{status:(id:string)=>string; tanks:Map<string,Group>}>(tank,{startingHealth})
+  s.renderGame(0,0)
+  for (const [id,m] of s.tanks) {
+    expect(s.status(id)).toContain(startingHealth+' 命')
+    expect(Math.hypot(m.position.x,m.position.z)).toBeCloseTo(5.1)
+  }
+})
+
+it.each([400,850])('290 兩隊場景的移動危險物與判定同步，暈眩 %i ms', stunMs => {
+  const s = scene<{logic:{hazards:(t:number)=>{x:number;z:number}[]}; rigs:{hazards:Object3D[]}[]}>(axes,{stunMs})
+  for (const time of [0,1.5,4]) {
+    s.renderGame(.05,time)
+    for (const rig of s.rigs) {
+      expect(rig.hazards.map(({position:{x,z}})=>({x,z}))).toEqual(s.logic.hazards(time))
+    }
+  }
 })
