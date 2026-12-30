@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { Group, PerspectiveCamera, Sprite, Vector3 } from 'three'
+import { Box3, BoxGeometry, Mesh, Group, PerspectiveCamera, Sprite, Vector3 } from 'three'
 import { GameRuntime } from '@/sdk/runtime'
 import { RhythmMusic } from '@/sdk/rhythm-music'
 import type { PartyCharacter } from '@/sdk/three/characters'
@@ -29,6 +29,7 @@ const players = Array.from({length:8}, (_,i) => ({
   id:'p'+i, name:'無敵的大和（狼形態）', color:'red', hex:'#ff0000', emoji:'🐰', character:'bunny', avatar:'',
 }))
 interface View {
+  namePlates: import('@/sdk/three/label-stack').LabelStack
   field: Group
   logic: { crew: string[]; players: Record<string,{x:number;z:number}> }
   renderGame(dt: number, now: number): void
@@ -109,4 +110,15 @@ it('206 雲隊開局七人留足模型寬度且對稱，玩家座標不變', () 
     // normalizeCharacterModel 的水平寬度上限為 2.2。
     if(i) expect(r.position.x-roots[i-1].position.x).toBeGreaterThanOrEqual(2.2*r.scale.x)
   }
+}))
+
+it('192 兩側貨車不得佔據可走區，交貨時七人同點仍保留八張名牌', () => inspect(192, view => {
+  const trucks = view.field.children.filter((o): o is Mesh => o instanceof Mesh &&
+    o.geometry instanceof BoxGeometry && o.geometry.parameters.height > .8)
+  expect(trucks).toHaveLength(4)
+  for(const m of trucks) expect(new Box3().setFromObject(m).max.z).toBeLessThan(-6.5)
+  for(const id of view.logic.crew) Object.assign(view.logic.players[id],{x:5,z:4})
+  view.renderGame(0,.05)
+  view.namePlates.update(view.engine.camera,view.chars,.1)
+  check(view,'交貨')
 }))
