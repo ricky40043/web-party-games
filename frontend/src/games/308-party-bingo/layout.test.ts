@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import type { GameContext } from '@/sdk'
 import { seededRandom } from '@/sdk/random'
-import bingoGame, { PB_SIDEBAR_BUDGET } from './index'
+import { cssAt } from '@/sdk/css-cascade.test-util'
+import bingoGame from './index'
 
 describe('308-party-bingo sidebar layout', () => {
   it('8 人局改用緊湊橫向領先卡與 pb-rank-dense，移除 440px 鎖高並完整顯示 8 位玩家', () => {
@@ -53,9 +54,17 @@ describe('308-party-bingo sidebar layout', () => {
     expect(css).not.toContain('clamp(230px, 44cqh, 440px)')
     expect(css).toContain('max-height: 760px')
 
-    for (const b of [PB_SIDEBAR_BUDGET.hd1080, PB_SIDEBAR_BUDGET.hd720]) {
-      expect(b.rows * b.rowH + (b.rows - 1) * b.gap).toBeLessThanOrEqual(b.availableH)
+    // 依實際生效的樣式估高：標題與領先者卡 90、結算橫幅，加上 8 列（名字、副標 15、進度條 7、3px 邊框）
+    for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+      const at = cssAt(css, w, h), px = (v?: string) => Number.parseFloat(v ?? '0')
+      const oneLine = at('.pb-rank-dense .pb-rank-name', 'white-space') === 'nowrap'
+      const row = (oneLine ? 16 : 34) + 25 + px(at(['.pb-rank-row', '.pb-rank-dense .pb-rank-row'], 'gap')) + 2 * px(at('.pb-rank-dense .pb-rank-row', 'padding'))
+      const list = 8 * row + 7 * px(at(['.pb-rank-list', '.pb-rank-dense'], 'gap'))
+      const banner = 2 * px(at('.pb-banner', 'padding')) + 42
+      expect(at('.pb-rank-list', 'max-height')).toBe('none')
+      expect(list + 90 + 2 * px(at('.pb-rank-card', 'padding')) + banner, `${w}x${h}`).toBeLessThanOrEqual(h - 137)
     }
+    expect(list.querySelectorAll('.pb-rank-name')).toHaveLength(8)
 
     game.destroy()
   })

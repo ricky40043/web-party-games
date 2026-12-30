@@ -4,11 +4,6 @@ import { escapePartyHtml, renderAvatarHtml, renderSpotlightCardHtml } from '@/sd
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
 import { PartyBingoEngine, type BingoLeaderboardRow, type BingoPlayerState } from './logic'
 
-export const PB_SIDEBAR_BUDGET = {
-  hd1080: { availableH: 778, rowH: 50, gap: 5, rows: 8 },
-  hd720: { availableH: 470, rowH: 41, gap: 3, rows: 8 },
-} as const
-
 const PARTY_BINGO_CSS = `
 @keyframes pb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes pb-pop { 0% { transform: scale(0.45); opacity: 0.4; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
@@ -330,6 +325,13 @@ const PARTY_BINGO_CSS = `
   .pb-rank-dense { gap: 5px; }
   .pb-action-btn { font-size: clamp(15px, 1.15cqw, 19px); padding: 9px 18px; }
 }
+/* 1280×720 也符合上面的大螢幕規則，緊湊尺寸要放在它後面才會生效 */
+@container party-stage (min-width: 1180px) and (min-height: 680px) and (max-height: 760px) {
+  .pb-banner { padding: 5px 14px; }
+  .pb-rank-dense { gap: 3px; }
+  .pb-rank-dense .pb-rank-name { font-size: 13px !important; display: block !important; white-space: nowrap; text-overflow: ellipsis; }
+  .pb-rank-card .pa-spotlight-name { -webkit-line-clamp: 1; }
+}
 `
 
 function hasNearLine(state: BingoPlayerState | undefined, boardSize: number): boolean {
@@ -633,7 +635,7 @@ function create(ctx: GameContext): MiniGame {
               : 'border:1px solid rgba(255,255,255,.16);background:rgba(15,23,42,.48);'
           const avatarHtml = renderAvatarHtml(resolveAvatarPlayer(row), { size: dense ? 26 : 34, view: 'head', ringColor: row.isWinner ? '#fbbf24' : row.hex, glow: isLeader })
           const tmp = document.createElement('div')
-          tmp.innerHTML = `<div class="pb-rank-row" style="opacity:${row.online ? '1' : '0.55'};${glow}"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><span style="min-width:22px;text-align:center;font-size:14px;font-weight:900;flex-shrink:0;">${medal}</span>${avatarHtml}<div style="min-width:0;flex:1;"><div style="font-size:14px;font-weight:900;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(row.name)}${row.online ? '' : '（離線）'}</div><div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.7);">已劃 ${row.markedCount}/${engine.maxNumber}${row.wishNumber !== null ? `・喊 ${row.wishNumber}` : ''}</div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:14px;font-weight:900;color:#6ee7b7;">${row.lines}/${engine.targetLines} 線</div><div style="font-size:11px;font-weight:800;color:#fde68a;">${row.score} 分</div></div></div><div style="position:relative;height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;"><div style="position:absolute;inset:0 auto 0 0;width:${cellPct}%;background:rgba(56,189,248,.35);border-radius:999px;"></div><div style="position:relative;height:100%;width:${pct}%;background:linear-gradient(90deg,#10b981,#fbbf24);border-radius:999px;"></div></div></div>`.trim()
+          tmp.innerHTML = `<div class="pb-rank-row" style="opacity:${row.online ? '1' : '0.55'};${glow}"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><span style="min-width:22px;text-align:center;font-size:14px;font-weight:900;flex-shrink:0;">${medal}</span>${avatarHtml}<div style="min-width:0;flex:1;"><div class="pb-rank-name" style="font-size:14px;font-weight:900;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(row.name)}${row.online ? '' : '（離線）'}</div><div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.7);">已劃 ${row.markedCount}/${engine.maxNumber}${row.wishNumber !== null ? `・喊 ${row.wishNumber}` : ''}</div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:14px;font-weight:900;color:#6ee7b7;">${row.lines}/${engine.targetLines} 線</div><div style="font-size:11px;font-weight:800;color:#fde68a;">${row.score} 分</div></div></div><div style="position:relative;height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;"><div style="position:absolute;inset:0 auto 0 0;width:${cellPct}%;background:rgba(56,189,248,.35);border-radius:999px;"></div><div style="position:relative;height:100%;width:${pct}%;background:linear-gradient(90deg,#10b981,#fbbf24);border-radius:999px;"></div></div></div>`.trim()
           const fresh = tmp.firstElementChild as HTMLElement
           if (!el) {
             el = fresh
