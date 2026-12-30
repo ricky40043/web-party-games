@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import {TeamsRound} from '@/sdk/round-216-base'
 const hitRadius = .48
 type Roller={from:number;at:number;speed:number}
@@ -16,5 +17,12 @@ export class Logic extends TeamsRound{
      return p.out || (p.x - this.pos(q)) * Math.sign(q.from) >= hitRadius
    }))
  }
+  details() {
+    return teamResultText(this, s => {
+      const team = this.members[s]
+      const alive = team.filter(id => !this.players[id].out).length
+      return `存活 ${alive}/${team.length} 人`
+    })
+  }
  scores(){return Object.fromEntries(this.ids.map(id=>[id,(this.players[id].out?0:1)/this.members[this.teamOf[id]].length]))}
 }
