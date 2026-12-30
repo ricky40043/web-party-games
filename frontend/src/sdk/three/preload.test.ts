@@ -208,3 +208,113 @@ it('帶 AbortSignal 與低畫質時，遇 HTTP 404 或 503 仍會在下次重試
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
+
+function readPublicArrayBuffer(url: string): ArrayBuffer {
+  const file = fs.readFileSync(path.resolve(__dirname, '../../../public', url.replace(/^\/+/, '')))
+  const body = new ArrayBuffer(file.length)
+  new Uint8Array(body).set(file)
+  return body
+}
+
+function readGltfLinkedUrls(gameId: string, tier: 'low' | 'medium'): string[] {
+  const urls = preloadUrls(gameId, tier).filter((u) => u.endsWith('.gltf'))
+  const linked = new Set<string>()
+  for (const url of urls) {
+    const body = readPublicArrayBuffer(url)
+    const { buffers = [], images = [] } = JSON.parse(new TextDecoder().decode(body)) as Record<'buffers' | 'images', { uri?: string }[] | undefined>
+    const dir = url.slice(0, url.lastIndexOf('/') + 1)
+    for (const item of [...buffers, ...images]) {
+      if (item.uri && !item.uri.startsWith('data:')) linked.add(dir + item.uri)
+    }
+  }
+  return [...linked]
+}
+
+it('.gltf 下載完成後立刻 abort，再次預載不重抓 .gltf 但會補抓所有附帶檔', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const gameId = '229-slippery-crossing'
+  const gltfUrls = preloadUrls(gameId, 'low').filter((u) => u.endsWith('.gltf'))
+  const linkedUrls = readGltfLinkedUrls(gameId, 'low')
+  expect(gltfUrls.length).toBeGreaterThan(0)
+  expect(linkedUrls.length).toBeGreaterThan(0)
+
+  const controller = new AbortController()
+  const linkedSet = new Set(linkedUrls)
+  const completedGltfs = new Set<string>()
+  let abortedLinkedCount = 0
+  const get1 = vi.fn(async (url: string) => {
+    if (url.endsWith('.gltf')) {
+      completedGltfs.add(url)
+      return readPublicArrayBuffer(url)
+    }
+    if (linkedSet.has(url)) {
+      if (completedGltfs.size < gltfUrls.length) {
+        throw new Error('defer linked until all gltf done')
+      }
+      // 讓同一批已回傳的 .gltf 先完成 completed.add 與 linkedByUrl.set，再精準模擬此刻發生 abort
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      abortedLinkedCount++
+      controller.abort()
+      throw Object.assign(new Error('aborted'), { name: 'AbortError' })
+    }
+    return undefined
+  })
+
+  await preloadGameAssets(gameId, { get: get1, signal: controller.signal, tier: 'low' })
+  expect(completedGltfs.size).toBe(gltfUrls.length)
+  expect(abortedLinkedCount).toBeGreaterThan(0)
+
+  const get2 = vi.fn(async (url: string) => (url.endsWith('.gltf') ? readPublicArrayBuffer(url) : undefined))
+  await preloadGameAssets(gameId, { get: get2, tier: 'low' })
+  const secondUrls = get2.mock.calls.map(([u]) => u)
+  for (const u of gltfUrls) expect(secondUrls).not.toContain(u)
+  for (const u of linkedUrls) expect(secondUrls).toContain(u)
+  vi.restoreAllMocks()
+})
+
+it('附帶檔第一次回 503，再次預載只重試失敗的附帶檔且不重抓已完成檔', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const gameId = '229-slippery-crossing'
+  const linkedUrls = readGltfLinkedUrls(gameId, 'low')
+  const binUrls = linkedUrls.filter((u) => u.endsWith('.bin'))
+  expect(binUrls.length).toBeGreaterThan(0)
+
+  let broken = true
+  const fetchMock = vi.fn(async (url: string) => {
+    if (broken && url.endsWith('.bin')) return new Response('unavailable', { status: 503 })
+    if (url.endsWith('.gltf')) return new Response(readPublicArrayBuffer(url), { status: 200 })
+    return new Response('ok', { status: 200 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  await preloadGameAssets(gameId, { tier: 'low' })
+  const firstUrls = fetchMock.mock.calls.map(([u]) => u)
+  expect(firstUrls.filter((u) => u.endsWith('.bin')).sort()).toEqual([...binUrls].sort())
+
+  broken = false
+  fetchMock.mockClear()
+  await preloadGameAssets(gameId, { tier: 'low' })
+  expect(fetchMock.mock.calls.map(([u]) => u).sort()).toEqual([...binUrls].sort())
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+it('全部完成後（含 .gltf 附帶檔）再次預載不發任何請求', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const gameId = '229-slippery-crossing'
+  const linkedUrls = readGltfLinkedUrls(gameId, 'low')
+  expect(linkedUrls.length).toBeGreaterThan(0)
+
+  const get = vi.fn(async (url: string) => (url.endsWith('.gltf') ? readPublicArrayBuffer(url) : undefined))
+  await preloadGameAssets(gameId, { get, tier: 'low' })
+  const firstUrls = get.mock.calls.map(([u]) => u)
+  for (const u of linkedUrls) expect(firstUrls).toContain(u)
+
+  get.mockClear()
+  await preloadGameAssets(gameId, { get, tier: 'low' })
+  expect(get).not.toHaveBeenCalled()
+  vi.restoreAllMocks()
+})

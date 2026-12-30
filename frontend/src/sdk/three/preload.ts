@@ -67,11 +67,13 @@ export interface PreloadOptions {
 
 const completed = new Set<string>()
 const inFlight = new Map<string, symbol>()
+const linkedByUrl = new Map<string, string[]>()
 
 /** 供測試重置模組級預載快取狀態。 */
 export function resetPreloadCacheForTest(): void {
   completed.clear()
   inFlight.clear()
+  linkedByUrl.clear()
 }
 
 /** fetch resolves on 404 and 503 too; an error page must not count as a downloaded asset. */
@@ -96,10 +98,21 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
   const token = Symbol('preload-job')
   const queue: string[] = []
   const queued = new Set<string>()
+  const expanded = new Set<string>()
   const add = (urls: string[]) => {
     if (signal?.aborted) return
-    for (const url of urls) {
-      if (completed.has(url) || inFlight.has(url) || queued.has(url)) continue
+    const pending = [...urls]
+    while (pending.length > 0) {
+      const url = pending.shift()!
+      if (completed.has(url)) {
+        if (!expanded.has(url)) {
+          expanded.add(url)
+          const linked = linkedByUrl.get(url)
+          if (linked?.length) pending.push(...linked)
+        }
+        continue
+      }
+      if (inFlight.has(url) || queued.has(url)) continue
       queued.add(url)
       queue.push(url)
     }
@@ -124,6 +137,7 @@ export async function preloadGameAssets(gameId: string, getOrOptions: PreloadFet
         const body = await get(url, signal)
         const linked = linkedFiles(url, body)
         if (!signal?.aborted) {
+          if (linked.length > 0) linkedByUrl.set(url, linked)
           completed.add(url)
           add(linked)
         }

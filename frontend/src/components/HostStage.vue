@@ -201,10 +201,11 @@ const cancelPreload = () => {
   preloadAbort = null
 }
 const preloadKey = computed(() => {
-  const id = round.value?.gameId
+  const r = round.value
   void artStyleSnap.value
-  if (!id || hostArtStyle.resolveEffective(id) !== 'detailed') return ''
-  return `${id}|${qualitySnap.value.activeTier}`
+  // 僅在說明階段啟動預載；遊戲中自動畫質升檔不會補抓，避免與正式場景和互動搶頻寬
+  if (!r || r.phase !== 'instructions' || !r.gameId || hostArtStyle.resolveEffective(r.gameId) !== 'detailed') return ''
+  return `${r.gameId}|${qualitySnap.value.activeTier}`
 })
 watch(
   preloadKey,

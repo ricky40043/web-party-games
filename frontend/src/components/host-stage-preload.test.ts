@@ -198,7 +198,7 @@ describe('HostStage 預載生命週期與畫質切換', () => {
     return room
   }
 
-  it('進入精細版低畫質傳入 signal 與 tier，換款／切換畫質／風格／離場／卸載皆會取消舊預載', async () => {
+  it('僅在說明階段啟動預載；離開說明或於倒數／進行中升畫質不補抓，說明內換款／切畫質／風格／卸載皆取消舊預載', async () => {
     const room = await mountStage(roundOf('085-two-axis-taxi', 'instructions', 'r1'))
 
     expect(mocks.preloadCalls).toHaveLength(1)
@@ -218,48 +218,69 @@ describe('HostStage 預載生命週期與畫質切換', () => {
     expect(call2.tier).toBe('low')
     expect(call2.signal!.aborted).toBe(false)
 
-    // 同款進入倒數／進行中：不應中止也不應重抓
+    // 離開說明階段進入倒數／進行中：立即中止預載，避免與正式載入搶頻寬
     room.applySnapshot(makeSnap(roundOf('090-turntable', 'countdown', 'r2')))
     await nextTick()
-    room.applySnapshot(makeSnap(roundOf('090-turntable', 'playing', 'r2')))
-    await nextTick()
-    expect(call2.signal!.aborted).toBe(false)
+    expect(call2.signal!.aborted).toBe(true)
     expect(mocks.preloadCalls).toHaveLength(2)
 
-    // 切換畫質 low -> medium：中止舊 signal 並以 medium 啟動新預載
+    room.applySnapshot(makeSnap(roundOf('090-turntable', 'playing', 'r2')))
+    await nextTick()
+    expect(mocks.preloadCalls).toHaveLength(2)
+
+    // 倒數／進行中自動畫質從 low 升到 medium 或切換風格：不可啟動補抓
     hostQuality.setMode('medium')
     await nextTick()
-    expect(call2.signal!.aborted).toBe(true)
+    expect(mocks.preloadCalls).toHaveLength(2)
+    hostArtStyle.setGlobalStyle('classic')
+    await nextTick()
+    expect(mocks.preloadCalls).toHaveLength(2)
+    hostArtStyle.setGlobalStyle('detailed')
+    await nextTick()
+    expect(mocks.preloadCalls).toHaveLength(2)
+
+    // 進入下一回合說明階段才以最新畫質 medium 啟動預載
+    room.applySnapshot(makeSnap(roundOf('090-turntable', 'instructions', 'r3')))
+    await nextTick()
     expect(mocks.preloadCalls).toHaveLength(3)
     const call3 = mocks.preloadCalls[2]
     expect(call3.gameId).toBe('090-turntable')
     expect(call3.tier).toBe('medium')
     expect(call3.signal!.aborted).toBe(false)
 
-    // 切換美術風格 detailed -> classic：中止舊 signal 且不啟動新預載
-    hostArtStyle.setGlobalStyle('classic')
+    // 說明階段切換畫質 medium -> low：中止舊 signal 並以 low 啟動新預載
+    hostQuality.setMode('low')
     await nextTick()
     expect(call3.signal!.aborted).toBe(true)
-    expect(mocks.preloadCalls).toHaveLength(3)
+    expect(mocks.preloadCalls).toHaveLength(4)
+    const call4 = mocks.preloadCalls[3]
+    expect(call4.tier).toBe('low')
+    expect(call4.signal!.aborted).toBe(false)
+
+    // 說明階段切換美術風格 detailed -> classic：中止舊 signal 且不啟動新預載
+    hostArtStyle.setGlobalStyle('classic')
+    await nextTick()
+    expect(call4.signal!.aborted).toBe(true)
+    expect(mocks.preloadCalls).toHaveLength(4)
 
     // 切回 detailed 並離開回合：應中止進行中預載
     hostArtStyle.setGlobalStyle('detailed')
     await nextTick()
-    expect(mocks.preloadCalls).toHaveLength(4)
-    const call4 = mocks.preloadCalls[3]
-    expect(call4.signal!.aborted).toBe(false)
-    room.applySnapshot(makeSnap(null))
-    await nextTick()
-    expect(call4.signal!.aborted).toBe(true)
-
-    // 重新進入回合再卸載元件：應中止進行中預載
-    room.applySnapshot(makeSnap(roundOf('085-two-axis-taxi', 'instructions', 'r3')))
-    await nextTick()
     expect(mocks.preloadCalls).toHaveLength(5)
     const call5 = mocks.preloadCalls[4]
     expect(call5.signal!.aborted).toBe(false)
+    room.applySnapshot(makeSnap(null))
+    await nextTick()
+    expect(call5.signal!.aborted).toBe(true)
+
+    // 重新進入說明回合再卸載元件：應中止進行中預載
+    room.applySnapshot(makeSnap(roundOf('085-two-axis-taxi', 'instructions', 'r4')))
+    await nextTick()
+    expect(mocks.preloadCalls).toHaveLength(6)
+    const call6 = mocks.preloadCalls[5]
+    expect(call6.signal!.aborted).toBe(false)
     cleanup()
     cleanup = () => {}
-    expect(call5.signal!.aborted).toBe(true)
+    expect(call6.signal!.aborted).toBe(true)
   })
 })
