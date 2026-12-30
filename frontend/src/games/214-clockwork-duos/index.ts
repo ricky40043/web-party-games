@@ -17,6 +17,7 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){const side=this.logic.teamOf[id],s=this.logic.teams[side];if(s.stage===0)return this.logic.active(side)===id?'輪到你扳開關':'等待隊友開門';if(s.stage===1)return s.crossed.includes(id)||this.logic.members[side].find(j=>!s.crossed.includes(j))!==id?'向右轉動平台':s.ride?'乘坐平台中｜單人隊向右轉動':'按互動搭上平台';if(s.stage===2)return s.crossed.includes(id)?'已通過｜等待隊友':'左右選管道 '+(this.logic.pipeCursor[id]+1);return s.stage===4?'完成！':this.logic.active(side)===id?(s.foot===0?'左':'右')+'方向＋互動泵氣':'等待隊友泵氣'}
  protected visual(id:string){const s=this.logic.teams[this.logic.teamOf[id]];if(s.stage===2)return {kind:'grid' as const,title:'選擇管道',rows:1,cols:5,cells:Array.from({length:5},(_,i)=>({text:String(i+1),selected:this.logic.pipeCursor[id]===i,color:s.found&&s.pipe===i?'#72bda1':'#637b97'}))};return {kind:'text' as const,title:'目前關卡 '+(Math.min(s.stage+1,4))+'/4',text:this.status(id)}}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+['開牆','渡坑','找管道','泵氣','完成'][this.logic.teams[0].stage]+'　｜　藍隊 '+['開牆','渡坑','找管道','泵氣','完成'][this.logic.teams[1].stage])}
+ protected details(){return this.logic.details()}
  protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"214-clockwork-duos",thumbnail:"🏰",instructions:["第一關輪流按互動開四道門；第二關未過河者依序上平台，其他隊友向右推轉動平台。","第三關左右選管道並按互動找出口，全隊通過才進下一關。","第四關輪替左右交替泵氣指定次數，先完成四關者勝。"],controller:{"type":"joystick","actionButton":"互動"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

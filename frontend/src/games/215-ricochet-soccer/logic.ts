@@ -1,3 +1,4 @@
+import { teamResultText } from '../team-result-text'
 import { nearest } from '@/sdk/nearest'
 import {TeamsRound,clamp,dist} from '@/sdk/round-206-base'
 type Target={x:number;z:number;side:number;gone:boolean}
@@ -14,5 +15,10 @@ export class Logic extends TeamsRound{
  }
  step(dt:number,now:number){super.step(dt,now);for(const id of this.ids)this.move(this.players[id],dt,4.8,5.35);if(this.owner){const p=this.players[this.owner];this.ball.x=p.x+p.fx*.45;this.ball.z=p.z+p.fz*.45;return}const b=this.ball;b.x+=b.vx*dt;b.z+=b.vz*dt;if(Math.abs(b.x)>5.7){b.x=clamp(b.x,-5.7,5.7);b.vx*=-.92}for(const q of this.targets){if(!q.gone&&q.side!==this.lastSide&&this.lastSide>=0&&dist(q,b)<.69){q.gone=true;this.teamScore[this.lastSide]++;this.serve=q.side;this.lastSide=-1;b.x=0;b.z=q.side===0?2.1:-2.1;b.vx=b.vz=0;this.lastKick=now;return}}if(Math.abs(b.z)>6){b.z=clamp(b.z,-6,6);b.vz*=-.85}b.vx*=Math.exp(-dt*.48);b.vz*=Math.exp(-dt*.48);if(now-this.lastKick>.23){const id=this.nearestOwner();if(id){this.owner=id;this.serve=-1;b.vx=b.vz=0}}}
  over(){return super.over()||this.teamScore.some(v=>v>=this.targetCount)}
+  details() {
+    return teamResultText(this, s => {
+      return `擊倒 ${this.teamScore[s]} 靶`
+    })
+  }
  scores(){return this.teamScores(this.teamScore)}
 }

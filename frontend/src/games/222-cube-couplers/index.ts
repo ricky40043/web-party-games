@@ -13,6 +13,7 @@ private joinedFx=[0,0]
 protected status(id:string){const s=this.logic.puzzles[this.logic.teamOf[id]];return '控制半塊 '+(this.logic.half[id]+1)+'｜'+(this.logic.aligned(s)?'已對位':'調整俯仰及偏航')+'｜完成 '+s.score+'/'+this.logic.goal+''}
 protected visual(id:string){const s=this.logic.puzzles[this.logic.teamOf[id]],h=this.logic.half[id],a=h===0?s.a:s.b,b=h===0?s.b:s.a,sign=h===0?-1:1,mod=(v:number)=>(v%4+4)%4;return {kind:'grid' as const,title:'半塊 '+(h+1)+'｜目前／目標',rows:2,cols:2,cells:[{text:'水平 '+a[0]*90+'°',selected:true},{text:mod(b[0]+sign*s.target[0])*90+'°'},{text:'垂直 '+a[1]*90+'°',selected:true},{text:mod(b[1]+sign*s.target[1])*90+'°'}]}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.puzzles[0].score+'/'+this.logic.goal+'　｜　藍隊 '+this.logic.puzzles[1].score+'/'+this.logic.goal+'')}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"222-cube-couplers",thumbnail:"🧊",instructions: ({ goal }) => ["搖桿每次轉動半塊90度。","隊友控制兩半；單人隊按鍵切換半塊。","對齊 0.35 秒就合體，"+(goal ? `先完成 ${goal} 對` : "先完成指定對數")+"就贏。"],controller:{"type":"joystick","actionButton":"切換／確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

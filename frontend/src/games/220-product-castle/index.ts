@@ -12,6 +12,7 @@ protected renderGame(_dt:number,now:number){for(let s=0;s<2;s++)this.blocks[s].f
 protected status(id:string){return this.logic.settled?'同步砲擊！':'數字 '+this.logic.value(id)+'｜已鎖 '+this.logic.locks[id].join(' × ')}
 protected visual(id:string){return {kind:'text' as const,title:this.status(id),text:this.logic.settled?'砲擊量 '+this.logic.lastDamage[this.logic.teamOf[id]]:String(this.logic.value(id)),color:'#f9d486'}}
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜紅城 '+this.logic.health[0]+'/50　藍城 '+this.logic.health[1]+'/50',27)}
-protected teams(){return this.logic.teamMap()}
+protected details(){return this.logic.details()}
+ protected teams(){return this.logic.teamMap()}
 }
 export default defineGame({gameId:"220-product-castle",thumbnail:"🎲",instructions:["按鍵鎖定循環數字。","兩組數字平均值相乘為砲擊量；單人隊鎖兩次。","所有輪次結束後剩餘城堡較多隊伍勝。"],controller:{"type":"joystick","actionButton":"鎖定數字"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
