@@ -184,6 +184,8 @@ class SnowBrawl implements MiniGame {
       const hpPt = active3d
         ? this.scene!.projectLogic(f.x, f.y, f.king ? 4.35 : 3.25)
         : { x: f.x, y: f.y - f.r - (f.king ? 66 : 18) }
+      // 走到最上緣時名牌與血條停在頂部面板下方，不會被蓋住
+      if (active3d) hpPt.y = Math.max(hpPt.y, f.king ? 164 : 122)
       if (active3d) {
         if (f.king) {
           // 雪人王 3D 名牌已在 scene3d 隱藏，2D 膠囊固定置於血條正上方保留 >= 5px 淨空
@@ -263,8 +265,14 @@ class SnowBrawl implements MiniGame {
     const s = this.logic.scores()
     const top = [...this.ctx.players].sort((a, b) => (s[b.id] ?? 0) - (s[a.id] ?? 0)).slice(0, 3)
     draw.text(g, `第 ${Math.min(this.logic.segIndex + 1, this.logic.turns)}/${this.logic.turns} 段`, 1540, 47, 26, '#fff')
-    g.font = '800 24px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
-    g.fillText(`🏅 ${top.map((p) => `${p.name} ${Math.round(s[p.id] ?? 0)}`).join('、')}`, 1540, 83, 480)
+    // 前三名平分寬度，只截名字，分數一定完整
+    const measureTop = draw.canvasMeasure(g, 800)
+    const share = (480 - measureTop('🏅 ', 20) - measureTop('、', 20) * (top.length - 1)) / top.length
+    const entries = top.map((p) => {
+      const line = (name: string) => `${name} ${Math.round(s[p.id] ?? 0)}`
+      return line(draw.fitLabel((name, size) => measureTop(line(name), size), p.name, share, 20, 20).text)
+    })
+    draw.text(g, `🏅 ${entries.join('、')}`, 1540, 83, 20, '#fff')
 
     if (this.started && !this.logic.over && this.logic.inPrep(this.now)) {
       draw.roundRect(g, 510, 420, 900, 170, 30, 'rgba(27,42,74,0.85)')

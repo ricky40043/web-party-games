@@ -154,6 +154,18 @@ describe('099-snow-brawl display', () => {
     expect(topBoard?.s).toMatch(/^⛄ 雪人王 .*…　❤️ 24\/24$/)
     expect(draw.measureApprox(topBoard!.s, topBoard!.size)).toBeLessThanOrEqual(522)
 
+    // 右上前三名：每個名字各自截短、字不壓扁、分數完整
+    const top3 = texts.find((t) => t.s.startsWith('🏅 '))!
+    expect(top3.s.slice('🏅 '.length).split('、')).toHaveLength(3)
+    for (const entry of top3.s.slice('🏅 '.length).split('、')) expect(entry).toMatch(/… \d+$/)
+    expect(draw.measureApprox(top3.s, top3.size)).toBeLessThanOrEqual(482)
+
+    // 走到最上緣：名牌膠囊停在頂部面板（底緣 y=110）下方
+    fakeScene.projectLogic = () => ({ x: 400, y: 60 })
+    rects.length = 0
+    game.render()
+    expect(rects.find((r) => r.h === 34 && Math.abs(r.x + r.w / 2 - 400) < 2)!.y).toBeGreaterThanOrEqual(110)
+
     game.scene = null
     game.destroy()
   })
