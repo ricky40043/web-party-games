@@ -277,6 +277,8 @@ function ensureStyles() {
       width: 100%;
       flex: 0 0 auto;
     }
+    .bp-judge-row { display: flex; gap: 12px; width: 100%; }
+    .bp-judge-row .bp-action-btn { flex: 1 1 0; min-height: 58px; font-size: 20px; }
     .bp-spotlight-wrap > .pa-spotlight {
       width: 100%;
     }
@@ -574,7 +576,7 @@ function create(ctx: GameContext): MiniGame {
       }
       return `
         <div style="width:100%;padding:10px 14px;border-radius:14px;background:rgba(127,29,29,0.68);border:1.5px solid #fb7185;text-align:center;animation:bp-toast-pop 0.24s ease-out;">
-          <div style="font-size:15px;font-weight:900;color:#fecdd3;">⏰ 時間到！本題無人得分</div>
+          <div style="font-size:15px;font-weight:900;color:#fecdd3;">⏰ 時間到！本題無人得分${rev.expiredCount ? `（${rev.expiredCount} 個答案來不及確認，不計分）` : ''}</div>
           <div style="margin-top:3px;font-size:12px;font-weight:800;color:#fef08a;">💡 參考詞彙：${escapePartyHtml(rev.hint || '自由發揮')}</div>
         </div>`
     }
@@ -601,6 +603,34 @@ function create(ctx: GameContext): MiniGame {
         </div>`
     }
 
+    const judging = snap.pendingAnswers[0]
+    if (judging) {
+      const waiting = snap.pendingAnswers.slice(1).map((w, idx) => `
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(15,23,42,0.72);border:1px solid ${escapePartyHtml(w.hex)};font-size:13px;font-weight:800;color:#e2e8f0;">
+          #${idx + 2} ${escapePartyHtml(w.emoji)} ${escapePartyHtml(w.playerName)}「${escapePartyHtml(w.text)}」
+        </span>`).join('')
+      return `
+        <div class="bp-spotlight-wrap" data-testid="bp-judge" data-entry="${judging.id}" style="display:flex;flex-direction:column;gap:8px;">
+          ${renderSpotlightCardHtml(avatarPlayer(judging.playerId, { name: judging.playerName, emoji: judging.emoji, hex: judging.hex }), {
+            label: `「${judging.text}」`,
+            subtitle: '主持人請確認：開頭聲母都符合嗎？時間到沒確認就不計分',
+            badge: `待確認 ${snap.pendingAnswers.length}`,
+            view: 'full',
+            layout: 'row',
+            size: 'sm',
+            accentColor: '#facc15',
+            glow: true,
+          })}
+          <div class="bp-judge-row">
+            <button type="button" data-act="pass" data-entry="${judging.id}" data-testid="bp-judge-pass" class="ps-btn bp-action-btn"
+              style="border:2px solid rgba(167,243,208,0.85);color:#052e16;background:linear-gradient(135deg,#4ade80,#10b981);">✅ 通過 +${POINTS_CORRECT}</button>
+            <button type="button" data-act="reject" data-entry="${judging.id}" data-testid="bp-judge-reject" class="ps-btn bp-action-btn"
+              style="border:2px solid rgba(251,113,133,0.85);color:#fff;background:linear-gradient(135deg,#e11d48,#9f1239);">❌ 不通過</button>
+          </div>
+          ${waiting ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">${waiting}</div>` : ''}
+        </div>`
+    }
+
     if (snap.isSolo) {
       const soloRow = snap.standings[0]
       const soloPlayer = avatarPlayer(soloRow?.id, {
@@ -612,7 +642,7 @@ function create(ctx: GameContext): MiniGame {
         <div class="bp-spotlight-wrap">
           ${renderSpotlightCardHtml(soloPlayer, {
             label: '🎙️ 單機主角挑戰',
-            subtitle: `答對 ${soloRow?.correctCount ?? 0} 題・說出相符詞彙按「答對加分」`,
+            subtitle: `答對 ${soloRow?.correctCount ?? 0} 題・${snap.inputMode === 1 ? '在手機輸入相符詞彙' : '說出相符詞彙按「答對加分」'}`,
             badge: `${soloRow?.score ?? 0} 分`,
             view: 'full',
             layout: 'row',
@@ -665,17 +695,26 @@ function create(ctx: GameContext): MiniGame {
   function renderHintStrip(snap: BopomofoPublicSnapshot): string {
     if (snap.phase !== 'playing') return ''
     if (snap.inputMode === 1) {
-      const tags = snap.wordWall.slice(-16).reverse().map((entry) => `
-        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:${entry.accepted ? 'rgba(6,95,70,0.78)' : 'rgba(136,19,55,0.56)'};border:1.5px solid ${entry.accepted ? '#34d399' : '#fb7185'};font-size:13px;font-weight:800;color:#fff;animation:bp-word-pop 0.22s ease-out;">
+      const look = {
+        pending: { bg: 'rgba(133,77,14,0.78)', border: '#facc15', ink: '#fef08a', mark: '⏳ 待確認' },
+        accepted: { bg: 'rgba(6,95,70,0.78)', border: '#34d399', ink: '#a7f3d0', mark: `✓ +${POINTS_CORRECT}` },
+        rejected: { bg: 'rgba(136,19,55,0.56)', border: '#fb7185', ink: '#fecdd3', mark: '✕' },
+        expired: { bg: 'rgba(51,65,85,0.7)', border: '#94a3b8', ink: '#cbd5e1', mark: '未確認' },
+      }
+      const tags = snap.wordWall.slice(-16).reverse().map((entry) => {
+        const c = look[entry.status]
+        return `
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:${c.bg};border:1.5px solid ${c.border};font-size:13px;font-weight:800;color:#fff;animation:bp-word-pop 0.22s ease-out;">
           <span>${escapePartyHtml(entry.emoji)}</span>
           <span>${escapePartyHtml(entry.text)}</span>
-          <span style="font-size:10px;color:${entry.accepted ? '#a7f3d0' : '#fecdd3'};">${entry.accepted ? '✓ +100' : '✕'}</span>
-        </span>`).join('')
+          <span style="font-size:10px;color:${c.ink};">${c.mark}</span>
+        </span>`
+      }).join('')
       return `
         <div style="width:100%;padding:8px 12px;border-radius:14px;background:rgba(15,23,42,0.56);border:1px solid rgba(103,232,249,0.34);display:flex;flex-direction:column;gap:6px;max-height:98px;overflow:hidden;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;font-size:11px;font-weight:900;color:#bae6fd;">
             <span>⌨️ 即時投稿詞牆（剛好 ${snap.letterCount} 字）</span>
-            <span>首位合法 +${POINTS_CORRECT}</span>
+            <span>參考詞自動 +${POINTS_CORRECT}・其他由主持人確認</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto;">
             ${tags || '<span style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.52);">等待首位玩家送出詞彙…</span>'}
@@ -742,7 +781,7 @@ function create(ctx: GameContext): MiniGame {
         ? `✅ 判「${escapePartyHtml(correctTarget)}」對`
         : '✅ 答對加分'
     const playerCardsHtml = snap.standings
-      .map((row) => renderPlayerCard(row, !isFinished && !snap.isSolo))
+      .map((row) => renderPlayerCard(row, !isFinished && !snap.isSolo && snap.inputMode === 0))
       .join('')
     const lastBanner = snap.phase === 'playing' && snap.lastSummary
       ? `
@@ -750,7 +789,7 @@ function create(ctx: GameContext): MiniGame {
           <span>上一題「${escapePartyHtml(snap.lastSummary.symbols.join(' '))}」</span>
           ${snap.lastSummary.winnerName
             ? `<span style="color:#86efac;">${escapePartyHtml(snap.lastSummary.winnerEmoji)} ${escapePartyHtml(snap.lastSummary.winnerName)} +${snap.lastSummary.points}</span>`
-            : '<span style="color:#cbd5e1;">已跳過／逾時</span>'}
+            : `<span style="color:#cbd5e1;">已跳過／逾時${snap.lastSummary.expiredCount ? `・${snap.lastSummary.expiredCount} 個答案未確認，不計分` : ''}</span>`}
           <span style="color:rgba(255,255,255,0.82);">參考：${escapePartyHtml(snap.lastSummary.hint)}</span>
         </div>`
       : ''
@@ -817,7 +856,7 @@ function create(ctx: GameContext): MiniGame {
             <div style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:11px;font-weight:700;color:rgba(226,232,240,0.82);line-height:1.4;">
               ${snap.inputMode === 0
                 ? '💡 搶答者自動置頂高亮，房主也可直接點選玩家卡片判 +100 分！'
-                : '💡 打字模式自動檢查字數與防重複，首位合法提交者 +100 分！'}
+                : '💡 命中參考詞自動 +100；其他答案由主持人依序按「通過／不通過」，時間到沒確認就不計分。'}
             </div>
           </div>`}
       </div>`
@@ -836,14 +875,14 @@ function create(ctx: GameContext): MiniGame {
     footerEl.innerHTML = `
       <div class="bp-footer-inner">
         <div class="ps-actions">
-          <button
+          ${snap.inputMode === 1 ? '' : `<button
             type="button"
             data-act="correct"
             data-testid="bp-host-correct"
             class="ps-btn bp-action-btn"
             ${isFinished ? 'disabled' : ''}
             style="border:2px solid rgba(167,243,208,0.85);color:#052e16;background:linear-gradient(135deg,#4ade80,#22c55e,#10b981);box-shadow:0 6px 18px rgba(16,185,129,0.36);"
-          >${correctLabel}</button>
+          >${correctLabel}</button>`}
           <button
             type="button"
             data-act="next"
@@ -910,6 +949,21 @@ function create(ctx: GameContext): MiniGame {
     render(true)
   }
 
+  /** 連點兩下時，第二下不能誤判剛補上來的下一個人 */
+  let judgedAt = -1
+  function handleJudge(entryId: number, pass: boolean) {
+    if (finished || ctx.gameTime() - judgedAt < 0.3) return
+    const res = engine.hostJudge(entryId, pass)
+    if (!res.ok) return
+    judgedAt = ctx.gameTime()
+    if (res.points) {
+      ctx.audio.success()
+      ctx.audio.score()
+    } else ctx.audio.fail()
+    syncPlayers()
+    render(true)
+  }
+
   function handleWrongBuzzer() {
     if (finished) return
     const res = engine.dismissActiveBuzzer()
@@ -964,6 +1018,7 @@ function create(ctx: GameContext): MiniGame {
           else if (act === 'next') handleNext()
           else if (act === 'finish') finishNow()
           else if (act === 'wrong') handleWrongBuzzer()
+          else if (act === 'pass' || act === 'reject') handleJudge(Number(actEl.dataset.entry), act === 'pass')
           return
         }
         const cardEl = target?.closest('[data-award-id]') as HTMLElement | null
@@ -1007,7 +1062,11 @@ function create(ctx: GameContext): MiniGame {
       }
       if (input.inputType === 'answer') {
         const res = engine.submitWord(input.playerId, input.inputData?.text)
-        if (res.ok) {
+        if (res.pending) {
+          ctx.audio.beep(700, 0.1, 'triangle', 0.12)
+          syncPlayers()
+          render(true)
+        } else if (res.ok) {
           ctx.audio.success()
           ctx.audio.score()
           syncPlayers()
@@ -1029,6 +1088,13 @@ function create(ctx: GameContext): MiniGame {
       const ev = engine.tick(dt)
       if (ev === 'finished') {
         finishNow()
+        return
+      }
+      if (ev === 'typed') {
+        ctx.audio.success()
+        ctx.audio.score()
+        syncPlayers()
+        render(true)
         return
       }
       if (ev === 'timeout') {
@@ -1089,7 +1155,8 @@ export default defineGame({
   instructions: [
     '每題隨機抽出一組 2～5 個注音聲母，限時內快速聯想並說出（或輸入）開頭相符的詞彙！',
     '口頭搶答模式：按下手機「✋ 我想到了！搶答！」由房主判分，或直接在單機大螢幕點擊「✅ 答對加分」',
-    '手機打字模式：輸入符合字數且不重複的中文詞彙，第一位合法提交者直接 +100 分！',
+    '手機打字模式：命中參考詞自動 +100；其他答案由主持人在大螢幕依送出順序按「通過／不通過」，通過才給分',
+    '時間到還沒確認的答案不計分，遊戲會自動進下一題',
   ],
   thumbnail: 'ㄅ',
   controller: {

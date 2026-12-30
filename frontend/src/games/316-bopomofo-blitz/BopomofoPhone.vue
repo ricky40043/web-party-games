@@ -23,6 +23,13 @@ const TILE_COLORS = [
   'border-violet-300/80 bg-violet-500/25 text-violet-50',
 ]
 
+const WORD_STYLE = {
+  pending: { mark: '⏳', cls: 'border-amber-300/70 bg-amber-500/25 text-amber-100' },
+  accepted: { mark: '✓', cls: 'border-emerald-300/70 bg-emerald-500/25 text-emerald-100' },
+  rejected: { mark: '✕', cls: 'border-rose-300/50 bg-rose-500/20 text-rose-100' },
+  expired: { mark: '未確認', cls: 'border-slate-300/50 bg-slate-500/25 text-slate-200' },
+}
+
 const draft = ref('')
 const localError = ref('')
 const buzzLock = ref(false)
@@ -49,7 +56,7 @@ watch(
 )
 
 watch(
-  () => [view.value?.lastError, view.value?.recentWords.length],
+  () => [view.value?.lastError, view.value?.recentWords[0]?.id, view.value?.myPending?.text],
   () => {
     submitLock.value = false
   },
@@ -76,6 +83,7 @@ function handleSubmitWord() {
     !view.value ||
     view.value.phase !== 'playing' ||
     view.value.inputMode !== 1 ||
+    view.value.myPending ||
     submitLock.value
   ) return
   const cleaned = normalizeWord(draft.value)
@@ -170,7 +178,10 @@ function handleSubmitWord() {
           <template v-if="view.reveal.winnerId">
             {{ view.reveal.wonByMe ? '你搶先答對 +100！' : `${view.reveal.winnerEmoji} ${view.reveal.winnerName} +100` }}
           </template>
-          <template v-else>時間到！</template>
+          <template v-else>{{ view.reveal.reason === 'skipped' ? '主持人換題' : '時間到！' }}</template>
+        </div>
+        <div v-if="view.reveal.expiredCount" class="text-sm font-bold text-rose-100">
+          {{ view.reveal.expiredCount }} 個答案來不及確認，不計分
         </div>
         <div v-if="view.reveal.winningWord" class="rounded-full bg-white/15 px-3 py-1 text-base font-black text-emerald-200">
           「{{ view.reveal.winningWord }}」
@@ -246,7 +257,7 @@ function handleSubmitWord() {
                 type="text"
                 data-testid="bp-text-input"
                 :maxlength="MAX_WORD_LEN"
-                :disabled="disabled || submitLock"
+                :disabled="disabled || submitLock || !!view.myPending"
                 :placeholder="`輸入 ${view.letterCount} 個中文字…`"
                 autocomplete="off"
                 class="w-full rounded-2xl border-2 border-cyan-300/70 bg-black/50 px-4 py-3.5 pr-20 text-lg font-black text-white placeholder-white/40 outline-none focus:border-amber-300"
@@ -260,14 +271,17 @@ function handleSubmitWord() {
               </span>
             </div>
 
-            <div v-if="errorMessage" class="rounded-xl bg-rose-500/35 px-3 py-1.5 text-center text-xs font-black text-rose-100">
+            <div v-if="view.myPending" data-testid="bp-my-pending" class="rounded-xl bg-amber-400/25 px-3 py-2 text-center text-sm font-black text-amber-100">
+              ⏳「{{ view.myPending.text }}」等主持人確認（第 {{ view.myPending.order }} 位）
+            </div>
+            <div v-else-if="errorMessage" class="rounded-xl bg-rose-500/35 px-3 py-1.5 text-center text-xs font-black text-rose-100">
               ⚠️ {{ errorMessage }}
             </div>
 
             <button
               type="submit"
               data-testid="bp-text-submit"
-              :disabled="disabled || submitLock"
+              :disabled="disabled || submitLock || !!view.myPending"
               class="w-full rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 py-4 text-xl font-black text-slate-950 shadow-lg shadow-cyan-500/35 active:scale-95 disabled:opacity-55"
             >
               🚀 送出詞彙搶答！
@@ -276,20 +290,18 @@ function handleSubmitWord() {
 
           <!-- 本題即時投稿紀錄 -->
           <div class="min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/12 bg-black/25 p-3">
-            <div class="mb-2 text-[11px] font-black text-cyan-200/90">即時詞牆紀錄（首位合法者 +100）</div>
+            <div class="mb-2 text-[11px] font-black text-cyan-200/90">即時詞牆（參考詞自動 +100，其他由主持人確認）</div>
             <div class="flex flex-wrap gap-1.5">
               <span
                 v-for="item in view.recentWords"
                 :key="item.id"
                 class="rounded-full border px-2.5 py-1 text-xs font-bold"
-                :class="item.accepted
-                  ? 'border-emerald-300/70 bg-emerald-500/25 text-emerald-100'
-                  : 'border-rose-300/50 bg-rose-500/20 text-rose-100'"
+                :class="WORD_STYLE[item.status].cls"
               >
-                {{ item.emoji }} {{ item.text }} {{ item.accepted ? '✓' : '✕' }}
+                {{ item.emoji }} {{ item.text }} {{ WORD_STYLE[item.status].mark }}
               </span>
               <span v-if="view.recentWords.length === 0" class="text-xs font-bold text-white/45">
-                搶先送出第一個合法詞彙！
+                搶先送出符合聲母的詞彙！
               </span>
             </div>
           </div>
