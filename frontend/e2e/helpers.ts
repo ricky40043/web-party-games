@@ -129,17 +129,16 @@ export async function hostLatency(host: Page) {
 export async function botJoystick(page: Page) {
   const stick = page.getByTestId('joystick')
   const opts = { timeout: 1000 }
-  const box = await stick.boundingBox(opts)
-  if (!box) throw new Error('找不到虛擬搖桿')
-  const { x, y, width, height } = box
-  const pointer = { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 }
-
+  // 校正提示、角色說明可能推移搖桿。量測與送出用同一幀，避免持有過期座標。
   async function send(type: 'pointerdown' | 'pointerup', dx: number, dy: number) {
-    await stick.dispatchEvent(type, {
-      ...pointer,
-      clientX: x + ((1 + dx) * width) / 2,
-      clientY: y + ((1 + dy) * height) / 2,
-    }, opts).catch(() => {})
+    await stick.evaluate((el, input) => {
+      const box = el.getBoundingClientRect()
+      el.dispatchEvent(new PointerEvent(input.type, {
+        bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0,
+        clientX: box.left + ((1 + input.dx) * box.width) / 2,
+        clientY: box.top + ((1 + input.dy) * box.height) / 2,
+      }))
+    }, { type, dx, dy }, opts).catch(() => {})
   }
 
   return {
