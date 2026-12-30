@@ -7,6 +7,38 @@ import { TowerSmashLogic } from './113-tower-smash/logic'
 
 const entry = (number: number) => catalog.find(game => game.number === number)!
 const cases: [number, string, (value: number) => string][] = [
+  [129, 'buildPresses', n => '連按 ' + n + ' 次'],
+  [137, 'reloadMs', n => '等待 ' + n/1000 + ' 秒'],
+  [166, 'powerSeconds', n => '巨大化 ' + n + ' 秒'],
+  [193, 'cannonCooldownMs', n => '巨砲冷卻 ' + n/1000 + ' 秒'],
+  [274, 'finishDistance', n => '先到 ' + n + ' 米'],
+  [229, 'stunMs', n => '暈眩 ' + n/1000 + ' 秒'],
+  [247, 'ammoCapacity', n => '每人 ' + n + ' 鏢'],
+  [249, 'perZone', n => '送回 ' + n*3 + ' 枚'],
+  [1, 'finishSteps', n => '先跑完 ' + n + ' 步'],
+  [2, 'rounds', n => '共 ' + n + ' 輪'],
+  [2, 'windowMs', n => '在 ' + n/1000 + ' 秒內'],
+  [6, 'energyPerTurn', n => '每圈發 ' + n + ' kJ'],
+  [25, 'sequenceLength', n => '從 ' + n + ' 個開始'],
+  [29, 'darts', n => '每人 ' + n + ' 鏢'],
+  [30, 'shots', n => '共 ' + n + ' 發'],
+  [32, 'fusePercent', n => '引信 ' + 8*n/100 + '～' + 15*n/100 + ' 秒'],
+  [44, 'bombPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
+  [53, 'questionCount', n => '共 ' + n + ' 題'],
+  [194, 'goal', n => '先得 ' + n + ' 分'],
+  [197, 'startingHealth', n => '中彈 ' + n + ' 次'],
+  [218, 'rounds', n => '共 ' + n + ' 輪'],
+  [244, 'rounds', n => '共 ' + n + ' 輪'],
+  [18, 'comboAt', n => '第 ' + (n + 1) + ' 拍起多 10%'],
+  [206, 'finishDistance', n => '滑到 ' + n + ' 公尺'],
+  [208, 'warningMs', n => '果實在 ' + n / 1000 + ' 秒後落下'],
+  [212, 'syncMs', n => '在 ' + n / 1000 + ' 秒內'],
+  [222, 'goal', n => '先完成 ' + n + ' 對'],
+  [226, 'goal', n => '先到 ' + n + ' 步'],
+  [231, 'ammoCapacity', n => '最多帶 ' + n + ' 個'],
+  [238, 'startingHealth', n => '每人 ' + n + ' 節'],
+  [240, 'rounds', n => '共 ' + n + ' 輪'],
+  [268, 'penalty', n => n ? '扣 ' + n + ' 枚' : '不扣金幣'],
   [12, 'rounds', n => '共 ' + n + ' 輪'],
   [14, 'dropRecoveryMs', n => '等 ' + n / 1000 + ' 秒'],
   [19, 'comboAt', n => '第 ' + (n + 1) + ' 拍起多 10%'],
@@ -48,6 +80,12 @@ describe('本局說明', () => {
 
   // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
   const fixedNumbers: Record<number, string[]> = {
+    222: ['90','0.35'], 231: ['30'],
+    129: ['60'], 137: ['60'], 166: ['60'],
+    247: ['0.4'], 1: ['3'], 2: ['0','5','3','1'], 6: ['3','25','3'], 25: ['3','4','1'],
+    29: ['3','3','50','25','20','15','10','5','0'], 30: ['100','0.5','0'],
+    44: ['3','3','1'], 53: ['3','1','2','1','2','90','10','100','80','65'], 244: ['3'],
+    18: ['300','200','100'], 208: ['30'], 212: ['30'],
     12: ['0', '3', '2', '1'], 14: ['1', '0.5'], 19: ['300', '200', '100'],
     20: ['3', '2', '1', '1'], 28: ['3', '2', '5'], 33: ['300', '200', '100'],
     36: ['4', '500'], 40: ['0.6', '1'], 64: ['0.85', '25', '10'],
@@ -73,7 +111,9 @@ describe('本局說明', () => {
 
   it('未載入時不顯示，原有固定說明不受影響', async () => {
     expect(instructionsFor(null)).toEqual([])
-    const game = await loadGame(entry(1).gameId)
+    const sprint = await loadGame(entry(1).gameId)
+    expect(instructionsFor(sprint, {rounds: 2})).toEqual(instructionsFor(sprint, {}))
+    const game = await loadGame(entry(3).gameId)
     expect(instructionsFor(game, {rounds: 2})).toEqual(game.instructions)
   })
 
@@ -101,4 +141,43 @@ describe('本局說明', () => {
     if (number === 80) expect(message.prompt).toContain('+30')
     if (number === 113) expect(message.score).toBe('0 / 24 擊')
   })
+})
+
+it.each([65,80,101])('274 只在會遇到機械魚的 %i 米賽道提示', async finishDistance => {
+  const game = await loadGame(entry(274).gameId)
+  expect(instructionsFor(game,{finishDistance}).join('').includes('機械魚')).toBe(finishDistance>88)
+})
+
+it.each([0,1])('269、270 隊伍 %i 依對場方向回擊和強射', async side => {
+  const ids = ['a','b','c','d']
+  const direction = side===0 ? -1 : 1
+  const volley = new (await import('./269-three-touch-volley/logic')).Logic(ids,()=>.4,60)
+  const player = volley.members[side][0]
+  const {x,z} = volley.players[player]
+  Object.assign(volley.ball,{x,z,toZ:z,end:2})
+  volley.axis(player,0,direction)
+  expect(volley.press(player,1.8)).toBe(true)
+  expect(Math.sign(volley.ball.toZ)).toBe(direction)
+  const hockey = new (await import('./270-goalie-ice-hockey/logic')).Logic(ids,()=>.4,60)
+  const shooter = hockey.members[side][0]
+  hockey.owner = shooter
+  hockey.axis(shooter,0,direction)
+  expect(hockey.press(shooter,1)).toBe(true)
+  expect(hockey.puck.vz).toBe(direction*hockey.shotPower)
+  for (const n of [269,270]) {
+    const prompt = instructionsFor(await loadGame(entry(n).gameId)).join('')
+    expect(prompt).toContain('朝對方')
+    expect(prompt).not.toContain('上推')
+  }
+})
+
+it('132、134 選項標明實際調整的階段與碰撞類別', () => {
+  expect(entry(132).options?.find(o=>o.key==='sinkMs')?.label).toContain('下沉階段')
+  expect(entry(134).options?.find(o=>o.key==='collisionMs')?.label).toContain('車輛互撞')
+})
+
+it('155 說明只有同一軌道的隊員會暈眩', async () => {
+  const text = instructionsFor(await loadGame(entry(155).gameId)).join('')
+  expect(text).toContain('同一軌道')
+  expect(text).not.toContain('附近隊員')
 })

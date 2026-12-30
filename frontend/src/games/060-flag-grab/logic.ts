@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 import { physics } from '@/sdk'
 
 /** 競技場邏輯座標（1920×1080 畫布內） */
@@ -330,17 +331,11 @@ export class FlagGrabLogic {
     // 7. 搶旗判定（若同幀多人重疊同一面旗，距離最近者獲勝）
     const remainingFlags: Flag[] = []
     for (const flag of this.flags) {
-      let winner: Runner | null = null
-      let bestDistSq = Infinity
-      for (const r of list) {
+      const winner = nearest(list, r => {
         if (physics.circlesOverlap(r.body.x, r.body.y, r.body.r, flag.x, flag.y, flag.r)) {
-          const dSq = (r.body.x - flag.x) ** 2 + (r.body.y - flag.y) ** 2
-          if (dSq < bestDistSq) {
-            bestDistSq = dSq
-            winner = r
-          }
+          return (r.body.x - flag.x) ** 2 + (r.body.y - flag.y) ** 2
         }
-      }
+      }, this.rng)
       if (winner) {
         winner.score += flag.points
         if (flag.kind === 'golden') winner.goldenCount++

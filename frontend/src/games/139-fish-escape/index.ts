@@ -11,7 +11,7 @@ class Game extends ExpansionRound{
  for(const [i,p] of this.ctx.players.entries()){const x=(i-(n-1)/2)*2.25
  box(this.field,2.12,.03,(this.logic.finish+17)*SCALE,0x279eb8,x,-.2,-(this.logic.finish-17)*SCALE/2)
  for(let j=0;j<16;j++)box(this.field,.08,.07,.75,0xe2f8ff,x+1.1,-.13,3-j*2)
- for(const d of OBSTACLES){const y=-d*SCALE;ball(this.field,.39,0x343d4d,x,.12,y);for(let j=0;j<6;j++){const a=j*Math.PI/3;const spike=mesh(this.field,new THREE.ConeGeometry(.095,.24,5),mat(0xffc95e),x+Math.sin(a)*.42,.16,y+Math.cos(a)*.42);spike.rotation.set(Math.PI/2,0,-a)}ball(this.field,.095,0xfb7185,x,.47,y)}
+ for(const d of OBSTACLES)if(d<this.logic.finish){const y=-d*SCALE;ball(this.field,.39,0x343d4d,x,.12,y);for(let j=0;j<6;j++){const a=j*Math.PI/3;const spike=mesh(this.field,new THREE.ConeGeometry(.095,.24,5),mat(0xffc95e),x+Math.sin(a)*.42,.16,y+Math.cos(a)*.42);spike.rotation.set(Math.PI/2,0,-a)}ball(this.field,.095,0xfb7185,x,.47,y)}
  const rig=new THREE.Group();rig.position.x=x;this.field.add(rig);const c=this.character(p.id,rig);c.root.scale.setScalar(.73);c.setFacing(Math.PI);this.rigs.set(p.id,rig)
  }
  box(this.field,w+1,.12,.6,0xfef3c7,0,-.09,-this.logic.finish*SCALE);for(let i=0;i<n*2;i++)box(this.field,.85,.12,.6,i%2?0x334155:0xf8fafc,(i-(n*2-1)/2)*1.125,-.06,-this.logic.finish*SCALE)

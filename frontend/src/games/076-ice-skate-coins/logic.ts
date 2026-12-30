@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 import { physics } from '@/sdk'
 
 export const ARENA = {
@@ -331,20 +332,11 @@ export class IceSkateCoinsLogic {
     // 6. 撿取金幣與冰鑽（暈眩中無法撿取）
     const remainingPickups: Pickup[] = []
     for (const p of this.pickups) {
-      let winner: Skater | null = null
-      let bestDistSq = Infinity
-      for (const s of skaterList) {
-        if (now < s.stunnedUntil) continue
-        const dx = s.body.x - p.x
-        const dy = s.body.y - p.y
-        const rSum = s.body.r + p.r
-        const dSq = dx * dx + dy * dy
-        if (dSq < rSum * rSum && dSq < bestDistSq) {
-          bestDistSq = dSq
-          winner = s
-        }
-      }
-
+      const winner = nearest(skaterList, s => {
+        if (now < s.stunnedUntil) return
+        const dSq = (s.body.x - p.x) ** 2 + (s.body.y - p.y) ** 2
+        if (dSq < (s.body.r + p.r) ** 2) return dSq
+      }, this.rng)
       if (winner) {
         winner.score += p.value
         if (p.kind === 'diamond') winner.diamonds += 1

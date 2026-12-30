@@ -1,0 +1,207 @@
+import fish from './139-fish-escape'
+import river from './255-towed-river'
+import { draw } from '@/sdk'
+import { expect, it, vi } from 'vitest'
+import { Box3, Mesh, Group, type Object3D } from 'three'
+import type { GameContext, ResolvedGame } from '@/sdk'
+import suction from './247-suction-darts'
+import tank from './197-tank-crossfire'
+import axes from './290-axis-track-race'
+import storm from './206-storm-skate'
+import coconut from './208-coconut-barrel'
+import sync from './212-sync-dungeon'
+import ship from './288-spike-drop-ship'
+import rush from './210-touchdown-rush'
+import dungeon from './214-clockwork-duos'
+import crates from './221-acorn-crates'
+import wings from './228-tunnel-gliders'
+import fence from './225-fence-racket'
+import pole from './226-pole-grip'
+import pump from './227-rainbow-pump'
+import pie from './231-cream-pie-duel'
+import train from './238-caboose-clash'
+
+// 使用實際場景與模型配置，不啟動 WebGL 或下載角色。
+function scene<T>(game: ResolvedGame, options: Record<string,number>, n=2) {
+  const players = Array.from({length:n},(_,i)=>({id:String.fromCharCode(97+i),hex:'#ffffff'}))
+  const ctx = {gameId:game.gameId,players,options,random:()=>.5,duration:30,player:()=>players[0]}
+  const stage = game.create(ctx as unknown as GameContext) as unknown as T & {
+    chars: Map<string,{root:Group}>
+    field: Group
+    setup():void
+    renderGame(dt:number,now:number):void
+  }
+  Object.assign(stage,{
+    snapshot() {},
+    character(id:string,parent=stage.field) {
+      const root = new Group()
+      parent.add(root)
+      const actor = {root,gear:new Group(),hold(){},setFacing(){},setRole(){},setAnimation(){},pin(){},stepUp(){}}
+      stage.chars.set(id,actor)
+      return actor
+    },
+  })
+  stage.setup()
+  return stage
+}
+
+it.each([450,650,850,1050])('225 預警 %i ms 飛行半程', warningMs => {
+  const s = scene<{logic:{shots:object[]}; ballPool:Object3D[]}>(fence,{warningMs})
+  s.logic.shots.push({start:0,at:warningMs/1000,x:2,z:0})
+  s.renderGame(0,warningMs/2000)
+  expect(s.ballPool[0].position.x).toBeCloseTo(1)
+})
+
+it.each([10,15,20,25])('226 走完 %i 步在旗桿頂端', goal => {
+  const s = scene<{logic:{players:Record<string,{score:number}>}}>(pole,{goal})
+  s.logic.players.a.score = goal
+  s.renderGame(0,1)
+  expect(s.chars.get('a')!.root.position.y).toBeCloseTo(7.6)
+})
+
+it.each([9,12,15,18])('227 澆 %i 次完全盛開', goal => {
+  const s = scene<{logic:{players:Record<string,{score:number}>}; rigs:Map<string,{stem:Object3D}>}>(pump,{goal})
+  s.logic.players.a.score = goal
+  s.renderGame(0,1)
+  expect(s.rigs.get('a')!.stem.scale.y).toBeCloseTo(1)
+})
+
+it.each([1,2,3,4])('231 托盤能顯示 %i 個派', ammoCapacity => {
+  const s = scene<{trays:Map<string,Group>}>(pie,{ammoCapacity})
+  expect(s.trays.get('a')!.children).toHaveLength(ammoCapacity)
+})
+
+it.each([2,3,4,5])('238 車尾模型對齊第 %i 節判定', startingHealth => {
+  const s = scene<{trains:Map<string,{cars:Object3D[]}>}>(train,{startingHealth})
+  const cars = s.trains.get('a')!.cars
+  expect(cars).toHaveLength(startingHealth)
+  expect(cars[startingHealth-1].position.z).toBeCloseTo(-.55-(startingHealth-1)*.4)
+})
+
+function bounds(field:Group,color:number) {
+  const mesh = field.children.find(m => m instanceof Mesh && m.material.color.getHex()===color)!
+  return new Box3().setFromObject(mesh)
+}
+
+it('210 黃區起點就是達陣線', () => {
+  const s = scene(rush,{})
+  expect(bounds(s.field,0xf0c866).max.z).toBeCloseTo(-5.6)
+})
+
+it('221 雙方交箱區自 4.6 起且覆蓋整段可移動範圍', () => {
+  const s = scene(crates,{})
+  const red = bounds(s.field,0xd98979), blue = bounds(s.field,0x80b8d8)
+  expect(red.max.x).toBeCloseTo(-4.6)
+  expect(blue.min.x).toBeCloseTo(4.6)
+  for (const b of [red,blue]) {
+    expect(b.max.z).toBeGreaterThanOrEqual(5.8)
+    expect(b.min.z).toBeLessThanOrEqual(-5.8)
+  }
+})
+
+it('228 所有飛翼與障礙同時到達碰撞平面', () => {
+  const s = scene<{logic:{hazards:{at:number}[]}; hazards:Group[]}>(wings,{})
+  s.renderGame(0,s.logic.hazards[0].at)
+  for (const c of s.chars.values()) expect(c.root.position.z).toBeCloseTo(s.hazards[0].position.z)
+})
+
+it.each([6,9,12,15])('214 目標 %i 次時氣球依完成比例變大、升高', pumpGoal => {
+  const s = scene<{logic:{teams:{stage:number;count:number}[]}; balloons:Object3D[]}>(dungeon,{pumpGoal})
+  const team = s.logic.teams[0]
+  team.stage = 3
+  for (const count of [0,Math.floor(pumpGoal/2),pumpGoal-1,pumpGoal]) {
+    team.count = count
+    s.renderGame(0,1)
+    expect(s.balloons[0].scale.x).toBeCloseTo(.3+.78*count/pumpGoal)
+    expect(s.balloons[0].position.y).toBeCloseTo(1.25+1.08*count/pumpGoal)
+  }
+})
+
+it('206 手機顯示本局滑板剩餘距離', () => {
+  const s = scene<{logic:{solo:string; distance:number}; status:(id:string)=>string}>(storm,{finishDistance:60})
+  s.logic.distance = 25.1
+  expect(s.status(s.logic.solo)).toContain('35m')
+})
+
+it('208 半秒預警在 250 ms 畫出自由落體四分之一高度差', () => {
+  const s = scene<{logic:{drops:object[]}; fruit:Object3D[]}>(coconut,{warningMs:500})
+  s.logic.drops.push({x:0,z:0,start:0,at:.5})
+  s.renderGame(0,.25)
+  expect(s.fruit[0].position.y).toBeCloseTo(2.85-2.6/4)
+})
+
+it('212 兩邊火球都在危險期間升起', () => {
+  const s = scene<{hazards:Object3D[][]}>(sync,{})
+  s.renderGame(0,1.2)
+  for (const row of s.hazards) expect(row[0].position.y).toBeLessThan(0)
+  s.renderGame(0,1.8)
+  for (const row of s.hazards) expect(row[0].position.y).toBeGreaterThan(0)
+})
+
+it('288 最短冷卻的整局尖板皆有模型', () => {
+  const s = scene<{logic:{solo:string; press:(id:string,t:number)=>boolean}; plates:Group[]}>(ship,{dropCooldownMs:900})
+  let count = 0
+  for (let t=0;t<30;t+=.91) {
+    expect(s.logic.press(s.logic.solo,t)).toBe(true)
+    count++
+  }
+  s.renderGame(0,30)
+  expect(s.plates.filter(m=>m.visible)).toHaveLength(count)
+})
+
+it.each([1,2,3,4])('197 手機生命與坦克開局位置對齊 %i 命', startingHealth => {
+  const s = scene<{status:(id:string)=>string; tanks:Map<string,Group>}>(tank,{startingHealth})
+  s.renderGame(0,0)
+  for (const [id,m] of s.tanks) {
+    expect(s.status(id)).toContain(startingHealth+' 命')
+    expect(Math.hypot(m.position.x,m.position.z)).toBeCloseTo(5.1)
+  }
+})
+
+it.each([400,850])('290 兩隊場景的移動危險物與判定同步，暈眩 %i ms', stunMs => {
+  const s = scene<{logic:{hazards:(t:number)=>{x:number;z:number}[]}; rigs:{hazards:Object3D[]}[]}>(axes,{stunMs})
+  for (const time of [0,1.5,4]) {
+    s.renderGame(.05,time)
+    for (const rig of s.rigs) {
+      expect(rig.hazards.map(({position:{x,z}})=>({x,z}))).toEqual(s.logic.hazards(time))
+    }
+  }
+})
+
+it('247 八人局每人六鏢，所有落空的吸盤都看得見', () => {
+  const s = scene<{logic:import('./247-suction-darts/logic').Logic; stuck:Object3D[]}>(suction,{ammoCapacity:6},8)
+  const g = s.logic
+  g.players[g.solo].x = -4
+  for (let i=0;i<6;i++) {
+    for (const [j,id] of g.crew.entries()) {
+      Object.assign(g.players[id],{x:j-2,z:i-2})
+      expect(g.press(id,i)).toBe(true)
+    }
+    g.step(.05,i+.6)
+  }
+  expect(g.stuck).toHaveLength(42)
+  s.renderGame(0,6)
+  expect(s.stuck.filter(m=>m.visible)).toHaveLength(42)
+})
+
+it('255 拖曳隊四人合計 12 分，畫面應與正規化結算的 6 分相同', () => {
+  const s = scene<{logic:import('./255-towed-river/logic').Logic; extraHud(g:CanvasRenderingContext2D):void}>(river,{},5)
+  const g = s.logic
+  for (const id of g.crew) g.players[id].score = 3
+  expect(g.crew.reduce((sum,id)=>sum+g.scores()[id],0)).toBe(6)
+  const line = vi.spyOn(draw,'statusLine').mockImplementation(()=>{})
+  try {
+    s.extraHud({} as CanvasRenderingContext2D)
+    expect(line.mock.calls[0][1]).toContain('拖曳隊 6')
+  } finally {
+    line.mockRestore()
+  }
+})
+
+it.each([60,80,100])('139 終點 %i 公尺時，終點線外沒有不會碰到的水雷', finish => {
+  const s = scene(fish,{finish})
+  const mines = s.field.children.filter(m => m instanceof Mesh && m.material.color.getHex()===0x343d4d)
+  const passed = [16,29,43,59,73,88].filter(d=>d<finish).length
+  expect(mines).toHaveLength(passed*2)
+  for (const m of mines) expect(m.position.z).toBeGreaterThan(-finish*.27)
+})

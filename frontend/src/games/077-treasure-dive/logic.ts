@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 import { physics } from '@/sdk'
 
 /** 海域邏輯座標（主畫面 1920×1080） */
@@ -474,18 +475,12 @@ export class TreasureDiveLogic {
     // 6. 玩家收集寶藏（緊急上浮中不可撿取）
     const remainingTreasures: Treasure[] = []
     for (const t of this.treasures) {
-      let collector: Diver | null = null
-      let bestDist = Infinity
-      for (const d of diverList) {
-        if (d.surfacing) continue
+      const collector = nearest(diverList, d => {
+        if (d.surfacing) return
         if (physics.circlesOverlap(d.body.x, d.body.y, d.body.r, t.x, t.y, t.r)) {
-          const dist = Math.hypot(d.body.x - t.x, d.body.y - t.y)
-          if (dist < bestDist) {
-            bestDist = dist
-            collector = d
-          }
+          return Math.hypot(d.body.x - t.x, d.body.y - t.y)
         }
-      }
+      }, this.rng)
       if (collector) {
         collector.score += t.value
         collector.lastPickupAt = now

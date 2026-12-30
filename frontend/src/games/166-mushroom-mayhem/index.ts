@@ -14,4 +14,4 @@ class Game extends ExpansionRound{
  protected scores(){return this.logic.scores()}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,this.logic.giant?'巨大化 '+Math.max(0,this.logic.until-this.now).toFixed(1)+' 秒':'尋找強化道具')}
 }
-export default defineGame({gameId:"166-mushroom-mayhem",thumbnail:"🍄",instructions:["移動到方塊旁按敲擊，九個方塊只有一個含強化道具。","拾取強化道具巨大化6秒，推搖桿決定直線衝撞方向，直到碰牆停下；被巨人撞到淘汰。","巨化結束方塊重新生成，60秒最後存活者獲勝。"],controller:{"type":"joystick","actionButton":"敲擊"},scoring:{unit:"存活"},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"166-mushroom-mayhem",thumbnail:"🍄",instructions:({powerSeconds})=>["移動到方塊旁按敲擊，九個方塊只有一個含強化道具。","拾取強化道具巨大化"+(powerSeconds?" "+powerSeconds+" 秒":"")+"，推搖桿決定直線衝撞方向，直到碰牆停下；被巨人撞到淘汰。","巨化結束方塊重新生成，60秒最後存活者獲勝。"],controller:{"type":"joystick","actionButton":"敲擊"},scoring:{unit:"存活"},create:ctx=>new Game(ctx)})

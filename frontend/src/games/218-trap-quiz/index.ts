@@ -14,4 +14,4 @@ protected visual(id:string){const t=this.logic.phase(),solo=id===this.logic.solo
 protected extraHud(g:CanvasRenderingContext2D){const t=this.logic.phase();draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(t<5?'觀察物件':t<9?'出題者選問題':'數一數：'+this.names[Math.max(0,this.logic.question)]+(t>=14?' 正解 '+this.logic.answers[this.logic.round][Math.max(0,this.logic.question)]:'？')),27);if(t>=9)draw.text(g,'1　　2　　3　　4　　5　　6',960,190,26,'#ffffff')}
 protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"218-trap-quiz",thumbnail:"❓",instructions:["先記住三種物件的數量。","出題者選一個問題，其他人選答案。","答錯淘汰，三輪後至少一人存活隊伍勝。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"218-trap-quiz",thumbnail:"❓",instructions: ({ rounds }) => ["先記住三種物件的數量。","出題者選一個問題，其他人選答案。",(rounds ? `共 ${rounds} 輪，` : "")+"答錯淘汰，最後至少一人存活就贏。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -85,4 +85,4 @@ class Game extends ExpansionRound{
  protected reconnect(id:string){this.sync(id)}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'剩餘 '+this.logic.survivors.length+' 人',32)}
 }
-export default defineGame({gameId:'129-snowball-arena',thumbnail:'❄️',instructions:['連按動作鍵五次造出雪球；此時容易遭到攻擊。','用搖桿滾動雪球養大，再按動作鍵朝面向推射；越大擊飛越遠、移動越慢。','兩顆雪球相撞會抵消。掉下平台就淘汰，60秒仍存活者並列勝利。'],controller:{type:'joystick',actionButton:'造球／推射'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'129-snowball-arena',thumbnail:'❄️',instructions:({buildPresses})=>['連按'+(buildPresses?' '+buildPresses+' 次':'')+'動作鍵造出雪球；此時容易遭到攻擊。','用搖桿滾動雪球養大，再按動作鍵朝面向推射；越大擊飛越遠、移動越慢。','兩顆雪球相撞會抵消。掉下平台就淘汰，60秒仍存活者並列勝利。'],controller:{type:'joystick',actionButton:'造球／推射'},scoring:{unit:'生存分'},create:ctx=>new Game(ctx)})

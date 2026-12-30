@@ -491,10 +491,10 @@ return {kind:'grid',title:'點擊圖塊順時針旋轉',rows:ROWS,cols:COLS,art:
 export default defineGame({
   gameId: '053-rotate-fit',
   thumbnail: '🔄',
-  instructions: [
+  instructions: ({ questionCount }) => [
     '大螢幕上每人一座 3D 對位轉盤，四塊立體積木都被轉歪了',
     '在手機點對應的格子（A1/A2/B1/B2），積木順時針轉 90° 喀噠嵌入凹槽',
-    `共 ${QUESTIONS}（預設） 題、每題 ${ROUND_TIME} 秒，越早全部對齊完成分數越高（100/80/65…）`,
+    (questionCount ? `共 ${questionCount} 題，` : '') + `每題 ${ROUND_TIME} 秒，越早全部對齊分數越高（100/80/65…）`,
   ],
   controller: { type: 'touchpad', mode: 'grid', rows: ROWS, cols: COLS },
   scoring: { unit: '分' },

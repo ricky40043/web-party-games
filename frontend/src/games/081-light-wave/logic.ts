@@ -1,3 +1,4 @@
+import { nearest } from '@/sdk/nearest'
 /**
  * 081 光波對決：純邏輯模組（不碰 DOM）。
  * - 2～8 人共用高空霓虹圓形能量舞台（physics.spawnRing 出生）
@@ -123,7 +124,7 @@ export class LightWaveLogic {
   constructor(
     readonly ids: string[],
     readonly duration: number,
-    _random: () => number = Math.random,
+    private readonly rng: () => number = Math.random,
     readonly waveCooldownMs = WAVE_COOLDOWN,
   ) {
     const spots = physics.spawnRing(ids.length, CX, CY, SPAWN_R)
@@ -307,19 +308,11 @@ export class LightWaveLogic {
         continue
       }
 
-      let hitTarget: WavePlayer | null = null
-      let bestDistSq = Infinity
-
-      for (const p of aliveList) {
-        if (p.id === w.ownerId) continue
-        const hitR = p.r + w.r
+      const hitTarget = nearest(aliveList, p => {
+        if (p.id === w.ownerId) return
         const dSq = pointToSegmentDistSq(p.x, p.y, w.prevX, w.prevY, w.x, w.y)
-        if (dSq <= hitR * hitR && dSq < bestDistSq) {
-          bestDistSq = dSq
-          hitTarget = p
-        }
-      }
-
+        if (dSq <= (p.r + w.r) ** 2) return dSq
+      }, this.rng)
       if (hitTarget) {
         // 施加強力擊退衝量
         hitTarget.vx += w.dirX * WAVE_KNOCKBACK

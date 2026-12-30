@@ -14,4 +14,4 @@ protected visual(id:string){return {kind:'text' as const,title:'合作搬運',te
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'已送回 '+this.logic.crystals.filter(q=>q.gone).length+'/'+this.logic.crystals.length+'｜踏板需隊友持續站立')}
 
 }
-export default defineGame({gameId:"249-crystal-switches",thumbnail:"💠",instructions:["隊友站在踏板上開啟側門。","其他人搬水晶回中央；拾取後可從側區退出。","合作送回九枚。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"249-crystal-switches",thumbnail:"💠",instructions: ({ perZone }) => ["隊友站在踏板上開啟側門。","其他人搬水晶回中央；拾取後可從側區退出。",perZone ? `合作送回 ${perZone*3} 枚水晶。` : "合作送回所有水晶。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

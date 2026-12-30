@@ -12,7 +12,7 @@ export class BuggyLogic{
  step(dt:number,now:number){const popped:string[]=[],bumps:string[]=[];if(this.over(now))return {popped,bumps}
  const d=Math.max(0,Math.min(.08,dt)),n=Math.max(1,Math.ceil(d/.02)),h=d/n
  for(let k=0;k<n;k++){const a=this.alive.map(id=>this.cars[id])
- for(const p of a){const s=this.sticks.get(p.id);if(now>=p.stun){p.angle+=s.x*2.8*h;const v=s.y*5.6;p.vx=Math.sin(p.angle)*v;p.vy=Math.cos(p.angle)*v}else{p.vx=0;p.vy=0}p.x+=p.vx*h;p.y+=p.vy*h;const l=Math.hypot(p.x,p.y),limit=this.radius-p.r;if(l>limit){p.x*=limit/l;p.y*=limit/l;p.stun=now+.32;bumps.push(p.id)}}
+ for(const p of a){const s=this.sticks.get(p.id);if(now>=p.stun){p.angle-=s.x*2.8*h;const v=s.y*5.6;p.vx=Math.sin(p.angle)*v;p.vy=Math.cos(p.angle)*v}else{p.vx=0;p.vy=0}p.x+=p.vx*h;p.y+=p.vy*h;const l=Math.hypot(p.x,p.y),limit=this.radius-p.r;if(l>limit){p.x*=limit/l;p.y*=limit/l;p.stun=now+.32;bumps.push(p.id)}}
  const victims=new Set<Car>()
  for(const p of a){if(now<p.stun||this.sticks.get(p.id).y<.15)continue;const f=point(p,FRONT);for(const q of a){if(p===q)continue;const b=point(q,-REAR);if(Math.hypot(f.x-b.x,f.y-b.y)<.68)victims.add(q)}}
  for(const q of victims){q.outAt=now;this.clear(q.id);popped.push(q.id)}

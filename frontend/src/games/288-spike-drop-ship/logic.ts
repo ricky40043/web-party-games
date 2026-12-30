@@ -2,6 +2,8 @@ import {SoloRound,clamp} from '@/sdk/round-216-base'
 type Plate={angle:number;length:number;at:number;done:boolean}
 export class Logic extends SoloRound{
  constructor(ids:string[],random:()=>number,duration:number,readonly dropCooldownMs=1.25){super(ids,random,duration)}
+ // 尖板落地後仍有碰撞，每次投放都需要獨立模型。
+ get maxPlates() { return Math.ceil(this.duration / this.dropCooldownMs) }
  angle=0;plates:Plate[]=[];count=0
  press(id:string,now:number){if(id!==this.solo||!this.can(id,now,this.dropCooldownMs))return false;this.plates.push({angle:this.angle,length:[4,6,5][this.count++%3],at:now+.75,done:false});this.players[id].last=now;return true}
  danger(q:Plate,p:{x:number;z:number}){const side=p.x*Math.cos(q.angle)-p.z*Math.sin(q.angle),along=p.x*Math.sin(q.angle)+p.z*Math.cos(q.angle);return Math.abs(side)<.55&&along>=-.25&&along<=q.length+.25}
