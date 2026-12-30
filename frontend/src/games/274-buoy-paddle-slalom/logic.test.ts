@@ -17,3 +17,17 @@ it.each([65,80,101])('超過 %i 米時隊伍與個人進度皆停在本局終點
    for (const id of team) expect(g.players[id].score).toBe(finish)
  }
 })
+
+it('結算說明顯示全隊距離：名次較前的隊不會看起來比較低，分數與名次不變', () => {
+ for (const n of [2,3,5,7,8]) for (const lead of [0,1]) {
+  const ids=Array.from({length:n},(_,i)=>'p'+i),g=new Logic(ids,()=>.42,60,101)
+  g.boats[lead].z=101.2;g.boats[1-lead].z=54.37
+  g.step(0,41.26)
+  const shown=g.details()
+  for (const id of ids) expect(shown[id]).toBe(g.teamOf[id]===lead ? `${lead?'藍隊':'紅隊'} 101 米・41.3 秒抵達` : `${lead?'紅隊':'藍隊'} 54.3 米`)
+  const totals=g.members.map(m=>m.reduce((s,id)=>s+g.scores()[id],0))
+  expect(totals[lead]).toBeCloseTo(101); expect(totals[1-lead]).toBeCloseTo(54.37)
+ }
+ const late=new Logic(['a','b','c'],()=>.42,60,101);late.boats[0].z=100.99;late.boats[1].z=30;late.step(0,60)
+ expect(late.details().a).toBe('紅隊 100.9 米') // 沒到終點不會四捨五入成 101
+})
