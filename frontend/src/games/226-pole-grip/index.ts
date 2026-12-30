@@ -15,4 +15,4 @@ protected status(id:string){return (this.logic.readyGrip[id]?'下拉＋抓握':'
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'向上回位 → 下拉並按抓握｜'+this.logic.goal+'步登頂',27)}
 
 }
-export default defineGame({gameId:"226-pole-grip",thumbnail:"🧗",instructions:["先向上推搖桿回位。","向下推搖桿並按抓握，向上爬一步。","反覆回位與抓握，先到20步勝。"],controller:{"type":"joystick","actionButton":"抓握下拉"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"226-pole-grip",thumbnail:"🧗",instructions: ({ goal }) => ["先向上推搖桿回位。","向下推搖桿並按抓握，向上爬一步。","反覆回位與抓握，"+(goal ? `先到 ${goal} 步` : "先到頂端")+"就贏。"],controller:{"type":"joystick","actionButton":"抓握下拉"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

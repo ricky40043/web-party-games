@@ -15,4 +15,4 @@ protected visual(id:string){const s=this.logic.puzzles[this.logic.teamOf[id]],h=
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅隊 '+this.logic.puzzles[0].score+'/'+this.logic.goal+'　｜　藍隊 '+this.logic.puzzles[1].score+'/'+this.logic.goal+'')}
 protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"222-cube-couplers",thumbnail:"🧊",instructions:["搖桿每次轉動半塊90度。","隊友控制兩半；單人隊按鍵切換半塊。","方向對齊保持0.35秒合體，先三對勝。"],controller:{"type":"joystick","actionButton":"切換／確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"222-cube-couplers",thumbnail:"🧊",instructions: ({ goal }) => ["搖桿每次轉動半塊90度。","隊友控制兩半；單人隊按鍵切換半塊。","對齊 0.35 秒就合體，"+(goal ? `先完成 ${goal} 對` : "先完成指定對數")+"就贏。"],controller:{"type":"joystick","actionButton":"切換／確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

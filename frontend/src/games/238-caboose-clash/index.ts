@@ -13,4 +13,4 @@ protected status(id:string){return this.logic.players[id].out?'已淘汰':'剩 '
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'尾節受擊扣一節｜車頭受擊暈眩｜注意友軍',26)}
 protected teams(){return this.logic.teamMap()}
 }
-export default defineGame({gameId:"238-caboose-clash",thumbnail:"🚂",instructions:["移動並面向對手，按伸拳。","車頭受擊只暈眩，尾節受擊扣一節；友軍也會受擊。","保住己方車節，失去三節淘汰。"],controller:{"type":"joystick","actionButton":"伸拳"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"238-caboose-clash",thumbnail:"🚂",instructions: ({ startingHealth }) => ["移動並面向對手，按伸拳。","車頭受擊只暈眩，尾節受擊扣一節；友軍也會受擊。",(startingHealth ? `每人 ${startingHealth} 節，` : "")+"車節掉光就淘汰。"],controller:{"type":"joystick","actionButton":"伸拳"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
