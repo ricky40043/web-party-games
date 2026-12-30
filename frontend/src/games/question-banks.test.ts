@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import words from './304-who-is-spy/words.json'
 import trivia from './310-trivia-king/questions.json'
 import duel from './313-qa-duel/questions.json'
+import names from './zh-names.json'
 
 // 審查時確認過的題庫錯誤，避免改回去。
 const triviaOf = (id: number) => trivia.find(q => q.id === id)!
@@ -22,7 +23,7 @@ it('310 題目沒有第二個正確選項', () => {
   expect(triviaOf(137).options).not.toContain('平滑肌') // 立毛肌就是平滑肌
   expect(triviaOf(77).options).not.toContain('無線電波') // 無線電波同樣逃不出黑洞
   expect(triviaOf(35).question).toContain('不四捨五入') // 3.141 與 3.142
-  expect(triviaOf(261).question).not.toContain('Lobamba') // 行政首都是 Mbabane
+  expect(triviaOf(261).question).toContain('墨巴本') // 行政首都，不是立法首都洛班巴
   expect(triviaOf(20).question).not.toContain('唯一') // 河馬、犀牛等也不會跳
 })
 
@@ -48,4 +49,57 @@ it('313 答案符合史實與現況', () => {
   expect(duelOf(525).correct).toBe('障礙與跑步') // 巴黎奧運後障礙取代馬術
   expect(duelOf(601).question).toContain('哪一座城市')
   for (const q of duel) expect(q.options, String(q.id)).toContain(q.correct)
+})
+
+const countries: Record<string, string> = names.countries
+const capitals: Record<string, string> = names.capitals
+const elements: Record<string, string> = names.elements
+const texts = (q: { question: string; options: string[] }) => [q.question, ...q.options]
+
+it('譯名對照表沒有兩個名稱譯成同一個詞', () => {
+  for (const table of [countries, capitals, elements]) expect(new Set(Object.values(table)).size).toBe(Object.keys(table).length)
+  expect(Object.keys(elements)).toHaveLength(118)
+})
+
+it('310 沒有殘留英文名稱，只留元素符號與通用縮寫', () => {
+  const allowed = new Set([...Object.keys(elements), 'DNA', 'NASA', 'Pi', 'pH', 'atm', 'm', 's'])
+  for (const q of trivia) for (const t of [...texts(q), q.explanation])
+    for (const w of t.match(/[A-Za-zÀ-ÖØ-öø-ž]+/g) ?? []) expect(allowed.has(w), `${q.id}：${t}`).toBe(true)
+})
+
+it('310 國名、首都、元素都照對照表，答案正確且選項不重複', () => {
+  const countryNames = new Set(Object.values(countries))
+  const capitalNames = new Set(Object.values(capitals))
+  const symbolOf = Object.fromEntries(Object.entries(elements).map(([s, n]) => [n, s]))
+  let checked = 0
+  for (const q of trivia) {
+    expect(new Set(q.options).size, String(q.id)).toBe(4)
+    const answer = q.options[q.correct]
+    let m
+    if ((m = q.question.match(/^「(.+)」是哪一個國家的首都？$/))) {
+      expect(capitalNames.has(m[1]), m[1]).toBe(true)
+      for (const o of q.options) expect(countryNames.has(o), o).toBe(true)
+      expect(q.explanation).toBe(`${m[1]}是${answer}的首都。`)
+    } else if ((m = q.question.match(/^從地理分區來看，(.+)位於哪一洲？$/))) {
+      expect(countryNames.has(m[1]), m[1]).toBe(true)
+      expect(q.explanation).toBe(`${m[1]}位於${answer}。`)
+    } else if ((m = q.question.match(/^化學元素「(.+)」的元素符號是什麼？$/))) expect(answer).toBe(symbolOf[m[1]])
+    else if ((m = q.question.match(/^化學元素「(.+)」的原子序是多少？$/))) expect(q.explanation).toBe(`${m[1]}的原子序是 ${answer}，元素符號為 ${symbolOf[m[1]]}。`)
+    else if ((m = q.question.match(/^元素符號「(.+)」代表哪一種化學元素？$/))) expect(answer).toBe(elements[m[1]])
+    else continue
+    checked++
+  }
+  expect(checked).toBe(737)
+  expect(new Set(trivia.map(q => q.question)).size).toBe(trivia.length)
+})
+
+it('310 翻譯沒有更動任何答案索引', () => {
+  let h = 0
+  for (const q of trivia) h = (Math.imul(h, 31) + q.correct + 1) | 0
+  expect(h).toBe(767775420)
+})
+
+it('310 首都題避開有爭議或已過時的說法', () => {
+  for (const id of [191, 475]) expect(triviaOf(id).question).not.toContain('首都')
+  expect(triviaOf(255).question).toContain('和平城') // 赤道幾內亞 2026/1 遷都
 })
