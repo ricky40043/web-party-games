@@ -6,7 +6,7 @@ import { catalogById } from '@/catalog'
 import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { audioSettings } from '@/sdk/audio'
 import { musicTrackLabel, sortMusicTrackValues } from '@/sdk/custom-tracks'
-import { hostQuality, type QualityMode, type QualitySnapshot } from '@/sdk/three/quality'
+import { hostQuality, type QualityMode, type QualitySnapshot, type QualityTier } from '@/sdk/three/quality'
 import {
   hostArtStyle,
   getDetailedAvailability,
@@ -189,9 +189,37 @@ watch(
 watch(
   () => round.value?.gameId,
   async (id) => {
-    // 說明畫面還在時就先下載地面、天空和佈景，第一局才不會從一片平塗開始
-    if (id) void preloadGameAssets(id)
     game.value = id ? await loadGame(id).catch(() => null) : null
+  },
+  { immediate: true },
+)
+
+// 說明畫面還在時就依目前畫質先下載地面、天空和佈景；換款、切換畫質／風格、離場或卸載時立即取消舊佇列
+let preloadAbort: AbortController | null = null
+const cancelPreload = () => {
+  preloadAbort?.abort()
+  preloadAbort = null
+}
+const preloadKey = computed(() => {
+  const id = round.value?.gameId
+  void artStyleSnap.value
+  if (!id || hostArtStyle.resolveEffective(id) !== 'detailed') return ''
+  return `${id}|${qualitySnap.value.activeTier}`
+})
+watch(
+  preloadKey,
+  (key, _prev, onCleanup) => {
+    cancelPreload()
+    if (!key) return
+    const sep = key.lastIndexOf('|')
+    const id = key.slice(0, sep)
+    const tier = key.slice(sep + 1) as QualityTier
+    const controller = new AbortController()
+    preloadAbort = controller
+    void preloadGameAssets(id, { signal: controller.signal, tier })
+    onCleanup(() => {
+      if (preloadAbort === controller) cancelPreload()
+    })
   },
   { immediate: true },
 )
@@ -229,6 +257,7 @@ onMounted(() => {
   ensureRuntime()
 })
 onBeforeUnmount(() => {
+  cancelPreload()
   destroyRuntime()
   socket.setInputHandler(null)
   socket.setLiveRoundProvider(null)

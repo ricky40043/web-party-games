@@ -3,7 +3,7 @@ import path from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { DETAILED_READY_GAMES, hostArtStyle } from './art-style'
 import { resolveAssetVariant } from './asset-system'
-import { OWN_SCENE_ASSETS, preloadGameAssets, preloadIds } from './preload'
+import { OWN_SCENE_ASSETS, preloadGameAssets, preloadIds, preloadUrls, resetPreloadCacheForTest } from './preload'
 
 const THEMED = [...DETAILED_READY_GAMES].find((id) => !OWN_SCENE_ASSETS[id])!
 const GAMES = path.resolve(__dirname, '../../games')
@@ -72,6 +72,138 @@ it('伺服器回 503 時不算下載完成，下一回合會再試，成功後�
   expect(fetchMock.mock.calls.map(([u]) => u).sort()).toEqual([...failed].sort())
   fetchMock.mockClear()
   await fresh.preloadGameAssets(THEMED)
+  expect(fetchMock).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+it('低畫質只預載底圖、自發光圖與天空，切換回中畫質時只補下載略過的貼圖', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+
+  const low085 = preloadUrls('085-two-axis-taxi', 'low')
+  expect(low085.some((u) => u.includes('asphalt_033/map.jpg'))).toBe(true)
+  expect(low085.some((u) => u.includes('tiles_141/map.jpg'))).toBe(true)
+  expect(low085.some((u) => u.endsWith('.hdr'))).toBe(true)
+  expect(low085.some((u) => u.includes('normalMap.jpg') || u.includes('roughnessMap.jpg'))).toBe(false)
+
+  const low101 = preloadUrls('101-dragon-raid', 'low')
+  expect(low101.some((u) => u.includes('lava_004/emissiveMap.jpg'))).toBe(true)
+  expect(low101.some((u) => u.includes('normalMap.jpg') || u.includes('roughnessMap.jpg'))).toBe(false)
+
+  const get = vi.fn(async () => undefined)
+  await preloadGameAssets('085-two-axis-taxi', { get, tier: 'low' })
+  const firstUrls = get.mock.calls.map(([u]) => u)
+  expect(firstUrls.sort()).toEqual([...low085].sort())
+
+  get.mockClear()
+  await preloadGameAssets('085-two-axis-taxi', { get, tier: 'medium' })
+  const restUrls = get.mock.calls.map(([u]) => u)
+  expect(restUrls.length).toBeGreaterThan(0)
+  expect(restUrls.every((u) => u.includes('normalMap.jpg') || u.includes('roughnessMap.jpg'))).toBe(true)
+  vi.restoreAllMocks()
+})
+
+it('取消預載會立即停止未開始佇列、傳遞 abort signal 且不汙染共用快取', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const controller = new AbortController()
+  const started: { url: string; signal?: AbortSignal; resolve: () => void; reject: (err: unknown) => void }[] = []
+
+  const get = vi.fn((url: string, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
+    started.push({ url, signal, resolve, reject })
+  }))
+
+  const job = preloadGameAssets('090-turntable', { get, signal: controller.signal, tier: 'medium' })
+  expect(started.length).toBe(3)
+  controller.abort()
+
+  expect(started.every((item) => item.signal?.aborted)).toBe(true)
+  // 第 1 個模擬標準 AbortError，第 2 個故意忽略 signal 在 abort 後才 resolve，第 3 個在 abort 後 reject
+  started[0].reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+  started[1].resolve()
+  started[2].reject(new Error('late network error'))
+  await job
+
+  // 取消後未開始的 URL 絕不被發起下載
+  expect(get).toHaveBeenCalledTimes(3)
+
+  // 下次重進同款，被中止與未開始的檔案都能完整重新下載
+  const expectedAll = preloadUrls('090-turntable', 'medium')
+  const get2 = vi.fn(async () => undefined)
+  await preloadGameAssets('090-turntable', { get: get2, tier: 'medium' })
+  expect(get2.mock.calls.map(([u]) => u).sort()).toEqual([...expectedAll].sort())
+  vi.restoreAllMocks()
+})
+
+it('換款時舊款中止後的晚到 reject 不會刪掉新款的共用貼圖快取', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  const sharedUrl = '/game-assets/materials/asphalt_033/map.jpg'
+  const aController = new AbortController()
+  const bController = new AbortController()
+  const resolversA = new Map<string, { resolve: () => void; reject: (e: unknown) => void }>()
+  const resolversB = new Map<string, { resolve: () => void; reject: (e: unknown) => void }>()
+
+  const getA = vi.fn((url: string) => new Promise<void>((resolve, reject) => {
+    resolversA.set(url, { resolve, reject })
+  }))
+  const getB = vi.fn((url: string) => new Promise<void>((resolve, reject) => {
+    if (url === sharedUrl) resolversB.set(url, { resolve, reject })
+    else resolve()
+  }))
+
+  const jobA = preloadGameAssets('085-two-axis-taxi', { get: getA, signal: aController.signal, tier: 'low' })
+  expect(resolversA.has(sharedUrl)).toBe(true)
+
+  // 先讓 A 完成其中一個非共用檔案，確保 abort 發生在它已完成之後
+  const tilesMapUrl = '/game-assets/materials/tiles_141/map.jpg'
+  expect(resolversA.has(tilesMapUrl)).toBe(true)
+  resolversA.get(tilesMapUrl)?.resolve()
+  await new Promise((r) => setTimeout(r, 0))
+
+  aController.abort()
+  const jobB = preloadGameAssets('068-obstacle-run', { get: getB, signal: bController.signal, tier: 'low' })
+  // A 中止後，共用檔案 B 必須能重新發起下載
+  expect(resolversB.has(sharedUrl)).toBe(true)
+
+  // 先讓 B 成功完成共用檔案，再讓 A 的舊請求延遲 reject
+  resolversB.get(sharedUrl)?.resolve()
+  await jobB
+  resolversA.forEach(({ reject }) => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })))
+  await jobA
+
+  // 再進一次 085：已完成且未受汙染的 sharedUrl 不應重抓，tilesMapUrl 也已下載完成不重抓
+  const getCheck = vi.fn(async () => undefined)
+  await preloadGameAssets('085-two-axis-taxi', { get: getCheck, tier: 'low' })
+  expect(getCheck.mock.calls.map(([u]) => u)).not.toContain(sharedUrl)
+  expect(getCheck.mock.calls.map(([u]) => u)).not.toContain(tilesMapUrl)
+  vi.restoreAllMocks()
+})
+
+it('帶 AbortSignal 與低畫質時，遇 HTTP 404 或 503 仍會在下次重試', async () => {
+  resetPreloadCacheForTest()
+  vi.spyOn(hostArtStyle, 'resolveEffective').mockReturnValue('detailed')
+  let broken = true
+  const fetchMock = vi.fn(async (url: string) => {
+    const status = broken ? (url.endsWith('.hdr') ? 404 : 503) : 200
+    return new Response('{}', { status })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  const controller = new AbortController()
+  await preloadGameAssets('085-two-axis-taxi', { signal: controller.signal, tier: 'low' })
+  const failed = fetchMock.mock.calls.map(([u]) => u)
+  expect(failed.length).toBeGreaterThan(0)
+  expect(failed.some((u) => u.includes('normalMap.jpg') || u.includes('roughnessMap.jpg'))).toBe(false)
+
+  broken = false
+  fetchMock.mockClear()
+  await preloadGameAssets('085-two-axis-taxi', { signal: controller.signal, tier: 'low' })
+  expect(fetchMock.mock.calls.map(([u]) => u).sort()).toEqual([...failed].sort())
+
+  fetchMock.mockClear()
+  await preloadGameAssets('085-two-axis-taxi', { signal: controller.signal, tier: 'low' })
   expect(fetchMock).not.toHaveBeenCalled()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
