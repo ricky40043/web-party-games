@@ -6,6 +6,7 @@ import { GameRuntime } from '@/sdk/runtime'
 import game305 from './305-draw-and-guess'
 import { INK_PALETTE } from './305-draw-and-guess/logic'
 import game308 from './308-party-bingo'
+import game314 from './314-time-bomb-topic'
 import game315 from './315-rhythm-word-chain'
 import game316 from './316-bopomofo-blitz'
 import game317 from './317-word-chain-arena'
@@ -175,6 +176,26 @@ describe('303～317 局部更新審查', () => {
     env.runtime.step(1)
     expect(replays(core, 'pb-pop', () => call.click())).toBe(true)
     expect(core.textContent).not.toBe(first)
+    env.runtime.destroy()
+  })
+
+  it('314 引爆後有人斷線造成重畫，震動與閃光仍播完；下一次引爆會重播', async () => {
+    const env = await boot(game314, 4, { inputMode: 0, rounds: 3 })
+    const root = env.stage.querySelector<HTMLElement>('[data-phase]') ?? (env.stage.querySelector('.ps-root') as HTMLElement)
+    const flash = () => env.stage.querySelector<HTMLElement>('[style*="tb-flash"]')
+    const untilBoom = (want: boolean) => { for (let i = 0; i < 400 && !!flash() !== want; i++) env.runtime.step(0.25) }
+    untilBoom(true)
+    const first = flash()
+    expect(first).not.toBeNull()
+    env.runtime.playerConnection('p4', false)
+    expect(flash()).toBe(first)
+    expect(root.style.animation).toContain('tb-screen-shake')
+
+    untilBoom(false)
+    expect(root.style.animation).not.toContain('tb-screen-shake')
+    untilBoom(true)
+    expect(flash()).not.toBeNull()
+    expect(flash()).not.toBe(first)
     env.runtime.destroy()
   })
 
