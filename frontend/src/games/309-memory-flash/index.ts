@@ -76,6 +76,9 @@ const MEMORY_FLASH_CSS = `
   justify-content: center;
   overflow: hidden;
 }
+/* 觀察圖也依舞台高度縮放：扣掉頂欄、提示、進度條與底部名單，圖的底邊才不會被名單裁掉 */
+.mf-scene-frame.mf-observe-scene { max-width: min(780px, calc((100cqh - 280px) * 16 / 9)); }
+.mf-scene-frame.mf-observe-scene.mf-has-solo { max-width: min(780px, calc((100cqh - 410px) * 16 / 9)); }
 .mf-scene-inner {
   width: 100%;
   height: 100%;
@@ -274,6 +277,8 @@ const MEMORY_FLASH_CSS = `
   .mf-action-btn { font-size: clamp(15px, 1.15cqw, 18px); padding: 8px 16px; }
   .mf-hint-pill { font-size: clamp(17px, 1.35cqw, 22px); padding: 8px 18px; }
   .mf-scene-frame { max-width: min(88%, 980px); }
+  .mf-scene-frame.mf-observe-scene { max-width: min(88%, 980px, calc((100cqh - 280px) * 16 / 9)); }
+  .mf-scene-frame.mf-observe-scene.mf-has-solo { max-width: min(88%, 980px, calc((100cqh - 410px) * 16 / 9)); }
   .mf-question-text { font-size: clamp(28px, 2.7cqw, 42px); }
   .mf-option-text { font-size: clamp(20px, 1.85cqw, 28px); }
   .mf-player-chip { min-width: 0; max-width: clamp(144px, 11.5cqw, 220px); flex: 0 1 auto; }
