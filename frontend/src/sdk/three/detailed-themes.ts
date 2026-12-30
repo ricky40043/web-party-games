@@ -165,6 +165,15 @@ export interface GameDetailedProfile {
   skipProps?: boolean
   /** 是否跳過場邊 3D 觀眾 */
   skipCrowd?: boolean
+  /** 長賽道等場地的淨空範圍（公尺）：遠景物件與觀眾落在裡面就不擺，避免站在跑道上或擋住選手 */
+  keepClear?: KeepClearArea
+}
+
+export interface KeepClearArea { minX: number; maxX: number; minZ: number; maxZ: number }
+
+/** margin 是物件本身的大略半徑，大石頭只有邊緣伸進賽道也算 */
+export function blocksKeepClear(area: KeepClearArea | undefined, x: number, z: number, margin: number): boolean {
+  return !!area && x > area.minX - margin && x < area.maxX + margin && z > area.minZ - margin && z < area.maxZ + margin
 }
 
 /**
@@ -242,7 +251,7 @@ export const GAME_DETAILED_PROFILES: Record<string, GameDetailedProfile> = {
   '066-sled-edge': { theme: 'snow', backdropRadius: 30, skipCrowd: true },
   '067-kart-dash': { theme: 'city', backdropRadius: 28 },
   '068-obstacle-run': { theme: 'meadow', backdropRadius: 28 },
-  '069-mini-triathlon': { theme: 'beach', backdropRadius: 32 },
+  '069-mini-triathlon': { theme: 'beach', backdropRadius: 32, keepClear: { minX: -4, maxX: 108, minZ: -13, maxZ: 45 } },
   '070-burning-bridge': { theme: 'dungeon', backdropRadius: 24 },
   '071-bumper-cars': { theme: 'city', backdropRadius: 22 },
   '072-coin-rush': { theme: 'meadow', backdropRadius: 22 },

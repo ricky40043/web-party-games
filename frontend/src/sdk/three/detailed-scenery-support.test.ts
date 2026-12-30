@@ -1,12 +1,22 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { collectSupportSurfaces, findSupportSurfaceY, shouldPlaceEnhancerBackdrop } from './detailed-enhancer'
+import { blocksKeepClear, GAME_DETAILED_PROFILES } from './detailed-themes'
 
 describe('detailed-enhancer 支撐面與懸空佈景防護', () => {
   it('113–295 有獨立 sceneryLayer 且非 flat 時，禁止在前景疊放 props 與 crowd', () => {
     expect(shouldPlaceEnhancerBackdrop({ hasSceneryLayer: () => true, flat: undefined })).toBe(false)
     expect(shouldPlaceEnhancerBackdrop({ hasSceneryLayer: () => false, flat: undefined })).toBe(true)
     expect(shouldPlaceEnhancerBackdrop({ hasSceneryLayer: () => true, flat: {} as never })).toBe(true)
+  })
+
+  it('069 長賽道的淨空範圍擋掉跑道上的石頭、樹和觀眾，遠景石頭照擺', () => {
+    const area = GAME_DETAILED_PROFILES['069-mini-triathlon'].keepClear
+    expect(blocksKeepClear(area, 80.6, -7, 7.25)).toBe(true) // 原本壓在跑步賽道上的大石頭
+    expect(blocksKeepClear(area, 59, -12, 4.4)).toBe(true)
+    expect(blocksKeepClear(area, 55.6, -1.3, 1)).toBe(true)
+    expect(blocksKeepClear(area, 65, -43.6, 7.25)).toBe(false)
+    expect(blocksKeepClear(undefined, 0, 0, 5)).toBe(false)
   })
 
   it('BoxGeometry 地面與看台回傳真實頂面高度，落在地面外回傳 null', () => {

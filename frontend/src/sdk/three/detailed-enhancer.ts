@@ -1,7 +1,7 @@
 import { attachOaks } from './oak'
 import * as THREE from 'three'
 import { AssetManager, type ModelPlacement } from './asset-system'
-import { DETAILED_THEMES, GAME_DETAILED_PROFILES, type DetailedThemeConfig } from './detailed-themes'
+import { blocksKeepClear, DETAILED_THEMES, GAME_DETAILED_PROFILES, type DetailedThemeConfig } from './detailed-themes'
 import { createSurfaceTexture } from './procedural-textures'
 import type { FlatBackdrop } from './flat-backdrop'
 import { hostArtStyle, DETAILED_READY_GAMES } from './art-style'
@@ -483,6 +483,7 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
           const r = baseRadius * spec.radiusScale
           const x = center.x + Math.sin(a) * r
           const z = center.z + Math.cos(a) * r
+          if (blocksKeepClear(profile?.keepClear, x, z, spec.height * 0.5)) continue
           let y = spec.yOffset ?? 0
           if (supportSurfaces && !allowFloating) {
             const supportY = findSupportSurfaceY(supportSurfaces, x, z)
@@ -521,6 +522,7 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
         const r = baseRadius * crowdSpec.radiusScale + (i % 2) * 1.1
         const x = center.x + Math.sin(a) * r
         const z = center.z + Math.cos(a) * r
+        if (blocksKeepClear(profile?.keepClear, x, z, 1)) continue
         const supportY = findSupportSurfaceY(supportSurfaces, x, z)
         if (supportY === null) continue
         const role = CROWD_IDS[i % CROWD_IDS.length]

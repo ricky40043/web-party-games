@@ -31,12 +31,14 @@ const bot: Bot = async (page, index, host) => {
         exits: intact.filter(next => adjacent(tile, next)).length,
         distance: Math.hypot(tile.x - player.x, tile.y - player.y),
       })).filter(choice => choice.exits > 0)
-        .sort((a, b) => a.exits - b.exits || a.distance - b.distance)
+        // 四人走固定路線的備案沿用原規則；其他人數先往出路多的格子走，免得一開始就走進死路。
+        .sort((a, b) => (board.players.length === 4 ? a.exits - b.exits : b.exits - a.exits) || a.distance - b.distance)
       const plan = board.players.length === 4 ? plannedRoute : undefined
       const position = plan?.indexOf(player.tile) ?? -1
       const planned = plan && position >= 0 ? board.tiles[plan[position + 1]] : undefined
       const next = planned?.state === 'intact' ? planned : route[0]?.tile ?? exits[0] ?? current
-      const leave = position === 0 || current.crackTimer < (index % 2 ? 0.56 : 0.41)
+      // 八人時取樣較慢，站著等地板快裂完才走會來不及；非四人固定路線一律馬上離開。
+      const leave = !plan || position === 0 || current.crackTimer < (index % 2 ? 0.56 : 0.41)
       const goal = leave ? next : current
       const dx = goal.x - player.x
       const dy = goal.y - player.y
