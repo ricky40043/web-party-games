@@ -620,11 +620,24 @@ function workBuzzer(b: Buzzer, dt: number) {
 }
 
 const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
+/** 成績太長時先省略中間段（頭尾保留，最後一段通常是比名次的分數），再只留最後一段，最後才截斷。 */
+export function shortStat(width: (text: string) => number, stat: string, room: number): string {
+  if (width(stat) <= room) return stat
+  const parts = stat.split(/\s*[·・｜．]\s*/).filter(Boolean)
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1]!
+    for (const s of [`${parts[0]} · ${last}`, last]) if (width(s) <= room) return s
+  }
+  const chars = [...stat]
+  while (chars.length > 1 && width(`${chars.join('')}…`) > room) chars.pop()
+  return `${chars.join('')}…`
+}
+
 /**
  * 一張名次卡的排版：優先單行完整顯示名字；放不下時縮字或改為兩行（名字在上、成績在下）；
  * 降到最低字級（14px）仍超出才從尾端安全截斷並加「…」，不硬切、不破壞 emoji。
  */
-export function layoutRankCard(measure: (text: string, size: number) => number, fullName: string, stat: string, cardW: number, compact: boolean) {
+export function layoutRankCard(measure: (text: string, size: number) => number, fullName: string, stat: string, cardW: number, compact: boolean): { name: string; nameSize: number; statSize: number; twoLines: boolean; stat?: string } {
   const clean = fullName.trim()
   const chars = [...clean]
   const left = 58, right = 12, gap = 8
@@ -644,10 +657,12 @@ export function layoutRankCard(measure: (text: string, size: number) => number, 
 
   // 第二步：兩行模式，整條寬度給名字並先縮字求完整顯示
   let statSize = 18
-  while (statSize > 12 && measure(stat, statSize) > room) statSize--
+  while (statSize > 14 && measure(stat, statSize) > room) statSize--
+  const shown = shortStat((s) => measure(s, statSize), stat, room)
+  const cut = shown === stat ? undefined : shown
   for (let nameSize = 20; nameSize >= 14; nameSize--) {
     if (measure(clean, nameSize) <= room) {
-      return { name: clean, nameSize, statSize, twoLines: true }
+      return { name: clean, nameSize, statSize, twoLines: true, stat: cut }
     }
   }
 
@@ -657,10 +672,10 @@ export function layoutRankCard(measure: (text: string, size: number) => number, 
   for (let len = chars.length - 1; len >= 1; len--) {
     const candidate = `${chars.slice(0, len).join('')}${ellipsis}`
     if (measure(candidate, minNameSize) <= room) {
-      return { name: candidate, nameSize: minNameSize, statSize, twoLines: true }
+      return { name: candidate, nameSize: minNameSize, statSize, twoLines: true, stat: cut }
     }
   }
-  return { name: ellipsis, nameSize: minNameSize, statSize, twoLines: true }
+  return { name: ellipsis, nameSize: minNameSize, statSize, twoLines: true, stat: cut }
 }
 
 /** 共用底部即時排名膠囊條（2～8 人緊湊防重疊） */
@@ -694,7 +709,7 @@ export function drawHudRankBar(
 
     const card = layoutRankCard((text, size) => { g.font = `800 ${size}px ${HUD_FONT}`; return g.measureText(text).width }, p.name, entry.stat, cardW, compact)
     draw.text(g, card.name, x + 58, y + (card.twoLines ? 21 : 34), card.nameSize, '#ffffff', 'left')
-    if (card.twoLines) draw.text(g, entry.stat, x + 58, y + 47, card.statSize, '#fde047', 'left')
+    if (card.twoLines) draw.text(g, card.stat ?? entry.stat, x + 58, y + 47, card.statSize, '#fde047', 'left')
     else draw.text(g, entry.stat, x + cardW - 12, y + 34, card.statSize, '#fde047', 'right')
   })
 }
@@ -704,12 +719,23 @@ export function layoutPodiumRow(
   name: string,
   stat: string,
   innerW = 460,
-): { name: string; nameSize: number; statSize: number } {
+): { name: string; nameSize: number; statSize: number; twoLines?: boolean; stat?: string } {
   const chars = [...name]
   const gap = 16
   const medalLeft = 66
   const rightPad = 8
   const usable = Math.max(80, innerW - medalLeft - rightPad)
+
+  // 名字會被截短時改兩行：名字在上、成績在下，兩者都完整
+  if (measure(chars.slice(0, 8).join(''), 18) + gap + measure(stat, 16) > usable) {
+    let nameSize = 18, statSize = 16
+    while (nameSize > 14 && measure(name, nameSize) > usable) nameSize--
+    while (statSize > 14 && measure(stat, statSize) > usable) statSize--
+    const shown = shortStat((s) => measure(s, statSize), stat, usable)
+    let cut = chars.length
+    while (cut > 1 && measure(`${chars.slice(0, cut).join('')}…`, nameSize) > usable) cut--
+    return { name: measure(name, nameSize) <= usable ? name : `${chars.slice(0, cut).join('')}…`, nameSize, statSize, twoLines: true, stat: shown === stat ? undefined : shown }
+  }
 
   // 先嘗試維持 20px 成績與 22px 名字；放不下時依序縮成績字級（20→16）再縮名字字級（22→18）並安全截斷
   for (let statSize = 20; statSize >= 16; statSize--) {
@@ -766,7 +792,8 @@ export function drawPodiumHud(
     const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`
     draw.text(g, medal, px + 44, ry + 22, 23, '#ffffff')
     const row = layoutPodiumRow(measure, p.name, entry.stat, panelW - 28)
-    draw.text(g, row.name, px + 80, ry + 22, row.nameSize, '#ffffff', 'left')
+    draw.text(g, row.name, px + 80, ry + (row.twoLines ? 13 : 22), row.nameSize, '#ffffff', 'left')
+    if (row.twoLines) { draw.text(g, row.stat ?? entry.stat, px + 80, ry + 32, row.statSize, '#fde047', 'left'); return }
     draw.text(g, entry.stat, px + panelW - 22, ry + 22, row.statSize, '#fde047', 'right')
   })
 }

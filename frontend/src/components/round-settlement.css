@@ -53,7 +53,7 @@
   border-width: 2px;
 }
 :is(.round-settlement, [data-testid="practice-result-inline"]) li .truncate {
-  font-size: min(16px, calc(1.24 * var(--unit)));
+  font-size: calc(1.24 * var(--unit));
   line-height: 1.18;
   white-space: normal;
   overflow-wrap: anywhere;

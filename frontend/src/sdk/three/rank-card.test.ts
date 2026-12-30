@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layoutPodiumRow, layoutRankCard } from './stage'
+import { layoutPodiumRow, layoutRankCard, shortStat } from './stage'
 
 // 中文字約等於字級寬，英數約 0.58
 const measure = (t: string, size: number) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1 : 0.58), 0) * size
@@ -46,6 +46,39 @@ describe('名次卡排版', () => {
       const nameW = measure(c.name, c.nameSize), statW = measure('0 分', c.statSize)
       expect(58 + Math.max(nameW, statW)).toBeLessThanOrEqual(cardW - 11)
     }
+  })
+})
+
+// 結算文字補上比較值後，部分遊戲的成績變長
+const longDetails = ['39.5 層 · 最大連擊 13 · 17468 分', '5 份三明治 · 最大連擊 12 · 11025 分', '雪人王命中 12．打中雪人王 10 次・230.5 分', '平民・勝（Google Drive）第 7 輪出局', '3.83 圈（325.42 m）', '與 剛睡醒的星野愛（Aelynn） 正面對撞｜長度 4｜10 分']
+
+describe('很長的成績', () => {
+  it('8 人底部卡片不超出框、不小於 14px，並保留最後的比較分數', () => {
+    const cardW = (1920 - 96 - 14 * 7) / 8
+    for (const stat of longDetails) {
+      const c = layoutRankCard(measure, '偷偷摸摸的水獺', stat, cardW, true)
+      const shown = c.stat ?? stat
+      expect(58 + measure(shown, c.statSize), stat).toBeLessThanOrEqual(cardW - 11)
+      expect(c.statSize).toBeGreaterThanOrEqual(14)
+      expect(c.name).toBe('偷偷摸摸的水獺')
+      if (/[·・｜]\s*[\d.]+ 分$/.test(stat)) expect(shown.endsWith(stat.match(/[\d.]+ 分$/)![0]), shown).toBe(true)
+    }
+  })
+  it('頒獎排名改成兩行，名字和成績都完整', () => {
+    for (const stat of longDetails) for (const name of ['偷偷摸摸的水獺', '優雅的Kanami', '剛睡醒的星野愛（Aelynn）']) {
+      const row = layoutPodiumRow(measure, name, stat, 460)
+      if (!row.twoLines) continue
+      expect(row.name).toBe(name)
+      expect(66 + Math.max(measure(row.name, row.nameSize), measure(row.stat ?? stat, row.statSize)) + 8).toBeLessThanOrEqual(460)
+      expect(row.statSize).toBeGreaterThanOrEqual(14)
+    }
+    expect(layoutPodiumRow(measure, '優雅的Kanami', longDetails[0]!, 460).twoLines).toBe(true)
+  })
+  it('放得下就不動，放不下先省略中間', () => {
+    const w = (t: string) => measure(t, 14)
+    expect(shortStat(w, '3 份 · 1 分', 200)).toBe('3 份 · 1 分')
+    expect(shortStat(w, '39.5 層 · 最大連擊 13 · 17468 分', 145)).toBe('39.5 層 · 17468 分')
+    expect(w(shortStat(w, '沒有分隔號但是非常非常非常長的一段成績說明', 145))).toBeLessThanOrEqual(145)
   })
 })
 

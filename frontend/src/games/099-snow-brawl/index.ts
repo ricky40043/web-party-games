@@ -243,7 +243,16 @@ class SnowBrawl implements MiniGame {
     // 上方資訊
     const king = this.logic.fighter(kingId)
     draw.roundRect(g, 30, 20, 560, 90, 24, 'rgba(27,42,74,0.85)')
-    if (king) draw.text(g, `⛄ 雪人王 ${this.name(kingId)}　❤️ ${king.hp}/${king.maxHp}`, 310, 65, 32, '#fff')
+    if (king) {
+      const s = `⛄ 雪人王 ${this.name(kingId)}　❤️ ${king.hp}/${king.maxHp}`
+      let size = 32
+      // 名字長時縮字，留在 560px 底板內
+      for (; size > 18; size--) {
+        g.font = `800 ${size}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+        if ((g.measureText(s)?.width ?? 0) <= 520) break
+      }
+      draw.text(g, s, 310, 65, size, '#fff')
+    }
     // 右上角留給共用設定齒輪，排行面板不可伸進去。
     draw.roundRect(g, 1280, 20, 520, 90, 24, 'rgba(27,42,74,0.85)')
     const s = this.logic.scores()
