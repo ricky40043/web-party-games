@@ -1,3 +1,4 @@
+import fish from './139-fish-escape'
 import river from './255-towed-river'
 import { draw } from '@/sdk'
 import { expect, it, vi } from 'vitest'
@@ -195,4 +196,12 @@ it('255 拖曳隊四人合計 12 分，畫面應與正規化結算的 6 分相�
   } finally {
     line.mockRestore()
   }
+})
+
+it.each([60,80,100])('139 終點 %i 公尺時，終點線外沒有不會碰到的水雷', finish => {
+  const s = scene(fish,{finish})
+  const mines = s.field.children.filter(m => m instanceof Mesh && m.material.color.getHex()===0x343d4d)
+  const passed = [16,29,43,59,73,88].filter(d=>d<finish).length
+  expect(mines).toHaveLength(passed*2)
+  for (const m of mines) expect(m.position.z).toBeGreaterThan(-finish*.27)
 })

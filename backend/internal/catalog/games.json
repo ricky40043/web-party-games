@@ -4525,7 +4525,7 @@
       "options": [
         {
           "key": "sinkMs",
-          "label": "浮島下沉前等待（毫秒）",
+          "label": "下沉階段長度（毫秒）",
           "values": [
             650,
             800,
@@ -4591,7 +4591,7 @@
       "options": [
         {
           "key": "collisionMs",
-          "label": "碰撞暈眩（毫秒）",
+          "label": "車輛互撞暈眩（毫秒）",
           "values": [
             200,
             350,

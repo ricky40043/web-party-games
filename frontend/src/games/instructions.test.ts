@@ -7,6 +7,9 @@ import { TowerSmashLogic } from './113-tower-smash/logic'
 
 const entry = (number: number) => catalog.find(game => game.number === number)!
 const cases: [number, string, (value: number) => string][] = [
+  [129, 'buildPresses', n => '連按 ' + n + ' 次'],
+  [137, 'reloadMs', n => '等待 ' + n/1000 + ' 秒'],
+  [166, 'powerSeconds', n => '巨大化 ' + n + ' 秒'],
   [193, 'cannonCooldownMs', n => '巨砲冷卻 ' + n/1000 + ' 秒'],
   [274, 'finishDistance', n => '先到 ' + n + ' 米'],
   [229, 'stunMs', n => '暈眩 ' + n/1000 + ' 秒'],
@@ -78,6 +81,7 @@ describe('本局說明', () => {
   // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
   const fixedNumbers: Record<number, string[]> = {
     222: ['90','0.35'], 231: ['30'],
+    129: ['60'], 137: ['60'], 166: ['60'],
     247: ['0.4'], 1: ['3'], 2: ['0','5','3','1'], 6: ['3','25','3'], 25: ['3','4','1'],
     29: ['3','3','50','25','20','15','10','5','0'], 30: ['100','0.5','0'],
     44: ['3','3','1'], 53: ['3','1','2','1','2','90','10','100','80','65'], 244: ['3'],
@@ -165,4 +169,15 @@ it.each([0,1])('269、270 隊伍 %i 依對場方向回擊和強射', async side 
     expect(prompt).toContain('朝對方')
     expect(prompt).not.toContain('上推')
   }
+})
+
+it('132、134 選項標明實際調整的階段與碰撞類別', () => {
+  expect(entry(132).options?.find(o=>o.key==='sinkMs')?.label).toContain('下沉階段')
+  expect(entry(134).options?.find(o=>o.key==='collisionMs')?.label).toContain('車輛互撞')
+})
+
+it('155 說明只有同一軌道的隊員會暈眩', async () => {
+  const text = instructionsFor(await loadGame(entry(155).gameId)).join('')
+  expect(text).toContain('同一軌道')
+  expect(text).not.toContain('附近隊員')
 })
