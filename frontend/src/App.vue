@@ -16,8 +16,10 @@ const route=useRoute()
 const touchDevice = isTouchDevice()
 const showPhoneSetup = computed(() => touchDevice && !blockingDialog.value &&
   (route.name === 'home' || route.name === 'join' || route.name === 'play'))
-onMounted(() => { if(route.name!=='practice')socket.connect() })
-watch(()=>route.name,(name,previous)=>{if(name==='practice')socket.disconnect();else if(previous==='practice')socket.connect()})
+/** 單機頁不進房間，不需要伺服器連線；離開單機頁才連 */
+const offline=(name:unknown)=>name==='practice'||name==='solo-party'
+onMounted(() => { if(!offline(route.name))socket.connect() })
+watch(()=>route.name,(name,previous)=>{if(offline(name))socket.disconnect();else if(offline(previous))socket.connect()})
 
 const toastClass = (kind: string) =>
   ({
@@ -45,7 +47,7 @@ const toastClass = (kind: string) =>
         </div>
       </TransitionGroup>
     </div>
-    <div v-if="blockingDialog && route.name!=='practice'" class="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-6 backdrop-blur">
+    <div v-if="blockingDialog && !offline(route.name)" class="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-6 backdrop-blur">
       <div class="card w-full max-w-sm bg-[#2a1d5c] text-center">
         <div class="text-4xl">😵</div>
         <h2 class="mt-3 text-xl font-black">{{ blockingDialog.title }}</h2>
