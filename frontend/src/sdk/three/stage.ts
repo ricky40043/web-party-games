@@ -619,7 +619,7 @@ function workBuzzer(b: Buzzer, dt: number) {
   b.ch.pin(holding ? { leftHand: pinOn(b.lamp, { x: 0.04, y: 0.1, z: -0.06 }, { fingers: { x: -0.15, y: -0.12, z: 1 }, palm: { x: 0, y: -1, z: 0 }, fist: 0 }) } : null)
 }
 
-const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
+export const HUD_FONT = '"PingFang TC","Noto Sans TC",system-ui,sans-serif'
 /** 成績太長時先省略中間段（頭尾保留，最後一段通常是比名次的分數），再只留最後一段，最後才截斷。 */
 export function shortStat(width: (text: string) => number, stat: string, room: number): string {
   if (width(stat) <= room) return stat
@@ -726,8 +726,8 @@ export function layoutPodiumRow(
   const rightPad = 8
   const usable = Math.max(80, innerW - medalLeft - rightPad)
 
-  // 名字會被截短時改兩行：名字在上、成績在下，兩者都完整
-  if (measure(chars.slice(0, 8).join(''), 18) + gap + measure(stat, 16) > usable) {
+  // 一行放不下全名時改兩行：名字在上、成績在下，兩者都完整（不固定截字數，旁邊有空位就寫全名）
+  if (measure(name, 18) + gap + measure(stat, 16) > usable) {
     let nameSize = 18, statSize = 16
     while (nameSize > 14 && measure(name, nameSize) > usable) nameSize--
     while (statSize > 14 && measure(stat, statSize) > usable) statSize--
@@ -737,27 +737,13 @@ export function layoutPodiumRow(
     return { name: measure(name, nameSize) <= usable ? name : `${chars.slice(0, cut).join('')}…`, nameSize, statSize, twoLines: true, stat: shown === stat ? undefined : shown }
   }
 
-  // 先嘗試維持 20px 成績與 22px 名字；放不下時依序縮成績字級（20→16）再縮名字字級（22→18）並安全截斷
-  for (let statSize = 20; statSize >= 16; statSize--) {
-    const statW = measure(stat, statSize)
-    const nameMaxW = usable - gap - statW
-    if (nameMaxW <= 0) continue
-    const fullChars = Math.min(8, chars.length)
-    for (let nameSize = 22; nameSize >= 18; nameSize--) {
-      const fullText = chars.slice(0, fullChars).join('')
-      if (measure(fullText, nameSize) <= nameMaxW) {
-        return { name: fullText, nameSize, statSize }
-      }
-    }
-    const nameSize = 18
-    if (measure(chars.slice(0, Math.min(4, chars.length)).join(''), nameSize) <= nameMaxW || statSize === 16) {
-      let cut = Math.min(8, chars.length)
-      while (cut > 1 && measure(`${chars.slice(0, cut).join('')}…`, nameSize) > nameMaxW) cut--
-      const candidate = cut === chars.length ? chars.join('') : `${chars.slice(0, cut).join('')}…`
-      return { name: candidate, nameSize, statSize }
-    }
-  }
-  return { name: chars.slice(0, 4).join(''), nameSize: 18, statSize: 16 }
+  // 維持 20px 成績與 22px 名字；放不下時先縮名字（22→18）再縮成績（20→16）。上面已確認最小字級放得下
+  for (let statSize = 20; statSize > 16; statSize--)
+    for (let nameSize = 22; nameSize >= 18; nameSize--)
+      if (measure(name, nameSize) + gap + measure(stat, statSize) <= usable) return { name, nameSize, statSize }
+  let nameSize = 22
+  while (nameSize > 18 && measure(name, nameSize) + gap + measure(stat, 16) > usable) nameSize--
+  return { name, nameSize, statSize: 16 }
 }
 
 /** 共用頒獎典禮 HUD（頂部標題 + 右下完整排名卡，不遮中央 3D 頒獎台） */

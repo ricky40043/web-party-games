@@ -83,6 +83,17 @@ describe('很長的成績', () => {
 })
 
 describe('頒獎台完整排名卡排版', () => {
+  it('旁邊有空位時不切名字：超過 8 個字也寫全名', () => {
+    for (const name of ['膨脹的Yumeka', '低調的Isadora', '發光的Goblyn', '冷靜的大衛·馬丁尼茲', '拍照很兇的星野愛（Vega）'])
+      for (const stat of ['9 分', '6 節 / 32 擊', '紅隊 城堡剩 15 點']) for (const innerW of [460, 392]) {
+        const row = layoutPodiumRow(measure, name, stat, innerW)
+        expect(row.name, `${name}／${stat}`).toBe(name)
+        const used = row.twoLines
+          ? Math.max(measure(row.name, row.nameSize), measure(row.stat ?? stat, row.statSize))
+          : measure(row.name, row.nameSize) + 16 + measure(stat, row.statSize)
+        expect(used, `${name}／${stat}`).toBeLessThanOrEqual(innerW - 66 - 8 + 0.01)
+      }
+  })
   it('長名字與 026 長成績之間至少保留 16px 間距不黏字', () => {
     const innerW = 488 - 28
     const available = innerW - 66 - 8

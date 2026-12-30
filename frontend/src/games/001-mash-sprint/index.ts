@@ -8,6 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
+import { HUD_FONT, layoutPodiumRow } from '@/sdk/three/stage'
 import { FINISH, MashSprintLogic } from './logic'
 import { buildStadium, TRACK_LEN, type StadiumRefs } from './stadium'
 
@@ -454,6 +455,10 @@ class MashSprint implements MiniGame {
       const py = height - panelH - 32
       draw.roundRect(g, px, py, panelW, panelH, 24, 'rgba(15, 23, 42, 0.82)', 'rgba(255,255,255,0.28)', 3)
       draw.text(g, '完整排名', px + panelW / 2, py + 30, 26, '#fde047')
+      const measure = (text: string, size: number) => {
+        g.font = `800 ${size}px ${HUD_FONT}`
+        return g.measureText(text).width
+      }
       ranks.forEach((entry, i) => {
         const p = this.ctx.player(entry.id)
         if (!p) return
@@ -461,9 +466,10 @@ class MashSprint implements MiniGame {
         draw.roundRect(g, px + 14, ry, panelW - 28, rowH - 8, 14, 'rgba(255,255,255,0.08)', p.hex, 2)
         const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`
         draw.text(g, medal, px + 44, ry + 23, 24, '#ffffff')
-        draw.text(g, p.name.slice(0, 6), px + 80, ry + 23, 24, '#ffffff', 'left')
         const stat = entry.finishedAt !== null ? `${entry.finishedAt.toFixed(2)}s` : `${entry.steps} 步`
-        draw.text(g, stat, px + panelW - 26, ry + 23, 22, '#fde047', 'right')
+        const row = layoutPodiumRow(measure, p.name, stat, panelW - 28)
+        draw.text(g, row.name, px + 80, ry + (row.twoLines ? 13 : 23), row.nameSize, '#ffffff', 'left')
+        draw.text(g, row.stat ?? stat, row.twoLines ? px + 80 : px + panelW - 26, ry + (row.twoLines ? 33 : 23), row.statSize, '#fde047', row.twoLines ? 'left' : 'right')
       })
     }
   }
