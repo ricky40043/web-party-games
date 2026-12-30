@@ -7,6 +7,20 @@ import { TowerSmashLogic } from './113-tower-smash/logic'
 
 const entry = (number: number) => catalog.find(game => game.number === number)!
 const cases: [number, string, (value: number) => string][] = [
+  [1, 'finishSteps', n => '先跑完 ' + n + ' 步'],
+  [2, 'rounds', n => '共 ' + n + ' 輪'],
+  [2, 'windowMs', n => '在 ' + n/1000 + ' 秒內'],
+  [6, 'energyPerTurn', n => '每圈發 ' + n + ' kJ'],
+  [25, 'sequenceLength', n => '從 ' + n + ' 個開始'],
+  [29, 'darts', n => '每人 ' + n + ' 鏢'],
+  [30, 'shots', n => '共 ' + n + ' 發'],
+  [32, 'fusePercent', n => '引信 ' + 8*n/100 + '～' + 15*n/100 + ' 秒'],
+  [44, 'bombPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
+  [53, 'questionCount', n => '共 ' + n + ' 題'],
+  [194, 'goal', n => '先得 ' + n + ' 分'],
+  [197, 'startingHealth', n => '中彈 ' + n + ' 次'],
+  [218, 'rounds', n => '共 ' + n + ' 輪'],
+  [244, 'rounds', n => '共 ' + n + ' 輪'],
   [18, 'comboAt', n => '第 ' + (n + 1) + ' 拍起多 10%'],
   [206, 'finishDistance', n => '滑到 ' + n + ' 公尺'],
   [208, 'warningMs', n => '果實在 ' + n / 1000 + ' 秒後落下'],
@@ -59,6 +73,9 @@ describe('本局說明', () => {
   // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
   const fixedNumbers: Record<number, string[]> = {
     222: ['90','0.35'], 231: ['30'],
+    1: ['3'], 2: ['0','5','3','1'], 6: ['3','25','3'], 25: ['3','4','1'],
+    29: ['3','3','50','25','20','15','10','5','0'], 30: ['100','0.5','0'],
+    44: ['3','3','1'], 53: ['3','1','2','1','2','90','10','100','80','65'], 244: ['3'],
     18: ['300','200','100'], 208: ['30'], 212: ['30'],
     12: ['0', '3', '2', '1'], 14: ['1', '0.5'], 19: ['300', '200', '100'],
     20: ['3', '2', '1', '1'], 28: ['3', '2', '5'], 33: ['300', '200', '100'],
@@ -85,7 +102,9 @@ describe('本局說明', () => {
 
   it('未載入時不顯示，原有固定說明不受影響', async () => {
     expect(instructionsFor(null)).toEqual([])
-    const game = await loadGame(entry(1).gameId)
+    const sprint = await loadGame(entry(1).gameId)
+    expect(instructionsFor(sprint, {rounds: 2})).toEqual(instructionsFor(sprint, {}))
+    const game = await loadGame(entry(3).gameId)
     expect(instructionsFor(game, {rounds: 2})).toEqual(game.instructions)
   })
 

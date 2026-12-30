@@ -534,9 +534,9 @@ class QuickFishing implements MiniGame {
 export default defineGame({
   gameId: '002-quick-fishing',
   thumbnail: '🎣',
-  instructions: [
-    `共 ${ROUNDS} 輪，盯著大螢幕上的浮標`,
-    '出現大大的「！」時馬上按手機按鈕拉竿',
+  instructions: ({ rounds, windowMs }) => [
+    rounds ? `共 ${rounds} 輪，盯著大螢幕上的浮標` : '盯著大螢幕上的浮標',
+    windowMs ? `看到「！」，在 ${windowMs/1000} 秒內按拉竿` : '看到「！」馬上按拉竿',
     '太早按會嚇跑魚，這輪 0 分',
     '每輪最快 5 分、第二 3 分、其他有釣到 1 分',
   ],

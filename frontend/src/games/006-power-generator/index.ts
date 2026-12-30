@@ -8,7 +8,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { BULBS, bulbsLit, KJ_PER_BULB, KJ_PER_TURN, PowerLogic, TAU } from './logic'
+import { BULBS, bulbsLit, KJ_PER_BULB, PowerLogic, TAU } from './logic'
 import { buildPowerPlantStage, type PowerPlantStage } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -374,9 +374,9 @@ class PowerGenerator implements MiniGame {
 export default defineGame({
   gameId: '006-power-generator',
   thumbnail: '⚡',
-  instructions: [
+  instructions: ({ energyPerTurn }) => [
     '手機是發電機搖桿：手指按住在圓盤上順時針畫圓，驅動 3D 動物賣力搖轉發電！',
-    `預設每轉一圈發 ${KJ_PER_TURN} kJ 電，每 ${KJ_PER_BULB} kJ 充能點亮巨型燈泡與遠景城市`,
+    (energyPerTurn ? `每圈發 ${energyPerTurn} kJ，` : '') + `每 ${KJ_PER_BULB} kJ 點亮一顆燈泡`,
     '時間到時總電量最多的人登上 3D 頒獎台獲勝（穩穩地轉最划算）',
   ],
   controller: { type: 'touchpad', mode: 'crank' },

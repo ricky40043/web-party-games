@@ -9,7 +9,7 @@ import {
   type PlayerInput,
 } from '@/sdk'
 import { HeldWeapon } from '@/sdk/three/weapons'
-import { BOMB_PENALTY, FruitLogic, itemPos, type Pt } from './logic'
+import { FruitLogic, itemPos, type Pt } from './logic'
 import {
   BOARD_H,
   BOARD_W,
@@ -581,10 +581,10 @@ class FruitSlice implements MiniGame {
 export default defineGame({
   gameId: '044-fruit-slice',
   thumbnail: '🍉',
-  instructions: [
+  instructions: ({ bombPenalty }) => [
     '大螢幕上每人一座 3D 切果木台，熱帶水果會從下方拋上來',
     '在手機上快速劃線揮出 3D 發光刀光，劃過自己果台的水果就切開 +1',
-    `一刀連切多顆有連段加成，切到 💣 扣 ${BOMB_PENALTY}（預設） 分；時間到分數最高者勝`,
+    '連切有加分。' + (bombPenalty === undefined ? '小心炸彈！' : bombPenalty ? `切到炸彈扣 ${bombPenalty} 分。` : '切到炸彈不扣分。') + '時間到分數最高者勝',
   ],
   controller: { type: 'touchpad', mode: 'free' },
   scoring: { unit: '分' },

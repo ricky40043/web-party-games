@@ -13,4 +13,4 @@ protected status(id:string){return Math.abs(this.logic.ball.x-this.logic.station
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜合作得分 '+this.logic.total)}
 
 }
-export default defineGame({gameId:"244-fan-balloon-route",thumbnail:"🎐",instructions:["主氣球從左向右飛行。","到你的風扇範圍時按吹風調整高度。","三輪合作撞破小氣球，金色值3分。"],controller:{"type":"joystick","actionButton":"吹風"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"244-fan-balloon-route",thumbnail:"🎐",instructions: ({ rounds }) => ["主氣球從左向右飛行。","到你的風扇範圍時按吹風調整高度。",(rounds ? `共 ${rounds} 輪，` : "")+"合作撞破小氣球，金色值3分。"],controller:{"type":"joystick","actionButton":"吹風"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

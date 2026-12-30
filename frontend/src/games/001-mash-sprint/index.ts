@@ -503,10 +503,10 @@ class MashSprint implements MiniGame {
 export default defineGame({
   gameId: '001-mash-sprint',
   thumbnail: '🏃',
-  instructions: [
+  instructions: ({ finishSteps }) => [
     '看到 GO 就狂按手機上的大按鈕，驅動你的 3D 動物選手全力奔跑！',
     '按得越快跑步動畫越快，還會噴出衝刺煙塵與速度線',
-    `先衝破 100（預設） 步終點彩帶登上 3D 頒獎台的人獲勝！`,
+    finishSteps ? `先跑完 ${finishSteps} 步的人獲勝！` : '先跑到終點的人獲勝！',
   ],
   controller: { type: 'single-button', label: '衝刺！' },
   scoring: { unit: '步' },

@@ -484,10 +484,10 @@ class Firework implements MiniGame {
 export default defineGame({
   gameId: '030-firework',
   thumbnail: '🎆',
-  instructions: [
-    `共 ${SHOTS}（預設） 發煙火，每發高度和速度都不同`,
+  instructions: ({ shots }) => [
+    (shots ? `共 ${shots} 發煙火，` : '') + '每發高度和速度都不同',
     '煙火升到最高點的瞬間按下引爆，每發只能按一次',
-    '越接近最高點分數越高（滿分 100，差 0.5 秒以上 0 分），比 5 發總分',
+    '越接近最高點分數越高（滿分 100，差 0.5 秒以上 0 分），比總分',
   ],
   controller: { type: 'single-button', label: '引爆！' },
   scoring: { unit: '分' },

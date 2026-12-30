@@ -505,9 +505,9 @@ function lerpAngle(a: number, b: number, t: number): number {
 export default defineGame({
   gameId: '025-memory-lights',
   thumbnail: '🚦',
-  instructions: [
+  instructions: ({ sequenceLength }) => [
     '中央 3D 記憶燈塔的 4 顆燈柱會依序發亮並奏出音階，記住順序！',
-    '輪到你時在手機上照順序按出來，從 3 個開始，每輪多 1 個',
+    '照順序按燈，' + (sequenceLength ? `從 ${sequenceLength} 個開始，` : '') + '每輪多 1 個',
     '按錯一顆就出局（保留紀錄）；記得越長越高分，同長度按得越快越前面',
   ],
   controller: {

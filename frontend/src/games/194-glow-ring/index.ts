@@ -14,4 +14,4 @@ class Game extends BatchStage<Logic>{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'內圈 '+this.logic.total(0)+'/'+this.logic.goal+'　｜　外圈 '+this.logic.total(1)+'/'+this.logic.goal+'')}
  protected teams(){return this.logic.teamOf}
 }
-export default defineGame({gameId:"194-glow-ring",thumbnail:"🥊",instructions:["兩方各有八個拳擊球，只有亮起的球能得分。","搖桿控制角色沿環移動，靠近亮球再按拳擊。","單人走內圈，多人走外圈合作；先得20分或時間到最多分勝。"],controller:{"type":"joystick","actionButton":"拳擊"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"194-glow-ring",thumbnail:"🥊",instructions: ({ goal }) => ["兩方各有八個拳擊球，只有亮起的球能得分。","搖桿控制角色沿環移動，靠近亮球再按拳擊。","單人對抗多人，"+(goal ? `先得 ${goal} 分` : "先達目標")+"或時間到分數最高就贏。"],controller:{"type":"joystick","actionButton":"拳擊"},scoring:{unit:"分"},create:ctx=>new Game(ctx)})

@@ -9,7 +9,7 @@ import {
   type MiniGame,
   type PlayerInput,
 } from '@/sdk'
-import { FUSE_MAX_MS, HotPotatoLogic, type PotatoEvent } from './logic'
+import { FUSE_MIN_MS, FUSE_MAX_MS, HotPotatoLogic, type PotatoEvent } from './logic'
 import { buildVolcanoArena, type VolcanoArenaRefs } from './scene3d'
 
 const PODIUM_SEC = 5.5
@@ -589,9 +589,9 @@ class HotPotato implements MiniGame {
 export default defineGame({
   gameId: '032-hot-potato',
   thumbnail: '💣',
-  instructions: [
+  instructions: ({ fusePercent }) => [
     '炸彈在大家之間順時針傳遞，手機顯示「快按！」時按一下就傳給下一位',
-    '引信 8～15 秒隨機，爆炸時拿著炸彈的人出局；時間到時炸彈也會爆炸',
+    (fusePercent ? `引信 ${FUSE_MIN_MS*fusePercent/100000}～${FUSE_MAX_MS*fusePercent/100000} 秒，` : '引信長短隨機，') + '爆炸時拿著的人出局，時間到也會爆炸',
     '每輪重新開始，剩最後一人勝出；出局越晚名次越好',
   ],
   controller: { type: 'single-button', label: '傳！' },
