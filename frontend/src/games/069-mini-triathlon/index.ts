@@ -1,3 +1,4 @@
+import { tiedRanks } from '@/sdk/ranks'
 import { stepToTime } from '@/sdk/physics'
 import * as THREE from 'three'
 import {
@@ -461,12 +462,13 @@ class MiniTriathlonGame implements MiniGame {
   }
 
   private currentRanks(): three.RankItem[] {
-    return this.logic.rankings().map((id, i) => {
+    const ids = this.logic.rankings(), rank = tiedRanks(ids.map((id) => this.logic.scoreOf(this.logic.getAthlete(id)!)))
+    return ids.map((id, i) => {
       const a = this.logic.getAthlete(id)!
       const info = STAGE_INFO[a.stage]
       return {
         id,
-        rank: i + 1,
+        rank: rank[i],
         score: this.logic.scoreOf(a),
         stat: a.finishedAt !== null ? `🏁${a.finishedAt.toFixed(2)}s` : a.disconnected ? '⚠️ 斷線' : `${info.icon}${Math.floor(a.x)}m`,
       }

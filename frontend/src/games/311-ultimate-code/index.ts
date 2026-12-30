@@ -1,3 +1,4 @@
+import { championLabel } from '@/sdk/ranks'
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput, type RosterPlayer } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
@@ -644,7 +645,7 @@ function create(ctx: GameContext): MiniGame {
     } else if (isFinished && champ) {
       const champPlayer = resolveAvatarPlayer(champ.id, champ)
       spotlightHtml = renderSpotlightCardHtml(champPlayer, {
-        label: '本場冠軍',
+        label: championLabel(standings, '本場冠軍'),
         subtitle: `總分 ${champ.score}｜中彈 ${champ.hits} 次`,
         badge: '👑',
         view: 'full',
@@ -734,7 +735,7 @@ function create(ctx: GameContext): MiniGame {
         <div class="uc-status-bar" style="background:rgba(15,23,42,0.74);border:1.5px solid #facc15;">
           <div class="uc-finish-title">🏁 全部局數結束</div>
           <div class="uc-finish-body">
-            ${champ ? `👑 ${escapePartyHtml(champ.name)} 奪冠（${champ.score} 分 · 中彈 ${champ.hits} 次）` : '比賽結束'}
+            ${champ ? `${standings.filter((r) => r.rank === 1).length > 1 ? championLabel(standings, '') : `👑 ${escapePartyHtml(champ.name)} 奪冠`}（${champ.score} 分 · 中彈 ${champ.hits} 次）` : '比賽結束'}
           </div>
         </div>`
     } else {

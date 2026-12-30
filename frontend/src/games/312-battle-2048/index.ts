@@ -401,8 +401,9 @@ function create(ctx: GameContext): MiniGame {
     const cols = gridColumnsForCount(count)
     const compact = count > 4
     const ranked = engine.rankedPlayers()
+    const places = engine.placesOf(ranked)
     const rankMap = new Map<string, number>()
-    ranked.forEach((p, idx) => rankMap.set(p.id, idx + 1))
+    ranked.forEach((p, idx) => rankMap.set(p.id, places[idx]))
     const leader = ranked[0]
     const leaderScore = leader ? (engine.boards.get(leader.id)?.score ?? 0) : 0
     const secLeft = Math.ceil(engine.remainingSec)

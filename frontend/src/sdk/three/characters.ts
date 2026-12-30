@@ -663,6 +663,14 @@ export class PartyCharacter {
     if (this.labelSprite) this.labelSprite.position.y = LABEL_Y + by / Math.max(0.01, this.root.getWorldScale(new THREE.Vector3()).y)
   }
 
+  /** Number on the name plate: the seat number while playing, the rank (ties share one) on a podium. */
+  setLabelNumber(n: number) {
+    if (!this.labelSprite) return
+    const old = this.labelSprite.material
+    this.labelSprite.material = createNameplate(this.player.name, this.player.hex, n).material
+    old.map?.dispose(); old.dispose()
+  }
+
   setLabelVisible(visible: boolean) {
     if (this.labelSprite) this.labelSprite.visible = visible
   }
@@ -929,7 +937,7 @@ const _podiumQ = new THREE.Quaternion()
 const _podiumF = new THREE.Vector3()
 const CHEER_ACTIONS = new Set<string>(['victory', 'cheer', 'superhero'])
 
-function createNameplate(name: string, hex: string, laneNum: number): THREE.Sprite {
+function createNameplate(name: string, hex: string, num: number): THREE.Sprite {
   const canvas = document.createElement('canvas')
   const text = name.slice(0, 6), font = '800 26px "PingFang TC", "Noto Sans TC", system-ui, sans-serif'
   let g = canvas.getContext('2d')
@@ -958,7 +966,7 @@ function createNameplate(name: string, hex: string, laneNum: number): THREE.Spri
     g.font = '900 22px system-ui, sans-serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText(`${laneNum}`, 38, 37)
+    g.fillText(`${num}`, 38, 37)
 
     // 名字
     g.fillStyle = '#ffffff'

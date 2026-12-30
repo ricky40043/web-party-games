@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   capturedCanvasTimeline: undefined as AwardTimeline | undefined,
   capturedStageTimeline: undefined as AwardTimeline | undefined,
   mockAwardChildren: false,
+  labels: [] as number[],
 }))
 
 vi.mock('three', async () => {
@@ -95,6 +96,9 @@ vi.mock('@/sdk/three/characters', async () => {
       setFacing() {}
       setAnimation() {}
       setLabelVisible() {}
+      setLabelNumber(n: number) {
+        mocks.labels.push(n)
+      }
       update(dt: number) {
         mocks.charUpdateDts.push(dt)
       }
@@ -317,6 +321,7 @@ describe('總頒獎 3D 舞台與 2D 慶祝畫布同步及畫質保護', () => {
     mocks.lastCameraPos = null
     mocks.lastTrophyRotY = null
     mocks.charUpdateDts = []
+    mocks.labels = []
     mocks.particleUpdateDts = []
     mocks.confettiSpawns = []
     mocks.sparkSpawns = []
@@ -498,6 +503,37 @@ describe('總頒獎 3D 舞台與 2D 慶祝畫布同步及畫質保護', () => {
     cleanup()
     expect(removeSpy).toHaveBeenCalledWith('visibilitychange', visHandler)
 
+    canvasStub.restore()
+    scheduler.restore()
+  })
+
+  it.each([
+    ['兩人並列第一', [90, 90, 50, 10], [1, 1, 3, 4], '並列總冠軍：玩家a、玩家b', ['總冠軍', '總冠軍', '季軍']],
+    ['1、2、2、4', [90, 50, 50, 10], [1, 2, 2, 4], '總冠軍：玩家a', ['亞軍', '總冠軍', '亞軍']],
+    ['全部同分', [0, 0, 0, 0], [1, 1, 1, 1], '並列總冠軍：玩家a、玩家b、玩家c、玩家d', ['總冠軍', '總冠軍', '總冠軍']],
+    ['沒有同分', [90, 70, 50, 10], [1, 2, 3, 4], '總冠軍：玩家a', ['亞軍', '總冠軍', '季軍']],
+  ])('同分名次一致：%s', async (_, totals, ranks, title, podium) => {
+    const scheduler = installFakeRaf(0), canvasStub = createCanvas2dStub()
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const ids = ['a', 'b', 'c', 'd'], snap = finalSnapshot()
+    snap.players = ids.map(player)
+    snap.match!.standings = ids.map((playerId, i) => ({ playerId, total: totals[i], rank: ranks[i] }))
+    useRoomStore().applySnapshot(snap)
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const app = createApp(FinalStandings, { host: true })
+    app.use(pinia)
+    app.mount(el)
+    cleanup = () => {
+      app.unmount()
+      el.remove()
+    }
+    await nextTick()
+    scheduler.advance(200)
+    expect(el.querySelector('[data-testid="champion"]')!.textContent).toContain(title)
+    expect(mocks.labels).toEqual(ranks)
+    expect([...el.querySelectorAll('.leading-tight > div:first-child')].map((e) => e.textContent!.replace(/^\S+\s/, ''))).toEqual(podium)
     canvasStub.restore()
     scheduler.restore()
   })

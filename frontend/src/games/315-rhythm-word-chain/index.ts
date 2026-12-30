@@ -1,3 +1,4 @@
+import { championLabel } from '@/sdk/ranks'
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
@@ -450,7 +451,7 @@ function create(ctx: GameContext): MiniGame {
           hex: champRow?.hex ?? '#facc15',
         })
         return renderSpotlightCardHtml(champ, {
-          label: '🏆 本局結算冠軍',
+          label: championLabel(snap.standings, '🏆 本局結算冠軍'),
           subtitle: champRow ? `${champRow.score} 分｜最佳連擊 ×${champRow.bestCombo}` : `共接龍 ${snap.chainCount} 次`,
           badge: champRow ? `${champRow.score} 分` : '完成',
           view: 'full',

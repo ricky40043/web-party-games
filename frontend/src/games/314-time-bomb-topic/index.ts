@@ -1,3 +1,4 @@
+import { championLabel } from '@/sdk/ranks'
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
@@ -491,7 +492,7 @@ function create(ctx: GameContext): MiniGame {
         hex: champRow?.hex ?? '#facc15',
       })
       spotlightHtml = renderSpotlightCardHtml(champ, {
-        label: '🏁 最終冠軍',
+        label: championLabel(snap.standings, '🏁 最終冠軍'),
         subtitle: champRow ? `總分 ${champRow.score} 分｜僅爆炸 ${champRow.booms} 次` : '全部回合結束',
         badge: champRow ? `${champRow.score} 分` : '結束',
         view: 'full',

@@ -1,3 +1,4 @@
+import { tiedRanks } from '@/sdk/ranks'
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
@@ -294,6 +295,7 @@ function create(ctx: GameContext): MiniGame {
     const drawers = ctx.players.filter((p) => p.id !== engine.describerId)
     const isReveal = engine.phase !== 'drawing'
     const sorted = [...ctx.players].sort((a, b) => engine.scoreOf(b.id) - engine.scoreOf(a.id))
+    const ranks = tiedRanks(sorted.map((p) => engine.scoreOf(p.id)))
     const cols = drawers.length <= 2 ? drawers.length || 1 : drawers.length <= 4 ? 2 : 3
 
     const describerSpotlight = renderSpotlightCardHtml(describerInfo, {
@@ -326,7 +328,7 @@ function create(ctx: GameContext): MiniGame {
           glow: i === 0,
         })
         return `<div class="dg-rank-row">
-          <span style="width:20px;font-weight:900;font-size:12px;color:#fde68a;flex-shrink:0;">#${i + 1}</span>
+          <span style="width:20px;font-weight:900;font-size:12px;color:#fde68a;flex-shrink:0;">#${ranks[i]}</span>
           ${avatarHtml}
           <span style="flex:1;min-width:0;font-weight:800;font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;">${escapePartyHtml(p.name)}${g ? ` (${g})` : ''}</span>
           <span style="font-weight:900;font-size:14px;color:#fde68a;flex-shrink:0;">${engine.scoreOf(p.id)}</span>
