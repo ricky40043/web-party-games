@@ -5,6 +5,14 @@ import { PartyCharacter } from './characters'
 import { KEEP_OWN_ANIMATION } from '@/animations/core/animator'
 import { pinOn } from '@/animations/core/limb-pin'
 import type { ParticleSystem } from './particles'
+import {
+  buildEnvelopePoints,
+  fitAwardCamera,
+  layoutAwardPlacements,
+  PODIUM_RIG_SAFE_NDC,
+  type AwardCameraFraming,
+  type AwardEntrySpec,
+} from './award-framing'
 
 export interface RankItem {
   id: string
@@ -96,6 +104,11 @@ export class PodiumRig {
   private needCut = true
   /** 台上的角色與各自要看的方向（null＝看鏡頭；笑 0 分玩家的人看那個人） */
   private placed: { ch: PartyCharacter; look: THREE.Vector3 | null }[] = []
+  private envelopePoints: THREE.Vector3[] = []
+  private placedCount = 0
+  private cachedFraming: AwardCameraFraming | null = null
+  private cachedAspect = -1
+  private cachedFov = -1
 
   constructor(origin = new THREE.Vector3(0, 0, 80)) {
     this.origin = origin.clone()
@@ -232,34 +245,55 @@ export class PodiumRig {
     this.group.visible = false
   }
 
-  /** 把全部角色安排上頒獎台（前三名勝利動畫、其餘失敗動畫） */
+  /** 把全部角色安排上頒獎台（前三名勝利動畫、其餘失敗動畫，同分並列前 3 維持慶祝） */
   placeCharacters(ranks: RankItem[], chars: Map<string, PartyCharacter>, particles?: ParticleSystem) {
     this.group.visible = true
     this.needCut = true
     this.placed = []
     this.fireworkAcc = 0
+    const podiumSpots = this.spots.map((s) => ({
+      x: s.x - this.origin.x,
+      y: s.y - this.origin.y,
+      z: s.z - this.origin.z,
+    }))
+    const entrySpecs: AwardEntrySpec[] = ranks.map((entry) => {
+      const ch = chars.get(entry.id) as (PartyCharacter & { player?: { character?: string } }) | undefined
+      return {
+        rank: entry.rank,
+        character: ch?.player?.character,
+        labelVisible: false,
+      }
+    })
+    const placements = layoutAwardPlacements(entrySpecs, podiumSpots, this.origin)
+    const activePlacements = [] as typeof placements
+    const activeSpecs: AwardEntrySpec[] = []
+
     ranks.forEach((entry, idx) => {
       const ch = chars.get(entry.id)
       if (!ch) return
+      const placement = placements[idx]
+      const onPodium = placement.onPodium
       // 面向 +Z（頒獎台相機在 +Z 方向）；之後每一格由 faceAudience() 鎖成正對鏡頭
-      ch.setFacing(0)
+      ch.setFacing(placement.facingYaw)
       this.placed.push({ ch, look: null })
       ch.cutMotion(); ch.setRole(null)
       ch.stow()
       ch.setLabelNumber(entry.rank)
-      if (idx < 3) {
-        ch.root.position.copy(this.spots[idx])
+      ch.root.position.copy(placement.position)
+      if (onPodium) {
         ch.setLabelVisible(true)
         ch.setAnimation('victory', 1.05 + (2 - idx) * 0.1)
       } else {
-        const side = idx % 2 === 0 ? 1 : -1
-        const slot = Math.floor((idx - 3) / 2)
-        ch.root.position.set(this.origin.x + side * (4.8 + slot * 1.6), this.origin.y, this.origin.z + 1.2 + slot * 1.0)
         ch.setLabelVisible(false)
-        ch.setAnimation('lose', 1)
+        ch.setAnimation(entry.rank <= 3 ? 'victory' : 'lose', 1)
       }
+      activePlacements.push(placement)
+      activeSpecs.push({ ...entrySpecs[idx], labelVisible: onPodium })
     })
     this.laughAtZero(ranks, chars)
+    this.envelopePoints = buildEnvelopePoints(activePlacements, activeSpecs)
+    this.placedCount = activeSpecs.length
+    this.cachedFraming = null
     particles?.spawnConfetti(this.origin.x, this.origin.y + 5.2, this.origin.z, 110)
     particles?.spawnSparks(this.origin.x - 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0xfacc15, 28)
     particles?.spawnSparks(this.origin.x + 4.2, this.origin.y + 5.6, this.origin.z - 2.0, 0x38bdf8, 28)
@@ -319,14 +353,37 @@ export class PodiumRig {
   }
 
   updateCamera(camera: THREE.PerspectiveCamera, dt: number, elapsed: number, particles?: ParticleSystem) {
-    const orbit = Math.sin(elapsed * 0.75) * 0.28
-    const dist = 10.6
+    if (
+      this.cachedFraming === null ||
+      Math.abs(camera.aspect - this.cachedAspect) > 1e-4 ||
+      Math.abs(camera.fov - this.cachedFov) > 1e-4
+    ) {
+      this.cachedAspect = camera.aspect
+      this.cachedFov = camera.fov
+      this.cachedFraming = fitAwardCamera({
+        points: this.envelopePoints,
+        count: Math.max(1, this.placedCount),
+        aspect: camera.aspect,
+        fovDeg: camera.fov,
+        safeNdc: PODIUM_RIG_SAFE_NDC,
+        origin: this.origin,
+        defaultDist: 10.6,
+        defaultDistBreath: 0,
+        defaultOrbitMax: 0.28,
+        defaultLookAt: new THREE.Vector3(this.origin.x, this.origin.y + 2.4, this.origin.z),
+        defaultCamY: 4.35,
+        camBreathY: 0,
+      })
+    }
+    const framing = this.cachedFraming
+    const orbit = Math.sin(elapsed * 0.75) * framing.orbitMax
+    const dist = framing.baseDist
     const targetPos = new THREE.Vector3(
       this.origin.x + Math.sin(orbit) * dist,
-      this.origin.y + 4.35,
+      this.origin.y + framing.elevationY,
       this.origin.z + Math.cos(orbit) * dist,
     )
-    const look = new THREE.Vector3(this.origin.x, this.origin.y + 2.4, this.origin.z)
+    const look = framing.lookAt
     if (this.needCut) {
       this.needCut = false
       camera.position.copy(targetPos)
