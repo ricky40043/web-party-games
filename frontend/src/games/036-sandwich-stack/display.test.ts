@@ -148,6 +148,12 @@ describe('036-sandwich-stack display', () => {
       }
     }
 
+    // 名字再長也只截名字，完成數要完整
+    game.logic.players.get('p7').completed = 12
+    players[7].name = '剛睡醒的星野愛超級無敵長名字選手（Aelynn 特別限定版）'
+    texts.length = 0
+    game.renderHud()
+    expect(texts.filter((t) => t.startsWith('8. '))).toEqual([expect.stringMatching(/^8\. 剛睡醒.*… 🥪12$/)])
     // 完成／散掉是重要訊息：和同一刻的判定字並存，下一個普通判定也不能把它洗掉
     game.popups = []
     const judgeWords = ['太早／太晚 -5', '蓋錯時機！']

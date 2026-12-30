@@ -46,7 +46,7 @@ export function clear(g: CanvasRenderingContext2D, top = '#3b2a7a', bottom = '#1
 const fontOf = (px: number, weight: number) => `${weight} ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
 
 /** 以 Canvas 實測寬度；量不到（測試替身、字型未就緒）時退回粗估。 */
-const canvasMeasure = (g: CanvasRenderingContext2D, weight: number) => (t: string, px: number) => {
+export const canvasMeasure = (g: CanvasRenderingContext2D, weight: number) => (t: string, px: number) => {
   g.font = fontOf(px, weight)
   const w = g.measureText?.(t)?.width
   return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : measureApprox(t, px)

@@ -764,6 +764,7 @@ class SandwichStack implements MiniGame {
     const pillH = compact ? 42 : 48
     // 確保名字膠囊在底部排名條（y = height - 106）之上，且緊貼各自餐檯下方
     const maxY = height - 134
+    const measure = draw.canvasMeasure(g, 800)
 
     this.ctx.players.forEach((p, idx) => {
       const st = this.bakery.stations.get(p.id)
@@ -784,8 +785,10 @@ class SandwichStack implements MiniGame {
         p.hex,
         3.5,
       )
-      const countText = ps ? ` 🥪${ps.completed}` : ''
-      draw.fitText(g, `${idx + 1}. ${p.name}${countText}`, px, py + 1, pillW - 18, compact ? 18 : 22, 12, '#ffffff', 'center', 800)
+      // 只縮／截名字，完成數一定完整
+      const line = (name: string) => `${idx + 1}. ${name}${ps ? ` 🥪${ps.completed}` : ''}`
+      const fitted = draw.fitLabel((name, size) => measure(line(name), size), p.name, pillW - 18, compact ? 18 : 22, 12)
+      draw.text(g, line(fitted.text), px, py + 1, fitted.size, '#ffffff')
     })
   }
 
