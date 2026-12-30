@@ -20,7 +20,7 @@ void props
       :class="r.playerId === highlight ? 'bg-party-400/30 ring-2 ring-party-300' : 'bg-black/20'"
     >
       <span class="w-8 text-center text-2xl font-black" :class="r.rank === 1 ? 'text-party-300' : ''">{{ r.rank }}</span>
-      <PlayerChip :player="r.player!" :size="compact ? 'sm' : 'md'" class="flex-1" />
+      <PlayerChip :player="r.player!" :size="compact ? 'sm' : 'md'" wrap class="min-w-0 flex-1" />
       <span class="text-2xl font-black tabular-nums">{{ r.total }}</span>
     </li>
   </ol>
