@@ -171,7 +171,13 @@ export function mountPartyBackdrop(
         if (vs) gl.deleteShader(vs)
         if (fs) gl.deleteShader(fs)
         if (program) gl.deleteProgram(program)
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
       }
+      gl = null
+      program = null
+      vbo = null
+      vs = null
+      fs = null
       canvas.remove()
     },
   }

@@ -8,6 +8,21 @@ import { realSeconds } from './time-scale'
 export const W = 1920
 export const H = 1080
 
+/**
+ * 主畫面右側會被平台介面蓋住的範圍（1920×1080 邏輯座標），取 1280×720 與 1920×1080 兩種大小的聯集：
+ * `gear` 是右上角設定齒輪（固定 40px，不隨舞台縮放，畫面越小佔得越多），`joinTag` 是加入房號側標。
+ */
+export const OVERLAYS = {
+  gear: { left: 1845, top: 10, right: 1910, bottom: 75 },
+  joinTag: { left: 1886, top: 183, right: 1920, bottom: 353 },
+}
+
+/** 佔用高度 top～bottom 的面板，右緣最多能畫到哪裡才不會被齒輪或房號側標蓋住。右側面板一律從這裡往左排。 */
+export function safeRight(top: number, bottom: number) {
+  const gap = 8
+  return Object.values(OVERLAYS).reduce((x, o) => (bottom + gap > o.top && top - gap < o.bottom ? Math.min(x, o.left - gap) : x), W - 24)
+}
+
 export const palette = {
   bg: '#2a1d5c',
   bgLight: '#3b2a7a',
@@ -47,6 +62,28 @@ export function text(
 
 /** Where the hint pill of an expansion game ends. */
 const HINT_RIGHT = 612
+
+/** The hint pill in the top left corner. A hint too long for one line shrinks a little, then takes a second line. */
+export function hintPill(g: CanvasRenderingContext2D, s: string) {
+  const room = 520
+  const width = (t: string, px: number) => {
+    g.font = `800 ${px}px "PingFang TC","Noto Sans TC",system-ui,sans-serif`
+    return g.measureText(t)?.width ?? t.length * px
+  }
+  let px = 22
+  while (px > 20 && width(s, px) > room) px -= 1
+  let lines = [s]
+  if (width(s, px) > room) {
+    // Break after the punctuation nearest the middle that leaves both lines short enough, else in the middle.
+    const chars = [...s], half = chars.length / 2
+    const cuts = chars.flatMap((c, i) => /[\s｜，。！？；、]/.test(c) && i < chars.length - 1 ? [i + 1] : [])
+    const split = (at: number) => [chars.slice(0, at).join('').trim(), chars.slice(at).join('').trim()]
+    lines = cuts.sort((a, b) => Math.abs(a - half) - Math.abs(b - half)).map(split).find(l => l.every(t => width(t, px) <= room)) ?? split(Math.ceil(half))
+    while (px > 14 && lines.some(t => width(t, px) > room)) px -= 1
+  }
+  roundRect(g, 36, 100, HINT_RIGHT - 52, lines.length > 1 ? 74 : 48, 24, 'rgba(15,23,42,.8)', '#fbbf24', 3)
+  lines.forEach((t, i) => text(g, t, 316, (lines.length > 1 ? 123 : 125) + i * 28, px))
+}
 
 /**
  * The line of game state under the timer, on a dark plate so it reads over sky, snow or lava alike.
@@ -115,13 +152,23 @@ export function avatar(g: CanvasRenderingContext2D, p: RosterPlayer, x: number, 
   g.fillText(p.emoji, x, y + r * 0.06)
 }
 
-/** 頂部倒數條 */
+/** 頂部倒數條（任何剩餘長度與背景都維持高對比中央數字膠囊） */
 export function timerBar(g: CanvasRenderingContext2D, remaining: number, total: number) {
-  const ratio = Math.max(0, Math.min(1, remaining / total))
-  const realRemaining = realSeconds(remaining, Number(g.canvas?.dataset?.gameTimeScale))
-  roundRect(g, 660, 24, 600, 44, 22, 'rgba(0,0,0,0.35)')
-  roundRect(g, 664, 28, Math.max(36, 592 * ratio), 36, 18, realRemaining < 5 ? palette.red : palette.gold)
-  text(g, `${Math.ceil(Math.max(0, realRemaining))}`, 960, 47, 32, '#2a1a00')
+  const safeTotal = Number.isFinite(total) && total > 0 ? total : 0
+  const safeRemaining = Number.isFinite(remaining) ? remaining : 0
+  const ratio = safeTotal > 0 ? Math.max(0, Math.min(1, safeRemaining / safeTotal)) : 0
+  const realRemaining = realSeconds(safeRemaining, Number(g.canvas?.dataset?.gameTimeScale))
+  const urgent = realRemaining < 5
+  roundRect(g, 660, 24, 600, 44, 22, 'rgba(15, 23, 42, 0.84)', 'rgba(255, 255, 255, 0.25)', 2.5)
+  if (ratio > 0) {
+    roundRect(g, 664, 28, Math.max(36, 592 * ratio), 36, 18, urgent ? palette.red : palette.gold)
+  }
+  const label = `${Math.ceil(Math.max(0, realRemaining))}`
+  g.font = '800 30px "PingFang TC","Noto Sans TC",system-ui,sans-serif'
+  const labelW = g.measureText?.(label)?.width ?? label.length * 20
+  const pillW = Math.max(80, Math.ceil(labelW) + 32)
+  roundRect(g, 960 - pillW / 2, 27, pillW, 38, 19, 'rgba(15, 23, 42, 0.94)', urgent ? '#fda4af' : '#fef08a', 2.5)
+  text(g, label, 960, 47, 30, '#ffffff')
 }
 
 /** 依人數把畫面切成 n 條水平車道，回傳每條的 y 中心與高度 */

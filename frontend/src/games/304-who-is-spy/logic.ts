@@ -16,7 +16,7 @@ export const SPY_WORDS: SpyWordPair[] = wordsData as SpyWordPair[]
 
 /** 連續幾輪完全沒有真人投票就提前結束，判平手 */
 export const NO_VOTE_LIMIT = 2
-export const NO_VOTE_REASON = `連續 ${NO_VOTE_LIMIT} 輪沒有人投票，本局平手，雙方都不計分`
+export const NO_VOTE_REASON = `連續 ${NO_VOTE_LIMIT} 輪沒有人投票，本局平手，全員並列第 1`
 
 export interface SpyOptions {
   spyCount: number

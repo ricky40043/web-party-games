@@ -41,8 +41,8 @@ for (const [part, games] of matches.entries()) test(`${N} 人第 ${part + 1} 場
       await expect(host.getByTestId('stroop-instruction-preview')).toContainText('紅色')
     }
     for (const p of players) await expect(p.getByTestId('player-game-title')).toBeVisible()
-    await host.getByTestId('begin-round').click()
-    await expect(host.getByTestId('countdown')).toBeVisible()
+    // 先等倒數再點：機器忙時點擊要好幾秒才返回，3 秒倒數可能已經走完
+    await Promise.all([expect(host.getByTestId('countdown')).toBeVisible(), host.getByTestId('begin-round').click()])
     if (gameId === '083-team-paddle' || gameId === '084-team-tug') {
       const canvas = host.getByTestId(gameId === '083-team-paddle' ? 'paddle-3d' : 'tug-3d')
       await expect(canvas).toBeVisible()
@@ -73,10 +73,6 @@ for (const [part, games] of matches.entries()) test(`${N} 人第 ${part + 1} 場
         }
       }
       await host.setViewportSize({ width: 1280, height: 720 })
-      await expect(next).toBeInViewport({ ratio: 1 })
-      const list = host.getByTestId('round-results').locator('ol')
-      await list.evaluate(el => { el.scrollTop = el.scrollHeight })
-      await expect(list.locator('li').last()).toBeInViewport()
       await expect(next).toBeInViewport({ ratio: 1 })
       const list = host.getByTestId('round-results').locator('ol')
       await list.evaluate(el => { el.scrollTop = el.scrollHeight })

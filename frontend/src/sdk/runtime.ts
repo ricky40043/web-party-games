@@ -190,6 +190,12 @@ export class GameRuntime {
       audio: this.audio,
       end: () => {
         self.ended = true
+        if (self.started && !self.destroyed && !self.resultSent && self.game) {
+          queueMicrotask(() => {
+            // 暫停中不搶送，恢復後由下一格結算
+            if (!self.destroyed && !self.paused && !self.resultSent && self.started) self.checkResult()
+          })
+        }
       },
     }
   }

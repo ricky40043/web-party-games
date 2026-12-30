@@ -54,9 +54,12 @@ const tensionTone = computed(() => {
   return 'border-amber-300/45 bg-amber-400/12 text-amber-100'
 })
 
-// 換局、換人或區間變更時自動清空輸入與本地錯誤
+// 換局、換人或區間變更時自動清空輸入與本地錯誤（改用原始字串 key，避免每秒倒數新物件參考誤清草稿）
 watch(
-  () => [view.value?.round, view.value?.currentPlayerId, view.value?.min, view.value?.max, view.value?.isMyTurn],
+  () => {
+    const v = view.value
+    return v ? `${v.round}|${v.currentPlayerId}|${v.min}|${v.max}|${v.isMyTurn}` : ''
+  },
   () => {
     draft.value = ''
     localError.value = ''

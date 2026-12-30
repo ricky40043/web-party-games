@@ -34,7 +34,7 @@ function ensureStyles() {
         rgba(10,15,30,.38);
     }
     .qa-stage-root .ps-header {
-      padding-right: 76px;
+      padding-right: var(--ps-safe-top);
     }
     .qa-timer-pill {
       font-size: 20px;
@@ -269,6 +269,25 @@ function ensureStyles() {
         justify-content: flex-start;
       }
     }
+    @container party-stage (min-width: 1180px) and (min-height: 680px) {
+      .qa-stage-root .ps-header { padding-top: 12px; padding-bottom: 12px; padding-left: 20px; }
+      .qa-stage-root .ps-header .ps-badge { font-size: clamp(15px, 1.15cqw, 19px); padding: 6px 14px; }
+      .qa-stage-root .ps-header .ps-btn { font-size: clamp(15px, 1.15cqw, 18px) !important; padding: 8px 16px !important; }
+      .qa-timer-pill { font-size: clamp(23px, 1.8cqw, 28px); min-width: 78px; padding: 5px 14px; }
+      .qa-stage-root .ps-center { max-width: min(95%, 1600px); }
+      .qa-topbar { padding: 12px 18px; }
+      .qa-team-score { font-size: clamp(28px, 2.2cqw, 36px); }
+      .qa-question-card { padding: 24px 28px 20px; gap: 16px; }
+      .qa-question-text { font-size: clamp(28px, 2.8cqw, 42px); }
+      .qa-opt-card { padding: 15px 18px; min-height: 66px; gap: 14px; }
+      .qa-opt-letter { width: 42px; height: 42px; font-size: 21px; }
+      .qa-opt-text { font-size: clamp(20px, 1.9cqw, 28px); }
+      .qa-spotlight-slot > .pa-spotlight { width: min(100%, 820px); }
+      .qa-player-chip { padding: 6px 11px 6px 8px; min-width: 140px; max-width: 220px; }
+      .qa-chip-name { font-size: clamp(14px, 1.0cqw, 17px); }
+      .qa-chip-status { font-size: clamp(12px, 0.9cqw, 14px); }
+      .qa-chip-score { font-size: clamp(17px, 1.25cqw, 21px); }
+    }
   `
   document.head.appendChild(style)
 }
@@ -293,6 +312,30 @@ function create(ctx: GameContext): MiniGame {
 
   let backdrop: { canvas: HTMLCanvasElement; destroy: () => void } | null = null
   let root: HTMLElement | null = null
+  let skeletonBuilt = false
+  let elRoundBadge: HTMLElement | null = null
+  let elCatBadge: HTMLElement | null = null
+  let elAutofillBtn: HTMLButtonElement | null = null
+  let elRevealBtn: HTMLButtonElement | null = null
+  let elNextBtn: HTMLButtonElement | null = null
+  let elTopBarSlot: HTMLElement | null = null
+  let elQuestionText: HTMLElement | null = null
+  let elOptionsGrid: HTMLElement | null = null
+  let elSpotlightSlot: HTMLElement | null = null
+  let elRosterStrip: HTMLElement | null = null
+  let lastTopBarKey = ''
+  let lastQuestionKey = ''
+  let lastOptionsKey = ''
+  let lastSpotlightKey = ''
+  const chipRefs = new Map<string, {
+    chip: HTMLElement
+    avatarSlot: HTMLElement
+    nameEl: HTMLElement
+    teamTag: HTMLElement | null
+    statusEl: HTMLElement
+    scoreEl: HTMLElement
+    avatarKey: string
+  }>()
   let lastWholeSec = -1
   let finished = false
 
@@ -424,250 +467,350 @@ function create(ctx: GameContext): MiniGame {
     `
   }
 
-  function render() {
-    if (!root) return
-    ensurePartyStageStyles()
-    ensureStyles()
-
-    const q = engine.currentQuestion
-    const isReveal = engine.phase !== 'answering'
-    const rev = engine.lastReveal
-    const total = isReveal ? REVEAL_SECONDS : engine.opts.answerSeconds
-    const remain = isReveal ? engine.revealRemainingSec : engine.remainingSec
-    const ratio = engine.phase === 'finished' || total <= 0 ? 0 : Math.max(0, Math.min(1, remain / total))
-
-    const sorted = getSortedPlayers()
-    const leader = sorted[0] ?? null
-    const leaderScore = leader ? (engine.stats.get(leader.id)?.score ?? 0) : 0
-    const leaderId = leaderScore > 0 ? leader?.id : null
-
-    const optionsHtml = q.options.map((opt, idx) => {
-      const style = OPT_COLORS[idx]
-      const isCorrect = isReveal && idx === q.correctIndex
-      const count = rev?.optionCounts[idx] ?? 0
-      const pickAvatars = isReveal
-        ? (rev?.optionPickers[idx] ?? []).slice(0, 8).map((pid) => {
-            const p = ctx.player(pid)
-            if (!p) return ''
-            const t = engine.teamOf(pid)
-            const ringColor = t ? (t === 'red' ? '#fb7185' : '#38bdf8') : p.hex
-            return renderAvatarHtml(p, { size: 22, view: 'head', ringColor })
-          }).join('')
-        : ''
-
-      const cardStyle = isCorrect
-        ? 'background:rgba(16,185,129,.42);border:2.5px solid #6ee7b7;box-shadow:0 0 24px rgba(16,185,129,.4);'
-        : isReveal
-          ? 'background:rgba(15,23,42,.38);border:1.5px solid rgba(255,255,255,.12);opacity:.66;'
-          : `background:${style.bg};border:2px solid ${style.border};box-shadow:0 6px 18px rgba(0,0,0,.22);`
-
-      return `
-        <div class="qa-opt-card" style="${cardStyle}">
-          <div class="qa-opt-letter" style="background:${isCorrect ? '#10b981' : style.badge};">
-            ${LETTERS[idx]}
-          </div>
-          <div class="qa-opt-text">
-            ${escapePartyHtml(opt)}
-          </div>
-          ${isReveal ? `
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
-              ${isCorrect ? '<span class="ps-badge" style="font-size:11px;background:#fde047;color:#0f172a;padding:1px 7px;">✓ 正解</span>' : ''}
-              <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:110px;">
-                ${pickAvatars}
-                <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,.9);margin-left:2px;">${count}人</span>
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      `
-    }).join('')
-
-    // 流內揭曉／搶答首位／領先者聚光橫卡（絕不向上覆蓋頂欄）
-    let spotlightSectionHtml = ''
-    if (isReveal && rev) {
-      const countdownText = engine.phase === 'finished' ? '即將結算' : `${Math.ceil(engine.revealRemainingSec)}s 後下一題`
-      if (rev.firstCorrectId && rev.firstCorrectName) {
-        const firstPlayer = ctx.player(rev.firstCorrectId) ?? {
-          id: rev.firstCorrectId,
-          name: rev.firstCorrectName,
-          hex: rev.firstCorrectTeam === 'red' ? '#fb7185' : rev.firstCorrectTeam === 'blue' ? '#38bdf8' : '#fbbf24',
-        }
-        const earned = engine.stats.get(rev.firstCorrectId)?.lastEarned ?? 0
-        spotlightSectionHtml = `
-          <div class="qa-spotlight-slot">
-            ${renderSpotlightCardHtml(firstPlayer, {
-              label: '⚡ 閃電首答王',
-              subtitle: `${rev.firstCorrectTeam ? `${teamLabel(rev.firstCorrectTeam)} · ` : ''}+50 閃電獎｜${countdownText}`,
-              badge: `+${earned} 分`,
-              view: 'full',
-              layout: 'row',
-              size: 'sm',
-              accentColor: '#fbbf24',
-              glow: true,
-            })}
-          </div>
-        `
-      } else if (leader && leaderScore > 0) {
-        spotlightSectionHtml = `
-          <div class="qa-spotlight-slot">
-            ${renderSpotlightCardHtml(leader, {
-              label: '目前領先',
-              subtitle: `正解「${LETTERS[rev.correctIndex]}：${rev.correctText}」｜${countdownText}`,
-              badge: `${leaderScore} 分`,
-              view: 'full',
-              layout: 'row',
-              size: 'sm',
-              accentColor: '#fb7185',
-              glow: true,
-            })}
-          </div>
-        `
-      } else {
-        spotlightSectionHtml = `
-          <div class="ps-card" style="width:100%;max-width:680px;text-align:center;padding:8px 14px;background:rgba(244,63,94,.24);border:1.5px solid rgba(251,113,133,.55);font-size:14px;font-weight:900;color:#fecdd3;">
-            本題無人搶答成功・正解「${LETTERS[rev.correctIndex]}：${escapePartyHtml(rev.correctText)}」・ ${countdownText}
-          </div>
-        `
-      }
-    } else if (leader && leaderScore > 0) {
-      spotlightSectionHtml = `
-        <div class="qa-spotlight-slot">
-          ${renderSpotlightCardHtml(leader, {
-            label: '領先答題王',
-            subtitle: `已鎖定 ${engine.answers.size}/${ctx.players.length} 人 · 首答額外 +50 閃電獎`,
-            badge: `${leaderScore} 分`,
-            view: 'full',
-            layout: 'row',
-            size: 'sm',
-            accentColor: '#fbbf24',
-            glow: true,
-          })}
-        </div>
-      `
-    } else {
-      spotlightSectionHtml = `
-        <div style="font-size:14px;font-weight:800;color:rgba(226,232,240,.92);text-align:center;">
-          已鎖定 <span style="color:#67e8f9;font-weight:900;">${engine.answers.size}</span> / ${ctx.players.length} 人 ・ 首位答對額外 <span style="color:#fde047;font-weight:900;">+50 閃電獎</span>
-        </div>
-      `
-    }
-
-    const playerLights = ctx.players.map((p) => {
-      const st = engine.stats.get(p.id)!
-      const team = engine.teamOf(p.id)
-      const hasAnswered = engine.answers.has(p.id)
-      const isLeader = p.id === leaderId
-      const isBuzzer = (isReveal && st.lastIsFirst) || (!isReveal && hasAnswered)
-      const teamStripe = team === 'red'
-        ? 'border-top:3px solid #f43f5e;'
-        : team === 'blue'
-          ? 'border-top:3px solid #0ea5e9;'
-          : `border-top:3px solid ${p.hex};`
-
-      let statusText = '思考中'
-      let cardBg = 'rgba(15,23,42,.56)'
-      let ringColor = team === 'red' ? '#fb7185' : team === 'blue' ? '#38bdf8' : p.hex
-
-      if (isReveal) {
-        if (st.lastIsFirst) {
-          statusText = `⚡ +${st.lastEarned}`
-          cardBg = 'rgba(245,158,11,.28)'
-          ringColor = '#facc15'
-        } else if (st.lastCorrect === true) {
-          statusText = `✓ +${st.lastEarned}`
-          cardBg = 'rgba(16,185,129,.25)'
-          ringColor = '#34d399'
-        } else if (st.lastChoice !== null) {
-          statusText = `✗ ${LETTERS[st.lastChoice]}`
-          cardBg = 'rgba(244,63,94,.20)'
-          ringColor = '#fb7185'
-        } else {
-          statusText = '— 未答'
-          ringColor = '#94a3b8'
-        }
-      } else if (hasAnswered) {
-        statusText = '已鎖定'
-        cardBg = 'rgba(6,182,212,.25)'
-        ringColor = '#22d3ee'
-      } else if (isLeader) {
-        ringColor = '#fbbf24'
-      }
-
-      const teamTag = team
-        ? `<span style="font-size:10px;font-weight:900;padding:0 5px;border-radius:999px;background:${team === 'red' ? 'rgba(244,63,94,.42)' : 'rgba(14,165,233,.42)'};color:${team === 'red' ? '#fecdd3' : '#bae6fd'};flex-shrink:0;">${teamLabel(team)}</span>`
-        : ''
-
-      return `
-        <div class="qa-player-chip" style="background:${cardBg};${teamStripe}">
-          ${renderAvatarHtml(p, {
-            size: 36,
-            view: 'head',
-            glow: isBuzzer || isLeader,
-            ringColor,
-            badge: isReveal && st.lastIsFirst ? '⚡' : isLeader ? '👑' : undefined,
-          })}
-          <div class="qa-chip-meta">
-            <div style="display:flex;align-items:center;gap:4px;min-width:0;">
-              <span class="qa-chip-name">${escapePartyHtml(p.name)}</span>
-              ${teamTag}
-            </div>
-            <div class="qa-chip-status">
-              ${statusText}${st.streak >= 2 ? ` <span style="color:#fdba74;">🔥${st.streak}</span>` : ''}
-            </div>
-          </div>
-          <div class="qa-chip-score">${st.score}</div>
-        </div>
-      `
-    }).join('')
-
+  function buildSkeleton() {
+    if (!root || skeletonBuilt) return
+    skeletonBuilt = true
     root.innerHTML = `
       <header class="ps-header">
         <div class="ps-header-group">
           <span class="ps-badge" style="background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;box-shadow:0 4px 12px rgba(244,63,94,.3);">⚡ 你問我答對決</span>
-          <span class="ps-badge" style="background:rgba(15,23,42,.62);border:1px solid rgba(255,255,255,.16);color:#fff;">Q${engine.round}/${engine.totalRounds}</span>
-          <span class="ps-badge" style="background:rgba(56,189,248,.22);color:#bae6fd;border:1px solid rgba(56,189,248,.35);">${escapePartyHtml(categoryLabel(q.category))}・${escapePartyHtml(difficultyLabel(q.difficulty))}</span>
+          <span class="ps-badge" data-qa-round="1" style="background:rgba(15,23,42,.62);border:1px solid rgba(255,255,255,.16);color:#fff;"></span>
+          <span class="ps-badge" data-qa-cat="1" style="background:rgba(56,189,248,.22);color:#bae6fd;border:1px solid rgba(56,189,248,.35);"></span>
         </div>
         <div class="ps-header-group">
-          <div data-el="timer-text" class="qa-timer-pill" style="background:${!isReveal && remain <= 5 ? 'rgba(225,29,72,.88)' : isReveal ? 'rgba(16,185,129,.42)' : 'rgba(15,23,42,.58)'};">
-            ${engine.phase === 'finished' ? '完成' : `${Math.ceil(remain)}s`}
-          </div>
-          ${ctx.practice && engine.phase === 'answering' ? '<button type="button" class="ps-btn" data-act="autofill" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#8b5cf6;color:#fff;">🤖 電腦作答</button>' : ''}
-          ${engine.phase === 'answering'
-            ? '<button type="button" class="ps-btn" data-act="reveal" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#f59e0b;color:#0f172a;">立即揭曉</button>'
-            : engine.phase === 'reveal'
-              ? `<button type="button" class="ps-btn" data-act="next" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#10b981;color:#0f172a;">${engine.round >= engine.totalRounds ? '看最終成績' : '下一題 →'}</button>`
-              : ''}
+          <div data-el="timer-text" class="qa-timer-pill"></div>
+          <button type="button" class="ps-btn" data-act="autofill" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#8b5cf6;color:#fff;display:none;">🤖 電腦作答</button>
+          <button type="button" class="ps-btn" data-act="reveal" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#f59e0b;color:#0f172a;display:none;">立即揭曉</button>
+          <button type="button" class="ps-btn" data-act="next" style="cursor:pointer;border:none;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:900;background:#10b981;color:#0f172a;display:none;">下一題 →</button>
         </div>
       </header>
 
       <main class="ps-main">
         <div class="ps-center">
-          ${buildTopBar(sorted)}
+          <div data-qa-topbar="1" style="width:100%;"></div>
 
           <section class="ps-card qa-question-card">
             <div style="position:absolute;top:0;left:0;right:0;height:7px;background:rgba(255,255,255,.1);">
-              <div data-el="timer-bar" style="height:100%;width:${(ratio * 100).toFixed(2)}%;background:${timerBarColor(ratio, isReveal)};box-shadow:0 0 14px rgba(253,224,71,.55);"></div>
+              <div data-el="timer-bar" style="height:100%;box-shadow:0 0 14px rgba(253,224,71,.55);"></div>
             </div>
 
-            <div class="qa-question-text">
-              ${escapePartyHtml(q.question)}
-            </div>
+            <div class="qa-question-text" data-qa-question="1"></div>
 
-            <div class="ps-two-col">
-              ${optionsHtml}
-            </div>
+            <div class="ps-two-col" data-qa-options="1"></div>
           </section>
 
-          ${spotlightSectionHtml}
+          <div data-qa-spotlight-slot="1" style="width:100%;display:flex;justify-content:center;"></div>
         </div>
       </main>
 
       <footer class="ps-footer">
-        <div class="ps-roster-strip qa-roster-strip">
-          ${playerLights}
-        </div>
-      </footer>
-    `
+        <div class="ps-roster-strip qa-roster-strip"></div>
+      </footer>`
+
+    elRoundBadge = root.querySelector('[data-qa-round]')
+    elCatBadge = root.querySelector('[data-qa-cat]')
+    elAutofillBtn = root.querySelector<HTMLButtonElement>('[data-act="autofill"]')
+    elRevealBtn = root.querySelector<HTMLButtonElement>('[data-act="reveal"]')
+    elNextBtn = root.querySelector<HTMLButtonElement>('[data-act="next"]')
+    elTopBarSlot = root.querySelector('[data-qa-topbar]')
+    elQuestionText = root.querySelector('[data-qa-question]')
+    elOptionsGrid = root.querySelector('[data-qa-options]')
+    elSpotlightSlot = root.querySelector('[data-qa-spotlight-slot]')
+    elRosterStrip = root.querySelector('.qa-roster-strip')
+  }
+
+  function render() {
+    if (!root) return
+    ensurePartyStageStyles()
+    ensureStyles()
+    if (!skeletonBuilt) buildSkeleton()
+
+    const q = engine.currentQuestion
+    const isReveal = engine.phase !== 'answering'
+    const rev = engine.lastReveal
+    const sorted = getSortedPlayers()
+    const leader = sorted[0] ?? null
+    const leaderScore = leader ? (engine.stats.get(leader.id)?.score ?? 0) : 0
+    const leaderId = leaderScore > 0 ? leader?.id : null
+
+    // 頂欄文字與按鈕顯示狀態（常駐按鈕不重建）
+    if (elRoundBadge) elRoundBadge.textContent = `Q${engine.round}/${engine.totalRounds}`
+    if (elCatBadge) elCatBadge.textContent = `${categoryLabel(q.category)}・${difficultyLabel(q.difficulty)}`
+    if (elAutofillBtn) elAutofillBtn.style.display = ctx.practice && engine.phase === 'answering' ? '' : 'none'
+    if (elRevealBtn) elRevealBtn.style.display = engine.phase === 'answering' ? '' : 'none'
+    if (elNextBtn) {
+      elNextBtn.style.display = engine.phase === 'reveal' ? '' : 'none'
+      const nextLabel = engine.round >= engine.totalRounds ? '看最終成績' : '下一題 →'
+      if (elNextBtn.textContent !== nextLabel) elNextBtn.textContent = nextLabel
+    }
+
+    updateTimerVisuals()
+
+    // 頂部戰況列（內容沒變就不覆寫）
+    const ts = engine.teamSummary()
+    const topBarKey = engine.isTeamMode
+      ? `team|${isReveal ? 1 : 0}|${ts.redScore}|${ts.blueScore}|${engine.answers.size}|${sorted.map((p) => `${p.id}:${engine.stats.get(p.id)?.lastIsFirst ? 1 : 0}`).join(',')}`
+      : `solo|${sorted.slice(0, 4).map((p) => `${p.id}:${engine.stats.get(p.id)?.score ?? 0}`).join(',')}`
+    if (elTopBarSlot && topBarKey !== lastTopBarKey) {
+      lastTopBarKey = topBarKey
+      elTopBarSlot.innerHTML = buildTopBar(sorted)
+    }
+
+    // 題目文字
+    const questionKey = `${engine.round}|${q.question}`
+    if (elQuestionText && questionKey !== lastQuestionKey) {
+      lastQuestionKey = questionKey
+      elQuestionText.textContent = q.question
+    }
+
+    // 選項卡片（答題期間與揭曉結果有變化時才重寫）
+    const optionsKey = isReveal
+      ? `rev|${engine.round}|${q.correctIndex}|${(rev?.optionCounts ?? []).join(',')}|${(rev?.optionPickers ?? []).map((arr) => arr.join('+')).join(';')}`
+      : `ans|${engine.round}|${q.options.join('|')}`
+    if (elOptionsGrid && optionsKey !== lastOptionsKey) {
+      lastOptionsKey = optionsKey
+      elOptionsGrid.innerHTML = q.options.map((opt, idx) => {
+        const style = OPT_COLORS[idx]
+        const isCorrect = isReveal && idx === q.correctIndex
+        const count = rev?.optionCounts[idx] ?? 0
+        const pickAvatars = isReveal
+          ? (rev?.optionPickers[idx] ?? []).slice(0, 8).map((pid) => {
+              const p = ctx.player(pid)
+              if (!p) return ''
+              const t = engine.teamOf(pid)
+              const ringColor = t ? (t === 'red' ? '#fb7185' : '#38bdf8') : p.hex
+              return renderAvatarHtml(p, { size: 22, view: 'head', ringColor })
+            }).join('')
+          : ''
+
+        const cardStyle = isCorrect
+          ? 'background:rgba(16,185,129,.42);border:2.5px solid #6ee7b7;box-shadow:0 0 24px rgba(16,185,129,.4);'
+          : isReveal
+            ? 'background:rgba(15,23,42,.38);border:1.5px solid rgba(255,255,255,.12);opacity:.66;'
+            : `background:${style.bg};border:2px solid ${style.border};box-shadow:0 6px 18px rgba(0,0,0,.22);`
+
+        return `
+          <div class="qa-opt-card" style="${cardStyle}">
+            <div class="qa-opt-letter" style="background:${isCorrect ? '#10b981' : style.badge};">
+              ${LETTERS[idx]}
+            </div>
+            <div class="qa-opt-text">
+              ${escapePartyHtml(opt)}
+            </div>
+            ${isReveal ? `
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
+                ${isCorrect ? '<span class="ps-badge" style="font-size:11px;background:#fde047;color:#0f172a;padding:1px 7px;">✓ 正解</span>' : ''}
+                <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:110px;">
+                  ${pickAvatars}
+                  <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,.9);margin-left:2px;">${count}人</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `
+      }).join('')
+    }
+
+    // 流內揭曉／搶答首位／領先者聚光橫卡（僅變更內容時重建，每秒倒數局部改文字）
+    if (elSpotlightSlot) {
+      const countdownText = engine.phase === 'finished' ? '即將結算' : `${Math.ceil(engine.revealRemainingSec)}s 後下一題`
+      let spKey = ''
+      if (isReveal && rev) {
+        if (rev.firstCorrectId && rev.firstCorrectName) {
+          const earned = engine.stats.get(rev.firstCorrectId)?.lastEarned ?? 0
+          const subPrefix = `${rev.firstCorrectTeam ? `${teamLabel(rev.firstCorrectTeam)} · ` : ''}+50 閃電獎｜`
+          spKey = `rev-first|${engine.round}|${rev.firstCorrectId}|${earned}`
+          if (spKey !== lastSpotlightKey) {
+            lastSpotlightKey = spKey
+            const firstPlayer = ctx.player(rev.firstCorrectId) ?? {
+              id: rev.firstCorrectId,
+              name: rev.firstCorrectName,
+              hex: rev.firstCorrectTeam === 'red' ? '#fb7185' : rev.firstCorrectTeam === 'blue' ? '#38bdf8' : '#fbbf24',
+            }
+            elSpotlightSlot.innerHTML = `
+              <div class="qa-spotlight-slot">
+                ${renderSpotlightCardHtml(firstPlayer, {
+                  label: '⚡ 閃電首答王',
+                  subtitle: `${subPrefix}${countdownText}`,
+                  badge: `+${earned} 分`,
+                  view: 'full',
+                  layout: 'row',
+                  size: 'sm',
+                  accentColor: '#fbbf24',
+                  glow: true,
+                })}
+              </div>`
+          } else {
+            const subEl = elSpotlightSlot.querySelector<HTMLElement>('.pa-spotlight-sub')
+            if (subEl) subEl.textContent = `${subPrefix}${countdownText}`
+          }
+        } else if (leader && leaderScore > 0) {
+          const subPrefix = `正解「${LETTERS[rev.correctIndex]}：${rev.correctText}」｜`
+          spKey = `rev-lead|${engine.round}|${leader.id}|${leaderScore}|${rev.correctIndex}`
+          if (spKey !== lastSpotlightKey) {
+            lastSpotlightKey = spKey
+            elSpotlightSlot.innerHTML = `
+              <div class="qa-spotlight-slot">
+                ${renderSpotlightCardHtml(leader, {
+                  label: '目前領先',
+                  subtitle: `${subPrefix}${countdownText}`,
+                  badge: `${leaderScore} 分`,
+                  view: 'full',
+                  layout: 'row',
+                  size: 'sm',
+                  accentColor: '#fb7185',
+                  glow: true,
+                })}
+              </div>`
+          } else {
+            const subEl = elSpotlightSlot.querySelector<HTMLElement>('.pa-spotlight-sub')
+            if (subEl) subEl.textContent = `${subPrefix}${countdownText}`
+          }
+        } else {
+          spKey = `rev-none|${engine.round}|${rev.correctIndex}`
+          if (spKey !== lastSpotlightKey) {
+            lastSpotlightKey = spKey
+            elSpotlightSlot.innerHTML = `
+              <div class="ps-card" data-qa-empty-rev="1" style="width:100%;max-width:680px;text-align:center;padding:8px 14px;background:rgba(244,63,94,.24);border:1.5px solid rgba(251,113,133,.55);font-size:14px;font-weight:900;color:#fecdd3;"></div>`
+          }
+          const card = elSpotlightSlot.querySelector<HTMLElement>('[data-qa-empty-rev]')
+          if (card) {
+            card.textContent = `本題無人搶答成功・正解「${LETTERS[rev.correctIndex]}：${rev.correctText}」・ ${countdownText}`
+          }
+        }
+      } else if (leader && leaderScore > 0) {
+        const sub = `已鎖定 ${engine.answers.size}/${ctx.players.length} 人 · 首答額外 +50 閃電獎`
+        spKey = `ans-lead|${leader.id}|${leaderScore}`
+        if (spKey !== lastSpotlightKey) {
+          lastSpotlightKey = spKey
+          elSpotlightSlot.innerHTML = `
+            <div class="qa-spotlight-slot">
+              ${renderSpotlightCardHtml(leader, {
+                label: '領先答題王',
+                subtitle: sub,
+                badge: `${leaderScore} 分`,
+                view: 'full',
+                layout: 'row',
+                size: 'sm',
+                accentColor: '#fbbf24',
+                glow: true,
+              })}
+            </div>`
+        } else {
+          const subEl = elSpotlightSlot.querySelector<HTMLElement>('.pa-spotlight-sub')
+          if (subEl) subEl.textContent = sub
+        }
+      } else {
+        spKey = `ans-none|${engine.answers.size}`
+        if (spKey !== lastSpotlightKey) {
+          lastSpotlightKey = spKey
+          elSpotlightSlot.innerHTML = `
+            <div style="font-size:14px;font-weight:800;color:rgba(226,232,240,.92);text-align:center;">
+              已鎖定 <span style="color:#67e8f9;font-weight:900;">${engine.answers.size}</span> / ${ctx.players.length} 人 ・ 首位答對額外 <span style="color:#fde047;font-weight:900;">+50 閃電獎</span>
+            </div>`
+        }
+      }
+    }
+
+    // 底部玩家狀態列（複用節點與頭像）
+    if (elRosterStrip) {
+      for (const p of ctx.players) {
+        const st = engine.stats.get(p.id)!
+        const team = engine.teamOf(p.id)
+        const hasAnswered = engine.answers.has(p.id)
+        const isLeader = p.id === leaderId
+        const isBuzzer = (isReveal && st.lastIsFirst) || (!isReveal && hasAnswered)
+        const teamStripe = team === 'red'
+          ? '#f43f5e'
+          : team === 'blue'
+            ? '#0ea5e9'
+            : p.hex
+
+        let statusText = '思考中'
+        let cardBg = 'rgba(15,23,42,.56)'
+        let ringColor = team === 'red' ? '#fb7185' : team === 'blue' ? '#38bdf8' : p.hex
+
+        if (isReveal) {
+          if (st.lastIsFirst) {
+            statusText = `⚡ +${st.lastEarned}`
+            cardBg = 'rgba(245,158,11,.28)'
+            ringColor = '#facc15'
+          } else if (st.lastCorrect === true) {
+            statusText = `✓ +${st.lastEarned}`
+            cardBg = 'rgba(16,185,129,.25)'
+            ringColor = '#34d399'
+          } else if (st.lastChoice !== null) {
+            statusText = `✗ ${LETTERS[st.lastChoice]}`
+            cardBg = 'rgba(244,63,94,.20)'
+            ringColor = '#fb7185'
+          } else {
+            statusText = '— 未答'
+            ringColor = '#94a3b8'
+          }
+        } else if (hasAnswered) {
+          statusText = '已鎖定'
+          cardBg = 'rgba(6,182,212,.25)'
+          ringColor = '#22d3ee'
+        } else if (isLeader) {
+          ringColor = '#fbbf24'
+        }
+
+        let ref = chipRefs.get(p.id)
+        if (!ref) {
+          const chip = document.createElement('div')
+          chip.className = 'qa-player-chip'
+          const avatarSlot = document.createElement('span')
+          avatarSlot.style.display = 'contents'
+          const meta = document.createElement('div')
+          meta.className = 'qa-chip-meta'
+          const nameRow = document.createElement('div')
+          nameRow.style.cssText = 'display:flex;align-items:center;gap:4px;min-width:0;'
+          const nameEl = document.createElement('span')
+          nameEl.className = 'qa-chip-name'
+          nameRow.appendChild(nameEl)
+          let teamTag: HTMLElement | null = null
+          if (team) {
+            teamTag = document.createElement('span')
+            teamTag.style.cssText = `font-size:10px;font-weight:900;padding:0 5px;border-radius:999px;background:${team === 'red' ? 'rgba(244,63,94,.42)' : 'rgba(14,165,233,.42)'};color:${team === 'red' ? '#fecdd3' : '#bae6fd'};flex-shrink:0;`
+            teamTag.textContent = teamLabel(team)
+            nameRow.appendChild(teamTag)
+          }
+          const statusEl = document.createElement('div')
+          statusEl.className = 'qa-chip-status'
+          meta.appendChild(nameRow)
+          meta.appendChild(statusEl)
+          const scoreEl = document.createElement('div')
+          scoreEl.className = 'qa-chip-score'
+          chip.appendChild(avatarSlot)
+          chip.appendChild(meta)
+          chip.appendChild(scoreEl)
+          elRosterStrip.appendChild(chip)
+          ref = { chip, avatarSlot, nameEl, teamTag, statusEl, scoreEl, avatarKey: '' }
+          chipRefs.set(p.id, ref)
+        }
+
+        ref.chip.style.background = cardBg
+        ref.chip.style.borderTop = `3px solid ${teamStripe}`
+        const badge = isReveal && st.lastIsFirst ? '⚡' : isLeader ? '👑' : undefined
+        const glow = isBuzzer || isLeader
+        const avatarKey = `${glow ? 1 : 0}|${ringColor}|${badge ?? ''}`
+        if (ref.avatarKey !== avatarKey) {
+          ref.avatarKey = avatarKey
+          ref.avatarSlot.innerHTML = renderAvatarHtml(p, {
+            size: 36,
+            view: 'head',
+            glow,
+            ringColor,
+            badge,
+          })
+        }
+        if (ref.nameEl.textContent !== p.name) ref.nameEl.textContent = p.name
+        const statusHtml = `${statusText}${st.streak >= 2 ? ` <span style="color:#fdba74;">🔥${st.streak}</span>` : ''}`
+        if (ref.statusEl.innerHTML !== statusHtml) ref.statusEl.innerHTML = statusHtml
+        const scoreTxt = String(st.score)
+        if (ref.scoreEl.textContent !== scoreTxt) ref.scoreEl.textContent = scoreTxt
+      }
+    }
   }
 
   function finishNow() {
@@ -822,6 +965,22 @@ function create(ctx: GameContext): MiniGame {
       ctx.audio.stopBgm?.()
       root?.remove()
       root = null
+      skeletonBuilt = false
+      elRoundBadge = null
+      elCatBadge = null
+      elAutofillBtn = null
+      elRevealBtn = null
+      elNextBtn = null
+      elTopBarSlot = null
+      elQuestionText = null
+      elOptionsGrid = null
+      elSpotlightSlot = null
+      elRosterStrip = null
+      chipRefs.clear()
+      lastTopBarKey = ''
+      lastQuestionKey = ''
+      lastOptionsKey = ''
+      lastSpotlightKey = ''
       backdrop?.destroy()
       backdrop = null
     },

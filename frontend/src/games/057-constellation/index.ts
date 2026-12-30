@@ -590,8 +590,9 @@ return {kind:'stars',aspect:FIELD_ASPECT,title:pz.shape.name,points:pz.stars.map
         ? QUESTION_TIME - (this.now - L.phaseStart)
         : REVEAL_TIME - (this.now - L.phaseStart)
     const timerText = L.phase === 'playing' ? `本題剩 ${Math.max(0, Math.ceil(realSeconds(left, this.ctx.timeScale)))} 秒` : '✨ 答案揭曉！'
-    draw.roundRect(g, width - 298, 22, 270, 52, 26, 'rgba(15, 23, 42, 0.78)', L.phase === 'playing' ? 'rgba(147, 197, 253, 0.65)' : '#facc15', 2.5)
-    draw.text(g, timerText, width - 163, 49, 27, L.phase === 'playing' ? '#ffffff' : '#fde047')
+    const right = draw.safeRight(22, 74)
+    draw.roundRect(g, right - 270, 22, 270, 52, 26, 'rgba(15, 23, 42, 0.78)', L.phase === 'playing' ? 'rgba(147, 197, 253, 0.65)' : '#facc15', 2.5)
+    draw.text(g, timerText, right - 135, 49, 27, L.phase === 'playing' ? '#ffffff' : '#fde047')
 
     // 2. 左側半透明星圖面板（目標星座形狀 + 每位玩家即時連線進度，不遮擋中右側 3D 星盤）
     const lx = 28

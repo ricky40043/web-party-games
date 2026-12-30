@@ -311,9 +311,9 @@ class BubbleKart3DGame implements MiniGame {
 
     // 3. 右上即時戰況排名榜（精簡半透明）
     const panelW = 340
-    const panelX = draw.W - panelW - 28
     const rowH = 52
     const panelH = 54 + ranked.length * (rowH + 6) + 12
+    const panelX = draw.safeRight(24, 24 + panelH) - panelW
     draw.roundRect(g, panelX, 24, panelW, panelH, 20, 'rgba(15, 23, 42, 0.76)', '#334155', 2)
     draw.text(g, '🏆 即時排名', panelX + panelW / 2, 52, 22, '#fde047', 'center', 900)
 

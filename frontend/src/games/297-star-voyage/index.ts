@@ -113,7 +113,7 @@ class StarVoyage implements MiniGame {
   this.flight.begin(w,h)
   draw.text(g,'星際節奏航行',w/2,91,42,'#c9f4ff')
   draw.timerBar(g,Math.max(0,40-now),40)
-  const tiles=draw.grid(this.ctx.players.length,127,h-28,18,w-18)
+  const tiles=draw.grid(this.ctx.players.length,127,h-28,18,draw.safeRight(127,h-28))
   this.ctx.players.forEach((p,i)=>{
    const tile=tiles[i],s=this.judged.get(p.id)!
    const inset=6,x=tile.x+inset,y=tile.y+inset,ww=tile.w-2*inset,hh=tile.h-2*inset

@@ -17,6 +17,121 @@ export interface EnhanceableEngine {
 
 const CROWD_IDS = ['crowd.knight.01', 'crowd.mage.01', 'crowd.barbarian.01', 'crowd.rogue.01'] as const
 
+export interface SupportSurface {
+  minX: number
+  maxX: number
+  minZ: number
+  maxZ: number
+  topY: number
+  radius?: number
+  cx?: number
+  cz?: number
+  /** 山丘、錐體等頂面不平的物件：高度要向下打射線量，不能用外框最高點 */
+  mesh?: THREE.Object3D
+}
+
+/** 113–295 已有獨立背景層（expansion-world），前景層疊放遠景 props/crowd 會造成懸空穿幫，僅單場景或 flat 模式允許擺放。 */
+export function shouldPlaceEnhancerBackdrop(engine: Pick<EnhanceableEngine, 'hasSceneryLayer' | 'flat'>): boolean {
+  if (engine.flat) return true
+  if (engine.hasSceneryLayer()) return false
+  return true
+}
+
+function isSkippedForSupport(obj: THREE.Object3D): boolean {
+  if (!obj.visible) return true
+  if (obj.userData?.partyCharacterAudit || obj.userData?.isSkyDome) return true
+  let cur: THREE.Object3D | null = obj.parent
+  while (cur) {
+    if (cur.userData?.partyCharacterAudit || cur.name === 'detailed-assets' || cur.name === 'podium-rig') return true
+    cur = cur.parent
+  }
+  return false
+}
+
+function pushBoxSupport(out: SupportSurface[], box: THREE.Box3, geo: THREE.BufferGeometry, mesh: THREE.Object3D) {
+  if (box.isEmpty()) return
+  const sx = box.max.x - box.min.x
+  const sz = box.max.z - box.min.z
+  if (!Number.isFinite(sx) || !Number.isFinite(sz) || !Number.isFinite(box.max.y)) return
+  if (sx < 2.0 || sz < 2.0) return
+  if (box.max.y < -6 || box.max.y > 6.5) return
+  const surface: SupportSurface = {
+    minX: box.min.x,
+    maxX: box.max.x,
+    minZ: box.min.z,
+    maxZ: box.max.z,
+    topY: box.max.y,
+  }
+  if (geo.type === 'CylinderGeometry' && Math.abs(sx - sz) < 0.5) {
+    surface.radius = Math.min(sx, sz) / 2
+    surface.cx = (box.min.x + box.max.x) / 2
+    surface.cz = (box.min.z + box.max.z) / 2
+  }
+  if (isRoundProp(geo) || geo.type === 'ConeGeometry') surface.mesh = mesh
+  out.push(surface)
+}
+
+/** 收集場景中可供背景觀眾與地面道具站立的合法固體支撐面（排除水面、岩漿、透明物與高空棚頂）。 */
+export function collectSupportSurfaces(scene: THREE.Scene, gameId: string): SupportSurface[] {
+  scene.updateMatrixWorld(true)
+  const out: SupportSurface[] = []
+  const tmpBox = new THREE.Box3()
+  const instMat = new THREE.Matrix4()
+  const worldMat = new THREE.Matrix4()
+
+  scene.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh) || obj instanceof THREE.SkinnedMesh) return
+    if (isSkippedForSupport(obj)) return
+    const mat = obj.material
+    if (!mat || Array.isArray(mat)) return
+    if (mat.transparent || mat.opacity < 0.99) return
+    const color = (mat as THREE.MeshStandardMaterial).color
+    if (color && (isWaterSurface(gameId, color) || isLavaSurface(gameId, color))) return
+    const geo = obj.geometry
+    if (!geo) return
+    if (!geo.boundingBox) geo.computeBoundingBox()
+    if (!geo.boundingBox) return
+
+    if (obj instanceof THREE.InstancedMesh) {
+      for (let i = 0; i < obj.count; i++) {
+        obj.getMatrixAt(i, instMat)
+        worldMat.multiplyMatrices(obj.matrixWorld, instMat)
+        tmpBox.copy(geo.boundingBox).applyMatrix4(worldMat)
+        pushBoxSupport(out, tmpBox, geo, obj)
+      }
+    } else {
+      tmpBox.setFromObject(obj)
+      pushBoxSupport(out, tmpBox, geo, obj)
+    }
+  })
+
+  return out
+}
+
+/** 查詢座標 (x, z) 下方最高合法支撐面頂面高度；無支撐面回傳 null（避免物件懸空）。 */
+export function findSupportSurfaceY(surfaces: readonly SupportSurface[], x: number, z: number, margin = 0.45): number | null {
+  let best: number | null = null
+  let ray: THREE.Raycaster | undefined
+  for (const s of surfaces) {
+    if (best !== null && s.topY <= best) continue
+    if (s.radius !== undefined && s.cx !== undefined && s.cz !== undefined) {
+      if (Math.hypot(x - s.cx, z - s.cz) > s.radius - margin) continue
+    } else {
+      if (x < s.minX + margin || x > s.maxX - margin || z < s.minZ + margin || z > s.maxZ - margin) continue
+    }
+    let y = s.topY
+    if (s.mesh) {
+      ray ??= new THREE.Raycaster()
+      ray.set(new THREE.Vector3(x, s.topY + 1, z), new THREE.Vector3(0, -1, 0))
+      const hit = ray.intersectObject(s.mesh, false)[0]
+      if (!hit) continue
+      y = hit.point.y
+    }
+    if (best === null || y > best) best = y
+  }
+  return best
+}
+
 /** 雲、雪球、岩塊等球狀物：地面與磚牆材質貼上去會變成鏽鐵球或黑磚，一律保留遊戲自己的樣子。 */
 export function isRoundProp(geo: THREE.BufferGeometry): boolean {
   return /^(Dodecahedron|Icosahedron|Octahedron|Sphere)Geometry$/.test(geo.type)
@@ -356,59 +471,75 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   const camDist = Math.max(12, Math.min(48, Math.hypot(camPos.x - center.x, camPos.z - center.z)))
   const baseRadius = flat?.options.radius ?? profile?.backdropRadius ?? Math.max(16, camDist * 0.95)
 
-  if (flat || !profile?.skipProps) {
-    for (const spec of theme.props) {
-      const placements: ModelPlacement[] = spec.angles.map((offset) => {
-        const a = baseAngle + offset
-        const r = baseRadius * spec.radiusScale
+  if (shouldPlaceEnhancerBackdrop(engine)) {
+    const supportSurfaces = flat ? null : collectSupportSurfaces(engine.scene, gameId)
+
+    if (flat || !profile?.skipProps) {
+      for (const spec of theme.props) {
+        const allowFloating = (spec.yOffset ?? 0) < 0
+        const placements: ModelPlacement[] = []
+        for (const offset of spec.angles) {
+          const a = baseAngle + offset
+          const r = baseRadius * spec.radiusScale
+          const x = center.x + Math.sin(a) * r
+          const z = center.z + Math.cos(a) * r
+          let y = spec.yOffset ?? 0
+          if (supportSurfaces && !allowFloating) {
+            const supportY = findSupportSurfaceY(supportSurfaces, x, z)
+            if (supportY === null) continue
+            y = supportY + (spec.yOffset ?? 0)
+          }
+          const rotY = spec.faceCenter ? Math.atan2(center.x - x, center.z - z) : offset * 1.7
+          placements.push({
+            x,
+            y,
+            z,
+            height: spec.height,
+            rotationY: rotY,
+            tint: spec.tint,
+            emissive: spec.emissive,
+            emissiveIntensity: spec.emissiveIntensity,
+          })
+        }
+        if (placements.length > 0) {
+          tasks.push(
+            assets.placeModel(spec.id, placements).catch(() => {
+              /* 容錯 */
+            }),
+          )
+        }
+      }
+    }
+
+    if (theme.crowd && !flat && !profile?.skipCrowd && supportSurfaces) {
+      const crowdSpec = theme.crowd
+      const byRole: Record<string, ModelPlacement[]> = {}
+      for (const id of CROWD_IDS) byRole[id] = []
+      for (let i = 0; i < crowdSpec.count; i++) {
+        const frac = crowdSpec.count === 1 ? 0 : i / (crowdSpec.count - 1) - 0.5
+        const a = baseAngle + frac * crowdSpec.spreadArc
+        const r = baseRadius * crowdSpec.radiusScale + (i % 2) * 1.1
         const x = center.x + Math.sin(a) * r
         const z = center.z + Math.cos(a) * r
-        const rotY = spec.faceCenter ? Math.atan2(center.x - x, center.z - z) : offset * 1.7
-        return {
+        const supportY = findSupportSurfaceY(supportSurfaces, x, z)
+        if (supportY === null) continue
+        const role = CROWD_IDS[i % CROWD_IDS.length]
+        byRole[role].push({
           x,
-          y: spec.yOffset ?? 0,
+          y: supportY,
           z,
-          height: spec.height,
-          rotationY: rotY,
-          tint: spec.tint,
-          emissive: spec.emissive,
-          emissiveIntensity: spec.emissiveIntensity,
+          height: crowdSpec.height,
+          rotationY: Math.atan2(center.x - x, center.z - z),
+        })
+      }
+      for (const role of CROWD_IDS) {
+        if (byRole[role].length > 0) {
+          tasks.push(
+            assets.placeModel(role, byRole[role]).catch(() => {
+              /* 容錯 */
+            }),
+          )
         }
-      })
-      tasks.push(
-        assets.placeModel(spec.id, placements).catch(() => {
-          /* 容錯 */
-        }),
-      )
-    }
-  }
-
-  if (theme.crowd && !flat && !profile?.skipCrowd) {
-    const crowdSpec = theme.crowd
-    const byRole: Record<string, ModelPlacement[]> = {}
-    for (const id of CROWD_IDS) byRole[id] = []
-    for (let i = 0; i < crowdSpec.count; i++) {
-      const frac = crowdSpec.count === 1 ? 0 : i / (crowdSpec.count - 1) - 0.5
-      const a = baseAngle + frac * crowdSpec.spreadArc
-      const r = baseRadius * crowdSpec.radiusScale + (i % 2) * 1.1
-      const x = center.x + Math.sin(a) * r
-      const z = center.z + Math.cos(a) * r
-      const role = CROWD_IDS[i % CROWD_IDS.length]
-      byRole[role].push({
-        x,
-        y: 0,
-        z,
-        height: crowdSpec.height,
-        rotationY: Math.atan2(center.x - x, center.z - z),
-      })
-    }
-    for (const role of CROWD_IDS) {
-      if (byRole[role].length > 0) {
-        tasks.push(
-          assets.placeModel(role, byRole[role]).catch(() => {
-            /* 容錯 */
-          }),
-        )
       }
     }
   }

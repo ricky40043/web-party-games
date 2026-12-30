@@ -280,7 +280,7 @@ export abstract class ExpansionRound implements MiniGame {
     if(this.endedAt!==null){
       const age=now-this.endedAt
       if(age>=.65&&!this.podium.group.visible){
-        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0);c.undress();c.zoomLabel(1);c.liftLabel(0)})
+        this.chars.forEach(c=>{this.engine.scene.add(c.root);c.root.visible=true;c.root.scale.setScalar(1);c.root.rotation.set(0,0,0);c.undress();c.zoomLabel(1);c.liftLabel(0);c.shiftLabel(0,0)})
         this.field.visible=false
         if(this.polishedVisuals){this.framing.reset(this.engine.camera);if(this.backdrop)this.backdrop.root.visible=false;if(this.sceneryDressing)this.sceneryDressing.visible=false}
         this.podium.placeCharacters(this.ranks(),this.chars,this.particles);this.ctx.audio.victory()
@@ -307,18 +307,17 @@ export abstract class ExpansionRound implements MiniGame {
         const keys = Object.fromEntries(this.ctx.players.map(({ id }) => [id, (teams[id] ?? id) === a ? x : y]))
         const ranks = three.rankByScores(this.ctx.players, keys, details)
         for (const item of ranks) item.score = totals[teams[item.id] ?? item.id]
-        return ranks
+        return three.rankTeams(ranks, teams)
       }
     }
-    return three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details)
+    return three.rankTeams(three.rankByScores(this.ctx.players,Object.fromEntries(this.ctx.players.map(p=>[p.id,totals[teams[p.id]??p.id]])),details),teams)
   }
   private paint(){
     const {g,width,height}=this.hud;if(!g)return
     g.clearRect(0,0,width,height)
     if(this.podium.group.visible){three.drawPodiumHud(g,this.title,this.ctx.players,this.ranks(),width,height);return}
     draw.timerBar(g,Math.max(0,this.ctx.duration-this.now),this.ctx.duration)
-    draw.roundRect(g,36,100,560,48,24,'rgba(15,23,42,.8)','#fbbf24',3)
-    draw.text(g,this.hint,316,125,22)
+    draw.hintPill(g,this.hint)
     this.extraHud(g);three.drawHudRankBar(g,this.ctx.players,this.ranks(),width,height)
   }
   pause(){this.paused=true;this.ctx.audio.pauseBgm()}
@@ -326,5 +325,5 @@ export abstract class ExpansionRound implements MiniGame {
   onPlayerDisconnected(id:string){this.disconnect(id)}
   onPlayerReconnected(id:string){if(this.result)this.prompt(id,'回合結束',undefined,true);else this.reconnect(id)}
   getResult(){return this.result&&this.endedAt!==null&&this.now-this.endedAt>=6.2?this.result:null}
-  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.backdrop?.dispose?.();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
+  destroy(){this.destroyed=true;this.ctx.audio.stopBgm();this.podium?.releaseCharacters();this.chars.forEach(c=>c.disposeModel());this.chars.clear();this.backdrop?.dispose?.();this.assets?.dispose();this.particles?.dispose();this.engine?.dispose()}
 }

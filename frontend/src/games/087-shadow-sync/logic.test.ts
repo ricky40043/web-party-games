@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '@/sdk/random'
 import type { Team } from '@/sdk/teams'
-import { ANSWER_SEC, buildTeams, judge, pickQuestions, POINTS_PER_Q, REVEAL_SEC, ROUND_SIZE, ShadowSyncLogic } from './logic'
+import { ANSWER_SEC, buildTeams, judge, pickQuestions, POINTS_PER_Q, REVEAL_SEC, REVEAL_LABEL, revealSpot, ROUND_SIZE, ShadowSyncLogic } from './logic'
 import { QUESTIONS } from './questions'
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i}`)
@@ -207,4 +207,11 @@ describe('087 人數公平', () => {
       expect(Math.abs(r.small - r.big)).toBeLessThan(0.08)
     }
   })
+})
+
+it('公布時人數標籤不會和站在同一選項的隊友重疊，4 人同選也不超出選項寬度', () => {
+  const halfBody = 30
+  expect(revealSpot(0) - halfBody).toBeGreaterThan(REVEAL_LABEL.left + REVEAL_LABEL.width)
+  expect(revealSpot(3) + halfBody).toBeLessThanOrEqual(430 / 2 + 4)
+  expect(REVEAL_LABEL.left).toBeGreaterThanOrEqual(-430 / 2)
 })

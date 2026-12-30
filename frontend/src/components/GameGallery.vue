@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { catalogById, controllerLabel, coreCategories, difficultyLabel, type CatalogEntry } from '@/catalog'
+import { MAX_PLAYLIST, catalogById, controllerLabel, coreCategories, difficultyLabel, type CatalogEntry } from '@/catalog'
 import { loadGame, playableGames } from '@/games/registry'
 import type { ResolvedGame } from '@/sdk/types'
 import type { Settings } from '@/stores/room'
@@ -43,6 +43,8 @@ function selectCategory(value: string) {
 const playlist = computed(() => props.settings.playlist ?? [])
 const picked = computed(() => new Set(playlist.value))
 const orderOf = (id: string) => playlist.value.indexOf(id) + 1
+const full = computed(() => playlist.value.length >= MAX_PLAYLIST)
+const fullText = `一場最多 ${MAX_PLAYLIST} 款，先移除幾款才能再選`
 const tooMany = (g: CatalogEntry) => props.playerCount > g.maxPlayers
 
 function toggle(id: string) {
@@ -50,7 +52,7 @@ function toggle(id: string) {
   if (!g) return
   if (picked.value.has(id)) {
     emit('update', { playlist: playlist.value.filter((x) => x !== id) })
-  } else if (!tooMany(g)) {
+  } else if (!tooMany(g) && !full.value) {
     emit('update', { selectionMode: 'custom', playlist: [...playlist.value, id] })
   }
 }
@@ -101,7 +103,7 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
       <h2 class="shrink-0 text-3xl font-black">🎮 選擇遊戲</h2>
       <input v-model="search" class="field ml-2 !w-56 shrink-0 py-2 text-sm" placeholder="搜尋名稱、玩法或編號…" data-testid="game-search" />
       <div class="flex-1" />
-      <button class="btn-primary shrink-0 px-6 py-2 text-lg" data-testid="gallery-done" @click="emit('close')">✓ 完成（已選 {{ playlist.length }} 款）</button>
+      <button class="btn-primary shrink-0 px-6 py-2 text-lg" data-testid="gallery-done" @click="emit('close')">✓ 完成（已選 {{ playlist.length }}／{{ MAX_PLAYLIST }} 款）</button>
     </header>
 
     <div class="flex flex-wrap items-center gap-2 border-b border-white/10 px-6 py-2 text-sm">
@@ -140,8 +142,8 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
             :data-testid="`pick-${g.gameId}`"
             class="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full border-2 text-xl font-black shadow-lg transition"
             :class="picked.has(g.gameId) ? 'border-party-300 bg-party-400 text-black' : 'border-white/60 bg-black/40 text-transparent hover:text-white/70'"
-            :disabled="!picked.has(g.gameId) && tooMany(g)"
-            :title="picked.has(g.gameId) ? '取消選擇' : '選這款'"
+            :disabled="!picked.has(g.gameId) && (tooMany(g) || full)"
+            :title="picked.has(g.gameId) ? '取消選擇' : full ? fullText : '選這款'"
             @click.stop="toggle(g.gameId)"
           >
             ✓
@@ -193,11 +195,12 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
               data-testid="detail-pick"
               class="btn py-3 text-xl"
               :class="picked.has(focus.gameId) ? 'bg-party-400 text-black' : 'bg-white/15 hover:bg-white/25'"
-              :disabled="!picked.has(focus.gameId) && tooMany(focus)"
+              :disabled="!picked.has(focus.gameId) && (tooMany(focus) || full)"
               @click="toggle(focus.gameId)"
             >
               <template v-if="picked.has(focus.gameId)">✓ 已選（第 {{ orderOf(focus.gameId) }} 款）・點一下取消</template>
               <template v-else-if="tooMany(focus)">最多 {{ focus.maxPlayers }} 人，現在人太多</template>
+              <template v-else-if="full">{{ fullText }}</template>
               <template v-else>＋ 選這款</template>
             </button>
             <div class="flex flex-wrap gap-2 text-sm">
@@ -226,7 +229,8 @@ const styleLabel: Record<string, string> = { ffa: '各自競賽', survival: '生
 
     <!-- 已選清單 -->
     <footer class="flex items-center gap-3 border-t border-white/10 px-6 py-3">
-      <span class="shrink-0 font-black">已選 {{ playlist.length }} 款</span>
+      <span class="shrink-0 font-black">已選 {{ playlist.length }}／{{ MAX_PLAYLIST }} 款</span>
+      <span v-if="full" class="shrink-0 rounded-full bg-amber-400/20 px-3 py-1 text-sm font-bold text-amber-200" data-testid="playlist-full">{{ fullText }}</span>
       <div class="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1" data-testid="gallery-playlist">
         <div v-for="(id, i) in playlist" :key="`${id}-${i}`" class="flex shrink-0 items-center gap-2 rounded-xl bg-white/10 py-1 pl-1 pr-2 text-sm">
           <span class="w-5 text-center font-black text-party-300">{{ i + 1 }}</span>

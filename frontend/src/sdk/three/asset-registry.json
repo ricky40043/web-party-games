@@ -1297,5 +1297,257 @@
         "sha256": "69cda6048940e18942e8e2e0cda12d00b52b2fafee07a5fc2008247448c37d66"
       }
     }
+  },
+  {
+    "id": "character.animal.bunny.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/bunny.glb",
+        "bytes": 1870320,
+        "sha256": "e0049cd6dcfa6609849f3265008504e2af5bc9a418952820d8f11b1fd561dd16"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/bunny.glb",
+        "bytes": 1870320,
+        "sha256": "e0049cd6dcfa6609849f3265008504e2af5bc9a418952820d8f11b1fd561dd16"
+      }
+    }
+  },
+  {
+    "id": "character.animal.bear.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/bear.glb",
+        "bytes": 1722400,
+        "sha256": "6736aa0853075abe9430b518fce8408f0128ca53c1a8a36ed648150f6bcaf3bd"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/bear.glb",
+        "bytes": 1722400,
+        "sha256": "6736aa0853075abe9430b518fce8408f0128ca53c1a8a36ed648150f6bcaf3bd"
+      }
+    }
+  },
+  {
+    "id": "character.animal.cat.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/cat.glb",
+        "bytes": 1868704,
+        "sha256": "81590656d5a9f1fd73e69749269f0e4661aabf9d34471cdde0a664ce2461c740"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/cat.glb",
+        "bytes": 1868704,
+        "sha256": "81590656d5a9f1fd73e69749269f0e4661aabf9d34471cdde0a664ce2461c740"
+      }
+    }
+  },
+  {
+    "id": "character.animal.frog.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/frog.glb",
+        "bytes": 1784004,
+        "sha256": "9dd074ed56f5119391357d4497b2f9e318b1f99530ade930c921961e820f07c5"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/frog.glb",
+        "bytes": 1784004,
+        "sha256": "9dd074ed56f5119391357d4497b2f9e318b1f99530ade930c921961e820f07c5"
+      }
+    }
+  },
+  {
+    "id": "character.animal.fox.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/fox.glb",
+        "bytes": 1869200,
+        "sha256": "8c84136e7ab8f73284410157af2864fe8e3cc7016527854edf57c40dc256e774"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/fox.glb",
+        "bytes": 1869200,
+        "sha256": "8c84136e7ab8f73284410157af2864fe8e3cc7016527854edf57c40dc256e774"
+      }
+    }
+  },
+  {
+    "id": "character.animal.penguin.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/penguin.glb",
+        "bytes": 1819876,
+        "sha256": "ae410cc766e3ccad6cd520409a9f4f63832216a7ee6b4105edbf3ded29689c01"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/penguin.glb",
+        "bytes": 1819876,
+        "sha256": "ae410cc766e3ccad6cd520409a9f4f63832216a7ee6b4105edbf3ded29689c01"
+      }
+    }
+  },
+  {
+    "id": "character.animal.panda.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/panda.glb",
+        "bytes": 1769108,
+        "sha256": "25fd39eec0d903a097348580cd1cf206f888e00baa910e24d8695f986d087eaf"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/panda.glb",
+        "bytes": 1769108,
+        "sha256": "25fd39eec0d903a097348580cd1cf206f888e00baa910e24d8695f986d087eaf"
+      }
+    }
+  },
+  {
+    "id": "character.animal.chick.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/chick.glb",
+        "bytes": 1836320,
+        "sha256": "71e99d88f42e7d17f4d4534fb443c29dcc6b5894a261e7cf3c15637534cec570"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/chick.glb",
+        "bytes": 1836320,
+        "sha256": "71e99d88f42e7d17f4d4534fb443c29dcc6b5894a261e7cf3c15637534cec570"
+      }
+    }
+  },
+  {
+    "id": "character.animal.otter.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/otter.glb",
+        "bytes": 1828380,
+        "sha256": "88bb9e5a1d84ae8063fc1c75db08fac35d399a994c34c05b79aac77f14fc4cf6"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/otter.glb",
+        "bytes": 1828380,
+        "sha256": "88bb9e5a1d84ae8063fc1c75db08fac35d399a994c34c05b79aac77f14fc4cf6"
+      }
+    }
+  },
+  {
+    "id": "character.animal.dino.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/dino.glb",
+        "bytes": 1752660,
+        "sha256": "2f355496745f3dfa7bfb93c751d56cab5d47968b7243784631903f1ff458a769"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/dino.glb",
+        "bytes": 1752660,
+        "sha256": "2f355496745f3dfa7bfb93c751d56cab5d47968b7243784631903f1ff458a769"
+      }
+    }
+  },
+  {
+    "id": "character.animal.owl.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/owl.glb",
+        "bytes": 1704740,
+        "sha256": "d619826fd5fffcf86e80c541769785fd4c83752ba42320a2b27585eab956ccd6"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/owl.glb",
+        "bytes": 1704740,
+        "sha256": "d619826fd5fffcf86e80c541769785fd4c83752ba42320a2b27585eab956ccd6"
+      }
+    }
+  },
+  {
+    "id": "character.animal.pig.01",
+    "category": "character",
+    "author": "Web Party Games",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://github.com/ricky40043/web-party-games/tree/main/frontend/public/character-models",
+    "variants": {
+      "classic": {
+        "type": "glb",
+        "url": "/character-models/pig.glb",
+        "bytes": 1705044,
+        "sha256": "e30c55795a8c736c4b7e1023eb8e16f7462704fa7c668ac28b0a099be1930aeb"
+      },
+      "detailed": {
+        "type": "glb",
+        "url": "/character-models/pig.glb",
+        "bytes": 1705044,
+        "sha256": "e30c55795a8c736c4b7e1023eb8e16f7462704fa7c668ac28b0a099be1930aeb"
+      }
+    }
   }
 ]

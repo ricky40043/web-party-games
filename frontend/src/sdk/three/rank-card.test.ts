@@ -23,6 +23,30 @@ describe('名次卡排版', () => {
   it('放得下時維持原本的一行與字級', () => {
     expect(layoutRankCard(measure, '小晴', '0 分', 280, false)).toEqual({ name: '小晴', nameSize: 22, statSize: 21, twoLines: false })
   })
+  it('8 人卡片下的系統長名字先縮字完整顯示，不被硬切', () => {
+    const cardW = Math.min(280, (1920 - 96 - 14 * 7) / 8)
+    for (const name of ['膨脹的安妮亞', '會發電的千駄ヶ谷', '偷偷摸摸的水獺', '香噴噴的Roller']) {
+      for (const stat of ['0 分', '120 分', '存活 58.3 秒']) {
+        const c = layoutRankCard(measure, name, stat, cardW, true)
+        expect(c.name, `${name} / ${stat}`).toBe(name)
+        expect(c.nameSize).toBeGreaterThanOrEqual(14)
+        const nameW = measure(c.name, c.nameSize), statW = measure(stat, c.statSize)
+        if (c.twoLines) expect(58 + Math.max(nameW, statW)).toBeLessThanOrEqual(cardW - 11)
+        else expect(58 + nameW + 8 + statW + 12).toBeLessThanOrEqual(cardW + 0.01)
+      }
+    }
+  })
+  it('超長自訂名字降到最低字級仍放不下時才以「…」結尾，不硬切也不破 emoji', () => {
+    const cardW = Math.min(280, (1920 - 96 - 14 * 7) / 8)
+    for (const name of ['超級無敵宇宙霹靂海景大法師01', '這是一個超級無敵霹靂長的名字🎉']) {
+      const c = layoutRankCard(measure, name, '0 分', cardW, true)
+      expect(c.name.endsWith('…'), name).toBe(true)
+      expect(c.nameSize).toBeGreaterThanOrEqual(14)
+      expect(() => encodeURIComponent(c.name)).not.toThrow()
+      const nameW = measure(c.name, c.nameSize), statW = measure('0 分', c.statSize)
+      expect(58 + Math.max(nameW, statW)).toBeLessThanOrEqual(cardW - 11)
+    }
+  })
 })
 
 describe('頒獎台完整排名卡排版', () => {

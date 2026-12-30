@@ -1,5 +1,5 @@
 import { defineGame, draw, teams, type Canvas2D, type ControllerButton, type GameContext, type MiniGame, type PlayerInput } from '@/sdk'
-import { ANSWER_SEC, buildTeams, pickQuestions, ROUND_SIZE, ShadowSyncLogic, type TeamReveal } from './logic'
+import { ANSWER_SEC, buildTeams, pickQuestions, REVEAL_LABEL, ROUND_SIZE, ShadowSyncLogic, type TeamReveal } from './logic'
 import { ShadowScene } from './scene3d'
 import { QUESTIONS } from './questions'
 
@@ -105,7 +105,9 @@ class ShadowSync implements MiniGame {
         draw.text(g,label,x,reveal?365:405,44,'#fff')
         if(reveal)this.logic.teams.forEach((t,ti)=>{
           const count=this.logic.lastReveal.get(t.id)?.counts[i]??0
-          draw.text(g,`${t.name} ${count} 人`,x,505+ti*105,24,t.color)
+          const {left,width:w}=REVEAL_LABEL,y=505+ti*105
+          draw.roundRect(g,x+left,y,w,40,14,'rgba(15,23,42,0.84)',t.color,3)
+          draw.text(g,`${t.name} ${count} 人`,x+left+w/2,y+21,22,'#fff')
         })
       })
     }

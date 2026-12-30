@@ -134,6 +134,9 @@ describe('304-who-is-spy logic', () => {
     expect(Object.values(scores).every((v) => v === 0)).toBe(true)
     expect(Object.values(details!).every((d) => String(d).includes('平手'))).toBe(true)
     expect(NO_VOTE_REASON).toContain('沒有人投票')
+    // 同分會並列第 1、照名次拿分，文字不能說「不計分」
+    expect(NO_VOTE_REASON).toContain('並列第 1')
+    expect(NO_VOTE_REASON).not.toContain('不計分')
   })
 
   it('中間只要有一個人投票就重新計算', () => {

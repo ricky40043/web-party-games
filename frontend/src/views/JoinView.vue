@@ -8,7 +8,7 @@ import { useSocketStore } from '@/stores/socket'
 import { useUIStore } from '@/stores/ui'
 import { on } from '@/utils/bus'
 import { isValidRoomCode, sanitizeRoomCode } from '@/utils/roomCode'
-import { checkRoom } from '@/utils/roomCheck'
+import { checkRoom, type RoomCheckResult } from '@/utils/roomCheck'
 import { isTouchDevice, phonePreferences, phoneSetupRequested } from '@/controllers/phone-preferences'
 
 const QrScanner = defineAsyncComponent(() => import('@/components/QrScanner.vue'))
@@ -67,9 +67,12 @@ let roomCheckSeq = 0
 const badLink = Boolean(props.roomId) && !isValidRoomCode(code.value)
 // 從連結、QR code 或舊的控制器網址「再加入」時帶進來的房號：房間存在就照常加入，不存在就直接回首頁。
 const linkCode = isValidRoomCode(code.value) ? code.value : ''
-const canJoin = computed(() => isValidRoomCode(code.value) && socket.isConnected && !joining.value)
+/** 已經按了加入但還沒連上伺服器：連上後自動完成，不必再按一次 */
+const waiting = ref(false)
+let connectTimer: ReturnType<typeof setTimeout> | undefined
+const canJoin = computed(() => isValidRoomCode(code.value) && !joining.value && !waiting.value)
 
-async function verifyRoomCode(roomCode: string) {
+async function verifyRoomCode(roomCode: string): Promise<RoomCheckResult['status'] | undefined> {
   roomCheckCtrl?.abort()
   roomMissingText.value = ''
   roomVerified.value = false
@@ -82,7 +85,7 @@ async function verifyRoomCode(roomCode: string) {
   if (res.status === 'not_found' && linkCode && roomCode === linkCode) {
     ui.showWarning(`房間 ${roomCode} 已經不存在，已回到首頁`)
     void router.replace('/')
-    return
+    return res.status
   }
   if (res.status === 'not_found' || res.status === 'full') {
     roomMissingText.value = res.message
@@ -90,6 +93,7 @@ async function verifyRoomCode(roomCode: string) {
   } else if (res.status === 'ok') {
     roomVerified.value = true
   }
+  return res.status
 }
 
 const off = on('error', (e: { code: string; message?: string }) => {
@@ -104,12 +108,14 @@ const off = on('error', (e: { code: string; message?: string }) => {
 })
 onBeforeUnmount(() => {
   clearTimeout(joinTimer)
+  stopWaiting()
   off()
   roomCheckCtrl?.abort()
 })
 watch(code, (val) => {
   errorText.value = ''
   queuedJoin.value = false
+  stopWaiting()
   void verifyRoomCode(val)
 }, { immediate: true })
 // 連線還在但伺服器一直沒回應時，別讓玩家永遠卡在「加入中」。
@@ -122,13 +128,40 @@ watch(joining, waiting => {
     errorText.value = '等太久沒有回應，請再按一次加入'
   }, JOIN_TIMEOUT_MS)
 })
-watch(() => socket.isConnected, connected => { if (!connected) { joining.value = false; queuedJoin.value = false } })
+// 還沒連上就按了加入：等連線，逾時就取消，之後連上也不會自己加入。
+const CONNECT_TIMEOUT_MS = 15000
+function startWaiting() {
+  waiting.value = true
+  clearTimeout(connectTimer)
+  connectTimer = setTimeout(() => {
+    stopWaiting()
+    errorText.value = '一直連不上伺服器，請檢查網路後再按一次加入'
+  }, CONNECT_TIMEOUT_MS)
+}
+function stopWaiting() {
+  waiting.value = false
+  clearTimeout(connectTimer)
+}
+async function completeWaitingJoin() {
+  const status = await verifyRoomCode(code.value)
+  // 等待期間已取消、斷線，或有較新的查詢接手：這次不做事。
+  if (!status || !waiting.value || !socket.isConnected) return
+  stopWaiting()
+  if (status === 'not_found' || status === 'full') return
+  join()
+}
+watch(() => socket.isConnected, connected => {
+  if (connected) { if (waiting.value) void completeWaitingJoin(); return }
+  if (joining.value) errorText.value = '連線中斷，請再按一次加入'
+  joining.value = false
+})
 
 function join() {
   if (!canJoin.value) return
   if (absorbing.value) { queuedJoin.value = true; return }
-  joining.value = true
   errorText.value = ''
+  if (!socket.isConnected) { startWaiting(); return }
+  joining.value = true
   socket.joinRoom(code.value, name.value.trim(), isSelectableCharacter(character.value) ? character.value : randomSelectableCharacter())
 }
 
@@ -193,7 +226,7 @@ function onScanned(roomCode: string) {
           <p class="text-center text-xs text-white/60">可以和其他玩家選相同角色，加入後也能在大廳更換。</p>
           <p v-if="errorText" class="rounded-2xl bg-rose-500/20 px-4 py-2.5 text-center text-sm font-bold text-rose-200" data-testid="join-error">{{ errorText }}</p>
           <button data-testid="join-btn" class="btn-primary py-4 text-xl" :disabled="!canJoin" @click="join">
-            {{ joining ? '加入中…' : '加入遊戲' }}
+            {{ joining ? '加入中…' : waiting ? '連線中…' : '加入遊戲' }}
           </button>
           <div class="flex items-center gap-3 text-xs text-white/40">
             <span class="h-px flex-1 bg-white/15" />或<span class="h-px flex-1 bg-white/15" />
@@ -202,6 +235,8 @@ function onScanned(roomCode: string) {
         </section>
       </div>
     </main>
+
+    <p v-if="waiting" role="status" data-testid="join-waiting" class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl border-2 border-party-300 bg-[#201b3c] px-4 py-3 text-center text-base font-black text-white shadow-2xl">連線中…連上後會自動加入</p>
 
     <QrScanner v-if="scanning" @code="onScanned" @close="scanning = false" />
   </div>

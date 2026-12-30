@@ -723,17 +723,19 @@ func (c *Client) handleHostToPlayers(raw json.RawMessage) {
 			conns = append(conns, p.ConnID)
 		}
 	} else {
+		seen := make(map[string]bool, len(r.Players))
 		for _, id := range req.Targets {
-			if p, ok := r.Players[id]; ok {
+			if p, ok := r.Players[id]; ok && !seen[id] {
+				seen[id] = true
 				conns = append(conns, p.ConnID)
 			}
 		}
 	}
 	r.Unlock()
-	payload := encode("CONTROLLER_STATE", map[string]any{"roundId": req.RoundID, "state": req.State})
+	payload := controllerState(req.RoundID, req.State)
 	for _, id := range conns {
 		if cl := c.hub.client(id); cl != nil {
-			cl.enqueue(payload, false)
+			cl.enqueueState(req.RoundID, req.State, payload)
 		}
 	}
 }

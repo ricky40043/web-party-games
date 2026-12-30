@@ -15,6 +15,13 @@ import {
 } from '@/sdk/three/lobby-frame-pacing'
 import { colorHex, characterEmoji } from '@/players'
 import type { PlayerView } from '@/stores/room'
+import {
+  buildEnvelopePoints,
+  fitAwardCamera,
+  GRAND_AWARD_SAFE_NDC,
+  layoutAwardPlacements,
+  type AwardCameraFraming,
+} from '@/sdk/three/award-framing'
 
 export interface AwardEntry {
   playerId: string
@@ -221,7 +228,6 @@ onMounted(() => {
     { rank: 2, x: -2.9, z: 0.55, h: 1.6, color: 0xe2e8f0, emissive: 0x475569 },
     { rank: 3, x: 2.9, z: 0.55, h: 1.1, color: 0xd97706, emissive: 0x7c2d12 },
   ]
-  const spotMap = new Map<number, THREE.Vector3>()
   for (const p of podiumSpecs) {
     const mat = new THREE.MeshStandardMaterial({ color: p.color, emissive: p.emissive, emissiveIntensity: 0.22, roughness: 0.25, metalness: 0.55 })
     const box = new THREE.Mesh(new THREE.BoxGeometry(2.45, p.h, 2.3), mat)
@@ -236,11 +242,19 @@ onMounted(() => {
     )
     cap.position.set(p.x, p.h - 0.04, p.z)
     s.add(cap)
-
-    spotMap.set(p.rank, new THREE.Vector3(p.x, p.h, p.z))
   }
 
-  // 放入所有參賽者 3D 角色模型（前三名登台慶祝，其餘在兩側揮手同歡）
+  // 放入所有參賽者 3D 角色模型（前三名登台慶祝，其餘採兩翼半月弧形站位揮手同歡）
+  const podiumSpots = podiumSpecs.map((p) => ({ x: p.x, y: p.h, z: p.z }))
+  const entrySpecs = props.entries.map((entry) => ({
+    rank: entry.rank,
+    character: entry.player.character,
+    labelVisible: true,
+  }))
+  const placements = layoutAwardPlacements(entrySpecs, podiumSpots)
+  const envelopePoints = buildEnvelopePoints(placements, entrySpecs)
+
+  const deferredChars: PartyCharacter[] = []
   props.entries.forEach((entry, idx) => {
     const ch = new PartyCharacter(
       {
@@ -254,22 +268,26 @@ onMounted(() => {
       },
       idx,
     )
+    const placement = placements[idx]
     ch.setLabelNumber(entry.rank)
-    ch.setFacing(0)
-    const spot = spotMap.get(idx + 1)
-    if (spot && idx < 3) {
-      ch.root.position.copy(spot)
+    ch.root.position.copy(placement.position)
+    ch.setFacing(placement.facingYaw)
+    if (placement.onPodium) {
       // Overall champion strikes the superhero pose (owner's pick #46); 2nd and 3rd celebrate.
       ch.setAnimation(idx === 0 ? 'superhero' : 'victory', idx === 0 ? 1 : 1.05)
-      ch.setLabelVisible(true)
     } else {
-      const side = idx % 2 === 0 ? 1 : -1
-      const slot = Math.floor(Math.max(0, idx - 3) / 2)
-      ch.root.position.set(side * (5.2 + slot * 1.5), 0, 1.8 + slot * 1.1)
-      ch.setFacing(-side * 0.35)
-      ch.setAnimation('wave', 1.1)
-      ch.setLabelVisible(true)
+      // 第 4 名以後錯開至後續畫格逐位啟動 GLB 載入，避免 8 人同幀解壓與上傳造成停頓
+      ;(ch as PartyCharacter & { deferModelLoad?: () => void }).deferModelLoad?.()
+      deferredChars.push(ch)
+      if (entry.rank === 1) {
+        ch.setAnimation('superhero', 1)
+      } else if (entry.rank <= 3) {
+        ch.setAnimation('victory', 1.05)
+      } else {
+        ch.setAnimation('wave', 1.1)
+      }
     }
+    ch.setLabelVisible(true)
     s.add(ch.root)
     chars.push(ch)
   })
@@ -281,11 +299,35 @@ onMounted(() => {
   particles.spawnSparks(-4.5, 5.8, -1.5, 0xfacc15, scaleCount(32))
   particles.spawnSparks(4.5, 5.8, -1.5, 0x38bdf8, scaleCount(32))
 
+  let framing: AwardCameraFraming = {
+    baseDist: 11.4,
+    distBreath: 0.7,
+    orbitMax: 0.32,
+    elevationY: 4.35,
+    lookAt: new THREE.Vector3(0, 2.55, 0),
+  }
+  const updateFraming = () => {
+    framing = fitAwardCamera({
+      points: envelopePoints,
+      count: props.entries.length,
+      aspect: camera.aspect,
+      fovDeg: camera.fov,
+      safeNdc: GRAND_AWARD_SAFE_NDC,
+      defaultDist: 11.4,
+      defaultDistBreath: 0.7,
+      defaultOrbitMax: 0.32,
+      defaultLookAt: new THREE.Vector3(0, 2.55, 0),
+      defaultCamY: 4.35,
+      camBreathY: 0.3,
+    })
+  }
+
   const resize = () => {
     const w = container.clientWidth || 1200
     const h = container.clientHeight || 420
     camera.aspect = w / Math.max(1, h)
     camera.updateProjectionMatrix()
+    updateFraming()
     gl.setSize(w, h, false)
   }
   resize()
@@ -318,12 +360,20 @@ onMounted(() => {
     const frameStart = performance.now()
     const step = stepper.step()
     const elapsed = step.elapsedSec
+    if (deferredChars.length > 0) {
+      const nextChar = deferredChars.shift() as (PartyCharacter & { beginModelLoad?: () => void }) | undefined
+      nextChar?.beginModelLoad?.()
+    }
 
-    // 電影感緩慢環繞運鏡
-    const orbit = Math.sin(elapsed * 0.45) * 0.32
-    const dist = 11.4 + Math.cos(elapsed * 0.32) * 0.7
-    camera.position.set(Math.sin(orbit) * dist, 4.35 + Math.sin(elapsed * 0.6) * 0.3, Math.cos(orbit) * dist)
-    camera.lookAt(0, 2.55, 0)
+    // 電影感緩慢環繞運鏡（依人數與長寬比自動包絡全員於安全區內）
+    const orbit = Math.sin(elapsed * 0.45) * framing.orbitMax
+    const dist = framing.baseDist + Math.cos(elapsed * 0.32) * framing.distBreath
+    camera.position.set(
+      Math.sin(orbit) * dist,
+      framing.elevationY + Math.sin(elapsed * 0.6) * 0.3,
+      Math.cos(orbit) * dist,
+    )
+    camera.lookAt(framing.lookAt)
 
     trophyGroup.rotation.y = elapsed * 1.2
     trophyGroup.position.y = 4.9 + Math.sin(elapsed * 2.4) * 0.22

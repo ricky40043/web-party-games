@@ -10,6 +10,7 @@ import {
   SPIN_DURATION,
 } from './logic'
 import { TRACKS_3D } from './tracks'
+import phone from './KartPhone.vue?raw'
 
 describe('302-bubble-kart 3D logic', () => {
   it('provides 5 large 3D tracks (>1300m each), random selection, and 8 non-overlapping spawns', () => {
@@ -190,4 +191,15 @@ describe('302-bubble-kart 3D logic', () => {
     expect(scores.p1).toBeGreaterThan(10000)
     expect(scores.p1).toBeGreaterThan(scores.p2!)
   })
+})
+
+it('手機底部五個按鈕在常見寬度都放得下，不會超出右邊', () => {
+  const css = (sel: string, prop: string) => phone.slice(phone.lastIndexOf(sel + ' {')).match(new RegExp(`\\b${prop}: ([^;]+);`))![1]
+  const size = (sel: string, vw: number) => { const v = css(sel, 'width'), m = v.match(/^min\(([\d.]+)vw, (\d+)px\)$/); return m ? Math.min(+m[1] * vw / 100, +m[2]) : parseFloat(v) }
+  const gap = parseFloat(css('.action-group', 'gap'))
+  for (const vw of [320, 360, 375, 390, 430, 844]) {
+    const steer = size('.ctrl-btn.steer', vw), all = 2 * steer + size('.ctrl-btn.item', vw) + size('.ctrl-btn.nitro', vw) + size('.ctrl-btn.drift', vw) + 3 * gap
+    expect(all, `${vw}px 寬`).toBeLessThanOrEqual(vw - 24)
+    expect(size('.ctrl-btn.item', vw), '仍要按得到').toBeGreaterThanOrEqual(44)
+  }
 })

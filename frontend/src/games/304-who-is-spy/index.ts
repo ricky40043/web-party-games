@@ -16,7 +16,7 @@ function ensureGameStyles(): void {
   background: linear-gradient(135deg, rgba(24, 10, 48, 0.44) 0%, rgba(2, 6, 23, 0.38) 100%);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
-.spy-header { padding-right: 76px; }
+.spy-header { padding-right: var(--ps-safe-top); }
 .spy-title-badge { background: #f43f5e; color: #fff; font-size: 15px; padding: 5px 14px; }
 .spy-round-badge { background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 14px; padding: 5px 12px; }
 .spy-cat-badge { background: rgba(251, 191, 36, 0.2); color: #fde68a; font-size: 14px; padding: 5px 12px; }
@@ -212,6 +212,65 @@ function create(ctx: GameContext): MiniGame {
   let backdrop: ReturnType<typeof mountPartyBackdrop> | null = null
   let lastSec = -1
   let finished = false
+  let roundBadgeEl: HTMLElement | null = null
+  let catBadgeEl: HTMLElement | null = null
+  let timerEl: HTMLElement | null = null
+  let btnStartSpeak: HTMLButtonElement | null = null
+  let btnSkipSpeak: HTMLButtonElement | null = null
+  let btnForceVote: HTMLButtonElement | null = null
+  let btnEndVote: HTMLButtonElement | null = null
+  let btnNextRound: HTMLButtonElement | null = null
+  let btnFinish: HTMLButtonElement | null = null
+  let focusHostEl: HTMLElement | null = null
+  let seatGridEl: HTMLElement | null = null
+  let footerBarEl: HTMLElement | null = null
+  let lastFocusKey = ''
+  let lastSeatsKey = ''
+  let lastFooterKey = ''
+
+  function buildSkeleton() {
+    if (!root) return
+    root.innerHTML = `
+      <header class="ps-header spy-header">
+        <div class="ps-header-group">
+          <span class="ps-badge spy-title-badge">🕵️ 誰是臥底</span>
+          <span class="ps-badge spy-round-badge" data-spy-round></span>
+          <span class="ps-badge spy-cat-badge" data-spy-cat></span>
+        </div>
+        <div class="ps-header-group">
+          <div class="spy-timer" data-spy-timer></div>
+          <div class="ps-actions" style="width:auto;">
+            <button type="button" data-act="start_speak" class="ps-btn spy-btn spy-btn-green" style="display:none;">開始發言</button>
+            <button type="button" data-act="skip_speak" class="ps-btn spy-btn spy-btn-amber" style="display:none;">跳過此人</button>
+            <button type="button" data-act="force_vote" class="ps-btn spy-btn spy-btn-rose" style="display:none;">直接投票</button>
+            <button type="button" data-act="end_vote" class="ps-btn spy-btn spy-btn-rose" style="display:none;">結束投票</button>
+            <button type="button" data-act="next_round" class="ps-btn spy-btn spy-btn-green" style="display:none;"></button>
+            <button type="button" data-act="finish" class="ps-btn spy-btn spy-btn-ghost" style="display:none;">立即結算</button>
+          </div>
+        </div>
+      </header>
+      <main class="ps-main">
+        <div class="ps-center spy-center">
+          <div data-spy-focus style="display:contents;"></div>
+          <div class="spy-seat-grid" data-spy-seats></div>
+        </div>
+      </main>
+      <footer class="ps-footer">
+        <div class="spy-footer-bar" data-spy-footer></div>
+      </footer>`
+    roundBadgeEl = root.querySelector('[data-spy-round]')
+    catBadgeEl = root.querySelector('[data-spy-cat]')
+    timerEl = root.querySelector('[data-spy-timer]')
+    btnStartSpeak = root.querySelector('[data-act="start_speak"]')
+    btnSkipSpeak = root.querySelector('[data-act="skip_speak"]')
+    btnForceVote = root.querySelector('[data-act="force_vote"]')
+    btnEndVote = root.querySelector('[data-act="end_vote"]')
+    btnNextRound = root.querySelector('[data-act="next_round"]')
+    btnFinish = root.querySelector('[data-act="finish"]')
+    focusHostEl = root.querySelector('[data-spy-focus]')
+    seatGridEl = root.querySelector('[data-spy-seats]')
+    footerBarEl = root.querySelector('[data-spy-footer]')
+  }
 
   function avatarPlayerForSeat(seat: SpySeat): PartyAvatarPlayer {
     if (!seat.isAI) {
@@ -239,155 +298,138 @@ function create(ctx: GameContext): MiniGame {
     const vr = engine.lastVoteResult
     const aliveCount = engine.aliveSeats().length
 
-    let actions = ''
-    if (engine.phase === 'reveal_words') {
-      actions = '<button data-act="start_speak" class="ps-btn spy-btn spy-btn-green">開始發言</button>'
-    } else if (engine.phase === 'speaking') {
-      actions = '<button data-act="skip_speak" class="ps-btn spy-btn spy-btn-amber">跳過此人</button>'
-        + '<button data-act="force_vote" class="ps-btn spy-btn spy-btn-rose">直接投票</button>'
-    } else if (engine.phase === 'voting') {
-      actions = '<button data-act="end_vote" class="ps-btn spy-btn spy-btn-rose">結束投票</button>'
-    } else if (engine.phase === 'vote_result') {
-      actions = `<button data-act="next_round" class="ps-btn spy-btn spy-btn-green">${engine.winner || engine.draw ? '揭曉結果' : '下一輪發言'}</button>`
+    if (roundBadgeEl) roundBadgeEl.textContent = `第 ${engine.round} 輪・${PHASE_LABEL[engine.phase] ?? ''}`
+    if (catBadgeEl) catBadgeEl.textContent = `提示分類：${engine.wordPair.category}`
+    if (timerEl) {
+      timerEl.style.display = isFinished ? 'none' : ''
+      timerEl.textContent = `${Math.ceil(engine.remainingSec)}s`
     }
-    if (!isFinished) {
-      actions += '<button data-act="finish" class="ps-btn spy-btn spy-btn-ghost">立即結算</button>'
+    if (btnStartSpeak) btnStartSpeak.style.display = engine.phase === 'reveal_words' ? '' : 'none'
+    if (btnSkipSpeak) btnSkipSpeak.style.display = engine.phase === 'speaking' ? '' : 'none'
+    if (btnForceVote) btnForceVote.style.display = engine.phase === 'speaking' ? '' : 'none'
+    if (btnEndVote) btnEndVote.style.display = engine.phase === 'voting' ? '' : 'none'
+    if (btnNextRound) {
+      btnNextRound.style.display = engine.phase === 'vote_result' ? '' : 'none'
+      btnNextRound.textContent = engine.winner || engine.draw ? '揭曉結果' : '下一輪發言'
     }
+    if (btnFinish) btnFinish.style.display = isFinished ? 'none' : ''
 
-    const cards = engine.seats
-      .map((s) => {
-        const isSpeaker = engine.phase === 'speaking' && s.id === speakerId
-        const voted = engine.phase === 'voting' && engine.votes.has(s.id)
-        const votesGot = (engine.phase === 'vote_result' || isFinished) ? (vr?.tally[s.id] ?? 0) : 0
-        const seatCls = [
-          'spy-seat',
-          isSpeaker ? 'spy-seat-speaking' : !s.alive ? 'spy-seat-dead' : '',
-        ].filter(Boolean).join(' ')
-        const badge = isFinished
-          ? `<span class="ps-badge" style="background:${ROLE_BADGE[s.role].bg};color:#0f172a;text-shadow:none;">${ROLE_BADGE[s.role].label}${s.role === 'blank' ? '' : `・${escapePartyHtml(s.word)}`}</span>`
-          : !s.alive
-            ? '<span class="ps-badge" style="background:rgba(244,63,94,.32);color:#fecdd3;">💀 已出局</span>'
-            : isSpeaker
-              ? '<span class="ps-badge" style="background:#fbbf24;color:#0f172a;text-shadow:none;">🎤 發言中</span>'
-              : voted
-                ? '<span class="ps-badge" style="background:rgba(56,189,248,.3);color:#bae6fd;">🗳️ 已投票</span>'
-                : engine.phase === 'reveal_words' && s.ready
-                  ? '<span class="ps-badge" style="background:rgba(16,185,129,.3);color:#a7f3d0;">✅ 已看牌</span>'
-                  : '<span class="ps-badge" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.72);">等待中</span>'
-        const avatarHtml = renderAvatarHtml(avatarPlayerForSeat(s), {
-          size: 60,
-          view: 'head',
-          grayscale: !s.alive,
-          glow: isSpeaker,
-          ringColor: isSpeaker ? '#fbbf24' : !s.alive ? '#f43f5e' : s.hex,
-          badge: s.isAI ? 'AI' : undefined,
+    const seatsKey = `${engine.phase}|${engine.round}|${speakerId ?? ''}|${engine.votes.size}|${engine.seats.map((s) => `${s.id}:${s.alive}:${s.ready}:${s.speechNote ?? ''}:${vr?.tally[s.id] ?? 0}`).join('|')}`
+    if (seatGridEl && seatsKey !== lastSeatsKey) {
+      lastSeatsKey = seatsKey
+      seatGridEl.innerHTML = engine.seats
+        .map((s) => {
+          const isSpeaker = engine.phase === 'speaking' && s.id === speakerId
+          const voted = engine.phase === 'voting' && engine.votes.has(s.id)
+          const votesGot = (engine.phase === 'vote_result' || isFinished) ? (vr?.tally[s.id] ?? 0) : 0
+          const seatCls = ['spy-seat', isSpeaker ? 'spy-seat-speaking' : !s.alive ? 'spy-seat-dead' : ''].filter(Boolean).join(' ')
+          const badge = isFinished
+            ? `<span class="ps-badge" style="background:${ROLE_BADGE[s.role].bg};color:#0f172a;text-shadow:none;">${ROLE_BADGE[s.role].label}${s.role === 'blank' ? '' : `・${escapePartyHtml(s.word)}`}</span>`
+            : !s.alive
+              ? '<span class="ps-badge" style="background:rgba(244,63,94,.32);color:#fecdd3;">💀 已出局</span>'
+              : isSpeaker
+                ? '<span class="ps-badge" style="background:#fbbf24;color:#0f172a;text-shadow:none;">🎤 發言中</span>'
+                : voted
+                  ? '<span class="ps-badge" style="background:rgba(56,189,248,.3);color:#bae6fd;">🗳️ 已投票</span>'
+                  : engine.phase === 'reveal_words' && s.ready
+                    ? '<span class="ps-badge" style="background:rgba(16,185,129,.3);color:#a7f3d0;">✅ 已看牌</span>'
+                    : '<span class="ps-badge" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.72);">等待中</span>'
+          const avatarHtml = renderAvatarHtml(avatarPlayerForSeat(s), {
+            size: 60,
+            view: 'head',
+            grayscale: !s.alive,
+            glow: isSpeaker,
+            ringColor: isSpeaker ? '#fbbf24' : !s.alive ? '#f43f5e' : s.hex,
+            badge: s.isAI ? 'AI' : undefined,
+          })
+          return `
+            <div class="${seatCls}">
+              ${avatarHtml}
+              <div class="spy-seat-name">${escapePartyHtml(s.name)}</div>
+              ${badge}
+              ${isSpeaker && s.speechNote ? `<div class="spy-speech-note">「${escapePartyHtml(s.speechNote)}」</div>` : ''}
+              ${votesGot > 0 ? `<div class="spy-votes">獲 ${votesGot} 票</div>` : ''}
+            </div>`
         })
-        return `
-          <div class="${seatCls}">
-            ${avatarHtml}
-            <div class="spy-seat-name">${escapePartyHtml(s.name)}</div>
-            ${badge}
-            ${isSpeaker && s.speechNote ? `<div class="spy-speech-note">「${escapePartyHtml(s.speechNote)}」</div>` : ''}
-            ${votesGot > 0 ? `<div class="spy-votes">獲 ${votesGot} 票</div>` : ''}
-          </div>`
-      })
-      .join('')
-
-    let focusHtml = ''
-    if (engine.phase === 'vote_result' && vr) {
-      const target = vr.eliminatedId ? engine.seat(vr.eliminatedId) : null
-      focusHtml = target
-        ? renderSpotlightCardHtml(avatarPlayerForSeat(target), {
-            label: '本輪淘汰',
-            subtitle: vr.forcedBreakTie ? '連續平票隨機淘汰' : `獲得 ${vr.tally[target.id] ?? 0} 票出局`,
-            badge: '💀 出局',
-            view: 'full',
-            layout: 'row',
-            size: 'md',
-            accentColor: '#f43f5e',
-            grayscale: true,
-            glow: true,
-            className: 'spy-spotlight',
-          })
-        : `<div class="spy-banner">${engine.draw ? `🤝 ${NO_VOTE_REASON}` : vr.noVotes ? '🗳️ 沒有人投票！下一輪再沒有人投票，本局就以平手結束' : '⚖️ 投票平手！本輪無人淘汰'}</div>`
-      if (target && vr.noVotes && !engine.winner) focusHtml += `<div class="spy-banner">${engine.draw ? `🤝 ${NO_VOTE_REASON}` : '🗳️ 這一輪只有電腦投票；下一輪再沒有玩家投票，本局就以平手結束'}</div>`
-    } else if (isFinished) {
-      const villains = engine.seats.filter((s) => s.role === 'spy' || s.role === 'blank')
-      const villainCards = villains
-        .map((v) =>
-          renderSpotlightCardHtml(avatarPlayerForSeat(v), {
-            label: `${ROLE_BADGE[v.role].label}揭曉`,
-            subtitle: v.role === 'blank' ? '白板（無底牌詞）' : `底牌：${v.word}`,
-            badge: v.alive ? '存活' : `第 ${v.eliminatedRound} 輪出局`,
-            view: 'full',
-            layout: 'row',
-            size: 'sm',
-            accentColor: ROLE_BADGE[v.role].bg,
-            grayscale: !v.alive,
-            glow: v.alive,
-          }),
-        )
         .join('')
-      focusHtml = `
-        <div class="spy-banner">
-          ${engine.draw ? `🤝 ${NO_VOTE_REASON}` : engine.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！'}　平民詞：${escapePartyHtml(engine.civilianWord)}　／　臥底詞：${escapePartyHtml(engine.spyWord)}
-        </div>
-        ${villainCards ? `<div class="spy-villains-row">${villainCards}</div>` : ''}`
-    } else if (engine.phase === 'reveal_words') {
-      focusHtml = '<div class="spy-banner">📱 請各自在手機上偷看底牌，不要被旁邊看到！</div>'
-    } else if (engine.phase === 'speaking') {
-      const cur = engine.seat(speakerId)
-      focusHtml = cur
-        ? renderSpotlightCardHtml(avatarPlayerForSeat(cur), {
-            label: '輪到發言',
-            subtitle: cur.speechNote ? `「${cur.speechNote}」` : '說完請按手機「發言完畢」',
-            badge: '🎤 發言中',
-            view: 'full',
-            layout: 'row',
-            size: 'md',
-            accentColor: '#fbbf24',
-            glow: true,
-            className: 'spy-spotlight',
-          })
-        : '<div class="spy-banner">🎤 輪流發言中…</div>'
-    } else if (engine.phase === 'voting') {
-      focusHtml = `<div class="spy-banner">🗳️ 請在手機上匿名投票淘汰最可疑的人（${engine.votes.size} / ${aliveCount}）</div>`
     }
 
-    root.innerHTML = `
-      <header class="ps-header spy-header">
-        <div class="ps-header-group">
-          <span class="ps-badge spy-title-badge">🕵️ 誰是臥底</span>
-          <span class="ps-badge spy-round-badge">第 ${engine.round} 輪・${PHASE_LABEL[engine.phase] ?? ''}</span>
-          <span class="ps-badge spy-cat-badge">提示分類：${escapePartyHtml(engine.wordPair.category)}</span>
-        </div>
-        <div class="ps-header-group">
-          ${!isFinished ? `<div class="spy-timer">${Math.ceil(engine.remainingSec)}s</div>` : ''}
-          <div class="ps-actions" style="width:auto;">
-            ${actions}
+    const focusKey = `${engine.phase}|${engine.round}|${speakerId ?? ''}|${engine.votes.size}|${aliveCount}|${vr?.eliminatedId ?? ''}|${vr?.noVotes ?? false}|${engine.winner ?? ''}|${engine.draw}`
+    if (focusHostEl && focusKey !== lastFocusKey) {
+      lastFocusKey = focusKey
+      let focusHtml = ''
+      if (engine.phase === 'vote_result' && vr) {
+        const target = vr.eliminatedId ? engine.seat(vr.eliminatedId) : null
+        focusHtml = target
+          ? renderSpotlightCardHtml(avatarPlayerForSeat(target), {
+              label: '本輪淘汰',
+              subtitle: vr.forcedBreakTie ? '連續平票隨機淘汰' : `獲得 ${vr.tally[target.id] ?? 0} 票出局`,
+              badge: '💀 出局',
+              view: 'full',
+              layout: 'row',
+              size: 'md',
+              accentColor: '#f43f5e',
+              grayscale: true,
+              glow: true,
+              className: 'spy-spotlight',
+            })
+          : `<div class="spy-banner">${engine.draw ? `🤝 ${NO_VOTE_REASON}` : vr.noVotes ? '🗳️ 沒有人投票！下一輪再沒有人投票，本局就以平手結束' : '⚖️ 投票平手！本輪無人淘汰'}</div>`
+        if (target && vr.noVotes && !engine.winner) focusHtml += `<div class="spy-banner">${engine.draw ? `🤝 ${NO_VOTE_REASON}` : '🗳️ 這一輪只有電腦投票；下一輪再沒有玩家投票，本局就以平手結束'}</div>`
+      } else if (isFinished) {
+        const villains = engine.seats.filter((s) => s.role === 'spy' || s.role === 'blank')
+        const villainCards = villains
+          .map((v) =>
+            renderSpotlightCardHtml(avatarPlayerForSeat(v), {
+              label: `${ROLE_BADGE[v.role].label}揭曉`,
+              subtitle: v.role === 'blank' ? '白板（無底牌詞）' : `底牌：${v.word}`,
+              badge: v.alive ? '存活' : `第 ${v.eliminatedRound} 輪出局`,
+              view: 'full',
+              layout: 'row',
+              size: 'sm',
+              accentColor: ROLE_BADGE[v.role].bg,
+              grayscale: !v.alive,
+              glow: v.alive,
+            }),
+          )
+          .join('')
+        focusHtml = `
+          <div class="spy-banner">
+            ${engine.draw ? `🤝 ${NO_VOTE_REASON}` : engine.winner === 'civilian' ? '🎉 平民陣營勝利！' : '🕵️ 臥底陣營勝利！'}　平民詞：${escapePartyHtml(engine.civilianWord)}　／　臥底詞：${escapePartyHtml(engine.spyWord)}
           </div>
-        </div>
-      </header>
+          ${villainCards ? `<div class="spy-villains-row">${villainCards}</div>` : ''}`
+      } else if (engine.phase === 'reveal_words') {
+        focusHtml = '<div class="spy-banner">📱 請各自在手機上偷看底牌，不要被旁邊看到！</div>'
+      } else if (engine.phase === 'speaking') {
+        const cur = engine.seat(speakerId)
+        focusHtml = cur
+          ? renderSpotlightCardHtml(avatarPlayerForSeat(cur), {
+              label: '輪到發言',
+              subtitle: cur.speechNote ? `「${cur.speechNote}」` : '說完請按手機「發言完畢」',
+              badge: '🎤 發言中',
+              view: 'full',
+              layout: 'row',
+              size: 'md',
+              accentColor: '#fbbf24',
+              glow: true,
+              className: 'spy-spotlight',
+            })
+          : '<div class="spy-banner">🎤 輪流發言中…</div>'
+      } else if (engine.phase === 'voting') {
+        focusHtml = `<div class="spy-banner">🗳️ 請在手機上匿名投票淘汰最可疑的人（${engine.votes.size} / ${aliveCount}）</div>`
+      }
+      focusHostEl.innerHTML = focusHtml
+    }
 
-      <main class="ps-main">
-        <div class="ps-center spy-center">
-          ${focusHtml}
-          <div class="spy-seat-grid">
-            ${cards}
-          </div>
-        </div>
-      </main>
-
-      <footer class="ps-footer">
-        <div class="spy-footer-bar">
-          <span>存活 ${aliveCount} / ${engine.seats.length} 人</span>
-          <span>・</span>
-          <span>臥底 ${engine.seats.filter((s) => s.role === 'spy').length} 位${engine.seats.some((s) => s.role === 'blank') ? `・白板 ${engine.seats.filter((s) => s.role === 'blank').length} 位` : ''}</span>
-          <span>・</span>
-          <span>${isFinished ? '全部底牌已公開' : '切記別把詞彙講得太明顯'}</span>
-        </div>
-      </footer>
-    `
+    const footerKey = `${aliveCount}|${engine.seats.length}|${isFinished}`
+    if (footerBarEl && footerKey !== lastFooterKey) {
+      lastFooterKey = footerKey
+      footerBarEl.innerHTML = `
+        <span>存活 ${aliveCount} / ${engine.seats.length} 人</span>
+        <span>・</span>
+        <span>臥底 ${engine.seats.filter((s) => s.role === 'spy').length} 位${engine.seats.some((s) => s.role === 'blank') ? `・白板 ${engine.seats.filter((s) => s.role === 'blank').length} 位` : ''}</span>
+        <span>・</span>
+        <span>${isFinished ? '全部底牌已公開' : '切記別把詞彙講得太明顯'}</span>`
+    }
   }
 
   function finishNow() {
@@ -446,6 +488,7 @@ function create(ctx: GameContext): MiniGame {
       })
       root = document.createElement('div')
       root.className = 'ps-root spy-stage'
+      buildSkeleton()
       ctx.stage.appendChild(root)
       ctx.addListener(root, 'click', (e: MouseEvent) => {
         const target = (e.target as HTMLElement | null)?.closest('[data-act]') as HTMLElement | null
@@ -516,6 +559,18 @@ function create(ctx: GameContext): MiniGame {
       ctx.audio.stopBgm?.()
       root?.remove()
       root = null
+      roundBadgeEl = null
+      catBadgeEl = null
+      timerEl = null
+      btnStartSpeak = null
+      btnSkipSpeak = null
+      btnForceVote = null
+      btnEndVote = null
+      btnNextRound = null
+      btnFinish = null
+      focusHostEl = null
+      seatGridEl = null
+      footerBarEl = null
       backdrop?.destroy()
       backdrop = null
     },
@@ -528,7 +583,7 @@ export default defineGame({
     '系統從 800 組台灣詞庫私密發牌：平民同詞、臥底相似詞、白板無詞（2 人自動補 AI）',
     '所有人先偷看手機底牌，再依序發言描述詞彙（切記別講太明顯）',
     '全場匿名投票淘汰最可疑對象：臥底與白板全滅則平民勝，反之人數追平則臥底勝',
-    `連續 ${NO_VOTE_LIMIT} 輪完全沒有人投票，本局直接以平手結束，雙方都不計分`,
+    `連續 ${NO_VOTE_LIMIT} 輪完全沒有人投票，本局直接以平手結束，全員並列第 1`,
   ],
   thumbnail: '🕵️',
   controller: { type: 'multi-button', spyPad: true },
