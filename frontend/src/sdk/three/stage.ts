@@ -470,6 +470,11 @@ export interface ShowStageRefs {
  * - 背景為 16:9 巨型 3D LED 發光大螢幕（高解析 1280×720 CanvasTexture），保證題目與圖案極致清晰
  * - 兩側氣球柱、彩旗、聚光燈與發光地板，100% 維持 Low Poly 派對電視節目質感
  */
+/** 大螢幕貼近的答題舞台（fov 44）：人越多鏡頭越後面，最外側兩人的名牌要完整留在 16:9 畫面內 */
+export function showStageCameraZ(playerCount: number) {
+  return playerCount <= 4 ? 10.8 : playerCount <= 6 ? 11.7 : playerCount === 7 ? 13.4 : 13.9
+}
+
 export function buildShowStage(
   players: RosterPlayer[],
   opts: { floorColor?: number; wallColor?: number; screenW?: number; screenH?: number; /** Contestants keep a hand on their buzzer and press it when they answer. */ buzzers?: boolean } = {},

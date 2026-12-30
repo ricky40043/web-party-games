@@ -155,8 +155,7 @@ return {kind:'grid',title:'參考原圖，移動空格旁的拼圖',rows:ROWS,co
   }
 
   private stageCameraZ() {
-    const n = this.ctx.players.length
-    return n <= 4 ? 10.8 : n <= 6 ? 11.7 : 12.6
+    return three.showStageCameraZ(this.ctx.players.length)
   }
 
   /** 同一人 ≥300ms 送一次；太快的先存起來，在 update 補送最新的 */

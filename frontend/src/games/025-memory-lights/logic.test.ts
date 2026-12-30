@@ -99,6 +99,7 @@ describe('025 記憶燈號', () => {
   it('沒人過關時大家都 0 分', () => {
     const g = new MemoryLightsLogic(['a', 'b'], seededRandom(1))
     g.startRound()
+    expect(g.details().a).toBe('還沒過關') // 還沒人出局時，排名列不能寫出局
     g.openInput()
     g.closeRound()
     expect(g.over).toBe(true)

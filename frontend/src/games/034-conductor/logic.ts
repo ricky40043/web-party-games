@@ -176,7 +176,7 @@ export class ConductorLogic {
   details(): Record<string, string> {
     const out: Record<string, string> = {}
     this.musicians.forEach((m, id) => {
-      out[id] = `${m.score} 分（完美 ${m.perfect}／好 ${m.good}／普通 ${m.ok}，最高連擊 ${m.maxCombo}）`
+      out[id] = `${m.score} 分（完美 ${m.perfect}／好 ${m.good}，最高連擊 ${m.maxCombo}）`
     })
     return out
   }

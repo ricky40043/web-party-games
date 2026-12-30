@@ -16,6 +16,7 @@ export {
 export {
   PodiumRig,
   buildShowStage,
+  showStageCameraZ,
   createBalloonPost,
   createTree,
   drawHudRankBar,
