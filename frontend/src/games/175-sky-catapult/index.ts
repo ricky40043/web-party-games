@@ -1,3 +1,4 @@
+import { redBlueLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,mesh,mat,cylinder} from '@/sdk/expansion-round'
@@ -13,6 +14,9 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){const before={red:this.logic.teams.red.coins.map(c=>c.gone),blue:this.logic.teams.blue.coins.map(c=>c.gone)};this.logic.step(dt,now);for(const t of ['red','blue'] as const){const rig=this.rigs.get(t);if(rig)this.logic.teams[t].coins.forEach((c,i)=>{if(c.gone&&!before[t][i]){const v=rig.coins[i].getWorldPosition(new THREE.Vector3());this.particles.spawnSparks(v.x,v.y,v.z,0xffdf73,6)}})}this.syncRoles()}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(const [t,r] of this.rigs){const p=this.logic.teams[t],active=this.logic.active(t);r.board.rotation.z=active?.2*Math.sin(p.y):0;r.coins.forEach((m,i)=>{m.visible=!p.coins[i].gone;m.rotation.y=now*4+i*.1});r.clouds.forEach((m,i)=>m.position.z=-.6+.07*Math.sin(now+i));for(const [j,id] of p.members.entries()){const c=this.chars.get(id)!;if(id===active){c.root.position.set(p.x,p.y+.75,0);c.setAnimation('jump')}else{c.root.position.set((j-(p.members.length-1)/2)*1.1,.08,1.2);c.setAnimation('idle')}}}this.engine.canvas.dataset.previewCatapult=JSON.stringify({players:this.logic.ids.map(id=>({id,team:this.logic.teamOf[id]})),teams:this.logic.teams,active:{red:this.logic.active('red'),blue:this.logic.active('blue')}})}
+ protected details() {
+  return redBlueLabels(this.logic.teamOf, team => ' ' + this.logic.teams[team].score + ' 幣')
+ }
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.teams.red.score+' 幣（'+this.logic.teams.red.launches+'/'+this.logic.launches+'） ｜ 藍 '+this.logic.teams.blue.score+' 幣（'+this.logic.teams.blue.launches+'/'+this.logic.launches+'）')}
 }

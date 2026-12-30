@@ -1,3 +1,4 @@
+import { redBlueLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext,type PlayerInput} from '@/sdk'
 import {ExpansionRound,box,ball,mesh,mat} from '@/sdk/expansion-round'
@@ -12,6 +13,9 @@ class Game extends ExpansionRound{
  protected simulate(dt:number,now:number){this.logic.step(dt,now)}
  protected disconnect(id:string){this.logic.axis(id,0,0)}
  protected renderGame(_dt:number,now:number){for(const [t,r] of this.rigs){const p=this.logic.planes[t],g=this.logic.gates[p.gate];r.plane.position.set(p.x,3+p.y,2.5);const flap=Math.sin(now*(5+p.boost*2))*.42;r.left.rotation.z=flap;r.right.rotation.z=-flap;r.gate.visible=!!g&&g.z<=this.logic.finishDistance;if(g){r.gate.position.set(g.x,3+g.y,2.5-Math.min(9,Math.max(0,g.z-p.z)*.9));r.ring.visible=g.ring;r.obstacle.visible=!g.ring}r.clouds.forEach((m,i)=>m.position.z=(i*1.8+p.z*.6)%14-7)}this.engine.canvas.dataset.previewPilots=JSON.stringify({players:this.logic.ids.map(id=>this.logic.players[id]),planes:this.logic.planes,gates:this.logic.gates})}
+ protected details() {
+  return redBlueLabels(this.logic.teamOf, team => ' ' + (Math.round(this.logic.planes[team].z * 100) / 100).toFixed(2) + ' m')
+ }
  protected scores(){return this.logic.scores()}protected teams(){return this.logic.teamOf}protected isOver(){return this.logic.over()||super.isOver()}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'紅 '+this.logic.planes.red.z.toFixed(0)+'m ｜ 藍 '+this.logic.planes.blue.z.toFixed(0)+'m ｜ 終點 '+this.logic.finishDistance+'m')}
 }

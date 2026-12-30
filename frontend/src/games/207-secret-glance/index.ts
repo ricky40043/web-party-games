@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,cylinder} from '@/sdk/expansion-round'
@@ -14,6 +15,7 @@ class Game extends BatchStage<Logic>{
  protected status(id:string){return this.logic.players[id].out?'已淘汰':this.logic.revealed?'方向已揭曉':(id===this.logic.solo?'選擇方向｜讓對手猜中':'避免與單人同向')+'｜放開為正面'}
  protected visual(id:string){const d=this.logic.revealed?this.logic.choices[id]:this.dir(id);return {kind:'grid' as const,title:this.logic.revealed?'本輪揭曉':'你的方向（尚未公開）',rows:3,cols:3,cells:[-1,0,-1,3,4,1,-1,2,-1].map(i=>({text:i<0?'':['↑','→','↓','←','●'][i],selected:i===d,muted:i<0}))}}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪　｜　'+(this.logic.revealed?'揭曉！':'秘密選方向'))}
+ protected details() { return duelLabels(this.logic, '單人', '隊伍') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"207-secret-glance",thumbnail:"👀",instructions:({rounds})=>["單人選方向；其他人選與單人不同的方向。","上、右、下、左及正面共五種。放開搖桿是正面；選擇過程不公開。",(rounds?"共 "+rounds+" 輪，":"每輪")+"與單人同向的隊員淘汰，至少一人存活則隊伍勝。"],controller:{"type":"joystick"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

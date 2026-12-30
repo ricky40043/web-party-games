@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,mesh,mat} from '@/sdk/expansion-round'
@@ -12,6 +13,7 @@ protected renderGame(_dt:number,now:number){const t=this.logic.phase(now),f=this
 protected status(id:string){const t=this.logic.phase();return t<5?'記住物件數量':this.logic.players[id].out?'已淘汰':t<9?id===this.logic.solo?'選問題':'等待出題':t<14?'問題：'+this.names[Math.max(0,this.logic.question)]+'有幾個？':'揭曉'}
 protected visual(id:string){const t=this.logic.phase(),solo=id===this.logic.solo;if(t<5){const f=this.logic.films[this.logic.round];return {kind:'text' as const,title:'觀察',text:this.names[f[Math.min(f.length-1,Math.floor(t/5*f.length))]]}}return {kind:'grid' as const,title:this.status(id),rows:solo?1:2,cols:3,cells:(solo?this.names:Array.from({length:6},(_,i)=>String(i+1))).map((text,i)=>({text,selected:this.logic.players[id].cursor===i,muted:solo?t>=9:t<9}))}}
 protected extraHud(g:CanvasRenderingContext2D){const t=this.logic.phase();draw.statusLine(g,'第 '+(this.logic.round+1)+'/'+this.logic.rounds+' 輪｜'+(t<5?'觀察物件':t<9?'出題者選問題':'數一數：'+this.names[Math.max(0,this.logic.question)]+(t>=14?' 正解 '+this.logic.answers[this.logic.round][Math.max(0,this.logic.question)]:'？')),27);if(t>=9)draw.text(g,'1　　2　　3　　4　　5　　6',960,190,26,'#ffffff')}
+ protected details() { return duelLabels(this.logic, '出題者', '答題隊') }
 protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"218-trap-quiz",thumbnail:"❓",instructions: ({ rounds }) => ["先記住三種物件的數量。","出題者選一個問題，其他人選答案。",(rounds ? `共 ${rounds} 輪，` : "")+"答錯淘汰，最後至少一人存活就贏。"],controller:{"type":"joystick","actionButton":"確認"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

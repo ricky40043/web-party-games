@@ -1,6 +1,25 @@
 import { expect, it } from 'vitest'
 import type { GameContext } from '@/sdk'
 import { loadGame } from './registry'
+import { Logic as G167 } from './167-speed-hockey/logic'
+import { Logic as G169 } from './169-cube-chase/logic'
+import { Logic as G170 } from './170-wave-boat/logic'
+import { Logic as G171 } from './171-hill-boulders/logic'
+import { Logic as G172 } from './172-wing-pilots/logic'
+import { Logic as G174 } from './174-paint-robots/logic'
+import { Logic as G175 } from './175-sky-catapult/logic'
+import { Logic as G199 } from './199-panel-archery/logic'
+import { Logic as G201 } from './201-searchlight-pool/logic'
+import { Logic as G202 } from './202-goal-barrage/logic'
+import { Logic as G203 } from './203-pogo-carousel/logic'
+import { Logic as G206 } from './206-storm-skate/logic'
+import { Logic as G207 } from './207-secret-glance/logic'
+import { Logic as G208 } from './208-coconut-barrel/logic'
+import { Logic as G209 } from './209-snow-tube-chase/logic'
+import { Logic as G210 } from './210-touchdown-rush/logic'
+import { Logic as G211 } from './211-spike-shelter/logic'
+import { Logic as G218 } from './218-trap-quiz/logic'
+import { Logic as G225 } from './225-fence-racket/logic'
 import { Logic as G190 } from './190-crab-hammers/logic'
 import { Logic as Delivery } from './192-drone-parcels/logic'
 import { Logic as G193 } from './193-cannon-towers/logic'
@@ -83,6 +102,18 @@ it('191 多管隊合計 38 團，與單人大吸嘴比較勝、平、負', async
 })
 
 for (const [id, Game, single, team] of [
+  ['199-panel-archery', G199, '弓手', '靶牌隊'],
+  ['201-searchlight-pool', G201, '泳者', '燈手隊'],
+  ['202-goal-barrage', G202, '守門員', '射手隊'],
+  ['203-pogo-carousel', G203, '轉盤手', '彈跳隊'],
+  ['206-storm-skate', G206, '滑板手', '雲隊'],
+  ['207-secret-glance', G207, '單人', '隊伍'],
+  ['208-coconut-barrel', G208, '木桶手', '攻方'],
+  ['209-snow-tube-chase', G209, '刺輪', '逃生隊'],
+  ['210-touchdown-rush', G210, '持球手', '防守隊'],
+  ['211-spike-shelter', G211, '機關手', '逃生隊'],
+  ['218-trap-quiz', G218, '出題者', '答題隊'],
+  ['225-fence-racket', G225, '揮拍手', '逃生隊'],
   ['190-crab-hammers', G190, '守方', '攻方'],
   ['230-clockwork-bull', G230, '機獸手', '逃生隊'],
   ['247-suction-darts', G247, '膠囊手', '攻方'],
@@ -127,3 +158,45 @@ for (const [id, Game, a, b] of [
     }
   })
 }
+
+it('169 170 171 單人對多人顯示全隊勝負', async () => {
+  const ids = ['a', 'b', 'c', 'd']
+  const check = async (id: string, g: G169 | G170 | G171, single: string, crew: string, soloWon: boolean) => {
+    const result = await labels(id, g)
+    for (const player of ids) {
+      expect(result[player]).toBe(player === g.solo ? single + (soloWon ? '勝' : '敗') : crew + (soloWon ? '敗' : '勝'))
+    }
+  }
+  for (const soloWon of [true, false]) {
+    const cube = new G169(ids, () => 0, 30)
+    cube.caught = !soloWon
+    await check('169-cube-chase', cube, '小方塊', '巨方塊隊', soloWon)
+    const boat = new G170(ids, () => 0, 30)
+    for (const id of ids) if (id !== boat.solo) boat.players[id].out = soloWon
+    await check('170-wave-boat', boat, '船手', '岸邊隊', soloWon)
+    const rocks = new G171(ids, () => 0, 30)
+    rocks.reached = !soloWon
+    await check('171-hill-boulders', rocks, '山頂守衛', '攀登隊', soloWon)
+  }
+})
+
+it('167 172 174 175 顯示兩隊實際比較值，不顯示個人分攤值', async () => {
+  const ids = ['a', 'b', 'c', 'd', 'e']
+  const both = (red: string, blue: string) => Object.fromEntries(ids.map((id, i) => [id, i % 2 ? blue : red]))
+  const hockey = new G167(ids, () => 0, 60)
+  hockey.goals = { red: 1, blue: 2 }
+  expect(await labels('167-speed-hockey', hockey)).toEqual(both('紅隊 1 球', '藍隊 2 球'))
+  const planes = new G172(ids, () => 0, 60)
+  planes.planes.red.z = 80.126
+  planes.planes.blue.z = 80.13
+  expect(await labels('172-wing-pilots', planes)).toEqual(both('紅隊 80.13 m', '藍隊 80.13 m'))
+  planes.planes.blue.z = 80.14
+  expect((await labels('172-wing-pilots', planes)).b).toBe('藍隊 80.14 m')
+  const paint = new G174(ids, () => 0, 30)
+  paint.targets.forEach((t, i) => { t.team = i < 4 ? 'red' : i < 9 ? 'blue' : null })
+  expect(await labels('174-paint-robots', paint)).toEqual(both('紅隊 4 個', '藍隊 5 個'))
+  const coins = new G175(ids, () => 0, 60)
+  coins.teams.red.score = 7
+  coins.teams.blue.score = 9
+  expect(await labels('175-sky-catapult', coins)).toEqual(both('紅隊 7 幣', '藍隊 9 幣'))
+})

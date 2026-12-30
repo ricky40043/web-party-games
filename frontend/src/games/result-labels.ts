@@ -10,3 +10,22 @@ export function duelLabels(
     return [id, game.winner === null ? '平手' : team + (side === game.winner ? '勝' : '敗')]
   }))
 }
+
+/** 同 duelLabels，給沒有 side／winner 欄位的一對多遊戲。 */
+export function soloLabels(
+  game: { ids: string[]; solo: string },
+  soloWon: boolean,
+  single: string,
+  crew: string,
+): Record<string, string> {
+  return duelLabels({ ids: game.ids, side: id => (id === game.solo ? 0 : 1), winner: soloWon ? 0 : 1 }, single, crew)
+}
+
+/** 紅藍對抗：整隊顯示同一個用來分勝負的數字。 */
+export function redBlueLabels(
+  teamOf: Record<string, string>,
+  value: (team: 'red' | 'blue') => string,
+): Record<string, string> {
+  const text = { red: '紅隊' + value('red'), blue: '藍隊' + value('blue') }
+  return Object.fromEntries(Object.entries(teamOf).map(([id, team]) => [id, text[team as 'red' | 'blue']]))
+}

@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,mesh,mat} from '@/sdk/expansion-round'
@@ -13,6 +14,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){if(this.started&&this.logic.goals>this.previousGoals){this.particles.spawnConfetti(0,1.8,-4,18);this.particles.spawnSparks(0,1,-4,0xffdf79,8)}if(this.started&&this.logic.blocked>this.previousBlocks){const p=this.logic.players[this.logic.solo];this.particles.spawnSparks(p.x,.85,-3.8,0xa5e4f6,9)}this.previousGoals=this.logic.goals;this.previousBlocks=this.logic.blocked;const goalie=this.logic.players[this.logic.solo],jump=this.logic.jumpUntil-now;this.actor(this.logic.solo,goalie.x,jump>0?Math.sin(jump/.55*Math.PI)*1.4:.05,-3.8,now);if(jump>0)this.chars.get(this.logic.solo)!.setAnimation('jump');for(const [i,id] of this.logic.crew.entries()){const p=this.logic.players[id],x=(i-(this.logic.crew.length-1)/2)*1.45,c=this.chars.get(id)!;c.root.position.set(x,.05,3.5);c.setFacing(Math.PI);c.setAnimation(this.logic.charge[id]>=0?'idle':now-p.last<.25?'attack':'idle');const m=this.aim.get(id)!;m.position.set(p.x,.65,-4);this.goalBall.get(id)!.position.set(x,.28,2.75)}this.balls.forEach((m,i)=>{const q=this.logic.shots[i];m.visible=!!q;if(q){const f=Math.min(1,Math.max(0,(now-q.start)/(q.land-q.start)));m.position.set(q.from+(q.x-q.from)*f,.27+(q.high?1.65:0.35)*Math.sin(f*Math.PI/2)+.35*Math.sin(f*Math.PI),3.2-f*7);m.rotation.x=now*8}});this.snapshot(now,{solo:this.logic.solo,goals:this.logic.goals,target:this.logic.target,charge:this.logic.charge,shots:this.logic.shots,jumpUntil:this.logic.jumpUntil})}
  protected status(id:string){return id===this.logic.solo?'守門員｜跳起擋高球':this.logic.charge[id]>=0?'蓄力 '+Math.min(100,Math.round((this.now-this.logic.charge[id])/.8*100))+'%｜再按射出':'瞄準後按蓄力'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'進球 '+this.logic.goals+'/'+this.logic.target+'　｜　守門員撲救 '+this.logic.blocked)}
+ protected details() { return duelLabels(this.logic, '守門員', '射手隊') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"202-goal-barrage",thumbnail:"⚽",instructions:["射手左右調整瞄準點，按一次開始蓄力，再按一次射門；蓄力較久會射高球。","守門員左右移動擋低球，按鍵跳起擋高球；同時到達的球可能互相抵消。","射手隊達成目標進球數立即勝，30秒內未達成則守門員勝。"],controller:{"type":"joystick","actionButton":"射門／跳擋"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

@@ -1,3 +1,4 @@
+import { duelLabels } from '../result-labels'
 import * as THREE from 'three'
 import {defineGame,draw,type GameContext} from '@/sdk'
 import {box,ball,cylinder,mesh,mat} from '@/sdk/expansion-round'
@@ -13,6 +14,7 @@ class Game extends BatchStage<Logic>{
  protected renderGame(_dt:number,now:number){const p=this.logic.players[this.logic.solo],remain=this.logic.jumpUntil-now;this.actor(this.logic.solo,p.x,.23+(remain>0?Math.sin(Math.min(1,remain/.7)*Math.PI)*1.05:0),2.6,now);this.board.rotation.z=-p.dx*.17;if(remain>0)this.chars.get(this.logic.solo)!.setAnimation('jump');for(const id of this.logic.crew){const q=this.logic.players[id];this.actor(id,q.x,.46,q.z,now)}this.beast.position.set(p.x*.45,0,2.6+this.logic.gap*.34);this.beast.scale.setScalar(.65+this.logic.rain*.085);this.obstacles.forEach((g,i)=>{const o=this.logic.obstacles[i];g.position.z=2.6-(o.at-this.logic.distance)*.65;g.visible=!o.hit&&g.position.z>-13&&g.position.z<8});this.marks.forEach((m,i)=>m.position.z=((Math.floor(i/2)*1.9+this.logic.distance*.65)%22)-12);this.rain.forEach((m,i)=>{m.visible=i<this.logic.rain*2.4;m.position.set(this.beast.position.x+Math.sin(i*2)*1.15,1.2+(i*.31-now*5+500)%2.8,this.beast.position.z+Math.cos(i*2)*1.1)});this.snapshot(now,{solo:this.logic.solo,distance:this.logic.distance,gap:this.logic.gap,rain:this.logic.rain,obstacles:this.logic.obstacles,jumpUntil:this.logic.jumpUntil})}
  protected status(id:string){return id===this.logic.solo?'距終點 '+this.logic.remainingDistance+'m｜跳避障礙':'雲隊｜靠近雲心降雨'}
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'滑板 '+Math.floor(this.logic.distance)+'/'+this.logic.finishDistance+'m　｜　追逐距離 '+this.logic.gap.toFixed(1)+'m',27)}
+ protected details() { return duelLabels(this.logic, '滑板手', '雲隊') }
  protected teams(){return this.logic.teamOf}
 }
 export default defineGame({gameId:"206-storm-skate",thumbnail:"🛹",instructions: ({ finishDistance }) => ["滑板手向上加速，左右移動，按跳躍避開樹樁與石塊。","雲隊移向雲中央並按降雨，雨量會使追逐機械獸加速。",(finishDistance ? `滑板手滑到 ${finishDistance} 公尺` : "滑板手滑到終點")+"就贏，被追上或超時則雲隊贏。"],controller:{"type":"joystick","actionButton":"跳躍／降雨"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
