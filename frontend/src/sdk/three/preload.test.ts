@@ -91,7 +91,7 @@ it('低畫質只預載底圖、自發光圖與天空，切換回中畫質時只�
   expect(low101.some((u) => u.includes('lava_004/emissiveMap.jpg'))).toBe(true)
   expect(low101.some((u) => u.includes('normalMap.jpg') || u.includes('roughnessMap.jpg'))).toBe(false)
 
-  const get = vi.fn(async () => undefined)
+  const get = vi.fn(async (_url: string) => undefined)
   await preloadGameAssets('085-two-axis-taxi', { get, tier: 'low' })
   const firstUrls = get.mock.calls.map(([u]) => u)
   expect(firstUrls.sort()).toEqual([...low085].sort())
@@ -130,7 +130,7 @@ it('取消預載會立即停止未開始佇列、傳遞 abort signal 且不汙�
 
   // 下次重進同款，被中止與未開始的檔案都能完整重新下載
   const expectedAll = preloadUrls('090-turntable', 'medium')
-  const get2 = vi.fn(async () => undefined)
+  const get2 = vi.fn(async (_url: string) => undefined)
   await preloadGameAssets('090-turntable', { get: get2, tier: 'medium' })
   expect(get2.mock.calls.map(([u]) => u).sort()).toEqual([...expectedAll].sort())
   vi.restoreAllMocks()
@@ -174,7 +174,7 @@ it('換款時舊款中止後的晚到 reject 不會刪掉新款的共用貼圖�
   await jobA
 
   // 再進一次 085：已完成且未受汙染的 sharedUrl 不應重抓，tilesMapUrl 也已下載完成不重抓
-  const getCheck = vi.fn(async () => undefined)
+  const getCheck = vi.fn(async (_url: string) => undefined)
   await preloadGameAssets('085-two-axis-taxi', { get: getCheck, tier: 'low' })
   expect(getCheck.mock.calls.map(([u]) => u)).not.toContain(sharedUrl)
   expect(getCheck.mock.calls.map(([u]) => u)).not.toContain(tilesMapUrl)

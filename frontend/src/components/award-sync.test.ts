@@ -349,14 +349,14 @@ describe('總頒獎 3D 舞台與 2D 慶祝畫布同步及畫質保護', () => {
     // 攔截子元件 props（僅於本測試內覆寫全域註冊）
     app.component('CelebrationCanvas', {
       props: ['mode', 'timeline'],
-      setup(p) {
+      setup(p: Record<string, unknown>) {
         mocks.capturedCanvasTimeline = p.timeline as AwardTimeline
         return () => h('div', { 'data-testid': 'stub-celebration' })
       },
     })
     app.component('GrandAwardStage', {
       props: ['entries', 'timeline'],
-      setup(p) {
+      setup(p: Record<string, unknown>) {
         mocks.capturedStageTimeline = p.timeline as AwardTimeline
         return () => h('div', { 'data-testid': 'stub-award-stage' })
       },

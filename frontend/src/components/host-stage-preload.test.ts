@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { useRoomStore, type PlayerView, type RoundView, type Snapshot } from '@/stores/room'
 import type { ArtStyle } from '@/sdk/three/art-style'
-import type { QualityTier } from '@/sdk/three/quality'
+import type { QualitySnapshot, QualityTier } from '@/sdk/three/quality'
 
 const mocks = vi.hoisted(() => ({
   preloadCalls: [] as { gameId: string; signal?: AbortSignal; tier?: QualityTier }[],
   qualityTier: 'low' as QualityTier,
-  qualityListeners: new Set<(snap: { mode: 'auto' | QualityTier; activeTier: QualityTier; profile: Record<string, unknown>; fps: number; autoReason: null }) => void>(),
+  qualityListeners: new Set<(snap: QualitySnapshot) => void>(),
   artStyle: 'detailed' as ArtStyle,
-  artListeners: new Set<(snap: Record<string, unknown>) => void>(),
+  artListeners: new Set<(snap: { globalStyle: ArtStyle; overrides: Record<string, ArtStyle> }) => void>(),
 }))
 
 vi.mock('@/sdk/three/preload', () => ({
@@ -36,7 +36,7 @@ vi.mock('@/sdk/three/quality', async () => {
       get profile() {
         return actual.QUALITY_PROFILES[mocks.qualityTier]
       },
-      subscribe(fn: (s: ReturnType<typeof makeSnap>) => void) {
+      subscribe(fn: (s: QualitySnapshot) => void) {
         mocks.qualityListeners.add(fn)
         return () => mocks.qualityListeners.delete(fn)
       },
