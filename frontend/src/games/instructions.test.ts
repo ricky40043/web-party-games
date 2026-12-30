@@ -16,6 +16,7 @@ const cases: [number, string, (value: number) => string][] = [
   [72, 'droppedCoins', n => n ? '最多 ' + n + ' 枚金幣' : '不會掉金幣'],
   [76, 'snowballPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
   [77, 'oxygenPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
+  [87, 'questions', n => '共 ' + n + ' 題'],
   [104, 'outPenalty', n => n ? '每次出圈扣 ' + n + ' 分' : '出圈不扣分'],
   [122, 'rounds', n => '共 ' + n + ' 輪'],
   [123, 'balls', n => '共 ' + n + ' 球'],
@@ -118,6 +119,7 @@ describe('本局說明', () => {
   const fixedNumbers: Record<number, string[]> = {
     50: ['3', '1', '1', '3'], 63: ['9', '6', '0.75'], 65: ['2', '8', '0.1'],
     70: ['2', '8', '14', '4', '1.4', '1.3'], 72: ['10', '30', '2.8', '0.8'], 76: ['10', '25', '45'],
+    87: ['7'],
     77: ['15', '35', '60', '18', '50'], 104: ['0.8', '2'], 128: ['0', '3'],
     144: ['60'], 146: ['0.18', '70'], 147: ['10', '36'],
     148: ['45'], 153: ['30'], 154: ['0'],
@@ -230,6 +232,12 @@ it('155 說明只有同一軌道的隊員會暈眩', async () => {
 it.each([1,2,3,4,5])('284 只有玩得到後兩輪（共 %i 輪）才提示比較尺寸', async rounds => {
   const text = instructionsFor(await loadGame(entry(284).gameId), {rounds}).join('')
   expect(text.includes('尺寸')).toBe(rounds>3)
+})
+
+it('237 說明是同隊隊員輪流，兩隊其實同時進行', async () => {
+  const text = instructionsFor(await loadGame(entry(237).gameId)).join('')
+  expect(text).toContain('隊員輪流')
+  expect(text).not.toContain('兩隊輪替')
 })
 
 it('開場提示不能是說明句被截斷的前半段', () => {

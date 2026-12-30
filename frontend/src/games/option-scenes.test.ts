@@ -3,6 +3,9 @@ import river from './255-towed-river'
 import photo from './128-photo-scramble'
 import speedway from './144-slot-speedway'
 import windup from './146-windup-flight'
+import cage from './283-three-role-cage'
+import claw from './289-carousel-claw'
+import cog from './294-cog-secret-turn'
 import rapid from './149-rapid-hovercraft'
 import xray from './152-xray-boxes'
 import canyon from './158-canyon-paths'
@@ -14,7 +17,7 @@ import orbit from './204-orbit-five'
 import fossil from './256-fossil-drill'
 import { draw } from '@/sdk'
 import { expect, it, vi } from 'vitest'
-import { Box3, Mesh, Group, type Object3D } from 'three'
+import { Box3, Mesh, Group, Vector3, type Object3D } from 'three'
 import type { GameContext, ResolvedGame } from '@/sdk'
 import suction from './247-suction-darts'
 import tank from './197-tank-crossfire'
@@ -46,8 +49,9 @@ function scene<T>(game: ResolvedGame, options: Record<string,number>, n=2, durat
   Object.assign(stage,{
     engine:{canvas:{dataset:{}}},
     snapshot() {},
-    character(id:string,parent=stage.field) {
+    character(id:string,parent=stage.field,x=0,y=0,z=0) {
       const root = new Group()
+      root.position.set(x,y,z)
       parent.add(root)
       const actor = {root,gear:new Group(),hold(){},setFacing(){},setRole(){},setAnimation(){},pin(){},stepUp(){}}
       stage.chars.set(id,actor)
@@ -299,4 +303,53 @@ it.each([24,32,40,48])('256 走完 %i 個取樣點才升起化石', sampleCount 
   s.logic.progress.a = sampleCount
   s.renderGame(0,1)
   expect(s.rigs.get('a')!.fossil.position.y).toBeGreaterThan(0)
+})
+
+it.each([7,9,11,13])('174 場上 %i 個機器人都有模型', targetsCount => {
+  const s = scene<{targets:object[]}>(robots,{targetsCount})
+  expect(s.targets).toHaveLength(targetsCount)
+})
+
+it.each([450,650,850,1050])('283 按下後吊籠從頂端開始，%i ms 時剛好落地', warningMs => {
+  const s = scene<{logic:import('./283-three-role-cage/logic').Logic;cageProp:Group}>(cage,{warningMs},4)
+  const l = s.logic, sec = warningMs/1000
+  s.renderGame(.016,1)
+  const top = s.cageProp.position.y
+  expect(l.press(l.crew[2],1)).toBe(true)
+  s.renderGame(.016,1.001)
+  expect(s.cageProp.position.y).toBeGreaterThan(top*.98)
+  s.renderGame(.016,1+sec/2)
+  expect(s.cageProp.position.y).toBeCloseTo((top+.07)/2,1)
+  s.renderGame(.016,1+sec*.999)
+  expect(s.cageProp.position.y).toBeLessThan(.12)
+})
+
+it.each([350,450,600,750])('289 按下後吊爪從原高度落下，不會先彈跳，%i ms 落地', dropMs => {
+  const s = scene<{logic:import('./289-carousel-claw/logic').Logic;claw:Group}>(claw,{dropMs},4)
+  s.renderGame(.016,1)
+  const top = s.claw.position.y
+  expect(s.logic.press(s.logic.solo,1)).toBe(true)
+  s.renderGame(.016,1.001)
+  expect(Math.abs(s.claw.position.y-top)).toBeLessThan(.05)
+  s.renderGame(.016,1+dropMs/1000*.999)
+  expect(s.claw.position.y).toBeLessThan(.05)
+})
+
+it.each([0,1,2])('294 轉 %i 格後，停在紅隊那一側的獎勵就是紅隊拿到的', turns => {
+  const s = scene<{logic:import('./294-cog-secret-turn/logic').Logic;rewards:Group[]}>(cog,{rounds:7},2)
+  const l = s.logic
+  l.prizes = [1,3,5,-1]
+  for (let i=0;i<turns;i++) expect(l.press(l.members[0][0],1+i)).toBe(true)
+  l.step(.1,10)
+  expect(l.turn).toBe(turns)
+  s.renderGame(.016,10.6)
+  s.field.updateMatrixWorld(true)
+  const red = s.chars.get(l.members[0][0])!.root.position.x
+  const gained = [0,0]
+  s.rewards.forEach((g,i) => {
+    const x = g.getWorldPosition(new Vector3()).x
+    expect(Math.abs(x)).toBeGreaterThan(.5)
+    gained[Math.sign(x)===Math.sign(red)?0:1] += l.previousPrizes[i]
+  })
+  expect(gained).toEqual(l.points)
 })

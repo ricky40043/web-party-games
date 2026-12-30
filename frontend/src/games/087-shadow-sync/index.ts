@@ -254,8 +254,8 @@ class ShadowSync implements MiniGame {
 export default defineGame({
   gameId: '087-shadow-sync',
   thumbnail: '👥',
-  instructions: [
-    `共 ${ROUND_SIZE} 題沒有標準答案的偏好題，每題 ${ANSWER_SEC} 秒`,
+  instructions: ({ questions }) => [
+    `${questions ? `共 ${questions} 題` : ''}沒有標準答案的偏好題，每題 ${ANSWER_SEC} 秒`,
     '在手機上選你覺得「隊友也會選」的答案，不能偷看、不能說話',
     '同隊選得越一致分數越高；個人貢獻看你選到隊內多數的次數',
   ],
