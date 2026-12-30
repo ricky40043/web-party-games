@@ -18,8 +18,11 @@ const playable = new Set(catalog.games.filter(g => g.implementationStatus === 'd
 const games = process.env.GAMES?.split(',').map(id => id.trim()) ?? allBots.filter(id => playable.has(id))
 if (!games.length || games.some(id => !playable.has(id) || !existsSync(join(botDir, `${id}.ts`)))) throw new Error('E2E 必須指定已開放且有 Bot 的遊戲；開發中遊戲請用隔離測試建置')
 const N = Number(process.env.PLAYERS ?? 8)
+/** 伺服器一份清單最多收 50 款（handlers_room.go）；超過要分場，不然後面的永遠不會玩到 */
+const MAX_PLAYLIST = 50
+const matches = Array.from({ length: Math.ceil(games.length / MAX_PLAYLIST) }, (_, i) => games.slice(i * MAX_PLAYLIST, (i + 1) * MAX_PLAYLIST))
 
-test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browser }) => {
+for (const [part, games] of matches.entries()) test(`${N} 人第 ${part + 1} 場玩完 ${games.length} 款：${games.join(', ')}`, async ({ browser }) => {
   test.setTimeout(120_000 + games.length * 120_000)
   const party = await createParty(browser, N)
   const { host, players } = party
@@ -38,8 +41,8 @@ test(`${N} 人玩完 ${games.length} 款：${games.join(', ')}`, async ({ browse
       await expect(host.getByTestId('stroop-instruction-preview')).toContainText('紅色')
     }
     for (const p of players) await expect(p.getByTestId('player-game-title')).toBeVisible()
-    await host.getByTestId('begin-round').click()
-    await expect(host.getByTestId('countdown')).toBeVisible()
+    // 先等倒數再點：機器忙時點擊要好幾秒才返回，3 秒倒數可能已經走完
+    await Promise.all([expect(host.getByTestId('countdown')).toBeVisible(), host.getByTestId('begin-round').click()])
     if (gameId === '083-team-paddle' || gameId === '084-team-tug') {
       const canvas = host.getByTestId(gameId === '083-team-paddle' ? 'paddle-3d' : 'tug-3d')
       await expect(canvas).toBeVisible()

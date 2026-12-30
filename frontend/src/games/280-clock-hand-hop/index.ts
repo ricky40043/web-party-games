@@ -13,4 +13,8 @@ protected status(id:string){return this.logic.players[id].out?'已淘汰':'跟�
 protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'時針與分針各自變速及反轉｜每10秒交換位置',27)}
 
 }
-export default defineGame({gameId:"280-clock-hand-hop",thumbnail:"🕰️",instructions:["角色隨時針轉動。","分針接近時按跳躍，兩針會變速反轉。","碰針淘汰，最後存活者勝。"],controller:{"type":"joystick","actionButton":"跳躍"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:"280-clock-hand-hop",thumbnail:"🕰️",instructions: ({ rotationPercent }) => [
+    '跟著時針轉，每 10 秒自動換位置。',
+    rotationPercent ? `轉速 ${rotationPercent}%。指針會變速、反轉，分針靠近就跳！` : '指針會變速、反轉，分針靠近就跳！',
+    '碰到分針就淘汰。撐到時間到的人並列第一。',
+  ],controller:{"type":"joystick","actionButton":"跳躍"},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

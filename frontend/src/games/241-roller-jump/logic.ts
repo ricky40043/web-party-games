@@ -1,4 +1,5 @@
 import {TeamsRound} from '@/sdk/round-216-base'
+const hitRadius = .48
 type Roller={from:number;at:number;speed:number}
 export class Logic extends TeamsRound{
  rollers:Roller[]=[];jump:Record<string,number>={}
@@ -6,7 +7,14 @@ export class Logic extends TeamsRound{
  height(id:string,now=this.now){const t=(now-this.jump[id])/.7;return t>=0&&t<=1?Math.sin(t*Math.PI)*1.3:0}
  pos(q:Roller,now=this.now){return q.from-Math.sign(q.from)*Math.max(0,now-q.at)*q.speed}
  press(id:string,now:number){if(!this.can(id,now,.82))return false;this.jump[id]=now;this.players[id].last=now;return true}
- step(dt:number,now:number){super.step(dt,now);for(const id of this.ids){const p=this.players[id];if(p.out)continue;if(this.rollers.some(q=>now>=q.at&&Math.abs(this.pos(q,now)-p.x)<.48)&&this.height(id,now)<.65){p.out=true;p.hit=now}p.score=p.out?0:1}}
- over(){return super.over()||this.members.some(m=>m.every(id=>this.players[id].out))}
+ step(dt:number,now:number){super.step(dt,now);for(const id of this.ids){const p=this.players[id];if(p.out)continue;if(this.rollers.some(q=>now>=q.at&&Math.abs(this.pos(q,now)-p.x)<hitRadius)&&this.height(id,now)<.65){p.out=true;p.hit=now}p.score=p.out?0:1}}
+ over() {
+   if (super.over() || this.members.some(m => m.every(id => this.players[id].out))) return true
+   // 每個滾輪方向不同，必須連最後一位存活玩家也離開碰撞範圍。
+   return this.rollers.every(q => this.now >= q.at && this.ids.every(id => {
+     const p = this.players[id]
+     return p.out || (p.x - this.pos(q)) * Math.sign(q.from) >= hitRadius
+   }))
+ }
  scores(){return Object.fromEntries(this.ids.map(id=>[id,(this.players[id].out?0:1)/this.members[this.teamOf[id]].length]))}
 }

@@ -2,8 +2,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { catalogById } from '@/catalog'
 import ControllerPanel from '@/controllers/ControllerPanel.vue'
+import { preloadPhoneControllers } from '@/controllers/async-phone-controllers'
 import { loadGame } from '@/games/registry'
 import { serverClock } from '@/sdk/clock'
+import { instructionsFor } from '@/sdk/instructions'
 import { InputSender } from '@/sdk/input'
 import type { ResolvedGame } from '@/sdk/types'
 import { useRoomStore } from '@/stores/room'
@@ -15,6 +17,15 @@ const room = useRoomStore()
 const socket = useSocketStore()
 const round = computed(() => room.round)
 const game = shallowRef<ResolvedGame | null>(null)
+// 說明階段房主仍可改設定。開始後若快照省略 options，代表全部採目錄預設。
+const instructions = computed(() => {
+  const r = round.value
+  const def = game.value
+  if (!r || !def || def.gameId !== r.gameId) return []
+  if (r.phase === 'instructions') return instructionsFor(def)
+  // 倒數、暫停與觀戰只補充本局設定相關的句子，操作時不覆蓋控制器。
+  return instructionsFor(def, r.options ?? {}).filter((line, i) => line !== def.instructions[i])
+})
 const sender = shallowRef<InputSender | null>(null)
 const inRoster = computed(() => Boolean(round.value?.roster?.includes(room.playerId)))
 /** 不在這回合名單裡的人：說清楚什麼時候能上場 */
@@ -29,6 +40,7 @@ watch(
   async (id, _, onCleanup) => {
     game.value = null
     if (!id) return
+    void preloadPhoneControllers([id])
     let current = true
     onCleanup(() => { current = false })
     const loaded = await loadGame(id).catch(() => null)
@@ -84,6 +96,7 @@ onBeforeUnmount(() => {
       <div>
         <p class="text-2xl font-black">{{ waiting.title }}</p>
         <p class="mt-2 text-lg text-white/80">{{ waiting.detail }}</p>
+        <p v-if="instructions.length" data-testid="player-instructions" class="mt-3 text-sm">{{ instructions.join(' ') }}</p>
         <p v-if="round.phase === 'paused'" class="mt-4 text-white/60">⏸ 遊戲暫停中</p>
       </div>
     </div>
@@ -91,16 +104,20 @@ onBeforeUnmount(() => {
     <div v-if="round?.phase === 'instructions'" class="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#1b1340] via-[#1b1340]/90 to-transparent p-4 pb-10 text-center">
       <div class="text-sm text-party-300">請看大螢幕</div>
       <div class="text-2xl font-black" data-testid="player-game-title">{{ game?.thumbnail }} {{ meta?.name }} <span v-if="meta?.implementationStatus === 'in-progress'" class="text-sm text-amber-200">測試版</span></div>
-      <ol class="mt-2 space-y-1 text-sm text-white/80">
-        <li v-for="(s, i) in game?.instructions ?? []" :key="i">{{ i + 1 }}. {{ s }}</li>
+      <ol data-testid="player-instructions" class="mt-2 space-y-1 text-sm text-white/80">
+        <li v-for="(s, i) in instructions" :key="i">{{ i + 1 }}. {{ s }}</li>
       </ol>
     </div>
 
-    <div v-if="round?.phase === 'countdown' && inRoster" class="absolute inset-0 grid place-items-center bg-black/40">
-      <div :key="countdown" class="animate-pop-in text-[40vmin] font-black text-party-300">{{ countdown > 0 ? countdown : 'GO' }}</div>
+    <div
+      v-if="inRoster && (round?.phase === 'countdown' || round?.phase === 'paused')"
+      class="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center"
+      :class="round.phase === 'paused' ? 'bg-black/70' : 'bg-black/40'"
+    >
+      <div v-if="round.phase === 'paused'" class="text-3xl font-black">⏸ 暫停中</div>
+      <div v-else :key="countdown" class="animate-pop-in text-[40vmin] font-black text-party-300">{{ countdown > 0 ? countdown : 'GO' }}</div>
+      <p v-if="instructions.length" data-testid="player-instructions" class="rounded-lg bg-black/75 px-3 py-2 text-sm">{{ instructions.join(' ') }}</p>
     </div>
-
-    <div v-if="round?.phase === 'paused' && inRoster" class="absolute inset-0 grid place-items-center bg-black/70 text-3xl font-black">⏸ 暫停中</div>
 
     <div v-if="round?.phase === 'settled'" class="absolute inset-0 flex flex-col gap-4 overflow-y-auto bg-[#1b1340] p-4" data-testid="player-result">
       <div v-if="myEntry" class="card text-center">

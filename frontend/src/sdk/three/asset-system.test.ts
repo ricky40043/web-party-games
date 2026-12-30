@@ -3,7 +3,8 @@ import path from 'path'
 import crypto from 'crypto'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { ASSET_CATALOG, ASSET_REGISTRY, AssetManager, resolveAssetVariant } from './asset-system'
+import { ASSET_CATALOG, ASSET_REGISTRY, AssetManager, resolveAssetVariant, selectPbrMapSlots } from './asset-system'
+import { QUALITY_PROFILES } from './quality'
 
 const PUBLIC_ROOT = path.resolve(__dirname, '../../../public')
 const ALLOWED_LICENSES = new Set(['CC0-1.0', 'CC-BY-4.0'])
@@ -73,6 +74,41 @@ describe('AssetManager 材質貼圖', () => {
     expect([a.map!.repeat.x, b.map!.repeat.x]).toEqual([2, 5])
     expect(a.map!.colorSpace).toBe(THREE.SRGBColorSpace)
     assets.dispose()
+    load.mockRestore()
+  })
+
+  it('共用選圖規則在低畫質只保留底圖與自發光圖，略過法線與粗糙度圖', async () => {
+    const tiles = resolveAssetVariant('material.tiles.01', 'detailed')!
+    const lava = resolveAssetVariant('material.lava.01', 'detailed')!
+    expect(Object.keys(selectPbrMapSlots(tiles.maps, 'low')).sort()).toEqual(['map'])
+    expect(Object.keys(selectPbrMapSlots(lava.maps, 'low')).sort()).toEqual(['emissiveMap', 'map'])
+    for (const tier of ['medium', 'high', 'ultra'] as const) {
+      expect(Object.keys(selectPbrMapSlots(tiles.maps, tier)).sort()).toEqual(['map', 'normalMap', 'roughnessMap'])
+      expect(Object.keys(selectPbrMapSlots(lava.maps, tier)).sort()).toEqual(['emissiveMap', 'map', 'normalMap', 'roughnessMap'])
+    }
+
+    const load = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () => {
+      const t = new THREE.Texture({ width: 4, height: 4 } as never)
+      t.needsUpdate = true
+      return t
+    })
+    const lowAssets = new AssetManager('detailed', () => QUALITY_PROFILES.low)
+    await lowAssets.loadPbrMaterial('material.tiles.01')
+    await lowAssets.loadPbrMaterial('material.lava.01')
+    const lowUrls = load.mock.calls.map(([u]) => u)
+    expect(lowUrls.some((u) => u.includes('tiles_141/map.jpg'))).toBe(true)
+    expect(lowUrls.some((u) => u.includes('lava_004/map.jpg'))).toBe(true)
+    expect(lowUrls.some((u) => u.includes('lava_004/emissiveMap.jpg'))).toBe(true)
+    expect(lowUrls.some((u) => u.includes('normalMap.jpg') || u.includes('roughnessMap.jpg'))).toBe(false)
+    lowAssets.dispose()
+
+    load.mockClear()
+    const medAssets = new AssetManager('detailed', () => QUALITY_PROFILES.medium)
+    await medAssets.loadPbrMaterial('material.tiles.01')
+    const medUrls = load.mock.calls.map(([u]) => u)
+    expect(medUrls.some((u) => u.includes('tiles_141/normalMap.jpg'))).toBe(true)
+    expect(medUrls.some((u) => u.includes('tiles_141/roughnessMap.jpg'))).toBe(true)
+    medAssets.dispose()
     load.mockRestore()
   })
 })

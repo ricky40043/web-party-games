@@ -565,10 +565,10 @@ class QuickDraw implements MiniGame {
 export default defineGame({
   gameId: '012-quick-draw',
   thumbnail: '🤠',
-  instructions: [
-    `共 ${ROUNDS} 輪對決，畫面出現「拔槍！」時把手機往上揮`,
-    '信號出現前就揮動算偷跑，該輪 0 分（按鍵模式：信號前先按住也算偷跑）',
-    '每輪最快 3 分、第二快 2 分、其他有拔槍的 1 分；總分最高獲勝（同分比總反應時間）',
+  instructions: ({ rounds }) => [
+    rounds ? `共 ${rounds} 輪。看到「拔槍！」就往上揮手機。` : '看到「拔槍！」就往上揮手機。',
+    '太早揮或先按住按鈕，這輪就得 0 分。',
+    '最快 3 分，第二名 2 分，其他有拔槍的得 1 分。總分相同比誰反應快。',
   ],
   controller: { type: 'swing', swingDirection: 'up', safetyNotice: true },
   scoring: { unit: '分' },

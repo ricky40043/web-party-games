@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRoomStore } from '@/stores/room'
 import { colorHex } from '@/players'
 import { SynthAudio } from '@/sdk/audio'
+import { createAwardTimeline } from '@/sdk/three/award-timeline'
+import { championTitle } from '@/sdk/ranks'
 import CelebrationCanvas from './CelebrationCanvas.vue'
 import CharacterPortrait from './CharacterPortrait.vue'
 import GrandAwardStage from './GrandAwardStage.vue'
@@ -23,6 +25,8 @@ const allEntries = computed(() =>
 const notPlayed = computed(() => !props.host && Boolean(room.me) && !allEntries.value.some((s) => s.playerId === room.playerId))
 
 const champion = computed(() => allEntries.value[0] ?? null)
+/** 同分並列第一的人全部算總冠軍；手機較窄，名字放不下就改寫人數 */
+const championText = computed(() => championTitle(allEntries.value.filter((s) => s.rank === 1).map((s) => s.player.name), props.host ? 30 : 12))
 
 /** 經典頒獎台順序：亞軍（左）、冠軍（中最高）、季軍（右） */
 const podiumDisplay = computed(() => {
@@ -42,8 +46,11 @@ const pedestalGradient = (rank: number) => {
 
 let audio: SynthAudio | null = null
 const fanfareTimers: ReturnType<typeof setTimeout>[] = []
+const awardTimeline = createAwardTimeline()
+let detachTimeline: (() => void) | null = null
 
 onMounted(() => {
+  detachTimeline = awardTimeline.attachVisibility()
   if (!props.host) return
   try {
     audio = new SynthAudio()
@@ -59,6 +66,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  detachTimeline?.()
+  detachTimeline = null
   while (fanfareTimers.length) clearTimeout(fanfareTimers.pop()!)
   audio?.close()
   audio = null
@@ -73,7 +82,7 @@ void emit
     class="relative flex flex-col items-center justify-between gap-4 overflow-hidden bg-[radial-gradient(ellipse_at_top,_rgba(251,191,36,0.22),_rgba(30,27,75,0.96)_48%,_#09071a_100%)] p-5"
     data-testid="final"
   >
-    <CelebrationCanvas mode="grand" />
+    <CelebrationCanvas mode="grand" :timeline="awardTimeline" />
     <HostSettings v-if="host" />
 
     <!-- 標題與總冠軍榮耀宣告 -->
@@ -86,11 +95,12 @@ void emit
       </h1>
       <div
         v-if="champion"
-        class="mt-1 inline-flex items-center gap-3 rounded-full border-2 border-amber-300/80 bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 px-5 py-1.5 shadow-[0_0_24px_rgba(251,191,36,0.45)] backdrop-blur-md"
+        data-testid="champion"
+        class="mt-1 inline-flex max-w-full items-center gap-3 rounded-full border-2 border-amber-300/80 bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 px-5 py-1.5 shadow-[0_0_24px_rgba(251,191,36,0.45)] backdrop-blur-md"
       >
         <span class="text-2xl">👑</span>
-        <span class="text-lg font-black text-amber-100 md:text-xl">總冠軍：{{ champion.player.name }}</span>
-        <span class="rounded-full bg-amber-300 px-3 py-0.5 text-sm font-black text-amber-950">{{ champion.total }} 分</span>
+        <span class="min-w-0 truncate text-lg font-black text-amber-100 md:text-xl">{{ championText }}</span>
+        <span class="shrink-0 rounded-full bg-amber-300 px-3 py-0.5 text-sm font-black text-amber-950">{{ champion.total }} 分</span>
       </div>
     </header>
 
@@ -98,7 +108,7 @@ void emit
     <section v-if="host" class="relative z-20 grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
       <!-- 3D 盛大頒獎典禮舞台 -->
       <div class="relative min-h-[260px] overflow-hidden rounded-3xl border-2 border-amber-300/40 bg-indigo-950/60 shadow-[0_0_45px_rgba(251,191,36,0.2)] lg:col-span-8">
-        <GrandAwardStage :entries="allEntries" />
+        <GrandAwardStage :entries="allEntries" :timeline="awardTimeline" />
         <!-- 底部前三名榮耀徽章列 -->
         <div class="pointer-events-none absolute inset-x-4 bottom-3 flex items-end justify-center gap-3">
           <div

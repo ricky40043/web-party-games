@@ -141,6 +141,8 @@ export interface Walker {
   /** 抵達時間（輸入的伺服器時鐘 ms）；null = 還沒到 */
   finishedMs: number | null
   finishOrder: number | null
+  /** 走過的每一步：從哪格出發、主畫面何時處理到（ms） */
+  trail: { from: number; handledMs: number }[]
 }
 
 export class ArrowRouteLogic {
@@ -175,7 +177,7 @@ export class ArrowRouteLogic {
 
   private resetWalkers() {
     this.finishCount = 0
-    this.ids.forEach((id) => this.walkers.set(id, { cell: this.maze.start, lastPressMs: -Infinity, finishedMs: null, finishOrder: null }))
+    this.ids.forEach((id) => this.walkers.set(id, { cell: this.maze.start, lastPressMs: -Infinity, finishedMs: null, finishOrder: null, trail: [] }))
   }
 
   /** 本階段（迷宮或休息）剩餘秒數 */
@@ -184,7 +186,8 @@ export class ArrowRouteLogic {
     return Math.max(0, len - (now - this.phaseStart))
   }
 
-  press(id: string, dir: Dir, atMs: number, now: number): PressResult {
+  /** atMs：玩家按下的時間；handledMs：主畫面處理到的時間（同一個時鐘） */
+  press(id: string, dir: Dir, atMs: number, now: number, handledMs = atMs): PressResult {
     const w = this.walkers.get(id)
     if (!w || this.phase !== 'play' || now >= this.duration || w.finishedMs !== null) return 'ignored'
     if (!(dir in WALL)) return 'ignored'
@@ -192,6 +195,7 @@ export class ArrowRouteLogic {
     w.lastPressMs = atMs
     const next = stepFrom(this.maze, w.cell, dir)
     if (next === null) return 'bump'
+    w.trail.push({ from: w.cell, handledMs })
     w.cell = next
     if (next === this.maze.exit) {
       w.finishedMs = atMs
@@ -199,6 +203,20 @@ export class ArrowRouteLogic {
       return 'finish'
     }
     return 'move'
+  }
+
+  /**
+   * 玩家在 atMs 按了停止：那一刻主畫面還沒處理到的舊移動不算，退回玩家停下時看到的那格。
+   * 已抵達出口的不退；冷卻照舊，停止不能換到更快的下一步。
+   */
+  stop(id: string, atMs: number): boolean {
+    const w = this.walkers.get(id)
+    if (!w || this.phase !== 'play' || w.finishedMs !== null) return false
+    const late = w.trail.find((s) => s.handledMs > atMs)
+    w.trail = []
+    if (!late) return false
+    w.cell = late.from
+    return true
   }
 
   /** 每幀呼叫：時間到／全員到達就結算這個迷宮，休息完開始下一個 */

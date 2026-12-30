@@ -195,7 +195,12 @@ export interface GameDefinition {
   create: (ctx: GameContext) => MiniGame
 }
 
-export type ResolvedGame = GameDefinition & { meta: CatalogEntry }
+/** 未收到設定時以空物件產生通用說明，請勿在這時假設已選了預設值。 */
+export type RoundInstructions = (options: Readonly<Partial<Record<string, number>>>) => string[]
+export type ResolvedGame = GameDefinition & {
+  meta: CatalogEntry
+  instructionsForOptions?: RoundInstructions
+}
 
 export interface Canvas2D {
   canvas: HTMLCanvasElement

@@ -9,6 +9,13 @@ for(const viewport of [{width:390,height:660},{width:375,height:550}]){
    await host.goto('/');await host.getByTestId('create-room').click()
    const room=(await host.getByTestId('room-id').innerText()).trim()
    await phone.goto('/join/'+room)
+   // 第一次進加入頁會先問觸控或體感；小螢幕上整個對話框也要看得到、按得到
+   const setup=phone.getByTestId('phone-controller-setup')
+   const touch=setup.getByRole('button',{name:'先用觸控'})
+   await expect(setup).toBeInViewport({ratio:1})
+   await expect(touch).toBeInViewport({ratio:1})
+   await touch.tap()
+   await expect(setup).toBeHidden()
    // the join page opens on a random character already shown in 3D; a series card unfolds its characters, a character opens the full preview
    await expect(phone.getByTestId('join-hero')).toBeInViewport({ratio:0.6})
    const series=phone.getByTestId('join-character-series-list')

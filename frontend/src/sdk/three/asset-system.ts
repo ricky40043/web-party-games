@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js'
 import registryJson from './asset-registry.json'
 import { fitStaticProp } from './static-props'
-import { hostQuality, type QualityProfile } from './quality'
+import { hostQuality, type QualityProfile, type QualityTier } from './quality'
 import type { ArtStyle } from './art-style'
 
 export interface PbrMapRef {
@@ -14,6 +14,8 @@ export interface PbrMapRef {
   bytes: number
   sha256: string
 }
+
+export type PbrMapSlot = 'map' | 'normalMap' | 'roughnessMap' | 'emissiveMap'
 
 export interface AssetVariant {
   type: 'procedural' | 'glb' | 'split-glb' | 'pbr' | 'hdri'
@@ -23,7 +25,23 @@ export interface AssetVariant {
   expectedSha256?: string
   bytes?: number
   sha256?: string
-  maps?: Partial<Record<'map' | 'normalMap' | 'roughnessMap' | 'emissiveMap', PbrMapRef>>
+  maps?: Partial<Record<PbrMapSlot, PbrMapRef>>
+}
+
+/** 依畫質層級篩選實際會載入的 PBR 貼圖槽位，供正式載入與預載共用。 */
+export function selectPbrMapSlots(
+  maps: AssetVariant['maps'] | undefined,
+  tier: QualityTier,
+): Partial<Record<PbrMapSlot, PbrMapRef>> {
+  if (!maps) return {}
+  const selected: Partial<Record<PbrMapSlot, PbrMapRef>> = {}
+  if (maps.map) selected.map = maps.map
+  if (tier !== 'low') {
+    if (maps.normalMap) selected.normalMap = maps.normalMap
+    if (maps.roughnessMap) selected.roughnessMap = maps.roughnessMap
+  }
+  if (maps.emissiveMap) selected.emissiveMap = maps.emissiveMap
+  return selected
 }
 
 export interface AssetEntry {
@@ -319,32 +337,33 @@ export class AssetManager {
       color: options.color ?? 0xffffff,
     }
 
+    const selectedMaps = selectPbrMapSlots(variant.maps, quality.tier)
     const tasks: Promise<void>[] = []
-    if (variant.maps.map) {
+    if (selectedMaps.map) {
       tasks.push(
-        loadTex(variant.maps.map.url, true).then((t) => {
+        loadTex(selectedMaps.map.url, true).then((t) => {
           matOpts.map = t
         }),
       )
     }
-    if (variant.maps.normalMap && quality.tier !== 'low') {
+    if (selectedMaps.normalMap) {
       tasks.push(
-        loadTex(variant.maps.normalMap.url, false).then((t) => {
+        loadTex(selectedMaps.normalMap.url, false).then((t) => {
           matOpts.normalMap = t
         }),
       )
     }
-    if (variant.maps.roughnessMap && quality.tier !== 'low') {
+    if (selectedMaps.roughnessMap) {
       tasks.push(
-        loadTex(variant.maps.roughnessMap.url, false).then((t) => {
+        loadTex(selectedMaps.roughnessMap.url, false).then((t) => {
           matOpts.roughnessMap = t
           matOpts.roughness = 1.0
         }),
       )
     }
-    if (variant.maps.emissiveMap) {
+    if (selectedMaps.emissiveMap) {
       tasks.push(
-        loadTex(variant.maps.emissiveMap.url, true).then((t) => {
+        loadTex(selectedMaps.emissiveMap.url, true).then((t) => {
           matOpts.emissiveMap = t
           matOpts.emissive = new THREE.Color(0xffffff)
           matOpts.emissiveIntensity = options.emissiveIntensity ?? 1.4

@@ -6,7 +6,7 @@ import { catalogById } from '@/catalog'
 import { DEFAULT_ANSWER_SECONDS } from '@/games/047-stroop-color/logic'
 import { audioSettings } from '@/sdk/audio'
 import { musicTrackLabel, sortMusicTrackValues } from '@/sdk/custom-tracks'
-import { hostQuality, type QualityMode, type QualitySnapshot } from '@/sdk/three/quality'
+import { hostQuality, type QualityMode, type QualitySnapshot, type QualityTier } from '@/sdk/three/quality'
 import {
   hostArtStyle,
   getDetailedAvailability,
@@ -101,7 +101,12 @@ function setRoundArtStyle(style: ArtStyle) {
   hostArtStyle.setGameOverride(currentGameId.value, style)
 }
 const practiceCalibrated = new Set<string>()
-watch(() => round.value?.index, () => { practiceCalibrated.clear(); timeScale.value = 1; gameOptions.value = {}; showSettings.value = false })
+watch([() => room.match?.matchId, () => round.value?.index], () => {
+  practiceCalibrated.clear()
+  timeScale.value = 1
+  gameOptions.value = {}
+  showSettings.value = false
+})
 watch(() => round.value?.phase, () => { showSettings.value = false })
 
 let runtime: GameRuntime | null = null
@@ -189,9 +194,109 @@ watch(
 watch(
   () => round.value?.gameId,
   async (id) => {
-    // 說明畫面還在時就先下載地面、天空和佈景，第一局才不會從一片平塗開始
-    if (id) void preloadGameAssets(id)
     game.value = id ? await loadGame(id).catch(() => null) : null
+  },
+  { immediate: true },
+)
+
+// 說明畫面還在時就依目前畫質先下載地面、天空和佈景；
+// 同回合進倒數／進行中時僅停止派發新項目並讓傳輸中請求完成，換款／切畫質／風格／離場／卸載則硬中止。
+interface ActivePreload {
+  matchId: string
+  roundIndex: number
+  roundId: string
+  gameId: string
+  tier: QualityTier
+  abort: AbortController
+  stopDispatch: AbortController
+}
+
+let activePreload: ActivePreload | null = null
+const abortPreload = () => {
+  activePreload?.abort.abort()
+  activePreload = null
+}
+const stopPreloadDispatch = () => {
+  activePreload?.stopDispatch.abort()
+}
+
+const preloadWatchKey = computed(() => {
+  const r = round.value
+  void artStyleSnap.value
+  const matchId = room.match?.matchId ?? ''
+  const roundIndex = r?.index ?? -1
+  const roundId = r?.roundId ?? ''
+  const gameId = r?.gameId ?? ''
+  const phase = r?.phase ?? ''
+  const style = gameId ? hostArtStyle.resolveEffective(gameId) : 'classic'
+  const tier = qualitySnap.value.activeTier
+  return `${matchId}|${roundIndex}|${roundId}|${gameId}|${phase}|${style}|${tier}`
+})
+
+watch(
+  preloadWatchKey,
+  () => {
+    const r = round.value
+    void artStyleSnap.value
+    const matchId = room.match?.matchId ?? ''
+    const roundIndex = r?.index ?? -1
+    const roundId = r?.roundId ?? ''
+    const gameId = r?.gameId ?? ''
+    const phase = r?.phase ?? null
+    const style = gameId ? hostArtStyle.resolveEffective(gameId) : 'classic'
+    const tier = qualitySnap.value.activeTier
+
+    if (!r || !gameId) {
+      abortPreload()
+      return
+    }
+
+    if (phase === 'instructions') {
+      if (style !== 'detailed') {
+        abortPreload()
+        return
+      }
+      const sameActiveInstructions =
+        activePreload !== null &&
+        !activePreload.abort.signal.aborted &&
+        !activePreload.stopDispatch.signal.aborted &&
+        activePreload.matchId === matchId &&
+        activePreload.roundIndex === roundIndex &&
+        activePreload.gameId === gameId &&
+        activePreload.tier === tier &&
+        (!activePreload.roundId || !roundId || activePreload.roundId === roundId)
+      if (sameActiveInstructions) return
+
+      abortPreload()
+      const abort = new AbortController()
+      const stopDispatch = new AbortController()
+      activePreload = { matchId, roundIndex, roundId, gameId, tier, abort, stopDispatch }
+      void preloadGameAssets(gameId, {
+        signal: abort.signal,
+        stopDispatchSignal: stopDispatch.signal,
+        tier,
+      })
+      return
+    }
+
+    if (phase === 'countdown' || phase === 'playing' || phase === 'paused') {
+      const sameRoundInFlight =
+        activePreload !== null &&
+        activePreload.matchId === matchId &&
+        activePreload.roundIndex === roundIndex &&
+        activePreload.gameId === gameId &&
+        (!activePreload.roundId || !roundId || activePreload.roundId === roundId)
+      if (sameRoundInFlight) {
+        if (!activePreload!.roundId && roundId) activePreload!.roundId = roundId
+        stopPreloadDispatch()
+        return
+      }
+      abortPreload()
+      return
+    }
+
+    // settled / aborted 或其他離場狀態一律硬中止
+    abortPreload()
   },
   { immediate: true },
 )
@@ -229,6 +334,7 @@ onMounted(() => {
   ensureRuntime()
 })
 onBeforeUnmount(() => {
+  abortPreload()
   destroyRuntime()
   socket.setInputHandler(null)
   socket.setLiveRoundProvider(null)
@@ -511,6 +617,7 @@ const isLast = computed(() => (round.value ? round.value.index + 1 >= round.valu
         :game="game"
         :intro="room.settings?.intro ?? true"
         :practice-default="room.settings?.practice ?? true"
+        :game-options="gameOptions"
         :answer-seconds="answerSeconds"
         :players="room.roster()"
         @begin="begin"

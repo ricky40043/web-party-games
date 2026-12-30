@@ -507,7 +507,7 @@ class FlashlightHunt implements MiniGame {
       }
     }
 
-    // 3. 收集得分飄字 (+1 / +3)
+    // 3. 收集得分飄字
     for (const pp of this.popups) {
       const k = this.now - pp.at
       const pt = this.projectToHud(pp.world, width, height)
@@ -521,7 +521,7 @@ class FlashlightHunt implements MiniGame {
     // 4. 金色流星出現提示橫幅
     if (this.logic.meteor()) {
       draw.roundRect(g, 700, 92, 520, 56, 28, 'rgba(15, 23, 42, 0.78)', '#ffd23f', 3.5)
-      draw.text(g, '🌠 金色流星出現了！+3', 960, 121, 30, '#ffd23f')
+      draw.text(g, `🌠 金色流星出現了！+${this.logic.meteorPoints}`, 960, 121, 30, '#ffd23f')
     }
 
     // 5. 頂部倒數條
@@ -576,10 +576,10 @@ class FlashlightHunt implements MiniGame {
 export default defineGame({
   gameId: '040-flashlight-hunt',
   thumbnail: '🔦',
-  instructions: [
-    '傾斜手機移動自己顏色的 3D 手電筒光柱（越斜越快）',
-    `夜空藏著立體金星，只有光圈照到才現形；照住 ${HOLD} 秒就收集 +1`,
-    '金色流星會移動，抓到 +3！時間到分數最高的人登上 3D 頒獎台！',
+  instructions: ({ meteorPoints }) => [
+    '傾斜手機移動光圈，越斜移得越快。',
+    `照到星星就看得見。照住 ${HOLD} 秒得 1 分。`,
+    meteorPoints ? `抓到流星得 ${meteorPoints} 分。時間到總分最高的人贏！` : '抓到金色流星分數更高。時間到總分最高的人贏！',
   ],
   controller: { type: 'tilt' },
   scoring: { unit: '分' },

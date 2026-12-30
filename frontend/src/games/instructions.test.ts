@@ -1,0 +1,104 @@
+import { describe, expect, it, vi } from 'vitest'
+import { catalog } from '@/catalog'
+import type { GameContext } from '@/sdk'
+import { instructionsFor } from '@/sdk/instructions'
+import { loadGame } from './registry'
+import { TowerSmashLogic } from './113-tower-smash/logic'
+
+const entry = (number: number) => catalog.find(game => game.number === number)!
+const cases: [number, string, (value: number) => string][] = [
+  [12, 'rounds', n => '共 ' + n + ' 輪'],
+  [14, 'dropRecoveryMs', n => '等 ' + n / 1000 + ' 秒'],
+  [19, 'comboAt', n => '第 ' + (n + 1) + ' 拍起多 10%'],
+  [20, 'rounds', n => '共 ' + n + ' 輪'],
+  [28, 'shotCooldownMs', n => '等 ' + n / 1000 + ' 秒'],
+  [33, 'comboAt', n => '第 ' + (n + 1) + ' 拍起多 10%'],
+  [34, 'comboAt', n => '第 ' + n + ' 拍起多 1 分'],
+  [35, 'wrongPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
+  [36, 'wrongPenalty', n => n ? '扣 ' + n + ' 分' : '不扣分'],
+  [40, 'meteorPoints', n => '流星得 ' + n + ' 分'],
+  [64, 'armSpeed', n => n === 65 ? '起步慢' : n === 85 ? '起步適中' : '起步快'],
+  [78, 'maxJumps', n => '落地前最多跳 ' + n + ' 次'],
+  [80, 'stompPoints', n => '踩頭得 ' + n + ' 分，落地前連踩不同人得 ' + (n + 15) + ' 分'],
+  [113, 'hitsPerSegment', n => '敲 ' + n + ' 下打掉一節'],
+  [114, 'headPoints', n => '頭部 ' + n + ' 分'],
+  [117, 'turnSeconds', n => '摸完第一下，還有 ' + n + ' 秒'],
+  [119, 'finish', n => n + ' 公尺'],
+  [280, 'rotationPercent', n => '轉速 ' + n + '%'],
+  [285, 'startingHealth', n => '每人 ' + n + ' 條命'],
+]
+
+describe('本局說明', () => {
+  it.each(cases)('%i 逐一核對 %s，換局不能污染快取', async (number, key, expected) => {
+    const meta = entry(number)
+    const game = await loadGame(meta.gameId)
+    const option = meta.options!.find(o => o.key === key)!
+    const original = [...game.instructions]
+    for (const value of option.values) {
+      const options = Object.freeze({ [key]: value })
+      const lines = instructionsFor(game, options)
+      expect(lines).toHaveLength(original.length)
+      expect(lines.join('')).toContain(expected(value))
+      expect(lines.join('')).not.toMatch(/undefined|NaN/)
+    }
+    expect(instructionsFor(game, {}).join('')).toContain(expected(option.default))
+    expect(instructionsFor(game)).toEqual(original)
+    expect((await loadGame(meta.gameId)).instructions).toEqual(original)
+  })
+
+  // 只保留和本局設定無關的數字，例如 117 首摸前的 3 秒與 113 的 8 節。
+  const fixedNumbers: Record<number, string[]> = {
+    12: ['0', '3', '2', '1'], 14: ['1', '0.5'], 19: ['300', '200', '100'],
+    20: ['3', '2', '1', '1'], 28: ['3', '2', '5'], 33: ['300', '200', '100'],
+    36: ['4', '500'], 40: ['0.6', '1'], 64: ['0.85', '25', '10'],
+    78: ['15', '35', '60'], 80: ['1', '1.6'], 113: ['8'], 114: ['1'],
+    117: ['3', '1'], 280: ['10'],
+  }
+
+  it.each(cases)('%i 手機靜態說明不預填可變數字（%s）', async (number, key) => {
+    const game = await loadGame(entry(number).gameId)
+    const allowed = fixedNumbers[number] ?? []
+    expect(game.instructions.join(' ').match(/\d+(?:\.\d+)?/g) ?? []).toEqual(allowed)
+    expect(instructionsFor(game, undefined)).toEqual(game.instructions)
+    expect(instructionsFor(game, null)).toEqual(game.instructions)
+    expect(game.instructionsForOptions?.({})).toEqual(game.instructions)
+    expect(game.meta.options?.some(o => o.key === key)).toBe(true)
+  })
+
+  it('019 連玩只改曲目時，連擊門檻回到目錄預設', async () => {
+    const game = await loadGame(entry(19).gameId)
+    expect(instructionsFor(game, { comboAt: 5 }).join('')).toContain('第 6 拍起多 10%')
+    expect(instructionsFor(game, { musicTrack: 20 }).join('')).toContain('第 11 拍起多 10%')
+  })
+
+  it('未載入時不顯示，原有固定說明不受影響', async () => {
+    expect(instructionsFor(null)).toEqual([])
+    const game = await loadGame(entry(1).gameId)
+    expect(instructionsFor(game, {rounds: 2})).toEqual(game.instructions)
+  })
+
+  it.each([
+    [14, '總分最高'], [35, '斷連擊'], [36, '斷連擊'], [36, '散掉'],
+    [64, '多 10 分'], [117, '3 秒'], [280, '每 10 秒'], [280, '並列'],
+    [285, '剩下的命最多'],
+  ] as const)('%i 選項尚未送到也會說明%s', async (number, text) => {
+    expect(instructionsFor(await loadGame(entry(number).gameId)).join('')).toContain(text)
+  })
+
+  it.each([78, 80, 113])('%i 手機開局提示用本局數字', async number => {
+    const game = await loadGame(entry(number).gameId)
+    const sendToPlayers = vi.fn()
+    const stage = game.create({
+      players: [{id:'a'}], audio: {go: vi.fn(), startBgm: vi.fn()}, sendToPlayers,
+    } as unknown as GameContext)
+    Object.assign(stage, {
+      logic: number === 113 ? new TowerSmashLogic(['a'], 25, 3) : {maxJumps: 1, stompPoints: 15},
+      engine: {camera: {position: {copy: vi.fn()}, lookAt: vi.fn()}}, arena: {},
+    })
+    stage.start()
+    const message = sendToPlayers.mock.calls[0][0]
+    if (number === 78) expect(message.prompt).toContain('最多跳 1 次')
+    if (number === 80) expect(message.prompt).toContain('+30')
+    if (number === 113) expect(message.score).toBe('0 / 24 擊')
+  })
+})

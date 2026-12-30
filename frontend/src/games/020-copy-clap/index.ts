@@ -855,11 +855,11 @@ class CopyClap implements MiniGame {
 export default defineGame({
   gameId: '020-copy-clap',
   thumbnail: '👏',
-  instructions: [
-    '先聽大螢幕示範一段節奏：左鼓高音、右鼓低音',
-    '手機顯示「換你！」後照著拍，從你的第一下開始對拍子',
-    '同一顆鼓且時間越準分數越高（3／2／1 分），拍錯鼓不給分、多拍扣 1 分',
-    '共 4 輪，一輪比一輪長',
+  instructions: ({ rounds }) => [
+    '先聽示範，左鼓高音，右鼓低音。',
+    '看到「換你！」就照著拍，從第一下開始算。',
+    '拍對鼓得 3、2 或 1 分。拍錯鼓沒分，多拍扣 1 分。',
+    rounds ? `共 ${rounds} 輪。${rounds > 1 ? '一輪比一輪長。' : ''}` : '記住左右順序和節奏！',
   ],
   controller: { type: 'rhythm', lanes: 2 },
   scoring: { unit: '分' },

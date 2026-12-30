@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { preloadPhoneControllers } from '@/controllers/async-phone-controllers'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import FinalStandings from '@/components/FinalStandings.vue'
 import PlayerGame from '@/components/PlayerGame.vue'
@@ -23,6 +24,27 @@ const leave = () => {
   socket.leaveRoom()
 }
 useWakeLock()
+
+// 選好自選清單（前 3 款）或進入比賽（當前與下一回合）時預先下載對應的手機控制器，
+// 避免倒數開始才下載，同時不在大廳預設強拉未選到的 Three.js（例如 302）。
+watch(
+  () => ({
+    status: room.status,
+    mode: room.settings?.selectionMode,
+    lobbyList: room.settings?.playlist?.slice(0, 3).join(',') ?? '',
+    matchList: room.match?.playlist?.join(',') ?? '',
+    matchIndex: room.match?.index ?? 0,
+  }),
+  (cur) => {
+    if (cur.status === 'lobby' && cur.mode === 'custom' && cur.lobbyList) {
+      void preloadPhoneControllers(cur.lobbyList.split(','))
+    } else if (cur.status === 'playing' && cur.matchList) {
+      const list = cur.matchList.split(',')
+      void preloadPhoneControllers(list.slice(cur.matchIndex, cur.matchIndex + 2))
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

@@ -32,4 +32,8 @@ class Game extends ExpansionRound{
  protected extraHud(g:CanvasRenderingContext2D){draw.statusLine(g,'領先 '+Math.floor(Math.max(0,...Object.values(this.logic.riders).map(r=>r.x)))+' / '+this.logic.finish+' m',30)}
  protected reconnect(id:string){const r=this.logic.riders[id];this.prompt(id,r.finish===null?'繼續踩踏！':'已完賽',r.finish===null?Math.floor(r.x)+' m':r.finish.toFixed(2)+' 秒',r.finish!==null)}
 }
-export default defineGame({gameId:'119-trike-dash',thumbnail:'🚲',instructions:['持續有節奏地搖晃手機模擬踩踏，也可以快速點擊備援按鍵。','連續踩踏累積動能，停下就會慢慢減速。','最先到達260公尺終點的人勝，30秒未完賽依距離排名。'],controller:{type:'shake',safetyNotice:true},scoring:{unit:'距離／完賽時間'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'119-trike-dash',thumbnail:'🚲',instructions: ({ finish }) => [
+    '有節奏地搖手機，或快速點按鈕，讓三輪車前進。',
+    '一直踩就會加速，停下來會慢慢變慢。',
+    finish ? `先騎完 ${finish} 公尺的人贏。時間到還沒到終點就比距離。` : '先到終點的人贏。時間到還沒到終點就比距離。',
+  ],controller:{type:'shake',safetyNotice:true},scoring:{unit:'距離／完賽時間'},create:ctx=>new Game(ctx)})

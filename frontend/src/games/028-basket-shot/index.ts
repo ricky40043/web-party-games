@@ -199,7 +199,7 @@ class BasketShot implements MiniGame {
     }
     this.ctx.audio.whoosh()
 
-    // 出手後至少冷卻 1 秒，同一人訊息頻率自然 ≥ 1 秒
+    // 依本局的投籃間隔限制出手頻率
     const s = this.logic.shooters.get(input.playerId)!
     const fireTag = nextStreak >= 2 ? ` 🔥${nextStreak}連進！` : ''
     this.ctx.sendToPlayers({ prompt: `${PHONE[shot.kind]}${fireTag}（共 ${s.score} 分）` }, [input.playerId])
@@ -583,10 +583,10 @@ class BasketShot implements MiniGame {
 export default defineGame({
   gameId: '028-basket-shot',
   thumbnail: '🏀',
-  instructions: [
-    '手機往上揮動投籃（或按住按鈕蓄力、放開出手），力道決定球飛多遠',
-    '力道落在黃色區塊是空心 3 分、綠色區塊 2 分，橘色擦框有一半機會滾進',
-    '籃框每 5 秒會移動一點，看大螢幕的理想力道條調整；每次出手後冷卻 1 秒，總分高者勝',
+  instructions: ({ shotCooldownMs }) => [
+    '往上揮手機投籃，也能按住蓄力、放開出手。',
+    '看力道條。黃色得 3 分，綠色得 2 分，橘色有一半機會進球。',
+    shotCooldownMs ? `投完等 ${shotCooldownMs / 1000} 秒再投。籃框每 5 秒移動，總分最高的人贏！` : '等下一球準備好再投。籃框每 5 秒移動，總分最高的人贏！',
   ],
   controller: { type: 'swing', swingDirection: 'up', safetyNotice: true },
   scoring: { unit: '分' },

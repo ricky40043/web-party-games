@@ -4,6 +4,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { APPROVED_CHARACTER_MODELS } from './approved-character-models'
 import { PLAYABLE_CHARACTER_MODELS } from './playable-character-models'
 import type { CharacterAnim } from './characters'
+import { detectBoneMap } from '@/animations/core/humanoid'
+import { restrainOwnClips } from '@/animations/core/restraint'
 
 export type ModelQuality = 'fallback' | 'loading' | 'glb'
 export const REQUIRED_CLIPS: readonly CharacterAnim[] = ["idle","run","jump","attack","swing","hit","fall","wave","victory","lose"]
@@ -189,7 +191,8 @@ export async function loadCharacterModel(id:string):Promise<AnimatedCharacterMod
     if(!skinned)throw new Error('model has no skeleton')
     applyUnlitCharacterOverride(id,gltf.scene)
     removeCharacterSpecks(gltf.scene,entry.ink)
+    const clips=restrainOwnClips(id,gltf.scene,gltf.animations,()=>detectBoneMap(gltf.scene))
     const root=normalizeCharacterModel(gltf.scene,entry.front,entry)
-    return new AnimatedCharacterModel(root,gltf.scene,gltf.animations)
+    return new AnimatedCharacterModel(root,gltf.scene,clips)
   }catch(error){disposeCharacterModel(gltf.scene);throw error}
 }

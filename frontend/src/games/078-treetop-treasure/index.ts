@@ -138,7 +138,7 @@ class TreetopTreasure implements MiniGame {
   private prompt() {
     return this.logic.rush
       ? `✨ 樹冠尋寶狂潮！衝上高枝搶 🎁+${GOLD_VALUE} 與 👑+${CROWN_VALUE}！`
-      : `左右移動並按「跳！」（支援二段跳）搶 📦+${WOOD_VALUE} 🎁+${GOLD_VALUE} 👑+${CROWN_VALUE}`
+      : `左右移動並按「跳！」（落地前最多跳 ${this.logic.maxJumps} 次）搶 📦+${WOOD_VALUE} 🎁+${GOLD_VALUE} 👑+${CROWN_VALUE}`
   }
 
   start() {
@@ -445,7 +445,7 @@ class TreetopTreasure implements MiniGame {
       g.restore()
     }
 
-    // 空中還能二段跳：角色外圈白色虛線提示
+    // 空中還能跳：角色外圈白色虛線提示
     for (const p of this.ctx.players) {
       const c = this.logic.players.get(p.id)
       if (!c || c.grounded || c.jumpsLeft <= 0) continue
@@ -535,10 +535,10 @@ class TreetopTreasure implements MiniGame {
 export default defineGame({
   gameId: '078-treetop-treasure',
   thumbnail: '🌳',
-  instructions: [
-    '用搖桿左右移動，按「跳！」（或上推搖桿）在 4 層巨樹樹枝間跳躍攀爬，支援二段跳！',
-    `碰到寶箱即開啟得分：木寶箱 📦 +${WOOD_VALUE}、金寶箱 🎁 +${GOLD_VALUE}、樹頂王冠 👑 +${CROWN_VALUE}`,
-    '50 秒內開啟寶箱累積最高分者獲勝！',
+  instructions: ({ maxJumps }) => [
+    maxJumps ? `左右移動，按「跳！」或往上推。落地前最多跳 ${maxJumps} 次。` : '左右移動，按「跳！」或往上推就能跳上樹枝。',
+    `碰到寶箱就得分！木箱 +${WOOD_VALUE}，金箱 +${GOLD_VALUE}，王冠 +${CROWN_VALUE}。`,
+    '時間到總分最高的人贏！',
   ],
   controller: { type: 'joystick', actionButton: '跳！' },
   scoring: { unit: '分' },

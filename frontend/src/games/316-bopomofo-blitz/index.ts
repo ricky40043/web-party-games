@@ -1,3 +1,4 @@
+import { championLabel } from '@/sdk/ranks'
 import { defineGame, type GameContext, type GameResult, type MiniGame, type PlayerInput } from '@/sdk'
 import { mountPartyBackdrop } from '@/sdk/party-backdrop'
 import { ensurePartyStageStyles } from '@/sdk/party-stage'
@@ -588,7 +589,7 @@ function create(ctx: GameContext): MiniGame {
       return `
         <div class="bp-spotlight-wrap">
           ${renderSpotlightCardHtml(champ, {
-            label: '🏁 注音挑戰冠軍',
+            label: championLabel(snap.standings, '🏁 注音挑戰冠軍'),
             subtitle: champRow ? `答對 ${champRow.correctCount} 題｜總分 ${champRow.score} 分` : '全部題目已完成',
             badge: champRow ? `${champRow.score} 分` : '完成',
             view: 'full',

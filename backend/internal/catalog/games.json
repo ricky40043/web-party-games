@@ -3919,7 +3919,7 @@
       ],
       "playStyle": "ffa",
       "difficulty": "easy",
-      "mechanic": "連打揮槌，每五擊移除一節，率先清空積木塔者勝",
+      "mechanic": "連按揮槌，先打光積木塔的人贏",
       "scaling": "每人一座塔，5～8 人雙排工作台",
       "implementationStatus": "in-progress"
     },
@@ -3952,7 +3952,7 @@
       ],
       "playStyle": "team",
       "difficulty": "normal",
-      "mechanic": "揮動投出迴旋鏢，擊中移動塔身得 1 分、頂端得 3 分，全隊合作",
+      "mechanic": "全隊合作投迴旋鏢，打中塔頂分數更高",
       "scaling": "共同靶場，依人數增加靶塔",
       "implementationStatus": "in-progress"
     },
@@ -8441,7 +8441,7 @@
       "name": "餐桌抽布節奏",
       "controllerType": "joystick",
       "duration": 36,
-      "mechanic": "每3秒一張桌布，按鍵在目標節拍附近觸發抽布；早晚0.28秒內1分、0.11秒內3分，超出則落杯；每輪一次。",
+      "mechanic": "跟著箭頭和拍子抽桌布，越準分數越高，紅布不要抽。",
       "scaling": "各自計分，共用相同機會",
       "tier": "P1",
       "category": "節奏與音樂",
@@ -9170,7 +9170,7 @@
       "name": "火山手搖軌道競速",
       "controllerType": "joystick",
       "duration": 60,
-      "mechanic": "雙隊平均搖桿左右移重心、下推煞車；按鍵累積速度，彎道離心力與重心差累積傾斜，超過界限脫軌，先120米。",
+      "mechanic": "兩隊比誰先到終點。連按加速，左右保持平衡，往下推煞車。",
       "scaling": "2～8人平衡分隊；單人隊補足控制、依隊伍人數正規化",
       "tier": "P3",
       "category": "競速與闖關",
@@ -9630,7 +9630,7 @@
       "name": "重踏光環三命戰",
       "controllerType": "joystick",
       "duration": 60,
-      "mechanic": "固定環形台座，按鍵跳再按重踏產生擴散環，速度隨跳高；跳躲環，三次受擊淘汰，時間到剩餘生命最高勝。",
+      "mechanic": "固定環形台座，按鍵跳再按重踏產生擴散環，速度隨跳高；跳過光環，沒命就淘汰，時間到剩餘生命最高勝。",
       "scaling": "2～8人共享場地或平行同題",
       "tier": "P1",
       "category": "玩家攻防、碰撞與追捕",
@@ -10222,7 +10222,7 @@
             0,
             1
           ],
-          "default": 1
+          "default": 0
         },
         {
           "key": "winCondition",
@@ -10240,7 +10240,7 @@
             0,
             1
           ],
-          "default": 1
+          "default": 0
         },
         {
           "key": "boost",
@@ -10249,7 +10249,7 @@
             0,
             1
           ],
-          "default": 1
+          "default": 0
         },
         {
           "key": "wallDeath",
@@ -10284,7 +10284,7 @@
       "name": "多人貪食蛇",
       "controllerType": "multi-button",
       "duration": 90,
-      "mechanic": "完整收錄原版全部模式：支援經典生存／計時復活（死亡倒數復活＋5 秒無敵）、最後長度或分數勝制、🔫 攻擊射擊（扣自己 1 格發射子彈、命中扣對手 3 格或一槍斃命）、⚡ 2 倍速加速衝刺（每 2 秒扣 1 格）、撞牆即死或反彈、20/24/30 地圖格數與 3/5/8 食物數；主畫面完整呈現全場所有蛇與金色屍體食物！",
+      "mechanic": "預設玩經典生存，吃食物長大，活到最後就贏。可在設定開啟射擊、加速和計時復活。",
       "scaling": "1–8 人共用 20×20 或 24×24 全場地圖，單人試玩自動補 3 條電腦蛇",
       "tier": "P2",
       "category": "玩家攻防、碰撞與追捕",

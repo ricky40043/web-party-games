@@ -46,7 +46,7 @@ class Game extends ExpansionRound{
  private pops:Pop[]=[]
  private flash=new Map<number,number>()
  private projected=new THREE.Vector3()
-  constructor(ctx:GameContext){super(ctx,'迴旋飛鏢團','向前揮出｜刺球身體 +1｜頭部 +3')}
+  constructor(ctx:GameContext){super(ctx,'迴旋飛鏢團',`向前揮出｜刺球身體 +1｜頭部 +${ctx.options?.headPoints ?? 3}`)}
  protected setup(){
   this.logic=new DiscLogic(this.ctx.players.map(p=>p.id),this.ctx.random,this.ctx.options?.headPoints)
   // A connected arena rather than an isolated floating rectangular platform.
@@ -206,4 +206,8 @@ class Game extends ExpansionRound{
   }
  }
 }
-export default defineGame({gameId:'114-returning-disc',thumbnail:'🪃',instructions:['將手機向前揮，投出迴力鏢；也可按住蓄力後放開。','飛鏢直線飛出再迴轉，力道控制高度；刺球怪身體一分、頭部三分。','30 秒合作累積分數，最後投出的飛鏢仍可得分。'],controller:{type:'swing',swingDirection:'any',safetyNotice:true},scoring:{unit:'分'},create:ctx=>new Game(ctx)})
+export default defineGame({gameId:'114-returning-disc',thumbnail:'🪃',instructions: ({ headPoints }) => [
+    '往前揮手機投出迴力鏢，也能按住蓄力再放開。',
+    headPoints ? `力道決定高度。打中身體 1 分，頭部 ${headPoints} 分。` : '力道決定高度。打中身體 1 分，打中頭部分數更高。',
+    '全隊一起得分！時間到，已飛出去的鏢也算。',
+  ],controller:{type:'swing',swingDirection:'any',safetyNotice:true},scoring:{unit:'分'},create:ctx=>new Game(ctx)})

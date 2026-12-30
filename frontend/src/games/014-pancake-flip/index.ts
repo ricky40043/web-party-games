@@ -461,10 +461,10 @@ class PancakeFlip implements MiniGame {
 export default defineGame({
   gameId: '014-pancake-flip',
   thumbnail: '🥞',
-  instructions: [
-    '把手機往上揮，把鍋裡的煎餅翻面',
-    '力道要剛好：太小翻不過來，太大會飛出鍋外（換新的要等 1.5 秒）',
-    '時間內翻面次數最多的人獲勝，完美力道每次再加 0.5',
+  instructions: ({ dropRecoveryMs }) => [
+    '手機往上揮，讓煎餅翻面。太輕翻不動，太重會飛出去。',
+    dropRecoveryMs ? `飛出鍋要等 ${dropRecoveryMs / 1000} 秒才有新煎餅。` : '飛出鍋就要等新煎餅。',
+    '翻面得 1 分，力道完美再加 0.5 分。總分最高的人贏！',
   ],
   controller: { type: 'swing', swingDirection: 'up', safetyNotice: true },
   scoring: { unit: '分' },

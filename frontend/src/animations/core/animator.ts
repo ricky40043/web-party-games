@@ -4,9 +4,10 @@ import { BONE_OVERRIDES } from './bone-overrides'
 import { loadPack, type PackedClip } from './clip-pack'
 import { clipMeta } from '../catalog'
 import { SkirtFollow } from './skirt'
+import { REACH, restPose, restrainClip, type RestPose } from './restraint'
 
 /** Per-model (not per-player) retarget cache: same GLB → same rig description and baked clips. */
-interface ModelEntry { rig: HumanoidRig | null; reason: string; clips: Map<string, Promise<THREE.AnimationClip | null>> }
+interface ModelEntry { rig: HumanoidRig | null; reason: string; /** Turns a baked clip into one this body can take (see restraint.ts). */ fit?: (clip: THREE.AnimationClip) => THREE.AnimationClip; clips: Map<string, Promise<THREE.AnimationClip | null>> }
 const models = new Map<string, ModelEntry>()
 const MAX_MODELS = 48
 /**
@@ -23,16 +24,18 @@ export function rigFor(modelKey: string, sceneRoot: THREE.Object3D, explicit?: P
   if (e) { models.delete(modelKey); models.set(modelKey, e); return e }
   const map = detectBoneMap(sceneRoot, explicit ?? BONE_OVERRIDES[modelKey])
   const miss = missingRequired(map)
-  let rig: HumanoidRig | null = null, reason = ''
+  let rig: HumanoidRig | null = null, reason = '', rest: RestPose | null = null
   if (KEEP_OWN_ANIMATION.has(modelKey)) reason = 'Q 版吉祥物比例，套用人類動捕會變形，保留原本動畫'
   else if (miss.length) reason = `缺少人形骨架：${miss.join(', ')}`
   else {
     try {
+      rest = restPose(map)
       rig = buildHumanoidRig(sceneRoot, map, HEAD_LIFT[modelKey])
       if (!Number.isFinite(rig.hipHeight) || rig.hipHeight <= 0) { rig = null; reason = '無法量測髖部高度' }
     } catch (err) { reason = `T-pose 推導失敗：${(err as Error).message}` }
   }
-  e = { rig, reason, clips: new Map() }
+  const reach = REACH[modelKey]
+  e = { rig, reason, clips: new Map(), ...(rig && rest && reach ? { fit: c => restrainClip(c, sceneRoot, map, rest!, reach) } : {}) }
   models.set(modelKey, e)
   while (models.size > MAX_MODELS) models.delete(models.keys().next().value!)
   return e
@@ -44,7 +47,9 @@ export function bakedClip(entry: ModelEntry, clipId: string): Promise<THREE.Anim
     const meta = clipMeta(clipId)
     p = !entry.rig || !meta ? Promise.resolve(null) : loadPack(meta.pack).then(pack => {
       const c = pack.get(clipId) as PackedClip | undefined
-      return c ? bakeClip(c, entry.rig!, `mocap:${clipId}`) : null
+      if (!c) return null
+      const baked = bakeClip(c, entry.rig!, `mocap:${clipId}`)
+      return entry.fit?.(baked) ?? baked
     }).catch(() => { entry.clips.delete(clipId); return null }) // a lost download may be asked for again
     entry.clips.set(clipId, p)
   }

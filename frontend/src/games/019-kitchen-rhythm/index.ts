@@ -506,8 +506,8 @@ class KitchenRhythm implements MiniGame {
         draw.text(g, label, x + cardW / 2, stripY + 84, compact ? 22 : 26, col)
         g.restore()
       } else if (st.combo >= 2) {
-        const fire = st.combo >= 10 ? ' 🔥' : ''
-        draw.text(g, `${st.combo} 連擊${fire}`, x + cardW / 2, stripY + 84, compact ? 18 : 21, st.combo >= 10 ? '#fb923c' : '#cbd5e1')
+        const fire = st.combo >= this.logic.comboAt ? ' 🔥' : ''
+        draw.text(g, `${st.combo} 連擊${fire}`, x + cardW / 2, stripY + 84, compact ? 18 : 21, st.combo >= this.logic.comboAt ? '#fb923c' : '#cbd5e1')
       } else {
         draw.text(g, '準備中', x + cardW / 2, stripY + 84, compact ? 16 : 18, 'rgba(255,255,255,0.45)')
       }
@@ -597,11 +597,11 @@ class KitchenRhythm implements MiniGame {
 export default defineGame({
   gameId: '019-kitchen-rhythm',
   thumbnail: '🍳',
-  instructions: [
-    '手機三顆鍵：紅＝🔪 切、藍＝🥄 攪、綠＝🍳 翻',
-    '食材滑到左邊白圈時按下對應的鍵，越準分數越高',
-    'Perfect 300、Great 200、Good 100；連擊 10 下以上每拍再加 10%',
-    '亂按不扣分，但會中斷連擊',
+  instructions: ({ comboAt }) => [
+    '紅鍵切菜，藍鍵攪拌，綠鍵翻鍋。',
+    '食材滑到左邊白圈時，按對應的鍵。',
+    '越準分數越高，依序得 300、200 或 100 分。',
+    comboAt ? `連續按對，第 ${comboAt + 1} 拍起多 10%。亂按會斷連擊。` : '連續按對有加分，亂按會斷連擊。',
   ],
   controller: {
     type: 'rhythm',
