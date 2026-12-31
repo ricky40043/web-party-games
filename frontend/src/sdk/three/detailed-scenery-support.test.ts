@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { collectSupportSurfaces, findSupportSurfaceY, shouldPlaceEnhancerBackdrop } from './detailed-enhancer'
+import { collectSupportSurfaces, findSupportSurfaceY, podiumKeepClear, shouldPlaceEnhancerBackdrop } from './detailed-enhancer'
 import { blocksKeepClear, GAME_DETAILED_PROFILES } from './detailed-themes'
 
 describe('detailed-enhancer 支撐面與懸空佈景防護', () => {
@@ -12,11 +12,25 @@ describe('detailed-enhancer 支撐面與懸空佈景防護', () => {
 
   it('069 長賽道的淨空範圍擋掉跑道上的石頭、樹和觀眾，遠景石頭照擺', () => {
     const area = GAME_DETAILED_PROFILES['069-mini-triathlon'].keepClear
-    expect(blocksKeepClear(area, 80.6, -7, 7.25)).toBe(true) // 原本壓在跑步賽道上的大石頭
-    expect(blocksKeepClear(area, 59, -12, 4.4)).toBe(true)
+    expect(blocksKeepClear(area, 80.6, -7, 11.6)).toBe(true) // 原本壓在跑步賽道上的大石頭
+    expect(blocksKeepClear(area, 59, -12, 7)).toBe(true)
     expect(blocksKeepClear(area, 55.6, -1.3, 1)).toBe(true)
-    expect(blocksKeepClear(area, 65, -43.6, 7.25)).toBe(false)
+    expect(blocksKeepClear(area, 65, -43.6, 11.6)).toBe(false)
     expect(blocksKeepClear(undefined, 0, 0, 5)).toBe(false)
+  })
+
+  it('頒獎台四周不擺遠景石頭，沒有頒獎台的場景不受影響', () => {
+    const scene = new THREE.Scene()
+    expect(podiumKeepClear(scene)).toBeUndefined()
+    const podium = new THREE.Group()
+    podium.name = 'podium-rig'
+    podium.position.set(0, 0, 90)
+    scene.add(podium)
+    const area = podiumKeepClear(scene)
+    expect(blocksKeepClear(area, -6.7, 87, 12.8)).toBe(true) // 075 原本壓在台上的大石頭
+    expect(blocksKeepClear(area, 0, 110, 7)).toBe(true)
+    expect(blocksKeepClear(area, 0, 60, 7)).toBe(false)
+    expect(blocksKeepClear(area, 40, 90, 7)).toBe(false)
   })
 
   it('BoxGeometry 地面與看台回傳真實頂面高度，落在地面外回傳 null', () => {

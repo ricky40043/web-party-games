@@ -1,7 +1,7 @@
 import { attachOaks } from './oak'
 import * as THREE from 'three'
 import { AssetManager, type ModelPlacement } from './asset-system'
-import { blocksKeepClear, DETAILED_THEMES, GAME_DETAILED_PROFILES, type DetailedThemeConfig } from './detailed-themes'
+import { blocksKeepClear, DETAILED_THEMES, GAME_DETAILED_PROFILES, type DetailedThemeConfig, type KeepClearArea } from './detailed-themes'
 import { createSurfaceTexture } from './procedural-textures'
 import type { FlatBackdrop } from './flat-backdrop'
 import { hostArtStyle, DETAILED_READY_GAMES } from './art-style'
@@ -28,6 +28,14 @@ export interface SupportSurface {
   cz?: number
   /** 山丘、錐體等頂面不平的物件：高度要向下打射線量，不能用外框最高點 */
   mesh?: THREE.Object3D
+}
+
+/** 頒獎台與台前鏡頭的淨空範圍 */
+export function podiumKeepClear(scene: THREE.Scene): KeepClearArea | undefined {
+  const podium = scene.getObjectByName('podium-rig')
+  if (!podium) return undefined
+  const { x, z } = podium.position
+  return { minX: x - 14, maxX: x + 14, minZ: z - 8, maxZ: z + 26 }
 }
 
 /** 113–295 已有獨立背景層（expansion-world），前景層疊放遠景 props/crowd 會造成懸空穿幫，僅單場景或 flat 模式允許擺放。 */
@@ -471,6 +479,11 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
   const camDist = Math.max(12, Math.min(48, Math.hypot(camPos.x - center.x, camPos.z - center.z)))
   const baseRadius = flat?.options.radius ?? profile?.backdropRadius ?? Math.max(16, camDist * 0.95)
 
+  // 頒獎台放在場地外，遠景環繞半徑大時會剛好繞到台上；台面、兩側站位與台前鏡頭都要淨空
+  const podiumArea = podiumKeepClear(engine.scene)
+  const blocked = (x: number, z: number, margin: number) =>
+    blocksKeepClear(profile?.keepClear, x, z, margin) || blocksKeepClear(podiumArea, x, z, margin)
+
   if (shouldPlaceEnhancerBackdrop(engine)) {
     const supportSurfaces = flat ? null : collectSupportSurfaces(engine.scene, gameId)
 
@@ -483,7 +496,7 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
           const r = baseRadius * spec.radiusScale
           const x = center.x + Math.sin(a) * r
           const z = center.z + Math.cos(a) * r
-          if (blocksKeepClear(profile?.keepClear, x, z, spec.height * 0.5)) continue
+          if (blocked(x, z, spec.height * 0.8)) continue
           let y = spec.yOffset ?? 0
           if (supportSurfaces && !allowFloating) {
             const supportY = findSupportSurfaceY(supportSurfaces, x, z)
@@ -522,7 +535,7 @@ export function enhanceEngineScene(engine: EnhanceableEngine, gameId: string): A
         const r = baseRadius * crowdSpec.radiusScale + (i % 2) * 1.1
         const x = center.x + Math.sin(a) * r
         const z = center.z + Math.cos(a) * r
-        if (blocksKeepClear(profile?.keepClear, x, z, 1)) continue
+        if (blocked(x, z, 1)) continue
         const supportY = findSupportSurfaceY(supportSurfaces, x, z)
         if (supportY === null) continue
         const role = CROWD_IDS[i % CROWD_IDS.length]
