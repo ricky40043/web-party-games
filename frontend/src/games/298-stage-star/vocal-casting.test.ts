@@ -42,8 +42,8 @@ describe('298 角色歌聲分類、授權紀錄與同場不重複', () => {
     }
   })
 
-  it('全部 188 個可選角色皆有穩定固定對應與代表角色聲部', () => {
-    expect(SELECTABLE_CHARACTERS.length).toBe(188)
+  it('全部 187 個可選角色皆有穩定固定對應與代表角色聲部', () => {
+    expect(SELECTABLE_CHARACTERS.length).toBe(187)
     const cats = new Set<string>()
     for (const id of SELECTABLE_CHARACTERS) {
       const c1 = characterVocalCategory(id)

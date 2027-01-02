@@ -10278,7 +10278,11 @@
             24,
             30
           ],
-          "default": 20
+          "default": 20,
+          "crowdDefault": {
+            "min": 5,
+            "value": 30
+          }
         },
         {
           "key": "foodCount",
@@ -10295,7 +10299,7 @@
       "controllerType": "multi-button",
       "duration": 90,
       "mechanic": "預設玩經典生存，吃食物長大，活到最後就贏。可在設定開啟射擊、加速和計時復活。",
-      "scaling": "1–8 人共用 20×20 或 24×24 全場地圖，單人試玩自動補 3 條電腦蛇",
+      "scaling": "1–8 人共用全場地圖，1–4 人 20×20、5 人以上 30×30，也可自選，單人試玩自動補 3 條電腦蛇",
       "tier": "P2",
       "category": "玩家攻防、碰撞與追捕",
       "minPlayers": 1,

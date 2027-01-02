@@ -3,6 +3,7 @@
 package room
 
 import (
+	"math/rand"
 	"sort"
 	"sync"
 	"time"
@@ -360,6 +361,36 @@ func validColor(c string) bool {
 		}
 	}
 	return false
+}
+
+// HiddenCharacters 本版先不開放的角色，與前端 players.ts 的 HIDDEN_CHARACTERS 一致；模型與名稱都保留
+var HiddenCharacters = map[string]bool{"luffy": true, "tanjiro": true, "usagi": true, "cc-sakura": true, "anya": true}
+
+// replacementCharacters 替補隱藏角色用，都有 3D 模型
+var replacementCharacters = []string{"bear", "cat", "fox", "penguin", "panda", "bunny", "frog", "chick", "otter", "owl", "pig", "dino", "naruto", "goku", "pikachu", "law"}
+
+// availableCharacter 隱藏角色換成房裡沒人用的可用角色（需持有鎖）；其餘原樣傳回
+func (r *Room) availableCharacter(id string) string {
+	if !HiddenCharacters[id] {
+		return id
+	}
+	used := make(map[string]bool, len(r.Players))
+	for _, p := range r.Players {
+		used[p.Character] = true
+	}
+	start := rand.Intn(len(replacementCharacters))
+	for i := range replacementCharacters {
+		c := replacementCharacters[(start+i)%len(replacementCharacters)]
+		if !used[c] {
+			return c
+		}
+	}
+	return replacementCharacters[start]
+}
+
+// ReplaceHiddenCharacter 接回的玩家若仍是隱藏角色就換掉（需持有鎖）
+func (r *Room) ReplaceHiddenCharacter(p *Player) {
+	p.Character = r.availableCharacter(p.Character)
 }
 
 func validCharacter(c string) bool {

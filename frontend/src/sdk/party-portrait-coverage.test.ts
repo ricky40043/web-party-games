@@ -109,10 +109,10 @@ function verifyMountedImages(stage: HTMLElement, gameId: string): string[] {
 }
 
 describe('角色立繪完整性與 303/308/314/315/317 零 404 驗證', () => {
-  it('全部 192 位角色模型（188 位可選＋4 位暫時隱藏）皆有大頭貼與全身圖', () => {
+  it('全部 192 位角色模型（187 位可選＋5 位暫時隱藏）皆有大頭貼與全身圖', () => {
     const allIds = Object.keys(PLAYABLE_CHARACTER_MODELS)
-    expect([...HIDDEN_CHARACTERS].sort()).toEqual(['cc-sakura', 'luffy', 'tanjiro', 'usagi'])
-    expect(SELECTABLE_CHARACTERS.length).toBe(188)
+    expect([...HIDDEN_CHARACTERS].sort()).toEqual(['anya', 'cc-sakura', 'luffy', 'tanjiro', 'usagi'])
+    expect(SELECTABLE_CHARACTERS.length).toBe(187)
     expect(allIds.length).toBe(192)
     for (const id of ['bunny', 'bear', 'cat', 'frog', 'fox', 'penguin', 'panda', 'chick', 'otter', 'dino', 'owl', 'pig']) {
       expect(allIds).toContain(id)
@@ -126,7 +126,7 @@ describe('角色立繪完整性與 303/308/314/315/317 零 404 驗證', () => {
     }
   })
 
-  it('303、308、314、315、317 掛載所有 188 位可選角色（含原創動物 12 位與保留角色相容性）時零缺圖', async () => {
+  it('303、308、314、315、317 掛載所有 187 位可選角色（含原創動物 12 位與保留角色相容性）時零缺圖', async () => {
     const restoredIds = ['conan', 'anya', 'rimuru', 'luffy', 'usagi', 'tanjiro', 'cc-sakura']
     const selectable = [...SELECTABLE_CHARACTERS]
     const batches: string[][] = [

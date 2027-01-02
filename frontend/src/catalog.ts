@@ -28,7 +28,7 @@ export interface CatalogEntry {
   duration: number
   /** 整局強制結算的秒數；可調題數或秒數的遊戲要容得下最大設定，未填時等於 duration */
   timeLimit?: number
-  options?: { key: string; label: string; values: number[]; default: number }[]
+  options?: GameOption[]
   supportedModes: string[]
   playStyle: string
   difficulty: 'easy' | 'normal' | 'hard'
@@ -36,6 +36,19 @@ export interface CatalogEntry {
   scaling: string
   implementationStatus: ImplementationStatus
 }
+
+export interface GameOption {
+  key: string
+  label: string
+  values: number[]
+  default: number
+  /** 人數達到 min 時改用這個預設值；主持人選過就以選的為準 */
+  crowdDefault?: { min: number; value: number }
+}
+
+/** 主持人沒選時實際採用的值 */
+export const optionDefault = (option: GameOption, players = 0): number =>
+  option.crowdDefault && players >= option.crowdDefault.min ? option.crowdDefault.value : option.default
 
 export const catalog: CatalogEntry[] = (data as { games: CatalogEntry[] }).games
 

@@ -12,7 +12,10 @@ import {
 import { realSeconds } from '@/sdk/time-scale'
 import {
   DEFAULT_FOOD_COUNT,
+  CROWD_GRID_SIZE,
+  CROWD_PLAYERS,
   DEFAULT_GRID_SIZE,
+  defaultGridSize,
   DIR_DELTA,
   OnlineSnakeLogic,
   formatDeathCause,
@@ -100,7 +103,7 @@ class OnlineSnakeGame implements MiniGame {
     const boostEnabled = this.ctx.options?.boost === 1
     const wallDeath = this.ctx.options?.wallDeath === 0 ? false : true
     const rawGrid = this.ctx.options?.gridSize
-    const gridSize = rawGrid === 24 || rawGrid === 30 ? rawGrid : DEFAULT_GRID_SIZE
+    const gridSize = rawGrid === 20 || rawGrid === 24 || rawGrid === 30 ? rawGrid : defaultGridSize(this.ctx.players.length)
     const rawFood = this.ctx.options?.foodCount
     const foodCount = rawFood === 5 || rawFood === 8 ? rawFood : DEFAULT_FOOD_COUNT
 
@@ -1105,10 +1108,13 @@ class OnlineSnakeGame implements MiniGame {
 export default defineGame({
   gameId: '300-online-snake',
   thumbnail: '🐍',
-  instructions: [
+  instructions: ({ gridSize }) => [
     '用手機上的四方向按鈕控制你的貪食蛇，支援連按 2 步轉向緩衝，但不能直接 180° 掉頭。',
     '吃紅色食物長大 +10 分；蛇死亡後身體會化為金色屍體食物（10 秒後消失），同樣可吃！',
     '避開牆壁和蛇身，正面碰頭會一起出局。預設玩經典生存，活到最後就贏！時間到先看誰還活著，再比長度。',
+    gridSize
+      ? `本局地圖 ${gridSize}×${gridSize} 格。`
+      : `1～${CROWD_PLAYERS - 1} 人用 ${DEFAULT_GRID_SIZE}×${DEFAULT_GRID_SIZE} 格地圖，${CROWD_PLAYERS} 人以上用 ${CROWD_GRID_SIZE}×${CROWD_GRID_SIZE} 格；主持人選過就照選的用。`,
   ],
   controller: {
     type: 'multi-button',

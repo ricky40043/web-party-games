@@ -67,7 +67,7 @@ test('遊戲中加入：當局觀戰、下一款自動上場並能操作、結�
 
   // 下一款：不重新整理就有控制器，而且只有他在按 → 他要拿第一
   await expect(late.page.getByTestId('player-game-title')).toBeVisible()
-  const last = await openJoin(browser, `/join/${roomId}`, 'anya')
+  const last = await openJoin(browser, `/join/${roomId}`, 'conan')
   contexts.push(last.ctx)
   if (shots) await host.waitForTimeout(3000) // 說明步驟逐條出現
   await shot(host, '12-tv-instructions')

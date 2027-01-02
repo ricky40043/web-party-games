@@ -106,6 +106,10 @@ export interface SnakeGameConfig {
 }
 
 export const DEFAULT_GRID_SIZE = 20
+/** 5 人以上沒選地圖時用大地圖，開場才有時間反應 */
+export const CROWD_GRID_SIZE = 30
+export const CROWD_PLAYERS = 5
+export const defaultGridSize = (players: number) => (players >= CROWD_PLAYERS ? CROWD_GRID_SIZE : DEFAULT_GRID_SIZE)
 export const DEFAULT_TICK_MS = 100
 export const DEFAULT_TICK_SEC = DEFAULT_TICK_MS / 1000
 export const DEFAULT_FOOD_COUNT = 3

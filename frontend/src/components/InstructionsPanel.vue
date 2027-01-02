@@ -10,9 +10,9 @@ import ControllerIcon from './ControllerIcon.vue'
 import GamePreview from './GamePreview.vue'
 const StroopInstructionPreview = defineAsyncComponent(() => import('./StroopInstructionPreview.vue'))
 
-const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; gameOptions?: Record<string, number>; answerSeconds?: number; players?: RosterPlayer[] }>()
+const props = defineProps<{ round: RoundView; game: ResolvedGame | null; intro: boolean; practiceDefault: boolean; gameOptions?: Record<string, number>; answerSeconds?: number; players?: RosterPlayer[]; playerCount?: number }>()
 const emit = defineEmits<{ begin: [practice: boolean]; skip: [] }>()
-const instructions = computed(() => instructionsFor(props.game, props.gameOptions ?? props.round.options))
+const instructions = computed(() => instructionsFor(props.game, props.gameOptions ?? props.round.options, props.playerCount))
 const meta = computed(() => catalogById[props.round.gameId])
 const isStroop = computed(() => props.round.gameId === '047-stroop-color')
 const selectedSeconds = computed(() => props.answerSeconds ?? DEFAULT_ANSWER_SECONDS)

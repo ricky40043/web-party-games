@@ -125,12 +125,13 @@ func (s *Service) AddPlayerWithCharacter(r *Room, requestedName, connID, charact
 	}
 	name := names.Sanitize(requestedName)
 	if character == "" {
-		for character == "" || character == SunshineCharacter {
+		for character == "" || character == SunshineCharacter || HiddenCharacters[character] {
 			character = Characters[rand.Intn(len(Characters))]
 		}
 	} else if !validCharacter(character) {
 		return nil, ErrBadValue
 	}
+	character = r.availableCharacter(character)
 	avatar := names.RandomAvatar()
 	if name == "" {
 		if r.Settings.RequireNickname {
@@ -222,6 +223,7 @@ func (r *Room) SetAppearance(playerID, color, character string) error {
 		if !validCharacter(character) {
 			return ErrBadValue
 		}
+		character = r.availableCharacter(character)
 		p.Character = character
 		if character == SunshineCharacter {
 			p.Lobby.HitUntil = 0
@@ -253,6 +255,7 @@ func (r *Room) ConfirmLobbyAppearance(playerID, color, character string, expecte
 	if expected != nil && *expected != p.Lobby.AppearanceVersion {
 		return nil // stale or already applied; reply with authoritative snapshot
 	}
+	character = r.availableCharacter(character)
 	if p.Character == character {
 		return r.SetAppearance(playerID, color, "")
 	}
