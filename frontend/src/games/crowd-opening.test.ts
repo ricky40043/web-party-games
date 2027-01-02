@@ -186,3 +186,14 @@ it('276 八人互推時交換前後位置，名牌不會單幀跳過一列', () 
   }
   expect(max).toBeLessThan(20)
 }))
+
+it('214 從玩家面前的門開始依序打開，不會穿過還關著的門', () => inspect(214, view => {
+  const game = view as unknown as { logic: { teams: { count: number }[] }; gates: Mesh[][] }
+  for (let count = 0; count <= 4; count++) {
+    game.logic.teams[0].count = count
+    view.renderGame(0, 1)
+    // z 越大越靠近玩家起點
+    const near = [...game.gates[0]].sort((a, b) => b.position.z - a.position.z)
+    expect(near.map(m => m.position.y < 0)).toEqual([0, 1, 2, 3].map(i => i < count))
+  }
+}))
