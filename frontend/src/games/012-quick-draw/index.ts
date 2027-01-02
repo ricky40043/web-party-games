@@ -86,6 +86,8 @@ class QuickDraw implements MiniGame {
       ch.setAnimation('idle', 1)
       this.engine.scene.add(ch.root)
       this.chars.set(p.id, ch)
+      // 七、八人並排時名牌會左右互壓，隔一個抬高一排
+      if (this.ctx.players.length >= 7 && i % 2) ch.liftLabel((ch.labelBox()?.h ?? 0.4) * 1.1)
 
       this.arsenal.arm(ch)
       const rig = attachWesternGear(this.engine.scene, ch, pos, p.hex)
