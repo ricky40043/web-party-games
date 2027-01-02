@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {path: d}
       - uses: actions/checkout@v4
-        with: {path: s, ref: '504b672d3377fe817625988270c2b522493005fa'}
+        with: {path: s, ref: '4f11907f20885209965346ab8e9c7c828ab27840'}
       - uses: actions/setup-go@v5
         with: {go-version: '1.23', cache-dependency-path: s/backend/go.sum}
       - uses: actions/setup-node@v4
@@ -25,15 +25,15 @@ jobs:
         run: npm ci && npx playwright install --with-deps chromium && grep -m1 'model name' /proc/cpuinfo
       - working-directory: s
         run: |
-          for v in old=08b18af96ce03974b22ea791ebab70bde09253be new=6e25c69e53465556feb73fe96c05aff445f0c103 newnr=6e25c69e53465556feb73fe96c05aff445f0c103@norock fix=504b672d3377fe817625988270c2b522493005fa fixnr=504b672d3377fe817625988270c2b522493005fa@norock; do t=${v%%=*}; x=${v#*=}; c=${x%@*}; git fetch -q --depth 1 origin $c; git checkout -qf $c
+          for v in old=08b18af96ce03974b22ea791ebab70bde09253be new=6e25c69e53465556feb73fe96c05aff445f0c103 fix=504b672d3377fe817625988270c2b522493005fa lite=4f11907f20885209965346ab8e9c7c828ab27840; do t=${v%%=*}; x=${v#*=}; c=${x%@*}; git fetch -q --depth 1 origin $c; git checkout -qf $c
           case $x in *@norock) sed -i '/closeRockShell(gltf.scene)/d' frontend/src/sdk/three/asset-system.ts;; esac
-          (cd frontend && mv public /tmp/pub && npx vite build --outDir /tmp/v-$t/static --emptyOutDir; mv /tmp/pub public); cp -aln frontend/public/. /tmp/v-$t/static/ 2>/dev/null || cp -a frontend/public/. /tmp/v-$t/static/
+          (cd frontend && sed -i "s/build: {/build: { copyPublicDir: false,/" vite.config.ts && grep -q copyPublicDir vite.config.ts && npx vite build --outDir /tmp/v-$t/static --emptyOutDir); cp -aln frontend/public/. /tmp/v-$t/static/ 2>/dev/null || cp -a frontend/public/. /tmp/v-$t/static/
           (cd backend && go build -o /tmp/v-$t/srv ./cmd); git checkout -qf .; done
           cp ../d/diag/diag.spec.ts ../d/diag/diag-helpers.ts frontend/e2e/ && cp ../d/diag/diag.config.ts frontend/
       - working-directory: s/frontend
         run: |
           mkdir -p diag-out
-          for i in 1 2; do for v in old new newnr fix fixnr; do
+          for i in 1 2; do for v in old new fix lite; do
             (cd /tmp/v-$v && PORT=8082 FRONTEND_URL=http://127.0.0.1:8082 exec ./srv > srv.log 2>&1) & p=$!
             for k in $(seq 40); do curl -fsS http://127.0.0.1:8082/ >/dev/null && break; sleep 1; done
             TAG=$v npx playwright test -c diag.config.ts -g "3D preview" | tee -a diag-out/log.txt || true; kill $p; pkill -f ./srv || true; sleep 1
