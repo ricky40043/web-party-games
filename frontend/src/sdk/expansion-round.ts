@@ -173,7 +173,10 @@ export abstract class ExpansionRound implements MiniGame {
       if(!this.paused){
         this.engine.camera.position.copy(this.camPos).sub(this.camLook).multiplyScalar(1+.1*Math.max(0,1-(t-first)/2200)).add(this.camLook)
         this.engine.camera.lookAt(this.camLook)
-        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,0);this.updateVisuals(dt,(t-first)/1000);this.namePlates.update(this.engine.camera,this.chars,dt);this.engine.render();this.paint()
+        this.renderGame(dt,0);this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,0);this.updateVisuals(dt,(t-first)/1000)
+        // 初始化的 update(0,0) 還沒排好角色，第一張倒數畫面要直接套用新位置。
+        this.namePlates.update(this.engine.camera,this.chars,dt,t===first)
+        this.engine.render();this.paint()
       }
       this.ctx.requestFrame(frame)
     }
@@ -264,6 +267,8 @@ export abstract class ExpansionRound implements MiniGame {
       }
     }
   }
+  protected snapNamePlates() { return false }
+
   update(dt:number,now:number) {
     this.now=now
     if(this.started&&!this.result){
@@ -288,7 +293,7 @@ export abstract class ExpansionRound implements MiniGame {
       }
       if(this.podium.group.visible)this.podium.updateCamera(this.engine.camera,dt,age,this.particles)
     }
-    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null){this.updateVisuals(dt,now);this.namePlates.update(this.engine.camera,this.chars,dt)}this.engine.render();this.paint()
+    this.chars.forEach(c=>c.update(dt));this.afterCharacters(dt,now);this.particles.update(dt);if(this.endedAt===null){this.updateVisuals(dt,now);this.namePlates.update(this.engine.camera,this.chars,dt,this.snapNamePlates())}this.engine.render();this.paint()
   }
   private ranks(){
     const scores=this.result?.scores??this.scores(),details=this.result?.details??this.details()

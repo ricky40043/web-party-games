@@ -1,3 +1,4 @@
+import { sceneCleanup } from './scene-cleanup'
 import * as THREE from 'three'
 import { registerPrewarm } from './prewarm'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -342,6 +343,7 @@ export class PartyThreeEngine {
   dispose() {
     if (this.disposed) return
     this.disposed = true
+    this.scene.userData.partyEngineDisposed = true
     clearAudienceCamera(this.scene)
     this.detailedAssets?.dispose()
     this.detailedAssets = null
@@ -371,6 +373,13 @@ export class PartyThreeEngine {
         materials.add(mat)
       }
     }
+    // 回呼可能移除子節點，先收集完再執行。
+    const cleanup: (() => void)[] = []
+    this.scene.traverse(obj => {
+      const release = sceneCleanup.get(obj)
+      if (release) cleanup.push(release)
+    })
+    for (const release of cleanup) release()
     this.scene.traverse(collectObject)
     this.scenery?.scene.traverse(collectObject)
     this.scenery = undefined

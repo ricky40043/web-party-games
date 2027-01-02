@@ -45,7 +45,7 @@ export class LabelStack {
   /** size 是名牌的基本倍率；格子小的地圖可以縮小一點，太遠時仍會放大到看得清楚 */
   constructor(private readonly size = 1) {}
 
-  update(camera: THREE.Camera, chars: ReadonlyMap<string, PartyCharacter>, dt: number) {
+  update(camera: THREE.Camera, chars: ReadonlyMap<string, PartyCharacter>, dt: number, snap = false) {
     const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize()
     const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize()
     const plates: PlateItem[] = []
@@ -110,7 +110,7 @@ export class LabelStack {
       }
     }
 
-    const alpha = Math.min(1, dt * 10)
+    const alpha = snap ? 1 : Math.min(1, dt * 10)
     for (const p of plates) {
       let wantZoom = p.baseZoom
       if (p.clusterSize >= CROWD_MIN_COUNT) {
@@ -142,7 +142,8 @@ export class LabelStack {
         let bumped = false
         for (const o of placed) {
           if (Math.abs(o.x - candX) < (o.w + w) * OVERLAP_X && Math.abs(o.y - y) < (o.h + h) * OVERLAP_Y) {
-            y = o.y + (o.h + h) * OVERLAP_Y
+            // 保留遠小於一個像素的間隙，避免浮點誤差讓剛分開的名牌下一次又被判重疊。
+            y = o.y + (o.h + h) * OVERLAP_Y + 1e-6
             bumped = true
           }
         }

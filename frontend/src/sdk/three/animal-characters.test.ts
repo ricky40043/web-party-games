@@ -146,13 +146,20 @@ describe('original animal GLB characters (all 12)', () => {
       expect(body.children.filter(o => o.visible)).toEqual([model.root])
       ch.disposeModel()
 
-      vi.mocked(loadCharacterModel).mockRejectedValueOnce(new Error('network error'))
+      for(let n=0;n<3;n++) vi.mocked(loadCharacterModel).mockRejectedValueOnce(new Error('network error'))
       const failed = new PartyCharacter({ id: `fail-${id}`, name: id, avatar: '', color: 'red', hex: '#ff4d6d', character: id, emoji: '' })
       const failedBody = failed.root.children.find(o => o instanceof THREE.Group)!
       new THREE.Scene().add(failed.root)
-      failed.update(0.016)
+      for (const dt of [.016,.5,1]) {
+        failed.update(dt)
+        await new Promise<void>(resolve => setTimeout(resolve, 0))
+        expect(failedBody.visible).toBe(false)
+        expect(failed.labelBox()).not.toBeNull()
+        expect(failed.root.getObjectByName('model-fallback-ring')).toBeDefined()
+      }
       await vi.waitFor(() => expect(failed.modelQuality).toBe('fallback'))
       expect(failedBody.visible).toBe(false)
+      failed.disposeModel()
     }
 
     for (const id of LEGACY_FALLBACK_IDS) {
