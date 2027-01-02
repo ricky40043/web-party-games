@@ -163,3 +163,26 @@ it('276 拍照前八人從四面跑進中央，長名仍錯開', () => inspect(2
     if(r<=2.35)check(view,'搶拍 '+frame)
   }
 }))
+
+it('276 八人互推時交換前後位置，名牌不會單幀跳過一列', () => inspect(276, view => {
+  let prev:Vector3[]=[]
+  let max=0
+  for(let f=-30;f<=60;f++){
+    for(const [i,player] of players.entries()){
+      const x=(i%4-1.5)*.72
+      const z=(i<4?1:-1)*.21*Math.sin(Math.max(0,f)*Math.PI/15+i%4)
+      Object.assign(view.logic.players[player.id],{x,z})
+    }
+    view.update(1/60,8+f/60)
+    const camera=view.engine.camera
+    camera.updateMatrixWorld()
+    const current=players.map(({id})=>{
+      const sprite=view.chars.get(id)!.root.children.find(o=>o instanceof Sprite)!
+      const p=sprite.getWorldPosition(new Vector3()).project(camera)
+      return p.set(p.x*960,p.y*540,0)
+    })
+    if(f>0)current.forEach((p,i)=>{max=Math.max(max,p.distanceTo(prev[i]))})
+    prev=current
+  }
+  expect(max).toBeLessThan(20)
+}))
