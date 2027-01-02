@@ -182,7 +182,8 @@ export class GameRuntime {
       requestFrame: (fn) => {
         const id = raf((t) => {
           self.frames.delete(id)
-          if (!self.destroyed) fn(t)
+          // 倒數時的畫面也走這裡，同樣不能累積，否則開打後要先等舊畫面畫完
+          if (!self.destroyed) liveFrame(() => fn(t))
         })
         self.frames.add(id)
         return id
