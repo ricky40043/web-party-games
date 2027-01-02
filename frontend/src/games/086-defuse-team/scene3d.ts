@@ -103,7 +103,7 @@ export class DefuseScene {
         ch.update(dt)
       })
     })
-    this.engine.renderer?.render(this.engine.scene,this.camera)
+    this.engine.renderWith(this.camera)
   }
   dispose(){this.engine.dispose()}
 }

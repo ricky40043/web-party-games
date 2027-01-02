@@ -192,7 +192,7 @@ export class RobotScene {
       ch.setAnimation(L.isStunned(id, now) ? 'hit' : now - m.lastAt < 0.45 ? 'swing' : 'idle')
       ch.update(dt)
     })
-    this.engine.renderer?.render(this.engine.scene, this.cam)
+    this.engine.renderWith(this.cam)
   }
 
   dispose() {

@@ -88,7 +88,7 @@ export class OnOffScene {
       keeper.root.visible=true;keeper.root.scale.setScalar(0.46);keeper.root.rotation.z=0
       keeper.root.position.set(px(140),py(1000),0.8);keeper.setAnimation(o?'swing':'idle');keeper.update(dt)
     }
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderWith(this.cam)
   }
   dispose(){this.engine.dispose()}
 }

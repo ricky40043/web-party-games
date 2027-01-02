@@ -67,4 +67,13 @@ describe('岩壁模型四面合圍，任何角度都是寬面著地', () => {
     batch.traverse(o => { if ((o as THREE.Mesh).isMesh) meshes++ })
     expect(meshes).toBe(1)
   })
+
+  it('加厚不會讓三角形變好幾倍，慢電腦才畫得動', async () => {
+    const { batch } = await place()
+    const mesh = batch.getObjectByProperty('isMesh', true) as THREE.Mesh
+    const raw = rawRock().children[0] as THREE.Mesh
+    const ratio = mesh.geometry.getIndex()!.count / raw.geometry.getIndex()!.count
+    expect(ratio).toBeGreaterThan(1.05)
+    expect(ratio).toBeLessThan(1.4)
+  })
 })

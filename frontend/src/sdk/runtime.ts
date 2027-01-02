@@ -1,3 +1,4 @@
+import { liveFrame } from './gpu-pacer'
 import { hasPrewarm, prewarmTick } from './three/prewarm'
 import { activeMotionGame, setActiveMotionGame } from '@/animations/actions'
 import { RhythmMusic } from './rhythm-music'
@@ -556,7 +557,7 @@ export class GameRuntime {
       if (this.destroyed) return
       const elapsed = this.lastFrame === null ? 0 : Math.max(0, (t - this.lastFrame) / 1000)
       this.lastFrame = t
-      if (!this.paused) this.advanceFrame(elapsed)
+      if (!this.paused) liveFrame(() => this.advanceFrame(elapsed))
       this.loop()
     })
   }

@@ -3,7 +3,10 @@ WORKDIR /src/frontend
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
-COPY backend/internal/catalog/games.json /src/backend/internal/catalog/games.json
+# 有些前端測試會核對後端設定（遊戲目錄、隱藏角色、歌單上限），少了這些檔部署就會失敗
+COPY backend/internal/ /src/backend/internal/
+# docker-test-files.test.ts 用它核對測試要讀的檔案都有複製
+COPY Dockerfile /src/Dockerfile
 RUN npm run test && npm run build
 
 FROM golang:1.23-alpine AS backend-builder

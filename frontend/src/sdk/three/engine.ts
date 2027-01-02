@@ -1,6 +1,7 @@
 import { sceneCleanup } from './scene-cleanup'
 import * as THREE from 'three'
 import { registerPrewarm } from './prewarm'
+import { GpuPacer } from '../gpu-pacer'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
@@ -52,6 +53,7 @@ export class PartyThreeEngine {
   private unsubQuality: (() => void) | null = null
   private unregisterPrewarm: (() => void) | null = null
   private lastRenderMs = 0
+  private pacer: GpuPacer | null = null
   private detailedChecked = false
   private detailedAssets: AssetManager | null = null
 
@@ -103,6 +105,7 @@ export class PartyThreeEngine {
       renderer = null
     }
     this.renderer = renderer
+    if (renderer) this.pacer = new GpuPacer(renderer.getContext() as WebGL2RenderingContext)
     this.canvas.dataset.renderEngine = renderer ? 'webgl' : 'fallback'
 
     // 漸層天空穹頂
@@ -242,10 +245,22 @@ export class PartyThreeEngine {
     if (!options.photoSky) this.flat.scene.add(createSkyDome(this.skyTop, this.skyBottom))
   }
 
+  /** 自訂鏡頭的遊戲用這個，不要直接呼叫 renderer.render，落後時才跳得過 */
+  renderWith(camera: THREE.Camera) {
+    if (this.disposed || !this.renderer || this.pacer?.shouldSkip()) return
+    this.renderer.render(this.scene, camera)
+    this.pacer?.submitted()
+  }
+
   renderFlat(camera: THREE.Camera) {
-    if (this.disposed || !this.renderer) return
+    if (this.disposed || !this.renderer || this.pacer?.shouldSkip()) return
+    this.drawFlat(this.renderer, camera)
+    this.pacer?.submitted()
+  }
+
+  private drawFlat(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
     this.ensureDetailedEnhanced()
-    const renderer = this.renderer, flat = this.flat
+    const flat = this.flat
     if (!flat?.ready) {
       renderer.render(this.scene, camera)
       return
@@ -306,7 +321,12 @@ export class PartyThreeEngine {
   }
 
   render() {
-    if (this.disposed || !this.renderer) return
+    if (this.disposed || !this.renderer || this.pacer?.shouldSkip()) return
+    this.draw(this.renderer)
+    this.pacer?.submitted()
+  }
+
+  private draw(renderer: THREE.WebGLRenderer) {
     this.ensureDetailedEnhanced()
     const nowMs = performance.now()
     if (this.lastRenderMs > 0) hostQuality.reportFrameTime(nowMs - this.lastRenderMs, nowMs)
@@ -314,7 +334,7 @@ export class PartyThreeEngine {
 
     this.captureCharacterAudit()
     setAudienceCamera(this.camera, this.scene)
-    const renderer=this.renderer, layer=this.scenery
+    const layer=this.scenery
     if(!layer?.root.visible){
       this.canvas.dataset.sceneryPass='inactive'
       if (hostQuality.profile.bloom && this.composer) this.composer.render()
@@ -394,6 +414,7 @@ export class PartyThreeEngine {
       t.dispose()
     }
     for (const g of geometries) g.dispose()
+    this.pacer?.dispose()
     this.renderer?.dispose()
     // dispose() 不會釋放 WebGL context；瀏覽器同時最多約 16 個，一場派對連玩十幾款就會用完，
     // 之後的遊戲變慢或卡住。主動丟掉 context 才會真的釋放。

@@ -119,7 +119,7 @@ export class ProduceScene {
       v.root.scale.setScalar((1-t)*1.5);v.root.rotation.z=t*3
       v.models.forEach((m,k)=>{m.visible=k===f.kind&&!f.rot})
     })
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderWith(this.cam)
   }
   dispose(){this.engine.dispose()}
 }
