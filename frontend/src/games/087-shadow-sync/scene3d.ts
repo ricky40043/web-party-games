@@ -85,7 +85,7 @@ export class ShadowScene {
       // member is stable for the home position, not the secret selection.
       void member
     })
-    this.engine.renderer?.render(this.engine.scene,this.camera)
+    this.engine.renderWith(this.camera)
   }
   dispose(){this.engine.dispose()}
 }

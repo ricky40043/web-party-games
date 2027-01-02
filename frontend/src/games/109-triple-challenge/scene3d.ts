@@ -71,7 +71,7 @@ export class TripleScene{
       this.dots.forEach((m,i)=>{const d=s.dots[i];m.visible=!!d;if(d){m.position.set(px(480+d.x*960),py(250+d.y*380),0.30+i*0.0002);m.scale.setScalar(0.14*d.r)}})
     }else this.dots.forEach(m=>{m.visible=false})
     this.chars.forEach(ch=>{ch.root.visible=active;ch.setAnimation('idle');ch.update(dt)})
-    this.engine.renderer?.render(this.engine.scene,this.cam)
+    this.engine.renderWith(this.cam)
   }
   dispose(){
     if(!this.dots.length)this.dotGeo.dispose()
